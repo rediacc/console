@@ -94,10 +94,20 @@ def plant(tmp, text=SURVEY, survey_age_min=12):
     return [{"round": "feedf00d", "session": ME, "at": at(survey_age_min + 2), "survey": str(path)}]
 
 
-def cap(tmp, items=(LEASED_B,), live=2, done=("c1c1c1c1",), head_time=lambda: None, **kw):
+def cap(tmp, items=(LEASED_B,), live=2, done=("c1c1c1c1",), sig=None, open_sig=None, **kw):
     rows = plant(tmp, **kw)
+    if open_sig:
+        rows[0]["open_sig"] = open_sig
     return W.capacity(
-        rows, ME, tmp, list(items), live, lambda: set(done), now=NOW, head_time=head_time
+        rows,
+        ME,
+        tmp,
+        list(items),
+        live,
+        lambda: set(done),
+        now=NOW,
+        sig_now=lambda: sig,
+        mem_gb=lambda: None,
     )
 
 
@@ -188,20 +198,21 @@ def refresh_cases(tmp):
     )
     # Cluster C staffed by an item rather than closed by a tick, so the survey is exhausted with zero ticks since it was written.
     quiet = (*staffed, {"id": "9", "state": ">", "owner": ME, "text": "CL-C writer c1c1c1c1"})
-    still = cap(tmp, items=quiet, done=(), head_time=lambda: NOW.timestamp() - 3600)
+    # Movement is the queue signature the round recorded (R20261202.2), not HEAD time.
+    still = cap(tmp, items=quiet, done=(), sig="s1", open_sig="s1")
     check(
-        "an exhausted survey with no tick and no commit since waits for the clock",
+        "an exhausted survey with no tick and an unchanged queue waits for the clock",
         W.assess(False, OPEN, still),
         ("", ""),
     )
-    landed = cap(tmp, items=quiet, done=(), head_time=NOW.timestamp)
+    landed = cap(tmp, items=quiet, done=(), sig="s2", open_sig="s1")
     check(
-        "a commit after the survey makes the exhausted survey due",
+        "a changed queue signature makes the exhausted survey due",
         W.assess(False, OPEN, landed),
         want,
     )
-    unknown = cap(tmp, items=quiet, done=(), head_time=lambda: None)
-    check("an unknown HEAD time counts as moved", W.assess(False, OPEN, unknown), want)
+    unknown = cap(tmp, items=quiet, done=(), sig="s1")
+    check("a round without open_sig counts as moved", W.assess(False, OPEN, unknown), want)
     young = cap(tmp, items=staffed, survey_age_min=3)
     check("an exhausted survey younger than the gap waits", W.assess(False, OPEN, young), ("", ""))
     unreadable = cap(tmp, text="# survey with no cluster section\n")
@@ -307,6 +318,8 @@ class Patched:
         self._set(W, "promoted_done_sigs", lambda _root: {"c1c1c1c1"})
         self._set(W, "promoted_open_sigs", lambda _root: set())
         self._set(wl_boxready, "vmcheck_admits", lambda _root: False)
+        self._set(W, "mem_available_gb", lambda: None)
+        self._set(wl_checks.wl_roster, "session_subagents_dir", lambda *_a: None)
         self._set(W.C, "utcnow", lambda: NOW)
         self._set(wl_checks.C, "utcnow", lambda: NOW)
         return self
@@ -316,9 +329,10 @@ class Patched:
             setattr(obj, name, value)
 
 
-def run_segment(tmp, items, writers=("w1",), rows=None, text=SURVEY):
+def run_segment(tmp, items, writers=("w1",), rows=None, text=SURVEY, live_bg=()):
     fired: list = []
     ns = segment_ns(tmp, items, fired, writers)
+    ns["live_bg"] = list(live_bg)
     planted = plant(tmp, text=text)
     with Patched(rows or planted):
         wl_checks._stop_store_freshness(ns)
@@ -353,6 +367,39 @@ def segment_cases(tmp):
         "seven live writers, one below the floor, still refill",
         [k for k, _t in run_segment(tmp, [LEASED_B], seven)],
         ["writers-now-due"],
+    )
+    check("no read failure is noted", "writers-now-due" in wl_checks.READ_FAILURES, False)
+
+
+def producing_segment_cases(tmp):
+    """Review e60d5609.1: the Stop segment's own wiring sets `producing` from the round its survey belongs to, through the live tasks it reads; .2: the clock bounds that suppression, since a round older than WINDOW_MIN no longer counts."""
+    staffed = [LEASED_B, OPEN_A2]
+    due = "WRITERS-NOW DUE: run /writers-now now. A new round is due before the window closes: the survey"
+    writing = [{"id": "t1", "type": "local_bash", "description": "survey agent writing survey.md"}]
+    check(
+        "a live task still writing the round's survey keeps the exhausted survey quiet",
+        run_segment(tmp, staffed, live_bg=writing),
+        [],
+    )
+    other = [{"id": "t1", "type": "local_bash", "description": "survey agent writing other.md"}]
+    check(
+        "control: a live task naming another file leaves the survey exhausted",
+        [t.startswith(due) for _k, t in run_segment(tmp, staffed, live_bg=other)],
+        [True],
+    )
+    with Mutant("producing", lambda *_a, **_k: False):
+        check(
+            "mutant: without the segment's producing wiring the live survey reads exhausted",
+            [t.startswith(due) for _k, t in run_segment(tmp, staffed, live_bg=writing)],
+            [True],
+        )
+    old = plant(tmp)
+    old[0]["at"] = at(W.WINDOW_MIN + 5)
+    clock = "WRITERS-NOW DUE: run /writers-now now. This session started no round in the last 20"
+    check(
+        "the clock still fires on a round older than the window that a live task keeps writing",
+        [t.startswith(clock) for _k, t in run_segment(tmp, staffed, rows=old, live_bg=writing)],
+        [True],
     )
     check("no read failure is noted", "writers-now-due" in wl_checks.READ_FAILURES, False)
 
@@ -549,7 +596,8 @@ def live_cap(tmp, items=(), done=(), opened=(), vm_ok=False, live_ids=(), text=L
         2,
         lambda: set(done),
         now=NOW,
-        head_time=lambda: None,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
         live_ids=live_ids,
         open_sigs=lambda: set(opened),
         vm_verified=lambda: vm_ok,
@@ -838,6 +886,7 @@ def main():
         refresh_cases,
         clock_cases,
         segment_cases,
+        producing_segment_cases,
         review_cases,
         prefix_cases,
     ):

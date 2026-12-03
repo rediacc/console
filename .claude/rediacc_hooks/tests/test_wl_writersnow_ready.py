@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import importlib
+import inspect
 import os
 import pathlib
 
@@ -86,7 +87,15 @@ def _survey(tmp, held_sigs=(), startable=(), rows=(), age_min=12):
 
 def _cap(root, rows, items=(), live=2, done=()):
     return WN.capacity(
-        rows, ME, root, list(items), live, lambda: set(done), now=NOW, head_time=lambda: None
+        rows,
+        ME,
+        root,
+        list(items),
+        live,
+        lambda: set(done),
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
     )
 
 
@@ -161,7 +170,18 @@ def test_a_ready_read_that_raises_leaves_the_survey_verdict_standing(tmp_path):
     def boom():
         raise OSError("plan tree unreadable")
 
-    got = WN.capacity(rows, ME, tmp_path, [], 2, set, now=NOW, head_time=lambda: None, ready=boom)
+    got = WN.capacity(
+        rows,
+        ME,
+        tmp_path,
+        [],
+        2,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        ready=boom,
+    )
     assert [c["id"] for c in got["free"]] == ["CL-S0"]
     assert got["ready_error"].startswith("OSError: plan tree unreadable")
 
@@ -262,7 +282,8 @@ def test_the_held_table_cluster_frees_once_its_blocker_closes(tmp_path):
             2,
             lambda: set(done),
             now=NOW,
-            head_time=lambda: None,
+            sig_now=lambda: None,
+            mem_gb=lambda: None,
             open_sigs=lambda: set(opened),
             ready=list,
         )
@@ -283,7 +304,9 @@ def test_an_unreadable_section_4_still_carries_the_ready_boxes(tmp_path):
     assert got["read"]
     assert _ready_ids(got) == {"READY-billing": [BU1, BU2]}
     # CONTROL: with nothing ready the unreadable survey stays unknown, never an empty survey.
-    got = WN.capacity(rows, ME, root, [], 2, set, now=NOW, head_time=lambda: None, ready=list)
+    got = WN.capacity(
+        rows, ME, root, [], 2, set, now=NOW, sig_now=lambda: None, mem_gb=lambda: None, ready=list
+    )
     assert not got["read"]
     assert got["free"] == []
 
@@ -317,3 +340,59 @@ def test_a_dependency_stated_only_in_the_header_gates_every_box(tmp_path):
     ready, skipped = WN.promoted_ready(root, [])
     assert [b.id for b in ready if "unscoped" in b.rel] == []
     assert {s.id for s in skipped if "unscoped" in s.rel} == {"AP2", "AP11"}
+
+
+# ---- review 7d8f46bb.1-.3: the round record survives a verdict that raises, a filtered round is scoped, one contract per keyword ----
+
+
+def test_a_verdict_that_raises_still_records_the_round(tmp_path):
+    """7d8f46bb.1: the seeds file was written and the round row lost when `ready_boxes` raised; now the row lands with `ready_error` and the ready file names the error."""
+    survey = tmp_path / "writers-now" / "1121-1-20261203T1100Z.md"
+
+    def boom():
+        raise ValueError("graph cycle")
+
+    row, _text = WN.start_round(
+        tmp_path, ME[:8], str(survey), NOW, [], [], lambda _s: [], verdict=boom
+    )
+    assert row["ready_error"].startswith("ValueError: graph cycle")
+    assert row["ready_count"] == 0
+    assert WN.read_rounds(tmp_path)[-1]["round"] == row["round"]
+    text = (tmp_path / "writers-now" / "1121-1-20261203T1100Z-ready.md").read_text("utf-8")
+    assert "READ ERROR" in text
+    assert "graph cycle" in text
+    # CONTROL: a verdict that reads records no error.
+    row, _text = WN.start_round(
+        tmp_path,
+        ME[:8],
+        str(tmp_path / "writers-now" / "b.md"),
+        NOW,
+        [],
+        [],
+        lambda _s: [],
+        verdict=lambda: ([], []),
+    )
+    assert "ready_error" not in row
+
+
+def test_start_round_takes_the_pair_verdict_and_capacity_the_list():
+    """7d8f46bb.3: `start_round`'s keyword is `verdict` (a (ready, held) pair), `capacity`'s is `ready` (the list), so one callable cannot be handed to both under one name."""
+    assert "ready" not in inspect.signature(WN.start_round).parameters
+    assert "verdict" in inspect.signature(WN.start_round).parameters
+    assert "ready" in inspect.signature(WN.capacity).parameters
+
+
+def test_a_filtered_survey_does_not_count_the_other_plans_as_dropped(tmp_path):
+    """7d8f46bb.2: a round narrowed to one plan lists only that plan; another plan's ready writer box is outside its scope, not dropped."""
+    stripe = STRIPE + "- [ ] SD7 [writer] the last removal\n"
+    model = MODEL + "- [ ] PM2 [writer] the next catalog\n"
+    root = _plan_root(tmp_path, {**PLANS, "stripe": stripe, "model": model}, PROMOTED)
+    rows = _survey(tmp_path, rows=[(BU1, "CODE")])
+    path = pathlib.Path(rows[0]["survey"])
+    stamp = path.stat().st_mtime
+    path.write_text("# survey of PLAN-model.md\n" + path.read_text("utf-8"), encoding="utf-8")
+    os.utime(path, (stamp, stamp))
+    assert list(_ready_ids(_cap(root, rows))) == ["READY-model"]
+    # CONTROL: a survey naming no ready plan at all keeps every ready box (an unscoped survey, the 1414Z drop).
+    rows = _survey(tmp_path, rows=[(BU1, "CODE")])
+    assert sorted(_ready_ids(_cap(root, rows))) == ["READY-model", "READY-stripe"]

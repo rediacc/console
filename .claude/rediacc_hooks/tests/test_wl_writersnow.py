@@ -8,8 +8,10 @@ from __future__ import annotations
 import datetime
 import importlib.util
 import json
+import os
 import pathlib
 import re
+import subprocess
 
 import pytest
 
@@ -896,3 +898,223 @@ def test_the_commit_ref_probe_skips_a_submodule_that_is_not_checked_out(monkeypa
     assert str(root / "private" / "in") in cwds, "the checked-out submodule is probed"
     assert str(root / "private" / "out") not in cwds, "a submodule with no .git is not"
     assert str(root) in cwds
+
+
+# ---- wl_writersnow: the queue signature replaces HEAD time (PLAN-stop-hook-retro-20261202.md R20261202.2) ----
+
+OPEN_SIGS = {"aaaaaaaa", "bbbbbbbb"}
+
+
+def _exhausted_world(tmp_path, **row_extra):
+    """A survey 10 minutes old whose one cluster is staffed by an open item, with 0 ticks since, in a git tree whose HEAD commit is newer than the survey."""
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+    }
+    git = ["git", "-C", str(tmp_path)]
+    subprocess.run([*git, "init", "-q"], check=True, env=env)
+    (tmp_path / "f").write_text("x", encoding="utf-8")
+    subprocess.run([*git, "add", "f"], check=True, env=env)
+    subprocess.run([*git, "commit", "-q", "--no-verify", "-m", "landing"], check=True, env=env)
+    survey = tmp_path / "s.md"
+    survey.write_text(
+        "| aaaaaaaa | A | CODE | none | n |\n"
+        "## 4. CODE boxes clustered by shared files\n### Startable now\n"
+        "- **CL-X (1)**: P A aaaaaaaa Files: f\n",
+        encoding="utf-8",
+    )
+    now = datetime.datetime.now(datetime.UTC)
+    stamp = now.timestamp() - 600
+    os.utime(survey, (stamp, stamp))
+    head = subprocess.run(
+        [*git, "log", "-1", "--format=%ct"], check=True, capture_output=True, text=True
+    )
+    assert float(head.stdout) > stamp, "the fixture's HEAD commit is newer than the survey"
+    at = (now - datetime.timedelta(minutes=12)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    row = {"round": "r1", "session": "deadbeef", "at": at, "survey": str(survey), **row_extra}
+    staffed = [{"id": "1", "state": ">", "owner": "deadbeef", "text": "CL-X aaaaaaaa"}]
+    return [row], staffed, now
+
+
+def _movement(tmp_path, sig_now, **row_extra):
+    rows, items, now = _exhausted_world(tmp_path, **row_extra)
+    cap = WN.capacity(
+        rows, "deadbeef", tmp_path, items, 2, set, now, sig_now=sig_now, mem_gb=lambda: None
+    )
+    assert cap["read"]
+    assert cap["free"] == []
+    assert cap["ticked"] == 0
+    return WN.assess(False, OPEN, cap)
+
+
+def test_an_unchanged_queue_signature_after_a_newer_landing_is_not_movement(tmp_path):
+    sig = WN.queue_sig(OPEN_SIGS, ["e60d5609.1"])
+    assert _movement(tmp_path, lambda: sig, open_sig=sig) == ("", "")
+
+
+def test_one_new_open_finding_moves_the_queue(tmp_path):
+    then = WN.queue_sig(OPEN_SIGS, ["e60d5609.1"])
+    now_sig = WN.queue_sig(OPEN_SIGS, ["e60d5609.1", "7d8f46bb.2"])
+    got = _movement(tmp_path, lambda: now_sig, open_sig=then)
+    assert got == ("due", WN.WHY_EXHAUSTED % "r1")
+
+
+def test_a_round_without_open_sig_counts_as_moved(tmp_path):
+    sig = WN.queue_sig(OPEN_SIGS, [])
+    assert _movement(tmp_path, lambda: sig) == ("due", WN.WHY_EXHAUSTED % "r1")
+    # An unreadable current signature counts as moved too.
+    assert _movement(tmp_path / "b", lambda: None, open_sig=sig)[0] == "due"
+
+
+def test_the_queue_signature_reads_open_sigs_and_open_findings_only():
+    base = WN.queue_sig({"bbbbbbbb", "aaaaaaaa"}, ["F1"])
+    # Order-free on both halves.
+    assert base == WN.queue_sig(["aaaaaaaa", "bbbbbbbb"], ["F1", "F1"])
+    # A closed box, or a token moved across the separator, changes it.
+    assert base != WN.queue_sig({"aaaaaaaa"}, ["F1"])
+    assert WN.queue_sig({"F1"}, []) != WN.queue_sig(set(), ["F1"])
+    # Only open findings count: a fixed one is not in the signature.
+    assert WN.open_finding_ids([review(IN_WINDOW), review(BEFORE, "fixed | abc1234 | x")]) == ["F1"]
+    assert WN.open_finding_ids([review(IN_WINDOW, "fixed | abc1234 | x")]) == []
+
+
+def test_start_round_records_the_queue_signature(tmp_path):
+    items, reviews, reports = fixture_world()
+    survey = tmp_path / "wn" / "1121-1-20261203T1100Z.md"
+    row, _text = WN.start_round(
+        tmp_path,
+        ME8,
+        str(survey),
+        NOW,
+        items,
+        reviews,
+        lambda _s: reports,
+        sig_now=lambda: "s" * 64,
+    )
+    assert row["open_sig"] == "s" * 64
+    assert WN.read_rounds(tmp_path)[-1]["open_sig"] == "s" * 64
+    # With no Promoted queue to read, the recorded signature is unknown (None), which `capacity` counts as moved.
+    row, _text = WN.start_round(
+        tmp_path, ME8, str(tmp_path / "wn" / "b.md"), NOW, items, reviews, lambda _s: reports
+    )
+    assert row["open_sig"] is None
+
+
+# ---- wl_writersnow: the REFILL demand reads host memory (hint 4ae3cc79) ----
+#
+# On 2026-12-03 a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app, while the CAPACITY_FLOOR of 12 live writers still asked for more. The REFILL asks for at most (available GB - MEM_SPARE_GB) // WRITER_MEM_GB more writers (docs/workstation-oom-survival.md section 9). Each case has a control that keeps the old demand.
+
+MEM_NOW = datetime.datetime(2026, 12, 3, 11, 0, tzinfo=datetime.UTC)
+MEM_OPEN = {"why": "", "open": 40}
+MEM_ME = "d778be9d-0000-0000-0000-000000000000"
+MEM_CLUSTERS = ["CL-%s" % c for c in "ABCDEFGH"]
+
+
+def _mem_world(tmp_path):
+    table = "".join(
+        "| %08x | X [writer] | CODE | none | x |\n" % (0xA0000000 + i) for i in range(8)
+    )
+    run = "".join(
+        "- **%s (sonnet)**: p %08x. Files: %s.py.\n" % (cl, 0xA0000000 + i, cl)
+        for i, cl in enumerate(MEM_CLUSTERS)
+    )
+    survey = tmp_path / "s.md"
+    survey.write_text(
+        "# survey\n\n%s\n## 4. CODE boxes clustered by shared files\n\n### Startable now\n\n%s"
+        % (table, run),
+        encoding="utf-8",
+    )
+    at = (MEM_NOW - datetime.timedelta(minutes=4)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return [{"round": "r1", "session": MEM_ME, "at": at, "survey": str(survey)}]
+
+
+def _mem_cap(tmp_path, gb, live=2):
+    return WN.capacity(
+        _mem_world(tmp_path),
+        MEM_ME,
+        tmp_path,
+        [],
+        live,
+        set,
+        MEM_NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: gb,
+        ready=list,
+    )
+
+
+def test_the_room_is_available_minus_spare_over_three():
+    assert (WN.WRITER_MEM_GB, WN.MEM_SPARE_GB) == (3, 6)
+    assert WN.mem_room(18.0) == 4
+    assert WN.mem_room(8.9) == 0
+    assert WN.mem_room(2.0) == 0
+    assert WN.mem_room(None) is None
+
+
+def test_low_memory_lowers_the_refill_demand(tmp_path):
+    got = _mem_cap(tmp_path, 12.5)
+    assert got["mem_room"] == 2
+    assert WN.assess(False, MEM_OPEN, got) == ("refill", "")
+    fields = WN.refill_fields(got, MEM_ME[:8])
+    assert fields["n"] == 2
+    assert fields["slots"] == 2
+    assert fields["free"] == 8
+    assert "  - CL-A " in fields["rows"]
+    assert "  - CL-B " in fields["rows"]
+    assert "  - CL-C " not in fields["rows"]
+    assert "host memory: 12.5 GB available covers 2 more writer(s)" in fields["rows"]
+
+
+def test_no_room_means_no_refill(tmp_path):
+    got = _mem_cap(tmp_path, 7.0)
+    assert got["mem_room"] == 0
+    assert not WN.short(got)
+    assert WN.assess(False, MEM_OPEN, got) == ("", "")
+
+
+def test_control_ample_or_unknown_memory_keeps_every_free_cluster(tmp_path):
+    for gb in (64.0, None):
+        got = _mem_cap(tmp_path, gb)
+        assert WN.assess(False, MEM_OPEN, got) == ("refill", ""), gb
+        fields = WN.refill_fields(got, MEM_ME[:8])
+        assert fields["n"] == 8, gb
+        assert fields["slots"] == WN.CAPACITY_FLOOR - 2, gb
+        assert "host memory" not in fields["rows"], gb
+
+
+def test_control_at_the_floor_memory_changes_nothing(tmp_path):
+    got = _mem_cap(tmp_path, 64.0, live=WN.CAPACITY_FLOOR)
+    assert WN.assess(False, MEM_OPEN, got) == ("", "")
+
+
+def test_meminfo_is_read_in_gb(tmp_path):
+    path = tmp_path / "meminfo"
+    path.write_text(
+        "MemTotal:       32505856 kB\nMemFree:         1048576 kB\nMemAvailable:   12582912 kB\n",
+        encoding="ascii",
+    )
+    assert WN.mem_available_gb(path) == 12.0
+    # Controls: no MemAvailable line, and no file, are unknown (no cap), never zero.
+    path.write_text("MemTotal:       32505856 kB\n", encoding="ascii")
+    assert WN.mem_available_gb(path) is None
+    assert WN.mem_available_gb(tmp_path / "gone") is None
+
+
+def test_capacity_reads_the_host_by_default(tmp_path, monkeypatch):
+    monkeypatch.setattr(WN, "mem_available_gb", lambda: 9.5)
+    got = WN.capacity(
+        _mem_world(tmp_path),
+        MEM_ME,
+        tmp_path,
+        [],
+        2,
+        set,
+        MEM_NOW,
+        sig_now=lambda: None,
+        ready=list,
+    )
+    assert (got["mem_gb"], got["mem_room"]) == (9.5, 1)

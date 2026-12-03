@@ -8,7 +8,11 @@ THE CAPACITY REFILL (operator asks 2026-11-25 and 2026-11-26). The clock alone l
 
 THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no startable cluster" over 230 startable live boxes with no runner staffed for six hours, because the check read only the CODE clusters. `capacity` also counts each live target's startable boxes from the survey's section 1 rows (or its `## Staffing` table) and reads the worklist tokens `runner:<target>` (staffed) and `runner-hold:<target> -- <reason>` (held, for HOLD_MAX_MIN minutes after the item's last update), target one of bench, hostinger, vm, prod; `assess` orders STAFF RUNNERS for every unstaffed target ahead of any new survey. A cluster of a "blocked behind" subsection whose named blocker boxes have all closed joins the free clusters.
 
-THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held clusters are its agent's reading, and on 2026-12-02 six rounds held or dropped eleven pricing `[writer]` boxes that `wl_boxready.ready_boxes` named ready. `start_round` writes that verdict beside the survey (`<survey stem>-ready.md`) for the survey agent, and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one `READY-<plan>` cluster per plan (`missed_ready`).
+THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held clusters are its agent's reading, and on 2026-12-02 six rounds held or dropped eleven pricing `[writer]` boxes that `wl_boxready.ready_boxes` named ready. `start_round` writes that verdict beside the survey (`<survey stem>-ready.md`) for the survey agent, and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one `READY-<plan>` cluster per plan (`missed_ready`). A box the survey's section 1 routed to a non-writer group (PRESENT, LIVE-*, GITHUB, TIME, OPERATOR) stays with that group, and a plan the survey names nowhere is outside a filtered round's scope (review 7d8f46bb.2, .4).
+
+THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey asks for a new round only once something moved since it: a tick, or a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings). A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one.
+
+THE MEMORY CAP (hint 4ae3cc79, 2026-12-03: a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app). The floor of CAPACITY_FLOOR live writers is a trigger sized for slots, not for RAM, so the REFILL demand also reads MemAvailable: it asks for at most (available GB - MEM_SPARE_GB) / WRITER_MEM_GB more writers, and for none below that (docs/workstation-oom-survival.md section 9).
 
 THE SEEDS (WN3). A repeat round re-surveys the same plan text, so work that surfaced only in this session's own records stays invisible to it. `collect_seeds` lists, since the previous round of this session (or LOOKBACK_H hours without one): the open items this session added or updated (not the ones a worker holds), the `BLOCKED_BY:` items whose every blocker is now closed (at any age), the per-commit review findings still open that were reviewed in the window, and the "owed", "outside Owns" and "for the lead" lines of the sub-agent reports `wl_report` captured for this session in the window. `--writers-now-start` writes them to `<survey stem>-seeds.md`, and the skill hands that file to the survey agent, which classifies every seed.
 """
@@ -22,7 +26,6 @@ import os
 import pathlib
 import re
 import secrets
-import subprocess
 from typing import Any
 
 import wl_core as C
@@ -351,6 +354,11 @@ REFRESH_TICKS = 5
 REFRESH_GAP_MIN = 5
 # How many free clusters one message lists before it says how many more the survey holds.
 REFILL_LIST_MAX = 16
+# The memory cap on a REFILL (hint 4ae3cc79): a writer sub-agent with its test runner costs about 3 GB, and the host keeps 6 GB spare, so the demand is at most (MemAvailable in GB - MEM_SPARE_GB) // WRITER_MEM_GB more writers (docs/workstation-oom-survival.md section 9). MemAvailable already holds back what the live writers use, so the room is for NEW writers.
+WRITER_MEM_GB = 3
+MEM_SPARE_GB = 6
+MEMINFO_PATH = "/proc/meminfo"
+MEM_AVAILABLE_RE = re.compile(r"^MemAvailable:\s+(\d+)\s+kB\s*$", re.MULTILINE)
 # The survey's cluster section (`## 4. CODE boxes ...`, or `## CODE boxes ...` with no number, the shape every survey of 2026-12-02 wrote) and the rows of its startable run: a bullet (`- **CL-<id> (...)**: <plan> <BOX> <sig8> + ... Files: ...`) or a table row (`| CL-<id> | <plan> | <boxes> | <files> | ... |`).
 CLUSTERS_HEAD_RE = re.compile(
     r"^## (?:\d+\.\s*)?CODE boxes clustered by shared files", re.MULTILINE | re.IGNORECASE
@@ -889,6 +897,57 @@ def render_ready(ready, skipped, round_id) -> str:
     return "\n".join(lines) + "\n"
 
 
+def mem_available_gb(path=MEMINFO_PATH) -> float | None:
+    """MemAvailable of `path` (the kernel's /proc/meminfo) in GB (1024**2 kB), or None when the file or the line cannot be read (a host without /proc: no cap)."""
+    try:
+        text = pathlib.Path(path).read_text(encoding="ascii", errors="replace")
+    except OSError:
+        return None
+    got = MEM_AVAILABLE_RE.search(text)
+    return None if got is None else int(got.group(1)) / (1024.0 * 1024.0)
+
+
+def mem_room(avail_gb) -> int | None:
+    """How many more writers the host's free memory covers: (avail_gb - MEM_SPARE_GB) // WRITER_MEM_GB, never below 0; None when the memory is unknown."""
+    if avail_gb is None:
+        return None
+    return max(0, int((float(avail_gb) - MEM_SPARE_GB) // WRITER_MEM_GB))
+
+
+def open_finding_ids(records) -> list[str]:
+    """The sorted ids of every finding still `open` in `records` (`wl_review.dir_records` pairs), of any age."""
+    out = set()
+    for _path, review in records or ():
+        for f in getattr(review, "findings", None) or ():
+            if getattr(f, "resolution", OPEN_FINDING) == OPEN_FINDING:
+                out.add(str(f.id))
+    return sorted(out)
+
+
+def queue_sig(open_sigs, finding_ids) -> str:
+    """The queue signature R20261202.2 compares: a sha256 over the sorted open Promoted sigs and, after a separator, the sorted open review-finding ids."""
+    body = "\n".join(sorted(set(open_sigs))) + "\n--\n" + "\n".join(sorted(set(finding_ids)))
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def current_queue_sig(root, records=None) -> str | None:
+    """`queue_sig` of the queue as it stands (`records` the review records, read through `gather_reviews` when None), or None when the Promoted queue cannot be read (unknown counts as moved)."""
+    try:
+        sigs = promoted_open_sigs(root)
+        recs = gather_reviews(root) if records is None else records
+    except Exception:
+        return None
+    return queue_sig(sigs, open_finding_ids(recs))
+
+
+def producing(cap, rows, live) -> bool:
+    """True when the round `cap` reads (`cap["round"]`) is still producing its survey: its row in `rows` passes `live` (`survey_live` bound to the stop's live tasks and fold). An unread survey, a round no row names, or no `live` is never producing. The suppression it buys in `assess` is bounded by the clock: a round older than WINDOW_MIN no longer counts in `due`, which then fires whatever `producing` says (review e60d5609.2)."""
+    if not cap or not cap.get("read") or live is None:
+        return False
+    row = next((r for r in rows or () if r.get("round") == cap.get("round")), None)
+    return bool(row is not None and live(row))
+
+
 def capacity(
     rows,
     session,
@@ -897,19 +956,22 @@ def capacity(
     live_writers,
     done_sigs,
     now=None,
-    head_time=None,
+    sig_now=None,
     live_ids=(),
     open_sigs=None,
     vm_verified=None,
     ready=None,
+    mem_gb=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
-    `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no sig named by an open, deferred or leased item of this session (each carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when a box was ticked or a HEAD commit is newer than the survey (or git cannot answer); `read` is False when there is no round, no survey file or no parseable cluster section.
+    `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no sig named by an open, deferred or leased item of this session (each carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when a box was ticked or the queue signature changed since the round recorded its `open_sig` (an unknown signature on either side counts as moved; `sig_now` a callable returning the current one, None reading `current_queue_sig(root)`, asked only when the survey has no free cluster and no tick, the one case `assess` reads `moved`); `read` is False when there is no round, no survey file or no parseable cluster section.
 
     The live half: `targets` holds one `live_targets` row per target whenever the survey file reads, section 4 or not (`live_ids` the live worker ids, `vm_verified` the VERIFIED vm:check probe); and a cluster of a "blocked behind" subsection joins `free` once every blocker it names has closed (`held_clusters`, `unblocked`: a `BOX:` blocker no Promoted plan knows keeps it held; `open_sigs` a callable returning the Promoted plans' open sigs, asked only when a held cluster names a blocker).
 
-    The mechanical half: `ready` is a callable returning the `wl_boxready.ReadyBox` list of the Promoted plans (None reads it through `promoted_ready(root, items)`), and every ready box the survey left out of its startable clusters joins `free` as one `READY-<plan>` cluster per plan (`missed_ready`), counted in `missed`. A read that raises leaves the survey's verdict standing and names the error in `ready_error`. A section 4 that does not parse no longer hides the machine's verdict: `layout` names it, and the missed boxes alone make the facts `read`.
+    The mechanical half: `ready` is a callable returning the `wl_boxready.ReadyBox` list of the Promoted plans (None reads it through `promoted_ready(root, items)`), and every ready box the survey left out of its startable clusters joins `free` as one `READY-<plan>` cluster per plan (`missed_ready`), counted in `missed`. A read that raises leaves the survey's verdict standing and names the error in `ready_error`. A section 4 that does not parse no longer hides the machine's verdict: `layout` names it, and the missed boxes alone make the facts `read`. A plan the survey text names nowhere (neither `PLAN-<stem>.md` nor `<stem>`) is outside the round's filter and adds no missed box (review 7d8f46bb.2), unless the survey names none of the ready plans at all.
+
+    The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`.
     """
     now = now or C.utcnow()
     mine = _mine(rows, session)
@@ -925,9 +987,16 @@ def capacity(
         "age": None,
         "moved": True,
         "targets": [],
+        "mem_gb": None,
+        "mem_room": None,
     }
     if last is None:
         return facts
+    try:
+        facts["mem_gb"] = (mem_gb or mem_available_gb)()
+    except Exception:
+        facts["mem_gb"] = None
+    facts["mem_room"] = mem_room(facts["mem_gb"])
     path = survey_file(root, last["survey"])
     try:
         text = path.read_text(encoding="utf-8")
@@ -947,7 +1016,7 @@ def capacity(
     if clusters is None:
         # An unreadable section 4 leaves the survey's clusters unknown, but not the machine's verdict: every ready box the survey's tables did not route away from a writer is free work.
         facts["layout"] = "section 4 or its startable run is unreadable"
-        missed = missed_ready(boxes, [], table_rows, done, named)
+        missed = missed_ready(in_scope(boxes, text), [], table_rows, done, named)
         facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
         if not missed:
             return facts
@@ -956,9 +1025,6 @@ def capacity(
     facts["age"] = (now.timestamp() - mtime) / 60.0
     # The survey's plan tables list the OPEN boxes of its round (the /writers-now survey sorts every open box), so a table sig ticked now was ticked after the survey was written, which is what WHY_TICKED and REFRESH_TICKS count (review 7d036d68.1).
     facts["ticked"] = len(table & done)
-    # Movement since the survey: a tick, or a commit newer than the survey (a landing brings review findings, which become new clusters). Unknown counts as moved.
-    landed = (head_time or (lambda: head_commit_time(root)))()
-    facts["moved"] = facts["ticked"] > 0 or landed is None or landed > mtime
     staffed = review_staffed(items, session, C.parse_stamp(last["at"]))
     review_ids = [c["id"] for c in clusters if c.get("review")]
     for cl in clusters:
@@ -972,32 +1038,37 @@ def capacity(
     held = held_clusters(text, table_rows)
     facts["free"].extend(unblocked(held, done, open_sigs, named))
     seen = {s for cl in facts["free"] for s in cl.get("sigs") or ()}
-    missed = missed_ready(boxes, clusters, table_rows, done, named | seen)
+    missed = missed_ready(in_scope(boxes, text), clusters, table_rows, done, named | seen)
     facts["free"].extend(missed)
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
+    # Movement since the survey (R20261202.2): a tick, or a queue signature other than the one the round recorded. A landing that ticks nothing and brings no new finding is not movement. Read only when `assess` would read it: no free cluster and no tick.
+    if facts["ticked"] > 0:
+        facts["moved"] = True
+    elif not facts["free"]:
+        then = last.get("open_sig")
+        try:
+            now_sig = (sig_now or (lambda: current_queue_sig(root)))()
+        except Exception:
+            now_sig = None
+        facts["moved"] = not then or not now_sig or then != now_sig
     return facts
 
 
-def head_commit_time(root) -> float | None:
-    """The committer time of HEAD in `root` (epoch seconds), or None when git cannot answer."""
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(root), "log", "-1", "--format=%ct", "HEAD"],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    text = out.stdout.strip()
-    return float(text) if out.returncode == 0 and text.isdigit() else None
+def in_scope(boxes, text) -> list:
+    """The ready boxes whose plan the survey `text` names (as `PLAN-<stem>.md` or as the bare `<stem>`, whole words), so a filtered round's survey does not count the other plans' ready boxes as dropped (review 7d8f46bb.2). A survey that names none of the ready plans keeps them all: it is not a filtered survey but an unreadable one, and the machine's verdict stands."""
+    boxes = list(boxes or ())
+    keep = []
+    for b in boxes:
+        stem = pathlib.Path(b.rel).name.removesuffix(".md").removeprefix("PLAN-")
+        if re.search(r"(?<![\w-])(?:PLAN-)?%s(?![\w-])" % re.escape(stem), text):
+            keep.append(b)
+    return keep or boxes
 
 
 def assess(clock_fires, clock_facts, cap) -> tuple[str, str]:
     """(kind, why) of the writers-now check: ("staff", "") when live runners start from the current survey, ("due", why) when a new round is due, ("refill", "") when writers start from the current survey, ("", "") otherwise.
 
-    STAFF RUNNERS decides first: a live target with startable boxes that no `runner:<target>` item staffs and no fresh `runner-hold:<target>` item holds (`unstaffed`) orders its runner instead of a new survey, the clock's included, because a survey cannot move a live box and rounds r77 to r81 re-surveyed five times over 230 unstaffed live boxes. A new round is therefore due only once every CODE cluster and every live target with startable boxes is staffed or held. The clock (`due`) decides next; its message carries the capacity shortfall (`short`) beside it. A survey at least REFRESH_GAP_MIN minutes old whose round is not still producing it (`producing`, set from `survey_live`) is then due once it has no free cluster left and something `moved` since it was written, or once REFRESH_TICKS of its boxes were ticked. A refill fires when the roster counts fewer than CAPACITY_FLOOR live writers and the survey still holds a free cluster (open CODE work), inside the clock's window or not. A stand-down or an empty Promoted queue (in `clock_facts`) silences all three.
+    STAFF RUNNERS decides first: a live target with startable boxes that no `runner:<target>` item staffs and no fresh `runner-hold:<target>` item holds (`unstaffed`) orders its runner instead of a new survey, the clock's included, because a survey cannot move a live box and rounds r77 to r81 re-surveyed five times over 230 unstaffed live boxes. A new round is therefore due only once every CODE cluster and every live target with startable boxes is staffed or held. The clock (`due`) decides next; its message carries the capacity shortfall (`short`) beside it. A survey at least REFRESH_GAP_MIN minutes old whose round is not still producing it (`producing`, which the Stop segment sets through `producing(cap, rows, live)`: the round's row passed to the segment's `_wn_live`, itself `survey_live` over the stop's live tasks and fold) is then due once it has no free cluster left and something `moved` since it was written, or once REFRESH_TICKS of its boxes were ticked. A refill fires when the roster counts fewer than CAPACITY_FLOOR live writers, the survey still holds a free cluster (open CODE work) and the host's free memory covers at least one more writer (`mem_room`), inside the clock's window or not. A stand-down or an empty Promoted queue (in `clock_facts`) silences all three.
     """
     if not clock_facts or clock_facts.get("why") or int(clock_facts.get("open") or 0) <= 0:
         return "", ""
@@ -1018,11 +1089,24 @@ def assess(clock_fires, clock_facts, cap) -> tuple[str, str]:
 
 
 def short(cap) -> bool:
-    """True when the roster counts fewer than CAPACITY_FLOOR live writers and the newest survey still holds a free startable cluster. An uncountable roster (live None) or an unread survey is never short."""
+    """True when the roster counts fewer than CAPACITY_FLOOR live writers, the newest survey still holds a free startable cluster, and the host's free memory covers at least one more writer (`mem_room` above 0, or unknown). An uncountable roster (live None) or an unread survey is never short."""
     if not cap or not cap.get("read"):
         return False
     live = cap.get("live")
-    return live is not None and live < cap.get("floor", CAPACITY_FLOOR) and bool(cap["free"])
+    room = cap.get("mem_room")
+    return (
+        live is not None
+        and live < cap.get("floor", CAPACITY_FLOOR)
+        and bool(cap["free"])
+        and (room is None or room > 0)
+    )
+
+
+def demand(cap) -> int:
+    """How many writers a refill asks for: every free cluster, capped by the host's memory room (`mem_room`) when it is known. The floor triggers the refill and never caps it; memory does."""
+    n = len(cap["free"])
+    room = cap.get("mem_room")
+    return n if room is None else min(n, room)
 
 
 def staff_fields(cap, me8) -> dict:
@@ -1058,8 +1142,8 @@ def staff_fields(cap, me8) -> dict:
 
 
 def refill_shown(cap) -> list[dict]:
-    """The free clusters a refill names: every one, in survey order, up to REFILL_LIST_MAX. The floor triggers the refill and never caps it, so a free cluster beyond the floor is staffed in the same wave."""
-    return cap["free"][:REFILL_LIST_MAX]
+    """The free clusters a refill names: every one the demand covers (`demand`), in survey order, up to REFILL_LIST_MAX. The floor triggers the refill and never caps it, so a free cluster beyond the floor is staffed in the same wave; the memory room does cap it."""
+    return cap["free"][: min(demand(cap), REFILL_LIST_MAX)]
 
 
 def refill_fields(cap, me8) -> dict:
@@ -1067,16 +1151,25 @@ def refill_fields(cap, me8) -> dict:
     shown = refill_shown(cap)
     live = int(cap["live"] or 0)
     floor = int(cap.get("floor", CAPACITY_FLOOR))
+    slots = max(0, floor - live)
+    room = cap.get("mem_room")
     rows = ["  - %s %s: %s" % (cl["id"], " ".join(cl["sigs"]), cl["head"]) for cl in shown]
     if len(cap["free"]) > len(shown):
         rows.append(
             "  - and %d more free cluster(s) in the survey" % (len(cap["free"]) - len(shown))
         )
+    if room is not None and room < len(cap["free"]):
+        slots = min(slots, room)
+        rows.append(
+            "  - host memory: %.1f GB available covers %d more writer(s) at %d GB each with %d GB "
+            "spare, so start %d now and the rest as writers finish (docs/workstation-oom-survival.md "
+            "section 9)" % (cap.get("mem_gb") or 0.0, room, WRITER_MEM_GB, MEM_SPARE_GB, room)
+        )
     return {
-        "n": len(cap["free"]),
+        "n": demand(cap),
         "live": live,
         "floor": floor,
-        "slots": max(0, floor - live),
+        "slots": slots,
         "round": cap["round"],
         "survey": cap["survey"],
         "free": len(cap["free"]),
@@ -1332,9 +1425,9 @@ def gather_reviews(root):
 
 
 def start_round(
-    root, session, survey, now, items, review_records, reports_since, ready=None
+    root, session, survey, now, items, review_records, reports_since, verdict=None, sig_now=None
 ) -> tuple[dict, str]:
-    """WN1 + WN3: build the seeds since this session's previous round, write the seeds file beside the survey, write the mechanical ready verdict beside it (`<survey stem>-ready.md`, from `ready()` or `promoted_ready(root, items)`), append the round row. `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb). Returns (row, seeds text)."""
+    """WN1 + WN3: build the seeds since this session's previous round, write the seeds file beside the survey, write the mechanical ready verdict beside it (`<survey stem>-ready.md`, from `verdict()` or `promoted_ready(root, items)`, both returning the (ready, held) pair, unlike `capacity`'s `ready`, which returns the ready list alone: review 7d8f46bb.3), append the round row. `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb). The row records `open_sig`, the queue signature `capacity` compares (R20261202.2; `sig_now()` or `current_queue_sig(root, review_records)`, None when the queue cannot be read). A verdict read that raises still records the round: the ready file names the error and the row carries `ready_error` (review 7d8f46bb.1), the same tolerance `capacity` gives it. Returns (row, seeds text)."""
     rows = read_rounds(root)
     mine = _mine(rows, session)
     prev = mine[-1] if mine else None
@@ -1356,9 +1449,25 @@ def start_round(
     text = render_seeds(seeds, round_id, session, since)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
-    ready_list, held = ready() if ready is not None else promoted_ready(root, items)
+    ready_error = ""
+    try:
+        ready_list, held = verdict() if verdict is not None else promoted_ready(root, items)
+    except Exception as exc:
+        ready_error = "%s: %s" % (type(exc).__name__, str(exc)[:200])
+        ready_list, held = [], []
     ready_file = ready_path_for(survey)
-    ready_file.write_text(render_ready(ready_list, held, round_id), encoding="utf-8")
+    ready_text = render_ready(ready_list, held, round_id)
+    if ready_error:
+        ready_text += (
+            "\nREAD ERROR: the verdict could not be computed (%s); the survey sorts every box by the plan text alone this round.\n"
+            % ready_error
+        )
+    ready_file.write_text(ready_text, encoding="utf-8")
+    try:
+        open_sig = (sig_now or (lambda: current_queue_sig(root, review_records)))()
+    except Exception:
+        open_sig = None
+    extra = {"ready_error": ready_error} if ready_error else {}
     row = append_round(
         root,
         session,
@@ -1371,5 +1480,7 @@ def start_round(
         ready_count=len(ready_list),
         started=now.timestamp(),
         prev_survey_digest=prev_digest,
+        open_sig=open_sig,
+        **extra,
     )
     return row, text
