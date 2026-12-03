@@ -161,7 +161,7 @@ const captchaKey = ciMode ? '' : siteKey;
 </section>
 
 <script>
-  import { createEstimator } from './estimate-flow';
+  import { createCalculatorEstimator } from './calculator-estimator';
 
   interface Labels {
     perMonth: string;
@@ -309,25 +309,14 @@ const captchaKey = ciMode ? '' : siteKey;
       );
     }
 
-    // A failed estimate drops the "loading" label so the price area is not stuck beside the error.
-    function showError(message: string): void {
-      priceEl.textContent = '';
-      errorEl.textContent = message;
-      errorEl.hidden = false;
-    }
-
     let timer: number | undefined;
-    const estimate = createEstimator<Resolution>({
+    const estimate = createCalculatorEstimator<Resolution>({
       url: `${ACCOUNT_API}/pricing/estimate`,
-      errorLabel: labels.error,
+      labels,
       readInput,
-      view: {
-        showLoading: () => {
-          priceEl.textContent = labels.loading;
-        },
-        showError,
-        render,
-      },
+      priceEl,
+      errorEl,
+      render,
     });
 
     function schedule(): void {

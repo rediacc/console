@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { createCalculatorEstimator } from '../pricing/calculator-estimator';
 import { createEstimator } from '../pricing/estimate-flow';
 import { countryFromTrace, VAT_RATES_PERCENT, vatRateFor } from '../pricing/vat-rates';
 
@@ -97,7 +98,43 @@ describe('PricingCalculator failed estimate', () => {
     expect(price.text).toBe('$99');
   });
 
-  it('wires the calculator through the estimator', () => {
-    expect(read('../pricing/PricingCalculator.astro')).toMatch(/createEstimator<Resolution>\(/);
+  it('shows the loading label, then the error, on the calculator elements', async () => {
+    const priceEl = { textContent: '' as string | null };
+    const errorEl = { textContent: '' as string | null, hidden: true };
+    const seen: Array<string | null> = [];
+    const estimate = createCalculatorEstimator<string>({
+      url: '/x',
+      labels: { loading: 'Loading', error: 'Could not estimate' },
+      readInput: () => ({}),
+      priceEl,
+      errorEl,
+      render: () => {},
+      fetchImpl: (async () => {
+        seen.push(priceEl.textContent);
+        return { ok: false, json: async () => ({}) };
+      }) as unknown as typeof fetch,
+    });
+    await estimate();
+    expect(seen).toEqual(['Loading']);
+    expect(priceEl.textContent).toBe('');
+    expect(errorEl).toEqual({ textContent: 'Could not estimate', hidden: false });
+  });
+
+  it('hands a good reply to the render callback and leaves the error hidden', async () => {
+    const priceEl = { textContent: '' as string | null };
+    const errorEl = { textContent: '' as string | null, hidden: true };
+    const rendered: string[] = [];
+    const estimate = createCalculatorEstimator<string>({
+      url: '/x',
+      labels: { loading: 'Loading', error: 'Could not estimate' },
+      readInput: () => ({}),
+      priceEl,
+      errorEl,
+      render: (resolution) => rendered.push(resolution),
+      fetchImpl: reply(true, { resolution: '$99' }),
+    });
+    await estimate();
+    expect(rendered).toEqual(['$99']);
+    expect(errorEl.hidden).toBe(true);
   });
 });
