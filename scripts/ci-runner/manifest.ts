@@ -28438,6 +28438,18 @@ export const GATES: readonly GateSpec[] = [
       step: 'Gate declarations agree',
     },
   },
+  {
+    id: 'check:ci-removed-env-vars',
+    run: '.ci/scripts/quality/check_removed_env_vars.py',
+    gate: true,
+    leaves: ['.ci/scripts/quality/check_removed_env_vars.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-code',
+      step: 'Removed env vars stay removed',
+    },
+  },
   // <<< gen-gates
 ];
 

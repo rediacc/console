@@ -22,14 +22,14 @@ A test that must name the variable spells it in pieces (`['REDIACC', 'ALLOW', ..
 
 Exit 0 clean, 1 on a finding or refusal, 2 on a failed control or bad arguments.
 
-NOT WIRED YET, ON PURPOSE. The tree still names the config-edit override in the www pages and a few files outside this plan, so the gate is red today; a header here would register a red gate (gen:gates reads it). The wiring commit (PLAN-rmcp-docs.md DO2, the last commit of the removal's landing) adds the header below between its `----` markers, the package.json script `check:ci-removed-env-vars` and the regenerated manifest, lock and workflow step:
-
-    step: Removed env vars stay removed
-    lane: quality-static
-    needs: submodules
-    selftest: true
-    why: a variable removed with no deprecation window must not survive in code, config,
-         docs or locales, where it teaches users and agents to set it again.
+---- gate ----
+step: Removed env vars stay removed
+lane: quality-code
+needs: submodules
+selftest: true
+why: a variable removed with no deprecation window must not survive in code, config,
+     docs or locales, where it teaches users and agents to set it again.
+---- end gate ----
 """
 
 from __future__ import annotations
