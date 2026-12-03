@@ -10,47 +10,41 @@ order: 17
 language: en
 ---
 
-# AI in the Web Portal
-
-The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. Each section below names what the page is for and its main actions.
+The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked ([Config Storage](/en/docs/config-storage)).
 
 ## Assistant Chat
 
-The assistant chat at **/account/console/ai** is a conversation with a model that can read and operate the organization's infrastructure through the same commands the [web console](/en/docs/web-console) offers. It is for questions such as which repositories are running, when each backup last ran, or whether anything is unhealthy, and for acting on the answer.
+The chat at **/account/console/ai** is a conversation with a model that can read and operate the organization's infrastructure through the same commands as the [web console](/en/docs/web-console). It answers questions such as which repositories run, when each backup last ran, or whether anything is unhealthy, and acts on the answer.
 
-Main actions:
+1. Open the chat and type a question or an instruction. Stop ends a reply that is still streaming.
+2. To skip naming a resource, open the chat from a machine or repository page, which attaches it as context.
+3. Optionally pick the model and effort. Both default to the provider profile and apply to the next message.
+4. Approve each command that changes or deletes data. The chat shows the full command, and one tap of the approval key runs exactly that command once. This holds in every mode, Dangerously allow included ([Approvals](/en/docs/config-storage#approvals)).
 
-- **Ask or give an instruction.** The composer sends a message, and Stop ends a reply that is still streaming. Starter suggestions on the empty chat cover machines, repositories, backups and health.
-- **Add context.** A chat opened from a machine or repository page can attach that resource, so the question needs no names.
-- **Pick the model and effort.** Both pickers default to the provider profile's own setting and apply to the next message.
-- **Approve commands.** Every command the assistant proposes that changes or deletes data asks for its own approval: the chat shows the full command, and one tap of the approval key runs exactly that command, once. This holds in every mode, Dangerously allow included, so the assistant never runs a dangerous command without a person's tap. See [Approvals](/en/docs/config-storage#approvals).
-- **Edit and branch.** An edited message keeps the earlier version, and the version arrows move between branches.
-- **Manage history.** Conversations are listed by recent use, can be pinned, opened again and deleted. Opening a stored conversation requires the config to be unlocked.
-
-The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked. See [Config Storage](/en/docs/config-storage) for unlocking. The token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider.
+An edited message keeps the earlier version, and the version arrows move between branches. Conversations are listed by recent use and can be pinned, reopened and deleted. Opening a stored conversation needs the config unlocked. Token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider.
 
 ## AI Providers
 
-The provider list at **/account/console/ai-providers** decides which models the assistant can use. Each provider is a profile: a preset (for example Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config and are never sent to Rediacc.
+The list at **/account/console/ai-providers** decides which models the assistant can use. A provider is a profile: a preset (such as Anthropic or a custom endpoint), a base URL, a model, a maximum output size and an optional default effort. Keys are written to the encrypted config and are never sent to Rediacc.
 
-Main actions:
+1. Select **Add provider**, fill in the profile and save. Edit changes an existing profile, and a blank key keeps the stored one.
+2. Select **Test**. A real call must use a test tool and answer. The result shows pass or fail with a reason, the HTTP status, the latency and the observed capabilities (streaming, tools).
+3. Select **Make default** to set the profile the assistant starts with. **Remove** deletes it from the config.
 
-- **Add provider** opens the profile form, and Edit changes an existing profile. A key left blank keeps the stored one.
-- **Test** runs a real call in which the model must call a test tool and answer. The result reports pass or fail with a reason, the HTTP status, the latency and the capabilities observed (streaming, tools).
-- **Make default** marks the profile the assistant starts with.
-- **Remove** deletes the profile from the config.
-
-Providers are scoped to a config. Organization providers apply to every team that has none of its own, and team providers take precedence for that team. Owners and admins manage the organization's providers, and team admins manage their team's. An organization can also restrict which models its members may use, from the model policy block on the same page.
+Providers are scoped to a config. Organization providers apply to every team without its own, and team providers take precedence for that team. Owners and admins manage the organization's providers, and team admins manage their team's. The model policy block on the same page restricts which models members may use.
 
 ## AI Usage and Credits
 
-The page at **/account/ai-credits**, shown as the AI tab of the account settings, reports what the models were used for and what the Rediacc AI credit balance is. It is for checking cost and spotting an unexpected spender.
+The page at **/account/ai-credits**, shown as the AI tab of the account settings, reports model usage and the Rediacc AI credit balance.
 
-Main actions:
+1. Choose a period. It sets the window for every table.
+2. Read usage by day, by model and by member: calls, failed calls, and input, output and cached tokens. Owners and admins see every member, and members see only their own.
+3. Select **Export CSV** to download the period.
 
-- **Choose a period.** The period selector sets the window for every table.
-- **Read usage.** Usage is broken down by day, by model and by member, with calls, failed calls and input, output and cached tokens. An owner or admin sees every member on every provider, and a member sees only personal usage.
-- **Export CSV** downloads the usage for the period.
-- **Read the credit balance.** On plans that include the Rediacc AI, the balance and the credit lots show what was granted, when each lot expires and its state (active, expired or refunded). A low balance is flagged, and credits are added through support. When the Rediacc AI is switched off for the organization, or paused for everyone, the page says so.
+On plans that include the Rediacc AI, the credit lots show what was granted, when each expires and its state (active, expired or refunded). A low balance is flagged, and credits are added through support. The page says so when the Rediacc AI is off for the organization or paused for everyone. Usage on the organization's own provider keys appears here too.
 
-Usage on the organization's own provider keys is reported here too, whether or not the plan includes Rediacc AI credits.
+## Related
+
+- [Agentic Operations](/en/docs/agentic-operations)
+- [Web console](/en/docs/web-console)
+- [Config Storage](/en/docs/config-storage)

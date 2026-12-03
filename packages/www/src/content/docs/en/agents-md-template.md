@@ -10,99 +10,69 @@ order: 50
 language: en
 ---
 
-Here is the problem: AI coding assistants (Claude Code, Cursor, Cline, Windsurf) keep inventing `rdc` flags that do not exist, and they cannot tell which Rediacc repo name maps to which GUID without asking you every time. This template fixes that. Paste the block below into your project's `CLAUDE.md`, `.cursorrules`, or whichever agent config file your tool uses.
+AI coding assistants invent `rdc` flags that do not exist and cannot map a repository name to a machine without asking. A short instruction file fixes both. Paste the block below into the project's `CLAUDE.md`, `.cursorrules` or whichever file the tool reads.
 
 ## Template
 
 ```markdown
 # Rediacc Infrastructure
 
-Self-hosted infrastructure platform. Each machine runs Docker-based repositories with encrypted, isolated environments.
+Self-hosted platform. Each machine runs Docker-based repositories with encrypted, isolated environments.
 
 ## CLI Tool: rdc
 
-Install: `curl -fsSL https://www.rediacc.com/install.sh | bash`
+Install: curl -fsSL https://www.rediacc.com/install.sh | bash
 
 ### Key Flags
-- `--output json` (or `-o json`), machine-readable JSON output
-- `--yes` (or `-y`), skip interactive confirmations
-- `--quiet` (or `-q`), suppress informational output
-- `--fields name,status`, limit output fields
-- Auto-JSON: when piped (non-TTY), output defaults to JSON automatically
+- --output json (or -o json): machine-readable output
+- --yes (or -y): skip confirmations
+- --quiet (or -q): suppress informational output
+- --fields name,status: limit output keys
+- Output is JSON automatically when piped (no terminal)
 
 ### JSON Envelope
-All JSON output uses a consistent envelope:
 {"success": true, "command": "...", "data": ..., "errors": null, "warnings": [], "metrics": {"duration_ms": N}}
-
-On error: {"success": false, "command": "...", "data": null, "errors": [{"code": "...", "message": "...", "retryable": false, "guidance": "..."}], ...}
+On error: success is false and errors holds {code, message, retryable, guidance}.
+Relay errors[].next.options[].run to the user verbatim.
 
 ### Common Operations
-
-# Machine status
 rdc machine status <machine> -o json
-
-# List containers on a machine
 rdc machine status <machine> --containers -o json
-
-# Machine health check
 rdc machine health <machine> -o json
-
-# Deploy a repository
 rdc repo up <repo>@<machine> --yes
-
-# Stop a repository
 rdc repo down <repo>@<machine> --yes
-
-# SSH terminal to machine
-rdc term connect <machine>
-
-# SSH terminal to specific repo (sets DOCKER_HOST)
 rdc term connect <repo>@<machine>
-
-# Run command on machine
 rdc term connect <machine> -c "command"
-
-# File sync
-rdc repo sync upload <repo>@<machine> --local ./local-path
-rdc repo sync download <repo>@<machine> --local ./local-path
-
-# List all available commands
+rdc repo sync upload <repo>@<machine> --local ./path
+rdc repo sync download <repo>@<machine> --local ./path
 rdc --help-all
-
-### Architecture
-- **Repository**: Isolated application deployment with its own Docker daemon at /var/run/rediacc/net-<networkId>/docker-<networkId>.sock, loopback IP range (127.0.x.x/26), and encrypted btrfs mount at /mnt/rediacc/mounts/<guid>/
-- **Config**: CLI config at ~/.config/rediacc/rediacc.json. Auto-created on first use.
-- One adapter: **local** (SSH-based)
 
 ### Rules
-- Say "local adapter", never "local mode"
-- S3 is a resource state backend, not a separate adapter
-- Default config is created automatically on first use, do not tell users to run `rdc config init`
-- Always use `--output json` when parsing output programmatically
-- Always use `--yes` to skip confirmations in automated workflows
-- Use `--dry-run` on destructive commands (repo delete, repo up, repo down) to preview before executing
+- Use --output json when parsing output
+- Use --yes in automated workflows
+- Use --dry-run before repo up, repo down and repo delete
+- Never run rdc config edit; change one field with rdc config field set --current
+- Change a grand (production) repository only when the human exported REDIACC_ALLOW_GRAND_REPO
 ```
 
-## Customization
+## Customize
 
-Replace `<machine>` and `<repo>` with your actual machine and repository names. Run `rdc repo list` to list available repositories with their name-to-GUID mapping.
+1. Replace `<machine>` and `<repo>` with real names.
+2. Run `rdc repo list` to list repositories with their machines and GUIDs.
+3. Run `rdc machine status <machine>` to confirm a machine is reachable.
+4. Run `rdc --help-all` to see every command.
 
-### Discovering Your Setup
+## Where each tool reads it
 
-```bash
-# List configured machines
-rdc machine status <machine-name>
+| Tool | File |
+|---|---|
+| Claude Code | `CLAUDE.md` in the project root |
+| Cursor | `.cursorrules` in the project root |
+| Cline | System prompt or project instructions |
+| Windsurf | `.windsurfrules` in the project root |
 
-# List repositories with GUIDs
-rdc repo list
+## Related
 
-# Check what commands are available
-rdc --help-all
-```
-
-## Per-Agent Setup
-
-- **Claude Code**: Save as `CLAUDE.md` in your project root
-- **Cursor**: Save as `.cursorrules` in your project root
-- **Cline**: Add to your Cline system prompt or project instructions
-- **Windsurf**: Save as `.windsurfrules` in your project root
+- [Claude Code setup](/en/docs/ai-agents-claude-code)
+- [JSON output reference](/en/docs/ai-agents-json-output)
+- [AI Agent Safety](/en/docs/ai-agents-safety)
