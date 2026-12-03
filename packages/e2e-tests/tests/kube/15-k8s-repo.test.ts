@@ -1073,7 +1073,7 @@ spec:
       // The zot journal cannot prove a serve: renet configures zot at log level "warn" (pkg/kube/registry/zot.go), so a SUCCESSFUL serve logs nothing and only failing syncs appear. The assertions are therefore on observable behavior:
       // (1) k3s ingested the wiring: its generated containerd config names the mirror endpoint. NOTE the relocated data-dir: this cluster's k3s lives INSIDE the control datastore (the image IS the cluster), so the agent tree is under the mount, not /var/lib/rancher;
       // (2) zot serves a manifest-list image within a bound, and lists it in the catalog;
-      // (3) the repeat GET is served from the cache: fast, with no new warn or error line in the zot journal;
+      // (3) the repeat GET is served from the cache: fast, with no new line of any level in the zot journal (a readable journal is asserted first, so an empty read cannot pass as zero lines);
       // (4) after the pod smoke below, the blob store holds the committed index for the image.
       const containerdCfg = await w1.executeViaBridge(
         `sudo grep -rl '127.0.0.1:5000' ${CTRL_MOUNT}/.rediacc/k3s/data/agent/etc/containerd/ 2>/dev/null | head -5; true`
@@ -1095,9 +1095,18 @@ spec:
         catalog.stdout,
         `zot catalog does not list library/busybox: ${catalog.stdout.trim().slice(0, 200) || 'EMPTY'}`
       ).toContain('library/busybox');
-      const journalBefore = await w1.executeViaBridge(
-        `sudo journalctl -u rediacc-zot --no-pager -q | wc -l`
-      );
+      // `wc -l` alone would make the pipeline status wc's, so an unreadable journal (a sudo failure, a wrong unit) would count 0 before and after and the equality below would pass without proving a cache hit. pipefail plus an active-unit check and a numeric count close that.
+      const zotUnit = await w1.executeViaBridge(`systemctl is-active rediacc-zot; true`);
+      expect(zotUnit.stdout.trim(), 'the rediacc-zot unit is not active').toBe('active');
+      const zotJournalLines = async (): Promise<string> => {
+        const res = await w1.executeViaBridge(
+          `bash -c 'set -o pipefail; sudo journalctl -u rediacc-zot --no-pager -q | wc -l'`
+        );
+        expect(res.code, `zot journal unreadable: ${res.stderr.slice(-200)}`).toBe(0);
+        expect(res.stdout.trim(), 'zot journal line count is not a number').toMatch(/^\d+$/);
+        return res.stdout.trim();
+      };
+      const journalBefore = await zotJournalLines();
       const repeat = await w1.executeViaBridge(manifestGet);
       expect(
         repeat.stdout.trim().split(' ')[0],
@@ -1107,13 +1116,11 @@ spec:
         Number.parseFloat(repeat.stdout.trim().split(' ')[1] ?? ''),
         'repeat manifest GET took 5s or more: it was not served from the cache'
       ).toBeLessThan(5);
-      const journalAfter = await w1.executeViaBridge(
-        `sudo journalctl -u rediacc-zot --no-pager -q | wc -l`
-      );
+      const journalAfter = await zotJournalLines();
       expect(
-        journalAfter.stdout.trim(),
+        journalAfter,
         'the repeat GET added zot journal lines: it triggered an upstream sync instead of a cache hit'
-      ).toBe(journalBefore.stdout.trim());
+      ).toBe(journalBefore);
       // Smoke: a pod pulling through the wired runtime still comes Ready.
       const probe = `{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":65534,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"zotprobe","image":"busybox:1.36","imagePullPolicy":"Always","command":["sleep","30"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}`;
       const run = await kubectl(
@@ -1131,9 +1138,22 @@ spec:
       const committed = await w1.executeViaBridge(
         `sudo cat /var/lib/rediacc/zot/library/busybox/index.json 2>/dev/null; true`
       );
+      // The 1.36 entry itself, by its ref-name annotation: a substring match would also pass for another tag such as 1.36.1.
+      const committedTags = ((): string[] => {
+        try {
+          const index = JSON.parse(committed.stdout) as {
+            manifests?: { annotations?: Record<string, string> }[];
+          };
+          return (index.manifests ?? []).map(
+            (m) => m.annotations?.['org.opencontainers.image.ref.name'] ?? ''
+          );
+        } catch {
+          return [];
+        }
+      })();
       expect(
-        committed.stdout,
-        'zot blob store has no committed index for library/busybox:1.36'
+        committedTags,
+        'zot blob store has no committed index entry for library/busybox:1.36'
       ).toContain('1.36');
     });
 
