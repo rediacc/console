@@ -7,6 +7,7 @@
 
 export { documentFromSections, wireSections } from './document.js';
 export {
+  cuttableLeaves,
   leafPointersOf,
   missingSlicePointers,
   type ResolvedSlice,

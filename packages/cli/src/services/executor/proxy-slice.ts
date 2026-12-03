@@ -26,15 +26,14 @@ import {
   runSlicePolicyKey,
   runTailKeyGrant,
   runTailScopeOf,
-  splitAbsent,
   unwrapConfigKey,
 } from '@rediacc/shared/config-crypto';
 import type { RdcConfig, StoredConfigKeyWrap } from '@rediacc/shared/config-schema';
 import {
   applyWriteIntents,
   checkWriteIntents,
+  cuttableLeaves,
   documentFromSections,
-  leafPointersOf,
   parseWriteIntents,
   resolveSlice,
   type SliceRequest,
@@ -187,8 +186,8 @@ export function createProxySlicer(
       const cut = wireSections(pulled.config);
       const pointers = resolveSlice(entry, request, cut).pointers;
       // A named resource the document does not hold is named absent, never cut: the executor refuses
-      // a slice leaf the blob lacks (shared run-slice.ts `splitAbsent`).
-      const { leaves, absent } = splitAbsent(pointers, leafPointersOf(cut));
+      // a slice leaf the blob lacks, so an empty section is never cut (shared `cuttableLeaves`).
+      const { leaves, absent } = cuttableLeaves(pointers, cut);
       const slice = await cutSliceKeys(
         contentKey,
         { ...target, configKeyVersion: wrap.configKeyVersion },

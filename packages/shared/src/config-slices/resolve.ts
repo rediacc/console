@@ -13,6 +13,7 @@
  */
 
 import { leafPointer, leafSegments, splitLeaves } from '../config-crypto/leaf-keys.js';
+import { splitAbsent } from '../config-crypto/run-slice.js';
 import { parseRef } from '../ref/index.js';
 import { KIND_SECTIONS, RESOURCE_SECTIONS, type SliceRule, sliceRuleFor } from './slice-map.js';
 
@@ -132,6 +133,20 @@ export function requestSeeds(entry: SlicedCommand, request: SliceRequest): [stri
   return seeds;
 }
 
+/**
+ * The leaf pointers a request seeds its slice with: the resources it names (`requestSeeds`) and the
+ * entries the rule says it creates (`creates`, by positional name).
+ */
+function seedPointers(rule: SliceRule, entry: SlicedCommand, request: SliceRequest): string[] {
+  const seeds = requestSeeds(entry, request);
+  if (rule.kind === 'leaves') {
+    for (const [positional, section] of Object.entries(rule.creates ?? {})) {
+      for (const name of asNames(request.positionals?.[positional])) seeds.push([section, name]);
+    }
+  }
+  return seeds.map(([section, name]) => leafPointer(section, name));
+}
+
 /** Every string inside a JSON value. */
 function* stringsIn(value: unknown): Generator<string> {
   if (typeof value === 'string') {
@@ -206,7 +221,7 @@ export function resolveRule(
   const fixed = new Set(rule.leaves.flatMap((pointer) => leavesUnder(pointer, all)));
   if (!rule.resources) return { whole: false, pointers: [...fixed].sort(byCodeUnit) };
 
-  const seeds = requestSeeds(entry, request).map(([section, name]) => leafPointer(section, name));
+  const seeds = seedPointers(rule, entry, request);
   const start =
     seeds.length > 0
       ? seeds
@@ -236,7 +251,7 @@ export function missingSlicePointers(
   const rule = sliceRuleFor(entry);
   if (rule.kind === 'whole' || !rule.resources) return [];
   const carried = new Set(slicePointers);
-  const seeds = requestSeeds(entry, request).map(([section, name]) => leafPointer(section, name));
+  const seeds = seedPointers(rule, entry, request);
   return [...new Set(seeds)].filter((pointer) => !carried.has(pointer)).sort(byCodeUnit);
 }
 
@@ -247,4 +262,29 @@ export function resolveSlice(
   sections: Record<string, unknown>
 ): ResolvedSlice {
   return resolveRule(sliceRuleFor(entry), entry, request, sections);
+}
+
+/**
+ * Split a slice's pointers into the leaves to cut keys for and the resources to name absent, against
+ * the wire sections of the document the slice is cut from.
+ *
+ * An empty section (`/repositories` as `{}`) is structure, not data (write-intents.ts), and is in
+ * neither list: the document a pull rebuilds carries `machines: {}` and `repositories: {}` whether
+ * the blob holds those leaves or not (config-schema/payload.ts `fromFullConfig`), and a key cut for
+ * a leaf the blob lacks fails the executor's integrity check. Leaving it out loses nothing, since
+ * the executor's rebuild restores the same empty family.
+ */
+export function cuttableLeaves(
+  pointers: Iterable<string>,
+  sections: Record<string, unknown>
+): { leaves: string[]; absent: string[] } {
+  const empty = new Set(
+    Object.entries(sections)
+      .filter(([, value]) => isPlainObject(value) && Object.keys(value).length === 0)
+      .map(([section]) => leafPointer(section))
+  );
+  return splitAbsent(
+    [...pointers].filter((pointer) => !empty.has(pointer)),
+    leafPointersOf(sections)
+  );
 }

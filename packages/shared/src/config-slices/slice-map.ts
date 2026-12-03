@@ -65,7 +65,19 @@ export type SliceRule =
    * Fixed leaves (a section pointer covers each of its children), plus the request's resources and
    * their references when `resources` is set.
    */
-  | { kind: 'leaves'; leaves: readonly string[]; resources: boolean; reason?: string };
+  | {
+      kind: 'leaves';
+      leaves: readonly string[];
+      resources: boolean;
+      reason?: string;
+      /**
+       * Positionals that name the entry the command creates, by positional name, with the family
+       * the entry lands in. Their kind is `plain` (the name is new, so nothing resolves it), yet the
+       * entry is written: the slice carries it like a named resource, present or not, so a later cut
+       * of the same run (a poll that rolls a failed create back) still reaches it.
+       */
+      creates?: Readonly<Record<string, string>>;
+    };
 
 /** Section pointers, as the `leaves` of a rule name them. */
 function sections(...names: string[]): string[] {
@@ -114,6 +126,20 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     leaves: [...BASE_MACHINE, '/cfDnsApiToken'],
     resources: true,
     reason: 'Provisions DNS for the machine with the Cloudflare token.',
+  },
+  'repo create': {
+    kind: 'leaves',
+    leaves: BASE_MACHINE,
+    resources: true,
+    creates: { name: 'repositories' },
+    reason: 'Registers /repositories/<name>, and a failed create removes it again.',
+  },
+  'machine provision': {
+    kind: 'leaves',
+    leaves: BASE_MACHINE,
+    resources: true,
+    creates: { name: 'machines' },
+    reason: 'Registers /machines/<name> for the machine it provisions, and writes to it again.',
   },
   'cluster create': {
     kind: 'leaves',

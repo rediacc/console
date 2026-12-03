@@ -13,10 +13,9 @@ import {
   RUN_SLICE_TTL_MS,
   type RunSlice,
   runSlicePolicyKey,
-  splitAbsent,
   unwrapEnvelopeConfigKey,
 } from '@rediacc/shared/config-crypto';
-import { leafPointersOf, resolveSlice, wireSections } from '@rediacc/shared/config-slices';
+import { cuttableLeaves, resolveSlice, wireSections } from '@rediacc/shared/config-slices';
 import {
   CONFIG_ID,
   FAKE_CEK_GENERATION,
@@ -43,8 +42,9 @@ export async function cutRunSlice(
   const document = await store.current();
   const sections = wireSections(document);
   const resolved = options.pointers ?? resolveSlice(entry, run, sections).pointers;
-  // A named resource the document does not hold is named absent, never cut (run-slice.ts).
-  const { leaves: pointers, absent } = splitAbsent(resolved, leafPointersOf(sections));
+  // A named resource the document does not hold is named absent and an empty section never
+  // cut (shared `cuttableLeaves`).
+  const { leaves: pointers, absent } = cuttableLeaves(resolved, sections);
   const envelope = store.storedEnvelope() as unknown as ConfigEnvelope;
   const contentKey = await unwrapEnvelopeConfigKey(envelope, store.cek, BINDING);
   const slice = await cutSliceKeys(

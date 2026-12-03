@@ -12,16 +12,26 @@ import {
   generateSdkMaster,
   sdkDerive,
   selectiveDecryptSlice,
+  splitAbsent,
   unwrapEnvelopeConfigKey,
 } from '../../config-crypto/index.js';
-import { buildConfigPushPayload, decryptConfigPullPayload } from '../../config-schema/payload.js';
+import {
+  buildConfigPushPayload,
+  decryptConfigPullPayload,
+  fromFullConfig,
+} from '../../config-schema/payload.js';
 import type { RdcConfig } from '../../config-schema/schemas.js';
 import {
   applyWriteIntents,
   checkWriteIntents,
+  cuttableLeaves,
   diffSections,
   documentFromSections,
+  leafPointersOf,
+  missingSlicePointers,
   parseWriteIntents,
+  planeDefault,
+  resolveRule,
   resolveSlice,
   SLICE_OVERRIDES,
   sliceRuleFor,
@@ -254,5 +264,150 @@ describe('write intents', () => {
     };
     expect(parseWriteIntents(good)).toEqual(good);
     expect(() => parseWriteIntents({ ...good, intents: [{ op: 'set', pointer: '/x' }] })).toThrow();
+  });
+});
+
+/** Seal `config`, pull it back the way every client does, and return what a cutter sees. */
+async function sealedAndPulled(config: RdcConfig) {
+  const cek = await generateCek();
+  const sdkDerived = await sdkDerive(generateSdkMaster(), 9);
+  const payload = await buildConfigPushPayload(config, {
+    version: 4,
+    sdkEpoch: 9,
+    sdkDerived,
+    cek,
+    cekGeneration: 1,
+    storeId: 'store-s',
+  });
+  const binding = { storeId: 'store-s', configId: CONFIG_ID, teamId: null };
+  const contentKey = await unwrapEnvelopeConfigKey(payload.envelope, cek, binding);
+  const pulled = fromFullConfig(
+    await decryptConfigPullPayload(payload, { cek, sdkDerived, binding })
+  );
+  const open = async (leaves: string[]) =>
+    selectiveDecryptSlice(
+      payload,
+      await cutSliceKeys(
+        contentKey,
+        { ...binding, configKeyVersion: payload.envelope.configKeyVersion as number },
+        leaves
+      ),
+      sdkDerived,
+      binding
+    );
+  return { sections: wireSections(pulled), open };
+}
+
+const machinesOnly = (repositories?: Record<string, unknown>) =>
+  ({
+    ...doc,
+    resources: {
+      machines: doc.resources?.machines,
+      ...(repositories ? { repositories } : {}),
+    },
+  }) as unknown as RdcConfig;
+
+describe('cuttableLeaves', () => {
+  it('a config without repositories cuts a slice its blob opens', async () => {
+    const { sections, open } = await sealedAndPulled(machinesOnly());
+    // The pull rebuilds `repositories: {}`, a leaf the blob never sealed.
+    expect(leafPointersOf(sections)).toContain('/repositories');
+    const resolved = resolveSlice(
+      commandOf('repo list'),
+      { pathKey: 'repo list', params: {}, positionals: {} },
+      sections
+    );
+    expect(resolved.pointers).toContain('/repositories');
+    const { leaves, absent } = cuttableLeaves(resolved.pointers, sections);
+    expect(leaves).not.toContain('/repositories');
+    expect(absent).toEqual([]);
+    const opened = await open(leaves);
+    expect(opened.machines).toEqual(doc.resources?.machines);
+    // Control: the same pointers split against the bare leaf list cut a key for /repositories,
+    // and the blob refuses it.
+    const bare = splitAbsent(resolved.pointers, leafPointersOf(sections));
+    expect(bare.leaves).toContain('/repositories');
+    await expect(open(bare.leaves)).rejects.toThrow(
+      'leaf "/repositories" of the slice is not carried'
+    );
+  });
+
+  it('a blob that does carry the empty section still opens without it', async () => {
+    const { sections, open } = await sealedAndPulled(machinesOnly({}));
+    const { leaves } = cuttableLeaves(leafPointersOf(sections), sections);
+    expect(leaves).not.toContain('/repositories');
+    const opened = fromFullConfig(await open(leaves));
+    expect(opened.resources.repositories).toEqual({});
+  });
+
+  it('names a resource the document lacks absent, and cuts the ones it holds', () => {
+    expect(cuttableLeaves(['/machines/prod', '/machines/ghost'], wireSections(doc))).toEqual({
+      leaves: ['/machines/prod'],
+      absent: ['/machines/ghost'],
+    });
+  });
+});
+
+describe('a command that creates an entry carries it in its slice', () => {
+  const create = (name: string) => ({
+    pathKey: 'repo create',
+    params: { machine: 'prod' },
+    positionals: { name },
+  });
+
+  it('repo create carries /repositories/<name> before and after the create', () => {
+    const before = wireSections(doc);
+    const first = resolveSlice(commandOf('repo create'), create('fresh'), before);
+    expect(first.pointers).toContain('/repositories/fresh');
+    expect(cuttableLeaves(first.pointers, before).absent).toEqual(['/repositories/fresh']);
+    // The poll of the same run cuts again from the document the create already wrote.
+    const after = applyWriteIntents(before, [
+      { op: 'set', pointer: '/repositories/fresh', value: { grand: 'base', tags: {} } },
+    ]);
+    const poll = resolveSlice(commandOf('repo create'), create('fresh'), after);
+    expect(poll.pointers).toContain('/repositories/fresh');
+    // Undoing a failed create removes the entry inside the poll's slice.
+    const undo = [{ op: 'delete' as const, pointer: '/repositories/fresh' }];
+    expect(() => checkWriteIntents(undo, new Set(poll.pointers), after)).not.toThrow();
+    expect(missingSlicePointers(commandOf('repo create'), create('fresh'), poll.pointers)).toEqual(
+      []
+    );
+    // Control: the plane default, which knows nothing of the created name, cuts a poll slice the
+    // undo is refused on.
+    const plain = resolveRule(
+      planeDefault('machine'),
+      commandOf('repo create'),
+      create('fresh'),
+      after
+    );
+    expect(plain.pointers).not.toContain('/repositories/fresh');
+    expect(() => checkWriteIntents(undo, new Set(plain.pointers), after)).toThrow(
+      WriteIntentRefusedError
+    );
+  });
+
+  it('the executor refuses a repo create slice that does not carry the created name', () => {
+    const sections = wireSections(doc);
+    const slice = resolveSlice(commandOf('repo create'), create('fresh'), sections);
+    const without = slice.pointers.filter((pointer) => pointer !== '/repositories/fresh');
+    expect(missingSlicePointers(commandOf('repo create'), create('fresh'), without)).toEqual([
+      '/repositories/fresh',
+    ]);
+  });
+
+  it('machine provision carries /machines/<name>', () => {
+    const request = { pathKey: 'machine provision', params: {}, positionals: { name: 'new-box' } };
+    const slice = resolveSlice(commandOf('machine provision'), request, wireSections(doc));
+    expect(slice.pointers).toContain('/machines/new-box');
+  });
+
+  it('a create rule names nothing when its positional is not given', () => {
+    const slice = resolveSlice(
+      commandOf('repo create'),
+      { pathKey: 'repo create', params: { machine: 'prod' }, positionals: {} },
+      wireSections(doc)
+    );
+    expect(slice.pointers).not.toContain('/repositories/undefined');
+    expect(slice.pointers.filter((pointer) => pointer.startsWith('/repositories/'))).toEqual([]);
   });
 });
