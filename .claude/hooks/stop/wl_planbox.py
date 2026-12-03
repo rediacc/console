@@ -914,7 +914,7 @@ def box_open(root, plan, sig):
 
 
 def readiness(root, row):
-    """`(verdict, detail, picks)` for one queued row. Verdicts: `ready` (every commit landed, or none was named), `waiting` (a commit is not landed yet, or landed in a submodule whose gitlink no console commit has moved to it, see `gitlink_commit`), `closed` (the box is no longer open), `refused` (the plan or a commit cannot be found). `picks` is `[(key, landed sha)]` for a ready row."""
+    """`(verdict, detail, picks)` for one queued row. Verdicts: `ready` (every commit landed, or none was named), `waiting` (a commit is not landed yet, or landed in a submodule whose gitlink no console commit has moved to it, see `gitlink_commit`), `closed` (the box is no longer open), `refused` (the plan or a commit cannot be found), `owed` (the newest investigation row is not `present`, see `investigation_hold`: the row stays queued until the owed work lands, and the Stop check does not count it). `picks` is `[(key, landed sha)]` for a ready row."""
     is_open = box_open(root, row.get("plan"), row.get("sig"))
     if is_open is None:
         return "refused", "plan %s does not resolve under agent/plans/" % row.get("plan"), []
@@ -943,7 +943,30 @@ def readiness(root, row):
         picks.append((key, landed))
     if waiting:
         return "waiting", "not landed yet: %s" % ", ".join(waiting), []
+    held = investigation_hold(root, row)
+    if held:
+        return "owed", held, []
     return "ready", "", picks
+
+
+def investigation_hold(root, row):
+    """The refusal text when the box's newest investigation row records anything but `present`, else "". A writer's report never overrides a recorded partial or absent verdict (DT7, 2026-11-25: a tick landed "done" over `partial, owed code`). The ONE predicate behind `--apply-ticks`' refusal and the Stop hook's `ready-ticks` count, so a row apply-ticks would refuse is never named as ready."""
+    import wl_planrec as R
+
+    resolved = resolve_plan(root, row.get("plan"))
+    if not resolved:
+        return ""
+    latest = R.investigation_for(root, resolved[0], row.get("sig"))
+    if latest is None or latest.get("verdict") == "present":
+        return ""
+    return (
+        "the newest investigation (%s) records %s%s; re-investigate before a writer's tick applies (row kept)"
+        % (
+            latest.get("at", "?"),
+            latest.get("verdict", "?"),
+            (", owed " + str(latest["owed"])) if latest.get("owed") else "",
+        )
+    )
 
 
 def main(argv):

@@ -1055,7 +1055,7 @@ def _applyticks_cli(argv):
             tally["wait"] += 1
             print("  WAIT     %s: %s" % (label, detail))
             continue
-        if verdict == "refused":
+        if verdict in ("refused", "owed"):
             tally["refused"] += 1
             refused += 1
             print("  REFUSED  %s: %s" % (label, detail))
@@ -1080,20 +1080,6 @@ def _applyticks_cli(argv):
         )
         cmds = []
         latest = R.investigation_for(root, rel, row["sig"])
-        if latest is not None and latest.get("verdict") != "present":
-            # A writer's report never overrides a recorded partial or absent verdict: the lead found a clause unmet (DT7, 2026-11-25: ticked "done" over `partial, owed code` with its timing accept unmet). Re-investigate once the owed work lands, then the row applies.
-            tally["refused"] += 1
-            refused += 1
-            print(
-                "  REFUSED  %s: the newest investigation (%s) records %s%s; re-investigate before a writer's tick applies (row kept)"
-                % (
-                    label,
-                    latest.get("at", "?"),
-                    latest.get("verdict", "?"),
-                    (", owed " + str(latest["owed"])) if latest.get("owed") else "",
-                )
-            )
-            continue
         # ONE CALL, and the dry run makes it too. `--plan-tick ... --investigate present <pointers>` vets the investigation row and the tick together, so a dry run without `--write` meets every refusal the write would (2026-12-02: a dry run printed 8 rows READY and the write refused all 8 on citations nothing had checked).
         cmd = ["--plan-tick", me, rel, row["sig"], evidence]
         if latest is None:
