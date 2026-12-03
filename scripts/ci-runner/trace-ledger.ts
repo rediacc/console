@@ -2709,6 +2709,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 0.3,
   },
+  'check:ci-run-animation-coverage': {
+    tracedAt: '2026-12-03T15:52Z',
+    tree: 'fa0c6ae62f03742d0b4a94d176159ca4b52bf0bf',
+    verdict: 'paths',
+    reads: 13,
+    listed: 5,
+    coveragePct: 0.1,
+    seconds: 9.9,
+  },
   'check:ci-runner-advice': {
     tracedAt: '2026-11-24T09:06Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',

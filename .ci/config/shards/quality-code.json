@@ -1,23 +1,21 @@
 {
   "lane": "quality-code",
   "of": 4,
-  "generatedAt": "2026-12-03T14:52:16.468Z",
+  "generatedAt": "2026-12-03T17:49:31.208Z",
   "legs": [
     {
       "index": 1,
       "ids": [
         "check:format",
-        "check:ci-rubric-calibration",
         "check:ci-fetch-retry",
         "check:ci-typecheck-scope-coverage",
-        "check:ci-job-aggregation",
         "check:ci-setup-idempotency",
         "check:ci-pr-task-trailers",
         "check:ci-merge-method-prose",
         "check:ci-host-toolchain-coverage",
         "check:ci-git-op-conditionals",
+        "check:ci-go-tool-path",
         "check:ci-watch-recipe",
-        "check:ci-cli-doc-coverage",
         "check:ci-pin-registry",
         "check:ci-selftest-reachability",
         "check:ci-lockfile",
@@ -29,23 +27,25 @@
         "check:ci-shared-constant-duplication",
         "check:ci-worker-secret-names",
         "check:ci-no-client-key-composition",
+        "check:ci-retention-knob-parity",
         "check:ci-pin-freshness",
         "check:ci-enumeration-vacuity",
-        "check:ci-removed-env-vars"
+        "check:ci-docker-npm-pins",
+        "check:ci-gen-gates"
       ]
     },
     {
       "index": 2,
       "ids": [
         "check:ci-judged-rule-wiring",
-        "check:ci-npmrc",
-        "check:ci-git-tool-safety",
+        "check:ci-job-aggregation",
+        "check:ci-swallowed-failures",
         "check:ci-pr-epic-block",
-        "check:ci-shell-size",
         "check:ci-devbox-exec",
         "check:ci-toolchain-pins",
         "check:ci-gate-prerequisites",
         "check:ci-runner-selftest",
+        "check:ci-cli-doc-coverage",
         "check:ci-standalone-selftests",
         "check:ci-ceph-image-pin",
         "check:ci-inner-timeout-reachable",
@@ -55,14 +55,15 @@
         "check:ci-generated-artifacts",
         "check:ci-worklist-path-resolution",
         "check:ci-breakpoint-drift",
-        "check:ci-runtime-imports-are-deps",
         "check:ci-backup-manifest-shape-parity",
         "check:ci-builder-env-contract",
         "check:ci-test-scripts-reachable",
         "check:ci-account-layer-isolation",
+        "check:ci-jq-boolean-default",
         "check:ci-changed-selection",
         "check:ci-paths-origin",
-        "check:ci-step-phase-coverage"
+        "check:ci-step-phase-coverage",
+        "check:ci-removed-env-vars"
       ]
     },
     {
@@ -70,9 +71,11 @@
       "ids": [
         "check:version",
         "check:lint",
+        "check:ci-rubric-calibration",
         "check:ci-shape-duplication",
         "check:types",
         "check:ci-command-tree",
+        "check:ci-npmrc",
         "check:ci-native-rebuild",
         "check:ci-control-vacuity",
         "check:ci-pr-head-ref-completeness",
@@ -90,11 +93,9 @@
         "check:ci-design-tree",
         "check:ci-fetch-integrity",
         "check:ci-backup-bucket-conformance",
-        "check:ci-retention-knob-parity",
         "check:cli-examples",
         "check:ci-max-lines",
         "check:ci-gate-contract",
-        "check:ci-docker-npm-pins",
         "check:ci-page-title-labels"
       ]
     },
@@ -104,11 +105,11 @@
         "lint:unused",
         "check:ci-knip-blockers",
         "check:ci-www-build-token",
-        "check:ci-swallowed-failures",
+        "check:ci-git-tool-safety",
         "check:ci-bootstrap-idempotency",
         "check:ci-devcontainer-scripts",
+        "check:ci-shell-size",
         "check:ci-toolchain-env-dockerfile-sync",
-        "check:ci-go-tool-path",
         "check:ci-guard-mention-anchoring",
         "check:ci-pipefail-grep-q",
         "check:ci-peer-deps",
@@ -119,16 +120,16 @@
         "check:ci-workflows",
         "check:ci-workflow-gates",
         "check:ci-schema-coverage",
+        "check:ci-runtime-imports-are-deps",
         "check:ci-aws-credential-bridge",
         "check:ci-backup-protocol-conformance",
         "check:ci-gate-mutations",
         "check:ci-dead-bash",
         "check:actions",
-        "check:ci-jq-boolean-default",
         "check:ci-source-rules",
         "check:ci-lane-budget",
         "check:ci-package-key-budget",
-        "check:ci-gen-gates"
+        "check:ci-run-animation-coverage"
       ]
     }
   ],
@@ -206,6 +207,7 @@
     "check:ci-removed-env-vars": null,
     "check:ci-retention-knob-parity": 200,
     "check:ci-rubric-calibration": 153,
+    "check:ci-run-animation-coverage": null,
     "check:ci-runner-selftest": 14000,
     "check:ci-runtime-imports-are-deps": 200,
     "check:ci-schema-coverage": 1000,

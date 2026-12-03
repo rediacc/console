@@ -1,0 +1,285 @@
+"""Gate test for `rediacc_ci.quality.run_animation_coverage` (`check:ci-run-animation-coverage`).
+
+The gate holds every proxy-capable leaf to a verified run-animation overlay and every overlay to the contract, renet's step ids and the English console keys, against a shrink-only baseline (agent/plans/PLAN-run-animations.md D7, box RA16).
+
+BOTH DIRECTIONS, ON THE REAL SHAPE. The selftest proves the rules against a small fixture. That proves the rules, not that the gate reads this tree as it is written, so the plants here start from a COPY OF THE REAL inputs (renet's Go sources, contract.json, the generated statics, animation-spec.ts, timeline.ts, the English console.json and the committed baseline) under a root override and change exactly one thing each. The unplanted copy is the control: it must be green, or every red below could be red for a reason unrelated to its plant.
+
+THE DRAIN CONTROL is the one the baseline lives by: a real verified overlay for `repo push`, citing the real renet line that emits `transfer`, makes `R1 repo push` and `R3 transfer` stale, `--write-baseline` removes exactly those two and adds nothing, and the gate is green again.
+
+ZERO INPUTS IS 77. An empty root, and a filter that selects no leaf, must say they cannot run, never report a clean set.
+
+NO `xdist_group`. Every case is a subprocess over the real tree (read only) or over its own tmp_path copy.
+"""
+
+import json
+import pathlib
+import shutil
+import sys
+
+from rediacc_ci import paths
+from rediacc_ci.quality import run_animation_coverage as rac
+from rediacc_ci.quality import step_phase_coverage as spc
+from rediacc_ci.tests.gates import harness
+
+MODULE = "rediacc_ci.quality.run_animation_coverage"
+SUT = paths.from_root(".ci", "rediacc_ci", "quality", "run_animation_coverage.py")
+REAL_RENET = paths.from_root(*rac.RENET_REL.split("/"))
+COPIED = (
+    rac.CONTRACT_REL,
+    rac.GENERATED_REL,
+    rac.SPEC_TS_REL,
+    rac.TIMELINE_REL,
+    rac.CONSOLE_EN_REL,
+    rac.BASELINE_REL,
+)
+
+
+def _run(*args: str, root: pathlib.Path | None = None) -> harness.RunResult:
+    env = {"PYTHONPATH": str(paths.from_root(".ci"))}
+    if root is not None:
+        env[paths.ROOT_ENV] = str(root)
+    return harness.run([sys.executable, "-m", MODULE, *args], cwd=paths.repo_root(), env=env)
+
+
+def _require_subject(gate) -> None:
+    if not SUT.is_file():
+        gate.log_fail("subject under test is missing: %s" % paths.relative_to_root(SUT))
+    if not (REAL_RENET / "pkg" / "output" / "steps.go").is_file():
+        gate.log_fail(
+            "%s is not checked out, so no case below could read a step id. Fix: git submodule update --init %s"
+            % (rac.RENET_REL, rac.RENET_REL)
+        )
+    if not paths.from_root(*rac.CONSOLE_EN_REL.split("/")).is_file():
+        gate.log_fail(
+            "%s is missing. Fix: git submodule update --init private/account" % rac.CONSOLE_EN_REL
+        )
+
+
+def _go_only(directory: str, names: list[str]) -> list[str]:
+    base = pathlib.Path(directory)
+    return [n for n in names if (base / n).is_file() and not n.endswith(".go")]
+
+
+def _copy_root(tmp_path: pathlib.Path) -> pathlib.Path:
+    """A root holding the real renet Go sources and the gate's real inputs, and nothing else."""
+    root = tmp_path / "root"
+    shutil.copytree(REAL_RENET, root / rac.RENET_REL, ignore=_go_only, symlinks=True)
+    for rel in COPIED:
+        dst = root / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(paths.from_root(*rel.split("/")), dst)
+    return root
+
+
+def _write_overlay(root: pathlib.Path, overlay: dict) -> pathlib.Path:
+    path = root / rac.OVERLAY_DIR_REL / rac.overlay_file_name(overlay["command"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(overlay, indent=2), encoding="utf-8")
+    return path
+
+
+def _a_console_key() -> str:
+    """A key that resolves in the real English console.json, so an overlay plant is red only for its own reason."""
+    console = json.loads(
+        paths.from_root(*rac.CONSOLE_EN_REL.split("/")).read_text(encoding="utf-8")
+    )
+    for k, v in console.items():
+        if isinstance(v, str):
+            return "console.%s" % k
+    raise AssertionError("the English console.json holds no top-level string key")
+
+
+def _gap_overlay(command: str, **changes) -> dict:
+    ov = {
+        "command": command,
+        "family": "transfer",
+        "status": "gap",
+        "steps": [{"id": "send", "titleKey": _a_console_key(), "emits": [], "internal": []}],
+        "source": {"files": []},
+    }
+    ov.update(changes)
+    return ov
+
+
+def test_gate_green_on_real_tree_with_a_non_trivial_shape(gate):
+    gate.log_test("the gate is green on the real tree and prints a non-empty shape")
+    _require_subject(gate)
+    result = _run()
+    gate.assert_exit(0, result, "gate must pass on the committed tree and baseline")
+    gate.assert_contains(result.combined, "controls first", "controls ran before the verdict")
+    gate.assert_contains(
+        result.combined, "every plant fired", "the selftest reported in the real run"
+    )
+    gate.assert_contains(
+        result.combined, "run animation coverage: all ", "green summary line present"
+    )
+    gate.assert_contains(
+        result.combined, "R3 claim half: judged", "the unfiltered run judges the claim half"
+    )
+    gate.log_pass("green over the committed baseline")
+
+
+def test_selftest_passes(gate):
+    gate.log_test("the gate's own controls pass behind --selftest")
+    _require_subject(gate)
+    result = _run("--selftest")
+    gate.assert_exit(0, result, "selftest must pass")
+    gate.assert_contains(result.combined, "every plant fired", "selftest verdict present")
+    gate.log_pass("selftest green")
+
+
+def test_unplanted_copy_is_green_and_a_track_judges_its_own(gate, tmp_path):
+    gate.log_test("CONTROL: an untouched copy is green, whole and as track A")
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    result = _run(root=root)
+    gate.assert_exit(0, result, "the copy must be green, or every plant below proves nothing")
+    result = _run("--family-track", "A", root=root)
+    gate.assert_exit(0, result, "track A must be green on the copy")
+    gate.assert_contains(result.combined, "(--family-track A)", "the scope is named")
+    gate.assert_contains(
+        result.combined, "not judged under a filter", "the claim half is said to be skipped"
+    )
+    gate.log_pass("unplanted copy green")
+
+
+def test_unclaimed_renet_step_is_caught(gate, tmp_path):
+    gate.log_test("PLANT: a renet timer emitting an id no overlay claims is a NEW gap")
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    probe = root / rac.RENET_REL / "cmd" / "renet" / "zz_gate_probe.go"
+    probe.write_text(
+        'package main\n\nfunc zzGateProbe() {\n\ttimer := output.NewStepTimer()\n\ttimer.Start("zz_unclaimed_probe")\n}\n',
+        encoding="utf-8",
+    )
+    result = _run(root=root)
+    gate.assert_exit(1, result, "an unclaimed step id must fail")
+    gate.assert_contains(result.combined, "NEW gap", "it is new debt, not forgiven")
+    gate.assert_contains(
+        result.combined, "zz_gate_probe.go:5", "the finding names the file and line"
+    )
+    gate.assert_contains(
+        result.combined, "step `zz_unclaimed_probe` is emitted", "the finding names the id"
+    )
+    gate.log_pass("unclaimed id caught")
+
+
+def test_overlay_for_a_removed_command_is_caught(gate, tmp_path):
+    gate.log_test("PLANT: an overlay naming a command the contract does not have")
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    _write_overlay(root, _gap_overlay("repo teleport"))
+    result = _run(root=root)
+    gate.assert_exit(1, result, "an orphan overlay must fail")
+    gate.assert_contains(result.combined, "`repo teleport` is no command", "R2 names it")
+    gate.log_pass("orphan overlay caught")
+
+
+def test_missing_i18n_key_is_caught(gate, tmp_path):
+    gate.log_test("PLANT: an overlay key that console.json does not hold")
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    ov = _gap_overlay("repo push")
+    ov["steps"][0]["titleKey"] = "console.zzGateProbe.missing"
+    _write_overlay(root, ov)
+    result = _run(root=root)
+    gate.assert_exit(1, result, "a missing key must fail")
+    gate.assert_contains(
+        result.combined, "key `console.zzGateProbe.missing` is not a string", "R5 names it"
+    )
+    gate.log_pass("missing key caught")
+
+
+def test_overlay_setting_destructive_is_caught(gate, tmp_path):
+    gate.log_test("PLANT: an overlay that sets `destructive`, which the contract owns")
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    _write_overlay(root, _gap_overlay("repo push", destructive=False))
+    result = _run(root=root)
+    gate.assert_exit(1, result, "an overlay setting destructive must fail, whatever its value")
+    gate.assert_contains(result.combined, "sets `destructive` at (root)", "R6 names it")
+    gate.log_pass("destructive override caught")
+
+
+def test_guessed_step_id_is_caught(gate, tmp_path):
+    gate.log_test("PLANT: an overlay `emits` holding the package's guess `flush`")
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    ov = _gap_overlay("repo push")
+    ov["steps"][0]["emits"] = ["flush"]
+    _write_overlay(root, ov)
+    result = _run(root=root)
+    gate.assert_exit(1, result, "a guessed step id must fail")
+    gate.assert_contains(result.combined, "`emits` names `flush`", "R3 names it")
+    gate.log_pass("guessed id caught")
+
+
+def test_baseline_entry_no_longer_a_gap_fails_then_drains(gate, tmp_path):
+    gate.log_test(
+        "PLANT: a real verified overlay drains two baseline entries; stale fails, the write removes exactly them"
+    )
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    where = spc.emitted_ids(str(REAL_RENET))["ids"].get("transfer")
+    if not where:
+        gate.log_fail(
+            "renet no longer emits `transfer`; pick another real id for this drain control"
+        )
+    ov = _gap_overlay("repo push", status="verified")
+    ov["steps"][0]["emits"] = ["transfer"]
+    ov["source"] = {"files": [where[0]]}
+    _write_overlay(root, ov)
+    baseline_path = root / rac.BASELINE_REL
+    before = json.loads(baseline_path.read_text(encoding="utf-8"))["gaps"]
+    for entry in ("R1 repo push", "R3 transfer"):
+        if entry not in before:
+            gate.log_fail(
+                "`%s` is not in the committed baseline any more; pick another drain" % entry
+            )
+    result = _run(root=root)
+    gate.assert_exit(1, result, "a baseline entry that is no longer a gap must fail")
+    gate.assert_contains(result.combined, "STALE baseline", "named as stale")
+    gate.assert_contains(result.combined, "R1 repo push", "the covered command is stale")
+    gate.assert_contains(result.combined, "R3 transfer", "the claimed id is stale")
+    result = _run("--write-baseline", root=root)
+    gate.assert_exit(0, result, "the drain writes")
+    after = json.loads(baseline_path.read_text(encoding="utf-8"))["gaps"]
+    added = sorted(set(after) - set(before))
+    removed = sorted(set(before) - set(after))
+    if added or removed != ["R1 repo push", "R3 transfer"]:
+        gate.log_fail("the drain changed the wrong set: added %s, removed %s" % (added, removed))
+    result = _run(root=root)
+    gate.assert_exit(0, result, "green after the drain")
+    gate.log_pass("stale entry fails, drain removes exactly it, nothing added")
+
+
+def test_write_baseline_refuses_growth(gate, tmp_path):
+    gate.log_test("PLANT: --write-baseline over a NEW gap refuses rather than enshrining it")
+    _require_subject(gate)
+    root = _copy_root(tmp_path)
+    baseline_path = root / rac.BASELINE_REL
+    body = json.loads(baseline_path.read_text(encoding="utf-8"))
+    body["gaps"].remove("R1 repo push")
+    baseline_path.write_text(json.dumps(body, indent=2), encoding="utf-8")
+    result = _run("--write-baseline", root=root)
+    gate.assert_exit(1, result, "a write that would grow the baseline must refuse")
+    gate.assert_contains(result.combined, "+ R1 repo push", "the addition is named")
+    gate.log_pass("growth refused")
+
+
+def test_empty_root_and_empty_filter_cannot_run(gate, tmp_path):
+    gate.log_test("ANTI-VACUITY: an empty root and a filter selecting nothing are CANNOT RUN (77)")
+    _require_subject(gate)
+    result = _run(root=tmp_path)
+    gate.assert_exit(77, result, "an empty root must refuse a verdict")
+    gate.assert_contains(result.combined, "CANNOT RUN", "the refusal is named")
+    result = _run("--only", "zz_no_such_group")
+    gate.assert_exit(77, result, "an empty filter must refuse a verdict")
+    gate.assert_contains(result.combined, "selects no animation leaf", "the empty filter is named")
+    gate.log_pass("vacuous inputs refused")
+
+
+def test_track_table_covers_every_family_once():
+    """D8: each of the 12 families sits in exactly one track."""
+    fams = [f for fs in rac.TRACK_FAMILIES.values() for f in fs]
+    assert len(fams) == len(set(fams)) == 12
