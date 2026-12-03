@@ -54,6 +54,24 @@
         "windows": "Windows 10或更高版本（64位）",
         "macos": "macOS 11（Big Sur）或更高版本",
         "linux": "具有glibc 2.28+的现代Linux发行版"
+      },
+      "mobile": {
+        "title": "未签名测试版本",
+        "description": "Rediacc 移动应用的测试版本，基于最新的 main 分支构建。这些版本未经签名，也尚未上架 App Store 或 Google Play，安装前请先核对 SHA-256 校验和。",
+        "checksum": "SHA-256 校验和",
+        "pending": "尚未发布",
+        "androidApk": {
+          "name": "Android 调试版 APK",
+          "note": "可直接安装到 Android 手机或模拟器上。"
+        },
+        "androidAab": {
+          "name": "Android App Bundle（未签名）",
+          "note": "Google Play 接受的格式。测试时需配合 bundletool 使用。"
+        },
+        "iosSimulator": {
+          "name": "iOS 模拟器版本",
+          "note": "供 Xcode 模拟器使用的 .app 压缩包，无法在 iPhone 真机上运行。"
+        }
       }
     },
     "install": {

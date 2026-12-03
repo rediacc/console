@@ -54,6 +54,24 @@
         "windows": "Windows 10以降（64ビット）",
         "macos": "macOS 11（Big Sur）以降",
         "linux": "最新Linuxディストリビューション（glibc 2.28以上）"
+      },
+      "mobile": {
+        "title": "未署名のテストビルド",
+        "description": "最新のmainブランチからビルドしたRediaccモバイルアプリのテスト版です。署名されておらず、App StoreやGoogle Playにもまだ公開していないため、インストール前にSHA-256チェックサムを照合してください。",
+        "checksum": "SHA-256チェックサム",
+        "pending": "未公開",
+        "androidApk": {
+          "name": "Android デバッグ APK",
+          "note": "Android端末やエミュレーターに直接インストールできます。"
+        },
+        "androidAab": {
+          "name": "Android App Bundle（未署名）",
+          "note": "Google Playが受け付ける形式です。テストにはbundletoolと組み合わせて使います。"
+        },
+        "iosSimulator": {
+          "name": "iOSシミュレーター用ビルド",
+          "note": "Xcodeのシミュレーター用に圧縮した.appです。iPhone実機では動きません。"
+        }
       }
     },
     "install": {

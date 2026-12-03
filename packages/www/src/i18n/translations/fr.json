@@ -998,6 +998,24 @@
       },
       "sections": {
         "cli": "Interface en ligne de commande (CLI)"
+      },
+      "mobile": {
+        "title": "Versions de test non signées",
+        "description": "Versions de test de l'application mobile Rediacc, compilées à partir de la dernière branche main. Elles ne sont pas signées et pas encore disponibles sur l'App Store ni sur Google Play : vérifiez la somme SHA-256 avant de les installer.",
+        "checksum": "Somme de contrôle SHA-256",
+        "pending": "Pas encore publiée",
+        "androidApk": {
+          "name": "APK de débogage Android",
+          "note": "S'installe directement sur un téléphone Android ou un émulateur."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (non signé)",
+          "note": "Le format accepté par Google Play. À utiliser avec bundletool pour les tests."
+        },
+        "iosSimulator": {
+          "name": "Build pour le simulateur iOS",
+          "note": "Un .app compressé pour le simulateur de Xcode. Il ne fonctionne pas sur un iPhone."
+        }
       }
     },
     "enterpriseLicense": {

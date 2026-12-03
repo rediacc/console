@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 5977,
+    "keyCount": 5987,
     "sourceCommit": "30401ccb314c57abd9e49414c597387e44f318f3"
   },
   "hashes": {
@@ -565,6 +565,16 @@
     "pages.downloads.meta.description": "67e28f4b",
     "pages.downloads.meta.keywords": "467f8a68",
     "pages.downloads.meta.title": "f42c20d2",
+    "pages.downloads.mobile.androidAab.name": "32e7faa1",
+    "pages.downloads.mobile.androidAab.note": "8ce2f857",
+    "pages.downloads.mobile.androidApk.name": "852855c7",
+    "pages.downloads.mobile.androidApk.note": "8ae49d40",
+    "pages.downloads.mobile.checksum": "ddc282df",
+    "pages.downloads.mobile.description": "147802d6",
+    "pages.downloads.mobile.iosSimulator.name": "a268fe9d",
+    "pages.downloads.mobile.iosSimulator.note": "73caf1c1",
+    "pages.downloads.mobile.pending": "0c213a5e",
+    "pages.downloads.mobile.title": "66118647",
     "pages.downloads.noReleases": "56824d63",
     "pages.downloads.platforms.linux": "53d0684b",
     "pages.downloads.platforms.macos": "eb08f27a",

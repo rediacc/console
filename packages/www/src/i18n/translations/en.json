@@ -1140,6 +1140,24 @@
         "windows": "Windows 10 or later (64-bit)",
         "macos": "macOS 11 (Big Sur) or later",
         "linux": "Modern Linux distribution with glibc 2.28+"
+      },
+      "mobile": {
+        "title": "Unsigned test builds",
+        "description": "Test builds of the Rediacc mobile app, built from the latest main branch. They are not signed and not in the App Store or Google Play yet, so compare the SHA-256 checksum before installing.",
+        "checksum": "SHA-256 checksum",
+        "pending": "Not published yet",
+        "androidApk": {
+          "name": "Android debug APK",
+          "note": "Installs directly on an Android phone or emulator."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (unsigned)",
+          "note": "The format Google Play takes. For testing, use it with bundletool."
+        },
+        "iosSimulator": {
+          "name": "iOS Simulator build",
+          "note": "A zipped .app for the Simulator in Xcode. It does not run on an iPhone."
+        }
       }
     },
     "install": {

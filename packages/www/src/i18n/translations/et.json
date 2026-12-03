@@ -989,6 +989,24 @@
       },
       "sections": {
         "cli": "Käsurea liides (CLI)"
+      },
+      "mobile": {
+        "title": "Allkirjastamata testversioonid",
+        "description": "Rediacci mobiilirakenduse testversioonid, mis on ehitatud uusimast main-harust. Need pole allkirjastatud ega veel App Store'is ega Google Plays saadaval, seega tasub enne paigaldamist SHA-256 kontrollsumma üle kontrollida.",
+        "checksum": "SHA-256 kontrollsumma",
+        "pending": "Veel avaldamata",
+        "androidApk": {
+          "name": "Androidi silumis-APK",
+          "note": "Paigaldub otse Android-telefoni või emulaatorisse."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (allkirjastamata)",
+          "note": "Vorming, mida Google Play nõuab. Testimiseks kasutatakse seda koos bundletooliga."
+        },
+        "iosSimulator": {
+          "name": "iOS-i simulaatori versioon",
+          "note": "Kokkupakitud .app Xcode'i simulaatori jaoks. iPhone'is see ei tööta."
+        }
       }
     },
     "enterpriseLicense": {

@@ -985,6 +985,24 @@
       },
       "sections": {
         "cli": "Komut Satırı Arayüzü (CLI)"
+      },
+      "mobile": {
+        "title": "İmzasız test sürümleri",
+        "description": "Rediacc mobil uygulamasının en güncel main dalından derlenmiş test sürümleri. İmzalı değiller ve henüz App Store ya da Google Play'de yoklar; kurmadan önce SHA-256 sağlama toplamını karşılaştırın.",
+        "checksum": "SHA-256 sağlama toplamı",
+        "pending": "Henüz yayınlanmadı",
+        "androidApk": {
+          "name": "Android hata ayıklama APK'sı",
+          "note": "Android telefona ya da emülatöre doğrudan kurulur."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (imzasız)",
+          "note": "Google Play'in kabul ettiği biçim. Test için bundletool ile kullanılır."
+        },
+        "iosSimulator": {
+          "name": "iOS Simülatör derlemesi",
+          "note": "Xcode'daki Simülatör için sıkıştırılmış bir .app. iPhone'da çalışmaz."
+        }
       }
     },
     "enterpriseLicense": {

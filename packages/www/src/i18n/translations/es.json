@@ -996,6 +996,24 @@
       },
       "sections": {
         "cli": "Interfaz de línea de comandos (CLI)"
+      },
+      "mobile": {
+        "title": "Versiones de prueba sin firmar",
+        "description": "Versiones de prueba de la app móvil de Rediacc, compiladas desde la rama main más reciente. No están firmadas ni disponibles todavía en App Store o Google Play, así que conviene comprobar la suma SHA-256 antes de instalarlas.",
+        "checksum": "Suma de comprobación SHA-256",
+        "pending": "Aún no publicada",
+        "androidApk": {
+          "name": "APK de depuración para Android",
+          "note": "Se instala directamente en un teléfono Android o en un emulador."
+        },
+        "androidAab": {
+          "name": "Android App Bundle (sin firmar)",
+          "note": "El formato que acepta Google Play. Para pruebas, se usa con bundletool."
+        },
+        "iosSimulator": {
+          "name": "Compilación para el simulador de iOS",
+          "note": "Un .app comprimido para el simulador de Xcode. No funciona en un iPhone."
+        }
       }
     },
     "enterpriseLicense": {
