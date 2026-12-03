@@ -202,6 +202,7 @@ export function runSelftest(
 export function pinsSelftests(root: string = REPO_ROOT): string[] {
   const out = spawnSync('git', ['-C', root, 'ls-files', '--', PINS_SELFTEST_PATHSPEC], {
     encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
   });
   if (out.status !== 0) {
     throw new Error(`git ls-files failed (exit ${out.status}): ${out.stderr}`);

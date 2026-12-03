@@ -161,6 +161,7 @@ function trackedFiles(root: string): string[] {
     const out = execFileSync('git', ['-C', root, 'ls-files', '-z'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 256 * 1024 * 1024,
     });
     return out.split('\0').filter(Boolean);
   } catch {
@@ -190,7 +191,7 @@ function candidates(root: string): string[] {
         '-e',
         TOKEN_RE.source,
       ],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 }
     );
     return out.split('\n').filter(Boolean);
   } catch (e) {

@@ -644,6 +644,7 @@ function expandGitlinks(named: readonly string[], warn: (text: string) => void):
       const inner = execFileSync('git', ['-C', entry, 'diff', '--name-only', 'HEAD'], {
         cwd: REPO_ROOT,
         encoding: 'utf-8',
+        maxBuffer: 256 * 1024 * 1024,
       })
         .split('\n')
         .filter(Boolean);
@@ -701,6 +702,7 @@ function changedFiles(): ChangeSet {
       cwd: REPO_ROOT,
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: 256 * 1024 * 1024,
     })
       .split('\n')
       .filter(Boolean);

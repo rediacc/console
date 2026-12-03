@@ -608,6 +608,7 @@ function shellHelperNames(files: string[]): Set<string> {
     for (const hit of execFileSync('git', ['ls-files', `*/${lib}`], {
       cwd: ROOT,
       encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
     })
       .split('\n')
       .filter(Boolean)) {
@@ -663,7 +664,11 @@ export function importedModules(src: string): string[] {
 let TRACKED_CACHE: string[] | null = null;
 const allTracked = (): string[] => {
   if (TRACKED_CACHE === null) {
-    TRACKED_CACHE = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+    TRACKED_CACHE = execFileSync('git', ['ls-files'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    })
       .split('\n')
       .filter(Boolean);
   }
@@ -913,6 +918,7 @@ function trackedIn(pathspec: string): string[] {
   return execFileSync('git', ['ls-files', pathspec], {
     cwd: ROOT,
     encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
   })
     .split('\n')
     .filter(Boolean);
@@ -945,6 +951,7 @@ function tracked(): string[] {
     execFileSync('git', ['ls-files', ...FAMILY_PATHSPECS], {
       cwd: ROOT,
       encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
     })
       .split('\n')
       .filter(Boolean),

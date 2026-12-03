@@ -100,7 +100,7 @@ export function scopeOf(root: string): string[] {
   const out = execFileSync(
     'git',
     ['ls-files', '--cached', '--others', '--exclude-standard', ...excludeArgs(), 'scripts'],
-    { cwd: root, encoding: 'utf-8' }
+    { cwd: root, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 }
   )
     .split('\n')
     .filter(Boolean);
@@ -115,6 +115,7 @@ export function incomingOf(root: string, partition: DomainPartition): string[] {
     {
       cwd: root,
       encoding: 'utf-8',
+      maxBuffer: 256 * 1024 * 1024,
     }
   )
     .split('\n')

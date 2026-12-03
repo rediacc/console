@@ -251,7 +251,7 @@ function devcontainerPinBases(root: string): Universe | null {
 function dockerfileFetchTokens(root: string): Universe | null {
   let files: string[];
   try {
-    files = execSync('git ls-files', { cwd: root, encoding: 'utf-8' })
+    files = execSync('git ls-files', { cwd: root, encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 })
       .split('\n')
       .filter((p) => /(^|\/)Dockerfile(\.|$)/.test(p));
   } catch {

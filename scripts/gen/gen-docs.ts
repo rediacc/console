@@ -916,7 +916,12 @@ function readStdin(): string {
 function isLiteralPath(p: string): boolean {
   if (fs.existsSync(path.join(ROOT, p))) return true;
   // Tracked-only on purpose: an untracked path already answers through the existsSync above.
-  return execFileSync('git', ['ls-files', '-z', '--', `:(literal)${p}`], { cwd: ROOT }).length > 0;
+  return (
+    execFileSync('git', ['ls-files', '-z', '--', `:(literal)${p}`], {
+      cwd: ROOT,
+      maxBuffer: 256 * 1024 * 1024,
+    }).length > 0
+  );
 }
 
 /**
@@ -1354,6 +1359,7 @@ function selftest(): number {
       // Tracked-only on purpose: a planted undeclared listing for the trace control, not an input read.
       execFileSync('git', ['-C', root, 'ls-files', '-z', '--', '.ci/config'], {
         encoding: 'utf-8',
+        maxBuffer: 256 * 1024 * 1024,
       });
       return [];
     },

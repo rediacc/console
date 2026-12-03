@@ -1835,7 +1835,10 @@ export function moduleCacheRefusal(
   // Fail closed: a submodule whose file list cannot be read (a safe.directory refusal, a broken checkout) could hide a config that sets fsModuleCache, so it refuses the trace rather than passing it.
   const unlisted: string[] = [];
   const inSubmodules = gitlinks.flatMap((sm) => {
-    const r = spawnSync('git', ['-C', path.join(root, sm), 'ls-files', '-z'], { encoding: 'utf8' });
+    const r = spawnSync('git', ['-C', path.join(root, sm), 'ls-files', '-z'], {
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+    });
     if (r.status !== 0) {
       unlisted.push(sm);
       return [];

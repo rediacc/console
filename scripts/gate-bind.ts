@@ -133,7 +133,7 @@ export const listSubjects = (root: string): string[] => {
       '.ci/rediacc_ci',
       'scripts',
     ],
-    { encoding: 'utf-8' }
+    { encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 }
   );
   return [...new Set(out.split('\n'))].filter(
     (f) => f !== '' && SUBJECT.test(f) && !NOT_SUBJECT.test(f)

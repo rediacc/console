@@ -310,7 +310,11 @@ CONTROLS.push(
 );
 
 function realWorld(): World {
-  const tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+  const tracked = execFileSync('git', ['ls-files'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  })
     .split('\n')
     .filter((f) => /(^|\/)tsconfig[^/]*\.json$/.test(f) && !f.includes('node_modules'));
 
@@ -381,7 +385,11 @@ function realWorld(): World {
 
 /** Tracked .ts/.tsx, minus .d.ts -- see the comment in judge() for why. */
 function tracked_sources(): string[] {
-  return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+  return execFileSync('git', ['ls-files'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  })
     .split('\n')
     .filter((f) => /\.tsx?$/.test(f) && !/\.d\.ts$/.test(f) && !f.includes('node_modules'))
     .sort();

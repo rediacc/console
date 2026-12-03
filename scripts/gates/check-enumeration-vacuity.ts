@@ -189,7 +189,10 @@ export const hasVacuityGuard = (src: string): boolean =>
   /refusing to pass|proved nothing|lost its subject|lost the corpus/.test(src);
 
 const tracked = (): string[] =>
-  execFileSync('git', ['-C', ROOT, 'ls-files', '.ci/scripts', 'scripts'], { encoding: 'utf8' })
+  execFileSync('git', ['-C', ROOT, 'ls-files', '.ci/scripts', 'scripts'], {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  })
     .split('\n')
     .filter((f) => f && SUBJECT_RE.test(f));
 

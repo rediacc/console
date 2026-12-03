@@ -241,7 +241,11 @@ function main(): void {
   // are submodules, and a bare listing cannot see inside them -- so five Dockerfiles sat outside this gate's view while it reported "every remote artifact" verified. A gate whose scope silently excludes half the build surface is the shape of green-while-blind this file exists to prevent.
   const list = (args: string): string[] => {
     try {
-      return execSync(`git ls-files ${args}`, { cwd: ROOT, encoding: 'utf-8' })
+      return execSync(`git ls-files ${args}`, {
+        cwd: ROOT,
+        encoding: 'utf-8',
+        maxBuffer: 256 * 1024 * 1024,
+      })
         .split('\n')
         .filter((p: string) => /(^|\/)Dockerfile(\.|$)/.test(p));
     } catch {
