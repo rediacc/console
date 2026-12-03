@@ -686,12 +686,10 @@ test.describe
         const registriesBefore = await Promise.all(
           [w1, w2].map((runner) => runner.executeViaBridge('sudo renet datastore list --json'))
         );
-        for (const registry of registriesBefore) {
-          expect(
-            registry.code,
-            `datastore list before the remove: ${registry.stderr.slice(-400)}`
-          ).toBe(0);
-        }
+        expect(
+          registriesBefore.map((registry) => registry.code),
+          `datastore list before the remove: ${registriesBefore.map((registry) => registry.stderr.slice(-400)).join(' | ')}`
+        ).toEqual([0, 0]);
         expect(
           registriesBefore.some((registry) => registry.stdout.includes(`${REPLICA_SET_NAME}-r`)),
           `no worker registry names a fork of ${REPLICA_SET_NAME} before the remove, so its absence after proves nothing`
