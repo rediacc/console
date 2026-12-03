@@ -3543,7 +3543,7 @@
           "maxRepoLicenseIssuancesPerMonth": "Licenças de repositório por mês",
           "storageQuotaBytes": "Armazenamento de backup hospedado",
           "forensicsQuotaBytes": "Armazenamento forense",
-          "maxUsers": "Usuários",
+          "maxUsers": "Utilizadores",
           "maxRepositories": "Repositórios",
           "maxCpusPerMachine": "CPUs por máquina",
           "floatingLicences": "Licenças flutuantes",
