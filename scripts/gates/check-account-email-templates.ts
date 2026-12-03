@@ -44,6 +44,8 @@ const TEMPLATE_FILES = [
   'eligibility.ts',
   // Added 2026-12-03 (PLAN-identity-sso F12 follow-up): the ownership transfer code, pending, cancel and completion mails.
   'identity-transfer.ts',
+  // Added 2026-12-03 (PLAN-email-templates ET3): the organization 2FA enforcement reminder, on disk since its plan and never listed.
+  'org-security-2fa-reminder.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */
@@ -139,7 +141,16 @@ function pluralControlFailures(): string[] {
  * `shared.ts` is the region/footer helper the templates import; it exports no
  * template and has no locale keys to check.
  */
-const TEMPLATE_DIR_NON_TEMPLATES = new Set(['shared.ts']);
+const TEMPLATE_DIR_NON_TEMPLATES = new Set([
+  'shared.ts',
+  // PLAN-email-templates ET1/ET2: the shared page, its typed blocks, the palette and the logo
+  // constant. They render no mail of their own; the `emailLayout.*` keys blocks.ts reads are
+  // English keys, so the per-locale check below covers them like any other.
+  'blocks.ts',
+  'layout.ts',
+  'logo.ts',
+  'theme.ts',
+]);
 
 /**
  * Templates that ARE templates but are knowingly not locale-backed yet.
