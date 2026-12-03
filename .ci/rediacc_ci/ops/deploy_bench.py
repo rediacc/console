@@ -61,7 +61,8 @@ from rediacc_ci.deploy import (
 )
 from rediacc_ci.enterprise import control_db
 from rediacc_ci.ops import bench_access, bench_preflight, cf_auth, push_backup_credentials
-from rediacc_ci.proof import receipt
+from rediacc_ci.proof import live_tier, receipt
+from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.well_known import BENCH_ORIGIN, CONTACT_EMAIL, INFRA_DOMAIN, PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
@@ -455,16 +456,51 @@ def _run(
     return (proc.stdout or "") if capture else ""
 
 
-# The surfaces a bench deploy proves live, and where the recorder reads the deployed version.
-BENCH_SURFACES = ("account", "account-worker")
+# The surfaces a bench deploy proves live (the one definition is `live_tier.DEPLOY_RECORD_SURFACES`, which `live_tier.admit_deploy_record` digests at HEAD), and where the recorder reads the deployed version.
+BENCH_SURFACES = live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_CACHE]
+# Held in `built_identity`'s result for the `refuse_moved` comparison only.
+WORKTREE_INPUTS = "worktree_inputs"
 VERSION_RECORD = (".ci", "cache", "live-deploys", "bench-%s.json" % DEFAULT_REGION)
 VERSION_PATTERN = re.compile(r"Current Version ID:\s*([0-9a-fA-F][0-9a-fA-F-]{7,})")
+
+
+def built_identity(root) -> dict:
+    """`proof.receipt.identity` of the checkout over BENCH_SURFACES plus their worktree digest, taken before the build: the code the deploy ships, which `refuse_moved` compares with the checkout at record time."""
+    ident = receipt.identity(root, BENCH_SURFACES)
+    ident[WORKTREE_INPUTS] = proof_surfaces.inputs(root, None, BENCH_SURFACES)
+    return ident
+
+
+def _moved_since(root, built: dict) -> list[str]:
+    """The build inputs that moved between `built` and now: the surfaces' digest committed or in the worktree, or the checkout of a submodule they ship. HEAD moving alone, or dirt outside the surfaces, is not a move."""
+    now = built_identity(root)
+    moved = [key for key in ("inputs", WORKTREE_INPUTS) if built.get(key) != now.get(key)]
+    moved.extend(
+        "submodules." + sub
+        for sub in proof_surfaces.selection(BENCH_SURFACES).submodules
+        if (built.get("submodules") or {}).get(sub) != (now.get("submodules") or {}).get(sub)
+    )
+    return moved
+
+
+def refuse_moved(root, built: dict, region: str = DEFAULT_REGION) -> None:
+    """DeployError, before any record is written, when a surface input moved between `built` (taken before the build) and now: the record would carry a digest of code the deploy did not ship, and `live_tier.admit_deploy_record` would admit a head bench does not serve (agent/plans/PLAN-proof-tree.md D3). The deploy itself stands and is not rolled back."""
+    moved = _moved_since(root, built)
+    if moved:
+        raise DeployError(
+            "the tree moved during the deploy (%s changed between the build and the record), so "
+            "no deploy record ties the deployed version to one head: %s is not written (the deploy "
+            "itself is done and not rolled back); deploy again from a still tree"
+            % (", ".join(moved), "/".join(target(region).record_rel))
+        )
 
 
 def record_version(root, output: str, live_version: str, region: str = DEFAULT_REGION) -> dict:
     """Write the region's deploy record (`.ci/cache/live-deploys/bench-<region>.json`) from `proof.receipt.identity` plus the version bench serves, and return it. DeployError, with nothing written, when the deploy `output` carries no `Current Version ID:` or `live_version` is empty.
 
-    `version_id` is `live_version`, the 100% version read after the secrets push, because `wrangler secret bulk` creates a newer version than the one `wrangler deploy` printed (measured 2026-10-28: deploy printed 0b4e20ac, bench served bb3e1ba3); `deployed_version_id` keeps the printed one. `live_version` is required: a blank one is an error, never a silent fallback to the printed id."""
+    `version_id` is `live_version`, the 100% version read after the secrets push, because `wrangler secret bulk` creates a newer version than the one `wrangler deploy` printed (measured 2026-10-28: deploy printed 0b4e20ac, bench served bb3e1ba3); `deployed_version_id` keeps the printed one. `live_version` is required: a blank one is an error, never a silent fallback to the printed id.
+
+    The record's `inputs` is the digest of BENCH_SURFACES at the head it names, the value `live_tier.admit_deploy_record` compares with a later HEAD's; `_deploy` calls `refuse_moved` first, so that digest is the code the deploy shipped."""
     record_rel = target(region).record_rel
     if not (live_version or "").strip():
         raise DeployError("the live bench version is unknown, so no version is recorded")
@@ -1184,6 +1220,8 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION, strict: bool
     except deploy_account.QueuePreflightError as exc:
         raise DeployError(str(exc)) from None
 
+    # The identity of the code this deploy ships, taken before the build: the record carries it, and a surface input that moves before the record refuses the record.
+    built = built_identity(root)
     log.step("Building account portal SPA (captcha disabled on bench: no Turnstile sitekey)")
     refusal = bench_assets_refusal(worker_dir, region)
     if refusal:
@@ -1246,6 +1284,7 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION, strict: bool
             "wrangler reports no live version of %s after the deploy, so none is recorded"
             % worker_name
         )
+    refuse_moved(root, built, region)
     record_version(root, deploy_output, live_version, region)
     log.info("Bench version recorded in %s" % "/".join(bench.record_rel))
 

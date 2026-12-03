@@ -15,6 +15,8 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci import well_known as WK
+from rediacc_ci.deploy import deploy_proxy
+from rediacc_ci.ops import deploy_bench
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
@@ -1008,3 +1010,172 @@ def test_cli_bench_runs_through_each_benchs_rdc_config() -> None:
     assert [r.argv[2] for r in LT.expand(check, "bench", region="eu")] == ["eu-bench"]
     assert [r.argv[2] for r in LT.expand(check, "bench", region="us")] == ["us-bench"]
     assert [r.argv[2] for r in LT.expand(check, "bench", region="asia")] == ["asia-bench"]
+
+
+# ------------------------------------------------------------------ deploy records admitted by ancestor plus surface digest (PLAN-proof-tree.md D3, PT5)
+
+BENCH_SURFACES = LT.DEPLOY_RECORD_SURFACES[LT.BENCH_CACHE]
+
+
+def _deploy_record(world: World, **over: Any) -> dict[str, Any]:
+    """A bench deploy record as `deploy_bench.record_version` writes it: the REAL identity of the world's checkout over the bench surfaces."""
+    record = {"version_id": UUID, **R.identity(world.root, BENCH_SURFACES)}
+    record.update(over)
+    return record
+
+
+def _console_commit(world: World, rel: str, text: str) -> str:
+    _write(world.root, rel, text)
+    return _commit(world.root, f"touch {rel}")
+
+
+def _account_move(world: World) -> str:
+    world.account_commit({"src/moved.ts": "export const moved = 1;\n"})
+    return world.commit_pointer("account moved")
+
+
+def _side_commit(world: World, parent: str) -> str:
+    """A child of `parent` with `parent`'s tree, on no branch: the same digest, never an ancestor of a later HEAD."""
+    git = S.make_git(world.root)
+    side = git(["commit-tree", "-p", parent, "-m", "side", f"{parent}^{{tree}}"])
+    assert side
+    return side
+
+
+def test_a_record_at_the_head_admits(world: World) -> None:
+    record = _deploy_record(world)
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, record["head"])
+    assert (verdict.ok, verdict.code) == (True, LT.ADMIT_HEAD), verdict.message
+
+
+def test_a_record_at_an_ancestor_with_the_heads_digest_admits(world: World) -> None:
+    record = _deploy_record(world)
+    head = _console_commit(world, "docs/unrelated.md", "not a bench surface\n")
+    assert head != record["head"]
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (True, LT.ADMIT_ANCESTOR), verdict.message
+
+
+@pytest.mark.parametrize(
+    "move",
+    [
+        _account_move,
+        lambda w: _console_commit(w, "packages/shared/src/moved.ts", "export {};\n"),
+        lambda w: _console_commit(w, "workers/account/src/moved.ts", "export {};\n"),
+    ],
+    ids=["account submodule", "packages/shared/src", "account worker"],
+)
+def test_a_record_at_an_ancestor_whose_surface_moved_refuses(
+    world: World, move: Callable[[World], str]
+) -> None:
+    record = _deploy_record(world)
+    head = move(world)
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (False, LT.RECORD_INPUTS_MOVED), verdict.message
+
+
+def test_a_record_off_the_branch_refuses_even_with_the_heads_digest(world: World) -> None:
+    base = _git_head(world)
+    record = _deploy_record(world, head=_side_commit(world, base))
+    head = _console_commit(world, "docs/main.md", "main\n")
+    assert record["inputs"] == S.inputs(world.root, f"{head}^{{tree}}", BENCH_SURFACES), (
+        "the plant differs from an admitted record in its ancestry only"
+    )
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (False, LT.RECORD_OFF_BRANCH), verdict.message
+    assert "not the head" in verdict.message
+
+
+def test_a_record_naming_a_head_git_cannot_find_refuses_off_branch(world: World) -> None:
+    record = _deploy_record(world, head="9" * 40)
+    verdict = LT.admit_deploy_record(world.root, record, BENCH_SURFACES, _git_head(world))
+    assert (verdict.ok, verdict.code) == (False, LT.RECORD_OFF_BRANCH), verdict.message
+    assert "does not resolve" in verdict.message
+
+
+@pytest.mark.parametrize(
+    ("over", "code"),
+    [
+        ({"dirty": True}, R.DIRTY_TREE),
+        ({"dirty": None}, R.DIRTY_TREE),
+        ({"surfaces": ["account"]}, LT.RECORD_SURFACES),
+        ({"head": None}, LT.RECORD_MALFORMED),
+        ({"inputs": "0" * 64}, LT.RECORD_INPUTS_MOVED),
+    ],
+    ids=["dirty", "dirty unknown", "other surfaces", "no head", "forged digest"],
+)
+def test_each_record_defect_refuses_at_the_head(
+    world: World, over: dict[str, Any], code: str
+) -> None:
+    head = _git_head(world)
+    assert LT.admit_deploy_record(world.root, _deploy_record(world), BENCH_SURFACES, head).ok, (
+        "control: the healthy record admits"
+    )
+    planted = _deploy_record(world, **over)
+    verdict = LT.admit_deploy_record(world.root, planted, BENCH_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (False, code), verdict.message
+
+
+def test_a_record_that_is_not_an_object_or_an_uncomputable_digest_refuses(world: World) -> None:
+    head = _git_head(world)
+    assert LT.admit_deploy_record(world.root, [], BENCH_SURFACES, head).code == LT.RECORD_MALFORMED
+    verdict = LT.admit_deploy_record(
+        world.root, _deploy_record(world), BENCH_SURFACES, head, head_inputs=lambda: None
+    )
+    assert (verdict.ok, verdict.code) == (False, LT.RECORD_UNKNOWN), "unknown is never a pass"
+
+
+def test_the_record_surfaces_are_the_writers_surfaces() -> None:
+    assert LT.DEPLOY_RECORD_SURFACES[LT.BENCH_CACHE] == deploy_bench.BENCH_SURFACES
+    assert LT.DEPLOY_RECORD_SURFACES[LT.BENCH_PROXY_CACHE] == deploy_proxy.BENCH_RECORD_SURFACES
+
+
+def _ancestor_row(world: World) -> dict[str, Any]:
+    """A VERIFIED account-smoke row recorded at HEAD whose bench deploy was cut from HEAD's parent with the same bench digest."""
+    record = _deploy_record(world)
+    _console_commit(world, "docs/unrelated.md", "later\n")
+    row = _account_row_here(world, _today_argv())
+    row["deploy"]["deployed_head"] = record["head"]
+    row["deploy"]["inputs"] = record["inputs"]
+    _reid(row)
+    return row
+
+
+def test_a_row_with_an_ancestor_deploy_and_its_digest_validates(world: World) -> None:
+    row = _ancestor_row(world)
+    assert row["deploy"]["deployed_head"] != row["head"]
+    assert LT.validate_row(row, root=world.root) == []
+    assert LT.validate_row(row) == []
+
+
+def test_a_row_with_an_ancestor_deploy_and_no_digest_is_refused(world: World) -> None:
+    row = _ancestor_row(world)
+    del row["deploy"]["inputs"]
+    _reid(row)
+    assert any("deploy.inputs carries no digest" in p for p in LT.validate_row(row))
+
+
+def test_a_row_whose_deploy_digest_is_not_the_trees_is_refused(world: World) -> None:
+    row = _ancestor_row(world)
+    row["deploy"]["inputs"] = "0" * 64
+    _reid(row)
+    assert LT.validate_row(row) == [], "the pure judge sees a digest-shaped value"
+    problems = LT.validate_row(row, root=world.root)
+    assert any("deploy.inputs is not the account, account-worker digest" in p for p in problems)
+
+
+def test_a_row_whose_deployed_head_is_off_the_branch_is_refused(world: World) -> None:
+    row = _ancestor_row(world)
+    row["deploy"]["deployed_head"] = _side_commit(world, row["head"])
+    _reid(row)
+    problems = LT.validate_row(row, root=world.root)
+    assert any("is not an ancestor of the head" in p for p in problems), problems
+
+
+def test_a_tree_deploy_of_another_head_is_still_refused(world: World) -> None:
+    """Only a recorded deploy kind is admitted by ancestry; a tree deploy stays exact-head even with a digest."""
+    row = _real_row(world)
+    row["deploy"]["deployed_head"] = "9" * 40
+    row["deploy"]["inputs"] = "0" * 64
+    _reid(row)
+    assert "deploy.deployed_head is not the head" in LT.validate_row(row)

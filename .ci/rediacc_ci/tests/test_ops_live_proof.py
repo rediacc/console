@@ -9,11 +9,15 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import importlib.util
 import json
+import sys
+import types
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_proxy, proxy_configs
 from rediacc_ci.ops import deploy_bench
 from rediacc_ci.ops import live_proof as LP
@@ -1529,3 +1533,176 @@ def test_a_regional_bench_row_without_its_worker_name_is_a_request_error(
 def test_a_regional_bench_row_with_its_worker_name_is_not_refused_up_front(bed: Bed) -> None:
     """Control: the committed row passes the request check."""
     LP._validate_request(bed.request("account-smoke", region="us"), LT.registry())
+
+
+# ------------------------------------------------------------------ deploy records admitted by ancestor plus surface digest (PLAN-proof-tree.md D3, PT5)
+
+
+def _load_probe() -> Any:
+    """`.claude/hooks/stop/wl_boxready.py`, the readiness probe, loaded by file the way the Stop hook loads it."""
+    path = paths.from_root(".claude", "hooks", "stop", "wl_boxready.py")
+    spec = importlib.util.spec_from_file_location("_wl_boxready_pt5", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+BR = _load_probe()
+
+
+def _later(bed: Bed, rel: str = "docs/later.md") -> str:
+    """A console commit outside every bench surface (unless `rel` names one)."""
+    _write(bed.root, rel, "later\n")
+    return _commit(bed.root, "later")
+
+
+def _side(bed: Bed, parent: str) -> str:
+    """A child of `parent` with its tree, on no branch: the same digest, never an ancestor of a later HEAD."""
+    side = S.make_git(bed.root)(["commit-tree", "-p", parent, "-m", "side", f"{parent}^{{tree}}"])
+    assert side
+    return side
+
+
+def _scene_head(bed: Bed) -> None:
+    bed.bench_json()
+
+
+def _scene_ancestor(bed: Bed) -> None:
+    bed.bench_json()
+    _later(bed)
+    _later(bed, "docs/later2.md")
+
+
+def _scene_moved(bed: Bed) -> None:
+    bed.bench_json()
+    bed.world.account_commit({"src/moved.ts": "export const moved = 1;\n"})
+    bed.world.commit_pointer("account moved")
+
+
+def _scene_off_branch(bed: Bed) -> None:
+    base = S.make_git(bed.root)(["rev-parse", "HEAD"]) or ""
+    bed.bench_json(head=_side(bed, base))
+    _later(bed)
+
+
+# name -> (the scene, whether bench serves HEAD's account code)
+SCENES: dict[str, tuple[Callable[[Bed], None], bool]] = {
+    "record at the head": (_scene_head, True),
+    "ancestor with the same digest": (_scene_ancestor, True),
+    "ancestor whose account moved": (_scene_moved, False),
+    "record off the branch": (_scene_off_branch, False),
+}
+
+
+def _new_bed(where: pathlib.Path) -> Bed:
+    """A bed as the `bed` fixture builds it, at `where`: the parity case needs one per scene."""
+    where.mkdir()
+    world = World(where / "console")
+    _write(world.root, PLAN_REL, PLAN)
+    _write(world.root, ".gitignore", ".ci/cache/\n")
+    _commit(world.root, "plan")
+    (world.sub / "bin").mkdir()
+    (world.sub / "bin" / "renet").write_bytes(BIN)
+    ptr = S.submodule_state(world.root, S.RENET_SUBMODULE)["pointer"]
+    boxes = LP.D.plan_boxes(PLAN)
+    sigs = {b.body.split("] ", 1)[1]: b.sig for b in boxes if not b.done}
+    sigs["ticked"] = next(b.sig for b in boxes if b.done)
+    return Bed(world, Fake(ptr), sigs)
+
+
+def _recorder_admits(bed: Bed) -> tuple[bool, str | None]:
+    """`_cache_record`'s answer for the account-smoke check at the bed's HEAD."""
+    ident = R.identity(bed.root, ["account"])
+    check = LT.registry()["account-smoke"]
+    run = LP._Run(bed.request("account-smoke"), check, ["account"], ident, LP._Log(), {})
+    why = LP._cache_record(bed.root, LP.CACHES[LT.BENCH_CACHE], run)
+    return why is None, why
+
+
+def _disagreements(tmp_path: pathlib.Path) -> list[str]:
+    """Every scene where the recorder and the readiness probe answer differently, each on a fresh bed."""
+    out: list[str] = []
+    for n, (name, (scene, _serves)) in enumerate(SCENES.items()):
+        fresh = _new_bed(tmp_path / f"bed{n}")
+        scene(fresh)
+        recorder, why = _recorder_admits(fresh)
+        probe = BR.bench_at_branch(fresh.root)
+        if recorder != probe:
+            out.append(f"{name}: recorder {recorder} ({why}), probe {probe}")
+    return out
+
+
+@pytest.mark.parametrize("name", list(SCENES))
+def test_each_caller_answers_the_scene_as_d3_rules(bed: Bed, name: str) -> None:
+    scene, serves = SCENES[name]
+    scene(bed)
+    recorder, why = _recorder_admits(bed)
+    assert recorder is serves, why
+    assert BR.bench_at_branch(bed.root) is serves
+
+
+def test_the_recorder_and_the_readiness_probe_agree_on_every_scene(tmp_path: pathlib.Path) -> None:
+    assert _disagreements(tmp_path) == []
+
+
+def test_control_an_exact_head_recorder_disagrees_with_the_probe(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The control the box names: the exact-head rule restored in the recorder ONLY makes the two callers disagree, so the parity case above fails on it."""
+
+    def exact_head(_root: object, record: dict[str, Any], _s: object, head: str, **_k: Any) -> Any:
+        return LT.RecordVerdict(record.get("head") == head, "exact-head", "the pre-D3 rule")
+
+    monkeypatch.setattr(LP, "LT", types.SimpleNamespace(admit_deploy_record=exact_head))
+    found = _disagreements(tmp_path)
+    assert found, "the parity case cannot fail, so it proves nothing"
+    assert any(f.startswith("ancestor with the same digest") for f in found), found
+
+
+def test_an_account_run_on_an_ancestor_deploy_records_a_row_verify_accepts(bed: Bed) -> None:
+    bed.bench_json()
+    record = json.loads(bed.root.joinpath(*deploy_bench.VERSION_RECORD).read_text())
+    _later(bed)
+    out = bed.record(bed.request("account-smoke"), write=True)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["head"] != record["head"]
+    assert out.row["deploy"]["deployed_head"] == record["head"]
+    assert out.row["deploy"]["inputs"] == record["inputs"]
+    assert out.log_path is not None
+    assert "admitted (ancestor)" in out.log_path.read_text(encoding="utf-8")
+    code, lines = LP.verify(bed.root, PLAN_REL)
+    assert code == 0, lines
+
+
+def test_an_account_run_whose_account_moved_since_the_deploy_refuses_not_live(bed: Bed) -> None:
+    _scene_moved(bed)
+    out = bed.record(bed.request("account-smoke"), write=True)
+    assert (out.status, out.code) == (R.NOT_VERIFIED, R.NOT_LIVE)
+    assert LT.RECORD_INPUTS_MOVED in out.message
+    assert bed.fake.ran("curl") == 0, "a refused record runs no step"
+    assert bed.ledger() == []
+
+
+def test_a_proxy_run_on_an_ancestor_deploy_is_verified(bed: Bed) -> None:
+    _proxy_plan(bed)
+    bed.proxy_json()
+    _later(bed)
+    out = bed.record(bed.request("proxy-ready"), write=True)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["deploy"]["deployed_head"] != out.row["head"]
+    code, lines = LP.verify(bed.root, PLAN_REL)
+    assert code == 0, lines
+
+
+def test_a_proxy_run_whose_cli_moved_since_the_deploy_refuses_not_live(bed: Bed) -> None:
+    _proxy_plan(bed)
+    bed.proxy_json()
+    _later(bed, "packages/cli/src/moved.ts")
+    out = bed.record(bed.request("proxy-ready"))
+    assert (out.status, out.code) == (R.NOT_VERIFIED, R.NOT_LIVE)
+    assert LT.RECORD_INPUTS_MOVED in out.message

@@ -14,6 +14,8 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.ops import deploy_bench
+from rediacc_ci.proof import live_tier
+from rediacc_ci.tests.test_proof_surfaces import World, _write
 from rediacc_ci.well_known import BENCH_ORIGIN, CONTACT_EMAIL, NOTIFY_NOREPLY_EMAIL
 
 pytestmark = pytest.mark.usefixtures("regions_in_tmp")
@@ -996,3 +998,94 @@ def test_the_d1_reader_prefers_the_bearer_token_over_the_key_pair(monkeypatch):
     assert seen["CLOUDFLARE_API_TOKEN"] == "tok"
     assert "CLOUDFLARE_API_KEY" not in seen
     assert "CLOUDFLARE_EMAIL" not in seen
+
+
+# ---- the record's digest is the shipped code (PLAN-proof-tree.md D3, PT5) ----
+
+
+def test_the_record_surfaces_are_the_admitting_rules_surfaces():
+    assert live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_CACHE] == deploy_bench.BENCH_SURFACES
+
+
+def test_a_real_record_carries_the_digest_the_admitting_rule_compares(tmp_path):
+    world = World(tmp_path / "console")
+    got = deploy_bench.record_version(world.root, "Current Version ID: " + VID, VID)
+    assert got["surfaces"] == sorted(deploy_bench.BENCH_SURFACES)
+    verdict = live_tier.admit_deploy_record(
+        world.root, got, deploy_bench.BENCH_SURFACES, got["head"]
+    )
+    assert verdict.ok, verdict.message
+
+
+def test_refuse_moved_refuses_a_surface_input_that_moved_after_the_build(tmp_path):
+    world = World(tmp_path / "console")
+    built = deploy_bench.built_identity(world.root)
+    deploy_bench.refuse_moved(world.root, built)
+    # Control: dirt outside the bench surfaces is not a move.
+    _write(world.root, "docs/notes.md", "outside the surfaces\n")
+    deploy_bench.refuse_moved(world.root, built)
+    _write(world.root, "workers/account/src/edited.ts", "export {};\n")
+    with pytest.raises(deploy_bench.DeployError, match="worktree_inputs") as exc:
+        deploy_bench.refuse_moved(world.root, built)
+    assert "bench-eu.json is not written" in str(exc.value)
+    assert not (world.root / ".ci/cache/live-deploys/bench-eu.json").exists()
+
+
+def test_refuse_moved_refuses_an_account_checkout_that_moved(tmp_path):
+    world = World(tmp_path / "console")
+    built = deploy_bench.built_identity(world.root)
+    world.account_commit({"src/moved.ts": "export const moved = 1;\n"})
+    with pytest.raises(deploy_bench.DeployError, match=r"submodules\.private/account"):
+        deploy_bench.refuse_moved(world.root, built)
+
+
+def _deploy_with_events(monkeypatch, tmp_path, events, refuse=None):
+    worker = tmp_path / "workers" / "account"
+    worker.mkdir(parents=True)
+    (worker / deploy_bench.CONFIG).write_text(BENCH_ASSETS_TOML)
+    (worker / "node_modules").mkdir()
+    (tmp_path / "private" / "account" / "web" / "node_modules").mkdir(parents=True)
+    for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):
+        monkeypatch.setenv(name, "x")
+    monkeypatch.setattr(deploy_bench, "secrets_payload", lambda *_a, **_k: {"K": "v"})
+    monkeypatch.setattr(deploy_bench.cf_auth, "await_propagation", lambda _a: None)
+    monkeypatch.setattr(deploy_bench.bench_preflight, "lockfile", lambda _p: 0)
+    monkeypatch.setattr(deploy_bench.bench_preflight, "buckets", lambda _c: 0)
+    monkeypatch.setattr(deploy_bench, "capture_bookmark", lambda *_a, **_k: None)
+    monkeypatch.setattr(deploy_bench, "_rotation_check", lambda _r: None)
+    monkeypatch.setattr(deploy_bench, "_remove_retired_secrets", lambda *_a, **_k: [])
+    monkeypatch.setattr(deploy_bench, "smoke", lambda *_a, **_k: None)
+    monkeypatch.setattr(deploy_bench, "_seed_and_report", lambda *_a, **_k: None)
+    monkeypatch.setattr(deploy_bench.deploy_record, "worker_version", lambda *_a: (True, "live"))
+    monkeypatch.setattr(
+        deploy_bench, "_run", lambda argv, *_a, **_k: events.append(" ".join(argv[:5])) or VID
+    )
+    monkeypatch.setattr(
+        deploy_bench, "built_identity", lambda _r: events.append("built") or {"inputs": "x"}
+    )
+
+    def fake_refuse(_r, built, _region="eu"):
+        events.append("refuse_moved")
+        assert built == {"inputs": "x"}, "the guard compares the identity taken before the build"
+        if refuse:
+            raise deploy_bench.DeployError(refuse)
+
+    monkeypatch.setattr(deploy_bench, "refuse_moved", fake_refuse)
+    monkeypatch.setattr(deploy_bench, "record_version", lambda *_a, **_k: events.append("record"))
+    deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path)
+
+
+def test_the_identity_is_taken_before_the_build_and_judged_before_the_record(monkeypatch, tmp_path):
+    events: list[str] = []
+    _deploy_with_events(monkeypatch, tmp_path, events)
+    vite = next(i for i, e in enumerate(events) if e.startswith("npx --no-install vite build"))
+    assert events.index("built") < vite
+    assert events[-2:] == ["refuse_moved", "record"]
+
+
+def test_a_moved_tree_writes_no_record(monkeypatch, tmp_path):
+    events: list[str] = []
+    with pytest.raises(deploy_bench.DeployError, match="moved"):
+        _deploy_with_events(monkeypatch, tmp_path, events, refuse="the tree moved")
+    assert "record" not in events
+    assert events[-1] == "refuse_moved"

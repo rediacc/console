@@ -378,21 +378,109 @@ def test_the_real_pushed_probe_reads_the_upstream(tmp_path):
     assert B.head_pushed(work) is False
 
 
+def _bench_record(work, **over):
+    """A bench deploy record as `deploy_bench.record_version` writes it, from the REAL identity of `work` over the bench surfaces; the fixture repo has no account submodule, so its submodule entries are set to a clean checkout at its pointer (the identity rules are `receipt`'s and judged elsewhere)."""
+    receipt = syspath.import_from_ci("rediacc_ci.proof.receipt")
+    _surfaces, live_tier = B.live_tier_modules()
+    record = receipt.identity(work, live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_CACHE])
+    clean = {"pointer": "b" * 40, "checkout": "b" * 40, "modified": False}
+    record["submodules"] = {"private/renet": dict(clean), "private/account": dict(clean)}
+    record.update(version_id="6b822ba9-1111-4222-8333-444455556666", **over)
+    return record
+
+
 def test_the_real_bench_probe_reads_the_deploy_record(tmp_path):
     work = _repo(tmp_path)
-    tree = _git(work, "rev-parse", "HEAD^{tree}")
     folder = work / ".ci" / "cache" / "live-deploys"
     folder.mkdir(parents=True)
     assert B.bench_at_branch(work) is False
-    # A proxy record and a dirty record carry the tree and still do not count.
-    (folder / "proxy-bench-eu.json").write_text(json.dumps({"tree": tree, "dirty": False}))
-    (folder / "bench-us.json").write_text(json.dumps({"tree": tree, "dirty": True}))
+    # A proxy record and a dirty record carry the head and still do not count.
+    (folder / "proxy-bench-eu.json").write_text(json.dumps(_bench_record(work)))
+    (folder / "bench-us.json").write_text(json.dumps(_bench_record(work, dirty=True)))
     assert B.bench_at_branch(work) is False
-    (folder / "bench-eu.json").write_text(json.dumps({"tree": tree, "dirty": False}))
+    (folder / "bench-eu.json").write_text(json.dumps(_bench_record(work)))
     assert B.bench_at_branch(work) is True
+    # A later commit outside the account surfaces keeps the record (PLAN-proof-tree.md D3); one inside them voids it.
     (work / "a").write_text("2\n", encoding="utf-8")
     _git(work, "commit", "-q", "-am", "two")
+    assert B.bench_at_branch(work) is True
+    shared = work / "packages" / "shared" / "src" / "x.ts"
+    shared.parent.mkdir(parents=True)
+    shared.write_text("export const x = 1;\n", encoding="utf-8")
+    _git(work, "add", "packages")
+    _git(work, "commit", "-q", "-m", "three")
     assert B.bench_at_branch(work) is False
+
+
+def test_the_bench_probe_admits_an_ancestor_record_with_the_heads_account_digest(tmp_path):
+    work = _repo(tmp_path)
+    folder = work / ".ci" / "cache" / "live-deploys"
+    folder.mkdir(parents=True)
+    (folder / "bench-eu.json").write_text(json.dumps(_bench_record(work)))
+    for n in range(3):
+        (work / "a").write_text("later %d\n" % n, encoding="utf-8")
+        _git(work, "commit", "-q", "-am", "later %d" % n)
+    assert B.bench_at_branch(work) is True
+
+
+def test_the_bench_probe_refuses_an_ancestor_record_whose_account_digest_moved(tmp_path):
+    work = _repo(tmp_path)
+    folder = work / ".ci" / "cache" / "live-deploys"
+    folder.mkdir(parents=True)
+    (folder / "bench-eu.json").write_text(json.dumps(_bench_record(work)))
+    assert B.bench_at_branch(work) is True, "control: the record admits at its own head"
+    worker = work / "workers" / "account" / "src" / "index.ts"
+    worker.parent.mkdir(parents=True)
+    worker.write_text("export {};\n", encoding="utf-8")
+    _git(work, "add", "workers")
+    _git(work, "commit", "-q", "-m", "account-worker change")
+    assert B.bench_at_branch(work) is False
+
+
+def test_the_bench_probe_refuses_a_record_off_the_branch(tmp_path):
+    work = _repo(tmp_path)
+    folder = work / ".ci" / "cache" / "live-deploys"
+    folder.mkdir(parents=True)
+    _git(work, "checkout", "-q", "-b", "side")
+    (work / "side.txt").write_text("side\n", encoding="utf-8")
+    _git(work, "add", "side.txt")
+    _git(work, "commit", "-q", "-m", "side")
+    off = _bench_record(work)
+    _git(work, "checkout", "-q", "main")
+    (folder / "bench-eu.json").write_text(json.dumps(off))
+    # The side commit carries the same account digest, so only the ancestry refuses it.
+    assert off["inputs"] == _bench_record(work)["inputs"]
+    assert B.bench_at_branch(work) is False
+    (folder / "bench-eu.json").write_text(json.dumps(_bench_record(work)))
+    assert B.bench_at_branch(work) is True, "control: a record at HEAD admits"
+
+
+def test_the_bench_probe_and_the_recorder_share_one_rule():
+    """PLAN-proof-tree.md D3: the probe calls `live_tier.admit_deploy_record`, the function `live_proof._cache_record` calls, so the two cannot drift; the behavioural parity case with its control is in test_ops_live_proof."""
+    tree = ast.parse(pathlib.Path(B.__file__).read_text(encoding="utf-8"))
+    probe = next(
+        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "bench_at_branch"
+    )
+    calls = {
+        n.func.attr
+        for n in ast.walk(probe)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+    }
+    assert "admit_deploy_record" in calls
+
+
+def test_a_broken_live_tier_module_answers_no_for_bench(tmp_path, monkeypatch, capsys):
+    work = _repo(tmp_path)
+    folder = work / ".ci" / "cache" / "live-deploys"
+    folder.mkdir(parents=True)
+    (folder / "bench-eu.json").write_text(json.dumps(_bench_record(work)))
+
+    def broken():
+        raise SyntaxError("invalid syntax")
+
+    monkeypatch.setattr(B, "live_tier_modules", broken)
+    assert B.bench_at_branch(work) is False
+    assert "proof module" in capsys.readouterr().err
 
 
 def test_a_broken_proof_module_answers_no_instead_of_raising(tmp_path, monkeypatch):

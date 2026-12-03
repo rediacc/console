@@ -6,7 +6,9 @@ THE ARGV IS JUDGED AT THE ROW'S OWN TREE. An argv is a function of three files: 
 
 DEPLOY KINDS. `bench-cache`: the version `rediacc_ci.ops.deploy_bench` recorded in `.ci/cache/live-deploys/bench-eu.json`, confirmed serving 100% through wrangler at check time (a uuid). `bench-proxy-cache`: the same for the bench proxy, the version `rediacc_ci.deploy.deploy_proxy --target bench` recorded in `.ci/cache/live-deploys/proxy-bench-eu.json` after its smoke passed, confirmed serving 100% on proxy-bench through wrangler (a uuid). `renet-hash`: the renet binary built from the head's renet pointer, confirmed byte for byte on each machine (`renet:<vcs.revision>@sha256:<64 hex>`). `tree`: a CLI run from the clean head tree itself (`cli:<head>`). `tooling`: the Enterprise tooling of the clean head tree drives bench itself (the enterprise proofs stop or cut a bench signer, then start it again through `deploy_signer`'s own deploy), so the run is its own deploy and its rc its confirmation (`tooling:<head>`). `unrecorded`: nothing records which head the deployed version was cut from, so no run of that check can confirm a deploy and none is VERIFIED.
 
-THE ROW (schema 1). `receipt.envelope` with `tier` `live`, plus `id`, `at`, `by`, `plan`, `box`, `target`, `region`, `deploy` (`surface`, `worker`, `version_id`, `source`, `deployed_head`, `confirmed_live`), `check` (`id`, `args`, `argv` as one argv per step run, `rc`, `duration_s`, `log_sha256`, `tail`) and `ladder` (`vm`, the admitting VM run id, null only when `ladder_phases` is empty or when the row is WAIVED: `vm` null, `waived` the operator's `ASKED:<YYYY-MM-DDTHH:MM>Z` the recorder proved against the transcript, and `head_tree` the row's own tree, which `check:ci-plan-live-proof` reports as owed a VERIFIED `vm:check` until one covers that tree or a descendant). `id` is `receipt.row_id`. The full log stays in the gitignored `.ci/cache/live-proof/<id>.log`; `check.log_sha256` is its digest, and `validate_row` re-reads the log when it is present and refuses a mismatch (box V10).
+RECORDED DEPLOYS ADMIT BY ANCESTRY PLUS DIGEST (agent/plans/PLAN-proof-tree.md D3). `admit_deploy_record` is the one rule for a bench-cache or bench-proxy-cache record: clean by `receipt.identity_refusal`, cut from the head or an ancestor of it, and carrying the head's `inputs` digest over the kind's `DEPLOY_RECORD_SURFACES`. The recorder (`live_proof._cache_record`) and the readiness probe (`wl_boxready.bench_at_branch`) both call it. A row of such a deploy may name a `deployed_head` that is not its head only with `deploy.inputs`; `validate_row` with a `root` recomputes that digest at the row's tree and re-proves the ancestry (`_deploy_git_problems`), and judges the envelope's identity rules without the deploy body, which `_deploy_problems` owns. Every other deploy kind stays exact-head.
+
+THE ROW (schema 1). `receipt.envelope` with `tier` `live`, plus `id`, `at`, `by`, `plan`, `box`, `target`, `region`, `deploy` (`surface`, `worker`, `version_id`, `source`, `deployed_head`, `confirmed_live`, and for a recorded deploy kind `inputs`, the record's digest of `DEPLOY_RECORD_SURFACES`), `check` (`id`, `args`, `argv` as one argv per step run, `rc`, `duration_s`, `log_sha256`, `tail`) and `ladder` (`vm`, the admitting VM run id, null only when `ladder_phases` is empty or when the row is WAIVED: `vm` null, `waived` the operator's `ASKED:<YYYY-MM-DDTHH:MM>Z` the recorder proved against the transcript, and `head_tree` the row's own tree, which `check:ci-plan-live-proof` reports as owed a VERIFIED `vm:check` until one covers that tree or a descendant). `id` is `receipt.row_id`. The full log stays in the gitignored `.ci/cache/live-proof/<id>.log`; `check.log_sha256` is its digest, and `validate_row` re-reads the log when it is present and refuses a mismatch (box V10).
 
 JUDGE SURFACES. A row is judged by `receipt.identity_refusal` over its surfaces, plus `renet` for a `renet-hash` check: that deploy IS the renet binary, so its build and the renet checkout are judged even when the plan touched only the CLI. The same set decides the ladder (`ladder_phases`): a `renet-hash` check provisions that binary on a real machine, so its row needs the VM run that admitted the renet phase, and a null `ladder.vm` is refused even for a CLI-only plan; a `tree` check that provisions nothing keeps the phases of its own surfaces.
 """
@@ -18,6 +20,7 @@ import hashlib
 import importlib
 import json
 import re
+import subprocess
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
@@ -75,6 +78,19 @@ DEPLOY_SURFACE = {
     TOOLING: "enterprise",
     UNRECORDED: None,
 }
+# The surfaces each recorded deploy kind's record digests (`inputs` over these surfaces at the record's tree), one definition: `deploy_bench.BENCH_SURFACES` and `deploy_proxy.BENCH_RECORD_SURFACES` are these tuples, and `admit_deploy_record` recomputes the digest over them at HEAD.
+DEPLOY_RECORD_SURFACES = {
+    BENCH_CACHE: ("account", "account-worker"),
+    BENCH_PROXY_CACHE: ("proxy", "cli"),
+}
+# The codes `admit_deploy_record` answers: two admissions, then its own refusals beside `receipt`'s identity codes.
+ADMIT_HEAD = "head"
+ADMIT_ANCESTOR = "ancestor"
+RECORD_MALFORMED = "malformed-record"
+RECORD_OFF_BRANCH = "off-branch"
+RECORD_SURFACES = "surfaces-differ"
+RECORD_INPUTS_MOVED = "inputs-moved"
+RECORD_UNKNOWN = "unknown"
 _PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 _TARGET_KEYS = ("origin", "config")
 # The operator answer a waived ladder carries (`live_proof record --vm-waived`); the minute shape `release.local_gates.ASKED_RE` spells.
@@ -82,6 +98,7 @@ WAIVED_RE = re.compile(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
 # A target's origin is stored as a well-known key (`origin_wk`), never as a literal URL, so check:ci-literal-sources keeps one definition of each origin in .ci/config/well-known.env.
 _ORIGIN_WK = "origin_wk"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_OID = re.compile(r"^[0-9a-f]{40}([0-9a-f]{24})?$")
 _ACCEPT = re.compile(r"^\s*(?:[-*]\s+)?Accept:\s*live-proof\s+(\S+)\s+(\S+)((?:\s+\S+)*)\s*$")
 _BOX_LINE = re.compile(r"^\s*[-*]\s+\[[ xX?>]\]\s")
 _HEADING = re.compile(r"^#{1,6}\s")
@@ -562,6 +579,103 @@ def ledger_path(root: pathlib.Path) -> pathlib.Path:
     return root.joinpath(*LEDGER)
 
 
+@dataclasses.dataclass(frozen=True)
+class RecordVerdict:
+    """What `admit_deploy_record` answers: `ok`, the code (`ADMIT_HEAD`, `ADMIT_ANCESTOR`, a `receipt` identity code or a `RECORD_*` refusal) and the sentence a caller shows."""
+
+    ok: bool
+    code: str
+    message: str
+
+
+def _is_ancestor(root: pathlib.Path, older: str, newer: str) -> bool | None:
+    """`git merge-base --is-ancestor`: True, False, or None when git could not answer (a failure the caller refuses, never a pass)."""
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), "merge-base", "--is-ancestor", older, newer],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    return {0: True, 1: False}.get(done.returncode)
+
+
+def admit_deploy_record(
+    root: pathlib.Path,
+    record: object,
+    surfaces: Collection[str],
+    head: str,
+    *,
+    head_inputs: Callable[[], str | None] | None = None,
+) -> RecordVerdict:
+    """Whether a bench or proxy deploy record (`.ci/cache/live-deploys/*.json`) serves `head`'s code for `surfaces` (agent/plans/PLAN-proof-tree.md D3). The ONE rule the recorder (`live_proof._cache_record`) and the readiness probe (`wl_boxready.bench_at_branch`) both apply, so the hook never calls a box ready that the recorder refuses.
+
+    In order: the record is an object; it keeps `receipt.identity_refusal` for `surfaces` (a clean console tree, each needed submodule at its pointer and unmodified); its `head` is `head` or an ancestor of it (a head git cannot find is off the branch; git failing to answer is `unknown`); its `surfaces` are exactly `surfaces`, so its digest covers the same paths; and its `inputs` equals `surfaces.inputs` of `head`'s tree over `surfaces`, so no surface path or submodule pointer moved since the deploy. A later commit outside the surfaces keeps the digest and keeps the record. `head_inputs` replaces the digest computation (a caller judging several records at one head computes it once).
+    """
+    if not isinstance(record, dict):
+        return RecordVerdict(False, RECORD_MALFORMED, "the deploy record is not an object")
+    refused = R.identity_refusal(record, surfaces)
+    if refused is not None:
+        return RecordVerdict(False, refused.code, refused.message)
+    cut = record.get("head")
+    if not (isinstance(cut, str) and cut):
+        return RecordVerdict(False, RECORD_MALFORMED, "the deploy record names no head")
+    git = S.make_git(root)
+    if cut != head:
+        if git(["cat-file", "-e", f"{cut}^{{commit}}"]) is None:
+            return RecordVerdict(
+                False,
+                RECORD_OFF_BRANCH,
+                f"the record's head {cut[:12]} does not resolve here, so it is not the head {head[:12]} or an ancestor of it",
+            )
+        ancestor = _is_ancestor(root, cut, head)
+        if ancestor is None:
+            return RecordVerdict(
+                False,
+                RECORD_UNKNOWN,
+                f"git could not say whether {cut[:12]} is an ancestor of {head[:12]}",
+            )
+        if not ancestor:
+            return RecordVerdict(
+                False,
+                RECORD_OFF_BRANCH,
+                f"the record's head {cut[:12]} is not the head {head[:12]} or an ancestor of it",
+            )
+    wanted = sorted(surfaces)
+    if record.get("surfaces") != wanted:
+        return RecordVerdict(
+            False,
+            RECORD_SURFACES,
+            f"the record digests surfaces {record.get('surfaces')!r}, not {wanted}",
+        )
+    if head_inputs is not None:
+        at = head_inputs()
+    else:
+        tree = git(["rev-parse", "--verify", "--quiet", f"{head}^{{tree}}"])
+        at = S.inputs(root, tree, surfaces) if tree else None
+    if at is None:
+        return RecordVerdict(
+            False,
+            RECORD_UNKNOWN,
+            f"the {', '.join(wanted)} digest of {head[:12]} could not be computed",
+        )
+    if record.get("inputs") != at:
+        return RecordVerdict(
+            False,
+            RECORD_INPUTS_MOVED,
+            f"the {', '.join(wanted)} code moved between the record's head {cut[:12]} and {head[:12]} (inputs {str(record.get('inputs'))[:12]} is not {at[:12]})",
+        )
+    if cut == head:
+        return RecordVerdict(True, ADMIT_HEAD, f"the record was cut from the head {head[:12]}")
+    return RecordVerdict(
+        True,
+        ADMIT_ANCESTOR,
+        f"the record's head {cut[:12]} is an ancestor of {head[:12]} with the same {', '.join(wanted)} digest",
+    )
+
+
 def build_row(ident: dict[str, Any], status: str, **body: Any) -> dict[str, Any]:
     """The live row: `ident` (from `receipt.identity`) with the envelope fields and the live body, and its `id`. A VERIFIED row is validated as an envelope (ValueError when it is not one); a refused run's row only names its log, so it is built as found."""
     if status == R.VERIFIED:
@@ -587,8 +701,16 @@ def _deploy_problems(row: dict[str, Any], check: Check | None) -> list[str]:
             )
         elif not (isinstance(version, str) and rx.match(version)):
             out.append(f"deploy.version_id {version!r} is malformed for a {check.deploy} deploy")
-    if deploy.get("deployed_head") != row.get("head"):
-        out.append("deploy.deployed_head is not the head")
+    cut = deploy.get("deployed_head")
+    if cut != row.get("head"):
+        if deploy.get("source") not in DEPLOY_RECORD_SURFACES:
+            out.append("deploy.deployed_head is not the head")
+        elif not (isinstance(cut, str) and _OID.match(cut)):
+            out.append(f"deploy.deployed_head {cut!r} is not a commit id")
+        elif not (isinstance(deploy.get("inputs"), str) and _SHA256.match(deploy["inputs"])):
+            out.append(
+                "deploy.deployed_head is not the head and deploy.inputs carries no digest that admits an ancestor deploy"
+            )
     if deploy.get("confirmed_live") is not True:
         out.append("deploy.confirmed_live is not true")
     return out
@@ -795,7 +917,9 @@ def validate_row(
     raw_names = row.get("surfaces")
     names: list[str] = raw_names if isinstance(raw_names, list) else []
     if all(_known_surface(n) for n in names):
-        refused = R.identity_refusal(row, judge_surfaces(names, check))
+        # The deploy body is `_deploy_problems`' to judge (an ancestor deploy admitted by its digest is not the head); the envelope rules stay `receipt`'s.
+        bare = {k: v for k, v in row.items() if k != "deploy"}
+        refused = R.identity_refusal(bare, judge_surfaces(names, check))
         if refused is not None:
             out.append(f"{refused.code}: {refused.message}")
     shapes = secret_shapes(R.canonical(row))
@@ -803,7 +927,43 @@ def validate_row(
         out.append(f"the row carries a secret shape ({', '.join(shapes)})")
     if root is not None:
         out.extend(_git_problems(row, root, successor_of))
+        out.extend(_deploy_git_problems(row, root, successor_of))
         out.extend(_log_problems(row, root))
+    return out
+
+
+def _deploy_git_problems(
+    row: dict[str, Any],
+    root: pathlib.Path,
+    successor_of: Callable[[str], str | None] | None = None,
+) -> list[str]:
+    """A recorded deploy's `deploy.inputs`, when the row carries one, is the digest of the deploy kind's surfaces at the tree the row is judged at, and a `deployed_head` that is not the head is an ancestor of it (`admit_deploy_record`'s rule, re-proved at verify time). A deployed head a rewrite replaced is re-resolved through `successor_of` like the row's own head; one that resolves nothing is a problem, never a skip."""
+    deploy = row.get("deploy")
+    if not isinstance(deploy, dict) or deploy.get("source") not in DEPLOY_RECORD_SURFACES:
+        return []
+    digest, cut, head = deploy.get("inputs"), deploy.get("deployed_head"), row.get("head")
+    if digest is None and cut == head:
+        return []
+    successor, judged_tree, out = _judged_tree(row, root, successor_of)
+    if out:
+        return []
+    surfaces = DEPLOY_RECORD_SURFACES[str(deploy.get("source"))]
+    if digest is not None and S.inputs(root, judged_tree, surfaces) != digest:
+        out.append(
+            f"deploy.inputs is not the {', '.join(surfaces)} digest of the tree the row is judged at"
+        )
+    if cut == head or not isinstance(cut, str):
+        return out
+    git = S.make_git(root)
+    resolved = cut
+    if git(["cat-file", "-e", f"{cut}^{{commit}}"]) is None:
+        mapped = successor_of(cut) if successor_of is not None else None
+        if not (mapped and git(["cat-file", "-e", f"{mapped}^{{commit}}"]) is not None):
+            out.append(f"deploy.deployed_head {cut[:12]} does not resolve")
+            return out
+        resolved = mapped
+    if _is_ancestor(root, resolved, successor or str(head)) is not True:
+        out.append(f"deploy.deployed_head {cut[:12]} is not an ancestor of the head")
     return out
 
 

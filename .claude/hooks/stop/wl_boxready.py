@@ -6,7 +6,7 @@ THE TAG GRAMMAR LIVES HERE, ONCE. The first bracketed tag after a box's id (`S2 
 
 READY (D4). An open box is ready when it is writer-tagged and not post-merge; its plan is not held, not finished and has no `Writers: none` header; `wl_plandeps.Graph.box_blockers` finds nothing unresolved, where a LIVE plan-level edge is cleared for a writer box when the prerequisite's remaining open boxes (or the one box a task edge names) are all non-writer or post-merge, because a writer box builds on the prerequisite's code and code is writer work (an untagged open box of the prerequisite still holds it, failing closed); no open, deferred or leased worklist item names the plan and the box; and its `Owns:` line overlaps no box in flight, no other plan a live writer serves, and no box named before it.
 
-NEEDS (agent/plans/PLAN-push-decoupling.md D3.3). A box's `Needs:` sub-line, read through `wl_plandeps.box_needs` (stated, else derived from a valid `GitHub-only:` or `Local-route:` tag), decides what else the box waits for: `none` (and a box that states none and derives none) is ready with no receipt and no push; `verified-vmcheck` once `rediacc_ci.proof.vm_tier.admit` admits HEAD's tree for the VM sides the box's `Owns:` charges (its own `Owns:` line, else its plan's header; `surfaces.owns_sides`), with HEAD's per-phase digests, so a receipt whose `inputsBy` matches on those sides admits after a commit that moved only another side (agent/plans/PLAN-proof-tree.md D2), and Owns reaching no side judge the tree whole-tier; `bench-deploy` once a clean bench deploy record (`.ci/cache/live-deploys/bench-<region>.json`) carries HEAD's tree or HEAD's `private/account` pointer; `pushed-head` once HEAD is on its upstream. A malformed value is held (LP8 names it). The three probes are `NeedsProbe` fields, built once per `ready_boxes` call and asked only for a box that needs them; a probe that cannot answer answers no, so a box is held rather than started early.
+NEEDS (agent/plans/PLAN-push-decoupling.md D3.3). A box's `Needs:` sub-line, read through `wl_plandeps.box_needs` (stated, else derived from a valid `GitHub-only:` or `Local-route:` tag), decides what else the box waits for: `none` (and a box that states none and derives none) is ready with no receipt and no push; `verified-vmcheck` once `rediacc_ci.proof.vm_tier.admit` admits HEAD's tree for the VM sides the box's `Owns:` charges (its own `Owns:` line, else its plan's header; `surfaces.owns_sides`), with HEAD's per-phase digests, so a receipt whose `inputsBy` matches on those sides admits after a commit that moved only another side (agent/plans/PLAN-proof-tree.md D2), and Owns reaching no side judge the tree whole-tier; `bench-deploy` once `rediacc_ci.proof.live_tier.admit_deploy_record`, the rule the recorder applies, admits a bench deploy record (`.ci/cache/live-deploys/bench-<region>.json`) for HEAD: clean, cut from HEAD or an ancestor, with HEAD's account surfaces digest; `pushed-head` once HEAD is on its upstream. A malformed value is held (LP8 names it). The three probes are `NeedsProbe` fields, built once per `ready_boxes` call and asked only for a box that needs them; a probe that cannot answer answers no, so a box is held rather than started early.
 
 NEVER RAISES INTO A STOP from the grammar; `ready_boxes` and `idle_capacity_text` may raise, and the hook's arm reports that as a hook bug.
 """
@@ -89,11 +89,10 @@ class NeedsProbe:
 
 BENCH_RECORD_DIR = (".ci", "cache", "live-deploys")
 BENCH_RECORD_RE = re.compile(r"^bench-[a-z0-9-]+\.json$")
-ACCOUNT_GITLINK = "private/account"
 # What a held box's skip line says, per value.
 NEEDS_HELD = {
     "verified-vmcheck": "needs verified-vmcheck: no VERIFIED vm:check receipt admits HEAD's tree",
-    "bench-deploy": "needs bench-deploy: no clean bench deploy record carries HEAD's account code",
+    "bench-deploy": "needs bench-deploy: no bench deploy record serves HEAD's account code (clean, cut from HEAD or an ancestor, same account digest)",
     "pushed-head": "needs pushed-head: HEAD is not on its upstream",
 }
 # What a vm:check probe may raise while it judges: a failed import, a missing or unreadable receipt or map (MapError is a ValueError), a git call that failed.
@@ -136,33 +135,34 @@ def head_pushed(root) -> bool:
 
 
 def bench_at_branch(root) -> bool:
-    """A clean bench deploy record (`.ci/cache/live-deploys/bench-<region>.json`, the proxy records excluded) whose `tree` is HEAD's tree or whose unmodified `private/account` pointer is HEAD's gitlink: bench serves the branch's account code."""
+    """A bench deploy record (`.ci/cache/live-deploys/bench-<region>.json`, the proxy records excluded) that `rediacc_ci.proof.live_tier.admit_deploy_record` admits for HEAD: a clean record whose head is HEAD or an ancestor of it and whose account surfaces digest equals HEAD's. The recorder (`live_proof._cache_record`) applies the same function, so a box this probe calls ready is a box the recorder accepts (agent/plans/PLAN-proof-tree.md D3). A failure to import or to judge answers no."""
     folder = pathlib.Path(root).joinpath(*BENCH_RECORD_DIR)
     try:
         names = sorted(p for p in folder.iterdir() if BENCH_RECORD_RE.match(p.name))
     except OSError:
         return False
+    rc_head, head = _git(root, "rev-parse", "HEAD")
     rc_tree, tree = _git(root, "rev-parse", "HEAD^{tree}")
-    rc_link, link = _git(root, "rev-parse", "HEAD:%s" % ACCOUNT_GITLINK)
-    tree = tree if not rc_tree else ""
-    link = link if not rc_link else ""
-    for path in names:
-        try:
-            rec = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-        if not isinstance(rec, dict) or rec.get("dirty") is not False:
-            continue
-        if tree and rec.get("tree") == tree:
-            return True
-        sub = (rec.get("submodules") or {}).get(ACCOUNT_GITLINK)
-        if (
-            link
-            and isinstance(sub, dict)
-            and sub.get("pointer") == link
-            and not sub.get("modified")
-        ):
-            return True
+    if rc_head or rc_tree or not head or not tree or not names:
+        return False
+    try:
+        surfaces, live_tier = live_tier_modules()
+        where = pathlib.Path(root)
+        wanted = live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_CACHE]
+        digest = functools.cache(lambda: surfaces.inputs(where, tree, wanted))
+        for path in names:
+            try:
+                rec = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if live_tier.admit_deploy_record(where, rec, wanted, head, head_inputs=digest).ok:
+                return True
+    except _PROBE_ERRORS as exc:
+        if isinstance(exc, SyntaxError):
+            sys.stderr.write(
+                "wl_boxready: a proof module does not parse (%s); bench-deploy answers no\n" % exc
+            )
+        return False
     return False
 
 
@@ -170,8 +170,8 @@ def bench_at_branch(root) -> bool:
 SYSPATH_HOP = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
 
 
-def proof_modules():
-    """(`rediacc_ci.proof.surfaces`, `rediacc_ci.proof.vm_tier`) through SYSPATH_HOP; ImportError when the hop cannot load."""
+def _syspath_hop():
+    """The `.claude/rediacc_hooks/syspath.py` module, loaded from SYSPATH_HOP; ImportError when it cannot load."""
     spec = importlib.util.spec_from_file_location("_wl_boxready_syspath", SYSPATH_HOP)
     if spec is None or spec.loader is None:
         raise ImportError("no loadable %s" % SYSPATH_HOP)
@@ -180,9 +180,24 @@ def proof_modules():
         spec.loader.exec_module(syspath)
     except OSError as exc:
         raise ImportError("cannot load %s: %s" % (SYSPATH_HOP, exc)) from exc
+    return syspath
+
+
+def proof_modules():
+    """(`rediacc_ci.proof.surfaces`, `rediacc_ci.proof.vm_tier`) through SYSPATH_HOP; ImportError when the hop cannot load."""
+    syspath = _syspath_hop()
     return (
         syspath.import_from_ci("rediacc_ci.proof.surfaces"),
         syspath.import_from_ci("rediacc_ci.proof.vm_tier"),
+    )
+
+
+def live_tier_modules():
+    """(`rediacc_ci.proof.surfaces`, `rediacc_ci.proof.live_tier`) through SYSPATH_HOP: the digest and the one deploy-record rule `bench_at_branch` shares with the recorder; ImportError when the hop cannot load."""
+    syspath = _syspath_hop()
+    return (
+        syspath.import_from_ci("rediacc_ci.proof.surfaces"),
+        syspath.import_from_ci("rediacc_ci.proof.live_tier"),
     )
 
 

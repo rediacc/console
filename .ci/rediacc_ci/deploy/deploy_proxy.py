@@ -17,7 +17,7 @@ THE SMOKE. `/v1/health` must answer 200, an unauthenticated `/v1/server-info` 40
 
 THE RECORD. `--record PATH` writes JSON: target, region, worker, config, version id, the previous version id, the artifacts version, the smoke rc, the rollback command, the last `migration_tag` and `cold_start_ms` (the wait for the first `/v1/ready` on the deployed version). A deploy whose `[[migrations]]` list differs from the previous release's (`git show <previous v* tag>:<config>`; bench: its last recorded `migration_tag`) is forward-only, and its rollback reads `forward-only: Durable Object class lifecycle change (v<n>); fix forward` in place of a command wrangler would refuse. The deploy record of Design item 9 reads the rollback field. The closing lines print the worker, the version id and the rollback command. No executor token is minted, put or named: the Worker obtains one over its ISSUER binding.
 
-THE LIVE-PROOF RECORD. A plain bench deploy (no `--var`, no `--company`) whose smoke passes writes `.ci/cache/live-deploys/proxy-bench-<region>.json` (gitignored): `worker`, `config`, `version_id` (the id the smoke passed on, lowercase), the `proof.receipt.identity` of the tree the image was built from over the `proxy` and `cli` surfaces (the image ships the CLI bundle built from that tree) and `at`. `rediacc_ci.ops.live_proof` reads it for a `bench-proxy-cache` check (proxy-ready): the record must keep the identity rules, be cut from the receipt's head, and name the version wrangler reports serving 100%. The identity is taken before the build and taken again at the record; a build input that changed in between (the surfaces' inputs digest, committed or in the worktree, or the checkout of a submodule they ship, which proxy and cli do not) writes no record and exits 1 (the deploy itself stands, and the closing worker, version and rollback lines still print), while HEAD, dirty state elsewhere or another submodule moving does not, and the record names the head the build started from. A `--var` deploy writes none and says so, because its config is not the head's, and a failing smoke, `--smoke-only` and `--rollback` write none either: the old record then names a version no longer serving, and the recorder refuses it as not live.
+THE LIVE-PROOF RECORD. A plain bench deploy (no `--var`, no `--company`) whose smoke passes writes `.ci/cache/live-deploys/proxy-bench-<region>.json` (gitignored): `worker`, `config`, `version_id` (the id the smoke passed on, lowercase), the `proof.receipt.identity` of the tree the image was built from over the `proxy` and `cli` surfaces (the image ships the CLI bundle built from that tree) and `at`. `rediacc_ci.ops.live_proof` reads it for a `bench-proxy-cache` check (proxy-ready): the record must keep the identity rules, be cut from the receipt's head or an ancestor of it whose `inputs` equals the head's digest over the same surfaces (`live_tier.admit_deploy_record`, agent/plans/PLAN-proof-tree.md D3), and name the version wrangler reports serving 100%. The identity is taken before the build and taken again at the record; a build input that changed in between (the surfaces' inputs digest, committed or in the worktree, or the checkout of a submodule they ship, which proxy and cli do not) writes no record and exits 1 (the deploy itself stands, and the closing worker, version and rollback lines still print), while HEAD, dirty state elsewhere or another submodule moving does not, and the record names the head the build started from. A `--var` deploy writes none and says so, because its config is not the head's, and a failing smoke, `--smoke-only` and `--rollback` write none either: the old record then names a version no longer serving, and the recorder refuses it as not live.
 
 A DRY RUN (`--dry-run`) runs the config refusals and `wrangler deploy --dry-run --containers-rollout none` for any target, and needs no credentials, fetch or build. The `none` rollout is load-bearing: wrangler 4.152's dry run DOES build the container image (measured 2026-10-25, it failed on the unstaged `workers/proxy/stage/`), and `none` compiles the Worker without building or updating any container. The image itself is built and booted by check:ci-proxy-image-smoke.
 
@@ -49,7 +49,7 @@ from datetime import UTC, datetime
 from rediacc_ci import log
 from rediacc_ci.core import common, https, resource_lock, wrangler
 from rediacc_ci.deploy import console_executor, proxy_configs
-from rediacc_ci.proof import receipt
+from rediacc_ci.proof import live_tier, receipt
 from rediacc_ci.proof import surfaces as proof_surfaces
 from rediacc_ci.version import resolve_version
 
@@ -79,7 +79,8 @@ PROFILES_ENV = "REDIACC_BWS_PROFILES"
 
 # The live-proof record of a bench deploy (THE LIVE-PROOF RECORD): the bench Worker, the surfaces its identity covers, the path `rediacc_ci.ops.live_proof` reads, and the identity fields that must not move between the build and the record.
 BENCH_WORKER = "proxy-bench"
-BENCH_RECORD_SURFACES = ("proxy", "cli")
+# One definition with the admitting rule: `live_tier.admit_deploy_record` digests these surfaces at HEAD and compares the record's `inputs`.
+BENCH_RECORD_SURFACES = live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_PROXY_CACHE]
 # Held in `bench_identity`'s result for the comparison only; never written to the record.
 WORKTREE_INPUTS = "worktree_inputs"
 BENCH_VERSION_RECORD = (".ci", "cache", "live-deploys", "proxy-bench-%s.json" % BENCH_REGION)

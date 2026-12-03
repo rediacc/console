@@ -12,7 +12,7 @@ THE `_done/` DOOR (operator ruling #827dc647). A finished plan directly under `a
 Then, in order, each a refusal that stops the run:
   1. identity: `receipt.identity` of those surfaces (a renet-hash check rebuilds `bin/renet` once through its registry `rebuild` argv), judged by `receipt.identity_refusal` (dirty-tree, checkout-mismatch, modified-checkout, build-mismatch, modified-build);
   2. the ladder: a VM phase of `live_tier.ladder_phases` (a row surface's, or the renet phase of a renet-hash deploy, which provisions renet on a real machine even for a CLI-only plan) needs `vm_tier.admit` to admit the head tree (no live run before the ops VMs pass it), charged with those phases and the head tree's per-phase digests (`surfaces.inputs_by`), so a receipt whose `inputsBy` matches on every charged phase admits after a commit that moved only an uncharged phase (agent/plans/PLAN-proof-tree.md D2); the row records the VM run id. `--vm-waived ASKED:<minute>Z` (operator ruling 2026-11-10: a full vm:check takes hours and restarts on any commit) lets a run the ladder refuses go on: the token must have the minute shape and match an AskUserQuestion answer in the lead transcript (`wl_checks._asked_in_transcript`, the proof `block_vm_unverified_push` and `release.local_gates --force-asked` use; the transcript is `--transcript` or `$REDIACC_TRANSCRIPT_PATH`, and none proves nothing), both checked before anything runs. The row then records `ladder: {"vm": null, "waived": "<token>", "head_tree": <tree>}`, a waived receipt forever, and `check:ci-plan-live-proof` names it owed until a VERIFIED vm:check receipt covers that tree or a descendant.
-  3. the deploy record (bench-cache: `.ci/cache/live-deploys/bench-eu.json`, which deploy_bench writes; bench-proxy-cache: `.ci/cache/live-deploys/proxy-bench-eu.json`, which `deploy_proxy --target bench` writes after its smoke passes) must exist, keep the identity rules itself over the surfaces its deploy script records, and be cut from the head;
+  3. the deploy record (bench-cache: `.ci/cache/live-deploys/bench-eu.json`, which deploy_bench writes; bench-proxy-cache: `.ci/cache/live-deploys/proxy-bench-eu.json`, which `deploy_proxy --target bench` writes after its smoke passes) must exist and be admitted by `live_tier.admit_deploy_record` (agent/plans/PLAN-proof-tree.md D3), the rule the readiness probe `wl_boxready.bench_at_branch` applies too: it keeps the identity rules itself over the surfaces its deploy script records, and is cut from the head or from an ancestor whose `inputs` digest of those surfaces equals the head's; the row's `deploy` carries the record's head and that digest;
   4. the steps, in registry order; a non-zero exit is FAILED. `stale-binary-empty` needs `stale_binary == []` in the JSON answer, `renet-hash` needs the remote hash to equal the local sha256 (else `not-live`);
   5. live confirmation: bench-cache and bench-proxy-cache ask wrangler for the version serving 100% (account-bench through `workers/account`, proxy-bench through `workers/proxy`) and refuse `not-live` when it is not the recorded one or cannot be read; renet-hash is confirmed by step 4; a `tree` or `tooling` check runs from the clean head tree, so its version is that head (`cli:<head>`, `tooling:<head>`) and its passing steps are the confirmation; an `unrecorded` check can confirm nothing and is NOT_VERIFIED;
   6. secrets: the log is scrubbed of every secret-named environment value (`core.secrets.redact_env`), a secret shape in the row refuses, and `deploy_record.refuse_secret_values` runs over the row.
@@ -464,7 +464,7 @@ def _live_version(root: pathlib.Path, cache: DeployCache, world: World, log_: _L
 
 
 def _cache_record(root: pathlib.Path, cache: DeployCache, run: _Run) -> str | None:
-    """Fill run.deploy from the cache's deploy record; the refusal message, or None."""
+    """Fill run.deploy from the cache's deploy record (its head and its surface digest) and judge it by `live_tier.admit_deploy_record`; the refusal message, or None."""
     rel = "/".join(cache.record)
     try:
         record = json.loads(root.joinpath(*cache.record).read_text(encoding="utf-8"))
@@ -479,12 +479,15 @@ def _cache_record(root: pathlib.Path, cache: DeployCache, run: _Run) -> str | No
         )
     run.deploy["version_id"] = record.get("version_id")
     run.deploy["deployed_head"] = record.get("head")
-    refused = R.identity_refusal(record, cache.surfaces)
-    if refused is not None:
-        return f"the {cache.label} deploy was cut from an unclean tree ({refused.code}: {refused.message})"
-    if record.get("head") != run.ident["head"]:
-        return f"{cache.label} serves a deploy cut from {str(record.get('head'))[:12]}, not the head {run.ident['head'][:12]}"
-    return None
+    run.deploy["inputs"] = record.get("inputs")
+    head = run.ident["head"]
+    verdict = LT.admit_deploy_record(root, record, cache.surfaces, head)
+    if verdict.ok:
+        run.log.add(f"# {cache.label} deploy record admitted ({verdict.code}): {verdict.message}")
+        return None
+    if verdict.code in R.REFUSAL_CODES:
+        return f"the {cache.label} deploy was cut from an unclean tree ({verdict.code}: {verdict.message})"
+    return f"{cache.label} serves a deploy cut from {str(record.get('head'))[:12]}, not the head {head[:12]} ({verdict.code}: {verdict.message})"
 
 
 def _bench_login_needed(argv: Sequence[str], result: Result) -> bool:

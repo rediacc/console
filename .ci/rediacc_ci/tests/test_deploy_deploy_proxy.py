@@ -27,6 +27,7 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_proxy as port
 from rediacc_ci.deploy import proxy_configs
+from rediacc_ci.proof import live_tier
 from rediacc_ci.tests import differential as diff
 from rediacc_ci.tests.test_proof_surfaces import World, _commit, _write
 from rediacc_ci.well_known import (
@@ -2635,3 +2636,35 @@ def test_a_bench_deploy_with_its_identity_key_bound_uploads_it_with_the_version(
     assert "pkcs8-b64" not in calls
     assert "pkcs8-b64" not in proc.stdout + proc.stderr
     assert "Uploading EXECUTOR_IDENTITY_KEY from EXECUTOR_IDENTITY_KEY_BENCH_EU" in proc.stderr
+
+
+# ---- the record's digest is what the admitting rule compares (PLAN-proof-tree.md D3, PT5) ----
+
+
+def test_the_bench_record_surfaces_are_the_admitting_rules_surfaces() -> None:
+    assert (
+        live_tier.DEPLOY_RECORD_SURFACES[live_tier.BENCH_PROXY_CACHE] == port.BENCH_RECORD_SURFACES
+    )
+
+
+def test_a_record_cut_before_an_unrelated_commit_is_admitted_at_the_later_head(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The start-head record of a deploy during which HEAD moved on an unrelated path: the exact-head rule refused it at the new HEAD, the D3 rule admits it, and a later proxy commit voids it."""
+    world = World(tmp_path / "console")
+    built = port.bench_identity(world.root)
+    head = _commit_text(world.root, "docs/unrelated-note.md", "another session's commit\n")
+    record = port.record_bench_version(
+        world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
+    )
+    assert record["head"] != head, "control: the record names the start head"
+    verdict = live_tier.admit_deploy_record(world.root, record, port.BENCH_RECORD_SURFACES, head)
+    assert (verdict.ok, verdict.code) == (True, live_tier.ADMIT_ANCESTOR), verdict.message
+    moved = _commit_text(world.root, "workers/proxy/src/index.ts", "export {};\n")
+    verdict = live_tier.admit_deploy_record(world.root, record, port.BENCH_RECORD_SURFACES, moved)
+    assert (verdict.ok, verdict.code) == (False, live_tier.RECORD_INPUTS_MOVED), verdict.message
+
+
+def _commit_text(root: pathlib.Path, rel: str, text: str) -> str:
+    _write(root, rel, text)
+    return _commit(root, f"touch {rel}")
