@@ -1,58 +1,61 @@
 ---
-title: "Respuesta a incidentes de seguridad"
-description: "Cómo gestiona Rediacc sus propios incidentes de seguridad: los avisos escalonados a los clientes, los campos del art. 33(3) del GDPR, la vía de notificación de la CRA y qué reciben los clientes."
-category: "Legal"
+title: Respuesta a incidentes de seguridad
+description: "Cómo gestiona Rediacc sus propios incidentes de seguridad: los avisos a clientes por etapas, los campos del art. 33(3) del RGPD, la vía de notificación de la CRA y lo que reciben los clientes."
+category: Legal
 tags:
   - security
   - compliance
 subcategory: foundations
 order: 10
 language: es
-sourceHash: "4b237976bd64e55e"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "5872c4e2491707fc"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-Esta página describe lo que ocurre cuando Rediacc sufre un incidente de seguridad propio, como el compromiso de sus sistemas o una vulnerabilidad de sus productos explotada activamente. Los incidentes dentro de los repositorios de un cliente los investiga y notifica el propio cliente, y Rediacc ofrece las herramientas de evidencias para ello. Los informes de vulnerabilidades procedentes del exterior se rigen por la [política de divulgación](/es/docs/security-disclosure-policy).
+Esta página describe lo que ocurre cuando el propio Rediacc tiene un incidente de seguridad, como un compromiso de sus propios sistemas o una vulnerabilidad activamente explotada en sus productos. Los incidentes dentro de los repositorios del propio cliente son del cliente, que debe investigarlos y notificarlos, y Rediacc ofrece las herramientas de pruebas ([Respuesta a incidentes](/es/docs/incident-response)). Los informes de vulnerabilidades externos siguen la [política de divulgación](/es/docs/security-disclosure-policy).
 
-## Fases
+## Etapas
 
-Cada incidente tiene un reloj que arranca cuando Rediacc tiene conocimiento de él. La información se entrega por fases, porque el cuadro completo rara vez se conoce el primer día y el art. 33(4) del GDPR permite facilitarla de forma gradual.
+Cada incidente tiene un reloj que empieza cuando Rediacc tiene conocimiento de él. La información se publica por etapas, porque rara vez se conoce el cuadro completo el primer día y el art. 33(4) del RGPD permite información escalonada.
 
-| Fase | Plazo | Contenido |
-|------|-------|-----------|
-| Alerta temprana | en 24 horas | lo que se sabe hasta el momento y si se sospechan actos malintencionados |
-| Notificación | en 72 horas | la naturaleza del incidente, una evaluación inicial y las medidas adoptadas |
-| Informe final | en un mes desde la notificación; en una vulnerabilidad explotada activamente, 14 días después de que haya una medida correctiva o de mitigación disponible | una descripción detallada, la causa raíz y las medidas aplicadas y en curso |
+| Etapa | Plazo | Contenido |
+|---|---|---|
+| Aviso temprano | En 24 horas | Lo que se sabe hasta el momento, y si se sospechan actos maliciosos |
+| Notificación | En 72 horas | La naturaleza del incidente, una evaluación inicial y las medidas adoptadas |
+| Informe final | En un mes desde la notificación; 14 días después de disponer de una medida correctiva o de mitigación en el caso de una vulnerabilidad activamente explotada | Una descripción detallada, la causa raíz y las medidas aplicadas y en curso |
 
-## Los campos del art. 33(3)
+## Campos del art. 33(3)
 
-Cada fase incluye los cuatro elementos que enumera el art. 33(3) del GDPR:
+Cada etapa lleva los cuatro elementos del art. 33(3) del RGPD:
 
-1. la naturaleza de la violación, con las categorías y el número aproximado de interesados y de registros de datos personales afectados
-2. el nombre y los datos de contacto del punto de contacto para obtener más información
-3. las posibles consecuencias
-4. las medidas adoptadas o propuestas para poner remedio a la violación, incluidas las medidas para mitigar sus posibles efectos negativos
+1. La naturaleza de la brecha, con las categorías y el número aproximado de interesados y de registros.
+2. El nombre y los datos de contacto del punto de contacto.
+3. Las posibles consecuencias.
+4. Las medidas adoptadas o propuestas, incluidas las medidas para reducir los efectos adversos.
 
-Cuando un valor aún no se conoce, la fase lo indica y da la fecha en que se conocerá.
+Un valor que aún no se conoce se marca como tal, con la fecha en que se conocerá.
 
 ## Qué reciben los clientes
 
 Cuando un incidente afecta a una organización:
 
-- cada fase se envía como aviso en el portal de la cuenta y como correo electrónico, a los propietarios y administradores de la organización y a su contacto de seguridad
-- el aviso y el correo se envían con independencia de las preferencias de notificación, porque son comunicaciones de seguridad
-- un banner en el portal enlaza con la página del incidente, que muestra todas las fases publicadas
-- cada fase ofrece un paquete STIX 2.1 con los indicadores de compromiso, en un formato legible por máquina que las herramientas de seguridad pueden importar
+- Cada etapa llega como un aviso en el portal y un correo a los propietarios, los administradores y el contacto de seguridad. Las preferencias de notificación no se aplican, porque son comunicaciones de seguridad.
+- Un banner del portal enlaza con la página del incidente, que muestra todas las etapas publicadas.
+- Cada etapa ofrece un paquete STIX 2.1 con los indicadores de compromiso para las herramientas de seguridad.
 
-Una organización que no está afectada no recibe nada. Los propietarios y administradores definen el contacto de seguridad de la organización en el portal, para que el correo llegue a la persona adecuada.
+Una organización que no está afectada no recibe nada. Los propietarios y administradores definen el contacto de seguridad en el portal.
 
-## Notificación a las autoridades
+## Notificación regulatoria
 
-Rediacc notifica sus propios incidentes cuando la ley lo exige.
+- **RGPD.** Cuando Rediacc es encargado del tratamiento, el aviso por etapas informa al responsable sin dilación indebida (art. 33(2)), y el responsable decide si notifica a su autoridad. Cuando Rediacc es responsable, notifica a la autoridad de control competente en un plazo de 72 horas cuando sea viable (art. 33(1)).
+- **Cyber Resilience Act.** A partir del 11 de septiembre de 2026, el art. 14 del Reglamento (UE) 2024/2847 exige a un fabricante que notifique una vulnerabilidad activamente explotada o un incidente grave al CSIRT designado y a ENISA mediante la plataforma única de notificación, en los mismos pasos de 24 horas, 72 horas y final. Un único registro de incidente alimenta tanto el aviso a los clientes como la presentación.
 
-- **GDPR.** Cuando Rediacc actúa como encargado del tratamiento, el aviso escalonado informa al responsable sin dilación indebida (art. 33(2)), y el responsable decide si lo notifica a su autoridad de control. Cuando Rediacc es el responsable, notifica a la autoridad de control competente en un plazo de 72 horas siempre que sea posible (art. 33(1)).
-- **Ley de Ciberresiliencia.** Desde el 11 de septiembre de 2026, el art. 14 del Reglamento (UE) 2024/2847 exige que un fabricante notifique una vulnerabilidad explotada activamente o un incidente grave que afecte a la seguridad de un producto con elementos digitales al CSIRT designado y a ENISA, a través de la plataforma única de notificación. Se aplican los mismos pasos de 24 horas, 72 horas e informe final, y el mismo registro del incidente alimenta tanto el aviso a los clientes como la notificación.
+## Informar de un incidente sospechado
 
-## Cómo comunicar un incidente sospechoso
+Cualquiera que sospeche un incidente que afecte a Rediacc, incluido un cliente que vea un comportamiento inesperado en un componente de Rediacc, escribe a [security@rediacc.com](mailto:security@rediacc.com).
 
-Quien sospeche un incidente que afecte a Rediacc, incluido un cliente que observe un comportamiento inesperado en un componente de Rediacc, escribe a [security@rediacc.com](mailto:security@rediacc.com). Para informar de una vulnerabilidad se sigue la [política de divulgación](/es/docs/security-disclosure-policy).
+## Relacionado
+
+- [Política de divulgación de vulnerabilidades](/es/docs/security-disclosure-policy)
+- [Respuesta a incidentes](/es/docs/incident-response)
+- [Informes de incidentes](/es/docs/incident-reports)

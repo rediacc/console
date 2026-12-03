@@ -1,0 +1,65 @@
+---
+title: "Modelo de seguridad: aprobaciones, cambio de clave y recuperación"
+description: "Los roles de las passkeys, cómo se aprueban los comandos peligrosos, qué ocurre cuando cambia la clave de la organización y qué se puede recuperar."
+category: Guides
+tags:
+  - security
+  - account
+subcategory: account
+order: 14.3
+language: es
+sourceHash: "61d1dd9c4809cd9f"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+---
+
+# Modelo de seguridad: aprobaciones, cambio de clave y recuperación
+
+Esta página cubre las passkeys que desbloquean y aprueban, los modos de aprobación de los comandos peligrosos, el cambio de clave y la recuperación. El modelo más amplio está en [Modelo de seguridad](/es/docs/security-model).
+
+## Roles de las passkeys
+
+| Rol | Passkey | Finalidad |
+|---|---|---|
+| Clave de desbloqueo | Una passkey con PRF: una llave de seguridad, un teléfono, iCloud Keychain, Google Password Manager, 1Password | Abre la configuración |
+| Clave de aprobación | Cualquier passkey, Bitwarden incluido | Firma las aprobaciones; nunca abre la configuración |
+
+Por defecto una passkey hace ambas cosas cuando puede desbloquear. Un miembro o la organización pueden exigir una clave de aprobación aparte. Cada miembro conserva el código de recuperación y una segunda clave de desbloqueo.
+
+## Aprobaciones
+
+- **Modo seguro (predeterminado).** Una pulsación por comando peligroso. Cada aprobación firma exactamente ese comando y es válida una sola vez.
+- **Dangerously allow.** La organización lo activa (desactivado por defecto). Un miembro lo enciende durante un periodo de 15 minutos a 8 horas, un banner se muestra mientras está activo y termina cuando la configuración se bloquea.
+- **Pregunta siempre.** Los repositorios grand, el borrado de repositorios enteros y todos los comandos que propone una IA.
+- **Rutinas programadas.** Las comprobaciones de seguridad, las copias de seguridad y las comprobaciones de salud aplican solo los tipos de corrección que un administrador aprobó de antemano, en las máquinas y los repositorios aprobados. Todo lo demás espera a una persona.
+
+## Cambio de clave
+
+Cambiar la clave de la organización (la CEK) tiene cuatro efectos:
+
+1. La clave nueva se sella automáticamente para todos los miembros actuales.
+2. Todas las configuraciones y su historial se vuelven a cifrar con la clave nueva.
+3. Se sustituye el secreto propio del servidor.
+4. Los miembros eliminados no reciben nada.
+
+Los administradores comparan un código de verificación corto con cada miembro para confirmar que el servidor entregó la clave real. Una organización puede optar en su lugar por volver a invitar a todos los miembros tras un cambio de clave.
+
+## Qué se puede recuperar
+
+![Vías de desbloqueo y recuperación](/img/security-unlock-recovery.svg)
+
+| Situación | Recuperación |
+|---|---|
+| Dispositivo perdido | Desbloquea con la segunda clave de desbloqueo y después añade un sustituto |
+| Claves de desbloqueo perdidas | Desbloquea con el kit de recuperación y después registra una passkey nueva |
+| Kit perdido | Vuelve a generarlo con una clave de desbloqueo operativa; la copia impresa antigua deja de funcionar |
+| Todo perdido | Un propietario o administrador vuelve a añadir al miembro |
+| El último titular de claves lo pierde todo | Irrecuperable, por lo que se pide una segunda clave de desbloqueo y un segundo titular de claves |
+| Miembro eliminado | Sus claves y tokens desaparecen al instante |
+
+El servidor rechaza eliminar una clave de desbloqueo, quitar a un miembro o aceptar que un miembro se vaya cuando eso dejaría menos de dos titulares de claves y ningún código de recuperación.
+
+## Relacionado
+
+- [Modelo de seguridad](/es/docs/security-model)
+- [Avisos de seguridad](/es/docs/security-advisories#approvals)
+- [Seguridad de los agentes de IA](/es/docs/ai-agents-safety)
