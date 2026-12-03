@@ -31,6 +31,7 @@ The facts below are the verified findings of agent/d778be9d/vmcheck-speedup-inve
 - R2 (same ruling): it reopens remedy 2, "live runners bound to a sha", which the operator did not choose on 2026-11-18 (agent/plans/PLAN-push-decoupling.md:22-24). Live runners now run from a pinned snapshot in the proof tree, not from the main checkout.
 - R3 (same ruling): LP5 changes. A row proves a box when the row's head contains every commit carrying that box's `Plan-Box:` trailers, not when the surface digest at the tick equals the row's (D5); the drift is advisory (`STALE-BY n`), and the landing tree owes a whole-branch re-proof at handover (D6), which keeps two-tree ruling 4 (agent/plans/PLAN-simple-two-tree-loop.md:19, live boxes finished by the landing tree before merge) true.
 - R4 (operator addition, 2026-12-03, after R1): "the proof tree should go as batch. It should be go not just for bench, also for vms and others with massive tick aims." The proof tree is a BATCH cycle over every live target, not a bench-only path (D7).
+- R5 (operator addition, 2026-12-03T14:01Z): "it would be great if we can catch that proof tree should be synced to development (or possible near development commit) before it starts for the proofs. We want to test/proof the code near to development." Every cycle syncs the proof tree to the development tip before its first proof step, and a proof never starts from a snapshot far behind the tip (D4 sync rule, D7 step 1).
 
 ## Design
 
@@ -48,7 +49,7 @@ A bench or proxy deploy record admits HEAD when the record's head is an ancestor
 
 ### D4. The proof tree (P3, P4, P5)
 
-`./run.sh worktree proof [--at <sha>]` makes or moves a detached sibling tree at `/home/developer/console-proof`, the third sanctioned second checkout beside the landing tree (outside `.claude/worktrees/`, not a lease, never a branch). It reuses `landing.py`'s sibling-tree code and the hard-link seed of quick-clone.ts, so it has its own node_modules, gateway record and `.ci/cache`, and another session's `npm ci` cannot break it. `--at` defaults to the development tip; the snapshot sha is written to `<proof>/.ci/cache/proof-snapshot.json`. `./run.sh worktree gc` lists and removes a proof tree idle past 24 hours with no run in it. vm:check in the proof tree runs pinned: `--commit` combines with `--changed`, and a pinned run holds the kept-clone lock (P5). Lease writers run at low CPU weight (`CPUWeight=20`, `VITEST_MAX_WORKERS=4`) so writers keep landing beside a fleet run that keeps weight 100 (P4).
+`./run.sh worktree proof [--at <sha>]` makes or moves a detached sibling tree at `/home/developer/console-proof`, the third sanctioned second checkout beside the landing tree (outside `.claude/worktrees/`, not a lease, never a branch). It reuses `landing.py`'s sibling-tree code and the hard-link seed of quick-clone.ts, so it has its own node_modules, gateway record and `.ci/cache`, and another session's `npm ci` cannot break it. `--at` defaults to the development tip; the snapshot sha is written to `<proof>/.ci/cache/proof-snapshot.json`. Sync rule (R5): `--at` must name the development tip or an ancestor of it at most `PROOF_MAX_BEHIND` commits back (default 20, in `.ci/config/proof-tiers.json`), else the verb refuses naming the drift; `./run.sh worktree proof status` prints `SNAPSHOT <sha> BEHIND <n> (<m> touching a proof surface)`, and any proof step (vm:check, deploy, live record) started in the proof tree refuses while the snapshot is past the bound, so a stale tree is re-synced, never proved. `./run.sh worktree gc` lists and removes a proof tree idle past 24 hours with no run in it. vm:check in the proof tree runs pinned: `--commit` combines with `--changed`, and a pinned run holds the kept-clone lock (P5). Lease writers run at low CPU weight (`CPUWeight=20`, `VITEST_MAX_WORKERS=4`) so writers keep landing beside a fleet run that keeps weight 100 (P4).
 
 ### D5. The LP5 snapshot rule and `--ledger-root`
 
@@ -62,7 +63,7 @@ A branch handed to the landing tree carries every `STALE-BY` row it ticked. `che
 
 One cycle proves many boxes from one snapshot:
 
-1. Freeze: `./run.sh worktree proof --at <development tip>`.
+1. Sync and freeze: `./run.sh worktree proof` with no `--at` re-reads the development tip at cycle start and moves the proof tree there (R5), printing the snapshot and its BEHIND count; a cycle never reuses the previous cycle's snapshot, and the live step re-checks the bound before each target starts, re-syncing first when the VM and bench steps have not consumed the snapshot yet.
 2. VM: one pinned `vm:check --commit <snapshot> --changed` in the proof tree, the VM fleet's whole list for the charged phases.
 3. Bench: `deploy_bench` (and `deploy_proxy` where a box needs it) from the same snapshot.
 4. Live, in parallel: every startable live box's runner against that one snapshot (the VM fleet list, bench, hostinger; production checks only under a release ruling and outside the live-proof ledger), each recording with `--ledger-root <main>`.
