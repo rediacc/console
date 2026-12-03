@@ -22,6 +22,8 @@ import subprocess
 import sys
 import time
 
+import pytest
+
 from rediacc_hooks.tests import wlfix
 
 HERE = wlfix.STOP_DIR
@@ -1768,3 +1770,61 @@ def test_r2_list_unread_matches_the_hook_count_and_says_what_it_held_back(sc):
     assert "1 unread held back" in got.out, got.out
     report = wlfix.import_wl("wl_report")
     assert len(report.unread(sc.store, "testbr", READER)) == 1
+
+
+# ---- review 89ef4cd0.2 and .3 ---------------------------------------------------
+
+
+def _capture_in_process(sc, monkeypatch, children):
+    """Run `handle_subagent_stop` in this process for PARENT_ID with `_unfinished_children` replaced by `children`."""
+    report = wlfix.import_wl("wl_report")
+    for key, value in sc.env.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(report, "_unfinished_children", children)
+    tx = write_transcript(
+        sc.subagents_dir() / ("agent-%s.jsonl" % PARENT_ID),
+        sends_records(PARENT_ID, [], "Waiting."),
+    )
+    return report.handle_subagent_stop(
+        {
+            "agent_id": PARENT_ID,
+            "agent_type": "general-purpose",
+            "session_id": READER,
+            "cwd": str(sc.repo),
+            "agent_transcript_path": str(tx),
+            "last_assistant_message": "Waiting.",
+        }
+    )
+
+
+def test_r89_a_children_read_failure_that_is_no_io_error_surfaces(sc, monkeypatch):
+    def broken(_entry):
+        raise RuntimeError("lineage-sentinel")
+
+    with pytest.raises(RuntimeError, match="lineage-sentinel"):
+        _capture_in_process(sc, monkeypatch, broken)
+
+
+def test_r89_control_a_children_read_that_fails_with_oserror_keeps_the_capture(sc, monkeypatch):
+    def unreadable(_entry):
+        raise OSError("unreadable")
+
+    _capture_in_process(sc, monkeypatch, unreadable)
+    assert "interim" not in json.loads(sc.index_lines()[-1])
+
+
+def test_r89_list_unread_writes_no_read_mark_for_a_superseded_interim(sc):
+    plant_meta(sc, PARENT_ID)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _stop_child(sc, PARENT_ID, "Waiting.")
+    _stop_child(sc, PARENT_ID, "FINAL REPORT\n" + BIG)
+    report = wlfix.import_wl("wl_report")
+    marks = report.read_path(sc.store)
+    before = marks.read_text(encoding="utf-8") if marks.exists() else ""
+    got = sc.report_py("--list", "--unread")
+    assert got.rc == 0, got.err
+    after = marks.read_text(encoding="utf-8") if marks.exists() else ""
+    assert after == before, "a listing wrote read marks:\n%s" % after[len(before) :]
+    # CONTROL: the hook's own reading records the supersede.
+    report.unread(sc.store, "testbr", READER)
+    assert (marks.read_text(encoding="utf-8") if marks.exists() else "") != before

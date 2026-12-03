@@ -268,6 +268,24 @@ def test_198_migrate_refuses_me_and_a_prefix_with_no_events(wl):
     assert "REFUSED" in out, "migrated from a session that never existed: %s" % out[:300]
 
 
+def test_198b_a_refusal_for_a_later_prefix_moves_nothing_for_an_earlier_one(wl):
+    """Review 0c0aea13.1: `<me> A B` with B refused (no events) must leave A's item where it was, not move A and then exit 2."""
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "firstprf", "(firstprf) work that must stay put")
+    out = mig(wl, "firstprf", "nosuchse")
+    assert "REFUSED (nosuchse)" in out, "the later prefix was not refused: %s" % out[:300]
+    assert "migrated" not in out, "an earlier prefix moved before the refusal: %s" % out[:300]
+    assert "work that must stay put" not in wl.cli("--list", "--open", "deadbeef").out, (
+        "the earlier prefix's item was re-tagged to me"
+    )
+    # CONTROL: the same first prefix alone migrates, so the refusal above is the later prefix's doing.
+    out = mig(wl, "firstprf")
+    assert "migrated 1 item" in out, (
+        "CONTROL: the first prefix cannot migrate at all: %s" % out[:300]
+    )
+
+
 def test_199_a_stopped_peers_work_is_reported_never_blocked_on(wl):
     wl.say("done for now")
     wl.brief_now()

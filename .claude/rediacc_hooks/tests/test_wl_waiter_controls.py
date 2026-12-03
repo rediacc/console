@@ -550,3 +550,22 @@ def test_r1_a_notice_waiter_is_not_stuck_by_the_runtime_bound(tmp_path) -> None:
     lead = _lead(tmp_path, [("am1", WAITING)])
     got = R.shell_waiters([], metas, time.time() + 90 * 60, lead=lead, work=lambda _ids: {})
     assert got == {"am1": "bd1e8o2cc"}
+
+
+def test_r1_a_failed_shell_work_read_runs_once_for_every_waiter(tmp_path, capsys) -> None:
+    """Review 89ef4cd0.1: an empty answer after a failed probe re-ran it, and re-printed its stderr line, for each later waiter."""
+    calls: list[int] = []
+
+    def boom(_ids):
+        calls.append(1)
+        raise RuntimeError("probe-sentinel-8")
+
+    metas, running = {}, []
+    for aid, sid in (("aw1", "bshell01"), ("aw2", "bshell02"), ("aw3", "bshell03")):
+        one_meta, one_running = _shell_waiter(tmp_path, aid, sid)
+        metas.update(one_meta)
+        running += one_running
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    assert R.shell_waiters(running, metas, now, work=boom) == {}
+    assert len(calls) == 1, "the failed probe ran %d times for 3 waiters" % len(calls)
+    assert capsys.readouterr().err.count("shell-work read failed") == 1

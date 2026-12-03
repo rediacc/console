@@ -290,12 +290,14 @@ def read_marks(store, reader):
     return marks
 
 
-def unread(store, branch=None, reader=None, peer_live=None):
+def unread(store, branch=None, reader=None, peer_live=None, record=True):
     """Reports this READER has not marked read, oldest first, on `branch`.
 
     Branch filtering is on the REPORT, not on the read mark: a report captured
     while the tree was on branch X is about work on X, and surfacing it to a
     session that has since moved to Y is noise, not memory.
+
+    `record=False` is the read-only form a listing uses (review 89ef4cd0.3): the superseded interim captures are skipped the same way but no `read` mark is written.
 
     AN INTERIM WAIT IS HELD, NOT DROPPED (agent/plans/PLAN-stop-hook-retro-20260924.md R.7). A silent capture carrying `interim` was an agent ending its turn to wait on its own shell. While that agent is still waiting it is not a report yet; once a later capture from the same agent exists it is `superseded` and marked read. If the agent stops waiting with no later capture, the entry is unread again: it fails closed."""
     marks = read_marks(store, reader)
@@ -317,7 +319,7 @@ def unread(store, branch=None, reader=None, peer_live=None):
         if ev.get("interim"):
             base = str(ev["id"]).split("-", 1)[0]
             if any(str(e.get("id") or "").split("-", 1)[0] == base for e in entries[pos + 1 :]):
-                if reader:
+                if reader and record:
                     _append_line(
                         read_path(store),
                         {
@@ -1108,8 +1110,8 @@ def handle_subagent_stop(event):
                 mons = armed_monitors(pathlib.Path(transcript), time.time())
                 interim = mons[-1] if mons else ""
     if tx == "ok" and not interim:
-        # An agent that ended its turn while its own sub-agents still run is waiting on them.
-        with contextlib.suppress(Exception):
+        # An agent that ended its turn while its own sub-agents still run is waiting on them. The reads inside are guarded for OSError and ValueError already (`load_metas`); any other error is a defect that must surface, as the Monitor read above says (review 89ef4cd0.2).
+        with contextlib.suppress(OSError, ValueError):
             kids = _unfinished_children({"transcript": transcript})
             if kids:
                 interim = "agents:%d" % len(kids)
@@ -1684,6 +1686,7 @@ def main(argv):
                     None if "--all" in rest else branch,
                     who,
                     peer_live=_peer_live(start),
+                    record=False,
                 )
                 if str(e["id"]) in here
             ]

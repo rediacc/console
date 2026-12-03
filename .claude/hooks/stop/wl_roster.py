@@ -694,11 +694,14 @@ def shell_waiters(running, metas, now=None, start=None, lead=None, work=None):
         entries = S.report_entries(start)
         harness = {out[aid] for aid in said if aid in out}
         busy: dict[str, Any] = {}
+        probed = [False]
 
         def live(sid):
             if sid in harness:
                 return True
-            if not busy:
+            # One probe per call, a failed one included: an empty `busy` alone would re-run it and re-print its stderr line for every later waiter (review 89ef4cd0.1).
+            if not probed[0]:
+                probed[0] = True
                 try:
                     busy.update((work or S.shell_work)(set(out.values())) or {})
                 except Exception as exc:

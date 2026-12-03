@@ -655,6 +655,19 @@ def test_r4_inverse_a_letters_only_word_alone_is_no_commit_ref(wl):
     item = added(wl)
     got = wl.cli("--tick", wlfix.ME, item, "the label was defaced rc=0")
     assert got.rc != 0, got.out[:300]
+    # Review 0b855d0b.3: refused for the missing commit ref, not for a probe or an unresolved token.
+    assert last_refusal(wl)["why"] == "no-commit-ref", last_refusal(wl)
+    assert "defaced is not a commit" not in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_inverse_a_fabricated_letters_only_token_beside_a_landed_sha_is_refused(wl):
+    """Review 0b855d0b.2: `deadbeef` has no number in it but is no English word, so it is a claim and is named."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s and deadbeef; rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "deadbeef is not a commit reachable" in got.err, got.err[:400]
     assert state_of(wl, item) == "open"
 
 

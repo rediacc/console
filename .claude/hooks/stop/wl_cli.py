@@ -1666,6 +1666,9 @@ EMPTY_COMMIT_RE = re.compile(r"(?<![\w-])commit:(?![0-9a-fA-F]{7,40}(?![\w]))")
 
 
 # A bare hex token in free evidence, tried when the text carries no `commit:` ref at all (R20261202.4).
+#: Words of 7 or more letters, all in a-f, that a tick line may carry beside a landed sha; every other all-letter hex token is probed.
+HEX_LETTER_WORDS = frozenset({"defaced", "effaced", "acceded", "facaded", "decaffed"})
+
 BARE_SHA_RE = re.compile(r"(?<![\w-])[0-9a-fA-F]{7,40}(?![\w-])")
 
 
@@ -1775,7 +1778,7 @@ def _plan_sig_named(root, before, tok):
 
 
 def _bare_sha_problem(root, text, known_ids=()):
-    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A real plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim. Every distinct token costs one landed-probe per repository, uncapped on purpose (review 77dddc25.2): tick evidence is a line or two, and a cap would leave the tokens past it unread. A token with no digit that names no commit is read as a word and skipped."""
+    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A real plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim. Every distinct token costs one landed-probe per repository, uncapped on purpose (review 77dddc25.2): tick evidence is a line or two, and a cap would leave the tokens past it unread. A token that names no commit is refused, unless it is one of the English words in `HEX_LETTER_WORDS` (spelled in a-f only), which is skipped as a word."""
     import wl_git
 
     cands = []
@@ -1813,8 +1816,8 @@ def _bare_sha_problem(root, text, known_ids=()):
             landed_any = True
         elif probe:
             return probe
-        elif not any(c.isdigit() for c in sha):
-            # A token of only a-f letters ("defaced", "effaced") is as likely a word as a sha: refused only when no landed token backs the line, never on its own beside one (review 77dddc25.3).
+        elif sha in HEX_LETTER_WORDS:
+            # An English word spelled in a-f only ("defaced", "effaced") is a word, not a claim: skipped beside a landed token, and still no commit ref on its own (review 77dddc25.3). Any other all-letter token (`deadbeef`, `cafebabe`) is a claim like a digit-bearing one (review 0b855d0b.2).
             continue
         else:
             return ("unresolved", sha)
@@ -2674,6 +2677,12 @@ def _migrate_cli(argv):
         if not C.PREFIX_RE.match(prev):
             sys.stderr.write("not a session prefix: %s\n" % prev)
             sys.exit(2)
+    # The refusals `S.migrate_items` raises (self, a LIVE session, no events) are read for EVERY prefix before the first one moves (review 0c0aea13.1): `<me> A B` with B live would otherwise move A and then exit 2.
+    for prev in rest:
+        refusal = _migrate_refusal(worklist, fold, me, prev, projects)
+        if refusal:
+            sys.stderr.write("REFUSED (%s): %s\n" % (prev, refusal))
+            sys.exit(2)
     total_moved = 0
     for prev in rest:
         try:
@@ -2687,6 +2696,26 @@ def _migrate_cli(argv):
             "\nnow: worklist.py --list --open %s, fold the handed-off next action into "
             "your own STATE.md, and commit agent/worklist/%s.jsonl by name." % (me, me[:8])
         )
+
+
+def _migrate_refusal(worklist, fold, me, prev, projects):
+    """The reason `S.migrate_items` would raise ValueError for `prev`, or "" when it would move: the same two reads (own lineage, then liveness) without the write."""
+    me8, prev8 = str(me or "")[:8], str(prev or "")[:8]
+    mine = {me8} | set(fold.aliases_of(me8) if hasattr(fold, "aliases_of") else [])
+    if prev8 in mine:
+        return (
+            "%s is already yours (same session, or a proven lineage edge); there is nothing to migrate"
+            % prev8
+        )
+    verdict, why = S.session_liveness(worklist, prev8, projects)
+    if verdict == "live":
+        return (
+            "%s is LIVE here (%s). Migrating would move work out from under a running session."
+            % (prev8, why)
+        )
+    if verdict == "unknown":
+        return "no events by %s in the store (%s)" % (prev8, why)
+    return ""
 
 
 def _migrate_adopt_plans(root, me, paths):

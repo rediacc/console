@@ -843,7 +843,9 @@ def _repos(root):
 
 
 def landing_of(root, sha):
-    """`(key, landed sha)` when lease commit `sha` is reachable from HEAD in the console or a submodule (itself an ancestor, or named by a `-x` line), `(key, None)` when its repo knows it but HEAD holds no landing, `(None, None)` when no repo knows it, and `("?", None)` when git could not answer."""
+    """`sha` is a bare sha, or `<repo>:<sha>` (`private/account:40e87cfd`, `account:40e87cfd`) to ask the one repository the prefix names.
+
+    `(key, landed sha)` when lease commit `sha` is reachable from HEAD in the console or a submodule (itself an ancestor, or named by a `-x` line), `(key, None)` when its repo knows it but HEAD holds no landing, `(None, None)` when no repo knows it, and `("?", None)` when git could not answer."""
     s = (sha or "").strip().lower()
     # A writer may cite `<repo>:<sha>` (`private/account:40e87cfd`, or `account:40e87cfd`): the prefix names the one repository to ask.
     only = None
