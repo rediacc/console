@@ -123,6 +123,11 @@ function printFieldValue(config: unknown, pointer: string, reveal: boolean | und
   outputService.print({ pointer, value: getByPointer(config, pointer) }, getOutputFormat());
 }
 
+/** The `--current` knowledge proof: `-` reads it from stdin, so the old secret stays off argv too. */
+async function currentFromArgs(current: string | undefined): Promise<string | undefined> {
+  return current === '-' ? await readStdinValue() : current;
+}
+
 export function registerFieldCommands(parent: Command, _program: Command): void {
   const field = parent
     .command('field')
@@ -170,13 +175,17 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
         const config = await configService.getCurrent();
         if (!config) throw new ValidationError(t('errors.config.noActiveConfig'));
 
-        // `--new -` reads the value from stdin, which keeps a secret off argv (utils/stdin.ts).
+        // `--new -` and `--current -` read the value from stdin, which keeps a secret off argv (utils/stdin.ts); stdin holds one value, so not both.
+        if (options.new === '-' && options.current === '-') {
+          throw new ValidationError(t('errors.config.stdinTwice'));
+        }
         const newValue = parseValue(options.new === '-' ? await readStdinValue() : options.new);
+        const current = await currentFromArgs(options.current);
         const previousValue = getByPointer(config, pointer);
 
         const knowledge: Record<string, string> = {};
-        if (options.current !== undefined) {
-          const claim = parseValue(options.current);
+        if (current !== undefined) {
+          const claim = parseValue(current);
           knowledge[pointer] = createHash('sha256').update(canonicalJson(claim)).digest('hex');
         }
 
@@ -236,9 +245,10 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
           throw new ValidationError(t('errors.config.pointerNotFound', { pointer }));
         }
 
+        const current = await currentFromArgs(options.current);
         const knowledge: Record<string, string> = {};
-        if (options.current !== undefined) {
-          const claim = parseValue(options.current);
+        if (current !== undefined) {
+          const claim = parseValue(current);
           knowledge[pointer] = createHash('sha256').update(canonicalJson(claim)).digest('hex');
         }
 

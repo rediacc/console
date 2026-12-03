@@ -53,6 +53,10 @@ vi.mock('node:tty', async (importOriginal) => ({
   isatty: (fd: number) => fd === 0 && stdinTty.value,
 }));
 
+// `-` on --value or --current reads stdin (utils/stdin.ts); the tests hand it a value instead of a pipe.
+const readStdinValue = vi.hoisted(() => vi.fn());
+vi.mock('../../utils/stdin.js', () => ({ readStdinValue }));
+
 // The retired config-edit override, spelled in pieces so the removed-name gate finds no literal here.
 const OLD_VAR = ['REDIACC', 'ALLOW', 'CONFIG', 'EDIT'].join('_');
 
@@ -492,6 +496,85 @@ describe('rdc repo secret get/list', () => {
         'app:dev', // resolved repoKey
         'STRIPE' // secret name
       );
+    });
+  });
+
+  describe('--current - reads the prior value from stdin (agent context)', () => {
+    beforeEach(() => {
+      process.env.REDIACC_AGENT = '1';
+      mockGetRepository.mockResolvedValue(forkRepo);
+      readStdinValue.mockReset();
+    });
+
+    it('set: the value on stdin is the knowledge proof', async () => {
+      readStdinValue.mockResolvedValue('old');
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithFork('old'));
+      await run([
+        'repo',
+        'secret',
+        'set',
+        'app:dev',
+        '--key',
+        'STRIPE',
+        '--value',
+        'new',
+        '--current',
+        '-',
+      ]);
+      expect(readStdinValue).toHaveBeenCalledTimes(1);
+      expect(mockWriteRepositorySecret).toHaveBeenCalled();
+    });
+
+    it('set: a wrong value on stdin is refused by the gate (control)', async () => {
+      readStdinValue.mockResolvedValue('WRONG');
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithFork('old'));
+      await expect(
+        run([
+          'repo',
+          'secret',
+          'set',
+          'app:dev',
+          '--key',
+          'STRIPE',
+          '--value',
+          'new',
+          '--current',
+          '-',
+        ])
+      ).rejects.toThrow(/digest mismatch|precondition/i);
+      expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
+    });
+
+    it('set: `-` on both --value and --current is refused before stdin is read', async () => {
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithFork('old'));
+      await expect(
+        run([
+          'repo',
+          'secret',
+          'set',
+          'app:dev',
+          '--key',
+          'STRIPE',
+          '--value',
+          '-',
+          '--current',
+          '-',
+        ])
+      ).rejects.toThrow(/stdinTwice/);
+      expect(readStdinValue).not.toHaveBeenCalled();
+      expect(mockWriteRepositorySecret).not.toHaveBeenCalled();
+    });
+
+    it('unset: the value on stdin is the knowledge proof', async () => {
+      readStdinValue.mockResolvedValue('old');
+      mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'old' });
+      mockGetCurrent.mockResolvedValue(configWithFork('old'));
+      await run(['repo', 'secret', 'unset', 'app:dev', '--key', 'STRIPE', '--current', '-']);
+      expect(readStdinValue).toHaveBeenCalledTimes(1);
+      expect(mockDeleteRepositorySecret).toHaveBeenCalled();
     });
   });
 

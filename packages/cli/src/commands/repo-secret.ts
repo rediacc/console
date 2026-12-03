@@ -207,14 +207,24 @@ function runMutationGate(
   }
 }
 
+/** `--current -` reads the prior value from stdin, so the old secret stays off argv like the new one. */
+async function currentFromArgs<T extends { current?: string }>(options: T): Promise<T> {
+  return options.current === '-' ? { ...options, current: await readStdinValue() } : options;
+}
+
 async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<void> {
   if (options.current !== undefined && options.rotateSecret) {
     throw new ValidationError(t('errors.repo.secret.mutuallyExclusive'));
+  }
+  // stdin holds one value: `-` on both --value and --current is refused before anything is read.
+  if (options.value === '-' && options.current === '-') {
+    throw new ValidationError(t('errors.repo.secret.stdinTwice'));
   }
 
   // Mutating verb: resolve through the addressing model without readOnly.
   const { repoKey } = await resolveSecretRepoKey(ref);
   const value = options.value === '-' ? await readStdinValue() : options.value;
+  const gateOptions = await currentFromArgs(options);
   if (value.length === 0) {
     throw new ValidationError(t('errors.repo.secret.emptyValue'));
   }
@@ -233,7 +243,7 @@ async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<
   runMutationGate(
     'repo secret set',
     { pointer, previousValue: previousEntry?.value, newValue: value },
-    options,
+    gateOptions,
     repoKey,
     config,
     [
@@ -287,7 +297,7 @@ async function handleSecretUnset(ref: string, options: SecretUnsetOptions): Prom
   runMutationGate(
     'repo secret unset',
     { pointer, previousValue: previousEntry.value, newValue: undefined },
-    options,
+    await currentFromArgs(options),
     repoKey,
     config,
     ['rdc repo secret unset', repoKey, `--key ${options.key}`]

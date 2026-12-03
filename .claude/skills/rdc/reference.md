@@ -1882,7 +1882,7 @@ Set or overwrite a secret. Forks do not inherit; set on the fork explicitly. Und
 - `--key <KEY>`: Secret key in UPPER_SNAKE_CASE (max 64 chars). Will be exposed as REDIACC_SECRET_<KEY> for env-mode or /run/secrets/<key> in containers for file-mode.
 - `--value <value>`: Secret value. Pass `-` to read from stdin (avoids shell-history exposure).
 - `--mode <mode>`: Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (tmpfs file, never in env). Default: file. (default: file)
-- `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret.
+- `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin.
 - `--rotate-secret`: Acknowledge rotation; skip --current precondition (audited as rotation). Use when intentionally rotating without verifying the prior value.
 
 ### rdc repo secret unset <ref>
@@ -1892,7 +1892,7 @@ Delete a secret. Under agent context, requires --current digest match.
 **Options:**
 
 - `--key <KEY>`: Secret key in UPPER_SNAKE_CASE (max 64 chars). Will be exposed as REDIACC_SECRET_<KEY> for env-mode or /run/secrets/<key> in containers for file-mode.
-- `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret.
+- `--current <value>`: Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin.
 - `--rotate-secret`: Acknowledge rotation; skip --current precondition (audited as rotation). Use when intentionally rotating without verifying the prior value.
 
 ### rdc repo gpu grant <ref>
@@ -2187,8 +2187,8 @@ Write a config value at a JSON Pointer. Sensitive paths require --current (knowl
 **Options:**
 
 - `--pointer <pointer>`: JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)
-- `--new <value>`: New value (parsed as JSON if it looks like JSON: {, [, ", true/false/null/number)
-- `--current <value>`: Current plaintext value, required for sensitive-path mutations (knowledge-gate proof)
+- `--new <value>`: New value (parsed as JSON if it looks like JSON: {, [, ", true/false/null/number). Pass `-` to read it from stdin.
+- `--current <value>`: Current plaintext value, required for sensitive-path mutations (knowledge-gate proof). Pass `-` to read it from stdin.
 
 ### rdc config field unset
 
@@ -2197,7 +2197,7 @@ Delete a config value at a JSON Pointer. Sensitive paths require --current.
 **Options:**
 
 - `--pointer <pointer>`: JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)
-- `--current <value>`: Current plaintext value, required for sensitive-path deletions
+- `--current <value>`: Current plaintext value, required for sensitive-path deletions. Pass `-` to read it from stdin.
 
 ### rdc config field rotate
 

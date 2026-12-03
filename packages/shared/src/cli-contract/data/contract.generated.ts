@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '297430c64019a862';
+export const CLI_CONTRACT_VERSION = '92613222f13d46ba';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "297430c64019a862",
+  "version": "92613222f13d46ba",
   "languages": [
     "ar",
     "de",
@@ -4987,7 +4987,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "sensitive": true,
           "descriptionKey": "commands.config.field.set.optionNew",
-          "label": "New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number)"
+          "label": "New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number). Pass `-` to read it from stdin."
         },
         {
           "flags": "--current <value>",
@@ -4999,7 +4999,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.field.set.optionCurrent",
-          "label": "Current plaintext value, required for sensitive-path mutations (knowledge-gate proof)"
+          "label": "Current plaintext value, required for sensitive-path mutations (knowledge-gate proof). Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
@@ -5050,7 +5050,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.config.field.unset.optionCurrent",
-          "label": "Current plaintext value, required for sensitive-path deletions"
+          "label": "Current plaintext value, required for sensitive-path deletions. Pass `-` to read it from stdin."
         }
       ],
       "positionals": [],
@@ -16655,7 +16655,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.repo.secret.currentOption",
-          "label": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret."
+          "label": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin."
         },
         {
           "flags": "--rotate-secret",
@@ -16756,7 +16756,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.repo.secret.currentOption",
-          "label": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret."
+          "label": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin."
         },
         {
           "flags": "--rotate-secret",

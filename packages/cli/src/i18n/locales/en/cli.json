@@ -338,15 +338,15 @@
           "descriptionShort": "Write a config value at a JSON Pointer",
           "description": "Write a config value at a JSON Pointer. Sensitive paths require --current (knowledge-gate).",
           "optionPointer": "JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)",
-          "optionNew": "New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number)",
-          "optionCurrent": "Current plaintext value, required for sensitive-path mutations (knowledge-gate proof)",
+          "optionNew": "New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number). Pass `-` to read it from stdin.",
+          "optionCurrent": "Current plaintext value, required for sensitive-path mutations (knowledge-gate proof). Pass `-` to read it from stdin.",
           "success": "Set {{pointer}}"
         },
         "unset": {
           "descriptionShort": "Delete a config value at a JSON Pointer",
           "description": "Delete a config value at a JSON Pointer. Sensitive paths require --current.",
           "optionPointer": "JSON Pointer to the field (e.g. /credentials/cfDnsApiToken)",
-          "optionCurrent": "Current plaintext value, required for sensitive-path deletions",
+          "optionCurrent": "Current plaintext value, required for sensitive-path deletions. Pass `-` to read it from stdin.",
           "success": "Unset {{pointer}}"
         },
         "rotate": {
@@ -1642,7 +1642,7 @@
         "keyOption": "Secret key in UPPER_SNAKE_CASE (max 64 chars). Will be exposed as REDIACC_SECRET_<KEY> for env-mode or /run/secrets/<key> in containers for file-mode.",
         "valueOption": "Secret value. Pass `-` to read from stdin (avoids shell-history exposure).",
         "modeOption": "Delivery mode: 'env' (visible in container env, docker inspect) or 'file' (tmpfs file, never in env). Default: file.",
-        "currentOption": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret.",
+        "currentOption": "Previous plaintext value (passwd-style precondition). Required for overwrite/unset; mutually exclusive with --rotate-secret. Pass `-` to read it from stdin.",
         "rotateOption": "Acknowledge rotation; skip --current precondition (audited as rotation). Use when intentionally rotating without verifying the prior value.",
         "get": {
           "descriptionShort": "Show digest of a secret (value never returned)",
@@ -3992,6 +3992,7 @@
       "invalidEmail": "Invalid email address: \"{{value}}\".",
       "noActiveConfig": "No active config",
       "pointerNotFound": "Pointer \"{{pointer}}\" not found",
+      "stdinTwice": "stdin holds one value, so --new and --current cannot both be `-`. Read one from stdin and pass the other as a value.",
       "retiredKey": "The default \"{{key}}\" no longer exists. Valid keys: {{keys}}"
     },
     "container": {
@@ -4089,6 +4090,7 @@
     "repo": {
       "secret": {
         "emptyValue": "Secret value cannot be empty (stdin produced no bytes).",
+        "stdinTwice": "stdin holds one value, so --value and --current cannot both be `-`. Read one from stdin and pass the other as a value.",
         "badMode": "Invalid --mode \"{{mode}}\". Allowed: env, file.",
         "mutuallyExclusive": "--current and --rotate-secret are mutually exclusive. Pick one: --current to verify the prior value, or --rotate-secret to rotate without verification."
       },
