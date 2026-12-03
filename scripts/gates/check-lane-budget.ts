@@ -1128,9 +1128,40 @@ export function legPlanHash(ids: readonly string[]): string {
 }
 
 /**
+ * Today's manifest legs as this gate reads them, from the `.json` files of the shards directory: per display name
+ * `<lane> (i/of)` its `legPlanHash`, and per lane its leg count. A file that is not a shard manifest (no `lane`,
+ * invalid JSON, a shape `parseShardManifest` refuses) is a problem naming the file, never a throw that ends the
+ * whole selftest (review 51b4f554.4). Pure.
+ */
+export function shardDirLegs(files: readonly { name: string; text: string }[]): {
+  mine: Record<string, string>;
+  manifestLegs: Record<string, number>;
+  problems: string[];
+} {
+  const mine: Record<string, string> = {};
+  const manifestLegs: Record<string, number> = {};
+  const problems: string[] = [];
+  for (const { name, text } of files) {
+    try {
+      const lane = (JSON.parse(text) as { lane?: unknown }).lane;
+      if (typeof lane !== 'string' || lane === '') {
+        problems.push(`${name}: not a shard manifest (no "lane")`);
+        continue;
+      }
+      const legs = parseShardManifest(text, lane).legs;
+      manifestLegs[lane] = legs.length;
+      for (const l of legs) mine[`${lane} (${l.index}/${legs.length})`] = legPlanHash(l.ids);
+    } catch (err) {
+      problems.push(`${name}: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return { mine, manifestLegs, problems };
+}
+
+/**
  * The writer's view of today's legs: `budget_report.traced_leg_samples` (the function `--refresh` builds `job_p90_plans` from) driven over ONE synthetic run whose commit is the working tree, with one successful job per leg named `<lane> (i/of)` and one per manifest-less lane named `<lane>`. It returns, per display name, the hash the writer would record for a measurement of that leg today, so the selftest can hold it against `legPlanHash` over the same leg as this gate reads it.
  *
- * WHY NOT THE LIVE RECORD. The control this replaces asked whether any hash already in `job_p90_plans` matched a leg committed now. That answer moves with the tree, not with the code: every `shard:place` or rebalance re-hashes the legs it touches, and once quality-code, quality-pytest, test-e2e-workers and test-account-e2e had each been re-packed after the 2026-11-29 refresh (86519890d4, 08665a722c, e83e12b7a7, 1f98b9e71f), it went red with no code wrong, while `budget_report --refresh` refused to run on a sample of zero completed PR runs. This one asks the question the control exists for (do the writer and this reader name the same leg the same way) on the live manifests and lock, so it is red only when they disagree. Python missing, or the import failing, returns the stderr as `error`.
+ * WHY NOT THE LIVE RECORD. The control this replaces asked whether any hash already in `job_p90_plans` matched a leg committed now. That answer moves with the tree, not with the code: every `shard:place` or rebalance re-hashes the legs it touches, and once quality-code, quality-pytest, test-e2e-workers and test-account-e2e had each been re-packed after the 2026-11-29 refresh (86519890d4, 08665a722c, e83e12b7a7, 1f98b9e71f), it went red with no code wrong, while `budget_report --refresh` refused to run on a sample of zero completed PR runs. This one asks the question the control exists for (do the writer and this reader name the same leg the same way) on the live manifests and lock, so it is red only when they disagree. Python missing returns the spawn error as `error`; the import or the script failing returns its stderr (review 51b4f554.3).
  */
 export function writerLegHashes(
   root: string,
@@ -4080,18 +4111,33 @@ async function selftest(): Promise<number> {
       })(),
     },
     {
+      name: 'NAMES, NEVER THROWS (review 51b4f554.4): a non-manifest JSON beside the shard manifests is a problem naming the file, and the manifests beside it are still read',
+      ok: (() => {
+        const shardsDir = path.dirname(path.join(ROOT, shardManifestPath('x')));
+        const real = readdirSync(shardsDir).filter((f) => f.endsWith('.json'))[0];
+        if (real === undefined) return false;
+        const read = shardDirLegs([
+          { name: real, text: readFileSync(path.join(shardsDir, real), 'utf-8') },
+          { name: 'notes.json', text: '{"comment": "not a manifest"}' },
+          { name: 'broken.json', text: '{' },
+        ]);
+        return (
+          Object.keys(read.manifestLegs).length === 1 &&
+          read.problems.length === 2 &&
+          read.problems.some((p) => p.startsWith('notes.json: not a shard manifest')) &&
+          read.problems.some((p) => p.startsWith('broken.json: '))
+        );
+      })(),
+    },
+    {
       ...(() => {
         // Today's legs as this gate reads them: every committed shard manifest, and the one lock leg of every step lane with none.
         const shardsDir = path.dirname(path.join(ROOT, shardManifestPath('x')));
-        const mine: Record<string, string> = {};
-        const manifestLegs: Record<string, number> = {};
-        for (const file of readdirSync(shardsDir).filter((f) => f.endsWith('.json'))) {
-          const text = readFileSync(path.join(shardsDir, file), 'utf-8');
-          const lane = JSON.parse(text).lane as string;
-          const legs = parseShardManifest(text, lane).legs;
-          manifestLegs[lane] = legs.length;
-          for (const l of legs) mine[`${lane} (${l.index}/${legs.length})`] = legPlanHash(l.ids);
-        }
+        const { mine, manifestLegs, problems } = shardDirLegs(
+          readdirSync(shardsDir)
+            .filter((f) => f.endsWith('.json'))
+            .map((name) => ({ name, text: readFileSync(path.join(shardsDir, name), 'utf-8') }))
+        );
         const lock = JSON.parse(readFileSync(path.join(ROOT, LOCK_PATH), 'utf-8')) as {
           id: string;
           ci: { kind: string; job?: string };
@@ -4108,8 +4154,9 @@ async function selftest(): Promise<number> {
         for (const lane of solo) mine[lane] = legPlanHash(shardOfOneLeg(lock, lane)[0].ids);
         const theirs = writerLegHashes(ROOT, manifestLegs, solo);
         const names = Object.keys(mine);
-        const disagree =
-          'error' in theirs
+        const disagree = [
+          ...problems,
+          ...('error' in theirs
             ? [theirs.error]
             : [
                 ...theirs.untraced.map((n) => `${n}: the writer could not trace it`),
@@ -4119,7 +4166,8 @@ async function selftest(): Promise<number> {
                     (n) =>
                       `${n}: writer ${JSON.stringify(theirs.plans[n] ?? [])}, reader ${mine[n]}`
                   ),
-              ];
+              ]),
+        ];
         return {
           name: `CONTROL (live): budget_report's traced_leg_samples records each of today's legs (${Object.keys(manifestLegs).length} shard manifest(s) and ${solo.length} manifest-less lane(s), ${names.length} leg(s)) under the hash this gate reads it by, so a fresh measurement of today's plan is never set aside`,
           ok: Object.keys(manifestLegs).length >= 4 && solo.length >= 4 && disagree.length === 0,
