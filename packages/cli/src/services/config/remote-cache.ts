@@ -28,6 +28,8 @@ import {
 import { t } from '../../i18n/index.js';
 import type { RdcConfig, RemoteConfig } from '../../types/index.js';
 import { outputService } from '../core/output.js';
+import { rdcCommand } from './config-name.js';
+import type { ConfigConflictHead } from './config-server-client.js';
 
 /** Top-level keys the schema declares; anything else in a document is an unknown (newer-CLI) key. */
 const KNOWN_TOP_LEVEL_KEYS: ReadonlySet<string> = new Set(Object.keys(RdcConfigSchema.shape));
@@ -248,7 +250,7 @@ export async function pullOrPurge(
 export type CachedRemoteConfig = RemoteConfig & { cachedVersion: number };
 
 /** Rough humanized age of an ISO timestamp, for the staleness warning. */
-function formatAge(cachedAt: string | undefined): string {
+export function formatAge(cachedAt: string | undefined): string {
   const then = cachedAt ? Date.parse(cachedAt) : Number.NaN;
   if (Number.isNaN(then)) return 'unknown time';
   const minutes = Math.max(0, Math.round((Date.now() - then) / 60_000));
@@ -269,5 +271,24 @@ export function formatStaleCacheWarning(remote: CachedRemoteConfig, configName: 
     config: configName,
     version: String(remote.cachedVersion),
     age: formatAge(remote.cachedAt),
+  });
+}
+
+/**
+ * The message for a push still losing the compare-and-swap after the replays: names the server's
+ * version, its author and age when the 409 reported them, and the command that re-pulls.
+ */
+export function formatConflictExhausted(
+  configName: string,
+  head: ConfigConflictHead | undefined
+): string {
+  const cmd = rdcCommand('vault refresh', configName);
+  if (!head) return t('commands.vault.conflictRetryExhausted', { config: configName, cmd });
+  return t('commands.vault.conflictRetryExhaustedHead', {
+    config: configName,
+    version: String(head.currentVersion),
+    author: head.updatedBy ?? t('commands.vault.unknownAuthor'),
+    age: formatAge(head.lastModified),
+    cmd,
   });
 }

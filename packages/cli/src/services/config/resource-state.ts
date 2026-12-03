@@ -40,7 +40,7 @@ import type {
 } from '../../types/index.js';
 import { outputService } from '../core/output.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
-import { mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
+import { formatConflictExhausted, mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
 
 // =============================================================================
 // Flatten / decompose: v3 families + state.repos <-> flat composite view
@@ -534,14 +534,14 @@ export class RemoteResourceState implements ResourceState {
     build: (base: RdcConfig) => RdcConfig,
     onRebase: (view: RdcConfig) => void
   ): Promise<RdcConfig> {
-    let conflict: Error | null = null;
+    let conflict: RemoteVersionConflictError | null = null;
     for (let attempt = 1; attempt <= REMOTE_PUSH_MAX_ATTEMPTS; attempt++) {
       const result = await this.pushOnce(build);
       if ('pushed' in result) return result.pushed;
       conflict = result.conflict;
       if (attempt < REMOTE_PUSH_MAX_ATTEMPTS) onRebase(await this.rebaseOnFreshPull());
     }
-    throw new Error(t('commands.vault.conflictRetryExhausted', { config: this.configName }), {
+    throw new Error(formatConflictExhausted(this.configName, conflict?.head), {
       cause: conflict,
     });
   }

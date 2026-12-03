@@ -42,6 +42,13 @@ export interface ConfigServerResponse<T> {
   newServerToken?: string;
 }
 
+/** The server's head of a config as a version 409 reports it. */
+export interface ConfigConflictHead {
+  currentVersion: number;
+  lastModified: string;
+  updatedBy: string | null;
+}
+
 export class ConfigServerError extends Error {
   constructor(
     message: string,
@@ -56,11 +63,29 @@ export class ConfigServerError extends Error {
     /** A 409 `precondition_failed`: the commitment keys the server refused (blinded in envelope v3). */
     public readonly mismatchedPaths?: string[],
     /** A 409 `config_exists_for_team` or `config_name_taken`: the config the team already holds, or the one holding the name. */
-    public readonly existingConfigId?: string
+    public readonly existingConfigId?: string,
+    /** A 409 version conflict: the server's current version, its time and its author. */
+    public readonly head?: ConfigConflictHead
   ) {
     super(message);
     this.name = 'ConfigServerError';
   }
+}
+
+/** The head a 409 body names, or undefined when it names none or a malformed one. */
+function conflictHeadFrom(parsed: {
+  currentVersion?: unknown;
+  lastModified?: unknown;
+  updatedBy?: unknown;
+}): ConfigConflictHead | undefined {
+  if (typeof parsed.currentVersion !== 'number' || typeof parsed.lastModified !== 'string') {
+    return undefined;
+  }
+  return {
+    currentVersion: parsed.currentVersion,
+    lastModified: parsed.lastModified,
+    updatedBy: typeof parsed.updatedBy === 'string' ? parsed.updatedBy : null,
+  };
 }
 
 /** The ConfigServerError for an inner status of 400 or more, carrying what the error body names. */
@@ -72,6 +97,9 @@ function serverErrorFrom(
     newServerToken?: string;
     mismatchedPaths?: unknown;
     configId?: unknown;
+    currentVersion?: unknown;
+    lastModified?: unknown;
+    updatedBy?: unknown;
   }
 ): ConfigServerError {
   const msg = parsed.error ?? `Config server returned HTTP ${status}`;
@@ -89,7 +117,8 @@ function serverErrorFrom(
     parsed.code,
     parsed.newServerToken,
     paths,
-    existingConfigId
+    existingConfigId,
+    conflictHeadFrom(parsed)
   );
 }
 
@@ -158,6 +187,9 @@ export async function configServerFetch<T = unknown>(
     newServerToken?: string;
     mismatchedPaths?: unknown;
     configId?: unknown;
+    currentVersion?: unknown;
+    lastModified?: unknown;
+    updatedBy?: unknown;
   };
 
   // Check the inner HTTP status

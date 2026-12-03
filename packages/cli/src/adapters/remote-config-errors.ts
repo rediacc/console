@@ -6,7 +6,7 @@
 
 import { t } from '../i18n/index.js';
 import { getEffectiveConfigName, rdcCommand } from '../services/config/config-name.js';
-import { ConfigServerError } from '../services/config/config-server-client.js';
+import { type ConfigConflictHead, ConfigServerError } from '../services/config/config-server-client.js';
 import type { RemoteConfig } from '../types/index.js';
 
 // ─── Error Classes ──────────────────────────────────────────────────────
@@ -89,7 +89,11 @@ function remoteAuthErrorFor(serverMessage: string, configName: string): RemoteAu
  * so no client-side guess is layered on top.
  */
 export class RemoteVersionConflictError extends Error {
-  constructor(serverMessage: string) {
+  constructor(
+    serverMessage: string,
+    /** The server's head the 409 reported (D2), absent when the body named none. */
+    public readonly head?: ConfigConflictHead
+  ) {
     super(serverMessage);
     this.name = 'RemoteVersionConflictError';
   }
@@ -447,6 +451,6 @@ function classifyConflict(error: ConfigServerError, configName: string): Error {
         ? new RemoteConfigNameTakenError(error.existingConfigId, error.message)
         : new RemoteVersionConflictError(error.message);
     default:
-      return new RemoteVersionConflictError(error.message);
+      return new RemoteVersionConflictError(error.message, error.head);
   }
 }
