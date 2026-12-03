@@ -126,7 +126,9 @@ describe('merge3: deletions', () => {
       { pointer: '/resources/machines/m1/label', base: 'a', local: 'b', remote: undefined },
     ]);
     expect(merged).toEqual(remote);
-    expect(Object.hasOwn((merged as typeof remote).resources.machines.m1, 'label')).toBe(false);
+    expect(Object.hasOwn((merged as typeof remote).resources.machines.m1 as object, 'label')).toBe(
+      false
+    );
   });
 
   it('makes a subtree deleted on one side with an inner leaf changed on the other ONE conflict at the subtree', () => {

@@ -9,6 +9,7 @@ import {
   SECURITY_LEVELS,
   SECURITY_SETTINGS,
   SecurityLevelError,
+  type SecuritySetting,
   type SecuritySettingKey,
   type SettingDirection,
   SOC2_CONTROLS,
@@ -16,21 +17,18 @@ import {
   tightenOnly,
 } from '../security-levels.js';
 
+/** The registry at its declared element type, so `levels` reads on every entry (a ceremony has none). */
+const SETTINGS: readonly SecuritySetting[] = SECURITY_SETTINGS;
+
 /** Every preset entry at its Standard value: an org on today's defaults. */
 const standardValues = (): Partial<Record<SecuritySettingKey, unknown>> =>
   Object.fromEntries(
-    SECURITY_SETTINGS.filter((s) => s.apply.mode === 'preset').map((s) => [
-      s.key,
-      s.levels?.standard,
-    ])
+    SETTINGS.filter((s) => s.apply.mode === 'preset').map((s) => [s.key, s.levels?.standard])
   );
 
 const levelValues = (level: 'standard' | 'hardened' | 'strict') =>
   Object.fromEntries(
-    SECURITY_SETTINGS.filter((s) => s.apply.mode === 'preset').map((s) => [
-      s.key,
-      s.levels?.[level],
-    ])
+    SETTINGS.filter((s) => s.apply.mode === 'preset').map((s) => [s.key, s.levels?.[level]])
   ) as Partial<Record<SecuritySettingKey, unknown>>;
 
 describe('stricterOrEqual, per direction', () => {
@@ -231,7 +229,7 @@ describe('the registry entries', () => {
   });
 
   it('every preset entry is monotonic: Hardened at least Standard, Strict at least Hardened', () => {
-    for (const s of SECURITY_SETTINGS.filter((e) => e.apply.mode === 'preset')) {
+    for (const s of SETTINGS.filter((e) => e.apply.mode === 'preset')) {
       if (!s.levels) throw new Error(`${s.key} has no levels`);
       expect(stricterOrEqual(s.direction, s.levels.hardened, s.levels.standard), s.key).toBe(true);
       expect(stricterOrEqual(s.direction, s.levels.strict, s.levels.hardened), s.key).toBe(true);
@@ -239,7 +237,7 @@ describe('the registry entries', () => {
   });
 
   it('no ceremony or excluded entry carries levels', () => {
-    for (const s of SECURITY_SETTINGS) {
+    for (const s of SETTINGS) {
       if (s.apply.mode === 'ceremony' || s.apply.mode === 'excluded') {
         expect(s.levels, s.key).toBeUndefined();
       }
@@ -260,7 +258,7 @@ describe('the registry entries', () => {
   });
 
   it('every preset and recommend entry names a SOC 2 and an ISO 27001 control', () => {
-    const judged = SECURITY_SETTINGS.filter(
+    const judged = SETTINGS.filter(
       (s) => s.apply.mode === 'preset' || s.apply.mode === 'recommend'
     );
     for (const s of judged) {
