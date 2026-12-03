@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import importlib.util
+import json
 import pathlib
 import subprocess
 import sys
@@ -311,3 +312,225 @@ def test_an_lp_box_row_missing_one_plan_commit_is_refused(gate: Any, repo: Repo)
     assert len(problems) == 1, problems
     assert late[:12] in problems[0]
     assert "PLAN-fx.md#%s" % LP_SIG in problems[0]
+
+
+# ------------------------------------------------------------------ the handover re-proof (D6, box PT9)
+
+HANDOVER_PLAN = """# PLAN: fixture
+
+Status: in-progress
+Owner: cafe0000
+Depends-On: no-dep -- a fixture plan that stands alone
+Priority: P2
+Concurrency: parallel
+Owns: %s
+Live-Proof: bench -- the cli surface runs on bench
+
+## Tasks
+
+- [ ] T1 the cli code
+- [%s] LP-bench [live] the bench smoke
+  - Accept: `live-proof bench cli-bench`
+"""
+
+
+@dataclasses.dataclass
+class Branch:
+    """A fixture branch whose LP box is ticked after a snapshot row was taken and more surface code landed, so the snapshot rule admits the row as `STALE-BY`."""
+
+    repo: Repo
+    lp_sig: str
+    served: str
+    snapshot: str
+    tick: str
+
+    @property
+    def root(self) -> pathlib.Path:
+        return self.repo.root
+
+    def row(self, head: str, *, rid: str, box: str | None = None, **over: Any) -> dict[str, Any]:
+        row: dict[str, Any] = {
+            **self.repo.row(head, box or self.lp_sig),
+            "id": rid,
+            "target": "bench",
+            "status": "VERIFIED",
+            "dirty": False,
+            "at": "2026-12-03T10:00:%02dZ" % len(rid),
+            "check": {"id": "cli-bench", "args": [], "rc": 0},
+        }
+        row.update(over)
+        return row
+
+    def ledger(self, *rows: dict[str, Any]) -> None:
+        path = self.root / "agent" / "ledgers" / "live-proof.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+    def run(self, gate: Any, *extra: str) -> int:
+        return gate.main(["--root", str(self.root), "--base", self.repo.base, *extra])
+
+
+def _read_ledger(branch: Branch) -> str:
+    return (branch.root / "agent" / "ledgers" / "live-proof.jsonl").read_text(encoding="utf-8")
+
+
+def _boxes(rel: str, done: list[str], open_: list[str]) -> str:
+    row = {
+        "status": "in-progress",
+        "owner": "cafe0000",
+        "folder": "agent/plans",
+        "moved_at": "",
+        "open": len(open_),
+        "done": len(done),
+        "open_sigs": open_,
+        "done_sigs": done,
+    }
+    return json.dumps({"plans": {rel: row}}, indent=1) + "\n"
+
+
+@pytest.fixture
+def branch(gate: Any, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> Branch:
+    root = tmp_path / "console"
+    root.mkdir()
+    real = gate.LT.validate_row
+
+    def validate_row(row: dict[str, Any], **kw: Any) -> list[str]:
+        # The row envelope (kept log, deploy record, registry argv) is validate_row's, tested on its own: a fixture row judged in this repository passes it, so the verdict is the handover rule's alone, while the gate's own selftest still drives the real judge.
+        return [] if kw.get("root") == root else real(row, **kw)
+
+    monkeypatch.setattr(gate.LT, "validate_row", validate_row)
+    _git(root, "init", "-q", "-b", "main")
+    open_text = HANDOVER_PLAN % (CLI, " ")
+    plan = gate.make_plan(PLAN, open_text, ())
+    sigs = {b.body.split()[0]: b.sig for b in gate.D.plan_boxes(plan.text)}
+    t1, lp = sigs["T1"], sigs["LP-bench"]
+    files = {
+        PLAN: open_text,
+        gate.BOXES_REL: _boxes(PLAN, [], [t1, lp]),
+        "README.md": "x\n",
+    }
+    base = _commit(root, files, "base", None)
+    repo = Repo(root, base)
+    served = _commit(root, {CLI: "a\n"}, "the plan's code", t1)
+    snapshot = _commit(root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    _commit(root, {CLI: "b\n"}, "surface code landed after the snapshot", None)
+    tick = _commit(
+        root,
+        {PLAN: HANDOVER_PLAN % (CLI, "x"), gate.BOXES_REL: _boxes(PLAN, [lp], [t1])},
+        "tick the LP box",
+        None,
+    )
+    return Branch(repo, lp, served, snapshot, tick)
+
+
+def test_handover_refuses_a_stale_by_box_with_no_newer_row_naming_box_target_and_check(
+    gate: Any, branch: Branch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    branch.ledger(branch.row(branch.snapshot, rid="lp-snap"))
+    assert branch.run(gate, "--handover") == 1
+    err = capsys.readouterr().err
+    found = [line for line in err.splitlines() if line.strip().startswith("HANDOVER ")]
+    assert len(found) == 1, err
+    assert "LP-bench (%s)" % branch.lp_sig in found[0]
+    assert "target bench" in found[0]
+    assert "check cli-bench" in found[0]
+    assert "lp-snap" in found[0]
+    assert branch.tick[:12] in found[0], "the finding names the handed-over head"
+
+
+def test_control_the_plain_run_passes_the_stale_branch(
+    gate: Any, branch: Branch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """THE CONTROL: `--handover` judging like the plain run would pass the case above. The plain run admits the same row with a `STALE-BY` advisory and exits 0, so the exit 1 is the handover rule's doing."""
+    branch.ledger(branch.row(branch.snapshot, rid="lp-snap"))
+    assert branch.run(gate) == 0
+    out = capsys.readouterr().out
+    assert "STALE-BY 1 lp-snap" in out, out
+
+
+def test_handover_is_cleared_by_a_verified_row_at_the_handed_over_head(
+    gate: Any, branch: Branch
+) -> None:
+    """A batch row of the same target and check at the head clears it, whichever box it was recorded for (D6: one whole-branch re-proof)."""
+    stale = branch.row(branch.snapshot, rid="lp-snap")
+    batch = branch.row(branch.tick, rid="lp-batch", box="0badc0de")
+    branch.ledger(stale, batch)
+    assert branch.run(gate, "--handover") == 0
+
+
+def test_handover_is_cleared_by_a_row_at_a_descendant_of_the_head(
+    gate: Any, branch: Branch
+) -> None:
+    later = _commit(branch.root, {"README.md": "after the handover\n"}, "later", None)
+    branch.ledger(
+        branch.row(branch.snapshot, rid="lp-snap"),
+        branch.row(later, rid="lp-later", box="0badc0de"),
+    )
+    _git(branch.root, "reset", "-q", "--hard", branch.tick)
+    assert branch.run(gate, "--handover") == 0
+
+
+@pytest.mark.parametrize(
+    ("why", "over"),
+    [
+        ("another check", {"check": {"id": "account-smoke", "args": [], "rc": 0}}),
+        ("another target", {"target": "hostinger"}),
+        ("a failed run", {"status": "FAILED"}),
+        ("a dirty tree", {"dirty": True}),
+        ("a nonzero rc", {"check": {"id": "cli-bench", "args": [], "rc": 1}}),
+    ],
+)
+def test_handover_is_not_cleared_by_a_row_that_is_not_the_same_verified_proof(
+    gate: Any, branch: Branch, why: str, over: dict[str, Any]
+) -> None:
+    branch.ledger(
+        branch.row(branch.snapshot, rid="lp-snap"),
+        branch.row(branch.tick, rid="lp-other", box="0badc0de", **over),
+    )
+    assert branch.run(gate, "--handover") == 1, why
+
+
+def test_handover_is_not_cleared_by_a_row_behind_surface_code_of_the_head(
+    gate: Any, branch: Branch
+) -> None:
+    """A batch row at an ancestor of the head with surface code between them proves less than the head holds."""
+    branch.ledger(
+        branch.row(branch.snapshot, rid="lp-snap"),
+        branch.row(branch.snapshot, rid="lp-before", box="0badc0de"),
+    )
+    assert branch.run(gate, "--handover") == 1
+
+
+def test_handover_is_cleared_by_a_row_whose_head_differs_by_record_commits_only(
+    gate: Any, branch: Branch
+) -> None:
+    """The landing tree commits the re-proof rows after the run, so its HEAD is a record commit past the row's head; no commit between them touches the row's surfaces, so the row proves the handed-over code."""
+    branch.ledger(
+        branch.row(branch.snapshot, rid="lp-snap"),
+        branch.row(branch.tick, rid="lp-batch", box="0badc0de"),
+    )
+    _commit(branch.root, {"agent/ledgers/live-proof.jsonl": _read_ledger(branch)}, "rows", None)
+    assert branch.run(gate, "--handover") == 0
+
+
+def test_handover_passes_a_branch_without_stale_by_rows(
+    gate: Any, branch: Branch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fresh = _git(branch.root, "rev-parse", branch.tick + "~1")
+    branch.ledger(branch.row(fresh, rid="lp-fresh"))
+    assert branch.run(gate, "--handover") == 0
+    captured = capsys.readouterr()
+    assert "  STALE-BY " not in captured.out, "no advisory line: %s" % captured.out
+    assert "0 STALE-BY advisory(ies)" in captured.out
+    assert "handover: 1 ticked LP box(es) judged, 0 STALE-BY, 0 owed" in captured.out
+    assert "HANDOVER" not in captured.err
+
+
+def test_handover_judges_only_the_newest_row_of_a_box(gate: Any, branch: Branch) -> None:
+    """A stale row followed by a fresh row of the same box: the newest row is not STALE-BY, so nothing is owed."""
+    fresh = _git(branch.root, "rev-parse", branch.tick + "~1")
+    branch.ledger(
+        branch.row(branch.snapshot, rid="lp-snap"),
+        branch.row(fresh, rid="lp-fresh-row"),
+    )
+    assert branch.run(gate, "--handover") == 0

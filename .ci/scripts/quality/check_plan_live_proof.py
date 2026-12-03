@@ -58,6 +58,15 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         (same signature, open), then `worklist.py --live-proof <me> <rel> <sig> --write
         --tick` in the same commit. The recorder admits a `_done/` plan only for a
         target `--owed` names, and LP4/LP5 judge the restored tick like any other.
+    HANDOVER (`--handover` only, agent/plans/PLAN-proof-tree.md D6): a box this
+        branch closed whose newest valid matching row LP5's snapshot rule admitted
+        as `STALE-BY`, with no VERIFIED, clean, rc 0 row of the same target, check
+        and arguments whose head is the handed-over head (HEAD) or a descendant,
+        or an ancestor no surface commit of the row separates from HEAD (the
+        record commit that carries the re-proof rows). The re-proof row's plan
+        and box are not compared: one batch cycle at the PR head re-proves the
+        whole branch. The plain run prints the same rows as advisories; the
+        landing tree's finish condition runs `--handover`.
     LP7 vacuity: the surface map or the live registry is empty or unparsable,
         `baseline_at` is unset or not a date, a surface admits a target that no
         registry check covers, an Accept line names a check the registry lacks, or
@@ -96,6 +105,8 @@ Exit codes: 0 green, 1 findings, 2 a control failed or bad usage, 77 cannot run.
                           (what-if; the surfaces themselves are the committed map's)
     --baseline-at <date>  override baseline_at (what-if)
     --lp8-enforce         judge LP8 as findings for this run (default: LP8_ENFORCED)
+    --handover            the whole run plus the handover rule (D6), HEAD as the handed-over
+                          head; the landing tree's finish condition
     --owed <rel>          the LP6 half alone for one plan: print `owed <rel> <target>` per
                           declared target with no valid receipt. Exit 0 with lines, 1 when
                           nothing is owed, 77 when LP6 cannot run (no merge-base, or
@@ -517,6 +528,8 @@ class Oracles:
     date_of: Callable[[str], str]
     judge_row: Callable[[dict[str, Any], str], list[str]]
     ticked_at_base: Callable[[str, str], bool] = lambda _r, _s: False
+    # Whether `judge_row(row, commit)`, already called, admitted the row under the snapshot rule with a `STALE-BY` advisory (the handover rule's input, D6).
+    stale_of: Callable[[dict[str, Any], str], bool] = lambda _r, _c: False
 
 
 def matching_rows(
@@ -668,6 +681,123 @@ def judge_row(
         )
     )
     return problems
+
+
+HANDOVER = "HANDOVER"
+
+
+def _newest(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """The newest of `rows` (ledger order, oldest first) by its `at` stamp; a tie, or an unstamped row, goes to the later ledger line."""
+    return max(enumerate(rows), key=lambda pair: (str(pair[1].get("at") or ""), pair[0]))[1]
+
+
+def reproves(
+    row: dict[str, Any],
+    target: str,
+    accept: Any,
+    *,
+    validate: Callable[[dict[str, Any]], list[str]],
+    descends: Callable[[str, str], bool],
+    head: str,
+    unchanged: Callable[[str, str, list[str]], bool] = lambda _o, _n, _s: False,
+) -> bool:
+    """Whether `row` is the handover re-proof for a box accepted by `accept` on `target` (D6): a VERIFIED, clean, rc 0 run of the same target, check and arguments whose head is the handed-over `head` or a descendant, with a valid envelope. A row whose head is an ancestor of `head` counts too when `unchanged(row head, head, row surfaces)` says no commit between them touches the row's surfaces: the landing tree commits the re-proof rows after the run, so its HEAD is a record commit past the row's head. The row's plan and box are not compared: one batch cycle at the PR head re-proves the whole branch, so its row for any box stands for every box of that target and check."""
+    body = row.get("check") or {}
+    return (
+        row.get("target") == target
+        and row.get("status") == "VERIFIED"
+        and row.get("dirty") is False
+        and body.get("rc") == 0
+        and body.get("id") == accept.check
+        and list(body.get("args") or []) == list(accept.args)
+        and _at_head(row, head, descends, unchanged)
+        and not validate(row)
+    )
+
+
+def _at_head(
+    row: dict[str, Any],
+    head: str,
+    descends: Callable[[str, str], bool],
+    unchanged: Callable[[str, str, list[str]], bool],
+) -> bool:
+    at = str(row.get("head") or "")
+    if descends(head, at):
+        return True
+    names = row.get("surfaces")
+    return (
+        isinstance(names, list)
+        and bool(names)
+        and descends(at, head)
+        and unchanged(at, head, [str(n) for n in names])
+    )
+
+
+def handover_findings(
+    judged: Iterable[tuple[str, str]],
+    plans: dict[str, Plan],
+    rows: list[dict[str, Any]],
+    baseline: object,
+    oracles: Oracles,
+    reproved: Callable[[dict[str, Any], str, Any], bool],
+    head: str,
+    tally: dict[str, int] | None = None,
+) -> list[Finding]:
+    """The handover rule (agent/plans/PLAN-proof-tree.md D6), `--handover` only: a box this branch closed whose newest valid matching row the snapshot rule admitted as `STALE-BY` is a finding until a row `reproved(row, target, accept)` exists, so the landing tree re-proves the branch once at its head before the merge. A box with no valid row is LP4's or LP5's, never judged twice."""
+    out: list[Finding] = []
+    tally = {} if tally is None else tally
+    for rel, sig in judged:
+        plan = plans.get(rel)
+        hit = next(((t, b) for t, b in lp_boxes(plan) if b.sig == sig), None) if plan else None
+        if plan is None or hit is None:
+            continue
+        target, box = hit
+        commit = oracles.done_commit_of(rel, sig)
+        if not PI.after_baseline(baseline, oracles.date_of(commit) if commit else ""):
+            continue
+        accept = LT.accept_of(plan.text, box.line)
+        if accept is None:
+            continue
+        valid = [
+            r
+            for r in matching_rows(rows, rel, sig, target, accept)
+            if not oracles.judge_row(r, commit)
+        ]
+        if not valid:
+            continue
+        _bump(tally, "handover_judged")
+        newest = _newest(valid)
+        if not oracles.stale_of(newest, commit):
+            continue
+        _bump(tally, "handover_stale")
+        if any(reproved(r, target, accept) for r in rows):
+            continue
+        _bump(tally, "handover_owed")
+        out.append(
+            Finding(
+                HANDOVER,
+                rel,
+                "box LP-%s (%s), target %s, check %s: its newest row %s (head %s) is %s at the "
+                "tick %s, and no VERIFIED row of target %s and check %s sits at the handed-over "
+                "head %s or a descendant. Re-prove the branch once at that head (one proof-tree "
+                "batch cycle, `live_proof record --ledger-root <main checkout>`), then run "
+                "`--handover` again"
+                % (
+                    target,
+                    sig,
+                    target,
+                    accept.check,
+                    newest.get("id"),
+                    str(newest.get("head") or "")[:12],
+                    STALE_BY,
+                    commit[:12],
+                    target,
+                    accept.check,
+                    head[:12],
+                ),
+            )
+        )
+    return out
 
 
 def ruling_waives(plan: Plan, resolve: Callable[[Plan], tuple[bool, str]]) -> bool:
@@ -1131,6 +1261,8 @@ class Context:
     advisories: list[str] = dataclasses.field(default_factory=list)
     # The ids of the rows the snapshot rule judged (their box has a Plan-Box commit), so the summary shows the rule ran.
     snapshot_rows: set[str] = dataclasses.field(default_factory=set)
+    # (row id, ticking commit) of every row the snapshot rule admitted as `STALE-BY`: what `Oracles.stale_of` answers.
+    stale: set[tuple[str, str]] = dataclasses.field(default_factory=set)
 
     def advise(self, line: str) -> None:
         if line not in self.advisories:
@@ -1217,7 +1349,13 @@ def _transition_oracles(
         return surface_commits(root, old, new, names)
 
     def judge(row: dict[str, Any], commit: str) -> list[str]:
-        return judge_row(
+        raised: list[str] = []
+
+        def advise(line: str) -> None:
+            raised.append(line)
+            ctx.advise(line)
+
+        problems = judge_row(
             row,
             commit,
             validate=validate,
@@ -1226,10 +1364,16 @@ def _transition_oracles(
             inputs_at=inputs_at,
             box_commits=box_commits,
             stale_by=stale_by,
-            advise=ctx.advise,
+            advise=advise,
         )
+        if raised and not problems:
+            ctx.stale.add((str(row.get("id")), commit))
+        return problems
 
-    return Oracles(done_commit_of, date_of, judge, ticked_at_base)
+    def stale_of(row: dict[str, Any], commit: str) -> bool:
+        return (str(row.get("id")), commit) in ctx.stale
+
+    return Oracles(done_commit_of, date_of, judge, ticked_at_base, stale_of)
 
 
 def _skip_finding(why: str) -> Finding:
@@ -1299,8 +1443,10 @@ def branch_of(root: pathlib.Path, base_override: str | None) -> Branch | str:
     return Branch(base, base_plans, head_plans, history)
 
 
-def transitions(ctx: Context, base_override: str | None) -> tuple[list[Finding], str]:
-    """LP4 to LP6 and the summary line that says what they judged (or why they did not run)."""
+def transitions(
+    ctx: Context, base_override: str | None, handover: bool = False
+) -> tuple[list[Finding], str]:
+    """LP4 to LP6 and the summary line that says what they judged (or why they did not run); with `handover`, the handover rule too (D6), judged against HEAD as the handed-over head, and its own summary line."""
     branch = branch_of(ctx.root, base_override)
     # A skip is a finding, never a green: with no base LP4 to LP6 judge nothing, and every tick on the branch would pass unchecked.
     if isinstance(branch, str):
@@ -1325,6 +1471,10 @@ def transitions(ctx: Context, base_override: str | None) -> tuple[list[Finding],
         (ctx.resolve_ruling, ctx.resolve_waiver),
         tally,
     )
+    head = ""
+    if handover:
+        handed, head = _handover(ctx, base, judged, oracles, tally)
+        found += handed
     line = (
         "base %s: %d box(es) closed on the branch, %d LP box(es) among them, %d bound after %s; "
         "%d surface plan(s) finished, %d bound; %d row(s) judged by the snapshot rule, "
@@ -1342,7 +1492,57 @@ def transitions(ctx: Context, base_override: str | None) -> tuple[list[Finding],
             STALE_BY,
         )
     )
+    if handover:
+        line += "\n  handover: %d ticked LP box(es) judged, %d %s, %d owed (head %s)" % (
+            tally.get("handover_judged", 0),
+            tally.get("handover_stale", 0),
+            STALE_BY,
+            tally.get("handover_owed", 0),
+            head[:12],
+        )
     return found, line
+
+
+def _handover(
+    ctx: Context,
+    base: str,
+    judged: list[tuple[str, str]],
+    oracles: Oracles,
+    tally: dict[str, int],
+) -> tuple[list[Finding], str]:
+    """The handover rule wired to git: HEAD is the handed-over head, `descends_in` (through the rebase successor map) reads "at the head or a descendant", and `live_tier.validate_row` judges a re-proof row's envelope the way LP5 judges any row."""
+    root = ctx.root
+    head = (_git(root, "rev-parse", "HEAD") or "").strip()
+    if not head:
+        return [
+            Finding("LP7", BOXES_REL, "--handover cannot read HEAD, so no head is handed over")
+        ], ""
+    successor_of = SUCC.lazy_successor_of(str(root), base, importlib.import_module("wl_planrec"))
+    checks = ctx.view.checks or LT.registry()
+    descends = descends_in(root, successor_of)
+
+    def validate(row: dict[str, Any]) -> list[str]:
+        return LT.validate_row(row, checks=checks, root=root, successor_of=successor_of)
+
+    def unchanged(old: str, new: str, names: list[str]) -> bool:
+        # An unknown surface or an unreadable range is None, never 0, so it does not clear.
+        return surface_commits(root, old, new, names) == 0
+
+    def reproved(row: dict[str, Any], target: str, accept: Any) -> bool:
+        return reproves(
+            row,
+            target,
+            accept,
+            validate=validate,
+            descends=descends,
+            head=head,
+            unchanged=unchanged,
+        )
+
+    found = handover_findings(
+        judged, ctx.plans, ctx.rows, ctx.view.baseline_at, oracles, reproved, head, tally
+    )
+    return found, head
 
 
 def github_wait_judged(
@@ -1365,6 +1565,7 @@ def evaluate(
     view: MapView,
     base_override: str | None,
     enforce_lp8: bool = LP8_ENFORCED,
+    handover: bool = False,
 ) -> tuple[list[Finding], list[str], dict[str, Any]]:
     plans = load_plans(root, PF.FINISHED_STATES)
     live = [p for p in plans.values() if p.live]
@@ -1399,7 +1600,7 @@ def evaluate(
     lp8_found, lp8_notes, lp8_count = github_wait_judged(live, view, enforce_lp8)
     findings.extend(lp8_found)
     notes.extend(lp8_notes)
-    moved, line = transitions(ctx, base_override)
+    moved, line = transitions(ctx, base_override, handover)
     findings.extend(moved)
     notes.extend(ctx.advisories)
     base = base_of(root, base_override)
@@ -1865,6 +2066,76 @@ class _Suite:
         tally: dict[str, int] = {}
         tick_findings(judged, plans, [row], _BASE, oracles(), tally)
         c.check("the tally counts the bound box", tally.get("lp_bound"), 1)
+        self.handover(judged, plans, row, oracles)
+
+    def handover(
+        self,
+        judged: list[tuple[str, str]],
+        plans: dict[str, Plan],
+        row: dict[str, Any],
+        oracles: Callable[..., Oracles],
+    ) -> None:
+        """The handover rule (D6): a closed box whose newest valid row is STALE-BY is a finding until a re-proof row exists; THE CONTROL is `stale_of` answering False, the plain run's judgement, which raises nothing."""
+        c = self.c
+        head = "e" * 40
+        stale = dataclasses.replace(oracles(), stale_of=lambda _r, _c: True)
+
+        def judge(rows: list[dict[str, Any]], o: Oracles, reproved: Any = None) -> list[Finding]:
+            return handover_findings(
+                judged, plans, rows, _BASE, o, reproved or (lambda _r, _t, _a: False), head
+            )
+
+        got = judge([row], stale)
+        c.check("handover: a STALE-BY box with no re-proof is one finding", _codes(got), [HANDOVER])
+        c.truthy(
+            "handover: the finding names the target and the check",
+            bool(got) and "target bench, check account-smoke" in got[0].message,
+        )
+        c.check("handover: a re-proof row clears it", judge([row], stale, lambda *_a: True), [])
+        c.check(
+            "control: a row judged like the plain run raises nothing", judge([row], oracles()), []
+        )
+        c.check(
+            "handover: a box with no valid row is LP4/LP5's, not judged twice",
+            judge([row], dataclasses.replace(stale, judge_row=lambda _r, _c: ["bad"])),
+            [],
+        )
+        newer = {**row, "id": "lp-y", "at": "2026-10-30T00:00:00Z"}
+        only_old = dataclasses.replace(stale, stale_of=lambda r, _c: r.get("id") == "lp-x")
+        c.check("handover: only the newest row is judged", judge([row, newer], only_old), [])
+        accept = LT.Accept("bench", "account-smoke", ())
+        at = {**row, "head": head}
+
+        def rep(r: dict[str, Any], descends: bool = True) -> bool:
+            return reproves(
+                r,
+                "bench",
+                accept,
+                validate=lambda _r: [],
+                descends=lambda _o, _n: descends,
+                head=head,
+            )
+
+        c.truthy("reproves: a VERIFIED row at the head", rep(at))
+        c.falsy("reproves: a row off the head's line", rep(at, descends=False))
+        c.falsy("reproves: another target", rep({**at, "target": "hostinger"}))
+        c.falsy("reproves: another check", rep({**at, "check": {**at["check"], "id": "cli-bench"}}))
+        c.falsy("reproves: a dirty row", rep({**at, "dirty": True}))
+        behind = {**at, "head": "f" * 40, "surfaces": ["account"]}
+
+        def rep_behind(same: bool) -> bool:
+            return reproves(
+                behind,
+                "bench",
+                accept,
+                validate=lambda _r: [],
+                descends=lambda o, n: (o, n) == ("f" * 40, head),
+                head=head,
+                unchanged=lambda _o, _n, _s: same,
+            )
+
+        c.truthy("reproves: an ancestor head with no surface commit since", rep_behind(True))
+        c.falsy("reproves: an ancestor head with surface code since", rep_behind(False))
 
     def judge(self) -> None:
         c = self.c
@@ -2356,6 +2627,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--baseline-at", default=None)
     ap.add_argument("--owed", default=None, metavar="REL")
     ap.add_argument("--lp8-enforce", action="store_true")
+    ap.add_argument("--handover", action="store_true")
     args = ap.parse_args(argv)
 
     if controls.controls_first("plan live proof", lambda: not selftest()):
@@ -2377,7 +2649,11 @@ def main(argv: list[str] | None = None) -> int:
         return _owed_main(root, view, args.base, args.owed)
     try:
         findings, notes, stats = evaluate(
-            root, view, args.base, enforce_lp8=LP8_ENFORCED or args.lp8_enforce
+            root,
+            view,
+            args.base,
+            enforce_lp8=LP8_ENFORCED or args.lp8_enforce,
+            handover=args.handover,
         )
     except CannotRunError as exc:
         print("CANNOT RUN: %s" % exc, file=sys.stderr)

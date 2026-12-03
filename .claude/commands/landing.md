@@ -5,7 +5,8 @@ argument-hint: "[bg] [MMDD-N] [short summary of the change to seed intent/PR tit
 # user-only; a hook and check:ci-model-invocable-commands refuse the flag). Operator ruling
 # 2026-10-02 (PLAN-plan-per-pr-loop M1): the per-PR loop starts this itself and merges once
 # its finish condition holds (every plan box ticked, CI Complete and Review Complete green on
-# the head, wl_review.py --check and wl_prreview.py --check rc 0). The guardrails are the
+# the head, wl_review.py --check, wl_prreview.py --check and the handover re-proof
+# check_plan_live_proof.py --handover rc 0). The guardrails are the
 # hooks: block_admin_merge, block_push_to_protected_branch and block_premature_ready decide
 # what a merge may do. PLAN-simple-two-tree-loop B9 folded /pr-babysit and /pr-merge into
 # this file, and both remain as one-line pointers to it.
@@ -152,6 +153,8 @@ The pointer bump changed only submodule SHAs (trees verified identical in step 2
   - **3, timeout or no review.** Never a pass, and never a reason to merge. A Claude Review run for the head is checked for, re-dispatched when none exists, and waited on again.
   - `wl_prreview.py --check` then reads rc 0 (no summary, or the newest one answered or empty with every finding thread resolved); rc 1 is an unanswered summary or an unresolved thread to answer, and rc 2 (the API could not be read) is retried, not merged over.<!-- /scope -->
 - **The preview smoke is part of the finish condition** (PLAN-preprod-simulation box M1). `block-admin-merge` refuses `gh pr merge` unless the head has a `success` `Smoke Test Preview` job (a `skipped` or `cancelled` one never counts, though CI Complete does) or a receipt from the landing tree's own run: when GitHub made no run for the head, `PYTHONPATH=.ci python3 -m rediacc_ci.ops.preview_smoke_local` deploys the preview and runs the smoke from here and writes `.ci/cache/preview-smoke/<head sha>.json`. `wl_previewsmoke.py` blocks the landing tree's stop on the same reading (effort key `preview-smoke`).
+- **The handover re-proof is part of the finish condition** (agent/plans/PLAN-proof-tree.md D6). A live box ticked in the development tree on a proof-tree snapshot row carries the advisory `STALE-BY <n>` when surface code landed between the row's head and the tick. `python3 .ci/scripts/quality/check_plan_live_proof.py --handover`, run in the landing tree, exits 1 naming each such box, its target and its check while the box's newest row is `STALE-BY` and no VERIFIED row of the same target and check sits at the PR head, a descendant of it, or an ancestor that only record commits separate from it.
+  The branch is re-proved once, not box by box: the proof tree moves to the PR head (`./run.sh worktree proof --at <PR head>`), one batch cycle runs every owed target and check from it (`./run.sh worktree proof cycle --me <me> --at <PR head> --targets <targets>`), each row is recorded with `live_proof record --write --ledger-root /home/developer/console-landing`, and the ledger rows ride one record commit on the PR branch. `--handover` then reads rc 0. A branch with no `STALE-BY` row reads rc 0 at once.
 - **The finish evidence is printed before the merge command, every time** (PLAN-plan-per-pr-loop box L3). The merge is the AI's own call, so the record of why it was allowed is the evidence printed here, in this order, into the transcript and the round log:
 
   ```bash
@@ -168,12 +171,14 @@ The pointer bump changed only submodule SHAs (trees verified identical in step 2
   # 4. the PR review: Review Complete's token on the head, and the summary answered
   python3 .claude/hooks/stop/wl_prreview.py --status
   python3 .claude/hooks/stop/wl_prreview.py --check
-  # 5. the release decision pr-labels took at the green head ("patch" when it set none)
+  # 5. the handover re-proof: no STALE-BY live box without a row at the PR head (D6)
+  python3 .ci/scripts/quality/check_plan_live_proof.py --handover
+  # 6. the release decision pr-labels took at the green head ("patch" when it set none)
   gh pr view <console-pr> --repo rediacc/console --json labels \
     -q '[.labels[].name | select(startswith("bump-"))] | if length == 0 then "patch" else join(",") end'
   ```
 
-  The merge goes ahead only when (1) shows no open box (or the PR body carries `Operational-Reason:` for a recorded exception), (2) reads `verdict: green` with `ci_complete: success` on the PR head, (3) exits 0, and (4) shows `Review Complete` green on the head (`current`, `capped`, `exhausted` or `outage`) with `--check` at exit 0. The release decision in (5) is reported, never changed by hand.
+  The merge goes ahead only when (1) shows no open box (or the PR body carries `Operational-Reason:` for a recorded exception), (2) reads `verdict: green` with `ci_complete: success` on the PR head, (3) exits 0, (4) shows `Review Complete` green on the head (`current`, `capped`, `exhausted` or `outage`) with `--check` at exit 0, and (5) exits 0. The release decision in (6) is reported, never changed by hand.
 - When `CI Complete` and `Review Complete` are green: `gh pr merge <console-pr> --repo rediacc/console --rebase --auto` (console is rebase-only too, same policy as the submodules since 2026-07-30; `--squash` is rejected here as well. `--rebase --auto` is the sanctioned merge, which GitHub lands the moment required checks are green. `--admin` is banned by the `block-admin-merge` hook; there is no place for it here).
 - **`gh pr merge --rebase` can fail outright on a very large PR with `GraphQL: This branch can't be rebased`, even when every check is green and `mergeable_state` reads `clean`.** Confirmed live 2026-08-31 on a 134-commit / 53,747-line PR: `gh api repos/<owner>/<repo>/pulls/<n> --jq '{mergeable, mergeable_state, rebaseable}'` showed `mergeable:true, mergeable_state:"clean", rebaseable:false` -- GitHub computes `rebaseable` separately from `mergeable` and appears to give up on it past some size threshold, distinct from and not documented alongside `mergeable_state`. This is NOT a real merge conflict (`git merge --merged`/branch-protection checks are unaffected) and is NOT the "unresolved thread" or "stale head" case the rest of this section covers.
 
