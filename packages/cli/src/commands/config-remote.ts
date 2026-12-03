@@ -138,19 +138,34 @@ async function showStatus(configName: string, format: OutputFormat): Promise<voi
   const { getSecureStorage } = await import('../utils/secure-storage.js');
   const secureStorage = getSecureStorage();
 
+  const openAdapter = async () => {
+    const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
+    const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
+    return new RemoteConfigAdapter(remote, configName, remoteTokenStorage, secureStorage);
+  };
+
   const testServer = async (): Promise<boolean> => {
     try {
-      const { RemoteConfigAdapter } = await import('../adapters/remote-config-adapter.js');
-      const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
-      const adapter = new RemoteConfigAdapter(
-        remote,
-        configName,
-        remoteTokenStorage,
-        secureStorage
-      );
-      return await adapter.testConnection();
+      return await (await openAdapter()).testConnection();
     } catch {
       return false;
+    }
+  };
+
+  // The server's head of this config: one list request, 'unknown' when it cannot be had (status stays a read).
+  const serverHead = async (): Promise<Record<string, unknown>> => {
+    try {
+      const entry = (await (await openAdapter()).listConfigs()).find(
+        (candidate) => candidate.configId === remote.configId
+      );
+      if (!entry) return { serverVersion: 'unknown' };
+      return {
+        serverVersion: entry.version,
+        serverUpdatedAt: entry.lastModified,
+        serverUpdatedBy: entry.updatedBy ?? '-',
+      };
+    } catch {
+      return { serverVersion: 'unknown' };
     }
   };
 
@@ -167,6 +182,13 @@ async function showStatus(configName: string, format: OutputFormat): Promise<voi
   }
 
   const status = statusLabel(accessLoss, connected);
+  // A device that cannot open the store asks the server nothing more; an unreachable server has no head to show.
+  const head =
+    accessLoss === null && connected
+      ? await serverHead()
+      : accessLoss === null
+        ? { serverVersion: 'unknown' }
+        : {};
 
   outputService.print(
     {
@@ -179,6 +201,7 @@ async function showStatus(configName: string, format: OutputFormat): Promise<voi
       teamId: remote.teamId ?? '-',
       cachedVersion: remote.cachedVersion ?? '-',
       cachedAt: remote.cachedAt ?? '-',
+      ...head,
     },
     format
   );

@@ -104,6 +104,9 @@ function isProcessStorage(storage: SecureStorage): storage is SyncReadableSecure
   return typeof (storage as Partial<SyncReadableSecureStorage>).getSync === 'function';
 }
 
+/** A list entry with the display name of whoever pushed its current version (null when unknown). */
+export type RemoteConfigHead = RemoteConfigEntry & { updatedBy?: string | null };
+
 // ─── Adapter ────────────────────────────────────────────────────────────
 
 export class RemoteConfigAdapter {
@@ -237,10 +240,10 @@ export class RemoteConfigAdapter {
    * The configs of this store visible to this device (GET /configs): what `vault enable`
    * offers to attach to. Needs no configId, so a pointer that has not chosen one can call it.
    */
-  listConfigs(): Promise<RemoteConfigEntry[]> {
+  listConfigs(): Promise<RemoteConfigHead[]> {
     return this.leased(async (lease) => {
       this.requireToken(lease);
-      const listed = await this.fetch<{ configs?: RemoteConfigEntry[] }>(
+      const listed = await this.fetch<{ configs?: RemoteConfigHead[] }>(
         lease,
         '/account/api/v1/configs'
       );
