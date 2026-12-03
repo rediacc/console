@@ -602,7 +602,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 85 | 11 | 0 | 16974 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 354 | 13 | 24 | 76115 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 63 | 2 | 6 | 10988 |
-| `agent/plans/PLAN-pricing-coupons.md` | approved | 54 | 3 | 2 | 7880 |
+| `agent/plans/PLAN-pricing-coupons.md` | approved | 55 | 2 | 3 | 7945 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 58 | 3 | 4 | 9198 |
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 55 | 3 | 2 | 8145 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 52 | 2 | 3 | 6866 |

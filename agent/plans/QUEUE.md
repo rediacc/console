@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3802 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3822 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 7 live (session d778be9d): worker:a3f0034913d57e134, worker:a05c3bdb7daa156ec, worker:a1c579e5880947fac, worker:aae70df7fdffbb38a, worker:ae4610dc815412e8c, worker:ae234f33516f09316, worker:a22e4efe9959dd786.
-- Leased items: 14: #16ea81b5 (worker:ae0614b3d7ec36b6b, d778be9d), #18378c41 (worker:a3f0034913d57e134, d778be9d), #225a276f (worker:a689e335c7d97b76f, d778be9d), #29a12a6d (worker:ae234f33516f09316, d778be9d), #352f957d (worker:a7069e4090e497925, d778be9d), #4981e276 (worker:a1c579e5880947fac, d778be9d), #4dff3e45 (worker:aae70df7fdffbb38a, d778be9d), #53c81323 (worker:a05c3bdb7daa156ec, d778be9d), #5d78ea9f (worker:a82d5743bb76d33df, d778be9d), #841f7407 (worker:a22e4efe9959dd786, d778be9d), #9bd829b6 (worker:a4c6a8cf903ff6d50, d778be9d), #aefb0aec (worker:ae4610dc815412e8c, d778be9d), and 2 more.
+- Writers: 8 live (session d778be9d): worker:a3525003bd7e68ee3, worker:a5f1bcad7c54d37c9, worker:aac4ae52ce6bdf7eb, worker:aa68b5de94ac23e51, worker:a5bb8000f96578295, worker:a950c17691d52cd0c, worker:a75e30be6d1fd5d82, worker:a5e1326c17a754f57.
+- Leased items: 8: #3645ae58 (worker:aa68b5de94ac23e51, d778be9d), #44f094d8 (worker:a75e30be6d1fd5d82, d778be9d), #47facb66 (worker:a950c17691d52cd0c, d778be9d), #65aedf1d (worker:aac4ae52ce6bdf7eb, d778be9d), #c540c2a6 (worker:a5e1326c17a754f57, d778be9d), #d3a81aaa (worker:a3525003bd7e68ee3, d778be9d), #d7e50178 (worker:a5f1bcad7c54d37c9, d778be9d), #e67fc76d (worker:a5bb8000f96578295, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 155 plans done, 1896 of 2591 boxes done (73%).
+Promoted: 1 of 155 plans done, 1897 of 2591 boxes done (73%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -172,7 +172,7 @@ Promoted: 1 of 155 plans done, 1896 of 2591 boxes done (73%).
 | 109 | PLAN-pricing-cpu-ceiling.md | 4/7 | 3 open |
 | 110 | PLAN-pricing-free-professional.md | 2/5 | 3 open |
 | 111 | PLAN-pricing-billing-upgrade.md | 6/8 | 2 open |
-| 112 | PLAN-pricing-coupons.md | 2/5 | 3 open |
+| 112 | PLAN-pricing-coupons.md | 3/5 | 2 open |
 | 113 | PLAN-pricing-public-calculator.md | 4/7 | 3 open |
 | 114 | PLAN-account-api-health.md | 4/12 | 8 open |
 | 115 | PLAN-cloud-inventory.md | 12/30 | 18 open |

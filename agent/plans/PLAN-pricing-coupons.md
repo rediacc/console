@@ -44,8 +44,9 @@ Live-Proof: bench -- redemption, the resolver boost and the root routes run on t
 - [x] CP2 [writer] redeem and root routes per Design 3-4 with integration tests for every refusal (window, paused, total cap, second redemption per org, per email, per IP, missing Turnstile).
   Accept: `cd private/account && npx vitest run tests/integration/campaigns.test.ts` rc 0
     (ticked) 2026-12-02T18:09:52Z by d778be9d: writer TICK done: landed private/account@e648fcac; commit:4fe90e471b58 private/account/src/app.ts:1
-- [ ] CP3 [writer] portal, signup and CLI entry points per Design 5, the admin page, the privacy-policy line, English first then the locale pipeline.
+- [x] CP3 [writer] portal, signup and CLI entry points per Design 5, the admin page, the privacy-policy line, English first then the locale pipeline.
   Accept: `cd private/account/web && npx tsc --noEmit && npx vitest run` rc 0, `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0 and `npm run check:ci-i18n-completeness` rc 0
+    (ticked) 2026-12-03T04:05:50Z by d778be9d: commit:d5eb0c87e9
 - [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after CP1 and CP2 land.
   Accept: live-proof bench account-smoke
 - [ ] CP-L1 [live] eu bench: a root API token creates a campaign (+50 GiB hosted storage for 30 days, +10 repositories permanently), a test org redeems it from the portal and a second from the CLI, a second redemption from the same org is refused, and the effective limits show both boosts.
