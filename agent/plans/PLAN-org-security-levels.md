@@ -185,8 +185,9 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 
 ### Phase 0: registry and gate (days)
 
-- [ ] R1 [writer] Registry types and helpers per D1 in packages/shared/src/policy/security-levels.ts, exported from policy/index.ts: `SecuritySetting`, the closed control lists, `stricterOrEqual`, `tightenOnly`, `computePosture`, `planLevel` (pure, over a values map); tests first: per direction a looser request is refused with `FLOOR_LOOSER` and a tighter one kept, today's defaults compute `standard`, a single loosening below an applied Hardened computes `custom` with `meets: standard`, tightening past Hardened keeps `hardened`, and an unknown level is refused. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels.test.ts` rc 0.
+- [x] R1 [writer] Registry types and helpers per D1 in packages/shared/src/policy/security-levels.ts, exported from policy/index.ts: `SecuritySetting`, the closed control lists, `stricterOrEqual`, `tightenOnly`, `computePosture`, `planLevel` (pure, over a values map); tests first: per direction a looser request is refused with `FLOOR_LOOSER` and a tighter one kept, today's defaults compute `standard`, a single loosening below an applied Hardened computes `custom` with `meets: standard`, tightening past Hardened keeps `hardened`, and an unknown level is refused. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels.test.ts` rc 0.
   Needs: none
+    (ticked) 2026-12-03T08:49:24Z by d778be9d: R1 registry landed commit:4efb3faa84; shared vitest security-levels rc=0 (39 tests, planted faults each red)
 - [ ] R2 [writer] Registry entries for every existing knob of Context 11-12 per the D1 table (except the approval window, R4), the ceremonies with fix links, weights and control ids; tests first: each preset entry is monotonic, no ceremony carries levels, each preset and recommend entry has a SOC 2 and an ISO 27001 id, and the `stepupMinimum` order matches `STEP_UP_METHODS`. Accept: `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-entries.test.ts` rc 0.
   Depends on: R1.
   Needs: none

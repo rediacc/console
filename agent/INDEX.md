@@ -513,7 +513,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 197 | 20 | 0 | 37466 |
 | `agent/plans/PLAN-config-editor.md` | approved | 42 | 7 | 2 | 9740 |
-| `agent/plans/PLAN-config-modes.md` | approved | 248 | 33 | 1 | 44830 |
+| `agent/plans/PLAN-config-modes.md` | approved | 252 | 29 | 5 | 45424 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 205 | 5 | 5 | 25195 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 472 | 10 | 60 | 76452 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 166 | 1 | 16 | 34927 |
@@ -594,7 +594,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-nightly-retry-and-watchdog-noise.md` | compacted | 39 | 0 | 0 | 2744 |
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 80 | 2 | 11 | 13942 |
-| `agent/plans/PLAN-org-security-levels.md` | approved | 394 | 51 | 0 | 61926 |
+| `agent/plans/PLAN-org-security-levels.md` | approved | 395 | 50 | 1 | 62082 |
 | `agent/plans/PLAN-page-docs.md` | approved | 130 | 2 | 17 | 21398 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 95 | 3 | 10 | 19586 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 35 | 3 | 0 | 3779 |
