@@ -165,6 +165,21 @@ def test_a_checkout_not_on_the_pr_head_is_refused(checkout):
     assert not receipt(root, "f" * 40).exists()
 
 
+@pytest.mark.parametrize("dirt", ["modified", "untracked"])
+def test_a_checkout_with_uncommitted_changes_is_refused(checkout, capsys, dirt):
+    """The HEAD sha matching is not enough: the smoke would run the edits under the clean head's receipt (1f784bda.2)."""
+    root, head = checkout
+    if dirt == "modified":
+        (root / "a.txt").write_text("edited\n", encoding="utf-8")
+    else:
+        (root / "new.txt").write_text("new\n", encoding="utf-8")
+    run, calls = fake(head)
+    assert psl.main([], run=run, root=root) == 2
+    assert not receipt(root, head).exists()
+    assert "uncommitted changes" in capsys.readouterr().err
+    assert not [c for c in calls if "deploy_www" in " ".join(c)]
+
+
 def test_a_closed_pr_is_refused(checkout):
     root, head = checkout
     run, _ = fake(head, state="MERGED")

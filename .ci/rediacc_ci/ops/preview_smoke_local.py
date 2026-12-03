@@ -141,6 +141,16 @@ def main(argv: Sequence[str] | None = None, run: Runner = _run, root=None) -> in
                 "this checkout's HEAD is not the PR head %s: a receipt is only for the commit it ran on"
                 % head[:8]
             )
+        # The sha alone admits a checkout carrying uncommitted edits, whose smoke would run those edits under the
+        # clean head's receipt (review 1f784bda.2). Ignored paths (the receipt directory among them) do not count.
+        dirty = run(["git", "-C", str(root), "status", "--porcelain"], capture=True)
+        if dirty.returncode != 0:
+            raise RuntimeError("git status failed, so the checkout's cleanliness is unknown")
+        if (dirty.stdout or "").strip():
+            raise RuntimeError(
+                "this checkout has uncommitted changes: a receipt is only for the clean commit it ran on\n%s"
+                % dirty.stdout.rstrip()
+            )
         tree = tree_hash(root, head, run)
         if not tree:
             raise RuntimeError("the head's tree hash could not be read")
