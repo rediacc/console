@@ -78,3 +78,24 @@ def test_remote_drift_places_from_the_cwd(drift_tree, command, from_sub, want):
     root, sub = drift_tree
     rc, err = _guard("warn_remote_drift", command, root, sub if from_sub else root)
     assert rc == want, err
+
+
+@pytest.mark.parametrize(
+    ("where", "want"),
+    [
+        # Another checkout's push is that checkout's drift, not this one's (review c3fbe2c9.1): placed from the root, a plain `git push` typed in the peer clone or in the independent `nested` repository was judged against this checkout's branch and refused.
+        ("peer", 0),
+        ("nested", 0),
+        # Control: the same plain push typed in this checkout is its drift.
+        ("root", 2),
+    ],
+)
+def test_remote_drift_leaves_another_checkouts_push(drift_tree, where, want):
+    root, _sub = drift_tree
+    cwd = {
+        "peer": root.parent / (root.name + ".peer"),
+        "nested": root / "nested",
+        "root": root,
+    }[where]
+    rc, err = _guard("warn_remote_drift", "git push", root, cwd)
+    assert rc == want, err

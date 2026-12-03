@@ -2408,7 +2408,7 @@ def push_tree(ev, scan, cmd, project):
         top = hookio.git_out(["-C", cwd, "rev-parse", "--show-toplevel"], want_rc=True)
         if top:
             here = top
-    # FROM THE CWD ITSELF, NOT ITS TOPLEVEL (class sweep of 2026-12-02). A relative `cd`/`-C` was joined onto the toplevel, so from `<checkout>/packages/cli` the push `git -C ../.. push origin <branch>` (this checkout) resolved two levels above the checkout, a directory naming no repository, and was waved through unjudged. `_repo_scope.placed_top` composes each push's `cd` and `-C` onto the cwd the way bash and git do; a doubt keeps the cwd's own tree, the reading before.
+    # FROM THE CWD ITSELF, NOT ITS TOPLEVEL (class sweep of 2026-12-02). A relative `cd`/`-C` was joined onto the toplevel, so from `<checkout>/packages/cli` the push `git -C ../.. push origin <branch>` (this checkout) resolved two levels above the checkout, a directory naming no repository, and was waved through unjudged. `_repo_scope.placed_top` composes each push's `cd` and `-C` onto the cwd the way bash and git do; a doubt keeps the cwd's own tree (`here`, the reading before, never empty), and "" is a directory naming no repository, which no receipt of this repository covers.
     base = cwd if cwd not in ("", "null") and os.path.isabs(cwd) else here
     expected = _repo_scope.text_matches(PUSH_AT_COMMAND_POS, scan)
     target = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("push"), expected, here)

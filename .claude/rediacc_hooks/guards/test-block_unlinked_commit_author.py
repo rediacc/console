@@ -105,7 +105,7 @@ def guard(base, cmd, project, cwd):
 def rows_hold(base):
     project, outside = build(base)
     bad = UNLINKED
-    # (label, command, want rc[, the mark a refusal carries, MARK by default])
+    # (label, command, want rc[, the mark a refusal carries (MARK by default, None for an admitted row), the cwd relative to the project, a text the refusal must not carry])
     rows = [
         ("-c user.email", "git -c user.email=%s commit -m x" % bad, 2),
         ("-c USER.EMAIL, the key's case folded", "git -c USER.EMAIL=%s commit -m x" % bad, 2),
@@ -220,23 +220,42 @@ def rows_hold(base):
             'git -C "$D" -c author.email=%s -c committer.email=%s commit -m x' % (bad, LINKED),
             2,
         ),
+        # An unlinked `--author` pins the author side, and the address it pins is the one judged: `git var` never reads `--author`, so the override replaces the identity git resolved at `target` (review 7389f108.2).
+        (
+            "an unknown -C pinned by an unlinked --author",
+            'git -C "$D" -c committer.email=%s commit --author="F <%s>" -m x' % (LINKED, bad),
+            2,
+        ),
         ("CONTROL: an unknown unrelated variable", 'FOO="$X" git commit -m x', 0),
         # A SUBDIRECTORY CWD (class sweep of 2026-12-02): the origins the refusal names are read where the commit lands, its `cd` composed onto the tool call's `cwd`. Resolved from the root, `cd ..` from `side/sub` read the root's parent, which names no repository, and the refusal named only the global file.
         ("subdir cwd: cd .. names side's own origin", "cd .. && git commit -m x", 2, ORIGIN, SUB),
+        # Admitted because it lands in this checkout, whose identity is linked; landing in `side` its unlinked address would refuse. A row that answers rc 0 carries no mark (review c3fbe2c9.2).
         (
             "CONTROL subdir cwd: cd ../.. lands in this checkout",
             "cd ../.. && git commit -m x",
             0,
+            None,
+            SUB,
+        ),
+        # Where the refusal's origins are read: `cd ../..` from `side/sub` is this checkout, so side's own address is not named as the origin (an optional sixth element is a text the refusal must NOT carry).
+        (
+            "subdir cwd: cd ../.. reads this checkout's origins",
+            "cd ../.. && git -c committer.email=%s commit -m x" % bad,
+            2,
             MARK,
             SUB,
+            ORIGIN,
         ),
     ]
     failures = 0
     for row in rows:
         label, cmd, want = row[:3]
-        mark = row[3] if len(row) > 3 else MARK
+        mark = row[3] if len(row) > 3 else (MARK if want else None)
+        absent = row[5] if len(row) > 5 else None
+        if (want == 0) != (mark is None):
+            raise SystemExit("row %r: a refusal row carries a mark, an admitted row None" % label)
         rc, err = guard(base, cmd, project, project / row[4] if len(row) > 4 else project)
-        ok = rc == want and (want == 0 or mark in err)
+        ok = rc == want and (want == 0 or mark in err) and not (absent and absent in err)
         failures += not ok
         print("%s  %-52s rc=%d want=%d" % ("ok  " if ok else "FAIL", label, rc, want))
         if not ok:

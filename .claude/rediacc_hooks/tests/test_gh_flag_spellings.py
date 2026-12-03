@@ -97,15 +97,15 @@ def world(tmp_path, monkeypatch):
     return root, log
 
 
-def judge(world, stem, command, session=None):
-    """(rc, the gh calls the guard made) for `command`, payload cwd and project dir at the fixture.
+def judge(world, stem, command, session=None, cwd=None):
+    """(rc, the gh calls the guard made) for `command`, payload cwd (`cwd`, else the fixture) and project dir at the fixture.
 
     `session` is the hook process's own environment on top of the fixture's: the runner's `GH_REPO` is dropped first, so an operator who exports one does not change which repo every case below names (#9de9a8e9).
     """
     root, log = world
     log.write_text("", encoding="utf-8")
     payload = json.dumps(
-        {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(root)}
+        {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(cwd or root)}
     )
     env = {k: v for k, v in os.environ.items() if k != "GH_REPO"}
     env.update(session or {}, CLAUDE_PROJECT_DIR=str(root))
@@ -704,7 +704,7 @@ def test_stale_branch_date_reads_the_checkout_the_create_runs_in(world):
 
 
 # A `cd ~/fresh` or `cd $HOME/fresh` is placed under the home directory, not joined under the cwd (review 5a0e51d9.1): joined under the stale cwd it named no directory, fell back to the stale checkout and answered rc 2 for a create that runs on today's branch.
-@pytest.mark.parametrize("home_word", ["~", "$HOME"])
+@pytest.mark.parametrize("home_word", ["~", "$HOME", "${HOME}"])
 def test_stale_branch_date_places_a_home_relative_cd(world, home_word):
     today = hookcases.today_filled(TODAY)
     root, _log = world
@@ -718,6 +718,20 @@ def test_stale_branch_date_places_a_home_relative_cd(world, home_word):
     control = "gh pr create --draft -t x"
     rc, _ = judge(world, "block_stale_pr_branch_date", control, session=session)
     assert rc == 2, "control %r from the stale checkout answered rc=%d, not 2" % (control, rc)
+
+
+# A `cd -` cannot be placed before the command runs (it returns to whatever OLDPWD holds), so the create reads the tool call's cwd (review 663fcdea.2): the stale checkout refuses and today's checkout admits. Without the fallback to the cwd, `cd -` named `<cwd>/-`, which is no directory, no branch was read, and the stale checkout's create was admitted.
+def test_stale_branch_date_reads_the_cwd_after_cd_dash(world):
+    today = hookcases.today_filled(TODAY)
+    root, _log = world
+    moved = "cd - && gh pr create --draft -t x"
+    rc, _ = judge(world, "block_stale_pr_branch_date", moved)
+    assert rc == 2, "%r from the stale checkout answered rc=%d, not 2" % (moved, rc)
+    fresh = root.parent / "fresh"
+    fresh.mkdir()
+    _git(fresh, "init", "-q", "--initial-branch=%s-1" % today)
+    rc, _ = judge(world, "block_stale_pr_branch_date", moved, cwd=fresh)
+    assert rc == 0, "%r from today's checkout answered rc=%d, not 0" % (moved, rc)
 
 
 # Residue 2. Whether a git verb skips the hooks is git's own parse: the last of `--no-verify`/`--verify` wins, a unique prefix is the option, `-n` is `--no-verify` on `commit` and `am` and something else on `push`, `merge` and `rebase`, and `cherry-pick` has no such option at all. Every row below was measured on git 2.53.0 in a scratch repository with every hook writing a marker (2026-10-07).
