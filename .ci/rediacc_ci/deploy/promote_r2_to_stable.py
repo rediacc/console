@@ -55,6 +55,7 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import json
+import math
 import os
 import re
 import shutil
@@ -666,9 +667,11 @@ def _backfill_writer() -> tuple[str, float] | int:
         return 2
     try:
         delay = float(env["PROMOTE_RETRY_DELAY_S"] or "0")
+        if not math.isfinite(delay) or delay < 0:
+            raise ValueError(delay)
     except ValueError:
         print(
-            "%s: PROMOTE_RETRY_DELAY_S must be a number of seconds, not %r"
+            "%s: PROMOTE_RETRY_DELAY_S must be a number of seconds (finite, not negative), not %r"
             % (SELF, env["PROMOTE_RETRY_DELAY_S"]),
             file=sys.stderr,
         )
@@ -677,7 +680,7 @@ def _backfill_writer() -> tuple[str, float] | int:
 
 
 def backfill_main(argv: list[str]) -> int:
-    """`--backfill [--dry-run] [--limit N]`. Exit 0 done, 1 the newest row disagrees with the Latest Release, 2 a bad argument, a refused writer, an unreadable run list or a run log that failed to read."""
+    """`--backfill [--dry-run] [--limit N]`. Exit 0 done, 1 the newest row disagrees with the Latest Release or the aws CLI is missing (the writer's `RefusalError` code), 2 a bad argument, a writer refused for its R2 endpoint or retry delay, an unreadable run list or a run log that failed to read."""
     dry = "--dry-run" in argv
     rest = [a for a in argv if a != "--dry-run"]
     limit = BACKFILL_RUN_LIMIT

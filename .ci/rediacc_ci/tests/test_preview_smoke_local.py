@@ -180,6 +180,26 @@ def test_a_checkout_with_uncommitted_changes_is_refused(checkout, capsys, dirt):
     assert not [c for c in calls if "deploy_www" in " ".join(c)]
 
 
+def test_a_repeat_run_and_ignored_files_do_not_count_as_dirt(checkout):
+    """10a22bd9.1: the receipt directory and other ignored paths are not uncommitted changes, so a second run passes."""
+    root, head = checkout
+    (root / ".gitignore").write_text(".ci/cache/\nscratch.log\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(root), "add", "--", ".gitignore"], check=True, env=_ENV)
+    subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "ignore"], check=True, env=_ENV)
+    head = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+        env=_ENV,
+    ).stdout.strip()
+    (root / "scratch.log").write_text("noise\n", encoding="utf-8")
+    for _ in range(2):
+        run, _calls = fake(head)
+        assert psl.main([], run=run, root=root) == 0
+    assert receipt(root, head).exists()
+
+
 def test_a_closed_pr_is_refused(checkout):
     root, head = checkout
     run, _ = fake(head, state="MERGED")

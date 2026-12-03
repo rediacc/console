@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import re
 import subprocess
 from typing import TYPE_CHECKING
@@ -396,3 +397,27 @@ def test_the_create_grep_sees_the_argv_list_form(tmp_path):
         ["planted.py", "latin1.py", "clean.py", "gone.py"],
     )
     assert found == {"planted.py", "latin1.py"}
+
+
+def test_grep_create_scans_tracked_files_including_non_utf8_and_ignores_the_rest(
+    tmp_path, monkeypatch
+):
+    """42b0c78e.1: `_grep_create` itself, through a real `git ls-files -z` list: a tracked UTF-8 and a tracked non-UTF-8 hit are found, a clean and an untracked file are not, and an empty path (the trailing NUL split) is dropped."""
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
+    argv = 'argv = [\n    "d1",\n    "create",\n    name,\n]\n'
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    (sub / "hit.py").write_text(argv, encoding="utf-8")
+    (sub / "latin1.py").write_bytes(b"# caf\xe9\n" + argv.encode("utf-8"))
+    (sub / "clean.py").write_text("print('x')\n", encoding="utf-8")
+    (sub / "untracked.py").write_text(argv, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True, env=env)
+    subprocess.run(
+        ["git", "add", "--", "sub/hit.py", "sub/latin1.py", "sub/clean.py"],
+        cwd=tmp_path,
+        check=True,
+        env=env,
+    )
+    monkeypatch.setattr(paths, "repo_root", lambda: tmp_path)
+    assert _grep_create(CREATE_ARGV, "sub") == {"sub/hit.py", "sub/latin1.py"}
+    assert _grep_create(CREATE_ARGV, "nowhere") == set()

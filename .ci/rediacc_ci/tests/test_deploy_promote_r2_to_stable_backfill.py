@@ -171,6 +171,21 @@ def test_a_log_github_no_longer_holds_reads_as_gone(monkeypatch) -> None:
 
 
 @pytest.mark.parametrize(
+    "stderr",
+    [
+        "HTTP 404: Not Found",
+        "HTTP 410: Gone",
+        "the logs have expired",
+        "log is no longer available",
+    ],
+)
+def test_every_gone_marker_reads_as_gone(monkeypatch, stderr: str) -> None:
+    """6961a36b.3: each marker, not only `log not found`, so a typo in one fails here."""
+    _gh_answer(monkeypatch, 1, "", stderr)
+    assert port.read_run_log(7) is None
+
+
+@pytest.mark.parametrize(
     "stderr", ["API rate limit exceeded for user", "HTTP 502: Bad Gateway", "Bad credentials"]
 )
 def test_any_other_log_read_failure_raises_never_reads_as_gone(monkeypatch, stderr: str) -> None:
@@ -226,6 +241,22 @@ def test_a_non_numeric_retry_delay_is_a_structured_refusal(seams, monkeypatch, c
     assert port.main(["--backfill"]) == 2
     assert "PROMOTE_RETRY_DELAY_S must be a number" in capsys.readouterr().err
     assert seams.calls == 0
+
+
+@pytest.mark.parametrize("delay", ["nan", "inf", "-5"])
+def test_a_non_finite_or_negative_retry_delay_is_refused(seams, monkeypatch, capsys, delay) -> None:
+    """6961a36b.2: float() accepts these, the writer must not."""
+    monkeypatch.setenv("PROMOTE_RETRY_DELAY_S", delay)
+    assert port.main(["--backfill"]) == 2
+    assert "PROMOTE_RETRY_DELAY_S must be a number" in capsys.readouterr().err
+    assert seams.calls == 0
+
+
+@pytest.mark.usefixtures("seams")
+@pytest.mark.parametrize("delay", ["0", "2.5"])
+def test_a_finite_non_negative_retry_delay_is_admitted(monkeypatch, delay) -> None:
+    monkeypatch.setenv("PROMOTE_RETRY_DELAY_S", delay)
+    assert port._backfill_writer()[1] == float(delay)
 
 
 @pytest.mark.usefixtures("seams")
