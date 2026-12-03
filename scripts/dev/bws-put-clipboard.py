@@ -1,40 +1,55 @@
 #!/usr/bin/env python3
-"""Store the clipboard's content in one or more Bitwarden Secrets Manager entries.
+"""Store the clipboard's content in Bitwarden Secrets Manager entries.
 
 Usage: scripts/dev/bws-put-clipboard.py NAME [NAME ...]
+       scripts/dev/bws-put-clipboard.py --watch 'LABEL:NAME,NAME' ['LABEL:NAME,...' ...]
 
-Copy a secret in the browser, then run this. The clipboard is read with
-wl-paste into a 0600 file, written to every NAME through
-`bws_env put --update` (the stdin-only writer, so the value is on neither
-argv nor stdout), the file is shredded, and the clipboard is cleared. The
-value is never printed: only its length is shown, so a wrong copy is visible.
-An entry that does not exist yet is created instead of updated.
+The first form stores what the clipboard holds now in every NAME. The second clears the clipboard, then for each group prints its LABEL and waits (up to 10 minutes) for a new clipboard value, so a run of secrets needs only one copy click each.
+
+A value goes through a 0600 file to `bws_env put --update` (the stdin-only writer, so it is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. The value is never printed, only its length. An entry that does not exist yet is created.
 """
 
+import contextlib
 import os
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WAIT_SECONDS = 600
 
 
-def main(names: list[str]) -> int:
-    if not names or any(n.startswith("-") for n in names):
-        print(__doc__.strip().splitlines()[2], file=sys.stderr)
-        return 2
-    value = subprocess.run(["wl-paste", "--no-newline"], capture_output=True, check=False).stdout
-    value = value.strip()
-    if not value:
-        print("clipboard is empty", file=sys.stderr)
-        return 1
-    if b"\n" in value or len(value) > 512:
-        print(
-            f"refused: the clipboard holds {len(value)} bytes over several lines, not one secret",
-            file=sys.stderr,
+def read_clipboard() -> bytes:
+    """The clipboard's text, from Wayland first and the X11 selection second."""
+    for cmd in (["wl-paste", "--no-newline"], ["xclip", "-o", "-selection", "clipboard"]):
+        try:
+            out = subprocess.run(cmd, capture_output=True, check=False, timeout=5).stdout.strip()
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            continue
+        if out:
+            return out
+    return b""
+
+
+def clear_clipboard() -> None:
+    subprocess.run(["wl-copy", "--clear"], check=False)
+    with contextlib.suppress(FileNotFoundError, subprocess.TimeoutExpired):
+        subprocess.run(
+            ["xclip", "-selection", "clipboard", "-i", "/dev/null"], check=False, timeout=5
         )
-        return 1
-    print(f"clipboard: {len(value)} characters")
+
+
+def one_secret(value: bytes) -> str | None:
+    """None when the value looks like one secret, else the refusal reason."""
+    if not value:
+        return "clipboard is empty"
+    if b"\n" in value or len(value) > 512:
+        return f"refused: the clipboard holds {len(value)} bytes over several lines, not one secret"
+    return None
+
+
+def store(value: bytes, names: list[str]) -> int:
     fd, path = tempfile.mkstemp(prefix="bws-put-")
     rc = 0
     try:
@@ -43,15 +58,8 @@ def main(names: list[str]) -> int:
         os.close(fd)
         env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, ".ci"))
         for name in names:
-            base = [
-                sys.executable,
-                "-m",
-                "rediacc_ci.core.bws_env",
-                "put",
-                name,
-                "--from-file",
-                path,
-            ]
+            base = [sys.executable, "-m", "rediacc_ci.core.bws_env", "put", name]
+            base += ["--from-file", path]
             res = subprocess.run(
                 [*base, "--update"], check=False, cwd=ROOT, env=env, capture_output=True, text=True
             )
@@ -64,12 +72,57 @@ def main(names: list[str]) -> int:
                 if res.returncode == 0
                 else f"FAILED rc={res.returncode}: {res.stderr.strip()[-200:]}"
             )
-            print(f"{name}: {status}")
+            print(f"  {name}: {status}", flush=True)
             rc = rc or res.returncode
     finally:
         subprocess.run(["shred", "-u", path], check=False)
-        subprocess.run(["wl-copy", "--clear"], check=False)
+        clear_clipboard()
     return rc
+
+
+def watch(groups: list[str]) -> int:
+    parsed = []
+    for group in groups:
+        label, _, names = group.partition(":")
+        if not label or not names:
+            print(f"bad group {group!r}: expected LABEL:NAME,NAME", file=sys.stderr)
+            return 2
+        parsed.append((label, [n for n in names.split(",") if n]))
+    clear_clipboard()
+    rc = 0
+    for i, (label, names) in enumerate(parsed, 1):
+        print(f"[{i}/{len(parsed)}] copy: {label}", flush=True)
+        deadline = time.monotonic() + WAIT_SECONDS
+        value = b""
+        while time.monotonic() < deadline:
+            value = read_clipboard()
+            if value:
+                break
+            time.sleep(0.5)
+        reason = one_secret(value)
+        if reason:
+            print(f"  {reason}; skipped (timeout or bad copy)", flush=True)
+            clear_clipboard()
+            rc = rc or 1
+            continue
+        print(f"  got {len(value)} characters", flush=True)
+        rc = store(value, names) or rc
+    return rc
+
+
+def main(argv: list[str]) -> int:
+    if argv[:1] == ["--watch"]:
+        return watch(argv[1:]) if argv[1:] else 2
+    if not argv or any(n.startswith("-") for n in argv):
+        print(__doc__.strip().splitlines()[2], file=sys.stderr)
+        return 2
+    value = read_clipboard()
+    reason = one_secret(value)
+    if reason:
+        print(reason, file=sys.stderr)
+        return 1
+    print(f"clipboard: {len(value)} characters")
+    return store(value, argv)
 
 
 if __name__ == "__main__":
