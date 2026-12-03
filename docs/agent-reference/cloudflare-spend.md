@@ -8,7 +8,7 @@ Lookup material for the guards from `agent/plans/PLAN-cloudflare-spend-guard.md`
 | R2 lifecycle backstops | `.ci/rediacc_ci/ops/r2_lifecycle.py` | rules in code | a missing, drifted or planted rule (`--check`, exit 1) |
 | Weekly usage report | `.ci/rediacc_ci/ops/cf_usage_report.py`, `.github/workflows/ops-cf-usage-report.yml` | `report` | an item over a ceiling or the maintenance log line (exit 1), an unreadable source (exit 2) |
 | Sampling gate | `.ci/scripts/quality/check_worker_observability_budget.py` | `worker_observability` | a Worker over the ceiling or with no explicit rate (exit 1) |
-| Leftovers report | `.ci/rediacc_ci/housekeeping/cf_leftovers.py` | none | an unreadable listing or a missing `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` |
+| Leftovers report | `.ci/rediacc_ci/housekeeping/cf_leftovers.py` | `.ci/config/cloud-inventory.json` | an unreadable listing or a missing `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`; under `--check`, a finding off the baseline |
 
 ## Usage notifications
 
@@ -106,11 +106,24 @@ Exit 1 on findings, 2 when a control fails or no verdict is possible (zero confi
 
 ## Leftovers report
 
-`cf_leftovers` lists, with GET only, what no PR cleanup owns: Workers scripts named by no wrangler config (PR previews `pr-<n>` excluded), D1 databases matching `edge-*` or `*-bench` that no config binds, Workers routes whose script is absent, and custom domains whose service is absent. It deletes nothing. A finding is a report line and exits 0, so only an unreadable listing or an incomplete environment exits 1. The `cf-leftovers` job of `.github/workflows/ops-housekeeping.yml` runs it daily at 03:00 UTC.
+Every test, drill, lab and preview Cloudflare resource has a row in `.ci/config/cloud-inventory.json` (owner, purpose, TTL, class), written only through the `.ci/rediacc_ci/housekeeping/cf_inventory.py` verbs (`register`, `expire`, `forget`, `create`), never by hand. `cf_inventory.create` registers a resource before the wrangler or API create runs, so a crash between the two leaves a row the reaper can expire. Design: `agent/plans/PLAN-cloud-inventory.md`.
+
+`cf_leftovers` lists, with GET only, what neither a deploy target nor a registry row carries: Workers scripts (PR previews `pr-<n>` excluded), D1 databases matching `edge-*` or `*-bench`, R2 buckets, queues, containers, Durable Object namespaces, Pages projects, Workers routes whose script is absent, and custom domains whose service is absent. The reverse direction is judged too: an object a target owns that the account lacks is reported as `declared, not deployed`. The report deletes nothing, a finding is a report line and exits 0, and only an unreadable listing or an incomplete environment exits 1. The `cf-leftovers` job of `.github/workflows/ops-housekeeping.yml` runs it daily at 03:00 UTC.
 
 ```bash
 PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile cf-usage-report -- \
     env PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers
 ```
 
-A reported leftover is deleted by hand after its owner is confirmed; the report never acts.
+The gate is `npm run check:ci-cf-inventory` (`cf_leftovers --check`, step "Cloudflare inventory" of `.github/workflows/ci-quality.yml`; `check:ci-cf-inventory-readonly` is the pull-request variant, which refuses every non-GET request). It is red on a finding the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` does not hold, and on a registry row of a reapable class past its TTL. An unreadable listing or credentials the store refuses exit 2, and a machine with no bws store exits 77 (blocked), never green.
+
+The reaper deletes registered, expired rows of class `test`, `drill`, `lab` or `preview`, and nothing else:
+
+```bash
+PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-workers -- \
+    env PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory reap [--write] [--only NAME ...]
+```
+
+A dry run is the default and lists what `--write` would delete, through the delete path of `cf_retire`. It refuses a name a deploy config carries, a company-shaped name on a row that is neither `test` nor `lab`, and an object another Worker still binds, and it forgets a row only after a fresh listing no longer holds the object. Nothing schedules it: it runs from a session, and the PR preview families are reaped by `cleanup_versions.py` instead.
+
+The guard `block_cf_create_outside_inventory` (with its `_shell` twin for shell writes) refuses code that adds a `wrangler d1 create`, `r2 bucket create`, `queues create`, a Cloudflare create API call or a new Worker `name =` outside `cf_inventory.py` and the production deploy files, and names the helper. A leftover is reaped or registered through these paths, not deleted by hand.
