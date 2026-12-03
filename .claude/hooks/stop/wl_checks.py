@@ -3128,6 +3128,38 @@ def release_local_running(root, proc="/proc"):
     return False
 
 
+def argv_land(words):
+    """True for a `worktree land` run of the repo's CLI (`python3 -m rediacc_ci worktree land ...`, which `./run.sh worktree land` execs): the module, then `worktree`, then `land` as the next word. The dry reading (`land <id>` with no `--all`, `--batch` or `--batch-all`) changes nothing and does not count."""
+    try:
+        at = words.index("rediacc_ci")
+    except ValueError:
+        return False
+    rest = words[at + 1 :]
+    if rest[:2] != ["worktree", "land"]:
+        return False
+    return any(w in ("--all", "--batch", "--batch-all") for w in rest[2:])
+
+
+def land_running(root, proc="/proc"):
+    """True when a live process of THIS checkout lands leases (`argv_land`). The unlanded-lease block orders the very landing that is already running, and a second `land` beside it would race its cherry-picks (worklist #4dba6a8d): the lease waits for the run, reported, not blocked. A process of another checkout, or an unreadable /proc, reads False."""
+    try:
+        pids = [d.name for d in pathlib.Path(proc).iterdir() if d.name.isdigit()]
+    except OSError:
+        return False
+    for pid in pids:
+        try:
+            words = [
+                a.decode("utf-8", "replace")
+                for a in pathlib.Path(proc, pid, "cmdline").read_bytes().split(b"\0")
+                if a
+            ]
+        except OSError:
+            continue
+        if argv_land(words) and _same_checkout(int(pid), root, proc):
+            return True
+    return False
+
+
 # A drill (`rediacc_ci.drills.<name>`, or `.ci/rediacc_ci/drills/<name>.py` run directly) proves a live system from this checkout's tree. vm_check is left out: it has its own hold and its pinned form builds from a kept clone (`vm_check_running`).
 DRILL_MODULE_PREFIX = "rediacc_ci.drills."
 DRILL_SCRIPT_DIR = "rediacc_ci/drills/"
@@ -3349,6 +3381,16 @@ def worktree_check(
             state_doc,
             "worktree-orphan",
             M.N_WORKTREE_VMCHECK % wl_worktrees.unlanded_lines(got, session_id[:8]),
+            3,
+        )
+    elif got["unlanded"] and land_running(root):
+        # The landing the block would order is already running in this checkout (worklist #4dba6a8d: a `--batch-all` run of 37 leases was re-ordered on every stop): reported, not blocked.
+        outq_add(
+            worklist,
+            session_id,
+            state_doc,
+            "worktree-orphan",
+            M.N_WORKTREE_LANDING % wl_worktrees.unlanded_lines(got, session_id[:8]),
             3,
         )
     elif got["unlanded"] and release_local_running(root):

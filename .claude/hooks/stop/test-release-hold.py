@@ -47,7 +47,7 @@ def worktree_check_cases():
 
     got = {"unlanded": [{"id": "lease1"}], "cache": {}}
 
-    def drive(vm, rel, rcpt, staged=(), overlap=()):
+    def drive(vm, rel, rcpt, staged=(), overlap=(), land=False):
         notes, blocks = [], []
 
         def queue(_wl, _sid, _state, _key, text, _prio, **_kw):
@@ -61,6 +61,8 @@ def worktree_check_cases():
             mock.patch.object(wl_worktrees, "report_lines", stub("")),
             mock.patch.object(wl_worktrees, "unlanded_lines", stub("lease1")),
             mock.patch.object(wl_checks, "vm_check_running", stub(vm)),
+            mock.patch.object(wl_checks, "land_running", stub(land)),
+            mock.patch.object(wl_checks, "drill_running", stub(False)),
             mock.patch.object(wl_checks, "release_local_running", stub(rel)),
             mock.patch.object(wl_checks, "green_receipt_on_unpushed_head", stub(rcpt)),
             mock.patch.object(wl_checks, "staged_index_paths", stub(list(staged))),
@@ -98,6 +100,12 @@ def worktree_check_cases():
         [M.N_WORKTREE_VMCHECK % "lease1"],
     )
     check("...and blocks nothing", blocks, [])
+    # Worklist #4dba6a8d: a running `worktree land` of this checkout is the landing the block would order, so it reports instead; vm:check still outranks it, and it outranks release:local.
+    notes, blocks = drive(False, True, True, land=True)
+    check("a running landing reports the lease and blocks nothing", blocks, [])
+    check("...with the landing note", notes, [M.N_WORKTREE_LANDING % "lease1"])
+    notes, blocks = drive(True, False, False, land=True)
+    check("vm:check outranks the running landing", notes, [M.N_WORKTREE_VMCHECK % "lease1"])
     notes, blocks = drive(False, False, False)
     check("control: with no hold the unlanded lease blocks", blocks, ["worktree-unlanded"])
     check("...and queues no hold note", notes, [])
@@ -165,6 +173,8 @@ def pinned_vm_check_cases(tmp):
                     ),
                     mock.patch.object(wl_worktrees, "report_lines", stub("")),
                     mock.patch.object(wl_worktrees, "unlanded_lines", stub("l")),
+                    mock.patch.object(wl_checks, "land_running", stub(False)),
+                    mock.patch.object(wl_checks, "drill_running", stub(False)),
                     mock.patch.object(wl_checks, "release_local_running", stub(False)),
                     mock.patch.object(wl_checks, "green_receipt_on_unpushed_head", stub(False)),
                     mock.patch.object(wl_checks, "dirty_overlap", stub([])),
@@ -338,6 +348,35 @@ def stuck_shell_advise_cases():
     check("...and is named as a read failure", "stuck-shell-other" in got, True)
 
 
+def land_running_cases(tmp):
+    """Worklist #4dba6a8d: `land_running` reads a landing run of this checkout only; the dry reading, another checkout and an unreadable /proc do not hold."""
+    root = os.path.join(tmp, "console")
+    other = os.path.join(tmp, "other")
+    os.makedirs(root)
+    os.makedirs(other)
+    batch = ["python3", "-m", "rediacc_ci", "worktree", "land", "--batch-all", "--all", "--me", "x"]
+    one = ["python3", "-m", "rediacc_ci", "worktree", "land", "agent-a1", "--all", "--me", "x"]
+    dry = ["python3", "-m", "rediacc_ci", "worktree", "land", "agent-a1"]
+    leases = ["python3", "-m", "rediacc_ci", "worktree", "leases", "--all"]
+    for n, (label, argv, cwd, want) in enumerate(
+        (
+            ("a --batch-all landing of this checkout holds", batch, root, True),
+            ("a single --all landing of this checkout holds", one, root, True),
+            ("control: the dry reading does not hold", dry, root, False),
+            ("control: another worktree verb does not hold", leases, root, False),
+            ("control: another checkout's landing does not hold", batch, other, False),
+        )
+    ):
+        proc = os.path.join(tmp, "proc-land-%d" % n)
+        fake_proc(proc, 200 + n, argv, cwd)
+        check(label, wl_checks.land_running(root, proc=proc), want)
+    check(
+        "an unreadable /proc does not hold a landing",
+        wl_checks.land_running(root, proc=os.path.join(tmp, "missing")),
+        False,
+    )
+
+
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         root = os.path.join(tmp, "console")
@@ -377,6 +416,8 @@ def main():
             False,
         )
 
+    with tempfile.TemporaryDirectory() as tmp:
+        land_running_cases(tmp)
     worktree_check_cases()
     armed_blocks_now_cases()
     note_read_failure_cases()

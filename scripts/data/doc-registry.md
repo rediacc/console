@@ -1574,7 +1574,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `.ci/config/free-mail-domains.json` | .ci/config | code: `.ci/rediacc_ci/ops/enterprise_lookup.py` | no -- hardcoded in `.ci/rediacc_ci/ops/enterprise_lookup.py` |
 | `.ci/config/freshness.json` | .ci/config | wiring: `.github/workflows/ops-housekeeping.yml` | yes -- repoint in `.github/workflows/ops-housekeeping.yml` |
 | `.ci/config/gate-costs.json` | .ci/config | wiring: `.github/workflows/ci-quality.yml` | yes -- repoint in `.github/workflows/ci-quality.yml` |
-| `.ci/config/generated-artifacts.json` | .ci/config | code: `.ci/rediacc_ci/dev/land_resolvers.py` | no -- hardcoded in `.ci/rediacc_ci/dev/land_resolvers.py` |
+| `.ci/config/generated-artifacts.json` | .ci/config | wiring: `knip.jsonc` | yes -- repoint in `knip.jsonc` |
 | `.ci/config/gh-retry-reads-baseline.json` | .ci/config | code: `.ci/rediacc_ci/quality/gh_retry_reads.py` | no -- hardcoded in `.ci/rediacc_ci/quality/gh_retry_reads.py` |
 | `.ci/config/health-coverage-allowlist.json` | .ci/config | code: `.ci/scripts/quality/check_health_coverage.py` | no -- hardcoded in `.ci/scripts/quality/check_health_coverage.py` |
 | `.ci/config/hook-ledger.json` | .ci/config | code: `.claude/hooks/stop/wl_hookreport.py` | no -- hardcoded in `.claude/hooks/stop/wl_hookreport.py` |

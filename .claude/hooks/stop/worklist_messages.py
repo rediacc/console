@@ -3643,6 +3643,12 @@ N_WORKTREE_VMCHECK = (
     "it ends:\n%s"
 )
 
+N_WORKTREE_LANDING = (
+    "UNLANDED LEASE, held for the running `worktree land` of this checkout: it is landing these "
+    "now, and a second landing beside it would race its cherry-picks. Read its result once it "
+    "ends:\n%s"
+)
+
 N_WORKTREE_RELEASE = (
     "UNLANDED LEASE, held for the running release:local: a branch release ships HEAD only while "
     "it is the pushed tip with receipts on HEAD^{tree}, so landing now makes it refuse. Land these "
