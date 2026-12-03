@@ -116,6 +116,8 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/__tests__/run-control.control.ts': { args: [] },
   // retryUpstream (scripts/lib/upstream.ts) keeps its retry note on stderr, so a --json stdout stays parseable.
   'scripts/__tests__/upstream-retry-note.control.ts': { args: [] },
+  // loadScripts (scripts/gates/check-ci-parity.ts) reads a tracked listing past Node's 1 MiB spawn default whole (08861a0c34).
+  'scripts/__tests__/check-ci-parity.spawn-buffer.control.ts': { args: [] },
   // the settings verb (scripts/settings/settings.ts): its controls for range, peer-dirty files, restore-on-failure and unit parsing.
   'scripts/settings/settings.ts': { args: ['--selftest'] },
   // the guard refusal census (scripts/census/guard-fires.py): its fingerprint, dedup and chain-filter controls, both directions.

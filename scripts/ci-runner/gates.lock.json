@@ -6675,6 +6675,7 @@
       "packages/www/package.json",
       "private/account",
       "private/renet",
+      "scripts/__tests__/check-ci-parity.spawn-buffer.control.ts",
       "scripts/__tests__/entry-point.control.ts",
       "scripts/__tests__/run-control.control.ts",
       "scripts/__tests__/upstream-retry-note.control.ts",
