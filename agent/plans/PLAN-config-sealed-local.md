@@ -195,10 +195,11 @@ English source wording follows the prose style: no first or second person. Examp
 - [ ] V1 [live] vm:check with A2.2 green on the landed tree, with the receipt recorded.
   Accept: `npm run vm:check` VERIFIED with A2.2 `transfer` PASSED, including the W8 assertions
   After: W5, W8
-- [ ] LP-bench [live] Fresh bench receipt after deploy, so the sealed api-token is read through `rdc.sh`.
+- [x] LP-bench [live] Fresh bench receipt after deploy, so the sealed api-token is read through `rdc.sh`.
   Accept: live-proof bench cli-bench
   Needs: bench-deploy
   After: V1
+    (ticked) 2026-12-03T18:47:30Z by d778be9d: live-proof lp-88ba82c39842 VERIFIED bench cli-bench rc=0 at proof snapshot 9e076e2eb71e
 
 ## Risks
 

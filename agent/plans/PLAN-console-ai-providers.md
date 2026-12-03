@@ -138,8 +138,9 @@ D13. **Account route**: `private/account/src/routes/console-ai.ts` forwards `/co
 - [ ] AP-L1 [live] Customer-key chat on the eu bench: under `PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile bench-login-eu`, save an Anthropic profile whose key is `ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN` with `authScheme: 'bearer'` and the OAuth beta header, see test-on-save pass, run a chat that calls `machine list`, and see a grand-repo mutation refused for the agent; when the provider refuses the OAuth token, the run uses an OpenAI-compatible profile on a Workers AI token the session mints. The key never reaches a log, a commit or the evidence.
   Depends on: AP7, AP10, LP-bench.
   Accept: the evidence names the preset, the smoke result and the tool call's decide() code, and `git grep -n -e "sk-ant-" -e "ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN=" -- .` prints nothing.
-- [ ] LP-bench [live] Deploy the branch's account Worker and the proxy carrying the executor image built from this tree to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu` and `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench`), then run the CLI check; proxy-ready and account-smoke run as additional verification.
+- [x] LP-bench [live] Deploy the branch's account Worker and the proxy carrying the executor image built from this tree to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu` and `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench`), then run the CLI check; proxy-ready and account-smoke run as additional verification.
   Accept: live-proof bench cli-bench
+    (ticked) 2026-12-03T18:47:32Z by d778be9d: live-proof lp-039dc3fa0c39 VERIFIED bench cli-bench rc=0 at proof snapshot 9e076e2eb71e
 
 ## Risks
 

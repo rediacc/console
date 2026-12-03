@@ -82,8 +82,9 @@ Rulings 6 and 7 (ASKED:2026-11-28T10:49Z, the merge gate with its local fallback
   - Accept: both smoke runs recorded here with their rc (1, then 0) and both MessageIds read from the release-side record and the ops-health `/v1/status` mail_log.
 - [ ] L2 [live] Production read-only proof: D-smoke green on eu, us and asia after the redeploy that carries account 19e01bd2.
   - Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.deploy.account_api_smoke --origin https://<domain>` rc 0 for each regions.json domain, outputs recorded here.
-- [ ] LP-bench [live] A fresh bench receipt after B1 and B2 land (the bench [vars] parity fix deployed with deploy_bench), recorded and ticked through `worklist.py --live-proof`.
+- [x] LP-bench [live] A fresh bench receipt after B1 and B2 land (the bench [vars] parity fix deployed with deploy_bench), recorded and ticked through `worklist.py --live-proof`.
   Accept: live-proof bench account-smoke
+    (ticked) 2026-12-03T18:47:24Z by d778be9d: live-proof lp-6e53a1f16ddb VERIFIED bench account-smoke rc=0 at proof snapshot 9e076e2eb71e
 
 ## Writer split and order
 

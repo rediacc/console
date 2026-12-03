@@ -65,8 +65,9 @@ D49 and D50 (the refusal is proved against an on-premise store as well), D17 (re
     (ticked) 2026-12-03T13:21:50Z by d778be9d: present-sweep 2026-12-03: the box's files and tests are in the tree, landed in a2c35a3088 (sweep result line read against the tree)
 - [x] R-OP1 [writer] The `config-edit` on-premise suite (Design 7) with its unit test against a recorded stack env. Accept: `PYTHONPATH=.ci python3 -m pytest -q .ci/rediacc_ci/tests/test_onprem_suite_config_edit.py` rc 0, including a control where an edit is admitted and the suite must fail.
     (ticked) 2026-12-03T13:20:53Z by d778be9d: present-sweep 2026-12-03: landed in 741a8614c7;  .ci/rediacc_ci/tests/test_onprem_suite_config_edit.py:118 admitted-edit control; 10 passed
-- [ ] LP-bench [live] In an agent environment with the old var exported before the agent started, `./rdc.sh --config eu-bench config edit --apply <file>` and `./rdc.sh --config eu-bench config field rotate --pointer <p> --new x` both exit non-zero, and `./rdc.sh --config eu-bench config remote versions` shows the same latest version before and after. Evidence: both refusals' rc and the unchanged version recorded.
+- [x] LP-bench [live] In an agent environment with the old var exported before the agent started, `./rdc.sh --config eu-bench config edit --apply <file>` and `./rdc.sh --config eu-bench config field rotate --pointer <p> --new x` both exit non-zero, and `./rdc.sh --config eu-bench config remote versions` shows the same latest version before and after. Evidence: both refusals' rc and the unchanged version recorded.
   Accept: live-proof bench cli-bench
+    (ticked) 2026-12-03T18:46:58Z by d778be9d: live-proof lp-27909e40a923 VERIFIED bench cli-bench rc=0 at proof snapshot 9e076e2eb71e
 - [ ] R-OP-L1 [live] On-premise stack: `onprem_stack up --machines container`, then the `config-edit` suite. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.onprem_scenarios --suite config-edit` rc 0, transcript recorded in this plan. Local-route: e2e-local -- the on-premise stack runs on this machine through the harness of PLAN-rmcp-executor-hardening.md
 
 ## Docs touched

@@ -89,8 +89,9 @@ Box D7 (the remote MCP leg of the parity harness) moved to PLAN-rmcp-remote-work
 - [x] D8 [writer] On-premise parity leg: the decision table driven through the on-premise stack (Node account entry and `rdc serve --mode daemon`, harness from PLAN-rmcp-executor-hardening.md#EHOP*), asserting the same verdict and code per row as the in-process legs of D6. Accept: `(cd packages/cli && npx vitest run src/services/policy/__tests__/parity-onprem.test.ts)` rc 0, run in that plan's on-premise CI lane.
     (ticked) 2026-12-03T12:27:43Z by d778be9d: D8 parity-onprem test present in 2973e73eb5 with fix f3b8482eb3; parity-onprem.test.ts 10 passed rc 0
 - [ ] D-OP-L1 [live] Cloud versus on-premise parity: the fixture's executor rows through `./rdc.sh --config eu-bench --proxy` and through the local on-premise stack, comparing verdicts and codes row by row. Evidence: the comparison script rc 0 with zero mismatches, both runs' row counts recorded.
-- [ ] LP-bench [live] Deploy the branch's proxy to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and run the fixture's executor rows through `./rdc.sh --config eu-bench --proxy`, comparing codes with the local run. Evidence: the comparison script rc 0 with zero mismatches recorded.
+- [x] LP-bench [live] Deploy the branch's proxy to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) and run the fixture's executor rows through `./rdc.sh --config eu-bench --proxy`, comparing codes with the local run. Evidence: the comparison script rc 0 with zero mismatches recorded.
   Accept: live-proof bench cli-bench
+    (ticked) 2026-12-03T18:47:43Z by d778be9d: live-proof lp-c793725b2471 VERIFIED bench cli-bench rc=0 at proof snapshot 9e076e2eb71e
 
 ## Docs touched
 

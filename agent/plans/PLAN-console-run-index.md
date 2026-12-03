@@ -124,8 +124,9 @@ D9. **Status bar and pages.** A thin bar under the content while the panel is cl
   Depends on: RI2, RI9, RI10.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-03-run-panel.test.ts)` rc 0.
     (ticked) 2026-11-24T15:53:06Z by d778be9d: landed account 9b4b7dac (gitlink 0c71be615c); web vitest 1404 passed, account and web tsc rc 0; RI12 e2e 27-03 rc 0 against the dev stack. DEPS-WAIVED per survey f8c0541b
-- [ ] LP-bench [live] Deploy the branch's proxy and account Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench` and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) so RI-L1 runs against the keep-awake, recorder and routes this branch builds; account-smoke and cli-bench run as additional verification.
+- [x] LP-bench [live] Deploy the branch's proxy and account Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_proxy --target bench` and `PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) so RI-L1 runs against the keep-awake, recorder and routes this branch builds; account-smoke and cli-bench run as additional verification.
   Accept: live-proof bench proxy-ready
+    (ticked) 2026-12-03T18:47:35Z by d778be9d: live-proof lp-d0d88bfdd313 VERIFIED bench proxy-ready rc=0 at proof snapshot 9e076e2eb71e
 - [ ] RI-L1 [live] eu bench: start a synchronous run longer than 3 minutes from the console, close the browser at once, reopen after 4 minutes on a second device as a teammate, and see the row end `succeeded` with its tail; the executor log shows no idle stop during the dispatch. Local-route: deploy-proxy-bench, deploy-bench -- the branch Workers serve the eu bench and the console is driven from this machine.
   Depends on: LP-bench.
   Accept: the transcript, the row JSON from `GET /console/runs/:id` and the executor log lines recorded in this plan.
