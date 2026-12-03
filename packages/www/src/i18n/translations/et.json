@@ -1772,7 +1772,7 @@
           "title": "Mida see tegelikult sisaldab."
         },
         "bottomCta": {
-          "description": "Üks hind masina kohta. Istmepõhiseid tasusid pole. Üllatusi pole. Alusta 14-päevasel tasuta katsel.",
+          "description": "Hind ujuva litsentsi kohta. Istmepõhiseid tasusid pole. Üllatusi pole. Alusta 14-päevasel tasuta katsel.",
           "primaryCta": "Vaata hindasid",
           "title": "Vaata hindasid"
         },
@@ -1805,11 +1805,11 @@
         },
         "hero": {
           "ctaLabel": "Alusta tasuta prooviga",
-          "subtitle": "Kaitse äriandmeid oma riistvara peal. <span class=\"sp-emphasis\">Ühtne hind masina kohta</span> - pole kasutajakaupa tasusid, pole üllatusarveid, pole teenusepakkujat, kes andmeid lukustaaks.",
-          "title": "Ühtne hind serveri kohta. Andmed jäävad sinu juures."
+          "subtitle": "Kaitse äriandmeid oma riistvara peal. <span class=\"sp-emphasis\">Hind ujuva litsentsi kohta</span> - pole kasutajakaupa tasusid, pole üllatusarveid, pole teenusepakkujat, kes andmeid lukustaaks.",
+          "title": "Hind ujuva litsentsi kohta. Andmed jäävad sinu juures."
         },
         "meta": {
-          "description": "Varundata ja taasta oma serverite süsteemid. Ühtne hind masina kohta. Pole kasutajakaupa tasusid, pole üllatusarveid. Andmed jäävad sinu kontrolli all.",
+          "description": "Varundata ja taasta oma serverite süsteemid. Hind ujuva litsentsi kohta, mitte kasutaja kohta. Pole üllatusarveid. Andmed jäävad sinu kontrolli all.",
           "keywords": "CEO, infrastruktuuri kulud, omahosting, andmekaitse, tarnija lukustus, prognoositav hinnakujundus, äritegevuse järjepidevus, VKE",
           "title": "CEO-dele: prognoositavad kulud, ilma sõltuvuseta Rediacc"
         },
@@ -1935,7 +1935,7 @@
         },
         "comparison": {
           "capabilityLabel": "Omadus",
-          "description": "Ettevõtete varundustööriistad küsivad tasu sokli, VM-i või TB alusel. Rediacc küsib tasu masinakaupa ja töötab sinu riistvaral.",
+          "description": "Ettevõtete varundustööriistad küsivad tasu sokli, VM-i või TB alusel. Rediacc küsib tasu ujuva litsentsi alusel ja töötab sinu riistvaral.",
           "features": [
             {
               "name": "Omahosting / ettevõttesisene",
@@ -1954,7 +1954,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Masinapõhine hinnakujundus (ilma isikupõhiseta)",
+              "name": "Ujuva litsentsi põhine hinnakujundus (ilma isikupõhiseta)",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {

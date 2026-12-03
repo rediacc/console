@@ -1765,7 +1765,7 @@
           "title": "Pakette neler var?"
         },
         "bottomCta": {
-          "description": "Makine başına tek sabit fiyat. Kişi başı ücret yok. Sürpriz yok. 14 günlük ücretsiz denemeyle başlayın.",
+          "description": "Kayan lisans başına fiyat. Kişi başı ücret yok. Sürpriz yok. 14 günlük ücretsiz denemeyle başlayın.",
           "primaryCta": "Fiyatlandırmayı Görün",
           "title": "Fiyatlandırmayı görün"
         },
@@ -1798,11 +1798,11 @@
         },
         "hero": {
           "ctaLabel": "Ücretsiz Başlayın",
-          "subtitle": "İşletme verilerinizi kendi donanımda koruyun. <span class=\"sp-emphasis\">Sunucu başına tek fiyat</span> — personel sayısına göre ücret yok, sürpriz fatura yok, satıcıya bağımlılık yok.",
-          "title": "Sunucu başına tek sabit fiyat. Verileriniz sizde."
+          "subtitle": "İşletme verilerinizi kendi donanımda koruyun. <span class=\"sp-emphasis\">Kayan lisans başına fiyat</span> — personel sayısına göre ücret yok, sürpriz fatura yok, satıcıya bağımlılık yok.",
+          "title": "Kayan lisans başına fiyat. Verileriniz sizde."
         },
         "meta": {
-          "description": "Kendi sunucularda yedek ve kurtarma. Makine başına tek fiyat. Kişi başı ücret yok. Sürpriz bulut faturaları yok. Veriler sizde kalır.",
+          "description": "Kendi sunucularda yedek ve kurtarma. Fiyat kayan lisans başınadır, kişi başına değil. Sürpriz bulut faturaları yok. Veriler sizde kalır.",
           "keywords": "CEO, altyapı maliyetleri, kendi barındırma, veri koruma, satıcı bağımlılığı, öngörülebilir fiyatlandırma, iş sürekliliği, KOBİ",
           "title": "CEO'lar İçin - Sabit Fiyat, Satıcı Bağımsızlığı | Rediacc"
         },
@@ -1928,7 +1928,7 @@
         },
         "comparison": {
           "capabilityLabel": "Özellik",
-          "description": "Kurumsal araçlar soket başı, VM başı, TB başı ücret alır. Rediacc? Makine başı. Kendi donanımında çalış.",
+          "description": "Kurumsal araçlar soket başı, VM başı, TB başı ücret alır. Rediacc? Kayan lisans başı. Kendi donanımında çalış.",
           "features": [
             {
               "name": "Kendi barındırma / yerinde",
@@ -1947,7 +1947,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Makine başı fiyatlandırma (koltuk başı yok)",
+              "name": "Kayan lisans başı fiyatlandırma (koltuk başı yok)",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {

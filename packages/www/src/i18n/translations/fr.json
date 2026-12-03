@@ -1781,7 +1781,7 @@
           "title": "Ce que vous obtenez vraiment."
         },
         "bottomCta": {
-          "description": "Un tarif unique par machine. Zéro frais par utilisateur. Zéro surprise. Essayez gratuitement pendant 14 jours.",
+          "description": "Un tarif par licence flottante. Zéro frais par utilisateur. Zéro surprise. Essayez gratuitement pendant 14 jours.",
           "primaryCta": "Voir les tarifs",
           "title": "Voir les tarifs"
         },
@@ -1814,11 +1814,11 @@
         },
         "hero": {
           "ctaLabel": "Commencer l'essai gratuit",
-          "subtitle": "Protégez vos données sur votre propre matériel. <span class=\"sp-emphasis\">Un tarif unique par machine</span>. Zéro frais par siège, zéro facture surprise, zéro fournisseur qui vous tient.",
-          "title": "Un prix fixe par serveur. Vos données restent vôtres."
+          "subtitle": "Protégez vos données sur votre propre matériel. <span class=\"sp-emphasis\">Un tarif par licence flottante</span>. Zéro frais par siège, zéro facture surprise, zéro fournisseur qui vous tient.",
+          "title": "Un tarif par licence flottante. Vos données restent vôtres."
         },
         "meta": {
-          "description": "Sauvegardez vos systèmes sur vos serveurs. Un tarif unique par machine. Zéro frais par siège, zéro facture surprise. Vos données restent vôtres.",
+          "description": "Sauvegardez vos systèmes sur vos serveurs. Un tarif par licence flottante, pas par siège. Zéro facture surprise. Vos données restent vôtres.",
           "keywords": "PDG, coûts d'infrastructure, auto-hébergé, protection des données, verrouillage fournisseur, tarification prévisible, continuité d'activité, PME",
           "title": "Pour les PDG - Tarifs Prévisibles, Zéro Dépendance | Rediacc"
         },
@@ -1944,7 +1944,7 @@
         },
         "comparison": {
           "capabilityLabel": "Capacité",
-          "description": "Les outils de sauvegarde facturent par socket, par VM ou par To. Rediacc: par machine, sur votre matériel.",
+          "description": "Les outils de sauvegarde facturent par socket, par VM ou par To. Rediacc : par licence flottante, sur votre matériel.",
           "features": [
             {
               "name": "Auto-hébergé / sur site",
@@ -1963,7 +1963,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Tarification par machine (pas par siège)",
+              "name": "Tarification par licence flottante (pas par siège)",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {

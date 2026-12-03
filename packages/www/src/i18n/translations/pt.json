@@ -1778,7 +1778,7 @@
           "title": "O que você realmente leva."
         },
         "bottomCta": {
-          "description": "Um preço fixo por máquina. Sem taxas por utilizador. Sem surpresas. Comece com 14 dias de teste gratuito.",
+          "description": "Preço por licença flutuante. Sem taxas por utilizador. Sem surpresas. Comece com 14 dias de teste gratuito.",
           "primaryCta": "Ver Preços",
           "title": "Ver os preços"
         },
@@ -1811,11 +1811,11 @@
         },
         "hero": {
           "ctaLabel": "Teste grátis",
-          "subtitle": "Proteja os dados do seu negócio em hardware que você controla. <span class=\"sp-emphasis\">Preço único por máquina</span>. Sem custos por utilizador, sem surpresas nas contas, sem fornecedores como intermediários.",
-          "title": "Preço único por servidor. Os dados ficam com você."
+          "subtitle": "Proteja os dados do seu negócio em hardware que você controla. <span class=\"sp-emphasis\">Preço por licença flutuante</span>. Sem custos por utilizador, sem surpresas nas contas, sem fornecedores como intermediários.",
+          "title": "Preço por licença flutuante. Os dados ficam com você."
         },
         "meta": {
-          "description": "Proteja seus dados em servidores seus. Preço único por máquina. Sem custos por utilizador. Sem surpresas nas contas. O controlo fica com você.",
+          "description": "Proteja seus dados em servidores seus. Preço por licença flutuante, não por lugar. Sem surpresas nas contas. O controlo fica com você.",
           "keywords": "CEO, custos de infraestrutura, self-hosted, proteção de dados, dependência de fornecedor, preços previsíveis, continuidade de negócio, PME",
           "title": "Para CEOs - Custos Previsíveis, Sem Amarras | Rediacc"
         },
@@ -1941,7 +1941,7 @@
         },
         "comparison": {
           "capabilityLabel": "Capacidade",
-          "description": "Ferramentas de backup tradicionais cobram por socket, por VM ou por TB. Rediacc cobra por máquina e roda no teu hardware.",
+          "description": "Ferramentas de backup tradicionais cobram por socket, por VM ou por TB. Rediacc cobra por licença flutuante e roda no teu hardware.",
           "features": [
             {
               "name": "Auto-hospedado / on-premises",
@@ -1960,7 +1960,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Preço por máquina (sem preço por lugar)",
+              "name": "Preço por licença flutuante (sem preço por lugar)",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {

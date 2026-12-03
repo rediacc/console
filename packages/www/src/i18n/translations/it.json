@@ -1783,7 +1783,7 @@
           "title": "Cosa ottieni davvero"
         },
         "bottomCta": {
-          "description": "Un prezzo fisso per macchina. Zero tariffe per posto. Zero sorprese. Inizia con una prova gratuita di 14 giorni.",
+          "description": "Un prezzo per licenza Floating. Zero tariffe per posto. Zero sorprese. Inizia con una prova gratuita di 14 giorni.",
           "primaryCta": "Scopri i prezzi",
           "title": "Scopri i prezzi"
         },
@@ -1816,11 +1816,11 @@
         },
         "hero": {
           "ctaLabel": "Prova gratis",
-          "subtitle": "I dati aziendali rimangono sul tuo hardware. <span class=\"sp-emphasis\">Prezzo fisso per macchina</span>: zero tariffe per dipendente, zero sorprese cloud, nessun fornitore che tiene i dati in ostaggio.",
-          "title": "Un prezzo per server. I dati rimangono tuoi."
+          "subtitle": "I dati aziendali rimangono sul tuo hardware. <span class=\"sp-emphasis\">Prezzo per licenza Floating</span>: zero tariffe per dipendente, zero sorprese cloud, nessun fornitore che tiene i dati in ostaggio.",
+          "title": "Un prezzo per licenza Floating. I dati rimangono tuoi."
         },
         "meta": {
-          "description": "Backup e ripristino sui tuoi server. Prezzo fisso per macchina. Niente tariffe per dipendente, niente sorprese in bolletta, i dati rimangono tuoi.",
+          "description": "Backup e ripristino sui tuoi server. Prezzo per licenza Floating, non per posto. Niente sorprese in bolletta, i dati rimangono tuoi.",
           "keywords": "CEO, costi infrastruttura, self-hosted, protezione dati, vendor lock-in, prezzi prevedibili, continuità operativa, PMI",
           "title": "Per CEO - Costi prevedibili, zero lock-in | Rediacc"
         },
@@ -1946,7 +1946,7 @@
         },
         "comparison": {
           "capabilityLabel": "Funzionalità",
-          "description": "I tool di backup enterprise? Per socket, per VM, per TB. Rediacc invece: una tariffa per macchina, su tuo hardware.",
+          "description": "I tool di backup enterprise? Per socket, per VM, per TB. Rediacc invece: una tariffa per licenza Floating, sul tuo hardware.",
           "features": [
             {
               "name": "Self-hosted / on-premises",
@@ -1965,7 +1965,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Prezzo per macchina (senza per-posto)",
+              "name": "Prezzo per licenza Floating (senza per-posto)",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {

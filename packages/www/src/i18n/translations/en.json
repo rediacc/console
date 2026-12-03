@@ -9664,7 +9664,7 @@
         },
         "comparison": {
           "title": "How Rediacc compares",
-          "description": "Enterprise backup tools charge per-socket, per-VM, or per-TB. Rediacc charges per machine, and runs on owned hardware.",
+          "description": "Enterprise backup tools charge per-socket, per-VM, or per-TB. Rediacc charges per floating license, and runs on owned hardware.",
           "capabilityLabel": "Capability",
           "features": [
             {
@@ -9684,7 +9684,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Per-machine pricing (no per-seat)",
+              "name": "Per-floating-license pricing (no per-seat)",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
@@ -9727,12 +9727,12 @@
       "forCeos": {
         "meta": {
           "title": "For CEOs - Predictable Costs, Zero Lock-In | Rediacc",
-          "description": "Back up and recover systems on owned servers. One flat price per machine. No per-seat fees. No surprise cloud bills. The data never leaves.",
+          "description": "Back up and recover systems on owned servers. Priced per floating license, not per seat. No surprise cloud bills. The data never leaves.",
           "keywords": "CEO, infrastructure costs, self-hosted, data protection, vendor lock-in, predictable pricing, business continuity, SMB"
         },
         "hero": {
-          "title": "One flat price per server. The data never leaves.",
-          "subtitle": "Protect business data on owned hardware. <span class=\"sp-emphasis\">One flat price per machine</span>. No per-seat fees, no surprise cloud bills, no vendor holding the data hostage.",
+          "title": "Priced per floating license. The data never leaves.",
+          "subtitle": "Protect business data on owned hardware. <span class=\"sp-emphasis\">Priced per floating license</span>. No per-seat fees, no surprise cloud bills, no vendor holding the data hostage.",
           "ctaLabel": "Start free trial"
         },
         "problem": {
@@ -9850,7 +9850,7 @@
         },
         "bottomCta": {
           "title": "See the pricing",
-          "description": "One flat price per machine. No per-seat fees. No surprises. Start with a 14-day free trial.",
+          "description": "Priced per floating license. No per-seat fees. No surprises. Start with a 14-day free trial.",
           "primaryCta": "See Pricing"
         }
       },

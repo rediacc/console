@@ -1774,7 +1774,7 @@
           "title": "実際に何が入ってるか"
         },
         "bottomCta": {
-          "description": "マシンあたり定額。ユーザー単価なし。隠れた費用もなし。14日間無料で始めましょう。",
+          "description": "Floatingライセンスあたりの料金。ユーザー単価なし。隠れた費用もなし。14日間無料で始めましょう。",
           "primaryCta": "料金を見る",
           "title": "料金を見る"
         },
@@ -1807,11 +1807,11 @@
         },
         "hero": {
           "ctaLabel": "無料トライアルを開始",
-          "subtitle": "ビジネスデータは自社サーバーで。<span class=\"sp-emphasis\">定額</span>だから成長してもコストは膨らまない。ベンダーロックインもなし。",
-          "title": "マシン単価で、定額。データは出ていかない。"
+          "subtitle": "ビジネスデータは自社サーバーで。<span class=\"sp-emphasis\">Floatingライセンス単価</span>だから成長してもコストは膨らまない。ベンダーロックインもなし。",
+          "title": "Floatingライセンス単価。データは出ていかない。"
         },
         "meta": {
-          "description": "自社サーバーでデータを守る。マシン単価は定額。ユーザー数で料金は増えない。突然のクラウド請求もなし。データは絶対あなたのもの。",
+          "description": "自社サーバーでデータを守る。料金はFloatingライセンス単位で、ユーザー数では増えない。突然のクラウド請求もなし。データは絶対あなたのもの。",
           "keywords": "CEO, インフラコスト, セルフホスト, データ保護, ベンダーロックイン, 予測可能な価格設定, 事業継続性, SMB",
           "title": "CEO向け - 予測可能な価格、ロックインなし | Rediacc"
         },
@@ -1937,7 +1937,7 @@
         },
         "comparison": {
           "capabilityLabel": "機能",
-          "description": "エンタープライズバックアップツールはソケット単価、VM単価、TB単価。Rediaccはマシン単価で、自社ハードウェアで運用。",
+          "description": "エンタープライズバックアップツールはソケット単価、VM単価、TB単価。RediaccはFloatingライセンス単価で、自社ハードウェアで運用。",
           "features": [
             {
               "name": "セルフホスト/オンプレミス",
@@ -1956,7 +1956,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "マシン単価（シート単価なし）",
+              "name": "Floatingライセンス単価（シート単価なし）",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {

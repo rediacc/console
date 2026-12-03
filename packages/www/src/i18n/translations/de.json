@@ -1779,7 +1779,7 @@
           "title": "Das ist wirklich enthalten"
         },
         "bottomCta": {
-          "description": "Ein Festpreis pro Maschine. Keine Pro-Sitz-Gebühren. Keine Überraschungen. Testen Sie 14 Tage kostenlos.",
+          "description": "Abrechnung pro Floating-Lizenz. Keine Pro-Sitz-Gebühren. Keine Überraschungen. Testen Sie 14 Tage kostenlos.",
           "primaryCta": "Preise ansehen",
           "title": "Preise ansehen"
         },
@@ -1812,11 +1812,11 @@
         },
         "hero": {
           "ctaLabel": "Kostenlos testen",
-          "subtitle": "Schützen Sie Ihre Geschäftsdaten auf Hardware, die Ihnen gehört. <span class=\"sp-emphasis\">Ein fester Preis pro Maschine</span> – ohne Gebühren pro Benutzer, ohne überraschende Cloud-Rechnungen, ohne dass der Anbieter Ihre Daten als Geisel hält.",
-          "title": "Ein Pauschalpreis pro Server. Ihre Daten bleiben bei Ihnen."
+          "subtitle": "Schützen Sie Ihre Geschäftsdaten auf Hardware, die Ihnen gehört. <span class=\"sp-emphasis\">Abrechnung pro Floating-Lizenz</span> – ohne Gebühren pro Benutzer, ohne überraschende Cloud-Rechnungen, ohne dass der Anbieter Ihre Daten als Geisel hält.",
+          "title": "Abrechnung pro Floating-Lizenz. Ihre Daten bleiben bei Ihnen."
         },
         "meta": {
-          "description": "Sichern Sie Ihre Systeme auf Ihren Servern. Ein Preis pro Maschine. Keine Platzgebühren. Keine Cloud-Überraschungen. Die Daten bleiben lokal.",
+          "description": "Sichern Sie Ihre Systeme auf Ihren Servern. Abgerechnet wird pro Floating-Lizenz, nicht pro Platz. Keine Cloud-Überraschungen. Die Daten bleiben lokal.",
           "keywords": "CEO, Infrastrukturkosten, Self-Hosted, Datenschutz, Vendor Lock-in, planbare Preise, Geschäftskontinuität, KMU",
           "title": "Für CEOs - Planbare Kosten, kein Lock-in | Rediacc"
         },
@@ -1942,7 +1942,7 @@
         },
         "comparison": {
           "capabilityLabel": "Fähigkeit",
-          "description": "Enterprise-Backup-Tools berechnen pro Socket, pro VM oder pro TB. Rediacc rechnet pro Maschine ab — auf Ihrer Hardware.",
+          "description": "Enterprise-Backup-Tools berechnen pro Socket, pro VM oder pro TB. Rediacc rechnet pro Floating-Lizenz ab – auf Ihrer Hardware.",
           "features": [
             {
               "name": "Self-Hosted / On-Premises",
@@ -1961,7 +1961,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Pro-Maschine-Preise (kein Pro-Sitz)",
+              "name": "Preis pro Floating-Lizenz (kein Pro-Sitz)",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {

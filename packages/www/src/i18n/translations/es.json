@@ -1779,7 +1779,7 @@
           "title": "Esto es lo que consigues."
         },
         "bottomCta": {
-          "description": "Precio único por máquina. Sin tarifas por usuario. Sin sorpresas. Prueba gratis 14 días.",
+          "description": "Precio por licencia flotante. Sin tarifas por usuario. Sin sorpresas. Prueba gratis 14 días.",
           "primaryCta": "Ver precios",
           "title": "Ver precios"
         },
@@ -1812,11 +1812,11 @@
         },
         "hero": {
           "ctaLabel": "Prueba gratis",
-          "subtitle": "Protege los datos de tu empresa en hardware que controlas. <span class=\"sp-emphasis\">Un único precio por máquina</span>: sin tarifas por usuario, sin facturas sorpresa, sin que ningún proveedor retenga tus datos.",
-          "title": "Un precio fijo. Tus datos bajo tu control."
+          "subtitle": "Protege los datos de tu empresa en hardware que controlas. <span class=\"sp-emphasis\">Un precio por licencia flotante</span>: sin tarifas por usuario, sin facturas sorpresa, sin que ningún proveedor retenga tus datos.",
+          "title": "Un precio por licencia flotante. Tus datos bajo tu control."
         },
         "meta": {
-          "description": "Respalda y recupera sistemas en servidores propios. Un único precio por máquina. Sin tarifas por usuario, sin facturas sorpresa. Tus datos son tuyos.",
+          "description": "Respalda y recupera sistemas en servidores propios. Un precio por licencia flotante, no por usuario. Sin facturas sorpresa. Tus datos son tuyos.",
           "keywords": "CEO, costes de infraestructura, autoalojado, protección de datos, dependencia de proveedores, precios predecibles, continuidad del negocio, PYME",
           "title": "Para CEOs: Costes Fijos, Sin Ataduras | Rediacc"
         },
@@ -1942,7 +1942,7 @@
         },
         "comparison": {
           "capabilityLabel": "Capacidad",
-          "description": "Backup empresarial: cobra por socket, VM, TB. Rediacc: cobra por máquina y corre en tu hardware.",
+          "description": "Backup empresarial: cobra por socket, VM, TB. Rediacc: cobra por licencia flotante y corre en tu hardware.",
           "features": [
             {
               "name": "Autoalojado / en las instalaciones",
@@ -1961,7 +1961,7 @@
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
-              "name": "Precio por máquina (sin cargos por usuario)",
+              "name": "Precio por licencia flotante (sin cargos por usuario)",
               "values": ["cross", "cross", "cross", "cross", "rediacc"]
             },
             {
