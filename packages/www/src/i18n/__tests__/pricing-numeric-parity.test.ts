@@ -10,6 +10,9 @@ const load = (file: string): any => JSON.parse(readFileSync(`${dir}${file}`, 'ut
 const numbers = (text: string): string[] =>
   (text.replace(/(?<=\d)[,.  ](?=\d{3}\b)/g, '').match(/\d+(?:[.,]\d+)?/g) ?? []).sort();
 
+const trialAnswers = (items: Array<{ answer: string }>): string[] =>
+  items.map((item) => item.answer).filter((answer) => numbers(answer).includes('14'));
+
 const en = load('en.json').pages.pricing;
 const locales = readdirSync(dir).filter((f) => /^[a-z]{2}\.json$/.test(f) && f !== 'en.json');
 
@@ -38,7 +41,15 @@ describe('pricing numeric facts match English', () => {
     expect(drift).toEqual([]);
   });
 
-  it.each(locales)('%s keeps the 14-day trial length in the cancel answer', (file) => {
-    expect(numbers(load(file).pages.pricing.faq.items[5].answer)).toContain('14');
+  // The trial length sits in one FAQ answer. A locale may reorder its items, so the answer is found by content, never by position.
+  it.each(locales)('%s keeps the 14-day trial length in its FAQ', (file) => {
+    expect(trialAnswers(load(file).pages.pricing.faq.items)).toHaveLength(trialAnswers(en.faq.items).length);
+  });
+
+  it('the trial lookup ignores item order and finds nothing when no answer names 14', () => {
+    const items = en.faq.items;
+    expect([...trialAnswers([...items].reverse())].sort()).toEqual([...trialAnswers(items)].sort());
+    expect(trialAnswers([{ answer: 'no trial length here' }])).toEqual([]);
+    expect(trialAnswers(items).length).toBeGreaterThan(0);
   });
 });
