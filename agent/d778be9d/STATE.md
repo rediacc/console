@@ -1,27 +1,35 @@
-## SESSION d778be9d 2026-12-03T17:21:14Z
+## SESSION d778be9d 2026-12-03T19:08:15Z
 
 # STATE d778be9d
 
-PAUSED 2026-12-03T17:20Z for an operator reboot (/pause high). Resume effort: high (`worklist.py --queue-set d778be9d effort=high`; the effort note in QUEUE.md says smart-until-landing, the operator order #86ad1443 is back to high once the batch lands). No crons were scheduled. tmp.mount is MASKED (operator go 2026-12-03): after the reboot /tmp is on disk, so `findmnt /tmp` should print nothing.
+Effort high. /tmp is on disk (tmp.mount masked). VM fleet up. Batch landing (land-final18, pid 463708) still holds rediacc-land.lock in its narrow check; 12 more leases queue behind it via `bash .ci/cache/pause/d778be9d/land-final2.sh`.
 
 ## Big pieces
 
-- Batch landing of this session's finished leases (`./run.sh worktree land --batch-all --all --me d778be9d`), stopped cleanly before the reboot (no pick in progress, all three repos clean). Landed so far: about 13 leases; account gitlink committed at abd42b8db5 (account 5242eaf6).
-- Run-animations plan (RA8/RA9/RA12 then six AI tracks, #52db00d6 #4281a487) and the proof-tree plan (PT11 after the pinned vm:check #f30cab8c).
+- PLAN-box-lease-binding (approved ASKED:2026-12-03T18:50Z, conditional boxes ruling #a9c99a6d): wave 1 BB1 BB2 BB4 BB8 running.
+- PLAN-proof-tree: parallel lanes, lock, pin, PR-head exemption done in lease 241 (d5cb886f9b d18cbf91a9 faf128bb5e 8449659d7e 60c8b63beb), waiting to land; then a full cycle --targets vm,bench,hostinger (#bbbd4549 follow-ups).
+- PLAN-run-animations: RA-BASE and RA-AN-A..F landed; tracks RA-TA..TF next after RA12.
+- PLAN-email-templates: ET1 (layout) and ET2 (logo) landed in batch; ET3/ET4 next.
 
 ## Owed ticks
 
-- Every landed lease still needs its narrow check, ticks and collection: the batch prints them; rerun `--batch-all`, then `worklist.py --apply-ticks d778be9d --write`.
-- #86ad1443: effort back to high after the landing.
+- 5bb98cb6.1 review finding: fix 3e2243e0a4 in lease 239, mark fixed with the landed sha.
+- Lands still owed: leases 225 226 228 229 230 232 233 235 237 238 239 240 241 242 243 247 248 249; 231 held (U17 superseded), 259 held (memballoon, other session decides).
 
 ## Delegated
 
-- none live. Writers to start after the landing commits the account gitlink: #0d7815d2 (account review findings, SERVER and WEB writers; 7bd812fd.1 relay token binding is SECURITY), #c9827e2e (port held lease d778be9d-207, 12 commits, onto the live tip).
+- a4cb8e2a6b63ba883 #9e704513 BB1 binding reader (wl_boxaudit.py, wl_worktrees.py), accept per box line.
+- ace14868428b227c9 #3a5d0157 BB2 lease boxes record (worktree_lease.py, worktree.py).
+- a2a87901342eb485b #a03948ea BB4 landing judge (wl_boxjudge.py new, wl_models.py).
+- a8ef0cdc39c2e61c4 #6bfa3bf8 BB8 spawn refusal (wl_planconc.py, block_plan_concurrency.py), narrow run pending.
+- a7ac475d9fb6683ab #c87d73ec Fable writers-now survey and comparison (order #3363df7d), may edit .claude/commands/writers-now.md in a lease.
+- a934c5a520de93e5a #981b0580 build/test memory caps (run.sh, lease_weight.py, runner worker caps).
 
 ## Next action
 
-1. Restore effort high; check `./rdc.sh --config dev ops status` and `findmnt /tmp` after the reboot.
-2. `bash .ci/cache/pause/d778be9d/land-final2.sh > .ci/cache/pause/d778be9d/land-final8.log 2>&1` in the background; resolve each stopped pick (keep both sides, renumber migrations past the journal tail and fix their comments, commit a pick with no CHERRY_PICK_HEAD by hand with the original author and a `(cherry picked from commit <sha>)` line), rerun until FINAL-DONE with a green check.
-3. `worklist.py --apply-ticks d778be9d --write`; then rerun the six V3 test files (#b48cf8f8) and the B6 deploy_bench tests (#8dc10806) on the landed tree.
-4. Start the #0d7815d2 and #c9827e2e writers in leases; review finding 94e06f3d.1 (en-only orgSecurity2fa email keys, i18n gate red) and ed287699.1 (2FA reads the session org, route reads the requested org) join the SERVER writer.
-5. Land-tool defects #17ede5e7 (renumber leaves references; pick left without CHERRY_PICK_HEAD).
+1. When pid 463708 exits, rerun `bash .ci/cache/pause/d778be9d/land-final2.sh > .ci/cache/pause/d778be9d/land-final20.log 2>&1` (background); resolve stopped picks (keep both sides, regenerate generated files with gen-docs/gen:gates, renumber migrations); then mark 5bb98cb6.1 and the other Fixes-Review findings with landed shas.
+2. Land each finished writer's lease the same way; tick boxes with `--plan-tick ... --write --investigate present commit:<sha> plan:<plan>`.
+3. Fable survey: compare, staff writers from the merged startable clusters (memory ~3 GB each), commit its writers-now.md improvement.
+4. After lease 241 lands: `CF_BREAK_GLASS=1 ./run.sh worktree proof cycle --me d778be9d --targets vm,bench,hostinger --task 29d3123a`, run its tick lines, commit.
+5. Wave 2 of PLAN-box-lease-binding (BB3, BB5, BB7) after BB1/BB4 land.
+6. Report memballoon decision handling back to the other session when it answers (uds:/run/user/1000/cc-socks/1809862.sock); report C (memory caps) when 981b0580 lands.
