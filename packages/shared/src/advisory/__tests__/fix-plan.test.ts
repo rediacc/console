@@ -10,7 +10,7 @@ import {
 } from '../fix-plan.js';
 import { stepDigest } from '../step-digest.js';
 
-const STEP_VECTOR = '276f0962cb2871f1f4e221bb6956ae9b3ee73f67b63478bf0fd86b714d050fec';
+const STEP_VECTOR = 'a11170988aa70a8acd56358c7d4db7f71f72e2336b882dadcc1754c6354509ae';
 
 const plan: FixPlan = {
   advisoryId: 'RDC-2026-0001',
@@ -49,12 +49,30 @@ describe('fixPlanSchema and planHash', () => {
     expect(fixPlanSchema.safeParse({ ...plan, steps: [] }).success).toBe(false);
   });
 
-  it('a step digest is the shared stepDigest: SHA-256 of the binary canonical {pathKey, params, positionals}', async () => {
+  it('a step digest is the shared stepDigest: SHA-256 of the binary canonical {pathKey, params, positionals} with each value replaced by its value hash', async () => {
     const step = plan.steps[0] as FixPlan['steps'][number];
+    const sha = async (b: Uint8Array): Promise<string> =>
+      Array.from(
+        new Uint8Array(await crypto.subtle.digest('SHA-256', b as Uint8Array<ArrayBuffer>)),
+        (x) => x.toString(16).padStart(2, '0')
+      ).join('');
+    const domain = new TextEncoder().encode('rediacc-step-value-v1\0');
+    const valueHash = async (v: unknown): Promise<string> => {
+      const body = canonicalBytes(v);
+      const all = new Uint8Array(domain.length + body.length);
+      all.set(domain, 0);
+      all.set(body, domain.length);
+      return sha(all);
+    };
+    const hashed = async (r: Record<string, unknown> | undefined): Promise<Record<string, string>> => {
+      const out: Record<string, string> = {};
+      for (const [k, v] of Object.entries(r ?? {})) if (v !== undefined) out[k] = await valueHash(v);
+      return out;
+    };
     const bytes = canonicalBytes({
       pathKey: step.pathKey,
-      params: step.params,
-      positionals: step.positionals,
+      params: await hashed(step.params),
+      positionals: await hashed(step.positionals),
     });
     const d = await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>);
     const expected = Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
