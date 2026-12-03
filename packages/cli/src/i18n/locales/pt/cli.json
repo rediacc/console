@@ -4004,6 +4004,15 @@
       "confirmStale": "Esta confirmação já não corresponde à chamada. Chame a ferramenta de novo para que a pergunta seja feita outra vez.",
       "confirmByArgument": "Para continuar, pergunte ao utilizador e depois chame {{tool}} de novo com os mesmos argumentos e confirm definido como \"{{value}}\"."
     },
+    "approval": {
+      "needsTap": "Este comando precisa de uma aprovação por toque ({{reasons}}).",
+      "approveAt": "Aprove-o num segundo dispositivo: {{url}}",
+      "matchCode": "Código de correspondência: {{code}}",
+      "expired": "O pedido de aprovação expirou sem resposta.",
+      "declined": "Quem devia aprovar recusou este comando; não foi executado.",
+      "receiptRefused": "O recibo de aprovação não admite este comando ({{reason}}); não foi executado.",
+      "tapUnavailable": "\"rdc {{command}}\" precisa de uma aprovação por toque, e não foi possível abrir a sessão que a pediria, por isso nada foi executado: {{error}}\n\nRestabeleça o acesso (rdc auth login ou rdc vault status) e execute-o de novo."
+    },
     "authRequired": "Autenticação necessária. Execute: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend deve ser local ou ceph",

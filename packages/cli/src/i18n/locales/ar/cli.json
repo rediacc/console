@@ -4004,6 +4004,15 @@
       "confirmStale": "هذا التأكيد لم يعد يطابق الاستدعاء. استدعِ الأداة مرة أخرى ليُطلب منك التأكيد من جديد.",
       "confirmByArgument": "للمتابعة، اسأل المستخدم أولًا، ثم استدعِ {{tool}} مرة أخرى بالوسائط نفسها مع ضبط confirm على \"{{value}}\"."
     },
+    "approval": {
+      "needsTap": "هذا الأمر يتطلب موافقة بالنقر ({{reasons}}).",
+      "approveAt": "وافق عليه من جهاز ثانٍ: {{url}}",
+      "matchCode": "رمز المطابقة: {{code}}",
+      "expired": "انتهت صلاحية طلب الموافقة دون رد.",
+      "declined": "رفض المُوافِق هذا الأمر، ولم يتم تنفيذه.",
+      "receiptRefused": "إيصال الموافقة لا يسمح بهذا الأمر ({{reason}})، ولم يتم تنفيذه.",
+      "tapUnavailable": "الأمر \"rdc {{command}}\" يتطلب موافقة بالنقر، وتعذّر فتح الجلسة اللازمة لطلبها، لذا لم يتم تنفيذ شيء: {{error}}\n\nاستعد الوصول (rdc auth login أو rdc vault status) ثم شغّل الأمر مرة أخرى."
+    },
     "authRequired": "المصادقة مطلوبة. قم بتشغيل: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "يجب أن تكون قيمة --control-ds-backend إما local أو ceph",

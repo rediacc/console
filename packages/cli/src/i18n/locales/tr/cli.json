@@ -4004,6 +4004,15 @@
       "confirmStale": "Bu onay artık çağrıyla eşleşmiyor. Onayın yeniden sorulması için aracı tekrar çağırın.",
       "confirmByArgument": "Devam etmek için önce kullanıcıya sorun, ardından {{tool}} aracını aynı argümanlarla ve confirm değerini \"{{value}}\" yaparak yeniden çağırın."
     },
+    "approval": {
+      "needsTap": "Bu komut dokunarak onay gerektiriyor ({{reasons}}).",
+      "approveAt": "İkinci bir cihazdan onaylayın: {{url}}",
+      "matchCode": "Eşleşme kodu: {{code}}",
+      "expired": "Onay isteği yanıtsız kaldı ve süresi doldu.",
+      "declined": "Onaylayan kişi bu komutu reddetti; komut çalıştırılmadı.",
+      "receiptRefused": "Onay makbuzu bu komuta izin vermiyor ({{reason}}); komut çalıştırılmadı.",
+      "tapUnavailable": "\"rdc {{command}}\" dokunarak onay gerektiriyor, ancak onayı isteyecek oturum açılamadığı için hiçbir şey çalıştırılmadı: {{error}}\n\nErişimi geri yükleyin (rdc auth login veya rdc vault status) ve komutu yeniden çalıştırın."
+    },
     "authRequired": "Kimlik doğrulama gerekli. Çalıştırın: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend local veya ceph olmalıdır",

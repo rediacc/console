@@ -4004,6 +4004,15 @@
       "confirmStale": "この確認は呼び出しと一致しなくなりました。もう一度確認を求めるには、ツールを再度呼び出してください。",
       "confirmByArgument": "続行するには、ユーザーに確認したうえで、同じ引数のまま confirm を \"{{value}}\" にして {{tool}} を再度呼び出してください。"
     },
+    "approval": {
+      "needsTap": "このコマンドはタップによる承認が必要です ({{reasons}})。",
+      "approveAt": "別のデバイスで承認してください: {{url}}",
+      "matchCode": "照合コード: {{code}}",
+      "expired": "承認リクエストは応答がないまま期限切れになりました。",
+      "declined": "承認者がこのコマンドを拒否したため、実行されませんでした。",
+      "receiptRefused": "承認レシートがこのコマンドを許可していません ({{reason}})。実行されませんでした。",
+      "tapUnavailable": "\"rdc {{command}}\" にはタップによる承認が必要ですが、承認を要求するセッションを開けなかったため、何も実行されませんでした: {{error}}\n\nアクセスを回復して (rdc auth login または rdc vault status)、もう一度実行してください。"
+    },
     "authRequired": "認証が必要です。実行してください: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend には local または ceph を指定してください",

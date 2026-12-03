@@ -4004,6 +4004,15 @@
       "confirmStale": "See kinnitus ei vasta enam päringule. Kutsu tööriist uuesti välja, et kinnitust uuesti küsitaks.",
       "confirmByArgument": "Jätkamiseks küsi kasutajalt luba ja kutsu siis {{tool}} samade argumentidega uuesti välja, määrates confirm väärtuseks \"{{value}}\"."
     },
+    "approval": {
+      "needsTap": "See käsk vajab kinnitust puudutusega ({{reasons}}).",
+      "approveAt": "Kinnita see teises seadmes: {{url}}",
+      "matchCode": "Sobitamiskood: {{code}}",
+      "expired": "Kinnitustaotlus aegus vastuseta.",
+      "declined": "Kinnitaja lükkas selle käsu tagasi; seda ei käivitatud.",
+      "receiptRefused": "Kinnituskviitung ei luba seda käsku ({{reason}}); seda ei käivitatud.",
+      "tapUnavailable": "\"rdc {{command}}\" vajab kinnitust puudutusega, kuid seda küsivat seanssi ei õnnestunud avada, mistõttu ei käivitatud midagi: {{error}}\n\nTaasta ligipääs (rdc auth login või rdc vault status) ja käivita käsk uuesti."
+    },
     "authRequired": "Autentimine on nõutud. Käivita: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend peab olema local või ceph",

@@ -4004,6 +4004,15 @@
       "confirmStale": "Diese Bestätigung passt nicht mehr zum Aufruf. Rufen Sie das Tool erneut auf, um noch einmal gefragt zu werden.",
       "confirmByArgument": "Um fortzufahren, fragen Sie den Benutzer und rufen Sie {{tool}} dann mit denselben Argumenten und confirm auf \"{{value}}\" erneut auf."
     },
+    "approval": {
+      "needsTap": "Dieser Befehl braucht eine Freigabe per Tipp ({{reasons}}).",
+      "approveAt": "Geben Sie ihn auf einem zweiten Gerät frei: {{url}}",
+      "matchCode": "Abgleichcode: {{code}}",
+      "expired": "Die Freigabeanfrage ist unbeantwortet abgelaufen.",
+      "declined": "Die freigebende Person hat diesen Befehl abgelehnt; er wurde nicht ausgeführt.",
+      "receiptRefused": "Der Freigabebeleg erlaubt diesen Befehl nicht ({{reason}}); er wurde nicht ausgeführt.",
+      "tapUnavailable": "\"rdc {{command}}\" braucht eine Freigabe per Tipp, und die Sitzung, die sie anfordern würde, ließ sich nicht öffnen. Es wurde nichts ausgeführt: {{error}}\n\nStellen Sie den Zugriff wieder her (rdc auth login oder rdc vault status) und führen Sie den Befehl dann erneut aus."
+    },
     "authRequired": "Authentifizierung erforderlich. Ausführen: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend muss local oder ceph sein",

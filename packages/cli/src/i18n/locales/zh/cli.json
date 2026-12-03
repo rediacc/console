@@ -4004,6 +4004,15 @@
       "confirmStale": "此确认已与本次调用不符。请重新调用该工具，以便再次请求确认。",
       "confirmByArgument": "如需继续，请先征得用户同意，然后使用相同参数并将 confirm 设为 \"{{value}}\"，再次调用 {{tool}}。"
     },
+    "approval": {
+      "needsTap": "此命令需要点按批准（{{reasons}}）。",
+      "approveAt": "请在另一台设备上批准：{{url}}",
+      "matchCode": "匹配码：{{code}}",
+      "expired": "批准请求已过期，无人响应。",
+      "declined": "批准人拒绝了此命令，命令未执行。",
+      "receiptRefused": "批准回执不允许执行此命令（{{reason}}），命令未执行。",
+      "tapUnavailable": "“rdc {{command}}”需要点按批准，但无法打开用于发起批准的会话，因此未执行任何操作：{{error}}\n\n请先恢复访问（rdc auth login 或 rdc vault status），然后重新运行。"
+    },
     "authRequired": "需要身份验证。运行：rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend 必须是 local 或 ceph",

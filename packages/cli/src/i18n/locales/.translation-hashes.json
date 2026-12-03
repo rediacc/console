@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3589,
-    "sourceCommit": "6b89a6efb2f2792bebda676905d4bb4f428fe8a2"
+    "keyCount": 3596,
+    "sourceCommit": "d56a795f407050278e535b7ebb7381c3f2b0266d"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3094,6 +3094,13 @@
     "errors.agent.rotateRequiresTty": "f6e89ede",
     "errors.agent.showReveal": "def1cb5f",
     "errors.agent.showRevealRequiresTty": "36f0d7a0",
+    "errors.approval.approveAt": "794445c8",
+    "errors.approval.declined": "944f9d3a",
+    "errors.approval.expired": "b01542a2",
+    "errors.approval.matchCode": "fad8ebdc",
+    "errors.approval.needsTap": "ef46af25",
+    "errors.approval.receiptRefused": "8df752a7",
+    "errors.approval.tapUnavailable": "228ac8e6",
     "errors.authRequired": "ab713871",
     "errors.backupImage.allNeedsMachine": "13975548",
     "errors.backupImage.allWithRefs": "7ae8fcf6",

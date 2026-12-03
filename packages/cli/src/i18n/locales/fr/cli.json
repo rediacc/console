@@ -4004,6 +4004,15 @@
       "confirmStale": "Cette confirmation ne correspond plus à l'appel. Rappelez l'outil pour que la question soit reposée.",
       "confirmByArgument": "Pour continuer, demandez à l'utilisateur, puis rappelez {{tool}} avec les mêmes arguments et confirm défini sur \"{{value}}\"."
     },
+    "approval": {
+      "needsTap": "Cette commande nécessite une validation par appui ({{reasons}}).",
+      "approveAt": "Validez-la sur un second appareil : {{url}}",
+      "matchCode": "Code de correspondance : {{code}}",
+      "expired": "La demande de validation a expiré sans réponse.",
+      "declined": "La personne chargée de valider a refusé cette commande ; elle n'a pas été exécutée.",
+      "receiptRefused": "Le reçu de validation n'autorise pas cette commande ({{reason}}) ; elle n'a pas été exécutée.",
+      "tapUnavailable": "\"rdc {{command}}\" nécessite une validation par appui, et la session qui l'aurait demandée n'a pas pu être ouverte, donc rien n'a été exécuté : {{error}}\n\nRétablissez l'accès (rdc auth login ou rdc vault status), puis relancez la commande."
+    },
     "authRequired": "L'authentification est requise. Exécutez : rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend doit être local ou ceph",
