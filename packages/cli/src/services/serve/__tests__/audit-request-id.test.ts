@@ -137,8 +137,31 @@ describe('the audit events carry the command request id', () => {
     for (const event of events) expect(event.functionParams?.repository).toBeUndefined();
   });
 
+  // Review c43618c7.2: two runs through ONE executor, so a first run exists whose id the second could leak.
   it("control: a run under another id ships its own id, not the first run's", async () => {
-    const events = await run('repo delete', { yes: true }, { ref: 'shop' }, 'req-other', ok);
+    const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
+    const events: ExecutorAuditEvent[] = [];
+    executor = await bootContainerExecutor(store, fakeRenet(ok).executor, {
+      audit: (event) => {
+        events.push(event);
+        return Promise.resolve();
+      },
+    });
+    await executor.grantKey();
+    const post = async (requestId: string) => {
+      const response = await executor?.post({
+        pathKey: 'repo delete',
+        params: { yes: true },
+        positionals: { ref: 'shop' },
+        requestId,
+      });
+      await response?.text();
+    };
+    await post(REQUEST_ID);
+    const firstRun = events.splice(0);
+    await post('req-other');
+    expect(firstRun.length).toBeGreaterThanOrEqual(2);
+    for (const event of firstRun) expect(event.requestId).toBe(REQUEST_ID);
     expect(events.length).toBeGreaterThanOrEqual(2);
     for (const event of events) expect(event.requestId).toBe('req-other');
   });
