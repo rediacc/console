@@ -292,13 +292,8 @@ def control_fired():
         return len(scan_file(fire)) == 1 and not scan_file(quiet)
 
 
-def main(argv=None):
-    args = gate_args.parse(
-        "unsatisfiable_pid_wait.py",
-        sys.argv[1:] if argv is None else argv,
-        switches=("--selftest",),
-        valued=("--root",),
-    )
+def main(args):
+    """`args` is the shared parse of the command line (`--selftest`, `--root <dir>`)."""
     root = os.path.abspath(args.values.get("--root", ROOT))
     if "--selftest" in args.switches:
         return 0 if selftest() else 1
@@ -374,4 +369,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    ARGS = gate_args.parse(
+        "unsatisfiable_pid_wait.py", sys.argv[1:], switches=("--selftest",), valued=("--root",)
+    )
+    sys.exit(main(ARGS))
