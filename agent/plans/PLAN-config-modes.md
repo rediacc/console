@@ -17,6 +17,9 @@ Live-Proof: bench -- the account surface (migrations, the org-settings and isola
 - R3 (ASKED:2026-12-03T07:36Z): config names are ENCRYPTED: a sealed label under a CEK-derived key bound to (storeId, configId, teamId), with a blinded HMAC of the normalised name so the server enforces per-team uniqueness without reading names.
 - R4 (ASKED:2026-12-03T07:36Z): the v2 whole-CEK executor grant is removed FIRST, before any other step.
 - R5 (ASKED:2026-12-03T07:36Z): owner and admins change setting (1); setting (2) is owner-only with step-up; every change of either is audited.
+- R6 (ASKED:2026-12-03T07:54Z, answer "Re-encrypt it all"): history on isolation is re-encrypted into the team store, every retained version of a team config, so no history is lost; the old store's copies are purged at finish (I11). This replaces the former Open ruling 1.
+- R7 (ASKED:2026-12-03T07:54Z, answer "Keep one org authority"): the org SSH authority stays in the org store, sealed only to owners and admins, and passes keep being issued by team membership; no per-team authority is built. This replaces the former Open ruling 2.
+- R8 (ASKED:2026-12-03T09:36Z, answer "Admin-only", after consult a803156b2a8ca5f75): under team isolation the org-wide config is readable and writable by the owner and admins only, and its policy ceiling is copied into every team store so a team member's client enforces it without reading the org store. This settles the former Open ruling 3; boxes that cite Open ruling 3 read it as R8.
 - Supersedes: agent/plans/_done/PLAN-config-team-scoping.md section 4 recorded option (b), one config store per team, as "the path to take if a customer needs isolation" and ruled E1 (a), server-side enforcement only (:176-208). This plan implements (b) as an opt-in; (a) stays the default behaviour while isolation is off.
 
 ## Context (checked 2026-12-03 against the tree)
@@ -245,9 +248,10 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
 
 ## Open rulings
 
-1. History fate on isolation. DEFAULT: every retained version of a team config is re-encrypted into the team store (no history lost), then the old store's copies are purged at finish (I11), since they stay readable by every former org CEK holder while kept. Backups taken before the purge keep their copies for their own retention, as D7 states.
-2. Per-team or org SSH authority under isolation. DEFAULT: the org SSH authority stays in the org store, sealed only to owners and admins (Context 8), and passes keep being issued by team membership; a per-team authority would make every machine trust a new CA and is not built here.
+Former Open rulings 1 (history fate) and 2 (SSH authority) are recorded as R6 and R7 above. The number 3 is kept because boxes cite it.
+
 3. The org-level config (`teamId` NULL) under isolation. DEFAULT: it stays in the org store, readable and writable by every org member as ruled in E1b (a), and the ceremony's confirm text says it is not isolated.
+   Answered as R8 (ASKED:2026-12-03T09:36Z): option E, admin-only org config with the policy ceiling copied into each team store; the DEFAULT above is superseded.
 
 ## Risks
 

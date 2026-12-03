@@ -20,6 +20,7 @@ Live-Proof: bench -- the public pricing routes run on the account worker and the
 - R6. Lead capture: two separate unticked boxes, `email me this quote` and `share with one certified partner serving my region`; the partner is an independent controller and is named.
 - R7. Partners may sell below list; Rediacc's partner floor is unchanged (the offer builder's red below-cost warning stays); public quote leads become registered deals for the assigned partner, never conditioned on partner prices (VBER 2022/720 Art 4(a)).
 - R8. Calculator inputs are floating licences provisioning at the same time, logical CPUs of the largest machine, users, repositories, setups per month, eligibility answers and term; outputs carry the tier, the price state (free, startup discount, list, custom), the limits and the reasons ("Paid licence needed: machine has 48 CPUs (Professional ceiling 32)").
+- R9 (ASKED:2026-12-03T07:30Z, /ask): a partner lead shares the visitor's contact details (name and email) with the one named partner, with the visitor's explicit consent, replacing the earlier "company and domain only" wording of the lead payload (R6). Landed: account c820dc68 through commit 300ebf8f87 (`public-quote.service.ts`, `pdf/public-quote-pdf.ts`) and the consent wording, privacy policy and terms of 2026-12-04 through commit 81c98aa343. Open: the 12-locale pass for the new privacy and consent keys (worklist #590c9bb1). PLAN-pricing-partner-directory.md routes to the same lead and takes no separate ruling.
 
 ## Finding (verified 2026-11-27)
 

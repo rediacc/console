@@ -386,7 +386,7 @@ Promoted: 1 of 159 plans done, 1954 of 2746 boxes done (71%).
 
 <!-- queue:generated:begin -->
 1. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (4 of 17 boxes ticked), dep-blocked
+2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (4 of 19 boxes ticked), dep-blocked
 3. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
 4. agent/plans/PLAN-console-private.md -- P1, proposed, not started
 5. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
