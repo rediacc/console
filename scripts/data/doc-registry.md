@@ -1184,7 +1184,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/breakpoint/.breakpoint-drift-accept | 1 | prose only (no live entry) |
 | .ci/config/account-bounded-lists.json | 54 | JSON value |
 | .ci/config/actions-vars.json | 1 | JSON value |
-| .ci/config/bws-pr-path.json | 204 | JSON value |
+| .ci/config/bws-pr-path.json | 240 | JSON value |
 | .ci/config/bws-step-scoped.json | 5 | JSON value |
 | .ci/config/config-parity-allowlist.json | 12 | JSON value |
 | .ci/config/destructive-migrations-baseline.json | 40 | JSON value |
@@ -1298,9 +1298,9 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/security | 10 | .py 10 |
 | .ci/rediacc_ci/setup | 16 | .py 16 |
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
-| .ci/rediacc_ci/testrun | 16 | .py 16 |
+| .ci/rediacc_ci/testrun | 17 | .py 17 |
 | .ci/rediacc_ci/testrun/onprem_suites | 9 | .py 9 |
-| .ci/rediacc_ci/tests | 727 | .py 727 |
+| .ci/rediacc_ci/tests | 728 | .py 728 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
 | .ci/rediacc_ci/tests/fixtures/api_smoke_stub | 1 | .py 1 |
