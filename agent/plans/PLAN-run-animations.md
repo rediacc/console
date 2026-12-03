@@ -102,10 +102,12 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
   (corrected 2026-12-03, R3) Superseded by the family track boxes RA-TA to RA-TF (D8); this box is closed by them, not worked on its own.
   (corrected 2026-12-03, measured by the RA10 writer) The `npx vitest run --root private/account/web <path>` form fails from the console root (jsdom resolves only under private/account/web/node_modules); the accept runs as `cd private/account/web && npx vitest run <path>`.
 - [ ] RA12 [writer] `StepList.tsx` (seven states, aria-live announcer) replaces StepTimeline in RunBlock, JobDetail, CommandPage, CommandRow, SessionRunsPanel and useJobStream, and StepTimeline.tsx with its test is deleted; tests first: the announcer emits one throttled message per transition; control: `grep -rn StepTimeline private/account/web/src` prints nothing. Accept: `npx vitest run --root private/account/web src/components/console src/components/ai` rc 0.
-  Depends on: RA10, RA11.
+  Depends on: RA10.
   (corrected 2026-12-03, measured by the RA10 writer) The `npx vitest run --root private/account/web <path>` form fails from the console root (jsdom resolves only under private/account/web/node_modules); the accept runs as `cd private/account/web && npx vitest run <path>`.
+  (corrected 2026-12-03, R3) RA11 is superseded, so RA12 also owns the D6 host: `animations/RunAnimation.tsx` choosing the family component by `spec.family` with the destructive modifier, and the shared parts (machine box, repo card, progress bar, one-line result) the tracks render with; the tracks own only their family components.
+
 - [ ] RA13 [writer] English keys in en/console.json for the families, step states, step ids, data labels and end states. Accept: `npm run check:ci-i18n-completeness` rc 0 for the account-web English keys.
-  Depends on: RA11, RA12.
+  Depends on: RA12, RA-TA, RA-TB, RA-TC, RA-TD, RA-TE, RA-TF.
 - [ ] RA14 [writer] The new keys translated into the 12 other locales per docs/i18n/CONVENTIONS.md by Sonnet writers. Accept: `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-i18n-placeholders` rc 0.
   Depends on: RA13.
 - [ ] RA15 [writer] e2e 27-04 rewritten with routed NDJSON from a real captured stream: fork draws the cow-clone frame then a done StepList, push a progress bar with real bytes, a failed push the left-behind frame, a cancel the cancelled frame, and `reducedMotion: 'reduce'` a static frame. Accept: `./run.sh account test e2e --grep 27-04` rc 0.
