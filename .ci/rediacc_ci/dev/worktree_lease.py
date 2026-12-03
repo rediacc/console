@@ -1305,8 +1305,10 @@ def _box_text(root, plan, sig):
         for line in lines[index + 1 :]:
             if not line.startswith((" ", "\t")) or not line.strip():
                 break
-            if line.strip().startswith(("(ticked)", "- [")):
+            if line.strip().startswith("- ["):
                 break
+            if line.strip().startswith("(ticked)"):
+                continue
             text.append(line)
         return "\n".join(text)
     return None

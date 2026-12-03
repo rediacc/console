@@ -1397,3 +1397,99 @@ def test_apply_ticks_failing_without_a_refused_row_still_fails(tmp_path):
         tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
     )
     assert rc == 1
+
+
+# ---- review findings a59c4610.1 .2 and d1b606f5.1 .2 ----
+
+
+def test_a_submodule_pick_regenerates_in_the_submodule(repo, account, monkeypatch):
+    """a59c4610.1: the generator of a pick conflicted in a submodule runs in that submodule, never in the console root."""
+    sh(account, "switch", "-q", "-c", "lease-schema", "live")
+    _write(account, "src/db/schema.ts", "export const users = 2;\n")
+    sh(account, "commit", "-q", "-m", "feat: schema lease", "--", "src/db/schema.ts")
+    sha = sh(account, "rev-parse", "HEAD")
+    sh(account, "switch", "-q", "live")
+    _write(account, "src/db/schema.ts", "export const users = 3;\n")
+    sh(account, "commit", "-q", "-m", "chore: schema head", "--", "src/db/schema.ts")
+    picked = subprocess.run(
+        ["git", "cherry-pick", "-x", sha], cwd=str(account), capture_output=True, check=False
+    )
+    assert picked.returncode != 0
+    marker = (
+        sys.executable,
+        "-c",
+        "import pathlib;pathlib.Path('regenerated.marker').write_text('x')",
+    )
+    ctx = run.Context(repo, gen_cmd=marker)
+    monkeypatch.setattr(
+        run,
+        "_classify",
+        lambda *_args: (
+            [("src/db/schema.ts", b"export const users = 3;\n", "doc-regions", "resolver")],
+            [],
+        ),
+    )
+    lines: list[str] = []
+    got = run.resolve_pick(account, ACCOUNT, run.Runner(lines.append), ctx, lines.append)
+    assert got == ["src/db/schema.ts"], lines
+    assert (account / "regenerated.marker").exists(), "the generator ran in the submodule"
+    assert not (repo / "regenerated.marker").exists(), "and not in the console root"
+
+
+def test_stages_raises_when_git_cannot_list_them(tmp_path):
+    """a59c4610.2: a failed `git ls-files -u` is an error, not three absent stages."""
+    with pytest.raises(run.StageReadError):
+        run._stages(tmp_path, "x")
+
+
+def test_control_stages_of_a_clean_path_are_all_absent(repo):
+    assert run._stages(repo, "code.txt") == (None, None, None)
+
+
+def test_a_failed_blob_read_stops_the_pick_instead_of_reading_an_absent_stage(repo, monkeypatch):
+    """a59c4610.2: a failed `git cat-file` leaves the conflict unsettled and the pick in progress."""
+    sha = lease_commit(repo, {"code.txt": "lease\n"}, "feat: code")
+    live_commit(repo, {"code.txt": "head\n"}, "chore: code head")
+    real = subprocess.run
+
+    def flaky(argv, *a, **k):
+        if list(argv)[:3] == ["git", "cat-file", "blob"]:
+            return subprocess.CompletedProcess(argv, 128, b"", b"fatal: bad object")
+        return real(argv, *a, **k)
+
+    monkeypatch.setattr(run.subprocess, "run", flaky)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 1
+    assert any("could not be read" in line for line in lines), lines
+    assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
+
+
+def test_apply_ticks_failing_with_its_own_code_after_other_rows_still_fails(tmp_path):
+    """d1b606f5.1: rc 2 is never the verb's refusal exit, so refused rows of other leases do not mask it."""
+    fake_apply_ticks(tmp_path, OTHER_ROW, 2)
+    lines: list[str] = []
+    rc = run.after_picks(
+        tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
+    )
+    assert rc == 1, lines
+    assert any(line.startswith("step apply-ticks rc=2") for line in lines), lines
+
+
+def test_apply_ticks_without_its_summary_line_still_fails(tmp_path):
+    """d1b606f5.1: rc 1 with a refused row but no closing summary is a crash, not a refusal."""
+    fake_apply_ticks(tmp_path, OTHER_ROW, 1)
+    lines: list[str] = []
+    rc = run.after_picks(
+        tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
+    )
+    assert rc == 1, lines
+
+
+def test_a_land_check_with_a_placeholder_is_named_and_skipped():
+    """d1b606f5.2: a `Land-Check: <cmd>` trailer is skipped like an Accept command with a placeholder."""
+    lines: list[str] = []
+    found = run.check_commands(
+        ["feat: x\n\nLand-Check: ls <id>\nLand-Check: true\n"], lambda *_a: None, lines.append
+    )
+    assert found == ["true"]
+    assert any("placeholder" in line and "ls <id>" in line for line in lines), lines

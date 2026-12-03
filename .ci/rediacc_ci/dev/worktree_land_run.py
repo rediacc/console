@@ -56,6 +56,7 @@ REFUSED_ROW_RE = re.compile(r"^\s*REFUSED\s+.*?\(agent ([^)\s]+)\)", re.MULTILIN
 PLAN_BOX_RE = re.compile(r"^Plan-Box:\s*(\S+?\.md)#([0-9a-f]{8})\b", re.MULTILINE)
 LAND_CHECK_RE = re.compile(r"^Land-Check:\s*(.+?)\s*$", re.MULTILINE)
 # Risk 4: only a backticked command followed by `rc 0` is taken from a box.
+APPLY_TICKS_SUMMARY_RE = re.compile(r"^apply-ticks: \d+ row\(s\)", re.MULTILINE)
 ACCEPT_RE = re.compile(r"`([^`]+)`\s+rc 0\b")
 PLACEHOLDER_RE = re.compile(r"<[A-Za-z][\w-]*>")
 
@@ -305,14 +306,24 @@ def registry_generators(live):
     return found
 
 
+class StageReadError(RuntimeError):
+    """A git read of the index stages failed, so an absent stage cannot be told from an unreadable one."""
+
+
 def _stages(cwd, path):
-    """`(base, ours, theirs)` bytes of a conflicted path from the index stages 1, 2 and 3; None for an absent stage."""
-    listed = subprocess.run(
+    """`(base, ours, theirs)` bytes of a conflicted path from the index stages 1, 2 and 3; None for an absent stage. Raises `StageReadError` when git cannot list the stages or read one of them (a failed read is never an absent stage)."""
+    done = subprocess.run(
         ["git", "ls-files", "-u", "-z", "--", path],
         cwd=str(cwd),
         capture_output=True,
         check=False,
-    ).stdout
+    )
+    if done.returncode:
+        raise StageReadError(
+            "git ls-files -u rc=%d: %s"
+            % (done.returncode, done.stderr.decode(errors="replace").strip()[-TAIL:])
+        )
+    listed = done.stdout
     blobs: dict[int, bytes | None] = {1: None, 2: None, 3: None}
     for entry in listed.split(b"\0"):
         meta, _tab, _name = entry.partition(b"\t")
@@ -325,7 +336,16 @@ def _stages(cwd, path):
             capture_output=True,
             check=False,
         )
-        blobs[int(fields[2])] = blob.stdout if blob.returncode == 0 else None
+        if blob.returncode:
+            raise StageReadError(
+                "git cat-file blob %s rc=%d: %s"
+                % (
+                    fields[1].decode(),
+                    blob.returncode,
+                    blob.stderr.decode(errors="replace").strip()[-TAIL:],
+                )
+            )
+        blobs[int(fields[2])] = blob.stdout
     return blobs[1], blobs[2], blobs[3]
 
 
@@ -341,7 +361,11 @@ def _classify(cwd, key, paths, ctx, emit):
                 continue
             except ValueError:
                 pass
-        base, ours, theirs = _stages(cwd, p)
+        try:
+            base, ours, theirs = _stages(cwd, p)
+        except StageReadError as exc:
+            unsettled.append("%s: the index stages could not be read (%s)" % (p, exc))
+            continue
         result = lr.resolve(table, key, p, base, ours, theirs)
         if isinstance(result, lr.Stop):
             unsettled.append(result.reason)
@@ -413,7 +437,7 @@ def resolve_pick(cwd, key, run, ctx, emit):
             return False
         if again and again not in regen:
             regen.append(again)
-    if not _regenerate(ctx.live, run, ctx, regen, paths, emit):
+    if not _regenerate(cwd, run, ctx, regen, paths, emit):
         return False
     adds = [p for p, content, _again, _how in settled if content is not None]
     outputs = [
@@ -662,6 +686,10 @@ def _apply_ticks(live, me, agent, run):
         run.emit(line)
     refused = REFUSED_ROW_RE.findall(done.stdout or "")
     if not done.returncode or not agent or not refused:
+        run.step("apply-ticks", done.returncode)
+        return
+    if done.returncode != 1 or not APPLY_TICKS_SUMMARY_RE.search(done.stdout or ""):
+        # The verb's refusal exit is 1 and it prints its summary line last; anything else is a failure of its own, whatever rows were printed before it.
         run.step("apply-ticks", done.returncode)
         return
     mine = [a for a in refused if a == agent[-len(a) :] and a != "?"]
@@ -927,7 +955,9 @@ def check_commands(messages, box_text, emit):
                 found.append(command)
     for message in messages:
         for command in LAND_CHECK_RE.findall(message):
-            if command not in found:
+            if PLACEHOLDER_RE.search(command):
+                emit("note: skipped the Land-Check command with a placeholder: %s" % command)
+            elif command not in found:
                 found.append(command)
     return found
 

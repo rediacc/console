@@ -4019,3 +4019,30 @@ def test_make_lease_control_a_landing_cut_is_not_judged(monkeypatch):
     )
     assert lease.make_lease("/root", tree=lease.TREE_LANDING) == "/tmp/x"
     assert not called
+
+
+# ---- review finding d1b606f5.3: _box_text keeps the lines after a tick record ----
+
+
+def test_box_text_skips_tick_records_but_keeps_the_lines_after_them(monkeypatch):
+    plan = (
+        "- [ ] box\n  Accept: `one` rc 0\n    (ticked) 2026 by x: note\n"
+        "  more: `two` rc 0\n- [ ] next box\n"
+    )
+
+    class Planbox:
+        @staticmethod
+        def resolve_plan(_root, _name):
+            return ("PLAN-x.md", plan)
+
+    class Planrec:
+        @staticmethod
+        def open_boxes(_text):
+            return [(0, "- [ ] box", "box", "abcd1234")]
+
+    modules = {"wl_planbox": Planbox, "wl_planrec": Planrec}
+    monkeypatch.setattr(lease, "_hook_module", lambda name: modules[name])
+    text = lease._box_text("/nowhere", "PLAN-x.md", "abcd1234")
+    assert "`two` rc 0" in text
+    assert "(ticked)" not in text
+    assert "next box" not in text
