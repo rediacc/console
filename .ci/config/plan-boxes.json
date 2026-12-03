@@ -2433,10 +2433,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 11,
+      "open": 3,
+      "done": 12,
       "open_sigs": [
-        "5bbcdbfd",
         "c0384c17",
         "ce78dbac",
         "f84846f5"
@@ -2447,6 +2446,7 @@
         "2e0d5e53",
         "2f8c4eb7",
         "53d008ba",
+        "5bbcdbfd",
         "84fee079",
         "be03e91a",
         "be49eaf4",
@@ -2969,8 +2969,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 42,
-      "done": 8,
+      "open": 40,
+      "done": 10,
       "open_sigs": [
         "08e91b2d",
         "0a33e7e4",
@@ -2987,12 +2987,10 @@
         "3f6b6a2c",
         "4c1a23fe",
         "51aa0a83",
-        "5e44b118",
         "5eef403b",
         "7634c733",
         "7fedb7f5",
         "86f7f0fb",
-        "87102f38",
         "8c7f7b61",
         "8f98dc71",
         "9d975757",
@@ -3018,9 +3016,11 @@
       "done_sigs": [
         "0daa322c",
         "5b2f2f3b",
+        "5e44b118",
         "6893e9dd",
         "6de900a3",
         "789fafd2",
+        "87102f38",
         "afc2e346",
         "b260d1da",
         "eb29af03"
@@ -4512,12 +4512,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 6,
+      "open": 2,
+      "done": 7,
       "open_sigs": [
         "795eb35a",
-        "9ad645c3",
-        "c1822dd6"
+        "9ad645c3"
       ],
       "done_sigs": [
         "26e29ac5",
@@ -4525,7 +4524,8 @@
         "516df172",
         "99480236",
         "b3c86ecb",
-        "c103f83d"
+        "c103f83d",
+        "c1822dd6"
       ]
     },
     "agent/plans/PLAN-rmcp-docs.md": {

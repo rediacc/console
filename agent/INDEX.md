@@ -557,7 +557,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fix-in-session-rule.md` | compacted | 55 | 0 | 0 | 3577 |
 | `agent/plans/PLAN-fix-tutorial-player-debug-hook-attachment.md` | compacted | 37 | 0 | 0 | 3148 |
 | `agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md` | executing | 34 | 2 | 0 | 4647 |
-| `agent/plans/PLAN-forensics-alerts-notices.md` | approved | 140 | 4 | 11 | 31484 |
+| `agent/plans/PLAN-forensics-alerts-notices.md` | approved | 141 | 3 | 12 | 31717 |
 | `agent/plans/PLAN-forensics-capture.md` | approved | 131 | 3 | 10 | 21276 |
 | `agent/plans/PLAN-forensics-detection.md` | approved | 136 | 3 | 12 | 25991 |
 | `agent/plans/PLAN-forensics-docs-legal.md` | approved | 122 | 1 | 12 | 23717 |
@@ -577,7 +577,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-health-checks-local.md` | approved | 716 | 14 | 67 | 133503 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 114 | 7 | 15 | 25295 |
-| `agent/plans/PLAN-identity-sso.md` | approved | 342 | 42 | 8 | 62051 |
+| `agent/plans/PLAN-identity-sso.md` | approved | 344 | 40 | 10 | 62464 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
@@ -643,7 +643,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-review-red-stop-hook-check.md` | compacted | 39 | 0 | 0 | 2909 |
 | `agent/plans/PLAN-rmcp-agent-grants.md` | approved | 139 | 4 | 15 | 32890 |
 | `agent/plans/PLAN-rmcp-config-edit-removal.md` | approved | 72 | 4 | 5 | 13568 |
-| `agent/plans/PLAN-rmcp-decide.md` | approved | 96 | 3 | 6 | 16906 |
+| `agent/plans/PLAN-rmcp-decide.md` | approved | 97 | 2 | 7 | 17055 |
 | `agent/plans/PLAN-rmcp-docs.md` | approved | 113 | 9 | 11 | 26735 |
 | `agent/plans/PLAN-rmcp-executor-hardening.md` | approved | 111 | 7 | 14 | 28391 |
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 82 | 4 | 9 | 20458 |
