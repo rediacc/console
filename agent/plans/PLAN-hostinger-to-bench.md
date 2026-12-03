@@ -97,7 +97,8 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
   Local-route: hostinger -- the run is hostinger's own systemd timer at 02:00; read through `backup status` and journalctl.
   Accept: `backup status -m hostinger -o json` shows a run after the next 02:00 verified for every repo, the journal shows `license renew` without refused or error, and `bench_access verify-pinned` rc 0
 - [ ] C8 [live] Retire eu-remote and eu-edge for hostinger (Design 7). Accept: `machine list -o json` in both lacks hostinger, and hostinger's `systemctl list-timers 'rediacc-backup-*'` is identical before and after
-- [ ] D1 [writer] PLAN-product-domain-rename: L10 closes as superseded by this plan; L11 gains a dependency on C7 and its Accept moves to `--config eu-bench`; b38b0881 deactivation waits on C7. docs/agent-reference/bench-login.md gains "bench carries hostinger production data: reset guard, pins, escrow". Accept: `npm run check:ci-plan-record` rc 0
+- [x] D1 [writer] PLAN-product-domain-rename: L10 closes as superseded by this plan; L11 gains a dependency on C7 and its Accept moves to `--config eu-bench`; b38b0881 deactivation waits on C7. docs/agent-reference/bench-login.md gains "bench carries hostinger production data: reset guard, pins, escrow". Accept: `npm run check:ci-plan-record` rc 0
+    (ticked) 2026-12-03T13:21:04Z by d778be9d: present-sweep 2026-12-03: landed in dd93ea3459;  docs/agent-reference/bench-login.md:76 section; 4a74120c40 plan corrections
 - [ ] LP-bench [live] Fresh bench receipt after the bench guard and pin boxes (W1, W2, L5) and the hostinger re-licence land on bench.
   Accept: live-proof bench account-smoke
 - [x] LP-hostinger [live] Fresh hostinger receipt after the re-licence and the first scheduled run through eu-bench (C7).

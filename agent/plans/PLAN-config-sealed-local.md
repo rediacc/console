@@ -110,13 +110,14 @@ English source wording follows the prose style: no first or second person. Examp
 ## Boxes
 
 ### Wave 1
-- [ ] W1 [writer] Crypto core, model opus. Covers D1 schema fields and `isSealed`, the D2 v2 blob, KDF and HKDF, the D3 key module with its cache and sync load, the D7 invariant test, and 600k with legacy decrypt.
+- [x] W1 [writer] Crypto core, model opus. Covers D1 schema fields and `isSealed`, the D2 v2 blob, KDF and HKDF, the D3 key module with its cache and sync load, the D7 invariant test, and 600k with legacy decrypt.
   Owns: packages/shared/src/config-schema/schemas.ts, packages/shared/src/config-schema/sensitivity.ts, packages/shared/src/encryption/constants.ts, packages/cli/src/adapters/crypto.ts, packages/cli/src/adapters/config-field-crypto.ts, packages/cli/src/adapters/config-seal-key.ts, packages/cli/src/adapters/__tests__/config-seal-key.test.ts, packages/cli/src/adapters/__tests__/config-field-crypto-seal.test.ts
   Accept: `cd packages/cli && npx vitest run src/adapters/__tests__/config-seal-key.test.ts src/adapters/__tests__/config-field-crypto-seal.test.ts` rc 0. The tests must include these controls:
   - a blob moved to another pointer fails (AAD);
   - a legacy 100k blob decrypts, and the same blob read as v2 fails;
   - with Windows mocked through the existing `vi.mock('node:child_process')` PowerShell fake from secure-storage.dpapi-timeout.test.ts, 50 field reads produce exactly 1 Unprotect spawn, and the control with the cache cleared produces 2;
   - the DEVICE_LOCAL-vs-encryptAtRest invariant fails when a fixture adds an offending pointer.
+    (ticked) 2026-12-03T13:20:42Z by d778be9d: present-sweep 2026-12-03: landed in 3c2c3fe727;  packages/shared/src/config-schema/schemas.ts:539 isSealed; packages/cli/src/adapters/config-seal-key.ts, config-field-crypto.ts, adapters/__tests__/config-seal-key.test.ts, config-field-crypto-seal.t
 - [x] W6 [writer] i18n, model sonnet. Every key listed above, in all 13 cli.json files, translated.
   Owns: packages/cli/src/i18n/locales/*/cli.json
   Accept: `npm run check:ci-i18n-completeness` and `npm run check:ci-i18n-cross-locale-core` rc 0
@@ -181,7 +182,7 @@ English source wording follows the prose style: no first or second person. Examp
     (ticked) 2026-12-02T12:09:53Z by d778be9d: writer TICK done: landed 49a70f64d7cb; commit:49a70f64d7cb .claude/skills/rdc/reference.md:1 gate:check:ci-cli-contract gate:check:ci-i18n-cli-key-usage
 
 ### Wave 4
-- [ ] W8 [writer] Transfer drill, model sonnet. New phase after phase 2:
+- [x] W8 [writer] Transfer drill, model sonnet. New phase after phase 2:
   - the raw cache file lacks the `config ssh set` key material and has `encryption.mode == "keyring"`;
   - phase 2's offline read still passes;
   - a key-loss leg runs `keyctl unlink` on the `rdc:seal:` entry only, comes back online, reads, and asserts the stderr notice and a changed `keyringId`;
@@ -190,6 +191,7 @@ English source wording follows the prose style: no first or second person. Examp
   Owns: .ci/rediacc_ci/drills/transfer.py, .ci/rediacc_ci/tests/test_drills_universe_transfer.py
   Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer --selftest` rc 0 and `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_drills_universe_transfer.py` rc 0
   After: W3
+    (ticked) 2026-12-03T13:20:43Z by d778be9d: present-sweep 2026-12-03: landed in 63648a5b53;  .ci/rediacc_ci/drills/transfer.py:5,555 sealed cache, keyringId, REDIACC_SECRET_STORE=file legs
 - [ ] V1 [live] vm:check with A2.2 green on the landed tree, with the receipt recorded.
   Accept: `npm run vm:check` VERIFIED with A2.2 `transfer` PASSED, including the W8 assertions
   After: W5, W8

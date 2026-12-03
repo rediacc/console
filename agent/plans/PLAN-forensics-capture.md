@@ -109,10 +109,11 @@ D14. **Budget.** Basic and Standard cost at most 3% throughput on an iperf3 run 
   Depends on: FC7.
   Accept: `cd private/renet && go test ./pkg/i18n/...` rc 0; `npm run check:ci-renet` rc 0.
     (ticked) 2026-11-26T20:09:09Z by d778be9d: FC9 present: the renet i18n baseline, catalog test and extractor exist; the unconvert lint behind the old check:ci-renet rc 1 is fixed, check:ci-renet rc 0 on HEAD fileline:private/renet/cmd/renet/license_markers_alive_unix_test.go:21
-- [ ] FC10 [writer] Add the ops-VM test `TestEBPF_Netaudit*` (D14 budget measured with iperf3 and an open-close loop, results printed) in pkg/ebpf, and place pkg/netaudit and its sub-packages in the renet test map and the test-renet-go shard.
+- [x] FC10 [writer] Add the ops-VM test `TestEBPF_Netaudit*` (D14 budget measured with iperf3 and an open-close loop, results printed) in pkg/ebpf, and place pkg/netaudit and its sub-packages in the renet test map and the test-renet-go shard.
   Owns: private/renet/pkg/ebpf/netaudit_e2e_test.go, .ci/config/renet-test-map.json, .ci/config/shards/test-renet-go.json
   Depends on: FC7, PLAN-tooling-code-reduction.md#CR2.
   Accept: `npm run check:ci-renet-test-map` rc 0; `sudo go test -tags=ebpf_e2e -run TestEBPF_Netaudit -v ./pkg/ebpf/` rc 0 on an ops VM, its budget lines within D14.
+    (ticked) 2026-12-03T13:21:34Z by d778be9d: present-sweep 2026-12-03: the box's files and tests are in the tree, landed in 991324ddbb (sweep result line read against the tree)
 - [ ] FC11 [lead] Land the renet commits submodule-first, bump the gitlink, and run the VM battery on the touched areas.
   Depends on: FC1, FC2, FC3, FC4, FC5, FC6, FC7, FC8, FC9, FC10.
   Accept: `npm run vm:check -- --changed` VERIFIED receipt; `npm run check:ci-renet` rc 0.

@@ -120,9 +120,10 @@ The setting: migration `NNNN_notice_popups_pref.sql` adds `notice_popups` (integ
   Depends on: H1.
   Needs: none
     (ticked) 2026-12-03T10:14:52Z by d778be9d: landed commit:f31eaff7ba; vitest 18 rc=0, typecheck rc=0
-- [ ] H3 [writer] Heads on the bell's request per D3: private/account/src/services/config-heads.service.ts, `GET /portal/notices/unread-count` answering `{ count, newestUnreadAt, configHeads? }`, the DTO; tests first: a member sees heads only for configs the readable filter admits, a caller in two orgs with no `X-Org-Id` gets the count and no heads, an org without a store gets no heads, a heads failure still answers the count, no config token is minted, `newestUnreadAt` is the newest unread row's `updatedAt`, and the token route still answers `{ count }`. Accept: `cd private/account && npx vitest run tests/integration/notices-config-heads.test.ts tests/integration/notices-routes.test.ts` rc 0.
+- [x] H3 [writer] Heads on the bell's request per D3: private/account/src/services/config-heads.service.ts, `GET /portal/notices/unread-count` answering `{ count, newestUnreadAt, configHeads? }`, the DTO; tests first: a member sees heads only for configs the readable filter admits, a caller in two orgs with no `X-Org-Id` gets the count and no heads, an org without a store gets no heads, a heads failure still answers the count, no config token is minted, `newestUnreadAt` is the newest unread row's `updatedAt`, and the token route still answers `{ count }`. Accept: `cd private/account && npx vitest run tests/integration/notices-config-heads.test.ts tests/integration/notices-routes.test.ts` rc 0.
   Depends on: H2.
   Needs: none
+    (ticked) 2026-12-03T13:21:40Z by d778be9d: present-sweep 2026-12-03: the box's files and tests are in the tree, landed in a2a18201ac (sweep result line read against the tree)
 
 ### Phase 3: portal config awareness (1 to 2 weeks)
 
