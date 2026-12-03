@@ -31,6 +31,11 @@ wl_hints = importlib.import_module("wl_hints")
 wl_storestatus = importlib.import_module("wl_storestatus")
 wl_boxready = importlib.import_module("wl_boxready")
 W = importlib.import_module("wl_writersnow")
+WA = importlib.import_module("wl_armed")
+
+# The VM probes the segment asked: the push-charged per-phase reader (PLAN-proof-tree D2) and the whole-tier one it replaced.
+VM_ASKED: list = []
+WHOLE_TIER_ASKED: list = []
 
 FAILURES: list[str] = []
 CASES = [0]
@@ -317,7 +322,12 @@ class Patched:
         self._set(W, "promoted_open", lambda _root: 40)
         self._set(W, "promoted_done_sigs", lambda _root: {"c1c1c1c1"})
         self._set(W, "promoted_open_sigs", lambda _root: set())
-        self._set(wl_boxready, "vmcheck_admits", lambda _root: False)
+        self._set(WA, "vmcheck_admits_push", lambda root: VM_ASKED.append(root) or False)
+        self._set(
+            wl_boxready,
+            "vmcheck_admits",
+            lambda *_a, **_k: WHOLE_TIER_ASKED.append(_a) or False,
+        )
         self._set(W, "mem_available_gb", lambda: None)
         self._set(wl_checks.wl_roster, "session_subagents_dir", lambda *_a: None)
         self._set(W.C, "utcnow", lambda: NOW)
@@ -861,7 +871,14 @@ def held_cases(tmp):
 
 
 def live_segment_cases(tmp):
+    del VM_ASKED[:], WHOLE_TIER_ASKED[:]
     fired = run_segment(tmp, [LEASED_LA], text=LIVE_SURVEY)
+    # PLAN-proof-tree D2: hostinger's verified-vmcheck row is judged by the push guard's per-phase reader, never the whole-tier one (control: the old whole-tier lambda leaves VM_ASKED empty).
+    check(
+        "the segment asks VM-CHECK:verified through the push-charged per-phase reader",
+        (len(VM_ASKED), len(WHOLE_TIER_ASKED)),
+        (1, 0),
+    )
     check(
         "the segment renders STAFF RUNNERS",
         [(k, t.startswith("WRITERS-NOW STAFF RUNNERS: start 2 live runner(s)")) for k, t in fired],

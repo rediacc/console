@@ -360,6 +360,46 @@ def show_head(root, plan) -> str | None:
     return out if rc == 0 else None
 
 
+def push_sides(surfaces, root, head) -> frozenset:
+    """The VM sides a push of `head` charges, read the way `block_vm_unverified_push._hits` reads them: the sides `surfaces.changed_paths` finds from the merge base of `head` and the push base (`surfaces.push_base`) to `head`, every side when no push base or merge base resolves."""
+    every = frozenset(surfaces.SIDES)
+    rc, branch = _git(root, "symbolic-ref", "--short", "-q", "HEAD")
+    git = surfaces.make_git(pathlib.Path(root))
+    resolved = surfaces.push_base(git, branch.strip() if rc == 0 and branch.strip() else None)
+    if not resolved.ref:
+        return every
+    base = git(["merge-base", head, resolved.ref])
+    if not base:
+        return every
+    return frozenset(surfaces.changed_paths(pathlib.Path(root), base, "push", head).sides)
+
+
+def vmcheck_admits_push(root) -> bool:
+    """VM-CHECK:verified, judged with the push guard's reader (PLAN-proof-tree D2): `vm_tier.admit` admits HEAD's tree through HEAD's verified chain, charged with the sides a push of HEAD touches (`push_sides`) and HEAD's per-phase digests. A range touching no side charges none, and the tree is judged whole-tier. A failure to import or to judge answers no."""
+    import wl_boxready as BR
+
+    rc_head, head = _git(root, "rev-parse", "HEAD")
+    rc_tree, tree = _git(root, "rev-parse", "HEAD^{tree}")
+    head, tree = head.strip(), tree.strip()
+    if rc_head or rc_tree or not head or not tree:
+        return False
+    try:
+        surfaces, vm_tier = BR.proof_modules()
+        where = pathlib.Path(root)
+        sides = push_sides(surfaces, where, head)
+        verdict = vm_tier.admit(
+            where,
+            tree,
+            surfaces.inputs(where, tree),
+            sides,
+            vm_tier.chain_for(where, head),
+            inputs_by=surfaces.inputs_by(where, tree) if sides else None,
+        )
+    except BR._PROBE_ERRORS:
+        return False
+    return bool(verdict.ok)
+
+
 def box_state(text: str, sig: str) -> str:
     """'open' | 'done' | 'absent' for the sig in a plan's text, through the real box parser."""
     import wl_planrec as PR
@@ -540,7 +580,7 @@ def make_ctx(root, fold, event=None, seen=None, now=None) -> Ctx:
         ci_latest=_cached(lambda: read_json(root.joinpath(*PREPUSH_RECEIPT_REL))),
         ci_green=_cached(lambda: receipt_green_for_head(root)),
         vm_latest=_cached(lambda: vm_latest(root)),
-        vm_verified=_cached(lambda: BR.vmcheck_admits(root)),
+        vm_verified=_cached(lambda: vmcheck_admits_push(root)),
         bench=_cached(lambda: BR.bench_at_branch(root)),
         pushed=_cached(lambda: BR.head_pushed(root)),
         show_head=lambda plan: show_head(root, plan),

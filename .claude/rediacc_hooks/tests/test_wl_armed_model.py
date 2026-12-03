@@ -7,15 +7,19 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import pathlib
 import subprocess
 import types
 
 import pytest
 import wl_armed as A
+import wl_boxready as BR
 import wl_core as C
 import wl_liveness as L
 import wl_store as S
+
+from rediacc_hooks import syspath
 
 ME = "cafe0003"
 T0 = datetime.datetime(2026, 11, 24, 6, 0, 0, tzinfo=datetime.UTC)
@@ -578,3 +582,98 @@ def test_the_ladder_reads_a_fired_arm_as_covering_only_while_armed_action_due_bl
     assert L._arm_covers(fired, False) is False
     unfired = {"arm": {"aid": "0123abcd", "when": ["x"], "exp": at(60 * 24 * 365 * 100)}}
     assert L._arm_covers(unfired, False) is True
+
+
+# ---------------------------------------------------------------------------- VM-CHECK:verified, charged per phase (PLAN-proof-tree D2)
+
+RENET_SURFACE = "packages/cli/src/remote/ssh.ts"
+ACCOUNT_SURFACE = "packages/shared/src/x.ts"
+
+
+def _gitc(cwd, *argv):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(
+        GIT_AUTHOR_NAME="f",
+        GIT_AUTHOR_EMAIL="f@example.invalid",
+        GIT_COMMITTER_NAME="f",
+        GIT_COMMITTER_EMAIL="f@example.invalid",
+    )
+    done = subprocess.run(
+        ["git", *argv], cwd=str(cwd), env=env, capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()
+
+
+def _write(work, rel, text):
+    (work / rel).parent.mkdir(parents=True, exist_ok=True)
+    (work / rel).write_text(text, encoding="utf-8")
+
+
+def push_ranged_repo(tmp_path, inputs_by, origin=True):
+    """origin/main holds both surfaces; then two unpushed commits: X (the renet change plus an account edit), on whose tree a VERIFIED both-phase receipt was taken, and one reverting the account edit. The push range touches the renet side alone; HEAD's renet digest is X's while its tree and whole-tier digest are not."""
+    surfaces, vm_tier = BR.proof_modules()
+    make = syspath.import_from_ci("rediacc_ci.tests.test_proof_vm_tier").make
+    work = tmp_path / "work"
+    _gitc(tmp_path, "init", "-q", "-b", "main", str(work))
+    _write(work, ACCOUNT_SURFACE, "export {};\n")
+    _write(work, RENET_SURFACE, "export {};\n")
+    _write(work, ".gitignore", ".ci/cache/\n")
+    _gitc(work, "add", "-A")
+    _gitc(work, "commit", "-q", "-m", "base")
+    if origin:
+        bare = tmp_path / "origin.git"
+        _gitc(tmp_path, "init", "-q", "--bare", "-b", "main", str(bare))
+        _gitc(work, "remote", "add", "origin", str(bare))
+        _gitc(work, "push", "-q", "origin", "main")
+    _write(work, RENET_SURFACE, "export const r = 1;\n")
+    _write(work, ACCOUNT_SURFACE, "export const a = 1;\n")
+    _gitc(work, "commit", "-q", "-am", "X")
+    tree_x = _gitc(work, "rev-parse", "HEAD^{tree}")
+    over = {"inputsBy": surfaces.inputs_by(work, tree_x)} if inputs_by else {}
+    vm_tier.write(
+        work,
+        make(
+            tree=tree_x,
+            head=_gitc(work, "rev-parse", "HEAD"),
+            inputs=surfaces.inputs(work, tree_x),
+            phases={
+                "renet": {"required": True, "ran": True},
+                "account": {"required": True, "ran": True},
+            },
+            **over,
+        ),
+    )
+    _write(work, ACCOUNT_SURFACE, "export {};\n")
+    _gitc(work, "commit", "-q", "-am", "revert the account edit")
+    return work
+
+
+def test_vm_verified_charges_the_push_range_sides_with_per_phase_digests(tmp_path):
+    work = push_ranged_repo(tmp_path, inputs_by=True)
+    assert A.vmcheck_admits_push(work) is True
+
+
+def test_control_vm_verified_judged_whole_tier_holds(tmp_path):
+    """The planted control: the same receipt without `inputsBy` is judged whole-tier, and HEAD's whole-tier digest is not X's."""
+    work = push_ranged_repo(tmp_path, inputs_by=False)
+    assert A.vmcheck_admits_push(work) is False
+
+
+def test_vm_verified_with_no_push_base_charges_every_side(tmp_path):
+    """No remote: the base cannot resolve, so both sides are charged, as the push guard charges them, and HEAD's account digest is not X's."""
+    work = push_ranged_repo(tmp_path, inputs_by=True, origin=False)
+    assert A.vmcheck_admits_push(work) is False
+
+
+def test_vm_verified_answers_no_outside_a_repo(tmp_path):
+    assert A.vmcheck_admits_push(tmp_path / "not-a-repo") is False
+
+
+def test_make_ctx_wires_vm_verified_to_the_push_charged_reader(tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr(A, "vmcheck_admits_push", lambda root: asked.append(root) or True)
+    monkeypatch.setattr(BR, "vmcheck_admits", lambda *_a, **_k: False)
+    c = A.make_ctx(tmp_path, types.SimpleNamespace(by_id={}), now=NOW)
+    assert c.vm_verified() is True
+    assert asked == [pathlib.Path(tmp_path)]

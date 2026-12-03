@@ -8,7 +8,7 @@ Exit 0 when every gate admits, 1 with one `local-gates: <code>: <why>` line per 
 
 THE GATES, each a refusal unless it holds:
   ci-quick     a whole, green ci:quick receipt judged `HEAD^{tree}` (the pinned commit's tree under `--commit`): the push guard's own `read_receipt` (the per-tree copy `.ci/cache/receipts/<tree>.json` first, then the latest file) and `receipt_refusal`, imported the way `rediacc_ci.ci.gate_model` imports that guard, never copied. A red receipt has one escape, `RELEASE_RED_WAIVER='<gate>[,<gate>] ASKED:<YYYY-MM-DDTHH:MM>Z <reason>'` (operator ruling 2026-11-16, `ci_quick_verdict`): a whole receipt whose `headTree` is that judged tree exactly is admitted when every red gate not in carried-reds.json is named and each is `check:ci-ops-health` or prints `UPSTREAM REACHABILITY FAILURE` when re-run now with `npm run --silent <gate>`, and the ASKED minute is proven against the transcript as `--force-asked` is. The admitted waiver is printed as one `local-gates: red-waiver admitted: <json>` line.
-  vm-check     the vm:check trigger paths changed since the previous release tag (the highest-versioned `v*` tag reachable from HEAD, `git tag --merged HEAD --sort=-v:refname`) are admitted by a VERIFIED receipt, through `surfaces.changed_paths(root, <tag>, "push")` and `vm_tier.admit`. No hit is "not required", and admits.
+  vm-check     the vm:check trigger paths changed since the previous release tag (the highest-versioned `v*` tag reachable from HEAD, `git tag --merged HEAD --sort=-v:refname`) are admitted by a VERIFIED receipt, through `surfaces.changed_paths(root, <tag>, "push")` and `vm_tier.admit`, charged with the touched sides and the tree's per-phase digests (`surfaces.inputs_by`, PLAN-proof-tree D2), so a receipt whose `inputsBy` matches every touched side admits after a change confined to an untouched side. No hit is "not required", and admits.
   backup       when the backup paths moved since that tag, a VERIFIED backup receipt covers the tree: `backup_check_trigger.check(root, "HEAD", base=<tag>)`, the reader the backup push guard and the git-level pre-push hook run. Exit 1 and 2 (cannot judge) both refuse (decision 4).
   clone        a fresh clone of HEAD with its submodules at `.ci/cache/release/<tree>/` is clean, names the tree, and every submodule sits at its gitlink, unmodified (decision 1). The shared checkout always carries other sessions' ledgers, so cleanliness is judged on the clone, which is also where the release builds. Each submodule is cloned from this checkout's own copy of it (`<root>/<path>`, else `<root>/.git/modules/<name>`), never from the network; a pointer commit the local copy lacks is a refusal. HEAD equal to origin/main (below) is what makes those pointers the merged ones; under `--branch-release` they are the pushed branch head's.
   origin-main  a fresh `git fetch origin main` succeeded, and HEAD equals origin/main. A failed fetch refuses: a stale origin/main would pass vacuously. Under `--branch-release` (edge only; `release:local --channel edge --workers-only --branch-release` passes it, operator ruling ASKED:2026-11-13T05:02Z) equality is not asked: HEAD must be the tip of a branch on origin (`git ls-remote origin 'refs/heads/*'`), and origin/main after that same fetch must be an ancestor of HEAD (`git merge-base --is-ancestor`). A failed branch read or an ancestry git cannot answer refuses. Every other gate runs unchanged.
@@ -367,7 +367,14 @@ def vm_check_refusal(root: pathlib.Path, tree: str, base: str, tip: str = "HEAD"
     changed = surfaces.changed_paths(root, base, "push", tip)
     if not changed.touched:
         return None
-    verdict = vm_tier.admit(root, tree, surfaces.inputs(root, tree), changed.sides)
+    # Per-phase (PLAN-proof-tree D2), not whole-tier: a side untouched since the tag ships the code the last release proved, so only the touched sides' digests are charged, as the push guard charges each pushed range.
+    verdict = vm_tier.admit(
+        root,
+        tree,
+        surfaces.inputs(root, tree),
+        changed.sides,
+        inputs_by=surfaces.inputs_by(root, tree),
+    )
     if verdict.ok:
         return None
     shown = [*changed.hits[:5], *("(unknown) %s" % u for u in changed.unknown)]

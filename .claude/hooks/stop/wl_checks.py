@@ -7842,7 +7842,8 @@ def _stop_store_freshness(ns):
                     lambda: wl_writersnow.promoted_done_sigs(ns["root"]),
                     live_ids=ns["_live_worker_ids"],
                     open_sigs=lambda: wl_writersnow.promoted_open_sigs(ns["root"]),
-                    vm_verified=lambda: wl_boxready.vmcheck_admits(ns["root"]),
+                    # A survey row names no Owns, so a live target's verified-vmcheck is the arm's VM-CHECK:verified: the push guard's sides with per-phase digests (PLAN-proof-tree D2).
+                    vm_verified=lambda: WA.vmcheck_admits_push(ns["root"]),
                 )
             except Exception as exc:
                 note_read_failure("writers-now-due", exc)
