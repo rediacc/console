@@ -1,6 +1,6 @@
 ---
 title: "SOC 2 Compliance"
-description: "Here's the thing about SOC 2: auditors want evidence your controls work. Rediacc gives you the logs, the change-management trail, and everything else they're going to ask for."
+description: "How Rediacc's audit log, change workflow and access controls support SOC 2 Trust Services Criteria evidence."
 category: "Legal"
 tags:
   - compliance
@@ -9,46 +9,51 @@ order: 2
 language: en
 ---
 
-I know what SOC 2 is because I've sat through audit meetings. Auditors use the AICPA framework to check if your controls actually work, not just if you claim they work. Five Trust Service Criteria: security, availability, processing integrity, confidentiality, and privacy.
+SOC 2 is an attestation framework from the AICPA. An auditor tests whether an organization's controls work against five Trust Services Criteria: security, availability, processing integrity, confidentiality and privacy. Reference: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
 
-Reference: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
+Rediacc does not hold a SOC 2 report for the self-hosted tooling and cannot make an organization compliant. It supplies technical controls and evidence that an auditor can sample.
 
-## Trust Service Criteria Mapping
+## Criteria Mapping
 
-| Trust Principle | Criteria | Rediacc Capability |
-|----------------|----------|-------------------|
-| **Security** (CC6) | Logical access controls, encryption | LUKS2 AES-256 encryption at rest. Credentials stored only in the operator's local config (`~/.config/rediacc/`), never on the server. SSH key-based access. Isolated Docker daemons per repository. |
-| **Availability** (A1) | System recovery and resilience | `rdc repo push/pull` with encrypted offsite copies to SSH, S3, B2, Azure, or GDrive. CoW snapshots for instant rollback. Fork-based upgrades for zero-downtime changes. |
-| **Processing Integrity** (PI1) | Accurate and complete processing | Deterministic Rediaccfile lifecycle hooks (`up`/`down`) ensure consistent deployments. `rdc repo admin validate` verifies repository integrity and backup health after unexpected shutdowns or backup operations. |
-| **Confidentiality** (C1) | Data protection from unauthorized access | Per-repository encryption with unique LUKS credentials. Network isolation via iptables, separate Docker daemons, and loopback IP subnets. Containers from different repositories cannot see each other. Zero-knowledge config store encrypts configs client-side before upload. The server stores only opaque blobs it cannot decrypt. |
-| **Privacy** (P1-P8) | Personal data handling | Self-hosted: no data egress during operations. Audit trail for all data access. Encryption key management under customer control. Config store keys stay with the members: the server never holds the organization key and cannot decrypt configs. |
+| Criteria | Rediacc capability |
+|----------|--------------------|
+| Security (CC6) | LUKS2 encryption at rest, SSH key access to machines, one Docker daemon and network per repository. Credentials stay in the operator's local config. |
+| Availability (A1) | Encrypted backups with `rdc repo push` and `rdc repo pull`, and forks for rollback. See [Backup Destinations](/en/docs/backup-destinations). |
+| Processing integrity (PI1) | Rediaccfile `up` and `down` hooks make deployments repeatable. `rdc repo admin validate` checks repository integrity. |
+| Confidentiality (C1) | Per-repository encryption and isolation. The config store is encrypted on the client, and the server holds only ciphertext. |
+| Privacy (P1-P8) | Repository data stays on the customer's machines. Encryption credentials stay with the customer. |
 
 ## Audit Trail
 
-So Rediacc logs 70+ different event types. User actions, system changes, configuration updates, access control modifications, security events, fork operations, audit trails. I know that sounds like a lot, but auditors actually care about seeing this stuff.
+The audit log records:
 
-- **Authentication**: login, logout, password changes, 2FA enable/disable, session revocation
-- **Authorization**: API token creation/revocation, role changes, team membership
-- **Configuration**: config store push/pull, member management, access failures (IP mismatch, SDK denied)
-- **Licensing**: repo license issuance, machine slot tracking, subscription changes
-- **Machine operations**: repository create/start/stop/delete, fork, backup push/pull, file sync, terminal sessions
+- **Authentication.** Login, logout, password changes, two-factor changes and session revocation.
+- **Authorization.** API token creation and revocation, role changes and team membership.
+- **Configuration.** Config store push and pull, member management and access failures.
+- **Licensing.** Licence issuance and subscription changes.
+- **Machine operations.** Repository create, start, stop and delete, fork, backup push and pull, file sync and terminal sessions.
 
-Two ways to get these logs. Admin dashboard with user, team, and date filtering. Portal activity page for org admins, type and date filtering, with JSON export you can pipe into your own tools. Machine operations also log to your system logs, so you've got defense in depth.
+Org admins filter by type and date on the portal activity page and export JSON for their own tools. See [Account Security](/en/docs/account-security).
 
 ## Change Management
 
-Forks make change management auditable. You fork production, you get a copy of live state. Test it. Review it. Promote it or discard it. Every step timestamped and tied to a person. That's what auditors want to see: no anonymous changes.
+A fork gives a reviewable change path from production state.
 
-1. Fork a production repository (`rdc repo fork`)
-2. Apply and test changes on the fork
-3. Validate the fork independently
-4. Promote the fork to production (`rdc repo promote`)
+1. Fork the production repository with `rdc repo fork`.
+2. Apply and test the change on the fork.
+3. Promote the fork with `rdc repo promote`.
 
-Every step: logged. Timestamped. Pinned to a person. No 'I don't know who changed that' moments.
+The machine operations are recorded in the audit log with a timestamp and the acting identity. Approval and review steps are the organization's own process, since the log shows what was done and not whether it was approved.
 
 ## Access Control
 
-- **Machine access**: SSH key authentication only. No password-based SSH.
-- **API tokens**: Scoped permissions, optional IP binding, automatic revocation on team removal.
-- **Repository isolation**: Each repository has its own Docker daemon socket. Access to one repository does not grant access to another on the same machine.
-- **Config store tokens**: Single-use rotating tokens with IP binding on first use, 7-day expiry, and 3-request grace window for concurrency. Member access managed via X25519 key exchange with immediate revocation.
+- **Machines.** SSH key authentication.
+- **API tokens.** Scoped permissions and optional IP binding. Tokens are revoked when a member leaves the team.
+- **Repositories.** Access to one repository does not grant access to another on the same machine.
+- **Config store.** Rotating tokens and immediate member revocation. See [Config Storage](/en/docs/config-storage).
+
+## Related
+
+- [Compliance overview](/en/docs/legal-overview)
+- [Security Model](/en/docs/security-model)
+- [Repositories](/en/docs/repositories)
