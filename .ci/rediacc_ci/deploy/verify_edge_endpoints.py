@@ -426,7 +426,7 @@ def _region_health() -> int:
             for line in smoke_red:
                 print("::error::%s API smoke: %s" % (domain, line), flush=True)
             failed = True
-            continue
+            # No `continue`: a red API smoke must not hide a header finding of the same region.
         header_lines = lines(headers(info_url))
         if any(HSTS.search(line) for line in header_lines):
             if not any(NOSNIFF.search(line) for line in header_lines):

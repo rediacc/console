@@ -66,6 +66,8 @@ def expectations(
 
 def _rows_of(run: dict, label: str) -> dict[str, tuple[str, str]]:
     """The (verdict, code) per row id of one run document; a duplicate id or a malformed entry is a usage error."""
+    if not isinstance(run, dict):
+        raise CompareError("the %s run is not a JSON object" % label)
     entries = run.get("rows")
     if not isinstance(entries, list):
         raise CompareError("the %s run has no rows list" % label)
@@ -131,6 +133,14 @@ def main(argv: list[str]) -> int:
     root = paths.repo_root()
     try:
         wanted, controls = expectations(root)
+    except CompareError as exc:
+        sys.stderr.write("decide: %s\n" % exc)
+        return 2
+    except (KeyError, TypeError, AttributeError) as exc:
+        # A case or table entry missing a key (a `row` or `surfaces`) is a malformed input file, which is a usage error and not a traceback. Only the table and case file are read here: a malformed run file is a CompareError from `_rows_of`, which names the run.
+        sys.stderr.write("decide: the table or the case file is malformed: %r\n" % exc)
+        return 2
+    try:
         if not wanted:
             raise CompareError(
                 "%s lists no executor rows, so a comparison would prove nothing" % CASES
@@ -144,10 +154,6 @@ def main(argv: list[str]) -> int:
         report = compare(runs[0], runs[1], wanted, controls)
     except CompareError as exc:
         sys.stderr.write("decide: %s\n" % exc)
-        return 2
-    except (KeyError, TypeError, AttributeError) as exc:
-        # A case or table entry missing a key (a `row` or `surfaces`) is a malformed input file, which is a usage error and not a traceback.
-        sys.stderr.write("decide: the table or the case file is malformed: %r\n" % exc)
         return 2
     print(json.dumps(report, sort_keys=True))
     return 1 if report["mismatches"] else 0

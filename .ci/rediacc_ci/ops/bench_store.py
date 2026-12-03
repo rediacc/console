@@ -400,6 +400,10 @@ def report_fixture(answer: dict, label: str) -> list[dict]:
         return [{"config": "", "stale": True}]
     for entry in configs:
         if not isinstance(entry, dict):
+            log.step(
+                "%s holds a malformed config entry %r: STALE, no current client reads it"
+                % (label, entry)
+            )
             continue
         line = "%s config %s%s: envelope v%s (current v%s), %s, version %s%s" % (
             label,
@@ -601,7 +605,7 @@ def refresh_fixture(
     fixture: Fixture,
     seed_ai: Callable[..., str],
 ) -> int:
-    """The provision step for a store the code already opens: reseed a stale console fixture, then restore the AI provider the reseed dropped. Only the agent store this tool recorded is written; any other store is checked and reported."""
+    """The provision step for a store the code already opens: reseed a stale console fixture, then restore the AI provider the reseed dropped. Only the agent store this tool recorded is written; any other store is checked and reported. A recorded store whose fixture is stale is reseeded even when another config there is also stale: that other config is reported and the exit is 1, after the provider is restored."""
     label = "store %s" % cut(opened.store_id)
     ours = state is not None and state.get("orgId") == opened.org_id
     answer = fixture(
@@ -613,6 +617,12 @@ def refresh_fixture(
         env,
     )
     stale = report_fixture(answer, label)
+    reseeded = any(isinstance(c, dict) and c.get("reseeded") for c in answer.get("configs") or [])
+    if reseeded:
+        # The reseed already wrote the fixture and dropped its AI provider, so the provider is restored even when another config stays stale: leaving the store half-provisioned would be the worse state.
+        log.success("%s: the console fixture was reseeded in the current envelope" % label)
+        ai = seed_ai(target, env, account=account, code=opened.code, directory=directory)
+        log.info("AI provider of the reseeded store: %s" % ai)
     if stale:
         log.error(
             "%s still holds %d config(s) no current client reads%s"
@@ -626,12 +636,8 @@ def refresh_fixture(
             )
         )
         return 1
-    if any(isinstance(c, dict) and c.get("reseeded") for c in answer.get("configs") or []):
-        log.success("%s: the console fixture was reseeded in the current envelope" % label)
-        ai = seed_ai(target, env, account=account, code=opened.code, directory=directory)
-        log.info("AI provider of the reseeded store: %s" % ai)
-        return 0
-    log.success("Nothing to provision: the stored code opens a store whose configs are current")
+    if not reseeded:
+        log.success("Nothing to provision: the stored code opens a store whose configs are current")
     return 0
 
 

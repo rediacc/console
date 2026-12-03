@@ -118,6 +118,24 @@ def test_a_failed_send_is_printed_and_still_exits_1(
     assert "deploy_record before" in out
 
 
+def test_a_raising_mailer_still_prints_the_rollback_and_exits_1(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def raising(*_a: Any) -> dict[str, Any]:
+        raise RuntimeError("ingest down")
+
+    rc = edge.main(
+        ["--region", "eu", "--origin", "https://eu.rediacc.test", "--attempts", "1"],
+        fetch=fetch_for({**GREEN, "/account/api/v1/portal/me": 500}),
+        sleep=lambda _s: None,
+        notify=raising,
+    )
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert "NOT sent: RuntimeError: ingest down" in out
+    assert "deploy_record before" in out
+
+
 def test_regions_json_resolves_the_production_origin() -> None:
     assert edge.region_origin("eu") == "https://eu.rediacc.cloud"
 

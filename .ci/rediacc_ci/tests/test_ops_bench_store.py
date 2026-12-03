@@ -456,6 +456,37 @@ def test_provision_fails_when_a_config_stays_stale_after_the_reseed(
     assert ai_seeds == []
 
 
+def test_a_reseed_beside_another_stale_config_restores_the_provider_and_exits_1(
+    tmp_path, fixture_child, ai_seeds
+):
+    """The reseed wrote the fixture and dropped its AI provider, so the provider returns even though the other config keeps the exit at 1."""
+    account = _agent_account(tmp_path)
+    fixture_child.answers["reseed"]["configs"] = [
+        {**FRESH, "version": 3, "reseeded": True},
+        {**STALE_V4, "config": "deadbeef"},
+    ]
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=lambda _m, _c: True,
+            capture=Edges().capture,
+            run=Edges().run,
+            setup=Edges().setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 1
+    assert len(ai_seeds) == 1
+
+
+def test_a_malformed_config_entry_is_named_in_the_report(capsys):
+    stale = bench_store.report_fixture({"current": 5, "configs": ["junk"]}, "store x")
+    assert stale == ["junk"]
+    assert "malformed config entry 'junk'" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize(("mode", "code_bound"), [("check", False), ("reseed", True)])
 def test_run_fixture_keeps_the_code_to_the_reseed_and_the_token_on_stdin(
     monkeypatch, mode, code_bound

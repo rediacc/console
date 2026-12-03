@@ -162,6 +162,19 @@ async function unlock(ctx: Ctx): Promise<Any> {
   return { cek, chain, session, slot: { method: 'recovery', kdfParams: boot.kdfParams, slotSecret } };
 }
 
+// Plain JS on purpose (no annotations): the test runs this function alone under node.
+// ENVELOPE-FAULT-BEGIN
+function envelopeFault(version, current, hasWrap, config) {
+  if (hasWrap || version === current) return null;
+  if (version < current) {
+    // An older envelope may well carry a wrap; no current reader opens it (bench 2026-12-02: the v4 fixture).
+    return `config_envelope_stale: config ${config} is stored as envelope v${version} and this client reads v${current} only; bench_store provision reseeds the fixture`;
+  }
+  // A newer envelope: reseeding would downgrade it, so the remedy is a newer client.
+  return `config_envelope_newer: config ${config} is stored as envelope v${version}, newer than the v${current} this client reads; update this client, do not reseed`;
+}
+// ENVELOPE-FAULT-END
+
 async function mint(ctx: Ctx, req: Any): Promise<Any> {
   const storeId = ctx.storeId;
   const { cek, chain, session } = await unlock(ctx);
@@ -175,10 +188,8 @@ async function mint(ctx: Ctx, req: Any): Promise<Any> {
   if (teamId !== null && !orgConfig) throw new Error('org_config_missing: the store lists no org-level config');
   const pulled = await pull(chain, entry.configId, teamId);
   const wrap = envelopeConfigKeyWrap(pulled.envelope);
-  if (!wrap && pulled.envelope.envelopeVersion !== ENVELOPE_VERSION) {
-    // An older envelope may well carry a wrap; no current reader opens it (bench 2026-12-02: the v4 fixture).
-    throw new Error(`config_envelope_stale: config ${cut8(entry.configId)} is stored as envelope v${pulled.envelope.envelopeVersion} and this client reads v${ENVELOPE_VERSION} only; bench_store provision reseeds the fixture`);
-  }
+  const fault = envelopeFault(pulled.envelope.envelopeVersion, ENVELOPE_VERSION, Boolean(wrap), cut8(entry.configId));
+  if (fault) throw new Error(fault);
   if (!wrap) throw new Error('config_key_missing: the config carries no content key');
   const binding = { storeId, configId: entry.configId, teamId };
   const full = await decryptConfigPullPayload(payloadOf(pulled), {

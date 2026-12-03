@@ -913,6 +913,28 @@ def test_a_500_behind_the_middleware_fails_the_edge_smoke_per_region(
     assert "Smoke test passed" not in out
 
 
+def test_a_red_api_smoke_still_reports_the_header_finding_of_the_same_region(
+    tmp_path: pathlib.Path,
+) -> None:
+    def hsts_only(target: pathlib.Path) -> None:
+        healthy_fixture(target)
+        for domain in region_domains():
+            _put(
+                target,
+                "%s/account/api/v1/.well-known/server-info" % domain,
+                "hdr",
+                "HTTP/2 200\r\nstrict-transport-security: max-age=1\r\n\r\n",
+            )
+
+    rc, out = port_only(
+        tmp_path, "rediacc_ci.deploy.verify_edge_endpoints", "portal/me=500", fixture=hsts_only
+    )
+    assert rc == 1
+    for domain in region_domains():
+        assert "::error::%s API smoke: portal-me answered 500" % domain in out
+        assert "::error::%s has HSTS but missing X-Content-Type-Options: nosniff" % domain in out
+
+
 def test_a_green_api_smoke_adds_no_output_to_the_edge_smoke(tmp_path: pathlib.Path) -> None:
     rc, out = port_only(tmp_path, "rediacc_ci.deploy.verify_edge_endpoints", "")
     assert rc == 0

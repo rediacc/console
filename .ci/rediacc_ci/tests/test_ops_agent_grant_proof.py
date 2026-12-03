@@ -1,4 +1,4 @@
-"""Tests for rediacc_ci.ops.agent_grant_proof against a stateful fake of the bench (account routes, MCP Worker, portal child): no network, no node.
+"""Tests for rediacc_ci.ops.agent_grant_proof against a stateful fake of the bench (account routes, MCP Worker, portal child): no network; one test runs the mint's envelope check under node.
 
 The fake keeps grants the way the bench would: a minted grant opens, a revoke or a cascade ends it, and an ended grant's call is the bare 401. Each expectation of the two verbs has a control in which the fake breaks that one behaviour and the verb must fail, so a proof that cannot fail is caught here before a bench run.
 """
@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 
 import pytest
 
@@ -405,11 +406,37 @@ def test_the_portal_child_wraps_a_leaf_slice_with_its_intent_key_and_sends_no_se
         assert "need('%s')" % name in ts
 
 
+def _envelope_fault(version: int, current: int, has_wrap: bool) -> str | None:
+    """Run the mint's envelopeFault alone under node, so the condition is exercised and not read."""
+    ts = agp.PORTAL_TS
+    body = ts[ts.index("// ENVELOPE-FAULT-BEGIN") : ts.index("// ENVELOPE-FAULT-END")]
+    program = body + "console.log(JSON.stringify(envelopeFault(%d, %d, %s, 'abcd1234')))" % (
+        version,
+        current,
+        "true" if has_wrap else "false",
+    )
+    done = subprocess.run(["node", "-e", program], capture_output=True, text=True, check=True)
+    return json.loads(done.stdout)
+
+
 def test_the_mint_names_an_older_envelope_rather_than_a_missing_key():
     """Bench 2026-12-02: the agent store's fixture was envelope v4, and the mint said 'the config carries no content key' with no remedy."""
+    older = _envelope_fault(4, 5, False)
+    assert older is not None
+    assert older.startswith("config_envelope_stale")
+    assert "bench_store provision" in older
+    # The version check runs before the missing-key throw.
     ts = agp.PORTAL_TS
-    stale = ts.index("config_envelope_stale")
-    missing = ts.index("config_key_missing")
-    # The version check runs first, so an older envelope never reads as a missing key.
-    assert stale < missing
-    assert "bench_store provision" in ts[stale:missing]
+    assert ts.index("envelopeFault(pulled") < ts.index("config_key_missing")
+
+
+def test_a_newer_envelope_is_never_told_to_reseed():
+    newer = _envelope_fault(6, 5, False)
+    assert newer is not None
+    assert newer.startswith("config_envelope_newer")
+    assert "provision" not in newer.replace("do not reseed", "")
+
+
+@pytest.mark.parametrize(("version", "has_wrap"), [(5, False), (5, True), (4, True), (6, True)])
+def test_a_wrapped_or_current_envelope_is_no_fault(version: int, has_wrap: bool):
+    assert _envelope_fault(version, 5, has_wrap) is None

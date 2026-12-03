@@ -2,8 +2,8 @@
 
 `--region R` runs D-smoke (`account_api_smoke`) against the production origin of region R, read from regions.json, right after that region's account deploy. A red answer:
 
-  1. mails the operator through `emergency_mail.notify` (one send per red, with the region, the failing route, the status and the body excerpt),
-  2. prints the rollback commands of the deploy record (`--record`, the file `deploy_record before` wrote, its `rollback` object),
+  1. prints the rollback commands of the deploy record (`--record`, the file `deploy_record before` wrote, its `rollback` object), before anything that can fail,
+  2. mails the operator through `emergency_mail.notify` (one send per red run, with the region, the first failing route, the status and the body excerpt; every red route is on the printed RED line, not in the mail),
   3. exits 1, which stops the release before the next region once the release order is region-major (PLAN-preprod-simulation W1).
 
 It never rolls back: a Worker rollback can break on rows the new code wrote and a D1 restore erases customer writes, so the choice stays with the operator. A green origin sends nothing.
@@ -91,17 +91,24 @@ def check(
     print(
         f"edge region smoke: {region} RED ({len(red)} route(s)): {'; '.join(smoke.failures(outcomes))}"
     )
-    record = notify(region, first.route, first.status, first.excerpt, rollback)
-    if record.get("sent"):
-        print(f"edge region smoke: emergency mail sent (MessageId {record.get('message_id', '')})")
-    else:
-        print(f"edge region smoke: emergency mail NOT sent: {record.get('error', '')}")
     print("edge region smoke: NO rollback was run; the commands, in order:")
     if isinstance(rollback, str):
         print(f"  {rollback}")
     else:
         for name, command in rollback.items():
             print(f"  {name}: {command}")
+    try:
+        record = notify(region, first.route, first.status, first.excerpt, rollback)
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+    ) as exc:  # the red path must reach its exit code when the mailer or the ingest post raises
+        record = {"sent": False, "error": f"{type(exc).__name__}: {exc}"}
+    if record.get("sent"):
+        print(f"edge region smoke: emergency mail sent (MessageId {record.get('message_id', '')})")
+    else:
+        print(f"edge region smoke: emergency mail NOT sent: {record.get('error', '')}")
     return 1
 
 

@@ -171,6 +171,18 @@ def test_a_malformed_case_or_table_is_a_usage_error_not_a_traceback(
         assert "malformed" in capsys.readouterr().err
 
 
+def test_a_malformed_run_file_names_the_run_and_not_the_table(
+    tmp_path: pathlib.Path, expected, capsys
+) -> None:
+    wanted, controls = expected
+    good = write(tmp_path / "a.json", run_of("onprem", wanted, controls))
+    listy = write(tmp_path / "b.json", [1, 2])
+    assert decide.main(["compare", good, listy]) == 2
+    err = capsys.readouterr().err
+    assert "the bench run is not a JSON object" in err
+    assert "table or the case file" not in err
+
+
 def test_the_scenario_is_registered_for_the_stack_only_and_passes_on_the_real_table() -> None:
     registry = onprem_suites.load_all()
     member = registry["decide"]["table_is_well_formed"]
