@@ -25,6 +25,7 @@ That is one edit away, it is reviewable, and it cannot reach a path its author d
 NO CROSS-TALK with block-worktree-add.sh: `git worktree add x` has `worktree` between `git` and `add`, so the pattern below cannot see it. Pinned by a case in test-hooks.sh, because two guards matching adjacent shapes is exactly where a regex change silently swallows the wrong one.
 """
 
+import os
 import pathlib
 
 from rediacc_hooks import commit_policy, hookio, shellscan
@@ -108,7 +109,10 @@ def run(ev):
         cmd, ev.field("cwd") or None, root, _repo_scope.verb_is("add"), expected
     ):
         return hookio.ALLOW
-    _target = shellscan.target_root(scan, root, verb="add", cmd=cmd)
+    # The toplevel each `git add` lands in, its `cd` and `-C` composed onto the tool call's `cwd` (`_repo_scope.placed_top`), a doubt reading this checkout. Resolved from the root instead (`shellscan.target_root`), `cd ../.. && git add -A` typed in `<root>/packages/cli` landed in the root's grandparent, an existing directory outside every bound tree, and the sweep of this checkout was admitted (class sweep of 2026-12-02).
+    cwd = ev.field("cwd")
+    base = cwd if cwd and os.path.isabs(cwd) else root
+    _target = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("add"), expected, root)
     # Either bound tree is this checkout (box LT11): the landing tree is shared with the landing session, so a sweep there is the one this guard refuses.
     trees = commit_policy.bound_trees(root)
     if _target != "" and not any(_is_inside(_target, tree) for tree in trees):

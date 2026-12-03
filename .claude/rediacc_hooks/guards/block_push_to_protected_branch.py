@@ -75,7 +75,7 @@ import sys
 import time
 
 from rediacc_hooks import commit_policy, hookio, plan_gate, shellscan, syspath
-from rediacc_hooks.guards import _backup_push, tables
+from rediacc_hooks.guards import _backup_push, _repo_scope, tables
 from rediacc_hooks.wellknown import GH_ORIGIN, GH_REPO
 
 __getattr__ = tables("block_push_to_protected_branch", "EDGE_CASES", "ENVS")
@@ -617,11 +617,18 @@ def run(ev):
     if not (hookio.grep_q(BARE_PUSH, scan) or hookio.grep_q(BARE_HEAD, scan)):
         return hookio.ALLOW
 
-    # `cd "${CLAUDE_PROJECT_DIR:-.}"`, same convention as block_merge_with_unpushed.py, then
-    # resolve any `-C <dir>` / `cd <dir>` hint the command itself carries (a chained dispatcher runs several guards in one interpreter, so this reads cwd rather than changing it).
+    # The checkout whose branch is read: each push's `cd` and `-C` composed onto the tool call's `cwd` the way bash and git compose them (`_repo_scope.placed_top`), so a chained dispatcher reads the directory rather than changing it. Resolved from the project root instead, `cd ../.. && git push` typed in `<root>/packages/cli` landed in the root's grandparent, a directory naming no repository, and a push to `main` was admitted (class sweep of 2026-12-02). A doubt, or runs in different repositories, read this checkout.
     root = ev.project_dir
-    target = shellscan.target_root(scan, root, verb="push", cmd=cmd)
-    git_root = target if target != "" else root
+    cwd = ev.field("cwd")
+    expected = _repo_scope.text_matches(GIT_PUSH_AT_CMD, text_scan)
+    target = _repo_scope.placed_top(
+        cmd,
+        cwd if cwd and os.path.isabs(cwd) else root,
+        _repo_scope.verb_is("push"),
+        expected,
+        root,
+    )
+    git_root = target or root
 
     branch = hookio.git_out(["symbolic-ref", "--short", "-q", "HEAD"], cwd=git_root, want_rc=True)
     if branch is None or branch == "":

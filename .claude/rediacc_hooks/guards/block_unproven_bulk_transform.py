@@ -845,10 +845,15 @@ def run(ev):
     # ANOTHER REPO'S STAGED COUNT IS NOT THIS GUARD'S BUSINESS.
     # Same class of defect as block_untagged_commit / block_unverified_push / block_blanket_git_add (see shellscan.target_root's own docstring): reproduced live 2026-09-23, a writer's `git -C <scratchpad fixture> commit` (equally: a leading `cd <fixture> &&`) was refused citing 255 staged files, which was CONSOLE's own count, never the fixture's.
     # `root`/CLAUDE_PROJECT_DIR is only the right tree to judge when the command does not name a different one itself. `target_root` returns "" for an unresolvable hint, so a bogus `-C` path does NOT exempt a command: the guard falls through and keeps judging `root`.
-    if shellscan.target_root(scan, root, verb="commit", cmd=cmd) != "":
+    # The hint is placed from the tool call's `cwd`, the way bash and git compose a `cd` and a `-C` (`_repo_scope.placed_top`), and it stands the guard down only for a toplevel that is neither this root nor the `cwd`'s own, whose index the count below reads. Resolved from the root instead (`shellscan.target_root`), `cd ../.. && git commit` typed in `<root>/packages/cli` landed in the root's grandparent and the commit was admitted uncounted (class sweep of 2026-12-02). A doubt judges here.
+    expected = _repo_scope.text_matches(PSC.GIT_COMMIT, scan)
+    _cwd = ev.field("cwd")
+    base = _cwd if _cwd and os.path.isabs(_cwd) else root
+    top = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("commit"), expected, root)
+    here = commit_policy.toplevel(base) or root
+    if top and os.path.realpath(top) not in {os.path.realpath(root), os.path.realpath(here)}:
         return hookio.ALLOW
     # The event's `cwd` names a target too when the command names none (#381462dc): measured 2026-11-11, a 30-path commit with `cwd` in a `/tmp` `git init` was refused, since `target_root` reads only `cd` and `-C`. `_repo_scope.elsewhere` admits only when every `git commit` lands in a repository with a git common dir of its own (or in no repository, outside this tree).
-    expected = _repo_scope.text_matches(PSC.GIT_COMMIT, scan)
     if _repo_scope.elsewhere(
         cmd, ev.field("cwd") or None, root, _repo_scope.verb_is("commit"), expected
     ):

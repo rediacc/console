@@ -1731,6 +1731,64 @@ else:
     )
     fails += 1
 
+# ---- a subdirectory cwd (class sweep of 2026-12-02) ----------------------------------------
+# The branch is read in the checkout each push's `cd` and `-C` reach from the tool call's `cwd`. Resolved from the project root instead, `cd ../..` typed in `<root>/packages/cli` landed in the root's grandparent, a directory naming no repository, and a push to `main` was admitted.
+SUBDIR_MAIN = pathlib.Path(_make_repo("main"))
+SUBDIR_FEATURE = pathlib.Path(_make_repo("0914-1"))
+for _repo in (SUBDIR_MAIN, SUBDIR_FEATURE):
+    (_repo / "packages" / "cli").mkdir(parents=True)
+SUBDIR_CASES = [
+    # (name, command, root, cwd, expect_blocked)
+    (
+        "subdir cwd: cd ../.. && git push, on main",
+        "cd ../.. && git push",
+        SUBDIR_MAIN,
+        SUBDIR_MAIN / "packages" / "cli",
+        True,
+    ),
+    (
+        "CONTROL subdir cwd: git -C ../.. push origin HEAD, on main",
+        "git -C ../.. push origin HEAD",
+        SUBDIR_MAIN,
+        SUBDIR_MAIN / "packages" / "cli",
+        True,
+    ),
+    (
+        "CONTROL subdir cwd: cd ../.. && git push, on a feature branch",
+        "cd ../.. && git push",
+        SUBDIR_FEATURE,
+        SUBDIR_FEATURE / "packages" / "cli",
+        False,
+    ),
+]
+for name, command, root, cwd, want in SUBDIR_CASES:
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
+    proc = subprocess.run(
+        GUARD_ARGV,
+        input=json.dumps(
+            {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(cwd)}
+        ),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
+    got = proc.returncode != 0
+    blocked += got
+    ok = got == want
+    fails += not ok
+    print(
+        "%-72s want=%-9s got=%-9s %s"
+        % (
+            name,
+            "BLOCKED" if want else "allowed",
+            "BLOCKED" if got else "allowed",
+            "ok" if ok else "*** FAIL ***",
+        )
+    )
+    if not ok and proc.stderr:
+        print("    stderr: %s" % proc.stderr.strip().splitlines()[-3:])
+
 # `_redact_url` directly (review 040ac26b.1): a credential, a secret holding `@`, no credential, an `@` only in the path, and an ssh URL; a redaction that drops nothing fails the first two rows.
 _GUARD_SPEC = importlib.util.spec_from_file_location("redact_guard", _GUARD_FILE)
 if _GUARD_SPEC is None or _GUARD_SPEC.loader is None:
@@ -1759,6 +1817,7 @@ TOTAL = (
     + len(REAL_MIRROR_CASES)
     + len(TWO_TREE_CASES)
     + len(SUB_CASES)
+    + len(SUBDIR_CASES)
 )
 
 print()

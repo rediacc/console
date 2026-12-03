@@ -26,11 +26,11 @@ GUARD_ARGV = [sys.executable, DISPATCH, "block_unproven_bulk_transform"]
 BULK = 20  # must match BULK_FILE_THRESHOLD's default
 
 
-def run(command, cwd):
+def run(command, cwd, root=None):
     # CLAUDE_PROJECT_DIR is pinned to the same value carried as `cwd`, which is the honest simulation of the real harness invariant block_blanket_git_add.py:110-111 documents: the harness resets the shell's directory after every call, so `ev.cwd` is the project directory on every invocation. Left unset, `root` inside the guard resolved from whatever ambient environment the test
     # runner happened to hold, which was inert only while no case named a different repo via `-C`/`cd`.
     env = dict(os.environ)
-    env["CLAUDE_PROJECT_DIR"] = cwd
+    env["CLAUDE_PROJECT_DIR"] = root or cwd
     proc = _harness.run(
         GUARD_ARGV,
         input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}, "cwd": cwd}),
@@ -91,8 +91,8 @@ class Tally:
     total = 0
 
 
-def case(name, command, cwd, want_blocked):
-    got, err = run(command, cwd)
+def case(name, command, cwd, want_blocked, root=None):
+    got, err = run(command, cwd, root)
     Tally.total += 1
     Tally.blocked += got
     ok = got == want_blocked
@@ -1119,6 +1119,26 @@ case(
     'git commit -m "docs: a row" -- one.md 2>&1 | tail -1',
     fd_repo,
     False,
+)
+
+# A SUBDIRECTORY CWD (class sweep of 2026-12-02). The commit is placed from the tool call's `cwd`, its `cd` composed on top. Resolved from the project root, `cd ../..` typed in `<root>/packages/cli` landed in the root's grandparent, an existing directory outside the checkout, and the bulk commit was admitted uncounted.
+sub_repo = scratch_repo()
+stage_files(sub_repo, BULK)
+sub_cwd = os.path.join(sub_repo, "packages", "cli")
+os.makedirs(sub_cwd)
+case(
+    "subdir cwd: cd ../.. && an unproven bulk commit is blocked",
+    'cd ../.. && git commit -m "style: reflow the tree"',
+    sub_cwd,
+    True,
+    root=sub_repo,
+)
+case(
+    "CONTROL subdir cwd: cd ../.. && the same commit, proof quoted, is allowed",
+    'cd ../.. && git commit -m "style: reflow the tree\n\nshape-cluster diff: 0 files lost a shape"',
+    sub_cwd,
+    False,
+    root=sub_repo,
 )
 
 # ---- WHAT A PROOF LINE MUST CARRY (#d47f0539) -------------------------------

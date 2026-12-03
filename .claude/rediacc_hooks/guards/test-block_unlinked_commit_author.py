@@ -25,6 +25,10 @@ LINKED = "fixture@example.invalid"
 UNLINKED = "stranger@example.invalid"
 MARK = "is not linked to a GitHub account"
 DOUBT = "cannot be read before the command runs"
+# The origin line `git config --show-origin` gives for `side`'s own address, which only a read in `side` prints.
+ORIGIN = "file:.git/config\t%s" % "stranger@example.invalid"
+# The `cwd` of a row carrying a fifth element, relative to the project.
+SUB = "side/sub"
 # Both sides of an identity pinned on the command line, so the repository a commit lands in cannot change it.
 PIN = "-c author.email=%s -c committer.email=%s" % (LINKED, LINKED)
 
@@ -84,12 +88,10 @@ def build(base):
     return project, outside
 
 
-def guard(base, cmd, project):
+def guard(base, cmd, project, cwd):
     proc = subprocess.run(
         [sys.executable, DISPATCH, STEM],
-        input=json.dumps(
-            {"tool_name": "Bash", "cwd": str(project), "tool_input": {"command": cmd}}
-        ),
+        input=json.dumps({"tool_name": "Bash", "cwd": str(cwd), "tool_input": {"command": cmd}}),
         capture_output=True,
         text=True,
         cwd=str(project),
@@ -219,12 +221,21 @@ def rows_hold(base):
             2,
         ),
         ("CONTROL: an unknown unrelated variable", 'FOO="$X" git commit -m x', 0),
+        # A SUBDIRECTORY CWD (class sweep of 2026-12-02): the origins the refusal names are read where the commit lands, its `cd` composed onto the tool call's `cwd`. Resolved from the root, `cd ..` from `side/sub` read the root's parent, which names no repository, and the refusal named only the global file.
+        ("subdir cwd: cd .. names side's own origin", "cd .. && git commit -m x", 2, ORIGIN, SUB),
+        (
+            "CONTROL subdir cwd: cd ../.. lands in this checkout",
+            "cd ../.. && git commit -m x",
+            0,
+            MARK,
+            SUB,
+        ),
     ]
     failures = 0
     for row in rows:
         label, cmd, want = row[:3]
         mark = row[3] if len(row) > 3 else MARK
-        rc, err = guard(base, cmd, project)
+        rc, err = guard(base, cmd, project, project / row[4] if len(row) > 4 else project)
         ok = rc == want and (want == 0 or mark in err)
         failures += not ok
         print("%s  %-52s rc=%d want=%d" % ("ok  " if ok else "FAIL", label, rc, want))

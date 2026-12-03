@@ -47,8 +47,8 @@ import subprocess
 import time
 
 from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import _repo_scope, tables
 from rediacc_hooks.guards import block_prose_style_commit as PSC
-from rediacc_hooks.guards import tables
 
 __getattr__ = tables("warn_staged_shape_duplication", "EDGE_CASES")
 
@@ -328,12 +328,18 @@ def _probe_commit(ev, deadline):
     root = ev.env("CLAUDE_PROJECT_DIR", "") or hookio.git_out(["rev-parse", "--show-toplevel"])
 
     # ANOTHER REPO'S STAGED FILES ARE NOT THIS GUARD'S BUSINESS, same class as block_unproven_bulk_transform's 2026-09-23 fix (see shellscan.target_root's own docstring): a `-C <other-repo>`/`cd <other-repo> &&` commit would otherwise be scanned against CONSOLE's own staged paths.
-    if shellscan.target_root(scan, root, verb="commit", cmd=cmd) != "":
+    # Placed from the tool call's `cwd` (`_repo_scope.placed_top`), standing down only for a toplevel that is neither this root nor the `cwd`'s own, whose index is read below: resolved from the root instead, `cd ../.. && git commit` typed in `<root>/packages/cli` landed in the root's grandparent and the scan stood down (class sweep of 2026-12-02).
+    if not root:
+        return hookio.ALLOW
+    _cwd = ev.field("cwd")
+    base = _cwd if _cwd and os.path.isabs(_cwd) else root
+    expected = _repo_scope.text_matches(PSC.GIT_COMMIT, scan)
+    top = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("commit"), expected, root)
+    here = commit_policy.toplevel(base) or root
+    if top and os.path.realpath(top) not in {os.path.realpath(root), os.path.realpath(here)}:
         return hookio.ALLOW
 
     cwd = ev.field("cwd") or root
-    if not root:
-        return hookio.ALLOW
 
     paths, from_worktree = _changed(_pathspecs(cmd), cwd)
     if not paths:

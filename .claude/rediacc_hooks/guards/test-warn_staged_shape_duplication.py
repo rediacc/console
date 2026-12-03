@@ -117,7 +117,7 @@ class Tally:
     cases = 0
 
 
-def run_guard(command, root, env_extra=None, path=None):
+def run_guard(command, root, env_extra=None, path=None, cwd=None):
     """(rc, stdout, stderr, elapsed) for one command, through the dispatcher."""
     env = dict(os.environ)
     env["CLAUDE_PROJECT_DIR"] = str(root)
@@ -130,7 +130,7 @@ def run_guard(command, root, env_extra=None, path=None):
     proc = _harness.run(
         [sys.executable, DISPATCH, "warn_staged_shape_duplication"],
         input=json.dumps(
-            {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(root)}
+            {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(cwd or root)}
         ),
         capture_output=True,
         text=True,
@@ -335,6 +335,21 @@ case(
     'git -C %s commit -m "chore: unrelated"' % FOREIGN,
     ROOT,
     SILENT,
+)
+# A SUBDIRECTORY CWD (class sweep of 2026-12-02): `cd ../..` from `<root>/scripts/gates` is this checkout, whose 13 staged corpus files speak. Resolved from the root, it landed in the root's grandparent, an existing directory outside the checkout, and the scan stood down silent.
+case(
+    "subdir cwd: cd ../.. && a commit reads this checkout's 13 staged corpus files",
+    'cd ../.. && git commit -m "feat: many"',
+    ROOT,
+    NOTICE,
+    cwd=ROOT / "scripts" / "gates",
+)
+case(
+    "CONTROL subdir cwd: a `-C <foreign>` commit stays the foreign repo's",
+    'git -C %s commit -m "chore: unrelated"' % FOREIGN,
+    ROOT,
+    SILENT,
+    cwd=ROOT / "scripts" / "gates",
 )
 
 git(ROOT, "reset", "-q")

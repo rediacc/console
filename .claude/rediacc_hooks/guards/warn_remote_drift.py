@@ -19,6 +19,7 @@ guard's own header forbids.
 PORT NOTE ON THE HEREDOC. `cat >&2 <<EOF ... EOF` emits its body with the final newline included and nothing appended, so it is `ev.warn_raw`, not `ev.warn`. `warn` would add a second newline and the differential compares that byte.
 """
 
+import os
 import subprocess
 
 from rediacc_hooks import commit_policy, hookio, shellscan
@@ -137,13 +138,14 @@ def run(ev):
     # ALLOW rather than block: this hook is an ADVISORY drift warning, and a guard that cannot establish where it is has no standing to judge a command. Refusing here would fire on every invocation outside a checkout.
     if this_root == "":
         return hookio.ALLOW
-    if shellscan.target_root(cmd, this_root, verb="push") != "":
-        return hookio.ALLOW
     # Only the pushes that act on THIS checkout: a `git -C <dir> push` whose directory resolves to another repository, or to none (an unexpanded `$VAR`), is not this tree's drift. The lexer reaches pushes the old text match never saw (`eval`, `sh -c`, `git -C`), so the scope has to be explicit.
+    # Each push is placed from the tool call's `cwd`, as bash and git place it. Resolved from the root instead (`shellscan.target_root`, `run_repo` with the root as base), `cd ../.. && git push` typed in `<root>/packages/cli` landed in the root's grandparent and the drift went unreported (class sweep of 2026-12-02).
+    cwd = ev.field("cwd")
+    base = cwd if cwd and os.path.isabs(cwd) else this_root
     pushes = [
         r
         for r in commit_policy.git_runs(cmd, "push")
-        if commit_policy.run_repo(r, this_root, root=this_root) == this_root
+        if commit_policy.run_repo(r, base, root=this_root) == this_root
     ]
     if not pushes:
         return hookio.ALLOW

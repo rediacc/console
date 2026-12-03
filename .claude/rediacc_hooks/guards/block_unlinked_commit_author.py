@@ -284,7 +284,19 @@ def run(ev):
     # target outside the root is no longer let through by its path alone: `GIT_DIR=<this checkout>/.git git -C <scratch> commit` was (measured 2026-11-11, rc 0), and `_elsewhere` reads that `GIT_DIR` as a doubt.
     if _elsewhere(ev, cmd, scan, root):
         return hookio.ALLOW
-    target = shellscan.target_root(scan, root, verb="commit", cmd=cmd) or root
+    # The directory the identity is read in when a commit's own place is unknown, and the one the refusal's origins come from: each commit's `cd` and `-C` composed onto the tool call's `cwd` (`_repo_scope.placed_top`). Resolved from the root instead, `cd ../.. && git commit` typed in `<root>/packages/cli` read the root's grandparent, which names no repository, so the refusal named no origin for the address (class sweep of 2026-12-02).
+    _cwd = ev.field("cwd")
+    expected = _repo_scope.text_matches(COMMIT_AT_COMMAND_POS, scan)
+    target = (
+        _repo_scope.placed_top(
+            cmd,
+            _cwd if _cwd and os.path.isabs(_cwd) else root,
+            _repo_scope.verb_is("commit"),
+            expected,
+            root,
+        )
+        or root
+    )
 
     identity_file = ev.env("COMMIT_IDENTITY_FILE") or "%s/.ci/config/commit-identity.json" % root
     if not os.access(identity_file, os.R_OK):
