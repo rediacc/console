@@ -11,6 +11,8 @@ THE LEDGER. An admitted escape appends one line per push to agent/ledgers/vm-che
 
 THE VERIFIED CHAIN (agent/plans/PLAN-vmcheck-incremental.md V2). A renet-only receipt whose run diffed against a both-phase VERIFIED account commit admits a push touching both sides; the same receipt is refused when the account side moved after that commit (`chain-touched`), when the base commit has no receipt, and when its receipt is NOT_VERIFIED (`chain-broken`).
 
+PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2). A renet-only receipt carrying `inputsBy`, taken before an account commit landed on origin/main and was merged into the branch, admits the renet-only push although the whole-tier digest moved; the same world without `inputsBy` is refused `other-inputs`, and a both-phase receipt with `inputsBy` is refused once an account commit sits in the pushed range itself. The WHOLE-TIER control plants `inputs_by = None` in the guard and requires the admitted push to flip to refused.
+
 TWO TREES OF ONE REPOSITORY (PLAN-two-track-merge-dev LT6). A linked tree beside a VERIFIED console world, on its own branch with its own CLI change: its push, typed there or named by `git -C`, is refused with no receipt of its own and admitted with one, and the console world's own push stays admitted.
 
 THE MUTANTS ARE PROVEN HERE TOO. The guard's `DEFECT` and every one of its `MUTANTS` (`inputs-always-equal`, `asked-always-true`, `phases-ignored`, `account-side-dropped`, `chain-touched-ignored`, `sibling-tree-unjudged`) are each planted in a copy run through the same payloads, and each must flip at least one refusal to allowed; a suite whose green did not depend on that line would pass the copy too.
