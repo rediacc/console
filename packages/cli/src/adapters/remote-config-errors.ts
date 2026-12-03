@@ -96,6 +96,20 @@ export class RemoteVersionConflictError extends Error {
 }
 
 /**
+ * The server refused a create (HTTP 409 `config_exists_for_team`): the organization allows one
+ * config per team and this team already holds `existingConfigId`, which the caller can attach to.
+ */
+export class RemoteConfigExistsForTeamError extends Error {
+  constructor(
+    public readonly existingConfigId: string,
+    serverMessage: string
+  ) {
+    super(serverMessage);
+    this.name = 'RemoteConfigExistsForTeamError';
+  }
+}
+
+/**
  * The server refused a push that drops committed paths without a matching tombstone (HTTP 409
  * `precondition_failed`, T9): the push was built from a copy older than the server's, or deletes
  * a value this device never saw. Not a version conflict: replaying the same push cannot succeed,
@@ -410,6 +424,10 @@ function classifyConflict(error: ConfigServerError, configName: string): Error {
       return new RemoteStaleSlotError({ cause: error }, configName);
     case 'precondition_failed':
       return new RemotePreconditionError(configName, error.mismatchedPaths ?? []);
+    case 'config_exists_for_team':
+      return error.existingConfigId
+        ? new RemoteConfigExistsForTeamError(error.existingConfigId, error.message)
+        : new RemoteVersionConflictError(error.message);
     default:
       return new RemoteVersionConflictError(error.message);
   }

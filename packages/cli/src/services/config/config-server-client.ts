@@ -54,7 +54,9 @@ export class ConfigServerError extends Error {
      */
     public readonly newServerToken?: string,
     /** A 409 `precondition_failed`: the commitment keys the server refused (blinded in envelope v3). */
-    public readonly mismatchedPaths?: string[]
+    public readonly mismatchedPaths?: string[],
+    /** A 409 `config_exists_for_team`: the config the team already holds. */
+    public readonly existingConfigId?: string
   ) {
     super(message);
     this.name = 'ConfigServerError';
@@ -64,13 +66,30 @@ export class ConfigServerError extends Error {
 /** The ConfigServerError for an inner status of 400 or more, carrying what the error body names. */
 function serverErrorFrom(
   status: number,
-  parsed: { error?: string; code?: string; newServerToken?: string; mismatchedPaths?: unknown }
+  parsed: {
+    error?: string;
+    code?: string;
+    newServerToken?: string;
+    mismatchedPaths?: unknown;
+    configId?: unknown;
+  }
 ): ConfigServerError {
   const msg = parsed.error ?? `Config server returned HTTP ${status}`;
   const paths = Array.isArray(parsed.mismatchedPaths)
     ? parsed.mismatchedPaths.filter((p): p is string => typeof p === 'string')
     : undefined;
-  return new ConfigServerError(msg, status, parsed.code, parsed.newServerToken, paths);
+  const existingConfigId =
+    parsed.code === 'config_exists_for_team' && typeof parsed.configId === 'string'
+      ? parsed.configId
+      : undefined;
+  return new ConfigServerError(
+    msg,
+    status,
+    parsed.code,
+    parsed.newServerToken,
+    paths,
+    existingConfigId
+  );
 }
 
 /** Default HTTP method for config server requests. */
@@ -137,6 +156,7 @@ export async function configServerFetch<T = unknown>(
     code?: string;
     newServerToken?: string;
     mismatchedPaths?: unknown;
+    configId?: unknown;
   };
 
   // Check the inner HTTP status

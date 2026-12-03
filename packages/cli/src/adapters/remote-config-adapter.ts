@@ -67,6 +67,7 @@ export {
   findUnreachable,
   isNetworkError,
   RemoteAuthError,
+  RemoteConfigExistsForTeamError,
   RemoteConfigUndecryptableError,
   RemoteEnvelopeTooOldError,
   RemotePasskeySecretMissingError,

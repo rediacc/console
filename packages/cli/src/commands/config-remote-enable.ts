@@ -21,7 +21,11 @@
  */
 
 import { toFullConfig } from '@rediacc/shared/config-schema';
-import type { RemoteConfigAdapter, RemoteConfigEntry } from '../adapters/remote-config-adapter.js';
+import {
+  type RemoteConfigAdapter,
+  type RemoteConfigEntry,
+  RemoteConfigExistsForTeamError,
+} from '../adapters/remote-config-adapter.js';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import {
@@ -437,6 +441,31 @@ async function pickEntry(entries: RemoteConfigEntry[]): Promise<RemoteConfigEntr
   return entries.find((e) => e.configId === picked);
 }
 
+/**
+ * The org allows one config per team and this team already holds `existingId` (409
+ * `config_exists_for_team`): on a TTY offer to attach to it, headless refuse naming the id and
+ * `--config-id`. The entry comes from the store's list when it shows it.
+ */
+async function existingForTeam(
+  adapter: RemoteConfigAdapter,
+  existingId: string
+): Promise<RemoteConfigEntry> {
+  if (process.stdin.isTTY !== true) {
+    throw new ValidationError(t('commands.vault.enable.existsForTeamHeadless', { id: existingId }));
+  }
+  const attach = await askConfirm(
+    t('commands.vault.enable.existsForTeamPrompt', { id: existingId }),
+    true
+  );
+  if (!attach) {
+    throw new ValidationError(t('commands.vault.enable.existsForTeamDeclined', { id: existingId }));
+  }
+  const listed = (await adapter.listConfigs().catch(() => [])).find(
+    (e) => e.configId === existingId
+  );
+  return listed ?? { configId: existingId, version: 0, lastModified: '' };
+}
+
 /** Re-address a pointer at an existing store entry. */
 function pointerFor(pointer: RemoteConfig, entry: RemoteConfigEntry): RemoteConfig {
   // The team is exactly the entry's: a stale team from the handoff would scope the pull to a team the entry is not in.
@@ -481,6 +510,14 @@ async function addressAndPull(
 
   const pulled = await pullOrNull(mintedAdapter);
   if (pulled) return { pointer: minted, pulled, seeded: false };
+  const seedOrAttach = async (): Promise<Addressed> => {
+    try {
+      return { pointer: minted, pulled: await seed(mintedAdapter, local), seeded: true };
+    } catch (error) {
+      if (!(error instanceof RemoteConfigExistsForTeamError)) throw error;
+      return attach(await existingForTeam(mintedAdapter, error.existingConfigId));
+    }
+  };
 
   // Only the headless pointer still needs the list; `new` was already chosen against it.
   if (choice.kind === 'pointer') {
@@ -491,7 +528,7 @@ async function addressAndPull(
     );
     if (existing) return attach(existing);
   }
-  return { pointer: minted, pulled: await seed(mintedAdapter, local), seeded: true };
+  return seedOrAttach();
 }
 
 /** See the module doc for the three-way contract this enforces. */
