@@ -2574,6 +2574,16 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 3.2,
   },
+  'check:ci-removed-env-vars': {
+    tracedAt: '2026-12-03T05:48Z',
+    tree: '20c3cacea051e704b947998f1b71f92d4c2e794b',
+    verdict: 'whole-tree',
+    reason: 'reaches 64.4% of the tracked entries through its content globs, over the 30% line',
+    reads: 10497,
+    listed: 4,
+    coveragePct: 64.4,
+    seconds: 3.8,
+  },
   'check:ci-renet-govulncheck': {
     tracedAt: '2026-11-24T18:33Z',
     tree: '04f5ed160c160aad282092bd54fd156e88db8ea2',
