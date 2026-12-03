@@ -4976,17 +4976,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 6,
+      "open": 3,
+      "done": 7,
       "open_sigs": [
         "0ef5d82f",
-        "608de8a7",
         "7d6ade7a",
         "e7b052a1"
       ],
       "done_sigs": [
         "2d7e96a5",
         "44aaeb1b",
+        "608de8a7",
         "6ec8c7ad",
         "c588d95a",
         "c8350b3a",
