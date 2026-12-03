@@ -4,15 +4,15 @@ import { visit } from 'unist-util-visit';
 
 /**
  * Resolves `{{limit:<PLAN>.<field>}}` in docs prose to the number in the one plan-limit table
- * (packages/shared/src/subscription/plan-limit-table.ts), so a translation never carries a digit
- * that can drift. An unknown plan or field throws and fails the build.
+ * (packages/shared/src/subscription/plan-limit-table.ts), so a docs page that uses a placeholder
+ * never carries a digit that can drift. (The en.json pricing cells are typed copy, held to the table by a test.) An unknown plan or field throws and fails the build.
  */
 
 const PLACEHOLDER_RE = /\{\{limit:([A-Za-z_]+)\.([A-Za-z]+)\}\}/g;
 
 type Row = (typeof PLAN_LIMIT_TABLE)[keyof typeof PLAN_LIMIT_TABLE];
 
-const num = (n: number | null): string => (n === null ? 'unlimited' : String(n));
+const num = (n: number | null): string => (n === null ? 'Unlimited' : String(n));
 
 /** Every field a placeholder may name, with the table value it reads. */
 export const PLAN_LIMIT_FIELDS: Readonly<Record<string, (row: Row) => string>> = {

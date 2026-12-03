@@ -38,6 +38,8 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+// Relative source path on purpose: this file runs as plain node under scripts/lib/node-ts-resolve.mjs, where the
+// @rediacc/shared exports map points at dist; the control test in remark-plan-limits.test.ts runs it that way.
 import { PLAN_LIMIT_TABLE } from '../../packages/shared/src/subscription/plan-limit-table.ts';
 
 /**
