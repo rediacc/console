@@ -167,7 +167,9 @@ def _main_world(monkeypatch, root, children=None):
     monkeypatch.setattr(deploy_bench.cf_auth, "resolve", lambda _a: deploy_bench.cf_auth.Auth("t"))
     monkeypatch.setattr(deploy_bench.cf_auth, "self_destruct", lambda _a: None)
     ran: list[str] = []
-    monkeypatch.setattr(deploy_bench, "_deploy", lambda _a, _r, region="eu": ran.append(region))
+    monkeypatch.setattr(
+        deploy_bench, "_deploy", lambda _a, _r, region="eu", **_kw: ran.append(region)
+    )
     return ran
 
 

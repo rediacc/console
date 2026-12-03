@@ -174,7 +174,7 @@ def test_smoke_failing_on_500_makes_main_exit_nonzero(monkeypatch, capsys):
     monkeypatch.setattr(deploy_bench.cf_auth, "resolve", lambda _a: auth)
     monkeypatch.setattr(deploy_bench.cf_auth, "self_destruct", lambda _a: None)
 
-    def failing(_a, _r, *_x):
+    def failing(_a, _r, *_x, **_kw):
         deploy_bench.smoke(lambda _u: (500, ""), lambda _s: None)
 
     monkeypatch.setattr(deploy_bench, "_deploy", failing)

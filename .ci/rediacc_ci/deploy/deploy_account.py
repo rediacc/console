@@ -67,7 +67,7 @@ import typing
 from rediacc_ci import log
 from rediacc_ci.core import common
 from rediacc_ci.core import wrangler as wrangler_cmd
-from rediacc_ci.deploy import console_executor, deploy_proxy
+from rediacc_ci.deploy import console_executor, deploy_proxy, migration_guard
 from rediacc_ci.ops import portal_captcha, queues_audit, service_bindings_audit
 
 # This module's own dotted name, the prefix of every diagnostic it prints (the same name `python3 -m` runs it by). A literal, because `__name__` is `__main__` under `-m`.
@@ -354,6 +354,35 @@ def migrations_argv(db_name: str, config: str) -> list[str]:
     ]
 
 
+def migration_refused(
+    worker_dir: pathlib.Path,
+    config: str,
+    db_name: str,
+    env: typing.Mapping[str, str],
+    shown: typing.Callable[[str], str],
+) -> bool:
+    """True when `migration_guard` refuses: a PENDING migration whose `-- requires:` box is still open (PLAN destructive-migration guard, operator ruling ASKED:2026-12-03T11:05Z). NOT PART OF THE TWIN, and silent when no migration names an unticked box, so such a run is byte-identical to the twin's. Without Cloudflare credentials (a dry run) the applied set is unknown, which refuses."""
+    try:
+        directory, table = migration_guard.d1_block(worker_dir / config)
+    except migration_guard.AppliedUnknownError as exc:
+        log.error(shown("migration guard: %s; no migration was applied" % exc))
+        return True
+
+    def applied() -> set[str]:
+        if not _has_credentials(env):
+            raise migration_guard.AppliedUnknownError("no Cloudflare credentials")
+        argv = migration_guard.applied_argv(wrangler_cmd.ARGV, db_name, config, table)
+        return migration_guard.read_applied(argv, worker_dir)
+
+    verdict = migration_guard.judge(common.repo_root(), directory, applied, target=shown(db_name))
+    for line in verdict.lines:
+        if line.startswith("x "):
+            log.error(shown(line[2:]))
+        else:
+            print(shown(line), flush=True)
+    return verdict.refuse
+
+
 def deploy_argv(config: str) -> list[str]:
     """`npx wrangler deploy --config "$CONFIG"` (:64)."""
     return [*wrangler_cmd.ARGV, "deploy", "--config", config]
@@ -571,6 +600,8 @@ def main(argv: list[str]) -> int:
             log.error("Could not read database_name from %s" % shown(config))
             return 1
         log.step("DRY RUN: %s; no command is run" % label)
+        if migration_refused(worker_dir, config, db_preview, os.environ, shown):
+            return 1
         try:
             bound = queues_audit.config_queues(worker_dir / config)
         except queues_audit.QueueAuditError as exc:
@@ -630,6 +661,9 @@ def main(argv: list[str]) -> int:
         check_services(common.repo_root(), "/".join((*WORKER_SUBDIR, config)), os.environ)
     except ServiceBindingError as exc:
         log.error(shown(str(exc)))
+        return 1
+    # After the read-only services audit (which names an unparseable config first) and before the queue check's first write.
+    if migration_refused(worker_dir, config, db_name, os.environ, shown):
         return 1
     try:
         for name in check_queues(worker_dir / config, os.environ):

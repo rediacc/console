@@ -19948,6 +19948,19 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    id: 'check:ci-destructive-migrations',
+    run: 'npm run check:ci-destructive-migrations',
+    gate: true,
+    paths: ['scripts/gates/check-destructive-migrations.ts'],
+    leaves: ['scripts/gates/check-destructive-migrations.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-account',
+      step: 'Destructive account migrations declare a prerequisite or a reason',
+    },
+  },
+  {
     id: 'check:ci-account-page-reachability',
     run: 'npm run check:ci-account-page-reachability',
     gate: true,

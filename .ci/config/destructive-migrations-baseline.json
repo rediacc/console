@@ -1,0 +1,285 @@
+{
+  "_comment": "Shrink-only (scripts/gates/check-destructive-migrations.ts). Header-less destructive statements in account migrations that predate the header grammar. Never add an entry: a new destructive migration carries `-- requires:` or `-- destructive-ok:`.",
+  "entries": [
+    {
+      "id": "07d0b044de58",
+      "migration": "0002_flatten_subscription_limits.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `subscriptions`",
+      "reason": "BLOCKER: 0002_flatten_subscription_limits.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "34e3211035af",
+      "migration": "0002_flatten_subscription_limits.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `subscription_activations`",
+      "reason": "BLOCKER: 0002_flatten_subscription_limits.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "91961e05346e",
+      "migration": "0002_flatten_subscription_limits.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `__old_signed_blobs`",
+      "reason": "BLOCKER: 0002_flatten_subscription_limits.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "ad82ea8ed744",
+      "migration": "0002_flatten_subscription_limits.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `signed_blobs`",
+      "reason": "BLOCKER: 0002_flatten_subscription_limits.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "fe8ef9f799cd",
+      "migration": "0002_flatten_subscription_limits.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `__old_subscription_activations`",
+      "reason": "BLOCKER: 0002_flatten_subscription_limits.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "3ccf09bddff4",
+      "migration": "0046_config_key_slots.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `config_user_keys`",
+      "reason": "BLOCKER: 0046_config_key_slots.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "7a74ea485402",
+      "migration": "0048_config_entries_null_team_unique.sql",
+      "kind": "DELETE",
+      "statement": "DELETE FROM `config_entries` WHERE `rowid` NOT IN ( SELECT `rowid` FROM ( SELECT `rowid`, ROW_NUMBER() OVER ( PARTITION BY `config_store_id`, coalesce(`team_id`",
+      "reason": "BLOCKER: 0048_config_entries_null_team_unique.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "d736c9026530",
+      "migration": "0066_console_executor_multi_org.sql",
+      "kind": "DELETE",
+      "statement": "DELETE FROM `config_executor_grants`",
+      "reason": "BLOCKER: 0066_console_executor_multi_org.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "1e5aaa9ac0fe",
+      "migration": "0072_free_license_drop_issuance_ip_hash.sql",
+      "kind": "DROP COLUMN",
+      "statement": "ALTER TABLE `free_license_issuances` DROP COLUMN `ip_prefix_hash`",
+      "reason": "BLOCKER: 0072_free_license_drop_issuance_ip_hash.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "a8bd493eed6c",
+      "migration": "0076_backup_store_ledgers.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `backup_waiting_chunks`",
+      "reason": "BLOCKER: 0076_backup_store_ledgers.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "c112c223032a",
+      "migration": "0076_backup_store_ledgers.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `backup_refset_pending`",
+      "reason": "BLOCKER: 0076_backup_store_ledgers.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "c4230a6d0ef2",
+      "migration": "0082_drop_license_sequences.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE IF EXISTS `license_sequences`",
+      "reason": "BLOCKER: 0082_drop_license_sequences.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "5dd9a781e2b3",
+      "migration": "0087_backup_waiting_chunks_blob.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `backup_waiting_chunks`",
+      "reason": "BLOCKER: 0087_backup_waiting_chunks_blob.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "afd9eca5918b",
+      "migration": "0090_partner_customer_optional_org.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `partner_customers_save`",
+      "reason": "BLOCKER: 0090_partner_customer_optional_org.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "e5f99637afef",
+      "migration": "0090_partner_customer_optional_org.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `partner_customers`",
+      "reason": "BLOCKER: 0090_partner_customer_optional_org.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "6509d0ad0e50",
+      "migration": "0101_rmcp_hardening_device_code_seal.sql",
+      "kind": "DROP COLUMN",
+      "statement": "ALTER TABLE `device_codes` DROP COLUMN `token`",
+      "reason": "BLOCKER: 0101_rmcp_hardening_device_code_seal.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "c2f8e15ded2f",
+      "migration": "0101_rmcp_hardening_device_code_seal.sql",
+      "kind": "DELETE",
+      "statement": "DELETE FROM `device_codes` WHERE `purpose` = '' AND `token` IS NOT NULL",
+      "reason": "BLOCKER: 0101_rmcp_hardening_device_code_seal.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "b604f8e37266",
+      "migration": "0124_config_recovery_uses.sql",
+      "kind": "DROP COLUMN",
+      "statement": "ALTER TABLE `config_key_slots` DROP COLUMN `replace_required_at`",
+      "reason": "BLOCKER: 0124_config_recovery_uses.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "c8d55ce75544",
+      "migration": "0125_ai_message_bodies_r2.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `ai_messages`",
+      "reason": "BLOCKER: 0125_ai_message_bodies_r2.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "8f9d9d76c792",
+      "migration": "0127_ai_store_hardening.sql",
+      "kind": "DELETE",
+      "statement": "DELETE FROM `ai_messages` WHERE NOT EXISTS (SELECT 1 FROM `ai_conversations` c WHERE c.`id` = `ai_messages`.`conversation_id`)",
+      "reason": "BLOCKER: 0127_ai_store_hardening.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "4295d9eeba03",
+      "migration": "0135_sign_in_hardening.sql",
+      "kind": "DELETE",
+      "statement": "DELETE FROM `reauth_tokens`",
+      "reason": "BLOCKER: 0135_sign_in_hardening.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "e6469bb958ba",
+      "migration": "0135_sign_in_hardening.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `elevated_sessions`",
+      "reason": "BLOCKER: 0135_sign_in_hardening.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "d2a0a6e2e6fa",
+      "migration": "0148_backup_reason_code.sql",
+      "kind": "DROP COLUMN",
+      "statement": "ALTER TABLE `backup_stream_status` DROP COLUMN `last_run_reason`",
+      "reason": "BLOCKER: 0148_backup_reason_code.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "75e33b4297a2",
+      "migration": "0151_passkey_key_roles.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `passkey_challenges`",
+      "reason": "BLOCKER: 0151_passkey_key_roles.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "ee26675875db",
+      "migration": "0156_member_keys.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `config_cek_handoffs`",
+      "reason": "BLOCKER: 0156_member_keys.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "45ea0fb7a1d1",
+      "migration": "0157_drop_identity_x25519.sql",
+      "kind": "DROP COLUMN",
+      "statement": "ALTER TABLE `config_user_identities` DROP COLUMN `x25519_public_key`",
+      "reason": "BLOCKER: 0157_drop_identity_x25519.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "0d5e9b89d471",
+      "migration": "0160_executor_slices.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `unattended_machine_keys`",
+      "reason": "BLOCKER: 0160_executor_slices.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "1414c34c89e4",
+      "migration": "0160_executor_slices.sql",
+      "kind": "DELETE",
+      "statement": "DELETE FROM `unattended_windows`",
+      "reason": "BLOCKER: 0160_executor_slices.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "2e62639d36c5",
+      "migration": "0160_executor_slices.sql",
+      "kind": "DROP COLUMN",
+      "statement": "ALTER TABLE `config_agent_grants` DROP COLUMN `wrapped_policy_keys`",
+      "reason": "BLOCKER: 0160_executor_slices.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "9810ce9845ab",
+      "migration": "0160_executor_slices.sql",
+      "kind": "DROP COLUMN",
+      "statement": "ALTER TABLE `config_agent_grants` DROP COLUMN `wrapped_config_key`",
+      "reason": "BLOCKER: 0160_executor_slices.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "9fd92c642702",
+      "migration": "0160_executor_slices.sql",
+      "kind": "DELETE",
+      "statement": "DELETE FROM `config_tokens` WHERE `agent_grant_id` IS NOT NULL",
+      "reason": "BLOCKER: 0160_executor_slices.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "b22af74cc40d",
+      "migration": "0160_executor_slices.sql",
+      "kind": "DROP COLUMN",
+      "statement": "ALTER TABLE `unattended_windows` DROP COLUMN `executor_session_id`",
+      "reason": "BLOCKER: 0160_executor_slices.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "eed667d32367",
+      "migration": "0160_executor_slices.sql",
+      "kind": "DELETE",
+      "statement": "DELETE FROM `config_agent_grants`",
+      "reason": "BLOCKER: 0160_executor_slices.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "f75e69ee8ce1",
+      "migration": "0162_cek_seals_creator_set_null.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `cek_seals`",
+      "reason": "BLOCKER: 0162_cek_seals_creator_set_null.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "4b415b1a5551",
+      "migration": "0171_invoice_manual_billing_profile.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `invoice_events`",
+      "reason": "BLOCKER: 0171_invoice_manual_billing_profile.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "6a68e61c6538",
+      "migration": "0171_invoice_manual_billing_profile.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `invoices`",
+      "reason": "BLOCKER: 0171_invoice_manual_billing_profile.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "c27539a937e3",
+      "migration": "0171_invoice_manual_billing_profile.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `invoice_events_save`",
+      "reason": "BLOCKER: 0171_invoice_manual_billing_profile.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "c6bea25dc4d8",
+      "migration": "0171_invoice_manual_billing_profile.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `invoices_save`",
+      "reason": "BLOCKER: 0171_invoice_manual_billing_profile.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "a82b18f15235",
+      "migration": "0175_backup_retention_no_cascade.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `backup_retention_on_drop`",
+      "reason": "BLOCKER: 0175_backup_retention_no_cascade.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    },
+    {
+      "id": "8f90a5180c96",
+      "migration": "0176_legal_notices_document.sql",
+      "kind": "DROP TABLE",
+      "statement": "DROP TABLE `terms_notices`",
+      "reason": "BLOCKER: 0176_legal_notices_document.sql predates the destructive-migration header grammar (2026-12-03) and has run on every account database, so a header on it would gate nothing at release time; it is listed so the gate can refuse every NEW header-less destructive statement"
+    }
+  ]
+}

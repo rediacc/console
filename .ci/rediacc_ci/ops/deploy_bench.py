@@ -56,6 +56,7 @@ from rediacc_ci.deploy import (
     deploy_account,
     deploy_record,
     deploy_signer,
+    migration_guard,
     set_account_worker_secrets,
 )
 from rediacc_ci.enterprise import control_db
@@ -145,6 +146,8 @@ Usage:
   deploy_bench --seed-root  only seed the root user (idempotent)
   deploy_bench --set-root-password
                             set BENCH_ROOT_PASSWORD on the existing root user (reset flow)
+  deploy_bench --strict     deploy, refusing (not only warning) when a pending
+                            migration's `-- requires:` plan box is still open
 
 Every form takes --region <eu|us|asia> (default eu). --region all (deploy only)
 deploys every region marked deployable in regions.json.
@@ -1107,7 +1110,30 @@ def _require_deployable(region: str, root) -> Target:
     return bench
 
 
-def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
+def migration_guard_check(root, worker_dir, config: str, database: str, strict: bool) -> None:
+    """The destructive-migration guard on bench (`rediacc_ci.deploy.migration_guard`): a pending migration whose `-- requires:` box is open, or an applied set that cannot be read, is a printed WARNING, because bench data is disposable; `--strict` makes either refuse before anything is migrated."""
+    try:
+        directory, table = migration_guard.d1_block(worker_dir / config)
+    except migration_guard.AppliedUnknownError as exc:
+        if strict:
+            raise DeployError("migration guard: %s; nothing was migrated" % exc) from None
+        log.warn("migration guard not run (bench, warning only): %s" % exc)
+        return
+
+    def applied() -> set[str]:
+        argv = migration_guard.applied_argv(wrangler.ARGV, database, config, table)
+        return migration_guard.read_applied(argv, worker_dir)
+
+    verdict = migration_guard.judge(
+        root, directory, applied, target=database, bench=True, strict=strict
+    )
+    for line in verdict.lines:
+        print(line, flush=True)
+    if verdict.refuse:
+        raise DeployError("migration guard refused under --strict; nothing was migrated")
+
+
+def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION, strict: bool = False) -> None:
     bench = _require_deployable(region, root)
     config, worker_name, domain = bench.config, bench.worker_name, bench.domain
     worker_dir = root / "workers" / "account"
@@ -1178,6 +1204,7 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION) -> None:
     _ensure_signers(root, region=region)
     capture_bookmark(worker_dir, region)
     database = db_name(region)
+    migration_guard_check(root, worker_dir, config, database, strict)
     log.step("Applying D1 migrations to %s (remote)" % database)
     _run(
         [*wrangler.ARGV, "d1", "migrations", "apply", database, "--remote", "--config", config],
@@ -1254,12 +1281,17 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     except ValueError as exc:
         log.error(str(exc))
         return 2
+    strict = "--strict" in argv
+    argv = [a for a in argv if a != "--strict"]
+    if strict and argv:
+        log.error("--strict applies to the deploy form only, not to %s" % argv[0])
+        return 2
     seed_only = argv == ["--seed-root"]
     password_only = argv == ["--set-root-password"]
     if argv and not (seed_only or password_only):
         log.error("Unknown argument: %s" % argv[0])
         log.error(
-            "deploy_bench takes no arguments but --region, --seed-root and --set-root-password; "
+            "deploy_bench takes no arguments but --region, --strict, --seed-root and --set-root-password; "
             "run with --help for usage."
         )
         return 2
@@ -1289,7 +1321,9 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
             worst = 0
             for each in regions:
                 log.step("Bench region %s" % each)
-                rc = _reexec_under_profile(["--region", each], each)
+                rc = _reexec_under_profile(
+                    ["--region", each, *(["--strict"] if strict else [])], each
+                )
                 worst = worst or (rc or 0)
             return worst
         rebound = _reexec_under_profile(original, regions[0])
@@ -1320,7 +1354,7 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
         log.error(str(exc))
         return 1
     try:
-        _deploy(auth, root, regions[0])
+        _deploy(auth, root, regions[0], strict=strict)
     except (DeployError, cf_auth.CfAuthError) as exc:
         for line in str(exc).splitlines():
             log.error(line)

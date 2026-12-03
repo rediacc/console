@@ -3254,6 +3254,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-no-node-env-routes
 
+      - name: Destructive account migrations declare a prerequisite or a reason
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-destructive-migrations
+
       - name: Account pages reachable from the menu or another page
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-page-reachability
