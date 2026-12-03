@@ -11,6 +11,7 @@
 import { stepDigest } from '@rediacc/shared/advisory';
 import {
   type ActionReceipt,
+  blindSensitiveStep,
   checkActionReceipt,
   type GatedEntry,
   type GatedRun,
@@ -89,15 +90,14 @@ function isTooFast(error: unknown): boolean {
 
 /** Raise the request for a gated run and print where to approve it; answers the request and the poll secret. */
 async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string[]) {
-  // The step goes out whole: the account server recomputes its digest and holds the summary to it, and the digest
-  // covers the raw values the executor recomputes from. Keeping a sensitive value off this wire needs a digest
-  // that commits to each value apart (review 8a89f5a1.1, reported to the plan).
-  const step = {
+  // The digest is over the raw run, the one the executor and `admitRun` recompute; the step goes out blind (AP15, review 8a89f5a1.1), every sensitive value in its hashed form, which digests the same, so the account server recomputes the digest and holds the summary to it without ever holding the secret.
+  const run = {
     pathKey: input.entry.pathKey,
     params: input.run.params,
     positionals: input.run.positionals ?? {},
   };
-  const digest = await stepDigest(step);
+  const digest = await stepDigest(run);
+  const step = await blindSensitiveStep(input.entry, run);
   const { pollSecret, pollVerifier } = await newActionPollSecret();
   const raised = await deps.server.raise({
     requesterKind: input.requester.kind,

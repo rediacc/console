@@ -8,11 +8,16 @@
  * cannot drift apart.
  */
 import { z } from 'zod';
-import { type DigestStep, stepDigest } from '../advisory/step-digest.js';
+import {
+  blindStep,
+  type DigestStep,
+  isHashedStepValue,
+  stepDigest,
+} from '../advisory/step-digest.js';
 import { type GrandEntry, isDeleteCommand, targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import { getCommand } from '../cli-contract/index.js';
-import { maskParams } from '../cli-contract/mask.js';
+import { isSensitiveParam, MASKED, maskParams } from '../cli-contract/mask.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { approvalChallenge } from '../config-crypto/exec-approval.js';
 import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
@@ -106,20 +111,74 @@ function shown(value: unknown): boolean {
   return value !== undefined && value !== null && value !== false;
 }
 
+/** A copy of a params or positionals record with every hashed value drawn as {@link MASKED}. */
+function hashedAsMasked(slots: Record<string, unknown> | undefined): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(slots ?? {}).map(([k, v]) => [k, isHashedStepValue(v) ? MASKED : v])
+  );
+}
+
 /**
  * The command line the approve page draws for a step, with every sensitive value masked: an option by the
  * contract's `sensitive` flag (by its name when the contract does not know it, failing closed), a positional by its
- * name (`maskParams`). The requester builds `summary.command` with it, and the raise schema refuses a summary whose
- * command is anything else, so the page never draws a command the digest does not cover, nor a secret.
+ * name (`maskParams`), and any value sent in its hashed form. The requester builds `summary.command` with it, and
+ * the raise schema refuses a summary whose command is anything else, so the page never draws a command the digest
+ * does not cover, nor a secret.
  */
 export function summaryCommandLine(entry: ContractCommand | undefined, step: DigestStep): string {
-  const positionals = Object.values(maskParams(undefined, step.positionals ?? {}))
+  const positionals = Object.values(maskParams(undefined, hashedAsMasked(step.positionals)))
     .filter((value) => value !== undefined && value !== null)
     .map(shellWord);
-  const flags = Object.entries(maskParams(entry, step.params ?? {}))
+  const flags = Object.entries(maskParams(entry, hashedAsMasked(step.params)))
     .filter(([, value]) => shown(value))
     .map(([key, value]) => (value === true ? `--${key}` : `--${key} ${shellWord(value)}`));
   return ['rdc', step.pathKey, ...positionals, ...flags].join(' ');
+}
+
+/**
+ * Whether a value must not travel in plain on an action request: an option the contract marks sensitive (by its
+ * name when the contract does not know it), a positional whose name looks sensitive, or any value holding a nested
+ * key `maskParams` would mask. Positionals are judged without the contract, as `maskParams` judges them.
+ */
+export function isSecretStepValue(
+  entry: ContractCommand | undefined,
+  where: 'params' | 'positionals',
+  key: string,
+  value: unknown
+): boolean {
+  const judge = where === 'params' ? entry : undefined;
+  if (isSensitiveParam(judge, key)) return true;
+  return JSON.stringify(maskParams(judge, { [key]: value })[key]) !== JSON.stringify(value);
+}
+
+/**
+ * The step a requester sends on the wire (AP15): every secret value (`isSecretStepValue`) in its hashed form, so
+ * the account server recomputes the same digest and draws the same masked command without ever holding the secret.
+ */
+export function blindSensitiveStep(
+  entry: ContractCommand | undefined,
+  step: DigestStep
+): Promise<DigestStep> {
+  return blindStep(step, (where, key, value) => isSecretStepValue(entry, where, key, value));
+}
+
+/**
+ * The slots of a step that carry a secret value in plain; empty for a step fit for the wire. An absent value, null
+ * and the {@link MASKED} placeholder reveal nothing and pass.
+ */
+export function plainSecretSlots(
+  entry: ContractCommand | undefined,
+  step: DigestStep
+): Array<{ where: 'params' | 'positionals'; key: string }> {
+  const found: Array<{ where: 'params' | 'positionals'; key: string }> = [];
+  for (const where of ['params', 'positionals'] as const) {
+    for (const [key, value] of Object.entries(step[where] ?? {})) {
+      if (value === undefined || value === null || value === MASKED) continue;
+      if (isHashedStepValue(value)) continue;
+      if (isSecretStepValue(entry, where, key, value)) found.push({ where, key });
+    }
+  }
+  return found;
 }
 
 /** The body of `POST /action-requests`. */
@@ -128,6 +187,7 @@ export const RaiseActionRequestSchema = z
     requesterKind: RequesterKindSchema,
     /** The device id, conversation id or grant id. */
     requesterId: z.string().min(1).max(200),
+    /** The step with every secret value in its hashed form (`blindSensitiveStep`); a plain secret is refused. */
     step: DigestStepSchema,
     /** The digest the requester states; the server refuses one that differs from `stepDigest(step)`. */
     stepDigest: StepDigestSchema,
@@ -135,7 +195,15 @@ export const RaiseActionRequestSchema = z
     pollVerifier: PollVerifierSchema,
   })
   .superRefine((body, ctx) => {
-    if (body.summary.command !== summaryCommandLine(getCommand(body.step.pathKey), body.step)) {
+    const entry = getCommand(body.step.pathKey);
+    for (const { where, key } of plainSecretSlots(entry, body.step)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['step', where, key],
+        message: 'A sensitive value travels only in its hashed form',
+      });
+    }
+    if (body.summary.command !== summaryCommandLine(entry, body.step)) {
       ctx.addIssue({
         code: 'custom',
         path: ['summary', 'command'],

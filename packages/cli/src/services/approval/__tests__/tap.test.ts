@@ -11,6 +11,8 @@ import {
   type ActionReceipt,
   actionMatchCode,
   type RaiseActionRequest,
+  RaiseActionRequestSchema,
+  statedDigestMatches,
 } from '@rediacc/shared/approval';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { approvalChallenge, newApprovalNonce, toBase64Url } from '@rediacc/shared/config-crypto';
@@ -57,6 +59,13 @@ function stubServer(polls: Array<(raised: RaiseActionRequest) => Promise<ActionR
   let polled = 0;
   const server: ActionRequestServer = {
     raise: vi.fn(async (body: RaiseActionRequest) => {
+      // What the account server does before it stores a raise: the wire schema, then the digest recomputed from the
+      // submitted step.
+      const parsed = RaiseActionRequestSchema.safeParse(body);
+      if (!parsed.success) throw new Error(`raise refused: ${parsed.error.message}`);
+      if (!(await statedDigestMatches(parsed.data.step, parsed.data.stepDigest))) {
+        throw new Error('raise refused: ACTION_REQUEST_DIGEST_MISMATCH');
+      }
       raised.push(body);
       return {
         request: {
@@ -227,6 +236,28 @@ describe('requestTap', () => {
       deps(server).d
     );
     expect(raised[0]?.summary.command).toBe('rdc config field rotate --new __redacted__');
+  });
+
+  it('a sensitive param travels hashed: never plain on the wire, the server digest equals ours, and the receipt admits the run (AP15)', async () => {
+    const { server, raised } = stubServer([
+      async (r) => ({ status: 'consumed', receipt: await receiptFor(r.stepDigest, 'req-1') }),
+    ]);
+    const rotate = getCommand('config field rotate');
+    if (!rotate) throw new Error('the contract lost config field rotate');
+    const run = { params: { new: 'hunter2', pointer: '/db/password' }, positionals: {} };
+    const tap = await requestTap({ entry: rotate, run, requester: REQUESTER }, deps(server).d);
+
+    const body = raised[0];
+    if (!body) throw new Error('nothing was raised');
+    expect(JSON.stringify(body)).not.toContain('hunter2');
+    expect(body.step.params?.pointer).toBe('/db/password');
+    // The digest the executor recomputes from the raw run is the one stated, and the server recomputes it from the
+    // hashed step it holds.
+    const executorDigest = await stepDigest({ pathKey: 'config field rotate', ...run });
+    expect(body.stepDigest).toBe(executorDigest);
+    expect(await stepDigest(body.step)).toBe(executorDigest);
+    expect(tap?.digest).toBe(executorDigest);
+    expect(tap?.approval.nonce).toBe(tap?.receipt.nonce);
   });
 
   /** A clock the stubbed sleep advances, so a wait that never ends shows up as a test that never ends. */

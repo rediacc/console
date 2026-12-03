@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stepDigest } from '../../advisory/step-digest.js';
+import { type DigestStep, stepDigest } from '../../advisory/step-digest.js';
 import { getCommand } from '../../cli-contract/index.js';
 import type { ContractCommand } from '../../cli-contract/types.js';
 import { approvalChallenge, newApprovalNonce } from '../../config-crypto/exec-approval.js';
@@ -9,12 +9,14 @@ import {
   type ActionReceipt,
   actionMatchCode,
   actionPollVerifier,
+  blindSensitiveStep,
   checkActionReceipt,
   gateReasons,
   isGatedRun,
   MATCH_CODE_LENGTH,
   newActionPollSecret,
   perCommandReasons,
+  plainSecretSlots,
   RaiseActionRequestSchema,
   statedDigestMatches,
   summaryCommandLine,
@@ -152,7 +154,7 @@ describe('raise', () => {
 describe('the summary a raise carries (review 066acae1.3)', () => {
   const ROTATE = { pathKey: 'config field rotate', params: { new: 'hunter2' }, positionals: {} };
 
-  async function raiseBody(step: typeof ROTATE | typeof STEP_A, command: string) {
+  async function raiseBody(step: DigestStep, command: string) {
     return {
       requesterKind: 'cli',
       requesterId: 'dev-1',
@@ -177,9 +179,10 @@ describe('the summary a raise carries (review 066acae1.3)', () => {
   });
 
   it('refuses a summary command that carries the secret unmasked', async () => {
-    const leaked = await raiseBody(ROTATE, 'rdc config field rotate --new hunter2');
+    const blind = await blindSensitiveStep(entry('config field rotate'), ROTATE);
+    const leaked = await raiseBody(blind, 'rdc config field rotate --new hunter2');
     expect(RaiseActionRequestSchema.safeParse(leaked).success).toBe(false);
-    const masked = await raiseBody(ROTATE, 'rdc config field rotate --new __redacted__');
+    const masked = await raiseBody(blind, 'rdc config field rotate --new __redacted__');
     expect(RaiseActionRequestSchema.safeParse(masked).success).toBe(true);
   });
 
@@ -187,6 +190,99 @@ describe('the summary a raise carries (review 066acae1.3)', () => {
     // A benign line drawn over the digest of a delete of another repo.
     const swapped = await raiseBody(STEP_A, 'rdc repo delete app:t2');
     expect(RaiseActionRequestSchema.safeParse(swapped).success).toBe(false);
+  });
+});
+
+describe('a secret-blind raise (AP15, review 8a89f5a1.1)', () => {
+  const RUN = {
+    pathKey: 'config field rotate',
+    params: { new: 'hunter2', pointer: '/db/password' },
+    positionals: {},
+  };
+  const LINE = 'rdc config field rotate --new __redacted__ --pointer /db/password';
+
+  async function wireBody(step: DigestStep, digest: string) {
+    return {
+      requesterKind: 'cli',
+      requesterId: 'dev-1',
+      step,
+      stepDigest: digest,
+      summary: {
+        command: summaryCommandLine(entry('config field rotate'), step),
+        machine: null,
+        repo: null,
+        grand: false,
+        requesterLabel: 'laptop',
+        deviceLabel: null,
+      },
+      pollVerifier: (await newActionPollSecret()).pollVerifier,
+    };
+  }
+
+  it('a raise with a sensitive param never holds its plain value on the wire', async () => {
+    const step = await blindSensitiveStep(entry('config field rotate'), RUN);
+    const body = await wireBody(step, await stepDigest(RUN));
+    const wire = JSON.stringify(RaiseActionRequestSchema.parse(body));
+    expect(wire).not.toContain('hunter2');
+    expect(step.params?.pointer).toBe('/db/password');
+    expect(body.summary.command).toBe(LINE);
+  });
+
+  it('the schema refuses a plain sensitive value, even under a masked summary', async () => {
+    const body = await wireBody(RUN, await stepDigest(RUN));
+    expect(body.summary.command).toBe(LINE);
+    const parsed = RaiseActionRequestSchema.safeParse(body);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues.map((i) => i.path.join('.'))).toContain('step.params.new');
+    expect(plainSecretSlots(entry('config field rotate'), RUN)).toEqual([
+      { where: 'params', key: 'new' },
+    ]);
+  });
+
+  it('a positional, an unknown option and a nested key that look sensitive travel hashed', async () => {
+    const run = {
+      pathKey: 'config field rotate',
+      params: { 'api-token': 'tok-1', extra: { password: 'pw-1' } },
+      positionals: { secret: 'pos-1', ref: 'mail' },
+    };
+    const step = await blindSensitiveStep(entry('config field rotate'), run);
+    const wire = JSON.stringify(step);
+    for (const plain of ['tok-1', 'pw-1', 'pos-1']) expect(wire).not.toContain(plain);
+    expect(step.positionals?.ref).toBe('mail');
+    expect(plainSecretSlots(entry('config field rotate'), step)).toEqual([]);
+    expect(await stepDigest(step)).toBe(await stepDigest(run));
+  });
+
+  it('the server-side recompute over the hashed step equals the requester digest', async () => {
+    const requesterDigest = await stepDigest(RUN);
+    const step = await blindSensitiveStep(entry('config field rotate'), RUN);
+    expect(await statedDigestMatches(step, requesterDigest)).toBe(true);
+    // A hashed step of another secret does not match the stated digest.
+    const other = await blindSensitiveStep(entry('config field rotate'), {
+      ...RUN,
+      params: { ...RUN.params, new: 'hunter3' },
+    });
+    expect(await statedDigestMatches(other, requesterDigest)).toBe(false);
+  });
+
+  it('a receipt bound to the server digest admits the run the executor recomputes from raw values', async () => {
+    const step = await blindSensitiveStep(entry('config field rotate'), RUN);
+    const serverDigest = await stepDigest(step);
+    const receipt = await receiptFor(serverDigest);
+    const executorDigest = await stepDigest(RUN);
+    const admitted = await checkActionReceipt(receipt, {
+      digest: executorDigest,
+      requesterId: 'dev-1',
+      now: Date.now(),
+    });
+    expect(admitted.ok).toBe(true);
+    const otherRun = await stepDigest({ ...RUN, params: { ...RUN.params, new: 'hunter3' } });
+    const refused = await checkActionReceipt(receipt, {
+      digest: otherRun,
+      requesterId: 'dev-1',
+      now: Date.now(),
+    });
+    expect(refused).toEqual({ ok: false, reason: 'digest-mismatch' });
   });
 });
 
