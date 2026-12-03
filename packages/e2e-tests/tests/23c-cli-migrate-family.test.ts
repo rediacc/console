@@ -62,18 +62,11 @@ test.describe
       expect(pushFork.code, `push fork: ${pushFork.stderr.slice(-600)}`).toBe(0);
       const seeded = await s.exclusiveBytes(s.w2, fork);
 
-      // Control: an independent repository with the same amount of data shares nothing on the destination, so a measure that cannot tell shared from unshared fails here.
+      // Control: an independent repository with the same amount of data shares nothing on the destination, so a measure that cannot tell shared from unshared fails here. Its push is the same command as the measured fork push (no `--force`: the control is new on M2), so lineage is the only difference between the two.
       const control = await s.seedRepo(APP_CONTROL, () => '    true', '2G');
       await s.writeRandom(s.w1, control, 'control.bin', 256);
       await s.unmount(s.w1, control);
-      const pushControl = await s.cli.run([
-        'repo',
-        'push',
-        `${APP_CONTROL}@${M1}`,
-        '--to',
-        M2,
-        '--force',
-      ]);
+      const pushControl = await s.cli.run(['repo', 'push', `${APP_CONTROL}@${M1}`, '--to', M2]);
       expect(pushControl.code, `push control: ${pushControl.stderr.slice(-600)}`).toBe(0);
       const unshared = await s.exclusiveBytes(s.w2, control);
 
@@ -150,8 +143,24 @@ test.describe
       }
     });
 
-    test('4. a fork ref still exits 2', async () => {
-      const fork = await s.cli.run(['repo', 'migrate', `${APP_MOVE}:${TAG_A}`, '--to', M1]);
-      expect(fork.code, `fork ref: ${(fork.stdout + fork.stderr).slice(-600)}`).toBe(2);
+    test('4. a fork ref still exits 2, refused as a fork ref', async () => {
+      // English pinned, so the refusal text below (commands.repo.migrate.forkRefError) is what an exit 2 must carry: any other usage error also exits 2.
+      const fork = await s.cli.run([
+        'repo',
+        'migrate',
+        `${APP_MOVE}:${TAG_A}`,
+        '--to',
+        M1,
+        '--lang',
+        'en',
+      ]);
+      const out = fork.stdout + fork.stderr;
+      expect(fork.code, `fork ref: ${out.slice(-600)}`).toBe(2);
+      expect(out, 'the refusal names the ref as a fork').toContain(
+        `${APP_MOVE}:${TAG_A} is a fork`
+      );
+      expect(out, 'and teaches push and promote').toContain(
+        `rdc repo promote ${APP_MOVE}:${TAG_A}`
+      );
     });
   });
