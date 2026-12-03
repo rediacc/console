@@ -43,14 +43,14 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 4334 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 4366 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 11 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 14 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 0 live (session d778be9d).
-- Leased items: 2: #836ecec9 (worker:lead, d778be9d), #ec7edd86 (worker:lead, d778be9d).
+- Writers: 8 live (session d778be9d): worker:ac3bff977253aba09, worker:a511123b55a32c5f7, worker:aea689e3e79e566db, worker:ac2e65c333d6fd79b, worker:a71844ab7f5e5a334, worker:af7a5b9b26923c777, worker:ad821c690b1d6b81d, worker:a39a3bdef8fc54ab3.
+- Leased items: 11: #0d7815d2 (worker:aaa70e5ce292b95ba, d778be9d), #1273cbc2 (worker:a511123b55a32c5f7, d778be9d), #3b37934e (worker:ac2e65c333d6fd79b, d778be9d), #4a71efea (worker:ad821c690b1d6b81d, d778be9d), #60f2e25a (worker:af7a5b9b26923c777, d778be9d), #836ecec9 (worker:lead, d778be9d), #88fe5b67 (worker:aea689e3e79e566db, d778be9d), #c8ec232c (worker:a71844ab7f5e5a334, d778be9d), #c9827e2e (worker:ac3bff977253aba09, d778be9d), #ec7edd86 (worker:lead, d778be9d), #f659d311 (worker:a39a3bdef8fc54ab3, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
@@ -397,7 +397,8 @@ Promoted: 1 of 163 plans done, 2098 of 2851 boxes done (73%).
 2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (4 of 19 boxes ticked), dep-blocked
 3. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
 4. agent/plans/PLAN-console-private.md -- P1, proposed, not started
-5. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
-6. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
-7. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
+5. agent/plans/PLAN-email-templates.md -- P2, approved, not started
+6. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
+7. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
+8. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
 <!-- queue:generated:end -->
