@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 164 plans done, 2114 of 2861 boxes done (73%).
+Promoted: 1 of 165 plans done, 2114 of 2872 boxes done (73%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -225,6 +225,7 @@ Promoted: 1 of 164 plans done, 2114 of 2861 boxes done (73%).
 | 162 | PLAN-proof-tree.md | 1/12 | 11 open |
 | 163 | PLAN-run-animations.md | 0/34 | 34 open |
 | 164 | PLAN-email-templates.md | 0/10 | 10 open |
+| 165 | PLAN-box-lease-binding.md | 0/11 | 11 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -391,6 +392,7 @@ Promoted: 1 of 164 plans done, 2114 of 2861 boxes done (73%).
 162. agent/plans/PLAN-proof-tree.md -- operator ruling ASKED:2026-12-03T13:38Z (All of it, incl. a proof tree) and the batch addition: A1 out of vm:check, pinned --commit --changed, lease writers at CPUWeight=20, per-phase admission digests, deploy records by ancestor plus digest, a detached proof tree, the LP5 snapshot rule with a handover re-proof, one batch cycle over vm, bench and hostinger
 163. agent/plans/PLAN-run-animations.md -- operator ruling ASKED:2026-12-03T14:29Z (Adopt the package's design): per-command animation specs as contract-generated data plus overlays, a sequenced run-event contract from renet through the CLI, a reducer with 12 family renderers and a StepList, a ratcheted coverage gate; supersedes C29 and PLAN-console-animations D1
 164. agent/plans/PLAN-email-templates.md -- operator ruling ASKED:2026-12-03T17:54Z, #47336b1f
+165. agent/plans/PLAN-box-lease-binding.md -- operator ruling ASKED:2026-12-03T18:50Z, #a754bf73
 
 ## Generated
 
@@ -398,9 +400,8 @@ Promoted: 1 of 164 plans done, 2114 of 2861 boxes done (73%).
 1. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
 2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (4 of 19 boxes ticked), dep-blocked
 3. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
-4. agent/plans/PLAN-box-lease-binding.md -- P1, approved, not started
-5. agent/plans/PLAN-console-private.md -- P1, proposed, not started
-6. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
-7. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
-8. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
+4. agent/plans/PLAN-console-private.md -- P1, proposed, not started
+5. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
+6. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
+7. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
 <!-- queue:generated:end -->
