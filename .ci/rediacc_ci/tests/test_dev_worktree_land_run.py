@@ -2430,10 +2430,10 @@ def test_a_land_that_cannot_get_the_lock_in_time_is_refused(repo, monkeypatch):
     assert (repo / "code.txt").read_text() == "a\n"
 
 
-def test_a_red_check_over_a_checkout_another_land_moved_runs_again_under_the_lock(
+def test_a_red_check_over_a_checkout_another_land_moved_runs_again_with_the_lock_released(
     repo, monkeypatch
 ):
-    """A red verdict read while another land moved the tree is not trusted: the command runs once more with the lock held."""
+    """A red verdict read while another land moved the tree is not trusted: the command runs once more, and the lock stays released through that run (finding #ac2f918f)."""
     message = boxed_message("Land-Check: the-check\n")
     sha = lease_commit(repo, {"code.txt": "b\n"}, message)
     locked: list[bool] = []
@@ -2447,7 +2447,7 @@ def test_a_red_check_over_a_checkout_another_land_moved_runs_again_under_the_loc
     monkeypatch.setattr(run, "_bash", fake_bash)
     rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
     assert rc == 0, lines
-    assert locked == [False, True], "the first run is unlocked, the second holds the lock"
+    assert locked == [False, False], "neither run holds the land lock"
     assert any(line.startswith("note: ") and "runs again" in line for line in lines), lines
 
 
@@ -2657,10 +2657,11 @@ def test_batch_a_gate_red_only_after_the_picks_withholds_the_ticks(repo, tmp_pat
 # ---- review 3a7b96b5 (the land-lock fix) ----
 
 
-def test_3a7b96b5_1_the_docstring_names_the_rerun_under_the_lock():
+def test_3a7b96b5_1_the_docstring_names_the_rerun_with_the_lock_released():
     doc = run.__doc__ or ""
     assert "never behind a narrow run" not in doc
-    assert "runs again under the lock" in doc
+    assert "runs again under the lock" not in doc, "finding #ac2f918f: no check holds the lock"
+    assert "runs again with the lock released" in doc
 
 
 def test_3a7b96b5_3_a_gate_run_that_exits_124_itself_is_a_red_not_a_timeout(repo, tmp_path):

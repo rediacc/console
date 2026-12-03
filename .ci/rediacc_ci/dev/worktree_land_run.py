@@ -1,4 +1,4 @@
-"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the writes (picks, generate, and the tail from ticks to gc) and is released while the check runs, so a second land queues for minutes behind the picks rather than behind a narrow run. One case still holds it through a check: a red read while another land moved the checkout runs again under the lock, over a still tree, and a land that comes meanwhile queues behind that rerun. The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
+"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the writes (picks, generate, and the tail from ticks to gc) and is released while the check runs, so a second land queues for minutes behind the picks rather than behind a narrow run. No check holds it: a red read while another land moved the checkout runs again with the lock released, once, and only when the red carries a gate the picks turned red (a red already red before the picks reads green and runs nothing more). The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
@@ -1097,9 +1097,9 @@ class LandLock:
 
 
 def unlocked_check(lock, run, command, base=None):
-    """Run one check command with the land lock released, so other lands pick meanwhile. Green is final: the tree it judged holds this land's commits. A red read while another land wrote into the checkout (the take count or HEAD moved, or a land holds the lock now) is not trusted, and the command runs once more under the lock, over a still tree. A timeout is never run again.
+    """Run one check command with the land lock released, so other lands pick meanwhile. Green is final: the tree it judged holds this land's commits. A red read while another land wrote into the checkout (the take count or HEAD moved, or a land holds the lock now) is not trusted, and the command runs once more, again with the lock released, so no land queues behind a check (finding #ac2f918f: a rerun under the lock held every other land for a full narrow run). The red of that one rerun stands, even over a checkout moved again: a red stops the land with its picks landed, which is fail-closed. A timeout is never run again.
 
-    With `base` (a `Base`, for a narrow command already carrying `--json`), the verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green, and the two lists are printed for the verdict that stands."""
+    With `base` (a `Base`, for a narrow command already carrying `--json`), each verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green and so runs nothing more, a red with a gate new against the base runs once more and is judged against the base again, and the lists are printed for the verdict that stands. A base with no verdict counts every red as new."""
     mark = lock.mark()
     lock.release()
     done, said = _judged(lock.live, command, base)
@@ -1109,21 +1109,17 @@ def unlocked_check(lock, run, command, base=None):
     if lock.mark() == mark and not land_lock_path(lock.live).exists():
         _say(run, said)
         return done
+    _say(run, said)
     run.emit(
-        "note: another land moved the checkout while `%s` ran red (rc %d), so it runs again under the land lock"
+        "note: another land moved the checkout while `%s` ran red (rc %d), so it runs again with the land lock released"
         % (command, done.returncode)
     )
-    why = lock.take(LAND_TAIL_WAIT)
-    if why:
-        _say(run, said)
-        run.emit("note: %s, so the red of the moved checkout stands" % why)
-        return done
-    try:
-        done, said = _judged(lock.live, command, base)
-        _say(run, said)
-        return done
-    finally:
-        lock.release()
+    mark = lock.mark()
+    done, said = _judged(lock.live, command, base)
+    _say(run, said)
+    if done.returncode and not _timed_out(done) and lock.mark() != mark:
+        run.emit("note: another land moved the checkout again during the rerun; its red stands")
+    return done
 
 
 # ---------------------------------------------------------------- the base verdict (finding #1c5d620b)
