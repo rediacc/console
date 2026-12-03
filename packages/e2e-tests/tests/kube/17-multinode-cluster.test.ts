@@ -48,6 +48,13 @@ const REPO_NET = '3200';
 const NS = REPO;
 const SC = `rediacc-ds-${DATA_DS}`;
 const KC = `${CTRL_MOUNT}/.rediacc/k3s/kubeconfig.yaml`;
+// A cluster-owned datastore attached on the AGENT: its CSI enablement rides the three CSR hops, never an admin kubeconfig on the agent.
+const AGENT_DS = 'mnagent';
+const AGENT_MOUNT = `/mnt/rediacc-ds/${AGENT_DS}`;
+const AGENT_REPO = '5c0b15a0-1717-4a17-8a17-000000000002';
+const AGENT_REPO_NET = '3201';
+const AGENT_SC = `rediacc-csi-${AGENT_DS}`;
+const SIDECAR_KUBECONFIG = `/etc/rediacc/csi/${CLUSTER}/kubeconfig`;
 const NODE1 = `rediacc${workers[0] ?? '11'}`;
 const NODE2 = `rediacc${workers[1] ?? '12'}`;
 
@@ -199,6 +206,7 @@ test.describe
 
     // The kubelet cgroup root is /rediacc (PLAN-kubelet-cgroup-rediacc-slice K4): the cluster's pods live under rediacc.slice, never under a top-level kubepods.slice.
     const sh = async (runner: RenetFunctionsTestRunner, script: string): Promise<ExecResult> =>
+      // executeViaBridge relays through several shells that expand `$`, so a script passed here carries no `$` (xargs placeholders, not variables).
       runner.executeViaBridge(`bash -c ${JSON.stringify(script)}`);
 
     const assertNoTopLevelKubepods = async (
@@ -209,6 +217,14 @@ test.describe
       expect(res.code, `${label}: /sys/fs/cgroup/kubepods.slice was created by this cluster`).toBe(
         0
       );
+    };
+
+    const assertKubepodsUnderRediacc = async (
+      runner: RenetFunctionsTestRunner,
+      label: string
+    ): Promise<void> => {
+      const res = await sh(runner, 'test -d /sys/fs/cgroup/rediacc.slice/rediacc-kubepods.slice');
+      expect(res.code, `${label}: rediacc-kubepods.slice is missing under rediacc.slice`).toBe(0);
     };
 
     const assertRediaccSlice = async (
@@ -229,11 +245,11 @@ test.describe
         0
       );
       await assertNoTopLevelKubepods(runner, label);
-      // Every pod has a pause container; its cgroup path proves where the kubelet anchored the pod.
+      // Every running pause container's cgroup path proves where the kubelet anchored its pod; all of them must sit under rediacc.slice.
       let path = '';
       const seen = await poll(
         async () => {
-          const res = await sh(runner, 'pid=$(pgrep -x pause | head -1); cat /proc/$pid/cgroup');
+          const res = await sh(runner, 'pgrep -x pause | xargs -r -I{} cat /proc/{}/cgroup');
           path = res.stdout.trim();
           return res.code === 0 && path.length > 0;
         },
@@ -241,7 +257,10 @@ test.describe
         5_000
       );
       expect(seen, `${label}: no pause container is running to read a cgroup path from`).toBe(true);
-      expect(path, `${label}: the pod container cgroup path`).toMatch(/^0::\/rediacc\.slice\//m);
+      const lines = path.split('\n').filter((l) => l.length > 0);
+      for (const line of lines) {
+        expect(line, `${label}: a pod container cgroup path`).toMatch(/^0::\/rediacc\.slice\//);
+      }
     };
 
     const cmMarker = async (kc: string): Promise<string> => {
@@ -333,6 +352,9 @@ test.describe
         `sudo renet datastore detach --name ${DATA_DS}:${FORK_TAG} --discard 2>/dev/null; true`
       );
       await w1.executeViaBridge(`sudo ip addr del ${W1_FORK_IP}/24 dev ${NIC} 2>/dev/null; true`);
+      // The agent's own datastore.
+      await w2.executeViaBridge(`sudo renet datastore detach --name ${AGENT_DS} 2>/dev/null; true`);
+      await w2.executeViaBridge(`sudo renet datastore delete --name ${AGENT_DS} 2>/dev/null; true`);
       // Agent + parent control.
       await w2.executeViaBridge(
         `sudo renet kube uninstall --mount-path ${CTRL_MOUNT} --network-id ${AGT_NET} 2>/dev/null; true`
@@ -506,6 +528,209 @@ test.describe
       expect(await cmMarker(KC)).toBe('parent-v1');
     });
 
+    test('3b. CSI on the agent: attach a cluster datastore there, the CSR hops enable it, a dynamic PVC binds, runs and is reclaimed', async () => {
+      // The CLI path (`rdc datastore attach` then csi-worker-enable.ts), hop for hop: attach with --csi-by-client, then kube_csi_csr on the agent, kube_csi_sign on the control node and kube_csi_node_install on the agent (renet `kube csi-csr`, `csi-sign`, `csi-node-install`).
+      expect(
+        w2.isSuccess(
+          await w2.datastoreCreate({
+            name: AGENT_DS,
+            backend: 'ceph',
+            size: '2G',
+            pool: POOL,
+            cluster: CLUSTER,
+          })
+        )
+      ).toBe(true);
+      const attach = await w2.executeViaBridge(
+        `sudo renet datastore attach --name ${AGENT_DS} --csi-by-client`,
+        300_000
+      );
+      expect(attach.code, `attach on the agent: ${attach.stderr}`).toBe(0);
+
+      process.stdout.write(
+        `[suite17 agent csi] hops ${['kube_csi_csr', 'kube_csi_sign', 'kube_csi_node_install'].join(' > ')} on ${NODE2}\n`
+      );
+      const csr = await w2.executeViaBridge(
+        `sudo renet kube csi-csr --node-name ${NODE2} --cluster ${CLUSTER}`
+      );
+      expect(csr.code, `csi-csr: ${csr.stderr}`).toBe(0);
+      expect(csr.stdout).toContain('BEGIN CERTIFICATE REQUEST');
+      const sign = await w1.executeViaBridge(
+        `sudo renet kube csi-sign --mount-path ${CTRL_MOUNT} --node-name ${NODE2} --datastore ${AGENT_DS}`,
+        120_000,
+        { stdin: csr.stdout }
+      );
+      expect(sign.code, `csi-sign: ${sign.stderr}`).toBe(0);
+      const install = await w2.executeViaBridge(
+        `sudo renet kube csi-node-install --node-name ${NODE2} --cluster ${CLUSTER} --mount-path ${AGENT_MOUNT}`,
+        180_000,
+        { stdin: `${sign.stdout.trim()}\n` }
+      );
+      expect(install.code, `csi-node-install: ${install.stderr}`).toBe(0);
+
+      // The agent's sidecar identity is the scoped CSI subject for THIS node.
+      const subject = await w2.executeViaBridge(
+        `sudo sh -c 'grep client-certificate-data ${SIDECAR_KUBECONFIG} | cut -d: -f2 | tr -d " " | base64 -d | openssl x509 -noout -subject'`
+      );
+      expect(subject.code, `sidecar subject: ${subject.stderr}`).toBe(0);
+      expect(subject.stdout).toMatch(new RegExp(`CN\\s*=\\s*rediacc-csi:${NODE2}`));
+      // No admin kubeconfig exists on the agent.
+      const admin = await w2.executeViaBridge(
+        `sudo find /mnt/rediacc-ds /etc/rancher /etc/rediacc -name kubeconfig.yaml -o -name k3s.yaml`
+      );
+      expect(admin.stdout.trim(), 'admin kubeconfig files on the agent').toBe('');
+
+      // A repo folder on the agent datastore is the namespace the dynamic volume is born into.
+      const repoPath = `${AGENT_MOUNT}/repos/${AGENT_REPO}`;
+      await w2.executeViaBridge(`sudo mkdir -p ${repoPath}/manifests`);
+      await writeFileOn(w2, `${repoPath}/Rediaccfile`, REDIACCFILE);
+      await writeFileOn(
+        w2,
+        `${repoPath}/manifests/app.yaml`,
+        `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: agent-marker\ndata:\n  k: v\n`
+      );
+      const licence = await installRepoLicence(w2.executeViaBridge.bind(w2), {
+        repositoryGuid: AGENT_REPO,
+        kind: 'grand',
+        datastorePath: AGENT_MOUNT,
+      });
+      expect(licence.code, `agent repo licence: ${licence.stdout}${licence.stderr}`).toBe(0);
+      const up = await w2.executeViaBridge(
+        `sudo renet repository up --name ${AGENT_REPO} --datastore ${AGENT_MOUNT} --network-id ${AGENT_REPO_NET}`,
+        300_000
+      );
+      expect(up.code, `agent repository up: ${up.stderr}`).toBe(0);
+
+      const manifest = `apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: agent-dyn
+  namespace: ${AGENT_REPO}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ${AGENT_SC}
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: agent-writer
+  namespace: ${AGENT_REPO}
+spec:
+  terminationGracePeriodSeconds: 1
+  nodeSelector:
+    kubernetes.io/hostname: ${NODE2}
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    runAsGroup: 65534
+    fsGroup: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: c
+      image: busybox:1.36
+      command: ["sh", "-c", "echo agent-original > /data/marker.txt; exec tail -f /dev/null"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: agent-dyn
+`;
+      await writeFileOn(w1, '/tmp/suite17-agent-csi.yaml', manifest);
+      const applied = await kubectlOn(w1, KC, 'apply -f /tmp/suite17-agent-csi.yaml');
+      expect(applied.code, `apply agent PVC + pod: ${applied.stderr}`).toBe(0);
+
+      const pvcState = async (): Promise<string> =>
+        (
+          await kubectlOn(
+            w1,
+            KC,
+            `-n ${AGENT_REPO} get pvc agent-dyn -o jsonpath="{.status.phase}"`
+          )
+        ).stdout.trim();
+      expect(await poll(async () => (await pvcState()) === 'Bound', 180_000)).toBe(true);
+      expect(
+        await poll(async () => {
+          const pod = await kubectlOn(
+            w1,
+            KC,
+            `-n ${AGENT_REPO} get pod agent-writer -o wide --no-headers`
+          );
+          return /\sRunning\s/.test(pod.stdout) && pod.stdout.includes(NODE2);
+        }, 180_000)
+      ).toBe(true);
+
+      // The footprint (#87): PV, image, mapper, canonical symlink all exist while the pod runs.
+      const pv = (
+        await kubectlOn(
+          w1,
+          KC,
+          `-n ${AGENT_REPO} get pvc agent-dyn -o jsonpath="{.spec.volumeName}"`
+        )
+      ).stdout.trim();
+      expect(pv, 'the agent PVC has a bound PV').not.toBe('');
+      const handle = (
+        await kubectlOn(w1, KC, `get pv ${pv} -o jsonpath="{.spec.csi.volumeHandle}"`)
+      ).stdout.trim();
+      const base = handle.replace(/^.*\//, '').replace(/\.img$/, '');
+      const img = `${AGENT_MOUNT}/${handle}`;
+      const mapper = `rediacc-vol-${AGENT_REPO}-${base}`;
+      const canonical = `${AGENT_MOUNT}/mounts/volumes/${AGENT_REPO}/${base}`;
+      // Each probe prints name=1|0 so no exit code or `$` has to cross the bridge's shells.
+      const probe = async (): Promise<Record<string, boolean>> => {
+        const out: Record<string, boolean> = {};
+        const checks: [string, string][] = [
+          ['img', `test -f ${img}`],
+          ['mapper', `test -e /dev/mapper/${mapper}`],
+          ['canonical', `test -L ${canonical}`],
+        ];
+        for (const [name, cmd] of checks) {
+          const res = await w2.executeViaBridge(`sudo ${cmd} && echo ${name}=1 || echo ${name}=0`);
+          const m = new RegExp(`${name}=([01])`).exec(res.stdout);
+          if (!m) throw new Error(`probe ${name} printed no marker: ${res.stdout}${res.stderr}`);
+          out[name] = m[1] === '1';
+        }
+        const pvRes = await kubectlOn(w1, KC, `get pv ${pv} --no-headers --ignore-not-found`);
+        if (pvRes.code !== 0) throw new Error(`pv lookup failed: ${pvRes.stderr}`);
+        out.pv = pvRes.stdout.trim().length > 0;
+        return out;
+      };
+      expect(await probe(), `footprint while the pod runs: ${img}`).toEqual({
+        img: true,
+        mapper: true,
+        canonical: true,
+        pv: true,
+      });
+
+      // Deleting the pod and PVC reclaims the image on the agent.
+      await kubectlOn(w1, KC, `-n ${AGENT_REPO} delete pod agent-writer --wait=true --timeout=60s`);
+      await kubectlOn(w1, KC, `-n ${AGENT_REPO} delete pvc agent-dyn --wait=true --timeout=60s`);
+      let last: Record<string, boolean> = {};
+      const gone = await poll(
+        async () => {
+          last = await probe();
+          return Object.values(last).every((v) => !v);
+        },
+        120_000,
+        3_000
+      );
+      process.stdout.write(
+        `[suite17 agent csi reclaim] ${img} remaining=${JSON.stringify(last)}\n`
+      );
+      expect(gone, `agent volume not reclaimed (still present: ${JSON.stringify(last)})`).toBe(
+        true
+      );
+    });
+
     test('4. whole-cluster fork (anchor+rejoin): group snap → clone → identity-rewrite fork → fresh agent join', async () => {
       const t0 = Date.now();
 
@@ -589,6 +814,8 @@ test.describe
       expect(await poll(() => readyNodeCount(FKC).then((n) => n >= 2), 150_000)).toBe(true);
       await uncordon(FKC, [NODE1, NODE2]);
       // K4: the forked node anchors under rediacc.slice too, never under a top-level kubepods.slice.
+      await assertKubepodsUnderRediacc(w1, 'fork control plane');
+      await assertKubepodsUnderRediacc(w2, 'fork agent');
       await assertNoTopLevelKubepods(w1, 'fork control plane');
       await assertNoTopLevelKubepods(w2, 'fork agent');
       process.stdout.write(
