@@ -49,6 +49,8 @@ const ALLOWED_IDENTICAL = new Set([
   'Volume',
   'Downloads',
   'Professional',
+  // 'Custom' is the public name of the Enterprise plan (the pricing grid's Custom card, packages/www/src/components/pricing-plans.ts), so its comparison cell stays the plan name like 'Professional' above. Added 2026-12-03: ten locales still carried the retired '25+'/'50+' figure, and check-locale-only-edits admits no fix for them but a restore to the English value, which this gate then flagged as untranslated.
+  'Custom',
   // Common loanwords used identically in many languages
   'Newsletter',
   // 'Compliance' is the established term in this catalog's own German, and the count is not close: 45 de values already use the loanword against 1 using 'Konformität'. It is also the ordinary word in German regulatory writing. Added on 2026-08-19 because the gate was pushing a translator AWAY from the site's own convention: unable to edit this file, they reached for 'Konformität'
