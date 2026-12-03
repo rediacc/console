@@ -10684,6 +10684,9 @@
     "title": "اختر منطقة حسابك"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "تحدث إلينا"
+    },
     "categories": {
       "backups": "نسخ احتياطية موثقة",
       "defense": "الدفاع الاستباقي",

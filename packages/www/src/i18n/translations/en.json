@@ -142,6 +142,9 @@
     }
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "Talk to us"
+    },
     "roles": {
       "copy": "Copy",
       "test": "Test",

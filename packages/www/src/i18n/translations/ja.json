@@ -10687,6 +10687,9 @@
     "title": "アカウントリージョンを選択"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "お問い合わせ"
+    },
     "categories": {
       "backups": "検証済みバックアップ",
       "defense": "先制防御",

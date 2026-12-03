@@ -1937,6 +1937,15 @@ button.sp-illustration-trigger:focus-visible {
   font-size: var(--font-size-lg);
   padding: 16px 40px;
 }
+.sp-cta-secondary {
+  display: block;
+  margin-top: 20px;
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+}
+.sp-cta-secondary:hover {
+  color: var(--color-text-primary);
+}
 /* These three were translucent white and translucent green over #111113, which
    is unreadable on a light band and was already thin on the dark one. Their
    composites and what replaced them, all measured on #111113:

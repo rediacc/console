@@ -10719,6 +10719,9 @@
     "title": "Escolha a região da sua conta"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "Fale connosco"
+    },
     "categories": {
       "backups": "Cópias de Segurança Verificadas",
       "defense": "Defesa Preventiva",

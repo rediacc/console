@@ -10711,6 +10711,9 @@
     "title": "Vali oma konto piirkond"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "Võta meiega ühendust"
+    },
     "categories": {
       "backups": "Kontrollitud varukoopiad",
       "defense": "Ennetav kaitse",

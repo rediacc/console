@@ -1,5 +1,6 @@
 ---
 import type { Language } from '../../i18n/types';
+import AccountLink from '../AccountLink.astro';
 
 interface Props {
   bottomCta: {
@@ -9,17 +10,34 @@ interface Props {
     command?: string;
   };
   ctaHref: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
   lang?: Language;
 }
 
-const { bottomCta, ctaHref } = Astro.props;
+const { bottomCta, ctaHref, secondaryHref, secondaryLabel } = Astro.props;
+// A primary that opens the checkout fires checkout_start; any other primary is a plain link.
+const isTrial = ctaHref.startsWith('/account/');
 ---
 
 <section class="sp-bottom-cta">
   <div class="sp-bottom-cta-inner">
     <h2>{bottomCta.title}</h2>
     <p>{bottomCta.description}</p>
-    <a href={ctaHref} class="sp-btn-primary">{bottomCta.primaryCta}</a>
+    {isTrial ? (
+      <AccountLink
+        label={bottomCta.primaryCta}
+        href={ctaHref}
+        className="sp-btn-primary"
+        trackEvent="checkout_start"
+        trackLabel="solution-bottom"
+      />
+    ) : (
+      <a href={ctaHref} class="sp-btn-primary">{bottomCta.primaryCta}</a>
+    )}
+    {secondaryHref && secondaryLabel && (
+      <a href={secondaryHref} class="sp-cta-secondary">{secondaryLabel}</a>
+    )}
     {bottomCta.command && (
       <div class="sp-cta-command">
         <span class="sp-cta-command-prompt">$</span>

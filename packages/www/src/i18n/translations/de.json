@@ -10711,6 +10711,9 @@
     "title": "Wählen Sie Ihre Konto-Region"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "Sprechen Sie uns an"
+    },
     "categories": {
       "backups": "Verifizierte Backups",
       "defense": "Präventive Abwehr",

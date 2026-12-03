@@ -10727,6 +10727,9 @@
     "title": "Dove vuoi archiviare i tuoi dati?"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "Parla con noi"
+    },
     "categories": {
       "backups": "Backup verificati",
       "defense": "Difesa preventiva",

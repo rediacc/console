@@ -10701,6 +10701,9 @@
     "title": "데이터를 어디에 저장할까요?"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "문의하기"
+    },
     "categories": {
       "backups": "신뢰할 수 있는 백업",
       "defense": "사전 방어",

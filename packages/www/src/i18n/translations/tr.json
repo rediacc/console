@@ -10690,6 +10690,9 @@
     "title": "Hesap bölgenizi seçin"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "Bizimle görüşün"
+    },
     "categories": {
       "backups": "Doğrulanmış Yedeklemeler",
       "defense": "Proaktif Savunma",

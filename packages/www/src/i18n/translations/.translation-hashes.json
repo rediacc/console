@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6157,
+    "keyCount": 6158,
     "sourceCommit": "d0d27685fd1794aec533a532eb11f8ac902e062e"
   },
   "hashes": {
@@ -6162,6 +6162,7 @@
     "whyNow.cards.2.title": "30a0c07d",
     "whyNow.footer": "14a3499f",
     "whyNow.overline": "9d499bcd",
-    "whyNow.title": "4667eef8"
+    "whyNow.title": "4667eef8",
+    "solutions.bottomCta.secondary": "dd2a39f1"
   }
 }

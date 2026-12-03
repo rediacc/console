@@ -32,7 +32,7 @@ export type SolutionCategory =
  * `property` of the platform itself (encryption, audit trail, sovereignty,
  * lock-in freedom, integrations). This is the axis the solution constellation
  * lays out on. `category` remains the market-segment axis and keeps driving
- * CTA routing (CATEGORY_CTA_MAP) and node colors; the two are orthogonal.
+ * the secondary contact link (CATEGORY_CONTACT_MAP) and node colors; the two are orthogonal.
  */
 export type SolutionRole = 'copy' | 'test' | 'recover' | 'property';
 
@@ -49,13 +49,17 @@ export interface SolutionPageConfig {
   calculatorPreset?: string;
   /** Competitor column headers for comparison table */
   competitors?: string[];
-  /** Primary CTA destination (overrides category default). Relative to /{lang}. */
-  ctaHref?: string;
 }
 
-/** Default CTA destinations by category. Relative paths are prefixed with /{lang} at render time. */
-export const CATEGORY_CTA_MAP: Record<SolutionCategory, string> = {
-  'dev-env': ACCOUNT_PATH,
+/**
+ * The bottom CTA's primary: the trial intent, so "Start free trial" opens the checkout it
+ * names through the same region-picker handoff as the pricing cards.
+ */
+export const SOLUTION_TRIAL_HREF = `${ACCOUNT_PATH}?checkout=PROFESSIONAL&period=monthly`;
+
+/** Contact destinations by category for the secondary "Talk to us" link. Paths are prefixed with /{lang} at render time. */
+export const CATEGORY_CONTACT_MAP: Record<SolutionCategory, string> = {
+  'dev-env': '/contact?interest=dev-environments',
   ransomware: '/contact?interest=threat-response',
   'multi-cloud': '/contact?interest=disaster-recovery',
   backups: '/contact?interest=disaster-recovery',
@@ -78,6 +82,14 @@ const ALL_SECTIONS = [
 ] as const satisfies readonly SectionType[];
 
 const SECTIONS_NO_COMPARISON = ALL_SECTIONS.filter((s) => s !== 'competitorComparison');
+
+/** The bottom CTA's two destinations for a page, relative to the locale root for the secondary. */
+export function solutionBottomCtaHrefs(config: Pick<SolutionPageConfig, 'category'>): {
+  primary: string;
+  secondary: string;
+} {
+  return { primary: SOLUTION_TRIAL_HREF, secondary: CATEGORY_CONTACT_MAP[config.category] };
+}
 
 export const SOLUTION_PAGES: Record<string, SolutionPageConfig> = {
   'environment-cloning': {

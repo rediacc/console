@@ -10713,6 +10713,9 @@
     "title": "Choisissez la région de votre compte"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "Parlez-nous de votre projet"
+    },
     "categories": {
       "backups": "Sauvegardes fiables",
       "defense": "Défense préventive",

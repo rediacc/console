@@ -10646,6 +10646,9 @@
     "title": "选择您的账户区域"
   },
   "solutions": {
+    "bottomCta": {
+      "secondary": "联系我们"
+    },
     "categories": {
       "backups": "可靠备份",
       "defense": "主动防御",
