@@ -87,6 +87,11 @@
         "renet": {"surfaces": ["renet", "cli-remote"]},
         "account": {"surfaces": ["account"]}
       },
+      "a1_gates_about": "The A1 account vitest suites vm:check judges as a ci:quick receipt leg (agent/plans/PLAN-proof-tree.md D1, rediacc_ci.proof.vm_tier.a1_leg): each step's ci:quick gate. A receipt whose verdict for every gate here is ok at this tree, or at byte-equal gate inputs, proves the step and the suite does not run; otherwise every suite runs with VITEST_MAX_WORKERS from the core lease. A1.3 and A1.4 (tsc of private/account and its web app) are in no ci:quick gate of the same scope, so they always run.",
+      "a1_gates": {
+        "A1.1": "check:ci-account-server",
+        "A1.2": "check:ci-test-account-web"
+      },
       "instrument": {
         ".ci/rediacc_ci/drills/license.py": ["account"],
         ".ci/rediacc_ci/drills/universe.py": ["account"],

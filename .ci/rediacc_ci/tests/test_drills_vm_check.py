@@ -1887,10 +1887,11 @@ def test_shell_refused_needs_the_target_path_for_a_not_visible_answer() -> None:
 
 
 def test_sftp_denial_is_linear_on_a_long_server_line() -> None:
+    # CPU time, not wall clock: at load 48 (a fleet run beside the suite, 2026-12-03) the wall-clock bound flaked while the regex itself took milliseconds.
     line = "Couldn't x " * 4000 + 'on "/p" '
-    started = time.monotonic()
+    started = time.process_time()
     assert not vm_check.sftp_refused(line)
-    assert time.monotonic() - started < 2.0
+    assert time.process_time() - started < 2.0
 
 
 def test_a_valid_stored_token_mints_nothing_and_keeps_the_default_config(
@@ -5851,3 +5852,180 @@ def test_a_refused_stored_token_with_no_gateway_still_says_refused(tmp_path: pat
     rc, out, receipt = run_check(tmp_path, world, account=_GatewayNeverHealthyForP4())
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert "the stored token is refused and no healthy dev gateway" in json.dumps(receipt["reason"])
+
+
+# --------------------------------------------------------------------------- PT1: A1 as a ci:quick receipt leg (agent/plans/PLAN-proof-tree.md D1)
+
+A1_GATES = {"A1.1": "check:ci-account-server", "A1.2": "check:ci-test-account-web"}
+VITEST_SCRIPTS = ("check:ci-account-server", "check:ci-test-account-web")
+
+
+def _ci_quick_receipt(
+    root: pathlib.Path, head_tree: str, verdicts: dict[str, str] | None = None
+) -> None:
+    """A schema 2 ci:quick receipt archived under `head_tree`, with the A1 gates judged `verdicts` (default ok)."""
+    verdicts = verdicts or dict.fromkeys(A1_GATES.values(), "ok")
+    doc = {
+        "schema": 2,
+        "headTree": head_tree,
+        "whole": True,
+        "exitCode": 0,
+        "gates": {
+            gate: {
+                "inputHash": "1" * 64,
+                "defHash": "2" * 64,
+                "filesHash": "3" * 64,
+                "inputs": {"globs": ["private/account"], "files": [], "scripts": [gate]},
+                "verdict": verdict,
+            }
+            for gate, verdict in verdicts.items()
+        },
+    }
+    folder = root / receipt_mod.CI_QUICK_ARCHIVE
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / ("%s.json" % head_tree)).write_text(json.dumps(doc))
+
+
+def _npm_scripts(world: World) -> list[str]:
+    return [c[4] for c in world.calls if c[:1] == ["npm"]]
+
+
+def test_the_a1_gate_map_names_the_two_vitest_gates() -> None:
+    assert receipt_mod.a1_gates() == A1_GATES
+
+
+def test_a_ci_quick_receipt_at_this_tree_proves_a1_and_starts_no_vitest(
+    tmp_path: pathlib.Path,
+) -> None:
+    """PT1 case 1. Its control: with `a1_judge` back to running every suite (the A1 leg judged as before), A1.1 and A1.2 run and `legs` is absent, so this test fails."""
+    world = make_world(tmp_path)
+    _ci_quick_receipt(world.root, TREE)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt.get("legs", {}).get("A1") == {
+        "source": "ci-quick",
+        "receipt": {"A1.1": TREE, "A1.2": TREE},
+    }, receipt.get("legs")
+    ran = _npm_scripts(world)
+    assert not set(VITEST_SCRIPTS) & set(ran), ran
+    # The typechecks are in no ci:quick gate of the same scope, so they still run.
+    assert ran == ["typecheck", "typecheck:web"], ran
+    a1 = {r["id"]: r for r in receipt["steps"] if r["id"].startswith("A1")}
+    assert list(a1) == ["A1.1", "A1.2", "A1.3", "A1.4"]
+    assert all(r["verdict"] == "ok" for r in a1.values()), a1
+    assert "ci:quick receipt %s, same tree" % TREE[:12] in a1["A1.1"]["desc"], a1["A1.1"]
+    assert "ci-quick check:ci-account-server ok" in a1["A1.1"]["evidence"], a1["A1.1"]
+    assert receipt["phases"]["account"]["ran"] is True
+    assert "A1: ci:quick covers A1.1 (check:ci-account-server" in out, out
+
+
+def test_without_a_ci_quick_receipt_the_suites_run_with_vitest_max_workers(
+    tmp_path: pathlib.Path,
+) -> None:
+    """PT1 case 2: no receipt, so all four suites run, never bare: VITEST_MAX_WORKERS is the run's core grant."""
+    world = make_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world, env={"CI_RUNNER_CORES": "4"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["legs"]["A1"] == {"source": "ran", "run": receipt["runId"]}
+    assert _npm_scripts(world) == [s for _id, s, _p in vm_check.ACCOUNT_SUITES]
+    suite_envs = [e for c, e in zip(world.calls, world.envs, strict=True) if c[:1] == ["npm"]]
+    assert [e.get("VITEST_MAX_WORKERS") for e in suite_envs] == ["4"] * 4, suite_envs
+    assert "A1: the suites run with VITEST_MAX_WORKERS=4" in out, out
+
+
+def _bare_check(tmp_path: pathlib.Path, world: World, **over: Any) -> vm_check.VmCheck:
+    environ = {"TMPDIR": str(tmp_path), **over.pop("environ", {})}
+    return vm_check.VmCheck(
+        root=world.root,
+        opts=over.pop("opts", vm_check.Options()),
+        host=world,
+        account=FakeAccount(),
+        work=tmp_path,
+        lock=vm_check.Lock(tmp_path / "l"),
+        out=io.StringIO(),
+        environ=environ,
+        **over,
+    )
+
+
+def test_suite_env_is_never_bare(tmp_path: pathlib.Path) -> None:
+    """A caller's VITEST_MAX_WORKERS stays; else the core grant; else CORE_SLOTS. A zero or junk value is not a bound."""
+    world = make_world(tmp_path)
+
+    def env_of(environ: dict[str, str]) -> str:
+        return _bare_check(tmp_path, world, environ=environ).suite_env()["VITEST_MAX_WORKERS"]
+
+    assert env_of({"VITEST_MAX_WORKERS": "3", "CI_RUNNER_CORES": "8"}) == "3"
+    assert env_of({"CI_RUNNER_CORES": "8"}) == "8"
+    assert env_of({}) == str(vm_check.CORE_SLOTS)
+    assert env_of({"VITEST_MAX_WORKERS": "0", "CI_RUNNER_CORES": "junk"}) == str(
+        vm_check.CORE_SLOTS
+    )
+
+
+def test_a_mismatched_gate_input_hash_runs_the_suites(tmp_path: pathlib.Path) -> None:
+    """PT1 case 3: a green receipt at ANOTHER tree whose recorded input hashes are not what this tree hashes to covers nothing, so the suites run."""
+    world = make_world(tmp_path)
+    _ci_quick_receipt(world.root, "9" * 40)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["legs"]["A1"]["source"] == "ran"
+    assert set(VITEST_SCRIPTS) <= set(_npm_scripts(world))
+    assert "no ci:quick receipt covers A1.1 (receipt 999999999999:" in out, out
+
+
+def test_a_red_gate_at_this_tree_runs_every_suite(tmp_path: pathlib.Path) -> None:
+    """The leg is whole: one gate red at this tree runs both vitest suites, and each suite's own row decides."""
+    world = make_world(tmp_path)
+    _ci_quick_receipt(
+        world.root, TREE, {"check:ci-account-server": "ok", "check:ci-test-account-web": "fail"}
+    )
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["legs"]["A1"]["source"] == "ran"
+    assert _npm_scripts(world) == [s for _id, s, _p in vm_check.ACCOUNT_SUITES]
+    assert "judged check:ci-test-account-web fail" in out, out
+
+
+def test_a_pinned_run_judges_a1_against_the_main_checkouts_receipts(
+    tmp_path: pathlib.Path,
+) -> None:
+    """ci:quick files its receipts in the main checkout, so a pinned run (root = the kept clone) reads them there."""
+    rc, out, world, _live, clone = _pinned_run(
+        tmp_path, before=lambda live: _ci_quick_receipt(live, TREE)
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    kept = json.loads((clone / receipt_mod.CACHE_DIR / receipt_mod.LATEST).read_text())
+    assert kept["legs"]["A1"]["source"] == "ci-quick", kept.get("legs")
+    assert not set(VITEST_SCRIPTS) & set(_npm_scripts(world))
+
+
+def test_a_judge_that_cannot_read_runs_the_suites_and_says_why(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Running is never the unsafe direction: an unreadable map or receipt store runs the suites, loudly."""
+
+    def broken() -> dict[str, str]:
+        raise OSError("map unreadable")
+
+    monkeypatch.setattr(receipt_mod, "a1_gates", broken)
+    world = make_world(tmp_path)
+    _ci_quick_receipt(world.root, TREE)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "the ci:quick receipt leg could not be judged (map unreadable)" in out, out
+    assert receipt["legs"]["A1"]["source"] == "ran"
+    assert set(VITEST_SCRIPTS) <= set(_npm_scripts(world))
+
+
+def test_an_only_a1_run_records_a_covered_step_from_the_receipt(tmp_path: pathlib.Path) -> None:
+    """`--only A1.1` (the serial `a1_suites` of the merge path) applies the same leg: a covered step is recorded from the receipt and its suite does not run."""
+    world = make_world(tmp_path)
+    check = _bare_check(tmp_path, world, opts=vm_check.Options(only=frozenset({"A1.1"})))
+    check.tree = TREE
+    check.run_id = "vmc-x"
+    _ci_quick_receipt(world.root, TREE)
+    assert check.a1_suites() is True
+    assert _npm_scripts(world) == []
+    assert [r["id"] for r in check.steps] == ["A1.1"]
+    assert check.legs["A1"] == {"source": "ci-quick", "receipt": {"A1.1": TREE}}

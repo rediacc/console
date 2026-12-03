@@ -15,7 +15,7 @@ Design 2 of agent/plans/PLAN-vm-check.md and Design 3 of agent/plans/PLAN-accoun
 
 PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.proof.surfaces.SIDES`, the VM phases of `.ci/config/proof-tiers.json`). With `--changed` the sides of `Changed.sides` are required; with no `--changed`, or a push base that cannot be resolved, both are. The renet phase is P5 and V1.1-V1.7; the account phase is A1.1-A1.4, A0 and A2.1-A2.3. P0-P4 and T run on every run, P1 included, because the license drill deploys renet too and the receipt check needs `renet.built == renet.pointer` even on an account-only receipt. `phases.<side>.ran` is true only when every step of that phase recorded a row and every such row is ok. The steps, in run order:
 
-  A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 runs beside the thread (the drills need no suite result) and the thread is joined after A2 and before P5, and the main thread then records the rows in the order below (so they follow A2's rows), so a red suite no longer stops the run before a VM is touched: it ends the run FAILED at the join, and T tears down what P0-P3 and A2 made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. All four run, and any failure ends the run FAILED at the join.
+  A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 runs beside the thread (the drills need no suite result) and the thread is joined after A2 and before P5, and the main thread then records the rows in the order below (so they follow A2's rows), so a red suite no longer stops the run before a VM is touched: it ends the run FAILED at the join, and T tears down what P0-P3 and A2 made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. Any failure ends the run FAILED at the join. A1.1 and A1.2 are ci:quick gates, so they are first judged as a receipt leg (agent/plans/PLAN-proof-tree.md D1, `a1_judge`, `vm_tier.a1_leg`, the steps and gates of `tiers.vm.a1_gates`): when a ci:quick receipt has verdict ok for each gate at this tree or at byte-equal gate inputs, neither suite runs, each row is an ok row naming the receipt, and the receipt records `legs.A1 = {source: ci-quick, receipt: {step: tree}}`; otherwise all four run with VITEST_MAX_WORKERS from the core lease (`suite_env`, never bare) and the receipt records `legs.A1 = {source: ran, run: <runId>}`. A1.3 and A1.4 always run.
   PREFLIGHT  before P0 and before any VM, gateway or suite work: (1) `--only` needs the FAILED receipt archived for this tree (`_only_refusal`), since its rows only ever merge into that receipt and a named leg's e2e setup runs `ops up --force`; with none the run is NOT_VERIFIED, naming why. (2) The external legs the run reaches must fit the VM disk directory (`REDIACC_VM_DISK_DIR`, default /var/lib/libvirt/images/rediacc-vms): the fleet's need is renet's own estimate (`plan_disk_need`, from private/renet/pkg/infra/vm/kvm/diskdir.go `plannedDiskBytes`), and free space plus the disks `ops up --force` replaces must cover it, else NOT_VERIFIED with renet's numbers and the cleanup hint (`disk_preflight`).
   P0  an exclusive flock on `rediacc-vm-check.lock` in the per-user runtime directory, waited for up to `--wait` seconds (`fleet-busy`). A run that gives up there judged nothing while a holder may still be running, so it writes neither `receipt.json` nor the tree archive: its record goes to `runs/<run id>/receipt.json` (`vm_tier.write_run_record`), and the summary prints where.
   P1  `go version -m private/renet/bin/renet` must carry the submodule HEAD as `vcs.revision` and `vcs.modified=false`; one `./rdc.sh --version` rebuild is tried before `renet-build-mismatch`.
@@ -1853,8 +1853,16 @@ class VmCheck:
         extra_fns: Mapping[str, Callable[[VmCheck], None]] | None = None,
         receipt_fn: Callable[[pathlib.Path, str], tuple[bool, str]] = backup_receipt_admits,
         publish_root: pathlib.Path | None = None,
+        a1_leg_fn: Callable[
+            [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
+        ] = receipt_mod.a1_leg,
     ) -> None:
         self.root = root
+        # Judges the A1 receipt leg (`a1_judge`) against the ci:quick receipts; a test injects a stub.
+        self.a1_leg_fn = a1_leg_fn
+        # The A1 steps a ci:quick receipt covers (`a1_judge`), and the receipt's `legs` record.
+        self.a1_cover: dict[str, receipt_mod.GateCover] = {}
+        self.legs: dict[str, dict[str, Any]] = {}
         # A pinned run: the main checkout whose `<tree>.json` archive the push guard reads. `root` is then the kept clone, so every build, script and gateway record is the clone's own.
         self.publish_root = publish_root
         # Judges a `receipt` area leg (the backup-check receipt) for this run's tree; a test injects a stub.
@@ -3412,17 +3420,84 @@ class VmCheck:
     # ------------------------------------------------------------------ A
 
     def a1_suites(self) -> bool:
-        """The four account suites, each an assertion row; True when all exited 0. Under `--only` just the named ones run."""
-        env = self.drill_env()
+        """The four account suites, each an assertion row; True when all exited 0. Under `--only` just the named ones run, and a named step a ci:quick receipt covers (`a1_judge`) is recorded from that receipt."""
+        self.a1_judge()
+        env = self.suite_env()
         green = True
         for step_id, script, package in ACCOUNT_SUITES:
             if self.opts.only and not self._only_wants(step_id):
+                continue
+            if step_id in self.a1_cover:
+                self._record_cover(step_id, script, package)
                 continue
             res = self.host.run(self._suite_argv(script, package), env=env, timeout=SUITE_TIMEOUT_S)
             green = self._record_suite(step_id, script, package, res) and green
         if not green:
             self.say("        an account suite is red")
         return green
+
+    def a1_judge(self) -> None:
+        """THE A1 LEG (agent/plans/PLAN-proof-tree.md D1, `vm_tier.a1_leg`): when a ci:quick receipt covers the gate of every A1 step `tiers.vm.a1_gates` maps (under `--only`, every such step the run wants), those suites do not run and their rows are recorded from the receipt, and `legs.A1` is `{source: ci-quick, receipt}`; otherwise every suite runs (`suite_env`, VITEST_MAX_WORKERS from the core lease) and `legs.A1` is `{source: ran, run}`. A pinned run reads the main checkout's receipts. A judge that cannot read its map or the receipts runs the suites and says why: running is never the unsafe direction."""
+        self.a1_cover = {}
+        try:
+            gates = receipt_mod.a1_gates()
+            wanted = {
+                step: gate
+                for step, gate in gates.items()
+                if not self.opts.only or self._only_wants(step)
+            }
+            covers = (
+                self.a1_leg_fn(self.publish_root or self.root, self.tree, wanted) if wanted else {}
+            )
+        except (trigger.MapError, OSError, ValueError, ImportError) as exc:
+            wanted, covers = {}, {}
+            self.say("vm:check: A1: the ci:quick receipt leg could not be judged (%s)" % exc)
+        if wanted and all(covers[step].ok for step in wanted):
+            self.a1_cover = {step: covers[step] for step in wanted}
+            self.legs["A1"] = {
+                "source": receipt_mod.LEG_CI_QUICK,
+                "receipt": {step: c.receipt for step, c in self.a1_cover.items()},
+            }
+            self.say(
+                "vm:check: A1: ci:quick covers %s; those suites do not run"
+                % ", ".join(
+                    "%s (%s, receipt %s, same %s)" % (step, c.gate, c.receipt[:12], c.how)
+                    for step, c in self.a1_cover.items()
+                )
+            )
+            return
+        self.legs["A1"] = {"source": receipt_mod.LEG_RAN, "run": self.run_id}
+        self.say(
+            "vm:check: A1: the suites run with VITEST_MAX_WORKERS=%s; no ci:quick receipt covers %s"
+            % (
+                self.suite_env()["VITEST_MAX_WORKERS"],
+                "; ".join("%s (%s)" % (step, c.why) for step, c in covers.items() if not c.ok)
+                or "them",
+            )
+        )
+
+    def suite_env(self) -> dict[str, str]:
+        """`drill_env` with VITEST_MAX_WORKERS set, never bare: a caller's positive value stays, else the cores this run holds on the machine-wide pool (`CI_RUNNER_CORES`, which `leased_main` exports), else CORE_SLOTS. Unbounded, the account suites took every core beside the fleet's KVM guests and timed out at load 46 (2026-12-03)."""
+        env = self.drill_env()
+        for key in ("VITEST_MAX_WORKERS", "CI_RUNNER_CORES"):
+            raw = (env.get(key) or "").strip()
+            if raw.isdigit() and int(raw) > 0:
+                env["VITEST_MAX_WORKERS"] = raw
+                return env
+        env["VITEST_MAX_WORKERS"] = str(CORE_SLOTS)
+        return env
+
+    def _record_cover(self, step_id: str, script: str, package: str | None) -> bool:
+        """The ok row of an A1 step a ci:quick receipt covers: no suite ran, and the row names the gate and the receipt."""
+        cover = self.a1_cover[step_id]
+        spelled = "npm %srun %s" % ("--prefix %s " % package if package else "", script)
+        return self.check(
+            step_id,
+            "%s: ci:quick receipt %s, same %s" % (spelled, cover.receipt[:12], cover.how),
+            True,
+            None,
+            "ci-quick %s ok at receipt %s (same %s)" % (cover.gate, cover.receipt[:12], cover.how),
+        )
 
     def _prepare_argv(self) -> list[str]:
         """The A1 thread's first call: the node floor, `ensure_deps` and `ensure_packages_built` of this checkout, each a no-op when its stamp holds."""
@@ -3451,8 +3526,10 @@ class VmCheck:
         return ok
 
     def a1_start(self) -> None:
-        """Start the four account suites on a worker thread. The thread only runs them and keeps each result; every row is recorded by `a1_join` on the main thread, so the ledger is never written from two threads."""
-        env = self.drill_env()
+        """Start the account suites no ci:quick receipt covers (`a1_judge`) on a worker thread. The thread only runs them and keeps each result; every row, a covered one included, is recorded by `a1_join` on the main thread, so the ledger is never written from two threads."""
+        self.a1_judge()
+        env = self.suite_env()
+        to_run = [suite for suite in ACCOUNT_SUITES if suite[0] not in self.a1_cover]
 
         def collect() -> None:
             try:
@@ -3464,7 +3541,7 @@ class VmCheck:
                         % (prep.rc, last_lines(prep.text()))
                     )
                 with prepare_lock.held(str(self.root), shared=True):
-                    for step_id, script, package in ACCOUNT_SUITES:
+                    for step_id, script, package in to_run:
                         res = self.host.run_suite(
                             self._suite_argv(script, package), env=env, timeout=SUITE_TIMEOUT_S
                         )
@@ -3486,15 +3563,20 @@ class VmCheck:
                 "the A1 suite thread crashed: %s: %s"
                 % (type(self.a1_error).__name__, self.a1_error)
             )
-        if len(self.a1_results) != len(ACCOUNT_SUITES):
+        expected = len(ACCOUNT_SUITES) - len(self.a1_cover)
+        if len(self.a1_results) != expected:
             # The thread died on something CRASHES does not name, with suites still to run: recording the rows that exist would let A2 and P5 proceed with A1 incomplete.
             raise RuntimeError(
                 "the A1 suite thread ended after %d of %d suites without reporting an error"
-                % (len(self.a1_results), len(ACCOUNT_SUITES))
+                % (len(self.a1_results), expected)
             )
+        ran = {step_id: (script, package, res) for step_id, script, package, res in self.a1_results}
         green = True
-        for step_id, script, package, res in self.a1_results:
-            green = self._record_suite(step_id, script, package, res) and green
+        for step_id, script, package in ACCOUNT_SUITES:
+            if step_id in self.a1_cover:
+                self._record_cover(step_id, script, package)
+                continue
+            green = self._record_suite(step_id, *ran[step_id]) and green
         self.a1_results = []
         if not green:
             self.say("        an account suite is red; the run ends here, before P5")
@@ -4477,6 +4559,10 @@ class VmCheck:
             "areas": results,
             "merged": [*(base.get("merged") or []), receipt_mod.merge_entry(run)],
         }
+        # A leg this run judged (`a1_judge` under `--only A1.x`) replaces the base's record of it; `legs.A1.receipt` names the steps it covers.
+        legs = {**(base.get("legs") or {}), **(run.get("legs") or {})}
+        if legs:
+            merged["legs"] = legs
         path = receipt_mod.write(self.root, merged)
         if not self._publish_pinned():
             status, reason = self._unfiled(status, reason)
@@ -4561,6 +4647,8 @@ class VmCheck:
             ),
             # The steps an `--only` run named, which `vm_tier.merge_refusal` reads; absent on a full run.
             **({"only": sorted(self.opts.only)} if self.opts.only else {}),
+            # How the A1 leg was proven (`a1_judge`); absent when the run did not reach A1.
+            **({"legs": {k: dict(v) for k, v in self.legs.items()}} if self.legs else {}),
             "startedAt": _iso(self.started_at),
             "finishedAt": _iso(finished),
             "wallMs": int((self.host.monotonic() - self.started_mono) * 1000),
@@ -4890,6 +4978,9 @@ def main(
     u1_fn: Callable[[VmCheck], None] = upgrade_converge.run,
     extra_fns: Mapping[str, Callable[[VmCheck], None]] | None = None,
     receipt_fn: Callable[[pathlib.Path, str], tuple[bool, str]] = backup_receipt_admits,
+    a1_leg_fn: Callable[
+        [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
+    ] = receipt_mod.a1_leg,
 ) -> int:
     refusal = lease_refusal(root or paths.repo_root(), argv)
     if refusal is not None:
@@ -4936,6 +5027,7 @@ def main(
         u1_fn=u1_fn,
         extra_fns=extra_fns,
         receipt_fn=receipt_fn,
+        a1_leg_fn=a1_leg_fn,
     )
     try:
         return check.run()

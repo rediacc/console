@@ -1267,3 +1267,186 @@ def test_the_chain_judges_its_base_per_phase_through_digest_by(tmp_path: pathlib
 
 def test_chain_for_carries_the_per_phase_digests(tmp_path: pathlib.Path) -> None:
     assert rc.chain_for(tmp_path, "HEAD").digest_by is not None
+
+
+# --------------------------------------------------------------------------- PT1: the A1 leg against the ci:quick receipts (agent/plans/PLAN-proof-tree.md D1)
+
+A1_GATE = "check:a1-suite"
+PRODUCER = "build:shared"
+
+
+class GateRepo:
+    """A real git repository with a gates lock, package.json scripts and the inputs of one A1-like gate that `needs` a producer. `receipt_at` writes the ci:quick receipt the runner would, with the hashes computed at that tree by the push guard's helpers (the same helpers the runner's hashes were checked against on the real receipts)."""
+
+    def __init__(self, root: pathlib.Path) -> None:
+        self.root = root
+        root.mkdir()
+        self.git("init", "-q")
+        lock = [
+            {"id": A1_GATE, "run": "npm run %s" % A1_GATE, "gate": True, "needs": [PRODUCER]},
+            {"id": PRODUCER, "run": "npm run %s" % PRODUCER, "gate": False},
+        ]
+        self.write("scripts/ci-runner/gates.lock.json", json.dumps(lock))
+        self.write(
+            "package.json",
+            json.dumps({"scripts": {A1_GATE: "vitest run", PRODUCER: "tsc -b shared"}}),
+        )
+        self.write("account/src/a.ts", "export const a = 1;\n")
+        self.write("shared/s.ts", "export const s = 1;\n")
+        self.write("docs/readme.md", "docs\n")
+        self.commit("base")
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(self.root), "-c", "user.email=t@t", "-c", "user.name=t", *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    def write(self, rel: str, text: str) -> None:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def commit(self, message: str) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD^{tree}")
+
+    def entry(self, tree: str, gid: str, globs: list[str], verdict: str) -> dict[str, Any]:
+        guard = rc._push_guard()
+        lock = {
+            g["id"]: g for g in json.loads(guard._show_at(str(self.root), tree, guard.LOCK_REL))
+        }
+        scripts = json.loads(guard._show_at(str(self.root), tree, "package.json"))["scripts"]
+        entries = guard.v2_ls_tree(str(self.root), tree)
+        return {
+            "inputHash": "1" * 64,
+            "defHash": guard.v2_def_hash(lock[gid], {gid: scripts[gid]}),
+            "filesHash": guard.v2_files_hash(guard.v2_input_lines(entries, globs, [])),
+            "inputs": {"globs": globs, "files": [], "scripts": [gid]},
+            "verdict": verdict,
+        }
+
+    def receipt_at(self, tree: str, verdict: str = "ok", latest: bool = False) -> None:
+        doc = {
+            "schema": 2,
+            "headTree": tree,
+            "whole": True,
+            "gates": {
+                A1_GATE: self.entry(tree, A1_GATE, ["account/**"], verdict),
+                PRODUCER: self.entry(tree, PRODUCER, ["shared/**"], "ok"),
+            },
+        }
+        if latest:
+            path = self.root / rc.CI_QUICK_LATEST
+        else:
+            path = self.root / rc.CI_QUICK_ARCHIVE / ("%s.json" % tree)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(doc))
+
+
+def test_a_receipt_at_the_same_tree_covers_the_gate(tmp_path: pathlib.Path) -> None:
+    repo = GateRepo(tmp_path / "r")
+    tree = repo.git("rev-parse", "HEAD^{tree}")
+    repo.receipt_at(tree)
+    got = rc.a1_leg(repo.root, tree, {"A1.1": A1_GATE})
+    assert got["A1.1"] == rc.GateCover(A1_GATE, tree, "tree"), got
+
+
+def test_equal_gate_inputs_at_another_tree_cover_the_gate(tmp_path: pathlib.Path) -> None:
+    """A commit outside the gate's inputs and its producer's moves the tree, not the gate's hashes."""
+    repo = GateRepo(tmp_path / "r")
+    first = repo.git("rev-parse", "HEAD^{tree}")
+    repo.receipt_at(first, latest=True)
+    repo.write("docs/readme.md", "docs moved\n")
+    second = repo.commit("docs only")
+    assert second != first
+    got = rc.a1_leg(repo.root, second, {"A1.1": A1_GATE})
+    assert got["A1.1"] == rc.GateCover(A1_GATE, first, "inputs"), got
+
+
+def test_a_changed_gate_input_covers_nothing(tmp_path: pathlib.Path) -> None:
+    repo = GateRepo(tmp_path / "r")
+    repo.receipt_at(repo.git("rev-parse", "HEAD^{tree}"))
+    repo.write("account/src/a.ts", "export const a = 2;\n")
+    moved = repo.commit("account source")
+    cover = rc.a1_leg(repo.root, moved, {"A1.1": A1_GATE})["A1.1"]
+    assert not cover.ok
+    assert "filesHash differs" in cover.why, cover
+
+
+def test_a_changed_producer_input_covers_nothing(tmp_path: pathlib.Path) -> None:
+    """The gate `needs` the producer, whose artifact is part of the gate's input hash: a shared change must run the suite."""
+    repo = GateRepo(tmp_path / "r")
+    repo.receipt_at(repo.git("rev-parse", "HEAD^{tree}"))
+    repo.write("shared/s.ts", "export const s = 2;\n")
+    moved = repo.commit("shared source")
+    cover = rc.a1_leg(repo.root, moved, {"A1.1": A1_GATE})["A1.1"]
+    assert not cover.ok
+    assert "needs %s" % PRODUCER in cover.why, cover
+    assert "filesHash differs" in cover.why, cover
+
+
+def test_a_changed_gate_script_covers_nothing(tmp_path: pathlib.Path) -> None:
+    repo = GateRepo(tmp_path / "r")
+    repo.receipt_at(repo.git("rev-parse", "HEAD^{tree}"))
+    repo.write(
+        "package.json",
+        json.dumps({"scripts": {A1_GATE: "vitest run --changed", PRODUCER: "tsc -b shared"}}),
+    )
+    moved = repo.commit("script")
+    cover = rc.a1_leg(repo.root, moved, {"A1.1": A1_GATE})["A1.1"]
+    assert not cover.ok
+    assert "defHash differs" in cover.why, cover
+
+
+@pytest.mark.parametrize("verdict", ["fail", "blocked", "deferred"])
+def test_a_verdict_other_than_ok_covers_nothing_even_at_the_same_tree(
+    tmp_path: pathlib.Path, verdict: str
+) -> None:
+    repo = GateRepo(tmp_path / "r")
+    tree = repo.git("rev-parse", "HEAD^{tree}")
+    repo.receipt_at(tree, verdict=verdict)
+    cover = rc.a1_leg(repo.root, tree, {"A1.1": A1_GATE})["A1.1"]
+    assert not cover.ok
+    assert "judged %s %s" % (A1_GATE, verdict) in cover.why, cover
+
+
+def test_no_receipt_and_another_schema_cover_nothing(tmp_path: pathlib.Path) -> None:
+    repo = GateRepo(tmp_path / "r")
+    tree = repo.git("rev-parse", "HEAD^{tree}")
+    assert "no ci:quick receipt" in rc.a1_leg(repo.root, tree, {"A1.1": A1_GATE})["A1.1"].why
+    repo.receipt_at(tree)
+    path = repo.root / rc.CI_QUICK_ARCHIVE / ("%s.json" % tree)
+    doc = json.loads(path.read_text())
+    doc["schema"] = 1
+    path.write_text(json.dumps(doc))
+    assert not rc.a1_leg(repo.root, tree, {"A1.1": A1_GATE})["A1.1"].ok
+
+
+def test_the_a1_gate_map_refuses_a_malformed_table() -> None:
+    for vm in ({}, {"a1_gates": {}}, {"a1_gates": {"P5": "x"}}, {"a1_gates": {"A1.1": ""}}):
+        with pytest.raises(rc.S.MapError):
+            rc.a1_gates({"tiers": {"vm": vm}})
+    assert rc.a1_gates({"tiers": {"vm": {"a1_gates": {"A1.1": "g"}}}}) == {"A1.1": "g"}
+
+
+@pytest.mark.parametrize(
+    ("legs", "message"),
+    [
+        ([], "legs is not an object"),
+        ({"A1": {"source": "skipped"}}, "legs.A1.source is not one of"),
+        ({"A1": {"source": "ci-quick", "receipt": {}}}, "legs.A1.receipt names no receipt"),
+        ({"A1": {"source": "ci-quick", "receipt": {"A1.1": "HEAD"}}}, "legs.A1.receipt"),
+        ({"A1": {"source": "ran"}}, "legs.A1.run names no run"),
+    ],
+)
+def test_a_malformed_legs_record_is_refused(legs: object, message: str) -> None:
+    assert any(message in e for e in rc.validate(make(legs=legs))), rc.validate(make(legs=legs))
+
+
+def test_a_well_formed_legs_record_is_accepted() -> None:
+    assert rc.validate(make(legs={"A1": {"source": "ci-quick", "receipt": {"A1.1": TREE}}})) == []
+    assert rc.validate(make(legs={"A1": {"source": "ran", "run": "run-1"}})) == []

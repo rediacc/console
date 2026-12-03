@@ -12,6 +12,8 @@ A step row may carry `log` (the path of the kept full output) and `failedAsserti
 
 A receipt may carry `areas` (agent/plans/PLAN-renet-change-test-triggers.md V1): `{area: {"legs": [{id, kind, status, detail}]}}` for the renet areas the change touched, with `trigger.areas` naming them. A leg that is not `ok` already made the run NOT_VERIFIED (`area-not-verified`), so `admit` needs no rule of its own for them; `areas` is checked for shape only.
 
+A receipt may carry `legs` (agent/plans/PLAN-proof-tree.md D1): `legs.A1` is `{source: ci-quick, receipt: {step: tree}}` when ci:quick receipts proved the A1 vitest suites (THE A1 LEG below, `a1_leg`) and `{source: ran, run: <runId>}` when the run ran them. It is checked for shape only: the A1 rows themselves are what `phases.account.ran` reads.
+
 A receipt records two phases (`phases.renet`, `phases.account`, each `{required, ran}`) and the sides the trigger found (`trigger.sides`). A VERIFIED receipt needs at least one phase that ran and every required phase ran.
 
 `admit` is the rule the push guard applies. A receipt admits a push when its status is VERIFIED, its `tree` equals the pushed tree or its `inputs` digest equals the digest of the pushed tree, every side the push touches (`sides`) had its phase run, and `receipt.identity_refusal` keeps the identity rules for the surfaces of those sides: a clean console tree, each needed submodule checked out at its pointer and unmodified, and a renet build that is the renet pointer and unmodified when a surface needs one. A later commit outside the trigger paths keeps the `inputs` digest, so it costs no new VM run; any trigger blob or pointer move changes it.
@@ -32,11 +34,13 @@ PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2). A receipt may record `i
 from __future__ import annotations
 
 import dataclasses
+import importlib
 import json
 import re
 import subprocess
 from typing import TYPE_CHECKING, Any
 
+from rediacc_ci import paths
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
 
@@ -186,6 +190,7 @@ def validate(receipt: object) -> list[str]:
     errors.extend(_verified_base_errors(receipt.get("trigger")))
     errors.extend(_merged_errors(receipt))
     errors.extend(R.inputs_by_errors(receipt))
+    errors.extend(_legs_errors(receipt))
     return errors
 
 
@@ -743,3 +748,245 @@ def admit(
                 return chained
             verdicts[n] = chained
     return verdicts[0]
+
+
+# --------------------------------------------------------------------------- the A1 leg
+
+# THE A1 LEG (agent/plans/PLAN-proof-tree.md D1). The account vitest suites A1.1 and A1.2 are ci:quick gates already (`tiers.vm.a1_gates` of proof-tiers.json names the gate of each step), so vm:check judges them as a receipt leg against the ci:quick receipts, the way the backup leg is judged against the backup-check receipt, and runs them only when no receipt covers them. A gate is COVERED by a ci:quick receipt (schema 2: `.ci/cache/receipts/<tree>.json` first, then `.ci/cache/prepush-receipt.json`, then the newest other archives) whose entry for it has verdict `ok` and either judged this very tree (`headTree`) or recorded inputs that are byte-equal at this tree: its `defHash` (the lock entry at this tree plus the npm script texts) and its `filesHash` (the recorded globs, leaf files and name-shaped inputs hashed over this tree), and the same for every producer it `needs`. Both are recomputed with the push guard's own helpers (`block_unverified_push.v2_*`, the rule that guard applies to a carried verdict), never a copy. The salt (node and python versions, platform) is not recomputed: `.devcontainer/toolchain.env`, which pins both, is a global input of every gate and so is inside each `filesHash`.
+CI_QUICK_LATEST = ".ci/cache/prepush-receipt.json"
+CI_QUICK_ARCHIVE = ".ci/cache/receipts"
+CI_QUICK_SCHEMA = 2
+CI_QUICK_OK = "ok"
+# How `legs.A1` says the suites were proven: `ci-quick` (every mapped gate covered, so no suite ran) or `ran` (this run ran them).
+LEG_CI_QUICK = "ci-quick"
+LEG_RAN = "ran"
+LEG_SOURCES = (LEG_CI_QUICK, LEG_RAN)
+# The deepest `needs` chain followed when comparing a covered gate's producers.
+NEEDS_DEPTH_MAX = 8
+
+
+@dataclasses.dataclass(frozen=True)
+class GateCover:
+    """Whether one ci:quick gate is covered at a tree: `receipt` is the `headTree` of the covering receipt and `how` is `tree` or `inputs`; both are empty when `why` says why nothing covers it."""
+
+    gate: str
+    receipt: str = ""
+    how: str = ""
+    why: str = ""
+
+    @property
+    def ok(self) -> bool:
+        return bool(self.receipt)
+
+
+def a1_gates(raw: Mapping[str, Any] | None = None) -> dict[str, str]:
+    """`tiers.vm.a1_gates`: A1 step id to the ci:quick gate that runs the same suite. Raises S.MapError on a missing or malformed table, so a map edit cannot quietly put the suites back to running unjudged."""
+    if raw is None:
+        raw = json.loads(S.MAP_PATH.read_text(encoding="utf-8"))
+    table = ((raw.get("tiers") or {}).get("vm") or {}).get("a1_gates")
+    if not isinstance(table, dict) or not table:
+        raise S.MapError("tiers.vm.a1_gates is missing or empty")
+    for step, gate in table.items():
+        if not (isinstance(step, str) and step.startswith("A1.")):
+            raise S.MapError(f"tiers.vm.a1_gates names {step!r}, which is not an A1 step")
+        if not (isinstance(gate, str) and gate):
+            raise S.MapError(f"tiers.vm.a1_gates.{step} names no gate")
+    return dict(table)
+
+
+def _push_guard() -> Any:
+    """The push guard `block_unverified_push`, imported from this checkout's `.claude` (as `release.local_gates` does), for its input-hash twins."""
+    paths.on_sys_path(paths.repo_root() / ".claude")
+    return importlib.import_module("rediacc_hooks.guards.block_unverified_push")
+
+
+def _read_doc(path: pathlib.Path) -> dict[str, Any] | None:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return doc if isinstance(doc, dict) and doc.get("schema") == CI_QUICK_SCHEMA else None
+
+
+def ci_quick_receipts(root: pathlib.Path, tree: str) -> list[dict[str, Any]]:
+    """The ci:quick receipts under `root` that may speak for `tree`: its own archive, the latest receipt, then the newest other archives (at most ARCHIVE_SCAN_MAX). Unreadable and other-schema files are skipped."""
+    archive = root / CI_QUICK_ARCHIVE
+    found_paths = [archive / f"{tree}.json", root / CI_QUICK_LATEST]
+    if archive.is_dir():
+        found_paths.extend(
+            sorted(
+                (p for p in archive.glob("*.json") if p.name != f"{tree}.json"),
+                key=lambda p: p.stat().st_mtime,
+                reverse=True,
+            )[:ARCHIVE_SCAN_MAX]
+        )
+    found: list[dict[str, Any]] = []
+    for path in found_paths:
+        doc = _read_doc(path) if path.is_file() else None
+        if doc is not None and doc not in found:
+            found.append(doc)
+    return found
+
+
+class _AtTree:
+    """What `tree` holds for the input comparison, each read once: the lock by id, the package.json scripts, the `ls-tree` entries and every files hash computed."""
+
+    def __init__(self, guard: Any, root: pathlib.Path, tree: str) -> None:
+        self.guard = guard
+        self.root = str(root)
+        self.tree = tree
+        self._lock: dict[str, dict[str, Any]] | None = None
+        self._scripts: dict[str, str] | None = None
+        self._entries: list[Any] | None = None
+        self.files: dict[str, Any] = {}
+
+    def lock(self) -> dict[str, dict[str, Any]]:
+        if self._lock is None:
+            text = self.guard._show_at(self.root, self.tree, self.guard.LOCK_REL)
+            try:
+                doc = json.loads(text) if text else []
+            except ValueError:
+                doc = []
+            self._lock = {
+                g["id"]: g
+                for g in (doc if isinstance(doc, list) else [])
+                if isinstance(g, dict) and isinstance(g.get("id"), str)
+            }
+        return self._lock
+
+    def scripts(self) -> dict[str, str]:
+        if self._scripts is None:
+            text = self.guard._show_at(self.root, self.tree, "package.json")
+            try:
+                got = json.loads(text).get("scripts", {}) if text else {}
+            except (ValueError, AttributeError):
+                got = {}
+            self._scripts = got if isinstance(got, dict) else {}
+        return self._scripts
+
+    def entries(self) -> list[Any]:
+        if self._entries is None:
+            self._entries = self.guard.v2_ls_tree(self.root, self.tree)
+        return self._entries
+
+
+def _inputs_differ(
+    at: _AtTree,
+    gates: Mapping[str, Any],
+    gid: str,
+    depth: int = 0,
+    seen: frozenset[str] = frozenset(),
+) -> str:
+    """Why the inputs `gates[gid]` recorded are not the inputs of `gid` at `at.tree` (its own, then each `needs` producer's), or '' when they are byte-equal."""
+    guard = at.guard
+    entry = gates.get(gid)
+    if not isinstance(entry, dict):
+        return f"the receipt has no entry for {gid}"
+    lock_entry = at.lock().get(gid)
+    if lock_entry is None:
+        return f"{gid} is not in {guard.LOCK_REL} at this tree"
+    inputs = entry.get("inputs")
+    if not isinstance(inputs, dict):
+        return f"{gid} records no inputs"
+    names = inputs.get("scripts") or []
+    texts = at.scripts()
+    if not isinstance(names, list) or any(n not in texts for n in names):
+        return f"a script {gid} ran is absent from package.json at this tree"
+    if guard.v2_def_hash(lock_entry, {n: texts[n] for n in names}) != entry.get("defHash"):
+        return f"{gid}: defHash differs (the gate or its scripts changed)"
+    globs = inputs.get("globs") or []
+    files = inputs.get("files") or []
+    named = {f: inputs.get(f) or [] for f in ("lists", "names", "refs")}
+    key = json.dumps([globs, files, named], sort_keys=True)
+    if key not in at.files:
+        extras, unresolved = guard.v2_extra_lines(
+            at.entries(), named["lists"], named["names"], named["refs"], root=at.root
+        )
+        at.files[key] = (
+            ("unresolved", unresolved)
+            if unresolved is not None
+            else guard.v2_files_hash(guard.v2_input_lines(at.entries(), globs, files), extras)
+        )
+    if isinstance(at.files[key], tuple):
+        return f"{gid}: inputs.refs names {at.files[key][1]}, which resolves to no commit"
+    if at.files[key] != entry.get("filesHash"):
+        return f"{gid}: filesHash differs (an input changed)"
+    for need in lock_entry.get("needs") or ():
+        if need in seen or depth >= NEEDS_DEPTH_MAX:
+            return f"{gid}: the needs chain through {need} loops or is too deep"
+        why = _inputs_differ(at, gates, need, depth + 1, seen | {gid})
+        if why:
+            return f"{gid} needs {need}: {why}"
+    return ""
+
+
+def ci_quick_cover(
+    root: pathlib.Path,
+    tree: str,
+    gate: str,
+    receipts: Sequence[dict[str, Any]] | None = None,
+    at: _AtTree | None = None,
+) -> GateCover:
+    """Whether a ci:quick receipt under `root` covers `gate` at `tree` (THE A1 LEG above). The first receipt that covers it wins; otherwise `why` carries the first refusal."""
+    if receipts is None:
+        receipts = ci_quick_receipts(root, tree)
+    if not receipts:
+        return GateCover(
+            gate, why=f"no ci:quick receipt in {CI_QUICK_ARCHIVE} or {CI_QUICK_LATEST}"
+        )
+    first = ""
+    for doc in receipts:
+        gates = doc.get("gates")
+        entry = gates.get(gate) if isinstance(gates, dict) else None
+        named = str(doc.get("headTree"))[:12]
+        if not isinstance(entry, dict):
+            first = first or f"receipt {named} has no verdict for {gate}"
+            continue
+        if entry.get("verdict") != CI_QUICK_OK:
+            first = first or f"receipt {named} judged {gate} {entry.get('verdict')}"
+            continue
+        head_tree = doc.get("headTree")
+        if not (isinstance(head_tree, str) and _TREE.match(head_tree)):
+            continue
+        if head_tree == tree:
+            return GateCover(gate, head_tree, "tree")
+        if at is None:
+            at = _AtTree(_push_guard(), root, tree)
+        why = _inputs_differ(at, gates, gate)
+        if not why:
+            return GateCover(gate, head_tree, "inputs")
+        first = first or f"receipt {named}: {why}"
+    return GateCover(gate, why=first or f"no ci:quick receipt judged {gate} ok")
+
+
+def a1_leg(root: pathlib.Path, tree: str, gates: Mapping[str, str]) -> dict[str, GateCover]:
+    """`{step: GateCover}` for each A1 step of `gates` (`a1_gates`), judged against the ci:quick receipts under `root`; one read of the receipts and of the tree serves every step."""
+    receipts = ci_quick_receipts(root, tree)
+    at = _AtTree(_push_guard(), root, tree) if receipts else None
+    return {step: ci_quick_cover(root, tree, gate, receipts, at) for step, gate in gates.items()}
+
+
+def _legs_errors(receipt: dict[str, Any]) -> list[str]:
+    """`legs`, when present: per leg `{source: ci-quick, receipt: {step: tree}}` or `{source: ran, run: <runId>}`."""
+    if "legs" not in receipt:
+        return []
+    legs = receipt["legs"]
+    if not isinstance(legs, dict):
+        return ["legs is not an object"]
+    errors: list[str] = []
+    for name, leg in legs.items():
+        where = f"legs.{name}"
+        if not isinstance(leg, dict) or leg.get("source") not in LEG_SOURCES:
+            errors.append(f"{where}.source is not one of {', '.join(LEG_SOURCES)}")
+            continue
+        if leg["source"] == LEG_CI_QUICK:
+            covered = leg.get("receipt")
+            if not (
+                isinstance(covered, dict)
+                and covered
+                and all(isinstance(t, str) and _TREE.match(t) for t in covered.values())
+            ):
+                errors.append(f"{where}.receipt names no receipt tree per step")
+        elif not (isinstance(leg.get("run"), str) and leg["run"]):
+            errors.append(f"{where}.run names no run")
+    return errors
