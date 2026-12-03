@@ -179,7 +179,7 @@ def run(ev):
     me = operands[0] if wl_wake.SESSION_RE.match(operands[0]) else "<me>"
     form = "python3 .claude/hooks/stop/wl_wake.py %s" % me
     # The form keeps every --minutes the call named, the default value too: an arm without it sleeps only until the next /writers-now round is due (wl_wake._writers_now_due_in), so dropping `--minutes 30` turned a 30-minute arm into a 1-minute one (2026-12-03, task bwvmr28s1).
-    if minutes is not None:
+    if minutes is not None and "--minutes" in operands:
         form += " --minutes %g" % minutes
     ev.warn_raw(
         "BLOCKED: this wake-timer arm cannot wake the session:\n"
