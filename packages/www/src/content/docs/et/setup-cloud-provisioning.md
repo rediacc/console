@@ -4,11 +4,11 @@ description: "Loo ja hävita servereid pilveteenuse pakkujas rdc CLI-st, seadist
 category: "Guides"
 tags:
   - getting-started
-  - cloud
+  - operations
 subcategory: setup
 order: 3.3
 language: et
-sourceHash: "9e164a19dc17a4db"
+sourceHash: "c58532bcaa383bb2"
 sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 

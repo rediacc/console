@@ -4,7 +4,7 @@ description: "Create and destroy servers at a cloud provider from the rdc CLI, w
 category: "Guides"
 tags:
   - getting-started
-  - cloud
+  - operations
 subcategory: setup
 order: 3.3
 language: en
