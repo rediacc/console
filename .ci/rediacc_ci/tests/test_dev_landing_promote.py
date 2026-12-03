@@ -794,3 +794,11 @@ def test_a_staged_rename_is_judged_by_its_new_path():
     assert not promote_mod._is_record(
         promote_mod._porcelain_path("R  agent/ledgers/a.jsonl -> src/a.py"), globs
     )
+
+
+def test_submodule_trees_refuses_an_index_git_cannot_read(tmp_path):
+    """A failed `ls-files --stage` refuses; before, it read as an empty index and so as no submodules."""
+    not_a_repo = tmp_path / "plain"
+    not_a_repo.mkdir()
+    with pytest.raises(promote_mod.PromoteRefusedError, match="ls-files"):
+        promote_mod._submodule_trees(not_a_repo)

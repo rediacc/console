@@ -175,8 +175,8 @@ def _must(tree, *args):
 
 
 def _submodule_trees(tree):
-    """`{path: tree}` for each submodule checked out in `tree` (its own top level, not the superproject's)."""
-    text = spike.out(tree, "ls-files", "--stage", "-z")
+    """`{path: tree}` for each submodule checked out in `tree` (its own top level, not the superproject's); an index git cannot read refuses rather than reading as no submodules."""
+    text = _must(tree, "ls-files", "--stage", "-z")
     found = {}
     for entry in text.split("\0"):
         meta, _tab, path = entry.partition("\t")
