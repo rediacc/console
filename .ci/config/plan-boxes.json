@@ -2969,12 +2969,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 49,
-      "done": 1,
+      "open": 46,
+      "done": 4,
       "open_sigs": [
         "08e91b2d",
         "0a33e7e4",
-        "0daa322c",
         "13c6bcc9",
         "1677af1d",
         "19b96307",
@@ -3003,7 +3002,6 @@
         "a4a168d1",
         "a77300d0",
         "afc2e346",
-        "b260d1da",
         "b2859cf2",
         "b5318af2",
         "c03745f8",
@@ -3013,7 +3011,6 @@
         "e3058649",
         "e8e69de6",
         "e9718679",
-        "eb29af03",
         "f327c5a6",
         "f4b4cc61",
         "f4f289d0",
@@ -3023,7 +3020,10 @@
         "fec26fa2"
       ],
       "done_sigs": [
-        "5b2f2f3b"
+        "0daa322c",
+        "5b2f2f3b",
+        "b260d1da",
+        "eb29af03"
       ]
     },
     "agent/plans/PLAN-jobs-backup-real-machine-tests.md": {
@@ -3097,6 +3097,32 @@
         "a7b4383a",
         "d854595a"
       ]
+    },
+    "agent/plans/PLAN-landing-all.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 15,
+      "done": 0,
+      "open_sigs": [
+        "553d1073",
+        "5c31a047",
+        "5e947261",
+        "6efbc04b",
+        "72d0faa2",
+        "80883451",
+        "8a1f06e9",
+        "98d73a79",
+        "b79858f5",
+        "c2d8d9ae",
+        "c8c5738c",
+        "d6819c63",
+        "dd29cb28",
+        "f2a7add8",
+        "ff2a0ea6"
+      ],
+      "done_sigs": []
     },
     "agent/plans/PLAN-legal-wording-consistency.md": {
       "status": "draft",

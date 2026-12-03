@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 160 plans done, 1962 of 2790 boxes done (70%).
+Promoted: 1 of 161 plans done, 1965 of 2805 boxes done (70%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -219,8 +219,9 @@ Promoted: 1 of 160 plans done, 1962 of 2790 boxes done (70%).
 | 156 | PLAN-config-modes.md | 11/34 | 23 open |
 | 157 | PLAN-org-security-levels.md | 5/51 | 46 open |
 | 158 | PLAN-config-change-awareness.md | 6/20 | 14 open |
-| 159 | PLAN-identity-sso.md | 1/50 | 49 open |
+| 159 | PLAN-identity-sso.md | 4/50 | 46 open |
 | 160 | PLAN-ui-findings-docs-proof.md | 0/44 | 44 open |
+| 161 | PLAN-landing-all.md | 0/15 | 15 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -383,6 +384,7 @@ Promoted: 1 of 160 plans done, 1962 of 2790 boxes done (70%).
 158. agent/plans/PLAN-config-change-awareness.md -- operator rulings ASKED:2026-12-03: bell piggyback delivery, auto-apply except a dirty Config editor, smart merge, who-changed for all readers, Teams-style bell popups
 159. agent/plans/PLAN-identity-sso.md -- operator rulings ASKED:2026-12-03T08:48Z: free options only, safety rules first, social sign-in on all plans, OIDC/domains/JIT from Professional, enforcement/SCIM/group mapping from Business, IdP MFA opt-in for sign-in only, SAML and LDAP on dedicated instances only
 160. agent/plans/PLAN-ui-findings-docs-proof.md -- operator rulings ASKED:2026-12-03T09:04Z to 10:15Z: one plan-limit table, docs proof system with agent-confirmed triage, local seeded screenshots (English, light, WebP), Dock + Runs history with run details, command line, chat feedback, settings fixes, English docs then 12 locales
+161. agent/plans/PLAN-landing-all.md -- operator ruling ASKED:2026-12-03T10:22Z (Everything in one plan): resolver table and merge drivers, land --all, generated outputs owned by landing, migration renumbering, worktree refresh, safe worklist ids and leases, --plan-boxes, zdiff3
 
 ## Generated
 
