@@ -1,6 +1,6 @@
 ---
 title: "Canaux de publication"
-description: "Comment Edge et Stable diffèrent, et quel canal utiliser."
+description: "En quoi Edge et Stable diffèrent, et quel canal utiliser."
 category: "Concepts"
 tags:
   - cli
@@ -8,80 +8,53 @@ tags:
 subcategory: platform
 order: 2
 language: fr
-sourceHash: "1f34b526fc38ad13"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "7ab1a52cd5b96acd"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-Rediacc livre les mises à jour de la CLI via deux canaux : **Stable** et **Edge**. Les deux se connectent au même produit : le compte, le plan et les limites sont donc identiques sur l'un comme sur l'autre. Les canaux ne diffèrent que par la rapidité avec laquelle une version vous parvient.
+Rediacc distribue les mises à jour de la CLI par deux canaux, **Stable** et **Edge**. Les deux se connectent au même produit : un compte, son offre et ses limites sont donc identiques sur l'un comme sur l'autre. Les canaux ne diffèrent que par la rapidité avec laquelle une publication atteint une installation.
 
-## Canal Stable
-
-Stable est le canal par défaut. Une version ne l'atteint qu'après avoir séjourné 7 jours sur Edge sans incident signalé.
-
-- Recommandé lorsque vous préférez une cadence de mise à jour conservatrice
-- Déployé après 7 jours de tests sur Edge
-- Les correctifs critiques peuvent être poussés directement
-
-## Canal Edge
-
-Edge récupère chaque modification dès sa fusion dans la branche principale. C'est la version live du logiciel, déployée en continu.
-
-- Publié à chaque fusion dans main
-- Mêmes comptes, plans et limites que Stable
-- Idéal pour essayer les nouveautés en avance
-
-## Un produit, deux canaux
-
-Votre compte vit dans votre région de données, sur `eu.rediacc.cloud`, `us.rediacc.cloud` ou `asia.rediacc.cloud`, quel que soit le canal utilisé. Changer de canal ne touche ni à votre compte, ni à vos données, ni à votre abonnement. Pour les régions, consultez [Régions de données](/fr/docs/data-regions).
-
-## Comparaison
+## Comparer les canaux
 
 | | Stable | Edge |
 |---|---|---|
-| **Cadence de déploiement** | Après stabilisation de 7 jours | À chaque fusion dans main |
-| **Stabilité** | Testé pendant 7 jours | Code le plus récent, moins de stabilisation |
-| **Plans et limites** | Identiques | Identiques |
-| **Compte et données** | Partagés | Partagés |
-| **Idéal pour** | Production, charges de travail payantes | Accès anticipé, évaluation |
+| **Cadence de déploiement** | Après 7 jours de maturation sur Edge | À chaque fusion dans main |
+| **Idéal pour** | La production et les charges payantes | L'accès anticipé et l'évaluation |
+| **Compromis** | Les nouvelles fonctionnalités arrivent jusqu'à 7 jours plus tard | Code plus récent, moins éprouvé |
+| **Offres, limites, compte et données** | Identiques | Identiques |
 
-## Comment fonctionnent les promotions
+Edge est le canal par défaut : les scripts d'installation et `rdc update` l'utilisent sauf si un canal est choisi ou déjà enregistré dans la configuration. La production et les charges payantes choisissent Stable. Les correctifs critiques peuvent être publiés sur Stable sans attendre la maturation.
 
-1. Chaque fusion dans la branche principale est déployée immédiatement sur Edge.
-2. Après 7 jours sans incident, Edge est automatiquement promu vers Stable.
-3. Les correctifs critiques peuvent être poussés simultanément sur les deux canaux.
+## Comment fonctionne la promotion
 
-Stable se trouve donc toujours au maximum à 7 jours derrière Edge. La fenêtre de stabilisation détecte les régressions sur Edge avant qu'elles n'atteignent jamais Stable.
+1. Chaque fusion dans main est publiée immédiatement sur Edge.
+2. Après 7 jours sur Edge, la publication est promue sur Stable.
+3. Un correctif critique peut aller sur les deux canaux à la fois.
 
-## Quel canal choisir ?
+Stable retarde donc sur Edge de 7 jours au plus, et la période de maturation détecte les régressions avant qu'elles l'atteignent.
 
-**Choisissez Stable si :**
-- Vous préférez une cadence de mise à jour conservatrice avec une fenêtre de stabilisation de 7 jours
-- Vous privilégiez la fiabilité maximale sur les dernières fonctionnalités
+## Un produit, deux canaux
 
-**Choisissez Edge si :**
-- Vous souhaitez tester les nouvelles fonctionnalités en avant-première
-- Vous évaluez la plateforme
-- Vous êtes à l'aise avec un code plus récent et moins testé
+Un compte vit dans sa région de données (`eu.rediacc.cloud`, `us.rediacc.cloud` ou `asia.rediacc.cloud`) quel que soit le canal utilisé. Changer de canal ne touche jamais le compte, ses données ni son abonnement. Voir [Régions de données](/fr/docs/data-regions).
 
-## Installation
+## Changer de canal
 
-Consultez [Installation](/fr/docs/installation) pour les commandes d'installation, la configuration du gestionnaire de paquets et les tags Docker pour chaque canal.
-
-## Gestion du canal via la CLI
-
-La CLI utilise le canal configuré lors de l'installation. Pour changer :
+La CLI utilise le canal choisi à l'installation. Les commandes d'installation, la configuration des gestionnaires de paquets et les tags Docker par canal figurent dans [Installation](/fr/docs/installation). Pour changer le canal d'une CLI installée :
 
 ```bash
-rdc update --channel edge      # Basculer vers Edge
-rdc update --channel stable    # Basculer vers Stable
+rdc update --channel edge
+rdc update --channel stable
 ```
 
-## Politique de versions
+## Politique de version
 
-La page Version Policy, sur **/account/admin/version-policy**, s'adresse à l'administrateur racine d'un déploiement. Elle fixe les plus anciennes versions de client que le service accepte, ce qui permet à un déploiement de retirer une version sans attendre la mise à jour de toutes les installations. Chaque type de client (CLI, bureau et web) a sa propre ligne.
+L'administrateur root d'un déploiement définit les plus anciennes versions de client que le service accepte à **/account/admin/version-policy** : une publication peut ainsi être retirée sans attendre que chaque installation se mette à jour. Chaque type de client (CLI, bureau et web) a sa propre ligne.
 
-Actions principales :
+1. **Ajouter une politique** crée la ligne pour un type de client qui n'en a pas.
+2. **Modifier** définit la **Version minimale**, en dessous de laquelle le service refuse le client, et la **Version d'avertissement**, en dessous de laquelle le client est invité à se mettre à jour.
+3. **Enregistrer** consigne la modification avec l'heure et l'administrateur qui l'a faite.
 
-- **Add policy** crée la ligne d'un type de client qui n'en a pas.
-- **Edit** définit la **Min Version**, en dessous de laquelle le service refuse le client, et la **Warn Version**, en dessous de laquelle le client est invité à se mettre à jour.
-- **Save** enregistre la modification avec l'heure et l'administrateur qui l'a faite.
+## Voir aussi
+
+- [Installation](/fr/docs/installation)
+- [Régions de données](/fr/docs/data-regions)

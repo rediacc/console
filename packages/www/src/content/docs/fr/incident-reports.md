@@ -1,6 +1,6 @@
 ---
 title: "Rapports d'incident : par étapes, signés et vérifiables"
-description: "Générez l'alerte précoce, la notification et le rapport final d'un incident survenu dans un dépôt client au format JSON, STIX 2.1 ou PDF. Chaque rapport est signé en Ed25519, porte un lien de vérification par QR code et fait correspondre ses champs à NIS2, au format 2025/302 et à l'art. 33, par. 3 du RGPD."
+description: "Générez l'alerte précoce, la notification et le rapport final d'un incident en JSON, STIX 2.1 ou PDF, signés et vérifiables, avec des champs mis en correspondance avec NIS2 et le RGPD."
 category: "Guides"
 tags:
   - security
@@ -8,37 +8,30 @@ tags:
 subcategory: data-protection
 order: 11
 language: fr
-sourceHash: "d7f6e084c5c1d0d9"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "c9d9d4f7c97a69a6"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Rapports d'incident
 
-Un incident déclaré ([réponse aux incidents](/fr/docs/incident-response)) produit trois rapports par étapes que le client dépose auprès d'une autorité de contrôle. Rediacc génère les documents à partir des preuves. Savoir si un incident est significatif ou à notifier reste l'appréciation du client, et chaque rapport le précise.
+Un incident déclaré ([Réponse aux incidents](/fr/docs/incident-response)) produit trois rapports par étapes à déposer auprès d'une autorité de contrôle. Rediacc génère les documents à partir des preuves. Le caractère significatif ou à déclarer d'un incident reste l'appréciation du client, et chaque rapport le précise. Rediacc ne dépose rien au nom du client.
 
 ## Étapes
 
-Chaque étape ajoute les sections listées ci-dessous et reprend celles de l'étape précédente : une section qu'aucune étape ne demande est omise plutôt que laissée vide.
+Chaque étape reprend les sections de la précédente.
 
 | Étape | Échéance | Ajoute |
 |---|---|---|
-| Alerte précoce | 24 heures après la prise de connaissance | En-tête, chronologie, indicateurs de compromission, impact malveillant présumé et transfrontalier |
-| Notification | 72 heures après la prise de connaissance | Évaluation initiale, impact sur les données (catégories, nombres approximatifs, États membres) et techniques ATT&CK |
-| Final | Un mois calendaire après la notification | Cause racine et mesures d'atténuation |
+| Alerte précoce | 24 heures après la prise de connaissance | En-tête, chronologie, indicateurs de compromission, impact malveillant suspecté et transfrontalier |
+| Notification | 72 heures après la prise de connaissance | Évaluation initiale, impact sur les données et techniques ATT&CK |
+| Finale | Un mois calendaire après la notification | Cause racine et mesures d'atténuation |
 
-Le rapport final fait suite à une notification, la notification est donc générée en premier.
+Le rapport final suit une notification : générez donc d'abord la notification. Chaque fait indique comment il est connu : observé dans les preuves, saisi par le client, ou déduit. Un fait déduit porte un niveau de confiance et un motif. L'évaluation, les catégories de données, les États membres, la cause suspectée, les actions entreprises, le point de contact et les techniques sont saisis sur la page de l'incident avant la génération.
 
-Chaque fait d'un rapport indique comment il est connu : observé dans les preuves, saisi par le client ou déduit. Un fait déduit porte un niveau de confiance et la raison du détecteur. L'évaluation, les catégories de données, les États membres, la cause présumée, les actions menées, le point de contact et les techniques sont des éléments que le client saisit sur la page de l'incident avant la génération.
+## Générer un rapport
 
-## Formats
-
-| Format | Usage |
-|---|---|
-| JSON | La forme canonique et vérifiable |
-| STIX 2.1 | Un lot d'indicateurs pour les outils de renseignement sur les menaces |
-| PDF | Un document lisible avec Noto Sans intégrée (latin, cyrillique et turc) ou Noto Sans Arabic ; les rapports en japonais, coréen et chinois sont refusés tant que leurs polices ne sont pas figées. Avec l'avertissement, un QR code et le hash du rapport en pied de chaque page |
-
-Depuis la page de l'incident, chaque étape dispose d'un bouton de téléchargement par format. En ligne de commande :
+1. Ouvrez la page de l'incident et renseignez les éléments du client pour l'étape.
+2. Téléchargez l'étape dans le format voulu, ou exécutez :
 
 ```bash
 rdc incident export <id> --stage early-warning
@@ -46,42 +39,41 @@ rdc incident export <id> --stage notification --format stix
 rdc incident export <id> --stage final --format pdf --out ./reports
 ```
 
-Le format par défaut est JSON. `--format` ne s'applique qu'avec `--stage`. Le fichier est écrit sous son identifiant de rapport.
+`--format` ne s'applique qu'avec `--stage` et vaut `json` par défaut. Le fichier porte le nom de son identifiant de rapport.
 
-## Signature et vérification
+| Format | Usage |
+|---|---|
+| JSON | La forme canonique et vérifiable |
+| STIX 2.1 | Un bundle d'indicateurs pour les outils de renseignement sur les menaces |
+| PDF | Un document lisible avec l'avertissement, un code QR et le hachage du rapport dans chaque pied de page |
 
-Chaque rapport est signé avec une clé de rapport Ed25519, et l'identifiant, l'étape et le hash du rapport figurent sur un registre public. La signature couvre le contenu canonique du rapport, toute modification après la signature est donc détectée.
+Les rapports PDF prennent en charge le texte latin, cyrillique, turc et arabe. Les rapports en japonais, coréen et chinois sont refusés.
 
-Un rapport se vérifie à trois endroits :
+## Vérifier un rapport
 
-- La page de vérification à `/account/verify/report/<id>`, qu'ouvre le QR code du PDF. La vérification s'exécute dans le navigateur contre la clé de rapport publiée, et rien n'est envoyé. Un fichier JSON est entièrement vérifié. Un PDF ne peut pas être re-haché dans le navigateur : la page confirme donc que le PDF porte le hash du rapport et renvoie au fichier JSON pour une vérification complète.
-- La ligne de commande, pour un rapport JSON :
+Chaque rapport est signé : toute modification après la signature est donc détectée. Trois contrôles existent :
 
-```bash
-rdc forensics verify --report ./reports/<report-id>.json
-```
+- **Page de vérification.** Le code QR du PDF ouvre `/account/verify/report/<id>`. Le contrôle s'exécute dans le navigateur et rien n'est envoyé. Un fichier JSON est vérifié en entier. Un PDF ne peut qu'être rapproché du hachage de son rapport : vérifiez donc le JSON dont il provient.
+- **CLI.** Pour un rapport JSON :
 
-La commande se termine avec le code 1 quand le contenu ou la signature ne correspondent pas. Un PDF se vérifie via le rapport JSON dont il est issu.
+  ```bash
+  rdc forensics verify --report ./reports/<report-id>.json
+  ```
 
-- Le cachet de preuves à l'intérieur du rapport, qui consigne le résultat de Verify evidence pour la fenêtre : qui a vérifié, avec quelle version et quand.
+  La commande se termine avec le code `1` lorsque le contenu ou la signature ne correspondent pas.
+- **Cachet de preuve.** Dans chaque rapport, le résultat de **Vérifier les preuves** pour la fenêtre.
 
 ## Table de correspondance des champs
 
-Chaque champ du rapport correspond aux régimes sous lesquels le client déclare, afin que le contenu puisse être repris sans ressaisie. La table couvre trois régimes : NIS2 art. 23, par. 4, le format de notification d'incident du règlement d'exécution (UE) 2025/302 et le RGPD art. 33, par. 3. Exemples :
+Les champs du rapport correspondent à NIS2 art. 23(4), au format de notification du règlement d'exécution (UE) 2025/302 et à RGPD art. 33(3), de sorte que le contenu se reporte sans ressaisie. Par exemple, l'heure de prise de connaissance correspond à NIS2 art. 23(4)(a) et RGPD art. 33(1), et la chronologie à l'art. 23(4)(d) et à l'art. 33(3)(a). Un champ sans équivalent dans un régime dit pourquoi.
 
-| Champ du rapport | NIS2 | RGPD |
-|---|---|---|
-| Moment de la prise de connaissance | Art. 23(4)(a) | Art. 33(1) |
-| Chronologie | Art. 23(4)(d) | Art. 33(3)(a) |
-| Point de contact | Art. 23(4) | Art. 33(3)(b) |
-
-Un champ sans équivalent dans un régime en explique la raison au lieu d'être omis. La notification de l'art. 33, par. 3 du RGPD n'a par exemple ni numéro de référence ni heure de clôture.
-
-## Ce qu'un rapport n'affirme pas
-
-Deux déclarations sont imprimées à chaque étape :
+## Ce qu'un rapport ne prétend pas
 
 - Les enregistrements de flux prouvent le volume et la destination, pas le contenu.
-- Savoir si l'incident est significatif ou à notifier relève de l'appréciation du client.
+- Le caractère significatif ou à déclarer de l'incident est l'appréciation du client.
 
-Rediacc ne dépose rien auprès d'une autorité de contrôle au nom du client.
+## Voir aussi
+
+- [Réponse aux incidents](/fr/docs/incident-response)
+- [Investigation numérique](/fr/docs/forensics)
+- [Réponse aux incidents de sécurité](/fr/docs/security-incident-response)
