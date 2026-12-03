@@ -116,7 +116,9 @@ def refresh(root, lease_id):
                     raise lease.LeaseRefusedError(message)
             else:
                 spike.must(tree, "checkout", "-q", "--detach", new)
-    except lease.LeaseRefusedError:
+    except (lease.LeaseRefusedError, RuntimeError):
+        # spike.must raises RuntimeError on any git failure (a checkout that cannot run), and an earlier
+        # tree may already have moved, so every git failure rolls every tree back, not only a refusal.
         for key, tree, *_ in targets:
             if spike.must(tree, "rev-parse", "HEAD") != heads[key]:
                 spike.must(tree, "reset", "-q", "--hard", heads[key])

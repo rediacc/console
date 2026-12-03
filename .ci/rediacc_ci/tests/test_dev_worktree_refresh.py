@@ -12,6 +12,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.dev import worktree_lease as lease
+from rediacc_ci.dev import worktree_refresh as refresh_mod
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.tests.test_dev_worktree_lease import (
     SUB,
@@ -158,3 +159,32 @@ def test_refresh_unknown_lease_is_refused(tmp_path):
     result = run_refresh(repo.root, "nope")
     assert result.returncode == 1
     assert "no lease nope" in result.stderr
+
+
+def test_refresh_failed_checkout_rolls_every_tree_back(tmp_path, monkeypatch):
+    """A git failure (RuntimeError from spike.must) after an earlier tree moved still restores every tree."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    before = {
+        ".": spike.must(tree, "rev-parse", "HEAD"),
+        SUB: spike.must(tree / SUB, "rev-parse", "HEAD"),
+    }
+    advance_live(repo)
+    real_must = spike.must
+    moved = []
+
+    def failing_must(cwd, *args):
+        if args[:1] == ("checkout",):
+            if moved:
+                raise RuntimeError("git checkout failed in %s: simulated" % cwd)
+            moved.append(cwd)
+        return real_must(cwd, *args)
+
+    monkeypatch.setattr(spike, "must", failing_must)
+    with pytest.raises(RuntimeError, match="simulated"):
+        refresh_mod.refresh(repo.root, "r")
+    monkeypatch.setattr(spike, "must", real_must)
+    assert moved, "the first tree never moved, so the control proves nothing"
+    assert spike.must(tree, "rev-parse", "HEAD") == before["."]
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") == before[SUB]
+    assert "refreshed_from" not in record_of(repo, "r")
