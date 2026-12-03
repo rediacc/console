@@ -1,10 +1,10 @@
 /**
  * The org security-level registry (PLAN-org-security-levels D1): one entry per security setting an
  * org owner or admin controls, with its class, scope, storage, how a preset treats it, which way is
- * stricter, its value at each level, and the SOC 2 and ISO 27001 controls it serves. The account
- * Worker, the portal and the `check:ci-security-levels` gate read this file, and every enforcement
- * site reads its floor through `tightenOnly`, so "per-person and per-team values may only tighten"
- * is one function rather than one rule per route.
+ * stricter, its value at each level, and the SOC 2 and ISO 27001 controls it serves. Today the
+ * `check:ci-security-levels` gate is its one reader; the account Worker and the portal read it as
+ * the D4-D10 boxes land, and each enforcement site then reads its floor through `tightenOnly`, so
+ * "per-person and per-team values may only tighten" is one function rather than one rule per route.
  *
  * Standard is today's admitted range: an org that never touched a knob meets Standard. Hardened and
  * Strict are floors a preset writes; tightening past a level keeps its label, loosening below the
@@ -374,6 +374,18 @@ function meetsLevel(
   );
 }
 
+/** The highest level every floor of which `entries` meet, walking up from Standard. */
+function highestMet(entries: SecuritySetting[], values: SecurityValues): SecurityLevel | null {
+  // Nothing judged is no evidence of any floor: it meets the baseline only, never Strict.
+  if (entries.length === 0) return 'standard';
+  let meets: SecurityLevel | null = null;
+  for (const level of SECURITY_LEVELS) {
+    if (!meetsLevel(entries, values, level)) break;
+    meets = level;
+  }
+  return meets;
+}
+
 export interface Posture {
   /** The applied level while every floor of it is met, else `custom`. */
   label: PostureLabel;
@@ -383,7 +395,9 @@ export interface Posture {
 
 /**
  * The posture of an org (D8). `appliedLevel` is the stamped `posture_level`; null before the stamp,
- * when the label is whatever the values meet. Throws UNKNOWN_LEVEL and UNKNOWN_SETTING.
+ * when the label is whatever the values meet. With no applicable preset entry, `meets` is
+ * `standard` (no floor is evidenced) and an applied stamp is kept, since none of its floors is
+ * unmet. Throws UNKNOWN_LEVEL and UNKNOWN_SETTING.
  */
 export function computePosture(values: SecurityValues, appliedLevel: PostureLabel | null): Posture {
   if (appliedLevel !== null && appliedLevel !== 'custom' && !isSecurityLevel(appliedLevel)) {
@@ -393,11 +407,7 @@ export function computePosture(values: SecurityValues, appliedLevel: PostureLabe
     );
   }
   const entries = presetEntries(values);
-  let meets: SecurityLevel | null = null;
-  for (const level of SECURITY_LEVELS) {
-    if (!meetsLevel(entries, values, level)) break;
-    meets = level;
-  }
+  const meets = highestMet(entries, values);
   if (appliedLevel === null) return { label: meets ?? 'custom', meets };
   if (appliedLevel === 'custom') return { label: 'custom', meets };
   return { label: meetsLevel(entries, values, appliedLevel) ? appliedLevel : 'custom', meets };

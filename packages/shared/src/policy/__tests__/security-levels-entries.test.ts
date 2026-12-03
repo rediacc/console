@@ -1,20 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { STEP_UP_METHODS } from '../../auth/step-up.js';
 import {
+  computePosture,
   getSecuritySetting,
   ISO27001_CONTROLS,
   SECURITY_SETTINGS,
+  type SecuritySetting,
   SOC2_CONTROLS,
   stricterOrEqual,
-  type SecuritySetting,
 } from '../security-levels.js';
+
+const byText = (a: string, b: string) => a.localeCompare(b);
 
 const ALL = SECURITY_SETTINGS as readonly SecuritySetting[];
 const judged = ALL.filter((s) => s.apply.mode === 'preset' || s.apply.mode === 'recommend');
 
+/** The registered entry's levels, or a failure naming the key: never an empty stand-in. */
+function levelsOf(key: string): NonNullable<SecuritySetting['levels']> {
+  const s = getSecuritySetting(key);
+  if (!s) throw new Error(`${key} is not registered`);
+  if (!s.levels) throw new Error(`${key} has no levels`);
+  return s.levels;
+}
+
 describe('registry entries of the existing knobs (R2)', () => {
   it('registers every existing knob of Context 11-12 except the approval window', () => {
-    const keys = ALL.map((s) => s.key).sort();
+    const keys = ALL.map((s) => s.key).sort(byText);
     expect(keys).toEqual(
       [
         'config.maxIdleLockMinutes',
@@ -26,7 +37,7 @@ describe('registry entries of the existing knobs (R2)', () => {
         'config.requirePasskey',
         'config.requireSeparateApprovalKey',
         'notice.securityContact',
-      ].sort()
+      ].sort(byText)
     );
     expect(getSecuritySetting('config.approvalWindowMaxMinutes')).toBeUndefined();
   });
@@ -43,7 +54,7 @@ describe('registry entries of the existing knobs (R2)', () => {
 
   it('no ceremony carries levels, and each carries a portal fix link', () => {
     const ceremonies = ALL.filter((s) => s.apply.mode === 'ceremony');
-    expect(ceremonies.map((s) => s.key).sort()).toEqual([
+    expect(ceremonies.map((s) => s.key).sort(byText)).toEqual([
       'config.requirePasskey',
       'config.requireSeparateApprovalKey',
       'notice.securityContact',
@@ -70,14 +81,18 @@ describe('registry entries of the existing knobs (R2)', () => {
   it('the stepupMinimum order is STEP_UP_METHODS and its levels are members of it', () => {
     const s = getSecuritySetting('config.stepupMinimum');
     expect(s?.direction).toEqual({ order: STEP_UP_METHODS });
-    for (const v of Object.values(s?.levels ?? {})) {
+    const levels = levelsOf('config.stepupMinimum');
+    expect(Object.keys(levels).sort(byText)).toEqual(['hardened', 'standard', 'strict']);
+    for (const v of Object.values(levels)) {
       expect(STEP_UP_METHODS as readonly unknown[]).toContain(v);
     }
   });
 
-  // Each Standard value is the real default of the code, cited by file:line.
-  it("Standard equals today's default of each knob", () => {
-    const std = (k: string) => getSecuritySetting(k)?.levels?.standard;
+  // Standard is today's admitted range (D1): the column default of each knob, cited by file:line,
+  // except dangerousAllow, whose Standard is the loosest the server admits while its column
+  // defaults to off, a value that meets every level (the next test).
+  it("Standard is today's default of each knob, and the admitted maximum of dangerousAllow", () => {
+    const std = (k: string) => levelsOf(k).standard;
     // private/account/src/db/config-schema.ts:66 max_idle_lock_minutes default 240
     expect(std('config.maxIdleLockMinutes')).toBe(240);
     // private/account/src/db/config-schema.ts:95 ssh_pass_horizon_days default 7
@@ -96,8 +111,30 @@ describe('registry entries of the existing knobs (R2)', () => {
   it('the shipped default of the dangerous-allow switch (off) meets every level', () => {
     const off = { enabled: false, maxMinutes: null };
     const s = getSecuritySetting('config.dangerousAllow');
+    if (!s) throw new Error('config.dangerousAllow is not registered');
+    const levels = levelsOf('config.dangerousAllow');
     for (const level of ['standard', 'hardened', 'strict'] as const) {
-      expect(stricterOrEqual(s!.direction, off, s?.levels?.[level]), level).toBe(true);
+      expect(stricterOrEqual(s.direction, off, levels[level]), level).toBe(true);
     }
+  });
+});
+
+describe('computePosture with nothing judged', () => {
+  // No applicable preset entry (an org with no store and no policy row) is no evidence of any
+  // floor, so it claims only the baseline every org meets, never the strictest preset.
+  it('meets only standard, and reads standard before any level is applied', () => {
+    expect(computePosture({}, null)).toEqual({ label: 'standard', meets: 'standard' });
+  });
+
+  it('keeps an applied stamp, since no floor of it is unmet, while meets stays standard', () => {
+    expect(computePosture({}, 'strict')).toEqual({ label: 'strict', meets: 'standard' });
+    expect(computePosture({}, 'custom')).toEqual({ label: 'custom', meets: 'standard' });
+  });
+
+  it('CONTROL: one judged entry at its Strict floor still meets strict', () => {
+    expect(computePosture({ 'config.stepupMinimum': 'passkey' }, null)).toEqual({
+      label: 'strict',
+      meets: 'strict',
+    });
   });
 });
