@@ -2576,7 +2576,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "25+",
+            "floatingLicenses": "カスタム",
             "jobsPerMonth": "15,000+",
             "repositories": "無制限",
             "repoSize": "1 TB+",
