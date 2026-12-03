@@ -344,7 +344,7 @@ Metadata lives in D1 (or BetterSQLite3 self-hosted); blobs live in R2 (or RustFS
 ```
 s/{storeId}/{teamId | _default}/{configId}/
   v/42-<uuid>.enc     ← current
-  v/41-<uuid>.enc     ← archived versions (newest 50 kept)
+  v/41-<uuid>.enc     ← archived versions (newest 100 kept, and any under 9 months old)
 ```
 
 Every push writes a key of its own, so a push never overwrites a blob a row points at. Each row names its blob key, and every read uses the recorded key. Every prefix delete is checked against the deleting store's own `s/{storeId}/` (`private/account/src/services/config-blob-keys.ts`).
@@ -372,7 +372,7 @@ Everything in a config syncs except these device-local pointers: `/schemaVersion
 
 ### Versions and restore
 
-Every push archives the replaced version (the newest 50 are kept). `rdc vault versions` lists them; `rdc vault restore <version>` publishes that version's content as a new version on top of the current one, through the ordinary compare-and-swap push, so no version number moves backwards. The server records `config.version.restore`.
+Every push archives the replaced version (the newest 100 are kept, and any under 9 months old). `rdc vault versions` lists them; `rdc vault restore <version>` publishes that version's content as a new version on top of the current one, through the ordinary compare-and-swap push, so no version number moves backwards. The server records `config.version.restore`.
 
 ## Flows
 
