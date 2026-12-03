@@ -1,14 +1,22 @@
-"""Run a command from a lease root at low CPU weight.
+"""Run a heavy command, or any command from a lease root, inside one memory-capped user scope.
 
     python3 lease_weight.py <root> <command> [<args>...]
+    python3 lease_weight.py --heavy <root> <command> [<args>...]
 
-WHY. Writers in leases, gates and a fleet `vm:check` share the same CPUs, and writers beside a fleet run made load 70-90 and false timeouts. A command started from a lease root (`.claude/worktrees/agent-*`) re-execs under `systemd-run --user --scope -p CPUWeight=20` with `VITEST_MAX_WORKERS=4`, so the fleet run keeps its share and the writers keep landing. The main checkout, the proof tree, the landing tree and `vm:check` keep full weight. When `systemd-run` is missing or the cpu controller is not delegated to the user manager, the command runs unwrapped at full CPU weight, still with the worker cap, and one line on stderr says why and names the cap.
+WHY. Writers in leases, gates and a fleet `vm:check` share the same CPUs and the same RAM. Writers beside a fleet run made load 70-90 and false timeouts, and on 2026-12-03 one agent pane's vitest, tsc, esbuild and pytest workers reached 31 GB and set off a global OOM that took a VM and the desktop app (docs/workstation-oom-survival.md, the third incident). Peak memory is workers x per-worker size, so the cure is a cap the kernel enforces on the whole tree of a run, not a hope that each tool sizes itself.
+
+WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with `MemoryHigh`, `MemoryMax` and `MemorySwapMax`, so a runaway run is throttled at the high mark and OOM-killed inside its own scope at the max, and nothing outside it is touched. A command started from a lease root (`.claude/worktrees/<id>`, any child but `landing`) also gets `CPUWeight=20` and `VITEST_MAX_WORKERS=4`, so a fleet run keeps its share; `vm:check` from a lease keeps full weight. `--heavy` (the `ci` and `ci:quick` npm entries) wraps from any root. The main checkout, the proof tree and the landing tree run plain commands unwrapped.
+
+LIMITS. Derived from MemTotal unless set: `MemoryHigh` = 30%, `MemoryMax` = 37.5%, `MemorySwapMax` = 6.25% (18.3 / 22.9 / 3.8 GiB on a 61 GiB host). The measurement behind them: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`) and admits gates only into 75% of the headroom left under it. `REDIACC_SCOPE_MEMORY_HIGH`, `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
+
+FALLBACK. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
 """
 
 from __future__ import annotations
 
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -17,30 +25,81 @@ WEIGHT = "CPUWeight=20"
 WORKERS = "4"
 MARK = "REDIACC_LEASE_WEIGHTED"
 UNWEIGHTED_VERBS = ("vm:check", "vm")
+NOT_LEASES = ("landing",)
+
+# Fractions of MemTotal; the module docstring gives the measurement behind each.
+HIGH_FRACTION = 0.30
+MAX_FRACTION = 0.375
+SWAP_FRACTION = 0.0625
+LIMIT_ENV = (
+    ("MemoryHigh", "REDIACC_SCOPE_MEMORY_HIGH", HIGH_FRACTION),
+    ("MemoryMax", "REDIACC_SCOPE_MEMORY_MAX", MAX_FRACTION),
+    ("MemorySwapMax", "REDIACC_SCOPE_MEMORY_SWAP_MAX", SWAP_FRACTION),
+)
+SIZE = re.compile(r"^(?:\d+[KMGT]?|infinity)$")
 
 
 def is_lease_root(root):
-    """True when `root` is a lease tree: `.claude/worktrees/agent-<id>`."""
+    """True when `root` is a lease tree: a direct child of `.claude/worktrees` other than `landing` (`<owner>-<n>` from `./run.sh worktree lease`, or a harness `agent-<id>`)."""
     parts = pathlib.PurePath(root).parts
-    return any(
-        parts[i] == ".claude" and parts[i + 1] == "worktrees" and parts[i + 2].startswith("agent-")
-        for i in range(len(parts) - 2)
+    return (
+        len(parts) >= 3
+        and parts[-3] == ".claude"
+        and parts[-2] == "worktrees"
+        and parts[-1] not in NOT_LEASES
     )
+
+
+def user_cgroup_dir():
+    uid = os.getuid()
+    return pathlib.Path(f"/sys/fs/cgroup/user.slice/user-{uid}.slice/user@{uid}.service")
 
 
 def cpu_controllers_file():
-    uid = os.getuid()
-    return pathlib.Path(
-        f"/sys/fs/cgroup/user.slice/user-{uid}.slice/user@{uid}.service/cgroup.controllers"
-    )
+    return user_cgroup_dir() / "cgroup.controllers"
+
+
+def delegated_controllers(path=None):
+    """The controllers the user manager's cgroup lists, empty when unreadable."""
+    try:
+        return frozenset((path or cpu_controllers_file()).read_text(encoding="utf-8").split())
+    except OSError:
+        return frozenset()
 
 
 def cpu_delegated(path=None):
     """True when the user manager's cgroup lists the cpu controller."""
+    return "cpu" in delegated_controllers(path)
+
+
+def mem_total_bytes(path="/proc/meminfo"):
+    """MemTotal in bytes, None when unreadable."""
     try:
-        return "cpu" in (path or cpu_controllers_file()).read_text(encoding="utf-8").split()
+        m = re.search(
+            r"^MemTotal:\s+(\d+) kB", pathlib.Path(path).read_text(encoding="utf-8"), re.MULTILINE
+        )
     except OSError:
-        return False
+        return None
+    return int(m.group(1)) * 1024 if m else None
+
+
+def memory_limits(env, mem_total):
+    """The `-p Name=value` memory properties: each from its override in `env`, else its fraction of `mem_total` in whole MiB. Raises ValueError on an override systemd would not parse. Empty when neither an override nor MemTotal is known."""
+    props = []
+    for name, var, fraction in LIMIT_ENV:
+        value = env.get(var, "").strip()
+        if value:
+            if not SIZE.match(value):
+                raise ValueError(
+                    "%s=%r is not a systemd size (e.g. 20G, 512M, a byte count, infinity)"
+                    % (var, value)
+                )
+        elif mem_total:
+            value = "%dM" % int(mem_total * fraction // (1024 * 1024))
+        else:
+            continue
+        props.append("%s=%s" % (name, value))
+    return props
 
 
 def has_bus(env):
@@ -49,38 +108,74 @@ def has_bus(env):
     return bool(run) and (pathlib.Path(run) / "bus").is_socket()
 
 
-def plan(argv, root, env, which, delegated, is_lease=is_lease_root, bus=None):
-    """The (argv, env, note) to run: wrapped in a low-weight scope from a lease root, unchanged elsewhere. `note` is the one stderr line of a fallback, else None."""
+def plan(
+    argv,
+    root,
+    env,
+    which,
+    controllers,
+    mem_total,
+    heavy=False,
+    is_lease=is_lease_root,
+    bus=None,
+):
+    """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else, or a run already inside such a scope, is unchanged. `note` is the one stderr line of a fallback, else None."""
     env = dict(env)
-    if env.get(MARK) or not is_lease(root) or any(a in UNWEIGHTED_VERBS for a in argv[1:2]):
+    if env.get(MARK):
+        return list(argv), env, None
+    lease = is_lease(root) and not any(a in UNWEIGHTED_VERBS for a in argv[1:2])
+    if not (lease or heavy):
         return list(argv), env, None
     env[MARK] = "1"
-    env.setdefault("VITEST_MAX_WORKERS", WORKERS)
-    tail = (
-        "; running at full CPU weight, VITEST_MAX_WORKERS=%s still applies"
-        % env["VITEST_MAX_WORKERS"]
-    )
+    if lease:
+        env.setdefault("VITEST_MAX_WORKERS", WORKERS)
+        tail = (
+            "; running unscoped at full CPU weight, VITEST_MAX_WORKERS=%s still applies"
+            % env["VITEST_MAX_WORKERS"]
+        )
+    else:
+        tail = "; running without a memory cap"
+    memory = memory_limits(env, mem_total)
+    needed = (("cpu",) if lease else ()) + (("memory",) if memory else ())
     runner = which("systemd-run")
     if not runner:
         return list(argv), env, "lease_weight: systemd-run not found" + tail
-    if not delegated:
+    missing = [c for c in needed if c not in controllers]
+    if missing:
         return (
             list(argv),
             env,
-            "lease_weight: cpu controller not delegated to the user manager" + tail,
+            "lease_weight: %s controller not delegated to the user manager" % "/".join(missing)
+            + tail,
         )
     if not (has_bus(env) if bus is None else bus):
         return list(argv), env, "lease_weight: no user session bus" + tail
-    return [runner, "--user", "--scope", "-p", WEIGHT, *argv], env, None
+    props = ([WEIGHT] if lease else []) + memory
+    flags = [x for p in props for x in ("-p", p)]
+    return [runner, "--user", "--scope", "--quiet", *flags, *argv], env, None
 
 
 def main(argv):
-    if len(argv) < 3:
-        sys.stderr.write("Usage: lease_weight.py <root> <command> [<args>...]\n")
+    args = argv[1:]
+    heavy = bool(args) and args[0] == "--heavy"
+    if heavy:
+        args = args[1:]
+    if len(args) < 2:
+        sys.stderr.write("Usage: lease_weight.py [--heavy] <root> <command> [<args>...]\n")
         return 2
-    cmd, env, note = plan(
-        argv[2:], pathlib.Path(argv[1]), dict(os.environ), shutil.which, cpu_delegated()
-    )
+    try:
+        cmd, env, note = plan(
+            args[1:],
+            pathlib.Path(args[0]).resolve(),
+            dict(os.environ),
+            shutil.which,
+            delegated_controllers(),
+            mem_total_bytes(),
+            heavy=heavy,
+        )
+    except ValueError as exc:
+        sys.stderr.write("lease_weight: %s\n" % exc)
+        return 2
     if note:
         sys.stderr.write(note + "\n")
     try:
@@ -88,6 +183,8 @@ def main(argv):
     except OSError as exc:
         sys.stderr.write(f"lease_weight: cannot run {cmd[0]}: {exc}\n")
         return 127
+    except KeyboardInterrupt:
+        return 130
 
 
 if __name__ == "__main__":

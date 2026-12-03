@@ -45,6 +45,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { memoryBudgetMb } from '../lib/host-memory.mjs';
 import { accountUnitCarryCounted } from './account-unit-carry';
 import { CARRIED_REL, carryRangeProblem, treeChainBetween } from './advance-carry';
 import {
@@ -191,10 +192,10 @@ import {
   selectSelftest,
 } from './select';
 import { legIds, parseShardManifest, shardManifestPath } from './shard-manifest';
-import { leaseBase as recordedLeaseBase } from './verify-changed';
 import { predictMakespan, reclaimLoopSelftest, schedulerSelftest, virtualClock } from './sim';
 import { cacheDirFor } from './typecheck-cache-dir';
 import { unitsFrom } from './unit-enumerators';
+import { leaseBase as recordedLeaseBase } from './verify-changed';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Per-gate process-tree profiling (agent/plans/PLAN-shell-resource-profiling.md). ON by default: captures land in .ci/cache/profiles (untracked), and the previous run's set is rotated to profiles.prev at start so check:ci-resprofile judges COMPLETE captures,
@@ -1304,19 +1305,8 @@ function saveFailCosts(cachePath: string | undefined, results: readonly GateResu
   }
 }
 
-/** MB the kernel says can be allocated without swapping (MemAvailable), else os.freemem() off Linux. */
-function memAvailableMb(): number {
-  try {
-    const m = /^MemAvailable:\s+(\d+) kB/m.exec(fs.readFileSync('/proc/meminfo', 'utf-8'));
-    if (m !== null) return Number(m[1]) / 1024;
-  } catch {
-    /* not Linux */
-  }
-  return os.freemem() / (1024 * 1024);
-}
-
 /**
- * C = --jobs when given, else the grant this run was itself launched with (CI_RUNNER_CORES, a runner nested inside a gate), else the broker lease's token total, else availableParallelism() - 1; epsilon 10%, K = 2C, M = 0.75 x MemAvailable now. The lease total wins over the core count less one because the lease, not a reserved core, is what keeps the machine responsive now: B11 measured a lone run using 23 of 24 tokens.
+ * C = --jobs when given, else the grant this run was itself launched with (CI_RUNNER_CORES, a runner nested inside a gate), else the broker lease's token total, else availableParallelism() - 1; epsilon 10%, K = 2C, M = 0.75 x the memory budget now: MemAvailable, or the headroom under the memory-capped scope `npm run ci` runs in (scripts/lib/host-memory.mjs) when that is smaller, so the pool never plans past the scope's MemoryHigh. The lease total wins over the core count less one because the lease, not a reserved core, is what keeps the machine responsive now: B11 measured a lone run using 23 of 24 tokens.
  */
 function coreBudget(jobs: number | undefined, leaseTotal: number | undefined): CoreBudget {
   const cores = jobs ?? grantFromEnv() ?? leaseTotal ?? Math.max(1, os.availableParallelism() - 1);
@@ -1324,7 +1314,7 @@ function coreBudget(jobs: number | undefined, leaseTotal: number | undefined): C
     cores,
     epsilon: 0.1,
     maxProcs: 2 * cores,
-    memMb: Math.floor(0.75 * memAvailableMb()),
+    memMb: Math.floor(0.75 * memoryBudgetMb()),
   };
 }
 

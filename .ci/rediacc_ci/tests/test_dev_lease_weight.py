@@ -1,4 +1,4 @@
-"""`lease_weight.py`: commands started from a lease root re-exec under a low CPU weight."""
+"""`lease_weight.py`: lease roots and heavy runs re-exec inside one memory-capped user scope."""
 
 from __future__ import annotations
 
@@ -15,88 +15,169 @@ from rediacc_ci import paths
 from rediacc_ci.dev import lease_weight as lw
 
 BUS = {}
-LEASE = pathlib.Path("/repo/.claude/worktrees/agent-abc123")
-CMD = ["/repo/.claude/worktrees/agent-abc123/run.sh", "worktree", "leases"]
+LEASE = pathlib.Path("/repo/.claude/worktrees/d778be9d-260")
+CMD = ["/repo/.claude/worktrees/d778be9d-260/run.sh", "worktree", "leases"]
+ALL = frozenset({"cpu", "memory", "pids"})
+GIB = 1024**3
+# A fake 64 GiB host: 30% / 37.5% / 6.25% of 65536 MiB.
+FAKE_TOTAL = 64 * GIB
+FAKE_LIMITS = ["MemoryHigh=19660M", "MemoryMax=24576M", "MemorySwapMax=4096M"]
 
 
 def _which(found):
     return lambda _name: "/usr/bin/systemd-run" if found else None
 
 
+def _plan(argv=CMD, root=LEASE, env=BUS, found=True, controllers=ALL, total=FAKE_TOTAL, **kw):
+    kw.setdefault("bus", True)
+    return lw.plan(argv, root, env, _which(found), controllers, total, **kw)
+
+
+def _props(argv):
+    """The `-p` values of a scope argv, in order."""
+    return [argv[i + 1] for i, a in enumerate(argv) if a == "-p"]
+
+
 def test_lease_root_detection():
     assert lw.is_lease_root(LEASE)
+    assert lw.is_lease_root(pathlib.Path("/repo/.claude/worktrees/agent-abc123"))
     assert not lw.is_lease_root(pathlib.Path("/repo"))
     assert not lw.is_lease_root(pathlib.Path("/home/developer/console-proof"))
     assert not lw.is_lease_root(pathlib.Path("/home/developer/console-landing"))
     assert not lw.is_lease_root(pathlib.Path("/repo/.claude/worktrees"))
+    assert not lw.is_lease_root(pathlib.Path("/repo/.claude/worktrees/landing"))
+    assert not lw.is_lease_root(pathlib.Path("/repo/.claude/worktrees/d778be9d-260/packages"))
 
 
-def test_lease_root_is_wrapped_in_a_low_weight_scope():
-    argv, env, note = lw.plan(CMD, LEASE, BUS, _which(True), True, bus=True)
-    assert argv[:4] == ["/usr/bin/systemd-run", "--user", "--scope", "-p"]
-    assert argv[4] == "CPUWeight=20"
+def test_lease_root_is_wrapped_in_one_low_weight_memory_capped_scope():
+    argv, env, note = _plan()
+    assert argv[:4] == ["/usr/bin/systemd-run", "--user", "--scope", "--quiet"]
+    assert _props(argv) == ["CPUWeight=20", *FAKE_LIMITS]
     assert argv[-3:] == CMD
     assert env["VITEST_MAX_WORKERS"] == "4"
     assert env[lw.MARK] == "1"
     assert note is None
 
 
-def test_control_with_lease_detection_off_the_first_case_fails():
-    argv, env, _ = lw.plan(
-        CMD, LEASE, BUS, _which(True), True, is_lease=lambda _root: False, bus=True
+def test_limits_scale_with_memtotal():
+    """The limits follow MemTotal, not a constant: a 16 GiB host gets a quarter of the 64 GiB figures."""
+    argv, _, _ = _plan(total=16 * GIB)
+    assert _props(argv)[1:] == ["MemoryHigh=4915M", "MemoryMax=6144M", "MemorySwapMax=1024M"]
+
+
+def test_heavy_run_from_the_main_checkout_gets_memory_limits_only():
+    argv, env, note = _plan(
+        ["sh", "-c", "tsx run.ts"], pathlib.Path("/repo"), {"A": "b"}, heavy=True
     )
+    assert _props(argv) == FAKE_LIMITS
+    assert argv[-3:] == ["sh", "-c", "tsx run.ts"]
+    assert "VITEST_MAX_WORKERS" not in env
+    assert env[lw.MARK] == "1"
+    assert note is None
+
+
+def test_control_the_same_run_without_heavy_is_unchanged():
+    argv, env, note = _plan(["sh", "-c", "tsx run.ts"], pathlib.Path("/repo"), {"A": "b"})
+    assert argv == ["sh", "-c", "tsx run.ts"]
+    assert env == {"A": "b"}
+    assert note is None
+
+
+def test_overrides_replace_the_derived_limits_one_by_one():
+    env = {"REDIACC_SCOPE_MEMORY_MAX": "20G", "REDIACC_SCOPE_MEMORY_SWAP_MAX": "infinity"}
+    argv, _, _ = _plan(env=env)
+    assert _props(argv)[1:] == ["MemoryHigh=19660M", "MemoryMax=20G", "MemorySwapMax=infinity"]
+
+
+def test_a_malformed_override_is_refused():
+    with pytest.raises(ValueError, match="REDIACC_SCOPE_MEMORY_HIGH"):
+        _plan(env={"REDIACC_SCOPE_MEMORY_HIGH": "20 GB"})
+
+
+def test_unknown_memtotal_keeps_the_scope_without_memory_limits():
+    argv, _, note = _plan(total=None)
+    assert _props(argv) == ["CPUWeight=20"]
+    assert note is None
+
+
+def test_mem_total_reads_meminfo(tmp_path):
+    f = tmp_path / "meminfo"
+    f.write_text("MemTotal:       64091840 kB\nMemFree: 1 kB\n", encoding="utf-8")
+    assert lw.mem_total_bytes(f) == 64091840 * 1024
+    f.write_text("MemFree: 1 kB\n", encoding="utf-8")
+    assert lw.mem_total_bytes(f) is None
+    assert lw.mem_total_bytes(tmp_path / "missing") is None
+
+
+def test_control_with_lease_detection_off_the_first_case_fails():
+    argv, env, _ = _plan(is_lease=lambda _root: False)
     assert argv == CMD
     assert "VITEST_MAX_WORKERS" not in env
 
 
 def test_main_checkout_and_proof_tree_are_unchanged():
     for root in (pathlib.Path("/repo"), pathlib.Path("/home/developer/console-proof")):
-        argv, env, note = lw.plan(CMD, root, {"A": "b"}, _which(True), True)
+        argv, env, note = _plan(root=root, env={"A": "b"})
         assert argv == CMD
         assert env == {"A": "b"}
         assert note is None
 
 
-def test_vm_check_and_an_already_weighted_run_are_unchanged():
-    argv, _, _ = lw.plan(["run.sh", "vm:check"], LEASE, BUS, _which(True), True, bus=True)
+def test_vm_check_and_an_already_scoped_run_are_unchanged():
+    argv, _, _ = _plan(["run.sh", "vm:check"])
     assert argv == ["run.sh", "vm:check"]
-    argv, _, _ = lw.plan(CMD, LEASE, {**BUS, lw.MARK: "1"}, _which(True), True, bus=True)
+    argv, _, _ = _plan(env={**BUS, lw.MARK: "1"})
     assert argv == CMD
+    argv, _, _ = _plan(env={lw.MARK: "1"}, heavy=True)
+    assert argv == CMD, "a heavy entry inside a scope does not nest a second one"
 
 
 def test_a_caller_set_worker_count_is_kept():
-    _, env, _ = lw.plan(
-        CMD, LEASE, {**BUS, "VITEST_MAX_WORKERS": "2"}, _which(True), True, bus=True
-    )
+    _, env, _ = _plan(env={**BUS, "VITEST_MAX_WORKERS": "2"})
     assert env["VITEST_MAX_WORKERS"] == "2"
 
 
 def test_missing_systemd_run_falls_back_with_one_line():
-    argv, env, note = lw.plan(CMD, LEASE, BUS, _which(False), True, bus=True)
+    argv, env, note = _plan(found=False)
     assert argv == CMD
     assert env["VITEST_MAX_WORKERS"] == "4"
     assert note.count("\n") == 0
     assert "systemd-run" in note
 
 
-def test_undelegated_cpu_controller_falls_back_with_one_line():
-    argv, _, note = lw.plan(CMD, LEASE, BUS, _which(True), False, bus=True)
+def test_heavy_fallback_runs_unscoped_with_one_line():
+    for kw in ({"found": False}, {"bus": False}, {"controllers": frozenset({"cpu"})}):
+        argv, env, note = _plan(["sh", "-c", "x"], pathlib.Path("/repo"), {}, heavy=True, **kw)
+        assert argv == ["sh", "-c", "x"], kw
+        assert note is not None, kw
+        assert note.count("\n") == 0, kw
+        assert "without a memory cap" in note, note
+        assert "VITEST_MAX_WORKERS" not in env
+
+
+def test_undelegated_controllers_fall_back_with_one_line():
+    argv, _, note = _plan(controllers=frozenset({"memory"}))
     assert argv == CMD
     assert note.count("\n") == 0
     assert "cpu controller" in note
+    argv, _, note = _plan(controllers=frozenset({"cpu"}))
+    assert argv == CMD
+    assert "memory controller" in note
 
 
-def test_cpu_delegated_reads_the_controllers_file(tmp_path):
+def test_delegated_controllers_read_the_controllers_file(tmp_path):
     f = tmp_path / "cgroup.controllers"
     f.write_text("memory pids\n", encoding="utf-8")
     assert not lw.cpu_delegated(f)
+    assert lw.delegated_controllers(f) == {"memory", "pids"}
     f.write_text("cpu memory pids\n", encoding="utf-8")
     assert lw.cpu_delegated(f)
     assert not lw.cpu_delegated(tmp_path / "missing")
+    assert lw.delegated_controllers(tmp_path / "missing") == frozenset()
 
 
 def test_no_user_session_bus_falls_back_with_one_line():
-    argv, env, note = lw.plan(CMD, LEASE, {}, _which(True), True, bus=False)
+    argv, env, note = _plan(env={}, bus=False)
     assert argv == CMD
     assert env["VITEST_MAX_WORKERS"] == "4"
     assert note.count("\n") == 0
@@ -120,18 +201,35 @@ def test_a_runtime_dir_without_a_bus_socket_falls_back():
         shutil.rmtree(run, ignore_errors=True)
 
 
-def test_every_fallback_note_names_the_worker_cap_it_still_applies():
+def test_every_lease_fallback_note_names_the_worker_cap_it_still_applies():
     """Review bb0c83a3.1: a fallback runs at full CPU weight but keeps VITEST_MAX_WORKERS, and its one line says both."""
     cases = [
-        lw.plan(CMD, LEASE, BUS, _which(False), True, bus=True),
-        lw.plan(CMD, LEASE, BUS, _which(True), False, bus=True),
-        lw.plan(CMD, LEASE, BUS, _which(True), True, bus=False),
-        lw.plan(CMD, LEASE, {**BUS, "VITEST_MAX_WORKERS": "2"}, _which(False), True, bus=True),
+        _plan(found=False),
+        _plan(controllers=frozenset({"memory"})),
+        _plan(bus=False),
+        _plan(env={**BUS, "VITEST_MAX_WORKERS": "2"}, found=False),
     ]
     for _argv, env, note in cases:
         assert note is not None
         assert "full CPU weight" in note, note
         assert "VITEST_MAX_WORKERS=%s" % env["VITEST_MAX_WORKERS"] in note, note
+
+
+def test_main_runs_the_fallback_unscoped_and_returns_the_exit_code(tmp_path, capfd, monkeypatch):
+    """The real entry with no systemd-run on PATH: the command runs, its exit code comes back, and stderr holds exactly the one fallback line."""
+    monkeypatch.setattr(lw.shutil, "which", lambda _n: None)
+    monkeypatch.delenv(lw.MARK, raising=False)
+    rc = lw.main(["lease_weight.py", "--heavy", str(tmp_path), "sh", "-c", "exit 7"])
+    assert rc == 7
+    err = capfd.readouterr().err
+    assert err.splitlines() == ["lease_weight: systemd-run not found; running without a memory cap"]
+
+
+def test_main_refuses_a_malformed_override(tmp_path, capfd, monkeypatch):
+    monkeypatch.setenv("REDIACC_SCOPE_MEMORY_MAX", "lots")
+    monkeypatch.delenv(lw.MARK, raising=False)
+    assert lw.main(["lease_weight.py", "--heavy", str(tmp_path), "true"]) == 2
+    assert "REDIACC_SCOPE_MEMORY_MAX" in capfd.readouterr().err
 
 
 # --------------------------------------------------------------------------- run.sh's re-exec (review bb0c83a3.3)
@@ -165,9 +263,8 @@ def _run(tree, *args, env=None):
     return proc.stdout.strip()
 
 
-@pytest.mark.skipif(shutil.which("python3") is None, reason="run.sh's re-exec needs python3")
 def test_run_sh_reexecs_a_lease_root_once_and_nothing_else(tmp_path):
-    lease = _tree(tmp_path / "repo" / ".claude" / "worktrees" / "agent-abc")
+    lease = _tree(tmp_path / "repo" / ".claude" / "worktrees" / "abc-1")
     out = _run(lease, "worktree", "leases")
     assert out == "WEIGHTED %s %s worktree leases" % (lease, lease / "run.sh"), out
     assert _run(lease, "worktree", "leases", env={lw.MARK: "1"}) == "ROUTED worktree leases"

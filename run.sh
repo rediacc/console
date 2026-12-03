@@ -15,8 +15,8 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# A lease root re-execs once under a low CPU weight (.ci/rediacc_ci/dev/lease_weight.py owns the rule and the fallbacks); every other root falls through.
-if [[ "${BASH_SOURCE[0]}" == "${0}" && "$ROOT_DIR" == */.claude/worktrees/agent-* && -z "${REDIACC_LEASE_WEIGHTED:-}" ]] && command -v python3 >/dev/null 2>&1; then
+# A lease root re-execs once into a low-CPU-weight, memory-capped scope (.ci/rediacc_ci/dev/lease_weight.py owns the rule and the fallbacks); every other root falls through.
+if [[ "${BASH_SOURCE[0]}" == "${0}" && "$ROOT_DIR" == */.claude/worktrees/* && "$ROOT_DIR" != */.claude/worktrees/landing && -z "${REDIACC_LEASE_WEIGHTED:-}" ]] && command -v python3 >/dev/null 2>&1; then
     exec python3 "$ROOT_DIR/.ci/rediacc_ci/dev/lease_weight.py" "$ROOT_DIR" "$0" "$@"
 fi
 

@@ -248,6 +248,9 @@ awk '/^some/{print "memory pressure avg60:", $3}' /proc/pressure/memory
 - Keep test runs inside writers single-process where the suite allows (`vitest --no-file-parallelism`, `pytest -n 2` rather than `-n auto`).
 - A wave and a VM fleet run do not overlap (the VMs are the kernel's first victims, section 7).
 
+The repository enforces part of this itself. `npm run ci`, `npm run ci:quick` and every `./run.sh` command from a lease run in their own user scope (`systemd-run --user --scope`, `.ci/rediacc_ci/dev/lease_weight.py`) with `MemoryHigh`, `MemoryMax` and `MemorySwapMax` at 30%, 37.5% and 6.25% of MemTotal, so a runaway run is throttled and then OOM-killed inside its own scope instead of setting off a global OOM. `REDIACC_SCOPE_MEMORY_HIGH`, `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override them (`20G`, `infinity`). Where `systemd-run --user` cannot run (CI, containers), the command runs unscoped and prints one line saying so.
+Every vitest config caps `maxWorkers` at half the cores and at the workers that half the free memory (or the scope's headroom) holds at 512 MB each (`scripts/lib/host-memory.mjs`), and the ci runner plans its pool into 75% of that same budget.
+
 ### 10. Keep `/tmp` on disk, not in RAM (`tmp.mount` masked)
 
 On Ubuntu, systemd mounts `/tmp` as a tmpfs sized at half the RAM. Every file there is memory: it counts as shmem, it is never freed until it is deleted or the host reboots, and under pressure it moves to swap instead of being dropped. Agent tooling writes a lot there (scratch clones, test basetemps, VM images, build output). On nuc12dcmi9 on 2026-12-03 the tmpfs held 17.3 GB of its 30.6 GB cap, swap was full at 8 of 8 GB, and the largest entries were VM disk images (`/tmp/ol10` 3.4 GB, `/tmp/d1-ol10` 3.1 GB). Twelve OOM kills had happened since 2026-11-30.
