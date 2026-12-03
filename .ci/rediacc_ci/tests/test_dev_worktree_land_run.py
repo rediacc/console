@@ -11,6 +11,8 @@ import pathlib
 import re
 import subprocess
 import sys
+import threading
+import time
 
 import pytest
 
@@ -1295,7 +1297,8 @@ def test_all_removes_the_land_lock_on_failure(repo):
     assert not run.land_lock_path(repo).exists()
 
 
-def test_all_refuses_while_another_live_land_holds_the_lock(repo):
+def test_all_refuses_while_another_live_land_holds_the_lock(repo, monkeypatch):
+    monkeypatch.setattr(run, "LAND_WAIT", 0.0)
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
     holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
     try:
@@ -1761,3 +1764,215 @@ def test_select_batch_takes_the_finished_clean_leases_of_the_session_oldest_firs
     assert "peer" not in reasons, "another session's lease is not this batch's business"
     for name in ("dirty", "empty", "held", "broken", "gone", "running"):
         assert reasons.get(name), (name, skipped)
+
+
+# ---- the land lock covers the writes, not the check (operator request 2026-12-03) ----
+#
+# A batch held the lock for over an hour, nearly all of it inside one narrow run, and every other land was refused meanwhile. The lock now covers picks, generate and the tail (ticks, after-picks, review-commit, gc); the check runs with it released.
+
+LONG_CHECK = "sleep 15"
+
+
+def _wait_for(path, seconds=20.0):
+    deadline = time.monotonic() + seconds
+    while not path.exists():
+        assert time.monotonic() < deadline, "%s never appeared" % path
+        time.sleep(0.02)
+
+
+def _blocking_check(tmp_path):
+    """A `Land-Check:` command that reports it started and then waits for `go`. Returns (command, started, go)."""
+    started, go = tmp_path / "check.started", tmp_path / "check.go"
+    command = "touch %s; until [ -e %s ]; do sleep 0.05; done" % (started, go)
+    return command, started, go
+
+
+def test_a_second_land_proceeds_while_the_first_check_runs(repo, tmp_path):
+    """The control of the fix: with the lock held through the check, the second land is refused."""
+    command, started, go = _blocking_check(tmp_path)
+    slow = NONE_BOX + "Land-Check: %s\n" % command
+    first = new_lease_commit(repo, {"slow.txt": "x\n"}, slow)
+    quick = NONE_BOX + "Land-Check: true\n"
+    second = new_lease_commit(repo, {"quick.txt": "x\n"}, quick)
+    one, two = Calls(repo), Calls(repo)
+    result: dict = {}
+
+    def land_first():
+        plan = run.LandPlan(repo, "slow", [], [first], {first: slow})
+        lines: list[str] = []
+        rc = run.land_all(
+            plan,
+            "d778",
+            one.steps(),
+            emit=lines.append,
+            shard_check=NOOP_GATE,
+            after=lambda _live, _me, **_kw: 0,
+        )
+        result["first"] = (rc, lines)
+
+    worker = threading.Thread(target=land_first)
+    worker.start()
+    try:
+        _wait_for(started)
+        assert not run.land_lock_path(repo).exists(), "the check runs with the lock released"
+        plan = run.LandPlan(repo, "quick", [], [second], {second: quick})
+        lines: list[str] = []
+        rc = run.land_all(
+            plan,
+            "d778",
+            two.steps(),
+            emit=lines.append,
+            shard_check=NOOP_GATE,
+            after=lambda _live, _me, **_kw: 0,
+        )
+        assert rc == 0, lines
+        assert two.ran == FULL, lines
+        assert one.ran == [], "the first land is still inside its check"
+        assert (repo / "quick.txt").is_file()
+    finally:
+        go.write_text("")
+        worker.join(30)
+    rc, lines = result["first"]
+    assert rc == 0, lines
+    assert one.ran == FULL, lines
+    assert one.lock_seen == [True], "the tail runs under the lock again"
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_picks_of_two_lands_never_interleave(repo, monkeypatch):
+    """The second land waits for the lock while the first picks; its picks start after the first's end."""
+    events: list[tuple[str, str]] = []
+    inside = threading.Event()
+    real = run.execute
+
+    def slow_execute(plan, **kw):
+        events.append(("start", plan.lease_id))
+        if plan.lease_id == "one":
+            inside.set()
+            time.sleep(0.6)
+        rc = real(plan, **kw)
+        events.append(("end", plan.lease_id))
+        return rc
+
+    monkeypatch.setattr(run, "execute", slow_execute)
+    monkeypatch.setattr(run, "LAND_POLL", 0.02)
+    message = NONE_BOX + "Land-Check: true\n"
+    shas = {
+        name: new_lease_commit(repo, {"%s.txt" % name: "x\n"}, message) for name in ("one", "two")
+    }
+    out: dict = {}
+
+    def land(name):
+        plan = run.LandPlan(repo, name, [], [shas[name]], {shas[name]: message})
+        lines: list[str] = []
+        rc = run.land_all(
+            plan,
+            "d778",
+            Calls(repo).steps(),
+            emit=lines.append,
+            shard_check=NOOP_GATE,
+            after=lambda _live, _me, **_kw: 0,
+        )
+        out[name] = (rc, lines)
+
+    worker = threading.Thread(target=land, args=("one",))
+    worker.start()
+    assert inside.wait(20)
+    land("two")
+    worker.join(30)
+    assert out["one"][0] == 0, out["one"][1]
+    assert out["two"][0] == 0, out["two"][1]
+    assert events == [("start", "one"), ("end", "one"), ("start", "two"), ("end", "two")], events
+    assert any(line.startswith("waiting: ") for line in out["two"][1]), out["two"][1]
+
+
+def test_a_land_that_cannot_get_the_lock_in_time_is_refused(repo, monkeypatch):
+    monkeypatch.setattr(run, "LAND_WAIT", 0.2)
+    monkeypatch.setattr(run, "LAND_POLL", 0.05)
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(15)"])
+    try:
+        run.land_lock_path(repo).write_text("%d other-lease\n" % holder.pid)
+        rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: boxed_message()})
+    finally:
+        holder.kill()
+        holder.wait()
+    assert rc == 1
+    assert any(line.startswith("waiting: ") for line in lines), lines
+    assert any(line.startswith("refused:") and "after" in line for line in lines), lines
+    assert (repo / "code.txt").read_text() == "a\n"
+
+
+def test_a_red_check_over_a_checkout_another_land_moved_runs_again_under_the_lock(
+    repo, monkeypatch
+):
+    """A red verdict read while another land moved the tree is not trusted: the command runs once more with the lock held."""
+    message = boxed_message("Land-Check: the-check\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    locked: list[bool] = []
+
+    def fake_bash(live, command):
+        locked.append(run.land_lock_path(live).exists())
+        if len(locked) == 1:
+            live_commit(pathlib.Path(live), {"doc.md": "moved\n"}, "chore: another land")
+        return subprocess.CompletedProcess(command, 1 if len(locked) == 1 else 0, "", "")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert locked == [False, True], "the first run is unlocked, the second holds the lock"
+    assert any(line.startswith("note: ") and "runs again" in line for line in lines), lines
+
+
+def test_control_a_red_check_over_an_unmoved_checkout_is_final(repo, monkeypatch):
+    message = boxed_message("Land-Check: the-check\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls: list[str] = []
+
+    def fake_bash(_live, command):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 1, "", "red")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1, lines
+    assert calls == ["the-check"], "one run; nothing moved, so the red stands"
+
+
+def test_a_check_past_its_timeout_is_stopped_and_named_as_no_verdict(repo, monkeypatch):
+    monkeypatch.setattr(run, "CHECK_TIMEOUT", 0.5)
+    message = boxed_message("Land-Check: %s\n" % LONG_CHECK)
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls = Calls(repo)
+    began = time.monotonic()
+    rc, lines = land_all(repo, [sha], calls, messages={sha: message})
+    assert time.monotonic() - began < 10, "the check was not stopped"
+    assert rc == 1, lines
+    assert "step check %s rc=124" % LONG_CHECK in "\n".join(lines), lines
+    assert any("timed out" in line and "no verdict" in line for line in lines), lines
+    assert calls.ran == [], "nothing is ticked without a verdict"
+    assert (repo / "code.txt").read_text() == "b\n", "the picks stay landed"
+
+
+def test_batch_runs_its_check_with_the_lock_released_and_its_tail_under_it(repo):
+    lock = run.land_lock_path(repo)
+    message = NONE_BOX + "Land-Check: test ! -e %s\n" % lock
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"}, message)
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, message)
+    rc, lines = land_batch([one[0], two[0]])
+    assert rc == 0, lines
+    assert one[1].lock_seen == [True], lines
+    assert two[1].lock_seen == [True], lines
+    assert not lock.exists()
+
+
+def test_batch_a_timed_out_narrow_run_is_not_bisected(repo, monkeypatch):
+    """A timeout is no verdict about any lease, so halving it would only pay the timeout again per half."""
+    monkeypatch.setattr(run, "CHECK_TIMEOUT", 0.5)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], narrow=LONG_CHECK + " #")
+    assert rc == 1, lines
+    probes = [line for line in lines if line.startswith("step check narrow ")]
+    assert len(probes) == 1, lines
+    assert all(m[1].ran == [] for m in made), lines
+    assert sum("timed out" in line for line in lines if line.startswith("red: lease")) == 3, lines

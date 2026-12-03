@@ -1,4 +1,4 @@
-"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc, under the land lock.
+"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the writes (picks, generate, and the tail from ticks to gc) and is released while the check runs, so a second land queues for minutes behind the picks and never behind a narrow run.
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
@@ -7,6 +7,7 @@ Order: each submodule's picks, then the gitlink commit that bumps it, then the c
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import hashlib
 import json
@@ -14,6 +15,7 @@ import os
 import pathlib
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import tempfile
@@ -41,6 +43,8 @@ TAIL = 300
 LOCK_RE = re.compile(r"Unable to create '([^'\n]+\.lock)': File exists")
 LOCK_WAITS = (0.5, 1.0, 2.0, 4.0)
 SLEEP = time.sleep
+# The land-lock queue's own sleep, apart from `SLEEP` so a test that stubs the git-lock retries does not stub the queue.
+LOCK_SLEEP = time.sleep
 REGISTRY_REL = pathlib.PurePath(".ci", "config", "generated-artifacts.json")
 RECORDS_REL = pathlib.PurePath(".ci", "cache", "live-deploys")
 # The regenerate keys that mean gen-docs: the registry id of the doc regions and the resolver's own name when a rule carries no registry id.
@@ -49,6 +53,24 @@ HAND_EDITED = "hand-edited"
 TAKE_HEAD = "take-head"
 # `--all` (D1): the lock `worktree refresh` and the review hook read, the check step's fallback and its migration check.
 LAND_LOCK = "rediacc-land.lock"
+# The lock covers the writes of a landing (picks, generate, then ticks, after-picks, review-commit and gc) and is released for the check, so a long narrow run holds no other land back. `LAND_SEQ` counts the takes of the lock: a check reads it before and after to learn whether another land wrote into the checkout meanwhile.
+LAND_SEQ = "rediacc-land.seq"
+
+
+def _env_seconds(name, default):
+    try:
+        return max(0.0, float(os.environ.get(name, "")))
+    except ValueError:
+        return default
+
+
+# A land that finds the lock held queues for it this long before it is refused; the tail of a landing whose check already ran waits longer, since refusing it would throw the check away.
+LAND_WAIT = _env_seconds("REDIACC_LAND_LOCK_WAIT", 900.0)
+LAND_TAIL_WAIT = _env_seconds("REDIACC_LAND_TAIL_WAIT", 3600.0)
+LAND_POLL = 2.0
+# One check command past this many seconds is stopped with rc 124 and named as no verdict (0 disables the limit).
+CHECK_TIMEOUT = _env_seconds("REDIACC_LAND_CHECK_TIMEOUT", 5400.0)
+TIMED_OUT = 124
 NARROW = "npm run ci -- --narrow"
 JOURNAL_CHECK = "cd private/account && npx vitest run tests/integration/migration-journal.test.ts"
 # `--apply-ticks` labels each row `<plan>#<sig> <state> (agent <last 12 of the agent id>)`.
@@ -772,10 +794,24 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
-def take_land_lock(live, lease_id):
-    """`(path, "")` once the lock holds this pid, or `(None, reason)` while another live land holds it. A lock whose pid is gone is taken over; an unreadable one is held, since its holder cannot be shown gone."""
+def _land_seq(live) -> int:
+    try:
+        return int(
+            (land_lock_path(live).with_name(LAND_SEQ)).read_text(encoding="utf-8").split()[0]
+        )
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+def take_land_lock(live, lease_id, wait=0.0, emit=None):
+    """`(path, "")` once the lock holds this pid, or `(None, reason)` while another live land holds it. A lock whose pid is gone is taken over; an unreadable one is held, since its holder cannot be shown gone.
+
+    With `wait` seconds the land queues: it polls every `LAND_POLL` seconds until the holder lets go, says so once through `emit`, and is refused only when the wait runs out. Each take bumps `LAND_SEQ` while it holds the lock."""
     path = land_lock_path(live)
-    for _attempt in range(2):
+    deadline = time.monotonic() + wait
+    said = False
+    stale = 0
+    while True:
         try:
             fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
         except FileExistsError:
@@ -783,15 +819,76 @@ def take_land_lock(live, lease_id):
                 words = path.read_text(encoding="utf-8").split()
             except OSError:
                 words = []
-            if words and words[0].isdigit() and not _pid_alive(int(words[0])):
+            if words and words[0].isdigit() and not _pid_alive(int(words[0])) and stale < 2:
+                stale += 1
                 path.unlink(missing_ok=True)
                 continue
             holder = " ".join(words[:2]) or "an unreadable holder"
-            return None, "another land holds %s (pid %s)" % (path, holder)
+            if time.monotonic() < deadline:
+                if emit and not said:
+                    emit(
+                        "waiting: another land holds %s (pid %s); queued for up to %d s"
+                        % (path, holder, wait)
+                    )
+                    said = True
+                stale = 0
+                LOCK_SLEEP(LAND_POLL)
+                continue
+            after = " after %d s in the queue" % wait if said else ""
+            return None, "another land holds %s (pid %s)%s" % (path, holder, after)
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write("%d %s\n" % (os.getpid(), lease_id))
+        seq = path.with_name(LAND_SEQ)
+        with contextlib.suppress(OSError):
+            seq.write_text("%d\n" % (_land_seq(live) + 1), encoding="utf-8")
         return path, ""
-    return None, "the land lock %s could not be taken" % path
+
+
+class LandLock:
+    """This land's hold on the land lock: taken for the picks and generate, released for the check, taken again for the tail. `release` removes the file only while this object holds it, so it never removes another land's lock."""
+
+    def __init__(self, live, label, emit):
+        self.live, self.label, self.emit = live, label, emit
+        self.path = None
+
+    def take(self, wait) -> str:
+        """ "" once held, else the reason."""
+        if self.path is not None:
+            return ""
+        self.path, why = take_land_lock(self.live, self.label, wait, self.emit)
+        return why
+
+    def release(self):
+        if self.path is not None:
+            self.path.unlink(missing_ok=True)
+            self.path = None
+
+    def mark(self):
+        """What a check compares to learn whether another land wrote meanwhile: the take count and the checkout's HEAD."""
+        return _land_seq(self.live), git(self.live, "rev-parse", "HEAD").stdout.strip()
+
+
+def unlocked_check(lock, run, command):
+    """Run one check command with the land lock released, so other lands pick meanwhile. Green is final: the tree it judged holds this land's commits. A red read while another land wrote into the checkout (the take count or HEAD moved, or a land holds the lock now) is not trusted, and the command runs once more under the lock, over a still tree. A timeout is never run again."""
+    mark = lock.mark()
+    lock.release()
+    done = _bash(lock.live, command)
+    if done.returncode in (0, TIMED_OUT):
+        return done
+    if lock.mark() == mark and not land_lock_path(lock.live).exists():
+        return done
+    run.emit(
+        "note: another land moved the checkout while `%s` ran red (rc %d), so it runs again under the land lock"
+        % (command, done.returncode)
+    )
+    why = lock.take(LAND_TAIL_WAIT)
+    if why:
+        run.emit("note: %s, so the red of the moved checkout stands" % why)
+        return done
+    try:
+        return _bash(lock.live, command)
+    finally:
+        lock.release()
 
 
 def _in_progress(dirs):
@@ -841,10 +938,42 @@ def _dirty_digests(live):
     return found
 
 
-def _bash(live, command):
-    return subprocess.run(
-        ["bash", "-c", command], cwd=str(live), capture_output=True, text=True, check=False
+def _stop_group(proc):
+    for sig, grace in ((signal.SIGTERM, 10), (signal.SIGKILL, None)):
+        with contextlib.suppress(OSError):
+            os.killpg(proc.pid, sig)
+        try:
+            return proc.communicate(timeout=grace)
+        except subprocess.TimeoutExpired:
+            continue
+    return "", ""
+
+
+def _bash(live, command, timeout=None):
+    """Run one check command in its own process group. Past `timeout` seconds (default `CHECK_TIMEOUT`, 0 for none) the whole group is stopped and the result is rc 124 with a line that says no verdict was reached."""
+    limit = CHECK_TIMEOUT if timeout is None else timeout
+    argv = ["bash", "-c", command]
+    proc = subprocess.Popen(
+        argv,
+        cwd=str(live),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
     )
+    try:
+        out, err = proc.communicate(timeout=limit or None)
+    except subprocess.TimeoutExpired:
+        out, _err = _stop_group(proc)
+        why = (
+            "timed out after %d s and was stopped: no verdict (REDIACC_LAND_CHECK_TIMEOUT sets the limit)"
+            % limit
+        )
+        return subprocess.CompletedProcess(argv, TIMED_OUT, out or "", why)
+    except BaseException:
+        _stop_group(proc)
+        raise
+    return subprocess.CompletedProcess(argv, proc.returncode, out, err)
 
 
 def _registry(live):
@@ -962,8 +1091,8 @@ def check_commands(messages, box_text, emit):
     return found
 
 
-def _check(plan, run, ctx, box_text, narrow, messages):
-    """Run the check commands in the main checkout, stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check."""
+def _check(run, ctx, box_text, narrow, messages, lock):
+    """Run the check commands in the main checkout with the land lock released (`unlocked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check."""
     if not messages:
         run.emit("note: no commit landed, so the check step runs nothing")
         return True
@@ -971,9 +1100,11 @@ def _check(plan, run, ctx, box_text, narrow, messages):
     if ctx.migrations:
         commands.append(JOURNAL_CHECK)
     for command in commands:
-        done = _bash(plan.live, command)
+        done = unlocked_check(lock, run, command)
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
         if run.step("check %s" % command, done.returncode, tail):
+            if done.returncode == TIMED_OUT:
+                run.emit("stop: check `%s` %s" % (command, tail))
             run.emit(
                 "stop: check `%s` exited %d; the picks stay landed and the lease is kept"
                 % (command, done.returncode)
@@ -1013,7 +1144,7 @@ def land_all(
 ) -> int:
     """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, ticks, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
 
-    Refused before anything runs: a dirty lease (`lease_dirty`, the status rows the caller read), a pick, sequencer, merge or rebase in progress, a staged change, and another live land holding the land lock. The lock holds this pid for the whole run and is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
+    Refused before anything runs: a dirty lease (`lease_dirty`, the status rows the caller read), a pick, sequencer, merge or rebase in progress, a staged change, and another live land still holding the land lock after `LAND_WAIT` seconds in the queue. The lock holds this pid for the picks and generate, is released for the check, and is taken again for ticks, after-picks, review-commit and gc; it is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
     """
     run = Runner(emit)
     dirs = [plan.live, *(d for _k, d, _s in plan.subs)]
@@ -1031,8 +1162,9 @@ def land_all(
     if staged:
         emit("refused: staged changes in %s" % ", ".join(staged))
         return 1
-    lock, why = take_land_lock(plan.live, plan.lease_id)
-    if lock is None:
+    lock = LandLock(plan.live, plan.lease_id, emit)
+    why = lock.take(LAND_WAIT)
+    if why:
         emit("refused: %s" % why)
         return 1
     try:
@@ -1041,6 +1173,7 @@ def land_all(
             me,
             steps,
             run,
+            lock=lock,
             agent=agent,
             gen_cmd=gen_cmd,
             narrow=narrow,
@@ -1052,7 +1185,20 @@ def land_all(
             bench_unapplied=bench_unapplied,
         )
     finally:
-        lock.unlink(missing_ok=True)
+        lock.release()
+
+
+def _retake(lock, run, state) -> int:
+    """Take the lock again for the tail after the check. 1, with the stop line, when it cannot be taken."""
+    why = lock.take(LAND_TAIL_WAIT)
+    if why:
+        run.step("lock", 1, why)
+        run.emit(
+            "stop: %s, and its ticks, after-picks, review-commit and gc did not run; run `./run.sh worktree land <id> --ticks --run` and `./run.sh worktree gc --id <id> --write` once the other land is done"
+            % state
+        )
+        return 1
+    return 0
 
 
 def _land_all_locked(plan, me, steps, run, **kw):
@@ -1078,9 +1224,12 @@ def _land_all_locked(plan, me, steps, run, **kw):
     ]
     if run.step("generate", 0 if _generate(plan, run, ctx, before, messages) else 1):
         return 1
+    lock = kw["lock"]
     if run.step(
-        "check", 0 if _check(plan, run, ctx, steps.box_text, kw["narrow"], messages) else 1
+        "check", 0 if _check(run, ctx, steps.box_text, kw["narrow"], messages, lock) else 1
     ):
+        return 1
+    if _retake(lock, run, "lease %s is landed and checked green" % plan.lease_id):
         return 1
     dirty_before = _dirty_digests(plan.live)
     lines, rc = steps.ticks()
@@ -1237,8 +1386,9 @@ def land_batch(
     if staged:
         emit("refused: staged changes in %s" % ", ".join(staged))
         return 1
-    lock, why = take_land_lock(live, "batch:" + ",".join(ids))
-    if lock is None:
+    lock = LandLock(live, "batch:" + ",".join(ids), emit)
+    why = lock.take(LAND_WAIT)
+    if why:
         emit("refused: %s" % why)
         return 1
     try:
@@ -1246,6 +1396,7 @@ def land_batch(
             leases,
             me,
             run,
+            lock=lock,
             gen_cmd=gen_cmd,
             narrow=narrow,
             shard_check=shard_check,
@@ -1256,7 +1407,7 @@ def land_batch(
             bench_unapplied=bench_unapplied,
         )
     finally:
-        lock.unlink(missing_ok=True)
+        lock.release()
 
 
 class _Landed(NamedTuple):
@@ -1310,14 +1461,14 @@ def _batch_picks(leases, me, run, kw):
     return landed, False
 
 
-def _batch_check(landed, run, narrow, common):
-    """`{lease id: reason}` of the red leases. Each lease's own Accept and Land-Check commands run once per distinct command (the tree is the same for all); the leases with none share ONE narrow run over the union of their landed paths and `common` (the regenerated outputs), bisected when red."""
+def _batch_check(landed, run, narrow, common, lock):
+    """`{lease id: reason}` of the red leases. Every command runs with the land lock released (`unlocked_check`). Each lease's own Accept and Land-Check commands run once per distinct command (the tree is the same for all); the leases with none share ONE narrow run over the union of their landed paths and `common` (the regenerated outputs), bisected when red."""
     red: dict = {}
     seen: dict = {}
 
     def bash(name, command):
         if command not in seen:
-            done = _bash(landed[0].item.plan.live, command)
+            done = unlocked_check(lock, run, command)
             seen[command] = (done.returncode, (done.stderr or done.stdout).strip()[-TAIL:])
         rc, tail = seen[command]
         run.step("check %s %s" % (name, command), rc, tail if rc else "")
@@ -1350,21 +1501,28 @@ def _batch_check(landed, run, narrow, common):
         return red, 0
     paths_of = {e.item.plan.lease_id: e.paths for e in pooled}
     runs = 0
+    timed_out = False
 
     def probe(group):
-        nonlocal runs
+        nonlocal runs, timed_out
         runs += 1
         paths = sorted({*common, *(p for lease in group for p in paths_of[lease])})
         command = "%s --paths %s" % (narrow, " ".join(shlex.quote(p) for p in paths))
-        done = _bash(landed[0].item.plan.live, command)
+        done = unlocked_check(lock, run, command)
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
         run.step(
             "check narrow %s (%d path(s))" % (",".join(group), len(paths)), done.returncode, tail
         )
+        timed_out = done.returncode == TIMED_OUT
         return done.returncode == 0
 
     group = list(paths_of)
-    if not probe(group):
+    green = probe(group)
+    if not green and timed_out:
+        # No verdict about any lease: halving would pay the timeout again per half and still name none.
+        for lease in group:
+            red[lease] = "the narrow run over the set timed out with no verdict"
+    elif not green:
         named, unattributed, _count = bisect_red(group, probe)
         for lease in named:
             red[lease] = "the narrow run over its own paths is red"
@@ -1393,7 +1551,10 @@ def _land_batch_locked(leases, me, run, **kw):
         )
         return 1
     common = git(live, "diff", "--name-only", "%s..HEAD" % mid).stdout.split()
-    red, narrow_runs = _batch_check(landed, run, kw["narrow"], common)
+    lock = kw["lock"]
+    red, narrow_runs = _batch_check(landed, run, kw["narrow"], common, lock)
+    if _retake(lock, run, "the batch (%s) is landed and checked" % " ".join(ids)):
+        return 1
     for name in ids:
         if name in red:
             emit(
