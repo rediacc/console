@@ -1210,7 +1210,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .hadolint.yaml | 1 | # comment |
 | .shellcheckrc | 2 | # comment |
 | .syncpackrc-reasons.json | 8 | JSON value |
-| agent/ledgers/plan-investigation.jsonl | 5 | inline |
+| agent/ledgers/plan-investigation.jsonl | 6 | inline |
 | agent/plans/PLAN-retire-bash-oracles.inventory.tsv | 35 | prose only (no live entry) |
 | knip.jsonc | 34 | // comment |
 | package.json | 24 | JSON value |
