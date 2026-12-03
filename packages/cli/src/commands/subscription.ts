@@ -1,4 +1,3 @@
-import { SUBSCRIPTION_DEFAULTS } from '@rediacc/shared/config';
 import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
 import { Command } from 'commander';
 import { configFileStorage } from '../adapters/config-file-storage.js';
@@ -13,10 +12,7 @@ import {
   normalizeServerUrl,
   saveStoredSubscriptionToken,
 } from '../services/account/subscription-auth.js';
-import {
-  authorizeSubscriptionViaDeviceCode,
-  type ClaimTerms,
-} from '../services/account/subscription-device-auth.js';
+import { authorizeSubscriptionViaDeviceCode } from '../services/account/subscription-device-auth.js';
 import {
   loginWithPassword,
   resolvePasswordLoginInput,
@@ -27,7 +23,6 @@ import { configService } from '../services/config/config-resources.js';
 import { updateConfigAtPointer } from '../services/config/synced-write.js';
 import { outputService } from '../services/core/output.js';
 import { discoverRegions } from '../services/provision/region-discovery.js';
-import { telemetryService } from '../services/telemetry/telemetry.js';
 import { handleError, setOutputFormat, ValidationError } from '../utils/errors.js';
 import { promptRegionSelection } from '../utils/region-prompt.js';
 import { withSpinner } from '../utils/spinner.js';
@@ -38,8 +33,11 @@ import {
   executeSubscriptionRefresh,
   executeSubscriptionStatus,
 } from './subscription-actions.js';
+import {
+  renderLoginSummary,
+  setSubscriptionTelemetryContext,
+} from './subscription-login-summary.js';
 import { executeSubscriptionNotices } from './subscription-notices.js';
-import { outputSubscriptionScope } from './subscription-output.js';
 import { executeProxyToken } from './subscription-proxy-token.js';
 import { executeSubscriptionRedeem } from './subscription-redeem.js';
 import { executeSubscriptionRetire } from './subscription-retire.js';
@@ -206,81 +204,6 @@ export async function resolveAndSyncServer(options: { server?: string }): Promis
   const { serverUrl, applyChannel } = await resolveServerDeferringChannel(options);
   await applyChannel();
   return serverUrl;
-}
-
-function setSubscriptionTelemetryContext(input: {
-  subscriptionId?: string;
-  planCode?: string;
-  status?: string;
-  source: string;
-}): void {
-  if (!input.subscriptionId && !input.planCode && !input.status) {
-    return;
-  }
-
-  telemetryService.setUserContext({
-    subscriptionId: input.subscriptionId,
-    subscriptionPlanCode: input.planCode,
-    subscriptionStatus: input.status,
-    subscriptionSource: input.source,
-  });
-}
-
-/** The one terms line of the login summary: accepted, pending with an accept URL, or pending. */
-function termsSummaryLine(terms: ClaimTerms): string {
-  if (terms.accepted) {
-    return t('commands.auth.login.termsAccepted', {
-      version: terms.acceptedVersion ?? terms.latest,
-    });
-  }
-  if (terms.acceptUrl) {
-    return t('commands.auth.login.termsPendingAccept', {
-      url: terms.url,
-      acceptUrl: terms.acceptUrl,
-    });
-  }
-  return t('commands.auth.login.termsPending', { url: terms.url });
-}
-
-/**
- * The post-login summary. One renderer for both login paths (an explicit
- * `--token` and the device-code flow), which had drifted into two copies of the
- * same four lines.
- */
-function renderLoginSummary(
-  status: {
-    orgName?: string;
-    planCode?: string;
-    activeMachineCount?: number;
-    maxMachines?: number;
-    overLimitCount?: number;
-  },
-  teamName: string | undefined,
-  serverUrl: string,
-  terms?: ClaimTerms
-): void {
-  outputService.success(t('commands.auth.login.success'));
-  outputSubscriptionScope({ orgName: status.orgName, teamName, serverUrl });
-  outputService.info(
-    t('commands.auth.login.plan', {
-      plan: status.planCode ?? SUBSCRIPTION_DEFAULTS.UNKNOWN_PLAN,
-    })
-  );
-  outputService.info(
-    t('commands.auth.login.machines', {
-      active: status.activeMachineCount ?? 0,
-      max: status.maxMachines ?? SUBSCRIPTION_DEFAULTS.UNKNOWN_QUOTA,
-    })
-  );
-  if (terms) {
-    outputService.info(termsSummaryLine(terms));
-  }
-  // Soft-claimed slots: renewals still succeed, but new repositories cannot be licensed, so say it at login rather than at the next `repo create`.
-  if ((status.overLimitCount ?? 0) > 0) {
-    outputService.warn(
-      t('commands.auth.login.machinesOverLimit', { count: status.overLimitCount })
-    );
-  }
 }
 
 /** The `--token` value, or, for `-`, the token read from stdin: that form keeps the token off argv and out of the process list. Either form is trimmed, and an empty or whitespace-only token is refused. */

@@ -138,9 +138,9 @@ describe('datastore attach: worker CSI', () => {
   });
 
   it('a cluster lookup failure still dispatches the attach, without csi_by_client (bdd03024.3)', async () => {
-    const actual = await vi.importActual<typeof import('../../services/cluster/csi-worker-enable.js')>(
-      '../../services/cluster/csi-worker-enable.js'
-    );
+    const actual = await vi.importActual<
+      typeof import('../../services/cluster/csi-worker-enable.js')
+    >('../../services/cluster/csi-worker-enable.js');
     mockGetCluster.mockRejectedValue(new Error('no such cluster'));
     mockResolveCsi.mockImplementation(actual.resolveWorkerCsi);
     await runAttach();

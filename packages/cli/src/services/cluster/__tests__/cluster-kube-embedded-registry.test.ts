@@ -52,9 +52,9 @@ function execMock() {
 }
 
 function installParams(exec: ReturnType<typeof execMock>): Record<string, unknown> | undefined {
-  return exec.mock.calls
-    .map((c) => c[0])
-    .find((c) => c.functionName === 'kube_install')?.params as Record<string, unknown> | undefined;
+  return exec.mock.calls.map((c) => c[0]).find((c) => c.functionName === 'kube_install')?.params as
+    | Record<string, unknown>
+    | undefined;
 }
 
 let restoreJobDeps: () => void;

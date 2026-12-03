@@ -137,10 +137,14 @@ function redeemFailure(error: unknown): Error {
   }
   // The per-IP refusal is a rate limit, not a general failure: its own code and the rate-limited exit.
   if (failure?.status === 429 && (failure.code ?? failure.details?.code) === 'CAMPAIGN_IP_LIMIT') {
-    return new CliExitError('CAMPAIGN_IP_LIMIT', failure.message ?? 'Redeemed from this network already', {
-      exitCode: EXIT_CODES.RATE_LIMITED,
-      retryable: false,
-    });
+    return new CliExitError(
+      'CAMPAIGN_IP_LIMIT',
+      failure.message ?? t('commands.plan.redeem.ipLimit'),
+      {
+        exitCode: EXIT_CODES.RATE_LIMITED,
+        retryable: false,
+      }
+    );
   }
   return error instanceof Error ? error : new Error(String(error));
 }
