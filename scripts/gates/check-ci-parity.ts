@@ -995,7 +995,13 @@ export function loadScripts(root: string = ROOT): ScriptUniverse {
   const byDir = new Map<string, Record<string, string>>();
   const nameToDir = new Map<string, string>();
   const tracked = new Set(
-    execFileSync('git', ['-C', root, 'ls-files'], { encoding: 'utf-8' }).split('\n').filter(Boolean)
+    // maxBuffer: the tracked-path listing passed Node's 1 MiB default on 2026-12-03 (1,048,884 bytes), and the default turned this whole gate into a `spawnSync git ENOBUFS` crash.
+    execFileSync('git', ['-C', root, 'ls-files'], {
+      encoding: 'utf-8',
+      maxBuffer: 256 * 1024 * 1024,
+    })
+      .split('\n')
+      .filter(Boolean)
   );
   const add = (rel: string): void => {
     const p = path.join(root, rel, 'package.json');

@@ -1502,6 +1502,18 @@ function selftest(): number {
     fs.rmSync(untracked, { force: true });
   }
   // An untracked provider input is named in a note and never turns `--check` red (finding 28650e21, revised 2026-11-29).
+  // Judged against an unplanted run of the same tree, not against a clean one: a region another commit left stale is the doc-tables leg's finding, and reading it here as the plant's drift failed this control on every drifted tree (2026-12-03, c20c21f0c0 left two regions stale).
+  const driftLines = (stderr: string): string =>
+    stderr
+      .split('\n')
+      .filter((l) => l.startsWith('DRIFT '))
+      .sort()
+      .join('\n');
+  const unplanted = spawnSync(
+    process.execPath,
+    [...RESOLVE_FLAGS, path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--check'],
+    { cwd: ROOT, encoding: 'utf-8' }
+  );
   const plant = path.join(
     ROOT,
     '.claude/rediacc_hooks/tests/guard_cases/zz_selftest_plant_probe.py'
@@ -1518,10 +1530,14 @@ function selftest(): number {
     );
     ck(
       'CONTROL: an untracked provider input is named in the note and not judged as drift',
-      planted.status === 0 &&
+      planted.status === unplanted.status &&
         planted.stdout.includes('untracked provider input(s) would move') &&
-        !planted.stderr.includes('DRIFT'),
-      { status: planted.status, stderr: planted.stderr.slice(0, 300) }
+        driftLines(planted.stderr) === driftLines(unplanted.stderr),
+      {
+        status: planted.status,
+        unplantedStatus: unplanted.status,
+        stderr: planted.stderr.slice(0, 300),
+      }
     );
     // Review 12ddf0a9.1: a copy that throws removes the temp directory and puts GIT_INDEX_FILE back; without the cleanup the directory is left behind.
     const tmpDirs = (): string[] =>
