@@ -206,6 +206,45 @@ expect(
   0,
   []
 );
+// A renamed heading is not an edit: the section is matched to the base section that bound the same proof, and only its
+// body (the heading line dropped) is compared (finding 5bb98cb6.1).
+const renamed = (hash: string, adds?: string) =>
+  guide(hash, adds).replace('## Adds one\n', '## Adds one, renamed\n');
+expect(
+  'CONTROL: a moved stamp under a renamed heading with unchanged prose and no row fails',
+  gate(repo({ 'src/a.ts': CODE_F2, [`${DOCS}/guide.md`]: renamed(HF2) }).dir),
+  1,
+  ['guide.md:restamped']
+);
+expect(
+  'twin: the same rename with an APPROVE row for the new heading passes',
+  gate(
+    repo({
+      'src/a.ts': CODE_F2,
+      [`${DOCS}/guide.md`]: renamed(HF2),
+      [LEDGER]: approve(HF1, HF2, reason(40), 'Adds one, renamed'),
+    }).dir
+  ),
+  0,
+  []
+);
+expect(
+  'twin: the same rename with edited prose passes (the EDIT path)',
+  gate(
+    repo({
+      'src/a.ts': CODE_F2,
+      [`${DOCS}/guide.md`]: renamed(HF2, 'Each call adds two to its argument.'),
+    }).dir
+  ),
+  0,
+  []
+);
+expect(
+  'twin: a pure rename with no code change and no stamp move passes',
+  gate(repo({ [`${DOCS}/guide.md`]: renamed(HF1) }).dir),
+  0,
+  []
+);
 {
   const r = repo({ 'src/a.ts': CODE_F2, [`${DOCS}/guide.md`]: guide(HF2) });
   expect('CONTROL: a named --base judges the same restamp', gate(r.dir, '--base', r.base), 1, [

@@ -8,7 +8,8 @@
  *   - A stamped hash that MOVED since the base revision (a `restamped` proof) fails unless the binding section's prose
  *     changed in the same diff (the EDIT path) or an APPROVE row covers (base hash, stamped hash). So a hand re-stamp over
  *     unchanged prose is not a bypass. A proof id new at the base is matched to a base proof with the same ref, so renaming
- *     an id does not dodge the rule either.
+ *     an id does not dodge the rule either, and a section is matched to the base section that bound the same proof with
+ *     only its body compared, so renaming the heading does not dodge it.
  *   - `missing`, `undeclared`, `unbound`, `malformed` and `stray` fail outright; no approval row excuses them (R2).
  *
  * Coverage (unproven H2 sections) is computed here and judged by the gate, which owns the shrink-only baseline.
@@ -114,6 +115,9 @@ export const prose = (text: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
+/** A section's prose with its heading line dropped, for the EDIT path's comparison against a renamed base section. */
+export const body = (text: string): string => prose(text.split('\n').slice(1).join('\n'));
+
 export type GateKind =
   | 'missing'
   | 'changed'
@@ -210,8 +214,13 @@ export function judgeDoc(input: {
       const was = byId.get(p.id) ?? byRef.get(p.ref);
       if (!was || was.hash === p.hash) continue;
       for (const s of cur.sections.filter((x) => x.proofIds.includes(p.id))) {
-        const before = base.sections.find((x) => x.heading === s.heading);
-        const edited = !before || prose(before.text) !== prose(s.text);
+        // The base counterpart is the same heading or any base section that bound this proof, so renaming the heading
+        // does not make the section look new (and so edited). Only the body is compared: a renamed heading is not a
+        // revision of the prose. A section with no counterpart at all is new prose, which is the EDIT path.
+        const before = base.sections.filter(
+          (x) => x.heading === s.heading || x.proofIds.includes(was.id)
+        );
+        const edited = before.length === 0 || before.every((x) => body(x.text) !== body(s.text));
         const m = edited
           ? undefined
           : findApproval(approvals, {
