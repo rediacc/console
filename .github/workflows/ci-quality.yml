@@ -3278,6 +3278,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-account-client-routes.ts --selftest && npx tsx scripts/gates/check-account-client-routes.ts
 
+      - name: Org security levels match the account schema
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-security-levels
+
       - name: Portal and CLI share one vocabulary
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-vocabulary-parity
