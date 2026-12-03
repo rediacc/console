@@ -3931,6 +3931,29 @@
       "open_sigs": [],
       "done_sigs": []
     },
+    "agent/plans/PLAN-proof-tree.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 12,
+      "done": 0,
+      "open_sigs": [
+        "04d2890a",
+        "125a53fc",
+        "22dea0e2",
+        "2b434c31",
+        "2d3eec19",
+        "3a5e37ab",
+        "54fb3b75",
+        "6691219c",
+        "71e84ee2",
+        "793a901c",
+        "b74bdf8e",
+        "e8a5f03c"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md": {
       "status": "executing",
       "owner": "d778be9d",

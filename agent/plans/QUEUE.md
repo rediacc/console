@@ -39,25 +39,25 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
 - Plans on the PR (1):
-  - agent/plans/PLAN-ciquick-cpu.md -- 30 of 38 boxes ticked, the PR body's `Plan:` line
+  - agent/plans/PLAN-ciquick-cpu.md -- 31 of 38 boxes ticked, the PR body's `Plan:` line
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 4264 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 4279 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 0 live (session d778be9d).
-- Leased items: 17: #03646d0f (worker:acaac76ef8bdeee7d, d778be9d), #1453e9dd (worker:a01a466f1c6a3f420, d778be9d), #1fa5b922 (worker:a956c286cee9a26f4, d778be9d), #753f0fcb (worker:a75dd76d926989748, d778be9d), #7b19eff7 (worker:af2450c171d01e124, d778be9d), #82b35e58 (worker:a37fc8e11c0aa8a11, d778be9d), #9b29eb62 (worker:ac30c840ae010dc90, d778be9d), #9ca3b860 (worker:ae9c2bc18164f0652, d778be9d), #b19561bf (worker:a7123d31512da8ebb, d778be9d), #b6cb7fdb (worker:a5f4b2325429fbe57, d778be9d), #c216444c (worker:a6132d1fca0226fdb, d778be9d), #c7336749 (worker:ada00a30fdb2f0e71, d778be9d), and 5 more.
+- Writers: 10 live (session d778be9d): worker:a32519d72b80e8681, worker:a7123d31512da8ebb, worker:a71ddd54e69d52e22, worker:a94bc022fccbff7fc, worker:a149b5e3a0fcd6c66, worker:a725aa9b2d2abf216, worker:a95548a8510ee5cc5, worker:abfaf0ff434db9bb7, worker:a2e3895dcfb581eb3, worker:afd44eb3d7d7956ad.
+- Leased items: 10: #586898c1 (worker:a32519d72b80e8681, d778be9d), #78f8b993 (worker:abfaf0ff434db9bb7, d778be9d), #8a37cfe5 (worker:a7123d31512da8ebb, d778be9d), #99665203 (worker:a71ddd54e69d52e22, d778be9d), #b5d66bc4 (worker:a725aa9b2d2abf216, d778be9d), #bae4eb74 (worker:a95548a8510ee5cc5, d778be9d), #dc7a4f6b (worker:afd44eb3d7d7956ad, d778be9d), #e55a4c58 (worker:a2e3895dcfb581eb3, d778be9d), #ea58e86f (worker:a94bc022fccbff7fc, d778be9d), #eecdd21d (worker:a149b5e3a0fcd6c66, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 161 plans done, 2097 of 2805 boxes done (74%).
+Promoted: 1 of 162 plans done, 2097 of 2817 boxes done (74%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -222,6 +222,7 @@ Promoted: 1 of 161 plans done, 2097 of 2805 boxes done (74%).
 | 159 | PLAN-identity-sso.md | 16/50 | 34 open |
 | 160 | PLAN-ui-findings-docs-proof.md | 15/44 | 29 open |
 | 161 | PLAN-landing-all.md | 14/15 | 1 open |
+| 162 | PLAN-proof-tree.md | 0/12 | 12 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -385,6 +386,7 @@ Promoted: 1 of 161 plans done, 2097 of 2805 boxes done (74%).
 159. agent/plans/PLAN-identity-sso.md -- operator rulings ASKED:2026-12-03T08:48Z: free options only, safety rules first, social sign-in on all plans, OIDC/domains/JIT from Professional, enforcement/SCIM/group mapping from Business, IdP MFA opt-in for sign-in only, SAML and LDAP on dedicated instances only
 160. agent/plans/PLAN-ui-findings-docs-proof.md -- operator rulings ASKED:2026-12-03T09:04Z to 10:15Z: one plan-limit table, docs proof system with agent-confirmed triage, local seeded screenshots (English, light, WebP), Dock + Runs history with run details, command line, chat feedback, settings fixes, English docs then 12 locales
 161. agent/plans/PLAN-landing-all.md -- operator ruling ASKED:2026-12-03T10:22Z (Everything in one plan): resolver table and merge drivers, land --all, generated outputs owned by landing, migration renumbering, worktree refresh, safe worklist ids and leases, --plan-boxes, zdiff3
+162. agent/plans/PLAN-proof-tree.md -- operator ruling ASKED:2026-12-03T13:38Z (All of it, incl. a proof tree) and the batch addition: A1 out of vm:check, pinned --commit --changed, lease writers at CPUWeight=20, per-phase admission digests, deploy records by ancestor plus digest, a detached proof tree, the LP5 snapshot rule with a handover re-proof, one batch cycle over vm, bench and hostinger
 
 ## Generated
 
