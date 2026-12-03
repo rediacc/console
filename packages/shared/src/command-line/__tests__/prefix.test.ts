@@ -82,14 +82,13 @@ describe('usageLine', () => {
       'rdc backup download [refs...] --to <dir> [options]'
     );
     expect(usageLine(command('backup run'))).toBe(
-      'rdc backup run [nightly] --machine <name> [options]'
+      'rdc backup run [strategy] --machine <name> [options]'
     );
   });
 
-  it('prints a required resource positional as a bare example and a plain one in angle brackets', () => {
-    expect(usageLine(command('repo fork'))).toMatch(/^rdc repo fork app1@machineA /);
+  it('prints a required positional in angle brackets, never a real name', () => {
+    expect(usageLine(command('repo fork'))).toMatch(/^rdc repo fork <repo> /);
     const plain = command('backup undelete');
-    expect(plain.positionals[0]).toMatchObject({ kind: 'plain', required: true });
     expect(usageLine(plain)).toContain(`<${plain.positionals[0].name}>`);
   });
 

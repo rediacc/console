@@ -84,9 +84,11 @@ function unclosedQuoteProblem(state: LineState): Diagnostic[] {
 }
 
 /** The line names no command: report the first path word that extends no command. */
-function pathProblems(state: LineState): Diagnostic[] {
+function pathProblems(state: LineState, editing: boolean): Diagnostic[] {
   const unknown = state.parsed.unknownPath;
   if (!unknown) return [];
+  // R14: a word still being typed is no typo until a space (or Enter) follows it.
+  if (editing && unknown.end >= state.line.length) return [];
   const words = state.parsed.pathTokens.map((t) => t.text);
   const near = nearest(
     unknown.text,
@@ -283,7 +285,12 @@ function missingProblems(
 }
 
 /** Every problem of the line, in line order. An empty line has none. */
-export function diagnose(state: LineState): Diagnostic[] {
+export interface DiagnoseOptions {
+  /** The line is still being typed: an unknown last word is not reported until a space follows it. */
+  editing?: boolean;
+}
+
+export function diagnose(state: LineState, options: DiagnoseOptions = {}): Diagnostic[] {
   const { parsed, tokens, line } = state;
   if (tokens.length === 0) return [];
   const problems = unclosedQuoteProblem(state);
@@ -296,7 +303,7 @@ export function diagnose(state: LineState): Diagnostic[] {
     return problems;
   }
   const command = parsed.command;
-  if (!command) return [...problems, ...pathProblems(state)];
+  if (!command) return [...problems, ...pathProblems(state, options.editing === true)];
 
   problems.push(
     ...flagProblems(command, parsed, line.length),

@@ -7,8 +7,6 @@
  * never raise `not-rdc`. The usage line is what the box's side card prints for a command.
  */
 import type { ContractCommand, ContractOption, ContractPositional } from '../cli-contract/types.js';
-import { positionalExample } from './contract-index.js';
-import type { ResourceSource } from './state.js';
 
 /** The metavar shown for a value that names none. */
 const VALUE_PLACEHOLDER = 'value';
@@ -29,18 +27,21 @@ export function withRdcPrefix(text: string): string {
   return RDC_PREFIX + stripRdcPrefix(text);
 }
 
-/**
- * A positional naming a resource shows a concrete example (`app1@machineA`, or a real repo and its
- * machine from `source`), bare when required and in brackets when optional; any other positional
- * shows its name as `<name>` or `[name]`.
- */
-function positionalUsage(slot: ContractPositional, source: ResourceSource | undefined): string {
-  const example = positionalExample(slot, source);
-  if (example !== null) {
-    const value = slot.variadic ? `${example}...` : example;
-    return slot.required ? value : `[${value}]`;
-  }
-  const name = slot.variadic ? `${slot.name}...` : slot.name;
+/** The placeholder a resource positional shows: its noun, whatever the argument is called. */
+const PLACEHOLDER_OF_KIND: Partial<Record<ContractPositional['kind'], string>> = {
+  machine: 'machine',
+  'repo-ref': 'repo',
+  'datastore-ref': 'datastore',
+  cluster: 'cluster',
+  storage: 'storage',
+  strategy: 'strategy',
+  provider: 'provider',
+};
+
+/** A positional shows its name as `<name>` when required and `[name]` when optional (R15: never a real name). */
+function positionalUsage(slot: ContractPositional): string {
+  const base = PLACEHOLDER_OF_KIND[slot.kind] ?? slot.name;
+  const name = slot.variadic ? `${base}...` : base;
   return slot.required ? `<${name}>` : `[${name}]`;
 }
 
@@ -57,14 +58,14 @@ function mandatoryUsage(option: ContractOption): string {
 /**
  * `rdc <path> <required> [optional] [rest...] --mandatory <value> [options]`: the positionals in
  * declared order, then every mandatory option with its value placeholder, then `[options]` when the
- * command takes any other option. `source` supplies real names for the positional examples.
+ * command takes any other option.
  */
-export function usageLine(command: ContractCommand, source?: ResourceSource): string {
+export function usageLine(command: ContractCommand): string {
   const optional = command.options.some((option) => !option.mandatory);
   return [
     'rdc',
     ...command.path,
-    ...command.positionals.map((slot) => positionalUsage(slot, source)),
+    ...command.positionals.map((slot) => positionalUsage(slot)),
     ...command.options.filter((option) => option.mandatory).map(mandatoryUsage),
     ...(optional ? ['[options]'] : []),
   ].join(' ');

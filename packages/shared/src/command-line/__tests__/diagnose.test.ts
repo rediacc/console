@@ -203,3 +203,22 @@ describe('diagnose', () => {
     ]);
   });
 });
+
+describe('unknown word timing (R14)', () => {
+  const editing = (line: string): string[] =>
+    diagnose(analyze(env, line), { editing: true }).map((p) => p.code);
+
+  it('stays silent while the last word is still being typed', () => {
+    expect(editing('rdc machine st')).toEqual([]);
+    expect(editing('rdc machine stx')).toEqual([]);
+  });
+
+  it('reports the word once a space follows it, or when submitted', () => {
+    expect(editing('rdc machine stx ')).toEqual(['unknown-command']);
+    expect(codes('rdc machine stx')).toEqual(['unknown-command']);
+  });
+
+  it('keeps an unknown word in the middle reported while typing', () => {
+    expect(editing('rdc machine stx --x')).toEqual(['unknown-command']);
+  });
+});

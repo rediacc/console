@@ -96,11 +96,10 @@ describe('positionalExample', () => {
     expect(positionalExample(plain, unlocked)).toBeNull();
   });
 
-  it('replaces a bare <ref> in the usage line, keeping a plain positional named', () => {
-    expect(usageLine(command('repo fork'))).toMatch(/^rdc repo fork app1@machineA /);
-    expect(usageLine(command('repo fork'), unlocked)).toMatch(/^rdc repo fork shop@prod-2 /);
-    expect(usageLine(command('repo up'))).toMatch(/^rdc repo up \[app1@machineA\]/);
-    expect(usageLine(command('repo up'))).not.toContain('ref>');
+  it('keeps placeholders, never real names, in the usage line', () => {
+    expect(usageLine(command('repo fork'))).toMatch(/^rdc repo fork <repo> /);
+    expect(usageLine(command('repo fork'))).not.toContain('app1@machineA');
+    expect(usageLine(command('machine status'))).toBe('rdc machine status [machine] [options]');
     expect(usageLine(command('backup download'))).toContain('[refs...]');
   });
 });
