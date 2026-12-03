@@ -12,14 +12,13 @@ export {
   DELEGATION_RENEW_PATH,
   exceedsLimit,
   getDisplayPrice,
-  getMaxMachines,
+  getForensicsQuotaBytesForPlan,
   getPaidPlans,
   getPlanFeatures,
   getPlanLimit,
   getPlanLimits,
   getPlanMetadata,
   getPlanPricing,
-  getForensicsQuotaBytesForPlan,
   getStorageQuotaBytesForPlan,
   hasFeature,
   isValidPlanCode,
@@ -33,7 +32,6 @@ export {
   PLAN_DELEGATION_CERT_MAX_DAYS,
   PLAN_FEATURES,
   PLAN_LIMITS,
-  PLAN_MAX_MACHINES,
   PLAN_METADATA,
   PLAN_ORDER,
   PLAN_PRICING,
@@ -75,6 +73,13 @@ export {
   isValidPublicKeyId,
   PUBLIC_KEY_ID_PATTERN,
 } from './fingerprint.js';
+// The one plan-limit table (PLAN-ui-findings-docs-proof.md Design 1)
+export type { PlanLimitRow } from './plan-limit-table.js';
+export {
+  getDefaultActivations,
+  MACHINES_PER_FLOATING_LICENCE,
+  PLAN_LIMIT_TABLE,
+} from './plan-limit-table.js';
 export type {
   RenewalRequestManifest,
   SignedRenewalRequestManifest,

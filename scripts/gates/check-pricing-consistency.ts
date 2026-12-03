@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * check-pricing-consistency — blocking gate tying packages/www's displayed
- * plan-limit numbers to packages/shared's canonical PLAN_LIMITS/PLAN_MAX_MACHINES.
+ * plan-limit numbers to packages/shared's canonical PLAN_LIMITS and PLAN_LIMIT_TABLE.
  *
  * Before this script existed, nothing caught drift between the canonical
  * subscription constants and the marketing site's copy — the numbers were
@@ -36,6 +36,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { PlanCode } from '@rediacc/shared/subscription';
 // The PM1 dimensions are not re-exported by the subscription index (packages/shared/src/subscription/index.ts, outside PM4's Owns, reported to the lead), so they come from the constants module directly.
 import {
   FREE_PROFESSIONAL_LIMITS,
@@ -43,12 +44,11 @@ import {
   PLAN_CAPS,
   PLAN_FLOATING_LICENCES,
   PLAN_LIMITS,
-  PLAN_MAX_MACHINES,
   PLAN_ORDER,
   PLAN_PER_LICENCE_DIMENSIONS,
   PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
-import type { PlanCode } from '@rediacc/shared/subscription';
+import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');
@@ -153,18 +153,23 @@ function hasPlusSuffix(raw: string): boolean {
   return raw.trim().endsWith('+');
 }
 
+/** A plan's default floating-licence count (one machine each), from PLAN_LIMIT_TABLE. */
+function defaultActivations(code: PlanCode): number {
+  return PLAN_LIMIT_TABLE[code].defaultActivations;
+}
+
 /**
- * Machine/floating-license counts must match PLAN_MAX_MACHINES numerically,
- * except ENTERPRISE: it is sold through partners with negotiated terms, so
- * customer-facing surfaces display "Custom" while PLAN_MAX_MACHINES.ENTERPRISE
- * stays the internal partner-deal default (see the PLAN_MAX_MACHINES comment
- * in packages/shared/src/subscription/constants.ts).
+ * Machine/floating-license counts must match the plan's default activations
+ * (PLAN_LIMIT_TABLE defaultActivations, the bottom of its floating-licence range)
+ * numerically, except ENTERPRISE: it is sold through partners with negotiated terms,
+ * so customer-facing surfaces display "Custom". PLAN-ui-findings-docs-proof.md PL3
+ * replaces this count check with the range semantics.
  */
 function machinesDisplayMatches(code: PlanCode, raw: string): boolean {
   if (code === 'ENTERPRISE' && raw.trim().toLowerCase() === 'custom') {
     return true;
   }
-  return parseCount(raw) === PLAN_MAX_MACHINES[code];
+  return parseCount(raw) === defaultActivations(code);
 }
 
 function isUnlimitedText(raw: string): boolean {
@@ -219,7 +224,7 @@ function checkEnJson(src: Sources): Findings {
     if (!machinesDisplayMatches(code, entry.floatingLicenses ?? '')) {
       fail(
         `en.json technicalSummary.values.${planId}.floatingLicenses = "${entry.floatingLicenses}" ` +
-          `does not match PLAN_MAX_MACHINES.${code} = ${PLAN_MAX_MACHINES[code]} (or "Custom" for ENTERPRISE)`
+          `does not match PLAN_LIMIT_TABLE.${code}.defaultActivations = ${defaultActivations(code)} (or "Custom" for ENTERPRISE)`
       );
     }
 
@@ -323,13 +328,13 @@ function checkLocales(src: Sources): Findings {
       if (
         licDigits !== '' &&
         code !== 'ENTERPRISE' &&
-        licDigits !== String(PLAN_MAX_MACHINES[code])
+        licDigits !== String(defaultActivations(code))
       ) {
         note(
           planId,
           'floatingLicenses',
           `${name}: technicalSummary.values.${planId}.floatingLicenses = "${entry.floatingLicenses}" ` +
-            `contradicts PLAN_MAX_MACHINES.${code} = ${PLAN_MAX_MACHINES[code]}`
+            `contradicts PLAN_LIMIT_TABLE.${code}.defaultActivations = ${defaultActivations(code)}`
         );
       }
     }
@@ -370,7 +375,7 @@ function checkMarkdownTable(src: Sources, fileName: string, spec: MarkdownTableS
     if (spec.machinesCol !== null && !machinesDisplayMatches(code, cells[spec.machinesCol])) {
       fail(
         `${fileName} row ${rowLabel}: machines column "${cells[spec.machinesCol]}" does not match ` +
-          `PLAN_MAX_MACHINES.${code} = ${PLAN_MAX_MACHINES[code]} (or "Custom" for ENTERPRISE)`
+          `PLAN_LIMIT_TABLE.${code}.defaultActivations = ${defaultActivations(code)} (or "Custom" for ENTERPRISE)`
       );
     }
     if (issuances !== PLAN_LIMITS[code].maxRepoLicenseIssuancesPerMonth) {

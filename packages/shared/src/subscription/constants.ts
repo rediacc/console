@@ -394,21 +394,6 @@ export const PLAN_ORDER: readonly PlanCode[] = [
 ] as const;
 
 /**
- * Maximum machines allowed per plan.
- *
- * Every self-serve plan includes exactly one Floating license (machine).
- * Multi-machine deployments are an Enterprise concern, sold through partners;
- * the ENTERPRISE value applies to partner-negotiated subscriptions only.
- */
-export const PLAN_MAX_MACHINES: Record<PlanCode, number> = {
-  FREE: 1,
-  COMMUNITY: 1,
-  PROFESSIONAL: 1,
-  BUSINESS: 1,
-  ENTERPRISE: 25,
-} as const;
-
-/**
  * Default delegation cert validity in days, by plan.
  * Used when neither the request nor a per-subscription override specifies a value.
  */
@@ -503,17 +488,6 @@ export const LICENSE_RENEW_PATH = '/account/api/v1/licenses/renew' as const;
  */
 export const MACHINE_ID_GRACE_PERIOD_DAYS = 40;
 export const MACHINE_ID_GRACE_PERIOD_MS = MACHINE_ID_GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000;
-
-/**
- * Get maximum machines for a plan code.
- * Returns COMMUNITY limit if plan code is invalid.
- */
-export function getMaxMachines(planCode: string): number {
-  if (Object.hasOwn(PLAN_MAX_MACHINES, planCode)) {
-    return PLAN_MAX_MACHINES[planCode as PlanCode];
-  }
-  return PLAN_MAX_MACHINES.COMMUNITY;
-}
 
 /**
  * Resource limit keys that should increase with higher plans.
