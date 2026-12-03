@@ -1,85 +1,64 @@
 ---
 title: "SIEM-i integratsioon"
-description: "Suuna Rediacc'i auditisündmused Splunki, OpenSearchi, Sentineli või mis tahes OpenTelemetry-ühilduvasse SIEM-i"
-category: "Guides"
+description: Suuna Rediacci auditisündmused Splunki, OpenSearchi, Sentineli või mis tahes OpenTelemetryga ühilduvasse SIEM-i ja loe samu sündmusi portaalis.
+category: Guides
 tags:
   - security
   - operations
 subcategory: operations
 order: 15
 language: et
-sourceHash: "a67ccb2cb6bc6041"
-sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
+sourceHash: "1c4f84349bd88ca4"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # SIEM-i integratsioon
 
-Iga Rediacc'i CLI kaudu antud masinatasandi toiming logitakse konto serveri tabelisse `event_log` ja saadetakse samal ajal välja OpenTelemetry logikirjena. Operaatorid suunavad need kirjed SIEM-i (Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch jne), suunates konto serveri OpenTelemetry Collectorile, mis ekspordib valitud SIEM-i.
+Iga kontotaseme sündmus (sisselogimine, konfiguratsioonisalv, litsentsid) ja iga masinataseme CLI toiming (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) salvestatakse kontoserveri auditilogisse ja väljastatakse ka OpenTelemetry logikirjena. Kontoserverile suunatud OpenTelemetry Collector edastab need kirjed Splunki, OpenSearchi, Microsoft Sentineli, AWS CloudWatchi või mis tahes muusse SIEM-i.
 
-See leht selgitab, kuidas see üles seada. Auditisündmuste skeem ja collectori näidispaigaldus asuvad avalikus monorepos asukohas [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
+Kogujate viitejuurutus asub avalikus hoidlas aadressil [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
 
-## Mida logitakse
+## Kirje atribuudid
 
-Iga konto serveri tabelisse `event_log` kirjutatud kirje, nii konto tasandi sündmused (autentimine, konfiguratsioonihoidla, litsents) kui ka masinatasandi CLI sündmused (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.sync.upload`, `cli.term.session`, …), peegeldatakse OTLP logitorusse.
-
-Sündmusetüüpide sõnavara on suletud diskrimineeritud ühend, mis on defineeritud failis [`packages/shared/src/audit/event-schema.ts`](https://github.com/rediacc/console/blob/main/packages/shared/src/audit/event-schema.ts). Uue sündmusetüübi lisamine nõuab koodimuudatust ja seda kontrollib CI, nii et SIEM-i reeglite autorid saavad sõnavara stabiilsusele loota.
-
-Iga logikirje kannab OpenTelemetry semantilisi atribuute:
+Sündmuste tüübid moodustavad suletud loendi ja uue lisamine vajab CI-ga värati koodimuudatust, seega saavad reeglite autorid sõnavarale toetuda.
 
 | Atribuut | Tähendus |
 |---|---|
-| `event.domain` | Fikseeritud `rediacc.audit`: filtreeri selle järgi, et mitteseotud logid kõrvale jätta |
-| `event.name` | Kanooniline sündmusetüüp (nt `cli.repo.up`) |
-| `event.source` | `cli`, `api`, `system`, … |
-| `enduser.id` | Toimingu algataja |
-| `organization.id`, `team.id` | Organisatsiooni/meeskonna ulatus |
-| `cloud.account.id` | Stripe'i kliendi ID |
-| `subscription.id` | Litsentsi tellimus |
-| `audit.data.*` | Lamendatud toimingu andmed |
+| `event.domain` | Alati `rediacc.audit`; filtreeri selle järgi, et ignoreerida teisi logisid |
+| `event.name` | Sündmuse tüüp, näiteks `cli.repo.up` |
+| `event.source` | `cli`, `api`, `system` ja nii edasi |
+| `enduser.id` | Algatav kasutaja |
+| `organization.id`, `team.id` | Organisatsiooni ja meeskonna ulatus |
+| `audit.data.*` | Lamendatud toimingu üksikasjad |
 
-## Seadistamine
+## Torujuhtme seadistamine
 
-### 1. Collectori paigaldamine
+1. Juuruta koguja:
 
-```bash
-git clone https://github.com/rediacc/console
-cd console/compose/otel-collector
-docker compose up -d
-```
+   ```bash
+   git clone https://github.com/rediacc/console
+   cd console/compose/otel-collector
+   docker compose up -d
+   ```
 
-Vaikimisi kuulab collector pordil `:4318` (OTLP/HTTP) ja kirjutab oma stdout'i `debug` eksportija kaudu. See sobib torustiku kontrollimiseks enne kulukamasse sihtkohta suunamist.
+   See kuulab pordil `:4318` (OTLP üle HTTP-i) ja prindib vaikimisi kirjed oma väljundisse, mis on kasulik torujuhtme esmaseks kontrollimiseks.
 
-### 2. Konto serveri suunamine collectorile
+2. Suuna kontoserver sellele keskkonnamuutujaga, seejärel taaskäivita server. Kohapealne server seab selle oma protsessi keskkonnas.
 
-Kontoserveri keskkonnas (Workeri saladused või kohapealse serveri protsessikeskkond):
+   ```bash
+   OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+   ```
 
-```bash
-OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
-```
+3. Võta failis `config.yaml` üks eksportija kommentaarist välja ja kasuta seda torujuhtmes `logs` asemel `debug`, seejärel taaskäivita koguja. Fail sisaldab näiteid OpenSearchi, Splunk HEC, AWS CloudWatch Logsi ja Microsoft Sentineli (Azure Monitor eksportija kaudu) jaoks. Töötab ka iga [contrib eksportija](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter), mis logisid aktsepteerib.
 
-Taaskäivita konto server. Auditisündmused hakkavad collectorisse voolama kohe.
+Tundlikud võtmed, näiteks paroolid, tokenid ja saladused, varjatakse kogujas enne eksportimist.
 
-### 3. SIEM-i eksportija seadistamine
+## Tuvastusreeglid
 
-Muuda faili `compose/otel-collector/config.yaml`. Fail sisaldab nelja kommenteeritud eksportija näidet:
-
-- **OpenSearch / Elasticsearch**: `opensearch` eksportija, vajab laiendust `basicauth/opensearch`.
-- **Splunk HEC**: `splunk_hec` eksportija, vajab HEC-žetooni ja indeksit.
-- **AWS CloudWatch Logs**: `awscloudwatchlogs` eksportija, vajab IAM-i mandaate collectori keskkonnas.
-- **Microsoft Sentinel**: `azuremonitor` eksportija kaudu App Insightsi ühendusstringiga.
-
-Eemalda täpselt ühelt kommentaar, vaheta see `logs:` torustiku `exporters:` loendis `debug` vastu ja taaskäivita collector.
-
-Töötab iga [OTel Collector contribi eksportija](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter), mis logisid vastu võtab: auditi torustik toodab standardseid OTLP logikirjeid.
-
-## Tuvastussisu
-
-Auditisündmused on mõeldud [Sigma](https://sigmahq.io) reeglite kirjutamiseks. Sigma reeglid on tarnijaneutraalsed ja teisenduvad `sigma-cli` abil natiivseteks päringuteks OpenSearchi, Splunki, Sentineli ja teiste jaoks.
-
-Näidisreegel (ebaõnnestunud `repo.fork` ootamatult kasutajalt):
+Sündmused sobivad [Sigma](https://sigmahq.io) reeglitele, mille `sigma-cli` teisendab iga SIEM-i jaoks natiivseteks päringuteks. See reegel sobitub ebaõnnestunud hoidla hargnemisega:
 
 ```yaml
-title: Unexpected Rediacc repo fork
+title: Failed Rediacc repo fork
 detection:
   selection:
     event.domain: rediacc.audit
@@ -89,28 +68,26 @@ detection:
 level: medium
 ```
 
-## Vastavuse seisukoht
-
-Auditi torustik on alus auditilogimise nõuetele, millele Rediacc'i vastavusdokumentatsioon viitab:
-
-- **GDPR Art. 30**: töötlemistoimingute registrid
-- **SOC 2 CC6.1 / CC7.2**: juurdepääsu logimine ja seire
-- **HIPAA 45 CFR 164.312(b)**: auditikontrollid
-- **PCI DSS Req 10**: kogu juurdepääsu jälgimine ja seire
-- **NIS2 Art. 21**: auditisündmused on intsidentide käsitlemise sisend; intsidendi ajajoon, kellad ja etapiaruanded on eraldi funktsioonid
-- **DORA Art. 10**: auditisündmused on tuvastamise sisend; anomaaliadetektorid töötavad masinas ja serveris forensics'i voo kirjetel, mitte sellel torustikul
-
 ## Töökindlus
 
-OTLP väljasaatmine on "saada ja unusta" tüüpi: collectori katkestus ei blokeeri ega ebaõnnestuta kunagi ühtegi Rediacc'i API päringut ning iga sündmus salvestatakse igal juhul konto serveri tabelisse `event_log`. Koos collectori pakettide ja kordusloogikaga muudab see torustiku ohutuks paigaldada mis tahes SIEM-i ette.
+Väljastus on tule-ja-unusta. Kogujakatkestus ei blokeeri ega ebaõnnestuta kunagi Rediacci päringut ja iga sündmus säilitatakse ikkagi auditilogis. Kogujas olev grupeerimine ja kordus katavad lühikesi katkestusi.
+
+## Vastavus
+
+Auditi torujuhe on sisend ligipääsulogimise ja jälgimise kontrollidele, näiteks GDPR art. 30, SOC 2 CC6.1 ja CC7.2, PCI DSS nõue 10 ja NIS2 art. 21. Intsidendi ajajooned, kellad ja etapiviisilised aruanded on eraldi funktsioonid ([Intsidentidele reageerimine](/et/docs/incident-response)).
 
 ## Konsooli audit
 
-Leht Audit aadressil **/account/console/audit** on portaalisisene vaade veebikonsooli kaudu tehtud toimingutele, mõeldud omanikele ja administraatoritele. See vastab küsimusele, kes mida käivitas, ning on kiireim kontroll enne samade sündmuste SIEM-iga ühendamist.
+**/account/console/audit** on portaalisisene vaade veebikonsooli kaudu tehtud toimingutele, omanikele ja administraatoritele. See vastab küsimusele, kes mida käivitas, ja on kiireim kontroll enne SIEM-i ühendamist.
 
-Peamised toimingud:
+1. Loe kirjeid: käsukäivitused, konfiguratsiooni- ja poliitikasalvestused, astmelised kontrollid ja paljastamised, uusimad esimesena, koos aja, tüübi, tegija, sihtmärgi ja üksikasjaga. Agendi ja toe tegijad on märgitud.
+2. Filtreeri sündmuse tüübi või tegija kasutaja ID järgi ja vali **Load more** vanemate kirjete jaoks.
+3. Kontrolli räsiahelat. Iga päev näitab terve, katkise või veel kokkupakkimata ning loetamatud kirjed loetakse kokku.
 
-- **Kirjete lugemine.** Käsukäivitused, konfiguratsiooni- ja poliitikasalvestused, step-up'id ja avalikustamised on loetletud uuemad ees koos aja, tüübi, tegutseja, sihtmärgi ja üksikasjadega. Agendi- ja tugitegutsejad on märgitud.
-- **Filtreerimine** sündmuse tüübi või tegutseja kasutaja ID järgi ning vanemate kirjete jaoks **Load more**.
-- **Räsiahela kontrollimine.** Iga päeva juures on näha, kas selle kirjed on terved, katkenud või veel tihendamata, ning loetakse kirjed, mida ei õnnestunud lugeda.
-- **Ligipääsu uuendamine.** Auditita paketiga organisatsioon näeb päevaste kirjete arvu eelvaadet ja linki tellimuse lehele.
+Plaanil ilma auditita organisatsioon näeb päevaste kirjete arvu eelvaadet ja linki tellimuse lehele.
+
+## Seotud
+
+- [Jälgimine](/et/docs/monitoring)
+- [Kriminalistika](/et/docs/forensics)
+- [Turvamudel](/et/docs/security-model)
