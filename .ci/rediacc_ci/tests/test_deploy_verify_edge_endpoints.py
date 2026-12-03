@@ -52,6 +52,11 @@ TWIN = ROOT / ".ci" / "scripts" / "deploy" / "verify-edge-endpoints.sh"
 STABLE_TWIN = ROOT / ".ci" / "scripts" / "deploy" / "verify-stable-endpoints.sh"
 PORT_FILE = ROOT / ".ci" / "rediacc_ci" / "deploy" / "verify_edge_endpoints.py"
 REGIONS = ROOT / "regions.json"
+# The subprocess's account API smoke answers from a table (fixtures/api_smoke_stub/sitecustomize.py), so no run reaches the network.
+SMOKE_PYTHONPATH = "%s:%s" % (
+    ROOT / ".ci" / "rediacc_ci" / "tests" / "fixtures" / "api_smoke_stub",
+    ROOT / ".ci",
+)
 
 # The recording fake. `$*` rather than a per-argument encoding because that is what a reader compares by eye when a case fails, and no argument here contains a space. A per-slug counter file lets a fixture answer DIFFERENTLY on the second attempt, which is the only way to exercise `fetch_retry`'s agree-late branch without a real eventually-consistent CDN.
 FAKE_CURL = r"""#!/bin/bash
@@ -189,7 +194,7 @@ class Run:
 def _port_answer(env: dict[str, str], log: pathlib.Path, tree, module: str):
     """The re-record seam (`regolden --source port`): the real module's `(rc, out, err, curl_log)` over the OLD side's fixture and log, once the twin is deleted. A planted `port_file` is the NEW side's subject only and is never recorded."""
     port_env = dict(env)
-    port_env["PYTHONPATH"] = str(ROOT / ".ci")
+    port_env["PYTHONPATH"] = SMOKE_PYTHONPATH
     port_env["PYTHONDONTWRITEBYTECODE"] = "1"
     if tree is not None:
         port_env["REDIACC_CI_ROOT"] = str(tree)
@@ -239,7 +244,7 @@ def drive(
                 script = tree / ".ci" / "scripts" / "deploy" / script.name
             command = "bash %s" % script
         else:
-            env["PYTHONPATH"] = str(ROOT / ".ci")
+            env["PYTHONPATH"] = SMOKE_PYTHONPATH
             env["PYTHONDONTWRITEBYTECODE"] = "1"
             if tree is not None:
                 env["REDIACC_CI_ROOT"] = str(tree)
@@ -871,3 +876,44 @@ def test_a_port_that_forgot_the_cache_buster_is_caught_by_the_call_log(
     assert old.rc == new.rc == 0, "the defect is invisible to the exit code"
     assert old.out == new.out, "and invisible to stdout, which is the point"
     assert new.log != old.log, "PLANT DID NOT FIRE: the call log is not being compared"
+
+
+# --------------------------------------------------------------------------- D-smoke per region (PLAN-account-api-health S2) ---------------------------------------------------------------------------
+
+
+def port_only(
+    tmp_path: pathlib.Path, module: str, red: str, fixture=healthy_fixture
+) -> tuple[int, str]:
+    """The port alone, with the smoke stub answering RED (`<route-suffix>=<code>`)."""
+    fixture_dir = tmp_path / "fx-smoke"
+    fixture(fixture_dir)
+    log = tmp_path / "log-smoke"
+    log.write_text("", encoding="utf-8")
+    env = diff.env_for(
+        PATH="%s:%s" % (make_bin(tmp_path), os.environ.get("PATH", "")),
+        FAKE_DIR=str(fixture_dir),
+        FAKE_LOG=str(log),
+        API_SMOKE_STUB_RED=red,
+        PYTHONPATH=SMOKE_PYTHONPATH,
+        PYTHONDONTWRITEBYTECODE="1",
+        VERSION="1.2.3",
+        **BUDGET,
+    )
+    rc, out, _err = diff.bash_streams("python3 -m %s" % module, env=env, timeout=60)
+    return rc, out
+
+
+def test_a_500_behind_the_middleware_fails_the_edge_smoke_per_region(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc, out = port_only(tmp_path, "rediacc_ci.deploy.verify_edge_endpoints", "portal/me=500")
+    assert rc == 1
+    for domain in region_domains():
+        assert "::error::%s API smoke: portal-me answered 500, expected 401" % domain in out
+    assert "Smoke test passed" not in out
+
+
+def test_a_green_api_smoke_adds_no_output_to_the_edge_smoke(tmp_path: pathlib.Path) -> None:
+    rc, out = port_only(tmp_path, "rediacc_ci.deploy.verify_edge_endpoints", "")
+    assert rc == 0
+    assert "API smoke" not in out

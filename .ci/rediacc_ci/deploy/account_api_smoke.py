@@ -112,7 +112,7 @@ def failures(outcomes: Sequence[Outcome]) -> list[str]:
     return [f"{o.name} answered {o.status}, expected {o.expect}" for o in outcomes if not o.ok]
 
 
-def _report(origin: str, outcomes: Sequence[Outcome], as_json: bool) -> None:
+def report(origin: str, outcomes: Sequence[Outcome], as_json: bool) -> None:
     if as_json:
         print(
             json.dumps(
@@ -165,7 +165,7 @@ def main(
         )
         return 2
     outcomes = run(args.origin, attempts=args.attempts, wait_s=args.wait, fetch=fetch, sleep=sleep)
-    _report(args.origin, outcomes, args.json)
+    report(args.origin, outcomes, args.json)
     return 0 if all(o.ok for o in outcomes) else 1
 
 
