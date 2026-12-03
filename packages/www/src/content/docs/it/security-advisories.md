@@ -94,6 +94,8 @@ Un passaggio che può perdere dati non è mai coperto in anticipo. Ognuno pone l
 
 Un'allerta apre **/account/approve/** con la richiesta. La pagina mostra il piano prima di chiedere qualsiasi cosa. Un amministratore del team approva con una passkey la cui challenge è legata a quella richiesta e a quel piano. Senza passkey, la pagina ricade sulla sessione autenticata e su un controllo di verifica aggiuntiva.
 
+La stessa pagina approva anche un comando generato dalla CLI, da una chat IA o da una concessione MCP. Mostra il grand repo, la macchina, il repo, chi l'ha richiesto, il dispositivo, da quanto tempo è stato generato e un codice di corrispondenza. Approva solo se il codice coincide con quello mostrato dove è stato eseguito il comando. Una richiesta è In attesa, Approvata, Rifiutata, Scaduta oppure Approvata e già usata, e una scaduta non si può più approvare.
+
 ## Cura (root)
 
 **/account/admin/advisories** è la pagina root dell'installazione di redazione. Elenca i record di origine, crea e modifica gli avvisi curati, li mostra in anteprima su fixture di sonda e li pubblica o ritira. Ogni pubblicazione aumenta la revisione, e una conversazione registra la revisione da cui è partita.

@@ -94,6 +94,8 @@ Sammu, mis võib andmeid kaotada, ei kata kunagi ette. Igaüks esitab täitmisel
 
 Hoiatus avab **/account/approve/** koos taotlusega. Leht näitab plaani enne, kui midagi küsitakse. Meeskonna administraator kinnitab passkey'ga, mille väljakutse on seotud selle taotluse ja plaaniga. Passkey puudumisel kasutab leht sisselogitud sessiooni ja täiendavat kontrolli.
 
+Sama leht kinnitab ka käsu, mille tekitas CLI, tehisintellekti vestlus või MCP-luba. Leht näitab grand-hoidlat, masinat, hoidlat, kes seda palus, seadet, kui ammu taotlus tehti, ja vastavuskoodi. Kinnita ainult siis, kui kood ühtib sellega, mida näidatakse seal, kus käsk jooksis. Taotlus on Ootel, Kinnitatud, Tagasi lükatud, Aegunud või Kinnitatud ja juba kasutatud ning aegunut ei saa enam kinnitada.
+
 ## Kureerimine (juur)
 
 **/account/admin/advisories** on koostava paigalduse juurleht. See loetleb allikakirjed, loob ja muudab kureeritud nõuandeid, näitab neid sondi fixture'ite vastu eelvaates ning avaldab või võtab tagasi. Iga avaldamine tõstab redaktsiooni ja vestlus jätab meelde redaktsiooni, millest ta alustas.

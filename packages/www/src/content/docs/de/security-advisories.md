@@ -94,6 +94,8 @@ Ein Schritt, der Daten verlieren kann, wird nie im Voraus abgedeckt. Jeder stell
 
 Eine Benachrichtigung öffnet **/account/approve/** mit der Anfrage. Die Seite zeigt den Plan, bevor etwas gefragt wird. Ein Team-Admin gibt mit einem Passkey frei, dessen Challenge an diese Anfrage und diesen Plan gebunden ist. Ohne Passkey fällt die Seite auf die angemeldete Sitzung und eine Step-up-Prüfung zurück.
 
+Dieselbe Seite genehmigt auch einen Befehl, den die CLI, ein KI-Chat oder eine MCP-Freigabe ausgelöst hat. Sie zeigt Grand-Repo, Maschine, Repo, wer ihn angefordert hat, das Gerät, wie lange das her ist und einen Abgleichcode. Genehmigen Sie nur, wenn der Code mit dem übereinstimmt, der dort angezeigt wird, wo der Befehl lief. Eine Anfrage ist Ausstehend, Genehmigt, Abgelehnt, Abgelaufen oder Genehmigt und bereits verwendet; eine abgelaufene lässt sich nicht mehr genehmigen.
+
 ## Kuratierung (Root)
 
 **/account/admin/advisories** ist die Root-Seite der erstellenden Installation. Sie listet Quelldatensätze, legt kuratierte Hinweise an und bearbeitet sie, zeigt sie gegen Prüf-Fixtures in der Vorschau und veröffentlicht oder zieht sie zurück. Jede Veröffentlichung erhöht die Revision, und ein Gespräch hält die Revision fest, mit der es begann.

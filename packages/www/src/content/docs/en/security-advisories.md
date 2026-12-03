@@ -92,6 +92,8 @@ A step that can lose data is never covered in advance. Each one asks its own que
 
 An alert opens **/account/approve/** with the request. The page shows the plan before anything is asked. A team admin approves with a passkey whose challenge is bound to that request and plan. Without a passkey, the page falls back to the signed-in session and a step-up check.
 
+The same page approves a command raised by the CLI, an AI chat or an MCP grant. It shows the grand repo, machine, repo, who asked, the device, how long ago it was raised and a match code. Approve only if the code matches the one shown where the command ran. A request is Pending, Approved, Declined, Expired, or Approved and already used, and an expired one can no longer be approved.
+
 ## Curation (Root)
 
 **/account/admin/advisories** is the root page of the authoring installation. It lists source records, creates and edits curated advisories, previews them against probe fixtures and publishes or withdraws them. Each publish raises the revision, and a conversation records the revision it started from.

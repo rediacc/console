@@ -94,6 +94,8 @@ Une étape qui peut faire perdre des données n'est jamais couverte à l'avance.
 
 Une alerte ouvre **/account/approve/** avec la demande. La page montre le plan avant de poser quoi que ce soit. Un administrateur de l'équipe approuve avec une passkey dont le défi est lié à cette demande et à ce plan. Sans passkey, la page se rabat sur la session connectée et une vérification renforcée.
 
+La même page approuve aussi une commande émise par la CLI, un chat IA ou une autorisation MCP. Elle affiche le grand repo, la machine, le repo, le demandeur, l'appareil, l'ancienneté de la demande et un code de correspondance. N'approuvez que si le code correspond à celui affiché là où la commande a été lancée. Une demande est En attente, Approuvée, Refusée, Expirée, ou Approuvée et déjà utilisée, et une demande expirée ne peut plus être approuvée.
+
 ## Curation (racine)
 
 **/account/admin/advisories** est la page racine de l'installation de rédaction. Elle liste les enregistrements sources, crée et modifie les avis sélectionnés, les prévisualise sur des fixtures de sonde, puis les publie ou les retire. Chaque publication augmente la révision, et une conversation consigne la révision dont elle est partie.

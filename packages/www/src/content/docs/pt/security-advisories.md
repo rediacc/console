@@ -94,6 +94,8 @@ Um passo que pode perder dados nunca é coberto antecipadamente. Cada um faz a s
 
 Um alerta abre **/account/approve/** com o pedido. A página mostra o plano antes de perguntar o que quer que seja. Um administrador da equipa aprova com uma passkey cujo desafio fica ligado a esse pedido e a esse plano. Sem passkey, a página recorre à sessão iniciada e a uma verificação adicional.
 
+A mesma página aprova um comando gerado pela CLI, por um chat de IA ou por uma concessão MCP. Mostra o grand repo, a máquina, o repo, quem pediu, o dispositivo, há quanto tempo foi criado e um código de correspondência. Aprove apenas se o código for igual ao mostrado onde o comando foi executado. Um pedido fica Pendente, Aprovado, Recusado, Expirado ou Aprovado e já usado, e um expirado não pode mais ser aprovado.
+
 ## Curadoria (raiz)
 
 **/account/admin/advisories** é a página raiz da instalação de autoria. Lista os registos de origem, cria e edita avisos selecionados, pré-visualiza-os com fixtures de sonda e publica-os ou retira-os. Cada publicação sobe a revisão, e uma conversa regista a revisão de que partiu.

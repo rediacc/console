@@ -94,6 +94,8 @@ Veri kaybedebilecek bir adım önceden hiçbir zaman kapsanmaz. Her biri çalı�
 
 Bir uyarı, isteği gösteren **/account/approve/** sayfasını açar. Sayfa, herhangi bir şey sorulmadan önce planı gösterir. Bir ekip yöneticisi, meydan okuması bu isteğe ve plana bağlı bir passkey ile onaylar. Passkey yoksa sayfa, oturum açmış oturuma ve bir ek doğrulama denetimine geri döner.
 
+Aynı sayfa, CLI, bir yapay zekâ sohbeti veya bir MCP izni tarafından oluşturulan komutu da onaylar. Grand depoyu, makineyi, depoyu, isteyeni, cihazı, isteğin ne kadar önce oluşturulduğunu ve bir eşleşme kodunu gösterir. Yalnızca kod, komutun çalıştığı yerde gösterilenle eşleşiyorsa onaylayın. Bir istek Beklemede, Onaylandı, Reddedildi, Süresi doldu veya Onaylandı ve zaten kullanıldı durumunda olur; süresi dolmuş istek artık onaylanamaz.
+
 ## Derleme (Kök)
 
 **/account/admin/advisories**, yazım kurulumunun kök sayfasıdır. Kaynak kayıtlarını listeler, derlenmiş bültenleri oluşturur ve düzenler, bunları sonda test verilerine karşı önizler, yayımlar veya geri çeker. Her yayım revizyonu artırır ve bir konuşma, başladığı revizyonu kaydeder.

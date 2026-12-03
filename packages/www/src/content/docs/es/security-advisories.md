@@ -94,6 +94,8 @@ Un paso que puede perder datos nunca se cubre por adelantado. Cada uno plantea s
 
 Una alerta abre **/account/approve/** con la solicitud. La página muestra el plan antes de preguntar nada. Un administrador del equipo aprueba con una passkey cuyo desafío está ligado a esa solicitud y a ese plan. Sin passkey, la página recurre a la sesión iniciada y a una comprobación de verificación adicional.
 
+La misma página aprueba un comando lanzado desde la CLI, un chat de IA o una concesión MCP. Muestra el grand repo, la máquina, el repo, quién lo pidió, el dispositivo, hace cuánto se creó y un código de coincidencia. Aprueba solo si el código coincide con el que se muestra donde se ejecutó el comando. Una solicitud está Pendiente, Aprobada, Rechazada, Caducada, o Aprobada y ya usada, y una caducada ya no se puede aprobar.
+
 ## Curación (raíz)
 
 **/account/admin/advisories** es la página raíz de la instalación de autoría. Lista los registros de origen, crea y edita avisos curados, los previsualiza con fixtures de sonda y los publica o retira. Cada publicación sube la revisión, y una conversación registra la revisión de la que partió.
