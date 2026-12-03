@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../../../../agent/programs/run-animations/package/schema/command-animation.schema.json",
+  "command": "repo pull",
+  "family": "transfer",
+  "status": "verified",
+  "preview": "cross-machine",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "prepare",
+      "titleKey": "console.animations.repoPull.steps.prepare.title",
+      "detailKey": "console.animations.repoPull.steps.prepare.detail",
+      "emits": [],
+      "internal": [
+        "config",
+        "ssh_connect",
+        "renet_provision",
+        "machine_verify",
+        "license"
+      ]
+    },
+    {
+      "id": "preseed",
+      "titleKey": "console.animations.repoPull.steps.preseed.title",
+      "detailKey": "console.animations.repoPull.steps.preseed.detail",
+      "emits": [
+        "preseed"
+      ],
+      "internal": []
+    },
+    {
+      "id": "transfer",
+      "titleKey": "console.animations.repoPull.steps.transfer.title",
+      "detailKey": "console.animations.repoPull.steps.transfer.detail",
+      "emits": [
+        "transfer"
+      ],
+      "internal": [
+        "renet_run"
+      ],
+      "progress": "bytes"
+    },
+    {
+      "id": "verify",
+      "titleKey": "console.animations.repoPull.steps.verify.title",
+      "detailKey": "console.animations.repoPull.steps.verify.detail",
+      "emits": [
+        "verify"
+      ],
+      "internal": []
+    },
+    {
+      "id": "finalize",
+      "titleKey": "console.animations.repoPull.steps.finalize.title",
+      "detailKey": "console.animations.repoPull.steps.finalize.detail",
+      "emits": [
+        "finalize"
+      ],
+      "internal": []
+    }
+  ],
+  "data": {
+    "repo": {
+      "from": "args",
+      "path": "<ref>",
+      "required": true
+    },
+    "target": {
+      "from": "config",
+      "path": "repositories[ref].machine",
+      "required": true
+    },
+    "source": {
+      "from": "args",
+      "path": "--from",
+      "required": true
+    },
+    "imageBytes": {
+      "from": "output",
+      "path": "BackupPullResult.size",
+      "required": false
+    },
+    "preSeeded": {
+      "from": "output",
+      "path": "BackupPullResult.preSeeded",
+      "required": false
+    },
+    "verified": {
+      "from": "output",
+      "path": "BackupPullResult.verified",
+      "required": false
+    }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.repoPull.end.badge",
+      "summaryKey": "console.animations.repoPull.end.succeeded",
+      "next": "repo up {repo}@{target}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.repoPull.end.failed",
+      "leftBehind": "backend-check",
+      "cleanup": "repo delete {repo} -m {target}"
+    },
+    "cancelled": {
+      "summaryKey": "console.animations.repoPull.end.cancelled",
+      "leftBehind": "backend-check"
+    }
+  },
+  "backendGaps": [
+    "No byte progress during the transfer step: no step_progress event exists (executeTransfer, backup_pull.go:291), so the step stays indeterminate.",
+    "The transfer step on failure removes the staging file itself (backup_pull.go:292-296) but the failed step_done carries no detail failed; failure shows only through the exit code and error text.",
+    "With --up the deploy is the pullDeploy successor job (repo-backup.ts:440-460): its repository_up steps (luks_mount, docker_daemon, compose_up) belong to a second job and are not part of the pull run; a plan with --up needs the CLI fallback plan to add them.",
+    "No left_behind event: a pull that fails after finalize starts (backup_pull.go:327) can leave the repository image half renamed; the backend does not report it.",
+    "The size-limit refusal (enforcePulledSizeLimit, backup_pull.go:311) happens after verify with no step of its own, so it fails the run between verify and finalize with no step to blame."
+  ],
+  "source": {
+    "files": [
+      "private/renet/cmd/renet/backup_pull.go:276",
+      "private/renet/cmd/renet/backup_pull.go:291",
+      "private/renet/cmd/renet/backup_pull.go:301",
+      "private/renet/cmd/renet/backup_pull.go:327",
+      "private/renet/cmd/renet/backup_pull.go:157",
+      "private/renet/pkg/output/steps.go:62",
+      "packages/cli/src/commands/repo-backup.ts:440",
+      "packages/cli/src/commands/repo-backup.ts:453",
+      "packages/cli/src/services/executor/local-executor.ts:342",
+      "packages/cli/src/services/executor/local-executor.ts:461",
+      "packages/cli/src/services/executor/local-executor-provision.ts:64",
+      "packages/cli/src/services/executor/local-executor-provision.ts:84",
+      "packages/cli/src/services/executor/local-executor-provision.ts:98",
+      "packages/cli/src/services/executor/command-kind-session.ts:45",
+      "packages/cli/src/services/serve/server.ts:354",
+      "private/account/src/routes/console.ts:1437"
+    ]
+  }
+}
