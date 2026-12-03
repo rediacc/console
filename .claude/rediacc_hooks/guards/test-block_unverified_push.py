@@ -20,6 +20,26 @@ import types
 from typing import Any
 from unittest import mock
 
+# EVERY NON-ZERO EXIT NAMES ITS CAUSE ON STDOUT (#fa8772e4). On 2026-12-03 a run ended rc=1 with both streams discarded, and the worklist item recorded it as "no FAIL line": a fixture abort (a `git` fixture's CalledProcessError, a `SystemExit("...")`) ends the run with no FAILURES line and its cause on stderr alone, which reads exactly like a case-free failure. `_abort` and the excepthook print an `ABORTED` line on stdout as well, so even a caller that keeps only stdout sees why.
+ABORTED = "SUITE ABORTED before its verdict, so no FAILURES line follows: "
+
+
+def _abort(why):
+    print(ABORTED + why, flush=True)
+    print(ABORTED + why, file=sys.stderr, flush=True)
+    raise SystemExit(1)
+
+
+def _excepthook(kind, exc, tb):
+    detail = "an uncaught %s: %s" % (kind.__name__, exc)
+    if isinstance(exc, subprocess.CalledProcessError):
+        detail += " (stderr: %s)" % str(exc.stderr or "").strip()[-400:]
+    print(ABORTED + detail + "; the traceback is on stderr", flush=True)
+    sys.__excepthook__(kind, exc, tb)
+
+
+sys.excepthook = _excepthook
+
 # THIS HARNESS SITS BESIDE ITS GUARD, which is what .ci/scripts/quality/check-hook-integrity.sh means by a dedicated test file: `test-<stem>.py` next to `<stem>.py` credits the guard with BOTH directions, and it is the only credit these four have because their block direction needs fixture work `test-hooks.sh`'s one-line `check` helper cannot express.
 #
 # THE GUARD IS A PYTHON MODULE NOW. W5 P7 ported it from a bash original that PLAN-retire-bash-oracles A3 later deleted, once the differential compared the two byte for byte and froze the result as a golden (tests/goldens/<stem>.jsonl). This harness drives the LIVE guard, which is the dispatcher, for the reason the cutover exists at all: a suite that kept driving the retired file would keep passing while the thing that actually runs went unchecked.
@@ -31,7 +51,7 @@ _SYSPATH = importlib.util.spec_from_file_location(
     "syspath", pathlib.Path(__file__).resolve().parents[1] / "syspath.py"
 )
 if _SYSPATH is None or _SYSPATH.loader is None:
-    raise SystemExit("%s: rediacc_hooks/syspath.py is missing" % __file__)
+    _abort("%s: rediacc_hooks/syspath.py is missing" % __file__)
 syspath = importlib.util.module_from_spec(_SYSPATH)
 _SYSPATH.loader.exec_module(syspath)
 syspath.on_sys_path(syspath.CLAUDE_DIR)
@@ -44,12 +64,34 @@ _RUNTMP = importlib.util.spec_from_file_location(
     "runtmp", pathlib.Path(__file__).resolve().parents[3] / ".ci" / "rediacc_ci" / "runtmp.py"
 )
 if _RUNTMP is None or _RUNTMP.loader is None:
-    raise SystemExit(
-        "%s: .ci/rediacc_ci/runtmp.py is missing; this suite cannot make its run dir" % __file__
-    )
+    _abort("%s: .ci/rediacc_ci/runtmp.py is missing; this suite cannot make its run dir" % __file__)
 runtmp = importlib.util.module_from_spec(_RUNTMP)
 _RUNTMP.loader.exec_module(runtmp)
 RUN_TMP = runtmp.run_dir("unverified-push-test-")
+# THE SUITE'S OWN TEMP, FOR ITSELF AND EVERY CHILD (#fa8772e4). The guard makes temp entries of its own (`ci-receipt-verify-*` while it verifies a CI receipt, and mkdtemp scratch), and an strace of one run found them in the INHERITED TMPDIR: the session's or lease's shared directory, where a concurrent ci:quick's gates and the Stop hook's host_temp sweeper work too. Pointed at a directory under RUN_TMP, nothing this run makes is shared, and the atexit removal (or the next run's sweep) reclaims it with the rest.
+SCRATCH_TMP = os.path.join(RUN_TMP, "tmp")
+os.makedirs(SCRATCH_TMP, exist_ok=True)
+os.environ["TMPDIR"] = SCRATCH_TMP
+tempfile.tempdir = SCRATCH_TMP
+# A guard child that exits outside (0, 2) crashed, which no case wants: `_guard_run` prints it on stdout as it happens and the verdict counts it, so a crash fails the run under a name even where a case only compares text.
+CRASHED: list[str] = []
+
+
+def _guard_run(argv, **kw):
+    """`subprocess.run` for a guard child, never `check`ed; a crash is named, never only a wrong return code."""
+    kw.pop("check", None)
+    proc = subprocess.run(argv, check=False, **kw)
+    if proc.returncode not in (0, 2):
+        line = "guard child crashed rc=%d on %s: %s" % (
+            proc.returncode,
+            str(kw.get("input", ""))[:200],
+            (proc.stderr or "").strip()[-600:],
+        )
+        CRASHED.append(line)
+        print("  CRASH " + line, flush=True)
+    return proc
+
+
 # Inside RUN_TMP: the rmtree at the bottom runs only when the suite reaches it.
 d = tempfile.mkdtemp(dir=RUN_TMP)
 
@@ -113,9 +155,9 @@ STAR_REASON_UNASKED = GOOD_REASON + (
 )
 STAR_REASON = STAR_REASON_UNASKED + " Operator ruling ASKED:2026-11-27T15:26Z."
 if not (80 <= len(GOOD_REASON) < 160 <= len(STAR_REASON_UNASKED)):
-    raise SystemExit("fixture reasons no longer straddle the 80/160 bars the cases below test")
+    _abort("fixture reasons no longer straddle the 80/160 bars the cases below test")
 if "ASKED:" in STAR_REASON_UNASKED or "ASKED:" not in STAR_REASON:
-    raise SystemExit("fixture reasons no longer split on the operator-ruling token case 5b tests")
+    _abort("fixture reasons no longer split on the operator-ruling token case 5b tests")
 TRAILERS = "check:ci-pr-task-trailers"
 K1 = "P-A2:no-row:agent/plans/PLAN-a.md#0a1b2c3d"
 K2 = "P-A2:no-row:agent/plans/_done/PLAN-b.md#4e5f6a7b"
@@ -170,7 +212,7 @@ def drop():
 
 def run(cmd):
     env = dict(os.environ, CLAUDE_PROJECT_DIR=d)
-    return subprocess.run(
+    return _guard_run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -188,7 +230,7 @@ cases: list[tuple[Any, Any, str]] = []
 def run_err(cmd):
     """The guard's stderr, for the cases that assert what a refusal NAMES."""
     env = dict(os.environ, CLAUDE_PROJECT_DIR=d)
-    return subprocess.run(
+    return _guard_run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -353,7 +395,7 @@ cases.append((0, run("git push origin :0914-1"), "CONTROL: a colon refspec is a 
 def run_from(cmd, payload_cwd):
     """`run`, with the tool's working directory in the payload the way the harness sends it."""
     env = dict(os.environ, CLAUDE_PROJECT_DIR=d)
-    return subprocess.run(
+    return _guard_run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}, "cwd": payload_cwd}),
         capture_output=True,
@@ -425,9 +467,7 @@ _rekey()
 cases.append((2, run(PUSH), "a corrupt committed carry file refuses"))
 _corrupt = run_err(PUSH)
 if "does not parse as JSON" not in _corrupt:
-    sys.exit(
-        "FAIL: the corrupt carry refusal does not name the parse failure: %r" % _corrupt[-400:]
-    )
+    _abort("the corrupt carry refusal does not name the parse failure: %r" % _corrupt[-400:])
 carry(keyed(K1))
 cases.append((0, run(PUSH), "CONTROL: the same red with the carry repaired is allowed again"))
 
@@ -806,7 +846,7 @@ def plant_green(where):
 
 
 def drive(where, cmd):
-    proc = subprocess.run(
+    proc = _guard_run(
         GUARD_ARGV,
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -993,7 +1033,7 @@ def drive_broken(where, cmd):
         "sys.stderr.write(ev.result(rc)[2])\n"
         "sys.exit(rc)\n"
     ) % (str(GUARD.parents[2]), str(GUARD), namespace["DEFECT"], str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -1002,8 +1042,6 @@ def drive_broken(where, cmd):
         env=dict(os.environ, CLAUDE_PROJECT_DIR=str(where)),
         check=False,
     )
-    if proc.returncode not in (0, 2):
-        raise SystemExit("broken-copy runner crashed: %s" % proc.stderr[-800:])
     return proc.returncode, proc.stderr
 
 
@@ -1606,7 +1644,7 @@ def drive_shrink_off(where, cmd):
         "ev = hookio.Event(sys.stdin.read())\n"
         "sys.exit(ns['run'](ev))\n"
     ) % (str(GUARD.parents[2]), str(GUARD), str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -1729,7 +1767,7 @@ def drive_keyed_off(where, cmd):
         "ev = hookio.Event(sys.stdin.read())\n"
         "sys.exit(ns['run'](ev))\n"
     ) % (str(GUARD.parents[2]), str(GUARD), str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -1769,7 +1807,7 @@ def drive_v2_off(where, cmd):
         "ev = hookio.Event(sys.stdin.read())\n"
         "sys.exit(ns['run'](ev))\n"
     ) % (str(GUARD.parents[2]), str(GUARD), str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -1859,7 +1897,7 @@ def drive_unjudged_off(where, cmd):
         "ev = hookio.Event(sys.stdin.read())\n"
         "sys.exit(ns['run'](ev))\n"
     ) % (str(GUARD.parents[2]), str(GUARD), str(GUARD))
-    proc = subprocess.run(
+    proc = _guard_run(
         [sys.executable, "-c", runner],
         input=json.dumps({"tool_input": {"command": cmd}}),
         capture_output=True,
@@ -3109,7 +3147,7 @@ def test_backup_refs():
         worlds[pinned] = bp.plant(root, pinned=pinned)
     for label, command, pinned, admitted in bp.CASES:
         root = worlds[pinned]
-        rc = subprocess.run(
+        rc = _guard_run(
             GUARD_ARGV,
             input=json.dumps({"tool_input": {"command": command}}),
             capture_output=True,
@@ -3156,7 +3194,7 @@ def drive_tree(project, tree, cmd, mutant=None):
             "-c",
             MUTANT_RUNNER % (str(GUARD.parents[2]), str(GUARD), GM.MUTANTS[mutant], str(GUARD)),
         ]
-    proc = subprocess.run(
+    proc = _guard_run(
         argv,
         input=json.dumps({"tool_input": {"command": cmd}, "cwd": str(tree)}),
         capture_output=True,
@@ -3165,8 +3203,6 @@ def drive_tree(project, tree, cmd, mutant=None):
         env=dict(os.environ, CLAUDE_PROJECT_DIR=str(project)),
         check=False,
     )
-    if proc.returncode not in (0, 2):
-        raise SystemExit("guard runner crashed (rc %d): %s" % (proc.returncode, proc.stderr[-800:]))
     return proc.returncode, proc.stderr
 
 
@@ -3296,7 +3332,7 @@ _WL_REBASE = importlib.util.spec_from_file_location(
     "wl_rebase", REPO / ".claude" / "hooks" / "stop" / "wl_rebase.py"
 )
 if _WL_REBASE is None or _WL_REBASE.loader is None:
-    raise SystemExit("%s: .claude/hooks/stop/wl_rebase.py is missing" % __file__)
+    _abort("%s: .claude/hooks/stop/wl_rebase.py is missing" % __file__)
 wl_rebase = importlib.util.module_from_spec(_WL_REBASE)
 # Registered before it runs: its frozen dataclass looks its own module up in sys.modules.
 sys.modules["wl_rebase"] = wl_rebase
@@ -3772,7 +3808,7 @@ def star_ruling_cases():
         doc: dict[str, Any] = {"tool_input": {"command": "git push origin %s" % branch}}
         if transcript:
             doc["transcript_path"] = transcript
-        proc = subprocess.run(
+        proc = _guard_run(
             GUARD_ARGV,
             input=json.dumps(doc),
             capture_output=True,
@@ -3887,11 +3923,16 @@ parity_cases()
 
 shutil.rmtree(d, ignore_errors=True)
 
+if not cases:
+    _abort("zero cases were collected; a green here would judge nothing")
 bad = 0
 for want, got, label in cases:
     if want != got:
         bad += 1
         print(f"  FAIL [{want}] {label} (got {got})")
+for line in CRASHED:
+    bad += 1
+    print(f"  FAIL [crash] {line}")
 print(
     f"FAILURES: {bad}  ({len(cases)} case(s), {sum(1 for w, _, _ in cases if w == 2)} block / "
     f"{sum(1 for w, _, _ in cases if w == 0)} allow / "
