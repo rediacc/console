@@ -33,6 +33,8 @@ export interface RemoteConfigEntry {
   version: number;
   lastModified: string;
   teamId?: string | null;
+  /** The config's name sealed under the store CEK (PLAN-config-modes D4), when it has one. */
+  labelSealed?: string | null;
 }
 
 /** One archived version of a config, as `GET /configs/:id/versions` lists it. */
@@ -53,6 +55,8 @@ export interface PushOptions {
   base?: RdcConfig;
   /** A restore (T16): the version whose content this push re-publishes, for the audit trail. */
   restoredFromVersion?: number;
+  /** Name the config on this push (PLAN-config-modes D6): the label is sealed and blinded under the CEK. */
+  labelName?: string;
 }
 
 /** A pull (or version read) response: the blob with the org layer removed, and its envelope. */

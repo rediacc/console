@@ -110,6 +110,20 @@ export class RemoteConfigExistsForTeamError extends Error {
 }
 
 /**
+ * The server refused a name (HTTP 409 `config_name_taken`): another config of the team holds it,
+ * and `existingConfigId` names that config.
+ */
+export class RemoteConfigNameTakenError extends Error {
+  constructor(
+    public readonly existingConfigId: string,
+    serverMessage: string
+  ) {
+    super(serverMessage);
+    this.name = 'RemoteConfigNameTakenError';
+  }
+}
+
+/**
  * The server refused a push that drops committed paths without a matching tombstone (HTTP 409
  * `precondition_failed`, T9): the push was built from a copy older than the server's, or deletes
  * a value this device never saw. Not a version conflict: replaying the same push cannot succeed,
@@ -427,6 +441,10 @@ function classifyConflict(error: ConfigServerError, configName: string): Error {
     case 'config_exists_for_team':
       return error.existingConfigId
         ? new RemoteConfigExistsForTeamError(error.existingConfigId, error.message)
+        : new RemoteVersionConflictError(error.message);
+    case 'config_name_taken':
+      return error.existingConfigId
+        ? new RemoteConfigNameTakenError(error.existingConfigId, error.message)
         : new RemoteVersionConflictError(error.message);
     default:
       return new RemoteVersionConflictError(error.message);

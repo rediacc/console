@@ -10,10 +10,12 @@
 
 import {
   type ConfigBinding,
+  configNameBlind,
   ENVELOPE_VERSION,
   type EncryptedConfigPayload,
   fromBase64,
   importAesKey,
+  sealConfigLabel,
   selectiveDecrypt,
 } from '@rediacc/shared/config-crypto';
 import { fullConfigToRdcConfig } from '@rediacc/shared/config-crypto/rotation';
@@ -68,6 +70,7 @@ export {
   isNetworkError,
   RemoteAuthError,
   RemoteConfigExistsForTeamError,
+  RemoteConfigNameTakenError,
   RemoteConfigUndecryptableError,
   RemoteEnvelopeTooOldError,
   RemotePasskeySecretMissingError,
@@ -456,8 +459,25 @@ export class RemoteConfigAdapter {
         ...(prior ? { prior } : {}),
       });
 
+      const label =
+        options.labelName === undefined
+          ? {}
+          : {
+              labelSealed: await sealConfigLabel(
+                cek,
+                {
+                  storeId: this.remote.storeId,
+                  configId: this.remote.configId,
+                  teamId: this.remote.teamId ?? null,
+                },
+                options.labelName
+              ),
+              nameBlind: await configNameBlind(cek, this.remote.teamId ?? null, options.labelName),
+            };
+
       // Push to server (server adds Layer 3)
       const body = {
+        ...label,
         teamId: this.remote.teamId,
         version: currentVersion + 1,
         encryptedBlob: encrypted.encryptedBlob,

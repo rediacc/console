@@ -20,11 +20,17 @@
  *   the LAST step).
  */
 
+import {
+  ConfigLabelError,
+  normaliseConfigName,
+  openConfigLabel,
+} from '@rediacc/shared/config-crypto';
 import { toFullConfig } from '@rediacc/shared/config-schema';
 import {
   type RemoteConfigAdapter,
   type RemoteConfigEntry,
   RemoteConfigExistsForTeamError,
+  RemoteConfigNameTakenError,
 } from '../adapters/remote-config-adapter.js';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
@@ -299,9 +305,13 @@ async function pullOrNull(adapter: RemoteConfigAdapter): Promise<Pulled | null> 
 }
 
 /** Seed a store proven empty from the local config, pulled back as round-trip proof before anything is written locally. */
-async function seed(adapter: RemoteConfigAdapter, local: RdcConfig): Promise<Pulled> {
+async function seed(
+  adapter: RemoteConfigAdapter,
+  local: RdcConfig,
+  labelName?: string
+): Promise<Pulled> {
   // The push projection sends the document minus the device-local pointers (`remote` among them); `state` seeds the store with this device's network IDs.
-  await adapter.push(local, 0); // server inserts at version 1
+  await (labelName === undefined ? adapter.push(local, 0) : adapter.push(local, 0, { labelName })); // server inserts at version 1
   const pulled = await adapter.pull();
   outputService.success(t('commands.vault.enable.seeded'));
   return pulled;
@@ -466,6 +476,44 @@ async function existingForTeam(
   return listed ?? { configId: existingId, version: 0, lastModified: '' };
 }
 
+/**
+ * The entry of this pointer's team whose opened label equals `name` once normalised (D6), with the
+ * list it came from. A label that does not open (another store or key) never matches; the
+ * comparison is local, so the server learns no name.
+ */
+async function findByName(
+  adapter: RemoteConfigAdapter,
+  remote: PendingRemoteConfig,
+  name: string
+): Promise<{ match?: RemoteConfigEntry; entries: RemoteConfigEntry[] }> {
+  let wanted: string;
+  try {
+    wanted = normaliseConfigName(name);
+  } catch (error) {
+    if (!(error instanceof ConfigLabelError)) throw error;
+    throw new ValidationError(t('commands.vault.enable.nameInvalid', { name }));
+  }
+  const entries = (await listEntries(adapter, true)) ?? [];
+  const labelled = entries.filter(
+    (e) => e.labelSealed && (e.teamId ?? null) === (remote.teamId ?? null)
+  );
+  if (labelled.length === 0) return { entries };
+  const cek = await adapter.unwrapCek();
+  for (const entry of labelled) {
+    try {
+      const opened = await openConfigLabel(
+        cek,
+        { storeId: remote.storeId, configId: entry.configId, teamId: entry.teamId ?? null },
+        entry.labelSealed ?? ''
+      );
+      if (normaliseConfigName(opened) === wanted) return { match: entry, entries };
+    } catch (error) {
+      if (!(error instanceof ConfigLabelError)) throw error;
+    }
+  }
+  return { entries };
+}
+
 /** Re-address a pointer at an existing store entry. */
 function pointerFor(pointer: RemoteConfig, entry: RemoteConfigEntry): RemoteConfig {
   // The team is exactly the entry's: a stale team from the handoff would scope the pull to a team the entry is not in.
@@ -492,7 +540,7 @@ interface Addressed {
 async function addressAndPull(
   remote: PendingRemoteConfig,
   local: RdcConfig,
-  opts: { configId?: string },
+  opts: { configId?: string; name?: string },
   buildAdapter: (p: RemoteConfig) => RemoteConfigAdapter
 ): Promise<Addressed> {
   // Fresh-store handoffs carry no configId: mint one from the local config's own id (already a stable UUID); it is seeded on an empty store, or beside listed configs only when the operator picked "create new" interactively.
@@ -503,6 +551,34 @@ async function addressAndPull(
     return { pointer, target: entry, pulled: await buildAdapter(pointer).pull(), seeded: false };
   };
 
+  const seedOrAttach = async (name?: string): Promise<Addressed> => {
+    try {
+      return { pointer: minted, pulled: await seed(mintedAdapter, local, name), seeded: true };
+    } catch (error) {
+      if (error instanceof RemoteConfigNameTakenError) {
+        throw new ValidationError(
+          t('commands.vault.enable.nameTaken', {
+            name: name ?? '',
+            id: error.existingConfigId,
+          })
+        );
+      }
+      if (!(error instanceof RemoteConfigExistsForTeamError)) throw error;
+      return attach(await existingForTeam(mintedAdapter, error.existingConfigId));
+    }
+  };
+
+  // A name decides by the store's labels (D6), unless --config-id or the handoff already named the config: attach to the match with no prompt, else create a labelled config.
+  const byName = opts.name !== undefined && !opts.configId && !remote.configId;
+  let labelName: string | undefined;
+  if (byName) {
+    const found = await findByName(mintedAdapter, remote, opts.name ?? '');
+    if (found.match) return attach(found.match);
+    // The local id already names an unlabelled entry: the plain flow below pulls it.
+    if (!found.entries.some((e) => e.configId === minted.configId)) labelName = opts.name;
+  }
+  if (labelName !== undefined) return seedOrAttach(labelName);
+
   // Attach to an existing entry of the store (an explicit --config-id, or the operator's pick) instead of creating a new one beside it.
   // An attach names an entry that exists; its 404 propagates, it is not a fresh store to seed.
   const choice = await chooseAttachTarget(mintedAdapter, remote, opts.configId);
@@ -510,15 +586,6 @@ async function addressAndPull(
 
   const pulled = await pullOrNull(mintedAdapter);
   if (pulled) return { pointer: minted, pulled, seeded: false };
-  const seedOrAttach = async (): Promise<Addressed> => {
-    try {
-      return { pointer: minted, pulled: await seed(mintedAdapter, local), seeded: true };
-    } catch (error) {
-      if (!(error instanceof RemoteConfigExistsForTeamError)) throw error;
-      return attach(await existingForTeam(mintedAdapter, error.existingConfigId));
-    }
-  };
-
   // Only the headless pointer still needs the list; `new` was already chosen against it.
   if (choice.kind === 'pointer') {
     const existing = await resolveUnaddressed(
@@ -535,7 +602,7 @@ async function addressAndPull(
 export async function finalizeEnable(
   remote: PendingRemoteConfig,
   configName: string,
-  opts: { force?: boolean; configId?: string } = {}
+  opts: { force?: boolean; configId?: string; name?: string } = {}
 ): Promise<void> {
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const local = await configFileStorage.loadDecrypted(configName);
@@ -586,7 +653,7 @@ export async function finalizeEnable(
 export async function applyHandoff(
   payload: DeviceCredentials,
   configName: string,
-  opts: { force?: boolean; configId?: string }
+  opts: { force?: boolean; configId?: string; name?: string }
 ): Promise<void> {
   const { getSecureStorage } = await import('../utils/secure-storage.js');
   const secretExisted = (await getSecureStorage().get(payload.storageKeyId)) !== null;

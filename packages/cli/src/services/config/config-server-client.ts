@@ -55,7 +55,7 @@ export class ConfigServerError extends Error {
     public readonly newServerToken?: string,
     /** A 409 `precondition_failed`: the commitment keys the server refused (blinded in envelope v3). */
     public readonly mismatchedPaths?: string[],
-    /** A 409 `config_exists_for_team`: the config the team already holds. */
+    /** A 409 `config_exists_for_team` or `config_name_taken`: the config the team already holds, or the one holding the name. */
     public readonly existingConfigId?: string
   ) {
     super(message);
@@ -79,7 +79,8 @@ function serverErrorFrom(
     ? parsed.mismatchedPaths.filter((p): p is string => typeof p === 'string')
     : undefined;
   const existingConfigId =
-    parsed.code === 'config_exists_for_team' && typeof parsed.configId === 'string'
+    (parsed.code === 'config_exists_for_team' || parsed.code === 'config_name_taken') &&
+    typeof parsed.configId === 'string'
       ? parsed.configId
       : undefined;
   return new ConfigServerError(

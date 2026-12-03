@@ -3685,6 +3685,8 @@
         "existsForTeamPrompt": "This team already holds config {{id}} and the organization allows one config per team. Attach to it?",
         "existsForTeamDeclined": "Enable aborted: this team already holds config {{id}}, and the organization allows one config per team. Nothing was changed. Re-run with --config-id {{id}} to attach to it.",
         "existsForTeamHeadless": "This team already holds config {{id}}, and the organization allows one config per team. Nothing was changed. Re-run with --config-id {{id}} to attach to it, or ask an owner or admin to allow multiple configs per team.",
+        "nameTaken": "Another config of this team already uses the name \"{{name}}\" (config {{id}}). Nothing was changed. Re-run with --config-id {{id}} to attach to it, or choose another --name.",
+        "nameInvalid": "\"{{name}}\" is not a usable config name. A name is 1 to 64 characters.",
         "seeded": "Store was empty; pushed the local config as version 1.",
         "overwriteConfirm": "Local config \"{{config}}\" has {{machines}} machine(s) and {{repos}} repository(ies) that will be replaced by the server copy (the previous file is kept at {{backupPath}}). Continue?",
         "overwriteAborted": "Enable aborted: local config \"{{config}}\" has content that differs from the server copy. Re-run with --force to replace it, or confirm in an interactive terminal.",
