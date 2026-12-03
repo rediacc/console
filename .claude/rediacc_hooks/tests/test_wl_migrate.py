@@ -286,6 +286,41 @@ def test_198b_a_refusal_for_a_later_prefix_moves_nothing_for_an_earlier_one(wl):
     )
 
 
+def test_198c_a_live_later_prefix_moves_nothing_for_an_earlier_one(wl):
+    """Review 2076d0a7.1: the pre-check reads liveness for EVERY prefix, so `<me> A B` with B LIVE leaves A where it was."""
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "firstprf", "(firstprf) work that must stay put")
+    mig_peer(wl, "livepeer1", "(livepeer1) work of a running session")
+    marker = wl.stem(".lastevent-livepeer.json")
+    marker.write_text("", encoding="utf-8")  # fresh: written this second
+    out = mig(wl, "firstprf", "livepeer1")
+    assert "REFUSED (livepeer1)" in out, "the live later prefix was not refused: %s" % out[:300]
+    assert "LIVE" in out, "the refusal does not say why: %s" % out[:300]
+    assert "migrated" not in out, "an earlier prefix moved before the refusal: %s" % out[:300]
+    assert "work that must stay put" not in wl.cli("--list", "--open", "deadbeef").out, (
+        "the earlier prefix's item was re-tagged to the session running the verb"
+    )
+    # CONTROL: the live peer stopped, the same pair moves both.
+    backdate(marker, 7200)
+    out = mig(wl, "firstprf", "livepeer1")
+    assert out.count("migrated 1 item") == 2, "CONTROL: the pair cannot migrate: %s" % out[:300]
+
+
+def test_198d_a_self_prefix_later_in_the_list_moves_nothing_for_an_earlier_one(wl):
+    """Review 2076d0a7.1: a list naming the running session's own prefix after A is refused before A moves."""
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "firstprf", "(firstprf) work that must stay put")
+    out = mig(wl, "firstprf", "deadbeef")
+    assert "REFUSED (deadbeef)" in out, "the self prefix was not refused: %s" % out[:300]
+    assert "already yours" in out, "the refusal does not say why: %s" % out[:300]
+    assert "migrated" not in out, "an earlier prefix moved before the refusal: %s" % out[:300]
+    assert "work that must stay put" not in wl.cli("--list", "--open", "deadbeef").out, (
+        "the earlier prefix's item was re-tagged to the session running the verb"
+    )
+
+
 def test_199_a_stopped_peers_work_is_reported_never_blocked_on(wl):
     wl.say("done for now")
     wl.brief_now()
