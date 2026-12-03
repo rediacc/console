@@ -51,3 +51,5 @@ arangodb.arangodb  # BLOCKER: arangodb:3.11 sits below the 3.12 line, which beca
 gradle  # BLOCKER: the mobile shell (Capacitor Android plugin line, packages/mobile box MO3) builds on Gradle 8.14 and build-tools 36; the Gradle 9 and build-tools 37 move waits for the plugin line that supports it and lands as its own change after the Android debug build and emulator run pass on the new line (expires 2027-01-31)
 
 android-build-tools  # BLOCKER: the mobile shell (Capacitor Android plugin line, packages/mobile box MO3) builds on Gradle 8.14 and build-tools 36; the Gradle 9 and build-tools 37 move waits for the plugin line that supports it and lands as its own change after the Android debug build and emulator run pass on the new line (expires 2027-01-31)
+
+percona.percona  # BLOCKER: BLOCKER: percona:9.7 moved the entrypoint to /docker-entrypoint.sh (not on PATH) and runs as uid 1001, so the template's exec docker-entrypoint.sh mysqld command exits 127 (measured 2026-12-03, docker run percona:9.7); the move needs the command and data-dir ownership reworked and an 8.0 to 8.4 to 9.x data dictionary upgrade path (expires 2027-01-17)
