@@ -75,7 +75,7 @@ const captchaKey = ciMode ? '' : siteKey;
     <p class="pc-lead">{t(`${ns}.description`)}</p>
 
     <div class="pc-grid">
-      <form class="pc-form" data-pc-form novalidate>
+      <form class="pc-form" data-pc-form>
         <label class="pc-field">
           <span>{t(`${ns}.fields.licenses`)}</span>
           <input type="number" name="floatingLicences" min="1" max="100000" step="1" value="1" required />
@@ -127,7 +127,7 @@ const captchaKey = ciMode ? '' : siteKey;
           <p class="pc-error" data-pc-error role="alert" hidden></p>
         </div>
 
-        <form class="pc-quote" data-pc-quote novalidate>
+        <form class="pc-quote" data-pc-quote>
           <h3>{t(`${ns}.quote.heading`)}</h3>
           <p class="pc-note">{t(`${ns}.quote.description`)}</p>
           <label class="pc-field">
@@ -145,13 +145,13 @@ const captchaKey = ciMode ? '' : siteKey;
           <label class="pc-check"><input type="checkbox" name="emailQuote" /> <span>{t(`${ns}.quote.consentEmail`)}</span></label>
           <label class="pc-check"><input type="checkbox" name="sharePartner" data-pc-share-partner /> <span>{t(`${ns}.quote.consentPartner`)}</span></label>
           <label class="pc-check"><input type="checkbox" name="shareContact" data-pc-share-contact disabled /> <span>{t(`${ns}.quote.consentContact`)}</span></label>
-          <div class="pc-captcha" data-pc-captcha></div>
+          <div data-pc-captcha></div>
           <div class="pc-actions">
             <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.quote.submit`)}</button>
-            <a class="pc-direct" href={ACCOUNT_PATH}>{t(`${ns}.quote.direct`)}</a>
+            <a href={ACCOUNT_PATH}>{t(`${ns}.quote.direct`)}</a>
           </div>
           <p class="pc-status" data-pc-status role="status"></p>
-          <p class="pc-download" data-pc-download hidden>
+          <p data-pc-download hidden>
             <a data-pc-pdf target="_blank" rel="noopener noreferrer">{t(`${ns}.quote.download`)}</a>
           </p>
         </form>

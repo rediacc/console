@@ -157,8 +157,10 @@ function inferCompanySize(servers: number): CompanySize {
  */
 export function rediaccAnnualLicenseUsd(servers: number): number {
   let edition: 'PROFESSIONAL' | 'BUSINESS' | 'ENTERPRISE' = 'ENTERPRISE';
-  if (servers <= (PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? Infinity)) edition = 'PROFESSIONAL';
-  else if (servers <= (PLAN_FLOATING_LICENCES.BUSINESS.max ?? Infinity)) edition = 'BUSINESS';
+  if (servers <= (PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? Number.POSITIVE_INFINITY))
+    edition = 'PROFESSIONAL';
+  else if (servers <= (PLAN_FLOATING_LICENCES.BUSINESS.max ?? Number.POSITIVE_INFINITY))
+    edition = 'BUSINESS';
   return (servers * PLAN_PRICING[edition].annualPriceCents) / 100;
 }
 

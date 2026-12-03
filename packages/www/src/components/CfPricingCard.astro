@@ -94,11 +94,11 @@ const formatPrice = (amount: number) => priceFormatter.format(amount);
           <span class="cf-price" data-monthly={formatPrice(plan.monthly)} data-annual={formatPrice(plan.annual)} data-base-monthly={plan.monthly} data-base-annual={plan.annual}>{formatPrice(plan.monthly)}</span>
           <span class="cf-price-period" data-monthly="/mo" data-annual="/yr">/mo</span>
         </div>
-        {perLicense && <div class="cf-price-subtitle cf-per-license">{perLicense}</div>}
+        {perLicense && <div class="cf-price-subtitle">{perLicense}</div>}
         <div class="cf-price-subtitle cf-annual-note" data-monthly={`or ${formatPrice(plan.annual)}/yr`} data-annual={`or ${formatPrice(plan.monthly)}/mo`}>
           or {formatPrice(plan.annual)}/yr
         </div>
-        {eligibleNote && <a class="cf-price-subtitle cf-eligible-note" href="#quote">{eligibleNote}</a>}
+        {eligibleNote && <a class="cf-price-subtitle" href="#quote">{eligibleNote}</a>}
       </>
     )}
   </div>

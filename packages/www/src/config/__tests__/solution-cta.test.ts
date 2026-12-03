@@ -14,7 +14,8 @@ const read = (rel: string): string =>
   readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
 type Content = { bottomCta?: { primaryCta?: string } };
-const solutionContent = (en as any).pages.solutionPages as Record<string, Content>;
+const solutionContent = (en as unknown as { pages: { solutionPages: unknown } }).pages
+  .solutionPages as Record<string, Content>;
 
 const trialPages = Object.entries(SOLUTION_PAGES).filter(([, config]) => {
   const primary = solutionContent[config.contentKey]?.bottomCta?.primaryCta ?? '';
@@ -45,7 +46,10 @@ describe('solution bottom CTA', () => {
   );
 
   it('has a shared secondary label in English', () => {
-    expect((en as any).solutions.bottomCta.secondary).toBe('Talk to us');
+    expect(
+      (en as unknown as { solutions: { bottomCta: { secondary: string } } }).solutions.bottomCta
+        .secondary
+    ).toBe('Talk to us');
   });
 
   it('hands the page primary to SPBottomCta from solutionBottomCtaHrefs', () => {

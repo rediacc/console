@@ -1814,119 +1814,6 @@ button.sp-illustration-trigger:focus-visible {
   color: var(--color-text-tertiary);
 }
 
-/* ========== SOCIAL PROOF ========== */
-.sp-social-proof {
-  background: var(--sp-bg-light);
-  padding: 96px 48px;
-}
-.sp-social-proof-inner {
-  max-width: var(--sp-content-max);
-  margin: 0 auto;
-  text-align: center;
-}
-.sp-quote-mark {
-  font-size: var(--font-size-4xl);
-  color: var(--sp-brand-primary);
-  line-height: 1;
-  margin-bottom: 16px;
-  opacity: 0.4;
-}
-.sp-quote-text {
-  font-size: var(--font-size-xl);
-  font-weight: 400;
-  color: var(--sp-text-primary);
-  line-height: 1.5;
-  font-style: italic;
-  margin-bottom: 24px;
-}
-.sp-quote-attribution {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-.sp-quote-photo {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-full);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-.sp-quote-author {
-  font-size: var(--font-size-base);
-  color: var(--sp-text-body);
-  font-weight: 500;
-  font-style: normal;
-}
-.sp-quote-title {
-  font-weight: 400;
-}
-.sp-quote-author span {
-  color: var(--sp-text-muted-light);
-  font-weight: 400;
-}
-.sp-impact-card {
-  max-width: 460px;
-  margin: 40px auto 0;
-  background: var(--sp-bg-white);
-  border: 1px solid var(--sp-border-light);
-  border-radius: var(--radius-md);
-  padding: 32px 36px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  justify-content: center;
-}
-.sp-impact-metric {
-  text-align: center;
-}
-.sp-impact-label {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
-.sp-impact-before .sp-impact-label {
-  color: var(--color-error);
-}
-.sp-impact-after .sp-impact-label {
-  color: var(--sp-brand-primary);
-}
-.sp-impact-before .sp-impact-value {
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  color: var(--color-error);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.1;
-}
-.sp-impact-after .sp-impact-value {
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  color: var(--sp-brand-primary);
-  letter-spacing: var(--tracking-tight);
-  line-height: 1.1;
-}
-.sp-impact-arrow {
-  font-size: var(--font-size-xl);
-  color: var(--sp-text-muted-light);
-  flex-shrink: 0;
-}
-.sp-impact-improvement {
-  text-align: center;
-  padding-top: 16px;
-  margin-top: 16px;
-  border-top: 1px solid var(--sp-border-light);
-}
-.sp-impact-improvement span {
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--sp-brand-primary);
-  background: var(--sp-brand-light);
-  padding: 4px 14px;
-  border-radius: var(--radius-full);
-}
-
 /* ========== BOTTOM CTA ==========
    The SECOND emphasis band, and THE SEAM DECISION lives here.
 
@@ -2108,7 +1995,6 @@ button.sp-illustration-trigger:focus-visible {
   .sp-tech-detail,
   .sp-benefits,
   .sp-comparison-section,
-  .sp-social-proof,
   .sp-bottom-cta {
     padding: 64px 24px;
   }
@@ -2200,10 +2086,6 @@ button.sp-illustration-trigger:focus-visible {
     /* The header cell sits above both its own column and the scrolling row, so
        it needs to win against the sticky body cells as well. */
     z-index: 2;
-  }
-  .sp-impact-card {
-    flex-direction: column;
-    gap: 16px;
   }
 }
 

@@ -96,8 +96,14 @@ interface Finding {
  * that never happens in production. NARROW ON PURPOSE: only a 404, and only under those two
  * roots. Any other console error, and any other 404, still fails. The selftest below plants
  * a non-media 404 to prove that is true.
+ *
+ * The same holds for the two endpoints a static `dist/` server cannot answer: Cloudflare's
+ * `/cdn-cgi/trace` (the pricing page's VAT toggle reads the visitor's country from it) and
+ * the account server's `/account/api/` (the pricing calculator estimates on load). Both exist
+ * only at the edge, in front of the same pages, so a 404 for them here says nothing about
+ * what a visitor sees.
  */
-const ABSENT_BY_DESIGN = /\/assets\/(videos|tutorials)\//;
+const ABSENT_BY_DESIGN = /\/assets\/(videos|tutorials)\/|\/cdn-cgi\/trace$|\/account\/api\//;
 
 /** The console text Chromium emits for a failed subresource. It carries no URL. */
 const GENERIC_RESOURCE_ERROR = /Failed to load resource/i;
@@ -239,6 +245,19 @@ async function main(): Promise<void> {
     }
 
     if (selftest) {
+      const scopeOk =
+        isAbsentByDesign('http://x/cdn-cgi/trace') &&
+        isAbsentByDesign('http://x/account/api/v1/pricing/estimate') &&
+        !isAbsentByDesign('http://x/assets/app.js') &&
+        !isAbsentByDesign('http://x/en/cdn-cgi/trace/other.js');
+      console.log(
+        `  ${scopeOk ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m'}  CONTROL: only edge-only endpoints and absent media are excused, an ordinary asset 404 is not`
+      );
+      if (!scopeOk) {
+        await browser.close();
+        await close();
+        process.exit(1);
+      }
       // CONTROLS for the language-menu wait. (a) options that render 700ms after the click must be SEEN; (b) a menu that truly has no options must still be REPORTED as fewer than two.
       const late = await browser.newPage();
       await late.setContent(
