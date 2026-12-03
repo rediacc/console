@@ -6,6 +6,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const confirm = vi.hoisted(() => vi.fn().mockResolvedValue(false));
+vi.mock('../../utils/prompt.js', () => ({ askConfirm: confirm }));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -129,6 +131,21 @@ describe('plan redeem', () => {
     } finally {
       Object.defineProperty(process.stdin, 'isTTY', { value: tty, configurable: true });
     }
+    expect(redeemCalls()).toHaveLength(0);
+  });
+
+  it('shows the terms before asking for the confirmation under a non-table format', async () => {
+    serve();
+    setOutputFormat('json');
+    const tty = process.stdin.isTTY;
+    Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
+    try {
+      await executeSubscriptionRedeem('SPRING-26', {});
+    } finally {
+      Object.defineProperty(process.stdin, 'isTTY', { value: tty, configurable: true });
+    }
+    expect(infos.join('\n')).toContain('Applies for as long as the account stays active.');
+    expect(confirm).toHaveBeenCalledTimes(1);
     expect(redeemCalls()).toHaveLength(0);
   });
 

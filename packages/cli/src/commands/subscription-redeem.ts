@@ -150,7 +150,7 @@ async function assertCanRedeem(codeArg: string): Promise<string> {
   return code;
 }
 
-/** A paused or ended campaign is refused after its terms were shown; the rest waits for the confirmation. */
+/** A paused or ended campaign is refused before the confirmation (its terms were shown for a table or a prompt); the rest waits for the confirmation. */
 function assertActive(preview: CampaignPreview): void {
   if (preview.status === 'active') return;
   throw new ValidationError(
@@ -182,7 +182,8 @@ export async function executeSubscriptionRedeem(
     { noAuth: true }
   );
   const format = getOutputFormat();
-  if (format === 'table') printTerms(preview);
+  // The terms are shown for a table, and for any other format when a prompt follows: a confirmation asked over no terms confirms nothing.
+  if (format === 'table' || !options.yes) printTerms(preview);
   assertActive(preview);
   if (!(await termsAccepted(preview, options))) return;
 
