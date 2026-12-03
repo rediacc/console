@@ -3141,7 +3141,7 @@ def argv_land(words):
 
 
 def land_running(root, proc="/proc"):
-    """True when a live process of THIS checkout lands leases (`argv_land`). The unlanded-lease block orders the very landing that is already running, and a second `land` beside it would race its cherry-picks (worklist #4dba6a8d): the lease waits for the run, reported, not blocked. A process of another checkout, or an unreadable /proc, reads False."""
+    """True when a live process of THIS checkout lands leases (`argv_land`). The unlanded-lease block orders the very landing that is already running, and a second `land` beside it would race its cherry-picks (worklist #4dba6a8d): every unlanded lease of the checkout waits for the run, including leases it does not touch (review 6f45ac78.1: the hold is per checkout by design, and N_WORKTREE_LANDING says the run may land some or none of them), reported, not blocked. A process of another checkout, or an unreadable /proc, reads False."""
     try:
         pids = [d.name for d in pathlib.Path(proc).iterdir() if d.name.isdigit()]
     except OSError:
