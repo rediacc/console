@@ -47,7 +47,7 @@
  *
  * ---- gate ----
  * step: Destructive account migrations declare a prerequisite or a reason
- * needs: node, python, submodules
+ * needs: node, submodules
  * lane: quality-account
  * selftest: true
  * ---- end gate ----

@@ -794,6 +794,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0,
     seconds: 1.4,
   },
+  'check:ci-destructive-migrations': {
+    tracedAt: '2026-12-03T11:26Z',
+    tree: '2152dfb02035d47fc2e5f636c5ba2809299851fb',
+    verdict: 'paths',
+    reads: 41,
+    listed: 9,
+    coveragePct: 0.2,
+    seconds: 0.8,
+  },
   'check:ci-detect-wasm': {
     tracedAt: '2026-11-28T13:49Z',
     tree: '25ee2d233cd9fe0928e390ad05bc739e09800a89',
