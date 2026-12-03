@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getCommand } from '../index.js';
-import { MASKED, maskParams } from '../mask.js';
+import { isSensitiveParam, MASKED, maskParams } from '../mask.js';
 import type { ContractCommand } from '../types.js';
 
 const ENTRY = {
@@ -27,11 +27,37 @@ describe('maskParams', () => {
     });
   });
 
-  it('masks a positional by its name alone: a sensitive name is masked, an innocuous one keeps its value', () => {
+  it('keeps a known non-sensitive positional and masks an unknown sensitive-looking name (control)', () => {
     expect(maskParams(ENTRY, { password: 'x', ref: 'web:prod' })).toEqual({
       password: MASKED,
       ref: 'web:prod',
     });
+  });
+
+  it('masks a positional the contract declares sensitive, even under the innocuous name `ref`', () => {
+    const declared = {
+      options: [],
+      positionals: [{ name: 'ref', sensitive: true }],
+    } as unknown as ContractCommand;
+    expect(maskParams(declared, { ref: 'tok-123' })).toEqual({ ref: MASKED });
+    expect(isSensitiveParam(declared, 'ref')).toBe(true);
+  });
+
+  it('still masks an undeclared positional whose name looks sensitive (the name rule is the fallback)', () => {
+    const undeclared = {
+      options: [],
+      positionals: [{ name: 'token' }, { name: 'ref' }],
+    } as unknown as ContractCommand;
+    expect(maskParams(undeclared, { token: 't', ref: 'web' })).toEqual({
+      token: MASKED,
+      ref: 'web',
+    });
+  });
+
+  it('masks the code of `plan redeem` from the bundled contract, which declares it sensitive', () => {
+    const entry = getCommand('plan redeem');
+    expect(entry?.positionals.find((p) => p.name === 'code')?.sensitive).toBe(true);
+    expect(maskParams(entry, { code: 'CAMPAIGN-1' })).toEqual({ code: MASKED });
   });
 
   it('masks a sensitive key when no contract entry exists', () => {

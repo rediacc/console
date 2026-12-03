@@ -217,6 +217,12 @@ export interface ContractPositional {
   descriptionKey: string | null;
   /** English description, always present (may be empty). */
   label: string;
+  /**
+   * The value is a secret (a token, a password, a key), declared in the command source with
+   * `sensitiveArgument` (packages/cli/src/commands/sensitive-argument.ts). `maskParams` masks it
+   * by contract whatever its name. Absent means the name rule alone decides.
+   */
+  sensitive?: boolean;
 }
 
 export interface ContractOption {

@@ -113,6 +113,7 @@ export const ContractPositionalSchema = z.object({
   variadic: z.boolean(),
   descriptionKey: z.string().nullable(),
   label: z.string(),
+  sensitive: z.boolean().optional(),
 });
 
 export const ContractOptionSchema = z.object({

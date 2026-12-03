@@ -43,6 +43,7 @@ import {
 } from '../../shared/src/cli-contract/validation.js';
 import { isMcpLayerErrorCode } from '../../shared/src/mcp/errors.js';
 import { cli } from '../src/cli.js';
+import { isSensitiveArgument } from '../src/commands/sensitive-argument.js';
 import {
   COMMAND_EXAMPLES,
   COMMAND_KEYWORDS,
@@ -369,14 +370,24 @@ const commands: ContractCommand[] = walked.map((w) => {
     .filter((o) => !GLOBAL_OPTION_LONGS.has(o.long ?? ''))
     .map((o) => toContractOption(o, resolver, w.pathKey));
 
-  const positionals: ContractPositional[] = w.positionals.map((p) => ({
-    name: p.name,
-    kind: classifyPositional(w.pathKey, domain, p.name),
-    required: p.required,
-    variadic: p.variadic,
-    descriptionKey: p.descriptionKey,
-    label: p.label,
-  }));
+  // `sensitive` comes from the command source's own declaration (sensitiveArgument), read off the live Argument, so a secret positional is masked by contract whatever its name (D11).
+  const positionals: ContractPositional[] = w.positionals.map((p, i) => {
+    const declared = liveCommand.registeredArguments[i];
+    if (declared?.name() !== p.name) {
+      throw new Error(
+        `${w.pathKey}: positional ${i} is "${p.name}" in the walk, "${declared?.name()}" live`
+      );
+    }
+    return {
+      name: p.name,
+      kind: classifyPositional(w.pathKey, domain, p.name),
+      required: p.required,
+      variadic: p.variadic,
+      descriptionKey: p.descriptionKey,
+      label: p.label,
+      ...(isSensitiveArgument(declared) ? { sensitive: true } : {}),
+    };
+  });
 
   const examples = buildCommandExamples(w.pathKey, options, positionals);
   const keywords = buildCommandKeywords(w.pathKey);

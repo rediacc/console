@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '81165165679683a4';
+export const CLI_CONTRACT_VERSION = '297430c64019a862';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "81165165679683a4",
+  "version": "297430c64019a862",
   "languages": [
     "ar",
     "de",
@@ -10593,7 +10593,8 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.plan.redeem.argCode",
-          "label": "The campaign code"
+          "label": "The campaign code",
+          "sensitive": true
         }
       ],
       "hasSubcommands": false,

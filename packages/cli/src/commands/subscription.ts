@@ -28,6 +28,7 @@ import { promptRegionSelection } from '../utils/region-prompt.js';
 import { withSpinner } from '../utils/spinner.js';
 import { readStdinValue } from '../utils/stdin.js';
 import { executeAuthStatus } from './auth-status.js';
+import { sensitiveArgument } from './sensitive-argument.js';
 import {
   executeMachineStatus,
   executeSubscriptionRefresh,
@@ -479,7 +480,7 @@ export function registerPlanCommands(program: Command): void {
     .command('redeem')
     .summary(t('commands.plan.redeem.descriptionShort'))
     .description(t('commands.plan.redeem.description'))
-    .argument('<code>', t('commands.plan.redeem.argCode'))
+    .addArgument(sensitiveArgument('<code>', t('commands.plan.redeem.argCode')))
     .action(async (code: string, options) => {
       try {
         await executeSubscriptionRedeem(code, options);
