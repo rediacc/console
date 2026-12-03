@@ -13,6 +13,8 @@ THE DEFECT IS PROVEN HERE TOO. The guard's declared `DEFECT` is planted in-proce
 
 ISOLATION (W12 of the lease plan). An overlap from a spawn the harness isolates is a stderr note naming the witness; every other refusal stands. The value is read from the guard's `ISOLATED_SPAWN`: this file's event rows sit beside that word's verb on a pre-bash arm that refuses a dirty script naming both. i0 pins the value against /writers-now.
 
+THE BOX RULE (rule 8, PLAN-box-lease-binding D5, BB8). `BOX_CASES` run in-process with a fake `wl_boxaudit.bindings` in `sys.modules`, so the binding states are fixed facts rather than a git world; `BOX_RULE_DEFECT` removes the reader and the in-flight refusal must turn into an admission.
+
 SAME-MESSAGE SPAWNS (W13, #105d59a7). `SEQUENCES` drives several spawns against one world with nothing between them, so only the claim file can carry a sibling. `CLAIM_READ_DEFECT` removes the read and the 2026-11-04 shape must stop being refused.
 """
 
@@ -30,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 import typing
 
 import _hookpath
@@ -1072,6 +1075,118 @@ CLAIM_READ_DEFECT = ("pending = X.unconsumed(claims, metas, session_id)", "pendi
 LOCK_BUDGET_PLANT = ("LOCK_WAIT_S = 30", "LOCK_WAIT_S = 0.2")
 
 
+# Rule 8's reader, planted away: the guard must then admit the brief naming an in-flight box.
+BOX_RULE_DEFECT = (
+    "box_read = None if runner else X.box_reader(root)",
+    "box_read = None",
+)
+
+# The binding states the fake `wl_boxaudit.bindings` answers, keyed as the plan's D1 names them: (plan rel, sig) -> row.
+BOUND_ROWS = {
+    ("agent/plans/PLAN-p.md", "aaaa1111"): {
+        "state": "IN-FLIGHT",
+        "lease": "cafe0000-9",
+        "commits": 1,
+    },
+    ("agent/plans/PLAN-p.md", "bbbb2222"): {
+        "state": "LANDED-AWAITING-TICK",
+        "landed": ["fedcba9876543210fedc"],
+    },
+    ("agent/plans/PLAN-p.md", "cccc3333"): {"state": "JUDGED-PARTIAL", "owed": "code"},
+}
+
+
+def _bound(_root):
+    return BOUND_ROWS
+
+
+def _unreadable(_root):
+    raise OSError("lease store unreadable")
+
+
+def fake_boxaudit(read):
+    mod = types.ModuleType("wl_boxaudit")
+    mod.bindings = read
+    return mod
+
+
+# (name, bindings reader, payload, expected rc, stderr needles, "guard" or "defect")
+BOX_CASES = [
+    (
+        "k1 a writer brief naming a box in an unlanded lease is refused with the land command",
+        _bound,
+        payload("Plan: PLAN-p.md\nserve PLAN-p.md#aaaa1111"),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight", "./run.sh worktree land cafe0000-9 --all --me <me>"],
+        "guard",
+    ),
+    (
+        "k1c CONTROL: the rule off admits the same brief",
+        _bound,
+        payload("Plan: PLAN-p.md\nserve PLAN-p.md#aaaa1111"),
+        0,
+        [],
+        "defect",
+    ),
+    (
+        "k2 a planless brief naming a landed unticked box is refused with the judge command",
+        _bound,
+        payload("serve PLAN-p.md [bbbb2222]\nOwns: a/x.py"),
+        2,
+        ["--box-judge <me> agent/plans/PLAN-p.md bbbb2222 --write", "fedcba987654"],
+        "guard",
+    ),
+    (
+        "k2b an isolated spawn naming the landed box is refused too",
+        _bound,
+        payload("Plan: PLAN-p.md\nPlan-Box: PLAN-p.md#bbbb2222 clauses=all", isolation=ISOLATED),
+        2,
+        ["landed, awaiting tick"],
+        "guard",
+    ),
+    (
+        "k3 a brief naming only the plan is admitted with the bound boxes noted",
+        _bound,
+        payload("Plan: PLAN-p.md"),
+        0,
+        ["names its plan but no box", "PLAN-p.md#aaaa1111 IN-FLIGHT"],
+        "guard",
+    ),
+    (
+        "k4 a read-only spawn naming the in-flight box is admitted",
+        _bound,
+        payload("Plan: PLAN-p.md\nread PLAN-p.md#aaaa1111", kind="Explore"),
+        0,
+        [],
+        "guard",
+    ),
+    (
+        "k5 a JUDGED-PARTIAL box is admitted",
+        _bound,
+        payload("Plan: PLAN-p.md\nserve PLAN-p.md#cccc3333"),
+        0,
+        [],
+        "guard",
+    ),
+    (
+        "k6 a reader that raises admits, with a stderr line naming the error",
+        _unreadable,
+        payload("Plan: PLAN-p.md\nserve PLAN-p.md#aaaa1111"),
+        0,
+        ["box bindings could not be read (OSError: lease store unreadable)"],
+        "guard",
+    ),
+    (
+        "k7 a runner briefed Owns: none naming the in-flight box is admitted",
+        _bound,
+        payload("Plan: PLAN-p.md\nrecord PLAN-p.md#aaaa1111\n" + RUNNER_OWNS),
+        0,
+        [],
+        "guard",
+    ),
+]
+
+
 _outside_defect = _edit_suite.outside_defect
 
 
@@ -1280,6 +1395,33 @@ def main():
                 "ok" if ok else "*** FAIL *** %d %r" % (rc, err),
             )
         )
+
+    # ---- rule 8, the box rule (PLAN-box-lease-binding D5, BB8), in-process on a fake `wl_boxaudit` ----
+    old, new = BOX_RULE_DEFECT
+    if old not in SOURCE:
+        print("*** FAIL *** BOX_RULE_DEFECT no longer applies to the guard: %r" % old)
+        fails += 1
+    else:
+        for name, read, doc, want, needles, source in BOX_CASES:
+            saved_mod = sys.modules.get("wl_boxaudit")
+            sys.modules["wl_boxaudit"] = fake_boxaudit(read)
+            try:
+                answers = in_process(
+                    SOURCE if source == "guard" else SOURCE.replace(old, new),
+                    {"plans": {"p": PAR_A, "q": PAR_C}},
+                    [doc],
+                )
+            finally:
+                if saved_mod is None:
+                    sys.modules.pop("wl_boxaudit", None)
+                else:
+                    sys.modules["wl_boxaudit"] = saved_mod
+            rc, err = answers[0]
+            ok = rc == want and all(n in err for n in needles)
+            fails += not ok
+            print("%-72s want=%d got=%d %s" % (name, want, rc, "ok" if ok else "*** FAIL ***"))
+            if not ok:
+                print("    stderr: %s" % err.strip()[:600])
 
     print()
     if refused in (0, len(CASES)):

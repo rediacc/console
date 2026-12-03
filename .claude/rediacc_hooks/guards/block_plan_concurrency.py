@@ -19,19 +19,29 @@ THE DECISION, for an Agent or Task call (the rules are `wl_planconc.spawn_verdic
 
   7. a spawn briefed `Handover: #<id>` with no `Plan:` line is ADMITTED past every file rule (an exclusive plan's mutex is over its files) and still recorded as a claim, with a stderr note, when that id is a handover in the store answered `lease:<lease>` and that lease's record says it was cut with `--tree landing` (agent/plans/PLAN-simple-two-tree-loop.md D5, box B7): the writer works in a tree cut from the landing branch, which no live plan of the development checkout shares. Any other `Handover:` brief (an unknown id, an answer naming no lease, a development-cut lease, or a `Plan:` line beside it) is judged by the rules above, and the note says why the handover did not admit it.
 
+  8. DENY (`box-bound`) a writer spawn whose brief names a box, as `PLAN-x.md#<sig8>` or `PLAN-x.md [<sig8>]`, that
+     `wl_boxaudit.bindings` reads `IN-FLIGHT` (an unlanded lease commit names it, or a live, dirty or held lease declares
+     it) or `LANDED-AWAITING-TICK` (a landed trailer commit names it and no investigation row has read it since), with
+     `./run.sh worktree land <id> --all --me <me>` or `worklist.py --box-judge <me> <plan> <sig> --write` in the refusal
+     (agent/plans/PLAN-box-lease-binding.md D5, box BB8). The rule runs before the file rules, isolated or not, and no
+     handover waives it. A `JUDGED-PARTIAL` box and an unbound one are admitted; a brief naming only a plan is admitted
+     with a stderr note listing that plan's bound boxes; a runner briefed `Owns: none -- <reason>` is never judged on it.
+     The states are read once per spawn (`wl_planconc.box_reader`), before the claim lock.
+
 NO WRITER LIMIT (operator ruling #3ca908ee, 2026-11-23; agent/plans/PLAN-unlimited-writers.md): any number of writers may run, so no count refuses a spawn here; only the file rules above do.
 
 SAME-MESSAGE SPAWNS (#105d59a7, the lease plan's W13). A sibling started by the same message has no meta and no Stop event yet, so the roster cannot list it: on 2026-11-04 three writers passed this guard with real Owns overlaps. Each admitted writer spawn therefore appends a claim (`wl_planconc.claim_gate`), and L above includes the unexpired claims of every session whose agent has not appeared. Read, decide and append sit inside one flock, so two racing spawns cannot both miss each other's claim. As the last guard of the chain that can REFUSE, nothing behind it can refuse a spawn it claimed: the one guard behind it, `warn_writer_brief` (ORDER 4, PLAN-experience-feedback P1/P4), never exits 2, and its own suite asserts rc 0 on every case.
 
 THE X FIELDS ARE MANDATORY (PLAN-plan-priority-concurrency.md T11): a missing Owns fails closed as `**` and a spawn for such a plan is refused.
 
-FAILS OPEN, LOUDLY, when it cannot see: a module that will not import, a store that will not fold, a writer estimate that is blind with no cross-session lease or claim visible either, or a claim file that cannot be locked or read (judged then without its siblings). The Stop hook's roster recounts from the authoritative event (PLAN-plan-priority-concurrency T8, `roster-concurrency`).
+FAILS OPEN, LOUDLY, when it cannot see: a module that will not import, a store that will not fold, a writer estimate that is blind with no cross-session lease or claim visible either, a claim file that cannot be locked or read (judged then without its siblings), or binding states that cannot be read (rule 8: the spawn is judged by the other rules, and the stderr line names the error). The Stop hook's roster recounts from the authoritative event (PLAN-plan-priority-concurrency T8, `roster-concurrency`).
 
 NO ENVIRONMENT READ. This file is a sealed module in `.ci/policy/worklist-env-registry.json`. The payload's own `cwd` and `session_id` locate the session.
 
 ITS EVIDENCE. `OWN_SUITE = True`, so `.claude/rediacc_hooks/guards/test-block_plan_concurrency.py` drives it through the dispatcher in both directions against fixture trees and stores; `.claude/hooks/stop/test-plandeps.py` covers `spawn_verdict` and the overlap engine it calls.
 """
 
+import contextlib
 import os
 import pathlib
 import re
@@ -88,7 +98,16 @@ HEAD = {
     "overlap": "BLOCKED: this %r writer would edit files a live plan already owns.",
     "no-owns": "BLOCKED: this %r writer serves a plan that declares no Owns, which fails closed.",
     "owns-none": "BLOCKED: this %r writer serves a plan that declares it edits nothing.",
+    "box-bound": "BLOCKED: this %r writer names a box whose work already sits in a lease or on the branch.",
 }
+
+BOX_EXITS = """
+Do one of these:
+  - land the lease, or judge the landed box, with the command above; a `JUDGED-PARTIAL`
+    remainder is then free for any writer
+  - brief the writer on another box
+  - dispatch read-only work as subagent_type Plan or Explore
+"""
 
 # A spawn's `Owns:` line that did not parse: it was judged as declaring nothing, and the reader is told why.
 OWNS_UNREAD = (
@@ -196,7 +215,8 @@ def run(event):
         owns_problem = X.owns_line_problem(text) if declared is None else None
         # A brief `Owns: none -- <reason>` (the grammar refuses a bare `none`, which reads as None above) is a runner: it holds no plan, as `live_plans` already treats such an agent once it is live, so it serves none here and claims nothing (#79b7e92e).
         runner = declared == ()
-        names_work = bool(X.spawn_plans(text) or LH.item_refs(text))
+        named = X.brief_boxes(text)
+        names_work = bool(X.spawn_plans(text) or LH.item_refs(text) or named)
         # THE CHEAP PATH: a spawn that names no plan, no item and no Owns can only be refused by a live mutex, and there is none anywhere unless some plan declares one. Reading ~40 plan heads costs milliseconds; a full fold costs ~0.5 s.
         cheap = not names_work and declared is None and not X.exclusive_plans(root)
         serving: set[str] = set()
@@ -210,6 +230,11 @@ def run(event):
                 by_id = {r["id"]: r for r in fold.items if isinstance(r, dict) and r.get("id")}
                 serving = set() if runner else X.spawn_plans(text, by_id)
                 live = X.live_plans(cwd, session_id, fold)
+        # RULE 8: the binding states, read once and before the claim lock; a read that raises is kept and fails open inside `box_verdict`.
+        box_read = None if runner else X.box_reader(root)
+        if box_read is not None and (named or serving):
+            with contextlib.suppress(Exception):
+                box_read()
         claims_path = C.worklist_for(C.project_start({"cwd": cwd})).with_suffix(X.CLAIMS_SUFFIX)
     except Exception as exc:
         event.warn_raw(
@@ -229,6 +254,10 @@ def run(event):
         # Blind with no claim either: nothing to judge against, as the failing-open line below says.
         if cheap or (live is None and not pending):
             verdict = X.Verdict(True, "unjudged")
+            if box_read is not None:
+                boxed = X.box_verdict(named, serving, box_read)
+                if not boxed.allow or boxed.note:
+                    verdict = boxed
         else:
             verdict = X.spawn_verdict(
                 serving,
@@ -237,6 +266,8 @@ def run(event):
                 declared,
                 root=root,
                 isolated=isolated,
+                boxes=named,
+                bindings=box_read,
             )
         if not verdict.allow and admitted_lease and verdict.kind in HANDOVER_WAIVED_KINDS:
             # Rule 7: a landing-cut tree shares no file with a plan of this checkout, so the FILE rules (an exclusive plan's mutex, an Owns overlap) do not refuse it; the claim row is still appended. Any other refusal (a brief that also serves a plan through an item ref, a missing Owns on such a plan) is not a file rule and stands.
@@ -269,6 +300,8 @@ def run(event):
         )
     if verdict.kind in ("mutex", "mutex-own"):
         return _refuse(event, verdict, kind, MUTEX_EXITS)
+    if verdict.kind == "box-bound":
+        return _refuse(event, verdict, kind, BOX_EXITS)
     if not verdict.allow:
         return _refuse(event, verdict, kind, OVERLAP_EXITS)
     if cheap:

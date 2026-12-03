@@ -16,8 +16,11 @@ FIVE THINGS, each a pure function over parsed headers plus one reader of the liv
                                   priority, then AI priority, then age.
   claim_gate / with_claims        the spawns admitted but not yet on disk as agents: read, decide and append under one
                                   lock, so siblings of one message see each other (#105d59a7).
+  brief_boxes / box_verdict       agent/plans/PLAN-box-lease-binding.md D5: a writer brief naming a box that is IN-FLIGHT in
+                                  a lease or LANDED-AWAITING-TICK is refused with the land or judge command; the states
+                                  come from `wl_boxaudit.bindings`, imported inside `box_reader` only.
 
-SEALED. Reads no environment variable and imports only the standard library and `wl_plandeps` at import time; `wl_roster`, `wl_leasehelp` and `wl_core` are imported inside `live_plans`, the one function that reads the live world. `.ci/policy/worklist-env-registry.json` lists this file under `sealed_modules`, so an environment read added here is CI red: a knob that retuned what counts as an overlap would be an escape hatch by another name.
+SEALED. Reads no environment variable and imports only the standard library and `wl_plandeps` at import time; `wl_roster`, `wl_leasehelp` and `wl_core` are imported inside `live_plans`, and `wl_boxaudit` inside `box_reader`, the two functions that read the live world. `.ci/policy/worklist-env-registry.json` lists this file under `sealed_modules`, so an environment read added here is CI red: a knob that retuned what counts as an overlap would be an escape hatch by another name.
 """
 
 from __future__ import annotations
@@ -60,6 +63,12 @@ PLAN_LINE_RE = re.compile(r"^Plan:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE)
 PLAN_NONE_RE = re.compile(r"^none\b", re.IGNORECASE)
 PROMPT_OWNS_RE = re.compile(r"^Owns:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE)
 BASENAME_RE = re.compile(r"^(?:.*/)?(PLAN-[A-Za-z0-9._-]+\.md)$")
+# A box a brief names: `PLAN-x.md#<sig8>` (the `Plan-Box:` trailer form) or `PLAN-x.md [<sig8>]` (the item-link form, `wl_plandeps.LINK_RE`).
+BOX_REF_RE = re.compile(r"(PLAN-[A-Za-z0-9._-]+\.md)(?:#| \[)([0-9a-f]{8})(?![0-9a-z])")
+# The binding states that refuse a writer spawn naming the box (PLAN-box-lease-binding D5); `JUDGED-PARTIAL` and none admit it.
+IN_FLIGHT = "IN-FLIGHT"
+LANDED_AWAITING_TICK = "LANDED-AWAITING-TICK"
+BOUND_STATES = (IN_FLIGHT, LANDED_AWAITING_TICK)
 
 
 # ---------------------------------------------------------------- globs: normalisation
@@ -555,6 +564,125 @@ def owns_line_problem(text: str) -> str | None:
     return None
 
 
+# ---------------------------------------------------------------- the boxes a brief names, and their binding states
+
+
+def brief_boxes(text: str) -> set[tuple[str, str]]:
+    """{(plan basename, sig8)} of every box the brief names as `PLAN-x.md#<sig8>` or `PLAN-x.md [<sig8>]` (PLAN-box-lease-binding D5)."""
+    return {(m.group(1), m.group(2)) for m in BOX_REF_RE.finditer(str(text or ""))}
+
+
+def _field(row, *names):
+    """The first non-empty of `names` on a binding row, a dict or an object."""
+    for name in names:
+        got = row.get(name) if isinstance(row, dict) else getattr(row, name, None)
+        if got not in (None, "", (), []):
+            return got
+    return None
+
+
+def bound_boxes(raw) -> dict[tuple[str, str], dict]:
+    """`wl_boxaudit.bindings`' answer as {(plan basename, sig8): {state, plan, lease, commits, landed, hold, stranded}}, keeping only the states that refuse a spawn. A row is keyed by its `(plan, sig)` key, else by its own `plan` and `sig` fields; a row with no binding state (none, `JUDGED-PARTIAL`) is left out."""
+    rows = raw.items() if isinstance(raw, dict) else ((None, r) for r in (raw or ()))
+    out: dict[tuple[str, str], dict] = {}
+    for key, row in rows:
+        state = str(_field(row, "state", "kind", "status") or "")
+        if state not in BOUND_STATES:
+            continue
+        plan, sig = key if isinstance(key, tuple) and len(key) == 2 else (None, None)
+        plan = str(plan or _field(row, "plan", "rel") or "")
+        sig = str(sig or _field(row, "sig") or "")[:8]
+        base = _base(plan)
+        if not base or len(sig) != 8:
+            continue
+        landed = _field(row, "landed", "shas") or ()
+        if isinstance(landed, str):
+            landed = (landed,)
+        out[(base, sig)] = {
+            "state": state,
+            "plan": plan,
+            "lease": str(_field(row, "lease", "lease_id") or ""),
+            "commits": _field(row, "commits", "count"),
+            "landed": tuple(str(x[0] if isinstance(x, (list, tuple)) else x) for x in landed),
+            "hold": _field(row, "hold"),
+            "stranded": bool(_field(row, "stranded")),
+        }
+    return out
+
+
+def box_reader(root):
+    """The guard's reader of the binding states: one call of `wl_boxaudit.bindings(root)`, its answer or its exception kept, so a read warmed before the claim lock is not paid again inside it."""
+    memo: list = []
+
+    def read():
+        if not memo:
+            try:
+                import wl_boxaudit
+
+                memo.append((wl_boxaudit.bindings(root), None))
+            except Exception as exc:  # the reader fails open in `box_verdict`, loudly
+                memo.append((None, exc))
+        got, exc = memo[0]
+        if exc is not None:
+            raise exc
+        return got
+
+    return read
+
+
+def _box_line(ref, row) -> str:
+    base, sig = ref
+    plan = row["plan"] or base
+    if row["state"] == IN_FLIGHT:
+        lease = row["lease"] or "<id>"
+        line = "%s#%s is in flight in lease %s" % (base, sig, lease)
+        if row["commits"] not in (None, ""):
+            line += ", %s unlanded commit(s)" % row["commits"]
+        if row["hold"]:
+            line += ", held: %s" % row["hold"]
+        line += "; land it first: ./run.sh worktree land %s --all --me <me>" % lease
+        if row["stranded"]:
+            line += " (its writer is gone and the tree is dirty: resume it with SendMessage first)"
+        return line
+    shas = ", ".join(s[:12] for s in row["landed"]) or "a landed commit"
+    return (
+        "%s#%s is landed, awaiting tick (%s); judge it first: .claude/hooks/stop/worklist.py --box-judge <me> %s %s --write"
+        % (base, sig, shas, plan, sig)
+    )
+
+
+def box_verdict(named, serving, read) -> Verdict:
+    """PLAN-box-lease-binding D5 as one decision: refuse (`box-bound`) when a box the brief names is IN-FLIGHT or LANDED-AWAITING-TICK, with the land or the judge command; admit a brief that names only a plan with a note listing that plan's bound boxes; admit with a note when `read` raises (fail open, loudly). `read` is a zero-argument reader of `wl_boxaudit.bindings`."""
+    named = {(b, s[:8]) for b, s in (named or ())}
+    serving = set(serving or ())
+    if not named and not serving:
+        return Verdict(True, "ok")
+    try:
+        bound = bound_boxes(read())
+    except Exception as exc:
+        return Verdict(
+            True,
+            "ok",
+            (),
+            "the box bindings could not be read (%s: %s), so the boxes this brief names were not checked against leases and landed commits"
+            % (type(exc).__name__, str(exc)[:160]),
+        )
+    hits = sorted(ref for ref in named if ref in bound)
+    if hits:
+        return Verdict(False, "box-bound", tuple(_box_line(ref, bound[ref]) for ref in hits))
+    plans = sorted(p for p in serving if not any(b == p for b, _s in named))
+    lines = ["%s#%s %s" % (b, s, bound[(b, s)]["state"]) for b, s in sorted(bound) if b in plans]
+    if lines:
+        return Verdict(
+            True,
+            "ok",
+            (),
+            "this brief names its plan but no box, and these boxes of it are bound, so no writer takes them: %s"
+            % "; ".join(lines),
+        )
+    return Verdict(True, "ok")
+
+
 # ---------------------------------------------------------------- reading plan headers on the spawn path
 
 
@@ -755,9 +883,19 @@ def narrowed_owns(declared, plan_globs) -> tuple[str, ...] | None:
 
 
 def spawn_verdict(
-    serving, live, xinfo, declared=None, gitlinks=None, root=None, isolated=False
+    serving,
+    live,
+    xinfo,
+    declared=None,
+    gitlinks=None,
+    root=None,
+    isolated=False,
+    boxes=None,
+    bindings=None,
 ) -> Verdict:
-    """Section 5a steps 2-6 as one pure decision.
+    """Section 5a steps 2-6 as one pure decision, behind the box rule of PLAN-box-lease-binding D5.
+
+    `boxes` is the set of (plan basename, sig8) the brief names (`brief_boxes`) and `bindings` a zero-argument reader of `wl_boxaudit.bindings` (`box_reader`). With a reader, a named box that is IN-FLIGHT or LANDED-AWAITING-TICK refuses the spawn first (`box-bound`), isolated or not, and an admitted spawn carries `box_verdict`'s note. With none (the roster's and the queue's calls) the box rule is off.
 
     `serving` is the set of plan basenames the spawn serves; `live` is live_plans' map; `xinfo(base) -> PlanX`; `declared` is the spawn's own Owns globs or None. A missing Owns fails closed as `**`. `gitlinks` is the set of submodule roots whose bare name in an Owns line is a pointer bump (default: read once per call from the `.gitmodules` of `root`, the checkout the caller judges, else the root this file sits in). The root is a parameter, not an environment read: this module is sealed against env knobs (.ci/policy/worklist-env-registry.json), so the guard passes the project root it already resolved.
 
@@ -766,6 +904,18 @@ def spawn_verdict(
     A planless spawn is judged on `declared`. A spawn serving plans is judged on `declared` as written when it declares one, else on the plans' whole Owns; a live plan likewise on `live.owns[plan]` when `live` is a `LivePlans` whose holders all declared one inside the plan's Owns. The mutex rules never narrow the LIVE side: a live exclusive plan refuses a spawn whose files are unknown or overlap the plan's whole Owns, and an exclusive plan cannot start while any other plan is live.
     """
     serving = set(serving or ())
+    if bindings is not None:
+        boxed = box_verdict(boxes, serving, bindings)
+        if not boxed.allow:
+            return boxed
+        if boxed.note:
+            got = spawn_verdict(
+                serving, live, xinfo, declared, gitlinks=gitlinks, root=root, isolated=isolated
+            )
+            if not got.allow:
+                return got
+            note = "; ".join(n for n in (got.note, boxed.note) if n)
+            return Verdict(got.allow, got.kind, got.lines, note)
     others = {p: h for p, h in (live or {}).items() if p not in serving and h}
     xs = {p: xinfo(p) for p in serving}
     xl = {p: xinfo(p) for p in others}
