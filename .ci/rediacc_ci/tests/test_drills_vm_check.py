@@ -991,6 +991,7 @@ def run_check(
     modified: bool | None = False,
     digest: str | None = ADIGEST,
     inputs: str | None = DIGEST,
+    **extra: Any,
 ) -> tuple[int, str, dict[str, Any]]:
     out = io.StringIO()
     environ = {
@@ -1014,6 +1015,7 @@ def run_check(
         account_digest_fn=lambda _root: digest,
         u1_fn=stub_u1,
         extra_fns=STUB_EXTRA,
+        **extra,
     )
     latest = world.root / receipt_mod.CACHE_DIR / receipt_mod.LATEST
     receipt = json.loads(latest.read_text()) if latest.exists() else {}
@@ -5524,6 +5526,7 @@ def test_plan_disk_need_arithmetic_for_basic_other_bridges_and_overrides() -> No
 def _pinned_run(
     tmp_path: pathlib.Path,
     before: Callable[[pathlib.Path], None] | None = None,
+    **extra: Any,
 ) -> tuple[int, str, World, pathlib.Path, pathlib.Path]:
     live = tmp_path / "live"
     clone = tmp_path / "clone"
@@ -5557,6 +5560,7 @@ def _pinned_run(
         account_digest_fn=lambda _root: ADIGEST,
         u1_fn=stub_u1,
         extra_fns=STUB_EXTRA,
+        **extra,
     )
     return rc, out.getvalue(), world, live, clone
 
@@ -6229,3 +6233,196 @@ def test_an_only_a1_run_records_a_covered_step_from_the_receipt(tmp_path: pathli
     assert _npm_scripts(world) == []
     assert [r["id"] for r in check.steps] == ["A1.1"]
     assert check.legs["A1"] == {"source": "ci-quick", "receipt": {"A1.1": TREE}}
+
+
+# --------------------------------------------------------------------------- PT13: per-leg reuse (agent/plans/PLAN-proof-tree.md D8)
+
+ACCOUNT_TREE = "7" * 40
+OTHER_HASH = "6" * 64
+CLI_DIGEST = "c1" * 32
+# The whole-tier digest after an account-only commit: every account surface is in it, so it moves.
+ACCOUNT_MOVED_DIGEST = "5" * 64
+RENET_STEPS = vm_check.PHASE_STEPS[vm_check.SIDE_RENET]
+
+
+class LegWorld(World):
+    """A World whose tree and renet binary hash are set per run: `tree` is HEAD^{tree} and `renet_hash` is both the local binary's sha256 and the hash the worker reports, so V1.1's deploy check holds at either."""
+
+    def __init__(self, root: pathlib.Path, tree: str = TREE, renet_hash: str = HASH) -> None:
+        super().__init__(root)
+        self.tree_id = tree
+        self.renet_hash = renet_hash
+
+    def sha256(self, path: pathlib.Path) -> str | None:
+        return self.renet_hash if path.name == "renet" else None
+
+    def run(self, argv, env=None, timeout=None) -> vm_check.Result:
+        if argv[0] == "ssh" and argv[-1] == vm_check.PROBE_RENET_HASH:
+            self.calls.append(list(argv))
+            self.envs.append(dict(env or {}))
+            return vm_check.Result(0, self.renet_hash + "\n")
+        return super().run(argv, env, timeout)
+
+    def _git(self, args: list[str]) -> vm_check.Result:
+        if tuple(args) == ("rev-parse", "HEAD^{tree}"):
+            return vm_check.Result(0, self.tree_id + "\n")
+        return super()._git(args)
+
+
+def leg_key(_root: pathlib.Path, sha: str) -> dict[str, str] | None:
+    """The renet leg key of a fixture tree: the binary's sha256 and a cli-remote digest no account commit moves."""
+    return {"renetSha256": sha, "cliRemote": CLI_DIGEST} if sha else None
+
+
+def _forks(world: World) -> list[list[str]]:
+    return [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+
+
+def _first_renet_run(tmp_path: pathlib.Path, key_fn: Any) -> dict[str, Any]:
+    world = LegWorld(make_world(tmp_path).root)
+    rc, out, receipt = run_check(tmp_path, world, renet_leg_key_fn=key_fn)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2, world.rdc_calls()
+    return receipt
+
+
+def keyed_on_leg_inputs(_inputs: str) -> Any:
+    return leg_key
+
+
+def keyed_on_whole_tier(inputs: str) -> Any:
+    """The control's key: the binary's sha256 beside the whole-tier `inputs` digest of the run, which every account surface is in."""
+    return lambda _root, sha: {"renetSha256": sha, "cliRemote": inputs} if sha else None
+
+
+def scenario_account_only_commit_reuses_the_renet_legs(
+    tmp_path: pathlib.Path, key_for: Any = keyed_on_leg_inputs
+) -> None:
+    """PT13 case 1: after a VERIFIED full run, an account-only commit moves the tree and the whole-tier digest but neither the renet binary nor the cli-remote digest, so every renet and client leg is reused from that receipt and only the account legs run. `key_for(inputs)` is the leg key function of a run whose whole-tier digest is `inputs`."""
+    first = _first_renet_run(tmp_path, key_for(DIGEST))
+    assert first["legs"]["renet"] == {
+        "source": "ran",
+        "run": first["runId"],
+        "key": key_for(DIGEST)(tmp_path, HASH),
+    }, first["legs"]
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE)
+    rc, out, receipt = run_check(
+        tmp_path,
+        world,
+        inputs=ACCOUNT_MOVED_DIGEST,
+        renet_leg_key_fn=key_for(ACCOUNT_MOVED_DIGEST),
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["tree"] == ACCOUNT_TREE
+    assert _forks(world) == [], "a reused renet phase forks nothing: %s" % world.rdc_calls()
+    assert receipt["legs"]["renet"] == {
+        "source": "reused",
+        "receipt": {"runId": first["runId"], "tree": TREE},
+        "key": {"renetSha256": HASH, "cliRemote": CLI_DIGEST},
+    }, receipt["legs"]
+    rows = {r["id"]: r for r in receipt["steps"]}
+    for step in RENET_STEPS:
+        assert rows[step]["verdict"] == "ok", rows.get(step)
+        # A reused leg names its source receipt.
+        assert first["runId"] in rows[step]["desc"], rows[step]
+        assert TREE[:12] in rows[step]["evidence"], rows[step]
+    assert [r["id"] for r in receipt["steps"] if r["id"] in RENET_STEPS] == list(RENET_STEPS)
+    # Only the account legs ran: every account step has a row, and its suites and drills were called.
+    assert set(A_STEPS) <= set(rows), sorted(rows)
+    assert _npm_scripts(world) == [s for _id, s, _p in vm_check.ACCOUNT_SUITES]
+    assert receipt["phases"]["renet"] == {"required": True, "ran": True}
+    assert receipt["phases"]["account"] == {"required": True, "ran": True}
+    assert "renet legs reused from VERIFIED receipt %s" % first["runId"] in out, out
+
+
+def test_an_account_only_commit_reuses_every_renet_and_client_leg(tmp_path: pathlib.Path) -> None:
+    scenario_account_only_commit_reuses_the_renet_legs(tmp_path)
+
+
+def test_the_control_keyed_on_the_whole_tier_digest_runs_every_leg(
+    tmp_path: pathlib.Path,
+) -> None:
+    """PT13's control: reuse keyed on the whole-tier `inputs` digest, which an account-only commit moves, runs every renet leg again, so case 1 fails under it."""
+    with pytest.raises(AssertionError, match="a reused renet phase forks nothing"):
+        scenario_account_only_commit_reuses_the_renet_legs(tmp_path, keyed_on_whole_tier)
+
+
+def test_a_changed_renet_sha256_runs_the_renet_legs(tmp_path: pathlib.Path) -> None:
+    """PT13 case 2: a rebuilt renet binary is a new key, so the renet legs run and the receipt records them as ran under the new key."""
+    first = _first_renet_run(tmp_path, leg_key)
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE, renet_hash=OTHER_HASH)
+    rc, out, receipt = run_check(
+        tmp_path, world, inputs=ACCOUNT_MOVED_DIGEST, renet_leg_key_fn=leg_key
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2, world.rdc_calls()
+    assert receipt["legs"]["renet"] == {
+        "source": "ran",
+        "run": receipt["runId"],
+        "key": {"renetSha256": OTHER_HASH, "cliRemote": CLI_DIGEST},
+    }
+    assert not [r for r in receipt["steps"] if first["runId"] in r["desc"]]
+    assert "renet legs run: " in out, out
+    assert "another renet sha256" in out, out
+
+
+def test_a_changed_cli_remote_digest_runs_the_renet_legs(tmp_path: pathlib.Path) -> None:
+    _first_renet_run(tmp_path, leg_key)
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE)
+    rc, out, receipt = run_check(
+        tmp_path,
+        world,
+        inputs=ACCOUNT_MOVED_DIGEST,
+        renet_leg_key_fn=lambda _root, sha: {"renetSha256": sha, "cliRemote": "c2" * 32},
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2
+    assert receipt["legs"]["renet"]["source"] == "ran"
+    assert "cli-remote digest" in out, out
+
+
+def test_a_failed_run_is_never_a_source(tmp_path: pathlib.Path) -> None:
+    """Only a VERIFIED receipt is a source: a run that ran the renet legs but FAILED an account suite leaves them to be run again."""
+    world = LegWorld(make_world(tmp_path).root)
+    world.suites["A1.3"] = (1, "error TS2304\n")
+    rc, out, receipt = run_check(tmp_path, world, renet_leg_key_fn=leg_key)
+    assert rc == vm_check.EXIT_FAILED, out
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE)
+    rc, out, receipt = run_check(
+        tmp_path, world, inputs=ACCOUNT_MOVED_DIGEST, renet_leg_key_fn=leg_key
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2
+    assert receipt["legs"]["renet"]["source"] == "ran"
+
+
+def test_an_unreadable_key_runs_the_renet_legs_and_records_no_key(tmp_path: pathlib.Path) -> None:
+    """Running is never the unsafe direction: no key (no binary hash, an unreadable digest) runs the legs, and a receipt with no key can never be a source."""
+    _first_renet_run(tmp_path, leg_key)
+    world = LegWorld(make_world(tmp_path).root, tree=ACCOUNT_TREE)
+    rc, out, receipt = run_check(
+        tmp_path, world, inputs=ACCOUNT_MOVED_DIGEST, renet_leg_key_fn=lambda _r, _s: None
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert len(_forks(world)) == 2
+    assert receipt["legs"]["renet"] == {"source": "ran", "run": receipt["runId"]}
+    assert "no renet leg key" in out, out
+
+
+def test_a_pinned_run_reuses_the_renet_legs_from_the_main_checkouts_receipt(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The proof tree's pinned run files its receipts in the main checkout, so its source receipt is read there, never in the kept clone."""
+    (tmp_path / "seed").mkdir()
+    (tmp_path / "pin").mkdir()
+    first = _first_renet_run(tmp_path / "seed", leg_key)
+    rc, out, world, _live, clone = _pinned_run(
+        tmp_path / "pin",
+        before=lambda live: receipt_mod.write(live, first),
+        renet_leg_key_fn=leg_key,
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _forks(world) == [], world.rdc_calls()
+    kept = json.loads((clone / receipt_mod.CACHE_DIR / receipt_mod.LATEST).read_text())
+    assert kept["legs"]["renet"]["source"] == "reused"
+    assert kept["legs"]["renet"]["receipt"] == {"runId": first["runId"], "tree": TREE}

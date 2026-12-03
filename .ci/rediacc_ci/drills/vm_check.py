@@ -27,6 +27,7 @@ PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.pr
   A2  account only, against the worker: A2.1 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.universe --no-restart`, A2.2 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer --no-restart`, A2.3 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.license --legs c,d,e,f --no-restart --seed-repo --vm <worker ip>`. Each drill is judged by its summary line (`%d assertions: %d passed, %d failed`, `classify_drill`): a failed assertion is a failed row naming the drill and the failed assertions by number and description (the row's `failedAssertions`, and the head of its evidence); rc 0 with a positive count and the PASSED line is ok; a SKIPPED line, 0 assertions, or rc 0 with no summary line at all is `account-drill-skipped`; anything else, such as a non-zero rc with no summary (a preflight `SystemExit`), is `account-drill-setup`. All three run; a failed row ends the run FAILED, otherwise the first could-not-judge class ends it NOT_VERIFIED. A2 runs before P5 because the license drill deploys `bin/renet` to the worker, and P5 re-uploads that same binary before the V-steps; there is one licensed build, so neither rebuilds it.
   P5  renet only. The parent must be a grand on the worker. When it is missing and the worker's configured address is on the ops VM network (OPS_VM_NETWORK, the predicate of packages/cli/src/utils/ops-vm.ts), the check creates it with `repo create <parent> -m <worker> --size 2G` under P4's credential, says so and records the creation as a P5 row: the ops VMs are development-only (operator ruling 2026-10-15, .claude/agents/ops-vms.md), so that step is never an operator's. A failed create is `parent-grand-missing` naming the CLI's error; on any other worker a missing grand stays `parent-grand-missing` naming the command for the operator. Stale `vmc-` forks of the parent older than an hour are deleted on every path once `repo list` answers, before the grand is judged (a missing grand that is then created included), nothing else is touched.
   V1.1-V1.7  renet only: two forks, cross-repo read-only denial, the positive set, isolation, sync round trip, VS Code URL and SFTP confinement.
+  REUSE  renet only, after the account phase and before P5 (agent/plans/PLAN-proof-tree.md D8, `renet_reuse`): the renet leg is keyed on the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument (`vm_tier.renet_leg_key`). When a VERIFIED receipt (the main checkout's on a pinned run) ran the renet phase at an equal key (`vm_tier.renet_leg_source`), P5, V1.1-V1.7, U1 and the extra drills do not run: each records one ok row naming that receipt's run id and tree, and the receipt records `legs.renet = {source: reused, receipt: {runId, tree}, key}`. Otherwise they run and `legs.renet = {source: ran, run, key}`. An account-only commit moves neither half of the key, so such a run skips the fleet legs; a rebuilt renet, a cli-remote edit or an instrument edit runs them. A `--windows-client` run always runs them.
   X   the external legs and XR, described under AREAS; they run after V1.7, U1 and the extra steps, or after A2 when the renet side is not required.
   T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started is detached and stays up.
 
@@ -1855,8 +1856,13 @@ class VmCheck:
         a1_leg_fn: Callable[
             [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
         ] = receipt_mod.a1_leg,
+        renet_leg_key_fn: Callable[
+            [pathlib.Path, str], Mapping[str, str] | None
+        ] = receipt_mod.renet_leg_key,
     ) -> None:
         self.root = root
+        # The renet leg's reuse key at this root from the built binary's sha256 (`renet_reuse`, `vm_tier.renet_leg_key`); a test injects a stub.
+        self.renet_leg_key_fn = renet_leg_key_fn
         # Judges the A1 receipt leg (`a1_judge`) against the ci:quick receipts; a test injects a stub.
         self.a1_leg_fn = a1_leg_fn
         # The A1 steps a ci:quick receipt covers (`a1_judge`), and the receipt's `legs` record.
@@ -2527,6 +2533,8 @@ class VmCheck:
         if not account and area_a2 and not self.a2_drills(area_a2):
             return
         if not renet:
+            return
+        if self.renet_reuse():
             return
         self.p5_parent()
         if not self.v1_1_forks():
@@ -3436,6 +3444,56 @@ class VmCheck:
         )
 
     # ------------------------------------------------------------------ A
+
+    def renet_reuse(self) -> bool:
+        """PER-LEG REUSE (agent/plans/PLAN-proof-tree.md D8, `vm_tier.renet_leg_key`, `vm_tier.renet_leg_source`): True when a VERIFIED receipt ran the renet phase at this run's key (the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument), after recording one ok row per renet phase step naming that receipt, so P5, the V-steps, U1 and the extra drills do not run; `legs.renet` is then `{source: reused, receipt, key}`. Otherwise False with `legs.renet = {source: ran, run, key}` (no `key` when none could be computed), and the legs run. A `--windows-client` run always runs them: its client rows ride fork A. A pinned run reads the main checkout's receipts. A key or a receipt store that cannot be read runs the legs and says why: running is never the unsafe direction."""
+        sha = self.host.sha256(self.renet_bin) or ""
+        try:
+            key = self.renet_leg_key_fn(self.root, sha)
+        except (trigger.MapError, KeyError, OSError, ValueError) as exc:
+            key = None
+            self.say("vm:check: renet legs: the reuse key could not be computed (%s)" % exc)
+        key = dict(key) if key else None
+        if self.winclient:
+            source, why = None, "--windows-client runs its client rows on fork A"
+        else:
+            try:
+                source, why = receipt_mod.renet_leg_source(self.publish_root or self.root, key)
+            except OSError as exc:
+                source, why = None, "the receipts could not be read (%s)" % exc
+        if source is None:
+            self.legs[receipt_mod.RENET_LEG] = {
+                "source": receipt_mod.LEG_RAN,
+                "run": self.run_id,
+                **({"key": key} if key else {}),
+            }
+            self.say("vm:check: renet legs run: %s" % why)
+            return False
+        self.legs[receipt_mod.RENET_LEG] = {
+            "source": receipt_mod.LEG_REUSED,
+            "receipt": dict(source),
+            "key": key,
+        }
+        self.say(
+            "vm:check: renet legs reused from VERIFIED receipt %s (tree %s): renet sha256 %s and cli-remote digest %s unchanged; none of %s runs"
+            % (
+                source["runId"],
+                source["tree"][:12],
+                key["renetSha256"][:12] if key else "",
+                key["cliRemote"][:12] if key else "",
+                ", ".join(PHASE_STEPS[SIDE_RENET]),
+            )
+        )
+        for step_id in PHASE_STEPS[SIDE_RENET]:
+            self.check(
+                step_id,
+                "reused from VERIFIED receipt %s" % source["runId"],
+                True,
+                None,
+                "reused: receipt %s tree %s, same renet sha256 and cli-remote digest"
+                % (source["runId"], source["tree"][:12]),
+            )
+        return True
 
     def a1_suites(self) -> bool:
         """The four account suites, each an assertion row; True when all exited 0. Under `--only` just the named ones run, and a named step a ci:quick receipt covers (`a1_judge`) is recorded from that receipt."""
@@ -4667,7 +4725,7 @@ class VmCheck:
             ),
             # The steps an `--only` run named, which `vm_tier.merge_refusal` reads; absent on a full run.
             **({"only": sorted(self.opts.only)} if self.opts.only else {}),
-            # How the A1 leg was proven (`a1_judge`); absent when the run did not reach A1.
+            # How the A1 leg (`a1_judge`) and the renet leg (`renet_reuse`) were proven; absent when the run reached neither.
             **({"legs": {k: dict(v) for k, v in self.legs.items()}} if self.legs else {}),
             "startedAt": _iso(self.started_at),
             "finishedAt": _iso(finished),
@@ -5074,6 +5132,9 @@ def main(
     a1_leg_fn: Callable[
         [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
     ] = receipt_mod.a1_leg,
+    renet_leg_key_fn: Callable[
+        [pathlib.Path, str], Mapping[str, str] | None
+    ] = receipt_mod.renet_leg_key,
 ) -> int:
     refusal = lease_refusal(root or paths.repo_root(), argv)
     if refusal is not None:
@@ -5132,6 +5193,7 @@ def main(
             extra_fns=extra_fns,
             receipt_fn=receipt_fn,
             a1_leg_fn=a1_leg_fn,
+            renet_leg_key_fn=renet_leg_key_fn,
         )
     finally:
         if clone_lock is not None:
@@ -5161,6 +5223,7 @@ def _main_run(
     a1_leg_fn: Callable[
         [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
     ],
+    renet_leg_key_fn: Callable[[pathlib.Path, str], Mapping[str, str] | None],
 ) -> int:
     """`main` after the pin and the clone lock: the drill, the run and its teardown."""
     drill = lib.Drill("vmcheck", keep_work=opts.keep_work, stdout=out)
@@ -5189,6 +5252,7 @@ def _main_run(
         extra_fns=extra_fns,
         receipt_fn=receipt_fn,
         a1_leg_fn=a1_leg_fn,
+        renet_leg_key_fn=renet_leg_key_fn,
     )
     try:
         return check.run()

@@ -1450,3 +1450,166 @@ def test_a_malformed_legs_record_is_refused(legs: object, message: str) -> None:
 def test_a_well_formed_legs_record_is_accepted() -> None:
     assert rc.validate(make(legs={"A1": {"source": "ci-quick", "receipt": {"A1.1": TREE}}})) == []
     assert rc.validate(make(legs={"A1": {"source": "ran", "run": "run-1"}})) == []
+
+
+# ------------------------------------------------------------------ per-leg reuse (agent/plans/PLAN-proof-tree.md D8, PT13)
+
+RENET_SHA = "f" * 64
+OTHER_RENET_SHA = "e" * 64
+CLI_DIGEST = "c1" * 32
+LEG_KEY = {"renetSha256": RENET_SHA, "cliRemote": CLI_DIGEST}
+
+
+def renet_run(run_id: str, tree: str, key: dict[str, str] | None = None, **over: object) -> dict:
+    """A VERIFIED receipt whose renet phase ran, its `legs.renet` keyed on `key` (default LEG_KEY)."""
+    leg: dict[str, Any] = {"source": "ran", "run": run_id, "key": dict(key or LEG_KEY)}
+    return make(runId=run_id, tree=tree, legs={"renet": leg}, **over)
+
+
+def test_validate_holds_the_renet_leg_record_to_its_shape() -> None:
+    reused = {"source": "reused", "receipt": {"runId": "run-1", "tree": TREE}, "key": LEG_KEY}
+    assert rc.validate(make(legs={"renet": reused})) == []
+    assert rc.validate(make(legs={"renet": {"source": "ran", "run": "r", "key": LEG_KEY}})) == []
+    for bad, message in (
+        ({**reused, "receipt": {"runId": "run-1"}}, "legs.renet.receipt names no source receipt"),
+        ({**reused, "receipt": {"runId": "", "tree": TREE}}, "legs.renet.receipt names no source"),
+        ({**reused, "key": None}, "legs.renet.key is not"),
+        ({**reused, "key": {"renetSha256": RENET_SHA}}, "legs.renet.key is not"),
+        ({"source": "ran", "run": "r", "key": {**LEG_KEY, "cliRemote": "x"}}, "legs.renet.key"),
+    ):
+        assert any(message in e for e in rc.validate(make(legs={"renet": bad}))), bad
+
+
+def test_a_verified_renet_run_with_the_same_key_is_the_source(tmp_path: pathlib.Path) -> None:
+    rc.write(tmp_path, renet_run("run-1", TREE))
+    rc.write(tmp_path, not_verified(tree=OTHER_TREE))
+    source, why = rc.renet_leg_source(tmp_path, LEG_KEY)
+    assert source == {"runId": "run-1", "tree": TREE}, why
+    assert "run-1" in why
+
+
+def test_a_changed_renet_sha256_finds_no_source_and_says_which_field_moved(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc.write(tmp_path, renet_run("run-1", TREE))
+    source, why = rc.renet_leg_source(tmp_path, {**LEG_KEY, "renetSha256": OTHER_RENET_SHA})
+    assert source is None
+    assert "renet sha256" in why, why
+    assert "run-1" in why, why
+    assert "cli-remote" not in why, why
+    source, why = rc.renet_leg_source(tmp_path, {**LEG_KEY, "cliRemote": "c2" * 32})
+    assert source is None
+    assert "cli-remote digest" in why, why
+
+
+def test_only_a_verified_receipt_that_ran_the_renet_phase_is_a_source(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc.write(
+        tmp_path,
+        renet_run(
+            "run-f",
+            TREE,
+            status=rc.FAILED,
+            reason={"class": "step-failed", "detail": "A1.1: red"},
+        ),
+    )
+    assert rc.renet_leg_source(tmp_path, LEG_KEY)[0] is None
+    rc.write(
+        tmp_path,
+        renet_run(
+            "run-a",
+            OTHER_TREE,
+            phases={
+                "renet": {"required": False, "ran": False},
+                "account": {"required": True, "ran": True},
+            },
+        ),
+    )
+    source, why = rc.renet_leg_source(tmp_path, LEG_KEY)
+    assert source is None
+    assert "no VERIFIED receipt ran the renet phase" in why, why
+    # A receipt with no key (written before per-leg reuse) is never a source.
+    rc.write(tmp_path, make(runId="run-old", tree="7" * 40))
+    assert rc.renet_leg_source(tmp_path, LEG_KEY)[0] is None
+
+
+def test_a_reused_source_names_the_receipt_that_ran_the_legs(tmp_path: pathlib.Path) -> None:
+    rc.write(
+        tmp_path,
+        make(
+            runId="run-2",
+            tree=OTHER_TREE,
+            legs={
+                "renet": {
+                    "source": "reused",
+                    "receipt": {"runId": "run-1", "tree": TREE},
+                    "key": dict(LEG_KEY),
+                }
+            },
+        ),
+    )
+    assert rc.renet_leg_source(tmp_path, LEG_KEY)[0] == {"runId": "run-1", "tree": TREE}
+
+
+def test_no_key_is_no_source(tmp_path: pathlib.Path) -> None:
+    rc.write(tmp_path, renet_run("run-1", TREE))
+    assert rc.renet_leg_source(tmp_path, None)[0] is None
+
+
+class LegRepo:
+    """A real git repository holding one file of the cli-remote surface, one of the account surface (console side) and one renet-phase instrument file."""
+
+    CLI = "packages/cli/src/remote/ssh.ts"
+    ACCOUNT_FILE = "packages/shared/src/plan.ts"
+    INSTRUMENT = ".ci/rediacc_ci/drills/tenant_isolation.py"
+
+    def __init__(self, root: pathlib.Path) -> None:
+        self.root = root
+        root.mkdir()
+        self.git("init", "-q")
+        for rel in (self.CLI, self.ACCOUNT_FILE, self.INSTRUMENT):
+            self.write(rel, "v1\n")
+        self.commit()
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(
+            ["git", "-C", str(self.root), "-c", "user.email=t@t", "-c", "user.name=t", *args],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    def write(self, rel: str, text: str) -> None:
+        path = self.root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def commit(self) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "c")
+        return self.git("rev-parse", "HEAD^{tree}")
+
+
+def test_the_leg_key_keeps_through_an_account_only_commit_and_moves_with_the_client(
+    tmp_path: pathlib.Path,
+) -> None:
+    repo = LegRepo(tmp_path / "r")
+    before = rc.renet_leg_key(repo.root, RENET_SHA)
+    whole_before = rc.S.inputs(repo.root)
+    assert before is not None
+    assert before["renetSha256"] == RENET_SHA
+    repo.write(repo.ACCOUNT_FILE, "v2\n")
+    repo.commit()
+    assert rc.renet_leg_key(repo.root, RENET_SHA) == before
+    # The control: the whole-tier digest moves with the same account-only commit, so a key on it would rerun every leg.
+    assert rc.S.inputs(repo.root) != whole_before
+    repo.write(repo.CLI, "v2\n")
+    assert rc.renet_leg_key(repo.root, RENET_SHA) != before
+    repo.write(repo.CLI, "v1\n")
+    assert rc.renet_leg_key(repo.root, RENET_SHA) == before
+    repo.write(repo.INSTRUMENT, "v2\n")
+    assert rc.renet_leg_key(repo.root, RENET_SHA) != before
+    assert rc.renet_leg_key(repo.root, OTHER_RENET_SHA) is not None
+    assert rc.renet_leg_key(repo.root, "") is None
+    assert rc.renet_leg_key(repo.root, "not-a-digest") is None

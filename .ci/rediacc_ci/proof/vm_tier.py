@@ -12,7 +12,7 @@ A step row may carry `log` (the path of the kept full output) and `failedAsserti
 
 A receipt may carry `areas` (agent/plans/PLAN-renet-change-test-triggers.md V1): `{area: {"legs": [{id, kind, status, detail}]}}` for the renet areas the change touched, with `trigger.areas` naming them. A leg that is not `ok` already made the run NOT_VERIFIED (`area-not-verified`), so `admit` needs no rule of its own for them; `areas` is checked for shape only.
 
-A receipt may carry `legs` (agent/plans/PLAN-proof-tree.md D1): `legs.A1` is `{source: ci-quick, receipt: {step: tree}}` when ci:quick receipts proved the A1 vitest suites (THE A1 LEG below, `a1_leg`) and `{source: ran, run: <runId>}` when the run ran them. It is checked for shape only: the A1 rows themselves are what `phases.account.ran` reads.
+A receipt may carry `legs` (agent/plans/PLAN-proof-tree.md D1): `legs.A1` is `{source: ci-quick, receipt: {step: tree}}` when ci:quick receipts proved the A1 vitest suites (THE A1 LEG below, `a1_leg`) and `{source: ran, run: <runId>}` when the run ran them. `legs.renet` (D8, PER-LEG REUSE below) is `{source: ran, run, key}` when the run ran the renet phase and `{source: reused, receipt: {runId, tree}, key}` when it took that phase's rows from an earlier VERIFIED receipt at the same key. Both are checked for shape only: the rows themselves are what `phases.<side>.ran` reads.
 
 A receipt records two phases (`phases.renet`, `phases.account`, each `{required, ran}`) and the sides the trigger found (`trigger.sides`). A VERIFIED receipt needs at least one phase that ran and every required phase ran.
 
@@ -760,7 +760,9 @@ CI_QUICK_OK = "ok"
 # How `legs.A1` says the suites were proven: `ci-quick` (every mapped gate covered, so no suite ran) or `ran` (this run ran them).
 LEG_CI_QUICK = "ci-quick"
 LEG_RAN = "ran"
-LEG_SOURCES = (LEG_CI_QUICK, LEG_RAN)
+# How `legs.renet` says the renet phase was proven from an earlier VERIFIED receipt (PER-LEG REUSE below).
+LEG_REUSED = "reused"
+LEG_SOURCES = (LEG_CI_QUICK, LEG_RAN, LEG_REUSED)
 # The deepest `needs` chain followed when comparing a covered gate's producers.
 NEEDS_DEPTH_MAX = 8
 
@@ -987,6 +989,108 @@ def _legs_errors(receipt: dict[str, Any]) -> list[str]:
                 and all(isinstance(t, str) and _TREE.match(t) for t in covered.values())
             ):
                 errors.append(f"{where}.receipt names no receipt tree per step")
-        elif not (isinstance(leg.get("run"), str) and leg["run"]):
+            continue
+        if leg["source"] == LEG_REUSED:
+            if _source_ref(leg.get("receipt")) is None:
+                errors.append(f"{where}.receipt names no source receipt (runId and tree)")
+            if not _is_leg_key(leg.get("key")):
+                errors.append(f"{where}.key is not {{{', '.join(RENET_KEY_FIELDS)}}} of sha256s")
+            continue
+        if not (isinstance(leg.get("run"), str) and leg["run"]):
             errors.append(f"{where}.run names no run")
+        if "key" in leg and not _is_leg_key(leg["key"]):
+            errors.append(f"{where}.key is not {{{', '.join(RENET_KEY_FIELDS)}}} of sha256s")
     return errors
+
+
+# --------------------------------------------------------------------------- per-leg reuse
+
+# PER-LEG REUSE (agent/plans/PLAN-proof-tree.md D8). Every renet phase step (P5, V1.1-V1.7, U1 and the extra drills) drives the CLI's remote code against the renet binary on the worker, so the renet leg is keyed on exactly those two inputs: `renetSha256`, the sha256 of the `bin/renet` this run built (it stands for the whole renet surface, which lives in the submodule), and `cliRemote`, the inputs digest of the renet phase's other surfaces (cli-remote) plus the renet phase's own instrument (the drill files that run the legs). An account-only commit moves neither, so it leaves the key as it was while the whole-tier `inputs` moves. A run that runs the legs records `legs.renet = {source: ran, run, key}`; a later run whose key is equal to the key of a VERIFIED receipt that ran the renet phase records its renet rows from that receipt (`legs.renet = {source: reused, receipt: {runId, tree}, key}`) and runs none of them. A reused leg always names the receipt whose run ran the legs: reusing a receipt that itself reused names the original. No key (no binary, an unreadable digest) is no reuse, and a receipt without a key is never a source.
+RENET_LEG = "renet"
+RENET_KEY_FIELDS = ("renetSha256", "cliRemote")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+# The surface the binary's sha256 stands for: its globs are all inside the renet submodule.
+_BINARY_SURFACE = S.SIDE_RENET_SURFACE
+
+
+def _is_leg_key(value: object) -> bool:
+    return (
+        isinstance(value, dict)
+        and set(value) == set(RENET_KEY_FIELDS)
+        and all(isinstance(value[f], str) and _SHA256.match(value[f]) for f in RENET_KEY_FIELDS)
+    )
+
+
+def _source_ref(value: object) -> dict[str, str] | None:
+    """`{runId, tree}` when `value` is a well-formed source receipt reference, else None."""
+    if not isinstance(value, dict):
+        return None
+    run_id, tree = value.get("runId"), value.get("tree")
+    if not (isinstance(run_id, str) and run_id and isinstance(tree, str) and _TREE.match(tree)):
+        return None
+    return {"runId": run_id, "tree": tree}
+
+
+def renet_leg_surfaces() -> tuple[str, ...]:
+    """The renet phase's surfaces the binary's sha256 does not stand for (cli-remote), sorted."""
+    return tuple(sorted(set(S.MAP.phases[S.SIDE_RENET]) - {_BINARY_SURFACE}))
+
+
+def renet_leg_key(
+    root: pathlib.Path, renet_sha256: str, tree: str | None = None
+) -> dict[str, str] | None:
+    """The renet leg's reuse key at `root` (the worktree, or `tree`): `{renetSha256, cliRemote}`. None when `renet_sha256` is no sha256 (no binary) or the digest cannot be computed, so nothing is reused."""
+    if not (isinstance(renet_sha256, str) and _SHA256.match(renet_sha256)):
+        return None
+    digest = S.inputs(root, tree, renet_leg_surfaces(), S.phase_instrument(S.SIDE_RENET))
+    if not digest:
+        return None
+    return {"renetSha256": renet_sha256, "cliRemote": digest}
+
+
+_KEY_WORDS = {"renetSha256": "renet sha256", "cliRemote": "cli-remote digest"}
+
+
+def renet_leg_source(
+    root: pathlib.Path, key: Mapping[str, str] | None
+) -> tuple[dict[str, str] | None, str]:
+    """(source, why): the `{runId, tree}` of the run whose renet legs a run keyed `key` may reuse, from the newest VERIFIED receipt under `root` that ran the renet phase with an equal `legs.renet.key`; None and the reason when there is none. The latest receipt is read first, then the newest archives (`_candidates`)."""
+    if key is None or not _is_leg_key(key):
+        return None, "no renet leg key"
+    nearest: tuple[dict[str, Any], dict[str, str]] | None = None
+    for receipt in _candidates(root, ""):
+        if receipt["status"] != VERIFIED or RENET_LEG not in _ran_sides(receipt):
+            continue
+        leg = (receipt.get("legs") or {}).get(RENET_LEG)
+        recorded = leg.get("key") if isinstance(leg, dict) else None
+        if not _is_leg_key(recorded):
+            continue
+        if recorded != dict(key):
+            nearest = nearest or (receipt, recorded)
+            continue
+        if leg.get("source") == LEG_REUSED:
+            source = _source_ref(leg.get("receipt"))
+            if source is None:
+                continue
+        else:
+            source = {"runId": receipt["runId"], "tree": receipt["tree"]}
+        return (
+            source,
+            "VERIFIED receipt %s (tree %s) ran the renet legs at renet sha256 %s and cli-remote digest %s"
+            % (
+                source["runId"],
+                source["tree"][:12],
+                key["renetSha256"][:12],
+                key["cliRemote"][:12],
+            ),
+        )
+    if nearest is None:
+        return None, "no VERIFIED receipt ran the renet phase with a renet leg key"
+    receipt, recorded = nearest
+    moved = [f for f in RENET_KEY_FIELDS if recorded[f] != key[f]]
+    return None, "the newest VERIFIED renet run %s (tree %s) has another %s (%s)" % (
+        receipt["runId"],
+        receipt["tree"][:12],
+        " and ".join(_KEY_WORDS[f] for f in moved),
+        "; ".join("%s then, %s now" % (recorded[f][:12], key[f][:12]) for f in moved),
+    )
