@@ -86,6 +86,27 @@ describe('overlay schema', () => {
     expect(AnimationOverlaySchema.safeParse(overlay).success).toBe(false);
   });
 
+  it('accepts command templates in `next` and `cleanup`, refuses prose (controls both ways)', () => {
+    const withEnd = (succeeded: Record<string, unknown>, failed: Record<string, unknown>) => ({
+      ...forkOverlay(),
+      endStates: { succeeded, failed },
+    });
+    const ok = withEnd(
+      { next: 'repo up {fork}@{machine}' },
+      { cleanup: 'repo delete {fork} -m {machine}' }
+    );
+    expect(AnimationOverlaySchema.safeParse(ok).success).toBe(true);
+    for (const prose of [
+      'Start the fork with repo up.',
+      'repo up the fork, then check it',
+      'run repo up {fork}.',
+      'Repo up {fork}',
+    ]) {
+      expect(AnimationOverlaySchema.safeParse(withEnd({ next: prose }, {})).success).toBe(false);
+      expect(AnimationOverlaySchema.safeParse(withEnd({}, { cleanup: prose })).success).toBe(false);
+    }
+  });
+
   it('refuses a `source.files` entry that is not `path:line`', () => {
     const overlay = { ...forkOverlay(), source: { files: ['private/renet/pkg/jobs/steps.go'] } };
     expect(AnimationOverlaySchema.safeParse(overlay).success).toBe(false);

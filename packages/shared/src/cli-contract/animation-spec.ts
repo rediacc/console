@@ -39,6 +39,17 @@ export type AnimationFamily = (typeof ANIMATION_FAMILIES)[number];
 const I18N_KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9_-]+)+$/;
 const i18nKey = z.string().regex(I18N_KEY, 'an i18n key (dotted, no spaces), never English text');
 
+/**
+ * A command template: one to three lowercase command words, then only flags and `{placeholder}`
+ * arguments (`repo up {fork}@{machine}`, `repo delete {fork} -m {machine}`). A sentence, a capital,
+ * a comma or a trailing period fails, so prose cannot pass.
+ */
+const COMMAND_TEMPLATE =
+  /^[a-z][a-z-]*( [a-z][a-z-]*){0,2}( (-{1,2}[a-z][a-z-]*|(?=\S*\{)(?:[^\s{}]|\{[a-z][A-Za-z0-9]*\})+))*(?<![.,;:!?])$/;
+const commandTemplate = z
+  .string()
+  .regex(COMMAND_TEMPLATE, 'a command template such as `repo up {fork}@{machine}`, never prose');
+
 /** `path:line` of an emitter, e.g. `private/renet/pkg/jobs/steps.go:42`. */
 const SOURCE_LINE = /^[^\s:]+:\d+$/;
 
@@ -81,14 +92,14 @@ const SucceededSchema = z.strictObject({
   badgeKey: i18nKey.optional(),
   summaryKey: i18nKey.optional(),
   /** A command template such as `repo up {fork}@{machine}`, not prose. */
-  next: z.string().optional(),
+  next: commandTemplate.optional(),
 });
 
 const FailedSchema = z.strictObject({
   summaryKey: i18nKey.optional(),
   leftBehind: z.enum(['backend-check', 'none']).optional(),
   /** A command template such as `repo delete {fork} -m {machine}`, not prose. */
-  cleanup: z.string().optional(),
+  cleanup: commandTemplate.optional(),
 });
 
 const CancelledSchema = z.strictObject({
