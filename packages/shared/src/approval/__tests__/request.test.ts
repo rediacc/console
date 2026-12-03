@@ -253,6 +253,19 @@ describe('a secret-blind raise (AP15, review 8a89f5a1.1)', () => {
     expect(await stepDigest(step)).toBe(await stepDigest(run));
   });
 
+  it('an unset sensitive flag (null, false) stays absent from the drawn line and is never hashed (2a4eea79.3)', async () => {
+    for (const unset of [null, false]) {
+      const run = { ...RUN, params: { ...RUN.params, new: unset } };
+      const step = await blindSensitiveStep(entry('config field rotate'), run);
+      expect(step.params?.new).toBe(unset);
+      expect(summaryCommandLine(entry('config field rotate'), step)).toBe(
+        'rdc config field rotate --pointer /db/password'
+      );
+      expect(plainSecretSlots(entry('config field rotate'), step)).toEqual([]);
+      expect(await stepDigest(step)).toBe(await stepDigest(run));
+    }
+  });
+
   it('the server-side recompute over the hashed step equals the requester digest', async () => {
     const requesterDigest = await stepDigest(RUN);
     const step = await blindSensitiveStep(entry('config field rotate'), RUN);

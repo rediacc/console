@@ -129,8 +129,11 @@ export function summaryCommandLine(entry: ContractCommand | undefined, step: Dig
   const positionals = Object.values(maskParams(undefined, hashedAsMasked(step.positionals)))
     .filter((value) => value !== undefined && value !== null)
     .map(shellWord);
+  // An unset flag is judged on its raw value: masking turns a sensitive null or false into the placeholder,
+  // which drew `--flag __redacted__` for a flag the run never passes (review 2a4eea79.3).
+  const raw = step.params ?? {};
   const flags = Object.entries(maskParams(entry, hashedAsMasked(step.params)))
-    .filter(([, value]) => shown(value))
+    .filter(([key, value]) => shown(raw[key]) && shown(value))
     .map(([key, value]) => (value === true ? `--${key}` : `--${key} ${shellWord(value)}`));
   return ['rdc', step.pathKey, ...positionals, ...flags].join(' ');
 }
@@ -159,12 +162,28 @@ export function blindSensitiveStep(
   entry: ContractCommand | undefined,
   step: DigestStep
 ): Promise<DigestStep> {
-  return blindStep(step, (where, key, value) => isSecretStepValue(entry, where, key, value));
+  // An unset flag (null, false) reveals nothing and draws as absent; hashed, it drew as `--flag __redacted__`
+  // while the raw run omits it (review 2a4eea79.3).
+  return blindStep(
+    step,
+    (where, key, value) => shown(value) && isSecretStepValue(entry, where, key, value)
+  );
+}
+
+/** Whether one slot holds a secret in plain: unset values, the placeholder and a hashed value reveal nothing. */
+function carriesPlainSecret(
+  entry: ContractCommand | undefined,
+  where: 'params' | 'positionals',
+  key: string,
+  value: unknown
+): boolean {
+  if (!shown(value) || value === MASKED || isHashedStepValue(value)) return false;
+  return isSecretStepValue(entry, where, key, value);
 }
 
 /**
- * The slots of a step that carry a secret value in plain; empty for a step fit for the wire. An absent value, null
- * and the {@link MASKED} placeholder reveal nothing and pass.
+ * The slots of a step that carry a secret value in plain; empty for a step fit for the wire. An absent value, null,
+ * false and the {@link MASKED} placeholder reveal nothing and pass.
  */
 export function plainSecretSlots(
   entry: ContractCommand | undefined,
@@ -173,9 +192,7 @@ export function plainSecretSlots(
   const found: Array<{ where: 'params' | 'positionals'; key: string }> = [];
   for (const where of ['params', 'positionals'] as const) {
     for (const [key, value] of Object.entries(step[where] ?? {})) {
-      if (value === undefined || value === null || value === MASKED) continue;
-      if (isHashedStepValue(value)) continue;
-      if (isSecretStepValue(entry, where, key, value)) found.push({ where, key });
+      if (carriesPlainSecret(entry, where, key, value)) found.push({ where, key });
     }
   }
   return found;
