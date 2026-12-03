@@ -801,7 +801,7 @@
         "enterprise-company",
         "ring-canary"
       ],
-      "supplied_by": "PLAN-account-api-health.md S1 and S2, DI17",
+      "supplied_by": "PLAN-account-api-health.md S1 and S2, DI17, DI20 (company evidence reader)",
       "consumer": ".ci/rediacc_ci/deploy/verify_edge_endpoints.py",
       "params": [
         "stage"
@@ -813,7 +813,7 @@
         "enterprise-company",
         "ring-canary"
       ],
-      "supplied_by": "PLAN-preprod-simulation.md P2 and W1, DI17",
+      "supplied_by": "PLAN-preprod-simulation.md P2 and W1, DI17, DI20 (company evidence reader)",
       "params": [
         "stage"
       ]
