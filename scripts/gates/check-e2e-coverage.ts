@@ -613,6 +613,14 @@ const CI_LEG_ENABLE_FLAGS: Record<string, string> = {
 const PRODUCTION_DARK_SUITES: Record<string, string> = {
   'tests/20-image-build.test.ts':
     'BLOCKER: suite 20 builds VM images at about 35 minutes per test and no CI runner carries the image toolchain; it runs locally through playwright.image.config.ts (packages/e2e-tests/README.md "Deliberately not in CI", item 3).',
+  'tests/multicluster/00-topology.test.ts':
+    'BLOCKER: the local-only multi-cluster suite boots three KVM clusters at once (about 24 GiB, 28 GiB with MULTICLUSTER_CONCURRENT=1), over the 16 GiB runner ceiling, so no workflow selects playwright.multicluster.config.ts; packages/e2e-tests/README.md "Deliberately not in CI" items 1 and 2 carry the run command and the trigger to revisit.',
+  'tests/multicluster/01-fork-concurrent.test.ts':
+    'BLOCKER: the local-only multi-cluster suite boots three KVM clusters at once (about 24 GiB, 28 GiB with MULTICLUSTER_CONCURRENT=1), over the 16 GiB runner ceiling, so no workflow selects playwright.multicluster.config.ts; packages/e2e-tests/README.md "Deliberately not in CI" items 1 and 2 carry the run command and the trigger to revisit.',
+  'tests/multicluster/02-rehearse.test.ts':
+    'BLOCKER: the local-only multi-cluster suite boots three KVM clusters at once (about 24 GiB, 28 GiB with MULTICLUSTER_CONCURRENT=1), over the 16 GiB runner ceiling, so no workflow selects playwright.multicluster.config.ts; packages/e2e-tests/README.md "Deliberately not in CI" items 1 and 2 carry the run command and the trigger to revisit.',
+  'tests/multicluster/03-cross-site-migrate.test.ts':
+    'BLOCKER: the local-only multi-cluster suite boots three KVM clusters at once (about 24 GiB, 28 GiB with MULTICLUSTER_CONCURRENT=1), over the 16 GiB runner ceiling, so no workflow selects playwright.multicluster.config.ts; packages/e2e-tests/README.md "Deliberately not in CI" items 1 and 2 carry the run command and the trigger to revisit.',
   'tests/ops-lifecycle/18-ops-lifecycle.test.ts':
     'BLOCKER: these tests stop, start and reset the shared fleet the other suites run on, so no config selects them; ci-ops-test.yml drives ops setup, check, up, status and down on throwaway VMs, and the reset path (OpsManager.resetVMs) has no CI run at all.',
 };

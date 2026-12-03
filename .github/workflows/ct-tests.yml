@@ -1,7 +1,8 @@
 name: CT - Tests
 
 # Which suites run in which job is driven by the playwright.*.config.ts files.
-# Suites deliberately left OUT of CI (concurrent multi-cluster, cluster rehearse,
+# Suites deliberately left OUT of CI (the local-only multi-cluster suite,
+# playwright.multicluster.config.ts: concurrent fork, cluster rehearse, cross-site migrate,
 # image-build, destructive ops, the two ruled csi-sanity deviations, the examples
 # program, and the not-yet-enabled CLI migrate-routing suite) are documented, with
 # reasons, in packages/e2e-tests/README.md ("Deliberately not in CI").
