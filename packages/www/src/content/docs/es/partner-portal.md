@@ -1,98 +1,59 @@
 ---
-title: Portal de socios
-description: Para qué sirve cada página del portal de socios de Rediacc, desde el panel y el programa de estudio hasta clientes, acuerdos y ofertas.
+title: Portal de partners
+description: Cómo unirse al programa de partners de Rediacc, gestionar el equipo y el perfil del partner, y obtener la certificación.
 category: Guides
 tags:
   - account
 subcategory: account
 order: 15
 language: es
-sourceHash: "80b3664c74935763"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "bb7fd0f2e7b2f0e9"
+sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
-# Portal de socios
+# Portal de partners
 
-El portal de socios es la parte del portal web para los miembros del programa de socios de Rediacc, en **/account/partner**. Abarca cuatro tareas: unirse al programa, certificarse, gestionar clientes y sus licencias de evaluación, y registrar acuerdos y preparar ofertas. Quien pertenece al programa y también a una cuenta normal elige una al iniciar sesión y puede cambiar desde la barra lateral. Una cuenta ajena al programa ve un aviso de que se necesita acceso de socio.
+El portal de partners es la parte del portal web para los miembros del programa de partners de Rediacc, bajo **/account/partner**. Cubre la incorporación al programa, la certificación, la gestión de clientes y licencias de evaluación, y el registro de acuerdos y la creación de ofertas. Una persona que pertenece al programa y a una cuenta normal elige una al iniciar sesión y puede cambiar desde la barra lateral. Una cuenta ajena al programa ve un aviso de que hace falta acceso de partner. Los clientes, los acuerdos y las ofertas se describen en [Clientes, acuerdos y ofertas de los partners](/es/docs/partner-portal-customers).
 
-Cada sección siguiente es una página, con su finalidad y sus acciones principales.
+## Unirse al programa
 
-## Aceptar la invitación de socio
+1. Abre el enlace del correo de invitación. Lleva a **/account/partner/invite/accept**.
+2. El enlace te une a la organización del partner y continúa hacia el portal.
 
-La página de **/account/partner/invite/accept** completa la invitación para unirse a una organización de socios. El enlace del correo de invitación lleva un token, y al abrirlo se ingresa en el programa y se continúa al portal. Un enlace sin token, caducado o ya usado muestra una explicación, y un administrador del socio puede enviar una invitación nueva.
+Un enlace sin su token, uno caducado o uno ya usado muestra una explicación. Un administrador del partner puede enviar una invitación nueva.
 
-## Panel del socio
+## Panel, equipo y perfil
 
-El panel de **/account/partner** resume la situación del socio: el avance hacia el siguiente nivel con sus requisitos, una advertencia cuando hay certificados que caducan en menos de 30 días, los acuerdos recientes, los logros conseguidos y la racha actual de ejercicios. Es el punto de partida para decidir qué hacer a continuación, por ejemplo renovar un certificado para mantener el nivel.
+| Página | Ruta | Uso |
+|---|---|---|
+| Dashboard | `/account/partner` | Progreso de nivel con los requisitos del siguiente nivel, una advertencia cuando los certificados caducan en 30 días, acuerdos recientes, logros y la racha de ejercicios |
+| Team | `/account/partner/team` | Miembros e invitaciones pendientes. Los administradores del partner pueden **Invite member** por correo de trabajo, **Remove** a un miembro y **Cancel** una invitación. Los demás miembros solo ven la lista |
+| Public profile | `/account/partner/profile` | La ficha en el directorio público Find a partner. Aparecer es opcional. Los campos son nombre visible, descripción, URL del logotipo, países, idiomas y servicios. **Save listing** los guarda |
 
-## Equipo del socio
+Un administrador aprueba cada ficha, y cambiar cualquier campo público la devuelve a aprobación. Solo un administrador del partner puede editar.
 
-La página de equipo de **/account/partner/team** enumera los miembros de la organización de socios y sus invitaciones pendientes. Los administradores del socio pueden usar **Invitar miembro** (con el correo de trabajo), **Quitar** a un miembro y **Cancelar** una invitación. El resto de los miembros solo ve la lista.
+## Obtener la certificación
 
-## Perfil público
+1. Abre **/account/partner/study**. Tres itinerarios (ventas, técnico y clústeres) son secuencias de módulos.
+2. Abre un módulo. Su lección contiene actividades interactivas, y **Mark complete** se desbloquea después de intentar todas las actividades.
+3. Cuando se completan los módulos de un itinerario, **Take the exam** pasa a ser el siguiente paso.
+4. Abre **/account/partner/exam/:track** y selecciona **Start exam**. El examen tiene 20 preguntas en 30 minutos. **Submit exam** lo puntúa.
+5. Una puntuación de 10 o más aprueba y emite un certificado estándar. Una puntuación de 17 o más emite el certificado Pro. Tras un suspenso, la vista de resultados recomienda módulos para repasar.
 
-La página de perfil de **/account/partner/profile** controla la ficha de la empresa en el directorio público Buscar un socio. Aparecer es opcional. Los campos son nombre visible, descripción, URL del logotipo, países atendidos, idiomas y servicios, y **Guardar ficha** los almacena. Un administrador aprueba cada ficha, y cambiar cualquiera de los campos públicos la devuelve a aprobación. Solo un administrador del socio puede editar.
-
-## Programa de estudio
-
-La página de estudio de **/account/partner/study** enumera los itinerarios de ventas, técnico y de clústeres, cada uno una secuencia de módulos. Es el camino hacia la certificación: primero se completan los módulos de un itinerario y después **Hacer el examen** pasa a ser el siguiente paso. Cada módulo muestra su progreso, y un itinerario sin módulos publicados lo indica.
-
-## Módulo de estudio
-
-La página de un módulo, en **/account/partner/study/:track/:moduleId**, contiene la lección y sus actividades interactivas. **Marcar como completado** se desbloquea cuando se ha probado cada actividad, y Anterior y Siguiente recorren el itinerario.
-
-## Ejercicio diario
-
-El ejercicio de **/account/partner/drill** son cinco preguntas rápidas al día que mantienen fresco el conocimiento del producto. No hay temporizador y una respuesta incorrecta no cuesta nada. Cada respuesta muestra una explicación, y el resumen muestra la puntuación y las rachas actual y más larga. Cuando el ejercicio del día está hecho, la página invita a volver mañana.
-
-## Examen de certificación
-
-La página de examen de **/account/partner/exam/:track** realiza el examen de un itinerario: 20 preguntas en 30 minutos, y hacen falta 17 aciertos para aprobar. **Empezar examen** inicia el temporizador y **Enviar examen** lo corrige. La vista de resultados muestra la puntuación y, tras un suspenso, recomienda módulos para repasar. Aprobar emite un certificado.
+El ejercicio diario en **/account/partner/drill** son cinco preguntas al día sin temporizador. Una respuesta incorrecta no cuesta nada, cada respuesta muestra una explicación y el resumen muestra las rachas actual y más larga.
 
 ## Certificados
 
-La página de certificados de **/account/partner/certificates** enumera los certificados obtenidos con número, titular, itinerario, fechas de emisión y caducidad y estado. **Descargar PDF** guarda el certificado y **Copiar enlace de verificación** da un enlace que cualquiera puede abrir en la página de verificación. Las fechas de renovación determinan las advertencias de nivel que muestra el panel principal.
+La página **/account/partner/certificates** lista los certificados con número, titular, itinerario, fechas y estado. **Download PDF** guarda uno, y **Copy verification link** da un enlace que cualquiera puede abrir. Las fechas de renovación determinan las advertencias del panel.
 
-## Verificar un certificado
+La página pública **/account/verify** comprueba un número de certificado, y **/account/verify/:certificateNumber** abre el resultado directamente. No hace falta iniciar sesión. Muestra el titular, el itinerario, el programa, el estado y las fechas, o indica que no se encontró el número.
 
-La página pública de **/account/verify** comprueba un número de certificado, y un enlace con la forma **/account/verify/:certificateNumber** abre el resultado directamente. No requiere iniciar sesión y muestra el titular, el itinerario, el programa, el estado y las fechas de emisión y caducidad, o indica que el número no se encontró. Es para el cliente que quiere una prueba de que un socio está certificado.
+## Apoyo a las ventas
 
-## Material de ventas
+El índice en **/account/partner/enablement** reúne argumentos y guías: qué es Rediacc, un discurso breve, las capacidades principales, una guía para la primera reunión, el tratamiento de objeciones, el posicionamiento competitivo, un selector de soluciones, producto frente a servicios y una explicación de precios. Cada tema se abre en **/account/partner/enablement/:slug**.
 
-El índice de material de **/account/partner/enablement** reúne argumentos y guías para presentar y vender Rediacc: qué es Rediacc, un discurso de ascensor, capacidades principales, una guía para la primera reunión, gestión de objeciones, posicionamiento frente a la competencia, un selector de soluciones, producto frente a servicios y una explicación de precios.
+## Relacionado
 
-## Página de material
-
-Una guía de **/account/partner/enablement/:slug** muestra uno de esos temas completo, con un enlace de vuelta al índice. Un slug desconocido muestra un aviso de página no encontrada.
-
-## Clientes
-
-La página de clientes de **/account/partner/customers** enumera las organizaciones que gestiona el socio, con búsqueda por empresa o contacto. **Añadir cliente** pide la empresa, el nombre de un contacto y, opcionalmente, su correo. Añadir un cliente no envía ningún correo: el contacto recibe un enlace de inicio de sesión cuando se emite la primera oferta. Un cliente pertenece a un solo socio, y el correo de contacto que falte se puede añadir una vez desde la lista.
-
-## Detalle del cliente
-
-La página de **/account/partner/customers/:id** muestra los datos de contacto y las licencias de evaluación de un cliente. **Enviar enlace de acceso** envía al cliente por correo un enlace de inicio de sesión. **Emitir licencia de evaluación** crea una licencia de evaluación por un número de días elegido, hasta un máximo, con una licencia activa por cliente y un límite de licencias simultáneas. Cada licencia se puede descargar, volver a enviar por correo al cliente o revocar, lo que pone fin al acceso del cliente. El cliente las ve en la pestaña Pruebas descrita en [Suscripciones y Licencias](/es/docs/subscription-licensing).
-
-## Acuerdos
-
-La página de acuerdos de **/account/partner/deals** enumera los acuerdos registrados con número, cliente, valor, estado y ventana de protección, con filtro por estado y búsqueda por cliente o número. Registrar un acuerdo protege el margen del socio en una oportunidad durante una ventana de 90 días una vez aprobado el acuerdo.
-
-## Registrar un acuerdo
-
-El formulario de **/account/partner/deals/new** envía una oportunidad para su aprobación. Pide un cliente existente o nuevo (empresa y dominio), el valor y la moneda, una fecha de cierre prevista con una antelación mínima en días y una descripción. Las renovaciones no se pueden registrar como acuerdos nuevos.
-
-## Detalle del acuerdo
-
-La página de **/account/partner/deals/:id** muestra la descripción del acuerdo, su cronología de estados, la ventana de protección y las ofertas vinculadas. Mientras el acuerdo esté aprobado y dentro de su ventana de protección, el descuento de acuerdo registrado se aplica a las ofertas vinculadas a él. **Marcar como ganado** y **Marcar como perdido** registran el resultado, y solo mientras la ventana de protección siga abierta.
-
-## Ofertas
-
-La página de ofertas de **/account/partner/offers** enumera las propuestas a clientes con su número de presupuesto, estado y última actualización. **Nueva oferta** pide un nombre de oferta y un cliente. Cada fila se puede abrir, duplicar, archivar una vez emitida o eliminar mientras sea un borrador.
-
-## Constructor de ofertas
-
-El constructor de **/account/partner/offers/:id** configura una oferta sección a sección: configuración inicial, capacidad, funciones, formación, soporte, migración, recuperación, seguridad, desbloqueos y descuento. La dirección `/account/partner/offers/:id/:section` abre una sección concreta. Los cambios se guardan automáticamente, y en la sección de descuento se puede vincular un acuerdo registrado. **Emitir presupuesto** congela una instantánea, asigna un número de presupuesto y deja la oferta en solo lectura.
-
-## Propuesta de la oferta
-
-La propuesta de **/account/partner/offers/:id/proposal** es la versión de una oferta destinada al cliente. **Descargar PDF** genera el documento que se envía, y **Volver al constructor** regresa al constructor.
+- [Clientes, acuerdos y ofertas de los partners](/es/docs/partner-portal-customers)
+- [Administración de partners](/es/docs/admin-portal-partners)
+- [Suscripción y licencias](/es/docs/subscription-licensing)
