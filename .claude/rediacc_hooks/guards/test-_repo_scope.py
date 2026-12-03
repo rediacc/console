@@ -344,6 +344,15 @@ WALK_OFF = {
     ],
 }
 # The ADMITTED rows each guard admits ONLY through the scope: block_blanket_git_add and block_unproven_bulk_transform still admit a `-C`/`cd` outside this tree by `target_root`, and block_pathspecless_git_commit admits `-C /tmp/...`, `cd /tmp/...` and a line with `git init` by its text markers, so for those three only the event `cwd` row is the scope's alone.
+# Since c3fbe2c9d2 block_blanket_git_add places each `git add` a second way, `_repo_scope.placed_top` from the event cwd, and that call admits the scratch repository the event cwd sits in too. The scope plant takes both calls out for it; with only `elsewhere` out the row stays admitted and the plant would prove nothing.
+SCOPE_OFF_EXTRA = {
+    "block_blanket_git_add": [
+        (
+            '_target = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("add"), expected, root)',
+            '_target = ""',
+        )
+    ],
+}
 SCOPE_ONLY = {
     "block_blanket_git_add": ("scratch by the event cwd",),
     "block_unproven_bulk_transform": ("scratch by the event cwd",),
@@ -353,7 +362,14 @@ plants = 0
 for stem in GUARDS:
     rows = rows_for(stem)
     picks = [
-        ("the scope call taken out", SCOPE_OFF, None, "ADMITTED", SCOPE_ONLY.get(stem), 2),
+        (
+            "the scope call taken out",
+            SCOPE_OFF + SCOPE_OFF_EXTRA.get(stem, []),
+            None,
+            "ADMITTED",
+            SCOPE_ONLY.get(stem),
+            2,
+        ),
         ("the walk taken out", WALK_OFF.get(stem), None, "WALK", None, 0),
         (
             "the common-dir comparison taken out",
