@@ -2,7 +2,7 @@
 
     python3 lease_weight.py <root> <command> [<args>...]
 
-WHY. Writers in leases, gates and a fleet `vm:check` share the same CPUs, and writers beside a fleet run made load 70-90 and false timeouts. A command started from a lease root (`.claude/worktrees/agent-*`) re-execs under `systemd-run --user --scope -p CPUWeight=20` with `VITEST_MAX_WORKERS=4`, so the fleet run keeps its share and the writers keep landing. The main checkout, the proof tree, the landing tree and `vm:check` keep full weight. When `systemd-run` is missing or the cpu controller is not delegated to the user manager, the command runs unwrapped and one line on stderr says why.
+WHY. Writers in leases, gates and a fleet `vm:check` share the same CPUs, and writers beside a fleet run made load 70-90 and false timeouts. A command started from a lease root (`.claude/worktrees/agent-*`) re-execs under `systemd-run --user --scope -p CPUWeight=20` with `VITEST_MAX_WORKERS=4`, so the fleet run keeps its share and the writers keep landing. The main checkout, the proof tree, the landing tree and `vm:check` keep full weight. When `systemd-run` is missing or the cpu controller is not delegated to the user manager, the command runs unwrapped at full CPU weight, still with the worker cap, and one line on stderr says why and names the cap.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ def cpu_delegated(path=None):
 def has_bus(env):
     """True when `systemd-run --user` can reach the user manager: systemd-run reads `$XDG_RUNTIME_DIR/bus`, so a runtime directory without that socket cannot be used whatever DBUS_SESSION_BUS_ADDRESS says."""
     run = env.get("XDG_RUNTIME_DIR")
-    return bool(run) and (pathlib.Path(run) / "bus").exists()
+    return bool(run) and (pathlib.Path(run) / "bus").is_socket()
 
 
 def plan(argv, root, env, which, delegated, is_lease=is_lease_root, bus=None):
@@ -56,17 +56,21 @@ def plan(argv, root, env, which, delegated, is_lease=is_lease_root, bus=None):
         return list(argv), env, None
     env[MARK] = "1"
     env.setdefault("VITEST_MAX_WORKERS", WORKERS)
+    tail = (
+        "; running at full CPU weight, VITEST_MAX_WORKERS=%s still applies"
+        % env["VITEST_MAX_WORKERS"]
+    )
     runner = which("systemd-run")
     if not runner:
-        return list(argv), env, "lease_weight: systemd-run not found; running at full weight"
+        return list(argv), env, "lease_weight: systemd-run not found" + tail
     if not delegated:
         return (
             list(argv),
             env,
-            "lease_weight: cpu controller not delegated to the user manager; running at full weight",
+            "lease_weight: cpu controller not delegated to the user manager" + tail,
         )
     if not (has_bus(env) if bus is None else bus):
-        return list(argv), env, "lease_weight: no user session bus; running at full weight"
+        return list(argv), env, "lease_weight: no user session bus" + tail
     return [runner, "--user", "--scope", "-p", WEIGHT, *argv], env, None
 
 
