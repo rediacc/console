@@ -4,7 +4,6 @@ description: The CLI config file, what each section holds and how to edit it saf
 category: Concepts
 tags:
   - cli
-  - configuration
 subcategory: architecture
 order: 0.2
 language: en

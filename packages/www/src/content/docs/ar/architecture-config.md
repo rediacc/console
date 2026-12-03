@@ -4,11 +4,10 @@ description: ملف إعدادات CLI وما يضمه كل قسم وكيفية 
 category: Concepts
 tags:
   - cli
-  - configuration
 subcategory: architecture
 order: 0.2
 language: ar
-sourceHash: "bd1035f5e4167cbf"
+sourceHash: "5c4d7f034ce56b0a"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
