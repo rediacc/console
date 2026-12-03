@@ -132,7 +132,23 @@ SUFFIXED_PREFIXES: tuple[str, ...] = (
     "AWS_SES_ACCESS_KEY_ID",
     "AWS_SES_SECRET_ACCESS_KEY",
     "OBS_OTLP_CREDENTIALS",
+    # Social sign-in clients (PLAN-identity-sso L8), one id and secret per provider and region. Optional: an unset provider is "" on the Worker, which hides its button and answers its start route 404, so no guard below names them.
+    "OAUTH_GOOGLE_CLIENT_ID",
+    "OAUTH_GOOGLE_CLIENT_SECRET",
+    "OAUTH_GITHUB_CLIENT_ID",
+    "OAUTH_GITHUB_CLIENT_SECRET",
+    "OAUTH_GITLAB_CLIENT_ID",
+    "OAUTH_GITLAB_CLIENT_SECRET",
 )
+
+# Microsoft's sign-in client, read the same way (`<PREFIX>_<SUFFIX>`) but kept out of `SUFFIXED_PREFIXES`: no vault entry exists yet, so listing it there would make the bws-map and builder-env-contract gates demand names that are not in the vault. Optional like the six above; move it into the tuple once the entries exist.
+OAUTH_OPTIONAL_PREFIXES: tuple[str, ...] = (
+    "OAUTH_MICROSOFT_CLIENT_ID",
+    "OAUTH_MICROSOFT_CLIENT_SECRET",
+)
+
+# Every social sign-in client name, in the order of the last entries of `KEYS`.
+OAUTH_KEYS: tuple[str, ...] = (*SUFFIXED_PREFIXES[3:], *OAUTH_OPTIONAL_PREFIXES)
 
 # The forensics evidence bucket's connection (PLAN-forensics-shipping FS12), one triple per REGION: the bucket `forensics-<region>` serves both channels, so the names carry the suffix only, `<PREFIX>_<SUFFIX>`. The bucket name and region are plain vars in workers/account/wrangler.*.toml. The endpoint is the evidence account's own S3 host, so no jurisdiction label is spliced into it.
 FORENSICS_PREFIXES: tuple[str, ...] = (
@@ -249,6 +265,14 @@ KEYS: tuple[tuple[str, str, str], ...] = (
     ("ACCOUNT_FORENSICS_S3_ENDPOINT", "forensics_endpoint", ""),
     ("ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID", "forensics_akid", ""),
     ("ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY", "forensics_secret", ""),
+    ("OAUTH_GOOGLE_CLIENT_ID", "oauth_google_id", ""),
+    ("OAUTH_GOOGLE_CLIENT_SECRET", "oauth_google_secret", ""),
+    ("OAUTH_GITHUB_CLIENT_ID", "oauth_github_id", ""),
+    ("OAUTH_GITHUB_CLIENT_SECRET", "oauth_github_secret", ""),
+    ("OAUTH_GITLAB_CLIENT_ID", "oauth_gitlab_id", ""),
+    ("OAUTH_GITLAB_CLIENT_SECRET", "oauth_gitlab_secret", ""),
+    ("OAUTH_MICROSOFT_CLIENT_ID", "oauth_microsoft_id", ""),
+    ("OAUTH_MICROSOFT_CLIENT_SECRET", "oauth_microsoft_secret", ""),
 )
 
 # The unconditional `_require_nonempty` calls (the twin's fifteen at :198-212, plus the port's own: the config server key, the store KEK, the free-licence key, the Analytics Engine pair and the four contact and alerts addresses), in order. The FIRST empty one ends the run, so the order is observable in the message.
@@ -413,6 +437,9 @@ def read_env() -> dict[str, str]:
     for prefix in FORENSICS_PREFIXES:
         name = "%s_%s" % (prefix, suffix)
         env[name] = os.environ.get(name, "")
+    for prefix in OAUTH_OPTIONAL_PREFIXES:
+        name = "%s_%s" % (prefix, suffix)
+        env[name] = os.environ.get(name, "")
     # BOTH channels' config server key names for this region, so that `resolve` can REFUSE the other one.
     for prefix in SUFFIXED_CHANNEL_PREFIXES:
         for channel in (CHANNEL_STABLE, CHANNEL_EDGE):
@@ -564,6 +591,9 @@ def resolve(env: dict[str, str]) -> dict[str, str]:
             "forensics_secret": forensics[2],
         }
     )
+    # The social sign-in clients: the Worker key is the prefix itself, the value comes from `<PREFIX>_<SUFFIX>`.
+    for key, var, _source in KEYS[-len(OAUTH_KEYS) :]:
+        values[var] = indirect(env, key, suffix)
     return values
 
 

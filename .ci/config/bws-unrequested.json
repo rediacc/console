@@ -168,6 +168,78 @@
       "kind": "no-github-twin",
       "reason": "no OAuth or web flow exists in console, account, renet or elite; CI authenticates as the App with its private key. Stored so the App's credential set lives in one place."
     },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_ASIA": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_EU": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_US": {
+      "kind": "no-github-twin",
+      "reason": "A bench social sign-in client (PLAN-identity-sso L8), bound only by `bws_env exec --profile deploy-bench-<region>` (aliased to the plain OAUTH name) for the local rediacc_ci.ops.deploy_bench; no workflow deploys bench."
+    },
     "OBS_OTLP_CREDENTIALS": {
       "kind": "no-github-twin",
       "reason": "pre-regional leftover holding ONE region's value; the deploy uses the regional trio below. One stored value cannot be compared against three genuinely different regional secrets."

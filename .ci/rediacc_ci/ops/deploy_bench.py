@@ -382,6 +382,15 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "ALERTS_NOTIFY_EMAIL": os.environ.get("ALERTS_NOTIFY_EMAIL") or DEFAULT_ALERTS_NOTIFY,
         # The cron heartbeat's ingest bearer (PLAN-cloud-inventory DI10, DI11). No deploy-bench profile binds it, so bench pushes "" and posts no heartbeat: a bench Worker reports REGION eu|us|asia, and its `cron-<region>-*` source would answer for the production Worker of that region.
         "OPS_HEALTH_INGEST_TOKEN": "",
+        # Social sign-in clients (PLAN-identity-sso L8): the deploy-bench-<region> profile aliases each `OAUTH_<P>_CLIENT_<ID|SECRET>_BENCH_<REGION>` entry to the plain name, and an unbound provider is "" (button hidden, start route 404).
+        "OAUTH_GOOGLE_CLIENT_ID": os.environ.get("OAUTH_GOOGLE_CLIENT_ID") or "",
+        "OAUTH_GOOGLE_CLIENT_SECRET": os.environ.get("OAUTH_GOOGLE_CLIENT_SECRET") or "",
+        "OAUTH_GITHUB_CLIENT_ID": os.environ.get("OAUTH_GITHUB_CLIENT_ID") or "",
+        "OAUTH_GITHUB_CLIENT_SECRET": os.environ.get("OAUTH_GITHUB_CLIENT_SECRET") or "",
+        "OAUTH_GITLAB_CLIENT_ID": os.environ.get("OAUTH_GITLAB_CLIENT_ID") or "",
+        "OAUTH_GITLAB_CLIENT_SECRET": os.environ.get("OAUTH_GITLAB_CLIENT_SECRET") or "",
+        "OAUTH_MICROSOFT_CLIENT_ID": os.environ.get("OAUTH_MICROSOFT_CLIENT_ID") or "",
+        "OAUTH_MICROSOFT_CLIENT_SECRET": os.environ.get("OAUTH_MICROSOFT_CLIENT_SECRET") or "",
     }
 
 

@@ -206,7 +206,7 @@ PORT_ONLY_ADDRESSES = (
 
 
 def _without_config_key(calls: str) -> str:
-    """The recorded call with the document lines the twin never had removed: the free-licence HMAC key, the AE read token, the AI gateway logs token, the Cloudflare account id, the backup store KEK, the config server key, the commercial register's name and the sales-digest recipient, the four contact and alerts addresses, the ops-health ingest bearer and the three forensics store values (the document's last nine keys, so their lines and the comma before them go)."""
+    """The recorded call with the document lines the twin never had removed: the free-licence HMAC key, the AE read token, the AI gateway logs token, the Cloudflare account id, the backup store KEK, the config server key, the commercial register's name and the sales-digest recipient, the four contact and alerts addresses, the ops-health ingest bearer and the three forensics store values and the eight social sign-in client values (the document's last keys, so their lines and the comma before them go)."""
     calls = calls.replace('  "SELLER_REGISTER_NAME": "",\n', "")
     calls = calls.replace('  "FREE_LICENSE_HMAC_KEY": "hm",\n', "")
     calls = calls.replace('  "ACCOUNT_AE_READ_TOKEN": "ae",\n', "")
@@ -220,6 +220,7 @@ def _without_config_key(calls: str) -> str:
             *PORT_ONLY_ADDRESSES,
             "OPS_HEALTH_INGEST_TOKEN",
             *port.FORENSICS_PREFIXES,
+            *port.OAUTH_KEYS,
         )
     )
     return re.sub(r'(,\n  "(?:%s)": "[^\n]*")+\n\}' % tail, "\n}", calls)
@@ -638,14 +639,15 @@ def test_the_keys_with_no_plain_source_name_are_the_twelve_the_comment_lists() -
     """Review 464878df.1 and .2: nine computed values plus the three forensics values read under a constructed name have an empty third field, as the KEYS comment and the module docstring say."""
     empty = {key for key, _var, source in port.KEYS if not source}
     forensics = set(port.FORENSICS_PREFIXES)
-    assert len(empty) == 12
+    assert len(empty) == 12 + len(port.OAUTH_KEYS)
     assert forensics <= empty
-    assert len(empty - forensics) == 9
+    assert set(port.OAUTH_KEYS) <= empty
+    assert len(empty - forensics - set(port.OAUTH_KEYS)) == 9
 
 
 def test_the_three_sibling_scripts_are_not_the_same_script() -> None:
     """THE ASSUMPTION THAT WOULD PORT THIS ONE WRONG, refuted in one place. This is the only member of the family that decides anything, and every difference below is driven by a test above."""
-    assert len(port.KEYS) == 42
+    assert len(port.KEYS) == 42 + 8
     assert len(www.KEYS) == 22
     assert len(preview.KEYS) == 12
     assert len(port.REQUIRED_NONEMPTY) == 23
@@ -704,7 +706,7 @@ def test_pure_helpers() -> None:
     assert argv[0] == "jq"
     assert len(argv) == 2, "the program only; the values travel on stdin"
     assert argv[-1].startswith("{ACCOUNT_ED25519_PUBLIC_KEY: .ed25519_pub")
-    assert argv[-1].endswith("ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY: .forensics_secret}")
+    assert argv[-1].endswith("OAUTH_MICROSOFT_CLIENT_SECRET: .oauth_microsoft_secret}")
     document = json.loads(port.jq_input({"seller_city": "Delft"}))
     assert list(document) == [var for _key, var, _source in port.KEYS]
     assert document["seller_city"] == "Delft"
@@ -1297,3 +1299,66 @@ def test_a_half_configured_forensics_triple_is_refused(
     for value in partial.values():
         assert value not in proc.stderr
         assert value not in proc.stdout
+
+
+# Social sign-in clients (PLAN-identity-sso L8): one id and secret per provider, read per region by the constructed `<PREFIX>_<SUFFIX>` name and pushed under the plain Worker name. Microsoft is optional and no profile or guard names it.
+OAUTH_PROVIDERS = ("GOOGLE", "GITHUB", "GITLAB")
+
+
+def _oauth_names(suffix: str, providers: tuple[str, ...] = OAUTH_PROVIDERS) -> dict[str, str]:
+    return {
+        "OAUTH_%s_CLIENT_%s_%s" % (p, kind, suffix): "%s-%s-%s" % (p.lower(), kind.lower(), suffix)
+        for p in providers
+        for kind in ("ID", "SECRET")
+    }
+
+
+def _pushed_document(calls: str) -> dict[str, str]:
+    return json.loads(calls.split("STDIN<<<", 1)[1].rsplit(">>>", 1)[0])
+
+
+def test_the_oauth_fan_ins_are_the_three_providers_with_both_halves() -> None:
+    expected = {"OAUTH_%s_CLIENT_%s" % (p, k) for p in OAUTH_PROVIDERS for k in ("ID", "SECRET")}
+    assert expected <= set(port.SUFFIXED_PREFIXES)
+    assert not any("MICROSOFT" in p for p in port.SUFFIXED_PREFIXES), "no vault entry exists yet"
+    assert set(port.OAUTH_OPTIONAL_PREFIXES) == {
+        "OAUTH_MICROSOFT_CLIENT_ID",
+        "OAUTH_MICROSOFT_CLIENT_SECRET",
+    }
+
+
+@pytest.mark.parametrize("suffix", ["EU", "US", "ASIA"])
+def test_each_region_pushes_its_own_oauth_clients(tmp_path: pathlib.Path, suffix: str) -> None:
+    other = "US" if suffix != "US" else "EU"
+    env = {**_oauth_names(suffix), **_oauth_names(other)}
+    base = {
+        "AWS_SES_ACCESS_KEY_ID_%s" % suffix: "sk",
+        "AWS_SES_SECRET_ACCESS_KEY_%s" % suffix: "ss",
+        "OBS_OTLP_CREDENTIALS_%s" % suffix: '{"user":"u","pass":"p"}',
+        "ACCOUNT_CONFIG_SERVER_KEY_%s_STABLE" % suffix: CONFIG_KEY,
+        "ACCOUNT_BACKUP_STORE_KEK_%s_STABLE" % suffix: KEK_VALUE,
+    }
+    proc, calls = _port_raw(tmp_path, SUFFIX=suffix, **STABLE_PAIR, **base, **env)
+    assert proc.returncode == 0, proc.stderr
+    doc = _pushed_document(calls)
+    for p in OAUTH_PROVIDERS:
+        for kind in ("ID", "SECRET"):
+            assert doc["OAUTH_%s_CLIENT_%s" % (p, kind)] == "%s-%s-%s" % (
+                p.lower(),
+                kind.lower(),
+                suffix,
+            )
+
+
+def test_an_unset_oauth_provider_is_pushed_empty_and_never_refused(tmp_path: pathlib.Path) -> None:
+    proc, calls = _port_raw(tmp_path, **STABLE_PAIR)
+    assert proc.returncode == 0, proc.stderr
+    doc = _pushed_document(calls)
+    for name in port.OAUTH_KEYS:
+        assert doc[name] == ""
+
+
+def test_microsoft_is_read_by_its_region_name_when_present(tmp_path: pathlib.Path) -> None:
+    proc, calls = _port_raw(tmp_path, **STABLE_PAIR, **_oauth_names("EU", ("MICROSOFT",)))
+    assert proc.returncode == 0, proc.stderr
+    assert _pushed_document(calls)["OAUTH_MICROSOFT_CLIENT_ID"] == "microsoft-id-EU"
