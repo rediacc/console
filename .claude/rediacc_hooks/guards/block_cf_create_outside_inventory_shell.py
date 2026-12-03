@@ -1,0 +1,73 @@
+"""Refuse a Bash command that writes a Cloudflare resource create outside the inventory helper: the shell half of block_cf_create_outside_inventory.
+
+WHY (agent/plans/PLAN-cloud-inventory.md, INV5). The edit half judges the text an Edit or Write would leave; a heredoc, a redirect, an in-place `sed` or a copier reaches the same drill, test and lab files around it. A create spelled that way registers no owner, purpose or TTL, so the reaper cannot name the leftover.
+
+WHAT COUNTS AS A WRITE is the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, a Python write call's target), judged where it lands, under the nearest checkout holding .ci/config/cloud-inventory.json, by the same rules as the edit half (`_cf_create`): a create form the command's text spells that the file does not already hold, in a code or workflow file outside the allowed set, or a new `name = "..."` in a wrangler config that is no production deploy file. A command that only RUNS a create (no write onto a file) is not this guard's.
+
+RESIDUE: a path assembled from parts, and a tracked script edited to write the file and then run, are not read. check:ci-cf-inventory still greps the tree.
+
+THIS GUARD HAS ITS OWN SUITE (`OWN_SUITE = True`): the shell rows of `test-block_cf_create_outside_inventory.py`, run by `test-block_cf_create_outside_inventory_shell.py`.
+"""
+
+from rediacc_hooks import hookio, shellscan
+from rediacc_hooks.guards import _cf_create as create
+from rediacc_hooks.guards import tables
+
+CHAIN = "pre-bash"
+OWN_SUITE = True
+ORDER = 76
+__getattr__ = tables("block_cf_create_outside_inventory_shell", "EDGE_CASES")
+
+# The create-form test is the guard's core: with it gone every create passes.
+DEFECT = ("        what = create.finding(kind, added)", "        what = None")
+
+_WRITES = frozenset(
+    ("redirect", "append", "tee", "in-place", "copy", "option", "truncate", "interpreter", "unread")
+)
+
+MESSAGE = (
+    "BLOCKED: this command would write %s into %s, outside the inventory helper.\n"
+    "\n"
+    "Every test, drill and lab resource has an owner, a purpose and a TTL in\n"
+    ".ci/config/cloud-inventory.json. Create it through %s\n"
+    "so the reaper can expire it. Only the helper and the production deploy files spell a create.\n"
+    "Plan: %s\n"
+)
+
+
+def _carried(path):
+    """The lines the file at PATH already holds: a command that only respells one adds nothing."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _finding(cmd, records):
+    """(what, rel) for the first write that lands a create outside the helper, or (None, None)."""
+    for write in records:
+        if write.how not in _WRITES or not write.path or "\0" in write.path:
+            continue
+        rel = create.relative(write.path)
+        if rel is None:
+            continue
+        kind = create.subject(rel)
+        if kind is None:
+            continue
+        added = create.added_lines(_carried(write.path), cmd)
+        what = create.finding(kind, added)
+        if what:
+            return what, rel
+    return None, None
+
+
+def run(ev):
+    cmd = ev.field("tool_input", "command")
+    if not cmd:
+        return hookio.ALLOW
+    what, rel = _finding(cmd, shellscan.event_write_records(ev))
+    if not what:
+        return hookio.ALLOW
+    ev.warn_raw(MESSAGE % (what, rel, create.HELPER, create.PLAN))
+    return hookio.DENY

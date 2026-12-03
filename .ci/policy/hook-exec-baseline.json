@@ -65,6 +65,8 @@
         "block_blanket_git_add": 134,
         "block_ci_polling": 58,
         "block_ci_reverse_poll": 48,
+        "block_cf_create_outside_inventory": 67,
+        "block_cf_create_outside_inventory_shell": 73,
         "block_ci_skip_token": 66,
         "block_cli_bundle": 128,
         "block_commit_meta": 459,
