@@ -5674,12 +5674,188 @@ def test_the_fleet_lock_file_name_is_unchanged() -> None:
     }
 
 
-def test_commit_does_not_combine_with_dry_run_or_changed() -> None:
-    for extra in ("--dry-run", "--changed"):
-        with pytest.raises(SystemExit):
-            vm_check.parse_args(["--commit", "abc1234", extra], {})
+def test_commit_does_not_combine_with_dry_run() -> None:
+    with pytest.raises(SystemExit):
+        vm_check.parse_args(["--commit", "abc1234", "--dry-run"], {})
     assert vm_check.parse_args(["--commit", " abc1234 "], {}).commit == "abc1234"
     assert vm_check.parse_args([], {}).commit == ""
+
+
+# --------------------------------------------------------------------------- PT2: --commit with --changed, holding the kept clone (agent/plans/PLAN-proof-tree.md D4)
+
+
+def test_commit_combines_with_changed() -> None:
+    """PT2 case 1, the parse half. Its control: the old refusal ("--commit judges the whole pinned tree") restored makes this raise SystemExit."""
+    opts = vm_check.parse_args(["--commit", "abc1234", "--changed"], {})
+    assert opts.commit == "abc1234"
+    assert opts.changed is True
+
+
+def _vcs(cwd: pathlib.Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(cwd), "-c", "user.email=t@t", "-c", "user.name=t", *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _commit_file(repo: pathlib.Path, rel: str, text: str) -> str:
+    path = repo / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    _vcs(repo, "add", rel)
+    _vcs(repo, "commit", "-q", "-m", rel)
+    return _vcs(repo, "rev-parse", "HEAD")
+
+
+def test_a_pinned_changed_run_selects_phases_from_the_pinned_diff(tmp_path: pathlib.Path) -> None:
+    """PT2 case 1, the trigger half: the pinned commit touches only the CLI remote code (renet side); the main checkout's later commit touches packages/shared/src (account side). The pinned run diffs the pinned commit against its push base in the main checkout, so only the renet phase is required."""
+    live = tmp_path / "live"
+    live.mkdir()
+    _vcs(live, "init", "-q", "-b", "work")
+    base = _commit_file(live, "README.md", "base\n")
+    _vcs(live, "update-ref", "refs/remotes/origin/work", base)
+    pinned = _commit_file(live, "packages/cli/src/remote/pinned.ts", "export const p = 1;\n")
+    _commit_file(live, "packages/shared/src/later.ts", "export const l = 1;\n")
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(live), str(clone)], check=True)
+    _vcs(clone, "checkout", "-q", "--detach", pinned)
+    world = World(clone)
+    check = _bare_check(
+        tmp_path,
+        world,
+        opts=vm_check.Options(changed=True, commit=pinned),
+        publish_root=live,
+    )
+    check.head = pinned
+    check.tree = _vcs(clone, "rev-parse", "HEAD^{tree}")
+    assert check._evaluate_trigger() is True
+    assert check.phases["renet"]["required"] is True
+    assert check.phases["account"]["required"] is False, check.trigger_info
+    assert check.trigger_info["sides"] == ["renet"]
+    assert check.trigger_info["hits"] == ["packages/cli/src/remote/pinned.ts"], check.trigger_info
+    assert check.trigger_info["base"] == "origin/work"
+
+
+def test_a_pinned_commit_already_below_the_push_base_selects_nothing(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The merge base is the PINNED commit's, not the main checkout HEAD's. Its control: with push_base's HEAD merge base kept, the clone's tree (the pinned commit) is diffed against the later pushed commit, the removal of packages/shared/src/later.ts reads as an account hit, and the trigger fires."""
+    live = tmp_path / "live"
+    live.mkdir()
+    _vcs(live, "init", "-q", "-b", "work")
+    _commit_file(live, "README.md", "base\n")
+    pinned = _commit_file(live, "packages/cli/src/remote/pinned.ts", "export const p = 1;\n")
+    later = _commit_file(live, "packages/shared/src/later.ts", "export const l = 1;\n")
+    _vcs(live, "update-ref", "refs/remotes/origin/work", later)
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(live), str(clone)], check=True)
+    _vcs(clone, "checkout", "-q", "--detach", pinned)
+    check = _bare_check(
+        tmp_path,
+        World(clone),
+        opts=vm_check.Options(changed=True, commit=pinned),
+        publish_root=live,
+    )
+    check.head = pinned
+    check.tree = _vcs(clone, "rev-parse", "HEAD^{tree}")
+    assert check._evaluate_trigger() is False, check.trigger_info
+
+
+def test_a_second_pinned_run_while_the_clone_lock_is_held_is_refused_naming_the_holder(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """PT2 case 2: a live holder (another pinned run, or ci:quick in the clone) refuses the run before the lock, the fleet or the gateway is touched, and leaves the holder's lock as it was."""
+    holder = subprocess.Popen(["sleep", "30"])
+    body = json.dumps({"pid": holder.pid, "at": "2026-12-03T14:00:00.000Z"})
+    try:
+
+        def plant(_live: pathlib.Path) -> None:
+            (tmp_path / "clone.lock").write_text(body)
+
+        rc, out, world, _live, _clone = _pinned_run(tmp_path, before=plant)
+    finally:
+        holder.kill()
+        holder.wait()
+    assert rc == vm_check.EXIT_FAILED, out
+    err = capsys.readouterr().err
+    assert "held by pid %d since 2026-12-03T14:00:00.000Z" % holder.pid in err, err
+    assert world.calls == []
+    assert (tmp_path / "clone.lock").read_text() == body
+    assert lock_is_free(tmp_path)
+
+
+def test_a_pinned_run_holds_the_clone_lock_for_its_whole_run_and_releases_it(
+    tmp_path: pathlib.Path,
+) -> None:
+    """The lock names this process while the run's steps run, and is gone after; a lock left by a dead pid is taken over."""
+    dead = subprocess.Popen(["true"])
+    dead.wait()
+    lock_file = tmp_path / "clone.lock"
+    seen: list[Any] = []
+
+    class Watched(World):
+        def run(self, argv, env=None, timeout=None) -> vm_check.Result:
+            if not seen:
+                seen.append(json.loads(lock_file.read_text())["pid"])
+            return super().run(argv, env, timeout)
+
+    live = tmp_path / "live"
+    clone = tmp_path / "clone"
+    live.mkdir()
+    clone.mkdir()
+    (live / ".account-state").write_text("gateway_port=4111\n")
+    lock_file.write_text(json.dumps({"pid": dead.pid, "at": "x"}))
+    world = Watched(clone)
+    out = io.StringIO()
+    rc = vm_check.main(
+        ["--commit", "abc1234", "--keep-work", "--wait", "0"],
+        pin_fn=lambda _live, _spec, _env: (clone, HEAD),
+        root=live,
+        host=world,
+        account=FakeAccount(),
+        lock=vm_check.Lock(tmp_path / "vm-check.lock"),
+        out=out,
+        environ={"HOME": str(tmp_path / "home"), "VM_NET_BASE": NET},
+        inputs_fn=lambda _root: DIGEST,
+        account_modified_fn=lambda _root: False,
+        dirty_fn=lambda _root, _surfaces: False,
+        renet_modified_fn=lambda _root: False,
+        account_digest_fn=lambda _root: ADIGEST,
+        u1_fn=stub_u1,
+        extra_fns=STUB_EXTRA,
+    )
+    assert rc == vm_check.EXIT_VERIFIED, out.getvalue()
+    assert seen == [os.getpid()]
+    assert not lock_file.exists()
+
+
+def test_a_clone_that_moves_while_the_lock_is_taken_is_refused(tmp_path: pathlib.Path) -> None:
+    answers = iter([(tmp_path / "clone", HEAD), (tmp_path / "clone", "9" * 40)])
+    (tmp_path / "clone").mkdir()
+    rc = vm_check.main(
+        ["--commit", "abc1234", "--keep-work", "--wait", "0"],
+        pin_fn=lambda _live, _spec, _env: next(answers),
+        root=tmp_path,
+        host=make_world(tmp_path),
+        account=FakeAccount(),
+        lock=vm_check.Lock(tmp_path / "vm-check.lock"),
+        out=io.StringIO(),
+        environ={"HOME": str(tmp_path / "home"), "VM_NET_BASE": NET},
+    )
+    assert rc == vm_check.EXIT_FAILED
+    assert not (tmp_path / "clone.lock").exists()
+
+
+def test_release_never_removes_a_lock_another_process_took(tmp_path: pathlib.Path) -> None:
+    path = vm_check.clone_lock_path(tmp_path / "clone")
+    assert path == tmp_path / "clone.lock"
+    assert vm_check.hold_clone_lock(tmp_path / "clone", pid=os.getpid()) == path
+    assert "held by pid %d" % os.getpid() in str(vm_check.hold_clone_lock(tmp_path / "clone"))
+    path.write_text(json.dumps({"pid": 1, "at": "x"}))
+    vm_check.release_clone_lock(path)
+    assert path.exists()
 
 
 def test_kept_clone_dir_follows_the_ci_quick_formula(tmp_path: pathlib.Path) -> None:

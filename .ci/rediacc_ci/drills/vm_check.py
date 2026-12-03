@@ -1725,7 +1725,7 @@ class Options:
     dry_run: bool = False
     # `--paths <p>[,...]` (only with `--dry-run`) evaluates the given console-relative paths instead of the diff, to ask what a change WOULD select.
     paths: tuple[str, ...] = ()
-    # `--commit <sha>` (agent/plans/PLAN-push-decoupling.md D1.4) runs from the kept ci:quick clone sitting at that ancestor of HEAD, with the clone's own builds and gateway record, and files the receipt archive under the pinned tree.
+    # `--commit <sha>` (agent/plans/PLAN-push-decoupling.md D1.4) runs from the kept ci:quick clone sitting at that ancestor of HEAD, with the clone's own builds and gateway record, and files the receipt archive under the pinned tree. It holds the clone's pid lock (`<clone>.lock`, `hold_clone_lock`) for its whole run and is refused, naming the holder, while another run holds it; with `--changed` it diffs the pinned commit (agent/plans/PLAN-proof-tree.md D4).
     commit: str = ""
     # `--windows-client <ip>` (Tier B, PLAN-windows-lane D14) routes the `vm_check_winclient.ROWS` calls through that Windows VM; `--rdc-exe <path>` stages that rdc.exe there instead of the bundle.
     windows_client: str = ""
@@ -1785,8 +1785,7 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
     ns.commit = ns.commit.strip()
     if ns.commit and ns.dry_run:
         parser.error("--commit pins a run; --dry-run reads the diff and judges nothing")
-    if ns.commit and ns.changed:
-        parser.error("--commit judges the whole pinned tree, so it does not combine with --changed")
+    # `--commit` with `--changed` diffs the PINNED commit against its own push base (`_evaluate_trigger`, agent/plans/PLAN-proof-tree.md D4).
     paths_ = tuple(p.strip() for chunk in ns.paths for p in chunk.split(",") if p.strip())
     if ns.paths and not paths_:
         parser.error("--paths needs at least one path")
@@ -2274,8 +2273,12 @@ class VmCheck:
         return disk_preflight(legs, disk_dir, free, reclaim)
 
     def _evaluate_trigger(self) -> bool:
-        """True when the trigger fires (or cannot be evaluated); False after printing the no-op line."""
-        git = trigger.make_git(self.root)
+        """True when the trigger fires (or cannot be evaluated); False after printing the no-op line.
+
+        A pinned run (`--commit <sha> --changed`, agent/plans/PLAN-proof-tree.md D4) resolves its base in the main checkout, whose branch and remote refs the kept clone does not carry, and diffs the PINNED commit: the merge base is that of the pinned commit and the push base, the VERIFIED chain is read below the pinned commit from the main checkout's receipts, and the changed paths are the clone's tree (the pinned commit) against that base. Commits the main checkout landed after the pinned one select nothing here."""
+        pinned = self.publish_root is not None
+        base_root = self.publish_root if self.publish_root is not None else self.root
+        git = trigger.make_git(base_root)
         branch = git(["rev-parse", "--abbrev-ref", "HEAD"])
         if self.opts.base:
             commit = git(["rev-parse", "--verify", "--quiet", f"{self.opts.base}^{{commit}}"])
@@ -2286,6 +2289,15 @@ class VmCheck:
             base = trigger.BaseResolution(self.opts.base, "--base", commit, (self.opts.base,), ())
         else:
             base = trigger.push_base(git, branch if branch and branch != "HEAD" else None)
+        if pinned and base.merge_base is not None and base.ref:
+            # push_base answers the merge base of the main checkout's HEAD; a pinned run needs the pinned commit's.
+            base = trigger.BaseResolution(
+                base.ref,
+                base.via,
+                git(["merge-base", self.head, base.ref]),
+                base.tried,
+                base.warnings,
+            )
         for warning in base.warnings:
             self.say("vm:check: %s" % warning)
         if base.merge_base is None:
@@ -2304,7 +2316,9 @@ class VmCheck:
             return True
         verified = None
         if not self.opts.base:
-            base, verified = with_verified_base(self.root, git, base)
+            base, verified = with_verified_base(
+                base_root, git, base, tip=self.head if pinned else "HEAD"
+            )
         merge_base = base.merge_base
         if merge_base is None:
             raise RuntimeError("a verified base keeps the merge base it was built on")
@@ -4787,12 +4801,13 @@ def with_verified_base(
     root: pathlib.Path,
     git: Callable[[Sequence[str]], str | None],
     base: trigger.BaseResolution,
+    tip: str = "HEAD",
 ) -> tuple[trigger.BaseResolution, tuple[str, str] | None]:
     """V2 of agent/plans/PLAN-vmcheck-incremental.md: the base `--changed` diffs against when no `--base` is given. That is the newest commit in `base.merge_base..HEAD` whose own receipt the push guard admits (`surfaces.newest_verified_base` with `vm_tier.verified_base_admits`), so a batch after a VERIFIED run selects only what changed since it; with no such commit, `base` itself. The second value is that (commit, tree), which the receipt records as `trigger.verifiedBase`: the guard admits a side this run skips only through it (`vm_tier.admit`'s chain)."""
     if base.merge_base is None:
         return base, None
     verified = trigger.newest_verified_base(
-        git, base.merge_base, receipt_mod.verified_base_admits(root, base.merge_base)
+        git, base.merge_base, receipt_mod.verified_base_admits(root, base.merge_base), tip=tip
     )
     if verified is None:
         return base, None
@@ -4942,6 +4957,78 @@ def resolve_pin(
     return clone, sha
 
 
+def clone_lock_path(clone: pathlib.Path) -> pathlib.Path:
+    """`<clone>.lock`, the pid lock `ci:quick` takes on the kept clone (quick-clone.ts `acquireLock`)."""
+    return clone.with_name(clone.name + ".lock")
+
+
+def _pid_alive(pid: int) -> bool:
+    """quick-clone.ts `pidAlive`: signal 0 answers; EPERM means a live process of another user."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def hold_clone_lock(clone: pathlib.Path, pid: int | None = None) -> pathlib.Path | str:
+    """Take the kept clone's pid lock for a pinned run (agent/plans/PLAN-proof-tree.md D4), in the format and with the takeover rule of quick-clone.ts `acquireLock`: one O_EXCL create writes `{pid, at}`, and a holder whose pid is gone is renamed aside and removed. Returns the lock path, or why it is held (naming the holder), never waiting: a pinned run that cannot hold the clone would judge a tree `ci:quick` may reset under it. While the lock is held, `ci:quick` on this checkout waits for it (up to its own 90 minute bound)."""
+    path = clone_lock_path(clone)
+    pid = os.getpid() if pid is None else pid
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for _attempt in range(3):
+        try:
+            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+                handle.write(json.dumps({"pid": pid, "at": stamp}))
+            return path
+        try:
+            holder = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            holder = None
+        held_pid = holder.get("pid") if isinstance(holder, dict) else None
+        if (
+            isinstance(held_pid, int)
+            and not isinstance(held_pid, bool)
+            and not _pid_alive(held_pid)
+        ):
+            stale = path.with_name("%s.stale-%d" % (path.name, pid))
+            with contextlib.suppress(OSError):
+                path.rename(stale)
+                stale.unlink()
+            continue
+        return (
+            "the kept clone %s is held by pid %s since %s (%s); a pinned run needs it for its whole run, so wait for that run to end"
+            % (
+                clone,
+                held_pid if held_pid is not None else "unknown",
+                holder.get("at", "?") if isinstance(holder, dict) else "?",
+                path,
+            )
+        )
+    return (
+        "the kept clone lock %s changed hands three times while this run took it; run again" % path
+    )
+
+
+def release_clone_lock(path: pathlib.Path, pid: int | None = None) -> None:
+    """Remove the lock only while it still names this process, so a takeover by another run is never undone."""
+    pid = os.getpid() if pid is None else pid
+    try:
+        holder = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if isinstance(holder, dict) and holder.get("pid") == pid:
+        with contextlib.suppress(OSError):
+            path.unlink()
+
+
 def clone_environ(
     environ: Mapping[str, str], live: pathlib.Path, clone: pathlib.Path
 ) -> dict[str, str]:
@@ -4994,14 +5081,82 @@ def main(
     live = root or paths.repo_root()
     run_root = live
     publish_root: pathlib.Path | None = None
+    clone_lock: pathlib.Path | None = None
     if opts.commit:
-        pin = pin_fn(live, opts.commit, os.environ if environ is None else environ)
+        env_now = os.environ if environ is None else environ
+        pin = pin_fn(live, opts.commit, env_now)
         if isinstance(pin, str):
             log.error("%s: REFUSED: %s" % (NAME, pin))
             return EXIT_FAILED
+        # A pinned run holds the kept clone's lock for its whole run (agent/plans/PLAN-proof-tree.md D4), so `ci:quick` cannot reset the clone under it, and a second pinned run is refused naming the holder. The pin is read again under the lock: the clone may have moved between the first read and the take.
+        held = hold_clone_lock(pin[0])
+        if isinstance(held, str):
+            log.error("%s: REFUSED: %s" % (NAME, held))
+            return EXIT_FAILED
+        clone_lock = held
+        again = pin_fn(live, opts.commit, env_now)
+        if again != pin:
+            release_clone_lock(clone_lock)
+            log.error(
+                "%s: REFUSED: the kept clone moved while this run took its lock (%s)"
+                % (NAME, again if isinstance(again, str) else again[1][:12])
+            )
+            return EXIT_FAILED
         run_root, _sha = pin
         publish_root = live
-        environ = clone_environ(os.environ if environ is None else environ, live, run_root)
+        environ = clone_environ(env_now, live, run_root)
+    try:
+        return _main_run(
+            opts,
+            live,
+            run_root,
+            publish_root,
+            _sha if opts.commit else "",
+            host=host,
+            account=account,
+            lock=lock,
+            out=out,
+            environ=environ,
+            inputs_fn=inputs_fn,
+            account_modified_fn=account_modified_fn,
+            account_digest_fn=account_digest_fn,
+            dirty_fn=dirty_fn,
+            renet_modified_fn=renet_modified_fn,
+            u1_fn=u1_fn,
+            extra_fns=extra_fns,
+            receipt_fn=receipt_fn,
+            a1_leg_fn=a1_leg_fn,
+        )
+    finally:
+        if clone_lock is not None:
+            release_clone_lock(clone_lock)
+
+
+def _main_run(
+    opts: Options,
+    live: pathlib.Path,
+    run_root: pathlib.Path,
+    publish_root: pathlib.Path | None,
+    _sha: str,
+    *,
+    host: Host | None,
+    account: Account | None,
+    lock: Lock | None,
+    out: Any,
+    environ: Mapping[str, str] | None,
+    inputs_fn: Callable[[pathlib.Path], str | None],
+    account_modified_fn: Callable[[pathlib.Path], bool | None],
+    account_digest_fn: Callable[[pathlib.Path], str | None],
+    dirty_fn: Callable[[pathlib.Path, Collection[str]], bool | None],
+    renet_modified_fn: Callable[[pathlib.Path], bool | None],
+    u1_fn: Callable[[VmCheck], None],
+    extra_fns: Mapping[str, Callable[[VmCheck], None]] | None,
+    receipt_fn: Callable[[pathlib.Path, str], tuple[bool, str]],
+    a1_leg_fn: Callable[
+        [pathlib.Path, str, Mapping[str, str]], Mapping[str, receipt_mod.GateCover]
+    ],
+) -> int:
+    """`main` after the pin and the clone lock: the drill, the run and its teardown."""
     drill = lib.Drill("vmcheck", keep_work=opts.keep_work, stdout=out)
     if opts.commit:
         # The gateway record (`.account-state`), `run.sh account dev` and the gateway's environment are the clone's own; the main checkout's gateway is never read or restarted.
