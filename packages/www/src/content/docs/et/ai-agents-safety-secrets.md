@@ -1,0 +1,70 @@
+---
+title: Saladused, varjamine ja hargnemised tehisintellekti agentidele
+description: Kuidas eeltingimus --current, varjatud asendajad ja hoidlapõhised saladused takistavad tehisintellekti agendil mandaate lugemast või asendamast ning mida hargnemine ikkagi pärib.
+category: Concepts
+tags:
+  - ai-agents
+  - security
+subcategory: ai-agents
+order: 36
+language: et
+sourceHash: "2e351479d61ad4bc"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+---
+
+Tundlikud muudatused järgivad käsu `passwd(1)` reeglit: saladuse muutmiseks tõesta, et praegune väärtus on teada. Inimesed ja agendid läbivad sama värava, klaviatuurist möödapääsu pole. Saladused varjatakse ka lugemisel, nii et agent saab väärtust jälgida seda nägemata.
+
+## Eeltingimus --current
+
+1. Kutsuja annab praeguse avateksti lipuga `--current "$OLD"`.
+2. CLI räsib selle ja võrdleb räsi salvestatud väärtuse sõrmejäljega.
+3. Kokkulangevus kirjutab muudatuse. Mittekokkulangevus lükatakse tagasi ja auditeeritakse.
+
+```bash
+rdc config field get --pointer /credentials/cfDnsApiToken
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+```
+
+`--new -` loeb uue väärtuse standardsisendist, mis hoiab selle väljas käsuajaloost ja protsessiloendist. `--current` võtab vana väärtuse argumendina. Sama vorm `-` töötab ka lipu `--value` jaoks käsus `rdc repo secret set`.
+
+Agent, kellel vana väärtust kunagi polnud, ei saa väravat läbida. Värav blokeerib vaikse rotatsiooni, blokeerib avateksti proovimise (sõrmejälje vastus seda ei sisalda) ja tabab testväärtuse seadmise tootmiskestast.
+
+Rotatsiooniks ilma vana väärtuseta käivitab inimene interaktiivses terminalis käsu `rdc config field rotate --pointer <pointer> --new <value>` või annab käsule `rdc repo secret set` lipu `--rotate-secret`. Agendid ja terminalita skriptid vajavad ikkagi lippu `--current`.
+
+Väljade loetlemiseks, mida kutsuja peab tundlikuks pidama, käivita `rdc config field list --sensitive --output json`. See tagastab iga viidamalli ja selle liigi (`secret`, `credential`, `pii` või `identifier`).
+
+### Järgmise sammu vihjed
+
+Ebaõnnestunud eeltingimus tagastab JSON-ümbrikus objekti `errors[].next`. Agent edastab `next.options[].run` inimesele sõna-sõnalt, mitte ei mõtle käsku ise välja. Rotatsiooni valik on inimesele käivitamiseks ja agendile keelatud. Väljade paigutus on lehel [JSON-väljund](/et/docs/ai-agents-json-output#structured-next-action-hints).
+
+## Varjamine
+
+Lugemised nagu `config show`, `config field get` ja `config edit --dump --redacted` tagastavad saladuste väljade asemel asendajad:
+
+```
+"cfDnsApiToken": "<redacted:secret>:abc12345"
+```
+
+8-märgiline lõpp on lühike sõrmejälg. See eristab kaht väärtust ja seda ei saa tagasi pöörata. `--reveal` töötab ainult inimesele interaktiivses terminalis. Agentidele keeldutakse ning iga luba või keeldumine auditeeritakse.
+
+## Mida Rediacc ei eralda
+
+Hargnemine on lähtehoidla ketta kirjutamisel kopeeriv kloon. Kood, andmed ja `.env` failid on hargnemises identsed. Kolmanda osapoole teenuse pikaealine mandaat (makseivõti, pilve ligipääsuvõti) hoidla sees on seega loetav hargnemises töötavale agendile ning kolmanda osapoole teenus ei erista hargnemist tootmisest.
+
+| Piir | Vastutaja |
+|---|---|
+| Hoidla andmed, ligipääsuulatus, agendi kaitsed, auditilogi, saladuste sissepritsimine juurutamisel | Rediacc |
+| Saladusi kasutav rakenduse kood ja tõmmisesse sisse põletatud mandaadid | Hoidla arendaja |
+
+Sisseehitatud leevendus on [hoidlapõhised saladused](/et/docs/repositories-secrets). Need asuvad hoidla kettast eraldi ega kopeerita hargnemisse, nii et hargnemine käivitub tühja saladuste kaardiga. Neid kaitseb sama värav `--current`. Ühe hoidla compose-fail ei saa viidata teise hoidla saladustele.
+
+Kaks tava sulgevad ülejäänud lüngad:
+
+1. Hoia tootmismandaadid hoidla enda failidest väljas. Tõmmisesse sisse pandud `.env` või `up()` ajal kettale kirjutatud mandaat kopeeritakse igasse hargnemisse. Tõsta olemasolevad hoidlapõhistesse saladustesse.
+2. Piira hargnemise väljuvat võrku, kus rakendus seda lubab. Hargnemispõhiseid väljapääsuloendeid veel ei ole.
+
+## Seotud
+
+- [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety)
+- [Auditilogi](/et/docs/ai-agents-safety-audit)
+- [Krüptitud seadistushoidla](/et/docs/config-storage)

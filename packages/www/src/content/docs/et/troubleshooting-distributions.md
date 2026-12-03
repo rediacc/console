@@ -1,0 +1,60 @@
+---
+title: "Tõrkeotsing: distributsioonid"
+description: "Paranda SELinuxi ja AppArmori keelud, paketihalduri vead ning puuduv btrfs-moodul toetatud serveri operatsioonisüsteemides."
+category: "Guides"
+tags:
+  - operations
+subcategory: operations
+order: 10.1
+language: et
+sourceHash: "26191e73191bd3e8"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+---
+
+# Tõrkeotsing: distributsioonid
+
+Toetatud serveri operatsioonisüsteemid on Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 ja Oracle Linux 10 ([Nõuded](/et/docs/requirements)). Need erinevad turvapoliitika ja paketihalduri poolest. Enamik seadistusi töötab muutmata kujul, allpool on erandid.
+
+## SELinuxi keelud
+
+Fedora 43 ja Oracle Linux 10 käitavad SELinuxi jõustavas režiimis. Seadistus ei paigalda kohandatud poliitikat. Kui seadistus ebaõnnestub ligipääsukeeldude tõttu, leia need auditilogist:
+
+```bash
+sudo ausearch -m AVC -ts recent | head -40
+```
+
+Kui keeld nimetab failitee, märgista see uuesti käsuga `restorecon -v /path`, selle asemel et SELinux keelata. SELinuxi ajutiseks välistamiseks või kinnitamiseks käivita `sudo setenforce 0` ja seejärel `sudo setenforce 1`, kui ümbermärgistus peab.
+
+## AppArmori keelud
+
+Ubuntu 24.04 ja openSUSE Leap 16.0 käitavad AppArmorit. Kui konteiner on blokeeritud, otsi keeldu:
+
+```bash
+dmesg | grep -i apparmor
+sudo aa-status
+```
+
+Teadaolev juhtum on kontrollpunkt ja taastamine: sildiga `rediacc.checkpoint=true` konteinerid töötavad automaatselt piiranguteta. Muud profiili seadistust pole vaja. Vaata [Rediacci reeglid](/et/docs/rules-of-rediacc).
+
+## Paketihalduri vead
+
+| OS | Viga | Parandus |
+|---|---|---|
+| Ubuntu, Debian | `File has unexpected size ... Mirror sync in progress?` | Vahemälu on korraks maas. Korda `apt-get update` umbes 15 sekundi pärast |
+| Fedora, Oracle Linux | `nothing provides rediacc-cli` | Aegunud hoidla metaandmed. Käivita `sudo dnf clean all && sudo dnf makecache` |
+| openSUSE | `Repository 'rediacc' needs to be refreshed.` | Käivita üks kord `sudo zypper refresh rediacc` |
+
+## Moodulit btrfs ei leitud
+
+Süsteemides RHEL 10, Rocky Linux 10 ja AlmaLinux 10 ebaõnnestub `rdc machine setup` veaga:
+
+```
+Module btrfs not found
+```
+
+RHEL 10 tavaline tuum tarnitakse ilma btrfs-ita, mis on distributsiooni otsus, mitte Rediacci viga. Kasuta selle asemel Oracle Linux 10: selle vaiketuum Unbreakable Enterprise Kernel säilitab btrfs-i. Vaata [Nõuded](/et/docs/requirements).
+
+## Seotud
+
+- [Tõrkeotsing](/et/docs/troubleshooting)
+- [Nõuded](/et/docs/requirements)
