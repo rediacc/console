@@ -22,7 +22,7 @@ Config storage syncs CLI configs (SSH keys, machine addresses, credentials) betw
 | Area | The server can | The server cannot |
 |---|---|---|
 | Content | Remove its own two layers (SDK and org passphrase) | Remove the CEK layer: it holds no CEK, unlock secret or private key |
-| Metadata | Read the plaintext envelope: config id, team, version, SDK epoch, last-modified time, blob size, the number of leaves and of committed fields and each field's value kind, the path key of each console command it relays, plus request times and client IPs | Read machine, repository or storage names: commitment keys are blinded, leaves are stored under blinded ids, and a fresh salt per push hides which values changed |
+| Metadata | Read the plaintext envelope: config id, team, version, SDK epoch, last-modified time, blob size, the number of leaves and of committed fields and each field's value kind, the path key of each console command it relays, plus request times and client IPs | Read config, machine, repository or storage names: config names are sealed and blinded per team, commitment keys are blinded, leaves are stored under blinded ids, and a fresh salt per push hides which values changed |
 | Command traffic | Relay sealed command requests, output, slices and write intents | Open them: they are sealed end to end between the browser and the command service ([Sealed channel](#sealed-channel)) |
 | Substitution | Refuse, delay or drop any request | Serve one config's blob as another config's, another team's or another version's, or next to edited commitments: the GCM tag fails |
 | Key distribution | Relay sealed keys | Substitute a member's public key unnoticed by an admin who compares verification codes; substitute a command service key (pinned in the clients) |
@@ -200,6 +200,7 @@ Every request and response body on a session is sealed end to end (`packages/sha
 - **Counters.** Requests carry a counter `n` from 1 that rises by exactly one, and the service opens request `n` only after `n - 1`: a replay, a gap and a reorder refuse. Response frames carry their request's `n`, a sequence `q` from 0 and a final `fin` flag, so a frame moved between responses, a dropped frame and a cut-off stream refuse at the browser. Every frame's AAD is `(v, sessionId, orgId, target, direction, n, q, fin)`.
 - **Approvals under sealing.** The browser names the digest `d = stepDigest(request)` and receives a challenge `c = SHA-256("rediacc-approve-v1" ‖ d ‖ nonce)`; `c` and the nonce go inside the sealed request, while the passkey assertion travels beside it in the clear `X-Console-Approval` header, the one field the server can read. The account server verifies the assertion against `c`, consumes `c` and adds a signed attestation of `(c, user, org, session)` on the leg to the service. The service recomputes `d` and `c` from what it opened and verifies the attestation, so a request swapped after the tap fails there.
 - **What stays clear.** The relay reads only the command's path key, which it needs for the severity decision and rate limits.
+- **No CEK on the service.** The service never holds a CEK: the session grant carries no key, and each request brings only its slice and scoped keys, held for that request alone. No browser operation seals a CEK to an executor, and a grant that carried one is refused unopened.
 
 ### Slices
 
@@ -225,6 +226,8 @@ Work that runs while nobody watches (an unattended window, a routine, a permanen
 - **The recipient.** The payload is sealed to an X25519 key: the service's encryption key, which the browser accepts only from a statement the service's pinned identity key signed (`executor-enc-key.ts`; a company service's statement carries its regional certificate), or a machine key's own public key. The seal binds the slice id, org, kind, recipient fingerprint and expiry, so a slice moved or relabelled does not open.
 - **The server.** `executor_slices` holds the sealed payload, the approved names sealed again under a CEK-derived key for the settings list, and the clear facts it needs to list and expire it: kind, recipient fingerprint, expiry, counts and a scope digest. A change to the approved set is a new slice; there is no update. Revoking one, or a key change of the store, ends it at once, and the service refuses a slice past its expiry.
 - **Machine-side schedules.** A scheduled job's repository password is sealed to the machine's renet key and held on the machine, so no server holds it between runs.
+
+The executor never holds a CEK here either: an unattended run opens only the slice a person approved, and a key a person did not approve stays out of its reach.
 
 The self-hosted service and the CLI derive the keys on the organization's own host, so no Rediacc system sees a secret.
 
