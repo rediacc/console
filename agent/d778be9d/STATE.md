@@ -1,23 +1,30 @@
-## SESSION d778be9d 2026-12-02T11:39:20Z
+## SESSION d778be9d 2026-12-03T08:27:49Z
 
-## Operator mode
-Operator present 2026-12-02, effort high. Rulings today: pricing free plan 1 user, partners exempt (ASKED 11:12Z); funnel metrics replace portal analytics (ASKED 11:15Z, PLAN-funnel-metrics promoted, PLAN-portal-analytics superseded #75653e7f); production releases allowed now (first-release-checks promoted); 22 generated plans promoted (45d1168ab4).
-
-## Next action
-1. Track+lease new writers aeef3e8907838de60 (CL-p5.8a config-sealed-local W6), a8dcf3f9371cc466a (CL-p7.7j transport T1/T2), ac0a3742fa39316fc (CL-p4.4i nightly V1), a67a4042a57f8d4ac (CL-p6.6b api-health S1/R1) with --add-many + --lease.
-2. Land each report: submodules first, journal renumber (0163 seat caps idx161, 0164 terms idx162; next 0165+), gitlink commit, gc lease, refill from survey /tmp/writers-now/1121-1-20261202T1059Z.md (CODE clusters section ~line 1794).
-3. Runners: VM afe358ec9f7476ac7 rerunning vm:check after A1.2 fix (528c0a1a/04b2bacb57); bench a6b0712092fcabf94 resumed after portal build fix (fb3a950d); hostinger ab3a8e6a345eef559 running; prod a8f2ddb3195041840 done (evidence-prod.md; releases wait for no vm:check running).
-4. After VERIFIED vm:check: LP receipts, tick batch (pricing PC1/PC2 16808db9b7, SR1/SR2+terms S1 05a74e38e8, cncf 6571fb6b, csi 253aaa80/fc668cc3/8f27d563), ci:quick, push PR #607 with the no-external-quality label (#8911b42f).
-5. A new writers-now round (survey) every 20 min at effort high.
-
-## Delegated
-Writers: a35242ac9759203cd stop-hook retro link1; ae1ea49f7068baa4c api-health B1/B2; a5fec352f66384647 ghcr G1/G2; a71d583b751d6ee58 partner-sales H1/H2; a371970c63bde11ea renet i18n B03; ad953bd992cba4d10 agent-grant proof; af12e942113ef497c pricing CC2/CC3; a65945c162f9065f9 pricing PC4; a4ee23253d09807f5 config-editor C7 (with config-session.ts); plus the 4 in step 1. Mobile aaac9f462688bb780 (-207). Lease -203 (account 7fa7ffad partly unlanded) and -101 (drop once its writer done) left by the lease resolver.
+# STATE d778be9d (2026-12-03 ~08:36Z)
 
 ## Big pieces
-Promoted queue 154 plans, ~760 open boxes. Operator feedback fbd7bb1d568c fixed (cde38fec). Review backlog drained except new per-commit findings.
+- PLAN-ciquick-cpu.md (PR #607): 315+ unpushed commits on 1121-1, oldest ~20h. ci:quick last red; red triage a108f6d53943a1fbc (#25f96232) re-runs the 52 narrow reds (log ~/.cache/tmp/narrow-0750.log) and groups them by root cause; then staff fixes, ci:quick, vm:check --changed, --review-commit, push.
+- PLAN-config-modes (Promoted 156): V2 landed 9e7362a4a8 (ticked); V1 writer a86c4ace84c6db1af (#035fb1d5). History re-encrypted, one org SSH authority (ASKED 07:55Z). Org config under isolation: consult says E (admin-only + policy ceiling copied per team store); question held.
+- PLAN-org-security-levels (Promoted 157, e02f6c717f): full governance package (ASKED 08:09Z). Three identity defects fixing now: writer a72f08b7d62bb1e92 (#92c93d47).
+- PLAN-config-change-awareness (to write): planner a7cd861ccb9742852 (#ced649ad); bell piggyback, auto-apply except a dirty Config editor, smart merge, who-changed to all readers, Teams-style bell popups.
+- SSO/SCIM/social login (#afa5b075): Fable round 2 a3cfe49a9b474fd2f, then ASK the operator (free only, Apple excluded, lead may drive the browser for OAuth apps; operator does legal terms and bws).
+- PLAN-cli-approval-tap: add AP boxes for decline push token + passkey (#819cb982, ASKED 07:56Z) and AP16 keyed value hash (#7a129200).
+- PLAN-ai-security-fixes-mobile: lease d778be9d-207 unlanded (#51edd9b7), mobile patch at .ci/cache/pause/d778be9d/mobile-bridge-fix.obfM5i/.
 
 ## Owed ticks
-See step 4. Bench www Worker does not exist: boxes needing it are operator-owed.
+- PLAN-www-funnel F3 F5 F8 P1 (code present per writer a3a7dc776b7baaa7e), F4 F7 done in landed www commits; P2 waits on published figures.
+- 12-locale pass for partner consent and privacy 2026-12-04 keys (#590c9bb1).
 
-## Armed
-none open.
+## Delegated
+- a86c4ace84c6db1af #035fb1d5 config-modes V1. Accept: cli tsc rc0, vitest src/services/serve rc0.
+- a72f08b7d62bb1e92 #92c93d47 offboarding and session revocation. Accept: org/auth/portal/config-store suites rc0, typecheck rc0.
+- a7cd861ccb9742852 #ced649ad PLAN-config-change-awareness.md. Lead: --plan-new, promote 158, commit.
+- a3cfe49a9b474fd2f #afa5b075 SSO round 2, read-only.
+- a108f6d53943a1fbc #25f96232 red triage, read-only.
+
+## Next action
+1. Land each writer report: land.sh, tests on the landed tree, gitlink commit, tick with the landed sha.
+2. Staff fixes from the red triage, then ci:quick, vm:check --changed, --review-commit, push 1121-1.
+3. Ask the operator the SSO options after round 2, and the org-config-under-isolation question.
+4. Add the two AP boxes to PLAN-cli-approval-tap.
+5. writers-now every 20 min; config-modes O1-O3 waits for #92c93d47 (shared config.service.ts and configs.ts).
