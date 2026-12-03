@@ -79,7 +79,14 @@ def tree(tmp_path):
 
 def text_of(tree, **kw):
     root, rows, trap = tree
-    return H.report(root, rows=rows, trap_base=trap, receipts=kw.pop("receipts", []), now=NOW)
+    return H.report(
+        root,
+        rows=rows,
+        trap_base=trap,
+        receipts=kw.pop("receipts", []),
+        now=NOW,
+        stop_dir=kw.pop("stop_dir", root / "no-stop-ledgers"),
+    )
 
 
 def section(text: str, head: str) -> str:
@@ -138,11 +145,74 @@ def test_overlapping_twins_are_named_and_guards_firing_apart_are_not(tree):
     assert "block_loud" not in part
 
 
-def test_slow_guards_and_owed_stop_timing_are_printed(tree):
+def test_slow_guards_are_printed_and_no_stop_rows_is_said_never_zero(tree):
     text = text_of(tree)
     assert "block_loud" in section(text, "slow guards")
-    assert "Stop-check timing: UNMEASURED" in text
-    assert "SP3" in text
+    part = section(text, "Stop-check timing")
+    assert H.NO_STOP_ROWS in part
+    assert "UNMEASURED" not in text
+    assert "stopP50Ms" not in part
+
+
+def _jsonl(path, rows):
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+
+def test_the_stop_section_reads_the_timing_and_block_ledgers(tree):
+    """R20261202.8: three judge blocks (159948, 611842, 20000 ms) and two passing stops."""
+    root, _rows, _trap = tree
+    ledgers = root / "ledgers"
+    ledgers.mkdir()
+    _jsonl(
+        ledgers / "wl.blocklog-deadbeef.jsonl",
+        [
+            {"at": stamp(3), "key": "judge", "ms": {"setup": 1000, "judge": 159948}},
+            {"at": stamp(2.9), "key": "judge", "ms": {"setup": 1000, "judge": 611842}},
+            {"at": stamp(2.8), "key": "judge", "ms": {"setup": 1000, "judge": 20000}},
+        ],
+    )
+    _jsonl(
+        ledgers / "wl.stoptime-deadbeef.jsonl",
+        [
+            {
+                "at": stamp(1),
+                "blocked": False,
+                "lead_key": "",
+                "ms": {"setup": 2000, "roster": 500},
+            },
+            {"at": stamp(0.5), "blocked": False, "lead_key": "", "ms": {"setup": 3000}},
+        ],
+    )
+    part = section(text_of(tree, stop_dir=ledgers), "Stop-check timing")
+    assert "stops: 2 passing (5.5 s), 3 blocked (794.8 s)" in part, part
+    judge = next(line for line in part.splitlines() if line.strip().startswith("judge "))
+    assert "total    791.8 s" in judge, judge
+    assert "p50  159948 ms" in judge, judge
+    assert "max  611842 ms" in judge, judge
+    assert "(3 rows)" in judge, judge
+    assert "stopP50Ms 21000" in part, part
+    # The judge segment is the costliest, so it leads.
+    assert part.splitlines()[2].strip().startswith("judge"), part
+
+
+def test_control_a_blocked_stop_in_both_ledgers_counts_once(tree):
+    """A session's blocklog row written after its first timing row is the same stop as its timing row, so it is not counted again; rows older than the window are not counted at all."""
+    root, _rows, _trap = tree
+    ledgers = root / "ledgers"
+    ledgers.mkdir()
+    _jsonl(
+        ledgers / "wl.stoptime-deadbeef.jsonl",
+        [{"at": stamp(1), "blocked": True, "lead_key": "judge", "ms": {"judge": 5000}}],
+    )
+    _jsonl(
+        ledgers / "wl.blocklog-deadbeef.jsonl",
+        [
+            {"at": stamp(1), "key": "judge", "ms": {"judge": 5000}},
+            {"at": stamp(H.STOP_WINDOW_DAYS + 1), "key": "judge", "ms": {"judge": 9000}},
+        ],
+    )
+    part = section(text_of(tree, stop_dir=ledgers), "Stop-check timing")
+    assert "stops: 0 passing (0.0 s), 1 blocked (5.0 s)" in part, part
 
 
 def test_quiet_gates_need_runs_and_no_failure():

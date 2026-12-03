@@ -193,6 +193,27 @@ def test_a_static_block_writes_a_duration_for_every_segment_it_reached(wl):
     assert all(isinstance(v, int) and v >= 0 for v in ms.values()), ms
 
 
+def test_every_stop_writes_one_timing_row_through_the_hook_exit(wl):
+    """R20261202.8: worklist.py's exit writes one `.stoptime-<me8>.jsonl` row per stop, here a blocked one whose lead key is the blocklog's. Control: a CLI verb (not a stop) writes none."""
+    _static_block_world(wl)
+    got = wl.run()
+    assert got.decision == "block", got.out[:300]
+    rows = []
+    for path in wl.base.rglob("*.stoptime-*.jsonl"):
+        rows += [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln]
+    assert len(rows) == 1, rows
+    assert rows[0]["blocked"] is True
+    assert rows[0]["lead_key"] == _blocklog(wl)[0]["key"]
+    # Written at the exit, after the block row: every segment the block row timed is timed here too.
+    assert set(rows[0]["ms"]) >= set(_blocklog(wl)[0]["ms"])
+    assert wl.cli("--list", "--open", wlfix.ME).rc == 0
+    assert sum(1 for _ in wl.base.rglob("*.stoptime-*.jsonl")) == 1
+    again = sum(
+        len(p.read_text(encoding="utf-8").splitlines()) for p in wl.base.rglob("*.stoptime-*.jsonl")
+    )
+    assert again == 1
+
+
 def test_a_judge_path_block_reaches_the_judge_segment(wl):
     """The judge runs only after a clean static battery; with no `claude` on PATH it fails closed, and that block's row carries `judge`."""
     wl.say("waiting on CI.\n\n## Remaining\n- #7 merge the chain (pending)")

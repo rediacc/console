@@ -24,7 +24,7 @@ agent/plans/PLAN-tooling-code-reduction.md CR8, design D6 second half. CR7 made 
                  from .ci/config/gate-costs.json.
   slow guards    the guards the ledger lists under `slow` (over dispatch.SLOW_MS), by count and p50.
 
-STOP-CHECK TIMING IS OWED, AND SAID SO. The report has a Stop-check section because D6 asks for one, but the per-check durations come from PLAN-tooling-speed.md SP3 (a registry runner writing each check's duration into the blocklog row), which is not on this tree. The section prints UNMEASURED with that box named, and the `stopP50Ms` budget carries `owed` instead of a number; nothing reads an absent field as zero.
+STOP-CHECK TIMING (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.8). Every stop writes one `.stoptime-<me8>.jsonl` row (`{at, blocked, lead_key, ms}`, wl_checks.stoptime) beside its `.blocklog-<me8>.jsonl`, in the stop-hook ledger directory (wl_store.ledger_dir). The Stop-check section reads both over the last STOP_WINDOW_DAYS days: per run_stop segment the total seconds, p50, p90 and max, then the passing and blocked totals and `stopP50Ms`, the p50 of the whole-stop time. A session's blocklog rows count only before its first timing row (the older history), so no blocked stop is counted twice. No row at all prints "no stop rows in the window", never a zero.
 
 THE SNAPSHOT. The ledger is gitignored local state, so CI cannot read it. `--snapshot` folds it into `.ci/config/hook-ledger.json` (per-chain run counts and latency percentiles, per-guard fire counts and slow counts over the whole inventory, the overlap pairs), with no session id in it: the repository is public. The freshness registry (.ci/config/freshness.json) runs `--check-snapshot` nightly, which refuses a snapshot older than SNAPSHOT_MAX_DAYS, an empty
 window, or an inventory that drifted from the guards on disk.
@@ -70,10 +70,10 @@ ROWS_SHOWN = 15
 # rediacc_ci.log.FINDING_PREFIX, the line freshness --check reads a finding key from; spelled here because a hook module takes no `.ci` import.
 FINDING_PREFIX = "::finding::"
 TEST_FLOOR_MS = 1000
-STOP_TIMING_OWED = (
-    "UNMEASURED: per-check Stop durations come from PLAN-tooling-speed.md SP3 (the registry "
-    "runner writing each check's duration into the blocklog row), not on this tree"
-)
+# How far back the Stop-check section reads the stop ledgers.
+STOP_WINDOW_DAYS = 14
+STOP_SEGMENTS_SHOWN = 20
+NO_STOP_ROWS = "no stop rows in the window"
 
 CHAIN_RE = re.compile(r"^CHAIN\s*=\s*[\"']([a-z-]+)[\"']", re.MULTILINE)
 # Units of lane-durations.json shared by every guard rather than owned by one; budgeted by unit id.
@@ -365,8 +365,8 @@ def read_receipts(root=CHECKOUT, skipped=None):
 # --------------------------------------------------------------------------- the report
 
 
-def report(root=CHECKOUT, rows=None, trap_base=None, receipts=None, now=None):
-    """The report text over the ledger, the trapguard ledgers and the receipts at `root`."""
+def report(root=CHECKOUT, rows=None, trap_base=None, receipts=None, now=None, stop_dir=None):
+    """The report text over the ledger, the trapguard ledgers and the receipts at `root`, and the stop ledgers under `stop_dir` (None reads `stop_ledger_dir(root)`)."""
     root = pathlib.Path(root)
     ledger = root.joinpath(*LEDGER_REL)
     rows = read_ledger(root) if rows is None else rows
@@ -441,8 +441,103 @@ def report(root=CHECKOUT, rows=None, trap_base=None, receipts=None, now=None):
             "  NOTE: %d receipt(s) did not read or parse and are not counted, so a failure in them is not visible: %s"
             % (len(skipped), ", ".join(skipped[:ROWS_SHOWN]))
         )
-    out.append("\nStop-check timing: " + STOP_TIMING_OWED)
+    out += stop_section(stop_dir if stop_dir is not None else stop_ledger_dir(root), now=now)
     return "\n".join(out)
+
+
+# --------------------------------------------------------------------------- the Stop-check timing (R20261202.8)
+
+
+def stop_ledger_dir(root=CHECKOUT):
+    """The stop-hook ledger directory of the checkout at `root` (wl_store.ledger_dir), or None when it cannot be located."""
+    try:
+        import wl_store
+
+        return wl_store.ledger_dir(root)
+    except Exception:
+        return None
+
+
+def stop_rows(stop_dir, now=None, days=STOP_WINDOW_DAYS):
+    """[(blocked, ms)] of every stop in the last `days` days under `stop_dir`: each `.stoptime-*` row, and each `.blocklog-*` row of the same session written before that session's first timing row (all of them for a session with no timing file). `ms` is the row's {segment: ms} map."""
+    if stop_dir is None:
+        return []
+    stop_dir = pathlib.Path(stop_dir)
+    now = now or datetime.datetime.now(datetime.UTC)
+    since = now - datetime.timedelta(days=days)
+    out = []
+    first_timed: dict[str, datetime.datetime] = {}
+    for path in sorted(stop_dir.glob("*.stoptime-*.jsonl")):
+        me8 = path.name.rsplit(".stoptime-", 1)[1].removesuffix(".jsonl")
+        for r in read_jsonl(path):
+            at = _parse_ts(r.get("at"))
+            if at is None or not isinstance(r.get("ms"), dict):
+                continue
+            first_timed[me8] = min(first_timed.get(me8, at), at)
+            if at >= since:
+                out.append((bool(r.get("blocked")), r["ms"]))
+    for path in sorted(stop_dir.glob("*.blocklog-*.jsonl")):
+        me8 = path.name.rsplit(".blocklog-", 1)[1].removesuffix(".jsonl")
+        cut = first_timed.get(me8)
+        for r in read_jsonl(path):
+            at = _parse_ts(r.get("at"))
+            if at is None or at < since or not isinstance(r.get("ms"), dict):
+                continue
+            if cut is None or at < cut:
+                out.append((True, r["ms"]))
+    return out
+
+
+def _ms_values(ms):
+    return [v for v in ms.values() if isinstance(v, (int, float)) and not isinstance(v, bool)]
+
+
+def stop_summary(rows):
+    """{segments: [(segment, total s, p50 ms, p90 ms, max ms, n)] costliest first, passing: (n, s), blocked: (n, s), stopP50Ms}, or None for no rows."""
+    if not rows:
+        return None
+    per: dict[str, list] = {}
+    totals = {True: [], False: []}
+    for blocked, ms in rows:
+        for seg, v in ms.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                per.setdefault(str(seg), []).append(v)
+        totals[blocked].append(sum(_ms_values(ms)))
+    segments = sorted(
+        (
+            (seg, round(sum(v) / 1000.0, 1), _pct(v, 0.5), _pct(v, 0.9), max(v), len(v))
+            for seg, v in per.items()
+        ),
+        key=lambda t: (-t[1], t[0]),
+    )
+    whole = totals[True] + totals[False]
+    return {
+        "segments": segments,
+        "passing": (len(totals[False]), round(sum(totals[False]) / 1000.0, 1)),
+        "blocked": (len(totals[True]), round(sum(totals[True]) / 1000.0, 1)),
+        "stopP50Ms": _pct(whole, 0.5),
+    }
+
+
+def stop_section(stop_dir, now=None):
+    """The report's Stop-check lines over `stop_dir`'s ledgers."""
+    head = "\nStop-check timing (.stoptime and .blocklog rows, last %d days, %s):" % (
+        STOP_WINDOW_DAYS,
+        stop_dir or "no ledger directory",
+    )
+    got = stop_summary(stop_rows(stop_dir, now=now))
+    if got is None:
+        return [head, "  " + NO_STOP_ROWS]
+    lines = [
+        head,
+        "  stops: %d passing (%.1f s), %d blocked (%.1f s); stopP50Ms %s"
+        % (*got["passing"], *got["blocked"], got["stopP50Ms"]),
+    ]
+    lines += [
+        "  %-24s total %8.1f s  p50 %7d ms  p90 %7d ms  max %7d ms  (%d rows)" % row
+        for row in got["segments"][:STOP_SEGMENTS_SHOWN]
+    ]
+    return lines
 
 
 def retro_section(root=CHECKOUT):

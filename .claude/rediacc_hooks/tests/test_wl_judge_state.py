@@ -172,3 +172,112 @@ def test_the_window_is_read_from_the_config():
             "minimum_release_age_minutes"
         ]
     )
+
+
+# ---- the judge call's own facts (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.9) ----
+
+
+def _envelope(verdict="stop", **extra):
+    out = {"verdict": verdict, "reason": "planted", "next_action": ""} if verdict else None
+    return json.dumps({"is_error": False, "subtype": "success", "structured_output": out, **extra})
+
+
+@pytest.fixture
+def scripted(tmp_path, monkeypatch):
+    """A judge whose every attempt is scripted: `plan(*attempts)` takes (stdout, seconds, timed_out) triples, each attempt advancing a fake clock by its seconds."""
+    clock = [1000.0]
+    queue: list = []
+    exe = tmp_path / "claude"
+    exe.write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setattr(J, "resolve_claude", lambda: str(exe))
+    monkeypatch.setattr(J, "_clock", lambda: clock[0])
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+
+    def run(*_a, **_k):
+        stdout, seconds, timed_out = queue.pop(0)
+        clock[0] += seconds
+        return types.SimpleNamespace(
+            returncode=124 if timed_out else 0, stdout=stdout, stderr="", timed_out=timed_out
+        )
+
+    monkeypatch.setattr(J.wl_proc, "run", run)
+    return types.SimpleNamespace(plan=lambda *a: queue.extend(a), left=queue)
+
+
+def test_one_attempt_fills_the_call_facts(scripted):
+    scripted.plan((_envelope(duration_api_ms=41000, num_turns=3, total_cost_usd=0.01), 44.0, False))
+    verdict, err = ask()
+    assert err is None
+    assert verdict["verdict"] == "stop"
+    call = J.last_call()
+    assert call["attempts"] == 1
+    assert call["wall_ms"] == [44000]
+    assert (call["duration_api_ms"], call["num_turns"]) == (41000, 3)
+    assert call["prompt_chars"] > 0
+    assert call["riders"] == []
+    # The copy is a copy: a reader cannot change the next stop's facts.
+    call["attempts"] = 99
+    assert J.last_call()["attempts"] == 1
+
+
+def test_the_no_output_retry_records_two_attempts(scripted):
+    first = _envelope(
+        None, duration_api_ms=30000, num_turns=2, total_cost_usd=0.01, stop_reason="end_turn"
+    )
+    second = _envelope(duration_api_ms=20000, num_turns=2, total_cost_usd=0.01)
+    scripted.plan((first, 31.0, False), (second, 21.0, False))
+    verdict, err = ask()
+    assert err is None, err
+    assert verdict["verdict"] == "stop"
+    call = J.last_call()
+    assert call["attempts"] == 2
+    assert call["wall_ms"] == [31000, 21000]
+    assert (call["duration_api_ms"], call["num_turns"]) == (50000, 4)
+
+
+def test_a_timeout_records_the_attempt_at_the_budget_and_no_api_time(scripted):
+    scripted.plan(("", float(J.JUDGE_TIMEOUT_S), True))
+    verdict, err = ask()
+    assert verdict is None
+    assert "timed out" in err
+    call = J.last_call()
+    assert call["attempts"] == 1
+    assert call["wall_ms"] == [J.JUDGE_TIMEOUT_S * 1000]
+    assert call["duration_api_ms"] is None
+    assert call["num_turns"] is None
+
+
+def test_control_the_facts_leave_the_verdict_unchanged(scripted):
+    """The same envelope with and without the API numbers gives the same verdict: the facts are measured, never judged."""
+    scripted.plan((_envelope("continue"), 1.0, False))
+    plain, _err = ask()
+    scripted.plan((_envelope("continue", duration_api_ms=9, num_turns=1), 1.0, False))
+    measured, _err = ask()
+    assert plain == measured
+    assert "call" not in measured
+
+
+def _rows(path):
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_blocklog_and_the_stop_timing_row_carry_the_call(tmp_path, monkeypatch):
+    ck = wlfix.import_wl("wl_checks")
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path))
+    worklist = tmp_path / "worklist.md"
+    call = {"attempts": 1, "wall_ms": [5], "duration_api_ms": 4, "num_turns": 1}
+    ck.stoptime_begin(worklist, "deadbeef")
+    ck._STOPTIME["judge_call"] = call
+    ck.blocklog(worklist, "deadbeef", "judge", judge=ck.judge_flags({"verdict": "continue"}))
+    ck.stoptime_flush()
+    blocks = _rows(tmp_path / "worklist.blocklog-deadbeef.jsonl")
+    times = _rows(tmp_path / "worklist.stoptime-deadbeef.jsonl")
+    assert blocks[0]["judge"]["call"] == call
+    assert times[0]["judge"] == call
+    assert (times[0]["blocked"], times[0]["lead_key"]) == (True, "judge")
+    # CONTROL: a stop with no judge call carries none.
+    ck.stoptime_begin(worklist, "deadbeef")
+    ck.stoptime_flush()
+    times = _rows(tmp_path / "worklist.stoptime-deadbeef.jsonl")
+    assert "judge" not in times[1]
+    assert times[1]["blocked"] is False

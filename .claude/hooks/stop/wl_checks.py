@@ -1437,18 +1437,65 @@ def outq_add(
     return added
 
 
+# THE ONE STOP'S TIMING FACTS (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.8): run_stop records where the stop writes, `blocklog` marks it blocked with its lead key, and the judge path records the judge call's facts (wl_judge.last_call, R20261202.9). worklist.py's `__main__` guard writes them once per stop through `stoptime_flush`, passing and blocked alike, because a passing stop left no per-check row and 11.19 h of 17.9 h of measured stop time could not be split.
+_STOPTIME: dict = {
+    "worklist": None,
+    "me8": "",
+    "blocked": False,
+    "lead_key": "",
+    "judge_call": None,
+}
+
+
+def stoptime_begin(worklist, me8):
+    """Arm this stop's timing row: where it is written, nothing blocked yet."""
+    _STOPTIME.update(worklist=worklist, me8=me8, blocked=False, lead_key="", judge_call=None)
+
+
+def stoptime(worklist, me8, blocked, lead_key, judge_call=None):
+    """Append one row per stop to `.stoptime-<me8>.jsonl` in the ledger directory, beside the blocklog: `{at, blocked, lead_key, ms}` (and `judge`, the judge call's facts, when the judge ran). One O_APPEND line; a log that cannot be written changes nothing."""
+    row = {"at": C.stamp_now(), "blocked": bool(blocked), "lead_key": lead_key, "ms": R.durations()}
+    if judge_call:
+        row["judge"] = judge_call
+    with contextlib.suppress(OSError):
+        path = S.ledger_path(worklist.with_suffix(".stoptime-%s.jsonl" % me8))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+        try:
+            os.write(fd, (json.dumps(row) + "\n").encode("utf-8"))
+        finally:
+            os.close(fd)
+
+
+def stoptime_flush():
+    """Write the armed stop's timing row once (worklist.py's SystemExit handler calls it on every stop exit), then disarm. A stop that never armed (another mode, or a crash before run_stop) writes nothing, and a failure is swallowed: timing never changes a decision."""
+    st = dict(_STOPTIME)
+    _STOPTIME["worklist"] = None
+    if st["worklist"] is None:
+        return
+    with contextlib.suppress(Exception):
+        stoptime(st["worklist"], st["me8"], st["blocked"], st["lead_key"], st["judge_call"])
+
+
 def blocklog(worklist, me8, key, named=(), judge=None):
     """Append one row per BLOCKED stop to `.blocklog-<me8>.jsonl` in the ledger directory (wl_store.ledger_path, beside the worklist where there is none): the key the block leads with, every other outstanding key it named, and the judge's flags when the judge blocked (agent/plans/PLAN-stop-hook-retro-20260924.md R.10).
 
     The retro counts blocks per key from this file instead of grepping a 222 MB transcript. One small O_APPEND line; a log that cannot be written never changes the block.
 
     `ms` is each run_stop segment's duration so far in whole milliseconds (wl_stopregistry.durations, agent/plans/PLAN-tooling-speed.md D4), the open segment counted up to this row; a segment the stop never reached is absent.
+
+    It also marks this stop's timing row blocked under `key` (`stoptime_flush`, R20261202.8), and a judge row carries the judge call's facts as `judge.call` (R20261202.9), a judge-unavailable one included, since a timed-out call is the one whose wall time matters most.
     """
+    if _STOPTIME["worklist"] is not None and not _STOPTIME["blocked"]:
+        _STOPTIME.update(blocked=True, lead_key=key)
+    judge = dict(judge or {})
+    if judge and _STOPTIME.get("judge_call"):
+        judge["call"] = _STOPTIME["judge_call"]
     row = {
         "at": C.stamp_now(),
         "key": key,
         "named": list(named)[:40],
-        "judge": judge or {},
+        "judge": judge,
         "ms": R.durations(),
     }
     with contextlib.suppress(OSError):
@@ -1462,7 +1509,7 @@ def blocklog(worklist, me8, key, named=(), judge=None):
 
 
 def judge_flags(verdict, reggate=""):
-    """The judge facts a blocklog row carries: the verdict, and which obligations its reason shows fired."""
+    """The judge facts a blocklog row carries: the verdict, and which obligations its reason shows fired. `blocklog` adds the judge call's facts (`call`, R20261202.9) to whatever judge dict it is handed."""
     reason = str((verdict or {}).get("reason") or "")
     return {
         "verdict": str((verdict or {}).get("verdict") or ""),
@@ -8803,6 +8850,8 @@ def _stop_judge(ns):
                     away=_away_since(event.get("transcript_path")),
                 ),
             )
+            # The judge call's own facts (R20261202.9) ride this stop's blocklog and timing rows.
+            _STOPTIME["judge_call"] = wl_judge.last_call()
             # The signature of a continue that named only blocked items (wl_judge.settle_finished_reraise): the next stop reads the same ask against it. A judged stop that names none clears it.
             if err is None:
                 state_doc["judge_blocked_ask"] = verdict.get("blocked_ask") or ""
@@ -9303,6 +9352,7 @@ def run_stop(event, event_ok, worklist, hook_file):
     """The full stop battery. Gathers EVERY static violation, then emits ONE block (five independent blocking checks would cost five turns to clear, which is the "stuck in a loop" the old MAX_BLOCKS existed to paper over), then consults the judge on stops where work remains, then allows with a report."""
     # THE STOP REGISTRY'S CLOCK (wl_stopregistry, agent/plans/PLAN-tooling-speed.md D4): every segment of this battery is timed, and a blocked stop's blocklog row carries the durations.
     R.start("setup")
+    stoptime_begin(worklist, (event.get("session_id", "") or "unknown")[:8])
     ns = {"event": event, "event_ok": event_ok, "worklist": worklist, "hook_file": hook_file}
     _stop_setup(ns)
     R.begin("reggate-detect")

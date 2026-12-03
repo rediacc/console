@@ -594,6 +594,10 @@ if __name__ == "__main__":
     try:
         main()
     except SystemExit as _exit:
+        # EVERY STOP'S TIMING ROW (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.8): one `.stoptime-<me8>.jsonl` line per stop, passing and blocked alike, written here because every Stop decision leaves through this exit. A broken sibling or a write failure never changes the decision.
+        if _RUN["stop"] and "wl_checks" not in _BROKEN:
+            with contextlib.suppress(Exception):
+                CK.stoptime_flush()
         # A STOP THAT DID NOT CRASH banks its module set as last-known-good (P2.5): one hash per stop, one copy per change. Never from the snapshot's own child, never with a broken sibling.
         if (
             _RUN["stop"]

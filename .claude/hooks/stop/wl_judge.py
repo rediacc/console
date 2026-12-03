@@ -869,6 +869,42 @@ def judge_schema_for(extra):
     return schema
 
 
+# THE JUDGE CALL'S OWN FACTS (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.9): the last `run_judge` call's attempts, the wall time of each `claude -p` attempt on this process's monotonic clock, the summed `duration_api_ms` and `num_turns` of every envelope that parsed, the prompt size and the riders it asked. A 160 s judge p50 against the 30 s once measured could not be split into queueing, turns or prompt size, because the envelope's numbers were kept only for failure text. Nothing here changes the verdict, the timeout or the budget.
+_LAST_CALL: dict = {}
+# The wall clock of each attempt; a test plants a fake one.
+_clock = time.monotonic
+
+
+def _new_call():
+    return {
+        "attempts": 0,
+        "wall_ms": [],
+        "duration_api_ms": None,
+        "num_turns": None,
+        "prompt_chars": 0,
+        "riders": [],
+    }
+
+
+def last_call() -> dict:
+    """A copy of the last `run_judge` call's facts (`_new_call`'s shape), {} before any call in this process."""
+    return copy.deepcopy(_LAST_CALL)
+
+
+def note_envelope(call, stdout):
+    """Add one `claude -p` envelope's `duration_api_ms` and `num_turns` to `call` (summed over attempts); an envelope that does not parse, or carries neither, adds nothing, so a timed-out attempt leaves both None."""
+    try:
+        env_out = json.loads(stdout or "")
+    except ValueError:
+        return
+    if not isinstance(env_out, dict):
+        return
+    for key in ("duration_api_ms", "num_turns"):
+        got = env_out.get(key)
+        if isinstance(got, (int, float)) and not isinstance(got, bool):
+            call[key] = (call[key] or 0) + got
+
+
 def run_judge(
     remaining_lines,
     leases,
@@ -900,8 +936,14 @@ def run_judge(
 
     `transcript` is the lead's transcript path: an outstanding sweep or proof demand it already answers is discharged before the prompt is built (wl_classsweep.discharge_if_evidenced, wl_proofcheck.discharge_if_evidenced).
 
+    Every call, answered or not, leaves its facts for `last_call()` (R20261202.9): attempts, wall_ms per attempt, the summed duration_api_ms and num_turns of the envelopes, prompt_chars and riders.
+
     The verdict may carry two lists beside the schema's fields: `still_owed`, the STILL OWED lines wl_checks renders on their own lines (wl_rules.render_owed), and `advisories`, the `sweep-ungrounded` texts of fresh fires git's file list does not ground (R20260924.18, R20260924.19). `fixset_instance` is `(root, commit ids)` for a commit-based fix-set, which grounds a fresh sweep's search in the fix's own diff (wl_classsweep.search_hits_instance).
     """
+    call = _new_call()
+    _LAST_CALL.clear()
+    _LAST_CALL.update(call)
+    call = _LAST_CALL
     exe = resolve_claude()
     if not exe or not os.path.exists(exe):
         return None, "claude CLI not found (looked at PATH and ~/.local/bin/claude)"
@@ -986,6 +1028,18 @@ def run_judge(
         prompt += M.JUDGE_RECEIPT_IN_FLIGHT % {"run": receipt_run}
     if facts is not None:
         prompt += render_facts(facts)
+    call["prompt_chars"] = len(prompt)
+    call["riders"] = [
+        name
+        for name, text in (
+            ("regression-gate", "fix stop" if fix_stop_now else ""),
+            ("ground", ground_extra),
+            ("sweep", sweep_extra),
+            ("proof", proof_extra),
+            ("brave-default", brave_extra),
+        )
+        if text
+    ]
     env = dict(os.environ)
     # THE RECURSION GUARD. `claude -p` fires this very hook; --settings does not suppress it. Without this line the hook forks itself forever.
     env["STOPHOOK_CHILD"] = "1"
@@ -1014,14 +1068,23 @@ def run_judge(
         # THROUGH THE SHARED RUNNER, and for this call site that is not a tidy-up.
         # `claude -p` forks; `subprocess.run(capture_output=True, timeout=N)` kills
         # only the direct child on timeout and then blocks in communicate() on pipe ends a grandchild still holds. This runs inside the STOP HOOK, so that block is not a slow gate -- it is a worktree in which no session can stop. `wl_proc.run` gives the child its own session and signals the group.
-        return wl_proc.run(
-            argv,
-            # The prompt goes on stdin: on argv a large one fails with E2BIG (2026-11-18, "[Errno 7] Argument list too long").
-            input_text=prompt,
-            timeout=JUDGE_TIMEOUT_S,
-            env=env,
-            cwd=str(workdir),
-        )
+        started = _clock()
+        got = None
+        try:
+            got = wl_proc.run(
+                argv,
+                # The prompt goes on stdin: on argv a large one fails with E2BIG (2026-11-18, "[Errno 7] Argument list too long").
+                input_text=prompt,
+                timeout=JUDGE_TIMEOUT_S,
+                env=env,
+                cwd=str(workdir),
+            )
+            return got
+        finally:
+            call["attempts"] += 1
+            call["wall_ms"].append(int((_clock() - started) * 1000))
+            if got is not None and not got.timed_out:
+                note_envelope(call, got.stdout)
 
     proc = _call()
     if proc.timed_out:
