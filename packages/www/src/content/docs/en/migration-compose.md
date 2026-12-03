@@ -1,0 +1,85 @@
+---
+title: "Migrating Compose Files"
+description: "Adapt a docker-compose.yml for a Rediacc repository: host networking, service names and automatic binding."
+category: "Guides"
+tags:
+  - migration
+  - containers
+subcategory: data-protection
+order: 11.1
+language: en
+---
+
+# Migrating Compose Files
+
+Every repository runs its own Docker daemon, and its services share the host network namespace with a unique loopback address each. A compose file written for ordinary Docker needs a few deletions before it runs under `renet compose`. Nothing needs to be added.
+
+## Before and after
+
+Traditional file:
+
+```yaml
+services:
+  postgres:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: secret
+
+  app:
+    image: my-app:latest
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgresql://postgres:secret@postgres:5432/mydb
+```
+
+Repository file:
+
+```yaml
+services:
+  postgres:
+    image: postgres:16
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: secret
+
+  app:
+    image: my-app:latest
+    environment:
+      DATABASE_URL: postgresql://postgres:secret@postgres:5432/mydb
+```
+
+## What changes
+
+1. **Remove `ports:` mappings.** Host networking ignores them. To expose a service over HTTP, add the `rediacc.service_port` label. TCP and UDP forwarding use `rediacc.tcp_ports` and `rediacc.udp_ports`.
+2. **Remove `network_mode`.** `renet compose` sets host networking on every service.
+3. **Keep restart policies.** They are handled automatically, and stopped containers are recovered by a watchdog.
+4. **Connect by service name.** Each service name resolves to the right address inside the repository, for example `postgres` or `redis`. Raw IPs in connection strings, especially ones stored in databases or config files, break fork isolation. Names resolve correctly in every fork.
+5. **Leave binding alone.** A service can listen on `0.0.0.0` or `localhost`; the kernel redirects the bind to the service's own loopback address. Port conflicts between repositories cannot occur.
+
+A service's address is also available as `{SERVICE}_IP`: the service name in uppercase, hyphens replaced with underscores. The service `listmonk-app` becomes `LISTMONK_APP_IP`. Explicit binding to it is optional.
+
+## Blocked settings
+
+`privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths are rejected. Do not set `rediacc.*` labels other than the port labels above, since the rest are injected automatically.
+
+## Check the result
+
+```bash
+rdc repo up my-project
+rdc repo logs my-project -c <container>
+```
+
+If a service misbehaves, confirm it started through `renet compose` and not `docker compose`.
+
+## Related
+
+- [Migration Guide](/en/docs/migration)
+- [Services](/en/docs/services#service-networking-rediaccjson) for address assignment
+- [Networking](/en/docs/networking) for routes and domains
+- [Rules of Rediacc](/en/docs/rules-of-rediacc)
