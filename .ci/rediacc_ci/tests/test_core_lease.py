@@ -651,6 +651,55 @@ def test_run_verb_holds_until_the_command_exits(tmp_path: pathlib.Path) -> None:
         lease.close()
 
 
+def test_acquire_share_takes_this_runs_share_and_plain_acquire_takes_all(
+    tmp_path: pathlib.Path,
+) -> None:
+    """`acquire --share` beside one other live run holds 2 of 4 and counts as a run itself; the control, plain `acquire`, takes all 4 (the vitest setup's verb, scripts/lib/vitest-run-tmp.ts)."""
+    lease = Lease(MODULE, tmp_path / "pool")
+    try:
+        other = broker_asker(lease, "other")
+        assert other({"op": "free"}) == {"free": TOKENS, "total": TOKENS, "held": [], "runs": 1}
+        shared = lease.spawn("acquire", "--share", "--label", "vitest fixture")
+        assert readline(shared, ANSWER_S) == "2", (
+            "acquire --share beside 1 other run must take 2 of 4"
+        )
+        reply = other({"op": "free"})
+        assert reply is not None
+        assert reply["free"] == 2
+        assert reply["runs"] == 2, "a --share holder is a live run for the others' share"
+        assert shared.stdin is not None
+        shared.stdin.close()
+        assert shared.wait(timeout=ANSWER_S) == 0
+        reply = other({"op": "free"})
+        assert reply is not None
+        assert reply["free"] == TOKENS
+        assert reply["runs"] == 1, "the --share marker must die with its holder"
+        plain = lease.spawn("acquire")
+        assert readline(plain, ANSWER_S) == "4", (
+            "CONTROL: plain acquire ignores the share and takes all 4"
+        )
+    finally:
+        lease.close()
+
+
+def test_acquire_share_short_leaves_no_run_marker(tmp_path: pathlib.Path) -> None:
+    """A `--share` acquire that comes back short (exit 75) must not stay counted as a live run."""
+    lease = Lease(MODULE, tmp_path / "pool")
+    try:
+        other = broker_asker(lease, "other")
+        took = other({"op": "acquire", "min": TOKENS, "max": "all"})
+        assert took is not None
+        assert took["k"] == TOKENS
+        out = lease.run("acquire", "--share")
+        assert out.returncode == core_lease.EXIT_SHORT, out.stderr
+        assert out.stdout.strip() == "0"
+        reply = other({"op": "free"})
+        assert reply is not None
+        assert reply["runs"] == 1
+    finally:
+        lease.close()
+
+
 def test_a_lease_dir_owned_by_another_user_is_refused(tmp_path: pathlib.Path) -> None:
     if pathlib.Path("/").stat().st_uid == os.getuid():
         pytest.skip("running as the owner of /, so / is not another user's directory here")

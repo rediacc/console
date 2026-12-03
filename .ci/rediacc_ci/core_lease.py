@@ -24,8 +24,8 @@ RUN REGISTRATION (plan part 4, B11). Counting free tokens tells a run nothing ab
 
 CLI (`python3 .ci/rediacc_ci/core_lease.py <verb> ...`). `--max` takes a positive integer or `all` (the pool size); `--min` defaults to 1 and `--max` to `all`.
 
-  acquire --min M --max N [--wait] [--timeout S] [--label L]
-      Takes k tokens, M <= k <= N, as many as are free. Prints `k` and a newline on stdout, flushed, then HOLDS them until its stdin reaches EOF (or it dies), so give it a pipe; `</dev/null` releases at once. Fewer than M free: prints `0`, exit 75 (with `--wait`: polls until M are free, or exit 75 after `--timeout` seconds).
+  acquire --min M --max N [--wait] [--timeout S] [--label L] [--share]
+      Takes k tokens, M <= k <= N, as many as are free. With `--share` it registers a run marker for as long as it holds and caps N at this run's share, like `run` and `pytest`: the form for a tool that cannot be exec'd into, such as a vitest run that leases from its own global setup (scripts/lib/vitest-run-tmp.ts). Prints `k` and a newline on stdout, flushed, then HOLDS them until its stdin reaches EOF (or it dies), so give it a pipe; `</dev/null` releases at once. Fewer than M free: prints `0`, exit 75 (with `--wait`: polls until M are free, or exit 75 after `--timeout` seconds).
   run --min M --max N [--wait] [--timeout S] [--label L] -- CMD...
       Takes k tokens like `acquire`, then execs CMD with `CI_RUNNER_CORES=k` and `CI_CORE_LEASE_HELD=1` exported and the token descriptors inherited, so the lease lives exactly as long as CMD's process tree holds them. Exit: CMD's own, 75 when short, 127 when CMD cannot be executed.
   heavy-lock [--timeout S] -- CMD...
@@ -743,6 +743,10 @@ def _exec_holding(
 
 def _cmd_acquire(pool: Pool, ns: argparse.Namespace) -> int:
     minimum, maximum = _bounds(pool, ns.min, ns.max)
+    marker: Run | None = None
+    if ns.share:
+        marker = pool.register(ns.label)
+        maximum = _share_cap(pool, minimum, maximum, pool.live_runs())
     tokens = pool.acquire(
         minimum,
         maximum,
@@ -751,6 +755,9 @@ def _cmd_acquire(pool: Pool, ns: argparse.Namespace) -> int:
         label=ns.label,
         on_wait=_waiting_notice(pool, minimum),
     )
+    if not tokens and marker is not None:
+        # A short grant holds nothing, so it must not stay counted as a run either.
+        marker.close()
     print(len(tokens), flush=True)
     if not tokens:
         return EXIT_SHORT
@@ -761,6 +768,8 @@ def _cmd_acquire(pool: Pool, ns: argparse.Namespace) -> int:
         pass
     finally:
         pool.release(tokens)
+        if marker is not None:
+            marker.close()
     return EXIT_OK
 
 
@@ -1009,7 +1018,9 @@ def _parser() -> argparse.ArgumentParser:
         p.add_argument("--timeout", type=float, default=None)
         p.add_argument("--label", default="")
 
-    grant_args(sub.add_parser("acquire"))
+    acquire = sub.add_parser("acquire")
+    grant_args(acquire)
+    acquire.add_argument("--share", action="store_true")
     run = sub.add_parser("run")
     grant_args(run)
     run.add_argument("cmd", nargs=argparse.REMAINDER)

@@ -25820,6 +25820,7 @@
       "packages/www/src/plugins/**",
       "scripts/**",
       ".ci/rediacc_ci/runtmp.py",
+      ".ci/rediacc_ci/core_lease.py",
       ".ci/scripts/**/*.ts",
       ".github/actions/profiler/index.js",
       ".npmrc",

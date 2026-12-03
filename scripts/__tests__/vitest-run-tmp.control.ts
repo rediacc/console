@@ -6,18 +6,35 @@
  *   - WITHOUT it (the planted defect) the outer TMPDIR holds the leak, which proves the "holds nothing" verdict could fail;
  *   - a repo vitest config that drops the globalSetup is caught by the config scan.
  *
+ * The same setup takes the run's workers from the machine-wide core lease (.ci/rediacc_ci/core_lease.py). Over a temp pool:
+ *   - beside one other live run on a 2-token pool, a real `vitest run` asked for 3 workers runs its 3 files one at a time, and the pool is whole again afterwards;
+ *   - under a grant already held (the planted control: the setup leases nothing) the same run overlaps its files, which proves the "one at a time" verdict could fail;
+ *   - a run naming one file holds one token while its test runs, and a run naming none holds its whole share;
+ *   - a full pool ends the bounded wait at one unleased worker, an unusable pool leaves the width alone, and CI takes no lease.
+ *
  *   npx tsx scripts/__tests__/vitest-run-tmp.control.ts
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
 import { ramFilesystemIn, removeTree, shared } from '../lib/runtmp.js';
+import { holdCoreLease } from '../lib/vitest-run-tmp.js';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const SETUP = path.join(REPO, 'scripts/lib/vitest-run-tmp.ts');
 const VITEST = path.join(REPO, 'node_modules/.bin/vitest');
+const LEASE_PY = path.join(REPO, '.ci/rediacc_ci/core_lease.py');
+/** Names the grant contract and CI set; a lease case starts from an environment without them, so the enclosing gate's own grant never reaches the fixture. */
+const GRANT_VARS = [
+  'CI_CORE_LEASE_HELD',
+  'CI_RUNNER_CORES',
+  'VITEST_MAX_WORKERS',
+  'REDIACC_VITEST_LEASE_WORKERS',
+  'CI',
+  'GITHUB_ACTIONS',
+];
 
 let bad = 0;
 function check(ok: boolean, what: string): void {
@@ -63,7 +80,202 @@ function runFixture(withSetup: boolean): { left: string[]; rc: number | null; ou
   return { left, rc: res.status, out: `${res.stdout}${res.stderr}` };
 }
 
+/** The environment of a lease case: the caller's without the grant names, the pool pointed at `pool` with `tokens` tokens. */
+function leaseEnv(
+  pool: string,
+  tokens: number,
+  extra: Record<string, string> = {}
+): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  for (const k of GRANT_VARS) delete env[k];
+  return {
+    ...env,
+    REDIACC_CORE_LEASE_DIR: pool,
+    REDIACC_CORE_LEASE_TOKENS: String(tokens),
+    ...extra,
+  };
+}
+
+function freeTokens(env: NodeJS.ProcessEnv): number {
+  const res = spawnSync('python3', [LEASE_PY, 'free'], { env, encoding: 'utf8' });
+  return res.status === 0 ? Number.parseInt(res.stdout.trim(), 10) : -1;
+}
+
+function pause(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+/** A second live run on the pool: a broker that holds its run marker (and `take` tokens) until `stop()`. */
+function otherRun(env: NodeJS.ProcessEnv, take: number): { stop: () => void } {
+  const out = path.join(env.REDIACC_CORE_LEASE_DIR ?? '', '..', `broker-${take}.out`);
+  const fd = fs.openSync(out, 'w');
+  const child = spawn('python3', [LEASE_PY, 'broker', '--label', 'control'], {
+    env,
+    stdio: ['pipe', fd, 'inherit'],
+  });
+  fs.closeSync(fd);
+  child.stdin?.write(
+    `${JSON.stringify(take > 0 ? { op: 'acquire', min: take, max: take } : { op: 'free' })}\n`
+  );
+  const deadline = Date.now() + 20_000;
+  while (!fs.readFileSync(out, 'utf8').includes('\n') && Date.now() < deadline) pause(20);
+  return {
+    stop: () => {
+      child.stdin?.end();
+      child.kill();
+    },
+  };
+}
+
+interface LeaseMark {
+  start: number;
+  end: number;
+  /** The pool's free count while the test ran. */
+  free: number;
+  cores: string;
+  held: string;
+}
+
+interface LeaseRun {
+  rc: number | null;
+  out: string;
+  /** The most test files that ran at one instant. */
+  overlap: number;
+  seen: LeaseMark[];
+}
+
+/** Runs a fixture of 3 sleeping test files under a real `vitest run` with the globalSetup, in `env`, with `args` after `run`. */
+function runLeaseFixture(root: string, env: NodeJS.ProcessEnv, args: string[]): LeaseRun {
+  const proj = fs.mkdtempSync(path.join(root, 'proj-'));
+  const marks = path.join(proj, 'marks');
+  fs.mkdirSync(marks);
+  fs.writeFileSync(
+    path.join(proj, 'vitest.config.mjs'),
+    `export default { test: { globals: true, include: ['*.test.mjs'], globalSetup: [${JSON.stringify(SETUP)}] } };\n`
+  );
+  for (const name of ['a', 'b', 'c']) {
+    fs.writeFileSync(
+      path.join(proj, `${name}.test.mjs`),
+      "import { spawnSync } from 'node:child_process';\nimport fs from 'node:fs';\n" +
+        `test('sleeps ${name}', async () => {\n` +
+        '  const start = Date.now();\n' +
+        `  const free = spawnSync('python3', [${JSON.stringify(LEASE_PY)}, 'free'], { encoding: 'utf8' }).stdout.trim();\n` +
+        '  await new Promise((r) => setTimeout(r, 1500));\n' +
+        `  fs.writeFileSync(${JSON.stringify(`${marks}/${name}.json`)}, JSON.stringify({ start, end: Date.now(), free: Number(free), ` +
+        "cores: process.env.CI_RUNNER_CORES ?? '', held: process.env.CI_CORE_LEASE_HELD ?? '' }));\n" +
+        '});\n'
+    );
+  }
+  const res = spawnSync(
+    VITEST,
+    ['run', '--root', proj, '--config', path.join(proj, 'vitest.config.mjs'), ...args],
+    { cwd: proj, env, encoding: 'utf8' }
+  );
+  const seen = fs
+    .readdirSync(marks)
+    .map((f) => JSON.parse(fs.readFileSync(path.join(marks, f), 'utf8')) as LeaseMark);
+  const overlap = Math.max(
+    0,
+    ...seen.map((r) => seen.filter((o) => o.start < r.end && r.start < o.end).length)
+  );
+  return { rc: res.status, out: `${res.stdout}${res.stderr}`, overlap, seen };
+}
+
+function leaseControls(): void {
+  const root = fs.mkdtempSync(path.join(shared('vitest-core-lease-ctl-'), 'case-'));
+  const poolOf = (name: string): string => {
+    const dir = path.join(root, name, 'pool');
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    return dir;
+  };
+
+  // Beside one other live run on a 2-token pool the share is 1: three files asked for at 3 workers run one at a time.
+  const shareEnv = leaseEnv(poolOf('share'), 2, { VITEST_MAX_WORKERS: '3' });
+  const other = otherRun(shareEnv, 0);
+  const leased = runLeaseFixture(root, shareEnv, []);
+  check(leased.rc === 0, `lease: the fixture passes under the leased setup (rc ${leased.rc})`);
+  if (leased.rc !== 0) console.log(leased.out);
+  check(
+    leased.seen.length === 3 && leased.overlap === 1,
+    `lease: beside one other run on a 2-token pool, 3 files asked for at 3 workers run one at a time (overlap ${leased.overlap} of ${leased.seen.length})`
+  );
+  check(
+    leased.seen.every((r) => r.cores === '1' && r.held === '1' && r.free === 1),
+    `lease: every test sees a held grant of 1, and 1 of 2 tokens free (${JSON.stringify(leased.seen)})`
+  );
+  check(
+    freeTokens(shareEnv) === 2,
+    `lease: the pool is whole once the run ends (free ${freeTokens(shareEnv)} of 2)`
+  );
+  // The planted control: with a grant already held the setup leases nothing, and the same request overlaps.
+  const planted = runLeaseFixture(root, { ...shareEnv, CI_CORE_LEASE_HELD: '1' }, []);
+  check(
+    planted.rc === 0 && planted.overlap > 1,
+    `lease CONTROL: under a grant already held the setup takes no lease and the files overlap (rc ${planted.rc}, overlap ${planted.overlap})`
+  );
+  check(
+    planted.seen.every((r) => r.free === 2),
+    `lease CONTROL: no token is held under an enclosing grant (free seen ${JSON.stringify(planted.seen.map((r) => r.free))})`
+  );
+  other.stop();
+
+  // A run naming its files asks for one token per file; a run naming none asks for its whole share.
+  const argEnv = leaseEnv(poolOf('args'), 4);
+  const one = runLeaseFixture(root, argEnv, ['a.test.mjs']);
+  check(
+    one.rc === 0 && one.seen.length === 1 && one.seen[0]?.free === 3,
+    `lease: a run naming one file holds one token of 4 (rc ${one.rc}, free seen ${JSON.stringify(one.seen.map((r) => r.free))})`
+  );
+  const all = runLeaseFixture(root, argEnv, []);
+  check(
+    all.rc === 0 && all.seen.length === 3 && all.seen.every((r) => r.free === 0),
+    `lease CONTROL: a run naming no file holds the whole pool of 4 (rc ${all.rc}, free seen ${JSON.stringify(all.seen.map((r) => r.free))})`
+  );
+
+  // A full pool: the bounded wait ends at one unleased worker.
+  const fullEnv = leaseEnv(poolOf('full'), 2);
+  const hog = otherRun(fullEnv, 2);
+  const short = holdCoreLease({ env: fullEnv, cwd: root, waitSeconds: 1 });
+  check(
+    short.state === 'short' && short.workers === 1,
+    `lease: a full pool ends the wait at one unleased worker (${short.state}, workers ${short.workers})`
+  );
+  hog.stop();
+  const freed = holdCoreLease({ env: fullEnv, cwd: root, waitSeconds: 20 });
+  check(
+    freed.state === 'held' && freed.workers === 2,
+    `lease CONTROL: the same pool, freed, grants both tokens (${freed.state}, workers ${freed.workers})`
+  );
+  check(freeTokens(fullEnv) === 0, 'lease: a held grant shows in the pool');
+  freed.release();
+  const deadline = Date.now() + 10_000;
+  while (freeTokens(fullEnv) !== 2 && Date.now() < deadline) pause(50);
+  check(freeTokens(fullEnv) === 2, 'lease: release() returns the tokens');
+
+  // An unusable pool (its directory is a file) leaves the width alone; CI and an enclosing grant take no lease.
+  const notDir = path.join(root, 'not-a-dir');
+  fs.writeFileSync(notDir, '');
+  const unusable = holdCoreLease({ env: leaseEnv(notDir, 2), cwd: root, waitSeconds: 5 });
+  check(
+    unusable.state === 'unusable' && unusable.workers === undefined,
+    `lease: an unusable pool leaves the width alone (${unusable.state}, workers ${unusable.workers})`
+  );
+  for (const [name, extra] of [
+    ['CI', { CI: 'true' }],
+    ['an enclosing grant', { CI_CORE_LEASE_HELD: '1' }],
+  ] as const) {
+    const skipped = holdCoreLease({ env: leaseEnv(poolOf('skip'), 2, extra), cwd: root });
+    check(
+      skipped.state === 'skipped' && skipped.workers === undefined,
+      `lease: ${name} takes no lease (${skipped.state})`
+    );
+  }
+  removeTree(root);
+}
+
 function main(): void {
+  // The lease is fcntl-based and the setup skips it on Windows, so its controls have nothing to drive there.
+  if (process.platform !== 'win32') leaseControls();
   const guarded = runFixture(true);
   check(
     guarded.rc === 0,

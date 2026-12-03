@@ -24533,6 +24533,8 @@ export const GATES: readonly GateSpec[] = [
       'packages/www/src/plugins/**',
       'scripts/**',
       '.ci/rediacc_ci/runtmp.py',
+      // The --selftest's vitest-run-tmp control drives the core lease over a temp pool (scripts/__tests__/vitest-run-tmp.control.ts), so the gate runs this file.
+      '.ci/rediacc_ci/core_lease.py',
       // The rules lint every TypeScript file under .ci/scripts (names: '.ci/**'), so the glob and not the one file a trace once saw: .ci/scripts/ops/bench-ai-smoke.ts was read outside a list naming only smoke-test-preview.ts (trace-honest, 2026-11-29).
       '.ci/scripts/**/*.ts',
       '.github/actions/profiler/index.js',
