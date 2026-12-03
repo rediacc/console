@@ -666,6 +666,95 @@ def test_fresh_ledger_lines_share_one_surfaced_line_and_each_surfaces_once(world
     assert first[:8] not in text3, "the earlier ledger line was surfaced again"
 
 
+RIDE_NOTE = "ride the next commit"
+
+
+def _git_path(world, name):
+    return world.repo / world.git("rev-parse", "--git-path", name).stdout.strip()
+
+
+def _land_lock(world):
+    return (
+        world.repo / world.git("rev-parse", "--git-common-dir").stdout.strip() / "rediacc-land.lock"
+    )
+
+
+def _dead_pid():
+    """A pid that ran and exited, so `kill -0` reports it gone."""
+    proc = subprocess.Popen([sys.executable, "-c", "pass"])
+    proc.wait()
+    return proc.pid
+
+
+def _fresh_review(world):
+    sha = world.commit()
+    world.run_child(sha)
+    return sha
+
+
+def _assert_held(world, sha):
+    lines = R.surface_new(world.repo, BRANCH, SID)
+    text = "\n".join(lines)
+    assert "review %s (console): findings" % sha[:8] in text, text
+    assert "[high] %s.1 f.py:2" % sha[:8] in text, text
+    assert RIDE_NOTE not in text, "the commit note printed during a pick sequence: %s" % text
+
+
+def _assert_noted(world, sha):
+    lines = R.surface_new(world.repo, BRANCH, SID)
+    text = "\n".join(lines)
+    assert "review %s (console): findings" % sha[:8] in text, text
+    assert RIDE_NOTE in text, text
+
+
+def test_a_cherry_pick_head_holds_the_commit_note(world):
+    """D5 (PLAN-landing-all.md RV1): a pick in progress commits the records itself, so the note is held while the findings still surface."""
+    sha = _fresh_review(world)
+    _git_path(world, "CHERRY_PICK_HEAD").write_text(sha + "\n", encoding="utf-8")
+    assert R.pick_sequence_active(world.repo)
+    _assert_held(world, sha)
+
+
+def test_a_sequencer_directory_holds_the_commit_note(world):
+    sha = _fresh_review(world)
+    seq = _git_path(world, "sequencer")
+    seq.mkdir(parents=True)
+    (seq / "todo").write_text("pick %s x\n" % sha, encoding="utf-8")
+    assert R.pick_sequence_active(world.repo)
+    _assert_held(world, sha)
+
+
+def test_a_land_lock_naming_a_live_pid_holds_the_commit_note(world):
+    sha = _fresh_review(world)
+    _land_lock(world).write_text("%d\n" % os.getpid(), encoding="utf-8")
+    assert R.pick_sequence_active(world.repo)
+    _assert_held(world, sha)
+
+
+def test_a_land_lock_naming_a_dead_pid_prints_the_note_as_today(world):
+    sha = _fresh_review(world)
+    _land_lock(world).write_text("%d\n" % _dead_pid(), encoding="utf-8")
+    assert not R.pick_sequence_active(world.repo)
+    _assert_noted(world, sha)
+
+
+def test_a_quiet_repository_prints_the_note_as_today(world):
+    """Control: with no pick, no sequencer and no lock the note is printed, so the held cases above can fail."""
+    sha = _fresh_review(world)
+    assert not R.pick_sequence_active(world.repo)
+    _assert_noted(world, sha)
+
+
+def test_the_post_bash_hook_holds_the_note_during_a_pick(world):
+    """The same hold through the real post-bash member, the channel the session reads."""
+    sha = _fresh_review(world)
+    _git_path(world, "CHERRY_PICK_HEAD").write_text(sha + "\n", encoding="utf-8")
+    _rc, out, _e, _t = world.hook("ls")
+    text = _context(out)
+    assert "review %s (console): findings" % sha[:8] in text, text
+    assert RIDE_NOTE not in text, text
+
+
 def test_session_start_names_the_open_high_finding(world):
     sha = world.commit()
     world.run_child(sha)

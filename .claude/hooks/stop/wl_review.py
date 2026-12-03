@@ -3197,11 +3197,58 @@ def surface_new(root, branch, session_id, cfg=None):
             for f in review.findings
             if f.oracle_refuted()
         )
-    lines.append(
-        "Review records (the ledger and any `<sha>.md`) ride the next commit (`git commit -F <msg> -- <paths> %s/`) or `worklist.py --review-commit <me>`; a push waits until they are committed."
-        % pathlib.Path(REVIEWS_REL, branch_slug(branch))
-    )
+    # HELD DURING A PICK SEQUENCE (PLAN-landing-all.md D5, box RV1). A cherry-pick, a sequencer or a live `land --all` commits the review records itself, so telling the lead to commit them mid-sequence sends it to commit into a half-landed tree.
+    if not pick_sequence_active(root):
+        lines.append(
+            "Review records (the ledger and any `<sha>.md`) ride the next commit (`git commit -F <msg> -- <paths> %s/`) or `worklist.py --review-commit <me>`; a push waits until they are committed."
+            % pathlib.Path(REVIEWS_REL, branch_slug(branch))
+        )
     return lines
+
+
+LAND_LOCK = "rediacc-land.lock"
+
+
+def _land_lock_live(lock):
+    """True when `lock` (written by `worktree land <id> --all`) names a running pid. An unreadable or pid-less lock is held, since its holder cannot be shown gone; only a pid `kill -0` reports gone releases it."""
+    try:
+        words = lock.read_text(encoding="utf-8").split()
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    if not words or not words[0].isdigit():
+        return True
+    try:
+        os.kill(int(words[0]), 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def pick_sequence_active(root):
+    """True while `root` is inside a pick sequence: a `CHERRY_PICK_HEAD`, a `sequencer` directory, or a `<git-common-dir>/rediacc-land.lock` naming a live pid (PLAN-landing-all.md D5)."""
+    root = pathlib.Path(root)
+    rc, out = git(
+        root,
+        "rev-parse",
+        "--git-path",
+        "CHERRY_PICK_HEAD",
+        "--git-path",
+        "sequencer",
+        "--git-common-dir",
+    )
+    if rc != 0:
+        return False
+    paths = [root / p for p in out.splitlines() if p.strip()]
+    if len(paths) != 3:
+        return False
+    pick_head, sequencer, common = paths
+    if pick_head.exists() or sequencer.is_dir():
+        return True
+    return _land_lock_live(common / LAND_LOCK)
 
 
 # --------------------------------------------------------------------------- the verbs (sections 5 and 6)
