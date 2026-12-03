@@ -3356,6 +3356,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.7,
     seconds: 20.5,
   },
+  'check:ci-unsatisfiable-pid-wait': {
+    tracedAt: '2026-12-03T21:33Z',
+    tree: '5d3ca3b99c275aea2ae71574764cd290f23d766f',
+    verdict: 'paths',
+    reads: 169,
+    listed: 5,
+    coveragePct: 1.1,
+    seconds: 0.8,
+  },
   'check:ci-unverified-downloads': {
     tracedAt: '2026-11-24T09:11Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',

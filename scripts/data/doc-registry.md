@@ -400,6 +400,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-tutorial-parity | quality-content / Validate tutorial cast/storyboard/transcript/mdx parity | yes | no |
 | check:ci-tutorial-render-queue | test: .ci/rediacc_ci/tests/gates/test_gate_tutorial_render_queue.py | yes | no |
 | check:ci-typecheck-scope-coverage | quality-code / Typecheck scope coverage | yes | yes |
+| check:ci-unsatisfiable-pid-wait | quality-code / Wait loops can exit | yes | no |
 | check:ci-unverified-downloads | quality-security / Check every Dockerfile download is cryptographically verified | yes | no |
 | check:ci-vendored-blocker-derivation | quality-static / Vendored blocker derivation | yes | no |
 | check:ci-video-player-invariants | quality-content / Video player invariants | yes | no |
@@ -1297,7 +1298,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/private | 10 | .py 10 |
 | .ci/rediacc_ci/proof | 5 | .py 5 |
 | .ci/rediacc_ci/proxies | 10 | .py 10 |
-| .ci/rediacc_ci/quality | 212 | .py 212 |
+| .ci/rediacc_ci/quality | 213 | .py 213 |
 | .ci/rediacc_ci/release | 44 | .py 44 |
 | .ci/rediacc_ci/review | 8 | .py 8 |
 | .ci/rediacc_ci/review/prompts | 2 | .md 2 |

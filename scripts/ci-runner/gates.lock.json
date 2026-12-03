@@ -30199,6 +30199,72 @@
     }
   },
   {
+    "id": "check:ci-unsatisfiable-pid-wait",
+    "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.unsatisfiable_pid_wait",
+    "gate": true,
+    "paths": [
+      ".ci/bootstrap.sh",
+      ".ci/breakpoint/**/*.sh",
+      ".ci/breakpoint/*.sh",
+      ".ci/config/constants.sh",
+      ".ci/config/well-known.generated.sh",
+      ".ci/docker/**",
+      ".ci/media/**",
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/controls.py",
+      ".ci/rediacc_ci/quality/__init__.py",
+      ".ci/rediacc_ci/quality/gate_args.py",
+      ".ci/rediacc_ci/quality/unsatisfiable_pid_wait.py",
+      ".ci/scripts/deploy/upload-media-to-r2.sh",
+      ".ci/scripts/infra/ci-pull-images.sh",
+      ".ci/scripts/infra/ci-start-elite.sh",
+      ".ci/scripts/infra/ci-stop-elite.sh",
+      ".ci/scripts/lib/toolchain.sh",
+      ".ci/scripts/test/**",
+      ".ci/tutorials/**/*.sh",
+      ".ci/tutorials/*.sh",
+      ".claude/hooks/chain-head.sh",
+      ".devcontainer/**",
+      ".github/**",
+      ".gitmodules",
+      "Dockerfile",
+      "media.sh",
+      "packages/cli/Dockerfile.native",
+      "packages/json/templates/databases/postgresql/postgres.sh",
+      "packages/json/templates/messaging/docker-mailserver/tool.sh",
+      "packages/json/templates/networking/cloud-switch/tunnel.sh",
+      "packages/json/templates/networking/cloud-switch/web/Dockerfile",
+      "packages/www/public/install.sh",
+      "private/account",
+      "private/elite",
+      "private/homebrew-tap",
+      "private/renet",
+      "rdc.sh",
+      "run.sh",
+      "scripts/pre-commit-check.sh",
+      "workers/proxy/Dockerfile"
+    ],
+    "lists": [
+      "",
+      ".ci",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/quality"
+    ],
+    "names": [
+      "**"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      ".ci/rediacc_ci/quality/unsatisfiable_pid_wait.py"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-code",
+      "step": "Wait loops can exit"
+    }
+  },
+  {
     "id": "check:ci-detect-wasm",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.detect_wasm",
     "gate": true,

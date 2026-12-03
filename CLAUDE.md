@@ -326,7 +326,7 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 | step / proxy-wrangler-dev | 1 | 1 | 1 |
 | step / quality-account | 17 | 17 | 4 |
 | step / quality-branch | 13 | 13 | 5 |
-| step / quality-code | 109 | 109 | 14 |
+| step / quality-code | 110 | 110 | 14 |
 | step / quality-content | 50 | 50 | 4 |
 | step / quality-go | 16 | 16 | 4 |
 | step / quality-i18n | 40 | 39 | 4 |
