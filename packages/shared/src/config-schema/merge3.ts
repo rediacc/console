@@ -91,6 +91,11 @@ function jsonEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
+/** Set an own key, so a `__proto__` key stays data and never reaches a prototype. */
+function setOwn(obj: Plain, key: string, value: unknown): void {
+  Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
+}
+
 function clone<T>(value: T): T {
   return value === undefined ? value : structuredClone(value);
 }
@@ -181,7 +186,7 @@ function mergeObject(
       childOf(remote, key),
       ctx
     );
-    if (value !== undefined) out[key] = value;
+    if (value !== undefined) setOwn(out, key, value);
   }
   return out;
 }
@@ -257,13 +262,13 @@ function placeAt(root: unknown, pointer: string, value: unknown): unknown {
   for (const segment of segments.slice(0, -1)) {
     if (!isPlainObject(node))
       throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
-    node = node[segment];
+    node = Object.hasOwn(node, segment) ? node[segment] : undefined;
   }
   if (!isPlainObject(node))
     throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
   const last = segments.at(-1) as string;
   if (value === undefined) delete node[last];
-  else node[last] = clone(value);
+  else setOwn(node, last, clone(value));
   return root;
 }
 

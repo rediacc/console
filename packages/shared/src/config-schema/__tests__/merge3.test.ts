@@ -403,4 +403,17 @@ describe('resolve', () => {
     expect(result.conflicts.map((c) => c.pointer)).toEqual(['']);
     expect(resolve(result, { '': 'local' })).toBe(2);
   });
+
+  it('keeps a __proto__ key as data and never writes a prototype', () => {
+    const base = JSON.parse('{"__proto__":{"x":1}}');
+    const local = JSON.parse('{"__proto__":{"x":2}}');
+    const remote = JSON.parse('{"__proto__":{"x":3}}');
+    const result = merge3(base, local, remote);
+    expect(result.conflicts.map((c) => c.pointer)).toEqual(['/__proto__/x']);
+    expect(Object.getPrototypeOf(result.merged)).toBe(Object.prototype);
+    const doc = resolve(result, { '/__proto__/x': 'local' }) as Record<string, unknown>;
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
+    expect(Object.hasOwn(doc, '__proto__')).toBe(true);
+    expect(JSON.stringify(doc)).toBe('{"__proto__":{"x":2}}');
+  });
 });
