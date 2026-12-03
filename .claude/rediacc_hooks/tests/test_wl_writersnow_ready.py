@@ -286,3 +286,34 @@ def test_an_unreadable_section_4_still_carries_the_ready_boxes(tmp_path):
     got = WN.capacity(rows, ME, root, [], 2, set, now=NOW, head_time=lambda: None, ready=list)
     assert not got["read"]
     assert got["free"] == []
+
+
+# The cli-approval-tap shape: the plan header names one box of a prerequisite whose writer box is still open. A plan-level edge gates every box that states no `Depends on:` clause of its own (operator ruling R4 of 2026-11-09), so the scope is carried by the boxes: a box that states `Depends on: none` or its own ids starts now, and only the box naming the prerequisite waits.
+PREREQ = _plan("- [ ] PU2 [writer] sender\n")
+SCOPED = _plan(
+    "- [x] AP1 [writer] vocabulary\n" + TICKED + "- [ ] AP2 [writer] table. Depends on: none.\n"
+    "- [ ] AP3 [writer] page. Depends on: AP2.\n"
+    "- [ ] AP11 [writer] delivery. Depends on: PLAN-prereq.md#PU2.\n",
+    depends="PLAN-prereq.md#PU2 -- only box AP11 reads it",
+)
+UNSCOPED = _plan(
+    "- [x] AP1 [writer] vocabulary\n" + TICKED + "- [ ] AP2 [writer] table\n"
+    "- [ ] AP11 [writer] delivery\n",
+    depends="PLAN-prereq.md#PU2 -- only box AP11 reads it",
+)
+
+
+def test_a_dependency_scoped_to_one_box_leaves_the_other_boxes_ready(tmp_path):
+    root = _plan_root(tmp_path, {"prereq": PREREQ, "scoped": SCOPED}, ["prereq", "scoped"])
+    ready, skipped = WN.promoted_ready(root, [])
+    assert [b.id for b in ready if "scoped" in b.rel] == ["AP2"]
+    held = {s.id: s.why for s in skipped if "scoped" in s.rel}
+    assert "PLAN-prereq.md#PU2" in held["AP11"]
+    assert "AP2" in held["AP3"]
+
+
+def test_a_dependency_stated_only_in_the_header_gates_every_box(tmp_path):
+    root = _plan_root(tmp_path, {"prereq": PREREQ, "unscoped": UNSCOPED}, ["prereq", "unscoped"])
+    ready, skipped = WN.promoted_ready(root, [])
+    assert [b.id for b in ready if "unscoped" in b.rel] == []
+    assert {s.id for s in skipped if "unscoped" in s.rel} == {"AP2", "AP11"}
