@@ -1,6 +1,6 @@
 ---
 title: Servizi
-description: Distribuisci e gestisci servizi containerizzati con un Rediaccfile: avvio, arresto, operazioni in blocco e le regole compose che ogni servizio segue.
+description: "Distribuisci e gestisci servizi containerizzati con un Rediaccfile: avvio, arresto, operazioni in blocco e le regole compose che ogni servizio segue."
 category: Guides
 tags:
   - containers
