@@ -3747,7 +3747,7 @@
       },
       "handoffUndecryptable": "Serveri relee tagastas üleandmise, mida see seade avada ei saa ({{error}}): see on lukustatud teise võtmega kui see, mille see käivitus lõi. Käivita käsk uuesti ja ava ainult see link, mille käsk välja prindib.",
       "storeCopyGone": "Hoidlas {{storeId}} ei ole enam kaugkonfiguratsiooni {{configId}}, millega konfiguratsioon \"{{name}}\" on seotud. Midagi ei muudetud; kohalik fail on viimane koopia, mida see seade nägi. Seose eemaldamiseks ja selle koopia kohaliku konfiguratsioonina säilitamiseks käivita: {{cmd}}",
-      "offlineCacheWarning": "Konfiguratsiooniserver {{server}} pole kättesaadav; konfiguratsiooni \"{{config}}\" pakutakse võrguühenduseta vahemälust (serveri versioon {{version}}, vahemällu salvestatud {{age}} tagasi). Muudatusi ei saa salvestada enne, kui server on jälle kättesaadav.",
+      "offlineCacheWarning": "Konfiguratsiooniserver {{server}} pole kättesaadav; konfiguratsiooni \"{{config}}\" pakutakse võrguühenduseta vahemälust (vahemällu salvestatud versioon {{version}}, salvestatud {{age}} tagasi; serveri praegune versioon on teadmata). Muudatusi ei saa salvestada enne, kui server on jälle kättesaadav.",
       "offlineNoCache": "Konfiguratsiooniserver {{server}} pole kättesaadav ja konfiguratsioonil \"{{config}}\" pole veel võrguühenduseta vahemälu. Käivita \"{{cmd}}\", kui server on kättesaadav, et vahemälu täita.",
       "passkeySecretMissing": "Sellel seadmel ei ole enam konfiguratsioonihoidla võtit (Linuxis tühjendatakse kerneli võtmerõngas igal taaskäivitusel). Registreeri seade uuesti käsuga: {{cmd}}",
       "passkeySecretNotEnrolled": "See konfiguratsioon pole sellel seadmel konfiguratsioonisalvestuse jaoks registreeritud. Registreeri seade käsuga: {{cmd}}",

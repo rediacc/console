@@ -2816,7 +2816,7 @@
   "commands.vault.localEditsPushed": "配置“{{config}}”：本地文件包含服务器版本 {{from}} 之后的修改，已作为版本 {{to}} 推送：{{changes}}",
   "commands.vault.localEditsUnverifiable": "配置“{{config}}”：本地文件与服务器版本 {{server}} 不同（{{changes}}），且无法读回其缓存来源版本 {{cached}}（{{reason}}），因此无法区分本地修改与服务器变更。未覆盖任何内容。请先另存修改，运行“{{cmd}}”获取版本 {{server}}（会替换本地文件），再重新应用修改。",
   "commands.vault.mergeKeptLocal": "配置 {{config}}：{{pointer}} 在 v{{version}} 中也被修改过，已保留本命令的值",
-  "commands.vault.offlineCacheWarning": "配置服务器 {{server}} 不可达；正在从离线缓存提供配置 \"{{config}}\"（服务器版本 {{version}}，缓存于 {{age}} 前）。在服务器恢复可达之前无法保存更改。",
+  "commands.vault.offlineCacheWarning": "配置服务器 {{server}} 不可达；正在从离线缓存提供配置 \"{{config}}\"（缓存版本 {{version}}，缓存于 {{age}} 前；服务器当前版本未知）。在服务器恢复可达之前无法保存更改。",
   "commands.vault.offlineNoCache": "配置服务器 {{server}} 不可达，且配置 \"{{config}}\" 尚无离线缓存。服务器恢复可达后运行 \"{{cmd}}\" 以生成缓存。",
   "commands.vault.passkeySecretMissing": "此设备已不再持有配置存储的密钥（在 Linux 上，内核密钥环每次重启都会被清空）。请使用以下命令重新注册此设备：{{cmd}}",
   "commands.vault.passkeySecretNotEnrolled": "此配置尚未在此设备上注册配置存储。请使用以下命令注册此设备：{{cmd}}",

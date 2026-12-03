@@ -3747,7 +3747,7 @@
       },
       "handoffUndecryptable": "Sunucu aktarıcısı bu cihazın açamadığı bir aktarım döndürdü ({{error}}): bu çalıştırmanın ürettiğinden farklı bir anahtarla mühürlenmiş. Komutu yeniden çalıştırın ve yalnızca komutun yazdırdığı bağlantıyı açın.",
       "storeCopyGone": "{{storeId}} deposu, \"{{name}}\" yapılandırmasının bağlı olduğu {{configId}} uzak yapılandırmasını artık barındırmıyor. Hiçbir şey değiştirilmedi; yerel dosya bu cihazın gördüğü son kopyadır. Bağlantıyı kaldırıp bu kopyayı yerel yapılandırma olarak tutmak için şunu çalıştırın: {{cmd}}",
-      "offlineCacheWarning": "Yapılandırma sunucusu {{server}}'a ulaşılamıyor; \"{{config}}\" yapılandırması çevrimdışı önbellekten sunuluyor (sunucu sürümü {{version}}, {{age}} önce önbelleklendi). Sunucuya ulaşılabilir olana kadar değişiklikler kaydedilemez.",
+      "offlineCacheWarning": "Yapılandırma sunucusu {{server}}'a ulaşılamıyor; \"{{config}}\" yapılandırması çevrimdışı önbellekten sunuluyor (önbellekteki sürüm {{version}}, {{age}} önce önbelleğe alındı; sunucunun güncel sürümü bilinmiyor). Sunucuya ulaşılabilir olana kadar değişiklikler kaydedilemez.",
       "offlineNoCache": "Yapılandırma sunucusu {{server}}'a ulaşılamıyor ve \"{{config}}\" yapılandırmasının henüz çevrimdışı önbelleği yok. Önbelleği oluşturmak için sunucuya ulaşılabilir olduğunda \"{{cmd}}\" komutunu çalıştırın.",
       "passkeySecretMissing": "Bu cihaz, yapılandırma depolaması için anahtarını artık tutmuyor (Linux'ta çekirdek anahtarlığı her yeniden başlatmada boşalır). Bu cihazı şununla yeniden kaydedin: {{cmd}}",
       "passkeySecretNotEnrolled": "Bu yapılandırma bu cihazda yapılandırma depolaması için kaydedilmemiş. Bu cihazı şununla kaydedin: {{cmd}}",

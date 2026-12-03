@@ -2816,7 +2816,7 @@
   "commands.vault.localEditsPushed": "구성 \"{{config}}\": 로컬 파일에 서버 버전 {{from}} 이후의 편집이 있어 버전 {{to}}(으)로 푸시했습니다: {{changes}}",
   "commands.vault.localEditsUnverifiable": "구성 \"{{config}}\": 로컬 파일이 서버 버전 {{server}}과(와) 다르고({{changes}}) 캐시 원본인 버전 {{cached}}을(를) 읽지 못해({{reason}}) 로컬 편집과 서버 변경을 구분할 수 없습니다. 아무것도 덮어쓰지 않았습니다. 편집 내용을 따로 복사하고 \"{{cmd}}\"로 버전 {{server}}을(를) 받은 뒤(로컬 파일이 교체됨) 다시 적용하세요.",
   "commands.vault.mergeKeptLocal": "설정 {{config}}: {{pointer}}이(가) v{{version}}에서도 변경되었지만, 이 명령의 값을 유지했습니다",
-  "commands.vault.offlineCacheWarning": "설정 서버 {{server}}에 연결할 수 없어 오프라인 캐시에서 설정 \"{{config}}\"을(를) 제공합니다 (서버 버전 {{version}}, {{age}} 전에 캐시됨). 서버에 연결될 때까지 변경 사항을 저장할 수 없습니다.",
+  "commands.vault.offlineCacheWarning": "설정 서버 {{server}}에 연결할 수 없어 오프라인 캐시에서 설정 \"{{config}}\"을(를) 제공합니다 (캐시된 버전 {{version}}, {{age}} 전에 캐시됨, 서버의 현재 버전은 알 수 없음). 서버에 연결될 때까지 변경 사항을 저장할 수 없습니다.",
   "commands.vault.offlineNoCache": "설정 서버 {{server}}에 연결할 수 없고 설정 \"{{config}}\"에는 아직 오프라인 캐시가 없습니다. 서버에 연결되면 \"{{cmd}}\"를 실행하여 캐시를 생성하세요.",
   "commands.vault.passkeySecretMissing": "이 기기에 설정 스토리지용 키가 더 이상 없습니다(Linux에서는 커널 키링이 재시작할 때마다 비워집니다). 다음 명령으로 이 기기를 다시 등록하세요: {{cmd}}",
   "commands.vault.passkeySecretNotEnrolled": "이 설정은 이 기기에서 설정 저장소에 등록되어 있지 않습니다. 다음 명령으로 이 기기를 등록하세요: {{cmd}}",

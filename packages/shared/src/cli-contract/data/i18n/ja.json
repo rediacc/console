@@ -2816,7 +2816,7 @@
   "commands.vault.localEditsPushed": "構成「{{config}}」: ローカルファイルにサーバーバージョン {{from}} 以降の編集がありました。バージョン {{to}} としてプッシュしました: {{changes}}",
   "commands.vault.localEditsUnverifiable": "構成「{{config}}」: ローカルファイルがサーバーバージョン {{server}} と異なり ({{changes}})、キャッシュ元のバージョン {{cached}} を読み戻せませんでした ({{reason}})。そのため、ローカル編集とサーバー側の変更を区別できません。何も上書きしていません。編集内容を退避し、「{{cmd}}」でバージョン {{server}} を取得してから (ローカルファイルは置き換わります)、編集を再適用してください。",
   "commands.vault.mergeKeptLocal": "設定 {{config}}: {{pointer}} は v{{version}} でも変更されていましたが、このコマンドの値を残しました",
-  "commands.vault.offlineCacheWarning": "設定サーバー {{server}} に到達できないため、設定 \"{{config}}\" をオフラインキャッシュから提供しています（サーバーバージョン {{version}}、{{age}}前にキャッシュ済み）。サーバーに到達できるようになるまで変更は保存できません。",
+  "commands.vault.offlineCacheWarning": "設定サーバー {{server}} に到達できないため、設定 \"{{config}}\" をオフラインキャッシュから提供しています（キャッシュ済みバージョン {{version}}、{{age}}前にキャッシュ。サーバーの現在のバージョンは不明です）。サーバーに到達できるようになるまで変更は保存できません。",
   "commands.vault.offlineNoCache": "設定サーバー {{server}} に到達できず、設定 \"{{config}}\" にはまだオフラインキャッシュがありません。サーバーに到達できるようになったら \"{{cmd}}\" を実行してキャッシュを作成してください。",
   "commands.vault.passkeySecretMissing": "このデバイスは設定ストレージ用のキーをもう保持していません（Linux ではカーネルキーリングが再起動のたびに空になります）。次のコマンドでこのデバイスを再登録してください: {{cmd}}",
   "commands.vault.passkeySecretNotEnrolled": "この設定は、このデバイスでは設定ストレージに登録されていません。次のコマンドでこのデバイスを登録してください: {{cmd}}",

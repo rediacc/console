@@ -3747,7 +3747,7 @@
       },
       "handoffUndecryptable": "服务器中继返回了此设备无法打开的交接数据（{{error}}）：它所用的密钥并非本次运行生成的密钥。请重新运行命令，并只打开它输出的链接。",
       "storeCopyGone": "存储 {{storeId}} 中已不存在配置 \"{{name}}\" 所链接的远程配置 {{configId}}。未做任何更改；本地文件是此设备最后看到的副本。要解除链接并将该副本保留为本地配置，请运行：{{cmd}}",
-      "offlineCacheWarning": "配置服务器 {{server}} 不可达；正在从离线缓存提供配置 \"{{config}}\"（服务器版本 {{version}}，缓存于 {{age}} 前）。在服务器恢复可达之前无法保存更改。",
+      "offlineCacheWarning": "配置服务器 {{server}} 不可达；正在从离线缓存提供配置 \"{{config}}\"（缓存版本 {{version}}，缓存于 {{age}} 前；服务器当前版本未知）。在服务器恢复可达之前无法保存更改。",
       "offlineNoCache": "配置服务器 {{server}} 不可达，且配置 \"{{config}}\" 尚无离线缓存。服务器恢复可达后运行 \"{{cmd}}\" 以生成缓存。",
       "passkeySecretMissing": "此设备已不再持有配置存储的密钥（在 Linux 上，内核密钥环每次重启都会被清空）。请使用以下命令重新注册此设备：{{cmd}}",
       "passkeySecretNotEnrolled": "此配置尚未在此设备上注册配置存储。请使用以下命令注册此设备：{{cmd}}",
