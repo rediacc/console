@@ -1,6 +1,6 @@
 ---
 title: Web-Konsole
-description: Die gesamte rdc-CLI aus dem Browser bedienen, mit Formularen, Ressourcen-Auswahlfeldern, Freigaben und Ausführungsverlauf
+description: Die gesamte rdc-CLI aus dem Browser ausführen, mit Formularen, Ressourcen-Auswahlen, Freigaben und Ausführungsverlauf
 category: Guides
 tags:
   - cli
@@ -8,65 +8,57 @@ tags:
 subcategory: cli-tools
 order: 8
 language: de
-sourceHash: "4b1ca8c6ba7c7344"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "08cfd6f20465f260"
+sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
 # Web-Konsole
 
-Die Web-Konsole ist eine Browser-Oberfläche für die gesamte `rdc`-CLI. Jeder CLI-Befehl erscheint in der Konsole mit einem Formular, Validierung, Ressourcen-Auswahlfeldern und einem Ausführen-Button. Die Konsole wird aus dem CLI-Vertrag generiert: Jeder Befehl der CLI ist auch in der Konsole vorhanden, und neue Befehle tauchen automatisch auf.
+Die Web-Konsole ist eine Browser-Oberfläche über der `rdc`-CLI unter `/account/console`. Sie wird aus dem CLI-Vertrag erzeugt, sodass jeder Befehl ein Formular, Validierung, Ressourcen-Auswahlen und eine Schaltfläche Run hat und neue Befehle automatisch erscheinen.
 
-Sie finden sie im Webportal unter `/account/console`.
+Die Konsole ist eine kostenpflichtige Funktion, im Community-Plan ausgeblendet und rollenbasiert abgesichert, sodass ein Organisations-Admin steuert, wer sie sieht.
 
-## Verfügbarkeit
+## Die Config entsperren
 
-Die Web-Konsole ist eine kostenpflichtige Funktion. Sie ist in den bezahlten Tarifen enthalten und im Community-Tarif ausgeblendet. Der Zugriff ist zusätzlich rollenbasiert, sodass ein Organisations-Admin steuert, wer sie sieht.
+Die Konsole liest Maschinen, Repositories und andere Ressourcen aus dem verschlüsselten [Config-Store](/de/docs/config-storage) und entschlüsselt sie nur im Browser.
 
-## Zusammenspiel mit dem Konfigurationsspeicher
+- **Gesperrt** lassen sich der Befehlskatalog und jedes Formular durchsuchen.
+- **Entsperrt** laufen Befehle, und die Auswahlen füllen sich aus der Config. Entsperren Sie mit einem PRF-Passkey oder dem Recovery-Code.
 
-Die Konsole liest Ressourcen (Maschinen, Repositories und so weiter) aus dem verschlüsselten Konfigurationsspeicher und entschlüsselt sie ausschließlich im Browser.
+Ein Entsperren gilt für jeden offenen Tab, und ein Neuladen bleibt entsperrt. Secrets erscheinen maskiert, und jeweils ein Wert wird für 2 Minuten sichtbar gemacht. Die Config sperrt sich auf Anfrage, beim Abmelden oder nach der Leerlaufzeit, die das Mitglied wählt (5 Minuten bis 4 Stunden, Standard 30), begrenzt durch die Organisation. Hält ein Team mehrere Configs, öffnet die Konsole die Standard-Config des Teams. Siehe [Configs pro Team](/de/docs/config-storage#configs-per-team).
 
-- **Solange gesperrt**, stehen der vollständige Befehlskatalog sowie das Formular und die Parameter jedes Befehls zum Durchsuchen offen.
-- **Um Befehle auszuführen und Auswahlfelder zu nutzen**, wird die Konfiguration zuerst mit einem Entsperrschlüssel geöffnet: einem Passkey mit PRF oder dem Wiederherstellungscode (siehe [Konfigurationsspeicher](/de/docs/config-storage)).
+## Einen Befehl ausführen
 
-Der Organisationsschlüssel bleibt in einem Hintergrund-Worker des Browsers und lässt sich nicht exportieren. Eine Entsperrung gilt für alle offenen Tabs, und nach einem Neuladen bleibt die Konsole entsperrt. Geheimnisse erscheinen maskiert, und jeweils ein Wert wird für 2 Minuten angezeigt. Die Konfiguration sperrt sich auf Wunsch, beim Abmelden oder nach der Leerlaufzeit, die das Mitglied wählt (5 Minuten bis 4 Stunden, Standard 30), begrenzt durch die Vorgabe der Organisation.
+1. Finden Sie den Befehl im Katalog oder mit der Befehlspalette (Cmd-K oder Strg-K).
+2. Füllen Sie das Formular aus. Auswahlen listen Maschinen, Repositories, Datastores, Speicher, Cluster, Cloud-Anbieter und Backup-Strategien auf, und ein von Hand eingegebener Wert wird ebenfalls akzeptiert.
+3. Klicken Sie auf **Run**. Der Befehl und nur die Secrets, die er braucht, gehen verschlüsselt an den Befehlsdienst, und die Ausgabe wird zurückgestreamt.
+4. Kopieren Sie die entsprechende CLI-Befehlszeile, die das Formular zeigt, in ein Terminal oder Skript.
 
-## Ressourcen-Auswahlfelder
+Auswahlen filtern abhängig: Die Wahl einer Maschine schränkt die Repository-Auswahl auf sie ein, und ein Ref-Builder setzt `name:tag@machine` zusammen. Einige Auswahlen führen live einen Befehl aus, zum Beispiel für Container auf einer Maschine.
 
-Nach dem Entsperren ersetzen Auswahlfelder die Freitextfelder in den Befehlsformularen. Sie werden aus der entschlüsselten Konfiguration gespeist: Maschinen, Repositories, Datastores, Speicher, Cluster, Cloud-Anbieter und Backup-Strategien. Einige Auswahlfelder werden stattdessen live aufgelöst, indem ein Befehl läuft, zum Beispiel Container auf einer Maschine oder Snapshots in einem Datastore.
-
-Die Auswahlfelder filtern abhängig voneinander: Wer eine Maschine wählt, schränkt das Repository-Feld auf diese Maschine ein. Für Repository-Referenzen setzt ein Ref-Builder die vollständige Form `name:tag@machine` aus den einzelnen Auswahlen zusammen. Auswahlfelder sind Vorschläge, keine Vorgaben: Auch ein von Hand eingetippter Wert wird akzeptiert.
-
-## Befehle ausführen
-
-Der Ausführen-Button sendet den Befehl Ende-zu-Ende versiegelt an den Befehlsdienst, zusammen mit nur den Geheimnissen, die dieser Befehl braucht. Der Dienst führt ihn aus, streamt die Ausgabe versiegelt zurück und vergisst die Geheimnisse, sobald der Befehl endet. Wie das funktioniert und welche Befehle so laufen, steht unter [Proxy und Executor](/de/docs/proxy-and-executor).
-
-Befehle, die nur die Konfiguration bearbeiten (etwa das Anlegen eines Maschineneintrags), laufen gar nicht remote. Die Konsole leitet sie an den eingebauten Konfigurationseditor weiter, wo die Änderung wie jede andere Konfigurationsänderung verschlüsselt und gepusht wird.
-
-Jedes Formular zeigt außerdem die äquivalente CLI-Befehlszeile, sodass sich alles, was in der Konsole zusammengestellt wurde, direkt in ein Terminal oder Skript übernehmen lässt.
+Befehle, die nur die Config bearbeiten, etwa das Anlegen eines Maschineneintrags, laufen nicht remote. Die Konsole schickt sie an ihren Config-Editor, wo die Änderung wie jede Config-Bearbeitung verschlüsselt und gepusht wird. Welche Befehle remote laufen, steht unter [Proxy & Executor](/de/docs/proxy-and-executor).
 
 ## Freigaben
 
-Ein gefährlicher Befehl, der Daten auf einer Maschine oder in einem Repository ändert oder löscht, braucht eine Freigabe.
+Ein gefährlicher Befehl ändert oder löscht Daten auf einer Maschine oder in einem Repository und braucht eine Freigabe.
 
-- **Sicherer Modus (Standard).** Die Konsole zeigt den vollständigen Befehl und verlangt einen Fingertipp mit dem Freigabeschlüssel. Die Freigabe gilt für genau diesen Befehl, einmalig.
-- **Dangerously allow.** Sobald die Organisation es aktiviert, schaltet ein Mitglied es für 15 Minuten bis 8 Stunden ein. Gefährliche Befehle laufen dann ohne Fingertipp, ein Banner zeigt auf jeder Seite die Endzeit, und es endet vorzeitig, wenn sich die Konfiguration sperrt.
-- **Fragt immer.** Grand-Repositories, das Löschen ganzer Repositories und jeder Befehl, den eine KI vorschlägt, verlangen in jedem Modus eine Freigabe.
+- **Safe mode (Standard).** Die Konsole zeigt den vollständigen Befehl und verlangt einen Tipp mit dem Freigabeschlüssel, der für diesen Befehl einmal gilt.
+- **Dangerously allow.** Aktiviert die Organisation es, schaltet es ein Mitglied für 15 Minuten bis 8 Stunden ein. Ein Banner zeigt die Endzeit, und es endet vorzeitig, wenn die Config sperrt.
+- **Fragt immer.** Grand-Repositories, das Löschen ganzer Repositories und jeder Befehl, den eine KI vorschlägt, fragen in jedem Modus.
 
-Ein Freigabeschlüssel ist jeder Passkey; standardmäßig gibt auch der Entsperr-Passkey frei. Siehe [Konfigurationsspeicher](/de/docs/config-storage#unlock-keys-and-approval-keys).
+Standardmäßig gibt der Entsperr-Passkey auch frei. Siehe [Entsperrschlüssel und Freigabeschlüssel](/de/docs/config-storage#unlock-keys-and-approval-keys).
 
-## Maschinen und Host-Identität
+## Eine Maschine hinzufügen
 
-Der Befehlsdienst verbindet sich nur mit Maschinen, deren Host-Identität erfasst ist. Bei einer neuen Maschine erfasst ein Admin sie einmalig: Die Konsole scannt den Host-Schlüssel der Maschine und zeigt dessen Fingerabdruck, und der Admin bestätigt ihn. Eine Maschine, deren Host-Schlüssel sich ändert, wird abgelehnt, bis ein Admin den neuen bestätigt.
+Der Befehlsdienst verbindet sich nur mit Maschinen mit festgehaltener Host-Identität. Bei einer neuen Maschine bestätigt ein Admin einmal den Fingerabdruck, den die Konsole zeigt. Ein geänderter Host-Schlüssel wird abgelehnt, bis ein Admin den neuen bestätigt.
 
-## Sich zurechtfinden
+## Navigieren
 
-- **Ressourcenseiten**: Maschinen, Repositories und Jobs haben jeweils Listen- und Detailseiten, an denen die passenden Befehle als Aktionen hängen.
-- **Befehlspalette**: Mit Cmd-K (Strg-K) springen Sie per Name zu jedem Befehl oder jeder Ressource.
-- **Ausführungsverlauf**: Frühere Ausführungen werden pro Sitzung aufbewahrt, um die Ausgabe zu prüfen und mit denselben Parametern erneut auszuführen.
+- **Ressourcenseiten** listen Maschinen, Repositories und Jobs auf, mit Befehlen als Aktionen.
+- **Ausführungsverlauf** hält vergangene Läufe pro Sitzung fest, um die Ausgabe zu prüfen und mit denselben Parametern erneut auszuführen.
 
-## Verwandte Seiten
+## Verwandte Themen
 
-- [Konfigurationsspeicher](/de/docs/config-storage), Einrichten und Entsperren des verschlüsselten Konfigurationsspeichers
-- [Proxy und Executor](/de/docs/proxy-and-executor), das Ausführungsmodell hinter dem Ausführen-Button
-- [Sicherheitsmodell](/de/docs/security-model), Freigaben, der Befehlsdienst und was der Browser schützt
+- [Config Storage](/de/docs/config-storage)
+- [Proxy & Executor](/de/docs/proxy-and-executor)
+- [Sicherheitsmodell](/de/docs/security-model)
