@@ -295,14 +295,14 @@ readonly SHELLCHECK_SHA256_DARWIN_AARCH64="56affdd8de5527894dca6dc3d7e0a99a873b0
 # all, so an acquisition that requires it cannot run there. Recorded by
 # downloading the pinned release (re-recorded by the pins tool on each bump);
 # mvdan/sh publishes no checksums file, so this is trust-on-first-use, said plainly.
-readonly SHFMT_SHA256_LINUX_AMD64="76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf"
-readonly SHFMT_SHA256_LINUX_ARM64="5f2db09dae91fca848f7adbdd014632e921a383863a2ad7e0450ad3aba0c6489"
+readonly SHFMT_SHA256_LINUX_AMD64="f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41"
+readonly SHFMT_SHA256_LINUX_ARM64="80d76b688845a088c186a33842ab92678de473535e8c4a52a8777d0c69bd435a"
 # DARWIN, added 2026-09-06. Same reason as the shellcheck pair above. The arch spelling
 # differs between the two upstreams and that is NOT a typo: shfmt ships Go release names
 # and uses amd64/arm64, shellcheck uses x86_64/aarch64. toolchain.sh keys each variable off
 # the arch token that tool itself uses, so the two spellings must not be unified.
-readonly SHFMT_SHA256_DARWIN_AMD64="d33eee0da0f92835b3562e9767a05cee7e4eaeef47daa03bfd09da17b4b590a6"
-readonly SHFMT_SHA256_DARWIN_ARM64="b7c872db63553ccffc7253aba3ed7d4885a27d83f1ba567b1138c6315a5847e5"
+readonly SHFMT_SHA256_DARWIN_AMD64="443074cbeda9421d3733e33f2600f918f92a0e3386dfd012379a7c933f06e89d"
+readonly SHFMT_SHA256_DARWIN_ARM64="f47c095e05b61181986ae2043ff5025b6b7232ac194a75f519ab3f8e364653a9"
 
 # wrangler is installed globally in jobs that carry the production Cloudflare
 # API token, so it is pinned rather than floating on @latest.
