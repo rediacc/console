@@ -142,9 +142,11 @@ const CLOSURES = {
       'E2E Workers (oracle-10, 7/9)',
       'E2E Workers (oracle-10, 8/9)',
       'E2E Workers (oracle-10, 9/9)',
-      // test-e2e-full-integration (operator ruling #12755b25): the suites that rode leg 1's --also, on the same closure, as legs of their own; ubuntu is two legs since suite 23 split into 23a and 23b ("Split 23, no cap").
-      'E2E Full Integration (ubuntu-24.04, 1/2)',
-      'E2E Full Integration (ubuntu-24.04, 2/2)',
+      // test-e2e-full-integration (operator ruling #12755b25): the suites that rode leg 1's --also, on the same closure, as legs of their own; ubuntu is four legs (23a, 23b and 23c each on its own, "Split 23, no cap"). The names follow ct-tests.yml's matrix `part:` values, which read 1/3 to 3/3 while this list still named 1/2 and 2/2, so no run could greenlight this key.
+      'E2E Full Integration (ubuntu-24.04, 1/4)',
+      'E2E Full Integration (ubuntu-24.04, 2/4)',
+      'E2E Full Integration (ubuntu-24.04, 3/4)',
+      'E2E Full Integration (ubuntu-24.04, 4/4)',
       'E2E Full Integration (fedora-43, 1/1)',
     ],
     submodules: VM_E2E_SUBMODULES,

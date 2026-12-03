@@ -12,12 +12,13 @@ const TAG_B = 'fb';
 
 test.describe
   .serial('rdc migrate moves a family (CLI-driven) @cli @migrate @landlock', () => {
-    test.skip(!canRun, 'Requires two worker VMs (machine-11 / machine-12)');
     test.setTimeout(900_000);
 
     const s = new CliMigrateSuite([APP_SHARE, APP_CONTROL, APP_MOVE, APP_KILL]);
 
+    // Fails closed rather than skipping: every config that selects 23c (CLI_SUITE=1 on CI, the vm:check cli-migrate-23 leg, a local run) is meant to have both workers, so a missing one is a broken fleet, not a reason to report nothing.
     test.beforeAll(async () => {
+      expect(canRun, 'Requires two worker VMs (machine-11 / machine-12) in VM_WORKERS').toBe(true);
       await s.setup();
     });
 

@@ -101,3 +101,50 @@ def test_control_a_computed_testignore_of_another_shape_is_refused(gate, tmp_pat
     gate.assert_exit(1, result, "a filter that is not isDirectory() is not the form the gate reads")
     gate.assert_contains(result.err, "testIgnore", "and says what it could not find")
     gate.log_pass("any other computed testIgnore still fails loudly")
+
+
+HELPER = (
+    "import { subdirectoryIgnores } from './src/utils/suiteDirs';\n"
+    "export default {\n  testDir: './tests',\n  testMatch: '*.test.ts',\n"
+    "  testIgnore: subdirectoryIgnores(__dirname),\n};\n"
+)
+
+
+def _helper_tree(tmp_path: pathlib.Path, config: str = HELPER, owned: bool = True):
+    """The base config's current form: testIgnore from the real `src/utils/suiteDirs.ts`, copied into the fixture, plus a `kube/` suite whose config owns it only when `owned`."""
+    root = _computed_tree(tmp_path, config=config)
+    e2e = root / "packages" / "e2e-tests"
+    real = paths.from_root("packages", "e2e-tests", "src", "utils", "suiteDirs.ts")
+    (e2e / "src" / "utils").mkdir(parents=True)
+    (e2e / "src" / "utils" / "suiteDirs.ts").write_text(
+        real.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    if not owned:
+        (e2e / "playwright.kube.config.ts").write_text(
+            "export default { testMatch: '*.test.ts' };\n", encoding="utf-8"
+        )
+    return root
+
+
+def test_the_subdirectory_ignores_helper_is_read(gate, tmp_path):
+    result = _run(_helper_tree(tmp_path))
+    gate.assert_exit(0, result, "the helper call is read through the real suiteDirs module")
+    gate.assert_contains(result.out, "**/kube/**", "and the gate names the pattern it returned")
+    gate.log_pass("subdirectoryIgnores(__dirname) is understood")
+
+
+def test_a_subdirectory_no_config_owns_reds_through_the_helper(gate, tmp_path):
+    result = _run(_helper_tree(tmp_path, owned=False))
+    gate.assert_exit(
+        1, result, "the helper throws for an unowned subdirectory, so the config does not load"
+    )
+    gate.assert_contains(result.err, "tests/kube", "and the gate names it")
+    gate.log_pass("an unowned suite directory fails through the helper")
+
+
+def test_control_the_helper_without_its_import_is_refused(gate, tmp_path):
+    config = HELPER.replace("import { subdirectoryIgnores } from './src/utils/suiteDirs';\n", "")
+    result = _run(_helper_tree(tmp_path, config=config))
+    gate.assert_exit(1, result, "a call the gate cannot tie to the real module is not read")
+    gate.assert_contains(result.err, "without importing it", "and says why")
+    gate.log_pass("an unimported helper call fails loudly")
