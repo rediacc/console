@@ -102,6 +102,8 @@ export const WATCHED_TABLES: readonly WatchedTable[] = [
 export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'config_stores.id': 'row identity',
   'config_stores.org_id': 'row identity: the owning org',
+  'config_stores.team_id':
+    'row scope: the team a store belongs to; team isolation is a ceremony deferred to PLAN-config-modes I5 (PLAN-org-security-levels line 157), not an org-set knob',
   'config_stores.sdk_master': 'key material, never an org-set value',
   'config_stores.server_secret': 'key material, never an org-set value',
   'config_stores.sdk_window_seconds':
