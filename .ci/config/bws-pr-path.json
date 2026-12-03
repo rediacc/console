@@ -652,6 +652,150 @@
       "class": "release-only",
       "reason": "BLOCKER: a model-signing private key; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
+    "OAUTH_GITHUB_CLIENT_ID_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_ID_BENCH_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_ID_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_ID_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_BENCH_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITHUB_CLIENT_SECRET_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_ID_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_ID_BENCH_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_ID_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_ID_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_BENCH_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GITLAB_CLIENT_SECRET_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_BENCH_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_ID_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_ASIA": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_BENCH_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_EU": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
+    "OAUTH_GOOGLE_CLIENT_SECRET_US": {
+      "class": "release-only",
+      "reason": "BLOCKER: a social sign-in OAuth client id or secret the account Workers deploy with; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
+    },
     "OBS_GRAFANA_READ_TOKEN": {
       "class": "release-only",
       "reason": "BLOCKER: an observability credential or target; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"

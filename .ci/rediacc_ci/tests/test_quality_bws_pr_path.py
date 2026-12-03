@@ -64,7 +64,7 @@ def test_fixed_fixture_is_green(tmp_path: pathlib.Path) -> None:
     assert "1 PR root(s)" in res.stdout[0]
 
 
-@pytest.mark.parametrize("rule", ["i", "ii", "iii"])
+@pytest.mark.parametrize("rule", ["i", "ii", "iii", "iv"])
 def test_each_plant_is_red_and_names_only_its_rule(tmp_path: pathlib.Path, rule: str) -> None:
     ci, stage, cfg = gate.plants()[rule]
     res = gate.run_fixture(tmp_path, ci, stage, cfg)
@@ -340,3 +340,72 @@ def test_a_same_repo_reason_must_cite_the_ruling(tmp_path: pathlib.Path) -> None
 def test_the_inventory_token_is_same_repo_classed_on_the_real_tree() -> None:
     names = json.loads((ROOT / gate.CONFIG_REL).read_text(encoding="utf-8"))["names"]
     assert names["CLOUDFLARE_INVENTORY_TOKEN"]["class"] == gate.SAME_REPO
+
+
+RELEASE_TOKEN = "BWS_RELEASE_ACCESS_TOKEN"
+
+
+def test_the_fixed_fixture_counts_its_release_token_reader(tmp_path: pathlib.Path) -> None:
+    res = gate.run_fixture(tmp_path, gate.FIXED_CI, gate.FIXED_STAGE, gate.FIXTURE_CONFIG)
+    assert res.rc == 0, res.stderr
+    assert "1 job(s) read %s, each under environment: release" % RELEASE_TOKEN in res.stdout[0]
+
+
+def test_a_release_token_reader_without_the_environment_is_red(tmp_path: pathlib.Path) -> None:
+    ci, stage, cfg = gate.plants()["iv"]
+    res = gate.run_fixture(tmp_path, ci, stage, cfg)
+    assert res.rc == 1
+    err = "\n".join(res.stderr)
+    assert RELEASE_TOKEN in err
+    assert "ci.yml:release" in err
+    assert "environment: release" in err
+
+
+def test_a_release_token_reader_under_another_environment_is_red(tmp_path: pathlib.Path) -> None:
+    ci = gate.FIXED_CI.replace("    environment: release\n", "    environment: edge\n")
+    assert ci != gate.FIXED_CI
+    res = gate.run_fixture(tmp_path, ci, gate.FIXED_STAGE, gate.FIXTURE_CONFIG)
+    assert res.rc == 1
+    assert gate.fired_rules(res.stderr) == {"iv"}, res.stderr
+
+
+def test_the_mapping_form_of_the_environment_is_accepted(tmp_path: pathlib.Path) -> None:
+    ci = gate.FIXED_CI.replace(
+        "    environment: release\n", "    environment:\n      name: release\n"
+    )
+    res = gate.run_fixture(tmp_path, ci, gate.FIXED_STAGE, gate.FIXTURE_CONFIG)
+    assert res.rc == 0, res.stderr
+
+
+def test_a_reader_in_a_job_no_pull_request_reaches_is_still_red(tmp_path: pathlib.Path) -> None:
+    """Rule (iv) is about the job's own shape, not PR reachability: the release jobs are push-only."""
+    ci, stage, cfg = gate.plants()["iv"]
+    assert "github.event_name == 'push'" in ci
+    res = gate.run_fixture(tmp_path, ci, stage, cfg)
+    assert res.rc == 1
+
+
+def test_the_real_tree_reads_the_release_token_only_under_the_environment() -> None:
+    """Every real reader, today none until OP2, names environment: release; a plant into a real copy is red."""
+    r = _cli()
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "read %s, each under environment: release" % RELEASE_TOKEN in r.stdout
+
+
+def test_a_release_token_planted_into_a_real_release_job_without_the_environment_is_red(
+    tmp_path: pathlib.Path,
+) -> None:
+    root = _real_copy(tmp_path)
+    assert _evaluate_copy(root).rc == 0
+    wf = root / ".github" / "workflows" / "cd-release-stable.yml"
+    text = wf.read_text(encoding="utf-8")
+    anchor = "          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}\n"
+    assert text.count(anchor) >= 1
+    wf.write_text(
+        text.replace(anchor, "          access-token: ${{ secrets.%s }}\n" % RELEASE_TOKEN, 1),
+        encoding="utf-8",
+    )
+    res = _evaluate_copy(root)
+    assert res.rc == 1
+    assert gate.fired_rules(res.stderr) == {"iv"}, res.stderr
+    assert "cd-release-stable.yml:promote" in "\n".join(res.stderr)

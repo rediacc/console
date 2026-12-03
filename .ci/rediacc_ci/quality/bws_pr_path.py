@@ -15,6 +15,12 @@ THE CLASSES are `.ci/config/bws-pr-path.json`: every store name is `pr-safe` or 
         hold is a dead entry and refused the same way.
   (iii) `id-token: write` (or `write-all`) in the effective permissions of a job
         reachable on a pull request, caller jobs included.
+  (iv)  `secrets.BWS_RELEASE_ACCESS_TOKEN`, the release machine account's token (an
+        environment secret of the `release` environment, which admits only main), read
+        by a job that does not name `environment: release`, in ANY workflow whether or
+        not a pull request reaches it; a `uses:` job passing it and a workflow-level
+        reference are refused too. Never baselined. Zero readers is green until the
+        flip (OP2 of the plan); the count is printed so the flip is visible.
 
 THE CONDITION EVALUATOR IS THREE-VALUED on purpose. It knows `github.event_name` (the triggering event), that `github.ref` is a `refs/pull/` ref, a reusable workflow's `inputs` (caller `with:` values, else the declared default), and `always()`. Everything else (`needs.*`, `steps.*`, `matrix.*`, `vars.*`, `success()`, a root workflow's `inputs`) is UNKNOWN, and an UNKNOWN condition keeps the job: a gate that drops a job it cannot rule out has a false negative where a credential leaks, which is the expensive direction. `&&` and `||` carry
 both a value and a truth, so `always() && ... && github.event_name == 'push'` is false and `github.event_name == 'pull_request' && 'ephemeral' || 'release'` is `'ephemeral'`. A job whose `needs:` include a job that cannot run is dropped unless its `if:` names a status function other than `success()`.
@@ -58,6 +64,10 @@ MAP_REL = ".ci/config/bws-secret-map.json"
 WORKFLOWS_REL = ".github/workflows"
 FETCH_ACTION = "./.github/actions/bws-secrets"
 REUSABLE_PREFIX = "./.github/workflows/"
+
+# Rule (iv): the release machine account's token is an environment secret of the `release` environment, which admits only main.
+RELEASE_CRED_NAME = "BWS_RELEASE_ACCESS_TOKEN"
+RELEASE_ENVIRONMENT = "release"
 
 PR_SAFE = "pr-safe"
 RELEASE_ONLY = "release-only"
@@ -754,6 +764,64 @@ def rule_ii(
     return out
 
 
+def _environment_name(body: dict) -> str | None:
+    env = body.get("environment")
+    if isinstance(env, dict):
+        env = env.get("name")
+    return env if isinstance(env, str) else None
+
+
+def rule_iv(wf_dir: pathlib.Path, root: pathlib.Path) -> tuple[list[str], int]:
+    """Rule (iv): every job that reads RELEASE_CRED_NAME names `environment: release`, in every workflow, reachable on a pull request or not.
+
+    The environment's deployment policy (main only) is what keeps the token from a PR run; a job that reads it outside the environment sees an empty value and misleads the reader into treating it as an ordinary repository secret. Returns (problems, compliant readers). A `uses:` job cannot name an environment, so a caller that references the token is refused too: the called workflow's own job reads it.
+    """
+    problems: list[str] = []
+    ok = 0
+    for path in sorted(wf_dir.glob("*.yml")):
+        label = _rel(path, root)
+        try:
+            doc = workflows.parse(path.read_text(encoding="utf-8"))
+        except (OSError, workflows.WorkflowParseError, workflows.UnsupportedYAMLError) as exc:
+            msg = "%s: %s" % (label, exc)
+            raise InstrumentError(msg) from exc
+        if not isinstance(doc, dict):
+            continue
+        top = {k: v for k, v in doc.items() if k != "jobs"}
+        if RELEASE_CRED_NAME in json.dumps(top, default=str):
+            problems.append(
+                "rule (iv) %s reads %s outside any job; a workflow-level value cannot name an environment. "
+                "Fix: read it in the release job that carries `environment: %s`."
+                % (label, RELEASE_CRED_NAME, RELEASE_ENVIRONMENT)
+            )
+        jobs = doc.get("jobs")
+        for job_id, body in jobs.items() if isinstance(jobs, dict) else []:
+            if not isinstance(body, dict) or RELEASE_CRED_NAME not in json.dumps(body, default=str):
+                continue
+            if isinstance(body.get("uses"), str):
+                problems.append(
+                    "rule (iv) %s:%s passes %s to a called workflow, and a `uses:` job cannot name an environment. "
+                    "Fix: read it inside the called workflow's job that carries `environment: %s`."
+                    % (label, job_id, RELEASE_CRED_NAME, RELEASE_ENVIRONMENT)
+                )
+            elif _environment_name(body) != RELEASE_ENVIRONMENT:
+                problems.append(
+                    "rule (iv) %s:%s reads %s without `environment: %s` (it names %r). Fix: add `environment: %s` "
+                    "to the job, or read the PR-safe token instead. Do not add it to the baseline."
+                    % (
+                        label,
+                        job_id,
+                        RELEASE_CRED_NAME,
+                        RELEASE_ENVIRONMENT,
+                        _environment_name(body),
+                        RELEASE_ENVIRONMENT,
+                    )
+                )
+            else:
+                ok += 1
+    return problems, ok
+
+
 def _chain_ends_at(chain: str, job: str) -> bool:
     """True when the last hop of a ` > `-joined call chain is `job` (`file:job`)."""
     return chain.rsplit(" > ", maxsplit=1)[-1] == job
@@ -864,6 +932,11 @@ def evaluate_tree(
         return Outcome(CANNOT_RUN, [], ["✗ instrument: %s" % exc])
 
     problems += rule_ii(cfg.classes, mapped, requested, cfg_label)
+    try:
+        iv_problems, release_readers = rule_iv(wf_dir, root)
+    except InstrumentError as exc:
+        return Outcome(CANNOT_RUN, [], ["✗ instrument: %s" % exc])
+    problems += iv_problems
     # Rule (iii) exemptions: a grant whose call chain ENDS at an exempted job is held on purpose. A caller job that carries the
     # same grant for it is exempted by naming it too (a called workflow holds no more than its caller). An exemption no grant matches is a dead entry and refused, so a deleted job cannot leave a standing pass.
     matched = {
@@ -914,7 +987,8 @@ def evaluate_tree(
         return Outcome(1, [], err, current, cfg.baseline)
     out = [
         "✓ bws pr path: %d PR root(s), %d reachable job(s) (floor %d), %d fetch step(s) requesting %d pr-safe and %d "
-        "release-only name(s); %d of %d store name(s) classed (%d release-only); baseline %d finding(s), none new, none fixed"
+        "release-only name(s); %d of %d store name(s) classed (%d release-only); baseline %d finding(s), none new, none fixed; "
+        "%d job(s) read %s, each under environment: release"
         % (
             len(scan.roots),
             len(scan.jobs),
@@ -926,6 +1000,8 @@ def evaluate_tree(
             len(mapped),
             sum(1 for c in cfg.classes.values() if c == RELEASE_ONLY),
             len(base),
+            release_readers,
+            RELEASE_CRED_NAME,
         )
     ]
     if baselined:
@@ -1047,12 +1123,13 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     permissions:
       id-token: write
+    environment: release
     runs-on: ubuntu-latest
     steps:
       - name: Fetch the production token
         uses: ./.github/actions/bws-secrets
         with:
-          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          access-token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}
           secrets: |
             PROD_API_TOKEN > BWS_PROD_API_TOKEN
       - run: deploy
@@ -1113,6 +1190,7 @@ def plants() -> dict[str, tuple[str, str, dict]]:
             ),
             FIXTURE_CONFIG,
         ),
+        "iv": (plant(FIXED_CI, "    environment: release\n", ""), FIXED_STAGE, FIXTURE_CONFIG),
     }
 
 
@@ -1129,7 +1207,7 @@ def run_fixture(tmp: pathlib.Path, ci: str, stage: str, config: dict) -> Outcome
 
 
 def fired_rules(lines: list[str]) -> set[str]:
-    return set(re.findall(r"rule \((i{1,3})\)", "\n".join(lines)))
+    return set(re.findall(r"rule \((iv|i{1,3})\)", "\n".join(lines)))
 
 
 def selftest() -> bool:
@@ -1243,6 +1321,45 @@ def selftest() -> bool:
                 "plant (%s) fires no other rule (%s)" % (rule, sorted(got - {rule})),
                 not (got - {rule}),
             )
+        check(
+            "the fixed fixture counts its one release-token reader",
+            fixed.rc == 0 and "1 job(s) read %s, each under" % RELEASE_CRED_NAME in fixed.stdout[0],
+        )
+        res = run_fixture(
+            base / "iv-other-env",
+            plant(FIXED_CI, "    environment: release\n", "    environment: edge\n"),
+            FIXED_STAGE,
+            FIXTURE_CONFIG,
+        )
+        check(
+            "(iv) a reader under a different environment is red",
+            res.rc == 1 and fired_rules(res.stderr) == {"iv"},
+        )
+        res = run_fixture(
+            base / "iv-mapping",
+            plant(
+                FIXED_CI,
+                "    environment: release\n",
+                "    environment:\n      name: release\n",
+            ),
+            FIXED_STAGE,
+            FIXTURE_CONFIG,
+        )
+        check("(iv) the mapping form of environment: release is green", res.rc == 0)
+        res = run_fixture(
+            base / "iv-caller",
+            plant(
+                FIXED_CI,
+                "      signing: ${{ github.event_name",
+                "      token: ${{ secrets.BWS_RELEASE_ACCESS_TOKEN }}\n      signing: ${{ github.event_name",
+            ),
+            FIXED_STAGE,
+            FIXTURE_CONFIG,
+        )
+        check(
+            "(iv) a uses: caller that passes the token is red",
+            res.rc == 1 and "iv" in fired_rules(res.stderr),
+        )
         # An unguarded release fetch in a push-only job stays silent; the same fetch in a job only `needs:`-gated on it stays silent.
         res = run_fixture(
             base / "nopr", plant(FIXED_CI, "  pull_request:\n", ""), FIXED_STAGE, FIXTURE_CONFIG
