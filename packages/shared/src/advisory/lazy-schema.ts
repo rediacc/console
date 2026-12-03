@@ -36,7 +36,16 @@ export function lazySchema<T extends object>(build: () => T): T {
       }
       return desc;
     },
-    defineProperty: (_shell, key, desc) => Reflect.defineProperty(real(), key, desc),
+    defineProperty(_shell, key, desc) {
+      const target = real();
+      if (!Reflect.defineProperty(target, key, desc)) return false;
+      // A non-configurable definition must exist on the Proxy target too, or the invariant check throws a TypeError.
+      const actual = Reflect.getOwnPropertyDescriptor(target, key);
+      if (actual && !actual.configurable && !Reflect.getOwnPropertyDescriptor(shell, key)) {
+        Object.defineProperty(shell, key, actual);
+      }
+      return true;
+    },
     deleteProperty: (_shell, key) => Reflect.deleteProperty(real(), key),
     getPrototypeOf: (_shell) => Reflect.getPrototypeOf(real()),
   });

@@ -65,4 +65,13 @@ describe('lazySchema', () => {
     }
     expect('parse' in schema).toBe(true);
   });
+
+  it('forwards a non-configurable defineProperty without a Proxy invariant TypeError', () => {
+    const schema = lazySchema(eagerRow) as unknown as Record<string, unknown>;
+    expect(() =>
+      Object.defineProperty(schema, 'pinned', { value: 1, configurable: false, writable: false })
+    ).not.toThrow();
+    expect(schema.pinned).toBe(1);
+    expect(Object.getOwnPropertyDescriptor(schema, 'pinned')?.configurable).toBe(false);
+  });
 });
