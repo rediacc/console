@@ -134,6 +134,8 @@ def test_the_committed_registry_parses_with_fixed_argv_only() -> None:
         "www-smoke",
         "renet-live",
         "enterprise-proof",
+        "agent-grant-rehydrate",
+        "agent-grant-cascade",
     }
     for check in checks.values():
         for step in check.steps:
