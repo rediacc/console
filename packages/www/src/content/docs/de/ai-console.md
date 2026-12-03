@@ -1,6 +1,6 @@
 ---
-title: KI im Web-Portal
-description: Der Assistenten-Chat der Konsole, die Liste der KI-Anbieter und die Seite für KI-Nutzung und Guthaben im Rediacc-Web-Portal.
+title: KI im Webportal
+description: Der Assistenten-Chat der Konsole, die Liste der KI-Anbieter und die Seite zu KI-Nutzung und Guthaben im Rediacc-Webportal.
 category: Guides
 tags:
   - account
@@ -8,51 +8,45 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "ec4ebd23e579d14a"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "9b262da1febb7d04"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-# KI im Web-Portal
-
-Das Web-Portal bietet drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, auf die der Chat zurückgreift, und eine Seite mit der Modellnutzung und dem Guthaben der Rediacc AI. Jeder Abschnitt unten nennt den Zweck der Seite und ihre wichtigsten Aktionen.
+Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, aus der der Chat schöpft, und eine Seite, die die Modellnutzung und das Rediacc-KI-Guthaben ausweist. Der Chat liest sein KI-Profil aus der verschlüsselten Config, daher ist das Senden deaktiviert, solange die Config gesperrt ist ([Config Storage](/de/docs/config-storage)).
 
 ## Assistenten-Chat
 
-Der Assistenten-Chat unter **/account/console/ai** ist ein Gespräch mit einem Modell, das die Infrastruktur der Organisation lesen und bedienen kann, und zwar über dieselben Befehle wie die [Web-Konsole](/de/docs/web-console). Er eignet sich für Fragen wie: Welche Repositories laufen gerade, wann lief das letzte Backup, ist etwas nicht in Ordnung? Und er kann anschließend gleich handeln.
+Der Chat unter **/account/console/ai** ist ein Gespräch mit einem Modell, das die Infrastruktur der Organisation über dieselben Befehle wie die [Web-Konsole](/de/docs/web-console) lesen und bedienen kann. Er beantwortet Fragen wie, welche Repositories laufen, wann jedes Backup zuletzt lief oder ob etwas nicht gesund ist, und handelt auf Grundlage der Antwort.
 
-Wichtigste Aktionen:
+1. Öffnen Sie den Chat und tippen Sie eine Frage oder eine Anweisung. Mit Stop beenden Sie eine Antwort, die noch gestreamt wird.
+2. Um eine Ressource nicht benennen zu müssen, öffnen Sie den Chat von einer Maschinen- oder Repository-Seite aus, die sie als Kontext anhängt.
+3. Wählen Sie optional Modell und Effort. Beide übernehmen standardmäßig das Anbieterprofil und gelten für die nächste Nachricht.
+4. Genehmigen Sie jeden Befehl, der Daten ändert oder löscht. Der Chat zeigt den vollständigen Befehl, und ein Tipp auf den Genehmigungsschlüssel führt genau diesen Befehl einmal aus. Das gilt in jedem Modus, auch bei Dangerously allow ([Genehmigungen](/de/docs/config-storage#approvals)).
 
-- **Fragen oder anweisen.** Das Eingabefeld sendet die Nachricht, mit Stopp beenden Sie eine Antwort, die noch gestreamt wird. Vorschläge im leeren Chat decken Maschinen, Repositories, Backups und Zustand ab.
-- **Kontext hinzufügen.** Ein Chat, der von einer Maschinen- oder Repository-Seite geöffnet wird, kann diese Ressource anhängen, sodass keine Namen nötig sind.
-- **Modell und Aufwand wählen.** Beide Auswahlfelder übernehmen die Einstellung des Anbieterprofils und gelten für die nächste Nachricht.
-- **Befehle freigeben.** Jeder Befehl, den der Assistent vorschlägt und der Daten ändert oder löscht, verlangt seine eigene Freigabe: Der Chat zeigt den vollständigen Befehl, und ein Fingertipp mit dem Freigabeschlüssel führt genau diesen Befehl einmal aus. Das gilt in jedem Modus, auch bei Dangerously allow, sodass der Assistent nie einen gefährlichen Befehl ohne den Fingertipp einer Person ausführt. Siehe [Freigaben](/de/docs/config-storage#approvals).
-- **Bearbeiten und verzweigen.** Eine bearbeitete Nachricht behält die frühere Fassung, und die Versionspfeile wechseln zwischen den Zweigen.
-- **Verlauf verwalten.** Unterhaltungen erscheinen nach letzter Nutzung, lassen sich anheften, erneut öffnen und löschen. Zum Öffnen einer gespeicherten Unterhaltung muss die Konfiguration entsperrt sein.
-
-Der Chat liest sein KI-Profil aus der verschlüsselten Konfiguration, daher ist das Senden bei gesperrter Konfiguration deaktiviert. Zum Entsperren siehe [Konfigurationsspeicher](/de/docs/config-storage). Die Token-Zähler neben einer Antwort zeigen Eingabe- und Ausgabe-Token, und ein Guthaben-Chip zeigt den Stand, wenn Rediacc AI der Anbieter ist.
+Eine bearbeitete Nachricht behält die frühere Version, und die Versionspfeile wechseln zwischen den Zweigen. Konversationen werden nach letzter Nutzung aufgelistet und lassen sich anheften, wieder öffnen und löschen. Zum Öffnen einer gespeicherten Konversation muss die Config entsperrt sein. Token-Zähler neben einer Antwort zeigen Eingabe- und Ausgabe-Token, und ein Guthaben-Chip zeigt den Stand, wenn Rediacc KI der Anbieter ist.
 
 ## KI-Anbieter
 
-Die Anbieterliste unter **/account/console/ai-providers** legt fest, welche Modelle der Assistent nutzen kann. Jeder Anbieter ist ein Profil aus Voreinstellung (zum Beispiel Anthropic oder ein eigener Endpunkt), Basis-URL, Modell, maximaler Ausgabegröße und optionalem Standardaufwand. Schlüssel werden in die verschlüsselte Konfiguration geschrieben und nie an Rediacc gesendet.
+Die Liste unter **/account/console/ai-providers** legt fest, welche Modelle der Assistent nutzen kann. Ein Anbieter ist ein Profil: ein Preset (etwa Anthropic oder ein eigener Endpunkt), eine Basis-URL, ein Modell, eine maximale Ausgabegröße und ein optionaler Standard-Effort. Schlüssel werden in die verschlüsselte Config geschrieben und nie an Rediacc gesendet.
 
-Wichtigste Aktionen:
+1. Wählen Sie **Add provider**, füllen Sie das Profil aus und speichern Sie. Edit ändert ein bestehendes Profil, und ein leerer Schlüssel behält den gespeicherten.
+2. Wählen Sie **Test**. Ein echter Aufruf muss ein Test-Tool verwenden und antworten. Das Ergebnis zeigt bestanden oder fehlgeschlagen mit Grund, den HTTP-Status, die Latenz und die beobachteten Fähigkeiten (Streaming, Tools).
+3. Mit **Make default** legen Sie das Profil fest, mit dem der Assistent startet. **Remove** löscht es aus der Config.
 
-- **Anbieter hinzufügen** öffnet das Profilformular, Bearbeiten ändert ein bestehendes Profil. Ein leer gelassener Schlüssel behält den gespeicherten.
-- **Testen** führt einen echten Aufruf aus, bei dem das Modell ein Test-Tool aufrufen und antworten muss. Das Ergebnis meldet Erfolg oder Fehlschlag mit Grund, den HTTP-Status, die Latenz und die beobachteten Fähigkeiten (Streaming, Tools).
-- **Als Standard festlegen** markiert das Profil, mit dem der Assistent startet.
-- **Entfernen** löscht das Profil aus der Konfiguration.
-
-Anbieter gelten pro Konfiguration. Anbieter der Organisation gelten für jedes Team ohne eigene, und Team-Anbieter haben für ihr Team Vorrang. Owner und Admins verwalten die Anbieter der Organisation, Team-Admins die ihres Teams. Über den Block mit der Modellrichtlinie auf derselben Seite kann eine Organisation außerdem einschränken, welche Modelle ihre Mitglieder nutzen dürfen.
+Anbieter gelten pro Config. Organisationsanbieter gelten für jedes Team ohne eigene, und Teamanbieter haben für dieses Team Vorrang. Owner und Admins verwalten die Anbieter der Organisation, Team-Admins die ihres Teams. Der Modellrichtlinien-Block auf derselben Seite schränkt ein, welche Modelle Mitglieder nutzen dürfen.
 
 ## KI-Nutzung und Guthaben
 
-Die Seite unter **/account/ai-credits**, in den Kontoeinstellungen als Tab „KI“ zu sehen, zeigt, wofür die Modelle genutzt wurden und wie hoch das Rediacc-AI-Guthaben ist. Sie dient dazu, die Kosten zu prüfen und unerwartete Verbraucher zu finden.
+Die Seite unter **/account/ai-credits**, als Reiter AI in den Kontoeinstellungen angezeigt, weist die Modellnutzung und das Rediacc-KI-Guthaben aus.
 
-Wichtigste Aktionen:
+1. Wählen Sie einen Zeitraum. Er legt das Fenster für jede Tabelle fest.
+2. Lesen Sie die Nutzung nach Tag, Modell und Mitglied ab: Aufrufe, fehlgeschlagene Aufrufe sowie Eingabe-, Ausgabe- und gecachte Token. Owner und Admins sehen jedes Mitglied, Member nur sich selbst.
+3. Mit **Export CSV** laden Sie den Zeitraum herunter.
 
-- **Zeitraum wählen.** Die Zeitraumauswahl legt das Fenster für alle Tabellen fest.
-- **Nutzung lesen.** Die Nutzung ist nach Tag, Modell und Mitglied aufgeschlüsselt, mit Aufrufen, fehlgeschlagenen Aufrufen sowie Eingabe-, Ausgabe- und zwischengespeicherten Token. Owner und Admins sehen alle Mitglieder bei allen Anbietern, ein Mitglied sieht nur die eigene Nutzung.
-- **CSV exportieren** lädt die Nutzung des Zeitraums herunter.
-- **Guthaben lesen.** In Tarifen mit Rediacc AI zeigen der Kontostand und die Guthabenpakete, was gewährt wurde, wann jedes Paket abläuft und in welchem Zustand es ist (aktiv, abgelaufen oder erstattet). Ein niedriger Stand wird markiert, Guthaben wird über den Support aufgeladen. Ist Rediacc AI für die Organisation abgeschaltet oder für alle pausiert, weist die Seite darauf hin.
+Bei Plänen mit Rediacc KI zeigen die Guthaben-Kontingente, was gewährt wurde, wann jedes abläuft und in welchem Zustand es ist (active, expired oder refunded). Ein niedriger Stand wird markiert, und Guthaben werden über den Support aufgeladen. Die Seite weist darauf hin, wenn Rediacc KI für die Organisation aus oder für alle pausiert ist. Auch die Nutzung über die eigenen Anbieterschlüssel der Organisation erscheint hier.
 
-Auch die Nutzung mit den eigenen Anbieterschlüsseln der Organisation wird hier gemeldet, unabhängig davon, ob der Tarif Rediacc-AI-Guthaben enthält.
+## Verwandte Themen
+
+- [Agentische Operationen](/de/docs/agentic-operations)
+- [Web-Konsole](/de/docs/web-console)
+- [Config Storage](/de/docs/config-storage)

@@ -1,0 +1,70 @@
+---
+title: Secrets, Schwärzung und Forks für KI-Agenten
+description: Wie die Vorbedingung --current, Schwärzungs-Platzhalter und Secrets pro Repository verhindern, dass ein KI-Agent Zugangsdaten liest oder ersetzt, und was ein Fork trotzdem erbt.
+category: Concepts
+tags:
+  - ai-agents
+  - security
+subcategory: ai-agents
+order: 36
+language: de
+sourceHash: "2e351479d61ad4bc"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+---
+
+Sensible Änderungen folgen der Regel von `passwd(1)`: Um ein Secret zu ändern, muss man beweisen, dass man den aktuellen Wert kennt. Menschen und Agenten durchlaufen dieselbe Schranke, ohne Umweg über die Tastatur. Secrets werden außerdem beim Lesen geschwärzt, sodass ein Agent einen Wert verfolgen kann, ohne ihn zu sehen.
+
+## Die Vorbedingung --current
+
+1. Der Aufrufer liefert den aktuellen Klartext mit `--current "$OLD"`.
+2. Die CLI hasht ihn und vergleicht den Hash mit dem Digest des gespeicherten Werts.
+3. Bei Übereinstimmung wird die Änderung geschrieben. Eine Abweichung wird abgelehnt und im Audit-Log festgehalten.
+
+```bash
+rdc config field get --pointer /credentials/cfDnsApiToken
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+```
+
+`--new -` liest den neuen Wert von stdin, sodass er weder in der Shell-Historie noch in der Prozessliste landet. `--current` nimmt den alten Wert als Argument. Dieselbe Form mit `-` funktioniert für `--value` bei `rdc repo secret set`.
+
+Ein Agent, der den alten Wert nie hatte, kann die Schranke nicht erfüllen. Die Schranke verhindert stille Rotation, verhindert das Ausspähen von Klartext (die Digest-Antwort enthält keinen) und fängt das Setzen eines Testwerts aus einer Produktions-Shell ab.
+
+Um ohne den alten Wert zu rotieren, führt ein Mensch an einem interaktiven Terminal `rdc config field rotate --pointer <pointer> --new <value>` aus oder übergibt `--rotate-secret` an `rdc repo secret set`. Agenten und Skripte ohne Terminal brauchen weiterhin `--current`.
+
+Um die Felder aufzulisten, die ein Aufrufer als sensibel behandeln muss, führen Sie `rdc config field list --sensitive --output json` aus. Es liefert jede Pointer-Vorlage mit ihrer Art (`secret`, `credential`, `pii` oder `identifier`).
+
+### Next-Action-Hinweise
+
+Eine fehlgeschlagene Vorbedingung liefert im JSON-Envelope ein Objekt `errors[].next`. Ein Agent gibt `next.options[].run` unverändert an den Menschen weiter, statt einen Befehl zu erfinden. Die Rotationsoption führt der Mensch aus, dem Agenten wird sie verweigert. Das Feldlayout steht unter [JSON-Ausgabe](/de/docs/ai-agents-json-output#structured-next-action-hints).
+
+## Schwärzung
+
+Lesebefehle wie `config show`, `config field get` und `config edit --dump --redacted` liefern für Secret-Felder Platzhalter:
+
+```
+"cfDnsApiToken": "<redacted:secret>:abc12345"
+```
+
+Das 8-stellige Suffix ist ein kurzer Digest. Er unterscheidet zwei Werte und lässt sich nicht umkehren. `--reveal` funktioniert nur für einen Menschen an einem interaktiven Terminal. Agenten werden abgelehnt, und jede Freigabe und jede Ablehnung wird im Audit-Log festgehalten.
+
+## Was Rediacc nicht isoliert
+
+Ein Fork ist ein Copy-on-Write-Klon der Platte des Originals. Code, Daten und `.env`-Dateien sind im Fork identisch. Langlebige Zugangsdaten für einen Drittdienst (ein Zahlungsschlüssel, ein Cloud-Zugriffsschlüssel) im Repository kann daher von einem Agenten gelesen werden, der im Fork arbeitet, und der Drittdienst kann den Fork nicht von der Produktion unterscheiden.
+
+| Grenze | Zuständig |
+|---|---|
+| Repository-Daten, Zugriffsbereich, Agenten-Schutz, Audit-Log, Secret-Injektion beim Deployment | Rediacc |
+| Anwendungscode, der Secrets nutzt, und in ein Image eingebrannte Zugangsdaten | Repository-Entwickler |
+
+Die eingebaute Gegenmaßnahme sind [Secrets pro Repository](/de/docs/repositories-secrets). Sie liegen getrennt von der Repository-Platte und werden nicht in einen Fork kopiert, daher startet ein Fork mit einer leeren Secrets-Map. Dieselbe `--current`-Schranke schützt sie. Eine Compose-Datei in einem Repository kann nicht auf die Secrets eines anderen Repositorys verweisen.
+
+Zwei Maßnahmen schließen die verbleibenden Lücken:
+
+1. Halten Sie Produktionszugangsdaten aus den eigenen Dateien des Repositorys heraus. Eine `.env`, die ins Image eingecheckt wurde, oder eine Zugangsdatei, die bei `up()` auf ein Volume geschrieben wird, landet in jedem Fork. Verschieben Sie vorhandene in Secrets pro Repository.
+2. Beschränken Sie den ausgehenden Netzwerkverkehr eines Forks, wo die Anwendung das zulässt. Egress-Allowlists pro Fork gibt es noch nicht.
+
+## Verwandte Themen
+
+- [Sicherheit für KI-Agenten](/de/docs/ai-agents-safety)
+- [Audit-Log](/de/docs/ai-agents-safety-audit)
+- [Verschlüsselter Config-Store](/de/docs/config-storage)

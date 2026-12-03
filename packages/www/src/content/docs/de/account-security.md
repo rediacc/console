@@ -1,6 +1,6 @@
 ---
-title: Kontosicherheit & API-Schlüssel
-description: Authentifizierung, API-Token-Verwaltung, Sitzungsüberwachung und das Zugriffs- und Berechtigungsmodell für Ihre Organisation.
+title: Kontosicherheit & API
+description: Anmeldemethoden, API-Token, Sitzungen, das Berechtigungsmodell und die CLI-Authentifizierung.
 category: Guides
 tags:
   - account
@@ -8,133 +8,84 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "50cebe3f30df6018"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "927390ea0814ebb6"
+sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
-### Authentifizierung
+# Kontosicherheit & API
 
-Rediacc unterstützt mehrere Authentifizierungsmethoden:
+Rediacc authentifiziert Personen im Portal, Skripte und Agenten über API-Token und die CLI über einen Device-Code-Ablauf. Drei Berechtigungsebenen entscheiden, was jeder von ihnen darf.
+
+## Anmeldemethoden
 
 ![Auth Flow](/img/account-auth-flow.svg)
 
-- **Passwort**: Traditionelle Anmeldung mit E-Mail und Passwort
-- **Magic Link**: Passwortlose Anmeldung per E-Mail-Link (15 Minuten gültig)
-- **Zwei-Faktor-Authentifizierung (2FA)**: TOTP-basiert mit Backup-Codes
+- **Password.** E-Mail und Passwort.
+- **Magic link.** Ein passwortloser Link per E-Mail, 15 Minuten gültig.
+- **Two-factor authentication.** Eine Authenticator-App (TOTP) mit Backup-Codes. Bei aktiver 2FA braucht die Anmeldung das Passwort oder den Magic Link sowie einen 6-stelligen Code.
 
-Wenn 2FA aktiviert ist, erfordert die Anmeldung sowohl Ihr Passwort (oder Magic Link) als auch einen 6-stelligen TOTP-Code.
+Profil, Passwort und 2FA verwalten Sie unter [Aktivität, Sitzungen und Einstellungen](/de/docs/account-security-activity).
 
-### API-Token
+## API-Token
 
-API-Token authentifizieren Maschine-zu-Maschine-Operationen (CLI-Lizenzaktivierung, Statusprüfungen).
+API-Token authentifizieren Maschine-zu-Maschine-Vorgänge wie Lizenzaktivierung und Statusabfragen.
 
 ![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
 
-**Bereiche:**
-- `license:read` -- Abonnement- und Lizenzstatus abfragen
-- `license:activate` -- Maschinen aktivieren und Repository-Lizenzen ausstellen
-- `subscription:read` -- Abonnementdetails lesen
+1. Öffnen Sie im Portal **API Tokens** und wählen Sie **Create**.
+2. Wählen Sie die Scopes und optional ein Team.
+3. Kopieren Sie das Token. Der Wert wird nur einmal angezeigt.
 
-**Sicherheitsfunktionen:**
-- IP-Bindung: Ein Token gilt nur für die IP-Adresse seiner ersten Anfrage; eine neue Adresse erfordert eine TOTP-Prüfung oder eine neue Anmeldung (siehe unten)
-- Team-Einschränkung: Token können auf ein bestimmtes Team beschränkt werden
-- Automatischer Widerruf: Token werden widerrufen, wenn der Ersteller aus der Organisation entfernt wird
+Ein Token ist an die IP-Adresse seiner ersten Anfrage gebunden, lässt sich auf ein Team beschränken und wird widerrufen, wenn sein Ersteller die Organisation verlässt.
 
-Token erstellen:
-```bash
-# Über das Portal: API Tokens > Create
-# Der Token-Wert wird nur einmal angezeigt -- sicher aufbewahren
-```
+### Wenn sich die IP-Adresse ändert
 
-#### Wenn sich die IP-Adresse ändert
+Ein Token wird von jeder anderen als seiner eigenen Adresse abgelehnt, zum Beispiel nachdem der Provider eine neue Adresse vergeben hat.
 
-Ein an eine IP-Adresse gebundener Token wird von jeder anderen Adresse abgelehnt, etwa wenn der Internetanbieter eine neue Adresse vergibt. Die CLI übernimmt die Übertragung:
+- **Interaktives Terminal mit aktiver 2FA.** Die CLI fragt den 6-stelligen Code ab, verschiebt das Token auf die neue Adresse und wiederholt den Befehl. Backup-Codes werden für einen Wechsel nicht akzeptiert.
+- **Skripte und CI.** Der Befehl schlägt fehl und nennt zwei Lösungen: einmal einen beliebigen `rdc`-Befehl in einem interaktiven Terminal ausführen, etwa `rdc auth status`, und den Code eingeben, oder `rdc auth login` ausführen.
+- **2FA aus.** Das Token kann nicht wechseln. `rdc auth login` stellt ein neues aus.
+- **Falsche Codes.** 5 falsche Codes innerhalb von 15 Minuten sperren den Wechsel, zuerst für 5 Minuten, danach jeweils doppelt so lange, bis zu 1 Stunde. Nach 4 Sperren kann das Token erst nach dem nächsten `rdc auth login` wieder wechseln.
 
-- **Interaktives Terminal, 2FA aktiv**: Die CLI fragt nach dem 6-stelligen Code aus der Authenticator-App, überträgt den Token auf die neue Adresse und führt den Befehl erneut aus. Backup-Codes werden dafür nicht akzeptiert.
-- **Skripte und CI (kein Terminal)**: Der Befehl schlägt fehl und nennt beide Lösungen: einmal einen beliebigen `rdc`-Befehl in einem interaktiven Terminal ausführen (zum Beispiel `rdc auth status`) und den Code eingeben, oder `rdc auth login` ausführen.
-- **2FA aus**: Der Token lässt sich nicht übertragen. `rdc auth login` stellt einen neuen aus; mit aktivierter 2FA genügt beim nächsten Mal ein Code.
-- **Falsche Codes**: 5 falsche Codes innerhalb von 15 Minuten sperren die Übertragung, zuerst für 5 Minuten, danach jeweils doppelt so lange, höchstens 1 Stunde. Nach 4 Sperren ist die Übertragung für diesen Token abgeschaltet, bis zur nächsten Anmeldung mit `rdc auth login`.
-- **Executor-Token** mit der IP-Bindung `unbound` oder `cloudflare` sind nicht betroffen.
+Jeder Wechsel erscheint im Aktivitätsprotokoll des Portals mit alter und neuer Adresse.
 
-Jede Übertragung erscheint im Aktivitätsprotokoll des Portals, mit der alten und der neuen Adresse.
-
-### Device-Code-Ablauf
-
-Die CLI kann sich auf Headless-Maschinen über den Device-Code-Ablauf authentifizieren:
-
-![Device Code Flow](/img/account-device-code-flow.svg)
+## In der CLI anmelden
 
 ```bash
 rdc auth login
-# Zeigt an: Code XXXX-XXXX-XX eingeben unter https://www.rediacc.com/account/authorize
-# Nach Genehmigung erhält die CLI automatisch Zugangsdaten
 ```
 
-Das Verknüpfen einer Konfiguration mit [Config Storage](/de/docs/config-storage) läuft über eine eigene Anfrage, die ebenfalls den Account-Server durchläuft. Sie ist an das Konto gebunden, mit dem die CLI angemeldet ist, der Link legt seine Geheimnisse hinter das `#`, damit sie nicht in Server-Logs landen, und auf der Freigabeseite tippt der Benutzer einen Kopplungscode ein, den er im Terminal sieht. Die Anfrage läuft nach 10 Minuten ab.
+Der Befehl gibt einen Code und eine Adresse wie `/account/authorize` aus. Wird der Code im Browser freigegeben, ist die Anmeldung abgeschlossen. Das funktioniert auch auf Maschinen ohne Bildschirm. Für Automatisierung übergeben Sie ein Token mit `rdc auth login --token -` oder setzen `REDIACC_TOKEN`.
 
-### Config Storage
+[Config Storage](/de/docs/config-storage) nutzt eine eigene Freigabe, die an das angemeldete Konto gebunden ist und nach 10 Minuten abläuft. Das [Sicherheitsmodell](/de/docs/security-model) erklärt, wer was sehen kann.
 
-Für verschlüsselte, serversynchronisierte Konfiguration siehe [Config Storage](/de/docs/config-storage) für die vollständige Anleitung. Config Storage verwendet:
-- Ein Organisationsschlüssel, den der Server nie besitzt und mit dem er daher keine Konfiguration entschlüsselt
-- Entsperrschlüssel (Passkeys mit PRF und ein Wiederherstellungscode), die die Konfiguration öffnen, und Freigabeschlüssel (jeder Passkey), die gefährliche Befehle freigeben
-- Rotierende Token mit Rotation pro Anfrage
+## Sitzungen
 
-Die Seite [Sicherheitsmodell](/de/docs/security-model) legt dar, wer was sehen kann, wie Schlüssel abgegrenzt sind, wie Befehle freigegeben werden und was sich wiederherstellen lässt.
+| Sitzung | Lebensdauer | Erneuerung |
+|---|---|---|
+| Access | 15 Minuten | Automatisch über die Refresh-Sitzung |
+| Refresh | 7 Tage | Bei jeder Nutzung rotiert |
+| Elevated | 10 Minuten | Erfordert erneute Authentifizierung |
 
-### Sitzungssicherheit
+Elevated-Sitzungen schützen sensible Aktionen: Passwort- und E-Mail-Änderungen, 2FA-Einrichtung, Eigentumsübertragungen und destruktive Admin-Aktionen.
 
-| Token-Typ | Lebensdauer | Speicherung | Aktualisierung |
-|-----------|-------------|-------------|----------------|
-| Access Token (JWT) | 15 Minuten | HttpOnly-Cookie | Automatisch via Refresh Token |
-| Refresh Token | 7 Tage | HttpOnly-Cookie | Bei jeder Nutzung rotiert |
-| Erhöhte Sitzung | 10 Minuten | Serverseitig | Ausgelöst durch erneute Authentifizierung |
-
-Erhöhte Sitzungen sind erforderlich für sensible Operationen: Passwortänderungen, E-Mail-Änderungen, 2FA-Einrichtung, Eigentumsübertragungen und destruktive Admin-Aktionen.
-
-### Berechtigungsmodell
-
-Rediacc verwendet drei unabhängige Berechtigungsebenen:
+## Berechtigungsebenen
 
 ![Permission Flow](/img/account-permission-flow.svg)
 
-**Ebene 1: Systemrolle** -- Bestimmt den Zugriff auf Systemadministrations-Endpunkte.
+1. **System role.** Zugriff auf die Systemadministration.
+2. **Organization role.** Owner, Admin oder Member.
+3. **Team role.** Team Admin oder Member. Owner und Admins der Organisation überspringen die Teamprüfungen.
 
-**Ebene 2: Organisationsrolle** -- Steuert, was ein Benutzer innerhalb seiner Organisation tun kann (Owner, Admin, Member).
+Eine Anfrage an eine Teamressource muss jede Ebene bestehen, die zutrifft.
 
-**Ebene 3: Teamrolle** -- Beschränkt den Zugriff auf bestimmte Team-Ressourcen (team_admin, member). Organisationseigentümer und Admins umgehen Team-Rollenprüfungen.
+## KI-Agenten
 
-Jede API-Anfrage durchläuft alle zutreffenden Ebenen nacheinander. Eine Anfrage an einen teamspezifischen Endpunkt muss Sitzungsauthentifizierung, Organisationsmitgliedschaft und Teamzugriff erfüllen.
+`rdc` stuft jeden Aufruf anhand von Umgebungssignalen und der Prozesshierarchie als Mensch oder Agent ein. Agenten erhalten einen reduzierten Berechtigungssatz, und jede Entscheidung wird in einem Audit-Log mit Hash-Kette festgehalten. Das Log prüfen Sie mit `rdc config audit verify`. Die vollständige Matrix steht unter [Sicherheit & Schutzmaßnahmen für KI-Agenten](/de/docs/ai-agents-safety).
 
-### Update-Kanäle
+## Verwandte Themen
 
-Die CLI unterstützt zwei Release-Kanäle:
-- **edge** (Standard): Neueste Funktionen, bei jedem Release aktualisiert
-- **stable**: Nach 7-tägiger Einlaufphase von Edge befördert; wählen Sie diesen Kanal für eine konservative Update-Kadenz
-
-```bash
-rdc update --channel stable    # Zu stable wechseln
-rdc update --channel edge      # Zurück zu edge
-rdc update --status            # Aktuellen Kanal anzeigen
-```
-
-### CLI-Sicherheitshaltung für KI-Agenten
-
-Coding-Agenten, die `rdc` aufrufen, sind eine echte Angriffsfläche, deshalb behandeln wir sie als separaten Principal. Jeder `rdc`-Aufruf wird beim Start als **Mensch** oder **Agent** klassifiziert, basierend auf Umgebungssignalen (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) plus einem Linux-`/proc`-Abstammungs-Walk. Die Erkennung ist bestmöglich. Ein entschlossener Wrapper kann Umgebungsvariablen fälschen, weshalb die Abstammung wichtig ist. Agenten erhalten ein reduziertes Berechtigungsset: sensible Konfigurations-Mutationen erfordern das Knowledge-Gate (`--current <alt>`), `rdc config edit` (interaktiv, `--apply`, `--reveal`) wird ohne Override verweigert, und `--reveal` bei jedem Anzeigebefehl ist gesperrt. Ein Agent handelt nur dort, wo ein Opt-in des Menschen und die Richtlinien-Obergrenze beide es erlauben ([KI-Agent-Sicherheit](/de/docs/ai-agents-safety)). Jede Entscheidung (erlauben, verweigern oder `--reveal` gewähren) schreibt eine hash-verkettete JSONL-Zeile in `~/.config/rediacc/audit.log.jsonl`. Führen Sie `rdc config audit verify` aus, um die Kettenintegrität zu prüfen.
-
-Siehe [Sicherheit und Schutzmechanismen für KI-Agenten](/de/docs/ai-agents-safety) für die vollständige Matrix dessen, was Agenten tun und nicht tun können, mit Beispielen zum Knowledge-Gate und Scope-Override-Mechaniken.
-
-### Aktivität und Sitzungen
-
-Die Seite Aktivität unter **/account/activity** beantwortet, wer was im Konto getan hat und von wo. Sie listet die angemeldeten Sitzungen mit IP-Adresse und Gerät, jeweils mit einer Schaltfläche **Widerrufen**, und **Andere Sitzungen widerrufen** beendet alle außer der aktuellen. Unter den Sitzungen folgt der Ereignisverlauf, mit Typfilter, Quelle und Akteur jedes Ereignisses und **Details anzeigen** für den vollständigen Eintrag.
-
-Der Verlauf ist persönlich oder organisationsweit. „Persönlich“ zeigt nur die eigenen Ereignisse des Mitglieds. „Organisation“ zeigt Owners und Admins die Ereignisse aller Mitglieder, und eine Bereichsauswahl schränkt auf das aktuelle Team oder alle Teams ein.
-
-### Kontoeinstellungen
-
-Der Tab „Konto“ des Einstellungsdialogs unter **/account/settings** enthält die eigenen Anmeldedaten des Mitglieds. Eine Sicherheitsübersicht zeigt die Zahl der aktiven Sitzungen und das jüngste Sicherheitsereignis, mit einem Link zur Aktivität. Danach umfasst die Seite:
-
-- **Profil.** Firmenname und Konto-E-Mail, wobei E-Mail-Änderungen per Mail bestätigt werden.
-- **Anzeigename.** Eine Änderung wird mit einer Begründung eingereicht und wirkt, sobald ein Administrator sie genehmigt. Eine ausstehende oder abgelehnte Anfrage wird mit ihrer Notiz angezeigt.
-- **Passwort.** Ändern Sie das aktuelle Passwort oder legen Sie eines für ein Konto fest, das sich nur per Magic Link anmeldet.
-- **Zwei-Faktor-Authentifizierung.** Aktivieren Sie eine Authenticator-App oder deaktivieren Sie sie durch Bestätigung eines Verifizierungscodes.
-- **Feedback-Meldungen.** Ob aus der CLI gesendete Fehlermeldungen mit den Admins der Organisation geteilt werden und ob die Konsole anbietet, einen Fehlerbericht zu senden, wenn ein Rediacc-Problem einen Fehler verursacht.
+- [Kontoverwaltung](/de/docs/account-management)
+- [Aktivität, Sitzungen und Einstellungen](/de/docs/account-security-activity)
+- [Sicherheitsmodell](/de/docs/security-model)
+- [Release-Kanäle](/de/docs/release-channels)
