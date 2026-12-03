@@ -6,23 +6,23 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 5,
+      "open": 6,
+      "done": 6,
       "open_sigs": [
         "14bdbe0d",
         "466bfbde",
         "4e9e9751",
         "695d48d5",
         "87b2a45d",
-        "8da92f6a",
-        "c9eb63a2"
+        "8da92f6a"
       ],
       "done_sigs": [
         "2dbcd19d",
         "791325cc",
         "91a9405e",
         "a67b11ad",
-        "baa82c17"
+        "baa82c17",
+        "c9eb63a2"
       ]
     },
     "agent/plans/PLAN-account-notices.md": {
@@ -1091,8 +1091,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 15,
+      "open": 14,
+      "done": 16,
       "open_sigs": [
         "04a463e2",
         "247309a5",
@@ -1107,7 +1107,6 @@
         "e23c399e",
         "e479e0c4",
         "e783b2d6",
-        "ec81ebea",
         "fa0e72fd"
       ],
       "done_sigs": [
@@ -1125,7 +1124,8 @@
         "b72b86e5",
         "db427060",
         "e89e0405",
-        "e94864f8"
+        "e94864f8",
+        "ec81ebea"
       ]
     },
     "agent/plans/PLAN-cluster-crosssite-transport.md": {

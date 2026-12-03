@@ -464,7 +464,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
-| `agent/plans/PLAN-account-api-health.md` | approved | 89 | 7 | 5 | 21466 |
+| `agent/plans/PLAN-account-api-health.md` | approved | 90 | 6 | 6 | 21671 |
 | `agent/plans/PLAN-account-notices.md` | approved | 160 | 1 | 16 | 44157 |
 | `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 439 | 3 | 12 | 65125 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
@@ -505,7 +505,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cli-approval-tap.md` | approved | 123 | 14 | 2 | 24760 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4340 |
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 66 | 1 | 16 | 11373 |
-| `agent/plans/PLAN-cloud-inventory.md` | approved | 166 | 15 | 15 | 46622 |
+| `agent/plans/PLAN-cloud-inventory.md` | approved | 167 | 14 | 16 | 46765 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 66 | 1 | 6 | 15714 |
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 75 | 13 | 3 | 20680 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
