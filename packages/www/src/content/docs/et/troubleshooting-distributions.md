@@ -1,5 +1,5 @@
 ---
-title: "Tõrkeotsing: distributsioonid"
+title: "Probleemide lahendamine: distributsioonid"
 description: "Paranda SELinuxi ja AppArmori keelud, paketihalduri vead ning puuduv btrfs-moodul toetatud serveri operatsioonisüsteemides."
 category: "Guides"
 tags:
@@ -11,7 +11,7 @@ sourceHash: "26191e73191bd3e8"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-# Tõrkeotsing: distributsioonid
+# Probleemide lahendamine: distributsioonid
 
 Toetatud serveri operatsioonisüsteemid on Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 ja Oracle Linux 10 ([Nõuded](/et/docs/requirements)). Need erinevad turvapoliitika ja paketihalduri poolest. Enamik seadistusi töötab muutmata kujul, allpool on erandid.
 
@@ -56,5 +56,5 @@ RHEL 10 tavaline tuum tarnitakse ilma btrfs-ita, mis on distributsiooni otsus, m
 
 ## Seotud
 
-- [Tõrkeotsing](/et/docs/troubleshooting)
+- [Probleemide lahendamine](/et/docs/troubleshooting)
 - [Nõuded](/et/docs/requirements)

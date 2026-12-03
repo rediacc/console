@@ -33,7 +33,7 @@ Kliendileht aadressil **/account/partner/customers/:id** näitab kontaktandmeid 
 - **Väljasta prooviversiooni litsents** loob prooviversiooni valitud arvuks päevadeks, kuni maksimumini. Igal kliendil on üks aktiivne litsents ja partneril on samaaegsete piir.
 - Iga litsentsi saab alla laadida, uuesti e-postiga saata või tühistada. Tühistamine lõpetab kliendi ligipääsu.
 
-Kliendid näevad prooviversioone vahekaardil Prooviversioonid, mida kirjeldab [Tellimus ja litsentsimine](/et/docs/subscription-licensing).
+Kliendid näevad prooviversioone vahekaardil Prooviversioonid, mida kirjeldab [Tellimus ja litsentsid](/et/docs/subscription-licensing).
 
 ## Tehingud
 
@@ -56,5 +56,5 @@ Ettepanek aadressil **/account/partner/offers/:id/proposal** on kliendile suunat
 
 ## Seotud
 
-- [Partneriportaal](/et/docs/partner-portal)
+- [Partnerportaal](/et/docs/partner-portal)
 - [Partnerite haldus](/et/docs/admin-portal-partners)

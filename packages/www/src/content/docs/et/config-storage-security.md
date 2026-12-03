@@ -46,7 +46,7 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 - **Roteeruvad tokenid.** Konfiguratsiooni tokenid roteeruvad igal päringul, on seotud esmakasutuse IP-aadressiga ja aeguvad 7 päeva pärast.
 - **Tühistamine.** Liikme eemaldamine kustutab tema võtmed ja tokenid kohe. See, mille ta juba tõmbas, jääb tema seadmesse ning järgmine võtme vahetus hoiab ta vana võtme hilisemaid versioone avamast.
 
-## Tõrkeotsing
+## Probleemide lahendamine
 
 | Viga | Põhjus | Parandus |
 |---|---|---|
@@ -62,4 +62,4 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 
 - [Konfiguratsioonisalv](/et/docs/config-storage)
 - [Turvamudel](/et/docs/security-model)
-- [Proxy ja täitja](/et/docs/proxy-and-executor)
+- [Proxy ja käitaja](/et/docs/proxy-and-executor)

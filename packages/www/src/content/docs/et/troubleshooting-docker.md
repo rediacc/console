@@ -1,5 +1,5 @@
 ---
-title: "Tõrkeotsing: Docker"
+title: "Probleemide lahendamine: Docker"
 description: "Paranda valel Dockeri deemonil töötavad konteinerid, võrguta konteinerid ja hoidla deemon, mis ebaõnnestub renet'i uuenduse järel."
 category: "Guides"
 tags:
@@ -11,7 +11,7 @@ sourceHash: "5e8d35334da1d780"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-# Tõrkeotsing: Docker
+# Probleemide lahendamine: Docker
 
 Iga hoidla käitab oma Dockeri deemonit, mis on hostist ja teistest hoidlatest eraldatud. Enamik Dockeri üllatusi tuleb valele deemonile pöördumisest või sellest eraldatusest.
 
@@ -48,5 +48,5 @@ Võrgu ID on näha käsu `rdc repo status my-app@server-1` väljundis.
 
 ## Seotud
 
-- [Tõrkeotsing](/et/docs/troubleshooting)
+- [Probleemide lahendamine](/et/docs/troubleshooting)
 - [Teenused](/et/docs/services)

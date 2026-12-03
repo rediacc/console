@@ -14,7 +14,7 @@ sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 
 # Varundamise spikker
 
-Käsud hetktõmmiste, taastamiste, säilituse, ajakavade ja hoidlate masinatevahelise liigutamise jaoks. Hetktõmmised lähevad tükihoidlasse, mis vajab kontoserverit ja litsentsitud hoidlat. Käivita mis tahes käsk lipuga `--help`, et näha kõiki valikuid. Üldised käsud on lehel [RDC CLI spikker](/et/docs/rdc-cheat-sheet).
+Käsud hetktõmmiste, taastamiste, säilituse, ajakavade ja hoidlate masinatevahelise liigutamise jaoks. Hetktõmmised lähevad tükihoidlasse, mis vajab kontoserverit ja litsentsitud hoidlat. Käivita mis tahes käsk lipuga `--help`, et näha kõiki valikuid. Üldised käsud on lehel [RDC CLI petuleht](/et/docs/rdc-cheat-sheet).
 
 ## Hetktõmmised ja taastamine
 
@@ -68,5 +68,5 @@ Pushitud koopia on varukoopia artefakt. Käivita see käsuga `rdc backup restore
 ## Seotud
 
 - [Varundamine ja taastamine](/et/docs/backup-restore)
-- [Varukoopia sihtkohad](/et/docs/backup-destinations)
-- [RDC CLI spikker](/et/docs/rdc-cheat-sheet)
+- [Varunduse sihtkohad](/et/docs/backup-destinations)
+- [RDC CLI petuleht](/et/docs/rdc-cheat-sheet)

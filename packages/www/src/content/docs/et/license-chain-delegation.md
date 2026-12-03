@@ -62,6 +62,6 @@ Token on ainult uuendamiseks, ei aegu kunagi ning ei saa midagi muud lugeda ega 
 
 ## Seotud
 
-- [Litsentsiahel ja delegeerimine](/et/docs/license-chain)
+- [Litsentsiahelad ja delegeerimine](/et/docs/license-chain)
 - [Õhkvaakumiga uuendamine ja audit](/et/docs/license-chain-air-gapped)
 - [Kohapealne paigaldus](/et/docs/on-premise)

@@ -14,7 +14,7 @@ sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 
 # Kohapealne litsentsimine
 
-Kohapealne server väljastab litsentse kohapeal ülesvoolu allkirjastatud delegeerimissertifikaadi all. Sertifikaat volitab serveri enda allkirjastamisvõtit ja hoiab selle tellimuse plaanipiirangute sees. Krüptograafiline disain on lehel [Litsentsiahel ja delegeerimine](/et/docs/license-chain). See leht katab toimingud.
+Kohapealne server väljastab litsentse kohapeal ülesvoolu allkirjastatud delegeerimissertifikaadi all. Sertifikaat volitab serveri enda allkirjastamisvõtit ja hoiab selle tellimuse plaanipiirangute sees. Krüptograafiline disain on lehel [Litsentsiahelad ja delegeerimine](/et/docs/license-chain). See leht katab toimingud.
 
 ## Üks tellimus, üks paigaldus
 
@@ -59,5 +59,5 @@ See ei kaitse lekkinud kohapealse privaatvõtme eest, millega saab litsentse all
 
 - [Kohapealne paigaldus](/et/docs/on-premise)
 - [Kohapealne võrguühenduseta ja CLI](/et/docs/on-premise-offline)
-- [Litsentsiahel ja delegeerimine](/et/docs/license-chain)
-- [Tellimus ja litsentsimine](/et/docs/subscription-licensing)
+- [Litsentsiahelad ja delegeerimine](/et/docs/license-chain)
+- [Tellimus ja litsentsid](/et/docs/subscription-licensing)

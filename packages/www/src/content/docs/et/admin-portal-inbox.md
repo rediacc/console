@@ -41,5 +41,5 @@ Tagasiside tuleb käsust `rdc feedback`.
 
 ## Seotud
 
-- [Admin portaal](/et/docs/admin-portal)
+- [Haldusportaal](/et/docs/admin-portal)
 - [Partnerite haldus](/et/docs/admin-portal-partners)

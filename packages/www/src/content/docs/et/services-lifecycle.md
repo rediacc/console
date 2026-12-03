@@ -72,5 +72,5 @@ Hoidla konteinerid ei peatu enne, kui selle `down()` on lõppenud. See hõlmab `
 ## Seotud
 
 - [Teenused](/et/docs/services)
-- [Automaatkäivitus ja taaste](/et/docs/autostart-recovery)
+- [Automaatkäivitus ja taastamine](/et/docs/autostart-recovery)
 - [Jälgimine](/et/docs/monitoring)

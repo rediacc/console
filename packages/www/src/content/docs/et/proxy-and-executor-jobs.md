@@ -14,11 +14,11 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 # Tööd, piletid ja päringud
 
-Iga masinatasandi käsk töötab masinas tööna. Katkenud ühendus ei peata tööd kunagi ja iga klient saab töö selle ID järgi uuesti üles võtta. Täitmismudeli kohta vaata [Proxy ja täitja](/et/docs/proxy-and-executor).
+Iga masinatasandi käsk töötab masinas tööna. Katkenud ühendus ei peata tööd kunagi ja iga klient saab töö selle ID järgi uuesti üles võtta. Täitmismudeli kohta vaata [Proxy ja käitaja](/et/docs/proxy-and-executor).
 
 ## Ühendumise aken
 
-Täitja voogedastab töö sündmusi kuni 20 sekundit, vaikse aja jooksul südamelöögiga iga 10 sekundi järel.
+Käitaja voogedastab töö sündmusi kuni 20 sekundit, vaikse aja jooksul südamelöögiga iga 10 sekundi järel.
 
 - Töö, mis lõpeb aknas, tagastab oma tulemuse samas päringus.
 - Pikem töö tagastab `state: running` koos töö ID-ga, pärast rida, mis nimetab masina ja kõik kattuvad tööd.
@@ -42,7 +42,7 @@ rdc job gc
 
 ## Järgsammud
 
-Töö, mis tööle järgneb, näiteks tulemuse salvestamine konfiguratsiooni või loendi printimine, on **samm**, mis salvestatakse piletile ja masinasse. Samm käivitub üks kord, kus iganes töö lõppemist esimesena nähakse: käsk ise, `rdc job wait`, järgmise käsu prinditud teade või täitja päring.
+Töö, mis tööle järgneb, näiteks tulemuse salvestamine konfiguratsiooni või loendi printimine, on **samm**, mis salvestatakse piletile ja masinasse. Samm käivitub üks kord, kus iganes töö lõppemist esimesena nähakse: käsk ise, `rdc job wait`, järgmise käsu prinditud teade või käitaja päring.
 
 - Edusamm käivitub ainult siis, kui töö õnnestus. Tõrkesamm, näiteks tagasipööramine, käivitub ainult siis, kui see ebaõnnestus või tühistati.
 - Töö, mis lõpeb ühendumise aknas, lõpetab oma sammud ka siis, kui klient katkestas ühenduse.
@@ -71,6 +71,6 @@ Järjekord hoiab kõige rohkem 2000 lõppenud tööd ja 256 MiB, vanimad esimese
 
 ## Seotud
 
-- [Proxy ja täitja](/et/docs/proxy-and-executor)
+- [Proxy ja käitaja](/et/docs/proxy-and-executor)
 - [Veebikonsool](/et/docs/web-console)
 - [Ligipääs ja masinapääsmed](/et/docs/proxy-and-executor-access)

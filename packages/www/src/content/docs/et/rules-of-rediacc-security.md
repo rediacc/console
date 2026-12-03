@@ -25,7 +25,7 @@ Hoidlad on puhkeolekus krüptitud ja üksteisest eraldatud. Mõned tagajärjed m
 
 ## Liivakast
 
-Tehisintellekti agendid töötavad vaikimisi ainult-hargnemise režiimis. Igal hoidlal on oma SSH-võti ja iga ühendus on liivakastis: teised hoidlad on loetamatud, kodukataloogi kirjutamised on hoidlapõhised ja piiri jõustab tuum.
+AI agendid töötavad vaikimisi ainult-hargnemise režiimis. Igal hoidlal on oma SSH-võti ja iga ühendus on liivakastis: teised hoidlad on loetamatud, kodukataloogi kirjutamised on hoidlapõhised ja piiri jõustab tuum.
 
 `sudo` ebaõnnestub liivakastis teatega `no new privileges flag is set`. See on tahtlik: liivakast keelab õiguste tõstmise ja hoidla omanikul on hoidla sees juba kõik vajalikud õigused. Käivita privilegeeritud hostitöö väljaspool liivakasti või Rediaccfile'i funktsioonist `up()`, mis juurutatakse käsuga `rdc repo up`.
 
@@ -39,7 +39,7 @@ Tehisintellekti agendid töötavad vaikimisi ainult-hargnemise režiimis. Igal h
 | Fedora 43, Oracle Linux 10 | SELinux jõustavas režiimis, standardne konteineri kontekst; lisapoliitikat pole |
 | Debian 13 | AppArmor on saadaval, kuid kõigil domeenidel jõustamata; Dockeri profiil kehtib endiselt |
 
-Ainus erand on konteiner sildiga `rediacc.checkpoint=true`, mis töötab ilma AppArmori piiramiseta (vt [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu)). Kui seadistus ebaõnnestub SELinuxi keeldude tõttu, vaata [Tõrkeotsing](/et/docs/troubleshooting).
+Ainus erand on konteiner sildiga `rediacc.checkpoint=true`, mis töötab ilma AppArmori piiramiseta (vt [Reaalajas migratsiooni reeglid](/et/docs/rules-of-rediacc-criu)). Kui seadistus ebaõnnestub SELinuxi keeldude tõttu, vaata [Probleemide lahendamine](/et/docs/troubleshooting).
 
 ## Seotud
 

@@ -68,4 +68,4 @@ Mõlemad kirjutavad samasse tükihoidlasse ja jagatud lahtrid salvestatakse ühe
 ## Seotud
 
 - [Varukoopia hetktõmmised](/et/docs/backup-restore-snapshots)
-- [Automaatkäivitus ja taaste](/et/docs/autostart-recovery)
+- [Automaatkäivitus ja taastamine](/et/docs/autostart-recovery)

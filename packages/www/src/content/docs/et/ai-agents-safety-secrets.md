@@ -1,6 +1,6 @@
 ---
-title: Saladused, varjamine ja hargnemised tehisintellekti agentidele
-description: Kuidas eeltingimus --current, varjatud asendajad ja hoidlapõhised saladused takistavad tehisintellekti agendil mandaate lugemast või asendamast ning mida hargnemine ikkagi pärib.
+title: Saladused, varjamine ja hargnemised AI agentidele
+description: Kuidas eeltingimus --current, varjatud asendajad ja hoidlapõhised saladused takistavad AI agendil mandaate lugemast või asendamast ning mida hargnemine ikkagi pärib.
 category: Concepts
 tags:
   - ai-agents
@@ -65,6 +65,6 @@ Kaks tava sulgevad ülejäänud lüngad:
 
 ## Seotud
 
-- [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety)
+- [AI agendi ohutus](/et/docs/ai-agents-safety)
 - [Auditilogi](/et/docs/ai-agents-safety-audit)
 - [Konfiguratsioonisalv](/et/docs/config-storage)

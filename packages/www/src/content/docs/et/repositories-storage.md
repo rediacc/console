@@ -73,6 +73,6 @@ Sama käsk seab [ressursipiirangud](/et/docs/repositories-limits).
 
 ## Seotud
 
-- [Hoidlad](/et/docs/repositories)
+- [Repositooriumid](/et/docs/repositories)
 - [Kärpimine](/et/docs/pruning)
 - [Jälgimine](/et/docs/monitoring)

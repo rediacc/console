@@ -55,5 +55,5 @@ Taastatud protsessid, mis hoiavad lähtehoidla loopback-aadresse, suunatakse har
 
 - [Rediacci reeglid](/et/docs/rules-of-rediacc)
 - [Varundamine ja taastamine](/et/docs/backup-restore)
-- [Hoidlad](/et/docs/repositories)
+- [Repositooriumid](/et/docs/repositories)
 - [Reaalajas migratsiooni õpetus](/et/docs/tutorial-live-migration)

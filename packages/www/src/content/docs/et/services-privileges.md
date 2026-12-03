@@ -81,4 +81,4 @@ Iga teenus kasutab hostivõrku, seega piira WireGuardi tunnel konteineri-sisese 
 
 - [Teenused](/et/docs/services)
 - [GPU-d](/et/docs/gpu)
-- [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety)
+- [AI agendi ohutus](/et/docs/ai-agents-safety)

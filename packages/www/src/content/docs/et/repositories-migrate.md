@@ -65,6 +65,6 @@ Eemaldatakse ainult ressursid, millel pole vastavat hoidla tõmmist, ja mittetü
 
 ## Seotud
 
-- [Hoidlad](/et/docs/repositories)
+- [Repositooriumid](/et/docs/repositories)
 - [Reaalajas migratsiooni õpetus](/et/docs/tutorial-live-migration)
 - [Migratsioonijuhend](/et/docs/migration)

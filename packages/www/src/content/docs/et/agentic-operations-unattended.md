@@ -22,14 +22,14 @@ Vaikimisi ei juhtu meeskonna masinates midagi, kui kedagi pole kohal. Meeskonna 
 
 Akna ajal:
 
-- Täitja hoiab seadistuse võtit ainult mälus, mitte kunagi kettal, kuni aken lõpeb.
+- Käitaja hoiab seadistuse võtit ainult mälus, mitte kunagi kettal, kuni aken lõpeb.
 - See käivitab kontrollid meeskonna intervalliga ja rakendab ainult automaatselt ohutuid parandusi.
 - Iga muu parandus, iga nõuandev strateegia ja iga valik, mis võib andmeid kaotada, ootab küsimuskaardina automatiseeritud vestluses ning meeskonna administraatorid saavad teate ja häire.
-- Täitja annab aru iga 2 minuti järel. Aken, mis on vaikinud 10 minutit, märgitakse peatunuks, avaneb leid „agent peatunud“ ning akna avanud administraatorit ja meeskonna administraatoreid hoiatatakse.
+- Käitaja annab aru iga 2 minuti järel. Aken, mis on vaikinud 10 minutit, märgitakse peatunuks, avaneb leid „agent peatunud“ ning akna avanud administraatorit ja meeskonna administraatoreid hoiatatakse.
 
 ## Akna lõpp
 
-Täitja ei alusta uut tööd ja palub akna avanud administraatoril valida kahe vastuse vahel. Jätka lubab käimasoleval ülesandel lõpule jõuda kõige rohkem 2 tunniga ja eemaldab seejärel konteineri. Eemalda kohe eemaldab selle otsekohe. Mõlemal juhul võti kustutatakse ja agendi vestlusajalugu säilib.
+Käitaja ei alusta uut tööd ja palub akna avanud administraatoril valida kahe vastuse vahel. Jätka lubab käimasoleval ülesandel lõpule jõuda kõige rohkem 2 tunniga ja eemaldab seejärel konteineri. Eemalda kohe eemaldab selle otsekohe. Mõlemal juhul võti kustutatakse ja agendi vestlusajalugu säilib.
 
 ## Riskid
 

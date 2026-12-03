@@ -43,7 +43,7 @@ rdc repo policy set my-app --clear-limits
 
 ## Kes saab piiranguid muuta
 
-Hoidla konteinerid, Rediaccfile ja terminaliseansid ei saa selle piiranguid lugeda ega muuta. Tehisintellekti agent, mis muudab grand-hoidla piiranguid, vajab `REDIACC_ALLOW_GRAND_REPO`, nagu teeõiguse puhul. Hargnemine ei vaja midagi.
+Hoidla konteinerid, Rediaccfile ja terminaliseansid ei saa selle piiranguid lugeda ega muuta. AI agent, mis muudab grand-hoidla piiranguid, vajab `REDIACC_ALLOW_GRAND_REPO`, nagu teeõiguse puhul. Hargnemine ei vaja midagi.
 
 Hargnemine pärib oma lähtehoidla piirangud ja RAM-köite, seega ei tööta piiratud hoidla hargnemine kunagi piiranguta.
 
@@ -67,6 +67,6 @@ Kuni köide on haagitud, saavad `up()` ja `down()` muutuja `REDIACC_RAM_DIR`. Mu
 
 ## Seotud
 
-- [Hoidlad](/et/docs/repositories)
+- [Repositooriumid](/et/docs/repositories)
 - [Salvestus ja suuruse määramine](/et/docs/repositories-storage)
 - [Teenused](/et/docs/services)

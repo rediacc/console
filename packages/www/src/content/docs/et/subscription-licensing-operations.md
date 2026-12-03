@@ -58,6 +58,6 @@ Ebaõnnestuvad juhtumid ei kuluta konto värskendus- ega väljastuskutseid.
 
 ## Seotud
 
-- [Tellimus ja litsentsimine](/et/docs/subscription-licensing)
-- [Litsentsiahel ja delegeerimine](/et/docs/license-chain)
-- [Hoidlad](/et/docs/repositories)
+- [Tellimus ja litsentsid](/et/docs/subscription-licensing)
+- [Litsentsiahelad ja delegeerimine](/et/docs/license-chain)
+- [Repositooriumid](/et/docs/repositories)

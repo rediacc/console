@@ -76,4 +76,4 @@ Migratsioon kannab üle kahes faasis: hulgikopeerimine, kuni hoidla töötab, ja
 
 - [Varundamine ja taastamine](/et/docs/backup-restore)
 - [Varukoopia allalaadimine](/et/docs/backup-download)
-- [Hoidlad](/et/docs/repositories)
+- [Repositooriumid](/et/docs/repositories)

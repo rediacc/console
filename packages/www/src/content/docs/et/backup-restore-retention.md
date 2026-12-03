@@ -66,4 +66,4 @@ Ootel salvestus on piiratud kahekordse plaani kvoodiga. Üle piiri lükatakse vo
 
 - [Varundamine ja taastamine](/et/docs/backup-restore)
 - [Kärpimine](/et/docs/pruning)
-- [Varukoopia sihtkohad](/et/docs/backup-destinations)
+- [Varunduse sihtkohad](/et/docs/backup-destinations)

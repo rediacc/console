@@ -89,4 +89,4 @@ CLI õpib serverilt serveri krüptimise avaliku võtme, toetatud CLI minimaalse 
 
 - [Kohapealne paigaldus](/et/docs/on-premise)
 - [Kohapealne litsentsimine](/et/docs/on-premise-licensing)
-- [Väljaandekanalid](/et/docs/release-channels)
+- [Väljalaskekanalid](/et/docs/release-channels)

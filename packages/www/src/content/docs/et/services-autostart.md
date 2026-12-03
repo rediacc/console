@@ -35,10 +35,10 @@ Pärast käske `repo push`, `repo pull` või migratsiooni ei ühti uue masina v�
 
 ## Taastumine pärast käivitamist
 
-Perioodiline lepitaja taastab hoidlad, mis pärast käivitamist maha kukuvad. Vaata [Automaatkäivitus ja taaste](/et/docs/autostart-recovery).
+Perioodiline lepitaja taastab hoidlad, mis pärast käivitamist maha kukuvad. Vaata [Automaatkäivitus ja taastamine](/et/docs/autostart-recovery).
 
 ## Seotud
 
 - [Teenused](/et/docs/services)
-- [Automaatkäivitus ja taaste](/et/docs/autostart-recovery)
-- [Hoidlad](/et/docs/repositories)
+- [Automaatkäivitus ja taastamine](/et/docs/autostart-recovery)
+- [Repositooriumid](/et/docs/repositories)

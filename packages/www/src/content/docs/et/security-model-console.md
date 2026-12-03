@@ -18,7 +18,7 @@ See leht kirjeldab, mis kaitseb veebikonsoolist käivitatud käsku, kuidas inime
 
 ## Käsuteenus
 
-Käsuteenus käivitab käske [veebikonsooli](/et/docs/web-console) jaoks ([Proxy ja täitja](/et/docs/proxy-and-executor)).
+Käsuteenus käivitab käske [veebikonsooli](/et/docs/web-console) jaoks ([Proxy ja käitaja](/et/docs/proxy-and-executor)).
 
 - Brauser kontrollib teenuse allkirjastatud võtit, mis on kinnitatud veebirakendusse ja CLI-sse, enne kui talle midagi pitseerib.
 - Brauseri pitseeritu on seotud seansi, organisatsiooni ja sihtmärgiga.
@@ -49,4 +49,4 @@ Inimesed pääsevad masinatele ligi lühiajaliste masinapääsmetega: SSH-sertif
 
 - [Turvamudel](/et/docs/security-model)
 - [Veebikonsool](/et/docs/web-console)
-- [Proxy ja täitja](/et/docs/proxy-and-executor)
+- [Proxy ja käitaja](/et/docs/proxy-and-executor)

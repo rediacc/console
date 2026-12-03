@@ -59,5 +59,5 @@ Kvoot loeb füüsilisi unikaalseid salvestatud baite pärast dedubleerimist, see
 ## Seotud
 
 - [Varundamine ja taastamine](/et/docs/backup-restore)
-- [Varukoopia sihtkohad](/et/docs/backup-destinations)
+- [Varunduse sihtkohad](/et/docs/backup-destinations)
 - [Säilitus ja salvestus](/et/docs/backup-restore-retention)

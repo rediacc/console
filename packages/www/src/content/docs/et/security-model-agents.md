@@ -14,7 +14,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 # Turvamudel: agendid ja poliitika
 
-Tehisintellekti agent ühendub Rediacciga kaug-MCP URL-i kaudu. See leht kirjeldab, milleni see URL ulatub ja millised poliitikad seda piiravad. Laiem mudel on lehel [Turvamudel](/et/docs/security-model).
+AI agent ühendub Rediacciga kaug-MCP URL-i kaudu. See leht kirjeldab, milleni see URL ulatub ja millised poliitikad seda piiravad. Laiem mudel on lehel [Turvamudel](/et/docs/security-model).
 
 ## Agendid ja kaug-MCP
 
@@ -28,7 +28,7 @@ Agendi luba on kaug-MCP URL-i taga olev võtmehoidja. See kannab ühe seadistuse
 - **Piirangud.** Agent ei saa poliitikat muuta, saladuste väärtusi lugeda ega oma luba laiendada.
 - **Kahju ulatus.** Lekkinud URL tegutseb selle kasutajana oma ühel seadistusel, kuni see aegub või tühistatakse. Tühista see konto portaalist.
 
-Tööriista väljund jõuab mudelipakkujani, kelle kasutaja ühendab ja keda Rediacc ei vali. Vaata [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety).
+Tööriista väljund jõuab mudelipakkujani, kelle kasutaja ühendab ja keda Rediacc ei vali. Vaata [AI agendi ohutus](/et/docs/ai-agents-safety).
 
 ### Kohapeal
 
@@ -51,5 +51,5 @@ Poliitika on eraldi pitseeritud kirje. Server ei saa seda lugeda ning taasesitat
 ## Seotud
 
 - [Turvamudel](/et/docs/security-model)
-- [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety)
+- [AI agendi ohutus](/et/docs/ai-agents-safety)
 - [Turvamudel: konsool ja brauser](/et/docs/security-model-console)

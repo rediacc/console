@@ -69,5 +69,5 @@ rdc term connect server-1 -c "sudo renet maintenance scrub --datastore /mnt/redi
 ## Seotud
 
 - [Jälgimine](/et/docs/monitoring)
-- [Hoidlad](/et/docs/repositories)
+- [Repositooriumid](/et/docs/repositories)
 - [Piirangud](/et/docs/limits)

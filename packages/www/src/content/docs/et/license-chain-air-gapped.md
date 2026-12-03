@@ -50,5 +50,5 @@ Sobib iga SMTP-server, näiteks Exchange, Postfix, SendGrid või Mailgun. Mallid
 ## Seotud
 
 - [Delegeerimissertifikaadid](/et/docs/license-chain-delegation)
-- [Litsentsiahel ja delegeerimine](/et/docs/license-chain)
+- [Litsentsiahelad ja delegeerimine](/et/docs/license-chain)
 - [Kohapealne paigaldus](/et/docs/on-premise)

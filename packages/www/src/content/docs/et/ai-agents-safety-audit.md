@@ -1,5 +1,5 @@
 ---
-title: Tehisintellekti agendi toimingute auditilogi
+title: AI agendi toimingute auditilogi
 description: Loe ja kontrolli muutmiskindlat kohalikku auditilogi, mis jäädvustab iga rdc kaudu tehtud seadistuse muudatuse, keeldumise ja paljastamise.
 category: Concepts
 tags:
@@ -42,6 +42,6 @@ Käivita `rdc config audit verify`. See teatab kas, et ahel on N kirje ulatuses 
 
 ## Seotud
 
-- [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety)
+- [AI agendi ohutus](/et/docs/ai-agents-safety)
 - [Saladused, varjamine ja hargnemised](/et/docs/ai-agents-safety-secrets)
 - [Turvamudel](/et/docs/security-model)

@@ -46,9 +46,9 @@ Tuvastajate parameetrid tarnitakse allkirjastatud komplektidena ja allkirjastama
 ## Järgmised sammud
 
 1. Ava hoidla uurimine, et näha märgitud vooge ajajoonel.
-2. Kuuluta välja intsident, et tõendid külmutada ([Intsidendile reageerimine](/et/docs/incident-response)).
+2. Kuuluta välja intsident, et tõendid külmutada ([Intsidentidele reageerimine](/et/docs/incident-response)).
 
 ## Seotud
 
 - [Forensika](/et/docs/forensics)
-- [Intsidendile reageerimine](/et/docs/incident-response)
+- [Intsidentidele reageerimine](/et/docs/incident-response)

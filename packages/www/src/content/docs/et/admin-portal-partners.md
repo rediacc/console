@@ -13,7 +13,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 # Partnerite haldus
 
-Need ainult juurkasutajale mõeldud lehed jaotises **/account/admin** juhivad partnerprogrammi. Partneri poolt kirjeldab leht [Partneriportaal](/et/docs/partner-portal).
+Need ainult juurkasutajale mõeldud lehed jaotises **/account/admin** juhivad partnerprogrammi. Partneri poolt kirjeldab leht [Partnerportaal](/et/docs/partner-portal).
 
 ## Partnerid ja taotlused
 
@@ -49,5 +49,5 @@ Leht aadressil **/account/admin/evals** loetleb partnerite välja antud proovive
 
 ## Seotud
 
-- [Admin portaal](/et/docs/admin-portal)
-- [Partneriportaal](/et/docs/partner-portal)
+- [Haldusportaal](/et/docs/admin-portal)
+- [Partnerportaal](/et/docs/partner-portal)

@@ -150,4 +150,4 @@ Need tööriistad loevad helistaja enda ketast, seega pakub neid ainult `rdc mcp
 
 - [MCP serveri seadistus](/et/docs/ai-agents-mcp)
 - [Kaug-MCP server](/et/docs/ai-agents-mcp-remote)
-- [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety)
+- [AI agendi ohutus](/et/docs/ai-agents-safety)

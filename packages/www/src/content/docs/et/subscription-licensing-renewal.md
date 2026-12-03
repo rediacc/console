@@ -51,4 +51,4 @@ Veerus `backups` on `BLOCKED` koos põhjusega ja sama tekst prinditakse tabeli a
 
 - [Mida iga toiming vajab](/et/docs/subscription-licensing-operations)
 - [Masinaslotid ja klastrid](/et/docs/subscription-licensing-slots)
-- [Litsentsiahel ja delegeerimine](/et/docs/license-chain)
+- [Litsentsiahelad ja delegeerimine](/et/docs/license-chain)

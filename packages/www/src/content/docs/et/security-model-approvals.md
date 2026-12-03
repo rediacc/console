@@ -62,4 +62,4 @@ Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahk
 
 - [Turvamudel](/et/docs/security-model)
 - [Turvanõuanded](/et/docs/security-advisories#approvals)
-- [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety)
+- [AI agendi ohutus](/et/docs/ai-agents-safety)

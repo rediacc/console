@@ -81,4 +81,4 @@ Tahtliku delegeerimise puhul, näiteks `_acme-challenge.mail.example.com` osutab
 
 - [Jälgimine](/et/docs/monitoring)
 - [Teenused](/et/docs/services)
-- [Hoidlad](/et/docs/repositories)
+- [Repositooriumid](/et/docs/repositories)

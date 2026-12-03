@@ -50,6 +50,6 @@ Masinatevahelised koopiad, mis tehakse käsuga `rdc repo push`, seda kvooti ei k
 
 ## Seotud
 
-- [Varukoopia sihtkohad](/et/docs/backup-destinations)
+- [Varunduse sihtkohad](/et/docs/backup-destinations)
 - [Varukoopia taastamine](/et/docs/backup-restore)
 - [Piirangud ja kvoodid](/et/docs/limits)

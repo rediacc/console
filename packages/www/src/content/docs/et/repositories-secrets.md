@@ -69,10 +69,10 @@ Väiketähtedega nimi (`stripe_live_key`) on failinimi konteineri sees. Hosti te
 
 ## Agendid
 
-`repo secret list` ja `repo secret get` on tehisintellekti agentidele saadaval MCP tööriistadena ja tagastavad ainult nimed ja sõrmejäljed. `set` ja `unset` jäävad CLI-sse, kus agendid puutuvad kokku sama värava `--current` kui inimesed. Kui värav keeldub, kannab JSON-viga käske kohas `errors[].next.options[].run`, mille agent edastab kasutajale sõna-sõnalt. Vaata [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety).
+`repo secret list` ja `repo secret get` on AI agentidele saadaval MCP tööriistadena ja tagastavad ainult nimed ja sõrmejäljed. `set` ja `unset` jäävad CLI-sse, kus agendid puutuvad kokku sama värava `--current` kui inimesed. Kui värav keeldub, kannab JSON-viga käske kohas `errors[].next.options[].run`, mille agent edastab kasutajale sõna-sõnalt. Vaata [AI agendi ohutus](/et/docs/ai-agents-safety).
 
 ## Seotud
 
-- [Hoidlad](/et/docs/repositories)
+- [Repositooriumid](/et/docs/repositories)
 - [Teenused](/et/docs/services)
 - [Käskude spikker](/et/docs/rdc-cheat-sheet#per-repo-secrets)

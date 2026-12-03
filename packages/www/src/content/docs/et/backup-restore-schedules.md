@@ -27,7 +27,7 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | Valik | Mõju |
 |--------|--------|
-| `--destination <name>` | Sihtkoha silt. Lisa `--target <storeId>`, et valida hoidla, vaata [Varukoopia sihtkohad](/et/docs/backup-destinations) |
+| `--destination <name>` | Sihtkoha silt. Lisa `--target <storeId>`, et valida hoidla, vaata [Varunduse sihtkohad](/et/docs/backup-destinations) |
 | `--cron <expression>` | Ajakava, näiteks `"0 2 * * *"` |
 | `--mode <hot\|cold>` | Varundusrežiim |
 | `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Üleslaadimise, kettalugemise ja protsessori ülempiirid. `none` kustutab kaks viimast |
@@ -71,5 +71,5 @@ Iga käivitus töötab hetkelise andmehoidla hetktõmmise pealt, seega on andmed
 ## Seotud
 
 - [Varundamine ja taastamine](/et/docs/backup-restore)
-- [Varukoopia sihtkohad](/et/docs/backup-destinations)
+- [Varunduse sihtkohad](/et/docs/backup-destinations)
 - [Säilitus ja salvestus](/et/docs/backup-restore-retention)

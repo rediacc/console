@@ -40,4 +40,4 @@ Seadete dialoogi vahekaart Konto aadressil **/account/settings** sisaldab sissel
 ## Seotud
 
 - [Konto turvalisus ja API](/et/docs/account-security)
-- [Konto haldus](/et/docs/account-management)
+- [Kontohaldus](/et/docs/account-management)

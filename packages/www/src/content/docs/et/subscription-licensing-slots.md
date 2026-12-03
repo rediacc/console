@@ -46,5 +46,5 @@ Klastrite aktiveerimiste arvud lepitakse kokku tellimuses. Selle vestluse alusta
 
 ## Seotud
 
-- [Tellimus ja litsentsimine](/et/docs/subscription-licensing)
+- [Tellimus ja litsentsid](/et/docs/subscription-licensing)
 - [Litsentsi uuendamine masinates](/et/docs/subscription-licensing-renewal)

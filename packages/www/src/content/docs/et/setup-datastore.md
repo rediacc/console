@@ -74,4 +74,4 @@ rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
 - [Masina ülesseadmine](/et/docs/setup) kolme käsu alguse jaoks
 - [Arhitektuur](/et/docs/architecture) kahe taustaprogrammi võrdluse jaoks
 - [Kubernetes](/et/docs/kubernetes) klastrite ja püsiköidete jaoks
-- [Hoidlad](/et/docs/repositories) hoidlate loomiseks ja suuruse muutmiseks
+- [Repositooriumid](/et/docs/repositories) hoidlate loomiseks ja suuruse muutmiseks

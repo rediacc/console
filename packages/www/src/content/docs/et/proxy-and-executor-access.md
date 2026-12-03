@@ -1,5 +1,5 @@
 ---
-title: Täitja ligipääs ja masinapääsmed
+title: Käitaja ligipääs ja masinapääsmed
 description: Kuidas inimesed ja käsuteenus masinatele ligi pääsevad ning kuidas piirata aadresse, kust SSH-võtmed tohivad ühenduda
 category: Concepts
 tags:
@@ -14,7 +14,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 # Ligipääs ja masinapääsmed
 
-Inimesed ja käsuteenus pääsevad masinatele ligi lühiajaliste pääsmetega ning organisatsioon saab piirata võrguaadresse, kust iga SSH-võti tohib ühenduda. Täitmismudeli kohta vaata [Proxy ja täitja](/et/docs/proxy-and-executor).
+Inimesed ja käsuteenus pääsevad masinatele ligi lühiajaliste pääsmetega ning organisatsioon saab piirata võrguaadresse, kust iga SSH-võti tohib ühenduda. Täitmismudeli kohta vaata [Proxy ja käitaja](/et/docs/proxy-and-executor).
 
 ## Masinapääsmed
 
@@ -32,15 +32,15 @@ rdc machine scan-keys <machine>
 
 ## Lähteaadresside piiramine
 
-Seadistuse jaotis `access` hoiab SSH-võtmete lubatud IPv4 ja IPv6 vahemikke, mis seatakse kogu seadistusele, võtme või masina kaupa. Masin aktsepteerib siis võtit ainult aadressidelt, kust tema täitja ühendub.
+Seadistuse jaotis `access` hoiab SSH-võtmete lubatud IPv4 ja IPv6 vahemikke, mis seatakse kogu seadistusele, võtme või masina kaupa. Masin aktsepteerib siis võtit ainult aadressidelt, kust tema käitaja ühendub.
 
-1. Registreeri võti hostitud täitja vahemikega:
+1. Registreeri võti hostitud käitaja vahemikega:
 
    ```bash
    rdc config access add <key> --public-key "<key text>" --hosted-executor
    ```
 
-   Need kaks vahemikku on hostitud täitja vaadeldud väljuvad vahemikud, mitte avaldatud loend, seega võivad need muutuda.
+   Need kaks vahemikku on hostitud käitaja vaadeldud väljuvad vahemikud, mitte avaldatud loend, seega võivad need muutuda.
 
 2. Määra võti masinale:
 
@@ -70,6 +70,6 @@ Seadistuse jaotis `access` hoiab SSH-võtmete lubatud IPv4 ja IPv6 vahemikke, mi
 
 ## Seotud
 
-- [Proxy ja täitja](/et/docs/proxy-and-executor)
+- [Proxy ja käitaja](/et/docs/proxy-and-executor)
 - [Turvamudel](/et/docs/security-model)
 - [Veebikonsool](/et/docs/web-console)
