@@ -31,7 +31,20 @@ import { randomUUID } from 'node:crypto';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { maskParams } from '@rediacc/shared/cli-contract/mask';
 import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
-import { boundRunSteps, type RawRunStep, type RunStep } from '@rediacc/shared/cli-contract/wire';
+import {
+  allowRunData,
+  boundRunSteps,
+  MAX_RUN_DATA_KEYS,
+  MAX_RUN_STEPS,
+  type RawRunStep,
+  type RunData,
+  type RunDataPolicy,
+  RunDataSchema,
+  type RunLeftBehind,
+  RunLeftBehindSchema,
+  type RunStep,
+  type WireEvent,
+} from '@rediacc/shared/cli-contract/wire';
 import { sealRunArgs, sealRunTail } from '@rediacc/shared/config-crypto/run-tail';
 import { deadlineFetch } from './account-fetch.js';
 import type { SessionPrincipal } from './sessions.js';
@@ -114,6 +127,73 @@ interface RunBegin {
    * took, else the run's own start.
    */
   originMs?: number;
+  /** The overlay's `run_data` allowlist and sensitive keys (PLAN-run-animations D3); absent, no `run_data` is kept. */
+  dataPolicy?: RunDataPolicy;
+  /** The overlay's step keys for the command, relayed as `run_planned` when renet sends no plan. */
+  planned?: readonly string[];
+}
+
+/** One run event the recorder folds: the wire event's fields, `type` as the wire names it. */
+export type RunObservedEvent = { type: string } & Partial<Omit<WireEvent, 'type'>>;
+
+/** The event types that mean the run has started its steps, so a missing plan is due. */
+const STEP_EVENT_TYPES = new Set(['step_start', 'step_done', 'step_progress', 'step_retry']);
+
+/**
+ * One request's relayed event stream (PLAN-run-animations D3, RA8): the executor stamps `seq`,
+ * monotonic per request, on every event it relays, as it stamps `started_at_ms`; it emits
+ * `run_cancellable` when the job starts (the job model is the cancel path), and, when renet sent no
+ * `run_planned`, the overlay's step keys before the first step event. A client poll that resumes the
+ * run stamps its lines from a base past every streamed `seq`, rising with the line, so the sequence
+ * never rewinds and a replayed poll stamps the same line the same way.
+ */
+export class RunStream {
+  private seq = 0;
+  private plannedSeen: boolean;
+  private pollBase: number | undefined;
+
+  /** `planned`: the overlay's step keys for the command, the fallback plan; none, no fallback. */
+  constructor(private readonly planned: readonly string[] = []) {
+    this.plannedSeen = planned.length === 0;
+  }
+
+  /** The next `seq` this stream stamps. */
+  get next(): number {
+    return this.seq;
+  }
+
+  /** One event stamped with the next `seq`; for the executor's own legs, which never need a plan. */
+  stamp(event: WireEvent): WireEvent {
+    return { ...event, seq: this.seq++ };
+  }
+
+  /** One relayed event, stamped, preceded by the fallback `run_planned` when it is the first step event and renet sent no plan. */
+  relay(event: WireEvent): WireEvent[] {
+    const out: WireEvent[] = [];
+    if (event.type === 'run_planned') {
+      this.plannedSeen = true;
+    } else if (!this.plannedSeen && STEP_EVENT_TYPES.has(event.type)) {
+      this.plannedSeen = true;
+      out.push(this.stamp({ type: 'run_planned', steps: [...this.planned] }));
+    }
+    out.push(this.stamp(event));
+    return out;
+  }
+
+  /** The `run_cancellable` event for a job that just started. */
+  jobStarted(jobId: string): WireEvent {
+    return this.stamp({ type: 'run_cancellable', cancellable: true, job_id: jobId });
+  }
+
+  /** A poll's lines stamped past everything streamed, rising with the line. */
+  polled<T extends { line: number; event: WireEvent }>(entries: readonly T[]): T[] {
+    this.pollBase ??= this.seq;
+    const base = this.pollBase;
+    return entries.map((entry) => ({
+      ...entry,
+      event: { ...entry.event, seq: base + entry.line + 1 },
+    }));
+  }
 }
 
 /** A step report as the dispatch relays it: renet's fields, with its start on the executor's clock. */
@@ -136,6 +216,10 @@ interface RunHandle {
   stepDone(report: RunStepReport): void;
   /** The dispatch became a detached job. */
   job(jobId: string, machine?: string): void;
+  /** One run event of the run event contract (`step_progress`, `step_retry`, `run_data`, `left_behind`) folded into the row, within bounds. */
+  observe(event: RunObservedEvent): void;
+  /** The run's relayed stream: `seq` stamping, `run_cancellable` and the planned-steps fallback. */
+  readonly stream: RunStream;
   /** The dispatch finished. Resolves once the event was delivered or given up on; never rejects. */
   end(outcome: RunOutcome): Promise<void>;
 }
@@ -143,7 +227,18 @@ interface RunHandle {
 export interface RunIndex {
   begin(run: RunBegin): RunHandle;
   /** A client poll of `jobId` read these events: the detached run it belongs to keeps their steps. */
-  jobEvents(jobId: string, events: Iterable<{ type: string } & RunStepReport>): void;
+  jobEvents(
+    jobId: string,
+    events: Iterable<{ type: string } & RunStepReport & RunObservedEvent>
+  ): void;
+  /**
+   * The events of a poll of `jobId`, stamped with a `seq` that continues the run's stream and rises with
+   * the line, so a resumed run never rewinds; a job no run remembers is returned as it came.
+   */
+  stampPolled(
+    jobId: string,
+    entries: readonly { line: number; event: WireEvent }[]
+  ): { line: number; event: WireEvent }[];
   /** A terminal poll observed `jobId`: post the end of the detached run it belongs to, once. */
   endJob(
     jobId: string,
@@ -160,6 +255,13 @@ export interface RunIndexOptions {
   heartbeatMs?: number;
   followIntervalMs?: number;
   maxFollowMs?: number;
+  /**
+   * The overlay's facts for a command (PLAN-run-animations D2): its step keys, relayed as `run_planned`
+   * when renet sends none, and its `run_data` allowlist. A run that names its own wins.
+   */
+  overlayFor?: (
+    pathKey: string
+  ) => { planned?: readonly string[]; dataPolicy?: RunDataPolicy } | undefined;
   /** Called for an event that was not delivered, or whose sealed tail or arguments failed to seal and were left out. */
   onFailure?: (reason: string, event: { runId: string; state: RunState; seq: number }) => void;
 }
@@ -179,6 +281,10 @@ interface RunEvent {
   endedAt?: string;
   tail?: string;
   steps?: RunStep[];
+  /** The real values the run reported, at most 16 keys (PLAN-run-animations D4); progress and end events only. */
+  data?: RunData;
+  /** What a failed or cancelled run left behind; progress and end events only. */
+  leftBehind?: RunLeftBehind;
   /** The sealed, masked arguments; the first event only. */
   argsSealed?: string;
   onBehalfOfTokenId?: string;
@@ -250,6 +356,12 @@ class Run implements RunHandle {
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private follower: ReturnType<typeof setTimeout> | undefined;
   private steps: RunStep[] = [];
+  readonly stream: RunStream;
+  /** The latest `bytes_total` and the retry count of each step, kept until its `step_done` folds them. */
+  private readonly progressBytes = new Map<string, number>();
+  private readonly retryCounts = new Map<string, number>();
+  private readonly data = new Map<string, string>();
+  private leftBehind: RunLeftBehind | undefined;
 
   constructor(
     private readonly shipper: Shipper,
@@ -262,6 +374,7 @@ class Run implements RunHandle {
     }
   ) {
     this.runId = base.runId;
+    this.stream = new RunStream(begun.planned);
     this.lastProgressAt = clock.now();
     void this.postFirst();
     this.heartbeat = setInterval(() => this.renew(), clock.heartbeat);
@@ -400,20 +513,25 @@ class Run implements RunHandle {
     this.lastStepSent = this.pendingStep;
     this.pendingStep = undefined;
     this.lastProgressAt = this.clock.now();
-    void this.post('running', { lastStep: this.lastStepSent });
+    void this.post('running', { lastStep: this.lastStepSent, ...this.richFields() });
   }
 
   stepDone(report: RunStepReport): void {
     if (this.phase === 'ended') return;
     // Folded as it arrives, so a run of many steps holds at most the bound, never every report.
-    const kept: RawRunStep[] = this.steps.map((step) => ({
+    this.steps = boundRunSteps([...this.keptReports(), this.placed(report)]);
+  }
+
+  /** The stored steps as the reports they were folded from, so a later report folds over them. */
+  private keptReports(): RawRunStep[] {
+    return this.steps.map((step) => ({
       name: step.name,
       duration_ms: step.durationMs,
       ...(step.detail ? { detail: 'flag' } : {}),
       ...(step.startedAtMs === undefined ? {} : { start_offset_ms: step.startedAtMs }),
       ...(step.place ? { place: step.place } : {}),
+      ...outcomeReport(step),
     }));
-    this.steps = boundRunSteps([...kept, this.placed(report)]);
   }
 
   /**
@@ -427,10 +545,73 @@ class Run implements RunHandle {
     const duration = typeof report.duration_ms === 'number' ? report.duration_ms : 0;
     const start = typeof stamped === 'number' ? stamped : this.clock.now() - duration;
     // A step that names no place is renet's, on the machine.
+    const name = rest.name?.trim() ?? '';
+    const bytes = this.progressBytes.get(name);
+    const retries = this.retryCounts.get(name);
     return {
       ...rest,
       place: rest.place ?? DEFAULT_PLACE,
       start_offset_ms: Math.max(0, start - origin),
+      ...(rest.bytes_total === undefined && bytes !== undefined ? { bytes_total: bytes } : {}),
+      ...(rest.retries === undefined && retries !== undefined ? { retries } : {}),
+    };
+  }
+
+  observe(event: RunObservedEvent): void {
+    if (this.phase === 'ended') return;
+    switch (event.type) {
+      case 'step_progress':
+        return this.noteProgress(event);
+      case 'step_retry':
+        return this.noteRetry(event);
+      case 'run_data':
+        return this.noteData(event);
+      case 'left_behind':
+        return this.noteLeftBehind(event);
+      default:
+    }
+  }
+
+  /** The latest `bytes_total` of a step; the table holds at most the step bound, never one entry per event. */
+  private noteProgress(event: RunObservedEvent): void {
+    const name = event.name?.trim();
+    const total = event.bytes_total;
+    if (!name || typeof total !== 'number' || !Number.isFinite(total) || total < 0) return;
+    if (!this.progressBytes.has(name) && this.progressBytes.size >= MAX_RUN_STEPS) return;
+    this.progressBytes.set(name, total);
+  }
+
+  private noteRetry(event: RunObservedEvent): void {
+    const name = event.name?.trim();
+    if (!name) return;
+    if (!this.retryCounts.has(name) && this.retryCounts.size >= MAX_RUN_STEPS) return;
+    this.retryCounts.set(name, (this.retryCounts.get(name) ?? 0) + 1);
+  }
+
+  /** A `run_data` value under an allowlisted key, a sensitive one masked; the row keeps the first keys up to its bound. */
+  private noteData(event: RunObservedEvent): void {
+    const policy = this.begun.dataPolicy;
+    if (!policy) return;
+    const allowed = allowRunData(event as WireEvent, policy);
+    if (allowed?.key === undefined || allowed.value === undefined) return;
+    if (!this.data.has(allowed.key) && this.data.size >= MAX_RUN_DATA_KEYS) return;
+    this.data.set(allowed.key, String(allowed.value));
+  }
+
+  private noteLeftBehind(event: RunObservedEvent): void {
+    const parsed = RunLeftBehindSchema.safeParse({
+      checked: event.checked,
+      items: event.items ?? [],
+      ...(event.cleanup === undefined ? {} : { cleanup: event.cleanup }),
+    });
+    if (parsed.success) this.leftBehind = parsed.data;
+  }
+
+  /** The `data` and `leftBehind` fields of a progress or end event, each cut to its bounds; nothing when the run reported none. */
+  private richFields(): Partial<RunEvent> {
+    return {
+      ...(this.data.size > 0 ? { data: RunDataSchema.parse(Object.fromEntries(this.data)) } : {}),
+      ...(this.leftBehind ? { leftBehind: this.leftBehind } : {}),
     };
   }
 
@@ -481,6 +662,7 @@ class Run implements RunHandle {
       ...(terminal ? { endedAt: new Date(this.clock.now()).toISOString() } : {}),
       ...(tail ? { tail } : {}),
       ...this.stepsField(),
+      ...this.richFields(),
     });
     if (this.phase === 'detached' && this.jobId) {
       this.registry.remember(this.jobId, this);
@@ -497,6 +679,7 @@ class Run implements RunHandle {
       ...closing(outcome),
       endedAt: new Date(this.clock.now()).toISOString(),
       ...this.stepsField(),
+      ...this.richFields(),
     });
   }
 
@@ -521,6 +704,34 @@ function closing(outcome: Pick<RunOutcome, 'exitCode' | 'errorCode'>): Partial<R
   return {
     ...(outcome.exitCode === undefined ? {} : { exitCode: outcome.exitCode }),
     ...(outcome.errorCode ? { errorCode: outcome.errorCode } : {}),
+  };
+}
+
+/** The failure and transfer facts of a stored step as the report fields they were folded from. */
+function outcomeReport(step: RunStep): Partial<RawRunStep> {
+  return {
+    ...(step.errorCode ? { error_code: step.errorCode } : {}),
+    ...(step.retries === undefined ? {} : { retries: step.retries }),
+    ...(step.bytesTotal === undefined ? {} : { bytes_total: step.bytesTotal }),
+  };
+}
+
+/** The relayed stream of a run, or a fresh unplanned one when the index is off. */
+export function streamOf(run: { stream: RunStream } | undefined): RunStream {
+  return run?.stream ?? new RunStream();
+}
+
+/** A run's own plan and data policy win over the overlay's. */
+function withOverlay(
+  run: RunBegin,
+  hints: ReturnType<NonNullable<RunIndexOptions['overlayFor']>>
+): RunBegin {
+  const planned = run.planned ?? hints?.planned;
+  const dataPolicy = run.dataPolicy ?? hints?.dataPolicy;
+  return {
+    ...run,
+    ...(planned ? { planned } : {}),
+    ...(dataPolicy ? { dataPolicy } : {}),
   };
 }
 
@@ -563,14 +774,20 @@ export function createRunIndex(options: RunIndexOptions): RunIndex {
         ...(run.repo ? { repo: run.repo } : {}),
         ...(run.principal.tokenId ? { onBehalfOfTokenId: run.principal.tokenId } : {}),
       };
-      return new Run(shipper, base, run, clock, registry);
+      const begun = withOverlay(run, options.overlayFor?.(run.pathKey));
+      return new Run(shipper, base, begun, clock, registry);
     },
     jobEvents(jobId, events) {
       const run = detached.get(jobId);
       if (!run) return;
       for (const event of events) {
         if (event.type === 'step_done') run.stepDone(event);
+        else run.observe(event);
       }
+    },
+    stampPolled(jobId, entries) {
+      const run = detached.get(jobId);
+      return run ? run.stream.polled(entries) : [...entries];
     },
     async endJob(jobId, outcome) {
       const run = detached.get(jobId);

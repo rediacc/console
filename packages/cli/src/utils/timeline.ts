@@ -189,6 +189,71 @@ export function getDoneLine(name: string, detail?: string): string {
     : getDoneText(name, detail);
 }
 
+/** A byte count as `512 B`, `1.5 KiB`, `3.2 MiB`. */
+function formatBytes(bytes: number): string {
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return unit === 0 ? `${Math.round(value)} B` : `${value.toFixed(1)} ${units[unit]}`;
+}
+
+/** The counts of a `step_progress` event (PLAN-run-animations D3); every one is real or absent. */
+export interface StepProgressFields {
+  name?: string;
+  bytes_done?: number;
+  bytes_total?: number;
+  items_done?: number;
+  items_total?: number;
+  rate_bps?: number;
+}
+
+/**
+ * The live line of a `step_progress` event: the step's label, then the bytes or items done of the
+ * total and the rate. A count the event does not carry is left out, never guessed.
+ */
+export function formatStepProgressLine(event: StepProgressFields): string {
+  const parts: string[] = [];
+  if (event.bytes_done !== undefined) {
+    parts.push(
+      event.bytes_total === undefined
+        ? formatBytes(event.bytes_done)
+        : `${formatBytes(event.bytes_done)} of ${formatBytes(event.bytes_total)}`
+    );
+  }
+  if (event.items_done !== undefined) {
+    parts.push(
+      event.items_total === undefined
+        ? `${event.items_done} items`
+        : `${event.items_done} of ${event.items_total} items`
+    );
+  }
+  if (event.rate_bps !== undefined) parts.push(`${formatBytes(event.rate_bps)}/s`);
+  const label = getActiveLabel(event.name ?? '');
+  return parts.length > 0 ? `${label}: ${parts.join(', ')}` : `${label}...`;
+}
+
+/** The fields of a `step_retry` event. */
+export interface StepRetryFields {
+  name?: string;
+  attempt?: number;
+  max_attempts?: number;
+  reason?: string;
+}
+
+/** The live line of a `step_retry` event: the label, the attempt now starting and why the last one failed. */
+export function formatStepRetryLine(event: StepRetryFields): string {
+  const attempt =
+    event.attempt === undefined
+      ? 'retrying'
+      : `attempt ${event.attempt}${event.max_attempts === undefined ? '' : ` of ${event.max_attempts}`}`;
+  const reason = event.reason ? ` (${event.reason})` : '';
+  return `${getActiveLabel(event.name ?? '')}: ${attempt}${reason}`;
+}
+
 // --------------------------------------------------------------------------- End-of-command timing summary: proportional bars + waterfall.
 // Pure string builders so they are unit-testable; callers decide whether to
 // print (TTY only) and pass the wall-clock duration they displayed as Total. ---------------------------------------------------------------------------

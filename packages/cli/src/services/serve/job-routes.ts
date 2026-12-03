@@ -145,7 +145,12 @@ export function registerJobRoutes(app: Hono, deps: ServeDeps, helpers: JobRouteH
         await recordJobEnd(deps, jobId, checked.status);
         // The settle steps of a poll on a slice changed only its document: the change rides the answer as write intents.
         const configIntents = config ? sliceRecorderOf(config)?.intents() : undefined;
-        return c.json(configIntents ? { ...checked.body, configIntents } : checked.body);
+        // The lines carry a `seq` that continues the run's stream, so a resume never rewinds it.
+        const body = {
+          ...checked.body,
+          events: deps.runIndex?.stampPolled(jobId, checked.body.events) ?? checked.body.events,
+        };
+        return c.json(configIntents ? { ...body, configIntents } : body);
       } catch (error) {
         return pollFailure(c, error);
       }

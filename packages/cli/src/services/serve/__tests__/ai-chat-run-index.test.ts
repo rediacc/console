@@ -49,7 +49,7 @@ import { toolRequestId } from '../ai-chat-tools.js';
 import { prepareCommand } from '../command-dispatch.js';
 import { dispatcher } from '../mcp-call-dispatch.js';
 import { type RequestTiming, requestTimingOf } from '../request-timing.js';
-import { createRunIndex, type JobFollow } from '../run-index.js';
+import { createRunIndex, type JobFollow, RunStream } from '../run-index.js';
 import { setSealedContext } from '../sealed-channel.js';
 
 // Set before the imports above read it, put back when the file is done.
@@ -78,13 +78,24 @@ function fakeIndex() {
     step: vi.fn(),
     stepDone: vi.fn(),
     job: vi.fn(),
+    observe: vi.fn(),
+    stream: new RunStream(),
     end: vi.fn((_result: unknown) => Promise.resolve()),
   };
   const begin = vi.fn((run: { runId?: string }) => {
     handle.runId = run.runId ?? 'minted';
     return handle;
   });
-  return { index: { begin, jobEvents: vi.fn(), endJob: vi.fn() }, begin, handle };
+  return {
+    index: {
+      begin,
+      jobEvents: vi.fn(),
+      stampPolled: vi.fn((_id: string, e: unknown[]) => [...e]),
+      endJob: vi.fn(),
+    },
+    begin,
+    handle,
+  };
 }
 
 function call(

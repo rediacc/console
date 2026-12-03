@@ -863,8 +863,13 @@ describe('proxy loopback', () => {
     expect(kinds[kinds.length - 1]).toBe('result');
 
     // The event lines carry their spool-line ordinals, for exactly-once re-attach.
-    // The executor's own opening step carries none, since it never was a spool line.
-    expect(lines.filter((l) => l.kind === 'event').map((l) => l.line)).toEqual([1, 2, undefined]);
+    // The `run_cancellable` event after the job line and the executor's own opening step carry none, since neither was a spool line.
+    expect(lines.filter((l) => l.kind === 'event').map((l) => l.line)).toEqual([
+      undefined,
+      1,
+      2,
+      undefined,
+    ]);
   });
 
   it('poll route rejects a job id renet could not have minted, before any SSH', async () => {

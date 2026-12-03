@@ -27,7 +27,7 @@ import { targetFrom } from './mcp-call-scope.js';
 import { isReadOnlyCommand } from './policy.js';
 import { type KeySource, tailKeyReader } from './request-keys.js';
 import { openingSteps, type RequestTiming } from './request-timing.js';
-import { type JobFollow, settledRunState } from './run-index.js';
+import { type JobFollow, settledRunState, streamOf } from './run-index.js';
 import { sliceRecorderOf } from './sliced-config.js';
 
 /** A run that started a job and passed the answer window: the job keeps running, the call answers its handle. */
@@ -189,6 +189,17 @@ function legsOnce(timing: RequestTiming): RequestTiming {
 }
 
 /** The `dispatch` step of `runAiTool` for one call: audit, run against the grant's config, audit the outcome, answer within the window. */
+/** One relayed event folded into the run's row: a step's start and end, or one of the run event contract's facts. */
+function indexRunEvent(
+  indexed: ReturnType<typeof beginRun>,
+  event: Parameters<NonNullable<ReturnType<typeof beginRun>>['stepDone']>[0] & { type: string }
+): void {
+  if (!indexed) return;
+  if (event.type === 'step_start' && event.name) indexed.step(event.name);
+  if (event.type === 'step_done') indexed.stepDone(event);
+  else indexed.observe(event);
+}
+
 export function dispatcher(call: DispatchCall, request: ReturnType<typeof requestOf>) {
   const { deps, handle, requestId } = call;
   const { principal } = handle;
@@ -223,6 +234,8 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
     // The request's legs (account, routing, a cold start) belong to the turn's first call alone: a later call did not wait on them again.
     const opening = call.timing ? openingSteps(legsOnce(call.timing), 'ai_turn') : [];
     for (const step of opening) indexed?.stepDone(step);
+    // Every event the call relays carries a rising `seq` (run-index.ts RunStream).
+    const stream = streamOf(indexed);
     let job: { jobId: string; machine: string | undefined } | undefined;
     // An agent grant's run returns its change beside the result (mcp-call-route.ts); a chat's run on the caller's
     // own slice with no stream to save it through (an AI task) refuses the change instead.
@@ -248,11 +261,11 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
           job = { jobId, machine };
           indexed?.job(jobId, machine);
           call.onJobStarted?.(jobId, machine);
+          run.onEvent(stream.jobStarted(jobId));
         },
         onEvent: (event) => {
-          if (event.type === 'step_start' && event.name) indexed?.step(event.name);
-          if (event.type === 'step_done') indexed?.stepDone(event);
-          run.onEvent(event);
+          indexRunEvent(indexed, event);
+          for (const out of stream.relay(event)) run.onEvent(out);
         },
       });
       // A change made after the last machine call (a settle step) is saved before the call answers.
@@ -261,7 +274,7 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
     });
     void dispatched.then(
       () => {
-        for (const step of opening) run.onEvent(step);
+        for (const step of opening) run.onEvent(stream.stamp(step));
       },
       () => undefined
     );

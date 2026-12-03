@@ -33,7 +33,7 @@ await vi.hoisted(async () => {
 
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import type { ExecuteResult, Executor } from '../../executor/types.js';
-import { createRunIndex, type RunIndex } from '../run-index.js';
+import { createRunIndex, type RunIndex, RunStream } from '../run-index.js';
 import {
   bootContainerExecutor,
   type ContainerExecutor,
@@ -237,10 +237,13 @@ describe('the run recorder inside the serve app', () => {
           step: () => undefined,
           stepDone: () => undefined,
           job: () => undefined,
+          observe: () => undefined,
+          stream: new RunStream(),
           end: () => Promise.resolve(),
         };
       },
       jobEvents: () => undefined,
+      stampPolled: (_jobId, entries) => [...entries],
       endJob: () => Promise.resolve(),
     };
     executor = await bootContainerExecutor(
@@ -273,9 +276,12 @@ describe('the run recorder inside the serve app', () => {
         step,
         stepDone,
         job: () => undefined,
+        observe: () => undefined,
+        stream: new RunStream(),
         end: () => Promise.resolve(),
       }),
       jobEvents: () => undefined,
+      stampPolled: (_jobId, entries) => [...entries],
       endJob: () => Promise.resolve(),
     };
     executor = await bootContainerExecutor(

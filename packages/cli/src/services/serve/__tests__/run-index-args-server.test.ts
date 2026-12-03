@@ -29,7 +29,7 @@ await vi.hoisted(async () => {
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
 });
 
-import { createRunIndex, type RunIndex } from '../run-index.js';
+import { createRunIndex, type RunIndex, RunStream } from '../run-index.js';
 import {
   bootContainerExecutor,
   type ContainerExecutor,
@@ -78,10 +78,13 @@ describe('the serve app passes request arguments to the run recorder', () => {
           step: () => undefined,
           stepDone: () => undefined,
           job: () => undefined,
+          observe: () => undefined,
+          stream: new RunStream(),
           end: () => Promise.resolve(),
         };
       },
       jobEvents: () => undefined,
+      stampPolled: (_jobId, entries) => [...entries],
       endJob: () => Promise.resolve(),
     };
     executor = await bootContainerExecutor(store, { execute: succeed }, { runIndex });

@@ -131,6 +131,7 @@ describe('job poll and cancel routes', () => {
         jobEvents: (jobId, events) => {
           indexed.push({ jobId, events: [...events] });
         },
+        stampPolled: (_jobId, entries) => [...entries],
         endJob: (jobId, outcome) => {
           ended.push({ jobId, ...outcome });
           return Promise.resolve();

@@ -62,7 +62,7 @@ import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './po
 import { conversationGenerationOf, conversationKeyReader, tailKeyReader } from './request-keys.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
 import { runConfig } from './run-config.js';
-import { type JobFollow, settledRunState } from './run-index.js';
+import { type JobFollow, settledRunState, streamOf } from './run-index.js';
 import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
 import { registerSessionRoutes } from './session-routes.js';
 import { currentRunConfig, sliceRecorderOf } from './sliced-config.js';
@@ -318,6 +318,8 @@ export function createServeApp(deps: ServeDeps): Hono {
       });
 
       const started = Date.now();
+      // Every event this request relays is stamped with a rising `seq` (run-index.ts RunStream).
+      const relay = streamOf(run);
       // The run opens with the legs before this executor and its own wait to dispatch.
       // The run index keeps them now; the stream carries them once the dispatch returns, so the job line still comes before any event.
       const opening = openingSteps(timing, 'executor_admit', started);
@@ -349,14 +351,22 @@ export function createServeApp(deps: ServeDeps): Hono {
               sinceLine: 0,
               ...(overlaps && overlaps.length > 0 ? { overlaps } : {}),
             });
+            // The job is the run's cancel path: the page may offer cancel from here on.
+            safeWrite({ kind: 'event', event: relay.jobStarted(jobId) });
           },
           onEvent: (event, line) => {
             if (event.type === 'step_start' && event.name) run?.step(event.name);
             if (event.type === 'step_done') run?.stepDone(event);
-            safeWrite({ kind: 'event', event, ...(line == null ? {} : { line }) });
+            else run?.observe(event);
+            const relayed = relay.relay(event);
+            // The spool line belongs to the renet event itself, the last of the relayed ones.
+            relayed.forEach((out, i) => {
+              const own = i === relayed.length - 1 && line != null;
+              safeWrite({ kind: 'event', event: out, ...(own ? { line } : {}) });
+            });
           },
         });
-        for (const step of opening) safeWrite({ kind: 'event', event: step });
+        for (const step of opening) safeWrite({ kind: 'event', event: relay.stamp(step) });
       } catch (error) {
         clearInterval(heartbeat);
         const message =
