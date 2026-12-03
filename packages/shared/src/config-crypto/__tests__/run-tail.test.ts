@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { randomBytes } from '../aes.js';
 import {
   isSealedRunArgs,
+  openRunArgs,
   openRunTail,
   RUN_ARGS_MAX_BYTES,
   RUN_ARGS_MAX_SEALED_CHARS,
@@ -58,6 +59,11 @@ describe('run tail sealing', () => {
   });
 });
 
+/** JSON bytes around a one-positional object's value, so a value of `RUN_ARGS_MAX_BYTES - nameOverhead()` characters makes the whole exactly the cap. */
+function nameOverhead(): number {
+  return new TextEncoder().encode(JSON.stringify({ v: 1, positionals: { name: '' } })).length;
+}
+
 /** Base64 of `bytes` zero bytes: the body of a value shaped like a seal of that many bytes. */
 function bodyOf(bytes: number): string {
   return Buffer.alloc(bytes).toString('base64');
@@ -66,11 +72,21 @@ function bodyOf(bytes: number): string {
 describe('isSealedRunArgs, the shape check the account server refuses plaintext with (review 0460a1b5.2)', () => {
   it('accepts a real seal, the smallest and the largest', async () => {
     expect(isSealedRunArgs(await sealRunArgs(cek, 'o', 'r', {}))).toBe(true);
-    const sealed = await sealRunArgs(cek, 'o', 'r', {
-      positionals: { name: 'x'.repeat(RUN_ARGS_MAX_BYTES - 40) },
-    });
+    // The largest object is one whose JSON is exactly RUN_ARGS_MAX_BYTES, so it is sealed whole and its seal is the longest form.
+    const largest = { positionals: { name: 'x'.repeat(RUN_ARGS_MAX_BYTES - nameOverhead()) } };
+    expect(new TextEncoder().encode(JSON.stringify({ v: 1, ...largest })).length).toBe(
+      RUN_ARGS_MAX_BYTES
+    );
+    const sealed = await sealRunArgs(cek, 'o', 'r', largest);
     expect(isSealedRunArgs(sealed)).toBe(true);
-    expect(sealed.length).toBeLessThanOrEqual(RUN_ARGS_MAX_SEALED_CHARS);
+    expect(sealed.length).toBe(RUN_ARGS_MAX_SEALED_CHARS);
+    expect(await openRunArgs(cek, 'o', 'r', sealed)).toEqual({ v: 1, ...largest });
+  });
+
+  it('seals an object one byte over the cap truncated, not whole (control)', async () => {
+    const over = { positionals: { name: 'x'.repeat(RUN_ARGS_MAX_BYTES - nameOverhead() + 1) } };
+    const sealed = await sealRunArgs(cek, 'o', 'r', over);
+    expect(await openRunArgs(cek, 'o', 'r', sealed)).toEqual({ v: 1, truncated: true });
   });
 
   it('refuses a value without the marker', async () => {
