@@ -253,7 +253,8 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix: ${{ fromJson(needs.read-regions.outputs.matrix) }}
-      fail-fast: false
+      # fail-fast true is what leaves the next region undeployed: with max-parallel 1 the later regions are still queued when one region goes red, and fail-fast cancels them. fail-fast false would start them anyway (review 1f784bda.1).
+      fail-fast: true
       # One region at a time, in regions.json order (PLAN-preprod-simulation D-order): a red preview or real-edge smoke in one region leaves the next region undeployed. No step rolls back.
       max-parallel: 1
     environment:

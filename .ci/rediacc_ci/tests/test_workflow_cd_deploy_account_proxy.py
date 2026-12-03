@@ -427,7 +427,8 @@ def preview_order_problems(stps: list[dict]) -> list[str]:
 def test_the_regions_deploy_one_at_a_time(account):
     strategy = account["jobs"]["deploy"]["strategy"]
     assert strategy["max-parallel"] == 1
-    assert strategy["fail-fast"] is False
+    # A red region must cancel the still-queued later regions; fail-fast false would start them (review 1f784bda.1).
+    assert strategy["fail-fast"] is True
 
 
 def test_the_preview_stage_the_account_deploy_the_smoke_and_the_proxy_run_in_order(deploy):
