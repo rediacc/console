@@ -5,8 +5,10 @@ The bash differentials and the older Rule T deltas of `cf_auth` live in `test_op
 
 from __future__ import annotations
 
+import ast
 import io
 import json
+import pathlib
 
 import pytest
 
@@ -207,3 +209,41 @@ def test_a_minted_token_is_still_deleted_by_self_destruct(monkeypatch: pytest.Mo
     cf_auth.self_destruct(auth)
     assert auth.destroyed
     assert ("DELETE", "%s/user/tokens/TID" % cf_auth.CF_API_BASE) in calls
+
+
+# PLAN-cf-token-hardening B6: these two ops modules mint their own narrow token; an unscoped `cf_auth.resolve` in them fails.
+SCOPED_ONLY_MODULES = ("r2_lifecycle", "backup_d1")
+
+
+def _auth_uses(source: str) -> tuple[list[int], list[object]]:
+    """Line numbers of unscoped `cf_auth.resolve(...)` calls, and the first argument of each `cf_auth.resolve_scoped(...)` call."""
+    unscoped: list[int] = []
+    purposes: list[object] = []
+    for node in ast.walk(ast.parse(source)):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+            continue
+        base = node.func.value
+        if not (isinstance(base, ast.Name) and base.id == "cf_auth"):
+            continue
+        if node.func.attr == "resolve":
+            unscoped.append(node.lineno)
+        elif node.func.attr == "resolve_scoped":
+            first = node.args[0] if node.args else None
+            purposes.append(first.value if isinstance(first, ast.Constant) else None)
+    return unscoped, purposes
+
+
+def test_the_scoped_only_gate_fails_on_a_planted_unscoped_resolve() -> None:
+    planted = "from rediacc_ci.ops import cf_auth\nauth = cf_auth.resolve(ACCOUNT_ID)\n"
+    assert _auth_uses(planted) == ([2], [])
+    clean = 'auth = cf_auth.resolve_scoped("r2-lifecycle", ACCOUNT_ID)\n'
+    assert _auth_uses(clean) == ([], ["r2-lifecycle"])
+
+
+@pytest.mark.parametrize("module", SCOPED_ONLY_MODULES)
+def test_scoped_only_modules_never_use_the_unscoped_resolver(module: str) -> None:
+    source = (pathlib.Path(cf_auth.__file__).parent / (module + ".py")).read_text()
+    unscoped, purposes = _auth_uses(source)
+    assert unscoped == [], "%s.py calls cf_auth.resolve at line(s) %s" % (module, unscoped)
+    assert purposes, "%s.py never calls cf_auth.resolve_scoped" % module
+    assert all(p in cf_auth.SCOPED_GROUPS for p in purposes), purposes

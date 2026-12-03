@@ -2,7 +2,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.backup_d1 [--dry-run] [--self-destruct] [shared|bench|production|edge]
 
-Writes `.backups/shared/account-<region>-<UTC stamp>.sql` (the default: the one shared database of each region), `.backups/bench/account-bench-<UTC stamp>.sql` (`bench`), and, for archiving the databases the rename retired before they are deleted, `.backups/production/account-db-<region>-<UTC stamp>.sql` (`production`) and `.backups/edge/edge-account-db-<region>-<UTC stamp>.sql` (`edge`), one `wrangler d1 export --remote` per region. One timestamp covers the whole run so a regional set groups as a unit. Auth is `cf_auth` (a ready `CF_MANAGEMENT_TOKEN`, or the Global API Key pair from which a scoped token is minted).
+Writes `.backups/shared/account-<region>-<UTC stamp>.sql` (the default: the one shared database of each region), `.backups/bench/account-bench-<UTC stamp>.sql` (`bench`), and, for archiving the databases the rename retired before they are deleted, `.backups/production/account-db-<region>-<UTC stamp>.sql` (`production`) and `.backups/edge/edge-account-db-<region>-<UTC stamp>.sql` (`edge`), one `wrangler d1 export --remote` per region. One timestamp covers the whole run so a regional set groups as a unit. Auth is `cf_auth.resolve_scoped("backup-d1")` (a supplied `CF_JOB_TOKEN` or `CF_MANAGEMENT_TOKEN`, or a token minted from the Global API Key pair carrying D1 Write only).
 
 RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in `tests/test_ops_backup_d1.py` that fails on the bash behaviour).
 
@@ -136,7 +136,7 @@ def main(argv: list[str]) -> int:
         return 1
 
     try:
-        auth = cf_auth.resolve(ACCOUNT_ID)
+        auth = cf_auth.resolve_scoped("backup-d1", ACCOUNT_ID)
     except cf_auth.CfAuthError as exc:
         log.error(str(exc))
         return 1

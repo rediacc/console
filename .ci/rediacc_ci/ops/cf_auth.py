@@ -83,6 +83,8 @@ SCOPED_GROUPS = {
     "cf-notifications": ("Notifications Write",),
     # T3: `wrangler r2 bucket lifecycle add|list`.
     "r2-lifecycle": ("Workers R2 Storage Write",),
+    # `backup_d1`: `wrangler d1 export --remote` of the account databases.
+    "backup-d1": ("D1 Write",),
     # T4: POST .../workers/observability/telemetry/query names Workers Observability Write.
     "observability-volume": ("Workers Observability Write",),
     # T6: the GraphQL Analytics datasets (R2, D1, Workers invocations) take Account Analytics Read; the telemetry query fallback takes Workers Observability Write.
