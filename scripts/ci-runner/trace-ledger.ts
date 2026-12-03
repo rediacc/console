@@ -1837,13 +1837,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 4.2,
   },
   'check:ci-mcp-docs-parity': {
-    tracedAt: '2026-11-28T13:49Z',
-    tree: '25ee2d233cd9fe0928e390ad05bc739e09800a89',
+    tracedAt: '2026-12-03T11:02Z',
+    tree: 'f6aa6c795a740b01983b2e3dd5b1670f6b616fef',
     verdict: 'paths',
     reads: 25,
-    listed: 4,
-    coveragePct: 0.2,
-    seconds: 0.7,
+    listed: 16,
+    coveragePct: 0.1,
+    seconds: 3.5,
   },
   'check:ci-mcp-logging-guard': {
     tracedAt: '2026-11-28T13:49Z',
