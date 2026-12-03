@@ -179,3 +179,41 @@ describe('migratePlacement family flag', () => {
     expect(setRepositoryPlacement).toHaveBeenCalledWith('web', { machine: 'm2' });
   });
 });
+
+describe('migrateJobSteps plan (review bde64817.1)', () => {
+  const ctx = {
+    name: 'web',
+    repoKey: 'web',
+    from: 'm1',
+    to: 'm2',
+    options: {},
+    sourceDatastore: undefined,
+  };
+
+  async function plan(member: { finalMember: boolean } | undefined) {
+    const { migrateJobSteps } = await import('../../../commands/repo-migrate.js');
+    return migrateJobSteps(ctx, member);
+  }
+
+  it('plans the placement step for a non-final family member, carrying finalMember false', async () => {
+    const steps = await plan({ finalMember: false });
+    expect(steps.map((s) => s.name)).toEqual(['migratePlacement', 'reportMigrateResult']);
+    expect(steps[0]?.params).toMatchObject({ repo: 'web', machine: 'm2', finalMember: false });
+  });
+
+  it('plans the placement step for the final member, carrying finalMember true', async () => {
+    const steps = await plan({ finalMember: true });
+    expect(steps.map((s) => s.name)).toEqual(['migratePlacement', 'reportMigrateResult']);
+    expect(steps[0]?.params).toMatchObject({ finalMember: true });
+  });
+
+  it('plans a lone repo with no finalMember flag and the complete step last', async () => {
+    const steps = await plan(undefined);
+    expect(steps.map((s) => s.name)).toEqual([
+      'migratePlacement',
+      'reportMigrateResult',
+      'migrateComplete',
+    ]);
+    expect(steps[0]?.params).not.toHaveProperty('finalMember');
+  });
+});

@@ -710,7 +710,7 @@ async function runMigrateJob(
  * family member gets the report and the placement step, which flips only for the final member (`finalMember`): the family is
  * single-valued, so the flip happens once, and the starts and source deletes follow in the loop.
  */
-function migrateJobSteps(
+export function migrateJobSteps(
   ctx: {
     name: string;
     repoKey: string;
