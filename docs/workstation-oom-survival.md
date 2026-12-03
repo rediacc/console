@@ -265,6 +265,30 @@ Cleanup still happens. `systemd-tmpfiles` deletes `/tmp` entries older than 10 d
 
 Until the reboot, the tmpfs keeps its contents. Deleting stale directories nothing is using frees RAM at once; check first that no process still holds a directory open (`lsof +D <dir>`).
 
+### 11. Compressed swap, a larger swap, earlier reclaim and a live systemd-oomd
+
+After the 2026-12-03 reboot swap climbed back to 7.2 of 8 GB at about 2% memory pressure, mostly cold VM pages, and about 28,000 allocation stalls appeared in 85 minutes of builds. Four changes went in on nuc12dcmi9:
+
+1. **zswap with zstd.** Pages are compressed in RAM first and only the coldest are written to the swap file. It is set at runtime and persisted with `w-` lines in `/etc/tmpfiles.d/zswap.conf`, not on the kernel command line: `CONFIG_CRYPTO_ZSTD=m`, so at early boot zstd may not be loaded yet and zswap would silently fall back to lzo.
+
+   ```
+   w- /sys/module/zswap/parameters/enabled - - - - Y
+   w- /sys/module/zswap/parameters/compressor - - - - zstd
+   w- /sys/module/zswap/parameters/max_pool_percent - - - - 25
+   w- /sys/module/zswap/parameters/shrinker_enabled - - - - Y
+   ```
+
+   Check with `grep -r . /sys/module/zswap/parameters/`. zswap was chosen over zram because the swap holds cold VM pages: zram would keep them in RAM, while zswap writes them back to disk.
+2. **Swap grown from 8 to 32 GB.** A second file, `/swap2.img` (24 GB, mode 600, `mkswap`, `swapon`, a line in `/etc/fstab`); `/swap.img` (8 GB) is unchanged.
+3. **Earlier reclaim.** `vm.watermark_scale_factor=50` (was 10) in `/etc/sysctl.d/90-vm-watermark.conf`, so kswapd wakes before a build burst reaches direct reclaim.
+4. **systemd-oomd monitoring again.** `oomctl` listed nothing because a daemon-reload was pending; after `systemctl daemon-reload` it watches `user@1000.service` (`ManagedOOMMemoryPressure=kill`, 50% for 20 s). In the boot before, systemd-oomd, not the kernel, killed Firefox, VS Code, Chromium and the Claude desktop app. After any change to the drop-ins of sections 2, 6 and 8, run `systemctl --user daemon-reload` and check `oomctl` again.
+
+Deliberately unchanged: swappiness stays 60 (lower would evict the page cache the builds read and would not prevent an OOM); no `ManagedOOMSwap=kill` anywhere (with swap this full it would kill a VM at once); the `machine.slice` caps of section 5 and the QEMU `oom_score_adj` of section 7 stay as they are.
+
+### 12. Builds under a memory cap, and VMs that return free memory
+
+Two code changes follow from the same incident. Heavy build and test entry points run in a user scope with memory limits and capped worker counts, so a runaway build is stopped inside its own scope instead of triggering a global OOM that takes a VM or the editor. The fleet's domain XML carries `<memballoon model='virtio' freePageReporting='on'>`, so a guest hands free pages back to the host; it takes effect only after a full power-off and start of each VM (a guest reboot is not enough), and only free blocks of about 2 MB are returned.
+
 ## What this does and doesn't guarantee
 
 - When memory really runs out, something still gets killed. These settings choose what: browser tabs, IDE renderers and VMs go before tmux, GNOME Shell and agents.
