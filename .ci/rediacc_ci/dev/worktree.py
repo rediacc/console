@@ -44,7 +44,13 @@ import time
 from pathlib import Path
 
 from rediacc_ci import log, paths
-from rediacc_ci.dev import landing, landing_promote, worktree_lease
+from rediacc_ci.dev import (
+    landing,
+    landing_promote,
+    worktree_commit,
+    worktree_lease,
+    worktree_refresh,
+)
 
 BASE_BRANCH = "main"
 TMUX_PREFIX = "console"
@@ -111,6 +117,8 @@ SUBCOMMAND_HELP = {
     "lease": worktree_lease.LEASE_HELP,
     "pin": worktree_lease.PIN_HELP,
     "land": worktree_lease.LAND_HELP,
+    "refresh": worktree_refresh.REFRESH_HELP,
+    "commit": worktree_commit.COMMIT_HELP,
     "landing": landing.LANDING_HELP + "\n" + landing_promote.PROMOTE_HELP,
     "leases": worktree_lease.LEASES_HELP,
     "gc": worktree_lease.GC_HELP,
@@ -131,6 +139,8 @@ Commands:
   prune             Cleanup of worktrees with merged PRs
   lease [options]   Make one detached tree for a writer under .claude/worktrees
   pin               Move this lease tree's pin to its HEAD (the post-commit hook runs it)
+  commit --msg <file> -- <paths>  In a lease: add and commit exactly those paths, hooks in force
+  refresh <id>      Move a lease onto the live tip (rebasing its commits); run in the main checkout
   land <id>         Print the commands that land a lease's commits, submodules first; --run executes them
   landing [--promote]  Make or reuse the landing tree; --promote moves the development branch in
   leases [--json]   List every lease with owner, base, dirty count and unlanded commits (read-only)
@@ -903,6 +913,8 @@ COMMANDS = {
     "lease": worktree_lease.cmd_lease,
     "pin": worktree_lease.cmd_pin,
     "land": worktree_lease.cmd_land,
+    "refresh": worktree_refresh.cmd_refresh,
+    "commit": worktree_commit.cmd_commit,
     "landing": landing.cmd_landing,
     "leases": worktree_lease.cmd_leases,
     "gc": worktree_lease.cmd_gc,

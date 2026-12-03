@@ -1,0 +1,110 @@
+"""`./run.sh worktree commit --msg <file> -- <paths>` in throwaway repositories (PLAN-landing-all WC1)."""
+
+from __future__ import annotations
+
+import os
+import pathlib
+import subprocess
+import sys
+
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.dev import worktree_lease as lease
+from rediacc_ci.dev import worktree_spike as spike
+from rediacc_ci.tests.test_dev_worktree_lease import (
+    TRAILERS,
+    _hermetic,
+    age_record,
+    make_repo,
+    real_hooks,
+)
+
+
+@pytest.fixture(scope="module", autouse=True)
+def hermetic_git(tmp_path_factory):
+    patch = pytest.MonkeyPatch()
+    _hermetic(patch, tmp_path_factory)
+    yield
+    patch.undo()
+
+
+@pytest.fixture
+def leased(tmp_path, monkeypatch):
+    monkeypatch.setattr(lease, "_run_seed", lambda *_args: None)
+    monkeypatch.setattr(lease, "_verify", lambda *_args: None)
+    repo = make_repo(tmp_path.resolve())
+    tree = pathlib.Path(lease.make_lease(repo.root, name="w"))
+    age_record(repo.root, "w")
+    real_hooks(repo)
+    return repo, tree
+
+
+def run_commit(cwd, *args):
+    return subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.dev.worktree", "commit", *args],
+        cwd=str(cwd),
+        env={**os.environ, "PYTHONPATH": str(paths.CI_DIR)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def message(tmp_path, body):
+    path = tmp_path / "msg.txt"
+    path.write_text(body, encoding="utf-8")
+    return str(path)
+
+
+def test_commit_in_a_lease_commits_exactly_the_named_paths(leased, tmp_path):
+    _repo, tree = leased
+    spike.write(tree / "a.txt", "a\n")
+    spike.write(tree / "b.txt", "b\n")
+    msg = message(tmp_path, "feat: a\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg, "--", "a.txt")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "show", "--name-only", "--format=", "HEAD") == "a.txt"
+    assert spike.must(tree, "status", "--porcelain") == "?? b.txt"
+
+
+def test_commit_keeps_every_commit_hook_so_a_missing_plan_box_is_refused(leased, tmp_path):
+    _repo, tree = leased
+    spike.write(tree / "a.txt", "a\n")
+    before = spike.must(tree, "rev-parse", "HEAD")
+    msg = message(tmp_path, "feat: a\n\nPR-TASK: 1f877343\n")
+    result = run_commit(tree, "--msg", msg, "--", "a.txt")
+    assert result.returncode != 0
+    assert "Plan-Box" in result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == before
+
+
+def test_commit_outside_a_lease_refuses_and_writes_nothing(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    spike.write(repo.root / "a.txt", "a\n")
+    before = spike.must(repo.root, "rev-parse", "HEAD")
+    msg = message(tmp_path, "feat: a\n\n%s" % TRAILERS)
+    result = run_commit(repo.root, "--msg", msg, "--", "a.txt")
+    assert result.returncode == 1
+    assert "no lease tree" in result.stderr
+    assert spike.must(repo.root, "rev-parse", "HEAD") == before
+    assert spike.must(repo.root, "status", "--porcelain") == "?? a.txt"
+
+
+def test_commit_with_no_paths_refuses_and_stages_nothing(leased, tmp_path):
+    _repo, tree = leased
+    spike.write(tree / "a.txt", "a\n")
+    msg = message(tmp_path, "feat: a\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg)
+    assert result.returncode == 1
+    assert "paths" in result.stderr
+    assert spike.must(tree, "status", "--porcelain") == "?? a.txt"
+
+
+def test_commit_with_a_missing_message_file_refuses_and_stages_nothing(leased, tmp_path):
+    _repo, tree = leased
+    spike.write(tree / "a.txt", "a\n")
+    result = run_commit(tree, "--msg", str(tmp_path / "absent.txt"), "--", "a.txt")
+    assert result.returncode == 1
+    assert "does not exist" in result.stderr
+    assert spike.must(tree, "status", "--porcelain") == "?? a.txt"
