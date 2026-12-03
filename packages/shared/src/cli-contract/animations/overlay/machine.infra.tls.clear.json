@@ -21,7 +21,7 @@
     "succeeded": {
       "badgeKey": "console.animations.cmd.machine-infra-tls-clear.badge.cleared",
       "summaryKey": "console.animations.cmd.machine-infra-tls-clear.end.succeeded",
-      "next": "machine infra tls pull {machine}"
+      "next": "machine infra show {machine}"
     },
     "failed": {
       "summaryKey": "console.animations.cmd.machine-infra-tls-clear.end.failed",

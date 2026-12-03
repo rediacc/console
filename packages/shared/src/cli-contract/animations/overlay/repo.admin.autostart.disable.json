@@ -49,7 +49,7 @@
     "succeeded": {
       "badgeKey": "console.animations.cmd.repo-admin-autostart-disable.badge.disabled",
       "summaryKey": "console.animations.cmd.repo-admin-autostart-disable.end.succeeded",
-      "next": "repo admin autostart list -m {machine}"
+      "next": "repo list -m {machine}"
     },
     "failed": {
       "summaryKey": "console.animations.cmd.repo-admin-autostart-disable.end.failed",

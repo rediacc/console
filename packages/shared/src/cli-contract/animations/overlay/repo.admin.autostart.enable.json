@@ -53,12 +53,12 @@
     "succeeded": {
       "badgeKey": "console.animations.cmd.repo-admin-autostart-enable.badge.enabled",
       "summaryKey": "console.animations.cmd.repo-admin-autostart-enable.end.succeeded",
-      "next": "repo admin autostart list -m {machine}"
+      "next": "repo list -m {machine}"
     },
     "failed": {
       "summaryKey": "console.animations.cmd.repo-admin-autostart-enable.end.failed",
       "leftBehind": "backend-check",
-      "cleanup": "repo admin autostart disable {repository}"
+      "cleanup": "repo status {repository}"
     },
     "cancelled": null
   },
