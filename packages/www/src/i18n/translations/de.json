@@ -2279,7 +2279,8 @@
           "captcha": "Bitte zuerst die Sicherheitsprüfung abschließen.",
           "company": "Unternehmen",
           "consentEmail": "Schicken Sie mir dieses Angebot per E-Mail",
-          "consentPartner": "Diese Anfrage an einen zertifizierten Partner in meiner Region weitergeben. Der Partner ist eigenständig Verantwortlicher und meldet sich bei mir.",
+          "consentPartner": "Diese Anfrage an einen zertifizierten Partner in meiner Region weitergeben, der mit meinem Angebot genannt wird. Der Partner erhält den Namen meines Unternehmens und meine E-Mail-Domain, als eigenständig Verantwortlicher.",
+          "consentContact": "Meinen Namen und meine E-Mail-Adresse außerdem an diesen Partner weitergeben, damit er mich zu diesem Angebot kontaktieren kann.",
           "description": "Das Angebot ist unverbindlich, in USD ohne MwSt. und hält seinen Preis 30 Tage. Zertifizierte Partner legen ihre Preise selbst fest und bieten teils günstigere an.",
           "direct": "Direkt zum Listenpreis kaufen",
           "download": "Angebot als PDF herunterladen",
@@ -2623,7 +2624,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 2. Januar 2027",
+        "effectiveDate": "Gültig ab: 3. Januar 2027",
         "title": "Unser Datenschutzversprechen"
       },
       "meta": {
@@ -2655,7 +2656,8 @@
             "Plausible-Analysedaten sind aggregiert und enthalten keine personenbezogenen Daten, daher gelten Datenspeicherungsrichtlinien nicht für diese Daten.",
             "Produkttelemetriedaten werden als Roh-Traces bis zu 90 Tage zu Debugging-Zwecken aufbewahrt. Aggregierte Telemetriemetriken werden bis zu 12 Monate aufbewahrt und dann gelöscht. Einzelheiten finden Sie in unserer <a href=\"telemetry-policy\">Telemetrie-Richtlinie</a>.",
             "Nachweise über die Annahme eines Kontos werden für die Dauer des Kontos plus drei (3) Jahre aufbewahrt; das ist die allgemeine Verjährungsfrist für vertragliche Ansprüche nach estnischem Recht. Nachweise über die Annahme einer Free-Lizenz werden drei (3) Jahre ab der Annahme aufbewahrt. Danach werden beide automatisch gelöscht.",
-            "Verschlüsselte Hashes von IP-Adressen, die zu eingelösten Aktionscodes gespeichert sind, werden 12 Monate nach dem Ende der Aktion gelöscht."
+            "Verschlüsselte Hashes von IP-Adressen, die zu eingelösten Aktionscodes gespeichert sind, werden 12 Monate nach dem Ende der Aktion gelöscht.",
+            "Preisangebote werden samt den dazu gespeicherten Kontaktdaten und dem Einwilligungsnachweis 180 Tage nach dem Angebot gelöscht. Ein für einen Partner eröffneter registrierter Deal bleibt als Nachweis dieses Deals in unseren Partnerunterlagen; auf Anfrage löschen wir die darin enthaltenen Kontaktdaten."
           ],
           "id": "data-retention",
           "title": "5. Datenspeicherung"
@@ -2677,7 +2679,8 @@
             "<strong>Plausible Analytics</strong> für cookielose, anonymisierte Webanalytik",
             "<strong>Telemetrieverarbeitung</strong> für anonymisierte Produktnutzungsdaten, die zur Aggregation und Analyse an unseren eigenen Telemetrie-Endpunkt in der Europäischen Union gesendet werden. Der Endpunkt läuft auf virtuellen Servern von Hostinger, das die Daten als unser Auftragsverarbeiter für uns hostet, aufgeführt in unserer <a href=\"data-processing-agreement\">Datenverarbeitungsvereinbarung</a>, und sie nicht für eigene Zwecke nutzt. Wir verkaufen keine Telemetriedaten und geben sie an niemanden sonst weiter (siehe unsere <a href=\"telemetry-policy\">Telemetrie-Richtlinie</a>)",
             "<strong>Strafverfolgungsbehörden</strong>, wenn gesetzlich vorgeschrieben",
-            "<strong>Der von Ihnen verbundene Modellanbieter</strong>, auf Ihre Anweisung, wenn Sie einen KI-Agenten über Remote-MCP nutzen: Die an den Agenten zurückgegebene Tool-Ausgabe geht an diesen Anbieter, der sie im Rahmen Ihrer eigenen Vereinbarung mit ihm verarbeitet. Dieser Anbieter ist weder unser Auftragsverarbeiter noch Unterauftragsverarbeiter, da Rediacc ihn weder auswählt noch anweist. Manche Konnektoren, etwa der MCP-Konnektor der Claude API, kommen für Zero Data Retention nicht in Frage"
+            "<strong>Der von Ihnen verbundene Modellanbieter</strong>, auf Ihre Anweisung, wenn Sie einen KI-Agenten über Remote-MCP nutzen: Die an den Agenten zurückgegebene Tool-Ausgabe geht an diesen Anbieter, der sie im Rahmen Ihrer eigenen Vereinbarung mit ihm verarbeitet. Dieser Anbieter ist weder unser Auftragsverarbeiter noch Unterauftragsverarbeiter, da Rediacc ihn weder auswählt noch anweist. Manche Konnektoren, etwa der MCP-Konnektor der Claude API, kommen für Zero Data Retention nicht in Frage",
+            "<strong>Ein zertifizierter Rediacc-Partner</strong>, nur wenn Sie bei einem Preisangebot ein Partnerangebot anfordern: Der Partner erhält den Namen Ihres Unternehmens und Ihre E-Mail-Domain, Ihren Namen und Ihre E-Mail-Adresse nur mit Ihrer gesonderten Kontakt-Einwilligung (siehe Abschnitt 2.9)"
           ],
           "title": "4. Datenweitergabe und Dritte"
         },
@@ -2691,6 +2694,7 @@
             "Versand dienstbezogener Mitteilungen",
             "Analyse der Website-Nutzung durch aggregierte, anonyme Statistiken",
             "Zur Diagnose von Fehlern, Verbesserung der Produktleistung und Steuerung der Produktentwicklung durch anonymisierte Nutzungstelemetrie (siehe unsere <a href=\"telemetry-policy\">Telemetrie-Richtlinie</a>)",
+            "Erstellung eines von Ihnen angeforderten Preisangebots, Versand per E-Mail und, mit Ihrer Einwilligung, Weitergabe der Anfrage an einen zertifizierten Partner",
             "Einhaltung gesetzlicher Verpflichtungen und Durchsetzung unserer Nutzungsbedingungen"
           ],
           "title": "3. Verwendung Ihrer Daten"
@@ -2704,7 +2708,7 @@
             "accountData": {
               "content": [
                 "Bei der Erstellung eines Rediacc-Kontos erheben wir Ihren Namen, Ihre E-Mail-Adresse, den Organisationsnamen und Rechnungsinformationen.",
-                "Zum Konto speichern wir außerdem, wann es sich erstmals angemeldet hat, und, sofern die Registrierung über einen Link mit entsprechenden Angaben begann, Quelle, Medium und Namen der Kampagne dieses Links (die Parameter <code>utm_source</code>, <code>utm_medium</code> und <code>utm_campaign</code>). Wir verwenden sie ausschließlich als Zählwerte, um zu sehen, wie viele Registrierungen ihre E-Mail-Adresse bestätigen und die Plattform nutzen und welche Kampagnen sie bringen; sie werden mit dem Konto gespeichert und zusammen mit ihm gelöscht."
+                "Zum Konto speichern wir außerdem, wann es sich erstmals angemeldet hat, und, sofern die Registrierung über einen Link mit entsprechenden Angaben begann, Quelle, Medium und Namen der Kampagne dieses Links (die Parameter <code>utm_source</code>, <code>utm_medium</code> und <code>utm_campaign</code>). Wir verwenden sie ausschließlich, um aggregiert zu zählen, wie viele Registrierungen ihre E-Mail-Adresse bestätigen und die Plattform nutzen und welche Kampagnen sie bringen. Sie werden als Teil der Kontodaten gespeichert und zu dem Zeitpunkt, den Abschnitt 5 für Kontodaten nennt, zusammen mit ihnen gelöscht."
               ],
               "title": "2.2 Kontodaten"
             },
@@ -2738,6 +2742,14 @@
               "title": "2.8 Einlösung von Aktionscodes",
               "content": [
                 "Löst ein Konto einen Aktionscode ein, speichern wir zur Einlösung einen verschlüsselten Hash der anfragenden IP-Adresse (die vollständige IPv4-Adresse oder das /64-Präfix einer IPv6-Adresse), niemals die Adresse selbst, und nutzen ihn nur, um zu begrenzen, wie viele Einlösungen einer Aktion von einer Netzwerkadresse kommen. Der Hash wird 12 Monate nach dem Ende der Aktion gelöscht. Rechtsgrundlage ist unser berechtigtes Interesse an der Verhinderung von Betrug (Art. 6 Abs. 1 lit. f DSGVO)."
+              ]
+            },
+            "pricingQuotes": {
+              "title": "2.9 Preisangebote und Partnerangebote",
+              "content": [
+                "Wenn Sie über unseren Preisrechner ein Angebot anfordern, speichern wir die Eingaben des Rechners und das Angebot. Ihre E-Mail-Adresse, Ihr Name, Ihr Unternehmen und Ihr Land werden nur dann dazu gespeichert, wenn Sie ein Einwilligungsfeld ankreuzen: um Ihnen das Angebot per E-Mail zu senden oder um die Anfrage an einen Partner weiterzugeben.",
+                "Mit der Partner-Einwilligung geben wir die Anfrage an einen zertifizierten Rediacc-Partner weiter, der Ihr Land betreut und Ihnen mit dem Angebot genannt wird, indem wir für diesen Partner einen registrierten Deal eröffnen. Der Partner erhält den Namen Ihres Unternehmens und die Domain Ihrer E-Mail-Adresse. Nur wenn Sie zusätzlich die gesonderte Kontakt-Einwilligung ankreuzen, erhält der Partner auch Ihren Namen und Ihre E-Mail-Adresse, damit er Sie zum Angebot kontaktieren kann. Der Partner erhält diese Angaben als eigenständig Verantwortlicher und verarbeitet sie nach seiner eigenen Datenschutzerklärung.",
+                "Wir führen einen Nachweis über die Kontakt-Einwilligung: ob sie erteilt wurde, wann, sowie Version und Prüfsumme des angezeigten Einwilligungstextes. Rechtsgrundlage für den E-Mail-Versand des Angebots und für die Weitergabe Ihrer Angaben an den Partner ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie können sie jederzeit durch Kontaktaufnahme mit uns widerrufen; ein Widerruf macht eine bereits erfolgte Weitergabe nicht rückgängig."
               ]
             },
             "productTelemetry": {
@@ -10188,7 +10200,7 @@
                 "Eine <strong>„Berechtigte Organisation“</strong> ist eine Einzelperson, ein nicht kommerzielles Projekt, eine Bildungseinrichtung, ein Open-Source-Projekt oder eine Organisation, die keine Behörde ist und die zusammen mit ihren verbundenen Unternehmen weniger als fünfzig (50) Beschäftigte (Vollzeitäquivalente, einschließlich Auftragnehmern) sowie in den letzten zwölf (12) Monaten weniger als 500.000 USD an Umsatz zuzüglich eingeworbener externer Finanzierung hat.",
                 "Die Berechtigung wird im Kontoportal selbst erklärt. Professional wird mit dem Absenden der Erklärung sofort freigeschaltet und bleibt kostenlos, solange der Kunde eine Berechtigte Organisation ist. Die Erklärung wird alle zwölf (12) Monate erneuert und aktualisiert, sobald der Kunde nicht mehr berechtigt ist. Je Organisation und ihren verbundenen Unternehmen steht ein kostenloses Professional-Abonnement zur Verfügung. Läuft eine Erklärung ab oder wird sie widerrufen, kehrt das Konto zu Community zurück, und laufende Repositories arbeiten weiter.",
                 "Rediacc darf die Erklärung einer Organisation höchstens einmal innerhalb von zwölf (12) Monaten mit einer schriftlichen Frist von fünfzehn (15) Tagen prüfen und dazu angemessene Nachweise anfordern. Die Organisation kann Stellung nehmen, bevor Rediacc ein Ergebnis festhält. Dieser Abschnitt verlagert keine Beweislast, die das Gesetz Rediacc auferlegt, auf den Kunden.",
-                "Ergibt eine Prüfung, dass eine Organisation keine Berechtigte Organisation war, darf Rediacc das kostenlose Professional-Abonnement widerrufen und den Listenpreis von Professional für den Zeitraum in Rechnung stellen, in dem die Organisation nicht berechtigt war, höchstens für die vierundzwanzig (24) Monate vor der Prüfungsankündigung, zuzüglich Zinsen in gesetzlicher Höhe. Prüfung und Nachberechnung gelten nur für Organisationen und niemals für Verbraucher."
+                "Ergibt eine Prüfung, dass eine Organisation keine Berechtigte Organisation war, darf Rediacc das kostenlose Professional-Abonnement widerrufen und den Listenpreis von Professional für den Zeitraum in Rechnung stellen, in dem die Organisation nicht berechtigt war, höchstens für die vierundzwanzig (24) Monate vor der Prüfungsankündigung, zuzüglich Zinsen in gesetzlicher Höhe. Prüfung und Nachberechnung gelten nur für Organisationen und niemals für Verbraucher. Eine Person, die das kostenlose Professional-Abonnement zu Zwecken außerhalb ihrer gewerblichen, geschäftlichen oder beruflichen Tätigkeit hält, ist Verbraucher, und diese Prüfungen und Nachberechnungen finden auf sie niemals Anwendung."
               ]
             }
           }

@@ -852,15 +852,15 @@
         "set": {
           "descriptionShort": "Konfigurationswert an einem JSON-Pointer schreiben",
           "description": "Konfigurationswert an einem JSON-Pointer schreiben. Sensible Pfade erfordern --current (Wissensnachweis).",
-          "optionCurrent": "Aktueller Klartextwert, erforderlich für Änderungen sensibler Pfade (Wissensnachweis)",
-          "optionNew": "Neuer Wert (als JSON interpretiert, falls er mit {, [, \", true, false, null oder einer Zahl beginnt)",
+          "optionCurrent": "Aktueller Klartextwert, erforderlich für Änderungen sensibler Pfade (Wissensnachweis). Mit `-` wird er von stdin gelesen.",
+          "optionNew": "Neuer Wert (als JSON interpretiert, falls er mit {, [, \", true, false, null oder einer Zahl beginnt). Mit `-` wird er von stdin gelesen.",
           "optionPointer": "JSON-Pointer zum Feld (z. B. /credentials/cfDnsApiToken)",
           "success": "{{pointer}} gesetzt"
         },
         "unset": {
           "descriptionShort": "Konfigurationswert an einem JSON-Pointer löschen",
           "description": "Konfigurationswert an einem JSON-Pointer löschen. Sensible Pfade erfordern --current.",
-          "optionCurrent": "Aktueller Klartextwert, erforderlich für Löschungen sensibler Pfade",
+          "optionCurrent": "Aktueller Klartextwert, erforderlich für Löschungen sensibler Pfade. Mit `-` wird er von stdin gelesen.",
           "optionPointer": "JSON-Pointer zum Feld (z. B. /credentials/cfDnsApiToken)",
           "success": "{{pointer}} entfernt"
         }
@@ -2436,7 +2436,7 @@
         "starting": "\"{{repository}}\" wird auf {{size}} auf \"{{machine}}\" skaliert..."
       },
       "secret": {
-        "currentOption": "Vorheriger Klartextwert (passwd-artige Vorbedingung). Erforderlich zum Überschreiben/Löschen; schließt sich mit --rotate-secret gegenseitig aus.",
+        "currentOption": "Vorheriger Klartextwert (passwd-artige Vorbedingung). Erforderlich zum Überschreiben/Löschen; schließt sich mit --rotate-secret gegenseitig aus. Mit `-` wird er von stdin gelesen.",
         "description": "Pro-Repo-Geheimnisse verwalten, die bei der Bereitstellung injiziert werden. Nur schreibend: get liefert nur den Digest (nie den Klartext), set/unset erfordern eine Digest-Übereinstimmung über --current oder --rotate-secret. Zwei Zustellungsmodi: env (REDIACC_SECRET_<KEY>) und file (tmpfs unter /var/run/rediacc/net-<networkId>/secrets/<KEY> über compose `secrets:`). Geheimnisse gelangen nie in das verschlüsselte LUKS-Image; Forks erben keine.",
         "descriptionShort": "Per-Repo-Bereitstellungsgeheimnisse verwalten (env / file)",
         "get": {
@@ -3613,11 +3613,17 @@
         "prereqRetry": "Danach erneut ausführen: {{cmd}}",
         "attachEntry": "{{id}} (v{{version}}, geändert {{modified}})",
         "attachNew": "Neuen Eintrag aus dieser lokalen Config anlegen",
+        "existsForTeamPrompt": "Dieses Team besitzt bereits die Konfiguration {{id}}, und die Organisation erlaubt nur eine Konfiguration pro Team. Mit ihr verknüpfen?",
+        "existsForTeamDeclined": "Aktivierung abgebrochen: Dieses Team besitzt bereits die Konfiguration {{id}}, und die Organisation erlaubt nur eine Konfiguration pro Team. Es wurde nichts geändert. Starten Sie erneut mit --config-id {{id}}, um sich mit ihr zu verknüpfen.",
+        "existsForTeamHeadless": "Dieses Team besitzt bereits die Konfiguration {{id}}, und die Organisation erlaubt nur eine Konfiguration pro Team. Es wurde nichts geändert. Starten Sie erneut mit --config-id {{id}}, um sich mit ihr zu verknüpfen, oder bitten Sie einen Inhaber oder Admin, mehrere Konfigurationen pro Team zu erlauben.",
+        "nameTaken": "Eine andere Konfiguration dieses Teams heißt bereits „{{name}}“ (Konfiguration {{id}}). Es wurde nichts geändert. Starten Sie erneut mit --config-id {{id}}, um sich mit ihr zu verknüpfen, oder wählen Sie einen anderen --name.",
+        "nameInvalid": "„{{name}}“ ist kein brauchbarer Konfigurationsname. Ein Name hat 1 bis 64 Zeichen.",
         "attachPrompt": "Dieser Speicher enthält bereits Configs. An eine anhängen oder einen neuen Eintrag anlegen?",
         "configIdNotFound": "Config {{id}} ist für Sie in diesem Speicher nicht sichtbar. Verfügbar: {{available}}",
         "listFailedRefused": "Die Configs des Speichers konnten nicht aufgelistet werden ({{error}}). Es wurde nichts geändert: Würde jetzt aktiviert, könnte ein doppelter Eintrag entstehen. Versuche es erneut oder gib --config-id <id> an, um an eine bestimmte Config anzuhängen.",
         "optionApiUrl": "Account-Server-URL",
         "optionConfigId": "An diese bestehende Config des Speichers anhängen, statt einen neuen Eintrag anzulegen",
+        "optionName": "Name, unter dem die Konfiguration im Speicher registriert wird (Standard: der Name der lokalen Konfiguration)",
         "optionForce": "Abweichenden lokalen Inhalt ohne Bestätigung durch die Serverkopie ersetzen",
         "optionReseal": "Die Kopie dieses Geräts ohne Rückfrage neu versiegeln und über einen älteren Umschlag auf dem Server schreiben",
         "overwriteAborted": "Aktivierung abgebrochen: Die lokale Konfiguration \"{{config}}\" enthält Inhalte, die von der Serverkopie abweichen. Führen Sie den Befehl mit --force erneut aus, um sie zu ersetzen, oder bestätigen Sie in einem interaktiven Terminal.",
@@ -3725,6 +3731,7 @@
         "warning": "Dies rotiert den Schlüssel, mit dem die gesamte Organisationskonfiguration verschlüsselt ist. Alle anderen Geräte müssen sich danach erneut verknüpfen."
       },
       "conflictRetryExhausted": "Konfiguration \"{{config}}\" steht nach 3 Versuchen weiterhin im Konflikt mit einem anderen Gerät. Führen Sie den Befehl erneut aus.",
+      "mergeKeptLocal": "Konfiguration {{config}}: {{pointer}} wurde auch in v{{version}} geändert; der Wert dieses Befehls wurde beibehalten",
       "preconditionFailed": "Konfiguration „{{config}}“: Der Server hat eine Änderung abgelehnt, die {{paths}} entfernt, weil dieses Gerät nicht nachweisen konnte, dass es die gespeicherten Werte kannte. Aktualisieren Sie mit „{{cmd}}“ und führen Sie den Befehl erneut aus.",
       "secretStore": {
         "keyctlMissing": "Dieses Gerät hat keinen Ort für seinen Schlüssel zum Konfigurationsspeicher: `keyctl` ist nicht installiert, der Kernel-Schlüsselbund ist also nicht erreichbar. Es wurde nichts gespeichert. Installiere das Paket keyutils oder setze REDIACC_SECRET_STORE=file, um den Schlüssel stattdessen in einer Datei auf der Festplatte (Modus 0600) abzulegen.",
@@ -4036,6 +4043,7 @@
       "machineNotFound": "Maschine \"{{name}}\" nicht in der Konfiguration gefunden. Verfügbar: {{available}}.",
       "noActiveConfig": "Keine aktive Konfiguration",
       "pointerNotFound": "Pointer „{{pointer}}\" nicht gefunden",
+      "stdinTwice": "stdin liefert nur einen Wert, daher können --new und --current nicht beide `-` sein. Lesen Sie einen von stdin und übergeben Sie den anderen als Wert.",
       "retiredKey": "Der Standard \"{{key}}\" existiert nicht mehr. Gültige Schlüssel: {{keys}}"
     },
     "container": {
@@ -4119,6 +4127,7 @@
       "secret": {
         "badMode": "Ungültiger --mode \"{{mode}}\". Erlaubt: env, file.",
         "emptyValue": "Geheimer Wert darf nicht leer sein (stdin lieferte keine Bytes).",
+        "stdinTwice": "stdin liefert nur einen Wert, daher können --value und --current nicht beide `-` sein. Lesen Sie einen von stdin und übergeben Sie den anderen als Wert.",
         "mutuallyExclusive": "--current und --rotate-secret schließen sich gegenseitig aus. Wählen Sie eines: --current zum Verifizieren des vorherigen Werts oder --rotate-secret zum Rotieren ohne Verifizierung."
       },
       "networkIdInUse": "Die Netzwerk-ID {{networkId}} des Repositorys \"{{repository}}\" ist auf der Maschine \"{{machine}}\" bereits durch {{holder}} belegt. Mit `rdc config reconcile` werden die IDs übernommen, die die Maschine kennt.",

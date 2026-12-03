@@ -2281,7 +2281,8 @@
           "captcha": "Terminez d’abord la vérification de sécurité.",
           "company": "Entreprise",
           "consentEmail": "Envoyez-moi ce devis par e-mail",
-          "consentPartner": "Transmettre cette demande à un partenaire certifié de ma région. Le partenaire est un responsable de traitement indépendant et me contactera.",
+          "consentPartner": "Transmettre cette demande à un partenaire certifié de ma région, nommé avec mon devis. Le partenaire reçoit le nom de mon entreprise et le domaine de mon e-mail, en tant que responsable de traitement indépendant.",
+          "consentContact": "Transmettre aussi mon nom et mon adresse e-mail à ce partenaire, afin qu'il me contacte au sujet de ce devis.",
           "description": "Le devis est sans engagement, en USD hors TVA, et garde son prix 30 jours. Les partenaires certifiés fixent leurs propres prix et peuvent en proposer de plus bas.",
           "direct": "Acheter en direct au tarif catalogue",
           "download": "Télécharger le devis en PDF",
@@ -2625,7 +2626,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 2 janvier 2027",
+        "effectiveDate": "Date d'entrée en vigueur : 3 janvier 2027",
         "title": "Notre engagement en matière de confidentialité"
       },
       "meta": {
@@ -2657,7 +2658,8 @@
             "Les données analytiques Plausible sont agrégées et ne contiennent pas de données personnelles, les politiques de conservation des données ne s'y appliquent donc pas.",
             "Les données de télémétrie des produits sont conservées sous forme de traces brutes pendant 90 jours maximum à des fins de débogage. Les métriques de télémétrie agrégées sont conservées pendant 12 mois maximum, puis supprimées. Pour plus de détails, consultez notre <a href=\"telemetry-policy\">Politique de télémétrie</a>.",
             "Les traces d'acceptation d'un compte sont conservées pendant la durée de vie du compte, plus trois (3) ans, soit le délai général de prescription des actions contractuelles en droit estonien. Les traces d'acceptation d'une Licence gratuite sont conservées trois (3) ans à compter de l'acceptation. Les deux sont ensuite supprimées automatiquement.",
-            "Les hachages à clé d'adresses IP conservés avec les utilisations de codes de campagne sont supprimés 12 mois après la fin de la campagne."
+            "Les hachages à clé d'adresses IP conservés avec les utilisations de codes de campagne sont supprimés 12 mois après la fin de la campagne.",
+            "Les devis, avec les coordonnées éventuelles et la trace du consentement conservées avec eux, sont supprimés 180 jours après le devis. Une affaire enregistrée ouverte pour un partenaire reste dans nos dossiers partenaires comme trace de cette affaire ; sur demande, nous en supprimons les coordonnées."
           ],
           "id": "data-retention",
           "title": "5. Conservation des données"
@@ -2677,7 +2679,8 @@
             "<strong>Plausible Analytics</strong> pour des analyses web anonymes",
             "<strong>Traitement de la télémétrie</strong> pour les données d'utilisation anonymisées du produit, envoyées à notre propre point de terminaison de télémétrie dans l'Union européenne à des fins d'agrégation et d'analyse. Ce point de terminaison s'exécute sur des serveurs virtuels fournis par Hostinger, qui héberge les données pour notre compte en tant que notre sous-traitant, mentionné dans notre <a href=\"data-processing-agreement\">Accord de traitement des données</a>, et ne les utilise pas pour ses propres finalités. Nous ne vendons pas les données de télémétrie et ne les partageons avec personne d'autre (voir notre <a href=\"telemetry-policy\">Politique de télémétrie</a>)",
             "<strong>Autorités légales</strong> lorsque la loi l'exige",
-            "<strong>Le fournisseur de modèle que vous connectez</strong>, sur votre instruction, lorsque vous utilisez un agent IA via MCP distant : la sortie des outils renvoyée à l'agent est transmise à ce fournisseur, qui la traite selon votre propre accord avec lui. Ce fournisseur n'est ni notre sous-traitant ni notre sous-traitant ultérieur, car Rediacc ne le choisit pas et ne lui donne pas d'instructions. Certains connecteurs, comme le connecteur MCP de l'API Claude, ne sont pas éligibles à la rétention zéro des données"
+            "<strong>Le fournisseur de modèle que vous connectez</strong>, sur votre instruction, lorsque vous utilisez un agent IA via MCP distant : la sortie des outils renvoyée à l'agent est transmise à ce fournisseur, qui la traite selon votre propre accord avec lui. Ce fournisseur n'est ni notre sous-traitant ni notre sous-traitant ultérieur, car Rediacc ne le choisit pas et ne lui donne pas d'instructions. Certains connecteurs, comme le connecteur MCP de l'API Claude, ne sont pas éligibles à la rétention zéro des données",
+            "<strong>Un partenaire certifié Rediacc</strong>, uniquement lorsque vous demandez une offre de partenaire sur un devis : le partenaire reçoit le nom de votre entreprise et votre domaine e-mail, et votre nom et votre adresse e-mail seulement avec votre consentement de contact distinct (voir la section 2.9)"
           ],
           "title": "4. Partage de données et tiers"
         },
@@ -2691,6 +2694,7 @@
             "Envoyer des communications liées au service",
             "Comprendre les habitudes d'utilisation du site web",
             "Diagnostiquer les erreurs, améliorer les performances du produit et guider le développement du produit grâce à la télémétrie d'utilisation anonymisée (voir notre <a href=\"telemetry-policy\">Politique de télémétrie</a>)",
+            "Établir un devis que vous demandez, vous l'envoyer par e-mail et, avec votre consentement, transmettre la demande à un partenaire certifié",
             "Respecter les obligations légales"
           ],
           "title": "3. Comment nous utilisons vos informations"
@@ -2704,7 +2708,7 @@
             "accountData": {
               "content": [
                 "Lors de la création d'un compte Rediacc, nous collectons votre nom, adresse e-mail, nom d'organisation et informations de facturation.",
-                "Avec le compte, nous conservons aussi la date de sa première connexion et, lorsque l'inscription est partie d'un lien qui les portait, la source, le support et le nom de la campagne de ce lien (ses paramètres <code>utm_source</code>, <code>utm_medium</code> et <code>utm_campaign</code>). Nous ne les utilisons que sous forme de totaux, pour voir combien d'inscriptions vérifient leur adresse e-mail et commencent à utiliser la plateforme, et quelles campagnes les amènent ; ils sont conservés avec le compte et supprimés avec lui."
+                "Avec le compte, nous conservons aussi la date de sa première connexion et, lorsque l'inscription est partie d'un lien qui les portait, la source, le support et le nom de la campagne de ce lien (ses paramètres <code>utm_source</code>, <code>utm_medium</code> et <code>utm_campaign</code>). Nous ne les utilisons que pour compter, de façon agrégée, combien d'inscriptions vérifient leur adresse e-mail et commencent à utiliser la plateforme, et quelles campagnes les amènent. Ils sont conservés avec les données du compte et supprimés avec lui, au moment que la section 5 indique pour les données de compte."
               ],
               "title": "2.2 Données de compte"
             },
@@ -2738,6 +2742,14 @@
               "title": "2.8 Utilisation de codes de campagne",
               "content": [
                 "Lorsqu'un compte utilise un code de campagne, nous conservons avec cette utilisation un hachage à clé de l'adresse IP à l'origine de la demande (l'adresse IPv4 complète, ou le préfixe /64 d'une adresse IPv6), jamais l'adresse elle-même, et nous ne nous en servons que pour limiter le nombre d'utilisations d'une campagne depuis une même adresse réseau. Le hachage est supprimé 12 mois après la fin de la campagne. La base juridique est notre intérêt légitime à prévenir la fraude (article 6, paragraphe 1, point f, du RGPD)."
+              ]
+            },
+            "pricingQuotes": {
+              "title": "2.9 Devis et offres de partenaires",
+              "content": [
+                "Lorsque vous demandez un devis depuis notre calculateur de prix, nous conservons les données saisies dans le calculateur et le devis. Votre adresse e-mail, votre nom, votre entreprise et votre pays ne sont conservés avec lui que si vous cochez une case de consentement : pour vous envoyer le devis par e-mail, ou pour transmettre la demande à un partenaire.",
+                "Avec le consentement partenaire, nous transmettons la demande à un partenaire certifié Rediacc qui dessert votre pays, nommé avec le devis, en ouvrant une affaire enregistrée pour ce partenaire. Le partenaire reçoit le nom de votre entreprise et le domaine de votre adresse e-mail. Ce n'est que si vous cochez aussi le consentement de contact distinct que le partenaire reçoit votre nom et votre adresse e-mail, afin de vous contacter au sujet du devis. Le partenaire reçoit ces informations en tant que responsable de traitement indépendant et les traite selon sa propre politique de confidentialité.",
+                "Nous conservons une trace du consentement de contact : s'il a été donné, quand, ainsi que la version et la somme de contrôle du texte de consentement affiché. La base légale de l'envoi du devis par e-mail et de la transmission de vos informations au partenaire est votre consentement (RGPD, article 6, paragraphe 1, point a). Vous pouvez le retirer à tout moment en nous contactant ; un retrait ne revient pas sur une transmission déjà effectuée."
               ]
             },
             "productTelemetry": {
@@ -10190,7 +10202,7 @@
                 "Une <strong>« Organisation éligible »</strong> est une personne physique, un projet non commercial, un établissement d'enseignement, un projet open source ou une organisation qui n'est pas un organisme public et qui, avec ses sociétés affiliées, compte moins de cinquante (50) personnes (en équivalent temps plein, prestataires compris) et a réalisé moins de 500 000 USD de chiffre d'affaires et de financement externe levé au cours des douze (12) derniers mois.",
                 "L'éligibilité fait l'objet d'une auto-déclaration dans le portail de compte. Professional est activé dès l'envoi de la déclaration et reste gratuit tant que le Client demeure une Organisation éligible. La déclaration est renouvelée tous les douze (12) mois et mise à jour lorsque le Client cesse d'être éligible. Un seul Abonnement Professional gratuit est disponible par organisation et ses sociétés affiliées. Lorsqu'une déclaration expire ou est révoquée, le Compte revient à Community, et les Dépôts en cours continuent de fonctionner.",
                 "Rediacc peut contrôler la déclaration d'une organisation au plus une fois par période de douze (12) mois, moyennant un préavis écrit de quinze (15) jours, en demandant des documents raisonnables qui l'étayent. L'organisation peut répondre avant que Rediacc n'enregistre une conclusion. Le présent article ne transfère au Client aucune charge de la preuve que la loi fait peser sur Rediacc.",
-                "Si un contrôle établit qu'une organisation n'était pas une Organisation éligible, Rediacc peut révoquer l'Abonnement Professional gratuit et facturer le prix catalogue de Professional pour la période pendant laquelle l'organisation n'était pas éligible, dans la limite des vingt-quatre (24) mois précédant l'avis de contrôle, majoré des intérêts au taux légal. Les contrôles et la facturation rétroactive s'appliquent uniquement aux organisations et jamais à un consommateur."
+                "Si un contrôle établit qu'une organisation n'était pas une Organisation éligible, Rediacc peut révoquer l'Abonnement Professional gratuit et facturer le prix catalogue de Professional pour la période pendant laquelle l'organisation n'était pas éligible, dans la limite des vingt-quatre (24) mois précédant l'avis de contrôle, majoré des intérêts au taux légal. Les contrôles et la facturation rétroactive s'appliquent uniquement aux organisations et jamais à un consommateur. Une personne qui détient l'Abonnement Professional gratuit à des fins étrangères à son activité commerciale, industrielle, artisanale ou libérale est un consommateur, et ces contrôles et cette facturation rétroactive ne s'appliquent jamais à elle."
               ]
             }
           }

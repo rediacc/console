@@ -2283,7 +2283,8 @@
           "captcha": "Completa prima il controllo di sicurezza.",
           "company": "Azienda",
           "consentEmail": "Inviatemi questo preventivo via e-mail",
-          "consentPartner": "Condividi questa richiesta con un partner certificato della mia zona. Il partner è un titolare del trattamento autonomo e mi contatterà.",
+          "consentPartner": "Condividi questa richiesta con un partner certificato della mia zona, indicato insieme al mio preventivo. Il partner riceve il nome della mia azienda e il dominio della mia e-mail, come titolare del trattamento autonomo.",
+          "consentContact": "Condividi anche il mio nome e il mio indirizzo e-mail con quel partner, così che possa contattarmi riguardo a questo preventivo.",
           "description": "Il preventivo non è vincolante, è in USD IVA esclusa e mantiene il prezzo per 30 giorni. I partner certificati fissano i propri prezzi e possono offrirne di più bassi.",
           "direct": "Acquista direttamente a prezzo di listino",
           "download": "Scarica il preventivo in PDF",
@@ -2627,7 +2628,7 @@
         "title": "Domande?"
       },
       "hero": {
-        "effectiveDate": "Data di efficacia: 2 gennaio 2027",
+        "effectiveDate": "Data di efficacia: 3 gennaio 2027",
         "title": "Il Nostro Impegno per la Privacy"
       },
       "meta": {
@@ -2659,7 +2660,8 @@
             "I dati analitici di Plausible sono aggregati e non contengono dati personali, pertanto le politiche di conservazione non vi si applicano.",
             "I dati di telemetria del prodotto vengono conservati come tracce grezze per un massimo di 90 giorni a fini di debug. Le metriche di telemetria aggregate vengono conservate per un massimo di 12 mesi e successivamente cancellate. Per ulteriori dettagli, consultate la nostra <a href=\"telemetry-policy\">Informativa sulla Telemetria</a>.",
             "Le registrazioni di accettazione di un account sono conservate per tutta la durata dell'account più tre (3) anni, che è il termine generale di prescrizione per le azioni contrattuali secondo il diritto estone. Le registrazioni di accettazione di una Licenza gratuita sono conservate per tre (3) anni dall'accettazione. Entrambe vengono poi eliminate automaticamente.",
-            "Gli hash con chiave degli indirizzi IP conservati con i riscatti dei codici promozionali vengono eliminati 12 mesi dopo la fine della campagna."
+            "Gli hash con chiave degli indirizzi IP conservati con i riscatti dei codici promozionali vengono eliminati 12 mesi dopo la fine della campagna.",
+            "I preventivi, con gli eventuali dati di contatto e la registrazione del consenso conservati con essi, vengono eliminati 180 giorni dopo il preventivo. Una trattativa registrata aperta per un partner resta nei nostri archivi dei partner come traccia di quella trattativa e, su richiesta, ne eliminiamo i dati di contatto."
           ],
           "id": "data-retention",
           "title": "5. Conservazione dei Dati"
@@ -2681,7 +2683,8 @@
             "<strong>Plausible Analytics</strong> per analisi del sito web senza cookie e anonimizzate (nessun dato personale viene condiviso)",
             "<strong>Elaborazione della telemetria</strong> per i dati anonimi di utilizzo del prodotto, inviati al nostro endpoint di telemetria nell'Unione europea per l'aggregazione e l'analisi. L'endpoint è eseguito su server virtuali forniti da Hostinger, che ospita i dati per nostro conto in qualità di nostro responsabile del trattamento, indicato nel nostro <a href=\"data-processing-agreement\">Accordo sul trattamento dei dati</a>, e non li utilizza per finalità proprie. Non vendiamo i dati di telemetria né li condividiamo con altri (consultate la nostra <a href=\"telemetry-policy\">Informativa sulla Telemetria</a>)",
             "<strong>Autorità di polizia giudiziaria</strong> se richiesto dalla legge, da normative o da un valido procedimento legale",
-            "<strong>Il fornitore di modelli che collegate</strong>, su vostra indicazione, quando usate un agente IA tramite MCP remoto: l'output degli strumenti restituito all'agente viene inviato a tale fornitore, che lo tratta in base al vostro accordo con esso. Tale fornitore non è né nostro responsabile del trattamento né nostro sub-responsabile, perché Rediacc non lo sceglie e non gli impartisce istruzioni. Alcuni connettori, come il connettore MCP dell'API Claude, non sono idonei alla conservazione zero dei dati"
+            "<strong>Il fornitore di modelli che collegate</strong>, su vostra indicazione, quando usate un agente IA tramite MCP remoto: l'output degli strumenti restituito all'agente viene inviato a tale fornitore, che lo tratta in base al vostro accordo con esso. Tale fornitore non è né nostro responsabile del trattamento né nostro sub-responsabile, perché Rediacc non lo sceglie e non gli impartisce istruzioni. Alcuni connettori, come il connettore MCP dell'API Claude, non sono idonei alla conservazione zero dei dati",
+            "<strong>Un partner Rediacc certificato</strong>, solo quando richiedete un'offerta di un partner su un preventivo: il partner riceve il nome della vostra azienda e il dominio e-mail, e il vostro nome e indirizzo e-mail solo con il vostro consenso separato al contatto (vedi sezione 2.9)"
           ],
           "title": "4. Condivisione dei Dati e Terze Parti"
         },
@@ -2695,6 +2698,7 @@
             "Inviare comunicazioni relative al servizio (ad es., aggiornamenti di sicurezza, avvisi di manutenzione)",
             "Comprendere i pattern di utilizzo del sito web tramite analisi aggregate e anonime",
             "Diagnosticare errori, migliorare le prestazioni del prodotto e guidare lo sviluppo tramite telemetria d'uso anonimizzata (consultate la nostra <a href=\"telemetry-policy\">Informativa sulla Telemetria</a>)",
+            "Preparare un preventivo che richiedete, inviarvelo via e-mail e, con il vostro consenso, trasmettere la richiesta a un partner certificato",
             "Adempiere agli obblighi legali e applicare i nostri Termini di Servizio"
           ],
           "title": "3. Come Utilizziamo le Vostre Informazioni"
@@ -2708,7 +2712,7 @@
             "accountData": {
               "content": [
                 "Quando create un account Rediacc per utilizzare la nostra piattaforma, raccogliamo il vostro nome, indirizzo e-mail, nome dell'organizzazione e informazioni di fatturazione. Il trattamento dei pagamenti è gestito dal nostro processore di pagamenti terzo; non conserviamo i numeri completi delle carte di credito.",
-                "Insieme all'account conserviamo anche la data del primo accesso e, quando la registrazione è partita da un link che li conteneva, la sorgente, il mezzo e il nome della campagna di quel link (i parametri <code>utm_source</code>, <code>utm_medium</code> e <code>utm_campaign</code>). Li usiamo solo come conteggi, per vedere quante registrazioni verificano l'e-mail e iniziano a usare la piattaforma e quali campagne le portano; vengono conservati con l'account e cancellati insieme a esso."
+                "Insieme all'account conserviamo anche la data del primo accesso e, quando la registrazione è partita da un link che li conteneva, la sorgente, il mezzo e il nome della campagna di quel link (i parametri <code>utm_source</code>, <code>utm_medium</code> e <code>utm_campaign</code>). Li usiamo solo per contare, in forma aggregata, quante registrazioni verificano l'e-mail e iniziano a usare la piattaforma e quali campagne le portano. Vengono conservati come parte dei dati dell'account e cancellati insieme a esso, nei tempi che la sezione 5 indica per i dati dell'account."
               ],
               "title": "2.2 Dati dell'Account"
             },
@@ -2742,6 +2746,14 @@
               "title": "2.8 Riscatto di codici promozionali",
               "content": [
                 "Quando un account riscatta un codice promozionale, conserviamo con il riscatto un hash con chiave dell'indirizzo IP richiedente (l'intero indirizzo IPv4 o il prefisso /64 di un indirizzo IPv6), mai l'indirizzo stesso, e lo usiamo solo per limitare quanti riscatti di una campagna provengono da uno stesso indirizzo di rete. L'hash viene eliminato 12 mesi dopo la fine della campagna. La base giuridica è il nostro legittimo interesse a prevenire le frodi (articolo 6, paragrafo 1, lettera f, del GDPR)."
+              ]
+            },
+            "pricingQuotes": {
+              "title": "2.9 Preventivi e offerte dei partner",
+              "content": [
+                "Quando richiedete un preventivo dal nostro calcolatore di prezzi, conserviamo i dati inseriti nel calcolatore e il preventivo. Il vostro indirizzo e-mail, nome, azienda e paese vengono conservati con esso solo se selezionate una casella di consenso: per inviarvi il preventivo via e-mail o per condividere la richiesta con un partner.",
+                "Con il consenso per il partner, trasmettiamo la richiesta a un partner Rediacc certificato che opera nel vostro paese, indicato insieme al preventivo, aprendo per quel partner una trattativa registrata. Il partner riceve il nome della vostra azienda e il dominio del vostro indirizzo e-mail. Solo se selezionate anche il consenso separato al contatto, il partner riceve il vostro nome e il vostro indirizzo e-mail, per potervi contattare riguardo al preventivo. Il partner riceve questi dati come titolare del trattamento autonomo e li tratta secondo la propria informativa sulla privacy.",
+                "Conserviamo una registrazione del consenso al contatto: se è stato dato, quando, e la versione e il checksum del testo di consenso mostrato. La base giuridica per l'invio del preventivo via e-mail e per la condivisione dei vostri dati con il partner è il vostro consenso (articolo 6, paragrafo 1, lettera a, del GDPR). Potete revocarlo in qualsiasi momento contattandoci; la revoca non annulla una condivisione già avvenuta."
               ]
             },
             "productTelemetry": {
@@ -10204,7 +10216,7 @@
                 "Un'<strong>\"Organizzazione Idonea\"</strong> è una persona fisica, un progetto non commerciale, un istituto di istruzione, un progetto open source oppure un'organizzazione che non è un ente pubblico e che, insieme alle sue affiliate, ha meno di cinquanta (50) addetti (equivalenti a tempo pieno, collaboratori esterni inclusi) e meno di 500.000 USD tra ricavi e finanziamenti esterni raccolti negli ultimi dodici (12) mesi.",
                 "L'idoneità è autocertificata nel portale account. Professional viene attivato non appena l'autocertificazione è inviata e resta gratuito finché il Cliente rimane un'Organizzazione Idonea. L'autocertificazione si rinnova ogni dodici (12) mesi e va aggiornata quando il Cliente cessa di essere idoneo. È disponibile un solo Abbonamento Professional gratuito per organizzazione e sue affiliate. Quando un'autocertificazione scade o viene revocata, l'Account torna a Community e i Repository in esecuzione continuano a funzionare.",
                 "Rediacc può verificare l'autocertificazione di un'organizzazione al massimo una volta ogni dodici (12) mesi, con un preavviso scritto di quindici (15) giorni, chiedendo documenti ragionevoli a supporto. L'organizzazione può rispondere prima che Rediacc registri un esito. La presente Sezione non sposta sul Cliente alcun onere della prova che la legge pone a carico di Rediacc.",
-                "Se una verifica dimostra che un'organizzazione non era un'Organizzazione Idonea, Rediacc può revocare l'Abbonamento Professional gratuito e fatturare il prezzo di listino di Professional per il periodo in cui l'organizzazione non era idonea, per non più dei ventiquattro (24) mesi precedenti l'avviso di verifica, oltre agli interessi al tasso legale. Le verifiche e la fatturazione retroattiva si applicano solo alle organizzazioni e mai a un consumatore."
+                "Se una verifica dimostra che un'organizzazione non era un'Organizzazione Idonea, Rediacc può revocare l'Abbonamento Professional gratuito e fatturare il prezzo di listino di Professional per il periodo in cui l'organizzazione non era idonea, per non più dei ventiquattro (24) mesi precedenti l'avviso di verifica, oltre agli interessi al tasso legale. Le verifiche e la fatturazione retroattiva si applicano solo alle organizzazioni e mai a un consumatore. Una persona che detiene l'Abbonamento Professional gratuito per scopi estranei alla propria attività commerciale, imprenditoriale o professionale è un consumatore, e queste verifiche e la fatturazione retroattiva non si applicano mai a tale persona."
               ]
             }
           }
