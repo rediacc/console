@@ -1,0 +1,52 @@
+---
+title: "استكشاف الأخطاء: Docker"
+description: عالج الحاويات على خدمة Docker الخطأ، والحاويات بلا شبكة، وخدمة المستودع التي تفشل بعد ترقية renet.
+category: "Guides"
+tags:
+  - operations
+subcategory: operations
+order: 10.2
+language: ar
+sourceHash: "5e8d35334da1d780"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+---
+
+# استكشاف الأخطاء: Docker
+
+يشغّل كل مستودع خدمة Docker خاصة به، معزولة عن المضيف وعن المستودعات الأخرى. تأتي معظم مفاجآت Docker من التخاطب مع الخدمة الخطأ أو من ذلك العزل.
+
+## أوامر Docker تستخدم الخدمة الخطأ
+
+لكل مستودع خدمة Docker خاصة به. شغّل أوامر Docker عبر صدفة المستودع، التي تختار الخدمة الصحيحة:
+
+```bash
+rdc term connect my-app@server-1 -c "docker ps"
+```
+
+الحاويات التي تظهر على Docker الخاص بالمضيف تأتي عادةً من `sudo docker` في Rediaccfile. يُسقط `sudo` البيئة التي تختار خدمة المستودع، ويحجب Rediacc الاستدعاء. أزل `sudo`: تعمل دوال Rediaccfile أصلاً بالصلاحيات التي تحتاجها.
+
+## لا شبكة داخل `docker run`
+
+الحاوية المشغَّلة بـ `docker run` العادي داخل صدفة مستودع لا تملك شبكة قابلة للتوجيه، فتفشل `apt update` و`pip install` و`curl` عند DNS. هذا مقصود: المستودعات معزولة بعضها عن بعض، وتستخدم الخدمات شبكة المضيف عبر `renet compose`. وللحاوية لمرة واحدة، أضف `--network host`:
+
+```bash
+docker run --rm --network host -it ubuntu bash
+```
+
+وللخدمات الإنتاجية، استخدم Rediaccfile ([الخدمات](/ar/docs/services)).
+
+## تفشل الخدمة بعد ترقية renet
+
+يُعاد توليد إعداد Docker للمستودع عند كل بدء، فلا حاجة إلى ترحيل. أعد تشغيل وحدة الخدمة على الجهاز واقرأ السجل إذا ظلت تفشل:
+
+```bash
+sudo systemctl restart rediacc-docker-<network-id>
+sudo journalctl -u rediacc-docker-<network-id> --no-pager -n 50
+```
+
+يظهر معرّف الشبكة في `rdc repo status my-app@server-1`.
+
+## ذات صلة
+
+- [استكشاف الأخطاء](/ar/docs/troubleshooting)
+- [الخدمات](/ar/docs/services)
