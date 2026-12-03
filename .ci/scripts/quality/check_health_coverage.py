@@ -17,7 +17,7 @@ THE RULES.
   H3 an exemption without a `BLOCKER:` reason, naming an unknown subject, or listed twice.
   H4 SHRINK-ONLY. An exemption whose gap is closed is STALE and reds until removed (`--drain` removes exactly those and writes nothing else). Never add one to get past H1 or H2: add the probe.
 
-An exemption names `{"subject": ..., "reason": "BLOCKER: ..."}` with subject one of `ops-health:<region id>`, `ops-health-bench:<region id>`, `verify-edge`, `verify-stable`; every exemption is PRINTED on every run.
+An exemption names `{"subject": ..., "reason": "BLOCKER: ..."}` with subject one of `ops-health:<region id>`, `ops-health-bench:<region id>`, `verify-edge`, `verify-stable`; every exemption is PRINTED on every run, `--drain` included, with its state: EXEMPT (covering a live gap), STALE (its gap is closed, H4) or INVALID (H3).
 
 ANTI-VACUITY. Zero regions, an unreadable subject, a subject whose anchor (`regionEndpoints`, `_region_health`) cannot be found, or failing controls is CANNOT RUN (exit 2), never a green. The success line prints the counts.
 
@@ -221,6 +221,24 @@ def judge(
     return findings, used, stale
 
 
+def exemption_lines(exemptions: list[dict], used: list[dict], stale: list[dict]) -> list[str]:
+    """One line per allowlist row, whatever its state, so no exemption is ever quiet (review f29af784.4)."""
+    used_ids = {id(row) for row in used}
+    stale_ids = {id(row) for row in stale}
+    lines: list[str] = []
+    for i, row in enumerate(exemptions):
+        if id(row) in used_ids:
+            state = "EXEMPT"
+        elif id(row) in stale_ids:
+            state = "STALE"
+        else:
+            state = "INVALID"
+        subject = row.get("subject") if isinstance(row, dict) else None
+        reason = row.get("reason") if isinstance(row, dict) else None
+        lines.append("  %s %s -- %s" % (state, subject or "exemption %d" % (i + 1), reason))
+    return lines
+
+
 def drain(path: pathlib.Path, exemptions: list[dict], stale: list[dict]) -> int:
     if not stale:
         print("health coverage: nothing to drain.")
@@ -264,14 +282,15 @@ def check(root: pathlib.Path, *, write_drain: bool = False) -> int:
         print("health coverage: CANNOT RUN: %s" % exc, file=sys.stderr)
         return 2
     findings, used, stale = judge(gaps, subjects_of(rows), exemptions)
+    for line in exemption_lines(exemptions, used, stale):
+        print(line)
     if write_drain:
         return drain(allowlist, exemptions, stale)
-    for row in used:
-        print("  EXEMPT %s -- %s" % (row["subject"], row["reason"]))
-    shape = "%d region(s), %d bench host(s), %d verify script(s), %d exemption(s)" % (
+    shape = "%d region(s), %d bench host(s), %d verify script(s), %d exemption(s) (%d in use)" % (
         len(rows),
         sum(1 for r in rows if r["bench_host"]),
         len(VERIFY_RELS),
+        len(exemptions),
         len(used),
     )
     if findings:
@@ -362,6 +381,19 @@ def selftest() -> bool:
         any("H3" in f for f in judge(gaps, subs, [{**row, "subject": "nope"}])[0]),
     )
     control("a duplicate reds", any("twice" in f for f in judge(gaps, subs, [row, row])[0]))
+    bad = {"subject": "nope", "reason": reason}
+    other = {"subject": "verify-stable", "reason": reason}
+    _, in_use, gone = judge(gaps, subs, [row, other, bad])
+    printed = exemption_lines([row, other, bad], in_use, gone)
+    control(
+        "every exemption is printed with its state",
+        printed
+        == [
+            "  EXEMPT verify-edge -- %s" % reason,
+            "  STALE verify-stable -- %s" % reason,
+            "  INVALID nope -- %s" % reason,
+        ],
+    )
     control(
         "the smoke route reader sees a route behind the middleware",
         any(

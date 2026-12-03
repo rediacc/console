@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import regions from '../../../../regions.json';
@@ -135,5 +137,24 @@ describe('regionEndpoints', () => {
   it('a target file may not reuse an account-api id', () => {
     const file = { version: 1, probes: [{ id: 'account-api-eu', kind: 'tls', host: 'h.test' }] };
     expect(() => parseTargetFile(JSON.stringify(file))).toThrow(/reserved/);
+  });
+
+  it('a target file may not reuse any id regionEndpoints builds', () => {
+    for (const { id } of regionEndpoints()) {
+      const file = { version: 1, probes: [{ id, kind: 'tls', host: 'h.test' }] };
+      expect(() => parseTargetFile(JSON.stringify(file)), id).toThrow(/reserved/);
+    }
+  });
+
+  // Review f29af784.3: the checkIds doc comment named only `health:` after `account-api-` and `bench-account-api-` joined the refusals.
+  it('the checkIds doc comment names every reserved prefix', () => {
+    const source = readFileSync(new URL('../targets.ts', import.meta.url), 'utf8');
+    const list = /const RESERVED_PREFIXES = \[([^\]]*)\]/.exec(source);
+    const doc = /\/\*\*([^*]|\*(?!\/))*\*\/\s*function checkIds\(/.exec(source);
+    expect(list, 'RESERVED_PREFIXES is not a literal array in targets.ts').not.toBeNull();
+    expect(doc, 'checkIds has no doc comment').not.toBeNull();
+    const prefixes = [...(list?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(prefixes.length).toBeGreaterThan(0);
+    for (const prefix of prefixes) expect(doc?.[0], prefix).toContain(`\`${prefix}\``);
   });
 });

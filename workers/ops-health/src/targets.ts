@@ -111,7 +111,7 @@ function parseDnsbl(section: unknown): { ip?: string; probes: ProbeTarget[] } {
   };
 }
 
-/** Refuses a duplicate id, a Worker-owned id, and anything in the build-time `health:` namespace. */
+/** Refuses a duplicate id, a Worker-owned id (RESERVED_IDS), and any id in a namespace regionEndpoints builds at build time (RESERVED_PREFIXES: `health:`, `account-api-`, `bench-account-api-`). */
 function checkIds(probes: ProbeTarget[]): void {
   const seen = new Set<string>();
   for (const probe of probes) {

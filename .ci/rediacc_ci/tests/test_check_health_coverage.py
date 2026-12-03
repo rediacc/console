@@ -124,6 +124,33 @@ def test_a_stale_exemption_reds_and_drain_removes_it(tmp_path) -> None:
     assert _run("--root", str(root)).returncode == 0
 
 
+def test_every_exemption_is_printed_whatever_its_state(tmp_path) -> None:
+    """Review f29af784.4: the docstring promises every exemption is printed on every run; a stale or invalid row and a `--drain` run printed nothing for it."""
+    root = _tree(tmp_path)
+    _edit(root, VERIFY_STABLE, SMOKE_CALL, "edge.lines(")
+    reason = "BLOCKER: planted for the control"
+    rows = [
+        {"subject": "verify-stable", "reason": reason},
+        {"subject": "verify-edge", "reason": reason},
+        {"subject": "nope", "reason": reason},
+    ]
+    (root / ALLOWLIST).write_text(json.dumps({"exemptions": rows}), encoding="utf-8")
+    want = (
+        "  EXEMPT verify-stable -- %s" % reason,
+        "  STALE verify-edge -- %s" % reason,
+        "  INVALID nope -- %s" % reason,
+    )
+    proc = _run("--root", str(root))
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    for line in want:
+        assert line in proc.stdout.splitlines(), (line, proc.stdout)
+    proc = _run("--root", str(root), "--drain")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    for line in want:
+        assert line in proc.stdout.splitlines(), (line, proc.stdout)
+    assert "drained verify-edge" in proc.stdout
+
+
 def test_an_unreadable_subject_is_cannot_run(tmp_path) -> None:
     root = _tree(tmp_path)
     (root / TARGETS).unlink()
