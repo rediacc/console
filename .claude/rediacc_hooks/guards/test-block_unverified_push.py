@@ -382,6 +382,14 @@ cases.append((2, run_from("cd .. && " + PUSH, _plain), "cd .. from a subdirector
 cases.append(
     (0, run_from("git -C .. " + PUSH[4:], d), "CONTROL: -C .. from the root names no repository")
 )
+# A DOUBT KEEPS THE CWD'S OWN TREE (review 3a8acae5.1): a `-C` word not known before the command runs places nothing, so the push is judged in the tree the cwd is in; "" (another repository's push) is only ever a directory naming no repository.
+cases.append(
+    (
+        2,
+        run_from('git -C "$D" ' + PUSH[4:], _plain),
+        "an unknown -C from a subdirectory is this tree",
+    )
+)
 cases.append(
     (
         2,
