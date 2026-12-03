@@ -153,15 +153,18 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
   Depends on: O2.
   Needs: none
     (ticked) 2026-12-03T09:12:07Z by d778be9d: landed account f9514e9d + 631510c8, gitlink commit:808307a69e; vitest 6 files rc=0
-- [ ] O4 [writer] Console picker before names per D5: private/account/web/src/components/config/ConfigPicker.tsx (count, last-modified, version, short id, default mark, empty states, the `one`/`multiple` warnings), ConfigSessionProvider.tsx opening the team default; English keys in en/configStorage.json; tests first: a team with two configs opens its default whatever the list order, an empty team shows the enable line, and `one` mode shows no new-config action. Accept: `cd private/account/web && npx vitest run src/components/config/__tests__/config-modes-picker.test.tsx` rc 0.
+- [x] O4 [writer] Console picker before names per D5: private/account/web/src/components/config/ConfigPicker.tsx (count, last-modified, version, short id, default mark, empty states, the `one`/`multiple` warnings), ConfigSessionProvider.tsx opening the team default; English keys in en/configStorage.json; tests first: a team with two configs opens its default whatever the list order, an empty team shows the enable line, and `one` mode shows no new-config action. Accept: `cd private/account/web && npx vitest run src/components/config/__tests__/config-modes-picker.test.tsx` rc 0.
   Depends on: O1.
   Needs: none
-- [ ] O5 [writer] Settings UI for configs per team per D3: private/account/web/src/components/config/ConfigOrgSettings.tsx beside ConfigSessionSettings.tsx, owner and admin edit, members read only, the 409 conflict list drawn with each team's count; English keys; tests first: a member sees the value disabled, an admin save sends the elevation step, and a conflict names the teams. Accept: `cd private/account/web && npx vitest run src/components/config/__tests__/config-modes-org-settings.test.tsx` rc 0.
+    (ticked) 2026-12-03T09:25:27Z by d778be9d: landed account 1e878e2c commit:858aab3d4d; web vitest 179 rc=0, tsc rc=0
+- [x] O5 [writer] Settings UI for configs per team per D3: private/account/web/src/components/config/ConfigOrgSettings.tsx beside ConfigSessionSettings.tsx, owner and admin edit, members read only, the 409 conflict list drawn with each team's count; English keys; tests first: a member sees the value disabled, an admin save sends the elevation step, and a conflict names the teams. Accept: `cd private/account/web && npx vitest run src/components/config/__tests__/config-modes-org-settings.test.tsx` rc 0.
   Depends on: O2.
   Needs: none
-- [ ] O6 [writer] CLI answer to `config_exists_for_team` per D6 in packages/cli/src/commands/config-remote-enable.ts: TTY offers attach, headless exits non-zero naming the id and `--config-id`; English keys in en/cli.json; tests first: headless exits 1 with the existing id in stderr, the TTY prompt attaches to it, and `multiple` mode creates. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/config-remote-one-per-team.test.ts` rc 0.
+    (ticked) 2026-12-03T09:25:29Z by d778be9d: landed account 1e878e2c commit:858aab3d4d; web vitest 179 rc=0, tsc rc=0
+- [x] O6 [writer] CLI answer to `config_exists_for_team` per D6 in packages/cli/src/commands/config-remote-enable.ts: TTY offers attach, headless exits non-zero naming the id and `--config-id`; English keys in en/cli.json; tests first: headless exits 1 with the existing id in stderr, the TTY prompt attaches to it, and `multiple` mode creates. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/config-remote-one-per-team.test.ts` rc 0.
   Depends on: O3.
   Needs: none
+    (ticked) 2026-12-03T09:29:30Z by d778be9d: config_exists_for_team answer landed commit:a028aea46b; cli vitest rc=0
 - [ ] O7 [writer] Docs and translations for step 1: docs/DESIGN-CONFIG-STORAGE.md (*Team scoping* gains the setting and the 409), packages/www/src/content/docs/en/config-storage.md (the setting, who changes it, the default), then the new en/configStorage.json and en/cli.json keys and the www page into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: O4, O5, O6.
   Needs: none
@@ -171,8 +174,9 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
 
 ### Step 2: encrypted names (2 to 3 weeks)
 
-- [ ] N1 [writer] Label crypto per D4 in packages/shared/src/config-crypto/config-label.ts and the two `HKDF_INFO` entries; tests first with golden vectors: a label opened under another configId, teamId or storeId fails, `" Prod  EU"` and `"prod eu"` give one blind, one name in two teams gives two blinds, a 65-character name is refused, and a CEK change changes both keys. Accept: `cd packages/shared && npx vitest run src/config-crypto/__tests__/config-label.test.ts` rc 0.
+- [x] N1 [writer] Label crypto per D4 in packages/shared/src/config-crypto/config-label.ts and the two `HKDF_INFO` entries; tests first with golden vectors: a label opened under another configId, teamId or storeId fails, `" Prod  EU"` and `"prod eu"` give one blind, one name in two teams gives two blinds, a 65-character name is refused, and a CEK change changes both keys. Accept: `cd packages/shared && npx vitest run src/config-crypto/__tests__/config-label.test.ts` rc 0.
   Needs: none
+    (ticked) 2026-12-03T09:25:32Z by d778be9d: config-label landed commit:af03de7d62; shared vitest config-crypto rc=0 (365)
 - [ ] N2 [writer] Server labels per D4: migration `NNNN_config_modes_labels.sql` (`label_sealed`, `name_blind`, `label_cek_generation`, the partial unique index), labels on push and `PUT /configs/:id/label`, 409 `config_name_taken`, the stale-generation refusal, the `config.label.set` event without a name; tests first: a duplicate blind in one team answers 409, the same blind in another team passes, a label under an old generation answers 409, and no event row holds the label bytes. Accept: `cd private/account && npx vitest run tests/integration/config-modes-labels.test.ts` rc 0.
   Depends on: O3, N1.
   Needs: none
