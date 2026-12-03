@@ -6340,7 +6340,19 @@ def _stop_ci_queue(ns):
             for r in fold.items
             if _rv_items.get(r["id"], ("",))[0] == ">" and C.owned_by_me(r.get("owner"), session_id)
         )
-        _rv_block, _rv_bad, _rv_note = wl_review.stop_texts(_rv, holders=_rv_holders)
+        # An open finding whose fix commit sits in an unlanded lease waits on that landing as a note (wl_worktrees.review_fixes); the leases are read only while a finding would block.
+        _rv_fixes = {}
+        _rv_open = wl_review.open_blocking_ids(_rv)
+        if _rv_open:
+            try:
+                import wl_worktrees
+
+                _rv_fixes = wl_worktrees.review_fixes(root, _rv_open)
+            except Exception as exc:
+                note_read_failure("commit-review-lease-fixes", exc)
+        _rv_block, _rv_bad, _rv_note = wl_review.stop_texts(
+            _rv, holders=_rv_holders, lease_fixes=_rv_fixes, me=(session_id or "")[:8]
+        )
         if _rv_bad:
             vadd("commit-review-malformed", True, _rv_bad)
         if _rv_block:

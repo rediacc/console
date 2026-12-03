@@ -1004,10 +1004,17 @@ first red one:
   gc             gc --write of this lease only
 The tick writes are not committed: the run ends with the one combined
 `git add` and `git commit -F <msg> -- <paths>` to run. Refused inside a
-lease, with a staged change, with a pick, merge or rebase in progress, with
-uncommitted work in the lease, and while another land holds
-<git-common-dir>/rediacc-land.lock (this pid holds it for the run and it is
-removed on success and failure). --bench-unapplied <tag> (repeatable) is the
+lease, with a staged change, with a pick, merge or rebase in progress, and
+with uncommitted work in the lease. <git-common-dir>/rediacc-land.lock covers
+the writes only: this pid holds it for picks and generate, releases it while
+check runs, and takes it again for ticks, after-picks, review-commit and gc,
+so another land picks during a long check. A land that finds the lock held
+queues for it (REDIACC_LAND_LOCK_WAIT seconds, 900 by default), prints a
+`waiting:` line, and is refused only when the wait runs out. While check
+runs, <git-common-dir>/rediacc-land.check.<pid> names the leases being
+landed: `worktree refresh` leaves those where they are and moves any other.
+A check command past REDIACC_LAND_CHECK_TIMEOUT seconds (5400 by default) is
+stopped and reported as rc 124. --bench-unapplied <tag> (repeatable) is the
 typed decision that bench has not applied a migration tag the renumber would
 otherwise refuse to move.
 

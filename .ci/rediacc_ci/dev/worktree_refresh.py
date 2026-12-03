@@ -10,6 +10,7 @@ import pathlib
 import subprocess
 
 from rediacc_ci import log, paths
+from rediacc_ci.dev import land_phase
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
@@ -21,7 +22,9 @@ with no commits is checked out at the tip and its submodule trees at the new
 gitlinks; a lease with commits is rebased onto them, submodules first, and a
 conflict leaves every tree byte-identical and names the paths. The pin moves by
 compare-and-swap and the record keeps refreshed_from. Refused for a dirty
-lease, while another land holds rediacc-land.lock, and inside a lease tree.
+lease, while a land holds rediacc-land.lock (it holds it for its picks and
+its tail, not for its check), for a lease whose own landing is running its
+check, and inside a lease tree. Other leases refresh while a check runs.
 """
 
 LAND_LOCK = "rediacc-land.lock"
@@ -80,6 +83,18 @@ def refresh(root, lease_id):
     lock = root / ".git" / LAND_LOCK
     if lock.exists() and _live_pid(lock):
         message = "another land holds %s, so the lease is not moved under it" % lock
+        raise lease.LeaseRefusedError(message)
+    # The lock is released while a landing's check runs; its marker names the leases whose picks are being judged, and those stay where they are until the landing ends.
+    checking = land_phase.lease_in_check(root / ".git", lease_id)
+    if checking is not None:
+        pid, label = checking
+        message = (
+            "the landing of %s (pid %d) is running its check, so lease %s is not moved under it; refresh it once that landing ends"
+            % (label, pid, lease_id)
+            if pid
+            else "a landing's check marker under %s cannot be read, so lease %s is not moved; remove the marker once no `worktree land` runs"
+            % (root / ".git" / (land_phase.CHECK_PREFIX + "*"), lease_id)
+        )
         raise lease.LeaseRefusedError(message)
     held = lease.gitlinks_at(root, lease.tree_tip(root, lease._cut_tree(record)))
     targets, new_tip = _targets(root, record, held)

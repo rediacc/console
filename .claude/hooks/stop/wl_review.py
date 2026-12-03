@@ -3022,11 +3022,40 @@ def _malformed_remedy(path, err, branch):
     )
 
 
-def stop_texts(st, limit=5, holders=()):
+def open_blocking_ids(st):
+    """The ids of the open findings the Stop hook would block on: at or above the block threshold and named by no leased `[>]` item. The lease reading (`wl_worktrees.review_fixes`) is asked about these alone, so a clean branch costs it nothing."""
+    fixing = {f.id for _p, f in st.get("blocking_in_flight", [])}
+    return [f.id for _p, f in st["blocking"] if f.id not in fixing]
+
+
+def _lease_fix_line(f, fix, me):
+    """The note line of an open finding whose fix sits in an unlanded lease: the lease, the commit and the command that lands it. A peer's lease is named as that session's to land."""
+    owner = str(fix.get("owner") or "")
+    mine = not owner or not me or owner.startswith(me) or me.startswith(owner)
+    whose = "" if mine else ", session %s's to land" % owner
+    return (
+        "OPEN [%s] %s %s:%d: its fix sits in unlanded lease %s (commit %s%s), so this waits on the landing, which marks it fixed: ./run.sh worktree land %s --all --me %s; push and merge still refuse it"
+        % (
+            f.severity,
+            f.id,
+            f.file,
+            f.line,
+            fix.get("lease", ""),
+            str(fix.get("sha") or "")[:12],
+            whose,
+            fix.get("lease", ""),
+            (me if mine else owner) or "<me>",
+        )
+    )
+
+
+def stop_texts(st, limit=5, holders=(), lease_fixes=None, me=""):
     """(block, malformed, note) for the Stop hook: the `commit-review` block, the `commit-review-malformed` block and the advisory, each "" when there is nothing to say.
 
     `holders` are the ids of this session's `[>]` items whose worker is verified live: the open-finding block lists every one of them once, and names the item in the in-flight line only when exactly one is live, since with several the finding belongs to whichever writer is fixing it.
+    `lease_fixes` is `wl_worktrees.review_fixes`' answer, {finding id: {"lease", "sha", "owner", ...}}: an open finding whose fix commit sits in an unlanded lease leaves the block for a note naming the lease and its land command (`me` is the stop's session prefix). The work left is the landing, which the lease's own check orders; blocking on the finding as well kept a stop red for the length of a landing that already carried the fix.
     """
+    lease_fixes = lease_fixes or {}
     # Each id once, in the order given: a repeated holder id is one live item, and counting it twice would hide the single-item case.
     holders = list(dict.fromkeys(h for h in holders or () if h))
     block = malformed = ""
@@ -3050,7 +3079,10 @@ def stop_texts(st, limit=5, holders=()):
     parts = []
     # The same wait stand-down for an open finding: one named by a leased `[>]` item waits on its writer; push and merge still refuse it.
     fixing = {f.id for _p, f in st.get("blocking_in_flight", [])}
-    open_blocking = [(p, f) for p, f in st["blocking"] if f.id not in fixing]
+    in_lease = [(p, f) for p, f in st["blocking"] if f.id not in fixing and f.id in lease_fixes]
+    open_blocking = [
+        (p, f) for p, f in st["blocking"] if f.id not in fixing and f.id not in lease_fixes
+    ]
     if open_blocking:
         lines = []
         for _p, f in open_blocking[:limit]:
@@ -3061,7 +3093,7 @@ def stop_texts(st, limit=5, holders=()):
         if holders:
             lines.append("live [>] item(s) of this session: %s" % ", ".join(holders))
         parts.append(
-            "OPEN PER-COMMIT REVIEW FINDING(S) at or above the block threshold on %s (%d). Fix each and mark it fixed, record why it is not a bug, or, for an operator-only triage, waive it with the operator's ASKED: answer. A finding a live writer is already fixing waits as a note once its leased [>] item names it:\n  %s"
+            "OPEN PER-COMMIT REVIEW FINDING(S) at or above the block threshold on %s (%d). Fix each and mark it fixed, record why it is not a bug, or, for an operator-only triage, waive it with the operator's ASKED: answer. A finding a live writer is already fixing waits as a note once its leased [>] item names it, and so does one whose fix commit in an unlanded lease names it (a `Fixes-Review: <finding id>` trailer):\n  %s"
             % (st["branch"], len(open_blocking), "\n  ".join(lines))
         )
     in_flight = {f.id for _p, f in st.get("deferred_in_flight", [])}
@@ -3085,6 +3117,7 @@ def stop_texts(st, limit=5, holders=()):
         % (f.severity, f.id, f.file, f.line)
         for _p, f in st.get("blocking_in_flight", [])
     ]
+    note_lines += [_lease_fix_line(f, lease_fixes[f.id], me) for _p, f in in_lease]
     note = (
         ("Per-commit reviews on %s:\n  %s" % (st["branch"], "\n  ".join(note_lines)))
         if note_lines
@@ -3228,8 +3261,47 @@ def _land_lock_live(lock):
     return True
 
 
+# A landing releases the lock while its check runs and leaves `rediacc-land.check.<pid>` (`<pid> <start ticks> <label>`) for that time; `.ci/rediacc_ci/dev/land_phase.py` writes it and holds the format. Read here without that module, as the lock is.
+LAND_CHECK_PREFIX = "rediacc-land.check."
+_STAT_STARTTIME = 19
+
+
+def _pid_start(pid):
+    """The start time of `pid` in clock ticks (`/proc/<pid>/stat` field 22), or 0 when /proc cannot say."""
+    try:
+        text = pathlib.Path("/proc", str(pid), "stat").read_text(encoding="utf-8", errors="replace")
+        return int(text.rsplit(")", 1)[1].split()[_STAT_STARTTIME])
+    except (OSError, ValueError, IndexError):
+        return 0
+
+
+def _check_phase_live(common):
+    """True when a landing under `common` is in its check phase: a marker naming a running pid with the start time it recorded. A marker of a gone or reused pid is stale; one that cannot be read or parsed is held, since its holder cannot be shown gone."""
+    for marker in sorted(pathlib.Path(common).glob(LAND_CHECK_PREFIX + "*")):
+        try:
+            words = marker.read_text(encoding="utf-8").split()
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return True
+        if len(words) < 2 or not words[0].isdigit() or not words[1].isdigit():
+            return True
+        pid, start = int(words[0]), int(words[1])
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            continue
+        except OSError:
+            return True
+        now = _pid_start(pid)
+        if start and now and now != start:
+            continue
+        return True
+    return False
+
+
 def pick_sequence_active(root):
-    """True while `root` is inside a pick sequence: a `CHERRY_PICK_HEAD`, a `sequencer` directory, or a `<git-common-dir>/rediacc-land.lock` naming a live pid (PLAN-landing-all.md D5)."""
+    """True while `root` is inside a pick sequence: a `CHERRY_PICK_HEAD`, a `sequencer` directory, a `<git-common-dir>/rediacc-land.lock` naming a live pid (PLAN-landing-all.md D5), or a landing in its check phase, which holds no lock and still commits the records itself."""
     root = pathlib.Path(root)
     rc, out = git(
         root,
@@ -3248,7 +3320,7 @@ def pick_sequence_active(root):
     pick_head, sequencer, common = paths
     if pick_head.exists() or sequencer.is_dir():
         return True
-    return _land_lock_live(common / LAND_LOCK)
+    return _land_lock_live(common / LAND_LOCK) or _check_phase_live(common)
 
 
 # --------------------------------------------------------------------------- the verbs (sections 5 and 6)

@@ -11,6 +11,7 @@ import sys
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.dev import land_phase
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_refresh as refresh_mod
 from rediacc_ci.dev import worktree_spike as spike
@@ -144,6 +145,29 @@ def test_refresh_refuses_while_a_live_land_holds_the_lock(tmp_path):
     # Control: a lock naming a dead pid does not hold the refresh.
     lock.write_text("999999999\n", encoding="utf-8")
     assert run_refresh(repo.root, "r").returncode == 0
+
+
+def test_refresh_refuses_a_lease_whose_landing_is_in_its_check_phase(tmp_path):
+    """The land lock is released while the check runs, so the marker is what keeps the lease under check from being rebased; another lease is free to move."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    other = cut(repo, "s")
+    tip, _sub_tip = advance_live(repo)
+    before = spike.must(tree, "rev-parse", "HEAD")
+    assert not (repo.root / ".git" / "rediacc-land.lock").exists()
+    with land_phase.check_phase(repo.root, "batch:q,r"):
+        result = run_refresh(repo.root, "r")
+        assert result.returncode == 1
+        assert "check" in result.stderr
+        assert "batch:q,r" in result.stderr
+        assert spike.must(tree, "rev-parse", "HEAD") == before
+        # Control: a lease the landing does not name is refreshed while the check runs.
+        moved = run_refresh(repo.root, "s")
+        assert moved.returncode == 0, moved.stderr
+        assert spike.must(other, "rev-parse", "HEAD") == tip
+    # Control: once the check phase ends the same refresh goes through.
+    assert run_refresh(repo.root, "r").returncode == 0
+    assert spike.must(tree, "rev-parse", "HEAD") == tip
 
 
 def test_refresh_refuses_a_run_inside_a_lease(tmp_path):

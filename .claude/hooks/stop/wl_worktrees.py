@@ -23,6 +23,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
 import subprocess
 import time
 from typing import Any
@@ -880,6 +881,70 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
                 )
             else:
                 out["unlanded"].append(row)
+    return out
+
+
+def _names_finding(message, finding_id):
+    """True when `message` holds `finding_id` as a whole token: `1234abcd.1` is not named by `1234abcd.12` or `x1234abcd.1`, and a sentence's closing period does not hide it."""
+    return (
+        re.search(r"(?<![0-9A-Za-z_.])%s(?![0-9A-Za-z_]|\.[0-9])" % re.escape(finding_id), message)
+        is not None
+    )
+
+
+def review_fixes(root, finding_ids):
+    """{finding id: {"lease", "repo", "sha", "owner", "path"}} for each of `finding_ids` (per-commit review finding ids) that a commit of an UNLANDED lease names, in a `Fixes-Review: <id>` trailer or anywhere in its message. The first lease in id order wins, and within it the oldest commit.
+
+    Every lease with a readable record is read, a peer's too: the fix is on its way either way, and the lease's own session is held to landing it (`worktree-unlanded`). A tree at the live tip costs no git call; a tree with commits costs one `git log`, and the landed reading (`unlanded_commits`) runs only for a lease whose message names a wanted finding. A lease git cannot read holds no fix, so its finding keeps blocking."""
+    wanted = [fid for fid in dict.fromkeys(finding_ids or ()) if fid]
+    if not wanted:
+        return {}
+    world = read_world(root)
+    landing = C.landing_record(pathlib.Path(root))
+    landing_branch = landing["branch"] if landing else ""
+    out: dict[str, dict[str, str]] = {}
+    for lease_id in sorted(world["leases"]):
+        record = world["records"].get(lease_id)
+        if not record or record.get("broken"):
+            continue
+        repos = world["leases"][lease_id]
+        tips = world["tips"]
+        if landing_branch and str(record.get("cut_from") or "") == landing_branch:
+            tips, why = landing_tips(repos, landing_branch)
+            if why:
+                continue
+        pins = world["pins"].get(lease_id) or {}
+        base = record.get("base") or {}
+        for repo in sorted(repos):
+            row = repos[repo]
+            tip = tips.get(repo, "")
+            pin = pins.get(repo, "")
+            heads = [h for h in dict.fromkeys((row["head"], pin)) if h and h != tip]
+            if not tip or not heads or all(h == base.get(repo) for h in heads):
+                continue
+            text = _git(
+                row["path"], "log", "--reverse", "--format=%H%x1f%B%x1e", *heads, "--not", tip
+            )
+            if text is None:
+                continue
+            named: dict[str, str] = {}
+            for entry in text.split("\x1e"):
+                sha, _, message = entry.strip().partition("\x1f")
+                for fid in wanted:
+                    if sha and fid not in out and fid not in named and _names_finding(message, fid):
+                        named[fid] = sha
+            if not named:
+                continue
+            left = unlanded_commits(row["path"], row["head"], pin, tip, base.get(repo, ""))
+            for fid, sha in named.items():
+                if left and sha in left:
+                    out[fid] = {
+                        "lease": lease_id,
+                        "repo": repo,
+                        "sha": sha,
+                        "owner": str(record.get("owner") or "")[:8],
+                        "path": str(record.get("path") or ""),
+                    }
     return out
 
 

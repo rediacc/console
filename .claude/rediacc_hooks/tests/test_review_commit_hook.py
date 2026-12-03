@@ -17,6 +17,7 @@ import time
 import types
 
 import pytest
+from rediacc_ci.dev import land_phase
 
 from rediacc_hooks import lifecycle
 from rediacc_hooks.tests import wlfix
@@ -736,6 +737,45 @@ def test_a_land_lock_naming_a_dead_pid_prints_the_note_as_today(world):
     _land_lock(world).write_text("%d\n" % _dead_pid(), encoding="utf-8")
     assert not R.pick_sequence_active(world.repo)
     _assert_noted(world, sha)
+
+
+def _check_marker(world, pid, start=0, label="w1"):
+    path = _land_lock(world).with_name("rediacc-land.check.%d" % pid)
+    path.write_text("%d %d %s\n" % (pid, start, label), encoding="utf-8")
+    return path
+
+
+def test_a_landing_in_its_check_phase_holds_the_commit_note(world):
+    """The land lock is released while the check runs; the check marker keeps the note held, since the landing still commits the records itself."""
+    sha = _fresh_review(world)
+    assert not _land_lock(world).exists()
+    marker = _check_marker(world, os.getpid())
+    assert R.pick_sequence_active(world.repo)
+    _assert_held(world, sha)
+    # Control: with the marker gone the repository is quiet again.
+    marker.unlink()
+    assert not R.pick_sequence_active(world.repo)
+
+
+def test_a_check_marker_naming_a_dead_pid_prints_the_note_as_today(world):
+    sha = _fresh_review(world)
+    _check_marker(world, _dead_pid())
+    assert not R.pick_sequence_active(world.repo)
+    _assert_noted(world, sha)
+
+
+def test_the_review_hook_reads_the_marker_the_landing_writes(world):
+    """One file format, two readers: the marker `land_phase.enter_check` writes is active to `pick_sequence_active`, a reused pid (another start time) is not, and an unparsable marker is held."""
+    marker = land_phase.enter_check(world.repo, "batch:w1,w2")
+    assert R.pick_sequence_active(world.repo)
+    pid, start, label = marker.read_text(encoding="utf-8").split(None, 2)
+    if int(start):
+        marker.write_text("%s %d %s" % (pid, int(start) + 1, label), encoding="utf-8")
+        assert not R.pick_sequence_active(world.repo)
+    marker.write_text("garbage\n", encoding="utf-8")
+    assert R.pick_sequence_active(world.repo)
+    land_phase.leave_check(marker)
+    assert not R.pick_sequence_active(world.repo)
 
 
 def test_a_quiet_repository_prints_the_note_as_today(world):
