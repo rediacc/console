@@ -25,7 +25,7 @@
  * event stream, so the client's render path is identical in both modes.
  */
 
-import type { JobOverlap, JobState } from '@rediacc/shared/cli-contract/wire';
+import type { JobOverlap, JobState, WireEventType } from '@rediacc/shared/cli-contract/wire';
 
 /**
  * One step of a `job start --steps` plan, as renet keeps it in the spool. The
@@ -43,7 +43,8 @@ interface JobStepPlan {
 
 /** Structured event from renet's NDJSON events protocol. */
 export interface RenetEvent {
-  type: 'log' | 'step_start' | 'step_done' | 'output' | 'result';
+  /** Every wire event type, the run event contract's (PLAN-run-animations D3) included. */
+  type: WireEventType;
   ts?: string;
   name?: string;
   msg?: string;
