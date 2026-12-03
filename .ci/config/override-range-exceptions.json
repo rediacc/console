@@ -1,0 +1,16 @@
+{
+  "$comment": [
+    "Reviewed per-edge exceptions to scripts/gates/check-override-ranges.ts. The `overrides` entry stays in force for every other edge; one entry excuses exactly one lockfile edge.",
+    "Entry: lockfile (the gate's label, `package-lock.json` or `<dir>/package-lock.json`), dependent (its lockfile key), dependency (the overridden package), declared (the range the dependent declares, verbatim), reason (`BLOCKER:` plus the BLOCKER quality rules).",
+    "An entry that excuses no out-of-range edge in the run is STALE and fails the gate, so it dies with the pin it excused."
+  ],
+  "exceptions": [
+    {
+      "lockfile": "package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.21.0",
+      "reason": "BLOCKER: miniflare (cloudflare/workers-sdk) pins ws to exactly 8.21.0 in every release, which GHSA-37g9-w4hg-h9qr (fixed in 8.23.0) makes the override floor reject; it is test-only in packages/shared, operator ruling ASKED:2026-12-03 keeps it; retire this entry when a miniflare release accepts ws >=8.23"
+    }
+  ]
+}
