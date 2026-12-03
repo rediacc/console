@@ -1212,7 +1212,7 @@ export const RENET_FUNCTIONS = [
   'setup',
 ] as const;
 
-export const RENET_FUNCTIONS_VERSION = 'v4.0.1-241-g95f12b58';
+export const RENET_FUNCTIONS_VERSION = 'dev';
 
 export type RenetFunctionName = (typeof RENET_FUNCTIONS)[number];
 
@@ -1315,6 +1315,9 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'datastore_volumes_open',
   'forensics_level',
   'kube_apply',
+  'kube_csi_csr',
+  'kube_csi_node_install',
+  'kube_csi_sign',
   'kube_delete',
   'kube_fork_dest_prep',
   'kube_health',
