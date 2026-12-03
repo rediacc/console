@@ -63,7 +63,7 @@ TREES = (TREE_DEVELOPMENT, TREE_LANDING)
 
 LEASE_HELP = """\
 Usage: ./run.sh worktree lease [--name <slug>] [--owner <id8>] [--tree development|landing]
-                                  [--at-committed-gitlinks]
+                                  [--at-committed-gitlinks] [--box <PLAN-file>.md#<sig8>]...
 
 Make one detached tree under .claude/worktrees at the live branch's tip, with
 each submodule at its gitlink and dependencies seeded. Uncommitted work in the
@@ -81,7 +81,27 @@ Options:
   --at-committed-gitlinks
                   Cut although a submodule checkout is ahead of its committed
                   gitlink or its index gitlink differs; names what the lease lacks.
+  --box <PLAN-file>.md#<sig8>
+                  Record an open plan box the lease serves (repeatable) as a
+                  `declared` row of the record's `boxes`. Refused, with nothing
+                  made, for a box that is no open box. Each lease commit's
+                  `Plan-Box:` trailers join the same list as `trailer` rows when
+                  the post-commit hook moves the pin.
 """
+BIND_HELP = """\
+Usage: ./run.sh worktree bind <id> --box <PLAN-file>.md#<sig8> [--box ...]
+
+Record the open plan boxes an existing lease serves, as `declared` rows of its
+record's `boxes` (PLAN-box-lease-binding D2). `worklist.py --lease` runs it for
+a harness lease, whose record the WorktreeCreate hook made from a name alone.
+A box the record already names is not added twice. Refused for a lease with no
+record and for a box that is no open box; nothing is written then.
+"""
+# Where a box row came from: `lease --box` and `bind` declare it, the pin move reads it from a commit's `Plan-Box:` trailer.
+BOX_DECLARED = "declared"
+BOX_TRAILER = "trailer"
+# The most commits one pin move reads for trailers; a pin that has lagged further is caught up by the next move.
+TRAILER_SCAN_MAX = 200
 
 
 class LeaseRefusedError(RuntimeError):
@@ -419,7 +439,10 @@ def _verify(path, root, tip, shas):
 
 
 def _write_record(root, record):
-    records = root / ".git" / RECORD_DIR
+    _write_record_in(root / ".git" / RECORD_DIR, record)
+
+
+def _write_record_in(records, record):
     target = records / ("%s.json" % record["id"])
     partial = records / (".%s.partial" % record["id"])
     partial.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -573,8 +596,8 @@ def _moved_message(moved):
     ) % ("\n  ".join(lines), subs)
 
 
-def make_lease(root, *, name="", owner="", agent="", tree="", at_committed=False):
-    """Make one tree and return its normalized absolute path. Raises `LeaseRefusedError`, with nothing left behind, when it cannot. `tree` names where it is cut (TREES); "" means the tree `root` sits in."""
+def make_lease(root, *, name="", owner="", agent="", tree="", at_committed=False, boxes=()):
+    """Make one tree and return its normalized absolute path. Raises `LeaseRefusedError`, with nothing left behind, when it cannot. `tree` names where it is cut (TREES); "" means the tree `root` sits in. `boxes` are `<PLAN-file>.md#<sig8>` specs, each an open box, recorded as `declared` rows."""
     origin = os.path.realpath(root)
     if tree and tree not in TREES:
         message = "unknown tree %r: one of %s" % (tree, ", ".join(TREES))
@@ -583,6 +606,7 @@ def make_lease(root, *, name="", owner="", agent="", tree="", at_committed=False
     # `_main_checkout` answers another path only for the landing tree the record binds.
     if not tree:
         tree = TREE_DEVELOPMENT if os.path.realpath(root) == origin else TREE_LANDING
+    box_rows = declared_boxes(root, boxes)
     tip = tree_tip(root, tree)
     held = gitlinks_at(root, tip)
     # Design 2 step 4 names no exception, and an empty directory would pass `_verify` while the writer reads no code there.
@@ -609,7 +633,9 @@ def make_lease(root, *, name="", owner="", agent="", tree="", at_committed=False
     before = _signal_handlers()
     try:
         spike.arm_signals()
-        return _make_lease_armed(root, repo, held, tip, path, lease_id, owner, agent, tree)
+        return _make_lease_armed(
+            root, repo, held, tip, path, lease_id, owner, agent, tree, box_rows
+        )
     finally:
         _restore_signal_handlers(before)
 
@@ -631,7 +657,7 @@ def _restore_signal_handlers(before):
         raise failure
 
 
-def _make_lease_armed(root, repo, held, tip, path, lease_id, owner, agent, tree):
+def _make_lease_armed(root, repo, held, tip, path, lease_id, owner, agent, tree, box_rows=()):
     tmpdir, made_tmpdir = "", False
     try:
         _add_tree(root, path, tip, lease_id)
@@ -651,6 +677,7 @@ def _make_lease_armed(root, repo, held, tip, path, lease_id, owner, agent, tree)
                 "tree": tree,
                 "tmpdir": tmpdir,
                 "cut_from": tree_branch(root, tree),
+                "boxes": list(box_rows),
                 "created_at": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             },
         )
@@ -675,10 +702,16 @@ def _default_owner():
 
 def _parse(args):
     """`{"name": ..., "owner": ..., "tree": ...}`, or None after an error line (D4: anything else is refused)."""
-    values = {"name": "", "owner": "", "tree": "", "at_committed": False}
+    values = {"name": "", "owner": "", "tree": "", "at_committed": False, "boxes": []}
     rest = list(args)
     while rest:
         arg = rest.pop(0)
+        if arg == "--box":
+            if not rest or rest[0].startswith("-"):
+                log.error("--box needs a value: <PLAN-file>.md#<sig8>")
+                return None
+            values["boxes"].append(rest.pop(0))
+            continue
         if arg == "--at-committed-gitlinks":
             values["at_committed"] = True
             continue
@@ -714,11 +747,136 @@ def cmd_lease(args):
             owner=values["owner"] or _default_owner(),
             tree=values["tree"],
             at_committed=values["at_committed"],
+            boxes=values["boxes"],
         )
     except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)
         return 1
     sys.stdout.write(path + "\n")
+    sys.stdout.flush()
+    return 0
+
+
+def _stamp():
+    return datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def declared_boxes(root, specs):
+    """One `declared` row per `<PLAN-file>.md#<sig8>` spec, each judged against the plans of the main checkout `root` by the reader the lease commit-msg hook and `land` run. Raises LeaseRefusedError naming the first spec that is no open box."""
+    if not specs:
+        return []
+    pb = _hook_module("wl_planbox")
+    progress = pb.read_progress(root)
+    at = _stamp()
+    rows = []
+    for spec in specs:
+        parsed = pb.parse_plan_box("box\n\n%s: %s clauses=all\n" % (pb.TRAILER_KEY, spec))
+        problems = list(parsed.errors)
+        if not problems and not parsed.boxes:
+            problems = ["%r names no box; a box is <PLAN-file>.md#<sig8>" % spec]
+        for box in parsed.boxes:
+            problems += pb.box_problems(root, box, progress)
+        if problems:
+            message = "--box %s: %s" % (spec, "; ".join(problems))
+            raise LeaseRefusedError(message)
+        box = parsed.boxes[0]
+        rows.append({"plan": box.plan, "sig": box.sig, "source": BOX_DECLARED, "at": at})
+    return _union_boxes([], rows)[0]
+
+
+def _box_key(row):
+    return (str(row.get("plan") or ""), str(row.get("sig") or ""), str(row.get("source") or ""))
+
+
+def _union_boxes(existing, rows):
+    """`(merged, added)`: `existing` with each row of `rows` whose (plan, sig, source) it lacks appended."""
+    merged = [row for row in existing if isinstance(row, dict)]
+    seen = {_box_key(row) for row in merged}
+    added = []
+    for row in rows:
+        if _box_key(row) not in seen:
+            seen.add(_box_key(row))
+            merged.append(row)
+            added.append(row)
+    return merged, added
+
+
+def _load_record(records, lease_id):
+    """The record of `lease_id` under `records`, or None when it has none. An unreadable record raises ValueError, a record that is no object TypeError."""
+    path = records / ("%s.json" % lease_id)
+    if not path.is_file():
+        return None
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(record, dict):
+        message = "the record %s is no JSON object" % path
+        raise TypeError(message)
+    return record
+
+
+def _merge_boxes(records, lease_id, rows):
+    """Union `rows` into the record's `boxes` under the lease lock and return the rows added. Raises LeaseRefusedError when the lease has no record."""
+    with _locked(records):
+        record = _load_record(records, lease_id)
+        if record is None:
+            message = "no lease named %s" % lease_id
+            raise LeaseRefusedError(message)
+        merged, added = _union_boxes(record.get("boxes") or [], rows)
+        if added or "boxes" not in record:
+            record["boxes"] = merged
+            _write_record_in(records, record)
+    return added
+
+
+def run_bind(root, lease_id, specs):
+    """Add `declared` rows for `specs` to the record of `lease_id`. Returns the lines to print; raises LeaseRefusedError with nothing written."""
+    root = pathlib.Path(os.path.realpath(root))
+    root = _main_checkout(_holding_checkout(root) or root)
+    records = root / ".git" / RECORD_DIR
+    if not ID_RE.match(lease_id) or _load_record(records, lease_id) is None:
+        message = "no lease named %s" % lease_id
+        raise LeaseRefusedError(message)
+    rows = declared_boxes(root, specs)
+    added = {_box_key(row) for row in _merge_boxes(records, lease_id, rows)}
+    return [
+        "%s %s %s#%s"
+        % (
+            lease_id,
+            "binds" if _box_key(row) in added else "already binds",
+            row["plan"],
+            row["sig"],
+        )
+        for row in rows
+    ]
+
+
+def _parse_bind(args):
+    """`(id, specs)`, or None after an error line."""
+    rest, lease_id, specs = list(args), "", []
+    while rest:
+        arg = rest.pop(0)
+        if arg == "--box" and rest and not rest[0].startswith("-"):
+            specs.append(rest.pop(0))
+        elif not arg.startswith("-") and not lease_id:
+            lease_id = arg
+        else:
+            log.error("Unknown or incomplete option: %s" % arg)
+            return None
+    if not lease_id or not specs:
+        log.error("bind needs <id> --box <PLAN-file>.md#<sig8>")
+        return None
+    return lease_id, specs
+
+
+def cmd_bind(args):
+    parsed = _parse_bind(args)
+    if parsed is None:
+        return 1
+    try:
+        lines = run_bind(paths.repo_root(), *parsed)
+    except (OSError, RuntimeError, ValueError, TypeError, subprocess.SubprocessError) as exc:
+        log.error("refused: %s" % exc)
+        return 1
+    sys.stdout.write("".join(line + "\n" for line in lines))
     sys.stdout.flush()
     return 0
 
@@ -750,9 +908,52 @@ def move_pin(directory):
         return head
     if old and spike.git(directory, "merge-base", "--is-ancestor", old, head).returncode != 0:
         log.warn("%s stays at %s: HEAD %s does not descend from it" % (ref, old, head))
+        _record_trailer_boxes(directory, lease_tree, head, old)
         return old
     spike.must(directory, "update-ref", ref, head, old)
+    _record_trailer_boxes(directory, lease_tree, head, old)
     return head
+
+
+def _record_trailer_boxes(directory, lease_tree, head, old):
+    """Union the `Plan-Box:` boxes of the commits this pin move passes over (reachable from `head`, not from the old pin nor the lease's base) into the lease record as `trailer` rows (PLAN-box-lease-binding D2). The pin has already moved, so a failure here is a warning, never a refusal."""
+    lease_id = os.path.basename(lease_tree)
+    main = pathlib.Path(lease_tree).parents[len(spike.HOLDER.parts)]
+    records = main / ".git" / RECORD_DIR
+    try:
+        record = _load_record(records, lease_id)
+        if record is None:
+            return
+        top = spike.must(directory, "rev-parse", "--show-toplevel")
+        key = os.path.relpath(os.path.realpath(top), os.path.realpath(lease_tree))
+        base = str((record.get("base") or {}).get(key) or "")
+        rows = _trailer_rows(directory, head, [sha for sha in (old, base) if sha])
+        if rows:
+            _merge_boxes(records, lease_id, rows)
+    except (OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
+        log.warn("lease %s: the Plan-Box boxes of %s were not recorded: %s" % (lease_id, head, exc))
+
+
+def _trailer_rows(directory, head, exclude):
+    """One `trailer` row per box the `Plan-Box:` trailers of `head`'s new commits name, oldest commit first."""
+    listed = spike.must(
+        directory,
+        "log",
+        "--reverse",
+        "-n",
+        str(TRAILER_SCAN_MAX),
+        "--format=%B%x1e",
+        head,
+        "--not",
+        *exclude,
+    )
+    pb = _hook_module("wl_planbox")
+    at = _stamp()
+    return [
+        {"plan": box.plan, "sig": box.sig, "source": BOX_TRAILER, "at": at}
+        for message in listed.split("\x1e")
+        for box in pb.parse_plan_box(message).boxes
+    ]
 
 
 def cmd_pin(args):
@@ -1511,8 +1712,9 @@ def cmd_land(args):
 LEASES_HELP = """\
 Usage: ./run.sh worktree leases [--json]
 
-Read-only. List every lease with its owner, base, dirty count and unlanded
-commits per repo.
+Read-only. List every lease with its owner, base, dirty count, unlanded
+commits per repo and the plan boxes its record names (`declared` by
+`lease --box` or `bind`, `trailer` from a commit's `Plan-Box:` at the pin move).
 """
 GC_HELP = """\
 Usage: ./run.sh worktree gc [--write] [--id <id>]
@@ -2716,6 +2918,7 @@ def lease_rows(root):
                 },
                 "problems": facts.problems,
                 "hold": _hold_row(world, lease_id),
+                "boxes": [row for row in record.get("boxes") or [] if isinstance(row, dict)],
             }
         )
     return rows
@@ -2756,14 +2959,28 @@ def _lease_line(row):
             tree += "  held for #%s: %s%s" % (hold["item"], hold["reason"], note)
         else:
             tree += "  %s%s" % (hold["reason"], note)
-    return "  %-24s owner %-10s base %-12s dirty %d  unlanded: %s%s" % (
+    return "  %-24s owner %-10s base %-12s dirty %d  unlanded: %s%s%s" % (
         row["id"],
         row["owner"] or "unknown",
         base,
         row["dirty"],
         commits or "none",
         tree,
+        _boxes_column(row.get("boxes") or []),
     )
+
+
+def _boxes_column(rows):
+    """`  boxes: <plan>#<sig> (<sources>), ...`, or "" for a lease that names no box."""
+    sources: dict = {}
+    for row in rows:
+        key = "%s#%s" % (row.get("plan") or "?", row.get("sig") or "?")
+        sources.setdefault(key, [])
+        if (row.get("source") or "?") not in sources[key]:
+            sources[key].append(row.get("source") or "?")
+    if not sources:
+        return ""
+    return "  boxes: " + ", ".join("%s (%s)" % (k, ", ".join(v)) for k, v in sources.items())
 
 
 def cmd_leases(args):

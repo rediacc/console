@@ -118,6 +118,7 @@ SUBCOMMAND_HELP = {
     "prune": PRUNE_HELP,
     "lease": worktree_lease.LEASE_HELP,
     "pin": worktree_lease.PIN_HELP,
+    "bind": worktree_lease.BIND_HELP,
     "land": worktree_lease.LAND_HELP,
     "refresh": worktree_refresh.REFRESH_HELP,
     "commit": worktree_commit.COMMIT_HELP,
@@ -143,6 +144,7 @@ Commands:
   prune             Cleanup of worktrees with merged PRs
   lease [options]   Make one detached tree for a writer under .claude/worktrees
   pin               Move this lease tree's pin to its HEAD (the post-commit hook runs it)
+  bind <id> --box <PLAN-file>.md#<sig8>  Record the open plan boxes a lease serves
   commit --msg <file> -- <paths>  In a lease: add and commit exactly those paths, hooks in force
   refresh <id>      Move a lease onto the live tip (rebasing its commits); run in the main checkout
   land <id>         Land a lease: --all --me <prefix> runs picks, generate, check, ticks and gc; bare prints the picks
@@ -919,6 +921,7 @@ COMMANDS = {
     "prune": cmd_prune,
     "lease": worktree_lease.cmd_lease,
     "pin": worktree_lease.cmd_pin,
+    "bind": worktree_lease.cmd_bind,
     "land": worktree_lease.cmd_land,
     "refresh": worktree_refresh.cmd_refresh,
     "commit": worktree_commit.cmd_commit,

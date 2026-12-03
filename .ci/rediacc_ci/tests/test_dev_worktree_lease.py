@@ -4207,3 +4207,149 @@ def test_box_text_skips_tick_records_but_keeps_the_lines_after_them(monkeypatch)
     assert "`two` rc 0" in text
     assert "(ticked)" not in text
     assert "next box" not in text
+
+
+# --------------------------------------------------------------------------- the lease records its boxes (PLAN-box-lease-binding BB2, Design D2) ---------------------------------------------------------------------------
+
+BOX_ID = "bx"
+
+
+def unseeded(monkeypatch):
+    """Leases made in this process without the dependency seed and its verify: a box row reads neither."""
+    monkeypatch.setattr(lease, "_run_seed", lambda *_args: None)
+    monkeypatch.setattr(lease, "_verify", lambda *_args: None)
+
+
+def record_of(root, lease_id):
+    return json.loads((root / ".git" / lease.RECORD_DIR / ("%s.json" % lease_id)).read_text())
+
+
+def box_keys(record, source=None):
+    return [
+        (row["plan"], row["sig"], row["source"])
+        for row in record.get("boxes", [])
+        if source is None or row["source"] == source
+    ]
+
+
+@pytest.fixture
+def box_repo(tmp_path, monkeypatch):
+    unseeded(monkeypatch)
+    repo = make_repo(tmp_path.resolve())
+    plant_plan(repo.root)
+    monkeypatch.setenv(paths.ROOT_ENV, str(repo.root))
+    return repo
+
+
+def test_lease_box_writes_a_declared_row(box_repo, capsys):
+    spec = "%s#%s" % (FX_PLAN, FX_OPEN)
+    assert lease.cmd_lease(["--name", BOX_ID, "--box", spec]) == 0, capsys.readouterr().err
+    record = record_of(box_repo.root, BOX_ID)
+    assert box_keys(record) == [(FX_PLAN, FX_OPEN, "declared")]
+    assert record["boxes"][0]["at"].endswith("Z")
+
+
+def test_lease_without_box_writes_an_empty_boxes_field(box_repo, capsys):
+    assert lease.cmd_lease(["--name", BOX_ID]) == 0, capsys.readouterr().err
+    assert record_of(box_repo.root, BOX_ID)["boxes"] == []
+
+
+@pytest.mark.parametrize(
+    ("spec", "why"),
+    [
+        ("%s#%s" % (FX_PLAN, FX_DONE), "no open box"),
+        ("PLAN-nope.md#%s" % FX_OPEN, "no plan under agent/plans/"),
+        ("%s#%s" % (FX_PLAN, FX_OPEN[:7]), "8 lowercase hex"),
+        ("%s#%s clauses=all" % (FX_PLAN, FX_OPEN), "malformed"),
+    ],
+)
+def test_lease_box_refuses_a_sig_that_is_no_open_box_and_leaves_nothing(
+    box_repo, capsys, spec, why
+):
+    assert lease.cmd_lease(["--name", BOX_ID, "--box", spec]) == 1
+    captured = capsys.readouterr()
+    assert why in captured.err, captured.err
+    assert captured.out == ""
+    leaves_nothing(box_repo, BOX_ID)
+
+
+def test_lease_box_needs_a_value(box_repo, capsys):
+    assert lease.cmd_lease(["--name", BOX_ID, "--box"]) == 1
+    assert "--box needs a value" in capsys.readouterr().err
+    leaves_nothing(box_repo, BOX_ID)
+
+
+def test_bind_adds_to_an_existing_record_once(box_repo, capsys):
+    lease.make_lease(box_repo.root, name=BOX_ID)
+    first = "%s#%s" % (FX_PLAN, FX_OPEN)
+    second = "%s#%s" % (FX_PLAN, FX_MAPPED)
+    assert lease.cmd_bind([BOX_ID, "--box", first]) == 0, capsys.readouterr().err
+    assert lease.cmd_bind([BOX_ID, "--box", first, "--box", second]) == 0
+    out = capsys.readouterr().out
+    assert "%s binds %s" % (BOX_ID, second) in out, out
+    assert box_keys(record_of(box_repo.root, BOX_ID)) == [
+        (FX_PLAN, FX_OPEN, "declared"),
+        (FX_PLAN, FX_MAPPED, "declared"),
+    ]
+
+
+def test_bind_through_the_worktree_dispatch(box_repo):
+    lease.make_lease(box_repo.root, name=BOX_ID)
+    done = run_verb(box_repo.root, "bind", BOX_ID, "--box", "%s#%s" % (FX_PLAN, FX_OPEN))
+    assert done.returncode == 0, done.stderr
+    assert box_keys(record_of(box_repo.root, BOX_ID)) == [(FX_PLAN, FX_OPEN, "declared")]
+    assert "bind" in run_verb(box_repo.root, "help").stdout
+    assert "--box" in run_verb(box_repo.root, "bind", "--help").stdout
+
+
+@pytest.mark.parametrize(
+    ("args", "why"),
+    [
+        (["nolease", "--box", "%s#%s" % (FX_PLAN, FX_OPEN)], "no lease named nolease"),
+        ([BOX_ID, "--box", "%s#%s" % (FX_PLAN, FX_DONE)], "no open box"),
+        ([BOX_ID], "bind needs <id> --box"),
+        ([BOX_ID, "--bogus"], "Unknown or incomplete option"),
+    ],
+)
+def test_bind_refuses_an_unknown_lease_or_box_and_writes_nothing(box_repo, capsys, args, why):
+    lease.make_lease(box_repo.root, name=BOX_ID)
+    before = record_of(box_repo.root, BOX_ID)
+    assert lease.cmd_bind(args) == 1
+    captured = capsys.readouterr()
+    assert why in captured.err, captured.err
+    assert captured.out == ""
+    assert record_of(box_repo.root, BOX_ID) == before
+
+
+def test_pin_move_adds_a_trailer_row_for_a_plan_box_commit(pinned):
+    repo, tree = pinned
+    plant_plan(repo.root)
+    committed(tree, "none.txt")
+    assert box_keys(record_of(repo.root, PIN_ID)) == [], "a `Plan-Box: none` commit binds nothing"
+    trailers = "PR-TASK: 1f877343\nPlan-Box: %s#%s clauses=all\n" % (FX_PLAN, FX_OPEN)
+    lease_commit(tree, "boxed.txt", trailers)
+    lease_commit(tree, "again.txt", trailers)
+    assert box_keys(record_of(repo.root, PIN_ID)) == [(FX_PLAN, FX_OPEN, "trailer")]
+    assert pin_at(repo.root) == spike.must(tree, "rev-parse", "HEAD")
+
+
+def test_pin_move_of_a_submodule_commit_adds_its_trailer_row(pinned):
+    repo, tree = pinned
+    plant_plan(repo.root)
+    trailers = "PR-TASK: 1f877343\nPlan-Box: %s#%s clauses=all\n" % (FX_PLAN, FX_MAPPED)
+    lease_commit(tree / SUB, "boxed-sub.txt", trailers)
+    assert box_keys(record_of(repo.root, PIN_ID)) == [(FX_PLAN, FX_MAPPED, "trailer")]
+
+
+def test_leases_json_and_text_carry_the_boxes(box_repo):
+    lease.make_lease(box_repo.root, name=BOX_ID)
+    age_record(box_repo.root, BOX_ID)
+    assert lease.cmd_bind([BOX_ID, "--box", "%s#%s" % (FX_PLAN, FX_OPEN)]) == 0
+    done = run_verb(box_repo.root, "leases", "--json")
+    assert done.returncode == 0, done.stderr
+    rows = json.loads(done.stdout)
+    assert [(b["plan"], b["sig"], b["source"]) for b in rows[0]["boxes"]] == [
+        (FX_PLAN, FX_OPEN, "declared")
+    ]
+    text = run_verb(box_repo.root, "leases").stdout
+    assert "boxes: %s#%s (declared)" % (FX_PLAN, FX_OPEN) in text, text
