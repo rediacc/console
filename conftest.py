@@ -89,6 +89,20 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 
 _GROUP_LOCK = pytest.StashKey[xdist_groups.MachineGroupLock]()
+GROUP_LOCK_SKIP_PREFIX = "group lock not acquired: "
+
+
+def pytest_runtest_logreport(report: pytest.TestReport) -> None:
+    """Count every item skipped because its machine-wide group lock stayed with a live holder (serial runs and the xdist controller both see each report)."""
+    if (
+        report.skipped
+        and isinstance(report.longrepr, tuple)
+        and GROUP_LOCK_SKIP_PREFIX in str(report.longrepr[-1])
+    ):
+        _LOGREPORT_SKIPS.append(report.nodeid)
+
+
+_LOGREPORT_SKIPS: list[str] = []
 
 
 def _group_of(item: pytest.Item | None) -> str | None:
@@ -120,7 +134,8 @@ def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None):
         # A live holder past the bound gives the group up for this run: each of its items is skipped naming that holder, rather than the session aborting with INTERNALERROR.
         reason = lock.enter_or_skip_reason(group)
         if reason is not None:
-            item.add_marker(pytest.mark.skip(reason=reason))
+            # Skipped rather than run, so its fixtures never collide with the live holder; the prefix lets the controller fail the session (pytest_runtest_logreport below), since a gate that skipped its own tests has not passed.
+            item.add_marker(pytest.mark.skip(reason=GROUP_LOCK_SKIP_PREFIX + reason))
     elif lock.held is not None:
         lock.release()
     # The write record ("Write attribution" below) names the test running when a tree write happened; setup, call and teardown all belong to it.
@@ -573,6 +588,13 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 def pytest_sessionfinish(session: pytest.Session) -> None:
     config = session.config
+    if _LOGREPORT_SKIPS and not hasattr(config, "workerinput"):
+        # A group given up to a live holder leaves its tests unrun; the run must not read as a pass.
+        sys.stderr.write(
+            "group lock: %d test(s) skipped because a live process held their group past the bound, so the run fails (first: %s)\n"
+            % (len(_LOGREPORT_SKIPS), _LOGREPORT_SKIPS[0])
+        )
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
     if hasattr(config, "workerinput"):
         # A worker hands its write record and notes to the controller, which judges the run once.
         if os.environ.get(SNAPSHOT_ENV) != "0":

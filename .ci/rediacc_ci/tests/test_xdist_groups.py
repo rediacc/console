@@ -744,7 +744,7 @@ def test_a_holder_in_another_pid_namespace_is_not_judged(tmp_path) -> None:
 
 
 def test_the_root_conftest_skips_a_group_held_past_the_bound_naming_the_holder(tmp_path) -> None:
-    """The real conftest on the real declaring module, with its group held by a live process: every item is skipped naming the holder, where the session used to end in INTERNALERROR."""
+    """The real conftest on the real declaring module, with its group held by a live process: every item is skipped naming the holder and the session fails, where it used to end in INTERNALERROR."""
     lease = tmp_path / "lease"
     holder = _hold(lease / "groups", "hooks-guards", 120)
     env = {
@@ -778,8 +778,11 @@ def test_the_root_conftest_skips_a_group_held_past_the_bound_naming_the_holder(t
         holder.wait()
     out = proc.stdout + proc.stderr
     assert "INTERNALERROR" not in out, out[-3000:]
-    assert proc.returncode == 0, out[-3000:]
     assert re.search(r"\d+ skipped", out), out[-3000:]
+    # Skipped tests are unrun tests: the session fails, naming why, instead of reading as a pass (review 0210b73a.1).
+    assert proc.returncode == 1, out[-3000:]
+    assert "group lock:" in out, out[-3000:]
+    assert "so the run fails" in out, out[-3000:]
     assert "passed" not in out.splitlines()[-1], out[-3000:]
     assert "pid %d (" % holder.pid in out, out[-3000:]
 
