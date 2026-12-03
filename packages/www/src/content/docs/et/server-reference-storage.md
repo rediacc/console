@@ -60,4 +60,4 @@ Kasutaja töövoog on lehel [Kubernetes](/et/docs/kubernetes), mida juhivad `rdc
 
 - [Serveri viide](/et/docs/server-reference)
 - [Kubernetese platvorm](/et/docs/kubernetes-platform)
-- [Masina seadistus](/et/docs/setup)
+- [Masina ülesseadmine](/et/docs/setup)

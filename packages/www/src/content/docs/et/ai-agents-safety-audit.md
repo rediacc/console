@@ -22,7 +22,7 @@ Iga rida on JSON, milles on aeg, tegija (`human` või `agent` koos signaalidega,
 {"ts":"2026-04-21T10:02:51.114Z","actor":{"kind":"agent","agentSignals":["CLAUDECODE"]},"command":"config edit","paths":[],"outcome":"refused","reason":"agent environment","prevHash":"sha256:abc1..."}
 ```
 
-Logi asub kasutaja Rediacci seadistuskaustas, on loetav ainult sellele kasutajale ja vahetub 10 MB juures. Organisatsioonidele, kes kasutavad krüptitud seadistushoidlat, peab server teist ahelat organisatsiooni ja päeva kohta.
+Logi asub kasutaja Rediacci seadistuskaustas, on loetav ainult sellele kasutajale ja vahetub 10 MB juures. Organisatsioonidele, kes kasutavad krüptitud konfiguratsioonisalvet, peab server teist ahelat organisatsiooni ja päeva kohta.
 
 ## Logi lugemine
 

@@ -71,4 +71,4 @@ Hetktõmmis katab iga Cephi toega andmehoidla ühel hetkel ega peata midagi. See
 
 - [Kubernetes](/et/docs/kubernetes)
 - [Kubernetese platvorm](/et/docs/kubernetes-platform)
-- [Masina seadistus](/et/docs/setup)
+- [Masina ülesseadmine](/et/docs/setup)

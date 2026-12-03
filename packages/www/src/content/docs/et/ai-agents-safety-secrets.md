@@ -67,4 +67,4 @@ Kaks tava sulgevad ülejäänud lüngad:
 
 - [Tehisintellekti agendi ohutus](/et/docs/ai-agents-safety)
 - [Auditilogi](/et/docs/ai-agents-safety-audit)
-- [Krüptitud seadistushoidla](/et/docs/config-storage)
+- [Konfiguratsioonisalv](/et/docs/config-storage)

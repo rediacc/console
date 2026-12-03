@@ -73,6 +73,6 @@ Käsk hävitab virtuaalmasina ja eemaldab selle seadistusest. See küsib kinnitu
 
 ## Seotud
 
-- [Masina seadistus](/et/docs/setup) käsitsi loodud serverite jaoks
+- [Masina ülesseadmine](/et/docs/setup) käsitsi loodud serverite jaoks
 - [Avaliku liikluse seadistus](/et/docs/setup-infrastructure) proksi ja DNS-i sammu jaoks
-- [Varundus ja taastamine](/et/docs/backup-restore) hoidlate kaitsmiseks enne hävitamist
+- [Varundamine ja taastamine](/et/docs/backup-restore) hoidlate kaitsmiseks enne hävitamist

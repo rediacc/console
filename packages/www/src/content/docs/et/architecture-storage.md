@@ -35,7 +35,7 @@ Taustaprogramm valitakse üks kord, käsu `datastore init` ajal.
 | **Kohalik** (vaikimisi) | Silmuspõhine BTRFS-failisüsteem masina kettal, sees LUKS-tõmmised | Üks `cp --reflink=always` |
 | **Ceph RBD** | Välise Cephi klastri RBD-tõmmis, peal tavaline BTRFS | RBD hetktõmmis, kaitsmine ja kloonimine |
 
-Mõlemad taustaprogrammid pakuvad sama hoidlamudelit, nii et `repo` käsud, varukoopiad ja hargnemised käituvad identselt. Cephiga ei kasutata LUKS-i andmehoidla kihis ning rentnikupõhise eraldatuse annavad RADOS-i nimeruumid. Kummagi taustaprogrammi lähtestamise kohta vaata [Masina seadistus](/et/docs/setup) ja andmehoidla käskude kohta [Serveri viide](/et/docs/server-reference).
+Mõlemad taustaprogrammid pakuvad sama hoidlamudelit, nii et `repo` käsud, varukoopiad ja hargnemised käituvad identselt. Cephiga ei kasutata LUKS-i andmehoidla kihis ning rentnikupõhise eraldatuse annavad RADOS-i nimeruumid. Kummagi taustaprogrammi lähtestamise kohta vaata [Masina ülesseadmine](/et/docs/setup) ja andmehoidla käskude kohta [Serveri viide](/et/docs/server-reference).
 
 ## Kubernetese hoidlad
 
@@ -50,5 +50,5 @@ Masin võib majutada ka **klastreid**. Klaster on konteiner ja Kubernetese hoidl
 ## Seotud
 
 - [Arhitektuur](/et/docs/architecture)
-- [Masina seadistus](/et/docs/setup)
+- [Masina ülesseadmine](/et/docs/setup)
 - [Kubernetes](/et/docs/kubernetes)

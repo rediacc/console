@@ -64,4 +64,4 @@ renet hub stop alice       # stop one user's container
 - [Hub](/et/docs/hub)
 - [Hubi seadistus](/et/docs/hub-configuration)
 - [Hubi OAuth](/et/docs/hub-oauth)
-- [Varundus ja taastamine](/et/docs/backup-restore)
+- [Varundamine ja taastamine](/et/docs/backup-restore)
