@@ -772,6 +772,28 @@
         "b00bc9df"
       ]
     },
+    "agent/plans/PLAN-box-lease-binding.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 11,
+      "done": 0,
+      "open_sigs": [
+        "24ae6050",
+        "4b4ceb22",
+        "57e7120a",
+        "6f895332",
+        "733199c3",
+        "81cdb854",
+        "82b10abf",
+        "83d6e722",
+        "83e51912",
+        "869d5322",
+        "a8bef4cd"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-bump-k3s-upstream-1-36-4.md": {
       "status": "compacted",
       "owner": "9d92d9b6",
