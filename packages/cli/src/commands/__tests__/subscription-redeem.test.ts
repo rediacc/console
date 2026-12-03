@@ -162,6 +162,23 @@ describe('plan redeem', () => {
     );
   });
 
+  it('answers the per-IP refusal with its own code and the rate-limited exit', async () => {
+    mockFetch.mockImplementation((path: string) =>
+      path.startsWith('/account/api/v1/redeem/preview')
+        ? Promise.resolve(PREVIEW)
+        : Promise.reject(
+            Object.assign(new Error('This campaign has been redeemed from this network already'), {
+              status: 429,
+              code: 'CAMPAIGN_IP_LIMIT',
+            })
+          )
+    );
+    await expect(executeSubscriptionRedeem('SPRING-26', { yes: true })).rejects.toMatchObject({
+      code: 'CAMPAIGN_IP_LIMIT',
+      exitCode: 9,
+    });
+  });
+
   it('passes a refusal of the server through unchanged', async () => {
     mockFetch.mockImplementation((path: string) =>
       path.startsWith('/account/api/v1/redeem/preview')

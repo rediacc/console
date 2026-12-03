@@ -12,6 +12,8 @@ import { t } from '../i18n/index.js';
 import { type AccountFetchError, accountServerFetch } from '../services/account/account-client.js';
 import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { outputService } from '../services/core/output.js';
+import { EXIT_CODES } from '../types/index.js';
+import { CliExitError } from '../utils/cli-exit-error.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 import {
@@ -132,6 +134,13 @@ function redeemFailure(error: unknown): Error {
   const failure = error as Partial<AccountFetchError> | null;
   if (failure?.status === 403 && /Missing required scope/.test(failure.message ?? '')) {
     return new ValidationError(t('commands.plan.redeem.needsRelogin'));
+  }
+  // The per-IP refusal is a rate limit, not a general failure: its own code and the rate-limited exit.
+  if (failure?.status === 429 && (failure.code ?? failure.details?.code) === 'CAMPAIGN_IP_LIMIT') {
+    return new CliExitError('CAMPAIGN_IP_LIMIT', failure.message ?? 'Redeemed from this network already', {
+      exitCode: EXIT_CODES.RATE_LIMITED,
+      retryable: false,
+    });
   }
   return error instanceof Error ? error : new Error(String(error));
 }

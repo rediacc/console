@@ -360,9 +360,15 @@ async function mcpCallVia(
   }
   try {
     return await stub.mcpCall(forward);
-  } catch {
-    // The forward may have been delivered and the command may have run, so this is not a start failure and a client must not retry it blindly.
-    return { ok: false, code: 'EXECUTOR_FAILED', status: 502 };
+  } catch (error) {
+    // The forward may have been delivered and the command may have run, so this is not a start failure and a client must not retry it blindly. The error's name and message say where it broke (never the forward, which carries the secret).
+    const said = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    return {
+      ok: false,
+      code: 'EXECUTOR_FAILED',
+      status: 502,
+      reason: Array.from(said).slice(0, 300).join(''),
+    };
   }
 }
 

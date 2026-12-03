@@ -2,6 +2,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getConfigDir } from '@rediacc/shared/paths';
+import {
+  LOGIN_AUDIT_SCOPE,
+  LOGIN_BASE_SCOPES,
+  LOGIN_MANAGER_SCOPES,
+} from '@rediacc/shared/subscription/login-scopes';
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
 import { parseJsonText } from '../../utils/json-text.js';
@@ -18,16 +23,10 @@ const LOGIN_TOTP_ENV = 'REDIACC_LOGIN_TOTP';
 const SESSION_COOKIE = 'access_token';
 const API = '/account/api/v1';
 
-/** The scopes a device-code login grants; the privileged ones are dropped when the account is a plain member. */
-const BASE_SCOPES = [
-  'license:activate',
-  'license:read',
-  'subscription:read',
-  'backup:read',
-  'config:enroll',
-] as const;
+/** The scopes a device-code login grants (one list shared with the account server); the privileged ones are dropped when the account is a plain member. */
+const BASE_SCOPES = LOGIN_BASE_SCOPES;
 // delegation:issue lets `rdc server install` mint the subscription's delegation cert (POST /delegation/issue). Like backup:manage it needs 2FA, so the fallback below drops both together.
-const PRIVILEGED_SCOPES = ['audit:write', 'backup:manage', 'delegation:issue'] as const;
+const PRIVILEGED_SCOPES = [LOGIN_AUDIT_SCOPE, ...LOGIN_MANAGER_SCOPES] as const;
 
 /** A login token lives this many days; the next login mints a fresh one (PLAN-ui-defect-classes Design 7). */
 export const LOGIN_TOKEN_DAYS = 30;
@@ -204,7 +203,7 @@ async function mintWithScopeFallback(
   if (isMemberRefusal(first)) return mint(BASE_SCOPES);
   if (!(first.status === 403 && first.body.twoFactorRequired)) return first;
   // backup:manage needs 2FA on the account: sign in without it and say how to get it.
-  let minted = await mint([...BASE_SCOPES, 'audit:write']);
+  let minted = await mint([...BASE_SCOPES, LOGIN_AUDIT_SCOPE]);
   // A plain member is refused audit:write as well: fall back to the base scopes alone.
   if (isMemberRefusal(minted)) minted = await mint(BASE_SCOPES);
   if (minted.status < 400) {

@@ -34,7 +34,7 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import { MAX_RUN_ID_CHARS, PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { getMcpTool, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
-import type { Hono } from 'hono';
+import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 import { type AiToolResult, requestOf, runAiTool } from '../ai/tools.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
@@ -296,6 +296,21 @@ function withChangeNote(answer: Answer, change: AgentIntentsOutcome) {
   return { result: { ...answer.result, content }, configChange };
 }
 
+/** The longest reason an unforeseen failure carries on. */
+const FAILURE_REASON_MAX = 300;
+
+/** The body of an unforeseen failure: the error's name and message with the call's secret cut out, under `EXECUTOR_FAILED`. */
+export function failureBody(error: unknown, raw: unknown): { error: string; code: string } {
+  const secret = (raw as { secret?: unknown } | null)?.secret;
+  const name = error instanceof Error ? error.name : typeof error;
+  let message = error instanceof Error ? error.message : String(error);
+  if (typeof secret === 'string' && secret !== '') message = message.split(secret).join('[secret]');
+  return {
+    error: Array.from(`${name}: ${message}`).slice(0, FAILURE_REASON_MAX).join(''),
+    code: 'EXECUTOR_FAILED',
+  };
+}
+
 /** Register `POST /v1/mcp/call` in both placements, and the revoke route of each: see the module doc. */
 export function registerMcpCallRoute(
   app: Hono,
@@ -305,8 +320,8 @@ export function registerMcpCallRoute(
   const sessions = deps.agentGrants;
   if (!sessions) return;
 
-  app.post(PROXY_ROUTES.mcpCall, async (c) => {
-    const parsed = McpCallRequestSchema.safeParse(await c.req.json().catch(() => null));
+  const serveCall = async (c: Context, raw: unknown) => {
+    const parsed = McpCallRequestSchema.safeParse(raw);
     if (!parsed.success) {
       return c.json({ error: 'The call is malformed.', code: 'INVALID_REQUEST' }, 400);
     }
@@ -332,6 +347,16 @@ export function registerMcpCallRoute(
       configIntents
     );
     return c.json(withChangeNote(answer, change));
+  };
+
+  app.post(PROXY_ROUTES.mcpCall, async (c) => {
+    const raw: unknown = await c.req.json().catch(() => null);
+    try {
+      return await serveCall(c, raw);
+    } catch (error) {
+      // An unforeseen throw answers JSON with a code and the real reason, never the framework's bare 500 text.
+      return c.json(failureBody(error, raw), 500);
+    }
   });
 
   // A daemon's revoke route takes a bearer of an org owner or admin (box AG-OP1): the account server's push arrives over HTTP.

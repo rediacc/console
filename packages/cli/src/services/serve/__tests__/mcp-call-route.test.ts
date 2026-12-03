@@ -441,6 +441,21 @@ describe('POST /v1/mcp/call', () => {
     expect(bad.status).toBe(400);
   });
 
+  it('answers an unforeseen throw as JSON with EXECUTOR_FAILED and the real reason, the secret cut out', async () => {
+    const world = await boot([{ grantId: 'g_a', configId: 'cfg-a', machine: 'machine-a' }]);
+    const grant = world.grants.g_a as Grant;
+    vi.spyOn(world.sessions, 'acquire').mockRejectedValue(
+      new TypeError(`cannot read the slice of ${grant.secret}`)
+    );
+    const response = await call(world, grant, { tool: 'repo_status', args: GRAND });
+    expect(response.status).toBe(500);
+    expect(response.headers.get('content-type')).toContain('application/json');
+    const body = (await response.json()) as { code: string; error: string };
+    expect(body.code).toBe('EXECUTOR_FAILED');
+    expect(body.error).toContain('TypeError: cannot read the slice of [secret]');
+    expect(body.error).not.toContain(grant.secret);
+  });
+
   it('takes a request id up to the shared 200-character run id bound and refuses a longer one', async () => {
     const world = await boot([{ grantId: 'g_a', configId: 'cfg-a', machine: 'machine-a' }]);
     const post = (requestId: string) =>

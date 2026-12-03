@@ -81,6 +81,18 @@ describe('loginWithPassword scopes', () => {
     );
   });
 
+  it('requests campaign:redeem in the full, the member and the no-2FA mints (headless login redeems codes)', async () => {
+    const full = stubServer();
+    await loginWithPassword('https://srv', { email: 'a@b.c', password: 'p' });
+    expect(mintScopes(full)[0]).toContain('campaign:redeem');
+    const member = stubServer({ status: 403, body: { code: 'INSUFFICIENT_ORG_ROLE' } });
+    await loginWithPassword('https://srv', { email: 'a@b.c', password: 'p' });
+    expect(mintScopes(member)[1]).toContain('campaign:redeem');
+    const noTwoFa = stubServer({ status: 403, body: { twoFactorRequired: true } });
+    await loginWithPassword('https://srv', { email: 'a@b.c', password: 'p' });
+    expect(mintScopes(noTwoFa)[1]).toContain('campaign:redeem');
+  });
+
   it('drops delegation:issue when the account is a plain member', async () => {
     const calls = stubServer({
       status: 403,

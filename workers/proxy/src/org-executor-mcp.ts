@@ -51,14 +51,18 @@ const REASON_MAX = 300;
 async function answerRefusal(
   response: Response
 ): Promise<{ ok: false; code: string; status: number; reason?: string }> {
-  const body = (await response.json().catch(() => undefined)) as
-    | { code?: unknown; error?: unknown }
-    | undefined;
+  const text = await response.text().catch(() => '');
+  let body: { code?: unknown; error?: unknown } | undefined;
+  try {
+    body = JSON.parse(text) as { code?: unknown; error?: unknown };
+  } catch {
+    body = undefined;
+  }
   const code = typeof body?.code === 'string' && body.code !== '' ? body.code : 'EXECUTOR_FAILED';
-  const reason =
-    typeof body?.error === 'string' && body.error !== ''
-      ? Array.from(body.error).slice(0, REASON_MAX).join('')
-      : undefined;
+  // A body that is not the container's JSON (a framework's plain 500, a gateway page) still says what it said.
+  const said =
+    typeof body?.error === 'string' && body.error !== '' ? body.error : body ? '' : text.trim();
+  const reason = said === '' ? undefined : Array.from(said).slice(0, REASON_MAX).join('');
   return { ok: false, code, status: response.status, ...(reason ? { reason } : {}) };
 }
 
@@ -84,7 +88,12 @@ export async function callMcp(
   try {
     return { ok: true, answer: await response.json() };
   } catch {
-    return { ok: false, code: 'EXECUTOR_FAILED', status: 502 };
+    return {
+      ok: false,
+      code: 'EXECUTOR_FAILED',
+      status: 502,
+      reason: 'The container answered a body that is not JSON.',
+    };
   }
 }
 

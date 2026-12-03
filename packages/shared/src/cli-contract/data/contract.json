@@ -1,5 +1,5 @@
 {
-  "version": "0789474f49f1c929",
+  "version": "337a74f34a85ead9",
   "languages": [
     "ar",
     "de",
@@ -20000,6 +20000,10 @@
     {
       "code": "BUSY",
       "origin": "environment"
+    },
+    {
+      "code": "CAMPAIGN_IP_LIMIT",
+      "origin": "user"
     },
     {
       "code": "CONFIG_INTENTS_NOT_SAVED",

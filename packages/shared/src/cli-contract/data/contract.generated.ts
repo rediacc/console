@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '0789474f49f1c929';
+export const CLI_CONTRACT_VERSION = '337a74f34a85ead9';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "0789474f49f1c929",
+  "version": "337a74f34a85ead9",
   "languages": [
     "ar",
     "de",
@@ -20008,6 +20008,10 @@ export const CLI_CONTRACT: CliContract = {
     {
       "code": "BUSY",
       "origin": "environment"
+    },
+    {
+      "code": "CAMPAIGN_IP_LIMIT",
+      "origin": "user"
     },
     {
       "code": "CONFIG_INTENTS_NOT_SAVED",

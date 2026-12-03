@@ -44,6 +44,7 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   LICENSE_REQUIRED: 'user',
   FREE_LICENSE_NO_BACKUP: 'user',
   FEEDBACK_DAILY_LIMIT: 'user',
+  CAMPAIGN_IP_LIMIT: 'user',
   EXECUTOR_SESSION_UNKNOWN: 'environment',
   // The sealed exec channel and its per-request slices (PLAN-config-unlock-security Design E4): a
   // dropped answer or a client that sent no slice is the client's or the network's, never rediacc's.

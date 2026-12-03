@@ -108,7 +108,24 @@ describe('OrgExecutor.mcpCall', () => {
       ok: false,
       code: 'EXECUTOR_FAILED',
       status: 502,
+      reason: 'The container answered a body that is not JSON.',
     });
+  });
+
+  it("carries a non-JSON failure body's text as the reason, so a bare framework 500 is not a bare EXECUTOR_FAILED", async () => {
+    const h = harness();
+    await h.ready;
+    await h.executor.pin(ORG, 0, 'light');
+    h.container.app = () => new Response('Internal Server Error', { status: 500 });
+    expect(await h.executor.mcpCall(forward())).toEqual({
+      ok: false,
+      code: 'EXECUTOR_FAILED',
+      status: 500,
+      reason: 'Internal Server Error',
+    });
+    // Control: a JSON body with no text says nothing extra.
+    h.container.app = () => Response.json({}, { status: 500 });
+    expect(await h.executor.mcpCall(forward())).not.toHaveProperty('reason');
   });
 
   it("carries the container's error text on as the refusal's reason, capped, and none when the body names none", async () => {
@@ -258,6 +275,7 @@ describe('the McpExecutor entrypoint', () => {
       ok: false,
       code: 'EXECUTOR_FAILED',
       status: 502,
+      reason: 'Error: connection dropped mid-forward',
     });
   });
 });
