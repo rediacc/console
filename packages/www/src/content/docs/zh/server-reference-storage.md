@@ -1,0 +1,63 @@
+---
+title: "服务器参考：存储"
+description: "服务器上的数据存储后端：本地 BTRFS 或 Ceph RBD，两者上分叉的工作方式，以及用于集群节点的 renet kube。"
+category: "Concepts"
+tags:
+  - operations
+  - storage
+subcategory: architecture
+order: 3.2
+language: zh
+sourceHash: "ea0b21e091249d17"
+sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+---
+
+# 服务器参考：存储
+
+数据存储保存机器的仓库。它要么是本地的（机器磁盘上的 BTRFS 文件系统，也是默认选项），要么通过 RBD 镜像由外部 Ceph 集群支撑。后端在初始化数据存储时选定。仓库命令在两者上的行为相同。命令概览请参见[服务器参考：命令](/zh/docs/server-reference-commands)。
+
+## 初始化数据存储
+
+```bash
+# Local backend (default)
+renet datastore init --size 50G
+
+# Ceph backend: BTRFS on an RBD image from an external Ceph cluster
+renet datastore init --backend ceph --pool rbd --image {name} --cluster ceph
+```
+
+## 分叉的差异
+
+- **本地：** 分叉是仓库镜像的 BTRFS reflink。
+- **Ceph：** 分叉是 RBD 快照，经过保护后再克隆。用 `renet datastore fork --parent {image} --tag {tag}` 在数据存储层创建。
+
+两者都是写时复制，且无论数据大小，耗时都是固定的。模型请参见[架构](/zh/docs/architecture)。
+
+在 Ceph 后端上没有按镜像的加密层，所以节点内存遵循 Ceph 守护进程的调优。第二个客户端可以用本地的写时复制覆盖层以只读方式映射同一个镜像，这适合读多写少的横向扩展。
+
+## openSUSE Leap 上的 Ceph 软件包
+
+在 openSUSE Leap 16.0 上，`renet ceph install` 会从上游 OBS 仓库安装固定版本的 `ceph-common` 和 `cephadm`。OBS 只保留最新的构建，所以固定的版本会在 OBS 重新构建时消失。若要从副本安装，请把一个 URL 放在 `/etc/rediacc/ceph-zypper-mirror` 的第一行：
+
+```bash
+echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-zypper-mirror
+```
+
+镜像必须原样提供 OBS 仓库，因为签名检查保持开启。重新签名的仓库会被拒绝。环境变量 `REDIACC_CEPH_ZYPPER_MIRROR` 会覆盖该文件，无效的值会被忽略并记录一行日志。
+
+## 集群节点
+
+在集群节点上，`renet kube` 与 `renet compose` 相对应。它会设置 `KUBECONFIG`，并在 Rediaccfile 的 `up()` 中应用清单或 Helm chart：
+
+```bash
+sudo renet kube apply -f manifests/      # apply into the repository's namespace
+sudo renet kube -- get pods              # kubectl in the pinned namespace
+```
+
+用户工作流程见 [Kubernetes](/zh/docs/kubernetes)，由 `rdc cluster` 和仓库命令驱动。
+
+## 相关内容
+
+- [服务器参考](/zh/docs/server-reference)
+- [Kubernetes 平台](/zh/docs/kubernetes-platform)
+- [机器设置](/zh/docs/setup)
