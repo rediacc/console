@@ -1193,7 +1193,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/live-state-tables.json | 10 | JSON value |
 | .ci/config/override-range-exceptions.json | 2 | JSON value |
 | .ci/config/pins.json | 22 | JSON value |
-| .ci/config/prose-style-rules.json | 11 | JSON value |
+| .ci/config/prose-style-rules.json | 12 | JSON value |
 | .ci/config/retired-terms.json | 11 | JSON value |
 | .ci/config/secret-supply.json | 7 | JSON value |
 | .ci/config/syncpack-source-exclusions.json | 11 | JSON value |
@@ -1273,7 +1273,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/ci_signal | 2 | .py 2 |
 | .ci/rediacc_ci/core | 43 | .py 43 |
 | .ci/rediacc_ci/deploy | 52 | .py 52 |
-| .ci/rediacc_ci/dev | 20 | .py 20 |
+| .ci/rediacc_ci/dev | 21 | .py 21 |
 | .ci/rediacc_ci/diagnostics | 3 | .py 3 |
 | .ci/rediacc_ci/docker | 5 | .py 5 |
 | .ci/rediacc_ci/drills | 27 | .py 27 |
@@ -1300,7 +1300,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 17 | .py 17 |
 | .ci/rediacc_ci/testrun/onprem_suites | 9 | .py 9 |
-| .ci/rediacc_ci/tests | 729 | .py 729 |
+| .ci/rediacc_ci/tests | 730 | .py 730 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
 | .ci/rediacc_ci/tests/fixtures/api_smoke_stub | 1 | .py 1 |

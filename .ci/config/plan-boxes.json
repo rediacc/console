@@ -2148,6 +2148,27 @@
         "ec915c2d"
       ]
     },
+    "agent/plans/PLAN-email-templates.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 10,
+      "done": 0,
+      "open_sigs": [
+        "01284389",
+        "1b00280f",
+        "1df15323",
+        "1faf2ade",
+        "2b59df27",
+        "30a3a108",
+        "9738b035",
+        "bb8dd8ae",
+        "e26e0717",
+        "f7e71441"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-enterprise-isolation.md": {
       "status": "executing",
       "owner": "d778be9d",

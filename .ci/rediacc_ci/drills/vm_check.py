@@ -3446,7 +3446,8 @@ class VmCheck:
     # ------------------------------------------------------------------ A
 
     def renet_reuse(self) -> bool:
-        """PER-LEG REUSE (agent/plans/PLAN-proof-tree.md D8, `vm_tier.renet_leg_key`, `vm_tier.renet_leg_source`): True when a VERIFIED receipt ran the renet phase at this run's key (the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument), after recording one ok row per renet phase step naming that receipt, so P5, the V-steps, U1 and the extra drills do not run; `legs.renet` is then `{source: reused, receipt, key}`. Otherwise False with `legs.renet = {source: ran, run, key}` (no `key` when none could be computed), and the legs run. A `--windows-client` run always runs them: its client rows ride fork A. A pinned run reads the main checkout's receipts. A key or a receipt store that cannot be read runs the legs and says why: running is never the unsafe direction."""
+        """PER-LEG REUSE (agent/plans/PLAN-proof-tree.md D8, `vm_tier.renet_leg_key`, `vm_tier.renet_leg_source`): True when a VERIFIED receipt ran the renet phase at this run's key (the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument), after recording one ok row per renet phase step naming that receipt, so P5, the V-steps, U1 and the extra drills do not run; `legs.renet` is then `{source: reused, receipt, key}`.
+        Otherwise False with `legs.renet = {source: ran, run, key}` (no `key` when none could be computed), and the legs run. A `--windows-client` run always runs them: its client rows ride fork A. A pinned run reads the main checkout's receipts. A key or a receipt store that cannot be read runs the legs and says why: running is never the unsafe direction."""
         sha = self.host.sha256(self.renet_bin) or ""
         try:
             key = self.renet_leg_key_fn(self.root, sha)
