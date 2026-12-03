@@ -99,30 +99,66 @@ export function planSteps(changed: readonly string[], exists: (p: string) => boo
   return steps;
 }
 
-function git(args: string[]): string {
-  const r = spawnSync('git', args, { cwd: REPO_ROOT, encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr.trim()}`);
+function gitIn(root: string, args: string[]): string {
+  const r = spawnSync('git', args, {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  if (r.status !== 0)
+    throw new Error(`git ${args.join(' ')}: ${r.error?.message ?? r.stderr.trim()}`);
   return r.stdout;
 }
 
 const lines = (s: string): string[] => s.split('\n').filter(Boolean);
 
-/** The changed paths of the lease or the working tree, deleted files left out. */
-export function changedFiles(base?: string): string[] {
+/** The paths of the gitlinks (submodules) the checkout records, from the index. */
+function gitlinkPaths(root: string): string[] {
+  return lines(gitIn(root, ['ls-files', '--stage']))
+    .filter((l) => l.startsWith('160000 '))
+    .map((l) => l.slice(l.indexOf('\t') + 1));
+}
+
+/**
+ * The files changed inside one submodule, prefixed with its path: its working tree (so its own commits and dirty edits both count) against the commit the base ref pins for it, plus its untracked files.
+ * A submodule that is not checked out returns nothing; one whose pinned commit its object store lacks falls back to its own HEAD as the base.
+ */
+function submoduleChanges(root: string, from: string, sub: string): string[] {
+  const subRoot = path.join(root, sub);
+  if (!fs.existsSync(path.join(subRoot, '.git'))) return [];
+  let pinned = 'HEAD';
+  try {
+    const sha = gitIn(root, ['rev-parse', `${from}:${sub}`]).trim();
+    gitIn(subRoot, ['cat-file', '-e', `${sha}^{commit}`]);
+    pinned = sha;
+  } catch {
+    // The base has no gitlink here (a new submodule) or the object is absent: HEAD is the best base left.
+  }
+  const out = new Set(lines(gitIn(subRoot, ['diff', '--name-only', '--diff-filter=d', pinned])));
+  for (const f of lines(gitIn(subRoot, ['ls-files', '--others', '--exclude-standard']))) out.add(f);
+  return [...out].map((f) => `${sub}/${f}`);
+}
+
+/** The changed paths of the lease or the working tree, deleted files left out; a submodule gitlink is expanded into the files changed inside it. */
+export function changedFiles(base?: string, root: string = REPO_ROOT): string[] {
+  const git = (args: string[]): string => gitIn(root, args);
   const inLease =
     git(['rev-parse', '--git-dir']).trim() !== git(['rev-parse', '--git-common-dir']).trim();
   let from = base;
   if (!from && inLease) {
     // the main checkout is the parent of the common git dir
-    const main = path.dirname(
-      path.resolve(REPO_ROOT, git(['rev-parse', '--git-common-dir']).trim())
-    );
+    const main = path.dirname(path.resolve(root, git(['rev-parse', '--git-common-dir']).trim()));
     // A failed read must stop the run: a silent fall back to HEAD would drop the lease's own commits from the change set.
     const tip = git(['-C', main, 'rev-parse', 'HEAD']).trim();
     from = git(['merge-base', 'HEAD', tip]).trim();
   }
   const set = new Set(lines(git(['diff', '--name-only', '--diff-filter=d', from ?? 'HEAD'])));
   for (const f of lines(git(['ls-files', '--others', '--exclude-standard']))) set.add(f);
+  // A gitlink path carries no file a step can map: replace it with what changed inside the submodule.
+  for (const sub of gitlinkPaths(root)) {
+    set.delete(sub);
+    for (const f of submoduleChanges(root, from ?? 'HEAD', sub)) set.add(f);
+  }
   return [...set].sort((a, b) => a.localeCompare(b));
 }
 

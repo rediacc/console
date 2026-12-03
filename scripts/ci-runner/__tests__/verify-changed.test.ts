@@ -4,8 +4,12 @@
  * Each case plans a change set against a fake file system, so no real file is read. The cases: a `.ts` file with a sibling test, a `.py` file, a file with no test, a package-less file, a www file, a scripts file, a tsconfig or package.json edit, and the closing summary (FAILED, PARTIAL for a skipped step, OK).
  * Wired into `npm run check:ci-runner-selftest`, which runs this file after the runner's own selftest.
  */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import process from 'node:process';
-import { planSteps, siblingTest, summarize } from '../verify-changed';
+import { changedFiles, planSteps, siblingTest, summarize } from '../verify-changed';
 
 let failed = 0;
 function check(name: string, ok: boolean): void {
@@ -91,5 +95,67 @@ check(
   summarize([{ rc: 1 }, { rc: 0, skipped: true }]).line === 'verify: FAILED (1 step(s))' &&
     summarize([{ rc: 1 }]).rc === 1
 );
+
+// A fixture repo with a real submodule at private/account: the change set must name the files changed inside it, not the gitlink.
+const SUB = 'private/account';
+const SUB_FILE = `${SUB}/src/x.ts`;
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-changed-'));
+const sh = (cwd: string, ...args: string[]): void => {
+  const r = spawnSync('git', ['-c', 'protocol.file.allow=always', ...args], {
+    cwd,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: 't',
+      GIT_AUTHOR_EMAIL: 't@t',
+      GIT_COMMITTER_NAME: 't',
+      GIT_COMMITTER_EMAIL: 't@t',
+    },
+  });
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
+};
+try {
+  const subSrc = path.join(tmp, 'subsrc');
+  const parent = path.join(tmp, 'parent');
+  fs.mkdirSync(path.join(subSrc, 'src'), { recursive: true });
+  sh(subSrc, 'init', '-q');
+  fs.writeFileSync(path.join(subSrc, 'src', 'x.ts'), 'export const a = 1;\n');
+  sh(subSrc, 'add', '.');
+  sh(subSrc, 'commit', '-q', '-m', 'init');
+  fs.mkdirSync(parent);
+  sh(parent, 'init', '-q');
+  fs.writeFileSync(path.join(parent, 'README'), 'x\n');
+  sh(parent, 'add', '.');
+  sh(parent, 'commit', '-q', '-m', 'init');
+  sh(parent, 'submodule', 'add', '-q', subSrc, SUB);
+  sh(parent, 'commit', '-q', '-m', 'add submodule');
+  const subDir = path.join(parent, SUB);
+
+  check('submodule untouched: no changed file', changedFiles(undefined, parent).length === 0);
+
+  fs.writeFileSync(path.join(subDir, 'src', 'x.ts'), 'export const a = 2;\n');
+  check(
+    'submodule dirty: the changed file inside it is named, not the gitlink',
+    JSON.stringify(changedFiles(undefined, parent)) === JSON.stringify([SUB_FILE])
+  );
+  check(
+    'submodule dirty: the file maps to a typecheck step (not VACUOUS)',
+    planSteps(changedFiles(undefined, parent), () => true).length > 0
+  );
+  check(
+    'control: the bare gitlink path maps to no step (the old VACUOUS shape)',
+    planSteps([SUB], () => true).length === 0
+  );
+
+  sh(subDir, 'commit', '-q', '-am', 'sub change');
+  fs.writeFileSync(path.join(subDir, 'src', 'y.ts'), 'export const b = 1;\n');
+  check(
+    'submodule committed plus untracked: both files named',
+    JSON.stringify(changedFiles(undefined, parent)) ===
+      JSON.stringify([SUB_FILE, `${SUB}/src/y.ts`])
+  );
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
 
 process.exit(failed === 0 ? 0 : 1);
