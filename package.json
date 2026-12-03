@@ -168,6 +168,7 @@
     "check:ci-account-no-raw-fetch": "tsx scripts/gates/check-account-no-raw-fetch.ts --selftest && tsx scripts/gates/check-account-no-raw-fetch.ts",
     "check:ci-account-live-state-leases": "tsx scripts/gates/check-account-live-state-leases.ts --selftest && tsx scripts/gates/check-account-live-state-leases.ts",
     "check:ci-security-levels": "tsx scripts/gates/check-security-levels.ts --selftest && tsx scripts/gates/check-security-levels.ts",
+    "check:ci-org-gate-sites": "tsx scripts/gates/check-org-gate-sites.ts --selftest && tsx scripts/gates/check-org-gate-sites.ts",
     "check:ci-page-title-labels": "tsx scripts/gates/check-page-title-labels.ts --selftest && tsx scripts/gates/check-page-title-labels.ts",
     "check:ci-vocabulary-parity":"tsx scripts/gates/check-vocabulary-parity.ts --selftest && tsx scripts/gates/check-vocabulary-parity.ts",
     "check:ci-account-no-node-env-routes": "tsx scripts/gates/check-account-no-node-env-routes.ts --selftest && tsx scripts/gates/check-account-no-node-env-routes.ts",

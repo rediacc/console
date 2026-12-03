@@ -30099,6 +30099,41 @@
     }
   },
   {
+    "id": "check:ci-org-gate-sites",
+    "run": "npm run check:ci-org-gate-sites",
+    "gate": true,
+    "paths": [
+      ".ci/config/org-gate-sites.json",
+      ".npmrc",
+      "package.json",
+      "private/account",
+      "scripts/gates/check-org-gate-sites.ts",
+      "scripts/gates/lib/oxc-module.ts",
+      "scripts/gates/lib/page-reachability.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/shrink-only-baseline.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "scripts",
+      "scripts/gates",
+      "scripts/gates/lib",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "scripts/gates/check-org-gate-sites.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-account",
+      "step": "Org selection lives in the org gate only"
+    }
+  },
+  {
     "id": "check:ci-page-title-labels",
     "run": "npm run check:ci-page-title-labels",
     "gate": true,

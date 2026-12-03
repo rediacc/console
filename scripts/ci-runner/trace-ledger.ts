@@ -1993,6 +1993,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 100,
     seconds: 8.2,
   },
+  'check:ci-org-gate-sites': {
+    tracedAt: '2026-12-03T20:02Z',
+    tree: '4d326b860551030971c8e4c06e1ecd57fe58e786',
+    verdict: 'paths',
+    reads: 12,
+    listed: 4,
+    coveragePct: 0.1,
+    seconds: 4.2,
+  },
   'check:ci-override-ranges': {
     tracedAt: '2026-12-03T03:50Z',
     tree: '167663233488e13a860fded776cf4a2152aa5266',

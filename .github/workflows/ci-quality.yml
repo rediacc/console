@@ -3297,6 +3297,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-security-levels
 
+      - name: Org selection lives in the org gate only
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-org-gate-sites
+
       - name: Portal and CLI share one vocabulary
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-vocabulary-parity
