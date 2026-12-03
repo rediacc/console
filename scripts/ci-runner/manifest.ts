@@ -6146,7 +6146,11 @@ export const GATES: readonly GateSpec[] = [
     // The leaf must be inside the paths, or editing the runner does not select the gate that checks the runner (check:ci-gate-manifest asserts this). gate-costs.json: the selftest holds every declared `heavy` to the measured peak RSS there (lanes.ts measuredHeavyFindings, PLAN-ciquick-cpu W14).
     paths: ['scripts/ci-runner/**', '.ci/config/gate-costs.json'],
     pathsOrigin: 'declared',
-    leaves: ['scripts/ci-runner/__tests__/verify-changed.test.ts', 'scripts/ci-runner/run.ts'],
+    leaves: [
+      'scripts/ci-runner/__tests__/lease-seed.test.ts',
+      'scripts/ci-runner/__tests__/verify-changed.test.ts',
+      'scripts/ci-runner/run.ts',
+    ],
     ci: {
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
@@ -28675,6 +28679,27 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-account',
       step: 'Org security levels match the account schema',
+    },
+  },
+  {
+    id: 'check:ci-page-title-labels',
+    run: 'npm run check:ci-page-title-labels',
+    gate: true,
+    paths: [
+      'package.json',
+      'private/account',
+      'scripts/__tests__/check-page-title-labels.control.test.ts',
+      'scripts/gates/check-page-title-labels.ts',
+      'tsconfig.json',
+    ],
+    lists: ['scripts', 'scripts/__tests__', 'scripts/gates'],
+    pathsOrigin: 'traced',
+    leaves: ['scripts/gates/check-page-title-labels.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-code',
+      step: 'Settings page titles equal their menu labels',
     },
   },
   // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)

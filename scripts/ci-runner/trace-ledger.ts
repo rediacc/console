@@ -2038,6 +2038,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.6,
     seconds: 37.6,
   },
+  'check:ci-page-title-labels': {
+    tracedAt: '2026-12-03T14:52Z',
+    tree: '498da7c1308e7ce2b36a542f9742494011ca1e9a',
+    verdict: 'paths',
+    reads: 5,
+    listed: 3,
+    coveragePct: 0,
+    seconds: 0.6,
+  },
   'check:ci-pathspec-scope': {
     tracedAt: '2026-11-24T09:20Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
