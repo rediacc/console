@@ -77,6 +77,7 @@ function scriptedResult(req: {
 }
 
 vi.mock('../executor/executor-factory.js', () => ({
+  isBackgroundRequested: () => false,
   getExecutor: () => ({
     execute: vi.fn(
       (req: { functionName: string; machineName?: string; params?: Record<string, unknown> }) =>
@@ -197,7 +198,7 @@ describe('repo migrate — placement rewrite (R1)', () => {
   });
 });
 
-describe('repo migrate — family semantics (R2, fallback scope)', () => {
+describe('repo migrate — family semantics (R2)', () => {
   it('exits 2 on a fork ref, teaching push/promote', async () => {
     familyConfig('main', ['main', 'test']);
     vi.mocked(resolveRepoRef).mockResolvedValueOnce({
@@ -213,7 +214,31 @@ describe('repo migrate — family semantics (R2, fallback scope)', () => {
     expect(h.deletedRepos).toHaveLength(0);
   });
 
-  it('refuses a family that has forks (bare grand ref), exit 2', async () => {
+  it('moves a family that has forks together: one placement flip, every member deleted from the source', async () => {
+    vi.mocked(configService.getCurrent).mockResolvedValue({
+      resources: {
+        repositories: {
+          shop: {
+            grand: 'main',
+            tags: {
+              main: { repositoryGuid: h.GUID },
+              test: {
+                repositoryGuid: '22222222-2222-4222-8222-222222222222',
+                parentGuid: h.GUID,
+                grandGuid: h.GUID,
+              },
+            },
+          },
+        },
+      },
+    } as never);
+    await migrateRepo('shop', { to: 'm2' });
+    expect(h.written).toEqual({ machine: 'm2' });
+    expect(vi.mocked(configService.setRepositoryPlacement)).toHaveBeenCalledTimes(1);
+    expect(h.deletedRepos).toEqual(['shop', 'shop:test']);
+  });
+
+  it('refuses a family whose fork names no parent before moving anything', async () => {
     familyConfig('main', ['main', 'test']);
     await expect(migrateRepo('shop', { to: 'm2' })).rejects.toBeInstanceOf(ValidationError);
     expect(h.written).toBeUndefined();

@@ -1988,7 +1988,7 @@
   "commands.repo.migrate.downtime": "Ausfallzeit: {{duration}}",
   "commands.repo.migrate.examples.basic": "Ein Repository auf eine andere Maschine verschieben.",
   "commands.repo.migrate.examples.strategy": "Ein Repository mit der physischen Kopierstrategie verschieben.",
-  "commands.repo.migrate.familyHasForks": "migrate verschiebt die gesamte Familie auf eine Maschine, aber {{name}} hat noch Forks: {{forks}}. Verschieben Sie jeden Fork mit 'rdc repo push {{name}}:<tag> --to <place>' dorthin, wo Sie ihn haben möchten, oder warten Sie auf die Migration der gesamten Familie.",
+  "commands.repo.migrate.familyBackground": "migrate verschiebt {{name}} zusammen mit seinen Forks, ein Job pro Repository, daher kann --background noch kein einzelnes Ticket zurückgeben. Führe den Befehl im Vordergrund aus.",
   "commands.repo.migrate.forkRefError": "migrate verschiebt ein Repository und alle seine Forks zusammen, und {{name}}:{{tag}} ist ein Fork. Um eine Kopie des Forks woanders zu platzieren, verwenden Sie 'rdc repo push {{name}}:{{tag}} --to <place>' (die Kopie ist ein Backup-Artefakt; 'rdc backup restore' macht sie aktiv), oder befördern Sie ihn zuerst mit 'rdc repo promote {{name}}:{{tag}}'.",
   "commands.repo.migrate.noOpSameHome": "Repository {{name}} befindet sich bereits auf {{machine}}; nichts zu migrieren.",
   "commands.repo.migrate.optionBwlimit": "Transfer-Obergrenze: Bytes pro Sekunde, Dezimaleinheiten (12.5M = 12,5 MB/s), Binäreinheiten (12Mi) oder Bits (100Mbps). Ohne Angabe gibt es keine Grenze",

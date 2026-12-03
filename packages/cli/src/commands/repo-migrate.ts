@@ -20,10 +20,11 @@ import { resolveExecutionTarget } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
-import { getExecutor } from '../services/executor/executor-factory.js';
+import { getExecutor, isBackgroundRequested } from '../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { outstandingSteps } from '../services/jobs/run-job.js';
-import { bindStepHandler, planStep } from '../services/jobs/steps.js';
+import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
+import { planFamilyMigration } from '../services/repo/repo-family-migrate.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
@@ -35,7 +36,7 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
 import { formatStepDuration } from '../utils/timeline.js';
 import { assertBwlimit, bwlimitParam } from './bwlimit-param.js';
-import { autoProvisionTarget } from './repo-backup.js';
+import { autoProvisionTarget, buildPushParams } from './repo-backup.js';
 import { postRepoUpTasks } from './repo-batch-utils.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
 
@@ -257,29 +258,25 @@ async function deleteSourceImage(
 }
 
 /**
- * R2 (fallback scope): migrate moves a whole FAMILY to one home (spec/04
- * §1.2.1, placement is single-valued per family). Two refusals keep that
- * invariant honest until the family-loop follow-up (grand-first + fork seeds,
- * gated on Open question #1: reflink preservation across backup_push with seeds,
- * a VM check the fleet cannot give this week):
- *   1. a ref naming a non-grand tag is a fork ref, exit 2, teaching push/promote;
- *   2. a family that has forks refuses wholesale, moving only the grand would
- *      split the family across machines, the exact two-places bug being retired.
- * Exit 2 via ValidationError, the same precedent `repo promote` uses.
+ * R2: migrate moves a whole FAMILY to one home (spec/04 §1.2.1, placement is single-valued per family). A ref naming
+ * a non-grand tag is a fork ref, exit 2, teaching push/promote: a single fork elsewhere is `repo push`. A grand with
+ * forks is moved together with them (see migrateFamily). Exit 2 via ValidationError, the same precedent `repo
+ * promote` uses.
  */
 function assertFamilyMigratable(name: string, tag: string, family: RepoFamily | undefined): void {
   if (!family) return;
   if (tag !== family.grand) {
     throw new ValidationError(t('commands.repo.migrate.forkRefError', { name, tag }));
   }
-  const forks = Object.keys(family.tags)
-    .filter((tg) => tg !== family.grand)
-    .sort((a, b) => Number(a > b) - Number(a < b));
-  if (forks.length > 0) {
-    throw new ValidationError(
-      t('commands.repo.migrate.familyHasForks', { name, forks: forks.join(', ') })
-    );
+  // Refused before any provisioning or transfer: a chain of N jobs cannot ride the J4 successor model yet (PLAN-detached-jobs).
+  if (hasForks(family) && isBackgroundRequested()) {
+    throw new ValidationError(t('commands.repo.migrate.familyBackground', { name }));
   }
+}
+
+/** A family has forks when it records any tag besides the grand. */
+function hasForks(family: RepoFamily | undefined): family is RepoFamily {
+  return family !== undefined && Object.keys(family.tags).some((tg) => tg !== family.grand);
 }
 
 /**
@@ -467,7 +464,8 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
   }
 
   const currentConfig = await configService.getCurrent();
-  assertFamilyMigratable(name, tag, currentConfig?.resources?.repositories?.[name]);
+  const family = currentConfig?.resources?.repositories?.[name];
+  assertFamilyMigratable(name, tag, family);
 
   // Same-home no-op: migrating to where the repo already lives is a 0-cost win, not a full self-transfer. --provision always targets a fresh, distinct host.
   if (!provision && to === from) {
@@ -495,21 +493,179 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
     await assertNotMountedOnTarget(repoKey, repoConfig.repositoryGuid, to);
   }
 
+  if (hasForks(family)) {
+    await migrateFamily({ name, family, from, to, options, migrationStart });
+    return;
+  }
   await runMigrateJob({ name, repoKey, repoConfig, from, to, options, migrationStart });
 }
 
-/** Run the source job with its steps and settle what it answers: the ticket, a pre-cutover failure, or the summary. */
-async function runMigrateJob(args: {
+/** What a member job of a family migrate leaves for the loop: the placement flip rides the final member only. */
+interface FamilyMemberMode {
+  finalMember: boolean;
+}
+
+/**
+ * Move a grand with its forks (PLAN-family-loop-migrate Design). Pass 1 pre-seeds every member to the destination
+ * with `backup_push`, seeded by its relatives, so each member holds an image under its own GUID there. Pass 2 runs
+ * one `repository_migrate` job per member in family order; each bulk push is a delta over the pass-1 copy, so a
+ * member's downtime is its cutover. Placement is single-valued per family, so only the final member's job flips it.
+ * The members start on the destination after the flip, and the source images go last, only once every member is up.
+ * A failure part-way leaves placement on the source and the source images intact, and a re-run resumes.
+ */
+async function migrateFamily(args: {
   name: string;
-  repoKey: string;
-  repoConfig: { repositoryGuid: string; parentGuid?: string; grandGuid?: string };
+  family: RepoFamily;
   from: string;
   to: string;
   options: MigrateOptions;
   migrationStart: number;
 }): Promise<void> {
+  const { name, family, from, to, options } = args;
+  const plan = planFamilyMigration(name, family);
+  if (from !== to) {
+    for (const member of plan.members) {
+      await assertNotMountedOnTarget(member.repoKey, member.guid, to);
+    }
+  }
+  // Captured BEFORE the flip: every source-side leg dispatches against the datastore the family lives in.
+  const sourceDatastore = await recordedDatastoreMount(plan.members[0].repoKey);
+
+  outputService.info(`\n${t('commands.repo.migrate.phase1')}`);
+  for (const seeded of plan.pass1) {
+    const pushed = await preseedMember(seeded, from, to, sourceDatastore, options);
+    if (pushed === 'pending') return;
+  }
+
+  const settled = await runFamilyJobs(plan.pass2, {
+    name,
+    from,
+    to,
+    options,
+    migrationStart: args.migrationStart,
+  });
+  if (settled === 'pending') return;
+  await completeFamilyOnTarget({
+    name,
+    repoKeys: plan.members.map((m) => m.repoKey),
+    from,
+    to,
+    skipDns: options.skipDns === true,
+    keepSource: options.keepSource === true,
+    sourceDatastore,
+    debug: options.debug === true,
+  });
+  outputService.info(`  Total: ${formatStepDuration(Date.now() - args.migrationStart)}`);
+}
+
+/** Pass 2: one migrate job per member in family order; only the final member's job flips placement. */
+async function runFamilyJobs(
+  steps: { repoKey: string; finalMember: boolean }[],
+  ctx: { name: string; from: string; to: string; options: MigrateOptions; migrationStart: number }
+): Promise<'done' | 'pending'> {
+  for (const [index, step] of steps.entries()) {
+    const repoConfig = await configService.getRepository(step.repoKey);
+    if (!repoConfig) {
+      throw new ValidationError(t('errors.repositoryNotFound', { name: step.repoKey }));
+    }
+    outputService.info(`  ${step.repoKey} (${index + 1}/${steps.length})`);
+    const settled = await runMigrateJob(
+      { ...ctx, repoKey: step.repoKey, repoConfig },
+      { finalMember: step.finalMember }
+    );
+    if (settled === 'pending') return 'pending';
+  }
+  return 'done';
+}
+
+/** Pass 1 for one member: a plain seeded `backup_push` of its image to the destination. */
+async function preseedMember(
+  member: { repoKey: string; guid: string; seeds: string[] },
+  from: string,
+  to: string,
+  datastore: SourceDatastore,
+  options: MigrateOptions
+): Promise<'done' | 'pending'> {
+  await deployRepoKeyIfNeeded(member.repoKey, to);
+  const { params } = buildPushParams(member.repoKey, member.guid, 'machine', to, {});
+  if (member.seeds.length > 0) params.seed = member.seeds.join(',');
+  if (options.bwlimit !== undefined) params.bwlimit = bwlimitParam(options.bwlimit);
+  const outcome = await runCommandJob(
+    'repo push',
+    {
+      functionName: 'backup_push',
+      machineName: from,
+      datastore,
+      params,
+      ...(options.debug === undefined ? {} : { debug: options.debug }),
+    },
+    []
+  );
+  if (outcome.kind === 'pending') {
+    const code = pendingExitCode(outcome);
+    if (code !== undefined) setExitCode(code);
+    return 'pending';
+  }
+  if (!outcome.result.success) {
+    throw new Error(
+      `backup_push of ${member.repoKey} failed: ${outcome.result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR}`
+    );
+  }
+  return 'done';
+}
+
+/** The family's last phase: every member starts on the destination, then every source image goes, strictly last. */
+async function completeFamilyOnTarget(params: {
+  name: string;
+  repoKeys: string[];
+  from: string;
+  to: string;
+  skipDns: boolean;
+  keepSource: boolean;
+  sourceDatastore: SourceDatastore;
+  debug: boolean;
+}): Promise<void> {
+  const { name, repoKeys, from, to } = params;
+  outputService.info(`\n${t('commands.repo.migrate.phase3')}`);
+  try {
+    for (const repoKey of repoKeys) {
+      await startOnTarget(repoKey, to, params.skipDns, params.debug);
+    }
+  } catch (err) {
+    outputService.warn(t('commands.repo.migrate.placementRetryHint', { name, machine: to }));
+    throw err;
+  }
+  if (from !== to) {
+    for (const repoKey of repoKeys) {
+      if (params.keepSource) {
+        outputService.warn(
+          t('commands.repo.migrate.sourceRetained', { name: repoKey, machine: from })
+        );
+      } else {
+        await deleteSourceImage(repoKey, from, params.sourceDatastore, params.debug);
+      }
+    }
+    await reconcileBackupSchedules(from);
+  }
+  await reconcileBackupSchedules(to);
+  outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
+}
+
+/** Run the source job with its steps and settle what it answers: the ticket, a pre-cutover failure, or the summary. */
+async function runMigrateJob(
+  args: {
+    name: string;
+    repoKey: string;
+    repoConfig: { repositoryGuid: string; parentGuid?: string; grandGuid?: string };
+    from: string;
+    to: string;
+    options: MigrateOptions;
+    migrationStart: number;
+  },
+  member?: FamilyMemberMode
+): Promise<'done' | 'pending'> {
   const { name, repoKey, repoConfig, from, to, options } = args;
-  const { skipDns, keepSource, debug } = options;
+  const { debug } = options;
   // Captured BEFORE the cutover rewrites placement to `{machine: to}`: every source-side leg (both pushes, both downs, the source delete) must dispatch against the datastore the repo actually lives in. See SourceDatastore.
   const sourceDatastore = await recordedDatastoreMount(repoKey);
 
@@ -525,25 +681,12 @@ async function runMigrateJob(args: {
       params: migrateParams(repoKey, repoConfig, to, randomUUID(), options),
       ...(debug === undefined ? {} : { debug }),
     },
-    [
-      planStep('migratePlacement', { repo: name, machine: to }),
-      planStep('reportMigrateResult'),
-      planStep('migrateComplete', {
-        repo: name,
-        ref: repoKey,
-        source: from,
-        target: to,
-        skipDns: skipDns === true,
-        keepSource: keepSource === true,
-        ...(sourceDatastore === undefined ? {} : { datastore: sourceDatastore }),
-        debug: debug === true,
-      }),
-    ]
+    migrateJobSteps({ name, repoKey, from, to, options, sourceDatastore }, member)
   );
   if (outcome.kind === 'pending') {
     const code = pendingExitCode(outcome);
     if (code !== undefined) setExitCode(code);
-    return;
+    return 'pending';
   }
   if (!outcome.result.success) {
     // A pre-cutover failure never reaches the marker, so placement still names the source (spec/03 §5.4 exit-14 row).
@@ -556,5 +699,44 @@ async function runMigrateJob(args: {
   if (unfinished.length > 0) {
     throw new Error(`repo migrate did not complete: ${unfinished.join(', ')} failed`);
   }
-  outputService.info(`  Total: ${formatStepDuration(Date.now() - args.migrationStart)}`);
+  if (!member) {
+    outputService.info(`  Total: ${formatStepDuration(Date.now() - args.migrationStart)}`);
+  }
+  return 'done';
+}
+
+/**
+ * The steps a source job owes. A lone repo gets the placement rewrite, the result report and the target start. A
+ * family member gets the report, and the placement rewrite only when it is the final member: the family is
+ * single-valued, so the flip happens once, and the starts and source deletes follow in the loop.
+ */
+function migrateJobSteps(
+  ctx: {
+    name: string;
+    repoKey: string;
+    from: string;
+    to: string;
+    options: MigrateOptions;
+    sourceDatastore: SourceDatastore;
+  },
+  member: FamilyMemberMode | undefined
+): PlannedStep[] {
+  const { name, repoKey, from, to, options, sourceDatastore } = ctx;
+  const placement = planStep('migratePlacement', { repo: name, machine: to });
+  const report = planStep('reportMigrateResult');
+  if (member) return member.finalMember ? [placement, report] : [report];
+  return [
+    placement,
+    report,
+    planStep('migrateComplete', {
+      repo: name,
+      ref: repoKey,
+      source: from,
+      target: to,
+      skipDns: options.skipDns === true,
+      keepSource: options.keepSource === true,
+      ...(sourceDatastore === undefined ? {} : { datastore: sourceDatastore }),
+      debug: options.debug === true,
+    }),
+  ];
 }

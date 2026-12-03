@@ -2225,7 +2225,7 @@
           "basic": "リポジトリを別のマシンに移動する",
           "strategy": "物理コピー戦略を使ってリポジトリを移動する"
         },
-        "familyHasForks": "migrate はファミリー全体を 1 台のマシンに移動しますが、{{name}} にはまだフォークがあります: {{forks}}。各フォークを希望の場所に 'rdc repo push {{name}}:<tag> --to <place>' で push するか、ファミリー全体の移行を待ってください。",
+        "familyBackground": "migrate は {{name}} をフォークごと、リポジトリ 1 つにつきジョブ 1 つで移動するため、--background はまだ単一のチケットを返せません。フォアグラウンドで実行してください。",
         "forkRefError": "migrate はリポジトリとそのすべてのフォークをまとめて移動しますが、{{name}}:{{tag}} はフォークです。フォークのコピーを別の場所に置くには 'rdc repo push {{name}}:{{tag}} --to <place>' を使用してください（コピーはバックアップの成果物であり、'rdc backup restore' で有効化されます）。または先に 'rdc repo promote {{name}}:{{tag}}' で昇格させてください。",
         "noOpSameHome": "リポジトリ {{name}} は既に {{machine}} 上にあります。移行の必要はありません",
         "optionBwlimit": "転送速度の上限。バイト毎秒、10進単位 (12.5M = 12.5 MB/s)、2進単位 (12Mi)、ビット (100Mbps) のいずれかで指定します。省略すると無制限です",

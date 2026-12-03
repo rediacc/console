@@ -2225,7 +2225,7 @@
           "basic": "저장소를 다른 머신으로 이동합니다.",
           "strategy": "물리적 복사 전략을 사용하여 저장소를 이동합니다."
         },
-        "familyHasForks": "migrate는 전체 패밀리를 한 머신으로 이동시키지만, {{name}}에는 아직 포크가 있습니다: {{forks}}. 원하는 위치로 각 포크를 'rdc repo push {{name}}:<tag> --to <place>'로 push하거나, 전체 패밀리 migrate를 기다리세요.",
+        "familyBackground": "migrate는 {{name}}을(를) 포크와 함께 저장소마다 작업 하나씩으로 옮기므로, --background는 아직 티켓 하나를 돌려줄 수 없습니다. 포그라운드에서 실행하세요.",
         "forkRefError": "migrate는 저장소와 그 모든 포크를 함께 이동시키는데, {{name}}:{{tag}}는 포크입니다. 포크의 사본을 다른 곳에 두려면 'rdc repo push {{name}}:{{tag}} --to <place>'를 사용하세요 (사본은 백업 아티팩트이며, 'rdc backup restore'로 활성화합니다). 또는 먼저 'rdc repo promote {{name}}:{{tag}}'로 승격하세요.",
         "noOpSameHome": "저장소 {{name}}은(는) 이미 {{machine}}에 있습니다. 마이그레이션할 것이 없습니다",
         "optionBwlimit": "전송 속도 상한입니다. 초당 바이트, 10진 단위(12.5M = 12.5 MB/s), 2진 단위(12Mi), 비트(100Mbps) 중 하나로 지정합니다. 지정하지 않으면 제한이 없습니다",

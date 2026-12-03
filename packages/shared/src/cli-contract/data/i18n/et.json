@@ -1988,7 +1988,7 @@
   "commands.repo.migrate.downtime": "Katkestusaeg: {{duration}}",
   "commands.repo.migrate.examples.basic": "Vii hoidla üle teisele masinale.",
   "commands.repo.migrate.examples.strategy": "Vii hoidla üle füüsilise kopeerimise strateegiaga.",
-  "commands.repo.migrate.familyHasForks": "migrate liigutab kogu perekonna ühele masinale, kuid hoidlal {{name}} on ikka veel forke: {{forks}}. Saada iga fork soovitud kohta käsuga 'rdc repo push {{name}}:<tag> --to <place>', või oota kogu perekonna migreerimist.",
+  "commands.repo.migrate.familyBackground": "migrate teisaldab hoidla {{name}} koos selle forkidega, iga hoidla jaoks eraldi tööna, mistõttu --background ei saa veel ühte piletit tagastada. Käivita käsk esiplaanil.",
   "commands.repo.migrate.forkRefError": "migrate liigutab hoidla ja kõik selle forgid koos, ning {{name}}:{{tag}} on fork. Forgi koopia mujale paigutamiseks kasuta 'rdc repo push {{name}}:{{tag}} --to <place>' (koopia on varukoopia artefakt; 'rdc backup restore' teeb selle aktiivseks), või edenda see esmalt käsuga 'rdc repo promote {{name}}:{{tag}}'.",
   "commands.repo.migrate.noOpSameHome": "Hoidla {{name}} asub juba masinal {{machine}}; midagi migreerida ei ole.",
   "commands.repo.migrate.optionBwlimit": "Ülekande piirang: baite sekundis, kümnendühikutes (12.5M = 12,5 MB/s), kahendühikutes (12Mi) või bittides (100Mbps). Määramata jättes piirangut pole",

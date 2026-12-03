@@ -1988,7 +1988,7 @@
   "commands.repo.migrate.downtime": "停机时间：{{duration}}",
   "commands.repo.migrate.examples.basic": "将仓库迁移到另一台机器。",
   "commands.repo.migrate.examples.strategy": "使用物理复制策略迁移仓库。",
-  "commands.repo.migrate.familyHasForks": "migrate 会将整个家族迁移到一台机器上，但 {{name}} 仍有 fork：{{forks}}。请用 'rdc repo push {{name}}:<tag> --to <place>' 将每个 fork 推送到你想要的位置，或等待整个家族一起迁移。",
+  "commands.repo.migrate.familyBackground": "migrate 会连同派生仓库一起迁移 {{name}}，每个仓库一个任务，因此 --background 暂时无法返回单个工单。请在前台运行。",
   "commands.repo.migrate.forkRefError": "migrate 会将仓库及其所有 fork 一起迁移，而 {{name}}:{{tag}} 是一个 fork。要将 fork 的副本放到别处，请使用 'rdc repo push {{name}}:{{tag}} --to <place>'（该副本是备份产物；'rdc backup restore' 可使其生效），或先用 'rdc repo promote {{name}}:{{tag}}' 将其提升。",
   "commands.repo.migrate.noOpSameHome": "仓库 {{name}} 已位于 {{machine}} 上；无需迁移。",
   "commands.repo.migrate.optionBwlimit": "传输速率上限：可用每秒字节数、十进制单位（12.5M = 12.5 MB/s）、二进制单位（12Mi）或比特（100Mbps）。不设置则不限速",

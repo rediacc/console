@@ -2225,7 +2225,7 @@
           "basic": "Déplacer un dépôt vers une autre machine.",
           "strategy": "Déplacer un dépôt avec la stratégie de copie physique."
         },
-        "familyHasForks": "migrate déplace toute la famille vers une seule machine, mais {{name}} a encore des forks : {{forks}}. Poussez chaque fork où vous le souhaitez avec 'rdc repo push {{name}}:<tag> --to <place>', ou attendez une migration de toute la famille.",
+        "familyBackground": "migrate déplace {{name}} avec ses forks, une tâche par dépôt, donc --background ne peut pas encore renvoyer un ticket unique. Lancez-le au premier plan.",
         "forkRefError": "migrate déplace un dépôt et tous ses forks ensemble, et {{name}}:{{tag}} est un fork. Pour placer une copie du fork ailleurs, utilisez 'rdc repo push {{name}}:{{tag}} --to <place>' (la copie est un artefact de sauvegarde ; 'rdc backup restore' la rend active), ou promouvez-le d'abord avec 'rdc repo promote {{name}}:{{tag}}'.",
         "noOpSameHome": "Le dépôt {{name}} se trouve déjà sur {{machine}} ; rien à migrer.",
         "optionBwlimit": "Plafond de transfert : octets par seconde, unités décimales (12.5M = 12,5 Mo/s), binaires (12Mi) ou bits (100Mbps). Sans valeur, aucun plafond",

@@ -2225,7 +2225,7 @@
           "basic": "Bir depoyu başka bir makineye taşı.",
           "strategy": "Bir depoyu fiziksel kopyalama stratejisiyle taşı."
         },
-        "familyHasForks": "migrate tüm aileyi tek bir makineye taşır, ancak {{name}} hâlâ çatallara sahip: {{forks}}. Her çatalı istediğiniz yere 'rdc repo push {{name}}:<tag> --to <place>' ile gönderin veya tüm ailenin taşınmasını bekleyin.",
+        "familyBackground": "migrate {{name}} deposunu forklarıyla birlikte taşır, her depo için ayrı bir iş çalışır; bu yüzden --background henüz tek bir bilet döndüremez. Komutu ön planda çalıştırın.",
         "forkRefError": "migrate bir depoyu ve tüm çatallarını birlikte taşır, ve {{name}}:{{tag}} bir çatal. Çatalın bir kopyasını başka bir yere koymak için 'rdc repo push {{name}}:{{tag}} --to <place>' kullanın (kopya bir yedekleme yapısıdır; 'rdc backup restore' onu aktif hale getirir) veya önce 'rdc repo promote {{name}}:{{tag}}' ile terfi ettirin.",
         "noOpSameHome": "{{name}} deposu zaten {{machine}} üzerinde yaşıyor; taşınacak bir şey yok.",
         "optionBwlimit": "Aktarım hızı sınırı: saniyede bayt, ondalık birimler (12.5M = 12,5 MB/s), ikili birimler (12Mi) ya da bit (100Mbps). Verilmezse sınır uygulanmaz",

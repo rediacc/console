@@ -1988,7 +1988,7 @@
   "commands.repo.migrate.downtime": "Temps d'arrêt : {{duration}}",
   "commands.repo.migrate.examples.basic": "Déplacer un dépôt vers une autre machine.",
   "commands.repo.migrate.examples.strategy": "Déplacer un dépôt avec la stratégie de copie physique.",
-  "commands.repo.migrate.familyHasForks": "migrate déplace toute la famille vers une seule machine, mais {{name}} a encore des forks : {{forks}}. Poussez chaque fork où vous le souhaitez avec 'rdc repo push {{name}}:<tag> --to <place>', ou attendez une migration de toute la famille.",
+  "commands.repo.migrate.familyBackground": "migrate déplace {{name}} avec ses forks, une tâche par dépôt, donc --background ne peut pas encore renvoyer un ticket unique. Lancez-le au premier plan.",
   "commands.repo.migrate.forkRefError": "migrate déplace un dépôt et tous ses forks ensemble, et {{name}}:{{tag}} est un fork. Pour placer une copie du fork ailleurs, utilisez 'rdc repo push {{name}}:{{tag}} --to <place>' (la copie est un artefact de sauvegarde ; 'rdc backup restore' la rend active), ou promouvez-le d'abord avec 'rdc repo promote {{name}}:{{tag}}'.",
   "commands.repo.migrate.noOpSameHome": "Le dépôt {{name}} se trouve déjà sur {{machine}} ; rien à migrer.",
   "commands.repo.migrate.optionBwlimit": "Plafond de transfert : octets par seconde, unités décimales (12.5M = 12,5 Mo/s), binaires (12Mi) ou bits (100Mbps). Sans valeur, aucun plafond",

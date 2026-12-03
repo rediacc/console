@@ -1586,7 +1586,7 @@
         "placementUpdated": "Routing updated: {{name}} now lives on {{machine}}",
         "placementRetryHint": "Routing already points at {{machine}}, so 'rdc repo up {{name}}' will retry there. The source images were kept as recovery material.",
         "forkRefError": "migrate moves a repository and all its forks together, and {{name}}:{{tag}} is a fork. To put a copy of the fork elsewhere use 'rdc repo push {{name}}:{{tag}} --to <place>' (the copy is a backup artifact; 'rdc backup restore' makes it live), or promote it first with 'rdc repo promote {{name}}:{{tag}}'.",
-        "familyHasForks": "migrate moves the whole family to one machine, but {{name}} still has forks: {{forks}}. Push each fork where you want it with 'rdc repo push {{name}}:<tag> --to <place>', or wait for whole-family migrate.",
+        "familyBackground": "migrate moves {{name}} together with its forks, one job per repository, so --background cannot hand back a single ticket yet. Run it in the foreground.",
         "deletingSource": "Deleting source images on {{machine}}...",
         "sourceDeleted": "Source images for {{name}} deleted from {{machine}}",
         "sourceRetained": "Kept source images for {{name}} on {{machine}}. They are not addressable by any config record; reconcile will flag them as strays.",

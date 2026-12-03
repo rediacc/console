@@ -1988,7 +1988,7 @@
   "commands.repo.migrate.downtime": "Interruzione: {{duration}}",
   "commands.repo.migrate.examples.basic": "Sposta un repository su un'altra macchina.",
   "commands.repo.migrate.examples.strategy": "Sposta un repository usando la strategia di copia fisica.",
-  "commands.repo.migrate.familyHasForks": "migrate sposta l'intera famiglia su una sola macchina, ma {{name}} ha ancora fork: {{forks}}. Esegui il push di ogni fork dove desideri con 'rdc repo push {{name}}:<tag> --to <place>', oppure attendi una migrazione dell'intera famiglia.",
+  "commands.repo.migrate.familyBackground": "migrate sposta {{name}} insieme ai suoi fork, un job per repository, quindi --background non può ancora restituire un unico ticket. Eseguilo in primo piano.",
   "commands.repo.migrate.forkRefError": "migrate sposta un repository insieme a tutti i suoi fork, e {{name}}:{{tag}} è un fork. Per posizionare una copia del fork altrove usa 'rdc repo push {{name}}:{{tag}} --to <place>' (la copia è un artefatto di backup; 'rdc backup restore' la rende attiva), oppure promuovilo prima con 'rdc repo promote {{name}}:{{tag}}'.",
   "commands.repo.migrate.noOpSameHome": "Il repository {{name}} si trova già su {{machine}}; niente da migrare.",
   "commands.repo.migrate.optionBwlimit": "Limite di trasferimento: byte al secondo, unità decimali (12.5M = 12,5 MB/s), binarie (12Mi) o bit (100Mbps). Se omesso non c'è alcun limite",

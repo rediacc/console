@@ -38,8 +38,10 @@ vi.mock('../../services/config/config-resources.js', () => ({
 }));
 
 const mockExecute = vi.hoisted(() => vi.fn());
+const mockBackground = vi.hoisted(() => vi.fn(() => false));
 vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({ execute: mockExecute }),
+  isBackgroundRequested: mockBackground,
 }));
 
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
@@ -80,8 +82,13 @@ vi.mock('../../utils/remote-resolve.js', () => ({
 }));
 
 vi.mock('../../utils/repo-target.js', () => ({
-  resolveRepoRef: () =>
-    Promise.resolve({ name: 'app', repoKey: 'app', machineName: 'src-machine', tag: 'latest' }),
+  resolveRepoRef: (ref: string) =>
+    Promise.resolve({
+      name: 'app',
+      repoKey: ref,
+      machineName: 'src-machine',
+      tag: ref.includes(':') ? ref.split(':')[1] : 'latest',
+    }),
 }));
 
 vi.mock('../../utils/spinner.js', () => ({
@@ -203,5 +210,77 @@ describe('repo migrate — source datastore declaration (#74)', () => {
     for (const call of calls()) {
       expect(call.datastore).toBeUndefined();
     }
+  });
+});
+
+/** A grand with two forks, one of them a fork of the other: the family the loop moves together. */
+function familyConfig(): void {
+  mockGetCurrent.mockResolvedValue({
+    resources: {
+      repositories: {
+        app: {
+          grand: 'latest',
+          tags: {
+            latest: { repositoryGuid: 'g-grand' },
+            qa: { repositoryGuid: 'g-qa', parentGuid: 'g-grand', grandGuid: 'g-grand' },
+            dev: { repositoryGuid: 'g-dev', parentGuid: 'g-qa', grandGuid: 'g-grand' },
+          },
+        },
+      },
+    },
+  });
+}
+
+describe('repo migrate — a family with forks (PLAN-family-loop-migrate F2)', () => {
+  beforeEach(() => {
+    mockBackground.mockReturnValue(false);
+    familyConfig();
+  });
+
+  it('pre-seeds every member, migrates each in family order, and flips placement once', async () => {
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+
+    const pushes = calls().filter((c) => c.functionName === 'backup_push');
+    expect(
+      pushes.map((c) => (c as { params?: { repository: string } }).params?.repository)
+    ).toEqual(['app', 'app:qa', 'app:dev']);
+    const jobs = calls().filter((c) => c.functionName === 'repository_migrate');
+    expect(jobs.map((c) => (c as { params?: { repository: string } }).params?.repository)).toEqual([
+      'app',
+      'app:qa',
+      'app:dev',
+    ]);
+    expect(mockSetRepositoryPlacement).toHaveBeenCalledTimes(1);
+    expect(mockSetRepositoryPlacement).toHaveBeenCalledWith('app', { machine: 'dst-machine' });
+  });
+
+  it('starts every member on the target before deleting any source image', async () => {
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+
+    const order = calls()
+      .map((c) => c.functionName)
+      .filter((f) => f === 'repository_up' || f === 'repository_delete');
+    expect(order).toEqual([
+      'repository_up',
+      'repository_up',
+      'repository_up',
+      'repository_delete',
+      'repository_delete',
+      'repository_delete',
+    ]);
+  });
+
+  it('refuses --background for a family with forks before any transfer', async () => {
+    mockBackground.mockReturnValue(true);
+
+    await expect(migrateRepo('app', { to: 'dst-machine', skipDns: true })).rejects.toThrow(
+      /familyBackground/
+    );
+    expect(mockExecute).not.toHaveBeenCalled();
+  });
+
+  it('still refuses a fork ref', async () => {
+    await expect(migrateRepo('app:qa', { to: 'dst-machine' })).rejects.toThrow(/forkRefError/);
+    expect(mockExecute).not.toHaveBeenCalled();
   });
 });

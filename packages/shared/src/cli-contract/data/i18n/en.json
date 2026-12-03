@@ -1988,7 +1988,7 @@
   "commands.repo.migrate.downtime": "Downtime: {{duration}}",
   "commands.repo.migrate.examples.basic": "Move a repository to another machine.",
   "commands.repo.migrate.examples.strategy": "Move a repository using the physical copy strategy.",
-  "commands.repo.migrate.familyHasForks": "migrate moves the whole family to one machine, but {{name}} still has forks: {{forks}}. Push each fork where you want it with 'rdc repo push {{name}}:<tag> --to <place>', or wait for whole-family migrate.",
+  "commands.repo.migrate.familyBackground": "migrate moves {{name}} together with its forks, one job per repository, so --background cannot hand back a single ticket yet. Run it in the foreground.",
   "commands.repo.migrate.forkRefError": "migrate moves a repository and all its forks together, and {{name}}:{{tag}} is a fork. To put a copy of the fork elsewhere use 'rdc repo push {{name}}:{{tag}} --to <place>' (the copy is a backup artifact; 'rdc backup restore' makes it live), or promote it first with 'rdc repo promote {{name}}:{{tag}}'.",
   "commands.repo.migrate.noOpSameHome": "Repository {{name}} already lives on {{machine}}; nothing to migrate.",
   "commands.repo.migrate.optionBwlimit": "Transfer cap: bytes per second, decimal units (12.5M = 12.5 MB/s), binary units (12Mi) or bits (100Mbps). Unset means unlimited",
