@@ -283,6 +283,8 @@ After the 2026-12-03 reboot swap climbed back to 7.2 of 8 GB at about 2% memory 
 3. **Earlier reclaim.** `vm.watermark_scale_factor=50` (was 10) in `/etc/sysctl.d/90-vm-watermark.conf`, so kswapd wakes before a build burst reaches direct reclaim.
 4. **systemd-oomd monitoring again.** `oomctl` listed nothing because a daemon-reload was pending; after `systemctl daemon-reload` it watches `user@1000.service` (`ManagedOOMMemoryPressure=kill`, 50% for 20 s). In the boot before, systemd-oomd, not the kernel, killed Firefox, VS Code, Chromium and the Claude desktop app. After any change to the drop-ins of sections 2, 6 and 8, run `systemctl --user daemon-reload` and check `oomctl` again.
 
+To undo the four: delete `/etc/tmpfiles.d/zswap.conf` and write `N` to `/sys/module/zswap/parameters/enabled`; `sudo swapoff /swap2.img`, delete the file and its `/etc/fstab` line; delete `/etc/sysctl.d/90-vm-watermark.conf` and set `vm.watermark_scale_factor=10`.
+
 Deliberately unchanged: swappiness stays 60 (lower would evict the page cache the builds read and would not prevent an OOM); no `ManagedOOMSwap=kill` anywhere (with swap this full it would kill a VM at once); the `machine.slice` caps of section 5 and the QEMU `oom_score_adj` of section 7 stay as they are.
 
 ### 12. Builds under a memory cap, and VMs that return free memory
