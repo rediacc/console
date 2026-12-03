@@ -49,6 +49,29 @@ export function isMarketingHost(hostname: string): boolean {
 }
 
 /**
+ * True only for the one production marketing host (the `WK_SITE_ORIGIN` host).
+ * Sandbox and console `rediacc.com` hosts, PR previews and localhost would count
+ * their own visits in Plausible, so only this host loads the analytics script.
+ * BaseLayout's inline loader mirrors this rule.
+ */
+export function isAnalyticsHost(hostname: string): boolean {
+  return hostname === SITE_HOST;
+}
+
+/**
+ * The site section a path belongs to, sent as the Plausible `section` property so
+ * a conversion segment can exclude `docs` and `blog`. A leading language segment
+ * is ignored. BaseLayout's inline `plausible.init` mirrors this rule.
+ */
+export function sectionForPath(pathname: string): 'docs' | 'blog' | 'home' | 'marketing' {
+  const segments = pathname.split('/').filter(Boolean);
+  if (segments.length > 0 && /^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(segments[0])) segments.shift();
+  const first = segments[0];
+  if (first === 'docs' || first === 'blog') return first;
+  return first === undefined ? 'home' : 'marketing';
+}
+
+/**
  * Build the cross-origin redirect URL for the region-picker handoff.
  * `portalHost` is a region's domain or a company host from the enterprise lookup.
  * Preserves the target path + query (checkout, period, returnUrl) and merges

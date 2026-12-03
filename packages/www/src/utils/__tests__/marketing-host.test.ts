@@ -5,7 +5,13 @@ import {
 } from '@rediacc/shared/config/well-known.generated';
 import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
 import { describe, expect, it } from 'vitest';
-import { buildPortalRedirectUrl, getHostKind, isMarketingHost } from '../marketing-host';
+import {
+  buildPortalRedirectUrl,
+  getHostKind,
+  isAnalyticsHost,
+  isMarketingHost,
+  sectionForPath,
+} from '../marketing-host';
 
 const BENCH_HOST = new URL(WK_BENCH_ORIGIN).host;
 const EU_HOST = new URL(WK_ACCOUNT_DEFAULT_ORIGIN).host;
@@ -40,6 +46,38 @@ describe('isMarketingHost', () => {
     expect(isMarketingHost(EU_HOST)).toBe(false);
     expect(isMarketingHost(BENCH_HOST)).toBe(false);
     expect(isMarketingHost('intranet.customer.example')).toBe(false);
+  });
+});
+
+describe('isAnalyticsHost', () => {
+  it('is true only for the production marketing host', () => {
+    expect(isAnalyticsHost(SITE_HOST)).toBe(true);
+  });
+
+  it.each([
+    'sandbox.rediacc.com',
+    'console.rediacc.com',
+    'pr-477.rediacc.workers.dev',
+    'localhost',
+    EU_HOST,
+    BENCH_HOST,
+    'intranet.customer.example',
+  ])('is false for %s', (hostname) => {
+    expect(isAnalyticsHost(hostname)).toBe(false);
+  });
+});
+
+describe('sectionForPath', () => {
+  it.each([
+    ['/', 'home'],
+    ['/en', 'home'],
+    ['/en/docs/quickstart', 'docs'],
+    ['/docs/quickstart', 'docs'],
+    ['/de/blog/some-post', 'blog'],
+    ['/en/pricing', 'marketing'],
+    ['/pt-BR/solutions/backup', 'marketing'],
+  ] as const)('%s -> %s', (path, section) => {
+    expect(sectionForPath(path)).toBe(section);
   });
 });
 

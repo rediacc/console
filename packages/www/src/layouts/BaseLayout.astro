@@ -253,8 +253,9 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
          plausible.rediacc.com held the page's load event past agent-browser's 25s open timeout in the
          tutorial player gate (CI runs for 6fa186b89 and ca272d26b). The queue stub below keeps
          window.plausible callable either way. -->
-    <script is:inline>
-      if (/(^|\.)rediacc\.com$/.test(location.hostname)) {
+    <script is:inline define:vars={{ analyticsHost: new URL(WK_SITE_ORIGIN).hostname }}>
+      // Mirrors isAnalyticsHost in src/utils/marketing-host.ts: only the production marketing host.
+      if (location.hostname === analyticsHost) {
         var pa = document.createElement('script');
         pa.async = true;
         pa.src = 'https://plausible.rediacc.com/js/pa-QD2nMPajNQtoHBoHdMBpP.js';
@@ -263,7 +264,13 @@ const dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     </script>
     <script is:inline>
       window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-      plausible.init({ outboundLinks: true, fileDownloads: true, formSubmissions: true })
+      // Mirrors sectionForPath in src/utils/marketing-host.ts.
+      (function(){
+        var seg=location.pathname.split('/').filter(Boolean);
+        if(seg.length&&/^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(seg[0]))seg.shift();
+        var section=seg[0]==='docs'||seg[0]==='blog'?seg[0]:seg.length?'marketing':'home';
+        plausible.init({ outboundLinks: true, fileDownloads: true, formSubmissions: true, customProperties: { section: section } });
+      })();
     </script>
 
     <!-- Core Web Vitals: LCP + CLS -->
