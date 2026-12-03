@@ -676,6 +676,20 @@ test.describe
         expect(before, 'the listing cannot see the set it is about to check for').toContain(
           REPLICA_STATEFULSET
         );
+        for (const service of [`${CLUSTER_REPO}-ro`, `${CLUSTER_REPO}-rw`]) {
+          expect(
+            before,
+            `the listing cannot see ${service}, so its absence proves nothing`
+          ).toContain(service);
+        }
+        // The same control for the datastore registries: a fork of the set shows on at least one worker while the set exists, so the absence check after the remove reads the naming the registry really uses.
+        const registriesBefore = await Promise.all(
+          [w1, w2].map((runner) => runner.executeViaBridge('sudo renet datastore list --json'))
+        );
+        expect(
+          registriesBefore.some((registry) => registry.stdout.includes(`${REPLICA_SET_NAME}-r`)),
+          `no worker registry names a fork of ${REPLICA_SET_NAME} before the remove, so its absence after proves nothing`
+        ).toBe(true);
 
         // A refresh re-forks, and a re-fork mints a new id.
         const refreshed = await cli.run(['repo', 'replicate', 'refresh', CLUSTER_REPO]);
