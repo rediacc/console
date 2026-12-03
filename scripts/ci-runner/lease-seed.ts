@@ -119,6 +119,11 @@ export function rewriteDirPrefix(text: string, from: string, to: string): string
   return text.replace(pattern, () => replacement);
 }
 
+/** A tsbuildinfo names files relative to its own directory: every `"<from>/` (the relative prefix of the main checkout, JSON-escaped as it sits in the text) becomes `"<to>/` (review e7fddc79.1). */
+export function rewriteRelativePrefix(text: string, from: string, to: string): string {
+  return text.split(`"${jsonEscaped(from)}/`).join(`"${jsonEscaped(to)}/`);
+}
+
 /**
  * The incremental typecheck cache is keyed on the checkout path (typecheck-incremental.ts CACHE_DIR), so a fresh lease typechecks cold. The main checkout's cache files are copied into the lease's own cache directory, read-only on the main side: the lease writes only its own directory. A tsbuildinfo names every file relative to its own directory, so the main checkout's prefix is rewritten to the lease's; an entry that stays wrong (a path outside the main tree) only misses, because tsc re-hashes what it reads.
  *
@@ -154,7 +159,7 @@ export function seedTypecheckCache(
       // A stamp holds absolute paths (its keys and the --tsBuildInfoFile argument): the cache directory first, then the checkout, each in one pass.
       const body = isStamp
         ? rewriteDirPrefix(rewriteDirPrefix(text, from, to), live, lease)
-        : text.split(`"${prefixLive}/`).join(`"${prefixLease}/`);
+        : rewriteRelativePrefix(text, prefixLive, prefixLease);
       // tree-write: safe a directory under the home directory, the lease's own typecheck cache, never the main checkout's
       fs.mkdirSync(to, { recursive: true });
       // tree-write: safe a file in the lease's own typecheck cache under the home directory
