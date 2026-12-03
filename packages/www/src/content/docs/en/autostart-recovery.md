@@ -12,7 +12,7 @@ language: en
 
 # Autostart & Recovery
 
-Repositories with autostart enabled come up on their own at boot. If one goes down afterwards, a periodic reconciler brings it back, with no prompt and no manual restart. Enabling and disabling autostart is covered in [Services: Autostart on Boot](/en/docs/services#autostart-on-boot).
+Repositories with autostart enabled come up on their own at boot. If one goes down afterwards, a periodic reconciler brings it back, with no prompt and no manual restart. Enabling and disabling autostart is covered in [Services: Autostart on Boot](/en/docs/services-autostart).
 
 ## How autostart works
 
@@ -73,5 +73,5 @@ rm /var/lib/rediacc/reconcile/failed/<guid>
 
 ## Related
 
-- [Services: Autostart on Boot](/en/docs/services#autostart-on-boot)
+- [Services: Autostart on Boot](/en/docs/services-autostart)
 - [Backup & Restore](/en/docs/backup-restore)

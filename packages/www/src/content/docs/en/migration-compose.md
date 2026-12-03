@@ -80,6 +80,6 @@ If a service misbehaves, confirm it started through `renet compose` and not `doc
 ## Related
 
 - [Migration Guide](/en/docs/migration)
-- [Services](/en/docs/services#service-networking-rediaccjson) for address assignment
+- [Services](/en/docs/services-networking) for address assignment
 - [Networking](/en/docs/networking) for routes and domains
 - [Rules of Rediacc](/en/docs/rules-of-rediacc)

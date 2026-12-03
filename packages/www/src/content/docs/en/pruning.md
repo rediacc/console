@@ -19,7 +19,7 @@ Pruning removes state that no longer matches a live resource. Two commands cover
 | `rdc machine prune <machine>` | Datastore artifacts on the machine, and optionally orphaned or unknown repository images |
 | `rdc config prune` | Leftovers in the local config: certificate cache, expired archives, dangling references |
 
-Snapshots in the chunk store are not pruned here. The server prunes them under a [retention policy](/en/docs/backup-restore-retention). To reclaim space inside live repositories, use [`rdc repo trim`](/en/docs/repositories#reclaim-space-trim).
+Snapshots in the chunk store are not pruned here. The server prunes them under a [retention policy](/en/docs/backup-restore-retention). To reclaim space inside live repositories, use [`rdc repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim).
 
 ## Machine prune
 

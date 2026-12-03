@@ -64,7 +64,7 @@ A large, fully regenerable repository, or one whose backup would outlast the int
 
 ## Pool space and interruptions
 
-Every run works from a momentary datastore snapshot, so the data is consistent while repositories keep writing. Until the run ends, that snapshot pins shared blocks, so deletions and [trims](/en/docs/repositories#reclaim-space-trim) free less space. The [storage health report](/en/docs/monitoring#storage-health) shows how much is pinned. A stop or reboot aborts the transfer, and the next run continues from the cells already stored.
+Every run works from a momentary datastore snapshot, so the data is consistent while repositories keep writing. Until the run ends, that snapshot pins shared blocks, so deletions and [trims](/en/docs/repositories-storage#reclaim-space-with-trim) free less space. The [storage health report](/en/docs/monitoring#storage-health) shows how much is pinned. A stop or reboot aborts the transfer, and the next run continues from the cells already stored.
 
 ## Related
 

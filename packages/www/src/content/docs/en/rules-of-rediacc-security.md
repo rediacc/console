@@ -18,7 +18,7 @@ Repositories are encrypted at rest and isolated from each other. A few consequen
 
 - **Encryption is mandatory** for standard repositories, and each repository has its own key.
 - **Credentials live in the CLI config**, `~/.config/rediacc/rediacc.json` for the default config. Losing the config means losing access to encrypted volumes, so back it up.
-- **Never commit credentials.** Use `env_file`, per-repository secrets (see [Repositories](/en/docs/repositories#secrets)) and secrets generated in `up()`.
+- **Never commit credentials.** Use `env_file`, per-repository secrets (see [Repositories](/en/docs/repositories-secrets)) and secrets generated in `up()`.
 - **Isolation.** Each repository's Docker daemon, network and storage are separate from every other repository on the machine.
 
 ## Sandbox

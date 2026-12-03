@@ -14,10 +14,10 @@ Both MCP servers draw their tools from one registry. The remote server offers ev
 
 ## Example conversations
 
-- **Check a machine.** "What's the status of my production machine?" The agent calls `machine_status` and gets connection details, containers, services, repositories and resource usage.
-- **Deploy.** "Deploy gitlab on my staging machine." The agent calls `repo_up` with the repository and machine names.
+- **Check a machine.** "What is the status of the production machine?" The agent calls `machine_status` and gets connection details, containers, services, repositories and resource usage.
+- **Deploy.** "Deploy gitlab on the staging machine." The agent calls `repo_up` with the repository and machine names.
 - **Follow a long job.** "Restore last night's backup of nextcloud." The agent calls `backup_restore`, then `job_wait` (up to 50 seconds per call) and `job_logs` until the job finishes.
-- **Debug.** "My nextcloud is slow." The agent calls `machine_health`, `machine_containers` and `repo_logs`, then suggests a fix.
+- **Debug.** "The nextcloud repository is slow." The agent calls `machine_health`, `machine_containers` and `repo_logs`, then suggests a fix.
 
 ## Remote and local tools
 

@@ -79,7 +79,7 @@ rdc repo up my-project
 rdc machine status server-1 --containers
 ```
 
-`repo up` mounts the repository, starts its Docker daemon and runs `up()` from the Rediaccfiles. To start services automatically after a server reboot, run `rdc repo admin autostart enable my-project`, which stores a key on the server so anyone with root can mount the repository. See [Services](/en/docs/services#autostart-on-boot).
+`repo up` mounts the repository, starts its Docker daemon and runs `up()` from the Rediaccfiles. To start services automatically after a server reboot, run `rdc repo admin autostart enable my-project`, which stores a key on the server so anyone with root can mount the repository. See [Services](/en/docs/services-autostart).
 
 ## Databases and dependencies
 

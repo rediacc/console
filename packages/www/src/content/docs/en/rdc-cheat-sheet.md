@@ -29,7 +29,7 @@ The commands that come up on every deployment, grouped by task. A repository is 
 
 ## Per-repo secrets
 
-Write-only deploy-time credentials. `get` returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See [Repositories](/en/docs/repositories#secrets).
+Write-only deploy-time credentials. `get` returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See [Repositories](/en/docs/repositories-secrets).
 
 | Command | Description |
 |---------|-------------|

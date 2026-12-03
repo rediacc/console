@@ -14,7 +14,7 @@ language: en
 
 Every repository runs in its own isolated Docker daemon with its own loopback IP range. A reverse proxy on the machine discovers running containers from their labels and routes internet traffic to them, including TLS and TCP/UDP forwarding. This page covers the model and a complete deployment. The details live on the child pages.
 
-For how services get loopback IPs and the `.rediacc.json` slot system, see [Services](/en/docs/services#service-networking-rediaccjson).
+For how services get loopback IPs and the `.rediacc.json` slot system, see [Services](/en/docs/services-networking).
 
 ## Network isolation
 

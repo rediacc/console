@@ -75,7 +75,7 @@ export REDIACC_ALLOW_GRAND_REPO='gitlab'
 
 2. Start the agent from that same terminal.
 
-A variable set by the agent mid-session does not count. Per-repo secrets can be read as digests but never written through MCP: the agent relays the command from the error's `next.options[].run` field to the human. See [AI Agent Safety](/en/docs/ai-agents-safety) and [Repositories](/en/docs/repositories#secrets).
+A variable set by the agent mid-session does not count. Per-repo secrets can be read as digests but never written through MCP: the agent relays the command from the error's `next.options[].run` field to the human. See [AI Agent Safety](/en/docs/ai-agents-safety) and [Repositories](/en/docs/repositories-secrets).
 
 ## Related
 

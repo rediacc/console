@@ -25,7 +25,7 @@ rdc machine status server-1 --storage-health
 | Allocated | What the image occupies in the pool now |
 | Unique | Data owned only by this repository |
 | Shared | Blocks reused with other repositories through reflinks |
-| Reclaimable | Allocated space no longer used; [`rdc repo trim`](/en/docs/repositories#reclaim-space-trim) returns it. `-` when unmounted |
+| Reclaimable | Allocated space no longer used; [`rdc repo trim`](/en/docs/repositories-storage#reclaim-space-with-trim) returns it. `-` when unmounted |
 | Discards | Whether the encrypted volume passes discards through |
 | Divergence | Share of the image unique to this repository |
 | Frag | Extents per GB; informational |

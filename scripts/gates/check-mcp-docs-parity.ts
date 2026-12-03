@@ -40,6 +40,12 @@ const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const REGISTRY = 'packages/shared/src/mcp/tools.generated.json';
 const DOCS = 'packages/www/src/content/docs';
 const PAGE = 'ai-agents-mcp.md';
+/** The English tool tables moved here when the MCP page was split; locales that still hold them in PAGE are read from there until their translation lands. */
+const TOOLS_PAGE = 'ai-agents-mcp-tools.md';
+
+/** The page a locale's tables are read from: the tools page when it exists, else the legacy one. */
+const pageFor = (exists: (name: string) => boolean): string =>
+  exists(TOOLS_PAGE) ? TOOLS_PAGE : PAGE;
 const SOURCE_LANG = 'en';
 
 /** The two tables, by the gen-docs provider id that renders the English copy. */
@@ -63,11 +69,10 @@ export const PENDING_TABLE_TRANSLATION: readonly string[] = [];
  */
 export const RETIRED_FAMILIES: readonly string[] = ['agent', 'term'];
 
-/** Every locale of the page as of 2026-11-25; used only to spell the baseline below. */
+/** Every locale but English (its page was rewritten 2026-12-03 and no longer names them) as of 2026-11-25; used only to spell the baseline below. */
 const ALL_13 = subset('mcp-docs-stale-baseline', [
   'ar',
   'de',
-  'en',
   'es',
   'et',
   'fr',
@@ -294,6 +299,8 @@ export function familiesOf(reg: RegistryTools, retired: readonly string[]): Set<
 }
 
 export interface PageInput {
+  /** File name under the locale directory; PAGE when absent. */
+  file?: string;
   lang: string;
   text: string;
 }
@@ -333,7 +340,7 @@ export function audit(
   }
 
   for (const p of pages) {
-    const file = `${DOCS}/${p.lang}/${PAGE}`;
+    const file = `${DOCS}/${p.lang}/${p.file ?? PAGE}`;
     const source = p.lang === SOURCE_LANG;
     const { spans, errors } = tableSpans(p.text, source);
     for (const e of errors) findings.push(`${file}: ${e}`);
@@ -669,8 +676,8 @@ function treeRefusalCases(): ControlCase[] {
     if (withEnglish) {
       fs.mkdirSync(path.join(root, DOCS, SOURCE_LANG), { recursive: true });
       fs.copyFileSync(
-        path.join(ROOT, DOCS, SOURCE_LANG, PAGE),
-        path.join(root, DOCS, SOURCE_LANG, PAGE)
+        path.join(ROOT, DOCS, SOURCE_LANG, TOOLS_PAGE),
+        path.join(root, DOCS, SOURCE_LANG, TOOLS_PAGE)
       );
     }
     if (emptyLocale) fs.mkdirSync(path.join(root, DOCS, 'xx'));
@@ -729,8 +736,9 @@ function readPages(root: string): { pages: PageInput[]; missing: string[] } {
   const pages: PageInput[] = [];
   const missing: string[] = [];
   for (const lang of langs) {
-    const f = path.join(dir, lang, PAGE);
-    if (fs.existsSync(f)) pages.push({ lang, text: fs.readFileSync(f, 'utf-8') });
+    const name = pageFor((n) => fs.existsSync(path.join(dir, lang, n)));
+    const f = path.join(dir, lang, name);
+    if (fs.existsSync(f)) pages.push({ lang, file: name, text: fs.readFileSync(f, 'utf-8') });
     else missing.push(`${DOCS}/${lang}/${PAGE}`);
   }
   return { pages, missing };

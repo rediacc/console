@@ -20,8 +20,10 @@ Sensitive changes follow the `passwd(1)` rule: to change a secret, prove the cur
 
 ```bash
 rdc config field get --pointer /credentials/cfDnsApiToken
-rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new "$NEW_CF_TOKEN"
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
+
+`--new -` reads the new value from stdin, which keeps it out of shell history and the process list. `--current` takes the old value as an argument. The same `-` form works for `--value` on `rdc repo secret set`.
 
 An agent that never had the old value cannot satisfy the gate. The gate blocks silent rotation, blocks probing for plaintext (the digest response carries none), and catches setting a test value from a production shell.
 
@@ -52,7 +54,7 @@ A fork is a copy-on-write clone of the parent's disk. Code, data and `.env` file
 | Repository data, access scope, agent guards, audit log, secret injection at deploy time | Rediacc |
 | Application code that uses secrets, and credentials baked into an image | Repository developer |
 
-The built-in mitigation is [per-repo secrets](/en/docs/repositories#secrets). They live apart from the repository disk and are not copied into a fork, so a fork boots with an empty secrets map. The same `--current` gate protects them. A compose file in one repository cannot reference another repository's secrets.
+The built-in mitigation is [per-repo secrets](/en/docs/repositories-secrets). They live apart from the repository disk and are not copied into a fork, so a fork boots with an empty secrets map. The same `--current` gate protects them. A compose file in one repository cannot reference another repository's secrets.
 
 Two practices close the remaining gaps:
 

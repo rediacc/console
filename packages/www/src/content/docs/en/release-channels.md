@@ -21,7 +21,7 @@ Rediacc ships CLI updates through two channels, **Stable** and **Edge**. Both co
 | **Trade-off** | Newest features arrive up to 7 days later | Newer, less-tested code |
 | **Plans, limits, account and data** | Same | Same |
 
-Stable is the default. Critical hotfixes can be released to Stable without waiting for the soak.
+Edge is the default: the install scripts and `rdc update` use it unless a channel is chosen or already stored in the config. Production and paid workloads select Stable. Critical hotfixes can be released to Stable without waiting for the soak.
 
 ## How promotion works
 
