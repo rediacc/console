@@ -170,8 +170,9 @@ describe('command plane coverage', () => {
     // 250 -> 251, machine 132 -> 133: `stack propose` reads the repository's containers through renet's container_list and container_exec (PLAN-ai-security-fixes-mobile SL2).
     // 251 -> 257, config 58 -> 64: `config master-password set|change|remove` and `config seal status|on|off` read and write the local config file's seal and reach no machine (PLAN-config-sealed-local W5).
     // 257 -> 258, other 60 -> 61: `plan redeem` calls the account server's redeem route with the login token and reaches no machine (PLAN-pricing-coupons CP3).
-    expect(COMMANDS.length).toBe(258);
-    expect(counts).toEqual({ config: 64, machine: 133, other: 61 });
+    // 258 -> 259, other 61 -> 62: `plan upgrade` opens the portal Subscription page and reaches no machine (PLAN-pricing-billing-upgrade BU3).
+    expect(COMMANDS.length).toBe(259);
+    expect(counts).toEqual({ config: 64, machine: 133, other: 62 });
   });
 
   it('records the interactive commands', () => {
