@@ -192,9 +192,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: R1.
   Needs: none
     (ticked) 2026-12-03T09:16:12Z by d778be9d: registry entries test landed commit:0c879ba0dd; shared vitest src/policy rc=0
-- [ ] R3 [writer] The gate per D2: scripts/gates/check-security-levels.ts, the control fixture packages/shared/src/policy/__fixtures__/security-levels-control.ts, .ci/rediacc_ci/tests/gates/test_gate_security_levels.py (green on the tree and each of the four control defects fires), the three-point wiring in `quality-account` and the traced contract. Accept: `npm run check:ci-security-levels` rc 0, `PYTHONPATH=.ci python3 -m pytest -q .ci/rediacc_ci/tests/gates/test_gate_security_levels.py` rc 0 and `npm run check:ci-gate-contract` rc 0.
+- [x] R3 [writer] The gate per D2: scripts/gates/check-security-levels.ts, the control fixture packages/shared/src/policy/__fixtures__/security-levels-control.ts, .ci/rediacc_ci/tests/gates/test_gate_security_levels.py (green on the tree and each of the four control defects fires), the three-point wiring in `quality-account` and the traced contract. Accept: `npm run check:ci-security-levels` rc 0, `PYTHONPATH=.ci python3 -m pytest -q .ci/rediacc_ci/tests/gates/test_gate_security_levels.py` rc 0 and `npm run check:ci-gate-contract` rc 0.
   Depends on: R2.
   Needs: none
+    (ticked) 2026-12-03T10:11:57Z by d778be9d: gate landed commit:be3020dbaf; check:ci-security-levels rc=0, gen:gates --check rc=0
 - [ ] R4 [writer] Register `config.approvalWindowMaxMinutes` (15, 5, 0) once PLAN-cli-approval-tap.md AP8 has landed `config_stores.approval_window_max_minutes`; tests first: the entry is monotonic and its Standard equals the column default 15. Accept: `npm run check:ci-security-levels` rc 0 and `cd packages/shared && npx vitest run src/policy/__tests__/security-levels-entries.test.ts` rc 0.
   Depends on: R3.
   Needs: none
@@ -204,9 +205,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 - [x] M1 [writer] Account side of D3: migration `NNNN_org_security_backup_confirm.sql` (`users.totp_backup_confirmed_at`), `twoFactor` in `pageMembers`/`getMembers` and organization.dto.ts, the `twoFactor=none` filter, the confirm route beside the 2FA setup routes, cleared on regenerate; tests first: an owner sees each member's methods, a member's response has no `twoFactor`, a passkey-only member counts as enrolled, the filter returns only members with neither, and regenerating codes clears the confirm. Accept: `cd private/account && npx vitest run tests/integration/org-security-member-2fa.test.ts` rc 0.
   Needs: none
     (ticked) 2026-12-03T09:17:47Z by d778be9d: member 2FA account side landed commit:696320b2bb (account 08eda541); vitest rc=0
-- [ ] M2 [writer] Portal side of D3: the 2FA column and "without 2FA" chip in private/account/web/src/pages/Team.tsx, the saved-codes confirm in TwoFactorSetup.tsx, English keys in en/team.json and en/settings.json; tests first: an admin sees TOTP, Passkey and None badges, the chip filters, and a member sees no column. Accept: `cd private/account/web && npx vitest run src/pages/__tests__/team-2fa-column.test.tsx` rc 0.
+- [x] M2 [writer] Portal side of D3: the 2FA column and "without 2FA" chip in private/account/web/src/pages/Team.tsx, the saved-codes confirm in TwoFactorSetup.tsx, English keys in en/team.json and en/settings.json; tests first: an admin sees TOTP, Passkey and None badges, the chip filters, and a member sees no column. Accept: `cd private/account/web && npx vitest run src/pages/__tests__/team-2fa-column.test.tsx` rc 0.
   Depends on: M1.
   Needs: none
+    (ticked) 2026-12-03T10:05:42Z by d778be9d: landed commit:bb094d5998; vitest rc=0, typecheck rc=0
 - [ ] LV1 [live] On bench eu with the branch deployed (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`): an org with a TOTP member, a passkey member and a member with neither shows the three badges to the owner, the chip lists one member, and the member's own members request carries no 2FA field. Accept: the API bodies and screenshots recorded in the box tick.
   Depends on: M2.
   Needs: bench-deploy

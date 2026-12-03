@@ -1220,14 +1220,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 17,
-      "done": 3,
+      "open": 14,
+      "done": 6,
       "open_sigs": [
         "035feeb8",
-        "0d1e6724",
         "147325ef",
-        "15e7f071",
-        "19c07816",
         "1aad2908",
         "2128b937",
         "2d1e3ded",
@@ -1242,6 +1239,9 @@
         "fa8aff73"
       ],
       "done_sigs": [
+        "0d1e6724",
+        "15e7f071",
+        "19c07816",
         "98ce453a",
         "f148fd73",
         "f906730f"
@@ -1273,14 +1273,13 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 24,
-      "done": 10,
+      "open": 23,
+      "done": 11,
       "open_sigs": [
         "02f632d9",
         "166af72f",
         "1b5ac102",
         "29d77cea",
-        "399323c3",
         "3e5c74c0",
         "3e6dda8d",
         "3ede2df1",
@@ -1305,6 +1304,7 @@
         "14407533",
         "2632bc4f",
         "2f9cedd8",
+        "399323c3",
         "4091d880",
         "5978b0b9",
         "79bd11eb",
@@ -2969,8 +2969,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 50,
-      "done": 0,
+      "open": 49,
+      "done": 1,
       "open_sigs": [
         "08e91b2d",
         "0a33e7e4",
@@ -2988,7 +2988,6 @@
         "3f6b6a2c",
         "4c1a23fe",
         "51aa0a83",
-        "5b2f2f3b",
         "5e44b118",
         "5eef403b",
         "6893e9dd",
@@ -3023,7 +3022,9 @@
         "f7260500",
         "fec26fa2"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "5b2f2f3b"
+      ]
     },
     "agent/plans/PLAN-jobs-backup-real-machine-tests.md": {
       "status": "approved",
@@ -3349,8 +3350,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 48,
-      "done": 3,
+      "open": 46,
+      "done": 5,
       "open_sigs": [
         "01d07319",
         "02e4e861",
@@ -3389,7 +3390,6 @@
         "a1e47a87",
         "a37043c5",
         "a5d2d2b5",
-        "b020d293",
         "b67f6489",
         "c346f08e",
         "c4532f45",
@@ -3397,14 +3397,15 @@
         "ccc9743b",
         "cccfef6d",
         "edfa59cb",
-        "eeb59eb4",
         "f0219537",
         "f0e3df00"
       ],
       "done_sigs": [
         "31e3ac3f",
         "662cddc4",
-        "ea1abfaf"
+        "b020d293",
+        "ea1abfaf",
+        "eeb59eb4"
       ]
     },
     "agent/plans/PLAN-page-docs.md": {
@@ -5450,6 +5451,61 @@
         "d5902ddb",
         "dbac7c2d"
       ]
+    },
+    "agent/plans/PLAN-ui-findings-docs-proof.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 44,
+      "done": 0,
+      "open_sigs": [
+        "1ba0d96e",
+        "21723513",
+        "2af51c39",
+        "30930e26",
+        "39baf23d",
+        "3e784493",
+        "437627d2",
+        "4a5a7a37",
+        "5041f8f1",
+        "555b3e4b",
+        "56059b80",
+        "5717de8e",
+        "68e3210a",
+        "695303cf",
+        "6a6f0f93",
+        "71cfe6c7",
+        "73fca03e",
+        "7cdf3f27",
+        "87b57466",
+        "88f9a591",
+        "8d6b8824",
+        "91384c8b",
+        "93df2efd",
+        "957df489",
+        "969f2b54",
+        "9764ba69",
+        "97b2381c",
+        "9afb2aba",
+        "9e33fc2f",
+        "adc42cf4",
+        "b946b711",
+        "ba5007c3",
+        "bf0db59c",
+        "c0384c17",
+        "ccbf4607",
+        "d28becc6",
+        "d3be5d83",
+        "dcaf5fc2",
+        "dfb394a4",
+        "e6e8909f",
+        "e824349b",
+        "fa5687e5",
+        "fd8bae3d",
+        "ff8b25e7"
+      ],
+      "done_sigs": []
     },
     "agent/plans/PLAN-unify-trap-corpus.md": {
       "status": "compacted",
