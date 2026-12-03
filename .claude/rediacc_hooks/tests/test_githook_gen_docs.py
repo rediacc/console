@@ -456,6 +456,43 @@ def test_a_js_specifier_in_the_generator_is_named_not_crashed_on(tmp_path):
     assert "spell it ../lib/doc-providers.ts" in proc.stderr, proc.stderr
 
 
+def _closure_repo(tmp_path: pathlib.Path, *, with_hook: bool) -> pathlib.Path:
+    """A repository whose index holds a generator importing a shared source spelled `.js`, with or without the resolve hook."""
+    repo = tmp_path / "closure"
+    _git(tmp_path, "init", "-q", "-b", BRANCH, str(repo))
+    (repo / "scripts" / "gen").mkdir(parents=True)
+    (repo / "scripts" / "lib").mkdir(parents=True)
+    (repo / GEN).write_text("import { x } from '../lib/shared.js';\n", encoding="utf-8")
+    (repo / "scripts" / "lib" / "shared.ts").write_text("export const x = 1;\n", encoding="utf-8")
+    paths = [GEN, "scripts/lib/shared.ts"]
+    if with_hook:
+        hook = (
+            repo / _load("githooks_for_resolve", REPO_ROOT / HOOKS_REL / "githooks.py").GEN_RESOLVE
+        )
+        hook.write_text("export {};\n", encoding="utf-8")
+        paths.append(str(hook.relative_to(repo)))
+    _git(repo, "add", "--", *paths)
+    return repo
+
+
+def test_a_js_specifier_is_followed_to_the_ts_source_when_the_resolve_hook_is_indexed(tmp_path):
+    """The `.js` to `.ts` branch of generator_closure: with the resolve hook in the index the shared `.ts` joins the closure."""
+    hooks = _load("githooks_for_js_ts", REPO_ROOT / HOOKS_REL / "githooks.py")
+    repo = _closure_repo(tmp_path, with_hook=True)
+    closure = hooks.generator_closure(str(repo))
+    assert "scripts/lib/shared.ts" in closure, closure
+    assert GEN in closure, closure
+    assert hooks.GEN_RESOLVE in closure, closure
+
+
+def test_a_js_specifier_is_refused_when_the_resolve_hook_is_not_indexed(tmp_path):
+    """The control: without the hook in the index the same import is refused, naming the `.ts` spelling."""
+    hooks = _load("githooks_for_js_refuse", REPO_ROOT / HOOKS_REL / "githooks.py")
+    repo = _closure_repo(tmp_path, with_hook=False)
+    with pytest.raises(hooks.UncheckedError, match=r"spell it \.\./lib/shared\.ts"):
+        hooks.generator_closure(str(repo))
+
+
 def test_the_world_extras_are_registered_whichever_modules_run():
     """c0cc1b2d.5: a run that collects only this module still registers the artifacts module's extras on THIS module's WORLD_EXTRAS, so the gen-docs cases see one World however a run is selected."""
     ensure_extras()

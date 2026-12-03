@@ -7180,7 +7180,7 @@ const NARROW_FAIL_OPEN = false;
 
 /**
  * THE CHANGE SET `--narrow` judges, from what the commit in hand takes and not from the working tree (hostinger bug report 2026-11-20, defect 7: a 3-file commit selected gates for every dirty path in a shared tree and reported other sessions' uncommitted files).
- * `--paths` names the set outright; `--whole-tree` keeps the old reading (`git diff <head>` plus untracked files); the default is the staged set plus the commits since the receipt's head, so a commit already made is still judged. `git` is a parameter so the selftest can plant a dirty tree. Undefined when git cannot answer.
+ * `--paths` names the set outright; `--whole-tree` keeps the old reading (`git diff <head>` plus untracked files); the default is the staged set plus the commits since the receipt's head, so a commit already made is still judged, except in a lease (`inLease`), where the default is the working-tree reading, because a lease's uncommitted edits are the change in hand. `git` is a parameter so the selftest can plant a dirty tree. Undefined when git cannot answer.
  */
 function narrowChangeSet(
   opts: Pick<Options, 'narrowPaths' | 'narrowWholeTree'>,
