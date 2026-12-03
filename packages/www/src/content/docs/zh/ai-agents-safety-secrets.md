@@ -8,13 +8,13 @@ tags:
 subcategory: ai-agents
 order: 36
 language: zh
-sourceHash: "2e351479d61ad4bc"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "52ffeee1c0808c6a"
+sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
 ---
 
 敏感更改遵循 `passwd(1)` 规则：要更改密钥，必须证明知道当前的值。人和代理走同一道关卡，没有键盘绕过的办法。读取时密钥也会被脱敏，因此代理可以跟踪某个值，却看不到它。
 
-## --current 前置条件
+## `--current` 前置条件
 
 1. 调用方用 `--current "$OLD"` 提供当前的明文。
 2. CLI 对其求哈希，并与已存储值的摘要比较。
@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` 从 stdin 读取新值，使其不会出现在 shell 历史和进程列表中。`--current` 以参数形式接收旧值。同样的 `-` 形式也适用于 `rdc repo secret set` 的 `--value`。
+`--new -` 从 stdin 读取新值，使其不会出现在 shell 历史和进程列表中。`--current -` 则改为从 stdin 读取旧值；一次调用中只有一个值能使用 stdin，因此应把新值放在那里，因为变更生效后旧值就不再有效。同样的 `-` 形式也适用于 `rdc repo secret set` 的 `--value`。
 
 从未拿到旧值的代理无法通过这道关卡。这道关卡阻止了悄悄轮换，阻止了对明文的探测（摘要响应不含明文），也能拦下在生产 shell 中设置测试值的情况。
 

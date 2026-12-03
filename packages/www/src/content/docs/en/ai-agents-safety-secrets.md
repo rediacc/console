@@ -12,7 +12,7 @@ language: en
 
 Sensitive changes follow the `passwd(1)` rule: to change a secret, prove the current value is known. Humans and agents pass through the same gate, with no keyboard bypass. Secrets are also redacted on read, so an agent can track a value without seeing it.
 
-## The --current precondition
+## The `--current` precondition
 
 1. The caller supplies the current plaintext with `--current "$OLD"`.
 2. The CLI hashes it and compares the hash with the stored value's digest.

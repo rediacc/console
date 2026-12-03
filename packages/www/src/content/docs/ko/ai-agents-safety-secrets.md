@@ -8,13 +8,13 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ko
-sourceHash: "2e351479d61ad4bc"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "52ffeee1c0808c6a"
+sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
 ---
 
 민감한 변경은 `passwd(1)` 규칙을 따릅니다. 시크릿을 바꾸려면 현재 값을 알고 있음을 증명해야 합니다. 사람과 에이전트가 같은 관문을 통과하며 키보드 우회는 없습니다. 시크릿은 읽을 때도 마스킹되므로, 에이전트는 값을 보지 않고도 값을 추적할 수 있습니다.
 
-## --current 전제 조건
+## `--current` 전제 조건
 
 1. 호출자가 `--current "$OLD"`로 현재 평문을 제공합니다.
 2. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다.
@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -`는 표준 입력에서 새 값을 읽으므로 셸 기록과 프로세스 목록에 남지 않습니다. `--current`는 이전 값을 인수로 받습니다. 같은 `-` 형태가 `rdc repo secret set`의 `--value`에도 동작합니다.
+`--new -`는 표준 입력에서 새 값을 읽으므로 셸 기록과 프로세스 목록에 남지 않습니다. `--current -`는 대신 이전 값을 표준 입력에서 읽습니다. 한 번의 호출에서 표준 입력을 쓸 수 있는 값은 둘 중 하나뿐이므로 새 값을 그쪽에 두세요. 변경이 적용되면 이전 값은 더 이상 쓸 수 없기 때문입니다. 같은 `-` 형태가 `rdc repo secret set`의 `--value`에도 동작합니다.
 
 이전 값을 가진 적이 없는 에이전트는 관문을 만족시킬 수 없습니다. 이 관문은 조용한 교체를 막고, 평문을 알아내려는 탐색을 막고(다이제스트 응답에는 평문이 없음), 프로덕션 셸에서 테스트 값을 설정하는 실수를 잡아냅니다.
 

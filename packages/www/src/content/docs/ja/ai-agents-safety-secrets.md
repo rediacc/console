@@ -8,13 +8,13 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ja
-sourceHash: "2e351479d61ad4bc"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "52ffeee1c0808c6a"
+sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
 ---
 
 機密性の高い変更は、`passwd(1)`と同じルールに従います。シークレットを変更するには、現在の値を知っていることを証明しなければなりません。人もエージェントも同じゲートを通り、キーボードからの迂回路はありません。シークレットは読み取り時にもマスキングされるため、エージェントは値を見なくても追跡できます。
 
-## --currentの前提条件
+## `--current`の前提条件
 
 1. 呼び出し元が、`--current "$OLD"`で現在の平文を渡します。
 2. CLIがそれをハッシュ化し、保存されている値のダイジェストと比較します。
@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -`は新しい値を標準入力から読み取るため、値がシェルの履歴やプロセス一覧に残りません。`--current`は古い値を引数として受け取ります。同じ`-`の形式は、`rdc repo secret set`の`--value`でも使えます。
+`--new -`は新しい値を標準入力から読み取るため、値がシェルの履歴やプロセス一覧に残りません。`--current -`は代わりに古い値を標準入力から読み取ります。1回の呼び出しで標準入力を使えるのはどちらか一方だけなので、新しい値のほうを標準入力に回してください。変更が反映されると古い値は使えなくなるためです。同じ`-`の形式は、`rdc repo secret set`の`--value`でも使えます。
 
 古い値を一度も持っていないエージェントは、このゲートを通過できません。このゲートにより、気づかれないままのローテーション、平文を探るプローブ（ダイジェストの応答には平文が含まれません）、本番のシェルからテスト用の値を設定してしまうミスを防げます。
 

@@ -8,13 +8,13 @@ tags:
 subcategory: ai-agents
 order: 36
 language: es
-sourceHash: "2e351479d61ad4bc"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "52ffeee1c0808c6a"
+sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
 ---
 
 Los cambios sensibles siguen la regla de `passwd(1)`: para cambiar un secreto hay que demostrar que se conoce el valor actual. Las personas y los agentes pasan por la misma puerta, sin atajos de teclado. Además, los secretos se ocultan al leerlos, de modo que un agente puede seguir un valor sin verlo.
 
-## La precondición --current
+## La precondición `--current`
 
 1. Quien llama aporta el texto plano actual con `--current "$OLD"`.
 2. La CLI calcula su hash y lo compara con el resumen del valor almacenado.
@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` lee el valor nuevo de la entrada estándar, lo que lo mantiene fuera del historial del shell y de la lista de procesos. `--current` recibe el valor antiguo como argumento. La misma forma con `-` funciona para `--value` en `rdc repo secret set`.
+`--new -` lee el valor nuevo de la entrada estándar, lo que lo mantiene fuera del historial del shell y de la lista de procesos. `--current -` lee en cambio el valor antiguo de la entrada estándar; solo uno de los dos puede usarla en una misma llamada, así que conviene dejar ahí el valor nuevo, ya que el antiguo deja de valer cuando el cambio se aplica. La misma forma con `-` funciona para `--value` en `rdc repo secret set`.
 
 Un agente que nunca tuvo el valor antiguo no puede superar la puerta. La puerta impide la rotación silenciosa, impide sondear para obtener texto plano (la respuesta con el resumen no contiene ninguno) y detecta que se fije un valor de prueba desde una shell de producción.
 

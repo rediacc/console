@@ -8,13 +8,13 @@ tags:
 subcategory: ai-agents
 order: 36
 language: tr
-sourceHash: "2e351479d61ad4bc"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "52ffeee1c0808c6a"
+sourceCommit: "91fa580a127f59341155d3e9c915a9cac7f226c0"
 ---
 
 Hassas değişiklikler `passwd(1)` kuralını izler: bir gizli değeri değiştirmek için mevcut değeri bildiğinizi kanıtlayın. İnsanlar ve ajanlar aynı kapıdan geçer, klavye için bir atlama yolu yoktur. Gizli değerler okunurken de maskelenir; böylece bir ajan bir değeri görmeden takip edebilir.
 
-## --current ön koşulu
+## `--current` ön koşulu
 
 1. Çağıran, mevcut düz metni `--current "$OLD"` ile verir.
 2. CLI bunun özetini alır ve saklanan değerin özetiyle karşılaştırır.
@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` yeni değeri stdin'den okur; bu da onu kabuk geçmişinden ve süreç listesinden uzak tutar. `--current` eski değeri argüman olarak alır. Aynı `-` biçimi `rdc repo secret set` komutundaki `--value` için de geçerlidir.
+`--new -` yeni değeri stdin'den okur; bu da onu kabuk geçmişinden ve süreç listesinden uzak tutar. `--current -` ise eski değeri stdin'den okur; tek bir çağrıda stdin'i yalnızca biri kullanabilir, bu yüzden yeni değeri orada tutun, çünkü değişiklik uygulandıktan sonra eski değer geçerliliğini yitirir. Aynı `-` biçimi `rdc repo secret set` komutundaki `--value` için de geçerlidir.
 
 Eski değere hiç sahip olmayan bir ajan bu kapıyı geçemez. Kapı sessiz döndürmeyi, düz metin yoklamasını (özet yanıtı düz metin taşımaz) ve bir üretim kabuğundan test değeri ayarlanmasını engeller.
 
