@@ -136,6 +136,50 @@ describe('foldReplyStep', () => {
     expect(many.length).toBe(AI_REPLY_STEPS_MAX);
     expect(many.flatMap((s) => s.calls ?? []).length).toBeLessThanOrEqual(AI_REPLY_CALLS_MAX);
   });
+
+  // Review e20f8851.2: with every step taken and the last one answered, a new call has no step to open.
+  it('drops a call that arrives when the steps are full and the last one is answered', () => {
+    const full = foldAll(
+      Array.from({ length: AI_REPLY_STEPS_MAX }, (_, i): AiEvent[] => [
+        { type: 'tool_call', toolCallId: `c${i}`, name: 'repo_list', input: {} },
+        { type: 'tool_result', toolCallId: `c${i}`, ok: true, output: { status: 'ok' } },
+      ]).flat()
+    );
+    expect(full.length).toBe(AI_REPLY_STEPS_MAX);
+    const after = foldReplyStep(full, {
+      type: 'tool_call',
+      toolCallId: 'late',
+      name: 'repo_list',
+      input: {},
+    });
+    expect(after).toEqual(full);
+    expect(after.flatMap((s) => s.calls ?? []).every((call) => call.outcome !== undefined)).toBe(
+      true
+    );
+  });
+
+  it('still adds a call to the last step while that step is unanswered (control)', () => {
+    const open = foldAll(
+      Array.from({ length: AI_REPLY_STEPS_MAX }, (_, i): AiEvent[] =>
+        i === AI_REPLY_STEPS_MAX - 1
+          ? [{ type: 'tool_call', toolCallId: `c${i}`, name: 'repo_list', input: {} }]
+          : [
+              { type: 'tool_call', toolCallId: `c${i}`, name: 'repo_list', input: {} },
+              { type: 'tool_result', toolCallId: `c${i}`, ok: true, output: { status: 'ok' } },
+            ]
+      ).flat()
+    );
+    const after = foldReplyStep(open, {
+      type: 'tool_call',
+      toolCallId: 'late',
+      name: 'repo_list',
+      input: {},
+    });
+    expect(after.at(-1)?.calls?.map((call) => call.toolCallId)).toEqual([
+      `c${AI_REPLY_STEPS_MAX - 1}`,
+      'late',
+    ]);
+  });
 });
 
 describe('the sealed body', () => {

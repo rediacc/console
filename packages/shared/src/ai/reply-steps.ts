@@ -271,10 +271,15 @@ function openStep(steps: readonly AiReplyStep[]): AiReplyStep[] {
   return [...steps, {}];
 }
 
-/** `steps` with `call` appended to the open step, unless that step is full. */
+/**
+ * `steps` with `call` appended to the open step, unless that step is full or no step can open:
+ * with every step taken and the last one answered, the call is dropped rather than added unanswered
+ * to a step a result already closed.
+ */
 function withNewCall(steps: readonly AiReplyStep[], call: AiReplyCall): AiReplyStep[] {
   const kept = steps.reduce((n, step) => n + (step.calls?.length ?? 0), 0);
   if (kept >= AI_REPLY_CALLS_MAX || !/^[A-Za-z0-9_-]{1,64}$/.test(call.toolName)) return [...steps];
+  if (steps.length >= AI_REPLY_STEPS_MAX && answered(steps.at(-1))) return [...steps];
   const out = openStep(steps);
   const last = out.at(-1) as AiReplyStep;
   const calls = last.calls ?? [];
