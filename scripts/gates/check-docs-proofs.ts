@@ -1,0 +1,681 @@
+#!/usr/bin/env tsx
+/**
+ * check:ci-docs-proofs -- every English docs section bound to code still matches that code (PLAN-ui-findings-docs-proof.md
+ * D3, box B2).
+ *
+ * WHY. Operator rulings ASKED:2026-12-03T09:04Z (R2, R3): a docs section whose code moved fails unless a reviewer
+ * confirms it is still correct with a written reason; a missing file or symbol fails outright. Nothing flagged a doc
+ * whose code moved before this gate.
+ *
+ * WHAT IT READS:
+ *   - every page under packages/www/src/content/docs/en (`.md` and `.mdx`), parsed by scripts/docs-proof/doc.ts with
+ *     the Astro front-matter parser, each proof resolved against the working tree by scripts/docs-proof/resolve.ts;
+ *   - .ci/config/docs-proof-approvals.jsonl, the append-only APPROVE ledger (one JSON row per line: verdict, doc,
+ *     section, proof, oldHash, newHash, reason of at least 40 characters, at, by);
+ *   - the same pages at the BASE revision, read from git, only when some page declares a proof (a stamp that moved since
+ *     the base needs the prose beside it to have moved too, or an approval row). The base is `--base <rev>` or
+ *     DOCS_PROOF_BASE, else on GitHub Actions a PR merge commit's first parent, else the merge base of HEAD with
+ *     origin/main (or main). An unresolvable base is a failure with the fetch to run, never a silent skip;
+ *   - .ci/config/docs-proof-coverage.json, the shrink-only baseline of unproven H2 sections (`<doc>:<heading>`). A new
+ *     unproven H2 fails; a baselined one that is now proven or gone fails until drained with --write-baseline. A
+ *     `portal-*` page must have every H2 proven and never enters the baseline (D3); PORTAL_PENDING below names the one
+ *     page written before this gate, printed on every run.
+ *
+ * It writes .ci/cache/docs-proof/report.json and report.md: per finding the page, section and anchor, proof id and ref,
+ * kind, old and new hash, the normalised code on both sides when the base resolves, and the triage verdict slot (B3).
+ *
+ * Exit 0 clean, 1 on any failing finding, 77 (CANNOT RUN) when no docs page parsed: an empty scan would judge nothing.
+ *
+ * Usage:
+ *   npx tsx scripts/gates/check-docs-proofs.ts [--selftest] [--root <dir>] [--base <rev>]
+ *   npx tsx scripts/gates/check-docs-proofs.ts --write-baseline [--first-seed]
+ *
+ * ---- gate ----
+ * step: Docs sections still match their code proofs
+ * needs: node, submodules
+ * lane: quality-content
+ * selftest: true
+ * why: docs sections are bound to code by hash, and a moved hash must fail unless a reviewer confirms the section with
+ *      a written reason (operator rulings R2 and R3, 2026-12-03)
+ * ---- end gate ----
+ */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import process from 'node:process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkProofDoc } from '../docs-proof/check.ts';
+import { type ProofDoc, parseProofDoc } from '../docs-proof/doc.ts';
+import {
+  type Approval,
+  coverageIds,
+  findApproval,
+  type GateFinding,
+  judgeDoc,
+  MIN_REASON,
+  parseApprovals,
+  prose,
+  unprovenH2,
+} from '../docs-proof/judge.ts';
+import { type Reader, readerAt, resolveProof } from '../docs-proof/resolve.ts';
+import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
+import { type ControlCase, requireControls } from '../lib/controls.js';
+import { commitBaseline, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
+import { loadParser } from './check-docs-frontmatter.ts';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const DOCS_DIR = 'packages/www/src/content/docs/en';
+export const LEDGER = '.ci/config/docs-proof-approvals.jsonl';
+export const COVERAGE = '.ci/config/docs-proof-coverage.json';
+export const REPORT_DIR = '.ci/cache/docs-proof';
+const CANNOT_RUN = 77;
+
+/**
+ * Portal pages written before this gate existed, exempt BY NAME from the every-H2-proven rule and printed on every run.
+ * An entry fails once its page is fully proven or gone, so the list only shrinks.
+ */
+export const PORTAL_PENDING: Readonly<Record<string, string>> = {
+  'portal-notifications.md':
+    'BLOCKER: written before the proof gate; box A3 (695303cf) of PLAN-ui-findings-docs-proof.md rewrites it per D6 with every H2 proven, and this entry goes with that commit.',
+};
+
+export const isPortalPage = (doc: string): boolean => /^portal-[^/]+\.mdx?$/.test(doc);
+
+// ---- git ----------------------------------------------------------------------------------------------------------
+
+const git = (root: string, args: string[]): string | undefined => {
+  try {
+    return execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch {
+    return undefined;
+  }
+};
+const hasTree = (root: string, rev: string): boolean =>
+  git(root, ['cat-file', '-e', `${rev}^{tree}`]) !== undefined;
+
+export type Base = { sha: string; label: string } | { error: string; fix: string };
+
+/** The revision the stamps are compared against; see the header for the order. */
+export function resolveBase(root: string, explicit?: string): Base {
+  const onActions = process.env.GITHUB_ACTIONS === 'true';
+  const fetchSha = (sha: string): boolean =>
+    hasTree(root, sha) ||
+    (onActions &&
+      git(root, ['fetch', '--no-tags', '--depth=1', 'origin', sha]) !== undefined &&
+      hasTree(root, sha));
+  const named = explicit ?? process.env.DOCS_PROOF_BASE;
+  if (named) {
+    const sha = git(root, ['rev-parse', '--verify', '--quiet', `${named}^{commit}`])?.trim();
+    if (!sha || !fetchSha(sha))
+      return {
+        error: `the base ${named} does not resolve to a commit with its tree in this clone`,
+        fix: `git fetch --no-tags origin ${named}, or pass another --base`,
+      };
+    return { sha, label: `${named} (named)` };
+  }
+  const parents = (git(root, ['log', '-1', '--format=%P', 'HEAD']) ?? '').trim().split(/\s+/);
+  if (onActions && parents.length >= 2 && parents[0]) {
+    if (fetchSha(parents[0])) return { sha: parents[0], label: 'the PR merge commit base parent' };
+    return {
+      error: `the merge commit's base parent ${parents[0]} is not in this shallow clone and could not be fetched`,
+      fix: `git fetch --no-tags --depth=1 origin ${parents[0]}`,
+    };
+  }
+  for (const ref of ['origin/main', 'main']) {
+    let has = git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) !== undefined;
+    if (!has && onActions && ref === 'origin/main')
+      has =
+        git(root, [
+          'fetch',
+          '--no-tags',
+          '--depth=1',
+          'origin',
+          '+refs/heads/main:refs/remotes/origin/main',
+        ]) !== undefined;
+    if (!has) continue;
+    const mb = git(root, ['merge-base', 'HEAD', ref])?.trim();
+    if (mb && hasTree(root, mb)) return { sha: mb, label: `merge base of HEAD and ${ref}` };
+    const tip = git(root, ['rev-parse', `${ref}^{commit}`])?.trim();
+    if (tip && hasTree(root, tip))
+      return { sha: tip, label: `${ref} tip (no merge base in this shallow clone)` };
+  }
+  return {
+    error: 'no base revision resolves (no origin/main or main, and no named base)',
+    fix: 'git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main, or pass --base <rev> or DOCS_PROOF_BASE',
+  };
+}
+
+/** A Reader over a commit's tree. */
+export const gitReader =
+  (root: string, sha: string): Reader =>
+  (rel) =>
+    git(root, ['cat-file', '-e', `${sha}:${rel}`]) === undefined
+      ? undefined
+      : git(root, ['cat-file', '-p', `${sha}:${rel}`]);
+
+// ---- the scan -----------------------------------------------------------------------------------------------------
+
+function listDocs(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  const out: string[] = [];
+  const walk = (d: string): void => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const abs = path.join(d, e.name);
+      if (e.isDirectory()) walk(abs);
+      else if (/\.mdx?$/.test(e.name)) out.push(path.relative(dir, abs).split(path.sep).join('/'));
+    }
+  };
+  walk(dir);
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+type Slugger = { slug: (s: string) => string };
+async function loadSlugger(): Promise<() => Slugger> {
+  const www = createRequire(path.join(REPO, 'packages/www/package.json'));
+  const m = (await import(pathToFileURL(www.resolve('github-slugger')).href)) as {
+    default: new () => Slugger;
+  };
+  return () => new m.default();
+}
+
+export interface Scan {
+  docs: number;
+  mdx: number;
+  docsWithProofs: number;
+  proofs: number;
+  h2: number;
+  unprovenIds: string[];
+  portalUnproven: Map<string, string[]>;
+  findings: (GateFinding & { anchor?: string; code?: { old?: string; new?: string } })[];
+  approvals: number;
+  base?: string;
+}
+
+export async function scan(root: string, baseArg?: string): Promise<Scan> {
+  const parse = await loadParser();
+  const newSlugger = await loadSlugger();
+  const docsDir = path.join(root, DOCS_DIR);
+  const names = listDocs(docsDir);
+  const result: Scan = {
+    docs: 0,
+    mdx: 0,
+    docsWithProofs: 0,
+    proofs: 0,
+    h2: 0,
+    unprovenIds: [],
+    portalUnproven: new Map(),
+    findings: [],
+    approvals: 0,
+  };
+
+  const ledgerPath = path.join(root, LEDGER);
+  let approvals: Approval[] = [];
+  if (!fs.existsSync(ledgerPath))
+    result.findings.push({
+      doc: LEDGER,
+      kind: 'ledger',
+      fail: true,
+      detail: 'the approvals ledger does not exist, so no approval could be read',
+      fix: `create it empty: touch ${LEDGER}`,
+    });
+  else {
+    const parsed = parseApprovals(fs.readFileSync(ledgerPath, 'utf8'));
+    approvals = parsed.rows;
+    for (const p of parsed.problems)
+      result.findings.push({
+        doc: LEDGER,
+        kind: 'ledger',
+        fail: true,
+        detail: p,
+        fix: 'repair the row; the ledger is append-only and every row is read',
+      });
+  }
+  result.approvals = approvals.length;
+
+  const parsedDocs: { name: string; doc: ProofDoc; text: string }[] = [];
+  for (const name of names) {
+    const text = fs.readFileSync(path.join(docsDir, name), 'utf8');
+    try {
+      parsedDocs.push({ name, doc: parseProofDoc(text, parse), text });
+    } catch (e) {
+      result.findings.push({
+        doc: name,
+        kind: 'malformed',
+        fail: true,
+        detail: `the front matter does not parse: ${(e as Error).message}`,
+      });
+    }
+  }
+  result.docs = parsedDocs.length;
+  result.mdx = parsedDocs.filter((d) => d.name.endsWith('.mdx')).length;
+  if (result.docs === 0) return result;
+
+  const needBase = parsedDocs.some((d) => d.doc.proofs.length > 0);
+  let base: Base | undefined;
+  if (needBase) {
+    base = resolveBase(root, baseArg);
+    if ('error' in base)
+      result.findings.push({
+        doc: '(base)',
+        kind: 'base',
+        fail: true,
+        detail: `${base.error}; a moved stamp cannot be told from an edited section without it`,
+        fix: base.fix,
+      });
+    if ('error' in base) result.base = 'UNRESOLVED (see the base finding)';
+    else result.base = `${base.sha.slice(0, 12)} (${base.label})`;
+  }
+  const baseSha = base && 'sha' in base ? base.sha : undefined;
+  const now = readerAt(root);
+  const before = baseSha ? gitReader(root, baseSha) : undefined;
+
+  for (const { name, doc } of parsedDocs) {
+    const slugger = newSlugger();
+    const anchors = new Map<string, string>();
+    for (const s of doc.sections) {
+      const a = slugger.slug(s.heading);
+      if (!anchors.has(s.heading)) anchors.set(s.heading, a);
+    }
+    result.proofs += doc.proofs.length;
+    if (doc.proofs.length > 0) result.docsWithProofs++;
+    let baseDoc: ProofDoc | null = null;
+    if (before && doc.proofs.length > 0) {
+      const old = before(`${DOCS_DIR}/${name}`);
+      if (old !== undefined) baseDoc = parseProofDoc(old, parse);
+    }
+    const judged = judgeDoc({
+      doc: name,
+      cur: doc,
+      base: baseDoc,
+      checked: checkProofDoc(doc, now),
+      approvals,
+    });
+    for (const f of judged) {
+      const code: { old?: string; new?: string } = {};
+      if ((f.kind === 'changed' || f.kind === 'restamped') && f.ref) {
+        const n = resolveProof(f.ref, now);
+        if (n.status === 'ok') code.new = n.normalized;
+        if (before) {
+          const o = resolveProof(f.ref, before);
+          if (o.status === 'ok') code.old = o.normalized;
+        }
+      }
+      if (f.kind === 'missing' && f.ref?.startsWith('private/')) {
+        const sub = f.ref.split('/').slice(0, 2).join('/');
+        const dir = path.join(root, sub);
+        if (!fs.existsSync(dir) || fs.readdirSync(dir).length === 0)
+          f.fix = `${sub} is not checked out here: git submodule update --init ${sub}`;
+      }
+      result.findings.push({
+        ...f,
+        anchor: f.section ? anchors.get(f.section) : undefined,
+        code: code.old || code.new ? code : undefined,
+      });
+    }
+
+    const h2 = doc.sections.filter((s) => s.level === 2);
+    result.h2 += h2.length;
+    const unproven = unprovenH2(doc);
+    if (isPortalPage(name)) {
+      if (unproven.length > 0)
+        result.portalUnproven.set(
+          name,
+          unproven.map((s) => s.heading)
+        );
+      if (!PORTAL_PENDING[name])
+        for (const s of unproven)
+          result.findings.push({
+            doc: name,
+            kind: 'unproven',
+            fail: true,
+            section: s.heading,
+            anchor: anchors.get(s.heading),
+            line: s.line,
+            detail: `the portal page's H2 "${s.heading}" binds no proof; a portal-* page proves every H2 (D3)`,
+            fix: 'bind it: declare the proof in the front matter and put <!-- proof: <id> --> right under the heading. Portal pages never enter the baseline.',
+          });
+    } else result.unprovenIds.push(...coverageIds(name, unproven));
+  }
+  return result;
+}
+
+export interface CoverageVerdict {
+  added: string[];
+  drained: string[];
+  stalePending: string[];
+}
+
+/** Compare the unproven set with the baseline, and the PORTAL_PENDING names with the pages that still need them. */
+export function judgeCoverage(
+  current: readonly string[],
+  baseline: readonly string[],
+  portalUnproven: ReadonlyMap<string, readonly string[]>,
+  pending: Readonly<Record<string, string>> = PORTAL_PENDING
+): CoverageVerdict {
+  const cur = new Set(current);
+  const old = new Set(baseline);
+  return {
+    added: current.filter((id) => !old.has(id)),
+    drained: baseline.filter((id) => !cur.has(id)),
+    stalePending: Object.keys(pending).filter((doc) => !portalUnproven.has(doc)),
+  };
+}
+
+// ---- report -------------------------------------------------------------------------------------------------------
+
+function writeReport(root: string, s: Scan, cov: CoverageVerdict, shape: string): void {
+  const dir = path.join(root, REPORT_DIR);
+  fs.mkdirSync(dir, { recursive: true });
+  const findings = s.findings.map((f) => ({ ...f, triage: null }));
+  fs.writeFileSync(
+    path.join(dir, 'report.json'),
+    `${JSON.stringify({ shape, base: s.base ?? null, coverage: { unproven: s.unprovenIds.length, ...cov }, findings }, null, 2)}\n`
+  );
+  const md: string[] = ['# Docs proof report', '', shape, ''];
+  for (const f of findings) {
+    md.push(
+      `## ${f.fail ? 'FAIL' : 'ok'} ${f.kind}: ${f.doc}${f.anchor ? `#${f.anchor}` : ''}${f.proofId ? ` (${f.proofId})` : ''}`
+    );
+    md.push('', f.detail);
+    if (f.ref) md.push('', `Ref: \`${f.ref}\``);
+    if (f.oldHash || f.newHash) md.push('', `Hash: ${f.oldHash ?? '-'} -> ${f.newHash ?? '-'}`);
+    if (f.code?.old !== undefined) md.push('', 'Code at the base:', '', '```', f.code.old, '```');
+    if (f.code?.new !== undefined) md.push('', 'Code now:', '', '```', f.code.new, '```');
+    if (f.fix) md.push('', `Fix: ${f.fix}`);
+    md.push('');
+  }
+  for (const id of cov.added) md.push(`- NEW unproven H2 ${id}`);
+  for (const id of cov.drained) md.push(`- DRAINED (still baselined) ${id}`);
+  fs.writeFileSync(path.join(dir, 'report.md'), `${md.join('\n')}\n`);
+}
+
+// ---- selftest -----------------------------------------------------------------------------------------------------
+
+async function selftest(): Promise<void> {
+  const parse = await loadParser();
+  const hex12 = (c: string) => c.repeat(12);
+  const docText = (hash: string, body: string, id = 'p') =>
+    `---\ntitle: T\nproofs:\n  - id: ${id}\n    ref: src/a.ts#f\n    hash: '${hash}'\n---\n\n## A\n<!-- proof: ${id} -->\n${body}\n\n## B\nUnbound prose.\n`;
+  const changed = (oldHash: string, newHash: string) => [
+    {
+      kind: 'changed' as const,
+      proofId: 'p',
+      ref: 'src/a.ts#f',
+      sections: ['A'],
+      oldHash,
+      newHash,
+      detail: 'moved',
+    },
+  ];
+  const row = (reason: string, oldHash = hex12('a'), newHash = hex12('b')): Approval => ({
+    doc: 'd.md',
+    section: 'A',
+    proof: 'p',
+    oldHash,
+    newHash,
+    reason,
+    line: 1,
+  });
+  const r39 = 'x'.repeat(MIN_REASON - 1);
+  const r40 = 'x'.repeat(MIN_REASON);
+  const cur = parseProofDoc(docText(hex12('a'), 'Text.'), parse);
+  const judge = (checked: ReturnType<typeof changed>, approvals: Approval[]) =>
+    judgeDoc({ doc: 'd.md', cur, base: null, checked, approvals }).filter((f) => f.fail);
+  const restamp = (baseBody: string, curBody: string, approvals: Approval[] = []) =>
+    judgeDoc({
+      doc: 'd.md',
+      cur: parseProofDoc(docText(hex12('b'), curBody), parse),
+      base: parseProofDoc(docText(hex12('a'), baseBody), parse),
+      checked: [],
+      approvals,
+    }).filter((f) => f.fail && f.kind === 'restamped');
+  const ledger = parseApprovals(
+    [
+      JSON.stringify({ verdict: 'APPROVE', ...row(r40), line: undefined }),
+      '',
+      '{not json',
+      JSON.stringify({ verdict: 'EDIT', ...row(r40) }),
+      JSON.stringify({ verdict: 'APPROVE', ...row(r40), oldHash: 'XYZ' }),
+    ].join('\n')
+  );
+  const cov = judgeCoverage(
+    ['a.md:X', 'a.md:Y'],
+    ['a.md:X', 'a.md:Z'],
+    new Map([['portal-x.md', ['H']]]),
+    { 'portal-x.md': 'BLOCKER: x', 'portal-y.md': 'BLOCKER: y' }
+  );
+  const nested = parseProofDoc(
+    `---\ntitle: T\nproofs:\n  - id: p\n    ref: src/a.ts#f\n    hash: '${hex12('a')}'\n---\n\n## A\n\n### A1\n<!-- proof: p -->\nx\n\n## B\ny\n\n## B\nz\n`,
+    parse
+  );
+  const cases: ControlCase[] = [
+    ...sharedSelftestCases(),
+    {
+      name: 'judge CONTROL: a changed hash with no approval row fails',
+      ok: judge(changed(hex12('a'), hex12('b')), []).length === 1,
+    },
+    {
+      name: 'judge CONTROL: an APPROVE row with a 39-character reason does not approve',
+      ok: judge(changed(hex12('a'), hex12('b')), [row(r39)]).some((f) =>
+        /39-character/.test(f.detail)
+      ),
+    },
+    {
+      name: 'judge: an APPROVE row with a 40-character reason approves',
+      ok: judge(changed(hex12('a'), hex12('b')), [row(r40)]).length === 0,
+    },
+    {
+      name: 'judge CONTROL: an approval of a different transition does not approve',
+      ok: judge(changed(hex12('a'), hex12('b')), [row(r40, hex12('a'), hex12('c'))]).length === 1,
+    },
+    {
+      name: 'judge CONTROL: a missing ref fails even with a matching approval row',
+      ok:
+        judgeDoc({
+          doc: 'd.md',
+          cur,
+          base: null,
+          checked: [{ kind: 'missing', proofId: 'p', ref: 'src/a.ts#f', detail: 'gone' }],
+          approvals: [row(r40)],
+        }).filter((f) => f.fail && f.kind === 'missing').length === 1,
+    },
+    {
+      name: 'restamp CONTROL: a moved stamp over unchanged prose fails',
+      ok: restamp('Text.', 'Text.').length === 1,
+    },
+    {
+      name: 'restamp CONTROL: a re-wrap alone is not an edit',
+      ok: restamp('Some text here.', 'Some text\nhere.').length === 1,
+    },
+    {
+      name: 'restamp: a moved stamp with edited prose passes (the EDIT path)',
+      ok: restamp('Text.', 'Text, revised.').length === 0,
+    },
+    {
+      name: 'restamp: a moved stamp over unchanged prose with a 40-character approval passes',
+      ok: restamp('Text.', 'Text.', [row(r40, hex12('a'), hex12('b'))]).length === 0,
+    },
+    {
+      name: 'restamp CONTROL: renaming the proof id over the same ref is still a restamp',
+      ok: judgeDoc({
+        doc: 'd.md',
+        cur: parseProofDoc(docText(hex12('b'), 'Text.', 'q'), parse),
+        base: parseProofDoc(docText(hex12('a'), 'Text.', 'p'), parse),
+        checked: [],
+        approvals: [],
+      }).some((f) => f.fail && f.kind === 'restamped'),
+    },
+    {
+      name: 'prose: the binding comment is not prose',
+      ok: prose('## A\n<!-- proof: p -->\nx') === prose('## A\n<!-- proof: p, q -->\nx'),
+    },
+    {
+      name: 'ledger: one good row is read and every bad line is a problem',
+      ok: ledger.rows.length === 1 && ledger.problems.length === 3,
+      detail: JSON.stringify(ledger),
+    },
+    {
+      name: 'findApproval: a short-only match reports its length',
+      ok: (() => {
+        const m = findApproval([row(r39)], {
+          doc: 'd.md',
+          section: 'A',
+          proof: 'p',
+          oldHash: hex12('a'),
+          newHash: hex12('b'),
+        });
+        return m.kind === 'short' && m.length === MIN_REASON - 1;
+      })(),
+    },
+    {
+      name: 'coverage: an H2 proven through its H3 is proven; repeated unproven headings keep both ids',
+      ok: coverageIds('n.md', unprovenH2(nested)).join('|') === 'n.md:B|n.md:B#2',
+      detail: coverageIds('n.md', unprovenH2(nested)).join('|'),
+    },
+    {
+      name: 'coverage CONTROL: a new unproven id is added, a fixed one is drained',
+      ok: cov.added.join() === 'a.md:Y' && cov.drained.join() === 'a.md:Z',
+    },
+    {
+      name: 'coverage CONTROL: a pending portal page with no unproven H2 is a stale exemption',
+      ok: cov.stalePending.join() === 'portal-y.md',
+    },
+    {
+      name: 'portal: portal-*.md pages are portal pages, admin-portal.md is not',
+      ok: isPortalPage('portal-runs.md') && !isPortalPage('admin-portal.md'),
+    },
+    {
+      name: 'portal: every PORTAL_PENDING reason is a BLOCKER',
+      ok: Object.values(PORTAL_PENDING).every((r) => r.startsWith('BLOCKER: ')),
+    },
+  ];
+  requireControls('check-docs-proofs selftest', cases);
+}
+
+// ---- main ---------------------------------------------------------------------------------------------------------
+
+function argValue(flag: string): string | undefined {
+  const i = process.argv.indexOf(flag);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+async function main(): Promise<number> {
+  if (process.argv.includes('--selftest')) {
+    await selftest();
+    console.log('check-docs-proofs: selftest ok');
+    return 0;
+  }
+  const root = path.resolve(argValue('--root') ?? REPO);
+  const s = await scan(root, argValue('--base'));
+  if (s.docs === 0) {
+    console.error(
+      `${YELLOW}CANNOT RUN${NC} check-docs-proofs: no docs page parsed under ${path.join(root, DOCS_DIR)}; the gate is not seeing the tree, so a green would mean nothing`
+    );
+    return CANNOT_RUN;
+  }
+
+  const covPath = path.join(root, COVERAGE);
+  if (process.argv.includes('--write-baseline')) {
+    const ok = commitBaseline({
+      path: covPath,
+      label: COVERAGE,
+      noun: 'unproven H2 section',
+      key: 'unproven',
+      note: [
+        'Shrink-only baseline of English docs H2 sections that bind no proof (check:ci-docs-proofs, PLAN-ui-findings-docs-proof.md D3).',
+        'Ids are <doc>:<heading>. A new unproven H2 fails; a proven or removed one fails until drained with --write-baseline. portal-* pages never enter it.',
+      ],
+      current: s.unprovenIds,
+      firstSeed: process.argv.includes('--first-seed'),
+      read: (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null),
+      write: (p, body) => fs.writeFileSync(p, body),
+    });
+    return ok ? 0 : 1;
+  }
+
+  let baseline: string[] | undefined;
+  if (!fs.existsSync(covPath))
+    s.findings.push({
+      doc: COVERAGE,
+      kind: 'ledger',
+      fail: true,
+      detail: 'the coverage baseline does not exist, so no unproven section could be judged',
+      fix: 'npx tsx scripts/gates/check-docs-proofs.ts --write-baseline --first-seed (a first seed only)',
+    });
+  else baseline = (JSON.parse(fs.readFileSync(covPath, 'utf8')).unproven ?? []) as string[];
+  // With no baseline there is one finding, not one per section: every unproven H2 would read as new.
+  const cov = judgeCoverage(s.unprovenIds, baseline ?? s.unprovenIds, s.portalUnproven);
+  for (const id of cov.added)
+    s.findings.push({
+      doc: id.slice(0, id.indexOf(':')),
+      kind: 'unproven',
+      fail: true,
+      section: id.slice(id.indexOf(':') + 1),
+      detail: `the H2 "${id.slice(id.indexOf(':') + 1)}" binds no proof and is not in the coverage baseline`,
+      fix: 'bind it to the code it describes. Do not add it to the baseline.',
+    });
+  for (const id of cov.drained)
+    s.findings.push({
+      doc: id.slice(0, id.indexOf(':')),
+      kind: 'unproven',
+      fail: true,
+      section: id.slice(id.indexOf(':') + 1),
+      detail: `the baselined H2 "${id.slice(id.indexOf(':') + 1)}" is proven or gone now`,
+      fix: 'drain it: npx tsx scripts/gates/check-docs-proofs.ts --write-baseline',
+    });
+  for (const doc of cov.stalePending)
+    s.findings.push({
+      doc,
+      kind: 'unproven',
+      fail: true,
+      detail: `PORTAL_PENDING still exempts ${doc}, which has no unproven H2 (or no longer exists)`,
+      fix: 'delete its PORTAL_PENDING entry in scripts/gates/check-docs-proofs.ts',
+    });
+
+  const failing = s.findings.filter((f) => f.fail);
+  const accepted = s.findings.filter((f) => !f.fail);
+  const shape =
+    `${s.docs} docs page(s) (${s.mdx} .mdx), ${s.proofs} proof(s) in ${s.docsWithProofs} page(s), ` +
+    `${s.h2} H2 section(s) with ${s.unprovenIds.length} unproven (baseline ${baseline?.length ?? 'MISSING'}), ` +
+    `${s.approvals} approval row(s), base ${s.base ?? 'not needed (no page declares a proof)'}`;
+  writeReport(root, s, cov, shape);
+
+  for (const [doc, heads] of s.portalUnproven)
+    if (PORTAL_PENDING[doc])
+      console.log(
+        `  ${YELLOW}EXEMPT${NC} ${doc}: ${heads.length} unproven H2 (${heads.join(', ')}); ${PORTAL_PENDING[doc]}`
+      );
+  for (const f of accepted)
+    console.log(
+      `  ${GREEN}ACCEPTED${NC} ${f.doc} [${f.kind}] ${f.section ?? ''} ${f.proofId ?? ''}: ${f.detail}`
+    );
+  for (const f of failing)
+    console.error(
+      `  ${RED}FAIL${NC} ${f.doc}${f.line ? `:${f.line}` : ''} [${f.kind}]${f.section ? ` "${f.section}"` : ''}${f.proofId ? ` proof ${f.proofId}` : ''}: ${f.detail}${f.fix ? `\n        fix: ${f.fix}` : ''}`
+    );
+  const report =
+    path.relative(process.cwd(), path.join(root, REPORT_DIR, 'report.md')) || REPORT_DIR;
+  if (failing.length > 0) {
+    console.error(
+      `${RED}✗${NC} check-docs-proofs: ${failing.length} failing finding(s); ${shape}. Report: ${report}`
+    );
+    return 1;
+  }
+  console.log(`${GREEN}✓${NC} check-docs-proofs: ${shape}. Report: ${report}`);
+  return 0;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+  main().then(
+    (code) => process.exit(code),
+    (e) => {
+      console.error(`${RED}✗${NC} check-docs-proofs crashed: ${(e as Error).stack ?? e}`);
+      process.exit(1);
+    }
+  );

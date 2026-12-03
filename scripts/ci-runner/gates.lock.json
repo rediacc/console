@@ -15487,6 +15487,44 @@
     }
   },
   {
+    "id": "check:ci-docs-proofs",
+    "run": "npm run check:ci-docs-proofs",
+    "gate": true,
+    "paths": [
+      ".ci/config/docs-proof-approvals.jsonl",
+      ".ci/config/docs-proof-coverage.json",
+      ".npmrc",
+      "package.json",
+      "packages/www/package.json",
+      "packages/www/src/content/docs/en/**",
+      "scripts/docs-proof/**",
+      "scripts/gates/check-docs-frontmatter.ts",
+      "scripts/gates/check-docs-proofs.ts",
+      "scripts/gates/lib/run-control.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/shrink-only-baseline.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "scripts",
+      "scripts/gates",
+      "scripts/gates/lib",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "scripts/gates/check-docs-proofs.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-content",
+      "step": "Docs sections still match their code proofs"
+    }
+  },
+  {
     "id": "check:ci-lint-scope-coverage",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.lint_scope_coverage",
     "slow": true,

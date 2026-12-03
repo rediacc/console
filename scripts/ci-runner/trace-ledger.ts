@@ -915,6 +915,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 15.8,
     seconds: 28.9,
   },
+  'check:ci-docs-proofs': {
+    tracedAt: '2026-12-03T14:41Z',
+    tree: '6fffc75f4554fa391552295fdb18f0103fc39786',
+    verdict: 'paths',
+    reads: 188,
+    listed: 6,
+    coveragePct: 1.1,
+    seconds: 2,
+  },
   'check:ci-docs-render-parity': {
     tracedAt: '2026-11-29T18:17Z',
     tree: '02f31e7e2c66c47e32c57fbe95c198f426ebb40a',

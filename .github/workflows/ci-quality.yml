@@ -1632,6 +1632,9 @@ jobs:
       - name: Docs code-block copy units
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-docs-copy-units
+      - name: Docs sections still match their code proofs
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-docs-proofs
       - name: Docs thumbnail coverage
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-docs-thumb-coverage
