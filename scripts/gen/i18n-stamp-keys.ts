@@ -27,7 +27,7 @@
  * is listed ("unchanged") and left alone, so drift stays visible.
  *
  * WHAT IT REFUSES, per key: a missing or empty locale value; a value byte-identical to
- * English unless the key is structural (`.id` anchors, `.slug`) or the value carries no
+ * English unless the key is structural (`.id` anchors, `.slug`, `.methodologyHref` paths) or the value carries no
  * letters at all; a {{placeholder}} set that differs from English. Refused keys are listed
  * and left unstamped, and the run exits 1, mirroring the pipeline's --mark-done contract.
  * It refuses an empty prefix: there is no whole-catalog mode.
@@ -74,7 +74,7 @@ const placeholders = (s: string) => (s.match(PLACEHOLDER) ?? []).sort().join('\u
 
 /** A value byte-identical to English is acceptable only where translating it is wrong. */
 export function identicalAllowed(key: string, value: string): boolean {
-  if (/\.(id|slug)$/.test(key)) return true; // anchors and URL slugs stay byte-identical
+  if (/\.(id|slug|methodologyHref)$/.test(key)) return true; // anchors, URL slugs and site paths stay byte-identical
   return !/\p{L}/u.test(value); // numbers, symbols, punctuation only
 }
 

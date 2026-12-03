@@ -132,6 +132,21 @@ try {
   if (!readLedger().includes('é kept unescaped')) fail('non-ASCII was escaped on write');
   if (before === readLedger()) fail('a --write run changed nothing');
 
+  // (10) identical-to-English: a translatable key is refused, a `.methodologyHref` path is
+  // allowed; the first assertion fails if the refusal were removed.
+  const idPlan = planStamps({
+    enValues: { 'p.value': 'Hello', 'p.methodologyHref': '/blog/x' },
+    enHashes: { 'p.value': '1', 'p.methodologyHref': '2' },
+    localeValues: { de: { 'p.value': 'Hello', 'p.methodologyHref': '/blog/x' } },
+    ledger: { languages: {} },
+    prefixes: ['p'],
+    langs: ['de'],
+  }).de;
+  if (idPlan.refused.map((r) => r.key).join() !== 'p.value')
+    fail(`identical refusal ${JSON.stringify(idPlan.refused)}`);
+  if (idPlan.stamp.map(([k]) => k).join() !== 'p.methodologyHref')
+    fail('an identical methodologyHref was not stamped');
+
   // (6) control: the scope assertion must reject the pre-dot matcher `k.startsWith(p)`,
   // which treats `legalNotes.c` as under `legal`. Real planner first, then the mutant.
   const enHashes = { 'legal.consent.a': '1', 'legalNotes.c': '2' };
