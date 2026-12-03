@@ -15,6 +15,10 @@ export const HKDF_INFO = {
   RECOVERY_SLOT: 'rediacc-recovery-slot-v1',
   /** A machine secret's wrapping secret (slots.ts `deriveMachineSecretSlotSecret`, D46). */
   MACHINE_SECRET: 'rediacc-machine-secret-v1',
+  /** The key a config's display name is sealed under (config-label.ts, PLAN-config-modes D4). */
+  CONFIG_LABEL: 'rediacc-config-label-v1',
+  /** The key that blinds a config name for the server's uniqueness index (config-label.ts). */
+  CONFIG_NAME_BLIND: 'rediacc-config-name-blind-v1',
 } as const;
 
 /**

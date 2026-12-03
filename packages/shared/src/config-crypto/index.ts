@@ -90,6 +90,17 @@ export {
   unwrapConfigKey,
   wrapConfigKey,
 } from './config-key.js';
+// Encrypted config names and blinded uniqueness (PLAN-config-modes D4)
+export type { ConfigLabelBinding } from './config-label.js';
+export {
+  CONFIG_NAME_MAX_LENGTH,
+  ConfigLabelError,
+  configLabelAad,
+  configNameBlind,
+  normaliseConfigName,
+  openConfigLabel,
+  sealConfigLabel,
+} from './config-label.js';
 // Constants
 export {
   ENVELOPE_FIELDS,
