@@ -22,11 +22,23 @@ The machine changes below were in place, and a Claude session still died at 01:1
 
 Two lessons: a kernel OOM kill of one process must not stop the scope that holds it, and a VM must never share a cgroup with an agent session. Sections 6 and 7 below fix both.
 
+## The third incident (2026-12-03, nuc12dcmi9)
+
+Sections 1 to 7 were in place. At 10:23:59 systemd-oomd killed the Claude desktop app, and the kernel OOM killer killed one more VM:
+
+1. **The pressure came from one agent pane.** One orchestrating Claude session in a tmux pane ran eight writer sub-agents and a survey at once. Their vitest, tsc, esbuild and pytest-xdist workers, plus two forgotten `astro dev` servers, are all children of that session, so all of them lived in the pane's `tmux-spawn-*.scope`: 31 GB (20 GB anon, 5.4 GB shmem). Swap was full at 8 of 8 GB.
+2. **systemd-oomd could not shed the cause.** Pressure on `user@1000.service` reached 97%. The pane scope is marked `avoid` (section 2), so systemd-oomd took the largest unmarked cgroup under pressure: `app-com.anthropic.Claude-<pid>.scope`, the Claude desktop app (`com.anthropic.Claude`), which carried no mark because it did not exist when this guide was written.
+3. **The kernel took a VM.** `esbuild` triggered a global OOM and the kernel killed QEMU of `rediacc22` (score 1000, section 7), as intended. Two more VMs (`rediacc11`, `rediacc12`) had gone the same way at 07:42 and 07:44.
+
+Two lessons. Every Claude front end gets the same marks as a tmux pane (section 8). And the `avoid` mark turns an agent pane into a cgroup systemd-oomd never sheds, so an agent wave has to stay inside the memory that is left; otherwise systemd-oomd kills every unmarked app on the desktop one by one (section 9).
+
 Useful commands for tracing a repeat:
 
 ```bash
 journalctl --since "-6h" | grep -iE "oomd|Killed process|oom-kill|Removed session|Stopped user@"
 journalctl -k --since "-6h" | grep -A200 "invoked oom-killer" | less   # kernel per-process table
+# memory per cgroup right now, largest first
+cd /sys/fs/cgroup && for d in machine.slice user.slice/user-$(id -u).slice/user@$(id -u).service/app.slice/*; do echo "$(( $(cat $d/memory.current)/1048576 ))M $d"; done | sort -rn | head
 ```
 
 ## Machine changes
@@ -44,7 +56,7 @@ loginctl show-user "$USER" -p Linger    # Linger=yes
 
 ### 2. Mark tmux panes and GNOME Shell "avoid" for systemd-oomd
 
-`ManagedOOMPreference=avoid` makes systemd-oomd pick other cgroups first (browser, VS Code, claude-desktop). It only gets marked cgroups when nothing else is left. For memory-pressure kills, the man page says the mark is honoured for user-owned cgroups when the monitored ancestor (`user@UID.service`) has the same owner.
+`ManagedOOMPreference=avoid` makes systemd-oomd pick other cgroups first (browser, VS Code; the Claude desktop app is marked too, section 8). It only gets marked cgroups when nothing else is left. For memory-pressure kills, the man page says the mark is honoured for user-owned cgroups when the monitored ancestor (`user@UID.service`) has the same owner.
 
 ```bash
 U=~/.config/systemd/user
@@ -200,6 +212,42 @@ The kernel OOM killer picks the process with the highest `oom_score_adj`, and ag
 
 For any other heavy throwaway job started by hand, `choom -n 1000 -- <command>` gives it the same standing.
 
+### 8. The Claude desktop app gets the same marks (`app-com.anthropic.Claude-.scope.d`)
+
+The Linux Claude desktop app runs in `app-com.anthropic.Claude-<pid>.scope` under `app.slice`. It gets the `avoid` mark and `OOMPolicy=continue`, the same as a tmux pane:
+
+```bash
+D=~/.config/systemd/user/app-com.anthropic.Claude-.scope.d
+mkdir -p "$D"
+printf '[Scope]\nManagedOOMPreference=avoid\n' > "$D/50-oomd-avoid.conf"
+printf '[Scope]\nOOMPolicy=continue\n'        > "$D/60-oom-policy-continue.conf"
+systemctl --user daemon-reload
+systemctl --user reset-failed 'app-com.anthropic.Claude-*.scope'   # clears the scopes systemd-oomd killed
+```
+
+A scope whose name starts with the prefix picks it up when it is created, so a restart of the app applies it. Proof on a throwaway scope of the same name:
+
+```bash
+systemd-run --user --scope --unit=app-com.anthropic.Claude-999999 sleep 20 &
+systemctl --user show app-com.anthropic.Claude-999999.scope -p ManagedOOMPreference -p OOMPolicy   # avoid, continue
+```
+
+On nuc12dcmi9 the drop-ins went in on 2026-12-03 at about 10:40 after the incident, and the proof above printed `avoid` and `continue`, with the `user.oomd_avoid` xattr set to `1`.
+
+### 9. Size an agent wave to the free memory
+
+Sections 2 and 8 protect agents and the app that hosts them, so under pressure systemd-oomd only has unprotected apps left (VS Code, the browser, the resource monitor), and the agents keep growing. A writer sub-agent with its test runner costs about 1.5 to 3 GB, and a pytest-xdist run adds about 0.5 GB per worker. Before an orchestrating session starts a wave:
+
+```bash
+free -g | awk '/Mem:/{print "available GB:", $7}'
+awk '/^some/{print "memory pressure avg60:", $3}' /proc/pressure/memory
+```
+
+- Start writers only while the available memory covers them, about 3 GB each with 6 GB to spare, and fewer when VMs are up.
+- Stop dev servers (`astro dev`, `vite`) left over from an earlier task before a wave; they live in the session's pane and are counted against it.
+- Keep test runs inside writers single-process where the suite allows (`vitest --no-file-parallelism`, `pytest -n 2` rather than `-n auto`).
+- A wave and a VM fleet run do not overlap (the VMs are the kernel's first victims, section 7).
+
 ## What this does and doesn't guarantee
 
 - When memory really runs out, something still gets killed. These settings choose what: browser tabs, IDE renderers and VMs go before tmux, GNOME Shell and agents.
@@ -223,7 +271,7 @@ If sessions die anyway:
 
 ```bash
 loginctl disable-linger "$USER"
-rm -r ~/.config/systemd/user/tmux-spawn-.scope.d ~/.config/systemd/user/org.gnome.Shell@.service.d   # removes both the avoid and the OOMPolicy drop-ins
+rm -r ~/.config/systemd/user/tmux-spawn-.scope.d ~/.config/systemd/user/org.gnome.Shell@.service.d ~/.config/systemd/user/app-com.anthropic.Claude-.scope.d   # removes the avoid and the OOMPolicy drop-ins
 sudo rm /etc/libvirt/hooks/qemu && sudo systemctl restart libvirtd
 systemctl --user disable tmux.service && rm ~/.config/systemd/user/tmux.service
 systemctl --user daemon-reload
