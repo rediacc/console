@@ -497,7 +497,7 @@ def stop_summary(rows):
     if not rows:
         return None
     per: dict[str, list] = {}
-    totals = {True: [], False: []}
+    totals: dict[bool, list[float]] = {True: [], False: []}
     for blocked, ms in rows:
         for seg, v in ms.items():
             if isinstance(v, (int, float)) and not isinstance(v, bool):
