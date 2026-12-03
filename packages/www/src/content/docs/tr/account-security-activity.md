@@ -1,0 +1,43 @@
+---
+title: Etkinlik, Oturumlar ve Ayarlar
+description: Oturum açma oturumlarını ve hesap olaylarını inceleyin; profil, parola ve iki aşamalı doğrulama ayarlarını yönetin.
+category: Guides
+tags:
+  - account
+  - security
+subcategory: account
+order: 13.1
+language: tr
+sourceHash: "37b34d57a766db0c"
+sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+---
+
+# Etkinlik, Oturumlar ve Ayarlar
+
+Kişisel güvenliği iki portal sayfası kapsar: Activity, kimin neyi nereden yaptığını gösterir; Account settings ise oturum açma bilgilerini barındırır.
+
+## Etkinlik ve oturumlar
+
+**/account/activity** adresindeki Activity sayfası, açık olan her oturumu IP adresi ve cihazıyla birlikte listeler.
+
+- **Revoke** tek bir oturumu sonlandırır.
+- **Revoke other sessions** mevcut oturum dışındakilerin tümünü sonlandırır.
+
+Oturumların altında olay geçmişi yer alır: tür filtresi, her olayın kaynağı ve gerçekleştireni ile tam kayıt için **View details** bağlantısı bulunur.
+
+Geçmişin iki kapsamı vardır. Personal yalnızca üyenin kendi olaylarını gösterir. Organization ise sahip ve yöneticilere tüm üyelerin olaylarını gösterir; kapsam seçici bunu mevcut ekibe ya da tüm ekiplere daraltır.
+
+## Hesap ayarları
+
+**/account/settings** adresindeki ayarlar iletişim kutusunun Account sekmesi oturum açma bilgilerini barındırır. Güvenlik özeti, etkin oturum sayısını ve son güvenlik olayını gösterir ve Activity'ye bağlantı verir.
+
+- **Profile.** Şirket adı ve hesap e-postası. E-posta değişikliği posta ile doğrulanır.
+- **Display name.** Değişiklik bir gerekçeyle gönderilir ve bir yönetici onayladığında geçerli olur. Bekleyen veya reddedilen bir talep notunu gösterir.
+- **Password.** Mevcut parolayı değiştirin ya da yalnızca magic link ile oturum açan bir hesapta parola belirleyin.
+- **Two-factor authentication.** Bir kimlik doğrulayıcı uygulamayı etkinleştirin ya da doğrulama kodunu onaylayarak devre dışı bırakın.
+- **Feedback reports.** CLI'dan gelen hata raporlarının organizasyon yöneticileriyle paylaşılıp paylaşılmayacağını ve bir Rediacc sorunu hataya yol açtığında konsolun hata raporu göndermeyi önerip önermeyeceğini seçin.
+
+## İlgili sayfalar
+
+- [Hesap Güvenliği ve API](/en/docs/account-security)
+- [Hesap Yönetimi](/en/docs/account-management)

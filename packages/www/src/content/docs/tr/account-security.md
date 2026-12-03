@@ -1,6 +1,6 @@
 ---
 title: Hesap Güvenliği ve API
-description: Kimlik doğrulama, API tokenleri, oturum yönetimi ve izin modeli.
+description: Oturum açma yöntemleri, API token'ları, oturumlar, izin modeli ve CLI kimlik doğrulaması.
 category: Guides
 tags:
   - account
@@ -8,134 +8,84 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "50cebe3f30df6018"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "927390ea0814ebb6"
+sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
-### Kimlik Doğrulama
+# Hesap Güvenliği ve API
 
-Rediacc birden fazla kimlik doğrulama yöntemini destekler:
+Rediacc, portaldaki kişileri, betikleri ve ajanları API token'ları ile, CLI'ı ise cihaz kodu akışıyla doğrular. Her birinin neler yapabileceğini üç izin katmanı belirler.
+
+## Oturum açma yöntemleri
 
 ![Auth Flow](/img/account-auth-flow.svg)
 
-- **Parola**: Geleneksel e-posta + parola ile giriş
-- **Magic Link**: E-posta bağlantısı ile parolasız giriş (15 dakika geçerlilik)
-- **İki Faktörlü Kimlik Doğrulama (2FA)**: Yedek kodlarla TOTP tabanlı
+- **Parola.** E-posta ve parola.
+- **Magic link.** E-postayla gelen, parolasız ve 15 dakika geçerli bir bağlantı.
+- **İki aşamalı doğrulama.** Yedek kodlarla birlikte bir kimlik doğrulayıcı uygulama (TOTP). 2FA açıkken oturum açmak için parola veya magic link ile 6 haneli bir kod gerekir.
 
-2FA etkinleştirildiğinde, giriş için hem parolanız (veya Magic Link) hem de 6 haneli bir TOTP kodu gerekir.
+Profili, parolayı ve 2FA'yı [Etkinlik, oturumlar ve ayarlar](/en/docs/account-security-activity) sayfasından yönetin.
 
-### API Tokenleri
+## API token'ları
 
-API tokenleri makineler arası işlemleri doğrular (CLI lisans aktivasyonu, durum kontrolleri).
+API token'ları, lisans etkinleştirme ve durum kontrolü gibi makineden makineye işlemleri doğrular.
 
 ![API Token Lifecycle](/img/account-api-token-lifecycle.svg)
 
-**Kapsamlar:**
-- `license:read` -- Abonelik ve lisans durumunu sorgulama
-- `license:activate` -- Makineleri etkinleştirme ve depo lisansları verme
-- `subscription:read` -- Abonelik detaylarını okuma
+1. Portalda **API Tokens** sayfasını açın ve **Create**'i seçin.
+2. Kapsamları ve isteğe bağlı olarak bir ekip seçin.
+3. Token'ı kopyalayın. Değer yalnızca bir kez gösterilir.
 
-**Güvenlik özellikleri:**
-- IP bağlama: bir token yalnızca ilk isteğinin geldiği IP adresinde geçerlidir; yeni bir adres için TOTP doğrulaması ya da yeniden giriş gerekir (aşağıya bakın)
-- Ekip kapsamlandırma: tokenler belirli bir ekiple sınırlandırılabilir
-- Otomatik iptal: oluşturucu organizasyondan kaldırıldığında tokenler iptal edilir
+Token, ilk isteğinin IP adresine bağlanır, tek bir ekiple sınırlanabilir ve oluşturan kişi organizasyondan ayrıldığında iptal edilir.
 
-Token oluşturma:
-```bash
-# Portal üzerinden: API Tokens > Create
-# Token değeri yalnızca bir kez gösterilir -- güvenli şekilde saklayın
-```
+### IP adresi değiştiğinde
 
-#### IP adresi değiştiğinde
+Token, kendi adresi dışındaki her adresten reddedilir; örneğin internet sağlayıcısı yeni bir adres atadığında.
 
-Bir IP adresine bağlı token başka her adresten reddedilir; örneğin internet sağlayıcısı yeni bir adres verdiğinde. Taşımayı CLI üstlenir:
+- **2FA açık, etkileşimli terminal.** CLI 6 haneli kodu sorar, token'ı yeni adrese taşır ve komutu yeniden çalıştırır. Taşıma için yedek kodlar kabul edilmez.
+- **Betikler ve CI.** Komut başarısız olur ve iki çözüm önerir: etkileşimli bir terminalde herhangi bir `rdc` komutunu (örneğin `rdc auth status`) bir kez çalıştırıp kodu girin ya da `rdc auth login` komutunu çalıştırın.
+- **2FA kapalı.** Token taşınamaz. `rdc auth login` yenisini verir.
+- **Yanlış kodlar.** 15 dakika içinde 5 yanlış kod taşımayı kilitler; önce 5 dakika, sonra her seferinde iki katı süreyle en fazla 1 saate kadar. 4 kilitten sonra token, bir sonraki `rdc auth login` komutuna kadar taşınamaz.
 
-- **Etkileşimli terminal, 2FA açık**: CLI kimlik doğrulama uygulamasındaki 6 haneli kodu sorar, tokeni yeni adrese taşır ve komutu yeniden çalıştırır. Taşıma için yedek kodlar kabul edilmez.
-- **Betikler ve CI (terminal yok)**: komut başarısız olur ve iki çözümü de belirtir: etkileşimli bir terminalde herhangi bir `rdc` komutunu bir kez çalıştırıp (örneğin `rdc auth status`) kodu girmek ya da `rdc auth login` çalıştırmak.
-- **2FA kapalı**: token taşınamaz. `rdc auth login` yeni bir token verir; 2FA açıkken bir sonraki taşıma için yalnızca kod yeterlidir.
-- **Yanlış kodlar**: 15 dakika içinde 5 yanlış kod taşımayı kilitler; önce 5 dakika, sonra her seferinde iki katı, en fazla 1 saat. 4 kilitten sonra o token için taşıma, bir sonraki `rdc auth login` işlemine kadar kapatılır.
-- IP bağlaması `unbound` veya `cloudflare` olan **executor tokenleri** bundan etkilenmez.
+Her taşıma, eski ve yeni adresle birlikte portaldaki etkinlik günlüğünde görünür.
 
-Her taşıma, eski ve yeni adresle birlikte portalın etkinlik günlüğünde görünür.
-
-### Cihaz Kodu Akışı
-
-CLI, cihaz kodu akışını kullanarak ekransız makinelerde kimlik doğrulaması yapabilir:
-
-![Device Code Flow](/img/account-device-code-flow.svg)
+## CLI'da oturum açma
 
 ```bash
 rdc auth login
-# Gösterir: XXXX-XXXX-XX kodunu https://www.rediacc.com/account/authorize adresine girin
-# Onaydan sonra CLI otomatik olarak kimlik bilgilerini alır
 ```
 
-Bir yapılandırmayı [Config Storage](/en/docs/config-storage) ile bağlamak, yine hesap sunucusu üzerinden giden ayrı bir istek kullanır. İstek, CLI'ın oturum açtığı hesaba bağlıdır; bağlantı sırlarını `#` işaretinden sonra tutar, böylece sunucu günlüklerine girmezler; kullanıcı da onay sayfasında terminaldeki eşleştirme kodunu yazar. İstek 10 dakika sonra sona erer.
+Komut bir kod ve `/account/authorize` gibi bir adres yazdırır. Kodu tarayıcıda onaylamak girişi tamamlar; bu, başsız (headless) makinelerde de çalışır. Otomasyon için token'ı `rdc auth login --token -` ile verin veya `REDIACC_TOKEN` ayarlayın.
 
-### Config Storage
+[Yapılandırma Depolama](/en/docs/config-storage), oturum açılmış hesaba bağlı ve 10 dakika sonra sona eren ayrı bir onay kullanır. [Güvenlik Modeli](/en/docs/security-model) kimin neyi görebileceğini açıklar.
 
-Şifrelenmiş, sunucu ile senkronize yapılandırma için tam kılavuza [Config Storage](/tr/docs/config-storage) bakınız. Config Storage şunları kullanır:
-- Sunucunun hiç sahip olmadığı tek bir kuruluş anahtarı; bu yüzden sunucu hiçbir yapılandırmayı çözemez
-- Yapılandırmayı açan kilit açma anahtarları (PRF destekli passkey'ler ve bir kurtarma kodu) ile tehlikeli komutları onaylayan onay anahtarları (herhangi bir passkey)
-- İstek başına rotasyonlu döndürmeli tokenler
+## Oturumlar
 
-[Güvenlik Modeli](/tr/docs/security-model) sayfası kimin neyi görebildiğini, anahtarların nasıl kapsamlandırıldığını, komutların nasıl onaylandığını ve nelerin kurtarılabildiğini açıklar.
+| Oturum | Süre | Yenileme |
+|---|---|---|
+| Access | 15 dakika | Yenileme oturumu üzerinden otomatik |
+| Refresh | 7 gün | Her kullanımda döndürülür |
+| Elevated | 10 dakika | Yeniden kimlik doğrulama gerektirir |
 
-### Oturum Güvenliği
+Yükseltilmiş oturumlar hassas işlemleri korur: parola ve e-posta değişiklikleri, 2FA kurulumu, sahiplik devirleri ve yıkıcı yönetici işlemleri.
 
-| Token Türü | Geçerlilik Süresi | Depolama | Yenileme |
-|-----------|-------------------|----------|----------|
-| Access Token (JWT) | 15 dakika | HttpOnly cookie | Refresh token ile otomatik |
-| Refresh Token | 7 gün | HttpOnly cookie | Her kullanımda döndürülür |
-| Yükseltilmiş Oturum | 10 dakika | Sunucu tarafı | Yeniden kimlik doğrulama ile tetiklenir |
-
-Yükseltilmiş oturumlar hassas işlemler için gereklidir: parola değişiklikleri, e-posta değişiklikleri, 2FA kurulumu, sahiplik aktarımları ve yıkıcı yönetici eylemleri.
-
-### İzin Modeli
-
-Rediacc üç bağımsız izin katmanı kullanır:
+## İzin katmanları
 
 ![Permission Flow](/img/account-permission-flow.svg)
 
-**Katman 1: Sistem Rolü** -- Sistem yönetimi uç noktalarına erişimi belirler.
+1. **Sistem rolü.** Sistem yönetimine erişim.
+2. **Organizasyon rolü.** Sahip, yönetici veya üye.
+3. **Ekip rolü.** Ekip yöneticisi veya üye. Organizasyon sahipleri ve yöneticileri ekip denetimlerini atlar.
 
-**Katman 2: Organizasyon Rolü** -- Bir kullanıcının organizasyonu içinde neler yapabileceğini kontrol eder (owner, admin, member).
+Bir ekip kaynağına yönelik istek, uygulanan her katmandan geçmelidir.
 
-**Katman 3: Ekip Rolü** -- Belirli ekip kaynaklarına erişimi sınırlar (team_admin, member). Organizasyon sahipleri ve yöneticileri ekip rolü kontrollerini atlar.
+## Yapay zeka ajanları
 
-Her API isteği tüm geçerli katmanlardan sırasıyla geçer. Ekip kapsamlı bir uç noktaya yapılan istek, oturum doğrulaması, organizasyon üyeliği ve ekip erişimini karşılamalıdır.
+`rdc`, her çağrıyı ortam sinyallerinden ve süreç soyağacından yola çıkarak insan veya ajan olarak sınıflandırır. Ajanlar daha dar bir izin kümesi alır ve her karar, karma zincirli bir denetim günlüğüne yazılır. Günlüğü `rdc config audit verify` ile doğrulayın. Tam matris [Yapay Zeka Ajanı Güvenliği ve Koruma Önlemleri](/en/docs/ai-agents-safety) sayfasındadır.
 
-### Güncelleme Kanalları
+## İlgili sayfalar
 
-CLI iki yayın kanalını destekler:
-- **edge** (varsayılan): En son özellikler, her sürümde güncellenir
-- **stable**: 7 günlük bekleme süresinin ardından edge'den terfi ettirilir; muhafazakar bir yükseltme temposu için bu kanalı seçin
-
-```bash
-rdc update --channel stable    # Stable'a geç
-rdc update --channel edge      # Edge'e geri dön
-rdc update --status            # Geçerli kanalı göster
-```
-
-### Yapay Zeka Ajanları için CLI Güvenlik Duruşu
-
-`rdc`'yi çağıran kodlama ajanları gerçek bir tehdit yüzeyi; bu yüzden onlara ayrı bir özne gibi davranıyoruz. Her `rdc` çağrısı başlangıçta ortam sinyallerine (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) ve bir Linux `/proc` soy ağacı yürüyüşüne göre **insan** veya **ajan** olarak sınıflandırılır. Tespit yöntem olarak en iyiyi amaçlar. Kararlı bir sarmalayıcı ortam değişkenlerini sahte gösterebilir; bu yüzden soy ağacı önemlidir. Ajanlar azaltılmış bir izin kümesi alır: hassas yapılandırma mutasyonları bilgi kapısı gerektirir (`--current <eski>`), `rdc config edit` (etkileşimli, `--apply`, `--reveal`) hiçbir geçersiz kılma olmadan reddedilir ve herhangi bir görüntüleme komutundaki `--reveal` engellenir. Bir ajan yalnızca bir insanın açık onayının ve ilke tavanının ikisinin birden izin verdiği yerde eylem yapar ([AI Ajan Güvenliği](/tr/docs/ai-agents-safety)). Her karar (izin ver, reddet veya `--reveal` ver) `~/.config/rediacc/audit.log.jsonl` dosyasına hash zincirine bağlı bir JSONL satırı yazar. Zincir bütünlüğünü kontrol etmek için `rdc config audit verify` çalıştırın.
-
-Ajanların yapabilecekleri ve yapamadıklarının tam matrisi, bilgi kapısı örnekleri ve kapsam geçersiz kılma mekanizmaları için bkz. [Yapay Zeka Ajanı Güvenliği ve Korumalar](/tr/docs/ai-agents-safety).
-
-
-### Etkinlik ve Oturumlar
-
-**/account/activity** adresindeki Etkinlik sayfası, hesapta kimin neyi nereden yaptığını yanıtlar. Açık oturumları IP adresi ve cihazıyla listeler; her birinde bir **İptal et** denetimi vardır, **Diğer oturumları iptal et** ise geçerli olan dışındakilerin hepsini kapatır. Oturumların altında olay geçmişi yer alır: tür süzgeci, her olayın kaynağı ve işlemi yapanı ve tam kayıt için **Ayrıntıları gör**.
-
-Geçmiş kişisel veya kuruluş geneli olabilir. Kişisel geçmiş yalnızca üyenin kendi olaylarını gösterir. Kuruluş geçmişi, sahipler ve yöneticiler için tüm üyelerin olaylarını gösterir; kapsam seçici bunu geçerli ekibe veya tüm ekiplere daraltır.
-
-### Hesap Ayarları
-
-Ayarlar penceresinin Hesap sekmesi, **/account/settings** adresinde, üyenin kendi oturum açma bilgilerini barındırır. Bir güvenlik özeti etkin oturum sayısını ve en son güvenlik olayını gösterir, Etkinlik sayfasına bir bağlantı sunar. Sayfa ardından şunları kapsar:
-
-- **Profil.** Şirket adı ve hesap e-postası; e-posta değişiklikleri posta ile doğrulanır.
-- **Görünen ad.** Değişiklik bir gerekçeyle gönderilir ve bir yönetici onayladıktan sonra geçerli olur. Bekleyen veya reddedilmiş bir talep notuyla birlikte gösterilir.
-- **Parola.** Geçerli parolayı değiştirin ya da yalnızca sihirli bağlantılarla oturum açan bir hesap için parola belirleyin.
-- **İki adımlı doğrulama.** Bir kimlik doğrulayıcı uygulamasını etkinleştirin veya bir doğrulama kodunu onaylayarak devre dışı bırakın.
-- **Geri bildirim raporları.** CLI'dan gönderilen hata raporlarının kuruluşun yöneticileriyle paylaşılıp paylaşılmayacağı ve bir Rediacc sorunu hataya yol açtığında konsolun hata raporu göndermeyi önerip önermeyeceği.
+- [Hesap Yönetimi](/en/docs/account-management)
+- [Etkinlik, oturumlar ve ayarlar](/en/docs/account-security-activity)
+- [Güvenlik Modeli](/en/docs/security-model)
+- [Sürüm Kanalları](/en/docs/release-channels)

@@ -8,51 +8,45 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "ec4ebd23e579d14a"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "9b262da1febb7d04"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-# Web Portalında Yapay Zeka
-
-Web portalında üç yapay zeka sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc AI kredi bakiyesini gösteren bir sayfa. Aşağıdaki her bölüm sayfanın ne işe yaradığını ve başlıca eylemlerini anlatır.
+Web portalında üç yapay zeka sayfası bulunur: asistan sohbeti, sohbetin yararlandığı sağlayıcı listesi ve model kullanımını ile Rediacc yapay zeka kredi bakiyesini bildiren bir sayfa. Sohbet, yapay zeka profilini şifreli yapılandırmadan okur; bu yüzden yapılandırma kilitliyken gönderme devre dışıdır ([Yapılandırma Depolama](/en/docs/config-storage)).
 
 ## Asistan Sohbeti
 
-**/account/console/ai** adresindeki asistan sohbeti, kuruluşun altyapısını [web konsolunun](/tr/docs/web-console) sunduğu komutların aynılarıyla okuyabilen ve yönetebilen bir modelle yapılan bir konuşmadır. Hangi depoların çalıştığı, her yedeğin en son ne zaman alındığı veya bir şeyin sağlıksız olup olmadığı gibi sorular için ve yanıta göre harekete geçmek için kullanılır.
+**/account/console/ai** adresindeki sohbet, organizasyonun altyapısını [web konsolu](/en/docs/web-console) ile aynı komutlar üzerinden okuyabilen ve yönetebilen bir modelle yapılan konuşmadır. Hangi depoların çalıştığı, her yedeğin en son ne zaman çalıştığı veya sağlıksız bir şey olup olmadığı gibi sorulara yanıt verir ve yanıta göre harekete geçer.
 
-Başlıca eylemler:
+1. Sohbeti açın ve bir soru ya da talimat yazın. Stop, hâlâ akmakta olan bir yanıtı sonlandırır.
+2. Bir kaynağı adlandırmayı atlamak için sohbeti bir makine veya depo sayfasından açın; bu, onu bağlam olarak ekler.
+3. İsteğe bağlı olarak modeli ve çabayı seçin. İkisi de varsayılan olarak sağlayıcı profilinden gelir ve sonraki mesaja uygulanır.
+4. Veriyi değiştiren veya silen her komutu onaylayın. Sohbet tam komutu gösterir ve onay anahtarına tek dokunuş, tam olarak o komutu bir kez çalıştırır. Bu, Dangerously allow dahil her modda geçerlidir ([Onaylar](/en/docs/config-storage#approvals)).
 
-- **Soru sormak veya talimat vermek.** Mesaj kutusu iletiyi gönderir, Durdur ise hâlâ akmakta olan bir yanıtı keser. Boş sohbetteki başlangıç önerileri makineleri, depoları, yedekleri ve sağlık durumunu kapsar.
-- **Bağlam eklemek.** Bir makine veya depo sayfasından açılan sohbet o kaynağı ekleyebilir, böylece soruda ad belirtmek gerekmez.
-- **Model ve efor seçmek.** İki seçici de varsayılan olarak sağlayıcı profilinin kendi ayarını kullanır ve bir sonraki mesaja uygulanır.
-- **Komutları onaylama.** Asistanın önerdiği, veriyi değiştiren veya silen her komut kendi onayını ister: sohbet komutun tamamını gösterir ve onay anahtarıyla tek dokunuş tam olarak o komutu bir kez çalıştırır. Bu, Dangerously allow dahil her modda geçerlidir; böylece asistan bir kişinin dokunuşu olmadan tehlikeli bir komut çalıştırmaz. Bkz. [Onaylar](/tr/docs/config-storage#approvals).
-- **Düzenlemek ve dallandırmak.** Düzenlenen bir mesaj önceki sürümünü korur, sürüm okları dallar arasında gezinmeyi sağlar.
-- **Geçmişi yönetmek.** Konuşmalar son kullanıma göre sıralanır, sabitlenebilir, yeniden açılabilir ve silinebilir. Kayıtlı bir konuşmayı açmak için yapılandırmanın kilidinin açık olması gerekir.
-
-Sohbet yapay zeka profilini şifreli yapılandırmadan okur, bu yüzden yapılandırma kilitliyken gönderme devre dışıdır. Kilidi açmak için bkz. [Yapılandırma Depolama](/tr/docs/config-storage). Yanıtın yanındaki jeton sayaçları girdi ve çıktı jetonlarını gösterir; sağlayıcı Rediacc AI olduğunda bir kredi rozeti bakiyeyi gösterir.
+Düzenlenen bir mesaj önceki sürümü saklar ve sürüm okları dallar arasında gezinir. Konuşmalar son kullanıma göre listelenir; sabitlenebilir, yeniden açılabilir ve silinebilir. Kayıtlı bir konuşmayı açmak için yapılandırmanın kilidinin açık olması gerekir. Yanıtın yanındaki token sayaçları girdi ve çıktı token'larını gösterir; sağlayıcı Rediacc yapay zekası olduğunda bir kredi rozeti bakiyeyi gösterir.
 
 ## Yapay Zeka Sağlayıcıları
 
-**/account/console/ai-providers** adresindeki sağlayıcı listesi, asistanın hangi modelleri kullanabileceğini belirler. Her sağlayıcı bir profildir: bir ön ayar (örneğin Anthropic veya özel bir uç nokta), bir temel URL, bir model, en büyük çıktı boyutu ve isteğe bağlı bir varsayılan efor. Anahtarlar şifreli yapılandırmaya yazılır ve Rediacc'e asla gönderilmez.
+**/account/console/ai-providers** adresindeki liste, asistanın hangi modelleri kullanabileceğine karar verir. Sağlayıcı bir profildir: bir ön ayar (Anthropic veya özel bir uç nokta gibi), bir temel URL, bir model, en büyük çıktı boyutu ve isteğe bağlı bir varsayılan çaba. Anahtarlar şifreli yapılandırmaya yazılır ve Rediacc'a asla gönderilmez.
 
-Başlıca eylemler:
+1. **Add provider**'ı seçin, profili doldurun ve kaydedin. Edit mevcut bir profili değiştirir; boş bırakılan anahtar, saklı olanı korur.
+2. **Test**'i seçin. Gerçek bir çağrı bir test aracı kullanmalı ve yanıt vermelidir. Sonuç; geçti veya kaldı bilgisini nedeniyle, HTTP durumunu, gecikmeyi ve gözlemlenen yetenekleri (akış, araçlar) gösterir.
+3. Asistanın başlayacağı profili belirlemek için **Make default**'u seçin. **Remove** onu yapılandırmadan siler.
 
-- **Sağlayıcı ekle** profil formunu açar, Düzenle ise mevcut bir profili değiştirir. Boş bırakılan anahtar, kayıtlı olanı korur.
-- **Sına** gerçek bir çağrı yapar; modelin bir sınama aracını çağırıp yanıt vermesi gerekir. Sonuç, başarıyı veya başarısızlığı nedeniyle, HTTP durumunu, gecikmeyi ve gözlenen yetenekleri (akış, araçlar) bildirir.
-- **Varsayılan yap** asistanın başlangıçta kullandığı profili işaretler.
-- **Kaldır** profili yapılandırmadan siler.
-
-Sağlayıcılar bir yapılandırmaya bağlıdır. Kuruluş sağlayıcıları kendine ait sağlayıcısı olmayan her ekip için geçerlidir; ekip sağlayıcıları ise o ekip için önceliklidir. Kuruluşun sağlayıcılarını sahipler ve yöneticiler, ekibin sağlayıcılarını ekip yöneticileri yönetir. Kuruluş ayrıca aynı sayfadaki model ilkesi bloğundan üyelerinin hangi modelleri kullanabileceğini kısıtlayabilir.
+Sağlayıcılar bir yapılandırmaya bağlıdır. Organizasyon sağlayıcıları, kendine ait olmayan her ekibe uygulanır; ekip sağlayıcıları ise o ekip için önceliklidir. Organizasyonun sağlayıcılarını sahipler ve yöneticiler, ekibinkileri ekip yöneticileri yönetir. Aynı sayfadaki model politikası bloğu, üyelerin hangi modelleri kullanabileceğini kısıtlar.
 
 ## Yapay Zeka Kullanımı ve Krediler
 
-Hesap ayarlarının Yapay Zeka sekmesi olarak görünen **/account/ai-credits** sayfası, modellerin ne için kullanıldığını ve Rediacc AI kredi bakiyesinin ne kadar olduğunu bildirir. Maliyeti kontrol etmek ve beklenmedik bir harcamayı fark etmek için kullanılır.
+Hesap ayarlarının AI sekmesi olarak gösterilen **/account/ai-credits** sayfası, model kullanımını ve Rediacc yapay zeka kredi bakiyesini bildirir.
 
-Başlıca eylemler:
+1. Bir dönem seçin. Bu, her tablo için pencereyi belirler.
+2. Kullanımı güne, modele ve üyeye göre okuyun: çağrılar, başarısız çağrılar ile girdi, çıktı ve önbelleğe alınmış token'lar. Sahipler ve yöneticiler her üyeyi görür, üyeler yalnızca kendilerini.
+3. Dönemi indirmek için **Export CSV**'yi seçin.
 
-- **Dönem seçmek.** Dönem seçici tüm tabloların zaman aralığını belirler.
-- **Kullanımı okumak.** Kullanım gün, model ve üye bazında; çağrılar, başarısız çağrılar ile girdi, çıktı ve önbelleğe alınmış jetonlarla birlikte dökülür. Sahip veya yönetici tüm sağlayıcılardaki tüm üyeleri görür, üye ise yalnızca kendi kullanımını görür.
-- **CSV dışa aktar** dönemin kullanımını indirir.
-- **Kredi bakiyesini okumak.** Rediacc AI içeren planlarda bakiye ve kredi paketleri neyin verildiğini, her paketin ne zaman sona erdiğini ve durumunu (etkin, süresi dolmuş veya iade edilmiş) gösterir. Düşük bakiye işaretlenir, krediler destek aracılığıyla eklenir. Rediacc AI kuruluş için kapatıldığında veya herkes için duraklatıldığında sayfa bunu belirtir.
+Rediacc yapay zekasını içeren planlarda kredi partileri nelerin verildiğini, her birinin ne zaman sona erdiğini ve durumunu (active, expired veya refunded) gösterir. Düşük bakiye işaretlenir ve krediler destek aracılığıyla eklenir. Rediacc yapay zekası organizasyon için kapalıysa veya herkes için duraklatılmışsa sayfa bunu belirtir. Organizasyonun kendi sağlayıcı anahtarlarındaki kullanım da burada görünür.
 
-Kuruluşun kendi sağlayıcı anahtarlarıyla yapılan kullanım da, plan Rediacc AI kredisi içersin ya da içermesin, burada raporlanır.
+## İlgili sayfalar
+
+- [Ajan Operasyonları](/en/docs/agentic-operations)
+- [Web konsolu](/en/docs/web-console)
+- [Yapılandırma Depolama](/en/docs/config-storage)
