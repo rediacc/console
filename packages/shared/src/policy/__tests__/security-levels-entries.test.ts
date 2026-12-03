@@ -37,6 +37,9 @@ describe('registry entries of the existing knobs (R2)', () => {
         'config.requirePasskey',
         'config.requireSeparateApprovalKey',
         'notice.securityContact',
+        // T1: the org-wide 2FA requirement of D4 and its grace, on org_security_settings
+        'identity.twoFactorRequired',
+        'identity.twoFactorGraceDays',
       ].sort(byText)
     );
     expect(getSecuritySetting('config.approvalWindowMaxMinutes')).toBeUndefined();
@@ -106,6 +109,24 @@ describe('registry entries of the existing knobs (R2)', () => {
     // dangerous_allow_* default off (config-schema.ts:78-82); Standard is the loosest the server
     // admits, DANGEROUS_ALLOW_MAX_MINUTES = 480 (dangerous-allow.service.ts:19)
     expect(std('config.dangerousAllow')).toEqual({ enabled: true, maxMinutes: 480 });
+    // private/account/src/db/schema.ts org_security_settings.two_factor_required default false
+    expect(std('identity.twoFactorRequired')).toBe(false);
+    // two_factor_grace_days defaults to 14, but an owner may choose up to
+    // TWO_FACTOR_GRACE_MAX_DAYS = 30 (org-security/settings.service.ts), the loosest admitted
+    expect(std('identity.twoFactorGraceDays')).toBe(30);
+  });
+
+  it('the 2FA requirement levels follow Open ruling 3: on at Hardened and Strict, grace 14 then 7', () => {
+    expect(getSecuritySetting('identity.twoFactorRequired')?.levels).toEqual({
+      standard: false,
+      hardened: true,
+      strict: true,
+    });
+    expect(getSecuritySetting('identity.twoFactorGraceDays')?.levels).toEqual({
+      standard: 30,
+      hardened: 14,
+      strict: 7,
+    });
   });
 
   it('the shipped default of the dangerous-allow switch (off) meets every level', () => {

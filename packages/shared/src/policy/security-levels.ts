@@ -116,6 +116,33 @@ export interface SecuritySetting {
 
 export const SECURITY_SETTINGS = [
   {
+    // D4: every member must hold TOTP or a bound passkey (Open ruling 1), after the grace below.
+    key: 'identity.twoFactorRequired',
+    class: 'identity',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['two_factor_required'] },
+    apply: { mode: 'preset' },
+    direction: 'true-stricter',
+    levels: { standard: false, hardened: true, strict: true },
+    tightenBy: 'none',
+    weight: 15,
+    controls: { soc2: ['CC6.1', 'CC6.2'], iso27001: ['A.5.17', 'A.8.5'] },
+  },
+  {
+    // D4: the enrolment grace in days. Standard is the loosest the server admits (30); the column
+    // defaults to 14, which already meets Hardened.
+    key: 'identity.twoFactorGraceDays',
+    class: 'identity',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['two_factor_grace_days'] },
+    apply: { mode: 'preset' },
+    direction: 'lower-stricter',
+    levels: { standard: 30, hardened: 14, strict: 7 },
+    tightenBy: 'none',
+    weight: 5,
+    controls: { soc2: ['CC6.1'], iso27001: ['A.8.5'] },
+  },
+  {
     key: 'config.maxIdleLockMinutes',
     class: 'config',
     scope: 'store',

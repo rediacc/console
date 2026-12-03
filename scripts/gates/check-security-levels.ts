@@ -95,11 +95,7 @@ export const WATCHED_TABLES: readonly WatchedTable[] = [
   { table: 'config_stores' },
   { table: 'config_policies' },
   { table: 'organizations' },
-  {
-    table: 'org_security_settings',
-    pending:
-      'lands with the D4-D7 boxes of PLAN-org-security-levels; checked in full once it exists',
-  },
+  { table: 'org_security_settings' },
 ];
 
 /** Columns of watched tables that are not security settings, keyed `table.column`, each with its reason. */
@@ -146,6 +142,11 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'organizations.advisory_broadcast_opt_out_at': 'a product preference (advisory broadcasts)',
   'organizations.created_at': 'row bookkeeping',
   'organizations.updated_at': 'row bookkeeping',
+  'org_security_settings.org_id': 'row identity: the owning org',
+  'org_security_settings.two_factor_deadline':
+    'derived: the enabling instant plus identity.twoFactorGraceDays, never set on its own',
+  'org_security_settings.updated_by_user_id': 'row bookkeeping',
+  'org_security_settings.updated_at': 'row bookkeeping',
 };
 
 /** POLICY_RULE_KEYS that no level can name a value for, each with its reason. */
