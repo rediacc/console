@@ -682,6 +682,25 @@ def test_stale_branch_date_reads_the_checkout_the_create_runs_in(world):
     assert rc == 0, "%r runs on today's branch and answered rc=%d, not 0" % (moved, rc)
 
 
+# A `cd ~/fresh` or `cd $HOME/fresh` is placed under the home directory, not joined under the cwd (review 5a0e51d9.1): joined under the stale cwd it named no directory, fell back to the stale checkout and answered rc 2 for a create that runs on today's branch.
+@pytest.mark.parametrize("home_word", ["~", "$HOME"])
+def test_stale_branch_date_places_a_home_relative_cd(world, home_word):
+    today = hookcases.today_filled(TODAY)
+    if today == "0101":
+        pytest.skip("today is the fixture's own date")
+    root, _log = world
+    fresh = root.parent / "fresh"
+    fresh.mkdir()
+    _git(fresh, "init", "-q", "--initial-branch=%s-1" % today)
+    session = {"HOME": str(root.parent)}
+    moved = "cd %s/fresh && gh pr create --draft -t x" % home_word
+    rc, _ = judge(world, "block_stale_pr_branch_date", moved, session=session)
+    assert rc == 0, "%r runs on today's branch and answered rc=%d, not 0" % (moved, rc)
+    control = "gh pr create --draft -t x"
+    rc, _ = judge(world, "block_stale_pr_branch_date", control, session=session)
+    assert rc == 2, "control %r from the stale checkout answered rc=%d, not 2" % (control, rc)
+
+
 # Residue 2. Whether a git verb skips the hooks is git's own parse: the last of `--no-verify`/`--verify` wins, a unique prefix is the option, `-n` is `--no-verify` on `commit` and `am` and something else on `push`, `merge` and `rebase`, and `cherry-pick` has no such option at all. Every row below was measured on git 2.53.0 in a scratch repository with every hook writing a marker (2026-10-07).
 @pytest.mark.parametrize(
     ("control", "want", "other"),

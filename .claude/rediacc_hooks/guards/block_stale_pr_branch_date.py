@@ -37,6 +37,7 @@ except the thing that differs.
 """
 
 import datetime
+import os
 import pathlib
 
 from rediacc_hooks import hookio, shellscan
@@ -126,7 +127,7 @@ def run(ev):
     # The branches these PRs would come from: an explicit --head wins, else the checkout. Each walked create reads its own head the way gh does (`shellscan.gh_args` over the expanded argv): `-dH x`, `-Hx`, `-H=x` and `--head=x` name x, `-t --head` titles a PR "--head" and names none, and `--head $B` names what B was assigned earlier in the command. A head the walk cannot evaluate (`--head "$(git branch --show-current)"`) falls back to the checkout, which is what such a substitution almost always names; the text reader the walk replaced did the same for any `$`.
     heads = []
     repos = []
-    # The directory each create runs in: the tool call's cwd with the run's own `cd` (`_git_target.land`). Read from the cwd alone, `cd ../stale && gh pr create` typed in a checkout on today's branch judged that checkout and admitted the stale branch's PR (class sweep of 2026-12-02).
+    # The directory each create runs in: the tool call's cwd with the run's own `cd` (`_git_target.land`, after `~` and `$HOME` are expanded). A `cd -` or a target that is no directory on disk cannot be placed, so that create reads the tool call's cwd. Read from the cwd alone, `cd ../stale && gh pr create` typed in a checkout on today's branch judged that checkout and admitted the stale branch's PR (class sweep of 2026-12-02).
     dirs = []
     runs = shellscan.gh_pr_runs(cmd, "create")
     if runs:
@@ -138,7 +139,11 @@ def run(ev):
             heads.append("" if shellscan.unresolved(head) else head)
             repos.append(parsed.last("repo") or "")
             where = run_.cwd or ""
-            placed = _git_target.land(cwd, where) if not shellscan.unresolved(where) else cwd
+            placed = (
+                _git_target.land(cwd, _home(where, ev.env("HOME")))
+                if not shellscan.unresolved(where)
+                else cwd
+            )
             dirs.append(placed if pathlib.Path(placed).is_dir() else cwd)
     else:
         matches = hookio.grep_o(HEAD_FLAG, hookio._printf_line(scan))
@@ -163,6 +168,16 @@ def run(ev):
             ev.warn_raw(refusal)
             return hookio.DENY
     return hookio.ALLOW
+
+
+def _home(where, home):
+    """`where` with a leading `~` or `$HOME` / `${HOME}` expanded to `home` (the event's own HOME, else the process's), so `cd ~/stale` is placed instead of joined under the cwd (review 5a0e51d9.1). Any other text is returned as it came."""
+    text = str(where or "")
+    home = home or os.path.expanduser("~")
+    for prefix in ("~", "$HOME", "${HOME}"):
+        if text == prefix or text.startswith(prefix + "/"):
+            return home + text[len(prefix) :]
+    return where
 
 
 def _stale(branch, cwd):
