@@ -242,6 +242,25 @@ Write cost: `api_tokens` gains one index row per insert, about 32 inserts a day 
 
 Read effect: the sessions dialog of a user with 2,000 CLI logins read 2,000 token rows; it now reads at most 100 of each kind plus two index counts. The summary still reads every licence event of the subscription to find each repository's newest state; making it proportional to the repository count needs a per-repository state row maintained on issue, renewal and retirement, which is a design change of its own.
 
+### Review: the sealed arguments column of `console_runs` (2026-12-03, migration 0198)
+
+What changed: `console_runs` gains `args_sealed` (text) and `args_cek_generation` (integer). The first event of a run (`seq` 0) stores the run's masked arguments sealed under the run's tail key, and no later event rewrites them (`private/account/src/services/console-run.service.ts`). The 30-day `console_runs` purge removes them with the row, so growth has the same ceiling as before.
+
+Write cost: none added. The arguments ride the insert the first event already makes, so a run writes the same number of rows (one insert, then one update per later event) and the same three index entries (`console_runs` primary key, `idx_console_runs_org_started`, `idx_console_runs_started`); neither index covers the new columns.
+
+Storage per run: the plaintext object is at most `RUN_ARGS_MAX_BYTES` (1 KiB), and a larger one is stored truncated. The sealed form adds the `rra1.` marker, a 12 B iv and a 16 B tag under base64, so at most `RUN_ARGS_MAX_SEALED_CHARS` (1,409) characters, plus an integer for the generation: about 1.4 KiB a run, and 0 for a run without arguments.
+
+Per-row figure: a maximal row (every text column at its bound, a 12 KiB sealed tail, a 1.4 KiB arguments seal, 64 steps of 80-character names with every optional field set) measures 33,923 B as stored, and this review states 36 KiB as the per-row ceiling. `tests/integration/console-runs-row-budget.test.ts` stores that row and fails above the ceiling. The arguments are 4% of it; the steps and the tail dominate.
+
+Against the budgets, with the ceiling as the worst case for every run:
+
+| Tenant | Budget | Runs a day, 30 days kept | Rows stored | Arguments alone | Maximal rows (ceiling) |
+|---|---|---|---|---|---|
+| Typical | 100 KB, 500 writes a day | 5 | 150 | 150 x 1.4 KiB = 210 KiB | 5.4 MiB, over the budget |
+| Heavy | 1 MB, 5,000 writes a day | 50 | 1,500 | 1,500 x 1.4 KiB = 2.1 MiB | 54 MiB, over the budget |
+
+Readings: the run rates (5 and 50 a day) are assumptions of this review, not measured figures. At the full 1 KiB cap on every run the arguments alone exceed both storage budgets (210 KiB against 100 KB, 2.1 MiB against 1 MB). The arguments of a real run are a few names and masked values, about 0.4 KiB sealed as an estimate, which puts them at about 60 KiB for the typical tenant and 0.6 MiB for the heavy one, inside both budgets. The steps and the tail, not the arguments, are what push a table of maximal rows past either budget; that was already so before this column. The first lever, if the size report alerts, is the retention window (30 days to 14), then fewer steps kept per run.
+
 ### Review: the team check lease and the change-only findings batch (2026-12-01, migration 0149)
 
 What changed: `private/account/drizzle/0149_agentic_ops.sql` adds `team_check_settings` and `team_check_leases` (one row per team each) and `ops_findings`, and `private/account/src/services/babysit/babysit.service.ts` writes them. One browser tab per team holds the lease and runs the deterministic checks at the team's interval (`off`, `15m`, `30m`, `1h` or `4h`), posting each run's findings as codes, severities and subject hashes.
