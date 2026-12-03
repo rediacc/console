@@ -1493,3 +1493,271 @@ def test_a_land_check_with_a_placeholder_is_named_and_skipped():
     )
     assert found == ["true"]
     assert any("placeholder" in line and "ls <id>" in line for line in lines), lines
+
+
+# ---- `land --batch` (finding #401d5201): one generate and one narrow run for many leases ----
+
+NONE_BOX = "feat: x\n\nPR-TASK: 1\nPlan-Box: none -- fixture commit that serves no plan box\n"
+NARROW_FAKE = """\
+import json, pathlib, sys
+args = sys.argv[1:]
+paths = args[args.index('--paths') + 1:] if '--paths' in args else None
+with pathlib.Path(%r).open('a') as handle:
+    handle.write(json.dumps(paths) + '\\n')
+sys.exit(1 if set(paths or ()) & set(%r) else 0)
+"""
+FULL = ["ticks", "review-commit", "gc"]
+
+
+def fake_narrow(tmp_path, red=()):
+    """A stand-in for `npm run ci -- --narrow`: logs the `--paths` it was given (None without the flag) and exits 1 when one of them is in `red`. Returns (command, a reader of the logged runs)."""
+    log = tmp_path / "narrow.log"
+    script = tmp_path / "narrow_fake.py"
+    script.write_text(NARROW_FAKE % (str(log), list(red)))
+
+    def runs():
+        if not log.exists():
+            return []
+        return [json.loads(line) for line in log.read_text().splitlines()]
+
+    return "%s %s" % (sys.executable, script), runs
+
+
+def new_lease_commit(root, files, message):
+    """`lease_commit` for files that may be new: each is added before the commit."""
+    sh(root, "switch", "-q", "-c", "lease-%d" % len(sh(root, "branch").splitlines()), "live")
+    for name, text in files.items():
+        _write(root, name, text)
+    sh(root, "add", "--", *files)
+    sh(root, "commit", "-q", "-m", message, "--", *files)
+    sha = sh(root, "rev-parse", "HEAD")
+    sh(root, "switch", "-q", "live")
+    return sha
+
+
+def batch_lease(repo, lease_id, files, message=NONE_BOX, *, dirty=()):
+    """One lease of a batch: a side-branch commit in the fixture repo, its plan and its recording steps."""
+    sha = new_lease_commit(repo, files, message)
+    calls = Calls(repo)
+    plan = run.LandPlan(repo, lease_id, [], [sha], {sha: message})
+    item = run.BatchLease(plan, calls.steps(), "agent-%s" % lease_id, tuple(dirty))
+    return item, calls, sha
+
+
+def land_batch(leases, **kw):
+    lines: list[str] = []
+    kw.setdefault("shard_check", NOOP_GATE)
+    kw.setdefault("after", lambda _live, _me, **_kw: 0)
+    rc = run.land_batch(leases, "d778", emit=lines.append, **kw)
+    return rc, lines
+
+
+def test_batch_green_runs_one_narrow_over_the_union_and_ticks_every_lease(repo, tmp_path):
+    narrow, runs = fake_narrow(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    assert rc == 0, lines
+    assert runs() == [["f1.txt", "f2.txt", "f3.txt"]], "ONE narrow run, over the union"
+    for _item, calls, _sha in made:
+        assert calls.ran == FULL, lines
+    ticks = [line for line in lines if line.startswith("step ticks ")]
+    assert ticks == ["step ticks l1 rc=0", "step ticks l2 rc=0", "step ticks l3 rc=0"], lines
+    summary = [line for line in lines if line.startswith("batch: ")]
+    assert summary, lines
+    assert "3 lease(s)" in summary[-1], summary
+    assert "3 ticked" in summary[-1], summary
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_batch_a_red_narrow_lease_is_named_and_only_the_other_two_tick(repo, tmp_path):
+    """Planted control (1): lease two's paths are red; it is named, its ticks are withheld, and the other two tick."""
+    narrow, runs = fake_narrow(tmp_path, red=["f2.txt"])
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    assert rc == 1, lines
+    assert made[0][1].ran == FULL, lines
+    assert made[1][1].ran == [], "the red lease is neither ticked, reviewed nor collected"
+    assert made[2][1].ran == FULL, lines
+    assert any(line.startswith("red: lease l2") for line in lines), lines
+    assert not any(line.startswith(("red: lease l1", "red: lease l3")) for line in lines), lines
+    assert runs()[0] == ["f1.txt", "f2.txt", "f3.txt"], "the union runs first"
+    assert len(runs()) <= 5, runs()
+    assert (repo / "f2.txt").is_file(), "the red lease's picks stay landed"
+
+
+def test_batch_a_red_accept_command_is_named_and_the_others_tick(repo, tmp_path):
+    narrow, runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, NONE_BOX + "Land-Check: exit 3\n")
+    three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
+    rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert (one[1].ran, two[1].ran, three[1].ran) == (FULL, [], FULL), lines
+    assert "step check l2 exit 3 rc=3" in lines, lines
+    assert any(line.startswith("red: lease l2") for line in lines), lines
+    assert runs() == [["f1.txt", "f3.txt"]], "a lease with its own Accept is not in the narrow run"
+
+
+def test_batch_a_conflict_at_lease_two_stops_with_lease_one_landed(repo, tmp_path):
+    """Planted control (2): lease two conflicts with lease one; the batch stops there, lease one stays landed and lease three is never picked."""
+    narrow, runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"code.txt": "one\n"})
+    two = batch_lease(repo, "l2", {"code.txt": "two\n"})
+    three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
+    rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert "cherry picked from commit %s" % one[2] in sh(repo, "log", "-1", "--format=%B")
+    assert "step picks l1 rc=0" in lines, lines
+    assert "step picks l2 rc=1" in lines, lines
+    assert not any(line.startswith("step picks l3") for line in lines), lines
+    assert not (repo / "f3.txt").exists()
+    assert (one[1].ran, two[1].ran, three[1].ran) == ([], [], []), lines
+    assert runs() == [], "no check runs over a tree with a pick in progress"
+    stops = [line for line in lines if line.startswith("stop:")]
+    assert any("l1" in line and "not checked" in line for line in stops), lines
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_control_single_land_all_runs_the_narrow_unchanged(repo, tmp_path):
+    """Planted control (3): the single-lease path still runs the narrow command as given, with no --paths."""
+    narrow, runs = fake_narrow(tmp_path)
+    sha = lease_commit(repo, {"code.txt": "b\n"}, NONE_BOX)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
+    assert rc == 0, lines
+    assert runs() == [None]
+    assert top_steps(lines) == ALL_STEPS
+    assert calls.ran == FULL
+
+
+def _fresh(root):
+    root.mkdir()
+    sh(root, "init", "-q", "-b", "live")
+    sh(root, "config", "user.email", "t@example.invalid")
+    sh(root, "config", "user.name", "t")
+    (root / "code.txt").write_text("a\n")
+    sh(root, "add", "--", "code.txt")
+    sh(root, "commit", "-q", "-m", "base", "--", "code.txt")
+    return root
+
+
+def test_batch_ticks_exactly_what_single_landings_tick(tmp_path):
+    """The same three leases, one red by its Land-Check: landed one by one they tick l1 and l3; the batch ticks the same and lands the same tree."""
+    messages = [NONE_BOX, NONE_BOX + "Land-Check: exit 3\n", NONE_BOX]
+    narrow, _runs = fake_narrow(tmp_path)
+    single = _fresh(tmp_path / "single")
+    ran_single = []
+    for n, message in enumerate(messages, 1):
+        sha = new_lease_commit(single, {"f%d.txt" % n: "x\n"}, message)
+        calls = Calls(single)
+        land_all(single, [sha], calls, messages={sha: message}, narrow=narrow)
+        ran_single.append(calls.ran)
+    batch = _fresh(tmp_path / "batch")
+    made = [
+        batch_lease(batch, "l%d" % n, {"f%d.txt" % n: "x\n"}, m) for n, m in enumerate(messages, 1)
+    ]
+    land_batch([m[0] for m in made], narrow=narrow)
+    assert [m[1].ran for m in made] == ran_single == [FULL, [], FULL]
+    assert sh(batch, "ls-files") == sh(single, "ls-files")
+
+
+def test_batch_generate_runs_once_for_every_lease(repo, tmp_path):
+    registry_fixture(repo, marker=True)
+    narrow, runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"contract/input.txt": "one\n"})
+    two = batch_lease(repo, "l2", {"contract/other.txt": "two\n"})
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    assert rc == 0, lines
+    subjects = sh(repo, "log", "--format=%s", "%s..HEAD" % head).splitlines()
+    assert len([s for s in subjects if s.startswith("chore(land): regenerate")]) == 1, subjects
+    assert len([line for line in lines if line.startswith("step generate contract")]) == 1
+    expected = ["contract/data.json", "contract/input.txt", "contract/other.txt"]
+    assert runs() == [expected], "the regenerated output is judged with the union"
+
+
+def test_batch_refuses_a_dirty_lease_and_lands_nothing(repo, tmp_path):
+    narrow, runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, dirty=["?? scratch.txt"])
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    assert rc == 1
+    assert any("l2" in line and "scratch.txt" in line for line in lines), lines
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert runs() == []
+
+
+@pytest.mark.parametrize("ids", [[], ["l1", "l1"]])
+def test_batch_refuses_no_lease_and_a_repeated_lease(repo, ids):
+    items = []
+    for lease_id in ids:
+        items.append(batch_lease(repo, lease_id, {"f%d.txt" % len(items): "x\n"})[0])
+    rc, lines = land_batch(items)
+    assert rc == 1
+    assert lines, "a refusal names itself"
+    assert lines[0].startswith("refused:"), lines
+
+
+def test_bisect_names_one_red_among_eight_in_few_probes():
+    probes = []
+
+    def probe(group):
+        probes.append(list(group))
+        return 5 not in group
+
+    red, unattributed, count = run.bisect_red(list(range(8)), probe)
+    assert (red, unattributed) == ([5], [])
+    assert count == len(probes) <= 6
+
+
+def test_bisect_names_two_reds_in_order():
+    red, unattributed, _count = run.bisect_red(list("abcdef"), lambda g: not set(g) & {"b", "e"})
+    assert (red, unattributed) == (["b", "e"], [])
+
+
+def test_bisect_a_red_set_whose_halves_are_green_is_unattributed():
+    """A red union no half reproduces (a flake, or two leases red only together) withholds every lease in it."""
+    red, unattributed, count = run.bisect_red(["a", "b", "c", "d"], lambda g: len(g) < 4)
+    assert (red, unattributed, count) == ([], ["a", "b", "c", "d"], 2)
+
+
+def test_bisect_a_single_red_lease_needs_no_probe():
+    red, unattributed, count = run.bisect_red(["a"], lambda _g: pytest.fail("no probe"))
+    assert (red, unattributed, count) == (["a"], [], 0)
+
+
+ROW = {
+    "id": "x",
+    "owner": "d778aaaa",
+    "exists": True,
+    "dirty": 0,
+    "unlanded": {".": ["abc"]},
+    "problems": ["rule 4: . holds 1 unlanded commit(s): abc123def456"],
+    "hold": None,
+    "created_at": "2026-12-03T10:00:00Z",
+}
+
+
+def test_select_batch_takes_the_finished_clean_leases_of_the_session_oldest_first():
+    held = {"item": "1", "reason": "r", "open": True, "note": ""}
+    rows = [
+        {**ROW, "id": "late", "created_at": "2026-12-03T11:00:00Z"},
+        {**ROW, "id": "early"},
+        {**ROW, "id": "peer", "owner": "beefbeef"},
+        {**ROW, "id": "dirty", "dirty": 2},
+        {**ROW, "id": "empty", "unlanded": {}},
+        {**ROW, "id": "held", "hold": held},
+        {**ROW, "id": "released", "hold": {**held, "open": False, "note": "item closed"}},
+        {**ROW, "id": "broken", "problems": [*ROW["problems"], "rule 4: . holds the merge abc"]},
+        {**ROW, "id": "gone", "exists": False},
+        {**ROW, "id": "running"},
+    ]
+    ids, skipped = run.select_batch(
+        rows, "d778", lambda row: "writer runs" if row["id"] == "running" else ""
+    )
+    assert ids == ["early", "released", "late"]
+    reasons = dict(skipped)
+    assert "peer" not in reasons, "another session's lease is not this batch's business"
+    for name in ("dirty", "empty", "held", "broken", "gone", "running"):
+        assert reasons.get(name), (name, skipped)

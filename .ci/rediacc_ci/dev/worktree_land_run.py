@@ -1112,3 +1112,337 @@ def _land_all_locked(plan, me, steps, run, **kw):
     for line in _tick_commit_lines([p for p in written if p in still]):
         emit(line)
     return 0
+
+
+# ---------------------------------------------------------------- land --batch (finding #401d5201)
+#
+# `land <id> --all` runs the narrow check once per lease, about 30 minutes a run under load, so a queue of 30 leases took hours. A batch picks every lease in order, runs the generators once and ONE narrow run over the union of the paths the narrow-checked leases landed; a red union is bisected to the lease whose paths are red, and only that lease's ticks, after-picks and gc are withheld.
+
+
+class BatchLease(NamedTuple):
+    """One lease of `land_batch`: its resolved plan, the `AllSteps` that read its record, its writer's agent id and its lease tree's uncommitted rows."""
+
+    plan: LandPlan
+    steps: AllSteps
+    agent: str = ""
+    lease_dirty: tuple = ()
+
+
+def bisect_red(ids, probe):
+    """`(red, unattributed, probes run)` for a set `ids` whose check ran red as a whole. `probe(subset)` is True when the subset is green.
+
+    Halves until each red part is one lease. A red part whose halves are both green is unattributed (a flake, or leases red only together), and every lease in it is withheld: a lease is green only when a probe that held it was green or it was cleared by the halving. A one-lease set is named red with no probe, since its own run already said so."""
+    order = {lease: n for n, lease in enumerate(ids)}
+    red: list = []
+    unattributed: list = []
+    count = 0
+
+    def walk(group):
+        nonlocal count
+        if len(group) == 1:
+            red.append(group[0])
+            return
+        mid = len(group) // 2
+        found = False
+        for half in (group[:mid], group[mid:]):
+            count += 1
+            if not probe(half):
+                found = True
+                walk(half)
+        if not found:
+            unattributed.extend(group)
+
+    walk(list(ids))
+    return sorted(red, key=order.get), sorted(unattributed, key=order.get), count
+
+
+# A `leases --json` row's `problems` are gc's KEEP reasons; this one (worktree_lease `_repo_facts`) is the state of every finished lease, the reason to land it. Every other problem leaves the lease out.
+LANDABLE_RE = re.compile(r"^rule 4: \S+ holds \d+ unlanded commit\(s\): [0-9a-f ]+$")
+
+
+def select_batch(rows, me, unfinished):
+    """`(ids, skipped)` for `--batch-all`: the leases `me` owns (rows of `leases --json`) with unlanded commits, a clean tree, no problem, no open hold and a finished writer (`unfinished(row)` -> "" or the reason), oldest first. `skipped` is `[(id, reason)]` for each lease of `me` left out, so none is dropped silently; other sessions' leases are not named."""
+    ids, skipped = [], []
+    for row in sorted(rows, key=lambda r: str(r.get("created_at") or "")):
+        owner = str(row.get("owner") or "")
+        if not owner or not (owner.startswith(me) or me.startswith(owner)):
+            continue
+        hold = row.get("hold")
+        if not row.get("exists"):
+            why = "no tree on disk"
+        elif blocking := [p for p in row.get("problems") or () if not LANDABLE_RE.match(p)]:
+            why = "; ".join(blocking)
+        elif row.get("dirty"):
+            why = "%d uncommitted path(s) in the lease" % row["dirty"]
+        elif not any(row.get("unlanded", {}).values()):
+            why = "nothing to land"
+        elif hold and hold.get("open"):
+            why = "held for #%s: %s" % (hold.get("item") or "?", hold.get("reason") or "")
+        else:
+            why = unfinished(row)
+        if why:
+            skipped.append((row["id"], why))
+        else:
+            ids.append(row["id"])
+    return ids, skipped
+
+
+def land_batch(
+    leases,
+    me,
+    *,
+    emit=print,
+    gen_cmd=GEN_DOCS,
+    narrow=NARROW,
+    shard_check=None,
+    after=None,
+    table=None,
+    generators=None,
+    records_dir=None,
+    bench_unapplied=(),
+) -> int:
+    """`./run.sh worktree land --batch <id>... --all --me <me>`: every lease's picks in order, one generate, one check, then per green lease its ticks, after-picks, review-commit and gc. Returns 0 only when every lease landed green and every step passed.
+
+    Refused before anything runs: no lease, a lease named twice, leases landing into different checkouts, any dirty lease, and what `land_all` refuses (a pick, merge or rebase in progress, a staged change, another live land holding the lock). A pick that stops stops the batch there: the earlier leases stay landed and are named as unchecked and unticked, and no check runs over a tree with a pick in progress."""
+    run = Runner(emit)
+    if not leases:
+        emit(
+            "refused: the batch names no lease; a batch of nothing would land nothing and say green"
+        )
+        return 1
+    ids = [item.plan.lease_id for item in leases]
+    repeated = sorted({i for i in ids if ids.count(i) > 1})
+    if repeated:
+        emit("refused: the batch names %s more than once" % ", ".join(repeated))
+        return 1
+    lives = {os.path.realpath(str(item.plan.live)) for item in leases}
+    if len(lives) != 1:
+        emit("refused: the leases land into different checkouts (%s)" % ", ".join(sorted(lives)))
+        return 1
+    dirty = [item for item in leases if item.lease_dirty]
+    for item in dirty:
+        emit(
+            "refused: lease %s has uncommitted work (%s); commit or discard it first"
+            % (item.plan.lease_id, ", ".join(list(item.lease_dirty)[:5]))
+        )
+    if dirty:
+        return 1
+    live = leases[0].plan.live
+    dirs = list(dict.fromkeys([live, *(d for item in leases for _k, d, _s in item.plan.subs)]))
+    busy = _in_progress(dirs)
+    if busy:
+        emit("refused: a pick, merge or rebase is in progress in %s" % ", ".join(busy))
+        return 1
+    staged = _dirty_index(dirs)
+    if staged:
+        emit("refused: staged changes in %s" % ", ".join(staged))
+        return 1
+    lock, why = take_land_lock(live, "batch:" + ",".join(ids))
+    if lock is None:
+        emit("refused: %s" % why)
+        return 1
+    try:
+        return _land_batch_locked(
+            leases,
+            me,
+            run,
+            gen_cmd=gen_cmd,
+            narrow=narrow,
+            shard_check=shard_check,
+            after=after,
+            table=table,
+            generators=generators,
+            records_dir=records_dir,
+            bench_unapplied=bench_unapplied,
+        )
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+class _Landed(NamedTuple):
+    item: BatchLease
+    ctx: Context
+    messages: list
+    paths: list
+
+
+def _lease_messages(plan):
+    return [
+        plan.messages.get(sha, "")
+        for sha in [*(s for _k, _d, shas in plan.subs for s in shas), *plan.console]
+    ]
+
+
+def _batch_picks(leases, me, run, kw):
+    """Each lease's picks in order. Returns `(landed, stopped)`: the `_Landed` leases, and whether a pick stopped the batch."""
+    landed = []
+    for item in leases:
+        plan = item.plan
+        ctx = Context(plan.live)
+        before = git(plan.live, "rev-parse", "HEAD").stdout.strip()
+        rc = execute(
+            plan,
+            emit=run.emit,
+            gen_cmd=kw["gen_cmd"],
+            me=me,
+            table=kw["table"],
+            generators=kw["generators"],
+            records_dir=kw["records_dir"],
+            bench_unapplied=kw["bench_unapplied"],
+            ctx=ctx,
+        )
+        if run.step("picks %s" % plan.lease_id, rc):
+            run.emit(
+                "stop: lease %s stopped at a pick; no later lease is picked and nothing is checked"
+                % plan.lease_id
+            )
+            if landed:
+                names = " ".join(x.item.plan.lease_id for x in landed)
+                run.emit(
+                    "stop: lease(s) %s are landed and not checked, ticked or collected; settle the pick, "
+                    "then check them (`%s --paths <their paths>`), run `./run.sh worktree land <id> --ticks --run` "
+                    "and `./run.sh worktree gc --id <id> --write` for each" % (names, NARROW)
+                )
+            return landed, True
+        after = git(plan.live, "rev-parse", "HEAD").stdout.strip()
+        changed = git(plan.live, "diff", "--name-only", "%s..%s" % (before, after)).stdout.split()
+        landed.append(_Landed(item, ctx, _lease_messages(plan), changed))
+    return landed, False
+
+
+def _batch_check(landed, run, narrow, common):
+    """`{lease id: reason}` of the red leases. Each lease's own Accept and Land-Check commands run once per distinct command (the tree is the same for all); the leases with none share ONE narrow run over the union of their landed paths and `common` (the regenerated outputs), bisected when red."""
+    red: dict = {}
+    seen: dict = {}
+
+    def bash(name, command):
+        if command not in seen:
+            done = _bash(landed[0].item.plan.live, command)
+            seen[command] = (done.returncode, (done.stderr or done.stdout).strip()[-TAIL:])
+        rc, tail = seen[command]
+        run.step("check %s %s" % (name, command), rc, tail if rc else "")
+        return rc
+
+    pooled = []
+    for entry in landed:
+        name = entry.item.plan.lease_id
+        if not any(entry.messages):
+            run.emit("note: lease %s landed no commit, so its check runs nothing" % name)
+            continue
+        # As `_check`: the lease's own commands, else the narrow run; the journal check after either when a migration landed.
+        commands = check_commands(entry.messages, entry.item.steps.box_text, run.emit)
+        if not commands:
+            pooled.append(entry)
+        if entry.ctx.migrations:
+            commands = [*commands, JOURNAL_CHECK]
+        for command in commands:
+            if bash(name, command):
+                red[name] = "check `%s` is red" % command
+                break
+    pooled = [e for e in pooled if e.item.plan.lease_id not in red]
+    empty = [e for e in pooled if not e.paths]
+    for entry in empty:
+        red[entry.item.plan.lease_id] = (
+            "it landed commits that change no path, so no narrow run can judge it"
+        )
+    pooled = [e for e in pooled if e.paths]
+    if not pooled:
+        return red, 0
+    paths_of = {e.item.plan.lease_id: e.paths for e in pooled}
+    runs = 0
+
+    def probe(group):
+        nonlocal runs
+        runs += 1
+        paths = sorted({*common, *(p for lease in group for p in paths_of[lease])})
+        command = "%s --paths %s" % (narrow, " ".join(shlex.quote(p) for p in paths))
+        done = _bash(landed[0].item.plan.live, command)
+        tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
+        run.step(
+            "check narrow %s (%d path(s))" % (",".join(group), len(paths)), done.returncode, tail
+        )
+        return done.returncode == 0
+
+    group = list(paths_of)
+    if not probe(group):
+        named, unattributed, _count = bisect_red(group, probe)
+        for lease in named:
+            red[lease] = "the narrow run over its own paths is red"
+        for lease in unattributed:
+            red[lease] = (
+                "the narrow run is red over the set and green over each half, so no one lease is named and none is ticked"
+            )
+    return red, runs
+
+
+def _land_batch_locked(leases, me, run, **kw):
+    emit = run.emit
+    live = leases[0].plan.live
+    before = git(live, "rev-parse", "HEAD").stdout.strip()
+    landed, stopped = _batch_picks(leases, me, run, kw)
+    if stopped:
+        return 1
+    ids = [x.item.plan.lease_id for x in landed]
+    messages = [m for x in landed for m in x.messages]
+    gen_ctx = Context(live, gen_cmd=kw["gen_cmd"], table=kw["table"], generators=kw["generators"])
+    gen_plan = LandPlan(live, "batch " + " ".join(ids), [], [], {})
+    mid = git(live, "rev-parse", "HEAD").stdout.strip()
+    if run.step("generate", 0 if _generate(gen_plan, run, gen_ctx, before, messages) else 1):
+        emit(
+            "stop: the batch's generate failed; every lease is landed and none is checked or ticked"
+        )
+        return 1
+    common = git(live, "diff", "--name-only", "%s..HEAD" % mid).stdout.split()
+    red, narrow_runs = _batch_check(landed, run, kw["narrow"], common)
+    for name in ids:
+        if name in red:
+            emit(
+                "red: lease %s: %s; its ticks, after-picks and gc are withheld and the lease is kept"
+                % (name, red[name])
+            )
+    run.step("check", 1 if red else 0, "%d red of %d" % (len(red), len(ids)) if red else "")
+    dirty_before = _dirty_digests(live)
+    after = kw["after"] or after_picks
+    shard = kw["shard_check"] or SHARD_CHECK
+    ticked, failed = [], []
+    for entry in landed:
+        name, steps = entry.item.plan.lease_id, entry.item.steps
+        if name in red:
+            continue
+        lines, rc = steps.ticks()
+        for line in lines:
+            emit(line)
+        ok = not run.step("ticks %s" % name, rc)
+        ok = ok and not run.step(
+            "after-picks %s" % name,
+            after(live, me, emit=emit, shard_check=shard, agent=entry.item.agent),
+        )
+        if ok:
+            rc, text = steps.review_commit()
+            for line in (text or "").splitlines():
+                emit(line)
+            ok = not run.step("review-commit %s" % name, rc)
+        if ok:
+            rc, gc_lines = steps.gc()
+            for line in gc_lines:
+                emit(line)
+            ok = not run.step("gc %s" % name, rc)
+        (ticked if ok else failed).append(name)
+    written = [p for p, digest in _dirty_digests(live).items() if dirty_before.get(p) != digest]
+    still = set(_status_paths(live))
+    for line in _tick_commit_lines([p for p in written if p in still]):
+        emit(line)
+    emit(
+        "batch: %d lease(s) landed, %d ticked, %d red%s, %d failed after the check%s; %d narrow run(s) for %d lease(s)"
+        % (
+            len(ids),
+            len(ticked),
+            len(red),
+            " (%s)" % " ".join(n for n in ids if n in red) if red else "",
+            len(failed),
+            " (%s)" % " ".join(failed) if failed else "",
+            narrow_runs,
+            len(ids),
+        )
+    )
+    return 1 if red or failed or run.rc else 0

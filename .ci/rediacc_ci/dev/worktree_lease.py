@@ -769,6 +769,19 @@ def cmd_pin(args):
 
 LAND_HELP = """\
 Usage: ./run.sh worktree land <id> [--all --me <prefix> | --run [--me <prefix>] | --ticks [--run]]
+       ./run.sh worktree land --batch <id> <id>... --all --me <prefix>
+       ./run.sh worktree land --batch-all --all --me <prefix>
+
+--batch lands several leases as one --all run: every lease's picks in the
+order given (a pick that stops stops the batch there, the earlier leases
+landed and named as not yet checked or ticked), generate once, each lease's
+own Accept and Land-Check commands, and ONE `npm run ci -- --narrow --paths
+<union>` over the paths of the leases with none, bisected when red to the
+lease whose paths are red. A red lease is named and kept, its ticks,
+after-picks and gc withheld; every other lease runs ticks, after-picks,
+review-commit and gc as --all does. --batch-all takes the leases of session
+<prefix> that are finished, clean, unheld and hold unlanded commits, oldest
+first, and names each one it leaves out.
 
 --all --me <prefix> is the landing routine: the whole landing as one run in
 the main checkout, one `step <name> rc=<n>` line per step, stopping at the
@@ -1326,30 +1339,99 @@ def _review_commit(root, me):
     return done.returncode, (done.stdout or "") + (done.stderr or "")
 
 
+def _batch_item(root, lease_id, me):
+    """The `worktree_land_run.BatchLease` of one lease: its plan (`land_plan` refuses first), the steps that read its record and the worklist, its writer and its dirty rows."""
+    plan = _land_run_plan(root, lease_id)
+    record = _record_of(root, lease_id)
+    steps = worktree_land_run.AllSteps(
+        ticks=lambda: land_ticks(root, lease_id, run=True, me=me),
+        review_commit=lambda: _review_commit(root, me),
+        gc=lambda: run_gc(root, write=True, only=lease_id),
+        box_text=lambda plan_name, sig: _box_text(root, plan_name, sig),
+    )
+    return worktree_land_run.BatchLease(
+        plan, steps, str(record.get("agent") or ""), tuple(_lease_dirty(record))
+    )
+
+
 def _cmd_all(lease_id, me, bench_unapplied):
     """`land <id> --all --me <me>` (PLAN-landing-all D1): the whole landing as one run, `worktree_land_run.land_all` over this lease."""
     try:
         root = _main_checkout(paths.repo_root())
-        plan = _land_run_plan(root, lease_id)
-        record = _record_of(root, lease_id)
-        steps = worktree_land_run.AllSteps(
-            ticks=lambda: land_ticks(root, lease_id, run=True, me=me),
-            review_commit=lambda: _review_commit(root, me),
-            gc=lambda: run_gc(root, write=True, only=lease_id),
-            box_text=lambda plan_name, sig: _box_text(root, plan_name, sig),
-        )
+        item = _batch_item(root, lease_id, me)
         return worktree_land_run.land_all(
-            plan,
+            item.plan,
             me,
-            steps,
+            item.steps,
             emit=_say,
-            agent=str(record.get("agent") or ""),
-            lease_dirty=_lease_dirty(record),
+            agent=item.agent,
+            lease_dirty=item.lease_dirty,
             bench_unapplied=bench_unapplied,
         )
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)
         return 1
+
+
+def batch_all_ids(root, me):
+    """`(ids, skipped)` for `land --batch-all`: the finished, clean, unheld leases of session `me` with unlanded commits, oldest first, by `worktree_land_run.select_batch`. A writer is finished by the same proof gc asks for (`_unproven_idle`: the harness's finished mark, or no sign of a writer)."""
+    root = _main_checkout(root)
+    with _project_env(root):
+        world = _read_world(root)
+        live = _read_live(root)
+
+        def unfinished(row):
+            path = root / spike.HOLDER / row["id"]
+            return _unproven_idle(world, live, path, world.records.get(row["id"]))
+
+        return worktree_land_run.select_batch(lease_rows(root), me, unfinished)
+
+
+def _cmd_batch(ids, me, bench_unapplied):
+    """`land --batch <id>... --all --me <me>` and `land --batch-all --all --me <me>` (finding #401d5201): `worktree_land_run.land_batch` over the leases in order. Every lease's plan is read before anything lands, so one refused lease refuses the batch."""
+    try:
+        root = _main_checkout(paths.repo_root())
+        if ids is None:
+            ids, skipped = batch_all_ids(root, me)
+            for lease_id, why in skipped:
+                _say("skipped: lease %s: %s" % (lease_id, why))
+            if not ids:
+                log.error("refused: --batch-all found no finished lease of %s to land" % me)
+                return 1
+            _say("batch: %d lease(s) of %s: %s" % (len(ids), me, " ".join(ids)))
+        items = [_batch_item(root, lease_id, me) for lease_id in ids]
+        return worktree_land_run.land_batch(items, me, emit=_say, bench_unapplied=bench_unapplied)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        log.error("refused: %s" % exc)
+        return 1
+
+
+def _parse_batch(args):
+    """`(ids or None for --batch-all, rest)` when the args name a batch, `(False, args)` when they do not, or `(None, None)` after an error line."""
+    batch, every = "--batch" in args, "--batch-all" in args
+    if not batch and not every:
+        return False, args
+    if batch and every:
+        log.error("--batch <id>... and --batch-all are two spellings of one run; give one")
+        return None, None
+    rest = [a for a in args if a not in ("--batch", "--batch-all")]
+    if rest.count("--all") != 1 or [a for a in rest if a.startswith("-") and a != "--all"]:
+        log.error("--batch and --batch-all take --all --me <prefix> and no other flag")
+        return None, None
+    ids = [a for a in rest if a != "--all"]
+    if every:
+        if ids:
+            log.error("--batch-all picks the leases itself and takes no id")
+            return None, None
+        return None, []
+    if not ids:
+        log.error("--batch takes one or more lease ids")
+        return None, None
+    repeated = sorted({i for i in ids if ids.count(i) > 1})
+    if repeated:
+        log.error("--batch names %s more than once" % ", ".join(repeated))
+        return None, None
+    return ids, []
 
 
 def _take_values(args, flag):
@@ -1380,6 +1462,14 @@ def cmd_land(args):
     if bench is None:
         log.error("--bench-unapplied takes a migration tag")
         return 1
+    batch, rest = _parse_batch(args)
+    if rest is None:
+        return 1
+    if batch is not False:
+        if not me:
+            log.error("--batch and --batch-all take --all --me <prefix>")
+            return 1
+        return _cmd_batch(batch, me, bench)
     ids = [a for a in args if not a.startswith("-")]
     flags = [a for a in args if a.startswith("-")]
     if len(ids) != 1 or any(f not in ("--ticks", "--run", "--all") for f in flags):

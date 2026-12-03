@@ -145,6 +145,7 @@ Commands:
   commit --msg <file> -- <paths>  In a lease: add and commit exactly those paths, hooks in force
   refresh <id>      Move a lease onto the live tip (rebasing its commits); run in the main checkout
   land <id>         Land a lease: --all --me <prefix> runs picks, generate, check, ticks and gc; bare prints the picks
+  land --batch <id>...|--batch-all --all --me <prefix>  Land many leases with one generate and one narrow check
   landing [--promote]  Make or reuse the landing tree; --promote moves the development branch in
   proof [--at <sha>|status]  Make or move the detached proof tree beside the main checkout; status prints its drift
   leases [--json]   List every lease with owner, base, dirty count and unlanded commits (read-only)

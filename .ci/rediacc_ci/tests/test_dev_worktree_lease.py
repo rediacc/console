@@ -1497,6 +1497,167 @@ def test_land_help_names_all_as_the_routine():
     assert "rediacc-land.lock" in lease.LAND_HELP
 
 
+# ---- land --batch (finding #401d5201) ----
+
+
+def land_batch_in_process(repo, monkeypatch, capsys, *args):
+    """`land <args>` in this process, with after-picks and review-commit recorded as `land_all_in_process` does."""
+    for key, value in gc_env(repo.root).items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(paths, "repo_root", lambda: repo.root)
+    plant_session(repo.root)
+    seen: dict[str, list] = {"after": [], "review": []}
+
+    def after(_live, _me, **kw):
+        seen["after"].append(kw.get("agent"))
+        return 0
+
+    monkeypatch.setattr(lease.worktree_land_run, "after_picks", after)
+    monkeypatch.setattr(
+        lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
+    )
+    rc = lease.cmd_land(list(args))
+    return rc, capsys.readouterr(), seen
+
+
+def second_lease(repo, land_check):
+    tree = make_tree(repo, "ld2")
+    lease_commit(tree, "two.txt", CHECK_TRUE + "Land-Check: %s\n" % land_check)
+    return tree
+
+
+def test_land_batch_lands_two_leases_and_collects_both(landing, monkeypatch, capsys):
+    repo, tree = landing.repo, landing.tree
+    lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    tree2 = second_lease(repo, "test -f two.txt")
+    rc, out, seen = land_batch_in_process(
+        repo, monkeypatch, capsys, "--batch", LAND_ID, "ld2", "--all", "--me", "feedface"
+    )
+    assert rc == 0, out.out + out.err
+    lines = out.out.splitlines()
+    assert "step picks ld rc=0" in lines, out.out
+    assert "step picks ld2 rc=0" in lines, out.out
+    for name in ("feat.txt", "chk.txt", "two.txt", SUB + "/sub-new.txt"):
+        assert (repo.root / name).is_file(), name
+    assert not tree.exists(), "gc --write collects the first landed tree"
+    assert not tree2.exists(), "gc --write collects the second landed tree"
+    assert seen["review"] == ["feedface", "feedface"]
+    assert len(seen["after"]) == 2
+    assert not (repo.root / ".git" / "rediacc-land.lock").exists()
+
+
+def test_land_batch_keeps_the_red_lease_and_collects_the_green_one(landing, monkeypatch, capsys):
+    repo, tree = landing.repo, landing.tree
+    lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    tree2 = second_lease(repo, "exit 3")
+    rc, out, seen = land_batch_in_process(
+        repo, monkeypatch, capsys, "--batch", LAND_ID, "ld2", "--all", "--me", "feedface"
+    )
+    assert rc == 1, out.out
+    assert any(line.startswith("red: lease ld2") for line in out.out.splitlines()), out.out
+    assert not tree.exists(), "the green lease is collected"
+    assert tree2.is_dir(), "the red lease is kept"
+    assert (repo.root / "two.txt").is_file(), "its picks stay landed"
+    assert seen["review"] == ["feedface"]
+
+
+def test_land_batch_all_lands_what_the_selection_names(landing, monkeypatch, capsys):
+    repo, tree = landing.repo, landing.tree
+    lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    monkeypatch.setattr(lease, "batch_all_ids", lambda _root, _me: ([LAND_ID], [("ox", "dirty")]))
+    rc, out, _seen = land_batch_in_process(
+        repo, monkeypatch, capsys, "--batch-all", "--all", "--me", "feedface"
+    )
+    assert rc == 0, out.out + out.err
+    assert "skipped: lease ox: dirty" in out.out.splitlines()
+    assert not tree.exists()
+
+
+def test_batch_all_ids_reads_the_real_lease_rows(landing, monkeypatch):
+    """The selection over `lease_rows` itself: the fixture lease (aged, clean, holding commits) is taken by its owner and by no other session; a dirty one is named and left out."""
+    repo = landing.repo
+    for key, value in gc_env(repo.root).items():
+        monkeypatch.setenv(key, value)
+    plant_session(repo.root)
+    record = json.loads((repo.root / ".git" / lease.RECORD_DIR / "ld.json").read_text())
+    owner = record["owner"]
+    assert owner, record
+    ids, skipped = lease.batch_all_ids(repo.root, owner)
+    assert (ids, skipped) == ([LAND_ID], []), skipped
+    assert lease.batch_all_ids(repo.root, "0ther5e5") == ([], [])
+    spike.write(landing.tree / "scratch.txt", "uncommitted\n")
+    ids, skipped = lease.batch_all_ids(repo.root, owner)
+    assert ids == [], skipped
+    assert [s[0] for s in skipped] == [LAND_ID], skipped
+
+
+def test_land_batch_all_with_nothing_to_land_is_refused(landing, monkeypatch, capsys):
+    monkeypatch.setattr(lease, "batch_all_ids", lambda _root, _me: ([], [("ox", "dirty")]))
+    head = spike.must(landing.repo.root, "rev-parse", "HEAD")
+    rc, out, _seen = land_batch_in_process(
+        landing.repo, monkeypatch, capsys, "--batch-all", "--all", "--me", "feedface"
+    )
+    assert rc == 1
+    assert "found no finished lease" in out.err
+    assert spike.must(landing.repo.root, "rev-parse", "HEAD") == head
+
+
+def test_land_batch_refuses_when_one_lease_is_refused_and_lands_nothing(
+    landing, monkeypatch, capsys
+):
+    head = spike.must(landing.repo.root, "rev-parse", "HEAD")
+    rc, out, _seen = land_batch_in_process(
+        landing.repo, monkeypatch, capsys, "--batch", LAND_ID, "nosuch", "--all", "--me", "feedface"
+    )
+    assert rc == 1
+    assert "no lease record nosuch" in out.err
+    assert spike.must(landing.repo.root, "rev-parse", "HEAD") == head
+    assert landing.tree.is_dir()
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("--batch", "a", "b", "--all"),
+        ("--batch", "a", "b", "--me", "feedface"),
+        ("--batch", "--all", "--me", "feedface"),
+        ("--batch", "a", "a", "--all", "--me", "feedface"),
+        ("--batch", "a", "--batch-all", "--all", "--me", "feedface"),
+        ("--batch-all", "a", "--all", "--me", "feedface"),
+        ("--batch", "a", "b", "--all", "--run", "--me", "feedface"),
+        ("--batch", "a", "b", "--all", "--all", "--me", "feedface"),
+    ],
+)
+def test_land_batch_argument_refusals(args, capsys, monkeypatch):
+    monkeypatch.setattr(lease, "_cmd_batch", lambda *_a: pytest.fail("refused args must not run"))
+    assert lease.cmd_land(list(args)) == 1
+    assert capsys.readouterr().out == ""
+
+
+def test_land_batch_routes_ids_and_bench_tags(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        lease, "_cmd_batch", lambda ids, me, bench: seen.append((ids, me, bench)) or 0
+    )
+    args = ["--batch", "a", "b", "--all", "--me", "feedface", "--bench-unapplied", "0189_x"]
+    assert lease.cmd_land(args) == 0
+    assert lease.cmd_land(["--batch-all", "--all", "--me", "feedface"]) == 0
+    assert seen == [(["a", "b"], "feedface", ["0189_x"]), (None, "feedface", [])]
+
+
+def test_control_land_one_id_all_does_not_route_to_the_batch(monkeypatch):
+    monkeypatch.setattr(
+        lease, "_cmd_batch", lambda *_a: pytest.fail("a single land is not a batch")
+    )
+    monkeypatch.setattr(lease, "_cmd_all", lambda _lease_id, _me, _bench: 7)
+    assert lease.cmd_land(["ld", "--all", "--me", "feedface"]) == 7
+
+
+def test_land_help_names_the_batch():
+    assert "--batch <id> <id>... --all --me <prefix>" in lease.LAND_HELP
+    assert "--batch-all --all --me <prefix>" in lease.LAND_HELP
+
+
 def test_land_unknown_lease_and_bad_arguments_exit_1(landing):
     repo = landing.repo
     for args in ((), ("a", "b"), ("--x",), ("missing",)):
