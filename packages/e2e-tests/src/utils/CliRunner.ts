@@ -193,6 +193,8 @@ export class CliRunner {
       });
       child.on('error', (err) => resolve({ code: 1, stdout, stderr: `${stderr}${err.message}` }));
       child.on('close', (code) => resolve({ code: code ?? 1, stdout, stderr }));
+      // A child that exits before reading its stdin (a bad machine name) breaks the pipe: EPIPE lands here, and the 'close' above carries the exit code.
+      child.stdin.on('error', () => {});
       child.stdin.end(input);
     });
   }

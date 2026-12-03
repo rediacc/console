@@ -193,9 +193,11 @@ export async function poll(fn: () => Promise<boolean>, timeoutMs = 240_000, step
 }
 
 /**
- * The largest gap in seconds between consecutive timestamps (one per line) of a readyz log; 0 for fewer than two.
+ * The largest gap in seconds between consecutive timestamps (one per line) of a readyz log; 0 for fewer than two
+ * stamps, the window's bounds counting as stamps.
  * With `window`, its start and end bound the samples (review 86ea3e64.3): an outage that began before the first
- * sample or ran past the last one counts up to the window's edge, where without it the gap was invisible.
+ * sample or ran past the last one counts up to the window's edge, where without it the gap was invisible. With no
+ * samples at all, both bounds give end minus start.
  */
 export function maxGapSeconds(log: string, window?: { start?: number; end?: number }): number {
   const stamps = log

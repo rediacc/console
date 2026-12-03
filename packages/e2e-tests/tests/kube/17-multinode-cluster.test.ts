@@ -250,13 +250,17 @@ test.describe
       let path = '';
       const seen = await poll(
         async () => {
-          // A pause process that exits between pgrep and cat made xargs exit 123 and rejected a sample whose other paths were read (review 4ead0faa.3); the sample is judged by the paths it holds. No `$`: see sh.
+          // A pause process that exits between pgrep and cat made xargs exit 123 and rejected a sample whose other paths were read (review 4ead0faa.3), so the exit code is not judged; stderr is merged in and the sample is judged by what it holds. A vanished pid reads `No such file or directory` and is dropped; any other cat failure (an unreadable /proc/<pid>/cgroup) refuses the sample, so a subset of paths cannot satisfy the assertion. No `$`: see sh.
           const res = await sh(
             runner,
-            'pgrep -x pause | xargs -r -I{} cat /proc/{}/cgroup 2>/dev/null; true'
+            'pgrep -x pause | xargs -r -I{} cat /proc/{}/cgroup 2>&1; true'
           );
-          path = res.stdout.trim();
-          return res.code === 0 && path.length > 0;
+          const sampled = res.stdout.split('\n').filter((l) => l.length > 0);
+          const failed = sampled.filter(
+            (l) => l.startsWith('cat: ') && !l.endsWith('No such file or directory')
+          );
+          path = sampled.filter((l) => !l.startsWith('cat: ')).join('\n');
+          return failed.length === 0 && path.length > 0;
         },
         120_000,
         5_000
