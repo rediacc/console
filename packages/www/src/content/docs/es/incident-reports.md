@@ -1,44 +1,37 @@
 ---
-title: "Informes de incidentes: por fases, firmados y verificables"
-description: "Genere la alerta temprana, la notificación y el informe final de un incidente en un repositorio de cliente como JSON, STIX 2.1 o PDF. Cada informe va firmado con Ed25519, incluye un enlace de verificación con QR y asigna sus campos a NIS2, al formato 2025/302 y al art. 33.3 del RGPD."
-category: "Guides"
+title: "Informes de incidentes: por etapas, firmados y verificables"
+description: "Genera el aviso temprano, la notificación y el informe final de un incidente en JSON, STIX 2.1 o PDF, firmados y verificables, con los campos asignados a NIS2 y al RGPD."
+category: Guides
 tags:
   - security
   - compliance
 subcategory: data-protection
 order: 11
 language: es
-sourceHash: "d7f6e084c5c1d0d9"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "c9d9d4f7c97a69a6"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Informes de incidentes
 
-Un incidente declarado ([respuesta a incidentes](/es/docs/incident-response)) genera tres informes por fases que el cliente presenta ante un regulador. Rediacc genera los documentos a partir de la evidencia. Si un incidente es significativo o notificable sigue siendo un juicio del cliente, y todos los informes lo dicen.
+Un incidente declarado ([Respuesta a incidentes](/es/docs/incident-response)) produce tres informes por etapas para presentar ante un regulador. Rediacc genera los documentos a partir de las pruebas. Decidir si un incidente es significativo o notificable sigue siendo criterio del cliente, y cada informe lo dice. Rediacc no presenta nada en nombre del cliente.
 
-## Fases
+## Etapas
 
-Cada fase añade las secciones que se indican abajo y conserva las de la fase anterior, así que una sección que ninguna fase pide se omite en lugar de quedar en blanco.
+Cada etapa conserva las secciones de la anterior.
 
-| Fase | Plazo | Añade |
+| Etapa | Plazo | Añade |
 |---|---|---|
-| Alerta temprana | 24 horas después del conocimiento | Cabecera, línea de tiempo, indicadores de compromiso, impacto malicioso sospechado y transfronterizo |
-| Notificación | 72 horas después del conocimiento | Evaluación inicial, impacto en los datos (categorías, cifras aproximadas, Estados miembros) y técnicas ATT&CK |
+| Aviso temprano | 24 horas tras tener conocimiento | Cabecera, línea de tiempo, indicadores de compromiso, sospecha de acción maliciosa e impacto transfronterizo |
+| Notificación | 72 horas tras tener conocimiento | Evaluación inicial, impacto en los datos y técnicas ATT&CK |
 | Final | Un mes natural después de la notificación | Causa raíz y medidas de mitigación |
 
-El informe final sigue a una notificación, así que la notificación se genera primero.
+El informe final sigue a una notificación, así que genera primero la notificación. Cada hecho indica cómo se conoce: observado en las pruebas, introducido por el cliente o inferido. Un hecho inferido lleva una confianza y un motivo. La evaluación, las categorías de datos, los Estados miembros, la causa sospechada, las acciones adoptadas, el punto de contacto y las técnicas se introducen en la página del incidente antes de generar.
 
-Cada hecho de un informe indica cómo se conoce: observado en la evidencia, introducido por el cliente o inferido. Un hecho inferido lleva una confianza y el motivo del detector. La evaluación, las categorías de datos, los Estados miembros, la causa sospechada, las acciones realizadas, el punto de contacto y las técnicas son datos que el cliente introduce en la página del incidente antes de generar.
+## Generar un informe
 
-## Formatos
-
-| Formato | Uso |
-|---|---|
-| JSON | La forma canónica y verificable |
-| STIX 2.1 | Un paquete de indicadores para herramientas de inteligencia de amenazas |
-| PDF | Un documento legible con Noto Sans incrustada (latino, cirílico y turco) o Noto Sans Arabic; los informes en japonés, coreano y chino se rechazan hasta que se fijen sus fuentes. Lleva el aviso legal, un código QR y el hash del informe en el pie de cada página |
-
-Desde la página del incidente, cada fase tiene un botón de descarga por formato. Desde la línea de comandos:
+1. Abre la página del incidente y rellena los datos del cliente para la etapa.
+2. Descarga la etapa en el formato necesario, o ejecuta:
 
 ```bash
 rdc incident export <id> --stage early-warning
@@ -46,42 +39,41 @@ rdc incident export <id> --stage notification --format stix
 rdc incident export <id> --stage final --format pdf --out ./reports
 ```
 
-El formato predeterminado es JSON. `--format` solo se aplica con `--stage`. El archivo se escribe con su identificador de informe.
+`--format` solo se aplica con `--stage` y por defecto es `json`. El archivo se nombra según el id del informe.
 
-## Firma y verificación
+| Formato | Uso |
+|---|---|
+| JSON | La forma canónica y verificable |
+| STIX 2.1 | Un paquete de indicadores para herramientas de inteligencia de amenazas |
+| PDF | Un documento legible con el aviso legal, un código QR y el hash del informe en cada pie de página |
 
-Cada informe se firma con una clave de informe Ed25519, y el identificador, la fase y el hash del informe constan en un registro público. La firma cubre el contenido canónico del informe, así que se detecta cualquier cambio posterior a la firma.
+Los informes PDF admiten texto latino, cirílico, turco y árabe. Los informes en japonés, coreano y chino se rechazan.
 
-Un informe se comprueba en tres lugares:
+## Verificar un informe
 
-- La página de verificación en `/account/verify/report/<id>`, que abre el código QR del PDF. La comprobación se ejecuta en el navegador contra la clave de informe publicada y no se sube nada. Un archivo JSON se comprueba por completo. Un PDF no se puede volver a hashear en el navegador, así que la página confirma que el PDF lleva el hash del informe y remite al archivo JSON para una comprobación completa.
-- La línea de comandos, para un informe JSON:
+Cada informe está firmado, de modo que cualquier cambio posterior a la firma se detecta. Hay tres comprobaciones:
 
-```bash
-rdc forensics verify --report ./reports/<report-id>.json
-```
+- **Página de verificación.** El código QR del PDF abre `/account/verify/report/<id>`. La comprobación se ejecuta en el navegador y no se sube nada. Un archivo JSON se comprueba por completo. Un PDF solo se puede cotejar con el hash de su informe, así que verifica el JSON del que procede.
+- **CLI.** Para un informe JSON:
 
-El comando termina con código 1 cuando el contenido o la firma no coinciden. Un PDF se verifica mediante el informe JSON a partir del cual se creó.
+  ```bash
+  rdc forensics verify --report ./reports/<report-id>.json
+  ```
 
-- El sello de evidencia dentro del informe, que registra el resultado de Verify evidence para la ventana: quién verificó, con qué versión y cuándo.
+  El comando termina con `1` cuando el contenido o la firma no coinciden.
+- **Sello de pruebas.** Dentro de cada informe, el resultado de **Verify evidence** para la ventana.
 
-## Correspondencia de campos
+## Mapa de campos
 
-Cada campo del informe se asigna a los regímenes bajo los que el cliente notifica, de modo que el contenido se pueda trasladar sin volver a escribirlo. La correspondencia abarca tres regímenes: NIS2 art. 23.4, el formato de notificación de incidentes del Reglamento de Ejecución (UE) 2025/302 y el art. 33.3 del RGPD. Ejemplos:
-
-| Campo del informe | NIS2 | RGPD |
-|---|---|---|
-| Momento del conocimiento | Art. 23(4)(a) | Art. 33(1) |
-| Cronología | Art. 23(4)(d) | Art. 33(3)(a) |
-| Punto de contacto | Art. 23(4) | Art. 33(3)(b) |
-
-Un campo sin equivalente en un régimen explica por qué, en lugar de omitirse. La notificación del art. 33.3 del RGPD no tiene número de referencia ni hora de cierre, por ejemplo.
+Los campos del informe se asignan al art. 23(4) de NIS2, al formato de notificación del Reglamento de Ejecución (UE) 2025/302 y al art. 33(3) del RGPD, de modo que el contenido pasa de un régimen a otro sin volver a escribirlo. Por ejemplo, el momento de tener conocimiento se asigna al art. 23(4)(a) de NIS2 y al art. 33(1) del RGPD, y la cronología al art. 23(4)(d) y al art. 33(3)(a). Un campo sin equivalente en un régimen explica por qué.
 
 ## Lo que un informe no afirma
 
-En cada fase se imprimen dos declaraciones:
+- Los registros de flujos prueban el volumen y el destino, no el contenido.
+- Decidir si el incidente es significativo o notificable es criterio del cliente.
 
-- Los registros de flujo prueban volumen y destino, no contenido.
-- Si el incidente es significativo o notificable es un juicio del cliente.
+## Relacionado
 
-Rediacc no presenta nada ante un regulador en nombre del cliente.
+- [Respuesta a incidentes](/es/docs/incident-response)
+- [Análisis forense](/es/docs/forensics)
+- [Respuesta a incidentes de seguridad](/es/docs/security-incident-response)

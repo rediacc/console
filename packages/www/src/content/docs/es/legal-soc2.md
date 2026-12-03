@@ -1,56 +1,61 @@
 ---
-title: "Cumplimiento de SOC 2"
-description: "Aquí está el punto sobre SOC 2: los auditores quieren evidencia de que tus controles funcionan. Rediacc te proporciona los registros, el rastro de gestión de cambios y todo lo demás que van a pedir."
-category: "Legal"
+title: Cumplimiento de SOC 2
+description: "Cómo el registro de auditoría, el flujo de cambios y los controles de acceso de Rediacc apoyan las pruebas de los Trust Services Criteria de SOC 2."
+category: Legal
 tags:
   - compliance
 subcategory: frameworks
 order: 2
 language: es
-sourceHash: "818d033cbf35daab"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "5a323eb500273464"
+sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
 ---
 
-Sé qué es SOC 2 porque he asistido a reuniones de auditoría. Los auditores utilizan el marco de la AICPA para verificar que tus controles realmente funcionan, no solo si dices que funcionan. Cinco Criterios de Servicio de Confianza: seguridad, disponibilidad, integridad del procesamiento, confidencialidad y privacidad.
+SOC 2 es un marco de atestación del AICPA. Un auditor comprueba si los controles de una organización funcionan frente a cinco Trust Services Criteria: seguridad, disponibilidad, integridad del procesamiento, confidencialidad y privacidad. Referencia: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
 
-Referencia: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
+Rediacc no tiene un informe SOC 2 para las herramientas autoalojadas y no puede hacer que una organización cumpla. Aporta controles técnicos y pruebas que un auditor puede muestrear.
 
-## Mapeo de Criterios de Servicio de Confianza
+## Correspondencia con los criterios
 
-| Principio de confianza | Criterio | Capacidad de Rediacc |
-|-----------------------|----------|---------------------|
-| **Seguridad** (CC6) | Controles de acceso lógico, cifrado | Cifrado LUKS2 AES-256 en reposo. Credenciales almacenadas solo en la configuración local del operador (`~/.config/rediacc/`), nunca en el servidor. Acceso basado en clave SSH. Docker daemons aislados por repositorio. |
-| **Disponibilidad** (A1) | Recuperación y resiliencia del sistema | `rdc repo push/pull` con copias cifradas fuera del sitio a SSH, S3, B2, Azure o GDrive. Snapshots CoW para rollback instantáneo. Actualizaciones basadas en fork para cambios sin tiempo de inactividad. |
-| **Integridad del procesamiento** (PI1) | Procesamiento preciso y completo | Los hooks de ciclo de vida determinísticos del Rediaccfile (`up`/`down`) aseguran despliegues consistentes. `rdc repo admin validate` verifica la integridad del repositorio y la salud del respaldo después de apagados inesperados u operaciones de respaldo. |
-| **Confidencialidad** (C1) | Protección de datos contra acceso no autorizado | Cifrado por repositorio con credenciales LUKS únicas. Aislamiento de red vía iptables, Docker daemons separados y subredes de IP loopback. Los contenedores de diferentes repositorios no pueden verse entre sí. El almacén de configuración de conocimiento cero cifra las configuraciones del lado del cliente antes de subirlas. El servidor solo almacena blobs opacos que no puede descifrar. |
-| **Privacidad** (P1-P8) | Manejo de datos personales | Autoalojado: sin salida de datos durante las operaciones. Registro de auditoría de todos los accesos a datos. Gestión de claves de cifrado bajo control del cliente. Las claves del almacén de configuración permanecen con los miembros: el servidor nunca posee la clave de la organización y no puede descifrar las configuraciones. |
+| Criterio | Capacidad de Rediacc |
+|----------|--------------------|
+| Seguridad (CC6) | Cifrado en reposo con LUKS2, acceso a las máquinas con claves SSH, un daemon de Docker y una red por repositorio. Las credenciales permanecen en la configuración local del operador. |
+| Disponibilidad (A1) | Copias de seguridad cifradas con `rdc repo push` y `rdc repo pull`, y forks para revertir. Consulta [Destinos de copia de seguridad](/es/docs/backup-destinations). |
+| Integridad del procesamiento (PI1) | Los hooks `up` y `down` del Rediaccfile hacen repetibles los despliegues. `rdc repo admin validate` comprueba la integridad del repositorio. |
+| Confidencialidad (C1) | Cifrado y aislamiento por repositorio. El almacén de configuración se cifra en el cliente, y el servidor guarda solo texto cifrado. |
+| Privacidad (P1-P8) | Los datos de los repositorios permanecen en las máquinas del cliente. Las credenciales de cifrado permanecen en manos del cliente. |
 
-## Rastro de auditoría
+## Pista de auditoría
 
-Así que Rediacc registra más de 70 tipos de eventos diferentes. Acciones de usuario, cambios del sistema, actualizaciones de configuración, modificaciones de control de acceso, eventos de seguridad, operaciones de fork, rastros de auditoría. Sé que suena como mucho, pero a los auditores realmente les importa ver esto.
+El registro de auditoría anota:
 
-- **Autenticación**: inicio de sesión, cierre de sesión, cambios de contraseña, habilitación/deshabilitación de 2FA, revocación de sesiones
-- **Autorización**: creación/revocación de tokens API, cambios de roles, membresía de equipos
-- **Configuración**: push/pull del almacén de configuración, gestión de miembros, fallos de acceso (discrepancia de IP, denegación de SDK)
-- **Licencias**: emisión de licencias de repositorio, seguimiento de ranuras de máquina, cambios de suscripción
-- **Operaciones de máquina**: crear/iniciar/detener/eliminar repositorio, fork, push/pull de respaldo, sincronización de archivos, sesiones de terminal
+- **Autenticación.** Inicio y cierre de sesión, cambios de contraseña, cambios de la verificación en dos pasos y revocación de sesiones.
+- **Autorización.** Creación y revocación de tokens de API, cambios de rol y pertenencia a equipos.
+- **Configuración.** Push y pull del almacén de configuración, gestión de miembros y fallos de acceso.
+- **Licencias.** Emisión de licencias y cambios de suscripción.
+- **Operaciones de máquinas.** Creación, inicio, parada y eliminación de repositorios, forks, push y pull de copias de seguridad, sincronización de archivos y sesiones de terminal.
 
-Dos formas de obtener estos registros. Panel de administración con filtrado por usuario, equipo y fecha. Página de actividad del portal para administradores de organizaciones, filtrado por tipo y fecha, con exportación JSON que puedes canalizar hacia tus propias herramientas. Las operaciones de máquina también se registran en tus registros del sistema, así que tienes defensa en profundidad.
+Los administradores de la organización filtran por tipo y fecha en la página de actividad del portal y exportan JSON para sus propias herramientas. Consulta [Seguridad de la cuenta](/es/docs/account-security).
 
 ## Gestión de cambios
 
-Los forks hacen que la gestión de cambios sea auditable: cada fork es una copia del estado en vivo contra la que puedes probar, revisar, y luego promover o descartar, con cada paso con marca de tiempo asignada a un actor.
+Un fork ofrece una vía de cambio revisable a partir del estado de producción.
 
-1. Hacer fork de un repositorio de producción (`rdc repo fork`)
-2. Aplicar y probar cambios en el fork
-3. Validar el fork de forma independiente
-4. Promover el fork a producción (`rdc repo promote`)
+1. Haz un fork del repositorio de producción con `rdc repo fork`.
+2. Aplica y prueba el cambio en el fork.
+3. Promociona el fork con `rdc repo promote`.
 
-Cada paso: registrado. Con marca de tiempo. Vinculado a una persona. Sin 'no sé quién cambió eso'.
+Las operaciones de máquinas se anotan en el registro de auditoría con una marca de tiempo y la identidad que las ejecutó. Los pasos de aprobación y revisión son el proceso propio de la organización, ya que el registro muestra lo que se hizo y no si se aprobó.
 
 ## Control de acceso
 
-- **Acceso a máquinas**: Solo autenticación con clave SSH. Sin SSH basado en contraseña.
-- **Tokens API**: Permisos con alcance definido, vinculación IP opcional, revocación automática al remover del equipo.
-- **Aislamiento de repositorios**: Cada repositorio tiene su propio socket de Docker daemon. El acceso a un repositorio no otorga acceso a otro en la misma máquina.
-- **Tokens del almacén de configuración**: Tokens rotativos de un solo uso con vinculación a la IP en el primer uso, caducidad a los 7 días y una ventana de gracia de 3 solicitudes para la concurrencia. El acceso de los miembros se gestiona mediante intercambio de claves X25519 con revocación inmediata.
+- **Máquinas.** Autenticación con claves SSH.
+- **Tokens de API.** Permisos con ámbito y vinculación a IP opcional. Los tokens se revocan cuando un miembro deja el equipo.
+- **Repositorios.** El acceso a un repositorio no concede acceso a otro de la misma máquina.
+- **Almacén de configuración.** Tokens rotatorios y revocación inmediata de miembros. Consulta [Almacenamiento de configuración](/es/docs/config-storage).
+
+## Relacionado
+
+- [Resumen de cumplimiento](/es/docs/legal-overview)
+- [Modelo de seguridad](/es/docs/security-model)
+- [Repositorios](/es/docs/repositories)
