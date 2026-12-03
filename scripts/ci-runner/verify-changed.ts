@@ -142,6 +142,16 @@ function submoduleChanges(root: string, from: string, sub: string): string[] {
   return [...out].map((f) => `${sub}/${f}`);
 }
 
+/** Whether a directory entry named FILE exists, a dangling symlink included. */
+function isLink(file: string): boolean {
+  try {
+    fs.lstatSync(file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The commit a lease was cut at, from its record (`<common>/rediacc-worktrees/<id>.json`, `base["."]`), or '' when the lease has no record.
  * The main checkout's HEAD is no base: once it is rebased or reset it shares only an old ancestor with the lease, and every file changed since then reads as the lease's own change.
@@ -149,12 +159,13 @@ function submoduleChanges(root: string, from: string, sub: string): string[] {
  */
 export function leaseBase(common: string, root: string): string {
   const file = path.join(common, 'rediacc-worktrees', `${path.basename(root)}.json`);
-  if (!fs.existsSync(file)) return '';
   let base: unknown;
   try {
     const record = JSON.parse(fs.readFileSync(file, 'utf8')) as { base?: Record<string, unknown> };
     base = record.base?.['.'];
   } catch (err) {
+    // Only a name that is truly absent is "no record"; a dangling symlink or an unsearchable directory is an unreadable one (review fdafb2f5.1).
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT' && !isLink(file)) return '';
     throw new Error(`lease record ${file} cannot be read: ${(err as Error).message}`);
   }
   if (typeof base !== 'string' || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(base)) {

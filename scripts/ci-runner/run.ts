@@ -2932,6 +2932,30 @@ async function selftest(): Promise<number> {
       'a lease with a record anchors on the base it was cut at, not on the merge-base with a main checkout that may have moved to another line'
     );
     {
+      // The production wiring: a record under <main>/.git/rediacc-worktrees/<basename of the lease>.json is found through leaseRecordBase (review 8bca594a.1).
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lease-anchor-'));
+      try {
+        const records = path.join(tmp, 'main', '.git', 'rediacc-worktrees');
+        fs.mkdirSync(records, { recursive: true });
+        const cut = 'c'.repeat(40);
+        fs.writeFileSync(
+          path.join(records, 'agent-x.json'),
+          JSON.stringify({ id: 'agent-x', base: { '.': cut } })
+        );
+        const leaseDir = path.join(tmp, 'leases', 'agent-x');
+        require_(
+          leaseAnchor('/m', fake, () => leaseRecordBase(path.join(tmp, 'main'), leaseDir)) === cut,
+          'the production recorded-base wiring reads <main>/.git/rediacc-worktrees/<lease>.json'
+        );
+        require_(
+          leaseRecordBase(path.join(tmp, 'main'), path.join(tmp, 'leases', 'other')) === '',
+          'a lease with no record under the main checkout reads no base'
+        );
+      } finally {
+        fs.rmSync(tmp, { recursive: true, force: true });
+      }
+    }
+    {
       let threw = false;
       try {
         leaseAnchor('/m', fake, () => {
@@ -7187,6 +7211,11 @@ function leaseAnchor(
   return base === undefined || base === '' ? undefined : base;
 }
 
+/** The base `root`'s lease record names, read from the main checkout's git dir (`<main>/.git/rediacc-worktrees/<id>.json`); '' with no record, a throw for a corrupt one. The production wiring of `leaseAnchor`'s `recorded` parameter, a function of its own so the selftest drives the real path and argument order (review 8bca594a.1). */
+function leaseRecordBase(main: string, root: string): string {
+  return recordedLeaseBase(path.join(main, '.git'), root);
+}
+
 /** The receipt a lease narrows against, standing in for the copied main receipt: the anchor as head, nothing failed. The copied receipt's fails belong to other work, and re-running them cost about 146 s a run (PLAN-drain-throughput DT7). Pure, so the selftest pins that the lease branch never reads a receipt. */
 function leaseReceipt(leaseBase: string): Partial<Receipt> {
   return { head: leaseBase, failed: [], findings: {} };
@@ -7338,9 +7367,7 @@ function narrowPlan(
   const leaseBase =
     leaseMain === undefined
       ? undefined
-      : leaseAnchor(leaseMain, gitTry, () =>
-          recordedLeaseBase(path.join(leaseMain, '.git'), REPO_ROOT)
-        );
+      : leaseAnchor(leaseMain, gitTry, () => leaseRecordBase(leaseMain, REPO_ROOT));
   const dest = receiptPathFor(opts);
   const receipt = narrowReceipt(leaseBase, () => fs.readFileSync(dest, 'utf8'));
   if (receipt === undefined)

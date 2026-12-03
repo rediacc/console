@@ -185,25 +185,41 @@ try {
     JSON.stringify(changedFiles(undefined, lease)) === JSON.stringify(['mine.txt'])
   );
   // Reviews e609e670.2 and 55313fc8.1: a record that exists but is corrupt, or names no commit, stops the run instead of falling back to the merge-base.
-  const throws = (fn: () => unknown): boolean => {
+  // `pattern` scopes the throw to the lease-record error, so an unrelated failure (a git error) does not pass (review fdafb2f5.2, fdafb2f5.3).
+  const throws = (fn: () => unknown, pattern: RegExp): boolean => {
     try {
       fn();
       return false;
-    } catch {
-      return true;
+    } catch (err) {
+      return pattern.test((err as Error).message);
     }
   };
   const record = path.join(records, 'agent-leasetest.json');
   fs.writeFileSync(record, '{not json');
   check(
     'a corrupt lease record throws, never falls back to the merge-base',
-    throws(() => changedFiles(undefined, lease))
+    throws(
+      () => changedFiles(undefined, lease),
+      /lease record .*agent-leasetest\.json cannot be read/
+    )
   );
   fs.writeFileSync(record, JSON.stringify({ id: 'agent-leasetest', base: { '.': 'not-a-sha' } }));
   check(
     'a lease record whose base is no object name throws',
-    throws(() => changedFiles(undefined, lease))
+    throws(
+      () => changedFiles(undefined, lease),
+      /lease record .*agent-leasetest\.json holds no base commit/
+    )
   );
+  // A dangling symlink is a record that cannot be read, not an absent one (review fdafb2f5.1).
+  fs.rmSync(record);
+  fs.symlinkSync(path.join(tmp, 'nowhere.json'), record);
+  check(
+    'a dangling-symlink lease record throws, never reads as absent',
+    throws(() => leaseBase(path.join(parent, '.git'), lease), /cannot be read/)
+  );
+  fs.rmSync(record);
+  check('an absent lease record reads no base', leaseBase(path.join(parent, '.git'), lease) === '');
   const sha256 = 'a'.repeat(64);
   fs.writeFileSync(record, JSON.stringify({ id: 'agent-leasetest', base: { '.': sha256 } }));
   check('a SHA-256 object name is a base', leaseBase(path.join(parent, '.git'), lease) === sha256);
