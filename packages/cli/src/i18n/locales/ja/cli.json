@@ -3730,7 +3730,9 @@
         "verifying": "新しいキーで設定を復号できるか検証中...",
         "warning": "これは組織全体の設定を暗号化しているキーをローテーションする。他のすべてのデバイスは、その後再リンクが必要になる"
       },
-      "conflictRetryExhausted": "設定 \"{{config}}\" は3回試行しても他のデバイスとの競合が解消されません。コマンドを再実行してください。",
+      "conflictRetryExhausted": "設定 \"{{config}}\" は3回試行しても他のデバイスとの競合が解消されません。`{{cmd}}` を実行してから再試行してください。",
+      "conflictRetryExhaustedHead": "設定 \"{{config}}\" は3回試行しても競合が解消されません。サーバーはv{{version}}です（{{author}}が{{age}}前に更新）。`{{cmd}}` を実行してから再試行してください。",
+      "unknownAuthor": "別のデバイス",
       "mergeKeptLocal": "設定 {{config}}: {{pointer}} は v{{version}} でも変更されていましたが、このコマンドの値を残しました",
       "preconditionFailed": "構成「{{config}}」: {{paths}} を削除する変更をサーバーが拒否しました。保存済みの値を確認したことを、このデバイスが証明できなかったためです。「{{cmd}}」で更新してから、コマンドを再実行してください。",
       "secretStore": {

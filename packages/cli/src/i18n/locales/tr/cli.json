@@ -3730,7 +3730,9 @@
         "verifying": "Yeni anahtarın yapılandırmanın şifresini çözdüğü doğrulanıyor...",
         "warning": "Bu işlem, kuruluşun tüm yapılandırmasının şifrelendiği anahtarı döndürür. Diğer tüm cihazların ardından yeniden bağlanması gerekir."
       },
-      "conflictRetryExhausted": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ başka bir cihazla çakışıyor. Komutu yeniden çalıştırın.",
+      "conflictRetryExhausted": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ başka bir cihazla çakışıyor. `{{cmd}}` komutunu çalıştırıp yeniden deneyin.",
+      "conflictRetryExhaustedHead": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ çakışıyor: sunucu v{{version}} sürümünde ({{author}} tarafından, {{age}} önce). `{{cmd}}` komutunu çalıştırıp yeniden deneyin.",
+      "unknownAuthor": "başka bir cihaz",
       "mergeKeptLocal": "{{config}} yapılandırması: {{pointer}} v{{version}} sürümünde de değişmişti; bu komutun değeri korundu",
       "preconditionFailed": "\"{{config}}\" yapılandırması: sunucu {{paths}} öğesini kaldıran bir değişikliği reddetti, çünkü bu cihaz kayıtlı değerleri gördüğünü kanıtlayamadı. \"{{cmd}}\" ile yenileyip komutu tekrar çalıştırın.",
       "secretStore": {

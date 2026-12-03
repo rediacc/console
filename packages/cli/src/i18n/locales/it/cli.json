@@ -3730,7 +3730,9 @@
         "verifying": "Verifica che la nuova chiave decifri la configurazione in corso...",
         "warning": "Questa operazione ruota la chiave con cui è cifrata l'intera configurazione dell'organizzazione. Tutti gli altri dispositivi dovranno ricollegarsi in seguito."
       },
-      "conflictRetryExhausted": "La configurazione \"{{config}}\" è ancora in conflitto con un altro dispositivo dopo 3 tentativi. Esegui di nuovo il comando.",
+      "conflictRetryExhausted": "La configurazione \"{{config}}\" è ancora in conflitto con un altro dispositivo dopo 3 tentativi. Esegui `{{cmd}}` e riprova.",
+      "conflictRetryExhaustedHead": "La configurazione \"{{config}}\" è ancora in conflitto dopo 3 tentativi: il server è alla v{{version}} (da {{author}}, {{age}} fa). Esegui `{{cmd}}` e riprova.",
+      "unknownAuthor": "un altro dispositivo",
       "mergeKeptLocal": "configurazione {{config}}: anche {{pointer}} è stato modificato in v{{version}}; è stato mantenuto il valore di questo comando",
       "preconditionFailed": "Configurazione \"{{config}}\": il server ha rifiutato una modifica che rimuove {{paths}}, perché questo dispositivo non ha potuto dimostrare di aver visto i valori salvati. Aggiorna con \"{{cmd}}\" ed esegui di nuovo il comando.",
       "secretStore": {

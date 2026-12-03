@@ -3730,7 +3730,9 @@
         "verifying": "Vérification que la nouvelle clé déchiffre la configuration...",
         "warning": "Cela fait tourner la clé sous laquelle toute la configuration de l'organisation est chiffrée. Tous les autres appareils devront se relier ensuite."
       },
-      "conflictRetryExhausted": "La configuration \"{{config}}\" est toujours en conflit avec un autre appareil après 3 tentatives. Relancez la commande.",
+      "conflictRetryExhausted": "La configuration \"{{config}}\" est toujours en conflit avec un autre appareil après 3 tentatives. Exécutez `{{cmd}}` puis réessayez.",
+      "conflictRetryExhaustedHead": "La configuration \"{{config}}\" est toujours en conflit après 3 tentatives : le serveur est à la v{{version}} (par {{author}}, il y a {{age}}). Exécutez `{{cmd}}` puis réessayez.",
+      "unknownAuthor": "un autre appareil",
       "mergeKeptLocal": "configuration {{config}} : {{pointer}} a aussi été modifié dans v{{version}} ; la valeur de cette commande a été conservée",
       "preconditionFailed": "Configuration « {{config}} » : le serveur a refusé une modification qui supprime {{paths}}, car cet appareil n'a pas pu prouver qu'il avait vu les valeurs enregistrées. Actualisez avec « {{cmd}} » puis relancez la commande.",
       "secretStore": {

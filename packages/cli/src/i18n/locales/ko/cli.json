@@ -3730,7 +3730,9 @@
         "verifying": "새 키로 설정을 복호화할 수 있는지 검증하는 중...",
         "warning": "이 작업은 조직 전체 설정을 암호화하는 키를 교체합니다. 이후 다른 모든 기기는 다시 연결해야 합니다"
       },
-      "conflictRetryExhausted": "설정 \"{{config}}\"이(가) 3번 시도 후에도 다른 기기와 계속 충돌합니다. 명령을 다시 실행하세요.",
+      "conflictRetryExhausted": "설정 \"{{config}}\"이(가) 3번 시도한 뒤에도 다른 기기와 계속 충돌합니다. `{{cmd}}`을(를) 실행한 뒤 다시 시도하세요.",
+      "conflictRetryExhaustedHead": "설정 \"{{config}}\"이(가) 3번 시도한 뒤에도 계속 충돌합니다. 서버는 v{{version}}입니다({{author}}, {{age}} 전). `{{cmd}}`을(를) 실행한 뒤 다시 시도하세요.",
+      "unknownAuthor": "다른 기기",
       "mergeKeptLocal": "설정 {{config}}: {{pointer}}이(가) v{{version}}에서도 변경되었지만, 이 명령의 값을 유지했습니다",
       "preconditionFailed": "구성 \"{{config}}\": 이 기기가 저장된 값을 확인했다는 것을 증명하지 못해, 서버가 {{paths}}을(를) 제거하는 변경을 거부했습니다. \"{{cmd}}\"로 새로 고친 뒤 명령을 다시 실행하세요.",
       "secretStore": {

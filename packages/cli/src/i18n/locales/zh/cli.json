@@ -3730,7 +3730,9 @@
         "verifying": "正在验证新密钥能否解密配置...",
         "warning": "此操作会轮换整个组织配置所使用的加密密钥。之后所有其他设备都必须重新关联。"
       },
-      "conflictRetryExhausted": "配置 \"{{config}}\" 在 3 次尝试后仍与另一台设备冲突。请重新运行该命令。",
+      "conflictRetryExhausted": "配置 \"{{config}}\" 在 3 次尝试后仍与另一台设备冲突。请运行 `{{cmd}}` 后重试。",
+      "conflictRetryExhaustedHead": "配置 \"{{config}}\" 在 3 次尝试后仍有冲突：服务器版本为 v{{version}}（由 {{author}} 于 {{age}}前更新）。请运行 `{{cmd}}` 后重试。",
+      "unknownAuthor": "另一台设备",
       "mergeKeptLocal": "配置 {{config}}：{{pointer}} 在 v{{version}} 中也被修改过，已保留本命令的值",
       "preconditionFailed": "配置“{{config}}”：服务器拒绝了删除 {{paths}} 的更改，因为此设备无法证明它见过已存储的值。请用“{{cmd}}”刷新后重新运行该命令。",
       "secretStore": {

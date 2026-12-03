@@ -3730,7 +3730,9 @@
         "verifying": "Verificando que la nueva clave descifra la configuración...",
         "warning": "Esto rota la clave con la que se cifra toda la configuración de la organización. Todos los demás dispositivos deberán volver a vincularse después."
       },
-      "conflictRetryExhausted": "La configuración \"{{config}}\" sigue en conflicto con otro dispositivo tras 3 intentos. Vuelve a ejecutar el comando.",
+      "conflictRetryExhausted": "La configuración \"{{config}}\" sigue en conflicto con otro dispositivo tras 3 intentos. Ejecute `{{cmd}}` y vuelva a intentarlo.",
+      "conflictRetryExhaustedHead": "La configuración \"{{config}}\" sigue en conflicto tras 3 intentos: el servidor está en la v{{version}} (de {{author}}, hace {{age}}). Ejecute `{{cmd}}` y vuelva a intentarlo.",
+      "unknownAuthor": "otro dispositivo",
       "mergeKeptLocal": "configuración {{config}}: {{pointer}} también cambió en v{{version}}; se conservó el valor de este comando",
       "preconditionFailed": "Configuración \"{{config}}\": el servidor rechazó un cambio que elimina {{paths}}, porque este dispositivo no pudo demostrar que había visto los valores guardados. Actualiza con \"{{cmd}}\" y vuelve a ejecutar el comando.",
       "secretStore": {

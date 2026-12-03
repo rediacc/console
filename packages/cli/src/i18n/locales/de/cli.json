@@ -3730,7 +3730,9 @@
         "verifying": "Es wird überprüft, ob der neue Schlüssel die Konfiguration entschlüsselt...",
         "warning": "Dies rotiert den Schlüssel, mit dem die gesamte Organisationskonfiguration verschlüsselt ist. Alle anderen Geräte müssen sich danach erneut verknüpfen."
       },
-      "conflictRetryExhausted": "Konfiguration \"{{config}}\" steht nach 3 Versuchen weiterhin im Konflikt mit einem anderen Gerät. Führen Sie den Befehl erneut aus.",
+      "conflictRetryExhausted": "Konfiguration \"{{config}}\" steht nach 3 Versuchen weiterhin im Konflikt mit einem anderen Gerät. Führen Sie `{{cmd}}` aus und versuchen Sie es erneut.",
+      "conflictRetryExhaustedHead": "Konfiguration \"{{config}}\" steht auch nach 3 Versuchen im Konflikt: Der Server steht bei v{{version}} (von {{author}}, vor {{age}}). Führen Sie `{{cmd}}` aus und versuchen Sie es erneut.",
+      "unknownAuthor": "einem anderen Gerät",
       "mergeKeptLocal": "Konfiguration {{config}}: {{pointer}} wurde auch in v{{version}} geändert; der Wert dieses Befehls wurde beibehalten",
       "preconditionFailed": "Konfiguration „{{config}}“: Der Server hat eine Änderung abgelehnt, die {{paths}} entfernt, weil dieses Gerät nicht nachweisen konnte, dass es die gespeicherten Werte kannte. Aktualisieren Sie mit „{{cmd}}“ und führen Sie den Befehl erneut aus.",
       "secretStore": {

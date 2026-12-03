@@ -3730,7 +3730,9 @@
         "verifying": "Kontrollitakse, kas uus võti dekrüpteerib konfiguratsiooni...",
         "warning": "See roteerib võtme, millega kogu organisatsiooni konfiguratsioon on krüpteeritud. Iga teine seade peab pärast uuesti liituma."
       },
-      "conflictRetryExhausted": "Konfiguratsioon \"{{config}}\" on 3 katse järel endiselt konfliktis teise seadmega. Käivita käsk uuesti.",
+      "conflictRetryExhausted": "Konfiguratsioon \"{{config}}\" on 3 katse järel endiselt teise seadmega vastuolus. Käivitage `{{cmd}}` ja proovige uuesti.",
+      "conflictRetryExhaustedHead": "Konfiguratsioon \"{{config}}\" on 3 katse järel endiselt vastuolus: server on versioonil v{{version}} (autor: {{author}}, {{age}} tagasi). Käivitage `{{cmd}}` ja proovige uuesti.",
+      "unknownAuthor": "teine seade",
       "mergeKeptLocal": "konfiguratsioon {{config}}: {{pointer}} muutus ka versioonis v{{version}}; selle käsu väärtus jäi alles",
       "preconditionFailed": "Konfiguratsioon „{{config}}“: server lükkas tagasi muudatuse, mis eemaldab {{paths}}, sest see seade ei suutnud tõestada, et nägi salvestatud väärtusi. Värskendage käsuga „{{cmd}}“ ja käivitage käsk uuesti.",
       "secretStore": {
