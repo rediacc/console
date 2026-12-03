@@ -62,6 +62,7 @@ function fetchFor(w: World) {
     if (url.hostname.startsWith('email.')) return sesAnswer(w, init, () => ++n);
     if (url.hostname === 'app.example.test') return new Response('', { status: w.appStatus });
     if (url.hostname.startsWith('routine-')) return new Response('', { status: w.routineStatus });
+    if (url.pathname === '/account/api/v1/portal/me') return new Response('', { status: 401 });
     return new Response('{}', { status: 200 });
   });
 }

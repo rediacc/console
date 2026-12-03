@@ -11982,6 +11982,20 @@
     }
   },
   {
+    "id": "check:ci-health-coverage",
+    "run": "npm run check:ci-health-coverage",
+    "gate": true,
+    "leaves": [
+      ".ci/scripts/quality/check_health_coverage.py"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-static",
+      "step": "Health probe coverage"
+    }
+  },
+  {
     "id": "check:ci-commit-citations",
     "env": {
       "GITHUB_BASE_REF": "${{ github.base_ref }}"

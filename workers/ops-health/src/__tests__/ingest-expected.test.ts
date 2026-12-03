@@ -31,6 +31,7 @@ function mailer(mails: Mail[]) {
       });
       return Response.json({ MessageId: `msg-${mails.length}` });
     }
+    if (url.pathname === '/account/api/v1/portal/me') return new Response('', { status: 401 });
     return new Response('', { status: 200 });
   });
 }

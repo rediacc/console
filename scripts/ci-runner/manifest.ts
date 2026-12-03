@@ -11556,6 +11556,19 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // PLAN-account-api-health P1: every region and bench host in regions.json is probed on an account route behind the per-request service middleware (portal/me, 401 without a session), not only on /health and server-info that answer 200 while every other route answers 500 (the 2026-11-28 incident). Checked statically in ops-health's regionEndpoints (targets.ts) and in the D-smoke call of each verify script's region loop (verify_edge_endpoints.py, verify_stable_endpoints.py). A gap fails unless .ci/config/health-coverage-allowlist.json exempts it with a BLOCKER: reason; the list only shrinks (a stale entry reds, `--drain` removes only stale ones). An unreadable subject is CANNOT RUN.
+    id: 'check:ci-health-coverage',
+    run: 'npm run check:ci-health-coverage',
+    gate: true,
+    leaves: ['.ci/scripts/quality/check_health_coverage.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-static',
+      step: 'Health probe coverage',
+    },
+  },
+  {
     // Worklist #f7b8953f. A rebase-merge rewrites every commit of the branch, so a SHA a tracked file cites for one of the branch's own commits points at nothing once the PR lands; two such SHAs sat in tests and a plan inventory until a hand remap. Every commit SHA cited in tracked code, test and plan files must be a commit of origin/main (one only on the branch is printed as pending); today's dead citations are frozen shrink-only in .ci/config/commit-citations-baseline.json. In quality-branch because it needs the full commit graph and origin/<base>, which only this lane fetches.
     id: 'check:ci-commit-citations',
     env: {
