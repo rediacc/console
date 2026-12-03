@@ -166,3 +166,60 @@ def test_the_verdict_counts_probes() -> None:
         account_api_smoke.Outcome("portal-me", "/p", 401, 401, 1, True, ""),
     ]
     assert company_probe.verdict(ok) == ("green", "2 probes ok")
+
+
+class Mailer:
+    def __init__(self) -> None:
+        self.calls: list[tuple] = []
+
+    def __call__(self, *args: object, **_kw: object) -> dict:
+        self.calls.append(args)
+        return {"sent": True}
+
+
+def _smoke(world: FakeWorld, mailer: Mailer, *extra: str) -> int:
+    return company_probe.main(
+        [
+            "--release-smoke",
+            "--company",
+            "acme",
+            "--company-id",
+            ACME_ID,
+            "--region",
+            "eu",
+            "--attempts",
+            "1",
+            *extra,
+        ],
+        fetch=world.fetch,
+        sleep=lambda _s: None,
+        notify=mailer,
+    )
+
+
+def test_the_release_smoke_is_green_without_mail(capsys: pytest.CaptureFixture) -> None:
+    world, mailer = FakeWorld([]), Mailer()
+    assert _smoke(world, mailer) == 0
+    assert mailer.calls == []
+    assert "acme" not in capsys.readouterr().out
+
+
+def test_a_red_release_smoke_mails_once_masked_and_exits_1(capsys: pytest.CaptureFixture) -> None:
+    world = FakeWorld([], {_host("acme"): {"/account/api/v1/telemetry/config": 500}})
+    mailer = Mailer()
+    assert _smoke(world, mailer) == 1
+    assert len(mailer.calls) == 1
+    region, route, status, excerpt, rollback = mailer.calls[0]
+    assert (route, status, excerpt) == ("telemetry-config", 500, "")
+    assert "acme" not in repr(mailer.calls)
+    assert configs.company_key(ACME_ID) in region
+    assert "No automatic rollback" in rollback
+    out = capsys.readouterr()
+    assert "acme" not in out.out + out.err
+
+
+def test_a_release_smoke_without_its_company_is_a_bad_argument() -> None:
+    mailer = Mailer()
+    rc = company_probe.main(["--release-smoke"], notify=mailer)
+    assert rc == 2
+    assert mailer.calls == []

@@ -235,7 +235,9 @@ def test_company_steps_drop_account_secrets_and_name_the_company(tmp_path: pathl
     steps = r.kids.steps_of("c00000001")
     assert steps == [
         "record-before",
+        "preview-stage",
         "account-deploy",
+        "account-smoke",
         "proxy-deploy",
         "proxy-smoke",
         "executor-enable",
@@ -248,6 +250,48 @@ def test_company_steps_drop_account_secrets_and_name_the_company(tmp_path: pathl
     assert after[after.index("--sink") + 1] == "control"
     assert after[after.index("--ring") + 1] == "small"
     assert "r2" not in after
+
+
+def test_a_company_run_stages_a_preview_and_smokes_its_host_and_the_record_carries_both(
+    tmp_path: pathlib.Path,
+) -> None:
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    assert r.run() == 0
+    stage = next(a for c, s, a in r.kids.calls if s == "preview-stage")
+    assert stage[stage.index("rediacc_ci.deploy.release_preview") + 1] == "stage"
+    assert "--account-config" in stage
+    assert stage[stage.index("--sha") + 1] != "{preview_sha}"
+    smoke = next(a for c, s, a in r.kids.calls if s == "account-smoke")
+    assert "--release-smoke" in smoke
+    after = next(a for c, s, a in r.kids.calls if s == "record-after")
+    assert after[after.index("--preview-outcome") + 1] == "success"
+    assert after[after.index("--account-smoke-rc") + 1] == "0"
+
+
+def test_a_red_stage_runs_no_deploy_for_that_company(tmp_path: pathlib.Path) -> None:
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3)
+    r.kids.fail.add(("c00000001", "preview-stage"))
+    assert r.run() == 1
+    steps = r.kids.steps_of("c00000001")
+    assert "account-deploy" not in steps
+    assert "proxy-deploy" not in steps
+    after = next(a for c, s, a in r.kids.calls if s == "record-after")
+    assert after[after.index("--preview-outcome") + 1] == "failure"
+    assert after[after.index("--account-smoke-rc") + 1] == "-1"
+
+
+def test_a_red_smoke_on_a_canary_company_runs_no_small_ring_row(tmp_path: pathlib.Path) -> None:
+    r = rig(tmp_path)
+    r.plane.add("c00000001", 3, override="canary")
+    r.plane.add("c00000002", 3)
+    r.kids.fail.add(("c00000001", "account-smoke"))
+    assert r.run("--skip-pauses", "--order", "sec-1") == 1
+    assert r.kids.steps_of("c00000002") == []
+    assert "proxy-deploy" not in r.kids.steps_of("c00000001")
+    after = next(a for c, s, a in r.kids.calls if s == "record-after")
+    assert after[after.index("--account-smoke-rc") + 1] == "1"
 
 
 def test_company_steps_table_matches_the_release_table_rows() -> None:

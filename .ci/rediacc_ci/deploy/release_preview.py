@@ -57,7 +57,7 @@ ACCOUNT_REL = ("workers", "account")
 ACCOUNT_CONFIG_FMT = "wrangler.%s.toml"
 GENERATED_DIR = ".generated"
 SHA8_RE = re.compile(r"[0-9a-f]{8}")
-REGION_RE = re.compile(r"[a-z][a-z0-9]*")
+REGION_RE = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)?")
 EXIT_RED = 1
 EXIT_USAGE = 2
 EXIT_TEARDOWN = 3
@@ -282,8 +282,9 @@ def create(
     sleep: Callable[[float], None] = time.sleep,
     inventory: pathlib.Path | None = None,
     state: State | None = None,
+    config: pathlib.Path | None = None,
 ) -> State:
-    """Make the preview. A failure raises CreateFailedError carrying what was made."""
+    """Make the preview of `region` (a slot name: a region id, or `<region>-<tag>` for a company), rendered from `config` when given, else the region's production account config. A failure raises CreateFailedError carrying what was made."""
     sha8 = check_inputs(region, sha)
     state = state or State(region, sha8)
     worker, signer, db = (
@@ -293,9 +294,12 @@ def create(
     )
     account_dir = repo_root.joinpath(*ACCOUNT_REL)
     signer_dir = repo_root.joinpath(*deploy_signer.SIGNER_REL)
-    production_rel = ACCOUNT_CONFIG_FMT % region
+    production_path = config or account_dir / (
+        ACCOUNT_CONFIG_FMT % region.split("-", maxsplit=1)[0]
+    )
+    production_rel = production_path.name
     try:
-        production_text = (account_dir / production_rel).read_text(encoding="utf-8")
+        production_text = production_path.read_text(encoding="utf-8")
         source_db, _id, _hosts = deploy_signer.shared_binding(production_text, production_rel)
         document = secrets_document(env)
         if not env.get("CLOUDFLARE_API_TOKEN"):
@@ -317,7 +321,7 @@ def create(
             )
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-        state.record("create", "d1", db, True, "copied from %s" % source_db)
+        state.record("create", "d1", db, True, "copied from the source database")
 
         # The preview signer, with its own delegated key pair.
         _register(
@@ -456,6 +460,7 @@ def stage(
     ready: Callable[[str], bool] = ready_probe,
     keygen: Callable[[], tuple[str, str]] = preview_signer.generate_keys,
     inventory: pathlib.Path | None = None,
+    config: pathlib.Path | None = None,
 ) -> tuple[int, State]:
     """Create, smoke, teardown (always). The exit code and the state with every record row."""
     sha8 = check_inputs(region, sha)
@@ -473,6 +478,7 @@ def stage(
             sleep=sleep,
             inventory=inventory,
             state=state,
+            config=config,
         )
         failed = account_api_smoke.failures(smoke(sha8, region, fetch=fetch, sleep=sleep))
         if failed:
@@ -496,6 +502,16 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("verb", choices=("create", "smoke", "teardown", "stage"))
     parser.add_argument("--region", required=True)
     parser.add_argument("--sha", required=True)
+    parser.add_argument(
+        "--account-config",
+        type=pathlib.Path,
+        help="a company's generated account config, the source in place of the region's production toml",
+    )
+    parser.add_argument(
+        "--tag",
+        default="",
+        help="a name suffix for the objects (a company's masked key), so two previews of one region never collide",
+    )
     parser.add_argument("--record", type=pathlib.Path)
     return parser
 
@@ -528,22 +544,37 @@ def main(argv: Sequence[str] | None = None, *, run: Runner | None = None) -> int
         return EXIT_USAGE if exc.code else 0
     runner = run or deploy_signer.run_process
     root = paths.repo_root()
+    slot = "%s-%s" % (args.region, args.tag) if args.tag else args.region
     try:
         if args.verb == "stage":
-            code, state = stage(root, region=args.region, sha=args.sha, env=os.environ, run=runner)
+            code, state = stage(
+                root,
+                region=slot,
+                sha=args.sha,
+                env=os.environ,
+                run=runner,
+                config=args.account_config,
+            )
             _emit(state, args.record)
             return code
         if args.verb == "create":
-            state = create(root, region=args.region, sha=args.sha, env=os.environ, run=runner)
+            state = create(
+                root,
+                region=slot,
+                sha=args.sha,
+                env=os.environ,
+                run=runner,
+                config=args.account_config,
+            )
             _emit(state, args.record)
             return 0
         if args.verb == "smoke":
-            sha8 = check_inputs(args.region, args.sha)
-            outcomes = smoke(sha8, args.region)
+            sha8 = check_inputs(slot, args.sha)
+            outcomes = smoke(sha8, slot)
             for line in account_api_smoke.failures(outcomes):
                 print("%s: %s" % (SELF, line), file=sys.stderr)
             return 0 if all(o.ok for o in outcomes) else EXIT_RED
-        state = _state_for(args.region, args.sha)
+        state = _state_for(slot, args.sha)
         survivors = teardown(root, state, run=runner)
         _emit(state, args.record)
         for resource in survivors:

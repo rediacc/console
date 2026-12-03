@@ -32,6 +32,7 @@ import argparse
 import contextlib
 import dataclasses
 import datetime
+import hashlib
 import io
 import json
 import os
@@ -47,7 +48,7 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci import paths
 from rediacc_ci.core import wrangler as wrangler_cmd
 from rediacc_ci.deploy import console_executor
-from rediacc_ci.enterprise import control_db, lab, proof, registry
+from rediacc_ci.enterprise import configs, control_db, lab, proof, registry
 from rediacc_ci.release import local, rings
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
@@ -330,10 +331,50 @@ def company_steps(
     if planted:
         rows.append(step("planted-failure", ("python3", "-c", "raise SystemExit(1)")))
     rows += [
+        # The release preview stage of this company's own account config, before its real deploy (PLAN-cloud-inventory DI17): a red stage runs no deploy for the company.
+        step(
+            "preview-stage",
+            (
+                *PY,
+                "rediacc_ci.deploy.release_preview",
+                "stage",
+                "--region",
+                company.region,
+                "--tag",
+                configs.company_key(company.company_id),
+                "--sha",
+                "{preview_sha}",
+                *(
+                    ("--account-config", str(company.account_config))
+                    if company.account_config
+                    else ()
+                ),
+                "--record",
+                "{out}/preview.json",
+            ),
+            profiles=(ACCOUNT_PROFILE,),
+        ),
         step(
             "account-deploy",
             (*PY, "rediacc_ci.deploy.deploy_account", *account_argv),
             profiles=(ACCOUNT_PROFILE,),
+        ),
+        # The S1 smoke against the company host: a red mails the emergency sender, fails the run and so latches the ring stop.
+        step(
+            "account-smoke",
+            (
+                *PY,
+                "rediacc_ci.enterprise.company_probe",
+                "--release-smoke",
+                "--company",
+                company.name,
+                "--company-id",
+                company.company_id,
+                "--region",
+                company.region,
+            ),
+            profiles=(ACCOUNT_PROFILE,),
+            rc_as="smoke_rc",
         ),
         step(
             "proxy-deploy",
@@ -388,6 +429,10 @@ def company_steps(
                 "{outcome:executor-enable}",
                 "--rollback-outcome",
                 "{outcome:rollback}",
+                "--preview-outcome",
+                "{outcome:preview-stage}",
+                "--account-smoke-rc",
+                "{smoke_rc}",
                 "--out",
                 "{out}/record.json",
                 "--sink",
@@ -460,7 +505,14 @@ def _mark_failed(world: World, read: Read, row: CompanyRow, version: str) -> Non
 
 def _run(world: World, version: str, row: CompanyRow, steps: Sequence[local.Step], rid: str) -> int:
     out = world.out / version / row.id / rid
-    ctx = local.Context(version=version, out=str(out), outcomes={})
+    # `smoke_rc` reads -1 until the company smoke has run, so the always-run record row never gets an unresolved template.
+    ctx = local.Context(
+        version=version,
+        out=str(out),
+        outcomes={},
+        smoke_rc="-1",
+        preview_sha=hashlib.sha256(version.encode("utf-8")).hexdigest()[:8],
+    )
     return local.Run(world.root, ctx, runner=world.runner, backoff=()).execute(steps)
 
 

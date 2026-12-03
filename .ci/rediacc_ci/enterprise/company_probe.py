@@ -21,7 +21,7 @@ from collections.abc import Callable, Sequence
 from rediacc_ci import well_known
 from rediacc_ci.deploy import account_api_smoke
 from rediacc_ci.enterprise import configs, control_db, names, registry
-from rediacc_ci.release import ops_health_post
+from rediacc_ci.release import emergency_mail, ops_health_post
 
 SOURCE_PREFIX = "enterprise-"
 LIVENESS_SOURCE = "enterprise-probe"
@@ -30,6 +30,8 @@ DEFAULT_ATTEMPTS = 3
 
 # (source, state, detail) -> the ingest exit code.
 Poster = Callable[[str, str, str], int]
+# (region, route, status, excerpt, rollback) -> the notify record, as `emergency_mail.notify` returns it.
+Notifier = Callable[..., dict]
 
 
 def source_for(company_id: str) -> str:
@@ -74,6 +76,53 @@ def probe_all(
     return red, failed
 
 
+def release_smoke(
+    company: str,
+    company_id: str,
+    region: str,
+    *,
+    attempts: int = DEFAULT_ATTEMPTS,
+    wait_s: float = account_api_smoke.DEFAULT_WAIT_S,
+    fetch: account_api_smoke.Fetch = account_api_smoke.http_fetch,
+    sleep: Callable[[float], None] = time.sleep,
+    notify: Notifier = emergency_mail.notify,
+) -> int:
+    """The S1 smoke of one company host right after its deploy (the ring runner's `account-smoke` row). Exit 0 green, 1 red (the emergency mail went first, naming the company by its masked key), 2 a bad argument. The host, the label and any body stay out of the mail and the output."""
+    if not (company and company_id and region):
+        print(
+            "company_probe: --release-smoke needs --company, --company-id and --region",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        host = names.hosts(company, well_known.PRODUCT_DOMAIN)[0]
+    except names.CompanyNameError:
+        print("company_probe: the company name is not a valid label", file=sys.stderr)
+        return 2
+    outcomes = account_api_smoke.run(
+        "https://%s" % host, attempts=attempts, wait_s=wait_s, fetch=fetch, sleep=sleep
+    )
+    bad = [o for o in outcomes if not o.ok]
+    key = configs.company_key(company_id)
+    if not bad:
+        print("company_probe: company %s smoke green (%d probes)" % (key, len(outcomes)))
+        return 0
+    first = bad[0]
+    record = notify(
+        "%s (company %s)" % (region, key),
+        first.name,
+        first.status,
+        "",
+        "No automatic rollback ran. The ring release is stopped; read the release record and roll back by hand.",
+    )
+    print(
+        "company_probe: company %s smoke RED: %s; mail sent=%s"
+        % (key, "; ".join(account_api_smoke.failures(outcomes)), record.get("sent")),
+        file=sys.stderr,
+    )
+    return 1
+
+
 def _post_live(source: str, state: str, detail: str) -> int:
     return ops_health_post.post(source=source, state=state, detail=detail)
 
@@ -85,12 +134,21 @@ def main(
     post: Poster = _post_live,
     fetch: account_api_smoke.Fetch = account_api_smoke.http_fetch,
     sleep: Callable[[float], None] = time.sleep,
+    notify: Notifier = emergency_mail.notify,
 ) -> int:
     parser = argparse.ArgumentParser(
         prog="company_probe", description="Smoke every active Enterprise company host."
     )
     parser.add_argument("--attempts", type=int, default=DEFAULT_ATTEMPTS)
     parser.add_argument("--wait", type=float, default=account_api_smoke.DEFAULT_WAIT_S)
+    parser.add_argument(
+        "--release-smoke",
+        action="store_true",
+        help="the ring runner's row: smoke one company host after its deploy, mail on red",
+    )
+    parser.add_argument("--company", default="", help="with --release-smoke: the company label")
+    parser.add_argument("--company-id", default="", help="with --release-smoke: its opaque id")
+    parser.add_argument("--region", default="", help="with --release-smoke: its region")
     try:
         args = parser.parse_args(list(argv) if argv is not None else None)
     except SystemExit as exc:
@@ -98,6 +156,17 @@ def main(
     if args.attempts < 1:
         print("company_probe: --attempts must be at least 1", file=sys.stderr)
         return 2
+    if args.release_smoke:
+        return release_smoke(
+            args.company,
+            args.company_id,
+            args.region,
+            attempts=args.attempts,
+            wait_s=args.wait,
+            fetch=fetch,
+            sleep=sleep,
+            notify=notify,
+        )
     try:
         companies = live_companies(query or control_db.transport())
     except registry.RegistryUnreachableError as exc:

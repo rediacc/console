@@ -1109,6 +1109,7 @@ def build_record(
     enable_outcome: str,
     rollback_outcome: str,
     account_smoke_rc: int | None = None,
+    preview_outcome: str = "",
 ) -> dict:
     proxy_record = proxy_record or {}
     smoke_rc = proxy_record.get("smoke_rc")
@@ -1117,6 +1118,8 @@ def build_record(
     record["recorded_at"] = now()
     record["account"]["version_after"] = account_after if account_known else "UNKNOWN"
     record["account"]["smoke_rc"] = account_smoke_rc
+    # A company deploy runs the release preview stage first (rediacc_ci.deploy.release_preview); its outcome is a row of the record.
+    record["preview"] = {"stage_outcome": preview_outcome or "not run"}
     record["proxy"]["version_after"] = proxy_record.get("version_id")
     record["proxy"]["previous_version_id"] = proxy_record.get("previous_version_id")
     record["proxy"]["rollback_command"] = proxy_record.get("rollback")
@@ -1240,6 +1243,7 @@ def cmd_after(args: argparse.Namespace, repo_root: pathlib.Path) -> int:
         args.enable_outcome,
         args.rollback_outcome,
         args.account_smoke_rc,
+        args.preview_outcome,
     )
     fetched = record["executor_manifest"].get("fetched_sha256")
     # A bench company's image is built from the tree (`deploy_proxy.stage_bench`), never from the release's artifacts, so its staged manifest is not compared with the release's; both stay in the record.
@@ -1358,6 +1362,7 @@ def _parser() -> argparse.ArgumentParser:
     af.add_argument("--rollback-outcome", default="", choices=OUTCOMES)
     af.add_argument("--out", required=True)
     af.add_argument("--account-smoke-rc", type=int, default=None)
+    af.add_argument("--preview-outcome", default="", choices=OUTCOMES)
     af.add_argument("--sink", default="", choices=("", *SINKS, CONTROL_SINK))
     af.add_argument("--channel", default="", choices=("", *CHANNELS))
     af.add_argument("--ring", default="", choices=("", *RINGS), help="company: its release ring")
