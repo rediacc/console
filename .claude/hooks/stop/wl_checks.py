@@ -7690,6 +7690,10 @@ def _stop_store_freshness(ns):
                 )
             except Exception as exc:
                 note_read_failure("writers-now-due", exc)
+        # A survey its round's agent is still writing is in progress, not spent: a partial file read as "no free cluster" ordered a second round over the running one (2026-12-03, round e9b67f8f at 9 minutes).
+        if _wn_cap and _wn_cap.get("read"):
+            _wn_row = next((r for r in _wn_rows if r.get("round") == _wn_cap.get("round")), None)
+            _wn_cap["producing"] = bool(_wn_row and _wn_live(_wn_row))
         _wn_kind, _wn_why = wl_writersnow.assess(_wn_fires, _wn_facts, _wn_cap)
     except Exception as exc:
         note_read_failure("writers-now-due", exc)

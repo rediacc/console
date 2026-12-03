@@ -179,6 +179,13 @@ def refresh_cases(tmp):
         W.assess(False, OPEN, cap(tmp, items=staffed)),
         want,
     )
+    # A survey its round's agent is still writing is in progress, not spent: a partial file read as exhausted ordered a second round over the running one (2026-12-03, round e9b67f8f).
+    producing = {**cap(tmp, items=staffed), "producing": True}
+    check(
+        "a survey still being written is not exhausted",
+        W.assess(False, OPEN, producing),
+        ("", ""),
+    )
     # Cluster C staffed by an item rather than closed by a tick, so the survey is exhausted with zero ticks since it was written.
     quiet = (*staffed, {"id": "9", "state": ">", "owner": ME, "text": "CL-C writer c1c1c1c1"})
     still = cap(tmp, items=quiet, done=(), head_time=lambda: NOW.timestamp() - 3600)

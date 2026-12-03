@@ -996,7 +996,7 @@ def head_commit_time(root) -> float | None:
 def assess(clock_fires, clock_facts, cap) -> tuple[str, str]:
     """(kind, why) of the writers-now check: ("staff", "") when live runners start from the current survey, ("due", why) when a new round is due, ("refill", "") when writers start from the current survey, ("", "") otherwise.
 
-    STAFF RUNNERS decides first: a live target with startable boxes that no `runner:<target>` item staffs and no fresh `runner-hold:<target>` item holds (`unstaffed`) orders its runner instead of a new survey, the clock's included, because a survey cannot move a live box and rounds r77 to r81 re-surveyed five times over 230 unstaffed live boxes. A new round is therefore due only once every CODE cluster and every live target with startable boxes is staffed or held. The clock (`due`) decides next; its message carries the capacity shortfall (`short`) beside it. A survey at least REFRESH_GAP_MIN minutes old is then due once it has no free cluster left and something `moved` since it was written, or once REFRESH_TICKS of its boxes were ticked. A refill fires when the roster counts fewer than CAPACITY_FLOOR live writers and the survey still holds a free cluster (open CODE work), inside the clock's window or not. A stand-down or an empty Promoted queue (in `clock_facts`) silences all three.
+    STAFF RUNNERS decides first: a live target with startable boxes that no `runner:<target>` item staffs and no fresh `runner-hold:<target>` item holds (`unstaffed`) orders its runner instead of a new survey, the clock's included, because a survey cannot move a live box and rounds r77 to r81 re-surveyed five times over 230 unstaffed live boxes. A new round is therefore due only once every CODE cluster and every live target with startable boxes is staffed or held. The clock (`due`) decides next; its message carries the capacity shortfall (`short`) beside it. A survey at least REFRESH_GAP_MIN minutes old whose round is not still producing it (`producing`, set from `survey_live`) is then due once it has no free cluster left and something `moved` since it was written, or once REFRESH_TICKS of its boxes were ticked. A refill fires when the roster counts fewer than CAPACITY_FLOOR live writers and the survey still holds a free cluster (open CODE work), inside the clock's window or not. A stand-down or an empty Promoted queue (in `clock_facts`) silences all three.
     """
     if not clock_facts or clock_facts.get("why") or int(clock_facts.get("open") or 0) <= 0:
         return "", ""
@@ -1006,7 +1006,7 @@ def assess(clock_fires, clock_facts, cap) -> tuple[str, str]:
         return "due", WHY_CLOCK
     if not cap or not cap.get("read"):
         return "", ""
-    if (cap.get("age") or 0) >= REFRESH_GAP_MIN:
+    if (cap.get("age") or 0) >= REFRESH_GAP_MIN and not cap.get("producing"):
         if not cap["free"] and cap.get("moved", True):
             return "due", WHY_EXHAUSTED % cap["round"]
         if cap["ticked"] >= REFRESH_TICKS:
