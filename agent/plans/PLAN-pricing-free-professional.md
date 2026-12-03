@@ -42,8 +42,9 @@ Live-Proof: bench -- the attestation, activation and admin routes run on the acc
 - [x] FP1 [writer] account: migration, eligibility.service.ts and the public and root routes per Design 1-4; integration tests, controls first (an ineligible answer never switches the plan; a government body is refused; a second org on the same company marker is refused; expiry returns to COMMUNITY).
   Accept: `cd private/account && npx tsc --noEmit && npx vitest run tests/integration/eligibility.test.ts` rc 0
     (ticked) 2026-12-02T18:09:55Z by d778be9d: writer TICK done: landed private/account@0331848c; commit:4fe90e471b58 private/account/drizzle/0169_org_eligibility.sql:1
-- [ ] FP2 [writer] portal: the attestation form, UpgradePrompt per Design 5, the admin Eligibility page, English then the locale pipeline.
+- [x] FP2 [writer] portal: the attestation form, UpgradePrompt per Design 5, the admin Eligibility page, English then the locale pipeline.
   Accept: `cd private/account/web && npx tsc --noEmit && npx vitest run` rc 0 and `npm run check:ci-i18n-completeness` rc 0
+    (ticked) 2026-12-03T03:50:11Z by d778be9d: writer TICK done: landed private/account@e6f03d55; commit:d5eb0c87e962 private/account/web/src/api/__tests__/org-header.test.ts:1 gate:check:ci-i18n-completeness
 - [ ] FP3 [writer] legal and emails: Design 6 text in en.json, the expiry and audit email templates, the Design 7 notice.
   Accept: `npm run check:ci-i18n-account-email-templates` rc 0 and `npm run check:ci-i18n-completeness` rc 0
 - [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after FP1 and FP2 land.

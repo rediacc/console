@@ -37,19 +37,24 @@ Live-Proof: bench -- every route, the reminder kinds and the revert job run on t
 
 ## Tasks
 
-- [ ] BU1 [writer] Billing profile and VIES per Design 1: migration, services, routes, portal page; tests with a stubbed VIES, controls first (valid, invalid, unavailable to pending, consultation id stored, non-EU country skips VIES).
+- [x] BU1 [writer] Billing profile and VIES per Design 1: migration, services, routes, portal page; tests with a stubbed VIES, controls first (valid, invalid, unavailable to pending, consultation id stored, non-EU country skips VIES).
   Accept: `cd private/account && npx tsc --noEmit && npx vitest run tests/integration/billing-upgrade.test.ts` rc 0
+    (ticked) 2026-12-03T03:50:13Z by d778be9d: writer TICK done: landed private/account@4eec41fc; commit:d5eb0c87e962 private/account/web/src/api/endpoints.ts:1
 - [x] BU2 [writer] Invoices per Design 3: nullable Stripe columns, create, mark-paid, void, extend-due and their root routes; the Factur-X and PDF output of a manual invoice validated against the existing generator tests.
   Accept: `cd private/account && npx vitest run tests/integration/billing-upgrade.test.ts` rc 0 and the existing invoice PDF tests rc 0
     (ticked) 2026-12-02T18:09:54Z by d778be9d: writer TICK done: landed private/account@e2e96854; commit:4fe90e471b58 private/account/drizzle/0171_invoice_manual_billing_profile.sql:1
-- [ ] BU3 [writer] Upgrade per Design 2: route, instant switch, invoice creation, VAT treatment per R6; the portal Subscription page replaces the "contact support" card with the upgrade flow; the admin Upgrades page; the CLI verb.
+- [x] BU3 [writer] Upgrade per Design 2: route, instant switch, invoice creation, VAT treatment per R6; the portal Subscription page replaces the "contact support" card with the upgrade flow; the admin Upgrades page; the CLI verb.
   Accept: `cd private/account/web && npx tsc --noEmit && npx vitest run` rc 0 and `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0
-- [ ] BU4 [writer] Dunning per Design 4: reminder kinds, the revert job on the existing cron, root extend and revert; tests with a fake clock, controls first (paid on day 20 never reverts; an extended due date moves the revert).
+    (ticked) 2026-12-03T03:50:14Z by d778be9d: writer TICK done: landed private/account@8e2f6adc private/account@4eec41fc 6b89a6efb2f2; commit:d5eb0c87e962 private/account/drizzle/0174_billing_upgrade.sql:1 private/account/web/src/api/endpoints.ts:1 commit:6b89a6efb2f2 .claude/skills/rdc/reference.md:1
+- [x] BU4 [writer] Dunning per Design 4: reminder kinds, the revert job on the existing cron, root extend and revert; tests with a fake clock, controls first (paid on day 20 never reverts; an extended due date moves the revert).
   Accept: `cd private/account && npx vitest run tests/integration/billing-upgrade.test.ts` rc 0
-- [ ] BU5 [writer] Copy: emails and portal strings, English first, the locale pipeline after.
+    (ticked) 2026-12-03T03:50:15Z by d778be9d: writer TICK done: landed private/account@8e2f6adc; commit:d5eb0c87e962 private/account/drizzle/0174_billing_upgrade.sql:1
+- [x] BU5 [writer] Copy: emails and portal strings, English first, the locale pipeline after.
   Accept: `npm run check:ci-i18n-account-email-templates` rc 0 and `npm run check:ci-i18n-completeness` rc 0
-- [ ] BU6 [writer] R2 on drop per Design 5 with tests: writes refused after the drop, reads and restores served until delete_after, deletion after, an extension honoured.
+    (ticked) 2026-12-03T03:50:17Z by d778be9d: writer TICK done: landed private/account@8e2f6adc private/account@4eec41fc; commit:d5eb0c87e962 private/account/drizzle/0174_billing_upgrade.sql:1 private/account/web/src/api/endpoints.ts:1 gate:check:ci-i18n-account-email-templates gate:check:ci-i18n-completeness
+- [x] BU6 [writer] R2 on drop per Design 5 with tests: writes refused after the drop, reads and restores served until delete_after, deletion after, an extension honoured.
   Accept: `cd private/account && npx vitest run tests/integration/billing-upgrade.test.ts` rc 0
+    (ticked) 2026-12-03T03:50:18Z by d778be9d: writer TICK done: landed private/account@8e2f6adc; commit:d5eb0c87e962 private/account/drizzle/0174_billing_upgrade.sql:1
 - [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after BU1-BU4 and BU6 land.
   Accept: live-proof bench account-smoke
 - [ ] BU-L1 [live] eu bench: a test org saves a profile with Rediacc's VAT number (VIES valid, consultation id stored), upgrades to Professional with 2 licences and is on it immediately, the invoice PDF shows the lines, a root API token marks it paid; a second org left unpaid with a back-dated due date reverts to the floor on the next cron pass.

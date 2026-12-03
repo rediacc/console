@@ -38,4 +38,5 @@ Research (VS Code Settings, Tailscale, Home Assistant, Grafana, Headlamp, Fireba
   Accept: live-proof bench account-smoke
 - [x] C7 [writer] Version history with restore-as-new-version: list the archived versions (`GET /configs/:id/versions`, `GET /configs/:id/versions/:v`), diff one against the draft with the Review changes table, and restore by pushing it as a new version carrying `restoredFromVersion`. Not built yet. Accept: a page test restores version N-1 as N+1 and the push carries `restoredFromVersion`
     (ticked) 2026-12-02T12:07:29Z by d778be9d: writer TICK done: landed private/account@963e1f56; commit:b6fed8983650 private/account/web/src/api/config-session.ts:1
-- [ ] C8 [writer] Annotate `ai.default` with `.meta({ ref: 'aiProviders' })` in `packages/shared/src/ai/profile.ts` (outside this lease's Owns). Accept: the coverage test's ref count grows by one and stays green
+- [x] C8 [writer] Annotate `ai.default` with `.meta({ ref: 'aiProviders' })` in `packages/shared/src/ai/profile.ts` (outside this lease's Owns). Accept: the coverage test's ref count grows by one and stays green
+    (ticked) 2026-12-03T03:50:59Z by d778be9d: writer TICK done: landed d1034378c820; commit:d1034378c820 packages/shared/src/ai/profile.ts:1

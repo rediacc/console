@@ -507,11 +507,11 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 66 | 1 | 16 | 11373 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 163 | 18 | 12 | 46221 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 65 | 2 | 5 | 15566 |
-| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 73 | 15 | 1 | 20361 |
+| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 74 | 14 | 2 | 20517 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
-| `agent/plans/PLAN-config-editor.md` | approved | 41 | 8 | 1 | 9598 |
+| `agent/plans/PLAN-config-editor.md` | approved | 42 | 7 | 2 | 9740 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 205 | 5 | 5 | 25195 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 472 | 10 | 60 | 76452 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 166 | 1 | 16 | 34927 |
@@ -601,10 +601,10 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 87 | 9 | 4 | 22173 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 85 | 11 | 0 | 16974 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 354 | 13 | 24 | 76115 |
-| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 58 | 7 | 1 | 9873 |
+| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 63 | 2 | 6 | 10988 |
 | `agent/plans/PLAN-pricing-coupons.md` | approved | 54 | 3 | 2 | 7880 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 58 | 3 | 4 | 9198 |
-| `agent/plans/PLAN-pricing-free-professional.md` | approved | 54 | 4 | 1 | 7936 |
+| `agent/plans/PLAN-pricing-free-professional.md` | approved | 55 | 3 | 2 | 8145 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 52 | 2 | 3 | 6866 |
 | `agent/plans/PLAN-pricing-plan-model.md` | approved | 62 | 1 | 3 | 9660 |
 | `agent/plans/PLAN-pricing-public-calculator.md` | approved | 63 | 3 | 4 | 9982 |
