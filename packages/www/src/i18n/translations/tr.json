@@ -2655,7 +2655,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 2 Aralık 2026",
+        "effectiveDate": "Yürürlük Tarihi: 2 Ocak 2027",
         "title": "Gizlilik Taahhüdümüz"
       },
       "meta": {
@@ -2686,7 +2686,8 @@
             "İletişim formu verileri gerekli olduğu sürece saklanır. Hesap verileri, hesabınız aktif olduğu süre boyunca ve silme işleminden sonra 30 gün saklanır.",
             "Plausible analiz verileri toplu halde tutulur ve kişisel veri içermez, bu nedenle veri saklama politikaları bunlar için geçerli değildir.",
             "Ürün telemetri verileri, hata ayıklama amacıyla ham izler olarak 90 güne kadar saklanır. Toplu telemetri metrikleri 12 aya kadar saklanır ve ardından silinir. Ayrıntılar için <a href=\"telemetry-policy\">Telemetri Politikamıza</a> bakın.",
-            "Bir hesabın kabul kayıtları hesabın ömrü boyunca ve ek olarak üç (3) yıl saklanır; bu süre Estonya hukukunda sözleşmesel talepler için genel zamanaşımı süresidir. Bir Ücretsiz Lisansın kabul kayıtları kabulden itibaren üç (3) yıl saklanır. Her iki durumda da süre dolunca otomatik olarak silinir."
+            "Bir hesabın kabul kayıtları hesabın ömrü boyunca ve ek olarak üç (3) yıl saklanır; bu süre Estonya hukukunda sözleşmesel talepler için genel zamanaşımı süresidir. Bir Ücretsiz Lisansın kabul kayıtları kabulden itibaren üç (3) yıl saklanır. Her iki durumda da süre dolunca otomatik olarak silinir.",
+            "Kampanya kodu kullanımlarıyla birlikte saklanan anahtarlı IP adresi özetleri, kampanyanın bitişinden 12 ay sonra silinir."
           ],
           "id": "data-retention",
           "title": "5. Veri Saklama"
@@ -2773,6 +2774,12 @@
                 "Hukuki dayanaklar, sözleşmenin ifası (GDPR madde 6(1)(b)) ile hukuki yükümlülüklerimize uyum ve hukuki taleplerin tesisi, kullanılması veya savunulmasıdır (GDPR madde 6(1)(c) ve (f))."
               ],
               "title": "2.7 Kabul Kayıtları"
+            },
+            "campaignRedemptions": {
+              "title": "2.8 Kampanya Kodu Kullanımları",
+              "content": [
+                "Bir hesap bir kampanya kodu kullandığında, kullanım kaydıyla birlikte isteği yapan IP adresinin (IPv4 adresinin tamamı veya IPv6 adresinin /64 öneki) anahtarlı bir özetini saklarız; adresin kendisini asla saklamayız. Bu özeti yalnızca bir kampanyanın aynı ağ adresinden kaç kez kullanılabileceğini sınırlamak için kullanırız. Özet, kampanyanın bitişinden 12 ay sonra silinir. Hukuki dayanak, dolandırıcılığı önlemeye yönelik meşru menfaatimizdir (GDPR madde 6(1)(f))."
+              ]
             }
           },
           "title": "2. Topladığımız Bilgiler"
@@ -10199,7 +10206,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 31 Aralık 2026",
+        "effectiveDate": "Yürürlük Tarihi: 2 Ocak 2027",
         "title": "Hizmet Koşulları"
       },
       "meta": {
@@ -10361,7 +10368,7 @@
             },
             "taxes": {
               "content": [
-                "Tüm ücretlere vergiler dahil değildir. Rediacc'ın net gelirine ilişkin vergiler hariç, Aboneliğinize uygulanan tüm vergi, resim ve harçlardan siz sorumlusunuz. Hukukun gerektirdiği hallerde Rediacc vergileri (AB KDV'si dahil) tahsil eder ve öder; bunlar faturada kalem kalem gösterilir."
+                "Tüm ücretlere vergiler dahil değildir. Rediacc'ın net gelirine ilişkin vergiler hariç, Aboneliğinize uygulanan tüm vergi, resim ve harçlardan siz sorumlusunuz. Hukukun gerektirdiği hallerde Rediacc vergileri (AB KDV'si dahil) tahsil eder ve öder; bunlar faturada kalem kalem gösterilir. Avrupa Birliği dışında yerleşik kurumsal müşteriler, hizmet ihracatı kapsamında KDV'siz faturalandırılır."
               ],
               "title": "7.2 Vergiler"
             }
@@ -10370,8 +10377,9 @@
         },
         "freeAndBeta": {
           "content": [
-            "Ücretsiz Lisans, Topluluk planı, denemeler ve \"deneysel\", \"beta\" veya \"önizleme\" olarak belirlenen her özellik (birlikte \"Ücretsiz Hizmetler\"), değerlendirme ile kişisel veya dahili kullanım için sunulur. Ücretsiz Hizmetler eksik, kararsız, sınırlı olabilir veya önceden haber verilmeden değiştirilebilir.",
-            "ÜCRETSİZ HİZMETLER HİÇBİR TÜRDE GARANTİ OLMAKSIZIN VE HİÇBİR HİZMET TAAHHÜDÜ OLMAKSIZIN \"OLDUĞU GİBİ\" SUNULUR. Rediacc herhangi bir Ücretsiz Hizmeti istediği zaman değiştirebilir, sınırlayabilir veya sonlandırabilir."
+            "Ücretsiz Lisans, Topluluk planı, denemeler ve \"deneysel\", \"beta\" veya \"önizleme\" olarak belirlenen her özellik (birlikte \"Ücretsiz Hizmetler\"), değerlendirme ile kişisel veya dahili kullanım için sunulur. Ücretsiz Hizmetler eksik, kararsız veya sınırlı olabilir ve bu Bölümde açıklandığı şekilde değişebilir.",
+            "ÜCRETSİZ HİZMETLER HİÇBİR TÜRDE GARANTİ OLMAKSIZIN VE HİÇBİR HİZMET TAAHHÜDÜ OLMAKSIZIN \"OLDUĞU GİBİ\" SUNULUR. Bir sonraki paragraf saklı kalmak kaydıyla Rediacc herhangi bir Ücretsiz Hizmeti istediği zaman değiştirebilir, sınırlayabilir veya sonlandırabilir.",
+            "Tüketiciyseniz Rediacc, bir Ücretsiz Hizmeti veya Bölüm 6.6 kapsamındaki ücretsiz bir Profesyonel Aboneliği yalnızca güvenlik, yasal bir gereklilik ya da Hizmetlerde yapılan bir değişiklik gibi geçerli bir nedenle, size herhangi bir maliyet yüklemeden ve değişikliği önceden bildirerek değiştirir. Değişiklik, hizmete erişiminizi veya hizmeti kullanımınızı küçük bir ölçünün ötesinde olumsuz etkiliyorsa Rediacc bunu yürürlüğe girmesinden en az otuz (30) gün önce e-postayla bildirir ve siz de sözleşmeyi bu bildirimden ya da değişiklikten (hangisi daha geçse) sonraki otuz (30) gün içinde ücretsiz olarak sona erdirebilirsiniz."
           ],
           "id": "free-and-beta",
           "title": "10. Ücretsiz Lisans, Ücretsiz Planlar ve Deneysel Özellikler"
@@ -10458,6 +10466,15 @@
               ],
               "title": "6.5 Makine Etkinleştirmeleri, Kümeler ve Düğümler"
             },
+            "eligibleOrganization": {
+              "title": "6.6 Uygun Kuruluşlar için Ücretsiz Profesyonel",
+              "content": [
+                "<strong>\"Uygun Kuruluş\"</strong>; bir birey, ticari olmayan bir proje, bir eğitim kurumu, açık kaynaklı bir proje ya da kamu kurumu olmayan ve bağlı şirketleriyle birlikte elliden (50) az çalışanı (tam zamanlı eşdeğer, yükleniciler dahil) bulunan ve son on iki (12) ayda gelir ile sağlanan dış finansman toplamı 500.000 ABD dolarının altında kalan bir kuruluştur.",
+                "Uygunluk, hesap portalında beyan esasına göre bildirilir. Profesyonel, beyan gönderilir gönderilmez etkinleştirilir ve Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan her on iki (12) ayda bir yenilenir ve Müşteri uygunluğunu yitirdiğinde güncellenir. Her kuruluş ve bağlı şirketleri için bir ücretsiz Profesyonel Abonelik verilir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Topluluk planına döner; çalışan Depolar çalışmaya devam eder.",
+                "Rediacc, bir kuruluşun beyanını herhangi bir on iki (12) aylık dönemde en fazla bir kez, on beş (15) gün önceden yazılı bildirimde bulunarak ve beyanı destekleyen makul belgeler isteyerek denetleyebilir. Kuruluş, Rediacc bir tespit kaydetmeden önce yanıt verebilir. Bu Bölüm, kanunun Rediacc'a yüklediği hiçbir ispat yükünü Müşteriye aktarmaz.",
+                "Bir denetim, kuruluşun Uygun Kuruluş olmadığını gösterirse Rediacc ücretsiz Profesyonel Aboneliği iptal edebilir ve kuruluşun uygun olmadığı dönem için, denetim bildiriminden önceki yirmi dört (24) ayı aşmamak üzere, Profesyonel liste fiyatını yasal faiziyle birlikte faturalandırabilir. Denetim ve geriye dönük faturalandırma yalnızca kuruluşlara uygulanır, hiçbir zaman bir tüketiciye uygulanmaz."
+              ]
+            },
             "community": {
               "content": [
                 "Topluluk, kayıtlı bir Hesabın ücretsiz planıdır. Kendisi için yayımlanan özellikleri ve limitleri, yalnızca topluluk desteğini sunar ve hizmet taahhüdü içermez. Deneme süresi veya ücretli Abonelik sona erdiğinde Hesap Topluluk planına döner."
@@ -10478,9 +10495,9 @@
             },
             "paid": {
               "content": [
-                "Profesyonel ve İş, hesap portalı üzerinden satın alınan ücretli Aboneliklerdir. Kendileri için yayımlanan özellikleri, limitleri ve desteği ile Hizmet Seviyesi Sözleşmesini içerirler."
+                "Profesyonel ve İş Abonelikleri hesap portalı üzerinden satın alınır. Kendileri için yayımlanan özellikleri, limitleri ve desteği ile Hizmet Seviyesi Sözleşmesini içerirler. İş her zaman ücretlidir. Profesyonel ücretlidir; ancak Uygun Kuruluşlar, Bölüm 6.6 uyarınca liste fiyatı alınmadan Profesyonel'i kullanır."
               ],
-              "title": "6.3 Ücretli Abonelikler"
+              "title": "6.3 Profesyonel ve İş"
             }
           },
           "title": "6. Planlar"

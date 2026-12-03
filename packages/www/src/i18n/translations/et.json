@@ -2662,7 +2662,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 2. detsember 2026",
+        "effectiveDate": "Jõustumiskuupäev: 2. jaanuar 2027",
         "title": "Meie privaatsuskohustus"
       },
       "meta": {
@@ -2693,7 +2693,8 @@
             "Kontaktivormi esitused säilitatakse meie e-posti süsteemis nii kaua, kui on vajalik teie päringule vastamiseks ja kirjavahetuse registrite haldamiseks. Kontoandmeid säilitatakse teie aktiivse konto kestuse ajal pluss 30 päeva pärast konto kustutamist, et võimaldada taastamist. Arvelduse andmeid säilitatakse vastavalt kohaldatavatele maksu- ja raamatupidamisseadustele.",
             "Plausible'i analüütikaandmed on koondatud ega sisalda isikuandmeid, seega andmete säilitamise poliitikad ei kehti nende suhtes.",
             "Tootetelemetria andmeid säilitatakse töötlemata jälgedena kuni 90 päeva silumise eesmärgil. Koondatud telemetria mõõdikuid säilitatakse kuni 12 kuud ja seejärel kustutatakse. Lisateavet leiate meie <a href=\"telemetry-policy\">telemetria poliitikast</a>.",
-            "Konto nõustumiskirjeid säilitatakse konto kehtivuse ajal ja lisaks kolm (3) aastat, mis on Eesti õiguses lepinguliste nõuete üldine aegumistähtaeg. Tasuta litsentsi nõustumiskirjeid säilitatakse kolm (3) aastat alates nõustumisest. Mõlemad kustutatakse seejärel automaatselt."
+            "Konto nõustumiskirjeid säilitatakse konto kehtivuse ajal ja lisaks kolm (3) aastat, mis on Eesti õiguses lepinguliste nõuete üldine aegumistähtaeg. Tasuta litsentsi nõustumiskirjeid säilitatakse kolm (3) aastat alates nõustumisest. Mõlemad kustutatakse seejärel automaatselt.",
+            "Kampaaniakoodide lunastuste juures hoitavad IP-aadresside võtmega räsid kustutatakse 12 kuud pärast kampaania lõppu."
           ],
           "id": "data-retention",
           "title": "5. Andmete säilitamine"
@@ -2784,6 +2785,12 @@
                 "Õiguslikud alused on lepingu täitmine (GDPR artikli 6 lõike 1 punkt b) ning meie õiguslike kohustuste täitmine ja õigusnõuete koostamine, esitamine või kaitsmine (GDPR artikli 6 lõike 1 punktid c ja f)."
               ],
               "title": "2.7 Nõustumiskirjed"
+            },
+            "campaignRedemptions": {
+              "title": "2.8 Kampaaniakoodide lunastamine",
+              "content": [
+                "Kui konto lunastab kampaaniakoodi, salvestame lunastuse juurde taotleva IP-aadressi võtmega räsi (kogu IPv4-aadressi või IPv6-aadressi /64 prefiksi), mitte kunagi aadressi ennast, ja kasutame seda ainult selleks, et piirata, mitu ühe kampaania lunastust ühelt võrguaadressilt tuleb. Räsi kustutatakse 12 kuud pärast kampaania lõppu. Õiguslik alus on meie õigustatud huvi pettuste vältimiseks (GDPR artikli 6 lõike 1 punkt f)."
+              ]
             }
           },
           "title": "2. Kogutav teave"
@@ -10220,7 +10227,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 31. detsember 2026",
+        "effectiveDate": "Jõustumiskuupäev: 2. jaanuar 2027",
         "title": "Teenuse kasutustingimused"
       },
       "meta": {
@@ -10382,7 +10389,7 @@
             },
             "taxes": {
               "content": [
-                "Kõik tasud on ilma maksudeta. Te vastutate kõigi teie tellimuselt võetavate maksude, tollimaksude ja lõivude eest, välja arvatud Rediacc netotulu maksud. Kus seadus seda nõuab, kogub Rediacc maksud (sealhulgas ELi käibemaksu) ja tasub need ning need on arvel eristatud."
+                "Kõik tasud on ilma maksudeta. Te vastutate kõigi teie tellimuselt võetavate maksude, tollimaksude ja lõivude eest, välja arvatud Rediacc netotulu maksud. Kus seadus seda nõuab, kogub Rediacc maksud (sealhulgas ELi käibemaksu) ja tasub need ning need on arvel eristatud. Väljaspool Euroopa Liitu asuvale ärikliendile esitatakse arve ilma käibemaksuta, kuna tegemist on teenuste ekspordiga."
               ],
               "title": "7.2 Maksud"
             }
@@ -10391,8 +10398,9 @@
         },
         "freeAndBeta": {
           "content": [
-            "Tasuta litsents, Kogukonna pakett, prooviperioodid ja iga funktsioon, mis on märgitud \"eksperimentaalseks\", \"beetaks\" või \"eelvaateks\" (koos \"tasuta teenused\"), antakse hindamiseks ning isiklikuks või sisemiseks kasutuseks. Tasuta teenused võivad olla poolikud, ebastabiilsed, piiratud või ette teatamata muudetavad.",
-            "TASUTA TEENUSED ANTAKSE \"SELLISENA NAGU ON\", ILMA MIS TAHES LIIKI GARANTIITA JA ILMA TEENUSETASEME LUBADUSETA. Rediacc võib mis tahes tasuta teenust igal ajal muuta, piirata või lõpetada."
+            "Tasuta litsents, Kogukonna pakett, prooviperioodid ja iga funktsioon, mis on märgitud \"eksperimentaalseks\", \"beetaks\" või \"eelvaateks\" (koos \"tasuta teenused\"), antakse hindamiseks ning isiklikuks või sisemiseks kasutuseks. Tasuta teenused võivad olla poolikud, ebastabiilsed või piiratud ning võivad muutuda selles punktis kirjeldatud viisil.",
+            "TASUTA TEENUSED ANTAKSE \"SELLISENA NAGU ON\", ILMA MIS TAHES LIIKI GARANTIITA JA ILMA TEENUSETASEME LUBADUSETA. Arvestades järgmist lõiku, võib Rediacc mis tahes tasuta teenust igal ajal muuta, piirata või lõpetada.",
+            "Kui olete tarbija, muudab Rediacc tasuta teenust või punkti 6.6 kohast tasuta Professional tellimust ainult mõjuval põhjusel, näiteks turvalisuse, õigusnõude või teenuste muutmise tõttu, teile tasuta ning teavitab teid muudatusest ette. Kui muudatus mõjutab teie juurdepääsu teenusele või selle kasutamist rohkem kui vähesel määral negatiivselt, teatab Rediacc sellest e-posti teel vähemalt kolmkümmend (30) päeva enne muudatuse jõustumist ning teil on õigus leping tasuta lõpetada kolmekümne (30) päeva jooksul pärast seda teadet või pärast muudatust, olenevalt sellest, kumb on hilisem."
           ],
           "id": "free-and-beta",
           "title": "10. Tasuta litsents, tasuta paketid ja eksperimentaalsed funktsioonid"
@@ -10479,6 +10487,15 @@
               ],
               "title": "6.5 Masinaaktiveerimised, klastrid ja sõlmed"
             },
+            "eligibleOrganization": {
+              "title": "6.6 Tasuta Professional nõuetele vastavatele organisatsioonidele",
+              "content": [
+                "<strong>„Nõuetele vastav organisatsioon“</strong> on füüsiline isik, mittetulunduslik projekt, haridusasutus, avatud lähtekoodiga projekt või organisatsioon, mis ei ole avalik-õiguslik asutus ja millel on koos sidusettevõtetega vähem kui viiskümmend (50) töötajat (täistööajale taandatult, lepingupartnerid kaasa arvatud) ning viimase kaheteistkümne (12) kuu jooksul vähem kui 500 000 USD tulu koos kaasatud välisrahastusega.",
+                "Vastavus kinnitatakse kontoportaalis enda deklaratsiooniga. Professional aktiveeritakse kohe pärast deklaratsiooni esitamist ja jääb tasuta seni, kuni klient on nõuetele vastav organisatsioon. Deklaratsiooni uuendatakse iga kaheteistkümne (12) kuu järel ja seda muudetakse, kui klient enam nõuetele ei vasta. Ühele organisatsioonile koos sidusettevõtetega on saadaval üks tasuta Professional tellimus. Kui deklaratsioon aegub või tühistatakse, läheb konto tagasi Kogukonna paketile ja töötavad repositooriumid jätkavad tööd.",
+                "Rediacc võib organisatsiooni deklaratsiooni auditeerida kõige rohkem üks kord kaheteistkümne (12) kuu jooksul, teatades sellest kirjalikult viisteist (15) päeva ette ja küsides seda toetavaid mõistlikke dokumente. Organisatsioon võib vastata enne, kui Rediacc järelduse fikseerib. See punkt ei pane kliendile tõendamiskoormust, mille seadus paneb Rediaccile.",
+                "Kui audit näitab, et organisatsioon ei olnud nõuetele vastav organisatsioon, võib Rediacc tasuta Professional tellimuse tühistada ja esitada arve Professionali hinnakirjajärgse hinna alusel ajavahemiku eest, mil organisatsioon ei vastanud nõuetele, kuid mitte rohkem kui auditi teatele eelnenud kahekümne nelja (24) kuu eest, millele lisandub seadusjärgne intress. Audit ja tagantjärele arveldamine kehtivad ainult organisatsioonidele ja mitte kunagi tarbijale."
+              ]
+            },
             "community": {
               "content": [
                 "Kogukond on registreeritud konto tasuta pakett. See sisaldab selle jaoks avaldatud funktsioone ja piiranguid, üksnes kogukonnatuge ega sisalda teenusetaseme lubadust. Konto naaseb Kogukonna paketile, kui prooviperiood või tasuline tellimus lõpeb."
@@ -10499,9 +10516,9 @@
             },
             "paid": {
               "content": [
-                "Professional ja Äri on tasulised tellimused, mida ostetakse kontoportaali kaudu. Need sisaldavad nende jaoks avaldatud funktsioone, piiranguid ja tuge ning teenusetaseme lepingut."
+                "Professional ja Äri tellimusi ostetakse kontoportaali kaudu. Need sisaldavad nende jaoks avaldatud funktsioone, piiranguid ja tuge ning teenusetaseme lepingut. Äri on alati tasuline. Professional on tasuline, välja arvatud nõuetele vastavale organisatsioonile, kes saab selle punkti 6.6 alusel ilma hinnakirjajärgse tasuta."
               ],
-              "title": "6.3 Tasulised tellimused"
+              "title": "6.3 Professional ja Äri"
             }
           },
           "title": "6. Paketid"

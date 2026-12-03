@@ -2668,7 +2668,7 @@
         "title": "Tem dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 2 de dezembro de 2026",
+        "effectiveDate": "Data de entrada em vigor: 2 de janeiro de 2027",
         "title": "O Nosso Compromisso com a Privacidade"
       },
       "meta": {
@@ -2699,7 +2699,8 @@
             "As submissões do formulário de contacto são retidas no nosso sistema de correio eletrónico pelo tempo necessário para responder à sua solicitação e manter registos de correspondência. Os dados da conta são retidos durante o período da sua conta ativa mais 30 dias após a eliminação da conta, para permitir a recuperação. Os registos de faturação são retidos conforme exigido pela legislação fiscal e contabilística aplicável.",
             "Os dados de análise do Plausible são agregados e não contêm dados pessoais, pelo que as políticas de retenção de dados não lhes são aplicáveis.",
             "Os dados de telemetria do produto são retidos como rastreamentos brutos por até 90 dias para fins de depuração. As métricas de telemetria agregadas são retidas por até 12 meses e depois eliminadas. Para mais detalhes, consulte a nossa <a href=\"telemetry-policy\">Política de Telemetria</a>.",
-            "Os registos de aceitação de uma conta são conservados durante a vigência da conta e três (3) anos adicionais, que é o prazo geral de prescrição das ações contratuais no direito estónio. Os registos de aceitação de uma Licença Gratuita são conservados durante três (3) anos a contar da aceitação. Em ambos os casos, são depois eliminados automaticamente."
+            "Os registos de aceitação de uma conta são conservados durante a vigência da conta e três (3) anos adicionais, que é o prazo geral de prescrição das ações contratuais no direito estónio. Os registos de aceitação de uma Licença Gratuita são conservados durante três (3) anos a contar da aceitação. Em ambos os casos, são depois eliminados automaticamente.",
+            "Os hashes com chave de endereços IP guardados com as utilizações de códigos de campanha são eliminados 12 meses após o fim da campanha."
           ],
           "id": "data-retention",
           "title": "5. Retenção de Dados"
@@ -2790,6 +2791,12 @@
                 "Os fundamentos jurídicos são a execução do contrato (artigo 6.º, n.º 1, alínea b), do RGPD) e o cumprimento das nossas obrigações legais e a declaração, o exercício ou a defesa de direitos num processo judicial (artigo 6.º, n.º 1, alíneas c) e f), do RGPD)."
               ],
               "title": "2.7 Registos de Aceitação"
+            },
+            "campaignRedemptions": {
+              "title": "2.8 Utilização de códigos de campanha",
+              "content": [
+                "Quando uma conta utiliza um código de campanha, guardamos com essa utilização um hash com chave do endereço IP de origem (o endereço IPv4 completo ou o prefixo /64 de um endereço IPv6), nunca o endereço em si, e usamo-lo apenas para limitar quantas utilizações de uma campanha provêm do mesmo endereço de rede. O hash é eliminado 12 meses após o fim da campanha. A base legal é o nosso interesse legítimo em prevenir a fraude (artigo 6.º, n.º 1, alínea f), do RGPD)."
+              ]
             }
           },
           "title": "2. Informações que Recolhemos"
@@ -10228,7 +10235,7 @@
         "title": "Tem dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 31 de dezembro de 2026",
+        "effectiveDate": "Data de entrada em vigor: 2 de janeiro de 2027",
         "title": "Termos de Serviço"
       },
       "meta": {
@@ -10390,7 +10397,7 @@
             },
             "taxes": {
               "content": [
-                "Todos os preços excluem impostos. O Cliente é responsável por todos os impostos, taxas e encargos incidentes sobre a sua Subscrição, com exclusão dos impostos sobre o rendimento líquido da Rediacc. Quando a lei o exija, a Rediacc cobra e entrega os impostos (incluindo o IVA da UE), que são discriminados na fatura."
+                "Todos os preços excluem impostos. O Cliente é responsável por todos os impostos, taxas e encargos incidentes sobre a sua Subscrição, com exclusão dos impostos sobre o rendimento líquido da Rediacc. Quando a lei o exija, a Rediacc cobra e entrega os impostos (incluindo o IVA da UE), que são discriminados na fatura. Um cliente empresarial estabelecido fora da União Europeia é faturado sem IVA, por se tratar de uma exportação de serviços."
               ],
               "title": "7.2 Impostos"
             }
@@ -10399,8 +10406,9 @@
         },
         "freeAndBeta": {
           "content": [
-            "A Licença Gratuita, o plano Community, os períodos de teste e qualquer funcionalidade designada como «experimental», «beta» ou «pré-visualização» (em conjunto, «Serviços Gratuitos») são fornecidos para avaliação e utilização pessoal ou interna. Os Serviços Gratuitos podem ser incompletos, instáveis, limitados ou alterados sem aviso prévio.",
-            "OS SERVIÇOS GRATUITOS SÃO FORNECIDOS «TAL COMO ESTÃO», SEM GARANTIA DE QUALQUER TIPO E SEM QUALQUER COMPROMISSO DE SERVIÇO. A Rediacc pode modificar, limitar ou descontinuar qualquer Serviço Gratuito a qualquer momento."
+            "A Licença Gratuita, o plano Community, os períodos de teste e qualquer funcionalidade designada como «experimental», «beta» ou «pré-visualização» (em conjunto, «Serviços Gratuitos») são fornecidos para avaliação e utilização pessoal ou interna. Os Serviços Gratuitos podem ser incompletos, instáveis ou limitados, e podem ser alterados nos termos descritos nesta Secção.",
+            "OS SERVIÇOS GRATUITOS SÃO FORNECIDOS «TAL COMO ESTÃO», SEM GARANTIA DE QUALQUER TIPO E SEM QUALQUER COMPROMISSO DE SERVIÇO. Sem prejuízo do parágrafo seguinte, a Rediacc pode modificar, limitar ou descontinuar qualquer Serviço Gratuito a qualquer momento.",
+            "Se for consumidor, a Rediacc só altera um Serviço Gratuito ou uma Subscrição Professional gratuita ao abrigo da Secção 6.6 por um motivo válido, como a segurança, uma exigência legal ou uma alteração dos Serviços, sem custos para si, e informa-o previamente da alteração. Quando a alteração afetar negativamente o seu acesso ao serviço ou a sua utilização de forma mais do que menor, a Rediacc informa-o por e-mail com pelo menos trinta (30) dias de antecedência e pode resolver o contrato sem custos no prazo de trinta (30) dias após essa informação ou após a alteração, consoante o que ocorrer mais tarde."
           ],
           "id": "free-and-beta",
           "title": "10. Licença Gratuita, Planos Gratuitos e Funcionalidades Experimentais"
@@ -10487,6 +10495,15 @@
               ],
               "title": "6.5 Ativações de Máquinas, Clusters e Nós"
             },
+            "eligibleOrganization": {
+              "title": "6.6 Professional gratuito para Organizações Elegíveis",
+              "content": [
+                "Uma <strong>«Organização Elegível»</strong> é uma pessoa singular, um projeto sem fins comerciais, uma instituição de ensino, um projeto de código aberto ou uma organização que não seja um organismo público e que, juntamente com as suas afiliadas, tenha menos de cinquenta (50) pessoas ao serviço (em equivalente a tempo inteiro, incluindo prestadores de serviços) e menos de 500 000 USD de receitas e financiamento externo angariado nos últimos doze (12) meses.",
+                "A elegibilidade é declarada pelo próprio no portal de conta. O Professional é ativado assim que a declaração é submetida e mantém-se gratuito enquanto o Cliente for uma Organização Elegível. A declaração é renovada a cada doze (12) meses e atualizada quando o Cliente deixa de ser elegível. Existe uma Subscrição Professional gratuita por organização e respetivas afiliadas. Quando uma declaração caduca ou é revogada, a Conta regressa ao Community e os Repositórios em execução continuam a funcionar.",
+                "A Rediacc pode auditar a declaração de uma organização no máximo uma vez em cada doze (12) meses, mediante aviso escrito com quinze (15) dias de antecedência, pedindo documentos razoáveis que a comprovem. A organização pode responder antes de a Rediacc registar uma conclusão. A presente Secção não transfere para o Cliente qualquer ónus da prova que a lei atribua à Rediacc.",
+                "Se uma auditoria demonstrar que uma organização não era uma Organização Elegível, a Rediacc pode revogar a Subscrição Professional gratuita e faturar o preço de tabela do Professional relativo ao período em que a organização não era elegível, até ao máximo dos vinte e quatro (24) meses anteriores ao aviso de auditoria, acrescido de juros à taxa legal. As auditorias e a faturação retroativa aplicam-se apenas a organizações e nunca a um consumidor."
+              ]
+            },
             "community": {
               "content": [
                 "O Community é o plano gratuito de uma Conta registada. Oferece as funcionalidades e os limites publicados para o plano, apoio apenas da comunidade e nenhum compromisso de serviço. Uma Conta regressa ao Community quando termina um período de teste ou uma Subscrição paga."
@@ -10507,9 +10524,9 @@
             },
             "paid": {
               "content": [
-                "O Professional e o Business são Subscrições pagas, adquiridas através do portal de conta. Incluem as funcionalidades, os limites e o apoio publicados para esses planos, bem como o Acordo de Nível de Serviço."
+                "As Subscrições Professional e Business são adquiridas através do portal de conta. Incluem as funcionalidades, os limites e o apoio publicados para esses planos, bem como o Acordo de Nível de Serviço. O Business é sempre pago. O Professional é pago, exceto para uma Organização Elegível, que o recebe sem o preço de tabela nos termos da Secção 6.6."
               ],
-              "title": "6.3 Subscrições Pagas"
+              "title": "6.3 Professional e Business"
             }
           },
           "title": "6. Planos"

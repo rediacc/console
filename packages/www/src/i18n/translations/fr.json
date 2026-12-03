@@ -2671,7 +2671,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 2 décembre 2026",
+        "effectiveDate": "Date d'entrée en vigueur : 2 janvier 2027",
         "title": "Notre engagement en matière de confidentialité"
       },
       "meta": {
@@ -2702,7 +2702,8 @@
             "Les données du formulaire de contact sont conservées dans notre système de messagerie aussi longtemps que nécessaire pour répondre à votre demande et maintenir les archives de correspondance. Les données de compte sont conservées pendant la durée de votre compte actif plus 30 jours après la suppression du compte pour permettre la récupération. Les registres de facturation sont conservés conformément aux lois fiscales et comptables applicables.",
             "Les données analytiques Plausible sont agrégées et ne contiennent pas de données personnelles, les politiques de conservation des données ne s'y appliquent donc pas.",
             "Les données de télémétrie des produits sont conservées sous forme de traces brutes pendant 90 jours maximum à des fins de débogage. Les métriques de télémétrie agrégées sont conservées pendant 12 mois maximum, puis supprimées. Pour plus de détails, consultez notre <a href=\"telemetry-policy\">Politique de télémétrie</a>.",
-            "Les traces d'acceptation d'un compte sont conservées pendant la durée de vie du compte, plus trois (3) ans, soit le délai général de prescription des actions contractuelles en droit estonien. Les traces d'acceptation d'une Licence gratuite sont conservées trois (3) ans à compter de l'acceptation. Les deux sont ensuite supprimées automatiquement."
+            "Les traces d'acceptation d'un compte sont conservées pendant la durée de vie du compte, plus trois (3) ans, soit le délai général de prescription des actions contractuelles en droit estonien. Les traces d'acceptation d'une Licence gratuite sont conservées trois (3) ans à compter de l'acceptation. Les deux sont ensuite supprimées automatiquement.",
+            "Les hachages à clé d'adresses IP conservés avec les utilisations de codes de campagne sont supprimés 12 mois après la fin de la campagne."
           ],
           "id": "data-retention",
           "title": "5. Conservation des données"
@@ -2777,6 +2778,12 @@
                 "Lorsque les Conditions d'utilisation sont acceptées, nous conservons une trace de l'acceptation comme preuve du contrat : le document et sa version, la somme de contrôle du texte accepté, le libellé exact du consentement affiché et sa langue, la méthode utilisée (case à cocher du portail, paiement, invite de la CLI ou option de la CLI en mode non interactif) et l'horodatage. Pour un compte, la trace comprend aussi l'adresse IP et l'agent utilisateur de la requête et, pour un paiement, l'identifiant de la session de paiement.",
                 "Pour une Licence gratuite acceptée sans compte, la trace contient l'identifiant lié à la machine que la licence utilise déjà, c'est-à-dire un hachage à clé de l'identifiant de la machine cliente et la version de la CLI, sans adresse IP ni autre donnée réseau.",
                 "Les bases légales sont l'exécution du contrat (article 6, paragraphe 1, point b, du RGPD) ainsi que le respect de nos obligations légales et la constatation, l'exercice ou la défense de droits en justice (article 6, paragraphe 1, points c et f, du RGPD)."
+              ]
+            },
+            "campaignRedemptions": {
+              "title": "2.8 Utilisation de codes de campagne",
+              "content": [
+                "Lorsqu'un compte utilise un code de campagne, nous conservons avec cette utilisation un hachage à clé de l'adresse IP à l'origine de la demande (l'adresse IPv4 complète, ou le préfixe /64 d'une adresse IPv6), jamais l'adresse elle-même, et nous ne nous en servons que pour limiter le nombre d'utilisations d'une campagne depuis une même adresse réseau. Le hachage est supprimé 12 mois après la fin de la campagne. La base juridique est notre intérêt légitime à prévenir la fraude (article 6, paragraphe 1, point f, du RGPD)."
               ]
             },
             "productTelemetry": {
@@ -10220,7 +10227,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 31 décembre 2026",
+        "effectiveDate": "Date d'entrée en vigueur : 2 janvier 2027",
         "title": "Conditions d'utilisation"
       },
       "meta": {
@@ -10368,7 +10375,7 @@
             "taxes": {
               "title": "7.2 Taxes et droits",
               "content": [
-                "Tous les frais s'entendent hors taxes. Vous êtes responsable de l'ensemble des taxes, droits et prélèvements applicables à votre Abonnement, à l'exclusion des impôts sur le revenu net de Rediacc. Lorsque la loi l'exige, Rediacc collecte et reverse les taxes (y compris la TVA de l'UE), qui sont détaillées sur la facture."
+                "Tous les frais s'entendent hors taxes. Vous êtes responsable de l'ensemble des taxes, droits et prélèvements applicables à votre Abonnement, à l'exclusion des impôts sur le revenu net de Rediacc. Lorsque la loi l'exige, Rediacc collecte et reverse les taxes (y compris la TVA de l'UE), qui sont détaillées sur la facture. Un client professionnel établi hors de l'Union européenne est facturé sans TVA, au titre d'une exportation de services."
               ]
             },
             "autoRenewal": {
@@ -10395,8 +10402,9 @@
           "id": "free-and-beta",
           "title": "10. Licence gratuite, forfaits gratuits et fonctionnalités expérimentales",
           "content": [
-            "La Licence gratuite, le forfait Community, les essais et toute fonctionnalité désignée comme « expérimentale », « bêta » ou « préliminaire » (ensemble, les « Services gratuits ») sont fournis à des fins d'évaluation et pour un usage personnel ou interne. Les Services gratuits peuvent être incomplets, instables ou limités, ou être modifiés sans préavis.",
-            "LES SERVICES GRATUITS SONT FOURNIS « EN L'ÉTAT » (« AS IS »), SANS GARANTIE D'AUCUNE SORTE ET SANS AUCUN ENGAGEMENT DE SERVICE. Rediacc peut modifier, limiter ou interrompre tout Service gratuit à tout moment."
+            "La Licence gratuite, le forfait Community, les essais et toute fonctionnalité désignée comme « expérimentale », « bêta » ou « préliminaire » (ensemble, les « Services gratuits ») sont fournis à des fins d'évaluation et pour un usage personnel ou interne. Les Services gratuits peuvent être incomplets, instables ou limités, et peuvent évoluer dans les conditions décrites au présent article.",
+            "LES SERVICES GRATUITS SONT FOURNIS « EN L'ÉTAT » (« AS IS »), SANS GARANTIE D'AUCUNE SORTE ET SANS AUCUN ENGAGEMENT DE SERVICE. Sous réserve du paragraphe suivant, Rediacc peut modifier, limiter ou interrompre tout Service gratuit à tout moment.",
+            "Si vous êtes un consommateur, Rediacc ne modifie un Service gratuit ou un Abonnement Professional gratuit au titre de l'article 6.6 que pour un motif valable, tel que la sécurité, une exigence légale ou une évolution des Services, sans frais pour vous, et vous en informe à l'avance. Lorsque la modification a une incidence négative plus que mineure sur votre accès au service ou sur son utilisation, Rediacc vous en informe par e-mail au moins trente (30) jours avant sa prise d'effet, et vous pouvez résilier le contrat sans frais dans les trente (30) jours suivant cette information ou la modification, la date la plus tardive étant retenue."
           ]
         },
         "general": {
@@ -10486,9 +10494,9 @@
               ]
             },
             "paid": {
-              "title": "6.3 Abonnements payants",
+              "title": "6.3 Professional et Business",
               "content": [
-                "Professional et Business sont des Abonnements payants souscrits via le portail de compte. Ils comprennent les fonctionnalités, limites et services d'assistance publiés pour eux, ainsi que l'Accord de niveau de service."
+                "Les Abonnements Professional et Business sont souscrits via le portail de compte. Ils comprennent les fonctionnalités, limites et services d'assistance publiés pour eux, ainsi que l'Accord de niveau de service. Business est toujours payant. Professional est payant, sauf pour une Organisation éligible, qui le reçoit sans le prix catalogue en application de l'article 6.6."
               ]
             },
             "enterprise": {
@@ -10504,6 +10512,15 @@
                 "Le <strong>plafond d'activations de Machines</strong> est le nombre maximal de Machines pouvant détenir une activation en même temps. Il est inscrit dans l'Abonnement. Les chiffres publiés pour chaque forfait sont les valeurs par défaut ; un plafond convenu dans un Bon de commande ou un accord de partenariat remplace la valeur par défaut pour cet Abonnement. Le clustering n'est disponible que dans le cadre des accords Enterprise et partenaires.",
                 "Une activation de Machine est consommée lorsqu'un Dépôt est créé, copié ou placé sur une Machine, et elle est libérée automatiquement après une période d'inactivité. Le simple fait de construire une infrastructure, y compris créer un Cluster et y ajouter des Nœuds, ne consomme aucune activation.",
                 "Lorsque toutes les activations sont utilisées, Rediacc peut refuser d'activer une Machine supplémentaire. Les Machines qui détiennent déjà une activation continuent de fonctionner et peuvent renouveler leurs licences existantes ; Rediacc peut consigner ces renouvellements comme un dépassement du plafond et vous contacter pour régulariser l'Abonnement."
+              ]
+            },
+            "eligibleOrganization": {
+              "title": "6.6 Professional gratuit pour les Organisations éligibles",
+              "content": [
+                "Une <strong>« Organisation éligible »</strong> est une personne physique, un projet non commercial, un établissement d'enseignement, un projet open source ou une organisation qui n'est pas un organisme public et qui, avec ses sociétés affiliées, compte moins de cinquante (50) personnes (en équivalent temps plein, prestataires compris) et a réalisé moins de 500 000 USD de chiffre d'affaires et de financement externe levé au cours des douze (12) derniers mois.",
+                "L'éligibilité fait l'objet d'une auto-déclaration dans le portail de compte. Professional est activé dès l'envoi de la déclaration et reste gratuit tant que le Client demeure une Organisation éligible. La déclaration est renouvelée tous les douze (12) mois et mise à jour lorsque le Client cesse d'être éligible. Un seul Abonnement Professional gratuit est disponible par organisation et ses sociétés affiliées. Lorsqu'une déclaration expire ou est révoquée, le Compte revient à Community, et les Dépôts en cours continuent de fonctionner.",
+                "Rediacc peut contrôler la déclaration d'une organisation au plus une fois par période de douze (12) mois, moyennant un préavis écrit de quinze (15) jours, en demandant des documents raisonnables qui l'étayent. L'organisation peut répondre avant que Rediacc n'enregistre une conclusion. Le présent article ne transfère au Client aucune charge de la preuve que la loi fait peser sur Rediacc.",
+                "Si un contrôle établit qu'une organisation n'était pas une Organisation éligible, Rediacc peut révoquer l'Abonnement Professional gratuit et facturer le prix catalogue de Professional pour la période pendant laquelle l'organisation n'était pas éligible, dans la limite des vingt-quatre (24) mois précédant l'avis de contrôle, majoré des intérêts au taux légal. Les contrôles et la facturation rétroactive s'appliquent uniquement aux organisations et jamais à un consommateur."
               ]
             }
           }

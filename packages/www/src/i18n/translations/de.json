@@ -2669,7 +2669,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 2. Dezember 2026",
+        "effectiveDate": "Gültig ab: 2. Januar 2027",
         "title": "Unser Datenschutzversprechen"
       },
       "meta": {
@@ -2700,7 +2700,8 @@
             "Kontaktformulardaten werden so lange aufbewahrt, wie für die Beantwortung Ihrer Anfrage erforderlich. Kontodaten werden für die Dauer Ihres aktiven Kontos plus 30 Tage nach Kontolöschung gespeichert. Abrechnungsunterlagen werden gemäß den geltenden Steuer- und Buchführungsgesetzen aufbewahrt.",
             "Plausible-Analysedaten sind aggregiert und enthalten keine personenbezogenen Daten, daher gelten Datenspeicherungsrichtlinien nicht für diese Daten.",
             "Produkttelemetriedaten werden als Roh-Traces bis zu 90 Tage zu Debugging-Zwecken aufbewahrt. Aggregierte Telemetriemetriken werden bis zu 12 Monate aufbewahrt und dann gelöscht. Einzelheiten finden Sie in unserer <a href=\"telemetry-policy\">Telemetrie-Richtlinie</a>.",
-            "Nachweise über die Annahme eines Kontos werden für die Dauer des Kontos plus drei (3) Jahre aufbewahrt; das ist die allgemeine Verjährungsfrist für vertragliche Ansprüche nach estnischem Recht. Nachweise über die Annahme einer Free-Lizenz werden drei (3) Jahre ab der Annahme aufbewahrt. Danach werden beide automatisch gelöscht."
+            "Nachweise über die Annahme eines Kontos werden für die Dauer des Kontos plus drei (3) Jahre aufbewahrt; das ist die allgemeine Verjährungsfrist für vertragliche Ansprüche nach estnischem Recht. Nachweise über die Annahme einer Free-Lizenz werden drei (3) Jahre ab der Annahme aufbewahrt. Danach werden beide automatisch gelöscht.",
+            "Verschlüsselte Hashes von IP-Adressen, die zu eingelösten Aktionscodes gespeichert sind, werden 12 Monate nach dem Ende der Aktion gelöscht."
           ],
           "id": "data-retention",
           "title": "5. Datenspeicherung"
@@ -2777,6 +2778,12 @@
                 "Wenn die Nutzungsbedingungen angenommen werden, speichern wir einen Nachweis der Annahme als Beleg für den Vertragsschluss: das Dokument und seine Version, die Prüfsumme des angenommenen Textes, den genauen angezeigten Wortlaut der Einwilligung samt Sprache, die verwendete Methode (Kontrollkästchen im Portal, Zahlungsvorgang, CLI-Abfrage oder CLI-Parameter im unbeaufsichtigten Betrieb) und den Zeitpunkt. Bei einem Konto enthält der Nachweis zusätzlich die IP-Adresse und den User-Agent der Anfrage, bei einem Zahlungsvorgang die Kennung der Checkout-Sitzung.",
                 "Bei einer Free-Lizenz, die ohne Konto angenommen wird, enthält der Nachweis die maschinenbezogene Kennung, die die Lizenz ohnehin verwendet, also einen geschlüsselten Hash der Kennung des Client-Rechners und die CLI-Version, aber keine IP-Adresse und keine sonstigen Netzwerkdaten.",
                 "Rechtsgrundlagen sind die Erfüllung des Vertrags (Art. 6 Abs. 1 lit. b DSGVO) sowie die Erfüllung unserer rechtlichen Verpflichtungen und die Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen (Art. 6 Abs. 1 lit. c und f DSGVO)."
+              ]
+            },
+            "campaignRedemptions": {
+              "title": "2.8 Einlösung von Aktionscodes",
+              "content": [
+                "Löst ein Konto einen Aktionscode ein, speichern wir zur Einlösung einen verschlüsselten Hash der anfragenden IP-Adresse (die vollständige IPv4-Adresse oder das /64-Präfix einer IPv6-Adresse), niemals die Adresse selbst, und nutzen ihn nur, um zu begrenzen, wie viele Einlösungen einer Aktion von einer Netzwerkadresse kommen. Der Hash wird 12 Monate nach dem Ende der Aktion gelöscht. Rechtsgrundlage ist unser berechtigtes Interesse an der Verhinderung von Betrug (Art. 6 Abs. 1 lit. f DSGVO)."
               ]
             },
             "productTelemetry": {
@@ -10220,7 +10227,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 31. Dezember 2026",
+        "effectiveDate": "Gültig ab: 2. Januar 2027",
         "title": "Nutzungsbedingungen"
       },
       "meta": {
@@ -10366,7 +10373,7 @@
             "taxes": {
               "title": "7.2 Steuern",
               "content": [
-                "Alle Entgelte verstehen sich zuzüglich Steuern. Sie tragen alle auf Ihr Abonnement erhobenen Steuern, Zölle und Abgaben, mit Ausnahme der Steuern auf das Nettoeinkommen von Rediacc. Soweit gesetzlich vorgeschrieben, erhebt Rediacc Steuern (einschließlich EU-Umsatzsteuer) und führt sie ab; sie werden auf der Rechnung gesondert ausgewiesen."
+                "Alle Entgelte verstehen sich zuzüglich Steuern. Sie tragen alle auf Ihr Abonnement erhobenen Steuern, Zölle und Abgaben, mit Ausnahme der Steuern auf das Nettoeinkommen von Rediacc. Soweit gesetzlich vorgeschrieben, erhebt Rediacc Steuern (einschließlich EU-Umsatzsteuer) und führt sie ab; sie werden auf der Rechnung gesondert ausgewiesen. Geschäftskunden mit Sitz außerhalb der Europäischen Union werden ohne Umsatzsteuer abgerechnet, da es sich um eine Ausfuhr von Dienstleistungen handelt."
               ]
             },
             "autoRenewal": {
@@ -10393,8 +10400,9 @@
           "id": "free-and-beta",
           "title": "10. Free-Lizenz, kostenlose Tarife und experimentelle Funktionen",
           "content": [
-            "Die Free-Lizenz, der Tarif Community, Testphasen und alle Funktionen, die als „experimentell“, „Beta“ oder „Vorschau“ gekennzeichnet sind (zusammen „Kostenlose Dienste“), werden zur Evaluierung sowie zur persönlichen oder internen Nutzung bereitgestellt. Kostenlose Dienste können unvollständig, instabil oder eingeschränkt sein oder ohne Vorankündigung geändert werden.",
-            "KOSTENLOSE DIENSTE WERDEN „WIE BESEHEN“ („AS IS“) BEREITGESTELLT, OHNE GEWÄHRLEISTUNG JEGLICHER ART UND OHNE JEDE SERVICEZUSAGE. Rediacc kann jeden Kostenlosen Dienst jederzeit ändern, einschränken oder einstellen."
+            "Die Free-Lizenz, der Tarif Community, Testphasen und alle Funktionen, die als „experimentell“, „Beta“ oder „Vorschau“ gekennzeichnet sind (zusammen „Kostenlose Dienste“), werden zur Evaluierung sowie zur persönlichen oder internen Nutzung bereitgestellt. Kostenlose Dienste können unvollständig, instabil oder eingeschränkt sein und sich nach Maßgabe dieses Abschnitts ändern.",
+            "KOSTENLOSE DIENSTE WERDEN „WIE BESEHEN“ („AS IS“) BEREITGESTELLT, OHNE GEWÄHRLEISTUNG JEGLICHER ART UND OHNE JEDE SERVICEZUSAGE. Vorbehaltlich des folgenden Absatzes kann Rediacc jeden Kostenlosen Dienst jederzeit ändern, einschränken oder einstellen.",
+            "Sind Sie Verbraucher, ändert Rediacc einen Kostenlosen Dienst oder ein kostenloses Professional-Abonnement nach Abschnitt 6.6 nur aus einem triftigen Grund, etwa aus Sicherheitsgründen, aufgrund gesetzlicher Vorgaben oder wegen einer Änderung der Dienste, ohne Kosten für Sie und mit vorheriger Information. Beeinträchtigt die Änderung Ihren Zugang zum Dienst oder dessen Nutzung mehr als nur unerheblich, informiert Rediacc Sie mindestens dreißig (30) Tage vor ihrem Wirksamwerden per E-Mail, und Sie können den Vertrag innerhalb von dreißig (30) Tagen nach dieser Mitteilung oder nach der Änderung, je nachdem, was später eintritt, kostenlos beenden."
           ]
         },
         "general": {
@@ -10484,9 +10492,9 @@
               ]
             },
             "paid": {
-              "title": "6.3 Kostenpflichtige Abonnements",
+              "title": "6.3 Professional und Business",
               "content": [
-                "Professional und Business sind kostenpflichtige Abonnements, die über das Kontoportal erworben werden. Sie umfassen die dafür veröffentlichten Funktionen, Limits und Supportleistungen sowie die Service-Level-Vereinbarung."
+                "Professional- und Business-Abonnements werden über das Kontoportal erworben. Sie umfassen die dafür veröffentlichten Funktionen, Limits und Supportleistungen sowie die Service-Level-Vereinbarung. Business ist immer kostenpflichtig. Professional ist kostenpflichtig, außer für eine Berechtigte Organisation, die es nach Abschnitt 6.6 ohne Listenpreis erhält."
               ]
             },
             "enterprise": {
@@ -10502,6 +10510,15 @@
                 "Die <strong>Obergrenze für Maschinenaktivierungen</strong> ist die Höchstzahl an Maschinen, die gleichzeitig eine Aktivierung halten dürfen. Sie ist im Abonnement hinterlegt. Die veröffentlichten Tarifwerte sind die Standardwerte; eine in einem Bestellformular oder Partnervertrag vereinbarte Obergrenze ersetzt für dieses Abonnement den Standardwert. Clustering ist nur im Rahmen von Enterprise- und Partnerverträgen verfügbar.",
                 "Eine Maschinenaktivierung wird verbraucht, wenn ein Repository auf einer Maschine erstellt, kopiert oder abgelegt wird, und nach einer Zeit der Inaktivität automatisch wieder freigegeben. Der bloße Aufbau von Infrastruktur, einschließlich des Anlegens eines Clusters und des Hinzufügens von Knoten, verbraucht keine Aktivierung.",
                 "Sind alle Aktivierungen belegt, kann Rediacc die Aktivierung einer weiteren Maschine verweigern. Maschinen, die bereits eine Aktivierung halten, laufen weiter und können ihre bestehenden Lizenzen erneuern. Rediacc kann solche Verlängerungen als Überschreitung der Obergrenze vermerken und Sie kontaktieren, um das Abonnement abzustimmen."
+              ]
+            },
+            "eligibleOrganization": {
+              "title": "6.6 Kostenloses Professional für Berechtigte Organisationen",
+              "content": [
+                "Eine <strong>„Berechtigte Organisation“</strong> ist eine Einzelperson, ein nicht kommerzielles Projekt, eine Bildungseinrichtung, ein Open-Source-Projekt oder eine Organisation, die keine Behörde ist und die zusammen mit ihren verbundenen Unternehmen weniger als fünfzig (50) Beschäftigte (Vollzeitäquivalente, einschließlich Auftragnehmern) sowie in den letzten zwölf (12) Monaten weniger als 500.000 USD an Umsatz zuzüglich eingeworbener externer Finanzierung hat.",
+                "Die Berechtigung wird im Kontoportal selbst erklärt. Professional wird mit dem Absenden der Erklärung sofort freigeschaltet und bleibt kostenlos, solange der Kunde eine Berechtigte Organisation ist. Die Erklärung wird alle zwölf (12) Monate erneuert und aktualisiert, sobald der Kunde nicht mehr berechtigt ist. Je Organisation und ihren verbundenen Unternehmen steht ein kostenloses Professional-Abonnement zur Verfügung. Läuft eine Erklärung ab oder wird sie widerrufen, kehrt das Konto zu Community zurück, und laufende Repositories arbeiten weiter.",
+                "Rediacc darf die Erklärung einer Organisation höchstens einmal innerhalb von zwölf (12) Monaten mit einer schriftlichen Frist von fünfzehn (15) Tagen prüfen und dazu angemessene Nachweise anfordern. Die Organisation kann Stellung nehmen, bevor Rediacc ein Ergebnis festhält. Dieser Abschnitt verlagert keine Beweislast, die das Gesetz Rediacc auferlegt, auf den Kunden.",
+                "Ergibt eine Prüfung, dass eine Organisation keine Berechtigte Organisation war, darf Rediacc das kostenlose Professional-Abonnement widerrufen und den Listenpreis von Professional für den Zeitraum in Rechnung stellen, in dem die Organisation nicht berechtigt war, höchstens für die vierundzwanzig (24) Monate vor der Prüfungsankündigung, zuzüglich Zinsen in gesetzlicher Höhe. Prüfung und Nachberechnung gelten nur für Organisationen und niemals für Verbraucher."
               ]
             }
           }

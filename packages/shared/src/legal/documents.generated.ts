@@ -37,6 +37,13 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         sha256: '80923ba8351759791ed9feb6eca10770a9720cdd8686215ebf1c02ca59e97678',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-01.txt`,
       },
+      {
+        version: '2026-12-03',
+        effective: '2027-01-02',
+        material: true,
+        sha256: 'c1668bcda08656bbef6afc4fe0e72e2c526ef647cb5ed96821c1ee07f6a17d7f',
+        archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-03.txt`,
+      },
     ],
   },
   'privacy-policy': {
@@ -70,6 +77,13 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         material: false,
         sha256: 'ac268ee1301773dd74e7b3728719b66033f7af6bba44705bf2ce088d5bcf61d8',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/privacy-policy-2026-12-02.txt`,
+      },
+      {
+        version: '2026-12-03',
+        effective: '2027-01-02',
+        material: true,
+        sha256: '1283062482a1fd1db6d66c630a015f57e042fea3766038e2c92c0ebbbc43d411',
+        archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/privacy-policy-2026-12-03.txt`,
       },
     ],
   },

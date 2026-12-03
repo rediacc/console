@@ -2673,7 +2673,7 @@
         "title": "Domande?"
       },
       "hero": {
-        "effectiveDate": "Data di efficacia: 2 dicembre 2026",
+        "effectiveDate": "Data di efficacia: 2 gennaio 2027",
         "title": "Il Nostro Impegno per la Privacy"
       },
       "meta": {
@@ -2704,7 +2704,8 @@
             "I moduli di contatto vengono conservati nel nostro sistema e-mail per il tempo necessario a rispondere alla vostra richiesta e mantenere la corrispondenza. I dati dell'account vengono conservati per tutta la durata dell'account attivo e per 30 giorni successivi alla sua cancellazione, per consentirne il ripristino. I documenti di fatturazione vengono conservati in conformità alle leggi fiscali e contabili applicabili.",
             "I dati analitici di Plausible sono aggregati e non contengono dati personali, pertanto le politiche di conservazione non vi si applicano.",
             "I dati di telemetria del prodotto vengono conservati come tracce grezze per un massimo di 90 giorni a fini di debug. Le metriche di telemetria aggregate vengono conservate per un massimo di 12 mesi e successivamente cancellate. Per ulteriori dettagli, consultate la nostra <a href=\"telemetry-policy\">Informativa sulla Telemetria</a>.",
-            "Le registrazioni di accettazione di un account sono conservate per tutta la durata dell'account più tre (3) anni, che è il termine generale di prescrizione per le azioni contrattuali secondo il diritto estone. Le registrazioni di accettazione di una Licenza gratuita sono conservate per tre (3) anni dall'accettazione. Entrambe vengono poi eliminate automaticamente."
+            "Le registrazioni di accettazione di un account sono conservate per tutta la durata dell'account più tre (3) anni, che è il termine generale di prescrizione per le azioni contrattuali secondo il diritto estone. Le registrazioni di accettazione di una Licenza gratuita sono conservate per tre (3) anni dall'accettazione. Entrambe vengono poi eliminate automaticamente.",
+            "Gli hash con chiave degli indirizzi IP conservati con i riscatti dei codici promozionali vengono eliminati 12 mesi dopo la fine della campagna."
           ],
           "id": "data-retention",
           "title": "5. Conservazione dei Dati"
@@ -2781,6 +2782,12 @@
                 "Quando i Termini di servizio vengono accettati, conserviamo una registrazione dell'accettazione come prova del contratto: il documento e la sua versione, il checksum del testo accettato, la formulazione esatta del consenso mostrato e la sua lingua, il metodo utilizzato (casella del portale, pagamento, richiesta della CLI o opzione della CLI in modalità non presidiata) e l'ora. Per un account, la registrazione comprende anche l'indirizzo IP e lo user agent della richiesta e, per un pagamento, l'identificativo della sessione di pagamento.",
                 "Per una Licenza gratuita accettata senza account, la registrazione contiene l'identificativo legato al dispositivo che la licenza già utilizza, ossia un hash con chiave dell'identificativo del dispositivo client e la versione della CLI, e nessun indirizzo IP né altro dato di rete.",
                 "Le basi giuridiche sono l'esecuzione del contratto (articolo 6, paragrafo 1, lettera b, del GDPR) e l'adempimento dei nostri obblighi legali e l'accertamento, l'esercizio o la difesa di un diritto in sede giudiziaria (articolo 6, paragrafo 1, lettere c ed f, del GDPR)."
+              ]
+            },
+            "campaignRedemptions": {
+              "title": "2.8 Riscatto di codici promozionali",
+              "content": [
+                "Quando un account riscatta un codice promozionale, conserviamo con il riscatto un hash con chiave dell'indirizzo IP richiedente (l'intero indirizzo IPv4 o il prefisso /64 di un indirizzo IPv6), mai l'indirizzo stesso, e lo usiamo solo per limitare quanti riscatti di una campagna provengono da uno stesso indirizzo di rete. L'hash viene eliminato 12 mesi dopo la fine della campagna. La base giuridica è il nostro legittimo interesse a prevenire le frodi (articolo 6, paragrafo 1, lettera f, del GDPR)."
               ]
             },
             "productTelemetry": {
@@ -10234,7 +10241,7 @@
         "title": "Domande?"
       },
       "hero": {
-        "effectiveDate": "Data di efficacia: 31 dicembre 2026",
+        "effectiveDate": "Data di efficacia: 2 gennaio 2027",
         "title": "Termini di servizio"
       },
       "meta": {
@@ -10382,7 +10389,7 @@
             "taxes": {
               "title": "7.2 Imposte",
               "content": [
-                "Tutti i corrispettivi sono al netto delle imposte. Siete responsabili di tutte le imposte, tasse e oneri applicati al vostro Abbonamento, escluse le imposte sul reddito netto di Rediacc. Quando la legge lo richiede, Rediacc riscuote e versa le imposte (compresa l'IVA UE), che sono indicate separatamente in fattura."
+                "Tutti i corrispettivi sono al netto delle imposte. Siete responsabili di tutte le imposte, tasse e oneri applicati al vostro Abbonamento, escluse le imposte sul reddito netto di Rediacc. Quando la legge lo richiede, Rediacc riscuote e versa le imposte (compresa l'IVA UE), che sono indicate separatamente in fattura. Un cliente business con sede fuori dall'Unione europea riceve fattura senza IVA, trattandosi di un'esportazione di servizi."
               ]
             },
             "autoRenewal": {
@@ -10409,8 +10416,9 @@
           "id": "free-and-beta",
           "title": "10. Licenza gratuita, piani gratuiti e funzionalità sperimentali",
           "content": [
-            "La Licenza gratuita, il piano Community, le prove e qualsiasi funzionalità indicata come \"sperimentale\", \"beta\" o \"anteprima\" (insieme, \"Servizi Gratuiti\") sono forniti per valutazione e per uso personale o interno. I Servizi Gratuiti possono essere incompleti, instabili o limitati, oppure modificati senza preavviso.",
-            "I SERVIZI GRATUITI SONO FORNITI \"COSÌ COME SONO\" (\"AS IS\"), SENZA GARANZIE DI ALCUN TIPO E SENZA ALCUN IMPEGNO DI SERVIZIO. Rediacc può modificare, limitare o interrompere qualsiasi Servizio Gratuito in qualsiasi momento."
+            "La Licenza gratuita, il piano Community, le prove e qualsiasi funzionalità indicata come \"sperimentale\", \"beta\" o \"anteprima\" (insieme, \"Servizi Gratuiti\") sono forniti per valutazione e per uso personale o interno. I Servizi Gratuiti possono essere incompleti, instabili o limitati, e possono cambiare secondo quanto descritto nella presente Sezione.",
+            "I SERVIZI GRATUITI SONO FORNITI \"COSÌ COME SONO\" (\"AS IS\"), SENZA GARANZIE DI ALCUN TIPO E SENZA ALCUN IMPEGNO DI SERVIZIO. Fatto salvo il paragrafo seguente, Rediacc può modificare, limitare o interrompere qualsiasi Servizio Gratuito in qualsiasi momento.",
+            "Se siete consumatori, Rediacc modifica un Servizio Gratuito o un Abbonamento Professional gratuito ai sensi della Sezione 6.6 solo per un motivo valido, come la sicurezza, un obbligo di legge o una modifica dei Servizi, senza costi per voi e informandovi in anticipo. Se la modifica incide negativamente in modo non trascurabile sul vostro accesso al servizio o sul suo utilizzo, Rediacc ve lo comunica via email almeno trenta (30) giorni prima che abbia effetto, e potete recedere dal contratto gratuitamente entro trenta (30) giorni da tale comunicazione o dalla modifica, se successiva."
           ]
         },
         "general": {
@@ -10500,9 +10508,9 @@
               ]
             },
             "paid": {
-              "title": "6.3 Abbonamenti a pagamento",
+              "title": "6.3 Professional e Business",
               "content": [
-                "Professional e Business sono Abbonamenti a pagamento acquistati tramite il portale account. Includono le funzionalità, i limiti e il supporto pubblicati per essi, oltre all'Accordo sul livello di servizio."
+                "Gli Abbonamenti Professional e Business si acquistano tramite il portale account. Includono le funzionalità, i limiti e il supporto pubblicati per essi, oltre all'Accordo sul livello di servizio. Business è sempre a pagamento. Professional è a pagamento, tranne che per un'Organizzazione Idonea, che lo riceve senza prezzo di listino ai sensi della Sezione 6.6."
               ]
             },
             "enterprise": {
@@ -10518,6 +10526,15 @@
                 "Il <strong>limite massimo di attivazioni di Dispositivi</strong> è il numero massimo di Dispositivi che possono detenere un'attivazione contemporaneamente. È registrato nell'Abbonamento. Le cifre pubblicate per i piani sono i valori predefiniti; un limite concordato in un Modulo d'Ordine o in un accordo con un partner sostituisce il valore predefinito per quell'Abbonamento. Il clustering è disponibile solo con gli accordi Enterprise e con i partner.",
                 "Un'attivazione di Dispositivo viene consumata quando un Repository è creato, copiato o collocato su un Dispositivo, e viene rilasciata automaticamente dopo un periodo di inattività. La sola costruzione dell'infrastruttura, compresa la creazione di un Cluster e l'aggiunta di Nodi, non consuma alcuna attivazione.",
                 "Quando tutte le attivazioni sono in uso, Rediacc può rifiutare di attivare un Dispositivo aggiuntivo. I Dispositivi che detengono già un'attivazione continuano a funzionare e possono rinnovare le licenze esistenti; Rediacc può registrare tali rinnovi come superamento del limite e contattarvi per riallineare l'Abbonamento."
+              ]
+            },
+            "eligibleOrganization": {
+              "title": "6.6 Professional gratuito per le Organizzazioni Idonee",
+              "content": [
+                "Un'<strong>\"Organizzazione Idonea\"</strong> è una persona fisica, un progetto non commerciale, un istituto di istruzione, un progetto open source oppure un'organizzazione che non è un ente pubblico e che, insieme alle sue affiliate, ha meno di cinquanta (50) addetti (equivalenti a tempo pieno, collaboratori esterni inclusi) e meno di 500.000 USD tra ricavi e finanziamenti esterni raccolti negli ultimi dodici (12) mesi.",
+                "L'idoneità è autocertificata nel portale account. Professional viene attivato non appena l'autocertificazione è inviata e resta gratuito finché il Cliente rimane un'Organizzazione Idonea. L'autocertificazione si rinnova ogni dodici (12) mesi e va aggiornata quando il Cliente cessa di essere idoneo. È disponibile un solo Abbonamento Professional gratuito per organizzazione e sue affiliate. Quando un'autocertificazione scade o viene revocata, l'Account torna a Community e i Repository in esecuzione continuano a funzionare.",
+                "Rediacc può verificare l'autocertificazione di un'organizzazione al massimo una volta ogni dodici (12) mesi, con un preavviso scritto di quindici (15) giorni, chiedendo documenti ragionevoli a supporto. L'organizzazione può rispondere prima che Rediacc registri un esito. La presente Sezione non sposta sul Cliente alcun onere della prova che la legge pone a carico di Rediacc.",
+                "Se una verifica dimostra che un'organizzazione non era un'Organizzazione Idonea, Rediacc può revocare l'Abbonamento Professional gratuito e fatturare il prezzo di listino di Professional per il periodo in cui l'organizzazione non era idonea, per non più dei ventiquattro (24) mesi precedenti l'avviso di verifica, oltre agli interessi al tasso legale. Le verifiche e la fatturazione retroattiva si applicano solo alle organizzazioni e mai a un consumatore."
               ]
             }
           }

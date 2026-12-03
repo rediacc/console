@@ -2669,7 +2669,7 @@
         "title": "¿Preguntas?"
       },
       "hero": {
-        "effectiveDate": "Fecha de entrada en vigor: 2 de diciembre de 2026",
+        "effectiveDate": "Fecha de entrada en vigor: 2 de enero de 2027",
         "title": "Nuestro compromiso de privacidad"
       },
       "meta": {
@@ -2700,7 +2700,8 @@
             "Los datos del formulario de contacto se conservan en nuestro sistema de correo electrónico el tiempo necesario para responder a su consulta y mantener registros de correspondencia. Los datos de la cuenta se conservan durante la vigencia de su cuenta activa más 30 días después de la eliminación de la cuenta para permitir la recuperación. Los registros de facturación se conservan según lo requieran las leyes fiscales y contables aplicables.",
             "Los datos analíticos de Plausible son agregados y no contienen datos personales, por lo que las políticas de retención de datos no se aplican a ellos.",
             "Los datos de telemetría del producto se conservan como trazas sin procesar durante un máximo de 90 días con fines de depuración. Las métricas de telemetría agregadas se conservan durante un máximo de 12 meses y luego se eliminan. Para más detalles, consulte nuestra <a href=\"telemetry-policy\">Política de telemetría</a>.",
-            "Los registros de aceptación de una cuenta se conservan mientras la cuenta exista y durante tres (3) años más, que es el plazo general de prescripción de las reclamaciones contractuales según la legislación estonia. Los registros de aceptación de una Licencia gratuita se conservan durante tres (3) años desde la aceptación. Después, ambos se eliminan automáticamente."
+            "Los registros de aceptación de una cuenta se conservan mientras la cuenta exista y durante tres (3) años más, que es el plazo general de prescripción de las reclamaciones contractuales según la legislación estonia. Los registros de aceptación de una Licencia gratuita se conservan durante tres (3) años desde la aceptación. Después, ambos se eliminan automáticamente.",
+            "Los hashes con clave de direcciones IP guardados con los canjes de códigos de campaña se eliminan 12 meses después de que termine la campaña."
           ],
           "id": "data-retention",
           "title": "5. Retención de datos"
@@ -2775,6 +2776,12 @@
                 "Cuando se aceptan las Condiciones del servicio, conservamos un registro de la aceptación como prueba del contrato: el documento y su versión, la suma de verificación del texto aceptado, el texto exacto del consentimiento mostrado y su idioma, el método utilizado (casilla del portal, pago, pregunta de la CLI o indicador de la CLI en modo desatendido) y la fecha y hora. En el caso de una cuenta, el registro incluye además la dirección IP y el agente de usuario de la solicitud y, en el caso de un pago, el identificador de la sesión de pago.",
                 "Cuando se acepta una Licencia gratuita sin cuenta, el registro contiene el identificador basado en la máquina que la licencia ya utiliza, es decir, un hash con clave del identificador de la máquina cliente y la versión de la CLI, y no incluye ninguna dirección IP ni otros datos de red.",
                 "Las bases jurídicas son la ejecución del contrato (artículo 6, apartado 1, letra b, del RGPD) y el cumplimiento de nuestras obligaciones legales y la formulación, el ejercicio o la defensa de reclamaciones (artículo 6, apartado 1, letras c y f, del RGPD)."
+              ]
+            },
+            "campaignRedemptions": {
+              "title": "2.8 Canje de códigos de campaña",
+              "content": [
+                "Cuando una cuenta canjea un código de campaña, guardamos con el canje un hash con clave de la dirección IP solicitante (la dirección IPv4 completa o el prefijo /64 de una dirección IPv6), nunca la dirección en sí, y lo usamos solo para limitar cuántos canjes de una campaña proceden de una misma dirección de red. El hash se elimina 12 meses después de que termine la campaña. La base jurídica es nuestro interés legítimo en prevenir el fraude (artículo 6, apartado 1, letra f, del RGPD)."
               ]
             },
             "productTelemetry": {
@@ -10216,7 +10223,7 @@
         "title": "¿Preguntas?"
       },
       "hero": {
-        "effectiveDate": "Fecha de entrada en vigor: 31 de diciembre de 2026",
+        "effectiveDate": "Fecha de entrada en vigor: 2 de enero de 2027",
         "title": "Condiciones del servicio"
       },
       "meta": {
@@ -10364,7 +10371,7 @@
             "taxes": {
               "title": "7.2 Impuestos",
               "content": [
-                "Todas las tarifas se entienden sin impuestos. Usted es responsable de todos los impuestos, aranceles y gravámenes que recaigan sobre su Suscripción, excepto los impuestos sobre los ingresos netos de Rediacc. Cuando la ley lo exige, Rediacc recauda e ingresa los impuestos (incluido el IVA de la UE), que se detallan en la factura."
+                "Todas las tarifas se entienden sin impuestos. Usted es responsable de todos los impuestos, aranceles y gravámenes que recaigan sobre su Suscripción, excepto los impuestos sobre los ingresos netos de Rediacc. Cuando la ley lo exige, Rediacc recauda e ingresa los impuestos (incluido el IVA de la UE), que se detallan en la factura. A un cliente empresarial establecido fuera de la Unión Europea se le factura sin IVA, como exportación de servicios."
               ]
             },
             "autoRenewal": {
@@ -10391,8 +10398,9 @@
           "id": "free-and-beta",
           "title": "10. Licencia gratuita, planes gratuitos y funcionalidades experimentales",
           "content": [
-            "La Licencia gratuita, el plan Community, las pruebas y cualquier funcionalidad designada como \"experimental\", \"beta\" o \"preliminar\" (conjuntamente, \"Servicios Sin Cargo\") se ofrecen para evaluación y para uso personal o interno. Los Servicios Sin Cargo pueden estar incompletos, ser inestables o limitados, o cambiar sin previo aviso.",
-            "LOS SERVICIOS SIN CARGO SE OFRECEN \"TAL CUAL\" (\"AS IS\"), SIN GARANTÍA DE NINGÚN TIPO Y SIN NINGÚN COMPROMISO DE SERVICIO. Rediacc puede modificar, limitar o interrumpir cualquier Servicio Sin Cargo en cualquier momento."
+            "La Licencia gratuita, el plan Community, las pruebas y cualquier funcionalidad designada como \"experimental\", \"beta\" o \"preliminar\" (conjuntamente, \"Servicios Sin Cargo\") se ofrecen para evaluación y para uso personal o interno. Los Servicios Sin Cargo pueden estar incompletos, ser inestables o limitados, y pueden cambiar según lo previsto en esta Sección.",
+            "LOS SERVICIOS SIN CARGO SE OFRECEN \"TAL CUAL\" (\"AS IS\"), SIN GARANTÍA DE NINGÚN TIPO Y SIN NINGÚN COMPROMISO DE SERVICIO. Sin perjuicio del párrafo siguiente, Rediacc puede modificar, limitar o interrumpir cualquier Servicio Sin Cargo en cualquier momento.",
+            "Si usted es consumidor, Rediacc solo modifica un Servicio Sin Cargo o una Suscripción Professional gratuita conforme a la Sección 6.6 por un motivo válido, como la seguridad, una exigencia legal o un cambio en los Servicios, sin coste para usted y avisándole con antelación. Si el cambio afecta negativamente a su acceso al servicio o a su uso de forma más que menor, Rediacc se lo comunica por correo electrónico al menos treinta (30) días antes de que surta efecto, y usted puede resolver el contrato sin coste en los treinta (30) días siguientes a ese aviso o al cambio, lo que ocurra más tarde."
           ]
         },
         "general": {
@@ -10482,9 +10490,9 @@
               ]
             },
             "paid": {
-              "title": "6.3 Suscripciones de pago",
+              "title": "6.3 Professional y Business",
               "content": [
-                "Professional y Business son Suscripciones de pago que se contratan a través del portal de cuentas. Incluyen las funcionalidades, los límites y el soporte publicados para ellas, así como el Acuerdo de nivel de servicio."
+                "Las Suscripciones Professional y Business se contratan a través del portal de cuentas. Incluyen las funcionalidades, los límites y el soporte publicados para ellas, así como el Acuerdo de nivel de servicio. Business siempre es de pago. Professional es de pago, salvo para una Organización Elegible, que lo recibe sin coste de lista conforme a la Sección 6.6."
               ]
             },
             "enterprise": {
@@ -10500,6 +10508,15 @@
                 "El <strong>límite máximo de activaciones de Máquinas</strong> es el número máximo de Máquinas que pueden tener una activación al mismo tiempo. Se registra en la Suscripción. Las cifras publicadas de cada plan son los valores predeterminados; un límite acordado en un Formulario de Pedido o en un acuerdo con un socio sustituye al valor predeterminado para esa Suscripción. La creación de clústeres solo está disponible con acuerdos Enterprise y de socios.",
                 "Una activación de Máquina se consume cuando se crea, copia o coloca un Repositorio en una Máquina, y se libera automáticamente tras un período de inactividad. Construir infraestructura por sí solo, incluido crear un Clúster y unir Nodos a él, no consume ninguna activación.",
                 "Cuando todas las activaciones están en uso, Rediacc puede negarse a activar una Máquina adicional. Las Máquinas que ya tienen una activación siguen funcionando y pueden renovar sus licencias existentes, y Rediacc puede registrar tales renovaciones como un exceso sobre el límite y ponerse en contacto con usted para regularizar la Suscripción."
+              ]
+            },
+            "eligibleOrganization": {
+              "title": "6.6 Professional gratuito para Organizaciones Elegibles",
+              "content": [
+                "Una <strong>\"Organización Elegible\"</strong> es una persona física, un proyecto sin ánimo de lucro, una institución educativa, un proyecto de código abierto o una organización que no es un organismo público y que, junto con sus afiliadas, tiene menos de cincuenta (50) personas en plantilla (en equivalente a jornada completa, contratistas incluidos) y menos de 500.000 USD de ingresos más financiación externa captada en los últimos doce (12) meses.",
+                "La elegibilidad se declara en el portal de cuentas mediante una declaración responsable. Professional se activa en cuanto se envía la declaración y sigue siendo gratuito mientras el Cliente siga siendo una Organización Elegible. La declaración se renueva cada doce (12) meses y se actualiza cuando el Cliente deja de ser elegible. Hay una Suscripción Professional gratuita por organización y sus afiliadas. Cuando una declaración caduca o se revoca, la Cuenta vuelve a Community y los Repositorios en ejecución siguen funcionando.",
+                "Rediacc puede auditar la declaración de una organización como máximo una vez cada doce (12) meses, con un preaviso por escrito de quince (15) días, solicitando documentos razonables que la respalden. La organización puede responder antes de que Rediacc registre una conclusión. Esta Sección no traslada al Cliente ninguna carga de la prueba que la ley atribuya a Rediacc.",
+                "Si una auditoría demuestra que una organización no era una Organización Elegible, Rediacc puede revocar la Suscripción Professional gratuita y facturar el precio de lista de Professional por el periodo en que la organización no era elegible, con un máximo de los veinticuatro (24) meses anteriores al aviso de auditoría, más los intereses al tipo legal. Las auditorías y la facturación retroactiva se aplican solo a organizaciones y nunca a un consumidor."
               ]
             }
           }
