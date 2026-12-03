@@ -138,7 +138,7 @@ export function runRecordOf(runs: readonly RanCommand[]): string {
   return `${head}\n[The first lines of each result, as data:]\n${fenced}`;
 }
 
-/** How the replay words a kept output: only one cut at the body's bound is partial; a shorter one is whole. */
+/** How the replay words a kept output: one cut at the body's bound is partial. A cut stops on a character boundary, so it can leave up to 4 bytes under the bound and cannot be told from a whole output that long; an output within 4 bytes of the bound is worded partial too, and a shorter one is whole (review 68f5f20a.1). */
 function keptOutputLine(output: string): string {
   const cut = new TextEncoder().encode(output).length >= AI_REPLY_CALL_OUTPUT_MAX_BYTES - 4;
   return cut

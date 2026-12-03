@@ -236,5 +236,8 @@ describe('a later turn after the result store is gone', () => {
       'partial output, truncated'
     );
     expect(replay('container-xyz https://a.example')).not.toContain('truncated');
+    // The margin the comment states: 4 bytes under the bound still reads partial, 5 under reads whole.
+    expect(replay('x'.repeat(AI_REPLY_CALL_OUTPUT_MAX_BYTES - 4))).toContain('partial output');
+    expect(replay('x'.repeat(AI_REPLY_CALL_OUTPUT_MAX_BYTES - 5))).not.toContain('truncated');
   });
 });
