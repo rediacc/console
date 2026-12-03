@@ -468,14 +468,19 @@ class Drill:
         else:
             self._record("PASS", desc)
 
+    def _stderr_has(self, needle: str) -> bool:
+        """The CLI wraps stderr prose to the terminal width (80 columns when stderr is no TTY), so a sentence may span lines: match on whitespace-collapsed text, and on the raw text for a needle that itself spans lines."""
+        text = self.stderr_text()
+        return needle in text or " ".join(needle.split()) in " ".join(text.split())
+
     def assert_stderr_contains(self, needle: str, desc: str) -> None:
-        if needle in self.stderr_text():
+        if self._stderr_has(needle):
             self._record("PASS", desc)
         else:
             self._fail(desc, "stderr does not contain: %s" % needle)
 
     def assert_stderr_not_contains(self, needle: str, desc: str) -> None:
-        if needle in self.stderr_text():
+        if self._stderr_has(needle):
             self._fail(desc, "stderr unexpectedly contains: %s" % needle)
         else:
             self._record("PASS", desc)

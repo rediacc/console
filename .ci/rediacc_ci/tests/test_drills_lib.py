@@ -202,6 +202,29 @@ def test_the_scripted_run_matches_bash() -> None:
     assert "--- assertion 06 FAILED: a failing json assertion" in p[2]
 
 
+WRAPPED_STDERR = (
+    "Config server http://127.0.0.1:1 is unreachable; serving config\\n"
+    "from the offline cache. Changes cannot be saved until the server\\n"
+    "is reachable.\\n"
+)
+
+
+def test_stderr_needle_matches_prose_the_cli_hard_wrapped() -> None:
+    """The CLI wraps stderr prose to 80 columns when it is not a TTY, so a sentence can span lines (vm:check A2.2, 2026-12-03)."""
+    body = (
+        "d.run(['sh', '-c', 'printf %%s \"$W\" >&2'], env={'W': %r})\n"
+        "d.assert_stderr_contains('Changes cannot be saved until the server is reachable.', 'wrapped sentence')\n"
+        "d.assert_stderr_not_contains('Changes cannot be saved until the server is reachable.', 'not-contains fails')\n"
+        "d.assert_stderr_contains('absent sentence', 'missing needle fails')\n"
+    ) % WRAPPED_STDERR.replace("\\n", "\n")
+    code, out, err = _run_port(body)
+    assert code == 1
+    assert "FAIL" in out
+    assert "--- assertion 02 FAILED: not-contains fails" in err
+    assert "--- assertion 03 FAILED: missing needle fails" in err
+    assert "assertion 01 FAILED" not in err
+
+
 @pytest.mark.parametrize(
     ("count", "failures", "selftest", "rc", "word", "forbidden"),
     [
