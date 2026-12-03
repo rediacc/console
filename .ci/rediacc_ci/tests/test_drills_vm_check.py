@@ -5858,6 +5858,30 @@ def test_release_never_removes_a_lock_another_process_took(tmp_path: pathlib.Pat
     assert path.exists()
 
 
+# --------------------------------------------------------------------------- PT4: the receipt carries inputsBy (agent/plans/PLAN-proof-tree.md D2)
+
+
+def test_a_receipt_carries_inputs_by_when_surfaces_gives_it(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    by = {"renet": "1" * 64, "account": "2" * 64}
+    monkeypatch.setattr(vm_check.trigger, "inputs_by", lambda _root: dict(by), raising=False)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["inputsBy"] == by
+    assert receipt["inputs"] == DIGEST
+
+
+def test_a_receipt_has_no_inputs_by_without_the_function(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delattr(vm_check.trigger, "inputs_by", raising=False)
+    rc, out, receipt = run_check(tmp_path, make_world(tmp_path))
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "inputsBy" not in receipt
+
+
 def test_kept_clone_dir_follows_the_ci_quick_formula(tmp_path: pathlib.Path) -> None:
     live = tmp_path / "live"
     live.mkdir()
