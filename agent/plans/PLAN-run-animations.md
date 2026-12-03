@@ -102,7 +102,8 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
   (corrected 2026-12-03, R3) Superseded by the family track boxes RA-TA to RA-TF (D8); this box is closed by them, not worked on its own.
   (corrected 2026-12-03, measured by the RA10 writer) The `npx vitest run --root private/account/web <path>` form fails from the console root (jsdom resolves only under private/account/web/node_modules); the accept runs as `cd private/account/web && npx vitest run <path>`.
 - [ ] RA12 [writer] `StepList.tsx` (seven states, aria-live announcer) replaces StepTimeline in RunBlock, JobDetail, CommandPage, CommandRow, SessionRunsPanel and useJobStream, and StepTimeline.tsx with its test is deleted; tests first: the announcer emits one throttled message per transition; control: `grep -rn StepTimeline private/account/web/src` prints nothing. Accept: `npx vitest run --root private/account/web src/components/console src/components/ai` rc 0.
-  Depends on: RA10.
+  Depends on: RA10, RA-BASE.
+  (corrected 2026-12-03, R4) The shared parts RA12 owns draw with the RA-BASE tokens and glyph primitives.
   (corrected 2026-12-03, measured by the RA10 writer) The `npx vitest run --root private/account/web <path>` form fails from the console root (jsdom resolves only under private/account/web/node_modules); the accept runs as `cd private/account/web && npx vitest run <path>`.
   (corrected 2026-12-03, R3) RA11 is superseded, so RA12 also owns the D6 host: `animations/RunAnimation.tsx` choosing the family component by `spec.family` with the destructive modifier, and the shared parts (machine box, repo card, progress bar, one-line result) the tracks render with; the tracks own only their family components.
 
@@ -113,20 +114,45 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
 - [ ] RA15 [writer] e2e 27-04 rewritten with routed NDJSON from a real captured stream: fork draws the cow-clone frame then a done StepList, push a progress bar with real bytes, a failed push the left-behind frame, a cancel the cancelled frame, and `reducedMotion: 'reduce'` a static frame. Accept: `./run.sh account test e2e --grep 27-04` rc 0.
   Depends on: RA12, RA13.
 
+### P2a: base theme and command analysis, all seven at once, starting now (R4)
+
+- R4 (operator, 2026-12-03, chat): the analysis of each command and the generation of its animation run as parallel AI tracks over one shared base theme, coordinated so no AI time waits on another track. The analysis results are kept in committed files, not in /tmp, so every later agent and lease reads them.
+
+- [ ] RA-BASE [writer] Base theme per docs/01 section 7 and specs/families.json `objectColors`: `components/console/animations/theme.ts` with light and dark tokens for the object colours (original teal, fork or copy purple, image-only or partial-but-safe amber, deleted or failed red, cancelled grey, one neutral progress accent) mapped onto the account web's existing CSS variables, motion tokens (durations, easing, stagger, the reduced-motion static frame), the shared glyph vocabulary every family draws with (machine box, repo card, fork branch, transfer arrow, vault, progress bar, one-line result) as typed SVG primitives with text kept in HTML, and the narrow-layout breakpoint (about 400 px); tests first: every object colour pair meets 3:1 against the panel in light and dark, text tokens 4.5:1; control: a token lowered below 3:1 fails the contrast test. Accept: `cd private/account/web && npx vitest run src/components/console/animations/theme.test.ts` rc 0.
+  Depends on: RA1.
+- [ ] RA-AN-A [writer] Analysis for track A (`cow-clone`, `history`: repo fork, replicate, checkout, commit, then the track's other leaves): per command, docs/06 per-command loop steps 1 to 3 only, reading the real renet, CLI and account code and writing its overlay `packages/shared/src/cli-contract/animations/overlay/<group>.<leaf>.json` with `status: verified` (steps whose `emits` name real step keys, `internal` executor legs, `data` sources, `endStates`, failure paths, `source.files` as `path:line`) or `status: gap` with `backendGaps`; no UI. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-A overlay parsed.
+  Depends on: RA1.
+- [ ] RA-AN-B [writer] Analysis for track B (`transfer`: repo push, migrate, then the track's other leaves), as RA-AN-A. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-B overlay parsed.
+  Depends on: RA1.
+- [ ] RA-AN-C [writer] Analysis for track C (`lifecycle`, `traffic`: repo create, up, down, freeze, promote, canary create, route switch, then the track's other leaves), as RA-AN-A. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-C overlay parsed.
+  Depends on: RA1.
+- [ ] RA-AN-D [writer] Analysis for track D (`backup-vault`, `destructive`: backup run, restore, repo delete, then the track's other leaves), as RA-AN-A. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-D overlay parsed.
+  Depends on: RA1.
+- [ ] RA-AN-E [writer] Analysis for track E (`machine-lifecycle`: machine provision, deprovision, setup, then the track's other leaves), as RA-AN-A. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-E overlay parsed.
+  Depends on: RA1.
+- [ ] RA-AN-F [writer] Analysis for track F (`health-check`, `access`, `storage`, `inspect`: every proxy-capable leaf no other track claims), as RA-AN-A. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-F overlay parsed.
+  Depends on: RA1.
+
 ### P2b: family tracks (R3, D8), one AI agent per track, all six at once
 
 - [ ] RA-TA [writer] Track A per D8: families `cow-clone` and `history`, commands repo fork, replicate, checkout, commit, P1 first; the docs/06 per-command loop for each command to `status: implemented`, its family component under components/console/animations/families/, overlays, fixtures and snapshot tests; tests first; control: one of the track's overlays reverted to the package's predicted step names fails RA16's R3. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --family-track A` rc 0 and `cd private/account/web && npx vitest run src/components/console/animations/families` rc 0.
-  Depends on: RA1, RA10, RA12, RA16.
+  Depends on: RA1, RA10, RA12, RA16, RA-BASE, RA-AN-A.
+  (corrected 2026-12-03, R4) The track starts from the verified overlays of RA-AN-A and draws with the RA-BASE theme and glyphs; its per-command loop resumes at step 4 (fixture, family render, snapshots, `implemented`).
 - [ ] RA-TB [writer] Track B per D8: families `transfer`, commands repo push, migrate, P1 first; the docs/06 per-command loop for each command to `status: implemented`, its family component under components/console/animations/families/, overlays, fixtures and snapshot tests; tests first; control: one of the track's overlays reverted to the package's predicted step names fails RA16's R3. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --family-track B` rc 0 and `cd private/account/web && npx vitest run src/components/console/animations/families` rc 0.
-  Depends on: RA1, RA10, RA12, RA16.
+  Depends on: RA1, RA10, RA12, RA16, RA-BASE, RA-AN-B.
+  (corrected 2026-12-03, R4) The track starts from the verified overlays of RA-AN-B and draws with the RA-BASE theme and glyphs; its per-command loop resumes at step 4 (fixture, family render, snapshots, `implemented`).
 - [ ] RA-TC [writer] Track C per D8: families `lifecycle` and `traffic`, commands repo create, up, down, freeze, promote, canary create, route switch, P1 first; the docs/06 per-command loop for each command to `status: implemented`, its family component under components/console/animations/families/, overlays, fixtures and snapshot tests; tests first; control: one of the track's overlays reverted to the package's predicted step names fails RA16's R3. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --family-track C` rc 0 and `cd private/account/web && npx vitest run src/components/console/animations/families` rc 0.
-  Depends on: RA1, RA10, RA12, RA16.
+  Depends on: RA1, RA10, RA12, RA16, RA-BASE, RA-AN-C.
+  (corrected 2026-12-03, R4) The track starts from the verified overlays of RA-AN-C and draws with the RA-BASE theme and glyphs; its per-command loop resumes at step 4 (fixture, family render, snapshots, `implemented`).
 - [ ] RA-TD [writer] Track D per D8: families `backup-vault` and `destructive`, commands backup run, restore, repo delete, P1 first; the docs/06 per-command loop for each command to `status: implemented`, its family component under components/console/animations/families/, overlays, fixtures and snapshot tests; tests first; control: one of the track's overlays reverted to the package's predicted step names fails RA16's R3. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --family-track D` rc 0 and `cd private/account/web && npx vitest run src/components/console/animations/families` rc 0.
-  Depends on: RA1, RA10, RA12, RA16.
+  Depends on: RA1, RA10, RA12, RA16, RA-BASE, RA-AN-D.
+  (corrected 2026-12-03, R4) The track starts from the verified overlays of RA-AN-D and draws with the RA-BASE theme and glyphs; its per-command loop resumes at step 4 (fixture, family render, snapshots, `implemented`).
 - [ ] RA-TE [writer] Track E per D8: families `machine-lifecycle`, commands machine provision, deprovision, setup, P1 first; the docs/06 per-command loop for each command to `status: implemented`, its family component under components/console/animations/families/, overlays, fixtures and snapshot tests; tests first; control: one of the track's overlays reverted to the package's predicted step names fails RA16's R3. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --family-track E` rc 0 and `cd private/account/web && npx vitest run src/components/console/animations/families` rc 0.
-  Depends on: RA1, RA10, RA12, RA16.
+  Depends on: RA1, RA10, RA12, RA16, RA-BASE, RA-AN-E.
+  (corrected 2026-12-03, R4) The track starts from the verified overlays of RA-AN-E and draws with the RA-BASE theme and glyphs; its per-command loop resumes at step 4 (fixture, family render, snapshots, `implemented`).
 - [ ] RA-TF [writer] Track F per D8: families `health-check`, `access`, `storage` and `inspect`, commands every proxy-capable leaf no other track claims, P1 first; the docs/06 per-command loop for each command to `status: implemented`, its family component under components/console/animations/families/, overlays, fixtures and snapshot tests; tests first; control: one of the track's overlays reverted to the package's predicted step names fails RA16's R3. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --family-track F` rc 0 and `cd private/account/web && npx vitest run src/components/console/animations/families` rc 0.
-  Depends on: RA1, RA10, RA12, RA16.
+  Depends on: RA1, RA10, RA12, RA16, RA-BASE, RA-AN-F.
+  (corrected 2026-12-03, R4) The track starts from the verified overlays of RA-AN-F and draws with the RA-BASE theme and glyphs; its per-command loop resumes at step 4 (fixture, family render, snapshots, `implemented`).
 
 ### P3: coverage gate
 
