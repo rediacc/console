@@ -623,7 +623,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 90 | 4 | 7 | 18541 |
 | `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 38 | 0 | 0 | 2586 |
 | `agent/plans/PLAN-release-credits-compliance.md` | proposed | 68 | 3 | 7 | 19962 |
-| `agent/plans/PLAN-release-notes.md` | approved | 130 | 9 | 4 | 28878 |
+| `agent/plans/PLAN-release-notes.md` | approved | 133 | 6 | 7 | 29581 |
 | `agent/plans/PLAN-release-path-protection-2027.md` | approved | 58 | 4 | 0 | 4609 |
 | `agent/plans/PLAN-remove-autopilot.md` | compacted | 97 | 0 | 30 | 9220 |
 | `agent/plans/PLAN-renet-docker-running-semantics.md` | executing | 79 | 1 | 14 | 17008 |
