@@ -3348,7 +3348,7 @@ def worktree_check(
             session_id,
             state_doc,
             "worktree-orphan",
-            M.N_WORKTREE_VMCHECK % wl_worktrees.unlanded_lines(got),
+            M.N_WORKTREE_VMCHECK % wl_worktrees.unlanded_lines(got, session_id[:8]),
             3,
         )
     elif got["unlanded"] and release_local_running(root):
@@ -3358,7 +3358,7 @@ def worktree_check(
             session_id,
             state_doc,
             "worktree-orphan",
-            M.N_WORKTREE_RELEASE % wl_worktrees.unlanded_lines(got),
+            M.N_WORKTREE_RELEASE % wl_worktrees.unlanded_lines(got, session_id[:8]),
             3,
         )
     elif got["unlanded"] and drill_running(root):
@@ -3368,7 +3368,7 @@ def worktree_check(
             session_id,
             state_doc,
             "worktree-orphan",
-            M.N_WORKTREE_DRILL % wl_worktrees.unlanded_lines(got),
+            M.N_WORKTREE_DRILL % wl_worktrees.unlanded_lines(got, session_id[:8]),
             3,
         )
     elif got["unlanded"] and (
@@ -3381,7 +3381,11 @@ def worktree_check(
             state_doc,
             "worktree-orphan",
             M.N_WORKTREE_STAGED
-            % (len(staged), ", ".join(staged[:5]), wl_worktrees.unlanded_lines(got)),
+            % (
+                len(staged),
+                ", ".join(staged[:5]),
+                wl_worktrees.unlanded_lines(got, session_id[:8]),
+            ),
             3,
         )
     elif got["unlanded"] and green_receipt_on_unpushed_head(root):
@@ -3391,14 +3395,15 @@ def worktree_check(
             session_id,
             state_doc,
             "worktree-orphan",
-            M.N_WORKTREE_RECEIPT % wl_worktrees.unlanded_lines(got),
+            M.N_WORKTREE_RECEIPT % wl_worktrees.unlanded_lines(got, session_id[:8]),
             3,
         )
     elif got["unlanded"]:
         vadd(
             "worktree-unlanded",
             False,
-            M.V_WORKTREE_UNLANDED % (len(got["unlanded"]), wl_worktrees.unlanded_lines(got))
+            M.V_WORKTREE_UNLANDED
+            % (len(got["unlanded"]), wl_worktrees.unlanded_lines(got, session_id[:8]))
             + _lease_rebase_text(root, session_id, merged),
             subject=[row["id"] for row in got["unlanded"]],
         )

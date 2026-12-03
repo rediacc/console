@@ -525,7 +525,7 @@ if cache_path:
     with open(cache_path, "w", encoding="utf-8") as fh:
         json.dump(got["cache"], fh)
 got["statuses"] = len(statuses)
-got["lines"] = W.unlanded_lines(got)
+got["lines"] = W.unlanded_lines(got, session[:8])
 got["report"] = W.report_lines(got)
 print(json.dumps(got))
 """

@@ -172,7 +172,7 @@ def _worktree_check(monkeypatch, repo, vm_check=False):
         WT, "survey", lambda *_a, **_k: {"unlanded": [lease], "cache": {}, "orphans": []}
     )
     monkeypatch.setattr(WT, "live_work", lambda *_a, **_k: [])
-    monkeypatch.setattr(WT, "unlanded_lines", lambda _got: "    w1")
+    monkeypatch.setattr(WT, "unlanded_lines", lambda _got, _me: "    w1")
     monkeypatch.setattr(WT, "report_lines", lambda _got: "")
     queued, blocked = [], []
     monkeypatch.setattr(CK, "outq_add", lambda *a, **_k: queued.append(a[4]))

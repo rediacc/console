@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import importlib.util
 import json
 import os
 import pathlib
@@ -624,8 +625,8 @@ def _drop_revert_pairs(tree, left):
 
 
 def figures(repos, tips, pins, base, pending=frozenset()):
-    """{"dirty", "commits"} for one lease, or {"doubt"} naming the repo git could not read. `pending` is `pending_alive`'s set."""
-    dirty, commits = 0, {}
+    """{"dirty", "commits", "paths"} for one lease, or {"doubt"} naming the repo git could not read. `pending` is `pending_alive`'s set."""
+    dirty, commits, paths = 0, {}, {}
     for repo in sorted(repos):
         row = repos[repo]
         status = _git(row["path"], "status", "--porcelain=v2", "--untracked-files=normal")
@@ -644,7 +645,52 @@ def figures(repos, tips, pins, base, pending=frozenset()):
             return {"doubt": "the landed reading failed in %s" % repo}
         if left:
             commits[repo] = left
-    return {"dirty": dirty, "commits": commits}
+            # The paths the unlanded commits touch, read once per signature: `unlanded_lines` names the resolver classes `land --all` is predicted to use for them (PLAN-landing-all.md D5).
+            touched = _git(row["path"], "show", "--no-renames", "--name-only", "--format=", *left)
+            if touched is None:
+                return {"doubt": "the touched-path reading failed in %s" % repo}
+            paths[repo] = sorted({ln.strip() for ln in touched.splitlines() if ln.strip()})
+    return {"dirty": dirty, "commits": commits, "paths": paths}
+
+
+# The class every path meets first in `land --all` (land_resolvers.resolve's pre-pass), the class of a path no table rule matches (a stop for a hand resolution), and the answer when the table cannot be read.
+CLASS_IDENTICAL = "identical"
+CLASS_UNMATCHED = "unmatched"
+CLASS_UNREAD = "unread"
+_SYSPATH_HOP = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+
+
+def _land_resolvers():
+    """`rediacc_ci.dev.land_resolvers` through the canonical `.claude` hop's scoped `.ci` loader, loaded by file because this module lives outside the `rediacc_hooks` package. Raises ImportError when it cannot load."""
+    spec = importlib.util.spec_from_file_location("_wl_worktrees_syspath", _SYSPATH_HOP)
+    if spec is None or spec.loader is None:
+        raise ImportError("no loadable %s" % _SYSPATH_HOP)
+    hop = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hop)
+    return hop.import_from_ci("rediacc_ci.dev.land_resolvers")
+
+
+def resolver_classes(root, paths):
+    """The resolver classes `land --all` is predicted to use for `paths` ({repo: [path]}, `.` for the console), in table order: `identical` first, then each matched rule's resolver, then `unmatched` when a path matches no rule. `["unread"]` when the table cannot be read, so a blind prediction is said rather than guessed; `[]` for no path."""
+    if not any(paths.values()):
+        return []
+    try:
+        table = _land_resolvers().load_table(pathlib.Path(root))
+    except Exception:
+        return [CLASS_UNREAD]
+    used, unmatched = set(), False
+    for repo, rels in paths.items():
+        for rel in rels:
+            rule = table.match(repo, rel)
+            if rule is None:
+                unmatched = True
+            else:
+                used.add(rule.resolver)
+    ordered = [CLASS_IDENTICAL]
+    ordered.extend(dict.fromkeys(rule.resolver for rule in table.rules if rule.resolver in used))
+    if unmatched:
+        ordered.append(CLASS_UNMATCHED)
+    return ordered
 
 
 def _record_orphans(world, trees):
@@ -750,7 +796,8 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
                 continue
         sig = signature(repos, tips, pins, pending)
         entry = cache.get(lease_id) if isinstance(cache, dict) else None
-        if not isinstance(entry, dict) or entry.get("sig") != sig:
+        # An entry cached before `paths` existed is read again once, so its row can name its resolver classes.
+        if not isinstance(entry, dict) or entry.get("sig") != sig or "paths" not in entry:
             entry = figures(repos, tips, pins, record.get("base") or {}, pending)
             if "doubt" in entry:
                 out["doubts"].append("%s: %s" % (lease_id, entry["doubt"]))
@@ -764,6 +811,7 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
                 "path": str(record.get("path") or ""),
                 "dirty": entry["dirty"],
                 "commits": entry["commits"],
+                "classes": resolver_classes(root, entry.get("paths") or {}),
             }
             # An armed action naming this lease makes the hold legitimate while it covers (wl_armed.covers): the row is listed armed, and `armed-action-due` blocks once the trigger fires. An uncovered row (no arm, or one expired, voided or started) still blocks.
             cover = (armed or {}).get(lease_id)
@@ -781,17 +829,28 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
     return out
 
 
-def unlanded_lines(got):
-    """One line per blocking lease, naming the verb that lands it."""
+def unlanded_lines(got, me):
+    """Two lines per blocking lease: its figures (dirty paths, the unlanded commit count and shas, the predicted resolver classes), then the ready `./run.sh worktree land <id> --all --me <me>` that lands it (PLAN-landing-all.md D5). `me` is the stop's session prefix."""
     lines = []
     for row in got["unlanded"]:
         commits = ", ".join(
             "%s %s" % (repo, " ".join(sha[:SHA_SHOWN] for sha in row["commits"][repo]))
             for repo in sorted(row["commits"])
         )
+        count = sum(len(shas) for shas in row["commits"].values())
         lines.append(
-            "    %s (%s): %d dirty path(s); unlanded commits: %s; ./run.sh worktree land %s"
-            % (row["id"], row["path"], row["dirty"], commits or "none", row["id"])
+            "    %s (%s): %d dirty path(s); %d unlanded commit(s): %s; resolver classes: %s\n"
+            "      ./run.sh worktree land %s --all --me %s"
+            % (
+                row["id"],
+                row["path"],
+                row["dirty"],
+                count,
+                commits or "none",
+                ", ".join(row.get("classes") or ()) or "none",
+                row["id"],
+                me,
+            )
         )
     return "\n".join(lines)
 
