@@ -207,7 +207,7 @@ Commands this target uses (each one as its own background call, read to completi
   - enterprise proofs:  ./run.sh enterprise proof <add|routing|signer|release|replay|proxy|cost|region-loss|remove|keys> --bench
                         (ENTERPRISE_PROOF_BWS_PROJECT set to the enterprise bws project id)
   - LP-<target> boxes:  .claude/hooks/stop/worklist.py --live-proof <me> <plan> <sig> --write
-  - VM proof:           npm run vm:check -- --changed
+  - VM proof:           npm run vm:check -- --commit <sha> --changed
   - drills:             PYTHONPATH=.ci python3 -m rediacc_ci.drills.<name>
   - e2e on the fleet:   rediacc_ci.env.create_e2e_env, then rediacc_ci.testrun.e2e (the e2e-local recipe)
   - edge release:       npm run release:local -- --channel edge [--workers-only --regions <list>] (production only)
@@ -236,7 +236,7 @@ A runner holds a real lease (`worker:<agent-id>`), never `worker:queue`, since `
 
 ### 6. One thing at a time on the local machine; a refused spawn is queued
 
-Writers, or gates, or a fleet `vm:check` or e2e run, never two of them: writers beside gates made load 70-90 and false timeouts. Before a wave, `uptime` is read against `nproc`, and a wave waits while load is above it. The order on this host is writers, landing, one gate run, then the fleet runner's heavy half. Bench, hostinger and production runs work on remote machines and are exempt, except `release:local`, which builds here and counts as a gate.
+Gates, a fleet `vm:check` and an e2e run never overlap each other: writers beside gates made load 70-90 and false timeouts. Writers do not wait for a fleet run: every command a writer starts from its lease root re-execs under `systemd-run --user --scope -p CPUWeight=20` with `VITEST_MAX_WORKERS=4` (`.ci/rediacc_ci/dev/lease_weight.py`, called from `run.sh`), so the fleet run keeps its share and the writers keep landing beside it. Where `systemd-run` is missing or the cpu controller is not delegated, the writer's command runs at full weight and prints one stderr line, and that writer is held back while `uptime` reads above `nproc`. Before a wave, `uptime` is read against `nproc` for the gate run and the fleet runner's heavy half. The order on this host is writers, landing, one gate run, then the fleet runner's heavy half. Bench, hostinger and production runs work on remote machines and are exempt, except `release:local`, which builds here and counts as a gate.
 
 A spawn refused by `block_plan_concurrency` gets its item leased to `worker:queue`, which the lease verb admits only while a live plan holds the item and stamps `HELD_BY:<plan>`, and `--update <me> <id> queued: refused by block_plan_concurrency behind <plan> (#<holding item>)` records the exact refusal. No count of writers refuses a spawn. The brief is kept verbatim in the item's text or the round log, so the retry is a copy. When an agent reports, the queue is retried in roster order before anything new starts.
 
@@ -261,7 +261,7 @@ As each writer reports, spot-check it against the artifact (rule 4), then collec
 
 The SubagentStop hook queues every `present` or `done` TICK line a finished writer reports (grammar lines with nothing owed) in `.claude/hooks/context/state/<me8>-pending-ticks.jsonl`; the hook never ticks. `worklist.py --apply-ticks <me>` lists each queued row as READY, WAIT (a lease commit is not reachable from HEAD by ancestry or its `-x` line yet), CLOSED or REFUSED. With `--write` it runs `--plan-investigate ... present` where the box has no row, then `--plan-tick`, for each ready row. It retires each row that ticked and keeps each refused one with the verb's own reason, exiting 1 when any was refused. The Stop hook prints `READY TICKS: N` (check `ready-ticks`) while ready rows wait. A writer an API error killed is named at every stop with the exact `RESUME: SendMessage to=<agent id> ...` line (check `resume-dead-agent`) until the lead's transcript shows that SendMessage; a resume, never a respawn.
 
-The order of the batch's end is fixed: last landing, the tick batch commit (with the plan, STATE and review commits), then `ci:quick` once, with `vm:check -- --changed` beside it when the push range touches the VM trigger paths in `.ci/config/proof-tiers.json` (CLAUDE.md rule 1), then the push. Anything freshness-red is bumped before the batch, and `pins bump` takes `--task`.
+The order of the batch's end is fixed: last landing, the tick batch commit (with the plan, STATE and review commits), then `ci:quick` once, with `vm:check -- --commit <sha> --changed` beside it when the push range touches the VM trigger paths in `.ci/config/proof-tiers.json` (CLAUDE.md rule 1), then the push. Anything freshness-red is bumped before the batch, and `pins bump` takes `--task`.
 
 ### 9. GITHUB, TIME and OPERATOR: named once, carried by the PR
 
