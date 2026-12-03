@@ -101,12 +101,14 @@ The `release` PR label sets `publish_stable` on the automatic dispatch. When the
 ## Release to Stable (`cd-release-stable.yml`)
 
 ```
-Daily cron: 0 6 * * * UTC
 Manual:     gh workflow run "CD - Release to Stable" -f force=true
+Dry run:    gh workflow run cd-release-stable.yml -f dry_run=true
+Local:      RELEASE_ASKED=ASKED:<YYYY-MM-DDTHH:MM>Z npm run release:local -- --channel stable [--dry-run]
 ```
 
-Promotes the current edge release to the CLI stable channel (R2 `cli/stable/`, the package repos and the `:stable` Docker tags); it deploys no Worker. Runs on a daily cron and refuses to promote a version still inside its `SOAK_DAYS` (7) window unless dispatched with `force: true`, which skips the soak check entirely -- there is no partial-skip.
-A completed `CI - Drift` run on `main` also triggers it through `workflow_run`, and that run skips the soak only when the newest scheduled `Console CI` run (at most 8 days old, green or red on drift steps only) contains the edge tag's commit (`rediacc_ci.release.nightly_tested_edge`); an edge that run did not contain, or any failed lookup, falls back to the soak rule. The rollback-label check and every verify job run the same on all three triggers, and a `cd-release-stable` concurrency group queues them rather than running two at once.
+Promotes the current edge release to the CLI stable channel (R2 `cli/stable/`, the package repos and the `:stable` Docker tags); it deploys no Worker. The workflow runs on dispatch only: it has no schedule and no `workflow_run` trigger, so nothing promotes stable by itself. It refuses to promote a version still inside its `SOAK_DAYS` (7) window unless dispatched with `force: true`, which skips the soak check entirely -- there is no partial-skip.
+A dispatch that is not forced skips the soak only when the newest scheduled `Console CI` run (the weekly one, at most 8 days old, green or red on drift steps only) contains the edge tag's commit (`rediacc_ci.release.nightly_tested_edge`); an edge that run did not contain, or any failed lookup, falls back to the soak rule. `dry_run: true` stops the job after "Check soak period" and prints the selection, so no R2, Docker or tag write runs, and `block_unasked_release` admits it without `RELEASE_ASKED`; any other dispatch needs a proven ask. The rollback-label check and every verify job run the same on every dispatch, and a `cd-release-stable` concurrency group queues dispatches rather than running two at once.
+`release:local --channel stable` is the second path: the same promotion from the operator's machine, behind the same soak gate and the same `RELEASE_ASKED` requirement.
 
 ## Enterprise rings (`cd-enterprise-release.yml`)
 

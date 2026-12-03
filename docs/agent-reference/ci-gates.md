@@ -428,7 +428,7 @@ Re-running (`gh run rerun`) is only appropriate for transient errors (network, f
 
 ### The nightly is reported, not just run
 
-The weekly Console CI verdict is POSTed to the ingest worker (`ci-weekly`) and the daily CI - Drift run mails through ingest. The one remaining writer of the rolling `nightly-red` issue (labelled `bug` + `automated`) is the housekeeping budget check, `scripts/ci/report-budget-check.cjs`, which comments once per failing run and mentions the `github_mentions` handles of `.ci/config/ops-health.json`. Nothing closes that issue automatically; the nightly-status workflow was retired in PLAN-health-checks-local R3.
+The weekly Console CI verdict is POSTed to the ingest worker (`ci-weekly`), which mails it. No scheduled run opens an issue or mentions anyone: a red weekly run reaches a session through `wl_schedred` and the ops-health mail, and the housekeeping budget check reports to its job log and step summary only (PLAN-retire-nightlies-and-mentions D2; the nightly-status workflow went with PLAN-health-checks-local R3 and that plan).
 
 **A scheduled run can also be rehearsed on demand**: `ci.yml` accepts `workflow_dispatch` on `main` (guarded; a dispatch on any other ref fails loudly). It is schedule-equivalent by construction -- `full_suite` is `event != 'push'` and the channel resolves to empty for anything that is not push or pull_request -- so it exercises the nightly path without waiting a day. That matters
 because the alternative is one attempt per 24 hours, which is not a feedback loop.
@@ -449,8 +449,7 @@ Live-but-undeclared is the quieter direction: such a label never reaches the PR 
 **Verify-at-read, for the absent direction only.** The list is a snapshot and the repo's labels change under it. A full run once accused `no-auto-retry` of not existing while it existed and `watchdog-monitor.cjs:1105` was reading it -- someone was mid-way through a delete-and-recreate, and the paginated list came back one short. The empty-list guard does not catch wrong-by-one, so
 a race produced this gate's loudest message, the one about `rollback` and silent fail-open. A gate that cries wolf that hard gets ignored, and is then worth nothing on the day it is right. So a label that looks absent is re-read on its own (`gh api repos/{owner}/{repo}/labels/<name>`, URL-encoded) before it is accused: a 404 confirms the finding, a 200 drops it with a note, and
 anything else (403, 500, network) counts as "could not tell" and the finding stands. Only this direction needs it -- a stale read loses entries, it never invents them, so an extra name cannot be an artifact. In injected mode (`LABEL_INVENTORY_LIVE_FILE`) there is no API to re-read, so the injected list stands as its own authority and findings are reported;
-`LABEL_INVENTORY_PROBE_FILE` is the separate seam that lets the test drive both re-verify outcomes offline. One label is exempt from the absent direction, via a commented allowlist inside the script: `nightly-red` is created on demand by `report-budget-check.cjs` right before it opens the rolling issue. The allowlist re-verifies both halves of its own entry each run, so the
-exemption expires rather than rots.
+`LABEL_INVENTORY_PROBE_FILE` is the separate seam that lets the test drive both re-verify outcomes offline.
 
 Its CI coverage is `kind: 'test'`: `test_gate_label_inventory.py` drives the real gate over the real `.github/labels.yml` inside the `Python package tests` lane, with the live list injected, plus controls that drop a real label and add an undeclared one. The **live** GitHub read is the one part that lane cannot do (it holds no label-read token); run `npm run
 check:ci-label-inventory` locally for that.
