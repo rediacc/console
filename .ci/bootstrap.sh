@@ -162,6 +162,9 @@ REAL_PYTEST="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-tools/pytest/bin/pytest"
 REAL_PYTHON="$TOOL_OWNER_ROOT/.ci/cache/toolchain/uv-tools/pytest/bin/python"
 LEASE_PY="$TOOL_OWNER_ROOT/.ci/rediacc_ci/core_lease.py"
 WRAPPER_MARK="# rediacc core-lease pytest wrapper"
+# The go shim's engine and marker (write_go_shim, below).
+GO_LEASE_PY="$TOOL_OWNER_ROOT/.ci/rediacc_ci/go_lease.py"
+GO_SHIM_MARK="# rediacc core-lease go shim"
 
 # The platform, derived. Same two-axis mapping .ci/scripts/lib/toolchain.sh uses
 # for shfmt and shellcheck, and for the same reason: hardcoding `linux` there
@@ -811,6 +814,89 @@ write_pytest_wrapper() {
     done
 }
 
+# THE GO SHIM. Go sizes `-p` and GOMAXPROCS to every core and reads no config a
+# checkout could set, so one `go test ./...` took about 16 cores outside the
+# core lease (2026-12-03). `~/.local/bin/go`, first on the session PATH and the
+# symlink `./run.sh setup` makes, becomes a marked script: `go build|test|vet|
+# install` run .ci/rediacc_ci/go_lease.py, which caps both at the lease grant,
+# and every other verb execs the real go. The real go's path is kept on a
+# comment line, so a rerun finds it after the symlink is gone.
+
+# True when $1 is a shim this script wrote: a regular file carrying the marker.
+is_go_shim() {
+    [ -f "$1" ] && [ ! -L "$1" ] && grep -qF "$GO_SHIM_MARK" "$1"
+}
+
+# The shim's text for the real go $1, on stdout. %q-quoted paths, as the pytest
+# wrapper's; the engine comes from the invoking checkout, the installed one is
+# the fallback, and a missing engine still runs go.
+go_shim_text() {
+    local real python lease
+    printf -v real '%q' "$1"
+    printf -v python '%q' "$REAL_PYTHON"
+    printf -v lease '%q' "$GO_LEASE_PY"
+    cat <<EOF
+#!/usr/bin/env bash
+$GO_SHIM_MARK, written by .ci/bootstrap.sh; do not edit.
+# real go: $1
+# go build|test|vet|install take -p and GOMAXPROCS from the machine-wide core
+# lease (.ci/rediacc_ci/go_lease.py); every other verb runs the real go untouched.
+real=$real
+if [ ! -x "\$real" ]; then
+    echo "go shim: \$real is missing; run 'bash .ci/bootstrap.sh install' to rewrite the shim" >&2
+    exit 127
+fi
+case "\${1:-}" in
+    build | test | vet | install | -C | -C=*) ;;
+    *) exec "\$real" "\$@" ;;
+esac
+lease=$lease
+top=\$(git rev-parse --show-toplevel 2>/dev/null) && [ -f "\$top/.ci/rediacc_ci/go_lease.py" ] && lease="\$top/.ci/rediacc_ci/go_lease.py"
+[ -f "\$lease" ] || exec "\$real" "\$@"
+python=$python
+[ -x "\$python" ] || python=python3
+exec "\$python" "\$lease" --real "\$real" -- "\$@"
+EOF
+}
+
+# Write the shim over ~/.local/bin/go, atomically and only when the text
+# differs. Only over a symlink (the setup's own) or an earlier shim: any other
+# file there is not this script's to replace. Nothing in CI, and nothing when
+# there is no go to wrap.
+write_go_shim() {
+    local bindir target real tmp
+    [ "${CI:-}" = "true" ] && return 0
+    bindir="${HOME:-/nonexistent}/.local/bin"
+    target="$bindir/go"
+    if [ -L "$target" ]; then
+        real="$(readlink "$target" 2>/dev/null || true)"
+        case "$real" in
+            /*) ;;
+            ?*) real="$bindir/$real" ;;
+        esac
+    elif is_go_shim "$target"; then
+        real="$(sed -n 's/^# real go: //p' "$target" | head -1)"
+    else
+        [ -e "$target" ] && echo "${YELLOW}skip${NC} $target is not a symlink this setup made; the go shim is not written"
+        return 0
+    fi
+    if [ -z "$real" ] || [ ! -x "$real" ]; then
+        echo "${YELLOW}skip${NC} $target names no executable go (${real:-nothing}); the go shim is not written"
+        return 0
+    fi
+    if is_go_shim "$target" && [ "$(cat "$target")" = "$(go_shim_text "$real")" ]; then
+        echo "${GREEN}ok${NC}   $target already leases its cores through go_lease.py"
+        return 0
+    fi
+    tmp="$bindir/.go.shim.$$"
+    if ! { go_shim_text "$real" >"$tmp" && chmod 755 "$tmp" && mv -f "$tmp" "$target"; }; then
+        rm -f "$tmp"
+        echo "${RED}bootstrap${NC}: could not write the go shim at $target" >&2
+        return 1
+    fi
+    echo "${GREEN}ok${NC}   $target leases its cores through go_lease.py (real go: $real)"
+}
+
 # One row per tool. `want` is always printed next to `have`, because "pytest:
 # ok" tells the reader nothing about WHICH pytest answered.
 report_row() {
@@ -1001,6 +1087,7 @@ case "${1:-install}" in
             write_pytest_wrapper || exit 1
             echo "${GREEN}ok${NC}   $TOOL_BIN_DIR/pytest leases its cores through core_lease.py"
         fi
+        write_go_shim || exit 1
         exit 0
         ;;
     *)

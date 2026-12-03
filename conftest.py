@@ -24,7 +24,8 @@ from rediacc_ci.core import bws_env, tmp_capacity
 from rediacc_ci.tests import differential, scratch_tmp
 
 # The sweep of basetemps a KILLED run left, for every test in both pytest roots; see that module for why it is a plugin rather than code here.
-pytest_plugins = ["rediacc_ci.pytest_tmp"]
+# The lease re-exec: an xdist run started past the session pytest wrapper (`python -m pytest -n auto`) re-execs through core_lease.py before its workers start; see that module.
+pytest_plugins = ["rediacc_ci.pytest_tmp", "rediacc_ci.pytest_lease_reexec"]
 
 
 # The lock's real-tree declarations, read ONCE per process. A dict rather than a module-level rebind so no `global` statement is needed; the key names the reason the entry exists rather than being a bare index.
