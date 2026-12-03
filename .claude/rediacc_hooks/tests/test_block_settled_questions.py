@@ -293,6 +293,17 @@ BENCH_PASS += [
     # Controls: a regional config that is not bench, and a design question about a regional bench.
     ("a us config that is not bench", "Could you enter the authenticator code for us-remote?", ""),
     ("a design question about asia-bench", "Should the bench login flow cover asia-bench?", ""),
+    # Worklist eca3243c: a question about the PRODUCTION eu-remote login named the IP-rebind authenticator in a sentence that did not repeat the config, and bench only as the other config. The config named is eu-remote, which the operator's authenticator alone opens, so it passes.
+    (
+        "the eu-remote login with the rebind authenticator in its own sentence",
+        "Your eu-remote login is tied to another network address. Could you enter the IP-rebind authenticator code? The bench configs are unaffected.",
+        "",
+    ),
+    (
+        "the eu-remote login, header names the config",
+        "Could you enter the IP-rebind authenticator code? Bench is unaffected.",
+        "eu-remote login",
+    ),
 ]
 
 

@@ -443,7 +443,13 @@ def _bench_login(text):
     """
     if not re.search(BENCH_NAMED, text) or not re.search(BENCH_ASK_SHAPE, text):
         return None
-    for sentence in re.split(r"(?<=[.?!])\s+", text):
+    sentences = re.split(r"(?<=[.?!])\s+", text)
+    # The config named is eu-remote and no sentence aims a login or code at bench: bench is only the other config, and the authenticator sentence may not repeat the config's name (worklist eca3243c, a production eu-remote question refused for naming the IP-rebind authenticator).
+    if re.search(EU_REMOTE_DOOR, text) and not any(
+        re.search(BENCH_LOGIN_AIMED, sentence) for sentence in sentences
+    ):
+        return None
+    for sentence in sentences:
         if re.search(BENCH_OPERATOR_DOOR, sentence):
             continue
         if re.search(EU_REMOTE_DOOR, sentence) and not re.search(BENCH_LOGIN_AIMED, sentence):
