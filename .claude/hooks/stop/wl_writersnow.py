@@ -10,7 +10,7 @@ THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no 
 
 THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held clusters are its agent's reading, and on 2026-12-02 six rounds held or dropped eleven pricing `[writer]` boxes that `wl_boxready.ready_boxes` named ready. `start_round` writes that verdict beside the survey (`<survey stem>-ready.md`) for the survey agent, and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one `READY-<plan>` cluster per plan (`missed_ready`). A box the survey's section 1 routed to a non-writer group (PRESENT, LIVE-*, GITHUB, TIME, OPERATOR) stays with that group, and a plan the survey names nowhere is outside a filtered round's scope (review 7d8f46bb.2, .4).
 
-THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey asks for a new round only once something moved since it: a tick, or a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings). A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one.
+THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An exhausted survey, or one REFRESH_TICKS of whose boxes read ticked, asks for a new round only once something moved since its round started: a change in the queue signature `start_round` records as `open_sig` (a sha256 over the sorted open Promoted sigs and the sorted ids of the open review findings), which every tick since the start changes. A landing that ticks nothing and brings no finding is not movement; HEAD time no longer counts, since 11 rounds of 2026-11-26 re-sorted 347 unchanged boxes while HEAD moved on every one; and a tick the survey's tables still list is no movement by itself, since a box ticked before the round started (a working-tree tick the survey read as IN-LEASE) ordered four re-surveys of an unchanged queue on 2026-12-03.
 
 THE MEMORY CAP (hint 4ae3cc79, 2026-12-03: a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app). The floor of CAPACITY_FLOOR live writers is a trigger sized for slots, not for RAM, so the REFILL demand also reads MemAvailable: it asks for at most (available GB - MEM_SPARE_GB) / WRITER_MEM_GB more writers, and for none below that (docs/workstation-oom-survival.md section 9).
 
@@ -965,7 +965,7 @@ def capacity(
 ) -> dict:
     """The refill facts of this session's newest round.
 
-    `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no sig named by an open, deferred or leased item of this session (each carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when a box was ticked or the queue signature changed since the round recorded its `open_sig` (an unknown signature on either side counts as moved; `sig_now` a callable returning the current one, None reading `current_queue_sig(root)`, asked only when the survey has no free cluster and no tick, the one case `assess` reads `moved`); `read` is False when there is no round, no survey file or no parseable cluster section.
+    `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no sig named by an open, deferred or leased item of this session (each carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when the queue signature changed since the round recorded its `open_sig` (an unknown signature on either side counts as moved; `sig_now` a callable returning the current one, None reading `current_queue_sig(root)`, asked only when the survey has no free cluster or REFRESH_TICKS ticked sigs, the cases `assess` reads `moved`); `read` is False when there is no round, no survey file or no parseable cluster section.
 
     The live half: `targets` holds one `live_targets` row per target whenever the survey file reads, section 4 or not (`live_ids` the live worker ids, `vm_verified` the VERIFIED vm:check probe); and a cluster of a "blocked behind" subsection joins `free` once every blocker it names has closed (`held_clusters`, `unblocked`: a `BOX:` blocker no Promoted plan knows keeps it held; `open_sigs` a callable returning the Promoted plans' open sigs, asked only when a held cluster names a blocker).
 
@@ -1041,10 +1041,8 @@ def capacity(
     missed = missed_ready(in_scope(boxes, text), clusters, table_rows, done, named | seen)
     facts["free"].extend(missed)
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
-    # Movement since the survey (R20261202.2): a tick, or a queue signature other than the one the round recorded. A landing that ticks nothing and brings no new finding is not movement. Read only when `assess` would read it: no free cluster and no tick.
-    if facts["ticked"] > 0:
-        facts["moved"] = True
-    elif not facts["free"]:
+    # Movement since the round started (R20261202.2): a queue signature other than the one the round recorded, which a tick since the start changes. A landing that ticks nothing and brings no new finding is not movement, and neither is `ticked`: the survey's tables can still list a box ticked before the round (a working-tree tick the survey agent read as IN-LEASE), which ordered four re-surveys of an unchanged queue on 2026-12-03 (rounds 2526d22e to 2e2a8ece). Read only when `assess` would read it: no free cluster, or REFRESH_TICKS table sigs ticked.
+    if not facts["free"] or facts["ticked"] >= REFRESH_TICKS:
         then = last.get("open_sig")
         try:
             now_sig = (sig_now or (lambda: current_queue_sig(root)))()
@@ -1068,7 +1066,7 @@ def in_scope(boxes, text) -> list:
 def assess(clock_fires, clock_facts, cap) -> tuple[str, str]:
     """(kind, why) of the writers-now check: ("staff", "") when live runners start from the current survey, ("due", why) when a new round is due, ("refill", "") when writers start from the current survey, ("", "") otherwise.
 
-    STAFF RUNNERS decides first: a live target with startable boxes that no `runner:<target>` item staffs and no fresh `runner-hold:<target>` item holds (`unstaffed`) orders its runner instead of a new survey, the clock's included, because a survey cannot move a live box and rounds r77 to r81 re-surveyed five times over 230 unstaffed live boxes. A new round is therefore due only once every CODE cluster and every live target with startable boxes is staffed or held. The clock (`due`) decides next; its message carries the capacity shortfall (`short`) beside it. A survey at least REFRESH_GAP_MIN minutes old whose round is not still producing it (`producing`, which the Stop segment sets through `producing(cap, rows, live)`: the round's row passed to the segment's `_wn_live`, itself `survey_live` over the stop's live tasks and fold) is then due once it has no free cluster left and something `moved` since it was written, or once REFRESH_TICKS of its boxes were ticked. A refill fires when the roster counts fewer than CAPACITY_FLOOR live writers, the survey still holds a free cluster (open CODE work) and the host's free memory covers at least one more writer (`mem_room`), inside the clock's window or not. A stand-down or an empty Promoted queue (in `clock_facts`) silences all three.
+    STAFF RUNNERS decides first: a live target with startable boxes that no `runner:<target>` item staffs and no fresh `runner-hold:<target>` item holds (`unstaffed`) orders its runner instead of a new survey, the clock's included, because a survey cannot move a live box and rounds r77 to r81 re-surveyed five times over 230 unstaffed live boxes. A new round is therefore due only once every CODE cluster and every live target with startable boxes is staffed or held. The clock (`due`) decides next; its message carries the capacity shortfall (`short`) beside it. A survey at least REFRESH_GAP_MIN minutes old whose round is not still producing it (`producing`, which the Stop segment sets through `producing(cap, rows, live)`: the round's row passed to the segment's `_wn_live`, itself `survey_live` over the stop's live tasks and fold) is then due, once something `moved` since its round started, when it has no free cluster left or REFRESH_TICKS of its boxes read ticked. A refill fires when the roster counts fewer than CAPACITY_FLOOR live writers, the survey still holds a free cluster (open CODE work) and the host's free memory covers at least one more writer (`mem_room`), inside the clock's window or not. A stand-down or an empty Promoted queue (in `clock_facts`) silences all three.
     """
     if not clock_facts or clock_facts.get("why") or int(clock_facts.get("open") or 0) <= 0:
         return "", ""
@@ -1078,8 +1076,12 @@ def assess(clock_fires, clock_facts, cap) -> tuple[str, str]:
         return "due", WHY_CLOCK
     if not cap or not cap.get("read"):
         return "", ""
-    if (cap.get("age") or 0) >= REFRESH_GAP_MIN and not cap.get("producing"):
-        if not cap["free"] and cap.get("moved", True):
+    if (
+        (cap.get("age") or 0) >= REFRESH_GAP_MIN
+        and not cap.get("producing")
+        and cap.get("moved", True)
+    ):
+        if not cap["free"]:
             return "due", WHY_EXHAUSTED % cap["round"]
         if cap["ticked"] >= REFRESH_TICKS:
             return "due", WHY_TICKED % (cap["ticked"], cap["round"], REFRESH_TICKS)

@@ -218,6 +218,20 @@ def refresh_cases(tmp):
     )
     unknown = cap(tmp, items=quiet, done=(), sig="s1")
     check("a round without open_sig counts as moved", W.assess(False, OPEN, unknown), want)
+    # A survey table that still lists a box ticked BEFORE the round started is no movement: the round's open_sig already left that box out (2026-12-03, rounds 2526d22e to 2e2a8ece: two working-tree ticks the survey listed as IN-LEASE ordered four re-surveys of an unchanged queue).
+    stale = cap(tmp, items=staffed, sig="s1", open_sig="s1")
+    check("a pre-round tick in the survey table is counted", stale["ticked"], 1)
+    check(
+        "an exhausted survey whose table lists a pre-round tick waits for the clock",
+        W.assess(False, OPEN, stale),
+        ("", ""),
+    )
+    ticked_since = cap(tmp, items=staffed, sig="s2", open_sig="s1")
+    check(
+        "a tick since the round started makes the exhausted survey due",
+        W.assess(False, OPEN, ticked_since),
+        want,
+    )
     young = cap(tmp, items=staffed, survey_age_min=3)
     check("an exhausted survey younger than the gap waits", W.assess(False, OPEN, young), ("", ""))
     unreadable = cap(tmp, text="# survey with no cluster section\n")
@@ -233,6 +247,19 @@ def refresh_cases(tmp):
     )
     fewer = cap(tmp, text=text, done=tuple(many[1:]))
     check("one tick fewer refills instead", W.assess(False, OPEN, fewer), ("refill", ""))
+    # The same ticks made before the round started (its open_sig unchanged since) are the survey's own lag, not a reason to re-survey: the round refills instead.
+    before = cap(tmp, text=text, done=tuple(many), sig="s1", open_sig="s1")
+    check(
+        "pre-round ticks with an unchanged queue refill instead",
+        W.assess(False, OPEN, before),
+        ("refill", ""),
+    )
+    after = cap(tmp, text=text, done=tuple(many), sig="s2", open_sig="s1")
+    check(
+        "the same ticks with a changed queue ask for a new round",
+        W.assess(False, OPEN, after),
+        want,
+    )
     check("the refresh numbers are 1.5x faster", (W.REFRESH_TICKS, W.REFRESH_GAP_MIN), (5, 5))
 
 
