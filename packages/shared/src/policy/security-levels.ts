@@ -223,6 +223,45 @@ export const SECURITY_SETTINGS = [
     controls: { soc2: ['CC6.3', 'CC8.1'], iso27001: ['A.8.2'] },
   },
   {
+    // D7: the optional security mails the org makes mandatory (a user's opt-out is overridden). The
+    // column is null (none) by default; a superset of keys is stricter. Hardened and Strict per Open
+    // ruling 7.
+    key: 'notice.mandatorySecurityMails',
+    class: 'notice',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['mandatory_security_mails'] },
+    apply: { mode: 'preset' },
+    direction: 'superset-stricter',
+    levels: {
+      standard: [],
+      hardened: ['newDeviceLogin', 'failedLoginLockout'],
+      strict: [
+        'newDeviceLogin',
+        'failedLoginLockout',
+        'deviceCodeApproved',
+        'apiTokenCreated',
+        'sessionRevoked',
+      ],
+    },
+    tightenBy: 'none',
+    weight: 5,
+    controls: { soc2: ['CC7.2'], iso27001: ['A.8.15'] },
+  },
+  {
+    // D7: the email domains an invitation may go to (null is any, `*.example.com` admits
+    // subdomains). The values are org-specific, so no preset moves it and it carries no levels; the
+    // checklist recommends setting it.
+    key: 'membership.inviteDomains',
+    class: 'membership',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['invite_domains'] },
+    apply: { mode: 'excluded', reason: 'org-specific values; the checklist recommends setting it' },
+    direction: 'true-stricter',
+    tightenBy: 'none',
+    weight: 5,
+    controls: { soc2: ['CC6.2'], iso27001: ['A.5.16'] },
+  },
+  {
     key: 'config.maxIdleLockMinutes',
     class: 'config',
     scope: 'store',

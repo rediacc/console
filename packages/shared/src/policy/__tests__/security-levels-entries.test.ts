@@ -48,6 +48,9 @@ describe('registry entries of the existing knobs (R2)', () => {
         'token.apiExpiryRequired',
         'token.agentGrantMaxDays',
         'console.unattendedMaxHours',
+        // D1: invite domains and mandatory mails of D7, on org_security_settings
+        'membership.inviteDomains',
+        'notice.mandatorySecurityMails',
       ].sort(byText)
     );
     expect(getSecuritySetting('config.approvalWindowMaxMinutes')).toBeUndefined();
