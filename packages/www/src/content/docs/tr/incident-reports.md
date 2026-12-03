@@ -1,6 +1,6 @@
 ---
 title: "Olay Raporları: Aşamalı, İmzalı ve Doğrulanabilir"
-description: "Bir müşteri deposundaki olay için erken uyarıyı, bildirimi ve nihai raporu JSON, STIX 2.1 veya PDF olarak üretin. Her rapor Ed25519 ile imzalanır, QR doğrulama bağlantısı taşır ve alanlarını NIS2, 2025/302 biçimi ve GDPR md. 33(3) ile eşler."
+description: "Bir olay için erken uyarı, bildirim ve nihai raporu JSON, STIX 2.1 veya PDF olarak, imzalı ve doğrulanabilir biçimde oluşturun; alanlar NIS2 ve GDPR'a eşlenir."
 category: "Guides"
 tags:
   - security
@@ -8,37 +8,30 @@ tags:
 subcategory: data-protection
 order: 11
 language: tr
-sourceHash: "d7f6e084c5c1d0d9"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "c9d9d4f7c97a69a6"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-# Olay Raporları
+# Olay raporları
 
-Bildirilmiş bir olay ([olay müdahalesi](/tr/docs/incident-response)), müşterinin bir düzenleyici kuruma sunacağı üç aşamalı rapor üretir. Rediacc belgeleri kanıttan üretir. Bir olayın önemli veya bildirilebilir olup olmadığı müşterinin takdirinde kalır ve her rapor bunu belirtir.
+Bildirilmiş bir olay ([Olay müdahalesi](/en/docs/incident-response)), bir düzenleyici kuruma sunulmak üzere üç aşamalı rapor üretir. Rediacc belgeleri kanıttan oluşturur. Bir olayın önemli veya bildirilebilir olup olmadığı müşterinin kararı olarak kalır ve her rapor bunu belirtir. Rediacc müşteri adına hiçbir şey sunmaz.
 
 ## Aşamalar
 
-Her aşama aşağıda listelenen bölümleri ekler ve bir önceki aşamanın bölümlerini devralır; hiçbir aşamanın istemediği bir bölüm boş bırakılmaz, çıkarılır.
+Her aşama, kendinden öncekinin bölümlerini devralır.
 
-| Aşama | Vade | Ekler |
+| Aşama | Son tarih | Ekler |
 |---|---|---|
-| Erken uyarı | Haberdar olunduktan 24 saat sonra | Başlık, zaman çizelgesi, uzlaşma göstergeleri, şüphelenilen kötü niyetli ve sınır ötesi etki |
-| Bildirim | Haberdar olunduktan 72 saat sonra | İlk değerlendirme, veri etkisi (kategoriler, yaklaşık sayılar, Üye Devletler) ve ATT&CK teknikleri |
-| Nihai | Bildirimden bir takvim ayı sonra | Kök neden ve azaltma adımları |
+| Erken uyarı | Farkına varmadan 24 saat sonra | Başlık, zaman çizelgesi, ele geçirilme göstergeleri, şüphelenilen kötü niyet ve sınır ötesi etki |
+| Bildirim | Farkına varmadan 72 saat sonra | İlk değerlendirme, veri etkisi ve ATT&CK teknikleri |
+| Nihai | Bildirimden bir takvim ayı sonra | Kök neden ve hafifletme adımları |
 
-Nihai rapor bir bildirimin ardından gelir; bu yüzden önce bildirim üretilir.
+Nihai rapor bir bildirimi izler; bu yüzden önce bildirimi oluşturun. Her olgu nasıl bilindiğini belirtir: kanıtta gözlemlendi, müşteri tarafından girildi veya çıkarıldı. Çıkarılan bir olgu bir güven düzeyi ve bir neden taşır. Değerlendirme, veri kategorileri, üye devletler, şüphelenilen neden, alınan önlemler, iletişim noktası ve teknikler, oluşturmadan önce olay sayfasında girilir.
 
-Bir rapordaki her olgu nasıl bilindiğini söyler: kanıtta gözlemlendi, müşteri tarafından girildi veya çıkarıldı. Çıkarılan bir olgu bir güven düzeyi ve dedektörün gerekçesini taşır. Değerlendirme, veri kategorileri, Üye Devletler, şüphelenilen neden, alınan önlemler, irtibat noktası ve teknikler, müşterinin üretmeden önce olay sayfasında girdiği girdilerdir.
+## Rapor oluşturma
 
-## Biçimler
-
-| Biçim | Kullanım |
-|---|---|
-| JSON | Kanonik, doğrulanabilir biçim |
-| STIX 2.1 | Tehdit istihbaratı araçları için gösterge paketi |
-| PDF | Gömülü Noto Sans (Latin, Kiril ve Türkçe) veya Noto Sans Arabic ile okunabilir belge; Japonca, Korece ve Çince raporlar yazı tipleri sabitlenene kadar reddedilir. Her sayfa altbilgisinde sorumluluk reddi, QR kodu ve rapor özeti bulunur |
-
-Olay sayfasında her aşamanın biçim başına bir indirme düğmesi vardır. Komut satırından:
+1. Olay sayfasını açın ve aşama için müşteri girdilerini doldurun.
+2. Aşamayı gereken biçimde indirin veya şunu çalıştırın:
 
 ```bash
 rdc incident export <id> --stage early-warning
@@ -46,42 +39,41 @@ rdc incident export <id> --stage notification --format stix
 rdc incident export <id> --stage final --format pdf --out ./reports
 ```
 
-Biçim varsayılan olarak JSON'dur. `--format` yalnızca `--stage` ile geçerlidir. Dosya rapor kimliği altında yazılır.
+`--format` yalnızca `--stage` ile geçerlidir ve varsayılanı `json`'dur. Dosya, rapor kimliğinden adını alır.
 
-## İmza ve doğrulama
+| Biçim | Kullanım |
+|---|---|
+| JSON | Kurallı, doğrulanabilir biçim |
+| STIX 2.1 | Tehdit istihbaratı araçları için bir gösterge paketi |
+| PDF | Her alt bilgide sorumluluk reddi, bir QR kodu ve rapor özeti bulunan okunabilir belge |
 
-Her rapor bir Ed25519 rapor anahtarıyla imzalanır; rapor kimliği, aşama ve özet herkese açık bir kayıtta yer alır. İmza raporun kanonik içeriğini kapsar; bu yüzden imzadan sonraki her değişiklik fark edilir.
+PDF raporları Latin, Kiril, Türkçe ve Arapça metni destekler. Japonca, Korece ve Çince raporlar reddedilir.
 
-Bir rapor üç yerde denetlenir:
+## Raporu doğrulama
 
-- PDF üzerindeki QR kodunun açtığı `/account/verify/report/<id>` doğrulama sayfası. Denetim tarayıcıda, yayımlanmış rapor anahtarına karşı çalışır ve hiçbir şey yüklenmez. JSON dosyası tamamen denetlenir. PDF tarayıcıda yeniden özetlenemez; bu yüzden sayfa PDF'nin raporun özetini taşıdığını doğrular ve tam denetim için JSON dosyasına yönlendirir.
-- Bir JSON raporu için komut satırı:
+Her rapor imzalanır; bu yüzden imzadan sonraki her değişiklik algılanır. Üç denetim vardır:
 
-```bash
-rdc forensics verify --report ./reports/<report-id>.json
-```
+- **Doğrulama sayfası.** PDF'deki QR kodu `/account/verify/report/<id>` adresini açar. Denetim tarayıcıda çalışır ve hiçbir şey yüklenmez. Bir JSON dosyası tamamen denetlenir. Bir PDF yalnızca rapor özetiyle eşleştirilebilir; bu yüzden geldiği JSON'u doğrulayın.
+- **CLI.** Bir JSON raporu için:
 
-İçerik veya imza eşleşmezse komut 1 koduyla çıkar. PDF, üretildiği JSON raporu üzerinden doğrulanır.
+  ```bash
+  rdc forensics verify --report ./reports/<report-id>.json
+  ```
 
-- Raporun içindeki kanıt damgası; pencere için Verify evidence sonucunu kaydeder: kimin, hangi sürümle ve ne zaman doğruladığı.
+  İçerik veya imza eşleşmediğinde komut `1` koduyla çıkar.
+- **Kanıt damgası.** Her raporun içinde, pencere için **Verify evidence** sonucu.
 
 ## Alan eşlemesi
 
-Her rapor alanı, müşterinin bildirim yaptığı rejimlerle eşlenir; böylece içerik yeniden yazılmadan taşınabilir. Eşleme üç rejimi kapsar: NIS2 md. 23(4), (AB) 2025/302 Uygulama Tüzüğü olay bildirimi biçimi ve GDPR md. 33(3). Örnekler:
-
-| Rapor alanı | NIS2 | GDPR |
-|---|---|---|
-| Haberdar olma zamanı | Md. 23(4)(a) | Md. 33(1) |
-| Kronoloji | Md. 23(4)(d) | Md. 33(3)(a) |
-| İrtibat noktası | Md. 23(4) | Md. 33(3)(b) |
-
-Bir rejimde karşılığı olmayan alan, dışarıda bırakılmak yerine nedenini söyler. Örneğin GDPR md. 33(3) bildiriminde referans numarası veya kapanış zamanı yoktur.
+Rapor alanları NIS2 Madde 23(4), (AB) 2025/302 Uygulama Tüzüğü bildirim biçimi ve GDPR Madde 33(3) ile eşlenir; böylece içerik yeniden yazmadan aktarılır. Örneğin farkına varma zamanı NIS2 Madde 23(4)(a) ve GDPR Madde 33(1) ile, kronoloji ise Madde 23(4)(d) ve Madde 33(3)(a) ile eşlenir. Bir rejimde karşılığı olmayan bir alan nedenini belirtir.
 
 ## Bir raporun iddia etmedikleri
 
-Her aşamada iki ifade basılır:
+- Akış kayıtları içeriği değil, hacmi ve hedefi kanıtlar.
+- Olayın önemli veya bildirilebilir olup olmadığı müşterinin kararıdır.
 
-- Akış kayıtları hacmi ve hedefi kanıtlar, içeriği değil.
-- Olayın önemli veya bildirilebilir olup olmadığı müşterinin takdirindedir.
+## İlgili sayfalar
 
-Rediacc, müşteri adına bir düzenleyici kuruma hiçbir şey sunmaz.
+- [Olay müdahalesi](/en/docs/incident-response)
+- [Adli Bilişim](/en/docs/forensics)
+- [Güvenlik olayı müdahalesi](/en/docs/security-incident-response)

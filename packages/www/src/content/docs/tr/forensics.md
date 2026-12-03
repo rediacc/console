@@ -1,6 +1,6 @@
 ---
-title: "Adli Analiz: Ele Geçirilmiş Bir Depodan Kanıt"
-description: "Müşterinin seçtiği ayrıntı düzeyinde, depo başına ağ akışı ve hassas dosya açma kayıtları; her 30 saniyede imzalı, zincirli gruplar halinde gönderilir. Üç yakalama düzeyini, ani artış tetikleyicisini, plan kotalarını, çevrimdışı ve sunucu tarafı tespiti ve sunucunun neleri okuyabildiğini kapsar."
+title: "Adli Bilişim: Ele Geçirilmiş Bir Depodan Kanıt"
+description: "Depo başına ağ akışlarını ve hassas dosya açılışlarını seçilen bir yakalama seviyesinde kaydedin; ele geçirilmeden sağ çıkan, imzalı ve zincirli kanıt olarak saklayın."
 category: "Guides"
 tags:
   - security
@@ -8,110 +8,66 @@ tags:
 subcategory: data-protection
 order: 9
 language: tr
-sourceHash: "cb8be2dcf3970c81"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "081b8612afddc9b5"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-# Adli Analiz
+# Adli Bilişim
 
-Adli analiz, bir depo içinde çalışan yazılım ele geçirildikten sonra iki soruyu yanıtlar: veriler ne zaman alındı ve hangi veriler alındı. Rediacc üçüncü taraf yazılımdaki bir açığı kapatamaz; bu yüzden özellik, ele geçirilmeye dayanan kanıtlar kaydeder. Kayıtları, makinede depo sandbox'ının dışında çalışan, root yetkili bir toplayıcı yazar ve müşterinin yöneticilerinin erişemediği bir bucket'a gönderir.
+Adli bilişim, bir depodaki yazılım ele geçirildikten sonra iki soruyu yanıtlar: veri ne zaman alındı ve hangi veri. Rediacc üçüncü taraf yazılımdaki bir açığı kapatamaz; bu yüzden ele geçirilmeden sağ çıkan kanıt kaydeder. Makinedeki bir toplayıcı kayıtları deponun dışına yazar ve kayıtlar, müşterinin yöneticilerinin değiştiremeyeceği depolamaya gönderilir.
 
-Kayıtlar hacmi, hedefi ve zamanlamayı gösterir. Akış kayıtları hacmi ve hedefi kanıtlar, içeriği değil. [Olay iş akışı](/tr/docs/incident-response) bu kayıtları okur, [olay raporları](/tr/docs/incident-reports) ise onları bir düzenleyici kuruma sunulacak imzalı belgelere dönüştürür.
+Kayıtlar içeriği değil; hacmi, hedefi ve zamanlamayı kanıtlar. [Olay iş akışı](/en/docs/incident-response) bunları okur ve [olay raporları](/en/docs/incident-reports) bunları bir düzenleyici kurum için imzalı belgelere dönüştürür.
 
 ## Neler kaydedilir
 
-Yakalama depo başınadır. Depolar ana makinenin ağını kullanır; bu nedenle trafik IP adresine göre değil, cgroup'a (deponun kendi slice'ı) göre atfedilir.
+Yakalama depo başınadır.
 
 | Kayıt | İçerik |
 |---|---|
-| Ağ akışı | Zaman, süreç, hedef adres ve port, protokol, giden ve gelen bayt, biliniyorsa DNS adı, biliniyorsa hedefin ASN ve ülkesi |
-| Dosya açma | Hassas listedeki bir yolla eşleşen yol için zaman, süreç ve yol |
-| Kalp atışı | Her grupta imzalı bir işaret; böylece durmuş bir toplayıcı sessizlik olarak değil, boşluk olarak görünür |
+| Ağ akışı | Zaman, süreç, hedef adres ve bağlantı noktası, protokol, giden ve gelen baytlar, DNS adı, biliniyorsa ASN ve ülke |
+| Dosya açılışı | Hassas listedeki bir yol için zaman, süreç ve yol |
+| Kalp atışı | Her toplu kayıttaki imzalı bir işaret; böylece duran bir toplayıcı sessizlik olarak değil, boşluk olarak görünür |
 
-Varsayılan hassas liste `.env` dosyalarını, anahtar ve sertifika dosyalarını (`*.pem`, `*.key`, `id_rsa*`, `id_ed25519*`), parola veritabanlarını (`*.kdbx`), veritabanı dökümlerini ve dosyalarını (`*.sql`, `*.dump`, `*.bak`, `*.sqlite*`) ve `pgdata` gibi veritabanı veri dizinlerini kapsar. Bir depo listeyi genişletebilir veya kendi desenleriyle değiştirebilir.
+Varsayılan hassas liste `.env` dosyalarını, anahtarları, sertifikaları, parola veritabanlarını ve veritabanı dökümlerini kapsar. Bir depo listeyi genişletebilir veya değiştirebilir. Yükler ve dosya içerikleri asla kaydedilmez.
 
-Paket yükleri ve dosya içerikleri hiçbir zaman kaydedilmez.
+## Yakalama seviyesini ayarlama
 
-## Yakalama düzeyleri
+Her deponun tek bir seviyesi vardır. Daha yüksek bir seviye, daha düşük olanın kaydettiği her şeyi kaydeder.
 
-Her deponun tek bir düzeyi vardır ve varsayılan en küçüğüdür. Daha yüksek bir düzey, alttakinin kaydettiği her şeyi de kaydeder.
-
-| Düzey | Kaydedilen |
+| Seviye | Kaydedilen |
 |---|---|
-| `basic` | Hedef, port ve protokol başına her 5 dakikada bir özet; gelen ve giden baytlarla |
-| `standard` | Her dakika bir akış kaydı; süreç ve DNS adıyla |
-| `full` | Standard, ayrıca hassas yollardaki dosya açmalar |
-
-Düzey depo başına ayarlanır:
+| `basic` | Hedef, bağlantı noktası ve protokol başına 5 dakikada bir özet |
+| `standard` | Süreç ve DNS adıyla dakikada bir akış kaydı |
+| `full` | Standard artı hassas yollardaki dosya açılışları |
 
 ```bash
-rdc forensics level mail basic
 rdc forensics level mail standard
-rdc forensics level mail full
 ```
 
-Toplayıcı düzeyi planın içerdiği sınırla kısıtlar. Planda adli analiz kotası yoksa depo hiçbir şey kaydetmez.
+Seviye, planın içerdiğiyle sınırlıdır ve adli bilişim kotası olmayan bir plan hiçbir şey kaydetmez. Adli bilişim yalnızca ücretli planlara özeldir ve bir yükseltme geçmişsiz başlar. Plan kotaları planın yedek kotasını izler ([Fiyatlandırma](/en/pricing)).
 
-### Ani artış tetikleyicisi
+Giden trafiği kendi normunun çok üzerine çıkan bir depo, otomatik olarak 24 saatliğine `full` seviyesine geçer ([Adli bilişim: algılama](/en/docs/forensics-detection)).
 
-Her düzey bir tetikleyiciyi kurar. Depo 24 saattir gözlemlendikten sonra, bir dakikadaki giden bayt kendi hareketli ortalamasının on katını (ve dakikada 50 MiB'ı) aşarsa depo 24 saatliğine Full düzeyine geçer. Tetikleyen dakika ortalamaya katılmaz; böylece tek bir veri sızdırma, bir sonrakini yakalaması gereken taban çizgisini yükseltemez.
+## Kota ve saklama
 
-## Planlar ve kotalar
+Kota dolduğunda en eski kayıtlar önce kaldırılır. En yeni 7 gün kilitlidir ve asla kaldırılmaz. Yalnızca kilitli kayıtlar kotayı aşarsa yeni toplu kayıtlar reddedilir ve öngörülen alım sığmayacaksa seviye `basic`'e düşer. Sahipler ve yöneticiler kotanın yüzde 80'inde, `basic`'e düşüşte ve bir reddetmede bilgilendirilir.
 
-Adli analiz ücretli planlar içindir ve yalnızca plan ücretliyken kayıt yapar. Yükseltme geçmişsiz başlar.
+Bildirilmiş bir olayın içindeki kayıtlar, olay kapandıktan 30 gün sonrasına kadar tutulur ([Olay müdahalesi](/en/docs/incident-response)).
 
-| Plan | Adli analiz kotası |
-|---|---|
-| Free, Community | 0 (hiçbir şey kaydedilmez) |
-| Professional | 25 GB |
-| Business | 125 GB |
-| Enterprise | 512 GB veya Rediacc yöneticilerinin belirlediği özel bir kota |
+## Bütünlük
 
-Kota, planın yedekleme kotasının dörtte biridir ve yedekleme hesabından ayrıdır. Daha fazla kota yalnızca plan yükseltmesiyle gelir.
+Kayıtlar her 30 saniyede bir toplu olarak gönderilir. Her toplu kayıt makine tarafından imzalanır ve öncekine zincirlenir; böylece kaldırılan veya düzenlenen bir toplu kayıt zinciri bozar. Makine kayıt ekleyebilir ama üzerine yazamaz veya silemez. Toplu kayıtlar bağlantı kaybı sırasında yerelde bekler. Günlük denetim dosyaları aynı şekilde zincirlenir.
 
-Kota dolduğunda önce en eski kayıtlar çıkarılır (FIFO). Son 7 gün kilitlidir ve asla çıkarılmaz, çünkü bucket onları 7 gün kilitler. Yalnızca kilitli baytlar kotayı aşacaksa yeni gruplar reddedilir. Öngörülen 7 günlük alım sığmayacaksa düzey Basic ile sınırlanır. Sahipler ve yöneticiler kotanın yüzde 80'inde, sınır Basic'e düştüğünde ve bir grup reddedildiğinde bildirim alır.
+`rdc forensics verify` ve soruşturma sayfasındaki **Verify evidence** düğmesi zincirleri yeniden hesaplar ve her boşluğu veya düzenlemeyi listeler.
 
-Bildirilmiş bir olayın içine düşen kayıtlar, olay kapandıktan 30 gün sonrasına kadar çıkarma dışında tutulur. Bkz. [olay müdahalesi](/tr/docs/incident-response).
+## Rediacc neleri okuyabilir
 
-## Gönderim ve bütünlük
+Hesap sunucusu hedefleri, bağlantı noktalarını, süreç adlarını, DNS adlarını, bayt sayılarını ve hassas dosya yollarını okur; çünkü zaman çizelgesi ve algılama bunlara ihtiyaç duyar. Gelen istemci adresleri kısaltılmış olarak saklanır ve 30 gün sonra tam hâlleriyle silinir; zincir yine de doğrulanır. Giden hedefler eksiksiz kalır, çünkü kanıt onlardır.
 
-Toplayıcı her 30 saniyede bir grup keser. Her grup makinenin spool anahtarıyla imzalanır ve bir önceki grubun özetini taşır; böylece silinen veya değiştirilen bir grup zinciri bozar. Gruplar, makinenin lisans blob'undan üretilen yalnızca oluşturmaya izin veren önceden imzalı URL'lerle yüklenir; makine kayıt ekleyebilir ama üzerine yazamaz veya silemez. Bağlantı koptuğunda gruplar yerel imzalı bir spool'da bekler ve bağlantı dönünce gönderilir.
+Müşteriler kayıtları, ücretli bir plan, sahip veya yönetici rolü ve yakın tarihli bir yeniden kimlik doğrulama gerektiren bir soruşturma üzerinden okur. Her görüntüleme denetlenir. Rediacc destek ekibi adli bilişim verisini yalnızca müşterinin verdiği süreli bir grant altında görür. İşleme koşulları [veri işleme sözleşmesindedir](/en/data-processing-agreement).
 
-Gece sıkıştırması, grupları depo başına bir gün dosyasında ve makine başına bir başlık dosyasında birleştirir; bu dosyada her imzalı başlık listelenir ve her boşluk işaretlenir. Hesabın denetim gün dosyaları da organizasyon ve gün başına aynı şekilde zincirlenir.
+## İlgili sayfalar
 
-`rdc forensics verify` ve soruşturma sayfasındaki Verify evidence düğmesi bu zincirleri yeniden hesaplar. Bkz. [olay müdahalesi](/tr/docs/incident-response).
-
-## Tespit
-
-Anomali tespiti iki kez çalışır. Makinedeki istatistiksel bir dedektör hemen tepki verir ve depoyu Full'a geçirir. Sunucu, alım sırasında kendi dedektörlerini çalıştırır; böylece ele geçirilmiş bir ana makinede bile tespit sürer. Kayıt başına yapay zeka çalışmaz.
-
-Dedektörler katmanlıdır ve her depo kendi trafiğinden öğrenir:
-
-| Dedektör | Aradığı |
-|---|---|
-| Haftanın saatine göre taban çizgileri | Deponun o saat için olağan ritminin dışındaki bayt, bağlantı, farklı hedef, yeni DNS adı ve yeni süreçler |
-| Half-Space Trees | Daha önce görülen akışlara benzemeyen bir akış |
-| ECOD ve HBOS | Aykırı olarak puanlanan akış grupları ve puanı belirleyen özellikler |
-| İlk görülme | Daha önce açmadığı hassas bir dosyayı açan bir süreç |
-
-Her bulgu, onu üreten özellik başına gerekçeleri taşır ve açıklama bu gerekçelerden kurulan bir şablondur. Çevrimdışıyken dil modeli yoktur. Bir bulgu, hesap bildirimine ve sahiplere, yöneticilere ve güvenlik kişisine giden bir e-postaya dönüşür. Makine çevrimdışıyken yerelde hemen harekete geçer (Full yakalama ve imzalı spool'una bir kayıt) ve bağlantı dönünce uyarıyı, özgün tespit zamanını koruyarak iletir.
-
-### Model paketleri
-
-Dedektör parametreleri `data.rediacc.com/models/` altında imzalı paketler olarak dağıtılır ve yayın işi tarafından yüklenir (orada henüz yayımlanmış bir kanal yok): içerik adresli dosyalar, renet'e gömülü çevrimdışı bir Ed25519 model anahtarıyla imzalanmış bir manifest, asgari bir renet sürümü ve yalnızca artan bir sürüm; böylece sürüm düşürme reddedilir. Paket kurulmadan önce doğrulanır ve bir öncekine dönülebilir.
-
-```bash
-renet models status
-renet models update
-renet models rollback
-```
-
-İnternete kapalı kurulumlar aynı imzalı paketi `rdc server bundle` içinde alır; `--no-models` verilmedikçe.
-
-## Sunucunun okuyabildikleri
-
-Hesap sunucusu kayıtları okur, çünkü zaman çizelgesi, doğrulama ve sunucu dedektörleri bunlara ihtiyaç duyar: hedefler, portlar, süreç adları, DNS adları, bayt sayaçları ve hassas dosya yolları. Paket yüklerini veya dosya içeriklerini almaz.
-
-Gelen bir istemci adresi kayıtlarda kısaltılmış olarak saklanır (IPv4 için /24, IPv6 için /48); adresin tamamı ise 30 gün sonra silinen ayrı bir bölümde durur. Silinen bölümün özeti imzalı başlıkta kalır; böylece zincir hâlâ doğrulanır ve doğrulayıcı adresi karartılmış olarak bildirir. Giden hedefler tam kalır, çünkü kanıt onlardır.
-
-Müşteriler kayıtları bir soruşturma üzerinden açar; bunun için ücretli plan, sahip veya yönetici rolü ve yakın zamanda yeniden kimlik doğrulama gerekir, ve her görüntüleme denetlenir. Rediacc desteği adli verileri yalnızca müşterinin verdiği süreli bir izinle görür. İşleme koşulları [veri işleme sözleşmesinde](/tr/data-processing-agreement) yer alır.
+- [Adli bilişim: algılama](/en/docs/forensics-detection)
+- [Olay müdahalesi](/en/docs/incident-response)
+- [Olay raporları](/en/docs/incident-reports)

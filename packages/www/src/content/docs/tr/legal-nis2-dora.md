@@ -1,74 +1,62 @@
 ---
 title: "NIS2 ve DORA"
-description: "Rediacc'ın AB NIS2 siber güvenlik direktifi ve DORA dijital operasyonel dayanıklılık gereksinimlerini nasıl karşıladığı."
+description: "Rediacc'ın AB NIS2 siber güvenlik direktifini ve DORA dijital operasyonel dayanıklılık gereksinimlerini nasıl ele aldığı."
 category: "Legal"
 tags:
   - compliance
 subcategory: regulations
 order: 8
 language: tr
-sourceHash: "e1cdb4848a2124ae"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "118810b3b27615ba"
+sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
 ---
 
-NIS2 ve DORA, kritik altyapı ve finans sektörü kuruluşlarına siber güvenlik ve operasyonel dayanıklılık gereksinimleri dayatan AB düzenlemeleridir. Her ikisi de 2025'te yürürlüğe girmiş ve AB endüstrileri genelinde geniş olarak uygulanmaktadır.
+NIS2 ve DORA, kritik sektörler ve AB finans sektörü için siber güvenlik ve operasyonel dayanıklılık gereksinimleri belirler. Rediacc teknik kontroller ve olay kanıtı sağlar. Temel kuruluş olarak sınıflandırma, risk değerlendirmeleri ve bildirimler organizasyonda kalır.
 
-## NIS2 Direktifi
+## NIS2
 
-Ağ ve Bilgi Güvenliği Direktifi 2 (NIS2), enerji, ulaşım, sağlık, dijital altyapı ve kamu yönetimi dahil sektörlerdeki "temel" ve "önemli" kuruluşlar için siber güvenlik gereksinimleri belirler.
+[Directive (EU) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj), "temel" ve "önemli" kuruluşları kapsar.
 
-Tam metin: [Direktif (AB) 2022/2555](https://eur-lex.europa.eu/eli/dir/2022/2555/oj)
+| Gereksinim | Rediacc yeteneği |
+|-------------|--------------------|
+| Risk yönetimi (Madde 21) | Durağan LUKS2 şifrelemesi, depo başına yalıtım, yalnızca SSH ile makine erişimi, denetim günlüğü. |
+| Olay yönetimi (Madde 21(2)(b)) | Ücretli planlarda, depo başına seçilen seviyede depo başına ağ akışı kayıtları ve bir soruşturma zaman çizelgesi. Akış kayıtları içeriği değil, hacmi ve hedefi gösterir. |
+| İş sürekliliği (Madde 21(2)(c)) | Şifreli yedek hedeflerine `rdc repo push` ve `rdc repo pull`, geri alma için fork'lar. |
+| Tedarik zinciri (Madde 21(2)(d)) | Depo verileri Rediacc veya üçüncü taraf bir bulut tarafından işlenmez. Rediacc'ın kendi hesap servisi bir tedarikçi olarak kalır. |
+| Ağ güvenliği (Madde 21(2)(e)) | Depo başına bir Docker daemon'u ve ağ. |
+| Şifreleme (Madde 21(2)(h)) | Her depoda LUKS2. Yapılandırma deposu istemcide şifrelenir. |
+| Erişim denetimi (Madde 21(2)(i)) | SSH anahtarları, IP bağlamalı kapsamlı API token'ları, isteğe bağlı iki aşamalı doğrulama. |
+| Olay bildirimi (Madde 23) | Bir olay bildirmek 24 saatlik, 72 saatlik ve bir aylık sayaçları başlatır. |
 
-### NIS2 Gereksinim Eşlemesi
+### Olay bildirimi
 
-| NIS2 Gereksinimi | Rediacc Yeteneği |
-|-----------------|-----------------|
-| Risk yönetimi önlemleri (Md. 21) | Durağan halde LUKS2 şifreleme, depo başına ağ izolasyonu, yalnızca SSH erişimi, denetim günlüğü (70+ olay türü makine işlemleri dahil) |
-| Olay işleme (Md. 21(2)(b)) | Müşterinin seçtiği düzeyde depo başına ağ akış kayıtları (hedef, port ve protokol; üst düzeylerde süreç, DNS adı ve hassas dosya açılışları), yalnızca ücretli planlarda, müşterinin yöneticilerinin yazamadığı bir kovaya imzalı, hash zincirli toplu paketler halinde gönderilir. Depo başına tek bir inceleme zaman çizelgesi zinciri tarayıcıda doğrular ve Declare incident süre sayaçlarını başlatır. Akış kayıtları hacmi ve hedefi gösterir, içeriği değil. Free ve Community planları hiçbir şey kaydetmez. Depo başına izolasyon etki alanını sınırlar. 70+ denetim olay türü (kimlik doğrulama, token'lar, yapılandırma, lisanslama, makine işlemleri) kimin ne yaptığını kaydeder. |
-| İş sürekliliği (Md. 21(2)(c)) | `rdc repo push/pull` ile çoklu hedefli şifreli yedekleme. Anlık geri alma için CoW anlık görüntüler. |
-| Tedarik zinciri güvenliği (Md. 21(2)(d)) | Kendi sunucunuzda barındırma SaaS tedarik zinciri riskini ortadan kaldırır. Hiçbir üçüncü taraf bulut sağlayıcı verilerinizi işlemez. |
-| Ağ güvenliği (Md. 21(2)(e)) | Depo başına Docker daemon'ları, iptables kuralları, loopback IP izolasyonu (/26 alt ağları). |
-| Şifreleme (Md. 21(2)(h)) | Zorunlu LUKS2 AES-256 şifreleme. AES-256-GCM ile sıfır bilgi yapılandırma deposu. |
-| Erişim kontrolü (Md. 21(2)(i)) | SSH anahtar kimlik doğrulaması, IP bağlama ile kapsamlı API token'ları, iki faktörlü kimlik doğrulama (TOTP). |
-| Olay raporlama, 24 saat erken uyarı (Md. 23) | Declare incident farkındalık anını kaydeder ve buradan üç sayaç işletir: erken uyarı için 24 saat, olay bildirimi için 72 saat ve bildirimden sonra nihai rapor için bir takvim ayı (Md. 23(4)). Her aşama; PDF, JSON ve STIX 2.1 biçiminde, her rapor alanını Direktif'e eşleyen bir alan haritasıyla imzalı rapor olarak hazırlanır. Bir olayın önemli olup olmadığı ve CSIRT'e veya yetkili makama ne gönderileceği müşterinin takdirinde ve sorumluluğunda kalır. |
+Declare incident, farkına varma anını kaydeder ve ondan üç sayaç işletir: erken uyarı için 24 saat, bildirim için 72 saat ve nihai rapor için bildirimden bir takvim ayı sonrası. Her aşama, Direktif'e bir alan eşlemesiyle birlikte PDF, JSON ve STIX 2.1 biçiminde imzalı bir rapor olarak hazırlanır.
 
-### Tedarik Zinciri Riski
+Bir olayın önemli olup olmadığı ve CSIRT'e veya yetkili makama ne gönderileceği müşterinin kararı ve bildirimidir. Bkz. [Olay Müdahalesi](/en/docs/incident-response) ve [Olay Raporları](/en/docs/incident-reports).
 
-Tedarik zinciri güvenliği NIS2'nin merkezi bir endişesidir (Md. 21(2)(d)). Kuruluşlar BİT hizmet sağlayıcıları ve tedarikçilerinden kaynaklanan riskleri değerlendirmeli ve yönetmelidir.
+## DORA
 
-Kendi sunucunuzda barındırılan Rediacc en büyük tedarik zinciri saldırı yüzeyini kaldırır ve evet, bunun açık olduğunu biliyorum. Neden önemli olduğu şu: hiçbir üçüncü taraf SaaS verilerinizi işlemez, hiçbir bulut sağlayıcı altyapınıza mantıksal erişime sahip değildir ve hiçbir çoklu kiracılık ortamı diğer müşterilerin güvenlik durumuna maruz kalma oluşturmaz. [Blackbaud'un 2020 fidye yazılımı saldırısı 13.000'den fazla müşteri kuruluşunun verilerini açığa çıkardı ve uzlaşmalarda 49,5 milyon dolara mal oldu.](https://www.sec.gov/newsroom/press-releases/2023-48)
+[Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), bankaları, sigortacıları, yatırım kuruluşlarını ve kripto varlık sağlayıcılarını kapsar.
 
----
+| Gereksinim | Rediacc yeteneği |
+|-------------|--------------------|
+| BİT risk yönetimi (Madde 6) | Teknik kontrol katmanı olarak şifreleme, yalıtım, denetim günlüğü ve yedekleme. |
+| Koruma (Madde 9) | LUKS2 şifrelemesi, depo başına yalıtım, yalnızca SSH erişimi. |
+| Algılama (Madde 10) | Anomali algılayıcıları, öğrenilmiş depo başına taban çizgisine karşı olağandışı trafik için bir güvenlik bildirimi üretir. Bir ihlali kanıtlamazlar ve yalnızca ücretli bir planda akış yakalaması açık olan depoları kapsarlar. Denetim günlüğü kullanıcı ve ekip başına incelemeyi destekler. |
+| Müdahale ve kurtarma (Madde 11) | Geri alma ve kurtarma testi için fork'lar, ayrıca çok hedefli yedekleme. |
+| Üçüncü taraf BİT riski (Madde 28-30) | Depo verileri kurumun altyapısında kalır. Rediacc hesap servisinin kullanımının yine de bir BİT servisi olarak kaydedilmesi gerekebilir. |
+| Dayanıklılık testi (Madde 24-27) | Üretim yerine bir fork üzerinde test edin. |
 
-## DORA (Dijital Operasyonel Dayanıklılık Yasası)
+### Bir fork üzerinde test
 
-DORA, AB finans sektörü için BİT risk yönetimi, olay raporlama, dayanıklılık testi ve üçüncü taraf risk yönetimi gereksinimlerini belirler. Bankalar, sigorta şirketleri, yatırım şirketleri, kripto varlık hizmet sağlayıcıları ve bunların kritik üçüncü taraf BİT sağlayıcıları için geçerlidir.
+1. Üretim deposunu `rdc repo fork` ile fork'layın.
+2. Testleri fork üzerinde çalıştırın.
+3. Fork'u `rdc repo delete name:tag` ile silin.
 
-Tam metin: [Tüzük (AB) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)
+Fork, üretim verisini tutan aynı makinedeki bir kopyadır; bu yüzden erişim denetimleri ve her türlü temizleme, üretimde olduğu gibi ona da uygulanır.
 
-### DORA Gereksinim Eşlemesi
+## İlgili sayfalar
 
-| DORA Gereksinimi | Rediacc Yeteneği |
-|-----------------|-----------------|
-| BİT risk yönetimi çerçevesi (Md. 6) | Şifreleme, izolasyon, denetim günlüğü ve yedekleme teknik kontrol katmanını oluşturur. |
-| Koruma ve önleme (Md. 9) | Durağan halde LUKS2 AES-256 şifreleme. Ağ izolasyonu yanal hareketi önler. Yalnızca SSH erişimi. |
-| Tespit (Md. 10) | Anomali dedektörleri makinede (çevrimdışı da dahil) ve sunucuda, gönderilen akış kayıtları üzerinde çalışır ve olağandışı trafik için güvenlik bildirimi üretir. Dedektörler, depo başına öğrenilmiş bir temel çizgiden sapmaları işaretler; ihlali kanıtlamaz ve yalnızca ücretli planda yakalama açık olan depoları kapsar. 70+ denetim olay türü (depo yaşam döngüsü, yedekleme, senkronizasyon, terminal) yönetici panelinde ve portalda kullanıcı ve ekip bazında filtreleme ile, ayrıca savunmada derinlik için sistem günlüklerinde kullanılabilir kalır. |
-| Müdahale ve kurtarma (Md. 11) | Anlık geri alma için CoW anlık görüntüler. `rdc repo push/pull` ile çoklu hedefli kurtarma. Fork tabanlı felaket kurtarma testi. |
-| Üçüncü taraf BİT riski (Md. 28-30) | Kendi sunucunuzda barındırma "kritik üçüncü taraf BİT sağlayıcı" sınıflandırmasını tamamen ortadan kaldırır. |
-| Dijital operasyonel dayanıklılık testi (Md. 24-27) | CoW klonlama, veri açığa çıkmadan üretim benzeri ortamlarda tehdit yönelimli penetrasyon testini mümkün kılar. Klonla, test et, yok et. |
-
-### Üçüncü Taraf BİT Sağlayıcı Riski
-
-DORA'nın en ağır gereksinimleri kritik üçüncü taraf BİT sağlayıcılarının yönetimi ile ilgilidir (Md. 28-30). Finansal kuruluşlar BİT sağlayıcı kayıtları tutmalı, risk değerlendirmeleri yapmalı, belirli sözleşme hükümleri müzakere etmeli ve çıkış stratejileri planlamalıdır.
-
-Kendi sunucunuzda barındırılan Rediacc bunu tamamen önler. Kaydedilecek, değerlendirilecek veya izlenecek üçüncü taraf BİT sağlayıcı yoktur. Finansal kuruluş kendi altyapısını doğrudan kontrol eder.
-
-### Dayanıklılık Testi
-
-DORA, büyük kurumlar için tehdit yönelimli penetrasyon testi (TLPT) dahil dijital operasyonel dayanıklılık testini zorunlu kılar (Md. 26). CoW klonlama bunu doğrudan karşılar:
-
-1. Üretim ortamını fork'lama (anlık, aynı makine, veri aktarımı yok)
-2. Fork'a karşı penetrasyon testleri çalıştırma
-3. Tamamlandığında fork'u yok etme
-
-Üretim asla dokunulmaz, ancak test ortamı tam bir replikadır. Hiçbir veri makineyi terk etmez.
+- [Uyumluluğa genel bakış](/en/docs/legal-overview)
+- [Yedekleme Hedefleri](/en/docs/backup-destinations)
+- [Güvenlik Olayı Müdahalesi](/en/docs/security-incident-response)

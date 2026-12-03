@@ -1,69 +1,58 @@
 ---
-title: "Uyumluluk Gerçekte Neler Gerektirir"
-description: "Rediacc sizin altyapınızda çalışır. Verilerinizi siz kontrol edersiniz. İşte bunun başlıca uyumluluk çerçeveleriyle nasıl hizalandığı."
+title: "Uyumluluğun Gerçekte Gerektirdikleri"
+description: "Rediacc'ın kendi sunucunuzda barındırılan mimarisinin başlıca uyumluluk çerçeveleriyle nasıl eşleştiği ve sorumluluğun müşteride nerede kaldığı."
 category: "Legal"
 tags:
   - compliance
 subcategory: foundations
 order: 0
 language: tr
-sourceHash: "86e60b54007c6d89"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "da431d9a5449310c"
+sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
 ---
 
-Rediacc tamamen sizin altyapınızda çalışır. Klonlama, yedekleme ve dağıtım işlemleri sırasında verileriniz makinelerinizi asla terk etmez. Hem veri denetleyicisi hem de veri işleyeni siz olmaya devam edersiniz. Hiçbir üçüncü taraf SaaS hizmeti veya dış erişim yoktur.
+Rediacc müşterinin kendi makinelerinde çalışır. Depo verileri fork'lar, yedekler ve dağıtımlar sırasında bu makinelerde kalır ve müşteri hem veri sorumlusu hem veri işleyendir. Bu bölümdeki sayfalar Rediacc'ın teknik yeteneklerini, resmi metne bağlantılarla birlikte belirli düzenlemelerle eşleştirir.
 
-Rediacc'ın teknik yeteneklerini başlıca uyumluluk gereksinimlerine eşleştiriyoruz. Her sayfa, resmi yasal metne referanslar içererek belirli bir düzenlemeyi ayrıntılarıyla açıklar.
+Bu sayfalar mimarinin bir gereksinimi nasıl desteklediğini anlatır. Hiçbiri hukuki tavsiye veya sertifika değildir. Politikalar, prosedürler, eğitim ve üçüncü taraf denetimler müşterinin işi olarak kalır.
 
-## Uyumluluk Matrisi
+## Çerçeveler
 
-| Çerçeve | Kapsam | Temel Rediacc Yetenekleri |
-|---------|--------|---------------------------|
-| [GDPR](/tr/docs/legal-gdpr) | AB veri koruma ve gizlilik | Aynı makinede CoW klonlama, LUKS2 şifreleme, sıfır bilgi yapılandırma deposu, denetim günlüğü, `rdc repo delete` ile silme hakkı |
-| [SOC 2](/tr/docs/legal-soc2) | Hizmet kuruluşları için güven hizmeti kriterleri | Durağan halde şifreleme, sıfır bilgi yapılandırma senkronizasyonu, ağ izolasyonu, denetim izi, yedekleme ve kurtarma |
-| [HIPAA](/tr/docs/legal-hipaa) | ABD sağlık bilgileri koruması | LUKS2 şifreleme, sıfır bilgi yapılandırma deposu, yalnızca SSH erişimi, izole Docker daemon'ları, iletim güvenliği |
-| [CCPA](/tr/docs/legal-ccpa) | Kaliforniya tüketici gizlilik hakları | Kendi sunucunuzda barındırma (veri satışı/paylaşımı yok), sıfır bilgi şifreleme, şifreli silme, depo başına veri envanteri |
-| [ISO 27001](/tr/docs/legal-iso27001) | Bilgi güvenliği yönetimi kontrolleri | Varlık yönetimi, kriptografik kontroller, sıfır bilgi yapılandırma deposu, erişim kontrolü, operasyon güvenliği |
-| [PCI DSS](/tr/docs/legal-pci-dss) | Ödeme kartı verisi koruması | Mimari ile ağ segmentasyonu, zorunlu şifreleme, denetim günlüğü, kendi sunucunuzda barındırma ile kapsam azaltma |
-| [NIS2 ve DORA](/tr/docs/legal-nis2-dora) | AB siber güvenlik ve finansal dayanıklılık | Tedarik zinciri riskinin ortadan kaldırılması, CoW klonlama ile dayanıklılık testi, şifreleme, anomali bildirimleri ve olay raporlama sayaçları (ücretli planlar) |
-| [Veri Egemenliği](/tr/docs/legal-data-sovereignty) | Küresel veri yerleşimi yasaları (PIPL, LGPD, KVKK, PIPA ve daha fazlası) | Kendi sunucunuzda barındırma = veriler yetki alanınızı asla terk etmez. Sınır ötesi transferler yok, yeterlilik değerlendirmeleri yok |
+| Çerçeve | Kapsam | Sayfa |
+|-----------|-------|------|
+| GDPR | AB veri koruması | [GDPR](/en/docs/legal-gdpr) |
+| SOC 2 | Güven hizmeti ölçütleri | [SOC 2](/en/docs/legal-soc2) |
+| HIPAA | ABD sağlık bilgileri | [HIPAA](/en/docs/legal-hipaa) |
+| CCPA | Kaliforniya gizlilik hakları | [CCPA](/en/docs/legal-ccpa) |
+| ISO 27001 | Bilgi güvenliği kontrolleri | [ISO 27001](/en/docs/legal-iso27001) |
+| PCI DSS | Ödeme kartı verileri | [PCI DSS](/en/docs/legal-pci-dss) |
+| NIS2 ve DORA | AB siber güvenliği ve finansal dayanıklılık | [NIS2 ve DORA](/en/docs/legal-nis2-dora) |
+| Veri ikameti yasaları | PIPL, LGPD, KVKK, PIPA ve diğerleri | [Veri Egemenliği](/en/docs/legal-data-sovereignty) |
 
-## Mimari Temeller
+## Ortak Temeller
 
-Hepsi bu ortak noktada birleşiyor: bu bölümdeki her uyumluluk çerçevesi aynı teknik temellere dayanır.
+Her çerçeve sayfası aynı yeteneklere geri eşlenir.
 
-- **Durağan halde şifreleme**: Her depo LUKS2 AES-256 ile şifrelenir. Kimlik bilgileri yalnızca operatörün yerel yapılandırmasında saklanır, asla sunucuda değil.
-- **Ağ izolasyonu**: Her depo kendi Docker daemon'ına, loopback IP alt ağına (/26) ve iptables kurallarına sahiptir. Farklı depolardan konteynerler birbirleriyle iletişim kuramaz.
-- **Copy-on-write klonlama**: `rdc repo fork` dosya sistemi reflink'lerini (`cp --reflink=always`) kullanır. Veriler herhangi bir ağ transferi olmadan aynı makinede çoğaltılır.
-- **Denetim günlüğü**: Kimlik doğrulama (giriş, 2FA, parola değişiklikleri, oturum iptali), API token yaşam döngüsü, yapılandırma deposu işlemleri, abonelik/lisans etkinliği ve CLI makine işlemleri (depo yaşam döngüsü, yedekleme, senkronizasyon, terminal oturumları) başta olmak üzere 70+ olay türü. Yönetici paneli ve portal aktivite sayfası aracılığıyla erişilebilir (org kapsamlı filtreleme ve JSON dışa aktarma ile). Makine işlemleri, derinlemesine savunma için sistem günlüklerinizde de kaydedilir.
-- **Şifreli yedekleme**: `rdc repo push/pull` verileri SSH üzerinden aktarır. Yedekleme hedefi LUKS ile şifrelenmiş birimler alır.
-- **Sıfır bilgili yapılandırma deposu**: Cihazlar arasında isteğe bağlı şifreli yapılandırma senkronizasyonu. Yapılandırmalar yüklenmeden önce istemci tarafında AES-256-GCM ile şifrelenir. Sunucu yalnızca anlaşılmaz blob'lar saklar; SSH anahtarlarını, kimlik bilgilerini, IP adreslerini veya düz metin hiçbir yapılandırma verisini okuyamaz. Kuruluş anahtarı üyelerde kalır ve onların kendi passkey'leri veya kurtarma koduyla açılır. Üye erişimi X25519 anahtar değişimiyle yönetilir ve iptal anında geçerli olur.
+- **Durağan şifreleme.** Her depo LUKS2 ile şifrelenmiş bir birimdir. Depo kimlik bilgileri operatörün yerel yapılandırmasında tutulur.
+- **Yalıtım.** Her depo kendi ağına sahip kendi Docker daemon'unda çalışır; bu yüzden farklı depoların konteynerleri iletişim kurmaz.
+- **Yerel fork'lar.** `rdc repo fork`, ağ aktarımı olmadan aynı makinede copy-on-write bir kopya yapar.
+- **Şifreli yedek.** `rdc repo push` ve `rdc repo pull`, şifreli birimleri SSH üzerinden taşır. Bkz. [Yedekleme Hedefleri](/en/docs/backup-destinations).
+- **Denetim günlüğü.** Kimlik doğrulama, API token'ları, yapılandırma deposu işlemleri, lisanslama ve CLI makine işlemleri kaydedilir. Organizasyon yöneticileri bunları portal etkinlik sayfasından okur ve dışa aktarır.
+- **İsteğe bağlı yapılandırma deposu.** Yapılandırmalar yüklenmeden önce istemcide şifrelenir ve sunucu yalnızca şifreli veri tutar. Bkz. [Yapılandırma Depolama](/en/docs/config-storage).
+- **Olay kanıtı.** Ücretli planlar depo başına ağ akışı kayıtları, bir soruşturma zaman çizelgesi ve olay sayaçları ekler. Bkz. [Olay Müdahalesi](/en/docs/incident-response).
 
-Bu yetenekler hakkında ayrıntılı bilgi için [Mimari](/tr/docs/architecture), [Depolar](/tr/docs/repositories), [Yapılandırma Depolama](/tr/docs/config-storage) ve [Hesap Güvenliği](/tr/docs/account-security) sayfalarına bakın.
+## Kapsanmayanlar
 
-## Neden Önemli
-
-Uyumluluk başarısızlıkları maliyetlidir. Çok maliyetlidir. Aşağıdaki vakalar, Rediacc'ın mimarisinin yapısal olarak önlediği sorunları göstermektedir:
-
-| Olay | Ceza | Ne yanlış gitti |
-|------|------|-----------------|
-| [Meta: AB-ABD veri transferleri](https://www.dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland) | 1,2 milyar EUR | Kişisel veriler yeterli güvenceler olmadan sınırlar arasında aktarıldı. Kendi sunucunuzda barındırma, transfer olmaması demektir. |
-| [Equifax: şifrelenmemiş veriler](https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach) | 700 milyon USD | 147 milyon kayıt zayıf ağ segmentasyonu ile şifrelenmeden saklandı. LUKS2 zorunludur, isteğe bağlı değil. |
-| [Target: yanal hareket](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data) | 18,5 milyon USD | Saldırganlar düz bir ağ üzerinden HVAC tedarikçisinden ödeme sistemlerine geçti. Depo başına izolasyon bunu önler. |
-| [Anthem: şifrelenmemiş PHI](https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/agreements/anthem/index.html) | 16 milyon USD | 79 milyon sağlık kaydı şifrelenmeden saklandı. LUKS2 AES-256 her zaman etkindir. |
-| [Blackbaud: SaaS ihlal zinciri](https://www.sec.gov/newsroom/press-releases/2023-48) | 49,5 milyon USD | Bir SaaS sağlayıcısına yönelik fidye yazılımı 13.000'den fazla müşteri kuruluşunun verilerini açığa çıkardı. Kendi sunucunuzda barındırma, bir sağlayıcı ihlalinin verilerinize ulaşamayacağı anlamına gelir. |
-| [British Airways: zayıf segmentasyon](https://www.edpb.europa.eu/news/national-news/2019/ico-statement-intention-fine-british-airways-ps18339m-under-gdpr-data_en) | 20 milyon GBP | Saldırganlar yetersiz ağ kontrolleri nedeniyle kötü amaçlı kod enjekte etti. İzole Docker daemon'ları ve iptables yanal erişimi önler. |
-| [Google: silme hakkı](https://www.edpb.europa.eu/news/national-news/2019/cnils-restricted-committee-imposes-financial-penalty-50-million-euros_en) | 50 milyon EUR | Dağıtık sistemlerde verileri tamamen silmenin zorluğu. LUKS yok etme ile kriptografik silme anlık ve eksiksizdir. |
-
-## Önemli Uyarı
-
-Bu sayfalar, Rediacc'ın mimarisinin uyumluluk gereksinimleriyle nasıl hizalandığını açıklamaktadır. Ancak gerçek şu: uyumluluk yazılımdan daha geniş bir konsepttir. Politikalar, prosedürler, eğitim ve muhtemelen üçüncü taraf denetimlerine ihtiyacınız olacak. Rediacc altyapı kısmını yönetir. Geri kalan konularda hukuk ve uyumluluk ekiplerinizle çalışın.
+Hesap servisi (portal, lisanslama, denetim günlüğü, yapılandırma deposu) Rediacc tarafından işletilir ve üye e-postaları ile denetim olayları gibi hesap verilerini işler. Seçilen bölge, bu verinin nerede durduğunu belirler: bkz. [Veri Bölgeleri](/en/docs/data-regions).
 
 ## Şartların Kabulü
 
-**/account/terms** adresindeki Şartlar sayfası, bir üyenin güncel Hizmet Şartları'nı kabul ettiğini kaydeder. Yeni bir sürüm yürürlüğe girdiğinde görünür; şartları zaten kabul etmiş bir hesap, kabul edilen sürümü bir **Devam** düğmesiyle görür.
+**/account/terms** adresindeki Şartlar sayfası, bir üyenin güncel Hizmet Şartlarını kabul ettiğini kaydeder. Yeni bir sürüm yürürlüğe girdiğinde görünür. Zaten kabul etmiş bir hesap, kabul edilen sürümü bir **Continue** kontrolüyle görür.
 
-Başlıca eylemler:
+- **Accept and continue**, güncel sürümün kabulünü kaydeder ve istenen sayfaya döner.
+- **Review**, yayımlanmış Hizmet Şartlarını ve Gizlilik Politikasını, güncelleme bildiriminden ve hesap ayarlarındaki Legal kartından açar. Kart ayrıca yayımlanmış her sürümü ve üyenin kabul tarihini listeler.
 
-- **Kabul et ve devam et** güncel sürümün kabulünü kaydeder ve istenen sayfaya geri döner.
-- **İncele** yayımlanmış Hizmet Şartları'nı ve Gizlilik Politikası'nı, güncellemeyi duyuran bildirimden ve hesap ayarlarındaki Yasal kartından açar. Kart ayrıca yayımlanmış tüm sürümleri ve üyenin kabul tarihini listeler.
+## İlgili sayfalar
+
+- [Mimari](/en/docs/architecture)
+- [Depolar](/en/docs/repositories)
+- [Hesap Güvenliği](/en/docs/account-security)
