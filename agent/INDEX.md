@@ -512,7 +512,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-editor.md` | approved | 42 | 7 | 2 | 9740 |
-| `agent/plans/PLAN-config-modes.md` | approved | 247 | 34 | 0 | 44410 |
+| `agent/plans/PLAN-config-modes.md` | approved | 247 | 34 | 0 | 44611 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 205 | 5 | 5 | 25195 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 472 | 10 | 60 | 76452 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 166 | 1 | 16 | 34927 |
