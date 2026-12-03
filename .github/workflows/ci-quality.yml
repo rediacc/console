@@ -2561,7 +2561,7 @@ jobs:
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_INVENTORY_TOKEN }}
-        run: npm run check:ci-cf-inventory-readonly
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check --read-only
       # Hand-registered (a manifest.ts entry). The static half of check:ci-deploy-inventory: no network, no credentials, so
       # it runs on every event; the company half reads production databases and stays local-only.
       - name: Deploy inventory (static half)

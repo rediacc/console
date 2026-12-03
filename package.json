@@ -78,7 +78,6 @@
     "check:ci-unverified-downloads": "tsx scripts/gates/check-unverified-downloads.ts",
     "check:ci-embed-arch-parity": "tsx scripts/gates/check-embed-arch-parity.ts",
     "check:ci-ceph-image-pin": "tsx scripts/gates/check-ceph-image-pin.ts",
-    "check:ci-cf-inventory-readonly": "PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check --read-only",
     "check:ci-cf-inventory": "PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check",
     "check:ci-deploy-inventory-static": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.deploy_inventory --selftest && PYTHONPATH=.ci python3 -m rediacc_ci.quality.deploy_inventory --static",
     "check:ci-deploy-inventory": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.deploy_inventory --selftest && PYTHONPATH=.ci python3 -m rediacc_ci.quality.deploy_inventory",

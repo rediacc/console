@@ -8043,7 +8043,7 @@ export const GATES: readonly GateSpec[] = [
       CLOUDFLARE_ACCOUNT_ID: '${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}',
     },
     when: "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository",
-    run: 'npm run check:ci-cf-inventory-readonly',
+    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check --read-only',
     slow: true, // the same one listing as check:ci-cf-inventory, ~41 s measured 2026-11-28
     budgetS: 90,
     gate: true,
