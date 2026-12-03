@@ -511,7 +511,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
-| `agent/plans/PLAN-config-change-awareness.md` | approved | 204 | 13 | 7 | 38245 |
+| `agent/plans/PLAN-config-change-awareness.md` | approved | 205 | 12 | 8 | 38565 |
 | `agent/plans/PLAN-config-editor.md` | approved | 42 | 7 | 2 | 9740 |
 | `agent/plans/PLAN-config-modes.md` | approved | 262 | 23 | 11 | 46782 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 205 | 5 | 5 | 25195 |
@@ -577,7 +577,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-health-checks-local.md` | approved | 716 | 14 | 67 | 133503 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 114 | 7 | 15 | 25295 |
-| `agent/plans/PLAN-identity-sso.md` | approved | 344 | 40 | 10 | 62464 |
+| `agent/plans/PLAN-identity-sso.md` | approved | 346 | 38 | 12 | 62926 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
@@ -691,7 +691,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11289 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 368 | 3 | 41 | 77976 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 87 | 2 | 15 | 15480 |
-| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 384 | 42 | 2 | 81851 |
+| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 390 | 36 | 8 | 82961 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 47 | 1 | 4 | 6616 |
 | `agent/plans/PLAN-vmcheck-incremental.md` | approved | 24 | 1 | 2 | 3682 |
