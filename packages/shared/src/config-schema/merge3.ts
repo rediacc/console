@@ -4,7 +4,8 @@
  * `merge3(base, local, remote)` merges the edits two writers made to the same `base`. Plain objects
  * recurse by key; arrays and primitives are leaves, except a list named in `keyedLists`, which merges
  * entry by entry under an identity function (an entry one side appended is added, one it removed is
- * dropped). The leaf rule: a side that left a leaf equal to base takes the other side; both sides
+ * dropped unless the other side changed it; an entry both sides changed differently, or one side
+ * changed and the other removed, is a conflict at `<list pointer>/<index>`). The leaf rule: a side that left a leaf equal to base takes the other side; both sides
  * equal take either; otherwise the leaf is a conflict and `merged` holds the remote value until
  * `resolve` picks a side.
  *
@@ -129,36 +130,62 @@ function isListOrAbsent(value: unknown): value is unknown[] | undefined {
   return value === undefined || Array.isArray(value);
 }
 
-/** An entry kept on both sides takes local's value only when local changed it and remote did not. */
-function keptEntry(baseEntry: unknown, localEntry: unknown, remoteEntry: unknown): unknown {
-  const localChanged = !jsonEqual(localEntry, baseEntry);
-  const remoteChanged = !jsonEqual(remoteEntry, baseEntry);
-  return clone(localChanged && !remoteChanged ? localEntry : remoteEntry);
-}
-
 /**
  * Merge a keyed list: the remote list, minus the entries local removed, plus the entries local
- * appended (one copy of an entry both sides appended).
+ * appended (one copy of an entry both sides appended). An entry the two sides disagree on is a
+ * conflict at `<list pointer>/<index>`, the index in the merged list; an entry the remote removed and
+ * local changed is absent from `merged`, so its index is past the end (in the order found). `resolve`
+ * applies a `local` choice there by inserting the entry, or by removing it when local deleted it.
  */
 function mergeKeyedList(
+  segments: readonly string[],
   base: unknown[],
   local: unknown[],
   remote: unknown[],
-  identity: KeyedListIdentity
+  identity: KeyedListIdentity,
+  ctx: MergeContext
 ): unknown[] {
   const baseById = new Map(base.map((entry) => [identity(entry), entry]));
   const localById = new Map(local.map((entry) => [identity(entry), entry]));
+  const remoteIds = new Set(remote.map((entry) => identity(entry)));
   const out = new Map<string, unknown>();
+  const conflictAt = new Map<string, Merge3Conflict>();
+  const absent: Merge3Conflict[] = [];
+  const conflict = (baseEntry: unknown, localEntry: unknown, remoteEntry: unknown) => ({
+    pointer: '',
+    base: clone(baseEntry),
+    local: clone(localEntry),
+    remote: clone(remoteEntry),
+  });
   for (const entry of remote) {
     const id = identity(entry);
-    const removedLocally = baseById.has(id) && !localById.has(id);
-    if (out.has(id) || removedLocally) continue;
-    out.set(id, keptEntry(baseById.get(id), localById.get(id) ?? entry, entry));
+    if (out.has(id)) continue;
+    const baseEntry = baseById.get(id);
+    const localEntry = localById.get(id);
+    const remoteChanged = !jsonEqual(entry, baseEntry);
+    const localChanged = !jsonEqual(localEntry, baseEntry);
+    if (jsonEqual(localEntry, entry)) out.set(id, clone(entry));
+    else if (localChanged && remoteChanged) {
+      out.set(id, clone(entry));
+      conflictAt.set(id, conflict(baseEntry, localEntry, entry));
+    } else if (localChanged) {
+      if (localEntry !== undefined) out.set(id, clone(localEntry));
+    } else out.set(id, clone(entry));
   }
   for (const entry of local) {
     const id = identity(entry);
-    if (!baseById.has(id) && !out.has(id)) out.set(id, clone(entry));
+    if (out.has(id) || remoteIds.has(id)) continue;
+    const baseEntry = baseById.get(id);
+    if (baseEntry === undefined) out.set(id, clone(entry));
+    else if (!jsonEqual(entry, baseEntry)) absent.push(conflict(baseEntry, entry, undefined));
   }
+  const ids = [...out.keys()];
+  for (const [id, c] of conflictAt) {
+    ctx.conflicts.push({ ...c, pointer: buildPointer([...segments, String(ids.indexOf(id))]) });
+  }
+  absent.forEach((c, k) => {
+    ctx.conflicts.push({ ...c, pointer: buildPointer([...segments, String(ids.length + k)]) });
+  });
   return [...out.values()];
 }
 
@@ -202,7 +229,7 @@ function mergeAsKeyedList(
   if (!identity || !isListOrAbsent(base) || !isListOrAbsent(local) || !isListOrAbsent(remote)) {
     return undefined;
   }
-  return mergeKeyedList(base ?? [], local ?? [], remote ?? [], identity);
+  return mergeKeyedList(segments, base ?? [], local ?? [], remote ?? [], identity, ctx);
 }
 
 function mergeNode(
@@ -254,22 +281,53 @@ function parsePointer(pointer: string): string[] {
     .map((s) => s.replaceAll('~1', '/').replaceAll('~0', '~'));
 }
 
+function arrayIndex(segment: string): number {
+  if (!/^(0|[1-9]\d*)$/u.test(segment)) {
+    throw new Error(`merge3 resolve: ${segment} is not a list index`);
+  }
+  return Number(segment);
+}
+
 /** Put `value` at `pointer` in `root` (in place), deleting the key when `value` is absent. */
 function placeAt(root: unknown, pointer: string, value: unknown): unknown {
   const segments = parsePointer(pointer);
   if (segments.length === 0) return clone(value);
   let node: unknown = root;
   for (const segment of segments.slice(0, -1)) {
-    if (!isPlainObject(node))
-      throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
-    node = Object.hasOwn(node, segment) ? node[segment] : undefined;
+    if (Array.isArray(node)) node = node[arrayIndex(segment)];
+    else if (isPlainObject(node)) node = Object.hasOwn(node, segment) ? node[segment] : undefined;
+    else throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
   }
-  if (!isPlainObject(node))
-    throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
   const last = segments.at(-1) as string;
+  if (Array.isArray(node)) {
+    const index = arrayIndex(last);
+    if (value === undefined) node.splice(index, 1);
+    else if (index >= node.length) node.push(clone(value));
+    else node[index] = clone(value);
+    return root;
+  }
+  if (!isPlainObject(node)) {
+    throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
+  }
   if (value === undefined) delete node[last];
   else setOwn(node, last, clone(value));
   return root;
+}
+
+function lastIndex(pointer: string): number {
+  return Number(pointer.slice(pointer.lastIndexOf('/') + 1));
+}
+
+/** A conflict pointer names a list entry when its parent resolves to an array in `merged`. */
+function isListEntryPointer(merged: unknown, pointer: string): boolean {
+  const parent = pointer.slice(0, pointer.lastIndexOf('/'));
+  let node: unknown = merged;
+  for (const segment of parsePointer(parent)) {
+    if (Array.isArray(node)) node = node[Number(segment)];
+    else if (isPlainObject(node)) node = Object.hasOwn(node, segment) ? node[segment] : undefined;
+    else return false;
+  }
+  return Array.isArray(node);
 }
 
 /**
@@ -287,9 +345,17 @@ export function resolve(
       throw new Error(`merge3 resolve: ${JSON.stringify(pointer)} is not a conflict`);
   }
   let doc = clone(result.merged);
-  for (const [pointer, choice] of Object.entries(choices)) {
+  // A removed list entry shifts the entries after it, so removals run last, highest index first.
+  const ops = Object.entries(choices).map(([pointer, choice]) => {
     const conflict = byPointer.get(pointer) as Merge3Conflict;
-    doc = placeAt(doc, pointer, choice === 'local' ? conflict.local : conflict.remote);
-  }
+    return { pointer, value: choice === 'local' ? conflict.local : conflict.remote };
+  });
+  const isRemoval = (op: { pointer: string; value: unknown }): boolean =>
+    op.value === undefined && isListEntryPointer(result.merged, op.pointer);
+  const sets = ops.filter((op) => !isRemoval(op));
+  const removals = ops
+    .filter((op) => isRemoval(op))
+    .sort((x, y) => lastIndex(y.pointer) - lastIndex(x.pointer));
+  for (const op of [...sets, ...removals]) doc = placeAt(doc, op.pointer, op.value);
   return doc;
 }

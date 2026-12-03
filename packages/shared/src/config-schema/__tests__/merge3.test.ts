@@ -284,6 +284,79 @@ describe('merge3: arrays', () => {
     expect(merged).toEqual(withArchive([a]));
   });
 
+  it('conflicts when both sides changed the same archive entry differently', () => {
+    const a = archived('g-a', '2026-01-01');
+    const localA = { ...a, name: 'mine' };
+    const remoteA = { ...a, name: 'theirs' };
+    const result = merge3(withArchive([a]), withArchive([localA]), withArchive([remoteA]));
+    expect(result.conflicts).toEqual([
+      { pointer: '/resources/deletedRepositories/0', base: a, local: localA, remote: remoteA },
+    ]);
+    expect(result.merged).toEqual(withArchive([remoteA]));
+    expect(resolve(result, { '/resources/deletedRepositories/0': 'local' })).toEqual(
+      withArchive([localA])
+    );
+  });
+
+  it('keeps the other side when only one side changed an archive entry (control)', () => {
+    const a = archived('g-a', '2026-01-01');
+    const edited = { ...a, name: 'mine' };
+    expect(merge3(withArchive([a]), withArchive([edited]), withArchive([a]))).toEqual({
+      merged: withArchive([edited]),
+      conflicts: [],
+    });
+    expect(merge3(withArchive([a]), withArchive([a]), withArchive([edited])).conflicts).toEqual([]);
+  });
+
+  it('conflicts when local edited an archive entry the remote removed', () => {
+    const a = archived('g-a', '2026-01-01');
+    const b = archived('g-b', '2026-01-02');
+    const editedA = { ...a, name: 'mine' };
+    const result = merge3(withArchive([a, b]), withArchive([editedA, b]), withArchive([b]));
+    expect(result.conflicts).toEqual([
+      { pointer: '/resources/deletedRepositories/1', base: a, local: editedA, remote: undefined },
+    ]);
+    expect(result.merged).toEqual(withArchive([b]));
+    expect(resolve(result, { '/resources/deletedRepositories/1': 'local' })).toEqual(
+      withArchive([b, editedA])
+    );
+    expect(resolve(result, {})).toEqual(withArchive([b]));
+  });
+
+  it('conflicts when local removed an archive entry the remote edited', () => {
+    const a = archived('g-a', '2026-01-01');
+    const b = archived('g-b', '2026-01-02');
+    const editedA = { ...a, name: 'theirs' };
+    const result = merge3(withArchive([a, b]), withArchive([b]), withArchive([editedA, b]));
+    expect(result.conflicts).toEqual([
+      { pointer: '/resources/deletedRepositories/0', base: a, local: undefined, remote: editedA },
+    ]);
+    expect(result.merged).toEqual(withArchive([editedA, b]));
+    expect(resolve(result, { '/resources/deletedRepositories/0': 'local' })).toEqual(
+      withArchive([b])
+    );
+  });
+
+  it('removes several conflicting entries without index shifts', () => {
+    const [a, b, c] = ['a', 'b', 'c'].map((g) => archived(`g-${g}`, '2026-01-01'));
+    const edit = (e: typeof a) => ({ ...e, name: 'theirs' });
+    const result = merge3(
+      withArchive([a, b, c]),
+      withArchive([b]),
+      withArchive([edit(a), b, edit(c)])
+    );
+    expect(result.conflicts.map((x) => x.pointer)).toEqual([
+      '/resources/deletedRepositories/0',
+      '/resources/deletedRepositories/2',
+    ]);
+    expect(
+      resolve(result, {
+        '/resources/deletedRepositories/0': 'local',
+        '/resources/deletedRepositories/2': 'local',
+      })
+    ).toEqual(withArchive([b]));
+  });
+
   it('registers the archive list as the config schema keyed list', () => {
     expect(Object.keys(CONFIG_KEYED_LISTS)).toEqual(['/resources/deletedRepositories']);
   });
