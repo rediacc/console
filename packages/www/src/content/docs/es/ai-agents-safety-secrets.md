@@ -1,0 +1,70 @@
+---
+title: Secretos, redacción y forks para agentes de IA
+description: Cómo la precondición --current, los marcadores de redacción y los secretos por repositorio evitan que un agente de IA lea o reemplace credenciales, y qué hereda todavía un fork.
+category: Concepts
+tags:
+  - ai-agents
+  - security
+subcategory: ai-agents
+order: 36
+language: es
+sourceHash: "2e351479d61ad4bc"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+---
+
+Los cambios sensibles siguen la regla de `passwd(1)`: para cambiar un secreto hay que demostrar que se conoce el valor actual. Las personas y los agentes pasan por la misma puerta, sin atajos de teclado. Además, los secretos se ocultan al leerlos, de modo que un agente puede seguir un valor sin verlo.
+
+## La precondición --current
+
+1. Quien llama aporta el texto plano actual con `--current "$OLD"`.
+2. La CLI calcula su hash y lo compara con el resumen del valor almacenado.
+3. Si coinciden, se escribe el cambio. Si no, se rechaza y se audita.
+
+```bash
+rdc config field get --pointer /credentials/cfDnsApiToken
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+```
+
+`--new -` lee el valor nuevo de la entrada estándar, lo que lo mantiene fuera del historial del shell y de la lista de procesos. `--current` recibe el valor antiguo como argumento. La misma forma con `-` funciona para `--value` en `rdc repo secret set`.
+
+Un agente que nunca tuvo el valor antiguo no puede superar la puerta. La puerta impide la rotación silenciosa, impide sondear para obtener texto plano (la respuesta con el resumen no contiene ninguno) y detecta que se fije un valor de prueba desde una shell de producción.
+
+Para rotar sin el valor antiguo, una persona en una terminal interactiva ejecuta `rdc config field rotate --pointer <pointer> --new <value>`, o pasa `--rotate-secret` a `rdc repo secret set`. Los agentes y los scripts sin terminal siguen necesitando `--current`.
+
+Para listar los campos que quien llama debe tratar como sensibles, ejecuta `rdc config field list --sensitive --output json`. Devuelve cada plantilla de puntero y su tipo (`secret`, `credential`, `pii` o `identifier`).
+
+### Pistas de siguiente acción
+
+Una precondición fallida devuelve un objeto `errors[].next` en el sobre JSON. Un agente transmite `next.options[].run` tal cual a la persona en lugar de inventar un comando. La opción de rotación es para que la ejecute la persona, y se rechaza al agente. La estructura de los campos está en [Salida JSON](/es/docs/ai-agents-json-output#structured-next-action-hints).
+
+## Redacción
+
+Las lecturas como `config show`, `config field get` y `config edit --dump --redacted` devuelven marcadores en lugar de los campos secretos:
+
+```
+"cfDnsApiToken": "<redacted:secret>:abc12345"
+```
+
+El sufijo de 8 caracteres es un resumen corto. Distingue dos valores y no se puede revertir. `--reveal` solo funciona para una persona en una terminal interactiva. Los agentes son rechazados, y cada concesión o rechazo se audita.
+
+## Lo que Rediacc no aísla
+
+Un fork es un clon copy-on-write del disco del original. El código, los datos y los archivos `.env` son idénticos en el fork. Por tanto, una credencial de larga duración de un servicio de terceros (una clave de pagos, una clave de acceso a la nube) dentro del repositorio puede ser leída por un agente que trabaje en el fork, y el servicio de terceros no distingue el fork de producción.
+
+| Límite | Responsable |
+|---|---|
+| Datos del repositorio, ámbito de acceso, salvaguardas de agentes, registro de auditoría, inyección de secretos en el despliegue | Rediacc |
+| Código de la aplicación que usa secretos y credenciales incrustadas en una imagen | Desarrollador del repositorio |
+
+La mitigación incorporada son los [secretos por repositorio](/es/docs/repositories-secrets). Viven aparte del disco del repositorio y no se copian a un fork, de modo que un fork arranca con un mapa de secretos vacío. La misma puerta `--current` los protege. Un archivo compose de un repositorio no puede hacer referencia a los secretos de otro.
+
+Dos prácticas cierran las brechas restantes:
+
+1. Mantén las credenciales de producción fuera de los archivos del propio repositorio. Un `.env` incluido en la imagen, o una credencial escrita en un volumen durante `up()`, se copia a todos los forks. Mueve las existentes a secretos por repositorio.
+2. Restringe la red saliente de un fork cuando la aplicación lo permita. Las listas de salida permitida por fork aún no están disponibles.
+
+## Relacionado
+
+- [Seguridad de los agentes de IA](/es/docs/ai-agents-safety)
+- [Registro de auditoría](/es/docs/ai-agents-safety-audit)
+- [Almacén de configuración cifrado](/es/docs/config-storage)
