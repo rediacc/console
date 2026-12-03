@@ -1,6 +1,6 @@
 ---
 title: "Richtlinie zur Offenlegung von Schwachstellen"
-description: "So melden Sie eine Sicherheitslücke in Rediacc: Geltungsbereich, Safe Harbour, Meldeweg und zu erwartende Reaktionszeiten."
+description: "Wie man eine Sicherheitslücke in Rediacc meldet: Geltungsbereich, Safe Harbour, Meldeweg und zu erwartende Reaktionszeiten."
 category: "Legal"
 tags:
   - security
@@ -8,72 +8,72 @@ tags:
 subcategory: foundations
 order: 9
 language: de
-sourceHash: "293a57e30cbaf170"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a05083f327bd078d"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-Rediacc freut sich über Meldungen von Sicherheitslücken in seinen Produkten und Diensten. Diese Richtlinie beschreibt, was im Geltungsbereich liegt, wie gemeldet wird und was Meldende im Gegenzug erwarten können. Die maschinenlesbare Kontaktdatei liegt unter `/.well-known/security.txt` (RFC 9116).
+Rediacc begrüßt Meldungen von Sicherheitslücken in seinen Produkten und Diensten. Diese Richtlinie legt fest, was zum Geltungsbereich gehört, wie man meldet und was ein Melder erwarten kann. Die maschinenlesbare Kontaktdatei liegt unter `/.well-known/security.txt` (RFC 9116).
 
 ## Geltungsbereich
 
 Im Geltungsbereich:
 
-- die `rdc`-CLI und der Maschinen-Orchestrator `renet`
-- der Account-Server, sein Webportal und seine API
-- die Rediacc-Websites unter `rediacc.com` und `rediacc.cloud`
-- die Release-Artefakte: Binärdateien, Container-Images und Installer
+- Die `rdc`-CLI und der Maschinen-Orchestrator `renet`.
+- Der Account-Server, sein Webportal und seine API.
+- Die Rediacc-Websites unter `rediacc.com` und `rediacc.cloud`.
+- Release-Artefakte: Binärdateien, Container-Images und Installationsprogramme.
 
 Außerhalb des Geltungsbereichs:
 
-- Befunde, die physischen Zugriff auf eine Maschine voraussetzen, oder ein kompromittierter Endpunkt, den die meldende Person bereits kontrolliert
-- Denial-of-Service durch Masse, Spam oder Social Engineering gegen Mitarbeitende
-- Meldungen automatischer Scanner ohne nachgewiesene Auswirkung
-- Schwachstellen in Drittsoftware, die Rediacc nur unverändert weitergibt; diese gehören zum Upstream-Projekt, eine Kopie an uns ist willkommen
+- Befunde, die physischen Zugriff auf eine Maschine oder einen Endpunkt voraussetzen, den der Melder bereits kontrolliert.
+- Denial of Service durch Volumen, Spam und Social Engineering von Mitarbeitern.
+- Berichte automatisierter Scanner ohne nachgewiesene Auswirkung.
+- Schwachstellen in Software von Drittanbietern, die Rediacc unverändert weiterverteilt. Diese gehen an das Upstream-Projekt, eine Kopie ist hier willkommen.
 
-## So melden Sie
+## Wie man meldet
 
-Senden Sie die Meldung an [security@rediacc.com](mailto:security@rediacc.com). Bitte angeben:
+Senden Sie die Meldung an [security@rediacc.com](mailto:security@rediacc.com), wenn möglich auf Englisch, mit:
 
-- das betroffene Produkt samt Version oder die URL
-- die Schritte zur Reproduktion oder einen Proof of Concept
-- die erwartete Auswirkung
-- ob das Problem bereits öffentlich bekannt ist oder ausgenutzt wird
-- eine Kontaktadresse für Rückfragen und ob eine namentliche Erwähnung gewünscht ist
+1. Dem betroffenen Produkt und der Version oder der URL.
+2. Den Schritten zur Reproduktion oder einem Proof of Concept.
+3. Der erwarteten Auswirkung.
+4. Ob das Problem bereits öffentlich oder ausgenutzt ist.
+5. Einer Kontaktadresse und ob eine Namensnennung gewünscht ist.
 
-Meldungen auf Englisch werden bevorzugt. Echte Kundendaten gehören nicht in die Meldung: Ein minimaler Nachweis des Zugriffs genügt.
+Echte Kundendaten gehören nicht in die Meldung: Ein minimaler Zugriffsnachweis genügt.
 
 ## Safe Harbour
 
-Rediacc verfolgt keine rechtlichen Schritte gegen Meldende, die nach dieser Richtlinie in gutem Glauben handeln, und unterstützt solche Schritte auch nicht. Das heißt, die meldende Person:
+Rediacc wird gegen einen Melder, der in gutem Glauben handelt, keine rechtlichen Schritte verfolgen oder unterstützen, das heißt, der Melder:
 
-- testet nur an eigenen Konten, Maschinen und Daten oder an Ressourcen, die Rediacc gehören
-- hört auf, sobald das Problem belegt ist, und liest, ändert, kopiert oder löscht keine Daten Dritter
-- beeinträchtigt den Dienst für andere Nutzer nicht
-- meldet zügig und hält die Details bis zum unten genannten Termin der koordinierten Offenlegung vertraulich
+- Testet nur eigene Konten, Maschinen und Daten oder Assets, die Rediacc gehören.
+- Hört beim Nachweis des Problems auf, ohne Daten anderer zu lesen, zu ändern, zu kopieren oder zu löschen.
+- Beeinträchtigt den Dienst für andere Benutzer nicht.
+- Meldet zügig und hält Einzelheiten bis zum Offenlegungsdatum vertraulich.
 
-Arbeiten innerhalb dieser Grenzen gelten als autorisiert, und Rediacc bestätigt das gegenüber Dritten, die danach fragen.
+Arbeit innerhalb dieser Grenzen gilt als autorisiert, und Rediacc wird das gegenüber Dritten, die nachfragen, bestätigen.
 
 ## Reaktionszeiten
 
 | Schritt | Ziel |
-|---------|------|
-| Eingangsbestätigung der Meldung | 2 Werktage |
-| Erste Bewertung samt Schweregrad | 5 Werktage |
-| Statusmeldungen, solange der Fall offen ist | mindestens alle 14 Tage |
-| Behebung oder Abhilfe bei einem kritischen Problem | 14 Tage ab der Bewertung |
-| Behebung oder Abhilfe bei anderen bestätigten Problemen | 90 Tage ab der Bewertung |
+|---|---|
+| Eingangsbestätigung | 2 Werktage |
+| Erste Bewertung, mit Schweregrad | 5 Werktage |
+| Statusmeldungen, solange offen | Mindestens alle 14 Tage |
+| Lösung oder Entschärfung, kritisches Problem | 14 Tage ab der Bewertung |
+| Lösung oder Entschärfung, andere bestätigte Probleme | 90 Tage ab der Bewertung |
 
-Die Zeiten sind Zielvorgaben. Braucht eine Meldung mehr Zeit, folgen eine Erklärung und ein neuer Termin.
+Eine Meldung, die mehr Zeit braucht, erhält eine Erklärung und ein neues Datum.
 
 ## Koordinierte Offenlegung
 
-Die Details werden zusammen mit dem Fix veröffentlicht, in der Regel innerhalb von 90 Tagen nach der ersten Bewertung. Wer eine frühere oder spätere Veröffentlichung wünscht, nennt den Termin in der Meldung, und beide Seiten einigen sich auf einen Termin. Eine bereits aktiv ausgenutzte Schwachstelle wird als Vorfall behandelt, wie auf der Seite zur [Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response) beschrieben.
+Einzelheiten werden mit der Lösung veröffentlicht, normalerweise innerhalb von 90 Tagen nach der ersten Bewertung. Ein Melder, der eine frühere oder spätere Veröffentlichung wünscht, nennt ein Datum, und beide Seiten einigen sich auf eines. Eine bereits in freier Wildbahn ausgenutzte Schwachstelle wird als Vorfall behandelt ([Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response)).
 
-## Erwähnung
+## Namensnennung
 
-Eine bestätigte Meldung wird in den Release Notes oder im Advisory unter dem Namen oder Pseudonym genannt, den die meldende Person wählt. Rediacc betreibt kein Bug-Bounty-Programm mit Vergütung.
+Eine bestätigte Meldung wird in den Release Notes oder im Hinweis unter dem Namen oder Pseudonym genannt, das der Melder wählt. Rediacc betreibt kein bezahltes Bounty-Programm.
 
-## Siehe auch
+## Verwandte Themen
 
 - [Reaktion auf Sicherheitsvorfälle](/de/docs/security-incident-response)
 - [Kontosicherheit und API](/de/docs/account-security)

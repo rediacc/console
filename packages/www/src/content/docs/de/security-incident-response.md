@@ -1,6 +1,6 @@
 ---
 title: "Reaktion auf Sicherheitsvorfälle"
-description: "Wie Rediacc mit eigenen Sicherheitsvorfällen umgeht: die gestuften Kundenmitteilungen, die Angaben nach DSGVO Art. 33(3), der CRA-Meldeweg und was Kunden erhalten."
+description: "Wie Rediacc mit eigenen Sicherheitsvorfällen umgeht: die gestuften Kundenmitteilungen, die Felder nach DSGVO Art. 33 Abs. 3, der Meldeweg nach dem CRA und was Kunden erhalten."
 category: "Legal"
 tags:
   - security
@@ -8,51 +8,54 @@ tags:
 subcategory: foundations
 order: 10
 language: de
-sourceHash: "4b237976bd64e55e"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "5872c4e2491707fc"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-Diese Seite beschreibt, was geschieht, wenn Rediacc selbst einen Sicherheitsvorfall hat, etwa eine Kompromittierung der eigenen Systeme oder eine aktiv ausgenutzte Schwachstelle in den Produkten. Vorfälle in den eigenen Repositories eines Kunden untersucht und meldet der Kunde selbst; Rediacc stellt dafür die Werkzeuge zur Beweissicherung bereit. Schwachstellenmeldungen von außen regelt die [Richtlinie zur Offenlegung](/de/docs/security-disclosure-policy).
+Diese Seite beschreibt, was geschieht, wenn Rediacc selbst einen Sicherheitsvorfall hat, etwa eine Kompromittierung der eigenen Systeme oder eine aktiv ausgenutzte Schwachstelle in seinen Produkten. Vorfälle in den eigenen Repositories eines Kunden muss der Kunde selbst untersuchen und melden, und Rediacc stellt die Werkzeuge für die Beweise bereit ([Reaktion auf Vorfälle](/de/docs/incident-response)). Meldungen von Schwachstellen von außen folgen der [Offenlegungsrichtlinie](/de/docs/security-disclosure-policy).
 
 ## Stufen
 
-Für jeden Vorfall läuft eine Frist ab dem Moment, in dem Rediacc davon erfährt. Informationen werden in Stufen freigegeben, weil das ganze Bild am ersten Tag selten feststeht und DSGVO Art. 33(4) eine schrittweise Bereitstellung erlaubt.
+Jeder Vorfall hat eine Uhr, die startet, wenn Rediacc davon Kenntnis erhält. Informationen werden in Stufen freigegeben, weil das ganze Bild am ersten Tag selten bekannt ist und DSGVO Art. 33 Abs. 4 eine schrittweise Bereitstellung der Informationen erlaubt.
 
 | Stufe | Fällig | Inhalt |
-|-------|--------|--------|
-| Frühwarnung | innerhalb von 24 Stunden | was bisher bekannt ist und ob böswillige Handlungen vermutet werden |
-| Meldung | innerhalb von 72 Stunden | die Art des Vorfalls, eine erste Bewertung und die ergriffenen Maßnahmen |
-| Abschlussbericht | innerhalb eines Monats nach der Meldung; bei einer aktiv ausgenutzten Schwachstelle 14 Tage, nachdem eine Korrektur- oder Abhilfemaßnahme verfügbar ist | eine detaillierte Beschreibung, die Ursache sowie die umgesetzten und laufenden Maßnahmen |
+|---|---|---|
+| Frühwarnung | Innerhalb von 24 Stunden | Was bisher bekannt ist und ob böswillige Handlungen vermutet werden |
+| Meldung | Innerhalb von 72 Stunden | Die Art des Vorfalls, eine erste Bewertung und die ergriffenen Maßnahmen |
+| Abschlussbericht | Innerhalb eines Monats nach der Meldung, 14 Tage nachdem bei einer aktiv ausgenutzten Schwachstelle eine korrigierende oder abmildernde Maßnahme verfügbar ist | Eine ausführliche Beschreibung, die Ursache und die angewandten und laufenden Maßnahmen |
 
-## Die Angaben nach Art. 33(3)
+## Felder nach Art. 33 Abs. 3
 
-Jede Stufe enthält die vier in DSGVO Art. 33(3) genannten Punkte:
+Jede Stufe trägt die vier Punkte aus DSGVO Art. 33 Abs. 3:
 
-1. die Art der Verletzung, mit den Kategorien und der ungefähren Zahl der betroffenen Personen und der betroffenen Datensätze
-2. Name und Kontaktdaten der Anlaufstelle für weitere Informationen
-3. die wahrscheinlichen Folgen
-4. die ergriffenen oder vorgeschlagenen Maßnahmen zur Behandlung der Verletzung, einschließlich Maßnahmen zur Abmilderung möglicher nachteiliger Auswirkungen
+1. Die Art der Verletzung, mit den Kategorien und der ungefähren Zahl der betroffenen Personen und Datensätze.
+2. Name und Kontaktdaten der Kontaktstelle.
+3. Die wahrscheinlichen Folgen.
+4. Die ergriffenen oder vorgeschlagenen Maßnahmen, einschließlich Maßnahmen zur Abmilderung nachteiliger Auswirkungen.
 
-Ist ein Wert noch nicht bekannt, sagt die Stufe das und nennt das Datum, bis zu dem er vorliegen wird.
+Ein noch nicht bekannter Wert wird als solcher gekennzeichnet, mit dem Datum, bis zu dem er vorliegt.
 
 ## Was Kunden erhalten
 
 Betrifft ein Vorfall eine Organisation:
 
-- wird jede Stufe als Mitteilung im Account-Portal und als E-Mail an die Eigentümer und Admins der Organisation sowie an deren Sicherheitskontakt gesendet
-- werden Mitteilung und E-Mail unabhängig von den Benachrichtigungseinstellungen versandt, weil es sich um Sicherheitskommunikation handelt
-- verweist ein Banner im Portal auf die Vorfallseite, die jede veröffentlichte Stufe zeigt
-- bietet jede Stufe ein STIX 2.1-Bundle mit den Kompromittierungsindikatoren in einem maschinenlesbaren Format, das Sicherheitswerkzeuge importieren können
+- Jede Stufe kommt als Portal-Hinweis und E-Mail an die Owner, Admins und den Sicherheitskontakt. Benachrichtigungseinstellungen gelten nicht, weil dies Sicherheitsmitteilungen sind.
+- Ein Portal-Banner verlinkt auf die Vorfallseite, die jede veröffentlichte Stufe zeigt.
+- Jede Stufe bietet ein STIX-2.1-Bundle mit den Kompromittierungsindikatoren für Sicherheitswerkzeuge.
 
-Eine nicht betroffene Organisation erhält nichts. Eigentümer und Admins legen den Sicherheitskontakt der Organisation im Portal fest, damit die E-Mail die richtige Person erreicht.
+Eine nicht betroffene Organisation erhält nichts. Owner und Admins legen den Sicherheitskontakt im Portal fest.
 
-## Behördliche Meldungen
+## Behördliche Meldung
 
-Rediacc meldet eigene Vorfälle, wo das Gesetz es verlangt.
+- **DSGVO.** Ist Rediacc Auftragsverarbeiter, informiert die gestufte Mitteilung den Verantwortlichen unverzüglich (Art. 33 Abs. 2), und der Verantwortliche entscheidet über die Meldung an seine Behörde. Ist Rediacc Verantwortlicher, meldet es der zuständigen Aufsichtsbehörde möglichst binnen 72 Stunden (Art. 33 Abs. 1).
+- **Cyber Resilience Act.** Ab dem 11. September 2026 verlangt Art. 14 der Verordnung (EU) 2024/2847 von einem Hersteller, eine aktiv ausgenutzte Schwachstelle oder einen schwerwiegenden Vorfall dem benannten CSIRT und der ENISA über die zentrale Meldeplattform zu melden, in denselben Schritten nach 24 Stunden, 72 Stunden und dem Abschluss. Ein Vorfalldatensatz speist sowohl die Kundenmitteilung als auch die Meldung.
 
-- **DSGVO.** Handelt Rediacc als Auftragsverarbeiter, informiert die gestufte Mitteilung den Verantwortlichen unverzüglich (Art. 33(2)), und der Verantwortliche entscheidet über die Meldung an seine Aufsichtsbehörde. Ist Rediacc selbst Verantwortlicher, meldet es die Verletzung möglichst binnen 72 Stunden an die zuständige Aufsichtsbehörde (Art. 33(1)).
-- **Cyber Resilience Act.** Seit dem 11. September 2026 verlangt Art. 14 der Verordnung (EU) 2024/2847 von Herstellern, eine aktiv ausgenutzte Schwachstelle oder einen schwerwiegenden Vorfall, der die Sicherheit eines Produkts mit digitalen Elementen beeinträchtigt, über die zentrale Meldeplattform dem benannten CSIRT und der ENISA zu melden. Es gelten dieselben Schritte nach 24 Stunden, 72 Stunden und der Abschlussbericht, und derselbe Vorfallsdatensatz speist sowohl die Kundenmitteilung als auch die Meldung.
+## Einen vermuteten Vorfall melden
 
-## Einen Verdachtsfall melden
+Wer einen Vorfall vermutet, der Rediacc betrifft, einschließlich eines Kunden, der unerwartetes Verhalten einer Rediacc-Komponente sieht, schreibt an [security@rediacc.com](mailto:security@rediacc.com).
 
-Wer einen Vorfall vermutet, der Rediacc betrifft, einschließlich Kunden, die an einer Rediacc-Komponente unerwartetes Verhalten beobachten, schreibt an [security@rediacc.com](mailto:security@rediacc.com). Für die Meldung einer Schwachstelle gilt die [Richtlinie zur Offenlegung](/de/docs/security-disclosure-policy).
+## Verwandte Themen
+
+- [Richtlinie zur Offenlegung von Schwachstellen](/de/docs/security-disclosure-policy)
+- [Reaktion auf Vorfälle](/de/docs/incident-response)
+- [Vorfallberichte](/de/docs/incident-reports)
