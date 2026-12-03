@@ -88,6 +88,12 @@ const RECORD = AiFormAnswerRecordSchema.parse({
   ],
 });
 
+/**
+ * Every exit withdraws the first command's grant at its run and again at the final sweep (the
+ * withdrawal is idempotent), then the second command's: pinned exactly so an extra grant fails.
+ */
+const EXIT_REVOKES = [MASKED_DNS, MASKED_DNS, DOMAIN];
+
 /** An answered form whose first command carries the secret and whose run echoes it every way. */
 function setup(run: FormResumeHost['run']) {
   const forms = new AiFormLedger();
@@ -170,8 +176,7 @@ describe('runFormResume', () => {
       commandLine: expect.stringContaining(MASKED),
     });
     // The run's own grant, and the grant of the command the failure stopped, are both withdrawn.
-    expect(revoked).toContainEqual(MASKED_DNS);
-    expect(revoked).toContainEqual(DOMAIN);
+    expect(revoked).toEqual(EXIT_REVOKES);
   });
 
   it('runs a form once: a second resume runs nothing and says so', async () => {
@@ -237,14 +242,13 @@ describe('every exit of a form resume withdraws the grants (review b481489e.1)',
     expect(runs).toBe(0);
     expect(events).toEqual([]);
     expect(JSON.stringify(messages)).toContain('"outcome":"refused"');
-    expect(revoked).toContainEqual(MASKED_DNS);
-    expect(revoked).toContainEqual(DOMAIN);
+    expect(revoked).toEqual(EXIT_REVOKES);
   });
 
   it('a run that throws still withdraws its grant', async () => {
     const { host, revoked } = setup(() => Promise.reject(new Error('boom')));
     await runFormResume({ toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} }, host);
-    expect(revoked).toContainEqual(MASKED_DNS);
+    expect(revoked).toEqual(EXIT_REVOKES);
   });
 });
 
@@ -401,6 +405,34 @@ describe('the recorder keeps a form card', () => {
     expect(posted).toHaveLength(3);
     expect(await open(1)).toMatchObject({ role: 'assistant', form: asked });
     expect(await open(2)).toEqual({ role: 'user', text: 'submitted', formAnswer: RECORD });
+  });
+
+  it('drops a secret value a caller left in a form answer before it seals', async () => {
+    const { transcripts, turn, open } = recording();
+    const leaking = {
+      ...RECORD,
+      commands: [
+        {
+          pathKey: 'machine infra set',
+          values: { machine: 'm1', 'cf-dns-token': SENTINEL },
+          edited: [],
+        },
+      ],
+    } as typeof RECORD;
+    await transcripts.opening(
+      turn([
+        { role: 'user', content: 'set up dns' },
+        { role: 'assistant', content: 'Here is the form.', form: asked },
+        { role: 'user', content: 'submitted', formAnswer: leaking },
+      ])
+    );
+    const sealed = JSON.stringify(await open(2));
+    for (const spelling of ENCODED) expect(sealed).not.toContain(spelling);
+    expect(await open(2)).toMatchObject({
+      formAnswer: {
+        commands: [{ values: { machine: 'm1' }, secrets: { 'cf-dns-token': 'provided' } }],
+      },
+    });
   });
 
   it('control: a text-less reply with no form, no question and no run records nothing', async () => {

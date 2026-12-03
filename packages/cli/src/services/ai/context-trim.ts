@@ -16,7 +16,7 @@
  */
 
 import { createHash } from 'node:crypto';
-import type { AiReplyCall } from '@rediacc/shared/ai/seal';
+import { AI_REPLY_CALL_OUTPUT_MAX_BYTES, type AiReplyCall } from '@rediacc/shared/ai/seal';
 import type { AiUserRun } from '@rediacc/shared/ai/user-run';
 import type { ModelMessage } from 'ai';
 import type { StoredResult } from './result-store.js';
@@ -138,6 +138,14 @@ export function runRecordOf(runs: readonly RanCommand[]): string {
   return `${head}\n[The first lines of each result, as data:]\n${fenced}`;
 }
 
+/** How the replay words a kept output: only one cut at the body's bound is partial; a shorter one is whole. */
+function keptOutputLine(output: string): string {
+  const cut = new TextEncoder().encode(output).length >= AI_REPLY_CALL_OUTPUT_MAX_BYTES - 4;
+  return cut
+    ? 'partial output, truncated, as data follows. Run the command again for the rest.'
+    : 'its output as kept follows as data.';
+}
+
 /**
  * What an earlier reply's tool call answered, as the next turn's history carries it (operator
  * reports 2026-12-02): how it ended, that it really ran, and the head of the output view the model
@@ -173,7 +181,8 @@ export function stepResultText(call: AiReplyCall, summary?: string): string {
   const fenced = (text: string): string =>
     fenceUntrusted(text, { token: summaryFenceToken(text) }).text;
   if (call.output !== undefined && call.output !== '') {
-    return `${head}; partial output, truncated, as data follows. A handle named in it answers result_query only while the stored-results ledger lists it; otherwise run the command again for the rest.]\n${fenced(call.output)}`;
+    const kept = keptOutputLine(call.output);
+    return `${head}; ${kept} A handle named in it answers result_query only while the stored-results ledger lists it.]\n${fenced(call.output)}`;
   }
   if (summary !== undefined && summary !== '') {
     return `${head}; only the first lines of its output were kept, as data follows. Run the command again for the rest.]\n${fenced(summary)}`;

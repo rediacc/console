@@ -10,6 +10,7 @@
  */
 
 import {
+  AI_REPLY_CALL_OUTPUT_MAX_BYTES,
   type AiReplyStep,
   foldReplyStep,
   openAiMessage,
@@ -166,13 +167,16 @@ describe('a later turn after the result store is gone', () => {
     const sent = JSON.stringify(second.prompt);
     expect(sent).toContain('container-xyz');
     expect(sent).toContain('https://a.example');
-    expect(sent).toContain('partial output, truncated');
+    // A short output was kept whole: the replay does not tell the model it was cut.
+    expect(sent).toContain('its output as kept follows as data');
+    expect(sent).not.toContain('truncated');
     expect(sent).toContain('BEGIN UNTRUSTED TOOL OUTPUT');
     const handle = first.events.flatMap((e) =>
       e.type === 'tool_result' ? [String((e.output as { handle?: unknown }).handle)] : []
     )[0];
     expect(handle).toBeTruthy();
-    expect(sent).not.toContain(`result_query handle ${handle}`);
+    // The dead handle is offered in no form at all.
+    expect(sent).not.toContain(String(handle));
   });
 
   it('says a ran call whose output was not kept really ran, and offers a rerun', () => {
@@ -204,5 +208,33 @@ describe('a later turn after the result store is gone', () => {
     const said = JSON.stringify(history);
     expect(said).toContain('output not retained. It really ran; run the command again');
     expect(said).not.toContain('r9');
+  });
+
+  it('says an output cut at the bound is partial, and a whole one is not', () => {
+    const replay = (output: string) =>
+      JSON.stringify(
+        messagesOf({
+          messages: [
+            { role: 'user', content: 'list' },
+            {
+              role: 'assistant',
+              content: 'ok',
+              steps: [
+                {
+                  calls: [
+                    { toolCallId: 'c1', toolName: 'repo_list', input: {}, outcome: 'ok', output },
+                  ],
+                },
+                { textChars: 2 },
+              ],
+            },
+            { role: 'user', content: 'and?' },
+          ],
+        })
+      );
+    expect(replay('x'.repeat(AI_REPLY_CALL_OUTPUT_MAX_BYTES))).toContain(
+      'partial output, truncated'
+    );
+    expect(replay('container-xyz https://a.example')).not.toContain('truncated');
   });
 });

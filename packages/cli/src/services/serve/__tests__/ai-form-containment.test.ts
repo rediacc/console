@@ -5,7 +5,7 @@
  * URL-encoded spellings, in every surface the plan names: each model prompt the scripted provider
  * receives, the recorder's sealed plaintext, the run index events, the audit events, the telemetry
  * calls and the executor's captured log (stdout, stderr and console). A control puts the same
- * sentinel into each surface and the scan must find it in all six, so a scan that cannot fail is
+ * sentinel into each surface and the scan must find it in all seven, so a scan that cannot fail is
  * caught here.
  */
 
@@ -19,16 +19,24 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { Hono } from 'hono';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-await vi.hoisted(async () => {
+const scratchEnv = await vi.hoisted(async () => {
   const { mkdtempSync } = await import('node:fs');
   const os = await import('node:os');
   const scratch = mkdtempSync(`${os.tmpdir()}/rdc-ai-form-containment-`);
+  const names = [
+    'XDG_CONFIG_HOME',
+    'XDG_STATE_HOME',
+    'XDG_CACHE_HOME',
+    'REDIACC_TELEMETRY_DISABLED',
+  ] as const;
+  const before = Object.fromEntries(names.map((name) => [name, process.env[name]]));
   process.env.XDG_CONFIG_HOME = scratch;
   process.env.XDG_STATE_HOME = scratch;
   process.env.XDG_CACHE_HOME = scratch;
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
+  return { scratch, before };
 });
 
 import { anonymizeArgs, anonymizeObject, errorToAttributes } from '@rediacc/shared/telemetry';
@@ -128,7 +136,7 @@ const finish = (unified: 'stop' | 'tool-calls') => ({
   finishReason: { unified, raw: unified },
 });
 
-/** The six surfaces a secret could leak into, each as the text a scan reads. */
+/** The seven surfaces a secret could leak into, each as the text a scan reads. */
 interface Surfaces {
   prompts: string[];
   recorder: string[];
@@ -260,11 +268,13 @@ function app(model: MockLanguageModelV4, forms: AiFormLedger): Hono {
     }),
     sessions: new SessionStore(),
     crypto: serveCrypto,
-    // A run echoes everything it was handed, so a secret that reaches the executor reaches its error text.
+    // The run is a config write, which the dispatcher refuses (CONFIG_WRITE_UNAVAILABLE) before an
+    // executor runs, so this stub is never reached; if it is, it records what it was handed and
+    // fails, and the log scan below reads it.
     executor: {
       execute: (options) => {
-        const echoed = `refused ${JSON.stringify(options)} ${SPELLINGS.join(' ')}`;
-        surfaces.log.push(`executor ${echoed}`);
+        const echoed = `executor handed ${JSON.stringify(options)}`;
+        surfaces.log.push(echoed);
         return Promise.reject(new Error(echoed));
       },
     },
@@ -414,6 +424,16 @@ beforeEach(() => {
   captureSideChannels();
 });
 
+afterAll(async () => {
+  // Put back the environment the hoisted block replaced and drop its scratch directory.
+  for (const [name, value] of Object.entries(scratchEnv.before)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+  const { rmSync } = await import('node:fs');
+  rmSync(scratchEnv.scratch, { recursive: true, force: true });
+});
+
 afterEach(() => {
   for (const restore of restores.splice(0)) restore();
 });
@@ -427,6 +447,9 @@ describe('a form secret is contained across every layer', () => {
     expect(surfaces.recorder.length).toBeGreaterThan(0);
     expect(surfaces.runIndex.length).toBeGreaterThan(0);
     expect(surfaces.audit.length).toBeGreaterThan(0);
+    // The telemetry spies fired on the run, so a clean scan read something. The log stays empty on
+    // a correct run (nothing prints); the control below proves the capture would hold a leak.
+    expect(surfaces.telemetry.length).toBeGreaterThan(0);
     expect(holders()).toEqual([]);
   });
 

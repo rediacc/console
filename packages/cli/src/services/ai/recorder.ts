@@ -29,7 +29,9 @@
  */
 
 import { createHmac, hkdfSync, randomUUID } from 'node:crypto';
+import { isSecretField } from '@rediacc/shared/ai/form-base';
 import { type AiMessageBody, sealAiMessage, sealAiTitle } from '@rediacc/shared/ai/seal';
+import { getCommand } from '@rediacc/shared/cli-contract';
 import { deadlineFetch, describeFetchError } from '../serve/account-fetch.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
 import { type AiUsageReport, createAiUsageReporter } from './usage.js';
@@ -327,7 +329,7 @@ export interface TranscriptMessage {
   steps?: AiMessageBody['steps'];
   /** The form card an assistant reply asked (never its token; PLAN-ai-ask-form D8). */
   form?: AiMessageBody['form'];
-  /** The answer a user message gave to a form card: masked values, never a secret. */
+  /** The answer a user message gave to a form card: masked values; the recorder drops any secret value (see maskedAnswer). */
   formAnswer?: AiMessageBody['formAnswer'];
 }
 
@@ -370,13 +372,41 @@ function bodyOf(message: TranscriptMessage): AiMessageBody {
     : { ...base, ...assistantExtrasOf(message) };
 }
 
+/**
+ * A form answer with no secret value: the recorder does not trust its caller, so a value under a
+ * secret field (the contract's `sensitive` flag or the name rule) leaves `values` and is kept as
+ * provided, exactly as the answer record builder does.
+ */
+export function maskedAnswer(
+  answer: NonNullable<AiMessageBody['formAnswer']>
+): NonNullable<AiMessageBody['formAnswer']> {
+  return {
+    ...answer,
+    commands: answer.commands.map((command) => {
+      const entry = getCommand(command.pathKey);
+      const leaked = Object.keys(command.values).filter((field) => isSecretField(entry, field));
+      if (leaked.length === 0) return command;
+      return {
+        ...command,
+        values: Object.fromEntries(
+          Object.entries(command.values).filter(([field]) => !leaked.includes(field))
+        ),
+        secrets: {
+          ...command.secrets,
+          ...Object.fromEntries(leaked.map((field) => [field, 'provided' as const])),
+        },
+      };
+    }),
+  };
+}
+
 /** What a user message's body carries beside its text: its author, its runs, its answers. */
 function userExtrasOf(message: TranscriptMessage): Partial<AiMessageBody> {
   return {
     ...(message.author ? { author: message.author } : {}),
     ...(message.userRuns && message.userRuns.length > 0 ? { userRuns: message.userRuns } : {}),
     ...(message.questionAnswer ? { questionAnswer: message.questionAnswer } : {}),
-    ...(message.formAnswer ? { formAnswer: message.formAnswer } : {}),
+    ...(message.formAnswer ? { formAnswer: maskedAnswer(message.formAnswer) } : {}),
   };
 }
 
