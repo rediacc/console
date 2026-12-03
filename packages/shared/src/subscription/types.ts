@@ -39,6 +39,20 @@ export interface FeatureFlags {
   customBranding: boolean;
   /** Dedicated account manager */
   dedicatedAccount: boolean;
+  /** Social sign-in (google, github, microsoft, gitlab) */
+  socialSignIn: boolean;
+  /** Per-org OIDC connection */
+  orgSso: boolean;
+  /** DNS TXT verified domains */
+  verifiedDomains: boolean;
+  /** Just-in-time provisioning */
+  jitProvisioning: boolean;
+  /** SSO enforcement for the org */
+  ssoEnforcement: boolean;
+  /** SCIM 2.0 provisioning */
+  scim: boolean;
+  /** IdP group to team mapping */
+  groupMapping: boolean;
 }
 
 /**
