@@ -40,6 +40,28 @@ def test_the_suggested_arm_keeps_the_named_minutes(minutes):
     assert "command:            %s --minutes %s\n" % (ARM, minutes) in err, err
 
 
+def test_the_equals_spelling_is_suggested_in_the_spaced_form():
+    """Review 5b587fdb.1: wl_wake.py refuses `--minutes=30`, so the suggestion carries `--minutes 30`."""
+    rc, err = _run({"command": "%s --minutes=30" % ARM, "run_in_background": True})
+    assert rc == 2, err
+    assert "command:            %s --minutes 30\n" % ARM in err, err
+
+
+def test_the_equals_spelling_is_refused_even_with_the_right_timeout():
+    rc, err = _run(
+        {"command": "%s --minutes=30" % ARM, "run_in_background": True, "timeout": 2400000}
+    )
+    assert rc == 2, err
+    assert "wl_wake.py refuses as an unknown argument" in err, err
+
+
+def test_control_the_spaced_form_with_the_right_timeout_is_allowed():
+    rc, err = _run(
+        {"command": "%s --minutes 30" % ARM, "run_in_background": True, "timeout": 2400000}
+    )
+    assert rc == 0, err
+
+
 def test_control_a_bare_arm_is_suggested_bare():
     rc, err = _run({"command": ARM, "run_in_background": True})
     assert rc == 2, err

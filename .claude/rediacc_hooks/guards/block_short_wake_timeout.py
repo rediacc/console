@@ -82,7 +82,13 @@ def _arms(operands, session_re):
 
 
 def _minutes(operands, wl_wake):
-    """The sleep in minutes, or None when `--minutes` carries a value that cannot be read here."""
+    """The sleep in minutes, or None when `--minutes` carries a value that cannot be read here. `--minutes=N` is read too (review 5b587fdb.1): wl_wake.py refuses that spelling as an unknown argument, so the refusal suggests the spaced form with the same N."""
+    for word in operands:
+        if word.startswith("--minutes="):
+            try:
+                return float(word.split("=", 1)[1])
+            except ValueError:
+                return None
     if "--minutes" not in operands:
         return wl_wake.WAKE_DEFAULT_MIN
     at = operands.index("--minutes")
@@ -152,6 +158,11 @@ def run(ev):
             "(in the foreground the call would block the turn for the whole sleep)"
         )
     minutes = _minutes(operands, wl_wake)
+    if any(w.startswith("--minutes=") for w in operands):
+        problems.append(
+            "it spells the sleep `--minutes=N`, which wl_wake.py refuses as an unknown argument, "
+            "so no timer is armed"
+        )
     if minutes is None:
         need = wl_wake.HARNESS_MAX_MS
         why_need = "--minutes cannot be read here, so only the ceiling covers it"
@@ -179,7 +190,9 @@ def run(ev):
     me = operands[0] if wl_wake.SESSION_RE.match(operands[0]) else "<me>"
     form = "python3 .claude/hooks/stop/wl_wake.py %s" % me
     # The form keeps every --minutes the call named, the default value too: an arm without it sleeps only until the next /writers-now round is due (wl_wake._writers_now_due_in), so dropping `--minutes 30` turned a 30-minute arm into a 1-minute one (2026-12-03, task bwvmr28s1).
-    if minutes is not None and "--minutes" in operands:
+    if minutes is not None and any(
+        w == "--minutes" or w.startswith("--minutes=") for w in operands
+    ):
         form += " --minutes %g" % minutes
     ev.warn_raw(
         "BLOCKED: this wake-timer arm cannot wake the session:\n"
