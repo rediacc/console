@@ -944,6 +944,8 @@ FIXTURE: dict[str, str] = {
     "c15m/gate.py": "import sys\n\nimport lib\n\nlib.VERBS[sys.argv[1]]([])\n",
     # A parameter fed two different relative literals stays REL (neutral in a join), so a write under an unresolved dir is UNRESOLVED rather than a proven TREE write; the same literals as the whole target are still TREE.
     "c16/gate.py": 'import pathlib\nimport sys\n\n\ndef put(d, rel):\n    (pathlib.Path(d) / rel).write_text("x")\n\n\ndef wrap(d, name):\n    put(d, name + ".json")\n\n\ndef case(d):\n    wrap(d, "de")\n    wrap(d, "en")\n\n\ndef bare(rel):\n    pathlib.Path(rel).write_text("x")\n\n\nHANDLERS = {"case": case}\nHANDLERS[sys.argv[1]](sys.argv[2])\nbare("a")\nbare("b")\n',
+    # The two literals of c16 plus a third call whose argument is unresolved, under a temp dir (review fc744064.1 and .2): a temp dir wins the join whichever origin the relative part has, so the unresolved argument cannot turn the write into a finding or hide one.
+    "c17/gate.py": 'import pathlib\nimport sys\nimport tempfile\n\n\ndef put(d, rel):\n    (pathlib.Path(d) / rel).write_text("x")\n\n\ndef wrap(d, name):\n    put(d, name + ".json")\n\n\ndef case(d):\n    wrap(d, "de")\n    wrap(d, "en")\n    put(d, sys.argv[2])\n\n\ncase(tempfile.mkdtemp())\n',
 }
 
 CONTROL_LOCK: list[dict] = [
@@ -1006,6 +1008,7 @@ CONTROL_LOCK: list[dict] = [
     {"id": "c15", "run": "c15/gate.py", "gate": True},
     {"id": "c15m", "run": "c15m/gate.py", "gate": True},
     {"id": "c16", "run": "c16/gate.py", "gate": True},
+    {"id": "c17", "run": "c17/gate.py", "gate": True},
 ]
 CONTROL_REQUIRED = {
     "c4": "c4/d.mjs",
@@ -1219,6 +1222,12 @@ def run_controls(repo: pathlib.Path, check: object) -> None:
             "C16: two relative literals into one parameter under an unresolved dir are UNRESOLVED, not TREE; as the whole target they are TREE",
             sorted((v.site.line, v.bucket) for v in res.verdicts if v.entry == "c16")
             == [(6, "UNRESOLVED"), (19, "TREE")],
+        )
+        _call(
+            record,
+            "C17: two relative literals plus an unresolved argument into one parameter, joined under a temp dir, are SAFE: the mix changes no bucket (review fc744064.1 and .2)",
+            sorted((v.site.line, v.bucket) for v in res.verdicts if v.entry == "c17")
+            == [(7, "SAFE")],
         )
     with tempfile.TemporaryDirectory(prefix="gate-tree-writes-noconf-") as tmp:
         root = pathlib.Path(tmp)
