@@ -178,10 +178,20 @@ export const ContractCommandSchema = z.object({
   repoPositional: z.string().nullable(),
 });
 
+export const ContractGroupSchema = z.object({
+  name: z.string().min(1),
+  group: CommandGroupSchema.nullable(),
+  groupDescriptionShortKey: z.string().min(1),
+  groupDescriptionShort: z.string().min(1).max(SUMMARY_MAX_LENGTH),
+  groupDescriptionKey: z.string().min(1),
+  groupDescription: z.string().min(1),
+});
+
 export const CliContractSchema = z.object({
   version: z.string().min(1),
   languages: z.array(z.string().min(1)).min(1),
   commands: z.array(ContractCommandSchema).min(1),
+  groups: z.array(ContractGroupSchema),
   errorCodes: z.array(ContractErrorCodeSchema),
 });
 
@@ -434,6 +444,25 @@ function checkDetachable(cmd: ContractCommand): string[] {
   return problems;
 }
 
+/** The groups index names every top-level command exactly once, sorted, and nothing else. */
+function checkGroups(contract: CliContract): string[] {
+  const problems: string[] = [];
+  const topLevel = [...new Set(contract.commands.map((c) => c.path[0]))].sort((a, b) =>
+    a.localeCompare(b)
+  );
+  const indexed = contract.groups.map((g) => g.name);
+  const sorted = [...indexed].sort((a, b) => a.localeCompare(b));
+  if (indexed.join('\n') !== sorted.join('\n')) problems.push('groups: not sorted by name');
+  if (new Set(indexed).size !== indexed.length) problems.push('groups: duplicate entry');
+  for (const name of topLevel) {
+    if (!indexed.includes(name)) problems.push(`groups: no entry for top-level command "${name}"`);
+  }
+  for (const name of indexed) {
+    if (!topLevel.includes(name)) problems.push(`groups: "${name}" names no contract command`);
+  }
+  return problems;
+}
+
 /**
  * Invariants the schema alone cannot express. Returns a list of human-readable
  * violations; empty means the contract is self-consistent.
@@ -457,6 +486,8 @@ export function checkContractInvariants(contract: CliContract): string[] {
     if (seen.has(cmd.pathKey)) problems.push(`${cmd.pathKey}: duplicate entry`);
     seen.add(cmd.pathKey);
   }
+
+  problems.push(...checkGroups(contract));
 
   const seenCodes = new Set<string>();
   for (const row of contract.errorCodes) {

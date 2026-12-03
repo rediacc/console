@@ -70,6 +70,7 @@ function entry(pathKey: string, extra: Partial<ContractCommand> = {}): ContractC
 const FIXTURE: CliContract = {
   version: 'test',
   languages: ['en'],
+  groups: [],
   errorCodes: [],
   commands: [
     entry('repo up', {

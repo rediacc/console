@@ -457,12 +457,34 @@ export interface ContractCommand {
   repoPositional: string | null;
 }
 
+/**
+ * A top-level command group with its own line, as the CLI source sets it on the group command
+ * (`.summary()` and `.description()`, D10 of agent/plans/PLAN-ui-findings-docs-proof.md). The
+ * console popup, `rdc --help` and the CLI docs read the same two strings.
+ */
+export interface ContractGroup {
+  /** The top-level command name, e.g. "repo". */
+  name: string;
+  /** The help-group heading the registry files it under, or null when unregistered. */
+  group: CommandGroup | null;
+  /** i18n key of the one-line form. */
+  groupDescriptionShortKey: string;
+  /** English one-line form, at most SUMMARY_MAX_LENGTH characters. */
+  groupDescriptionShort: string;
+  /** i18n key of the longer form. */
+  groupDescriptionKey: string;
+  /** English longer form. */
+  groupDescription: string;
+}
+
 export interface CliContract {
   /** Injected at build time; 'dev' in a working tree (see CLI_CONTRACT_VERSION). */
   version: string;
   /** Languages with a bundle under ./data/i18n. */
   languages: string[];
   commands: ContractCommand[];
+  /** One entry per top-level command name, sorted by name. */
+  groups: ContractGroup[];
   /** Every CLI error code with its origin; codes are unique. */
   errorCodes: ContractErrorCode[];
 }

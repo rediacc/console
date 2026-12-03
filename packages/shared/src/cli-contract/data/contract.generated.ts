@@ -19991,6 +19991,248 @@ export const CLI_CONTRACT: CliContract = {
       "repoPositional": "ref"
     }
   ],
+  "groups": [
+    {
+      "name": "advisory",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.advisory.descriptionShort",
+      "groupDescriptionShort": "Curated security advisories and the exposure check",
+      "groupDescriptionKey": "commands.advisory.description",
+      "groupDescription": "Curated security advisories Rediacc publishes as a signed feed, and the deterministic exposure check that runs an advisory's probe spec over a repository's containers. Every advisory is verified under the signing keys shipped with the CLI before it is shown or probed."
+    },
+    {
+      "name": "auth",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.auth.descriptionShort",
+      "groupDescriptionShort": "Sign this device in to the account server",
+      "groupDescriptionKey": "commands.auth.description",
+      "groupDescription": "Sign this device in to the account server and out again. login and register start the sign-in, status shows the identity, server and token in use, token mints a short-lived proxy token, logout removes the stored token."
+    },
+    {
+      "name": "backup",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.backup.descriptionShort",
+      "groupDescriptionShort": "Manage backups",
+      "groupDescriptionKey": "commands.backup.description",
+      "groupDescription": "Manage backup strategies, their scheduled runs, and the artifacts they produce: declare a strategy for a repository, run or restore it on demand, and inspect the archives it wrote to a storage endpoint."
+    },
+    {
+      "name": "cluster",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.cluster.descriptionShort",
+      "groupDescriptionShort": "Create and manage clusters (node pools on a private LAN)",
+      "groupDescriptionKey": "commands.cluster.description",
+      "groupDescription": "Provision and manage clusters: named sets of node pools (ceph, k8s-server, k8s-agent, hyperconverged) on a private network. Pool members materialize into machines, so every -m command works on them."
+    },
+    {
+      "name": "completion",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.completion.descriptionShort",
+      "groupDescriptionShort": "Print a shell completion script for bash, zsh, fish or PowerShell",
+      "groupDescriptionKey": "commands.completion.description",
+      "groupDescription": "Print a completion script for the named shell. Command, flag and choice words come from the CLI contract and complete without starting the CLI; machine, repository and other config resource names come from the hidden __complete lookup, kept per shell session until the config file changes. Load it with eval \"$(rdc completion bash)\" or eval \"$(rdc completion zsh)\", rdc completion fish | source, or rdc completion pwsh | Out-String | Invoke-Expression."
+    },
+    {
+      "name": "config",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.config.descriptionShort",
+      "groupDescriptionShort": "Manage config files",
+      "groupDescriptionKey": "commands.config.description",
+      "groupDescription": "Manage configuration files: create, switch, edit, reconcile state, and cross-cutting facilities (fields, audit, SSH keys, remote sync)."
+    },
+    {
+      "name": "datastore",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.datastore.descriptionShort",
+      "groupDescriptionShort": "Named, movable storage pools",
+      "groupDescriptionKey": "commands.datastore.description",
+      "groupDescription": "Named storage pools that hold repositories. A datastore is mobile (attach it to a machine, move it to another) and single-mounter (exactly one machine holds it at a time). The implicit default datastore on each machine is not managed here."
+    },
+    {
+      "name": "doctor",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.doctor.descriptionShort",
+      "groupDescriptionShort": "Diagnose CLI environment and renet integration",
+      "groupDescriptionKey": "commands.doctor.description",
+      "groupDescription": "Run diagnostic checks on the CLI environment: Node.js version, renet binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators."
+    },
+    {
+      "name": "feedback",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.feedback.descriptionShort",
+      "groupDescriptionShort": "File a bug or feedback report",
+      "groupDescriptionKey": "commands.feedback.description",
+      "groupDescription": "File structured feedback or a bug report. The payload is built from redacted data only, shown in full, and sent after confirmation (or with --yes) using the stored API token or an installed Free License."
+    },
+    {
+      "name": "forensics",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.forensics.descriptionShort",
+      "groupDescriptionShort": "Verify forensic evidence",
+      "groupDescriptionKey": "commands.forensics.description",
+      "groupDescription": "Verify forensic evidence on this workstation, under machine keys taken from outside the evidence, and set the capture level of a repository."
+    },
+    {
+      "name": "incident",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.incident.descriptionShort",
+      "groupDescriptionShort": "Read an incident and export its evidence window",
+      "groupDescriptionKey": "commands.incident.description",
+      "groupDescription": "Declare, read and close an incident of the organization: the account record with its deadline clocks, the forensic fork and Full capture of the repository, and the evidence window. The reads need the forensics:read scope and declare and close need incident:manage; a CLI login carries both for owners and admins after an elevated browser approval, on a paid plan."
+    },
+    {
+      "name": "job",
+      "group": "EXECUTION",
+      "groupDescriptionShortKey": "commands.job.summary",
+      "groupDescriptionShort": "Manage detached jobs on a machine",
+      "groupDescriptionKey": "commands.job.description",
+      "groupDescription": "Manage detached jobs on a machine: list them, check status, replay or follow their event logs, cancel one, or garbage-collect finished ones. A detached job runs under systemd on the machine, so it survives a dropped connection and can be re-attached to later."
+    },
+    {
+      "name": "legal",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.legal.groupDescriptionShort",
+      "groupDescriptionShort": "Show the legal terms and the third-party credits",
+      "groupDescriptionKey": "commands.legal.groupDescription",
+      "groupDescription": "Show the legal documents and the Terms of Service on record with terms, and the third-party components bundled with rdc with credits."
+    },
+    {
+      "name": "machine",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.machine.descriptionShort",
+      "groupDescriptionShort": "Manage remote machines (status, health, list, add, remove, setup, prune)",
+      "groupDescriptionKey": "commands.machine.description",
+      "groupDescription": "Inspect remote machine state: system resources, running containers, systemd services, deployed repositories, and health diagnostics. Read-only queries; to modify repos use `repo`. Key subcommands: status (full state, narrowed with --system, --containers, --repositories, --services), health, list, add, remove, setup, prune, provision, deprovision."
+    },
+    {
+      "name": "mcp",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.mcp.descriptionShort",
+      "groupDescriptionShort": "Model Context Protocol server for AI agents",
+      "groupDescriptionKey": "commands.mcp.description",
+      "groupDescription": "Expose the CLI as a Model Context Protocol (MCP) server for integration with AI agents. The server wraps CLI commands as MCP tools with structured JSON input/output. Key subcommand: serve (start stdio-based MCP server)."
+    },
+    {
+      "name": "notices",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.notices.descriptionShort",
+      "groupDescriptionShort": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
+      "groupDescriptionKey": "commands.notices.description",
+      "groupDescription": "List the account's notices: license expiry, backup health, renewals, certificates and Terms. Covers the last 30 days unless --all is given, and --mark-read marks the listed notices as read."
+    },
+    {
+      "name": "ops",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.ops.descriptionShort",
+      "groupDescriptionShort": "Local VM operations (provision, manage, destroy)",
+      "groupDescriptionKey": "commands.ops.description",
+      "groupDescription": "Local VM provisioning and management using KVM/QEMU/Hyper-V (platform auto-detected). Not for remote machines. Use `machine` for those. Key subcommands: up (start VMs), down (stop), status (list running VMs), ssh (connect to VM), setup (install prerequisites), check (verify host readiness)."
+    },
+    {
+      "name": "plan",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.plan.descriptionShort",
+      "groupDescriptionShort": "Show the plan and manage machine and repository licenses",
+      "groupDescriptionKey": "commands.plan.description",
+      "groupDescription": "Show the plan, its machine slots and the repository licenses, reissue licenses with refresh, and retire the licenses of repositories that are gone."
+    },
+    {
+      "name": "preview",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.preview.descriptionShort",
+      "groupDescriptionShort": "Test a PR build on your own machines, and switch back",
+      "groupDescriptionKey": "commands.preview.description",
+      "groupDescription": "Switch this config to a preview of a pull request: rdc and the renet on each server rdc touches move to the preview's builds, and `rdc preview leave` returns to the published ones. Run `rdc preview use <name>` with the name you were given."
+    },
+    {
+      "name": "provider",
+      "group": "INFRASTRUCTURE",
+      "groupDescriptionShortKey": "commands.provider.descriptionShort",
+      "groupDescriptionShort": "Manage cloud providers for machine provisioning",
+      "groupDescriptionKey": "commands.provider.description",
+      "groupDescription": "Manage the cloud providers machine provisioning draws on: add one with its API token variable, list them, remove one."
+    },
+    {
+      "name": "repo",
+      "group": "REPOSITORIES",
+      "groupDescriptionShortKey": "commands.repo.descriptionShort",
+      "groupDescriptionShort": "Deploy and manage encrypted repositories on machines",
+      "groupDescriptionKey": "commands.repo.description",
+      "groupDescription": "Deploy and manage encrypted repositories on machines. Key subcommands: create, up (deploy), down (stop), fork (instant CoW clone), delete, push/pull (backup), sync (file transfer). Lifecycle: repo create → repo up → repo down. See Key Concepts in rdc --help for architecture, routing, and environment variable details."
+    },
+    {
+      "name": "serve",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.serve.summary",
+      "groupDescriptionShort": "Run as an executor for remote clients",
+      "groupDescriptionKey": "commands.serve.description",
+      "groupDescription": "Run this process as an executor so clients can run commands through it instead of connecting over SSH themselves"
+    },
+    {
+      "name": "server",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.server.summary",
+      "groupDescriptionShort": "Install and run the self-hosted Rediacc account server",
+      "groupDescriptionKey": "commands.server.description",
+      "groupDescription": "Install the self-hosted Rediacc account server (Elite) as a repository on a machine, then check, upgrade, back up and license it. Not to be confused with `rdc serve`, which runs this CLI as an executor."
+    },
+    {
+      "name": "stack",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.stack.descriptionShort",
+      "groupDescriptionShort": "Stack labels of a repository",
+      "groupDescriptionKey": "commands.stack.description",
+      "groupDescription": "Stack labels tell Rediacc which security advisories concern a repository, so an urgent fix reaches the right team first and the agent starts from the right component. Labels come from a predefined list of advisory components and are stored unencrypted."
+    },
+    {
+      "name": "term",
+      "group": "EXECUTION",
+      "groupDescriptionShortKey": "commands.term.descriptionShort",
+      "groupDescriptionShort": "SSH terminal access to machines and repositories",
+      "groupDescriptionKey": "commands.term.description",
+      "groupDescription": "Open an SSH terminal to a machine or a repository. The target is a machine name or a repo ref, and the repository context (DOCKER_HOST, working directory, environment) is set up automatically. Use `-c` to run a single command non-interactively. For container logs or a one-shot command in a container, use `repo logs` and `repo exec`. For VS Code, use `vscode`."
+    },
+    {
+      "name": "tools",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.tools.descriptionShort",
+      "groupDescriptionShort": "Install and list the local tools this CLI runs",
+      "groupDescriptionKey": "commands.tools.description",
+      "groupDescription": "Manage the local tools this CLI runs on the workstation. `rdc tools install tofu` downloads the pinned OpenTofu release, checks its SHA-256 against the checksum built into this CLI before extracting it, and places the binary in the CLI's tools directory. `rdc tools list` shows each tool with its version and where it was found."
+    },
+    {
+      "name": "update",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.update.descriptionShort",
+      "groupDescriptionShort": "Check for and apply CLI updates",
+      "groupDescriptionKey": "commands.update.description",
+      "groupDescription": "Check for new CLI versions and apply updates. Supports --check-only to check without installing, and --force to update even if already on the latest version."
+    },
+    {
+      "name": "vault",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.vault.descriptionShort",
+      "groupDescriptionShort": "Sync this config through the encrypted vault",
+      "groupDescriptionKey": "commands.vault.description",
+      "groupDescription": "Store this config in the encrypted vault on the account server and keep it in sync: enable and disable the link, show its status, list and restore versions, refresh the local copy, and rotate the organization key."
+    },
+    {
+      "name": "version",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.version.descriptionShort",
+      "groupDescriptionShort": "Show the CLI version, channel and active license",
+      "groupDescriptionKey": "commands.version.description",
+      "groupDescription": "Print the CLI version, platform, update channel and the active license: the plan when logged in, \"anonymous (FREE per repository)\" without a login, and \"unknown (server unreachable)\" when the account server cannot be reached. The --version flag still prints the bare version."
+    },
+    {
+      "name": "vscode",
+      "group": "TOOLS",
+      "groupDescriptionShortKey": "commands.vscode.descriptionShort",
+      "groupDescriptionShort": "Open VS Code Remote SSH to a machine or repository",
+      "groupDescriptionKey": "commands.vscode.description",
+      "groupDescription": "Open VS Code with Remote SSH to a machine or repository with sandboxed per-repo environment. Same SSH connection as `term` but launches VS Code instead. Key subcommands: connect (or positional shorthand), list (show configured connections), cleanup (remove SSH config entries), check (verify VS Code installation)."
+    }
+  ],
   "errorCodes": [
     {
       "code": "ACCESS_FILE_CHANGED",

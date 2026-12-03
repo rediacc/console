@@ -33,6 +33,7 @@ import type {
   CommandSeverity,
   ContractCommand,
   ContractErrorCode,
+  ContractGroup,
   ContractOption,
   ContractPositional,
   OutputHints,
@@ -489,6 +490,69 @@ for (const cmd of commands) {
 }
 
 /**
+ * The i18n key of a group's line: the `<candidates>` under commands.<name> first, then any key
+ * holding the same English text. A line no key holds is a curation problem, never an empty key.
+ */
+function groupLineKey(name: string, text: string, candidates: string[], what: string): string {
+  for (const candidate of candidates) {
+    const key = `commands.${name}.${candidate}`;
+    if (resolver.strings.get(key) === text) return key;
+  }
+  const found = resolver.findDescriptionKey(text);
+  if (found === null) {
+    curationProblems.push(
+      `group ${name}: the ${what} has no English key. Set it from commands.${name}.${candidates[0]} in en/cli.json`
+    );
+  }
+  return found ?? '';
+}
+
+/**
+ * The groups index (D10 of PLAN-ui-findings-docs-proof.md): each top-level command's own line,
+ * read off the live group command, so the CLI source is the one place a group is described.
+ */
+function buildGroups(): ContractGroup[] {
+  const names = [...new Set(commands.map((c) => c.path[0]))].sort((a, b) =>
+    a < b ? -1 : a > b ? 1 : 0
+  );
+  return names.map((name) => {
+    const live = cli.commands.find((c) => c.name() === name);
+    if (!live) throw new Error(`group ${name}: no top-level command in the tree`);
+    const short = live.summary();
+    const long = live.description();
+    if (short.trim() === '' || long.trim() === '') {
+      curationProblems.push(
+        `group ${name}: needs both .summary() and .description() on the group command`
+      );
+    } else if ([...short].length > SUMMARY_MAX_LENGTH) {
+      curationProblems.push(
+        `group ${name}: summary is ${[...short].length} characters, over ${SUMMARY_MAX_LENGTH}`
+      );
+    }
+    return {
+      name,
+      group: resolveGroup(name),
+      groupDescriptionShortKey: groupLineKey(
+        name,
+        short,
+        ['groupDescriptionShort', 'descriptionShort', 'summary'],
+        'summary'
+      ),
+      groupDescriptionShort: short,
+      groupDescriptionKey: groupLineKey(
+        name,
+        long,
+        ['groupDescription', 'description'],
+        'description'
+      ),
+      groupDescription: long,
+    };
+  });
+}
+
+const groups = buildGroups();
+
+/**
  * Metadata gates: the classification tables (staleness, resource-noun
  * coverage, waiver quality, tier floor, all in option-classification.ts) plus
  * everything collected while attaching the curated registries. One red block,
@@ -544,7 +608,7 @@ function contractVersion(
 }
 
 const version = contractVersion({ commands, languages, errorCodes });
-const contract: CliContract = { version, languages, commands, errorCodes };
+const contract: CliContract = { version, languages, commands, groups, errorCodes };
 
 const invariantProblems = checkContractInvariants(contract);
 if (invariantProblems.length > 0) {

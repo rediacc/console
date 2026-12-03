@@ -9,7 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { omitKey } from '../../utils/omit-key.js';
-import type { CliContract, ContractCommand, ContractOption } from '../types.js';
+import type { CliContract, ContractCommand, ContractGroup, ContractOption } from '../types.js';
 import {
   CliContractSchema,
   ContractCommandSchema,
@@ -59,11 +59,25 @@ function command(extra: Partial<ContractCommand> = {}): ContractCommand {
   };
 }
 
+function groupsFor(commands: ContractCommand[]): ContractGroup[] {
+  return [...new Set(commands.map((c) => c.path[0]))]
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({
+      name,
+      group: null,
+      groupDescriptionShortKey: `commands.${name}.descriptionShort`,
+      groupDescriptionShort: `${name} line`,
+      groupDescriptionKey: `commands.${name}.description`,
+      groupDescription: `${name} description`,
+    }));
+}
+
 function contract(commands: ContractCommand[], extra: Partial<CliContract> = {}): CliContract {
   return {
     version: 'test',
     languages: ['en'],
     commands,
+    groups: groupsFor(commands),
     errorCodes: [
       { code: 'INVALID_ARGUMENT', origin: 'user' },
       { code: 'SSH_ERROR', origin: 'environment' },
@@ -197,5 +211,27 @@ describe('contract semantics: invariants', () => {
       ],
     });
     expect(checkContractInvariants(planted)).toEqual(['error code SSH_ERROR: duplicate entry']);
+  });
+
+  it('refuses a groups index that misses a top-level command or names one that does not exist', () => {
+    const [thing] = groupsFor([command()]);
+    const missing = contract([command()], { groups: [] });
+    expect(checkContractInvariants(missing)).toEqual([
+      'groups: no entry for top-level command "thing"',
+    ]);
+    const extra = contract([command()], { groups: [thing, { ...thing, name: 'zzz' }] });
+    expect(checkContractInvariants(extra)).toEqual(['groups: "zzz" names no contract command']);
+    const twice = contract([command()], { groups: [thing, thing] });
+    expect(checkContractInvariants(twice)).toEqual(['groups: duplicate entry']);
+    expect(checkContractInvariants(contract([command()]))).toEqual([]);
+  });
+
+  it('requires a group line within the summary limit', () => {
+    const [thing] = groupsFor([command()]);
+    const long = contract([command()], {
+      groups: [{ ...thing, groupDescriptionShort: 'x'.repeat(101) }],
+    });
+    expect(CliContractSchema.safeParse(long).success).toBe(false);
+    expect(CliContractSchema.safeParse(contract([command()])).success).toBe(true);
   });
 });
