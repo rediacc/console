@@ -8632,3 +8632,5 @@
 {"ev":"lease","id":"eda77663","at":"2026-12-03T09:33:37Z","by":"d778be9d","until":"2026-12-03T11:33Z","worker":"a5366d9b565b00cc3","note":"","worker_verified":false,"h":"02f93d58","br":"1121-1","ns":1796290417733249323}
 {"ev":"add","id":"f73bdf8b","at":"2026-12-03T09:33:38Z","by":"d778be9d","s":" ","o":"d778be9d","t":"(d778be9d) plan-text rulings writer a110a5b5dc5279de8: AP Decline+AP16 boxes, config-modes 07:54Z rulings, partner-leads reversal","h":"02f93d58","br":"1121-1","ns":1796290418317043197}
 {"ev":"lease","id":"f73bdf8b","at":"2026-12-03T09:33:39Z","by":"d778be9d","until":"2026-12-03T11:33Z","worker":"a110a5b5dc5279de8","note":"","worker_verified":false,"h":"02f93d58","br":"1121-1","ns":1796290419157455673}
+{"ev":"state","id":"199573a2","at":"2026-12-03T09:39:42Z","by":"d778be9d","s":"x","note":"N1 af03de7d62, V3 commit:f812732e21 rc=0","h":"02f93d58","br":"1121-1","ns":1796290782081672983}
+{"ev":"state","id":"f73bdf8b","at":"2026-12-03T09:39:43Z","by":"d778be9d","s":"x","note":"rulings written commit:21c53e4735","h":"02f93d58","br":"1121-1","ns":1796290783182942944}
