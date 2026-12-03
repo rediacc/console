@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.ops import preview_smoke_local as psl
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
@@ -26,8 +27,7 @@ _ENV = {
 
 def _reader():
     """`wl_previewsmoke`, the merge guard's reader, loaded by file with the Stop hook directory on the path for its imports."""
-    stop = str(REPO / ".claude" / "hooks" / "stop")
-    sys.path.insert(0, stop)
+    stop = paths.on_sys_path(REPO / ".claude" / "hooks" / "stop")
     try:
         spec = importlib.util.spec_from_file_location(
             "wl_previewsmoke_under_test", REPO / ".claude" / "hooks" / "stop" / "wl_previewsmoke.py"

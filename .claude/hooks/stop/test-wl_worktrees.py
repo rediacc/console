@@ -1491,9 +1491,7 @@ def control_pending_cli(tmp):
     """R20261117.6: `gc --superseded-by <sha>=pending:<lease-id>` records a pending row for a lease of the store, and refuses an id that names no other lease."""
     import types
 
-    ci_root = str(_CI.parent)
-    if ci_root not in sys.path:
-        sys.path.insert(0, ci_root)
+    _by_file("paths").on_sys_path(_CI.parent)
     from rediacc_ci.dev import worktree_lease as lease
 
     sha = "ab" * 20
