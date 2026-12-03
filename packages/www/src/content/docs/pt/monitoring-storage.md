@@ -40,7 +40,7 @@ A análise demora entre 5 e 15 segundos.
 
 ### Sobre a fragmentação
 
-A coluna Frag conta as extensões da imagem copy-on-write, pelo que aparece alta com cargas de bases de dados e contentores e não prevê a velocidade de leitura em SSD. Deliberadamente, não existe nenhum comando de desfragmentação: desfragmentar deixa de partilhar os forks e os snapshots e pode inflacionar a utilização do pool. Consulte [o benchmark](/en/blog/i-benchmarked-btrfs-fragmentation).
+A coluna Frag conta as extensões da imagem copy-on-write, pelo que aparece alta com cargas de bases de dados e contentores e não prevê a velocidade de leitura em SSD. Deliberadamente, não existe nenhum comando de desfragmentação: desfragmentar deixa de partilhar os forks e os snapshots e pode inflacionar a utilização do pool. Consulte [o benchmark](/pt/blog/i-benchmarked-btrfs-fragmentation).
 
 ## Scrub semanal
 

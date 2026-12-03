@@ -44,7 +44,7 @@ Cada repositório tem um nível. Um nível mais alto regista tudo o que um mais 
 rdc forensics level mail standard
 ```
 
-O nível é limitado ao que o plano inclui, e um plano sem quota de forense não regista nada. A forense é só para planos pagos, e um upgrade começa sem histórico. As quotas dos planos acompanham a quota de backup do plano ([Preços](/en/pricing)).
+O nível é limitado ao que o plano inclui, e um plano sem quota de forense não regista nada. A forense é só para planos pagos, e um upgrade começa sem histórico. As quotas dos planos acompanham a quota de backup do plano ([Preços](/pt/pricing)).
 
 Um repositório cujo tráfego de saída salta muito acima da sua própria norma passa automaticamente para `full` durante 24 horas ([Forense: deteção](/pt/docs/forensics-detection)).
 
@@ -64,7 +64,7 @@ O `rdc forensics verify` e o botão **Verify evidence** na página da investiga�
 
 O servidor da conta lê destinos, portas, nomes de processos, nomes DNS, contagens de bytes e caminhos de ficheiros sensíveis, porque a linha cronológica e a deteção precisam deles. Os endereços de clientes de entrada são guardados truncados e eliminados por completo ao fim de 30 dias, e a cadeia continua a verificar. Os destinos de saída ficam inteiros, porque são a prova.
 
-Os clientes leem os registos através de uma investigação, que exige um plano pago, a função de proprietário ou administrador e uma nova autenticação recente. Cada visualização é auditada. O suporte do Rediacc só vê dados de forense sob uma concessão limitada no tempo que o cliente emita. Os termos de tratamento estão no [acordo de tratamento de dados](/en/data-processing-agreement).
+Os clientes leem os registos através de uma investigação, que exige um plano pago, a função de proprietário ou administrador e uma nova autenticação recente. Cada visualização é auditada. O suporte do Rediacc só vê dados de forense sob uma concessão limitada no tempo que o cliente emita. Os termos de tratamento estão no [acordo de tratamento de dados](/pt/data-processing-agreement).
 
 ## Relacionado
 

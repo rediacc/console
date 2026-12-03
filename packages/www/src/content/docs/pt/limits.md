@@ -16,7 +16,7 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 
 # Limites e Quotas
 
-Esta página reúne os limites que moldam uma implementação. Três são rígidos e não se movem com o hardware: 61 serviços por repositório, um kernel Linux 6.1 como mínimo e o limite do Let's Encrypt de certificados por domínio. Tudo o resto é flexível e cresce com a máquina. Os números que dependem do plano (tamanho dos repositórios, utilizadores, repositórios, armazenamento de backups alojado) estão na [página de preços](/en/pricing).
+Esta página reúne os limites que moldam uma implementação. Três são rígidos e não se movem com o hardware: 61 serviços por repositório, um kernel Linux 6.1 como mínimo e o limite do Let's Encrypt de certificados por domínio. Tudo o resto é flexível e cresce com a máquina. Os números que dependem do plano (tamanho dos repositórios, utilizadores, repositórios, armazenamento de backups alojado) estão na [página de preços](/pt/pricing).
 
 ## Serviços por repositório
 

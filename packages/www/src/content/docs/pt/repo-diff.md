@@ -84,4 +84,4 @@ O resultado está em `data` do envelope padrão ([referência da saída JSON](/p
 
 - [Ramificação ao estilo Git](/pt/docs/repo-branching)
 - [Repositórios](/pt/docs/repositories)
-- [Git diff para imagens de disco encriptadas](/en/blog/git-diff-for-encrypted-disk-images)
+- [Git diff para imagens de disco encriptadas](/pt/blog/git-diff-for-encrypted-disk-images)

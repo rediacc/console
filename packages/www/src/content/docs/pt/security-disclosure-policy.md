@@ -1,6 +1,6 @@
 ---
-title: "Política de divulgação de vulnerabilidades"
-description: "Como reportar uma vulnerabilidade de segurança na Rediacc: escopo, porto seguro, como reportar e quais prazos de resposta esperar."
+title: "Política de Divulgação de Vulnerabilidades"
+description: "Como comunicar uma vulnerabilidade de segurança no Rediacc: âmbito, porto seguro, como comunicar e que tempos de resposta esperar."
 category: "Legal"
 tags:
   - security
@@ -8,72 +8,72 @@ tags:
 subcategory: foundations
 order: 9
 language: pt
-sourceHash: "293a57e30cbaf170"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a05083f327bd078d"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-A Rediacc recebe com satisfação relatos de vulnerabilidades de segurança em seus produtos e serviços. Esta política descreve o que está no escopo, como reportar e o que o autor do relato pode esperar em troca. O arquivo de contato legível por máquina está em `/.well-known/security.txt` (RFC 9116).
+O Rediacc acolhe relatos de vulnerabilidades de segurança nos seus produtos e serviços. Esta política indica o que está no âmbito, como comunicar e o que um autor de relatório pode esperar. O ficheiro de contacto legível por máquina está em `/.well-known/security.txt` (RFC 9116).
 
-## Escopo
+## Âmbito
 
-Dentro do escopo:
+No âmbito:
 
-- a CLI `rdc` e o orquestrador de máquinas `renet`
-- o servidor de contas, seu portal web e sua API
-- os sites da Rediacc em `rediacc.com` e `rediacc.cloud`
-- os artefatos de release: binários, imagens de contêiner e instaladores
+- A CLI `rdc` e o orquestrador de máquinas `renet`.
+- O servidor de contas, o seu portal web e a sua API.
+- Os sites do Rediacc em `rediacc.com` e `rediacc.cloud`.
+- Os artefactos de lançamento: binários, imagens de contentores e instaladores.
 
-Fora do escopo:
+Fora do âmbito:
 
-- achados que exigem acesso físico a uma máquina, ou um endpoint comprometido que o autor do relato já controla
-- negação de serviço por volume, spam ou engenharia social contra funcionários
-- relatos de scanners automáticos sem impacto demonstrado
-- vulnerabilidades em software de terceiros que a Rediacc apenas redistribui sem alterações; elas devem ir para o projeto original, e uma cópia é bem-vinda aqui
+- Deteções que exigem acesso físico a uma máquina, ou um endpoint que o autor do relatório já controla.
+- Negação de serviço por volume, spam e engenharia social sobre o pessoal.
+- Relatórios de scanners automáticos sem impacto demonstrado.
+- Vulnerabilidades em software de terceiros que o Rediacc redistribui sem alterações. Estas vão para o projeto de origem, sendo bem-vinda uma cópia aqui.
 
-## Como reportar
+## Como comunicar
 
-Envie o relato para [security@rediacc.com](mailto:security@rediacc.com). Inclua:
+Envie o relatório para [security@rediacc.com](mailto:security@rediacc.com), em inglês sempre que possível, com:
 
-- o produto e a versão afetados, ou a URL
-- os passos para reproduzir, ou uma prova de conceito
-- o impacto que o autor do relato espera
-- se o problema já é público ou está sendo explorado
-- um endereço de contato para acompanhamento e se deseja receber crédito
+1. O produto e a versão afetados, ou o URL.
+2. Os passos para reproduzir, ou uma prova de conceito.
+3. O impacto esperado.
+4. Se o problema já é público ou está a ser explorado.
+5. Um endereço de contacto e se se pretende crédito.
 
-Relatos em inglês são preferidos. Dados reais de clientes devem ficar fora do relato: uma prova mínima do acesso é suficiente.
+Os dados reais de clientes ficam fora do relatório: basta uma prova mínima de acesso.
 
 ## Porto seguro
 
-A Rediacc não tomará nem apoiará ação judicial contra quem reporta de boa-fé conforme esta política, ou seja, quem:
+O Rediacc não promoverá nem apoiará ações judiciais contra um autor de relatório que aja de boa-fé, o que significa que o autor:
 
-- testa apenas contra as próprias contas, máquinas e dados, ou contra ativos que pertencem à Rediacc
-- para no ponto de comprovar o problema e não lê, altera, copia nem apaga dados de terceiros
-- não degrada o serviço para outros usuários
-- reporta sem demora e mantém os detalhes em sigilo até a data de divulgação coordenada abaixo
+- Testa apenas contas, máquinas e dados próprios, ou ativos que pertençam ao Rediacc.
+- Pára na prova do problema, sem ler, alterar, copiar nem eliminar dados de terceiros.
+- Não degrada o serviço para outros utilizadores.
+- Comunica prontamente e mantém os detalhes privados até à data de divulgação.
 
-O trabalho que se mantém dentro desses limites é tratado como autorizado, e a Rediacc o confirmará a qualquer terceiro que perguntar.
+O trabalho dentro destes limites é tratado como autorizado, e o Rediacc di-lo-á a um terceiro que o pergunte.
 
-## Prazos de resposta
+## Tempos de resposta
 
-| Etapa | Meta |
-|------|--------|
-| Confirmação de recebimento do relato | 2 dias úteis |
-| Primeira avaliação, com a gravidade | 5 dias úteis |
-| Atualizações de status enquanto aberto | pelo menos a cada 14 dias |
-| Correção ou mitigação de um problema crítico | 14 dias a partir da avaliação |
-| Correção ou mitigação dos demais problemas confirmados | 90 dias a partir da avaliação |
+| Passo | Objetivo |
+|---|---|
+| Confirmação de receção | 2 dias úteis |
+| Primeira avaliação, com gravidade | 5 dias úteis |
+| Atualizações de estado enquanto aberto | Pelo menos de 14 em 14 dias |
+| Correção ou mitigação, problema crítico | 14 dias a partir da avaliação |
+| Correção ou mitigação, outros problemas confirmados | 90 dias a partir da avaliação |
 
-As metas são objetivos, e um relato que precise de mais tempo recebe uma explicação e uma nova data.
+Um relatório que precise de mais tempo recebe uma explicação e uma nova data.
 
 ## Divulgação coordenada
 
-Os detalhes são publicados junto com a correção, normalmente em até 90 dias após a primeira avaliação. Quem quiser uma publicação mais cedo ou mais tarde indica a data no relato, e as duas partes combinam uma data. Uma vulnerabilidade já explorada na prática é tratada como incidente, conforme descrito na [página de resposta a incidentes](/pt/docs/security-incident-response).
+Os detalhes são publicados com a correção, normalmente nos 90 dias seguintes à primeira avaliação. Um autor que queira uma publicação mais cedo ou mais tarde indica uma data, e ambas as partes chegam a acordo sobre uma. Uma vulnerabilidade já explorada na natureza é tratada como um incidente ([Resposta a incidentes de segurança](/pt/docs/security-incident-response)).
 
 ## Crédito
 
-Um relato confirmado recebe crédito nas notas de versão ou no comunicado de segurança, com o nome ou apelido que o autor escolher. A Rediacc não mantém um programa de recompensas pago.
+Um relatório confirmado é creditado nas notas de lançamento ou no aviso sob o nome ou pseudónimo que o autor escolher. O Rediacc não gere um programa de recompensas pago.
 
-## Relacionados
+## Relacionado
 
-- [Resposta a incidentes](/pt/docs/security-incident-response)
+- [Resposta a incidentes de segurança](/pt/docs/security-incident-response)
 - [Segurança da conta e API](/pt/docs/account-security)

@@ -32,7 +32,7 @@ Declare a retenção com `rdc backup retention set` e as opções `--keep-last`,
 
 ## Quota de armazenamento
 
-Os snapshots vão para armazenamento de chunks alojado, medido por subscrição em **bytes únicos físicos armazenados**: o que se mantém depois da deduplicação. Os snapshots que partilham dados, e os repositórios de uma mesma família de forks, contam esses dados uma só vez. A quota por plano está na [página de preços](/en/pricing). Uma subscrição pode ter a sua própria substituição, por isso verifique o valor real:
+Os snapshots vão para armazenamento de chunks alojado, medido por subscrição em **bytes únicos físicos armazenados**: o que se mantém depois da deduplicação. Os snapshots que partilham dados, e os repositórios de uma mesma família de forks, contam esses dados uma só vez. A quota por plano está na [página de preços](/pt/pricing). Uma subscrição pode ter a sua própria substituição, por isso verifique o valor real:
 
 ```bash
 rdc backup usage
