@@ -476,6 +476,22 @@
       }
     },
     {
+      "id": "cron:.github/workflows/ops-enterprise-probe.yml#7,22,37,52 * * * *",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ops-enterprise-probe.yml",
+        "cron": "7,22,37,52 * * * *"
+      },
+      "owner": ".github/workflows/ops-enterprise-probe.yml",
+      "purpose": "the 15-minute Enterprise company probe (rediacc_ci.enterprise.company_probe)",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "2h"
+        }
+      }
+    },
+    {
       "id": "cron:.github/workflows/ops-housekeeping.yml#0 3 * * *",
       "kind": "cron",
       "ref": {
