@@ -577,7 +577,7 @@ jobs:
           --region "$REGION" --sha "$RELEASE_SHA"
           --record "$RUNNER_TEMP/deploy-record/release-preview.json"
       - name: Blank the step-scoped signing key(s) for the rest of the job (release preview)
-        if: always() && inputs.target == 'edge'
+        if: always()
         uses: ./.github/actions/bws-scrub
         with:
           names: |

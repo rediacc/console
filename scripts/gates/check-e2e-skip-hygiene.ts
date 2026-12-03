@@ -79,9 +79,30 @@ function topologySubdirs(): string[] {
     .sort();
 }
 
-/** Extract the string entries of the base config's testIgnore array. */
+/**
+ * The ONE computed testIgnore this gate reads: every subdirectory of tests/, as `**\/<dir>/**` (packages/e2e-tests/playwright.config.ts since 1144ac67eb, so a new topology subdir cannot be forgotten):
+ *
+ *   testIgnore: fs.readdirSync(path.join(__dirname, 'tests'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => `**\/${e.name}/**`)
+ *
+ * The shape is matched exactly (whitespace aside, any one identifier for the arrow parameter), and the subdirectories are read from disk the way the config reads them, so the gate sees what Playwright sees. Any other computed form is still refused as unreadable: a looser reading would count files as ignored that the real config does not ignore.
+ */
+const COMPUTED_SUBDIR_IGNORE =
+  /testIgnore:\s*fs\s*\.readdirSync\(\s*path\.join\(\s*__dirname\s*,\s*'tests'\s*\)\s*,\s*\{\s*withFileTypes:\s*true\s*\}\s*\)\s*\.filter\(\s*\(\s*(\w+)\s*\)\s*=>\s*\1\.isDirectory\(\)\s*\)\s*\.map\(\s*\(\s*(\w+)\s*\)\s*=>\s*`\*\*\/\$\{\2\.name\}\/\*\*`\s*\)/g;
+
+/** The patterns the computed form yields, or null when the source does not carry it. */
+function computedSubdirIgnores(src: string): string[] | null {
+  COMPUTED_SUBDIR_IGNORE.lastIndex = 0;
+  if (!COMPUTED_SUBDIR_IGNORE.test(src)) return null;
+  return readdirSync(TESTS_DIR, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => `**/${e.name}/**`);
+}
+
+/** Extract the string entries of the base config's testIgnore array (or its one computed form). */
 function baseTestIgnore(): string[] {
   const src = readFileSync(BASE_CONFIG, 'utf8');
+  const computed = computedSubdirIgnores(src);
+  if (computed) return computed;
   const m = src.match(/testIgnore:\s*\[([^\]]*)\]/s);
   if (!m) {
     console.error(`FAIL: could not find a testIgnore array in ${BASE_CONFIG}`);
@@ -162,8 +183,12 @@ function quoted(src: string): string[] {
 /**
  * String entries of every `key: [..]` / `key: '..'` occurrence (top level and per project). A value this reader cannot enumerate (a RegExp literal, a variable, a call) makes the gate FAIL: falling back to Playwright's default pattern would count files as selected that the real matcher rejects.
  */
-function configValues(src: string, key: string): string[] {
+function configValues(configSrc: string, key: string): string[] {
   const out: string[] = [];
+  // The computed testIgnore is read for what it is, then blanked to an empty array so the string reader below sees only literals.
+  const computed = key === 'testIgnore' ? computedSubdirIgnores(configSrc) : null;
+  if (computed) out.push(...computed);
+  const src = computed ? configSrc.replace(COMPUTED_SUBDIR_IGNORE, 'testIgnore: []') : configSrc;
   const unreadable = (what: string): never => {
     console.error(
       `FAIL: ${key} is not a string or an array of strings (${what.slice(0, 60)}); this gate cannot read it`

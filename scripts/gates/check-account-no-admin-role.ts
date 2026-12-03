@@ -37,6 +37,17 @@ import { isEntryPoint } from '../lib/entry-point.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const TARGETS = ['private/account/src/db/schema.ts', 'private/account/src/types/user.ts'];
+/**
+ * The fewest user-role enums the two targets may hold between them: one `role` column in the schema and one zod enum in the user types (2 measured 2026-12-03). Fewer means the scan lost an enum and a green would mean the rule judged less than it claims.
+ */
+export const MIN_USER_ENUMS = 2;
+
+/** The refusal text when the scan judged fewer enums than the floor, or null when the count is enough. */
+export function vacuity(checked: number): string | null {
+  return checked < MIN_USER_ENUMS
+    ? `VACUOUS: ${checked} user-role enum(s) judged, below the floor of ${MIN_USER_ENUMS}; the gate is not seeing the role enums, so its green would mean nothing.`
+    : null;
+}
 
 export interface EnumHit {
   line: number;
@@ -236,6 +247,11 @@ function selftest(): void {
   );
   fs.rmSync(sharedDir, { recursive: true, force: true });
 
+  if (vacuity(MIN_USER_ENUMS - 1) === null || !vacuity(0)?.includes('VACUOUS'))
+    fail('a count below the floor was not refused as VACUOUS');
+  if (vacuity(MIN_USER_ENUMS) !== null) fail('CONTROL: a count at the floor was refused');
+  console.log('  PASS  fewer enums than the floor is refused as VACUOUS; the floor itself passes');
+
   const spread = "const BASE = ['customer'];\nconst R = [...BASE, 'admin'];\nz.enum(R);";
   if (judge(spread).bad.length !== 1) fail('a spread of a same-file list was not read');
   console.log(
@@ -249,7 +265,7 @@ function selftest(): void {
 }
 
 function main(): void {
-  if (dispatchSelftest('check-account-no-admin-role', selftest, ' (14 controls)')) return;
+  if (dispatchSelftest('check-account-no-admin-role', selftest, ' (15 controls)')) return;
   let checked = 0;
   let failed = false;
   for (const rel of TARGETS) {
@@ -283,6 +299,11 @@ function main(): void {
       );
       failed = true;
     }
+  }
+  const empty = vacuity(checked);
+  if (empty) {
+    console.error(`✗ ${empty}`);
+    process.exit(1);
   }
   if (failed) process.exit(1);
   console.log(
