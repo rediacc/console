@@ -1,6 +1,7 @@
 ---
 import type { Language } from '../../i18n/types';
 import AccountLink from '../AccountLink.astro';
+import { opensCheckout } from '../../config/solution-pages';
 
 interface Props {
   bottomCta: {
@@ -17,7 +18,7 @@ interface Props {
 
 const { bottomCta, ctaHref, secondaryHref, secondaryLabel } = Astro.props;
 // A primary that opens the checkout fires checkout_start; any other primary is a plain link.
-const isTrial = ctaHref.startsWith('/account/');
+const isTrial = opensCheckout(ctaHref);
 ---
 
 <section class="sp-bottom-cta">

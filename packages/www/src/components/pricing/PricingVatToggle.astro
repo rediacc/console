@@ -30,7 +30,7 @@ const { t } = createTranslator(lang);
 </div>
 
 <script>
-  import { VAT_RATES_PERCENT, countryFromTrace } from './vat-rates';
+  import { countryFromTrace, vatRateFor } from './vat-rates';
 
   function init(root: HTMLElement): void {
     const lang = root.dataset.lang ?? 'en';
@@ -87,7 +87,7 @@ const { t } = createTranslator(lang);
       .then((res) => (res.ok ? res.text() : ''))
       .then((body) => {
         const code = countryFromTrace(body);
-        const found = code ? VAT_RATES_PERCENT[code] : undefined;
+        const found = vatRateFor(code);
         if (!code || found === undefined) return;
         country = code;
         rate = found;

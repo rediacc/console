@@ -1,9 +1,11 @@
 /**
- * Standard VAT (or equivalent) rates in percent by ISO 3166 country code, for the pricing
+ * Standard VAT rates in percent by ISO 3166 country code of the 27 EU member states, for the pricing
  * page's "incl. VAT" toggle (PLAN-pricing-public-calculator.md R4). The page shows an
  * ESTIMATE: list prices are in USD excluding VAT, a business with a valid VAT number may owe
  * none under the reverse charge, and the final figure is set by the seller's tax settings
- * at invoicing. A country missing here gets no toggle rather than a guessed rate.
+ * at invoicing. A business outside the EU is invoiced without VAT as an export of services
+ * (operator ruling 2026-12-02), so a non-EU country is missing here on purpose and gets no
+ * toggle rather than a guessed rate.
  *
  * Rates as of 2026-12-02; check them on the first working day of a year.
  */
@@ -35,14 +37,15 @@ export const VAT_RATES_PERCENT: Readonly<Record<string, number>> = {
   SI: 22,
   ES: 21,
   SE: 25,
-  GB: 20,
-  NO: 25,
-  CH: 8.1,
-  TR: 20,
 };
 
 /** The country code from Cloudflare's `/cdn-cgi/trace` body (`loc=XX`), or null. */
 export function countryFromTrace(trace: string): string | null {
   const match = /^loc=([A-Z]{2})$/m.exec(trace);
   return match ? match[1] : null;
+}
+
+/** The standard VAT rate in percent for a country code, or undefined where the page shows no toggle. */
+export function vatRateFor(code: string | null): number | undefined {
+  return code ? VAT_RATES_PERCENT[code] : undefined;
 }

@@ -58,6 +58,11 @@ export interface SolutionPageConfig {
  */
 export const SOLUTION_TRIAL_HREF = `${ACCOUNT_PATH}?checkout=PROFESSIONAL&period=monthly`;
 
+/** True when a bottom-CTA primary opens the account checkout, so it fires checkout_start. */
+export function opensCheckout(href: string): boolean {
+  return href.startsWith(ACCOUNT_PATH);
+}
+
 /** Contact destinations by category for the secondary "Talk to us" link. Paths are prefixed with /{lang} at render time. */
 export const CATEGORY_CONTACT_MAP: Record<SolutionCategory, string> = {
   'dev-env': '/contact?interest=dev-environments',

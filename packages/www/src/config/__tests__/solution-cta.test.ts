@@ -1,6 +1,17 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import en from '../../i18n/translations/en.json';
-import { CATEGORY_CONTACT_MAP, SOLUTION_PAGES, solutionBottomCtaHrefs } from '../solution-pages';
+import {
+  CATEGORY_CONTACT_MAP,
+  opensCheckout,
+  SOLUTION_PAGES,
+  SOLUTION_TRIAL_HREF,
+  solutionBottomCtaHrefs,
+} from '../solution-pages';
+
+const read = (rel: string): string =>
+  readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
 type Content = { bottomCta?: { primaryCta?: string } };
 const solutionContent = (en as any).pages.solutionPages as Record<string, Content>;
@@ -35,5 +46,20 @@ describe('solution bottom CTA', () => {
 
   it('has a shared secondary label in English', () => {
     expect((en as any).solutions.bottomCta.secondary).toBe('Talk to us');
+  });
+
+  it('hands the page primary to SPBottomCta from solutionBottomCtaHrefs', () => {
+    const page = read('../../components/solution-pages/SolutionPage.astro');
+    expect(page).toMatch(/const bottomHrefs = solutionBottomCtaHrefs\(config\)/);
+    expect(page).toMatch(/<SPBottomCta[^>]*ctaHref=\{bottomHrefs\.primary\}/);
+  });
+
+  it('fires checkout_start only for a primary that opens the checkout', () => {
+    expect(opensCheckout(SOLUTION_TRIAL_HREF)).toBe(true);
+    expect(opensCheckout('/contact?interest=data-security')).toBe(false);
+    expect(opensCheckout('/pricing')).toBe(false);
+    const cta = read('../../components/solution-pages/SPBottomCta.astro');
+    expect(cta).toMatch(/const isTrial = opensCheckout\(ctaHref\)/);
+    expect(cta).toMatch(/isTrial \? \(\s*<AccountLink[^>]*trackEvent="checkout_start"/);
   });
 });
