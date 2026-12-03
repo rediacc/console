@@ -113,8 +113,9 @@
  * ---- end gate ----
  */
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -1124,6 +1125,51 @@ export function gateStepLanePricing(
 /** A leg's identity: sha256 over its unit ids joined by newlines, first 16 hex. `leg_plan_hash` in `.ci/rediacc_ci/ci/budget_report.py` computes the same, and both selftests pin one literal. Pure. */
 export function legPlanHash(ids: readonly string[]): string {
   return createHash('sha256').update(ids.join('\n')).digest('hex').slice(0, 16);
+}
+
+/**
+ * The writer's view of today's legs: `budget_report.traced_leg_samples` (the function `--refresh` builds `job_p90_plans` from) driven over ONE synthetic run whose commit is the working tree, with one successful job per leg named `<lane> (i/of)` and one per manifest-less lane named `<lane>`. It returns, per display name, the hash the writer would record for a measurement of that leg today, so the selftest can hold it against `legPlanHash` over the same leg as this gate reads it.
+ *
+ * WHY NOT THE LIVE RECORD. The control this replaces asked whether any hash already in `job_p90_plans` matched a leg committed now. That answer moves with the tree, not with the code: every `shard:place` or rebalance re-hashes the legs it touches, and once quality-code, quality-pytest, test-e2e-workers and test-account-e2e had each been re-packed after the 2026-11-29 refresh (86519890d4, 08665a722c, e83e12b7a7, 1f98b9e71f), it went red with no code wrong, while `budget_report --refresh` refused to run on a sample of zero completed PR runs. This one asks the question the control exists for (do the writer and this reader name the same leg the same way) on the live manifests and lock, so it is red only when they disagree. Python missing, or the import failing, returns the stderr as `error`.
+ */
+export function writerLegHashes(
+  root: string,
+  manifestLegs: Readonly<Record<string, number>>,
+  soloLanes: readonly string[]
+): { plans: Record<string, string[]>; untraced: string[] } | { error: string } {
+  const script = [
+    'import json, pathlib, re, sys',
+    'from rediacc_ci.ci import budget_report as br',
+    'root = pathlib.Path(sys.argv[1])',
+    'spec = json.loads(sys.argv[2])',
+    'ok = {"conclusion": "success", "started_at": "2026-01-01T00:00:00Z", "completed_at": "2026-01-01T00:01:00Z"}',
+    'jobs, patterns = [], {}',
+    'for lane, of in spec["manifest"].items():',
+    '    patterns[lane] = re.compile(re.escape(lane) + r" \\(")',
+    '    jobs += [dict(ok, name="%s (%d/%d)" % (lane, i, of)) for i in range(1, of + 1)]',
+    'for lane in spec["solo"]:',
+    '    patterns[lane] = re.compile(re.escape(lane) + "$")',
+    '    jobs.append(dict(ok, name=lane))',
+    'def show(sha, rel):',
+    '    p = root / rel',
+    '    return p.read_text(encoding="utf-8") if p.is_file() else None',
+    'out, untraced = br.traced_leg_samples([{"head_sha": "LIVE"}], [jobs], patterns, show)',
+    'print(json.dumps({"plans": {n: [h for h, _ in v] for n, v in out.items()}, "untraced": sorted(untraced)}))',
+  ].join('\n');
+  const done = spawnSync(
+    'python3',
+    ['-c', script, root, JSON.stringify({ manifest: manifestLegs, solo: soloLanes })],
+    {
+      encoding: 'utf-8',
+      env: { ...process.env, PYTHONPATH: path.join(root, '.ci') },
+    }
+  );
+  if (done.error !== undefined || done.status !== 0) {
+    return {
+      error: `python3 budget_report.traced_leg_samples failed (status ${done.status}): ${done.error?.message ?? done.stderr.trim()}`,
+    };
+  }
+  return JSON.parse(done.stdout) as { plans: Record<string, string[]>; untraced: string[] };
 }
 
 /**
@@ -4034,21 +4080,51 @@ async function selftest(): Promise<number> {
       })(),
     },
     {
-      name: 'CONTROL (live): job_p90_plans traces at least one measured leg to a leg committed today, so the record is not setting every measurement aside',
-      ok: (() => {
-        const plans = liveDurations.job_p90_plans ?? {};
-        const committed = ['quality-code', 'quality-pytest', 'test-e2e-workers', 'test-account-e2e']
-          .map((lane) => path.join(ROOT, shardManifestPath(lane)))
-          .filter((f) => existsSync(f))
-          .flatMap(
-            (f) =>
-              parseShardManifest(
-                readFileSync(f, 'utf-8'),
-                JSON.parse(readFileSync(f, 'utf-8')).lane
-              ).legs
-          )
-          .map((l) => legPlanHash(l.ids));
-        return Object.values(plans).some((ran) => ran.some((h) => committed.includes(h)));
+      ...(() => {
+        // Today's legs as this gate reads them: every committed shard manifest, and the one lock leg of every step lane with none.
+        const shardsDir = path.dirname(path.join(ROOT, shardManifestPath('x')));
+        const mine: Record<string, string> = {};
+        const manifestLegs: Record<string, number> = {};
+        for (const file of readdirSync(shardsDir).filter((f) => f.endsWith('.json'))) {
+          const text = readFileSync(path.join(shardsDir, file), 'utf-8');
+          const lane = JSON.parse(text).lane as string;
+          const legs = parseShardManifest(text, lane).legs;
+          manifestLegs[lane] = legs.length;
+          for (const l of legs) mine[`${lane} (${l.index}/${legs.length})`] = legPlanHash(l.ids);
+        }
+        const lock = JSON.parse(readFileSync(path.join(ROOT, LOCK_PATH), 'utf-8')) as {
+          id: string;
+          ci: { kind: string; job?: string };
+        }[];
+        const solo = [
+          ...new Set(
+            lock.flatMap((e) =>
+              e.ci.kind === 'step' && e.ci.job !== undefined && !(e.ci.job in manifestLegs)
+                ? [e.ci.job]
+                : []
+            )
+          ),
+        ];
+        for (const lane of solo) mine[lane] = legPlanHash(shardOfOneLeg(lock, lane)[0].ids);
+        const theirs = writerLegHashes(ROOT, manifestLegs, solo);
+        const names = Object.keys(mine);
+        const disagree =
+          'error' in theirs
+            ? [theirs.error]
+            : [
+                ...theirs.untraced.map((n) => `${n}: the writer could not trace it`),
+                ...names
+                  .filter((n) => (theirs.plans[n] ?? []).join() !== mine[n])
+                  .map(
+                    (n) =>
+                      `${n}: writer ${JSON.stringify(theirs.plans[n] ?? [])}, reader ${mine[n]}`
+                  ),
+              ];
+        return {
+          name: `CONTROL (live): budget_report's traced_leg_samples records each of today's legs (${Object.keys(manifestLegs).length} shard manifest(s) and ${solo.length} manifest-less lane(s), ${names.length} leg(s)) under the hash this gate reads it by, so a fresh measurement of today's plan is never set aside`,
+          ok: Object.keys(manifestLegs).length >= 4 && solo.length >= 4 && disagree.length === 0,
+          detail: disagree.slice(0, 8).join('\n        ') || `${names.length} leg(s) agree`,
+        };
       })(),
     },
     // --- check 8: one job per workflow stages the embed assets --------------------
