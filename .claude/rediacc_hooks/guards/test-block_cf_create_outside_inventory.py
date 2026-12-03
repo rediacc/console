@@ -74,6 +74,19 @@ API_QUERY = (
 )
 API_OBJECT = "curl -X PUT https://api.cloudflare.com/client/v4/accounts/$A/r2/buckets/b/objects/k\n"
 API_WORKER = "curl -X PUT https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/lab-w\n"
+# Review 0c5146da.2: the argv list one word per line, as ruff and biome lay a long one out.
+ARGV_LINES = 'argv = [\n    *wrangler.ARGV,\n    "d1",\n    "create",\n    name,\n]\n'
+# Review 0c5146da.3: the generic request call and curl's long option.
+API_REQUEST = (
+    "import requests\n"
+    'requests.request("POST", f"https://api.cloudflare.com/client/v4/accounts/{a}/queues")\n'
+)
+API_LONG = (
+    'curl --request POST "https://api.cloudflare.com/client/v4/accounts/$A/storage/kv/namespaces"\n'
+)
+API_LONG_GET = (
+    'curl --request GET "https://api.cloudflare.com/client/v4/accounts/$A/storage/kv/namespaces"\n'
+)
 
 CASES = [
     # --- refused ---
@@ -99,8 +112,45 @@ CASES = [
         write(".ci/rediacc_ci/drills/fixtures/wrangler.lab.toml", 'name = "lab-2"\n'),
         True,
     ),
+    # Review 0c5146da.1: no directory is allowed whole, so a drill or script under .claude/, agent/ or docs/ is judged.
+    (
+        "a create in a hook drill under .claude/",
+        write(".claude/rediacc_hooks/drills/lab.py", D1),
+        True,
+    ),
+    ("a create in a script under agent/", write("agent/scripts/lab.sh", QUEUE), True),
+    ("a create in an example under docs/", write("docs/examples/lab.py", D1), True),
+    ("the argv list one word per line", write(".ci/rediacc_ci/drills/argv2.py", ARGV_LINES), True),
+    (
+        "a requests.request POST to the API",
+        write(".ci/rediacc_ci/drills/api3.py", API_REQUEST),
+        True,
+    ),
+    ("a curl --request POST to the API", write("scripts/api-long.sh", API_LONG), True),
+    # Review 0c5146da.4: a package.json script, a TOML task, a PowerShell script and a Makefile recipe run as well.
+    (
+        "a create in a package.json script",
+        write("tools/lab/package.json", '{"scripts": {"lab": "wrangler d1 create lab-db"}}\n'),
+        True,
+    ),
+    (
+        "a create in a TOML task",
+        write("tools/tasks.toml", 'lab = "wrangler queues create q"\n'),
+        True,
+    ),
+    ("a create in a PowerShell script", write("scripts/lab.ps1", BUCKET), True),
+    ("a create in a Makefile recipe", write("tools/Makefile", "lab:\n\t" + QUEUE), True),
+    # Review 0c5146da.5: a second copy of a carried create is added text.
+    (
+        "a second copy of the drill file's carried create",
+        edit(DRILL, DRILL_CREATE, DRILL_CREATE + "\n    " + DRILL_CREATE),
+        True,
+    ),
     # --- allowed ---
     ("the same create in the helper", write(HELPER, D1), False),
+    ("the same create in a hook test", write(".claude/rediacc_hooks/tests/test_lab.py", D1), False),
+    ("the same create in prose under docs/", write("docs/lab.md", D1), False),
+    ("a curl --request GET of the API", write("scripts/api-get.sh", API_LONG_GET), False),
     ("the same create in a test", write(".ci/rediacc_ci/tests/test_lab.py", D1), False),
     ("the same create in prose", write("tools/notes.md", "run wrangler d1 create x\n"), False),
     ("a production wrangler config edit", write(PROD, 'name = "account-renamed"\n'), False),
@@ -154,7 +204,23 @@ SHELL = [
         shell("cat > %s <<'EOF'\nname = \"lab-worker\"\nEOF" % SCRATCH),
         True,
     ),
+    (
+        "an appended copy of the drill file's carried create",
+        shell("echo '    %s' >> %s" % (DRILL_CREATE, DRILL)),
+        True,
+    ),
+    (
+        "a redirect of a create into a script under .claude/",
+        shell("echo 'npx wrangler d1 create x' > .claude/rediacc_hooks/drills/lab.sh"),
+        True,
+    ),
     # --- allowed ---
+    # Review 0c5146da.7: the create is only RUN, by another run than the one that writes the script.
+    (
+        "an unrelated script write beside a run-only create",
+        shell("echo 'echo ok' > scripts/lab.sh && npx wrangler d1 create run-only-db"),
+        False,
+    ),
     (
         "a heredoc writing the create into the helper",
         shell("cat > %s <<'EOF'\n%sEOF" % (HELPER, D1)),

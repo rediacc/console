@@ -3,6 +3,7 @@
 Self-contained on purpose: a hook call imports no `.ci` module. The sanctioned places are `.ci/rediacc_ci/housekeeping/cf_inventory.py` (`create(kind, name, claim)` registers first and creates second) and the production deploy files below; every other file that adds a create form is a test, drill or lab creating a resource nothing owns.
 """
 
+import collections
 import os
 import re
 
@@ -11,7 +12,7 @@ from rediacc_hooks.guards import _deploy_rows as rows
 PLAN = "agent/plans/PLAN-cloud-inventory.md (INV5)"
 HELPER = ".ci/rediacc_ci/housekeeping/cf_inventory.py (`create(kind, name, claim)` registers the resource, then creates it)"
 
-# Files that may spell a create: the helper, the two production deploy scripts (the same set test_cf_inventory.CREATE_ALLOWED holds), the production wrangler configs, the release workflows, tests, and prose.
+# Files that may spell a create: the helper, the two production deploy scripts (the same set test_cf_inventory.CREATE_ALLOWED holds), the release workflows, the gate's tests, this guard pair with its suites and the hook tests (their rows spell the forms they refuse), and prose. The production wrangler configs are exempted in `subject` through `_deploy_rows.CONFIG`, not here. A directory is never allowed whole: a drill or script under `.claude/`, `agent/` or `docs/` runs like any other (review 0c5146da.1, 0c5146da.6).
 ALLOWED = re.compile(
     r"\A(?:"
     r"\.ci/rediacc_ci/housekeeping/cf_inventory\.py"
@@ -19,22 +20,24 @@ ALLOWED = re.compile(
     r"|\.ci/rediacc_ci/ops/d1_relocate\.py"
     r"|\.ci/rediacc_ci/tests/.*"
     r"|\.github/workflows/cd-[^/]*\.ya?ml"
-    r"|\.claude/.*"
-    r"|agent/.*"
-    r"|docs/.*"
+    r"|\.claude/rediacc_hooks/guards/(?:_cf_create|(?:test-)?block_cf_create_outside_inventory(?:_shell)?)\.py"
+    r"|\.claude/rediacc_hooks/tests/.*"
     r"|.*\.md"
     r")\Z"
 )
-# A file that runs: only these can spell a create that executes. A wrangler config is judged for a Worker name instead.
-CODE = re.compile(r"\.(?:py|ts|tsx|js|mjs|cjs|sh|bash|ya?ml)\Z|\A(?:.*/)?run\.sh\Z")
+# A file that runs or holds a command that runs: a package.json script, a TOML task, a PowerShell or batch script, a Makefile recipe and a Dockerfile RUN spell a create as well as a script does (review 0c5146da.4). A wrangler config is judged for a Worker name instead.
+CODE = re.compile(
+    r"\.(?:py|ts|tsx|js|mjs|cjs|sh|bash|ya?ml|jsonc?|toml|ps1|psm1|bat|cmd|mk)\Z"
+    r"|(?:\A|/)(?:run\.sh|Makefile|GNUmakefile|Dockerfile[^/]*)\Z"
+)
 WRANGLER = re.compile(r"(?:\A|/)wrangler[^/]*\.toml\Z")
 
 _Q = "[\"']"
-# The prose or shell spelling, and the argv-list spelling a Python or TypeScript call site builds.
+# The prose or shell spelling, and the argv-list spelling a Python or TypeScript call site builds, on one line or one word per line as a formatter lays a long list out (review 0c5146da.2).
 CLI_CREATE = re.compile(r"\b(?:d1|queues)[ \t]+create\b|\br2[ \t]+bucket[ \t]+create\b")
 ARGV_CREATE = re.compile(
     "|".join(
-        r"[ \t]*,[ \t]*".join(_Q + word + _Q for word in words)
+        r"\s*,\s*".join(_Q + word + _Q for word in words)
         for words in (("d1", "create"), ("r2", "bucket", "create"), ("queues", "create"))
     )
 )
@@ -46,8 +49,11 @@ API_COLLECTION = re.compile(
     r"(?=[\"'`?\s)]|\Z)",
     re.MULTILINE,
 )
+# The verb as curl (`-X POST`, `--request POST`), a client method (`.post(`), a generic request call (`requests.request("POST", ...)`), a `method` option or a raw request line spells it (review 0c5146da.3).
 API_VERB = re.compile(
-    r"-X[ \t]*(?:POST|PUT)\b|\.(?:post|put)\(|\bmethod\b[^\n]{0,12}[\"'](?:POST|PUT)[\"']|\b(?:POST|PUT)[ \t]+https?://",
+    r"-X[ \t]*[\"']?(?:POST|PUT)\b|--request(?:[ \t]+|=)[\"']?(?:POST|PUT)\b|\.(?:post|put)\("
+    r"|\brequest\([ \t]*[\"'](?:POST|PUT)[\"']"
+    r"|\bmethod\b[^\n]{0,12}[\"'](?:POST|PUT)[\"']|\b(?:POST|PUT)[ \t]+https?://",
     re.IGNORECASE,
 )
 WORKER_NAME = re.compile(r"^[ \t]*name[ \t]*=[ \t]*[\"'][^\"'\n]+[\"']", re.MULTILINE)
@@ -71,9 +77,42 @@ def subject(rel):
 
 
 def added_lines(before, after):
-    """The lines of AFTER that BEFORE does not hold, as one text: a rewrite that keeps a carried line adds nothing."""
-    carried = set((before or "").splitlines())
-    return "\n".join(line for line in (after or "").splitlines() if line not in carried)
+    """The lines of AFTER that BEFORE does not hold, as one text: a rewrite that keeps a carried line adds nothing, and a line is carried only as many times as BEFORE holds it, so a second copy of a carried create is added (review 0c5146da.5)."""
+    carried = collections.Counter((before or "").splitlines())
+    added = []
+    for line in (after or "").splitlines():
+        if carried[line] > 0:
+            carried[line] -= 1
+        else:
+            added.append(line)
+    return "\n".join(added)
+
+
+def _carried(path):
+    """The text the file at PATH already holds, or "" when it cannot be read."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
+def _written(write, cmd):
+    """The text WRITE's own run hands the file: its words as typed and as bash expands them, and the text fed to it (a heredoc, a piped producer). A create another run of the command only RUNS is no text this write lands (review 0c5146da.7); a record with no run falls back to the whole command CMD."""
+    run = write.run
+    if run is None:
+        return cmd
+    parts = [" ".join(run.argv or ())]
+    if run.xargv is not None and list(run.xargv) != list(run.argv or ()):
+        parts.append(" ".join(run.xargv))
+    if run.feed:
+        parts.append(run.feed)
+    return "\n".join(parts)
+
+
+def shell_added(write, cmd):
+    """The text a shell WRITE record (`shellscan.Write`) of command CMD adds to its file: the run's own text less the lines the file already holds. An append keeps the file, so every line it writes is added, a copy of a carried one included."""
+    return added_lines("" if write.append else _carried(write.path), _written(write, cmd))
 
 
 def finding(kind, added):

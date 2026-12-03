@@ -2,7 +2,7 @@
 
 WHY (agent/plans/PLAN-cloud-inventory.md, INV5). The edit half judges the text an Edit or Write would leave; a heredoc, a redirect, an in-place `sed` or a copier reaches the same drill, test and lab files around it. A create spelled that way registers no owner, purpose or TTL, so the reaper cannot name the leftover.
 
-WHAT COUNTS AS A WRITE is the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, a Python write call's target), judged where it lands, under the nearest checkout holding .ci/config/cloud-inventory.json, by the same rules as the edit half (`_cf_create`): a create form the command's text spells that the file does not already hold, in a code or workflow file outside the allowed set, or a new `name = "..."` in a wrangler config that is no production deploy file. A command that only RUNS a create (no write onto a file) is not this guard's.
+WHAT COUNTS AS A WRITE is the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, a Python write call's target), judged where it lands, under the nearest checkout holding .ci/config/cloud-inventory.json, by the same rules as the edit half (`_cf_create`): a create form the writing run's own text spells (its words and what is fed to it) that the file does not already hold (an append adds every line it writes), in a code or workflow file outside the allowed set, or a new `name = "..."` in a wrangler config that is no production deploy file. A command that only RUNS a create (no write onto a file) is not this guard's.
 
 RESIDUE: a path assembled from parts, and a tracked script edited to write the file and then run, are not read. check:ci-cf-inventory still greps the tree.
 
@@ -35,15 +35,6 @@ MESSAGE = (
 )
 
 
-def _carried(path):
-    """The lines the file at PATH already holds: a command that only respells one adds nothing."""
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return fh.read()
-    except (OSError, UnicodeDecodeError):
-        return ""
-
-
 def _finding(cmd, records):
     """(what, rel) for the first write that lands a create outside the helper, or (None, None)."""
     for write in records:
@@ -55,7 +46,7 @@ def _finding(cmd, records):
         kind = create.subject(rel)
         if kind is None:
             continue
-        added = create.added_lines(_carried(write.path), cmd)
+        added = create.shell_added(write, cmd)
         what = create.finding(kind, added)
         if what:
             return what, rel
