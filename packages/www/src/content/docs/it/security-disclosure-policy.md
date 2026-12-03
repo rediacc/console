@@ -1,6 +1,6 @@
 ---
-title: "Politica di divulgazione delle vulnerabilità"
-description: "Come segnalare una vulnerabilità di sicurezza in Rediacc: ambito, tutela legale, modalità di segnalazione e tempi di risposta previsti."
+title: "Policy di divulgazione delle vulnerabilità"
+description: "Come segnalare una vulnerabilità di sicurezza in Rediacc: ambito, safe harbour, come segnalare e quali tempi di risposta aspettarsi."
 category: "Legal"
 tags:
   - security
@@ -8,72 +8,72 @@ tags:
 subcategory: foundations
 order: 9
 language: it
-sourceHash: "293a57e30cbaf170"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a05083f327bd078d"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-Rediacc accoglie con favore le segnalazioni di vulnerabilità di sicurezza nei suoi prodotti e servizi. Questa politica descrive che cosa rientra nell'ambito, come inviare una segnalazione e che cosa può aspettarsi in cambio chi la invia. Il file di contatto leggibile dalle macchine si trova in `/.well-known/security.txt` (RFC 9116).
+Rediacc accoglie le segnalazioni di vulnerabilità di sicurezza nei propri prodotti e servizi. Questa policy indica cosa rientra nell'ambito, come segnalare e cosa può aspettarsi chi segnala. Il file di contatto leggibile dalle macchine è in `/.well-known/security.txt` (RFC 9116).
 
 ## Ambito
 
 Rientrano nell'ambito:
 
-- la CLI `rdc` e l'orchestratore di macchine `renet`
-- il server degli account, il suo portale web e la sua API
-- i siti web di Rediacc sotto `rediacc.com` e `rediacc.cloud`
-- gli artefatti di rilascio: binari, immagini dei container e programmi di installazione
+- La CLI `rdc` e l'orchestratore di macchine `renet`.
+- Il server account, il suo portale web e la sua API.
+- Ogni sito web di Rediacc sotto `rediacc.com` e `rediacc.cloud`.
+- Gli artefatti di rilascio: binari, immagini container e installer.
 
 Non rientrano nell'ambito:
 
-- i riscontri che richiedono l'accesso fisico a una macchina, o un endpoint compromesso che chi segnala controlla già
-- il denial of service per volume, lo spam e l'ingegneria sociale ai danni del personale
-- i report di scanner automatici senza un impatto dimostrato
-- le vulnerabilità di software di terze parti che Rediacc si limita a ridistribuire senza modifiche; vanno segnalate al progetto upstream, e una copia a Rediacc è gradita
+- Problemi che richiedono accesso fisico a una macchina, o un endpoint già controllato da chi segnala.
+- Denial of service per volume, spam e social engineering del personale.
+- Report di scanner automatici senza impatto dimostrato.
+- Vulnerabilità nel software di terze parti che Rediacc ridistribuisce invariato. Vanno al progetto upstream, e una copia qui è gradita.
 
 ## Come segnalare
 
-Inviare la segnalazione a [security@rediacc.com](mailto:security@rediacc.com). Includere:
+Invia la segnalazione a [security@rediacc.com](mailto:security@rediacc.com), in inglese se possibile, con:
 
-- il prodotto interessato e la sua versione, oppure l'URL
-- i passaggi per riprodurre il problema, oppure una proof of concept
-- l'impatto che chi segnala ritiene possibile
-- se il problema è già pubblico o sfruttato
-- un indirizzo di contatto per il seguito e se si desidera essere citati
+1. Il prodotto e la versione interessati, oppure l'URL.
+2. Passaggi per riprodurre il problema, oppure una proof of concept.
+3. L'impatto atteso.
+4. Se il problema è già pubblico o sfruttato.
+5. Un indirizzo di contatto, e se si desidera il riconoscimento.
 
-Sono preferite le segnalazioni in inglese. Nella segnalazione non vanno inseriti dati reali dei clienti: basta una prova minima dell'accesso.
+Dati reali dei clienti restano fuori dalla segnalazione: basta una prova minima di accesso.
 
-## Tutela legale (safe harbour)
+## Safe harbour
 
-Rediacc non avvierà né sosterrà azioni legali contro chi segnala in buona fede nel rispetto di questa politica, ossia chi:
+Rediacc non intraprenderà né sosterrà azioni legali contro chi segnala in buona fede, cioè chi:
 
-- esegue test solo su account, macchine e dati propri, oppure su risorse di proprietà di Rediacc
-- si ferma nel momento in cui dimostra il problema e non legge, modifica, copia o elimina dati di altri
-- non degrada il servizio per gli altri utenti
-- segnala tempestivamente e mantiene riservati i dettagli fino alla data di divulgazione coordinata indicata più avanti
+- Testa solo account, macchine e dati propri, oppure risorse di proprietà di Rediacc.
+- Si ferma alla dimostrazione del problema, senza leggere, modificare, copiare o eliminare dati altrui.
+- Non degrada il servizio per gli altri utenti.
+- Segnala tempestivamente e mantiene privati i dettagli fino alla data di divulgazione.
 
-L'attività che resta entro questi limiti è considerata autorizzata, e Rediacc lo confermerà a qualsiasi terza parte che lo chieda.
+Il lavoro entro questi limiti è considerato autorizzato, e Rediacc lo dichiarerà a una terza parte che lo chieda.
 
 ## Tempi di risposta
 
-| Fase | Obiettivo |
-|------|-----------|
-| Conferma di ricezione della segnalazione | 2 giorni lavorativi |
-| Prima valutazione, con la gravità | 5 giorni lavorativi |
-| Aggiornamenti sullo stato finché il caso è aperto | almeno ogni 14 giorni |
-| Correzione o mitigazione per un problema critico | 14 giorni dalla valutazione |
-| Correzione o mitigazione per gli altri problemi confermati | 90 giorni dalla valutazione |
+| Passaggio | Obiettivo |
+|---|---|
+| Conferma di ricezione | 2 giorni lavorativi |
+| Prima valutazione, con gravità | 5 giorni lavorativi |
+| Aggiornamenti di stato finché è aperta | Almeno ogni 14 giorni |
+| Correzione o mitigazione, problema critico | 14 giorni dalla valutazione |
+| Correzione o mitigazione, altri problemi confermati | 90 giorni dalla valutazione |
 
-Gli obiettivi sono traguardi, non garanzie: una segnalazione che richiede più tempo riceve una spiegazione e una nuova data.
+Una segnalazione che richiede più tempo riceve una spiegazione e una nuova data.
 
 ## Divulgazione coordinata
 
-Di norma i dettagli vengono pubblicati insieme alla correzione, entro 90 giorni dalla prima valutazione. Chi desidera una pubblicazione anticipata o posticipata indica la data nella segnalazione, e le due parti concordano una data. Una vulnerabilità già sfruttata attivamente viene trattata come un incidente, come descritto nella [pagina sulla risposta agli incidenti](/it/docs/security-incident-response).
+Ogni dettaglio viene pubblicato con la correzione, normalmente entro 90 giorni dalla prima valutazione. Chi segnala e desidera una pubblicazione anticipata o posticipata indica una data, e le due parti ne concordano una. Una vulnerabilità già sfruttata in the wild viene gestita come un incidente ([Risposta agli incidenti di sicurezza](/it/docs/security-incident-response)).
 
 ## Riconoscimento
 
-Una segnalazione confermata viene citata nelle note di rilascio o nell'avviso di sicurezza con il nome o lo pseudonimo scelto da chi l'ha inviata. Rediacc non gestisce un programma di bug bounty a pagamento.
+Una segnalazione confermata viene riconosciuta nelle note di rilascio o nell'avviso con il nome o l'handle scelto da chi segnala. Rediacc non gestisce un programma di bounty a pagamento.
 
-## Vedi anche
+## Correlati
 
-- [Risposta agli incidenti](/it/docs/security-incident-response)
+- [Risposta agli incidenti di sicurezza](/it/docs/security-incident-response)
 - [Sicurezza dell'account e API](/it/docs/account-security)
