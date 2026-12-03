@@ -304,7 +304,8 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
   - the waiting notice with an ended stream is not a waiter.
 
   Test: .claude/rediacc_hooks/tests/test_wl_waiter_controls.py.
-- [ ] **R20261202.2** `start_round` (`.claude/hooks/stop/wl_writersnow.py:1185`) records `open_sig`, a sha256 over the sorted open Promoted sigs plus the open review-finding ids. `capacity` (`:815-816`) sets `moved = ticked > 0 or sig unknown or sig changed` and drops the HEAD-time test.
+- [x] **R20261202.2** `start_round` (`.claude/hooks/stop/wl_writersnow.py:1185`) records `open_sig`, a sha256 over the sorted open Promoted sigs plus the open review-finding ids. `capacity` (`:815-816`) sets `moved = ticked > 0 or sig unknown or sig changed` and drops the HEAD-time test.
+    (ticked) 2026-12-03T18:36:59Z by d778be9d: commit:cae1c43bfd queue_sig/open_sig in wl_writersnow.py; tests test_wl_writersnow.py; pytest 177 passed rc 0
 
   Fixtures:
   - a survey 10 min old with no free cluster, 0 ticks, a newer HEAD commit and an unchanged sig: not due;
@@ -374,7 +375,8 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
   - `--check-snapshot` passes with the new section.
 
   Test: .claude/rediacc_hooks/tests/test_wl_hookreport.py.
-- [ ] **R20261202.9** `run_judge` (`.claude/hooks/stop/wl_judge.py:870-1057`) returns `call = {attempts, wall_ms, duration_api_ms, num_turns, prompt_chars, riders}` from each `claude -p` envelope and its own monotonic clock. `judge_flags` (`.claude/hooks/stop/wl_checks.py:1445`) and the R20261202.8 timing row carry it. Nothing changes about the verdict, the timeout or the budget.
+- [x] **R20261202.9** `run_judge` (`.claude/hooks/stop/wl_judge.py:870-1057`) returns `call = {attempts, wall_ms, duration_api_ms, num_turns, prompt_chars, riders}` from each `claude -p` envelope and its own monotonic clock. `judge_flags` (`.claude/hooks/stop/wl_checks.py:1445`) and the R20261202.8 timing row carry it. Nothing changes about the verdict, the timeout or the budget.
+    (ticked) 2026-12-03T18:37:01Z by d778be9d: commit:c52b8fba36 per-call judge facts in wl_judge.py, carried by wl_checks.py; test_wl_judge_state.py; pytest 177 passed rc 0
 
   Fixtures:
   - an envelope with `duration_api_ms: 41000`, `num_turns: 3` and one attempt fills `call`;

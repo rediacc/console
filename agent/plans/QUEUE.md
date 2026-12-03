@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 4391 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 4392 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 20 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 21 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 4 live (session d778be9d): worker:a5b43e9f2c855354e, worker:aafd86931fe49adb4, worker:a046ea331b7eefb62, worker:a480d63344fdfdc33.
-- Leased items: 6: #5b2e25c0 (worker:aafd86931fe49adb4, d778be9d), #688cba6e (worker:a480d63344fdfdc33, d778be9d), #836ecec9 (worker:lead, d778be9d), #98b19777 (worker:a5b43e9f2c855354e, d778be9d), #b067f433 (worker:a046ea331b7eefb62, d778be9d), #ec7edd86 (worker:lead, d778be9d).
+- Writers: 6 live (session d778be9d): worker:a2ef8977c792819dd, worker:a488bc9acb9216bad, worker:ad4855cd58d3f4e04, worker:a45b7f699b04095ed, worker:a876fbe929c113f52, worker:a9f77a444349b7026.
+- Leased items: 8: #32f332aa (worker:a876fbe929c113f52, d778be9d), #658a1b87 (worker:a488bc9acb9216bad, d778be9d), #836ecec9 (worker:lead, d778be9d), #96ebdd32 (worker:a9f77a444349b7026, d778be9d), #b25bf90d (worker:ad4855cd58d3f4e04, d778be9d), #e1fbefc4 (worker:a2ef8977c792819dd, d778be9d), #ec7edd86 (worker:lead, d778be9d), #f2f1675b (worker:a45b7f699b04095ed, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 164 plans done, 2098 of 2861 boxes done (73%).
+Promoted: 1 of 164 plans done, 2101 of 2861 boxes done (73%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -111,7 +111,7 @@ Promoted: 1 of 164 plans done, 2098 of 2861 boxes done (73%).
 | 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
 | 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
 | 50 | PLAN-preview-signer.md | 28/37 | 9 open |
-| 51 | PLAN-weekly-lessons.md | 6/8 | 2 open |
+| 51 | PLAN-weekly-lessons.md | 7/8 | 1 open |
 | 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
 | 53 | PLAN-tooling-code-reduction.md | 8/11 | 3 open |
 | 54 | PLAN-silent-failure-sweep.md | 9/10 | 1 open |
@@ -201,7 +201,7 @@ Promoted: 1 of 164 plans done, 2098 of 2861 boxes done (73%).
 | 138 | PLAN-stop-hook-retro-20261117.md | 8/9 | 1 open |
 | 139 | PLAN-stop-hook-retro-20261122.md | 2/3 | 1 open |
 | 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
-| 141 | PLAN-stop-hook-retro-20261202.md | 5/10 | 5 open |
+| 141 | PLAN-stop-hook-retro-20261202.md | 7/10 | 3 open |
 | 142 | PLAN-cluster-crosssite-transport.md | 6/7 | 1 open |
 | 143 | PLAN-csi-staging-redesign.md | 8/12 | 4 open |
 | 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 5/8 | 3 open |

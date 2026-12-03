@@ -676,7 +676,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261117.md` | ready | 226 | 1 | 8 | 28056 |
 | `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 119 | 1 | 2 | 14183 |
 | `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 214 | 1 | 5 | 19909 |
-| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 390 | 5 | 5 | 38327 |
+| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 392 | 3 | 7 | 38658 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 207 | 3 | 6 | 26150 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-disable.md` | approved | 89 | 2 | 6 | 15555 |
@@ -698,11 +698,11 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 47 | 1 | 4 | 6616 |
 | `agent/plans/PLAN-vmcheck-incremental.md` | approved | 24 | 1 | 2 | 3682 |
-| `agent/plans/PLAN-vscode-browser-exposure.md` | proposed | 71 | 4 | 6 | 13717 |
+| `agent/plans/PLAN-vscode-browser-exposure.md` | proposed | 72 | 4 | 6 | 14117 |
 | `agent/plans/PLAN-w7p4w-docker-cutover.md` | compacted | 62 | 0 | 12 | 4758 |
 | `agent/plans/PLAN-w7p5a-deploy-release-port.md` | compacted | 53 | 0 | 8 | 3914 |
 | `agent/plans/PLAN-website-routing-and-mail.md` | executing | 145 | 5 | 15 | 27643 |
-| `agent/plans/PLAN-weekly-lessons.md` | approved | 69 | 2 | 6 | 9255 |
+| `agent/plans/PLAN-weekly-lessons.md` | approved | 70 | 1 | 7 | 9455 |
 | `agent/plans/PLAN-windows-lane.md` | executing | 287 | 16 | 16 | 76724 |
 | `agent/plans/PLAN-wire-account-vitest-ci.md` | compacted | 39 | 0 | 0 | 3063 |
 | `agent/plans/PLAN-wl-report-liveness-oracle.md` | compacted | 52 | 0 | 7 | 3665 |
