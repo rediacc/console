@@ -44,7 +44,7 @@ El ejercicio diario en **/account/partner/drill** son cinco preguntas al día si
 
 ## Certificados
 
-La página **/account/partner/certificates** lista los certificados con número, titular, itinerario, fechas y estado. **Download PDF** guarda uno, y **Copy verification link** da un enlace que cualquiera puede abrir. Las fechas de renovación determinan las advertencias del panel.
+La página **/account/partner/certificates** lista los certificados con número, titular, itinerario, fechas y estado. **Download PDF** guarda uno, y **Copy verification link** da un enlace que cualquiera puede abrir. Las fechas de renovación determinan las advertencias que aparecen en el panel de control.
 
 La página pública **/account/verify** comprueba un número de certificado, y **/account/verify/:certificateNumber** abre el resultado directamente. No hace falta iniciar sesión. Muestra el titular, el itinerario, el programa, el estado y las fechas, o indica que no se encontró el número.
 
