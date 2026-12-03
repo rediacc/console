@@ -1,0 +1,77 @@
+{
+  "$comment": [
+    "The landing resolver table (agent/plans/PLAN-landing-all.md D1): which conflicted path in which repository is settled by which resolver when a lease commit is cherry-picked, rebased or landed with `./run.sh worktree land <id> --all`.",
+    "WHY. Every lease landing stopped on a journal, JSON or generated-output conflict, and a private script that filled the gap unioned any unmatched hunk, code included. This table is the one source: `land_resolvers.py attributes --write` renders its console rows into the marked `.gitattributes` block, setup registers each `merge.rediacc-<resolver>.driver`, and the lander calls the same functions, so a plain cherry-pick, rebase and `land --all` resolve one way.",
+    "READ BY .ci/rediacc_ci/dev/land_resolvers.py. Rules are ordered and the first match wins; `repo` is `.` for the console or a submodule path; each rule names `glob` (a tracked-path glob, `**` crossing directories) or `from` (an id in .ci/config/generated-artifacts.json, whose `outputs` are the globs). Byte-equal sides take one copy before any rule is read, and a path no rule matches stops.",
+    "RESOLVERS. `generated` takes HEAD's copy and the lander regenerates the artifact (a hand-edited generator is refused at load). `gen-docs-region` keeps HEAD's side of hunks inside `gen-docs` regions and the lander runs gen-docs. `json-3way` merges key by key and stops naming the JSON pointer on two different edits, a delete against a change, a list changed on both sides or unparsable input. `union` appends both sides' new lines, only for a declared append-only `.jsonl` ledger. `drizzle-journal` appends the pick's new journal entries and stops when a migration number is already taken. `land_resolvers.py check` refuses a glob matching no tracked file, an unknown registry id, a drifted `.gitattributes` block and a union glob matching code."
+  ],
+  "schema": 1,
+  "rules": [
+    {
+      "repo": ".",
+      "from": "cli-contract",
+      "resolver": "generated",
+      "why": "The CLI contract is generated from packages/cli; every lease touching a command regenerates the same data files."
+    },
+    {
+      "repo": ".",
+      "from": "skill-reference",
+      "resolver": "generated",
+      "why": "The rdc skill reference is generated from the Commander tree."
+    },
+    {
+      "repo": ".",
+      "from": "plan-renders",
+      "resolver": "generated",
+      "why": "QUEUE.md and INDEX.md are renders of the plan files."
+    },
+    {
+      "repo": ".",
+      "from": "gates-lock",
+      "resolver": "generated",
+      "why": "The gate lock is generated from the ci-runner manifest."
+    },
+    {
+      "repo": ".",
+      "from": "command-tree",
+      "resolver": "generated",
+      "why": "The command tree is exported from the CLI."
+    },
+    {
+      "repo": ".",
+      "from": "plan-boxes",
+      "resolver": "generated",
+      "why": "The plan-box table is regenerated from the plan files."
+    },
+    {
+      "repo": ".",
+      "from": "i18n-hashes",
+      "resolver": "generated",
+      "why": "The translation hash tables are regenerated from the English source."
+    },
+    {
+      "repo": ".",
+      "from": "doc-regions",
+      "resolver": "gen-docs-region",
+      "why": "Hunks inside gen-docs regions are rewritten by gen-docs; hand edits outside them must merge as text."
+    },
+    {
+      "repo": ".",
+      "glob": "packages/www/src/i18n/translations/.naturalized-hashes.json",
+      "resolver": "json-3way",
+      "why": "Naturalization records one key per (language, key); parallel locale writers touch disjoint keys of one file."
+    },
+    {
+      "repo": ".",
+      "glob": "agent/ledgers/*.jsonl",
+      "resolver": "union",
+      "why": "Append-only event ledgers: both sides only add lines."
+    },
+    {
+      "repo": "private/account",
+      "glob": "drizzle/meta/_journal.json",
+      "resolver": "drizzle-journal",
+      "why": "Parallel migrations each append one journal entry; idx and when must stay contiguous and increasing."
+    }
+  ]
+}
