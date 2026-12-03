@@ -93,6 +93,8 @@ import {
 import { findRegions, OPEN_RE, rewriteRegions } from '../lib/doc-regions.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
+/** The resolve hook the commit hook loads (scripts/lib/node-ts-resolve.mjs): a child run of this script under plain node needs it to read a shared source file whose imports spell `.js`. */
+const RESOLVE_FLAGS = ['--import', path.join(ROOT, 'scripts/lib/node-ts-resolve.mjs')];
 const SNAPSHOT = 'scripts/data/doc-registry-preport.json';
 
 /**
@@ -1449,7 +1451,12 @@ function selftest(): number {
   );
   const globbed = execFileSync(
     process.execPath,
-    [path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--could-affect', '.ci/config/env-manifes?.json'],
+    [
+      ...RESOLVE_FLAGS,
+      path.join(ROOT, 'scripts/gen/gen-docs.ts'),
+      '--could-affect',
+      '.ci/config/env-manifes?.json',
+    ],
     { cwd: ROOT }
   ).toString('utf-8');
   const globDoc = JSON.parse(globbed) as { affected: string[]; paths: number };
@@ -1462,6 +1469,7 @@ function selftest(): number {
     execFileSync(
       process.execPath,
       [
+        ...RESOLVE_FLAGS,
         path.join(ROOT, 'scripts/gen/gen-docs.ts'),
         '--could-affect',
         'packages/www/src/pages/[lang]/blog/[slug].astro',
@@ -1481,6 +1489,7 @@ function selftest(): number {
       execFileSync(
         process.execPath,
         [
+          ...RESOLVE_FLAGS,
           path.join(ROOT, 'scripts/gen/gen-docs.ts'),
           '--could-affect',
           'scripts/gen/.selftest-untracked-prob?.json',
@@ -1501,7 +1510,7 @@ function selftest(): number {
   try {
     const planted = spawnSync(
       process.execPath,
-      [path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--check'],
+      [...RESOLVE_FLAGS, path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--check'],
       {
         cwd: ROOT,
         encoding: 'utf-8',
@@ -1556,7 +1565,7 @@ function selftest(): number {
         docs.set(f, fs.readFileSync(path.join(ROOT, f)));
       const written = spawnSync(
         process.execPath,
-        [path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--write'],
+        [...RESOLVE_FLAGS, path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--write'],
         { cwd: ROOT, encoding: 'utf-8' }
       );
       const changed: string[] = [];
@@ -1579,7 +1588,12 @@ function selftest(): number {
   // The zero-hit branch: a glob matching nothing names itself on stderr, and with no other path the answer is refused (64), never an empty verdict.
   const zero = spawnSync(
     process.execPath,
-    [path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--could-affect', 'scripts/gen/no-such-fil?.json'],
+    [
+      ...RESOLVE_FLAGS,
+      path.join(ROOT, 'scripts/gen/gen-docs.ts'),
+      '--could-affect',
+      'scripts/gen/no-such-fil?.json',
+    ],
     { cwd: ROOT, encoding: 'utf-8' }
   );
   ck(

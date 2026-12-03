@@ -2564,8 +2564,11 @@ export const planLimitsProvider: Provider = {
     'CPUs per machine',
     'Monthly price per licence (USD)',
   ],
-  rows: () =>
-    Object.values(PLAN_LIMIT_TABLE).map((r) => ({
+  rows: (root: string) => {
+    // The table arrives by an ES import, which the selftest's file trace cannot see, so its declared sources are read here: the
+    // trace then holds exactly the inputs, and a source that went missing fails here instead of rendering from a stale import.
+    for (const rel of PLAN_LIMIT_SOURCES) fs.readFileSync(path.join(root, rel));
+    return Object.values(PLAN_LIMIT_TABLE).map((r) => ({
       key: r.code,
       cells: [
         planName(r.code),
@@ -2578,7 +2581,8 @@ export const planLimitsProvider: Provider = {
         orUnlimited(r.caps.maxCpusPerMachine),
         priceCell(r.pricing.monthlyPriceCents),
       ],
-    })),
+    }));
+  },
   inputs: filesInput(...PLAN_LIMIT_SOURCES),
 };
 
