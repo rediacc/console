@@ -144,3 +144,33 @@ describe('privacyVersionAt', () => {
     expect(declared).toContain(privacyVersionAt(new Date()));
   });
 });
+
+describe('the classification of the declared versions', () => {
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const days = (from: string, to: string) =>
+    (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
+  const shortNotice = (versions: readonly LegalDocumentVersion[]) =>
+    versions.slice(1).filter((x) => x.material && days(x.version, x.effective) < 30);
+
+  it('control: the notice rule finds a material version effective the day it is published', () => {
+    const versions = [v('2026-01-01', '2026-01-01', true), v('2026-02-01', '2026-02-01', true)];
+    expect(shortNotice(versions).map((x) => x.version)).toEqual(['2026-02-01']);
+  });
+
+  it('every material version after the first gives at least 30 days of notice', () => {
+    const short = Object.entries(LEGAL_DOCUMENTS).flatMap(([id, doc]) =>
+      shortNotice(doc?.versions ?? []).map((x) => `${id} ${x.version}`)
+    );
+    // Frozen: the 2026-11-11 Terms rewrite took effect at once, over the 2026-03-15 text archived after the fact.
+    expect(short).toEqual(['terms-of-service 2026-11-11']);
+  });
+
+  // A privacy version that adds processing is material (review 0ef54602.1 and .3): 2026-12-03 carries the 2026-12-02 additions to notice, and 2026-12-04 adds the partner sharing of pricing quotes.
+  it.each(['2026-12-03', '2026-12-04'])(
+    'the privacy policy %s, which adds processing, is material',
+    (version) => {
+      const found = documentVersions('privacy-policy').find((x) => x.version === version);
+      expect(found?.material).toBe(true);
+    }
+  );
+});

@@ -1060,7 +1060,8 @@
           "name": "Name",
           "company": "Company",
           "consentEmail": "Email me this quote",
-          "consentPartner": "Share this request with one certified partner serving my region. The partner is an independent controller and will contact me.",
+          "consentPartner": "Share this request with one certified partner serving my region, named with my quote. The partner receives my company name and email domain, as an independent controller.",
+          "consentContact": "Also share my name and email address with that partner, so it can contact me about this quote.",
           "submit": "Get a partner offer",
           "direct": "Buy direct at list",
           "download": "Download PDF quote",
@@ -1243,7 +1244,7 @@
       },
       "hero": {
         "title": "Our Privacy Commitment",
-        "effectiveDate": "Effective Date: January 2, 2027"
+        "effectiveDate": "Effective Date: January 3, 2027"
       },
       "toc": {
         "title": "Table of Contents"
@@ -1274,7 +1275,7 @@
               "title": "2.2 Account Data",
               "content": [
                 "When you create a Rediacc account to use our platform, we collect your name, email address, organization name, and billing information. Payment processing is handled by our third-party payment processor; we do not store full credit card numbers.",
-                "With the account we also store when it first signed in and, when the sign-up started from a link that carried them, the campaign source, medium and name of that link (its <code>utm_source</code>, <code>utm_medium</code> and <code>utm_campaign</code> parameters). We use them only as counts, to see how many sign-ups verify their email and start using the platform and which campaigns bring them; they are kept with the account and deleted with it."
+                "With the account we also store when it first signed in and, when the sign-up started from a link that carried them, the campaign source, medium and name of that link (its <code>utm_source</code>, <code>utm_medium</code> and <code>utm_campaign</code> parameters). We use them only to count, in aggregate, how many sign-ups verify their email and start using the platform and which campaigns bring them. They are stored as part of the account data and deleted with it, at the time section 5 gives for account data."
               ]
             },
             "analyticsData": {
@@ -1315,6 +1316,14 @@
               "content": [
                 "When an account redeems a campaign code, we keep with the redemption a keyed hash of the requesting IP address (the whole IPv4 address, or the /64 prefix of an IPv6 address), never the address itself, and use it only to limit how many redemptions of a campaign come from one network address. The hash is deleted 12 months after the campaign ends. The legal basis is our legitimate interest in preventing fraud (GDPR Article 6(1)(f))."
               ]
+            },
+            "pricingQuotes": {
+              "title": "2.9 Pricing Quotes and Partner Offers",
+              "content": [
+                "When you request a quote from our pricing calculator, we store the calculator inputs and the quote. Your email address, name, company and country are stored with it only when you tick a consent box: to email you the quote, or to share the request with a partner.",
+                "With the partner consent, we pass the request to one certified Rediacc partner serving your country, named to you with the quote, by opening a registered deal for that partner. The partner receives your company name and the domain of your email address. Only when you also tick the separate contact consent does the partner receive your name and email address, so it can contact you about the quote. The partner receives these details as an independent controller and handles them under its own privacy policy.",
+                "We keep a record of the contact consent: whether it was given, when, and the version and checksum of the consent wording shown. The legal basis for emailing the quote and for sharing your details with the partner is your consent (GDPR Article 6(1)(a)). You can withdraw it at any time by contacting us; a withdrawal does not undo sharing that already took place."
+              ]
             }
           }
         },
@@ -1329,6 +1338,7 @@
             "To send service-related communications (e.g., security updates, maintenance notices)",
             "To understand website usage patterns through aggregated, anonymous analytics",
             "To diagnose errors, improve product performance, and guide product development through anonymized usage telemetry (see our <a href=\"telemetry-policy\">Telemetry Policy</a>)",
+            "To prepare a pricing quote you request, email it to you and, with your consent, pass the request to a certified partner",
             "To comply with legal obligations and enforce our Terms of Service"
           ]
         },
@@ -1343,7 +1353,8 @@
             "<strong>Plausible Analytics</strong> for cookieless, anonymized website analytics (no personal data is shared)",
             "<strong>Telemetry processing</strong> for anonymized product usage data, which is sent to our own telemetry endpoint in the European Union for aggregation and analysis. The endpoint runs on virtual servers provided by Hostinger, which hosts the data for us as our processor, listed in our <a href=\"data-processing-agreement\">Data Processing Agreement</a>, and does not use it for its own purposes. We do not sell telemetry data or share it with anyone else (see our <a href=\"telemetry-policy\">Telemetry Policy</a>)",
             "<strong>Law enforcement</strong> if required by law, regulation, or valid legal process",
-            "<strong>The model provider you connect</strong>, at your direction, when you use an AI agent through remote MCP: tool output returned to the agent goes to that provider, which processes it under your own agreement with it. That provider is not our processor or subprocessor, because Rediacc neither selects it nor instructs it. Some connectors, such as the Claude API MCP connector, are not eligible for zero data retention"
+            "<strong>The model provider you connect</strong>, at your direction, when you use an AI agent through remote MCP: tool output returned to the agent goes to that provider, which processes it under your own agreement with it. That provider is not our processor or subprocessor, because Rediacc neither selects it nor instructs it. Some connectors, such as the Claude API MCP connector, are not eligible for zero data retention",
+            "<strong>A certified Rediacc partner</strong>, only when you ask for a partner offer on a pricing quote: the partner receives your company name and email domain, and your name and email address only with your separate contact consent (see section 2.9)"
           ]
         },
         "dataRetention": {
@@ -1354,7 +1365,8 @@
             "Plausible analytics data is aggregated and does not contain personal data, so data retention policies do not apply to it.",
             "Product telemetry data is retained as raw traces for up to 90 days for debugging purposes. Aggregated telemetry metrics are retained for up to 12 months and then deleted. For details, see our <a href=\"telemetry-policy\">Telemetry Policy</a>.",
             "Acceptance records of an account are kept for the life of the account plus three (3) years, which is the general limitation period for contractual claims under Estonian law. Acceptance records of a Free License are kept for three (3) years from acceptance. Both are then deleted automatically.",
-            "Keyed IP address hashes kept with campaign code redemptions are deleted 12 months after the campaign ends."
+            "Keyed IP address hashes kept with campaign code redemptions are deleted 12 months after the campaign ends.",
+            "Pricing quotes, with any contact details and the consent record stored with them, are deleted 180 days after the quote. A registered deal opened for a partner stays in our partner records as the record of that deal, and on request we delete the contact details in it."
           ]
         },
         "yourRights": {
@@ -1537,7 +1549,7 @@
                 "An <strong>\"Eligible Organization\"</strong> is an individual, a non-commercial project, an educational institution, an open-source project, or an organization that is not a government body and that, together with its affiliates, has fewer than fifty (50) staff (full-time equivalent, contractors included) and less than USD 500,000 of revenue plus outside funding raised in the last twelve (12) months.",
                 "Eligibility is self-attested in the account portal. Professional is activated as soon as the attestation is submitted and stays at no charge while the Customer remains an Eligible Organization. The attestation is renewed every twelve (12) months and is updated when the Customer stops being eligible. One free Professional Subscription is available per organization and its affiliates. When an attestation lapses or is revoked, the Account returns to Community, and running Repositories keep working.",
                 "Rediacc may audit the attestation of an organization at most once in any twelve (12) months, on fifteen (15) days' written notice, by asking for reasonable documents that support it. The organization may respond before Rediacc records a finding. This Section does not shift to the Customer any burden of proof that the law places on Rediacc.",
-                "If an audit shows that an organization was not an Eligible Organization, Rediacc may revoke the free Professional Subscription and invoice the Professional list price for the period in which the organization was not eligible, for no more than the twenty-four (24) months before the audit notice, plus interest at the statutory rate. Audits and back-billing apply to organizations only and never to a consumer."
+                "If an audit shows that an organization was not an Eligible Organization, Rediacc may revoke the free Professional Subscription and invoice the Professional list price for the period in which the organization was not eligible, for no more than the twenty-four (24) months before the audit notice, plus interest at the statutory rate. Audits and back-billing apply to organizations only and never to a consumer. An individual who holds the free Professional Subscription for purposes outside their trade, business or profession is a consumer, and these audits and back-billing never apply to that individual."
               ]
             }
           }

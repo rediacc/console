@@ -143,7 +143,8 @@ const captchaKey = ciMode ? '' : siteKey;
             <input type="text" name="company" autocomplete="organization" maxlength="256" />
           </label>
           <label class="pc-check"><input type="checkbox" name="emailQuote" /> <span>{t(`${ns}.quote.consentEmail`)}</span></label>
-          <label class="pc-check"><input type="checkbox" name="sharePartner" /> <span>{t(`${ns}.quote.consentPartner`)}</span></label>
+          <label class="pc-check"><input type="checkbox" name="sharePartner" data-pc-share-partner /> <span>{t(`${ns}.quote.consentPartner`)}</span></label>
+          <label class="pc-check"><input type="checkbox" name="shareContact" data-pc-share-contact disabled /> <span>{t(`${ns}.quote.consentContact`)}</span></label>
           <div class="pc-captcha" data-pc-captcha></div>
           <div class="pc-actions">
             <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.quote.submit`)}</button>
@@ -360,6 +361,14 @@ const captchaKey = ciMode ? '' : siteKey;
       document.head.appendChild(script);
     }
 
+    // The contact consent is given only with the partner consent, and never stays ticked without it.
+    const sharePartnerBox = root.querySelector<HTMLInputElement>('[data-pc-share-partner]')!;
+    const shareContactBox = root.querySelector<HTMLInputElement>('[data-pc-share-contact]')!;
+    sharePartnerBox.addEventListener('change', () => {
+      shareContactBox.disabled = !sharePartnerBox.checked;
+      if (!sharePartnerBox.checked) shareContactBox.checked = false;
+    });
+
     quoteForm.addEventListener('submit', async (event) => {
       event.preventDefault();
       if (captchaKey && !captchaToken) {
@@ -383,6 +392,7 @@ const captchaKey = ciMode ? '' : siteKey;
             consents: {
               emailQuote: data.get('emailQuote') === 'on',
               sharePartner: data.get('sharePartner') === 'on',
+              shareContact: data.get('sharePartner') === 'on' && data.get('shareContact') === 'on',
             },
             turnstileToken: captchaToken ?? undefined,
           }),
