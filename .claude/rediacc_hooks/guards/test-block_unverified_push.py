@@ -6,8 +6,10 @@ HERMETIC BY CONSTRUCTION. Every case runs against a scratch repo with its own CL
 The refusal arms need a receipt planted at a specific tree sha, which is why they live here rather than in test-hooks.sh: that suite's `check` helper drives a guard against the live tree with no env or cwd control.
 """
 
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import pathlib
@@ -92,6 +94,22 @@ def _guard_run(argv, **kw):
         CRASHED.append(line)
         print("  CRASH %s\n%s" % (line, err[-1200:]), flush=True)
     return proc
+
+
+def _verdict(case_rows, crashed):
+    """The run's failure count and verdict lines; an empty run aborts, because a green over zero cases judges nothing."""
+    if not case_rows:
+        _abort("zero cases were collected; a green here would judge nothing")
+    lines: list[str] = []
+    count = 0
+    for want, got, label in case_rows:
+        if want != got:
+            count += 1
+            lines.append(f"  FAIL [{want}] {label} (got {got})")
+    for line in crashed:
+        count += 1
+        lines.append(f"  FAIL [crash] {line}")
+    return count, lines
 
 
 # Inside RUN_TMP: the rmtree at the bottom runs only when the suite reaches it.
@@ -3923,18 +3941,59 @@ star_ruling_cases()
 
 parity_cases()
 
+
+def verdict_controls():
+    """Controls for the crash count, the crash summary line and the zero-cases abort (reviews c64fb608.1, 9a81fea9.1)."""
+
+    n, out = _verdict([(0, 0, "ok")], ["guard child crashed rc=1 (boom) on x"])
+    cases.append(
+        (
+            True,
+            n == 1 and out == ["  FAIL [crash] guard child crashed rc=1 (boom) on x"],
+            "VERDICT: a crashed child fails the run under a crash line",
+        )
+    )
+    n, out = _verdict([(0, 0, "ok")], [])
+    cases.append(
+        (True, n == 0 and out == [], "VERDICT CONTROL: no crash and no mismatch is a clean run")
+    )
+    sink = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(sink), contextlib.redirect_stderr(io.StringIO()):
+            _verdict([], [])
+        aborted = False
+    except SystemExit as exc:
+        aborted = exc.code == 1 and ABORTED in sink.getvalue()
+    cases.append((True, aborted, "VERDICT: zero cases abort the run with the ABORTED line"))
+    before = len(CRASHED)
+    sink = io.StringIO()
+    with contextlib.redirect_stdout(sink):
+        _guard_run(
+            [sys.executable, "-c", "raise ValueError('marker-exc')"], capture_output=True, text=True
+        )
+    mine = CRASHED[before:]
+    del CRASHED[before:]
+    cases.append(
+        (
+            True,
+            len(mine) == 1
+            and "ValueError: marker-exc" in mine[0]
+            and "rc=1" in mine[0]
+            and "CRASH " in sink.getvalue(),
+            "CRASH: a guard child's summary names the exception line and is counted",
+        )
+    )
+    _guard_run([sys.executable, "-c", "raise SystemExit(2)"], capture_output=True, text=True)
+    cases.append((True, len(CRASHED) == before, "CRASH CONTROL: exit 2 is a block, never a crash"))
+
+
+verdict_controls()
+
 shutil.rmtree(d, ignore_errors=True)
 
-if not cases:
-    _abort("zero cases were collected; a green here would judge nothing")
-bad = 0
-for want, got, label in cases:
-    if want != got:
-        bad += 1
-        print(f"  FAIL [{want}] {label} (got {got})")
-for line in CRASHED:
-    bad += 1
-    print(f"  FAIL [crash] {line}")
+bad, verdict_lines = _verdict(cases, CRASHED)
+for line in verdict_lines:
+    print(line)
 print(
     f"FAILURES: {bad}  ({len(cases)} case(s), {sum(1 for w, _, _ in cases if w == 2)} block / "
     f"{sum(1 for w, _, _ in cases if w == 0)} allow / "
