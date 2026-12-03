@@ -26,7 +26,7 @@ import { createHash } from 'node:crypto';
  *                                [--lane <lane> --shard i/N]
  *                                [--narrow [--print] [--paths <p...> | --whole-tree]]
  *
- * `--narrow` selects from the last receipt's non-carried fails, their learned clusters, and the gates the CHANGE SET touches. The change set is the staged paths plus the commits since the receipt's head; other dirty or untracked files in a shared tree are ignored. `--paths <p...>` names the set instead, and `--whole-tree` judges every path that differs from the receipt's head in the working tree.
+ * `--narrow` selects from the last receipt's non-carried fails, their learned clusters, and the gates the CHANGE SET touches. The change set is the staged paths plus the commits since the receipt's head; other dirty or untracked files in a shared tree are ignored (in a lease they count, being the writer's own). `--paths <p...>` names the set instead, and `--whole-tree` judges every path that differs from the receipt's head in the working tree.
  *
  * `--lane <lane> --shard i/N` (PLAN-ci-time-budget T2.10) replays one committed CI leg of
  * a sharded lane locally, from `.ci/config/shards/<lane>.json`. Today this only resolves
@@ -2904,6 +2904,23 @@ async function selftest(): Promise<number> {
       whole?.paths.includes('.claude/other-session.py') === true &&
         whole.paths.includes('.claude/untracked-peer.py'),
       '--whole-tree must still see every dirty and untracked path'
+    );
+    // N-24: in a lease the dirty and untracked paths are the writer's own, so they are selected; without the flag the same dirty edit selects nothing.
+    const lease = narrowChangeSet({}, 'HEAD0', fakeGit([]), true);
+    require_(
+      lease?.paths.includes('.claude/other-session.py') === true &&
+        lease.paths.includes('.claude/untracked-peer.py'),
+      'N-24: a dirty lease must select its uncommitted and untracked paths'
+    );
+    require_(
+      narrowChangeSet({}, 'HEAD0', (a) =>
+        a.join(' ') === 'diff --cached --name-only' || a.join(' ') === 'diff --name-only HEAD0 HEAD'
+          ? ''
+          : a.join(' ') === 'diff --name-only HEAD0'
+            ? 'scripts/x.ts'
+            : undefined
+      )?.paths.length === 0,
+      'CONTROL: outside a lease the same dirty edit is not selected (staged only), so the lease case above is the flag at work'
     );
     const explicit = narrowChangeSet({ narrowPaths: ['x/y.ts'] }, 'HEAD0', fakeGit([]));
     require_(
@@ -7168,19 +7185,21 @@ const NARROW_FAIL_OPEN = false;
 function narrowChangeSet(
   opts: Pick<Options, 'narrowPaths' | 'narrowWholeTree'>,
   head: string,
-  git: (args: readonly string[]) => string | undefined
+  git: (args: readonly string[]) => string | undefined,
+  inLease = false
 ): { paths: string[]; source: string } | undefined {
   const lines = (raw: string | undefined): string[] | undefined =>
     raw === undefined ? undefined : raw.split('\n').filter(Boolean);
   if (opts.narrowPaths !== undefined)
     return { paths: [...new Set(opts.narrowPaths)], source: '--paths' };
-  if (opts.narrowWholeTree === true) {
+  // A lease is one writer's own tree (finding N-24): its uncommitted and untracked edits ARE the change in hand, and the staged-only default saw none of them, so a dirty lease selected zero gates.
+  if (opts.narrowWholeTree === true || inLease) {
     const named = lines(git(['diff', '--name-only', head]));
     if (named === undefined) return undefined;
     const untracked = lines(git(['ls-files', '--others', '--exclude-standard'])) ?? [];
     return {
       paths: [...new Set([...named, ...untracked])],
-      source: `whole working tree since ${head.slice(0, 9)}`,
+      source: `${inLease && opts.narrowWholeTree !== true ? 'lease working tree' : 'whole working tree'} since ${head.slice(0, 9)}`,
     };
   }
   const staged = lines(git(['diff', '--cached', '--name-only']));
@@ -7396,7 +7415,7 @@ function narrowPlan(
   let T: string[] = [];
   let changeSource = '';
   if (head !== '') {
-    const picked = narrowChangeSet(opts, head, gitTry);
+    const picked = narrowChangeSet(opts, head, gitTry, leaseMain !== undefined);
     if (picked !== undefined) {
       changeSource = picked.source;
       changed = expandGitlinks(picked.paths, (t) => process.stderr.write(t));
