@@ -1,60 +1,55 @@
 ---
 title: "DSGVO-Konformität"
-description: "Wie die Self-Hosted-Architektur von Rediacc den DSGVO-Anforderungen für Datenschutz und Privatsphäre entspricht."
+description: "Wie die selbst gehostete Architektur von Rediacc den Anforderungen der DSGVO an Datenschutz und Privatsphäre entspricht."
 category: "Legal"
 tags:
   - compliance
 subcategory: regulations
 order: 1
 language: de
-sourceHash: "a5a25eb29510be7b"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "cc72407f01ae06dd"
+sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
 ---
 
-Die Datenschutz-Grundverordnung (DSGVO) ist das Datenschutzgesetz der Europäischen Union, in Kraft seit Mai 2018. Sie regelt, wie Organisationen personenbezogene Daten von Personen in der EU erheben, verarbeiten und speichern.
+Die Datenschutz-Grundverordnung (DSGVO) regelt, wie personenbezogene Daten von Personen in der EU erhoben, verarbeitet und gespeichert werden. Volltext: [Verordnung (EU) 2016/679](https://gdpr-info.eu/).
 
-Volltext: [Verordnung (EU) 2016/679](https://gdpr-info.eu/)
+Rediacc ist selbst gehostet, daher bleiben Repository-Daten auf den Maschinen des Kunden, und der Kunde entscheidet, was sie enthalten. Diese Seite ordnet die einschlägigen Artikel dem Produktverhalten zu. Die rechtliche Verantwortung bleibt beim Verantwortlichen.
 
-## Artikelzuordnung
-
-Die folgende Tabelle ordnet spezifische DSGVO-Artikel den technischen Fähigkeiten von Rediacc zu.
+## Zuordnung der Artikel
 
 | Artikel | Anforderung | Rediacc-Fähigkeit |
-|---------|-------------|-------------------|
-| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), Grundsätze | Datenminimierung, Integrität, Vertraulichkeit | CoW-Klone (`cp --reflink=always`) duplizieren Daten auf derselben Maschine ohne Netzwerktransfer. LUKS2 AES-256 verschlüsselt alle Daten im Ruhezustand. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), Recht auf Löschung | Personenbezogene Daten auf Anfrage löschen | `rdc repo delete` löscht das LUKS-Volume kryptographisch. Das Löschen eines Forks entfernt die geklonte Kopie vollständig. |
-| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), Datenschutz durch Technikgestaltung | Datenschutz durch Voreinstellung | Verschlüsselung ist obligatorisch, nicht optional. Jedes Repository erhält einen isolierten Docker Daemon und ein eigenes Netzwerk. Keine Datenfreigabe zwischen Repositories. Der Config Store verwendet Zero-Knowledge-Verschlüsselung: Configs werden clientseitig mit AES-256-GCM vor dem Upload verschlüsselt, sodass der Server keine Klartextdaten lesen kann. |
-| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), Auftragsverarbeiter | Pflichten bei Drittanbieter-Datenverarbeitung | Self-Hosted: Rediacc läuft auf Ihrer Infrastruktur. Keine Daten verlassen Ihre Maschine während Fork-, Klon- oder Backup-Operationen. Keine SaaS-Komponente verarbeitet personenbezogene Daten. |
-| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), Verarbeitungsverzeichnis | Verzeichnis von Verarbeitungstätigkeiten führen | Audit-Logging verfolgt über 40 Ereignistypen auf Kontoebene: Authentifizierung, API-Tokens, Config-Store-Operationen und Lizenzierung. Export über das Admin-Dashboard oder die Portal-Aktivitätsseite (JSON-Export verfügbar). |
-| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), Sicherheit der Verarbeitung | Angemessene technische Maßnahmen | LUKS2 AES-256-Verschlüsselung im Ruhezustand, Netzwerkisolation via iptables und separate Docker Daemons, Loopback-IP-Subnetze (/26) pro Repository. Der Config Store verwendet dreischichtige Verschlüsselung: zeitlich begrenzte SDK-Schlüssel, Split-Key-CEK-Ableitung (Passkey + Server-Geheimnis) und Organisations-Passphrase-Verschlüsselung. |
-| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), Meldung von Datenschutzverletzungen | 72-Stunden-Meldung an die Aufsichtsbehörde | Der gestufte Vorfallbericht enthält eine Feldzuordnung von jedem Berichtsfeld zur Inhaltsliste von Art. 33(3), und die Vorfalluhren zeigen die ab Kenntnisnahme gezählten 72 Stunden. Netzwerk-Flow-Records (bei aktivierter Aufzeichnung, kostenpflichtige Pläne) und das Audit-Log liefern Nachweise dazu, was geschehen ist; Flow-Records zeigen Volumen und Ziel, nicht Inhalt. Ob eine Verletzung meldepflichtig ist und was eingereicht wird, bleibt Beurteilung des Verantwortlichen. Die Self-Hosted-Architektur begrenzt den Wirkungsradius auf einzelne Repositories. |
+|---------|-------------|--------------------|
+| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), Grundsätze | Datenminimierung, Integrität, Vertraulichkeit | Forks entstehen auf derselben Maschine ohne Netzwerkübertragung. Repositories sind im Ruhezustand mit LUKS2 verschlüsselt. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), Löschung | Personenbezogene Daten auf Anfrage löschen | `rdc repo delete` entfernt ein Repository und seine Daten von der Maschine. Zu Backups siehe Löschung unten. |
+| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), Datenschutz durch Technikgestaltung | Datenschutzfreundliche Voreinstellungen | Die Verschlüsselung ist immer an. Repositories sind voneinander isoliert. Der Config-Store wird auf dem Client verschlüsselt. |
+| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), Auftragsverarbeiter | Verarbeitung durch Dritte | Repository-Daten werden nicht an Rediacc gesendet. Fork-, Klon- und Backup-Vorgänge laufen auf den Maschinen des Kunden und den gewählten Zielen. |
+| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), Verzeichnis | Verarbeitungsverzeichnis | Das Audit-Log deckt Authentifizierung, API-Token, Config-Store-Vorgänge, Lizenzierung und Maschinenvorgänge ab, mit JSON-Export von der Aktivitätsseite des Portals. |
+| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), Sicherheit | Angemessene technische Maßnahmen | Verschlüsselung im Ruhezustand, Isolation pro Repository, Maschinenzugriff nur per SSH, API-Token mit Scope und optionale Zwei-Faktor-Authentifizierung. |
+| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), Meldung von Verletzungen | Meldung binnen 72 Stunden | Vorfall-Uhren zählen 72 Stunden ab Kenntnis, und gestufte Berichte ordnen ihre Felder Art. 33 Abs. 3 zu. |
 
-## Datenresidenz
+## Löschung
 
-CoW-Klone verlassen niemals die Quellmaschine. Der Befehl `rdc repo fork` erstellt eine Kopie auf Dateisystemebene mittels Reflinks. Es werden keine Daten über das Netzwerk übertragen.
+`rdc repo delete` entfernt das Repository-Volume auf der Maschine. Zwei Dinge überdauern es, wenn man sich nicht darum kümmert:
 
-Für maschinenübergreifende Operationen überträgt `rdc repo push/pull` Daten über SSH. Das Backup-Ziel empfängt LUKS-verschlüsselte Volumes, die ohne die Anmeldedaten des Operators nicht gelesen werden können.
+- **Cloud-Backups** laufen nach ihrem eigenen Zeitplan ab. Mit `--purge-backups` löschen Sie sie sofort.
+- **Archivierte Config-Einträge.** Der Config-Eintrag eines gelöschten Forks bleibt wiederherstellbar, bis er mit `rdc repo admin archive purge` endgültig entfernt wird.
 
-## Umgebungskloning und Datenmaskierung
+Kopien auf anderen Maschinen, Backups an anderen Zielen und Exporte muss weiterhin der Kunde entfernen.
 
-Beim Klonen von Produktionsumgebungen für Entwicklung oder Tests führt der Rediaccfile-Lebenszyklus-Hook `up()` Bereinigungsskripte nach dem Erstellen eines Forks aus: PII aus Datenbanken entfernen, echte E-Mail-Adressen durch Testadressen ersetzen, API-Tokens und Sitzungsdaten entfernen, Logdateien anonymisieren. Die Entwicklungsumgebung erhält die Produktionsstruktur ohne Produktionsidentitäten und erfüllt damit den Grundsatz der Datenminimierung ([Art. 5(1)(c)](https://gdpr-info.eu/art-5-gdpr/)).
+## Meldung von Verletzungen
 
-## Zero-Knowledge-Config-Store
+Bei kostenpflichtigen Plänen zeichnet die Reaktion auf Vorfälle Netzwerk-Flow-Daten für gewählte Repositories auf, liefert eine Untersuchungs-Zeitleiste und startet die Uhren für 24 Stunden, 72 Stunden und einen Monat, wenn ein Vorfall erklärt wird. Flow-Datensätze zeigen Volumen und Ziel, nicht den Inhalt. Ob eine Verletzung meldepflichtig ist und was eingereicht wird, bleibt die Einschätzung des Verantwortlichen. Siehe [Vorfallberichte](/de/docs/incident-reports).
 
-Der optionale Config Store ermöglicht die Synchronisation von CLI-Konfigurationen über Geräte hinweg. Er ist so konzipiert, dass der Server keinerlei Kenntnis der Config-Inhalte hat:
+## Kopien außerhalb der Produktion
 
-- **Clientseitige Verschlüsselung**: Configs werden vor dem Upload mit AES-256-GCM verschlüsselt, und zwar unter einem Organisationsschlüssel (CEK), den der Server nie besitzt.
-- **Server sieht nur opake Blobs**: SSH-Schlüssel, Anmeldedaten, IP-Adressen, Netzwerktopologie. Nichts davon ist für den Server sichtbar. Nur Metadaten (Config-IDs, Versionen, Zeitstempel) werden im Klartext gespeichert.
-- **Mitgliederzugang via X25519**: Jedes Mitglied hat ein persönliches X25519-Schlüsselpaar, das mit den eigenen Passkeys oder dem Wiederherstellungscode geöffnet wird. Der CEK wird für den öffentlichen Schlüssel jedes Mitglieds versiegelt und vom Server weitergeleitet, der ihn nie im Klartext sieht.
-- **Sofortiger Widerruf**: Das Entfernen eines Mitglieds löscht dessen Schlüssel und widerruft dessen Tokens. Ein Schlüsselwechsel versiegelt den neuen CEK nur für die verbleibenden Mitglieder.
-- **Rotierende Tokens**: Die CLI-Authentifizierung verwendet rotierende Einmal-Tokens (3-Request-Toleranzfenster), IP-gebunden bei erster Nutzung, mit 7 Tagen Gültigkeit.
+Ein Fork der Produktion trägt Produktionsdaten. Der Rediaccfile-Hook `up()` kann nach einem Fork Bereinigungsskripte ausführen, etwa um personenbezogene Daten aus Datenbanken und Token aus Sitzungen zu entfernen, sodass Entwicklungskopien die Struktur ohne Identitäten enthalten. Rediacc führt solche Skripte nicht automatisch aus, sie sind Sache des Kunden.
 
-Selbst eine vollständige Kompromittierung des Servers kann Config-Inhalte nicht offenlegen. Der Server hat niemals den Schlüssel.
+## Verantwortlicher und Auftragsverarbeiter
 
-Weitere Details finden Sie unter [Config Storage](/de/docs/config-storage).
+Bei Repository-Daten ist der Kunde Verantwortlicher und Auftragsverarbeiter zugleich. Rediacc betreibt den Account-Dienst, der Kontodaten wie E-Mail-Adressen von Mitgliedern, Lizenzdatensätze und Audit-Ereignisse verarbeitet und Chiffretext des Config-Stores hält, den er nicht entschlüsseln kann. Die Wahl der Region ist dauerhaft: siehe [Datenregionen](/de/docs/data-regions).
 
-## Datenverantwortlicher und Auftragsverarbeiter
+## Verwandte Themen
 
-Da Rediacc eine Self-Hosted-Software ist, ist Ihre Organisation sowohl Datenverantwortlicher als auch Auftragsverarbeiter. Rediacc (das Unternehmen) hat keinen Zugriff auf Ihre Daten, verarbeitet oder speichert sie nicht. Für das Self-Hosted-Produkt ist kein Auftragsverarbeitungsvertrag mit Rediacc erforderlich, da keine personenbezogenen Daten an Rediacc's Infrastruktur fließen.
-
-Der Config Store ist die einzige Komponente, die Rediacc's Server berührt (zur Synchronisation), aber sein Zero-Knowledge-Design bedeutet, dass der Server nur verschlüsselte Blobs speichert, die er nicht entschlüsseln kann.
+- [Compliance-Übersicht](/de/docs/legal-overview)
+- [Datensouveränität](/de/docs/legal-data-sovereignty)
+- [Config Storage](/de/docs/config-storage)
