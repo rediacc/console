@@ -1,6 +1,6 @@
 ---
 title: "Väljalaskekanalid"
-description: "Kuidas Edge ja Stable erinevad ning millist kanalit kasutada."
+description: "Kuidas Edge ja Stable erinevad ning millist kanalit käitada."
 category: "Concepts"
 tags:
   - cli
@@ -8,80 +8,53 @@ tags:
 subcategory: platform
 order: 2
 language: et
-sourceHash: "1f34b526fc38ad13"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "7ab1a52cd5b96acd"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
-Rediacc toimetab CLI uuendused kahe kanali kaudu: **Stable** ja **Edge**. Mõlemad ühenduvad sama tootega, seega on konto, plaan ja piirangud mõlemal kanalil samad. Kanalid erinevad ainult selle poolest, kui kiiresti väljalase sinuni jõuab.
+Rediacc tarnib CLI uuendusi kahe kanali kaudu, **Stable** ja **Edge**. Mõlemad ühenduvad sama tootega, seega on konto, selle plaan ja piirangud mõlemal identsed. Kanalid erinevad ainult selles, kui ruttu väljalase paigalduseni jõuab.
 
-## Stable kanal
-
-Stable on vaikimisi. Väljalase jõuab sellele alles pärast seda, kui on 7 päeva Edge'il istunud ilma teatatud probleemideta.
-
-- Soovitatav, kui eelistad konservatiivset uuendussagedust
-- Juurutatakse pärast 7 päeva testimist Edge'il
-- Kriitilised paigad saab otse lükata, kui vajalik
-
-## Edge kanal
-
-Edge saab iga muudatuse kohe pärast seda, kui see ühineb põhaharuga. See on tarkvara viimane versioon, pidevalt juurutatav.
-
-- Avaldatakse iga põhiharuga ühendamise järel
-- Samad kontod, plaanid ja piirangud mis Stable'il
-- Sobib uute funktsioonide varakult proovimiseks
-
-## Üks toode, kaks kanalit
-
-Sinu konto asub sinu andmeregioonis aadressil `eu.rediacc.cloud`, `us.rediacc.cloud` või `asia.rediacc.cloud`, olenemata kanalist. Kanali vahetamine ei mõjuta kontot, andmeid ega tellimust. Regioonide kohta vaata lehte [Andmeregioonid](/et/docs/data-regions).
-
-## Võrdlus
+## Kanalite võrdlus
 
 | | Stable | Edge |
 |---|---|---|
-| **Juurutamise sagedus** | Pärast 7-päevast leotust | Iga ühendamine põhiharuga |
-| **Stabiilsus** | Testitud 7 päeva | Tootmine, pidevalt juurutatav |
-| **Plaanid ja piirangud** | Samad | Samad |
-| **Konto ja andmed** | Ühised | Ühised |
-| **Sobib** | Tootmiseks, tasulistele töökoormustele | Varajaseks ligipääsuks, hindamiseks |
+| **Juurutuse takt** | Pärast 7-päevast läbimist Edge'is | Iga liitmine harusse main |
+| **Sobib** | Tootmisele ja tasulistele töökoormustele | Varajaseks ligipääsuks ja hindamiseks |
+| **Kompromiss** | Uusimad funktsioonid saabuvad kuni 7 päeva hiljem | Uuem, vähem testitud kood |
+| **Plaanid, piirangud, konto ja andmed** | Samad | Samad |
 
-## Kuidas edendamine toimib
+Edge on vaikimisi: paigaldusskriptid ja `rdc update` kasutavad seda, kui kanalit pole valitud ega konfiguratsiooni salvestatud. Tootmine ja tasulised töökoormused valivad Stable'i. Kriitilisi kiirparandusi saab Stable'ile välja anda ootamata läbimist.
 
-1. Iga ühinemine põhiharuga juurutatakse Edge'ile kohe.
-2. Pärast 7 päeva ilma probleemideta edendatakse Edge automaatselt Stable'iks.
-3. Kriitilised paigad saab lükata mõlemale kanalile samaaegselt.
+## Kuidas edendamine töötab
 
-See tähendab, et Stable on alati kõige rohkem 7 päeva Edge'ist maas. Leotusperiood tabab regressioone enne, kui need levivad Edge'ist Stable'ile.
+1. Iga liitmine harusse main antakse kohe välja Edge'ile.
+2. Pärast 7 päeva Edge'is edendatakse väljalase Stable'ile.
+3. Kriitiline kiirparandus võib minna korraga mõlemale kanalile.
 
-## Millist kanalit valida?
+Stable jääb seega Edge'ist maksimaalselt 7 päeva maha ja läbimine püüab regressioonid enne, kui need selleni jõuavad.
 
-**Vali Stable, kui:**
-- Eelistad konservatiivset uuendussagedust 7-päevase leotusaknaga
-- Eelistad maksimaalset töökindlust uusimate funktsioonide ees
+## Üks toode, kaks kanalit
 
-**Vali Edge, kui:**
-- Soovid proovida uusi funktsioone varakult
-- Hindad platvormi
-- Oled mugav uuema, vähem testitud koodiga
+Konto asub oma andmeregioonis (`eu.rediacc.cloud`, `us.rediacc.cloud` või `asia.rediacc.cloud`), olenemata sellest, milline kanal töötab. Kanalite vahetamine ei puuduta kunagi kontot, selle andmeid ega tellimust. Vaata [Andmeregioonid](/et/docs/data-regions).
 
-## Paigaldamine
+## Kanali vahetamine
 
-Mõlemalt kanalilt paigaldamiseks mõeldud käskude kohta, sealhulgas paketihaldurite konfigureerimine ja Dockeri sildid, vt [Paigaldamine](/et/docs/installation).
-
-## CLI kanali haldamine
-
-CLI kasutab paigaldamisel seadistatud kanalit. Kanali vahetamiseks:
+CLI kasutab paigaldamisel valitud kanalit. Paigaldusekäsud, paketihalduri seadistus ja Dockeri sildid kanali kohta on lehel [Installimine](/et/docs/installation). Paigaldatud CLI vahetamiseks:
 
 ```bash
-rdc update --channel edge      # Lülitu Edge'ile
-rdc update --channel stable    # Lülitu Stable'ile
+rdc update --channel edge
+rdc update --channel stable
 ```
 
 ## Versioonipoliitika
 
-Leht Version Policy aadressil **/account/admin/version-policy** on mõeldud paigalduse juuradministraatorile. See määrab vanimad kliendiversioonid, mida teenus aktsepteerib, nii et paigaldus saab väljalaske kasutuselt kõrvaldada ilma iga installatsiooni uuendamist ootamata. Igal kliendituubil (CLI, töölaud ja veeb) on oma rida.
+Juurutuse juuradministraator seab vanimad kliendiversioonid, mida teenus aktsepteerib, aadressil **/account/admin/version-policy**, nii et väljalaske saab kõrvaldada ootamata, kuni iga paigaldus uueneb. Igal kliendi tüübil (CLI, töölaud ja veeb) on oma rida.
 
-Peamised toimingud:
+1. **Add policy** loob rea kliendi tüübile, millel seda pole.
+2. **Edit** seab **Min Version**, millest madalama kliendi teenus tagasi lükkab, ja **Warn Version**, millest madalamal kliendile öeldakse uuendada.
+3. **Save** salvestab muudatuse koos ajaga ja administraatoriga, kes selle tegi.
 
-- **Add policy** loob rea kliendituübile, millel seda veel ei ole.
-- **Edit** määrab väärtuse **Min Version**, millest vanema kliendi teenus tagasi lükkab, ja väärtuse **Warn Version**, millest vanemale kliendile antakse teada uuendada.
-- **Save** salvestab muudatuse koos ajaga ja administraatoriga, kes selle tegi.
+## Seotud
+
+- [Installimine](/et/docs/installation)
+- [Andmeregioonid](/et/docs/data-regions)
