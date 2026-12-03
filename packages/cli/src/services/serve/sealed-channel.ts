@@ -206,13 +206,14 @@ function carriesFrame(c: Context): boolean {
   );
 }
 
+/** The relay-authored routes widened to a string list, so a request path can be matched against them. */
+const RELAY_AUTHORED_PATHS: readonly string[] = AI_RELAY_AUTHORED_ROUTES;
+
 /**
  * A clear request the account relay authors itself on a sealed session (shared ai/sealed-relay.ts
  * `AI_RELAY_AUTHORED_ROUTES`: the panel's list, an allowance revoke, a context note draft): served
  * in clear only on the account's own attested leg, never a member's token.
  */
-const RELAY_AUTHORED_PATHS: readonly string[] = AI_RELAY_AUTHORED_ROUTES;
-
 function relayAuthored(c: Context, principal: SessionPrincipal): boolean {
   return (
     principal.attested === true &&

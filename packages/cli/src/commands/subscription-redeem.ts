@@ -191,7 +191,7 @@ export async function executeSubscriptionRedeem(
     { noAuth: true }
   );
   const format = getOutputFormat();
-  // The terms are shown for a table, and for any other format when a prompt follows: a confirmation asked over no terms confirms nothing.
+  // The terms are shown for a table, and for any other format unless --yes skips the confirmation: the prompt, or the refusal that asks for --yes, never comes over unseen terms.
   if (format === 'table' || !options.yes) printTerms(preview);
   assertActive(preview);
   if (!(await termsAccepted(preview, options))) return;
