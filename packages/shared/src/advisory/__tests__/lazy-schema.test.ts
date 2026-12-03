@@ -74,4 +74,17 @@ describe('lazySchema', () => {
     expect(schema.pinned).toBe(1);
     expect(Object.getOwnPropertyDescriptor(schema, 'pinned')?.configurable).toBe(false);
   });
+
+  it('refreshes the mirrored copy when a non-configurable key is redefined', () => {
+    const schema = lazySchema(eagerRow) as unknown as Record<string, unknown>;
+    Object.defineProperty(schema, 'pinned', { value: 1, configurable: false, writable: true });
+    expect(Object.getOwnPropertyDescriptor(schema, 'pinned')?.writable).toBe(true);
+    // Narrowing a writable key to read-only is legal; the shell copy must follow it.
+    expect(() =>
+      Object.defineProperty(schema, 'pinned', { value: 2, configurable: false, writable: false })
+    ).not.toThrow();
+    const desc = Object.getOwnPropertyDescriptor(schema, 'pinned');
+    expect(desc?.value).toBe(2);
+    expect(desc?.writable).toBe(false);
+  });
 });

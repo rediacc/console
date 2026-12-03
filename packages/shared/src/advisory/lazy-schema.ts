@@ -15,6 +15,11 @@ export function lazySchema<T extends object>(build: () => T): T {
   // The stand-in's own target stays empty; a non-configurable property of the built schema is mirrored onto it when reflected,
   // which the Proxy invariants require.
   const shell = {} as T;
+  // Keep the shell's copy of a non-configurable property equal to the built schema's, including after a redefinition that narrows it
+  // (writable true to false), or the next descriptor read violates the invariant.
+  const mirror = (key: PropertyKey, desc: PropertyDescriptor | undefined): void => {
+    if (desc && !desc.configurable) Object.defineProperty(shell, key, desc);
+  };
   return new Proxy(shell, {
     get(_shell, key) {
       const target = real();
@@ -31,19 +36,14 @@ export function lazySchema<T extends object>(build: () => T): T {
     ownKeys: (_shell) => Reflect.ownKeys(real()),
     getOwnPropertyDescriptor(_shell, key) {
       const desc = Reflect.getOwnPropertyDescriptor(real(), key);
-      if (desc && !desc.configurable && !Reflect.getOwnPropertyDescriptor(shell, key)) {
-        Object.defineProperty(shell, key, desc);
-      }
+      mirror(key, desc);
       return desc;
     },
     defineProperty(_shell, key, desc) {
       const target = real();
       if (!Reflect.defineProperty(target, key, desc)) return false;
       // A non-configurable definition must exist on the Proxy target too, or the invariant check throws a TypeError.
-      const actual = Reflect.getOwnPropertyDescriptor(target, key);
-      if (actual && !actual.configurable && !Reflect.getOwnPropertyDescriptor(shell, key)) {
-        Object.defineProperty(shell, key, actual);
-      }
+      mirror(key, Reflect.getOwnPropertyDescriptor(target, key));
       return true;
     },
     deleteProperty: (_shell, key) => Reflect.deleteProperty(real(), key),
