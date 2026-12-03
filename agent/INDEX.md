@@ -582,7 +582,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
 | `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 60 | 4 | 4 | 12006 |
-| `agent/plans/PLAN-landing-all.md` | approved | 157 | 6 | 9 | 29363 |
+| `agent/plans/PLAN-landing-all.md` | approved | 160 | 3 | 12 | 29862 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 81 | 2 | 8 | 12771 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
