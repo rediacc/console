@@ -235,7 +235,9 @@ def exemption_lines(exemptions: list[dict], used: list[dict], stale: list[dict])
             state = "INVALID"
         subject = row.get("subject") if isinstance(row, dict) else None
         reason = row.get("reason") if isinstance(row, dict) else None
-        lines.append("  %s %s -- %s" % (state, subject or "exemption %d" % (i + 1), reason))
+        lines.append(
+            "  %s %s -- %s" % (state, subject or "exemption %d" % (i + 1), reason or "(no reason)")
+        )
     return lines
 
 
@@ -393,6 +395,11 @@ def selftest() -> bool:
             "  STALE verify-stable -- %s" % reason,
             "  INVALID nope -- %s" % reason,
         ],
+    )
+    control(
+        "an exemption without a reason prints (no reason), never None",
+        exemption_lines([{"subject": "verify-edge"}], [], [])
+        == ["  INVALID verify-edge -- (no reason)"],
     )
     control(
         "the smoke route reader sees a route behind the middleware",
