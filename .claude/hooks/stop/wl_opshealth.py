@@ -47,6 +47,8 @@ _REFRESH_ARGV = ("-m", "rediacc_ci.ops.ops_health", "refresh", "--lock-held")
 REFRESHER_REL = ".ci/rediacc_ci/ops/ops_health.py"
 _ROW_LINES = 14
 CLAIMED, TRACKED_HERE, PEER = "claimed", "tracked-here", "peer"
+# Cache checks a red of which is reported under their own effort key, so `ops-health-red` never repeats them: `ci-presence` is wl_cipresence's (agent/plans/PLAN-preprod-simulation.md M2).
+OWN_KEY_CHECKS = frozenset({"ci-presence"})
 
 
 def cache_dir(root):
@@ -338,6 +340,8 @@ def red_rows(doc):
     for name, entry in sorted((doc.get("checks") or {}).items()):
         if not isinstance(entry, dict) or entry.get("state") != "red":
             continue
+        if name in OWN_KEY_CHECKS:
+            continue
         if name == "machines":
             for row in entry.get("rows") or []:
                 if isinstance(row, dict) and row.get("state") == "red":
@@ -380,18 +384,18 @@ def signature(subjects):
     return hashlib.sha256("\n".join(sorted(subjects)).encode("utf-8")).hexdigest()[:16]
 
 
-def tracking_items(items):
+def tracking_items(items, track_re=TRACK_RE):
     return [
         it
         for it in items or ()
-        if it.get("state") in _OPEN_STATES and TRACK_RE.match(str(it.get("text") or ""))
+        if it.get("state") in _OPEN_STATES and track_re.match(str(it.get("text") or ""))
     ]
 
 
-def _owner(worklist, items, session_id, stem, run_id):
-    """(CLAIMED | TRACKED_HERE | PEER, owner prefix)."""
+def _owner(worklist, items, session_id, stem, run_id, track_re=TRACK_RE):
+    """(CLAIMED | TRACKED_HERE | PEER, owner prefix). `track_re` names the items that track the red; wl_cipresence passes its own tag."""
     sid8 = (session_id or "")[:8]
-    tracked = tracking_items(items)
+    tracked = tracking_items(items, track_re)
     if tracked:
         if any(C.owned_by_me(it.get("owner"), session_id) for it in tracked):
             return TRACKED_HERE, sid8

@@ -229,6 +229,10 @@
       "block": "smart",
       "advise": "low"
     },
+    "ci-presence": {
+      "block": "smart",
+      "advise": "low"
+    },
     "unstated": {
       "block": "smart",
       "advise": "low"

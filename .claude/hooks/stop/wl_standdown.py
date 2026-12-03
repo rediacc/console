@@ -123,6 +123,8 @@ _PR_GUARD = frozenset(
         "deploy-inventory",
         # An open PR head with neither a success preview smoke nor a local receipt (wl_previewsmoke, agent/plans/PLAN-preprod-simulation.md M1): the landing tree's own finish condition.
         "preview-smoke",
+        # An open PR head with no Console CI run 30 minutes after its push (wl_cipresence, agent/plans/PLAN-preprod-simulation.md M2): the PR's CI that never started.
+        "ci-presence",
     }
 )
 

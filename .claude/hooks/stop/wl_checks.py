@@ -2748,6 +2748,8 @@ PRIORITY_LADDER = (
                 "deploy-inventory",
                 # An open PR head with neither a success Smoke Test Preview job nor a local receipt (wl_previewsmoke, agent/plans/PLAN-preprod-simulation.md M1): the merge guard refuses on the same reading.
                 "preview-smoke",
+                # An open PR head with no Console CI run 30 minutes after its push (wl_cipresence, agent/plans/PLAN-preprod-simulation.md M2): the gate that never started cannot see itself.
+                "ci-presence",
                 "unstated",
                 "mislabelled",
                 "loop-died",
@@ -6924,6 +6926,28 @@ def _stop_ops_health(ns):
             state_doc,
             "ops-health-unreadable",
             "THIS IS A HOOK BUG: the ops-health check failed: %s: %s"
+            % (type(exc).__name__, str(exc)[:160]),
+            1,
+            refresh_min=60,
+        )
+    # ---- CI PRESENCE (agent/plans/PLAN-preprod-simulation.md D-presence, box M2). The `ci-presence` entry of the same cache: an open PR head with no Console CI run 30 minutes after its push. One claimed session is blocked (`ci-presence`), every other gets `ops-health-peer`; an unknown entry is the `ops-health-unreadable` advisory above.
+    try:
+        import wl_cipresence
+
+        _cp = wl_cipresence.assess(root, worklist, fold.items, session_id)
+        if _cp["block"]:
+            vadd("ci-presence", False, _cp["block"])
+        if _cp["peer"]:
+            outq_add(
+                worklist, session_id, state_doc, "ops-health-peer", _cp["peer"], 2, refresh_min=360
+            )
+    except Exception as exc:
+        outq_add(
+            worklist,
+            session_id,
+            state_doc,
+            "ops-health-unreadable",
+            "THIS IS A HOOK BUG: the ci-presence check failed: %s: %s"
             % (type(exc).__name__, str(exc)[:160]),
             1,
             refresh_min=60,
