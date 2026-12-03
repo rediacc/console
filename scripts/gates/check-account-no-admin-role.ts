@@ -46,16 +46,22 @@ export interface EnumHit {
 const quotedValues = (body: string): string[] =>
   [...body.matchAll(/['"`]([^'"`]*)['"`]/g)].map((v) => v[1] as string);
 
-/** Every `const NAME = [..]` array in `src` (an `as const` suffix or a type annotation allowed), by name. */
+/**
+ * Every `const NAME = [..]` array in `src` (an `as const` suffix or a type annotation allowed), by name. With
+ * `exportedOnly`, only `export const NAME = [..]` counts: a list another module imports is an exported one, so a
+ * same-named list the shared module keeps private is never read in its place (review d025e58a.1).
+ */
 function constArrays(
   src: string,
-  known: ReadonlyMap<string, string[]> = new Map()
+  known: ReadonlyMap<string, string[]> = new Map(),
+  exportedOnly = false
 ): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const lookup = (name: string): string[] | undefined => out.get(name) ?? known.get(name);
-  const re = /\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*\[([^\]]*)\]/g;
+  const re = /(\bexport\s+)?\b(const|let)\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*\[([^\]]*)\]/g;
   for (let m = re.exec(src); m; m = re.exec(src)) {
-    const body = m[2] ?? '';
+    if (exportedOnly && !(m[1] && m[2] === 'const')) continue;
+    const body = m[4] ?? '';
     const elements = body
       .split(',')
       .map((e) => e.trim())
@@ -74,7 +80,7 @@ function constArrays(
       if (inner) values.push(...inner);
       return inner !== undefined;
     });
-    if (readable) out.set(m[1] as string, values);
+    if (readable) out.set(m[3] as string, values);
   }
   return out;
 }
@@ -122,7 +128,7 @@ export function importedLists(src: string, sharedRoot: string): Map<string, stri
       .filter((n) => n !== '');
     for (const file of fs.readdirSync(dir)) {
       if (!file.endsWith('.ts') || file.endsWith('.test.ts') || file.endsWith('.d.ts')) continue;
-      const lists = constArrays(fs.readFileSync(path.join(dir, file), 'utf-8'));
+      const lists = constArrays(fs.readFileSync(path.join(dir, file), 'utf-8'), new Map(), true);
       for (const name of names) {
         const values = lists.get(name);
         if (values) out.set(name, values);
@@ -214,6 +220,20 @@ function selftest(): void {
   if (judge(`${imp}z.enum(OTHER_ROLES);`, lists).unresolved.length !== 1)
     fail('an imported name that resolves nowhere was read as resolved');
   console.log('  PASS  an imported name the shared module does not define stays unresolved');
+  // A shared list the module keeps private is not what an import names (review d025e58a.1): its twin below holds admin, and must stay unread.
+  fs.writeFileSync(
+    path.join(sharedDir, 'roles', 'private.ts'),
+    "const PRIVATE_ROLES = ['customer', 'admin'] as const;\nexport const PUBLIC_ROLES = ['customer', 'root'] as const;\n"
+  );
+  const impPrivate = "import { PRIVATE_ROLES, PUBLIC_ROLES } from '@rediacc/shared/roles';\n";
+  const privateLists = importedLists(impPrivate, sharedDir);
+  if (privateLists.has('PRIVATE_ROLES') || !privateLists.has('PUBLIC_ROLES'))
+    fail(
+      `a non-exported shared list was read as an imported one ${JSON.stringify([...privateLists])}`
+    );
+  console.log(
+    '  PASS  only an exported shared list resolves an import; a private one stays unread'
+  );
   fs.rmSync(sharedDir, { recursive: true, force: true });
 
   const spread = "const BASE = ['customer'];\nconst R = [...BASE, 'admin'];\nz.enum(R);";
@@ -229,7 +249,7 @@ function selftest(): void {
 }
 
 function main(): void {
-  if (dispatchSelftest('check-account-no-admin-role', selftest, ' (13 controls)')) return;
+  if (dispatchSelftest('check-account-no-admin-role', selftest, ' (14 controls)')) return;
   let checked = 0;
   let failed = false;
   for (const rel of TARGETS) {

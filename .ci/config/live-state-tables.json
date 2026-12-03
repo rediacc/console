@@ -59,6 +59,13 @@
       "kind": "retry",
       "retriedBy": "BillingProfileService.retryPending",
       "reason": "BLOCKER: a pending VAT status means VIES did not answer; no writer claims the row, and the hourly cron re-checks every pending profile through BillingProfileService.retryPending until VIES answers valid or invalid"
+    },
+    {
+      "table": "action_requests",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: an action request waits on its approver tapping a passkey on a second device; ActionRequestService.settleExpiry turns a pending row past expires_at into expired on every read (action-request.service.ts), so no process holds it and a stale row never shows as working"
     }
   ]
 }

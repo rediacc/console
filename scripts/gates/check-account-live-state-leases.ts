@@ -82,7 +82,7 @@ export const LIVE_WORDS = [
 /** A waiting value that is either leased or classed with a reason. */
 export const PENDING_WORDS = ['pending'] as const;
 /** Shrink-only: the number of entries in the class file. Lower it as entries go; never raise it to dodge a lease. */
-export const CEILING = 9;
+export const CEILING = 10;
 const KINDS = ['human', 'expiry', 'retry'] as const;
 type Kind = (typeof KINDS)[number];
 
@@ -539,6 +539,21 @@ export interface ReconcilerFacts {
   scheduledPath: string[] | null;
 }
 
+/**
+ * Every identifier the code of a method names. A word in a comment or a string literal is not one, so a retrier that
+ * only MENTIONS the table and column (a comment, a log line) does not count as re-reading them (review 215edcc8.1).
+ * An interpolation inside a template literal is code, so sql`... ${invites.status}` is read.
+ */
+export function codeIdentifiers(methodSrc: string): Set<string> {
+  const names = new Set<string>();
+  walk(parse('method.ts', `class _ {\n${methodSrc}\n}`), (n) => {
+    const name = nameOf(n);
+    if (name !== null) names.add(name);
+    return undefined;
+  });
+  return names;
+}
+
 /** The method's source in a class of one module, or null. */
 export function methodSource(
   file: string,
@@ -713,9 +728,10 @@ export function judge(
           continue;
         }
         const camel = t.name.replace(/_(\w)/g, (_m, ch: string) => ch.toUpperCase());
-        const tableRef = new RegExp(`\\b(?:${t.name}|${camel})\\b`);
-        const columnRef = new RegExp(`\\b(?:${c.name}|${c.prop})\\b`);
-        if (!tableRef.test(facts.methodSource) || !columnRef.test(facts.methodSource)) {
+        const named = codeIdentifiers(facts.methodSource);
+        const tableRef = named.has(t.name) || named.has(camel);
+        const columnRef = named.has(c.name) || named.has(c.prop);
+        if (!tableRef || !columnRef) {
           v.problems.push(
             `${classFile}: ${key} is retried by ${cls.retriedBy}, whose body names no ${t.name} table and ${c.name} column, so it does not re-read the waiting rows of this column`
           );
@@ -1194,6 +1210,39 @@ export function controls(): ControlCase[] {
     'a retry entry whose retrier never names the classed table and column is a finding',
     retryUnrelated.problems.some((p) => p.includes('does not re-read the waiting rows')),
     retryUnrelated.problems
+  );
+  // The words of a comment or a string literal are not a read (review 215edcc8.1); an interpolated identifier is.
+  const retrierWith = (body: string) =>
+    run(
+      FIX_SCHEMA,
+      FIX_LEASE,
+      [retryEntry],
+      FIX_SERVICE.replace(
+        'await this.reconcileLapsed(now);',
+        `await this.reconcileLapsed(now); ${body}`
+      )
+    );
+  const refused = (r: ReturnType<typeof retrierWith>) =>
+    r.problems.some((p) => p.includes('does not re-read the waiting rows'));
+  const inComment = retrierWith('/* re-read invites.status pending rows */');
+  add(
+    'a retrier naming the table and column only in a comment is a finding',
+    refused(inComment),
+    inComment.problems
+  );
+  const inString = retrierWith("const note = 'invites status';");
+  add(
+    'a retrier naming the table and column only in a string is a finding',
+    refused(inString),
+    inString.problems
+  );
+  const inTemplate = retrierWith(
+    'await this.db.execute(sql`select 1 from ${invites} where ${invites.status} = 1`);'
+  );
+  add(
+    'a retrier naming them in a template interpolation is classed',
+    !refused(inTemplate) && clean(inTemplate),
+    inTemplate.problems
   );
   const retryGhost = run(FIX_SCHEMA, FIX_LEASE, [
     { ...retryEntry, retriedBy: 'JobService.retryNothing' },

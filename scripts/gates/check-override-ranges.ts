@@ -56,9 +56,8 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { globSync } from 'glob';
-
-import { parseRange, parseVersion, rangeAdmits } from '../lib/deps/shared.js';
 import { validateBlockerQuality } from '../lib/blocker-validator.js';
+import { parseRange, parseVersion, rangeAdmits } from '../lib/deps/shared.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { parseRegistry } from '../lib/pins/registry.js';
 
@@ -205,7 +204,14 @@ export function readExceptions(root: string): { rows: EdgeException[]; problems:
 
 /** Judge one lockfile's edges onto `names`. `label` prefixes every message. */
 export function judge(label: string, pkgs: Record<string, LockNode>, names: Set<string>): Verdicts {
-  const v: Verdicts = { findings: [], findingKeys: [], unchecked: [], edges: 0, skippedSpecs: 0, absentOptional: 0 };
+  const v: Verdicts = {
+    findings: [],
+    findingKeys: [],
+    unchecked: [],
+    edges: 0,
+    skippedSpecs: 0,
+    absentOptional: 0,
+  };
   if (names.size === 0) return v;
   for (const [dependent, node] of Object.entries(pkgs)) {
     if (node.link) continue; // the target entry carries the declarations
@@ -368,6 +374,8 @@ export function run(
   const shape =
     `${list.length} lockfile(s), ${entries} entries, ${overridden} override name(s), ` +
     `${edges} edge(s) judged, ${excused.length} excused by exception, ${skipped} non-registry spec(s) skipped, ${absentOpt} absent optional edge(s)`;
+  // Every excused edge is printed on every exit, a red run included (review 8b4f2a63.1): the header's promise holds when another finding fails the run.
+  for (const x of excused) log(`  EXCUSED ${x}`);
   if (list.length === 0) {
     err(
       `✗ override ranges: the pins registry's npm-lockfile scope matched no lockfile under ${root}; the gate is not seeing the tree and its green would mean nothing`
@@ -394,7 +402,6 @@ export function run(
     err(`  (${shape})`);
     return 1;
   }
-  for (const x of excused) log(`  EXCUSED ${x}`);
   log(
     `✓ override ranges: every edge onto an overridden package resolves inside its declared range (${shape})`
   );
@@ -716,6 +723,19 @@ function selftest(): number {
     'run: a reviewed exception for the red edge exits 0 and prints it',
     run(excOk, (s) => excLines.push(s), quiet) === 0 && excLines.some((s) => s.includes('EXCUSED'))
   );
+  // A red run still prints the edge it excused: one valid exception beside a stale one (which fails the run).
+  const excRed = exc();
+  const redDoc = JSON.parse(fs.readFileSync(path.join(excRed, EXCEPTIONS_REL), 'utf8')) as {
+    exceptions: Record<string, unknown>[];
+  };
+  redDoc.exceptions.push({ ...redDoc.exceptions[0], dependency: 'ghost-package' });
+  fs.writeFileSync(path.join(excRed, EXCEPTIONS_REL), JSON.stringify(redDoc));
+  const redLines: string[] = [];
+  check(
+    'run: a failing run still prints the edges it excused',
+    run(excRed, (s) => redLines.push(s), quiet) === 1 && redLines.some((s) => s.includes('EXCUSED'))
+  );
+  fs.rmSync(excRed, { recursive: true, force: true });
   const excWrong = exc({ declared: '^6.0.0' });
   check(
     'run: an exception naming another range does not excuse the edge',
