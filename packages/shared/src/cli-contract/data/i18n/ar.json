@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "مخزن البيانات \"{{ref}}\" مرفق بـ {{machine}}.",
   "commands.datastore.attach.cowSizeOption": "حجم الطبقة التراكبية لـ --writes local",
   "commands.datastore.attach.csiWorkerEnabled": "تم تفعيل CSI لمخزن البيانات \"{{ref}}\" على {{machine}}.",
+  "commands.datastore.attach.csiWorkerLookupFailed": "تعذّر البحث عن الكتلة الخاصة بمخزن البيانات \"{{ref}}\" ({{error}})، لذا سيستمر الإرفاق بـ {{machine}} دون تفعيل CSI. ستبقى مطالبات PVC الديناميكية على {{machine}} في حالة Pending إلى أن يُفعَّل CSI.",
+  "commands.datastore.attach.csiWorkerPending": "مخزن البيانات \"{{ref}}\" لا يزال قيد الإرفاق بـ {{machine}}، لذا لم يُفعَّل CSI عليه. الأمر rdc job wait ينتظر انتهاء الإرفاق، وستبقى مطالبات PVC الديناميكية على {{machine}} في حالة Pending إلى أن يُفعَّل CSI.",
   "commands.datastore.attach.csiWorkerStepFailed": "مخزن البيانات \"{{ref}}\" مرفق بـ {{machine}}، لكن تفعيل CSI فشل عند الخطوة {{step}}: {{error}}. ستبقى مطالبات PVC الديناميكية عليه في حالة Pending إلى أن تنجح هذه الخطوة.",
   "commands.datastore.attach.description": "إرفاق مخزن بيانات بجهاز. جهاز واحد بالضبط يحمل مخزن البيانات في كل مرة، لذا فإن إرفاقه في مكان آخر يعني نقله: يتخلى الحامل القديم عنه أولاً، وإذا فشل التسليم يبقى الإرفاق الأصلي سليمًا. يجب على النسخة المتفرعة تحديد وجهة كتاباتها.",
   "commands.datastore.attach.descriptionShort": "إرفاق مخزن بيانات بجهاز",

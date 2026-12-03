@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3598,
-    "sourceCommit": "ea51eccbe20c1950ca22bde8c0152f9a3b2f2275"
+    "keyCount": 3600,
+    "sourceCommit": "e3a22a82dc8076d0e3bb70e557d0a5a690479e42"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -870,6 +870,8 @@
     "commands.datastore.attach.attached": "4f758679",
     "commands.datastore.attach.cowSizeOption": "f7251e8b",
     "commands.datastore.attach.csiWorkerEnabled": "cabc6a68",
+    "commands.datastore.attach.csiWorkerLookupFailed": "524fe580",
+    "commands.datastore.attach.csiWorkerPending": "6e4d6764",
     "commands.datastore.attach.csiWorkerStepFailed": "1a06bb4f",
     "commands.datastore.attach.description": "ede14b68",
     "commands.datastore.attach.descriptionShort": "bbc55b78",
@@ -3321,7 +3323,7 @@
     "errors.term.sshExitCode": "6e05061d",
     "errors.terms.declined": "a16da339",
     "errors.terms.required": "bc211d4f",
-    "errors.terms.requiredAccept": "4a034f5d",
+    "errors.terms.requiredAccept": "388797f1",
     "errors.terms.requiredFree": "97d13365",
     "errors.terms.upcoming": "7bc0d27b",
     "errors.tofu.belowFloor": "2cad673f",

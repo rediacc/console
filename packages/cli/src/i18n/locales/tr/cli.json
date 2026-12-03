@@ -1062,6 +1062,8 @@
         "attached": "\"{{ref}}\" veri deposu {{machine}} üzerine bağlandı.",
         "cowSizeOption": "--writes local için overlay boyutu",
         "csiWorkerEnabled": "\"{{ref}}\" için CSI, {{machine}} üzerinde etkinleştirildi.",
+        "csiWorkerLookupFailed": "\"{{ref}}\" veri deposunun kümesi sorgulanamadı ({{error}}), bu yüzden {{machine}} üzerine bağlama CSI etkinleştirilmeden devam ediyor. {{machine}} üzerindeki dinamik PVC'ler, CSI etkinleştirilene kadar Pending durumunda kalır.",
+        "csiWorkerPending": "\"{{ref}}\" veri deposu hâlâ {{machine}} üzerine bağlanıyor, bu yüzden CSI etkinleştirilmedi. rdc job wait bağlamanın bitmesini bekler; {{machine}} üzerindeki dinamik PVC'ler, CSI etkinleştirilene kadar Pending durumunda kalır.",
         "csiWorkerStepFailed": "\"{{ref}}\" veri deposu {{machine}} üzerine bağlandı, ancak CSI etkinleştirme {{step}} adımında başarısız oldu: {{error}}. Üzerindeki dinamik PVC'ler, adım başarılı olana kadar Pending durumunda kalır.",
         "description": "Bir veri deposunu bir makineye bağla. Bir veri deposunu aynı anda yalnızca bir makine tutar, bu yüzden başka bir yere bağlamak onu taşır: eski sahip önce bırakır ve başarısız bir aktarım orijinal bağlantıyı bozulmadan bırakır. Bir fork'un yazmalarının nereye gideceğini belirtmesi gerekir.",
         "descriptionShort": "Bir veri deposunu bir makineye bağla",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "Hizmet Şartları kabul edilmedi, bu yüzden ücretsiz lisans alınmadı.",
       "required": "Bu hesap için Hizmet Şartları kabul edilmedi. {{url}} adresinden kabul edin, ardından komutu yeniden çalıştırın.",
-      "requiredAccept": "Şartları {{url}} adresinde okuyun, {{acceptUrl}} adresinden kabul edin, ardından komutu yeniden çalıştırın.",
+      "requiredAccept": "Yürürlükteki Hizmet Şartları bu hesap için kabul edilmediğinden sunucu isteği reddetti. Şartları {{url}} adresinde okuyun, {{acceptUrl}} adresinden kabul edin, ardından komutu yeniden çalıştırın.",
       "requiredFree": "Bu ücretsiz lisans için Hizmet Şartları kabul edilmedi. {{url}} adresinde okuyun, ardından {{flag}} verin veya {{env}} ayarlayın.",
       "upcoming": "Yeni Hizmet Şartları {{version}}, {{effective}} tarihinde yürürlüğe girer. Şartları {{url}} adresinde okuyabilirsiniz."
     },

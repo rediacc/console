@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "Datenspeicher \"{{ref}}\" ist an {{machine}} angehängt.",
   "commands.datastore.attach.cowSizeOption": "Overlay-Größe für --writes local",
   "commands.datastore.attach.csiWorkerEnabled": "CSI ist für \"{{ref}}\" auf {{machine}} aktiviert.",
+  "commands.datastore.attach.csiWorkerLookupFailed": "Der Cluster des Datenspeichers \"{{ref}}\" konnte nicht nachgeschlagen werden ({{error}}), daher läuft das Anhängen an {{machine}} ohne Aktivierung von CSI weiter. Dynamische PVCs auf {{machine}} bleiben Pending, bis CSI aktiviert ist.",
+  "commands.datastore.attach.csiWorkerPending": "Datenspeicher \"{{ref}}\" wird noch an {{machine}} angehängt, daher wurde CSI dafür nicht aktiviert. rdc job wait wartet das Anhängen ab; dynamische PVCs auf {{machine}} bleiben Pending, bis CSI aktiviert ist.",
   "commands.datastore.attach.csiWorkerStepFailed": "Datenspeicher \"{{ref}}\" ist an {{machine}} angehängt, aber das Aktivieren von CSI ist bei {{step}} fehlgeschlagen: {{error}}. Dynamische PVCs darauf bleiben Pending, bis der Schritt gelingt.",
   "commands.datastore.attach.description": "Einen Datenspeicher an eine Maschine anhängen. Immer genau eine Maschine hält einen Datenspeicher; ihn woanders anzuhängen verschiebt ihn also: der bisherige Halter gibt ihn zuerst frei, und eine fehlgeschlagene Übergabe lässt die ursprüngliche Anbindung intakt. Ein Fork muss angeben, wohin seine Schreibvorgänge gehen.",
   "commands.datastore.attach.descriptionShort": "Einen Datenspeicher an eine Maschine anhängen",

@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "\"{{ref}}\" veri deposu {{machine}} üzerine bağlandı.",
   "commands.datastore.attach.cowSizeOption": "--writes local için overlay boyutu",
   "commands.datastore.attach.csiWorkerEnabled": "\"{{ref}}\" için CSI, {{machine}} üzerinde etkinleştirildi.",
+  "commands.datastore.attach.csiWorkerLookupFailed": "\"{{ref}}\" veri deposunun kümesi sorgulanamadı ({{error}}), bu yüzden {{machine}} üzerine bağlama CSI etkinleştirilmeden devam ediyor. {{machine}} üzerindeki dinamik PVC'ler, CSI etkinleştirilene kadar Pending durumunda kalır.",
+  "commands.datastore.attach.csiWorkerPending": "\"{{ref}}\" veri deposu hâlâ {{machine}} üzerine bağlanıyor, bu yüzden CSI etkinleştirilmedi. rdc job wait bağlamanın bitmesini bekler; {{machine}} üzerindeki dinamik PVC'ler, CSI etkinleştirilene kadar Pending durumunda kalır.",
   "commands.datastore.attach.csiWorkerStepFailed": "\"{{ref}}\" veri deposu {{machine}} üzerine bağlandı, ancak CSI etkinleştirme {{step}} adımında başarısız oldu: {{error}}. Üzerindeki dinamik PVC'ler, adım başarılı olana kadar Pending durumunda kalır.",
   "commands.datastore.attach.description": "Bir veri deposunu bir makineye bağla. Bir veri deposunu aynı anda yalnızca bir makine tutar, bu yüzden başka bir yere bağlamak onu taşır: eski sahip önce bırakır ve başarısız bir aktarım orijinal bağlantıyı bozulmadan bırakır. Bir fork'un yazmalarının nereye gideceğini belirtmesi gerekir.",
   "commands.datastore.attach.descriptionShort": "Bir veri deposunu bir makineye bağla",

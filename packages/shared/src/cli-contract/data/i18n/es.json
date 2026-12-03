@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "El almacén de datos \"{{ref}}\" está acoplado a {{machine}}.",
   "commands.datastore.attach.cowSizeOption": "Tamaño del overlay para --writes local",
   "commands.datastore.attach.csiWorkerEnabled": "CSI está activado para \"{{ref}}\" en {{machine}}.",
+  "commands.datastore.attach.csiWorkerLookupFailed": "No se pudo consultar el clúster del almacén de datos \"{{ref}}\" ({{error}}), así que el acoplamiento a {{machine}} sigue adelante sin activar CSI. Los PVC dinámicos en {{machine}} seguirán en Pending hasta que se active CSI.",
+  "commands.datastore.attach.csiWorkerPending": "El almacén de datos \"{{ref}}\" aún se está acoplando a {{machine}}, por lo que no se activó CSI en él. rdc job wait espera a que termine el acoplamiento; los PVC dinámicos en {{machine}} seguirán en Pending hasta que se active CSI.",
   "commands.datastore.attach.csiWorkerStepFailed": "El almacén de datos \"{{ref}}\" está acoplado a {{machine}}, pero falló la activación de CSI en {{step}}: {{error}}. Los PVC dinámicos sobre él seguirán en Pending hasta que el paso se complete.",
   "commands.datastore.attach.description": "Acopla un almacén de datos a una máquina. Solo una máquina lo posee a la vez, así que acoplarlo en otro sitio lo mueve: la máquina anterior lo libera primero, y si el traspaso falla, el acoplamiento original queda intacto. Un fork debe indicar a dónde van sus escrituras.",
   "commands.datastore.attach.descriptionShort": "Acoplar un almacén de datos a una máquina",

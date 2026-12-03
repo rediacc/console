@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "数据存储 \"{{ref}}\" 已挂接到 {{machine}}。",
   "commands.datastore.attach.cowSizeOption": "--writes local 时使用的覆盖层大小",
   "commands.datastore.attach.csiWorkerEnabled": "已在 {{machine}} 上为 \"{{ref}}\" 启用 CSI。",
+  "commands.datastore.attach.csiWorkerLookupFailed": "无法查询数据存储 \"{{ref}}\" 所属的集群 ({{error}})，因此挂接到 {{machine}} 将继续进行，但不会启用 CSI。在 CSI 启用之前，{{machine}} 上的动态 PVC 会一直处于 Pending 状态。",
+  "commands.datastore.attach.csiWorkerPending": "数据存储 \"{{ref}}\" 仍在挂接到 {{machine}}，因此尚未为其启用 CSI。rdc job wait 会等待挂接完成；在 CSI 启用之前，{{machine}} 上的动态 PVC 会一直处于 Pending 状态。",
   "commands.datastore.attach.csiWorkerStepFailed": "数据存储 \"{{ref}}\" 已挂接到 {{machine}}，但启用 CSI 时在 {{step}} 失败：{{error}}。在该步骤成功之前，其上的动态 PVC 会一直处于 Pending 状态。",
   "commands.datastore.attach.description": "将数据存储挂接到机器。同一时刻只能有一台机器持有某个数据存储，因此将其挂接到别处即为迁移：旧持有者会先释放它，若移交失败则原有挂接保持不变。fork 必须指明其写入方式。",
   "commands.datastore.attach.descriptionShort": "将数据存储挂接到机器",

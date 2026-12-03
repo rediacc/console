@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "데이터스토어 \"{{ref}}\"가 {{machine}}에 어태치되었습니다",
   "commands.datastore.attach.cowSizeOption": "--writes local용 오버레이 크기",
   "commands.datastore.attach.csiWorkerEnabled": "\"{{ref}}\"의 CSI가 {{machine}}에서 활성화되었습니다",
+  "commands.datastore.attach.csiWorkerLookupFailed": "데이터스토어 \"{{ref}}\"의 클러스터를 조회하지 못해({{error}}) CSI를 활성화하지 않은 채 {{machine}}에 어태치를 계속합니다. CSI가 활성화될 때까지 {{machine}}의 동적 PVC는 Pending 상태로 남습니다",
+  "commands.datastore.attach.csiWorkerPending": "데이터스토어 \"{{ref}}\"가 아직 {{machine}}에 어태치되는 중이라 CSI가 활성화되지 않았습니다. rdc job wait로 어태치가 끝날 때까지 기다릴 수 있습니다. CSI가 활성화될 때까지 {{machine}}의 동적 PVC는 Pending 상태로 남습니다",
   "commands.datastore.attach.csiWorkerStepFailed": "데이터스토어 \"{{ref}}\"가 {{machine}}에 어태치되었지만, {{step}} 단계에서 CSI 활성화에 실패했습니다: {{error}}. 이 단계가 성공할 때까지 해당 데이터스토어의 동적 PVC는 Pending 상태로 남습니다",
   "commands.datastore.attach.description": "데이터스토어를 머신에 어태치합니다. 항상 정확히 한 대의 머신만 데이터스토어를 보유하므로, 다른 곳에 어태치하면 실질적으로 이동하게 됩니다: 기존 보유 머신이 먼저 반납하며, 인계에 실패하면 원래의 어태치가 그대로 유지됩니다. 포크는 쓰기 대상(--writes)을 지정해야 합니다",
   "commands.datastore.attach.descriptionShort": "데이터스토어를 머신에 어태치합니다",

@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "Le datastore \"{{ref}}\" est attaché à {{machine}}.",
   "commands.datastore.attach.cowSizeOption": "Taille de l'overlay pour --writes local",
   "commands.datastore.attach.csiWorkerEnabled": "CSI est activé pour \"{{ref}}\" sur {{machine}}.",
+  "commands.datastore.attach.csiWorkerLookupFailed": "Impossible de rechercher le cluster du datastore \"{{ref}}\" ({{error}}), l'attachement à {{machine}} se poursuit donc sans activer CSI. Les PVC dynamiques sur {{machine}} restent en Pending tant que CSI n'est pas activé.",
+  "commands.datastore.attach.csiWorkerPending": "Le datastore \"{{ref}}\" est encore en cours d'attachement à {{machine}}, CSI n'a donc pas été activé dessus. rdc job wait attend la fin de l'attachement ; les PVC dynamiques sur {{machine}} restent en Pending tant que CSI n'est pas activé.",
   "commands.datastore.attach.csiWorkerStepFailed": "Le datastore \"{{ref}}\" est attaché à {{machine}}, mais l'activation de CSI a échoué à l'étape {{step}} : {{error}}. Les PVC dynamiques qui l'utilisent restent en Pending tant que l'étape n'a pas réussi.",
   "commands.datastore.attach.description": "Attacher un datastore à une machine. Une seule machine détient un datastore à la fois, donc l'attacher ailleurs le déplace : l'ancien détenteur le libère d'abord, et un transfert échoué laisse l'attachement d'origine intact. Un fork doit indiquer où vont ses écritures.",
   "commands.datastore.attach.descriptionShort": "Attacher un datastore à une machine",

@@ -1062,6 +1062,8 @@
         "attached": "Le datastore \"{{ref}}\" est attaché à {{machine}}.",
         "cowSizeOption": "Taille de l'overlay pour --writes local",
         "csiWorkerEnabled": "CSI est activé pour \"{{ref}}\" sur {{machine}}.",
+        "csiWorkerLookupFailed": "Impossible de rechercher le cluster du datastore \"{{ref}}\" ({{error}}), l'attachement à {{machine}} se poursuit donc sans activer CSI. Les PVC dynamiques sur {{machine}} restent en Pending tant que CSI n'est pas activé.",
+        "csiWorkerPending": "Le datastore \"{{ref}}\" est encore en cours d'attachement à {{machine}}, CSI n'a donc pas été activé dessus. rdc job wait attend la fin de l'attachement ; les PVC dynamiques sur {{machine}} restent en Pending tant que CSI n'est pas activé.",
         "csiWorkerStepFailed": "Le datastore \"{{ref}}\" est attaché à {{machine}}, mais l'activation de CSI a échoué à l'étape {{step}} : {{error}}. Les PVC dynamiques qui l'utilisent restent en Pending tant que l'étape n'a pas réussi.",
         "description": "Attacher un datastore à une machine. Une seule machine détient un datastore à la fois, donc l'attacher ailleurs le déplace : l'ancien détenteur le libère d'abord, et un transfert échoué laisse l'attachement d'origine intact. Un fork doit indiquer où vont ses écritures.",
         "descriptionShort": "Attacher un datastore à une machine",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "Les Conditions d'utilisation n'ont pas été acceptées, aucune licence gratuite n'a donc été récupérée.",
       "required": "Les Conditions d'utilisation n'ont pas été acceptées pour ce compte. Acceptez-les sur {{url}}, puis relancez la commande.",
-      "requiredAccept": "Lisez-les sur {{url}}, acceptez-les sur {{acceptUrl}}, puis relancez la commande.",
+      "requiredAccept": "Les Conditions d'utilisation en vigueur n'ont pas été acceptées pour ce compte, le serveur a donc refusé la requête. Lisez-les sur {{url}}, acceptez-les sur {{acceptUrl}}, puis relancez la commande.",
       "requiredFree": "Les Conditions d'utilisation n'ont pas été acceptées pour cette licence gratuite. Lisez-les sur {{url}}, puis passez {{flag}} ou définissez {{env}}.",
       "upcoming": "Les nouvelles Conditions d'utilisation {{version}} entrent en vigueur le {{effective}}. Consultez-les sur {{url}}."
     },

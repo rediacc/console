@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "Хранилище данных \"{{ref}}\" подключено к {{machine}}.",
   "commands.datastore.attach.cowSizeOption": "Размер оверлея для --writes local",
   "commands.datastore.attach.csiWorkerEnabled": "CSI включён для \"{{ref}}\" на {{machine}}.",
+  "commands.datastore.attach.csiWorkerLookupFailed": "Не удалось найти кластер хранилища данных \"{{ref}}\" ({{error}}), поэтому подключение к {{machine}} продолжится без включения CSI. Динамические PVC на {{machine}} останутся в состоянии Pending, пока CSI не будет включён.",
+  "commands.datastore.attach.csiWorkerPending": "Хранилище данных \"{{ref}}\" ещё подключается к {{machine}}, поэтому CSI для него не включён. Команда rdc job wait дожидается завершения подключения; динамические PVC на {{machine}} останутся в состоянии Pending, пока CSI не будет включён.",
   "commands.datastore.attach.csiWorkerStepFailed": "Хранилище данных \"{{ref}}\" подключено к {{machine}}, но включение CSI завершилось ошибкой на шаге {{step}}: {{error}}. Динамические PVC на нём останутся в состоянии Pending, пока этот шаг не пройдёт.",
   "commands.datastore.attach.description": "Подключить хранилище данных к машине. В каждый момент времени хранилищем данных владеет ровно одна машина, поэтому подключение его в другом месте перемещает его: прежний владелец сначала отказывается от него, а при неудачной передаче исходное подключение остаётся нетронутым. Для форка необходимо указать, куда идёт запись.",
   "commands.datastore.attach.descriptionShort": "Подключить хранилище данных к машине",

@@ -1062,6 +1062,8 @@
         "attached": "El almacén de datos \"{{ref}}\" está acoplado a {{machine}}.",
         "cowSizeOption": "Tamaño del overlay para --writes local",
         "csiWorkerEnabled": "CSI está activado para \"{{ref}}\" en {{machine}}.",
+        "csiWorkerLookupFailed": "No se pudo consultar el clúster del almacén de datos \"{{ref}}\" ({{error}}), así que el acoplamiento a {{machine}} sigue adelante sin activar CSI. Los PVC dinámicos en {{machine}} seguirán en Pending hasta que se active CSI.",
+        "csiWorkerPending": "El almacén de datos \"{{ref}}\" aún se está acoplando a {{machine}}, por lo que no se activó CSI en él. rdc job wait espera a que termine el acoplamiento; los PVC dinámicos en {{machine}} seguirán en Pending hasta que se active CSI.",
         "csiWorkerStepFailed": "El almacén de datos \"{{ref}}\" está acoplado a {{machine}}, pero falló la activación de CSI en {{step}}: {{error}}. Los PVC dinámicos sobre él seguirán en Pending hasta que el paso se complete.",
         "description": "Acopla un almacén de datos a una máquina. Solo una máquina lo posee a la vez, así que acoplarlo en otro sitio lo mueve: la máquina anterior lo libera primero, y si el traspaso falla, el acoplamiento original queda intacto. Un fork debe indicar a dónde van sus escrituras.",
         "descriptionShort": "Acoplar un almacén de datos a una máquina",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "No se aceptaron los Términos del Servicio, así que no se obtuvo ninguna licencia gratuita.",
       "required": "Los Términos del Servicio no se han aceptado para esta cuenta. Acéptelos en {{url}} y vuelva a ejecutar el comando.",
-      "requiredAccept": "Léalos en {{url}}, acéptelos en {{acceptUrl}} y vuelva a ejecutar el comando.",
+      "requiredAccept": "Los Términos del Servicio vigentes no se han aceptado para esta cuenta, por lo que el servidor rechazó la solicitud. Léalos en {{url}}, acéptelos en {{acceptUrl}} y vuelva a ejecutar el comando.",
       "requiredFree": "No se aceptaron los Términos del Servicio para esta licencia gratuita. Léalos en {{url}} y pase {{flag}} o defina {{env}}.",
       "upcoming": "Los nuevos Términos del Servicio {{version}} entran en vigor el {{effective}}. Léalos en {{url}}."
     },

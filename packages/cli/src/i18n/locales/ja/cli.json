@@ -1062,6 +1062,8 @@
         "attached": "データストア \"{{ref}}\" は {{machine}} にアタッチされました",
         "cowSizeOption": "--writes local 用のオーバーレイサイズ",
         "csiWorkerEnabled": "\"{{ref}}\" の CSI を {{machine}} で有効にしました",
+        "csiWorkerLookupFailed": "データストア \"{{ref}}\" のクラスターを検索できなかったため ({{error}})、CSI を有効にせずに {{machine}} へのアタッチを続行します。CSI が有効になるまで、{{machine}} 上の動的 PVC は Pending のままです",
+        "csiWorkerPending": "データストア \"{{ref}}\" は {{machine}} へのアタッチがまだ完了していないため、CSI は有効になっていません。rdc job wait でアタッチの完了を待てます。CSI が有効になるまで、{{machine}} 上の動的 PVC は Pending のままです",
         "csiWorkerStepFailed": "データストア \"{{ref}}\" は {{machine}} にアタッチされましたが、CSI の有効化が {{step}} で失敗しました: {{error}}。この手順が成功するまで、このデータストア上の動的 PVC は Pending のままです",
         "description": "データストアをマシンにアタッチする。常にちょうど1台のマシンだけがデータストアを保持するため、別のマシンへアタッチすると実質的に移動になる: 元の保持者が先に手放し、引き渡しに失敗した場合は元のアタッチがそのまま維持される。フォークは書き込み先（--writes）を指定する必要がある",
         "descriptionShort": "データストアをマシンにアタッチする",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "利用規約が承諾されなかったため、無料ライセンスは取得されませんでした。",
       "required": "このアカウントでは利用規約が承諾されていません。{{url}} で承諾してから、もう一度コマンドを実行してください。",
-      "requiredAccept": "規約は {{url}} で確認し、{{acceptUrl}} で承諾してから、もう一度コマンドを実行してください。",
+      "requiredAccept": "このアカウントでは現行の利用規約が承諾されていないため、サーバーがリクエストを拒否しました。規約は {{url}} で確認し、{{acceptUrl}} で承諾してから、もう一度コマンドを実行してください。",
       "requiredFree": "この無料ライセンスでは利用規約が承諾されていません。{{url}} で内容を確認し、{{flag}} を付けるか {{env}} を設定してください。",
       "upcoming": "新しい利用規約 {{version}} は {{effective}} に発効します。内容は {{url}} で確認できます。"
     },

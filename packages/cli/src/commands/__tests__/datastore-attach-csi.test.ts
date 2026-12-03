@@ -62,6 +62,9 @@ vi.mock('../../services/cluster/csi-worker-enable.js', () => ({
   enableCsiOnWorker: mockEnableCsi,
 }));
 
+const mockGetCluster = vi.hoisted(() => vi.fn());
+vi.mock('../../services/config/config-cluster-ops.js', () => ({ getCluster: mockGetCluster }));
+
 vi.mock('../../utils/errors.js', async () => {
   const actual =
     await vi.importActual<typeof import('../../utils/errors.js')>('../../utils/errors.js');
@@ -132,5 +135,20 @@ describe('datastore attach: worker CSI', () => {
     await runAttach();
     expect(attachParams()).not.toHaveProperty('csi_by_client');
     expect(mockEnableCsi).not.toHaveBeenCalled();
+  });
+
+  it('a cluster lookup failure still dispatches the attach, without csi_by_client (bdd03024.3)', async () => {
+    const actual = await vi.importActual<typeof import('../../services/cluster/csi-worker-enable.js')>(
+      '../../services/cluster/csi-worker-enable.js'
+    );
+    mockGetCluster.mockRejectedValue(new Error('no such cluster'));
+    mockResolveCsi.mockImplementation(actual.resolveWorkerCsi);
+    await runAttach();
+    expect(attachParams()).toBeDefined();
+    expect(attachParams()).not.toHaveProperty('csi_by_client');
+    expect(mockEnableCsi).not.toHaveBeenCalled();
+    expect(mockWarn.mock.calls.map((c) => String(c[0])).join('\n')).toContain(
+      'commands.datastore.attach.csiWorkerLookupFailed'
+    );
   });
 });

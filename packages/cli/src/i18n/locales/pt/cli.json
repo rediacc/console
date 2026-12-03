@@ -1062,6 +1062,8 @@
         "attached": "O datastore \"{{ref}}\" está anexado a {{machine}}.",
         "cowSizeOption": "Tamanho do overlay para --writes local",
         "csiWorkerEnabled": "O CSI está ativado para \"{{ref}}\" em {{machine}}.",
+        "csiWorkerLookupFailed": "Não foi possível consultar o cluster do datastore \"{{ref}}\" ({{error}}), então o anexo a {{machine}} segue sem ativar o CSI. Os PVCs dinâmicos em {{machine}} ficam em Pending até que o CSI seja ativado.",
+        "csiWorkerPending": "O datastore \"{{ref}}\" ainda está sendo anexado a {{machine}}, então o CSI não foi ativado nele. O rdc job wait aguarda a conclusão do anexo; os PVCs dinâmicos em {{machine}} ficam em Pending até que o CSI seja ativado.",
         "csiWorkerStepFailed": "O datastore \"{{ref}}\" está anexado a {{machine}}, mas a ativação do CSI falhou em {{step}}: {{error}}. Os PVCs dinâmicos nele ficam em Pending até que o passo seja concluído.",
         "description": "Anexa um datastore a uma máquina. Apenas uma máquina o possui de cada vez, pelo que anexá-lo noutro sítio move-o: o antigo titular liberta-o primeiro, e uma transferência falhada deixa a anexação original intacta. Um fork tem de indicar para onde vão as suas escritas.",
         "descriptionShort": "Anexar um datastore a uma máquina",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "Os Termos de Serviço não foram aceitos, por isso nenhuma licença gratuita foi obtida.",
       "required": "Os Termos de Serviço não foram aceitos para esta conta. Aceite-os em {{url}} e execute o comando novamente.",
-      "requiredAccept": "Leia-os em {{url}}, aceite-os em {{acceptUrl}} e execute o comando novamente.",
+      "requiredAccept": "Os Termos de Serviço em vigor não foram aceitos para esta conta, por isso o servidor recusou a solicitação. Leia-os em {{url}}, aceite-os em {{acceptUrl}} e execute o comando novamente.",
       "requiredFree": "Os Termos de Serviço não foram aceitos para esta licença gratuita. Leia-os em {{url}} e passe {{flag}} ou defina {{env}}.",
       "upcoming": "Os novos Termos de Serviço {{version}} entram em vigor em {{effective}}. Leia-os em {{url}}."
     },

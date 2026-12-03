@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "O datastore \"{{ref}}\" está anexado a {{machine}}.",
   "commands.datastore.attach.cowSizeOption": "Tamanho do overlay para --writes local",
   "commands.datastore.attach.csiWorkerEnabled": "O CSI está ativado para \"{{ref}}\" em {{machine}}.",
+  "commands.datastore.attach.csiWorkerLookupFailed": "Não foi possível consultar o cluster do datastore \"{{ref}}\" ({{error}}), então o anexo a {{machine}} segue sem ativar o CSI. Os PVCs dinâmicos em {{machine}} ficam em Pending até que o CSI seja ativado.",
+  "commands.datastore.attach.csiWorkerPending": "O datastore \"{{ref}}\" ainda está sendo anexado a {{machine}}, então o CSI não foi ativado nele. O rdc job wait aguarda a conclusão do anexo; os PVCs dinâmicos em {{machine}} ficam em Pending até que o CSI seja ativado.",
   "commands.datastore.attach.csiWorkerStepFailed": "O datastore \"{{ref}}\" está anexado a {{machine}}, mas a ativação do CSI falhou em {{step}}: {{error}}. Os PVCs dinâmicos nele ficam em Pending até que o passo seja concluído.",
   "commands.datastore.attach.description": "Anexa um datastore a uma máquina. Apenas uma máquina o possui de cada vez, pelo que anexá-lo noutro sítio move-o: o antigo titular liberta-o primeiro, e uma transferência falhada deixa a anexação original intacta. Um fork tem de indicar para onde vão as suas escritas.",
   "commands.datastore.attach.descriptionShort": "Anexar um datastore a uma máquina",

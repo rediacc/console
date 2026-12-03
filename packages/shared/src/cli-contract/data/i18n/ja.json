@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "データストア \"{{ref}}\" は {{machine}} にアタッチされました",
   "commands.datastore.attach.cowSizeOption": "--writes local 用のオーバーレイサイズ",
   "commands.datastore.attach.csiWorkerEnabled": "\"{{ref}}\" の CSI を {{machine}} で有効にしました",
+  "commands.datastore.attach.csiWorkerLookupFailed": "データストア \"{{ref}}\" のクラスターを検索できなかったため ({{error}})、CSI を有効にせずに {{machine}} へのアタッチを続行します。CSI が有効になるまで、{{machine}} 上の動的 PVC は Pending のままです",
+  "commands.datastore.attach.csiWorkerPending": "データストア \"{{ref}}\" は {{machine}} へのアタッチがまだ完了していないため、CSI は有効になっていません。rdc job wait でアタッチの完了を待てます。CSI が有効になるまで、{{machine}} 上の動的 PVC は Pending のままです",
   "commands.datastore.attach.csiWorkerStepFailed": "データストア \"{{ref}}\" は {{machine}} にアタッチされましたが、CSI の有効化が {{step}} で失敗しました: {{error}}。この手順が成功するまで、このデータストア上の動的 PVC は Pending のままです",
   "commands.datastore.attach.description": "データストアをマシンにアタッチする。常にちょうど1台のマシンだけがデータストアを保持するため、別のマシンへアタッチすると実質的に移動になる: 元の保持者が先に手放し、引き渡しに失敗した場合は元のアタッチがそのまま維持される。フォークは書き込み先（--writes）を指定する必要がある",
   "commands.datastore.attach.descriptionShort": "データストアをマシンにアタッチする",

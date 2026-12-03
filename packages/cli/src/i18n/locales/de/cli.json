@@ -1062,6 +1062,8 @@
         "attached": "Datenspeicher \"{{ref}}\" ist an {{machine}} angehängt.",
         "cowSizeOption": "Overlay-Größe für --writes local",
         "csiWorkerEnabled": "CSI ist für \"{{ref}}\" auf {{machine}} aktiviert.",
+        "csiWorkerLookupFailed": "Der Cluster des Datenspeichers \"{{ref}}\" konnte nicht nachgeschlagen werden ({{error}}), daher läuft das Anhängen an {{machine}} ohne Aktivierung von CSI weiter. Dynamische PVCs auf {{machine}} bleiben Pending, bis CSI aktiviert ist.",
+        "csiWorkerPending": "Datenspeicher \"{{ref}}\" wird noch an {{machine}} angehängt, daher wurde CSI dafür nicht aktiviert. rdc job wait wartet das Anhängen ab; dynamische PVCs auf {{machine}} bleiben Pending, bis CSI aktiviert ist.",
         "csiWorkerStepFailed": "Datenspeicher \"{{ref}}\" ist an {{machine}} angehängt, aber das Aktivieren von CSI ist bei {{step}} fehlgeschlagen: {{error}}. Dynamische PVCs darauf bleiben Pending, bis der Schritt gelingt.",
         "description": "Einen Datenspeicher an eine Maschine anhängen. Immer genau eine Maschine hält einen Datenspeicher; ihn woanders anzuhängen verschiebt ihn also: der bisherige Halter gibt ihn zuerst frei, und eine fehlgeschlagene Übergabe lässt die ursprüngliche Anbindung intakt. Ein Fork muss angeben, wohin seine Schreibvorgänge gehen.",
         "descriptionShort": "Einen Datenspeicher an eine Maschine anhängen",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "Die Nutzungsbedingungen wurden nicht akzeptiert, daher wurde keine kostenlose Lizenz abgerufen.",
       "required": "Die Nutzungsbedingungen wurden für dieses Konto noch nicht akzeptiert. Akzeptieren Sie sie unter {{url}} und führen Sie den Befehl danach erneut aus.",
-      "requiredAccept": "Lesen Sie sie unter {{url}} und akzeptieren Sie sie unter {{acceptUrl}}, führen Sie den Befehl danach erneut aus.",
+      "requiredAccept": "Die geltenden Nutzungsbedingungen wurden für dieses Konto nicht akzeptiert, deshalb hat der Server die Anfrage abgelehnt. Lesen Sie sie unter {{url}} und akzeptieren Sie sie unter {{acceptUrl}}, führen Sie den Befehl danach erneut aus.",
       "requiredFree": "Die Nutzungsbedingungen wurden für diese kostenlose Lizenz nicht akzeptiert. Lesen Sie sie unter {{url}} und übergeben Sie dann {{flag}} oder setzen Sie {{env}}.",
       "upcoming": "Die neuen Nutzungsbedingungen {{version}} gelten ab dem {{effective}}. Sie finden sie unter {{url}}."
     },

@@ -1062,6 +1062,8 @@
         "attached": "数据存储 \"{{ref}}\" 已挂接到 {{machine}}。",
         "cowSizeOption": "--writes local 时使用的覆盖层大小",
         "csiWorkerEnabled": "已在 {{machine}} 上为 \"{{ref}}\" 启用 CSI。",
+        "csiWorkerLookupFailed": "无法查询数据存储 \"{{ref}}\" 所属的集群 ({{error}})，因此挂接到 {{machine}} 将继续进行，但不会启用 CSI。在 CSI 启用之前，{{machine}} 上的动态 PVC 会一直处于 Pending 状态。",
+        "csiWorkerPending": "数据存储 \"{{ref}}\" 仍在挂接到 {{machine}}，因此尚未为其启用 CSI。rdc job wait 会等待挂接完成；在 CSI 启用之前，{{machine}} 上的动态 PVC 会一直处于 Pending 状态。",
         "csiWorkerStepFailed": "数据存储 \"{{ref}}\" 已挂接到 {{machine}}，但启用 CSI 时在 {{step}} 失败：{{error}}。在该步骤成功之前，其上的动态 PVC 会一直处于 Pending 状态。",
         "description": "将数据存储挂接到机器。同一时刻只能有一台机器持有某个数据存储，因此将其挂接到别处即为迁移：旧持有者会先释放它，若移交失败则原有挂接保持不变。fork 必须指明其写入方式。",
         "descriptionShort": "将数据存储挂接到机器",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "未接受服务条款，因此没有获取免费许可证。",
       "required": "此账户尚未接受服务条款。请在 {{url}} 接受后重新运行命令。",
-      "requiredAccept": "请在 {{url}} 阅读条款，在 {{acceptUrl}} 接受后重新运行命令。",
+      "requiredAccept": "此账户尚未接受现行的服务条款，因此服务器拒绝了该请求。请在 {{url}} 阅读条款，在 {{acceptUrl}} 接受后重新运行命令。",
       "requiredFree": "此免费许可证尚未接受服务条款。请在 {{url}} 阅读后，传入 {{flag}} 或设置 {{env}}。",
       "upcoming": "新的服务条款 {{version}} 将于 {{effective}} 生效。请在 {{url}} 阅读。"
     },

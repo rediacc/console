@@ -146,6 +146,17 @@ try {
     fail(`identical refusal ${JSON.stringify(idPlan.refused)}`);
   if (idPlan.stamp.map(([k]) => k).join() !== 'p.methodologyHref')
     fail('an identical methodologyHref was not stamped');
+  // f0fa40f0.1: an English sentence under a methodologyHref key is prose and is refused.
+  const proseHref = planStamps({
+    enValues: { 'p.methodologyHref': 'Read our methodology page' },
+    enHashes: { 'p.methodologyHref': '3' },
+    localeValues: { de: { 'p.methodologyHref': 'Read our methodology page' } },
+    ledger: { languages: {} },
+    prefixes: ['p'],
+    langs: ['de'],
+  }).de;
+  if (proseHref.refused.map((r) => r.key).join() !== 'p.methodologyHref')
+    fail('an English sentence under methodologyHref was stamped');
 
   // (6) control: the scope assertion must reject the pre-dot matcher `k.startsWith(p)`,
   // which treats `legalNotes.c` as under `legal`. Real planner first, then the mutant.

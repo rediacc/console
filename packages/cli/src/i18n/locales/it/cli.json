@@ -1062,6 +1062,8 @@
         "attached": "Il datastore \"{{ref}}\" è collegato a {{machine}}.",
         "cowSizeOption": "Dimensione dell'overlay per --writes local",
         "csiWorkerEnabled": "CSI è abilitato per \"{{ref}}\" su {{machine}}.",
+        "csiWorkerLookupFailed": "Impossibile cercare il cluster del datastore \"{{ref}}\" ({{error}}), quindi il collegamento a {{machine}} procede senza abilitare CSI. I PVC dinamici su {{machine}} restano in Pending finché CSI non viene abilitato.",
+        "csiWorkerPending": "Il datastore \"{{ref}}\" è ancora in fase di collegamento a {{machine}}, quindi CSI non è stato abilitato. rdc job wait attende il termine del collegamento; i PVC dinamici su {{machine}} restano in Pending finché CSI non viene abilitato.",
         "csiWorkerStepFailed": "Il datastore \"{{ref}}\" è collegato a {{machine}}, ma l'abilitazione di CSI non è riuscita al passaggio {{step}}: {{error}}. I PVC dinamici su di esso restano in Pending finché il passaggio non riesce.",
         "description": "Collega un datastore a una macchina. Un datastore è detenuto da una sola macchina alla volta, quindi collegarlo altrove lo sposta: il vecchio detentore lo rilascia per primo, e un handoff fallito lascia intatto il collegamento originale. Un fork deve indicare dove vanno le sue scritture.",
         "descriptionShort": "Collega un datastore a una macchina",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "I Termini di servizio non sono stati accettati, quindi nessuna licenza gratuita è stata richiesta.",
       "required": "I Termini di servizio non sono stati accettati per questo account. Accettali su {{url}}, poi esegui di nuovo il comando.",
-      "requiredAccept": "Leggili su {{url}}, accettali su {{acceptUrl}}, poi esegui di nuovo il comando.",
+      "requiredAccept": "I Termini di servizio in vigore non sono stati accettati per questo account, quindi il server ha rifiutato la richiesta. Leggili su {{url}}, accettali su {{acceptUrl}}, poi esegui di nuovo il comando.",
       "requiredFree": "I Termini di servizio non sono stati accettati per questa licenza gratuita. Leggili su {{url}}, poi passa {{flag}} oppure imposta {{env}}.",
       "upcoming": "I nuovi Termini di servizio {{version}} entrano in vigore il {{effective}}. Leggili su {{url}}."
     },

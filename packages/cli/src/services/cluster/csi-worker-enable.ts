@@ -12,7 +12,9 @@ import { controlDatastoreMount, dispatch } from './cluster-kube.js';
 import { controlMember } from './cluster-membership.js';
 import { namedDatastoreMount } from './cluster-target.js';
 
-export type CsiWorkerStep = 'kube_csi_csr' | 'kube_csi_sign' | 'kube_csi_node_install';
+export type CsiWorkerStep =
+  | 'cluster_lookup'
+  | 'kube_csi_csr' | 'kube_csi_sign' | 'kube_csi_node_install';
 
 export type CsiWorkerResult =
   | { enabled: true }
@@ -47,10 +49,9 @@ export async function resolveWorkerCsi(
     return await needsWorkerCsi(cluster, machine);
   } catch (error) {
     outputService.warn(
-      t('commands.datastore.attach.csiWorkerStepFailed', {
+      t('commands.datastore.attach.csiWorkerLookupFailed', {
         ref: datastore,
         machine,
-        step: 'cluster lookup',
         error: error instanceof Error ? error.message : String(error),
       })
     );
@@ -60,10 +61,11 @@ export async function resolveWorkerCsi(
 
 export async function enableCsiOnWorker(options: CsiWorkerOptions): Promise<CsiWorkerResult> {
   const { datastore, cluster, machine, debug } = options;
-  let step: CsiWorkerStep = 'kube_csi_csr';
+  let step: CsiWorkerStep = 'cluster_lookup';
   try {
     const control = controlMember(cluster, await getCluster(cluster)).name;
     if (control === machine) return { enabled: false, reason: 'control-node' };
+    step = 'kube_csi_csr';
     const csr = await dispatch(
       'kube_csi_csr',
       machine,

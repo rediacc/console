@@ -116,8 +116,12 @@ describe('enableCsiOnWorker', () => {
       cluster: 'missing',
       machine: 'agent-1',
     });
-    expect(res).toMatchObject({ enabled: false, reason: 'failed' });
+    // bdd03024.1/.2: the pre-attach lookup warns without claiming an attach, the post-attach one names its own step.
+    expect(res).toMatchObject({ enabled: false, reason: 'failed', step: 'cluster_lookup' });
     expect(warn).toHaveBeenCalledTimes(2);
+    expect(String(warn.mock.calls[0][0])).toContain('Could not look up the cluster');
+    expect(String(warn.mock.calls[0][0])).not.toContain('is attached to');
+    expect(String(warn.mock.calls[1][0])).toContain('cluster_lookup');
   });
 
   it('skips every hop on the control node', async () => {

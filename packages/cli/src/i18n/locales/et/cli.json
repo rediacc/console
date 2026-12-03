@@ -1062,6 +1062,8 @@
         "attached": "Andmehoidla \"{{ref}}\" on ühendatud masinaga {{machine}}.",
         "cowSizeOption": "Ülekatte suurus lipu --writes local jaoks",
         "csiWorkerEnabled": "CSI on \"{{ref}}\" jaoks masinas {{machine}} lubatud.",
+        "csiWorkerLookupFailed": "Andmehoidla \"{{ref}}\" klastrit ei õnnestunud leida ({{error}}), seega jätkub ühendamine masinaga {{machine}} ilma CSI-d lubamata. Masina {{machine}} dünaamilised PVC-d jäävad olekusse Pending, kuni CSI on lubatud.",
+        "csiWorkerPending": "Andmehoidla \"{{ref}}\" ühendamine masinaga {{machine}} alles käib, seega CSI-d selle jaoks ei lubatud. Käsk rdc job wait ootab ühendamise lõpuni; masina {{machine}} dünaamilised PVC-d jäävad olekusse Pending, kuni CSI on lubatud.",
         "csiWorkerStepFailed": "Andmehoidla \"{{ref}}\" on ühendatud masinaga {{machine}}, kuid CSI lubamine ebaõnnestus sammus {{step}}: {{error}}. Selle dünaamilised PVC-d jäävad olekusse Pending, kuni samm õnnestub.",
         "description": "Ühenda andmehoidla masinaga. Täpselt üks masin hoiab andmehoidlat korraga, seega selle ühendamine mujale liigutab selle: vana hoidja loobub sellest esmalt ning ebaõnnestunud üleandmine jätab algse ühenduse puutumata. Fork peab ütlema, kuhu selle kirjutused lähevad.",
         "descriptionShort": "Ühenda andmehoidla masinaga",
@@ -4193,7 +4195,7 @@
     "terms": {
       "declined": "Kasutustingimustega ei nõustutud, seega tasuta litsentsi ei laaditud.",
       "required": "Selle konto kasutustingimustega pole nõustutud. Nõustu nendega aadressil {{url}} ja käivita käsk uuesti.",
-      "requiredAccept": "Loe neid aadressil {{url}}, nõustu nendega aadressil {{acceptUrl}} ja käivita käsk uuesti.",
+      "requiredAccept": "Selle konto jaoks pole kehtivate kasutustingimustega nõustutud, seega server lükkas päringu tagasi. Loe neid aadressil {{url}}, nõustu nendega aadressil {{acceptUrl}} ja käivita käsk uuesti.",
       "requiredFree": "Selle tasuta litsentsi kasutustingimustega ei nõustutud. Loe neid aadressil {{url}}, seejärel anna {{flag}} või määra {{env}}.",
       "upcoming": "Uued kasutustingimused {{version}} jõustuvad {{effective}}. Loe neid aadressil {{url}}."
     },

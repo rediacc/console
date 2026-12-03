@@ -843,6 +843,8 @@
   "commands.datastore.attach.attached": "Il datastore \"{{ref}}\" è collegato a {{machine}}.",
   "commands.datastore.attach.cowSizeOption": "Dimensione dell'overlay per --writes local",
   "commands.datastore.attach.csiWorkerEnabled": "CSI è abilitato per \"{{ref}}\" su {{machine}}.",
+  "commands.datastore.attach.csiWorkerLookupFailed": "Impossibile cercare il cluster del datastore \"{{ref}}\" ({{error}}), quindi il collegamento a {{machine}} procede senza abilitare CSI. I PVC dinamici su {{machine}} restano in Pending finché CSI non viene abilitato.",
+  "commands.datastore.attach.csiWorkerPending": "Il datastore \"{{ref}}\" è ancora in fase di collegamento a {{machine}}, quindi CSI non è stato abilitato. rdc job wait attende il termine del collegamento; i PVC dinamici su {{machine}} restano in Pending finché CSI non viene abilitato.",
   "commands.datastore.attach.csiWorkerStepFailed": "Il datastore \"{{ref}}\" è collegato a {{machine}}, ma l'abilitazione di CSI non è riuscita al passaggio {{step}}: {{error}}. I PVC dinamici su di esso restano in Pending finché il passaggio non riesce.",
   "commands.datastore.attach.description": "Collega un datastore a una macchina. Un datastore è detenuto da una sola macchina alla volta, quindi collegarlo altrove lo sposta: il vecchio detentore lo rilascia per primo, e un handoff fallito lascia intatto il collegamento originale. Un fork deve indicare dove vanno le sue scritture.",
   "commands.datastore.attach.descriptionShort": "Collega un datastore a una macchina",
