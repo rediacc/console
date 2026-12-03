@@ -96,7 +96,12 @@
         "workers/mcp/wrangler.asia.toml"
       ],
       "owner": ".ci/rediacc_ci/release/local.py",
-      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data"
+      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data",
+      "capabilities": {
+        "boot-test": {
+          "config": "workers/account/wrangler.asia.toml"
+        }
+      }
     },
     {
       "id": "shared-region:eu",
@@ -110,7 +115,12 @@
         "workers/mcp/wrangler.eu.toml"
       ],
       "owner": ".ci/rediacc_ci/release/local.py",
-      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data"
+      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data",
+      "capabilities": {
+        "boot-test": {
+          "config": "workers/account/wrangler.eu.toml"
+        }
+      }
     },
     {
       "id": "shared-region:us",
@@ -124,7 +134,12 @@
         "workers/mcp/wrangler.us.toml"
       ],
       "owner": ".ci/rediacc_ci/release/local.py",
-      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data"
+      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data",
+      "capabilities": {
+        "boot-test": {
+          "config": "workers/account/wrangler.us.toml"
+        }
+      }
     },
     {
       "id": "bench:asia",
@@ -138,7 +153,10 @@
         "workers/mcp/wrangler.bench-asia.toml"
       ],
       "owner": ".ci/rediacc_ci/ops/deploy_bench.py",
-      "purpose": "the bench of a region, deployed by deploy_bench"
+      "purpose": "the bench of a region, deployed by deploy_bench",
+      "capabilities": {
+        "config-parity": {}
+      }
     },
     {
       "id": "bench:eu",
@@ -152,7 +170,10 @@
         "workers/mcp/wrangler.bench-eu.toml"
       ],
       "owner": ".ci/rediacc_ci/ops/deploy_bench.py",
-      "purpose": "the bench of a region, deployed by deploy_bench"
+      "purpose": "the bench of a region, deployed by deploy_bench",
+      "capabilities": {
+        "config-parity": {}
+      }
     },
     {
       "id": "bench:us",
@@ -166,7 +187,10 @@
         "workers/mcp/wrangler.bench-us.toml"
       ],
       "owner": ".ci/rediacc_ci/ops/deploy_bench.py",
-      "purpose": "the bench of a region, deployed by deploy_bench"
+      "purpose": "the bench of a region, deployed by deploy_bench",
+      "capabilities": {
+        "config-parity": {}
+      }
     },
     {
       "id": "enterprise-company:control-d1",
@@ -779,6 +803,7 @@
         "enterprise-company"
       ],
       "supplied_by": "PLAN-account-api-health.md B1, DI18",
+      "consumer": "workers/account/src/__tests__/boot-matrix.test.ts",
       "params": [
         "config"
       ]
@@ -800,7 +825,8 @@
       "kinds": [
         "bench"
       ],
-      "supplied_by": "PLAN-account-api-health.md B2"
+      "supplied_by": "PLAN-account-api-health.md B2",
+      "consumer": ".ci/scripts/quality/check_config_parity.py"
     },
     "ttl": {
       "kinds": [

@@ -42,17 +42,46 @@ import _cipath
 import _gate_args
 from rediacc_ci.deploy import deploy_www
 
+
+class CannotRunError(Exception):
+    """No verdict is possible: the instrument is not seeing the tree."""
+
+
 WORKER_DIR = ("workers", "account")
-PRODUCTION = ("wrangler.eu.toml", "wrangler.us.toml", "wrangler.asia.toml")
-BENCH = ("wrangler.bench-eu.toml", "wrangler.bench-us.toml", "wrangler.bench-asia.toml")
+INVENTORY_REL = (".ci", "config", "cloud-inventory.json")
+ACCOUNT_DIR = "workers/account/"
+
+
+def inventory_configs(kind: str, inventory: pathlib.Path | None = None) -> tuple[str, ...]:
+    """The account wrangler file names of the inventory rows of `kind` (`.ci/config/cloud-inventory.json`, PLAN-cloud-inventory.md DI14), so a region added there joins this gate with no edit here. Zero names is CannotRunError."""
+    path = inventory or pathlib.Path(__file__).resolve().parents[3].joinpath(*INVENTORY_REL)
+    try:
+        targets = json.loads(path.read_text(encoding="utf-8"))["targets"]
+    except (OSError, ValueError, KeyError) as exc:
+        msg = "%s could not be read as the deploy inventory: %s" % (path, exc)
+        raise CannotRunError(msg) from None
+    names = sorted(
+        c.removeprefix(ACCOUNT_DIR)
+        for t in targets
+        if t.get("kind") == kind
+        for c in t.get("configs") or ()
+        if c.startswith(ACCOUNT_DIR)
+    )
+    if not names:
+        msg = (
+            "the deploy inventory lists no %s account config; a green here would mean nothing"
+            % kind
+        )
+        raise CannotRunError(msg)
+    return tuple(names)
+
+
+PRODUCTION = inventory_configs("shared-region")
+BENCH = inventory_configs("bench")
 PREVIEW = "deploy_www PREVIEW_TOML"
 TARGETS = (*BENCH, PREVIEW)
 ALLOWLIST_REL = (".ci", "config", "config-parity-allowlist.json")
 BLOCKER = "BLOCKER:"
-
-
-class CannotRunError(Exception):
-    """No verdict is possible: the instrument is not seeing the tree."""
 
 
 def shape(doc: dict) -> dict:

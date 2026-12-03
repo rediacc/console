@@ -10,13 +10,6 @@
   ],
   "ids": [
     {
-      "id": "002a377a42c15e38",
-      "rule": "M1",
-      "row": "bench:asia",
-      "capability": "config-parity",
-      "company": false
-    },
-    {
       "id": "f3dc407eef28b124",
       "rule": "M1",
       "row": "bench:asia",
@@ -31,13 +24,6 @@
       "company": false
     },
     {
-      "id": "fd0b8c000d5e0dbf",
-      "rule": "M1",
-      "row": "bench:eu",
-      "capability": "config-parity",
-      "company": false
-    },
-    {
       "id": "40e3e68c1b066a6b",
       "rule": "M1",
       "row": "bench:eu",
@@ -49,13 +35,6 @@
       "rule": "M1",
       "row": "bench:eu",
       "capability": "release-smoke",
-      "company": false
-    },
-    {
-      "id": "29ca78cd5a1abcc8",
-      "rule": "M1",
-      "row": "bench:us",
-      "capability": "config-parity",
       "company": false
     },
     {
@@ -465,13 +444,6 @@
       "company": false
     },
     {
-      "id": "f314b8ccfc048657",
-      "rule": "M1",
-      "row": "shared-region:asia",
-      "capability": "boot-test",
-      "company": false
-    },
-    {
       "id": "f39afac711146a4f",
       "rule": "M1",
       "row": "shared-region:asia",
@@ -497,13 +469,6 @@
       "rule": "M1",
       "row": "shared-region:eu",
       "capability": "alert",
-      "company": false
-    },
-    {
-      "id": "0127a6a5dda3a9db",
-      "rule": "M1",
-      "row": "shared-region:eu",
-      "capability": "boot-test",
       "company": false
     },
     {
@@ -535,13 +500,6 @@
       "company": false
     },
     {
-      "id": "d707b90c50c278af",
-      "rule": "M1",
-      "row": "shared-region:us",
-      "capability": "boot-test",
-      "company": false
-    },
-    {
       "id": "ddacf401fc574ebd",
       "rule": "M1",
       "row": "shared-region:us",
@@ -567,20 +525,6 @@
       "rule": "M2",
       "row": "matrix",
       "capability": "alert",
-      "company": false
-    },
-    {
-      "id": "6b590c0f86d1e251",
-      "rule": "M2",
-      "row": "matrix",
-      "capability": "boot-test",
-      "company": false
-    },
-    {
-      "id": "125b627758bdd9ef",
-      "rule": "M2",
-      "row": "matrix",
-      "capability": "config-parity",
       "company": false
     },
     {

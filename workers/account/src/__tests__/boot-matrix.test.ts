@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
@@ -51,12 +52,38 @@ const ROUTES: ReadonlyArray<readonly [string, number]> = [
   ['/account/api/v1/telemetry/config', 200],
 ];
 
-const PRODUCTION = ['wrangler.eu.toml', 'wrangler.us.toml', 'wrangler.asia.toml'] as const;
-const BENCH = [
-  'wrangler.bench-eu.toml',
-  'wrangler.bench-us.toml',
-  'wrangler.bench-asia.toml',
-] as const;
+/**
+ * The config lists come from the deploy inventory (.ci/config/cloud-inventory.json, PLAN-cloud-inventory.md DI14): a
+ * shared-region row's `boot-test` capability names its account config, and a bench row lists it in `configs`. A region
+ * added to the inventory joins the matrix with no edit here.
+ */
+interface InventoryTarget {
+  kind: string;
+  configs?: string[];
+  capabilities?: Record<string, { config?: string }>;
+}
+const INVENTORY = (
+  JSON.parse(readFileSync(`${REPO}.ci/config/cloud-inventory.json`, 'utf-8')) as {
+    targets: InventoryTarget[];
+  }
+).targets;
+const ACCOUNT_DIR = 'workers/account/';
+
+function accountConfigs(kind: string): string[] {
+  const out = INVENTORY.filter((t) => t.kind === kind).flatMap((t) => {
+    const named = t.capabilities?.['boot-test']?.config;
+    const paths = named ? [named] : (t.configs ?? []).filter((c) => c.startsWith(ACCOUNT_DIR));
+    return paths.map((c) => c.slice(ACCOUNT_DIR.length));
+  });
+  if (out.length === 0)
+    throw new Error(
+      `the deploy inventory lists no ${kind} account config; the matrix would be empty`
+    );
+  return out.sort((a, b) => a.localeCompare(b));
+}
+
+const PRODUCTION = accountConfigs('shared-region');
+const BENCH = accountConfigs('bench');
 const PREVIEW = 'deploy_www PREVIEW_TOML';
 const CONFIGS = [...PRODUCTION, ...BENCH, PREVIEW];
 
@@ -278,7 +305,7 @@ function strictSubsets(keys: readonly string[]): string[][] {
 
 function secretsOf(config: string): string[] {
   if (config === PREVIEW) return PREVIEW_SECRETS;
-  return (BENCH as readonly string[]).includes(config) ? BENCH_SECRETS : PRODUCTION_SECRETS;
+  return BENCH.includes(config) ? BENCH_SECRETS : PRODUCTION_SECRETS;
 }
 
 function pick(keys: readonly string[]): Record<string, string> {
