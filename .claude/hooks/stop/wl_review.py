@@ -3913,6 +3913,27 @@ def _token_names_anchored(
     return False
 
 
+def strip_repo_label(root, branch, finding_id):
+    """The bare finding id of `finding_id`, which may be spelled `<repo label>:<id>` (`private/account:90df995f.1`), as a submodule's commit is named elsewhere.
+
+    The label must be the repository of the record holding the finding: a record of another repository refuses, naming the label it carries. A bare id is returned unchanged.
+    """
+    label, sep, bare = finding_id.rpartition(":")
+    if not sep or not label or not bare:
+        return finding_id
+    try:
+        _path, review, _f = find_finding(root, branch, bare)
+    except ValueError:
+        raise ValueError(
+            "finding %s matches no review record in %s" % (finding_id, branch_dir(root, branch))
+        ) from None
+    if review.repo != label:
+        raise ValueError(
+            "finding %s belongs to the record of %s, not %s" % (bare, review.repo, label)
+        )
+    return bare
+
+
 def mark_target(root, branch, finding_id):
     """(root, branch) of the record a mark of `finding_id` writes: the landing tree and its branch when the reviewed commit belongs to the landing branch, else (`root`, `branch`).
 
@@ -4549,6 +4570,10 @@ def verb(name, me, args, root, items_loader, branch=None, asked_ok=None):
         if not branch:
             return 1, "refused: HEAD is on no branch, so no review directory applies"
         items = items_loader() if args[1] == "waived" else None
+        try:
+            args = [strip_repo_label(root, branch, args[0]), *args[1:]]
+        except ValueError as exc:
+            return 1, "refused: %s" % exc
         where, owner = mark_target(root, branch, args[0])
         moved = (
             ""

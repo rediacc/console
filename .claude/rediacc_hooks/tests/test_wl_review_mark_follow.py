@@ -1129,3 +1129,57 @@ def test_branch_copies_raises_when_the_rev_list_fallback_fails(tmp_path, monkeyp
     _failing(monkeypatch, "rev-list")
     with pytest.raises(ValueError, match=r"git rev-list .* failed .*exit 128"):
         R.branch_copies(str(repo), reviewed, pid)
+
+
+# `--review-mark` takes a finding id spelled with its repository label (`private/account:90df995f.1`, here `console:`), as the review listings and the stop report print it. The label must name the repository of the record, so a wrong label still refuses. CONTROL: the bare id and a bare id of another repository keep their old behaviour.
+def _prefix_world(tmp_path):
+    repo = _repo(tmp_path)
+    reviewed = _commit(repo, "feat: a", a_dot_py="x = 1\n")
+    fid = _record(repo, reviewed, "a.py", "the branch is untested", repo_label="console")
+    return repo, reviewed, fid
+
+
+def _prefix_resolution(repo, reviewed):
+    return R.read_review(R.review_path(repo, BRANCH, reviewed))[0].findings[0].resolution
+
+
+def test_a_repo_prefixed_id_marks_the_finding(tmp_path):
+    repo, reviewed, fid = _prefix_world(tmp_path)
+    rc, text = R.verb(
+        "--review-mark",
+        ME,
+        ["console:%s" % fid, "not-a-bug", "a.py:1 the branch is covered there"],
+        pathlib.Path(repo),
+        dict,
+        branch=BRANCH,
+    )
+    assert rc == 0, text
+    assert _prefix_resolution(repo, reviewed).startswith("not-a-bug")
+
+
+def test_control_the_bare_id_still_marks(tmp_path):
+    repo, _reviewed, fid = _prefix_world(tmp_path)
+    rc, text = R.verb(
+        "--review-mark",
+        ME,
+        [fid, "not-a-bug", "a.py:1 the branch is covered there"],
+        pathlib.Path(repo),
+        dict,
+        branch=BRANCH,
+    )
+    assert rc == 0, text
+
+
+def test_control_a_label_of_another_repository_is_refused(tmp_path):
+    repo, reviewed, fid = _prefix_world(tmp_path)
+    rc, text = R.verb(
+        "--review-mark",
+        ME,
+        ["private/account:%s" % fid, "not-a-bug", "a.py:1 the branch is covered there"],
+        pathlib.Path(repo),
+        dict,
+        branch=BRANCH,
+    )
+    assert rc == 1
+    assert "console" in text
+    assert _prefix_resolution(repo, reviewed) == "open"
