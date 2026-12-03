@@ -12,6 +12,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.core import bws_env
+from rediacc_ci.enterprise import company_probe, control_db, registry
 from rediacc_ci.housekeeping import cf_inventory, cf_leftovers
 from rediacc_ci.quality import deploy_inventory as DI
 
@@ -373,3 +374,173 @@ def test_main_static_never_asks_the_store(tmp_path, monkeypatch):
 
     monkeypatch.setattr(DI, "_hydrate", forbidden)
     assert DI.main(["--static"]) == 0
+
+
+# --------------------------------------------------------------------------- held by box, bench exemptions, the tree's evidence
+
+
+def test_a_company_cell_behind_an_open_box_is_held_and_printed(tmp_path):
+    root = fixture(tmp_path)
+    DI.hold_box(root, " ")
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, DI.UNCOVERED))
+    assert rc == 0, text
+    assert "HELD probe of 2 company(ies)" in text
+    assert "until %s DI99 ticks" % DI.PLAN in text
+    assert "2 judged (2 covered), 2 held by an open box" in text
+    cache = json.loads((root / DI.CACHE_REL).read_text(encoding="utf-8"))
+    assert cache["shape"]["company_cells"] == {"judged": 2, "covered": 2, "held": 2, "exempt": 0}
+
+
+def test_without_the_hold_rule_the_same_cell_is_red(tmp_path, monkeypatch):
+    """Control: the hold, and nothing else, is what greens the open-box case."""
+    root = fixture(tmp_path)
+    DI.hold_box(root, " ")
+    monkeypatch.setattr(DI, "company_holds", lambda *_a: ({}, {}))
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, DI.UNCOVERED))
+    assert rc == 1
+    key = cf_inventory.company_id_key(DI.UNCOVERED["id"])
+    assert "M1 enterprise-company:%s probe" % key in text
+
+
+def test_a_ticked_box_releases_the_hold_and_the_cell_is_judged(tmp_path):
+    root = fixture(tmp_path)
+    DI.hold_box(root, "x")
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, DI.UNCOVERED))
+    assert rc == 1
+    assert "HELD" not in text
+    key = cf_inventory.company_id_key(DI.UNCOVERED["id"])
+    assert "M1 enterprise-company:%s probe" % key in text
+
+
+def test_a_box_the_plan_does_not_carry_holds_nothing(tmp_path):
+    root = fixture(tmp_path)
+    DI.hold_box(root, " ")
+    (root / DI.PLAN_FILES[0]).write_text("- [ ] DI1 another box\n", encoding="utf-8")
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, DI.UNCOVERED))
+    assert rc == 1
+    assert "its box DI99 is not in %s, so no hold applies" % DI.PLAN in text
+
+
+def test_the_closed_plan_under_done_is_read_when_the_live_one_is_a_stub(tmp_path):
+    root = fixture(tmp_path)
+    DI.hold_box(root, " ")
+    live = root / DI.PLAN_FILES[0]
+    done = root / DI.PLAN_FILES[1]
+    done.parent.mkdir(parents=True, exist_ok=True)
+    done.write_text(live.read_text(encoding="utf-8"), encoding="utf-8")
+    live.write_text("moved to _done/\n", encoding="utf-8")
+    assert DI.plan_box_marks(root) == {"DI99": " "}
+
+
+def test_a_company_half_whose_every_cell_is_held_is_red(tmp_path):
+    root = fixture(tmp_path)
+    edit(root, lambda d: d["matrix"]["probe"].update(supplied_by="DI99"))
+    DI.hold_box_plan(root, " ")
+    rc, text = DI.run_fixture(root, companies=(DI.UNCOVERED,))
+    assert rc == 1
+    assert "judged zero cells" in text
+    # Control: zero companies listed is not the vacuous case.
+    assert DI.run_fixture(root, companies=())[0] == 0
+
+
+def test_a_bench_company_probe_is_exempt_and_the_same_company_off_bench_is_red(tmp_path):
+    root = fixture(tmp_path)
+    key = cf_inventory.company_id_key(DI.UNCOVERED["id"])
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, dict(DI.UNCOVERED, bench=True)))
+    assert rc == 0, text
+    assert "EXEMPT probe of 1 bench lab company(ies) (%s): BLOCKER:" % key in text
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, DI.UNCOVERED))
+    assert rc == 1
+    assert "M1 enterprise-company:%s probe" % key in text
+
+
+def test_a_void_bench_exemption_is_judged(tmp_path, monkeypatch):
+    root = fixture(tmp_path)
+    reason, _alive = DI.BENCH_COMPANY_EXEMPT["probe"]
+    monkeypatch.setitem(DI.BENCH_COMPANY_EXEMPT, "probe", (reason, lambda: False))
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, dict(DI.UNCOVERED, bench=True)))
+    assert rc == 1
+    assert "EXEMPTION VOID, so the cell is judged: probe" in text
+
+    def broken():
+        raise ImportError("gone")
+
+    monkeypatch.setitem(DI.BENCH_COMPANY_EXEMPT, "probe", (reason, broken))
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, dict(DI.UNCOVERED, bench=True)))
+    assert rc == 1
+    assert "its liveness read failed: ImportError" in text
+
+
+def test_the_bench_exemptions_are_live_on_the_real_tree():
+    live, void = DI.bench_exemptions()
+    assert void == []
+    assert set(live) == {"probe", "alert"}
+    assert all(reason.startswith("BLOCKER: ") for reason in live.values())
+
+
+def test_the_probe_liveness_reds_a_probe_that_reads_bench(monkeypatch):
+    """Control of the liveness read itself: a company_probe that lists the bench databases voids the exemption."""
+    monkeypatch.setattr(
+        company_probe,
+        "live_companies",
+        lambda query: registry.Registry(query, bench=True).companies(),
+    )
+    assert DI._probe_reads_production_only() is False
+
+
+def _family_caps(root) -> dict:
+    doc = json.loads(cf_inventory.inventory_path(root).read_text(encoding="utf-8"))
+    family = next(t for t in doc["targets"] if t["kind"] == "enterprise-company")
+    return family.get("capabilities") or {}
+
+
+def test_the_tree_evidences_the_company_boot_test(tmp_path):
+    root = paths.repo_root()
+    evidence = DI.repo_company_evidence(root, _family_caps(root))
+    assert evidence("boot-test", "deadbeef") == ""
+    # Controls: another config, and a tree with no enterprise boot case, are red.
+    other = {"boot-test": {"config": "workers/account/wrangler.eu.toml"}}
+    wrong = DI.repo_company_evidence(root, other)
+    assert "not the template onboarding renders" in wrong("boot-test", "deadbeef")
+    bare = tmp_path / "bare"
+    (bare / "workers/account").mkdir(parents=True)
+    (bare / "workers/account/enterprise.template.toml").write_text("", encoding="utf-8")
+    missing = DI.repo_company_evidence(bare, _family_caps(root))
+    assert "the enterprise boot case" in missing("boot-test", "deadbeef")
+    # Every other capability has no reader in the tree, so a judged cell of it is red.
+    assert "enterprise-deadbeef" in evidence("probe", "deadbeef")
+    assert "no reader" in evidence("release-smoke", "deadbeef")
+
+
+def test_the_real_holds_name_only_open_boxes():
+    root = paths.repo_root()
+    doc = json.loads(cf_inventory.inventory_path(root).read_text(encoding="utf-8"))
+    marks = DI.plan_box_marks(root)
+    assert marks, "the plan carries no DI box: every hold would lapse"
+    required = [
+        c for c, s in doc["matrix"].items() if "enterprise-company" in s["kinds"] and c != "owner"
+    ]
+    held, lapsed = DI.company_holds(doc["matrix"], required, marks)
+    assert lapsed == {}
+    for boxes in held.values():
+        assert all(marks[b] != "x" for b in boxes.split(", "))
+
+
+def test_the_live_listing_tags_each_company_with_its_bench_flag(monkeypatch):
+    monkeypatch.setattr(control_db, "transport", lambda: "q")
+
+    class Fake:
+        def __init__(self, _query, bench=False):
+            self.bench = bench
+
+        def companies(self):
+            return [
+                {"id": "b" if self.bench else "p", "state": "active"},
+                {"id": "gone", "state": "removed"},
+            ]
+
+    monkeypatch.setattr(registry, "Registry", Fake)
+    assert DI._live_companies() == [
+        {"id": "p", "state": "active", "bench": False},
+        {"id": "b", "state": "active", "bench": True},
+    ]

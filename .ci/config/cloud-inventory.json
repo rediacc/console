@@ -199,7 +199,12 @@
         "family": "control-d1"
       },
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
-      "purpose": "one row per Enterprise company in the control databases, expanded at read time and printed masked"
+      "purpose": "one row per Enterprise company in the control databases, expanded at read time and printed masked",
+      "capabilities": {
+        "boot-test": {
+          "config": "workers/account/enterprise.template.toml"
+        }
+      }
     },
     {
       "id": "ring-canary:canary",

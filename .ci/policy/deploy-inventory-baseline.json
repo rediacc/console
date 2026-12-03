@@ -206,87 +206,10 @@
       "company": false
     },
     {
-      "id": "f4ab03709e93e607",
-      "rule": "M1",
-      "row": "enterprise-company:0b125cf9",
-      "capability": "alert",
-      "company": true
-    },
-    {
-      "id": "0fb7892109e4d85b",
-      "rule": "M1",
-      "row": "enterprise-company:0b125cf9",
-      "capability": "boot-test",
-      "company": true
-    },
-    {
-      "id": "bb701fd33d13c15c",
-      "rule": "M1",
-      "row": "enterprise-company:0b125cf9",
-      "capability": "preview-stage",
-      "company": true
-    },
-    {
-      "id": "1c70a34dc7e2b95d",
-      "rule": "M1",
-      "row": "enterprise-company:0b125cf9",
-      "capability": "probe",
-      "company": true
-    },
-    {
-      "id": "9f34fa9b5556eeba",
-      "rule": "M1",
-      "row": "enterprise-company:0b125cf9",
-      "capability": "release-smoke",
-      "company": true
-    },
-    {
-      "id": "4d56c0c4fbefe176",
-      "rule": "M1",
-      "row": "enterprise-company:c45b2a02",
-      "capability": "alert",
-      "company": true
-    },
-    {
-      "id": "cb9c8c9204c41807",
-      "rule": "M1",
-      "row": "enterprise-company:c45b2a02",
-      "capability": "boot-test",
-      "company": true
-    },
-    {
-      "id": "8fbacc89485f3d32",
-      "rule": "M1",
-      "row": "enterprise-company:c45b2a02",
-      "capability": "preview-stage",
-      "company": true
-    },
-    {
-      "id": "b0b8f4d433852764",
-      "rule": "M1",
-      "row": "enterprise-company:c45b2a02",
-      "capability": "probe",
-      "company": true
-    },
-    {
-      "id": "9a2ee6abf7f621d4",
-      "rule": "M1",
-      "row": "enterprise-company:c45b2a02",
-      "capability": "release-smoke",
-      "company": true
-    },
-    {
       "id": "a023d9703a577602",
       "rule": "M1",
       "row": "enterprise-company:control-d1",
       "capability": "alert",
-      "company": false
-    },
-    {
-      "id": "e3970c3e7cc226f3",
-      "rule": "M1",
-      "row": "enterprise-company:control-d1",
-      "capability": "boot-test",
       "company": false
     },
     {
