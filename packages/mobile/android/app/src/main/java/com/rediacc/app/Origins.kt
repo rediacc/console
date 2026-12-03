@@ -26,6 +26,21 @@ object Origins {
     /** The portal URL the WebView loads for a selected origin. */
     fun portalUrl(origin: String): String = "$origin/account/"
 
+    /**
+     * The portal URL an alert opens (a notification tap hands the app `<server>/account/approve/<id>`), when it is on
+     * the selected [origin] and under `/account/`; else null, so a link to any other site never loads in the shell.
+     */
+    fun deepLink(url: String?, origin: String?): String? {
+        if (url == null || origin == null || !sameOrigin(url, origin)) return null
+        val path = try {
+            URI(url.trim()).rawPath
+        } catch (_: Exception) {
+            return null
+        } ?: return null
+        if (!path.startsWith("/account/") || path.split('/').any { it == ".." }) return null
+        return url.trim()
+    }
+
     /** True when [url] is on [origin] exactly (scheme, host and port). */
     fun sameOrigin(url: String?, origin: String?): Boolean {
         if (url == null || origin == null) return false

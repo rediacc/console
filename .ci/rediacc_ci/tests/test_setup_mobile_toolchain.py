@@ -190,3 +190,14 @@ def test_verify_refuses_without_maestro(tmp_path: pathlib.Path) -> None:
     )
     with pytest.raises(mobile_toolchain.MobileToolchainError, match="maestro"):
         mobile_toolchain.verify(tmp_path, lambda _m: None)
+
+
+def test_facts_name_the_pinned_image_and_build_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        mobile_toolchain, "host_arch", lambda: ("x64", "JDK_SHA256_LINUX_X86_64", "x86_64")
+    )
+    pins = _pins()
+    got = mobile_toolchain.facts(paths.repo_root())
+    assert got["system_image"] == mobile_toolchain.system_image(pins, "x86_64")
+    assert got["build_tools"] == pins["ANDROID_BUILD_TOOLS_VERSION"]
+    assert got["android_user_home"].endswith("toolchain/mobile/android-user")

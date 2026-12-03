@@ -9,9 +9,9 @@ describe('npm run mobile', () => {
     expect(env.JAVA_HOME).toBe('/t/jdk');
     expect(env.PATH).toBe('/t/jdk/bin:/usr/bin');
   });
-  it('refuses a signed build and unknown actions', () => {
-    expect(main(['android', 'bundle'])).toBe(1);
-    expect(main(['android', 'nope'])).toBe(1);
-    expect(main([])).toBe(1);
+  it('refuses a signed build and unknown actions', async () => {
+    expect(await main(['android', 'bundle'])).toBe(1);
+    expect(await main(['android', 'nope'])).toBe(1);
+    expect(await main([])).toBe(1);
   });
 });

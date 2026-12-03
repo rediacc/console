@@ -30,6 +30,20 @@ class OriginsTest {
         assertFalse(Origins.sameOrigin("https://eu.rediacc.cloud.evil.example/", "https://eu.rediacc.cloud"))
         assertFalse(Origins.sameOrigin("https://eu.rediacc.cloud:444/", "https://eu.rediacc.cloud"))
     }
+
+    @Test
+    fun deepLinkLoadsOnlyPortalPagesOfTheSelectedServer() {
+        val origin = "https://rediacc.example.com:8443"
+        val approve = "https://rediacc.example.com:8443/account/approve/1b4e28ba-2fa1-11d2-883f-0016d3cca427"
+        assertEquals(approve, Origins.deepLink(approve, origin))
+        assertNull(Origins.deepLink(approve, null))
+        assertNull(Origins.deepLink(null, origin))
+        assertNull(Origins.deepLink("https://rediacc.example.com/account/approve/x", origin))
+        assertNull(Origins.deepLink("https://evil.example:8443/account/approve/x", origin))
+        assertNull(Origins.deepLink("https://rediacc.example.com:8443/other", origin))
+        assertNull(Origins.deepLink("https://rediacc.example.com:8443/account/../other", origin))
+        assertNull(Origins.deepLink("http://rediacc.example.com:8443/account/", origin))
+    }
 }
 
 class RpIdsTest {
@@ -42,4 +56,5 @@ class RpIdsTest {
         assertFalse(RpIds.allowed("cloud", "eu.rediacc.cloud"))
         assertFalse(RpIds.allowed(null, "eu.rediacc.cloud"))
     }
+
 }

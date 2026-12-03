@@ -3,7 +3,9 @@
  *
  *   android debug              debug APK  -> android/app/build/outputs/apk/debug/app-debug.apk
  *   android bundle --unsigned  unsigned AAB -> android/app/build/outputs/bundle/release/app-release.aab
- *   android test               JVM unit tests of the native code
+ *   android test               JVM unit tests of the native code (the app and the test credential provider)
+ *   android e2e [--keep]       debug APK + test provider APK, then the Maestro flows on this host's emulator
+ *                              (scripts/android-e2e.ts); --keep leaves the emulator and servers up until Ctrl-C
  *   ios sim                    simulator .app -> ios/build/sim/App.app (macOS)
  *   ios archive --unsigned     unsigned .xcarchive -> ios/build/App.xcarchive (macOS)
  *
@@ -16,6 +18,7 @@ import { type SpawnSyncOptions, spawnSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runAndroidE2e } from './android-e2e.js';
 
 export const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO = resolve(PKG, '..', '..');
@@ -23,11 +26,12 @@ export const REPO = resolve(PKG, '..', '..');
 export const OUTPUTS = {
   apk: join(PKG, 'android/app/build/outputs/apk/debug/app-debug.apk'),
   aab: join(PKG, 'android/app/build/outputs/bundle/release/app-release.aab'),
+  providerApk: join(PKG, 'android/test-provider/build/outputs/apk/debug/test-provider-debug.apk'),
   iosApp: join(PKG, 'ios/build/sim/App.app'),
   iosArchive: join(PKG, 'ios/build/App.xcarchive'),
 } as const;
 
-const USAGE = `usage: npm run mobile -- android debug|bundle --unsigned|test
+const USAGE = `usage: npm run mobile -- android debug|bundle --unsigned|test|e2e
        npm run mobile -- ios sim|archive --unsigned`;
 
 export class MobileError extends Error {}
@@ -81,14 +85,14 @@ export function requireOutput(path: string): void {
   console.log(`built ${path}`);
 }
 
-function android(action: string | undefined, flags: string[]): void {
+function android(action: string | undefined, flags: string[]): Promise<number> | number {
   const env = toolchainEnv();
   switch (action) {
     case 'debug':
       buildWeb('android');
       gradle(env, [':app:assembleDebug']);
       requireOutput(OUTPUTS.apk);
-      return;
+      return 0;
     case 'bundle':
       if (!flags.includes('--unsigned')) {
         throw new MobileError(
@@ -98,10 +102,23 @@ function android(action: string | undefined, flags: string[]): void {
       buildWeb('android');
       gradle(env, [':app:bundleRelease']);
       requireOutput(OUTPUTS.aab);
-      return;
+      return 0;
     case 'test':
-      gradle(env, [':app:testDebugUnitTest']);
-      return;
+      gradle(env, [':app:testDebugUnitTest', ':test-provider:testDebugUnitTest']);
+      return 0;
+    case 'e2e':
+      buildWeb('android');
+      gradle(env, [':app:assembleDebug', ':test-provider:assembleDebug']);
+      requireOutput(OUTPUTS.apk);
+      requireOutput(OUTPUTS.providerApk);
+      return runAndroidE2e({
+        repo: REPO,
+        pkg: PKG,
+        env,
+        appApk: OUTPUTS.apk,
+        providerApk: OUTPUTS.providerApk,
+        keep: flags.includes('--keep'),
+      });
     default:
       throw new MobileError(USAGE);
   }
@@ -160,13 +177,15 @@ function ios(action: string | undefined, flags: string[]): void {
   }
 }
 
-export function main(argv: string[]): number {
+export async function main(argv: string[]): Promise<number> {
   const [platform, action, ...flags] = argv;
   try {
-    if (platform === 'android') android(action, flags);
-    else if (platform === 'ios') ios(action, flags);
-    else throw new MobileError(USAGE);
-    return 0;
+    if (platform === 'android') return await android(action, flags);
+    if (platform === 'ios') {
+      ios(action, flags);
+      return 0;
+    }
+    throw new MobileError(USAGE);
   } catch (err) {
     console.error(err instanceof MobileError ? err.message : err);
     return 1;
@@ -174,5 +193,5 @@ export function main(argv: string[]): number {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exit(main(process.argv.slice(2)));
+  void main(process.argv.slice(2)).then((code) => process.exit(code));
 }

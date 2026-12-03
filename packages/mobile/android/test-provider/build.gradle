@@ -1,0 +1,33 @@
+// The Rediacc test Credential Provider (PLAN-ai-security-fixes-mobile Design J8): a separate debug-only app that
+// answers Credential Manager passkey requests with software P-256 keys, "none" attestation and PRF through
+// hmac-secret semantics, so the Android e2e run (scripts/android-e2e.ts) can enroll and unlock with a passkey on an
+// emulator that has no Google account. It is never shipped: nothing publishes this module's output.
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    namespace = "com.rediacc.testprovider"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.rediacc.testprovider"
+        // CredentialProviderService is a framework service from API 34 on.
+        minSdkVersion 34
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    kotlinOptions {
+        jvmTarget = '21'
+    }
+}
+
+dependencies {
+    implementation "androidx.credentials:credentials:$androidxCredentialsVersion"
+    testImplementation "junit:junit:$junitVersion"
+    // The JVM unit tests run without the Android runtime, whose org.json is a stub there.
+    testImplementation "org.json:json:20250517"
+}

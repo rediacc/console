@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: the network security config below lets the Android e2e run (scripts/android-e2e.ts) reach its
+     throwaway https server, whose per-run CA the run installs as a user CA on the emulator. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

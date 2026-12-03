@@ -1,0 +1,27 @@
+# Email, then password, then the TOTP the config-store seed enabled.
+appId: com.rediacc.app
+name: login
+---
+- tapOn:
+    id: "email"
+- inputText: ${EMAIL}
+- tapOn: "Continue"
+- tapOn:
+    id: "password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Verify"
+    timeout: 60000
+- runScript:
+    file: scripts/totp.js
+    env:
+      API: ${API}
+      EMAIL: ${EMAIL}
+- tapOn: "000000"
+- inputText: ${output.totp}
+- tapOn: "Verify"
+- extendedWaitUntil:
+    notVisible: "Verify"
+    timeout: 60000

@@ -1,0 +1,17 @@
+# After a cold start (runner: force-stop, then key slots) the key is gone; the passkey's PRF output unlocks it.
+appId: com.rediacc.app
+name: PRF unlock
+---
+- extendedWaitUntil:
+    visible: "Unlock with passkey"
+    timeout: 120000
+- tapOn: "Unlock with passkey"
+- extendedWaitUntil:
+    visible: "Use your saved passkey for Rediacc"
+    timeout: 30000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    notVisible: "Unlock with passkey"
+    timeout: 60000
+- assertVisible: "Recovery Code"
+- assertNotVisible: "Unlock your config"

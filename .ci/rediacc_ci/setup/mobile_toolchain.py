@@ -1,7 +1,7 @@
 """The mobile toolchain `./run.sh setup` installs when MOBILE_TOOLCHAIN=1.
 
     MOBILE_TOOLCHAIN=1 ./run.sh setup
-    PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain install|verify|env
+    PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain install|verify|env|facts
 
 Installs, in this order and one download at a time, the Temurin JDK, Gradle, the Maestro CLI (the e2e flow driver), the Android command-line tools, and the sdkmanager packages the Capacitor shell builds and tests against (platform-tools, the platform, the build-tools, the emulator and one emulator system image). Every version and every sha256 comes from `.devcontainer/toolchain.env` (the pins `npm run pins -- bump toolchain:jdk|gradle|maestro|android-cmdline-tools|android-build-tools` move); nothing here names one. The emulator binary is the one component with no pin, because sdkmanager can only install its newest build.
 
@@ -13,6 +13,7 @@ The Android SDK licences are accepted by `sdkmanager --licenses` when this insta
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import platform
 import shlex
@@ -422,6 +423,17 @@ def _shell_value(value: str) -> str:
     )
 
 
+def facts(root: pathlib.Path) -> dict[str, str]:
+    """What the e2e runner (packages/mobile/scripts/android-e2e.ts) needs to know of the pins, as one JSON object."""
+    pins = pins_of(root)
+    _arch, _key, abi = host_arch()
+    return {
+        "system_image": system_image(pins, abi),
+        "build_tools": pins["ANDROID_BUILD_TOOLS_VERSION"],
+        "android_user_home": str(home(root) / "android-user"),
+    }
+
+
 def run_install(ctx) -> int:
     """The `./run.sh setup` hook: 0 when the toolchain is installed and verified, 1 with the reason printed."""
     ctx.step("Mobile toolchain (MOBILE_TOOLCHAIN=1)")
@@ -443,10 +455,10 @@ def run_install(ctx) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
-    verbs = ("install", "verify", "env")
+    verbs = ("install", "verify", "env", "facts")
     if len(args) != 1 or args[0] not in verbs:
         print(
-            "usage: PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain install|verify|env",
+            "usage: PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain install|verify|env|facts",
             file=sys.stderr,
         )
         return 2
@@ -457,6 +469,8 @@ def main(argv: list[str] | None = None) -> int:
             install(root, lambda m: printer.emit("info", m))
         elif args[0] == "verify":
             verify(root, lambda m: printer.emit("info", m))
+        elif args[0] == "facts":
+            print(json.dumps(facts(root), sort_keys=True))
         else:
             print("\n".join(env_lines(root)))
     except (MobileToolchainError, toolchain.PinError) as exc:

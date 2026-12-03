@@ -1,0 +1,17 @@
+# The bundled picker: a custom https server, probed through /.well-known/server-info, then the portal loads.
+appId: com.rediacc.app
+name: server pick
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Choose a server"
+    timeout: 60000
+- tapOn:
+    id: "server-url"
+- inputText: ${SERVER}
+- hideKeyboard
+- tapOn: "Connect"
+- extendedWaitUntil:
+    visible: "Sign in or create an account"
+    timeout: 180000

@@ -1,5 +1,6 @@
 package com.rediacc.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import com.getcapacitor.BridgeActivity
@@ -18,6 +19,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(PasskeyPlugin::class.java)
         config = shellConfig(ServerStore(this).selected)
         super.onCreate(savedInstanceState)
+        openDeepLink(intent)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 val webView = bridge?.webView
@@ -29,6 +31,21 @@ class MainActivity : BridgeActivity() {
                 }
             }
         })
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openDeepLink(intent)
+    }
+
+    /**
+     * An alert's tap opens the app with the portal page as the intent data (an explicit intent, so no URL filter is
+     * declared); it loads only when it is on the selected server ([Origins.deepLink]).
+     */
+    private fun openDeepLink(intent: Intent?) {
+        val url = Origins.deepLink(intent?.dataString, ServerStore(this).selected) ?: return
+        val webView = bridge?.webView ?: return
+        webView.post { webView.loadUrl(url) }
     }
 
     private fun shellConfig(selected: String?): CapConfig {
