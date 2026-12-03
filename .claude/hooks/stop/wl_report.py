@@ -1616,6 +1616,7 @@ def _peer_live(start):
         worklist = C.worklist_for(start)
     except (OSError, ValueError):
         # No temp directory to hold the worklist path, or a start path that resolves to nothing: the liveness cannot be built, and None keeps every report visible.
+        # The set is complete for worklist_for (mkdir: OSError; resolve of a NUL path: ValueError; a symlink loop does not raise on 3.13+); anything else is a defect and must surface. Proof: test_pl1..4 in test_wl_report_scope.py.
         return None
     return lambda owner: S.session_liveness(worklist, owner)[0] == "live"
 
