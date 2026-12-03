@@ -167,6 +167,68 @@ def test_a_dropped_production_var_reds_the_renderer(tree: pathlib.Path) -> None:
     )
 
 
+def _create(tree, world, inventory, **kw):
+    return release_preview.create(
+        tree,
+        region=kw.pop("region", "eu"),
+        sha=SHA,
+        env=ENV,
+        run=world,
+        ready=lambda _u: True,
+        sleep=lambda _s: None,
+        keygen=lambda: ("priv-key-value", "pub-key-value"),
+        inventory=inventory,
+        **kw,
+    )
+
+
+def _ticks(*readings: float) -> Callable[[], float]:
+    it = iter(readings)
+    return lambda: next(it)
+
+
+def test_create_refuses_a_renderer_that_drops_a_production_var(
+    tree: pathlib.Path, inventory: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = release_preview.render_worker_config
+
+    def dropping(text: str, **kw: str) -> str:
+        return real(text, **kw).replace("ACCOUNT_FORENSICS_S3_BUCKET", "ZZ_DROPPED")
+
+    monkeypatch.setattr(release_preview, "render_worker_config", dropping)
+    world = World("eu")
+    with pytest.raises(release_preview.CreateFailedError) as err:
+        _create(tree, world, inventory)
+    assert "ACCOUNT_FORENSICS_S3_BUCKET" in str(err.value)
+    assert release_preview.worker_name(SHA8, "eu") not in world.workers
+    assert not err.value.state.rows[-1]["ok"]
+
+
+def test_create_records_how_long_the_export_held_the_source(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    world = World("eu")
+    state = _create(tree, world, inventory, clock=_ticks(100.0, 112.5))
+    row = next(r for r in state.rows if r["kind"] == "d1")
+    assert row["ok"]
+    assert "export held %s for 12.5s" % world.source in row["detail"]
+
+
+def test_create_an_export_past_the_budget_fails_before_the_import(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    world = World("eu")
+    over = release_preview.EXPORT_BUDGET_S + 0.5
+    with pytest.raises(release_preview.CreateFailedError) as err:
+        _create(tree, world, inventory, clock=_ticks(0.0, over))
+    assert "past the" in str(err.value)
+    assert world.source in str(err.value)
+    assert not any(a[3:5] == ["d1", "execute"] for a in world.calls)
+    assert not any(a[3:4] == ["deploy"] for a in world.calls)
+    made = [(r.kind, r.name) for r in err.value.state.resources]
+    assert made == [("d1", release_preview.db_name(SHA8, "eu"))]
+
+
 def test_no_secret_value_reaches_argv(tree: pathlib.Path, inventory: pathlib.Path) -> None:
     world = World("eu")
     release_preview.create(

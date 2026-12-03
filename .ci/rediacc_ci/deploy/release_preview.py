@@ -11,7 +11,9 @@ THE VERBS. `create` registers each object in the inventory registry (class `prev
 
 THE RECORD. Every create and every delete is one row, `{op, kind, name, ok, detail}`, printed as JSON and written to `--record` (the release record's preview section). The detail never carries a secret value.
 
-THE D1 COPY HOLDS CUSTOMER ROWS. The preview has no route, never outlives the run, and the export file lives in a temporary directory removed afterwards. UNMEASURED HERE: whether `wrangler d1 export` holds writes on the production database while it runs; box L1 of the plan measures it on bench and records the figure before the stage is wired into a real release.
+THE D1 COPY HOLDS CUSTOMER ROWS. The preview has no route, never outlives the run, and the export file lives in a temporary directory removed afterwards.
+
+THE EXPORT HOLDS THE SOURCE DATABASE. Cloudflare's import/export page (developers.cloudflare.com/d1/best-practices/import-export-data/, read 2026-12-03) says: "A running export will block other database requests." So every second of `d1 export` is a second the region's production account API cannot read or write its database. `create` times the export, writes the measured hold into the D1 row's detail (`export held <source> for <s>s`), and fails the create when the hold passed EXPORT_BUDGET_S, so a database grown past the budget reds the preview stage (and with it that region's production deploy) instead of silently lengthening the hold release after release. The same page refuses an export of a database holding a virtual table; that surfaces as a failed `d1 export` row. The first bench figure is box L1's.
 
 Exit codes: 0 done (stage: smoke green and every delete read back as gone), 1 the smoke is red or a create failed, 3 a teardown failed (named on stderr, the surviving resource stays registered), 2 a bad argument.
 """
@@ -66,6 +68,8 @@ PREVIEW_OVERRIDES = {"ENVIRONMENT": "preview", "SIGNERLESS_PREVIEW": "true"}
 READY_STREAK = 3
 READY_ATTEMPTS = 60
 READY_INTERVAL_S = 2.0
+# The longest the D1 export may hold the region's production database (it blocks every other request while it runs).
+EXPORT_BUDGET_S = 30.0
 
 Runner = deploy_signer.Runner
 Result = deploy_signer.Result
@@ -283,6 +287,7 @@ def create(
     inventory: pathlib.Path | None = None,
     state: State | None = None,
     config: pathlib.Path | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> State:
     """Make the preview of `region` (a slot name: a region id, or `<region>-<tag>` for a company), rendered from `config` when given, else the region's production account config. A failure raises CreateFailedError carrying what was made."""
     sha8 = check_inputs(region, sha)
@@ -314,14 +319,23 @@ def create(
         tmp = tempfile.mkdtemp(prefix="release-preview-")
         try:
             dump = os.path.join(tmp, "export.sql")
+            started = clock()
             _must(run(clone_d1.export_argv(source_db, dump), account_dir, None), "d1 export")
+            held = clock() - started
+            if held > EXPORT_BUDGET_S:
+                raise PreviewError(
+                    "%s: d1 export held %s for %.1fs, past the %.0fs budget"
+                    % (SELF, source_db, held, EXPORT_BUDGET_S)
+                )
             _must(
                 run(clone_d1.execute_file_argv(db, [], dump), account_dir, None),
                 "d1 import into the copy",
             )
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-        state.record("create", "d1", db, True, "copied from the source database")
+        state.record(
+            "create", "d1", db, True, "copied; export held %s for %.1fs" % (source_db, held)
+        )
 
         # The preview signer, with its own delegated key pair.
         _register(
