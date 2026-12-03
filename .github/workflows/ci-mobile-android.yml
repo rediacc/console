@@ -54,6 +54,13 @@ jobs:
       - name: Install the pinned mobile toolchain
         run: PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain install
 
+      # The picker, server-probe and strings tests (vitest) and the native origin rules (JVM).
+      - name: Unit tests
+        run: |
+          (cd packages/mobile && npx vitest run)
+          eval "$(PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain env)"
+          npm run mobile -- android test
+
       - name: Build the debug APK
         run: |
           eval "$(PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain env)"
