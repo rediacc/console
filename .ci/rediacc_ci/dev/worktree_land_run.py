@@ -1,4 +1,4 @@
-"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the writes (picks, generate, and the tail from ticks to gc) and is released while the check runs, so a second land queues for minutes behind the picks and never behind a narrow run.
+"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc. The land lock covers the writes (picks, generate, and the tail from ticks to gc) and is released while the check runs, so a second land queues for minutes behind the picks rather than behind a narrow run. One case still holds it through a check: a red read while another land moved the checkout runs again under the lock, over a still tree, and a land that comes meanwhile queues behind that rerun. The narrow check judges only what the picks made red: it runs once over the pre-pick tree and once after the picks, each with `--json`, and a gate red after the picks stops the land only when it was green or absent before (a base whose verdict cannot be read counts every red as new).
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
@@ -839,8 +839,12 @@ def take_land_lock(live, lease_id, wait=0.0, emit=None):
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write("%d %s\n" % (os.getpid(), lease_id))
         seq = path.with_name(LAND_SEQ)
-        with contextlib.suppress(OSError):
+        try:
             seq.write_text("%d\n" % (_land_seq(live) + 1), encoding="utf-8")
+        except OSError as exc:
+            # An uncounted take would let a check over a checkout this land moved read as still (review 3a7b96b5.4), so the take is refused.
+            path.unlink(missing_ok=True)
+            return None, "the take of %s could not be counted in %s (%s)" % (path, seq, exc)
         return path, ""
 
 
@@ -868,14 +872,18 @@ class LandLock:
         return _land_seq(self.live), git(self.live, "rev-parse", "HEAD").stdout.strip()
 
 
-def unlocked_check(lock, run, command):
-    """Run one check command with the land lock released, so other lands pick meanwhile. Green is final: the tree it judged holds this land's commits. A red read while another land wrote into the checkout (the take count or HEAD moved, or a land holds the lock now) is not trusted, and the command runs once more under the lock, over a still tree. A timeout is never run again."""
+def unlocked_check(lock, run, command, base=None):
+    """Run one check command with the land lock released, so other lands pick meanwhile. Green is final: the tree it judged holds this land's commits. A red read while another land wrote into the checkout (the take count or HEAD moved, or a land holds the lock now) is not trusted, and the command runs once more under the lock, over a still tree. A timeout is never run again.
+
+    With `base` (a `Base`, for a narrow command already carrying `--json`), the verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green, and the two lists are printed for the verdict that stands."""
     mark = lock.mark()
     lock.release()
-    done = _bash(lock.live, command)
-    if done.returncode in (0, TIMED_OUT):
+    done, said = _judged(lock.live, command, base)
+    if done.returncode == 0 or _timed_out(done):
+        _say(run, said)
         return done
     if lock.mark() == mark and not land_lock_path(lock.live).exists():
+        _say(run, said)
         return done
     run.emit(
         "note: another land moved the checkout while `%s` ran red (rc %d), so it runs again under the land lock"
@@ -883,12 +891,145 @@ def unlocked_check(lock, run, command):
     )
     why = lock.take(LAND_TAIL_WAIT)
     if why:
+        _say(run, said)
         run.emit("note: %s, so the red of the moved checkout stands" % why)
         return done
     try:
-        return _bash(lock.live, command)
+        done, said = _judged(lock.live, command, base)
+        _say(run, said)
+        return done
     finally:
         lock.release()
+
+
+# ---------------------------------------------------------------- the base verdict (finding #1c5d620b)
+#
+# The narrow run was red on the base already (i18n hashes, docs-proofs, shard coverage, ...), so every land stopped at its check with the picks landed and nothing ticked. The narrow command now runs once over the pre-pick tree and once after the picks, both with `--json` (scripts/ci-runner/report.ts prints `{..., "gates": [{"id", "status"}, ...]}` last on stdout), and only a gate red after the picks that was green or absent before is a red of this land.
+
+# The statuses that make a runner exit 1 (report.ts: `failed.length > 0 || skipped.length > 0`); `blocked` is no verdict and does not.
+RED_STATUSES = ("fail", "skipped")
+
+
+class Base(NamedTuple):
+    """The gates red over the pre-pick tree; `reds` None when no per-gate verdict could be read, which counts every red after the picks as new."""
+
+    reds: frozenset | None
+    why: str = ""
+
+
+def json_command(narrow, paths=None):
+    """The narrow command with `--json`, ahead of any `--paths` (variadic: it takes every argument after it)."""
+    command = "%s --json" % narrow
+    if paths is not None:
+        command += " --paths %s" % " ".join(shlex.quote(p) for p in paths)
+    return command
+
+
+def gate_verdicts(text):
+    """`{gate id: status}` from the runner's `--json` report, the last top-level `{` line of `text` to the end; None when no report can be read."""
+    lines = (text or "").splitlines()
+    decoder = json.JSONDecoder()
+    for i in range(len(lines) - 1, -1, -1):
+        if lines[i] != "{":
+            continue
+        try:
+            doc, _end = decoder.raw_decode("\n".join(lines[i:]))
+        except ValueError:
+            continue
+        gates = doc.get("gates") if isinstance(doc, dict) else None
+        if not isinstance(gates, list):
+            return None
+        return {
+            g["id"]: g["status"]
+            for g in gates
+            if isinstance(g, dict)
+            and isinstance(g.get("id"), str)
+            and isinstance(g.get("status"), str)
+        }
+    return None
+
+
+def _reds(verdicts):
+    return sorted(g for g, status in verdicts.items() if status in RED_STATUSES)
+
+
+def _names(ids):
+    return ", ".join(ids) if ids else "none"
+
+
+def judge(done, base):
+    """`(verdict, lines)`: `done` judged against `base`. Green, a timeout, or no base stand as they are. A red stands unless its report names at least one red gate and every one of them was red before the picks, in which case the verdict reads rc 0; a red whose report cannot be read, or names no red gate, stands (fail closed)."""
+    if base is None or done.returncode == 0 or _timed_out(done):
+        return done, []
+    verdicts = gate_verdicts(done.stdout)
+    if verdicts is None:
+        return done, [
+            "check: no per-gate verdict could be read from the run's --json report, so its red stands"
+        ]
+    after = _reds(verdicts)
+    if not after:
+        return done, [
+            "check: the run exited %d and its report names no red gate, so its red stands"
+            % done.returncode
+        ]
+    new = [g for g in after if base.reds is None or g not in base.reds]
+    lines = [
+        "check: red before the picks (%s): %s"
+        % (
+            "no verdict" if base.reds is None else len(base.reds),
+            _names(sorted(base.reds or ())),
+        ),
+        "check: red after the picks (%d): %s" % (len(after), _names(after)),
+        "check: new red after the picks (%d): %s" % (len(new), _names(new)),
+    ]
+    if new:
+        return done, lines
+    lines.append("check: every red after the picks was red before them, so the check reads green")
+    return subprocess.CompletedProcess(done.args, 0, done.stdout, done.stderr), lines
+
+
+def _judged(live, command, base):
+    return judge(_bash(live, command), base)
+
+
+def _say(run, lines):
+    for line in lines:
+        run.emit(line)
+
+
+def base_verdict(lock, run, command):
+    """Run `command` (a narrow command carrying `--json`) over the pre-pick tree with the land lock released, then take the lock back. Returns `(base, refusal)`: refusal is the reason the lock could not be taken back (nothing has landed yet, so the land is refused). The base is read only when no other land took the lock meanwhile and HEAD stayed put: the one take counted since the mark must be this land's own."""
+    seq, head = lock.mark()
+    lock.release()
+    done = _bash(lock.live, command)
+    why = lock.take(LAND_WAIT)
+    if why:
+        return None, why
+    if lock.mark() != (seq + 1, head):
+        base = Base(None, "another land moved the checkout while the base ran")
+    elif _timed_out(done):
+        base = Base(None, "the base run timed out")
+    else:
+        verdicts = gate_verdicts(done.stdout)
+        if verdicts is None:
+            base = Base(None, "its --json report could not be read (rc %d)" % done.returncode)
+        else:
+            base = Base(frozenset(_reds(verdicts)))
+    if base.reds is None:
+        run.emit(
+            "base: no per-gate verdict before the picks: %s; every red after them counts as new"
+            % base.why
+        )
+    else:
+        run.emit(
+            "base: %d gate(s) red before the picks: %s"
+            % (len(base.reds), _names(sorted(base.reds)))
+        )
+    return base, ""
+
+
+def _quiet(_line):
+    return None
 
 
 def _in_progress(dirs):
@@ -969,11 +1110,18 @@ def _bash(live, command, timeout=None):
             "timed out after %d s and was stopped: no verdict (REDIACC_LAND_CHECK_TIMEOUT sets the limit)"
             % limit
         )
-        return subprocess.CompletedProcess(argv, TIMED_OUT, out or "", why)
+        done = subprocess.CompletedProcess(argv, TIMED_OUT, out or "", why)
+        done.timed_out = True
+        return done
     except BaseException:
         _stop_group(proc)
         raise
     return subprocess.CompletedProcess(argv, proc.returncode, out, err)
+
+
+def _timed_out(done) -> bool:
+    """Whether `_bash` stopped the command at its limit. A command that exits 124 on its own is a red, not a timeout (review 3a7b96b5.3)."""
+    return bool(getattr(done, "timed_out", False))
 
 
 def _registry(live):
@@ -1091,8 +1239,8 @@ def check_commands(messages, box_text, emit):
     return found
 
 
-def _check(run, ctx, box_text, narrow, messages, lock):
-    """Run the check commands in the main checkout with the land lock released (`unlocked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check."""
+def _check(run, ctx, box_text, narrow, messages, lock, base=None):
+    """Run the check commands in the main checkout with the land lock released (`unlocked_check`), stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check. The narrow run carries `--json` and is judged against `base`, the pre-pick verdict `base_verdict` read."""
     if not messages:
         run.emit("note: no commit landed, so the check step runs nothing")
         return True
@@ -1100,10 +1248,13 @@ def _check(run, ctx, box_text, narrow, messages, lock):
     if ctx.migrations:
         commands.append(JOURNAL_CHECK)
     for command in commands:
-        done = unlocked_check(lock, run, command)
+        if command == narrow and base is not None:
+            done = unlocked_check(lock, run, json_command(narrow), base)
+        else:
+            done = unlocked_check(lock, run, command)
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
         if run.step("check %s" % command, done.returncode, tail):
-            if done.returncode == TIMED_OUT:
+            if _timed_out(done):
                 run.emit("stop: check `%s` %s" % (command, tail))
             run.emit(
                 "stop: check `%s` exited %d; the picks stay landed and the lease is kept"
@@ -1203,6 +1354,14 @@ def _retake(lock, run, state) -> int:
 
 def _land_all_locked(plan, me, steps, run, **kw):
     emit = run.emit
+    lock = kw["lock"]
+    base = None
+    planned = _lease_messages(plan)
+    if any(planned) and not check_commands(planned, steps.box_text, _quiet):
+        base, why = base_verdict(lock, run, json_command(kw["narrow"]))
+        if why:
+            emit("refused: %s; nothing was picked" % why)
+            return 1
     ctx = Context(plan.live)
     before = git(plan.live, "rev-parse", "HEAD").stdout.strip()
     rc = execute(
@@ -1224,9 +1383,9 @@ def _land_all_locked(plan, me, steps, run, **kw):
     ]
     if run.step("generate", 0 if _generate(plan, run, ctx, before, messages) else 1):
         return 1
-    lock = kw["lock"]
     if run.step(
-        "check", 0 if _check(run, ctx, steps.box_text, kw["narrow"], messages, lock) else 1
+        "check",
+        0 if _check(run, ctx, steps.box_text, kw["narrow"], messages, lock, base) else 1,
     ):
         return 1
     if _retake(lock, run, "lease %s is landed and checked green" % plan.lease_id):
@@ -1461,7 +1620,7 @@ def _batch_picks(leases, me, run, kw):
     return landed, False
 
 
-def _batch_check(landed, run, narrow, common, lock):
+def _batch_check(landed, run, narrow, common, lock, base=None):
     """`{lease id: reason}` of the red leases. Every command runs with the land lock released (`unlocked_check`). Each lease's own Accept and Land-Check commands run once per distinct command (the tree is the same for all); the leases with none share ONE narrow run over the union of their landed paths and `common` (the regenerated outputs), bisected when red."""
     red: dict = {}
     seen: dict = {}
@@ -1507,13 +1666,16 @@ def _batch_check(landed, run, narrow, common, lock):
         nonlocal runs, timed_out
         runs += 1
         paths = sorted({*common, *(p for lease in group for p in paths_of[lease])})
-        command = "%s --paths %s" % (narrow, " ".join(shlex.quote(p) for p in paths))
-        done = unlocked_check(lock, run, command)
+        if base is None:
+            command = "%s --paths %s" % (narrow, " ".join(shlex.quote(p) for p in paths))
+        else:
+            command = json_command(narrow, paths)
+        done = unlocked_check(lock, run, command, base)
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
         run.step(
             "check narrow %s (%d path(s))" % (",".join(group), len(paths)), done.returncode, tail
         )
-        timed_out = done.returncode == TIMED_OUT
+        timed_out = _timed_out(done)
         return done.returncode == 0
 
     group = list(paths_of)
@@ -1533,9 +1695,32 @@ def _batch_check(landed, run, narrow, common, lock):
     return red, runs
 
 
+def _planned_paths(plan):
+    """The paths a lease's picks will change, read before they land: each console commit's files and each bumped submodule's gitlink."""
+    found = {key for key, _d, shas in plan.subs if shas}
+    for sha in plan.console:
+        out = git(plan.live, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).stdout
+        found.update(out.split())
+    return sorted(found)
+
+
 def _land_batch_locked(leases, me, run, **kw):
     emit = run.emit
     live = leases[0].plan.live
+    lock = kw["lock"]
+    pooled = [
+        item
+        for item in leases
+        if any(_lease_messages(item.plan))
+        and not check_commands(_lease_messages(item.plan), item.steps.box_text, _quiet)
+    ]
+    base = None
+    union = sorted({p for item in pooled for p in _planned_paths(item.plan)})
+    if union:
+        base, why = base_verdict(lock, run, json_command(kw["narrow"], union))
+        if why:
+            emit("refused: %s; nothing was picked" % why)
+            return 1
     before = git(live, "rev-parse", "HEAD").stdout.strip()
     landed, stopped = _batch_picks(leases, me, run, kw)
     if stopped:
@@ -1551,8 +1736,7 @@ def _land_batch_locked(leases, me, run, **kw):
         )
         return 1
     common = git(live, "diff", "--name-only", "%s..HEAD" % mid).stdout.split()
-    lock = kw["lock"]
-    red, narrow_runs = _batch_check(landed, run, kw["narrow"], common, lock)
+    red, narrow_runs = _batch_check(landed, run, kw["narrow"], common, lock, base)
     if _retake(lock, run, "the batch (%s) is landed and checked" % " ".join(ids)):
         return 1
     for name in ids:

@@ -1146,8 +1146,9 @@ def test_all_check_runs_each_box_accept_and_the_land_check_trailer(repo):
 def test_all_check_falls_back_to_the_narrow_run(repo):
     message = "feat: x\n\nPR-TASK: 1\nPlan-Box: none -- fixture with no box at all\n"
     sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    # `#` comments out the `--json` the land appends to the narrow command.
     rc, lines = land_all(
-        repo, [sha], Calls(repo), messages={sha: message}, narrow="touch narrow.ran"
+        repo, [sha], Calls(repo), messages={sha: message}, narrow="touch narrow.ran #"
     )
     assert rc == 0, lines
     assert (repo / "narrow.ran").is_file()
@@ -1560,7 +1561,8 @@ def test_batch_green_runs_one_narrow_over_the_union_and_ticks_every_lease(repo, 
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
     rc, lines = land_batch([m[0] for m in made], narrow=narrow)
     assert rc == 0, lines
-    assert runs() == [["f1.txt", "f2.txt", "f3.txt"]], "ONE narrow run, over the union"
+    union = ["f1.txt", "f2.txt", "f3.txt"]
+    assert runs() == [union, union], "ONE narrow run over the union, after one over the base"
     for _item, calls, _sha in made:
         assert calls.ran == FULL, lines
     ticks = [line for line in lines if line.startswith("step ticks ")]
@@ -1583,8 +1585,8 @@ def test_batch_a_red_narrow_lease_is_named_and_only_the_other_two_tick(repo, tmp
     assert made[2][1].ran == FULL, lines
     assert any(line.startswith("red: lease l2") for line in lines), lines
     assert not any(line.startswith(("red: lease l1", "red: lease l3")) for line in lines), lines
-    assert runs()[0] == ["f1.txt", "f2.txt", "f3.txt"], "the union runs first"
-    assert len(runs()) <= 5, runs()
+    assert runs()[:2] == [["f1.txt", "f2.txt", "f3.txt"]] * 2, "the base, then the union"
+    assert len(runs()) <= 6, runs()
     assert (repo / "f2.txt").is_file(), "the red lease's picks stay landed"
 
 
@@ -1598,7 +1600,9 @@ def test_batch_a_red_accept_command_is_named_and_the_others_tick(repo, tmp_path)
     assert (one[1].ran, two[1].ran, three[1].ran) == (FULL, [], FULL), lines
     assert "step check l2 exit 3 rc=3" in lines, lines
     assert any(line.startswith("red: lease l2") for line in lines), lines
-    assert runs() == [["f1.txt", "f3.txt"]], "a lease with its own Accept is not in the narrow run"
+    assert runs() == [["f1.txt", "f3.txt"]] * 2, (
+        "a lease with its own Accept is in neither the base nor the narrow run"
+    )
 
 
 def test_batch_a_conflict_at_lease_two_stops_with_lease_one_landed(repo, tmp_path):
@@ -1615,7 +1619,9 @@ def test_batch_a_conflict_at_lease_two_stops_with_lease_one_landed(repo, tmp_pat
     assert not any(line.startswith("step picks l3") for line in lines), lines
     assert not (repo / "f3.txt").exists()
     assert (one[1].ran, two[1].ran, three[1].ran) == ([], [], []), lines
-    assert runs() == [], "no check runs over a tree with a pick in progress"
+    assert runs() == [["code.txt", "f3.txt"]], (
+        "only the base run, before any pick: no check runs over a tree with a pick in progress"
+    )
     stops = [line for line in lines if line.startswith("stop:")]
     assert any("l1" in line and "not checked" in line for line in stops), lines
     assert not run.land_lock_path(repo).exists()
@@ -1628,7 +1634,7 @@ def test_control_single_land_all_runs_the_narrow_unchanged(repo, tmp_path):
     calls = Calls(repo)
     rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
     assert rc == 0, lines
-    assert runs() == [None]
+    assert runs() == [None, None], "the base run, then the check, both without --paths"
     assert top_steps(lines) == ALL_STEPS
     assert calls.ran == FULL
 
@@ -1676,7 +1682,8 @@ def test_batch_generate_runs_once_for_every_lease(repo, tmp_path):
     assert len([s for s in subjects if s.startswith("chore(land): regenerate")]) == 1, subjects
     assert len([line for line in lines if line.startswith("step generate contract")]) == 1
     expected = ["contract/data.json", "contract/input.txt", "contract/other.txt"]
-    assert runs() == [expected], "the regenerated output is judged with the union"
+    # The base is read before the picks, when the regenerated output is not known yet.
+    assert runs() == [expected[1:], expected], "the regenerated output is judged with the union"
 
 
 def test_batch_refuses_a_dirty_lease_and_lands_nothing(repo, tmp_path):
@@ -1976,3 +1983,186 @@ def test_batch_a_timed_out_narrow_run_is_not_bisected(repo, monkeypatch):
     assert len(probes) == 1, lines
     assert all(m[1].ran == [] for m in made), lines
     assert sum("timed out" in line for line in lines if line.startswith("red: lease")) == 3, lines
+
+
+# ---- finding #1c5d620b: the land check judges only the reds the picks made ----
+#
+# Every `land --all` stopped at `step check rc=1` because the narrow run was red on the base already (i18n hashes, docs-proofs, shard coverage and more), so picks landed while ticks, review-commit and gc never ran. The narrow run now goes once over the pre-pick tree and once after the picks, both with `--json`, and only a gate red after the picks that was green or absent before stops the land.
+
+FAKE_CI = """\
+import json, os, sys
+rules, report_when, log = %r, %r, %r
+with open(log, "a") as handle:
+    handle.write(json.dumps(sys.argv[1:]) + "\\n")
+gates = [{"id": g, "status": "fail" if (f is True or os.path.exists(f)) else "ok"} for g, f in rules]
+print("> rediacc@0.0.0-dev ci")
+print("ci-runner selftest: ok")
+if report_when is None or os.path.exists(report_when):
+    print(json.dumps({"partial": True, "exitCode": 1, "gates": gates}, indent=2))
+else:
+    print("ci-runner: stopped before its report")
+sys.exit(1 if any(g["status"] == "fail" for g in gates) else 0)
+"""
+
+
+def fake_ci(tmp_path, rules, report_when=None):
+    """A stand-in for `npm run ci -- --narrow --json`: each `(gate, cond)` rule is red when `cond` is True or names a file present in the tree it runs in; the report is printed only while `report_when` (a file) exists. Returns (command, a reader of each run's argv)."""
+    log = tmp_path / "ci.log"
+    script = tmp_path / "ci_fake.py"
+    script.write_text(FAKE_CI % (list(rules), report_when, str(log)))
+
+    def runs():
+        if not log.exists():
+            return []
+        return [json.loads(line) for line in log.read_text().splitlines()]
+
+    return "%s %s" % (sys.executable, script), runs
+
+
+def test_all_a_gate_red_before_the_picks_and_after_does_not_stop_the_land(repo, tmp_path):
+    narrow, runs = fake_ci(tmp_path, [("check:old", True), ("check:fine", "never.txt")])
+    sha = lease_commit(repo, {"code.txt": "b\n"}, NONE_BOX)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
+    assert rc == 0, lines
+    assert calls.ran == FULL, lines
+    assert "base: 1 gate(s) red before the picks: check:old" in lines, lines
+    assert "check: red after the picks (1): check:old" in lines, lines
+    assert "check: new red after the picks (0): none" in lines, lines
+    assert len(runs()) == 2, "one run over the base, one after the picks"
+    assert all("--json" in argv for argv in runs()), runs()
+
+
+def test_all_a_gate_green_before_the_picks_and_red_after_stops_the_land(repo, tmp_path):
+    narrow, _runs = fake_ci(tmp_path, [("check:old", True), ("check:new", "breaks.txt")])
+    sha = new_lease_commit(repo, {"breaks.txt": "x\n"}, NONE_BOX)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
+    assert rc == 1, lines
+    assert calls.ran == [], "nothing is ticked over a new red"
+    assert "base: 1 gate(s) red before the picks: check:old" in lines, lines
+    assert "check: red after the picks (2): check:new, check:old" in lines, lines
+    assert "check: new red after the picks (1): check:new" in lines, lines
+    assert (repo / "breaks.txt").is_file(), "the picks stay landed"
+
+
+def test_all_an_unreadable_base_verdict_counts_every_red_as_new(repo, tmp_path):
+    narrow, _runs = fake_ci(tmp_path, [("check:old", True)], report_when="lease.txt")
+    sha = new_lease_commit(repo, {"lease.txt": "x\n"}, NONE_BOX)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
+    assert rc == 1, lines
+    assert calls.ran == [], lines
+    assert any(line.startswith("base: no per-gate verdict") for line in lines), lines
+    assert "check: new red after the picks (1): check:old" in lines, lines
+
+
+def test_all_a_red_run_with_no_readable_report_stops(repo, tmp_path):
+    narrow, _runs = fake_ci(tmp_path, [("check:old", True)], report_when="never.txt")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, NONE_BOX)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
+    assert rc == 1, lines
+    assert calls.ran == [], lines
+    assert any("no per-gate verdict" in line and "red stands" in line for line in lines), lines
+
+
+def test_all_a_base_run_over_a_checkout_another_land_moved_is_no_verdict(repo, monkeypatch):
+    """The base must be the tree the picks land on: a base run during which another land wrote is discarded, so every red after the picks counts as new."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, NONE_BOX)
+    report = json.dumps({"gates": [{"id": "check:old", "status": "fail"}]}, indent=2)
+    seen: list[str] = []
+
+    def fake_bash(live, command):
+        seen.append(command)
+        if len(seen) == 1:
+            run.take_land_lock(live, "other")
+            live_commit(pathlib.Path(live), {"doc.md": "moved\n"}, "chore: another land")
+            run.land_lock_path(live).unlink()
+        return subprocess.CompletedProcess(command, 1, report + "\n", "")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: NONE_BOX}, narrow="ci --narrow")
+    assert rc == 1, lines
+    assert any(line.startswith("base: ") and "moved" in line for line in lines), lines
+    assert "check: new red after the picks (1): check:old" in lines, lines
+
+
+def test_all_a_box_accept_check_runs_no_base(repo, tmp_path):
+    """Control: a lease checked by its own Accept commands runs no narrow and so no base."""
+    narrow, runs = fake_ci(tmp_path, [("check:old", True)])
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    rc, lines = land_all(
+        repo,
+        [sha],
+        Calls(repo),
+        messages={sha: boxed_message()},
+        box_text=lambda _p, _s: BOX_TEXT,
+        narrow=narrow,
+    )
+    assert rc == 0, lines
+    assert runs() == []
+    assert not any(line.startswith("base: ") for line in lines), lines
+
+
+def test_batch_a_gate_red_before_the_picks_does_not_withhold_any_tick(repo, tmp_path):
+    narrow, runs = fake_ci(tmp_path, [("check:old", True)])
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    assert rc == 0, lines
+    assert all(m[1].ran == FULL for m in made), lines
+    assert "base: 1 gate(s) red before the picks: check:old" in lines, lines
+    argv = runs()
+    assert len(argv) == 2, argv
+    assert argv[0][argv[0].index("--paths") + 1 :] == ["f1.txt", "f2.txt", "f3.txt"], argv
+
+
+def test_batch_a_gate_red_only_after_the_picks_withholds_the_ticks(repo, tmp_path):
+    narrow, _runs = fake_ci(tmp_path, [("check:old", True), ("check:new", "f2.txt")])
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    assert rc == 1, lines
+    assert "check: new red after the picks (1): check:new" in lines, lines
+
+
+# ---- review 3a7b96b5 (the land-lock fix) ----
+
+
+def test_3a7b96b5_1_the_docstring_names_the_rerun_under_the_lock():
+    doc = run.__doc__ or ""
+    assert "never behind a narrow run" not in doc
+    assert "runs again under the lock" in doc
+
+
+def test_3a7b96b5_3_a_narrow_run_that_exits_124_itself_is_a_red_not_a_timeout(repo, tmp_path):
+    log = tmp_path / "n124.log"
+    script = tmp_path / "n124.py"
+    script.write_text(
+        "import sys\nargs = sys.argv[1:]\npaths = args[args.index('--paths') + 1:]\n"
+        "open(%r, 'a').write(' '.join(paths) + '\\n')\nsys.exit(124 if 'f2.txt' in paths else 0)\n"
+        % str(log)
+    )
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], narrow="%s %s" % (sys.executable, script))
+    assert rc == 1, lines
+    assert any(line.startswith("red: lease l2") and "own paths" in line for line in lines), lines
+    assert not any("timed out" in line for line in lines), lines
+    assert made[0][1].ran == FULL, lines
+    assert made[2][1].ran == FULL, lines
+
+
+def test_3a7b96b5_4_a_take_whose_count_cannot_be_written_is_refused(repo):
+    seq = run.land_lock_path(repo).with_name(run.LAND_SEQ)
+    seq.mkdir()
+    path, why = run.take_land_lock(repo, "lease1")
+    assert path is None, "a take nobody can count must not hold the lock"
+    assert str(seq) in why, why
+    assert not run.land_lock_path(repo).exists(), "the refused take leaves no lock behind"
+
+
+def test_3a7b96b5_4_control_a_counted_take_holds_the_lock(repo):
+    path, why = run.take_land_lock(repo, "lease1")
+    assert path is not None
+    assert why == ""
+    assert run._land_seq(repo) == 1
+    path.unlink()
