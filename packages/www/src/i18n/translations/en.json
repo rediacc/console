@@ -931,14 +931,14 @@
             "jobsPerMonth": "2,000+",
             "repoSize": "100 GB",
             "repositories": "100 per license",
-            "floatingLicenses": "1",
+            "floatingLicenses": "1 to 5",
             "usersTeams": "25"
           },
           "business": {
             "jobsPerMonth": "5,000+",
             "repoSize": "500 GB",
             "repositories": "250 per license",
-            "floatingLicenses": "1",
+            "floatingLicenses": "1 to 39",
             "usersTeams": "Unlimited"
           },
           "enterprise": {

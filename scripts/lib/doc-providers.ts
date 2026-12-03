@@ -38,6 +38,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
 
 /**
  * Byte-order comparison, NOT `localeCompare`.
@@ -2524,7 +2525,86 @@ export const mcpToolsLocalProvider: Provider = {
   inputs: filesInput(MCP_REGISTRY_JSON),
 };
 
+/* ------------------------------------------------------------ plan limits */
+
+const PLAN_LIMIT_SOURCES = [
+  'packages/shared/src/subscription/constants.ts',
+  'packages/shared/src/subscription/types.ts',
+  'packages/shared/src/subscription/plan-limit-table.ts',
+];
+
+const planName = (code: string): string => code.charAt(0) + code.slice(1).toLowerCase();
+
+const orUnlimited = (n: number | null): string => (n === null ? 'Unlimited' : String(n));
+
+const licenceRange = (min: number, max: number | null): string => {
+  if (max === null) return `${min} and up`;
+  return min === max ? String(min) : `${min} to ${max}`;
+};
+
+const priceCell = (cents: number): string => (cents === 0 ? 'None' : `$${cents / 100}`);
+
+/**
+ * The plan-limit table of `account-management.md` and `subscription-licensing.md`, one row per plan, read from
+ * `PLAN_LIMIT_TABLE` (packages/shared/src/subscription/plan-limit-table.ts, PLAN-ui-findings-docs-proof.md D1), so a page never
+ * carries a number of its own. Locale prose names a number only through a `{{limit:<PLAN>.<field>}}` placeholder.
+ */
+export const planLimitsProvider: Provider = {
+  id: 'plan-limits',
+  scans:
+    'the plan-limit table in `packages/shared/src/subscription/plan-limit-table.ts`, one row per plan',
+  columns: [
+    'Plan',
+    'Floating licences',
+    'Machines per licence',
+    'Repository size (GB)',
+    'Setups per month',
+    'Users',
+    'Repositories',
+    'CPUs per machine',
+    'Monthly price per licence (USD)',
+  ],
+  rows: () =>
+    Object.values(PLAN_LIMIT_TABLE).map((r) => ({
+      key: r.code,
+      cells: [
+        planName(r.code),
+        licenceRange(r.floatingLicences.min, r.floatingLicences.max),
+        String(r.machinesPerLicence),
+        String(r.limits.maxRepositorySizeGb),
+        String(r.limits.maxRepoLicenseIssuancesPerMonth),
+        orUnlimited(r.caps.maxUsers),
+        orUnlimited(r.caps.maxRepositories),
+        orUnlimited(r.caps.maxCpusPerMachine),
+        priceCell(r.pricing.monthlyPriceCents),
+      ],
+    })),
+  inputs: filesInput(...PLAN_LIMIT_SOURCES),
+};
+
+/**
+ * The cells of `pages.pricing.technicalSummary.values` in en.json that the plan-limit table decides, by plan key. A test holds
+ * en.json to them; the other cells (repository size wording, setup counts) are copy.
+ */
+export const planLimitsTechnicalSummary = (): Record<
+  string,
+  { floatingLicenses: string; usersTeams: string }
+> =>
+  Object.fromEntries(
+    Object.values(PLAN_LIMIT_TABLE).map((r) => [
+      r.code.toLowerCase(),
+      {
+        floatingLicenses:
+          r.floatingLicences.max === null
+            ? 'Custom'
+            : licenceRange(r.floatingLicences.min, r.floatingLicences.max),
+        usersTeams: orUnlimited(r.caps.maxUsers),
+      },
+    ])
+  );
+
 export const PROVIDERS: readonly Provider[] = [
+  planLimitsProvider,
   gatesProvider,
   gatesSummaryProvider,
   proseStyleProvider,

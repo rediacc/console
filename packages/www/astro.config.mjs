@@ -18,10 +18,11 @@ import jsonGeneratorIntegration from './src/integrations/json-generator.ts';
 import routeManifestIntegration from './src/integrations/route-manifest-generator.ts';
 import { rehypeStableHeadingIds } from './src/plugins/rehype-stable-heading-ids.mjs';
 import { remarkDocsCliLinks } from './src/plugins/remark-docs-cli-links.ts';
-import { catalogDigest } from './src/plugins/translation-keys.mjs';
+import { remarkPlanLimits } from './src/plugins/remark-plan-limits.ts';
 import { remarkResolveTranslations } from './src/plugins/remark-resolve-translations.ts';
 import { remarkTutorialEmbed } from './src/plugins/remark-tutorial-embed.ts';
 import { remarkVideoEmbed } from './src/plugins/remark-video-embed.ts';
+import { catalogDigest } from './src/plugins/translation-keys.mjs';
 
 // Integration that writes a fresh search index into the BUILD OUTPUT, where it overwrites the committed packages/www/public copies Astro has just copied there; the site fetches /search-index-<lang>.json (src/components/SearchModal.tsx). Written on `astro:build:done` into `dir`, beside json-generator and route-manifest-generator, and never into public/: the old `astro:build:start`
 // hook rewrote 14 tracked files on every build. A failure fails the BUILD, since swallowing it would ship whatever index public/ happened to hold.
@@ -201,6 +202,7 @@ export default defineConfig({
       remarkPlugins: [
         remarkVideoEmbed,
         remarkTutorialEmbed,
+        remarkPlanLimits,
         remarkDocsCliLinks,
         [remarkResolveTranslations, { catalogDigest: catalogDigest() }],
       ],
