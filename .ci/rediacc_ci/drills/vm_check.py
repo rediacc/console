@@ -3936,6 +3936,15 @@ class VmCheck:
             before.rc == 0 and bool(self.b_stat),
             before,
         )
+        # Visibility: another repo's mount is detached from a session (private repo view), so A cannot even list B's mount.
+        listing = self.shell(self.ref(a), "ls -A %s" % shlex.quote(self.mount(b)))
+        self.check(
+            "V1.2",
+            "A cannot list B's mount (not visible to A's session)",
+            listing.rc != 0 and shell_refused(listing.text(), self.mount(b)),
+            listing,
+            evidence=listing.text(),
+        )
         for command in (
             "chmod 0777 %s" % shlex.quote(target),
             "touch -m -d @0 %s" % shlex.quote(target),

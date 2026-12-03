@@ -802,6 +802,13 @@ class World(vm_check.Host):
         foreign = [g for n, g in self.repos.items() if g != mine and g in command]
         if command.startswith(("chmod 0777", "touch -m")) and foreign and not self.ro_breach:
             return vm_check.Result(1, "", "chmod: changing permissions: Read-only file system")
+        if command.startswith("ls -A ") and foreign:
+            if self.ro_breach:
+                return vm_check.Result(0, ".rediacc.json\n")
+            path = shlex.split(command)[-1]
+            return vm_check.Result(
+                2, "", "ls: cannot access '%s': No such file or directory" % path
+            )
         written = re.fullmatch(r"echo vmc > (\S+)", command)
         if written:
             self.written.add(written.group(1))
@@ -6426,3 +6433,16 @@ def test_a_pinned_run_reuses_the_renet_legs_from_the_main_checkouts_receipt(
     kept = json.loads((clone / receipt_mod.CACHE_DIR / receipt_mod.LATEST).read_text())
     assert kept["legs"]["renet"]["source"] == "reused"
     assert kept["legs"]["renet"]["receipt"] == {"runId": first["runId"], "tree": TREE}
+
+
+def test_v1_2_requires_b_mount_to_be_invisible_to_a() -> None:
+    """V1.2 reads A's listing of B's mount: a refused, path-naming answer is the row's pass, a listing that succeeds is its failure."""
+    b = "%s/guid-b" % vm_check.MOUNTS
+    assert vm_check.shell_refused("ls: cannot access '%s': No such file or directory" % b, b)
+    assert not vm_check.shell_refused("ls: cannot access '/other': No such file or directory", b)
+
+
+def test_v1_2_visibility_row_fails_when_a_can_list_b(tmp_path: pathlib.Path) -> None:
+    rc, out = run_merge(tmp_path, make_world(tmp_path, ro_breach=True))
+    assert rc != 0
+    assert "cannot list B's mount" in out, out
