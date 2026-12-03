@@ -99,4 +99,49 @@ describe('the organization-session refusals, in English', () => {
     expect(error.message).not.toContain('{{');
     expect(error.message).not.toContain('\n');
   });
+
+  it('reads the fields from under `details` when the server nests them', async () => {
+    const error = await refused(
+      403,
+      {
+        error: 'The request names an organization this session is not bound to',
+        code: 'ORG_SESSION_MISMATCH',
+        details: { sessionOrgId: 'org_nested_1' },
+      },
+      '/account/api/v1/organization?orgId=org_other'
+    );
+    expect(error.message).toContain('org_nested_1');
+  });
+
+  it('keeps a top-level field when `details` is present but lacks it', async () => {
+    const loginUrl = 'https://account.example.test/account/login/acme';
+    const error = await refused(
+      403,
+      { error: 'x', code: 'SSO_REQUIRED', loginUrl, details: { other: 1 } },
+      '/account/api/v1/organization/switch'
+    );
+    expect(error.message).toContain(loginUrl);
+  });
+
+  it('ORG_SESSION_MISMATCH without an organization id prints no empty slot', async () => {
+    const error = await refused(
+      403,
+      { error: 'x', code: 'ORG_SESSION_MISMATCH' },
+      '/account/api/v1/organization?orgId=org_other'
+    );
+    expect(error.message).toContain('another organization');
+    expect(error.message).not.toContain('{{');
+  });
+
+  it('SESSION_REBIND without a reason does not invent one', async () => {
+    const error = await refused(
+      401,
+      { error: 'x', code: 'SESSION_REBIND' },
+      '/account/api/v1/auth/refresh'
+    );
+    expect(error.message).not.toContain('unbound');
+    expect(error.message).not.toContain('()');
+    expect(error.message).toContain('rdc auth login');
+    expect(error.message).not.toContain('{{');
+  });
 });

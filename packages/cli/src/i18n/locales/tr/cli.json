@@ -4143,7 +4143,9 @@
     "repositoryNotFound": "\"{{name}}\" deposu bulunamadı",
     "session": {
       "orgMismatch": "Bu oturum {{orgId}} kuruluşuna bağlı olduğundan istekte belirtilen kuruluşta işlem yapamaz. Diğer kuruluşta oturum açın ya da önce ona geçin, ardından komutu yeniden çalıştırın.",
+      "orgMismatchNoId": "Bu oturum başka bir kuruluşa bağlı, bu yüzden istekte belirtilen kuruluşta işlem yapamaz. Diğer kuruluşta oturum açın veya önce ona geçin, sonra komutu yeniden çalıştırın.",
       "rebind": "Sunucu oturumu sonlandırdı ({{reason}}); yeniden oturum açmanız gerekiyor. `rdc auth login` komutunu çalıştırın, ardından komutu yeniden çalıştırın.",
+      "rebindNoReason": "Sunucu oturumu sonlandırdı, yeniden oturum açılması gerekiyor. `rdc auth login` komutunu çalıştırın, sonra komutu yeniden çalıştırın.",
       "ssoRequired": "Bu kuruluş kendi oturum açma yöntemini zorunlu kılıyor. {{loginUrl}} adresinden oturum açın, ardından komutu yeniden çalıştırın.",
       "ssoRequiredNoUrl": "Bu kuruluş kendi oturum açma yöntemini zorunlu kılıyor. Kuruluşun çoklu oturum açma sayfasından oturum açın, ardından komutu yeniden çalıştırın."
     },

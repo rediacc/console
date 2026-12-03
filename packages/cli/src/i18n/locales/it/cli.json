@@ -4143,7 +4143,9 @@
     "repositoryNotFound": "Repository \"{{name}}\" non trovato",
     "session": {
       "orgMismatch": "Questa sessione è associata all'organizzazione {{orgId}} e non può quindi operare nell'organizzazione indicata dalla richiesta. Accedi all'altra organizzazione, oppure passa prima a essa, quindi esegui di nuovo il comando.",
+      "orgMismatchNoId": "Questa sessione è legata a un'altra organizzazione, quindi non può operare nell'organizzazione indicata dalla richiesta. Accedi all'altra organizzazione o passa prima a quella, poi esegui di nuovo il comando.",
       "rebind": "Il server ha chiuso la sessione ({{reason}}) e serve un nuovo accesso. Esegui `rdc auth login`, quindi esegui di nuovo il comando.",
+      "rebindNoReason": "Il server ha chiuso la sessione, che deve accedere di nuovo. Esegui `rdc auth login`, poi esegui di nuovo il comando.",
       "ssoRequired": "Questa organizzazione richiede un accesso proprio. Accedi da {{loginUrl}}, quindi esegui di nuovo il comando.",
       "ssoRequiredNoUrl": "Questa organizzazione richiede un accesso proprio. Accedi dalla pagina di single sign-on dell'organizzazione, quindi esegui di nuovo il comando."
     },

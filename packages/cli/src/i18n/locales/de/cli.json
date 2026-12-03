@@ -4143,7 +4143,9 @@
     "repositoryNotFound": "Repository \"{{name}}\" nicht gefunden",
     "session": {
       "orgMismatch": "Diese Sitzung ist an die Organisation {{orgId}} gebunden und kann daher nicht in der Organisation handeln, die die Anfrage nennt. Melden Sie sich bei der anderen Organisation an oder wechseln Sie zuerst dorthin, und führen Sie den Befehl danach erneut aus.",
+      "orgMismatchNoId": "Diese Sitzung ist an eine andere Organisation gebunden und kann daher nicht in der Organisation arbeiten, die die Anfrage nennt. Melden Sie sich bei der anderen Organisation an oder wechseln Sie zuerst zu ihr, und führen Sie den Befehl dann erneut aus.",
       "rebind": "Der Server hat die Sitzung beendet ({{reason}}); sie muss sich neu anmelden. Führen Sie `rdc auth login` aus und wiederholen Sie danach den Befehl.",
+      "rebindNoReason": "Der Server hat die Sitzung beendet, sie muss sich erneut anmelden. Führen Sie `rdc auth login` aus und danach den Befehl erneut.",
       "ssoRequired": "Diese Organisation verlangt eine eigene Anmeldung. Melden Sie sich unter {{loginUrl}} an und führen Sie den Befehl danach erneut aus.",
       "ssoRequiredNoUrl": "Diese Organisation verlangt eine eigene Anmeldung. Melden Sie sich über die Single-Sign-on-Seite der Organisation an und führen Sie den Befehl danach erneut aus."
     },

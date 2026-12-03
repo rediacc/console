@@ -585,7 +585,8 @@ const ORG_SESSION_REFUSAL_STATUS: Record<string, number> = {
 
 function orgSessionMessage(code: string, text: (key: string) => string): string {
   if (code === 'ORG_SESSION_MISMATCH') {
-    return t('errors.session.orgMismatch', { orgId: text('sessionOrgId') });
+    const orgId = text('sessionOrgId');
+    return orgId ? t('errors.session.orgMismatch', { orgId }) : t('errors.session.orgMismatchNoId');
   }
   if (code === 'SSO_REQUIRED') {
     const loginUrl = text('loginUrl');
@@ -593,7 +594,8 @@ function orgSessionMessage(code: string, text: (key: string) => string): string 
       ? t('errors.session.ssoRequired', { loginUrl })
       : t('errors.session.ssoRequiredNoUrl');
   }
-  return t('errors.session.rebind', { reason: text('reason') || 'unbound' });
+  const reason = text('reason');
+  return reason ? t('errors.session.rebind', { reason }) : t('errors.session.rebindNoReason');
 }
 
 function orgSessionRefusalError(
@@ -602,7 +604,7 @@ function orgSessionRefusalError(
 ): ValidationError | undefined {
   const code = parsed.code ?? '';
   if (ORG_SESSION_REFUSAL_STATUS[code] !== status) return undefined;
-  const fields = (parsed.details ?? parsed) as Record<string, unknown>;
+  const fields = { ...(parsed as Record<string, unknown>), ...parsed.details };
   const text = (key: string): string => {
     const value = fields[key];
     return typeof value === 'string' ? value : '';

@@ -4143,7 +4143,9 @@
     "repositoryNotFound": "Repositorio \"{{name}}\" no encontrado",
     "session": {
       "orgMismatch": "Esta sesión está vinculada a la organización {{orgId}}, así que no puede actuar en la organización que indica la solicitud. Inicie sesión en la otra organización, o cambie a ella primero, y vuelva a ejecutar el comando.",
+      "orgMismatchNoId": "Esta sesión está vinculada a otra organización, por lo que no puede actuar en la organización que indica la solicitud. Inicia sesión en la otra organización o cambia a ella primero, y vuelve a ejecutar el comando.",
       "rebind": "El servidor cerró la sesión ({{reason}}) y es necesario iniciarla de nuevo. Ejecute `rdc auth login` y vuelva a ejecutar el comando.",
+      "rebindNoReason": "El servidor cerró la sesión y debe iniciar sesión de nuevo. Ejecuta `rdc auth login` y vuelve a ejecutar el comando.",
       "ssoRequired": "Esta organización exige su propio inicio de sesión. Inicie sesión en {{loginUrl}} y vuelva a ejecutar el comando.",
       "ssoRequiredNoUrl": "Esta organización exige su propio inicio de sesión. Inicie sesión desde la página de inicio de sesión único de la organización y vuelva a ejecutar el comando."
     },

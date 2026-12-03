@@ -4143,7 +4143,9 @@
     "repositoryNotFound": "Repositoorium \"{{name}}\" ei leitud",
     "session": {
       "orgMismatch": "See seanss on seotud organisatsiooniga {{orgId}}, seega ei saa see tegutseda organisatsioonis, mille päring nimetab. Logige sisse teise organisatsiooni või lülituge esmalt sellele ning käivitage käsk uuesti.",
+      "orgMismatchNoId": "See sessioon on seotud teise organisatsiooniga, seega ei saa see tegutseda päringus nimetatud organisatsioonis. Logi sisse teise organisatsiooni või lülitu esmalt sellele ning käivita käsk uuesti.",
       "rebind": "Server lõpetas seansi ({{reason}}) ja see tuleb uuesti sisse logida. Käivitage `rdc auth login` ning seejärel käsk uuesti.",
+      "rebindNoReason": "Server lõpetas sessiooni ja see tuleb uuesti sisse logida. Käivita `rdc auth login` ning seejärel käsk uuesti.",
       "ssoRequired": "See organisatsioon nõuab oma sisselogimist. Logige sisse aadressil {{loginUrl}} ja käivitage käsk uuesti.",
       "ssoRequiredNoUrl": "See organisatsioon nõuab oma sisselogimist. Logige sisse organisatsiooni ühtse sisselogimise lehe kaudu ja käivitage käsk uuesti."
     },

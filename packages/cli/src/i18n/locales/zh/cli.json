@@ -3731,7 +3731,7 @@
         "warning": "此操作会轮换整个组织配置所使用的加密密钥。之后所有其他设备都必须重新关联。"
       },
       "conflictRetryExhausted": "配置 \"{{config}}\" 在 3 次尝试后仍与另一台设备冲突。请运行 `{{cmd}}` 后重试。",
-      "conflictRetryExhaustedHead": "配置 \"{{config}}\" 在 3 次尝试后仍有冲突：服务器版本为 v{{version}}（由 {{author}} 于 {{age}}前更新）。请运行 `{{cmd}}` 后重试。",
+      "conflictRetryExhaustedHead": "配置 \"{{config}}\" 在 3 次尝试后仍有冲突：服务器版本为 v{{version}}（由 {{author}} 于 {{age}} 前更新）。请运行 `{{cmd}}` 后重试。",
       "unknownAuthor": "另一台设备",
       "mergeKeptLocal": "配置 {{config}}：{{pointer}} 在 v{{version}} 中也被修改过，已保留本命令的值",
       "preconditionFailed": "配置“{{config}}”：服务器拒绝了删除 {{paths}} 的更改，因为此设备无法证明它见过已存储的值。请用“{{cmd}}”刷新后重新运行该命令。",
@@ -4143,7 +4143,9 @@
     "repositoryNotFound": "仓库 \"{{name}}\" 未找到",
     "session": {
       "orgMismatch": "此会话绑定到组织 {{orgId}},因此无法在请求所指定的组织中操作。请登录另一个组织,或先切换到该组织,然后重新运行命令。",
+      "orgMismatchNoId": "此会话绑定到另一个组织,因此无法在请求所指定的组织中操作。请登录另一个组织,或先切换到该组织,然后重新运行命令。",
       "rebind": "服务器已结束该会话({{reason}}),需要重新登录。请运行 `rdc auth login`,然后重新运行命令。",
+      "rebindNoReason": "服务器已结束该会话,需要重新登录。请运行 `rdc auth login`,然后重新运行命令。",
       "ssoRequired": "该组织要求使用其专属登录方式。请在 {{loginUrl}} 登录,然后重新运行命令。",
       "ssoRequiredNoUrl": "该组织要求使用其专属登录方式。请通过该组织的单点登录页面登录,然后重新运行命令。"
     },

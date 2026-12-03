@@ -4143,7 +4143,9 @@
     "repositoryNotFound": "Dépôt \"{{name}}\" non trouvé",
     "session": {
       "orgMismatch": "Cette session est liée à l'organisation {{orgId}} et ne peut donc pas agir dans l'organisation que nomme la requête. Connectez-vous à l'autre organisation, ou basculez d'abord vers elle, puis relancez la commande.",
+      "orgMismatchNoId": "Cette session est liée à une autre organisation, elle ne peut donc pas agir dans l'organisation que la requête désigne. Connectez-vous à l'autre organisation ou basculez d'abord vers elle, puis relancez la commande.",
       "rebind": "Le serveur a mis fin à la session ({{reason}}) : une nouvelle connexion est nécessaire. Lancez `rdc auth login`, puis relancez la commande.",
+      "rebindNoReason": "Le serveur a mis fin à la session, qui doit se reconnecter. Lancez `rdc auth login`, puis relancez la commande.",
       "ssoRequired": "Cette organisation exige sa propre connexion. Connectez-vous sur {{loginUrl}}, puis relancez la commande.",
       "ssoRequiredNoUrl": "Cette organisation exige sa propre connexion. Connectez-vous depuis la page d'authentification unique de l'organisation, puis relancez la commande."
     },
