@@ -1,6 +1,6 @@
 ---
 title: "Haavatavuste avalikustamise poliitika"
-description: "Kuidas teatada Rediacci turvaaugast: reguleeritud ulatus, õiguslik kaitse, teavitamise viis ja oodatavad vastamisajad."
+description: "Kuidas teatada Rediacci turvahaavatavusest: ulatus, turvasadam, kuidas teatada ja milliseid reageerimisaegu oodata."
 category: "Legal"
 tags:
   - security
@@ -8,72 +8,72 @@ tags:
 subcategory: foundations
 order: 9
 language: et
-sourceHash: "293a57e30cbaf170"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a05083f327bd078d"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-Rediacc ootab teateid oma toodete ja teenuste turvahaavatavuste kohta. Poliitika kirjeldab, mis kuulub ulatusse, kuidas teatada ja mida teataja vastutasuks eeldada võib. Masinloetav kontaktfail asub aadressil `/.well-known/security.txt` (RFC 9116).
+Rediacc ootab teateid turvahaavatavustest oma toodetes ja teenustes. See poliitika ütleb, mis kuulub ulatusse, kuidas teatada ja mida teataja võib oodata. Masinloetav kontaktifail asub aadressil `/.well-known/security.txt` (RFC 9116).
 
 ## Ulatus
 
-Ulatusse kuulub:
+Ulatuses:
 
-- `rdc` CLI ja masinate orkestraator `renet`
-- kontoserver, selle veebiportaal ja API
-- Rediacci veebisaidid domeenide `rediacc.com` ja `rediacc.cloud` all
-- väljalaske artefaktid: binaarfailid, konteineripildid ja paigaldusprogrammid
+- CLI `rdc` ja masinaorkestraator `renet`.
+- Kontoserver, selle veebiportaal ja selle API.
+- Rediacci veebisaidid domeenide `rediacc.com` ja `rediacc.cloud` all.
+- Väljalaske artefaktid: binaarfailid, konteinerite tõmmised ja paigaldajad.
 
-Ulatusest väljas on:
+Väljaspool ulatust:
 
-- leiud, mis eeldavad füüsilist ligipääsu masinale, või teataja enda kontrolli all olev kompromiteeritud lõppseade
-- mahupõhine teenusetõkestusrünne, rämpspost ja töötajate sotsiaalne manipuleerimine
-- automaatsete skannerite aruanded, mille mõju pole tõendatud
-- kolmanda osapoole tarkvara haavatavused, mida Rediacc ainult muutmata kujul edasi levitab; need kuuluvad algprojektile, ent koopia Rediaccile on teretulnud
+- Leiud, mis vajavad füüsilist ligipääsu masinale või lõpp-punkti, mida teataja juba kontrollib.
+- Teenusetõkestus mahuga, rämpspost ja töötajate sotsiaalne manipuleerimine.
+- Automatiseeritud skannerite aruanded ilma näidatud mõjuta.
+- Kolmanda osapoole tarkvara haavatavused, mida Rediacc taasjaotab muutmata kujul. Need lähevad ülesvoolu projektile, koopia on siin teretulnud.
 
 ## Kuidas teatada
 
-Saatke teade aadressile [security@rediacc.com](mailto:security@rediacc.com). Lisage:
+Saada aruanne aadressile [security@rediacc.com](mailto:security@rediacc.com), võimaluse korral inglise keeles, koos:
 
-- mõjutatud toode ja versioon või URL
-- reprodutseerimise sammud või kontseptsioonitõend
-- teataja hinnang mõjule
-- kas probleem on juba avalik või seda kasutatakse ära
-- kontaktaadress järelkirjavahetuseks ja soov, kas teatajat mainitakse
+1. Mõjutatud toote ja versiooni või URL-iga.
+2. Reprodutseerimise sammudega või kontseptsioonitõendiga.
+3. Eeldatava mõjuga.
+4. Teabega, kas probleem on juba avalik või ärakasutatud.
+5. Kontaktaadressiga ja teabega, kas soovitakse tunnustust.
 
-Eelistatud on ingliskeelsed teated. Päris kliendiandmeid teatesse ei lisata: piisab ligipääsu minimaalsest tõestusest.
+Päris kliendiandmed jäävad aruandest välja: piisab minimaalsest ligipääsutõendist.
 
-## Õiguslik kaitse (safe harbour)
+## Turvasadam
 
-Rediacc ei algata ega toeta õiguslikke samme teataja vastu, kes tegutseb selle poliitika alusel heas usus, see tähendab, et teataja:
+Rediacc ei jälita ega toeta õiguslikku tegevust teataja vastu, kes tegutseb heas usus, mis tähendab, et teataja:
 
-- testib ainult oma kontosid, masinaid ja andmeid või Rediacci omandis olevaid ressursse
-- peatub, kui probleem on tõendatud, ega loe, muuda, kopeeri ega kustuta teistele kuuluvaid andmeid
-- ei halvenda teenust teistele kasutajatele
-- teatab kiiresti ja hoiab üksikasjad konfidentsiaalsena allpool nimetatud kooskõlastatud avalikustamise kuupäevani
+- Testib ainult omaenda kontosid, masinaid ja andmeid või varasid, mida Rediacc omab.
+- Peatub probleemi tõestamisel, teiste andmeid lugemata, muutmata, kopeerimata või kustutamata.
+- Ei halvenda teenust teistele kasutajatele.
+- Teatab kiiresti ja hoiab üksikasjad privaatsena kuni avalikustamise kuupäevani.
 
-Neis piirides jääv tegevus loetakse lubatuks ja Rediacc kinnitab seda igale kolmandale osapoolele, kes seda küsib.
+Töö nende piirides loetakse volitatuks ja Rediacc ütleb seda kolmandale osapoolele, kes küsib.
 
-## Vastamisajad
+## Reageerimisajad
 
-| Samm | Siht |
-|------|------|
-| Teate kättesaamise kinnitus | 2 tööpäeva |
-| Esmane hinnang koos tõsidusastmega | 5 tööpäeva |
-| Seisuteated, kuni juhtum on avatud | vähemalt iga 14 päeva järel |
-| Kriitilise probleemi parandus või leevendus | 14 päeva hinnangust |
-| Muude kinnitatud probleemide parandus või leevendus | 90 päeva hinnangust |
+| Samm | Eesmärk |
+|---|---|
+| Kinnitus | 2 tööpäeva |
+| Esimene hinnang, koos raskusastmega | 5 tööpäeva |
+| Olekuuendused lahtise ajal | Vähemalt iga 14 päeva järel |
+| Parandus või leevendus, kriitiline probleem | 14 päeva hinnangust |
+| Parandus või leevendus, muud kinnitatud probleemid | 90 päeva hinnangust |
 
-Tähtajad on eesmärgid, mitte garantiid: kui teade vajab rohkem aega, saab teataja selgituse ja uue kuupäeva.
+Aruanne, mis vajab rohkem aega, saab selgituse ja uue kuupäeva.
 
-## Kooskõlastatud avalikustamine
+## Koordineeritud avalikustamine
 
-Üksikasjad avaldatakse koos paranduse väljalaskega, tavaliselt 90 päeva jooksul esmasest hindamisest. Teataja, kes soovib varasemat või hilisemat avaldamist, nimetab kuupäeva teates ja pooled lepivad kuupäevas kokku. Juba aktiivselt ärakasutatavat haavatavust käsitletakse intsidendina, nagu on kirjeldatud [intsidentidele reageerimise lehel](/et/docs/security-incident-response).
+Üksikasjad avaldatakse koos parandusega, tavaliselt 90 päeva jooksul esimesest hinnangust. Teataja, kes soovib varasemat või hilisemat avaldamist, nimetab kuupäeva ja mõlemad pooled lepivad ühes kokku. Haavatavust, mida juba looduses ära kasutatakse, käsitletakse intsidendina ([Turvaintsidentidele reageerimine](/et/docs/security-incident-response)).
 
 ## Tunnustus
 
-Kinnitatud teatajat mainitakse väljalaskemärkmetes või turvateates teataja valitud nime või hüüdnime all. Rediacc ei korralda tasustatud veaotsingu auhinnaprogrammi.
+Kinnitatud aruanne tunnustatakse väljalasketeatistes või nõuandes teataja valitud nime või kasutajanime all. Rediacc ei käita tasulist vigade avastamise programmi.
 
 ## Seotud
 
-- [Intsidentidele reageerimine](/et/docs/security-incident-response)
-- [Konto turvalisus ja API](/et/docs/account-security)
+- [Turvaintsidentidele reageerimine](/et/docs/security-incident-response)
+- [Konto turvalisus ja API ülevaade](/et/docs/account-security)
