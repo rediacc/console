@@ -1,12 +1,17 @@
-## SESSION d778be9d 2026-12-03T22:10:27Z
+## SESSION d778be9d 2026-12-03T23:34:47Z
 
-# STATE d778be9d (2026-12-03T22:08Z)
+# STATE d778be9d (2026-12-03T23:35Z)
 
-Away mode since 19:30Z.
+Away mode since 19:30Z. No [?] parked.
 
 ## Overnight
 
-Landed: 3a7b96b525 (lock released during check), ee370a0c80 (5bb98cb6.1 fixed), 2056c47aaa (land check base-relative), leases 225-233. Lead: 1d3eafc7e2, c3fbcfb9e0 (39 ticks), 8c4826b507 (RA-SPEC), b68b49f055, 23b2dfc2a6, 6c5e31b5b2, b6deeef932. Decisions: 1d3eafc7.1, ee370a0c.1, 3a7b96b5.2 not-a-bug; RA9 Owns widened; 207 231 257 not landed; queue replaced by one batch. No [?] parked.
+Landed: 3a7b96b525, ee370a0c80, 2056c47aaa, leases 225-233 and 235 (59cedf113e, 94ebe32f81), 237 (5d8d35e972). Lead: 1d3eafc7e2, c3fbcfb9e0 (39 ticks), 8c4826b507 (RA-SPEC), b68b49f055, 23b2dfc2a6, 6c5e31b5b2, b6deeef932, 10f66bd4ab. Not landed by decision: 207 (stale), 231 (U17 ruling), 257 (with BB5); 241 and 249 blocked by redundant staged agent/** copies (#78bece5e). Stopped by hand: the locked reruns of leases 239 and 287 (their picks had landed).
+
+## Delegated
+
+- shell br13yvxun: batch land of leases 238..303 minus 241 249 257 (log .ci/cache/pause/d778be9d/land-batch4.log), item #f63a89d9; accept: every `step picks` rc 0, base-relative check verdict.
+- no live sub-agent; every writer of this context reported and its lease is in the batch.
 
 ## Big pieces
 
@@ -19,7 +24,7 @@ ui-findings-docs-proof#d3be5d83 ui-findings-docs-proof#6a6f0f93 ui-findings-docs
 
 ## Next action
 
-1. Read land-batch3.log (ba1ecgpws, 39 leases behind lease 235); resolve stopped picks (migration 0206 in 265 271 292); land 291 293 295 296 297 as a second batch.
-2. i18n:generate-hashes, email snapshots, shard:place quality-pytest, bootstrap install, commit land ticks, tick batch over landed boxes.
-3. Review-mark Fixes-Review findings; sweep #afbcc0ba.
-4. Proof cycle vm,bench,hostinger after lease 241.
+1. Read land-batch4.log step lines. Resolve a stopped pick (migration 0206 collides across 265, 271, 292: renumber); land 299 (rerun lock fix) and 302 (refused review mark) early if the batch stops, since they unblock later lands.
+2. After the batch: npm run i18n:generate-hashes; regenerate the 288 email snapshots; npm run shard:place -- quality-pytest; bash .ci/bootstrap.sh install (go shim); commit the land-written ticks; tick batch over LANDED-UNTICKED boxes with clause checks; review-mark each Fixes-Review finding with its landed sha.
+3. Leases 241 and 249: land once the land accepts a dirty path already on HEAD, then run the proof cycle vm,bench,hostinger (runner holds #18e8c32e #b1da9716 #cb494d6b).
+4. writers-now: light survey per round into .ci/cache/pause/d778be9d/survey-latest.md; brief writers with .ci/cache/pause/d778be9d/writer-brief.md.
