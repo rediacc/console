@@ -9,7 +9,7 @@ import worker from '../index';
  */
 
 const SITE = new URL(WK_SITE_ORIGIN).host;
-const PATHS = ['/.well-known/assetlinks.json', '/.well-known/apple-app-site-association'];
+const PATHS = ['/.well-known/assetlinks.json', '/.well-known/apple-app-site-association'] as const;
 
 function fetcher(responder: (req: Request) => Response): Fetcher {
   return {
