@@ -628,7 +628,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rdc-feedback.md` | approved | 231 | 3 | 18 | 49012 |
 | `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 269 | 5 | 18 | 43413 |
 | `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 90 | 4 | 7 | 18541 |
-| `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 38 | 0 | 0 | 2586 |
+| `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 37 | 0 | 0 | 2804 |
 | `agent/plans/PLAN-release-credits-compliance.md` | proposed | 69 | 2 | 8 | 20233 |
 | `agent/plans/PLAN-release-notes.md` | approved | 135 | 4 | 9 | 29993 |
 | `agent/plans/PLAN-release-path-protection-2027.md` | approved | 58 | 4 | 0 | 4609 |

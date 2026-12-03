@@ -9,8 +9,7 @@ The regression-gate judge had no termination condition. When a fix landed withou
 minutes of CI, on a PR already green, reviewed, and resolved. No single demand was wrong; the defect was structural.
 
 ## Outcome
-Designed 2026-09-05 by Plan agent, verified by [unresolved]. Stratified into three layers: (1) precision via prompt enhancement to detect gate-artifacts, (2) cap-and-budget system converting excess demands to debts, (3) debt materialization when due. Ledger file `agent/reggate/<branch-slug>.jsonl` exists per design and is actively modified on current branch, indicating
-implementation is deployed and in use.
+Designed 2026-09-05 by Plan agent, verified by [unresolved]. Stratified into three layers: (1) precision via prompt enhancement to detect gate-artifacts, (2) cap-and-budget system converting excess demands to debts, (3) debt materialization when due. Steps 1-3 landed (06e9b7a89, 16a5872f0, b8abb84af): the prompt precision layer, the cap, and the branch ledger `agent/reggate/<branch-slug>.jsonl`. Steps 4-6 (materializing a due debt as a worklist item, the CI gate that fails while a debt stays unpaid, and the docs naming the exception) did not land with them and are carried by `agent/plans/PLAN-reggate-debt-collection.md`.
 
 ## Lessons
 - A cap that fires after the cost is already paid is a historical record, not a limit. The bound must lower once work is otherwise done, shifting the constraint from 'avoid N rounds' to 'avoid N wasteful rounds.'
