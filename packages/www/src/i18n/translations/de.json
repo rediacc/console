@@ -2288,8 +2288,80 @@
       }
     },
     "pricing": {
+      "calculator": {
+        "description": "Beantworten Sie ein paar Fragen und sehen Sie Tarif, Limits und Preis. Gespeichert wird erst, wenn Sie ein Angebot anfordern.",
+        "fields": {
+          "cpus": "Logische CPUs der größten Maschine",
+          "kind": "Für wen ist es?",
+          "licenses": "Floating-Lizenzen (Maschinen, die gleichzeitig Server bereitstellen)",
+          "repositories": "Anzahl der Repositories",
+          "setups": "Server-Setups pro Monat",
+          "term": "Laufzeit",
+          "users": "Benutzer"
+        },
+        "heading": "Preis berechnen",
+        "kinds": {
+          "education": "Bildung",
+          "individual": "Eine Einzelperson",
+          "noncommercial": "Ein nichtkommerzielles Projekt",
+          "organization": "Eine Organisation",
+          "oss": "Ein Open-Source-Projekt"
+        },
+        "limits": {
+          "cpus": "CPUs pro Maschine",
+          "repositories": "Repositories insgesamt",
+          "setups": "Server-Setups pro Monat",
+          "unlimited": "Unbegrenzt",
+          "users": "Benutzer"
+        },
+        "org": {
+          "founded": "Vor weniger als 5 Jahren gegründet",
+          "government": "Eine Behörde",
+          "raised": "Insgesamt höchstens 5 Mio. $ eingeworben",
+          "revenue": "Umsatz plus Finanzierung unter 500.000 $ in den letzten 12 Monaten",
+          "staff": "Weniger als 50 Beschäftigte, Freelancer eingeschlossen"
+        },
+        "quote": {
+          "captcha": "Bitte zuerst die Sicherheitsprüfung abschließen.",
+          "company": "Unternehmen",
+          "consentEmail": "Schicken Sie mir dieses Angebot per E-Mail",
+          "consentPartner": "Diese Anfrage an einen zertifizierten Partner in meiner Region weitergeben. Der Partner ist eigenständig Verantwortlicher und meldet sich bei mir.",
+          "description": "Das Angebot ist unverbindlich, in USD ohne MwSt. und hält seinen Preis 30 Tage. Zertifizierte Partner legen ihre Preise selbst fest und bieten teils günstigere an.",
+          "direct": "Direkt zum Listenpreis kaufen",
+          "download": "Angebot als PDF herunterladen",
+          "email": "E-Mail",
+          "error": "Das Angebot konnte nicht erstellt werden. Bitte Angaben prüfen und erneut versuchen.",
+          "heading": "Partnerangebot anfordern",
+          "name": "Ihr Name",
+          "number": "Angebot {{number}}, gültig bis {{date}}.",
+          "partner": "Weitergegeben an {{partner}}.",
+          "submit": "Partnerangebot anfordern",
+          "working": "Angebot wird erstellt"
+        },
+        "result": {
+          "custom": "Individuell: unten ein Angebot zusammenstellen",
+          "customEstimate": "Etwa {{price}} pro Jahr zum Listenpreis",
+          "error": "Die Schätzung ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen.",
+          "free": "Kostenlos",
+          "heading": "Ihr Tarif",
+          "list": "{{price}} pro {{period}}",
+          "loading": "Wird berechnet",
+          "perMonth": "Monat",
+          "perYear": "Jahr",
+          "startup": "{{price}} pro {{period}} für {{months}} Monate, danach Listenpreis"
+        },
+        "terms": {
+          "monthly": "Monatlich",
+          "y1": "1 Jahr",
+          "y2": "2 Jahre",
+          "y3": "3 Jahre"
+        },
+        "tiers": {
+          "FREE": "Kostenlose Lizenz"
+        }
+      },
       "comparison": {
-        "allPlansInclude": "In allen Tarifen enthalten: unbegrenzte Nutzer und Teams, unbegrenzte Repositorys, Snapshot-Wiederherstellungen, kontinuierlicher Datenschutz, georedundanter Speicher, LUKS-Verschlüsselung, Audit-Logs, rollenbasierter Zugriff, manuelle und automatische Zeitpläne sowie die Integrations-API.",
+        "allPlansInclude": "In allen Tarifen enthalten: Snapshot-Wiederherstellungen, kontinuierlicher Datenschutz, georedundanter Speicher, LUKS-Verschlüsselung, Audit-Logs, rollenbasierter Zugriff, manuelle und automatische Zeitpläne sowie die Integrations-API.",
         "heading": "Pläne detailliert vergleichen",
         "included": "Enthalten",
         "notIncluded": "Nicht enthalten",
@@ -2340,7 +2412,7 @@
             "question": "Läuft Rediacc auf meinen eigenen Servern?"
           },
           {
-            "answer": "Jeder physische oder virtuelle Server, auf dem Rediacc installiert ist, zählt als eine Maschine. Auf diesen Maschinen erstellte Kopien werden nicht separat gezählt. Jeder Self-Service-Tarif deckt eine Maschine ab (eine Floating-Lizenz). Der Betrieb auf mehr als einer Maschine, einschließlich jedes Knotens in einem Cluster, ist ein Enterprise-Setup, das über unsere Partner verkauft wird, wobei die Knotenzahl bei der Bestellung vereinbart wird.",
+            "answer": "Jeder physische oder virtuelle Server, auf dem Rediacc installiert ist, zählt als eine Maschine. Auf diesen Maschinen erstellte Kopien werden nicht separat gezählt. Jede Floating-Lizenz deckt eine Maschine ab, die gerade Server bereitstellt: Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39. Der Betrieb von 40 oder mehr Maschinen, auch jedes Knotens eines Clusters, ist ein individuelles Setup über unsere Partner, und die Lizenzanzahl wird bei der Bestellung vereinbart.",
             "question": "Wie werden Maschinen gezählt?"
           },
           {
@@ -2383,17 +2455,26 @@
         "keywords": "Preise, Infrastrukturautomatisierung, DevOps-Pläne, Aufgabenausführung",
         "title": "Preise | Für echte Anforderungen"
       },
+      "partnerStrip": {
+        "cta": "Partner finden",
+        "description": "Zertifizierte Partner legen ihre Preise selbst fest und bieten teils günstigere an.",
+        "heading": "Über einen zertifizierten Partner kaufen"
+      },
       "plans": {
         "business": {
           "description": "Größere Repositories, erweitertes Management und ein 4-Stunden-Wiederherstellungsversprechen.",
           "name": "Business"
         },
         "enterprise": {
-          "description": "Mehrmaschinen-Bereitstellungen, vertrieben über unsere Partner. Dedizierter Support und maßgeschneiderte Bedingungen.",
-          "name": "Enterprise"
+          "description": "40 oder mehr Floating-Lizenzen, über Partner verkauft, mit eigenen Preisen und Bedingungen.",
+          "name": "Individuell"
+        },
+        "free": {
+          "description": "Ein Repository ohne Konto, zum Ausprobieren von Rediacc.",
+          "name": "Kostenlos"
         },
         "professional": {
-          "description": "Automatisierung und Planung für eine Produktionsmaschine",
+          "description": "Automatisierung und Zeitplanung für eine kleine Maschinenflotte.",
           "name": "Professional"
         }
       },
@@ -2472,7 +2553,7 @@
           {
             "key": "floatingLicenses",
             "label": "Floating-Lizenzen",
-            "tooltip": "Wie viele Maschinen gleichzeitig Server erstellen oder kopieren können. Jede Floating-Lizenz deckt eine Maschine ab."
+            "tooltip": "Wie viele Maschinen gleichzeitig Server erstellen oder kopieren können. Jede Floating-Lizenz deckt eine Maschine ab. Professional bietet 1 bis 5 Lizenzen, Business 1 bis 39."
           },
           {
             "key": "jobsPerMonth",
@@ -2486,32 +2567,39 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "10",
-            "jobsPerMonth": "10.000",
-            "repositories": "Unbegrenzt",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "5.000+",
+            "repositories": "250 pro Lizenz",
             "repoSize": "200 GB",
             "usersTeams": "Unbegrenzt"
           },
           "community": {
-            "floatingLicenses": "2",
+            "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "10 GB",
-            "usersTeams": "Unbegrenzt"
+            "usersTeams": "1"
           },
           "enterprise": {
             "floatingLicenses": "25+",
-            "jobsPerMonth": "25.000+",
+            "jobsPerMonth": "15.000+",
             "repositories": "Unbegrenzt",
             "repoSize": "1 TB+",
             "usersTeams": "Unbegrenzt"
           },
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "Bis zu 3 GB",
+            "usersTeams": "1"
+          },
           "professional": {
-            "floatingLicenses": "3",
-            "jobsPerMonth": "1.000",
-            "repositories": "Unbegrenzt",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "2.000+",
+            "repositories": "100 pro Lizenz",
             "repoSize": "50 GB",
-            "usersTeams": "Unbegrenzt"
+            "usersTeams": "25"
           }
         }
       },
@@ -2536,8 +2624,8 @@
             "title": "60 Tage Nachfrist für Skalierung."
           },
           {
-            "description": "Eine Floating-Lizenz wird nur zum Erstellen oder Kopieren eines Servers genutzt. Normale Arbeit belegt keine Lizenz. Lizenzen geben sich nach 5 Stunden Inaktivität frei – eine Floating-Lizenz deckt so viele Maschinen im Laufe der Zeit ab. Nie Gebühren pro Maschine.",
-            "title": "Unbegrenzte Maschinen. Zahlen nur für Neue."
+            "description": "Eine Floating-Lizenz wird nur zum Erstellen oder Kopieren eines Servers belegt. Normale Arbeit braucht keine Lizenz. Nach 5 Stunden ohne Aktion wird sie wieder frei, sodass eine einzige Floating-Lizenz mit der Zeit viele Maschinen abdeckt. Sie kaufen Lizenzen für die Maschinen, die gleichzeitig Server bereitstellen, nicht eine pro Maschine im Bestand.",
+            "title": "Zahlen Sie für genutzte Lizenzen, nicht für jede Maschine."
           },
           {
             "description": "Jede Server-Lizenz ist an die Maschine gebunden, auf der sie ausgegeben wurde. Zieht dein Hoster die VM auf andere Hardware und die Maschinenkennung ändert sich, funktionieren deine Lizenzen noch 40 Tage. Der nächste Check-in bindet automatisch neu – keine Ausfallzeit, keine manuellen Schritte.",
@@ -2553,15 +2641,26 @@
           "ariaLabel": "Abrechnungszeitraum",
           "monthly": "Monatlich"
         },
-        "contactUs": "Kontaktieren Sie uns",
-        "contactUsSub": "Individuelle Limits & Konditionen",
+        "contactUs": "Individueller Preis",
+        "contactUsSub": "Passend zu Ihrem Setup",
         "cta": {
           "enterprise": {
-            "primary": "Vertrieb kontaktieren"
+            "primary": "Angebot zusammenstellen"
+          },
+          "free": {
+            "primary": "Kostenlos installieren"
           }
         },
+        "eligibleNote": "Kostenlos, wenn Sie die Voraussetzungen erfüllen. Unten prüfen.",
+        "freePrice": "Kostenlos",
+        "freePriceSub": "Ohne Anmeldung",
+        "perLicense": "pro Floating-Lizenz",
         "startTrial": "Jetzt 14 Tage kostenlos testen",
-        "taxDisclaimer": "Alle Preise in USD, ohne Steuern, Abgaben und Zölle."
+        "taxDisclaimer": "Alle Preise in USD, ohne Steuern, Abgaben und Zölle.",
+        "vat": {
+          "included": "Die Preise enthalten schätzungsweise {{rate}} % MwSt. für {{country}}. Unternehmen mit gültiger USt-IdNr. zahlen unter Umständen keine.",
+          "label": "Preise inklusive MwSt. anzeigen"
+        }
       }
     },
     "privacyPolicy": {

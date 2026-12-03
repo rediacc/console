@@ -7,6 +7,8 @@ export interface PricingPlan {
   monthly: number;
   annual: number;
   contactOnly: boolean;
+  /** The no-account Free licence card: a zero price with no billing period. */
+  free: boolean;
 }
 
 export interface PlanMetric {
@@ -16,20 +18,26 @@ export interface PlanMetric {
 }
 
 /**
- * The plans the grid SELLS. Community is deliberately absent: it is the post-cancellation
- * fallback state an account is reverted to when payment lapses, not something anyone can buy.
- * Free is absent too: it is the no-account licence a machine takes from the CLI
- * (agent/plans/PLAN-free-license.md), with its own `#free-license` section. It joined
- * PLAN_ORDER on 2026-10-31 and the old filter named only Community, so a fourth card
- * appeared with a $0 price, a dead "Start trial" button and the raw text
- * `pages.pricing.plans.free.name` as its title in all 13 locales. A fifth code added to
- * PLAN_ORDER stays off the grid until someone gives it copy on purpose.
+ * The plans the grid SHOWS, in card order: Free (the no-account licence a machine takes
+ * from the CLI, agent/plans/PLAN-free-license.md), Professional, Business and the Custom
+ * card, which is the ENTERPRISE code under its public name. Community is deliberately
+ * absent: it is the post-cancellation fallback state an account is reverted to when
+ * payment lapses, not something anyone can buy. A code added to PLAN_ORDER stays off the
+ * grid until someone gives it copy on purpose: FREE once joined PLAN_ORDER and drew a
+ * card with a dead "Start trial" button and the raw text `pages.pricing.plans.free.name`
+ * as its title in all 13 locales.
  */
-const GRID_PLANS: ReadonlySet<PlanCode> = new Set(['PROFESSIONAL', 'BUSINESS', 'ENTERPRISE']);
+const GRID_PLANS: ReadonlySet<PlanCode> = new Set([
+  'FREE',
+  'PROFESSIONAL',
+  'BUSINESS',
+  'ENTERPRISE',
+]);
 
 /**
- * The self-serve plan grid, built from GRID_PLANS and shared by the pricing page and the
- * homepage preview.
+ * The plan grid of the pricing page, read from PLAN_PRICING so no price is typed on the
+ * page (PLAN-pricing-public-calculator.md PC5). `monthly` and `annual` are USD per
+ * floating licence per billing period.
  *
  * Annual prices come from the shared constants (an explicit 15%-off value, not
  * a 10x-monthly shortcut).
@@ -47,8 +55,14 @@ export function buildPlans(): PricingPlan[] {
       annual: PLAN_PRICING[code].annualPriceCents / 100,
       // Enterprise is quoted, never priced on the page.
       contactOnly: id === 'enterprise',
+      free: id === 'free',
     };
   });
+}
+
+/** The plans that carry a published price: the only ones the structured data may list. */
+export function pricedPlans(plans: PricingPlan[]): PricingPlan[] {
+  return plans.filter((plan) => !plan.contactOnly && !plan.free);
 }
 
 /**

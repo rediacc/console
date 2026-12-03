@@ -2290,8 +2290,80 @@
       }
     },
     "pricing": {
+      "calculator": {
+        "description": "Répondez à quelques questions pour voir le forfait, ses limites et le prix. Rien n’est enregistré tant que vous ne demandez pas de devis.",
+        "fields": {
+          "cpus": "CPU logiques de la plus grosse machine",
+          "kind": "Pour qui ?",
+          "licenses": "Licences flottantes (machines qui provisionnent en même temps)",
+          "repositories": "Dépôts",
+          "setups": "Configurations de serveur par mois",
+          "term": "Durée",
+          "users": "Utilisateurs"
+        },
+        "heading": "Estimez votre prix",
+        "kinds": {
+          "education": "Éducation",
+          "individual": "Un particulier",
+          "noncommercial": "Un projet non commercial",
+          "organization": "Une organisation",
+          "oss": "Un projet open source"
+        },
+        "limits": {
+          "cpus": "CPU par machine",
+          "repositories": "Dépôts",
+          "setups": "Configurations de serveur par mois",
+          "unlimited": "Illimité",
+          "users": "Utilisateurs"
+        },
+        "org": {
+          "founded": "Fondée il y a moins de 5 ans",
+          "government": "Un organisme public",
+          "raised": "5 M$ levés au maximum au total",
+          "revenue": "Moins de 500 000 $ de chiffre d’affaires et de financements sur les 12 derniers mois",
+          "staff": "Moins de 50 personnes, prestataires compris"
+        },
+        "quote": {
+          "captcha": "Terminez d’abord la vérification de sécurité.",
+          "company": "Entreprise",
+          "consentEmail": "Envoyez-moi ce devis par e-mail",
+          "consentPartner": "Transmettre cette demande à un partenaire certifié de ma région. Le partenaire est un responsable de traitement indépendant et me contactera.",
+          "description": "Le devis est sans engagement, en USD hors TVA, et garde son prix 30 jours. Les partenaires certifiés fixent leurs propres prix et peuvent en proposer de plus bas.",
+          "direct": "Acheter en direct au tarif catalogue",
+          "download": "Télécharger le devis en PDF",
+          "email": "E-mail",
+          "error": "Le devis n’a pas pu être créé. Vérifiez les informations et réessayez.",
+          "heading": "Obtenir une offre partenaire",
+          "name": "Nom",
+          "number": "Devis {{number}}, valable jusqu’au {{date}}.",
+          "partner": "Transmis à {{partner}}.",
+          "submit": "Obtenir une offre partenaire",
+          "working": "Préparation du devis"
+        },
+        "result": {
+          "custom": "Sur mesure : composez un devis ci-dessous",
+          "customEstimate": "Environ {{price}} par an au tarif catalogue",
+          "error": "L’estimation est indisponible pour le moment. Réessayez dans un instant.",
+          "free": "Gratuit",
+          "heading": "Votre forfait",
+          "list": "{{price}} par {{period}}",
+          "loading": "Calcul en cours",
+          "perMonth": "mois",
+          "perYear": "an",
+          "startup": "{{price}} par {{period}} pendant {{months}} mois, puis tarif catalogue"
+        },
+        "terms": {
+          "monthly": "Mensuel",
+          "y1": "1 an",
+          "y2": "2 ans",
+          "y3": "3 ans"
+        },
+        "tiers": {
+          "FREE": "Licence gratuite"
+        }
+      },
       "comparison": {
-        "allPlansInclude": "Toutes les formules comprennent : utilisateurs et équipes illimités, dépôts illimités, restaurations par instantané, protection continue des données, stockage géo-redondant, chiffrement LUKS, journaux d'audit, accès par rôles, planification manuelle et automatique, et l'API d'intégrations.",
+        "allPlansInclude": "Tous les forfaits incluent : restaurations de snapshots, protection continue des données, stockage géo-redondant, chiffrement LUKS, journaux d’audit, accès par rôles, planification manuelle et automatique, et l’API d’intégrations.",
         "heading": "Comparer les plans en détail",
         "included": "Inclus",
         "notIncluded": "Non inclus",
@@ -2342,7 +2414,7 @@
             "question": "Rediacc fonctionne-t-il sur mes propres serveurs ?"
           },
           {
-            "answer": "Chaque serveur physique ou virtuel sur lequel Rediacc est installé compte pour une machine. Les copies instantanées créées sur ces machines ne sont pas comptées séparément. Chaque offre en libre-service couvre une machine (une licence flottante). Utiliser plus d'une machine, y compris chaque nœud d'un cluster, relève d'une configuration Enterprise vendue via nos partenaires, et le nombre de nœuds est fixé à la commande.",
+            "answer": "Chaque serveur physique ou virtuel où Rediacc est installé compte pour une machine. Les copies instantanées faites sur ces machines ne comptent pas séparément. Chaque licence flottante couvre une machine qui provisionne à un instant donné : Professional propose de 1 à 5 licences et Business de 1 à 39. Exploiter 40 machines ou plus, y compris chaque nœud d'un cluster, relève d'une configuration sur mesure vendue via nos partenaires, et le nombre de licences est fixé à la commande.",
             "question": "Comment les machines sont-elles comptées ?"
           },
           {
@@ -2385,17 +2457,26 @@
         "keywords": "tarification, automatisation d'infrastructure, plans DevOps, exécution de tâches",
         "title": "Tarification | Conçu pour vos opérations réelles"
       },
+      "partnerStrip": {
+        "cta": "Trouver un partenaire",
+        "description": "Les partenaires certifiés fixent leurs propres prix et peuvent en proposer de plus bas.",
+        "heading": "Acheter via un partenaire certifié"
+      },
       "plans": {
         "business": {
           "description": "Des dépôts plus grands, une gestion avancée et une promesse de restauration en 4 heures.",
           "name": "Business"
         },
         "enterprise": {
-          "description": "Déploiements multi-machines, vendus via nos partenaires. Support dédié et conditions sur mesure.",
-          "name": "Enterprise"
+          "description": "40 licences flottantes ou plus, vendues via des partenaires avec leurs propres tarifs et conditions.",
+          "name": "Sur mesure"
+        },
+        "free": {
+          "description": "Un dépôt, sans compte, pour essayer Rediacc.",
+          "name": "Gratuit"
         },
         "professional": {
-          "description": "Automatisation et planification pour une machine de production",
+          "description": "Automatisation et planification pour un petit parc de machines.",
           "name": "Professional"
         }
       },
@@ -2474,7 +2555,7 @@
           {
             "key": "floatingLicenses",
             "label": "Licences flottantes",
-            "tooltip": "Nombre de machines pouvant créer ou copier des serveurs simultanément. Chaque licence flottante couvre une machine."
+            "tooltip": "Combien de machines peuvent créer ou copier des serveurs en même temps. Chaque licence flottante couvre une machine. Professional propose de 1 à 5 licences et Business de 1 à 39."
           },
           {
             "key": "jobsPerMonth",
@@ -2488,32 +2569,39 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "10",
-            "jobsPerMonth": "10,000",
-            "repositories": "Illimité",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "5,000+",
+            "repositories": "250 par licence",
             "repoSize": "200 GB",
             "usersTeams": "Illimité"
           },
           "community": {
-            "floatingLicenses": "2",
+            "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "10 GB",
-            "usersTeams": "Illimité"
+            "usersTeams": "1"
           },
           "enterprise": {
             "floatingLicenses": "25+",
-            "jobsPerMonth": "25,000+",
+            "jobsPerMonth": "15,000+",
             "repositories": "Illimité",
             "repoSize": "1 To+",
             "usersTeams": "Illimité"
           },
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "Jusqu'à 3 Go",
+            "usersTeams": "1"
+          },
           "professional": {
-            "floatingLicenses": "3",
-            "jobsPerMonth": "1,000",
-            "repositories": "Illimité",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "2,000+",
+            "repositories": "100 par licence",
             "repoSize": "50 GB",
-            "usersTeams": "Illimité"
+            "usersTeams": "25"
           }
         }
       },
@@ -2538,8 +2626,8 @@
             "title": "60 jours de grâce pour la mise à l’échelle."
           },
           {
-            "description": "Une licence flottante s'utilise uniquement pour créer ou copier un serveur. Le travail normal n'en consomme jamais. Après 5 heures inactives, la licence se libère, si bien qu'une seule couvre des tonnes de machines. Aucun frais par machine, jamais.",
-            "title": "Machines illimitées. Payez seulement à la création."
+            "description": "Une licence flottante n’est utilisée que pour créer ou copier un serveur. Le travail courant n’en occupe jamais. Les licences se libèrent après 5 heures sans action, donc une seule licence flottante couvre au fil du temps de nombreuses machines. Vous achetez des licences pour les machines qui provisionnent en même temps, pas une par machine possédée.",
+            "title": "Payez les licences utilisées, pas chaque machine."
           },
           {
             "description": "Chaque licence est liée au serveur d'origine. Si le matériel change, vous avez 40 jours. Au prochain check-in, c'est automatique. Zéro downtime, aucune action manuelle.",
@@ -2555,15 +2643,26 @@
           "ariaLabel": "Période de facturation",
           "monthly": "Mensuel"
         },
-        "contactUs": "Nous contacter",
-        "contactUsSub": "Limites et conditions sur mesure",
+        "contactUs": "Tarif sur mesure",
+        "contactUsSub": "Calculé selon votre configuration",
         "cta": {
           "enterprise": {
-            "primary": "Contacter les ventes"
+            "primary": "Composer votre devis"
+          },
+          "free": {
+            "primary": "Installer gratuitement"
           }
         },
+        "eligibleNote": "Gratuit si vous remplissez les conditions. À vérifier ci-dessous.",
+        "freePrice": "Gratuit",
+        "freePriceSub": "Sans inscription",
+        "perLicense": "par licence flottante",
         "startTrial": "Commencer l'essai gratuit de 14 jours",
-        "taxDisclaimer": "Prix en USD, hors taxes et droits applicables."
+        "taxDisclaimer": "Prix en USD, hors taxes et droits applicables.",
+        "vat": {
+          "included": "Les prix incluent, à titre indicatif, une TVA de {{rate}} % pour {{country}}. Une entreprise avec un numéro de TVA valide peut ne rien devoir.",
+          "label": "Afficher les prix TTC"
+        }
       }
     },
     "privacyPolicy": {

@@ -1,3 +1,5 @@
+import { PLAN_FLOATING_LICENCES, PLAN_PRICING } from '@rediacc/shared/subscription/constants';
+
 export type CompanySize = 'smb' | 'mid' | 'enterprise' | 'large';
 
 export interface RoiSliderConfig {
@@ -148,6 +150,18 @@ function inferCompanySize(servers: number): CompanySize {
   return 'large';
 }
 
+/**
+ * The yearly Rediacc licence bill for a fleet: one floating licence per server, priced at the
+ * cheapest edition whose licence range holds the fleet (Professional 1-5, Business 1-39,
+ * Enterprise beyond), read from PLAN_PRICING so the calculator never carries its own price.
+ */
+export function rediaccAnnualLicenseUsd(servers: number): number {
+  let edition: 'PROFESSIONAL' | 'BUSINESS' | 'ENTERPRISE' = 'ENTERPRISE';
+  if (servers <= (PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? Infinity)) edition = 'PROFESSIONAL';
+  else if (servers <= (PLAN_FLOATING_LICENCES.BUSINESS.max ?? Infinity)) edition = 'BUSINESS';
+  return (servers * PLAN_PRICING[edition].annualPriceCents) / 100;
+}
+
 export function computeRoi(inputs: RoiInputs): RoiOutputs {
   const {
     servers,
@@ -176,7 +190,7 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
 
   const rediaccAdminCost = adminFte * 0.3 * adminHourlyRate * 2080;
   const rediaccMaintenance = servers * 8 * adminHourlyRate;
-  const rediaccLicense = servers * 100 * 12;
+  const rediaccLicense = rediaccAnnualLicenseUsd(servers);
   const rediaccAnnualTco = rediaccLicense + rediaccAdminCost + rediaccMaintenance;
 
   const tcoSavings = currentAnnualTco - rediaccAnnualTco;

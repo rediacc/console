@@ -2283,8 +2283,80 @@
       }
     },
     "pricing": {
+      "calculator": {
+        "description": "いくつかの質問に答えると、プラン、上限、料金がわかります。見積もりを依頼するまで、何も保存されません。",
+        "fields": {
+          "cpus": "最大のマシンの論理CPU数",
+          "kind": "利用者は？",
+          "licenses": "Floatingライセンス数（同時にプロビジョニングするマシン）",
+          "repositories": "リポジトリ数",
+          "setups": "月間セットアップ数",
+          "term": "契約期間",
+          "users": "ユーザー数"
+        },
+        "heading": "料金を見積もる",
+        "kinds": {
+          "education": "教育機関",
+          "individual": "個人",
+          "noncommercial": "非営利プロジェクト",
+          "organization": "組織",
+          "oss": "オープンソースプロジェクト"
+        },
+        "limits": {
+          "cpus": "マシンあたりのCPU数",
+          "repositories": "リポジトリ数",
+          "setups": "月間セットアップ数",
+          "unlimited": "無制限",
+          "users": "ユーザー数"
+        },
+        "org": {
+          "founded": "創業から5年未満",
+          "government": "政府機関",
+          "raised": "調達額が累計500万ドル以下",
+          "revenue": "直近12か月の売上と資金調達の合計が50万ドル未満",
+          "staff": "契約社員を含め50人未満"
+        },
+        "quote": {
+          "captcha": "先にセキュリティ確認を完了してください。",
+          "company": "会社名",
+          "consentEmail": "この見積もりをメールで送ってください",
+          "consentPartner": "この依頼を、私の地域を担当する認定パートナー1社と共有します。パートナーは独立したデータ管理者として、私に連絡します。",
+          "description": "見積もりに拘束力はなく、VAT別の米ドル建てで、価格は30日間保持されます。認定パートナーは価格を自社で決めるため、より安い価格になることもあります。",
+          "direct": "定価で直接購入",
+          "download": "見積書をPDFでダウンロード",
+          "email": "メールアドレス",
+          "error": "見積もりを作成できませんでした。内容を確認して、もう一度お試しください。",
+          "heading": "パートナーの見積もりを依頼",
+          "name": "お名前",
+          "number": "見積番号 {{number}}、有効期限 {{date}}。",
+          "partner": "{{partner}}と共有しました。",
+          "submit": "パートナーの見積もりを依頼",
+          "working": "見積もりを作成中"
+        },
+        "result": {
+          "custom": "カスタム: 下で見積もりを作成してください",
+          "customEstimate": "定価で年間およそ{{price}}",
+          "error": "現在、見積もりを表示できません。しばらくしてからもう一度お試しください。",
+          "free": "無料",
+          "heading": "あなたのプラン",
+          "list": "1{{period}}あたり{{price}}",
+          "loading": "計算中",
+          "perMonth": "か月",
+          "perYear": "年",
+          "startup": "{{months}}か月間は1{{period}}あたり{{price}}、その後は定価"
+        },
+        "terms": {
+          "monthly": "月額",
+          "y1": "1年",
+          "y2": "2年",
+          "y3": "3年"
+        },
+        "tiers": {
+          "FREE": "無料ライセンス"
+        }
+      },
       "comparison": {
-        "allPlansInclude": "すべてのプランに含まれるもの: ユーザーとチーム無制限、リポジトリ無制限、スナップショットからの復元、継続的データ保護、地理冗長ストレージ、LUKS 暗号化、監査ログ、ロールベースアクセス、手動および自動スケジュール、連携 API。",
+        "allPlansInclude": "すべてのプランに含まれるもの: スナップショットからの復元、継続的データ保護、地理冗長ストレージ、LUKS 暗号化、監査ログ、ロールベースアクセス、手動および自動スケジュール、連携 API。",
         "heading": "プラン詳細を比較",
         "included": "含まれます",
         "notIncluded": "含まれません",
@@ -2335,7 +2407,7 @@
             "question": "Rediaccは自社サーバーで動作しますか？"
           },
           {
-            "answer": "Rediaccがインストールされた各物理・仮想サーバーが1台のマシンとしてカウントされます。それらのマシン上で作成したインスタントコピーは別途カウントされません。セルフサービスプランはすべて、1台のマシン（Floatingライセンス1つ）をカバーします。クラスターの各ノードを含め、2台以上のマシンで運用する場合はEnterpriseの構成となり、パートナー経由で販売され、ノード数は注文時に取り決めます。",
+            "answer": "Rediaccがインストールされた各物理・仮想サーバーが1台のマシンとしてカウントされます。それらのマシン上で作成したインスタントコピーは別途カウントされません。Floatingライセンス1つは、同時にプロビジョニングする1台のマシンをカバーします。Professionalは1〜5件、Businessは1〜39件です。クラスターの各ノードを含め、40台以上で運用する場合はカスタム構成となり、パートナー経由で販売され、ライセンス数は注文時に取り決めます。",
             "question": "マシンはどのようにカウントされますか？"
           },
           {
@@ -2378,17 +2450,26 @@
         "keywords": "料金、インフラ自動化、DevOpsプラン、タスク実行",
         "title": "料金プラン | 実運用環境に対応した堅牢なインフラ保護 | Rediacc"
       },
+      "partnerStrip": {
+        "cta": "パートナーを探す",
+        "description": "認定パートナーは価格を自社で決めるため、より安い価格になることもあります。",
+        "heading": "認定パートナー経由で購入"
+      },
       "plans": {
         "business": {
           "description": "より大容量のリポジトリ、高度な管理機能、4時間復元保証。",
           "name": "Business"
         },
         "enterprise": {
-          "description": "複数マシンでの展開に対応。パートナー経由で提供され、専任サポートとカスタム条件が付きます。",
-          "name": "Enterprise"
+          "description": "Floatingライセンス40件以上。パートナー経由で、パートナー独自の価格と条件で提供されます。",
+          "name": "カスタム"
+        },
+        "free": {
+          "description": "アカウント不要でリポジトリ1つ。Rediaccを試せます。",
+          "name": "無料"
         },
         "professional": {
-          "description": "本番マシン1台向けの自動化とスケジューリング機能。",
+          "description": "少数のマシン向けの自動化とスケジューリング。",
           "name": "Professional"
         }
       },
@@ -2467,7 +2548,7 @@
           {
             "key": "floatingLicenses",
             "label": "Floatingライセンス数",
-            "tooltip": "同時にサーバーを作成・コピーできるマシンの数です。Floatingライセンス1つにつき1台のマシンが対象となります。"
+            "tooltip": "同時にサーバーを作成・コピーできるマシンの数です。Floatingライセンス1つにつき1台のマシンが対象です。Professionalは1〜5件、Businessは1〜39件を提供します。"
           },
           {
             "key": "jobsPerMonth",
@@ -2481,32 +2562,39 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "10",
-            "jobsPerMonth": "10,000",
-            "repositories": "無制限",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "5,000+",
+            "repositories": "250 ライセンスあたり",
             "repoSize": "200 GB",
             "usersTeams": "無制限"
           },
           "community": {
-            "floatingLicenses": "2",
+            "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "10 GB",
-            "usersTeams": "無制限"
+            "usersTeams": "1"
           },
           "enterprise": {
             "floatingLicenses": "25+",
-            "jobsPerMonth": "25,000+",
+            "jobsPerMonth": "15,000+",
             "repositories": "無制限",
             "repoSize": "1 TB+",
             "usersTeams": "無制限"
           },
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "最大3 GB",
+            "usersTeams": "1"
+          },
           "professional": {
-            "floatingLicenses": "3",
-            "jobsPerMonth": "1,000",
-            "repositories": "無制限",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "2,000+",
+            "repositories": "100 ライセンスあたり",
             "repoSize": "50 GB",
-            "usersTeams": "無制限"
+            "usersTeams": "25"
           }
         }
       },
@@ -2531,8 +2619,8 @@
             "title": "スケーリングは60日間の猶予で安心。"
           },
           {
-            "description": "Floatingライセンスはサーバー作成やコピー時にのみ使用されます。通常業務ではライセンスを消費しません。5時間操作がなければ自動的に解放されるため、1つのFloatingライセンスで長期的に多くのマシンに対応できます。マシンごとの料金はありません。",
-            "title": "マシンは無制限。課金は作成時だけ。"
+            "description": "Floatingライセンスを使うのは、サーバーの作成やコピーのときだけです。通常の作業ではライセンスを消費しません。操作がなければ5時間でライセンスは解放されるため、1つのFloatingライセンスで時間をかけて多くのマシンをカバーできます。購入するのは同時にプロビジョニングするマシンの分で、所有するマシンごとに1つ必要になるわけではありません。",
+            "title": "払うのは使用中のライセンス分だけ。マシンごとではありません。"
           },
           {
             "description": "各サーバーライセンスはセットアップしたマシンに紐づいています。ホスティングプロバイダーがハードウェアを変更するとマシンIDが変わりますが、ライセンスは40日間有効です。次回の接続時に新しいマシンへ自動更新。ダウンタイムも手作業も不要です。",
@@ -2548,15 +2636,26 @@
           "ariaLabel": "請求周期",
           "monthly": "月額払い"
         },
-        "contactUs": "お問い合わせ",
-        "contactUsSub": "カスタム制限と条件",
+        "contactUs": "カスタム価格",
+        "contactUsSub": "構成に合わせて算出",
         "cta": {
           "enterprise": {
-            "primary": "営業にお問い合わせ"
+            "primary": "見積もりを作成"
+          },
+          "free": {
+            "primary": "無料でインストール"
           }
         },
+        "eligibleNote": "条件を満たせば無料です。下で確認できます。",
+        "freePrice": "無料",
+        "freePriceSub": "登録不要",
+        "perLicense": "Floatingライセンス1件あたり",
         "startTrial": "14日間の無料トライアルを開始",
-        "taxDisclaimer": "すべての価格はUSD表示で、税金・関税は含まれていません。"
+        "taxDisclaimer": "すべての価格はUSD表示で、税金・関税は含まれていません。",
+        "vat": {
+          "included": "価格には{{country}}のVAT {{rate}}%が目安として含まれます。有効なVAT番号をお持ちの法人は、VATが不要な場合があります。",
+          "label": "税込（VAT込み）で表示"
+        }
       }
     },
     "privacyPolicy": {

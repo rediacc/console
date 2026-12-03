@@ -15,6 +15,8 @@ interface Props {
      * placeholder number the branch existed to hide.
      */
     contactOnly?: boolean;
+    /** The no-account Free licence card: shows "Free" and links to the install page. */
+    free?: boolean;
   };
   metrics: Array<{ label: string; tooltip?: string; value: string }>;
   lang: Language;
@@ -46,10 +48,20 @@ const contactUsSub = isDr
 const ctaLabel = () =>
   isDr
     ? t(`pages.disasterRecovery.ui.cta.${plan.id}.primary`)
-    : plan.contactOnly
-      ? t(`pages.pricing.ui.cta.${plan.id}.primary`)
-      : t('navigation.account');
+    : isFree
+      ? t('pages.pricing.ui.cta.free.primary')
+      : plan.contactOnly
+        ? t(`pages.pricing.ui.cta.${plan.id}.primary`)
+        : t('navigation.account');
 
+const isPricing = !isDr;
+const isFree = isPricing && plan.free === true;
+// Only a priced pricing-page plan quotes per floating licence; the disaster-recovery engagements are flat.
+const perLicense = isPricing && !isFree && !plan.contactOnly ? t('pages.pricing.ui.perLicense') : '';
+// Professional is free for an eligible customer; the calculator on the same page answers who is.
+const eligibleNote = isPricing && plan.id === 'professional' ? t('pages.pricing.ui.eligibleNote') : '';
+const freePrice = isFree ? t('pages.pricing.ui.freePrice') : '';
+const freePriceSub = isFree ? t('pages.pricing.ui.freePriceSub') : '';
 const priceFormatter = new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, {
   style: 'currency',
   currency: 'USD',
@@ -58,10 +70,11 @@ const priceFormatter = new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, {
 const formatPrice = (amount: number) => priceFormatter.format(amount);
 ---
 
+<!-- A Custom (contact-only) or Free card carries no price attribute: the attribute is what scrapers and the structured data read, and the Enterprise number it once held was never a published price. -->
 <div
   class="cf-pricing-card"
-  data-monthly-price={plan.monthly}
-  data-annual-price={plan.annual}
+  data-monthly-price={plan.contactOnly || isFree ? undefined : plan.monthly}
+  data-annual-price={plan.contactOnly || isFree ? undefined : plan.annual}
 >
   <h3 class="cf-plan-name">{planName}</h3>
   <div class="cf-price-block">
@@ -70,15 +83,22 @@ const formatPrice = (amount: number) => priceFormatter.format(amount);
         <div class="cf-price cf-contact-us">{contactUs}</div>
         <div class="cf-price-subtitle">{contactUsSub}</div>
       </>
+    ) : isFree ? (
+      <>
+        <div class="cf-price cf-contact-us">{freePrice}</div>
+        <div class="cf-price-subtitle">{freePriceSub}</div>
+      </>
     ) : (
       <>
         <div class="cf-price-line">
-          <span class="cf-price" data-monthly={formatPrice(plan.monthly)} data-annual={formatPrice(plan.annual)}>{formatPrice(plan.monthly)}</span>
+          <span class="cf-price" data-monthly={formatPrice(plan.monthly)} data-annual={formatPrice(plan.annual)} data-base-monthly={plan.monthly} data-base-annual={plan.annual}>{formatPrice(plan.monthly)}</span>
           <span class="cf-price-period" data-monthly="/mo" data-annual="/yr">/mo</span>
         </div>
+        {perLicense && <div class="cf-price-subtitle cf-per-license">{perLicense}</div>}
         <div class="cf-price-subtitle cf-annual-note" data-monthly={`or ${formatPrice(plan.annual)}/yr`} data-annual={`or ${formatPrice(plan.monthly)}/mo`}>
           or {formatPrice(plan.annual)}/yr
         </div>
+        {eligibleNote && <a class="cf-price-subtitle cf-eligible-note" href="#quote">{eligibleNote}</a>}
       </>
     )}
   </div>
@@ -97,7 +117,27 @@ const formatPrice = (amount: number) => priceFormatter.format(amount);
       </li>
     ))}
   </ul>
-  {plan.contactOnly ? (
+  {isFree ? (
+    <a
+      href={`/${lang}/install`}
+      class="cf-cta-btn"
+      data-track="cta_click"
+      data-track-label="pricing-cta"
+      data-track-dest={plan.id}
+    >
+      {ctaLabel()}
+    </a>
+  ) : plan.contactOnly && isPricing ? (
+    <a
+      href="#quote"
+      class="cf-cta-btn"
+      data-track="cta_click"
+      data-track-label="pricing-cta"
+      data-track-dest={plan.id}
+    >
+      {ctaLabel()}
+    </a>
+  ) : plan.contactOnly ? (
     <a
       href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION}
       target="_blank"

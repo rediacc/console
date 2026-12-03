@@ -2267,8 +2267,80 @@
       }
     },
     "pricing": {
+      "calculator": {
+        "description": "回答几个问题，即可看到方案、限额和价格。在你申请报价之前，不会保存任何内容。",
+        "fields": {
+          "cpus": "最大一台机器的逻辑 CPU 数",
+          "kind": "给谁用？",
+          "licenses": "浮动许可证数量（同时在配置的机器）",
+          "repositories": "仓库数",
+          "setups": "每月服务器设置次数",
+          "term": "期限",
+          "users": "用户数"
+        },
+        "heading": "估算价格",
+        "kinds": {
+          "education": "教育机构",
+          "individual": "个人",
+          "noncommercial": "非商业项目",
+          "organization": "组织",
+          "oss": "开源项目"
+        },
+        "limits": {
+          "cpus": "每台机器的 CPU 数",
+          "repositories": "仓库数",
+          "setups": "每月服务器设置次数",
+          "unlimited": "不限",
+          "users": "用户数"
+        },
+        "org": {
+          "founded": "成立不足 5 年",
+          "government": "政府机构",
+          "raised": "累计融资不超过 500 万美元",
+          "revenue": "最近 12 个月营收加融资不足 50 万美元",
+          "staff": "不足 50 人（含外包人员）"
+        },
+        "quote": {
+          "captcha": "请先完成安全验证。",
+          "company": "公司",
+          "consentEmail": "请把这份报价发到我的邮箱",
+          "consentPartner": "把这个请求分享给一家服务我所在地区的认证合作伙伴。该合作伙伴是独立的数据控制者，会与我联系。",
+          "description": "报价不具约束力，以美元计价且不含增值税，价格保留 30 天。认证合作伙伴自行定价，也可能给出更低的价格。",
+          "direct": "按标价直接购买",
+          "download": "下载 PDF 报价单",
+          "email": "邮箱",
+          "error": "无法生成报价，请检查信息后重试。",
+          "heading": "获取合作伙伴报价",
+          "name": "姓名",
+          "number": "报价单 {{number}}，有效期至 {{date}}。",
+          "partner": "已分享给 {{partner}}。",
+          "submit": "获取合作伙伴报价",
+          "working": "正在准备报价"
+        },
+        "result": {
+          "custom": "定制：请在下方生成报价",
+          "customEstimate": "按标价约每年 {{price}}",
+          "error": "暂时无法估算，请稍后再试。",
+          "free": "免费",
+          "heading": "你的方案",
+          "list": "每{{period}} {{price}}",
+          "loading": "正在计算",
+          "perMonth": "月",
+          "perYear": "年",
+          "startup": "前 {{months}} 个月每{{period}} {{price}}，之后按标价"
+        },
+        "terms": {
+          "monthly": "按月",
+          "y1": "1 年",
+          "y2": "2 年",
+          "y3": "3 年"
+        },
+        "tiers": {
+          "FREE": "免费许可证"
+        }
+      },
       "comparison": {
-        "allPlansInclude": "所有方案均包含：用户与团队不限、仓库数量不限、快照恢复、持续数据保护、地理冗余存储、LUKS 加密、审计日志、基于角色的访问、手动与自动调度，以及集成 API。",
+        "allPlansInclude": "所有方案均包含：快照恢复、持续数据保护、跨地域冗余存储、LUKS 加密、审计日志、基于角色的访问、手动和自动计划任务，以及集成 API。",
         "heading": "查看套餐详细对比",
         "included": "包含",
         "notIncluded": "不包含",
@@ -2319,7 +2391,7 @@
             "question": "Rediacc 能在我自己的服务器上运行吗？"
           },
           {
-            "answer": "每台安装了 Rediacc 的物理或虚拟服务器都算一台机器。在这些机器上创建的即时副本不单独计数。每个自助套餐都覆盖一台机器（一个浮动许可证）。在多台机器上运行，包括集群中的每个节点，属于通过我们的合作伙伴销售的 Enterprise 配置，节点数量在下单时约定。",
+            "answer": "每台安装了 Rediacc 的物理或虚拟服务器算作一台机器。在这些机器上创建的即时副本不单独计数。每个浮动许可证覆盖一台同时在配置服务器的机器：Professional 提供 1 到 5 个，Business 提供 1 到 39 个。运行 40 台及以上机器（包括集群的每个节点）属于定制方案，通过合作伙伴销售，许可证数量在下单时商定。",
             "question": "机器数量是如何计算的？"
           },
           {
@@ -2362,17 +2434,26 @@
         "keywords": "定价、基础设施自动化、DevOps计划、任务执行",
         "title": "定价方案 | 为您的真实业务运营场景而量身打造的基础设施保护"
       },
+      "partnerStrip": {
+        "cta": "查找合作伙伴",
+        "description": "认证合作伙伴自行定价，也可能给出更低的价格。",
+        "heading": "通过认证合作伙伴购买"
+      },
       "plans": {
         "business": {
           "description": "更大的仓库容量、进阶管理功能，以及 4 小时恢复承诺。",
           "name": "Business"
         },
         "enterprise": {
-          "description": "多机部署，通过合作伙伴销售，提供专属支持与定制条款。",
-          "name": "Enterprise"
+          "description": "40 个及以上浮动许可证，通过合作伙伴销售，价格和条款由合作伙伴自定。",
+          "name": "定制"
+        },
+        "free": {
+          "description": "无需账号，1 个仓库，用来试用 Rediacc。",
+          "name": "免费"
         },
         "professional": {
-          "description": "面向单台生产机器的自动化与调度",
+          "description": "适合小型机器群的自动化与计划任务。",
           "name": "Professional"
         }
       },
@@ -2451,7 +2532,7 @@
           {
             "key": "floatingLicenses",
             "label": "浮动许可证",
-            "tooltip": "可同时创建或复制服务器的机器数量。每个浮动许可证对应一台机器。"
+            "tooltip": "可同时创建或复制服务器的机器数量。每个浮动许可证覆盖一台机器。Professional 提供 1 到 5 个，Business 提供 1 到 39 个。"
           },
           {
             "key": "jobsPerMonth",
@@ -2465,32 +2546,39 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "10",
-            "jobsPerMonth": "10,000",
-            "repositories": "无限",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "5,000+",
+            "repositories": "250 每个许可证",
             "repoSize": "200 GB",
             "usersTeams": "无限"
           },
           "community": {
-            "floatingLicenses": "2",
+            "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "10 GB",
-            "usersTeams": "无限"
+            "usersTeams": "1"
           },
           "enterprise": {
             "floatingLicenses": "25+",
-            "jobsPerMonth": "25,000+",
+            "jobsPerMonth": "15,000+",
             "repositories": "无限",
             "repoSize": "1 TB+",
             "usersTeams": "无限"
           },
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "最多 3 GB",
+            "usersTeams": "1"
+          },
           "professional": {
-            "floatingLicenses": "3",
-            "jobsPerMonth": "1,000",
-            "repositories": "无限",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "2,000+",
+            "repositories": "100 每个许可证",
             "repoSize": "50 GB",
-            "usersTeams": "无限"
+            "usersTeams": "25"
           }
         }
       },
@@ -2515,8 +2603,8 @@
             "title": "扩容享受 60 天宽限"
           },
           {
-            "description": "浮动许可证只在创建或复制服务器时才用上，日常操作完全不占用许可证。闲置 5 小时后许可证自动释放，所以一个许可证在长期使用中可以覆盖多台机器。永远不按机器数量计费。",
-            "title": "无限机器。只在新增时计费。"
+            "description": "浮动许可证只在创建或复制服务器时占用。日常工作不会占用许可证。5 小时没有操作后许可证即释放，所以一个浮动许可证随时间推移能覆盖很多机器。你购买的是同时在配置的机器所需的许可证，而不是名下每台机器各一个。",
+            "title": "按在用的许可证付费，而不是按每台机器。"
           },
           {
             "description": "每个服务器许可证都绑定到最初的机器。托管商把你的服务器移到不同硬件时，机器身份会改变，但许可证还能用 40 天。下次检查时自动切换到新机器，零停机，无需手动。",
@@ -2532,15 +2620,26 @@
           "ariaLabel": "计费周期",
           "monthly": "月付"
         },
-        "contactUs": "联系我们",
-        "contactUsSub": "自定义限制和条款",
+        "contactUs": "定制价格",
+        "contactUsSub": "按你的配置计算",
         "cta": {
           "enterprise": {
-            "primary": "联系销售"
+            "primary": "生成报价"
+          },
+          "free": {
+            "primary": "免费安装"
           }
         },
+        "eligibleNote": "符合条件即可免费。请在下方查看。",
+        "freePrice": "免费",
+        "freePriceSub": "无需注册",
+        "perLicense": "每个浮动许可证",
         "startTrial": "开始 14 天免费试用",
-        "taxDisclaimer": "所有价格均以美元计价，不含税款、关税等。"
+        "taxDisclaimer": "所有价格均以美元计价，不含税款、关税等。",
+        "vat": {
+          "included": "价格按{{country}}的增值税 {{rate}}% 估算并已含税。持有有效增值税号的企业可能无需缴纳。",
+          "label": "显示含增值税价格"
+        }
       }
     },
     "privacyPolicy": {

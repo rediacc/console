@@ -2292,8 +2292,80 @@
       }
     },
     "pricing": {
+      "calculator": {
+        "description": "Rispondi ad alcune domande per vedere il piano, i limiti e il prezzo. Non viene salvato nulla finché non richiedi un preventivo.",
+        "fields": {
+          "cpus": "CPU logiche della macchina più grande",
+          "kind": "Per chi è?",
+          "licenses": "Licenze Floating (macchine che fanno provisioning contemporaneamente)",
+          "repositories": "Repository",
+          "setups": "Setup server al mese",
+          "term": "Durata",
+          "users": "Utenti"
+        },
+        "heading": "Stima il tuo prezzo",
+        "kinds": {
+          "education": "Istruzione",
+          "individual": "Una persona",
+          "noncommercial": "Un progetto non commerciale",
+          "organization": "Un’organizzazione",
+          "oss": "Un progetto open source"
+        },
+        "limits": {
+          "cpus": "CPU per macchina",
+          "repositories": "Repository",
+          "setups": "Setup server al mese",
+          "unlimited": "Illimitato",
+          "users": "Utenti"
+        },
+        "org": {
+          "founded": "Fondata da meno di 5 anni",
+          "government": "Un ente pubblico",
+          "raised": "Ha raccolto al massimo 5 M$ in totale",
+          "revenue": "Meno di 500.000 $ tra ricavi e finanziamenti negli ultimi 12 mesi",
+          "staff": "Meno di 50 persone, collaboratori esterni inclusi"
+        },
+        "quote": {
+          "captcha": "Completa prima il controllo di sicurezza.",
+          "company": "Azienda",
+          "consentEmail": "Inviatemi questo preventivo via e-mail",
+          "consentPartner": "Condividi questa richiesta con un partner certificato della mia zona. Il partner è un titolare del trattamento autonomo e mi contatterà.",
+          "description": "Il preventivo non è vincolante, è in USD IVA esclusa e mantiene il prezzo per 30 giorni. I partner certificati fissano i propri prezzi e possono offrirne di più bassi.",
+          "direct": "Acquista direttamente a prezzo di listino",
+          "download": "Scarica il preventivo in PDF",
+          "email": "E-mail",
+          "error": "Non è stato possibile creare il preventivo. Controlla i dati e riprova.",
+          "heading": "Richiedi un’offerta a un partner",
+          "name": "Nome",
+          "number": "Preventivo {{number}}, valido fino al {{date}}.",
+          "partner": "Condiviso con {{partner}}.",
+          "submit": "Richiedi un’offerta a un partner",
+          "working": "Preparazione del preventivo"
+        },
+        "result": {
+          "custom": "Su misura: crea un preventivo qui sotto",
+          "customEstimate": "Circa {{price}} all’anno a prezzo di listino",
+          "error": "La stima non è disponibile al momento. Riprova tra un attimo.",
+          "free": "Gratis",
+          "heading": "Il tuo piano",
+          "list": "{{price}} al {{period}}",
+          "loading": "Calcolo in corso",
+          "perMonth": "mese",
+          "perYear": "anno",
+          "startup": "{{price}} al {{period}} per {{months}} mesi, poi prezzo di listino"
+        },
+        "terms": {
+          "monthly": "Mensile",
+          "y1": "1 anno",
+          "y2": "2 anni",
+          "y3": "3 anni"
+        },
+        "tiers": {
+          "FREE": "Licenza gratuita"
+        }
+      },
       "comparison": {
-        "allPlansInclude": "Tutti i piani includono: utenti e team illimitati, repository illimitati, ripristini da snapshot, protezione continua dei dati, archiviazione geo-ridondante, crittografia LUKS, log di audit, accesso per ruoli, pianificazione manuale e automatica e l'API di integrazione.",
+        "allPlansInclude": "Tutti i piani includono: ripristini da snapshot, protezione continua dei dati, storage georidondante, cifratura LUKS, log di audit, accesso basato sui ruoli, pianificazione manuale e automatica, e l’API di integrazione.",
         "heading": "Confronta i piani",
         "included": "Incluso",
         "notIncluded": "Non incluso",
@@ -2344,7 +2416,7 @@
             "question": "Rediacc funziona sui miei server?"
           },
           {
-            "answer": "Ogni server fisico o virtuale su cui è installato Rediacc conta come una macchina. Le copie istantanee create su quelle macchine non si contano separatamente. Ogni piano self-service copre una macchina (una licenza Floating). Usare più di una macchina, incluso ogni nodo di un cluster, è una configurazione Enterprise venduta tramite i nostri partner, e il numero di nodi si concorda al momento dell'ordine.",
+            "answer": "Ogni server fisico o virtuale su cui è installato Rediacc conta come una macchina. Le copie istantanee fatte su quelle macchine non si contano a parte. Ogni licenza Floating copre una macchina che sta effettuando il provisioning: Professional vende da 1 a 5 licenze e Business da 1 a 39. Far girare 40 o più macchine, compreso ogni nodo di un cluster, è una configurazione su misura venduta tramite i nostri partner, e il numero di licenze si concorda all’ordine.",
             "question": "Come si conteggiano le macchine?"
           },
           {
@@ -2387,17 +2459,26 @@
         "keywords": "prezzi, automazione infrastruttura, prezzi CI/CD, piani DevOps, esecuzione task",
         "title": "Tariffe | Fatto per il vero lavoro"
       },
+      "partnerStrip": {
+        "cta": "Trova un partner",
+        "description": "I partner certificati fissano i propri prezzi e possono offrirne di più bassi.",
+        "heading": "Acquista tramite un partner certificato"
+      },
       "plans": {
         "business": {
           "description": "Repository più grandi, gestione avanzata e una promessa di ripristino in 4 ore.",
           "name": "Business"
         },
         "enterprise": {
-          "description": "Distribuzioni multi-macchina, vendute tramite partner. Supporto dedicato e condizioni personalizzate.",
-          "name": "Enterprise"
+          "description": "40 o più licenze Floating, vendute tramite partner con prezzi e condizioni propri.",
+          "name": "Su misura"
+        },
+        "free": {
+          "description": "Un repository senza account, per provare Rediacc.",
+          "name": "Gratis"
         },
         "professional": {
-          "description": "Automazione e pianificazione per una macchina di produzione",
+          "description": "Automazione e pianificazione per una piccola flotta di macchine.",
           "name": "Professional"
         }
       },
@@ -2476,7 +2557,7 @@
           {
             "key": "floatingLicenses",
             "label": "Licenze Floating",
-            "tooltip": "Quante macchine possono creare o copiare server contemporaneamente. Ogni licenza Floating copre una macchina."
+            "tooltip": "Quante macchine possono creare o copiare server contemporaneamente. Ogni licenza Floating copre una macchina. Professional vende da 1 a 5 licenze e Business da 1 a 39."
           },
           {
             "key": "jobsPerMonth",
@@ -2490,32 +2571,39 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "20",
-            "jobsPerMonth": "20.000",
-            "repositories": "Illimitati",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "5.000+",
+            "repositories": "250 per licenza",
             "repoSize": "500 GB",
             "usersTeams": "Illimitati"
           },
           "community": {
-            "floatingLicenses": "4",
-            "jobsPerMonth": "1.000",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "20 GB",
-            "usersTeams": "Illimitati"
+            "usersTeams": "1"
           },
           "enterprise": {
             "floatingLicenses": "50+",
-            "jobsPerMonth": "100.000+",
+            "jobsPerMonth": "15.000+",
             "repositories": "Illimitati",
             "repoSize": "1 TB+",
             "usersTeams": "Illimitati"
           },
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "Fino a 3 GB",
+            "usersTeams": "1"
+          },
           "professional": {
-            "floatingLicenses": "5",
-            "jobsPerMonth": "5.000",
-            "repositories": "Illimitati",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "2.000+",
+            "repositories": "100 per licenza",
             "repoSize": "100 GB",
-            "usersTeams": "Illimitati"
+            "usersTeams": "25"
           }
         }
       },
@@ -2540,8 +2628,8 @@
             "title": "60 giorni di tolleranza nello scaling."
           },
           {
-            "description": "Una licenza Floating si usa solo quando crei o copi un server. Il tuo lavoro non consuma licenze. Si liberano dopo 5 ore, così una singola licenza copre tante macchine nel tempo. Nessun costo per macchina, mai.",
-            "title": "Macchine senza limiti. Paghi solo per crearne di nuove."
+            "description": "Una licenza Floating serve solo a creare o copiare un server. Il lavoro normale non ne occupa mai una. Le licenze si liberano dopo 5 ore senza azioni, quindi una sola licenza Floating copre molte macchine nel tempo. Compri licenze per le macchine che fanno provisioning nello stesso momento, non una per ogni macchina che possiedi.",
+            "title": "Paghi le licenze in uso, non ogni macchina."
           },
           {
             "description": "Ogni licenza è legata alla macchina dove è stata emessa. Se il provider sposta la VM su hardware diverso, l'identità cambia ma la licenza continua per 40 giorni. Il prossimo check-in la aggiorna automaticamente. Zero downtime, nessun manuale.",
@@ -2557,15 +2645,26 @@
           "ariaLabel": "Periodo di fatturazione",
           "monthly": "Mensile"
         },
-        "contactUs": "Contattaci",
-        "contactUsSub": "Limiti e condizioni personalizzati",
+        "contactUs": "Prezzo su misura",
+        "contactUsSub": "Calcolato sulla tua configurazione",
         "cta": {
           "enterprise": {
-            "primary": "Contatta il team vendite"
+            "primary": "Crea il tuo preventivo"
+          },
+          "free": {
+            "primary": "Installa gratis"
           }
         },
+        "eligibleNote": "Gratis se hai i requisiti. Verifica qui sotto.",
+        "freePrice": "Gratis",
+        "freePriceSub": "Senza registrazione",
+        "perLicense": "per licenza Floating",
         "startTrial": "Inizia la prova gratuita di 14 giorni",
-        "taxDisclaimer": "I prezzi sono in USD e non includono imposte e tasse locali."
+        "taxDisclaimer": "I prezzi sono in USD e non includono imposte e tasse locali.",
+        "vat": {
+          "included": "I prezzi includono, a titolo di stima, l’IVA al {{rate}} % per {{country}}. Un’azienda con partita IVA valida può non doverla.",
+          "label": "Mostra i prezzi con IVA"
+        }
       }
     },
     "privacyPolicy": {

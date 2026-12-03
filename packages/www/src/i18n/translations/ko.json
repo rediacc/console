@@ -2285,8 +2285,80 @@
       }
     },
     "pricing": {
+      "calculator": {
+        "description": "몇 가지 질문에 답하면 요금제, 한도, 가격을 볼 수 있어요. 견적을 요청하기 전에는 아무것도 저장되지 않아요.",
+        "fields": {
+          "cpus": "가장 큰 머신의 논리 CPU 수",
+          "kind": "누가 쓰나요?",
+          "licenses": "플로팅 라이선스 수(동시에 프로비저닝하는 머신)",
+          "repositories": "리포지터리",
+          "setups": "월간 서버 생성 수",
+          "term": "약정 기간",
+          "users": "사용자"
+        },
+        "heading": "가격 예상하기",
+        "kinds": {
+          "education": "교육기관",
+          "individual": "개인",
+          "noncommercial": "비영리 프로젝트",
+          "organization": "조직",
+          "oss": "오픈소스 프로젝트"
+        },
+        "limits": {
+          "cpus": "머신당 CPU",
+          "repositories": "리포지터리",
+          "setups": "월간 서버 생성 수",
+          "unlimited": "무제한",
+          "users": "사용자"
+        },
+        "org": {
+          "founded": "설립한 지 5년 미만",
+          "government": "정부 기관",
+          "raised": "누적 투자 유치액 500만 달러 이하",
+          "revenue": "최근 12개월 매출과 투자금 합계가 50만 달러 미만",
+          "staff": "계약직 포함 50명 미만"
+        },
+        "quote": {
+          "captcha": "먼저 보안 확인을 완료해 주세요.",
+          "company": "회사",
+          "consentEmail": "이 견적을 이메일로 보내 주세요",
+          "consentPartner": "이 요청을 우리 지역을 담당하는 인증 파트너 한 곳과 공유합니다. 파트너는 독립적인 개인정보 처리 책임자이며 저에게 연락할 거예요.",
+          "description": "견적은 구속력이 없고 VAT 별도 미국 달러 기준이며, 가격은 30일간 유지돼요. 인증 파트너는 가격을 직접 정하며 더 낮은 가격을 제안할 수도 있어요.",
+          "direct": "정가로 직접 구매",
+          "download": "견적서 PDF 내려받기",
+          "email": "이메일",
+          "error": "견적을 만들지 못했어요. 입력한 내용을 확인하고 다시 시도해 주세요.",
+          "heading": "파트너 견적 받기",
+          "name": "이름",
+          "number": "견적 {{number}}, {{date}}까지 유효해요.",
+          "partner": "{{partner}}와(과) 공유했어요.",
+          "submit": "파트너 견적 받기",
+          "working": "견적을 준비하는 중"
+        },
+        "result": {
+          "custom": "맞춤형: 아래에서 견적을 만들어 보세요",
+          "customEstimate": "정가 기준 연 약 {{price}}",
+          "error": "지금은 예상 가격을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.",
+          "free": "무료",
+          "heading": "내 요금제",
+          "list": "1{{period}}당 {{price}}",
+          "loading": "계산 중",
+          "perMonth": "개월",
+          "perYear": "년",
+          "startup": "{{months}}개월간 1{{period}}당 {{price}}, 이후 정가"
+        },
+        "terms": {
+          "monthly": "월간",
+          "y1": "1년",
+          "y2": "2년",
+          "y3": "3년"
+        },
+        "tiers": {
+          "FREE": "무료 라이선스"
+        }
+      },
       "comparison": {
-        "allPlansInclude": "모든 요금제에 포함: 사용자와 팀 무제한, 리포지토리 무제한, 스냅샷 복원, 지속적 데이터 보호, 지역 이중화 스토리지, LUKS 암호화, 감사 로그, 역할 기반 접근, 수동 및 자동 스케줄링, 연동 API.",
+        "allPlansInclude": "모든 요금제에 포함: 스냅샷 복원, 연속 데이터 보호, 지역 간 중복 스토리지, LUKS 암호화, 감사 로그, 역할 기반 접근, 수동·자동 스케줄링, 통합 API.",
         "heading": "플랜 상세 비교",
         "included": "포함",
         "notIncluded": "미포함",
@@ -2337,7 +2409,7 @@
             "question": "Rediacc를 내 서버에서 실행할 수 있나요?"
           },
           {
-            "answer": "Rediacc를 설치한 각 물리 또는 가상 서버가 머신 1대로 계산돼요. 그 위에서 만든 인스턴트 복사본은 따로 세지 않아요. 셀프서비스 플랜은 모두 머신 1대(플로팅 라이선스 1개)를 포함해요. 클러스터의 각 노드를 포함해 머신 2대 이상으로 운영하는 건 파트너를 통해 판매되는 Enterprise 구성이고, 노드 수는 주문 시점에 협의해서 정해요.",
+            "answer": "Rediacc가 설치된 물리 서버나 가상 서버 한 대가 머신 1대로 계산돼요. 그 머신에서 만든 인스턴트 복사본은 따로 계산하지 않아요. 플로팅 라이선스 1개는 동시에 프로비저닝하는 머신 1대를 커버해요. Professional은 1~5개, Business는 1~39개예요. 클러스터의 각 노드를 포함해 머신 40대 이상을 운영하면 맞춤 구성이며 파트너를 통해 판매되고, 라이선스 수는 주문 시 정해요.",
             "question": "머신은 어떻게 산정되나요?"
           },
           {
@@ -2380,17 +2452,26 @@
         "keywords": "요금, 인프라 자동화, CI/CD 요금, DevOps 플랜, 작업 실행",
         "title": "요금제 | 실제 프로덕션 운영 환경을 위해 설계되고 최적화된 완벽한 플랜"
       },
+      "partnerStrip": {
+        "cta": "파트너 찾기",
+        "description": "인증 파트너는 가격을 직접 정하며 더 낮은 가격을 제안할 수도 있어요.",
+        "heading": "인증 파트너를 통해 구매"
+      },
       "plans": {
         "business": {
           "description": "더 큰 저장소, 고급 관리 기능, 4시간 복구 보장.",
           "name": "Business"
         },
         "enterprise": {
-          "description": "여러 대의 머신에 배포되며 파트너를 통해 판매됩니다. 전담 지원과 맞춤 계약을 제공합니다.",
-          "name": "Enterprise"
+          "description": "플로팅 라이선스 40개 이상. 파트너가 자체 가격과 조건으로 판매합니다.",
+          "name": "맞춤형"
+        },
+        "free": {
+          "description": "계정 없이 리포지터리 1개로 Rediacc를 체험해 보세요.",
+          "name": "무료"
         },
         "professional": {
-          "description": "프로덕션 서버 1대를 위한 자동화와 스케줄링",
+          "description": "소규모 머신 구성을 위한 자동화와 스케줄링.",
           "name": "Professional"
         }
       },
@@ -2469,7 +2550,7 @@
           {
             "key": "floatingLicenses",
             "label": "플로팅 라이선스",
-            "tooltip": "동시에 서버를 생성하거나 복사할 수 있는 머신 수입니다. 플로팅 라이선스 1개는 머신 1대에 적용됩니다."
+            "tooltip": "동시에 서버를 만들거나 복사할 수 있는 머신 수예요. 플로팅 라이선스 1개가 머신 1대를 커버해요. Professional은 1~5개, Business는 1~39개를 판매해요."
           },
           {
             "key": "jobsPerMonth",
@@ -2483,32 +2564,39 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "20",
-            "jobsPerMonth": "20,000",
-            "repositories": "무제한",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "5,000+",
+            "repositories": "250 라이선스당",
             "repoSize": "500 GB",
             "usersTeams": "무제한"
           },
           "community": {
-            "floatingLicenses": "4",
-            "jobsPerMonth": "1,000",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "20 GB",
-            "usersTeams": "무제한"
+            "usersTeams": "1"
           },
           "enterprise": {
             "floatingLicenses": "50+",
-            "jobsPerMonth": "100,000+",
+            "jobsPerMonth": "15,000+",
             "repositories": "무제한",
             "repoSize": "1 TB+",
             "usersTeams": "무제한"
           },
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "최대 3GB",
+            "usersTeams": "1"
+          },
           "professional": {
-            "floatingLicenses": "5",
-            "jobsPerMonth": "5,000",
-            "repositories": "무제한",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "2,000+",
+            "repositories": "100 라이선스당",
             "repoSize": "100 GB",
-            "usersTeams": "무제한"
+            "usersTeams": "25"
           }
         }
       },
@@ -2533,8 +2621,8 @@
             "title": "확장은 만료 후 60일까지 가능"
           },
           {
-            "description": "플로팅 라이선스는 서버를 만들거나 복사할 때만 써요. 평상시 작업은 라이선스를 안 써요. 5시간 동안 쓰지 않으면 자동으로 반납되니까, 라이선스 1개만으로도 시간이 지나면서 여러 머신을 커버할 수 있어요. 머신당 요금은 절대 없습니다.",
-            "title": "서버는 무제한. 새로 만들 때만 사용해요."
+            "description": "플로팅 라이선스는 서버를 만들거나 복사할 때만 사용해요. 평소 작업은 라이선스를 차지하지 않아요. 5시간 동안 작업이 없으면 라이선스가 풀려서, 플로팅 라이선스 하나로도 시간이 지나면 많은 머신을 커버해요. 동시에 프로비저닝하는 머신 수만큼 구매하면 되고, 보유한 머신마다 하나씩 살 필요는 없어요.",
+            "title": "머신마다가 아니라 사용 중인 라이선스만큼 내요."
           },
           {
             "description": "라이선스는 설정한 서버에 고정돼요. 호스팅 업체가 서버를 다른 하드웨어로 옮기면 머신 ID가 바뀌지만, 라이선스는 40일간 계속 돼요. 다음 체크인 때 자동으로 새 서버에 업데이트돼요. 다운타임 없고, 수동 작업도 없습니다.",
@@ -2550,15 +2638,26 @@
           "ariaLabel": "청구 주기",
           "monthly": "월간"
         },
-        "contactUs": "문의하기",
-        "contactUsSub": "맞춤 한도 및 약관",
+        "contactUs": "맞춤 가격",
+        "contactUsSub": "구성에 맞춰 산정",
         "cta": {
           "enterprise": {
-            "primary": "영업팀 문의하기"
+            "primary": "견적 만들기"
+          },
+          "free": {
+            "primary": "무료로 설치"
           }
         },
+        "eligibleNote": "조건에 맞으면 무료예요. 아래에서 확인해 보세요.",
+        "freePrice": "무료",
+        "freePriceSub": "가입 불필요",
+        "perLicense": "플로팅 라이선스당",
         "startTrial": "14일 무료 평가판 시작하기",
-        "taxDisclaimer": "모든 가격은 USD 기준이며 세금과 부과금은 별도입니다."
+        "taxDisclaimer": "모든 가격은 USD 기준이며 세금과 부과금은 별도입니다.",
+        "vat": {
+          "included": "{{country}} 기준 VAT {{rate}}%를 포함한 예상 가격이에요. 유효한 VAT 번호가 있는 사업자는 VAT를 내지 않을 수 있어요.",
+          "label": "VAT 포함 가격으로 보기"
+        }
       }
     },
     "privacyPolicy": {

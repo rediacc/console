@@ -706,17 +706,21 @@
         "subtitle": "Choose the plan that fits the team. Simple pricing, no hidden fees, cancel anytime."
       },
       "plans": {
+        "free": {
+          "name": "Free",
+          "description": "One repository and no account, for trying Rediacc."
+        },
         "professional": {
           "name": "Professional",
-          "description": "Automation and scheduling for one production machine"
+          "description": "Automation and scheduling for a small fleet of machines."
         },
         "business": {
           "name": "Business",
           "description": "Larger repositories, advanced management, and a 4-hour restore promise."
         },
         "enterprise": {
-          "name": "Enterprise",
-          "description": "Multi-machine deployments, sold through partners. Dedicated support and custom terms."
+          "name": "Custom",
+          "description": "40 or more floating licenses, sold through partners with their own prices and terms."
         }
       },
       "professionalServices": {
@@ -785,7 +789,7 @@
           },
           {
             "question": "How are machines counted?",
-            "answer": "Each physical or virtual server where Rediacc is installed counts as one machine. Instant copies made on those machines don't count separately. Every self-serve plan covers one machine (one Floating license). Running on more than one machine, including every node of a cluster, is an Enterprise setup sold through our partners, and the node count is agreed at order time."
+            "answer": "Each physical or virtual server where Rediacc is installed counts as one machine. Instant copies made on those machines don't count separately. Each Floating license covers one machine provisioning at a time: Professional sells 1 to 5 licenses and Business 1 to 39. Running 40 or more machines, including every node of a cluster, is a Custom setup sold through our partners, and the license count is agreed at order time."
           },
           {
             "question": "What does Enterprise include?",
@@ -838,8 +842,8 @@
             "description": "When a subscription ends, resize and expand continue working for 60 more days. Start, stop, and delete are not affected. They work forever."
           },
           {
-            "title": "Unlimited machines. Pay only when adding new ones.",
-            "description": "A Floating license is only used to create or copy a server. Normal work never takes up a license. Licenses free up after 5 hours with no action, so a single Floating license still covers many machines over time. No per-machine fees, ever."
+            "title": "Pay for licenses in use, not for every machine.",
+            "description": "A Floating license is only used to create or copy a server. Normal work never takes up a license. Licenses free up after 5 hours with no action, so a single Floating license still covers many machines over time. You buy licenses for the machines provisioning at the same time, not one for every machine you own."
           },
           {
             "title": "40-day buffer when server hardware changes.",
@@ -853,7 +857,10 @@
         "taxDisclaimer": "All prices are in USD and exclude applicable taxes, levies, and duties.",
         "cta": {
           "enterprise": {
-            "primary": "Contact sales"
+            "primary": "Build your quote"
+          },
+          "free": {
+            "primary": "Install free"
           }
         },
         "billingToggle": {
@@ -862,8 +869,16 @@
           "annualSavings": "Save 15%",
           "ariaLabel": "Billing period"
         },
-        "contactUs": "Contact us",
-        "contactUsSub": "Custom limits & terms"
+        "contactUs": "Custom price",
+        "contactUsSub": "Built from your setup",
+        "freePrice": "Free",
+        "freePriceSub": "No sign-up needed",
+        "perLicense": "per floating license",
+        "eligibleNote": "Free if you qualify. Check below.",
+        "vat": {
+          "label": "Show prices with VAT",
+          "included": "Prices include VAT at {{rate}}% for {{country}}, as an estimate. A business with a valid VAT number may owe none."
+        }
       },
       "technicalSummary": {
         "metrics": [
@@ -879,7 +894,7 @@
           {
             "key": "floatingLicenses",
             "label": "Floating Licenses",
-            "tooltip": "How many machines can create or copy servers at the same time. Each Floating license covers one machine."
+            "tooltip": "How many machines can create or copy servers at the same time. Each Floating license covers one machine. Professional sells 1 to 5 licenses and Business 1 to 39."
           },
           {
             "key": "jobsPerMonth",
@@ -892,24 +907,31 @@
           }
         ],
         "values": {
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "Up to 3 GB",
+            "usersTeams": "1"
+          },
           "community": {
             "jobsPerMonth": "100",
             "repoSize": "10 GB",
             "repositories": "5",
             "floatingLicenses": "1",
-            "usersTeams": "Unlimited"
+            "usersTeams": "1"
           },
           "professional": {
             "jobsPerMonth": "2,000+",
             "repoSize": "100 GB",
-            "repositories": "Unlimited",
+            "repositories": "100 per license",
             "floatingLicenses": "1",
-            "usersTeams": "Unlimited"
+            "usersTeams": "25"
           },
           "business": {
             "jobsPerMonth": "5,000+",
             "repoSize": "500 GB",
-            "repositories": "Unlimited",
+            "repositories": "250 per license",
             "floatingLicenses": "1",
             "usersTeams": "Unlimited"
           },
@@ -926,7 +948,7 @@
         "heading": "Compare Plans in Detail",
         "included": "Included",
         "notIncluded": "Not included",
-        "allPlansInclude": "All plans include: unlimited users and teams, unlimited repositories, snapshot restores, continuous data protection, geo-redundant storage, LUKS encryption, audit logs, role-based access, manual and automated scheduling, and the integrations API.",
+        "allPlansInclude": "All plans include: snapshot restores, continuous data protection, geo-redundant storage, LUKS encryption, audit logs, role-based access, manual and automated scheduling, and the integrations API.",
         "rows": [
           {
             "label": "Dedicated Account Manager",
@@ -965,6 +987,83 @@
             "enterprise": true
           }
         ]
+      },
+      "partnerStrip": {
+        "heading": "Buy through a certified partner",
+        "description": "Certified partners set their own prices and may offer lower ones.",
+        "cta": "Find a partner"
+      },
+      "calculator": {
+        "heading": "Estimate your price",
+        "description": "Answer a few questions to see the plan, its limits and the price. Nothing is saved until a quote is requested.",
+        "fields": {
+          "licenses": "Floating licenses (machines provisioning at the same time)",
+          "cpus": "Logical CPUs of the largest machine",
+          "users": "Users",
+          "repositories": "Repositories",
+          "setups": "Server setups per month",
+          "kind": "Who is it for?",
+          "term": "Term"
+        },
+        "kinds": {
+          "individual": "An individual",
+          "noncommercial": "A non-commercial project",
+          "education": "Education",
+          "oss": "An open-source project",
+          "organization": "An organization"
+        },
+        "org": {
+          "government": "A government body",
+          "staff": "Fewer than 50 staff, contractors included",
+          "revenue": "Under $500,000 in revenue plus funding in the last 12 months",
+          "founded": "Founded less than 5 years ago",
+          "raised": "Raised $5M or less in total"
+        },
+        "terms": {
+          "monthly": "Monthly",
+          "y1": "1 year",
+          "y2": "2 years",
+          "y3": "3 years"
+        },
+        "tiers": {
+          "FREE": "Free license"
+        },
+        "limits": {
+          "users": "Users",
+          "repositories": "Repositories",
+          "cpus": "CPUs per machine",
+          "setups": "Server setups per month",
+          "unlimited": "Unlimited"
+        },
+        "result": {
+          "heading": "Your plan",
+          "perMonth": "month",
+          "perYear": "year",
+          "free": "Free",
+          "startup": "{{price}} per {{period}} for {{months}} months, then list price",
+          "list": "{{price}} per {{period}}",
+          "custom": "Custom: build a quote below",
+          "customEstimate": "About {{price}} per year at list price",
+          "loading": "Calculating",
+          "error": "The estimate is unavailable right now. Try again in a moment."
+        },
+        "quote": {
+          "heading": "Get a partner offer",
+          "description": "A quote is non-binding, in USD excluding VAT, and holds its price for 30 days. Certified partners set their own prices and may offer lower ones.",
+          "email": "Email",
+          "name": "Name",
+          "company": "Company",
+          "consentEmail": "Email me this quote",
+          "consentPartner": "Share this request with one certified partner serving my region. The partner is an independent controller and will contact me.",
+          "submit": "Get a partner offer",
+          "direct": "Buy direct at list",
+          "download": "Download PDF quote",
+          "number": "Quote {{number}}, valid until {{date}}.",
+          "working": "Preparing the quote",
+          "error": "The quote could not be created. Check the details and try again.",
+          "captcha": "Complete the security check first.",
+          "partner": "Shared with {{partner}}."
+        }
       }
     },
     "blog": {

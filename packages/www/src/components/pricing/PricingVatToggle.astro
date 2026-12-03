@@ -1,0 +1,117 @@
+---
+/**
+ * The "incl. VAT" toggle (PLAN-pricing-public-calculator.md R4). Prices stay excluding VAT by
+ * default. The toggle appears only once the visitor's country is known (Cloudflare's
+ * `/cdn-cgi/trace`) and has a rate in vat-rates.ts, and it labels the rate and country it used.
+ */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+---
+
+<div
+  class="pricing-vat-toggle"
+  data-vat-toggle
+  data-lang={lang}
+  data-included-text={t('pages.pricing.ui.vat.included')}
+  data-excluded-text={t('pages.pricing.ui.taxDisclaimer')}
+  hidden
+>
+  <label>
+    <input type="checkbox" data-vat-input />
+    <span>{t('pages.pricing.ui.vat.label')}</span>
+  </label>
+</div>
+
+<script>
+  import { VAT_RATES_PERCENT, countryFromTrace } from './vat-rates';
+
+  function init(root: HTMLElement): void {
+    const lang = root.dataset.lang ?? 'en';
+    const input = root.querySelector<HTMLInputElement>('[data-vat-input]')!;
+    const scope = root.closest<HTMLElement>('[data-pricing-scope]') ?? document.body;
+    const note = scope.querySelector<HTMLElement>('.pricing-tax-note');
+    const money = new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    });
+    let country = '';
+    let rate = 0;
+
+    function activePeriod(): 'monthly' | 'annual' {
+      const btn = scope.querySelector<HTMLElement>('.billing-toggle-btn.active');
+      return btn?.dataset.period === 'annual' ? 'annual' : 'monthly';
+    }
+
+    function apply(): void {
+      const factor = input.checked ? 1 + rate / 100 : 1;
+      const period = activePeriod();
+      scope.querySelectorAll<HTMLElement>('.cf-price[data-base-monthly]').forEach((price) => {
+        const monthly = money.format(Number(price.dataset.baseMonthly) * factor);
+        const annual = money.format(Number(price.dataset.baseAnnual) * factor);
+        price.dataset.monthly = monthly;
+        price.dataset.annual = annual;
+        price.textContent = period === 'annual' ? annual : monthly;
+        const note = price.closest('.cf-price-block')?.querySelector<HTMLElement>('.cf-annual-note');
+        if (note) {
+          note.dataset.monthly = `or ${annual}/yr`;
+          note.dataset.annual = `or ${monthly}/mo`;
+          note.textContent = period === 'annual' ? note.dataset.annual : note.dataset.monthly;
+        }
+      });
+      if (note) {
+        const countryName =
+          new Intl.DisplayNames([lang], { type: 'region' }).of(country) ?? country;
+        note.textContent = input.checked
+          ? (root.dataset.includedText ?? '')
+              .replaceAll('{{rate}}', String(rate))
+              .replaceAll('{{country}}', countryName)
+          : (root.dataset.excludedText ?? '');
+      }
+    }
+
+    input.addEventListener('change', apply);
+    // A billing-period click rewrites the price text from its own data attributes, which apply() keeps current.
+    scope.querySelectorAll('.billing-toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => window.setTimeout(apply, 0));
+    });
+
+    fetch('/cdn-cgi/trace')
+      .then((res) => (res.ok ? res.text() : ''))
+      .then((body) => {
+        const code = countryFromTrace(body);
+        const found = code ? VAT_RATES_PERCENT[code] : undefined;
+        if (!code || found === undefined) return;
+        country = code;
+        rate = found;
+        root.hidden = false;
+      })
+      .catch(() => undefined);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-vat-toggle]').forEach(init);
+</script>
+
+<style>
+  .pricing-vat-toggle {
+    display: flex;
+    justify-content: center;
+    margin: 0.5rem 0 1rem;
+  }
+  .pricing-vat-toggle[hidden] {
+    display: none;
+  }
+  .pricing-vat-toggle label {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    cursor: pointer;
+  }
+</style>

@@ -167,17 +167,6 @@ function machinesDisplayMatches(code: PlanCode, raw: string): boolean {
   return parseCount(raw) === PLAN_MAX_MACHINES[code];
 }
 
-/**
- * pages.pricing.technicalSummary.values cells that still print the pre-R5 "Unlimited" for a dimension PLAN_CAPS now bounds. The English pricing copy is rewritten by PLAN-pricing-public-calculator.md PC5 (www per Design 5), which owns en.json and the 12 locales; until it lands these four cells are waived so the gate is green on the tree, and each waiver FAILS the moment its cell is corrected, so PC5 deletes the entry rather than leaving a dead suppression.
- * BLOCKER: PC5 has not landed; the cells are en.json technicalSummary.values.{community.usersTeams, professional.usersTeams, professional.repositories, business.repositories}.
- */
-const OWED_UNLIMITED_CELLS: ReadonlySet<string> = new Set([
-  'community.usersTeams',
-  'professional.usersTeams',
-  'professional.repositories',
-  'business.repositories',
-]);
-
 function isUnlimitedText(raw: string): boolean {
   return /^(unlimited|per quote|custom)$/i.test(raw.trim());
 }
@@ -240,14 +229,7 @@ function checkEnJson(src: Sources): Findings {
       ['repositories', PLAN_CAPS[code].maxRepositories],
     ] as const) {
       const cell = String(entry[key] ?? '');
-      const waived = OWED_UNLIMITED_CELLS.has(`${planId}.${key}`);
-      const matches = capCellMatches(cap, cell);
-      if (waived && matches) {
-        fail(
-          `en.json technicalSummary.values.${planId}.${key} = "${cell}" now matches PLAN_CAPS; ` +
-            `delete "${planId}.${key}" from OWED_UNLIMITED_CELLS in scripts/gates/check-pricing-consistency.ts`
-        );
-      } else if (!waived && !matches) {
+      if (!capCellMatches(cap, cell)) {
         fail(
           `en.json technicalSummary.values.${planId}.${key} = "${cell}" does not match ` +
             `PLAN_CAPS.${code}.${key === 'usersTeams' ? 'maxUsers' : 'maxRepositories'} = ${cap ?? 'unlimited'}`
@@ -306,23 +288,6 @@ function* stringsOf(node: unknown, where: string): Generator<{ where: string; te
 }
 
 /**
- * technicalSummary cells the 12 translated catalogs still print with pre-redesign numbers (measured 2026-11-27: 6 cells in each locale, 7 in it and ko). The 12 locales are derived from English by the naturalization pipeline, which PLAN-pricing-public-calculator.md PC5 runs after the English copy changes, so these are owed to it, not to this box. The list is shrink-only: a cell that now agrees must be deleted from it (the gate fails until it is), and a contradiction not on it fails at once.
- * BLOCKER: PC5's locale pass has not landed; the 12 catalogs are ar de es et fr it ja ko pt ru tr zh.
- */
-const OWED_LOCALE_CELLS_COMMON: readonly string[] = [
-  'community.floatingLicenses',
-  'professional.jobsPerMonth',
-  'professional.floatingLicenses',
-  'business.jobsPerMonth',
-  'business.floatingLicenses',
-  'enterprise.jobsPerMonth',
-];
-const OWED_LOCALE_CELLS_EXTRA: Record<string, readonly string[]> = {
-  'it.json': ['community.jobsPerMonth'],
-  'ko.json': ['community.jobsPerMonth'],
-};
-
-/**
  * Every locale's technicalSummary.values must agree with PLAN_LIMITS. The prose around the
  * digits is translated and not parseable, but the digits are not: strip everything but them
  * and compare. A cell with no digits ("Custom" in some script) says nothing and is skipped.
@@ -335,12 +300,8 @@ function checkLocales(src: Sources): Findings {
       out.push(`${name}: pages.pricing.technicalSummary.values not found`);
       continue;
     }
-    const owed = new Set([...OWED_LOCALE_CELLS_COMMON, ...(OWED_LOCALE_CELLS_EXTRA[name] ?? [])]);
-    const contradicted = new Set<string>();
-    const note = (planId: string, field: string, message: string) => {
-      const key = `${planId}.${field}`;
-      contradicted.add(key);
-      if (!owed.has(key)) out.push(message);
+    const note = (_planId: string, _field: string, message: string) => {
+      out.push(message);
     };
     for (const code of PRICED_PLAN_CODES) {
       const planId = PLAN_ID_BY_CODE[code];
@@ -369,13 +330,6 @@ function checkLocales(src: Sources): Findings {
           'floatingLicenses',
           `${name}: technicalSummary.values.${planId}.floatingLicenses = "${entry.floatingLicenses}" ` +
             `contradicts PLAN_MAX_MACHINES.${code} = ${PLAN_MAX_MACHINES[code]}`
-        );
-      }
-    }
-    for (const key of owed) {
-      if (!contradicted.has(key)) {
-        out.push(
-          `${name}: technicalSummary.values.${key} now agrees with shared; delete it from the owed-locale-cells list in scripts/gates/check-pricing-consistency.ts`
         );
       }
     }
@@ -696,9 +650,9 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     },
   },
   {
-    rule: 'pricing page owed-cell waiver goes stale',
+    rule: 'pricing page repository cap',
     plant: (s) => {
-      pricingCopy(s.en).technicalSummary.values.professional.repositories = '100';
+      pricingCopy(s.en).technicalSummary.values.professional.repositories = 'Unlimited';
     },
   },
   {

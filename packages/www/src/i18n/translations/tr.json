@@ -2274,8 +2274,80 @@
       }
     },
     "pricing": {
+      "calculator": {
+        "description": "Birkaç soruyu yanıtlayın, planı, sınırlarını ve fiyatını görün. Teklif isteyene kadar hiçbir şey kaydedilmez.",
+        "fields": {
+          "cpus": "En büyük makinenin mantıksal CPU sayısı",
+          "kind": "Kim için?",
+          "licenses": "Slot sayısı (aynı anda sunucu hazırlayan makineler)",
+          "repositories": "Depolar",
+          "setups": "Aylık sunucu kurulumu",
+          "term": "Süre",
+          "users": "Kullanıcılar"
+        },
+        "heading": "Fiyatınızı hesaplayın",
+        "kinds": {
+          "education": "Eğitim",
+          "individual": "Bir kişi",
+          "noncommercial": "Ticari olmayan bir proje",
+          "organization": "Bir kuruluş",
+          "oss": "Açık kaynaklı bir proje"
+        },
+        "limits": {
+          "cpus": "Makine başına CPU",
+          "repositories": "Depolar",
+          "setups": "Aylık sunucu kurulumu",
+          "unlimited": "Sınırsız",
+          "users": "Kullanıcılar"
+        },
+        "org": {
+          "founded": "5 yıldan kısa süre önce kuruldu",
+          "government": "Bir kamu kurumu",
+          "raised": "Toplamda en fazla 5 milyon $ topladı",
+          "revenue": "Son 12 ayda gelir ve finansman toplamı 500.000 $’ın altında",
+          "staff": "50’den az kişi, yüklenici çalışanlar dahil"
+        },
+        "quote": {
+          "captcha": "Önce güvenlik doğrulamasını tamamlayın.",
+          "company": "Şirket",
+          "consentEmail": "Bu teklifi bana e-posta ile gönderin",
+          "consentPartner": "Bu talebi bölgemdeki sertifikalı bir iş ortağıyla paylaşın. İş ortağı bağımsız bir veri sorumlusudur ve benimle iletişime geçecektir.",
+          "description": "Teklif bağlayıcı değildir, KDV hariç USD cinsindendir ve fiyatını 30 gün korur. Sertifikalı iş ortakları fiyatlarını kendileri belirler ve daha düşük fiyat sunabilir.",
+          "direct": "Liste fiyatıyla doğrudan satın alın",
+          "download": "Teklifi PDF olarak indirin",
+          "email": "E-posta",
+          "error": "Teklif oluşturulamadı. Bilgileri kontrol edip yeniden deneyin.",
+          "heading": "İş ortağı teklifi alın",
+          "name": "Ad",
+          "number": "Teklif {{number}}, son geçerlilik tarihi {{date}}.",
+          "partner": "Şu iş ortağıyla paylaşıldı: {{partner}}.",
+          "submit": "İş ortağı teklifi alın",
+          "working": "Teklif hazırlanıyor"
+        },
+        "result": {
+          "custom": "Özel: aşağıdan teklif oluşturun",
+          "customEstimate": "Liste fiyatıyla yılda yaklaşık {{price}}",
+          "error": "Tahmin şu anda kullanılamıyor. Birazdan yeniden deneyin.",
+          "free": "Ücretsiz",
+          "heading": "Planınız",
+          "list": "{{period}} başına {{price}}",
+          "loading": "Hesaplanıyor",
+          "perMonth": "ay",
+          "perYear": "yıl",
+          "startup": "{{months}} ay boyunca {{period}} başına {{price}}, sonra liste fiyatı"
+        },
+        "terms": {
+          "monthly": "Aylık",
+          "y1": "1 yıl",
+          "y2": "2 yıl",
+          "y3": "3 yıl"
+        },
+        "tiers": {
+          "FREE": "Ücretsiz lisans"
+        }
+      },
       "comparison": {
-        "allPlansInclude": "Tüm planlara dahil: sınırsız kullanıcı ve ekip, sınırsız depo, anlık görüntüden geri yükleme, sürekli veri koruma, coğrafi yedekli depolama, LUKS şifreleme, denetim kayıtları, rol tabanlı erişim, elle ve otomatik zamanlama ve entegrasyon API'si.",
+        "allPlansInclude": "Tüm planlara dahil: anlık görüntüden geri yükleme, sürekli veri koruma, coğrafi yedekli depolama, LUKS şifreleme, denetim kayıtları, rol tabanlı erişim, elle ve otomatik zamanlama ve entegrasyon API’si.",
         "heading": "Planları Detaylı Karşılaştırın",
         "included": "Dahil",
         "notIncluded": "Dahil Değil",
@@ -2326,7 +2398,7 @@
             "question": "Rediacc kendi sunucularımda çalışabilir mi?"
           },
           {
-            "answer": "Rediacc'ın kurulu olduğu her fiziksel veya sanal sunucu bir makine olarak sayılır. Bu makinelerde oluşturulan anlık kopyalar ayrı sayılmaz. Kendi başına satın alınan her plan bir makineyi (bir slot) kapsar. Bir kümenin her düğümü dahil olmak üzere birden fazla makinede çalıştırmak, ortaklarımız aracılığıyla satılan bir Enterprise kurulumudur ve düğüm sayısı sipariş sırasında belirlenir.",
+            "answer": "Rediacc’ın kurulu olduğu her fiziksel veya sanal sunucu bir makine olarak sayılır. Bu makinelerde oluşturulan anlık kopyalar ayrı sayılmaz. Her slot, aynı anda sunucu hazırlayan bir makineyi kapsar: Professional 1 ile 5, Business 1 ile 39 slot satar. Bir kümenin her düğümü dahil 40 veya daha fazla makinede çalışmak, iş ortaklarımız aracılığıyla satılan özel bir kurulumdur ve slot sayısı sipariş sırasında belirlenir.",
             "question": "Makineler nasıl sayılır?"
           },
           {
@@ -2369,17 +2441,26 @@
         "keywords": "fiyatlandırma, altyapı otomasyonu, DevOps planları, görev yürütme",
         "title": "Fiyatlandırma | Gerçek İşletmeler İçin Tasarlanmış"
       },
+      "partnerStrip": {
+        "cta": "İş ortağı bul",
+        "description": "Sertifikalı iş ortakları fiyatlarını kendileri belirler ve daha düşük fiyat sunabilir.",
+        "heading": "Sertifikalı bir iş ortağından satın alın"
+      },
       "plans": {
         "business": {
           "description": "Daha büyük depolar, gelişmiş yönetim ve 4 saatlik geri yükleme garantisi.",
           "name": "Business"
         },
         "enterprise": {
-          "description": "Çoklu makine dağıtımları, iş ortaklarımız aracılığıyla satılır. Özel destek ve özel koşullar.",
-          "name": "Enterprise"
+          "description": "40 veya daha fazla slot, kendi fiyat ve koşullarını belirleyen iş ortakları üzerinden satılır.",
+          "name": "Özel"
+        },
+        "free": {
+          "description": "Hesap gerektirmeyen tek bir depo, Rediacc’i denemek için.",
+          "name": "Ücretsiz"
         },
         "professional": {
-          "description": "Tek bir üretim makinesi için otomasyon ve planlama",
+          "description": "Küçük bir makine filosu için otomasyon ve zamanlama.",
           "name": "Professional"
         }
       },
@@ -2458,7 +2539,7 @@
           {
             "key": "floatingLicenses",
             "label": "Kurulum Slotları",
-            "tooltip": "Aynı anda kaç makine sunucu oluşturabilir veya kopyalayabilir. Her slot bir makineyi kapsar."
+            "tooltip": "Aynı anda kaç makine sunucu oluşturabilir veya kopyalayabilir. Her slot bir makineyi kapsar. Professional 1 ile 5, Business 1 ile 39 slot satar."
           },
           {
             "key": "jobsPerMonth",
@@ -2472,32 +2553,39 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "10",
-            "jobsPerMonth": "10.000",
-            "repositories": "Sınırsız",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "5.000+",
+            "repositories": "250 slot başına",
             "repoSize": "200 GB",
             "usersTeams": "Sınırsız"
           },
           "community": {
-            "floatingLicenses": "2",
+            "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "10 GB",
-            "usersTeams": "Sınırsız"
+            "usersTeams": "1"
           },
           "enterprise": {
             "floatingLicenses": "25+",
-            "jobsPerMonth": "25.000+",
+            "jobsPerMonth": "15.000+",
             "repositories": "Sınırsız",
             "repoSize": "1 TB+",
             "usersTeams": "Sınırsız"
           },
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "3 GB’a kadar",
+            "usersTeams": "1"
+          },
           "professional": {
-            "floatingLicenses": "3",
-            "jobsPerMonth": "1.000",
-            "repositories": "Sınırsız",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "2.000+",
+            "repositories": "100 slot başına",
             "repoSize": "50 GB",
-            "usersTeams": "Sınırsız"
+            "usersTeams": "25"
           }
         }
       },
@@ -2522,8 +2610,8 @@
             "title": "Ölçekleme İçin 60 Günlük İmtiyaz"
           },
           {
-            "description": "Slot yalnızca sunucu oluştururken veya kopyalarken kullanılır. Normal işler slot tüketmez. 5 saat sonra otomatik serbest bırakılır; tek slot bile zamanla birçok makineyi karşılar. Makine başına ücret yoktur. Asla.",
-            "title": "Sınırsız Sunucu. Yalnızca Yeni Olanları Öde"
+            "description": "Bir slot yalnızca sunucu oluşturmak veya kopyalamak için kullanılır. Normal çalışma hiçbir zaman slot tutmaz. İşlem yapılmayan 5 saatin ardından slotlar boşa çıkar, böylece tek bir slot zamanla birçok makineyi kapsar. Slotları, aynı anda sunucu hazırlayan makineler için alırsınız; sahip olduğunuz her makine için ayrı slot almazsınız.",
+            "title": "Her makine için değil, kullandığınız slotlar için ödersiniz."
           },
           {
             "description": "Sunucu lisansı ayarlandığı makineye bağlı. Hosting sağlayıcı VM'yi başka donanıma taşırsa, makine kimliği değişir ama lisanslar 40 gün çalışmaya devam eder. Sonraki kontrol otomatik olarak yeni makineye güncellenir. Kapalı kalma yok, elle işlem yok.",
@@ -2539,15 +2627,26 @@
           "ariaLabel": "Faturalama Dönemi",
           "monthly": "Aylık"
         },
-        "contactUs": "Bize Ulaşın",
-        "contactUsSub": "Özel limitler ve koşullar",
+        "contactUs": "Özel fiyat",
+        "contactUsSub": "Kurulumunuza göre hesaplanır",
         "cta": {
           "enterprise": {
-            "primary": "Satış Ekibine Ulaş"
+            "primary": "Teklifinizi oluşturun"
+          },
+          "free": {
+            "primary": "Ücretsiz kurun"
           }
         },
+        "eligibleNote": "Koşulları karşılıyorsanız ücretsiz. Aşağıdan kontrol edin.",
+        "freePrice": "Ücretsiz",
+        "freePriceSub": "Kayıt gerekmez",
+        "perLicense": "slot başına",
         "startTrial": "14 günlük ücretsiz denemeyi başlatın",
-        "taxDisclaimer": "Tüm fiyatlar USD cinsinden ve geçerli vergiler, harçlar ve gümrük vergileri hariçtir."
+        "taxDisclaimer": "Tüm fiyatlar USD cinsinden ve geçerli vergiler, harçlar ve gümrük vergileri hariçtir.",
+        "vat": {
+          "included": "Fiyatlara tahmini olarak %{{rate}} KDV dahildir, ülke: {{country}}. Geçerli KDV numarası olan bir şirket KDV ödemeyebilir.",
+          "label": "Fiyatları KDV dahil göster"
+        }
       }
     },
     "privacyPolicy": {

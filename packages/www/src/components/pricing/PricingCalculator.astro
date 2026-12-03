@@ -1,0 +1,525 @@
+---
+/**
+ * The public pricing calculator (PLAN-pricing-public-calculator.md Design 5, R2 and R8).
+ *
+ * Every string is rendered on the server through `t()` and handed to the script as one JSON
+ * attribute, so the island needs no client catalog. The script posts the inputs to the
+ * account worker's `POST /pricing/estimate`, and the quote form to `POST /pricing/quote`
+ * (Turnstile-guarded, a PDF link in the answer). Reasons come back in English from the
+ * server (the R8 wording) and are shown as sent.
+ */
+import { ACCOUNT_PATH } from '../../config/constants';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.pricing.calculator';
+
+const kinds = ['individual', 'noncommercial', 'education', 'oss', 'organization'] as const;
+const terms = ['monthly', 'y1', 'y2', 'y3'] as const;
+
+const labels = {
+  perMonth: t(`${ns}.result.perMonth`),
+  perYear: t(`${ns}.result.perYear`),
+  free: t(`${ns}.result.free`),
+  startup: t(`${ns}.result.startup`),
+  list: t(`${ns}.result.list`),
+  custom: t(`${ns}.result.custom`),
+  customEstimate: t(`${ns}.result.customEstimate`),
+  loading: t(`${ns}.result.loading`),
+  error: t(`${ns}.result.error`),
+  unlimited: t(`${ns}.limits.unlimited`),
+  tiers: {
+    FREE: t(`${ns}.tiers.FREE`),
+    PROFESSIONAL: t('pages.pricing.plans.professional.name'),
+    BUSINESS: t('pages.pricing.plans.business.name'),
+    ENTERPRISE: t('pages.pricing.plans.enterprise.name'),
+  },
+  limits: {
+    maxUsers: t(`${ns}.limits.users`),
+    maxRepositories: t(`${ns}.limits.repositories`),
+    maxCpusPerMachine: t(`${ns}.limits.cpus`),
+    maxRepoLicenseIssuancesPerMonth: t(`${ns}.limits.setups`),
+  },
+  quoteNumber: t(`${ns}.quote.number`),
+  quoteWorking: t(`${ns}.quote.working`),
+  quoteError: t(`${ns}.quote.error`),
+  quoteCaptcha: t(`${ns}.quote.captcha`),
+  quotePartner: t(`${ns}.quote.partner`),
+  vatIncluded: t('pages.pricing.ui.vat.included'),
+  taxDisclaimer: t('pages.pricing.ui.taxDisclaimer'),
+};
+
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const ciMode =
+  String(import.meta.env.PUBLIC_CI_MODE ?? '').toLowerCase() === 'true' ||
+  String(import.meta.env.PUBLIC_CI_MODE ?? '') === '1';
+const captchaKey = ciMode ? '' : siteKey;
+---
+
+<section
+  id="quote"
+  class="pc-section section-light"
+  data-pricing-calculator
+  data-lang={lang}
+  data-captcha-key={captchaKey}
+  data-labels={JSON.stringify(labels)}
+>
+  <div class="container pc-container">
+    <h2>{t(`${ns}.heading`)}</h2>
+    <p class="pc-lead">{t(`${ns}.description`)}</p>
+
+    <div class="pc-grid">
+      <form class="pc-form" data-pc-form novalidate>
+        <label class="pc-field">
+          <span>{t(`${ns}.fields.licenses`)}</span>
+          <input type="number" name="floatingLicences" min="1" max="100000" step="1" value="1" required />
+        </label>
+        <label class="pc-field">
+          <span>{t(`${ns}.fields.cpus`)}</span>
+          <input type="number" name="largestMachineCpus" min="1" max="4096" step="1" value="8" required />
+        </label>
+        <label class="pc-field">
+          <span>{t(`${ns}.fields.users`)}</span>
+          <input type="number" name="users" min="1" max="1000000" step="1" value="1" required />
+        </label>
+        <label class="pc-field">
+          <span>{t(`${ns}.fields.repositories`)}</span>
+          <input type="number" name="repositories" min="0" max="1000000" step="1" value="5" required />
+        </label>
+        <label class="pc-field">
+          <span>{t(`${ns}.fields.setups`)}</span>
+          <input type="number" name="setupsPerMonth" min="0" max="1000000" step="1" value="20" required />
+        </label>
+        <label class="pc-field">
+          <span>{t(`${ns}.fields.kind`)}</span>
+          <select name="kind">
+            {kinds.map((kind) => <option value={kind}>{t(`${ns}.kinds.${kind}`)}</option>)}
+          </select>
+        </label>
+        <fieldset class="pc-org" data-pc-org hidden>
+          <label class="pc-check"><input type="checkbox" name="government" /> <span>{t(`${ns}.org.government`)}</span></label>
+          <label class="pc-check"><input type="checkbox" name="staffUnder50" /> <span>{t(`${ns}.org.staff`)}</span></label>
+          <label class="pc-check"><input type="checkbox" name="revenuePlusFundingUnder500k" /> <span>{t(`${ns}.org.revenue`)}</span></label>
+          <label class="pc-check"><input type="checkbox" name="foundedUnder5YearsAgo" /> <span>{t(`${ns}.org.founded`)}</span></label>
+          <label class="pc-check"><input type="checkbox" name="raisedAtMost5M" /> <span>{t(`${ns}.org.raised`)}</span></label>
+        </fieldset>
+        <label class="pc-field">
+          <span>{t(`${ns}.fields.term`)}</span>
+          <select name="term">
+            {terms.map((term) => <option value={term}>{t(`${ns}.terms.${term}`)}</option>)}
+          </select>
+        </label>
+      </form>
+
+      <div class="pc-side">
+        <div class="pc-result" data-pc-result aria-live="polite">
+          <h3>{t(`${ns}.result.heading`)}</h3>
+          <p class="pc-tier" data-pc-tier></p>
+          <p class="pc-price" data-pc-price></p>
+          <ul class="pc-limits" data-pc-limits></ul>
+          <ul class="pc-reasons" data-pc-reasons></ul>
+          <p class="pc-error" data-pc-error role="alert" hidden></p>
+        </div>
+
+        <form class="pc-quote" data-pc-quote novalidate>
+          <h3>{t(`${ns}.quote.heading`)}</h3>
+          <p class="pc-note">{t(`${ns}.quote.description`)}</p>
+          <label class="pc-field">
+            <span>{t(`${ns}.quote.email`)}</span>
+            <input type="email" name="email" autocomplete="email" maxlength="254" />
+          </label>
+          <label class="pc-field">
+            <span>{t(`${ns}.quote.name`)}</span>
+            <input type="text" name="name" autocomplete="name" maxlength="256" />
+          </label>
+          <label class="pc-field">
+            <span>{t(`${ns}.quote.company`)}</span>
+            <input type="text" name="company" autocomplete="organization" maxlength="256" />
+          </label>
+          <label class="pc-check"><input type="checkbox" name="emailQuote" /> <span>{t(`${ns}.quote.consentEmail`)}</span></label>
+          <label class="pc-check"><input type="checkbox" name="sharePartner" /> <span>{t(`${ns}.quote.consentPartner`)}</span></label>
+          <div class="pc-captcha" data-pc-captcha></div>
+          <div class="pc-actions">
+            <button type="submit" class="btn btn-primary" data-pc-submit>{t(`${ns}.quote.submit`)}</button>
+            <a class="pc-direct" href={ACCOUNT_PATH}>{t(`${ns}.quote.direct`)}</a>
+          </div>
+          <p class="pc-status" data-pc-status role="status"></p>
+          <p class="pc-download" data-pc-download hidden>
+            <a data-pc-pdf target="_blank" rel="noopener noreferrer">{t(`${ns}.quote.download`)}</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface Labels {
+    perMonth: string;
+    perYear: string;
+    free: string;
+    startup: string;
+    list: string;
+    custom: string;
+    customEstimate: string;
+    loading: string;
+    error: string;
+    unlimited: string;
+    tiers: Record<string, string>;
+    limits: Record<string, string>;
+    quoteNumber: string;
+    quoteWorking: string;
+    quoteError: string;
+    quoteCaptcha: string;
+    quotePartner: string;
+  }
+  interface Price {
+    state: 'free' | 'startup' | 'list' | 'custom';
+    billing: 'monthly' | 'annual';
+    pricePerPeriodCents: number;
+    discountMonths?: number;
+  }
+  interface Resolution {
+    tier: string;
+    price: Price;
+    limits: Record<string, number | string | boolean | null>;
+    reasons: { message: string }[];
+    estimate?: { recurringAnnual: number };
+  }
+  interface TurnstileApi {
+    render: (
+      el: HTMLElement,
+      options: {
+        sitekey: string;
+        action: string;
+        callback: (token: string) => void;
+        'expired-callback': () => void;
+        'error-callback': () => void;
+      }
+    ) => string;
+    reset: (id?: string) => void;
+  }
+
+  const ACCOUNT_API = `${window.location.origin}/account/api/v1`;
+
+  function init(root: HTMLElement): void {
+    const labels = JSON.parse(root.dataset.labels ?? '{}') as Labels;
+    const lang = root.dataset.lang ?? 'en';
+    const captchaKey = root.dataset.captchaKey ?? '';
+    const form = root.querySelector<HTMLFormElement>('[data-pc-form]')!;
+    const orgBox = root.querySelector<HTMLElement>('[data-pc-org]')!;
+    const tierEl = root.querySelector<HTMLElement>('[data-pc-tier]')!;
+    const priceEl = root.querySelector<HTMLElement>('[data-pc-price]')!;
+    const limitsEl = root.querySelector<HTMLElement>('[data-pc-limits]')!;
+    const reasonsEl = root.querySelector<HTMLElement>('[data-pc-reasons]')!;
+    const errorEl = root.querySelector<HTMLElement>('[data-pc-error]')!;
+    const quoteForm = root.querySelector<HTMLFormElement>('[data-pc-quote]')!;
+    const captchaEl = root.querySelector<HTMLElement>('[data-pc-captcha]')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-pc-status]')!;
+    const downloadEl = root.querySelector<HTMLElement>('[data-pc-download]')!;
+    const pdfLink = root.querySelector<HTMLAnchorElement>('[data-pc-pdf]')!;
+    const submit = root.querySelector<HTMLButtonElement>('[data-pc-submit]')!;
+
+    const money = new Intl.NumberFormat(lang === 'en' ? 'en-US' : lang, {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    });
+    const fill = (tpl: string, values: Record<string, string>) =>
+      tpl.replace(/\{\{(\w+)\}\}/g, (_m, k: string) => values[k] ?? '');
+
+    const field = (name: string) =>
+      form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+    const num = (name: string) => Number(field(name).value);
+    const checked = (name: string) => (field(name) as HTMLInputElement).checked;
+
+    function readInput() {
+      const kind = field('kind').value;
+      const org = kind === 'organization';
+      return {
+        floatingLicences: num('floatingLicences'),
+        largestMachineCpus: num('largestMachineCpus'),
+        users: num('users'),
+        repositories: num('repositories'),
+        setupsPerMonth: num('setupsPerMonth'),
+        term: field('term').value,
+        eligibility: {
+          kind,
+          ...(org
+            ? {
+                government: checked('government'),
+                staffUnder50: checked('staffUnder50'),
+                revenuePlusFundingUnder500k: checked('revenuePlusFundingUnder500k'),
+                foundedUnder5YearsAgo: checked('foundedUnder5YearsAgo'),
+                raisedAtMost5M: checked('raisedAtMost5M'),
+              }
+            : {}),
+        },
+      };
+    }
+
+    function formatPrice(price: Price, estimate?: { recurringAnnual: number }): string {
+      const period = price.billing === 'monthly' ? labels.perMonth : labels.perYear;
+      const amount = money.format(price.pricePerPeriodCents / 100);
+      switch (price.state) {
+        case 'free':
+          return labels.free;
+        case 'startup':
+          return fill(labels.startup, {
+            price: amount,
+            period,
+            months: String(price.discountMonths ?? 0),
+          });
+        case 'custom':
+          return estimate
+            ? fill(labels.customEstimate, { price: money.format(estimate.recurringAnnual) })
+            : labels.custom;
+        default:
+          return fill(labels.list, { price: amount, period });
+      }
+    }
+
+    function render(resolution: Resolution): void {
+      errorEl.hidden = true;
+      tierEl.textContent = labels.tiers[resolution.tier] ?? resolution.tier;
+      priceEl.textContent = formatPrice(resolution.price, resolution.estimate);
+      limitsEl.replaceChildren(
+        ...Object.entries(labels.limits).map(([key, label]) => {
+          const li = document.createElement('li');
+          const value = resolution.limits[key];
+          li.textContent = `${label}: ${value === null || value === undefined ? labels.unlimited : String(value)}`;
+          return li;
+        })
+      );
+      reasonsEl.replaceChildren(
+        ...resolution.reasons.map((reason) => {
+          const li = document.createElement('li');
+          li.textContent = reason.message;
+          return li;
+        })
+      );
+    }
+
+    let sequence = 0;
+    let timer: number | undefined;
+    async function estimate(): Promise<void> {
+      const mine = ++sequence;
+      priceEl.textContent = labels.loading;
+      try {
+        const res = await fetch(`${ACCOUNT_API}/pricing/estimate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(readInput()),
+        });
+        const body = (await res.json().catch(() => null)) as {
+          resolution?: Resolution;
+          error?: string;
+        } | null;
+        if (mine !== sequence) return;
+        if (!res.ok || !body?.resolution) {
+          errorEl.textContent = body?.error ?? labels.error;
+          errorEl.hidden = false;
+          return;
+        }
+        render(body.resolution);
+      } catch {
+        if (mine !== sequence) return;
+        errorEl.textContent = labels.error;
+        errorEl.hidden = false;
+      }
+    }
+
+    function schedule(): void {
+      orgBox.hidden = field('kind').value !== 'organization';
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void estimate(), 300);
+    }
+    form.addEventListener('input', schedule);
+    form.addEventListener('change', schedule);
+    form.addEventListener('submit', (event) => event.preventDefault());
+
+    // Turnstile: rendered explicitly into the quote form when a site key is configured.
+    let captchaToken: string | null = null;
+    let widgetId: string | undefined;
+    const turnstile = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+    if (captchaKey) {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.onload = () => {
+        const api = turnstile();
+        if (!api) return;
+        widgetId = api.render(captchaEl, {
+          sitekey: captchaKey,
+          action: 'pricing_quote',
+          callback: (token) => (captchaToken = token),
+          'expired-callback': () => (captchaToken = null),
+          'error-callback': () => (captchaToken = null),
+        });
+      };
+      document.head.appendChild(script);
+    }
+
+    quoteForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (captchaKey && !captchaToken) {
+        statusEl.textContent = labels.quoteCaptcha;
+        return;
+      }
+      const data = new FormData(quoteForm);
+      const text = (key: string) => String(data.get(key) ?? '').trim() || undefined;
+      statusEl.textContent = labels.quoteWorking;
+      submit.disabled = true;
+      try {
+        const res = await fetch(`${ACCOUNT_API}/pricing/quote`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            input: readInput(),
+            lang,
+            email: text('email'),
+            name: text('name'),
+            company: text('company'),
+            consents: {
+              emailQuote: data.get('emailQuote') === 'on',
+              sharePartner: data.get('sharePartner') === 'on',
+            },
+            turnstileToken: captchaToken ?? undefined,
+          }),
+        });
+        const body = (await res.json().catch(() => null)) as {
+          quoteNumber?: string;
+          validUntil?: string;
+          pdfUrl?: string;
+          partner?: { name: string } | null;
+          error?: string;
+        } | null;
+        if (!res.ok || !body?.pdfUrl || !body.quoteNumber) {
+          statusEl.textContent = body?.error ?? labels.quoteError;
+          return;
+        }
+        const validUntil = new Date(body.validUntil ?? Date.now()).toLocaleDateString(lang);
+        statusEl.textContent = fill(labels.quoteNumber, {
+          number: body.quoteNumber,
+          date: validUntil,
+        });
+        if (body.partner?.name) {
+          statusEl.textContent += ` ${fill(labels.quotePartner, { partner: body.partner.name })}`;
+        }
+        pdfLink.href = body.pdfUrl;
+        downloadEl.hidden = false;
+      } catch {
+        statusEl.textContent = labels.quoteError;
+      } finally {
+        submit.disabled = false;
+        captchaToken = null;
+        if (widgetId) turnstile()?.reset(widgetId);
+      }
+    });
+
+    void estimate();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-pricing-calculator]').forEach(init);
+</script>
+
+<style>
+  .pc-section {
+    padding: 4rem 0;
+  }
+  .pc-container h2 {
+    margin-bottom: 0.5rem;
+  }
+  .pc-lead {
+    max-width: 48rem;
+    margin-bottom: 2rem;
+  }
+  .pc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: start;
+  }
+  .pc-form,
+  .pc-side {
+    display: grid;
+    gap: 1rem;
+  }
+  .pc-field {
+    display: grid;
+    gap: 0.25rem;
+    font-weight: 500;
+  }
+  .pc-field input,
+  .pc-field select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border, #cbd5e1);
+    border-radius: 0.375rem;
+    font: inherit;
+  }
+  .pc-org {
+    display: grid;
+    gap: 0.5rem;
+    border: 1px solid var(--color-border, #cbd5e1);
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+  }
+  .pc-org[hidden] {
+    display: none;
+  }
+  .pc-check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .pc-result,
+  .pc-quote {
+    border: 1px solid var(--color-border, #cbd5e1);
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .pc-tier {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .pc-price {
+    font-size: 1.125rem;
+    margin: 0;
+  }
+  .pc-limits,
+  .pc-reasons {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  .pc-reasons {
+    color: var(--color-text-muted, #475569);
+  }
+  .pc-error {
+    color: #b91c1c;
+    margin: 0;
+  }
+  .pc-note,
+  .pc-status {
+    margin: 0;
+  }
+  .pc-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 800px) {
+    .pc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

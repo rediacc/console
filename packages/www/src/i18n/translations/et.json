@@ -2281,8 +2281,80 @@
       }
     },
     "pricing": {
+      "calculator": {
+        "description": "Vasta mõnele küsimusele, et näha paketti, selle piire ja hinda. Midagi ei salvestata, kuni pakkumist ei küsi.",
+        "fields": {
+          "cpus": "Suurima masina loogilised protsessorid",
+          "kind": "Kellele see on?",
+          "licenses": "Ujuvad litsentsid (masinad, mis seadistavad korraga)",
+          "repositories": "Hoidlad",
+          "setups": "Serveri seadistusi kuus",
+          "term": "Tähtaeg",
+          "users": "Kasutajad"
+        },
+        "heading": "Hinda oma hind",
+        "kinds": {
+          "education": "Haridus",
+          "individual": "Eraisik",
+          "noncommercial": "Mittekaubanduslik projekt",
+          "organization": "Organisatsioon",
+          "oss": "Avatud lähtekoodiga projekt"
+        },
+        "limits": {
+          "cpus": "Protsessoreid masina kohta",
+          "repositories": "Hoidlad",
+          "setups": "Serveri seadistusi kuus",
+          "unlimited": "Piiramatu",
+          "users": "Kasutajad"
+        },
+        "org": {
+          "founded": "Asutatud vähem kui 5 aastat tagasi",
+          "government": "Avaliku sektori asutus",
+          "raised": "Kokku kaasatud kuni 5 miljonit $",
+          "revenue": "Käive pluss rahastus viimase 12 kuu jooksul alla 500 000 $",
+          "staff": "Alla 50 inimese, lepingupartnerid kaasa arvatud"
+        },
+        "quote": {
+          "captcha": "Lõpeta esmalt turvakontroll.",
+          "company": "Ettevõte",
+          "consentEmail": "Saatke mulle see pakkumine e-postiga",
+          "consentPartner": "Jaga seda päringut ühe minu piirkonda teenindava sertifitseeritud partneriga. Partner on iseseisev vastutav töötleja ja võtab minuga ühendust.",
+          "description": "Pakkumine ei ole siduv, on USA dollarites ilma käibemaksuta ja hoiab oma hinda 30 päeva. Sertifitseeritud partnerid määravad hinnad ise ja võivad pakkuda madalamaid.",
+          "direct": "Osta otse hinnakirja hinnaga",
+          "download": "Laadi pakkumine alla PDF-ina",
+          "email": "E-post",
+          "error": "Pakkumist ei õnnestunud luua. Kontrolli andmeid ja proovi uuesti.",
+          "heading": "Küsi partneri pakkumist",
+          "name": "Nimi",
+          "number": "Pakkumine {{number}}, kehtib kuni {{date}}.",
+          "partner": "Jagatud partneriga {{partner}}.",
+          "submit": "Küsi partneri pakkumist",
+          "working": "Pakkumist koostatakse"
+        },
+        "result": {
+          "custom": "Kohandatud: koosta allpool pakkumine",
+          "customEstimate": "Umbes {{price}} aastas hinnakirja hinnaga",
+          "error": "Hinnang pole praegu saadaval. Proovi hetke pärast uuesti.",
+          "free": "Tasuta",
+          "heading": "Sinu pakett",
+          "list": "{{price}} {{period}} kohta",
+          "loading": "Arvutan",
+          "perMonth": "kuu",
+          "perYear": "aasta",
+          "startup": "{{price}} {{period}} kohta {{months}} kuu jooksul, seejärel hinnakirja hind"
+        },
+        "terms": {
+          "monthly": "Kuine",
+          "y1": "1 aasta",
+          "y2": "2 aastat",
+          "y3": "3 aastat"
+        },
+        "tiers": {
+          "FREE": "Tasuta litsents"
+        }
+      },
       "comparison": {
-        "allPlansInclude": "Kõik paketid sisaldavad: piiramatult kasutajaid ja meeskondi, piiramatult repositooriume, taastamist hetktõmmistest, pidevat andmekaitset, georedundantset salvestust, LUKS-krüpteeringut, auditilogisid, rollipõhist ligipääsu, käsitsi ja automaatset ajastamist ning integratsioonide API-t.",
+        "allPlansInclude": "Kõik paketid sisaldavad: hetktõmmistest taastamist, pidevat andmekaitset, georedundantset salvestust, LUKS-krüptimist, auditilogisid, rollipõhist juurdepääsu, käsitsi ja automaatset ajastamist ning integratsioonide API-t.",
         "heading": "Pakettide üksikasjalik võrdlus",
         "included": "Sisaldub",
         "notIncluded": "Ei sisaldu",
@@ -2333,7 +2405,7 @@
             "question": "Kas Rediacc töötab minu enda serverites?"
           },
           {
-            "answer": "Iga füüsiline või virtuaalne server, kuhu Rediacc on paigaldatud, loetakse üheks masinaks. Nendel masinatel loodud koopiaid eraldi ei arvestata. Iga iseteenindusplaan katab ühe masina (ühe ujuva litsentsi). Töötamine rohkem kui ühel masinal, sealhulgas igal klastri sõlmel, on Enterprise'i lahendus, mida müüakse meie partnerite kaudu, ja sõlmede arv lepitakse kokku tellimuse ajal.",
+            "answer": "Iga füüsiline või virtuaalne server, kuhu Rediacc on paigaldatud, loetakse üheks masinaks. Neis masinates tehtud kiirkoopiaid eraldi ei loeta. Iga ujuv litsents katab ühe masina, mis seadistab servereid korraga: Professional müüb 1 kuni 5 litsentsi ja Business 1 kuni 39. 40 või rohkema masina käitamine, sealhulgas klastri iga sõlm, on kohandatud lahendus, mida müüvad meie partnerid, ja litsentside arv lepitakse kokku tellimisel.",
             "question": "Kuidas masinaid loendatakse?"
           },
           {
@@ -2376,17 +2448,26 @@
         "keywords": "hinnad, infrastruktuuri automatiseerimine, CI/CD hinnad, DevOpsi paketid, ülesannete täitmine",
         "title": "Hinnakujundus | Tegeliku käituse jaoks"
       },
+      "partnerStrip": {
+        "cta": "Leia partner",
+        "description": "Sertifitseeritud partnerid määravad hinnad ise ja võivad pakkuda madalamaid.",
+        "heading": "Osta sertifitseeritud partneri kaudu"
+      },
       "plans": {
         "business": {
           "description": "Suuremad hoidlad, põhjalikum haldus ja 4-tunnine taastamise lubadus.",
           "name": "Business"
         },
         "enterprise": {
-          "description": "Mitme masina juurutused, müügil partnerite kaudu. Pühendatud tugi ja kohandatud tingimused.",
-          "name": "Enterprise"
+          "description": "40 või rohkem ujuvat litsentsi, müügil partnerite kaudu nende enda hindade ja tingimustega.",
+          "name": "Kohandatud"
+        },
+        "free": {
+          "description": "Üks hoidla ilma kontota, Rediacci proovimiseks.",
+          "name": "Tasuta"
         },
         "professional": {
-          "description": "Automatiseerimine ja ajastamine ühele tootmismasinale.",
+          "description": "Automatiseerimine ja ajastamine väikesele masinapargile.",
           "name": "Professional"
         }
       },
@@ -2465,7 +2546,7 @@
           {
             "key": "floatingLicenses",
             "label": "Ujuvad litsentsid",
-            "tooltip": "Mitu masinat saab samaaegselt servereid luua või kopeerida. Iga ujuv litsents hõlmab ühte masinat."
+            "tooltip": "Mitu masinat saavad korraga servereid luua või kopeerida. Iga ujuv litsents katab ühe masina. Professional müüb 1 kuni 5 litsentsi ja Business 1 kuni 39."
           },
           {
             "key": "jobsPerMonth",
@@ -2479,32 +2560,39 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "10",
-            "jobsPerMonth": "10,000",
-            "repositories": "Piiramatu",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "5,000+",
+            "repositories": "250 litsentsi kohta",
             "repoSize": "200 GB",
             "usersTeams": "Piiramatu"
           },
           "community": {
-            "floatingLicenses": "2",
+            "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
             "repoSize": "10 GB",
-            "usersTeams": "Piiramatu"
+            "usersTeams": "1"
           },
           "enterprise": {
             "floatingLicenses": "25+",
-            "jobsPerMonth": "25,000+",
+            "jobsPerMonth": "15,000+",
             "repositories": "Piiramatu",
             "repoSize": "1 TB+",
             "usersTeams": "Piiramatu"
           },
+          "free": {
+            "floatingLicenses": "1",
+            "jobsPerMonth": "0",
+            "repositories": "1",
+            "repoSize": "Kuni 3 GB",
+            "usersTeams": "1"
+          },
           "professional": {
-            "floatingLicenses": "3",
-            "jobsPerMonth": "1,000",
-            "repositories": "Piiramatu",
+            "floatingLicenses": "1",
+            "jobsPerMonth": "2,000+",
+            "repositories": "100 litsentsi kohta",
             "repoSize": "50 GB",
-            "usersTeams": "Piiramatu"
+            "usersTeams": "25"
           }
         }
       },
@@ -2529,8 +2617,8 @@
             "title": "60-päevane ajapikendus skaleerimiseks."
           },
           {
-            "description": "Ujuvat litsentsi kasutatakse ainult serveri loomiseks või kopeerimiseks. Tavaline töö ei hõiva kunagi litsentsi. Litsentsid vabanevad 5 tunni pärast tegevusetust - nii et ühe ujuva litsentsiga katad ajas paljusid masinaid. Masinakaupa makset pole kunagi.",
-            "title": "Piiramatu arv masinaid. Tasud ainult uute loomisel."
+            "description": "Ujuvat litsentsi kasutatakse ainult serveri loomiseks või kopeerimiseks. Tavaline töö ei hõiva litsentsi kunagi. Litsentsid vabanevad 5 tunni möödudes tegevuseta, nii et üks ujuv litsents katab aja jooksul palju masinaid. Ostad litsentsid masinatele, mis seadistavad korraga, mitte ühte iga omatava masina kohta.",
+            "title": "Maksad kasutatavate litsentside, mitte iga masina eest."
           },
           {
             "description": "Iga litsents on seotud masinaga, kuhu see paigaldati. Kui hostiteenuse pakkuja migreerib masinat teisele riistvarale, muutub masina ID - kuid litsentsid töötavad veel 40 päeva. Järgmine kontroll uuendab automaatselt. Seiskust ei ole, käsitsi samme pole.",
@@ -2546,15 +2634,26 @@
           "ariaLabel": "Arvestusperiood",
           "monthly": "Igakuine"
         },
-        "contactUs": "Võta meiega ühendust",
-        "contactUsSub": "Kohandatud piirangud ja tingimused",
+        "contactUs": "Kohandatud hind",
+        "contactUsSub": "Arvutatud sinu seadistuse järgi",
         "cta": {
           "enterprise": {
-            "primary": "Broneeri demo"
+            "primary": "Koosta oma pakkumine"
+          },
+          "free": {
+            "primary": "Paigalda tasuta"
           }
         },
+        "eligibleNote": "Tasuta, kui vastad tingimustele. Kontrolli allpool.",
+        "freePrice": "Tasuta",
+        "freePriceSub": "Registreerimata",
+        "perLicense": "ujuva litsentsi kohta",
         "startTrial": "Alusta 14-päevase tasuta prooviga",
-        "taxDisclaimer": "Kõik hinnad on USA dollarites ja ei sisalda kohaldatavaid makse, tasusid ega tollimakse."
+        "taxDisclaimer": "Kõik hinnad on USA dollarites ja ei sisalda kohaldatavaid makse, tasusid ega tollimakse.",
+        "vat": {
+          "included": "Hindades on hinnanguliselt sees {{rate}}% käibemaks riigi {{country}} jaoks. Kehtiva käibemaksukohustuslase numbriga ettevõte ei pruugi seda maksta.",
+          "label": "Näita hindu käibemaksuga"
+        }
       }
     },
     "privacyPolicy": {
