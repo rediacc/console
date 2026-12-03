@@ -31,7 +31,7 @@ Le journal d'audit enregistre :
 
 - **Authentification.** Connexion, déconnexion, changements de mot de passe, changements de 2FA et révocation de session.
 - **Autorisation.** Création et révocation de tokens d'API, changements de rôle et appartenance aux équipes.
-- **Configuration.** Envois et récupérations du stockage de configuration, gestion des membres et échecs d'accès.
+- **Stockage de configuration.** Envois et récupérations, gestion des membres et échecs d'accès.
 - **Licences.** Émission de licences et modifications d'abonnement.
 - **Opérations sur les machines.** Création, démarrage, arrêt et suppression de dépôts, fork, envoi et récupération de sauvegardes, synchronisation de fichiers et sessions de terminal.
 
