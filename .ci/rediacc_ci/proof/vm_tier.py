@@ -25,6 +25,8 @@ THE `--only` MERGE (agent/plans/PLAN-vmcheck-incremental.md V1). A FAILED receip
 A merged receipt records each merge in `merged` (`runId`, `tree`, `inputs`, `steps`, `renet`, `submodules`), and `validate` holds every entry to the receipt it sits in: the same tree, inputs, submodules and renet build, no mandatory step, and on a VERIFIED receipt an ok row for every merged step. A merge that would leave the receipt NOT_VERIFIED is not written: the FAILED receipt stays, and the run says why.
 
 THE VERIFIED CHAIN (V2). `vm:check --changed` diffs against the newest commit on the branch whose own receipt the guard admits (`verified_base_admits`), and records it as `trigger.verifiedBase` (`head`, `tree`). Such a receipt ran only the sides changed since that base, so `admit` takes a `Chain` (the pushed commit, a `touched(old, new)` that names the sides changed between two commits, and the digest of a tree): a VERIFIED receipt for the pushed tree that did not run a side the push touches admits only when its `verifiedBase` names a commit since which that side is untouched up to the pushed commit, and `admit` itself admits that base tree for the missing sides, recursively up to `CHAIN_MAX` links. Nothing of the recorded base is believed but its commit: the guard recomputes what changed since it and judges the base receipt afresh.
+
+PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2). A receipt may record `inputsBy` (`surfaces.inputs_by`: one digest per VM phase over that phase's surfaces and its own instrument) beside the whole-tier `inputs`. `admit(..., inputs_by=...)` takes the judged tree's per-phase digests, and a receipt then also matches when every CHARGED side (`sides`, at least one) has an equal `inputsBy` digest (`receipt.phase_inputs_match`), so an account-only commit no longer voids a receipt for a renet-only push, box or live row. A receipt without `inputsBy`, a judge that passes none, or an empty `sides` is judged on the tree and the whole-tier `inputs` alone, as before. A receipt that matches on its charged phases but did not run one of them reads as `phase-missing`, so THE VERIFIED CHAIN rescues it exactly as it rescues a same-tree receipt: a would-be `other-inputs` reaches the chain only when every charged phase matches. `Chain.digest_by` carries the per-phase digests of each base tree down the chain.
 """
 
 from __future__ import annotations
@@ -40,7 +42,7 @@ from rediacc_ci.proof import surfaces as S
 
 if TYPE_CHECKING:
     import pathlib
-    from collections.abc import Callable, Collection, Sequence
+    from collections.abc import Callable, Collection, Mapping, Sequence
 
 SCHEMA = 3
 TIER = "vm"
@@ -183,6 +185,7 @@ def validate(receipt: object) -> list[str]:
         errors.append("only is not a non-empty list of step ids")
     errors.extend(_verified_base_errors(receipt.get("trigger")))
     errors.extend(_merged_errors(receipt))
+    errors.extend(R.inputs_by_errors(receipt))
     return errors
 
 
@@ -465,6 +468,8 @@ class Chain:
     tree_of: Callable[[str], str | None] | None = None
     # Every tree the chain has already followed, so a cycle of any length reads as `chain-loop` (review 3dd946ff.3).
     seen: frozenset[str] = frozenset()
+    # The per-phase digests of a tree (`surfaces.inputs_by`), so a base tree is judged with PER-PHASE ADMISSION too. None judges every link whole-tier.
+    digest_by: Callable[[str], Mapping[str, str] | None] | None = None
 
 
 def chain_for(root: pathlib.Path, tip: str) -> Chain:
@@ -474,6 +479,7 @@ def chain_for(root: pathlib.Path, tip: str) -> Chain:
         lambda old, new: frozenset(S.changed_paths(root, old, "push", new).sides),
         lambda tree: S.inputs(root, tree),
         lambda head: _tree_of(root, head),
+        digest_by=lambda tree: S.inputs_by(root, tree),
     )
 
 
@@ -502,7 +508,14 @@ def verified_base_admits(root: pathlib.Path, merge_base: str) -> Callable[[str, 
         if own is None or own.get("status") != VERIFIED:
             return False
         sides = frozenset(S.changed_paths(root, merge_base, "push", commit).sides)
-        return admit(root, tree, S.inputs(root, tree), sides, chain_for(root, commit)).ok
+        return admit(
+            root,
+            tree,
+            S.inputs(root, tree),
+            sides,
+            chain_for(root, commit),
+            inputs_by=S.inputs_by(root, tree),
+        ).ok
 
     return admitted
 
@@ -554,7 +567,11 @@ def sides_surfaces(sides: Collection[str]) -> frozenset[str]:
 
 
 def _judge(
-    receipt: dict[str, Any], tree: str, inputs_digest: str | None, sides: Collection[str]
+    receipt: dict[str, Any],
+    tree: str,
+    inputs_digest: str | None,
+    sides: Collection[str],
+    inputs_by: Mapping[str, str | None] | None = None,
 ) -> Verdict:
     status = receipt["status"]
     reason = receipt.get("reason") or {}
@@ -571,11 +588,19 @@ def _judge(
         )
     same_tree = receipt["tree"] == tree
     same_inputs = bool(inputs_digest) and receipt["inputs"] == inputs_digest
-    if not (same_tree or same_inputs):
+    same_phases = not (same_tree or same_inputs) and R.phase_inputs_match(receipt, inputs_by, sides)
+    if not (same_tree or same_inputs or same_phases):
+        recorded = receipt.get(R.INPUTS_BY)
+        moved = (
+            [s for s in SIDES if s in sides and recorded.get(s) != inputs_by.get(s)]
+            if inputs_by and isinstance(recorded, dict)
+            else []
+        )
+        per_phase = f"; its {' and '.join(moved)} phase inputs differ too" if moved else ""
         return Verdict(
             False,
             "other-inputs",
-            f"the VERIFIED receipt (tree {receipt['tree'][:12]}) was taken with other trigger inputs than tree {tree[:12]}",
+            f"the VERIFIED receipt (tree {receipt['tree'][:12]}) was taken with other trigger inputs than tree {tree[:12]}{per_phase}",
             receipt,
         )
     missing = _phase_missing(receipt, sides)
@@ -584,6 +609,13 @@ def _judge(
     refused = R.identity_refusal(receipt, sides_surfaces(sides))
     if refused is not None:
         return refused
+    if same_phases:
+        return Verdict(
+            True,
+            "ok",
+            f"VERIFIED receipt {receipt['runId']} (tree {receipt['tree'][:12]}) covers the {' and '.join(s for s in SIDES if s in sides)} phase inputs of tree {tree[:12]}",
+            receipt,
+        )
     return Verdict(
         True, "ok", f"VERIFIED receipt {receipt['runId']} covers tree {tree[:12]}", receipt
     )
@@ -649,8 +681,16 @@ def _chained(
         base_tree,
         chain.digest(base_tree),
         missing,
-        Chain(head, chain.touched, chain.digest, chain.tree_of, chain.seen | {tree}),
+        Chain(
+            head,
+            chain.touched,
+            chain.digest,
+            chain.tree_of,
+            chain.seen | {tree},
+            chain.digest_by,
+        ),
         depth + 1,
+        inputs_by=chain.digest_by(base_tree) if chain.digest_by is not None else None,
     )
     if not under.ok:
         return Verdict(
@@ -676,15 +716,19 @@ def admit(
     sides: Collection[str],
     chain: Chain | None = None,
     _depth: int = 0,
+    *,
+    inputs_by: Mapping[str, str | None] | None = None,
 ) -> Verdict:
     """The guard's verdict for pushing `tree` whose trigger digest is `inputs_digest` and whose trigger hits fall on `sides`.
+
+    `inputs_by` is the tree's per-phase digests (`surfaces.inputs_by`); with it a receipt whose `inputsBy` equals them on every charged side matches as a tree match does (module docstring, PER-PHASE ADMISSION). Without it, every receipt is judged whole-tier.
 
     Any candidate that admits wins. With a `chain`, a VERIFIED candidate that is `phase-missing` is judged again through its `trigger.verifiedBase` (module docstring, THE VERIFIED CHAIN), and that verdict replaces its own. Otherwise the refusal comes from the first candidate: the tree's own archive, then the latest receipt, then the newest other archives.
     """
     candidates = _candidates(root, tree)
     if not candidates:
         return Verdict(False, "no-receipt", f"no vm:check receipt exists for tree {tree[:12]}")
-    verdicts = [_judge(c, tree, inputs_digest, sides) for c in candidates]
+    verdicts = [_judge(c, tree, inputs_digest, sides, inputs_by) for c in candidates]
     for verdict in verdicts:
         if verdict.ok:
             return verdict

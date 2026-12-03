@@ -1333,3 +1333,121 @@ def test_a_commit_whose_tree_cannot_be_read_is_skipped() -> None:
         return None if args[1] == "c2^{tree}" else "t-c1"
 
     assert trig.newest_verified_base(git, "mb", lambda _c, _t: True) == ("c1", "t-c1")
+
+
+# ------------------------------------------------------------------ per-phase inputs (agent/plans/PLAN-proof-tree.md D2)
+
+
+def _tree(world: World) -> str:
+    return _git(world.root, "rev-parse", "HEAD^{tree}")
+
+
+def _whole_tier_by(root: pathlib.Path, tree: str) -> dict[str, str | None]:
+    """The planted control: the whole-tier digest substituted for every phase, the reading before D2."""
+    return {phase: trig.inputs(root, tree) for phase in trig.SIDES}
+
+
+def test_inputs_by_names_every_phase_and_differs_from_the_whole_tier(world: World) -> None:
+    got = trig.inputs_by(world.root, _tree(world))
+    assert got is not None
+    assert set(got) == set(trig.SIDES)
+    assert all(len(v) == 64 for v in got.values())
+    assert got["renet"] != got["account"]
+    assert trig.inputs(world.root, _tree(world)) not in got.values()
+
+
+@pytest.mark.parametrize(
+    ("change", "moved"),
+    [
+        ("account", {"account"}),
+        ("shared", {"account"}),
+        ("renet", {"renet"}),
+        ("cli-remote", {"renet"}),
+        ("renet-instrument", {"renet"}),
+        ("account-instrument", {"account"}),
+        ("both-instrument", {"renet", "account"}),
+    ],
+)
+def test_a_commit_moves_only_the_phase_digests_it_reaches(
+    world: World, change: str, moved: set[str]
+) -> None:
+    before = trig.inputs_by(world.root, _tree(world))
+    whole_before = _whole_tier_by(world.root, _tree(world))
+    if change == "account":
+        world.account_commit({"src/index.ts": "export const a = 1;\n"})
+        world.commit_pointer("account only")
+    elif change == "renet":
+        world.renet_commit({"cmd/renet/other.go": "package main // 2\n"})
+        world.commit_pointer("renet only")
+    else:
+        rel = {
+            "shared": "packages/shared/src/x.ts",
+            "cli-remote": "packages/cli/src/remote/ssh.ts",
+            "renet-instrument": ".ci/rediacc_ci/drills/upgrade_converge.py",
+            "account-instrument": ".ci/rediacc_ci/drills/license.py",
+            "both-instrument": ".ci/rediacc_ci/drills/vm_check.py",
+        }[change]
+        _write(world.root, rel, f"# {change}\n")
+        _commit(world.root, change)
+    after = trig.inputs_by(world.root, _tree(world))
+    assert before is not None
+    assert after is not None
+    assert {p for p in trig.SIDES if before[p] != after[p]} == moved
+    # The control: the whole-tier digest moves on every phase, so it would void the untouched one too.
+    whole_after = _whole_tier_by(world.root, _tree(world))
+    assert {p for p in trig.SIDES if whole_before[p] != whole_after[p]} == set(trig.SIDES)
+
+
+def test_a_commit_outside_every_phase_keeps_every_phase_digest(world: World) -> None:
+    before = trig.inputs_by(world.root, _tree(world))
+    _write(world.root, "docs/guide.md", "guide\n")
+    _write(world.root, "packages/cli/src/commands/repo.ts", "export {};\n")
+    _commit(world.root, "docs and a non-remote CLI file")
+    assert trig.inputs_by(world.root, _tree(world)) == before
+
+
+def test_the_worktree_per_phase_digests_equal_the_trees_on_a_clean_checkout(world: World) -> None:
+    """vm:check records the worktree digests and the judges read the tree's, so on a clean checkout they must agree."""
+    _write(world.root, "packages/shared/src/x.ts", "export {};\n")
+    _write(world.root, ".ci/rediacc_ci/drills/vm_check.py", "# drill\n")
+    _commit(world.root, "inputs")
+    assert trig.inputs_by(world.root) == trig.inputs_by(world.root, _tree(world))
+
+
+def test_inputs_by_is_none_when_git_cannot_read_the_tree(world: World) -> None:
+    assert trig.inputs_by(world.root, "0" * 40) is None
+
+
+def test_phase_instrument_names_only_that_phases_files() -> None:
+    renet = trig.phase_instrument("renet")
+    account = trig.phase_instrument("account")
+    assert ".ci/rediacc_ci/drills/vm_check.py" in renet
+    assert ".ci/rediacc_ci/drills/vm_check.py" in account
+    assert ".ci/rediacc_ci/drills/upgrade_converge.py" in renet
+    assert ".ci/rediacc_ci/drills/upgrade_converge.py" not in account
+    assert ".ci/rediacc_ci/drills/license.py" in account
+    assert ".ci/rediacc_ci/drills/license.py" not in renet
+    with pytest.raises(KeyError):
+        trig.phase_instrument("gpu")
+
+
+@pytest.mark.parametrize(
+    ("owns", "sides"),
+    [
+        (["private/renet/**"], {"renet"}),
+        (["packages/cli/src/remote/**"], {"renet"}),
+        (["packages/shared/src/**"], {"account"}),
+        (["private/account/src/**"], {"account"}),
+        ([".ci/rediacc_ci/drills/upgrade_converge.py"], {"renet"}),
+        ([".ci/rediacc_ci/drills/license.py"], {"account"}),
+        ([".ci/rediacc_ci/drills/vm_check.py"], {"renet", "account"}),
+        (["private/renet/**", "packages/shared/src/**"], {"renet", "account"}),
+        (["docs/**", "packages/cli/src/commands/**"], set()),
+        (["private/renet/**/*_test.go"], set()),
+        ([], set()),
+    ],
+)
+def test_owns_sides_charges_the_phases_an_owns_line_reaches(
+    owns: list[str], sides: set[str]
+) -> None:
+    assert trig.owns_sides(owns) == frozenset(sides)

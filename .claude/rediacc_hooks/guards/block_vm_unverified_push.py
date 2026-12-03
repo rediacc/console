@@ -10,7 +10,7 @@ EVERY PUSHED COMMIT IS JUDGED ON ITS OWN. A command can send several commits: tw
 
 `--mirror` IS REFUSED OUTRIGHT, touched or not. It sends every ref, deletes each remote ref missing here and forces each diverged one, so no receipt for one tree can speak for it. Only the escape admits it, and only as `not-runtime` or `deadline`: `vm-unavailable` names a NOT_VERIFIED attempt for one tree, which a push of every ref has none of. An unenumerable ref set is judged the same way.
 
-THE RECEIPT is judged by `rediacc_ci.proof.vm_tier.admit(root, tree, inputs(root, tree), sides, chain_for(root, commit))`: the pushed tree's archive, then `receipt.json`, then the newest archives. VERIFIED with the same tree or the same trigger digest, a renet build equal to the pointer and not modified, and the phase of every touched side run (`phase-missing` otherwise: a renet-only receipt does not admit an account range), admits. `receipt.identity_refusal` then judges the surfaces of the touched sides: a clean console tree (`dirty-tree`), each needed submodule checked out at its pointer (`checkout-mismatch`) and unmodified (`modified-checkout`). The digest (version 3) covers the pointer of each submodule a VM surface lives in. A later commit outside the trigger keeps the digest, so it costs no new VM run. Receipts of an earlier schema are a clean break: the receipt module reads only schema 3, so one admits nothing and backs no escape (`no-receipt`).
+THE RECEIPT is judged by `rediacc_ci.proof.vm_tier.admit(root, tree, inputs(root, tree), sides, chain_for(root, commit), inputs_by=inputs_by(root, tree))`: the pushed tree's archive, then `receipt.json`, then the newest archives. VERIFIED with the same tree, the same trigger digest, or (agent/plans/PLAN-proof-tree.md D2) a recorded `inputsBy` equal to the pushed tree's per-phase digest on every side the push range touches, so a renet-only push still rides a renet receipt after an account-only commit landed beneath it, while a range touching the account side needs the account digest too; a receipt without `inputsBy` is judged whole-tier; a renet build equal to the pointer and not modified, and the phase of every touched side run (`phase-missing` otherwise: a renet-only receipt does not admit an account range), admits. `receipt.identity_refusal` then judges the surfaces of the touched sides: a clean console tree (`dirty-tree`), each needed submodule checked out at its pointer (`checkout-mismatch`) and unmodified (`modified-checkout`). The digest (version 3) covers the pointer of each submodule a VM surface lives in. A later commit outside the trigger keeps the digest, so it costs no new VM run. Receipts of an earlier schema are a clean break: the receipt module reads only schema 3, so one admits nothing and backs no escape (`no-receipt`).
 
 TWO WAYS A RECEIPT IS BUILT UP, both in agent/plans/PLAN-vmcheck-incremental.md, and neither widens what admits. A FAILED receipt repaired by `vm:check --only` runs of its failed steps is a VERIFIED receipt like any other once vm_check has re-judged the merged ledger; `vm_tier.validate` holds each `merged` entry to that receipt's tree, inputs, submodules and renet build, so a receipt whose merge does not fit reads as no receipt at all. A `--changed` run that diffed against an earlier VERIFIED commit records it as `trigger.verifiedBase` and may not have run a side the push touches: that side admits only when it is unchanged from that commit to the pushed one (`changed_paths` in push mode, recomputed here, never read from the receipt) and the base tree's own receipt admits it, link by link (`chain-touched`, `chain-broken`, `chain-loop`, `chain-too-long` otherwise).
 
@@ -76,8 +76,8 @@ MUTANTS = {
     ),
     # The judge stops passing the touched sides, so a receipt that skipped a phase admits.
     "phases-ignored": (
-        "verdict = receipt_mod.admit(root_path, tree, digest, sides, chain)",
-        "verdict = receipt_mod.admit(root_path, tree, digest, (), chain)",
+        "verdict = receipt_mod.admit(root_path, tree, digest, sides, chain, inputs_by=inputs_by)",
+        "verdict = receipt_mod.admit(root_path, tree, digest, (), chain, inputs_by=inputs_by)",
     ),
     # The chain stops asking what changed since a receipt's VERIFIED base, so a side changed after that base and never run rides the base anyway.
     "chain-touched-ignored": (
@@ -652,8 +652,9 @@ def _judge_tree(ev, root, pushes, trigger, receipt_mod, blocks):
         if not hits:
             continue
         digest = trigger.inputs(root_path, tree)
+        inputs_by = trigger.inputs_by(root_path, tree)
         chain = receipt_mod.chain_for(root_path, commit)
-        verdict = receipt_mod.admit(root_path, tree, digest, sides, chain)
+        verdict = receipt_mod.admit(root_path, tree, digest, sides, chain, inputs_by=inputs_by)
         if verdict.ok:
             continue
         refusals = []

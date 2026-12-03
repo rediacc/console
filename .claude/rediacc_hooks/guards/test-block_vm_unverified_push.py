@@ -915,6 +915,73 @@ CASES += [
     for label, command, pinned, admitted in BP.CASES
 ]
 
+
+# ---- PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2): a receipt's `inputsBy` admits a push on every side its range touches, whatever moved elsewhere in the tree.
+def _with_inputs_by(root):
+    """Record `inputsBy` (the receipt tree's per-phase digests) on the latest receipt, written back through the receipt module."""
+    trigger = syspath.import_from_ci(G.TRIGGER_MOD)
+    receipt_mod = syspath.import_from_ci(G.RECEIPT_MOD)
+    receipt = receipt_mod.read_latest(pathlib.Path(root))
+    receipt["inputsBy"] = trigger.inputs_by(pathlib.Path(root), receipt["tree"])
+    receipt_mod.write(pathlib.Path(root), receipt)
+
+
+def phase_world(prefix, inputs_by=True):
+    """A renet-only VERIFIED receipt at the renet commit; then an account commit lands on origin/main and is merged into the branch. The pushed range (from the new origin/main) touches only the renet side, while the pushed tree differs from the receipt's in the account pointer, so the whole-tier digest moved and the renet phase digest did not."""
+    root = G.world(new_dir(prefix), renet_files=("cmd/renet/sandbox_exec.go",))
+    G.plant_receipt(root, ran=("renet",))
+    if inputs_by:
+        _with_inputs_by(root)
+    G._git(root, "checkout", "-q", "-b", "mainline", "origin/main")
+    G._put(root / G.ACCOUNT, G.ACCOUNT_SRC, "export const licenses = 4;\n")
+    G._commit(root / G.ACCOUNT, "account on main")
+    G._git(root, "add", G.ACCOUNT)
+    G._git(root, "commit", "-q", "-m", "the account change lands on main")
+    G._git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
+    G._git(root, "checkout", "-q", "1008-1")
+    G._git(root, "merge", "-q", "--no-edit", "mainline")
+    G._git(root, "branch", "-q", "-D", "mainline")
+    return root
+
+
+def phase_account_world(prefix):
+    """A both-phase VERIFIED receipt with `inputsBy` at the renet commit, then an account-only commit on the branch itself: the range touches both sides, and the account digest moved."""
+    root = G.world(new_dir(prefix), renet_files=("cmd/renet/sandbox_exec.go",))
+    G.plant_receipt(root, ran=("renet", "account"))
+    _with_inputs_by(root)
+    G._put(root / G.ACCOUNT, G.ACCOUNT_SRC, "export const licenses = 5;\n")
+    G._commit(root / G.ACCOUNT, "account C")
+    G._git(root, "add", G.ACCOUNT)
+    G._git(root, "commit", "-q", "-m", "account only, after the run")
+    return root
+
+
+PHASE_OK = phase_world("phase-ok-")
+PHASE_WHOLE = phase_world("phase-whole-", inputs_by=False)
+PHASE_ACCOUNT = phase_account_world("phase-account-")
+PHASE_ADMITTED = "per-phase: renet range after an account commit on main"
+CASES += [
+    (PHASE_ADMITTED, PUSH, PHASE_OK, None, None, False, ""),
+    (
+        "per-phase: the same receipt without inputsBy",
+        PUSH,
+        PHASE_WHOLE,
+        None,
+        None,
+        True,
+        "other trigger inputs",
+    ),
+    (
+        "per-phase: an account commit on the branch",
+        PUSH,
+        PHASE_ACCOUNT,
+        None,
+        None,
+        True,
+        "account phase inputs differ too",
+    ),
+]
+
 BROKEN_RUNNER = (
     "import sys; sys.path.insert(0, %r)\n"
     "from rediacc_hooks import hookio\n"
@@ -1145,6 +1212,18 @@ for label, mutant in CONTROLS:
             )
         )
         fails += 1
+
+# The planted control of PER-PHASE ADMISSION runs the other way: with the whole-tier digest substituted (no per-phase digests passed), the push the per-phase rule admits must be refused, so the admission depends on that one line.
+WHOLE_TIER = ("inputs_by = trigger.inputs_by(root_path, tree)", "inputs_by = None")
+case = next(c for c in CASES if c[0] == PHASE_ADMITTED)
+if run(case[1], case[2], case[3], case[4], broken=WHOLE_TIER)[0]:
+    print("WHOLE-TIER control: planted %r; %r flipped to BLOCKED" % (WHOLE_TIER[1], PHASE_ADMITTED))
+else:
+    print(
+        "*** FAIL *** WHOLE-TIER control: with %r planted, %r stayed allowed"
+        % (WHOLE_TIER, PHASE_ADMITTED)
+    )
+    fails += 1
 
 if blocked in (0, len(CASES)):
     print("*** FAIL *** the guard answered the same way on every case")

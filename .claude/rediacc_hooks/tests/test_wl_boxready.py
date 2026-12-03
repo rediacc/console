@@ -265,11 +265,15 @@ NEEDS_PLAN = _plan(
 class FakeProbe:
     def __init__(self, vmcheck=False, bench=False, pushed=False):
         self.asked = []
+        # The Owns globs each vmcheck question was charged with.
+        self.owns = []
         self.facts = {"vmcheck": vmcheck, "bench": bench, "pushed": pushed}
 
     def _ask(self, name):
-        def answer():
+        def answer(*args):
             self.asked.append(name)
+            if name == "vmcheck":
+                self.owns.append(args[0])
             return self.facts[name]
 
         return answer
@@ -430,3 +434,98 @@ def test_the_real_vmcheck_probe_answers_no_with_no_receipt(tmp_path):
     assert callable(surfaces.inputs)
     assert B.vmcheck_admits(_repo(tmp_path)) is False
     assert B.vmcheck_admits(tmp_path / "not-a-repo") is False
+
+
+# PLAN-proof-tree D2: `verified-vmcheck` charges the VM sides of the box's Owns (else its plan's), with HEAD's per-phase digests, so an account-only commit no longer holds a renet box.
+
+OWNED_PLAN = _plan(
+    "- [ ] W1 [writer] the fleet code\n    Needs: verified-vmcheck\n"
+    "  Owns: packages/cli/src/remote/**\n"
+    "- [ ] W2 [writer] the plan-wide fleet code\n    Needs: verified-vmcheck\n",
+    owns="packages/shared/src/**, docs/owned/**",
+)
+
+
+def test_verified_vmcheck_is_asked_for_the_boxs_owns_else_the_plans(tmp_path):
+    root = _root(tmp_path, {"o": OWNED_PLAN}, ["o"])
+    fake = FakeProbe(vmcheck=True)
+    ready, _skipped = B.ready_boxes(root, probe=fake.probe())
+    assert [b.id for b in ready] == ["W1", "W2"]
+    assert fake.owns == [
+        ("packages/cli/src/remote/**",),
+        ("packages/shared/src/**", "docs/owned/**"),
+    ]
+
+
+def test_needs_hold_passes_its_owns_only_to_the_vmcheck_probe():
+    fake = FakeProbe(vmcheck=True, bench=True)
+    vm_box = "- [ ] W [writer] x\n    Needs: verified-vmcheck\n"
+    bench_box = "- [ ] W [writer] x\n    Needs: bench-deploy\n"
+    assert B.needs_hold(vm_box, fake.probe(), ("a/**",)) == ""
+    assert B.needs_hold(bench_box, fake.probe(), ("a/**",)) == ""
+    assert fake.owns == [("a/**",)]
+    assert fake.asked == ["vmcheck", "bench"]
+
+
+def test_the_default_vmcheck_probe_is_cached_per_owns(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(B, "vmcheck_admits", lambda _root, owns=(): calls.append(owns) or False)
+    probe = B.default_probe(tmp_path)
+    for _ in range(3):
+        assert probe.vmcheck(("a/**",)) is False
+        assert probe.vmcheck(("b/**",)) is False
+    assert calls == [("a/**",), ("b/**",)]
+
+
+def _vm_repo(tmp_path):
+    """A console-shaped repository holding a cli-remote file (the renet phase) and a shared file (the account phase)."""
+    work = _repo(tmp_path)
+    for rel in ("packages/cli/src/remote/ssh.ts", "packages/shared/src/x.ts"):
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        (work / rel).write_text("export {};\n", encoding="utf-8")
+    (work / ".gitignore").write_text(".ci/cache/\n", encoding="utf-8")
+    _git(work, "add", "-A")
+    _git(work, "commit", "-q", "-m", "inputs")
+    return work
+
+
+def _plant_vm_receipt(work, inputs_by):
+    """A both-phase VERIFIED receipt of HEAD's tree (with `inputsBy` when asked), then an account-only commit."""
+    surfaces, vm_tier = B.proof_modules()
+    make = syspath.import_from_ci("rediacc_ci.tests.test_proof_vm_tier").make
+    tree = _git(work, "rev-parse", "HEAD^{tree}")
+    over = {"inputsBy": surfaces.inputs_by(work, tree)} if inputs_by else {}
+    vm_tier.write(
+        work,
+        make(
+            tree=tree,
+            head=_git(work, "rev-parse", "HEAD"),
+            inputs=surfaces.inputs(work, tree),
+            phases={
+                "renet": {"required": True, "ran": True},
+                "account": {"required": True, "ran": True},
+            },
+            **over,
+        ),
+    )
+    (work / "packages/shared/src/x.ts").write_text("export const later = 1;\n", encoding="utf-8")
+    _git(work, "commit", "-q", "-am", "account only, after the run")
+
+
+def test_the_real_vmcheck_probe_admits_a_renet_box_after_an_account_only_commit(tmp_path):
+    work = _vm_repo(tmp_path)
+    _plant_vm_receipt(work, inputs_by=True)
+    assert B.vmcheck_admits(work, ("packages/cli/src/remote/**",)) is True
+    # The refusal twin: the account box's own phase moved.
+    assert B.vmcheck_admits(work, ("packages/shared/src/**",)) is False
+    assert B.vmcheck_admits(work, ("packages/cli/src/remote/**", "packages/shared/src/**")) is False
+    # Owns reaching no side judge the tree whole-tier, as before: the account commit moved it.
+    assert B.vmcheck_admits(work, ("docs/**",)) is False
+    assert B.vmcheck_admits(work) is False
+
+
+def test_control_without_inputs_by_the_renet_box_is_held(tmp_path):
+    """The planted control: the receipt judged whole-tier (no `inputsBy`) holds the renet box the per-phase rule admits."""
+    work = _vm_repo(tmp_path)
+    _plant_vm_receipt(work, inputs_by=False)
+    assert B.vmcheck_admits(work, ("packages/cli/src/remote/**",)) is False

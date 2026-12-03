@@ -146,11 +146,15 @@ class Fake:
         return sum(1 for c in self.calls if self.key(c) == key)
 
 
-def _admits(_root: object, _tree: str, _inputs: object, _phases: object) -> R.Verdict:
+def _admits(
+    _root: object, _tree: str, _inputs: object, _phases: object, **_kw: object
+) -> R.Verdict:
     return R.Verdict(True, "ok", "fixture admits", {"runId": "vmc-fixture-1"})
 
 
-def _refuses(_root: object, _tree: str, _inputs: object, _phases: object) -> R.Verdict:
+def _refuses(
+    _root: object, _tree: str, _inputs: object, _phases: object, **_kw: object
+) -> R.Verdict:
     return R.Verdict(False, "no-receipt", "no vm:check receipt exists")
 
 
@@ -300,6 +304,73 @@ def test_the_real_ladder_admits_a_verified_vm_receipt_of_the_same_tree(bed: Bed)
     assert out.status == R.VERIFIED, out.message
     assert out.row is not None
     assert out.row["ladder"] == {"vm": "vmc-real-1"}
+
+
+def _renet_receipt_then_account_commit(bed: Bed, *, inputs_by: bool) -> None:
+    """A both-phase VERIFIED receipt of the head tree (with `inputsBy` when asked), then an account-only commit: the whole-tier digest moves, the renet phase digest does not (agent/plans/PLAN-proof-tree.md D2)."""
+    ident = R.identity(
+        bed.root, ["renet"], renet=lambda r: S.renet_identity(r, read_build=bed.fake.read_build)
+    )
+    tree = ident["tree"]
+    over: dict[str, Any] = {}
+    if inputs_by:
+        over["inputsBy"] = S.inputs_by(bed.root, tree)
+    vm_tier.write(
+        bed.root,
+        make_vm(
+            tree=tree,
+            head=ident["head"],
+            inputs=S.inputs(bed.root, tree),
+            submodules=ident["submodules"],
+            renet=ident["renet"],
+            runId="vmc-phase-1",
+            phases={
+                "renet": {"required": True, "ran": True},
+                "account": {"required": True, "ran": True},
+            },
+            **over,
+        ),
+    )
+    bed.world.account_commit({"src/index.ts": "export const later = 1;\n"})
+    bed.world.commit_pointer("account only, after the vm:check run")
+    head_tree = R.identity(bed.root, ["renet"])["tree"]
+    assert head_tree != tree
+    assert S.inputs(bed.root, head_tree) != S.inputs(bed.root, tree), "the whole-tier digest moved"
+
+
+def test_the_ladder_admits_a_renet_row_after_an_account_only_commit_by_its_phase_digest(
+    bed: Bed,
+) -> None:
+    _renet_receipt_then_account_commit(bed, inputs_by=True)
+    out = bed.record(bed.request("renet-live", target="hostinger"), admit=vm_tier.admit)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert out.row["ladder"] == {"vm": "vmc-phase-1"}
+
+
+def test_the_ladder_refuses_that_row_when_the_receipt_has_no_inputs_by(bed: Bed) -> None:
+    """The control: the same receipt without `inputsBy` is judged whole-tier and the account commit voids it."""
+    _renet_receipt_then_account_commit(bed, inputs_by=False)
+    out = bed.record(bed.request("renet-live", target="hostinger"), admit=vm_tier.admit)
+    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_LADDER)
+    assert "other-inputs" in out.message
+
+
+def test_the_ladder_refuses_an_account_row_after_the_account_commit(bed: Bed) -> None:
+    _renet_receipt_then_account_commit(bed, inputs_by=True)
+    bed.bench_json()
+    out = bed.record(bed.request("account-smoke", region="eu"), admit=vm_tier.admit)
+    assert (out.status, out.code) == (R.NOT_VERIFIED, LP.CODE_LADDER)
+    assert "other-inputs" in out.message
+
+
+def test_the_ladder_passes_the_head_trees_per_phase_digests(bed: Bed) -> None:
+    admit = _Recorder()
+    out = bed.record(bed.request("renet-live", target="hostinger"), admit=admit)
+    assert out.status == R.VERIFIED, out.message
+    assert out.row is not None
+    assert admit.inputs_by == [S.inputs_by(bed.root, out.row["tree"])]
+    assert admit.inputs_by[0] is not None
 
 
 # ------------------------------------------------------------------ refusals that run nothing
@@ -800,9 +871,13 @@ class _Recorder:
 
     def __init__(self) -> None:
         self.phases: list[frozenset[str]] = []
+        self.inputs_by: list[object] = []
 
-    def __call__(self, root: object, tree: str, inputs: object, phases: Iterable[str]) -> R.Verdict:
+    def __call__(
+        self, root: object, tree: str, inputs: object, phases: Iterable[str], **kw: object
+    ) -> R.Verdict:
         self.phases.append(frozenset(phases))
+        self.inputs_by.append(kw.get("inputs_by"))
         return _admits(root, tree, inputs, phases)
 
 

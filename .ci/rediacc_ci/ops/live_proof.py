@@ -11,7 +11,7 @@ THE `_done/` DOOR (operator ruling #827dc647). A finished plan directly under `a
 
 Then, in order, each a refusal that stops the run:
   1. identity: `receipt.identity` of those surfaces (a renet-hash check rebuilds `bin/renet` once through its registry `rebuild` argv), judged by `receipt.identity_refusal` (dirty-tree, checkout-mismatch, modified-checkout, build-mismatch, modified-build);
-  2. the ladder: a VM phase of `live_tier.ladder_phases` (a row surface's, or the renet phase of a renet-hash deploy, which provisions renet on a real machine even for a CLI-only plan) needs `vm_tier.admit` to admit the head tree (no live run before the ops VMs pass it); the row records the VM run id. `--vm-waived ASKED:<minute>Z` (operator ruling 2026-11-10: a full vm:check takes hours and restarts on any commit) lets a run the ladder refuses go on: the token must have the minute shape and match an AskUserQuestion answer in the lead transcript (`wl_checks._asked_in_transcript`, the proof `block_vm_unverified_push` and `release.local_gates --force-asked` use; the transcript is `--transcript` or `$REDIACC_TRANSCRIPT_PATH`, and none proves nothing), both checked before anything runs. The row then records `ladder: {"vm": null, "waived": "<token>", "head_tree": <tree>}`, a waived receipt forever, and `check:ci-plan-live-proof` names it owed until a VERIFIED vm:check receipt covers that tree or a descendant.
+  2. the ladder: a VM phase of `live_tier.ladder_phases` (a row surface's, or the renet phase of a renet-hash deploy, which provisions renet on a real machine even for a CLI-only plan) needs `vm_tier.admit` to admit the head tree (no live run before the ops VMs pass it), charged with those phases and the head tree's per-phase digests (`surfaces.inputs_by`), so a receipt whose `inputsBy` matches on every charged phase admits after a commit that moved only an uncharged phase (agent/plans/PLAN-proof-tree.md D2); the row records the VM run id. `--vm-waived ASKED:<minute>Z` (operator ruling 2026-11-10: a full vm:check takes hours and restarts on any commit) lets a run the ladder refuses go on: the token must have the minute shape and match an AskUserQuestion answer in the lead transcript (`wl_checks._asked_in_transcript`, the proof `block_vm_unverified_push` and `release.local_gates --force-asked` use; the transcript is `--transcript` or `$REDIACC_TRANSCRIPT_PATH`, and none proves nothing), both checked before anything runs. The row then records `ladder: {"vm": null, "waived": "<token>", "head_tree": <tree>}`, a waived receipt forever, and `check:ci-plan-live-proof` names it owed until a VERIFIED vm:check receipt covers that tree or a descendant.
   3. the deploy record (bench-cache: `.ci/cache/live-deploys/bench-eu.json`, which deploy_bench writes; bench-proxy-cache: `.ci/cache/live-deploys/proxy-bench-eu.json`, which `deploy_proxy --target bench` writes after its smoke passes) must exist, keep the identity rules itself over the surfaces its deploy script records, and be cut from the head;
   4. the steps, in registry order; a non-zero exit is FAILED. `stale-binary-empty` needs `stale_binary == []` in the JSON answer, `renet-hash` needs the remote hash to equal the local sha256 (else `not-live`);
   5. live confirmation: bench-cache and bench-proxy-cache ask wrangler for the version serving 100% (account-bench through `workers/account`, proxy-bench through `workers/proxy`) and refuse `not-live` when it is not the recorded one or cannot be read; renet-hash is confirmed by step 4; a `tree` or `tooling` check runs from the clean head tree, so its version is that head (`cli:<head>`, `tooling:<head>`) and its passing steps are the confirmation; an `unrecorded` check can confirm nothing and is NOT_VERIFIED;
@@ -702,7 +702,13 @@ def record(
         return _refuse(run, root, world, R.NOT_VERIFIED, refused.code, refused.message)
     phases = LT.ladder_phases(names, check)
     if phases:
-        verdict = world.admit(root, ident["tree"], S.inputs(root, ident["tree"]), phases)
+        verdict = world.admit(
+            root,
+            ident["tree"],
+            S.inputs(root, ident["tree"]),
+            phases,
+            inputs_by=S.inputs_by(root, ident["tree"]),
+        )
         if not verdict.ok:
             message = f"no VM receipt admits the head tree ({verdict.code}: {verdict.message})"
             if phases - S.phases_for(names):

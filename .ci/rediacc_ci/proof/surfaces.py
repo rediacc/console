@@ -12,7 +12,7 @@ AREAS. `tiers.vm.areas` splits the renet surface by what proves it (agent/plans/
 
 Both submodules are diffed the same way. When a gitlink differs (push mode) or the submodule worktree has moved (worktree mode), the range is diffed inside the submodule. A range that cannot be computed is reported in `Changed.unknown` as `<submodule> <sha>: <why>`, adds every phase and surface living in that submodule, and counts as touched; it is never dropped.
 
-THE INPUTS DIGEST, version 3 (`inputs`): a `v3` line, the sorted `git ls-tree -r` blob lines of the console paths in the given surfaces and instrument globs (the whole tree listed, then filtered here with the map's own globs and excludes), then the gitlink pointer of each submodule a given surface lives in, sorted. With no surfaces given it is the VM tier's digest (every phase surface plus the instrument). A v2 digest never equals a v3 one, because the version line differs.
+THE INPUTS DIGEST, version 3 (`inputs`): a `v3` line, the sorted `git ls-tree -r` blob lines of the console paths in the given surfaces and instrument globs (the whole tree listed, then filtered here with the map's own globs and excludes), then the gitlink pointer of each submodule a given surface lives in, sorted. With no surfaces given it is the VM tier's digest (every phase surface plus the instrument). A v2 digest never equals a v3 one, because the version line differs. `inputs_by` is the same digest per VM phase (that phase's surfaces plus its own instrument), the `inputsBy` a VM receipt records beside the whole-tier `inputs` (agent/plans/PLAN-proof-tree.md D2), and `owns_sides` names the phases an `Owns:` line charges.
 
 The renet build identity lives here too: `go_buildinfo` reads `go version -m`, and `renet_identity` captures the pointer, the checkout, the build's `vcs.revision` and `vcs.modified` and the binary's sha256, rebuilding once when the build is not the checkout (the P1 rule of vm_check). It judges nothing; `rediacc_ci.proof.receipt.identity_refusal` does.
 """
@@ -824,6 +824,34 @@ def inputs(
     if tree is None:
         return inputs_of_worktree(root, surfaces, instrument)
     return inputs_of_tree(root, tree, surfaces, instrument)
+
+
+def phase_instrument(phase: str) -> tuple[str, ...]:
+    """The instrument paths of the VM phase `phase` (`tiers.vm.instrument` entries naming it), sorted. KeyError on an unknown phase."""
+    if phase not in MAP.phases:
+        raise KeyError(phase)
+    return tuple(sorted(p for p, names in MAP.instrument.items() if phase in names))
+
+
+def inputs_by(root: pathlib.Path, tree: str | None = None) -> dict[str, str] | None:
+    """The per-phase receipt key (agent/plans/PLAN-proof-tree.md D2): `{phase: digest}` for every VM phase, each over that phase's surfaces plus its own instrument, of `tree` or of the worktree when `tree` is None. None when any one digest cannot be computed, so a partial map is never recorded or compared. A commit outside a phase's surfaces and instrument keeps that phase's digest: an account-only commit leaves the renet digest as it was."""
+    out: dict[str, str] = {}
+    for phase in SIDES:
+        digest = inputs(root, tree, MAP.phases[phase], phase_instrument(phase))
+        if not digest:
+            return None
+        out[phase] = digest
+    return out
+
+
+def owns_sides(globs: Iterable[str]) -> frozenset[str]:
+    """The VM phases a plan's or box's `Owns:` globs charge: the phases of every surface they hit (`owns_surfaces`) plus the phases of every instrument file they overlap. Empty when they reach no VM phase."""
+    owns = list(globs)
+    found = set(phases_for(owns_surfaces(owns)))
+    for path, names in MAP.instrument.items():
+        if not excluded(path) and wl_planconc.owns_overlap(owns, [path]):
+            found |= names
+    return frozenset(found)
 
 
 # ----------------------------------------------------------------------------- worktree state

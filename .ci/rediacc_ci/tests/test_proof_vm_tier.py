@@ -1114,3 +1114,156 @@ def test_a_malformed_verified_base_makes_the_receipt_unreadable() -> None:
     bad = chained_tip()
     bad["trigger"]["verifiedBase"] = {"head": "HEAD", "tree": BASE_TREE}
     assert any("verifiedBase" in e for e in rc.validate(bad))
+
+
+# ------------------------------------------------------------------ per-phase admission (agent/plans/PLAN-proof-tree.md D2)
+
+R1 = "a1" * 32
+R2 = "a2" * 32
+A1 = "b1" * 32
+A2 = "b2" * 32
+MOVED_DIGEST = "9" * 64
+# The receipt's own per-phase digests, and those of a tree after an account-only commit: renet kept, account moved.
+BY = {"renet": R1, "account": A1}
+ACCOUNT_MOVED = {"renet": R1, "account": A2}
+RENET_MOVED = {"renet": R2, "account": A1}
+
+
+def by_receipt(**over: object) -> dict[str, Any]:
+    """A both-phase VERIFIED receipt for TREE that records `inputsBy`."""
+    fields: dict[str, Any] = {
+        "inputsBy": dict(BY),
+        "phases": {
+            "renet": {"required": True, "ran": True},
+            "account": {"required": True, "ran": True},
+        },
+        "trigger": {"base": "origin/main", "via": "x", "hits": [], "sides": ["account", "renet"]},
+    }
+    fields.update(over)
+    return make(**fields)
+
+
+def test_validate_accepts_inputs_by_and_null_and_refuses_a_partial_one() -> None:
+    assert rc.validate(by_receipt()) == []
+    assert rc.validate(by_receipt(inputsBy=None)) == []
+    assert any("inputsBy" in e for e in rc.validate(by_receipt(inputsBy={"renet": R1})))
+
+
+def test_a_matching_renet_digest_admits_a_renet_side_after_an_account_only_commit(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc.write(tmp_path, by_receipt())
+    got = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET, inputs_by=ACCOUNT_MOVED)
+    assert (got.ok, got.code) == (True, "ok"), got.message
+    assert "renet phase inputs" in got.message
+    # The planted control: the whole-tier digest alone (no per-phase digests) refuses the same tree.
+    control = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET)
+    assert (control.ok, control.code) == (False, "other-inputs")
+
+
+@pytest.mark.parametrize("sides", [ACCOUNT, BOTH], ids=["account", "both"])
+def test_the_same_receipt_refuses_a_charged_account_side(
+    tmp_path: pathlib.Path, sides: tuple[str, ...]
+) -> None:
+    rc.write(tmp_path, by_receipt())
+    got = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, sides, inputs_by=ACCOUNT_MOVED)
+    assert (got.ok, got.code) == (False, "other-inputs")
+    assert "phase inputs differ too" in got.message
+
+
+def test_a_renet_only_commit_refuses_the_renet_side_and_admits_the_account_side(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc.write(tmp_path, by_receipt())
+    assert not rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET, inputs_by=RENET_MOVED).ok
+    assert rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, ACCOUNT, inputs_by=RENET_MOVED).ok
+
+
+def test_a_receipt_without_inputs_by_is_judged_whole_tier(tmp_path: pathlib.Path) -> None:
+    for receipt in (make(), by_receipt(inputsBy=None)):
+        rc.write(tmp_path, receipt)
+        got = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET, inputs_by=BY)
+        assert (got.ok, got.code) == (False, "other-inputs"), receipt.get("inputsBy")
+        assert "phase inputs" not in got.message
+
+
+def test_no_charged_side_is_judged_whole_tier(tmp_path: pathlib.Path) -> None:
+    rc.write(tmp_path, by_receipt())
+    assert rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, (), inputs_by=BY).code == "other-inputs"
+
+
+def test_a_per_phase_match_still_needs_the_phase_run(tmp_path: pathlib.Path) -> None:
+    rc.write(tmp_path, make(inputsBy=dict(BY)))
+    got = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, ACCOUNT, inputs_by=RENET_MOVED)
+    assert got.code == "phase-missing"
+
+
+def test_a_per_phase_match_still_keeps_the_identity_rules(tmp_path: pathlib.Path) -> None:
+    rc.write(tmp_path, by_receipt(renet={"built": PTR, "modified": True, "sha256": "f" * 64}))
+    got = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET, inputs_by=ACCOUNT_MOVED)
+    assert got.code == "modified-build"
+
+
+def test_a_failed_or_not_verified_receipt_never_admits_per_phase(tmp_path: pathlib.Path) -> None:
+    rc.write(tmp_path, not_verified(inputsBy=dict(BY)))
+    assert rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, RENET, inputs_by=BY).code == "not-verified"
+
+
+def by_chain(touched: frozenset[str] = frozenset()) -> rc.Chain:
+    digests = {TREE: DIGEST, BASE_TREE: BASE_DIGEST}
+    by = {BASE_TREE: {"renet": "c1" * 32, "account": "c2" * 32}}
+    return rc.Chain(TIP, lambda _old, _new: touched, digests.get, digest_by=by.get)
+
+
+def test_the_chain_rescues_other_inputs_when_every_charged_phase_matches(
+    tmp_path: pathlib.Path,
+) -> None:
+    """A renet-only receipt for TREE (chained to a both-phase base) judged for OTHER_TREE: the whole-tier digest differs, every charged phase matches, so the account side rides the base."""
+    rc.write(tmp_path, both_ran())
+    rc.write(tmp_path, chained_tip(inputsBy=dict(BY)))
+    got = rc.admit(
+        tmp_path, OTHER_TREE, MOVED_DIGEST, BOTH, by_chain(frozenset({"renet"})), inputs_by=BY
+    )
+    assert got.ok, got.message
+    assert "rides its base" in got.message
+    # The planted control: the whole-tier digest substituted (no per-phase digests) never reaches the chain.
+    control = rc.admit(tmp_path, OTHER_TREE, MOVED_DIGEST, BOTH, by_chain(frozenset({"renet"})))
+    assert (control.ok, control.code) == (False, "other-inputs")
+
+
+def test_the_chain_does_not_rescue_other_inputs_when_a_charged_phase_moved(
+    tmp_path: pathlib.Path,
+) -> None:
+    rc.write(tmp_path, both_ran())
+    rc.write(tmp_path, chained_tip(inputsBy=dict(BY)))
+    got = rc.admit(
+        tmp_path,
+        OTHER_TREE,
+        MOVED_DIGEST,
+        BOTH,
+        by_chain(frozenset({"renet"})),
+        inputs_by=ACCOUNT_MOVED,
+    )
+    assert (got.ok, got.code) == (False, "other-inputs")
+
+
+def test_the_chain_judges_its_base_per_phase_through_digest_by(tmp_path: pathlib.Path) -> None:
+    """The base receipt was taken at another tree; only its account digest matches what `digest_by` says of the base tree."""
+    rc.write(
+        tmp_path,
+        both_ran(
+            tree="6" * 40, inputs="5" * 64, inputsBy={"renet": "d1" * 32, "account": "c2" * 32}
+        ),
+    )
+    rc.write(tmp_path, chained_tip())
+    got = rc.admit(tmp_path, TREE, DIGEST, BOTH, by_chain(frozenset({"renet"})))
+    assert got.ok, got.message
+    # The control: a chain with no per-phase digests judges the base whole-tier and breaks.
+    whole = rc.Chain(
+        TIP, lambda _o, _n: frozenset({"renet"}), {TREE: DIGEST, BASE_TREE: BASE_DIGEST}.get
+    )
+    assert rc.admit(tmp_path, TREE, DIGEST, BOTH, whole).code == "chain-broken"
+
+
+def test_chain_for_carries_the_per_phase_digests(tmp_path: pathlib.Path) -> None:
+    assert rc.chain_for(tmp_path, "HEAD").digest_by is not None

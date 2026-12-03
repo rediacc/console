@@ -6,7 +6,7 @@ THE TAG GRAMMAR LIVES HERE, ONCE. The first bracketed tag after a box's id (`S2 
 
 READY (D4). An open box is ready when it is writer-tagged and not post-merge; its plan is not held, not finished and has no `Writers: none` header; `wl_plandeps.Graph.box_blockers` finds nothing unresolved, where a LIVE plan-level edge is cleared for a writer box when the prerequisite's remaining open boxes (or the one box a task edge names) are all non-writer or post-merge, because a writer box builds on the prerequisite's code and code is writer work (an untagged open box of the prerequisite still holds it, failing closed); no open, deferred or leased worklist item names the plan and the box; and its `Owns:` line overlaps no box in flight, no other plan a live writer serves, and no box named before it.
 
-NEEDS (agent/plans/PLAN-push-decoupling.md D3.3). A box's `Needs:` sub-line, read through `wl_plandeps.box_needs` (stated, else derived from a valid `GitHub-only:` or `Local-route:` tag), decides what else the box waits for: `none` (and a box that states none and derives none) is ready with no receipt and no push; `verified-vmcheck` once `rediacc_ci.proof.vm_tier.admit` admits HEAD's tree; `bench-deploy` once a clean bench deploy record (`.ci/cache/live-deploys/bench-<region>.json`) carries HEAD's tree or HEAD's `private/account` pointer; `pushed-head` once HEAD is on its upstream. A malformed value is held (LP8 names it). The three probes are `NeedsProbe` fields, built once per `ready_boxes` call and asked only for a box that needs them; a probe that cannot answer answers no, so a box is held rather than started early.
+NEEDS (agent/plans/PLAN-push-decoupling.md D3.3). A box's `Needs:` sub-line, read through `wl_plandeps.box_needs` (stated, else derived from a valid `GitHub-only:` or `Local-route:` tag), decides what else the box waits for: `none` (and a box that states none and derives none) is ready with no receipt and no push; `verified-vmcheck` once `rediacc_ci.proof.vm_tier.admit` admits HEAD's tree for the VM sides the box's `Owns:` charges (its own `Owns:` line, else its plan's header; `surfaces.owns_sides`), with HEAD's per-phase digests, so a receipt whose `inputsBy` matches on those sides admits after a commit that moved only another side (agent/plans/PLAN-proof-tree.md D2), and Owns reaching no side judge the tree whole-tier; `bench-deploy` once a clean bench deploy record (`.ci/cache/live-deploys/bench-<region>.json`) carries HEAD's tree or HEAD's `private/account` pointer; `pushed-head` once HEAD is on its upstream. A malformed value is held (LP8 names it). The three probes are `NeedsProbe` fields, built once per `ready_boxes` call and asked only for a box that needs them; a probe that cannot answer answers no, so a box is held rather than started early.
 
 NEVER RAISES INTO A STOP from the grammar; `ready_boxes` and `idle_capacity_text` may raise, and the hook's arm reports that as a hook bug.
 """
@@ -80,9 +80,9 @@ def startable(line: str) -> bool:
 
 @dataclasses.dataclass(frozen=True)
 class NeedsProbe:
-    """The three facts a `Needs:` value waits on, each a no-argument callable answering True when it holds: a VERIFIED vm:check receipt admits HEAD's tree (`vmcheck`), bench carries the branch's code (`bench`), HEAD is on its upstream (`pushed`)."""
+    """The three facts a `Needs:` value waits on, each a callable answering True when it holds: a VERIFIED vm:check receipt admits HEAD's tree for the sides of the box's Owns globs (`vmcheck`, called with that tuple), bench carries the branch's code (`bench`), HEAD is on its upstream (`pushed`); the last two take no argument."""
 
-    vmcheck: Callable[[], bool]
+    vmcheck: Callable[[tuple[str, ...]], bool]
     bench: Callable[[], bool]
     pushed: Callable[[], bool]
 
@@ -186,8 +186,8 @@ def proof_modules():
     )
 
 
-def vmcheck_admits(root) -> bool:
-    """`rediacc_ci.proof.vm_tier.admit` admits HEAD's tree with no side charged, through the verified chain of HEAD, the reading `block_vm_unverified_push` takes. A failure to import or to judge answers no."""
+def vmcheck_admits(root, owns=()) -> bool:
+    """`rediacc_ci.proof.vm_tier.admit` admits HEAD's tree through the verified chain of HEAD, the reading `block_vm_unverified_push` takes, charged with the VM sides the `owns` globs reach (`surfaces.owns_sides`) and HEAD's per-phase digests. Owns reaching no side (the default) charge none, and the tree is judged whole-tier. A failure to import or to judge answers no."""
     rc_head, head = _git(root, "rev-parse", "HEAD")
     rc_tree, tree = _git(root, "rev-parse", "HEAD^{tree}")
     if rc_head or rc_tree or not head or not tree:
@@ -195,8 +195,14 @@ def vmcheck_admits(root) -> bool:
     try:
         surfaces, vm_tier = proof_modules()
         where = pathlib.Path(root)
+        sides = surfaces.owns_sides(owns)
         verdict = vm_tier.admit(
-            where, tree, surfaces.inputs(where, tree), (), vm_tier.chain_for(where, head)
+            where,
+            tree,
+            surfaces.inputs(where, tree),
+            sides,
+            vm_tier.chain_for(where, head),
+            inputs_by=surfaces.inputs_by(where, tree) if sides else None,
         )
     except _PROBE_ERRORS as exc:
         if isinstance(exc, SyntaxError):
@@ -211,7 +217,7 @@ def vmcheck_admits(root) -> bool:
 def default_probe(root) -> NeedsProbe:
     """The probes against the checkout at `root`, each run at most once."""
     return NeedsProbe(
-        vmcheck=functools.cache(lambda: vmcheck_admits(root)),
+        vmcheck=functools.cache(lambda owns=(): vmcheck_admits(root, tuple(owns))),
         bench=functools.cache(lambda: bench_at_branch(root)),
         pushed=functools.cache(lambda: head_pushed(root)),
     )
@@ -227,15 +233,15 @@ def box_need(block: str) -> str:
     return wait.effective_needs or "none"
 
 
-def needs_hold(block: str, probe: NeedsProbe) -> str:
-    """Why the box's `Needs:` holds it, "" when it is met. Only the probe the value names is asked."""
+def needs_hold(block: str, probe: NeedsProbe, owns: tuple[str, ...] = ()) -> str:
+    """Why the box's `Needs:` holds it, "" when it is met. Only the probe the value names is asked; `verified-vmcheck` is asked for the sides of `owns` (the box's Owns, else its plan's)."""
     need = box_need(block)
     if need == "none":
         return ""
     if not need:
         return "needs: the `Needs:` value is malformed (check:ci-plan-live-proof LP8 names it)"
     met = {
-        "verified-vmcheck": probe.vmcheck,
+        "verified-vmcheck": lambda: probe.vmcheck(tuple(owns)),
         "bench-deploy": probe.bench,
         "pushed-head": probe.pushed,
     }
@@ -398,6 +404,8 @@ def ready_boxes(root, plans=None, live_plans=(), items=(), graph=None, probe=Non
     finished = D.finished_states() | {"moved", "removed"}
     tracking = [r for r in items or () if r.get("state") in (" ", ">", "?")]
     per_plan: list[tuple[str, list[_Box]]] = []
+    # Each plan's header Owns globs, the sides a `verified-vmcheck` box with no `Owns:` line of its own is charged with.
+    plan_owns: dict[str, tuple[str, ...]] = {}
     for rel in rels:
         text = _read(root, rel)
         if text is None or "[writer" not in text:
@@ -410,6 +418,8 @@ def ready_boxes(root, plans=None, live_plans=(), items=(), graph=None, probe=Non
         ):
             continue
         per_plan.append((rel, _open_boxes(rel, text)))
+        if header.owns is not None and not header.owns.none:
+            plan_owns[rel] = tuple(header.owns.globs)
     # Work in flight: every box a leased item names, with its Owns; and the header Owns of each plan a live writer serves.
     busy: list[tuple[str, tuple[str, ...]]] = []
     for rel, boxes in per_plan:
@@ -447,7 +457,7 @@ def ready_boxes(root, plans=None, live_plans=(), items=(), graph=None, probe=Non
             if post_merge(box.block):
                 skip("post-merge")
                 continue
-            held = needs_hold(box.block, probe)
+            held = needs_hold(box.block, probe, box.owns or plan_owns.get(rel, ()))
             if held:
                 skip(held)
                 continue
