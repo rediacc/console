@@ -1,69 +1,22 @@
-## SESSION d778be9d 2026-12-03T11:16:49Z
+## SESSION d778be9d 2026-12-03T13:27:18Z
 
-# STATE d778be9d (2026-12-03 11:35Z)
+# STATE d778be9d (2026-12-03 13:30Z, context epoch 28 near compaction)
+
+## Delegated
+- a7123d31512da8ebb (ops-vms, VM runner) #8a37cfe5: `npm run vm:check -- --changed` after the A2.2 drill fix (2524c0c0d2 landed); accept: VERIFIED receipt for HEAD, then the LIVE-VM list of /tmp/writers-now/1121-1-20261203T1240Z.md. Owns nothing (main checkout runner).
+- a32519d72b80e8681 (hostinger runner) #586898c1: boxes not needing a VM receipt; evidence /tmp/writers-now/1121-1-20261203T1240Z-evidence-hostinger.md; never --restore-test mail:latest (#ea277247); at most 2 concurrent rdc calls.
+- a2d08fe2a7f31ab4f (account-dev, opus, lease) #acca701e: .ci/rediacc_ci/ops/store_cleanup.py + test (dry-run default, D1 bookmark per region before writes, fixed allowlist); accept: its pytest rc 0. Lead runs dry run, then --apply per rulings #a5bb43b3 #b16b4ac4.
+- a0ccf541f863ba391 (survey) #160319a1: round 17ab3c2e survey /tmp/writers-now/1121-1-20261203T1326Z.md using the sweep results /home/developer/.cache/tmp/sweep-{0..3}-result.md.
 
 ## Next action
-1. Commit gitlinks (private/account, private/renet modified; picks since 6ec9b3d7d3). Verify: rebuild packages/shared, account typecheck, web tsc, touched vitest. F3 edfa18f7 HELD until F8. Tick boxes from writers' TICK lines.
-2. URGENT: 9 prod config stores have 0 key slots (migration 0095 ran before K-M1). Operator: investigate first; agent a3cdc041e087616e0 writes agent/d778be9d/unopenable-stores-review.md, then ASK. Guard writer a124c2ff9d22d991a.
-3. Register PLAN-release-channel-consistency.md (written, uncommitted) as Promoted 162; ask its open ruling 3.
-4. Land translation writers and the rest of the wave; writers-now round due.
-5. Pre-push reds: pricing-consistency, format drift, locale deltas, deps (23), plan-folder F3, source-rules; then ci:quick, vm:check, push.
-Rulings: agent/d778be9d/ux-rulings.md.
+1. As each agent reports: spot-check, land with `./run.sh worktree land <id> --all --me d778be9d` (LA2 landed; fall back to --run), gc, tick with the landed sha, commit plan ticks in one batch with literal paths (the commit guard refuses $var pathspecs and >20 files without a shape_cluster_diff proof line).
+2. When vm:check reads VERIFIED: restart a bench runner (#6b58b035 hold ends), resume the hostinger runner on LP-hostinger receipts, then lift the writer hold #219406a8 and staff the round 17ab3c2e READY clusters (rmcp-docs, family-loop, zot, config-modes N6 I1, config-editor C5, netaudit NC6, reggate R0, ...). Then land the held mobile/push commits #ace01487 (account bcbcec98 1efa3c1d, console 51a9df6912 949957b24c 7f842bb8af).
+3. Store cleanup: review the script, run dry run, apply with bookmarks (rulings ASKED 13:15Z/13:17Z: delete six test orgs, reset c7b1e776 9430e860 78dc7483; no time travel; bench is the working store).
+4. Release-channel plan: record ruling 3 (keep server:latest) in agent/plans/PLAN-release-channel-consistency.md (untracked), commit and register as Promoted (#6bf813aa).
+5. Docs-sync leftovers #0356fab4 (source-rules 24 findings, stale pocketos blog post in 12 locales); then record the new sync point in .ci/config/docs-sync-state.json.
 
 ## Big pieces
-PLAN-identity-sso.md, PLAN-ui-findings-docs-proof.md, PLAN-org-security-levels.md, PLAN-config-modes.md, PLAN-landing-all.md.
+PLAN-identity-sso.md (social sign-in L1-L9 landed and ticked except LB1 live; F-series sweep, device-code, SSO enforcement, SCIM remain), PLAN-landing-all.md (all writer boxes landed; LX1 lead), PLAN-ui-findings-docs-proof.md, PLAN-config-modes.md, PLAN-org-security-levels.md (34 of 35 ABSENT).
 
-## Owed ticks (* = tickable now)
-- cli-approval-tap: d6743a28
-- pricing-public-calculator: aedd531c
-- release-notes: 34551fcb a098b831*
-- terms-region-notice: e7b052a1
-- preprod-simulation: ab436fe5 0347db95*
-- csi-staging-redesign: 81dec3d5
-- account-api-health: 8da92f6a
-- cloud-inventory: 247309a5*
-- renet-i18n-baseline-drain: 404b5bbc
-- cluster-live-proofs: d394907b 00574ea8
-- windows-lane: 57cb6469 f6c60cc4 daf84eca* 7cdabefa 4cfff725
-- rmcp-docs: 830c6e6c* a3124efd c9790d6c 41ac618b
-- www-funnel-truthfulness: db545acb* 4210c426 8e5d3bb7* 5d955cc7* 0662edd7* 2514b478* 2f3e6a7c*
-- pricing-free-professional: 4d3c6df5*
-- ai-security-fixes-mobile: 5cddcad8 157dcd6b
-- stop-hook-retro-20261117: 92ee81e6* 40accdd4*
-- config-sealed-local: 469bf3fc b9ffb165
-- kubelet-cgroup-rediacc-slice: da87b91e
-- rmcp-remote-worker: becb4a6e
-- rmcp-local-mcp: bbece844 6beaba55
-- rmcp-executor-hardening: 24646fb9 1e269665 3b84027f afb09908
-- rmcp-decide: c1822dd6 795eb35a
-- rmcp-config-edit-removal: 0482cc11 41d8554a
-- rmcp-agent-grants: 05121adc 6a8d35a0
-- vscode-browser-exposure: 991eacb0
-- tutorial-recorder-licence: 01c830e9
-- release-credits-compliance: b3cf3cae
-- pr-path-ephemeral-credentials: 677ce711 9cafb158* 7425e966
-- multicluster-local-suite: 7a35e11e 95f722a6 2bbe4b3a c4c1db0e a20e62ee
-- datastore-migrate-correctness: 05ebb5c8 18ca2b9c f704803c
-- canary-on-clusters: 179cb8b9
-- forensics-shipping: 8c5557a5 bca87be6
-- forensics-capture: 1778ed35
-- forensics-alerts-notices: 5bbcdbfd ce78dbac*
-- console-contract-semantics: dd29c56a
-- tooling-speed: 89a8fc86
-- tooling-code-reduction: 7e1402a9 4c29250e* c288a491
-- ui-defect-classes: 91d0fc23*
-- health-checks-local: 85f55665
-- cf-token-hardening: f118e1ab
-- retire-nightlies-and-mentions: 9a235c25
-- enterprise-tenants: 5f5ca7ff
-- native-host-rdc-feedback: c9ea2164
-- proxied-licence-tunnel-auth-fix: f59e2cbf
-- executor-account-routes: 91fac951
-- ciquick-cpu: 64e50145 81e84eee
-- preview-signer: b312ee25 2df4a7f5 d2efe573 ae54f093 b9074ceb*
-- silent-failure-sweep: e498feca*
-- drain-throughput: b8c60921
-- hostinger-to-bench: e91d5c8a*
-- weekly-lessons: c3833792
-- jobs-backup-real-machine-tests: fe5245eb
-- plan-verbs: d03d7256 7921044d 050ca424
+## Owed ticks
+None queued; run worklist.py --apply-ticks d778be9d --write after each landing.
