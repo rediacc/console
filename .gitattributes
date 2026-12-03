@@ -61,6 +61,9 @@ LICENSE -export-ignore
 /scripts/data/doc-registry.md merge=rediacc-gen-docs-region
 /CLAUDE.md merge=rediacc-gen-docs-region
 /docs/agent-reference/*.md merge=rediacc-gen-docs-region
+/.ci/policy/README.md merge=rediacc-gen-docs-region
+/docs/ci-overhaul/07-port-brief.md merge=rediacc-gen-docs-region
+/packages/www/src/content/docs/en/ai-agents-mcp-tools.md merge=rediacc-gen-docs-region
 /packages/www/src/i18n/translations/.translation-hashes.json merge=rediacc-generated
 /packages/cli/src/i18n/locales/.translation-hashes.json merge=rediacc-generated
 /.ci/config/plan-boxes.json merge=rediacc-generated
