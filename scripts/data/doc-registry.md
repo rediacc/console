@@ -1540,8 +1540,8 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `.ci/config/actions-vars.json` | .ci/config | code: `.ci/rediacc_ci/quality/actions_vars.py` | no -- hardcoded in `.ci/rediacc_ci/quality/actions_vars.py` |
 | `.ci/config/agent-session-archival.json` | .ci/config | code: `.ci/rediacc_ci/quality/agent_session_archival.py` | no -- hardcoded in `.ci/rediacc_ci/quality/agent_session_archival.py` |
 | `.ci/config/ai-gateway.json` | .ci/config | code: `.ci/rediacc_ci/ops/cf_ai_gateway.py` | no -- hardcoded in `.ci/rediacc_ci/ops/cf_ai_gateway.py` |
-| `.ci/config/bench-access-pinned.json` | .ci/config | code: `.ci/rediacc_ci/ops/bench_access.py` | no -- hardcoded in `.ci/rediacc_ci/ops/bench_access.py` |
-| `.ci/config/bench-production.json` | .ci/config | code: `.ci/rediacc_ci/ops/bench_production.py` | no -- hardcoded in `.ci/rediacc_ci/ops/bench_production.py` |
+| `.ci/config/bench-access-pinned.json` | .ci/config | code: `.ci/rediacc_ci/dev/land_migrations.py` | no -- hardcoded in `.ci/rediacc_ci/dev/land_migrations.py` |
+| `.ci/config/bench-production.json` | .ci/config | code: `.ci/rediacc_ci/dev/land_migrations.py` | no -- hardcoded in `.ci/rediacc_ci/dev/land_migrations.py` |
 | `.ci/config/bulk-transform-proof-baseline.json` | .ci/config | code: `.claude/hooks/stop/wl_classsweep.py` | no -- hardcoded in `.claude/hooks/stop/wl_classsweep.py` |
 | `.ci/config/bws-pr-path.json` | .ci/config | wiring: `.github/workflows/cd-stage.yml` | yes -- repoint in `.github/workflows/cd-stage.yml` |
 | `.ci/config/bws-secret-map.json` | .ci/config | wiring: `.github/actions/bws-secrets/action.yml` | yes -- repoint in `.github/actions/bws-secrets/action.yml` |

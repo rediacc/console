@@ -1,0 +1,273 @@
+"""Migration renumbering at landing (PLAN-landing-all D3, box MG1), in throwaway account-shaped repositories.
+
+Nothing here touches a real checkout: every repository is built under a tmp directory, with git hooks off.
+"""
+
+from __future__ import annotations
+
+import itertools
+import json
+import re
+import subprocess
+
+import pytest
+
+from rediacc_ci.dev import land_migrations as lm
+
+JOURNAL = "drizzle/meta/_journal.json"
+BASE_TAGS = (
+    "0187_config_modes",
+    "0188_identity_session",
+    "0190_identity_flows",
+    "0191_owner_transfer",
+)
+
+
+def sh(cwd, *args):
+    done = subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()
+
+
+def journal_text(tags, start_when=1783800000000):
+    entries = [
+        {"idx": i, "version": "6", "when": start_when + i, "tag": tag, "breakpoints": True}
+        for i, tag in enumerate(tags)
+    ]
+    return json.dumps({"version": "7", "dialect": "sqlite", "entries": entries}, indent=2) + "\n"
+
+
+def read_journal(root):
+    return json.loads((root / JOURNAL).read_text())
+
+
+@pytest.fixture
+def repo(tmp_path):
+    root = tmp_path / "account"
+    (root / "drizzle" / "meta").mkdir(parents=True)
+    (root / "tests" / "integration").mkdir(parents=True)
+    (root / "scripts").mkdir()
+    hooks = tmp_path / "nohooks"
+    hooks.mkdir()
+    sh(root, "init", "-q", "-b", "live")
+    sh(root, "config", "user.email", "t@example.invalid")
+    sh(root, "config", "user.name", "t")
+    sh(root, "config", "core.hooksPath", str(hooks))
+    for tag in BASE_TAGS:
+        (root / "drizzle" / ("%s.sql" % tag)).write_text("-- %s\n" % tag)
+    (root / JOURNAL).write_text(journal_text(BASE_TAGS))
+    (root / "scripts" / "keep.sh").write_text("echo keep\n")
+    sh(root, "add", "--", ".")
+    sh(root, "commit", "-q", "-m", "base")
+    return root
+
+
+def lease_commit(root, slug, number="0189", when=1783800000010, extra=None, message=None):
+    """A lease commit adding `<number>_<slug>.sql` with its journal entry, a migration test and a script
+    naming the tag, cut from live and left on a side branch; returns its sha. HEAD returns to live."""
+    tag = "%s_%s" % (number, slug)
+    branch = "lease-%s" % slug
+    sh(root, "switch", "-q", "-c", branch, "live")
+    (root / "drizzle" / ("%s.sql" % tag)).write_text("-- %s\n" % tag)
+    journal = read_journal(root)
+    journal["entries"].append(
+        {
+            "idx": len(journal["entries"]),
+            "version": "6",
+            "when": when,
+            "tag": tag,
+            "breakpoints": True,
+        }
+    )
+    (root / JOURNAL).write_text(json.dumps(journal, indent=2) + "\n")
+    (root / "tests" / "integration").mkdir(parents=True, exist_ok=True)
+    test_name = "tests/integration/migration-%s-%s.test.ts" % (number, slug.replace("_", "-"))
+    (root / test_name).write_text("const MIGRATION = '%s.sql';\n" % tag)
+    script = "scripts/apply-%s.sh" % slug
+    (root / script).write_text("wrangler d1 execute --file drizzle/%s.sql\n" % tag)
+    paths = ["drizzle/%s.sql" % tag, JOURNAL, test_name, script]
+    for name, text in (extra or {}).items():
+        (root / name).write_text(text)
+        paths.append(name)
+    body = message or "feat(account): add %s\n\nPR-TASK: 79b7e92e\nPlan-Box: none -- fixture" % tag
+    sh(root, "add", "--", *paths)
+    sh(root, "commit", "-q", "-m", body, "--", *paths)
+    sha = sh(root, "rev-parse", "HEAD")
+    sh(root, "switch", "-q", "live")
+    return sha
+
+
+def sql_tags(root):
+    return sorted(p.stem for p in (root / "drizzle").glob("*.sql"))
+
+
+def assert_oracle(root):
+    entries = read_journal(root)["entries"]
+    assert [e["idx"] for e in entries] == list(range(len(entries)))
+    assert all(b["when"] > a["when"] for a, b in itertools.pairwise(entries))
+    assert sorted(e["tag"] for e in entries) == sql_tags(root)
+
+
+def write_record(records, name, checkout):
+    records.mkdir(exist_ok=True)
+    body = {
+        "submodules": {
+            "private/account": {"pointer": checkout, "checkout": checkout, "modified": False}
+        }
+    }
+    (records / name).write_text(json.dumps(body))
+
+
+def test_two_leases_both_adding_0189_land_as_0189_and_the_next_free_number(repo, tmp_path):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta", when=1783800000005)
+    records = tmp_path / "records"
+
+    landed_first = lm.land_pick(repo, first, records_dir=records)
+    assert landed_first.renames == []
+    assert "0189_alpha" in sql_tags(repo)
+    assert (repo / "tests/integration/migration-0189-alpha.test.ts").is_file()
+
+    landed_second = lm.land_pick(repo, second, records_dir=records)
+    assert landed_second.renames == [("0189_beta", "0192_beta")]
+    assert sql_tags(repo) == sorted([*BASE_TAGS, "0189_alpha", "0192_beta"])
+    assert not (repo / "drizzle/0189_beta.sql").exists()
+    assert_oracle(repo)
+    entries = read_journal(repo)["entries"]
+    assert [e["tag"] for e in entries][-2:] == ["0189_alpha", "0192_beta"]
+    assert entries[-1]["when"] > entries[-2]["when"]
+
+    renamed_test = repo / "tests/integration/migration-0192-beta.test.ts"
+    assert renamed_test.is_file()
+    assert not (repo / "tests/integration/migration-0189-beta.test.ts").exists()
+    assert "0192_beta.sql" in renamed_test.read_text()
+    assert "0189_beta" not in renamed_test.read_text()
+    script = (repo / "scripts/apply-beta.sh").read_text()
+    assert "drizzle/0192_beta.sql" in script
+    assert "0189_beta" not in script
+
+    assert sh(repo, "status", "--porcelain") == ""
+    message = sh(repo, "log", "-1", "--format=%B")
+    assert message.startswith("feat(account): add 0189_beta")
+    assert "Migration-Renumbered: 0189_beta -> 0192_beta" in message
+    assert message.rstrip().endswith("(cherry picked from commit %s)" % second)
+    assert sh(repo, "rev-parse", "HEAD") == landed_second.sha
+
+
+def test_a_free_number_is_untouched(repo, tmp_path):
+    sha = lease_commit(repo, "alpha")
+    landed = lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    assert landed.renames == []
+    assert landed.bench_unapplied == []
+    assert read_journal(repo)["entries"][-1]["tag"] == "0189_alpha"
+    assert "Migration-Renumbered" not in sh(repo, "log", "-1", "--format=%B")
+    assert_oracle(repo)
+
+
+def test_control_without_renumbering_the_duplicate_number_stops(repo, tmp_path):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta")
+    lm.land_pick(repo, first, records_dir=tmp_path / "records")
+    with pytest.raises(lm.MigrationStopError, match="0189"):
+        lm.land_pick(repo, second, records_dir=tmp_path / "records", renumber=False)
+
+
+def test_the_oracle_refuses_tags_not_matching_files_before_any_pick(repo, tmp_path):
+    (repo / "drizzle/0191_owner_transfer.sql").unlink()
+    sh(repo, "commit", "-q", "-m", "drop a file", "--", "drizzle/0191_owner_transfer.sql")
+    sha = lease_commit(repo, "alpha")
+    head = sh(repo, "rev-parse", "HEAD")
+    with pytest.raises(lm.MigrationStopError, match="0191_owner_transfer"):
+        lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert sh(repo, "status", "--porcelain") == ""
+
+
+def test_a_tag_in_a_bench_record_checkout_stops(repo, tmp_path):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta")
+    records = tmp_path / "records"
+    lm.land_pick(repo, first, records_dir=records)
+    write_record(records, "bench-eu.json", second)
+    head = sh(repo, "rev-parse", "HEAD")
+    with pytest.raises(lm.MigrationStopError, match=r"0189_beta.*bench-eu\.json"):
+        lm.land_pick(repo, second, records_dir=records)
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert sh(repo, "status", "--porcelain") == ""
+
+
+def test_a_bench_record_without_the_tag_lets_the_renumber_go_on(repo, tmp_path):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta")
+    records = tmp_path / "records"
+    write_record(records, "bench-eu.json", sh(repo, "rev-parse", "live"))
+    lm.land_pick(repo, first, records_dir=records)
+    landed = lm.land_pick(repo, second, records_dir=records)
+    assert landed.renames == [("0189_beta", "0192_beta")]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "{not json",
+        json.dumps({"submodules": {}}),
+        json.dumps({"submodules": {"private/account": {"checkout": "f" * 40}}}),
+    ],
+    ids=["unparsable", "no-account-checkout", "unknown-commit"],
+)
+def test_an_unreadable_record_stops(repo, tmp_path, body):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta")
+    records = tmp_path / "records"
+    lm.land_pick(repo, first, records_dir=records)
+    records.mkdir(exist_ok=True)
+    (records / "bench-us.json").write_text(body)
+    with pytest.raises(lm.MigrationStopError, match=re.escape("bench-us.json")):
+        lm.land_pick(repo, second, records_dir=records)
+
+
+def test_bench_unapplied_goes_on_and_is_recorded(repo, tmp_path):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta")
+    records = tmp_path / "records"
+    lm.land_pick(repo, first, records_dir=records)
+    write_record(records, "bench-eu.json", second)
+    landed = lm.land_pick(repo, second, records_dir=records, bench_unapplied=["0189_beta"])
+    assert landed.renames == [("0189_beta", "0192_beta")]
+    assert landed.bench_unapplied == ["0189_beta"]
+    assert "Bench-Unapplied: 0189_beta" in sh(repo, "log", "-1", "--format=%B")
+    assert_oracle(repo)
+
+
+def test_a_conflict_outside_the_journal_stops_with_the_pick_in_progress(repo, tmp_path):
+    sha = lease_commit(repo, "alpha", extra={"scripts/keep.sh": "echo lease\n"})
+    (repo / "scripts/keep.sh").write_text("echo live\n")
+    sh(repo, "commit", "-q", "-m", "live edit", "--", "scripts/keep.sh")
+    with pytest.raises(lm.MigrationStopError, match=re.escape("scripts/keep.sh")):
+        lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+    assert "scripts/keep.sh" in sh(repo, "diff", "--name-only", "--diff-filter=U")
+
+
+def test_a_dirty_index_is_refused(repo, tmp_path):
+    sha = lease_commit(repo, "alpha")
+    (repo / "scripts/keep.sh").write_text("dirty\n")
+    sh(repo, "add", "--", "scripts/keep.sh")
+    with pytest.raises(lm.MigrationStopError, match="clean"):
+        lm.land_pick(repo, sha, records_dir=tmp_path / "records")
+
+
+def test_the_cli_reports_and_exits(repo, tmp_path, capsys):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta")
+    records = tmp_path / "records"
+    assert lm.main(["--repo", str(repo), "--records", str(records), first]) == 0
+    write_record(records, "bench-eu.json", second)
+    assert lm.main(["--repo", str(repo), "--records", str(records), second]) == 1
+    assert "stop:" in capsys.readouterr().err
+    rc = lm.main(
+        ["--repo", str(repo), "--records", str(records), "--bench-unapplied", "0189_beta", second]
+    )
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "renumbered 0189_beta -> 0192_beta" in out
+    assert "bench-unapplied 0189_beta" in out
