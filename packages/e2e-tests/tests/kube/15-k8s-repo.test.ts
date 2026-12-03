@@ -1070,12 +1070,11 @@ spec:
     test('R9. pulls route through the zot mirror (containerd wired + zot serves the image)', async () => {
       // Placed LAST: an auxiliary cache-integration assert must not mask the primary coverage above (.serial skips everything after a failure — learned when this assert hid the whole CSI battery for six runs).
       //
-      // Two prior evidence channels turned out invalid and are documented so nobody resurrects them: - the blob store: zot v2's on-demand sync SERVES manifest-list images while failing to COMMIT them ("invalid manifest content",
-      //     observed live for k3s's own images — ledgered as #96);
-      // - the zot journal: renet configures zot at log level "warn" (pkg/kube/registry/zot.go), so a SUCCESSFUL serve logs nothing — only failing syncs appear. Absence of evidence there is not evidence of a bypass. What CAN be asserted deterministically: (1) k3s ingested the wiring — its generated containerd config names the mirror endpoint. NOTE the relocated data-dir: this
-      // cluster's k3s lives INSIDE the control datastore (the image IS the cluster), so the agent tree is under the mount, not
-      //       /var/lib/rancher;
-      // (2) the wired runtime still runs workloads (pod smoke below) — upstream fallback keeps the fleet usable even when the cache itself is broken.
+      // The zot journal cannot prove a serve: renet configures zot at log level "warn" (pkg/kube/registry/zot.go), so a SUCCESSFUL serve logs nothing and only failing syncs appear. The assertions are therefore on observable behavior:
+      // (1) k3s ingested the wiring: its generated containerd config names the mirror endpoint. NOTE the relocated data-dir: this cluster's k3s lives INSIDE the control datastore (the image IS the cluster), so the agent tree is under the mount, not /var/lib/rancher;
+      // (2) zot serves a manifest-list image within a bound, and lists it in the catalog;
+      // (3) the repeat GET is served from the cache: fast, with no new warn or error line in the zot journal;
+      // (4) after the pod smoke below, the blob store holds the committed index for the image.
       const containerdCfg = await w1.executeViaBridge(
         `sudo grep -rl '127.0.0.1:5000' ${CTRL_MOUNT}/.rediacc/k3s/data/agent/etc/containerd/ 2>/dev/null | head -5; true`
       );
@@ -1083,16 +1082,38 @@ spec:
         containerdCfg.stdout.trim(),
         'k3s generated no containerd config referencing the mirror — registries.yaml was not ingested'
       ).not.toBe('');
-      // #96 tripwire (LOUD, not blocking until #96 lands): zot's serve path is broken on this fleet — observed live, an on-demand manifest GET can HANG indefinitely (one unbounded curl ate the whole 360s test timeout) while containerd's pulls succeed via upstream fallback. Bounded + logged; flip serve and catalog to hard asserts with #96.
-      const serve = await w1.executeViaBridge(
-        `curl -s --max-time 60 -o /dev/null -w '%{http_code}' -H 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json' http://127.0.0.1:5000/v2/library/busybox/manifests/1.36; true`
-      );
+      const manifestGet = `curl -s --max-time 60 -o /dev/null -w '%{http_code} %{time_total}' -H 'Accept: application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json' http://127.0.0.1:5000/v2/library/busybox/manifests/1.36; true`;
+      const serve = await w1.executeViaBridge(manifestGet);
+      expect(
+        serve.stdout.trim().split(' ')[0],
+        `zot manifest GET for library/busybox:1.36 did not return 200 within 60s (got '${serve.stdout.trim() || 'HANG/timeout'}')`
+      ).toBe('200');
       const catalog = await w1.executeViaBridge(
         `curl -s --max-time 15 http://127.0.0.1:5000/v2/_catalog; true`
       );
-      console.warn(
-        `R9 #96 tripwire — serve HTTP ${serve.stdout.trim() || 'HANG/timeout'}, catalog ${catalog.stdout.trim().slice(0, 200) || 'EMPTY'}`
+      expect(
+        catalog.stdout,
+        `zot catalog does not list library/busybox: ${catalog.stdout.trim().slice(0, 200) || 'EMPTY'}`
+      ).toContain('library/busybox');
+      const journalBefore = await w1.executeViaBridge(
+        `sudo journalctl -u rediacc-zot --no-pager -q | wc -l`
       );
+      const repeat = await w1.executeViaBridge(manifestGet);
+      expect(
+        repeat.stdout.trim().split(' ')[0],
+        `repeat manifest GET did not return 200 (got '${repeat.stdout.trim() || 'HANG/timeout'}')`
+      ).toBe('200');
+      expect(
+        Number.parseFloat(repeat.stdout.trim().split(' ')[1] ?? ''),
+        'repeat manifest GET took 5s or more: it was not served from the cache'
+      ).toBeLessThan(5);
+      const journalAfter = await w1.executeViaBridge(
+        `sudo journalctl -u rediacc-zot --no-pager -q | wc -l`
+      );
+      expect(
+        journalAfter.stdout.trim(),
+        'the repeat GET added zot journal lines: it triggered an upstream sync instead of a cache hit'
+      ).toBe(journalBefore.stdout.trim());
       // Smoke: a pod pulling through the wired runtime still comes Ready.
       const probe = `{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":65534,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"zotprobe","image":"busybox:1.36","imagePullPolicy":"Always","command":["sleep","30"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}`;
       const run = await kubectl(
@@ -1106,6 +1127,14 @@ spec:
         `-n ${NS} delete pod zotprobe --ignore-not-found --grace-period=1 --timeout=60s`
       );
       expect(ready.code, `zotprobe never Ready: ${ready.stderr.slice(-200)}`).toBe(0);
+      // The blob store holds the committed index: the cache commits manifest lists, it does not only proxy them.
+      const committed = await w1.executeViaBridge(
+        `sudo cat /var/lib/rediacc/zot/library/busybox/index.json 2>/dev/null; true`
+      );
+      expect(
+        committed.stdout,
+        'zot blob store has no committed index for library/busybox:1.36'
+      ).toContain('1.36');
     });
 
     test('10. teardown: repository down (no leak) + cluster + datastores + dummy interface removed', async () => {
