@@ -217,7 +217,7 @@ def test_merge_arm_fails_closed_on_an_unreadable_head_branch(tmp_path):
 
 GH_STUB = """#!/bin/sh
 case "$1 $2" in
-  "pr view") printf '%s\\n' '{"number":7,"headRefName":"0930-1","headRefOid":"@HEAD@","statusCheckRollup":[{"name":"CI Complete","conclusion":"SUCCESS"}],"body":"Operational-Reason: the plan gate is a separate suite"}' ;;
+  "pr view") printf '%s\\n' '{"number":7,"headRefName":"0930-1","headRefOid":"@HEAD@","statusCheckRollup":[{"name":"CI Complete","conclusion":"SUCCESS"},{"name":"Smoke Test Preview","conclusion":"SUCCESS"}],"body":"Operational-Reason: the plan gate is a separate suite"}' ;;
   "api graphql") echo 0 ;;
   "auth token") echo token ;;
   *) exit 1 ;;
