@@ -191,6 +191,7 @@ import {
   selectSelftest,
 } from './select';
 import { legIds, parseShardManifest, shardManifestPath } from './shard-manifest';
+import { leaseBase as recordedLeaseBase } from './verify-changed';
 import { predictMakespan, reclaimLoopSelftest, schedulerSelftest, virtualClock } from './sim';
 import { cacheDirFor } from './typecheck-cache-dir';
 import { unitsFrom } from './unit-enumerators';
@@ -2924,8 +2925,26 @@ async function selftest(): Promise<number> {
     };
     require_(
       leaseAnchor('/m', fake) === 'BASE',
-      'a lease anchors on merge-base(HEAD, live branch tip)'
+      'a lease with no record anchors on merge-base(HEAD, live branch tip)'
     );
+    require_(
+      leaseAnchor('/m', fake, () => 'CUT') === 'CUT',
+      'a lease with a record anchors on the base it was cut at, not on the merge-base with a main checkout that may have moved to another line'
+    );
+    {
+      let threw = false;
+      try {
+        leaseAnchor('/m', fake, () => {
+          throw new Error('corrupt record');
+        });
+      } catch {
+        threw = true;
+      }
+      require_(
+        threw,
+        'CONTROL: a corrupt lease record stops the anchor instead of falling back to the merge-base'
+      );
+    }
     {
       // The lease branch of narrowPlan's receipt choice never reads the copied main receipt (review be935e63.2).
       let reads = 0;
@@ -7150,12 +7169,15 @@ function narrowChangeSet(
 }
 
 /**
- * THE LEASE ANCHOR for `--narrow`: the merge-base of the lease's HEAD with the branch the main checkout holds. That is the commit the lease was cut from until the lease merges main in; from then on it is main's tip at that merge. Undefined when git cannot answer, and the receipt reading then applies. `git` is a parameter so the selftest can plant answers.
+ * THE LEASE ANCHOR for `--narrow`: the base the lease's own record names (the commit it was cut at, verify-changed.ts `leaseBase`), else, with no record, the merge-base of the lease's HEAD with the branch the main checkout holds. The record comes first because the merge-base reads an old ancestor once the main checkout is reset or rebased onto another line, and every file that line changed since then would read as the lease's own change (the defect e609e670a8 fixed in verify-changed). Undefined when git cannot answer, and the receipt reading then applies. `git` and `recorded` are parameters so the selftest can plant answers; a corrupt record throws from `recorded` rather than falling back.
  */
 function leaseAnchor(
   main: string,
-  git: (args: readonly string[]) => string | undefined
+  git: (args: readonly string[]) => string | undefined,
+  recorded: () => string = () => ''
 ): string | undefined {
+  const fromRecord = recorded();
+  if (fromRecord !== '') return fromRecord;
   const branch = git(['-C', main, 'symbolic-ref', '--short', 'HEAD']);
   const tip = branch
     ? git(['-C', main, 'rev-parse', branch])
@@ -7313,7 +7335,12 @@ function narrowPlan(
   carried: readonly CarriedEntry[]
 ): { ids?: Set<string>; lines: string[]; error?: string } {
   const leaseMain = leaseMainOf(REPO_ROOT);
-  const leaseBase = leaseMain === undefined ? undefined : leaseAnchor(leaseMain, gitTry);
+  const leaseBase =
+    leaseMain === undefined
+      ? undefined
+      : leaseAnchor(leaseMain, gitTry, () =>
+          recordedLeaseBase(path.join(leaseMain, '.git'), REPO_ROOT)
+        );
   const dest = receiptPathFor(opts);
   const receipt = narrowReceipt(leaseBase, () => fs.readFileSync(dest, 'utf8'));
   if (receipt === undefined)

@@ -22,10 +22,10 @@ Body-Sig: b2344d422091d224
 Anchor: in-diff
 Claim: Whenever a stored call has any output, the replay says 'partial output, truncated', even when the kept output is the whole view (e.g. a small result such as 'container-xyz https://a.example'), so the model is told output is cut off and may rerun commands for rest that does not exist; the test at ai-chat-history-output.test.ts pins this wording on a short, complete output.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 68f5f20a72a1a194c13cd07c6909e2d5f2f6b991 | d778be9d 2026-12-03T05:51:22Z
 
 ### a7bdf7d4.2 [low] packages/cli/src/services/serve/__tests__/ai-chat-history-output.test.ts:176
 Anchor: in-diff
 Claim: The final assertion checks only for the literal 'result_query handle <id>', a string the new replay no longer emits, so it would still pass if a dead handle were offered in another form; it does not prove the handle is withheld.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 68f5f20a72a1a194c13cd07c6909e2d5f2f6b991 | d778be9d 2026-12-03T05:51:23Z
