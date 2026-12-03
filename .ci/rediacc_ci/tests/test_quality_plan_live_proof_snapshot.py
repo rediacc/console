@@ -1,6 +1,6 @@
 """`check:ci-plan-live-proof` LP5 snapshot rule (agent/plans/PLAN-proof-tree.md D5, box PT8).
 
-A row proves a box when its head is an ancestor of the ticking commit and contains every branch commit carrying a `Plan-Box: <plan>#<sig8>` trailer for that box. A surface digest that moved between the row's head and the tick is the advisory `STALE-BY <n>`, never a finding. A box with no trailer commit keeps the digest rule.
+A row proves a box when its head is an ancestor of the ticking commit and contains every branch commit carrying a `Plan-Box: <plan>#<sig8>` trailer for that box, or, for a box with no trailer commit of its own (an LP box proves its plan's code, lead ruling on PT8), every commit carrying `Plan-Box: <same plan>#<any sig>`. A surface digest that moved between the row's head and the tick is the advisory `STALE-BY <n>`, never a finding. A plan with no trailer commit keeps the digest rule.
 
 The cases run over a real fixture repository: the trailers are read by the gate's own `trailer_commits` (through `wl_planbox.parse_plan_box`), the drift is counted by `surface_commits`, the digest is `surfaces.inputs` at each tree and ancestry is `git merge-base --is-ancestor`, wired through `judge_row` exactly as `_transition_oracles` wires them. THE CONTROL: the same admitted row judged with no trailer commit (the digest-equality rule alone) is refused, so the admission is the snapshot rule's doing.
 """
@@ -47,13 +47,19 @@ def _git(root: pathlib.Path, *args: str) -> str:
     ).stdout.strip()
 
 
-def _commit(root: pathlib.Path, files: dict[str, str], subject: str, box: str | None) -> str:
+def _commit(
+    root: pathlib.Path,
+    files: dict[str, str],
+    subject: str,
+    box: str | None,
+    plan: str = "PLAN-fx.md",
+) -> str:
     for rel, text in files.items():
         _write(root, rel, text)
     _git(root, "add", "-A")
     msg = subject + "\n\nbody\n"
     msg += (
-        "\nPlan-Box: PLAN-fx.md#%s clauses=all\n" % box if box else "\nPlan-Box: none -- fixture\n"
+        "\nPlan-Box: %s#%s clauses=all\n" % (plan, box) if box else "\nPlan-Box: none -- fixture\n"
     )
     _git(root, "commit", "-q", "--allow-empty", "-m", msg)
     return _git(root, "rev-parse", "HEAD")
@@ -67,11 +73,11 @@ class Repo:
     def inputs(self, commit: str) -> str | None:
         return S.inputs(self.root, _git(self.root, "rev-parse", commit + "^{tree}"), NAMES)
 
-    def row(self, head: str) -> dict[str, Any]:
+    def row(self, head: str, box: str = SIG) -> dict[str, Any]:
         return {
             "id": "lp-fixture",
             "plan": PLAN,
-            "box": SIG,
+            "box": box,
             "head": head,
             "surfaces": NAMES,
             "inputs": self.inputs(head),
@@ -88,9 +94,9 @@ def repo(tmp_path: pathlib.Path) -> Repo:
 
 
 def judge(
-    gate: Any, repo: Repo, row: dict[str, Any], tick: str, *, snapshot: bool = True
+    gate: Any, repo: Repo, row: dict[str, Any], tick: str, *, level: str = "plan"
 ) -> tuple[list[str], list[str]]:
-    """(problems, advisories) of one row judged at `tick`, the oracles wired as `_transition_oracles` wires them. `snapshot` False is the control: no trailer commit is ever found, so the digest rule alone judges."""
+    """(problems, advisories) of one row judged at `tick`, the oracles wired as `_transition_oracles` wires them (`served_commits`). Two controls: `level` "box" reads the box's own trailer commits only (the rule before the lead's plan-level ruling), and "none" finds no trailer commit, so the digest rule alone judges."""
     trailers = gate.trailer_commits(repo.root, repo.base)
     assert trailers is not None
 
@@ -98,10 +104,12 @@ def judge(
         return bool(a) and gate._git(repo.root, "merge-base", "--is-ancestor", a, b) is not None
 
     def box_commits(r: dict[str, Any], commit: str) -> list[str]:
-        if not snapshot:
+        plan, box = str(r["plan"]).rsplit("/", 1)[-1], str(r["box"])
+        if level == "none":
             return []
-        key = (str(r["plan"]).rsplit("/", 1)[-1], str(r["box"]))
-        return [c for c in trailers.get(key, []) if ancestor(c, commit)]
+        if level == "box":
+            return [c for c in trailers.get((plan, box), []) if ancestor(c, commit)]
+        return gate.served_commits(trailers, plan, box, commit, ancestor)
 
     notes: list[str] = []
     problems = gate.judge_row(
@@ -152,7 +160,7 @@ def test_control_the_digest_rule_alone_refuses_the_admitted_row(gate: Any, repo:
     head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
     _commit(repo.root, {CLI: "b\n"}, "later surface code", None)
     tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
-    problems, notes = judge(gate, repo, repo.row(head), tick, snapshot=False)
+    problems, notes = judge(gate, repo, repo.row(head), tick, level="none")
     assert any("inputs digest at the ticking commit" in p for p in problems), problems
     assert notes == []
 
@@ -165,7 +173,7 @@ def test_a_row_missing_one_of_the_box_commits_is_refused(gate: Any, repo: Repo) 
     problems, _notes = judge(gate, repo, repo.row(head), tick)
     assert len(problems) == 1, problems
     assert late[:12] in problems[0]
-    assert "Plan-Box: PLAN-fx.md#%s" % SIG in problems[0]
+    assert "PLAN-fx.md#%s" % SIG in problems[0]
 
 
 def test_a_box_commit_after_the_tick_is_not_owed_by_that_tick(gate: Any, repo: Repo) -> None:
@@ -178,8 +186,8 @@ def test_a_box_commit_after_the_tick_is_not_owed_by_that_tick(gate: Any, repo: R
     assert notes == [], "no surface code moved between the head and the tick"
 
 
-def test_a_box_with_no_trailer_commit_keeps_the_digest_rule(gate: Any, repo: Repo) -> None:
-    head = _commit(repo.root, {CLI: "a\n"}, "code for another box", OTHER_SIG)
+def test_a_plan_with_no_trailer_commit_keeps_the_digest_rule(gate: Any, repo: Repo) -> None:
+    head = _commit(repo.root, {CLI: "a\n"}, "another plan's code", OTHER_SIG, "PLAN-other.md")
     _commit(repo.root, {CLI: "b\n"}, "later surface code", None)
     tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
     problems, notes = judge(gate, repo, repo.row(head), tick)
@@ -214,3 +222,69 @@ def test_surface_commits_counts_only_commits_touching_the_rows_surfaces(
     new = _commit(repo.root, {CLI: "b\n", "README.md": "b\n"}, "surface and docs", None)
     assert gate.surface_commits(repo.root, old, new, NAMES) == 2
     assert gate.surface_commits(repo.root, old, new, ["no-such-surface"]) is None
+
+
+# ------------------------------------------------------------------ plan-level trailers (lead ruling on PT8)
+
+LP_SIG = "1ab0cafe"
+
+
+def test_served_commits_prefers_the_box_then_its_plan_and_never_another_plan(
+    gate: Any, repo: Repo
+) -> None:
+    own = _commit(repo.root, {CLI: "a\n"}, "the box's own code", SIG)
+    sibling = _commit(repo.root, {CLI: "b\n"}, "a sibling box of the plan", OTHER_SIG)
+    _commit(repo.root, {CLI: "c\n"}, "another plan", SIG, "PLAN-other.md")
+    tick = _commit(repo.root, {"README.md": "t\n"}, "tick", None)
+    trailers = gate.trailer_commits(repo.root, repo.base)
+
+    def ancestor(a: str, b: str) -> bool:
+        return gate._git(repo.root, "merge-base", "--is-ancestor", a, b) is not None
+
+    assert gate.served_commits(trailers, "PLAN-fx.md", SIG, tick, ancestor) == [own]
+    assert gate.served_commits(trailers, "PLAN-fx.md", LP_SIG, tick, ancestor) == [own, sibling]
+    assert gate.served_commits(trailers, "PLAN-none.md", LP_SIG, tick, ancestor) == []
+
+
+def test_an_lp_box_is_admitted_by_its_plans_trailer_commits_with_stale_by(
+    gate: Any, repo: Repo
+) -> None:
+    _commit(repo.root, {CLI: "a\n"}, "plan code, box one", SIG)
+    _commit(repo.root, {CLI: "b\n"}, "plan code, box two", OTHER_SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    _commit(repo.root, {CLI: "c\n"}, "surface code of another plan", SIG, "PLAN-other.md")
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
+    row = repo.row(head, LP_SIG)
+    assert repo.inputs(tick) != row["inputs"], "the fixture must move the digest"
+    problems, notes = judge(gate, repo, row, tick)
+    assert problems == []
+    assert len(notes) == 1
+    assert notes[0].startswith("STALE-BY 1 "), notes
+    assert "PLAN-fx.md#%s" % LP_SIG in notes[0]
+    assert "2 Plan-Box commit(s)" in notes[0]
+
+
+def test_control_box_level_only_judges_no_lp_box_and_the_digest_refuses(
+    gate: Any, repo: Repo
+) -> None:
+    _commit(repo.root, {CLI: "a\n"}, "plan code, box one", SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    _commit(repo.root, {CLI: "c\n"}, "later surface code", None)
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
+    problems, notes = judge(gate, repo, repo.row(head, LP_SIG), tick, level="box")
+    assert any("inputs digest at the ticking commit" in p for p in problems), problems
+    assert notes == []
+    problems, notes = judge(gate, repo, repo.row(head, LP_SIG), tick)
+    assert problems == [], "the plan-level rule admits the same row"
+    assert len(notes) == 1
+
+
+def test_an_lp_box_row_missing_one_plan_commit_is_refused(gate: Any, repo: Repo) -> None:
+    _commit(repo.root, {CLI: "a\n"}, "plan code, box one", SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    late = _commit(repo.root, {CLI: "b\n"}, "plan code landed after the snapshot", OTHER_SIG)
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
+    problems, _notes = judge(gate, repo, repo.row(head, LP_SIG), tick)
+    assert len(problems) == 1, problems
+    assert late[:12] in problems[0]
+    assert "PLAN-fx.md#%s" % LP_SIG in problems[0]

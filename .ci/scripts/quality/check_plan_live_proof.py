@@ -43,7 +43,11 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         reads them), the row's head must contain every one of them instead, and
         a digest that moved prints the advisory `STALE-BY <n>` (n the commits
         between the row's head and the tick that touch the row's surfaces) and
-        is not a finding. A box with no trailer commit keeps the digest rule.
+        is not a finding. An LP box proves its plan's code (lead ruling on
+        PT8), so a box with no trailer commit of its own is judged against
+        every commit carrying `Plan-Box: <same plan>#<any sig>` up to the tick
+        (`served_commits`); a plan with no trailer commit at all keeps the
+        digest rule.
     LP6 a required plan reached a finished Status or `_done/` on this branch, after
         `baseline_at`, without a valid receipt per declared target, unless its
         `Ruling:` line resolves and names the live-proof waiver. An LP box already
@@ -605,7 +609,7 @@ def judge_row(
 ) -> list[str]:
     """LP5's reasons one matching row is invalid, judged against the commit that ticked its box.
 
-    `box_commits(row, commit)` are the branch commits up to `commit` whose trailer block names the row's box (`trailer_commits`). With at least one, the snapshot rule judges: the row's head must contain each of them, and a moved digest is `advise`d as `STALE-BY <n>` (`stale_by` counting the surface commits between the head and the tick), never a problem. With none, the digest at the tick must equal the row's.
+    `box_commits(row, commit)` are the branch commits up to `commit` whose trailer block names the row's box, or its plan when the box has none of its own (`served_commits`). With at least one, the snapshot rule judges: the row's head must contain each of them, and a moved digest is `advise`d as `STALE-BY <n>` (`stale_by` counting the surface commits between the head and the tick), never a problem. With none, the digest at the tick must equal the row's.
     """
     problems = list(validate(row))
     head = str(row.get("head") or "")
@@ -619,9 +623,9 @@ def judge_row(
     served = list(box_commits(row, commit))
     box = "%s#%s" % (str(row.get("plan") or "").rsplit("/", 1)[-1], row.get("box"))
     problems.extend(
-        "head %s does not contain %s, a commit carrying `Plan-Box: %s`: the proof predates "
-        "part of the box's code; record it again from a snapshot that contains it"
-        % (head[:12], c[:12], box)
+        "head %s does not contain %s, a `Plan-Box:` commit of %s the proof of box %s must "
+        "cover: the proof predates part of the code; record it again from a snapshot that "
+        "contains it" % (head[:12], c[:12], box.split("#", 1)[0], box)
         for c in served
         if not ancestor_fn(c, mapped)
     )
@@ -921,6 +925,29 @@ def trailer_commits(root: pathlib.Path, base: str) -> dict[tuple[str, str], list
     return out
 
 
+def served_commits(
+    trailers: dict[tuple[str, str], list[str]],
+    plan: str,
+    sig: str,
+    commit: str,
+    ancestor_fn: Callable[[str, str], bool],
+) -> list[str]:
+    """The commits up to `commit` a row for `plan`'s box `sig` must contain under the snapshot rule (lead ruling on PT8): the box's own `Plan-Box: <plan>#<sig>` commits when it has any; else, since an LP box proves its plan's code, every commit carrying `Plan-Box: <plan>#<any sig>`; [] when the plan has none, which leaves the digest rule judging."""
+    own = [c for c in trailers.get((plan, sig), []) if ancestor_fn(c, commit)]
+    if own:
+        return own
+    seen: set[str] = set()
+    out: list[str] = []
+    for (p, _s), shas in trailers.items():
+        if p != plan:
+            continue
+        for c in shas:
+            if c not in seen and ancestor_fn(c, commit):
+                seen.add(c)
+                out.append(c)
+    return out
+
+
 def surface_commits(root: pathlib.Path, old: str, new: str, names: list[str]) -> int | None:
     """How many commits in `old..new` touch a path the inputs digest of `names` covers (a console path by `surfaces.selection`, or a selected submodule's gitlink): the `STALE-BY` count. None for an unknown surface or an unreadable range."""
     if not all(n in S.MAP.surfaces for n in names):
@@ -1169,8 +1196,13 @@ def _transition_oracles(
         # An unreadable range reads as no trailer commit, which leaves the stricter digest rule judging, never a vacuous admission.
         if "t" not in memo:
             memo["t"] = trailer_commits(root, base) or {}
-        key = (str(row.get("plan") or "").rsplit("/", 1)[-1], str(row.get("box") or ""))
-        got = [c for c in memo["t"].get(key, []) if ancestor(c, commit)]
+        got = served_commits(
+            memo["t"],
+            str(row.get("plan") or "").rsplit("/", 1)[-1],
+            str(row.get("box") or ""),
+            commit,
+            ancestor,
+        )
         if got:
             ctx.snapshot_rows.add(str(row.get("id")))
         return got
@@ -1902,6 +1934,27 @@ class _Suite:
         got, notes = judged({box_c}, [box_c, late])
         c.check("snapshot: a head missing one box commit fires once", len(got), 1)
         c.truthy("snapshot: the refusal names the missing commit", late[:12] in "".join(got))
+        trailers = {("PLAN-a.md", "11111111"): [box_c], ("PLAN-a.md", "22222222"): [late]}
+        trailers[("PLAN-b.md", "33333333")] = ["7" * 40]
+
+        def reach(_a: str, _b: str) -> bool:
+            return True
+
+        c.check(
+            "served: a box with its own commits keeps the box-level set",
+            served_commits(trailers, "PLAN-a.md", "11111111", _C, reach),
+            [box_c],
+        )
+        c.check(
+            "served: an LP box with none of its own takes its plan's commits",
+            served_commits(trailers, "PLAN-a.md", "44444444", _C, reach),
+            [box_c, late],
+        )
+        c.check(
+            "served: a plan with no trailer commit gives none (digest rule)",
+            served_commits(trailers, "PLAN-c.md", "44444444", _C, reach),
+            [],
+        )
         got, notes = judged(set(), [])
         c.truthy("control: no trailer commit keeps the digest rule", got)
         c.check("control: the digest rule prints no STALE-BY", notes, [])
