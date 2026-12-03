@@ -75,7 +75,7 @@ const AUTH_LAYOUT_FILE = 'components/Layout.tsx';
 const SETTINGS_PAGE_FILE = 'components/settings/SettingsPage.tsx';
 const SETTINGS_TABS_FILE = 'components/settings/SettingsTabContent.tsx';
 const NAV_CONFIG = 'lib/nav-config.ts';
-const SETTINGS_TAB_ROUTE = '/account/settings/:tab';
+const SETTINGS_TAB_ROUTE = '/account/settings/:tab/:sub?';
 
 /** Shrink-only: the number of entries in the exemption file. Lower it as debt is paid; never raise it to absorb a page. */
 export const CEILING = 4;
@@ -511,7 +511,7 @@ export const router = createBrowserRouter([
       { path: 'dashboard', element: <Home /> },
       { path: 'bare', element: <Bare /> },
       { path: 'api-tokens', element: <SettingsRedirect /> },
-      { path: 'settings/:tab', element: <SettingsPage /> },
+      { path: 'settings/:tab/:sub?', element: <SettingsPage /> },
       { path: 'old', element: <Navigate to="/account/dashboard" replace /> },
     ],
   },
@@ -546,7 +546,7 @@ const FIX_TABLE: Record<string, PageDoc> = {
   '/account/dashboard': { doc: 'manage', summaryKey: 'dashboard' },
   '/account/bare': { doc: 'manage', anchor: 'bare', summaryKey: 'bare' },
   '/account/api-tokens': { doc: 'security', anchor: 'tokens', summaryKey: 'tokens' },
-  '/account/settings/:tab': { doc: 'manage', summaryKey: 'settings' },
+  '/account/settings/:tab/:sub?': { doc: 'manage', summaryKey: 'settings' },
   '/account/new': { doc: 'fresh', summaryKey: 'fresh' },
 };
 const LOCALES = ['en', 'de', 'ja'];
