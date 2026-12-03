@@ -23,7 +23,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` reads the new value from stdin, which keeps it out of shell history and the process list. `--current` takes the old value as an argument. The same `-` form works for `--value` on `rdc repo secret set`.
+`--new -` reads the new value from stdin, which keeps it out of shell history and the process list. `--current -` reads the old value from stdin instead; only one of the two can use stdin in one call, so keep the new value there, since the old value stops working once the change lands. The same `-` form works for `--value` on `rdc repo secret set`.
 
 An agent that never had the old value cannot satisfy the gate. The gate blocks silent rotation, blocks probing for plaintext (the digest response carries none), and catches setting a test value from a production shell.
 
