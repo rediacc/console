@@ -102,7 +102,12 @@ describe('signCertificate and parseCertificate', () => {
   });
 });
 
-describe.skipIf(!hasSshKeygen)('ssh-keygen vectors', () => {
+describe('ssh-keygen vectors', () => {
+  beforeAll(() => {
+    if (!hasSshKeygen)
+      throw new Error('needs ssh-keygen: install openssh-client or run on the VM fleet');
+  });
+
   it('ssh-keygen -L parses and verifies a certificate signCertificate wrote', async () => {
     const { ca, line } = await memberCert({
       sourceAddress: ['10.1.0.0/16'],
@@ -191,7 +196,12 @@ function freePort(): Promise<number> {
   });
 }
 
-describe.skipIf(!hasSshd)('a real sshd and the cert-authority line', () => {
+describe.skipIf(process.platform === 'win32')('a real sshd and the cert-authority line', () => {
+  beforeAll(() => {
+    if (!hasSshd)
+      throw new Error('needs sshd and ssh: install openssh-server or run on the VM fleet');
+  });
+
   let sshd: ReturnType<typeof spawn> | undefined;
   let port = 0;
   let userKey = '';

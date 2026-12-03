@@ -69,6 +69,21 @@ ROOT_TESTS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
             "TestEBPF_ExecEntryStaysWhileACgroupHoldsProcesses",
         ),
     ),
+    # Root tests that fail without root, nft or a cgroup2 tree, so the fleet is the lane that runs them (operator ruling ASKED:2026-12-02T19:40Z).
+    (
+        "RD",
+        "renet-egress.test",
+        "./pkg/egress",
+        "root",
+        ("TestRootScriptEnforcesInANetns",),
+    ),
+    (
+        "RE",
+        "renet-daemon.test",
+        "./pkg/daemon",
+        "",
+        ("TestReadOnlyDataViewThroughKernel",),
+    ),
 )
 ROOT_TEST_DIR = "vmc-i1-tests"
 ROOT_TEST_TIMEOUT_S = 900

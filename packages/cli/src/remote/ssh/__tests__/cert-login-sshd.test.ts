@@ -32,7 +32,6 @@ import {
 import { SSHConnection } from '../connection.js';
 
 const hasOpenSsh =
-  process.platform !== 'win32' &&
   spawnSync('/usr/sbin/sshd', ['-?']).error === undefined &&
   spawnSync('ssh', ['-V']).error === undefined &&
   spawnSync('ssh-keygen', ['-?']).error === undefined;
@@ -69,7 +68,12 @@ async function waitForPort(port: number): Promise<void> {
   throw new Error(`sshd did not listen on ${port}`);
 }
 
-describe.skipIf(!hasOpenSsh)('member pass login against a real sshd', () => {
+describe.skipIf(process.platform === 'win32')('member pass login against a real sshd', () => {
+  beforeAll(() => {
+    if (!hasOpenSsh)
+      throw new Error('needs sshd, ssh and ssh-keygen: install openssh or run on the VM fleet');
+  });
+
   const user = process.env.USER ?? execFileSync('id', ['-un'], { encoding: 'utf8' }).trim();
   let root = '';
   let port = 0;
@@ -223,24 +227,23 @@ describe.skipIf(!hasOpenSsh)('member pass login against a real sshd', () => {
     }
   });
 
-  it.skipIf(!hasAgent)(
-    'the system ssh logs in through an agent loaded with key and certificate',
-    async () => {
-      const conn = new SSHConnection(pass.privateKey, knownHosts, {
-        host: '127.0.0.1',
-        port,
-        preferAgent: true,
-        certificate,
-      });
-      try {
-        await conn.setup();
-        expect(conn.connectionMethod).toBe('ssh-agent');
-        const r = runSystemSsh(conn);
-        expect(r.status, r.stderr).toBe(0);
-        expect(r.stdout.trim()).toBe('ran-over-openssh');
-      } finally {
-        await conn.cleanup();
-      }
+  it('the system ssh logs in through an agent loaded with key and certificate', async () => {
+    if (!hasAgent)
+      throw new Error('needs ssh-agent and ssh-add: install openssh-client or run on the VM fleet');
+    const conn = new SSHConnection(pass.privateKey, knownHosts, {
+      host: '127.0.0.1',
+      port,
+      preferAgent: true,
+      certificate,
+    });
+    try {
+      await conn.setup();
+      expect(conn.connectionMethod).toBe('ssh-agent');
+      const r = runSystemSsh(conn);
+      expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout.trim()).toBe('ran-over-openssh');
+    } finally {
+      await conn.cleanup();
     }
-  );
+  });
 });
