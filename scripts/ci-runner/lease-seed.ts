@@ -104,10 +104,25 @@ export function seedReceipt(lease: string, live: string): string {
   return `${RECEIPT}: copied from the main checkout for --narrow`;
 }
 
+/** The text of `value` as it sits inside a JSON string: a backslash or a double quote in a path is escaped there. */
+function jsonEscaped(value: string): string {
+  return JSON.stringify(value).slice(1, -1);
+}
+
+/**
+ * Every `<from>/` in a JSON text becomes `<to>/`, matched in its JSON-escaped form and only where no path character precedes it, so a directory whose name merely ends in the checkout path is left alone (reviews 3f69305a.1 and .3).
+ */
+export function rewriteDirPrefix(text: string, from: string, to: string): string {
+  const escaped = jsonEscaped(`${from}/`).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?<![\\w./-])${escaped}`, 'g');
+  const replacement = jsonEscaped(`${to}/`);
+  return text.replace(pattern, () => replacement);
+}
+
 /**
  * The incremental typecheck cache is keyed on the checkout path (typecheck-incremental.ts CACHE_DIR), so a fresh lease typechecks cold. The main checkout's cache files are copied into the lease's own cache directory, read-only on the main side: the lease writes only its own directory. A tsbuildinfo names every file relative to its own directory, so the main checkout's prefix is rewritten to the lease's; an entry that stays wrong (a path outside the main tree) only misses, because tsc re-hashes what it reads.
  *
- * The tsbuildinfo alone buys nothing: measured 2026-12-02 on tsc 7.0.2, a seeded first typecheck took 11.9 to 12.7 s against 9.4 to 10.1 s for a cold one, because the native compiler rebuilds the program whatever the buildinfo holds. What makes a second typecheck fast is the STAMP, which skips a project whose inputs are unchanged (3.4 to 4.4 s for the whole set). A stamp keys every input by absolute path, size, mtime and sha1, and `unchanged()` falls back to the sha1 when the mtime differs, so a stamp copied with its paths rewritten to the lease is valid exactly for the projects whose inputs are byte-identical in the lease and stale for any other. Both prefixes are rewritten in one pass each: the main cache directory to the lease's, then the main checkout's path to the lease's.
+ * The tsbuildinfo alone bought nothing in a measurement of 2026-12-02 on tsc 7.0.2: a seeded first typecheck took 11.9 to 12.7 s against 9.4 to 10.1 s for a cold one, on a host under heavy load, so the gap may be noise; the native compiler rebuilds the program from source, which is the likely reason, and it is not verified. What makes a second typecheck fast is the STAMP, which skips a project whose inputs are unchanged (3.4 to 4.4 s for the whole set). A stamp keys every input by absolute path, size, mtime and sha1, and `unchanged()` falls back to the sha1 when the mtime differs, so a stamp copied with its paths rewritten to the lease is valid exactly for the projects whose inputs are byte-identical in the lease and stale for any other. Both prefixes are rewritten in one pass each: the main cache directory to the lease's, then the main checkout's path to the lease's.
  */
 export function seedTypecheckCache(
   lease: string,
@@ -138,7 +153,7 @@ export function seedTypecheckCache(
       const text = fs.readFileSync(path.join(from, name), 'utf8');
       // A stamp holds absolute paths (its keys and the --tsBuildInfoFile argument): the cache directory first, then the checkout, each in one pass.
       const body = isStamp
-        ? text.split(`${from}/`).join(`${to}/`).split(`${live}/`).join(`${lease}/`)
+        ? rewriteDirPrefix(rewriteDirPrefix(text, from, to), live, lease)
         : text.split(`"${prefixLive}/`).join(`"${prefixLease}/`);
       // tree-write: safe a directory under the home directory, the lease's own typecheck cache, never the main checkout's
       fs.mkdirSync(to, { recursive: true });
