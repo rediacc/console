@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-03T05:47:42.869Z",
+  "generatedAt": "2026-12-03T07:12:55.081Z",
   "legs": [
     {
       "index": 1,
@@ -436,6 +436,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_toolchain_env_dockerfile_sync.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_tree_shape.py",
         "pytest:.ci/rediacc_ci/tests/test_region_reads.py",
+        "pytest:.ci/rediacc_ci/tests/test_release_local_preview_stage.py",
         "pytest:.ci/rediacc_ci/tests/test_release_preview.py",
         "pytest:.ci/rediacc_ci/tests/test_release_resolve_backfill_commit.py",
         "pytest:.ci/rediacc_ci/tests/test_renet_build_key_required.py",
@@ -721,6 +722,7 @@
         "pytest:.ci/rediacc_ci/tests/test_core_proxyx.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_deploy_proxy.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_mcp.py",
+        "pytest:.ci/rediacc_ci/tests/test_deploy_promote_r2_to_stable_backfill.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_set_www_worker_secrets.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_sync_media_from_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_sync_media_to_r2.py",
@@ -1090,6 +1092,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_root_grants.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_service_bindings_audit.py",
         "pytest:.ci/rediacc_ci/tests/test_plan_record_index_view.py",
+        "pytest:.ci/rediacc_ci/tests/test_preview_smoke_local.py",
         "pytest:.ci/rediacc_ci/tests/test_private_renet_build_vcs_stamp.py",
         "pytest:.ci/rediacc_ci/tests/test_proc.py",
         "pytest:.ci/rediacc_ci/tests/test_promote_r2_to_stable_concurrency.py",

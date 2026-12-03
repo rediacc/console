@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import * as test from '@playwright/test';
 import dotenv from 'dotenv';
@@ -27,8 +28,14 @@ export default test.defineConfig({
    * every one of them at runtime for lack of a cluster/second-group — 38
    * dishonest "skipped" lines that look like coverage but run elsewhere. Only
    * ceph was excluded originally; kube/ and migrate/ were added later and the
-   * ignore list was never updated. Keep this list in sync with the subdirs. */
-  testIgnore: ['**/ceph/**', '**/kube/**', '**/migrate/**', '**/ops-lifecycle/**'],
+   * ignore list was never updated, and multicluster/ was missed again on
+   * 2026-12-03, so its local-only 01-03 files matched the test-01..03 projects.
+   * The list is now every subdirectory of tests/, each of which has its own
+   * playwright.<suite>.config.ts. */
+  testIgnore: fs
+    .readdirSync(path.join(__dirname, 'tests'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `**/${entry.name}/**`),
   /* Suites tagged @landlock need a Rediaccfile up()/down(), which renet refuses where Landlock is inactive by default
    * (oracle-10). They are left out of that leg here, by topology, because the zero-skip gate rejects collect-then-skip. */
   grepInvert: landlockGrepInvert(process.env.VM_IMAGE),
