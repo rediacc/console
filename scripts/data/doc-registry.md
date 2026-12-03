@@ -1288,7 +1288,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 16 | .py 16 |
 | .ci/rediacc_ci/testrun/onprem_suites | 9 | .py 9 |
-| .ci/rediacc_ci/tests | 717 | .py 717 |
+| .ci/rediacc_ci/tests | 718 | .py 718 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
 | .ci/rediacc_ci/tests/fixtures/api_smoke_stub | 1 | .py 1 |
