@@ -1,85 +1,64 @@
 ---
-title: "Integración con SIEM"
-description: "Enruta los eventos de auditoría de Rediacc a Splunk, OpenSearch, Sentinel o cualquier SIEM compatible con OpenTelemetry"
-category: "Guides"
+title: Integración con SIEM
+description: Enruta los eventos de auditoría de Rediacc a Splunk, OpenSearch, Sentinel o cualquier SIEM compatible con OpenTelemetry, y lee los mismos eventos en el portal.
+category: Guides
 tags:
   - security
   - operations
 subcategory: operations
 order: 15
 language: es
-sourceHash: "a67ccb2cb6bc6041"
-sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
+sourceHash: "1c4f84349bd88ca4"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Integración con SIEM
 
-Toda operación a nivel de máquina emitida mediante la CLI de Rediacc se registra en la tabla `event_log` del servidor de cuentas y se emite a la vez como registro de log de OpenTelemetry. Los operadores encaminan esos registros a un SIEM (Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch, etc.) apuntando el servidor de cuentas a un OpenTelemetry Collector que exporta al SIEM de su elección.
+Cada evento a nivel de cuenta (inicio de sesión, almacenamiento de configuración, licencias) y cada operación de la CLI a nivel de máquina (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.term.session`) se guarda en el registro de auditoría del servidor de cuentas y se emite además como un registro de log de OpenTelemetry. Un OpenTelemetry Collector apuntado al servidor de cuentas reenvía esos registros a Splunk, OpenSearch, Microsoft Sentinel, AWS CloudWatch o cualquier otro SIEM.
 
-Esta página explica cómo configurarlo. El esquema de eventos de auditoría y el despliegue de referencia del collector están en el monorepo público, en [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
+El despliegue de referencia del collector está en el repositorio público, en [`compose/otel-collector/`](https://github.com/rediacc/console/tree/main/compose/otel-collector).
 
-## Qué se registra
+## Atributos de los registros
 
-Cada entrada escrita en la tabla `event_log` del servidor de cuentas se refleja en la canalización de logs OTLP. Esto incluye tanto los eventos a nivel de cuenta (autenticación, almacenamiento de configuración, licencia) como los eventos de CLI a nivel de máquina (`cli.repo.up`, `cli.repo.fork`, `cli.backup.push`, `cli.sync.upload`, `cli.term.session`, …).
-
-El vocabulario de tipos de evento es una unión discriminada cerrada, definida en [`packages/shared/src/audit/event-schema.ts`](https://github.com/rediacc/console/blob/main/packages/shared/src/audit/event-schema.ts). Añadir un tipo de evento nuevo exige un cambio de código y lo controla la CI, de modo que quienes escriben reglas de SIEM pueden confiar en que el vocabulario es estable.
-
-Cada registro de log lleva atributos semánticos de OpenTelemetry:
+Los tipos de evento forman una lista cerrada, y añadir uno necesita un cambio de código controlado por CI, de modo que quienes redactan reglas pueden fiarse del vocabulario.
 
 | Atributo | Significado |
 |---|---|
-| `event.domain` | Fijo `rediacc.audit`; se filtra por él para ignorar logs ajenos |
-| `event.name` | El tipo de evento canónico (p. ej. `cli.repo.up`) |
-| `event.source` | `cli`, `api`, `system`, … |
-| `enduser.id` | Usuario que inicia la operación |
+| `event.domain` | Siempre `rediacc.audit`; filtra por él para ignorar otros logs |
+| `event.name` | El tipo de evento, como `cli.repo.up` |
+| `event.source` | `cli`, `api`, `system` y así sucesivamente |
+| `enduser.id` | El usuario que inició la acción |
 | `organization.id`, `team.id` | Ámbito de organización y equipo |
-| `cloud.account.id` | ID de cliente de Stripe |
-| `subscription.id` | Suscripción de licencia |
-| `audit.data.*` | Carga útil de la operación, aplanada |
+| `audit.data.*` | Los detalles de la operación, aplanados |
 
-## Puesta en marcha
+## Configurar la canalización
 
-### 1. Desplegar el collector
+1. Despliega el collector:
 
-```bash
-git clone https://github.com/rediacc/console
-cd console/compose/otel-collector
-docker compose up -d
-```
+   ```bash
+   git clone https://github.com/rediacc/console
+   cd console/compose/otel-collector
+   docker compose up -d
+   ```
 
-Por defecto el collector escucha en `:4318` (OTLP/HTTP) y escribe en su propia salida estándar mediante el exportador `debug`, útil para verificar la canalización antes de encaminar nada costoso.
+   Escucha en `:4318` (OTLP sobre HTTP) y por defecto imprime los registros en su propia salida, lo que sirve para comprobar antes la canalización.
 
-### 2. Apuntar el servidor de cuentas al collector
+2. Apunta el servidor de cuentas a él con una variable de entorno y después reinicia el servidor. Un servidor on-premise la define en el entorno de su proceso.
 
-En el entorno del servidor de cuentas (los secretos del Worker o el entorno del proceso de un servidor local):
+   ```bash
+   OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+   ```
 
-```bash
-OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
-```
+3. En `config.yaml`, quita el comentario de un exportador y úsalo en lugar de `debug` en la canalización `logs`, y después reinicia el collector. El archivo incluye ejemplos para OpenSearch, Splunk HEC, AWS CloudWatch Logs y Microsoft Sentinel (mediante el exportador de Azure Monitor). También sirve cualquier [exportador contrib](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter) que acepte logs.
 
-Reiniciar el servidor de cuentas. Los eventos de auditoría empiezan a fluir al collector de inmediato.
+Las claves sensibles, como contraseñas, tokens y secretos, se ocultan en el collector antes de exportar.
 
-### 3. Configurar el exportador del SIEM
+## Reglas de detección
 
-Editar `compose/otel-collector/config.yaml`. El archivo incluye cuatro ejemplos de exportador comentados:
-
-- **OpenSearch / Elasticsearch**: exportador `opensearch`, requiere la extensión `basicauth/opensearch`.
-- **Splunk HEC**: exportador `splunk_hec`, requiere un token HEC y un índice.
-- **AWS CloudWatch Logs**: exportador `awscloudwatchlogs`, requiere credenciales IAM en el entorno del collector.
-- **Microsoft Sentinel**: mediante el exportador `azuremonitor` con una cadena de conexión de App Insights.
-
-Descomentar exactamente uno, sustituir `debug` por él en la lista `exporters:` de la canalización `logs:` y reiniciar el collector.
-
-Sirve cualquier [exportador contrib del OTel Collector](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter) que acepte logs: la canalización de auditoría produce registros de log OTLP estándar.
-
-## Contenido de detección
-
-Los eventos de auditoría están pensados para redactar reglas [Sigma](https://sigmahq.io). Las reglas Sigma son neutrales respecto al proveedor y se convierten con `sigma-cli` en consultas nativas para OpenSearch, Splunk, Sentinel y otros.
-
-Regla de ejemplo (`repo.fork` fallido de un usuario inesperado):
+Los eventos encajan con las reglas [Sigma](https://sigmahq.io), que `sigma-cli` convierte en consultas nativas de cada SIEM. Esta regla detecta un fork de repositorio fallido:
 
 ```yaml
-title: Unexpected Rediacc repo fork
+title: Failed Rediacc repo fork
 detection:
   selection:
     event.domain: rediacc.audit
@@ -89,28 +68,26 @@ detection:
 level: medium
 ```
 
-## Postura de cumplimiento
-
-La canalización de auditoría es la base de los requisitos de registro de auditoría a los que remite la documentación de cumplimiento de Rediacc:
-
-- **RGPD Art. 30**: registros de las actividades de tratamiento
-- **SOC 2 CC6.1 / CC7.2**: registro de accesos y monitorización
-- **HIPAA 45 CFR 164.312(b)**: controles de auditoría
-- **PCI DSS Req 10**: seguimiento y monitorización de todos los accesos
-- **NIS2 Art. 21**: los eventos de auditoría son una entrada para la gestión de incidentes; la línea de tiempo del incidente, los relojes y los informes por etapas son funciones aparte
-- **DORA Art. 10**: los eventos de auditoría son una entrada para la detección; los detectores de anomalías se ejecutan en la máquina y en el servidor sobre los registros de flujo de forensics, no sobre esta canalización
-
 ## Fiabilidad
 
-La emisión OTLP es de tipo «disparar y olvidar»: una caída del collector nunca bloquea ni hace fallar una petición a la API de Rediacc, y cada evento se sigue guardando en la tabla `event_log` del servidor de cuentas en cualquier caso. Junto con el procesamiento por lotes y los reintentos del collector, esto hace que la canalización se pueda desplegar con seguridad delante de cualquier SIEM.
+La emisión es de tipo lanzar y olvidar. Una caída del collector nunca bloquea ni hace fallar una petición de Rediacc, y todos los eventos se conservan igualmente en el registro de auditoría. El procesamiento por lotes y el reintento del collector cubren las caídas breves.
+
+## Cumplimiento
+
+La canalización de auditoría es una entrada para los controles de registro y supervisión del acceso, como el art. 30 del RGPD, SOC 2 CC6.1 y CC7.2, el Req. 10 de PCI DSS y el art. 21 de NIS2. Las líneas de tiempo de incidentes, los relojes y los informes por etapas son funciones aparte ([Respuesta a incidentes](/es/docs/incident-response)).
 
 ## Auditoría de la consola
 
-La página Auditoría, en **/account/console/audit**, es la vista dentro del portal de las acciones realizadas a través de la consola web, para propietarios y administradores. Responde a quién ejecutó qué, y es la comprobación más rápida antes de conectar esos mismos eventos a un SIEM.
+**/account/console/audit** es la vista en el portal de las acciones realizadas mediante la consola web, para propietarios y administradores. Responde a quién ejecutó qué, y es la comprobación más rápida antes de conectar un SIEM.
 
-Acciones principales:
+1. Lee los registros: ejecuciones de comandos, guardados de configuración y política, verificaciones reforzadas y revelaciones, de más reciente a más antiguo, con hora, tipo, actor, destino y detalle. Los actores de agentes y de soporte aparecen marcados.
+2. Filtra por tipo de evento o ID de usuario del actor, y selecciona **Load more** para ver registros más antiguos.
+3. Comprueba la cadena de hashes. Cada día muestra íntegro, roto o aún no compactado, y se cuentan los registros ilegibles.
 
-- **Leer los registros.** Las ejecuciones de comandos, los guardados de configuración y políticas, las verificaciones adicionales y las revelaciones se listan de más reciente a más antiguo, con hora, tipo, actor, destino y detalle. Los actores de agente y de soporte aparecen marcados.
-- **Filtrar** por tipo de evento o por el ID de usuario del actor, y usar **Cargar más** para registros anteriores.
-- **Comprobar la cadena de hashes.** Cada día indica si sus registros están íntegros, rotos o aún sin compactar, y se cuentan los registros que no se pudieron leer.
-- **Mejorar el plan para acceder.** Una organización con un plan sin auditoría ve una vista previa de los recuentos diarios de registros y un enlace a la página de suscripción.
+Una organización con un plan sin auditoría ve una vista previa de los recuentos diarios de registros y un enlace a la página de suscripción.
+
+## Relacionado
+
+- [Monitorización](/es/docs/monitoring)
+- [Análisis forense](/es/docs/forensics)
+- [Modelo de seguridad](/es/docs/security-model)

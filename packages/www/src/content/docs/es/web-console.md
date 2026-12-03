@@ -1,6 +1,6 @@
 ---
 title: Consola web
-description: Ejecute toda la CLI rdc desde el navegador con formularios, selectores de recursos, aprobaciones e historial de ejecuciones
+description: Ejecuta toda la CLI rdc desde el navegador con formularios, selectores de recursos, aprobaciones e historial de ejecuciones
 category: Guides
 tags:
   - cli
@@ -8,65 +8,57 @@ tags:
 subcategory: cli-tools
 order: 8
 language: es
-sourceHash: "4b1ca8c6ba7c7344"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "08cfd6f20465f260"
+sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
 # Consola web
 
-La consola web es una interfaz de navegador sobre toda la CLI `rdc`. Cada comando de la CLI aparece en la consola con un formulario, validación, selectores de recursos y un botón Ejecutar. La consola se genera a partir del contrato de la CLI, así que cualquier comando que tenga la CLI también lo tiene la consola, y los comandos nuevos aparecen automáticamente.
+La consola web es una interfaz de navegador sobre la CLI `rdc`, en `/account/console`. Se genera a partir del contrato de la CLI, así que cada comando tiene un formulario, validación, selectores de recursos y un botón Run, y los comandos nuevos aparecen automáticamente.
 
-Está en el portal web, en `/account/console`.
+La consola es una función de pago, oculta en el plan Community, y está limitada por roles para que un administrador de la organización controle quién la ve.
 
-## Disponibilidad
+## Desbloquear la configuración
 
-La consola web es una función de pago. Está incluida en los planes de pago y oculta en el plan Community. El acceso depende además del rol, de modo que un administrador de la organización decide quién la ve.
+La consola lee las máquinas, los repositorios y otros recursos del [almacén de configuración](/es/docs/config-storage) cifrado y los descifra solo en el navegador.
 
-## Relación con el almacenamiento de configuración
+- **Bloqueada**, se puede explorar el catálogo de comandos y todos los formularios.
+- **Desbloqueada**, los comandos se ejecutan y los selectores se rellenan desde la configuración. Desbloquea con una passkey PRF o con el código de recuperación.
 
-La consola lee los recursos (máquinas, repositorios, etc.) del almacén de configuración cifrado y los descifra únicamente en el navegador.
+Un desbloqueo sirve a todas las pestañas abiertas, y una recarga sigue desbloqueada. Los secretos aparecen enmascarados, y se revela un valor cada vez durante 2 minutos. La configuración se bloquea a petición, al cerrar sesión o tras el tiempo de inactividad que elija el miembro (de 5 minutos a 4 horas, 30 por defecto), con el tope que fije la organización. Cuando un equipo tiene varias configuraciones, la consola abre la predeterminada del equipo. Consulta [Configuraciones por equipo](/es/docs/config-storage#configs-per-team).
 
-- **Mientras está bloqueada**, el catálogo completo de comandos, el formulario de cada uno y sus parámetros se pueden explorar libremente.
-- **Para ejecutar comandos y usar los selectores**, primero se desbloquea la configuración con una clave de desbloqueo: una passkey con PRF o el código de recuperación (véase [Almacenamiento de configuración](/es/docs/config-storage)).
+## Ejecutar un comando
 
-La clave de la organización permanece dentro de un worker en segundo plano del navegador y no se puede exportar. Un solo desbloqueo sirve a todas las pestañas abiertas, y al recargar la página sigue desbloqueada. Los secretos aparecen enmascarados, y se muestra un valor cada vez durante 2 minutos. La configuración se bloquea a petición, al cerrar sesión o tras el tiempo de inactividad que elija el miembro (de 5 minutos a 4 horas, 30 por defecto), con el tope que fije la organización.
+1. Busca el comando en el catálogo o con la paleta de comandos (Cmd-K o Ctrl-K).
+2. Rellena el formulario. Los selectores listan máquinas, repositorios, datastores, almacenamientos, clústeres, proveedores de nube y estrategias de copia de seguridad, y también se acepta un valor escrito a mano.
+3. Haz clic en **Run**. El comando y solo los secretos que necesita viajan cifrados al servicio de comandos, y la salida vuelve en flujo continuo.
+4. Copia la línea de comandos equivalente de la CLI que muestra el formulario en una terminal o un script.
 
-## Selectores de recursos
+Los selectores filtran de forma dependiente: elegir una máquina acota a ella el selector de repositorios, y un generador de referencias compone `name:tag@machine`. Algunos selectores ejecutan un comando en vivo, por ejemplo los contenedores de una máquina.
 
-Una vez desbloqueada, los formularios de comandos sustituyen los campos de texto libre por selectores alimentados con la configuración descifrada: máquinas, repositorios, datastores, almacenamientos, clústeres, proveedores de nube y estrategias de backup. Algunos selectores se resuelven en vivo ejecutando un comando, por ejemplo los contenedores de una máquina o los snapshots de un datastore.
-
-Los selectores se filtran entre sí: al elegir una máquina, el selector de repositorios se limita a esa máquina. Para las referencias de repositorio, un constructor de referencias compone la forma completa `name:tag@machine` a partir de cada elección. Los selectores son sugerencias, no restricciones, y también se acepta un valor escrito a mano.
-
-## Ejecutar comandos
-
-El botón Ejecutar envía el comando al servicio de comandos, sellado de extremo a extremo, junto con solo los secretos que ese comando necesita. El servicio lo ejecuta, devuelve la salida sellada en streaming y olvida los secretos cuando el comando termina. En [Proxy y Executor](/es/docs/proxy-and-executor) se explica cómo funciona y qué comandos se ejecutan así.
-
-Los comandos que solo editan la configuración (por ejemplo, crear una entrada de máquina) no se ejecutan de forma remota. La consola los dirige al editor de configuración integrado, donde el cambio se cifra y se sube como cualquier otra edición de la configuración.
-
-Cada formulario muestra además la línea de comandos equivalente de la CLI, de modo que todo lo preparado en la consola se puede copiar tal cual a una terminal o a un script.
+Los comandos que solo editan la configuración, como crear la entrada de una máquina, no se ejecutan en remoto. La consola los envía a su editor de configuración, donde el cambio se cifra y se envía como cualquier edición de configuración. Consulta [Proxy y ejecutor](/es/docs/proxy-and-executor) para saber qué comandos se ejecutan en remoto.
 
 ## Aprobaciones
 
-Un comando peligroso, es decir, uno que modifica o elimina datos en una máquina o repositorio, necesita una aprobación.
+Un comando peligroso modifica o elimina datos en una máquina o un repositorio y necesita una aprobación.
 
-- **Modo seguro (por defecto).** La consola muestra el comando completo y pide un toque con la clave de aprobación. La aprobación cubre exactamente ese comando, una sola vez.
-- **Dangerously allow.** Cuando la organización lo habilita, un miembro lo activa durante un periodo de 15 minutos a 8 horas. Los comandos peligrosos se ejecutan entonces sin toque, un banner muestra la hora de finalización en todas las páginas y termina antes si la configuración se bloquea.
-- **Siempre pregunta.** Los repositorios grand, la eliminación de repositorios completos y todo comando que proponga una IA piden aprobación en cualquier modo.
+- **Modo seguro (predeterminado).** La consola muestra el comando completo y pide una pulsación de la clave de aprobación, válida una sola vez para ese comando.
+- **Dangerously allow.** Cuando la organización lo activa, un miembro lo enciende durante un periodo de 15 minutos a 8 horas. Un banner muestra la hora de fin, y termina antes si la configuración se bloquea.
+- **Pregunta siempre.** Los repositorios grand, el borrado de repositorios enteros y todos los comandos que propone una IA preguntan en todos los modos.
 
-Una clave de aprobación es cualquier passkey; por defecto, la passkey de desbloqueo también aprueba. Véase [Almacenamiento de configuración](/es/docs/config-storage#unlock-keys-and-approval-keys).
+Por defecto, la passkey de desbloqueo también aprueba. Consulta [Claves de desbloqueo y claves de aprobación](/es/docs/config-storage#unlock-keys-and-approval-keys).
 
-## Máquinas e identidad del host
+## Añadir una máquina
 
-El servicio de comandos solo se conecta a máquinas cuya identidad de host está registrada. Para una máquina nueva, un administrador la registra una vez: la consola escanea la clave de host de la máquina y muestra su huella, y el administrador la confirma. Una máquina cuya clave de host cambia se rechaza hasta que un administrador confirme la nueva.
+El servicio de comandos se conecta solo a las máquinas con una identidad de host registrada. Para una máquina nueva, un administrador confirma una sola vez la huella que muestra la consola. Una clave de host que cambia se rechaza hasta que un administrador confirma la nueva.
 
-## Cómo orientarse
+## Navegar
 
-- **Páginas de recursos**: las máquinas, los repositorios y los jobs tienen páginas de lista y de detalle, con los comandos pertinentes como acciones.
-- **Paleta de comandos**: Cmd-K (Ctrl-K) lleva a cualquier comando o recurso por su nombre.
-- **Historial de ejecuciones**: las ejecuciones anteriores se conservan por sesión, para revisar la salida y repetirlas con los mismos parámetros.
+- **Las páginas de recursos** listan máquinas, repositorios y trabajos, con los comandos asociados como acciones.
+- **El historial de ejecuciones** guarda las ejecuciones pasadas por sesión, para revisar la salida y volver a ejecutar con los mismos parámetros.
 
-## Páginas relacionadas
+## Relacionado
 
-- [Almacenamiento de configuración](/es/docs/config-storage), configuración y desbloqueo del almacén de configuración cifrado
-- [Proxy y Executor](/es/docs/proxy-and-executor), el modelo de ejecución detrás del botón Ejecutar
-- [Modelo de seguridad](/es/docs/security-model), aprobaciones, el servicio de comandos y qué protege el navegador
+- [Almacenamiento de configuración](/es/docs/config-storage)
+- [Proxy y ejecutor](/es/docs/proxy-and-executor)
+- [Modelo de seguridad](/es/docs/security-model)
