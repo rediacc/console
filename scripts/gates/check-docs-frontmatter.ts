@@ -94,15 +94,49 @@ const hintFor = (key: string, raw: string, value: unknown): string => {
 };
 
 /**
+ * The tag vocabulary lives in one file, so a rejected tag names the value and that file. The zod
+ * message lists the allowed set but never the value it refused, which is the part a reader needs
+ * (an unknown `configuration` tag in architecture-config.md, fixed in 50661ac453).
+ */
+const tagHint = (issuePath: readonly PropertyKey[], fm: Record<string, unknown>): string => {
+  if (issuePath[0] !== 'tags' || typeof issuePath[1] !== 'number') return '';
+  const tags = fm.tags;
+  const value = Array.isArray(tags) ? tags[issuePath[1]] : undefined;
+  if (typeof value !== 'string') return '';
+  return ` (the tag '${value}' is not in DOC_TAGS, packages/www/src/utils/docs-categories.ts; use a listed tag, or add it there with its documentation.tags.* label in every locale catalog)`;
+};
+
+/**
+ * A plain (unquoted) YAML scalar cannot hold ': ', so a description such as
+ * `description: Deploy with a Rediaccfile: start, stop` is a parse error (it/services.md,
+ * fixed in ad0f3072eb). Names the first top-level key whose unquoted value carries one.
+ */
+export const colonHint = (raw: string): string => {
+  for (const line of raw.split(/\r?\n/)) {
+    const m = /^([A-Za-z][\w-]*):[ \t]+(.*)$/.exec(line);
+    if (!m) continue;
+    const value = m[2].trim();
+    if (/^["'[{|>&*!#]/.test(value)) continue;
+    if (/:\s/.test(value)) {
+      return ` (the value of '${m[1]}:' is unquoted and contains ': '; wrap the whole value in double quotes)`;
+    }
+  }
+  return '';
+};
+
+/**
  * Validate one entry's source text. Returns the findings as messages, empty when the
  * loader would accept it. Exported for the selftest.
  */
 export const validateSource = (code: string, schema: Schema, parse: ParseFrontmatter): string[] => {
   let fm: Record<string, unknown>;
+  const raw = /^﻿?\s*---\r?\n([\s\S]*?\r?\n)---/.exec(code)?.[1] ?? '';
   try {
     fm = parse(code).frontmatter;
   } catch (e) {
-    return [`front matter is not valid YAML: ${(e as Error).message.split('\n')[0]}`];
+    return [
+      `front matter is not valid YAML: ${(e as Error).message.split('\n')[0]}${colonHint(raw)}`,
+    ];
   }
   try {
     JSON.stringify(fm);
@@ -111,11 +145,10 @@ export const validateSource = (code: string, schema: Schema, parse: ParseFrontma
   }
   const res = schema.safeParse(fm);
   if (res.success) return [];
-  const raw = /^\uFEFF?\s*---\r?\n([\s\S]*?\r?\n)---/.exec(code)?.[1] ?? '';
   return (res.error?.issues ?? []).map((i) => {
     const key = i.path.map(String).join('.') || '(root)';
     const top = String(i.path[0] ?? '');
-    return `${key}: ${i.message}${top ? hintFor(top, raw, fm[top]) : ''}`;
+    return `${key}: ${i.message}${top ? hintFor(top, raw, fm[top]) : ''}${tagHint(i.path, fm)}`;
   });
 };
 
@@ -299,6 +332,51 @@ const selftest = async (): Promise<number> => {
   check(
     'a YAML syntax error fires instead of throwing',
     validateSource(badYaml, docs, parse).some((m) => m.includes('not valid YAML'))
+  );
+
+  // An unknown tag (50661ac453 `configuration`, then `cloud` in setup-cloud-provisioning.md): the enum is DOC_TAGS, imported through the real schema.
+  const badTag = good.replace('  - backup', '  - backup\n  - configuration');
+  const btRes = validateSource(badTag, docs, parse);
+  check(
+    'a tag outside DOC_TAGS fires on tags.1, naming the value and DOC_TAGS',
+    btRes.some(
+      (m) => m.startsWith('tags.1:') && m.includes("'configuration'") && m.includes('DOC_TAGS')
+    ),
+    btRes.join('; ')
+  );
+  const twoTags = good.replace('  - backup', '  - backup\n  - storage');
+  check(
+    'two DOC_TAGS tags do not fire',
+    validateSource(twoTags, docs, parse).length === 0,
+    validateSource(twoTags, docs, parse).join('; ')
+  );
+
+  // An unquoted ': ' inside a plain scalar (it/services.md, ad0f3072eb).
+  const colonPlain = good.replace(
+    'description: "Where backups go."',
+    'description: Where backups go: R2, S3 and local disks.'
+  );
+  const cpRes = validateSource(colonPlain, docs, parse);
+  check(
+    "an unquoted ': ' in a value fires as invalid YAML, naming the key and the quoting fix",
+    cpRes.some(
+      (m) =>
+        m.includes('not valid YAML') && m.includes("'description:'") && m.includes('double quotes')
+    ),
+    cpRes.join('; ')
+  );
+  const colonQuoted = good.replace(
+    'description: "Where backups go."',
+    'description: "Where backups go: R2, S3 and local disks."'
+  );
+  check(
+    'the same value quoted does not fire',
+    validateSource(colonQuoted, docs, parse).length === 0,
+    validateSource(colonQuoted, docs, parse).join('; ')
+  );
+  check(
+    'colonHint skips a quoted value and a value whose colon has no space after it',
+    colonHint('description: "a: b"\ntitle: Setup 3:30\n') === ''
   );
 
   check(
