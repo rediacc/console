@@ -995,6 +995,9 @@ async function cmdHold(w: World, f: Flags): Promise<number> {
   const named = pickMany(w, f.pos, false);
   const entries = w.mutant === 'hold-first-only' ? named.slice(0, 1) : named;
   if (!f.reason) throw new Usage('hold needs --reason "<why>"');
+  // The line writes its own `BLOCKER:` marker, so a reason that already opens with one is taken without it; the percona
+  // hold of 6d20b12f4f carried `# BLOCKER: BLOCKER:` (review 6d20b12f.1).
+  const reason = f.reason.replace(/^\s*BLOCKER:\s*/i, '');
   if (
     f.expires &&
     (!/^\d{4}-\d\d-\d\d$/.test(f.expires) || Date.parse(`${f.expires}T00:00:00Z`) <= w.nowMs)
@@ -1014,7 +1017,7 @@ async function cmdHold(w: World, f: Flags): Promise<number> {
       });
       continue;
     }
-    const bad = validateBlockerQuality(key, f.reason, file);
+    const bad = validateBlockerQuality(key, reason, file);
     if (bad) {
       refused.push({ id: entry.id, why: bad.message });
       continue;
@@ -1029,7 +1032,7 @@ async function cmdHold(w: World, f: Flags): Promise<number> {
     }
     // Read through the overlay, so a second pin holding into the same file builds on the first one's line.
     const text = ctx.read({ repo: '.', file }) ?? '';
-    const line = `${key}  # BLOCKER: ${f.reason}${f.expires ? ` (expires ${f.expires})` : ''}`;
+    const line = `${key}  # BLOCKER: ${reason}${f.expires ? ` (expires ${f.expires})` : ''}`;
     // An expired hold is RENEWED in place: a second line for the key would leave the file holding two verdicts for one pin.
     const after = existing
       ? text
@@ -3009,7 +3012,7 @@ const CASES: Record<string, Case> = {
         'hold',
         'embed:tool',
         '--reason',
-        'tool 1.1 still changes the archive layout the installer unpacks',
+        'BLOCKER: tool 1.1 still changes the archive layout the installer unpacks',
         '--expires',
         '2026-12-01',
       ],
@@ -3020,10 +3023,12 @@ const CASES: Record<string, Case> = {
     const held = fx2.read('.ci/policy/.fixture-blocklist');
     return [
       {
-        name: 'hold: an expired hold is renewed in place, one line for the key, and status reads it held',
+        name: 'hold: an expired hold is renewed in place, one line for the key, and status reads it held; a reason opening with BLOCKER: is written with one marker (review 6d20b12f.1)',
         ok:
           renew.rc === 0 &&
           held.split('\n').filter((l) => l.startsWith('tool ')).length === 1 &&
+          held.includes('tool  # BLOCKER: tool 1.1 still changes') &&
+          !held.includes('BLOCKER: BLOCKER') &&
           held.includes('(expires 2026-12-01)') &&
           v2?.state === 'held' &&
           v2.hold?.expires === '2026-12-01',
