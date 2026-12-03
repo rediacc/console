@@ -1,6 +1,6 @@
 ---
 title: "Réponse aux incidents de sécurité"
-description: "Comment Rediacc traite ses propres incidents de sécurité : les avis échelonnés aux clients, les éléments de l'art. 33(3) du GDPR, la voie de notification du CRA et ce que reçoivent les clients."
+description: "Comment Rediacc traite ses propres incidents de sécurité : les avis par étapes aux clients, les champs de l'art. 33(3) du RGPD, le chemin de déclaration du CRA, et ce que reçoivent les clients."
 category: "Legal"
 tags:
   - security
@@ -8,51 +8,54 @@ tags:
 subcategory: foundations
 order: 10
 language: fr
-sourceHash: "4b237976bd64e55e"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "5872c4e2491707fc"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-Cette page décrit ce qui se passe lorsque Rediacc subit lui-même un incident de sécurité, par exemple une compromission de ses propres systèmes ou une vulnérabilité activement exploitée dans ses produits. Les incidents survenant dans les dépôts d'un client relèvent de ce dernier, qui les instruit et les notifie ; Rediacc fournit pour cela les outils de collecte de preuves. Les signalements de vulnérabilités venant de l'extérieur sont couverts par la [politique de divulgation](/fr/docs/security-disclosure-policy).
+Cette page décrit ce qui se passe lorsque Rediacc lui-même subit un incident de sécurité, comme une compromission de ses propres systèmes ou une vulnérabilité activement exploitée dans ses produits. Les incidents à l'intérieur des propres dépôts d'un client sont à enquêter et à déclarer par le client, et Rediacc fournit l'outillage de preuves ([Réponse aux incidents](/fr/docs/incident-response)). Les signalements de vulnérabilités venant de l'extérieur suivent la [politique de divulgation](/fr/docs/security-disclosure-policy).
 
 ## Étapes
 
-Chaque incident a une horloge qui démarre lorsque Rediacc en prend connaissance. Les informations sont communiquées par étapes, car le tableau complet est rarement connu dès le premier jour et l'art. 33(4) du GDPR permet de fournir les informations de manière échelonnée.
+Chaque incident a une horloge qui démarre lorsque Rediacc en a connaissance. Les informations sont publiées par étapes, car le tableau complet est rarement connu le premier jour et l'art. 33(4) du RGPD autorise une communication échelonnée.
 
 | Étape | Échéance | Contenu |
-|-------|----------|---------|
-| Alerte précoce | sous 24 heures | ce qui est connu à ce stade, et si des actes malveillants sont soupçonnés |
-| Notification | sous 72 heures | la nature de l'incident, une évaluation initiale et les mesures prises |
-| Rapport final | sous un mois après la notification ; pour une vulnérabilité activement exploitée, 14 jours après la disponibilité d'une mesure corrective ou d'atténuation | une description détaillée, la cause racine, et les mesures appliquées et en cours |
+|---|---|---|
+| Alerte précoce | Sous 24 heures | Ce que l'on sait jusqu'ici, et si des actes malveillants sont soupçonnés |
+| Notification | Sous 72 heures | La nature de l'incident, une évaluation initiale et les mesures prises |
+| Rapport final | Sous un mois après la notification ; 14 jours après qu'une mesure corrective ou d'atténuation est disponible pour une vulnérabilité activement exploitée | Une description détaillée, la cause racine, et les mesures appliquées et en cours |
 
-## Les éléments de l'art. 33(3)
+## Champs de l'art. 33(3)
 
-Chaque étape comporte les quatre éléments énumérés à l'art. 33(3) du GDPR :
+Chaque étape porte les quatre éléments de l'art. 33(3) du RGPD :
 
-1. la nature de la violation, avec les catégories et le nombre approximatif de personnes concernées ainsi que d'enregistrements de données personnelles concernés
-2. le nom et les coordonnées du point de contact auprès duquel obtenir davantage d'informations
-3. les conséquences probables
-4. les mesures prises ou proposées pour remédier à la violation, y compris les mesures visant à en atténuer les éventuelles conséquences négatives
+1. La nature de la violation, avec les catégories et le nombre approximatif de personnes concernées et d'enregistrements.
+2. Le nom et les coordonnées du point de contact.
+3. Les conséquences probables.
+4. Les mesures prises ou proposées, y compris les mesures visant à atténuer les effets négatifs.
 
-Lorsqu'une valeur n'est pas encore connue, l'étape le signale et indique la date à laquelle elle le sera.
+Une valeur pas encore connue est indiquée comme telle, avec la date à laquelle elle le sera.
 
 ## Ce que reçoivent les clients
 
 Lorsqu'un incident touche une organisation :
 
-- chaque étape est envoyée sous forme d'avis dans le portail du compte et par e-mail, aux propriétaires et administrateurs de l'organisation ainsi qu'à son contact sécurité
-- l'avis et l'e-mail sont envoyés quelles que soient les préférences de notification, car il s'agit de communications de sécurité
-- un bandeau du portail renvoie vers la page de l'incident, qui présente chaque étape publiée
-- chaque étape propose un lot STIX 2.1 contenant les indicateurs de compromission, dans un format lisible par machine que les outils de sécurité peuvent importer
+- Chaque étape arrive sous forme d'avis dans le portail et d'e-mail aux propriétaires, aux administrateurs et au contact sécurité. Les préférences de notification ne s'appliquent pas, car ce sont des communications de sécurité.
+- Une bannière du portail renvoie à la page de l'incident, qui affiche chaque étape publiée.
+- Chaque étape propose un bundle STIX 2.1 avec les indicateurs de compromission pour les outils de sécurité.
 
-Une organisation non touchée ne reçoit rien. Les propriétaires et administrateurs définissent le contact sécurité de l'organisation dans le portail, afin que le message parvienne à la bonne personne.
+Une organisation qui n'est pas touchée ne reçoit rien. Les propriétaires et les administrateurs définissent le contact sécurité dans le portail.
 
-## Notifications réglementaires
+## Déclarations réglementaires
 
-Rediacc notifie ses propres incidents lorsque la loi l'exige.
-
-- **GDPR.** Lorsque Rediacc agit en tant que sous-traitant, l'avis échelonné informe le responsable du traitement dans les meilleurs délais (art. 33(2)), et c'est ce dernier qui décide de la notification à son autorité de contrôle. Lorsque Rediacc est le responsable du traitement, il notifie l'autorité de contrôle compétente dans un délai de 72 heures dans la mesure du possible (art. 33(1)).
-- **Cyber Resilience Act.** Depuis le 11 septembre 2026, l'art. 14 du règlement (UE) 2024/2847 impose au fabricant de notifier une vulnérabilité activement exploitée ou un incident grave affectant la sécurité d'un produit comportant des éléments numériques au CSIRT désigné et à l'ENISA, via la plateforme unique de notification. Les mêmes étapes de 24 heures, 72 heures et de rapport final s'appliquent, et le même dossier d'incident alimente à la fois l'avis aux clients et la déclaration.
+- **RGPD.** Lorsque Rediacc est sous-traitant, l'avis par étapes informe le responsable du traitement dans les meilleurs délais (art. 33(2)), et le responsable du traitement décide de notifier son autorité. Lorsque Rediacc est responsable du traitement, il notifie l'autorité de contrôle compétente dans les 72 heures lorsque c'est possible (art. 33(1)).
+- **Cyber Resilience Act.** À partir du 11 septembre 2026, l'art. 14 du règlement (UE) 2024/2847 exige qu'un fabricant déclare une vulnérabilité activement exploitée ou un incident grave au CSIRT désigné et à l'ENISA par la plateforme de déclaration unique, selon les mêmes étapes de 24 heures, 72 heures et finale. Un seul enregistrement d'incident alimente l'avis aux clients et la déclaration.
 
 ## Signaler un incident présumé
 
-Toute personne qui soupçonne un incident affectant Rediacc, y compris un client qui observe un comportement inattendu dans un composant Rediacc, écrit à [security@rediacc.com](mailto:security@rediacc.com). Le signalement d'une vulnérabilité suit la [politique de divulgation](/fr/docs/security-disclosure-policy).
+Toute personne qui soupçonne un incident touchant Rediacc, y compris un client qui constate un comportement inattendu dans un composant de Rediacc, écrit à [security@rediacc.com](mailto:security@rediacc.com).
+
+## Voir aussi
+
+- [Politique de divulgation des vulnérabilités](/fr/docs/security-disclosure-policy)
+- [Réponse aux incidents](/fr/docs/incident-response)
+- [Rapports d'incident](/fr/docs/incident-reports)

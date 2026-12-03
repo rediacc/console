@@ -1,0 +1,65 @@
+---
+title: "Modèle de sécurité : approbations, changement de clé et récupération"
+description: "Les rôles des passkeys, comment les commandes dangereuses sont approuvées, ce qui se passe lorsque la clé de l'organisation change, et ce qui est récupérable."
+category: Guides
+tags:
+  - security
+  - account
+subcategory: account
+order: 14.3
+language: fr
+sourceHash: "61d1dd9c4809cd9f"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+---
+
+# Modèle de sécurité : approbations, changement de clé et récupération
+
+Cette page couvre les passkeys qui déverrouillent et approuvent, les modes d'approbation des commandes dangereuses, le changement de clé et la récupération. Le modèle plus large figure dans [Modèle de sécurité](/fr/docs/security-model).
+
+## Rôles des passkeys
+
+| Rôle | Passkey | Usage |
+|---|---|---|
+| Clé de déverrouillage | Une passkey avec PRF : une clé de sécurité, un téléphone, le trousseau iCloud, Google Password Manager, 1Password | Ouvre la configuration |
+| Clé d'approbation | N'importe quelle passkey, Bitwarden compris | Signe les approbations ; n'ouvre jamais la configuration |
+
+Une même passkey remplit les deux rôles par défaut lorsqu'elle peut déverrouiller. Un membre ou l'organisation peut exiger une clé d'approbation distincte. Chaque membre conserve le code de récupération et une seconde clé de déverrouillage.
+
+## Approbations
+
+- **Mode sûr (par défaut).** Un toucher par commande dangereuse. Chaque approbation signe exactement cette commande et n'est valable qu'une fois.
+- **Dangerously allow.** L'organisation l'active (désactivé par défaut). Un membre l'active pour 15 minutes à 8 heures, une bannière s'affiche tant qu'il est actif, et il prend fin lorsque la configuration se verrouille.
+- **Demande toujours.** Les dépôts grand, les suppressions de dépôts entiers et chaque commande proposée par une IA.
+- **Routines planifiées.** Les contrôles de sécurité, les sauvegardes et les contrôles de santé n'appliquent que les types de correction pré-approuvés par un administrateur, sur les machines et dépôts approuvés. Tout le reste attend une personne.
+
+## Changement de clé
+
+Changer la clé de l'organisation (la CEK) a quatre effets :
+
+1. La nouvelle clé est scellée automatiquement pour chaque membre actuel.
+2. Chaque configuration et son historique sont rechiffrés.
+3. Le secret propre du serveur est remplacé.
+4. Les membres retirés ne reçoivent rien.
+
+Les administrateurs comparent un court code de vérification avec chaque membre pour confirmer que le serveur a remis la vraie clé. Une organisation peut choisir à la place de réinviter chaque membre après un changement de clé.
+
+## Ce qui est récupérable
+
+![Chemins de déverrouillage et de récupération](/img/security-unlock-recovery.svg)
+
+| Situation | Récupération |
+|---|---|
+| Appareil perdu | Déverrouiller avec la seconde clé de déverrouillage, puis ajouter un remplaçant |
+| Clés de déverrouillage perdues | Déverrouiller avec le kit de récupération, puis enrôler une nouvelle passkey |
+| Kit perdu | Le régénérer à partir d'une clé de déverrouillage valide ; l'ancienne impression cesse de fonctionner |
+| Tout est perdu | Un propriétaire ou un administrateur ajoute de nouveau le membre |
+| Le dernier détenteur de clés perd tout | Irrécupérable, c'est pourquoi une seconde clé de déverrouillage et un second détenteur de clés sont demandés |
+| Membre retiré | Ses clés et ses tokens disparaissent aussitôt |
+
+Le serveur refuse la suppression d'une clé de déverrouillage, le retrait d'un membre ou le départ d'un membre qui laisserait moins de deux détenteurs de clés et aucun code de récupération.
+
+## Voir aussi
+
+- [Modèle de sécurité](/fr/docs/security-model)
+- [Avis de sécurité](/fr/docs/security-advisories#approvals)
+- [Sécurité des agents IA](/fr/docs/ai-agents-safety)
