@@ -1305,13 +1305,11 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
   },
   'check:ci-health-coverage': {
     tracedAt: '2026-12-03T05:27Z',
-    tree: '5ab00f2441ff11cfd3f98d8a28ff4348ccb6299c',
-    verdict: 'whole-tree',
-    reason:
-      'reads untracked files no manifest node builds (.ci/scripts/quality/check_health_coverage.py (no manifest node builds it), .ci/config/health-coverage-allowlist.json (no manifest node builds it)); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to .ci/policy/carry-exempt.json with kind cache',
-    reads: 13,
+    tree: '57cc57a530040d455b454ac3cdad954822aebe1a',
+    verdict: 'paths',
+    reads: 15,
     listed: 4,
-    coveragePct: 100,
+    coveragePct: 0.1,
     seconds: 0.4,
   },
   'check:ci-hint-corpus': {

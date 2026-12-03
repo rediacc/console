@@ -11985,6 +11985,29 @@
     "id": "check:ci-health-coverage",
     "run": "npm run check:ci-health-coverage",
     "gate": true,
+    "paths": [
+      ".ci/config/health-coverage-allowlist.json",
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/deploy/account_api_smoke.py",
+      ".ci/rediacc_ci/deploy/verify_edge_endpoints.py",
+      ".ci/rediacc_ci/deploy/verify_stable_endpoints.py",
+      ".ci/rediacc_ci/quality/__init__.py",
+      ".ci/rediacc_ci/quality/gate_args.py",
+      ".ci/scripts/quality/_cipath.py",
+      ".ci/scripts/quality/_gate_args.py",
+      ".ci/scripts/quality/check_health_coverage.py",
+      ".npmrc",
+      "package.json",
+      "regions.json",
+      "workers/ops-health/src/targets.ts"
+    ],
+    "lists": [
+      ".ci",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/quality",
+      ".ci/scripts/quality"
+    ],
+    "pathsOrigin": "traced",
     "leaves": [
       ".ci/scripts/quality/check_health_coverage.py"
     ],
