@@ -15,6 +15,9 @@ proofs:
   - id: audit-unavailable
     ref: packages/cli/src/services/serve/audit.ts#AUDIT_UNAVAILABLE
     hash: aacbf094ec50
+  - id: config-write-failure-code
+    ref: packages/cli/src/services/core/config-write-errors.ts#configWriteFailureCode
+    hash: c401500f0be1
 ---
 
 # Proxy & Executor
@@ -46,7 +49,7 @@ Dangerous commands carry an approval signed by the member's approval key for exa
 
 ## Config changes
 
-<!-- proof: config-write-unavailable, audit-unavailable -->
+<!-- proof: config-write-unavailable, audit-unavailable, config-write-failure-code -->
 
 A command that changes the config, such as `repo create`, `repo fork` or `repo delete`, saves the change to the config store before it touches a machine. The hosted service pushes with the grant's own write access, within what the member's team may change, and a concurrent change from another device is merged and retried. When the change cannot be saved the command stops before any machine work and reports `CONFIG_WRITE_UNAVAILABLE` or `CONFIG_WRITE_FAILED`, so no volume or fork exists without a config entry. A timeout or lost stream never removes a repository entry whose job may still be running. A mutating command also fails with `AUDIT_UNAVAILABLE` when its audit event cannot be delivered.
 

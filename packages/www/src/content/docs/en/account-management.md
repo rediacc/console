@@ -11,6 +11,9 @@ proofs:
   - id: plan-limit-table
     ref: packages/shared/src/subscription/plan-limit-table.ts#PLAN_LIMIT_TABLE
     hash: 2d3eb6515fbe
+  - id: plan-default-activations
+    ref: packages/shared/src/subscription/plan-limit-table.ts#getDefaultActivations
+    hash: f234d5efebc1
 ---
 
 # Account Management
@@ -25,7 +28,7 @@ Each organization has a unique name, which defaults to the owner's email, a subs
 
 ## Plan limits
 
-<!-- proof: plan-limit-table -->
+<!-- proof: plan-limit-table, plan-default-activations -->
 
 Each plan sets the floating licenses a subscription carries and the limits that follow from them. One floating license activates one machine.
 

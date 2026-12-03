@@ -319,12 +319,12 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 
 | Where it runs | Registered | `gate: true` | Slow |
 |---|---|---|---|
-| (all lanes) | 423 | 406 | 78 |
+| (all lanes) | 424 | 407 | 78 |
 | local-only (CI never runs it) | 25 | 12 | 5 |
 | step / build-renet | 2 | 2 | 0 |
 | step / proxy-image-smoke | 1 | 1 | 1 |
 | step / proxy-wrangler-dev | 1 | 1 | 1 |
-| step / quality-account | 16 | 16 | 4 |
+| step / quality-account | 17 | 17 | 4 |
 | step / quality-branch | 13 | 13 | 5 |
 | step / quality-code | 109 | 109 | 14 |
 | step / quality-content | 50 | 50 | 4 |

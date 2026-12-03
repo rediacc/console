@@ -21,6 +21,9 @@ proofs:
   - id: org-executor-resolver
     ref: private/account/src/services/org-executor-resolver.service.ts#OrgExecutorResolver
     hash: da619a02fa35
+  - id: loopback-host
+    ref: private/account/src/services/org-executor-resolver.service.ts#isLoopbackHost
+    hash: eea4048eed87
 ---
 
 # On-Premise Installation
@@ -82,7 +85,7 @@ Status shows health, tier, certificate and image. `--machine` and `--repo` name 
 
 ## Remote MCP endpoint
 
-<!-- proof: onprem-mcp-mount, mcp-rate-calls, mcp-rate-concurrent, org-executor-resolver -->
+<!-- proof: onprem-mcp-mount, mcp-rate-calls, mcp-rate-concurrent, org-executor-resolver, loopback-host -->
 
 The server also hosts the [remote MCP endpoint](/en/docs/ai-agents-mcp-remote) under `/mcp`, so an agent connects to `/mcp/g/<grantId>` on the server's own domain instead of a `mcp.<region>.rediacc.cloud` address. The same handler runs here as in the cloud, over the server's own database, with the same limits of 60 calls per minute and 5 calls in flight per grant.
 
