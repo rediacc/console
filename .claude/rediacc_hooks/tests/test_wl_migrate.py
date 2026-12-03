@@ -961,3 +961,27 @@ def test_214_a_named_move_checks_every_argument_before_it_moves_anything(wl):
     )
     # CONTROL: the same peer, named alone, moves.
     assert "migrated 1 item" in mig(wl, "namedpr1")
+
+
+def test_215_an_idle_session_with_only_a_state_next_action_is_a_candidate(wl):
+    """Zero worklist items, no plan, one STATE.md `## Next action`: the STATE.md pass alone carries it.
+
+    Reggate debt 15f7b1e994f1. The plan cases above cover the plan pass; nothing covered the walk over `agent/<prefix>/` that exists for a session that ticked every item before it stopped. The fixture writes no plan, so deleting that pass leaves the peer unlisted.
+    """
+    spent_peer(wl, "cafe1234")
+    state_dir = wl.proj / "agent" / "cafe1234"
+    state_dir.mkdir(parents=True, exist_ok=True)
+    (state_dir / "STATE.md").write_text(
+        "# State\n\n## Next action\n\nFinish the batch-9 verification run.\n", encoding="utf-8"
+    )
+    rows = [c for c in candidates_json(wl) if c["prefix"] == "cafe1234"]
+    assert len(rows) == 1, "the STATE.md-only peer is not listed exactly once: %s" % rows
+    assert rows[0]["counts"] == {"open": 0, "inflight": 0, "deferred": 0}
+    assert rows[0]["plans"] == []
+    assert "batch-9 verification run" in rows[0]["next_action"], rows[0]["next_action"]
+
+    # CONTROL: without the Next action section the same peer is not a candidate.
+    (state_dir / "STATE.md").write_text("# State\n\nNothing pending.\n", encoding="utf-8")
+    assert [c for c in candidates_json(wl) if c["prefix"] == "cafe1234"] == [], (
+        "a STATE.md with no Next action still lists the peer"
+    )
