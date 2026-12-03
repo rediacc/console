@@ -47,6 +47,7 @@ from rediacc_ci import log, paths
 from rediacc_ci.dev import (
     landing,
     landing_promote,
+    proof_cycle,
     worktree_commit,
     worktree_lease,
     worktree_proof,
@@ -124,7 +125,7 @@ SUBCOMMAND_HELP = {
     "leases": worktree_lease.LEASES_HELP,
     "gc": worktree_lease.GC_HELP
     + "\nAfter the leases, a sweep (no --id) lists the proof tree: DELETE once idle past\n24 hours, clean and with no process in it, which --write removes; else KEEP.\n",
-    "proof": worktree_proof.PROOF_HELP,
+    "proof": worktree_proof.PROOF_HELP + "\n" + proof_cycle.CYCLE_HELP,
     "hold": worktree_lease.HOLD_HELP,
     "unhold": worktree_lease.UNHOLD_HELP,
     "lease-hook": "The WorktreeCreate hook: reads the harness JSON on stdin, prints the tree path.\n",
@@ -148,6 +149,7 @@ Commands:
   land --batch <id>...|--batch-all --all --me <prefix>  Land many leases with one generate and one narrow check
   landing [--promote]  Make or reuse the landing tree; --promote moves the development branch in
   proof [--at <sha>|status]  Make or move the detached proof tree beside the main checkout; status prints its drift
+  proof cycle --me <prefix>  One batch from the proof tree: freeze, vm, bench, live per target; prints the tick lines
   leases [--json]   List every lease with owner, base, dirty count and unlanded commits (read-only)
   gc [options]      List lease trees and pins as DELETE or KEEP; --write deletes what passes
   hold <id> --item <worklist id> --reason <text>  Park a finished lease until that open item's work exists
@@ -944,6 +946,11 @@ def main(argv: list[str]) -> int:
         _out()
         sys.stdout.write(MAIN_HELP)
         return 1
+    if command == "proof" and rest[:1] == ["cycle"]:
+        if any(arg in HELP_FLAGS for arg in rest[1:]):
+            sys.stdout.write(proof_cycle.CYCLE_HELP)
+            return 0
+        return proof_cycle.cmd_cycle(rest[1:])
     if any(arg in HELP_FLAGS for arg in rest):
         sys.stdout.write(SUBCOMMAND_HELP[command])
         return 0
