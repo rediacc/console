@@ -3,8 +3,8 @@
  *
  * One finding per declared proof (`ok`, `changed` with the stamped and the computed hash, or `missing` with the
  * resolver's reason), plus the page's own defects: `undeclared` (a section comment names an id the front matter does not
- * declare), `unbound` (a declared proof no section binds, so it checks code no prose relies on), and the parser's
- * `malformed` and `stray` problems. Every kind but `ok` is a failure; the approvals ledger, the EDIT path and the
+ * declare, or declares only in a malformed entry the parser dropped), `unbound` (a declared proof no section binds, so
+ * it checks code no prose relies on), and the parser's `malformed` and `stray` problems. Every kind but `ok` is a failure; the approvals ledger, the EDIT path and the
  * coverage baseline (D3) are the gate's business, layered on top of these findings, not folded into them.
  */
 import type { ProofDoc } from './doc.ts';
@@ -37,6 +37,11 @@ export interface ProofFinding {
 export function checkProofDoc(doc: ProofDoc, read: Reader): ProofFinding[] {
   const out: ProofFinding[] = doc.problems.map((p) => ({ ...p }));
   const declared = new Set(doc.proofs.map((p) => p.id));
+  // A declaration the parser refused (bad hash, bad ref, a duplicate) is dropped from doc.proofs but still names its id
+  // in a `malformed` problem, so a section binding it is told the declaration is broken, not that it is absent.
+  const refused = new Set(
+    doc.problems.filter((p) => p.kind === 'malformed' && p.proofId).map((p) => p.proofId)
+  );
   for (const s of doc.sections)
     for (const id of s.proofIds)
       if (!declared.has(id))
@@ -45,7 +50,9 @@ export function checkProofDoc(doc: ProofDoc, read: Reader): ProofFinding[] {
           proofId: id,
           section: s.heading,
           line: s.bindLine,
-          detail: `section "${s.heading}" binds proof ${id}, which the front matter does not declare`,
+          detail: refused.has(id)
+            ? `section "${s.heading}" binds proof ${id}, whose front-matter declaration is malformed and was dropped (see its malformed finding)`
+            : `section "${s.heading}" binds proof ${id}, which the front matter does not declare`,
         });
   for (const p of doc.proofs) {
     const sections = doc.sections.filter((s) => s.proofIds.includes(p.id)).map((s) => s.heading);

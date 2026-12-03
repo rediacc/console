@@ -48,13 +48,21 @@ export type Resolution =
     }
   | { status: 'missing'; reason: MissingReason; detail: string };
 
-/** A reader over a directory. Only a missing path answers undefined; any other read error throws. */
+/**
+ * A reader over a directory. A missing path answers undefined, and so does a path that leaves the root, lexically or
+ * through a symlink anywhere along it (the real path is checked against the root's real path, so a link inside the
+ * tree pointing outside it reads as no file). Any other read error throws.
+ */
 export function readerAt(root: string): Reader {
   const base = path.resolve(root);
+  let realBase: string | undefined;
+  const inside = (p: string, b: string): boolean => p === b || p.startsWith(b + path.sep);
   return (rel) => {
     const abs = path.resolve(base, rel);
-    if (abs !== base && !abs.startsWith(base + path.sep)) return undefined;
+    if (!inside(abs, base)) return undefined;
     try {
+      realBase ??= fs.realpathSync(base);
+      if (!inside(fs.realpathSync(abs), realBase)) return undefined;
       if (!fs.statSync(abs).isFile()) return undefined;
       return fs.readFileSync(abs, 'utf8');
     } catch (e) {
@@ -112,7 +120,7 @@ export function resolveProof(ref: string, read: Reader): Resolution {
   const parsed = parseRef(ref);
   if ('error' in parsed) return missing('ref', parsed.error);
   const src = read(parsed.file);
-  if (src === undefined) return missing('file', `${parsed.file} does not exist`);
+  if (src === undefined) return missing('file', `${parsed.file} does not exist inside the tree`);
   const lang = langOf(parsed.file);
 
   let lexed: Lexed = { comments: [], verbatim: [] };

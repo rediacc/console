@@ -153,6 +153,19 @@ stability('ts range 3-6', 'src/a.ts', 'src/a.ts:3-6', {
     'ts: whitespace inside a template literal moves the hash',
     hashOf('src/a.ts', tpl, 'src/a.ts#greet') !== hashOf('src/a.ts', TS, 'src/a.ts#greet')
   );
+  // A template literal TYPE's text is a string too: a space inside it moves the hash, a space inside its `${ }` does not.
+  const ttype = (body: string): string =>
+    hashOf('src/t.ts', `export type Key = ${body};\n`, 'src/t.ts#Key');
+  check(
+    'ts: whitespace inside a template literal type moves the hash',
+    ttype('`a - ${string}`') !== ttype('`a  - ${string}`') &&
+      ttype('`a - ${string}`') !== ttype('`a-${string}`'),
+    `${ttype('`a - ${string}`')} vs ${ttype('`a  - ${string}`')} vs ${ttype('`a-${string}`')}`
+  );
+  check(
+    'ts: ...while whitespace inside its ${ } holes holds',
+    ttype('`a - ${string}`') === ttype('`a - ${ string }`')
+  );
   // A member hash covers that member only; the class hash covers every member.
   const otherChanged = edit(TS, ['    x();', '    x(1);']);
   check(
@@ -237,6 +250,31 @@ const goVariants: Variants = {
 stability('go func Greet', 'svc/a.go', 'svc/a.go#Greet', goVariants);
 stability('go method Store.Bump', 'svc/a.go', 'svc/a.go#Store.Bump', goVariants);
 stability('go grouped const B', 'svc/a.go', 'svc/a.go#B', goVariants);
+/** `src` with marker lines for region `name` before the line matching `first` and after the line matching `last`. */
+function marked(src: string, name: string, first: RegExp, last: RegExp, lead: string): string {
+  const lines = src.split('\n');
+  const a = lines.findIndex((l) => first.test(l));
+  const b = lines.findLastIndex((l) => last.test(l));
+  if (a < 0 || b < a) throw new Error(`fixture markers did not land for region ${name}`);
+  lines.splice(b + 1, 0, `${lead} docs-proof-end: ${name}`);
+  lines.splice(a, 0, `${lead} docs-proof: ${name}`);
+  return lines.join('\n');
+}
+const regionOf = (v: Variants, mark: (src: string) => string): Variants => ({
+  base: mark(v.base),
+  whitespace: mark(v.whitespace),
+  comment: mark(v.comment),
+  body: mark(v.body),
+});
+// Region `bump` wraps Store.Bump; every goVariants edit to Bump's body lands inside it.
+stability(
+  'go region bump',
+  'svc/a.go',
+  'svc/a.go#region:bump',
+  regionOf(goVariants, (src) => marked(src, 'bump', /^func \(s \*Store\) Bump/, /^}$/, '//'))
+);
+// Lines 13-16 are Store.Bump; every goVariants edit keeps each line where it was.
+stability('go range 13-16', 'svc/a.go', 'svc/a.go:13-16', goVariants);
 check(
   'go: a `//` inside a string is content, so editing it moves the hash',
   hashOf('svc/a.go', edit(GO, ['not a comment', 'not a remark']), 'svc/a.go#Greet') !==
@@ -289,6 +327,20 @@ const pyVariants: Variants = {
 };
 stability('py def greet', 'tool/a.py', 'tool/a.py#greet', pyVariants);
 stability('py method Store.bump', 'tool/a.py', 'tool/a.py#Store.bump', pyVariants);
+// Region `bump` wraps Store.bump with `#` markers at column 0, legal anywhere in a Python class body.
+stability(
+  'py region bump',
+  'tool/a.py',
+  'tool/a.py#region:bump',
+  regionOf(pyVariants, (src) => marked(src, 'bump', /def bump\(/, /return self\.count/, '#'))
+);
+// Lines 10-13 are Store.bump. pyVariants adds lines, so the range case uses edits that keep every line where it was.
+stability('py range 10-13', 'tool/a.py', 'tool/a.py:10-13', {
+  base: PY,
+  whitespace: edit(pyHalfIndent, ['self.count += by', 'self.count+=by']),
+  comment: edit(PY, ['self.count += by', 'self.count += by  # step']),
+  body: pyVariants.body,
+});
 check(
   'py: a sibling method edit leaves Store.bump alone',
   hashOf('tool/a.py', edit(PY, ['        pass', '        return 1']), 'tool/a.py#Store.bump') ===
@@ -372,6 +424,33 @@ missing(
   'parse'
 );
 missing('a ref escaping the tree', 'src/a.ts', TS, '../outside.ts#greet', 'ref');
+{
+  // A symlink inside the tree pointing at a file outside it reads as no file; a link that stays inside still reads.
+  const outside = fs.mkdtempSync(path.join(tmp, 'outside-'));
+  fs.writeFileSync(path.join(outside, 'secret.ts'), TS);
+  const root = fs.mkdtempSync(path.join(tmp, 'tree-'));
+  fs.mkdirSync(path.join(root, 'src'));
+  fs.writeFileSync(path.join(root, 'src/a.ts'), TS);
+  fs.symlinkSync(path.join(outside, 'secret.ts'), path.join(root, 'src/out.ts'));
+  fs.symlinkSync(outside, path.join(root, 'linkdir'));
+  fs.symlinkSync(path.join(root, 'src/a.ts'), path.join(root, 'src/in.ts'));
+  const out = resolveProof('src/out.ts#greet', readerAt(root));
+  check(
+    'missing: a symlinked file leaving the tree is a missing file',
+    out.status === 'missing' && out.reason === 'file',
+    JSON.stringify(out)
+  );
+  const dir = resolveProof('linkdir/secret.ts#greet', readerAt(root));
+  check(
+    'missing: a file under a symlinked directory leaving the tree is a missing file',
+    dir.status === 'missing' && dir.reason === 'file',
+    JSON.stringify(dir)
+  );
+  check(
+    'control: a symlink that stays inside the tree still resolves',
+    resolveProof('src/in.ts#greet', readerAt(root)).status === 'ok'
+  );
+}
 check(
   'region: a region in a non-code file still resolves (markers in `#` comments)',
   resolveIn(
@@ -556,6 +635,18 @@ check(
   check(
     'check: a ref with no #symbol, region or range is malformed',
     malformed.some((x) => x.proofId === 'b')
+  );
+  const und = f.filter((x) => x.kind === 'undeclared');
+  check(
+    'check: a section binding a malformed declaration says it is malformed, not undeclared',
+    und.some(
+      (x) => x.proofId === 'b' && /malformed/.test(x.detail) && !/does not declare/.test(x.detail)
+    ),
+    JSON.stringify(und)
+  );
+  check(
+    'control: ...while a truly undeclared id still says the front matter does not declare it',
+    kinds('undeclared').some((x) => x.proofId === 'ghost' && /does not declare/.test(x.detail))
   );
   check(
     'check: a declared proof no section binds is unbound',

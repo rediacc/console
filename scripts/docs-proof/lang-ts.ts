@@ -45,8 +45,14 @@ export function parseTs(file: string, src: string): TsParsed | { error: string }
       verbatim.push({ start: n.start, end: n.end });
       return false;
     }
+    // An expression template's holes are `expressions`, a template literal type's are `types`; both keep their text
+    // verbatim, since a space inside either changes the string it denotes.
     if (n.type === 'TemplateLiteral') {
-      verbatim.push(...templateGaps(src, n));
+      verbatim.push(...templateGaps(src, n, n.expressions));
+      return true;
+    }
+    if (n.type === 'TSTemplateLiteralType') {
+      verbatim.push(...templateGaps(src, n, n.types));
       return true;
     }
     return true;
@@ -67,12 +73,12 @@ function walk(n: Node, visit: (n: Node) => boolean): void {
 }
 
 /**
- * A template literal's text between its expressions, as verbatim ranges. The `${` that opens an expression and the
- * `}` that closes one are code, with the whitespace beside them, so `${ name }` and `${name}` hash alike while a space
- * in the template's text does not.
+ * A template literal's (or a template literal type's) text between its holes, as verbatim ranges. The `${` that opens
+ * a hole and the `}` that closes one are code, with the whitespace beside them, so `${ name }` and `${name}` hash alike
+ * while a space in the template's text does not.
  */
-function templateGaps(src: string, n: Node): VerbatimRange[] {
-  const exprs = (n.expressions as Node[]).slice().sort((a, b) => a.start - b.start);
+function templateGaps(src: string, n: Node, holes: unknown): VerbatimRange[] {
+  const exprs = list(holes).sort((a, b) => a.start - b.start);
   const out: VerbatimRange[] = [];
   let from = n.start;
   const push = (start: number, end: number): void => {

@@ -3,7 +3,9 @@
  *   `#Symbol` or `#A.b.c`     a declaration, or a member path into one (preferred),
  *   `#region:<name>`          the lines between `docs-proof: <name>` and `docs-proof-end: <name>` markers,
  *   `:<start>-<end>`          an inclusive 1-based line range (the fallback, reported as fragile).
- * An absolute path or one that climbs out of the tree is refused here, so no resolver ever reads outside the root.
+ * An absolute path or one that climbs out of the tree is refused here; a symlink inside the tree that points outside it
+ * is refused by `readerAt` (resolve.ts), which checks each real path against the root's. Together no resolver reads
+ * outside the root.
  */
 export type ParsedRef =
   | { file: string; kind: 'symbol'; path: string[] }
