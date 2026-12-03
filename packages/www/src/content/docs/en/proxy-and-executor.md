@@ -8,6 +8,13 @@ tags:
 subcategory: architecture
 order: 4
 language: en
+proofs:
+  - id: config-write-unavailable
+    ref: packages/cli/src/services/core/config-write-errors.ts#ConfigWriteUnavailableError
+    hash: 7534b062fdb6
+  - id: audit-unavailable
+    ref: packages/cli/src/services/serve/audit.ts#AUDIT_UNAVAILABLE
+    hash: aacbf094ec50
 ---
 
 # Proxy & Executor
@@ -38,6 +45,8 @@ A session belongs to one grant and one team. A user in two teams gets two sessio
 Dangerous commands carry an approval signed by the member's approval key for exactly that command, and the service runs each approval once. Unattended work, such as scheduled routines and agent grants, receives only the machines and repositories approved for it. Host-local runtime data in a config never reaches the service.
 
 ## Config changes
+
+<!-- proof: config-write-unavailable, audit-unavailable -->
 
 A command that changes the config, such as `repo create`, `repo fork` or `repo delete`, saves the change to the config store before it touches a machine. The hosted service pushes with the grant's own write access, within what the member's team may change, and a concurrent change from another device is merged and retried. When the change cannot be saved the command stops before any machine work and reports `CONFIG_WRITE_UNAVAILABLE` or `CONFIG_WRITE_FAILED`, so no volume or fork exists without a config entry. A timeout or lost stream never removes a repository entry whose job may still be running. A mutating command also fails with `AUDIT_UNAVAILABLE` when its audit event cannot be delivered.
 

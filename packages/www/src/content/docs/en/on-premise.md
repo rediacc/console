@@ -8,6 +8,19 @@ tags:
 subcategory: setup
 order: 5
 language: en
+proofs:
+  - id: onprem-mcp-mount
+    ref: private/account/src/routes/on-premise-index.ts#createOnPremiseRoutes
+    hash: 53bbe6479d79
+  - id: mcp-rate-calls
+    ref: packages/shared/src/mcp-host/rate.ts#RATE_CALLS_PER_MINUTE
+    hash: e5e6dafa2aa4
+  - id: mcp-rate-concurrent
+    ref: packages/shared/src/mcp-host/rate.ts#RATE_MAX_CONCURRENT
+    hash: 804757e4e369
+  - id: org-executor-resolver
+    ref: private/account/src/services/org-executor-resolver.service.ts#OrgExecutorResolver
+    hash: da619a02fa35
 ---
 
 # On-Premise Installation
@@ -68,6 +81,8 @@ Status shows health, tier, certificate and image. `--machine` and `--repo` name 
 `rdc server upgrade` forks the repository as a rollback point, places the new image, reapplies the template when the built-in one is newer, and restarts. It accepts `--image`, `--image-file` and `--local-image` like the install.
 
 ## Remote MCP endpoint
+
+<!-- proof: onprem-mcp-mount, mcp-rate-calls, mcp-rate-concurrent, org-executor-resolver -->
 
 The server also hosts the [remote MCP endpoint](/en/docs/ai-agents-mcp-remote) under `/mcp`, so an agent connects to `/mcp/g/<grantId>` on the server's own domain instead of a `mcp.<region>.rediacc.cloud` address. The same handler runs here as in the cloud, over the server's own database, with the same limits of 60 calls per minute and 5 calls in flight per grant.
 

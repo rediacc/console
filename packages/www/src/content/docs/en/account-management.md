@@ -7,6 +7,10 @@ tags:
 subcategory: account
 order: 12
 language: en
+proofs:
+  - id: plan-limit-table
+    ref: packages/shared/src/subscription/plan-limit-table.ts#PLAN_LIMIT_TABLE
+    hash: 2d3eb6515fbe
 ---
 
 # Account Management
@@ -20,6 +24,8 @@ Registering an account creates an organization automatically. The organization i
 Each organization has a unique name, which defaults to the owner's email, a subscription and a default team that every member joins automatically. New accounts start a 14-day trial. The data region chosen at sign-up is permanent, and the region badge in the portal shows it. See [Data Regions](/en/docs/data-regions). Accounts on the Edge channel show an Edge badge in the sidebar. See [Release Channels](/en/docs/release-channels).
 
 ## Plan limits
+
+<!-- proof: plan-limit-table -->
 
 Each plan sets the floating licenses a subscription carries and the limits that follow from them. One floating license activates one machine.
 
