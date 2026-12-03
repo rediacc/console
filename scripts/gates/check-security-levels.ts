@@ -1,0 +1,1114 @@
+/**
+ * check:ci-security-levels: the org security-level registry (packages/shared/src/policy/security-levels.ts)
+ * and the account schema agree, and the registry is internally sound (PLAN-org-security-levels D2).
+ *
+ * WHY. Every org security knob lives on its own table and route. The registry is the one place that
+ * says which way each knob is stricter and what each preset writes, and posture, presets, drift and the
+ * compliance export all read it. A security column added without a registry entry is a knob no preset
+ * moves and no checklist sees; an entry whose column was renamed reads nothing; a preset that loosens on
+ * the way up is a "Hardened" that is weaker than Standard. Each of those is silent at runtime.
+ *
+ * THE CHECKS, in report order:
+ *   coverage   every column of each watched table is a registry `storage` column (or mirror) or a
+ *              NOT_SECURITY_COLUMNS line with its reason; every POLICY_RULE_KEYS entry is a registry
+ *              `policyKey` or a POLICY_KEYS_OUTSIDE_LEVELS line with its reason; every storage table is
+ *              watched; no column or key is claimed twice.
+ *   stale      a registry storage, mirror, NOT_SECURITY_COLUMNS line or POLICY_KEYS_OUTSIDE_LEVELS line
+ *              naming a table, column or policy key that does not exist.
+ *   monotonic  every preset entry carries levels, and each preset or recommend entry with levels has
+ *              Hardened at least as strict as Standard and Strict at least as strict as Hardened.
+ *   ceremony   a key in CEREMONY_KEYS is registered as `ceremony`; no ceremony or excluded entry carries
+ *              levels; every `ceremony` entry is listed in CEREMONY_KEYS (the gate's independent witness).
+ *   defaults   each preset or recommend entry's column default is AT LEAST AS STRICT as its Standard
+ *              level (see DEFAULTS below).
+ *   controls   every preset and recommend entry cites at least one SOC 2 and one ISO 27001 control.
+ *
+ * DEFAULTS: AT LEAST AS STRICT, NOT EQUAL. D2 asks that Standard EQUAL the column default, while D1
+ * defines Standard as "today's admitted range" and puts the dangerous-allow Standard at "permitted, cap
+ * 480" over a column that defaults to off. The landed registry test (R2) reads the off default as
+ * meeting every level. Equality would therefore be red on the tree for a reason that is not a defect,
+ * so the check is `stricterOrEqual(direction, default, standard)`: a default LOOSER than Standard fails
+ * (an org that never touched the knob would not meet Standard), and a default STRICTER than Standard
+ * passes but is PRINTED on every run, so the difference stays visible rather than absorbed.
+ *
+ * A null column default reads as the direction's loosest value: unbounded for the numeric directions,
+ * the last member of an `order` (the registry's stepupMinimum note: null is the weakest method), the
+ * empty list for a superset. A NOT NULL column with no default, or an SQL or function default, cannot be
+ * compared and fails. A sealed-policy entry with no plaintext mirror has no column default; it is
+ * printed as not compared.
+ *
+ * CONTROL FIRST. Every run merges the four planted defects of
+ * packages/shared/src/policy/__fixtures__/security-levels-control.ts into the REAL registry and the
+ * REAL schema and judges that world before the real one. Each plant must fire exactly its own finding
+ * and the plants together nothing else, else the gate exits 1 naming the check that could not fire.
+ * `SECURITY_LEVELS_CONTROL_DROP=<check>[,<check>]` withholds a plant while still expecting its finding;
+ * it exists so the gate's own test can watch that refusal happen, and it can only make the gate red.
+ *
+ * Run: npx tsx scripts/gates/check-security-levels.ts [--selftest]
+ *
+ * ---- gate ----
+ * step: Org security levels match the account schema
+ * needs: node, submodules
+ * lane: quality-account
+ * selftest: true
+ * why: a security column with no registry entry is a knob no preset moves and no checklist sees, and a preset that
+ *      loosens on the way up is a Hardened weaker than Standard; both are silent at runtime (PLAN-org-security-levels D2)
+ * ---- end gate ----
+ */
+
+import path from 'node:path';
+import process from 'node:process';
+import { pathToFileURL } from 'node:url';
+import {
+  SECURITY_LEVELS_CONTROL_CHECKS,
+  SECURITY_LEVELS_CONTROL_PLANTS,
+  type SecurityLevelsControlPlant,
+} from '../../packages/shared/src/policy/__fixtures__/security-levels-control.js';
+import { POLICY_RULE_KEYS } from '../../packages/shared/src/policy/schema.js';
+import {
+  ISO27001_CONTROLS,
+  SECURITY_SETTINGS,
+  type SecuritySetting,
+  type SettingDirection,
+  SOC2_CONTROLS,
+  stricterOrEqual,
+} from '../../packages/shared/src/policy/security-levels.js';
+import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
+import { type ControlCase, dispatchSelftest, refuse, requireControls } from '../lib/controls.js';
+import { isEntryPoint } from '../lib/entry-point.js';
+import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
+
+const REGISTRY_REL = 'packages/shared/src/policy/security-levels.ts';
+const GATE_REL = 'scripts/gates/check-security-levels.ts';
+
+/** The account schema modules the watched tables are read from, relative to private/account. */
+export const SCHEMA_FILES = ['src/db/schema.ts', 'src/db/config-schema.ts'] as const;
+
+export interface WatchedTable {
+  readonly table: string;
+  /** Set while the table has not landed: its absence is printed, never a finding. */
+  readonly pending?: string;
+}
+
+/** The tables whose every column is a security setting or says why not (D2 step 2). */
+export const WATCHED_TABLES: readonly WatchedTable[] = [
+  { table: 'config_stores' },
+  { table: 'config_policies' },
+  { table: 'organizations' },
+  {
+    table: 'org_security_settings',
+    pending:
+      'lands with the D4-D7 boxes of PLAN-org-security-levels; checked in full once it exists',
+  },
+];
+
+/** Columns of watched tables that are not security settings, keyed `table.column`, each with its reason. */
+export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
+  'config_stores.id': 'row identity',
+  'config_stores.org_id': 'row identity: the owning org',
+  'config_stores.sdk_master': 'key material, never an org-set value',
+  'config_stores.server_secret': 'key material, never an org-set value',
+  'config_stores.sdk_window_seconds':
+    'a fixed SDK derivation parameter with no org-facing writer; not a knob an owner sets',
+  'config_stores.encrypted_org_passphrase': 'key material, never an org-set value',
+  'config_stores.server_recoverable_org_passphrase': 'key material, never an org-set value',
+  'config_stores.cek_generation': 'a rotation counter moved by key rotation, not a setting',
+  'config_stores.created_at': 'row bookkeeping',
+  'config_stores.updated_at': 'row bookkeeping',
+  'config_policies.id': 'row identity',
+  'config_policies.config_store_id': 'row identity: the owning store',
+  'config_policies.config_id': 'row identity: the governed config entry',
+  'config_policies.team_id': 'row identity: null on the org row, the team otherwise',
+  'config_policies.version': 'the compare-and-swap version of the sealed record',
+  'config_policies.ciphertext':
+    'the sealed policy document; its security keys are judged through POLICY_RULE_KEYS',
+  'config_policies.cek_generation': 'the generation the record was sealed under',
+  'config_policies.updated_by_user_id': 'row bookkeeping',
+  'config_policies.updated_at': 'row bookkeeping',
+  'organizations.id': 'row identity',
+  'organizations.name': 'display name',
+  'organizations.owner_user_id': 'ownership, moved only by a transfer, never by a level',
+  'organizations.customer_id': 'billing identity',
+  'organizations.data_region': 'data residency, chosen at creation; not a security level',
+  'organizations.console_executor_blocked_at': 'a root (operator) switch, not an org-set value',
+  'organizations.ai_credits_blocked_at': 'a root (operator) switch, not an org-set value',
+  'organizations.executor_placement': 'executor placement bookkeeping',
+  'organizations.executor_relocated_at': 'executor placement bookkeeping',
+  'organizations.executor_url': 'on-premise deployment wiring, not a level',
+  'organizations.executor_ca_pem': 'on-premise deployment wiring, not a level',
+  'organizations.audit_visible_from': 'support audit visibility, set by support',
+  'organizations.audit_paid_seen_at': 'audit retention bookkeeping',
+  'organizations.security_contact_name':
+    'the display name beside security_contact_email; the contact ceremony is judged by the email',
+  'organizations.ai_feedback_offers_off_at': 'a product preference (bug-report offers)',
+  'organizations.ai_members_choose_model': 'a product preference (AI model choice)',
+  'organizations.ai_allowed_models': 'a product preference (AI model list)',
+  'organizations.advisory_broadcast_opt_out_at': 'a product preference (advisory broadcasts)',
+  'organizations.created_at': 'row bookkeeping',
+  'organizations.updated_at': 'row bookkeeping',
+};
+
+/** POLICY_RULE_KEYS that no level can name a value for, each with its reason. */
+export const POLICY_KEYS_OUTSIDE_LEVELS: Readonly<Record<string, string>> = {
+  commands: 'org-specific authorization content (which commands); no level can name a value',
+  machines: 'org-specific authorization content (which machines); no level can name a value',
+  repos: 'org-specific authorization content (which repos); no level can name a value',
+  allowGrandRepos:
+    'org-specific authorization content (which grand repos); no level can name a value',
+  allowClusterOps:
+    'org-specific authorization content (cluster operations); no level can name a value',
+  mutationScopes:
+    'org-specific authorization content (mutation classes); no level can name a value',
+};
+
+/**
+ * The ceremonies of D1 that the registry holds today, as an independent witness: a preset must never
+ * write them, so a flip of their `apply.mode` is a finding. Team isolation, renet enforcement, owner
+ * recovery and backup codes confirmed join this list in the box that registers them.
+ */
+export const CEREMONY_KEYS: readonly string[] = [
+  'config.requirePasskey',
+  'config.requireSeparateApprovalKey',
+  'notice.securityContact',
+];
+
+export interface ColumnInfo {
+  readonly name: string;
+  readonly hasDefault: boolean;
+  readonly default: unknown;
+  readonly notNull: boolean;
+}
+
+export interface World {
+  readonly settings: readonly SecuritySetting[];
+  readonly tables: ReadonlyMap<string, ReadonlyMap<string, ColumnInfo>>;
+  readonly watched: readonly WatchedTable[];
+  readonly notSecurityColumns: Readonly<Record<string, string>>;
+  readonly policyKeys: readonly string[];
+  readonly policyKeysOutsideLevels: Readonly<Record<string, string>>;
+  readonly ceremonyKeys: readonly string[];
+}
+
+export const CHECKS = [
+  'coverage',
+  'stale',
+  'monotonic',
+  'ceremony',
+  'defaults',
+  'controls',
+] as const;
+export type CheckName = (typeof CHECKS)[number];
+
+export interface Finding {
+  readonly check: CheckName;
+  readonly subject: string;
+  readonly message: string;
+  readonly fix: string;
+}
+
+export const findingId = (f: { check: string; subject: string }): string =>
+  `${f.check}:${f.subject}`;
+
+export interface Report {
+  readonly findings: Finding[];
+  /** Entries whose column default is strictly stricter than Standard: passes, printed every run. */
+  readonly stricterDefaults: string[];
+  /** Entries with levels whose default could not be read from a column (sealed key, no mirror). */
+  readonly uncomparedDefaults: string[];
+  readonly comparedDefaults: number;
+  readonly watchedPresent: string[];
+  readonly watchedPending: string[];
+  readonly columnsSeen: number;
+  readonly columnsRegistered: number;
+  readonly columnsExcused: number;
+}
+
+const isColumnStorage = (
+  s: SecuritySetting['storage']
+): s is { readonly table: string; readonly columns: readonly [string, ...string[]] } =>
+  'table' in s;
+
+/** Every `table.column` a setting claims: its storage columns, or its policy mirror. */
+export function claimedColumns(setting: SecuritySetting): string[] {
+  const s = setting.storage;
+  if (isColumnStorage(s)) return s.columns.map((c) => `${s.table}.${c}`);
+  return s.mirror ? [`${s.mirror.table}.${s.mirror.column}`] : [];
+}
+
+const hasLevels = (s: SecuritySetting): boolean => s.levels !== undefined;
+const levelled = (s: SecuritySetting): boolean =>
+  s.apply.mode === 'preset' || s.apply.mode === 'recommend';
+
+function dotted(ref: string): [string, string] {
+  const i = ref.indexOf('.');
+  return [ref.slice(0, i), ref.slice(i + 1)];
+}
+
+function columnExists(
+  tables: ReadonlyMap<string, ReadonlyMap<string, ColumnInfo>>,
+  ref: string
+): boolean {
+  const [t, c] = dotted(ref);
+  return tables.get(t)?.has(c) ?? false;
+}
+
+export function checkCoverage(w: World): Finding[] {
+  const out: Finding[] = [];
+  const claims = new Map<string, string[]>();
+  const keys = new Map<string, number>();
+  for (const s of w.settings) {
+    keys.set(s.key, (keys.get(s.key) ?? 0) + 1);
+    for (const ref of claimedColumns(s)) claims.set(ref, [...(claims.get(ref) ?? []), s.key]);
+    const table = isColumnStorage(s.storage) ? s.storage.table : s.storage.mirror?.table;
+    if (table !== undefined && !w.watched.some((t) => t.table === table)) {
+      out.push({
+        check: 'coverage',
+        subject: `${s.key}@${table}`,
+        message: `${s.key} stores on ${table}, which is not a watched table, so its sibling columns go unjudged`,
+        fix: `add { table: '${table}' } to WATCHED_TABLES in ${GATE_REL} and classify its columns`,
+      });
+    }
+  }
+  for (const [key, n] of keys) {
+    if (n > 1)
+      out.push({
+        check: 'coverage',
+        subject: key,
+        message: `${key} is registered ${n} times`,
+        fix: `keep one entry for ${key} in ${REGISTRY_REL}`,
+      });
+  }
+  for (const [ref, owners] of claims) {
+    if (owners.length > 1)
+      out.push({
+        check: 'coverage',
+        subject: ref,
+        message: `${ref} is the storage of ${owners.length} entries (${owners.join(', ')})`,
+        fix: 'one column is one setting; merge the entries or give each its own column',
+      });
+  }
+  for (const wt of w.watched) {
+    const cols = w.tables.get(wt.table);
+    if (!cols) {
+      if (!wt.pending)
+        out.push({
+          check: 'coverage',
+          subject: wt.table,
+          message: `watched table ${wt.table} is not in the account schema (${SCHEMA_FILES.join(', ')})`,
+          fix: `correct the name in WATCHED_TABLES of ${GATE_REL}, or mark it pending with the box that lands it`,
+        });
+      continue;
+    }
+    for (const col of cols.keys()) {
+      const ref = `${wt.table}.${col}`;
+      const claimed = claims.has(ref);
+      const excused = Object.hasOwn(w.notSecurityColumns, ref);
+      if (claimed && excused) {
+        out.push({
+          check: 'coverage',
+          subject: ref,
+          message: `${ref} is both registered (${claims.get(ref)?.join(', ')}) and listed in NOT_SECURITY_COLUMNS`,
+          fix: `delete its NOT_SECURITY_COLUMNS line in ${GATE_REL}`,
+        });
+      } else if (!claimed && !excused) {
+        out.push({
+          check: 'coverage',
+          subject: ref,
+          message: `${ref} is a column of a watched table that no registry entry stores`,
+          fix: `register it in ${REGISTRY_REL} in the commit that adds it, or, if it is not a security setting, add it to NOT_SECURITY_COLUMNS in ${GATE_REL} with the reason`,
+        });
+      }
+    }
+  }
+  const policyClaims = new Set(
+    w.settings.flatMap((s) => (isColumnStorage(s.storage) ? [] : [s.storage.policyKey as string]))
+  );
+  for (const key of w.policyKeys) {
+    const claimed = policyClaims.has(key);
+    const excused = Object.hasOwn(w.policyKeysOutsideLevels, key);
+    if (claimed && excused)
+      out.push({
+        check: 'coverage',
+        subject: `policy:${key}`,
+        message: `policy key ${key} is both registered and listed in POLICY_KEYS_OUTSIDE_LEVELS`,
+        fix: `delete its POLICY_KEYS_OUTSIDE_LEVELS line in ${GATE_REL}`,
+      });
+    else if (!claimed && !excused)
+      out.push({
+        check: 'coverage',
+        subject: `policy:${key}`,
+        message: `policy rule key ${key} is neither registered nor excluded`,
+        fix: `register it in ${REGISTRY_REL}, or add it to POLICY_KEYS_OUTSIDE_LEVELS in ${GATE_REL} with the reason`,
+      });
+  }
+  return out;
+}
+
+export function checkStale(w: World): Finding[] {
+  const out: Finding[] = [];
+  for (const s of w.settings) {
+    const st = s.storage;
+    const missing: string[] = [];
+    if (isColumnStorage(st)) {
+      if (!w.tables.has(st.table)) missing.push(`table ${st.table}`);
+      else
+        for (const c of st.columns)
+          if (!columnExists(w.tables, `${st.table}.${c}`)) missing.push(`column ${st.table}.${c}`);
+    } else {
+      if (!w.policyKeys.includes(st.policyKey)) missing.push(`policy key ${st.policyKey}`);
+      if (st.mirror && !columnExists(w.tables, `${st.mirror.table}.${st.mirror.column}`))
+        missing.push(`mirror column ${st.mirror.table}.${st.mirror.column}`);
+    }
+    if (missing.length > 0)
+      out.push({
+        check: 'stale',
+        subject: s.key,
+        message: `${s.key} stores on ${missing.join(', ')}, which does not exist`,
+        fix: `point ${s.key} in ${REGISTRY_REL} at the column that holds it, or delete the entry with its knob`,
+      });
+  }
+  const pendingAbsent = new Set(
+    w.watched.filter((t) => t.pending && !w.tables.has(t.table)).map((t) => t.table)
+  );
+  for (const ref of Object.keys(w.notSecurityColumns)) {
+    const [t] = dotted(ref);
+    if (pendingAbsent.has(t)) continue;
+    if (!w.watched.some((x) => x.table === t) || !columnExists(w.tables, ref))
+      out.push({
+        check: 'stale',
+        subject: `not-security:${ref}`,
+        message: `NOT_SECURITY_COLUMNS names ${ref}, which is not a column of a watched table`,
+        fix: `delete the line from ${GATE_REL}`,
+      });
+  }
+  for (const key of Object.keys(w.policyKeysOutsideLevels))
+    if (!w.policyKeys.includes(key))
+      out.push({
+        check: 'stale',
+        subject: `policy-outside:${key}`,
+        message: `POLICY_KEYS_OUTSIDE_LEVELS names ${key}, which is not a POLICY_RULE_KEYS entry`,
+        fix: `delete the line from ${GATE_REL}`,
+      });
+  return out;
+}
+
+function tryStricter(d: SettingDirection, a: unknown, b: unknown): boolean | string {
+  try {
+    return stricterOrEqual(d, a, b);
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
+
+export function checkMonotonic(w: World): Finding[] {
+  const out: Finding[] = [];
+  for (const s of w.settings) {
+    if (s.apply.mode === 'preset' && !hasLevels(s)) {
+      out.push({
+        check: 'monotonic',
+        subject: s.key,
+        message: `${s.key} is a preset entry with no levels, so no preset can write it`,
+        fix: `give ${s.key} its standard, hardened and strict values in ${REGISTRY_REL}`,
+      });
+      continue;
+    }
+    if (!levelled(s) || !s.levels) continue;
+    const problems: string[] = [];
+    for (const [upper, lower] of [
+      ['hardened', 'standard'],
+      ['strict', 'hardened'],
+    ] as const) {
+      const a = s.levels[upper];
+      const b = s.levels[lower];
+      const r = tryStricter(s.direction, a, b);
+      if (typeof r === 'string') problems.push(`${upper} vs ${lower}: ${r}`);
+      else if (!r)
+        problems.push(`${upper} ${JSON.stringify(a)} is looser than ${lower} ${JSON.stringify(b)}`);
+    }
+    if (problems.length > 0)
+      out.push({
+        check: 'monotonic',
+        subject: s.key,
+        message: `${s.key}: ${problems.join('; ')}`,
+        fix: `each level must be at least as strict as the one below it; correct the levels of ${s.key} in ${REGISTRY_REL}`,
+      });
+  }
+  return out;
+}
+
+export function checkCeremony(w: World): Finding[] {
+  const out: Finding[] = [];
+  for (const s of w.settings) {
+    const problems: string[] = [];
+    const listed = w.ceremonyKeys.includes(s.key);
+    if (listed && s.apply.mode !== 'ceremony')
+      problems.push(
+        `it is a ceremony (CEREMONY_KEYS) registered with apply.mode '${s.apply.mode}'`
+      );
+    if ((s.apply.mode === 'ceremony' || s.apply.mode === 'excluded') && hasLevels(s))
+      problems.push(`a ${s.apply.mode} entry carries levels`);
+    if (s.apply.mode === 'ceremony' && !listed)
+      problems.push(`it is a ceremony entry missing from CEREMONY_KEYS in ${GATE_REL}`);
+    if (problems.length > 0)
+      out.push({
+        check: 'ceremony',
+        subject: s.key,
+        message: `${s.key}: ${problems.join('; ')}`,
+        fix: 'a preset never writes a ceremony: give it apply.mode ceremony with a fixLink and no levels, and list it in CEREMONY_KEYS',
+      });
+  }
+  return out;
+}
+
+/** The value a NULL column default stands for under `direction`: always that direction's loosest. */
+export function nullReading(direction: SettingDirection): unknown {
+  if (typeof direction === 'object') return direction.order[direction.order.length - 1] ?? null;
+  if (direction === 'superset-stricter') return [];
+  return null;
+}
+
+type Read = { ok: true; value: unknown } | { ok: false; why: string };
+
+export function columnDefault(col: ColumnInfo): Read {
+  if (!col.hasDefault) {
+    if (col.notNull) return { ok: false, why: `${col.name} is NOT NULL with no default` };
+    return { ok: true, value: null };
+  }
+  const v = col.default;
+  if (v === null || ['number', 'string', 'boolean'].includes(typeof v))
+    return { ok: true, value: v };
+  return { ok: false, why: `${col.name} has an SQL or function default the gate cannot compare` };
+}
+
+/** The setting value an org that never touched the knob holds, read from the column defaults. */
+export function entryDefault(
+  s: SecuritySetting,
+  tables: ReadonlyMap<string, ReadonlyMap<string, ColumnInfo>>
+): Read | null {
+  const st = s.storage;
+  const refs = isColumnStorage(st)
+    ? st.columns.map((c) => [st.table, c] as const)
+    : st.mirror
+      ? [[st.mirror.table, st.mirror.column] as const]
+      : null;
+  if (refs === null) return null;
+  const reads: unknown[] = [];
+  for (const [t, c] of refs) {
+    const col = tables.get(t)?.get(c);
+    if (!col) return { ok: false, why: `${t}.${c} does not exist` };
+    const r = columnDefault(col);
+    if (!r.ok) return r;
+    reads.push(r.value);
+  }
+  if (s.direction === 'off-or-lower-cap') {
+    if (reads.length !== 2)
+      return { ok: false, why: 'off-or-lower-cap reads two columns (enabled, maxMinutes)' };
+    return { ok: true, value: { enabled: reads[0] ?? false, maxMinutes: reads[1] ?? null } };
+  }
+  if (reads.length !== 1)
+    return { ok: false, why: `${reads.length} storage columns and no reader that combines them` };
+  return { ok: true, value: reads[0] === null ? nullReading(s.direction) : reads[0] };
+}
+
+export function checkDefaults(w: World): {
+  findings: Finding[];
+  stricter: string[];
+  uncompared: string[];
+  compared: number;
+} {
+  const findings: Finding[] = [];
+  const stricter: string[] = [];
+  const uncompared: string[] = [];
+  let compared = 0;
+  for (const s of w.settings) {
+    if (!levelled(s) || !s.levels) continue;
+    const d = entryDefault(s, w.tables);
+    if (d === null) {
+      uncompared.push(`${s.key} (sealed policy key with no plaintext mirror)`);
+      continue;
+    }
+    if (!d.ok) {
+      // A missing column is the stale check's finding; this one names only what it alone sees.
+      if (!d.why.endsWith('does not exist'))
+        findings.push({
+          check: 'defaults',
+          subject: s.key,
+          message: `${s.key}: ${d.why}`,
+          fix: 'give the column a literal default, or teach entryDefault to read it',
+        });
+      continue;
+    }
+    compared += 1;
+    const std = s.levels.standard;
+    const meets = tryStricter(s.direction, d.value, std);
+    if (meets !== true) {
+      findings.push({
+        check: 'defaults',
+        subject: s.key,
+        message:
+          typeof meets === 'string'
+            ? `${s.key}: the default ${JSON.stringify(d.value)} cannot be compared with Standard: ${meets}`
+            : `${s.key}: the column default ${JSON.stringify(d.value)} is LOOSER than Standard ${JSON.stringify(std)}, so an untouched org would not meet Standard`,
+        fix: `Standard is today's value: set Standard of ${s.key} in ${REGISTRY_REL} to the column default, or tighten the default in a migration`,
+      });
+      continue;
+    }
+    if (tryStricter(s.direction, std, d.value) !== true)
+      stricter.push(
+        `${s.key}: default ${JSON.stringify(d.value)} is stricter than Standard ${JSON.stringify(std)}`
+      );
+  }
+  return { findings, stricter, uncompared, compared };
+}
+
+export function checkControls(w: World): Finding[] {
+  const out: Finding[] = [];
+  const soc2 = new Set<string>(SOC2_CONTROLS);
+  const iso = new Set<string>(ISO27001_CONTROLS);
+  for (const s of w.settings) {
+    const unknown = [
+      ...s.controls.soc2.filter((c) => !soc2.has(c)),
+      ...s.controls.iso27001.filter((c) => !iso.has(c)),
+    ];
+    const problems: string[] = [];
+    if (unknown.length > 0) problems.push(`unknown control id(s) ${unknown.join(', ')}`);
+    if (levelled(s)) {
+      if (s.controls.soc2.length === 0) problems.push('no SOC 2 control');
+      if (s.controls.iso27001.length === 0) problems.push('no ISO 27001 control');
+    }
+    if (problems.length > 0)
+      out.push({
+        check: 'controls',
+        subject: s.key,
+        message: `${s.key}: ${problems.join('; ')}`,
+        fix: `cite at least one id from SOC2_CONTROLS and one from ISO27001_CONTROLS in ${REGISTRY_REL}`,
+      });
+  }
+  return out;
+}
+
+export function judge(w: World): Report {
+  const defaults = checkDefaults(w);
+  const findings = [
+    ...checkCoverage(w),
+    ...checkStale(w),
+    ...checkMonotonic(w),
+    ...checkCeremony(w),
+    ...defaults.findings,
+    ...checkControls(w),
+  ];
+  const watchedPresent = w.watched.filter((t) => w.tables.has(t.table)).map((t) => t.table);
+  const watchedPending = w.watched
+    .filter((t) => t.pending && !w.tables.has(t.table))
+    .map((t) => `${t.table} (${t.pending})`);
+  const claimed = new Set(w.settings.flatMap(claimedColumns));
+  let columnsSeen = 0;
+  let columnsRegistered = 0;
+  let columnsExcused = 0;
+  for (const t of watchedPresent)
+    for (const c of w.tables.get(t)?.keys() ?? []) {
+      columnsSeen += 1;
+      if (claimed.has(`${t}.${c}`)) columnsRegistered += 1;
+      else if (Object.hasOwn(w.notSecurityColumns, `${t}.${c}`)) columnsExcused += 1;
+    }
+  return {
+    findings,
+    stricterDefaults: defaults.stricter,
+    uncomparedDefaults: defaults.uncompared,
+    comparedDefaults: defaults.compared,
+    watchedPresent,
+    watchedPending,
+    columnsSeen,
+    columnsRegistered,
+    columnsExcused,
+  };
+}
+
+/** The world with the given plants merged in. */
+export function plantedWorld(w: World, plants: readonly SecurityLevelsControlPlant[]): World {
+  const tables = new Map<string, Map<string, ColumnInfo>>();
+  for (const [t, cols] of w.tables) tables.set(t, new Map(cols));
+  for (const p of plants)
+    for (const c of p.columns) {
+      const cols = tables.get(c.table);
+      if (!cols) throw new Error(`control plant table ${c.table} is not in the schema`);
+      cols.set(c.column, {
+        name: c.column,
+        hasDefault: c.default !== undefined,
+        default: c.default,
+        notNull: c.notNull,
+      });
+    }
+  return {
+    ...w,
+    tables,
+    settings: [...w.settings, ...plants.flatMap((p) => p.settings)],
+    ceremonyKeys: [...w.ceremonyKeys, ...plants.flatMap((p) => p.ceremonyKeys)],
+  };
+}
+
+export interface ControlVerdict {
+  fired: string[];
+  /** Expected plant findings that did not fire: a check that cannot fire. */
+  missing: string[];
+  /** Findings the plants caused that no plant was meant to: an instrument that over-reports. */
+  extra: string[];
+}
+
+/** Judge real+plants, subtract the real findings, and compare with what the plants must fire. */
+export function runControl(
+  w: World,
+  plants: readonly SecurityLevelsControlPlant[],
+  drop: ReadonlySet<string> = new Set()
+): ControlVerdict {
+  const base = new Set(judge(w).findings.map(findingId));
+  const planted = plantedWorld(
+    w,
+    plants.filter((p) => !drop.has(p.check))
+  );
+  const fired = [...new Set(judge(planted).findings.map(findingId))].filter((id) => !base.has(id));
+  const expected = plants.map(findingId);
+  return {
+    fired,
+    missing: expected.filter((id) => !fired.includes(id)),
+    extra: fired.filter((id) => !expected.includes(id)),
+  };
+}
+
+// ─── Loading the real world ──────────────────────────────────────────────────
+
+interface DrizzleApi {
+  is: (value: unknown, type: unknown) => boolean;
+  Table: unknown;
+  getTableName: (table: unknown) => string;
+  getTableColumns: (table: unknown) => Record<string, ColumnInfo>;
+}
+
+/** Every drizzle table the schema modules export, by SQL name, read with the account's own drizzle. */
+export async function loadAccountTables(
+  accountRoot: string
+): Promise<ReadonlyMap<string, ReadonlyMap<string, ColumnInfo>>> {
+  const drizzle = (await import(
+    pathToFileURL(path.join(accountRoot, 'node_modules/drizzle-orm/index.js')).href
+  )) as DrizzleApi;
+  const tables = new Map<string, Map<string, ColumnInfo>>();
+  for (const rel of SCHEMA_FILES) {
+    const mod = (await import(pathToFileURL(path.join(accountRoot, rel)).href)) as Record<
+      string,
+      unknown
+    >;
+    for (const value of Object.values(mod)) {
+      if (!drizzle.is(value, drizzle.Table)) continue;
+      const name = drizzle.getTableName(value);
+      if (tables.has(name)) throw new Error(`table ${name} is exported twice by ${SCHEMA_FILES}`);
+      const cols = new Map<string, ColumnInfo>();
+      for (const c of Object.values(drizzle.getTableColumns(value)))
+        cols.set(c.name, {
+          name: c.name,
+          hasDefault: c.hasDefault,
+          default: c.default,
+          notNull: c.notNull,
+        });
+      tables.set(name, cols);
+    }
+  }
+  return tables;
+}
+
+// ─── Selftest ────────────────────────────────────────────────────────────────
+
+const col = (name: string, def: unknown, notNull = true): ColumnInfo => ({
+  name,
+  hasDefault: def !== undefined,
+  default: def,
+  notNull,
+});
+
+const C = { soc2: ['CC6.1'], iso27001: ['A.8.5'] } as const;
+
+function synthWorld(over: Partial<World> = {}): World {
+  const tables: ReadonlyMap<string, ReadonlyMap<string, ColumnInfo>> = new Map([
+    [
+      't',
+      new Map([
+        ['id', col('id', undefined)],
+        ['idle', col('idle', 240)],
+        ['flag', col('flag', false)],
+        ['stepup', col('stepup', undefined, false)],
+        ['dz_on', col('dz_on', false)],
+        ['dz_cap', col('dz_cap', undefined, false)],
+      ]),
+    ],
+  ]);
+  const settings: SecuritySetting[] = [
+    {
+      key: 's.idle',
+      class: 'config',
+      scope: 'store',
+      storage: { table: 't', columns: ['idle'] },
+      apply: { mode: 'preset' },
+      direction: 'lower-stricter',
+      levels: { standard: 240, hardened: 60, strict: 15 },
+      controls: C,
+    },
+    {
+      key: 's.flag',
+      class: 'config',
+      scope: 'store',
+      storage: { table: 't', columns: ['flag'] },
+      apply: { mode: 'ceremony', fixLink: '/x' },
+      direction: 'true-stricter',
+      controls: C,
+    },
+    {
+      key: 's.stepup',
+      class: 'config',
+      scope: 'org-policy',
+      storage: { table: 't', columns: ['stepup'] },
+      apply: { mode: 'preset' },
+      direction: { order: ['passkey', 'totp', 'password'] },
+      levels: { standard: 'password', hardened: 'totp', strict: 'passkey' },
+      controls: C,
+    },
+    {
+      key: 's.dz',
+      class: 'config',
+      scope: 'store',
+      storage: { table: 't', columns: ['dz_on', 'dz_cap'] },
+      apply: { mode: 'preset' },
+      direction: 'off-or-lower-cap',
+      levels: {
+        standard: { enabled: true, maxMinutes: 480 },
+        hardened: { enabled: true, maxMinutes: 60 },
+        strict: { enabled: false, maxMinutes: null },
+      },
+      controls: C,
+    },
+    {
+      key: 's.ai',
+      class: 'console',
+      scope: 'org-policy',
+      storage: { policyKey: 'aiModesDisabled' },
+      apply: { mode: 'preset' },
+      direction: 'superset-stricter',
+      levels: { standard: [], hardened: ['skip'], strict: ['auto', 'skip'] },
+      controls: C,
+    },
+  ];
+  return {
+    settings,
+    tables,
+    watched: [{ table: 't' }, { table: 'later', pending: 'not yet' }],
+    notSecurityColumns: { 't.id': 'identity' },
+    policyKeys: ['aiModesDisabled', 'commands'],
+    policyKeysOutsideLevels: { commands: 'org-specific' },
+    ceremonyKeys: ['s.flag'],
+    ...over,
+  };
+}
+
+const withSetting = (w: World, key: string, patch: Partial<SecuritySetting>): World => ({
+  ...w,
+  settings: w.settings.map((s) => (s.key === key ? ({ ...s, ...patch } as SecuritySetting) : s)),
+});
+
+const withColumn = (w: World, c: ColumnInfo): World => {
+  const t = new Map(w.tables.get('t'));
+  t.set(c.name, c);
+  return { ...w, tables: new Map([...w.tables, ['t', t]]) };
+};
+
+const ids = (w: World): string[] => judge(w).findings.map(findingId);
+const only = (w: World, id: string): ControlCase['ok'] => {
+  const got = ids(w);
+  return got.length === 1 && got[0] === id;
+};
+
+export function selftestCases(): ControlCase[] {
+  const w = synthWorld();
+  const clean = judge(w);
+  return [
+    {
+      name: 'a sound synthetic world has no finding (no check over-fires)',
+      ok: clean.findings.length === 0,
+      detail: clean.findings.map(findingId).join(', '),
+    },
+    {
+      name: 'the off-or-lower-cap default (off) is stricter than Standard and printed, not failed',
+      ok: clean.stricterDefaults.some((l) => l.startsWith('s.dz:')),
+    },
+    {
+      name: 'a null order default reads as the weakest member, equal to Standard password',
+      ok: !clean.stricterDefaults.some((l) => l.startsWith('s.stepup:')),
+    },
+    {
+      name: 'a sealed key with no mirror is reported uncompared, never silently passed',
+      ok: clean.uncomparedDefaults.some((l) => l.startsWith('s.ai ')),
+    },
+    {
+      name: 'a pending watched table that is absent is no finding',
+      ok: clean.watchedPending.length === 1,
+    },
+    {
+      name: 'coverage fires on an unregistered column',
+      ok: only(withColumn(w, col('new_knob', 1)), 'coverage:t.new_knob'),
+    },
+    {
+      name: 'coverage does not fire on a column NOT_SECURITY_COLUMNS excuses',
+      ok:
+        ids({
+          ...withColumn(w, col('new_knob', 1)),
+          notSecurityColumns: { 't.id': 'identity', 't.new_knob': 'bookkeeping' },
+        }).length === 0,
+    },
+    {
+      name: 'coverage fires on a column both registered and excused',
+      ok: only({ ...w, notSecurityColumns: { 't.id': 'x', 't.idle': 'x' } }, 'coverage:t.idle'),
+    },
+    {
+      name: 'coverage fires on a watched table missing from the schema',
+      ok: only({ ...w, watched: [...w.watched, { table: 'gone' }] }, 'coverage:gone'),
+    },
+    {
+      name: 'coverage fires on an unregistered policy key',
+      ok: only({ ...w, policyKeys: [...w.policyKeys, 'repos'] }, 'coverage:policy:repos'),
+    },
+    {
+      name: 'coverage fires on a storage table that is not watched',
+      ok: ids({
+        ...w,
+        tables: new Map([...w.tables, ['u', new Map([['x', col('x', 1)]])]]),
+        settings: [
+          ...w.settings,
+          {
+            key: 's.u',
+            class: 'config',
+            scope: 'store',
+            storage: { table: 'u', columns: ['x'] },
+            apply: { mode: 'excluded', reason: 'r' },
+            direction: 'lower-stricter',
+            controls: C,
+          },
+        ],
+      }).includes('coverage:s.u@u'),
+    },
+    {
+      // Moving the storage off `flag` also leaves `t.flag` unclaimed, so coverage fires beside it.
+      name: 'stale fires on a storage column that does not exist',
+      ok: ids(withSetting(w, 's.flag', { storage: { table: 't', columns: ['gone'] } })).includes(
+        'stale:s.flag'
+      ),
+    },
+    {
+      name: 'stale fires on an unknown policy key',
+      ok: ids(
+        withSetting(w, 's.ai', {
+          storage: { policyKey: 'nope' as unknown as 'aiModesDisabled' },
+        })
+      ).includes('stale:s.ai'),
+    },
+    {
+      name: 'stale fires on a NOT_SECURITY_COLUMNS line naming no column',
+      ok: only(
+        { ...w, notSecurityColumns: { 't.id': 'identity', 't.gone': 'x' } },
+        'stale:not-security:t.gone'
+      ),
+    },
+    {
+      name: 'monotonic fires when Hardened is looser than Standard',
+      ok: only(
+        withSetting(w, 's.idle', { levels: { standard: 240, hardened: 300, strict: 15 } }),
+        'monotonic:s.idle'
+      ),
+    },
+    {
+      name: 'monotonic fires on a preset with no levels',
+      ok: ids(withSetting(w, 's.idle', { levels: undefined })).includes('monotonic:s.idle'),
+    },
+    {
+      name: 'monotonic fires on a misshaped level instead of throwing',
+      ok: ids(
+        withSetting(w, 's.idle', { levels: { standard: 240, hardened: 'x', strict: 15 } })
+      ).includes('monotonic:s.idle'),
+    },
+    {
+      name: 'ceremony fires on a CEREMONY_KEYS entry registered as preset',
+      ok: ids(
+        withSetting(w, 's.flag', {
+          apply: { mode: 'preset' },
+          levels: { standard: false, hardened: true, strict: true },
+        })
+      ).includes('ceremony:s.flag'),
+    },
+    {
+      name: 'ceremony fires on an excluded entry carrying levels',
+      ok: ids(
+        withSetting(w, 's.idle', {
+          apply: { mode: 'excluded', reason: 'r' },
+        })
+      ).includes('ceremony:s.idle'),
+    },
+    {
+      name: 'ceremony fires on a ceremony entry missing from CEREMONY_KEYS',
+      ok: only({ ...w, ceremonyKeys: [] }, 'ceremony:s.flag'),
+    },
+    {
+      name: 'defaults fires on a default looser than Standard',
+      ok: only(withColumn(w, col('idle', 480)), 'defaults:s.idle'),
+    },
+    {
+      name: 'defaults passes a default stricter than Standard and prints it',
+      ok: (() => {
+        const r = judge(withColumn(w, col('idle', 120)));
+        return r.findings.length === 0 && r.stricterDefaults.some((l) => l.startsWith('s.idle:'));
+      })(),
+    },
+    {
+      name: 'defaults fires on a NOT NULL column with no default',
+      ok: only(withColumn(w, col('idle', undefined)), 'defaults:s.idle'),
+    },
+    {
+      name: 'defaults fires on an SQL default it cannot compare',
+      ok: only(withColumn(w, col('idle', { sql: 'now()' })), 'defaults:s.idle'),
+    },
+    {
+      name: 'controls fires on a preset entry with no ISO 27001 id',
+      ok: only(
+        withSetting(w, 's.idle', { controls: { soc2: ['CC6.1'], iso27001: [] } }),
+        'controls:s.idle'
+      ),
+    },
+    {
+      name: 'controls does not demand ids of a ceremony',
+      ok: ids(withSetting(w, 's.flag', { controls: { soc2: [], iso27001: [] } })).length === 0,
+    },
+    {
+      name: 'the control harness reports a withheld plant as missing',
+      ok: (() => {
+        const watchedReal: World = {
+          ...w,
+          tables: new Map<string, ReadonlyMap<string, ColumnInfo>>([
+            ...w.tables,
+            ['config_stores', new Map()],
+          ]),
+          watched: [...w.watched, { table: 'config_stores' }],
+        };
+        const all = runControl(watchedReal, SECURITY_LEVELS_CONTROL_PLANTS);
+        const dropped = runControl(
+          watchedReal,
+          SECURITY_LEVELS_CONTROL_PLANTS,
+          new Set(['monotonic'])
+        );
+        return (
+          all.missing.length === 0 &&
+          all.extra.length === 0 &&
+          dropped.missing.length === 1 &&
+          dropped.missing[0] === 'monotonic:control.nonMonotonic'
+        );
+      })(),
+    },
+  ];
+}
+
+function selftest(): void {
+  requireControls('check-security-levels controls:', selftestCases);
+}
+
+// ─── Main ────────────────────────────────────────────────────────────────────
+
+function printFindings(findings: readonly Finding[]): void {
+  for (const check of CHECKS) {
+    const mine = findings.filter((f) => f.check === check);
+    if (mine.length === 0) continue;
+    console.error(`${RED}✗${NC} ${check}: ${mine.length} finding(s)`);
+    for (const f of mine) {
+      console.error(`    ${f.message}`);
+      console.error(`      fix: ${f.fix}`);
+    }
+  }
+}
+
+export async function main(): Promise<void> {
+  if (dispatchSelftest('check-security-levels', selftest)) return;
+  const accountRoot = submodulePath('private/account');
+  if (
+    !requireSubmodule('org security levels against the account schema', [
+      ...SCHEMA_FILES.map((f) => path.join(accountRoot, f)),
+      path.join(accountRoot, 'node_modules/drizzle-orm'),
+    ])
+  )
+    return;
+
+  const tables = await loadAccountTables(accountRoot);
+  const settings = SECURITY_SETTINGS as readonly SecuritySetting[];
+  if (tables.size === 0 || settings.length === 0)
+    refuse(
+      `${RED}✗${NC} VACUOUS: ${tables.size} table(s) read from ${SCHEMA_FILES.join(', ')} and ${settings.length} registry entr(ies); the gate is not seeing the tree and its green would mean nothing.`
+    );
+  const world: World = {
+    settings,
+    tables,
+    watched: WATCHED_TABLES,
+    notSecurityColumns: NOT_SECURITY_COLUMNS,
+    policyKeys: POLICY_RULE_KEYS,
+    policyKeysOutsideLevels: POLICY_KEYS_OUTSIDE_LEVELS,
+    ceremonyKeys: CEREMONY_KEYS,
+  };
+
+  // ── Control: every check must FIRE on its plant before its green means anything ──
+  const drop = new Set(
+    (process.env.SECURITY_LEVELS_CONTROL_DROP ?? '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+  for (const d of drop)
+    if (!(SECURITY_LEVELS_CONTROL_CHECKS as readonly string[]).includes(d))
+      refuse(
+        `${RED}✗${NC} SECURITY_LEVELS_CONTROL_DROP names ${d}; the plants are ${SECURITY_LEVELS_CONTROL_CHECKS.join(', ')}.`
+      );
+  const control = runControl(world, SECURITY_LEVELS_CONTROL_PLANTS, drop);
+  if (control.missing.length > 0 || control.extra.length > 0) {
+    for (const id of control.missing)
+      console.error(
+        `${RED}✗${NC} control: the ${id.split(':')[0]} check did not fire on its plant (${id}); that check cannot fail, so this gate's green would mean nothing.`
+      );
+    for (const id of control.extra)
+      console.error(
+        `${RED}✗${NC} control: the plants fired ${id}, which no plant was meant to; the instrument over-reports.`
+      );
+    refuse(
+      '  Fix the check (or the plant in packages/shared/src/policy/__fixtures__/security-levels-control.ts), never the expectation.'
+    );
+  }
+  for (const id of control.fired) console.log(`Control: ${id} fires on its plant -- OK`);
+
+  // ── The real check ──
+  const report = judge(world);
+  for (const p of report.watchedPending)
+    console.log(`${YELLOW}!${NC} pending watched table, not in the schema yet: ${p}`);
+  for (const l of report.stricterDefaults)
+    console.log(`${YELLOW}!${NC} default stricter than Standard (passes): ${l}`);
+  for (const l of report.uncomparedDefaults)
+    console.log(`${YELLOW}!${NC} default not compared: ${l}`);
+
+  const modes = new Map<string, number>();
+  for (const s of settings) modes.set(s.apply.mode, (modes.get(s.apply.mode) ?? 0) + 1);
+  const modeCounts = [...modes].map(([m, n]) => `${n} ${m}`).join(', ');
+  const shape = [
+    `${settings.length} setting(s) (${modeCounts})`,
+    `${report.watchedPresent.length} watched table(s) of ${tables.size} read (${report.columnsSeen} column(s): ${report.columnsRegistered} registered, ${report.columnsExcused} excused)`,
+    `${POLICY_RULE_KEYS.length} policy key(s)`,
+    `${report.comparedDefaults} default(s) compared (${report.stricterDefaults.length} stricter than Standard, ${report.uncomparedDefaults.length} not compared)`,
+    `${control.fired.length}/${SECURITY_LEVELS_CONTROL_PLANTS.length} controls fired.`,
+  ].join(', ');
+  if (report.columnsSeen === 0)
+    refuse(`${RED}✗${NC} VACUOUS: no column of a watched table was read. ${shape}`);
+  if (report.findings.length > 0) {
+    printFindings(report.findings);
+    refuse(`${RED}✗${NC} ${report.findings.length} security-level finding(s). ${shape}`);
+  }
+  console.log(`${GREEN}✓${NC} org security levels match the account schema: ${shape}`);
+}
+
+if (isEntryPoint(import.meta.filename)) await main();
