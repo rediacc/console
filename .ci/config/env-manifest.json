@@ -1126,6 +1126,7 @@
       "AWS_SES_ADMIN_KEY_ID",
       "AWS_SES_ADMIN_REGION",
       "AWS_SES_ADMIN_SECRET",
+      "CF_BREAK_GLASS",
       "CF_JOB_TOKEN",
       "CF_MANAGEMENT_TOKEN",
       "CI_QUICK_CLONE_DIR",
@@ -1146,6 +1147,7 @@
       "PATH",
       "PROGRAMFILES",
       "REDIACC_GATE_LEDGER_DIR",
+      "REDIACC_GROUP_LOCK_WAIT_S",
       "REDIACC_NETWORK_ID",
       "REDIACC_REVIEW_STDIN_PROCFS",
       "REDIACC_WORKING_DIR",
@@ -2488,6 +2490,7 @@
         "AWS_SES_ADMIN_KEY_ID",
         "AWS_SES_ADMIN_REGION",
         "AWS_SES_ADMIN_SECRET",
+        "CF_BREAK_GLASS",
         "CF_EMAIL",
         "CF_GLOBAL_API_KEY",
         "CF_JOB_TOKEN",
@@ -4098,6 +4101,9 @@
       ],
       ".ci/rediacc_ci/version/inject_env.py": [
         "VERSION"
+      ],
+      ".ci/rediacc_ci/xdist_groups.py": [
+        "REDIACC_GROUP_LOCK_WAIT_S"
       ],
       ".ci/scripts/ci/ci-trace.py": [
         "CI_TRACE_HEAD_LAG_POLL_S",

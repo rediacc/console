@@ -110,6 +110,18 @@ class CfAuthError(Exception):
     """A credential could not be resolved; the message is what the operator sees."""
 
 
+BREAK_GLASS_VALUE = "1"
+
+
+def _require_break_glass(what: str) -> None:
+    """The Global API Key fallbacks run only under `CF_BREAK_GLASS=1` (PLAN-cf-token-hardening C); anything else, `true` included, refuses. Mirrors `credentials.ts`."""
+    if os.environ.get("CF_BREAK_GLASS") != BREAK_GLASS_VALUE:
+        raise CfAuthError(
+            "%s needs the Global API Key, which is break-glass only: bind CF_JOB_TOKEN (the cf-job slug for this purpose) or CF_MANAGEMENT_TOKEN, or set CF_BREAK_GLASS=1 for one deliberate run"
+            % what
+        )
+
+
 @dataclasses.dataclass
 class Auth:
     """The resolved Cloudflare credential. `token` is always a scoped bearer token once `resolve` returns."""
@@ -350,6 +362,7 @@ def resolve_scoped(
         raise CfAuthError(
             "Cloudflare authentication credentials are required: set CF_MANAGEMENT_TOKEN or CF_GLOBAL_API_KEY + CF_EMAIL"
         )
+    _require_break_glass("the %s token mint" % purpose)
     log.step("Creating a %s token from the Global API Key..." % purpose)
     auth = create_scoped_token(global_key, email, purpose, account_id, zone_id)
     log.info("%s token created (will self-destruct after run)" % purpose)
@@ -357,6 +370,7 @@ def resolve_scoped(
 
 
 def _mint(global_key: str, email: str, account_id: str) -> Auth:
+    _require_break_glass("the management token mint")
     log.step("Creating scoped management token from Global API Key...")
     token, policies = create_management_token(global_key, email, account_id)
     log.info("Management token created (will self-destruct after run)")
@@ -553,6 +567,8 @@ def wrangler_env(auth: Auth, account_id: str, scrub_global_key: bool = False) ->
     env = dict(os.environ)
     env["CLOUDFLARE_API_TOKEN"] = auth.token
     env["CLOUDFLARE_ACCOUNT_ID"] = account_id
+    # The break-glass switch is for this process's mint only; a child never inherits it.
+    env.pop("CF_BREAK_GLASS", None)
     if scrub_global_key:
         for name in ("CF_GLOBAL_API_KEY", "CF_API_KEY", "CF_EMAIL"):
             env.pop(name, None)

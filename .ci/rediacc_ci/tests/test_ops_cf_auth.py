@@ -164,8 +164,38 @@ def test_resolve_scoped_prefers_a_supplied_token_and_never_prompts(
     monkeypatch.delenv("CF_MANAGEMENT_TOKEN")
     monkeypatch.setenv("CF_GLOBAL_API_KEY", "gk")
     monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    monkeypatch.setenv("CF_BREAK_GLASS", "1")
     auth = cf_auth.resolve_scoped("cf-notifications")
     assert (auth.token, auth.created) == ("SCOPED-TOKEN", True)
+
+
+@pytest.mark.parametrize("value", [None, "", "true", "0", "yes"])
+def test_the_global_key_fallbacks_refuse_without_break_glass_one(
+    monkeypatch: pytest.MonkeyPatch, value: str | None
+) -> None:
+    fake = FakeApi()
+    monkeypatch.setattr(cf_auth, "curl_json", fake)
+    monkeypatch.setattr("builtins.input", lambda *_a: pytest.fail("prompted"))
+    for name in ("CF_JOB_TOKEN", "CF_MANAGEMENT_TOKEN", "CF_BREAK_GLASS"):
+        monkeypatch.delenv(name, raising=False)
+    if value is not None:
+        monkeypatch.setenv("CF_BREAK_GLASS", value)
+    monkeypatch.setenv("CF_GLOBAL_API_KEY", "gk")
+    monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    with pytest.raises(cf_auth.CfAuthError, match="break-glass"):
+        cf_auth.resolve_scoped("cf-notifications")
+    with pytest.raises(cf_auth.CfAuthError, match="break-glass"):
+        cf_auth.resolve()
+    assert fake.calls == []
+
+
+def test_a_supplied_token_needs_no_break_glass(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("CF_BREAK_GLASS", raising=False)
+    monkeypatch.setenv("CF_GLOBAL_API_KEY", "gk")
+    monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    monkeypatch.setenv("CF_MANAGEMENT_TOKEN", "supplied")
+    assert cf_auth.resolve().token == "supplied"
+    assert cf_auth.resolve_scoped("cf-notifications").token == "supplied"
 
 
 def test_resolve_without_a_credential_on_a_non_tty_raises_naming_the_env_vars(

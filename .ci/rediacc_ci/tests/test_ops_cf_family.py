@@ -57,47 +57,26 @@ def test_token_mint_sequence_matches_bash(world: h.World) -> None:
     rc_b, out_b, _ = world.twin_run("scripts/ops/backup-d1.sh", ["--dry-run"], env)
     bash_calls = _curl_calls(world, mask=False)
     world.reset_log()
+    world.add_routes(*h.PERMISSION_GROUP_ROUTES)
     rc_p, out_p, _ = world.port("rediacc_ci.ops.backup_d1", ["--dry-run"], env)
     port_calls = _curl_calls(world, mask=False)
     assert rc_b == rc_p == 0
     assert out_b == out_p
     assert [c["method"] for c in bash_calls] == ["GET", "GET", "POST"]
-    assert port_calls[:2] == bash_calls[:2]
-    # The POST differs by exactly two added permission groups: Workers R2 Storage Write (the bash token could not list buckets) and Workers Observability Read (the post-deploy rotation check lists the otlp destinations).
-    post = bash_calls[2]["body"]
-    port_post = port_calls[2]["body"]
-    extra = [
-        g
-        for g in port_post["policies"][0]["permission_groups"]
-        if g not in post["policies"][0]["permission_groups"]
-    ]
-    assert extra == [
-        {"id": "bf7481a1826f439697cb59a20b22293e"},
-        {"id": "66c1ed49f4ed46098b75696a6d4ee3c9"},
-    ]
-    for g in extra:
-        port_post["policies"][0]["permission_groups"].remove(g)
-    assert port_calls[2] == {**bash_calls[2], "body": port_post}
-    assert post["name"] == "auto-rotation-management"
-    assert next(next(iter(p["resources"])) for p in post["policies"]).startswith(
-        "com.cloudflare.api.account."
-    )
-    assert len(post["policies"]) == 3
-    assert len(post["policies"][1]["resources"]) == 2
+    # backup_d1 no longer mints the wide `auto-rotation-management` token (PLAN-cf-token-hardening B6): D1 Write on the account, plus the user-scoped pair its self-destruct needs.
+    assert [c["method"] for c in port_calls][:3] == ["GET", "GET", "POST"]
+    post = port_calls[2]["body"]
+    assert post["name"] == "auto-scoped-backup-d1"
+    assert len(post["policies"]) == 2
+    assert post["policies"][0]["permission_groups"] == [{"id": "D1ID"}]
+    assert next(iter(post["policies"][0]["resources"])).startswith("com.cloudflare.api.account.")
 
 
-def test_no_zone_account_omits_the_zone_policy_like_bash(world: h.World) -> None:
-    routes = [r for r in h.TOKEN_ROUTES if "/zones" not in r["match"]]
-    routes.insert(0, {"method": "GET", "match": "/zones", "body": {"result": []}})
-    world.set_routes(routes)
+def test_backup_d1_mints_no_zone_policy(world: h.World) -> None:
     env = world.env(**GLOBAL_ENV)
-    world.twin_run("scripts/ops/backup-d1.sh", ["--dry-run"], env)
-    bash_post = _curl_calls(world, mask=False)[2]["body"]
-    world.reset_log()
+    world.add_routes(*h.PERMISSION_GROUP_ROUTES)
     world.port("rediacc_ci.ops.backup_d1", ["--dry-run"], env)
-    port_post = _curl_calls(world, mask=False)[2]["body"]
-    assert len(bash_post["policies"]) == len(port_post["policies"]) == 2
-    assert port_post["policies"][1] == bash_post["policies"][1]
+    assert not any("/zones" in c["url"] for c in _curl_calls(world, mask=False))
 
 
 def test_delta_a_failed_mint_says_why(world: h.World) -> None:
@@ -386,6 +365,7 @@ def test_delta_a_minted_token_is_always_destroyed(world: h.World) -> None:
         "POST",
     ]  # bash leaves the token alive
     world.reset_log()
+    world.add_routes(*h.PERMISSION_GROUP_ROUTES)
     world.port("rediacc_ci.ops.backup_d1", ["edge"], env)
     methods = [c["method"] for c in _curl_calls(world)]
     assert methods == ["GET", "GET", "POST", "GET", "DELETE"]
@@ -398,6 +378,7 @@ def test_delta_a_failed_export_is_named_and_still_cleans_up(world: h.World) -> N
     assert "failed" not in h.strip(err_b)  # the control: silent exit
     assert "DELETE" not in [c["method"] for c in _curl_calls(world)]
     world.reset_log()
+    world.add_routes(*h.PERMISSION_GROUP_ROUTES)
     rc_p, _, err_p = world.port("rediacc_ci.ops.backup_d1", ["edge", "--self-destruct"], env)
     assert rc_p == 1
     assert "wrangler d1 export of edge-account-db-eu failed (exit 7)" in err_p
@@ -714,6 +695,7 @@ def test_delta_a_token_never_accepted_is_a_named_error_not_a_traceback(
     # In-process, so the 60 s bound can be shortened without a test-only knob in the port.
     for key, value in world.env(**GLOBAL_ENV, **R2_ENV).items():
         monkeypatch.setenv(key, value)
+    monkeypatch.setenv("CF_BREAK_GLASS", "1")
     monkeypatch.setenv("REDIACC_BWS_PROFILES", reset_bench.PROFILE)
     monkeypatch.chdir(world.root)
     monkeypatch.setattr(cf_auth, "READY_DEADLINE_S", 1.0)

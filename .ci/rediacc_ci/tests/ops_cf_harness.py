@@ -95,7 +95,7 @@ if argv[:3] == ["wrangler", "secret", "bulk"]:
 with open(os.environ["FAKE_LOG"], "a") as fh:
     fh.write(json.dumps({{"tool": "npx", "argv": raw, "cwd": os.path.relpath(os.getcwd(), os.environ["FAKE_ROOT"]),
                           "stdin": json.loads(stdin) if stdin else None,
-                          "cf_env": sorted(k for k in os.environ if k.startswith(("CLOUDFLARE_", "CF_")))}}) + "\\n")
+                          "cf_env": sorted(k for k in os.environ if k.startswith(("CLOUDFLARE_", "CF_")) and k != "CF_BREAK_GLASS")}}) + "\\n")
 # deploy_bench runs the rotation check directly through tsx, where the bash called `./run.sh rotation check`; it answers from the same FAKE_ROTATION_* variables.
 if argv[:3] == ["tsx", "scripts/rotation/index.ts", "check"]:
     sys.stderr.write(os.environ.get("FAKE_ROTATION_STDERR", ""))
@@ -150,6 +150,20 @@ TOKEN_ROUTES = [
     {"method": "GET", "match": "/user", "body": {"result": {"id": "USER1"}}},
     {"method": "GET", "match": "/zones", "body": {"result": [{"id": "ZONE1"}, {"id": "ZONE2"}]}},
     {"method": "POST", "match": "/user/tokens", "body": {"result": {"value": "MINTED"}}},
+]
+
+# The permission-group listing a scoped mint (`cf_auth.resolve_scoped`) reads. Like PROBE_ROUTES it is NOT in TOKEN_ROUTES: a twin golden's key holds the route table, so a test adds it AFTER its `twin_run`.
+PERMISSION_GROUP_ROUTES = [
+    {
+        "method": "GET",
+        "match": "/user/tokens/permission_groups",
+        "body": {
+            "success": True,
+            "result": [
+                {"id": "D1ID", "name": "D1 Write", "scopes": ["com.cloudflare.api.account"]},
+            ],
+        },
+    }
 ]
 
 # The read-only GETs `cf_auth.await_propagation` sends for a minted token (verify is answered by TOKEN_ROUTES). NOT in TOKEN_ROUTES: the route table is part of a twin golden's key, so a test adds these with `World.add_routes` AFTER its `twin_run`, or in a port-only test.
@@ -370,7 +384,12 @@ class World:
             capture_output=True,
             text=True,
             # A port takes the bench lock; the per-test lock directory (conftest `_isolated_lock_dir`) keeps it off the operator's real one. Set here, not in `env()`, because the golden keys hash the twin's env.
-            env={"XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", ""), **env},
+            # CF_BREAK_GLASS is set for the same reason: the Global API Key mint is break-glass only (PLAN-cf-token-hardening B6), and the twin never had the gate.
+            env={
+                "XDG_RUNTIME_DIR": os.environ.get("XDG_RUNTIME_DIR", ""),
+                "CF_BREAK_GLASS": "1",
+                **env,
+            },
             input=stdin,
             cwd=str(self.root),
             check=False,

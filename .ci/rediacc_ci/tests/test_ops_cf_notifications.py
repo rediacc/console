@@ -106,6 +106,7 @@ class Cf:
         monkeypatch.setenv("FAKE_STATE", str(self.state))
         monkeypatch.delenv("CF_MANAGEMENT_TOKEN", raising=False)
         monkeypatch.setenv("CF_GLOBAL_API_KEY", GLOBAL_KEY)
+        monkeypatch.setenv("CF_BREAK_GLASS", "1")
         monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
 
     def write_config(self, limits: dict[str, int], unavailable: dict | None = None) -> None:
