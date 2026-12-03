@@ -104,6 +104,12 @@ export class GrantResolver extends WorkerEntrypoint<Env> {
   }
 }
 
+/** Served by the account app at the domain root (private/account/src/routes/well-known-apps.ts). */
+const APP_ASSOCIATION_PATHS = new Set([
+  '/.well-known/assetlinks.json',
+  '/.well-known/apple-app-site-association',
+]);
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const refused = allowlistRefusal(request, env.ALLOW_IPS, 'account');
@@ -124,6 +130,11 @@ export default {
 
     // Account API: delegate to Hono app (handles auth, billing, configs, webhooks, etc.)
     if (url.pathname.startsWith('/account/api/') || url.pathname === '/account/api') {
+      return withSecurityHeaders(await accountApp.fetch(request, fencedEnv(env), ctx));
+    }
+
+    // The store app's association files (PLAN-ai-security-fixes-mobile Design J6): the regional host is the WebAuthn RP ID, so the app reads them from this host's root.
+    if (APP_ASSOCIATION_PATHS.has(url.pathname)) {
       return withSecurityHeaders(await accountApp.fetch(request, fencedEnv(env), ctx));
     }
 

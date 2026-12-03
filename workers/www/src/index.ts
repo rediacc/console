@@ -241,6 +241,30 @@ function handleAccountApi(request: Request, env: Env, url: URL): Response | Prom
   );
 }
 
+/** The store app's association files, built by the account app (private/account/src/routes/well-known-apps.ts). */
+const APP_ASSOCIATION_PATHS = new Set([
+  '/.well-known/assetlinks.json',
+  '/.well-known/apple-app-site-association',
+]);
+
+// Where the WebAuthn RP ID is this bare host (a PR preview serving its own account app, or www through the ACCOUNT binding), the app reads its association files here: forwarded the way the public marketing endpoints are, and 404 with no account backend.
+function handleAppAssociation(request: Request, env: Env): Response | Promise<Response> {
+  if (env.DB) return accountApp.fetch(request, env);
+  if (env.ACCOUNT) return env.ACCOUNT.fetch(request);
+  return new Response('Not Found', { status: 404 });
+}
+
+/** The account API and the app association files, both answered by the account backend; null for any other path. */
+function routeAccountBackend(
+  request: Request,
+  env: Env,
+  url: URL
+): Response | Promise<Response> | null {
+  if (APP_ASSOCIATION_PATHS.has(url.pathname)) return handleAppAssociation(request, env);
+  if (isAccountApiPath(url.pathname)) return handleAccountApi(request, env, url);
+  return null;
+}
+
 /** Serve the account SPA for /account/* routes. */
 function handleAccountSpa(
   request: Request,
@@ -368,9 +392,8 @@ export default {
       return handleEnterpriseLookup(request, env);
     }
 
-    if (isAccountApiPath(url.pathname)) {
-      return Promise.resolve(handleAccountApi(request, env, url));
-    }
+    const backend = routeAccountBackend(request, env, url);
+    if (backend !== null) return Promise.resolve(backend);
 
     if (url.pathname === '/account' || url.pathname.startsWith('/account/')) {
       return handleAccountSpa(request, env, url, isPreview, channel);
