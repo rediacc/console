@@ -64,6 +64,15 @@ describe('config label crypto', () => {
     expect(normaliseConfigName('ＰＲＯＤ')).toBe('prod');
   });
 
+  it('folds the German sharp s and the final sigma like full case folding', () => {
+    expect(normaliseConfigName('Straße')).toBe(normaliseConfigName('STRASSE'));
+    expect(normaliseConfigName('ẞ')).toBe('ss');
+    expect(normaliseConfigName('ΟΔΟΣ')).toBe(normaliseConfigName('οδος'));
+    // control: names that differ stay different
+    expect(normaliseConfigName('Strase')).not.toBe(normaliseConfigName('STRASSE'));
+  });
+
+
   it('gives one name in two teams two blinds', async () => {
     const cek = await cekA();
     const a = await configNameBlind(cek, 'team-1', 'prod eu');

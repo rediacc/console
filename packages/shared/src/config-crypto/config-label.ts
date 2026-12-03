@@ -56,13 +56,16 @@ function buf(data: Uint8Array): ArrayBuffer {
 }
 
 /**
- * The comparison form of a name: Unicode NFKC, case folded, trimmed, inner whitespace collapsed to
+ * The comparison form of a name: Unicode NFKC, case folded (upper then lower, which folds the sharp s
+ * and the final sigma that `toLowerCase` alone keeps apart), trimmed, inner whitespace collapsed to
  * one space. Refused (ConfigLabelError `name_invalid`) unless 1 to 64 characters remain.
  */
 export function normaliseConfigName(name: string): string {
   const folded = name
     .normalize('NFKC')
+    .toUpperCase()
     .toLowerCase()
+    .replaceAll('ß', 'ss')
     .replace(/\s+/gu, ' ')
     .trim()
     .normalize('NFKC');
