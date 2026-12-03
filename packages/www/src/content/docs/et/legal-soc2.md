@@ -1,56 +1,61 @@
 ---
 title: "SOC 2 vastavus"
-description: "SOC 2-ga on asi lihtne: audiitorid tahavad tõendeid, et sinu kontrollid toimivad. Rediacc annab sulle logid, muudatuste haldamise jälje ja kõik muu, mida nad küsivad."
+description: "Kuidas Rediacci auditilogi, muudatuste töövoog ja ligipääsukontrollid toetavad SOC 2 usaldusteenuste kriteeriumide tõendeid."
 category: "Legal"
 tags:
   - compliance
 subcategory: frameworks
 order: 2
 language: et
-sourceHash: "818d033cbf35daab"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "5a323eb500273464"
+sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
 ---
 
-Tean SOC 2-st, sest olen paaril auditoorimiskoosolekul käinud. Audiitorid kasutavad AICPA raamistikku, et kontrollida, kas sinu kontrollid tegelikult toimivad, mitte ainult seda, et sa väidad nende toimivat. Viis usaldusteenuse kriteeriumi: turvalisus, kättesaadavus, töötlemise terviklikkus, konfidentsiaalsus ja privaatsus.
+SOC 2 on AICPA kinnitusraamistik. Audiitor testib, kas organisatsiooni kontrollid toimivad viie usaldusteenuste kriteeriumi vastu: turvalisus, saadavus, töötlemise terviklikkus, konfidentsiaalsus ja privaatsus. Viide: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2).
 
-Viide: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
+Rediaccil pole isehostitud tööriistale SOC 2 aruannet ja see ei saa organisatsiooni vastavaks teha. See pakub tehnilisi kontrolle ja tõendeid, millest audiitor saab valimi võtta.
 
-## Usaldusteenuse kriteeriumite vastavusmaatriks
+## Kriteeriumide vastendus
 
-| Usaldusprintsiip | Kriteerium | Rediacc võimalus |
-|----------------|----------|-------------------|
-| **Turvalisus** (CC6) | Loogilised juurdepääsukontrollid, krüptimine | LUKS2 AES-256 puhkeoleku krüptimine. Mandaadid talletatakse ainult operaatori kohalikus konfiguratsioonis (`~/.config/rediacc/`), mitte serveris. SSH-võtmepõhine juurdepääs. Eraldatud Dockeri deemonid hoidla kohta. |
-| **Kättesaadavus** (A1) | Süsteemi taastamine ja resilients | `rdc repo push/pull` krüptitud väliskoopiatega SSH, S3, B2, Azure või GDrive'i. CoW-hetktõmmised koheseks tagasipöördumiseks. Hargnemispõhised uuendused nullilähedase seisakuajaga muutuste jaoks. |
-| **Töötlemise terviklikkus** (PI1) | Täpne ja täielik töötlemine | Deterministlikud Rediaccfile elutsükli haagid (`up`/`down`) tagavad järjepidevad juurutused. `rdc repo admin validate` kontrollib hoidla terviklikkust ja varukoopia seisundit pärast ootamatuid seisakuid või varundamistoiminguid. |
-| **Konfidentsiaalsus** (C1) | Andmete kaitse volitamata juurdepääsu eest | Hoidlapõhine krüptimine unikaalsete LUKS-mandaatidega. Võrgueraldus iptablesi, eraldi Dockeri deemonite ja loopback-IP-alamvõrkude kaudu. Eri hoidlate konteinerid ei näe üksteist. Zero-knowledge konfiguratsioonihoidla krüpteerib konfiguratsioonid kliendipoolselt enne üleslaadimist. Server talletab ainult läbipaistmatuid plokke, mida ta ei saa dekrüpteerida. |
-| **Privaatsus** (P1-P8) | Isikuandmete käitlemine | Isehostitud: toimingute ajal andmeid välja ei liigu. Auditijälg kõigi andmetele ligipääsude kohta. Krüpteerimisvõtmete haldus on kliendi kontrolli all. Konfiguratsioonihoidla võtmed jäävad liikmete kätte: server ei hoia organisatsiooni võtit ega saa konfiguratsioone dekrüpteerida. |
+| Kriteeriumid | Rediacci võimekus |
+|----------|--------------------|
+| Turvalisus (CC6) | LUKS2 krüptimine puhkeolekus, SSH-võtmega ligipääs masinatele, üks Dockeri deemon ja võrk hoidla kohta. Mandaadid jäävad operaatori kohalikku konfiguratsiooni. |
+| Saadavus (A1) | Krüptitud varukoopiad käskudega `rdc repo push` ja `rdc repo pull` ning hargnemised tagasipööramiseks. Vaata [Varunduse sihtkohad](/et/docs/backup-destinations). |
+| Töötlemise terviklikkus (PI1) | Rediaccfile'i konksud `up` ja `down` teevad juurutused korratavaks. `rdc repo admin validate` kontrollib hoidla terviklikkust. |
+| Konfidentsiaalsus (C1) | Hoidlapõhine krüptimine ja eraldatus. Konfiguratsioonisalv on kliendis krüptitud ja server hoiab ainult šifritesti. |
+| Privaatsus (P1-P8) | Hoidla andmed jäävad kliendi masinatesse. Krüptimismandaadid jäävad kliendile. |
 
 ## Auditijälg
 
-Rediacc logib 70+ erinevat sündmusetüüpi - kasutajatoimingud, süsteemimuutused, konfiguratsiooniotsustused, juurdepääsukontroli muudatused, turvalisussündmused, hargnemisteoperatsioonid, auditijäljed. Tea, et see kuulob palju, kuid audiitorid tahavad just neid näha.
+Auditilogi salvestab:
 
-- **Autentimine**: sisselogimine, väljalogimine, paroolimuutused, 2FA lubamine/keelamine, seansi tühistamine
-- **Autoriseerimine**: API-tokeni loomine/tühistamine, rolli muutused, meeskonna liikmelisus
-- **Konfiguratsioon**: konfiguratsioonihoidla tõukamine/tõmbamine, liikmete haldus, juurdepääsutõrked (IP-mittevastavus, SDK keelatud)
-- **Litsentsimine**: hoidla litsentsi väljastamine, masina pesa jälgimine, tellimuse muutused
-- **Masina toimingud**: hoidla loomine/käivitamine/peatamine/kustutamine, hargnemine, varukoopia tõukamine/tõmbamine, faili sünkroonimine, terminaliseanssid
+- **Autentimine.** Sisselogimine, väljalogimine, paroolimuudatused, kaheastmelise autentimise muudatused ja seansi tühistamine.
+- **Autoriseerimine.** API tokeni loomine ja tühistamine, rollimuudatused ja meeskonna liikmesus.
+- **Konfiguratsioon.** Konfiguratsioonisalve push ja pull, liikmete haldus ja ligipääsutõrked.
+- **Litsentsimine.** Litsentsi väljastamine ja tellimuse muudatused.
+- **Masinatoimingud.** Hoidla loomine, käivitamine, peatamine ja kustutamine, hargnemine, varukoopia push ja pull, failide sünkroonimine ja terminaliseansid.
 
-Neid logisid saad kahel viisil. Haldusarmatuurlaud kasutaja-, meeskonna- ja kuupäevafiltreerimisega. Portaali tegevusleht organisatsiooniadministraatoritele tüübi- ja kuupäevafiltreerimisega, koos JSON-ekspordiga, mida saad paigutada oma tööriistadesse. Masina toimingud logitakse ka sinu süsteemilogidesse, nii et sul on kaitses sügavus.
+Organisatsiooni administraatorid filtreerivad portaali tegevuslehel tüübi ja kuupäeva järgi ning ekspordivad JSON-i oma tööriistadele. Vaata [Konto turvalisus ja API ülevaade](/et/docs/account-security).
 
-## Muudatuste haldus
+## Muudatuste haldamine
 
-Hargid muudavad muudatuste halduse auditeeritavaks. Hargnedes tootmisest saad tegeoleku koopia. Testi seda. Vaata seda üle. Edenda seda või visata minema. Iga samm ajatemplega ja isikuga seotud. Just seda tahavad audiitorid näha - ei anonüümseid muudatusi.
+Hargnemine annab tootmisolekust ülevaadatava muudatuse tee.
 
-1. Tootmishoidla hargnemine (`rdc repo fork`)
-2. Muudatuste rakendamine ja testimine harul
-3. Haru iseseisev valideerimine
-4. Haru edendamine tootmisse (`rdc repo promote`)
+1. Hargne tootmishoidla käsuga `rdc repo fork`.
+2. Rakenda ja testi muudatus hargnemisel.
+3. Edenda hargnemine käsuga `rdc repo promote`.
 
-Iga samm logitakse koos ajatemplite ja toimija tuvastusega.
+Masinatoimingud salvestatakse auditilogisse ajatempli ja tegutseva identiteediga. Heakskiidu- ja ülevaatussammud on organisatsiooni enda protsess, sest logi näitab, mida tehti, mitte seda, kas see kiideti heaks.
 
-## Juurdepääsukontroll
+## Ligipääsukontroll
 
-- **Masina juurdepääs**: ainult SSH-võtme autentimine. Paroolipõhist SSH-d pole.
-- **API-tokenid**: piiratud õigused, valikuline IP-sidumine, automaatne tühistamine meeskonnast eemaldamisel.
-- **Hoidla eraldus**: igal hoidlal on oma Dockeri deemoni sokkel. Juurdepääs ühele hoidlale ei anna juurdepääsu teisele samal masinal.
-- **Konfiguratsioonihoidla tokenid**: Ühekordsed pöörlevad tokenid, mis seotakse esimesel kasutusel IP-ga, aeguvad 7 päeva pärast ja millel on samaaegsuse jaoks 3 päringu armuaken. Liikmete ligipääsu hallatakse X25519 võtmevahetusega koos kohese tühistamisega.
+- **Masinad.** SSH-võtmega autentimine.
+- **API tokenid.** Ulatatud õigused ja valikuline IP-ga sidumine. Tokenid tühistatakse, kui liige meeskonnast lahkub.
+- **Hoidlad.** Ligipääs ühele hoidlale ei anna ligipääsu teisele samas masinas.
+- **Konfiguratsioonisalv.** Roteeruvad tokenid ja liikme kohene tühistamine. Vaata [Konfiguratsioonisalv](/et/docs/config-storage).
+
+## Seotud
+
+- [Vastavuse ülevaade](/et/docs/legal-overview)
+- [Turvamudel](/et/docs/security-model)
+- [Repositooriumid](/et/docs/repositories)
