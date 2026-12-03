@@ -1,6 +1,6 @@
 ---
 title: "Datenregionen"
-description: "Wo Ihre Daten gespeichert werden und wie regionale Datenhaltung funktioniert."
+description: "Wo Kontodaten gespeichert werden, was pro Region garantiert ist und wie regionale Datenresidenz funktioniert."
 category: "Concepts"
 tags:
   - compliance
@@ -8,88 +8,65 @@ tags:
 subcategory: platform
 order: 3
 language: de
-sourceHash: "2450a52d31a9e19c"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "5c388d4b0080063f"
+sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
-Bei der Anmeldung für Rediacc wählen Sie eine Datenregion. Alle Daten verbleiben in dieser Region. Diese Entscheidung ist dauerhaft und kann nach der Registrierung nicht mehr geändert werden. Es gibt keinen Migrationspfad. Wählen Sie die Region basierend darauf, wo Ihre Daten rechtlich ansässig sein müssen, nicht wo Ihre Server heute sind.
+# Datenregionen
 
-## Verfügbare Regionen
+Ein Konto wird in einer Datenregion angelegt, und alle seine Daten bleiben dort. Die Wahl ist dauerhaft: Ein Konto kann nicht in eine andere Region umziehen, und einen Migrationsweg gibt es nicht. Die Region sollte sich danach richten, wo die Daten rechtlich liegen müssen, nicht danach, wo heute Server stehen.
 
-| Region | Standort | Domain |
+## Regionen
+
+| Region | Domain | Standort |
 |---|---|---|
-| **Europa (EU)** | Europäische Union | `eu.rediacc.cloud` |
-| **Vereinigte Staaten (US)** | Östliches Nordamerika | `us.rediacc.cloud` |
-| **Asien-Pazifik** | Asien-Pazifik | `asia.rediacc.cloud` |
+| Europa (EU) | `eu.rediacc.cloud` | Europäische Union |
+| Vereinigte Staaten (US) | `us.rediacc.cloud` | Östliches Nordamerika |
+| Asien-Pazifik | `asia.rediacc.cloud` | Asien-Pazifik |
 
-Die Spalte Standort nennt eine Cloudflare-Region, keine Rechenzentrumsstadt. Cloudflare sagt keine Stadt zu.
+Der Standort ist eine Cloudflare-Region, keine Rechenzentrumsstadt, und Cloudflare sagt keine Stadt zu.
 
-Das Produkt läuft auf diesen `rediacc.cloud`-Domains. Die gesamte Dokumentation und die Marketing-Website liegen auf `www.rediacc.com`, das Sie über die Regionsauswahl zur passenden Region weiterleitet.
+Das Produkt läuft auf den `rediacc.cloud`-Domains. Dokumentation und Marketing-Website liegen auf `www.rediacc.com`, deren Regionsauswahl bei der Registrierung anhand des Standorts des Besuchers eine Region vorschlägt und bei der Anmeldung nach einem kurzen, abbrechbaren Countdown zur Region des Kontos weiterleitet. Unternehmen mit eigener Bereitstellung nutzen die Option „Enterprise customer?“ der Auswahl. Zur Ermittlung der Region wird nur die Domain der E-Mail-Adresse gesendet, und die Adresse füllt nur die Anmeldeseite vor.
 
-Bei der Registrierung schlägt die Auswahl anhand Ihres Standorts eine Region vor, die Sie bestätigen oder ändern. Beim Login leitet sie Sie nach einem kurzen Countdown, den Sie abbrechen oder ändern können, in Ihre Region weiter. Hat Ihr Unternehmen eine eigene Bereitstellung, führt die Option „Enterprise-Kunde?“ Sie anhand Ihrer geschäftlichen E-Mail-Adresse dorthin. Zur Suche der Region wird nur die Domain gesendet; die E-Mail-Adresse füllt lediglich die Anmeldeseite vor.
+## Was in der Region bleibt
 
-## Was in der Region verbleibt
-
-Diese Datentypen werden in Ihrer gewählten Region gespeichert und verarbeitet, mit der Ausnahme, dass transaktionale E-Mails für Asien-Pazifik über den EU-Endpunkt versendet werden (was garantiert ist, steht unten unter Regionale Infrastruktur):
-
-- **Kontodaten**: E-Mail, Name, Organisation, Teammitgliedschaften
-- **Abrechnungs- und Abonnementdatensätze**: Plan, Aktivierungen, Lizenzausstellungen
-- **Verschlüsselte Konfigurationsblobs**: Zero-Knowledge-verschlüsselt, clientseitig. Der Server kann sie nicht entschlüsseln.
-- **Transaktions-E-Mails**: Passwortzurücksetzungen, Magic-Links, Benachrichtigungen. Werden von einem regionalen E-Mail-Endpunkt gesendet, außer für Asien-Pazifik, das den EU-Endpunkt nutzt.
+- **Kontodaten:** E-Mail, Name, Organisation und Teammitgliedschaften.
+- **Abrechnungs- und Abonnementdaten:** Plan, Aktivierungen und Lizenzausstellungen.
+- **Verschlüsselte Konfigurations-Blobs:** auf dem Client verschlüsselt, für den Server nicht lesbar.
+- **Transaktions-E-Mails:** Passwort-Zurücksetzungen, Magic Links und Benachrichtigungen, gesendet von einem regionalen Endpunkt. Asien-Pazifik nutzt den EU-Endpunkt.
 
 ## Was global ist
 
-Folgendes ist nicht regionsspezifisch:
+- **CLI-Release-Artefakte:** öffentliche Binärdateien auf einem globalen CDN.
+- **Marketing-Website und Dokumentation:** weltweit von Edge-Standorten ausgeliefert.
+- **Zahlungen:** werden von Stripe unter dessen eigener Auftragsverarbeitungsvereinbarung abgewickelt.
 
-- **CLI-Release-Artefakte**: Öffentliche Binärdateien, gehostet auf einem globalen CDN
-- **Marketing-Website und Dokumentation**: `www.rediacc.com`, global von Edge-Standorten bereitgestellt
-- **Stripe-Zahlungsabwicklung**: Von Stripes eigener Infrastruktur im Rahmen ihrer Datenverarbeitungsvereinbarung abgewickelt
+## Infrastruktur pro Region
 
-## Regionale Infrastruktur
-
-| Komponente | EU | US | Asien |
+| Komponente | EU | US | Asien-Pazifik |
 |---|---|---|---|
-| Datenbank (D1) | Hinweis Osteuropa (EEUR) | Hinweis Ostnordamerika (ENAM) | Hinweis Asien-Pazifik (APAC) |
-| Konfigurationsspeicher (R2) | EU-Jurisdiktion (garantiert) | Keine Jurisdiktion (nach bestem Bemühen) | Keine Jurisdiktion (nach bestem Bemühen) |
-| E-Mail (SES) | Frankfurt (eu-central-1) | Virginia (us-east-1) | Frankfurt (eu-central-1) |
+| Datenbank | Hinweis Osteuropa | Hinweis Östliches Nordamerika | Hinweis Asien-Pazifik |
+| Config Storage | EU-Jurisdiktion (garantiert) | Keine Jurisdiktion (Best Effort) | Keine Jurisdiktion (Best Effort) |
+| E-Mail | Frankfurt | Virginia | Frankfurt |
 
-Nur der EU-Konfigurationsspeicher unterliegt einer garantierten Jurisdiktion: Cloudflare hält R2-Objekte unter der EU-Jurisdiktion innerhalb der EU. Die Platzierung der D1-Datenbank sowie der Speicher in US und Asien-Pazifik folgen Standorthinweisen, die nach bestem Bemühen berücksichtigt werden. Cloudflare garantiert nicht, dass sie in der angegebenen Region laufen.
+Nur der EU-Config-Storage unterliegt einer garantierten Jurisdiktion, die Cloudflare als harte Einschränkung durchsetzt. Die Platzierung der Datenbank und der Speicher in US und Asien-Pazifik nutzt Standort-Hinweise, die nach bestem Bemühen gelten. Cloudflare garantiert nicht, dass sie in der angegebenen Region laufen.
 
-Jede Region betreibt unabhängige Infrastruktur. Es gibt keine regionsübergreifenden Abfragen oder Datenflüsse zwischen Regionen.
+Jede Region betreibt eine unabhängige Infrastruktur. Es gibt keine regionsübergreifenden Abfragen oder Datenflüsse.
 
-## EU-Datengarantien
+## Verschlüsselung der Konfiguration
 
-Wenn Sie europäischen Datenresidenzanforderungen unterliegen, bietet die EU-Region eine feste Garantie und eine Platzierung nach bestem Bemühen:
+Konfigurations-Blobs werden vor dem Upload auf dem Client verschlüsselt, sodass der Server nur Chiffretext hält. Ein Organisationsschlüssel verschlüsselt jede Config, und jedes Mitglied öffnet sie mit einem Passkey oder Recovery-Code. Der Server hält diesen Schlüssel nie. Siehe [Config Storage](/de/docs/config-storage).
 
-- **D1-Datenbank**: platziert mit dem Standorthinweis EEUR (Osteuropa), nach bestem Bemühen und ohne Garantie
-- **R2-Konfigurationsspeicher**: an die EU-Jurisdiktion gebunden, was Cloudflare garantiert (eine feste Beschränkung, nicht nur ein Standorthinweis)
-- **E-Mail**: gesendet aus Frankfurt (eu-central-1)
+## Für die Compliance-Prüfung
 
-Eine detaillierte DSGVO-Zuordnung findet sich unter [DSGVO-Compliance](/de/docs/legal-gdpr).
+- Ein Benutzerkonto existiert in genau einer Region.
+- Jede Region hat eine eigene Datenbank und einen eigenen Storage-Bucket.
+- Stripe-Webhook-Ereignisse erreichen alle regionalen Worker, aber nur die Region, der der Kundendatensatz gehört, verarbeitet sie.
+- Verschlüsselungsschlüssel für die Konfiguration verlassen nie das Client-Gerät.
 
-## Zero-Knowledge-Verschlüsselung
+## Verwandte Themen
 
-In R2 gespeicherte Konfigurationsblobs werden clientseitig vor dem Upload mit X25519-Schlüsselaustausch und AES-256-GCM verschlüsselt. Der Server speichert nur Ciphertext. Weder Rediacc noch ein Infrastrukturanbieter können die Konfigurationsdaten lesen.
-
-Ein Organisationsschlüssel verschlüsselt jede Konfiguration, und jedes Mitglied öffnet ihn mit seinem eigenen Passkey oder Wiederherstellungscode. Der Server besitzt diesen Schlüssel nie und kann die Daten daher nicht entschlüsseln.
-
-Details zur Verschlüsselungsarchitektur finden sich unter [Konfigurationsspeicher](/de/docs/config-storage).
-
-## Wie die Wahl treffen
-
-- **Die dem Standort nächste Region wählen** für die geringste Latenz.
-- **Die von der Organisation geforderte Region wählen** aus Compliance-Gründen. Wenn das Unternehmen EU-Datenhaltung vorschreibt, EU wählen.
-- **Die Wahl ist dauerhaft.** Das Konto kann nach der Registrierung nicht in eine andere Region verschoben werden.
-
-## Für Compliance-Beauftragte
-
-Technische Eigenschaften der regionalen Architektur:
-
-- **Separate Datenbanken pro Region**: Jede Region hat ihre eigene Cloudflare-D1-Datenbank. Keine regionsübergreifenden Abfragen.
-- **Separater Speicher pro Region**: Jede Region hat ihren eigenen R2-Bucket. Nur der EU-Bucket ist an eine Jurisdiktion gebunden; US und Asien-Pazifik werden nach bestem Bemühen platziert.
-- **E-Mail-Bereitstellung über AWS SES**: Transaktions-E-Mails werden über AWS SES gesendet. EU und US verwenden dedizierte regionale Endpunkte; Asien-Pazifik wird über den EU-Endpunkt (eu-central-1) geroutet.
-- **Ein Benutzer, eine Region**: Ein Benutzerkonto existiert in genau einer Region. Es kann keine mehreren Regionen umfassen.
-- **Webhook-Isolation**: Stripe-Webhook-Ereignisse werden von allen regionalen Workern empfangen, aber nur von der Region verarbeitet, der der Kundendatensatz gehört.
-- **Zero-Knowledge-Konfigurationsverschlüsselung**: Der Server kann keine Konfigurationsdaten lesen. Verschlüsselungsschlüssel verlassen das Client-Gerät nie.
-
-Eine umfassendere Sicht auf die Compliance im Bereich Datensouveränität findet sich unter [Datensouveränität](/de/docs/legal-data-sovereignty).
+- [DSGVO-Konformität](/de/docs/legal-gdpr)
+- [Datensouveränität](/de/docs/legal-data-sovereignty)
+- [Config Storage](/de/docs/config-storage)
+- [Kontoverwaltung](/de/docs/account-management)

@@ -1,0 +1,77 @@
+---
+title: Config-Storage-Schlüssel und Wiederherstellung
+description: Entsperrschlüssel, Freigabeschlüssel, das Recovery-Kit, Mitglieder und der Wechsel des Organisationsschlüssels
+category: Guides
+tags:
+  - account
+  - security
+subcategory: account
+order: 8.1
+language: de
+sourceHash: "aa2478f77b49d40d"
+sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+---
+
+# Schlüssel und Wiederherstellung
+
+Jedes Mitglied öffnet die Config mit eigenen Entsperrschlüsseln und gibt gefährliche Befehle mit einem Freigabeschlüssel frei. Diese Seite behandelt die Schlüsselarten, das Recovery-Kit, die Mitgliederverwaltung und den Wechsel des Organisationsschlüssels. Die Einrichtung steht unter [Config Storage](/de/docs/config-storage).
+
+## Schlüsselarten
+
+| Rolle | Welche Passkeys | Was sie tut |
+|---|---|---|
+| **Unlock key** | Ein Passkey, der ein PRF-Secret erzeugt | Öffnet die Config |
+| **Approval key** | Jeder Passkey | Signiert Freigaben für gefährliche Befehle |
+| **Recovery code** | `RC1-`-Code aus dem Recovery-Kit | Öffnet die Config, wenn kein Passkey zur Hand ist |
+
+Eine Organisation, die ein reines Hardware-Entsperren will, aktiviert die Richtlinie **require passkey**, die nur Passkeys und Recovery-Codes zulässt. Entsperrschlüssel werden auf der Seite Config Storage hinzugefügt und entfernt, ohne dass etwas neu verschlüsselt wird.
+
+## Passkey-Kompatibilität
+
+| Anbieter | Entsperrschlüssel | Freigabeschlüssel |
+|---|:---:|:---:|
+| YubiKey und andere FIDO2-Sicherheitsschlüssel | Ja | Ja |
+| iCloud-Schlüsselbund (macOS 15+, iOS 18+) | Ja | Ja |
+| Google Password Manager | Ja | Ja |
+| 1Password, Dashlane | Ja | Ja |
+| Bitwarden-Erweiterung | Nein | Ja |
+| Windows Hello | Nein | Ja |
+
+Ein Desktop ohne lokalen PRF-Authenticator kann ein Telefon nutzen: Der Browser zeigt einen QR-Code, und das Telefon genehmigt die Anfrage. Hybrid-PRF braucht iOS 18.4+ oder ein aktuelles Android.
+
+## Recovery-Kit
+
+Jedes Mitglied erhält bei der Registrierung ein Kit mit dem Namen des Stores, der Konto-E-Mail, dem Code, einem QR-Code des Codes und den Schritten zur Wiederherstellung. Eine Speicherprüfung fragt nach den letzten 4 Zeichen des Codes oder dem Scan seines QR-Codes, bevor die Registrierung weitergeht. Wird der Recovery-Code verwendet, werden alle Mitglieder des Stores benachrichtigt, und das Mitglied behält den Code danach oder ersetzt ihn.
+
+## Schutz vor Aussperrung
+
+Der Server lehnt es ab, einen Entsperrschlüssel zu löschen, ein Mitglied zu entfernen oder den Austritt eines Mitglieds zu akzeptieren, wenn dadurch weniger als zwei Schlüsselinhaber und kein Recovery-Code übrig blieben. Maschinen-Secrets und Agenten-Grants zählen nicht als Schlüsselinhaber. Verliert der letzte Schlüsselinhaber jeden Entsperrschlüssel und das Kit, lässt sich der Store nicht wiederherstellen.
+
+## Mitglieder
+
+Verwalten Sie Mitglieder unter **Config Storage → Members**.
+
+1. **Add.** Das neue Mitglied erzeugt im Browser ein Schlüsselpaar, und der entsperrte Browser eines Admins versiegelt den Organisationsschlüssel für dieses Mitglied.
+2. **Verify.** Die Mitgliederseite zeigt pro Mitglied einen kurzen Verifizierungscode, und das Mitglied sieht denselben Code auf seiner eigenen Schlüsselseite. Eine Übereinstimmung bestätigt, dass der Schlüssel dem Mitglied selbst gehört.
+3. **Remove.** Die Schlüssel und Token des Mitglieds werden sofort gelöscht. Zwei-Faktor-Authentifizierung und erneute Authentifizierung sind erforderlich.
+
+## Den Organisationsschlüssel wechseln
+
+Nutzen Sie die Seite Config Storage oder führen Sie aus:
+
+```bash
+rdc vault rotate-key
+```
+
+- Der neue Schlüssel wird für jedes aktuelle Mitglied versiegelt, die ihre Entsperrschlüssel und ihren Recovery-Code behalten.
+- Jede Config, ihr Verlauf und ihre Richtlinie werden neu verschlüsselt.
+- Entfernte Mitglieder erhalten nichts.
+- Maschinen-Secrets und Agenten-Grants enden und müssen neu ausgestellt werden.
+
+Eine Organisation kann stattdessen **re-invite after a key change** wählen: Der neue Schlüssel geht nur an den Admin, und jedes andere Mitglied tritt über eine Einladung erneut bei.
+
+## Verwandte Themen
+
+- [Config Storage](/de/docs/config-storage)
+- [Sicherheit](/de/docs/config-storage-security)
+- [Sicherheitsmodell](/de/docs/security-model)
