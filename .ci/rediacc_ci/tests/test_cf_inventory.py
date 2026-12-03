@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -318,7 +319,7 @@ def test_the_tracked_registry_loads_and_carries_the_preview_families():
 CREATE_PROSE = "d1 create|r2 bucket create|queues create"
 _Q = "[\"']"
 CREATE_ARGV = "|".join(
-    ",[[:space:]]*".join(_Q + word + _Q for word in words)
+    r"\s*,\s*".join(_Q + word + _Q for word in words)
     for words in (("d1", "create"), ("r2", "bucket", "create"), ("queues", "create"))
 )
 CREATE_ALLOWED = {
@@ -329,15 +330,24 @@ CREATE_ALLOWED = {
 
 
 def _grep_create(pattern: str, *where: str) -> set[str]:
+    """The tracked files under WHERE whose WHOLE text matches PATTERN: a list a formatter lays out one word per line is seen, which a line-by-line `git grep` cannot (review 05fb6ea3.1's blind spot)."""
     done = subprocess.run(
-        ["git", "grep", "-lE", pattern, "--", *where],
+        ["git", "ls-files", "-z", "--", *where],
         cwd=paths.repo_root(),
         capture_output=True,
         text=True,
-        check=False,
+        check=True,
     )
-    assert done.returncode in (0, 1), done.stderr
-    return set(done.stdout.split())
+    rx = re.compile(pattern)
+    hits = set()
+    for name in filter(None, done.stdout.split("\0")):
+        try:
+            text = (paths.repo_root() / name).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if rx.search(text):
+            hits.add(name)
+    return hits
 
 
 def test_only_the_helper_and_the_production_deploy_files_spell_a_create():
@@ -356,25 +366,22 @@ def test_only_the_helper_and_the_production_deploy_files_spell_a_create():
 
 
 def test_the_create_grep_sees_the_argv_list_form(tmp_path):
-    """The control of the grep above: a list-form create that the prose pattern alone misses."""
-    planted = tmp_path / "planted.py"
-    planted.write_text(
+    """The control of the grep above: a list-form create that the prose pattern alone misses, on one line and laid out one word per line."""
+
+    def hits(pattern: str, text: str) -> int:
+        return len(re.findall(pattern, text))
+
+    one_line = (
         'argv = [*wrangler.ARGV, "d1", "create", name]\n'
         "argv = [*wrangler.ARGV, 'r2', 'bucket', 'create', name]\n"
-        'argv = [*wrangler.ARGV, "queues",  "create", name]\n',
-        encoding="utf-8",
+        'argv = [*wrangler.ARGV, "queues",  "create", name]\n'
     )
-
-    def hits(pattern: str) -> int:
-        done = subprocess.run(
-            ["git", "grep", "--no-index", "-cE", pattern, "--", planted.name],
-            cwd=tmp_path,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert done.returncode in (0, 1), done.stderr
-        return int(done.stdout.rsplit(":", 1)[-1]) if done.stdout.strip() else 0
-
-    assert hits(CREATE_PROSE) == 0
-    assert hits(CREATE_ARGV) == 3
+    per_line = 'argv = [\n    *wrangler.ARGV,\n    "d1",\n    "create",\n    name,\n]\n'
+    assert hits(CREATE_PROSE, one_line) == 0
+    assert hits(CREATE_ARGV, one_line) == 3
+    assert hits(CREATE_PROSE, per_line) == 0
+    assert hits(CREATE_ARGV, per_line) == 1
+    # The planted file goes through the same scan the gate runs.
+    planted = tmp_path / "planted.py"
+    planted.write_text(per_line, encoding="utf-8")
+    assert re.compile(CREATE_ARGV).search(planted.read_text(encoding="utf-8"))

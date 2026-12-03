@@ -112,6 +112,12 @@ CASES = [
         write(".ci/rediacc_ci/drills/fixtures/wrangler.lab.toml", 'name = "lab-2"\n'),
         True,
     ),
+    # Review 05fb6ea3.1: a JSON(C) wrangler config spells its Worker name as `"name": "..."`.
+    (
+        "a new Worker name in a scratch wrangler.jsonc",
+        write(".ci/rediacc_ci/drills/fixtures/wrangler.jsonc", '{\n  "name": "lab-worker"\n}\n'),
+        True,
+    ),
     # Review 0c5146da.1: no directory is allowed whole, so a drill or script under .claude/, agent/ or docs/ is judged.
     (
         "a create in a hook drill under .claude/",

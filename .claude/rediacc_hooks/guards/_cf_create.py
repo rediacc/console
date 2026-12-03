@@ -30,7 +30,8 @@ CODE = re.compile(
     r"\.(?:py|ts|tsx|js|mjs|cjs|sh|bash|ya?ml|jsonc?|toml|ps1|psm1|bat|cmd|mk)\Z"
     r"|(?:\A|/)(?:run\.sh|Makefile|GNUmakefile|Dockerfile[^/]*)\Z"
 )
-WRANGLER = re.compile(r"(?:\A|/)wrangler[^/]*\.toml\Z")
+# A wrangler config in TOML or JSON(C): all three spell a Worker name (review 05fb6ea3.1).
+WRANGLER = re.compile(r"(?:\A|/)wrangler[^/]*\.(?:toml|jsonc?)\Z")
 
 _Q = "[\"']"
 # The prose or shell spelling, and the argv-list spelling a Python or TypeScript call site builds, on one line or one word per line as a formatter lays a long list out (review 0c5146da.2).
@@ -56,7 +57,10 @@ API_VERB = re.compile(
     r"|\bmethod\b[^\n]{0,12}[\"'](?:POST|PUT)[\"']|\b(?:POST|PUT)[ \t]+https?://",
     re.IGNORECASE,
 )
-WORKER_NAME = re.compile(r"^[ \t]*name[ \t]*=[ \t]*[\"'][^\"'\n]+[\"']", re.MULTILINE)
+WORKER_NAME = re.compile(
+    r"^[ \t]*name[ \t]*=[ \t]*[\"'][^\"'\n]+[\"']|^[ \t]*[\"']name[\"'][ \t]*:[ \t]*[\"'][^\"'\n]+[\"']",
+    re.MULTILINE,
+)
 
 
 def relative(absolute):

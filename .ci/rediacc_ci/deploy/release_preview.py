@@ -308,7 +308,7 @@ def create(
         # The D1 copy: registered first, created, filled from the region's database.
         _register("d1", db, "the D1 copy of release %s in %s" % (sha8, region), inventory)
         state.resources.append(Resource("d1", db))
-        _must(run(cf_inventory.create_argv("d1", db), account_dir, None), "wrangler d1 create")
+        _must(run(cf_inventory.create_argv("d1", db), account_dir, None), "creating the D1 copy")
         db_id = deploy_signer.control_db_id(run, account_dir, db)
         state.resources[-1].ident = db_id
         tmp = tempfile.mkdtemp(prefix="release-preview-")
