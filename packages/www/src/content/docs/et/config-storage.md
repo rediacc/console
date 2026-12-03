@@ -82,7 +82,7 @@ Portaalis annab **Name it** nimetule konfiguratsioonile nime ja ümbernimetamine
 
 ## Veel pole saadaval
 
-Meeskondade eraldatus (eraldi salv ja võti meeskonna kohta), ja teise vaikekonfiguratsiooni valimine portaalist pole veel saadaval. Seni jagavad kõigi meeskondade konfiguratsioonid ühte organisatsiooni võtit ja meeskonnapõhine ulatus on serveripoolne ligipääsukontroll, mitte krüptograafiline eraldatus.
+Meeskondade eraldatus (eraldi salv ja võti meeskonna kohta) ja teise vaikekonfiguratsiooni valimine portaalist pole veel saadaval. Seni jagavad kõigi meeskondade konfiguratsioonid ühte organisatsiooni võtit ja meeskonnapõhine ulatus on serveripoolne ligipääsukontroll, mitte krüptograafiline eraldatus.
 
 ## Seotud
 
