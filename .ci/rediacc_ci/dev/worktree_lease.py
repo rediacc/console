@@ -63,6 +63,7 @@ TREES = (TREE_DEVELOPMENT, TREE_LANDING)
 
 LEASE_HELP = """\
 Usage: ./run.sh worktree lease [--name <slug>] [--owner <id8>] [--tree development|landing]
+                                  [--at-committed-gitlinks]
 
 Make one detached tree under .claude/worktrees at the live branch's tip, with
 each submodule at its gitlink and dependencies seeded. Uncommitted work in the
@@ -77,6 +78,9 @@ Options:
   --tree <tree>   development cuts at the main checkout's live branch, landing
                   at the branch the landing record binds; default the tree the
                   verb runs in. The record keeps it, so `land` picks into it.
+  --at-committed-gitlinks
+                  Cut although a submodule checkout is ahead of its committed
+                  gitlink or its index gitlink differs; names what the lease lacks.
 """
 
 
@@ -540,7 +544,36 @@ def _remove_satellites(root, record, path):
         shutil.rmtree(entry, ignore_errors=True)
 
 
-def make_lease(root, *, name="", owner="", agent="", tree=""):
+def _moved_gitlinks(root, held):
+    """`(path, committed sha, checkout sha, index sha)` for each held submodule whose checkout sits strictly ahead of the tip's gitlink, or whose index gitlink differs from it (PLAN-landing-all D4). Behind, diverged and absent checkouts are not judged."""
+    moved = []
+    for sub, sha in held:
+        staged = spike.out(root, "ls-files", "-s", "--", sub).split()
+        index = staged[1] if len(staged) > 1 and staged[0] == GITLINK_MODE else sha
+        head = spike.out(root / sub, "rev-parse", "--verify", "-q", "HEAD^{commit}")
+        ahead = (
+            bool(head)
+            and head != sha
+            and (spike.git(root / sub, "merge-base", "--is-ancestor", sha, head).returncode == 0)
+        )
+        if index != sha or ahead:
+            moved.append((sub, sha, head or sha, index))
+    return moved
+
+
+def _moved_message(moved):
+    lines = []
+    for sub, sha, head, index in moved:
+        lines.append("%s: committed gitlink %s, checkout %s, index %s" % (sub, sha, head, index))
+    subs = " ".join(sub for sub, *_ in moved)
+    return (
+        "a submodule is ahead of its committed gitlink, so a lease would lack that work:\n  %s\n"
+        "commit the gitlink first: git commit -F <msg-file> -- %s\n"
+        "or cut at the committed gitlinks with --at-committed-gitlinks"
+    ) % ("\n  ".join(lines), subs)
+
+
+def make_lease(root, *, name="", owner="", agent="", tree="", at_committed=False):
     """Make one tree and return its normalized absolute path. Raises `LeaseRefusedError`, with nothing left behind, when it cannot. `tree` names where it is cut (TREES); "" means the tree `root` sits in."""
     origin = os.path.realpath(root)
     if tree and tree not in TREES:
@@ -560,6 +593,15 @@ def make_lease(root, *, name="", owner="", agent="", tree=""):
             % (", ".join(absent), " ".join(absent))
         )
         raise LeaseRefusedError(message)
+    if tree != TREE_LANDING:
+        moved = _moved_gitlinks(root, held)
+        if moved and not at_committed:
+            raise LeaseRefusedError(_moved_message(moved))
+        if moved:
+            lacks = ", ".join(
+                "%s (checkout %s, lease %s)" % (sub, head, sha) for sub, sha, head, _ in moved
+            )
+            log.warn("lease cut at the committed gitlinks; it lacks: %s" % lacks)
     _check_disk(root)
     repo = spike.Repo(root, [sub for sub, _ in held])
     lease_id, path = _reserve(root, name, owner)
@@ -633,10 +675,13 @@ def _default_owner():
 
 def _parse(args):
     """`{"name": ..., "owner": ..., "tree": ...}`, or None after an error line (D4: anything else is refused)."""
-    values = {"name": "", "owner": "", "tree": ""}
+    values = {"name": "", "owner": "", "tree": "", "at_committed": False}
     rest = list(args)
     while rest:
         arg = rest.pop(0)
+        if arg == "--at-committed-gitlinks":
+            values["at_committed"] = True
+            continue
         if arg == "--tree":
             if not rest or rest[0] not in TREES:
                 log.error("--tree needs one of %s" % ", ".join(TREES))
@@ -668,6 +713,7 @@ def cmd_lease(args):
             name=values["name"],
             owner=values["owner"] or _default_owner(),
             tree=values["tree"],
+            at_committed=values["at_committed"],
         )
     except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)

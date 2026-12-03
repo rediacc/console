@@ -3842,3 +3842,95 @@ def test_gc_keeps_a_tmpdir_another_lease_shares(repo):
     done = run_gc(repo.root, "--write", "--id", "abcdefgh-2")
     assert done.returncode == 0, done.stderr
     assert not shared.exists()
+
+
+# --------------------------------------------------------------------------- the cut on a moved gitlink (PLAN-landing-all LC1) ---------------------------------------------------------------------------
+
+
+def _advance_sub(repo):
+    """One more commit in the live submodule checkout, so it sits ahead of the committed gitlink."""
+    sub = repo.root / SUB
+    spike.write(sub / "ahead.txt", "ahead\n")
+    spike.commit_all(sub, "sub: ahead")
+    return spike.must(sub, "rev-parse", "HEAD")
+
+
+def test_lease_refuses_a_submodule_ahead_of_its_gitlink_and_leaves_nothing(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    committed = spike.must(repo.root, "rev-parse", "HEAD:%s" % SUB)
+    head = _advance_sub(repo)
+    before = shared_state(repo)
+    result = run_lease(repo.root, "--name", "t")
+    assert result.returncode == 1, result.stdout
+    assert committed in result.stderr
+    assert head in result.stderr
+    assert "git commit -F <msg-file> -- %s" % SUB in result.stderr
+    assert result.stdout == ""
+    leaves_nothing(repo, "t")
+    assert shared_state(repo) == before
+
+
+def test_lease_refuses_a_staged_gitlink_that_differs_from_the_tip(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    spike.must(repo.root, "update-index", "--cacheinfo", "160000,%s,%s" % (spike.MISSING_SHA, SUB))
+    result = run_lease(repo.root, "--name", "t")
+    assert result.returncode == 1, result.stdout
+    assert spike.MISSING_SHA in result.stderr
+    leaves_nothing(repo, "t")
+
+
+def test_lease_at_committed_gitlinks_cuts_and_names_what_it_lacks(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    committed = spike.must(repo.root, "rev-parse", "HEAD:%s" % SUB)
+    head = _advance_sub(repo)
+    result = run_lease(repo.root, "--name", "t", "--at-committed-gitlinks")
+    assert result.returncode == 0, result.stderr
+    assert "lacks" in result.stderr
+    assert head in result.stderr
+    tree = pathlib.Path(result.stdout.splitlines()[-1])
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") == committed
+
+
+def test_lease_hook_refuses_the_same_state(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    _advance_sub(repo)
+    result = subprocess.run(
+        [sys.executable, "-m", "rediacc_ci.dev.worktree", "lease-hook"],
+        cwd=str(paths.CI_DIR),
+        env={**os.environ, "PYTHONPATH": str(paths.CI_DIR), paths.ROOT_ENV: str(repo.root)},
+        input=json.dumps({"name": "agent-abc", "session_id": "s1234567"}),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "ahead of its committed gitlink" in result.stderr
+    assert result.stdout == ""
+
+
+def test_lease_does_not_refuse_a_submodule_behind_or_diverged(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    sub = repo.root / SUB
+    committed = spike.must(sub, "rev-parse", "HEAD")
+    spike.must(sub, "checkout", "-q", "--detach", "HEAD~1")
+    assert run_lease(repo.root, "--name", "behind").returncode == 0
+    spike.write(sub / "side.txt", "side\n")
+    spike.commit_all(sub, "sub: side")
+    assert spike.git(sub, "merge-base", "--is-ancestor", committed, "HEAD").returncode != 0
+    result = run_lease(repo.root, "--name", "diverged")
+    assert result.returncode == 0, result.stderr
+
+
+def test_make_lease_control_a_landing_cut_is_not_judged(monkeypatch):
+    monkeypatch.setattr(lease, "_main_checkout", lambda root: root)
+    monkeypatch.setattr(lease, "tree_tip", lambda _r, _t: "tip")
+    monkeypatch.setattr(lease, "gitlinks_at", lambda _r, _t: [])
+    monkeypatch.setattr(lease, "_check_disk", lambda _r: None)
+    monkeypatch.setattr(lease, "_reserve", lambda *_a: ("id", "/tmp/x"))
+    monkeypatch.setattr(lease, "_make_lease_armed", lambda *_a: "/tmp/x")
+    called = []
+    monkeypatch.setattr(
+        lease, "_moved_gitlinks", lambda *_a: called.append(1) or [("s", "a", "b", "c")]
+    )
+    assert lease.make_lease("/root", tree=lease.TREE_LANDING) == "/tmp/x"
+    assert not called
