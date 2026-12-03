@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "为组织兑换活动代码",
-        "description": "为当前登录所属的组织兑换活动代码。会先显示活动条款；每个代码每个组织限兑换一次，每个已验证邮箱也限兑换一次。在此命令出现之前完成的登录，需要重新运行 rdc auth login。",
+        "description": "为当前登录所属的组织兑换活动代码。会先显示活动条款；每个代码每个组织限兑换一次，每个已验证邮箱也限兑换一次。在此命令出现之前完成的登录，需要重新运行 `rdc auth login`。",
         "argCode": "活动代码",
         "badCode": "“{{code}}”不是活动代码：应为 3 到 32 个字母、数字或连字符。",
         "campaign": "活动 {{name}}（{{code}}）",
@@ -3541,7 +3541,8 @@
         "needsYes": "兑换需要确认，而 stdin 不是终端。请传入 --yes 确认。",
         "confirm": "按这些条款兑换 {{name}}？",
         "success": "{{name}} 已兑换。新的额度现已生效。",
-        "needsRelogin": "当前登录暂时无法兑换代码。请重新运行 rdc auth login 以获取 campaign:redeem 权限范围。",
+        "needsRelogin": "当前登录暂时无法兑换代码。请重新运行 `rdc auth login` 以获取 campaign:redeem 权限范围。",
+        "ipLimit": "此网络已兑换过代码。",
         "dimension": {
           "maxRepositorySizeGb": "仓库大小",
           "maxRepoLicenseIssuancesPerMonth": "每月仓库许可证数",
@@ -4015,7 +4016,7 @@
       "expired": "批准请求已过期，无人响应。",
       "declined": "批准人拒绝了此命令，命令未执行。",
       "receiptRefused": "批准回执不允许执行此命令（{{reason}}），命令未执行。",
-      "tapUnavailable": "“rdc {{command}}”需要点按批准，但无法打开用于发起批准的会话，因此未执行任何操作：{{error}}\n\n请先恢复访问（rdc auth login 或 rdc vault status），然后重新运行。"
+      "tapUnavailable": "“rdc {{command}}”需要点按批准，但无法打开用于发起批准的会话，因此未执行任何操作：{{error}}\n\n请先恢复访问（`rdc auth login` 或 rdc vault status），然后重新运行。"
     },
     "authRequired": "需要身份验证。运行：rdc auth login",
     "cluster": {

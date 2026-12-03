@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "Resgatar um código de campanha para a organização",
-        "description": "Resgata um código de campanha para a organização do login atual. As condições da campanha aparecem primeiro e o código pode ser resgatado uma vez por organização e uma vez por e-mail verificado. Um login feito antes de este comando existir precisa de rdc auth login novamente.",
+        "description": "Resgata um código de campanha para a organização do login atual. As condições da campanha aparecem primeiro e o código pode ser resgatado uma vez por organização e uma vez por e-mail verificado. Um login feito antes de este comando existir precisa de `rdc auth login` novamente.",
         "argCode": "O código da campanha",
         "badCode": "\"{{code}}\" não é um código de campanha: de 3 a 32 letras, dígitos ou hifens.",
         "campaign": "Campanha {{name}} ({{code}})",
@@ -3541,7 +3541,8 @@
         "needsYes": "O resgate precisa de confirmação, e o stdin não é um terminal. Passe --yes para confirmar.",
         "confirm": "Resgatar {{name}} com estas condições?",
         "success": "{{name}} foi resgatado. Os novos limites já estão valendo.",
-        "needsRelogin": "Este login ainda não pode resgatar códigos. Execute rdc auth login novamente para obter o escopo campaign:redeem.",
+        "needsRelogin": "Este login ainda não pode resgatar códigos. Execute `rdc auth login` novamente para obter o escopo campaign:redeem.",
+        "ipLimit": "Já foi resgatado um código a partir desta rede.",
         "dimension": {
           "maxRepositorySizeGb": "Tamanho do repositório",
           "maxRepoLicenseIssuancesPerMonth": "Licenças de repositório por mês",
@@ -4015,7 +4016,7 @@
       "expired": "O pedido de aprovação expirou sem resposta.",
       "declined": "Quem devia aprovar recusou este comando; não foi executado.",
       "receiptRefused": "O recibo de aprovação não admite este comando ({{reason}}); não foi executado.",
-      "tapUnavailable": "\"rdc {{command}}\" precisa de uma aprovação por toque, e não foi possível abrir a sessão que a pediria, por isso nada foi executado: {{error}}\n\nRestabeleça o acesso (rdc auth login ou rdc vault status) e execute-o de novo."
+      "tapUnavailable": "\"rdc {{command}}\" precisa de uma aprovação por toque, e não foi possível abrir a sessão que a pediria, por isso nada foi executado: {{error}}\n\nRestabeleça o acesso (`rdc auth login` ou rdc vault status) e execute-o de novo."
     },
     "authRequired": "Autenticação necessária. Execute: rdc auth login",
     "cluster": {

@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "조직의 캠페인 코드 사용",
-        "description": "현재 로그인한 조직에서 캠페인 코드를 사용합니다. 캠페인 조건이 먼저 표시되며, 코드는 조직당, 인증된 이메일당 한 번만 사용할 수 있습니다. 이 명령이 생기기 전에 한 로그인은 rdc auth login을 다시 실행해야 합니다.",
+        "description": "현재 로그인한 조직에서 캠페인 코드를 사용합니다. 캠페인 조건이 먼저 표시되며, 코드는 조직당, 인증된 이메일당 한 번만 사용할 수 있습니다. 이 명령이 생기기 전에 한 로그인은 `rdc auth login`을 다시 실행해야 합니다.",
         "argCode": "캠페인 코드",
         "badCode": "\"{{code}}\"은(는) 캠페인 코드가 아닙니다. 영문, 숫자, 대시로 3~32자여야 합니다.",
         "campaign": "캠페인 {{name}} ({{code}})",
@@ -3541,7 +3541,8 @@
         "needsYes": "코드를 사용하려면 확인이 필요하지만 stdin이 터미널이 아닙니다. 확인하려면 --yes를 전달하세요.",
         "confirm": "이 조건으로 {{name}}을(를) 사용할까요?",
         "success": "{{name}}을(를) 사용했습니다. 새 한도가 지금 적용됩니다.",
-        "needsRelogin": "이 로그인으로는 아직 코드를 사용할 수 없습니다. rdc auth login을 다시 실행해 campaign:redeem 스코프를 받으세요.",
+        "needsRelogin": "이 로그인으로는 아직 코드를 사용할 수 없습니다. `rdc auth login`을 다시 실행해 campaign:redeem 스코프를 받으세요.",
+        "ipLimit": "이 네트워크에서는 이미 코드를 사용했습니다.",
         "dimension": {
           "maxRepositorySizeGb": "저장소 크기",
           "maxRepoLicenseIssuancesPerMonth": "월별 저장소 라이선스",
@@ -4015,7 +4016,7 @@
       "expired": "승인 요청이 응답 없이 만료되었습니다.",
       "declined": "승인자가 이 명령을 거부하여 실행되지 않았습니다.",
       "receiptRefused": "승인 영수증이 이 명령을 허용하지 않아 ({{reason}}) 실행되지 않았습니다.",
-      "tapUnavailable": "\"rdc {{command}}\" 명령은 탭 승인이 필요한데 승인을 요청할 세션을 열 수 없어 아무것도 실행되지 않았습니다: {{error}}\n\n접근 권한을 복구한 뒤(rdc auth login 또는 rdc vault status) 다시 실행해 주세요."
+      "tapUnavailable": "\"rdc {{command}}\" 명령은 탭 승인이 필요한데 승인을 요청할 세션을 열 수 없어 아무것도 실행되지 않았습니다: {{error}}\n\n접근 권한을 복구한 뒤(`rdc auth login` 또는 rdc vault status) 다시 실행해 주세요."
     },
     "authRequired": "인증이 필요합니다. 실행: rdc auth login",
     "cluster": {

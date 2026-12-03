@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "Canjear un código de campaña para la organización",
-        "description": "Canjea un código de campaña para la organización del inicio de sesión actual. Primero se muestran las condiciones de la campaña, y el código se canjea una vez por organización y una vez por correo verificado. Un inicio de sesión anterior a este comando necesita volver a ejecutar rdc auth login.",
+        "description": "Canjea un código de campaña para la organización del inicio de sesión actual. Primero se muestran las condiciones de la campaña, y el código se canjea una vez por organización y una vez por correo verificado. Un inicio de sesión anterior a este comando necesita volver a ejecutar `rdc auth login`.",
         "argCode": "El código de campaña",
         "badCode": "«{{code}}» no es un código de campaña: de 3 a 32 letras, dígitos o guiones.",
         "campaign": "Campaña {{name}} ({{code}})",
@@ -3541,7 +3541,8 @@
         "needsYes": "Canjear requiere confirmación y stdin no es un terminal. Usa --yes para confirmar.",
         "confirm": "¿Canjear {{name}} con estas condiciones?",
         "success": "Se canjeó {{name}}. Los nuevos límites se aplican ya.",
-        "needsRelogin": "Este inicio de sesión aún no puede canjear códigos. Ejecuta rdc auth login de nuevo para obtener el ámbito campaign:redeem.",
+        "needsRelogin": "Este inicio de sesión aún no puede canjear códigos. Ejecuta `rdc auth login` de nuevo para obtener el ámbito campaign:redeem.",
+        "ipLimit": "Ya se canjeó un código desde esta red.",
         "dimension": {
           "maxRepositorySizeGb": "Tamaño del repositorio",
           "maxRepoLicenseIssuancesPerMonth": "Licencias de repositorio al mes",
@@ -3551,7 +3552,7 @@
           "maxRepositories": "Repositorios",
           "maxCpusPerMachine": "CPU por máquina",
           "floatingLicences": "Licencias flotantes",
-          "plan": "Plan",
+          "plan": "Plan contratado",
           "discountPercent": "Descuento",
           "discountFixedCents": "Descuento fijo"
         }
@@ -4015,7 +4016,7 @@
       "expired": "La solicitud de aprobación caducó sin respuesta.",
       "declined": "Quien debía aprobar rechazó este comando; no se ejecutó.",
       "receiptRefused": "El comprobante de aprobación no admite este comando ({{reason}}); no se ejecutó.",
-      "tapUnavailable": "\"rdc {{command}}\" necesita una aprobación con un toque, y no se pudo abrir la sesión que la solicitaría, así que no se ejecutó nada: {{error}}\n\nRecupera el acceso (rdc auth login o rdc vault status) y vuelve a ejecutarlo."
+      "tapUnavailable": "\"rdc {{command}}\" necesita una aprobación con un toque, y no se pudo abrir la sesión que la solicitaría, así que no se ejecutó nada: {{error}}\n\nRecupera el acceso (`rdc auth login` o rdc vault status) y vuelve a ejecutarlo."
     },
     "authRequired": "Se requiere autenticación. Ejecute: rdc auth login",
     "cluster": {

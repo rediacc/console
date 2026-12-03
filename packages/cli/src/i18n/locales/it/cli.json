@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "Riscatta un codice campagna per l'organizzazione",
-        "description": "Riscatta un codice campagna per l'organizzazione dell'accesso corrente. Le condizioni della campagna vengono mostrate prima e il codice si riscatta una volta per organizzazione e una volta per e-mail verificata. Un accesso effettuato prima che questo comando esistesse richiede di eseguire di nuovo rdc auth login.",
+        "description": "Riscatta un codice campagna per l'organizzazione dell'accesso corrente. Le condizioni della campagna vengono mostrate prima e il codice si riscatta una volta per organizzazione e una volta per e-mail verificata. Un accesso effettuato prima che questo comando esistesse richiede di eseguire di nuovo `rdc auth login`.",
         "argCode": "Il codice campagna",
         "badCode": "\"{{code}}\" non è un codice campagna: da 3 a 32 lettere, cifre o trattini.",
         "campaign": "Campagna {{name}} ({{code}})",
@@ -3541,7 +3541,8 @@
         "needsYes": "Il riscatto richiede una conferma e stdin non è un terminale. Passa --yes per confermare.",
         "confirm": "Riscattare {{name}} a queste condizioni?",
         "success": "{{name}} è stato riscattato. I nuovi limiti valgono da subito.",
-        "needsRelogin": "Questo accesso non può ancora riscattare codici. Esegui di nuovo rdc auth login per ottenere lo scope campaign:redeem.",
+        "needsRelogin": "Questo accesso non può ancora riscattare codici. Esegui di nuovo `rdc auth login` per ottenere lo scope campaign:redeem.",
+        "ipLimit": "Da questa rete è già stato riscattato un codice.",
         "dimension": {
           "maxRepositorySizeGb": "Dimensione del repository",
           "maxRepoLicenseIssuancesPerMonth": "Licenze repository al mese",
@@ -4015,7 +4016,7 @@
       "expired": "La richiesta di approvazione è scaduta senza risposta.",
       "declined": "L'approvatore ha rifiutato questo comando; non è stato eseguito.",
       "receiptRefused": "La ricevuta di approvazione non ammette questo comando ({{reason}}); non è stato eseguito.",
-      "tapUnavailable": "\"rdc {{command}}\" richiede un'approvazione con un tocco, ma non è stato possibile aprire la sessione che l'avrebbe richiesta, quindi non è stato eseguito nulla: {{error}}\n\nRipristina l'accesso (rdc auth login oppure rdc vault status), poi riesegui il comando."
+      "tapUnavailable": "\"rdc {{command}}\" richiede un'approvazione con un tocco, ma non è stato possibile aprire la sessione che l'avrebbe richiesta, quindi non è stato eseguito nulla: {{error}}\n\nRipristina l'accesso (`rdc auth login` oppure rdc vault status), poi riesegui il comando."
     },
     "authRequired": "Autenticazione richiesta. Esegui: rdc auth login",
     "cluster": {

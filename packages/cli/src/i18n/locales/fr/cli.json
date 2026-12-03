@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "Utiliser un code de campagne pour l'organisation",
-        "description": "Utilise un code de campagne pour l'organisation de la connexion en cours. Les conditions de la campagne s'affichent d'abord et le code s'utilise une fois par organisation et une fois par e-mail vérifié. Une connexion faite avant l'existence de cette commande demande de relancer rdc auth login.",
+        "description": "Utilise un code de campagne pour l'organisation de la connexion en cours. Les conditions de la campagne s'affichent d'abord et le code s'utilise une fois par organisation et une fois par e-mail vérifié. Une connexion faite avant l'existence de cette commande demande de relancer `rdc auth login`.",
         "argCode": "Le code de campagne",
         "badCode": "\"{{code}}\" n'est pas un code de campagne : 3 à 32 lettres, chiffres ou tirets.",
         "campaign": "Campagne {{name}} ({{code}})",
@@ -3541,7 +3541,8 @@
         "needsYes": "L'utilisation du code demande une confirmation, et stdin n'est pas un terminal. Ajoutez --yes pour confirmer.",
         "confirm": "Utiliser {{name}} dans ces conditions ?",
         "success": "{{name}} a été utilisé. Les nouvelles limites s'appliquent dès maintenant.",
-        "needsRelogin": "Cette connexion ne peut pas encore utiliser de codes. Relancez rdc auth login pour obtenir le droit campaign:redeem.",
+        "needsRelogin": "Cette connexion ne peut pas encore utiliser de codes. Relancez `rdc auth login` pour obtenir le droit campaign:redeem.",
+        "ipLimit": "Un code a déjà été utilisé depuis ce réseau.",
         "dimension": {
           "maxRepositorySizeGb": "Taille des dépôts",
           "maxRepoLicenseIssuancesPerMonth": "Licences de dépôt par mois",
@@ -4015,7 +4016,7 @@
       "expired": "La demande de validation a expiré sans réponse.",
       "declined": "La personne chargée de valider a refusé cette commande ; elle n'a pas été exécutée.",
       "receiptRefused": "Le reçu de validation n'autorise pas cette commande ({{reason}}) ; elle n'a pas été exécutée.",
-      "tapUnavailable": "\"rdc {{command}}\" nécessite une validation par appui, et la session qui l'aurait demandée n'a pas pu être ouverte, donc rien n'a été exécuté : {{error}}\n\nRétablissez l'accès (rdc auth login ou rdc vault status), puis relancez la commande."
+      "tapUnavailable": "\"rdc {{command}}\" nécessite une validation par appui, et la session qui l'aurait demandée n'a pas pu être ouverte, donc rien n'a été exécuté : {{error}}\n\nRétablissez l'accès (`rdc auth login` ou rdc vault status), puis relancez la commande."
     },
     "authRequired": "L'authentification est requise. Exécutez : rdc auth login",
     "cluster": {

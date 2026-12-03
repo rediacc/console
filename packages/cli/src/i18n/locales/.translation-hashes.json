@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3600,
-    "sourceCommit": "e3a22a82dc8076d0e3bb70e557d0a5a690479e42"
+    "keyCount": 3601,
+    "sourceCommit": "7626d4114653e3414440650a5e101ee4d0419934"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -1464,7 +1464,7 @@
     "commands.plan.redeem.badCode": "b450315b",
     "commands.plan.redeem.campaign": "1b0fee63",
     "commands.plan.redeem.confirm": "b328fd75",
-    "commands.plan.redeem.description": "1db2a21c",
+    "commands.plan.redeem.description": "a94a694e",
     "commands.plan.redeem.descriptionShort": "1fcdbc7c",
     "commands.plan.redeem.dimension.discountFixedCents": "3c5c9588",
     "commands.plan.redeem.dimension.discountPercent": "1896d658",
@@ -1481,7 +1481,8 @@
     "commands.plan.redeem.durationPermanent": "badbc76c",
     "commands.plan.redeem.durationUntil": "389b28f6",
     "commands.plan.redeem.effectLine": "7129d67e",
-    "commands.plan.redeem.needsRelogin": "3f517549",
+    "commands.plan.redeem.ipLimit": "6e992c6d",
+    "commands.plan.redeem.needsRelogin": "ad897428",
     "commands.plan.redeem.needsYes": "3347017f",
     "commands.plan.redeem.statusEnded": "9f5218ae",
     "commands.plan.redeem.statusPaused": "139d5a37",
@@ -3104,7 +3105,7 @@
     "errors.approval.matchCode": "fad8ebdc",
     "errors.approval.needsTap": "ef46af25",
     "errors.approval.receiptRefused": "8df752a7",
-    "errors.approval.tapUnavailable": "228ac8e6",
+    "errors.approval.tapUnavailable": "3238a53c",
     "errors.authRequired": "ab713871",
     "errors.backupImage.allNeedsMachine": "13975548",
     "errors.backupImage.allWithRefs": "7ae8fcf6",

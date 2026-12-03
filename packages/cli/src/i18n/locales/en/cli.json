@@ -3572,7 +3572,7 @@
       },
       "redeem": {
         "descriptionShort": "Redeem a campaign code for the organization",
-        "description": "Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs rdc auth login again.",
+        "description": "Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs `rdc auth login` again.",
         "argCode": "The campaign code",
         "badCode": "\"{{code}}\" is not a campaign code: 3 to 32 letters, digits or dashes.",
         "campaign": "Campaign {{name}} ({{code}})",
@@ -3586,7 +3586,8 @@
         "needsYes": "Redeeming needs confirmation, and stdin is not a terminal. Pass --yes to confirm.",
         "confirm": "Redeem {{name}} on these terms?",
         "success": "{{name}} was redeemed. The new limits apply now.",
-        "needsRelogin": "This login cannot redeem codes yet. Run rdc auth login again to get the campaign:redeem scope.",
+        "needsRelogin": "This login cannot redeem codes yet. Run `rdc auth login` again to get the campaign:redeem scope.",
+        "ipLimit": "Redeemed from this network already.",
         "dimension": {
           "maxRepositorySizeGb": "Repository size",
           "maxRepoLicenseIssuancesPerMonth": "Repository licenses per month",
@@ -3964,7 +3965,7 @@
       "expired": "The approval request expired unanswered.",
       "declined": "The approver declined this command; it did not run.",
       "receiptRefused": "The approval receipt does not admit this command ({{reason}}); it did not run.",
-      "tapUnavailable": "\"rdc {{command}}\" needs an approval tap, and the session that would raise it could not be opened, so nothing ran: {{error}}\n\nRestore access (rdc auth login, or rdc vault status), then run it again."
+      "tapUnavailable": "\"rdc {{command}}\" needs an approval tap, and the session that would raise it could not be opened, so nothing ran: {{error}}\n\nRestore access (`rdc auth login`, or rdc vault status), then run it again."
     },
     "authRequired": "Authentication required. Run: rdc auth login",
     "cluster": {

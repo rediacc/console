@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'b69b1e6c6ca6fde5';
+export const CLI_CONTRACT_VERSION = '7b25930c8801e4fb';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "b69b1e6c6ca6fde5",
+  "version": "7b25930c8801e4fb",
   "languages": [
     "ar",
     "de",
@@ -10581,7 +10581,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.plan.redeem.description",
-      "label": "Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs rdc auth login again.",
+      "label": "Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs `rdc auth login` again.",
       "summaryKey": "commands.plan.redeem.descriptionShort",
       "summary": "Redeem a campaign code for the organization",
       "severity": "caution",

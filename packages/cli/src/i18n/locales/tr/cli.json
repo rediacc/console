@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "Kuruluş için bir kampanya kodu kullan",
-        "description": "Mevcut oturumun kuruluşu için bir kampanya kodu kullanır. Önce kampanya koşulları gösterilir; kod, kuruluş başına bir kez ve doğrulanmış e-posta başına bir kez kullanılabilir. Bu komuttan önce yapılan bir oturum açma için rdc auth login komutunu yeniden çalıştırmak gerekir.",
+        "description": "Mevcut oturumun kuruluşu için bir kampanya kodu kullanır. Önce kampanya koşulları gösterilir; kod, kuruluş başına bir kez ve doğrulanmış e-posta başına bir kez kullanılabilir. Bu komuttan önce yapılan bir oturum açma için `rdc auth login` komutunu yeniden çalıştırmak gerekir.",
         "argCode": "Kampanya kodu",
         "badCode": "\"{{code}}\" bir kampanya kodu değil: 3 ile 32 arasında harf, rakam veya tire olmalı.",
         "campaign": "Kampanya {{name}} ({{code}})",
@@ -3541,7 +3541,8 @@
         "needsYes": "Kullanmak için onay gerekir ve stdin bir terminal değil. Onaylamak için --yes verin.",
         "confirm": "{{name}} bu koşullarla kullanılsın mı?",
         "success": "{{name}} kullanıldı. Yeni sınırlar artık geçerli.",
-        "needsRelogin": "Bu oturum henüz kod kullanamıyor. campaign:redeem kapsamını almak için rdc auth login komutunu yeniden çalıştırın.",
+        "needsRelogin": "Bu oturum henüz kod kullanamıyor. campaign:redeem kapsamını almak için `rdc auth login` komutunu yeniden çalıştırın.",
+        "ipLimit": "Bu ağdan zaten bir kod kullanıldı.",
         "dimension": {
           "maxRepositorySizeGb": "Depo boyutu",
           "maxRepoLicenseIssuancesPerMonth": "Aylık depo lisansı",
@@ -4015,7 +4016,7 @@
       "expired": "Onay isteği yanıtsız kaldı ve süresi doldu.",
       "declined": "Onaylayan kişi bu komutu reddetti; komut çalıştırılmadı.",
       "receiptRefused": "Onay makbuzu bu komuta izin vermiyor ({{reason}}); komut çalıştırılmadı.",
-      "tapUnavailable": "\"rdc {{command}}\" dokunarak onay gerektiriyor, ancak onayı isteyecek oturum açılamadığı için hiçbir şey çalıştırılmadı: {{error}}\n\nErişimi geri yükleyin (rdc auth login veya rdc vault status) ve komutu yeniden çalıştırın."
+      "tapUnavailable": "\"rdc {{command}}\" dokunarak onay gerektiriyor, ancak onayı isteyecek oturum açılamadığı için hiçbir şey çalıştırılmadı: {{error}}\n\nErişimi geri yükleyin (`rdc auth login` veya rdc vault status) ve komutu yeniden çalıştırın."
     },
     "authRequired": "Kimlik doğrulama gerekli. Çalıştırın: rdc auth login",
     "cluster": {

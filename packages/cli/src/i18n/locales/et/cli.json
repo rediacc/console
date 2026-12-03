@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "Lunasta organisatsiooni jaoks kampaaniakood",
-        "description": "Lunastab kampaaniakoodi praeguse sisselogimise organisatsiooni jaoks. Kampaania tingimused näidatakse esmalt ja kood lunastatakse üks kord organisatsiooni kohta ning üks kord kinnitatud e-posti kohta. Enne selle käsu lisandumist tehtud sisselogimine vajab uuesti käsku rdc auth login.",
+        "description": "Lunastab kampaaniakoodi praeguse sisselogimise organisatsiooni jaoks. Kampaania tingimused näidatakse esmalt ja kood lunastatakse üks kord organisatsiooni kohta ning üks kord kinnitatud e-posti kohta. Enne selle käsu lisandumist tehtud sisselogimine vajab uuesti käsku `rdc auth login`.",
         "argCode": "Kampaaniakood",
         "badCode": "\"{{code}}\" ei ole kampaaniakood: 3 kuni 32 tähte, numbrit või kriipsu.",
         "campaign": "Kampaania {{name}} ({{code}})",
@@ -3541,7 +3541,8 @@
         "needsYes": "Lunastamine vajab kinnitust ja stdin ei ole terminal. Kinnitamiseks lisa --yes.",
         "confirm": "Kas lunastada {{name}} nendel tingimustel?",
         "success": "{{name}} lunastati. Uued piirid kehtivad kohe.",
-        "needsRelogin": "See sisselogimine ei saa veel koode lunastada. Käivita uuesti rdc auth login, et saada õigus campaign:redeem.",
+        "needsRelogin": "See sisselogimine ei saa veel koode lunastada. Käivita uuesti `rdc auth login`, et saada õigus campaign:redeem.",
+        "ipLimit": "Sellest võrgust on kood juba lunastatud.",
         "dimension": {
           "maxRepositorySizeGb": "Hoidla suurus",
           "maxRepoLicenseIssuancesPerMonth": "Hoidla litsentsid kuus",
@@ -4015,7 +4016,7 @@
       "expired": "Kinnitustaotlus aegus vastuseta.",
       "declined": "Kinnitaja lükkas selle käsu tagasi; seda ei käivitatud.",
       "receiptRefused": "Kinnituskviitung ei luba seda käsku ({{reason}}); seda ei käivitatud.",
-      "tapUnavailable": "\"rdc {{command}}\" vajab kinnitust puudutusega, kuid seda küsivat seanssi ei õnnestunud avada, mistõttu ei käivitatud midagi: {{error}}\n\nTaasta ligipääs (rdc auth login või rdc vault status) ja käivita käsk uuesti."
+      "tapUnavailable": "\"rdc {{command}}\" vajab kinnitust puudutusega, kuid seda küsivat seanssi ei õnnestunud avada, mistõttu ei käivitatud midagi: {{error}}\n\nTaasta ligipääs (`rdc auth login` või rdc vault status) ja käivita käsk uuesti."
     },
     "authRequired": "Autentimine on nõutud. Käivita: rdc auth login",
     "cluster": {

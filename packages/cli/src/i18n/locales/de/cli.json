@@ -3527,7 +3527,7 @@
       },
       "redeem": {
         "descriptionShort": "Einen Aktionscode für die Organisation einlösen",
-        "description": "Löst einen Aktionscode für die Organisation der aktuellen Anmeldung ein. Zuerst werden die Bedingungen der Aktion angezeigt, und der Code lässt sich pro Organisation und pro verifizierter E-Mail-Adresse einmal einlösen. Eine Anmeldung, die vor diesem Befehl erstellt wurde, erfordert erneut rdc auth login.",
+        "description": "Löst einen Aktionscode für die Organisation der aktuellen Anmeldung ein. Zuerst werden die Bedingungen der Aktion angezeigt, und der Code lässt sich pro Organisation und pro verifizierter E-Mail-Adresse einmal einlösen. Eine Anmeldung, die vor diesem Befehl erstellt wurde, erfordert erneut `rdc auth login`.",
         "argCode": "Der Aktionscode",
         "badCode": "„{{code}}“ ist kein Aktionscode: 3 bis 32 Buchstaben, Ziffern oder Bindestriche.",
         "campaign": "Aktion {{name}} ({{code}})",
@@ -3541,14 +3541,15 @@
         "needsYes": "Das Einlösen erfordert eine Bestätigung, und stdin ist kein Terminal. Mit --yes bestätigen.",
         "confirm": "{{name}} zu diesen Bedingungen einlösen?",
         "success": "{{name}} wurde eingelöst. Die neuen Limits gelten ab sofort.",
-        "needsRelogin": "Mit dieser Anmeldung können noch keine Codes eingelöst werden. Führen Sie rdc auth login erneut aus, um den Scope campaign:redeem zu erhalten.",
+        "needsRelogin": "Mit dieser Anmeldung können noch keine Codes eingelöst werden. Führen Sie `rdc auth login` erneut aus, um den Scope campaign:redeem zu erhalten.",
+        "ipLimit": "Von diesem Netzwerk aus wurde bereits ein Code eingelöst.",
         "dimension": {
           "maxRepositorySizeGb": "Repository-Größe",
           "maxRepoLicenseIssuancesPerMonth": "Repository-Lizenzen pro Monat",
           "storageQuotaBytes": "Gehosteter Backup-Speicher",
           "forensicsQuotaBytes": "Forensik-Speicher",
           "maxUsers": "Benutzer",
-          "maxRepositories": "Repositories",
+          "maxRepositories": "Anzahl Repositories",
           "maxCpusPerMachine": "CPUs pro Maschine",
           "floatingLicences": "Floating-Lizenzen",
           "plan": "Tarif",
@@ -4015,7 +4016,7 @@
       "expired": "Die Freigabeanfrage ist unbeantwortet abgelaufen.",
       "declined": "Die freigebende Person hat diesen Befehl abgelehnt; er wurde nicht ausgeführt.",
       "receiptRefused": "Der Freigabebeleg erlaubt diesen Befehl nicht ({{reason}}); er wurde nicht ausgeführt.",
-      "tapUnavailable": "\"rdc {{command}}\" braucht eine Freigabe per Tipp, und die Sitzung, die sie anfordern würde, ließ sich nicht öffnen. Es wurde nichts ausgeführt: {{error}}\n\nStellen Sie den Zugriff wieder her (rdc auth login oder rdc vault status) und führen Sie den Befehl dann erneut aus."
+      "tapUnavailable": "\"rdc {{command}}\" braucht eine Freigabe per Tipp, und die Sitzung, die sie anfordern würde, ließ sich nicht öffnen. Es wurde nichts ausgeführt: {{error}}\n\nStellen Sie den Zugriff wieder her (`rdc auth login` oder rdc vault status) und führen Sie den Befehl dann erneut aus."
     },
     "authRequired": "Authentifizierung erforderlich. Ausführen: rdc auth login",
     "cluster": {
