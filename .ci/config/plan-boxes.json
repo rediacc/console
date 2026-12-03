@@ -1213,6 +1213,37 @@
       "open_sigs": [],
       "done_sigs": []
     },
+    "agent/plans/PLAN-config-change-awareness.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 20,
+      "done": 0,
+      "open_sigs": [
+        "035feeb8",
+        "0d1e6724",
+        "147325ef",
+        "15e7f071",
+        "19c07816",
+        "1aad2908",
+        "2128b937",
+        "2d1e3ded",
+        "37e0bf3e",
+        "56f0b8d1",
+        "6b4dac62",
+        "8620ba6b",
+        "98ce453a",
+        "a5f144de",
+        "ccf7067f",
+        "dc0d5a64",
+        "e0569024",
+        "f148fd73",
+        "f906730f",
+        "fa8aff73"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-config-editor.md": {
       "status": "approved",
       "owner": "d778be9d",
