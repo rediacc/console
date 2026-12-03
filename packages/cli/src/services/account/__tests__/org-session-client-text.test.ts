@@ -145,3 +145,33 @@ describe('the organization-session refusals, in English', () => {
     expect(error.message).not.toContain('{{');
   });
 });
+
+describe('refusal fields split between the top level and `details`', () => {
+  it('TERMS_ACCEPTANCE_REQUIRED reads flag and env from the top level beside a details object', async () => {
+    const error = await refused(
+      403,
+      {
+        error: 'Terms acceptance required',
+        code: 'TERMS_ACCEPTANCE_REQUIRED',
+        flag: '--accept-terms',
+        env: 'REDIACC_ACCEPT_TERMS',
+        details: { url: 'https://account.example.test/terms/7' },
+      },
+      '/account/api/v1/subscription'
+    );
+    expect(error.code).toBe('TERMS_ACCEPTANCE_REQUIRED');
+    expect(error.message).toContain('https://account.example.test/terms/7');
+    expect(error.message).toContain('--accept-terms');
+    expect(error.message).toContain('REDIACC_ACCEPT_TERMS');
+  });
+
+  it('a generic refusal keeps the top-level fields and the details fields on error.details', async () => {
+    const error = await refused(
+      403,
+      { error: 'No', code: 'SOME_REFUSAL', rebind: 'relogin', details: { reason: 'x' } },
+      '/account/api/v1/subscription'
+    );
+    expect(error.details?.rebind).toBe('relogin');
+    expect(error.details?.reason).toBe('x');
+  });
+});

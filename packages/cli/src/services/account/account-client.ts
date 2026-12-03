@@ -569,7 +569,12 @@ function throwInnerStatusError(
     );
   }
   const msg = parsed.error ?? `Account server returned HTTP ${status}`;
-  throw createAccountError(msg, status, parsed.code, parsed);
+  throw createAccountError(msg, status, parsed.code, mergedFields(parsed));
+}
+
+/** The refusal's fields from the top level of the body and from `details`, `details` winning (the server spreads them to the top level). */
+function mergedFields(parsed: { details?: Record<string, unknown> }): Record<string, unknown> {
+  return { ...(parsed as Record<string, unknown>), ...parsed.details };
 }
 
 /**
@@ -604,7 +609,7 @@ function orgSessionRefusalError(
 ): ValidationError | undefined {
   const code = parsed.code ?? '';
   if (ORG_SESSION_REFUSAL_STATUS[code] !== status) return undefined;
-  const fields = { ...(parsed as Record<string, unknown>), ...parsed.details };
+  const fields = mergedFields(parsed);
   const text = (key: string): string => {
     const value = fields[key];
     return typeof value === 'string' ? value : '';
@@ -659,7 +664,7 @@ function warnUpcomingTerms(header: string | null): void {
  * acceptance flow before the request, so a refusal here means the cached acceptance went stale.
  */
 function termsRequiredError(parsed: { details?: Record<string, unknown> }): ValidationError {
-  const details = parsed.details ?? (parsed as Record<string, unknown>);
+  const details = mergedFields(parsed);
   // A refusal without a document URL still names where the Terms are.
   const url = typeof details.url === 'string' && details.url ? details.url : LEGAL_URLS.terms;
   const acceptUrl = typeof details.acceptUrl === 'string' ? details.acceptUrl : '';
