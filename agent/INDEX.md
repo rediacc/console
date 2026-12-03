@@ -531,7 +531,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-run-index.md` | approved | 137 | 2 | 13 | 27517 |
 | `agent/plans/PLAN-console-run-timings.md` | approved | 44 | 1 | 5 | 11828 |
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
-| `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 76 | 7 | 5 | 14562 |
+| `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 77 | 6 | 6 | 14747 |
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 96 | 17 | 5 | 21768 |
 | `agent/plans/PLAN-d1-scaling.md` | approved | 220 | 11 | 20 | 46070 |
 | `agent/plans/PLAN-datastore-migrate-correctness.md` | proposed | 87 | 6 | 7 | 19055 |
