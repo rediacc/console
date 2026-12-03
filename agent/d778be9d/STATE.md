@@ -1,35 +1,25 @@
-## SESSION d778be9d 2026-12-03T19:08:15Z
+## SESSION d778be9d 2026-12-03T22:10:27Z
 
-# STATE d778be9d
+# STATE d778be9d (2026-12-03T22:08Z)
 
-Effort high. /tmp is on disk (tmp.mount masked). VM fleet up. Batch landing (land-final18, pid 463708) still holds rediacc-land.lock in its narrow check; 12 more leases queue behind it via `bash .ci/cache/pause/d778be9d/land-final2.sh`.
+Away mode since 19:30Z.
+
+## Overnight
+
+Landed: 3a7b96b525 (lock released during check), ee370a0c80 (5bb98cb6.1 fixed), 2056c47aaa (land check base-relative), leases 225-233. Lead: 1d3eafc7e2, c3fbcfb9e0 (39 ticks), 8c4826b507 (RA-SPEC), b68b49f055, 23b2dfc2a6, 6c5e31b5b2, b6deeef932. Decisions: 1d3eafc7.1, ee370a0c.1, 3a7b96b5.2 not-a-bug; RA9 Owns widened; 207 231 257 not landed; queue replaced by one batch. No [?] parked.
 
 ## Big pieces
 
-- PLAN-box-lease-binding (approved ASKED:2026-12-03T18:50Z, conditional boxes ruling #a9c99a6d): wave 1 BB1 BB2 BB4 BB8 running.
-- PLAN-proof-tree: parallel lanes, lock, pin, PR-head exemption done in lease 241 (d5cb886f9b d18cbf91a9 faf128bb5e 8449659d7e 60c8b63beb), waiting to land; then a full cycle --targets vm,bench,hostinger (#bbbd4549 follow-ups).
-- PLAN-run-animations: RA-BASE and RA-AN-A..F landed; tracks RA-TA..TF next after RA12.
-- PLAN-email-templates: ET1 (layout) and ET2 (logo) landed in batch; ET3/ET4 next.
+none
 
 ## Owed ticks
 
-- 5bb98cb6.1 review finding: fix 3e2243e0a4 in lease 239, mark fixed with the landed sha.
-- Lands still owed: leases 225 226 228 229 230 232 233 235 237 238 239 240 241 242 243 247 248 249; 231 held (U17 superseded), 259 held (memballoon, other session decides).
-
-## Delegated
-
-- a4cb8e2a6b63ba883 #9e704513 BB1 binding reader (wl_boxaudit.py, wl_worktrees.py), accept per box line.
-- ace14868428b227c9 #3a5d0157 BB2 lease boxes record (worktree_lease.py, worktree.py).
-- a2a87901342eb485b #a03948ea BB4 landing judge (wl_boxjudge.py new, wl_models.py).
-- a8ef0cdc39c2e61c4 #6bfa3bf8 BB8 spawn refusal (wl_planconc.py, block_plan_concurrency.py), narrow run pending.
-- a7ac475d9fb6683ab #c87d73ec Fable writers-now survey and comparison (order #3363df7d), may edit .claude/commands/writers-now.md in a lease.
-- a934c5a520de93e5a #981b0580 build/test memory caps (run.sh, lease_weight.py, runner worker caps).
+Box audit live-owed and tickable-now (plan#sig):
+ui-findings-docs-proof#d3be5d83 ui-findings-docs-proof#6a6f0f93 ui-findings-docs-proof#71cfe6c7 tooling-code-reduction#c288a491 run-animations#247938c1 run-animations#b6202748 run-animations#d2baacac proof-tree#2d3eec19 ai-security-fixes-mobile#ae14efa4 ai-security-fixes-mobile#695634a5 ai-security-fixes-mobile#e20fd178 ai-security-fixes-mobile#41cf4ae0 config-change-awareness#dc0d5a64 config-change-awareness#147325ef config-change-awareness#035feeb8 config-modes#b6746661 email-templates#30a3a108 rmcp-docs#8e38b6b8 rmcp-docs#a3124efd rmcp-docs#c9790d6c rmcp-docs#41ac618b rmcp-decide#795eb35a account-api-health#8da92f6a rmcp-local-mcp#6beaba55 vscode-browser-exposure#991eacb0 stop-hook-retro-20261202#2e7d6a2e terms-region-notice#e7b052a1 pr-path-ephemeral-credentials#174b1ea1 config-editor#9647f1d7 preview-signer#b312ee25 tutorial-recorder-licence#01c830e9 renet-i18n-baseline-drain#404b5bbc multicluster-local-suite#a20e62ee ciquick-cpu#81e84eee cloud-inventory#fa0e72fd cloud-inventory#8cc2d096 cli-approval-tap#d6743a28 pricing-public-calculator#aedd531c preprod-simulation#ab436fe5 preprod-simulation#0347db95 cncf-conformance#d35de403 rmcp-agent-grants#05121adc rmcp-agent-grants#6a8d35a0 zot-manifest-list-commit#687e6853 zot-manifest-list-commit#f16f3214 zot-manifest-list-commit#36ab58a4 zot-manifest-list-commit#34b859aa family-loop-migrate#173666eb family-loop-migrate#5d5c34c4 family-loop-migrate#7799a59a family-loop-migrate#5c35376b canary-on-clusters#179cb8b9 tooling-speed#89a8fc86 ui-defect-classes#91d0fc23 health-checks-local#85f55665 cf-token-hardening#f118e1ab cf-token-hardening#b7f42c74 retire-nightlies-and-mentions#9a235c25 enterprise-tenants#5f5ca7ff silent-failure-sweep#e498feca drain-throughput#b8c60921 jobs-backup-real-machine-tests#fe5245eb plan-verbs#d03d7256 plan-verbs#7921044d plan-verbs#050ca424 
 
 ## Next action
 
-1. When pid 463708 exits, rerun `bash .ci/cache/pause/d778be9d/land-final2.sh > .ci/cache/pause/d778be9d/land-final20.log 2>&1` (background); resolve stopped picks (keep both sides, regenerate generated files with gen-docs/gen:gates, renumber migrations); then mark 5bb98cb6.1 and the other Fixes-Review findings with landed shas.
-2. Land each finished writer's lease the same way; tick boxes with `--plan-tick ... --write --investigate present commit:<sha> plan:<plan>`.
-3. Fable survey: compare, staff writers from the merged startable clusters (memory ~3 GB each), commit its writers-now.md improvement.
-4. After lease 241 lands: `CF_BREAK_GLASS=1 ./run.sh worktree proof cycle --me d778be9d --targets vm,bench,hostinger --task 29d3123a`, run its tick lines, commit.
-5. Wave 2 of PLAN-box-lease-binding (BB3, BB5, BB7) after BB1/BB4 land.
-6. Report memballoon decision handling back to the other session when it answers (uds:/run/user/1000/cc-socks/1809862.sock); report C (memory caps) when 981b0580 lands.
+1. Read land-batch3.log (ba1ecgpws, 39 leases behind lease 235); resolve stopped picks (migration 0206 in 265 271 292); land 291 293 295 296 297 as a second batch.
+2. i18n:generate-hashes, email snapshots, shard:place quality-pytest, bootstrap install, commit land ticks, tick batch over landed boxes.
+3. Review-mark Fixes-Review findings; sweep #afbcc0ba.
+4. Proof cycle vm,bench,hostinger after lease 241.
