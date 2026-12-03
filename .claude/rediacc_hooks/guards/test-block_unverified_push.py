@@ -82,13 +82,15 @@ def _guard_run(argv, **kw):
     kw.pop("check", None)
     proc = subprocess.run(argv, check=False, **kw)
     if proc.returncode not in (0, 2):
-        line = "guard child crashed rc=%d on %s: %s" % (
+        err = (proc.stderr or "").strip()
+        # The last stderr line is a traceback's exception line; the summary keeps that one, the CRASH line the tail.
+        line = "guard child crashed rc=%d (%s) on %s" % (
             proc.returncode,
+            err.splitlines()[-1] if err else "no stderr",
             str(kw.get("input", ""))[:200],
-            (proc.stderr or "").strip()[-600:],
         )
         CRASHED.append(line)
-        print("  CRASH " + line, flush=True)
+        print("  CRASH %s\n%s" % (line, err[-1200:]), flush=True)
     return proc
 
 
