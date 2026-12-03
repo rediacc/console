@@ -2723,7 +2723,7 @@
   "commands.update.success": "已从 v{{from}} 更新到 v{{to}}",
   "commands.update.upToDate": "已是最新版本 (v{{version}})",
   "commands.vault.conflictRetryExhausted": "配置 \"{{config}}\" 在 3 次尝试后仍与另一台设备冲突。请运行 `{{cmd}}` 后重试。",
-  "commands.vault.conflictRetryExhaustedHead": "配置 \"{{config}}\" 在 3 次尝试后仍有冲突：服务器版本为 v{{version}}（由 {{author}} 于 {{age}}前更新）。请运行 `{{cmd}}` 后重试。",
+  "commands.vault.conflictRetryExhaustedHead": "配置 \"{{config}}\" 在 3 次尝试后仍有冲突：服务器版本为 v{{version}}（由 {{author}} 于 {{age}} 前更新）。请运行 `{{cmd}}` 后重试。",
   "commands.vault.description": "把此配置存入账户服务器上的加密保险库并保持同步：启用和停用链接、查看状态、列出和恢复版本、刷新本地副本，以及轮换组织密钥。",
   "commands.vault.descriptionShort": "通过加密保险库同步此配置",
   "commands.vault.disable.accessLost": "无法禁用：配置服务器拒绝此账户访问配置 \"{{name}}\"（{{error}}），而禁用必须先拉取最新的服务器副本。如果对该存储的访问权限不会恢复，可解除链接并保留此设备上缓存的副本：{{cmd}}",

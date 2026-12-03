@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/fr/cli.json
-sourceHash: "6ff8e8b6cb38278a"
+sourceHash: "eda1d630a1cadf58"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3600,6 +3600,7 @@ rdc vault enable [options]
 | `--force` | {{t:cli.commands.vault.enable.optionForce}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--reseal` | {{t:cli.commands.vault.enable.optionReseal}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--config-id <id>` | {{t:cli.commands.vault.enable.optionConfigId}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--name <name>` | {{t:cli.commands.vault.enable.optionName}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 <a id="cli-local-vault-disable"></a>
