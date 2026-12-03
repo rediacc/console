@@ -2574,7 +2574,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Kohandatud",
+            "floatingLicenses": "Custom",
             "jobsPerMonth": "15,000+",
             "repositories": "Piiramatu",
             "repoSize": "1 TB+",

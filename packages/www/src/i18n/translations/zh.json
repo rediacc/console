@@ -2560,7 +2560,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "定制",
+            "floatingLicenses": "Custom",
             "jobsPerMonth": "15,000+",
             "repositories": "无限",
             "repoSize": "1 TB+",

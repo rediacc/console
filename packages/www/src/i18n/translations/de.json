@@ -2581,7 +2581,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Individuell",
+            "floatingLicenses": "Custom",
             "jobsPerMonth": "15.000+",
             "repositories": "Unbegrenzt",
             "repoSize": "1 TB+",

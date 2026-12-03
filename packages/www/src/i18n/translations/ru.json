@@ -2570,7 +2570,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Индивидуально",
+            "floatingLicenses": "Custom",
             "jobsPerMonth": "15,000+",
             "repositories": "Неограниченно",
             "repoSize": "1 TB+",
