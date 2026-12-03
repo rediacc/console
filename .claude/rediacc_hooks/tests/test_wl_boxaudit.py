@@ -704,3 +704,242 @@ def test_control_latest_investigations_an_earlier_row_does_not_win():
         {"plan": REL, "sig": "aaaa0001", "verdict": "partial"},
     ]
     assert BA.latest_investigations(rows)[(REL, "aaaa0001")]["verdict"] == "partial"
+
+
+# ---- the binding reader, agent/plans/PLAN-box-lease-binding.md D1 (box BB1) ---------------------
+#
+# One fixture repository per test: a plan of open boxes on a live branch past `main`, a commit
+# before the merge base naming one box, and lease trees cut under `.claude/worktrees/<id>` the way
+# `./run.sh worktree lease` cuts them (a detached linked tree plus its record in
+# `<common>/rediacc-worktrees/<id>.json`). THE CONTROL is the lease source switched off: the box
+# whose only work is an unlanded lease commit then reads unbound.
+
+W = wlfix.import_wl("wl_worktrees")
+BIND = {
+    "lease": "B1 the box an unlanded lease commit serves",
+    "declared": "B2 the box a lease record declares",
+    "past": "B3 the box landed before the merge base",
+    "free": "B4 the box nothing serves",
+}
+BSIG = {k: R.box_sig(v) for k, v in BIND.items()}
+
+
+class Bound:
+    def __init__(self, root):
+        self.root = root
+        self.common = pathlib.Path(
+            _git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+        )
+
+    def lease(self, lease_id, *, agent="", declared=()):
+        path = self.root / ".claude" / "worktrees" / lease_id
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _git(self.root, "worktree", "add", "-q", "--detach", str(path), "HEAD")
+        record = {
+            "id": lease_id,
+            "path": str(path),
+            "owner": ME,
+            "agent": agent,
+            "base": {".": _git(self.root, "rev-parse", "HEAD")},
+            "tree": "development",
+            "created_at": "2026-12-03T18:00:00Z",
+        }
+        if declared:
+            record["boxes"] = [
+                {"plan": PLAN, "sig": BSIG[k], "source": "declared", "at": "2026-12-03T18:00:00Z"}
+                for k in declared
+            ]
+        store = self.common / "rediacc-worktrees"
+        store.mkdir(exist_ok=True)
+        (store / ("%s.json" % lease_id)).write_text(json.dumps(record), encoding="utf-8")
+        return path
+
+    def finish(self, lease_id):
+        store = self.common / "rediacc-worktrees"
+        (store / ("%s.finished" % lease_id)).write_text('{"agent": "x"}', encoding="utf-8")
+
+    def inv(self, key, verdict, **extra):
+        ledger = self.root / "agent" / "ledgers" / "plan-investigation.jsonl"
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+        row = {"plan": REL, "sig": BSIG[key], "verdict": verdict}
+        row["head"] = _git(self.root, "rev-parse", "HEAD")
+        row.update(extra)
+        with ledger.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row) + "\n")
+
+    def bindings(self, **kw):
+        return BA.bindings(self.root, **kw)
+
+    def state(self, key, **kw):
+        row = self.bindings(**kw).get((REL, BSIG[key]))
+        return row["state"] if row else None
+
+
+def _trailer(key, clauses="all"):
+    return "feat: %s\n\nPlan-Box: %s#%s clauses=%s\n" % (key, PLAN, BSIG[key], clauses)
+
+
+@pytest.fixture
+def bound(tmp_path, monkeypatch):
+    for key, value in GIT_ENV.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    monkeypatch.setenv("WORKLIST_REPORTS_DIR", str(tmp_path / "no-reports"))
+    root = (tmp_path / "proj").resolve()
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    plan = root / "agent" / "plans" / PLAN
+    plan.parent.mkdir(parents=True)
+    plan.write_text(
+        "# PLAN: fx\n\nStatus: approved\nOwner: %s\n\n## Tasks\n\n" % ME
+        + "".join("- [ ] %s\n" % b for b in BIND.values()),
+        encoding="utf-8",
+    )
+    _commit(root, "base.txt", "base")
+    _commit(root, "past.txt", _trailer("past"))
+    _git(root, "switch", "-q", "-c", "0101-1")
+    _commit(root, "branch.txt", "chore: the live branch moves past main")
+    return Bound(root)
+
+
+def test_bind_an_unlanded_lease_commit_naming_an_open_box_reads_in_flight(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert row["state"] == BA.IN_FLIGHT, row
+    assert row["lease"] == "agent-aaaa1111"
+    assert row["commits"] == 1
+    assert row["status"] == "live", "no finished marker and no roster: the writer counts as live"
+    assert bound.state("free") is None
+    links = BA.lease_links(bound.root)
+    assert links["agent-aaaa1111"]["boxes"] == {(PLAN, BSIG["lease"]): [sha]}
+
+
+def test_bind_control_the_lease_source_switched_off_reads_the_box_unbound(bound, monkeypatch):
+    """CONTROL: the same world with `lease_links` answering nothing; the box the lease commit serves is unbound, so the case above reads IN-FLIGHT only through the lease source."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    _commit(tree, "b1.txt", _trailer("lease"))
+    monkeypatch.setattr(BA, "lease_links", lambda *_a, **_k: {})
+    assert bound.state("lease", use_cache=False) is None
+
+
+def test_bind_a_finished_writer_with_an_unlanded_commit_stays_in_flight(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    _commit(tree, "b1.txt", _trailer("lease"))
+    bound.finish("agent-aaaa1111")
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert (row["state"], row["status"]) == (BA.IN_FLIGHT, "finished"), row
+
+
+def test_bind_the_commit_landed_by_cherry_pick_x_reads_landed_awaiting_tick(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    _git(bound.root, "cherry-pick", "-x", sha)
+    picked = _git(bound.root, "rev-parse", "HEAD")
+    assert W.lease_commits(bound.root)["agent-aaaa1111"]["commits"] == {}
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert row["state"] == BA.LANDED_AWAITING_TICK, row
+    assert row["landed"] == [picked]
+    # An investigation row taken before the landing has not read it.
+    bound.inv("lease", "present", head=_git(bound.root, "rev-parse", "HEAD~1"))
+    assert bound.state("lease") == BA.LANDED_AWAITING_TICK
+
+
+def test_bind_a_partial_row_taken_after_the_landing_reads_judged_partial(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    _git(bound.root, "cherry-pick", "-x", sha)
+    bound.inv("lease", "partial", owed="live", note="the bench half is owed")
+    row = bound.bindings()[(REL, BSIG["lease"])]
+    assert row["state"] == BA.JUDGED_PARTIAL, row
+    assert row["owed"] == "live"
+    assert row["note"] == "the bench half is owed"
+
+
+def test_bind_a_present_row_taken_after_the_landing_binds_nothing(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    _git(bound.root, "cherry-pick", "-x", sha)
+    bound.inv("lease", "present")
+    assert bound.state("lease") is None
+
+
+def test_bind_a_declared_box_on_a_dead_clean_commit_free_lease_reads_none(bound):
+    bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    assert bound.state("declared") == BA.IN_FLIGHT, "a live writer holds its declared box"
+    bound.finish("agent-bbbb2222")
+    assert bound.state("declared") is None
+
+
+def test_bind_a_declared_box_on_a_dead_dirty_lease_reads_stranded(bound):
+    tree = bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    (tree / "half-done.txt").write_text("edit\n", encoding="utf-8")
+    bound.finish("agent-bbbb2222")
+    row = bound.bindings()[(REL, BSIG["declared"])]
+    assert (row["state"], row["status"], row["agent"]) == (BA.IN_FLIGHT, "stranded", "bbbb2222")
+
+
+def test_bind_a_declared_box_on_a_held_lease_reads_in_flight_with_the_hold(bound):
+    bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    bound.finish("agent-bbbb2222")
+    hold = {"item": "c0ffee01", "reason": "waits for the vm:check run", "session": ME}
+    (bound.common / "rediacc-worktrees" / "agent-bbbb2222.hold").write_text(
+        json.dumps(hold), encoding="utf-8"
+    )
+    items = [{"id": "c0ffee01", "state": " ", "owner": ME, "text": "(deadbeef) the hold's item"}]
+    row = bound.bindings(items=items)[(REL, BSIG["declared"])]
+    assert (row["state"], row["status"]) == (BA.IN_FLIGHT, "held"), row
+    assert row["hold"] == {"item": "c0ffee01", "reason": "waits for the vm:check run"}
+    closed = [dict(items[0], state="x")]
+    assert bound.state("declared", items=closed) is None, "a hold ends with its item"
+
+
+def test_bind_a_roster_reading_decides_liveness_when_given(bound):
+    bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    seen = {"ids": {"bbbb2222"}, "trees": set(), "cwd": "", "prompts": []}
+    nobody = {"ids": set(), "trees": set(), "cwd": "", "prompts": []}
+    assert bound.state("declared", live=seen) == BA.IN_FLIGHT
+    assert bound.state("declared", live=nobody) is None
+
+
+def test_bind_a_superseded_commit_binds_nothing(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    bound.finish("agent-aaaa1111")
+    assert bound.state("lease") == BA.IN_FLIGHT
+    tip = _git(bound.root, "rev-parse", "HEAD")
+    ledger = bound.common / "rediacc-worktrees" / "superseded.jsonl"
+    ledger.write_text(json.dumps({"sha": sha, "landed": tip}) + "\n", encoding="utf-8")
+    assert bound.state("lease") is None
+
+
+def test_bind_a_box_landed_before_the_merge_base_reads_landed_awaiting_tick(bound):
+    """Context 9: the trailer commit sits below the merge base, outside `trailer_links`' range."""
+    base = BA.merge_base(bound.root)
+    assert (PLAN, BSIG["past"]) not in BA.trailer_links(bound.root, base)
+    row = bound.bindings()[(REL, BSIG["past"])]
+    assert row["state"] == BA.LANDED_AWAITING_TICK, row
+    assert row["landed"] == [_git(bound.root, "rev-parse", "main")]
+
+
+def test_bind_the_cache_answers_again_and_misses_on_a_new_row(bound):
+    first = bound.bindings()
+    assert first == bound.bindings()
+    bound.inv("past", "present")
+    assert bound.state("past") is None
+
+
+def test_bind_the_lister_reuses_a_lease_whose_signature_has_not_moved(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    cache: dict = {}
+    got = W.lease_commits(bound.root, cache=cache)
+    assert got["agent-aaaa1111"]["commits"] == {".": [sha]}
+    cache["agent-aaaa1111"]["commits"] = {".": ["f" * 40]}
+    assert W.lease_commits(bound.root, cache=cache)["agent-aaaa1111"]["commits"] == {
+        ".": ["f" * 40]
+    }, "an unmoved signature is answered from the cache"
+    _commit(tree, "b1b.txt", "chore: the lease moves")
+    moved = W.lease_commits(bound.root, cache=cache)["agent-aaaa1111"]["commits"]["."]
+    assert sha in moved, "a moved lease HEAD is read again"
+    assert len(moved) == 2, moved

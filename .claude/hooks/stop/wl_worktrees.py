@@ -653,6 +653,60 @@ def figures(repos, tips, pins, base, pending=frozenset()):
     return {"dirty": dirty, "commits": commits, "paths": paths}
 
 
+def finished_marker(root, lease_id):
+    """True when `<common>/rediacc-worktrees/<lease_id>.finished` exists (`mark_finished`): the lease's agent reached a final stop."""
+    dirs = C._git_dirs(pathlib.Path(root))
+    return dirs is not None and (dirs[1] / RECORD_DIR / (lease_id + ".finished")).is_file()
+
+
+def lease_commits(root, world=None, cache=None):
+    """{lease id: {"record", "repos", "commits", "dirty"}} for every lease of every owner that has a readable record and a tree, or {lease id: {"record", "doubt"}} for one git could not read (agent/plans/PLAN-box-lease-binding.md D1).
+
+    `commits` is {repo: [sha]}: each repo's commits past the record's `base` on the lease HEAD and its pin that `unlanded_commits` does not find landed, superseded or reverted, so a landed or waived commit is never listed. The live tip is the one `survey` judges against: the HEAD of the tree `root` stands in, or the landing branch for a lease cut from it. `world` is `read_world(root)` when the caller already holds one. `cache` ({lease id: {"sig", "commits", "dirty"}}, updated in place) keeps a lease whose `signature` has not moved off git, the way `survey` keeps its own; an unstaged edit after the last reading moves no signature, the limit `survey` documents.
+    """
+    world = read_world(root) if world is None else world
+    out: dict[str, dict] = {}
+    landing = C.landing_record(pathlib.Path(root))
+    landing_branch = landing["branch"] if landing else ""
+    pending = pending_alive(world, root, None, [], [])
+    # A waiver written to the superseded ledger moves no lease's signature, so the ledger's own stat is part of each cached entry's.
+    waivers = ""
+    ledger = ledger_path(pathlib.Path(root))
+    if ledger is not None:
+        with contextlib.suppress(OSError):
+            st = ledger.stat()
+            waivers = "%d.%d" % (st.st_size, st.st_mtime_ns)
+    for lease_id in sorted(set(world["leases"]) & set(world["records"])):
+        record = world["records"][lease_id]
+        if record.get("broken"):
+            continue
+        repos = world["leases"][lease_id]
+        tips = world["tips"]
+        if landing_branch and str(record.get("cut_from") or "") == landing_branch:
+            tips, why = landing_tips(repos, landing_branch)
+            if why:
+                out[lease_id] = {"record": record, "doubt": why}
+                continue
+        pins = world["pins"].get(lease_id) or {}
+        sig = "%s:%s" % (signature(repos, tips, pins, pending), waivers)
+        got = cache.get(lease_id) if isinstance(cache, dict) else None
+        if not isinstance(got, dict) or got.get("sig") != sig:
+            got = figures(repos, tips, pins, record.get("base") or {}, pending)
+            if "doubt" in got:
+                out[lease_id] = {"record": record, "doubt": got["doubt"]}
+                continue
+            got = {"sig": sig, "commits": got["commits"], "dirty": got["dirty"]}
+            if isinstance(cache, dict):
+                cache[lease_id] = got
+        out[lease_id] = {
+            "record": record,
+            "repos": {repo: row["path"] for repo, row in repos.items()},
+            "commits": got["commits"],
+            "dirty": got["dirty"],
+        }
+    return out
+
+
 # The class every path meets first in `land --all` (land_resolvers.resolve's pre-pass), the class of a path no table rule matches (a stop for a hand resolution), and the answer when the table cannot be read.
 CLASS_IDENTICAL = "identical"
 CLASS_UNMATCHED = "unmatched"

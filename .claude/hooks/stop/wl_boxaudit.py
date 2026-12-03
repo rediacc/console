@@ -18,6 +18,8 @@ ONE VERDICT PER BOX, first match wins:
 
 `investigated` is a separate fact on every row, because `plan-box-owed` (T10) asks exactly "landed work, no investigation row".
 
+THE BINDING READER (agent/plans/PLAN-box-lease-binding.md D1). A sixth source, the lease trees, feeds `bindings`, one row per open box that work is bound to, first match wins: `IN-FLIGHT` (an unlanded lease commit's `Plan-Box:` trailer names the box, or the lease record declares it and the lease is live, dirty or held), `LANDED-AWAITING-TICK` (a landed trailer commit names the box and no investigation row was taken on it), `JUDGED-PARTIAL` (the newest row is `partial` and was taken on every landed commit). A declared box is never trusted alone: a finished writer's clean, commit-free tree releases it. The landed half also reads past the merge base for a box with no link in range, so a rebase onto main keeps it.
+
 REPORT SCOPE. Only reports captured since the merge-base's commit time are read, and a body is parsed only when it holds the word TICK or the index row already carries `boxes` (T6): the store holds every report of every branch, tens of megabytes, and the audit runs inside a Stop hook.
 """
 
@@ -26,6 +28,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import datetime
+import hashlib
 import json
 import os
 import pathlib
@@ -432,6 +435,270 @@ def audit(root, me, plan=None, *, reports=True):
         ]
         out.append(_judge(root, a, base, head, me))
     return out, head, base
+
+
+# ---- the binding reader (agent/plans/PLAN-box-lease-binding.md D1) ----------------------------
+
+IN_FLIGHT = "IN-FLIGHT"
+LANDED_AWAITING_TICK = "LANDED-AWAITING-TICK"
+JUDGED_PARTIAL = "JUDGED-PARTIAL"
+BINDING_STATES = (IN_FLIGHT, LANDED_AWAITING_TICK, JUDGED_PARTIAL)
+# A declared box binds while its lease is one of these; a `finished` lease (its writer reached a final stop, its tree clean and commit-free) releases it.
+BINDING_LEASE_STATES = ("live", "held", "stranded")
+DECLARED_SOURCE = "declared"
+
+
+def _messages(tree, shas):
+    """{sha: message} of `shas` read in `tree`, {} when git could not say."""
+    if not shas:
+        return {}
+    rc, out = _git(tree, "log", "--no-walk=unsorted", "--format=%H%x00%B%x1e", *shas)
+    if rc != 0:
+        return {}
+    found = {}
+    for rec in out.split("\x1e"):
+        sha, _, msg = rec.strip("\n").partition("\x00")
+        if sha.strip():
+            found[sha.strip()] = msg
+    return found
+
+
+def _lease_status(root, lease_id, record, world, live, items, dirty):
+    """`(status, hold)` of one lease: `live` (a live roster row, else, with no roster, an agent with no `.finished` marker or a lease with no agent), `held` (a hold whose item is open), `stranded` (a finished writer, a dirty tree), `finished`. `hold` is {"item", "reason"} or None."""
+    import wl_scratch
+    import wl_worktrees as W
+
+    hold = None
+    raw = world["holds"].get(lease_id)
+    if raw:
+        found, _why = W.hold_check(raw, list(items or ()), record)
+        if found:
+            hold = {"item": str(found.get("id") or ""), "reason": raw["reason"]}
+    if live is not None:
+        alive = bool(
+            W._holder(lease_id, record, live, wl_scratch.lease_texts(list(items or ())), ())
+        )
+    else:
+        alive = not W.finished_marker(root, lease_id)
+    if alive:
+        return "live", hold
+    if hold:
+        return "held", hold
+    if dirty:
+        return "stranded", None
+    return "finished", None
+
+
+def lease_links(root, *, items=(), live=None, world=None, cache=None):
+    """{lease id: {"boxes": {(plan basename, sig): [lease sha]}, "declared": [(plan basename, sig)], "commits", "dirty", "status", "hold", "agent"}} over every lease record (`wl_worktrees.lease_commits`): the `Plan-Box:` trailers of each lease's UNLANDED commits, and the boxes its record declares (`boxes` rows with `source: declared`, PLAN-box-lease-binding.md D2). A lease git could not read is left out. `live` is `wl_worktrees.live_work`'s answer, or None to read liveness from the `.finished` markers; `items` are the worklist records a hold is checked against; `cache` is `wl_worktrees.lease_commits`' per-lease cache."""
+    import wl_worktrees as W
+
+    root = pathlib.Path(root)
+    world = W.read_world(root) if world is None else world
+    out = {}
+    for lease_id, got in W.lease_commits(root, world, cache).items():
+        if "doubt" in got:
+            continue
+        record = got["record"]
+        boxes: dict[tuple[str, str], list[str]] = {}
+        for repo, shas in sorted(got["commits"].items()):
+            msgs = _messages(got["repos"][repo], shas)
+            for sha in shas:
+                msg = msgs.get(sha, "")
+                if "plan-box" not in msg.lower():
+                    continue
+                for box in PB.parse_plan_box(msg).boxes:
+                    boxes.setdefault((box.plan.rsplit("/", 1)[-1], box.sig), []).append(sha)
+        declared = []
+        for row in record.get("boxes") or ():
+            if not isinstance(row, dict) or str(row.get("source") or "") != DECLARED_SOURCE:
+                continue
+            plan, sig = str(row.get("plan") or ""), str(row.get("sig") or "")
+            if plan and sig:
+                declared.append((plan.rsplit("/", 1)[-1], sig))
+        status, hold = _lease_status(root, lease_id, record, world, live, items, got["dirty"])
+        out[lease_id] = {
+            "boxes": boxes,
+            "declared": declared,
+            "commits": sum(len(s) for s in got["commits"].values()),
+            "dirty": got["dirty"],
+            "status": status,
+            "hold": hold,
+            "agent": str(record.get("agent") or ""),
+        }
+    return out
+
+
+def past_base_links(root, base, wanted):
+    """{(plan basename, sig): [(sha, clauses)]} for the keys in `wanted` from the `Plan-Box:` trailers of the history BEFORE the merge base (`base` and its ancestors), so an open box whose landed commit a rebase moved below the merge base keeps its link (PLAN-box-lease-binding.md Context 9). One `git log` serves every box; {} with no base (the in-range reading already covered all of HEAD) or nothing wanted."""
+    if not base or not wanted:
+        return {}
+    rc, out = _git(root, "log", "-F", "--grep=Plan-Box:", "--format=%H%x00%B%x1e", base)
+    if rc != 0:
+        return {}
+    links: dict[tuple[str, str], list[tuple[str, Any]]] = {}
+    for rec in out.split("\x1e"):
+        sha, _, msg = rec.strip("\n").partition("\x00")
+        if not sha.strip():
+            continue
+        for box in PB.parse_plan_box(msg).boxes:
+            key = (box.plan.rsplit("/", 1)[-1], box.sig)
+            if key in wanted:
+                links.setdefault(key, []).append((sha.strip(), box.clauses))
+    return links
+
+
+def _bindings_key(root, head, world, live, items):
+    """What a cached `bindings` answer rests on: HEAD, every lease's pins and `wl_worktrees.signature` (its HEAD, the live tip, the pin, the index stat), the record directory's files (records, holds, `.finished` markers, the superseded ledger), `inputs_stamp`, the live roster's ids and trees, and the state of every item a hold names."""
+    import wl_worktrees as W
+
+    leases = []
+    for lease_id in sorted(world["leases"]):
+        pins = world["pins"].get(lease_id) or {}
+        leases.append([lease_id, W.signature(world["leases"][lease_id], world["tips"], pins)])
+    files = []
+    dirs = _git_dirs_of(root)
+    if dirs is not None:
+        for path in sorted((dirs[1] / W.RECORD_DIR).glob("*")):
+            with contextlib.suppress(OSError):
+                st = path.stat()
+                files.append([path.name, st.st_size, st.st_mtime_ns])
+    held = {str(h.get("item") or "") for h in world["holds"].values() if isinstance(h, dict)}
+    states = sorted(
+        [str(r.get("id") or ""), str(r.get("state") or "")]
+        for r in items or ()
+        if str(r.get("id") or "") in held
+    )
+    seen = (
+        None
+        if live is None
+        else [sorted(live.get("ids") or ()), sorted(live.get("trees") or ()), live.get("cwd")]
+    )
+    doc = [head, sorted(world["pins"].items()), leases, files, inputs_stamp(root), seen, states]
+    return hashlib.sha1(json.dumps(doc, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def _git_dirs_of(root):
+    """`wl_core._git_dirs(root)`, imported late like the module's other helpers."""
+    import wl_core as C
+
+    return C._git_dirs(pathlib.Path(root))
+
+
+def _bind_row(state, rel, sig, **extra):
+    row = {
+        "state": state,
+        "plan": rel,
+        "sig": sig,
+        "lease": "",
+        "agent": "",
+        "commits": 0,
+        "status": "",
+        "hold": None,
+        "landed": [],
+        "remaining": [],
+        "owed": "",
+        "note": "",
+    }
+    row.update(extra)
+    return row
+
+
+def _compute_bindings(root, base, items, live, world, lease_cache=None):
+    import wl_planrec as R
+
+    boxes = open_plan_boxes(root)
+    links = lease_links(root, items=items, live=live, world=world, cache=lease_cache)
+    in_range = trailer_links(root, base)
+    wanted = {(rel.rsplit("/", 1)[-1], sig) for rel, sig, _b in boxes} - set(in_range)
+    past = past_base_links(root, base, wanted)
+    inv_last = latest_investigations(R.read_investigations(root))
+    progress = PB.read_progress(root)
+    memo: dict[tuple[str, str], bool] = {}
+    out = {}
+    for rel, sig, _body in boxes:
+        key = (rel.rsplit("/", 1)[-1], sig)
+        row = None
+        for lease_id in sorted(links):
+            got = links[lease_id]
+            named = got["boxes"].get(key)
+            if named or (key in got["declared"] and got["status"] in BINDING_LEASE_STATES):
+                row = _bind_row(
+                    IN_FLIGHT,
+                    rel,
+                    sig,
+                    lease=lease_id,
+                    agent=got["agent"],
+                    commits=got["commits"],
+                    status=got["status"],
+                    hold=got["hold"],
+                )
+                break
+        if row is None:
+            landed = [(s, c) for s, c in in_range.get(key, []) + past.get(key, [])]
+            if landed:
+                inv = inv_last.get((rel, sig))
+                ihead = str((inv or {}).get("head") or "")
+                awaiting = [s for s, _c in landed if not _descends(root, s, ihead, memo)]
+                if awaiting:
+                    row = _bind_row(LANDED_AWAITING_TICK, rel, sig, landed=awaiting)
+                elif str(inv.get("verdict") or "").strip().lower() == "partial":
+                    covered: set = set()
+                    for _s, clauses in landed:
+                        covered.update(["all"] if clauses == "all" else clauses)
+                    for c, (state, _ref) in PB.box_state(root, rel, sig, progress).items():
+                        if state in ("landed", "proved"):
+                            covered.add(c)
+                    cmap = PB.clause_map(root, rel, sig, progress) or []
+                    remaining = [c["id"] for c in cmap if c["id"] not in covered]
+                    row = _bind_row(
+                        JUDGED_PARTIAL,
+                        rel,
+                        sig,
+                        landed=[s for s, _c in landed],
+                        remaining=remaining,
+                        owed=str(inv.get("owed") or ""),
+                        note=str(inv.get("note") or "")[:200],
+                    )
+        if row is not None:
+            out[(rel, sig)] = row
+    return out
+
+
+def bindings(root, *, items=(), live=None, use_cache=True):
+    """{(plan rel, sig): row} for every open box of a live plan that work is bound to (module docstring, THE BINDING READER). A row carries `state` (BINDING_STATES), `plan`, `sig`, and per state: `lease`, `agent`, `commits` (the lease's unlanded commit count), `status` (`live`, `held`, `stranded` or `finished`) and `hold` for IN-FLIGHT; `landed` (the landed shas no investigation row has read) for LANDED-AWAITING-TICK; `landed`, `remaining` (the clause ids no trailer or progress row covers), `owed` and `note` of the partial row for JUDGED-PARTIAL. An unbound box has no row.
+
+    `items` are the worklist records a lease hold is checked against; `live` is `wl_worktrees.live_work`'s answer, or None to read a writer's liveness from its `.finished` marker. Cached per HEAD, lease pin set and `inputs_stamp` (`_bindings_key`).
+    """
+    import wl_worktrees as W
+
+    root = pathlib.Path(root)
+    head = head_of(root)
+    base = merge_base(root) or ""
+    world = W.read_world(root)
+    cache = cache_path(root, "bind-%s" % (head or "nohead"))
+    key = _bindings_key(root, head, world, live, items) if use_cache else ""
+    if use_cache:
+        try:
+            doc = json.loads(cache.read_text(encoding="utf-8"))
+            if doc.get("key") == key:
+                return {(r["plan"], r["sig"]): r for r in doc.get("rows") or []}
+        except (OSError, ValueError, AttributeError, KeyError, TypeError):
+            pass
+    # The per-lease figures outlive a HEAD: a lease whose signature has not moved costs no git call even when the answer above missed (65 leases read cold cost 20 s, 2026-12-03).
+    figures_file = cache_path(root, "bind-leases")
+    lease_cache: dict = {}
+    if use_cache:
+        with contextlib.suppress(OSError, ValueError):
+            loaded = json.loads(figures_file.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                lease_cache = {k: v for k, v in loaded.items() if k in world["leases"]}
+    out = _compute_bindings(root, base, items, live, world, lease_cache)
+    if use_cache:
+        with contextlib.suppress(OSError):
+            cache.write_text(json.dumps({"key": key, "rows": list(out.values())}), encoding="utf-8")
+            figures_file.write_text(json.dumps(lease_cache), encoding="utf-8")
+    return out
 
 
 # ---- the blocking check `plan-box-owed` (T10) ----------------------------------------------
