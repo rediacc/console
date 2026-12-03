@@ -197,6 +197,53 @@ test.describe
       for (const n of nodes) await kubectlOn(w1, kc, `uncordon ${n}`);
     };
 
+    // The kubelet cgroup root is /rediacc (PLAN-kubelet-cgroup-rediacc-slice K4): the cluster's pods live under rediacc.slice, never under a top-level kubepods.slice.
+    const sh = async (runner: RenetFunctionsTestRunner, script: string): Promise<ExecResult> =>
+      runner.executeViaBridge(`bash -c ${JSON.stringify(script)}`);
+
+    const assertNoTopLevelKubepods = async (
+      runner: RenetFunctionsTestRunner,
+      label: string
+    ): Promise<void> => {
+      const res = await sh(runner, 'test ! -e /sys/fs/cgroup/kubepods.slice');
+      expect(res.code, `${label}: /sys/fs/cgroup/kubepods.slice was created by this cluster`).toBe(
+        0
+      );
+    };
+
+    const assertRediaccSlice = async (
+      runner: RenetFunctionsTestRunner,
+      label: string
+    ): Promise<void> => {
+      // hugetlb is asserted only when the kernel offers it at the root.
+      const controllers = await sh(
+        runner,
+        'if grep -qw hugetlb /sys/fs/cgroup/cgroup.controllers; then grep -qw hugetlb /sys/fs/cgroup/rediacc.slice/cgroup.controllers; fi'
+      );
+      expect(controllers.code, `${label}: rediacc.slice/cgroup.controllers lacks hugetlb`).toBe(0);
+      const kubepods = await sh(
+        runner,
+        'test -d /sys/fs/cgroup/rediacc.slice/rediacc-kubepods.slice'
+      );
+      expect(kubepods.code, `${label}: rediacc-kubepods.slice is missing under rediacc.slice`).toBe(
+        0
+      );
+      await assertNoTopLevelKubepods(runner, label);
+      // Every pod has a pause container; its cgroup path proves where the kubelet anchored the pod.
+      let path = '';
+      const seen = await poll(
+        async () => {
+          const res = await sh(runner, 'pid=$(pgrep -x pause | head -1); cat /proc/$pid/cgroup');
+          path = res.stdout.trim();
+          return res.code === 0 && path.length > 0;
+        },
+        120_000,
+        5_000
+      );
+      expect(seen, `${label}: no pause container is running to read a cgroup path from`).toBe(true);
+      expect(path, `${label}: the pod container cgroup path`).toMatch(/^0::\/rediacc\.slice\//m);
+    };
+
     const cmMarker = async (kc: string): Promise<string> => {
       const res = await kubectlOn(
         w1,
@@ -380,6 +427,10 @@ test.describe
       expect(join.code, join.stderr).toBe(0);
       expect(await poll(() => readyNodeCount(KC).then((n) => n >= 2), 150_000)).toBe(true);
       expect(await internalIP(KC, NODE2)).toBe(W2_IP);
+
+      // K4: both workers anchor the kubelet under rediacc.slice.
+      await assertRediaccSlice(w1, 'worker 1');
+      await assertRediaccSlice(w2, 'worker 2');
     });
 
     test('3. kube repo up via the datastore dispatch: declared ceph volume + agent-pinned pod + kine state', async () => {
@@ -537,6 +588,9 @@ test.describe
       expect(join.code, `fresh agent join: ${join.stderr}`).toBe(0);
       expect(await poll(() => readyNodeCount(FKC).then((n) => n >= 2), 150_000)).toBe(true);
       await uncordon(FKC, [NODE1, NODE2]);
+      // K4: the forked node anchors under rediacc.slice too, never under a top-level kubepods.slice.
+      await assertNoTopLevelKubepods(w1, 'fork control plane');
+      await assertNoTopLevelKubepods(w2, 'fork agent');
       process.stdout.write(
         `[suite17] whole-cluster anchor+rejoin fork wall-time: ${Date.now() - t0}ms\n`
       );
