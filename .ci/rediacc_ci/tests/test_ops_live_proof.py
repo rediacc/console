@@ -11,6 +11,7 @@ import dataclasses
 import hashlib
 import importlib.util
 import json
+import subprocess
 import sys
 import types
 from typing import TYPE_CHECKING, Any
@@ -25,7 +26,7 @@ from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
 from rediacc_ci.proof import vm_tier
-from rediacc_ci.tests.test_proof_surfaces import World, _commit, _write
+from rediacc_ci.tests.test_proof_surfaces import ENV, World, _commit, _write
 from rediacc_ci.tests.test_proof_vm_tier import make as make_vm
 from rediacc_ci.well_known import BENCH_ORIGIN
 
@@ -1674,6 +1675,62 @@ def test_an_account_run_on_an_ancestor_deploy_records_a_row_verify_accepts(bed: 
     assert out.row["deploy"]["inputs"] == record["inputs"]
     assert out.log_path is not None
     assert "admitted (ancestor)" in out.log_path.read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------ --ledger-root (PLAN-proof-tree PT8, D5)
+
+
+def _worktree(bed: Bed, where: pathlib.Path) -> pathlib.Path:
+    """A detached linked tree of the fixture checkout at its head, the shape of both a lease and the proof tree."""
+    verb = ["worktree", "add"]
+    subprocess.run(
+        ["git", "-C", str(bed.root), *verb, "-q", "--detach", str(where), "HEAD"],
+        capture_output=True,
+        check=True,
+        env=ENV,
+    )
+    return where
+
+
+def _proof_tree(bed: Bed) -> pathlib.Path:
+    """A sibling linked tree at the fixture's head (the proof tree's shape), after which the main checkout moves on by one commit."""
+    proof = _worktree(bed, bed.root.parent / "console-proof")
+    _write(bed.root, "README.md", "the main checkout moved on\n")
+    _commit(bed.root, "main moves past the snapshot")
+    return proof
+
+
+def _rows(root: pathlib.Path) -> list[dict[str, Any]]:
+    return [e.row for e in LT.read_ledger(LT.ledger_path(root)) if e.row is not None]
+
+
+def test_a_ledger_root_record_appends_one_snapshot_row_to_the_main_ledger_under_its_lock(
+    bed: Bed, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proof = _proof_tree(bed)
+    locks: list[pathlib.Path] = []
+    real = LP.jsonl_append.append_lines
+
+    def spy(path: Any, lock_path: Any, payloads: Any, **kw: Any) -> int:
+        locks.append(lock_path)
+        return real(path, lock_path, payloads, **kw)
+
+    monkeypatch.setattr(LP.jsonl_append, "append_lines", spy)
+    out = LP.record(
+        proof, bed.request("cli-bench"), write=True, world=bed.lp_world(), ledger_root=bed.root
+    )
+    assert out.status == R.VERIFIED, out.message
+    assert out.written
+    main_rows = _rows(bed.root)
+    assert len(main_rows) == 1
+    assert main_rows[0] == out.row
+    snap_head = R.identity(proof, ["cli"])["head"]
+    assert main_rows[0]["head"] == snap_head
+    assert main_rows[0]["tree"] == R.identity(proof, ["cli"])["tree"]
+    assert snap_head != (S.make_git(bed.root)(["rev-parse", "HEAD"]) or "").strip()
+    assert _rows(proof) == [], "the proof tree's own ledger is untouched"
+    assert locks == [LT.log_path(bed.root, "x").parent / "ledger.lock"]
+    assert LT.log_path(bed.root, out.row["id"]).is_file(), "the kept log travels with the row"
     code, lines = LP.verify(bed.root, PLAN_REL)
     assert code == 0, lines
 
@@ -1706,3 +1763,76 @@ def test_a_proxy_run_whose_cli_moved_since_the_deploy_refuses_not_live(bed: Bed)
     out = bed.record(bed.request("proxy-ready"))
     assert (out.status, out.code) == (R.NOT_VERIFIED, R.NOT_LIVE)
     assert LT.RECORD_INPUTS_MOVED in out.message
+
+
+def test_control_without_ledger_root_the_row_lands_in_the_proof_trees_own_ledger(
+    bed: Bed,
+) -> None:
+    proof = _proof_tree(bed)
+    out = LP.record(proof, bed.request("cli-bench"), write=True, world=bed.lp_world())
+    assert out.status == R.VERIFIED, out.message
+    assert len(_rows(proof)) == 1
+    assert _rows(bed.root) == []
+
+
+def test_a_ledger_root_that_does_not_contain_the_snapshot_refuses_before_running(
+    bed: Bed,
+) -> None:
+    proof = _proof_tree(bed)
+    other = World(bed.root.parent / "elsewhere")
+    with pytest.raises(LP.RequestError, match="does not contain"):
+        LP.record(
+            proof,
+            bed.request("cli-bench"),
+            write=True,
+            world=bed.lp_world(),
+            ledger_root=other.root,
+        )
+    assert bed.fake.calls == []
+    assert _rows(other.root) == []
+
+
+def test_a_ledger_root_that_is_not_a_checkout_refuses_before_running(
+    bed: Bed, tmp_path: pathlib.Path
+) -> None:
+    proof = _proof_tree(bed)
+    with pytest.raises(LP.RequestError, match="not a git checkout"):
+        LP.record(
+            proof,
+            bed.request("cli-bench"),
+            write=True,
+            world=bed.lp_world(),
+            ledger_root=tmp_path / "nowhere",
+        )
+    assert bed.fake.calls == []
+
+
+def _lease_of(bed: Bed) -> pathlib.Path:
+    return _worktree(bed, bed.root / ".claude" / "worktrees" / "agent-x")
+
+
+def test_a_ledger_root_that_is_a_lease_refuses(bed: Bed) -> None:
+    proof = _proof_tree(bed)
+    lease = _lease_of(bed)
+    with pytest.raises(LP.RequestError, match="is a lease"):
+        LP.record(
+            proof, bed.request("cli-bench"), write=True, world=bed.lp_world(), ledger_root=lease
+        )
+    assert bed.fake.calls == []
+
+
+def test_a_record_with_ledger_root_from_a_lease_is_still_refused(bed: Bed) -> None:
+    lease = _lease_of(bed)
+    argv = ["record", "--ledger-root", str(bed.root), "--plan", PLAN_REL, "--box", "x"]
+    why = LP.lease_refusal(lease, argv)
+    assert why is not None
+    assert "is a lease of" in why
+    assert LP.lease_refusal(_proof_tree(bed), argv) is None, "the sibling proof tree is no lease"
+
+
+def test_the_command_line_takes_ledger_root() -> None:
+    base = ["record", "--plan", PLAN_REL, "--box", "x", "--target", "bench", "--check", "c"]
+    args = LP._parser().parse_args([*base, "--ledger-root", "/m", "--write"])
+    assert str(args.ledger_root) == "/m"
+    plain = LP._parser().parse_args(base)
+    assert plain.ledger_root is None

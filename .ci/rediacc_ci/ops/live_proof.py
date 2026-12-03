@@ -1,9 +1,11 @@
 """The live-proof recorder (agent/plans/PLAN-tested-on-bench.md Design item 4): run one registry check against bench or hostinger and, on a VERIFIED run, append its receipt row to the committed ledger.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan <rel> --box <sig> --target bench|hostinger --check <id> [--region eu] [--machine <alias>] [--by <session>] [--vm-waived ASKED:<YYYY-MM-DDTHH:MM>Z [--transcript <path>]] [--write]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof record --plan <rel> --box <sig> --target bench|hostinger --check <id> [--region eu] [--machine <alias>] [--by <session>] [--vm-waived ASKED:<YYYY-MM-DDTHH:MM>Z [--transcript <path>]] [--write [--ledger-root <main checkout>]]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.live_proof verify [--plan <rel>]
 
 RECORD. A dry run is the default; `--write` appends the row to `agent/ledgers/live-proof.jsonl`, and only a VERIFIED row. Every run, refused or not, keeps its full log at `.ci/cache/live-proof/<id>.log` (gitignored) and prints the id. There is no `--retro` (operator ruling 3): every receipt is a fresh run. Exit 0 VERIFIED, 1 FAILED or NOT_VERIFIED (nothing written), 2 a request the registry or the plan refuses (nothing run).
+
+THE PROOF TREE (agent/plans/PLAN-proof-tree.md D5). `--ledger-root <main checkout>` runs the check from the snapshot tree it is started in (the sibling proof tree, never a lease: the lease refusal stays) and appends the VERIFIED row to `<main checkout>/agent/ledgers/live-proof.jsonl` under that checkout's ledger lock (`.ci/cache/live-proof/ledger.lock`), the one every recorder in the main checkout takes. The row's `tree` and `head` are the snapshot's, and the kept log is copied beside the main ledger so `verify` there re-reads it. Refused before anything runs: a root that is not a git checkout, a root that is itself a lease, and a root whose HEAD does not contain the snapshot head (a row there could never be judged an ancestor of a tick).
 
 What a request must name, all checked before anything runs: a live plan under `agent/plans/` whose `Live-Proof:` line declares the target; an open box of that plan (`--box`, its signature) whose `Accept: live-proof <target> <check-id> [args]` sub-line names this target, check and arguments; a registry check that runs on the target (`tiers.live.checks`, fixed argv, no passthrough); a machine alias from `tiers.live.targets.<target>.machines`, if any; and at least one surface the plan's Owns hit (`surfaces.owns_surfaces`) that the check covers and the target admits. Those surfaces are the row's.
 
@@ -31,6 +33,7 @@ import dataclasses
 import importlib
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -52,7 +55,6 @@ paths.on_sys_path(paths.hooks_stop_dir(paths.CI_DIR.parent))
 wl_core = importlib.import_module("wl_core")
 
 if TYPE_CHECKING:
-    import pathlib
     from collections.abc import Callable, Mapping, Sequence
 
 PLANS_DIR = "agent/plans/"
@@ -249,6 +251,7 @@ class Outcome:
     row: dict[str, Any] | None = None
     log_path: pathlib.Path | None = None
     written: bool = False
+    ledger: pathlib.Path | None = None
 
     @property
     def exit_code(self) -> int:
@@ -671,11 +674,16 @@ def record(
     write: bool = False,
     world: World | None = None,
     checks: dict[str, LT.Check] | None = None,
+    ledger_root: pathlib.Path | None = None,
 ) -> Outcome:
-    """Run one live check and judge it; see the module docstring. RequestError before anything runs."""
+    """Run one live check and judge it; see the module docstring. RequestError before anything runs. `ledger_root` names the checkout whose ledger a `write` appends to (the module docstring's proof tree)."""
     world = world or World()
     checks = LT.registry() if checks is None else checks
     check = _validate_request(req, checks)
+    if ledger_root is not None:
+        why = ledger_root_refusal(root, ledger_root)
+        if why is not None:
+            raise RequestError(why)
     _check_waiver(req, world)
     plan = _read_plan(root, req, check, world)
     req = dataclasses.replace(req, by=_by(req, world.environ))
@@ -754,7 +762,7 @@ def record(
     why = _confirm(root, run, world)
     if why is not None:
         return _refuse(run, root, world, R.NOT_VERIFIED, R.NOT_LIVE, why)
-    return _judge_and_write(run, root, world, write)
+    return _judge_and_write(run, root, world, write, ledger_root)
 
 
 def _confirm(root: pathlib.Path, run: _Run, world: World) -> str | None:
@@ -783,7 +791,30 @@ def _confirm(root: pathlib.Path, run: _Run, world: World) -> str | None:
     return None
 
 
-def _judge_and_write(run: _Run, root: pathlib.Path, world: World, write: bool) -> Outcome:
+def ledger_root_refusal(root: pathlib.Path, ledger_root: pathlib.Path) -> str | None:
+    """Why `ledger_root` may not take the row a run from `root` records, or None: it must be a git checkout that is not a lease and whose HEAD contains `root`'s HEAD (the snapshot)."""
+    git = S.make_git(ledger_root) if ledger_root.is_dir() else None
+    top = (git(["rev-parse", "--show-toplevel"]) or "").strip() if git else ""
+    if not top:
+        return f"--ledger-root {ledger_root} is not a git checkout"
+    if wl_core.lease_main(ledger_root) is not None:
+        return f"--ledger-root {ledger_root} is a lease; the ledger a proof tree records into is the main checkout's"
+    snap = (S.make_git(root)(["rev-parse", "HEAD"]) or "").strip()
+    if not snap or git(["merge-base", "--is-ancestor", snap, "HEAD"]) is None:
+        return (
+            f"--ledger-root {ledger_root} does not contain the snapshot head {snap[:12] or '<unreadable>'} "
+            "at its HEAD, so no tick there could ever be judged to descend from this row"
+        )
+    return None
+
+
+def _judge_and_write(
+    run: _Run,
+    root: pathlib.Path,
+    world: World,
+    write: bool,
+    ledger_root: pathlib.Path | None = None,
+) -> Outcome:
     row, text = _compose(run, world, R.VERIFIED)
     shapes = LT.secret_shapes(R.canonical(row))
     if shapes:
@@ -804,16 +835,20 @@ def _judge_and_write(run: _Run, root: pathlib.Path, world: World, write: bool) -
         return _refuse(run, root, world, R.NOT_VERIFIED, "invalid-row", "; ".join(problems))
     path = _keep_log(root, row, text)
     written = False
+    ledger = None
     if write:
-        ledger = LT.ledger_path(root)
+        home = root if ledger_root is None else ledger_root
+        ledger = LT.ledger_path(home)
         ledger.parent.mkdir(parents=True, exist_ok=True)
-        jsonl_append.append_lines(ledger, path.parent / "ledger.lock", [row])
+        # The lock is the ledger root's own, so this append and every recorder there serialise; the log is kept beside that ledger too.
+        lock = path if home.resolve() == root.resolve() else _keep_log(home, row, text)
+        jsonl_append.append_lines(ledger, lock.parent / "ledger.lock", [row])
         written = True
     message = f"VERIFIED {row['id']}"
     waived = run.ladder.get("waived")
     if waived:
         message += f" (VM ladder waived {waived}; owed: a VERIFIED vm:check for tree {row['tree'][:12]} or a descendant)"
-    return Outcome(R.VERIFIED, "ok", message, row, path, written)
+    return Outcome(R.VERIFIED, "ok", message, row, path, written, ledger)
 
 
 # ----------------------------------------------------------------------------- verify
@@ -943,6 +978,13 @@ def _parser() -> argparse.ArgumentParser:
         help=f"the lead transcript --vm-waived is proven against (default: ${TRANSCRIPT_ENV})",
     )
     rec.add_argument("--write", action="store_true", help="append a VERIFIED row to the ledger")
+    rec.add_argument(
+        "--ledger-root",
+        type=pathlib.Path,
+        default=None,
+        metavar="<main checkout>",
+        help="append the row to this checkout's ledger under its lock (the proof tree's record); the row's tree and head stay this tree's",
+    )
     ver = sub.add_parser("verify", help="judge the ledger rows")
     ver.add_argument("--plan", default=None)
     return parser
@@ -996,14 +1038,16 @@ def main(argv: list[str] | None = None) -> int:
         world = World()
         if args.transcript:
             world.transcript = args.transcript
-        outcome = record(root, req, write=args.write, checks=checks, world=world)
+        outcome = record(
+            root, req, write=args.write, checks=checks, world=world, ledger_root=args.ledger_root
+        )
     except RequestError as exc:
         log.error(str(exc))
         return EXIT_USAGE
     rel_log = outcome.log_path.relative_to(root) if outcome.log_path else None
     if outcome.status == R.VERIFIED:
         where = (
-            "appended to " + "/".join(LT.LEDGER)
+            f"appended to {outcome.ledger}"
             if outcome.written
             else "dry run, nothing written (--write appends)"
         )

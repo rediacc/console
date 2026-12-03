@@ -37,6 +37,13 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         rebase successor map), plus the inputs digest at the ticking commit differs
         from the row's (surface code changed after the proof). An unparseable
         ledger line is LP5 too.
+        THE SNAPSHOT RULE (agent/plans/PLAN-proof-tree.md D5, ruling R3): when
+        the branch holds commits, up to the ticking commit, whose trailer block
+        carries `Plan-Box: <plan>#<sig8>` for the box (`wl_planbox.parse_plan_box`
+        reads them), the row's head must contain every one of them instead, and
+        a digest that moved prints the advisory `STALE-BY <n>` (n the commits
+        between the row's head and the tick that touch the row's surfaces) and
+        is not a finding. A box with no trailer commit keeps the digest rule.
     LP6 a required plan reached a finished Status or `_done/` on this branch, after
         `baseline_at`, without a valid receipt per declared target, unless its
         `Ruling:` line resolves and names the live-proof waiver. An LP box already
@@ -68,7 +75,7 @@ THE RULES, EACH WITH A PLANTED CONTROL IN `--selftest`:
         ruling R2: "The planner should really find no way to test/deploy locally to
         go with github.").
 
-ADVISORY, printed every run, red or green: every `Live-Proof: none` on a required plan, the PENDING (V7) set, and every WAIVED VM LADDER still owed a confirmation.
+ADVISORY, printed every run, red or green: every `Live-Proof: none` on a required plan, the PENDING (V7) set, every WAIVED VM LADDER still owed a confirmation, and every `STALE-BY` row the snapshot rule admitted (the landing tree's handover re-proof owes it a newer row, D6).
 
 WAIVED VM LADDERS (operator ruling 2026-11-10, `live_proof record --vm-waived ASKED:<minute>Z`). A ledger row whose `ladder` carries `waived` was recorded with no VM receipt admitting its head tree. It is CONFIRMED when a VERIFIED `vm:check` receipt that ran every VM phase the row's surfaces need (`live_tier.ladder_phases`) has the row's `ladder.head_tree` as its tree, or a head that descends from the row's head (through the rebase successor map); until then it prints `OWED-VM <row id> <plan> <target>` with the receipt count it searched. ADVISORY, not a finding, for two reasons: the VM receipts live in the gitignored `.ci/cache/vm-check/`, so CI's fresh clone reads zero of them and a finding there could never clear, while the same tree would read green on the one machine that ran vm:check; and the ruling keeps a box ticked on a waived receipt tickable, so the owed confirmation is what stays visible, every run, never folded into green. The summary line counts waived, confirmed and owed rows and the receipts read, so "0 receipt(s) read" says the confirmation was not judgeable here rather than that nothing is owed. LP5 still judges a waived row's shape (`validate_row`: the minute form, `head_tree` equal to the row's tree, no run id beside the waiver, a VM phase to waive).
 
@@ -125,6 +132,7 @@ from rediacc_ci import controls, paths
 paths.on_sys_path(paths.hooks_stop_dir())
 
 try:
+    import wl_planbox as PB
     import wl_plandeps as D
     import wl_planfile as PF
     from rediacc_ci.proof import live_tier as LT
@@ -580,6 +588,9 @@ def tick_findings(
     return out
 
 
+STALE_BY = "STALE-BY"
+
+
 def judge_row(
     row: dict[str, Any],
     commit: str,
@@ -588,8 +599,14 @@ def judge_row(
     successor_of: Callable[[str], str | None],
     ancestor_fn: Callable[[str, str], bool],
     inputs_at: Callable[[str, list[str]], str | None],
+    box_commits: Callable[[dict[str, Any], str], list[str]] = lambda _r, _c: [],
+    stale_by: Callable[[str, str, list[str]], int | None] = lambda _o, _n, _s: None,
+    advise: Callable[[str], None] = lambda _m: None,
 ) -> list[str]:
-    """LP5's reasons one matching row is invalid, judged against the commit that ticked its box."""
+    """LP5's reasons one matching row is invalid, judged against the commit that ticked its box.
+
+    `box_commits(row, commit)` are the branch commits up to `commit` whose trailer block names the row's box (`trailer_commits`). With at least one, the snapshot rule judges: the row's head must contain each of them, and a moved digest is `advise`d as `STALE-BY <n>` (`stale_by` counting the surface commits between the head and the tick), never a problem. With none, the digest at the tick must equal the row's.
+    """
     problems = list(validate(row))
     head = str(row.get("head") or "")
     if not commit:
@@ -599,14 +616,47 @@ def judge_row(
         problems.append(
             "head %s is not an ancestor of the ticking commit %s" % (head[:12], commit[:12])
         )
+    served = list(box_commits(row, commit))
+    box = "%s#%s" % (str(row.get("plan") or "").rsplit("/", 1)[-1], row.get("box"))
+    problems.extend(
+        "head %s does not contain %s, a commit carrying `Plan-Box: %s`: the proof predates "
+        "part of the box's code; record it again from a snapshot that contains it"
+        % (head[:12], c[:12], box)
+        for c in served
+        if not ancestor_fn(c, mapped)
+    )
     names = row.get("surfaces")
-    if isinstance(names, list) and names:
-        at_tick = inputs_at(commit, names)
-        if at_tick is None or at_tick != row.get("inputs"):
-            problems.append(
-                "the inputs digest at the ticking commit %s differs from the row's: surface "
-                "code changed after the proof" % commit[:12]
-            )
+    if not (isinstance(names, list) and names):
+        return problems
+    at_tick = inputs_at(commit, names)
+    if at_tick is not None and at_tick == row.get("inputs"):
+        return problems
+    if not served:
+        problems.append(
+            "the inputs digest at the ticking commit %s differs from the row's: surface "
+            "code changed after the proof" % commit[:12]
+        )
+        return problems
+    n = stale_by(mapped, commit, names) if at_tick is not None else None
+    count = "?" if n is None else str(n)
+    advise(
+        "%s %s %s %s box %s: the %s inputs digest at the ticking commit %s differs from the "
+        "row's head %s (%s surface commit(s) between them); admitted by the snapshot rule, "
+        "since the head contains the box's %d Plan-Box commit(s), and the handover re-proof "
+        "owes a newer row"
+        % (
+            STALE_BY,
+            count,
+            row.get("id"),
+            row.get("plan"),
+            box,
+            ",".join(str(x) for x in names),
+            commit[:12],
+            head[:12],
+            count,
+            len(served),
+        )
+    )
     return problems
 
 
@@ -856,6 +906,37 @@ def branch_history(root: pathlib.Path, base: str) -> list[tuple[str, dict[str, A
     return out
 
 
+def trailer_commits(root: pathlib.Path, base: str) -> dict[tuple[str, str], list[str]] | None:
+    """{(plan basename, sig8): [commit, oldest first]} for every commit in `base..HEAD` whose trailer block carries `Plan-Box: <plan>#<sig8>`, read by `wl_planbox.parse_plan_box` (the grammar of the lease hook and of land). None when git cannot list the range."""
+    raw = _git(root, "log", "--reverse", "--format=%H%x00%B%x01", "%s..HEAD" % base)
+    if raw is None:
+        return None
+    out: dict[tuple[str, str], list[str]] = {}
+    for record in raw.split("\x01"):
+        sha, sep, body = record.strip("\n").partition("\x00")
+        if not sep:
+            continue
+        for box in PB.parse_plan_box(body).boxes:
+            out.setdefault((box.plan, box.sig), []).append(sha)
+    return out
+
+
+def surface_commits(root: pathlib.Path, old: str, new: str, names: list[str]) -> int | None:
+    """How many commits in `old..new` touch a path the inputs digest of `names` covers (a console path by `surfaces.selection`, or a selected submodule's gitlink): the `STALE-BY` count. None for an unknown surface or an unreadable range."""
+    if not all(n in S.MAP.surfaces for n in names):
+        return None
+    sel = S.selection(names)
+    raw = _git(root, "log", "--no-renames", "--format=%x00%H", "--name-only", "%s..%s" % (old, new))
+    if raw is None:
+        return None
+    count = 0
+    for chunk in raw.split("\x00")[1:]:
+        files = [line.strip() for line in chunk.splitlines()[1:] if line.strip()]
+        if any(f in sel.submodules or sel.covers(f) for f in files):
+            count += 1
+    return count
+
+
 def _ledger_rel() -> str:
     """The ledger's repo-relative path, for a finding's location. A function rather than a module name on purpose: the pre-bash guard block_live_proof_ledger_shell_write reads a name bound to the ledger path and then passed to `.append()` as a write to the ledger, and refuses to run this gate."""
     return "/".join(LT.LEDGER)
@@ -1013,6 +1094,14 @@ class Context:
     plans: dict[str, Plan]
     rows: list[dict[str, Any]]
     states: dict[str, dict[str, str]] = dataclasses.field(default_factory=dict)
+    # The `STALE-BY` advisories the snapshot rule raised while LP4 to LP6 judged, each once.
+    advisories: list[str] = dataclasses.field(default_factory=list)
+    # The ids of the rows the snapshot rule judged (their box has a Plan-Box commit), so the summary shows the rule ran.
+    snapshot_rows: set[str] = dataclasses.field(default_factory=set)
+
+    def advise(self, line: str) -> None:
+        if line not in self.advisories:
+            self.advisories.append(line)
 
     def item_states(self) -> dict[str, str]:
         if "s" not in self.states:
@@ -1074,6 +1163,21 @@ def _transition_oracles(
     def validate(row: dict[str, Any]) -> list[str]:
         return LT.validate_row(row, checks=checks, root=root, successor_of=successor_of)
 
+    memo: dict[str, dict[tuple[str, str], list[str]]] = {}
+
+    def box_commits(row: dict[str, Any], commit: str) -> list[str]:
+        # An unreadable range reads as no trailer commit, which leaves the stricter digest rule judging, never a vacuous admission.
+        if "t" not in memo:
+            memo["t"] = trailer_commits(root, base) or {}
+        key = (str(row.get("plan") or "").rsplit("/", 1)[-1], str(row.get("box") or ""))
+        got = [c for c in memo["t"].get(key, []) if ancestor(c, commit)]
+        if got:
+            ctx.snapshot_rows.add(str(row.get("id")))
+        return got
+
+    def stale_by(old: str, new: str, names: list[str]) -> int | None:
+        return surface_commits(root, old, new, names)
+
     def judge(row: dict[str, Any], commit: str) -> list[str]:
         return judge_row(
             row,
@@ -1082,6 +1186,9 @@ def _transition_oracles(
             successor_of=successor_of,
             ancestor_fn=ancestor,
             inputs_at=inputs_at,
+            box_commits=box_commits,
+            stale_by=stale_by,
+            advise=ctx.advise,
         )
 
     return Oracles(done_commit_of, date_of, judge, ticked_at_base)
@@ -1182,7 +1289,8 @@ def transitions(ctx: Context, base_override: str | None) -> tuple[list[Finding],
     )
     line = (
         "base %s: %d box(es) closed on the branch, %d LP box(es) among them, %d bound after %s; "
-        "%d surface plan(s) finished, %d bound"
+        "%d surface plan(s) finished, %d bound; %d row(s) judged by the snapshot rule, "
+        "%d %s advisory(ies)"
         % (
             base[:12],
             len(judged),
@@ -1191,6 +1299,9 @@ def transitions(ctx: Context, base_override: str | None) -> tuple[list[Finding],
             ctx.view.baseline_at,
             tally.get("finished", 0),
             tally.get("finished_bound", 0),
+            len(ctx.snapshot_rows),
+            len(ctx.advisories),
+            STALE_BY,
         )
     )
     return found, line
@@ -1252,6 +1363,7 @@ def evaluate(
     notes.extend(lp8_notes)
     moved, line = transitions(ctx, base_override)
     findings.extend(moved)
+    notes.extend(ctx.advisories)
     base = base_of(root, base_override)
     successor_of = (
         SUCC.lazy_successor_of(str(root), base, importlib.import_module("wl_planrec"))
@@ -1756,7 +1868,43 @@ class _Suite:
             row, _C, **{**base_kw, "successor_of": lambda _s: "f" * 40, "ancestor_fn": record}
         )
         c.check("judge_row: a rewritten head is judged by its successor", seen, ["f" * 40])
+        self.snapshot_rule(base_kw, row)
         self.argv_at_tree()
+
+    def snapshot_rule(self, base_kw: dict[str, Any], row: dict[str, Any]) -> None:
+        """LP5's snapshot rule (PLAN-proof-tree D5): a row whose head contains every Plan-Box commit of its box is admitted past a moved digest with one STALE-BY note; one missing commit refuses; no trailer commit keeps the digest rule."""
+        c = self.c
+        box_c, late = "b" * 40, "9" * 40
+        moved = {**base_kw, "inputs_at": lambda _c, _n: "e" * 64}
+
+        def judged(contains: set[str], served: list[str]) -> tuple[list[str], list[str]]:
+            notes: list[str] = []
+            got = judge_row(
+                row,
+                _C,
+                **{
+                    **moved,
+                    "ancestor_fn": lambda a, _b: a not in served or a in contains,
+                    "box_commits": lambda _r, _c: served,
+                    "stale_by": lambda _o, _n, _s: 3,
+                    "advise": notes.append,
+                },
+            )
+            return got, notes
+
+        got, notes = judged({box_c}, [box_c])
+        c.check("snapshot: a head containing the box's commit is admitted", got, [])
+        c.check(
+            "snapshot: a moved digest is one STALE-BY 3 note",
+            [n.split(" ", 2)[:2] for n in notes],
+            [[STALE_BY, "3"]],
+        )
+        got, notes = judged({box_c}, [box_c, late])
+        c.check("snapshot: a head missing one box commit fires once", len(got), 1)
+        c.truthy("snapshot: the refusal names the missing commit", late[:12] in "".join(got))
+        got, notes = judged(set(), [])
+        c.truthy("control: no trailer commit keeps the digest rule", got)
+        c.check("control: the digest rule prints no STALE-BY", notes, [])
 
     def argv_at_tree(self) -> None:
         """LP5's argv clause reads the registry of the row's own tree (`LT.sources_at`), so a later origin move does not void a past receipt. Planted in memory: sources whose well-known origin differs from the checkout's."""
