@@ -3,9 +3,9 @@
     MOBILE_TOOLCHAIN=1 ./run.sh setup
     PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain install|verify|env
 
-Installs, in this order and one download at a time, the Temurin JDK, Gradle, the Android command-line tools, and the sdkmanager packages the Capacitor shell builds and tests against (platform-tools, the platform, the build-tools, the emulator and one emulator system image). Every version and every sha256 comes from `.devcontainer/toolchain.env` (the pins `npm run pins -- bump toolchain:jdk|gradle|android-cmdline-tools|android-build-tools` move); nothing here names one. The emulator binary is the one component with no pin, because sdkmanager can only install its newest build.
+Installs, in this order and one download at a time, the Temurin JDK, Gradle, the Maestro CLI (the e2e flow driver), the Android command-line tools, and the sdkmanager packages the Capacitor shell builds and tests against (platform-tools, the platform, the build-tools, the emulator and one emulator system image). Every version and every sha256 comes from `.devcontainer/toolchain.env` (the pins `npm run pins -- bump toolchain:jdk|gradle|maestro|android-cmdline-tools|android-build-tools` move); nothing here names one. The emulator binary is the one component with no pin, because sdkmanager can only install its newest build.
 
-Everything lands under `.ci/cache/toolchain/mobile/` (in a lease that path is the main checkout's cache, so one install serves every tree), and no root and no system path is touched. `env` prints the exports (`eval "$(... env)"`) that put `java`, `gradle`, `sdkmanager`, `avdmanager` and `emulator` on PATH.
+Everything lands under `.ci/cache/toolchain/mobile/` (in a lease that path is the main checkout's cache, so one install serves every tree), and no root and no system path is touched. `env` prints the exports (`eval "$(... env)"`) that put `java`, `gradle`, `maestro`, `sdkmanager`, `avdmanager`, `adb` and `emulator` on PATH.
 
 The Android SDK licences are accepted by `sdkmanager --licenses` when this installs the packages: setting MOBILE_TOOLCHAIN=1 is the opt-in to that.
 """
@@ -35,6 +35,9 @@ JDK_URL = (
     "jdk-{version}/OpenJDK21U-jdk_{arch}_linux_hotspot_{file_version}.tar.gz"
 )
 GRADLE_URL = "https://services.gradle.org/distributions/gradle-{version}-bin.zip"
+MAESTRO_URL = (
+    "https://github.com/mobile-dev-inc/maestro/releases/download/cli-{version}/maestro.zip"
+)
 CMDLINE_TOOLS_URL = (
     "https://dl.google.com/android/repository/commandlinetools-linux-{version}_latest.zip"
 )
@@ -68,6 +71,14 @@ def gradle_home(root: pathlib.Path, pins: dict[str, str]) -> pathlib.Path:
     return home(root) / "gradle" / pins["GRADLE_VERSION"]
 
 
+def maestro_home(root: pathlib.Path, pins: dict[str, str]) -> pathlib.Path:
+    return home(root) / "maestro" / pins["MAESTRO_VERSION"]
+
+
+def maestro(root: pathlib.Path, pins: dict[str, str]) -> pathlib.Path:
+    return maestro_home(root, pins) / "bin" / "maestro"
+
+
 def sdkmanager(root: pathlib.Path) -> pathlib.Path:
     return sdk_root(root) / "cmdline-tools" / "latest" / "bin" / "sdkmanager"
 
@@ -88,6 +99,8 @@ def pins_of(root: pathlib.Path) -> dict[str, str]:
         "JDK_VERSION",
         "GRADLE_VERSION",
         "GRADLE_SHA256",
+        "MAESTRO_VERSION",
+        "MAESTRO_SHA256",
         "ANDROID_CMDLINE_TOOLS_VERSION",
         "ANDROID_CMDLINE_TOOLS_SHA256_LINUX",
         "ANDROID_BUILD_TOOLS_VERSION",
@@ -234,6 +247,24 @@ def install_gradle(root: pathlib.Path, pins: dict[str, str], say) -> None:
     shutil.rmtree(stage, ignore_errors=True)
 
 
+def install_maestro(root: pathlib.Path, pins: dict[str, str], say) -> None:
+    target = maestro_home(root, pins)
+    if maestro(root, pins).is_file():
+        say("Maestro %s already installed" % pins["MAESTRO_VERSION"])
+        return
+    stage = _stage(root, "maestro")
+    archive = stage / "maestro.zip"
+    say("Downloading Maestro %s" % pins["MAESTRO_VERSION"])
+    download(MAESTRO_URL.format(version=pins["MAESTRO_VERSION"]), pins["MAESTRO_SHA256"], archive)
+    out = stage / "out"
+    out.mkdir()
+    extract_zip(archive, out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(target, ignore_errors=True)
+    _single_dir(out).rename(target)
+    shutil.rmtree(stage, ignore_errors=True)
+
+
 def install_cmdline_tools(root: pathlib.Path, pins: dict[str, str], say) -> None:
     build = pins["ANDROID_CMDLINE_TOOLS_VERSION"]
     marker = sdk_root(root) / "cmdline-tools" / ".pinned-build"
@@ -270,6 +301,7 @@ def tool_env(
         [
             str(jdk_home(root, pins) / "bin"),
             str(gradle_home(root, pins) / "bin"),
+            str(maestro_home(root, pins) / "bin"),
             str(sdk / "cmdline-tools" / "latest" / "bin"),
             str(sdk / "platform-tools"),
             str(sdk / "emulator"),
@@ -345,7 +377,7 @@ def verify(root: pathlib.Path, say) -> None:
     _arch, _key, abi = host_arch()
     java = jdk_home(root, pins) / "bin" / "java"
     gradle = gradle_home(root, pins) / "bin" / "gradle"
-    for tool in (java, gradle, sdkmanager(root)):
+    for tool in (java, gradle, maestro(root, pins), sdkmanager(root)):
         if not tool.is_file():
             raise MobileToolchainError(
                 "%s is missing; run: MOBILE_TOOLCHAIN=1 ./run.sh setup" % tool
@@ -355,8 +387,13 @@ def verify(root: pathlib.Path, say) -> None:
     if missing:
         raise MobileToolchainError("sdkmanager --list_installed lacks %s" % ", ".join(missing))
     say(
-        "mobile toolchain at the pins: JDK %s, Gradle %s, %s"
-        % (pins["JDK_VERSION"], pins["GRADLE_VERSION"], ", ".join(packages(pins, abi)))
+        "mobile toolchain at the pins: JDK %s, Gradle %s, Maestro %s, %s"
+        % (
+            pins["JDK_VERSION"],
+            pins["GRADLE_VERSION"],
+            pins["MAESTRO_VERSION"],
+            ", ".join(packages(pins, abi)),
+        )
     )
 
 
@@ -365,6 +402,7 @@ def install(root: pathlib.Path, say) -> None:
     host_arch()
     install_jdk(root, pins, say)
     install_gradle(root, pins, say)
+    install_maestro(root, pins, say)
     install_cmdline_tools(root, pins, say)
     install_sdk_packages(root, pins, say)
     verify(root, say)

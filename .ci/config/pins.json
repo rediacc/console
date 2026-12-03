@@ -52,7 +52,8 @@
           "repo": ".",
           "files": [
             "package-lock.json",
-            "workers/*/package-lock.json"
+            "workers/*/package-lock.json",
+            "packages/mobile/package-lock.json"
           ]
         },
         {
@@ -4043,6 +4044,47 @@
           "env": "GRADLE_SHA256",
           "expect": 1,
           "asset": "https://services.gradle.org/distributions/gradle-{version}-bin.zip"
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:maestro",
+      "kind": "leaf",
+      "name": "Maestro CLI (mobile e2e)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "mobile-dev-inc/maestro",
+        "tagPrefix": "cli-"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "MAESTRO_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:any",
+          "env": "MAESTRO_SHA256",
+          "expect": 1,
+          "asset": "https://github.com/mobile-dev-inc/maestro/releases/download/cli-{version}/maestro.zip"
         }
       ],
       "derive": [],

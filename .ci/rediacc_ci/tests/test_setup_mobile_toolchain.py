@@ -153,3 +153,40 @@ def test_installed_packages_reads_both_sdkmanager_listings(
     manager.chmod(0o755)
     got = mobile_toolchain.installed_packages(tmp_path, _pins())
     assert got == ["build-tools;36.1.0", "emulator", "system-images;android-36;google_apis;x86_64"]
+
+
+def test_maestro_is_pinned_and_on_the_tool_path(tmp_path: pathlib.Path) -> None:
+    pins = _pins()
+    assert pins["MAESTRO_VERSION"][0].isdigit()
+    assert len(pins["MAESTRO_SHA256"]) == 64
+    want = mobile_toolchain.maestro_home(tmp_path, pins) / "bin"
+    path = mobile_toolchain.tool_env(tmp_path, pins, {"PATH": ""})["PATH"]
+    assert str(want) in path.split(":")
+
+
+def test_install_maestro_skips_a_present_install(tmp_path: pathlib.Path) -> None:
+    pins = _pins()
+    tool = mobile_toolchain.maestro(tmp_path, pins)
+    tool.parent.mkdir(parents=True)
+    tool.write_text("#!/bin/sh\n", encoding="utf-8")
+    said: list[str] = []
+    mobile_toolchain.install_maestro(tmp_path, pins, said.append)
+    assert said == ["Maestro %s already installed" % pins["MAESTRO_VERSION"]]
+
+
+def test_verify_refuses_without_maestro(tmp_path: pathlib.Path) -> None:
+    pins = _pins()
+    for tool in (
+        mobile_toolchain.jdk_home(tmp_path, pins) / "bin" / "java",
+        mobile_toolchain.gradle_home(tmp_path, pins) / "bin" / "gradle",
+        mobile_toolchain.sdkmanager(tmp_path),
+    ):
+        tool.parent.mkdir(parents=True, exist_ok=True)
+        tool.write_text("", encoding="utf-8")
+    (tmp_path / ".devcontainer").mkdir()
+    (tmp_path / ".devcontainer" / "toolchain.env").write_text(
+        (paths.repo_root() / ".devcontainer" / "toolchain.env").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    with pytest.raises(mobile_toolchain.MobileToolchainError, match="maestro"):
+        mobile_toolchain.verify(tmp_path, lambda _m: None)
