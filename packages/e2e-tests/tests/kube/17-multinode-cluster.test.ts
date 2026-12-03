@@ -249,7 +249,11 @@ test.describe
       let path = '';
       const seen = await poll(
         async () => {
-          const res = await sh(runner, 'pgrep -x pause | xargs -r -I{} cat /proc/{}/cgroup');
+          // A pause process that exits between pgrep and cat made xargs exit 123 and rejected a sample whose other paths were read (review 4ead0faa.3); the sample is judged by the paths it holds. No `$`: see sh.
+          const res = await sh(
+            runner,
+            'pgrep -x pause | xargs -r -I{} cat /proc/{}/cgroup 2>/dev/null; true'
+          );
           path = res.stdout.trim();
           return res.code === 0 && path.length > 0;
         },
@@ -352,13 +356,14 @@ test.describe
         `sudo renet datastore detach --name ${DATA_DS}:${FORK_TAG} --discard 2>/dev/null; true`
       );
       await w1.executeViaBridge(`sudo ip addr del ${W1_FORK_IP}/24 dev ${NIC} 2>/dev/null; true`);
-      // The agent's own datastore.
-      await w2.executeViaBridge(`sudo renet datastore detach --name ${AGENT_DS} 2>/dev/null; true`);
-      await w2.executeViaBridge(`sudo renet datastore delete --name ${AGENT_DS} 2>/dev/null; true`);
-      // Agent + parent control.
+      // The agent first, so its kubelet and CSI node plugin no longer hold the agent datastore when it is detached (review 4ead0faa.2).
       await w2.executeViaBridge(
         `sudo renet kube uninstall --mount-path ${CTRL_MOUNT} --network-id ${AGT_NET} 2>/dev/null; true`
       );
+      // The agent's own datastore.
+      await w2.executeViaBridge(`sudo renet datastore detach --name ${AGENT_DS} 2>/dev/null; true`);
+      await w2.executeViaBridge(`sudo renet datastore delete --name ${AGENT_DS} 2>/dev/null; true`);
+      // Parent control.
       await w1.executeViaBridge(
         `sudo renet kube uninstall --mount-path ${CTRL_MOUNT} --network-id ${SRV_NET} 2>/dev/null; true`
       );
@@ -582,7 +587,8 @@ test.describe
 
       // A repo folder on the agent datastore is the namespace the dynamic volume is born into.
       const repoPath = `${AGENT_MOUNT}/repos/${AGENT_REPO}`;
-      await w2.executeViaBridge(`sudo mkdir -p ${repoPath}/manifests`);
+      const mkdir = await w2.executeViaBridge(`sudo mkdir -p ${repoPath}/manifests`);
+      expect(mkdir.code, `agent repo folder: ${mkdir.stderr}`).toBe(0);
       await writeFileOn(w2, `${repoPath}/Rediaccfile`, REDIACCFILE);
       await writeFileOn(
         w2,
