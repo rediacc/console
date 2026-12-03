@@ -214,9 +214,8 @@ export function judgeDoc(input: {
       const was = byId.get(p.id) ?? byRef.get(p.ref);
       if (!was || was.hash === p.hash) continue;
       for (const s of cur.sections.filter((x) => x.proofIds.includes(p.id))) {
-        // The base counterpart is the same heading or any base section that bound this proof, so renaming the heading
-        // does not make the section look new (and so edited). Only the body is compared: a renamed heading is not a
-        // revision of the prose. A section with no counterpart at all is new prose, which is the EDIT path.
+        // The base counterpart is the same heading or any base section that bound this proof, so renaming the heading does not make the section look new (and so edited).
+        // Only the body is compared: a renamed heading is not a revision of the prose. A section with no counterpart at all is new prose, which is the EDIT path.
         const before = base.sections.filter(
           (x) => x.heading === s.heading || x.proofIds.includes(was.id)
         );
