@@ -1,0 +1,522 @@
+"""`./run.sh worktree proof`: the proof tree, a detached sibling of the main checkout frozen at one snapshot of the development line (agent/plans/PLAN-proof-tree.md D4, box PT7, ruling R5).
+
+The tree sits at `<dirname of the main checkout>/<basename>-proof`. It is no lease and no landing tree: it lives outside `.claude/worktrees`, never holds a branch, and every tree in it (the console and each submodule at its gitlink) is a locked linked tree whose lock reason is `proof`, which is how `is_proof_tree` knows it. The dependencies come from the lease seed (`scripts/ci-runner/lease-seed.ts`, quick-clone's `cp -al` hard-link seed), so its node_modules are its own and another session's `npm ci` in the main checkout cannot break a run here. Its `.ci/cache` is its own directory, so the gateway record and receipts a run writes there are the tree's own. The snapshot it holds is written to `<proof>/.ci/cache/proof-snapshot.json`.
+
+THE SYNC RULE (R5). A snapshot is the development tip or an ancestor of it at most `max_behind_bound()` commits back (`proof_tree.max_behind` in .ci/config/proof-tiers.json, else `DEFAULT_MAX_BEHIND`). The verb refuses a sha past the bound, and `assert_fresh` is the one check every proof step started in the tree calls before it proves anything, so a stale tree is re-synced, never proved.
+
+Only the last stdout line of `proof [--at <sha>]` is data: the tree's absolute path. Everything else goes to stderr.
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import time
+from typing import NamedTuple
+
+from rediacc_ci import log, paths
+from rediacc_ci.dev import landing
+from rediacc_ci.dev import worktree_lease as lease
+from rediacc_ci.dev import worktree_spike as spike
+from rediacc_ci.proof import surfaces
+
+SUFFIX = "-proof"
+REASON = "proof"
+SNAPSHOT_REL = pathlib.PurePath(".ci", "cache", "proof-snapshot.json")
+CACHE_REL = pathlib.PurePath(".ci", "cache")
+DEFAULT_MAX_BEHIND = 20
+MAP_PATH = paths.CI_DIR / "config" / "proof-tiers.json"
+MAP_KEY = ("proof_tree", "max_behind")
+IDLE_S = 24 * 3600
+# The `dist` directories the lease seed copies with `cp -a` (lease-seed.ts BUILT_PACKAGES). A second seed over an existing one would nest `dist/dist`, so a move removes them first; they are ignored build output the seed makes again.
+SEEDED_DIST = ("packages/shared/dist", "packages/provisioning/dist", "packages/json/dist")
+
+PROOF_HELP = """\
+Usage: ./run.sh worktree proof [--at <sha>]
+       ./run.sh worktree proof status
+
+Make, or move, the proof tree: a detached sibling of the main checkout named
+<checkout>-proof, at <sha> (default the development tip), each submodule at its
+gitlink, dependencies hard-link seeded so node_modules and .ci/cache are its own.
+The snapshot is written to <proof>/.ci/cache/proof-snapshot.json. The last stdout
+line is the tree's absolute path.
+
+<sha> must be the development tip or an ancestor at most proof_tree.max_behind
+commits back (.ci/config/proof-tiers.json, default 20). Refused: a run from a
+lease, a sha past that bound or off the development line, a proof tree holding a
+branch, a dirty proof tree, and one a process still runs in.
+
+status prints SNAPSHOT <sha> BEHIND <n> (<m> touching a proof surface).
+`./run.sh worktree gc` lists the proof tree after the leases; --write removes it
+once idle past 24 hours, clean and with no process running in it.
+"""
+
+
+class ProofRefusedError(RuntimeError):
+    """The proof tree was not made, moved or read, and the message says why."""
+
+
+class ProofStaleError(ProofRefusedError):
+    """A proof step refuses to run in the proof tree: its snapshot is missing, moved or past the bound."""
+
+
+class Drift(NamedTuple):
+    sha: str
+    tip: str
+    behind: int
+    touching: int
+
+
+def proof_path(main):
+    main = pathlib.Path(main)
+    return main.parent / (main.name + SUFFIX)
+
+
+def max_behind_bound(config=MAP_PATH):
+    """`proof_tree.max_behind` of the proof map when it is a non-negative integer, else `DEFAULT_MAX_BEHIND`."""
+    try:
+        raw = json.loads(pathlib.Path(config).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return DEFAULT_MAX_BEHIND
+    value = raw.get(MAP_KEY[0]) if isinstance(raw, dict) else None
+    value = value.get(MAP_KEY[1]) if isinstance(value, dict) else None
+    if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+        return value
+    return DEFAULT_MAX_BEHIND
+
+
+def _toplevel(root):
+    """The console tree `root` sits in: its own toplevel, or the superproject's when `root` is inside a submodule tree."""
+    top = spike.out(root, "rev-parse", "--show-toplevel")
+    if not top:
+        return None
+    above = spike.out(top, "rev-parse", "--show-superproject-working-tree")
+    return pathlib.Path(os.path.realpath(above or top))
+
+
+def _lock_reason(tree):
+    gitdir = spike.out(tree, "rev-parse", "--absolute-git-dir")
+    if not gitdir:
+        return None
+    try:
+        return pathlib.Path(gitdir, "locked").read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+
+
+def is_proof_tree(root):
+    """True when `root` sits in a linked tree locked with the reason `proof`."""
+    if not os.path.isdir(str(root)):
+        return False
+    top = _toplevel(root)
+    return top is not None and _lock_reason(top) == REASON
+
+
+def main_of(root):
+    """The main checkout `root` belongs to: through the common git dir from the proof tree, else `worktree_lease._main_checkout` (which maps the landing tree and refuses a lease)."""
+    policy = spike.load_commit_policy()
+    if policy.lease_root(str(root)):
+        message = (
+            "%s is a lease tree: a lease never makes or moves the proof tree; run this in the main checkout"
+            % root
+        )
+        raise ProofRefusedError(message)
+    if is_proof_tree(root):
+        common = pathlib.Path(policy.common_dir(str(_toplevel(root))))
+        if common.name == ".git":
+            return common.parent
+    try:
+        return lease._main_checkout(root)
+    except lease.LeaseRefusedError as exc:
+        raise ProofRefusedError(str(exc)) from exc
+
+
+def _resolve(main, rev):
+    return spike.out(main, "rev-parse", "--verify", "-q", "%s^{commit}" % rev)
+
+
+def _is_ancestor(main, older, newer):
+    return spike.git(main, "merge-base", "--is-ancestor", older, newer).returncode == 0
+
+
+def _commits(main, sha, tip):
+    listed = spike.out(main, "rev-list", "%s..%s" % (sha, tip))
+    return [line for line in listed.splitlines() if line]
+
+
+def touches_surface(main, sha):
+    """Does commit `sha` change a path on a proof surface (.ci/config/proof-tiers.json, read through `rediacc_ci.proof.surfaces`)? An unknown range counts as touching."""
+    changed = surfaces.changed_paths(pathlib.Path(main), "%s^" % sha, "push", sha)
+    return bool(changed.surfaces or changed.sides or changed.unknown)
+
+
+def drift(main, sha, tip, touches=None):
+    """How far `sha` sits behind `tip`: commits between them, and how many of those touch a proof surface (`touches(main, commit)`, default `touches_surface`)."""
+    between = _commits(main, sha, tip)
+    judge = touches or touches_surface
+    return Drift(sha, tip, len(between), sum(1 for c in between if judge(main, c)))
+
+
+def describe(d):
+    return "SNAPSHOT %s BEHIND %d (%d touching a proof surface)" % (d.sha, d.behind, d.touching)
+
+
+def read_snapshot(tree):
+    try:
+        data = json.loads((pathlib.Path(tree) / SNAPSHOT_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) and isinstance(data.get("sha"), str) else None
+
+
+def _write_snapshot(tree, main, sha, tip, behind):
+    target = pathlib.Path(tree) / SNAPSHOT_REL
+    target.parent.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    body = {"sha": sha, "tip": tip, "behind": behind, "made_at": stamp, "main": str(main)}
+    tmp = target.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, target)
+
+
+def _ancestors():
+    """This process and its ancestors: a run typed inside the proof tree is not a run living in it."""
+    found, pid = set(), os.getpid()
+    while pid > 1 and pid not in found:
+        found.add(pid)
+        try:
+            stat = pathlib.Path("/proc/%d/stat" % pid).read_text()
+            pid = int(stat.rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    return found
+
+
+def live_processes():
+    """`(pid, cwd)` of every process this user can read, this process and its ancestors left out."""
+    mine = _ancestors()
+    rows = []
+    try:
+        entries = os.listdir("/proc")
+    except OSError:
+        return rows
+    for entry in entries:
+        if not entry.isdigit() or int(entry) in mine:
+            continue
+        try:
+            rows.append((int(entry), os.readlink("/proc/%s/cwd" % entry)))
+        except OSError:
+            continue
+    return rows
+
+
+def runs_in(path, procs):
+    """The `(pid, cwd)` rows of `procs()` whose cwd is `path` or below it."""
+    real = os.path.realpath(path)
+    return [(pid, cwd) for pid, cwd in procs() if cwd == real or cwd.startswith(real + os.sep)]
+
+
+def _pids(rows):
+    return ", ".join("pid %d (%s)" % (pid, cwd) for pid, cwd in rows)
+
+
+def _held_branch(tree):
+    return spike.out(tree, "symbolic-ref", "-q", "--short", "HEAD")
+
+
+def _refuse_branch(path, error=ProofRefusedError):
+    held = _held_branch(path)
+    if held:
+        message = (
+            "the proof tree %s holds branch %s, and it is detached only: "
+            "git -C %s switch --detach, then rerun" % (path, held, path)
+        )
+        raise error(message)
+
+
+def _bound_check(main, sha, tip, bound):
+    if not _is_ancestor(main, sha, tip):
+        message = "%s is not an ancestor of the development tip %s, so it is no snapshot of it" % (
+            sha,
+            tip,
+        )
+        raise ProofRefusedError(message)
+    behind = len(_commits(main, sha, tip))
+    if behind > bound:
+        message = (
+            "SNAPSHOT %s BEHIND %d commits of the development tip %s, past the bound %d "
+            "(proof_tree.max_behind): sync to the tip with ./run.sh worktree proof"
+            % (sha, behind, tip, bound)
+        )
+        raise ProofRefusedError(message)
+    return behind
+
+
+def _guard_path(main, path):
+    """True when the proof tree exists and is this repository's; a foreign directory refuses."""
+    if not os.path.lexists(path):
+        return False
+    if os.path.realpath(path) not in landing.listed(main):
+        message = "%s exists and is not a worktree of this repository" % path
+        raise ProofRefusedError(message)
+    return True
+
+
+def _subs_absent(main, held):
+    absent = sorted(sub for sub, _ in held if lease._store_of(main, sub) is None)
+    if absent:
+        message = "no module store for %s: git submodule update --init -- %s" % (
+            ", ".join(absent),
+            " ".join(absent),
+        )
+        raise ProofRefusedError(message)
+
+
+ERRORS = (OSError, RuntimeError, ValueError, subprocess.SubprocessError, spike.InterruptedRunError)
+
+
+def _create(main, path, sha, seed):
+    held = lease.gitlinks_at(main, sha)
+    _subs_absent(main, held)
+    repo = spike.Repo(main, [sub for sub, _ in held])
+    try:
+        landing.add_detached(main / ".git", path, sha, REASON)
+        for sub, sub_sha in held:
+            landing.add_detached(repo.store(sub), path / sub, sub_sha, REASON)
+        (path / CACHE_REL).mkdir(parents=True, exist_ok=True)
+        seed(path, main, sha)
+    except ERRORS as exc:
+        landing.rollback(main, repo, path)
+        message = "proof tree not made: %s" % exc
+        raise ProofRefusedError(message) from exc
+
+
+def _move(main, path, sha, seed, procs):
+    _refuse_branch(path)
+    if landing.dirty(path):
+        message = "the proof tree %s is dirty: commit or discard its changes first" % path
+        raise ProofRefusedError(message)
+    running = runs_in(path, procs)
+    if running:
+        message = (
+            "a process runs in the proof tree %s (%s): let it finish, or stop a dev gateway "
+            "left there with ./run.sh account stop from the tree" % (path, _pids(running))
+        )
+        raise ProofRefusedError(message)
+    held = lease.gitlinks_at(main, sha)
+    _subs_absent(main, held)
+    repo = spike.Repo(main, [sub for sub, _ in held])
+    # No snapshot while the tree is between two shas: a move that fails here leaves a tree `assert_fresh` refuses.
+    (path / SNAPSHOT_REL).unlink(missing_ok=True)
+    try:
+        spike.must(path, "switch", "--quiet", "--detach", sha)
+        for sub, sub_sha in held:
+            tree = path / sub
+            if (tree / ".git").exists():
+                spike.must(tree, "switch", "--quiet", "--detach", sub_sha)
+            else:
+                landing.add_detached(repo.store(sub), tree, sub_sha, REASON)
+        for rel in SEEDED_DIST:
+            shutil.rmtree(path / rel, ignore_errors=True)
+        (path / CACHE_REL).mkdir(parents=True, exist_ok=True)
+        seed(path, main, sha)
+    except ERRORS as exc:
+        message = "proof tree not moved to %s (it has no snapshot now): %s" % (sha, exc)
+        raise ProofRefusedError(message) from exc
+
+
+_default_seed = lease._run_seed
+
+
+def make_proof(root, at=None, *, seed=None, tip_of=None, max_behind=None, path=None, procs=None):
+    """Make or move the proof tree to `at` (default the development tip) and return its absolute path. Raises `ProofRefusedError`."""
+    main = main_of(root)
+    tip = (tip_of or lease.live_tip)(main)
+    sha = _resolve(main, at) if at else tip
+    if not sha:
+        message = "no commit %s in %s" % (at, main)
+        raise ProofRefusedError(message)
+    bound = max_behind_bound() if max_behind is None else max_behind
+    behind = _bound_check(main, sha, tip, bound)
+    path = pathlib.Path(path) if path else proof_path(main)
+    seed = seed or _default_seed
+    if _guard_path(main, path):
+        _move(main, path, sha, seed, procs or live_processes)
+    else:
+        _create(main, path, sha, seed)
+    _write_snapshot(path, main, sha, tip, behind)
+    log.info("proof tree %s at %s, %d behind the development tip %s" % (path, sha, behind, tip))
+    return str(path)
+
+
+def _proof_tree_of(root, path=None):
+    """`(main, proof tree)` for a `root` in either, or a refusal when no proof tree exists."""
+    if is_proof_tree(root):
+        top = _toplevel(root)
+        return main_of(root), top
+    main = main_of(root)
+    tree = pathlib.Path(path) if path else proof_path(main)
+    if not (os.path.isdir(tree) and is_proof_tree(tree)):
+        message = "no proof tree at %s: ./run.sh worktree proof makes it" % tree
+        raise ProofRefusedError(message)
+    return main, tree
+
+
+def assert_fresh(proof_root, *, max_behind=None, tip_of=None, touches=None):
+    """The one freshness check of a proof step started in the proof tree (vm:check, a deploy, a live-proof record): returns the `Drift` of the snapshot, or raises `ProofStaleError` when `proof_root` is no proof tree, holds a branch, has no snapshot, sits off its snapshot, or the snapshot is off the development line or more than the bound behind its tip."""
+    if not is_proof_tree(proof_root):
+        message = "%s is no proof tree (no linked tree locked `%s`)" % (proof_root, REASON)
+        raise ProofStaleError(message)
+    tree = _toplevel(proof_root)
+    _refuse_branch(tree, ProofStaleError)
+    snap = read_snapshot(tree)
+    if snap is None:
+        message = "the proof tree %s has no snapshot (%s): ./run.sh worktree proof re-syncs it" % (
+            tree,
+            SNAPSHOT_REL,
+        )
+        raise ProofStaleError(message)
+    here = spike.out(tree, "rev-parse", "HEAD")
+    if here != snap["sha"]:
+        message = (
+            "the proof tree %s sits at %s, not its snapshot %s: ./run.sh worktree proof re-syncs it"
+            % (tree, here, snap["sha"])
+        )
+        raise ProofStaleError(message)
+    try:
+        main = main_of(tree)
+    except ProofRefusedError as exc:
+        raise ProofStaleError(str(exc)) from exc
+    tip = (tip_of or lease.live_tip)(main)
+    if not _is_ancestor(main, here, tip):
+        message = (
+            "SNAPSHOT %s is not an ancestor of the development tip %s: ./run.sh worktree proof re-syncs it"
+            % (
+                here,
+                tip,
+            )
+        )
+        raise ProofStaleError(message)
+    found = drift(main, here, tip, touches)
+    bound = max_behind_bound() if max_behind is None else max_behind
+    if found.behind > bound:
+        message = (
+            "%s, past the bound %d (proof_tree.max_behind): ./run.sh worktree proof re-syncs it to the tip %s"
+            % (
+                describe(found),
+                bound,
+                tip,
+            )
+        )
+        raise ProofStaleError(message)
+    return found
+
+
+def status_line(root, *, tip_of=None, touches=None, path=None):
+    main, tree = _proof_tree_of(root, path)
+    snap = read_snapshot(tree)
+    sha = snap["sha"] if snap else spike.out(tree, "rev-parse", "HEAD")
+    tip = (tip_of or lease.live_tip)(main)
+    return describe(drift(main, sha, tip, touches))
+
+
+# --------------------------------------------------------------------------- gc
+
+
+def _last_activity(tree):
+    """The newest mtime of the tree's `.ci/cache` and its entries (the snapshot, receipts, the gateway record a run writes)."""
+    cache = pathlib.Path(tree) / CACHE_REL
+    stamps = []
+    for entry in (cache, *(cache.iterdir() if cache.is_dir() else ())):
+        try:
+            stamps.append(entry.lstat().st_mtime)
+        except OSError:
+            continue
+    return max(stamps, default=0.0)
+
+
+def _keep_reasons(tree, procs, now):
+    why = []
+    held = _held_branch(tree)
+    if held:
+        why.append("holds branch %s" % held)
+    if landing.dirty(tree):
+        why.append("dirty")
+    running = runs_in(tree, procs)
+    if running:
+        why.append("a run lives in it: %s" % _pids(running))
+    idle = now - _last_activity(tree)
+    if idle < IDLE_S:
+        why.append("idle %.1f h, under 24 h" % (idle / 3600))
+    return why
+
+
+def run_gc(root, *, write=False, procs=None, now=None, path=None):
+    """`(rc, lines)`: one row for the proof tree, `DELETE` when it is idle past 24 hours, clean, detached and no process runs in it, else `KEEP` with the reasons; `write` removes a DELETE row's tree. No proof tree prints nothing."""
+    main = main_of(root)
+    tree = pathlib.Path(path) if path else proof_path(main)
+    if not (os.path.isdir(tree) and is_proof_tree(tree)):
+        return 0, []
+    why = _keep_reasons(tree, procs or live_processes, time.time() if now is None else now)
+    if why:
+        return 0, ["  %-6s  proof %s: %s" % ("KEEP", tree, "; ".join(why))]
+    line = "  %-6s  proof %s: idle past 24 h, clean, no run" % ("DELETE", tree)
+    if not write:
+        return 0, [line]
+    held = lease.gitlinks_at(tree, "HEAD")
+    landing.rollback(main, spike.Repo(main, [sub for sub, _ in held]), tree)
+    if tree.exists() or os.path.realpath(tree) in landing.listed(main):
+        return 1, [line, "  FAILED  proof %s was not removed" % tree]
+    return 0, [line + "; removed"]
+
+
+def cmd_gc(args):
+    """`worktree gc`: the lease sweep, then the proof tree's row on a sweep that names no `--id`."""
+    code = lease.cmd_gc(args)
+    if "--id" in args:
+        return code
+    try:
+        proof_code, lines = run_gc(paths.repo_root(), write="--write" in args, procs=live_processes)
+    except ProofRefusedError as exc:
+        log.error("proof tree: %s" % exc)
+        return 1
+    sys.stdout.write("".join(line + "\n" for line in lines))
+    sys.stdout.flush()
+    return max(code, proof_code)
+
+
+# --------------------------------------------------------------------------- the verb
+
+
+def cmd_proof(args):
+    if args == ["status"]:
+        try:
+            line = status_line(paths.repo_root())
+        except ProofRefusedError as exc:
+            log.error("refused: %s" % exc)
+            return 1
+        sys.stdout.write(line + "\n")
+        sys.stdout.flush()
+        return 0
+    at = None
+    rest = list(args)
+    while rest:
+        arg = rest.pop(0)
+        if arg == "--at" and rest and at is None:
+            at = rest.pop(0)
+        else:
+            log.error("Unknown or incomplete option: %s" % arg)
+            return 1
+    try:
+        path = make_proof(paths.repo_root(), at, seed=_default_seed, procs=live_processes)
+    except ERRORS as exc:
+        log.error("refused: %s" % exc)
+        return 1
+    sys.stdout.write(path + "\n")
+    sys.stdout.flush()
+    return 0

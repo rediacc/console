@@ -1,0 +1,493 @@
+"""`./run.sh worktree proof` in throwaway repositories (agent/plans/PLAN-proof-tree.md PT7, D4 and ruling R5).
+
+Each test builds a console on a development branch with one submodule, under a temporary directory, so the sibling proof path `<checkout>-proof` lands inside it. The dependency seed is injected except in the isolation case, which runs the real lease seed (the hard-link seed of quick-clone.ts) beside a control seed that shares node_modules. Nothing touches a real checkout.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import time
+
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.dev import landing, worktree, worktree_proof
+from rediacc_ci.dev import worktree_lease as lease
+from rediacc_ci.dev import worktree_spike as spike
+
+SUB = "private/sub"
+DEV = "0101-1"
+DAY = 24 * 3600
+
+
+def git(cwd, *args):
+    return spike.must(cwd, "-c", "protocol.file.allow=always", *args)
+
+
+def commit(root, name, text="x\n", message=None):
+    (root / name).write_text(text, encoding="utf-8")
+    git(root, "add", name)
+    git(root, "commit", "-q", "-m", message or ("add %s" % name))
+    return git(root, "rev-parse", "HEAD")
+
+
+class Seeded:
+    def __init__(self):
+        self.calls = []
+
+    def __call__(self, path, root, tip):
+        self.calls.append((pathlib.Path(path), pathlib.Path(root), tip))
+
+
+@pytest.fixture
+def repo(tmp_path):
+    sub_origin = tmp_path / "sub-origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(sub_origin)], check=True)
+    seed = tmp_path / "seed-sub"
+    seed.mkdir()
+    git(seed, "init", "-q", "-b", "main")
+    commit(seed, "f.txt", "sub\n")
+    git(seed, "push", "-q", str(sub_origin), "main")
+
+    root = tmp_path / "work" / "console"
+    root.mkdir(parents=True)
+    git(root, "init", "-q", "-b", "main")
+    (root / ".gitignore").write_text("node_modules/\n.ci/cache/\n", encoding="utf-8")
+    git(root, "add", ".gitignore")
+    commit(root, "a.txt")
+    git(root, "submodule", "add", "-q", str(sub_origin), SUB)
+    git(root, "commit", "-q", "-m", "add submodule")
+    git(root, "switch", "-q", "-c", DEV)
+    commit(root, "b.txt")
+    # The main checkout's own gateway record and cache: the proof tree must not share them.
+    cache = root / ".ci" / "cache"
+    cache.mkdir(parents=True)
+    (cache / "gateway.json").write_text('{"port": 1}\n', encoding="utf-8")
+    return root
+
+
+def make(root, **kw):
+    kw.setdefault("seed", Seeded())
+    kw.setdefault("procs", list)
+    return pathlib.Path(worktree_proof.make_proof(root, **kw))
+
+
+def head(tree):
+    return spike.out(tree, "rev-parse", "HEAD")
+
+
+# --------------------------------------------------------------------------- create
+
+
+def test_created_detached_at_the_named_sha_beside_the_main_checkout(repo):
+    first = head(repo)
+    tip = commit(repo, "c.txt")
+    seed = Seeded()
+    path = make(repo, at=first, seed=seed)
+    assert path == repo.parent / "console-proof"
+    assert spike.out(path, "symbolic-ref", "-q", "--short", "HEAD") == ""
+    assert head(path) == first
+    gitlink = spike.out(repo, "rev-parse", "%s:%s" % (first, SUB))
+    assert head(path / SUB) == gitlink
+    assert spike.out(path / SUB, "symbolic-ref", "-q", "--short", "HEAD") == ""
+    assert seed.calls == [(path, repo, first)]
+    snap = json.loads((path / ".ci" / "cache" / "proof-snapshot.json").read_text())
+    assert snap["sha"] == first
+    assert snap["tip"] == tip
+    assert snap["behind"] == 1
+    assert worktree_proof.is_proof_tree(path)
+    assert not worktree_proof.is_proof_tree(repo)
+
+
+def test_own_ci_cache_and_gateway_record(repo):
+    path = make(repo)
+    cache = path / ".ci" / "cache"
+    assert cache.is_dir()
+    assert not cache.is_symlink()
+    assert os.path.realpath(cache) != os.path.realpath(repo / ".ci" / "cache")
+    assert not (cache / "gateway.json").exists()
+    assert (repo / ".ci" / "cache" / "gateway.json").is_file()
+
+
+def test_default_at_is_the_development_tip(repo):
+    tip = commit(repo, "c.txt")
+    path = make(repo)
+    assert head(path) == tip
+    snap = worktree_proof.read_snapshot(path)
+    assert snap["behind"] == 0
+
+
+def test_a_lock_reason_marks_the_tree(repo):
+    path = make(repo)
+    rows = spike.must(repo, "worktree", "list", "--porcelain")
+    assert "locked proof" in rows
+    assert os.path.realpath(path) in landing.listed(repo)
+
+
+def test_the_path_is_overridable(repo, tmp_path):
+    other = tmp_path / "elsewhere" / "p"
+    other.parent.mkdir()
+    path = make(repo, path=other)
+    assert path == other
+    assert not (repo.parent / "console-proof").exists()
+
+
+# --------------------------------------------------------------------------- move
+
+
+def test_a_second_call_moves_the_tree_to_a_new_sha(repo):
+    path = make(repo)
+    seed = Seeded()
+    # The submodule moves too: a new gitlink at the new tip.
+    sub = repo / SUB
+    newsub = commit(sub, "g.txt")
+    git(repo, "add", SUB)
+    git(repo, "commit", "-q", "-m", "bump sub")
+    tip = git(repo, "rev-parse", "HEAD")
+    again = make(repo, seed=seed)
+    assert again == path
+    assert head(path) == tip
+    assert head(path / SUB) == newsub
+    assert spike.out(path, "symbolic-ref", "-q", "--short", "HEAD") == ""
+    assert worktree_proof.read_snapshot(path)["sha"] == tip
+    assert seed.calls == [(path, repo, tip)]
+
+
+def test_a_move_refuses_a_dirty_tree(repo):
+    path = make(repo)
+    (path / "a.txt").write_text("edited\n", encoding="utf-8")
+    commit(repo, "c.txt")
+    with pytest.raises(worktree_proof.ProofRefusedError, match="dirty"):
+        make(repo)
+
+
+def test_a_move_refuses_while_a_run_lives_in_it(repo):
+    path = make(repo)
+    commit(repo, "c.txt")
+    with pytest.raises(worktree_proof.ProofRefusedError, match="pid 4242"):
+        make(repo, procs=lambda: [(4242, str(path / SUB))])
+
+
+def test_a_foreign_directory_at_the_path_refuses(repo):
+    (repo.parent / "console-proof").mkdir()
+    with pytest.raises(worktree_proof.ProofRefusedError, match="not a worktree"):
+        make(repo)
+
+
+# --------------------------------------------------------------------------- refusals
+
+
+def test_a_branch_checkout_in_it_refuses(repo):
+    path = make(repo)
+    git(path, "switch", "-q", "-c", "0101-9")
+    with pytest.raises(worktree_proof.ProofRefusedError, match="holds branch 0101-9"):
+        make(repo)
+    with pytest.raises(worktree_proof.ProofStaleError, match="holds branch 0101-9"):
+        worktree_proof.assert_fresh(path, tip_of=lambda _r: head(repo))
+
+
+def test_a_run_inside_a_lease_refuses(repo):
+    held = repo / spike.HOLDER / "w-1"
+    held.parent.mkdir(parents=True)
+    git(repo, "worktree", "add", "-q", "--detach", str(held), "HEAD")
+    with pytest.raises(worktree_proof.ProofRefusedError, match="lease"):
+        make(held)
+    assert not (repo.parent / "console-proof").exists()
+
+
+def test_a_run_from_the_proof_tree_answers_its_main_checkout(repo):
+    path = make(repo)
+    tip = commit(repo, "c.txt")
+    assert make(path) == path
+    assert head(path) == tip
+
+
+def test_a_sha_past_the_bound_refuses_naming_the_drift(repo):
+    old = head(repo)
+    for name in ("c.txt", "d.txt", "e.txt"):
+        commit(repo, name)
+    with pytest.raises(worktree_proof.ProofRefusedError, match=r"BEHIND 3 .*bound 2"):
+        make(repo, at=old, max_behind=2)
+    assert not (repo.parent / "console-proof").exists()
+
+
+def test_control_with_the_bound_off_the_same_sha_is_made(repo):
+    # The control of the refusal above: the same drift with no effective bound is made, so the refusal is the bound's doing.
+    old = head(repo)
+    for name in ("c.txt", "d.txt", "e.txt"):
+        commit(repo, name)
+    path = make(repo, at=old, max_behind=10**6)
+    assert head(path) == old
+
+
+def test_a_sha_off_the_development_line_refuses(repo):
+    git(repo, "switch", "-q", "-c", "side", "main")
+    side = commit(repo, "s.txt")
+    git(repo, "switch", "-q", DEV)
+    with pytest.raises(worktree_proof.ProofRefusedError, match="not an ancestor"):
+        make(repo, at=side)
+
+
+def test_an_unknown_sha_refuses(repo):
+    with pytest.raises(worktree_proof.ProofRefusedError, match="no commit"):
+        make(repo, at="deadbeef" * 5)
+
+
+def test_a_failed_seed_rolls_the_tree_back(repo):
+    def broken(_path, _root, _tip):
+        raise RuntimeError("seed broke")
+
+    with pytest.raises(worktree_proof.ProofRefusedError, match="seed broke"):
+        make(repo, seed=broken)
+    assert not (repo.parent / "console-proof").exists()
+    assert "console-proof" not in spike.must(repo, "worktree", "list", "--porcelain")
+
+
+# --------------------------------------------------------------------------- the bound's config
+
+
+def test_the_bound_is_read_from_the_map(tmp_path):
+    cfg = tmp_path / "proof-tiers.json"
+    cfg.write_text(json.dumps({"proof_tree": {"max_behind": 5}}))
+    assert worktree_proof.max_behind_bound(cfg) == 5
+    cfg.write_text(json.dumps({"schema": 1}))
+    assert worktree_proof.max_behind_bound(cfg) == worktree_proof.DEFAULT_MAX_BEHIND == 20
+    cfg.write_text(json.dumps({"proof_tree": {"max_behind": "x"}}))
+    assert worktree_proof.max_behind_bound(cfg) == 20
+    assert worktree_proof.max_behind_bound(tmp_path / "absent.json") == 20
+
+
+# --------------------------------------------------------------------------- status and assert_fresh
+
+
+def touches_by_message(root, sha):
+    return "surface" in spike.out(root, "log", "-1", "--format=%s", sha)
+
+
+def test_status_prints_the_snapshot_and_its_drift(repo):
+    path = make(repo)
+    snap = head(path)
+    commit(repo, "c.txt", message="surface change")
+    commit(repo, "d.txt", message="docs")
+    line = worktree_proof.status_line(repo, touches=touches_by_message)
+    assert line == "SNAPSHOT %s BEHIND 2 (1 touching a proof surface)" % snap
+    assert worktree_proof.status_line(path, touches=touches_by_message) == line
+
+
+def test_status_with_no_tree(repo):
+    with pytest.raises(worktree_proof.ProofRefusedError, match="no proof tree"):
+        worktree_proof.status_line(repo)
+
+
+def test_assert_fresh_passes_within_the_bound(repo):
+    path = make(repo)
+    commit(repo, "c.txt")
+    drift = worktree_proof.assert_fresh(path, max_behind=2, touches=lambda _r, _s: True)
+    assert drift.behind == 1
+    assert drift.touching == 1
+    assert drift.sha == head(path)
+
+
+def test_assert_fresh_refuses_past_the_bound(repo):
+    path = make(repo)
+    for name in ("c.txt", "d.txt", "e.txt"):
+        commit(repo, name)
+    with pytest.raises(worktree_proof.ProofStaleError, match=r"BEHIND 3 .*bound 2.*worktree proof"):
+        worktree_proof.assert_fresh(path, max_behind=2)
+
+
+def test_control_assert_fresh_with_the_bound_off_passes(repo):
+    path = make(repo)
+    for name in ("c.txt", "d.txt", "e.txt"):
+        commit(repo, name)
+    assert worktree_proof.assert_fresh(path, max_behind=10**6).behind == 3
+
+
+def test_assert_fresh_refuses_a_head_moved_off_the_snapshot(repo):
+    path = make(repo)
+    git(path, "switch", "-q", "--detach", "HEAD~1")
+    with pytest.raises(worktree_proof.ProofStaleError, match="not its snapshot"):
+        worktree_proof.assert_fresh(path)
+
+
+def test_assert_fresh_refuses_a_tree_that_is_no_proof_tree(repo):
+    with pytest.raises(worktree_proof.ProofStaleError, match="no proof tree"):
+        worktree_proof.assert_fresh(repo)
+
+
+def test_assert_fresh_refuses_a_missing_snapshot(repo):
+    path = make(repo)
+    (path / worktree_proof.SNAPSHOT_REL).unlink()
+    with pytest.raises(worktree_proof.ProofStaleError, match="no snapshot"):
+        worktree_proof.assert_fresh(path)
+
+
+def test_the_bound_defaults_to_the_map(repo, monkeypatch):
+    path = make(repo)
+    commit(repo, "c.txt")
+    monkeypatch.setattr(worktree_proof, "max_behind_bound", lambda *_a: 0)
+    with pytest.raises(worktree_proof.ProofStaleError, match="bound 0"):
+        worktree_proof.assert_fresh(path)
+
+
+# --------------------------------------------------------------------------- gc
+
+
+def age(path, seconds):
+    then = time.time() - seconds
+    for entry in (path / ".ci" / "cache").iterdir():
+        os.utime(entry, (then, then), follow_symlinks=False)
+    os.utime(path / ".ci" / "cache", (then, then))
+
+
+def test_gc_lists_an_idle_proof_tree_past_24_hours(repo):
+    path = make(repo)
+    age(path, DAY + 60)
+    rc, lines = worktree_proof.run_gc(repo, procs=list)
+    assert rc == 0
+    assert any(line.split()[:2] == ["DELETE", "proof"] for line in lines), lines
+    assert path.is_dir()
+
+
+def test_gc_keeps_one_with_a_live_run(repo):
+    path = make(repo)
+    age(path, DAY + 60)
+    rc, lines = worktree_proof.run_gc(
+        repo, write=True, procs=lambda: [(777, str(path / "private"))]
+    )
+    assert rc == 0
+    assert any("KEEP" in line and "pid 777" in line for line in lines), lines
+    assert path.is_dir()
+
+
+def test_gc_keeps_a_recent_tree(repo):
+    path = make(repo)
+    _rc, lines = worktree_proof.run_gc(repo, write=True, procs=list)
+    assert any("KEEP" in line and "idle" in line for line in lines), lines
+    assert path.is_dir()
+
+
+def test_gc_keeps_a_dirty_tree(repo):
+    path = make(repo)
+    (path / "loose.txt").write_text("x\n", encoding="utf-8")
+    age(path, DAY + 60)
+    _rc, lines = worktree_proof.run_gc(repo, write=True, procs=list)
+    assert any("KEEP" in line and "dirty" in line for line in lines), lines
+    assert path.is_dir()
+
+
+def test_gc_write_removes_an_idle_tree(repo):
+    path = make(repo)
+    age(path, DAY + 60)
+    rc, lines = worktree_proof.run_gc(repo, write=True, procs=list)
+    assert rc == 0, lines
+    assert not path.exists()
+    assert "console-proof" not in spike.must(repo, "worktree", "list", "--porcelain")
+
+
+def test_gc_with_no_proof_tree_prints_nothing(repo):
+    assert worktree_proof.run_gc(repo, procs=list) == (0, [])
+
+
+def test_worktree_gc_appends_the_proof_rows(repo, monkeypatch, capsys):
+    path = make(repo)
+    age(path, DAY + 60)
+    monkeypatch.setattr(paths, "repo_root", lambda: str(repo))
+    monkeypatch.setattr(worktree_proof, "live_processes", list)
+    monkeypatch.setattr(lease, "cmd_gc", lambda _args: 0)
+    assert worktree.main(["gc"]) == 0
+    assert "DELETE  proof" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------- the CLI
+
+
+def test_registered_with_help(capsys):
+    assert worktree.COMMANDS["proof"] is worktree_proof.cmd_proof
+    assert worktree.main(["proof", "--help"]) == 0
+    assert "worktree proof" in capsys.readouterr().out
+
+
+def test_cli_prints_the_path_last_and_status(repo, monkeypatch, capsys):
+    monkeypatch.setattr(paths, "repo_root", lambda: str(repo))
+    monkeypatch.setattr(worktree_proof, "_default_seed", Seeded())
+    monkeypatch.setattr(worktree_proof, "live_processes", list)
+    assert worktree.main(["proof", "--at", head(repo)]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[-1] == str(repo.parent / "console-proof")
+    assert worktree.main(["proof", "status"]) == 0
+    assert capsys.readouterr().out.startswith("SNAPSHOT %s BEHIND 0 (" % head(repo))
+
+
+def test_cli_refuses_an_unknown_option():
+    assert worktree_proof.cmd_proof(["--bogus"]) == 1
+
+
+# --------------------------------------------------------------------------- isolation: the hard-link seed
+
+
+LOCK = {
+    "name": "fx",
+    "lockfileVersion": 3,
+    "requires": True,
+    "packages": {"": {"name": "fx"}, "node_modules/leftpad": {"version": "1.0.0"}},
+}
+
+
+def install(root, text):
+    pkg = root / "node_modules" / "leftpad"
+    pkg.mkdir(parents=True)
+    (pkg / "package.json").write_text(json.dumps({"name": "leftpad", "version": "1.0.0"}))
+    (pkg / "index.js").write_text(text)
+    hidden = {k: v for k, v in LOCK.items() if k != "packages"}
+    hidden["packages"] = {"node_modules/leftpad": {"version": "1.0.0"}}
+    (root / "node_modules" / ".package-lock.json").write_text(json.dumps(hidden))
+
+
+def isolated(main, proof):
+    """True when another session's `npm ci` in the main checkout (node_modules removed and rebuilt) leaves the proof tree's install as it was."""
+    seen = (proof / "node_modules" / "leftpad" / "index.js").read_text()
+    shutil.rmtree(main / "node_modules")
+    install(main, "rebuilt by npm ci\n")
+    try:
+        return (proof / "node_modules" / "leftpad" / "index.js").read_text() == seen
+    except OSError:
+        return False
+
+
+def symlinked_seed(path, root, _tip):
+    os.symlink(pathlib.Path(root) / "node_modules", pathlib.Path(path) / "node_modules")
+
+
+@pytest.fixture
+def npm_repo(repo):
+    (repo / "package.json").write_text(json.dumps({"name": "fx", "version": "0.0.0"}))
+    (repo / "package-lock.json").write_text(json.dumps(LOCK))
+    git(repo, "add", "package.json", "package-lock.json")
+    git(repo, "commit", "-q", "-m", "packages")
+    install(repo, "original\n")
+    return repo
+
+
+@pytest.mark.skipif(
+    not (paths.CI_DIR.parent / lease.TSX).exists(), reason="the real seed needs tsx installed"
+)
+def test_the_hard_link_seed_isolates_node_modules(npm_repo):
+    path = make(npm_repo, seed=lease._run_seed)
+    modules = path / "node_modules"
+    assert modules.is_dir()
+    assert not modules.is_symlink()
+    ours = (modules / "leftpad" / "index.js").stat()
+    theirs = (npm_repo / "node_modules" / "leftpad" / "index.js").stat()
+    assert ours.st_ino == theirs.st_ino  # hard-linked, not copied
+    assert isolated(npm_repo, path)
+
+
+def test_control_a_shared_node_modules_fails_the_isolation_case(npm_repo):
+    # The control: without the hard-link seed the proof tree reads the main checkout's node_modules, and a rebuild there changes it.
+    path = make(npm_repo, seed=symlinked_seed)
+    assert not isolated(npm_repo, path)

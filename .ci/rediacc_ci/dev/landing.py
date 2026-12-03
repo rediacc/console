@@ -135,7 +135,8 @@ def choose_branch(root, gh):
     return branch
 
 
-def _listed(root):
+def listed(root):
+    """The realpath of every worktree git lists for `root`'s repository. Shared with the proof tree (worktree_proof.py)."""
     found = set()
     for line in spike.must(root, "worktree", "list", "--porcelain").splitlines():
         if line.startswith("worktree "):
@@ -143,7 +144,8 @@ def _listed(root):
     return found
 
 
-def _dirty(tree):
+def dirty(tree):
+    """`git status --porcelain` of `tree`, submodules included; empty when clean."""
     return spike.out(tree, "status", "--porcelain", "--ignore-submodules=none")
 
 
@@ -178,7 +180,7 @@ def _guard_path(root, path):
         raise LandingRefusedError(message)
     if not os.path.lexists(path):
         return False
-    if os.path.realpath(path) not in _listed(root):
+    if os.path.realpath(path) not in listed(root):
         message = "%s exists and is not a worktree of this repository" % path
         raise LandingRefusedError(message)
     return True
@@ -209,7 +211,7 @@ def _reuse(path, branch):
             branch,
         )
         raise LandingRefusedError(message)
-    if _dirty(path):
+    if dirty(path):
         message = "the landing tree %s is dirty: commit or discard its changes first" % path
         raise LandingRefusedError(message)
     _fast_forward(path, branch, str(path))
@@ -224,7 +226,7 @@ def _reuse(path, branch):
             raise LandingRefusedError(message)
         if spike.out(tree, "rev-parse", "HEAD") == sha:
             continue
-        if _dirty(tree):
+        if dirty(tree):
             message = "the submodule tree %s is dirty" % tree
             raise LandingRefusedError(message)
         merged = spike.git(tree, "merge", "--ff-only", sha)
@@ -263,10 +265,16 @@ def _add_sub(store, tree, branch, sha):
         spike.must(store, "worktree", "add", *lock, str(tree), branch)
     else:
         # A submodule the PR does not touch has no branch of that name, and creating one would add a live branch it never pushes (and the git-level hook, run from the module store, refuses it as a cut off main): its tree sits detached at the gitlink, as a lease's does.
-        spike.must(store, "worktree", "add", *lock, "--detach", str(tree), sha)
+        add_detached(store, tree, sha, REASON)
 
 
-def _rollback(root, repo, path):
+def add_detached(store, tree, sha, reason):
+    """A locked, detached linked tree of `store` at `sha`; the lock reason names the tree's kind (`landing`, `proof`)."""
+    spike.must(store, "worktree", "add", "--lock", "--reason", reason, "--detach", str(tree), sha)
+
+
+def rollback(root, repo, path):
+    """Unlock and remove `path` and its submodule trees, then delete what is left of the directory: the undo of a sibling tree a run made."""
     for store, tree in (
         *((repo.store(sub), path / sub) for sub in repo.submodules),
         (root / ".git", path),
@@ -305,7 +313,7 @@ def _create(root, path, branch, seed):
         subprocess.SubprocessError,
         spike.InterruptedRunError,
     ) as exc:
-        _rollback(root, repo, path)
+        rollback(root, repo, path)
         message = "landing tree not made: %s" % exc
         raise LandingRefusedError(message) from exc
 
@@ -332,7 +340,7 @@ def _undo_landing(root, path, branch):
     """Remove a landing tree this run made, its submodule trees and its record."""
     tip, _local = _tip_of(root, branch)
     held = lease.gitlinks_at(root, tip) if tip else []
-    _rollback(root, spike.Repo(root, [sub for sub, _ in held]), path)
+    rollback(root, spike.Repo(root, [sub for sub, _ in held]), path)
     (root / ".git" / "rediacc-landing.json").unlink(missing_ok=True)
 
 
