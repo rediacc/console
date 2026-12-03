@@ -248,6 +248,23 @@ awk '/^some/{print "memory pressure avg60:", $3}' /proc/pressure/memory
 - Keep test runs inside writers single-process where the suite allows (`vitest --no-file-parallelism`, `pytest -n 2` rather than `-n auto`).
 - A wave and a VM fleet run do not overlap (the VMs are the kernel's first victims, section 7).
 
+### 10. Keep `/tmp` on disk, not in RAM (`tmp.mount` masked)
+
+On Ubuntu, systemd mounts `/tmp` as a tmpfs sized at half the RAM. Every file there is memory: it counts as shmem, it is never freed until it is deleted or the host reboots, and under pressure it moves to swap instead of being dropped. Agent tooling writes a lot there (scratch clones, test basetemps, VM images, build output). On nuc12dcmi9 on 2026-12-03 the tmpfs held 17.3 GB of its 30.6 GB cap, swap was full at 8 of 8 GB, and the largest entries were VM disk images (`/tmp/ol10` 3.4 GB, `/tmp/d1-ol10` 3.1 GB). Twelve OOM kills had happened since 2026-11-30.
+
+Masking the mount unit leaves `/tmp` as a plain directory on the root filesystem. The change takes effect at the next reboot, so schedule the reboot when no session is mid-run:
+
+```bash
+sudo systemctl mask tmp.mount
+systemctl is-enabled tmp.mount    # masked
+# after the reboot:
+findmnt /tmp                      # no output: /tmp is part of / now
+```
+
+Cleanup still happens. `systemd-tmpfiles` deletes `/tmp` entries older than 10 days (`q /tmp 1777 root root 10d` in `/usr/lib/tmpfiles.d/tmp.conf`), but a reboot no longer empties `/tmp`. The repository's tooling does not depend on either behaviour: the temp-capacity check (`.ci/rediacc_ci/core/tmp_capacity.py`) and the scratch sweeper (`.claude/hooks/stop/wl_scratch.py`) measure the filesystem `/tmp` is on when they run, and the backup-plane runner keeps its large copies out of `/tmp` already. Their comments that call `/tmp` a tmpfs describe the host before this change.
+
+Until the reboot, the tmpfs keeps its contents. Deleting stale directories nothing is using frees RAM at once; check first that no process still holds a directory open (`lsof +D <dir>`).
+
 ## What this does and doesn't guarantee
 
 - When memory really runs out, something still gets killed. These settings choose what: browser tabs, IDE renderers and VMs go before tmux, GNOME Shell and agents.
@@ -276,5 +293,6 @@ sudo rm /etc/libvirt/hooks/qemu && sudo systemctl restart libvirtd
 systemctl --user disable tmux.service && rm ~/.config/systemd/user/tmux.service
 systemctl --user daemon-reload
 sudo rm /etc/systemd/system.control/machine.slice.d/50-Memory{High,Max}.conf && sudo systemctl daemon-reload
+sudo systemctl unmask tmp.mount    # /tmp is a tmpfs again after the next reboot
 # then remove the tmux() function from ~/.bashrc and the plugin lines from ~/.tmux.conf
 ```
