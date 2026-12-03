@@ -1962,7 +1962,7 @@ same-home no-op added. New `command-metadata` entry (was absent) with `grandGuar
 - **#22** (config-side): `removeClusterFromStore` now clears `state.clusters` as well as
 `resources.clusters` (was orphaning state after destroy and poisoning same-name recreate with a stale memberIds ledger). Test added.
 - **SKIP_MACHINE_ACTIVATION teaching error**: the license-issuance/activation failure message
-now names the retired activation-skip switch as the dev/test escape.
+named the activation-skip switch as the dev/test escape when it was written; the switch has since been retired and no code names it.
 
 ### Declared debt added by w2b so far
 
