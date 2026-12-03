@@ -16,7 +16,14 @@
  */
 
 import { DEFAULTS } from '@rediacc/shared/config';
-import type { Placement, RdcConfig, RepoFamily, RepoRecord } from '@rediacc/shared/config-schema';
+import {
+  merge3,
+  type Placement,
+  type RdcConfig,
+  type RepoFamily,
+  type RepoRecord,
+  resolve,
+} from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import {
   type RemoteConfigAdapter,
@@ -31,6 +38,7 @@ import type {
   RepositoryConfig,
   SSHContent,
 } from '../../types/index.js';
+import { outputService } from '../core/output.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
 import { mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
 
@@ -200,13 +208,6 @@ interface LocalState {
   sshContent: SSHContent | null;
 }
 
-const LOCAL_STATE_BUCKETS = [
-  'machines',
-  'repositories',
-  'deletedRepositories',
-  'sshContent',
-] as const satisfies readonly (keyof LocalState)[];
-
 function loadLocalState(source: RdcConfig): LocalState {
   // A COPY, never the caller's object: configFileStorage.load() hands out its in-process cache, so a state that aliased it made `delete machines[name]` delete from the cache too, and pushOnce then read that cache as the push base. The base no longer held the machine, no tombstone was built, and the server refused every remote machine removal as anti-downgrade (eu live test, 2026-09-26).
   const config = structuredClone(source);
@@ -218,16 +219,22 @@ function loadLocalState(source: RdcConfig): LocalState {
   };
 }
 
-/** Build the resources/credentials/state buckets a persist writes, from state. */
-function persistPatch(state: LocalState, cfg: RdcConfig): RdcConfig {
+/**
+ * Build the resources/credentials/state buckets a persist writes, from state. An empty bucket is
+ * written as absent; `keepEmpty` keeps it as `{}` instead, for the documents a rebase merges: there an
+ * emptied bucket is a section whose records were removed one by one, and an absent one would read
+ * as the whole section deleted, a conflict with any record another writer added.
+ */
+function persistPatch(state: LocalState, cfg: RdcConfig, keepEmpty = false): RdcConfig {
   const { families, stateRepos } = decomposeRepositories(state.repositories);
   const sshContent = state.sshContent;
+  const section = <T extends object>(rec: T): T | undefined => (keepEmpty ? rec : nonEmpty(rec));
   return {
     ...cfg,
     resources: {
       ...(cfg.resources ?? {}),
-      machines: nonEmpty(state.machines),
-      repositories: nonEmpty(families),
+      machines: section(state.machines),
+      repositories: section(families),
       deletedRepositories:
         state.deletedRepositories.length > 0 ? state.deletedRepositories : undefined,
     },
@@ -243,7 +250,7 @@ function persistPatch(state: LocalState, cfg: RdcConfig): RdcConfig {
     },
     state: {
       ...(cfg.state ?? {}),
-      repos: nonEmpty(stateRepos),
+      repos: section(stateRepos),
     },
   };
 }
@@ -322,16 +329,11 @@ export class LocalResourceState implements ResourceState {
   /**
    * Single persist path (R2-F3). Writes through `configFileStorage.update`, spreading the loaded config so sibling buckets (clusters, cloudProviders, backupStrategies, datastores, and other `state.*`) survive untouched. The storage layer re-encrypts per field.
    *
-   * The view was loaded when the command started, and another process may have written the file since. Writing the view whole put that stale copy back and deleted every record the other process added in between (a `repo create` that exited 0 lost its entry to a longer command that persisted later, 2026-10-15). Inside the lock, this process's edits are rebased onto the file as it is now, key by key, as RemoteResourceState rebases onto a fresh server copy.
+   * The view was loaded when the command started, and another process may have written the file since. Writing the view whole put that stale copy back and deleted every record the other process added in between (a `repo create` that exited 0 lost its entry to a longer command that persisted later, 2026-10-15). Inside the lock, this process's edits are rebased onto the file as it is now, leaf by leaf (`rebaseOnto`), as RemoteResourceState rebases onto a fresh server copy.
    */
   private async persist(): Promise<void> {
     await configFileStorage.update(this.configName, (cfg) => {
-      const fresh = loadLocalState(cfg);
-      let merged = fresh;
-      for (const bucket of LOCAL_STATE_BUCKETS) {
-        merged = rebaseBucket(bucket, merged, this.base, this.state);
-      }
-      const next = persistPatch(merged, cfg);
+      const next = rebaseOnto(this.configName, this.base, this.state, cfg, cfg.version);
       // Re-seat on what is written, in its on-disk keys (a bare `name` is stored as `name:<default tag>`), so the next persist diffs like against like.
       this.state = loadLocalState(next);
       return next;
@@ -352,78 +354,55 @@ function sameJson(a: unknown, b: unknown): boolean {
 }
 
 /**
- * Re-apply this process's edit of one record bucket onto the fresh server copy, key by key: a key
- * this process added, changed or removed (relative to `base`, the copy it edited) takes this
- * process's value; every other key keeps the fresh copy's, so a record another device added in the
- * meantime survives (two devices creating a repo at once both keep theirs).
+ * Rebase this process's edit (`mine`, made on `base`) onto `fresh`, the document as it is now (the
+ * file inside its lock, or the fresh server copy after a 409), and return the document to write.
+ *
+ * The merge runs on documents, through the one 3-way merge the portal uses (`merge3`, D1): `base`
+ * and `mine` are written over `fresh` the way a persist writes them, so the three differ only where
+ * a process changed something and every pointer names a real config path. Disjoint leaves merge by
+ * themselves, so another writer's edit of another field of the same machine survives; the archive
+ * list merges by identity (`CONFIG_KEYED_LISTS`). A leaf both sides changed keeps this process's
+ * value, as the per-record rebase did at record grain, and one stderr line names the pointer and the
+ * version it overrode. A record deleted here and edited there is such a leaf: the deletion stands.
+ * The ssh pair is one credential, never a mix of two: this process's pair if it changed, else the
+ * fresh one.
+ *
+ * On a remote config the push base is `fresh`, so each deletion is proven by a tombstone built from
+ * the value the server holds now (T9), never from the copy this process edited.
  */
-function rebaseRecord<T>(
-  fresh: Record<string, T>,
-  base: Record<string, T>,
-  mine: Record<string, T>
-): Record<string, T> {
-  const out = { ...fresh };
-  for (const key of new Set([...Object.keys(base), ...Object.keys(mine)])) {
-    if (!Object.hasOwn(mine, key)) {
-      delete out[key];
-    } else if (!Object.hasOwn(base, key) || !sameJson(mine[key], base[key])) {
-      out[key] = mine[key];
-    }
-  }
-  return out;
-}
-
-function archiveKey(record: ArchivedRepository): string {
-  return `${record.repositoryGuid}\u0000${record.deletedAt}`;
-}
-
-/**
- * Re-apply this process's edit of the archive list onto the fresh list: an entry this process appended is added, one it removed is dropped, every other entry keeps the fresh list's. An entry is identified by its GUID and deletion time. Replacing the list whole lost an entry another process archived in the meantime.
- */
-function rebaseArchive(
-  fresh: ArchivedRepository[],
-  base: ArchivedRepository[],
-  mine: ArchivedRepository[]
-): ArchivedRepository[] {
-  const baseKeys = new Set(base.map(archiveKey));
-  const mineKeys = new Set(mine.map(archiveKey));
-  const removed = new Set([...baseKeys].filter((key) => !mineKeys.has(key)));
-  const out = fresh.filter((record) => !removed.has(archiveKey(record)));
-  const present = new Set(out.map(archiveKey));
-  for (const record of mine) {
-    const key = archiveKey(record);
-    if (!baseKeys.has(key) && !present.has(key)) out.push(record);
-  }
-  return out;
-}
-
-/** Rebase one bucket: records key by key, the archive list entry by entry, the ssh pair whole (this process's value if it changed). */
-function rebaseBucket(
-  bucket: keyof LocalState,
-  fresh: LocalState,
+function rebaseOnto(
+  configName: string,
   base: LocalState,
-  mine: LocalState
-): LocalState {
-  switch (bucket) {
-    case 'machines':
-      return { ...fresh, machines: rebaseRecord(fresh.machines, base.machines, mine.machines) };
-    case 'repositories':
-      return {
-        ...fresh,
-        repositories: rebaseRecord(fresh.repositories, base.repositories, mine.repositories),
-      };
-    case 'deletedRepositories':
-      return {
-        ...fresh,
-        deletedRepositories: rebaseArchive(
-          fresh.deletedRepositories,
-          base.deletedRepositories,
-          mine.deletedRepositories
-        ),
-      };
-    default:
-      return sameJson(mine[bucket], base[bucket]) ? fresh : { ...fresh, [bucket]: mine[bucket] };
+  mine: LocalState,
+  fresh: RdcConfig,
+  version: number | undefined
+): RdcConfig {
+  const freshState = loadLocalState(fresh);
+  const sshKept = sameJson(mine.sshContent, base.sshContent);
+  const ssh = sshKept ? freshState.sshContent : mine.sshContent;
+  // The ssh pair leaves the leaf merge: every side carries the same pair and the rule above picks it.
+  const docOf = (state: LocalState): RdcConfig =>
+    persistPatch({ ...state, sshContent: freshState.sshContent }, fresh, true);
+  const result = merge3(docOf(base), docOf(mine), docOf(freshState));
+  const conflicts = result.conflicts.map((c) => c.pointer);
+  if (!sshKept && !sameJson(freshState.sshContent, base.sshContent)) {
+    if (!sameJson(freshState.sshContent, mine.sshContent)) conflicts.push('/credentials/ssh');
   }
+  for (const pointer of conflicts) {
+    outputService.warn(
+      t('commands.vault.mergeKeptLocal', {
+        config: configName,
+        pointer,
+        version: version === undefined ? '?' : String(version),
+      })
+    );
+  }
+  const merged = resolve(
+    result,
+    Object.fromEntries(result.conflicts.map((c) => [c.pointer, 'local' as const]))
+  ) as RdcConfig;
+  // Written as a persist writes it, so the family keys (`grand`) are derived from the merged tags.
+  return persistPatch({ ...loadLocalState(merged), sshContent: ssh }, merged);
 }
 
 /** A push attempt that lost the compare-and-swap, or the document it pushed. */
@@ -437,7 +416,7 @@ type PushAttempt = { conflict: RemoteVersionConflictError } | { pushed: RdcConfi
  * Writes fail CLOSED when the server is unreachable (no local write, no queue
  * a queued write would silently diverge from the server), and replay a 409
  * up to 3 times by re-pulling and re-applying this process's edit to the fresh
- * copy: a bucket mutation key by key (`rebaseBucket`), a document edit by
+ * copy: a bucket mutation leaf by leaf (`rebaseOnto`), a document edit by
  * running the edit again.
  */
 export class RemoteResourceState implements ResourceState {
@@ -489,17 +468,17 @@ export class RemoteResourceState implements ResourceState {
 
   async setMachines(machines: Record<string, MachineConfig>): Promise<void> {
     this.state.machines = machines;
-    await this.persist('machines');
+    await this.persist();
   }
 
   async setRepositories(repos: Record<string, RepositoryConfig>): Promise<void> {
     this.state.repositories = repos;
-    await this.persist('repositories');
+    await this.persist();
   }
 
   async setDeletedRepositories(repos: ArchivedRepository[]): Promise<void> {
     this.state.deletedRepositories = repos;
-    await this.persist('deletedRepositories');
+    await this.persist();
   }
 
   async setRepositoriesAndArchive(
@@ -508,12 +487,12 @@ export class RemoteResourceState implements ResourceState {
   ): Promise<void> {
     this.state.repositories = repos;
     this.state.deletedRepositories = archive;
-    await this.persist('repositories', 'deletedRepositories');
+    await this.persist();
   }
 
   async setSSH(ssh: SSHContent): Promise<void> {
     this.state.sshContent = ssh;
-    await this.persist('sshContent');
+    await this.persist();
   }
 
   /**
@@ -532,17 +511,14 @@ export class RemoteResourceState implements ResourceState {
     return pushed;
   }
 
-  /** Push the mutation of one or more buckets, replaying version conflicts per the class doc. */
-  private async persist(...mutated: (keyof LocalState)[]): Promise<void> {
+  /** Push the mutation of the buckets, replaying version conflicts per the class doc. */
+  private async persist(): Promise<void> {
     await this.pushWithReplay(
       (base) => persistPatch(this.state, base),
       (view) => {
-        const fresh = loadLocalState(view);
-        let rebased = fresh;
-        for (const bucket of mutated)
-          rebased = rebaseBucket(bucket, rebased, this.base, this.state);
-        this.state = rebased;
-        this.base = structuredClone(fresh);
+        const next = rebaseOnto(this.configName, this.base, this.state, view, this.version);
+        this.state = loadLocalState(next);
+        this.base = loadLocalState(view);
       }
     );
     this.base = structuredClone(this.state);
