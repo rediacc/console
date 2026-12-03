@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3823 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3863 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 11 live (session d778be9d): worker:a5f1bcad7c54d37c9, worker:a5bb8000f96578295, worker:a436f4a9cb0a7dffe, worker:aa35c09f8f8f5c450, worker:a4bc5915baf3c71a3, worker:ab81be798006a290f, worker:a739f813856359dd0, worker:a234b461f52ec5423, worker:a48173ba600470463, worker:a206d8e5f43b408a2, worker:a667a6f0c3acf3021.
-- Leased items: 18: #14ab71f7 (worker:a739f813856359dd0, d778be9d), #24ca0475 (worker:a5f1bcad7c54d37c9, d778be9d), #3645ae58 (worker:a5f1bcad7c54d37c9, d778be9d), #3f44420c (worker:a206d8e5f43b408a2, d778be9d), #44f094d8 (worker:a5f1bcad7c54d37c9, d778be9d), #47facb66 (worker:a5f1bcad7c54d37c9, d778be9d), #51edd9b7 (worker:ab81be798006a290f, d778be9d), #5d29ce37 (worker:a5f1bcad7c54d37c9, d778be9d), #6035c27f (worker:a48173ba600470463, d778be9d), #65aedf1d (worker:a5f1bcad7c54d37c9, d778be9d), #69797b7f (worker:aa35c09f8f8f5c450, d778be9d), #6eb985db (worker:a667a6f0c3acf3021, d778be9d), and 6 more.
+- Writers: 1 live (session d778be9d): worker:a2054e9f999948cec.
+- Leased items: 6: #0c1446d7 (worker:aca701e2fa08904d2, d778be9d), #920450e2 (worker:a2054e9f999948cec, d778be9d), #9c0bdcc9 (worker:aab95e576c674d7b0, d778be9d), #b27f0854 (worker:lead, d778be9d), #d1ab87cc (worker:a4bc5915baf3c71a3, d778be9d), #d7624b52 (worker:lead, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 155 plans done, 1897 of 2591 boxes done (73%).
+Promoted: 1 of 155 plans done, 1925 of 2591 boxes done (74%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Promoted: 1 of 155 plans done, 1897 of 2591 boxes done (73%).
 | 73 | PLAN-rmcp-local-mcp.md | 9/13 | 4 open |
 | 74 | PLAN-rmcp-orphan-recovery.md | 4/8 | 4 open |
 | 75 | PLAN-rmcp-remote-worker.md | 17/27 | 10 open |
-| 76 | PLAN-rmcp-docs.md | 10/20 | 10 open |
+| 76 | PLAN-rmcp-docs.md | 11/20 | 9 open |
 | 77 | PLAN-stripe-disable.md | 6/8 | 2 open |
 | 78 | PLAN-forensics-capture.md | 10/13 | 3 open |
 | 79 | PLAN-forensics-shipping.md | 12/16 | 4 open |
@@ -155,14 +155,14 @@ Promoted: 1 of 155 plans done, 1897 of 2591 boxes done (73%).
 | 92 | PLAN-release-credits-compliance.md | 7/10 | 3 open |
 | 93 | PLAN-reggate-debt-collection.md | 7/11 | 4 open |
 | 94 | PLAN-retire-nightlies-and-mentions.md | 9/16 | 7 open |
-| 95 | PLAN-renet-i18n-baseline-drain.md | 5/16 | 11 open |
+| 95 | PLAN-renet-i18n-baseline-drain.md | 14/16 | 2 open |
 | 96 | PLAN-datastore-migrate-correctness.md | 7/13 | 6 open |
 | 97 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
 | 98 | PLAN-vscode-browser-exposure.md | 6/10 | 4 open |
 | 99 | PLAN-release-notes.md | 4/13 | 9 open |
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 4/13 | 9 open |
 | 101 | PLAN-plan-verbs.md | 0/3 | 3 open |
-| 102 | PLAN-windows-lane.md | 6/32 | 26 open |
+| 102 | PLAN-windows-lane.md | 7/32 | 25 open |
 | 103 | PLAN-config-sealed-local.md | 5/10 | 5 open |
 | 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 1/6 | 5 open |
 | 105 | PLAN-executor-account-routes.md | 3/8 | 5 open |
@@ -174,9 +174,9 @@ Promoted: 1 of 155 plans done, 1897 of 2591 boxes done (73%).
 | 111 | PLAN-pricing-billing-upgrade.md | 6/8 | 2 open |
 | 112 | PLAN-pricing-coupons.md | 3/5 | 2 open |
 | 113 | PLAN-pricing-public-calculator.md | 4/7 | 3 open |
-| 114 | PLAN-account-api-health.md | 4/12 | 8 open |
-| 115 | PLAN-cloud-inventory.md | 12/30 | 18 open |
-| 116 | PLAN-preprod-simulation.md | 0/11 | 11 open |
+| 114 | PLAN-account-api-health.md | 5/12 | 7 open |
+| 115 | PLAN-cloud-inventory.md | 15/30 | 15 open |
+| 116 | PLAN-preprod-simulation.md | 3/11 | 8 open |
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
 | 118 | PLAN-netaudit-cost.md | 7/11 | 4 open |
 | 119 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
@@ -202,14 +202,14 @@ Promoted: 1 of 155 plans done, 1897 of 2591 boxes done (73%).
 | 139 | PLAN-stop-hook-retro-20261122.md | 2/3 | 1 open |
 | 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
 | 141 | PLAN-stop-hook-retro-20261202.md | 5/10 | 5 open |
-| 142 | PLAN-cluster-crosssite-transport.md | 5/7 | 2 open |
-| 143 | PLAN-csi-staging-redesign.md | 2/12 | 10 open |
+| 142 | PLAN-cluster-crosssite-transport.md | 6/7 | 1 open |
+| 143 | PLAN-csi-staging-redesign.md | 4/12 | 8 open |
 | 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 4/8 | 4 open |
-| 145 | PLAN-cluster-live-proofs.md | 2/16 | 14 open |
+| 145 | PLAN-cluster-live-proofs.md | 3/16 | 13 open |
 | 146 | PLAN-multicluster-local-suite.md | 0/6 | 6 open |
 | 147 | PLAN-terms-region-notice.md | 4/10 | 6 open |
-| 148 | PLAN-www-funnel-truthfulness.md | 0/12 | 12 open |
-| 149 | PLAN-partner-sales-track.md | 7/13 | 6 open |
+| 148 | PLAN-www-funnel-truthfulness.md | 3/12 | 9 open |
+| 149 | PLAN-partner-sales-track.md | 10/13 | 3 open |
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 151 | PLAN-family-loop-migrate.md | 1/10 | 9 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 1/9 | 8 open |
@@ -378,7 +378,7 @@ Promoted: 1 of 155 plans done, 1897 of 2591 boxes done (73%).
 
 <!-- queue:generated:begin -->
 1. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (1 of 16 boxes ticked), dep-blocked
+2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (2 of 16 boxes ticked), dep-blocked
 3. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
 4. agent/plans/PLAN-console-private.md -- P1, proposed, not started
 5. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started

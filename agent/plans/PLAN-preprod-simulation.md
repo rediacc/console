@@ -51,14 +51,17 @@ The D1 copy holds customer rows, so the preview has no route, never outlives the
 - [ ] P1 [writer] `release_preview.py create` per D-preview: render the region's production [vars] into the generated config, copy the region's D1, create the preview signer and secrets through the reused modules, wait for readiness, and append one release-record row per created resource. The D1 export behaviour is measured and recorded here first.
   - CONTROL: with the recording wrangler fake, the rendered config of each of eu, us and asia carries every [vars] key of its production toml (a key dropped from the renderer reds), carries no route, and binds only the copy.
   - Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_release_preview.py -q -k create` rc 0.
-- [ ] P2 [writer] `release_preview.py smoke` and `stage`: S1 against the preview origin, and `stage` running create, smoke and teardown with teardown in a `finally`.
+- [x] P2 [writer] `release_preview.py smoke` and `stage`: S1 against the preview origin, and `stage` running create, smoke and teardown with teardown in a `finally`.
   - CONTROL: a planted 500 on the preview smoke exits 1 and still runs teardown; a green smoke exits 0 after teardown; a create that fails halfway tears down what it made.
   - Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_release_preview.py -q -k "smoke or stage"` rc 0.
-- [ ] P3 [writer] `release_preview.py teardown`: delete the Worker, the D1 copy, the preview signer and its secrets, read each back as gone, and record each delete; any failed delete exits non-zero and names the resource.
+    (ticked) 2026-12-03T05:17:13Z by d778be9d: writer TICK done: landed d9a142b7f54a; commit:d9a142b7f54a .ci/rediacc_ci/deploy/release_preview.py:1
+- [x] P3 [writer] `release_preview.py teardown`: delete the Worker, the D1 copy, the preview signer and its secrets, read each back as gone, and record each delete; any failed delete exits non-zero and names the resource.
   - CONTROL: a fake whose D1 delete fails makes `stage` exit non-zero after a green smoke, and the record names the surviving database.
   - Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_release_preview.py -q -k teardown` rc 0.
-- [ ] P4 [writer] Every resource `create` makes is registered in the inventory registry on create and retired on delete, so a failed teardown leaves a visible orphan the registry check names.
+    (ticked) 2026-12-03T05:17:15Z by d778be9d: writer TICK done: landed d9a142b7f54a; commit:d9a142b7f54a .ci/rediacc_ci/deploy/release_preview.py:1
+- [x] P4 [writer] Every resource `create` makes is registered in the inventory registry on create and retired on delete, so a failed teardown leaves a visible orphan the registry check names.
   - Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_release_preview.py -q -k registry` rc 0, with a planted teardown failure leaving exactly one registered resource.
+    (ticked) 2026-12-03T05:17:17Z by d778be9d: writer TICK done: landed d9a142b7f54a; commit:d9a142b7f54a .ci/rediacc_ci/deploy/release_preview.py:1
 - [ ] W1 [writer] release:local per D-order: region-major `plan()` under the stage, the `release_preview stage` row before each region's deploy rows, the `edge_region_smoke` row after each account deploy, teardown recorded with `always`. A preview red runs no production row for that region or any later one; a real-edge red runs no row of the next region.
   - CONTROL: with the recording fake, a planted preview red for us runs eu's production rows and none of us or asia; a planted real-edge red for eu runs no us row, calls the mail sender once and prints the rollback commands; no account rollback command executes.
   - Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_release_local_preview_stage.py -q` rc 0, and `npm run release:local -- --channel edge --workers-only --dry-run` prints stage, deploy and smoke rows region by region.
