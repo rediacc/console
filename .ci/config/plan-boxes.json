@@ -4198,11 +4198,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 7,
+      "open": 3,
+      "done": 8,
       "open_sigs": [
         "9c439380",
-        "aad0dcdf",
         "bed1cd9e",
         "e7127c8b"
       ],
@@ -4213,7 +4212,8 @@
         "5c71e916",
         "63a0b415",
         "7c17ef45",
-        "8c4d4828"
+        "8c4d4828",
+        "aad0dcdf"
       ]
     },
     "agent/plans/PLAN-reggate-effort-cap.md": {
@@ -4601,8 +4601,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 12,
+      "open": 7,
+      "done": 13,
       "open_sigs": [
         "0aeef460",
         "36a39fb4",
@@ -4610,7 +4610,6 @@
         "41ac618b",
         "8e38b6b8",
         "a3124efd",
-        "b2cd3438",
         "c9790d6c"
       ],
       "done_sigs": [
@@ -4623,6 +4622,7 @@
         "88ff238d",
         "96bc8be0",
         "9cd41049",
+        "b2cd3438",
         "ba005729",
         "dd3831ca",
         "e76b6c25"

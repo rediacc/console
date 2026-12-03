@@ -628,7 +628,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rclone-decommission.md` | compacted | 39 | 0 | 0 | 3027 |
 | `agent/plans/PLAN-rdc-feedback.md` | approved | 231 | 3 | 18 | 49012 |
 | `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 269 | 5 | 18 | 43413 |
-| `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 90 | 4 | 7 | 18541 |
+| `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 91 | 3 | 8 | 18806 |
 | `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 37 | 0 | 0 | 2804 |
 | `agent/plans/PLAN-release-credits-compliance.md` | proposed | 69 | 2 | 8 | 20233 |
 | `agent/plans/PLAN-release-notes.md` | approved | 135 | 4 | 9 | 29993 |
@@ -647,7 +647,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-agent-grants.md` | approved | 139 | 4 | 15 | 32890 |
 | `agent/plans/PLAN-rmcp-config-edit-removal.md` | approved | 75 | 1 | 8 | 14069 |
 | `agent/plans/PLAN-rmcp-decide.md` | approved | 98 | 1 | 8 | 17190 |
-| `agent/plans/PLAN-rmcp-docs.md` | approved | 114 | 8 | 12 | 26913 |
+| `agent/plans/PLAN-rmcp-docs.md` | approved | 115 | 7 | 13 | 27135 |
 | `agent/plans/PLAN-rmcp-executor-hardening.md` | approved | 116 | 2 | 19 | 29172 |
 | `agent/plans/PLAN-rmcp-local-mcp.md` | approved | 84 | 2 | 11 | 20762 |
 | `agent/plans/PLAN-rmcp-orphan-recovery.md` | approved | 57 | 3 | 5 | 10058 |

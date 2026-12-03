@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 4395 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 4397 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 22 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 27 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 3 live (session d778be9d): worker:a2ef8977c792819dd, worker:a2dca21a85848b849, worker:a78a9d7f2f21da36e.
-- Leased items: 5: #14432272 (worker:a78a9d7f2f21da36e, d778be9d), #836ecec9 (worker:lead, d778be9d), #e05182dc (worker:a2dca21a85848b849, d778be9d), #e1fbefc4 (worker:a2ef8977c792819dd, d778be9d), #ec7edd86 (worker:lead, d778be9d).
+- Writers: 7 live (session d778be9d): worker:a4cb8e2a6b63ba883, worker:ace14868428b227c9, worker:a2a87901342eb485b, worker:a7ac475d9fb6683ab, worker:a8ef0cdc39c2e61c4, worker:aa16434559c205fb2, worker:a934c5a520de93e5a.
+- Leased items: 11: #14432272 (worker:a78a9d7f2f21da36e, d778be9d), #3a5d0157 (worker:ace14868428b227c9, d778be9d), #6bfa3bf8 (worker:a8ef0cdc39c2e61c4, d778be9d), #836ecec9 (worker:lead, d778be9d), #981b0580 (worker:a934c5a520de93e5a, d778be9d), #9e704513 (worker:a4cb8e2a6b63ba883, d778be9d), #a03948ea (worker:a2a87901342eb485b, d778be9d), #c87d73ec (worker:a7ac475d9fb6683ab, d778be9d), #e05182dc (worker:a2dca21a85848b849, d778be9d), #ec7edd86 (worker:lead, d778be9d), #f50017b9 (worker:aa16434559c205fb2, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 165 plans done, 2114 of 2872 boxes done (73%).
+Promoted: 1 of 165 plans done, 2116 of 2872 boxes done (73%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Promoted: 1 of 165 plans done, 2114 of 2872 boxes done (73%).
 | 73 | PLAN-rmcp-local-mcp.md | 11/13 | 2 open |
 | 74 | PLAN-rmcp-orphan-recovery.md | 5/8 | 3 open |
 | 75 | PLAN-rmcp-remote-worker.md | 18/27 | 9 open |
-| 76 | PLAN-rmcp-docs.md | 12/20 | 8 open |
+| 76 | PLAN-rmcp-docs.md | 13/20 | 7 open |
 | 77 | PLAN-stripe-disable.md | 6/8 | 2 open |
 | 78 | PLAN-forensics-capture.md | 11/13 | 2 open |
 | 79 | PLAN-forensics-shipping.md | 14/16 | 2 open |
@@ -153,7 +153,7 @@ Promoted: 1 of 165 plans done, 2114 of 2872 boxes done (73%).
 | 90 | PLAN-nightly-green.md | 9/15 | 6 open |
 | 91 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
 | 92 | PLAN-release-credits-compliance.md | 8/10 | 2 open |
-| 93 | PLAN-reggate-debt-collection.md | 7/11 | 4 open |
+| 93 | PLAN-reggate-debt-collection.md | 8/11 | 3 open |
 | 94 | PLAN-retire-nightlies-and-mentions.md | 9/16 | 7 open |
 | 95 | PLAN-renet-i18n-baseline-drain.md | 15/16 | 1 open |
 | 96 | PLAN-datastore-migrate-correctness.md | 11/13 | 2 open |
