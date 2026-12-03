@@ -290,6 +290,7 @@ export function createServeApp(deps: ServeDeps): Hono {
         tailKey: () =>
           tailKeyReader({ request: c.req.raw }, run?.runId ?? request.requestId ?? '')(),
         originMs: timing.originMs,
+        args: { params: request.params, positionals: request.positionals },
       });
 
     return streamText(c, (stream) => busy.track(() => runDispatch(stream)));

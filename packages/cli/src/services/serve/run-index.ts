@@ -27,9 +27,11 @@
  */
 
 import { randomUUID } from 'node:crypto';
+import { getCommand } from '@rediacc/shared/cli-contract';
+import { maskParams } from '@rediacc/shared/cli-contract/mask';
 import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
 import { boundRunSteps, type RawRunStep, type RunStep } from '@rediacc/shared/cli-contract/wire';
-import { sealRunTail } from '@rediacc/shared/config-crypto/run-tail';
+import { sealRunArgs, sealRunTail } from '@rediacc/shared/config-crypto/run-tail';
 import { deadlineFetch } from './account-fetch.js';
 import type { SessionPrincipal } from './sessions.js';
 
@@ -97,6 +99,12 @@ interface RunBegin {
    * never held by the recorder: the key the client sealed beside the request, for this run's scope.
    */
   tailKey?: () => Promise<Uint8Array | undefined>;
+  /**
+   * The command's arguments as the request carried them (PLAN-ui-findings-docs-proof D11). They are
+   * masked here by the contract (a secret becomes MASKED), capped at 1 KiB, sealed under the run's
+   * tail key and sent with the first event only; a run with no tail key stores none.
+   */
+  args?: { positionals?: Record<string, unknown>; params?: Record<string, unknown> };
   /** Read the job a detached run handed off to; absent, only a client poll ends the run. A throw is a transient failure. */
   followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
   /**
@@ -170,6 +178,8 @@ interface RunEvent {
   endedAt?: string;
   tail?: string;
   steps?: RunStep[];
+  /** The sealed, masked arguments; the first event only. */
+  argsSealed?: string;
   onBehalfOfTokenId?: string;
 }
 
@@ -252,7 +262,7 @@ class Run implements RunHandle {
   ) {
     this.runId = base.runId;
     this.lastProgressAt = clock.now();
-    void this.post('running');
+    void this.postFirst();
     this.heartbeat = setInterval(() => this.renew(), clock.heartbeat);
     this.heartbeat.unref?.();
   }
@@ -311,6 +321,38 @@ class Run implements RunHandle {
   private async readJob(jobId: string): Promise<JobFollow | undefined> {
     try {
       return await this.begun.followJob?.(jobId, this.base.machine);
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** The opening event, carrying the sealed arguments; the seal is awaited inside the chain, so the order holds. */
+  private postFirst(): Promise<void> {
+    const seq = this.seq++;
+    this.chain = this.chain.then(async () => {
+      const argsSealed = await this.sealedArgs();
+      await this.shipper.deliver({
+        ...this.base,
+        seq,
+        state: 'running',
+        ...(argsSealed ? { argsSealed } : {}),
+      });
+    });
+    return this.chain;
+  }
+
+  /** The run's masked arguments sealed under its tail key; undefined when it has none or no key. */
+  private async sealedArgs(): Promise<string | undefined> {
+    const { args, tailKey, pathKey } = { ...this.begun, pathKey: this.base.pathKey };
+    if (!args || !tailKey) return undefined;
+    try {
+      const key = await tailKey();
+      if (!key) return undefined;
+      const entry = getCommand(pathKey);
+      return await sealRunArgs(key, this.begun.principal.orgId, this.runId, {
+        ...(args.positionals ? { positionals: maskParams(entry, args.positionals) } : {}),
+        ...(args.params ? { params: maskParams(entry, args.params) } : {}),
+      });
     } catch {
       return undefined;
     }
