@@ -1,6 +1,6 @@
 ---
 title: Arhitektuur
-description: Kuidas Rediacc töötab: rdc ja renet'i jaotus, eraldatud Dockeri deemonid hoidla kohta ning kus olek asub
+description: "Kuidas Rediacc töötab: rdc ja renet'i jaotus, eraldatud Dockeri deemonid hoidla kohta ning kus olek asub"
 category: Concepts
 tags:
   - repositories
