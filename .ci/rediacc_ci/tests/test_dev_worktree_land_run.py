@@ -5,6 +5,7 @@ Nothing here touches a real checkout: every repository is built under a tmp dire
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import subprocess
@@ -631,3 +632,389 @@ def test_a_failed_submodule_pick_step_carries_gits_stderr_tail(repo, tmp_path):
     step = [line for line in lines if line.startswith("step pick sub rc=1")]
     assert step, lines
     assert len(step[0]) > len("step pick sub rc=1"), lines
+
+
+# ---- LA1 (PLAN-landing-all D1, D3): the resolver table and migration renumbering inside the picks ----
+
+HASHES = "packages/www/src/i18n/translations/.naturalized-hashes.json"
+CONTRACT = "contract/data.json"
+GEN_SCRIPT = "gen.py"
+# The fixture generator rewrites the contract output from its input, so a regenerated file is told apart from either side's copy.
+GEN_BODY = (
+    "import pathlib\n"
+    "src = pathlib.Path('contract/input.txt').read_text()\n"
+    "pathlib.Path('contract/data.json').write_text('{\"generated\": %r}\\n' % src.strip())\n"
+)
+FAIL_GEN_BODY = "import sys\nsys.exit(4)\n"
+
+
+def _write(root, rel, text):
+    target = root / rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text)
+
+
+def _json(value):
+    return json.dumps(value, indent=2, sort_keys=True) + "\n"
+
+
+def tabled(root, *, gen_body=GEN_BODY):
+    """The fixture console carries a resolver table and a registry: a generated contract, a json-3way hashes file, the doc-regions rows and a ledger union."""
+    registry = {
+        "schema": 1,
+        "artifacts": [
+            {
+                "id": "contract",
+                "outputs": [CONTRACT],
+                "inputs": ["contract/input.txt"],
+                "generator": "%s %s" % (sys.executable, GEN_SCRIPT),
+            },
+            {
+                "id": "doc-regions",
+                "outputs": ["doc.md"],
+                "inputs": [],
+                "generator": "npx tsx scripts/gen/gen-docs.ts --write",
+            },
+        ],
+    }
+    table = {
+        "schema": 1,
+        "rules": [
+            {"repo": ".", "from": "contract", "resolver": "generated", "why": "w"},
+            {"repo": ".", "from": "doc-regions", "resolver": "gen-docs-region", "why": "w"},
+            {"repo": ".", "glob": HASHES, "resolver": "json-3way", "why": "w"},
+            {"repo": ".", "glob": "agent/ledgers/*.jsonl", "resolver": "union", "why": "w"},
+            {
+                "repo": ACCOUNT,
+                "glob": JOURNAL,
+                "resolver": "drizzle-journal",
+                "why": "w",
+            },
+            {"repo": ACCOUNT, "glob": "config/*.json", "resolver": "json-3way", "why": "w"},
+        ],
+    }
+    files = {
+        ".ci/config/generated-artifacts.json": _json(registry),
+        ".ci/config/land-resolvers.json": _json(table),
+        GEN_SCRIPT: gen_body,
+        "contract/input.txt": "base\n",
+        CONTRACT: '{"generated": "base"}\n',
+        HASHES: _json({"de": {"a": "1"}, "fr": {"a": "1"}}),
+        "src/app.ts": "export const a = 1;\n",
+    }
+    for rel, text in files.items():
+        _write(root, rel, text)
+    sh(root, "add", "--", *files)
+    sh(root, "commit", "-q", "-m", "chore: table", "--", *files)
+    return root
+
+
+def test_one_pick_conflicting_on_a_generated_output_json_keys_and_a_region_lands(repo):
+    """D1: the three resolver classes a console lease meets settle inside one pick, and the generated output is regenerated, not either side's copy."""
+    tabled(repo)
+    sha = lease_commit(
+        repo,
+        {
+            "contract/input.txt": "lease\n",
+            CONTRACT: '{"generated": "lease-stale"}\n',
+            HASHES: _json({"de": {"a": "1", "b": "lease"}, "fr": {"a": "1"}}),
+            "doc.md": "intro\n" + REGION % "from-lease",
+        },
+        "feat: three classes",
+    )
+    live_commit(
+        repo,
+        {
+            CONTRACT: '{"generated": "head-stale"}\n',
+            HASHES: _json({"de": {"a": "1", "c": "head"}, "fr": {"a": "1"}}),
+            "doc.md": "intro\n" + REGION % "from-head",
+        },
+        "chore: head moves",
+    )
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 0, lines
+    assert not (repo / ".git" / "CHERRY_PICK_HEAD").exists()
+    assert (repo / CONTRACT).read_text() == "{\"generated\": 'lease'}\n"
+    assert json.loads((repo / HASHES).read_text()) == {
+        "de": {"a": "1", "b": "lease", "c": "head"},
+        "fr": {"a": "1"},
+    }
+    assert (repo / "doc.md").read_text() == "intro\n" + REGION % REGEN
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+    names = [line.split(" rc=")[0] for line in lines]
+    assert "step resolve %s generated" % CONTRACT in names
+    assert "step resolve %s json-3way" % HASHES in names
+    assert "step generate contract" in names
+    assert "cherry picked from commit %s" % sha in sh(repo, "log", "-1", "--format=%B")
+
+
+def test_control_without_the_table_a_json_conflict_stops(repo):
+    """The control: the same disjoint-key JSON conflict with no resolver table stops, so the landing above is the table's doing."""
+    _write(repo, HASHES, _json({"de": {"a": "1"}, "fr": {"a": "1"}}))
+    sh(repo, "add", "--", HASHES)
+    sh(repo, "commit", "-q", "-m", "chore: hashes", "--", HASHES)
+    sha = lease_commit(repo, {HASHES: _json({"de": {"a": "1", "b": "x"}, "fr": {"a": "1"}})}, "f")
+    live_commit(repo, {HASHES: _json({"de": {"a": "1", "c": "y"}, "fr": {"a": "1"}})}, "c")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 1
+    assert any(line.startswith("stop: conflict in %s" % HASHES) for line in lines), lines
+
+
+def test_a_ts_conflict_stops_with_the_pick_in_progress_and_the_path_named(repo):
+    tabled(repo)
+    sha = lease_commit(repo, {"src/app.ts": "export const a = 2;\n"}, "feat: ts")
+    live_commit(repo, {"src/app.ts": "export const a = 3;\n"}, "chore: ts head")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
+    assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
+    assert "stop: conflict in src/app.ts; the cherry-pick is left in progress" in lines, lines
+    assert any(
+        line.startswith("unresolved: src/app.ts") and "no resolver rule" in line for line in lines
+    ), lines
+    assert "<<<<<<<" in (repo / "src/app.ts").read_text(), "a stopped path is left as git marked it"
+
+
+def test_a_stop_on_one_path_touches_no_other_conflicted_path(repo):
+    """A pick with a resolvable JSON conflict and a `.ts` conflict stops before writing either, so the lead resolves from git's own state."""
+    tabled(repo)
+    sha = lease_commit(
+        repo,
+        {
+            "src/app.ts": "export const a = 2;\n",
+            HASHES: _json({"de": {"a": "1", "b": "lease"}, "fr": {"a": "1"}}),
+        },
+        "feat: ts and hashes",
+    )
+    live_commit(
+        repo,
+        {
+            "src/app.ts": "export const a = 3;\n",
+            HASHES: _json({"de": {"a": "1", "c": "head"}, "fr": {"a": "1"}}),
+        },
+        "chore: head",
+    )
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
+    unmerged = sh(repo, "diff", "--name-only", "--diff-filter=U").splitlines()
+    assert sorted(unmerged) == sorted([HASHES, "src/app.ts"])
+    assert not [line for line in lines if line.startswith("step resolve")], lines
+
+
+def test_every_conflicted_docs_page_is_named_in_one_stop(repo):
+    """2026-12-03: a lease and a lead commit both edited the same docs pages; the stop names every page at once, not the first."""
+    tabled(repo)
+    pages = ["docs/p%d.md" % n for n in range(3)]
+    for page in pages:
+        _write(repo, page, "base\n")
+    sh(repo, "add", "--", *pages)
+    sh(repo, "commit", "-q", "-m", "docs: base", "--", *pages)
+    sha = lease_commit(repo, dict.fromkeys(pages, "lease\n"), "docs: lease")
+    live_commit(repo, dict.fromkeys(pages, "lead\n"), "docs: lead")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
+    assert "stop: conflict in %s; the cherry-pick is left in progress" % " ".join(pages) in lines
+    assert len([line for line in lines if line.startswith("unresolved: ")]) == len(pages)
+
+
+def test_a_same_key_json_conflict_stops_naming_the_pointer(repo):
+    tabled(repo)
+    sha = lease_commit(repo, {HASHES: _json({"de": {"a": "lease"}, "fr": {"a": "1"}})}, "feat: de")
+    live_commit(repo, {HASHES: _json({"de": {"a": "head"}, "fr": {"a": "1"}})}, "chore: de head")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
+    assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
+    assert any(line.startswith("unresolved: ") and "/de/a" in line for line in lines), lines
+    assert any(line.startswith("stop: conflict in %s" % HASHES) for line in lines), lines
+
+
+def test_a_failing_generator_stops_with_the_pick_in_progress(repo):
+    tabled(repo, gen_body=FAIL_GEN_BODY)
+    sha = lease_commit(
+        repo, {"contract/input.txt": "lease\n", CONTRACT: '{"generated": "x"}\n'}, "feat: c"
+    )
+    live_commit(repo, {CONTRACT: '{"generated": "y"}\n'}, "chore: c head")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
+    assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
+    assert (
+        "stop: generate contract failed for %s; the cherry-pick is left in progress" % CONTRACT
+        in lines
+    ), lines
+    assert any(line.startswith("step generate contract rc=4") for line in lines), lines
+
+
+# ---- the account submodule: the journal and migration numbers ----
+
+ACCOUNT = "private/account"
+JOURNAL = "drizzle/meta/_journal.json"
+ACCOUNT_TAGS = ("0001_init", "0002_users")
+
+
+def _journal_text(tags, start=1783800000000):
+    entries = [
+        {"idx": i, "version": "6", "when": start + i, "tag": tag, "breakpoints": True}
+        for i, tag in enumerate(tags)
+    ]
+    return json.dumps({"version": "7", "dialect": "sqlite", "entries": entries}, indent=2) + "\n"
+
+
+@pytest.fixture
+def account(repo, tmp_path):
+    """An account-shaped submodule checkout beside the console fixture, keyed `private/account`, with no commit hooks."""
+    sub = tmp_path / "account"
+    (sub / "drizzle" / "meta").mkdir(parents=True)
+    hooks = tmp_path / "nohooks"
+    hooks.mkdir()
+    sh(sub, "init", "-q", "-b", "live")
+    sh(sub, "config", "user.email", "t@example.invalid")
+    sh(sub, "config", "user.name", "t")
+    sh(sub, "config", "core.hooksPath", str(hooks))
+    for tag in ACCOUNT_TAGS:
+        _write(sub, "drizzle/%s.sql" % tag, "-- %s\n" % tag)
+    _write(sub, JOURNAL, _journal_text(ACCOUNT_TAGS))
+    _write(sub, "src/db/schema.ts", "export const users = 1;\n")
+    _write(sub, "config/flags.json", _json({"a": 1, "b": 1}))
+    sh(sub, "add", "--", ".")
+    sh(sub, "commit", "-q", "-m", "base")
+    tabled(repo)
+    return sub
+
+
+def migration_commit(sub, tag, *, extra=None, when=1783800000050):
+    """A lease commit adding `drizzle/<tag>.sql` and its journal entry, cut from live; returns its sha."""
+    sh(sub, "switch", "-q", "-c", "lease-%s" % tag, "live")
+    _write(sub, "drizzle/%s.sql" % tag, "-- %s\n" % tag)
+    journal = json.loads((sub / JOURNAL).read_text())
+    journal["entries"].append(
+        {
+            "idx": len(journal["entries"]),
+            "version": "6",
+            "when": when,
+            "tag": tag,
+            "breakpoints": True,
+        }
+    )
+    _write(sub, JOURNAL, json.dumps(journal, indent=2) + "\n")
+    changed = ["drizzle/%s.sql" % tag, JOURNAL]
+    for rel, text in (extra or {}).items():
+        _write(sub, rel, text)
+        changed.append(rel)
+    sh(sub, "add", "--", *changed)
+    sh(sub, "commit", "-q", "-m", "feat(account): %s\n\nPR-TASK: 79b7e92e" % tag, "--", *changed)
+    sha = sh(sub, "rev-parse", "HEAD")
+    sh(sub, "switch", "-q", "live")
+    return sha
+
+
+def land_on_live(sub, sha):
+    """What an earlier landing left: `sha` picked onto live."""
+    sh(sub, "cherry-pick", "-x", sha)
+
+
+def account_plan(repo, sub, shas):
+    return run.LandPlan(repo, "lease1", [(ACCOUNT, sub, shas)], [], {})
+
+
+def sql_tags(sub):
+    return sorted(p.stem for p in (sub / "drizzle").glob("*.sql"))
+
+
+def test_a_journal_conflict_in_the_account_lands_with_the_gitlink_commit_after_it(
+    repo, account, monkeypatch
+):
+    """Two leases append different migration numbers: the journal conflicts textually and lands with both entries, then the gitlink commit."""
+    first = migration_commit(account, "0003_alpha")
+    second = migration_commit(account, "0004_beta", when=1783800000060)
+    land_on_live(account, first)
+    bumped: list[tuple] = []
+    monkeypatch.setattr(run, "_land_gitlink", lambda *a: bumped.append(a) or True)
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, [second]), emit=lines.append) == 0, lines
+    assert sql_tags(account) == ["0001_init", "0002_users", "0003_alpha", "0004_beta"]
+    entries = json.loads((account / JOURNAL).read_text())["entries"]
+    assert [e["tag"] for e in entries] == sql_tags(account)
+    assert [e["idx"] for e in entries] == list(range(len(entries)))
+    assert len(bumped) == 1, "the gitlink commit runs once, after the picks"
+    assert "cherry picked from commit %s" % second in sh(account, "log", "-1", "--format=%B")
+
+
+def test_two_leases_adding_one_migration_number_land_with_the_second_renumbered(
+    repo, account, monkeypatch
+):
+    """2026-12-03: two writers both numbered the same migration; the second lands as the next free number."""
+    first = migration_commit(
+        account, "0003_alpha", extra={"tests/migration-0003-alpha.test.ts": "'0003_alpha'\n"}
+    )
+    second = migration_commit(
+        account,
+        "0003_beta",
+        extra={"tests/migration-0003-beta.test.ts": "const t = '0003_beta';\n"},
+        when=1783800000060,
+    )
+    land_on_live(account, first)
+    monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True)
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, [second]), emit=lines.append) == 0, lines
+    assert sql_tags(account) == ["0001_init", "0002_users", "0003_alpha", "0004_beta"]
+    assert (account / "tests/migration-0004-beta.test.ts").read_text() == "const t = '0004_beta';\n"
+    assert "step renumber %s 0003_beta -> 0004_beta rc=0" % ACCOUNT in lines, lines
+    body = sh(account, "log", "-1", "--format=%B")
+    assert "cherry picked from commit %s" % second in body
+    assert "Migration-Renumbered: 0003_beta -> 0004_beta" in body
+
+
+def test_control_two_leases_with_one_number_and_renumbering_off_stop(repo, account, monkeypatch):
+    """The control: without the renumber step the same pair fails the journal oracle and stops."""
+    first = migration_commit(account, "0003_alpha")
+    second = migration_commit(account, "0003_beta", when=1783800000060)
+    land_on_live(account, first)
+    monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True)
+    real = run.land_migrations.land_pick
+    monkeypatch.setattr(
+        run.land_migrations, "land_pick", lambda *a, **k: real(*a, **{**k, "renumber": False})
+    )
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, [second]), emit=lines.append) == 1
+    assert any(line.startswith("stop: ") and "0003" in line for line in lines), lines
+
+
+def test_a_schema_conflict_beside_a_migration_stops_naming_the_schema(repo, account, monkeypatch):
+    """Both leases appended a table to schema.ts at one spot: the code file never unions, so the landing stops naming it."""
+    first = migration_commit(
+        account,
+        "0003_alpha",
+        extra={"src/db/schema.ts": "export const users = 1;\nexport const a = 1;\n"},
+    )
+    second = migration_commit(
+        account,
+        "0003_beta",
+        extra={"src/db/schema.ts": "export const users = 1;\nexport const b = 1;\n"},
+        when=1783800000060,
+    )
+    land_on_live(account, first)
+    monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True)
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, [second]), emit=lines.append) == 1
+    assert any(line.startswith("stop: ") and "src/db/schema.ts" in line for line in lines), lines
+
+
+def test_a_submodule_sequence_resolves_a_conflict_and_continues(repo, account, monkeypatch):
+    """A plain account pick (no migration) conflicting on a table-ruled JSON file resolves inside the sequence and the next commit still lands."""
+    sh(account, "switch", "-q", "-c", "lease-cfg", "live")
+    _write(account, "config/flags.json", _json({"a": 2, "b": 1}))
+    sh(account, "commit", "-q", "-m", "feat: a", "--", "config/flags.json")
+    one = sh(account, "rev-parse", "HEAD")
+    _write(account, "src/other.ts", "export const o = 1;\n")
+    sh(account, "add", "--", "src/other.ts")
+    sh(account, "commit", "-q", "-m", "feat: other", "--", "src/other.ts")
+    two = sh(account, "rev-parse", "HEAD")
+    sh(account, "switch", "-q", "live")
+    _write(account, "config/flags.json", _json({"a": 1, "b": 2}))
+    sh(account, "commit", "-q", "-m", "chore: b", "--", "config/flags.json")
+    monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True)
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, [one, two]), emit=lines.append) == 0, lines
+    assert json.loads((account / "config/flags.json").read_text()) == {"a": 2, "b": 2}
+    assert (account / "src/other.ts").is_file()
+    assert "step resolve %s/config/flags.json json-3way rc=0" % ACCOUNT in lines, lines
+    assert not (account / ".git" / "CHERRY_PICK_HEAD").exists()

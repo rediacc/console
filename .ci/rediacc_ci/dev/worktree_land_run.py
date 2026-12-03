@@ -1,20 +1,27 @@
 """`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12).
 
-Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A console conflict confined to `gen-docs` regions takes HEAD's copy, regenerates and continues; any other conflict stops with the paths printed and the pick left in progress. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
+Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
 `execute` is the testable core: it takes the resolved plan and runs git in the directories given.
 """
 
 from __future__ import annotations
 
+import dataclasses
+import json
 import os
 import pathlib
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
 import time
 from typing import NamedTuple
+
+# land_resolvers imports this module back for the gen-docs predicates; both read each other only at call time.
+from rediacc_ci.dev import land_migrations
+from rediacc_ci.dev import land_resolvers as lr
 
 GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
 SHARD_CHECK = ("npx", "tsx", "scripts/gates/check-shard-manifest-coverage.ts")
@@ -33,6 +40,12 @@ TAIL = 300
 LOCK_RE = re.compile(r"Unable to create '([^'\n]+\.lock)': File exists")
 LOCK_WAITS = (0.5, 1.0, 2.0, 4.0)
 SLEEP = time.sleep
+REGISTRY_REL = pathlib.PurePath(".ci", "config", "generated-artifacts.json")
+RECORDS_REL = pathlib.PurePath(".ci", "cache", "live-deploys")
+# The regenerate keys that mean gen-docs: the registry id of the doc regions and the resolver's own name when a rule carries no registry id.
+GEN_DOCS_KEYS = ("doc-regions", "gen-docs-region")
+HAND_EDITED = "hand-edited"
+TAKE_HEAD = "take-head"
 
 
 def continue_env():
@@ -228,52 +241,260 @@ def _read(path):
         return None
 
 
-def _resolve_generated(plan, run, gen_cmd, sha, emit):
-    """Resolve the pick in progress when every conflicted path is a `gen-docs` region.
+@dataclasses.dataclass
+class Context:
+    """What the conflict resolution of one run reads: the resolver table (loaded on the first conflict), the registry generators, the gen-docs command and the bench inputs of a migration renumber. `migrations` collects `(key, landed sha, renames)` per migration pick."""
 
-    None: not applicable (a conflict outside the regions, a modify/delete or binary conflict); nothing was touched. True: resolved and continued. False: a step failed (a take-head rewrite, gen-docs, the add or the continue), possibly before any file was rewritten; the stop line naming the paths has been emitted and the pick is left in progress.
-    """
-    paths = _unmerged(plan.live)
-    if not paths:
-        return None
-    texts = [_read(plan.live / p) for p in paths]
-    if not all(t is not None and confined_to_generated(t) for t in texts):
-        return None
+    live: pathlib.Path
+    gen_cmd: tuple = GEN_DOCS
+    table: object = None
+    generators: dict | None = None
+    records_dir: pathlib.Path | None = None
+    bench_unapplied: tuple = ()
+    migrations: list = dataclasses.field(default_factory=list)
 
-    def stop(step):
-        emit(
-            "stop: %s failed for %s; the cherry-pick is left in progress" % (step, " ".join(paths))
+    def resolvers(self, emit):
+        if self.table is None:
+            try:
+                self.table = lr.load_table(self.live)
+            except (lr.TableError, OSError, ValueError, KeyError) as exc:
+                emit(
+                    "note: the resolver table is unreadable (%s); only gen-docs regions resolve"
+                    % exc
+                )
+                self.table = lr.Table([])
+        return self.table
+
+    def generator(self, artifact):
+        """The argv of a registry artifact's generator, or None when the registry names none that runs."""
+        if self.generators is None:
+            self.generators = registry_generators(self.live)
+        return self.generators.get(artifact)
+
+    def outputs(self, artifact):
+        """The output globs of a registry artifact, read from the table rule that names it."""
+        for rule in getattr(self.table, "rules", []):
+            if getattr(rule, "source", "") == artifact:
+                return list(rule.globs)
+        return []
+
+
+def registry_generators(live):
+    """`{artifact id: argv}` from the generated-artifacts registry of `live`; a hand-edited generator is left out. An unreadable registry is an empty map, so a generated rule then stops on its missing generator."""
+    try:
+        registry = json.loads((pathlib.Path(live) / REGISTRY_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    found = {}
+    for artifact in registry.get("artifacts", []):
+        command = str(artifact.get("generator", ""))
+        if artifact.get("id") and command and not command.startswith(HAND_EDITED):
+            found[artifact["id"]] = tuple(shlex.split(command))
+    return found
+
+
+def _stages(cwd, path):
+    """`(base, ours, theirs)` bytes of a conflicted path from the index stages 1, 2 and 3; None for an absent stage."""
+    listed = subprocess.run(
+        ["git", "ls-files", "-u", "-z", "--", path],
+        cwd=str(cwd),
+        capture_output=True,
+        check=False,
+    ).stdout
+    blobs: dict[int, bytes | None] = {1: None, 2: None, 3: None}
+    for entry in listed.split(b"\0"):
+        meta, _tab, _name = entry.partition(b"\t")
+        fields = meta.split()
+        if len(fields) != 3:
+            continue
+        blob = subprocess.run(
+            ["git", "cat-file", "blob", fields[1].decode()],
+            cwd=str(cwd),
+            capture_output=True,
+            check=False,
         )
-        return False
+        blobs[int(fields[2])] = blob.stdout if blob.returncode == 0 else None
+    return blobs[1], blobs[2], blobs[3]
 
-    for p, text in zip(paths, texts, strict=True):
-        try:
-            (plan.live / p).write_bytes(keep_head_hunks(text).encode("utf-8"))
-            rc = 0
-        except (OSError, ValueError):
-            rc = 1
-        if run.step("take-head %s" % p, rc):
-            return stop("take-head")
-    done = subprocess.run(
-        list(gen_cmd), cwd=str(plan.live), check=False, capture_output=True, text=True
-    )
-    if run.step(
-        "gen-docs", done.returncode, done.stderr.strip()[-TAIL:] if done.returncode else ""
-    ):
-        return stop("gen-docs")
-    if run.step("add generated", retry_lock(plan.live, "add", "--", *paths).returncode):
-        return stop("add generated")
-    cont = retry_lock(plan.live, "cherry-pick", "--continue", env=continue_env())
-    if run.step(
-        "continue %s" % sha[:12],
-        cont.returncode,
-        cont.stderr.strip()[-TAIL:] if cont.returncode else "",
-    ):
-        return stop("continue")
+
+def _classify(cwd, key, paths, ctx, emit):
+    """`(settled, unsettled)`: settled is [(path, bytes or None for a deletion, regenerate key, resolver name or TAKE_HEAD)], unsettled the reasons of every path nothing settles. Pure: nothing is written."""
+    table = ctx.resolvers(emit)
+    settled, unsettled = [], []
+    for p in paths:
+        text = _read(pathlib.Path(cwd) / p)
+        if key == "." and text is not None and confined_to_generated(text):
+            try:
+                settled.append((p, keep_head_hunks(text).encode("utf-8"), "doc-regions", TAKE_HEAD))
+                continue
+            except ValueError:
+                pass
+        base, ours, theirs = _stages(cwd, p)
+        result = lr.resolve(table, key, p, base, ours, theirs)
+        if isinstance(result, lr.Stop):
+            unsettled.append(result.reason)
+            continue
+        rule = table.match(key, p)
+        name = "identical" if ours == theirs or rule is None else rule.resolver
+        settled.append((p, result.content, result.regenerate, name))
+    return settled, unsettled
+
+
+def _regenerate(cwd, run, ctx, keys, paths, emit):
+    """Run each regenerate key's generator once, in order. True when every one exited 0; on a failure the stop line naming `paths` is emitted."""
+    for regen in keys:
+        if regen in GEN_DOCS_KEYS:
+            name, argv = "gen-docs", ctx.gen_cmd
+        else:
+            name, argv = "generate %s" % regen, ctx.generator(regen)
+        if argv is None:
+            run.step(name, 1, "the registry names no generator that runs")
+            emit(
+                "stop: %s failed for %s; the cherry-pick is left in progress"
+                % (name, " ".join(paths))
+            )
+            return False
+        done = subprocess.run(list(argv), cwd=str(cwd), check=False, capture_output=True, text=True)
+        tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
+        if run.step(name, done.returncode, tail):
+            emit(
+                "stop: %s failed for %s; the cherry-pick is left in progress"
+                % (name, " ".join(paths))
+            )
+            return False
     return True
 
 
-def _land_sub(plan, run, key, sub, shas, branch):
+def resolve_pick(cwd, key, run, ctx, emit):
+    """Settle the pick in progress in `cwd` (repo `key`, `.` for the console) without continuing it.
+
+    None: nothing settles it (no conflicted path, or a path no rule settles; the `unresolved:` lines are emitted and nothing was written), so the caller emits its usual stop. The conflicted paths: every one was written and staged and each generator ran. False: a write, a generator or the add failed; the stop line has been emitted and the pick is left in progress.
+    """
+    paths = _unmerged(cwd)
+    if not paths:
+        return None
+    prefix = "" if key == "." else key.rstrip("/") + "/"
+    settled, unsettled = _classify(cwd, key, paths, ctx, emit)
+    if unsettled:
+        for reason in unsettled:
+            emit("unresolved: %s%s" % (prefix, reason))
+        return None
+    regen: list[str] = []
+    for p, content, again, how in settled:
+        try:
+            if content is None:
+                rc = retry_lock(cwd, "rm", "-q", "--", p).returncode
+            else:
+                (pathlib.Path(cwd) / p).write_bytes(content)
+                rc = 0
+        except OSError:
+            rc = 1
+        verb = TAKE_HEAD if how == TAKE_HEAD else "resolve"
+        named = (
+            "%s %s" % (TAKE_HEAD, p) if how == TAKE_HEAD else "resolve %s%s %s" % (prefix, p, how)
+        )
+        if run.step(named, rc):
+            emit(
+                "stop: %s failed for %s; the cherry-pick is left in progress"
+                % (verb, " ".join(paths))
+            )
+            return False
+        if again and again not in regen:
+            regen.append(again)
+    if not _regenerate(ctx.live, run, ctx, regen, paths, emit):
+        return False
+    adds = [p for p, content, _again, _how in settled if content is not None]
+    outputs = [
+        ":(glob)%s" % g for again in regen if again not in GEN_DOCS_KEYS for g in ctx.outputs(again)
+    ]
+    rc = retry_lock(cwd, "add", "--", *adds).returncode if adds else 0
+    if not rc and outputs:
+        rc = retry_lock(cwd, "add", "-u", "--", *outputs).returncode
+    if run.step("add resolved", rc):
+        emit(
+            "stop: add resolved failed for %s; the cherry-pick is left in progress"
+            % " ".join(paths)
+        )
+        return False
+    return paths
+
+
+def _continue(cwd):
+    """`cherry-pick --continue` after a resolve, the editor pinned so the message stays the pick's own."""
+    return retry_lock(cwd, "cherry-pick", "--continue", env=continue_env())
+
+
+def _adds_migration(sub, sha):
+    """True when the commit adds a `drizzle/NNNN_<slug>.sql` migration and the checkout holds a drizzle journal: it lands through `land_migrations`."""
+    if not (pathlib.Path(sub) / land_migrations.JOURNAL).is_file():
+        return False
+    listed = git(sub, "diff-tree", "--no-commit-id", "-r", "--name-status", "--no-renames", sha)
+    for line in listed.stdout.splitlines():
+        status, _tab, path = line.partition("\t")
+        if status[:1] == "A" and land_migrations.MIGRATION_RE.match(path):
+            return True
+    return False
+
+
+def _groups(sub, shas):
+    """`shas` split into runs a plain `cherry-pick -x` sequence takes and single migration picks, in order: [(is migration, [shas])]."""
+    groups: list[tuple[bool, list]] = []
+    for sha in shas:
+        migration = _adds_migration(sub, sha)
+        if migration or not groups or groups[-1][0]:
+            groups.append((migration, [sha]))
+        else:
+            groups[-1][1].append(sha)
+    return groups
+
+
+def _land_migration(run, ctx, key, sub, sha):
+    """One migration pick through `land_migrations.land_pick`, renumbering a number HEAD holds. True on success."""
+    records = ctx.records_dir if ctx.records_dir is not None else ctx.live / RECORDS_REL
+    try:
+        landed = land_migrations.land_pick(
+            sub, sha, records_dir=records, bench_unapplied=list(ctx.bench_unapplied)
+        )
+    except land_migrations.MigrationStopError as exc:
+        run.step("pick %s %s" % (key, sha[:12]), 1)
+        run.emit("stop: %s %s: %s" % (key, sha[:12], exc))
+        return False
+    run.step("pick %s %s" % (key, sha[:12]), 0)
+    for old, new in landed.renames:
+        run.step("renumber %s %s -> %s" % (key, old, new), 0)
+    for tag in landed.bench_unapplied:
+        run.emit(
+            "note: %s %s renumbered under --bench-unapplied (recorded in the commit)" % (key, tag)
+        )
+    ctx.migrations.append((key, landed.sha, landed.renames))
+    return True
+
+
+def _pick_group(run, ctx, key, sub, shas):
+    """One `cherry-pick -x` sequence, settling each conflict the table settles and continuing. True on success."""
+    prefix = key.rstrip("/") + "/"
+    pick = retry_lock(sub, "cherry-pick", "-x", *shas)
+    # Each continue either finishes the sequence or stops on the next commit's conflict; one resolve per commit at most.
+    for _round in range(len(shas) + 1):
+        if pick.returncode == 0 or held_lock(sub, pick) or not _picking(sub):
+            break
+        resolved = resolve_pick(sub, key, run, ctx, run.emit)
+        if resolved is False:
+            return False
+        if resolved is None:
+            break
+        picked = git(sub, "rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD").stdout.strip()
+        pick = _continue(sub)
+        if pick.returncode == 0 or (_picking(sub) and _unmerged(sub)):
+            run.step("continue %s %s" % (key, picked[:12]), 0)
+    tail = (pick.stderr or pick.stdout).strip()[-TAIL:] if pick.returncode else ""
+    if run.step("pick %s" % key, pick.returncode, tail):
+        run.emit(_failed_pick_stop(sub, pick, key, prefix))
+        return False
+    return True
+
+
+def _land_sub(plan, run, key, sub, shas, branch, ctx):
     """One submodule's picks and its gitlink commit. True on success."""
     detached = git(sub, "symbolic-ref", "-q", "HEAD").returncode != 0
     if (
@@ -283,11 +504,13 @@ def _land_sub(plan, run, key, sub, shas, branch):
     ):
         return False
     before = git(sub, "rev-parse", "HEAD").stdout.strip()
-    pick = retry_lock(sub, "cherry-pick", "-x", *shas)
-    tail = (pick.stderr or pick.stdout).strip()[-TAIL:] if pick.returncode else ""
-    if run.step("pick %s" % key, pick.returncode, tail):
-        run.emit(_failed_pick_stop(sub, pick, key, key.rstrip("/") + "/"))
-        return False
+    for migration, group in _groups(sub, shas):
+        if migration:
+            ok = _land_migration(run, ctx, key, sub, group[0])
+        else:
+            ok = _pick_group(run, ctx, key, sub, group)
+        if not ok:
+            return False
     landed = git(sub, "rev-list", "--reverse", "%s..HEAD" % before).stdout.split()
     if len(landed) == len(shas):
         run.landed.extend(zip(shas, landed, strict=True))
@@ -316,9 +539,59 @@ def _land_gitlink(plan, run, key, landed, shas):
         os.unlink(msg)
 
 
-def execute(plan: LandPlan, *, emit=print, gen_cmd=GEN_DOCS, me="") -> int:
-    """Run the picks. Returns 0 when every pick landed, 1 on the first stop. With `me`, the review findings the landed commits name (`Fixes-Review:` trailers) are marked fixed once every pick has landed."""
+def _land_console(plan, run, ctx, sha):
+    """One console pick, settled by the table on a conflict. True on success."""
+    live = plan.live
+    pick = retry_lock(live, "cherry-pick", "-x", sha)
+    if pick.returncode == 0:
+        run.step("pick %s" % sha[:12], 0)
+        run.landed.append((sha, git(live, "rev-parse", "HEAD").stdout.strip()))
+        return True
+    resolved = None if held_lock(live, pick) else resolve_pick(live, ".", run, ctx, run.emit)
+    if resolved is False:
+        return False
+    if resolved:
+        cont = _continue(live)
+        if run.step(
+            "continue %s" % sha[:12],
+            cont.returncode,
+            cont.stderr.strip()[-TAIL:] if cont.returncode else "",
+        ):
+            run.emit(
+                "stop: continue failed for %s; the cherry-pick is left in progress"
+                % " ".join(resolved)
+            )
+            return False
+        run.landed.append((sha, git(live, "rev-parse", "HEAD").stdout.strip()))
+        return True
+    run.step("pick %s" % sha[:12], 1)
+    run.emit(_failed_pick_stop(live, pick, sha[:12]))
+    return False
+
+
+def execute(
+    plan: LandPlan,
+    *,
+    emit=print,
+    gen_cmd=GEN_DOCS,
+    me="",
+    table=None,
+    generators=None,
+    records_dir=None,
+    bench_unapplied=(),
+    ctx=None,
+) -> int:
+    """Run the picks. Returns 0 when every pick landed, 1 on the first stop. With `me`, the review findings the landed commits name (`Fixes-Review:` trailers) are marked fixed once every pick has landed.
+
+    `table` (a `land_resolvers.Table`) and `generators` (`{artifact id: argv}`) default to the live checkout's own; `records_dir` and `bench_unapplied` reach a migration renumber's bench check. A caller passing `ctx` reads back what landed (`ctx.migrations`)."""
     run = Runner(emit)
+    ctx = ctx or Context(plan.live)
+    ctx.live = plan.live
+    ctx.gen_cmd = gen_cmd
+    ctx.table = table if table is not None else ctx.table
+    ctx.generators = generators if generators is not None else ctx.generators
+    ctx.records_dir = records_dir if records_dir is not None else ctx.records_dir
+    ctx.bench_unapplied = tuple(bench_unapplied) or ctx.bench_unapplied
     live = plan.live
     dirty = _dirty_index([live, *(d for _k, d, _s in plan.subs)])
     if dirty:
@@ -326,25 +599,11 @@ def execute(plan: LandPlan, *, emit=print, gen_cmd=GEN_DOCS, me="") -> int:
         return 1
     branch = git(live, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
     for key, sub, shas in plan.subs:
-        if not _land_sub(plan, run, key, sub, shas, branch):
+        if not _land_sub(plan, run, key, sub, shas, branch, ctx):
             return 1
     for sha in plan.console:
-        pick = retry_lock(live, "cherry-pick", "-x", sha)
-        if pick.returncode == 0:
-            run.step("pick %s" % sha[:12], 0)
-            run.landed.append((sha, git(live, "rev-parse", "HEAD").stdout.strip()))
-            continue
-        resolved = (
-            None if held_lock(live, pick) else _resolve_generated(plan, run, gen_cmd, sha, emit)
-        )
-        if resolved:
-            run.landed.append((sha, git(live, "rev-parse", "HEAD").stdout.strip()))
-            continue
-        if resolved is False:
+        if not _land_console(plan, run, ctx, sha):
             return 1
-        run.step("pick %s" % sha[:12], 1)
-        emit(_failed_pick_stop(live, pick, sha[:12]))
-        return 1
     if me:
         _mark_reviews(plan, run, me)
     return run.rc
