@@ -38,7 +38,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PLAN_LIMIT_TABLE } from '../../packages/shared/src/subscription/plan-limit-table.js';
+import { PLAN_LIMIT_TABLE } from '../../packages/shared/src/subscription/plan-limit-table.ts';
 
 /**
  * Byte-order comparison, NOT `localeCompare`.
