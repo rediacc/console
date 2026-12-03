@@ -278,6 +278,35 @@ describe('the McpExecutor entrypoint', () => {
       reason: 'Error: connection dropped mid-forward',
     });
   });
+
+  it('never returns the forward secret in the EXECUTOR_FAILED reason', async () => {
+    const seen: Seen = { names: [], pins: [], calls: [] };
+    const env = envWith({ ok: true }, seen, { ok: true, answer: {} });
+    const namespace = env.ORG_EXECUTOR as unknown as {
+      get: (id: unknown) => Record<string, unknown>;
+    };
+    const get = namespace.get.bind(namespace);
+    namespace.get = (id) => ({
+      ...get(id),
+      mcpCall: () => Promise.reject(new Error(`bad body {"secret":"${SECRET}"} for ${SECRET}`)),
+    });
+    const answer = await entry(env).call({ orgId: 'org-7', placement: 0 }, forward());
+    expect(answer).toMatchObject({ ok: false, code: 'EXECUTOR_FAILED', status: 502 });
+    expect(JSON.stringify(answer)).not.toContain(SECRET);
+    expect((answer as { reason: string }).reason).toContain('[redacted]');
+  });
+
+  it('control: a failure that does not hold the secret keeps its reason verbatim', async () => {
+    const seen: Seen = { names: [], pins: [], calls: [] };
+    const env = envWith({ ok: true }, seen, { ok: true, answer: {} });
+    const namespace = env.ORG_EXECUTOR as unknown as {
+      get: (id: unknown) => Record<string, unknown>;
+    };
+    const get = namespace.get.bind(namespace);
+    namespace.get = (id) => ({ ...get(id), mcpCall: () => Promise.reject(new Error('timed out')) });
+    const answer = await entry(env).call({ orgId: 'org-7', placement: 0 }, forward());
+    expect((answer as { reason: string }).reason).toBe('Error: timed out');
+  });
 });
 
 describe('the GrantRevoker entrypoint', () => {
