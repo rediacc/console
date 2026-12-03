@@ -77,6 +77,42 @@
       }
     },
     {
+      "id": "animation-specs",
+      "title": "Run-animation static specs",
+      "when": "commit",
+      "outputs": ["packages/shared/src/cli-contract/data/animations.generated.json"],
+      "inputs": [
+        "packages/shared/src/cli-contract/data/contract.json",
+        "packages/shared/src/cli-contract/animation-spec.ts",
+        "packages/shared/src/cli-contract/mask.ts",
+        "packages/shared/src/telemetry/utils.ts",
+        "scripts/gen/gen-animation-specs.ts"
+      ],
+      "generator": "npx tsx scripts/gen/gen-animation-specs.ts",
+      "gate": "check:test-shared",
+      "deterministic": true,
+      "measured_s": 1.7,
+      "commit": {
+        "check": ["npx", "tsx", "scripts/gen/gen-animation-specs.ts", "--check"],
+        "stale_exit": 1,
+        "budget_s": 45,
+        "links": ["node_modules"],
+        "requires": [
+          {
+            "path": "node_modules/tsx",
+            "fix": "npm install && npm run install:natives"
+          }
+        ],
+        "blind": "None for the file itself: the generator reads contract.json and the shared sources from the commit's tree, not a built dist. The output also matches the `cli-contract` outputs glob, so committing it runs that checker too; packages/shared/src/cli-contract/__tests__/animation-spec.test.ts (check:test-shared) is the gate verdict.",
+        "control": {
+          "kind": "replace",
+          "path": "packages/shared/src/cli-contract/animation-spec.ts",
+          "old": "(PLAN-run-animations.md D2); do not hand-edit.';",
+          "new": "(PLAN-run-animations.md D2); do not edit by hand.';"
+        }
+      }
+    },
+    {
       "id": "plan-renders",
       "title": "Plan queue and plan index",
       "when": "commit",

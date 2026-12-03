@@ -53,6 +53,8 @@
         // npm script names them -- Python and the operator's own hand run those.
         "scripts/gen/generate-third-party-licenses.ts",
         "scripts/gen/fetch-directive-snapshot.ts",
+        // Run BY PATH: the `animation-specs` entry of .ci/config/generated-artifacts.json names `npx tsx scripts/gen/gen-animation-specs.ts` as its generator and `--check` as its commit-time check, and packages/shared/src/cli-contract/__tests__/animation-spec.test.ts runs it against a contract copy; no npm script names it (the package.json key budget is shrink-only).
+        "scripts/gen/gen-animation-specs.ts",
         // Run BY PATH from .ci/rediacc_ci/quality/gate_tree_writes.py (check:ci-gate-tree-writes), which no npm script names.
         "scripts/lib/tree-write-sites.ts",
         // Run BY PATH from the transactions of `npm run pins`: scripts/lib/pins/drivers/npm.ts plans its freshness-guard and pin-group steps as shell commands over this file, so no import reaches it.
