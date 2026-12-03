@@ -2271,8 +2271,9 @@
         "quote": {
           "captcha": "Lõpeta esmalt turvakontroll.",
           "company": "Ettevõte",
+          "consentContact": "Jaga selle partneriga ka minu nime ja e-posti aadressi, et ta saaks selle pakkumise kohta minuga ühendust võtta.",
           "consentEmail": "Saatke mulle see pakkumine e-postiga",
-          "consentPartner": "Jaga seda päringut ühe minu piirkonda teenindava sertifitseeritud partneriga. Partner on iseseisev vastutav töötleja ja võtab minuga ühendust.",
+          "consentPartner": "Jaga seda päringut ühe minu piirkonda teenindava sertifitseeritud partneriga, kes nimetatakse minu pakkumises. Partner saab minu ettevõtte nime ja e-posti domeeni iseseisva vastutava töötlejana.",
           "description": "Pakkumine ei ole siduv, on USA dollarites ilma käibemaksuta ja hoiab oma hinda 30 päeva. Sertifitseeritud partnerid määravad hinnad ise ja võivad pakkuda madalamaid.",
           "direct": "Osta otse hinnakirja hinnaga",
           "download": "Laadi pakkumine alla PDF-ina",
@@ -2616,7 +2617,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 2. jaanuar 2027",
+        "effectiveDate": "Jõustumiskuupäev: 3. jaanuar 2027",
         "title": "Meie privaatsuskohustus"
       },
       "meta": {
@@ -2648,7 +2649,8 @@
             "Plausible'i analüütikaandmed on koondatud ega sisalda isikuandmeid, seega andmete säilitamise poliitikad ei kehti nende suhtes.",
             "Tootetelemetria andmeid säilitatakse töötlemata jälgedena kuni 90 päeva silumise eesmärgil. Koondatud telemetria mõõdikuid säilitatakse kuni 12 kuud ja seejärel kustutatakse. Lisateavet leiate meie <a href=\"telemetry-policy\">telemetria poliitikast</a>.",
             "Konto nõustumiskirjeid säilitatakse konto kehtivuse ajal ja lisaks kolm (3) aastat, mis on Eesti õiguses lepinguliste nõuete üldine aegumistähtaeg. Tasuta litsentsi nõustumiskirjeid säilitatakse kolm (3) aastat alates nõustumisest. Mõlemad kustutatakse seejärel automaatselt.",
-            "Kampaaniakoodide lunastuste juures hoitavad IP-aadresside võtmega räsid kustutatakse 12 kuud pärast kampaania lõppu."
+            "Kampaaniakoodide lunastuste juures hoitavad IP-aadresside võtmega räsid kustutatakse 12 kuud pärast kampaania lõppu.",
+            "Hinnapakkumised koos nendega salvestatud kontaktandmete ja nõusolekukirjega kustutatakse 180 päeva pärast pakkumist. Partneri jaoks avatud registreeritud tehing jääb meie partnerikirjetesse selle tehingu kirjena ning me kustutame selles olevad kontaktandmed soovi korral."
           ],
           "id": "data-retention",
           "title": "5. Andmete säilitamine"
@@ -2670,7 +2672,8 @@
             "<strong>Plausible Analytics</strong> küpsisevaba, anonümiseeritud veebisaidi analüütika jaoks (isikuandmeid ei jagata)",
             "<strong>Telemetria töötlemine</strong> anonümiseeritud toote kasutusandmete jaoks, mis saadetakse koondamiseks ja analüüsiks meie enda telemetria lõpp-punkti Euroopa Liidus. Lõpp-punkt töötab Hostingeri pakutavatel virtuaalserveritel, mis majutab andmeid meie eest meie volitatud töötlejana, nagu on loetletud meie <a href=\"data-processing-agreement\">andmetöötluslepingus</a>, ega kasuta neid oma eesmärkidel. Me ei müü telemetriaandmeid ega jaga neid kellegi teisega (vt meie <a href=\"telemetry-policy\">telemetria poliitikat</a>)",
             "<strong>Õiguskaitseasutused</strong>, kui seda nõuab seadus, määrus või kehtiv õiguslik menetlus",
-            "<strong>Teie ühendatud mudelipakkuja</strong>, teie juhiste alusel, kui kasutate tehisintellekti agenti kaug-MCP kaudu: agendile tagastatud tööriista väljund läheb sellele pakkujale, kes töötleb seda teie enda lepingu alusel temaga. See pakkuja ei ole meie volitatud töötleja ega allvolitatud töötleja, sest Rediacc ei vali teda ega anna talle juhiseid. Mõned ühendused, näiteks Claude API MCP-ühendus, ei sobi nullandmesäilitusega"
+            "<strong>Teie ühendatud mudelipakkuja</strong>, teie juhiste alusel, kui kasutate tehisintellekti agenti kaug-MCP kaudu: agendile tagastatud tööriista väljund läheb sellele pakkujale, kes töötleb seda teie enda lepingu alusel temaga. See pakkuja ei ole meie volitatud töötleja ega allvolitatud töötleja, sest Rediacc ei vali teda ega anna talle juhiseid. Mõned ühendused, näiteks Claude API MCP-ühendus, ei sobi nullandmesäilitusega",
+            "<strong>Sertifitseeritud Rediacci partner</strong>, ainult siis, kui küsite hinnapakkumisel partneri pakkumist: partner saab teie ettevõtte nime ja e-posti domeeni ning teie nime ja e-posti aadressi ainult teie eraldi kontaktinõusolekul (vt jaotis 2.9)"
           ],
           "title": "4. Andmete jagamine ja kolmandad osapooled"
         },
@@ -2684,6 +2687,7 @@
             "Teenusega seotud teatiste saatmiseks (nt turbemuuendused, hoolduse teated)",
             "Veebisaidi kasutamise mustride mõistmiseks koondatud, anonüümsete analüütikate kaudu",
             "Vigade diagnoosimiseks, toote jõudluse parandamiseks ja toote arenduse suunamiseks anonümiseeritud kasutustelemetria kaudu (vt meie <a href=\"telemetry-policy\">telemetria poliitikat</a>)",
+            "Teie küsitud hinnapakkumise koostamiseks, selle teile e-postiga saatmiseks ja teie nõusolekul päringu edastamiseks sertifitseeritud partnerile",
             "Õiguslike kohustuste täitmiseks ja meie teenuse kasutustingimuste jõustamiseks"
           ],
           "title": "3. Kuidas me teie teavet kasutame"
@@ -2697,7 +2701,7 @@
             "accountData": {
               "content": [
                 "Kui loote Rediacc konto platvormi kasutamiseks, kogume teie nime, e-posti aadressi, organisatsiooni nime ja arveldusandmeid. Maksete töötlemist teostab meie kolmanda osapoole maksetöötleja; me ei salvesta täielikke krediitkaardinumbreid.",
-                "Kontoga koos salvestame ka selle esimese sisselogimise aja ning kui registreerimine algas lingilt, mis neid kandis, selle lingi kampaania allika, kanali ja nime (parameetrid <code>utm_source</code>, <code>utm_medium</code> ja <code>utm_campaign</code>). Kasutame neid ainult loendurina, et näha, mitu registreerunut kinnitab oma e-posti aadressi ja hakkab platvormi kasutama ning millised kampaaniad nad toovad; neid hoitakse koos kontoga ja kustutatakse koos sellega."
+                "Kontoga koos salvestame ka selle esimese sisselogimise aja ning kui registreerimine algas lingilt, mis neid kandis, selle lingi kampaania allika, kanali ja nime (parameetrid <code>utm_source</code>, <code>utm_medium</code> ja <code>utm_campaign</code>). Kasutame neid ainult koondatult lugemiseks, et näha, mitu registreerunut kinnitab oma e-posti aadressi ja hakkab platvormi kasutama ning millised kampaaniad nad toovad. Neid hoitakse osana konto andmetest ja kustutatakse koos kontoga ajal, mille jaotis 5 konto andmete jaoks annab."
               ],
               "title": "2.2 Kontoandmed"
             },
@@ -2745,6 +2749,14 @@
               "content": [
                 "Kui konto lunastab kampaaniakoodi, salvestame lunastuse juurde taotleva IP-aadressi võtmega räsi (kogu IPv4-aadressi või IPv6-aadressi /64 prefiksi), mitte kunagi aadressi ennast, ja kasutame seda ainult selleks, et piirata, mitu ühe kampaania lunastust ühelt võrguaadressilt tuleb. Räsi kustutatakse 12 kuud pärast kampaania lõppu. Õiguslik alus on meie õigustatud huvi pettuste vältimiseks (GDPR artikli 6 lõike 1 punkt f)."
               ]
+            },
+            "pricingQuotes": {
+              "content": [
+                "Kui küsite meie hinnakalkulaatorist pakkumist, salvestame kalkulaatorisse sisestatud andmed ja pakkumise. Teie e-posti aadress, nimi, ettevõte ja riik salvestatakse koos sellega ainult siis, kui märgite nõusolekuruudu: et saata teile pakkumine e-postiga või jagada päringut partneriga.",
+                "Partneri nõusoleku korral edastame päringu ühele teie riiki teenindavale sertifitseeritud Rediacci partnerile, kes nimetatakse teile pakkumises, avades selle partneri jaoks registreeritud tehingu. Partner saab teie ettevõtte nime ja teie e-posti aadressi domeeni. Teie nime ja e-posti aadressi saab partner alles siis, kui märgite ka eraldi kontaktinõusoleku, et ta saaks pakkumise kohta teiega ühendust võtta. Partner saab need andmed iseseisva vastutava töötlejana ja töötleb neid oma privaatsuspoliitika alusel.",
+                "Hoiame kontaktinõusoleku kohta registrit: kas see anti, millal, ning näidatud nõusolekuteksti versiooni ja kontrollsummat. Pakkumise e-postiga saatmise ja teie andmete partneriga jagamise õiguslik alus on teie nõusolek (GDPR artikli 6 lõike 1 punkt a). Võite selle igal ajal tagasi võtta, võttes meiega ühendust; tagasivõtmine ei tühista juba toimunud jagamist."
+              ],
+              "title": "2.9 Hinnapakkumised ja partnerite pakkumised"
             }
           },
           "title": "2. Kogutav teave"
@@ -10163,7 +10175,7 @@
                 "<strong>„Nõuetele vastav organisatsioon“</strong> on füüsiline isik, mittetulunduslik projekt, haridusasutus, avatud lähtekoodiga projekt või organisatsioon, mis ei ole avalik-õiguslik asutus ja millel on koos sidusettevõtetega vähem kui viiskümmend (50) töötajat (täistööajale taandatult, lepingupartnerid kaasa arvatud) ning viimase kaheteistkümne (12) kuu jooksul vähem kui 500 000 USD tulu koos kaasatud välisrahastusega.",
                 "Vastavus kinnitatakse kontoportaalis enda deklaratsiooniga. Professional aktiveeritakse kohe pärast deklaratsiooni esitamist ja jääb tasuta seni, kuni klient on nõuetele vastav organisatsioon. Deklaratsiooni uuendatakse iga kaheteistkümne (12) kuu järel ja seda muudetakse, kui klient enam nõuetele ei vasta. Ühele organisatsioonile koos sidusettevõtetega on saadaval üks tasuta Professional tellimus. Kui deklaratsioon aegub või tühistatakse, läheb konto tagasi Kogukonna paketile ja töötavad repositooriumid jätkavad tööd.",
                 "Rediacc võib organisatsiooni deklaratsiooni auditeerida kõige rohkem üks kord kaheteistkümne (12) kuu jooksul, teatades sellest kirjalikult viisteist (15) päeva ette ja küsides seda toetavaid mõistlikke dokumente. Organisatsioon võib vastata enne, kui Rediacc järelduse fikseerib. See punkt ei pane kliendile tõendamiskoormust, mille seadus paneb Rediaccile.",
-                "Kui audit näitab, et organisatsioon ei olnud nõuetele vastav organisatsioon, võib Rediacc tasuta Professional tellimuse tühistada ja esitada arve Professionali hinnakirjajärgse hinna alusel ajavahemiku eest, mil organisatsioon ei vastanud nõuetele, kuid mitte rohkem kui auditi teatele eelnenud kahekümne nelja (24) kuu eest, millele lisandub seadusjärgne intress. Audit ja tagantjärele arveldamine kehtivad ainult organisatsioonidele ja mitte kunagi tarbijale."
+                "Kui audit näitab, et organisatsioon ei olnud nõuetele vastav organisatsioon, võib Rediacc tasuta Professional tellimuse tühistada ja esitada arve Professionali hinnakirjajärgse hinna alusel ajavahemiku eest, mil organisatsioon ei vastanud nõuetele, kuid mitte rohkem kui auditi teatele eelnenud kahekümne nelja (24) kuu eest, millele lisandub seadusjärgne intress. Audit ja tagantjärele arveldamine kehtivad ainult organisatsioonidele ja mitte kunagi tarbijale. Eraisik, kellel on tasuta Professional tellimus eesmärkidel, mis ei ole seotud tema kaubandus-, ettevõtlus- või kutsetegevusega, on tarbija ning neid auditeid ja tagantjärele arveldamist tema suhtes kunagi ei kohaldata."
               ]
             },
             "community": {

@@ -2277,8 +2277,9 @@
         "quote": {
           "captcha": "Conclua primeiro a verificação de segurança.",
           "company": "Empresa",
+          "consentContact": "Partilhar também o meu nome e endereço de e-mail com esse parceiro, para que me possa contactar sobre este orçamento.",
           "consentEmail": "Enviem-me este orçamento por e-mail",
-          "consentPartner": "Partilhar este pedido com um parceiro certificado da minha região. O parceiro é um responsável pelo tratamento independente e vai contactar-me.",
+          "consentPartner": "Partilhar este pedido com um parceiro certificado da minha região, identificado junto com o meu orçamento. O parceiro recebe o nome da minha empresa e o domínio do meu e-mail, na qualidade de responsável pelo tratamento independente.",
           "description": "O orçamento não é vinculativo, está em USD sem IVA e mantém o preço durante 30 dias. Os parceiros certificados definem os seus próprios preços e podem oferecer preços mais baixos.",
           "direct": "Comprar direto ao preço de tabela",
           "download": "Transferir o orçamento em PDF",
@@ -2622,7 +2623,7 @@
         "title": "Tem dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 2 de janeiro de 2027",
+        "effectiveDate": "Data de entrada em vigor: 3 de janeiro de 2027",
         "title": "O Nosso Compromisso com a Privacidade"
       },
       "meta": {
@@ -2654,7 +2655,8 @@
             "Os dados de análise do Plausible são agregados e não contêm dados pessoais, pelo que as políticas de retenção de dados não lhes são aplicáveis.",
             "Os dados de telemetria do produto são retidos como rastreamentos brutos por até 90 dias para fins de depuração. As métricas de telemetria agregadas são retidas por até 12 meses e depois eliminadas. Para mais detalhes, consulte a nossa <a href=\"telemetry-policy\">Política de Telemetria</a>.",
             "Os registos de aceitação de uma conta são conservados durante a vigência da conta e três (3) anos adicionais, que é o prazo geral de prescrição das ações contratuais no direito estónio. Os registos de aceitação de uma Licença Gratuita são conservados durante três (3) anos a contar da aceitação. Em ambos os casos, são depois eliminados automaticamente.",
-            "Os hashes com chave de endereços IP guardados com as utilizações de códigos de campanha são eliminados 12 meses após o fim da campanha."
+            "Os hashes com chave de endereços IP guardados com as utilizações de códigos de campanha são eliminados 12 meses após o fim da campanha.",
+            "Os orçamentos de preços, com os dados de contacto e o registo de consentimento guardados com eles, são eliminados 180 dias após o orçamento. Um negócio registado aberto para um parceiro permanece nos nossos registos de parceiros como registo desse negócio e, a pedido, eliminamos os dados de contacto que contém."
           ],
           "id": "data-retention",
           "title": "5. Retenção de Dados"
@@ -2676,7 +2678,8 @@
             "<strong>Plausible Analytics</strong> para análise do sítio web sem cookies e anonimizada (não são partilhados dados pessoais)",
             "<strong>Processamento de telemetria</strong> de dados de utilização do produto anonimizados, que são enviados para o nosso próprio endpoint de telemetria na União Europeia para agregação e análise. O endpoint funciona em servidores virtuais fornecidos pela Hostinger, que aloja os dados por nossa conta na qualidade de nosso subcontratante, indicado no nosso <a href=\"data-processing-agreement\">Acordo de Tratamento de Dados</a>, e não os utiliza para fins próprios. Não vendemos dados de telemetria nem os partilhamos com mais ninguém (consulte a nossa <a href=\"telemetry-policy\">Política de Telemetria</a>)",
             "<strong>Autoridades policiais</strong> quando exigido por lei, regulamento ou processo legal válido",
-            "<strong>O provedor de modelos que o usuário conecta</strong>, por indicação do usuário, quando um agente de IA é usado por meio de MCP remoto: a saída das ferramentas devolvida ao agente é enviada a esse provedor, que a trata segundo o acordo próprio do usuário com ele. Esse provedor não é nosso subcontratante nem subcontratante ulterior, pois a Rediacc nem o escolhe nem lhe dá instruções. Alguns conectores, como o conector MCP da API do Claude, não são elegíveis para retenção zero de dados"
+            "<strong>O provedor de modelos que o usuário conecta</strong>, por indicação do usuário, quando um agente de IA é usado por meio de MCP remoto: a saída das ferramentas devolvida ao agente é enviada a esse provedor, que a trata segundo o acordo próprio do usuário com ele. Esse provedor não é nosso subcontratante nem subcontratante ulterior, pois a Rediacc nem o escolhe nem lhe dá instruções. Alguns conectores, como o conector MCP da API do Claude, não são elegíveis para retenção zero de dados",
+            "<strong>Um parceiro certificado da Rediacc</strong>, apenas quando pede uma oferta de parceiro num orçamento de preços: o parceiro recebe o nome da sua empresa e o domínio do e-mail, e o seu nome e endereço de e-mail apenas com o seu consentimento de contacto separado (ver secção 2.9)"
           ],
           "title": "4. Partilha de Dados e Terceiros"
         },
@@ -2690,6 +2693,7 @@
             "Para enviar comunicações relacionadas com o serviço (por exemplo, atualizações de segurança, avisos de manutenção)",
             "Para compreender os padrões de utilização do sítio web através de análise agregada e anónima",
             "Para diagnosticar erros, melhorar o desempenho do produto e orientar o desenvolvimento de produtos através de telemetria de utilização anonimizada (consulte a nossa <a href=\"telemetry-policy\">Política de Telemetria</a>)",
+            "Para preparar um orçamento de preços que solicite, enviá-lo por correio eletrónico e, com o seu consentimento, transmitir o pedido a um parceiro certificado",
             "Para cumprir obrigações legais e fazer cumprir os nossos Termos de Serviço"
           ],
           "title": "3. Como Utilizamos as Suas Informações"
@@ -2703,7 +2707,7 @@
             "accountData": {
               "content": [
                 "Quando cria uma conta Rediacc para utilizar a nossa plataforma, recolhemos o seu nome, endereço de correio eletrónico, nome da organização e dados de faturação. O processamento de pagamentos é efetuado pelo nosso processador de pagamentos terceiro; não armazenamos os números completos de cartões de crédito.",
-                "Com a conta, guardamos também a data do primeiro início de sessão e, quando o registo começou a partir de uma ligação que os incluía, a origem, o meio e o nome da campanha dessa ligação (os parâmetros <code>utm_source</code>, <code>utm_medium</code> e <code>utm_campaign</code>). Utilizamo-los apenas como contagens, para ver quantos registos confirmam o correio eletrónico e começam a utilizar a plataforma e que campanhas os trazem; são conservados com a conta e eliminados juntamente com ela."
+                "Com a conta, guardamos também a data do primeiro início de sessão e, quando o registo começou a partir de uma ligação que os incluía, a origem, o meio e o nome da campanha dessa ligação (os parâmetros <code>utm_source</code>, <code>utm_medium</code> e <code>utm_campaign</code>). Utilizamo-los apenas para contar, de forma agregada, quantos registos confirmam o correio eletrónico e começam a utilizar a plataforma e que campanhas os trazem. São guardados como parte dos dados da conta e eliminados juntamente com ela, no prazo que a secção 5 indica para os dados da conta."
               ],
               "title": "2.2 Dados da Conta"
             },
@@ -2751,6 +2755,14 @@
               "content": [
                 "Quando uma conta utiliza um código de campanha, guardamos com essa utilização um hash com chave do endereço IP de origem (o endereço IPv4 completo ou o prefixo /64 de um endereço IPv6), nunca o endereço em si, e usamo-lo apenas para limitar quantas utilizações de uma campanha provêm do mesmo endereço de rede. O hash é eliminado 12 meses após o fim da campanha. A base legal é o nosso interesse legítimo em prevenir a fraude (artigo 6.º, n.º 1, alínea f), do RGPD)."
               ]
+            },
+            "pricingQuotes": {
+              "content": [
+                "Quando solicita um orçamento na nossa calculadora de preços, guardamos os dados introduzidos na calculadora e o orçamento. O seu endereço de e-mail, nome, empresa e país só são guardados com ele quando assinala uma caixa de consentimento: para lhe enviarmos o orçamento por e-mail ou para partilharmos o pedido com um parceiro.",
+                "Com o consentimento relativo ao parceiro, transmitimos o pedido a um parceiro certificado da Rediacc que serve o seu país, identificado junto com o orçamento, abrindo um negócio registado para esse parceiro. O parceiro recebe o nome da sua empresa e o domínio do seu endereço de e-mail. Só quando também assinala o consentimento de contacto, separado, é que o parceiro recebe o seu nome e endereço de e-mail, para o poder contactar sobre o orçamento. O parceiro recebe estes dados na qualidade de responsável pelo tratamento independente e trata-os segundo a sua própria política de privacidade.",
+                "Conservamos um registo do consentimento de contacto: se foi dado, quando, e a versão e o checksum do texto de consentimento apresentado. O fundamento jurídico para enviar o orçamento por e-mail e para partilhar os seus dados com o parceiro é o seu consentimento (artigo 6.º, n.º 1, alínea a), do RGPD). Pode retirá-lo em qualquer momento contactando-nos; a retirada não desfaz uma partilha que já tenha ocorrido."
+              ],
+              "title": "2.9 Orçamentos de Preços e Ofertas de Parceiros"
             }
           },
           "title": "2. Informações que Recolhemos"
@@ -10171,7 +10183,7 @@
                 "Uma <strong>«Organização Elegível»</strong> é uma pessoa singular, um projeto sem fins comerciais, uma instituição de ensino, um projeto de código aberto ou uma organização que não seja um organismo público e que, juntamente com as suas afiliadas, tenha menos de cinquenta (50) pessoas ao serviço (em equivalente a tempo inteiro, incluindo prestadores de serviços) e menos de 500 000 USD de receitas e financiamento externo angariado nos últimos doze (12) meses.",
                 "A elegibilidade é declarada pelo próprio no portal de conta. O Professional é ativado assim que a declaração é submetida e mantém-se gratuito enquanto o Cliente for uma Organização Elegível. A declaração é renovada a cada doze (12) meses e atualizada quando o Cliente deixa de ser elegível. Existe uma Subscrição Professional gratuita por organização e respetivas afiliadas. Quando uma declaração caduca ou é revogada, a Conta regressa ao Community e os Repositórios em execução continuam a funcionar.",
                 "A Rediacc pode auditar a declaração de uma organização no máximo uma vez em cada doze (12) meses, mediante aviso escrito com quinze (15) dias de antecedência, pedindo documentos razoáveis que a comprovem. A organização pode responder antes de a Rediacc registar uma conclusão. A presente Secção não transfere para o Cliente qualquer ónus da prova que a lei atribua à Rediacc.",
-                "Se uma auditoria demonstrar que uma organização não era uma Organização Elegível, a Rediacc pode revogar a Subscrição Professional gratuita e faturar o preço de tabela do Professional relativo ao período em que a organização não era elegível, até ao máximo dos vinte e quatro (24) meses anteriores ao aviso de auditoria, acrescido de juros à taxa legal. As auditorias e a faturação retroativa aplicam-se apenas a organizações e nunca a um consumidor."
+                "Se uma auditoria demonstrar que uma organização não era uma Organização Elegível, a Rediacc pode revogar a Subscrição Professional gratuita e faturar o preço de tabela do Professional relativo ao período em que a organização não era elegível, até ao máximo dos vinte e quatro (24) meses anteriores ao aviso de auditoria, acrescido de juros à taxa legal. As auditorias e a faturação retroativa aplicam-se apenas a organizações e nunca a um consumidor. Uma pessoa singular que detenha a Subscrição Professional gratuita para fins alheios à sua atividade comercial, empresarial ou profissional é um consumidor, e estas auditorias e a faturação retroativa nunca se aplicam a essa pessoa."
               ]
             },
             "community": {

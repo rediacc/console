@@ -852,15 +852,15 @@
         "set": {
           "descriptionShort": "Bir JSON Pointer konumuna yapılandırma değeri yazar",
           "description": "JSON Pointer konumuna yapılandırma değeri yaz. Hassas yollar --current gerektirir (bilgi kapısı).",
-          "optionCurrent": "Mevcut açık metin değer, hassas yol değişikliklerinde gerekli (bilgi kapısı kanıtı)",
-          "optionNew": "Yeni değer ({, [, \", true/false/null veya sayı ile başlıyorsa JSON olarak ayrıştırılır)",
+          "optionCurrent": "Mevcut açık metin değer, hassas yol değişikliklerinde gerekli (bilgi kapısı kanıtı). Stdin'den okumak için `-` verin.",
+          "optionNew": "Yeni değer ({, [, \", true/false/null veya sayı ile başlıyorsa JSON olarak ayrıştırılır). Stdin'den okumak için `-` verin.",
           "optionPointer": "Alana işaret eden JSON Pointer (örn. /credentials/cfDnsApiToken)",
           "success": "{{pointer}} ayarlandı"
         },
         "unset": {
           "descriptionShort": "Bir JSON Pointer konumundaki yapılandırma değerini siler",
           "description": "JSON Pointer konumundaki yapılandırma değerini sil. Hassas yollar --current gerektirir.",
-          "optionCurrent": "Mevcut açık metin değer, hassas yol silmelerinde gerekli",
+          "optionCurrent": "Mevcut açık metin değer, hassas yol silmelerinde gerekli. Stdin'den okumak için `-` verin.",
           "optionPointer": "Alana işaret eden JSON Pointer (örn. /credentials/cfDnsApiToken)",
           "success": "{{pointer}} kaldırıldı"
         }
@@ -2436,7 +2436,7 @@
         "starting": "\"{{machine}}\" üzerinde \"{{repository}}\" {{size}} olarak yeniden boyutlandırılıyor..."
       },
       "secret": {
-        "currentOption": "Önceki değerin SHA-256 özeti (passwd tarzı önkoşul). Aracı bağlamında üzerine yazma için zorunludur; ilk yazma için isteğe bağlıdır.",
+        "currentOption": "Önceki açık metin değer (passwd tarzı önkoşul). Üzerine yazma ve kaldırma için gerekli; --rotate-secret ile birlikte kullanılamaz. Stdin'den okumak için `-` verin.",
         "description": "Dağıtım sırasında enjekte edilen depo başına sırları yönet. İki mod: env (compose ${VAR} enterpolasyonu ile REDIACC_SECRET_<KEY>) ve file (ana bilgisayarda tmpfs, /var/run/rediacc/net-<networkId>/secrets/<KEY>, Docker compose `secrets:` bloğu ile bağlanır). Sırlar hiçbir zaman şifreli LUKS imajına girmez, bu yüzden fork'lar hiçbirini miras almaz. Dış sistemler fork'u farklı bir kimlik (principal) olarak görür.",
         "descriptionShort": "Depo başına dağıtım sırrı yönetimi (env / file)",
         "get": {
@@ -3613,11 +3613,17 @@
         "prereqRetry": "Ardından tekrar çalıştırın: {{cmd}}",
         "attachEntry": "{{id}} (v{{version}}, değiştirilme: {{modified}})",
         "attachNew": "Bu yerel yapılandırmadan yeni bir kayıt oluştur",
+        "existsForTeamPrompt": "Bu ekipte zaten {{id}} yapılandırması var ve kuruluş ekip başına tek yapılandırmaya izin veriyor. Ona bağlanılsın mı?",
+        "existsForTeamDeclined": "Etkinleştirme iptal edildi: bu ekipte zaten {{id}} yapılandırması var ve kuruluş ekip başına tek yapılandırmaya izin veriyor. Hiçbir şey değiştirilmedi. Ona bağlanmak için komutu --config-id {{id}} ile yeniden çalıştırın.",
+        "existsForTeamHeadless": "Bu ekipte zaten {{id}} yapılandırması var ve kuruluş ekip başına tek yapılandırmaya izin veriyor. Hiçbir şey değiştirilmedi. Ona bağlanmak için komutu --config-id {{id}} ile yeniden çalıştırın ya da bir sahipten veya yöneticiden ekip başına birden çok yapılandırmaya izin vermesini isteyin.",
+        "nameTaken": "Bu ekibin başka bir yapılandırması \"{{name}}\" adını zaten kullanıyor ({{id}} yapılandırması). Hiçbir şey değiştirilmedi. Ona bağlanmak için komutu --config-id {{id}} ile yeniden çalıştırın ya da başka bir --name seçin.",
+        "nameInvalid": "\"{{name}}\" kullanılabilir bir yapılandırma adı değil. Ad 1 ile 64 karakter arasında olmalıdır.",
         "attachPrompt": "Bu depoda zaten yapılandırmalar var. Birine bağlanmak mı, yoksa yeni kayıt oluşturmak mı istersiniz?",
         "configIdNotFound": "Bu depoda size görünen {{id}} yapılandırması yok. Mevcut olanlar: {{available}}",
         "listFailedRefused": "Depodaki yapılandırmalar listelenemedi ({{error}}). Hiçbir şey değiştirilmedi: şimdi etkinleştirmek yinelenen bir kayıt oluşturabilir. Yeniden deneyin ya da belirli bir yapılandırmaya bağlamak için --config-id <id> verin.",
         "optionApiUrl": "Hesap sunucusu URL'si",
         "optionConfigId": "Yeni kayıt oluşturmak yerine depodaki bu mevcut yapılandırmaya bağlan",
+        "optionName": "Yapılandırmanın depoda kaydedileceği ad (varsayılan: yerel yapılandırmanın adı)",
         "optionForce": "Farklı olan yerel içeriği onay almadan sunucu kopyasıyla değiştir",
         "optionReseal": "Sunucudaki eski zarfın üzerine bu cihazın kopyasını onay sormadan yeniden mühürleyip yaz",
         "overwriteAborted": "Etkinleştirme iptal edildi: Yerel yapılandırma \"{{config}}\", sunucu kopyasından farklı içerik barındırıyor. Değiştirmek için --force ile yeniden çalıştırın veya etkileşimli bir terminalde onaylayın.",
@@ -3725,6 +3731,7 @@
         "warning": "Bu işlem, kuruluşun tüm yapılandırmasının şifrelendiği anahtarı döndürür. Diğer tüm cihazların ardından yeniden bağlanması gerekir."
       },
       "conflictRetryExhausted": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ başka bir cihazla çakışıyor. Komutu yeniden çalıştırın.",
+      "mergeKeptLocal": "{{config}} yapılandırması: {{pointer}} v{{version}} sürümünde de değişmişti; bu komutun değeri korundu",
       "preconditionFailed": "\"{{config}}\" yapılandırması: sunucu {{paths}} öğesini kaldıran bir değişikliği reddetti, çünkü bu cihaz kayıtlı değerleri gördüğünü kanıtlayamadı. \"{{cmd}}\" ile yenileyip komutu tekrar çalıştırın.",
       "secretStore": {
         "keyctlMissing": "Bu cihazın yapılandırma depolaması anahtarını tutacak yeri yok: `keyctl` kurulu değil, bu yüzden çekirdek anahtarlığına ulaşılamıyor. Hiçbir şey kaydedilmedi. keyutils paketini kurun ya da anahtarı diskte bir dosyada (0600 kipi) tutmak için REDIACC_SECRET_STORE=file ayarlayın.",
@@ -4036,6 +4043,7 @@
       "machineNotFound": "\"{{name}}\" makinesi yapılandırmada bulunamadı. Mevcut: {{available}}.",
       "noActiveConfig": "Aktif yapılandırma yok",
       "pointerNotFound": "Pointer \"{{pointer}}\" bulunamadı",
+      "stdinTwice": "Stdin tek bir değer taşır, bu yüzden --new ve --current ikisi birden `-` olamaz. Birini stdin'den okuyun, diğerini değer olarak verin.",
       "retiredKey": "\"{{key}}\" varsayılanı artık mevcut değil. Geçerli anahtarlar: {{keys}}"
     },
     "container": {
@@ -4119,7 +4127,8 @@
       "secret": {
         "badMode": "Geçersiz --mode \"{{mode}}\". İzin verilen: env, file.",
         "emptyValue": "Gizli değer boş olamaz (stdin hiç bayt üretmedi).",
-        "mutuallyExclusive": "--current ve --rotate-secret karşılıklı dışlayıcıdır. Birini seçin: önceki değeri doğrulamak için --current veya doğrulama olmadan döndürmek için --rotate-secret."
+        "mutuallyExclusive": "--current ve --rotate-secret karşılıklı dışlayıcıdır. Birini seçin: önceki değeri doğrulamak için --current veya doğrulama olmadan döndürmek için --rotate-secret.",
+        "stdinTwice": "Stdin tek bir değer taşır, bu yüzden --value ve --current ikisi birden `-` olamaz. Birini stdin'den okuyun, diğerini değer olarak verin."
       },
       "networkIdInUse": "\"{{repository}}\" deposunun {{networkId}} ağ kimliği, \"{{machine}}\" makinesinde zaten {{holder}} tarafından kullanılıyor. Makinenin kaydettiği kimlikleri almak için `rdc config reconcile` çalıştırın.",
       "networkIdNotRecorded": "\"{{machine}}\" makinesi \"{{repository}}\" deposunu barındırıyor ancak onun için ağ kimliği kaydetmemiş, bu yüzden devralınacak bir kimlik yok. Depoyu makinede bir kez başlatın, ardından `rdc config reconcile` çalıştırın.",

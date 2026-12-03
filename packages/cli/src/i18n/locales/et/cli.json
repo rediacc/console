@@ -852,15 +852,15 @@
         "set": {
           "descriptionShort": "Kirjuta konfiguratsiooni väärtus JSON-osutil",
           "description": "Kirjuta konfiguratsiooni väärtus JSON-osutil. Tundlikud teed nõuavad --current (teadmisvärav).",
-          "optionCurrent": "Praegune lihttekstiline väärtus, nõutav tundlike teede mutatsioonide jaoks (teadmisvärava tõend)",
-          "optionNew": "Uus väärtus (parsitakse JSON-ina, kui näeb välja nagu JSON: {, [, \", true/false/null/number)",
+          "optionCurrent": "Praegune lihttekstiline väärtus, nõutav tundlike teede muutmisel (teadmisvärava tõend). Stdin-ist lugemiseks anna `-`.",
+          "optionNew": "Uus väärtus (parsitakse JSON-ina, kui näeb välja nagu JSON: {, [, \", true/false/null/number). Stdin-ist lugemiseks anna `-`.",
           "optionPointer": "JSON-osuti väljale (nt /credentials/cfDnsApiToken)",
           "success": "Seati {{pointer}}"
         },
         "unset": {
           "descriptionShort": "Kustuta konfiguratsiooni väärtus JSON-osutil",
           "description": "Kustuta konfiguratsiooni väärtus JSON-osutil. Tundlikud teed nõuavad --current.",
-          "optionCurrent": "Praegune lihttekstiline väärtus, nõutav tundlike teede kustutamiseks",
+          "optionCurrent": "Praegune lihttekstiline väärtus, nõutav tundlike teede kustutamisel. Stdin-ist lugemiseks anna `-`.",
           "optionPointer": "JSON-osuti väljale (nt /credentials/cfDnsApiToken)",
           "success": "Eemaldati {{pointer}}"
         }
@@ -2436,7 +2436,7 @@
         "starting": "Hoidla \"{{repository}}\" suuruse muutmine suuruseni {{size}} masinal \"{{machine}}\"..."
       },
       "secret": {
-        "currentOption": "Eelmine lihttekstiline väärtus (parool-stiilis eeltingimus). Nõutav ülekirjutamisel/unset puhul; vastastikku välistav lipuga --rotate-secret.",
+        "currentOption": "Eelmine lihttekstiline väärtus (passwd-stiilis eeltingimus). Nõutav ülekirjutamisel ja eemaldamisel; ei sobi kokku valikuga --rotate-secret. Stdin-ist lugemiseks anna `-`.",
         "description": "Halda hoidlapõhiseid saladusi, mis süstitakse juurutamisel. Ainult kirjutamine: get tagastab ainult räsi (mitte lihtteksti), set/unset nõuavad --current räsi vastavust või --rotate-secret. Kaks edastusrežiimi: env (REDIACC_SECRET_<KEY>) ja file (tmpfs asukohas /var/run/rediacc/net-<networkId>/secrets/<KEY> läbi compose `secrets:`). Saladused ei satu kunagi krüpteeritud LUKS-kujutisesse; forkid ei päri neid.",
         "descriptionShort": "Halda hoidlapõhiseid juurutusajasaladusi (env / file)",
         "get": {
@@ -3613,11 +3613,17 @@
         "prereqRetry": "Seejärel käivita uuesti: {{cmd}}",
         "attachEntry": "{{id}} (v{{version}}, muudetud {{modified}})",
         "attachNew": "Loo selle kohaliku konfiguratsiooni põhjal uus kirje",
+        "existsForTeamPrompt": "Sellel meeskonnal on juba konfiguratsioon {{id}} ja organisatsioon lubab meeskonna kohta ühe konfiguratsiooni. Kas ühendada sellega?",
+        "existsForTeamDeclined": "Lubamine katkestati: sellel meeskonnal on juba konfiguratsioon {{id}} ja organisatsioon lubab meeskonna kohta ühe konfiguratsiooni. Midagi ei muudetud. Sellega ühendamiseks käivita käsk uuesti valikuga --config-id {{id}}.",
+        "existsForTeamHeadless": "Sellel meeskonnal on juba konfiguratsioon {{id}} ja organisatsioon lubab meeskonna kohta ühe konfiguratsiooni. Midagi ei muudetud. Sellega ühendamiseks käivita käsk uuesti valikuga --config-id {{id}} või palu omanikul või administraatoril lubada meeskonna kohta mitu konfiguratsiooni.",
+        "nameTaken": "Selle meeskonna teine konfiguratsioon kasutab juba nime \"{{name}}\" (konfiguratsioon {{id}}). Midagi ei muudetud. Sellega ühendamiseks käivita käsk uuesti valikuga --config-id {{id}} või vali teine --name.",
+        "nameInvalid": "\"{{name}}\" ei kõlba konfiguratsiooni nimeks. Nimi on 1 kuni 64 märki pikk.",
         "attachPrompt": "Selles hoidlas on juba konfiguratsioone. Kas ühendad ühega neist või loo uus kirje?",
         "configIdNotFound": "Konfiguratsioon {{id}} pole selles hoidlas sulle nähtav. Saadaval: {{available}}",
         "listFailedRefused": "Hoidla konfiguratsioone ei õnnestunud loetleda ({{error}}). Midagi ei muudetud: kui lubaksid nüüd, võiks tekkida topeltkirje. Proovi uuesti või lisa --config-id <id>, et siduda kindla konfiguratsiooniga.",
         "optionApiUrl": "Kontosserveri URL",
         "optionConfigId": "Ühenda selle hoidla olemasoleva konfiguratsiooniga uue kirje loomise asemel",
+        "optionName": "Nimi, mille all konfiguratsioon hoidlas registreeritakse (vaikimisi: kohaliku konfiguratsiooni nimi)",
         "optionForce": "Asenda erinev kohalik sisu serveri koopiaga ilma kinnituseta",
         "optionReseal": "Pitseeri selle seadme koopia uuesti ja kirjuta see ilma kinnituseta serveris oleva vanema ümbriku peale",
         "overwriteAborted": "Aktiveerimine katkestati: kohalik konfiguratsioon \"{{config}}\" sisaldab serveri koopiast erinevat sisu. Käivita uuesti lipuga --force, et see asendada, või kinnita interaktiivses terminalis.",
@@ -3725,6 +3731,7 @@
         "warning": "See roteerib võtme, millega kogu organisatsiooni konfiguratsioon on krüpteeritud. Iga teine seade peab pärast uuesti liituma."
       },
       "conflictRetryExhausted": "Konfiguratsioon \"{{config}}\" on 3 katse järel endiselt konfliktis teise seadmega. Käivita käsk uuesti.",
+      "mergeKeptLocal": "konfiguratsioon {{config}}: {{pointer}} muutus ka versioonis v{{version}}; selle käsu väärtus jäi alles",
       "preconditionFailed": "Konfiguratsioon „{{config}}“: server lükkas tagasi muudatuse, mis eemaldab {{paths}}, sest see seade ei suutnud tõestada, et nägi salvestatud väärtusi. Värskendage käsuga „{{cmd}}“ ja käivitage käsk uuesti.",
       "secretStore": {
         "keyctlMissing": "Sellel seadmel pole kohta, kus hoida oma konfiguratsioonihoidla võtit: `keyctl` ei ole paigaldatud, seega pole kerneli võtmerõngas kättesaadav. Midagi ei salvestatud. Paigalda pakett keyutils või määra REDIACC_SECRET_STORE=file, et hoida võtit selle asemel kettal failis (režiim 0600).",
@@ -4036,6 +4043,7 @@
       "machineNotFound": "Masina \"{{name}}\" ei leitud konfiguratsioonist. Saadaval: {{available}}.",
       "noActiveConfig": "Aktiivset konfiguratsiooni ei ole",
       "pointerNotFound": "Osutit \"{{pointer}}\" ei leitud",
+      "stdinTwice": "Stdin sisaldab ühte väärtust, seega --new ja --current ei saa mõlemad olla `-`. Loe üks stdin-ist ja anna teine väärtusena.",
       "retiredKey": "Vaikeväärtust \"{{key}}\" enam ei ole. Kehtivad võtmed: {{keys}}"
     },
     "container": {
@@ -4119,7 +4127,8 @@
       "secret": {
         "badMode": "Vigane --mode \"{{mode}}\". Lubatud: env, file.",
         "emptyValue": "Saladuse väärtus ei saa olla tühi (stdin ei andnud baite).",
-        "mutuallyExclusive": "--current ja --rotate-secret ei saa koos kasutada. Vali üks: --current eelmise väärtuse kontrollimiseks või --rotate-secret kontrollimiseta roteerimiseks."
+        "mutuallyExclusive": "--current ja --rotate-secret ei saa koos kasutada. Vali üks: --current eelmise väärtuse kontrollimiseks või --rotate-secret kontrollimiseta roteerimiseks.",
+        "stdinTwice": "Stdin sisaldab ühte väärtust, seega --value ja --current ei saa mõlemad olla `-`. Loe üks stdin-ist ja anna teine väärtusena."
       },
       "networkIdInUse": "Hoidla \"{{repository}}\" võrgu-ID {{networkId}} on masinas \"{{machine}}\" juba hõivatud: {{holder}}. Masinas salvestatud ID-de ülevõtmiseks käivita `rdc config reconcile`.",
       "networkIdNotRecorded": "Masinas \"{{machine}}\" on hoidla \"{{repository}}\", kuid selle võrgu ID-d ei ole salvestatud, seega pole midagi üle võtta. Käivita hoidla masinas üks kord ja seejärel käivita `rdc config reconcile`.",

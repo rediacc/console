@@ -852,15 +852,15 @@
         "set": {
           "descriptionShort": "Grava um valor da configuração em um JSON Pointer",
           "description": "Escrever um valor de configuração num Ponteiro JSON. Os caminhos sensíveis requerem --current (barreira de conhecimento).",
-          "optionCurrent": "Valor actual em texto simples, obrigatório para mutações em caminhos sensíveis (prova de barreira de conhecimento)",
-          "optionNew": "Novo valor (interpretado como JSON se parecer JSON: {, [, \", true/false/null/número)",
+          "optionCurrent": "Valor actual em texto simples, obrigatório para mutações em caminhos sensíveis (prova de barreira de conhecimento). Passe `-` para o ler do stdin.",
+          "optionNew": "Novo valor (interpretado como JSON se parecer JSON: {, [, \", true/false/null/número). Passe `-` para o ler do stdin.",
           "optionPointer": "Ponteiro JSON para o campo (por ex., /credentials/cfDnsApiToken)",
           "success": "{{pointer}} definido"
         },
         "unset": {
           "descriptionShort": "Remove um valor da configuração em um JSON Pointer",
           "description": "Eliminar um valor de configuração num Ponteiro JSON. Os caminhos sensíveis requerem --current.",
-          "optionCurrent": "Valor actual em texto simples, obrigatório para eliminações em caminhos sensíveis",
+          "optionCurrent": "Valor actual em texto simples, obrigatório para eliminações em caminhos sensíveis. Passe `-` para o ler do stdin.",
           "optionPointer": "Ponteiro JSON para o campo (por ex., /credentials/cfDnsApiToken)",
           "success": "{{pointer}} removido"
         }
@@ -2436,7 +2436,7 @@
         "starting": "A redimensionar \"{{repository}}\" para {{size}} em \"{{machine}}\"..."
       },
       "secret": {
-        "currentOption": "Valor anterior em texto simples (pré-condição estilo passwd). Obrigatório para sobrescrever/remover; mutuamente exclusivo com --rotate-secret.",
+        "currentOption": "Valor anterior em texto simples (pré-condição estilo passwd). Obrigatório para sobrescrever/remover; mutuamente exclusivo com --rotate-secret. Passe `-` para o ler do stdin.",
         "description": "Gerir segredos por repositório injectados no momento da implementação. Apenas de escrita: get devolve apenas o resumo (nunca o texto simples); set/unset requerem correspondência do resumo --current ou --rotate-secret. Dois modos de entrega: env (REDIACC_SECRET_<KEY>) e file (tmpfs em /var/run/rediacc/net-<networkId>/secrets/<KEY> via `secrets:` do compose). Os segredos nunca entram na imagem LUKS encriptada; os forks não herdam nenhum.",
         "descriptionShort": "Gerir segredos por repositório no momento da implementação (env / ficheiro)",
         "get": {
@@ -3613,11 +3613,17 @@
         "prereqRetry": "Depois, execute novamente: {{cmd}}",
         "attachEntry": "{{id}} (v{{version}}, modificada {{modified}})",
         "attachNew": "Criar uma nova entrada a partir desta configuração local",
+        "existsForTeamPrompt": "Esta equipa já tem a configuração {{id}} e a organização permite uma configuração por equipa. Associar a ela?",
+        "existsForTeamDeclined": "Ativação cancelada: esta equipa já tem a configuração {{id}} e a organização permite uma configuração por equipa. Nada foi alterado. Execute de novo com --config-id {{id}} para a associar.",
+        "existsForTeamHeadless": "Esta equipa já tem a configuração {{id}} e a organização permite uma configuração por equipa. Nada foi alterado. Execute de novo com --config-id {{id}} para a associar, ou peça a um proprietário ou administrador que permita várias configurações por equipa.",
+        "nameTaken": "Outra configuração desta equipa já usa o nome \"{{name}}\" (configuração {{id}}). Nada foi alterado. Execute de novo com --config-id {{id}} para a associar, ou escolha outro --name.",
+        "nameInvalid": "\"{{name}}\" não é um nome de configuração utilizável. Um nome tem de 1 a 64 caracteres.",
         "attachPrompt": "Este armazenamento já tem configurações. Associar a uma delas ou criar uma nova entrada?",
         "configIdNotFound": "Nenhuma configuração {{id}} está visível para si neste armazenamento. Disponíveis: {{available}}",
         "listFailedRefused": "Não foi possível listar as configurações do armazenamento ({{error}}). Nada foi alterado: ativar agora poderia criar uma entrada duplicada. Tente novamente ou use --config-id <id> para anexar a uma configuração específica.",
         "optionApiUrl": "URL do servidor de conta",
         "optionConfigId": "Associar a esta configuração existente do armazenamento em vez de criar uma nova entrada",
+        "optionName": "Nome sob o qual a configuração é registada no armazenamento (predefinição: o nome da configuração local)",
         "optionForce": "Substituir o conteúdo local divergente pela cópia do servidor sem confirmação",
         "optionReseal": "Selar de novo a cópia deste dispositivo por cima de um envelope antigo no servidor, sem confirmação",
         "overwriteAborted": "Activação abortada: a configuração local \"{{config}}\" tem conteúdo que difere da cópia do servidor. Execute novamente com --force para a substituir, ou confirme num terminal interativo.",
@@ -3725,6 +3731,7 @@
         "warning": "Isto roda a chave com que está encriptada toda a configuração da organização. Todos os outros dispositivos terão de voltar a ligar-se depois."
       },
       "conflictRetryExhausted": "A configuração \"{{config}}\" continua em conflito com outro dispositivo após 3 tentativas. Execute o comando novamente.",
+      "mergeKeptLocal": "configuração {{config}}: {{pointer}} também foi alterado na v{{version}}; foi mantido o valor deste comando",
       "preconditionFailed": "Configuração \"{{config}}\": o servidor recusou uma alteração que remove {{paths}}, porque este dispositivo não conseguiu provar que viu os valores guardados. Atualize com \"{{cmd}}\" e execute o comando de novo.",
       "secretStore": {
         "keyctlMissing": "Este dispositivo não tem onde guardar a sua chave do armazenamento de configuração: `keyctl` não está instalado, por isso o porta-chaves do kernel está fora de alcance. Nada foi guardado. Instale o pacote keyutils, ou defina REDIACC_SECRET_STORE=file para guardar a chave num ficheiro em disco (modo 0600).",
@@ -4036,6 +4043,7 @@
       "machineNotFound": "Máquina \"{{name}}\" não encontrada na configuração. Disponíveis: {{available}}.",
       "noActiveConfig": "Nenhuma configuração ativa",
       "pointerNotFound": "Apontador \"{{pointer}}\" não encontrado",
+      "stdinTwice": "O stdin contém um só valor, por isso --new e --current não podem ser ambos `-`. Leia um do stdin e passe o outro como valor.",
       "retiredKey": "A predefinição \"{{key}}\" já não existe. Chaves válidas: {{keys}}"
     },
     "container": {
@@ -4119,7 +4127,8 @@
       "secret": {
         "badMode": "--mode \"{{mode}}\" inválido. Permitidos: env, file.",
         "emptyValue": "O valor do segredo não pode estar vazio (stdin não produziu bytes).",
-        "mutuallyExclusive": "--current e --rotate-secret são mutuamente exclusivos. Escolha um: --current para verificar o valor anterior, ou --rotate-secret para rodar sem verificação."
+        "mutuallyExclusive": "--current e --rotate-secret são mutuamente exclusivos. Escolha um: --current para verificar o valor anterior, ou --rotate-secret para rodar sem verificação.",
+        "stdinTwice": "O stdin contém um só valor, por isso --value e --current não podem ser ambos `-`. Leia um do stdin e passe o outro como valor."
       },
       "networkIdInUse": "O ID de rede {{networkId}} do repositório \"{{repository}}\" já está ocupado por {{holder}} na máquina \"{{machine}}\". Execute `rdc config reconcile` para adotar os IDs registrados na máquina.",
       "networkIdNotRecorded": "A máquina \"{{machine}}\" contém o repositório \"{{repository}}\", mas não registra um ID de rede para ele, então nenhum pode ser adotado. Suba o repositório uma vez na máquina e execute `rdc config reconcile`.",

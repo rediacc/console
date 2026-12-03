@@ -2264,8 +2264,9 @@
         "quote": {
           "captcha": "Önce güvenlik doğrulamasını tamamlayın.",
           "company": "Şirket",
+          "consentContact": "Adımı ve e-posta adresimi de bu iş ortağıyla paylaşın; böylece bu teklifle ilgili benimle iletişime geçebilsin.",
           "consentEmail": "Bu teklifi bana e-posta ile gönderin",
-          "consentPartner": "Bu talebi bölgemdeki sertifikalı bir iş ortağıyla paylaşın. İş ortağı bağımsız bir veri sorumlusudur ve benimle iletişime geçecektir.",
+          "consentPartner": "Bu talebi bölgemdeki sertifikalı bir iş ortağıyla paylaşın; iş ortağı teklifimde adıyla belirtilsin. İş ortağı şirket adımı ve e-posta alan adımı bağımsız veri sorumlusu olarak alır.",
           "description": "Teklif bağlayıcı değildir, KDV hariç USD cinsindendir ve fiyatını 30 gün korur. Sertifikalı iş ortakları fiyatlarını kendileri belirler ve daha düşük fiyat sunabilir.",
           "direct": "Liste fiyatıyla doğrudan satın alın",
           "download": "Teklifi PDF olarak indirin",
@@ -2609,7 +2610,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 2 Ocak 2027",
+        "effectiveDate": "Yürürlük Tarihi: 3 Ocak 2027",
         "title": "Gizlilik Taahhüdümüz"
       },
       "meta": {
@@ -2641,7 +2642,8 @@
             "Plausible analiz verileri toplu halde tutulur ve kişisel veri içermez, bu nedenle veri saklama politikaları bunlar için geçerli değildir.",
             "Ürün telemetri verileri, hata ayıklama amacıyla ham izler olarak 90 güne kadar saklanır. Toplu telemetri metrikleri 12 aya kadar saklanır ve ardından silinir. Ayrıntılar için <a href=\"telemetry-policy\">Telemetri Politikamıza</a> bakın.",
             "Bir hesabın kabul kayıtları hesabın ömrü boyunca ve ek olarak üç (3) yıl saklanır; bu süre Estonya hukukunda sözleşmesel talepler için genel zamanaşımı süresidir. Bir Ücretsiz Lisansın kabul kayıtları kabulden itibaren üç (3) yıl saklanır. Her iki durumda da süre dolunca otomatik olarak silinir.",
-            "Kampanya kodu kullanımlarıyla birlikte saklanan anahtarlı IP adresi özetleri, kampanyanın bitişinden 12 ay sonra silinir."
+            "Kampanya kodu kullanımlarıyla birlikte saklanan anahtarlı IP adresi özetleri, kampanyanın bitişinden 12 ay sonra silinir.",
+            "Fiyat teklifleri, birlikte saklanan iletişim bilgileri ve onay kaydıyla birlikte, tekliften 180 gün sonra silinir. Bir iş ortağı için açılan kayıtlı fırsat, o fırsatın kaydı olarak iş ortağı kayıtlarımızda kalır ve talep üzerine içindeki iletişim bilgilerini sileriz."
           ],
           "id": "data-retention",
           "title": "5. Veri Saklama"
@@ -2661,7 +2663,8 @@
             "Çerezsiz anonim web analitiği için <strong>Plausible Analytics</strong>",
             "<strong>Telemetri işleme</strong>, anonimleştirilmiş ürün kullanım verileri için; bu veriler toplama ve analiz amacıyla Avrupa Birliği'ndeki kendi telemetri uç noktamıza gönderilir. Uç nokta, Hostinger tarafından sağlanan sanal sunucularda çalışır; Hostinger verileri bizim işleyenimiz olarak bizim adımıza barındırır, <a href=\"data-processing-agreement\">Veri İşleme Sözleşmemizde</a> listelenmiştir ve verileri kendi amaçları için kullanmaz. Telemetri verilerini satmayız ve başka kimseyle paylaşmayız (bkz. <a href=\"telemetry-policy\">Telemetri Politikamız</a>)",
             "Kanun gerektirdiğinde <strong>kolluk kuvvetleri</strong>",
-            "<strong>Kullanıcının bağladığı model sağlayıcı</strong>, kullanıcının yönlendirmesiyle, bir yapay zekâ ajanı uzak MCP üzerinden kullanıldığında: ajana dönen araç çıktısı bu sağlayıcıya gider ve sağlayıcı bunu kullanıcının kendisiyle yaptığı kendi sözleşmesi uyarınca işler. Bu sağlayıcı bizim işleyenimiz veya alt işleyenimiz değildir, çünkü Rediacc onu ne seçer ne de ona talimat verir. Claude API MCP bağlayıcısı gibi bazı bağlayıcılar sıfır veri saklama için uygun değildir"
+            "<strong>Kullanıcının bağladığı model sağlayıcı</strong>, kullanıcının yönlendirmesiyle, bir yapay zekâ ajanı uzak MCP üzerinden kullanıldığında: ajana dönen araç çıktısı bu sağlayıcıya gider ve sağlayıcı bunu kullanıcının kendisiyle yaptığı kendi sözleşmesi uyarınca işler. Bu sağlayıcı bizim işleyenimiz veya alt işleyenimiz değildir, çünkü Rediacc onu ne seçer ne de ona talimat verir. Claude API MCP bağlayıcısı gibi bazı bağlayıcılar sıfır veri saklama için uygun değildir",
+            "<strong>Sertifikalı bir Rediacc iş ortağı</strong>, yalnızca bir fiyat teklifinde iş ortağı teklifi istediğinizde: iş ortağı şirket adınızı ve e-posta alan adınızı, adınızı ve e-posta adresinizi ise yalnızca ayrı iletişim onayınızla alır (bkz. bölüm 2.9)"
           ],
           "title": "4. Veri Paylaşımı ve Üçüncü Taraflar"
         },
@@ -2675,7 +2678,8 @@
             "Hizmetle ilgili iletişimleri göndermek",
             "Web sitesi kullanım kalıplarını anlamak",
             "Anonimleştirilmiş kullanım telemetrisi aracılığıyla hataları teşhis etmek, ürün performansını artırmak ve ürün geliştirmeye rehberlik etmek (bkz. <a href=\"telemetry-policy\">Telemetri Politikamız</a>)",
-            "Yasal yükümlülüklere uymak"
+            "Talep ettiğiniz fiyat teklifini hazırlamak, size e-postayla göndermek ve onayınızla talebi sertifikalı bir iş ortağına iletmek",
+            "Yasal yükümlülüklere uymak ve Hizmet Koşullarımızı uygulamak"
           ],
           "title": "3. Bilgilerinizi Nasıl Kullanıyoruz"
         },
@@ -2686,7 +2690,7 @@
             "accountData": {
               "content": [
                 "Rediacc hesabı oluştururken adınızı, e-postanızı, kuruluş adınızı ve fatura bilgilerinizi topluyoruz.",
-                "Hesapla birlikte ilk ne zaman giriş yaptığını ve kaydın bunları taşıyan bir bağlantıdan başlaması hâlinde, o bağlantının kampanya kaynağını, ortamını ve adını (<code>utm_source</code>, <code>utm_medium</code> ve <code>utm_campaign</code> parametreleri) da saklıyoruz. Bunları yalnızca sayı olarak kullanıyoruz; kaç kaydın e-postasını doğrulayıp platformu kullanmaya başladığını ve hangi kampanyaların bu kayıtları getirdiğini görmek için. Hesapla birlikte tutulur ve hesapla birlikte silinir."
+                "Hesapla birlikte ilk ne zaman giriş yaptığını ve kaydın bunları taşıyan bir bağlantıdan başlaması hâlinde, o bağlantının kampanya kaynağını, ortamını ve adını (<code>utm_source</code>, <code>utm_medium</code> ve <code>utm_campaign</code> parametreleri) da saklıyoruz. Bunları yalnızca toplu olarak saymak için kullanıyoruz: kaç kaydın e-postasını doğrulayıp platformu kullanmaya başladığını ve hangi kampanyaların bu kayıtları getirdiğini görmek için. Hesap verilerinin bir parçası olarak saklanır ve 5. bölümde hesap verileri için belirtilen sürede hesapla birlikte silinir."
               ],
               "title": "2.2 Hesap Verileri"
             },
@@ -2734,6 +2738,14 @@
               "content": [
                 "Bir hesap bir kampanya kodu kullandığında, kullanım kaydıyla birlikte isteği yapan IP adresinin (IPv4 adresinin tamamı veya IPv6 adresinin /64 öneki) anahtarlı bir özetini saklarız; adresin kendisini asla saklamayız. Bu özeti yalnızca bir kampanyanın aynı ağ adresinden kaç kez kullanılabileceğini sınırlamak için kullanırız. Özet, kampanyanın bitişinden 12 ay sonra silinir. Hukuki dayanak, dolandırıcılığı önlemeye yönelik meşru menfaatimizdir (GDPR madde 6(1)(f))."
               ]
+            },
+            "pricingQuotes": {
+              "content": [
+                "Fiyat hesaplayıcımızdan teklif istediğinizde hesaplayıcıya girdiğiniz bilgileri ve teklifi saklarız. E-posta adresiniz, adınız, şirketiniz ve ülkeniz teklifle birlikte yalnızca bir onay kutusunu işaretlediğinizde saklanır: teklifi size e-postayla göndermemiz için ya da talebi bir iş ortağıyla paylaşmamız için.",
+                "İş ortağı onayınız varsa talebi, ülkenize hizmet veren ve teklifle birlikte size adıyla bildirilen tek bir sertifikalı Rediacc iş ortağına, o iş ortağı için kayıtlı bir fırsat açarak iletiriz. İş ortağı şirket adınızı ve e-posta adresinizin alan adını alır. İş ortağı adınızı ve e-posta adresinizi yalnızca ayrı iletişim onayını da işaretlediğinizde alır; böylece teklifle ilgili sizinle iletişime geçebilir. İş ortağı bu bilgileri bağımsız veri sorumlusu olarak alır ve kendi gizlilik politikası uyarınca işler.",
+                "İletişim onayının kaydını tutarız: verilip verilmediğini, ne zaman verildiğini ve gösterilen onay metninin sürümünü ve sağlama toplamını. Teklifi e-postayla göndermemizin ve bilgilerinizi iş ortağıyla paylaşmamızın hukuki dayanağı onayınızdır (GDPR madde 6(1)(a)). Onayınızı bizimle iletişime geçerek istediğiniz zaman geri çekebilirsiniz; geri çekme, daha önce gerçekleşmiş paylaşımı geri almaz."
+              ],
+              "title": "2.9 Fiyat Teklifleri ve İş Ortağı Teklifleri"
             }
           },
           "title": "2. Topladığımız Bilgiler"
@@ -10142,7 +10154,7 @@
                 "<strong>\"Uygun Kuruluş\"</strong>; bir birey, ticari olmayan bir proje, bir eğitim kurumu, açık kaynaklı bir proje ya da kamu kurumu olmayan ve bağlı şirketleriyle birlikte elliden (50) az çalışanı (tam zamanlı eşdeğer, yükleniciler dahil) bulunan ve son on iki (12) ayda gelir ile sağlanan dış finansman toplamı 500.000 ABD dolarının altında kalan bir kuruluştur.",
                 "Uygunluk, hesap portalında beyan esasına göre bildirilir. Profesyonel, beyan gönderilir gönderilmez etkinleştirilir ve Müşteri Uygun Kuruluş olmaya devam ettiği sürece ücretsiz kalır. Beyan her on iki (12) ayda bir yenilenir ve Müşteri uygunluğunu yitirdiğinde güncellenir. Her kuruluş ve bağlı şirketleri için bir ücretsiz Profesyonel Abonelik verilir. Bir beyanın süresi dolduğunda veya beyan iptal edildiğinde Hesap Topluluk planına döner; çalışan Depolar çalışmaya devam eder.",
                 "Rediacc, bir kuruluşun beyanını herhangi bir on iki (12) aylık dönemde en fazla bir kez, on beş (15) gün önceden yazılı bildirimde bulunarak ve beyanı destekleyen makul belgeler isteyerek denetleyebilir. Kuruluş, Rediacc bir tespit kaydetmeden önce yanıt verebilir. Bu Bölüm, kanunun Rediacc'a yüklediği hiçbir ispat yükünü Müşteriye aktarmaz.",
-                "Bir denetim, kuruluşun Uygun Kuruluş olmadığını gösterirse Rediacc ücretsiz Profesyonel Aboneliği iptal edebilir ve kuruluşun uygun olmadığı dönem için, denetim bildiriminden önceki yirmi dört (24) ayı aşmamak üzere, Profesyonel liste fiyatını yasal faiziyle birlikte faturalandırabilir. Denetim ve geriye dönük faturalandırma yalnızca kuruluşlara uygulanır, hiçbir zaman bir tüketiciye uygulanmaz."
+                "Bir denetim, kuruluşun Uygun Kuruluş olmadığını gösterirse Rediacc ücretsiz Profesyonel Aboneliği iptal edebilir ve kuruluşun uygun olmadığı dönem için, denetim bildiriminden önceki yirmi dört (24) ayı aşmamak üzere, Profesyonel liste fiyatını yasal faiziyle birlikte faturalandırabilir. Denetim ve geriye dönük faturalandırma yalnızca kuruluşlara uygulanır, hiçbir zaman bir tüketiciye uygulanmaz. Ücretsiz Profesyonel Aboneliğe ticari, işletmesel veya mesleki faaliyeti dışındaki amaçlarla sahip olan bir birey tüketicidir ve bu denetimler ile geriye dönük faturalandırma o bireye hiçbir zaman uygulanmaz."
               ]
             },
             "community": {
