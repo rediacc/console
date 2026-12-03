@@ -171,6 +171,7 @@ PLAN_RECORDS = (
 #: 2026-11-30 (ci:quick run 9, the cold-cache re-trace of check:test-workers): 71 -> 72. Traced on a cold vitest module cache, the state a CI checkout starts in, check:test-workers probes .ci/config/package.json (Node's nearest-package.json lookup for the ops-health.json that workers/ops-health/src/config.ts imports), which path-trace folds to `lists: ['.ci/config']`, so it joins the readers of .ci/config/plan-boxes.json (and carried-reds.json) like check:ci-actionlint. It reads no agent/ record, so a plan commit re-runs it only when that commit touches plan-boxes.json.
 #: 2026-11-30 (ede591202c vocabulary-parity gate): 72 -> 73. check:ci-vocabulary-parity's lock entry carries `names: ['**']` (a whole-name-set listing), so it joins the readers of every record like check:ci-domain-partition; the policy lacked it from the gate's first commit, and check:ci-record-paths was red on the tree until it was declared.
 #: 2026-12-03 (ci:quick red groups 3 4 7): 73 -> 74. check:ci-deploy-inventory joins: deploy_inventory.py PLAN_FILES names agent/plans/PLAN-cloud-inventory.md and its _done twin and plan_box_marks() reads them (deploy_inventory.py:445), a real plan reader the policy had not declared.
+#: 2026-12-03 (ci:quick red, check:ci-pytest): 74 -> 73. check:test-workers leaves the readers. It joined on 2026-11-30 through the `lists: ['.ci/config']` a cold vitest module cache traced (Node's nearest-package.json probe for ops-health.json), but the committed lock entry (re-traced in 901302cfed) names `.ci/config/ops-health.json` as a path and no `.ci/config` listing, and the gate opens no agent/ record and no plan-boxes.json, so the derivation no longer reaches it. Re-tracing it cold would bring the listing, and the entry, back.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -246,7 +247,6 @@ PLAN_READERS = frozenset(
         "check:ci-unverified-downloads",
         "check:ci-vocabulary-parity",
         "check:cli-examples",
-        "check:test-workers",
     }
 )
 #: The gates whose subject is the plan files. Each must be derived for the plan glob itself, whatever else moves.
@@ -361,8 +361,8 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comments above are the decision record and say 74; the literal is the set they count.
-    assert len(PLAN_READERS) == 74, "PLAN_READERS holds %d; update the dated comments" % len(
+    # The dated comments above are the decision record and say 73; the literal is the set they count.
+    assert len(PLAN_READERS) == 73, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)

@@ -1450,10 +1450,6 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
-        },
-        {
-          "id": "check:test-workers",
-          "evidence": "scripts/ci-runner/gates.lock.json:3383 (declared) lists .ci/config"
         }
       ],
       "notReaders": [
@@ -2275,10 +2271,6 @@
         {
           "id": "check:ci-vocabulary-parity",
           "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
-        },
-        {
-          "id": "check:test-workers",
-          "evidence": "scripts/ci-runner/gates.lock.json:3383 (declared) lists .ci/config"
         }
       ],
       "notReaders": [
