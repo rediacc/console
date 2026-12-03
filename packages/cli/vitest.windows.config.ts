@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { vitestMaxWorkers } from '../../scripts/lib/host-memory.mjs';
 
 // The Windows lane (PLAN-windows-lane D10, D13): the test files that exercise win32 or fake it, named one by one. A file is added by name once it has been measured on the Windows VM (`PYTHONPATH=.ci python3 -m rediacc_ci.drills.win_check -- --suite unit`); the whole suite is deliberately not run, because POSIX-only tests would fail on it for reasons that say nothing about win32.
 //
@@ -81,6 +82,8 @@ const posixPortable = [
 
 export default defineConfig({
   test: {
+    // Half the cores, and no more workers than half the free memory holds at 512 MB each (scripts/lib/host-memory.mjs); VITEST_MAX_WORKERS, the ci runner's grant, still overrides it.
+    maxWorkers: vitestMaxWorkers(),
     globalSetup: [fileURLToPath(new URL('../../scripts/lib/vitest-run-tmp.ts', import.meta.url))],
     fsModuleCachePath: fileURLToPath(
       new URL('../../node_modules/.vitest-cache-cli-windows', import.meta.url)
