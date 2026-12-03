@@ -160,6 +160,8 @@ const captchaKey = ciMode ? '' : siteKey;
 </section>
 
 <script>
+  import { createEstimator } from './estimate-flow';
+
   interface Labels {
     perMonth: string;
     perYear: string;
@@ -313,32 +315,19 @@ const captchaKey = ciMode ? '' : siteKey;
       errorEl.hidden = false;
     }
 
-    let sequence = 0;
     let timer: number | undefined;
-    async function estimate(): Promise<void> {
-      const mine = ++sequence;
-      priceEl.textContent = labels.loading;
-      try {
-        const res = await fetch(`${ACCOUNT_API}/pricing/estimate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(readInput()),
-        });
-        const body = (await res.json().catch(() => null)) as {
-          resolution?: Resolution;
-          error?: string;
-        } | null;
-        if (mine !== sequence) return;
-        if (!res.ok || !body?.resolution) {
-          showError(body?.error ?? labels.error);
-          return;
-        }
-        render(body.resolution);
-      } catch {
-        if (mine !== sequence) return;
-        showError(labels.error);
-      }
-    }
+    const estimate = createEstimator<Resolution>({
+      url: `${ACCOUNT_API}/pricing/estimate`,
+      errorLabel: labels.error,
+      readInput,
+      view: {
+        showLoading: () => {
+          priceEl.textContent = labels.loading;
+        },
+        showError,
+        render,
+      },
+    });
 
     function schedule(): void {
       orgBox.hidden = field('kind').value !== 'organization';

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { createEstimator } from '../pricing/estimate-flow';
 import { countryFromTrace, VAT_RATES_PERCENT, vatRateFor } from '../pricing/vat-rates';
 
 const read = (rel: string): string =>
@@ -44,12 +45,59 @@ describe('VAT rates', () => {
 });
 
 describe('PricingCalculator failed estimate', () => {
-  it('clears the loading label on both error paths', () => {
-    const src = read('../pricing/PricingCalculator.astro');
-    expect(src).toMatch(
-      /function showError\(message: string\): void \{\s*priceEl\.textContent = '';/
-    );
-    expect(src).toMatch(/showError\(body\?\.error \?\? labels\.error\)/);
-    expect(src).toMatch(/catch \{[^}]*showError\(labels\.error\)/);
+  const run = async (fetchImpl: typeof fetch) => {
+    const price = { text: '' };
+    const error = { text: '' };
+    const estimate = createEstimator<string>({
+      url: '/x',
+      errorLabel: 'Could not estimate',
+      readInput: () => ({}),
+      fetchImpl,
+      view: {
+        showLoading: () => {
+          price.text = 'Loading';
+        },
+        showError: (message) => {
+          price.text = '';
+          error.text = message;
+        },
+        render: (resolution) => {
+          price.text = resolution;
+        },
+      },
+    });
+    await estimate();
+    return { price, error };
+  };
+  const reply = (ok: boolean, body: unknown) =>
+    (async () => ({ ok, json: async () => body })) as unknown as typeof fetch;
+
+  it('clears the loading label when the request throws', async () => {
+    const { price, error } = await run((async () => {
+      throw new Error('offline');
+    }) as typeof fetch);
+    expect(price.text).toBe('');
+    expect(error.text).toBe('Could not estimate');
+  });
+
+  it('clears the loading label and shows the server message on a non-ok reply', async () => {
+    const { price, error } = await run(reply(false, { error: 'Bad input' }));
+    expect(price.text).toBe('');
+    expect(error.text).toBe('Bad input');
+  });
+
+  it('falls back to the label when an ok reply carries no resolution', async () => {
+    const { price, error } = await run(reply(true, {}));
+    expect(price.text).toBe('');
+    expect(error.text).toBe('Could not estimate');
+  });
+
+  it('renders a good reply', async () => {
+    const { price } = await run(reply(true, { resolution: '$99' }));
+    expect(price.text).toBe('$99');
+  });
+
+  it('wires the calculator through the estimator', () => {
+    expect(read('../pricing/PricingCalculator.astro')).toMatch(/createEstimator<Resolution>\(/);
   });
 });
