@@ -27,7 +27,7 @@ import time
 from typing import NamedTuple
 
 # land_resolvers imports this module back for the gen-docs predicates; both read each other only at call time.
-from rediacc_ci.dev import land_delta, land_migrations, land_preflight
+from rediacc_ci.dev import land_delta, land_followups, land_migrations, land_preflight
 from rediacc_ci.dev import land_resolvers as lr
 
 GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
@@ -236,6 +236,9 @@ class Runner:
         self.rc = 0
         self.landed: list[tuple[str, str]] = []  # (lease sha, landed sha), in landing order
         self.notes: list[str] = []  # refused review marks: shown and recorded, never a stop
+        self.accepts: list[
+            dict
+        ] = []  # `{plan, sig, command, rc}` per accept command run, for rail 4's tick-proven
 
     def step(self, name, rc, detail=""):
         self.emit("step %s rc=%d%s" % (name, rc, (" " + detail) if detail else ""))
@@ -301,6 +304,7 @@ class Context:
     skipped: list = dataclasses.field(default_factory=list)
     picks_done: bool = False
     landed: list = dataclasses.field(default_factory=list)
+    notes: list = dataclasses.field(default_factory=list)
 
     def resolvers(self, emit):
         if self.table is None:
@@ -934,6 +938,7 @@ def execute(
     ctx.bench_unapplied = tuple(bench_unapplied) or ctx.bench_unapplied
     ctx.lease_id = plan.lease_id
     ctx.landed = run.landed
+    ctx.notes = run.notes
     live = plan.live
     dirty = _dirty_index([live, *(d for _k, d, _s in plan.subs)])
     if dirty:
@@ -1593,6 +1598,7 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None):
         else:
             done = unlocked_check(lock, run, command)
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
+        _record_accept(run, messages, command, done.returncode)
         if run.step("check %s" % command, done.returncode, tail):
             if _timed_out(done):
                 run.emit("stop: check `%s` %s" % (command, tail))
@@ -1602,6 +1608,30 @@ def _check(run, ctx, box_text, narrow, messages, lock, base=None):
             )
             return False
     return True
+
+
+def _record_accept(run, messages, command, rc):
+    """One `{plan, sig, command, rc}` row per box the landed messages serve, for rail 4's tick-proven; the box's own Accept text decides which rows count."""
+    for plan, sig in _boxes_of(messages):
+        run.accepts.append({"plan": plan, "sig": sig, "command": command, "rc": rc})
+
+
+def run_followups(live, me, landed_shas, accepts_run, refused_marks, emit):
+    """Rail 4 of the bookkeeping rails (`land_followups`): investigation rows (operator ruling ASKED:2026-12-04T17:57Z, worded as recorded by land, not read), tick-proven with the accepts this landing ran, a second generate, and an item per refused review mark. The exit code of `land_followups.report`."""
+    steps = land_followups.run(
+        live,
+        me,
+        landed_shas,
+        accepts_run,
+        investigate=True,
+        refused_marks=refused_marks,
+        emit=emit,
+    )
+    return land_followups.report(steps, emit)
+
+
+def _refused_marks(notes):
+    return [n for n in notes if "review-mark" in n]
 
 
 def _tick_commit_lines(paths):
@@ -1755,11 +1785,20 @@ def _land_all_locked(plan, me, steps, run, **kw):
         emit(line)
     if run.step("gc", rc):
         return 1
+    run.notes.extend(ctx.notes)
+    owed = run_followups(
+        plan.live,
+        me,
+        [landed for _lease_sha, landed in ctx.landed],
+        run.accepts,
+        _refused_marks(run.notes),
+        emit,
+    )
     # The review-commit step commits its own records; what is still uncommitted is the tick batch.
     still = set(_status_paths(plan.live))
     for line in _tick_commit_lines([p for p in written if p in still]):
         emit(line)
-    return 0
+    return 1 if owed else 0
 
 
 # ---------------------------------------------------------------- land --batch (finding #401d5201)
@@ -2076,6 +2115,7 @@ def _batch_picks(leases, me, run, kw):
             return landed, deferred, True
         after = git(plan.live, "rev-parse", "HEAD").stdout.strip()
         changed = git(plan.live, "diff", "--name-only", "%s..%s" % (before, after)).stdout.split()
+        run.notes.extend(ctx.notes)
         landed.append(_Landed(item, ctx, _lease_messages(plan), changed))
     for entry in landed if me else ():
         plan = entry.item.plan
@@ -2084,6 +2124,7 @@ def _batch_picks(leases, me, run, kw):
         marks = Runner(run.emit)
         marks.landed = entry.ctx.landed
         _mark_reviews(plan, marks, me)
+        run.notes.extend(marks.notes)
         if marks.rc:
             run.rc = 1
             run.emit(
@@ -2692,6 +2733,8 @@ def _batch_accepts(landed, run, judged):
                 tail = (done.stderr or done.stdout).strip()[-TAIL:] if rc else ""
                 seen[key] = (rc, was_killed or _timed_out(done), tail)
             rc, no_verdict, tail = seen[key]
+            if not no_verdict:
+                _record_accept(run, entry.messages, command, rc)
             if no_verdict:
                 run.emit("step check %s %s rc=%d UNJUDGED %s" % (name, command, rc, tail))
                 blind[name] = "accept command `%s` was killed or timed out (rc %d)" % (command, rc)
@@ -2828,6 +2871,9 @@ def _batch_tail(landed, outcome, me, run, kw):
                 emit(line)
             ok = not run.step("gc %s" % name, rc)
         (ticked if ok else names).append(name)
+    landed_shas = [sha for e in ready for _lease_sha, sha in e.ctx.landed]
+    if run_followups(live, me, landed_shas, run.accepts, _refused_marks(run.notes), emit):
+        run.rc = 1
     return ticked, names
 
 

@@ -19,6 +19,7 @@ import types
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.dev import land_followups
 from rediacc_ci.dev import worktree_land_run as run
 from rediacc_ci.dev import worktree_lease as lease
 
@@ -31,6 +32,36 @@ GEN_CMD = (
     "p.write_text(re.sub(r'(?s)(gen-docs: x -->\\n).*?(\\n<!-- <<<)', r'\\g<1>%s\\g<2>', p.read_text()))"
     % REGEN,
 )
+
+
+# The real rail 4 call, read before the autouse fixture below replaces it.
+REAL_FOLLOWUPS = getattr(run, "run_followups", None)
+FOLLOWUPS: list = []
+
+
+@pytest.fixture(autouse=True)
+def _recorded_followups(monkeypatch):
+    """Rail 4 (`land_followups`) reads the real worklist, boxes and generators; every land here records its call instead, and a test that asks for a red follow-up sets `FOLLOWUPS_RC`."""
+    FOLLOWUPS.clear()
+    FOLLOWUPS_RC[0] = 0
+
+    def record(live, me, landed_shas, accepts_run, refused_marks, emit):
+        FOLLOWUPS.append(
+            {
+                "live": live,
+                "me": me,
+                "landed": list(landed_shas),
+                "accepts": list(accepts_run),
+                "refused": list(refused_marks),
+            }
+        )
+        emit("step followup recorded rc=%d" % FOLLOWUPS_RC[0])
+        return FOLLOWUPS_RC[0]
+
+    monkeypatch.setattr(run, "run_followups", record)
+
+
+FOLLOWUPS_RC = [0]
 
 
 def sh(cwd, *args):
@@ -3828,3 +3859,86 @@ def test_e204203f_1_control_a_clean_placement_keeps_an_earlier_failure_and_goes_
     runner.rc = 1
     assert run._place_and_commit(repo, runner, NOOP_GATE, ["l1"], []) is True
     assert runner.rc == 1
+
+
+# ---- rail 4 (bookkeeping rails #ddadb9d1): the follow-ups a landing owes after its picks ----
+
+
+def test_all_runs_the_followups_once_after_the_tail_with_the_landed_shas_and_the_accepts(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = Calls(repo)
+    rc, lines = land_all(
+        repo, [sha], calls, messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    assert len(FOLLOWUPS) == 1, lines
+    seen = FOLLOWUPS[0]
+    assert seen["me"] == "d778"
+    assert seen["landed"] == [sh(repo, "rev-parse", "HEAD")]
+    rows = {(r["plan"], r["sig"], r["command"], r["rc"]) for r in seen["accepts"]}
+    assert ("PLAN-fx.md", "abcd1234", "touch accept.ran", 0) in rows, seen["accepts"]
+    assert ("PLAN-fx.md", "abcd1234", "touch accept2.ran", 0) in rows, seen["accepts"]
+    assert seen["refused"] == []
+    followed = lines.index("step followup recorded rc=0")
+    assert followed > next(i for i, line in enumerate(lines) if line.startswith("step gc ")), lines
+
+
+def test_all_a_red_followup_makes_the_land_exit_1(repo):
+    FOLLOWUPS_RC[0] = 1
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    rc, lines = land_all(
+        repo, [sha], Calls(repo), messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 1, lines
+    assert "step followup recorded rc=1" in lines
+
+
+def test_all_passes_a_refused_review_mark_to_the_followups(repo):
+    refusing_worklist(repo)
+    message = boxed_message("Fixes-Review: abc12345.1\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    rc, lines = land_all(
+        repo, [sha], Calls(repo), messages={sha: message}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    refused = FOLLOWUPS[0]["refused"]
+    assert len(refused) == 1, refused
+    assert refused[0].startswith("note: review-mark abc12345.1"), refused
+
+
+def test_batch_runs_the_followups_once_for_the_green_leases(repo):
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made])
+    assert rc == 0, lines
+    assert len(FOLLOWUPS) == 1, lines
+    landed = FOLLOWUPS[0]["landed"]
+    assert len(landed) == 2, landed
+    assert all(sh(repo, "merge-base", "--is-ancestor", s, "HEAD") == "" for s in landed)
+
+
+def test_batch_a_red_followup_makes_the_batch_exit_1(repo):
+    FOLLOWUPS_RC[0] = 1
+    item, _calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([item])
+    assert rc == 1, lines
+    assert "step followup recorded rc=1" in lines
+
+
+def test_run_followups_calls_rail_4_with_the_investigation_rows(monkeypatch):
+    """Operator ruling ASKED:2026-12-04T17:57Z: the landing writes the investigation rows (worded as recorded by land, not read)."""
+    seen = {}
+
+    def fake_run(root, me, landed_shas, accepts_run, **kw):
+        seen.update(kw, root=root, me=me, landed=landed_shas, accepts=accepts_run)
+        return [land_followups.Step("followup tick-proven", 1, "red")]
+
+    monkeypatch.setattr(land_followups, "run", fake_run)
+    lines: list[str] = []
+    accepts = [{"plan": "p", "sig": "s", "command": "c", "rc": 0}]
+    assert REAL_FOLLOWUPS is not None, "worktree_land_run.run_followups is the rail 4 call"
+    rc = REAL_FOLLOWUPS("/live", "d778", ["abc"], accepts, ["note: review-mark x"], lines.append)
+    assert rc == 1
+    assert seen["investigate"] is True
+    assert seen["refused_marks"] == ["note: review-mark x"]
+    assert seen["landed"] == ["abc"]
+    assert any(line.startswith("owed: followup tick-proven") for line in lines), lines

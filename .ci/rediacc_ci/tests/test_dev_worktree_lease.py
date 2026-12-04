@@ -1417,6 +1417,16 @@ CHECK_TRUE = PR_TASK_ONLY + "Plan-Box: none -- fixture commit that serves no pla
 ALL_ORDER = ["picks", "generate", "check", "ticks", "after-picks", "review-commit", "gc"]
 
 
+def stub_followups(monkeypatch, seen):
+    """Rail 4 (`land_followups`) reads the real worklist, boxes and generators, which the fixture lacks; its call is recorded instead."""
+
+    def record(_live, me, landed_shas, _accepts, _refused, _emit):
+        seen.setdefault("followups", []).append((me, list(landed_shas)))
+        return 0
+
+    monkeypatch.setattr(lease.worktree_land_run, "run_followups", record)
+
+
 def land_all_in_process(repo, monkeypatch, capsys, *extra):
     """`land <id> --all --me feedface` run in this process against the fixture, with the two steps that run the real worklist and the shard gate recorded instead."""
     for key, value in gc_env(repo.root).items():
@@ -1430,6 +1440,7 @@ def land_all_in_process(repo, monkeypatch, capsys, *extra):
         return 0
 
     monkeypatch.setattr(lease.worktree_land_run, "after_picks", after)
+    stub_followups(monkeypatch, seen)
     monkeypatch.setattr(
         lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
     )
@@ -1513,6 +1524,7 @@ def land_batch_in_process(repo, monkeypatch, capsys, *args):
         return 0
 
     monkeypatch.setattr(lease.worktree_land_run, "after_picks", after)
+    stub_followups(monkeypatch, seen)
     # The batch places new tests before its gates (`_place_and_commit`); the fixture holds no coverage gate, so it reads green here.
     monkeypatch.setattr(lease.worktree_land_run, "_coverage", lambda _live, _check: (0, ""))
     # The fixture checkout holds no ci-runner. The select command is a stand-in that records every `--paths` list it is asked
