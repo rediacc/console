@@ -4696,3 +4696,10 @@ def test_supersedes_trailer_with_a_path_like_id_writes_no_hold(unlanded_tree):
     assert any("not a lease id" in ln for ln in lines), lines
     assert not (unlanded_tree.root / ".git" / "escape.hold").exists()
     assert not list((unlanded_tree.root / ".git").rglob("*escape*.hold"))
+
+
+@pytest.mark.parametrize("bad", ["../x", "a/b", ".hidden", ""])
+def test_every_hold_path_refuses_a_non_lease_id(tmp_path, bad):
+    """The one hold path builder refuses an id outside ID_RE, so no caller can name a path outside the record dir."""
+    with pytest.raises(ValueError, match="not a lease id"):
+        lease._hold_file(tmp_path, bad)

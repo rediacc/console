@@ -3269,6 +3269,9 @@ SUPERSEDES_RE = re.compile(r"^Supersedes-Lease:\s*(\S+)\s*$", re.MULTILINE)
 
 
 def _hold_file(root, lease_id):
+    """The hold record path of `lease_id`; every hold read and write passes here, so an id outside ID_RE (a `/` or a leading `.`) is refused before it names a path."""
+    if not ID_RE.match(str(lease_id)):
+        raise ValueError("not a lease id: %r" % (lease_id,))
     return root / ".git" / RECORD_DIR / (lease_id + _hook_module("wl_worktrees").HOLD_SUFFIX)
 
 
