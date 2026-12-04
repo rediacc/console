@@ -80,3 +80,10 @@ def test_no_shell_gather_line_splices_the_operator_text() -> None:
     """A `!` gather line runs in a shell before any validation, so $ARGUMENTS there is a quote break-out (review 86284d28.1)."""
     lines = BRIEF.read_text(encoding="utf-8").splitlines()
     assert not [ln for ln in lines if ln.startswith("!") and "$ARGUMENTS" in ln]
+
+
+def test_the_rerun_instruction_names_the_window_alphabet() -> None:
+    """The model's own --since rerun admits only the gatherer's alphabet, so a quote never reaches the shell (review e1bc6c54.1)."""
+    assert "nothing but letters, digits, spaces, colons and dashes" in BRIEF.read_text(
+        encoding="utf-8"
+    )
