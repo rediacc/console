@@ -57,6 +57,7 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -197,8 +198,10 @@ export const DERIVED_COLUMN_WRITERS: Readonly<
 };
 
 /**
- * A bare key (`postureLevel:`, shorthand `{ postureLevel }`) or the raw column name in an UPDATE or
- * INSERT (`posture_level`) is a write; `organizations.postureLevel` in a select is not. A computed key or a
+ * A key position (`{ postureLevel: x }`, `postureLevel:` opening a line, shorthand `{ postureLevel }` or
+ * `postureLevel,`) or the raw column name in the assigned part of an UPDATE or INSERT (`posture_level`,
+ * before any WHERE) is a write. A read is not: `organizations.postureLevel`, an import, a declaration, a
+ * return, a destructuring (`{ postureLevel } = row`) and a SQL `WHERE posture_level = 1`. A computed key or a
  * SQL string built from pieces is beyond a text scan.
  */
 export function derivedWriteFindings(
@@ -207,15 +210,23 @@ export function derivedWriteFindings(
 ): string[] {
   const out: string[] = [];
   for (const [ref, d] of Object.entries(derived))
-    for (const [rel, text] of sources) {
+    for (const [rel, rawText] of sources) {
       if (d.writers.includes(rel) || rel === 'src/db/schema.ts') continue;
+      const text = rawText.replace(/^\s*(?:import|export)\b[^;]*?\bfrom\b[^;\n]*;?/gm, '');
       const column = ref.slice(ref.indexOf('.') + 1);
+      const rawRe = new RegExp(`\\b${column}\\b`);
+      const rawWrite = [...text.matchAll(/\b(?:update|insert)\b[^;]{0,200}/gi)].some((m) =>
+        rawRe.test(m[0].split(/\bwhere\b/i)[0] ?? '')
+      );
       const patterns = [
-        ...d.keys.map((key): [string, RegExp] => [key, new RegExp(`(?<![.\\w])${key}\\b`)]),
-        [column, new RegExp(`\\b(?:update|insert)\\b[^;]{0,200}?\\b${column}\\b`, 'i')],
+        ...d.keys.map((key): [string, boolean] => [
+          key,
+          new RegExp(`(?:^|[{,])\\s*${key}\\s*(?::|,|\\}(?!\\s*=[^=]))`, 'm').test(text),
+        ]),
+        [column, rawWrite],
       ] as const;
-      for (const [key, re] of patterns)
-        if (re.test(text))
+      for (const [key, hit] of patterns)
+        if (hit)
           out.push(
             `${ref} is written in ${rel} (key ${key}); only ${d.writers.join(', ')} may write it`
           );
@@ -223,7 +234,13 @@ export function derivedWriteFindings(
   return out;
 }
 
-function readAccountSources(accountRoot: string): Map<string, string> {
+/** The named writers absent from the scanned sources: a scan that cannot see its writer passes on nothing. */
+export function missingWriters(sources: ReadonlyMap<string, string>): string[] {
+  const writers = [...new Set(Object.values(DERIVED_COLUMN_WRITERS).flatMap((d) => d.writers))];
+  return writers.filter((wr) => !sources.has(wr));
+}
+
+export function readAccountSources(accountRoot: string): Map<string, string> {
   const out = new Map<string, string>();
   const walk = (dir: string): void => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -943,13 +960,85 @@ export function selftestCases(): ControlCase[] {
         ).length === 1,
     },
     {
-      name: 'derived writes fire on a shorthand key and on the raw column name',
+      name: 'derived writes fire on a shorthand key',
       ok:
-        derivedWriteFindings(new Map([['src/routes/a.ts', '.set({ postureLevel })']])).length ===
-          1 &&
+        derivedWriteFindings(new Map([['src/routes/a.ts', '.set({ postureLevel })']])).length === 1,
+    },
+    {
+      name: 'derived writes fire on a multi-line shorthand key',
+      ok:
+        derivedWriteFindings(new Map([['src/routes/a.ts', '.set({\n  name,\n  postureLevel,\n})']]))
+          .length === 1,
+    },
+    {
+      name: 'derived writes fire on the raw column name in an UPDATE',
+      ok:
         derivedWriteFindings(
           new Map([['src/routes/b.ts', 'sql`UPDATE organizations SET posture_level = 1`']])
         ).length === 1,
+    },
+    {
+      name: 'derived writes fire on the raw column name in an INSERT',
+      ok:
+        derivedWriteFindings(
+          new Map([
+            ['src/routes/b.ts', 'sql`INSERT INTO organizations (id, posture_level) VALUES (1, 2)`'],
+          ])
+        ).length === 1,
+    },
+    {
+      name: 'derived writes pass a bare read, a return and an import of the key',
+      ok:
+        derivedWriteFindings(
+          new Map([
+            [
+              'src/routes/read.ts',
+              "import { postureLevel } from './x';\nconst postureLevel2 = row.postureLevel;\nconst postureLevel = f();\nreturn postureLevel;\nconst { postureLevel } = row;",
+            ],
+          ])
+        ).length === 0,
+    },
+    {
+      name: 'derived writes pass a SQL read and an UPDATE that only filters on the column',
+      ok:
+        derivedWriteFindings(
+          new Map([
+            ['src/routes/r.ts', 'sql`SELECT posture_level FROM organizations`'],
+            ['src/routes/w.ts', "sql`UPDATE organizations SET name = 'x' WHERE posture_level = 1`"],
+          ])
+        ).length === 0,
+    },
+    {
+      name: 'readAccountSources returns an empty map, not a throw, when src is absent',
+      ok: (() => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'seclevels-'));
+        try {
+          return readAccountSources(root).size === 0;
+        } finally {
+          fs.rmSync(root, { recursive: true, force: true });
+        }
+      })(),
+    },
+    {
+      name: 'a missing src leaves every named writer missing, so the gate refuses instead of passing',
+      ok:
+        missingWriters(new Map()).length === 1 &&
+        missingWriters(new Map([['src/services/org-security/stamp.ts', '']])).length === 0,
+    },
+    {
+      name: 'readAccountSources reads a non-test .ts under src and skips a test file',
+      ok: (() => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'seclevels-'));
+        try {
+          fs.mkdirSync(path.join(root, 'src', 'a'), { recursive: true });
+          fs.writeFileSync(path.join(root, 'src', 'a', 'x.ts'), 'x');
+          fs.writeFileSync(path.join(root, 'src', 'a', 'x.test.ts'), 'y');
+          const m = readAccountSources(root);
+          return m.size === 1 && m.has('src/a/x.ts');
+        } finally {
+          fs.rmSync(root, { recursive: true, force: true });
+        }
+      })(),
     },
     {
       name: 'derived writes pass the named writer, a select and the schema',
@@ -1210,12 +1299,10 @@ export async function main(): Promise<void> {
 
   // ── Derived columns: the NOT_SECURITY_COLUMNS excuse for them is pinned to their writers ──
   const sources = readAccountSources(accountRoot);
-  const writerSeen = [...new Set(Object.values(DERIVED_COLUMN_WRITERS).flatMap((d) => d.writers))];
-  for (const wr of writerSeen)
-    if (!sources.has(wr))
-      refuse(
-        `${RED}✗${NC} VACUOUS: derived-column writer ${wr} is not under ${accountRoot}/src; the write scan would pass on nothing.`
-      );
+  for (const wr of missingWriters(sources))
+    refuse(
+      `${RED}✗${NC} VACUOUS: derived-column writer ${wr} is not under ${accountRoot}/src; the write scan would pass on nothing.`
+    );
   const derivedFindings = derivedWriteFindings(sources);
   if (derivedFindings.length > 0) {
     for (const f of derivedFindings) console.error(`    ${f}`);
