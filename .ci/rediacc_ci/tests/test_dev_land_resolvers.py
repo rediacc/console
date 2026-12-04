@@ -408,3 +408,318 @@ def test_driver_command_refuses_a_name_with_shell_text(tmp_path):
     assert "driver union" in lr.driver_command(tmp_path, "union")
     with pytest.raises(ValueError, match="not a lowercase slug"):
         lr.driver_command(tmp_path, "union$(id)")
+
+
+# ---------------------------------------------------------------- the locale rows of the real table
+
+CLI_LOCALE = "packages/cli/src/i18n/locales/de/cli.json"
+WEB_LOCALE = "web/src/i18n/locales/tr/billing.json"
+WEB_HASHES = "web/src/i18n/locales/.translation-hashes.json"
+SERVER_LOCALE = "src/i18n/locales/fr/emails.json"
+SERVER_HASHES = "src/i18n/locales/.translation-hashes.json"
+ACCOUNT = "private/account"
+
+
+def _both_add(key_ours, key_theirs):
+    base = {"vault": {"offline": "alt"}, "session": {"expired": "abgelaufen"}}
+    ours = json.loads(json.dumps(base))
+    ours["vault"][key_ours] = "HEAD"
+    theirs = json.loads(json.dumps(base))
+    theirs["session"][key_theirs] = "pick"
+    return base, ours, theirs
+
+
+@pytest.mark.parametrize(
+    ("repo", "path"),
+    [
+        (".", CLI_LOCALE),
+        (ACCOUNT, WEB_LOCALE),
+        (ACCOUNT, WEB_HASHES),
+        (ACCOUNT, SERVER_LOCALE),
+        (ACCOUNT, SERVER_HASHES),
+    ],
+)
+def test_a_locale_key_added_on_both_sides_merges_clean(repo, path):
+    base, ours, theirs = _both_add("stale", "revoked")
+    result = lr.resolve(lr.load_table(ROOT), repo, path, b(base), b(ours), b(theirs))
+    assert isinstance(result, lr.Resolved), result
+    assert result.regenerate == ""
+    assert json.loads(result.content) == {
+        "vault": {"offline": "alt", "stale": "HEAD"},
+        "session": {"expired": "abgelaufen", "revoked": "pick"},
+    }
+
+
+@pytest.mark.parametrize(("repo", "path"), [(".", CLI_LOCALE), (ACCOUNT, WEB_LOCALE)])
+def test_a_locale_key_set_two_ways_still_stops(repo, path):
+    base = {"vault": {"offline": "alt"}}
+    ours = {"vault": {"offline": "HEAD"}}
+    theirs = {"vault": {"offline": "pick"}}
+    result = lr.resolve(lr.load_table(ROOT), repo, path, b(base), b(ours), b(theirs))
+    assert isinstance(result, lr.Stop)
+    assert "/vault/offline set two ways" in result.reason
+    # the same new key with two values is the same stop
+    added = lr.resolve(lr.load_table(ROOT), repo, path, b({}), b({"k": "HEAD"}), b({"k": "pick"}))
+    assert isinstance(added, lr.Stop)
+    assert "/k set two ways" in added.reason
+
+
+def test_a_locale_file_keeps_its_non_ascii_layout():
+    base = {"a": "Prüfe {{id}}"}
+    ours_b = json.dumps({"a": "Prüfe {{id}}", "b": "größer"}, indent=2, ensure_ascii=False)
+    theirs = {"a": "Prüfe {{id}}", "c": "über"}
+    result = lr.resolve(
+        lr.load_table(ROOT),
+        ".",
+        CLI_LOCALE,
+        json.dumps(base, indent=2, ensure_ascii=False).encode() + b"\n",
+        ours_b.encode() + b"\n",
+        json.dumps(theirs, indent=2, ensure_ascii=False).encode() + b"\n",
+    )
+    assert isinstance(result, lr.Resolved)
+    assert "größer".encode() in result.content
+    assert "über".encode() in result.content
+    assert list(json.loads(result.content)) == ["a", "b", "c"]
+
+
+def test_the_cli_hash_table_stays_generated():
+    # the earlier `i18n-hashes` row wins over any locale glob
+    path = "packages/cli/src/i18n/locales/.translation-hashes.json"
+    result = lr.resolve(lr.load_table(ROOT), ".", path, b"base", b"ours", b"theirs")
+    assert result == lr.Resolved(b"ours", "i18n-hashes")
+
+
+# ---------------------------------------------------------------- docs-proofs
+
+DOC = "packages/www/src/content/docs/en/on-premise.md"
+# The three sides of on-premise.md when lease 284's 293a33ff was picked onto bddcf213c7 (2026-12-03), trimmed to the lines that met: both sides added the `proofs:` list and the binding line under one heading, one side quoting its hashes.
+DOC_BASE = """---
+title: On-Premise Installation
+order: 5
+language: en
+---
+
+# On-Premise Installation
+
+## Remote MCP endpoint
+
+The server also hosts the remote MCP endpoint under `/mcp`.
+"""
+DOC_OURS = """---
+title: On-Premise Installation
+order: 5
+language: en
+proofs:
+  - id: onprem-mcp-mount
+    ref: private/account/src/routes/on-premise-index.ts#createOnPremiseRoutes
+    hash: 53bbe6479d79
+  - id: mcp-rate-calls
+    ref: packages/shared/src/mcp-host/rate.ts#RATE_CALLS_PER_MINUTE
+    hash: e5e6dafa2aa4
+  - id: org-executor-resolver
+    ref: private/account/src/services/org-executor-resolver.service.ts#OrgExecutorResolver
+    hash: da619a02fa35
+---
+
+# On-Premise Installation
+
+## Remote MCP endpoint
+
+<!-- proof: onprem-mcp-mount, mcp-rate-calls, org-executor-resolver -->
+
+The server also hosts the remote MCP endpoint under `/mcp`.
+"""
+DOC_THEIRS = """---
+title: On-Premise Installation
+order: 5
+language: en
+proofs:
+  - id: org-executor-resolver
+    ref: private/account/src/services/org-executor-resolver.service.ts#OrgExecutorResolver
+    hash: 'da619a02fa35'
+  - id: loopback-host
+    ref: private/account/src/services/org-executor-resolver.service.ts#isLoopbackHost
+    hash: 'eea4048eed87'
+---
+
+# On-Premise Installation
+
+## Remote MCP endpoint
+
+<!-- proof: org-executor-resolver, loopback-host -->
+
+The server also hosts the remote MCP endpoint under `/mcp`.
+"""
+DOC_MERGED = """---
+title: On-Premise Installation
+order: 5
+language: en
+proofs:
+  - id: onprem-mcp-mount
+    ref: private/account/src/routes/on-premise-index.ts#createOnPremiseRoutes
+    hash: 53bbe6479d79
+  - id: mcp-rate-calls
+    ref: packages/shared/src/mcp-host/rate.ts#RATE_CALLS_PER_MINUTE
+    hash: e5e6dafa2aa4
+  - id: org-executor-resolver
+    ref: private/account/src/services/org-executor-resolver.service.ts#OrgExecutorResolver
+    hash: da619a02fa35
+  - id: loopback-host
+    ref: private/account/src/services/org-executor-resolver.service.ts#isLoopbackHost
+    hash: 'eea4048eed87'
+---
+
+# On-Premise Installation
+
+## Remote MCP endpoint
+
+<!-- proof: onprem-mcp-mount, mcp-rate-calls, org-executor-resolver, loopback-host -->
+
+The server also hosts the remote MCP endpoint under `/mcp`.
+"""
+
+
+def _doc(base, ours, theirs, path=DOC):
+    return lr.resolve(lr.load_table(ROOT), ".", path, base.encode(), ours.encode(), theirs.encode())
+
+
+def test_docs_proofs_unions_the_lists_both_sides_added():
+    result = _doc(DOC_BASE, DOC_OURS, DOC_THEIRS)
+    assert isinstance(result, lr.Resolved), result
+    assert result.content.decode() == DOC_MERGED
+    assert result.regenerate == ""
+
+
+def test_docs_proofs_unions_entries_appended_to_one_existing_list():
+    ours = DOC_MERGED.replace(
+        "---\n\n# On-Premise",
+        "  - id: head-only\n    ref: a.ts#head\n    hash: 000000000001\n---\n\n# On-Premise",
+    ).replace("loopback-host -->", "loopback-host, head-only -->")
+    theirs = DOC_MERGED.replace(
+        "---\n\n# On-Premise",
+        "  - id: pick-only\n    ref: a.ts#pick\n    hash: 000000000002\n---\n\n# On-Premise",
+    ).replace("loopback-host -->", "loopback-host, pick-only -->")
+    result = _doc(DOC_MERGED, ours, theirs)
+    assert isinstance(result, lr.Resolved), result
+    text = result.content.decode()
+    assert text.index("- id: head-only") < text.index("- id: pick-only")
+    assert "loopback-host, head-only, pick-only -->" in text
+    assert text.count("proofs:") == 1
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "needle"),
+    [
+        ("hash: 'da619a02fa35'", "hash: 'ffffffffffff'", "org-executor-resolver"),
+        (
+            "org-executor-resolver.service.ts#OrgExecutorResolver\n    hash: 'da",
+            "org-executor-resolver.service.ts#Other\n    hash: 'da",
+            "org-executor-resolver",
+        ),
+    ],
+)
+def test_docs_proofs_same_id_with_another_ref_or_hash_stops(old, new, needle):
+    assert old in DOC_THEIRS
+    result = _doc(DOC_BASE, DOC_OURS, DOC_THEIRS.replace(old, new))
+    assert isinstance(result, lr.Stop)
+    assert "proof id %s is declared two ways" % needle in result.reason
+
+
+def test_docs_proofs_a_deletion_against_a_change_stops():
+    ours = DOC_MERGED.replace(
+        "  - id: loopback-host\n    ref: private/account/src/services/org-executor-resolver.service.ts#isLoopbackHost\n    hash: 'eea4048eed87'\n",
+        "",
+    )
+    assert ours != DOC_MERGED
+    theirs = DOC_MERGED.replace("'eea4048eed87'", "'aaaaaaaaaaaa'")
+    result = _doc(DOC_MERGED, ours, theirs)
+    assert isinstance(result, lr.Stop)
+    assert "loopback-host" in result.reason
+
+
+def test_docs_proofs_honours_a_one_sided_removal():
+    ours = DOC_MERGED.replace(
+        "  - id: mcp-rate-calls\n    ref: packages/shared/src/mcp-host/rate.ts#RATE_CALLS_PER_MINUTE\n    hash: e5e6dafa2aa4\n",
+        "",
+    ).replace("onprem-mcp-mount, mcp-rate-calls, ", "onprem-mcp-mount, ")
+    theirs = DOC_MERGED.replace(
+        "---\n\n# On-Premise",
+        "  - id: pick-only\n    ref: a.ts#pick\n    hash: 000000000002\n---\n\n# On-Premise",
+    ).replace("loopback-host -->", "loopback-host, pick-only -->")
+    result = _doc(DOC_MERGED, ours, theirs)
+    assert isinstance(result, lr.Resolved), result
+    text = result.content.decode()
+    assert "mcp-rate-calls" not in text
+    assert (
+        "<!-- proof: onprem-mcp-mount, org-executor-resolver, loopback-host, pick-only -->" in text
+    )
+
+
+def test_docs_proofs_prose_conflict_still_stops():
+    ours = DOC_OURS.replace("under `/mcp`.", "under `/mcp`, HEAD wording.")
+    theirs = DOC_THEIRS.replace("under `/mcp`.", "under `/mcp`, pick wording.")
+    result = _doc(DOC_BASE, ours, theirs)
+    assert isinstance(result, lr.Stop)
+    assert "outside the proofs list" in result.reason
+    # a front-matter key set two ways is prose to this resolver too
+    result = _doc(
+        DOC_BASE,
+        DOC_OURS.replace("order: 5", "order: 6"),
+        DOC_THEIRS.replace("order: 5", "order: 7"),
+    )
+    assert isinstance(result, lr.Stop)
+
+
+def test_docs_proofs_unreadable_list_stops():
+    theirs = DOC_THEIRS.replace("    hash: 'eea4048eed87'\n", "    hash:\n      - nested\n")
+    result = _doc(DOC_BASE, DOC_OURS, theirs)
+    assert isinstance(result, lr.Stop)
+    assert "proofs" in result.reason
+
+
+def test_docs_proofs_merges_a_page_without_proofs_as_text():
+    base = "---\ntitle: T\n---\n\none\n\ntwo\n\nthree\n"
+    result = _doc(base, base.replace("one", "ONE"), base.replace("three", "THREE"))
+    assert result == lr.Resolved(b"---\ntitle: T\n---\n\nONE\n\ntwo\n\nTHREE\n")
+
+
+def test_docs_proofs_is_not_reached_outside_the_docs_tree():
+    result = _doc(DOC_BASE, DOC_OURS, DOC_THEIRS, path="docs/notes/on-premise.md")
+    assert isinstance(result, lr.Stop)
+    assert "no resolver rule matches" in result.reason
+
+
+def test_docs_proofs_driver_lands_the_real_conflict_on_a_pick(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    assert git(repo, "init", "-q", "-b", "main").returncode == 0
+    write(repo, ".gitattributes", "/docs/**/*.md merge=rediacc-docs-proofs\n")
+    write(repo, "docs/en/on-premise.md", DOC_BASE)
+    commit(repo, "base")
+    cmd = lr.driver_command(ROOT, "docs-proofs")
+    assert git(repo, "config", "merge.rediacc-docs-proofs.driver", cmd).returncode == 0
+    git(repo, "switch", "-q", "-c", "lease")
+    write(repo, "docs/en/on-premise.md", DOC_THEIRS)
+    pick = commit(repo, "lease")
+    git(repo, "switch", "-q", "main")
+    write(repo, "docs/en/on-premise.md", DOC_OURS)
+    commit(repo, "main")
+    done = git(repo, "cherry-pick", "-x", pick)
+    assert done.returncode == 0, done.stderr
+    assert (repo / "docs/en/on-premise.md").read_text() == DOC_MERGED
+
+
+def test_the_real_conflict_is_a_plain_text_conflict_without_the_driver(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    assert git(repo, "init", "-q", "-b", "main").returncode == 0
+    write(repo, "docs/en/on-premise.md", DOC_BASE)
+    commit(repo, "base")
+    git(repo, "switch", "-q", "-c", "lease")
+    write(repo, "docs/en/on-premise.md", DOC_THEIRS)
+    pick = commit(repo, "lease")
+    git(repo, "switch", "-q", "main")
+    write(repo, "docs/en/on-premise.md", DOC_OURS)
+    commit(repo, "main")
+    assert git(repo, "cherry-pick", "-x", pick).returncode != 0
+    assert "<<<<<<<" in (repo / "docs/en/on-premise.md").read_text()

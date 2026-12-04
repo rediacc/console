@@ -38,6 +38,15 @@ DRIVER_PREFIX = "rediacc-"
 UNION_PATHS = ("agent/ledgers/*.jsonl",)
 UNION_SUFFIX = ".jsonl"
 SHORT = 60
+# `docs-proofs`: the front-matter key, the one line a side's list is folded into for the text merge, and the two line shapes of a list entry.
+PROOFS_KEY = "proofs:"
+PROOFS_SLOT = "proofs: # land-resolvers: the merged list goes here"
+PROOF_ID = re.compile(r"^  - id: (\S.*)$")
+PROOF_FIELD = re.compile(r"^    ([A-Za-z_][\w-]*): (\S.*)$")
+PROOF_BINDING = re.compile(r"^<!-- proof: (.*?) -->\s*$")
+# Longer than any setext underline or table rule a page is likely to hold; a side that has such a line stops.
+PROOF_MARKER_SIZE = 31
+PROOF_MARKERS = tuple(c * PROOF_MARKER_SIZE for c in "<|=>")
 MISSING = object()
 
 
@@ -308,6 +317,185 @@ def drizzle_journal(base, ours, theirs, path):
     return Resolved(_dump_like(merged, ours))
 
 
+# ---------------------------------------------------------------- docs-proofs
+
+
+def _unquote(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+        return value[1:-1]
+    return value
+
+
+def _proof_entries(lines, side):
+    """`{id: (fields, raw lines)}` of a block-style `proofs:` list, in order; `fields` compares with the YAML quotes dropped."""
+    entries, current = {}, None
+    for line in lines:
+        text = line.rstrip("\r\n")
+        start, field = PROOF_ID.match(text), PROOF_FIELD.match(text)
+        if start:
+            current = _unquote(start.group(1))
+            if current in entries:
+                message = "the %s side declares proof id %s twice" % (side, current)
+                raise _ConflictError(message)
+            entries[current] = ([], [line if line.endswith("\n") else line + "\n"])
+        elif field and current is not None:
+            entries[current][0].append((field.group(1), _unquote(field.group(2))))
+            entries[current][1].append(line if line.endswith("\n") else line + "\n")
+        else:
+            message = "the %s side's proofs list has a line this resolver cannot read: %s" % (
+                side,
+                _short(text),
+            )
+            raise _ConflictError(message)
+    return entries
+
+
+def _proofs_slot(data, side):
+    """A side's text with its front-matter `proofs:` list folded into one slot line, and that list's entries."""
+    try:
+        text = (data or b"").decode("utf-8")
+    except UnicodeDecodeError as err:
+        message = "the %s side is not UTF-8 text" % side
+        raise _ConflictError(message) from err
+    lines = text.splitlines(keepends=True)
+    if any(ln.startswith(PROOF_MARKERS) or ln.rstrip("\r\n") == PROOFS_SLOT for ln in lines):
+        message = "the %s side holds a line that reads as a merge marker" % side
+        raise _ConflictError(message)
+    if not lines or lines[0].rstrip() != "---":
+        return text, {}
+    end = next((k for k in range(1, len(lines)) if lines[k].rstrip() == "---"), None)
+    start = next((k for k in range(1, end or 0) if lines[k].rstrip() == PROOFS_KEY), None)
+    if end is None or start is None:
+        return text, {}
+    stop = start + 1
+    while stop < end and lines[stop][:1] in (" ", "\t"):
+        stop += 1
+    entries = _proof_entries(lines[start + 1 : stop], side)
+    if not entries:
+        return text, {}
+    return "".join([*lines[:start], PROOFS_SLOT + "\n", *lines[stop:]]), entries
+
+
+def _merge_proofs(base, ours, theirs):
+    """The merged list's raw lines: HEAD's order, then the pick's new ids; one id declared two ways raises."""
+    out = []
+    for pid in [*ours, *(k for k in theirs if k not in ours)]:
+        b, o, t = base.get(pid), ours.get(pid), theirs.get(pid)
+        kb, ko, kt = (e[0] if e else None for e in (b, o, t))
+        if kt in (ko, kb):
+            keep = o
+        elif kb == ko:
+            keep = t
+        elif ko is None or kt is None:
+            message = "proof id %s is deleted on one side and changed on the other" % pid
+            raise _ConflictError(message)
+        else:
+            message = "proof id %s is declared two ways: HEAD %s, pick %s" % (
+                pid,
+                _short(dict(ko)),
+                _short(dict(kt)),
+            )
+            raise _ConflictError(message)
+        if keep is not None:
+            out.extend(keep[1])
+    return out
+
+
+def _binding_ids(line):
+    found = PROOF_BINDING.match(line.rstrip("\r\n"))
+    if found is None:
+        return None
+    return [i.strip() for i in found.group(1).split(",") if i.strip()]
+
+
+def _merge_bindings(base, ours, theirs):
+    """A conflict hunk whose sides differ only in `<!-- proof: ids -->` lines, with the ids merged three ways; anything else raises."""
+    outside = "a conflict hunk lies outside the proofs list and the proof bindings"
+    if len(ours) != len(theirs) or (base and len(base) != len(ours)):
+        raise _ConflictError(outside)
+    out = []
+    for n, (o, t) in enumerate(zip(ours, theirs, strict=True)):
+        if o == t:
+            out.append(o)
+            continue
+        oi, ti = _binding_ids(o), _binding_ids(t)
+        bi = _binding_ids(base[n]) if base else []
+        if oi is None or ti is None or bi is None:
+            raise _ConflictError(outside)
+        ids = [i for i in oi if not (i in bi and i not in ti)]
+        ids += [i for i in ti if i not in oi and i not in bi]
+        if not ids:
+            message = "a proof binding line loses every id"
+            raise _ConflictError(message)
+        out.append("<!-- proof: %s -->%s" % (", ".join(ids), "\n" if o.endswith("\n") else ""))
+    return out
+
+
+def _merge_marked(text):
+    """merge-file's diff3 output with every conflict hunk settled by `_merge_bindings`."""
+    out, hunk, part = [], None, ""
+    for line in text.splitlines(keepends=True):
+        mark = line[:PROOF_MARKER_SIZE] if line.startswith(PROOF_MARKERS) else ""
+        if hunk is None:
+            if mark[:1] == "<":
+                hunk, part = {"o": [], "b": [], "t": []}, "o"
+            else:
+                out.append(line)
+        elif mark[:1] in ("|", "="):
+            part = "b" if mark[:1] == "|" else "t"
+        elif mark[:1] == ">":
+            out.extend(_merge_bindings(hunk["b"], hunk["o"], hunk["t"]))
+            hunk = None
+        else:
+            hunk[part].append(line)
+    if hunk is not None:
+        message = "git merge-file left an open conflict hunk"
+        raise _ConflictError(message)
+    return out
+
+
+def _merge_slotted(base, ours, theirs):
+    with tempfile.TemporaryDirectory(prefix="land-resolvers-") as tmp:
+        names = []
+        for name, text in (("ours", ours), ("base", base), ("theirs", theirs)):
+            target = pathlib.Path(tmp) / name
+            target.write_bytes(text.encode("utf-8"))
+            names.append(str(target))
+        done = subprocess.run(
+            ["git", "merge-file", "-p", "--diff3", "--marker-size=%d" % PROOF_MARKER_SIZE, *names],
+            capture_output=True,
+            check=False,
+        )
+    if done.returncode < 0 or done.returncode > 127:
+        message = "git merge-file failed (rc %d)" % done.returncode
+        raise _ConflictError(message)
+    return _merge_marked(done.stdout.decode("utf-8"))
+
+
+def docs_proofs(base, ours, theirs, path):
+    """A docs page as text, with the front-matter `proofs:` list merged by proof id and `<!-- proof: ids -->` lines by id; a prose conflict, or one id with two refs or hashes, stops."""
+    if ours is None or theirs is None:
+        return Stop("%s: deleted on one side, changed on the other" % path)
+    try:
+        b_text, b_proofs = _proofs_slot(base, "base")
+        o_text, o_proofs = _proofs_slot(ours, "HEAD")
+        t_text, t_proofs = _proofs_slot(theirs, "pick")
+        proofs = _merge_proofs(b_proofs, o_proofs, t_proofs)
+        lines = _merge_slotted(b_text, o_text, t_text)
+    except _ConflictError as err:
+        return Stop("%s: %s" % (path, err))
+    slots = [n for n, line in enumerate(lines) if line.rstrip("\r\n") == PROOFS_SLOT]
+    if len(slots) != (1 if proofs else 0) and (proofs or len(slots) > 1):
+        return Stop(
+            "%s: the merged front matter holds %d proofs lists for %d merged list lines"
+            % (path, len(slots), len(proofs))
+        )
+    for n in reversed(slots):
+        lines[n : n + 1] = [PROOFS_KEY + "\n", *proofs] if proofs else []
+    return Resolved("".join(lines).encode("utf-8"))
+
+
 RESOLVERS = {
     "identical": identical,
     "generated": generated,
@@ -315,6 +503,7 @@ RESOLVERS = {
     "json-3way": json_3way,
     "union": union,
     "drizzle-journal": drizzle_journal,
+    "docs-proofs": docs_proofs,
 }
 REGENERATES = frozenset({"generated", "gen-docs-region"})
 
