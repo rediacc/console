@@ -1,0 +1,525 @@
+"""The writers-now survey compiler, `wl_survey.py` (operator ruling ASKED:2026-12-04T05:47Z, writer W2).
+
+One fixture plan holds one box per rule of the compiler's rule order, and every test compiles it with the readers that need git or a session (the lease bindings, the lease trees, the `Needs:` probes) handed in, so the plan text, the queue and the dependency graph are read by the real `wl_boxready`, `wl_plandeps` and `wl_planrec`.
+
+THE CONTROLS. A READY box with a binding is never CODE-START; a `[lead]` box that names a live target is UNSURE; two compiles of one state give identical bytes and one state_sig; the state_sig moves on a tick, a new lease commit, a closed blocker and an expired hold, and stands still when only the clock moves; the rendered survey is read back by `wl_writersnow.parse_survey`, `survey_rows`, `held_clusters` and `wl_armed.survey_rows`; a cached judgment replays until its key (plan, sig, block hash, binding state) changes.
+"""
+
+from __future__ import annotations
+
+import datetime
+import importlib
+import pathlib
+
+import pytest
+
+from rediacc_hooks import plan_gate, syspath
+from rediacc_hooks.tests.test_plan_gate import _plan_root
+
+syspath.on_sys_path(plan_gate.STOP_DIR)
+D = importlib.import_module("wl_plandeps")
+B = importlib.import_module("wl_boxready")
+WN = importlib.import_module("wl_writersnow")
+ARMED = importlib.import_module("wl_armed")
+S = importlib.import_module("wl_survey")
+
+ME = "d778be9d-0000-0000-0000-000000000000"
+NOW = datetime.datetime(2026, 12, 4, 6, 0, tzinfo=datetime.UTC)
+TICKED = "    (ticked) 2026-12-04T05:00:00Z by d778be9d: commit:abc1234567 the evidence line\n"
+REL = "agent/plans/PLAN-fx.md"
+
+HEAD = (
+    "# PLAN\nStatus: approved\nOwner: d778be9d\nDepends-On: no-dep -- stands alone in this fixture\n"
+    "Priority: P2 -- seed\nConcurrency: parallel\nOwns: docs/fx/**\n\n## Boxes\n"
+)
+# One box per rule, in rule order. The ids are what the tests look rows up by.
+BOXES = {
+    "R1": "- [ ] R1 [writer] the retired route in `docs/fx/r1.py`\n"
+    "  (corrected 2026-12-03, ruling #4811e670) Superseded: the chat already judges it; closed by the ruling.\n",
+    "G1": "- [ ] G1 [live] the worker answers on the released channel\n"
+    "  (corrected 2026-12-03) GitHub-only: CD -- only the release pipeline deploys this worker anywhere\n",
+    "T1": "- [ ] T1 [live] seven days of the released channel with no page\n"
+    "  (corrected 2026-12-03) GitHub-only: soak -- calendar time on a released channel, no local twin\n",
+    "O1": "- [ ] O1 [operator] decide the price of the second seat\n",
+    "LP": "- [ ] LP-bench [live] the bench receipt of the fixture plan\n",
+    "L2": "- [ ] L2 [hostinger] run the timer once on the machine\n",
+    "L3": "- [ ] L3 [live] the suite passes on the branch\n"
+    "  (corrected 2026-12-03) Local-route: vm-check -- the fleet proves it through the changed suites\n",
+    "L4": "- [ ] L4 [live] read the answer and record it\n",
+    "W1": "- [ ] W1 [writer] the parser in `docs/fx/w1.py`\n",
+    "W2": "- [ ] W2 [writer] the store in `docs/fx/w2.py`\n"
+    "  - Accept: `pytest docs/fx/test_w2.py` rc 0\n",
+    "W3": "- [ ] W3 [writer] Conditional: only if the spike says no, the fallback in `docs/fx/w3.py`\n",
+    "W4": "- [ ] W4 [writer] the reader in `docs/fx/w4.py`. Depends on: W2\n",
+    "W5": "- [ ] W5 [writer] the printer in `docs/fx/w5.py`. Depends on: W1\n",
+    "W6": "- [ ] W6 [writer] the new gate in `docs/fx/new_gate.py`\n",
+    "W7": "- [ ] W7 [writer] one more case in `docs/fx/exists.py`\n"
+    "  - the case covers the empty list\n",
+    "W8": "- [ ] W8 [writer] the second gate in `docs/fx/second_gate.py`\n",
+    "W9": "- [ ] W9 [writer] the summary in `docs/fx/w9.py`. Depends on: L2\n",
+    "D1": "- [ ] D1 [lead] close the plan record and move the file\n",
+    "D2": "- [ ] D2 [lead] deploy the branch to bench and read the result\n",
+    "U1": "- [ ] U1 a thing nobody tagged\n",
+}
+
+
+def _plan(boxes=None):
+    return HEAD + "".join((boxes or BOXES).values())
+
+
+def _sig(text, box_id):
+    return next(b.sig for b in D.plan_boxes(text) if b.id == box_id)
+
+
+def _sigs(text=None):
+    text = text or _plan()
+    return {b.id or "LP": b.sig for b in D.plan_boxes(text)}
+
+
+SIG = _sigs()
+
+
+def _no(*_args):
+    return False
+
+
+PROBE = B.NeedsProbe(vmcheck=_no, bench=_no, pushed=_no)
+
+
+def _bind(state, box_id, **extra):
+    row = {"state": state, "plan": REL, "sig": SIG[box_id], "lease": "", "commits": 0, "landed": []}
+    row.update(extra)
+    return (REL, SIG[box_id]), row
+
+
+def _bindings(w1_commits=1):
+    return dict(
+        [
+            _bind("IN-FLIGHT", "W1", lease="fx-lease-1", commits=w1_commits, status="live"),
+            _bind("LANDED-AWAITING-TICK", "W2", landed=["a" * 40]),
+            _bind("LANDED-AWAITING-TICK", "W8", landed=["b" * 40]),
+        ]
+    )
+
+
+@pytest.fixture
+def root(tmp_path):
+    out = _plan_root(tmp_path, {"fx": _plan()}, ["fx"])
+    (tmp_path / "docs" / "fx").mkdir(parents=True)
+    (tmp_path / "docs" / "fx" / "exists.py").write_text("x = 1\n", encoding="utf-8")
+    return out
+
+
+def _compile(root, **kw):
+    args = {
+        "session": ME,
+        "items": [],
+        "bindings": _bindings(),
+        "seeds": [],
+        "judgments": [],
+        "now": NOW,
+        "probe": PROBE,
+        "trees": [],
+    }
+    args.update(kw)
+    return S.compile_survey(root, **args)
+
+
+def _row(model, box_id, sigs=None):
+    return model.row(REL, (sigs or SIG)[box_id])
+
+
+def _rewrite(root, boxes):
+    text = _plan(boxes)
+    (pathlib.Path(root) / REL).write_text(text, encoding="utf-8")
+    return _sigs(text)
+
+
+# ---- one fixture box per rule ---------------------------------------------------
+
+RULES = [
+    ("R1", "CLOSED-BY-RULING", "1-"),
+    ("G1", "GITHUB", "2-"),
+    ("T1", "TIME", "2-"),
+    ("O1", "OPERATOR", "3-"),
+    ("LP", "LIVE-BENCH", "4-"),
+    ("L2", "LIVE-HOSTINGER", "4-"),
+    ("L3", "LIVE-VM", "4-"),
+    ("W1", "IN-LEASE", "5-"),
+    ("W2", "LANDED-UNTICKED", "5-"),
+    ("W3", "UNSURE", "6-"),
+    ("W5", "HELD", "7-"),
+    ("W9", "HELD", "7-"),
+    ("W4", "CODE-START", "8-"),
+    ("W6", "CODE-START", "8-"),
+    ("W7", "UNSURE", "8-"),
+    ("D1", "CODE-LEAD", "9-"),
+    ("D2", "UNSURE", "9-"),
+    ("U1", "UNSURE", "10-"),
+]
+
+
+@pytest.mark.parametrize(("box", "cls", "rule"), RULES)
+def test_each_rule_classes_its_fixture_box(root, box, cls, rule):
+    row = _row(_compile(root), box)
+    assert (row.cls, row.rule[: len(rule)]) == (cls, rule), row
+
+
+def test_every_open_box_has_exactly_one_row_and_the_rule_is_in_the_evidence(root):
+    model = _compile(root)
+    assert sorted(r.sig for r in model.rows) == sorted(SIG.values())
+    assert all(r.rule and r.rule in r.evidence for r in model.rows)
+
+
+def test_a_live_tag_with_no_readable_target_is_unsure_with_the_live_candidates(root):
+    row = _row(_compile(root), "L4")
+    assert row.cls == "UNSURE"
+    assert row.rule.startswith("4-")
+    assert set(row.candidates) == {"LIVE-BENCH", "LIVE-VM", "LIVE-HOSTINGER", "LIVE-PROD"}
+    assert row.check
+
+
+def test_a_binding_annotates_a_live_box_and_never_changes_its_group(root):
+    bound = dict([*_bindings().items(), _bind("LANDED-AWAITING-TICK", "L2", landed=["c" * 40])])
+    row = _row(_compile(root, bindings=bound), "L2")
+    assert row.cls == "LIVE-HOSTINGER"
+    assert "code landed" in row.evidence
+
+
+def test_a_landed_box_reads_local_or_live_from_its_accept(root):
+    assert _row(_compile(root), "W2").accept == "local"
+    boxes = dict(BOXES)
+    boxes["W2"] = (
+        "- [ ] W2 [writer] the store in `docs/fx/w2.py`\n"
+        "  - Accept: `live-proof bench account-health` reads VERIFIED\n"
+    )
+    sigs = _rewrite(root, boxes)
+    assert _row(_compile(root), "W2", sigs).accept == "live"
+
+
+def test_a_ready_box_with_a_binding_is_never_code_start(root):
+    """W8 names a file absent everywhere and nothing blocks it, so the ready file calls it READY and rule 8 alone would start it; the landed trailer decides."""
+    ready, _skipped = B.ready_boxes(root, probe=PROBE)
+    assert SIG["W8"] in {b.sig for b in ready}
+    row = _row(_compile(root), "W8")
+    assert (row.cls, row.binding) == ("LANDED-UNTICKED", "LANDED-AWAITING-TICK")
+    # The control: with no binding the same box starts.
+    free = {k: v for k, v in _bindings().items() if k != (REL, SIG["W8"])}
+    assert _row(_compile(root, bindings=free), "W8").cls == "CODE-START"
+
+
+def test_a_lead_box_with_a_target_keyword_is_unsure(root):
+    row = _row(_compile(root), "D2")
+    assert row.cls == "UNSURE"
+    assert "CODE-LEAD" in row.candidates
+    assert "LIVE-BENCH" in row.candidates
+    assert "bench" in row.check
+    assert _row(_compile(root), "D1").cls == "CODE-LEAD"
+
+
+def test_a_held_box_is_resolved_against_its_blocker_class(root):
+    model = _compile(root)
+    w4, w5, w9 = (_row(model, b) for b in ("W4", "W5", "W9"))
+    # W2 is landed and unticked: W4 starts, and its unlock names the lead's tick.
+    assert w4.cls == "CODE-START"
+    assert "the lead ticks W2" in w4.unlock
+    # W1 is in a lease: W5 is armed behind that landing.
+    assert w5.cls == "HELD"
+    assert [(b.sig, b.cls) for b in w5.blockers] == [(SIG["W1"], "IN-LEASE")]
+    assert w5.armed
+    # L2 is an open live box with no landed code: W9 is held, not armed.
+    assert [(b.sig, b.cls) for b in w9.blockers] == [(SIG["L2"], "LIVE-HOSTINGER")]
+    assert not w9.armed
+
+
+def test_absence_reads_every_lease_tree(root, tmp_path):
+    """W6's file is absent in the main checkout; a lease that holds it takes the box out of CODE-START."""
+    assert _row(_compile(root), "W6").cls == "CODE-START"
+    lease = tmp_path / "lease-a"
+    (lease / "docs" / "fx").mkdir(parents=True)
+    (lease / "docs" / "fx" / "new_gate.py").write_text("x = 1\n", encoding="utf-8")
+    row = _row(_compile(root, trees=[str(lease)]), "W6")
+    assert row.cls == "UNSURE"
+    assert "IN-LEASE" in row.candidates
+    assert "lease-a" in row.check
+
+
+# ---- determinism and the state_sig ----------------------------------------------
+
+
+def test_two_compiles_give_identical_bytes_and_state_sig(root):
+    a, b = _compile(root), _compile(root)
+    assert a.state_sig == b.state_sig
+    assert len(a.state_sig) == 64
+    assert S.render(a) == S.render(b)
+    assert ("state_sig: %s" % a.state_sig) in S.render(a).splitlines()
+
+
+def test_the_clock_alone_moves_neither_the_sig_nor_the_bytes(root):
+    a = _compile(root)
+    b = _compile(root, now=NOW + datetime.timedelta(hours=5))
+    assert a.state_sig == b.state_sig
+    assert S.render(a) == S.render(b)
+
+
+def test_state_sig_moves_on_a_tick(root):
+    before = _compile(root).state_sig
+    boxes = dict(BOXES)
+    boxes["W6"] = "- [x] W6 [writer] the new gate in `docs/fx/new_gate.py`\n" + TICKED
+    _rewrite(root, boxes)
+    after = _compile(root)
+    assert after.state_sig != before
+    assert SIG["W6"] not in {r.sig for r in after.rows}
+
+
+def test_state_sig_moves_on_a_new_lease_commit(root):
+    one = _compile(root, bindings=_bindings(w1_commits=1))
+    two = _compile(root, bindings=_bindings(w1_commits=2))
+    assert one.state_sig != two.state_sig
+    assert _row(one, "W1").cls == _row(two, "W1").cls == "IN-LEASE"
+
+
+def test_state_sig_moves_on_a_closed_blocker(root):
+    before = _compile(root)
+    assert _row(before, "W9").cls == "HELD"
+    boxes = dict(BOXES)
+    boxes["L2"] = "- [x] L2 [hostinger] run the timer once on the machine\n" + TICKED
+    _rewrite(root, boxes)
+    after = _compile(root)
+    assert _row(after, "W9").cls == "CODE-START"
+    assert after.state_sig != before.state_sig
+
+
+def test_state_sig_moves_on_an_expired_hold(root):
+    held = [
+        {
+            "id": "18e8c32e",
+            "state": " ",
+            "owner": "d778be9d",
+            "text": "runner-hold:bench -- the proof cycle waits for the landing lock (d778be9d)",
+            "first": "2026-12-04T05:50:00Z",
+            "upd": "2026-12-04T05:50:00Z",
+        }
+    ]
+    fresh = _compile(root, items=held)
+    still = _compile(root, items=held, now=NOW + datetime.timedelta(minutes=30))
+    expired = _compile(root, items=held, now=NOW + datetime.timedelta(minutes=WN.HOLD_MAX_MIN + 5))
+    assert fresh.targets["bench"]["state"] == "held"
+    assert fresh.state_sig == still.state_sig
+    assert expired.targets["bench"]["state"] == "unstaffed"
+    assert expired.state_sig != fresh.state_sig
+    assert not expired.quiet
+
+
+# ---- the rendered survey is read back by today's readers -------------------------
+
+
+def test_parse_survey_round_trips_the_clusters(root):
+    model = _compile(root)
+    text = S.render(model)
+    clusters, table = WN.parse_survey(text)
+    assert clusters is not None
+    assert [(c["id"], c["sigs"]) for c in clusters] == [
+        (c.id, list(c.sigs)) for c in model.clusters
+    ]
+    started = {s for c in model.clusters for s in c.sigs}
+    assert started == {SIG["W4"], SIG["W6"]}
+    assert table == set(SIG.values())
+
+
+def test_survey_rows_reads_the_groups_and_the_staffing_counts(root):
+    model = _compile(root)
+    text = S.render(model)
+    rows = WN.survey_rows(text)
+    assert rows[SIG["LP"]][0] == "LIVE-BENCH"
+    assert rows[SIG["L2"]][0] == "LIVE-HOSTINGER"
+    assert rows[SIG["L3"]] == ("LIVE-VM", "verified-vmcheck")
+    assert rows[SIG["G1"]][0] == "GITHUB"
+    assert rows[SIG["T1"]][0] == "TIME"
+    assert rows[SIG["O1"]][0] == "OPERATOR"
+    assert rows[SIG["W6"]][0] == "CODE"
+    # A landed or leased box is the lead's, so a ready box in that state is never counted as dropped writer work.
+    assert rows[SIG["W8"]][0] in WN.NOT_WRITER_GROUPS
+    assert rows[SIG["W1"]][0] in WN.NOT_WRITER_GROUPS
+    table = WN.staffing_table(text)
+    assert table == {t: model.targets[t]["startable"] for t in WN.LIVE_TARGETS}
+    assert table["bench"] == 1
+    assert table["vm"] == 1
+
+
+def test_held_clusters_and_the_armed_table_read_back(root):
+    model = _compile(root)
+    text = S.render(model, armed_dir="/tmp/fx-armed")
+    held = WN.held_clusters(text, WN.survey_rows(text))
+    by_own = {tuple(h["own"]): h for h in held}
+    assert by_own[(SIG["W5"],)]["blockers"] == [SIG["W1"]]
+    assert by_own[(SIG["W9"],)]["blockers"] == [SIG["L2"]]
+    assert all(h["boxed"] for h in held)
+    entries, problems = ARMED.survey_rows(text)
+    assert problems == []
+    assert [(e["blocker"], e["sigs"], e["trigger"]) for e in entries] == [
+        ("BOX:%s#%s" % (REL, SIG["W1"]), SIG["W5"], "BOX:%s#%s" % (REL, SIG["W1"])),
+        ("BOX:%s#%s" % (REL, SIG["L2"]), SIG["W9"], "BOX:%s#%s" % (REL, SIG["L2"])),
+    ]
+
+
+def test_capacity_reads_the_rendered_survey(root, tmp_path):
+    model = _compile(root)
+    survey = tmp_path / "survey.md"
+    survey.write_text(S.render(model), encoding="utf-8")
+    rows = [
+        {"round": "feedf00d", "session": ME, "at": "2026-12-04T05:58:00Z", "survey": str(survey)}
+    ]
+    facts = WN.capacity(
+        rows,
+        ME,
+        root,
+        [],
+        2,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        ready=lambda: B.ready_boxes(root, probe=PROBE)[0],
+        mem_gb=lambda: None,
+    )
+    assert facts["read"]
+    free = {s for c in facts["free"] for s in c["sigs"]}
+    # The startable clusters are free, and no landed, leased or unsure-but-ready box is offered as dropped work except the unjudged UNSURE one (W7), which the machine still calls ready.
+    assert {SIG["W4"], SIG["W6"]} <= free
+    assert not {SIG["W1"], SIG["W2"], SIG["W8"]} & free
+
+
+# ---- the UNSURE list and the judgment ledger -------------------------------------
+
+
+def test_the_unsure_list_carries_block_candidates_and_failing_check(root):
+    model = _compile(root)
+    unsure = {u.sig: u for u in model.unsure}
+    assert set(unsure) == {SIG[b] for b in ("L4", "W3", "W7", "D2", "U1")}
+    w7 = unsure[SIG["W7"]]
+    assert w7.candidates[0] == "PRESENT"
+    assert "docs/fx/exists.py" in w7.check
+    assert "the case covers the empty list" in w7.block
+    assert unsure[SIG["W3"]].candidates[0] == "HELD"
+    assert not model.quiet
+
+
+def _judgment(model, box_id, cls):
+    return S.judgment_row(_row(model, box_id), cls, "read by the judge", by="d778be9d")
+
+
+def test_a_cached_judgment_replays_until_its_key_changes(root):
+    first = _compile(root)
+    row = _row(first, "W7")
+    answer = _judgment(first, "W7", "PRESENT")
+    assert (answer["plan"], answer["sig"], answer["block"], answer["binding"]) == S.judgment_key(
+        row
+    )
+    replay = _compile(root, judgments=[answer])
+    got = _row(replay, "W7")
+    assert (got.cls, got.judged) == ("PRESENT", True)
+    assert SIG["W7"] not in {u.sig for u in replay.unsure}
+    assert replay.state_sig != first.state_sig
+    # The block changes under the same box line (same sig): the answer no longer applies.
+    boxes = dict(BOXES)
+    boxes["W7"] = BOXES["W7"].replace("the empty list", "the empty list and the single row")
+    sigs = _rewrite(root, boxes)
+    assert sigs["W7"] == SIG["W7"]
+    assert _row(_compile(root, judgments=[answer]), "W7").cls == "UNSURE"
+
+
+def test_a_judgment_is_keyed_on_the_binding_state(root):
+    first = _compile(root)
+    answer = _judgment(first, "U1", "CODE-LEAD")
+    assert _row(_compile(root, judgments=[answer]), "U1").cls == "CODE-LEAD"
+    bound = dict([*_bindings().items(), _bind("IN-FLIGHT", "U1", lease="fx-lease-9", commits=1)])
+    moved = _row(_compile(root, bindings=bound, judgments=[answer]), "U1")
+    assert (moved.cls, moved.judged) == ("UNSURE", False)
+    assert moved.candidates[0] == "IN-LEASE"
+
+
+def test_the_last_judgment_of_a_key_wins_and_a_bad_class_is_ignored(root):
+    first = _compile(root)
+    a = _judgment(first, "U1", "CODE-LEAD")
+    b = _judgment(first, "U1", "OPERATOR")
+    assert _row(_compile(root, judgments=[a, b]), "U1").cls == "OPERATOR"
+    bad = dict(a, **{"class": "UNSURE"})
+    assert _row(_compile(root, judgments=[bad]), "U1").cls == "UNSURE"
+    with pytest.raises(ValueError, match="UNSURE"):
+        S.judgment_row(_row(first, "U1"), "UNSURE", "x")
+
+
+def test_the_ledger_round_trips_through_the_file(root):
+    first = _compile(root)
+    S.append_judgment(root, _judgment(first, "U1", "CODE-LEAD"))
+    assert (pathlib.Path(root) / S.LEDGER_REL).is_file()
+    assert _row(_compile(root, judgments=None), "U1").cls == "CODE-LEAD"
+
+
+# ---- seeds ----------------------------------------------------------------------
+
+
+def test_seeds_are_pre_classified(root):
+    seeds = [
+        {"kind": "armed", "ref": "#aaaaaaaa", "text": "fired on BOX: the prepared start"},
+        {
+            "kind": "unblocked",
+            "ref": "#bbbbbbbb",
+            "text": "blocker #cccccccc closed: the follow-up",
+        },
+        {"kind": "report", "ref": "a1 (r1)", "text": "defect left in PLAN-fx.md#%s" % SIG["W6"]},
+        {"kind": "report", "ref": "a2 (r2)", "text": "a defect nobody attached to a box"},
+        {"kind": "review", "ref": "1a1dc57f .3", "text": "medium docs/x.md:3 the claim"},
+    ]
+    model = _compile(root, seeds=seeds)
+    got = [(s.kind, s.cls, s.mechanical) for s in model.seeds]
+    assert got == [
+        ("armed", "ARMED", True),
+        ("unblocked", "UNBLOCKED", True),
+        ("report", "CODE-START", True),
+        ("report", "UNSURE", False),
+        ("review", "REVIEW", True),
+    ]
+    assert model.seeds[2].box == ("PLAN-fx.md", SIG["W6"])
+    assert len({s.id for s in model.seeds}) == len(seeds)
+    # A new seed moves the state; the review findings form the standing `box none` cluster the readers know.
+    assert model.state_sig != _compile(root, seeds=seeds[:1]).state_sig
+    clusters, _table = WN.parse_survey(S.render(model))
+    assert [c["id"] for c in clusters if c.get("review")] == [S.REVIEW_CLUSTER_ID]
+
+
+# ---- clusters -------------------------------------------------------------------
+
+
+def test_code_clusters_are_file_disjoint(tmp_path):
+    """Two boxes that name one file share a cluster; a third naming another file stands alone; a box naming no file falls to its plan's Owns and joins whatever that reaches."""
+    boxes = {
+        "A1": "- [ ] A1 [writer] the first half in `docs/cl/shared_new.py`\n",
+        "A2": "- [ ] A2 [writer] the second half in `docs/cl/shared_new.py` and `docs/cl/a2_new.py`\n",
+        "A3": "- [ ] A3 [writer] the other file `docs/cl/a3_new.py`\n",
+        "A4": "- [ ] A4 [writer] the stated one\n  Owns: docs/other/a4_new.py\n",
+    }
+    text = (HEAD + "".join(boxes.values())).replace("docs/fx/**", "docs/cl/**, docs/other/**")
+    root = _plan_root(tmp_path, {"cl": text}, ["cl"])
+    (tmp_path / "docs").mkdir()
+    model = S.compile_survey(
+        root,
+        session=ME,
+        items=[],
+        bindings={},
+        seeds=[],
+        judgments=[],
+        now=NOW,
+        probe=PROBE,
+        trees=[],
+    )
+    sig = {b.id: b.sig for b in D.plan_boxes(text)}
+    got = sorted(sorted(c.sigs) for c in model.clusters)
+    assert got == sorted([sorted([sig["A1"], sig["A2"]]), [sig["A3"]], [sig["A4"]]])
+    ids = [c.id for c in model.clusters]
+    assert len(set(ids)) == len(ids)
+    assert all(WN.TABLE_CLUSTER_RE.match("| %s | x |" % i) for i in ids)
+
+
+def test_the_runner_map_covers_every_local_runner():
+    assert set(S.RUNNER_TARGET) == set(D.RUNNER_NEEDS)

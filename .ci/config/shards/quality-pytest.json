@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-04T05:03:52.562Z",
+  "generatedAt": "2026-12-04T07:34:11.771Z",
   "legs": [
     {
       "index": 1,
@@ -142,6 +142,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_binary_deploy_recursive.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_commit_meta_env_expand.py",
         "pytest:.claude/rediacc_hooks/tests/test_bulk_review_records.py",
+        "pytest:.claude/rediacc_hooks/tests/test_githook_fixture_ident.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_pr_freeze.py",
         "pytest:.claude/rediacc_hooks/tests/test_gitmemo.py",
         "pytest:.claude/rediacc_hooks/tests/test_guards_process_table.py",
@@ -669,6 +670,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_resume_dead.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_store_status.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stuckshell.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_survey.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_waiter_controls.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_wisdom.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_writersnow_ready.py"

@@ -1,0 +1,1455 @@
+"""wl_survey: the writers-now survey compiler (operator ruling ASKED:2026-12-04T05:47Z).
+
+WHY. Every /writers-now round paid one strongest-model agent to re-read the whole Promoted queue (756 open boxes on 2026-12-03) and to re-derive, by reading, verdicts the hooks already compute: the ready file, the lease bindings, the `GitHub-only:` and `Local-route:` tags, the `LP-<target>` boxes. The ruling: the survey is compiled; the model judges only the boxes no rule decides (UNSURE), its answers are cached in a judgment ledger, and a round whose compiled state has not moved is recorded with no agent at all.
+
+THE COMPILER. `compile_survey` is a function from repo state to a `Model`: one `Row` per open box of the Promoted plans with its class and the rule that classed it, the blockers of every held box resolved against the class map, the file-disjoint CODE clusters, the live queue of each target, the pre-classified seeds, the UNSURE list (box block, candidate classes, failing check), the judgment-ledger replay and the deterministic `state_sig`. Every reader that needs git, a session or the clock is a parameter (`bindings`, `ready`, `trees`, `probe`, `items`, `now`), and each defaults to the real reader, so the same call compiles a fixture tree and the live one. `render` writes the model in the survey's section format, so `wl_writersnow.parse_survey`, `survey_rows`, `staffing_table`, `held_clusters`, `capacity` and `wl_armed.survey_rows` read it unchanged; it carries no timestamp, HEAD or round id, so an unchanged state renders the same bytes.
+
+THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
+
+1. `1-correction-retires`: a `(corrected ...)` line under the box opens with Superseded, Retired, Withdrawn or Closed by (or says so of the box's own id) -> CLOSED-BY-RULING.
+2. `2-github-only`: a valid `GitHub-only:` tag (`wl_plandeps.box_github_wait`) -> GITHUB, or TIME for `soak`.
+3. `3-operator`: an `[operator]` tag word -> OPERATOR.
+4. `4-lp-box`, `4-local-route`, `4-target-tag`, `4-live-keyword`: an `LP-<target>` box, a valid `Local-route:` correction, a target tag word, or a `[live]` box whose text names exactly one target -> LIVE-<target>. A `[live]` box naming none or several is UNSURE (`4-live-target`). A binding only annotates "code landed" or "code in lease"; it never changes the group.
+5. `5-binding`: a `[writer]` box with an IN-FLIGHT binding -> IN-LEASE; LANDED-AWAITING-TICK or JUDGED-PARTIAL -> LANDED-UNTICKED, `local` or `live` read from its accept (`wl_boxaudit.bindings`).
+6. `6-conditional`: the block says CONTINGENCY, Conditional, Only if, optional, or "After <an open live box>" -> UNSURE, candidate HELD.
+7. `7-held-*`: the ready file holds the box (`wl_boxready.ready_boxes`) -> HELD, each blocker re-resolved against the class map: every blocker LANDED-UNTICKED, PRESENT or CLOSED-BY-RULING releases the box to rule 8 with "the lead ticks X" as its unlock; a blocker IN-LEASE arms it behind that landing; a ref that names no box is UNSURE (the parser hold of check 4).
+8. `8-absent`: a READY (or released) box is CODE-START only when a file it names is absent in the main checkout and in every lease tree; with every named file present, a file found only in a lease, or no root-anchored file named, it is UNSURE, candidate PRESENT (`8-present`, `8-in-lease`, `8-no-file`).
+9. `9-lead`: a `[lead]` box -> CODE-LEAD, unless its text names a live target, then UNSURE (`9-lead-target`).
+10. `10-untagged`, `10-no-rule`: everything else -> UNSURE.
+
+Boxes are keyed on (plan, sig): the `LP-<target> [live]` receipts share one sig across plans.
+
+THE NINE-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the first token of its group cell, and only the nine survey groups are tokens. A class outside them is therefore written behind its group, `CODE (CODE-START)`, `CODE (HELD)`, `PRESENT (IN-LEASE)`, `PRESENT (LANDED-UNTICKED local)`: a held box reads as CODE (what `held_clusters` needs to call it a cluster's own box), and a leased or landed box reads as PRESENT, the lead's group, so `missed_ready` never offers written work to a new writer. An unjudged UNSURE row names no group.
+
+THE JUDGMENT LEDGER. `agent/ledgers/survey-judgments.jsonl`, one JSON row per answer: `plan` (basename), `sig`, `block` (sha256 of the box block, 16 hex), `binding` (the binding state, "" for none), `class`, `evidence`, `by`, `at`. The key is the first four; the last row of a key wins; a row whose class is not a judged class is ignored. A box whose block or binding state moved has a new key, so it is UNSURE again. A seed's key is (`seed`, seed id, text hash, "").
+
+THE STATE SIGNATURE. sha256 over the sorted rows (plan, sig, class, rule, blockers, needs, needs-met, the binding state with its lease, commit count and landed shas), the cluster membership, each target's startable count with its runner or hold state, the seed ids and the unjudged UNSURE keys. No timestamp, HEAD or round id enters it: it moves on a tick, a new lease commit, a closed blocker and an expired hold, and stands still while only the clock moves. `Model.quiet` is the other half of the skip rule: no free startable cluster, no unstaffed target with startable boxes and no unjudged UNSURE row.
+
+NO CLI HERE. The verb `--writers-now-survey` (writer W4) calls `compile_survey`, has the UNSURE rows judged, appends the answers with `append_judgment`, compiles again and writes `render(model)`.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import json
+import os
+import pathlib
+import re
+from typing import Any
+
+LEDGER_REL = "agent/ledgers/survey-judgments.jsonl"
+
+CODE_START = "CODE-START"
+CODE_LEAD = "CODE-LEAD"
+HELD = "HELD"
+IN_LEASE = "IN-LEASE"
+LANDED_UNTICKED = "LANDED-UNTICKED"
+CLOSED_BY_RULING = "CLOSED-BY-RULING"
+PRESENT = "PRESENT"
+GITHUB = "GITHUB"
+TIME = "TIME"
+OPERATOR = "OPERATOR"
+UNSURE = "UNSURE"
+LIVE_PREFIX = "LIVE-"
+# The live targets in the order `wl_writersnow.LIVE_TARGETS` lists them, restated so the module's constants need no import; `test_wl_survey` holds RUNNER_TARGET equal to the runner ids.
+TARGETS = ("bench", "hostinger", "vm", "prod")
+LIVE_CLASSES = tuple(LIVE_PREFIX + t.upper() for t in TARGETS)
+CLASSES = (
+    CODE_START,
+    CODE_LEAD,
+    HELD,
+    IN_LEASE,
+    LANDED_UNTICKED,
+    CLOSED_BY_RULING,
+    PRESENT,
+    *LIVE_CLASSES,
+    GITHUB,
+    TIME,
+    OPERATOR,
+    UNSURE,
+)
+# What a judge may answer: every class but UNSURE.
+JUDGED_CLASSES = tuple(c for c in CLASSES if c != UNSURE)
+# The survey group `wl_writersnow.survey_rows` reads for each class (module docstring, THE NINE-GROUP CELL).
+GROUP_OF = {
+    CODE_START: "CODE",
+    CODE_LEAD: "CODE",
+    HELD: "CODE",
+    IN_LEASE: PRESENT,
+    LANDED_UNTICKED: PRESENT,
+    CLOSED_BY_RULING: PRESENT,
+    PRESENT: PRESENT,
+    GITHUB: GITHUB,
+    TIME: TIME,
+    OPERATOR: OPERATOR,
+    UNSURE: "",
+    **{c: c for c in LIVE_CLASSES},
+}
+# A blocker in one of these classes holds nothing: its code is on the branch (the lead ticks it) or a ruling retired it.
+RELEASING = (LANDED_UNTICKED, PRESENT, CLOSED_BY_RULING)
+
+# The target a tag word names, and the tag words that say "live" without naming one.
+TAG_TARGET = {
+    "bench": "bench",
+    "hostinger": "hostinger",
+    "fleet": "vm",
+    "ops": "vm",
+    "drill": "vm",
+    "vm": "vm",
+    "prod": "prod",
+    "production": "prod",
+}
+LIVE_TAG = "live"
+# The target each `tiers.live.local_runners` id runs on; "" for a runner with no live target (a local build, the Windows peer), which decides nothing.
+RUNNER_TARGET = {
+    "deploy-bench": "bench",
+    "bench-cli": "bench",
+    "d1-migrations": "bench",
+    "deploy-proxy-bench": "bench",
+    "enterprise-bench": "bench",
+    "vm-check": "vm",
+    "hostinger": "hostinger",
+    "e2e-local": "vm",
+    "www-local": "",
+    "win-check": "",
+}
+# What a box text says when it names a target. Read only where a tag already says the box is live (rule 4) or to refuse a mechanical CODE-LEAD (rule 9); never to move a `[writer]` box.
+TARGET_WORDS = {
+    "bench": re.compile(
+        r"(?<![\w-])(?:eu-bench|bench|deploy_bench|deploy-bench)(?![\w-])", re.IGNORECASE
+    ),
+    "hostinger": re.compile(r"(?<![\w-])hostinger(?![\w-])", re.IGNORECASE),
+    "vm": re.compile(
+        r"vm:check|(?<![\w-])(?:e2e-local|fleet|ops VMs?|KVM|drills?)(?![\w-])|192\.168\.111\.",
+        re.IGNORECASE,
+    ),
+    "prod": re.compile(
+        r"release:local|(?<![\w-])(?:production|prod|eu-remote)(?![\w-])"
+        r"|--channel[ =](?:edge|stable)",
+        re.IGNORECASE,
+    ),
+}
+ALIAS_TARGET = {**{t: t for t in TARGETS}, **TAG_TARGET}
+
+_CORRECTED_RE = re.compile(r"^\s*(?:[-*+]\s+)?\(corrected\b[^)]*\)\s*")
+_RETIRES_RE = re.compile(r"(?:superseded|retired|withdrawn|closed by)\b", re.IGNORECASE)
+_RETIRES_OWN = r"%s\s+is\s+(?:superseded|retired|withdrawn|closed)\b"
+CONDITIONAL_RE = re.compile(
+    r"\bCONTINGENCY\b|(?<![\w-])(?:conditional|only if|optional)(?![\w-])", re.IGNORECASE
+)
+AFTER_RE = re.compile(r"\bAfter\s+((?:LP-)?[A-Z][A-Za-z]{0,3}-?[A-Z]?\d[\w.\-]*)")
+LP_RE = re.compile(r"^LP-([A-Za-z0-9_-]+)\b")
+# A file path in a box block: at least one directory, a file extension, no glob or placeholder character.
+PATH_RE = re.compile(
+    r"(?<![\w./<>*{}@:-])((?:[\w.@-]+/)+[\w.@-]+\.[A-Za-z][A-Za-z0-9]{0,7})(?![\w/*<>{}-])"
+)
+ACCEPT_RE = re.compile(r"\bAccept:\s*([^\n]*)")
+LIVE_ACCEPT_WORDS = re.compile(
+    r"\blive[- ]proof\b|(?<![\w-])rdc(?:\.sh)?(?![\w-])|--config\b", re.IGNORECASE
+)
+# The order of a target's queue: read-only and baselines, scenario runs, mutating steps, destructive steps, then the `LP-<target>` receipts, then what cannot start yet.
+ORDER_NAMES = (
+    "read-only and baselines first",
+    "scenario runs",
+    "mutating steps (deploy, install, create, apply)",
+    "destructive and teardown steps last",
+    "LP receipts, last per plan",
+    "cannot start yet (a Needs: value or an open box it names)",
+)
+_READONLY_RE = re.compile(
+    r"\b(?:read-only|baseline|status|inspect|measure|list|read)\b", re.IGNORECASE
+)
+_MUTATING_RE = re.compile(
+    r"\b(?:deploy|install|create|apply|provision|migrate|enable)\w*\b", re.IGNORECASE
+)
+_DESTRUCTIVE_RE = re.compile(
+    r"\b(?:delete|destroy|teardown|tear down|wipe|remove|prune|kill|drop)\w*\b", re.IGNORECASE
+)
+REVIEW_CLUSTER_ID = "CL-RF1"
+BOX_TEXT_MAX = 60
+EVIDENCE_MAX = 240
+SEED_CLASSES = {"armed": "ARMED", "unblocked": "UNBLOCKED", "review": "REVIEW", "more": "MORE"}
+SEED_PLAN = "seed"
+
+
+@dataclasses.dataclass(frozen=True)
+class Blocker:
+    """One unresolved dependency of a held box: the ref as written, the box it resolves to (`plan` rel and `sig`, "" when it names a whole plan or nothing), that box's id and class, and why it holds."""
+
+    ref: str
+    plan: str = ""
+    sig: str = ""
+    id: str = ""
+    cls: str = ""
+    why: str = ""
+
+
+@dataclasses.dataclass(frozen=True)
+class Row:
+    """One open box. `cls` is its class and `rule` the rule that classed it (`judged:<rule>` when the ledger answered); `group` is the nine-group token; `binding`, `lease`, `commits` and `landed` restate its binding row; `accept` is `local` or `live` for a landed box; `candidates` and `check` are set while the row is UNSURE (kept after a judgment, as the record of what was asked)."""
+
+    plan: str
+    sig: str
+    id: str
+    text: str
+    block: str
+    tags: tuple[str, ...]
+    cls: str
+    rule: str
+    evidence: str
+    needs: str = "none"
+    needs_met: bool = True
+    blockers: tuple[Blocker, ...] = ()
+    armed: bool = False
+    unlock: str = ""
+    binding: str = ""
+    lease: str = ""
+    commits: int = 0
+    landed: tuple[str, ...] = ()
+    accept: str = ""
+    owns: tuple[str, ...] = ()
+    files: tuple[str, ...] = ()
+    candidates: tuple[str, ...] = ()
+    check: str = ""
+    judged: bool = False
+    target: str = ""
+    order: int = 1
+
+    @property
+    def base(self) -> str:
+        return self.plan.rsplit("/", 1)[-1]
+
+    @property
+    def group(self) -> str:
+        return GROUP_OF.get(self.cls, "")
+
+    @property
+    def block_hash(self) -> str:
+        return _hash(self.block)
+
+
+@dataclasses.dataclass(frozen=True)
+class Cluster:
+    """One writer's worth of CODE: file-disjoint from every other cluster. `review` marks the standing review-findings cluster, which names no box."""
+
+    id: str
+    sigs: tuple[str, ...]
+    plans: tuple[str, ...] = ()
+    boxes: tuple[tuple[str, str, str], ...] = ()  # (plan rel, sig, id)
+    files: tuple[str, ...] = ()
+    unlock: str = ""
+    accept: str = ""
+    blockers: tuple[Blocker, ...] = ()
+    review: bool = False
+
+
+@dataclasses.dataclass(frozen=True)
+class Seed:
+    id: str
+    kind: str
+    ref: str
+    text: str
+    cls: str
+    mechanical: bool
+    box: tuple[str, str] | None = None
+    judged: bool = False
+
+
+@dataclasses.dataclass(frozen=True)
+class Unsure:
+    """One row the judge is asked about: the ledger key, the box block, the candidate classes (most likely first) and the check that failed."""
+
+    plan: str
+    sig: str
+    id: str
+    key: tuple[str, str, str, str]
+    block: str
+    candidates: tuple[str, ...]
+    check: str
+    rule: str
+
+
+@dataclasses.dataclass(frozen=True)
+class Model:
+    rows: tuple[Row, ...]
+    clusters: tuple[Cluster, ...]
+    held: tuple[Cluster, ...]
+    targets: dict[str, dict[str, Any]]
+    seeds: tuple[Seed, ...]
+    unsure: tuple[Unsure, ...]
+    totals: dict[str, int]
+    quiet: bool
+    state_sig: str
+    free: tuple[str, ...] = ()
+
+    def row(self, plan: str, sig: str) -> Row:
+        """The row of (plan, sig); `plan` may be the rel path or the basename. KeyError when the box is not open."""
+        base = plan.rsplit("/", 1)[-1]
+        for r in self.rows:
+            if r.sig == sig and r.base == base:
+                return r
+        raise KeyError((plan, sig))
+
+    def by_class(self, cls: str) -> list[Row]:
+        return [r for r in self.rows if r.cls == cls]
+
+
+# ---- small helpers ---------------------------------------------------------------
+
+
+def _hash(text: str) -> str:
+    return hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16]
+
+
+def _one_line(text, limit=EVIDENCE_MAX) -> str:
+    one = " ".join(str(text or "").split()).replace("|", "/")
+    return one if len(one) <= limit else one[: limit - 3] + "..."
+
+
+def _plain(text: str) -> str:
+    return (text or "").replace("`", "").replace("*", "")
+
+
+def targets_named(text: str) -> tuple[str, ...]:
+    """The live targets a text names, in TARGETS order (TARGET_WORDS)."""
+    plain = _plain(text)
+    return tuple(t for t in TARGETS if TARGET_WORDS[t].search(plain))
+
+
+def live_class(target: str) -> str:
+    return LIVE_PREFIX + target.upper()
+
+
+def retiring_line(block: str, box_id: str) -> str:
+    """The `(corrected ...)` line of `block` that retires the box, "" when none does: its text opens with Superseded, Retired, Withdrawn or Closed by, or says one of them of the box's own id. A correction that calls another box superseded, or says the box "stays open or is retired by the lead", retires nothing."""
+    own = re.compile(_RETIRES_OWN % re.escape(box_id), re.IGNORECASE) if box_id else None
+    for ln in _plain(block).splitlines()[1:]:
+        m = _CORRECTED_RE.match(ln)
+        if not m:
+            continue
+        rest = ln[m.end() :]
+        if _RETIRES_RE.match(rest) or (own is not None and own.match(rest)):
+            return ln.strip()
+    return ""
+
+
+def named_files(block: str) -> tuple[str, ...]:
+    """The file paths a box block names, in order, each once: a directory, a name and an extension, with no glob or placeholder."""
+    out: dict[str, None] = {}
+    for m in PATH_RE.finditer(_plain(block)):
+        path = m.group(1).rstrip(".")
+        if "NNNN" in path or path.startswith(("http", "www.")) or "//" in path:
+            continue
+        out.setdefault(path)
+    return tuple(out)
+
+
+def accept_kind(block: str) -> str:
+    """`live` when the box's accept is a live run (a live-proof form, an `rdc` command, a CI run id, a nightly, or a command naming a live target), else `local`."""
+    import wl_boxaudit as BA
+
+    plain = _plain(block)
+    if BA.LIVE_ACCEPT_RE.search(plain):
+        return "live"
+    accepts = " ".join(ACCEPT_RE.findall(plain))
+    if accepts and (LIVE_ACCEPT_WORDS.search(accepts) or targets_named(accepts)):
+        return "live"
+    return "local"
+
+
+def default_trees(root) -> list[str]:
+    """Every lease tree under `<root>/.claude/worktrees/`, sorted: the trees the absence check reads beside the main checkout."""
+    base = pathlib.Path(root) / ".claude" / "worktrees"
+    try:
+        return sorted(str(p) for p in base.iterdir() if (p / ".git").exists())
+    except OSError:
+        return []
+
+
+# ---- the judgment ledger ---------------------------------------------------------
+
+
+def judgment_key(row) -> tuple[str, str, str, str]:
+    """(plan basename, sig, block hash, binding state) of a `Row`, or (`seed`, id, text hash, "") of a `Seed`."""
+    if isinstance(row, Seed):
+        return (SEED_PLAN, row.id, _hash(row.text), "")
+    return (row.base, row.sig, row.block_hash, row.binding)
+
+
+def judgment_row(row, cls: str, evidence: str, by: str = "", at: str = "") -> dict:
+    """The ledger row that answers `row` (a `Row` or a `Seed`) with `cls`. ValueError for a class a judge may not answer (UNSURE, or a word that is no class)."""
+    if cls not in JUDGED_CLASSES:
+        raise ValueError(
+            "%r is not a judged class (UNSURE is the question, not an answer); one of: %s"
+            % (cls, ", ".join(JUDGED_CLASSES))
+        )
+    plan, sig, block, binding = judgment_key(row)
+    return {
+        "plan": plan,
+        "sig": sig,
+        "block": block,
+        "binding": binding,
+        "class": cls,
+        "evidence": str(evidence or ""),
+        "by": by,
+        "at": at,
+    }
+
+
+def read_judgments(root) -> list[dict]:
+    """The ledger's rows in file order; a missing file or an unreadable line adds nothing."""
+    out = []
+    try:
+        lines = (pathlib.Path(root) / LEDGER_REL).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            out.append(row)
+    return out
+
+
+def append_judgment(root, row: dict) -> None:
+    """Append one `judgment_row` to the ledger (one JSON line, keys sorted)."""
+    path = pathlib.Path(root) / LEDGER_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row, sort_keys=True) + "\n")
+
+
+def _judged(judgments) -> dict[tuple[str, str, str, str], dict]:
+    out = {}
+    for j in judgments or ():
+        if not isinstance(j, dict) or j.get("class") not in JUDGED_CLASSES:
+            continue
+        key = tuple(str(j.get(k) or "") for k in ("plan", "sig", "block", "binding"))
+        out[key] = j
+    return out
+
+
+# ---- the compiler ----------------------------------------------------------------
+
+
+@dataclasses.dataclass
+class _Box:
+    rel: str
+    sig: str
+    id: str
+    body: str
+    block: str
+    shown: str
+    line: int
+    tags: tuple[str, ...]
+    owns: tuple[str, ...]
+    plan_owns: tuple[str, ...]
+    plan_held: bool
+    text: str
+
+
+def _read_boxes(root, rels) -> list[_Box]:
+    import wl_boxready as B
+    import wl_plandeps as D
+    import wl_planenforce
+    import wl_planrec as R
+
+    finished = D.finished_states() | {"moved", "removed"}
+    out = []
+    for rel in dict.fromkeys(rels):
+        try:
+            text = (pathlib.Path(root) / rel).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        header = D.parse_header(text)
+        if header.status in finished:
+            continue
+        owns = header.owns
+        plan_owns = tuple(owns.globs) if owns is not None and not owns.none else ()
+        held = bool(wl_planenforce.plan_held(text) or B.WRITERS_NONE_RE.search(text))
+        for i, raw, body, sig in R.open_boxes(text):
+            block = D.box_block(text, i)
+            shown = B._BULLET_RE.sub("", raw).strip()
+            out.append(
+                _Box(
+                    rel,
+                    sig,
+                    D.box_id(body) or (LP_RE.match(body).group(0) if LP_RE.match(body) else ""),
+                    body,
+                    block,
+                    shown,
+                    i,
+                    B.tag_words(body),
+                    B.box_owns(block),
+                    plan_owns,
+                    held,
+                    text,
+                )
+            )
+    return out
+
+
+def _promoted(root) -> list[str]:
+    import wl_planqueue as PQ
+
+    try:
+        text = (pathlib.Path(root) / PQ.QUEUE_REL).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return PQ.entries(text)[0]
+
+
+class _Compiler:
+    def __init__(self, root, boxes, bindings, ready, skipped, judged, probe, trees, graph):
+        import wl_boxready as B
+        import wl_plandeps as D
+        import wl_writersnow as W
+
+        self.B, self.D, self.W = B, D, W
+        self.root = str(root)
+        self.boxes = boxes
+        self.by_key = {(b.rel, b.sig): b for b in boxes}
+        self.bindings = bindings
+        self.ready = {(r.rel, r.sig) for r in ready}
+        self.skipped = {(s.rel, s.sig): s.why for s in skipped}
+        self.judged = judged
+        self.probe = probe
+        self.trees = [str(t) for t in trees]
+        self.graph = graph
+        self.rows: dict[tuple[str, str], Row] = {}
+        self.pending: dict[tuple[str, str], _Box] = {}
+        self.busy: set[tuple[str, str]] = set()
+        self._vm: list[bool] = []
+
+    # -- facts
+
+    def vm_verified(self) -> bool:
+        if not self._vm:
+            try:
+                self._vm.append(bool(self.probe.vmcheck(())))
+            except Exception:
+                self._vm.append(False)
+        return self._vm[0]
+
+    def bind(self, box) -> dict:
+        return self.bindings.get((box.rel, box.sig)) or {}
+
+    def exists_in(self, path: str) -> tuple[bool, list[str]]:
+        """(in the main checkout, the lease trees that hold it)."""
+        main = os.path.exists(os.path.join(self.root, path))
+        leases = [os.path.basename(t) for t in self.trees if os.path.exists(os.path.join(t, path))]
+        return main, leases
+
+    def anchored(self, path: str) -> bool:
+        """A path whose first directory exists at the root: its absence is a fact. A path relative to a package (`tests/unit/x.test.ts` after a `cd`) is not judged."""
+        return os.path.isdir(os.path.join(self.root, path.split("/", 1)[0]))
+
+    # -- building a row
+
+    def make(self, box, cls, rule, evidence, **extra) -> Row:
+        bind = self.bind(box)
+        state = str(bind.get("state") or "")
+        need = self.B.box_need(box.block)
+        base = {
+            "needs": need or "malformed",
+            "binding": state,
+            "lease": str(bind.get("lease") or ""),
+            "commits": int(bind.get("commits") or 0),
+            "landed": tuple(str(s) for s in bind.get("landed") or ()),
+            "owns": box.owns,
+            "files": named_files(box.block),
+        }
+        base.update(extra)
+        row = Row(
+            plan=box.rel,
+            sig=box.sig,
+            id=box.id,
+            text=box.shown,
+            block=box.block,
+            tags=box.tags,
+            cls=cls,
+            rule=rule,
+            evidence="",
+            **base,
+        )
+        if cls == UNSURE:
+            answer = self.judged.get(judgment_key(row))
+            if answer is not None:
+                cls = str(answer["class"])
+                evidence = "judged %s (%s); asked because: %s" % (
+                    cls,
+                    _one_line(answer.get("evidence"), 120),
+                    row.check or evidence,
+                )
+                row = dataclasses.replace(row, cls=cls, rule="judged:" + rule, judged=True)
+        target = row.target
+        if cls in LIVE_CLASSES:
+            target = cls[len(LIVE_PREFIX) :].lower()
+        if target:
+            met = self.W.startable_for(target, row.needs, self.vm_verified)
+        elif row.needs == "none":
+            met = True
+        else:
+            met = not self.B.needs_hold(box.block, self.probe, box.owns or box.plan_owns)
+        if cls in (LANDED_UNTICKED, PRESENT) and not row.accept:
+            row = dataclasses.replace(row, accept=accept_kind(box.block))
+        note = ""
+        if state and row.rule.split(":")[-1][:2] != "5-":
+            note = (
+                "; code in lease %s" % row.lease
+                if state == "IN-FLIGHT"
+                else "; code landed %s" % " ".join(s[:10] for s in row.landed)
+            )
+        return dataclasses.replace(
+            row,
+            target=target,
+            needs_met=bool(met),
+            evidence=_one_line("%s: %s%s" % (row.rule, evidence, note)),
+        )
+
+    def unsure(self, box, rule, check, candidates, **extra) -> Row:
+        bind = str(self.bind(box).get("state") or "")
+        lead = {
+            "IN-FLIGHT": IN_LEASE,
+            "LANDED-AWAITING-TICK": LANDED_UNTICKED,
+            "JUDGED-PARTIAL": LANDED_UNTICKED,
+        }
+        cands = list(candidates)
+        if bind in lead and "5-" not in rule:
+            cands.insert(0, lead[bind])
+        cands = tuple(dict.fromkeys(cands))
+        return self.make(box, UNSURE, rule, check, candidates=cands, check=check, **extra)
+
+    # -- pass 1: the rules that read one box
+
+    def first_pass(self, box) -> Row | None:
+        ready, deps = self.B, self.D
+        tags = box.tags
+        retired = retiring_line(box.block, box.id)
+        if retired:
+            return self.make(box, CLOSED_BY_RULING, "1-correction-retires", retired)
+        wait = deps.box_github_wait(box.block, (), tuple(RUNNER_TARGET))
+        if wait.kind:
+            cls = TIME if wait.kind == "soak" else GITHUB
+            return self.make(box, cls, "2-github-only", "GitHub-only: %s" % wait.kind)
+        if "operator" in tags:
+            return self.make(box, OPERATOR, "3-operator", "the box is tagged [%s]" % " ".join(tags))
+        live = self.live_rule(box, wait)
+        if live is not None:
+            return live
+        if ready.WRITER in tags:
+            bind = self.bind(box)
+            state = str(bind.get("state") or "")
+            if state == "IN-FLIGHT":
+                return self.make(
+                    box,
+                    IN_LEASE,
+                    "5-binding",
+                    "IN-FLIGHT in lease %s (%s unlanded commit(s), %s)"
+                    % (bind.get("lease"), bind.get("commits") or 0, bind.get("status") or "?"),
+                )
+            if state:
+                kind = accept_kind(box.block)
+                return self.make(
+                    box,
+                    LANDED_UNTICKED,
+                    "5-binding",
+                    "%s, accept %s, landed %s"
+                    % (state, kind, " ".join(str(s)[:10] for s in bind.get("landed") or ())),
+                    accept=kind,
+                )
+        return None
+
+    def live_rule(self, box, wait) -> Row | None:
+        tags = box.tags
+        lp = LP_RE.match(box.body)
+        if lp and lp.group(1) != "none":
+            target = ALIAS_TARGET.get(lp.group(1).lower())
+            if target:
+                return self.live(box, target, "4-lp-box", "an LP-%s receipt box" % lp.group(1), 4)
+            return self.unsure(
+                box,
+                "4-live-target",
+                "LP-%s names no live target (%s)" % (lp.group(1), ", ".join(TARGETS)),
+                LIVE_CLASSES,
+            )
+        if wait.route:
+            routed = tuple(dict.fromkeys(RUNNER_TARGET.get(r, "") for r in wait.route))
+            named = tuple(t for t in routed if t)
+            if len(named) == 1:
+                return self.live(
+                    box, named[0], "4-local-route", "Local-route: %s" % ", ".join(wait.route)
+                )
+            if len(named) > 1:
+                return self.unsure(
+                    box,
+                    "4-live-target",
+                    "Local-route: %s runs on %s" % (", ".join(wait.route), " and ".join(named)),
+                    tuple(live_class(t) for t in named),
+                )
+        if self.B.WRITER in tags:
+            return None
+        tagged = tuple(dict.fromkeys(TAG_TARGET[w] for w in tags if w in TAG_TARGET))
+        if len(tagged) == 1:
+            return self.live(
+                box, tagged[0], "4-target-tag", "the box is tagged [%s]" % " ".join(tags)
+            )
+        if not tagged and LIVE_TAG not in tags:
+            return None
+        named = tagged if len(tagged) > 1 else targets_named(box.block)
+        if len(named) == 1:
+            return self.live(
+                box, named[0], "4-live-keyword", "a [live] box whose text names only %s" % named[0]
+            )
+        check = (
+            "a [live] box whose text names no target"
+            if not named
+            else "a [live] box whose text names %s" % " and ".join(named)
+        )
+        return self.unsure(
+            box, "4-live-target", check, tuple(live_class(t) for t in named) or LIVE_CLASSES
+        )
+
+    def live(self, box, target, rule, evidence, order=None) -> Row:
+        if order is None:
+            plain = _plain(box.block)
+            order = (
+                3
+                if _DESTRUCTIVE_RE.search(plain)
+                else 2
+                if _MUTATING_RE.search(plain)
+                else 0
+                if _READONLY_RE.search(plain)
+                else 1
+            )
+        blockers = ()
+        if self.D.box_depends(box.block) is not None and box.rel in self.graph.plans:
+            blockers = tuple(
+                Blocker(ref=ref, why=why)
+                for ref, why in self.graph.box_blockers(box.rel, box.block)
+            )
+        if blockers:
+            evidence += "; waits on %s" % ", ".join(b.ref for b in blockers)
+        if self.B.post_merge(box.block):
+            evidence += "; post-merge"
+        return self.make(
+            box, live_class(target), rule, evidence, target=target, order=order, blockers=blockers
+        )
+
+    # -- pass 2: the rules that read the class map
+
+    def resolve(self, key) -> Row:
+        if key in self.rows:
+            return self.rows[key]
+        box = self.pending[key]
+        if key in self.busy:
+            return self.make(box, HELD, "7-held-cycle", "its blockers form a cycle")
+        self.busy.add(key)
+        row = self.second_pass(box)
+        self.busy.discard(key)
+        self.rows[key] = row
+        return row
+
+    def second_pass(self, box) -> Row:
+        ready = self.B
+        key = (box.rel, box.sig)
+        plain = _plain(box.block)
+        cond = CONDITIONAL_RE.search(plain)
+        if cond:
+            return self.unsure(
+                box,
+                "6-conditional",
+                "the box says %r: whether its trigger fired is not readable" % cond.group(0),
+                (HELD, CODE_START if ready.WRITER in box.tags else CODE_LEAD),
+            )
+        for ref in AFTER_RE.findall(plain):
+            other = next((b for b in self.boxes if b.rel == box.rel and b.id == ref), None)
+            if other is not None and other is not box:
+                got = self.resolve((other.rel, other.sig))
+                if got.cls in LIVE_CLASSES:
+                    return self.unsure(
+                        box,
+                        "6-conditional",
+                        "the box comes after %s, an open %s box" % (ref, got.cls),
+                        (HELD, CODE_START if ready.WRITER in box.tags else CODE_LEAD),
+                    )
+        if ready.WRITER in box.tags:
+            return self.writer_rule(box, key)
+        named = targets_named(box.block)
+        if "lead" in box.tags:
+            if named:
+                return self.unsure(
+                    box,
+                    "9-lead-target",
+                    "a [lead] box whose text names the target %s" % ", ".join(named),
+                    (CODE_LEAD, *(live_class(t) for t in named)),
+                )
+            return self.make(box, CODE_LEAD, "9-lead", "the box is tagged [lead]")
+        cands = (CODE_START, CODE_LEAD, *(live_class(t) for t in named))
+        if not box.tags:
+            return self.unsure(box, "10-untagged", "the box carries no tag", cands)
+        return self.unsure(
+            box, "10-no-rule", "the tag [%s] matches no rule" % " ".join(box.tags), cands
+        )
+
+    def writer_rule(self, box, key) -> Row:
+        if key in self.ready:
+            return self.absence(box, "")
+        why = self.skipped.get(key)
+        if why is None:
+            reason = (
+                "its plan is held or says Writers: none"
+                if box.plan_held
+                else "the ready file lists it neither READY nor HELD"
+            )
+            if box.plan_held:
+                return self.make(box, HELD, "7-held-plan", reason)
+            return self.unsure(box, "7-held-unlisted", reason, (HELD, CODE_START))
+        if not why.startswith("waits on"):
+            rule = (
+                "7-held-post-merge"
+                if why.startswith("post-merge")
+                else "7-held-needs"
+                if why.startswith("needs")
+                else "7-held-tracked"
+                if why.startswith("tracked by")
+                else "7-held-owns"
+            )
+            return self.make(box, HELD, rule, why)
+        blockers = self.blockers(box)
+        missing = [b for b in blockers if not b.sig and b.why.startswith("missing")]
+        if missing:
+            return self.unsure(
+                box,
+                "7-held-parser",
+                "the blocker ref %s names no box of its plan" % ", ".join(b.ref for b in missing),
+                (HELD, CODE_START),
+                blockers=tuple(blockers),
+            )
+        open_ = [b for b in blockers if b.cls not in RELEASING]
+        if not open_:
+            verb = {LANDED_UNTICKED: "ticks", PRESENT: "ticks", CLOSED_BY_RULING: "closes"}
+            unlock = "the lead " + " and ".join(
+                "%s %s" % (verb[b.cls], b.id or b.sig) for b in blockers
+            )
+            return self.absence(box, unlock)
+        armed = all(b.cls in (*RELEASING, IN_LEASE) for b in blockers)
+        return self.make(
+            box,
+            HELD,
+            "7-held-blocker",
+            "waits on %s"
+            % ", ".join("%s (%s)" % (b.id or b.ref, b.cls or b.why or "open") for b in open_),
+            blockers=tuple(open_),
+            armed=armed,
+        )
+
+    def blockers(self, box) -> list[Blocker]:
+        if box.rel not in self.graph.plans:
+            return []
+        out = []
+        refs = self.graph.box_blockers(box.rel, box.block, clear=self.B.writer_clear(self.root))
+        for ref, why in refs:
+            rel, task = box.rel, ref
+            if ref.startswith("PLAN-"):
+                target = self.graph.resolve(ref)
+                rel, task = target.rel, ref.split("#", 1)[1] if "#" in ref else ""
+                if not task or not rel:
+                    out.append(Blocker(ref=ref, why=why or target.state))
+                    continue
+            verdict = self.graph.task_verdict(rel, task)
+            if verdict.box is None:
+                out.append(Blocker(ref=ref, why="missing: %s" % (verdict.detail or why)))
+                continue
+            key = (rel, verdict.box.sig)
+            if verdict.box.done or (key not in self.rows and key not in self.pending):
+                # Ticked without its evidence line, or a box of a plan outside the round: nothing here can class it.
+                out.append(Blocker(ref, rel, verdict.box.sig, verdict.box.id, "", why or "open"))
+                continue
+            got = self.resolve(key)
+            out.append(Blocker(ref, rel, got.sig, got.id, got.cls, why))
+        return out
+
+    def absence(self, box, unlock) -> Row:
+        """Rule 8 (check 6 of the survey): CODE-START needs a named file that is absent everywhere."""
+        files = [p for p in named_files(box.block) if self.anchored(p)]
+        extra = {"unlock": unlock, "blockers": ()}
+        note = ("; %s" % unlock) if unlock else ""
+        cands = (PRESENT, CODE_START)
+        if not files:
+            return self.unsure(
+                box,
+                "8-no-file",
+                "absence: the box names no root-anchored file to look for" + note,
+                (CODE_START, PRESENT),
+                **extra,
+            )
+        absent, in_lease = [], []
+        for path in files:
+            main, leases = self.exists_in(path)
+            if not main and not leases:
+                absent.append(path)
+            elif not main:
+                in_lease.append((path, leases))
+        if in_lease:
+            path, leases = in_lease[0]
+            return self.unsure(
+                box,
+                "8-in-lease",
+                "absence: %s exists in lease %s and not in the main checkout%s"
+                % (path, ", ".join(leases[:3]), note),
+                (IN_LEASE, *cands),
+                **extra,
+            )
+        if absent:
+            return self.make(
+                box,
+                CODE_START,
+                "8-absent",
+                "READY%s; absent in the main checkout and %d lease tree(s): %s"
+                % (note, len(self.trees), ", ".join(absent[:3])),
+                **extra,
+            )
+        return self.unsure(
+            box,
+            "8-present",
+            "absence: every named file exists in the main checkout (%s)%s"
+            % (", ".join(files[:3]), note),
+            cands,
+            **extra,
+        )
+
+    def run(self) -> list[Row]:
+        for box in self.boxes:
+            key = (box.rel, box.sig)
+            if key in self.rows or key in self.pending:
+                continue
+            row = self.first_pass(box)
+            if row is None:
+                self.pending[key] = box
+            else:
+                self.rows[key] = row
+        for key in list(self.pending):
+            self.resolve(key)
+        seen = set()
+        out = []
+        for box in self.boxes:
+            key = (box.rel, box.sig)
+            if key not in seen:
+                seen.add(key)
+                out.append(self.rows[key])
+        return out
+
+
+# ---- clusters --------------------------------------------------------------------
+
+
+def _cluster_id(prefix: str, row: Row) -> str:
+    name = re.sub(r"[^A-Za-z0-9_]+", "-", row.id).strip("-") or "box"
+    return "%s%s-%s" % (prefix, name, row.sig)
+
+
+def _row_files(row: Row, plan_owns: dict[str, tuple[str, ...]]) -> tuple[str, ...]:
+    """What a CODE row touches: its own `Owns:`, else the file paths its text names, else its plan's header Owns."""
+    return row.owns or row.files or plan_owns.get(row.plan, ())
+
+
+def code_clusters(rows, plan_owns) -> list[Cluster]:
+    """The file-disjoint clusters of the CODE-START rows: union-find over what each row touches (`_row_files`), two rows joined when `wl_planconc.owns_overlap` finds a shared path. A row that names nothing and whose plan states no Owns stands with its plan."""
+    import wl_planconc as PC
+
+    code = [r for r in rows if r.cls == CODE_START]
+    files = [_row_files(r, plan_owns) for r in code]
+    parent = list(range(len(code)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i in range(len(code)):
+        for j in range(i):
+            if find(i) == find(j):
+                continue
+            if files[i] and files[j]:
+                joined = bool(PC.owns_overlap(files[i], files[j]))
+            else:
+                joined = not files[i] and not files[j] and code[i].plan == code[j].plan
+            if joined:
+                parent[find(i)] = find(j)
+    groups: dict[int, list[int]] = {}
+    for i in range(len(code)):
+        groups.setdefault(find(i), []).append(i)
+    out = []
+    for members in sorted(groups.values(), key=lambda m: m[0]):
+        picked = [code[i] for i in members]
+        touched = tuple(dict.fromkeys(f for i in members for f in files[i]))
+        unlocks = tuple(dict.fromkeys(r.unlock for r in picked if r.unlock))
+        accepts = tuple(
+            dict.fromkeys(a.strip() for r in picked for a in ACCEPT_RE.findall(_plain(r.block)))
+        )
+        out.append(
+            Cluster(
+                id=_cluster_id("CL-", picked[0]),
+                sigs=tuple(dict.fromkeys(r.sig for r in picked)),
+                plans=tuple(dict.fromkeys(r.base for r in picked)),
+                boxes=tuple((r.plan, r.sig, r.id) for r in picked),
+                files=touched,
+                unlock="; ".join(unlocks) or "none",
+                accept="; ".join(accepts),
+            )
+        )
+    return out
+
+
+def held_clusters(rows) -> list[Cluster]:
+    """The HELD rows that wait on named boxes, grouped per plan and blocker set: what the survey lists "blocked behind" and arms."""
+    groups: dict[tuple, list[Row]] = {}
+    for r in rows:
+        named = tuple(b for b in r.blockers if b.sig)
+        if r.cls != HELD or not named:
+            continue
+        groups.setdefault((r.plan, tuple((b.plan, b.sig) for b in named)), []).append(r)
+    return [
+        Cluster(
+            id=_cluster_id("CL-H-", picked[0]),
+            sigs=tuple(dict.fromkeys(r.sig for r in picked)),
+            plans=(picked[0].base,),
+            boxes=tuple((r.plan, r.sig, r.id) for r in picked),
+            blockers=tuple(b for b in picked[0].blockers if b.sig),
+        )
+        for picked in groups.values()
+    ]
+
+
+# ---- seeds -----------------------------------------------------------------------
+
+
+def classify_seeds(seeds, rows, judged) -> list[Seed]:
+    """One `Seed` per `wl_writersnow.collect_seeds` row. A seed whose text names an open box (`PLAN-x.md#<sig8>` or `PLAN-x.md [<sig8>]`) inherits that row's class; `armed`, `unblocked`, `review` and `more` seeds are mechanical by kind; any other seed is UNSURE until the ledger answers its key."""
+    import wl_planconc as PC
+
+    by_box = {(r.base, r.sig): r for r in rows}
+    out = []
+    for raw in seeds or ():
+        kind, ref, text = (str(raw.get(k) or "") for k in ("kind", "ref", "text"))
+        sid = "S-" + hashlib.sha256(("%s\n%s\n%s" % (kind, ref, text)).encode()).hexdigest()[:10]
+        named = sorted(k for k in PC.brief_boxes(text + " " + ref) if k in by_box)
+        if named:
+            row = by_box[named[0]]
+            seed = Seed(sid, kind, ref, text, row.cls, row.cls != UNSURE, named[0])
+        elif kind in SEED_CLASSES:
+            seed = Seed(sid, kind, ref, text, SEED_CLASSES[kind], True)
+        else:
+            seed = Seed(sid, kind, ref, text, UNSURE, False)
+            answer = judged.get(judgment_key(seed))
+            if answer is not None:
+                seed = dataclasses.replace(seed, cls=str(answer["class"]), judged=True)
+        out.append(seed)
+    return out
+
+
+def gather_seeds(root, session, items, now) -> list[dict]:
+    """The seeds of a round starting `now`, read the way `wl_writersnow.start_round` reads them (the window since this session's previous round, the review records and the captured reports)."""
+    import wl_writersnow as W
+
+    since = W.window_start(W.read_rounds(root), session, now)
+    return W.collect_seeds(
+        list(items or ()),
+        W.gather_reviews(root),
+        W.gather_reports(root, session, since),
+        session,
+        since,
+    )
+
+
+# ---- the model -------------------------------------------------------------------
+
+
+def _targets(rows, items, session, now, live_ids) -> dict[str, dict[str, Any]]:
+    import wl_writersnow as W
+
+    status = W.runner_status(items, session, now, live_ids) if now is not None else {}
+    out: dict[str, dict[str, Any]] = {}
+    for target in TARGETS:
+        mine = [r for r in rows if r.cls == live_class(target)]
+        queue = []
+        needs: dict[str, int] = {}
+        for r in mine:
+            can = r.needs_met and not r.blockers
+            if can:
+                needs[r.needs] = needs.get(r.needs, 0) + 1
+            queue.append((r.order if can else len(ORDER_NAMES) - 1, r))
+        state, note = status.get(target, ("unstaffed", ""))
+        if target == "prod" and state == "unstaffed":
+            state, note = "held", W.PROD_HELD_DEFAULT
+        out[target] = {
+            "total": len(mine),
+            "startable": sum(needs.values()),
+            "needs": dict(sorted(needs.items())),
+            "state": state,
+            "note": note,
+            "queue": [(o, r.plan, r.sig) for o, r in sorted(queue, key=lambda q: q[0])],
+        }
+    return out
+
+
+def state_signature(rows, clusters, held, targets, seeds, unjudged) -> str:
+    """The deterministic signature of a compiled state (module docstring, THE STATE SIGNATURE)."""
+    body = {
+        "rows": sorted(
+            [
+                r.base,
+                r.sig,
+                r.cls,
+                r.rule,
+                sorted([b.ref, b.plan.rsplit("/", 1)[-1], b.sig, b.cls] for b in r.blockers),
+                r.needs,
+                r.needs_met,
+                [r.binding, r.lease, r.commits, sorted(r.landed)],
+                r.unlock,
+            ]
+            for r in rows
+        ),
+        "clusters": sorted([c.id, sorted(c.sigs)] for c in (*clusters, *held)),
+        "targets": {t: [v["startable"], v["state"], v["note"]] for t, v in sorted(targets.items())},
+        "seeds": sorted(s.id for s in seeds),
+        "unjudged": sorted(list(k) for k in unjudged),
+    }
+    blob = json.dumps(body, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def compile_survey(
+    root,
+    *,
+    session="",
+    items=(),
+    bindings=None,
+    ready=None,
+    seeds=None,
+    judgments=None,
+    now=None,
+    live_ids=(),
+    probe=None,
+    plans=None,
+    trees=None,
+    graph=None,
+) -> Model:
+    """The survey model of the checkout at `root`.
+
+    `plans` are the plan rels of the round (default: the `## Promoted` entries of QUEUE.md). `items` are the worklist records and `session` the session they are read for (the runner and hold tokens, the staffed clusters). `bindings` is `wl_boxaudit.bindings`'s answer ({(rel, sig): row}; None reads it), `ready` the (ready, skipped) pair of `wl_boxready.ready_boxes` (None reads it with `probe`), `probe` a `wl_boxready.NeedsProbe` (None: `default_probe(root)`), `trees` the lease trees the absence check reads (None: `default_trees(root)`), `seeds` the `collect_seeds` rows (None: no seed; `gather_seeds` reads them), `judgments` the ledger rows (None reads the ledger), `now` the instant the runner and hold tokens are aged against (None: `wl_core.utcnow()`), `live_ids` the live worker ids.
+    """
+    import wl_boxready as B
+    import wl_core as C
+    import wl_plandeps as D
+    import wl_writersnow as W
+
+    root = str(root)
+    items = list(items or ())
+    rels = list(plans) if plans is not None else _promoted(root)
+    if graph is None:
+        graph = D.Graph.load(root)
+    if probe is None:
+        probe = B.default_probe(root)
+    if bindings is None:
+        import wl_boxaudit as BA
+
+        bindings = BA.bindings(root, items=items)
+    if ready is None:
+        ready = B.ready_boxes(root, rels, items=items, graph=graph, probe=probe)
+    if trees is None:
+        trees = default_trees(root)
+    judged = _judged(read_judgments(root) if judgments is None else judgments)
+    boxes = _read_boxes(root, rels)
+    comp = _Compiler(root, boxes, bindings, ready[0], ready[1], judged, probe, trees, graph)
+    rows = comp.run()
+    plan_owns = {b.rel: b.plan_owns for b in boxes}
+    clusters = code_clusters(rows, plan_owns)
+    seed_rows = classify_seeds(seeds, rows, judged)
+    review = [s for s in seed_rows if s.kind == "review"]
+    if review:
+        clusters.append(Cluster(id=REVIEW_CLUSTER_ID, sigs=(), review=True))
+    held = held_clusters(rows)
+    targets = _targets(rows, items, session, now or C.utcnow(), live_ids)
+    unsure = tuple(
+        Unsure(r.plan, r.sig, r.id, judgment_key(r), r.block, r.candidates, r.check, r.rule)
+        for r in rows
+        if r.cls == UNSURE
+    )
+    unjudged = [u.key for u in unsure] + [judgment_key(s) for s in seed_rows if s.cls == UNSURE]
+    totals: dict[str, int] = {}
+    for r in rows:
+        totals[r.cls] = totals.get(r.cls, 0) + 1
+    named = W.named_sigs(items, session)
+    free = tuple(
+        c.id for c in clusters if c.review or (c.sigs and not any(s in named for s in c.sigs))
+    )
+    unstaffed = [t for t, v in targets.items() if v["startable"] and v["state"] == "unstaffed"]
+    return Model(
+        rows=tuple(rows),
+        clusters=tuple(clusters),
+        held=tuple(held),
+        targets=targets,
+        seeds=tuple(seed_rows),
+        unsure=unsure,
+        totals={c: totals[c] for c in CLASSES if c in totals},
+        quiet=not free and not unstaffed and not unjudged,
+        state_sig=state_signature(rows, clusters, held, targets, seed_rows, unjudged),
+        free=free,
+    )
+
+
+# ---- the survey text -------------------------------------------------------------
+
+
+def group_cell(row: Row) -> str:
+    """The section 1 group cell: the nine-group token first, the class behind it when it says more."""
+    if row.cls == UNSURE:
+        return "UNSURE (%s)" % " or ".join(row.candidates)
+    cls = row.cls
+    if cls in (LANDED_UNTICKED, PRESENT) and row.accept and cls != row.group:
+        cls = "%s %s" % (cls, row.accept)
+    if row.judged:
+        cls += ", judged"
+    return row.group if cls == row.group else "%s (%s)" % (row.group, cls)
+
+
+def box_token(plan: str, sig: str) -> str:
+    """`BOX:<plan rel>#<sig8>`, the token `wl_armed` arms on and `wl_writersnow.held_clusters` reads a blocker from."""
+    return "BOX:%s#%s" % (plan, sig)
+
+
+def _label(plan: str, sig: str, box_id: str) -> str:
+    stem = plan.rsplit("/", 1)[-1].removesuffix(".md").removeprefix("PLAN-")
+    return "%s#%s %s" % (stem, sig, box_id) if box_id else "%s#%s" % (stem, sig)
+
+
+def render(model: Model, armed_dir: str | None = None) -> str:
+    """The survey text of `model`, in the section order /writers-now reads. No timestamp, HEAD or round id is written: an unchanged state renders the same bytes. `armed_dir` is where the verb writes the armed brief drafts (`<armed_dir>/<blocker sig>.md`); without it the `## Armed` rows carry `-` for the draft, which `--arm-from-survey` refuses."""
+    out: list[str] = []
+    add = out.append
+    add("# writers-now survey (compiled)")
+    add("")
+    add("state_sig: %s" % model.state_sig)
+    add("")
+    add(
+        "Compiled by `.claude/hooks/stop/wl_survey.py`: every row carries the rule that classed it. "
+        "A class outside the nine groups is written behind its group, so the hook's readers see every box."
+    )
+    add("")
+    add("## Staffing")
+    add("")
+    add("| target | startable | runner item or hold reason |")
+    add("|---|---|---|")
+    for target in TARGETS:
+        t = model.targets[target]
+        needs = ", ".join("%s %d" % kv for kv in t["needs"].items()) or "none startable"
+        state = t["state"] if not t["note"] else "%s: %s" % (t["state"], t["note"])
+        add(
+            "| %s | %d of %d (%s) | %s |"
+            % (target, t["startable"], t["total"], needs, _one_line(state))
+        )
+    add("")
+    add("## 1. Boxes per plan (table order)")
+    add("")
+    add("Columns: `sig8 | box (first %d characters) | group | needs | evidence`." % BOX_TEXT_MAX)
+    plan = None
+    for r in model.rows:
+        if r.plan != plan:
+            plan = r.plan
+            add("")
+            add("### %s" % r.base)
+            add("")
+            add("| sig8 | box | group | needs | evidence |")
+            add("|---|---|---|---|---|")
+        add(
+            "| %s | %s | %s | %s | %s |"
+            % (r.sig, _one_line(r.text, BOX_TEXT_MAX), group_cell(r), r.needs, r.evidence)
+        )
+    add("")
+    add("## Totals")
+    add("")
+    add("| group | boxes |")
+    add("|---|---|")
+    for cls, n in model.totals.items():
+        add("| %s | %d |" % (cls, n))
+    add("| total | %d |" % len(model.rows))
+    add("")
+    _render_code(model, add)
+    _render_live(model, add)
+    for title, cls in (("GITHUB", GITHUB), ("TIME", TIME)):
+        add("## %s" % title)
+        add("")
+        for r in model.by_class(cls):
+            add("- %s: %s" % (_label(r.plan, r.sig, r.id), r.evidence))
+        add("")
+    add("## OPERATOR items (verbatim)")
+    add("")
+    for r in model.by_class(OPERATOR):
+        add("- %s: %s" % (_label(r.plan, r.sig, r.id), _one_line(r.text, 400)))
+    add("")
+    add("## UNSURE")
+    add("")
+    add(
+        "One row per box no rule decides. The judge answers each with one class; the answer is "
+        "appended to `%s` under the row's key and replayed until the key changes." % LEDGER_REL
+    )
+    add("")
+    add("| key (plan, sig, block, binding) | candidates | failing check |")
+    add("|---|---|---|")
+    for u in model.unsure:
+        add(
+            "| %s | %s | %s |"
+            % (" ".join(k or "-" for k in u.key), ", ".join(u.candidates), _one_line(u.check))
+        )
+    add("")
+    add("## Seeds")
+    add("")
+    add("| id | kind | ref | class | text |")
+    add("|---|---|---|---|---|")
+    for s in model.seeds:
+        cls = s.cls if s.box is None else "%s (%s#%s)" % (s.cls, s.box[0], s.box[1])
+        add(
+            "| %s | %s | %s | %s | %s |"
+            % (s.id, s.kind, _one_line(s.ref, 60), cls, _one_line(s.text))
+        )
+    add("")
+    add("## Armed")
+    add("")
+    armed = list(model.held)
+    if armed:
+        add("| blocker | dependent sigs | trigger | brief draft path |")
+        add("|---|---|---|---|")
+        for c in armed:
+            tokens = [box_token(b.plan, b.sig) for b in c.blockers]
+            draft = (
+                "-"
+                if armed_dir is None
+                else "%s/%s.md" % (armed_dir.rstrip("/"), c.blockers[0].sig)
+            )
+            add(
+                "| %s | %s | %s | %s |"
+                % (" AND ".join(tokens), " ".join(c.sigs), " AND ".join(tokens), draft)
+            )
+    else:
+        add("No box is held behind another box.")
+    add("")
+    return "\n".join(out)
+
+
+def _render_code(model: Model, add) -> None:
+    add("## CODE boxes clustered by shared files")
+    add("")
+    add("### Lead steps that come first (minutes, no writer)")
+    add("")
+    leases: dict[str, list[Row]] = {}
+    for r in model.by_class(IN_LEASE):
+        leases.setdefault(r.lease or "?", []).append(r)
+    step = 0
+    for lease, rows in sorted(leases.items()):
+        step += 1
+        add(
+            "%d. Land lease %s: %s."
+            % (step, lease, ", ".join(_label(r.plan, r.sig, r.id) for r in rows))
+        )
+    for kind, text in (
+        ("local", "Run the accept and tick"),
+        ("live", "Landed, the accept is a live run"),
+    ):
+        rows = [r for r in model.rows if r.cls in (LANDED_UNTICKED, PRESENT) and r.accept == kind]
+        if rows:
+            step += 1
+            add("%d. %s: %s." % (step, text, ", ".join(_label(r.plan, r.sig, r.id) for r in rows)))
+    closed = model.by_class(CLOSED_BY_RULING)
+    if closed:
+        step += 1
+        add(
+            "%d. Close by ruling: %s."
+            % (step, ", ".join(_label(r.plan, r.sig, r.id) for r in closed))
+        )
+    if not step:
+        add("None.")
+    add("")
+    add("### Startable now")
+    add("")
+    add("| id | plan | boxes (sig8) | unlock | Owns (files) | accept |")
+    add("|---|---|---|---|---|---|")
+    for c in model.clusters:
+        if c.review:
+            refs = ", ".join(_one_line(s.ref, 40) for s in model.seeds if s.kind == "review")
+            add(
+                "| %s | review findings (box none) | %s | none | the files the findings name | one `--review-mark` per finding |"
+                % (c.id, refs)
+            )
+            continue
+        boxes = ", ".join("%s `%s`" % (bid or "box", sig) for _p, sig, bid in c.boxes)
+        add(
+            "| %s | %s | %s | %s | %s | %s |"
+            % (
+                c.id,
+                ", ".join(c.plans),
+                boxes,
+                _one_line(c.unlock),
+                _one_line(", ".join(c.files)),
+                _sigless(_one_line(c.accept)) or "the box's own accept",
+            )
+        )
+    add("")
+    add("### Blocked behind a landing or a live box (armed, not started)")
+    add("")
+    add("| cluster | boxes | blocker |")
+    add("|---|---|---|")
+    for c in model.held:
+        boxes = ", ".join("%s `%s`" % (bid or "box", sig) for _p, sig, bid in c.boxes)
+        blockers = " and ".join(
+            "%s (%s, %s)" % (box_token(b.plan, b.sig), b.id or "box", b.cls or "open")
+            for b in c.blockers
+        )
+        add("| %s | %s %s | %s |" % (c.id, c.plans[0], boxes, blockers))
+    add("")
+    add("### Held for another reason")
+    add("")
+    listed = {s for c in model.held for s in c.sigs}
+    for r in model.by_class(HELD):
+        if r.sig not in listed:
+            add("- %s: %s" % (_label(r.plan, r.sig, r.id), r.evidence))
+    add("")
+    add("### Lead cluster (no lease)")
+    add("")
+    for r in model.by_class(CODE_LEAD):
+        add("- %s: %s" % (_label(r.plan, r.sig, r.id), _one_line(r.text, 100)))
+    add("")
+
+
+def _render_live(model: Model, add) -> None:
+    by_key = {(r.plan, r.sig): r for r in model.rows}
+    add("## LIVE run order per target")
+    add("")
+    for target in ("vm", "bench", "hostinger", "prod"):
+        t = model.targets[target]
+        add("### %s (%d boxes)" % (live_class(target), t["total"]))
+        add("")
+        step = 0
+        for order, name in enumerate(ORDER_NAMES):
+            rows = [by_key[(p, s)] for o, p, s in t["queue"] if o == order]
+            if not rows:
+                continue
+            step += 1
+            add(
+                "%d. %s (%d): %s"
+                % (step, name, len(rows), "; ".join(_label(r.plan, r.sig, r.id) for r in rows))
+            )
+        add("")
+
+
+_SIG_RE = re.compile(r"(?<![#0-9A-Za-z])([0-9a-f]{8})(?![0-9A-Za-z])")
+
+
+def _sigless(text: str) -> str:
+    """A cell with every bare 8-hex token broken, so `parse_survey` never reads an accept's commit sha or digest as one of the cluster's boxes."""
+    return _SIG_RE.sub(lambda m: m.group(1)[:4] + "…" + m.group(1)[4:], text)
