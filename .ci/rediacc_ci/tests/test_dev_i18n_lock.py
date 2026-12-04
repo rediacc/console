@@ -15,13 +15,19 @@ class FakeGit:
         self.root = pathlib.Path(root)
         self.dirty = set(dirty)
         self.calls = []
+        self.messages = []
         self.fail_commit = False
+        self.fail = ()
 
     def __call__(self, cwd, *args):
         cwd = pathlib.Path(cwd)
         self.calls.append((cwd, args))
         out = ""
         rc = 0
+        if args[0] in self.fail:
+            return types.SimpleNamespace(
+                returncode=128, stdout="", stderr="fatal: %s broke" % args[0]
+            )
         if args[0] == "status":
             out = "\n".join(
                 " M " + p for (c, p) in sorted(self.dirty) if c == cwd and p == args[-1]
@@ -29,6 +35,7 @@ class FakeGit:
         elif args[0] == "log":
             out = "29d3123a\n"
         elif args[0] == "commit":
+            self.messages.append(pathlib.Path(args[args.index("-F") + 1]).read_text())
             if self.fail_commit:
                 rc = 1
             else:
@@ -71,7 +78,6 @@ def test_an_account_surface_commits_the_manifest_then_the_gitlink_and_ends_clean
     assert commits[1][1][-1] == "private/account"
     assert order == ["take", "generate account-web", "release"]
     assert git.dirty == set()
-    # the trailers ride the message, with the task read from HEAD
     assert not any(a[0] == "push" for _, a in git.calls)
 
 
@@ -113,3 +119,72 @@ def test_an_unknown_surface_is_a_usage_error_and_a_held_lock_is_refused(tmp_path
         take=lambda *_a: (None, "held"),
     )
     assert (rc, message) == (1, "held")
+
+
+TRAILER_KEYS = ("Release-Note", "PR-TASK", "Plan-Box")
+
+
+def _trailers(message):
+    return [line for line in message.splitlines() if line.split(":", 1)[0] in TRAILER_KEYS]
+
+
+def test_the_trailers_ride_every_message_with_the_task_read_from_head(tmp_path):
+    root = tmp_path / "console"
+    inner = "web/src/i18n/locales/.translation-hashes.json"
+    git = FakeGit(root, {(root / "private/account", inner)})
+    rc, message = il.lock("account-web", root, git=git, generate=_generate([]), take=_taker([]))
+    assert rc == 0, message
+    assert len(git.messages) == 2
+    for text in git.messages:
+        assert _trailers(text) == [
+            "Release-Note: none -- translation hash lock",
+            "PR-TASK: 29d3123a",
+        ], text
+
+
+def test_a_lease_tree_adds_the_plan_box_trailer_and_another_tree_does_not(tmp_path):
+    rel = il.SURFACES["www"][1]
+    lease = tmp_path / ".claude" / "worktrees" / "d778be9d-1"
+    git = FakeGit(lease, {(lease, rel)})
+    assert il.lock("www", lease, git=git, generate=_generate([]), take=_taker([]))[0] == 0
+    assert _trailers(git.messages[0])[-1] == "Plan-Box: none -- translation hash lock"
+    main = tmp_path / "console"
+    git = FakeGit(main, {(main, rel)})
+    assert il.lock("www", main, git=git, generate=_generate([]), take=_taker([]))[0] == 0
+    assert not [t for t in _trailers(git.messages[0]) if t.startswith("Plan-Box:")]
+
+
+def test_an_unreadable_status_is_red_not_already_current(tmp_path):
+    root = tmp_path / "console"
+    order = []
+    git = FakeGit(root, {(root, il.SURFACES["www"][1])})
+    git.fail = ("status",)
+    rc, message = il.lock("www", root, git=git, generate=_generate([]), take=_taker(order))
+    assert rc == 1, message
+    assert "status" in message, message
+    assert not [1 for _, a in git.calls if a[0] == "commit"]
+    assert order[-1] == "release"
+
+
+def test_an_unreadable_task_is_red_before_any_commit(tmp_path):
+    root = tmp_path / "console"
+    git = FakeGit(root, {(root, il.SURFACES["www"][1])})
+    git.fail = ("log",)
+    rc, message = il.lock("www", root, git=git, generate=_generate([]), take=_taker([]))
+    assert rc == 1, message
+    assert "PR-TASK" in message, message
+    assert not [1 for _, a in git.calls if a[0] == "commit"]
+
+
+def test_an_unreadable_status_after_the_commit_is_red(tmp_path):
+    root = tmp_path / "console"
+    git = FakeGit(root, {(root, il.SURFACES["www"][1])})
+
+    def after_commit(cwd, *args):
+        if args[0] == "commit":
+            git.fail = ("status",)
+        return git(cwd, *args)
+
+    rc, message = il.lock("www", root, git=after_commit, generate=_generate([]), take=_taker([]))
+    assert rc == 1, message
+    assert "after the commit" in message, message

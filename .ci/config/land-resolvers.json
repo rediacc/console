@@ -3,7 +3,7 @@
     "The landing resolver table (agent/plans/PLAN-landing-all.md D1): which conflicted path in which repository is settled by which resolver when a lease commit is cherry-picked, rebased or landed with `./run.sh worktree land <id> --all`.",
     "WHY. Every lease landing stopped on a journal, JSON or generated-output conflict, and a private script that filled the gap unioned any unmatched hunk, code included. This table is the one source: `land_resolvers.py attributes --write` renders its console rows into the marked `.gitattributes` block, setup registers each `merge.rediacc-<resolver>.driver`, and the lander calls the same functions, so a plain cherry-pick, rebase and `land --all` resolve one way.",
     "READ BY .ci/rediacc_ci/dev/land_resolvers.py. Rules are ordered and the first match wins; `repo` is `.` for the console or a submodule path; each rule names `glob` (a tracked-path glob, `**` crossing directories) or `from` (an id in .ci/config/generated-artifacts.json, whose `outputs` are the globs). Byte-equal sides take one copy before any rule is read, and a path no rule matches stops.",
-    "RESOLVERS. `generated` takes HEAD's copy and the lander regenerates the artifact (a hand-edited generator is refused at load). `gen-docs-region` keeps HEAD's side of hunks inside `gen-docs` regions and the lander runs gen-docs. `json-3way` merges key by key and stops naming the JSON pointer on two different edits, a delete against a change, a list changed on both sides or unparsable input. `translation-hashes` merges a hash manifest's `hashes` key by key and recomputes `$meta.keyCount` and `sourceCommit`. `union` appends both sides' new lines, only for a declared append-only `.jsonl` ledger. `drizzle-journal` appends the pick's new journal entries and stops when a migration number is already taken. `docs-proofs` merges a docs page as text, its front-matter `proofs:` list by proof id and its `<!-- proof: ids -->` binding lines by id, and stops on a prose conflict or on one id with two refs or hashes. `land_resolvers.py check` refuses a glob matching no tracked file, an unknown registry id, a drifted `.gitattributes` block and a union glob matching code."
+    "RESOLVERS. `generated` takes HEAD's copy and the lander regenerates the artifact (a hand-edited generator is refused at load). `gen-docs-region` keeps HEAD's side of hunks inside `gen-docs` regions and the lander runs gen-docs. `json-3way` merges key by key and stops naming the JSON pointer on two different edits, a delete against a change, a list changed on both sides or unparsable input. `translation-hashes` merges a hash manifest's `hashes` key by key and recomputes `$meta.keyCount`, taking the pick's `sourceCommit` only when the pick moved it off the base. `union` appends both sides' new lines, only for a declared append-only `.jsonl` ledger. `drizzle-journal` appends the pick's new journal entries and stops when a migration number is already taken. `docs-proofs` merges a docs page as text, its front-matter `proofs:` list by proof id and its `<!-- proof: ids -->` binding lines by id, and stops on a prose conflict or on one id with two refs or hashes. `land_resolvers.py check` refuses a glob matching no tracked file, an unknown registry id, a drifted `.gitattributes` block and a union glob matching code."
   ],
   "schema": 1,
   "rules": [
@@ -101,13 +101,13 @@
       "repo": "private/account",
       "glob": "web/src/i18n/locales/.translation-hashes.json",
       "resolver": "translation-hashes",
-      "why": "One hash per English key and no registry generator in this repository; disjoint keys merge, `$meta.keyCount` and `sourceCommit` are recomputed from the merge, and one key hashed two ways stops for a regenerate."
+      "why": "One hash per English key and no registry generator in this repository; disjoint keys merge, `$meta.keyCount` is recomputed from the merge, `sourceCommit` is the pick's when the pick moved it off the base and HEAD's otherwise, and one key hashed two ways stops for a regenerate."
     },
     {
       "repo": "private/account",
       "glob": "src/i18n/locales/.translation-hashes.json",
       "resolver": "translation-hashes",
-      "why": "The server locale hash table, merged the same way as the portal's (`$meta` recomputed)."
+      "why": "The server locale hash table, merged the same way as the portal's (`$meta.keyCount` recomputed, `sourceCommit` from the pick only when it moved)."
     }
   ]
 }

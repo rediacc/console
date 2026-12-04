@@ -800,3 +800,15 @@ def test_the_real_conflict_is_a_plain_text_conflict_without_the_driver(tmp_path)
     commit(repo, "main")
     assert git(repo, "cherry-pick", "-x", pick).returncode != 0
     assert "<<<<<<<" in (repo / "docs/en/on-premise.md").read_text()
+
+
+def test_the_translation_hashes_texts_say_only_key_count_is_recomputed() -> None:
+    """`translation_hashes` recomputes `keyCount` and keeps HEAD's `sourceCommit` unless the pick moved it off the base; no rule text may say both are recomputed."""
+    text = (ROOT / lr.CONFIG_REL).read_text()
+    config = json.loads(text)
+    whys = [rule["why"] for rule in config["rules"] if rule["resolver"] == "translation-hashes"]
+    assert whys
+    assert "recomputes `$meta.keyCount` and `sourceCommit`" not in text
+    for why in whys:
+        assert "`sourceCommit` are recomputed" not in why, why
+        assert "`$meta` recomputed" not in why, why

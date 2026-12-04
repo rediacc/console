@@ -1,6 +1,6 @@
 """`./run.sh i18n lock --surface <s>`: regenerate one surface's `.translation-hashes.json` and commit it (working-tree design group C).
 
-The bare generator rewrites all four surfaces, so a lease changing one surface left the other manifests dirty. This verb runs it for the one named surface, commits the manifest in the repository that owns it and, for an account surface, commits the bumped gitlink in the console, all under the land lock so a landing never sees the pair half-written. Both repositories are read back clean before it exits 0. The manifest's derived `$meta` is what `land_resolvers.translation_hashes` recomputes on a landing merge.
+The bare generator rewrites all four surfaces, so a lease changing one surface left the other manifests dirty. This verb runs it for the one named surface, commits the manifest in the repository that owns it and, for an account surface, commits the bumped gitlink in the console, all under the land lock so a landing never sees the pair half-written. Both repositories are read back clean before it exits 0. On a landing merge `land_resolvers.translation_hashes` recomputes the manifest's `$meta.keyCount` and takes the pick's `sourceCommit` only when the pick moved it off the base.
 """
 
 from __future__ import annotations
@@ -43,16 +43,21 @@ def _generate(root, surface):
 
 
 def _dirty(git, root, repo, rel):
-    """True when `rel` (a console-relative path) shows in `git status` of `repo`."""
+    """True when `rel` (a console-relative path) shows in `git status` of `repo`, None when the status cannot be read."""
     inner = rel if repo == "." else rel[len(repo) + 1 :]
     where = pathlib.Path(root) / repo
-    return bool(git(where, "status", "--porcelain", "--", inner).stdout.strip())
+    done = git(where, "status", "--porcelain", "--", inner)
+    if done.returncode != 0:
+        return None
+    return bool(done.stdout.strip())
 
 
 def _task(git, root):
-    out = git(
-        root, "log", "-1", "--format=%(trailers:key=" + DEFAULT_TASK_KEY + ",valueonly)"
-    ).stdout
+    """HEAD's task id ("" when HEAD carries none), or None when the log cannot be read."""
+    done = git(root, "log", "-1", "--format=%(trailers:key=" + DEFAULT_TASK_KEY + ",valueonly)")
+    if done.returncode != 0:
+        return None
+    out = done.stdout
     return out.strip().splitlines()[0].strip() if out.strip() else ""
 
 
@@ -106,9 +111,14 @@ def lock(surface, root, git=_git, generate=_generate, take=land_run.take_land_lo
                 surface,
                 (made.stderr or made.stdout).strip(),
             )
-        if not _dirty(git, root, repo, rel):
+        dirty = _dirty(git, root, repo, rel)
+        if dirty is None:
+            return 1, "%s: git status of %s cannot be read in %s" % (surface, rel, repo)
+        if not dirty:
             return 0, "%s: manifest already current" % surface
         task = _task(git, root)
+        if task is None:
+            return 1, "%s: HEAD's %s trailer cannot be read" % (surface, DEFAULT_TASK_KEY)
         inner = rel if repo == "." else rel[len(repo) + 1 :]
         where = root / repo
         err = _commit(
@@ -128,7 +138,10 @@ def lock(surface, root, git=_git, generate=_generate, take=land_run.take_land_lo
             if err:
                 return 1, "console gitlink: " + err
         for r, p in {(repo, rel), (".", repo)} if repo != "." else {(repo, rel)}:
-            if _dirty(git, root, r, p):
+            after = _dirty(git, root, r, p)
+            if after is None:
+                return 1, "git status of %s in %s cannot be read after the commit" % (p, r)
+            if after:
                 return 1, "%s still dirty in %s after the commit" % (p, r)
         return 0, "%s: manifest committed%s" % (surface, " with its gitlink" if repo != "." else "")
     finally:
