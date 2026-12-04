@@ -2563,6 +2563,12 @@ Box progress (agent/plans/PLAN-tick-tracking.md):
                                 (queued at SubagentStop): each ready row runs
                                 --plan-investigate when the box has no row,
                                 then --plan-tick; refused rows are kept
+  --tick-proven <me> [--plan <file>]... [--write] [--all]
+                                tick every open box whose evidence exists (a
+                                landed clauses=all commit with its Accept
+                                recorded rc 0, or a VERIFIED live-proof row on
+                                an ancestor of HEAD) in ONE commit; without
+                                --write, what would tick and why the rest skip
 
 Per-commit reviews (agent/reviews/<branch>/: clean.jsonl, plus <sha40>.md per other verdict):
   --review-mark <me> [<finding-id> fixed <sha> | not-a-bug <evidence...> |
@@ -3101,6 +3107,19 @@ CLI_BOXAUDIT_USAGE = (
 CLI_BOXROW_DRY = "would append to %(ledger)s:\n  %(row)s\n(dry run: pass --write to append)\n"
 CLI_BOXROW_WROTE = "appended to %(ledger)s:\n  %(row)s\nCommit %(ledger)s; no plan file changed.\n"
 CLI_BOXROW_KEPT = "%(ledger)s already holds this row (appended %(at)s), so nothing was written.\n"
+
+CLI_TICKPROVEN_USAGE = (
+    "usage: worklist.py --tick-proven <me> [--plan <agent/plans/PLAN-x.md>]... [--write] [--all]\n"
+    "  Reads every open box of the live plans (or of each --plan) and ticks the proven ones:\n"
+    "  a commit HEAD reaches carries its Plan-Box trailer with clauses=all and every\n"
+    "  backticked Accept command with rc 0 is recorded rc 0 in a landed message, or a\n"
+    "  VERIFIED live-proof row for the box sits on an ancestor of HEAD. Each tick runs the\n"
+    "  --plan-investigate (present) and --plan-tick checks; --write writes them, refreshes\n"
+    "  agent/INDEX.md once and commits every touched file in ONE commit by path. Without\n"
+    "  --write: WOULD per proven box and SKIP with what is missing (partial clauses, live run\n"
+    "  not verified, accept never run, no green accept, refused); --all lists the boxes\n"
+    "  with nothing landed too.\n"
+)
 
 CLI_APPLYTICKS_USAGE = (
     "usage: worklist.py --apply-ticks <me> [--write]\n"

@@ -536,6 +536,8 @@ def drive_l1(fix) -> L1Drive:
         ("--box-progress", "--box-progress @WHO@", "box progress: 0 row(s)"),
         # Read-only (T9): the fixture has no git repository and no plan, so the audit prints its header over zero boxes after the same _identity_or_die.
         ("--box-audit", "--box-audit @WHO@", "BOX AUDIT @"),
+        # A dry run (no --write): the fixture has no git repository, so no box is proven and nothing is written, after the same _identity_or_die its --write mode runs.
+        ("--tick-proven", "--tick-proven @WHO@", "tick-proven: 0 would tick"),
         ("--hint-propose", "--hint-propose @WHO@ l1-table-hint", "proposed:"),
         # Writes agent/ledgers/hint-resolutions.jsonl (PLAN-experience-feedback.md P2): the fixture holds no proposal with this id, so the accepted run answers with the unknown-id refusal after the same _identity_or_die a real resolve passes.
         (

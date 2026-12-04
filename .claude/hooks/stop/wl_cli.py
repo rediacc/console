@@ -1288,6 +1288,32 @@ def _boxaudit_cli(argv):
         die("%s\n\n%s" % (exc, M.CLI_BOXAUDIT_USAGE))
 
 
+def _tickproven_cli(argv):
+    """--tick-proven <me> [--plan <file>]... [--write] [--all] (operator ruling 2026-12-04).
+
+    The logic is wl_tickproven's: every open box with complete evidence (a landed `clauses=all` commit with its Accept commands recorded rc 0, or a VERIFIED live-proof row on an ancestor of HEAD) is ticked through the `--plan-investigate` and `--plan-tick` paths, the index is refreshed once and the touched files ride ONE commit. Without --write it prints what would tick and why each other box is skipped.
+    """
+
+    def die(msg):
+        print(msg, file=sys.stderr)
+        sys.exit(2)
+
+    if len(argv) < 2:
+        die(M.CLI_TICKPROVEN_USAGE)
+    me = argv[1]
+    if not C.PREFIX_RE.match(me):
+        die("bad prefix %r: pass YOUR session-id prefix first" % me)
+    _identity_or_die(me, die)
+
+    import wl_tickproven as TP
+
+    root = C.project_root(C.project_start())
+    try:
+        sys.exit(TP.main(argv[2:], me, root))
+    except ValueError as exc:
+        die("%s\n\n%s" % (exc, M.CLI_TICKPROVEN_USAGE))
+
+
 def _liveproof_cli(argv):
     """--live-proof <me> [<plan> <LP-box-sig> [--write] [--tick]] (agent/plans/PLAN-tested-on-bench.md, "Agent verb").
 
@@ -4883,6 +4909,9 @@ def main():
         return True
     if sys.argv[1:2] == ["--box-audit"]:
         _boxaudit_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--tick-proven"]:
+        _tickproven_cli(sys.argv[1:])
         return True
     if sys.argv[1:2] == ["--plan-preflight"]:
         _planpreflight_cli(sys.argv[1:])
