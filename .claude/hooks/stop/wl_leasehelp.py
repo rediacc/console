@@ -20,6 +20,21 @@ import wl_plandeps as PD
 LEAD_WORKER = "lead"
 # The placeholder worker of a queued item: writer work a live plan's mutex or Owns refuses (wl_roster.QUEUE_WORKER re-exports it). Here so wl_store.classify_items can tell a queued item waiting on a BLOCKED_BY blocker from a dead lease without importing the roster.
 QUEUE_WORKER = "queue"
+# The placeholder worker of an item whose writer finished with commits still unlanded in its lease (wl_reportfold, rail 2): `land:<lease id>`. Nothing runs it; it waits for `./run.sh worktree land <lease>`, and its expiry fails it closed into an open item like any lease.
+LAND_WORKER_PREFIX = "land:"
+
+
+def land_worker(lease_id):
+    """The placeholder worker id of an item waiting for lease `lease_id` to land."""
+    return LAND_WORKER_PREFIX + str(lease_id)
+
+
+def is_land_worker(worker):
+    """True for a `land:<lease>` placeholder worker."""
+    w = str(worker or "")
+    return w.startswith(LAND_WORKER_PREFIX) and len(w) > len(LAND_WORKER_PREFIX)
+
+
 # How many items the lead may hold inline at once. A sealed literal: more than this is not "driving it inline", it is a parking bay.
 LEAD_MAX = 3
 # How far ahead a hook-written lease (an auto-lease or a lead renewal) reaches. Inside wl_core.MAX_LEASE_MIN.

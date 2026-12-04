@@ -1151,7 +1151,18 @@ def handle_subagent_stop(event):
                 % (str(agent_id)[:64], tick_error),
                 file=sys.stderr,
             )
-    return subagent_resume(root, me8, event, final, queued, tick_error)
+    fold_error = _fold(root, me8, agent_id, final, body, transcript, interim) if me8 else ""
+    return subagent_resume(root, me8, event, final, queued, tick_error, fold_error)
+
+
+def _fold(root, me8, agent_id, final, body, transcript, interim):
+    """Rail 2: fold the finished report onto the agent's leased item (wl_reportfold); the failure string for the stop-log row, never a raise."""
+    try:
+        import wl_reportfold
+
+        return wl_reportfold.fold_safely(root, me8, agent_id, final, body, transcript, interim)
+    except Exception as exc:
+        return "%s: %s" % (type(exc).__name__, exc)
 
 
 # ---- SubagentStop follow-ups: the pending-tick queue and the API-error resume ----
@@ -1208,7 +1219,7 @@ def self_resumes(root, me8, agent_id):
     return n
 
 
-def subagent_resume(root, me8, event, final, queued=0, tick_error=""):
+def subagent_resume(root, me8, event, final, queued=0, tick_error="", fold_error=""):
     """Log this SubagentStop, and return the block reason when the agent stopped on an API error, `stop_hook_active` is false and the hook has resumed it fewer than RESUME_SELF_MAX times; "" otherwise. Never raises."""
     agent_id = str(event.get("agent_id") or "")
     api = looks_api_error(final)
@@ -1230,6 +1241,8 @@ def subagent_resume(root, me8, event, final, queued=0, tick_error=""):
                     "active": active,
                     "ticks": int(queued),
                     "tick_error": str(tick_error or "")[:300],
+                    # Rail 2's report fold, named like a lost TICK row: "" when it ran or had nothing to do.
+                    "fold_error": str(fold_error or "")[:300],
                     "resumed": resume,
                 },
             )

@@ -1,0 +1,327 @@
+"""wl_reportfold: fold a finished writer's report onto the item leased to it (rail 2 of `.ci/cache/pause/d778be9d/rails-design.md`, group G2).
+
+WHAT WAS DONE BY HAND. After every writer report the lead read the notification, typed `--update` with the lease id, the shas and the rc lines, typed `--add` once per "left for the lead" bullet, then `--lease <id> release`. Measured over one day: 63 completions against 86 releases, 151 updates and 33 `--add` calls copying findings, and 16 LEASED TO A FINISHED WORKER blocks where one of those steps was missed.
+
+WHAT THE HOOK NOW DOES, on a non-interim, non-API-error SubagentStop only:
+
+  1. the item leased to the agent (a child agent's report folds onto the item leased to its nearest ancestor, read from the `parentAgentId` metas beside the transcript) gets one `update` event: lease ids, shas verified with `git cat-file -e` (an unknown one is recorded only as `unverified:<token>`, never as evidence), and the backticked command plus rc lines;
+  2. each bullet under a "left for the lead" / "for the lead" / "owed" heading becomes its own open item, deduplicated by the hash of its normalized text (`report-fold:<hash8>` in the item text);
+  3. when the item was leased to the agent itself: a named lease that still holds unlanded commits moves the item to the placeholder worker `land:<lease>` (wl_leasehelp.land_worker); otherwise the item is released. A child's fold moves nothing, because its parent is still running.
+
+It NEVER ticks anything: the lead judges every tick. Every failure is returned as a string by `fold_safely`, which wl_report writes into the stop-log row as `fold_error`.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import pathlib
+import re
+import subprocess
+
+import wl_core as C
+import wl_leasehelp as LH
+import wl_store as S
+
+# A lease id: the owner's 8-hex session prefix, a dash, a counter (`d778be9d-404`).
+LEASE_RE = re.compile(r"(?<![0-9A-Za-z])([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])")
+# Where a report names its own lease: the lease tree's path, or a `lease` label right before the id.
+OWN_LEASE_RE = re.compile(
+    r"(?:worktrees/|\blease(?:\s+(?:id|path|tree))?\s*[:=]?\s*`?)([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])",
+    re.IGNORECASE,
+)
+# A sha candidate: 7 to 40 hex. Not after `#` (an item id or a box sig), `/`, `:` or `-`, and not before `-<digit>` (a lease id's prefix).
+SHA_RE = re.compile(r"(?<![0-9A-Za-z#/:._-])([0-9a-f]{7,40})(?![0-9A-Za-z]|-\d|\.md)")
+# Tokens after these labels are ids, not shas.
+NOT_SHA_LABELS = re.compile(
+    r"(?:PR-TASK|Plan-Box|Fixes-Review|item|box|sig)\s*:?\s*$", re.IGNORECASE
+)
+# A line naming a backticked command and its exit code.
+RC_RE = re.compile(r"(`[^`\n]+`)[^\n]*?\b(?:rc|exit(?:\s+code)?)\s*[=:]?\s*(-?\d+)", re.IGNORECASE)
+# The heading a bullet list for the lead sits under.
+HEADING_WORDS = re.compile(r"\b(?:left for the lead|for the lead|owed)\b", re.IGNORECASE)
+BULLET_RE = re.compile(r"^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$")
+HEADING_MAX = 80
+NONE_BULLETS = frozenset({"none", "nothing", "n/a", "-", "none.", "nothing."})
+DEDUP_MARK = "report-fold:%s"
+NOTE_MAX = 1500
+ITEM_TEXT_MAX = 600
+SHA_SHOWN = 12
+GIT_TIMEOUT_S = 10
+
+
+def _plain(line):
+    """A heading line stripped of markdown marks and a trailing colon."""
+    return line.strip().lstrip("#").strip().strip("*_").strip().rstrip(":").strip("*_").strip()
+
+
+def _is_heading(line):
+    """A short non-bullet line naming the lead's list."""
+    if not line.strip() or BULLET_RE.match(line):
+        return False
+    plain = _plain(line)
+    return len(plain) <= HEADING_MAX and bool(HEADING_WORDS.search(plain))
+
+
+def parse_bullets(text):
+    """The bullets under every "left for the lead" heading of `text`, continuation lines joined, "none" dropped."""
+    out: list[str] = []
+    lines = str(text or "").splitlines()
+    i = 0
+    while i < len(lines):
+        if not _is_heading(lines[i]):
+            i += 1
+            continue
+        i += 1
+        cur = None
+        seen_bullet = False
+        while i < len(lines):
+            line = lines[i]
+            m = BULLET_RE.match(line)
+            if m:
+                if cur is not None:
+                    out.append(cur)
+                cur = m.group(2).strip()
+                seen_bullet = True
+            elif not line.strip():
+                if seen_bullet and cur is not None:
+                    out.append(cur)
+                    cur = None
+                # A blank line between the heading and the first bullet, or between bullets, is kept going.
+                nxt = next((ln for ln in lines[i + 1 :] if ln.strip()), "")
+                if not BULLET_RE.match(nxt):
+                    break
+            elif cur is not None and line[:1].isspace():
+                cur = "%s %s" % (cur, line.strip())
+            else:
+                break
+            i += 1
+        if cur is not None:
+            out.append(cur)
+    return [b for b in dict.fromkeys(out) if b.strip().lower() not in NONE_BULLETS]
+
+
+def _repos(root):
+    """The console checkout, then each submodule checkout under `private/`, for the sha lookup."""
+    root = pathlib.Path(root)
+    out = [root]
+    priv = root / "private"
+    with contextlib.suppress(OSError):
+        out.extend(p for p in sorted(priv.iterdir()) if (p / ".git").exists())
+    return out
+
+
+def sha_known(root, sha):
+    """True when some repo of `root` holds `sha` as a commit (`git cat-file -e <sha>^{commit}`)."""
+    for repo in _repos(root):
+        try:
+            done = subprocess.run(
+                ["git", "-C", str(repo), "cat-file", "-e", sha + "^{commit}"],
+                capture_output=True,
+                timeout=GIT_TIMEOUT_S,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if done.returncode == 0:
+            return True
+    return False
+
+
+def _sha_candidates(text):
+    out = []
+    for m in SHA_RE.finditer(text):
+        tok = m.group(1)
+        if not (re.search(r"\d", tok) and re.search(r"[a-f]", tok)):
+            continue
+        if NOT_SHA_LABELS.search(text[max(0, m.start() - 16) : m.start()]):
+            continue
+        out.append(tok)
+    return list(dict.fromkeys(out))
+
+
+def own_lease(text, leases):
+    """The lease the report says it worked in: the first one named in a `.claude/worktrees/<id>` path or after a `lease` label, else the first one named at all; "" when none. A report also names leases it only builds on, and only the writer's own lease decides the `land:` move."""
+    for m in OWN_LEASE_RE.finditer(str(text or "")):
+        if m.group(1) in leases:
+            return m.group(1)
+    return leases[0] if leases else ""
+
+
+def extract(text, root, verify=None, agent_id=""):
+    """{"leases", "own", "shas", "unverified", "rc", "bullets"} read from a report. `verify(root, sha)` defaults to `sha_known`. Neither the agent's own id nor a lease id's session prefix is taken for a sha."""
+    text = str(text or "")
+    verify = verify or sha_known
+    leases = list(dict.fromkeys(LEASE_RE.findall(text)))
+    not_shas = {x.split("-", 1)[0] for x in leases}
+    aid = str(agent_id or "")
+    shas, unverified = [], []
+    for tok in _sha_candidates(text):
+        if tok in not_shas or (aid and (tok.startswith(aid) or aid.startswith(tok))):
+            continue
+        (shas if verify(root, tok) else unverified).append(tok)
+    rc = list(dict.fromkeys("%s rc=%s" % (m.group(1), m.group(2)) for m in RC_RE.finditer(text)))
+    return {
+        "leases": leases,
+        "own": own_lease(text, leases),
+        "shas": shas,
+        "unverified": unverified,
+        "rc": rc,
+        "bullets": parse_bullets(text),
+    }
+
+
+def evidence_shas(note):
+    """The shas a fold note records as evidence: the `sha:<hex>` tokens only, never an `unverified:` one."""
+    return re.findall(r"(?<![A-Za-z])sha:([0-9a-f]{7,40})", str(note or ""))
+
+
+def bullet_hash(bullet):
+    norm = re.sub(r"\s+", " ", str(bullet).strip().lower())
+    return hashlib.sha1(norm.encode("utf-8")).hexdigest()[:8]
+
+
+def _worker_matches(worker, aid):
+    worker, aid = str(worker or ""), str(aid or "")
+    if not worker or not aid or len(min(worker, aid, key=len)) < 8:
+        return worker == aid and bool(aid)
+    return worker.startswith(aid) or aid.startswith(worker)
+
+
+def _ancestors(agent_id, transcript):
+    """The agent's `parentAgentId` chain upward, nearest first, from the metas beside its transcript; [] when unreadable."""
+    path = pathlib.Path(str(transcript or ""))
+    if not (path.name.startswith("agent-") and path.name.endswith(".jsonl")):
+        return []
+    try:
+        import wl_roster
+
+        return wl_roster.ancestors(agent_id, wl_roster.load_metas(path.parent))
+    except Exception:
+        return []
+
+
+def find_item(fold, me8, agent_id, transcript=""):
+    """(item id, own) of the item leased to `agent_id`, else to its nearest ancestor (own=False); ("", False) when none."""
+    for n, aid in enumerate([agent_id, *_ancestors(agent_id, transcript)]):
+        hits = [
+            r
+            for r in fold.items
+            if r.get("state") == ">"
+            and C.owned_by_me(r.get("owner"), me8)
+            and _worker_matches(r.get("worker"), aid)
+        ]
+        if hits:
+            hits.sort(key=lambda r: str(r.get("lease_at") or r.get("upd") or ""), reverse=True)
+            return hits[0]["id"], n == 0
+    return "", False
+
+
+def unlanded_of(root, leases):
+    """{lease id: unlanded commit count} for the named leases that hold any, read by the Stop hook's own lease reader."""
+    if not leases:
+        return {}
+    import wl_worktrees as W
+
+    world = W.read_world(root)
+    keep = set(leases)
+    world = dict(
+        world,
+        records={k: v for k, v in world["records"].items() if k in keep},
+        leases={k: v for k, v in world["leases"].items() if k in keep},
+    )
+    out = {}
+    for lease_id, row in W.lease_commits(root, world).items():
+        n = sum(len(v) for v in (row.get("commits") or {}).values())
+        if n:
+            out[lease_id] = n
+    return out
+
+
+def _note(agent_id, got, added):
+    parts = ["report fold: agent %s" % str(agent_id)[:17]]
+    if got["leases"]:
+        parts.append("leases=" + ",".join(got["leases"]))
+    if got["shas"]:
+        parts.append(" ".join("sha:%s" % s[:SHA_SHOWN] for s in got["shas"]))
+    if got["unverified"]:
+        parts.append(" ".join("unverified:%s" % s for s in got["unverified"]))
+    if got["rc"]:
+        parts.append("; ".join(got["rc"]))
+    if added:
+        parts.append("added " + ",".join("#" + a for a in added))
+    return " | ".join(parts)[:NOTE_MAX]
+
+
+def fold_report(
+    root, worklist, me8, agent_id, final, body, transcript="", unlanded=None, verify=None
+):
+    """Fold one report; returns {"item", "own", "leases", "added", "action"}. Raises on a store or git failure (`fold_safely` names it)."""
+    text = str(final or "").strip() or str(body or "")
+    got = extract(text, root, verify, agent_id)
+    fold = S.load(worklist, sync=False)
+    # New items for the lead's bullets, deduplicated by hash against every item ever recorded.
+    known = {
+        m for r in fold.items for m in re.findall(r"report-fold:([0-9a-f]{8})", r.get("text") or "")
+    }
+    texts = []
+    for b in got["bullets"]:
+        h = bullet_hash(b)
+        if h in known:
+            continue
+        known.add(h)
+        texts.append(
+            "(%s) %s  [%s from agent %s]"
+            % (me8, b[:ITEM_TEXT_MAX], DEDUP_MARK % h, str(agent_id)[:17])
+        )
+    added = S.add_items(worklist, me8, texts, root=root) if texts else []
+    rid, own = find_item(fold, me8, agent_id, transcript)
+    action = "none"
+    if rid:
+        # The lease or release goes FIRST and the update last, because each of the three replaces `lastnote`, and the fold note is the one the guide's LATEST must show.
+        if own:
+            lease = got["own"]
+            held = (unlanded or unlanded_of)(root, [lease] if lease else [])
+            lease = lease if held.get(lease) else ""
+            if lease:
+                action = LH.land_worker(lease)
+                S.lease_item(
+                    worklist,
+                    me8,
+                    rid,
+                    C.stamp_ahead(C.MAX_LEASE_MIN)[:16] + "Z",
+                    action,
+                    "report folded; %d unlanded commit(s) wait for `./run.sh worktree land %s`"
+                    % (held[lease], lease),
+                    worker_verified=False,
+                )
+            else:
+                action = "release"
+                S.append_events(
+                    worklist,
+                    [
+                        {
+                            "ev": "unlease",
+                            "id": rid,
+                            "at": C.stamp_now(),
+                            "by": me8,
+                            "t": "report folded; worker finished with no unlanded lease commit",
+                        }
+                    ],
+                )
+        S.update_item(worklist, me8, rid, _note(agent_id, got, added))
+    return {"item": rid, "own": own, "leases": got["leases"], "added": added, "action": action}
+
+
+def fold_safely(root, me8, agent_id, final, body, transcript, interim, worklist=None):
+    """The SubagentStop entry: "" on success or when the stop is interim or an API-error death; else "<Type>: <message>". Never raises."""
+    try:
+        import wl_report
+
+        if interim or not agent_id or wl_report.looks_api_error(final):
+            return ""
+        wl = worklist if worklist is not None else C.worklist_for(str(root))
+        fold_report(root, wl, me8, agent_id, final, body, transcript)
+        return ""
+    except Exception as exc:
+        return ("%s: %s" % (type(exc).__name__, exc))[:300]

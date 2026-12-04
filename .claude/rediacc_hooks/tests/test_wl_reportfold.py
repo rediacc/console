@@ -1,0 +1,337 @@
+"""Rail 2, report capture (`.ci/cache/pause/d778be9d/rails-design.md` G2): a finished writer's report folds onto the item leased to it.
+
+The SubagentStop hook reads the final report and, without the lead typing anything, appends one `update` event on the agent's leased item (lease ids, verified shas, `unverified:` tokens, backticked command plus rc lines), adds each bullet under a "left for the lead" heading as its own item (deduplicated by hash), then moves the item to `land:<lease>` when that lease holds unlanded commits, else releases it. Nothing is ticked. A failure is named in the stop-log row as `fold_error`.
+
+Each behaviour has a firing case and a control; the planted miss (a bullet parser that returns nothing) must turn the fold check red.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import types
+
+import pytest
+
+from rediacc_hooks.tests import wlfix
+
+RF = wlfix.import_wl("wl_reportfold")
+RP = wlfix.import_wl("wl_report")
+S = wlfix.import_wl("wl_store")
+LH = wlfix.import_wl("wl_leasehelp")
+LV = wlfix.import_wl("wl_liveness")
+WC = wlfix.import_wl("wl_core")
+ME = wlfix.ME
+AGENT = "a1b2c3d4e5f60718a"
+LEASE = "deadbeef-404"
+FAKE_SHA = "cafe1234beef5678"
+
+
+def git(root, *args):
+    return subprocess.run(
+        ["git", "-C", str(root), *args], capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+@pytest.fixture
+def store(tmp_path, monkeypatch):
+    d = tmp_path / "store"
+    d.mkdir()
+    root = tmp_path / "proj"
+    root.mkdir()
+    git(root, "init", "-q", "-b", "main")
+    git(root, "config", "user.email", "t@t")
+    git(root, "config", "user.name", "t")
+    (root / "a.txt").write_text("a\n", encoding="utf-8")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "feat: seed")
+    sha = git(root, "rev-parse", "HEAD")
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(d))
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setenv("WORKLIST_READ_MEMO", "off")
+    monkeypatch.setenv("WORKLIST_SESSION_ID", ME + "-1111-2222-3333-444444444444")
+    return types.SimpleNamespace(root=root, wl=tmp_path / "WORKLIST.md", sha=sha, tmp=tmp_path)
+
+
+def held_one(_root, _leases):
+    return {LEASE: 1}
+
+
+def held_none(_root, _leases):
+    return {}
+
+
+def report(sha):
+    return (
+        "Finished the fold.\n\n"
+        "Lease: %s (tree /x/.claude/worktrees/%s), commit %s on the detached HEAD.\n"
+        "An older note named %s, which no repo holds; PR-TASK: 29d3123a, box #0123abcd.\n\n"
+        "- `python3 -m pytest test_x.py` rc=0\n"
+        "- red first: `python3 -m pytest test_x.py` rc=1\n\n"
+        "## Left for the lead\n\n"
+        "- add the land worker to wl_checks _PSEUDO_WORKERS\n"
+        "- reword the roster-dead line\n"
+        "  so it names the fold\n\n"
+        "Done.\n" % (LEASE, LEASE, sha, FAKE_SHA)
+    )
+
+
+def leased_item(s, worker=AGENT, text="writer G2 report capture"):
+    rid = S.add_item(s.wl, ME, "(%s) %s" % (ME, text), root=s.root)
+    S.lease_item(s.wl, ME, rid, "2099-01-01T00:00Z", worker, "spawned")
+    return rid
+
+
+def fold(s, final, unlanded, agent=AGENT, transcript="", **kw):
+    return RF.fold_report(
+        s.root, s.wl, ME, agent, final, final, transcript=transcript, unlanded=unlanded, **kw
+    )
+
+
+def items(s):
+    return S.load(s.wl, sync=False)
+
+
+def check_fold(s, result, rid):
+    """The fold contract on the fixture report; raises AssertionError on any miss (the planted-miss control drives this)."""
+    rec = items(s).by_id[rid]
+    note = rec.get("lastnote") or ""
+    assert result["item"] == rid, result
+    assert LEASE in result["leases"], result
+    assert s.sha[:12] in note, note
+    assert "rc=0" in note, note
+    assert "rc=1" in note, note
+    assert len(result["added"]) == 2, result
+    texts = [items(s).by_id[a]["text"] for a in result["added"]]
+    assert any("_PSEUDO_WORKERS" in t for t in texts), texts
+    assert any("roster-dead line so it names the fold" in t for t in texts), texts
+
+
+# ---- extraction --------------------------------------------------------------------------
+
+
+def test_extract_names_lease_real_sha_rc_lines_and_both_bullets(store):
+    got = RF.extract(report(store.sha), store.root)
+    assert got["leases"] == [LEASE]
+    assert got["shas"] == [store.sha]
+    assert got["unverified"] == [FAKE_SHA]
+    assert got["rc"] == [
+        "`python3 -m pytest test_x.py` rc=0",
+        "`python3 -m pytest test_x.py` rc=1",
+    ]
+    assert got["bullets"] == [
+        "add the land worker to wl_checks _PSEUDO_WORKERS",
+        "reword the roster-dead line so it names the fold",
+    ]
+
+
+def test_control_lease_prefix_item_ids_and_box_sigs_are_not_shas(store):
+    got = RF.extract(report(store.sha), store.root)
+    flat = got["shas"] + got["unverified"]
+    for tok in ("deadbeef", "29d3123a", "0123abcd"):
+        assert tok not in flat, flat
+
+
+def test_control_bullets_outside_the_heading_are_not_items(store):
+    got = RF.extract("Report.\n\n- did a thing\n- did another\n", store.root)
+    assert got["bullets"] == []
+
+
+@pytest.mark.parametrize("heading", ["For the lead:", "**Owed**", "### Left for the lead"])
+def test_heading_spellings(store, heading):
+    got = RF.extract("x\n\n%s\n- one thing\n* two things\n\nend\n" % heading, store.root)
+    assert got["bullets"] == ["one thing", "two things"]
+
+
+def test_control_none_bullet_is_not_an_item(store):
+    got = RF.extract("x\n\nLeft for the lead:\n- none\n", store.root)
+    assert got["bullets"] == []
+
+
+# ---- the fold ----------------------------------------------------------------------------
+
+
+def test_fold_updates_adds_and_moves_to_land_worker(store):
+    rid = leased_item(store)
+    result = fold(store, report(store.sha), held_one)
+    check_fold(store, result, rid)
+    rec = items(store).by_id[rid]
+    assert rec["state"] == ">"
+    assert rec["worker"] == LH.land_worker(LEASE) == "land:" + LEASE
+    assert result["action"] == "land:" + LEASE
+    # Nothing is ticked: neither the item nor the added ones.
+    assert all(items(store).by_id[i]["state"] != "x" for i in [rid, *result["added"]])
+
+
+def test_control_no_unlanded_commit_releases_the_item(store):
+    rid = leased_item(store)
+    result = fold(store, report(store.sha), held_none)
+    rec = items(store).by_id[rid]
+    assert rec["state"] == " ", rec
+    assert not rec.get("worker"), rec
+    assert result["action"] == "release"
+
+
+def test_fake_sha_is_never_recorded_as_evidence(store):
+    leased_item(store)
+    fold(store, report(store.sha), held_one)
+    raw = "".join(p.read_text(encoding="utf-8") for p in (store.tmp / "store").rglob("*.jsonl"))
+    hits = [m.start() for m in re.finditer(FAKE_SHA, raw)]
+    assert hits, "the fold recorded nothing about the fake sha"
+    for pos in hits:
+        assert raw[pos - len("unverified:") : pos] == "unverified:", raw[pos - 40 : pos + 20]
+    assert store.sha[:12] in raw
+
+
+def test_the_update_note_carries_verified_sha_and_unverified_token(store, monkeypatch):
+    rid = leased_item(store)
+    seen = []
+    orig = S.update_item
+
+    def spy(wl, by, item_id, note):
+        seen.append((item_id, note))
+        return orig(wl, by, item_id, note)
+
+    monkeypatch.setattr(RF.S, "update_item", spy)
+    fold(store, report(store.sha), held_none)
+    assert [i for i, _n in seen] == [rid]
+    note = seen[0][1]
+    assert "sha:%s" % store.sha[:12] in note, note
+    assert "unverified:%s" % FAKE_SHA in note, note
+    assert RF.evidence_shas(note) == [store.sha[:12]]
+
+
+def test_bullets_are_deduplicated_by_hash_across_folds(store):
+    rid = leased_item(store)
+    first = fold(store, report(store.sha), held_one)
+    assert len(first["added"]) == 2
+    leased_item(store, text="second writer")
+    again = RF.fold_report(
+        store.root, store.wl, ME, AGENT, report(store.sha), "", unlanded=held_none
+    )
+    assert again["added"] == []
+    assert rid  # the first item stays the one folded
+
+
+def test_child_agent_folds_onto_parent_item_without_releasing_it(store, tmp_path):
+    parent = "aparent0000000001"
+    child = "achild00000000002"
+    rid = leased_item(store, worker=parent)
+    sub = tmp_path / "subagents"
+    sub.mkdir()
+    (sub / ("agent-%s.meta.json" % parent)).write_text(json.dumps({"agentType": "w"}))
+    (sub / ("agent-%s.meta.json" % child)).write_text(
+        json.dumps({"agentType": "w", "parentAgentId": parent, "spawnDepth": 2})
+    )
+    tx = sub / ("agent-%s.jsonl" % child)
+    tx.write_text("", encoding="utf-8")
+    result = fold(store, report(store.sha), held_none, agent=child, transcript=str(tx))
+    rec = items(store).by_id[rid]
+    assert result["item"] == rid
+    assert result["action"] == "none"
+    assert rec["state"] == ">"
+    assert rec["worker"] == parent
+    assert store.sha[:12] in (rec.get("lastnote") or "")
+
+
+def test_control_no_leased_item_still_adds_bullets_and_moves_nothing(store):
+    result = fold(store, report(store.sha), held_one)
+    assert result["item"] == ""
+    assert result["action"] == "none"
+    assert len(result["added"]) == 2
+
+
+@pytest.mark.parametrize(
+    ("interim", "final"),
+    [("shell:b1", None), ("", "API Error: No response from API (waited 3m)")],
+)
+def test_control_interim_or_api_error_stop_folds_nothing(store, interim, final):
+    rid = leased_item(store)
+    err = RF.fold_safely(
+        store.root, ME, AGENT, final or report(store.sha), "", "", interim, worklist=store.wl
+    )
+    assert err == ""
+    rec = items(store).by_id[rid]
+    assert rec["worker"] == AGENT
+    assert (rec.get("lastnote") or "") == "spawned"
+
+
+def test_planted_miss_empty_bullet_parser_goes_red(store, monkeypatch):
+    rid = leased_item(store)
+    monkeypatch.setattr(RF, "parse_bullets", lambda _text: [])
+    result = fold(store, report(store.sha), held_one)
+    with pytest.raises(AssertionError):
+        check_fold(store, result, rid)
+
+
+# ---- the hook call site and fold_error -----------------------------------------------
+
+
+def stop_rows(root):
+    path = RP.stop_log_path(root, ME)
+    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_hook_folds_and_a_raising_fold_lands_as_fold_error(store, monkeypatch, tmp_path):
+    monkeypatch.setenv("WORKLIST_REPORTS_DIR", str(tmp_path / "reports"))
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(store.root))
+    rid = leased_item(store)
+    monkeypatch.setattr(RF, "unlanded_of", held_none)
+    event = {
+        "agent_id": AGENT,
+        "session_id": ME + "-1111-2222-3333-444444444444",
+        "cwd": str(store.root),
+        "last_assistant_message": report(store.sha),
+        "agent_transcript_path": "",
+    }
+    RP.handle_subagent_stop(dict(event))
+    rec = items(store).by_id[rid]
+    assert rec["state"] == " ", rec
+    assert stop_rows(store.root)[-1].get("fold_error") == ""
+
+    def boom(*_a, **_k):
+        raise RuntimeError("planted")
+
+    monkeypatch.setattr(RF, "fold_report", boom)
+    RP.handle_subagent_stop(dict(event))
+    assert stop_rows(store.root)[-1]["fold_error"] == "RuntimeError: planted"
+
+
+# ---- the land placeholder is not a dead worker -------------------------------------------
+
+
+@pytest.mark.parametrize(("worker", "gone"), [("land:" + LEASE, False), ("bgdeadshell1", True)])
+def test_liveness_ladder_never_calls_a_land_placeholder_gone(store, worker, gone):
+    rid = S.add_item(store.wl, ME, "(%s) waits to land" % ME, root=store.root)
+    until = WC.stamp_ahead(60)[:16] + "Z"
+    S.lease_item(store.wl, ME, rid, until, worker, "x", worker_verified=True)
+    sid = ME + "-1111-2222-3333-444444444444"
+    event = {"background_tasks": [], "cwd": str(store.root), "session_id": sid}
+    gones = LV.ladder(items(store), sid, event, {})[3]
+    assert bool([g for g in gones if rid in g]) is gone, gones
+    assert LH.is_land_worker(worker) is not gone
+
+
+def test_only_the_writers_own_lease_decides_the_land_move(store):
+    rid = leased_item(store)
+    other = "deadbeef-7"
+    text = "Builds on %s, which is not landed yet.\n\n" % other + report(store.sha)
+    assert RF.extract(text, store.root)["own"] == LEASE
+    seen = []
+
+    def held_other(_root, leases):
+        seen.append(list(leases))
+        return {other: 3}
+
+    result = fold(store, text, held_other)
+    assert seen == [[LEASE]]
+    assert result["action"] == "release"
+    assert items(store).by_id[rid]["state"] == " "
+
+
+def test_control_agent_id_and_session_prefix_are_not_unverified_shas(store):
+    text = "agent %s in lease %s\n" % (AGENT, LEASE)
+    got = RF.extract(text, store.root, agent_id=AGENT)
+    assert got["unverified"] == []
+    assert RF.extract(text, store.root)["unverified"] == [AGENT]

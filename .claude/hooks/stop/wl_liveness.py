@@ -43,6 +43,7 @@ from typing import Any
 
 import wl_common
 import wl_core as C
+import wl_leasehelp
 
 LADDER_PING_MIN = int(os.environ.get("WORKLIST_LADDER_PING_MIN", "45"))
 LADDER_INVESTIGATE_MIN = int(os.environ.get("WORKLIST_LADDER_INVESTIGATE_MIN", "90"))
@@ -770,6 +771,9 @@ def ladder(fold, session_id, event, state_doc, armed_blocks=True, shell_work=Non
         wid = rec.get("worker") or (wm.group(1) if wm else "")
         # A QUEUE LEASE IS NOT A WORKER THAT CAN GO QUIET (agent/plans/PLAN-stop-hook-cap-saturated-wait.md step 1). Nothing runs it: it waits behind a live plan's mutex or Owns, which wl_roster reports (`queue-slot` names it once the holder finishes), and its own lease expiry fails it closed into an open item. On the age ladder it read as "unverifiable" and was ordered to be investigated every 90 minutes while it waited.
         if wid and (wid in roster_ids or wid == queue_w):
+            continue
+        # A LAND PLACEHOLDER IS NOT A DEAD WORKER (wl_reportfold, rail 2). `land:<lease>` names a finished writer's unlanded lease, not a process: nothing can go quiet, and the lead's `worktree land` is what moves it. Its own expiry fails it closed into an open item.
+        if wl_leasehelp.is_land_worker(rec.get("worker") or wid):
             continue
         # GONE means DROPPED, not merely unconfirmable. A worker only counts as gone if the harness could see it when the lease was taken and cannot see it now. An Agent leased by NAME never appears in a background-task list at all, and reporting that as "finished or stopped" sent this session chasing a worker that was actively writing files. Unverifiable workers fall through to
         # the age ladder, which catches a real stall without inventing a death.
