@@ -711,10 +711,30 @@ class Drill:
         raise GatewayError("the dev gateway did not become healthy")
 
     def _tail_gateway_log(self) -> None:
+        """Keep and show the logs of a gateway that failed to start.
+
+        The work directory is deleted at teardown, so the gateway log is copied to `.ci/cache/drills/<drill>-<time>/` first. `run.sh account dev` only says that a server "failed to start": the cause (an Astro content-sync error, a Vite config error) is in `.account-logs/*.log`, so those are copied beside it and each tail is printed.
+        """
         current = self.active_gateway_log or self.gateway_log
-        if current and current.is_file():
-            for line in current.read_text(errors="replace").splitlines()[-40:]:
+        sources = [current] if current else []
+        logs_dir = self.root / ".account-logs"
+        if logs_dir.is_dir():
+            sources.extend(sorted(logs_dir.glob("*.log")))
+        kept = self.root / ".ci/cache/drills" / ("%s-%d" % (self.name, int(time.time())))
+        for src in sources:
+            if not src.is_file():
+                continue
+            if src is not current:
+                sys.stderr.write("--- last 40 lines of %s:\n" % src)
+            for line in src.read_text(errors="replace").splitlines()[-40:]:
                 sys.stderr.write(line + "\n")
+            try:
+                kept.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, kept / src.name)
+            except OSError as exc:
+                sys.stderr.write("could not keep %s: %s\n" % (src, exc))
+        if kept.is_dir():
+            sys.stderr.write("gateway logs kept in %s\n" % kept)
 
     def stop_gateway(self) -> None:
         """Stop the gateway this run started, and only that one: its process group, then a port sweep for survivors of THAT group.

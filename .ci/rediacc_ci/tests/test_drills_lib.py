@@ -634,6 +634,34 @@ def test_wait_started_names_a_gateway_that_exited(
     assert "bws-env: no token" in err
 
 
+def test_failed_gateway_start_keeps_the_logs_and_prints_the_stack_tails(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The work dir is deleted at teardown, and run.sh names the real cause only in `.account-logs/`: both survive the failure."""
+    root = _fake_root(tmp_path, "#!/bin/bash\necho 'Astro failed to start on port 4802'\nexit 3\n")
+    (root / ".account-logs").mkdir()
+    (root / ".account-logs/astro.log").write_text(
+        "noise\nHeading structure diverges: ASTRO-CAUSE\n"
+    )
+    monkeypatch.setenv("REDIACC_CI_ROOT", str(root))
+    drill = lib.Drill("t")
+    drill.init()
+    monkeypatch.setattr(drill, "note", lambda *_a: None)
+    monkeypatch.setattr(drill, "step", lambda *_a: None)
+    try:
+        with pytest.raises(lib.GatewayError):
+            drill.restart_gateway()
+    finally:
+        drill.teardown()
+    err = capsys.readouterr().err
+    assert "ASTRO-CAUSE" in err
+    kept = sorted((root / ".ci/cache/drills").glob("t-*/gateway.log"))
+    assert len(kept) == 1
+    assert "Astro failed to start" in kept[0].read_text()
+    assert "ASTRO-CAUSE" in (kept[0].parent / "astro.log").read_text()
+    assert str(kept[0].parent) in err
+
+
 # ---------------------------------------------------------------- offline shim
 
 
