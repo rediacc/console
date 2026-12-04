@@ -77,3 +77,26 @@ def test_never_raises_on_garbage(tmp_path: pathlib.Path) -> None:
     (tmp_path / ".ci/cache").mkdir(parents=True)
     (tmp_path / ".ci/cache/leases-snapshot.json").write_text("{not json", encoding="utf-8")
     assert commit_overlap.warn(tmp_path, "me", [PATH])[0].startswith("overlap check skipped")
+
+
+def test_oversized_written_at_does_not_raise(tmp_path: pathlib.Path) -> None:
+    (tmp_path / ".ci/cache").mkdir(parents=True)
+    (tmp_path / ".ci/cache/leases-snapshot.json").write_text(
+        '{"written_at": 1' + "0" * 400 + ', "leases": {}}', encoding="utf-8"
+    )
+    out = commit_overlap.warn(tmp_path, "me", [PATH])
+    assert len(out) == 1
+    assert out[0].startswith("overlap check skipped")
+
+
+def test_shared_list_file_overrides_builtin_and_bad_list_falls_back(tmp_path: pathlib.Path) -> None:
+    _snap(tmp_path)
+    cfg = tmp_path / ".claude/config"
+    cfg.mkdir(parents=True)
+    (cfg / "shared-generated.json").write_text(json.dumps({"paths": [PATH]}), encoding="utf-8")
+    assert commit_overlap.warn(tmp_path, "me", [PATH]) == []
+    assert commit_overlap._shared_patterns(tmp_path) == [PATH]
+    (cfg / "shared-generated.json").write_text(json.dumps({"paths": 5}), encoding="utf-8")
+    assert commit_overlap._shared_patterns(tmp_path) == list(commit_overlap.BUILTIN_SHARED)
+    (cfg / "shared-generated.json").write_text("{bad", encoding="utf-8")
+    assert commit_overlap._shared_patterns(tmp_path) == list(commit_overlap.BUILTIN_SHARED)

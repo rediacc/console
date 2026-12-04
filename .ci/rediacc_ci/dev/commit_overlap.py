@@ -1,4 +1,4 @@
-"""Commit-time overlap warning: names other unfinished copies that changed the paths being committed.
+"""Commit-time overlap warning: names other copies with unlanded or dirty work that changed the paths being committed.
 
 Reads `.ci/cache/leases-snapshot.json` (written by `lease_snapshot`). It only warns: every failure path returns lines, nothing raises.
 """
@@ -108,11 +108,12 @@ def _row_paths(row: dict) -> set[str]:
 
 
 def warn(root: object, lease_id: str, paths: list[str]) -> list[str]:
-    """One line per other unfinished copy (unlanded commits or dirty) that changed any of `paths`."""
+    """One line per other copy, finished or not, holding unlanded commits or dirty paths that changed any of `paths`."""
     try:
         return _warn(Path(str(root)), lease_id, [str(p) for p in paths])
     except (
         OSError,
+        OverflowError,
         ValueError,
         TypeError,
         AttributeError,
