@@ -37,9 +37,14 @@ READ_PHRASE = "the box text was read against that diff"
 def _stop_module(root, name):
     """The hook module `name` (wl_boxaudit, wl_tickproven) of the tree `root`."""
     path = str(pathlib.Path(root) / ".claude" / "hooks" / "stop")
-    if path not in sys.path:
+    added = path not in sys.path
+    if added:
         sys.path.insert(0, path)
-    return importlib.import_module(name)
+    try:
+        return importlib.import_module(name)
+    finally:
+        if added and path in sys.path:
+            sys.path.remove(path)
 
 
 def _git(root, *args):
@@ -89,17 +94,33 @@ def default_generate(root):
 
 
 def _dirty(root, paths):
-    out = _git(root, "status", "--porcelain", "--", *paths).stdout
-    return [line[3:] for line in out.splitlines() if line[3:]]
+    done = _git(root, "status", "--porcelain", "--", *paths)
+    if done.returncode:
+        raise RuntimeError("git status failed: %s" % (done.stderr or done.stdout).strip()[-TAIL:])
+    return [line[3:] for line in done.stdout.splitlines() if line[3:]]
+
+
+def _snapshot(root, paths):
+    """Dirty path -> content bytes (None when the file is gone), so a second change to an already dirty output shows."""
+    out = {}
+    for rel in _dirty(root, paths):
+        try:
+            out[rel] = (pathlib.Path(root) / rel).read_bytes()
+        except OSError:
+            out[rel] = None
+    return out
 
 
 def second_generate(root, generate=default_generate, paths=GEN_PATHS):
     """Run the generators once more and commit what they moved among `paths`; `(rc, detail)`."""
-    before = set(_dirty(root, paths))
+    before = _snapshot(root, paths)
     rc, detail = generate(root)
     if rc:
         return rc, detail
-    moved = sorted(set(_dirty(root, paths)) - before)
+    after = _snapshot(root, paths)
+    moved = sorted(
+        rel for rel, content in after.items() if rel not in before or before[rel] != content
+    )
     if not moved:
         return 0, "nothing moved"
     body = (

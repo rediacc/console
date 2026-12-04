@@ -6,6 +6,7 @@ The oracle `unticked` reads the fixture plan; the planted miss stubs step 2 out 
 from __future__ import annotations
 
 import subprocess
+import sys
 
 from rediacc_ci.dev import land_followups as lf
 
@@ -73,11 +74,14 @@ def test_tick_step_closes_the_box_and_generate_commits(tmp_path):
     assert not lf._dirty(root, lf.GEN_PATHS)
 
 
-def test_planted_miss_with_tick_stubbed_out_goes_red(tmp_path):
+def test_planted_miss_with_tick_stubbed_out_leaves_the_box_open(tmp_path):
     root = fixture(tmp_path)
     drive(root, tick_fn=stub_tick)
     # the oracle still sees the box open: the miss is caught, and without the real step it stays
     assert unticked(root) == ["- [ ] box one"]
+    # the control: the real tick closes the same box
+    drive(root, tick_fn=real_tick)
+    assert unticked(root) == []
 
 
 def test_refused_step_shows_rc1_and_owed(tmp_path):
@@ -120,3 +124,108 @@ def test_refused_marks_become_items_and_investigate_is_off_by_default(tmp_path):
     assert not inv
     drive(root, tick_fn=real_tick, investigate=True, investigate_fn=investigate)
     assert inv == [1]
+
+
+def test_generate_that_moves_an_already_dirty_output_is_committed(tmp_path):
+    root = fixture(tmp_path)
+    (root / "agent" / "INDEX.md").write_text("dirty before the landing\n")
+    rc, detail = lf.second_generate(root, noop_gen, ("agent/INDEX.md",))
+    assert rc == 0, detail
+    assert detail != "nothing moved"
+    assert not lf._dirty(root, ("agent/INDEX.md",))
+
+
+def test_generate_that_changes_nothing_reports_nothing_moved(tmp_path):
+    root = fixture(tmp_path)
+    (root / "agent" / "INDEX.md").write_text("dirty\n")
+    rc, detail = lf.second_generate(root, lambda _r: (0, ""), ("agent/INDEX.md",))
+    assert (rc, detail) == (0, "nothing moved")
+
+
+def test_git_status_failure_is_red_not_nothing_moved(tmp_path):
+    not_a_repo = tmp_path / "plain"
+    not_a_repo.mkdir()
+    steps = lf.run(
+        not_a_repo,
+        "abcdef012345",
+        [],
+        [],
+        tick_fn=stub_tick,
+        generate_fn=lambda _r: (0, ""),
+        emit=lambda _l: None,
+    )
+    gen = next(s for s in steps if s.name == "followup generate")
+    assert gen.rc == 1
+
+
+def fake_stop_tree(tmp_path, files):
+    root = tmp_path / "tree"
+    stop = root / ".claude" / "hooks" / "stop"
+    stop.mkdir(parents=True)
+    for name, body in files.items():
+        (stop / name).write_text(body)
+    return root
+
+
+def test_stop_module_restores_sys_path(tmp_path):
+    root = fake_stop_tree(tmp_path, {"wl_fakemod_a.py": "X = 1\n"})
+    before = list(sys.path)
+    try:
+        assert lf._stop_module(root, "wl_fakemod_a").X == 1
+    finally:
+        sys.modules.pop("wl_fakemod_a", None)
+    assert sys.path == before
+
+
+def test_default_tick_wires_tick_proven(tmp_path):
+    body = (
+        "import types\n"
+        "def tick_proven(root, me, write, accepts):\n"
+        "    assert write is True and accepts == ['a']\n"
+        "    return types.SimpleNamespace(commit_error=CE, tickable=[1, 2])\n"
+    )
+    root = fake_stop_tree(tmp_path, {"wl_tickproven.py": "CE = ''\n" + body})
+    saved = sys.modules.pop("wl_tickproven", None)
+    try:
+        assert lf.default_tick(root, "me", ["a"]) == (0, "2 ticked")
+        sys.modules["wl_tickproven"].CE = "boom"
+        assert lf.default_tick(root, "me", ["a"]) == (1, "boom")
+    finally:
+        sys.modules.pop("wl_tickproven", None)
+        if saved is not None:
+            sys.modules["wl_tickproven"] = saved
+
+
+def test_default_add_and_investigate_drive_worklist(tmp_path):
+    worklist = (
+        "import sys\n"
+        "open(sys.argv[0] + '.log', 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
+        "sys.exit(3 if 'FAIL' in sys.argv else 0)\n"
+    )
+    audit = (
+        "def uninvestigated_cached(root, me):\n"
+        "    return [('k1', 'l', 'worklist.py --note ' + 'the box text was read against that diff')]\n"
+    )
+    root = fake_stop_tree(tmp_path, {"worklist.py": worklist, "wl_boxaudit.py": audit})
+    log = root / ".claude" / "hooks" / "stop" / "worklist.py.log"
+    saved = sys.modules.pop("wl_boxaudit", None)
+    try:
+        assert lf.default_add(root, "me", "hello") == (0, "")
+        assert lf.default_add(root, "me", "FAIL")[0] == 3
+        assert lf.default_investigate(root, "me", ["deadbeefcafe0123"]) == (0, "")
+    finally:
+        sys.modules.pop("wl_boxaudit", None)
+        if saved is not None:
+            sys.modules["wl_boxaudit"] = saved
+    text = log.read_text()
+    assert "--add me hello" in text
+    assert "recorded by land at deadbeefcafe, not read" in text
+
+
+def test_default_generate_runs_the_gen_command(tmp_path, monkeypatch):
+    monkeypatch.setattr(lf, "GEN_CMD", (sys.executable, "-c", "import sys; sys.exit(0)"))
+    assert lf.default_generate(tmp_path) == (0, "")
+    monkeypatch.setattr(
+        lf, "GEN_CMD", (sys.executable, "-c", "import sys; sys.stderr.write('bad'); sys.exit(2)")
+    )
+    assert lf.default_generate(tmp_path) == (2, "bad")
