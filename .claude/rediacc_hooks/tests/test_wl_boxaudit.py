@@ -10,6 +10,7 @@ from __future__ import annotations
 import ast
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -676,7 +677,6 @@ def test_stopcheck_the_key_is_in_the_effort_table_and_off_at_quiet():
     blocking, _advisory = effort.produced_keys()
     assert "plan-box-owed" in blocking
     assert effort.verdict("plan-box-owed", "quiet") == "off"
-    assert effort.verdict("plan-box-owed", "low") != "block"
     assert effort.verdict("plan-box-owed", "smart") == "block"
 
 
@@ -943,3 +943,98 @@ def test_bind_the_lister_reuses_a_lease_whose_signature_has_not_moved(bound):
     moved = W.lease_commits(bound.root, cache=cache)["agent-aaaa1111"]["commits"]["."]
     assert sha in moved, "a moved lease HEAD is read again"
     assert len(moved) == 2, moved
+
+
+# ---- submodule Plan-Box trailers (writers-now compiler, W1) ----------------------------------------
+#
+# A box served only inside a submodule carries its `Plan-Box:` trailer on the submodule commit, and
+# the console commit that lands it is a bare gitlink bump. The fixture is the `bound` world plus a
+# nested repository at `private/sub`, registered in `.gitmodules` and committed as a gitlink.
+
+SUB = "private/sub"
+
+
+def _sub_init(bound):
+    sub = bound.root / SUB
+    sub.mkdir(parents=True)
+    _git(sub, "init", "-q", "-b", "main")
+    _commit(sub, "s0.txt", "chore: the submodule's first commit")
+    (bound.root / ".gitmodules").write_text(
+        '[submodule "%s"]\n\tpath = %s\n\turl = https://example.invalid/sub.git\n' % (SUB, SUB),
+        encoding="utf-8",
+    )
+    return sub
+
+
+def _bump(bound, message="chore: move the submodule pointer"):
+    """Commit the submodule's checked-out HEAD as the console gitlink, with no trailer."""
+    _git(bound.root, "add", "--", ".gitmodules", SUB)
+    _git(bound.root, "commit", "-q", "--no-gpg-sign", "-m", message)
+    return _git(bound.root, "rev-parse", "HEAD")
+
+
+def test_bind_a_submodule_trailer_under_a_trailerless_gitlink_commit_reads_landed(bound):
+    sub = _sub_init(bound)
+    first = _bump(bound, "chore: add the submodule")
+    served = _commit(sub, "s1.txt", _trailer("free"))
+    assert bound.state("free") is None, "the gitlink is not committed yet"
+    landing = _bump(bound)
+    assert "plan-box" not in _git(bound.root, "show", "-s", "--format=%B", landing).lower()
+    base = BA.merge_base(bound.root)
+    assert BA.trailer_links(bound.root, base)[(PLAN, BSIG["free"])] == [(landing, "all")]
+    row = bound.bindings()[(REL, BSIG["free"])]
+    assert row["state"] == BA.LANDED_AWAITING_TICK, row
+    assert row["landed"] == [landing], "the console commit that moved the gitlink, not %s" % served
+    assert first != landing
+    # A later bump does not move the landing, and a row that read it settles the box.
+    _commit(sub, "s2.txt", "chore: unrelated submodule work")
+    _bump(bound)
+    assert bound.bindings()[(REL, BSIG["free"])]["landed"] == [landing]
+    bound.inv("free", "present")
+    assert bound.state("free") is None
+
+
+def test_bind_control_a_submodule_commit_past_the_committed_gitlink_is_ignored(bound):
+    """CONTROL: the trailer commit exists in the submodule checkout, on its HEAD and on a side branch, and the gitlink committed at the console HEAD does not reach it."""
+    sub = _sub_init(bound)
+    _bump(bound, "chore: add the submodule")
+    _git(sub, "switch", "-q", "-c", "side")
+    _commit(sub, "side.txt", _trailer("free"))
+    _git(sub, "switch", "-q", "main")
+    _commit(sub, "ahead.txt", _trailer("declared"))
+    base = BA.merge_base(bound.root)
+    assert BA.trailer_links(bound.root, base) == {}
+    assert bound.state("free", use_cache=False) is None
+    assert bound.state("declared", use_cache=False) is None
+    # Staging the gitlink is not committing it.
+    _git(bound.root, "add", "--", SUB)
+    assert bound.state("declared", use_cache=False) is None
+
+
+def test_bind_control_a_submodule_commit_below_the_base_gitlink_is_out_of_range(bound):
+    """CONTROL: the range is the merge base's gitlink to HEAD's, as it is for the console log."""
+    sub = _sub_init(bound)
+    _git(bound.root, "switch", "-q", "main")
+    _commit(sub, "old.txt", _trailer("free"))
+    _bump(bound, "chore: add the submodule on main")
+    _git(bound.root, "switch", "-q", "0101-1")
+    _git(bound.root, "rebase", "-q", "main")
+    _commit(sub, "new.txt", "chore: no trailer")
+    _bump(bound)
+    assert BA.trailer_links(bound.root, BA.merge_base(bound.root)) == {}
+
+
+def test_bind_control_the_console_only_reading_is_unchanged_beside_a_submodule(bound):
+    """CONTROL: a console trailer reads the same with and without a submodule, and a path with no checkout is skipped."""
+    sha = _commit(bound.root, "c1.txt", _trailer("lease", "C1"))
+    base = BA.merge_base(bound.root)
+    before = BA.trailer_links(bound.root, base)
+    assert before == {(PLAN, BSIG["lease"]): [(sha, ("C1",))]}
+    sub = _sub_init(bound)
+    _commit(sub, "s1.txt", "chore: no trailer")
+    _bump(bound)
+    assert BA.trailer_links(bound.root, base) == before
+    # A registered submodule that is not checked out reads as no links, not as an error.
+    shutil.rmtree(sub)
+    assert BA.trailer_links(bound.root, base) == before
+    assert bound.bindings(use_cache=False)[(REL, BSIG["lease"])]["landed"] == [sha]

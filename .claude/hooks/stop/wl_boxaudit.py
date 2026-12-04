@@ -105,19 +105,139 @@ def head_of(root):
     return out.strip() if rc == 0 else ""
 
 
+def _trailer_boxes(out):
+    """[(sha, PlanBox)] of one `git log --format=%H%x00%B%x1e` output, newest first."""
+    found = []
+    for rec in out.split("\x1e"):
+        sha, _, msg = rec.strip("\n").partition("\x00")
+        if not sha or "plan-box" not in msg.lower():
+            continue
+        found.extend((sha.strip(), box) for box in PB.parse_plan_box(msg).boxes)
+    return found
+
+
 def trailer_links(root, base):
-    """{(plan basename, sig): [(landed sha, clauses)]} from the Plan-Box trailers of base..HEAD."""
+    """{(plan basename, sig): [(landed sha, clauses)]} from the Plan-Box trailers of base..HEAD, the console log first and then each submodule's (`submodule_trailer_links`)."""
     rng = "%s..HEAD" % base if base else "HEAD"
     rc, out = _git(root, "log", "--format=%H%x00%B%x1e", rng)
     links: dict[tuple[str, str], list[tuple[str, str]]] = {}
     if rc != 0:
         return links
+    for sha, box in _trailer_boxes(out):
+        links.setdefault((box.plan, box.sig), []).append((sha, box.clauses))
+    for key, landed in submodule_trailer_links(root, base).items():
+        have = links.setdefault(key, [])
+        have.extend(entry for entry in landed if entry not in have)
+    return links
+
+
+GITLINK_MODE = "160000"
+
+
+def _gitlinks(root, rev, paths):
+    """{path: gitlink sha} of the submodule `paths` as committed at `rev`; a path that is no gitlink there is left out."""
+    if not rev or not paths:
+        return {}
+    rc, out = _git(root, "ls-tree", rev, "--", *paths)
+    got = {}
+    if rc != 0:
+        return got
+    for line in out.splitlines():
+        meta, _, path = line.partition("\t")
+        parts = meta.split()
+        if len(parts) == 3 and parts[0] == GITLINK_MODE:
+            got[path] = parts[2]
+    return got
+
+
+def _gitlink_moves(root, rng, path):
+    """[(console sha, gitlink sha it committed)] for `path` over `rng`, oldest first."""
+    rc, out = _git(
+        root,
+        "log",
+        "--reverse",
+        "--raw",
+        "--no-abbrev",
+        "-m",
+        "--first-parent",
+        "--format=%x1e%H",
+        rng,
+        "--",
+        path,
+    )
+    moves = []
+    if rc != 0:
+        return moves
     for rec in out.split("\x1e"):
-        sha, _, msg = rec.strip("\n").partition("\x00")
-        if not sha or "plan-box" not in msg.lower():
+        lines = rec.strip().splitlines()
+        if not lines:
             continue
-        for box in PB.parse_plan_box(msg).boxes:
-            links.setdefault((box.plan, box.sig), []).append((sha.strip(), box.clauses))
+        for line in lines[1:]:
+            parts = line.split()
+            if line.startswith(":") and len(parts) >= 5 and parts[1] == GITLINK_MODE:
+                moves.append((lines[0].strip(), parts[3]))
+    return moves
+
+
+def submodule_trailer_links(root, base):
+    """{(plan basename, sig): [(console sha, clauses)]} from the Plan-Box trailers of each submodule's own log.
+
+    A box served inside a submodule carries its trailer on the submodule commit, and the console commit that lands it is a gitlink move with no trailer (box C5 9647f1d7: private/account 66a39735 under console ad87539bfa), so the console log alone reads the box as untouched. Per submodule of HEAD's `.gitmodules` the range is the gitlink committed at `base` to the gitlink committed at HEAD: a submodule commit the committed gitlink does not reach (the checkout ahead of it, a staged pointer, a side branch) is not landed and links nothing. The sha reported is the console commit whose gitlink first reached the trailer commit, so every reader keeps comparing console shas (`_descends`, `_oldest_first`, `closed_links`); HEAD stands in when no gitlink move in the range accounts for it. A submodule with no checkout, or whose gitlink did not move, costs no log and links nothing.
+    """
+    root = pathlib.Path(root)
+    rc, out = _git(
+        root, "config", "--blob", "HEAD:.gitmodules", "--get-regexp", r"^submodule\..*\.path$"
+    )
+    if rc != 0:
+        return {}
+    paths = sorted({line.split(None, 1)[1].strip() for line in out.splitlines() if " " in line})
+    tips = _gitlinks(root, "HEAD", paths)
+    olds = _gitlinks(root, base, sorted(tips))
+    rng = "%s..HEAD" % base if base else "HEAD"
+    links: dict[tuple[str, str], list[tuple[str, str]]] = {}
+    for path in sorted(tips):
+        tip, old = tips[path], olds.get(path, "")
+        if tip == old:
+            continue
+        sub = root / path
+        fmt = ("-F", "--grep=Plan-Box:", "-i", "--format=%H%x00%B%x1e")
+        rc, out = _git(sub, "log", *fmt, tip, *(["^" + old] if old else []))
+        if rc != 0 and old:
+            # The base gitlink is not in this checkout (a shallow or rewritten submodule): nothing is known to be below it.
+            rc, out = _git(sub, "log", *fmt, tip)
+        found = _trailer_boxes(out) if rc == 0 else []
+        if not found:
+            continue
+        # Each trailer commit is charged to the oldest console commit whose gitlink reaches it. The submodule's graph is read once and walked from each gitlink move in turn, every commit visited once (one `rev-list` per move cost 678 git calls and 1.5 s on the live branch, 2026-12-04).
+        rc, graph = _git(sub, "rev-list", "--parents", tip, *(["^" + old] if old else []))
+        if rc != 0 and old:
+            rc, graph = _git(sub, "rev-list", "--parents", tip)
+        parents = {}
+        for line in graph.splitlines() if rc == 0 else ():
+            sha, *rest = line.split()
+            parents[sha] = rest
+        landed_by: dict[str, str] = {}
+        waiting = {s for s, _box in found}
+        seen: set[str] = set()
+        for console_sha, link in _gitlink_moves(root, rng, path):
+            if not waiting:
+                break
+            stack = [link]
+            while stack:
+                sha = stack.pop()
+                if sha in seen or sha not in parents:
+                    continue
+                seen.add(sha)
+                if sha in waiting:
+                    landed_by[sha] = console_sha
+                    waiting.discard(sha)
+                stack.extend(parents[sha])
+        head = head_of(root)
+        for sha, box in found:
+            entry = (landed_by.get(sha) or head, box.clauses)
+            have = links.setdefault((box.plan, box.sig), [])
+            if entry not in have:
+                have.append(entry)
     return links
 
 
