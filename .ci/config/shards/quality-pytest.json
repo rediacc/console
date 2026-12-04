@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-04T20:27:57.354Z",
+  "generatedAt": "2026-12-04T21:27:01.815Z",
   "legs": [
     {
       "index": 1,
@@ -1016,6 +1016,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_feed_stages.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_advisories_rotation.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_stop.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_cwd_roots.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_event_store.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_feedback_triage.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_gatecontract.py",
