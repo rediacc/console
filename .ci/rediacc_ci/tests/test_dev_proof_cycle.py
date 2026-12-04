@@ -80,7 +80,7 @@ class Fake:
         self.tree = tree
         self.boxes = list(boxes)
         self.receipt_ok = True
-        # A green drill writes the receipt it produces, unless a test sets this to model one that leaves it absent.
+        # `receipt_ok` stands for the backup-check receipt file. A green drill sets it, as the real drills write the file, unless a test sets this to model one that leaves it absent.
         self.drills_leave_receipt_missing = False
         self.rcs = rcs or {}
         # `phases`: the VM phases a box's ladder charges, by signature. `admits`: the ladder's answers in call order (the last one repeats; none means every call admits). `why`: a red box's refusal line, by signature.
@@ -1263,12 +1263,15 @@ def test_green_drills_that_leave_the_receipt_missing_stop_before_vm(repo, fake):
     assert "vm" not in fake.kinds()
 
 
-def test_the_vm_step_still_reports_an_unmet_receipt_precondition(repo, fake):
-    fake.receipt_ok = False
+def test_the_vm_step_reports_its_own_refusal_when_the_receipt_check_passed(repo, fake):
+    """Review 44470fee.1: the receipt is present when the drills step reads it (so no drill runs), and vm:check still refuses with 77; the cycle shows that rc at the vm step. An absent receipt is covered by the drills tests above, since a green drill now restores it."""
+    fake.receipt_ok = True
     fake.rcs["vm"] = 77
     rc, out = cycle(repo, fake)
     assert rc == 1
     assert step_of(out, "vm") == ["vm", "rc=77"]
+    assert ("receipt",) in fake.calls
+    assert "drill" not in fake.kinds()
 
 
 def test_the_real_receipt_reader_is_vm_checks(monkeypatch):
