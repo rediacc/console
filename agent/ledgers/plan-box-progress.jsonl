@@ -144,3 +144,69 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-proof-tree.md","sig":"6691219c","clause":"all","state":"landed","ref":"45d1469ae58d021b571c8da4d1f681a57ee00d03","at":"2026-12-03T15:19:21Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"ece1add2","clause":"all","state":"landed","ref":"8c9b7e61642eeda959acfb50692d09e0cca2b560","at":"2026-12-03T15:23:09Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"39bbf497","clause":"all","state":"landed","ref":"bff2ff31bcaee5cb6b56f1b548bb226aa64138cb","at":"2026-12-03T15:23:38Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"1cd8709d","clause":"all","state":"landed","ref":"45a551a1770d3e2cca288d167b05ff0182f79317","at":"2026-12-03T17:56:25Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"landed","ref":"f3d954aca97c27c56db531755ad991eb59987472","at":"2026-12-03T17:56:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"landed","ref":"e8efe3066c901a8c37fd36db351db191d0586dd2","at":"2026-12-03T17:56:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"landed","ref":"9e0da66f3ae852a0e20e56430304008b941beea1","at":"2026-12-03T17:56:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"landed","ref":"d426b9594ec6f33b12ec1d5c0bb058bcba6e6124","at":"2026-12-03T17:56:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"landed","ref":"b21255312189fd31992e032ab4ba17033e2f42fb","at":"2026-12-03T17:56:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"landed","ref":"9e52485b326ff74291766647d7a338ce3401a3c6","at":"2026-12-03T17:56:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"landed","ref":"8a1b03be7bc0bb1acd67a4d89211832392d6a70f","at":"2026-12-03T17:56:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-proof-tree.md","sig":"71e84ee2","clause":"all","state":"landed","ref":"c20c21f0c013ec51377fc74c6bf6f7bbf980d428","at":"2026-12-03T18:01:46Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-proof-tree.md","sig":"b74bdf8e","clause":"all","state":"landed","ref":"a3c01f19faa1da7934f49acb3e17ff4445c55d48","at":"2026-12-03T18:01:54Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"7caaab8d","clause":"all","state":"live-owed","ref":"released #52bcff68","at":"2026-12-03T20:02:54Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"f6b9a06b","clause":"all","state":"live-owed","ref":"released #52bcff68","at":"2026-12-03T20:02:54Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"df73d4f8","clause":"all","state":"live-owed","ref":"released #52bcff68","at":"2026-12-03T20:02:54Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"c37be92b","clause":"all","state":"live-owed","ref":"released #52bcff68","at":"2026-12-03T20:02:54Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"1cd8709d","clause":"all","state":"live-owed","ref":"released #52bcff68","at":"2026-12-03T20:02:54Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"live-owed","ref":"released #52bcff68","at":"2026-12-03T20:02:54Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"7caaab8d","clause":"all","state":"live-owed","ref":"released #cf73ab45","at":"2026-12-03T20:02:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"f6b9a06b","clause":"all","state":"live-owed","ref":"released #cf73ab45","at":"2026-12-03T20:02:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"df73d4f8","clause":"all","state":"live-owed","ref":"released #cf73ab45","at":"2026-12-03T20:02:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"c37be92b","clause":"all","state":"live-owed","ref":"released #cf73ab45","at":"2026-12-03T20:02:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"1cd8709d","clause":"all","state":"live-owed","ref":"released #cf73ab45","at":"2026-12-03T20:02:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"live-owed","ref":"released #cf73ab45","at":"2026-12-03T20:02:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"7caaab8d","clause":"all","state":"live-owed","ref":"released #b99730e4","at":"2026-12-03T20:03:49Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"f6b9a06b","clause":"all","state":"live-owed","ref":"released #b99730e4","at":"2026-12-03T20:03:49Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"df73d4f8","clause":"all","state":"live-owed","ref":"released #b99730e4","at":"2026-12-03T20:03:49Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"c37be92b","clause":"all","state":"live-owed","ref":"released #b99730e4","at":"2026-12-03T20:03:49Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"1cd8709d","clause":"all","state":"live-owed","ref":"released #b99730e4","at":"2026-12-03T20:03:49Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"live-owed","ref":"released #b99730e4","at":"2026-12-03T20:03:49Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"7caaab8d","clause":"all","state":"live-owed","ref":"released #cf40a4cd","at":"2026-12-03T20:03:52Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"f6b9a06b","clause":"all","state":"live-owed","ref":"released #cf40a4cd","at":"2026-12-03T20:03:52Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"df73d4f8","clause":"all","state":"live-owed","ref":"released #cf40a4cd","at":"2026-12-03T20:03:52Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"c37be92b","clause":"all","state":"live-owed","ref":"released #cf40a4cd","at":"2026-12-03T20:03:52Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"1cd8709d","clause":"all","state":"live-owed","ref":"released #cf40a4cd","at":"2026-12-03T20:03:52Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"live-owed","ref":"released #cf40a4cd","at":"2026-12-03T20:03:52Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"7caaab8d","clause":"all","state":"live-owed","ref":"released #86eda657","at":"2026-12-03T20:04:16Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"f6b9a06b","clause":"all","state":"live-owed","ref":"released #86eda657","at":"2026-12-03T20:04:16Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"df73d4f8","clause":"all","state":"live-owed","ref":"released #86eda657","at":"2026-12-03T20:04:16Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"c37be92b","clause":"all","state":"live-owed","ref":"released #86eda657","at":"2026-12-03T20:04:16Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"1cd8709d","clause":"all","state":"live-owed","ref":"released #86eda657","at":"2026-12-03T20:04:16Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"live-owed","ref":"released #86eda657","at":"2026-12-03T20:04:16Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"7caaab8d","clause":"all","state":"live-owed","ref":"released #d932fb61","at":"2026-12-03T20:04:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"f6b9a06b","clause":"all","state":"live-owed","ref":"released #d932fb61","at":"2026-12-03T20:04:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"df73d4f8","clause":"all","state":"live-owed","ref":"released #d932fb61","at":"2026-12-03T20:04:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"c37be92b","clause":"all","state":"live-owed","ref":"released #d932fb61","at":"2026-12-03T20:04:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"1cd8709d","clause":"all","state":"live-owed","ref":"released #d932fb61","at":"2026-12-03T20:04:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"b6202748","clause":"all","state":"live-owed","ref":"released #d932fb61","at":"2026-12-03T20:04:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-email-templates.md","sig":"2b59df27","clause":"all","state":"landed","ref":"c75019c09162532c589c25d4ac0572df91b3016f","at":"2026-12-03T20:08:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"247938c1","clause":"all","state":"live-owed","ref":"released #52db00d6","at":"2026-12-03T20:40:29Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"d2baacac","clause":"all","state":"live-owed","ref":"released #52db00d6","at":"2026-12-03T20:40:29Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-tooling-code-reduction.md","sig":"7e1402a9","clause":"all","state":"landed","ref":"08861a0c3415ff105c671ca16a2a4e0a2228571f","at":"2026-12-03T21:10:30Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-tooling-code-reduction.md","sig":"7e1402a9","clause":"all","state":"landed","ref":"6bf4bc32d72ff80be7fc74d6b35b16bafd7c6b00","at":"2026-12-03T21:10:30Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-family-loop-migrate.md","sig":"7799a59a","clause":"all","state":"landed","ref":"bde64817338a1481349c221aa00382a842555431","at":"2026-12-03T21:11:12Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-family-loop-migrate.md","sig":"5c35376b","clause":"all","state":"landed","ref":"85dd68ee5d4a2ae680b8e90731fffba67b1c6173","at":"2026-12-03T21:11:12Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-zot-manifest-list-commit.md","sig":"36ab58a4","clause":"all","state":"landed","ref":"0165e5029da7ccdd259c20a9e73e66193f4c1c1f","at":"2026-12-03T21:11:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-zot-manifest-list-commit.md","sig":"34b859aa","clause":"all","state":"landed","ref":"3604303658f4466b13bcbeceba598ffeab166ce1","at":"2026-12-03T21:11:33Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-config-change-awareness.md","sig":"dc0d5a64","clause":"all","state":"landed","ref":"6ccf650d45e79b709a191baebe0b88789ed1340f","at":"2026-12-03T21:12:11Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-config-change-awareness.md","sig":"147325ef","clause":"all","state":"landed","ref":"a1db6200e5e5a373466f0009cbb0428b07af0bda","at":"2026-12-03T21:12:11Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-config-change-awareness.md","sig":"035feeb8","clause":"all","state":"landed","ref":"64afb95eda82e90c4481049782956b18b3e8415e","at":"2026-12-03T21:12:11Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-findings-docs-proof.md","sig":"e824349b","clause":"all","state":"landed","ref":"415577532d73c2cc8f11e1038db0fc69a1bf8dcc","at":"2026-12-03T21:12:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-findings-docs-proof.md","sig":"e824349b","clause":"all","state":"landed","ref":"3fd6f77522c60607b1e97c5ba6fb15babb95c90d","at":"2026-12-03T21:12:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-findings-docs-proof.md","sig":"71cfe6c7","clause":"all","state":"landed","ref":"2c06a99ce74c48ea550ae0cc1d1fe2eede39e917","at":"2026-12-03T21:13:27Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-identity-sso.md","sig":"fec26fa2","clause":"all","state":"live-owed","ref":"released #a129779c","at":"2026-12-04T04:23:51Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-findings-docs-proof.md","sig":"30930e26","clause":"all","state":"live-owed","ref":"released #a129779c","at":"2026-12-04T04:23:53Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-findings-docs-proof.md","sig":"30930e26","clause":"all","state":"landed","ref":"24c6399b3d191f96e9f0f73689cf7810ff16d9a2","at":"2026-12-04T08:21:38Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-identity-sso.md","sig":"fec26fa2","clause":"all","state":"landed","ref":"24c6399b3d191f96e9f0f73689cf7810ff16d9a2","at":"2026-12-04T08:21:38Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-config-modes.md","sig":"29d77cea","clause":"all","state":"landed","ref":"5994d849125313e9b6fcab6975df58e6cc59a08e","at":"2026-12-04T08:24:17Z"}
