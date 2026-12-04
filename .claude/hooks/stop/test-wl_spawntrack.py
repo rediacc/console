@@ -74,6 +74,11 @@ def payload(prompt, description="writer wave", subagent_type="general-purpose", 
     }
 
 
+def has_lease(events, aid):
+    """Whether `events` lease some item to `aid`: the property every tracked spawn must have."""
+    return any(ev.get("ev") == "lease" and ev.get("worker") == aid for ev in events)
+
+
 def spawn(prompt, items=ITEMS, **kw):
     return ST.spawn_events(payload(prompt, **kw), items, owned, ME)
 
@@ -97,7 +102,7 @@ check("one named item: exactly one event", [e["ev"] for e in evs], ["lease"])
 check("one named item: leased to the agent id", evs[0]["worker"], AID)
 check("one named item: lease written by this session", evs[0]["by"], ME)
 check("one named item: until is minute-resolution Z", evs[0]["until"].endswith("Z"), True)
-check("has_lease: a tracked spawn has its lease", ST.has_lease(evs, AID), True)
+check("has_lease: a tracked spawn has its lease", has_lease(evs, AID), True)
 
 # ---- planted miss: the lease event mutated away must read as untracked
 _real_lease = ST.lease_event
@@ -109,10 +114,10 @@ finally:
 real_evs, real_rid = spawn("Work cluster CL-X.")
 check(
     "planted miss: with the lease mutated away the spawn is untracked",
-    ST.has_lease(mut_evs, AID),
+    has_lease(mut_evs, AID),
     False,
 )
-check("control: the real code leases the CL-X spawn", ST.has_lease(real_evs, AID), True)
+check("control: the real code leases the CL-X spawn", has_lease(real_evs, AID), True)
 check("CL-X spawn: add then lease", [e["ev"] for e in real_evs], ["add", "lease"])
 check("CL-X spawn: the lease names the added item", real_evs[1]["id"], real_evs[0]["id"])
 check("CL-X spawn: the ridden item is the added one", real_rid, real_evs[0]["id"])
@@ -258,7 +263,7 @@ with tempfile.TemporaryDirectory() as td:
     )
     evs = store_events(tmp)
     check("member: add and lease written", [e["ev"] for e in evs], ["add", "lease"])
-    check("member: the lease is the agent's", ST.has_lease(evs, AID), True)
+    check("member: the lease is the agent's", has_lease(evs, AID), True)
 
     rc, out, err = run_member(tmp, payload("Work cluster CL-X."))
     check("member: a replayed spawn exits 0", rc, 0)

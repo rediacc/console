@@ -174,8 +174,3 @@ def resend_events(doc, items, me8):
         return [], None
     note = "%s resumed agent %s" % (NOTE_PREFIX, to)
     return [lease_event(rid, me8, to, until_stamp(), note)], rid
-
-
-def has_lease(events, aid):
-    """Whether `events` lease some item to `aid`: the property every spawn that is tracked must have."""
-    return any(ev.get("ev") == "lease" and ev.get("worker") == aid for ev in events)

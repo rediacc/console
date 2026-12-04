@@ -1590,13 +1590,12 @@ import wl_worktrees as W
 rows = json.loads(sys.argv[2])
 print(json.dumps({
     "lines": W.unlanded_lines({"unlanded": rows, "armed": []}, "cafe0000"),
-    "due": [list(W.batch_due(json.loads(sys.argv[3]), float(sys.argv[4]), int(sys.argv[5])))],
 }))
 """
 
 
 def control_batch(tmp):
-    """G6a (big-batch landing): N waiting leases print ONE `land --batch-all` line plus the list, and the trigger holds at 3 leases and 19 minutes, fires at 4, at 20 minutes, or with no live writer."""
+    """G6a (big-batch landing): N waiting leases print ONE `land --batch-all` line plus the list."""
     rows = [
         {
             "id": "agent-%04d" % n,
@@ -1608,15 +1607,13 @@ def control_batch(tmp):
         for n in range(3)
     ]
 
-    def drive(leases, now, live):
-        code, out, err = pyrun(
-            tmp, tmp, BATCH, SOURCE / "hooks/stop", json.dumps(rows), json.dumps(leases), now, live
-        )
+    def drive():
+        code, out, err = pyrun(tmp, tmp, BATCH, SOURCE / "hooks/stop", json.dumps(rows))
         if code != 0:
             raise SystemExit("batch: %s" % err[-600:])
         return json.loads(out)
 
-    got = drive([], 1000, 1)
+    got = drive()
     text = got["lines"]
     check(
         "batch: one batch-all line",
@@ -1625,17 +1622,6 @@ def control_batch(tmp):
     )
     check("batch: no per-lease land line", "worktree land agent-" in text, False)
     check("batch: every waiting lease is listed", all(r["id"] in text for r in rows), True)
-
-    def due(count, waited_s, live):
-        leases = [{"id": "l%d" % n, "finished_at": 10_000 - waited_s} for n in range(count)]
-        return drive(leases, 10_000, live)["due"][0]
-
-    check("batch: 3 leases, 19 min, a writer live: holds", due(3, 19 * 60, 1)[0], False)
-    check("batch: 4 leases fire", due(4, 0, 1)[0], True)
-    check("batch: 20 min fires", due(1, 20 * 60, 1)[0], True)
-    check("batch: no live writer fires", due(1, 0, 0)[0], True)
-    check("batch: nothing waiting never fires", due(0, 0, 0)[0], False)
-    check("batch: the reason names the trigger", "4" in due(4, 0, 1)[1], True)
 
 
 def control_probes(tmp):

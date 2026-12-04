@@ -183,11 +183,6 @@ def extract(text, root, verify=None, agent_id=""):
     }
 
 
-def evidence_shas(note):
-    """The shas a fold note records as evidence: the `sha:<hex>` tokens only, never an `unverified:` one."""
-    return re.findall(r"(?<![A-Za-z])sha:([0-9a-f]{7,40})", str(note or ""))
-
-
 def bullet_hash(bullet):
     norm = re.sub(r"\s+", " ", str(bullet).strip().lower())
     return hashlib.sha1(norm.encode("utf-8")).hexdigest()[:8]

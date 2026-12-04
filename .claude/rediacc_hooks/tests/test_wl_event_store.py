@@ -588,19 +588,17 @@ def test_142_the_judge_caches_an_identical_world_and_message(wl):
 
 DEADCODE_REFS = wlfix.STOP_DIR.parents[2] / ".ci" / "scripts" / "quality"
 DEADCODE_GUARDS = wlfix.STOP_DIR.parents[1] / "rediacc_hooks" / "guards"
+# The hook MEMBERS beside the Stop hook (`post-tool/`, `post-bash/`, `context/`, ...) are its legitimate consumers too: `post-tool/agent_spawn.py` is the only caller of `wl_spawntrack.spawn_events`, `post-bash/review_commit.py` of `wl_review.surface_new` (the channel that reports a finished review while the Stop hook is disabled), and `post-bash/writers_now_note.py` of `wl_writersnow.staff_fields` and `refill_fields`. Every member file is read, never a `test*` file, so a def only a test calls still reads as dead.
+DEADCODE_HOOK_MEMBERS = wlfix.STOP_DIR.parent
 # `.ci/scripts/ci/ci-trace.py` is the CI watcher, and it reads CI through wl_ci on purpose so it and the Stop hook agree on one verdict; `nearest_checked_ancestor`, `ci_commit_rollup` and `commit_ci_runs` are called only from it (its NO-CI verdict, 2026-09-30).
-# `.claude/hooks/post-bash/review_commit.py` is the per-commit review trigger (agent/plans/PLAN-per-commit-review.md); `wl_review.surface_new` is called only from it, because the post-bash member is the channel that reports a finished review while the Stop hook is disabled.
 DEADCODE_CONSUMERS = (
     wlfix.STOP_DIR.parents[2] / ".ci" / "scripts" / "ci" / "ci-trace.py",
-    wlfix.STOP_DIR.parent / "post-bash" / "review_commit.py",
     wlfix.STOP_DIR.parents[1] / "rediacc_hooks" / "plan_gate.py",
     # `wl_review.patch_ids` is called only from the live-proof successor map, which imports it so a record's `Patch-Id:` has one spelling.
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "review" / "successor.py",
     # `wl_worktrees.resolve_open_item` is called from the lease verb, and `wl_planqueue.number_notes` from the plan-folders gate.
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "dev" / "worktree_lease.py",
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "quality" / "plan_folders.py",
-    # The mid-turn writers-now note renders its own STAFF and REFILL lines from wl_writersnow.staff_fields and refill_fields, since `ready-unstaffed` took the Stop hook's copies of them (operator ruling ASKED:2026-12-04, item #57610e77).
-    wlfix.STOP_DIR.parent / "post-bash" / "writers_now_note.py",
 )
 
 
@@ -622,6 +620,11 @@ def orphan_defs(directory, refs) -> list[str]:
             extra.append(path.read_text(encoding="utf-8"))
     # The hook GUARDS are the same kind of legitimate outside consumer: `guards/block_plan_concurrency.py` calls `wl_roster.live_estimate` and `read_only_types` at spawn time, so that it shares the Stop hook's reader types instead of re-deriving them. The planted-orphan control is unaffected, for the reason above.
     for path in sorted(DEADCODE_GUARDS.glob("block_*.py")):
+        with contextlib.suppress(OSError):
+            extra.append(path.read_text(encoding="utf-8"))
+    for path in sorted(DEADCODE_HOOK_MEMBERS.glob("*/*.py")):
+        if path.parent == wlfix.STOP_DIR or path.name.startswith("test"):
+            continue
         with contextlib.suppress(OSError):
             extra.append(path.read_text(encoding="utf-8"))
     for path in DEADCODE_CONSUMERS:

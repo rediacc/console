@@ -199,7 +199,8 @@ def test_the_update_note_carries_verified_sha_and_unverified_token(store, monkey
     note = seen[0][1]
     assert "sha:%s" % store.sha[:12] in note, note
     assert "unverified:%s" % FAKE_SHA in note, note
-    assert RF.evidence_shas(note) == [store.sha[:12]]
+    # Only `sha:<hex>` tokens are evidence; an `unverified:` token never is.
+    assert re.findall(r"(?<![A-Za-z])sha:([0-9a-f]{7,40})", note) == [store.sha[:12]]
 
 
 def test_bullets_are_deduplicated_by_hash_across_folds(store):

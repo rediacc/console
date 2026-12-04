@@ -1010,10 +1010,6 @@ def review_fixes(root, finding_ids):
     return out
 
 
-BATCH_LEASES = 4
-BATCH_WAIT_SECONDS = 20 * 60
-
-
 def finished_at(root, lease_id, record=None):
     """Epoch seconds the lease's agent reached its final stop (`mark_finished`), else the record's `created_at`, else 0 when neither reads."""
     dirs = C._git_dirs(pathlib.Path(root))
@@ -1028,34 +1024,6 @@ def finished_at(root, lease_id, record=None):
         return calendar.timegm(time.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ"))
     except ValueError:
         return 0
-
-
-def batch_due(leases, now, live_writers):
-    """(due, reason) for the big-batch landing trigger (operator ruling 2026-12-04): fires with BATCH_LEASES finished leases waiting, or the oldest waited BATCH_WAIT_SECONDS, or no writer of the session live. `leases` is a list of rows carrying `finished_at` (epoch seconds, 0 or absent = unknown, never old), `now` epoch seconds, `live_writers` the count of this session's live writers (or a list of them)."""
-    count = len(leases)
-    if not count:
-        return False, "no finished lease waits"
-    if count >= BATCH_LEASES:
-        return True, "%d finished leases wait (trigger at %d)" % (count, BATCH_LEASES)
-    stamps = [
-        float(r.get("finished_at") or 0) for r in leases if float(r.get("finished_at") or 0) > 0
-    ]
-    oldest = (now - min(stamps)) if stamps else 0
-    if oldest >= BATCH_WAIT_SECONDS:
-        return True, "the oldest of %d waited %d min (trigger at %d)" % (
-            count,
-            oldest // 60,
-            BATCH_WAIT_SECONDS // 60,
-        )
-    live = live_writers if isinstance(live_writers, int) else len(live_writers or ())
-    if live <= 0:
-        return True, "no writer of the session is live, %d finished lease(s) wait" % count
-    return False, "%d of %d leases, oldest waited %d min, %d writer(s) live" % (
-        count,
-        BATCH_LEASES,
-        oldest // 60,
-        live,
-    )
 
 
 def unlanded_lines(got, me):
