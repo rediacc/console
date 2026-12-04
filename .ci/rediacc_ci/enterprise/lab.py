@@ -2587,7 +2587,7 @@ def reset_release(
 #
 # The `enterprise proof cost` readers (agent/plans/PLAN-enterprise-isolation.md, box V8). SEAMS binds them by name.
 #
-# `deploy_records(bench)` reads every company deploy record from the region control databases: the `audit` rows of action `deploy-record` that `deploy_record after --sink control` writes, each carrying the whole record. A row becomes `{company, version, duration_s}`, the duration being the record's `recorded_at` less its `taken_at` (the `before` stamp the record keeps); a record missing either stamp has no duration, which the proof names as broken rather than guessing one.
+# `deploy_records(bench)` reads every live company's deploy record from the region control databases: the `audit` rows of action `deploy-record` that `deploy_record after --sink control` writes, each carrying the whole record. A row becomes `{company, version, duration_s}`, the duration being the record's `recorded_at` less its `taken_at` (the `before` stamp the record keeps); a record missing either stamp has no duration, which the proof names as broken rather than guessing one.
 #
 # `usage_rows(bench)` reads the Workers dataset `cf_usage_report` reads (`workersInvocationsAdaptive` over the billing month, through `cf_usage_report.graphql`) and keeps each company Worker (`account-<name>`, `proxy-<name>`) as `{company, worker, requests, cpu_ms}`, the company given by its opaque id. A shared Worker has no row.
 #
@@ -2620,7 +2620,11 @@ def _at(text: object) -> datetime.datetime | None:
         return None
 
 
-def deploy_records(*, bench: bool, query: Query = d1_query) -> list[dict[str, object]]:
+def deploy_records(
+    *, bench: bool, query: Query = d1_query, companies: Companies = all_companies
+) -> list[dict[str, object]]:
+    # A removed company's Workers are gone, so its records can no longer meet a usage row; only live companies are measured.
+    live = {str(r["id"]) for r in live_companies(bench, companies=companies)}
     out: list[dict[str, object]] = []
     for _region, database in sorted(registry.databases(bench).items()):
         for row in query(database, RECORDS_SQL, [RECORD_ACTION]):
@@ -2628,6 +2632,8 @@ def deploy_records(*, bench: bool, query: Query = d1_query) -> list[dict[str, ob
                 record = json.loads(row.get("detail") or "{}")
             except ValueError:
                 record = {}
+            if str(row.get("company_id") or "") not in live:
+                continue
             start, end = _at(record.get("taken_at")), _at(record.get("recorded_at"))
             duration = (end - start).total_seconds() if start and end else None
             out.append(

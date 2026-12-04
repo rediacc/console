@@ -3210,11 +3210,27 @@ def test_deploy_records_take_the_duration_from_the_two_stamps():
         assert params == ["deploy-record"]
         return rows[database]
 
-    got = lab.deploy_records(bench=True, query=query)
+    both = [
+        {"id": "c00000001", "name": "proof-a", "state": "active"},
+        {"id": "c00000002", "name": "proof-b", "state": "active"},
+    ]
+    got = lab.deploy_records(bench=True, query=query, companies=lambda _b: both)
     assert got == [
         {"company": "c00000001", "version": "0.9.1", "duration_s": 270.0},
         {"company": "c00000002", "version": "0.9.1", "duration_s": None},
     ]
+
+
+def test_deploy_records_of_a_removed_company_are_not_measured():
+    """Control: the record of a removed company has no Worker left to show usage, so it is dropped."""
+    row = {
+        "company_id": "c00000009",
+        "detail": record_cost("2026-11-10T10:00:00Z", "2026-11-10T10:01:00Z"),
+    }
+    got = lab.deploy_records(
+        bench=True, query=lambda _d, _s, _p: [row], companies=lambda _b: ROWS_COST
+    )
+    assert got == []
 
 
 def test_a_record_without_a_start_breaks_the_cost_claim():
