@@ -3513,15 +3513,12 @@ def _survey_live_ids(worklist, me) -> set[str]:
 
 
 def _survey_plans(root, words):
-    """The Promoted plan rels whose file name holds one of `words` (case-insensitive), or None for every Promoted plan when no word is given."""
+    """The Promoted plan rels whose file name holds one of `words` (case-insensitive), or None for every Promoted plan when no word is given. A QUEUE.md that cannot be read raises OSError: an empty list would compile a round over no plan and record it, which clears `writers-now-due` for the window (review dd8ff8db.2); the verb's compile guard turns the error into exit 1 with no round."""
     if not words:
         return None
     import wl_planqueue as PQ
 
-    try:
-        text = (pathlib.Path(root) / PQ.QUEUE_REL).read_text(encoding="utf-8")
-    except OSError:
-        return []
+    text = (pathlib.Path(root) / PQ.QUEUE_REL).read_text(encoding="utf-8")
     low = [w.lower() for w in words]
     return [
         rel for rel in PQ.entries(text)[0] if any(w in rel.rsplit("/", 1)[-1].lower() for w in low)
@@ -3611,7 +3608,7 @@ def _survey_armed_drafts(sv, model, armed_dir) -> int:
 def _writers_now_survey_cli(argv):
     """`--writers-now-survey <me> <survey-path> [--dry-run] [<plan word> ...]`: compile the round's survey (`wl_survey.compile_survey`, operator ruling ASKED:2026-12-04T05:47Z) and record the round. It subsumes `--writers-now-start`: the seeds and ready files are written beside the survey and one row is appended to agent/ledgers/writers-now-rounds.jsonl, carrying the compiler's `compiled`, `skip`, `state_sig` and `same_as` (`wl_writersnow.round_fields`). A round whose compiled state equals the previous counting round's, with nothing free to staff and no unjudged UNSURE row, is recorded as a skip round: no agent reads anything.
 
-    The UNSURE rows (box block, candidate classes, failing check) go to `<survey stem>-unsure.jsonl` and are printed for the judge; `--survey-judge` appends the answers, and a second run onto the SAME survey path is the round's final write, reading the seeds of the same window. `--dry-run` writes the survey and the UNSURE file and records nothing. Never commits."""
+    The UNSURE rows (box block, candidate classes, failing check) go to `<survey stem>-unsure.jsonl` and are printed for the judge; `--survey-judge` appends the answers, and a second run onto the SAME survey path is the round's final write, reading the seeds of the same window. `--dry-run` writes the survey and the UNSURE file, no armed brief draft, and records nothing. Never commits."""
     args = list(argv[1:])
     dry = "--dry-run" in args
     args = [a for a in args if a != "--dry-run"]
@@ -3675,7 +3672,8 @@ def _writers_now_survey_cli(argv):
     path = pathlib.Path(survey)
     armed_dir = path.with_name(path.stem + "-armed")
     path.parent.mkdir(parents=True, exist_ok=True)
-    drafts = _survey_armed_drafts(SV, model, armed_dir)
+    # The armed brief drafts belong to a recorded round: a dry run writes the survey and the UNSURE file and nothing else (review dd8ff8db.1).
+    drafts = 0
     path.write_text(SV.render(model, armed_dir=str(armed_dir)), encoding="utf-8")
     unsure = _survey_unsure_rows(SV, model, rejudge=capped)
     unsure_path = _survey_unsure_path(survey)
@@ -3696,14 +3694,12 @@ def _writers_now_survey_cli(argv):
                 lambda since_: WN.gather_reports(start, me, since_),
                 verdict=lambda: ready,
                 compiled=fields,
+                # A rerun's own window starts at the first run of this round; the seeds file and the row's seed_count take the seeds the survey was compiled from (review dd8ff8db.3).
+                seeds_since=(seeds, since) if rerun else None,
             )
         except WN.CopiedSurveyError as exc:
             _die2(str(exc))
-        if rerun:
-            # `start_round` wrote the seeds since the first run of this round; the file is rewritten with the seeds the survey was compiled from.
-            pathlib.Path(row["seeds"]).write_text(
-                WN.render_seeds(seeds, row["round"], me, since), encoding="utf-8"
-            )
+        drafts = _survey_armed_drafts(SV, model, armed_dir)
         if fields["skip"]:
             print(
                 M.CLI_WRITERS_NOW_SURVEY_SKIP

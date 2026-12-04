@@ -240,6 +240,14 @@ def skip_run(rows) -> int:
     return n
 
 
+def _queue_sig_now(root) -> str | None:
+    """The queue signature as it stands, for a compiled row's skip judgment: `current_queue_sig(root, None)`, the two-argument call `start_round` makes (None reads the review records), and None when the read raises, as `start_round` treats it: an unknown signature counts as moved."""
+    try:
+        return current_queue_sig(root, None)
+    except Exception:
+        return None
+
+
 def _judge_compiled(root, row, before) -> str:
     """`judge_round` for a compiled row: the survey file must embed the row's state_sig (a missing file embeds none, and no grace applies, since no agent is producing it); a skip row must also sit within SKIP_CAP consecutive skips and on an unmoved queue signature (unknown on either side counts as moved)."""
     want = row.get("state_sig")
@@ -254,7 +262,7 @@ def _judge_compiled(root, row, before) -> str:
     if skip_run(before) >= SKIP_CAP:
         return WHY_SKIP_CAP
     then = row.get("open_sig")
-    if not then or current_queue_sig(root) != then:
+    if not then or _queue_sig_now(root) != then:
         return WHY_SKIP_MOVED
     return ""
 
@@ -276,7 +284,7 @@ def round_fields(root, session, state_sig, now, quiet=True, rows=None) -> dict:
     if judge_round(root, prev, mine[-2] if len(mine) > 1 else None, now, before=mine[:-1]):
         return fields
     then = prev.get("open_sig")
-    if not then or current_queue_sig(root) != then:
+    if not then or _queue_sig_now(root) != then:
         return fields
     fields["skip"] = True
     fields["same_as"] = (prev.get("same_as") if is_skip(prev) else None) or prev.get("round")
@@ -1937,6 +1945,16 @@ def gather_reviews(root):
     return records
 
 
+def _embeds(root, survey, compiled) -> bool:
+    """True when the survey file embeds the state_sig a compiled round records (`compiled["state_sig"]`); False for a missing or unreadable file, a row with no state_sig, or another one."""
+    want = (compiled or {}).get("state_sig")
+    try:
+        text = survey_file(root, survey).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return bool(want) and embedded_state_sig(text) == str(want)
+
+
 def start_round(
     root,
     session,
@@ -1948,9 +1966,10 @@ def start_round(
     verdict=None,
     sig_now=None,
     compiled=None,
+    seeds_since=None,
 ) -> tuple[dict, str]:
     """WN1 + WN3: build the seeds since this session's previous round, write the seeds file beside the survey, write the mechanical ready verdict beside it (`<survey stem>-ready.md`, from `verdict()` or `promoted_ready(root, items)`, both returning the (ready, held) pair, unlike `capacity`'s `ready`, which returns the ready list alone: review 7d8f46bb.3), append the round row.
-    `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb). The row records `open_sig`, the queue signature `capacity` compares (R20261202.2; `sig_now()` or `current_queue_sig(root, review_records)`, None when the queue cannot be read). A verdict read that raises still records the round: the ready file names the error and the row carries `ready_error` (review 7d8f46bb.1), the same tolerance `capacity` gives it. `compiled` is the compiler's `round_fields` dict (`compiled`, `skip`, `state_sig`, `same_as`), recorded on the row; a compiled round's survey may hold the previous round's bytes, so the copy refusal applies only without it. Returns (row, seeds text)."""
+    `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb). `seeds_since`, a (seeds, since) pair, replaces that read: the survey verb passes the seeds its survey was compiled from, so the seeds file and the row's `seed_count` are the survey's own on a rerun onto the same path, whose window starts before the first run (review dd8ff8db.3). The row records `open_sig`, the queue signature `capacity` compares (R20261202.2; `sig_now()` or `current_queue_sig(root, review_records)`, None when the queue cannot be read). A verdict read that raises still records the round: the ready file names the error and the row carries `ready_error` (review 7d8f46bb.1), the same tolerance `capacity` gives it. `compiled` is the compiler's `round_fields` dict (`compiled`, `skip`, `state_sig`, `same_as`), recorded on the row; a compiled round's survey may hold the previous round's bytes, so the copy refusal applies only without it. Returns (row, seeds text)."""
     compiled = dict(compiled or {})
     is_compiled_round = compiled.get("compiled") is True
     rows = read_rounds(root)
@@ -1962,13 +1981,17 @@ def start_round(
     if prev_digest:
         known.add(prev_digest)
     here = survey_digest(survey_file(root, survey))
-    if here and here in known and not is_compiled_round:
+    # A compiled round may hold an earlier round's bytes (a skip round, the judged round after SKIP_CAP skips, a rerun onto the same path), but only as the compiler's own output: the survey must embed the state_sig the round records. `compiled: true` alone, over a file that embeds another state_sig or none, is a copy like any other (review c072dbab.1).
+    if here and here in known and not (is_compiled_round and _embeds(root, survey, compiled)):
         raise CopiedSurveyError(
             COPIED_SURVEY_REFUSED
             % {"survey": survey, "prev": prev["survey"] if prev else "?", "digest": here[:12]}
         )
-    since = window_start(rows, session, now)
-    seeds = collect_seeds(items, review_records, reports_since(since), session, since)
+    if seeds_since is None:
+        since = window_start(rows, session, now)
+        seeds = collect_seeds(items, review_records, reports_since(since), session, since)
+    else:
+        seeds, since = seeds_since
     path = seeds_path_for(survey)
     round_id = new_round_id()
     text = render_seeds(seeds, round_id, session, since)

@@ -1173,7 +1173,7 @@ def judge_last(tmp_path, rows):
 
 
 def test_a_compiled_skip_row_counts(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: QUEUE)
     rows = compiled_rounds(tmp_path, 1)
     assert WN.survey_digest(rows[0]["survey"]) == WN.survey_digest(rows[1]["survey"])
     assert judge_last(tmp_path, rows) == ""
@@ -1182,28 +1182,28 @@ def test_a_compiled_skip_row_counts(tmp_path, monkeypatch) -> None:
 
 def test_a_skip_row_whose_queue_signature_moved_does_not_count(tmp_path, monkeypatch) -> None:
     rows = compiled_rounds(tmp_path, 1, step=WINDOW_STEP_SEC)
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: SIG_B)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: SIG_B)
     assert judge_last(tmp_path, rows) == WN.WHY_SKIP_MOVED
     # An unreadable queue is unknown, and unknown counts as moved.
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: None)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: None)
     assert judge_last(tmp_path, rows) == WN.WHY_SKIP_MOVED
     fires, facts = WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path)
     assert fires
     assert WN.WHY_SKIP_MOVED in WN.due_fields(facts, ME8)["last"]
     # Control: the recorded signature again.
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: QUEUE)
     assert judge_last(tmp_path, rows) == ""
     assert WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path)[0] is False
 
 
 def test_a_skip_row_with_no_recorded_queue_signature_does_not_count(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: None)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: None)
     rows = compiled_rounds(tmp_path, 1, open_sig=None)
     assert judge_last(tmp_path, rows) == WN.WHY_SKIP_MOVED
 
 
 def test_a_skip_row_whose_survey_lacks_its_state_sig_does_not_count(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: QUEUE)
     # The survey embeds another state_sig.
     rows = compiled_rounds(tmp_path / "other", 1, text=compiled_text(SIG_B))
     assert judge_last(tmp_path / "other", rows) == WN.WHY_STATE_SIG
@@ -1234,7 +1234,7 @@ def test_the_embedded_state_sig_is_read_whole() -> None:
 
 
 def test_a_copied_survey_of_a_non_compiled_round_is_still_a_copy(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: QUEUE)
     # The same world as the counting skip row, with `compiled` absent: the `skip` flag alone buys nothing.
     rows = compiled_rounds(tmp_path / "flag", 1, compiled=False)
     assert judge_last(tmp_path / "flag", rows) == WN.WHY_COPIED_SAME
@@ -1280,7 +1280,7 @@ def test_start_round_still_refuses_copied_bytes_for_a_non_compiled_round(tmp_pat
 
 
 def test_the_skip_cap_fires_after_nine_consecutive_skip_rows(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: QUEUE)
     assert WN.SKIP_CAP == 9
     # Nine skip rows: the ninth still counts.
     rows = compiled_rounds(tmp_path / "nine", WN.SKIP_CAP, step=WINDOW_STEP_SEC)
@@ -1304,7 +1304,7 @@ def test_the_skip_cap_fires_after_nine_consecutive_skip_rows(tmp_path, monkeypat
 def test_round_fields_skip_only_an_unchanged_quiet_state_under_the_cap(
     tmp_path, monkeypatch
 ) -> None:
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: QUEUE)
     # No earlier round: a first compiled round is never a skip.
     assert WN.round_fields(tmp_path / "empty", ME8, SIG_A, NOW) == {
         "compiled": True,
@@ -1325,9 +1325,9 @@ def test_round_fields_skip_only_an_unchanged_quiet_state_under_the_cap(
     assert WN.round_fields(root, ME8, SIG_B, NOW)["skip"] is False
     assert WN.round_fields(root, ME8, SIG_A, NOW, quiet=False)["skip"] is False
     assert WN.round_fields(root, "bbbb2222", SIG_A, NOW)["skip"] is False
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: SIG_B)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: SIG_B)
     assert WN.round_fields(root, ME8, SIG_A, NOW)["skip"] is False
-    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: QUEUE)
     # The cap: after nine consecutive skip rows the next round is judged, and the one after may skip again.
     capped = tmp_path / "capped"
     compiled_rounds(capped, WN.SKIP_CAP)
@@ -1983,3 +1983,181 @@ def test_a_collected_lease_older_than_a_known_one_reads_as_landed(hold_repo, mon
         handover.UNREADABLE.pop("aaaa1111-330", None)
     assert verdict is None
     assert "OSError: unreadable" in why
+
+# ---- review findings on c072dbab and dd8ff8db -----------------------------------------------------
+
+CLI = wlfix.import_wl("wl_cli")
+
+
+def test_the_compiled_flag_alone_does_not_buy_the_copy_bypass(tmp_path) -> None:
+    """c072dbab.1: a compiled round may hold an earlier round's bytes only as the compiler's own output, the survey embedding the state_sig the round records. `compiled: true` over a file that embeds another state_sig, or none, is refused like any copy."""
+    items, reviews, reports = fixture_world()
+
+    def start(name, text, **kw):
+        path = write_survey(tmp_path / "wn" / name, text, NOW)
+        return WN.start_round(
+            tmp_path,
+            ME8,
+            str(path),
+            NOW,
+            items,
+            reviews,
+            lambda _s: reports,
+            sig_now=lambda: QUEUE,
+            **kw,
+        )
+
+    fields = {"compiled": True, "skip": False, "state_sig": SIG_A, "same_as": None}
+    start("a.md", SURVEY_TEXT, compiled=fields)
+    # The same bytes, which embed no state_sig, passed as a compiled round.
+    with pytest.raises(WN.CopiedSurveyError):
+        start("b.md", SURVEY_TEXT, compiled=fields)
+    # Bytes that embed another state_sig than the round records.
+    start("c.md", compiled_text(SIG_B), compiled={**fields, "state_sig": SIG_B})
+    with pytest.raises(WN.CopiedSurveyError):
+        start("d.md", compiled_text(SIG_B), compiled=fields)
+    assert len(WN.read_rounds(tmp_path)) == 2
+    # CONTROL: the compiler's own output for the recorded state is taken, skip or not (the judged round after the skip cap holds the same bytes).
+    start("e.md", compiled_text(SIG_B), compiled={**fields, "state_sig": SIG_B})
+    start("f.md", compiled_text(SIG_B), compiled={**fields, "state_sig": SIG_B, "skip": True})
+    assert len(WN.read_rounds(tmp_path)) == 4
+
+
+def test_the_skip_judgment_calls_the_queue_reader_with_both_arguments(
+    tmp_path, monkeypatch
+) -> None:
+    """c072dbab.2: `due` and `round_fields` call `current_queue_sig(root, records)` as `start_round` does, so a stub (or a reader) that requires the second argument works in every caller."""
+    seen = []
+
+    def reader(root, records):
+        seen.append((root, records))
+        return QUEUE
+
+    monkeypatch.setattr(WN, "current_queue_sig", reader)
+    rows = compiled_rounds(tmp_path, 1)
+    assert WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path)[0] is False
+    assert WN.round_fields(tmp_path, ME8, SIG_A, NOW, rows=rows)["skip"] is True
+    assert seen
+    assert set(seen) == {(tmp_path, None)}
+
+
+def test_a_queue_read_that_raises_is_unknown_and_counts_as_moved(tmp_path, monkeypatch) -> None:
+    """c072dbab.3: an exception from the queue read does not leave `due` or `round_fields`; the signature is unknown, so the skip row does not count and the next round is not a skip."""
+
+    def boom(_root, _records):
+        raise RuntimeError("the queue is unreadable")
+
+    monkeypatch.setattr(WN, "current_queue_sig", boom)
+    rows = compiled_rounds(tmp_path, 1, step=WINDOW_STEP_SEC)
+    assert judge_last(tmp_path, rows) == WN.WHY_SKIP_MOVED
+    fires, facts = WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path)
+    assert fires
+    assert WN.WHY_SKIP_MOVED in WN.due_fields(facts, ME8)["last"]
+    normal = compiled_rounds(tmp_path / "normal", 0)
+    assert WN.round_fields(tmp_path / "normal", ME8, SIG_A, NOW, rows=normal)["skip"] is False
+    # CONTROL: the same rows with a reader that answers the recorded signature.
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root, _records: QUEUE)
+    assert judge_last(tmp_path, rows) == ""
+    assert WN.round_fields(tmp_path / "normal", ME8, SIG_A, NOW, rows=normal)["skip"] is True
+
+
+FX_LIVE = "- [ ] L2 [hostinger] run the timer once on the machine\n"
+FX_HELD = "- [ ] W9 [writer] the summary in `docs/fx/w9.py`. Depends on: L2\n"
+
+
+def test_a_dry_run_writes_no_armed_brief_draft(wl) -> None:
+    """dd8ff8db.1: `--dry-run` writes the survey and the UNSURE file and nothing else; the armed brief drafts of the held clusters are the recorded round's."""
+    fx_plan(wl, FX_OPERATOR, FX_LIVE, FX_HELD)
+    got, a = survey_cli(wl, "a.md", "--dry-run")
+    assert got.rc == 0, got.err
+    assert a.is_file()
+    assert not a.with_name("a-armed").exists()
+    assert not (wl.proj / WN.LEDGER_REL).exists()
+    # CONTROL: the same state recorded writes the drafts, so the fixture does hold a held cluster.
+    got, b = survey_cli(wl, "b.md")
+    assert got.rc == 0, got.err
+    assert list(b.with_name("b-armed").glob("*.md")), got.out
+
+
+def test_plan_words_over_an_unreadable_queue_fail_the_round(wl) -> None:
+    """dd8ff8db.2: with plan words given, a QUEUE.md that cannot be read is an error, not an empty plan list: nothing compiles, no round is recorded, and the cadence check is not cleared."""
+    fx_plan(wl, FX_OPERATOR)
+    assert CLI._survey_plans(wl.proj, ()) is None
+    assert CLI._survey_plans(wl.proj, ["fx"]) == ["agent/plans/PLAN-fx.md"]
+    queue = wl.proj / "agent" / "plans" / "QUEUE.md"
+    text = queue.read_text(encoding="utf-8")
+    queue.unlink()
+    queue.mkdir()
+    try:
+        with pytest.raises(IsADirectoryError):
+            CLI._survey_plans(wl.proj, ["fx"])
+        got, _a = survey_cli(wl, "a.md", "fx")
+        assert got.rc != 0, got.out
+        assert not (wl.proj / WN.LEDGER_REL).exists()
+    finally:
+        queue.rmdir()
+        queue.write_text(text, encoding="utf-8")
+    # CONTROL: the readable queue compiles the named plan and records the round.
+    got, _b = survey_cli(wl, "b.md", "fx")
+    assert got.rc == 0, got.err
+    assert len(ledger_rows(wl)) == 1
+
+
+def test_start_round_takes_the_seeds_its_survey_was_compiled_from(tmp_path) -> None:
+    """dd8ff8db.3: on a rerun onto the same survey path the verb hands `start_round` the seeds of the wider window, so the row's `seed_count` and the seeds file are the survey's own; without them the row kept the count of its narrower window."""
+    items, reviews, reports = fixture_world()
+    path = write_survey(tmp_path / "wn" / "a.md", compiled_text(), NOW)
+    fields = {"compiled": True, "skip": False, "state_sig": SIG_A, "same_as": None}
+    wide = WN.collect_seeds(items, reviews, reports, ME8, SINCE)
+    assert len(wide) == 3
+    row, text = WN.start_round(
+        tmp_path,
+        ME8,
+        str(path),
+        NOW,
+        items,
+        reviews,
+        lambda _s: [],
+        sig_now=lambda: QUEUE,
+        compiled=fields,
+        seeds_since=(wide, SINCE),
+    )
+    assert row["seed_count"] == 3
+    assert WN.read_rounds(tmp_path)[-1]["seed_count"] == 3
+    assert pathlib.Path(row["seeds"]).read_text(encoding="utf-8") == text
+    assert text == WN.render_seeds(wide, row["round"], ME8, SINCE)
+    # CONTROL: without the pair the round reads its own window, here one with no report.
+    other = write_survey(tmp_path / "wn" / "b.md", compiled_text(SIG_B), NOW)
+    row, _text = WN.start_round(
+        tmp_path,
+        ME8,
+        str(other),
+        NOW,
+        items,
+        reviews,
+        lambda _s: [],
+        sig_now=lambda: QUEUE,
+        compiled={**fields, "state_sig": SIG_B},
+    )
+    assert row["seed_count"] < 3
+
+
+def test_a_rerun_onto_the_same_path_records_the_seed_count_of_its_seeds_file(wl) -> None:
+    """dd8ff8db.3 through the verb: the second run's row counts the seeds its seeds file lists."""
+    fx_plan(wl, FX_OPERATOR)
+    blocker = wl.cli("--add", wlfix.ME, "--id-only", "(%s) the blocker" % wlfix.ME).out.strip()
+    assert (
+        wl.cli("--add", wlfix.ME, "(%s) rerun the drill BLOCKED_BY:#%s" % (wlfix.ME, blocker)).rc
+        == 0
+    )
+    assert (
+        wl.cli("--tick", wlfix.ME, blocker, "the blocker closed, exit 0 nocommit:research").rc == 0
+    )
+    first, _a = survey_cli(wl, "a.md")
+    assert first.rc == 0, first.err
+    again, _a = survey_cli(wl, "a.md")
+    assert again.rc == 0, again.err
+    one, two = ledger_rows(wl)
+    assert one["seed_count"] >= 1, "SETUP: the fixture produced no seed: %s" % first.out
+    listed = pathlib.Path(two["seeds"]).read_text(encoding="utf-8").count("\n- [S")
+    assert two["seed_count"] == listed == one["seed_count"]
