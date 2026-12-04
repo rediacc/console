@@ -7211,7 +7211,7 @@ def _stop_landing_stack(ns):
     state_doc = ns["state_doc"]
     vadd = ns["vadd"]
     worklist = ns["worklist"]
-    # ---- THE LANDING STACK (agent/plans/PLAN-two-track-merge-dev.md LT19, wl_stack): read from the session's own tree, never the mapped root, since the landing tree's root is the main checkout. A landing branch already merged while the record still names it blocks from effort low and advises at quiet (`landing-stack` in effort.json; off the FLOOR since 2026-11-22) once its release is green (`landing_released`, agent/plans/PLAN-simple-two-tree-loop.md D3): promotion runs before anything else is built on it. Until then the merged branch rides the advisory queue, since the development tree never waits on landing. A landing branch ahead of the development branch is advisory (`landing-behind`). No record, or the landing tree itself, reads nothing; the readers never raise.
+    # ---- THE LANDING STACK (agent/plans/PLAN-two-track-merge-dev.md LT19, wl_stack): read from the session's own tree, never the mapped root, since the landing tree's root is the main checkout. A landing branch already merged while the record still names it blocks from effort smart and advises at quiet (`landing-stack` in effort.json; off the FLOOR since 2026-11-22) once its release is green (`landing_released`, agent/plans/PLAN-simple-two-tree-loop.md D3): promotion runs before anything else is built on it. Until then the merged branch rides the advisory queue, since the development tree never waits on landing. A landing branch ahead of the development branch is advisory (`landing-behind`). No record, or the landing tree itself, reads nothing; the readers never raise.
     _ls_value = int(getattr(_loop, "landing_released", 0) or 0)
     _ls_released = _ls_value > 0
     if _ls_value == wl_prscope.UNREADABLE_RELEASE:
@@ -8029,7 +8029,7 @@ def _stop_ci_waiting(ns):
         _gc = wl_gatecontract.text(root)
         if _gc:
             vadd("gate-contract", False, _gc)
-    # THE DEPLOY-INVENTORY REPORT (agent/plans/PLAN-cloud-inventory.md DI7, DI8): the missing matrix cells of the deploy inventory, from the gate's static half and its cached company half, never the network. A cell the baseline does not hold is a violation (`deploy-inventory`: block at high, advise at low); a report of held cells only rides the advisory queue and never blocks. See wl_deployinv.text.
+    # THE DEPLOY-INVENTORY REPORT (agent/plans/PLAN-cloud-inventory.md DI7, DI8): the missing matrix cells of the deploy inventory, from the gate's static half and its cached company half, never the network. A cell the baseline does not hold is a violation (`deploy-inventory`: block at high, advise at smart); a report of held cells only rides the advisory queue and never blocks. See wl_deployinv.text.
     with contextlib.suppress(
         Exception
     ):  # a missing module or unreadable cache must never wedge a stop

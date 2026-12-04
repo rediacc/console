@@ -2,7 +2,7 @@
 
 check:ci-gate-contract (C1) holds every gate to inputs, a reuse kind and a budget, against the shrink-only `.ci/policy/gate-contract-baseline.json`; block_gate_contract_edit (C2) refuses a new gate without its contract at edit time. This duty is the third point: a baseline that GREW since the merge base (an id in `wholeTree` or `overBudget` the base did not hold, which only a hand edit can produce, since `--write-baseline` refuses to add) becomes owed work naming each gate and the C1 fix line, so a session that slipped one past the other two cannot stop without facing it.
 
-`verdict` reads the `gate-contract` row of .claude/config/effort.json through wl_effort (with no `table` argument, the table wl_effort.load reads), so the level decides whether the text holds the stop or rides the advisory queue. The row C3 asks for blocks at smart and advises at low, the shape `phantom-gate` uses; a table that does not carry the row blocks at every level, wl_effort's fail-closed rule for an unknown key.
+`verdict` reads the `gate-contract` row of .claude/config/effort.json through wl_effort (with no `table` argument, the table wl_effort.load reads), so the level decides whether the text holds the stop or rides the advisory queue. The row C3 asks for blocks at smart and is off at quiet, the shape `phantom-gate` uses; a table that does not carry the row blocks at every level, wl_effort's fail-closed rule for an unknown key.
 
 It reads two blobs through git (the baseline at the merge base and at HEAD's working copy) and nothing else. A missing merge base, a base that predates the baseline file, an unreadable file, or a checkout where `rediacc_ci.policy_paths` cannot be imported is silence: "not measured" never becomes a refusal to stop.
 """

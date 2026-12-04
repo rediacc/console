@@ -330,7 +330,7 @@ def test_the_effort_row_blocks_at_high_and_advises_at_smart() -> None:
     assert table["checks"]["writers-now-due"] == {"block": "high", "advise": "smart"}
     assert E.verdict("writers-now-due", "high") == E.BLOCK
     assert E.verdict("writers-now-due", "smart") == E.ADVISE
-    assert E.verdict("writers-now-due", "low") == E.OFF
+    assert E.verdict("writers-now-due", "quiet") == E.OFF
 
 
 def plant_promoted(wl, boxes="- [ ] B1 [writer] one open box\n"):

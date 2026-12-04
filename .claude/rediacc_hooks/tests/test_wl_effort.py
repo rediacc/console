@@ -17,7 +17,7 @@ from rediacc_hooks.tests import wlfix
 
 E = wlfix.import_wl("wl_effort")
 FLOOR = wlfix.import_wl("wl_floor")
-LEVELS = ("quiet", "low", "smart", "high")
+LEVELS = ("quiet", "smart", "high")
 
 
 @pytest.fixture
@@ -49,14 +49,14 @@ def untuned_table():
     return table
 
 
-# (family, key, verdict at quiet, low, smart, high)
+# (family, key, verdict at quiet, smart, high)
 FAMILIES = [
-    ("floor", "ci-red", ("block",) * 4),
-    ("mission", "open-items", ("off", "block", "block", "block")),
-    ("owed", "bg-report", ("off", "advise", "block", "block")),
-    ("integrity", "completion", ("off", "advise", "block", "block")),
-    ("advise-at-smart", "no-remaining", ("off", "off", "advise", "block")),
-    ("hygiene", "plan-drift", ("off", "off", "advise", "block")),
+    ("floor", "ci-red", ("block",) * 3),
+    ("mission", "open-items", ("off", "block", "block")),
+    ("owed", "bg-report", ("off", "block", "block")),
+    ("integrity", "completion", ("off", "block", "block")),
+    ("advise-at-smart", "no-remaining", ("off", "advise", "block")),
+    ("hygiene", "plan-drift", ("off", "advise", "block")),
 ]
 
 
@@ -66,7 +66,7 @@ def test_one_key_per_family_through_every_level(family, key, want):
     table = untuned_table()
     assert tuple(E.verdict(key, level, table) for level in LEVELS) == want
     # A `:<subject>` suffix is the same check class.
-    assert E.verdict(key + ":x", "smart", table) == want[2]
+    assert E.verdict(key + ":x", "smart", table) == want[1]
 
 
 def test_the_floor_blocks_at_quiet_whatever_the_table_says():
@@ -85,8 +85,8 @@ def test_an_unreadable_table_or_an_unlisted_key_blocks():
 
 
 def test_advisory_keys_follow_their_advise_level():
-    assert [E.advises("agent-hint", lv) for lv in LEVELS] == [False, False, True, True]
-    assert [E.advises("ci-report:pr-review", lv) for lv in LEVELS] == [False, True, True, True]
+    assert [E.advises("agent-hint", lv) for lv in LEVELS] == [False, True, True]
+    assert [E.advises("ci-report:pr-review", lv) for lv in LEVELS] == [False, True, True]
     assert E.advises("unread-reports", "quiet") is True  # a FLOOR key advises at every level too
     assert E.advises("agent-hint", None) is True  # no stop in progress: everything passes
 
@@ -98,7 +98,7 @@ def test_advisory_keys_follow_their_advise_level():
 REPORT_KEYS = ("no-remaining", "agent-state")
 
 
-def test_e3_one_world_through_all_four_levels(world):
+def test_e3_one_world_through_every_level(world):
     """An open item and a message with no `## Remaining`: `open-items` (mission), `no-remaining` and `agent-state` fire, and each level blocks on exactly its share as the real table gives it. A fresh world per level, so every level judges the same first stop."""
     seen = {}
     for level in LEVELS:
@@ -141,7 +141,7 @@ def stop_at(world, level):
 
 
 def test_e3_an_advise_level_turns_a_report_check_into_an_advisory(world):
-    """At a level where the real table only advises a report check, the check does not block: it rides the advisory queue in the block's place. At its block level it blocks and is not queued; at low it is neither."""
+    """At a level where the real table only advises a report check, the check does not block: it rides the advisory queue in the block's place. At its block level it blocks and is not queued; at quiet it is neither."""
     advised = [
         (key, level) for key in REPORT_KEYS for level in LEVELS if E.verdict(key, level) == "advise"
     ]
@@ -155,9 +155,9 @@ def test_e3_an_advise_level_turns_a_report_check_into_an_advisory(world):
     blocked, queued = stop_at(world, above)
     assert key in blocked, (key, above, blocked)
     assert key not in queued, (key, above, queued)
-    # CONTROL, at low: neither blocked nor queued.
-    assert E.verdict(key, "low") == "off"
-    blocked, queued = stop_at(world, "low")
+    # CONTROL, at quiet: neither blocked nor queued.
+    assert E.verdict(key, "quiet") == "off"
+    blocked, queued = stop_at(world, "quiet")
     assert key not in blocked | queued
 
 

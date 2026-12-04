@@ -135,12 +135,12 @@ def test_overruled_the_claim_is_refuted_by_a_closed_item(world):
 
 def test_operator_override_lowering_the_effort_level(world):
     world.stop([("no-remaining", False, "no Remaining section")], level="high")
-    world.stop([], level="low")
+    world.stop([], level="quiet")
     rows = world.rows()
     op = [r for r in rows if r.get("kind") == "operator"]
     assert op
     assert (op[0]["signal"], op[0]["strong"]) == ("effort-change", True)
-    assert (op[0]["from"], op[0]["to"]) == ("high", "low")
+    assert (op[0]["from"], op[0]["to"]) == ("high", "quiet")
     out = [r for r in rows if r.get("kind") == "outcome"]
     assert [(r["key"], r["outcome"], r["strong"]) for r in out] == [
         ("no-remaining", "overruled", True)
@@ -159,17 +159,37 @@ def test_operator_override_an_accepted_demotion_answer(world):
     assert any(r.get("signal") == "ask-answer" for r in world.rows())
 
 
+def test_a_stored_previous_level_the_dial_retired_does_not_stop_the_bookkeeping(world):
+    """`low` left the dial on 2026-12-04, and a session's state can still hold it as the level of its last stop. `rank` of a retired level raises, and `observe` suppresses every exception, so the stop's rows were lost and the stored level never moved: the same loss on every later stop with a pending emission. A retired previous level is a migration, not an operator action: no effort-change row, nothing overruled, and the bookkeeping runs."""
+    world.stop([("no-remaining", False, "no Remaining section")], level="high")
+    assert len(world.doc[OUT.STATE_KEY]["pending"]) == 1
+    world.doc[OUT.STATE_KEY]["level"] = "low"
+    assert "low" not in OUT.wl_effort.LEVELS
+    world.stop([("plan-drift", False, "drift")], level="smart")
+    st = world.doc[OUT.STATE_KEY]
+    assert st["level"] == "smart"
+    assert sorted(e["key"] for e in st["pending"]) == ["no-remaining", "plan-drift"]
+    assert [r for r in world.rows() if r.get("kind") == "operator"] == []
+    assert world.outcomes() == []
+    # CONTROL: from here a real lowering is recorded and overrules what the lower level turns off.
+    world.stop([], level="quiet")
+    assert [(r["from"], r["to"]) for r in world.rows() if r.get("kind") == "operator"] == [
+        ("smart", "quiet")
+    ]
+    assert ("plan-drift", "overruled") in world.outcomes()
+
+
 def test_control_raising_the_level_overrules_nothing(world):
-    world.stop([OPEN], fold(item("abcd1234")), level="low")
+    world.stop([OPEN], fold(item("abcd1234")), level="quiet")
     world.stop([], fold(item("abcd1234")), level="high")
     assert world.outcomes() == []
 
 
 def test_a_ci_red_after_an_emission_marks_it_a_miss(world):
-    world.stop([("plan-drift", False, "drift")], level="low")
-    world.stop([("ci-red", True, "CI is red")], level="low")
-    world.stop([], level="low")
-    world.stop([], level="low")
+    world.stop([("plan-drift", False, "drift")], level="quiet")
+    world.stop([("ci-red", True, "CI is red")], level="quiet")
+    world.stop([], level="quiet")
+    world.stop([], level="quiet")
     rows = {r["key"]: r for r in world.rows() if r.get("kind") == "outcome"}
     assert rows["plan-drift"]["verdict"] == "off"
     assert rows["plan-drift"]["miss"] is True
@@ -229,7 +249,7 @@ def wl(tmp_path):
 
 def test_the_stop_hook_writes_rows_to_the_project_ledger(wl):
     assert wl.cli("--add", ME, "(%s) do the thing" % ME).rc == 0
-    # `open-items` blocks from smart since 35afbb54e (tuner e8); at low it only advises, so no block row is written.
+    # `open-items` blocks from smart since 35afbb54e (tuner e8); below smart it is off, so no block row is written.
     wl.settings(effort="smart")
     for _ in range(4):
         wl.say("still going")

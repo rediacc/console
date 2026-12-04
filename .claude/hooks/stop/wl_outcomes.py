@@ -369,7 +369,8 @@ def _observe(
 
     # Operator actions since the last stop: an effort change, and accepted demotion answers.
     prev = st.get("level")
-    if prev and prev != level and level in wl_effort.LEVELS:
+    # A stored level the dial has retired (`low`, 2026-12-04) is a migration, not an operator action, and `rank` of it raises: `observe` would swallow that and lose this stop's rows and every later one's, since the stored level would never move.
+    if prev and prev != level and level in wl_effort.LEVELS and prev in wl_effort.LEVELS:
         rows.append(_operator_row(me8, "effort-change", **{"from": prev, "to": level}))
         for e in st["pending"]:
             if wl_effort.rank(level) < wl_effort.rank(prev) and wl_effort.verdict(

@@ -705,9 +705,9 @@ def _t(name):
 
 
 def test_settings_at_reads_the_working_tree_and_defaults_without_a_file(tmp_path):
-    root = _plan_root(tmp_path, {"a": _xplan()}, ["a"], "```stop-hook\neffort: low\n```\n")
+    root = _plan_root(tmp_path, {"a": _xplan()}, ["a"], "```stop-hook\neffort: quiet\n```\n")
     got, problems = plan_gate.settings_at(root)
-    assert got.effort == "low"
+    assert got.effort == "quiet"
     assert problems == []
     empty, problems = plan_gate.settings_at(str(tmp_path / "nowhere"))
     assert empty.effort == plan_gate._planqueue().Settings().effort
@@ -717,7 +717,9 @@ def test_settings_at_reads_the_working_tree_and_defaults_without_a_file(tmp_path
 def test_settings_at_a_non_utf8_queue_falls_back_to_defaults(tmp_path):
     """A QUEUE.md that is not valid UTF-8 falls back to defaults and is reported as a problem; it once raised UnicodeDecodeError through every caller, and then read as silently absent."""
     (tmp_path / "agent" / "plans").mkdir(parents=True)
-    (tmp_path / "agent" / "plans" / "QUEUE.md").write_bytes(b"## Settings\n\xff\xfe effort: low\n")
+    (tmp_path / "agent" / "plans" / "QUEUE.md").write_bytes(
+        b"## Settings\n\xff\xfe effort: quiet\n"
+    )
     got, problems = plan_gate.settings_at(str(tmp_path))
     assert got.effort == plan_gate._planqueue().Settings().effort
     assert any("unreadable" in p for p in problems), problems
