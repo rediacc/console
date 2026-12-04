@@ -322,9 +322,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: C1.
   Needs: none
     (ticked) 2026-12-04T18:46:38Z by d778be9d: C2 every clause read against the landed diff 2026-12-04: Checklist.tsx state + score from the response, todo rows link to fixLink, done/not-available no link, not-applicable left out, English keys; checklist.test.tsx rc=0; work landed as 6b65bfaccf, read recorded after commit:ae18d0edcd
-- [ ] C3 [writer] Fix-link check: a test that every registry `fixLink` resolves to a route in private/account/web/src/router.tsx. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/checklist-links.test.tsx` rc 0.
+- [x] C3 [writer] Fix-link check: a test that every registry `fixLink` resolves to a route in private/account/web/src/router.tsx. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/checklist-links.test.tsx` rc 0.
   Depends on: C2.
   Needs: none
+    (ticked) 2026-12-04T19:39:57Z by d778be9d: C3 met: every registry and service fixLink resolves to an /account route of router.tsx, checklist-links.test.tsx 4 passed rc=0, planted fake link red; landed as ea1b1dacd1, read recorded commit:1812e820b9
 - [ ] C4 [writer] Rows 3 and 4 live once PLAN-config-modes.md I5 (`config_org_settings.team_isolation`) and PLAN-cli-approval-tap.md AP13 (the renet enforcement setting) have landed: the checklist reads both columns, the registry lists both as ceremonies; tests first: isolation `on` reads done, enforcement off reads todo with its link. Accept: `cd private/account && npx vitest run tests/integration/org-security-checklist.test.ts` rc 0 and `npm run check:ci-security-levels` rc 0.
   Depends on: C1.
   Needs: none
