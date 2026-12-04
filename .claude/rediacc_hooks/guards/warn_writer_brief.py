@@ -14,7 +14,7 @@ THE DECISION, for an Agent or Task call, in the order the branches are taken:
 
 P1: `wl_reviewclass.brief_lines` (`.claude/hooks/stop/wl_reviewclass.py`) over the review index of the PROJECT ROOT (`wl_core`'s resolution, which is how a test pins a fixture): one line per class with at least three fixed high or medium findings on the Owns paths, at most three.
 
-P4: the Owns globs are materialised against `git ls-files` of THIS GUARD'S OWN CHECKOUT, plus each literal path (a file the writer may create), and handed to `node scripts/gen/gen-docs.ts --could-affect` in that same checkout. The generator judges its own tree, so the guard asks the generator that ships beside it; in a session the two are one checkout, because settings.json runs every hook from `$CLAUDE_PROJECT_DIR/.claude`. A hit adds the step to run `npx tsx scripts/gen/gen-docs.ts --write` in the lease.
+P4: the Owns globs are materialised against `git ls-files` of THIS GUARD'S OWN CHECKOUT, plus each literal path (a file the writer may create), and handed to `node --import tsx scripts/gen/gen-docs.ts --could-affect` (bare `node` cannot resolve the generator's `.js`-named imports of `.ts` files) in that same checkout. The generator judges its own tree, so the guard asks the generator that ships beside it; in a session the two are one checkout, because settings.json runs every hook from `$CLAUDE_PROJECT_DIR/.claude`. A hit adds the step to run `npx tsx scripts/gen/gen-docs.ts --write` in the lease.
 
 DELIVERY, AND WHY IT IS ONE CONSTANT. Whether a PreToolUse hook's `updatedInput` reaches an Agent spawn is unproven here; the plan's box E0 settles it live. Until then `DELIVERY` is `ADDITIONAL_CONTEXT`: the prompt goes out unchanged and the lead is handed the lines to paste or to send with SendMessage. `UPDATED_INPUT` appends the same block to the spawn's prompt and still tells the lead, in `additionalContext`, what was appended. Flipping the constant is the whole switch; the suite tests both encodings.
 
@@ -116,7 +116,7 @@ def _gen_docs_line(globs, planconc, left):
     if left() < MIN_GEN_DOCS_S:
         raise _LateError("no time left for gen-docs after listing the tracked files")
     proc = subprocess.run(
-        ["node", str(script), "--could-affect"],
+        ["node", "--import", "tsx", str(script), "--could-affect"],
         cwd=str(REPO),
         input="\n".join(sorted(paths)) + "\n",
         capture_output=True,

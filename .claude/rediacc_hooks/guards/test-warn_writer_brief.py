@@ -354,6 +354,8 @@ def deadline_cases(base):
     (stub / "scripts" / "gen").mkdir(parents=True)
     (stub / ".git").mkdir()
     (stub / module.GEN_DOCS_REL).write_text("setTimeout(() => {}, 30000);\n", encoding="utf-8")
+    # The guard loads tsx from its checkout, so the stub borrows this one's node_modules.
+    os.symlink(module.REPO / "node_modules", stub / "node_modules")
     # A real node child that never answers, under the real constant: the guard must stay in budget and say so.
     hookio = importlib.import_module("rediacc_hooks.hookio")
     saved = (module.REPO, module._tracked, os.environ.get("CLAUDE_PROJECT_DIR"))
