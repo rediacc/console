@@ -31,6 +31,8 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 
+from rediacc_ci.dev import git_bounded
+
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 HOLDER = pathlib.PurePath(".claude", "worktrees")
 PREFIX = "spike-"
@@ -75,14 +77,14 @@ def git(cwd, *args, env=None):
         if not merged.get(key):
             merged[key] = value
     merged.update(env or {})
-    return subprocess.run(
+    # A hung git comes back as rc 124 with stderr naming the command, so `must` refuses by name and `out` answers empty.
+    return git_bounded.run(
         ["git", *args],
         cwd=str(cwd),
         env=merged,
         capture_output=True,
         text=True,
         errors="replace",
-        check=False,
         timeout=GIT_TIMEOUT,
     )
 
