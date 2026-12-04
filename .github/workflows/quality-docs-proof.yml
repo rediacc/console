@@ -7,20 +7,16 @@ name: Docs Proof
 # job fails and names the local command. The model CLI is the native binary the pinned Agent SDK already installs
 # with node_modules, so no extra pin is introduced.
 
+# No paths filter: a proof hashes code anywhere in the tree, so a PR that changes only that code must still run the
+# gate that catches its stale proof.
 on:
   pull_request:
-    paths:
-      - 'packages/www/src/content/docs/en/**'
-      - 'scripts/docs-proof/**'
-      - 'scripts/gates/check-docs-proofs.ts'
-      - '.ci/config/docs-proof-*'
-      - '.github/workflows/quality-docs-proof.yml'
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: docs-proof-${{ github.event.pull_request.head.ref || github.ref }}
+  group: docs-proof-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
