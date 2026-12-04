@@ -477,7 +477,11 @@ def main():
         tmp.mkdir()
         case(
             "the pre-agent chain's stdout is one JSON document on a firing spawn",
-            spawn("x\nOwns: a/**", root=hot),
+            # A whole brief, so block_writer_brief (ORDER 3) admits it and this guard speaks.
+            spawn(
+                "x\nOwns: a/**\nAccept: `true`\nPR-TASK: 29d3123a\nPlan-Box: none -- a fixture spawn of this suite",
+                root=hot,
+            ),
             hot,
             [REVIEW_NEEDLE],
             argv=("--chain", "pre-agent"),

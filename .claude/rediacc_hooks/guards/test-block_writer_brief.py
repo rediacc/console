@@ -1,0 +1,627 @@
+#!/usr/bin/env python3
+"""Control harness for block_writer_brief, the spawn-time writer brief check (rail 6, operator rulings ASKED:2026-12-04T18:10Z).
+
+LOAD-BEARING. The guard declares `OWN_SUITE = True`, so `test_guards_differential.py` requires this file beside it and `check:ci-guard-mutations` runs it with the guard's DEFECT planted, which must turn it red.
+
+BOTH DIRECTIONS, each refusal beside an admission that differs by one planted fact: an accept line present or not, the overlapping lease still being written or finished, the overlapping path a shared generated file or not, the exception line's lease held never-land or not, `docs/*/x.md` against a file one directory deeper or at the depth `*` names.
+
+THE PLANTED MISSES THE RULING NAMES: a brief with no accept exits 2; a brief owning a path changed in a fixture lease still being written exits 2 naming lease and path; a finished fixture lease admits with `land-after:`.
+
+THE WORLD. Each case runs the guard through the dispatcher (`_harness.run`, in process) against a fixture project root under one pid-stamped directory removed on exit: a `.git` record store (the guard's `RECORD_DIR`, holding `<id>.json`, `.finished`, `.hold`), the lease snapshot `.ci/cache/leases-snapshot.json`, `.claude/config/shared-generated.json`, Follow brief files and two surveys (one table, one section format). TMPDIR is the fixture's, so the land-after note lands there.
+
+THE CLAIM NOTE. `wl_planconc.note_depends` and `claim_gate` are driven in process: a noted spawn's claim carries `depends_on_lease`, another spawn's does not, and the note is consumed.
+"""
+
+import atexit
+import importlib
+import json
+import os
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+import time
+
+import _hookpath
+
+from rediacc_hooks import syspath
+from rediacc_hooks.guards import _harness
+
+HERE = pathlib.Path(__file__).resolve().parent
+GUARD = HERE / "block_writer_brief.py"
+DISPATCH = str(HERE.parent / "dispatch.py")
+STOP = HERE.parents[1] / "hooks" / "stop"
+STEM = "block_writer_brief"
+SID = "cafe0000-1111-2222-3333-444444444444"
+SOURCE = GUARD.read_text(encoding="utf-8")
+_RECORD = re.search(r'^RECORD_DIR = "([^"]+)"$', SOURCE, re.MULTILINE)
+if _RECORD is None:
+    raise SystemExit("*** FAIL *** the guard declares no RECORD_DIR")
+RECORD_DIR = _RECORD.group(1)
+BASE = pathlib.Path(tempfile.gettempdir()) / ("writerbriefcheck-%d" % os.getpid())
+atexit.register(shutil.rmtree, BASE, ignore_errors=True)
+
+TAGS = "\nPR-TASK: 29d3123a\nPlan-Box: none -- a fixture brief for the guard suite"
+ACCEPT = "\nAccept: `python3 -m pytest c`"
+WHOLE = ACCEPT + TAGS
+
+
+def _write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def world(name, snapshot="fresh"):
+    """A fixture project root. `snapshot` is fresh, stale or missing."""
+    root = BASE / name
+    if root.exists():
+        return root
+    store = root / ".git" / RECORD_DIR
+    store.mkdir(parents=True)
+    for lease in ("fx-writing", "fx-finished", "fx-held", "fx-never"):
+        tree = root / "leases" / lease
+        tree.mkdir(parents=True)
+        _write(
+            store / (lease + ".json"),
+            json.dumps({"id": lease, "path": str(tree), "owner": "cafe0000"}),
+        )
+    _write(store / "fx-finished.finished", json.dumps({"agent": "a2", "finished_at": 1}))
+    _write(
+        store / "fx-held.hold", json.dumps({"item": "abcd1234", "reason": "wait for the docs pass"})
+    )
+    _write(
+        store / "fx-never.hold",
+        json.dumps({"item": "abcd1235", "reason": "do not land -- redone in a new lease"}),
+    )
+    now = time.time()
+    leases = {
+        "fx-writing": {
+            "owner": "cafe0000",
+            "status": "writing",
+            "why": "agent a1 has no finished mark",
+            "changed": ["a/w.py", "agent/plans/QUEUE.md", "docs/de/sub/x.md", "docs/de/y.md"],
+            "dirty": ["a/dirty.py"],
+            "hold": None,
+        },
+        "fx-finished": {
+            "owner": "cafe0000",
+            "status": "finished",
+            "why": "mark",
+            "changed": ["b/f.py"],
+            "dirty": [],
+            "hold": None,
+        },
+        "fx-held": {
+            "owner": "0fee0fee",
+            "status": "finished",
+            "why": "mark",
+            "changed": ["h/h.py"],
+            "dirty": [],
+            "hold": {"item": "abcd1234", "reason": "wait for the docs pass", "never": False},
+        },
+        "fx-never": {
+            "owner": "cafe0000",
+            "status": "idle",
+            "why": "no writer names it",
+            "changed": [],
+            "dirty": ["n/n.py"],
+            "hold": {
+                "item": "abcd1235",
+                "reason": "do not land -- redone in a new lease",
+                "never": True,
+            },
+        },
+    }
+    if snapshot != "missing":
+        written = now - 3600 if snapshot == "stale" else now
+        _write(
+            root / ".ci" / "cache" / "leases-snapshot.json",
+            json.dumps({"version": 1, "written_at": written, "leases": leases}),
+        )
+    _write(
+        root / ".claude" / "config" / "shared-generated.json",
+        json.dumps({"paths": ["agent/plans/QUEUE.md", ".ci/config/shards/*.json"]}),
+    )
+    _write(
+        root / "briefs" / "rules.md",
+        "1. Commit with trailers `PR-TASK: 29d3123a` and the box line.\n",
+    )
+    _write(
+        root / "briefs" / "cluster.md",
+        "Follow %s/briefs/rules.md rules 2-8.\n\nYour cluster row is in %s/surveys/s1.md.\n"
+        % (root, root),
+    )
+    _write(
+        root / "surveys" / "s1.md",
+        "## CODE\n\n| id | plan | boxes (sig8) | unlock | Owns (files) | accept | model |\n|---|---|---|---|---|---|---|\n"
+        "| CL-T1 | PLAN-fx.md | T1 `0123abcd` | none | c/t1.py (the parser only), its test c/test_t1.py | `pytest c/test_t1.py` rc 0 | sonnet |\n"
+        "| CL-W | PLAN-fx.md | T2 `0123abce` | none | a/w.py | `pytest a` rc 0 | sonnet |\n"
+        "| CL-NOACC | PLAN-fx.md | T3 `0123abcf` | none | c/t3.py |  | sonnet |\n",
+    )
+    _write(
+        root / "surveys" / "s2.md",
+        "### CL-S1 (PLAN-fx.md)\n\n- box S1 `0123abd0`: the box text\n  - accept: `pytest c/s1` rc 0\n- Owns: c/s1.py, c/test_s1.py\n\n### CL-S2 (PLAN-fx.md)\n",
+    )
+    return root
+
+
+def spawn(prompt, kind="general-purpose", desc="fixture"):
+    return {
+        "tool_name": "Agent",
+        "session_id": SID,
+        "cwd": "/nonexistent-writer-brief-check-fixture",
+        "tool_input": {"subagent_type": kind, "description": desc, "prompt": prompt},
+    }
+
+
+def env_for(root):
+    tmp = BASE / "tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    return dict(os.environ, CLAUDE_PROJECT_DIR=str(root), TMPDIR=str(tmp))
+
+
+def drive(payload, root):
+    proc = _harness.run(
+        [sys.executable, DISPATCH, STEM],
+        input=payload if isinstance(payload, str) else json.dumps(payload),
+        capture_output=True,
+        text=True,
+        env=env_for(root),
+        check=False,
+    )
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+# (name, world kwargs, payload builder, want rc, needles that must be on stderr, needles that must not)
+CASES = [
+    (
+        "c1 not a spawn is silent",
+        {},
+        lambda _r: {"tool_name": "Bash", "tool_input": {"command": "true"}},
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "c2 Explore with nothing is silent",
+        {},
+        lambda _r: spawn("read the code", "Explore"),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "c3 claude-code-guide with nothing is silent",
+        {},
+        lambda _r: spawn("how do hooks work", "claude-code-guide"),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "c4 fork with nothing is silent",
+        {},
+        lambda _r: spawn("carry on", "fork"),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "c5 a runner briefed Owns: none passes",
+        {},
+        lambda _r: spawn("Owns: none -- a live runner that records evidence"),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "c6 a whole brief on free files passes silently",
+        {},
+        lambda _r: spawn("Owns: c/new.py" + WHOLE),
+        0,
+        [],
+        ["BLOCKED", "land-after"],
+    ),
+    # ---- planted miss 1: no accept ----
+    (
+        "r1 a brief with no accept is refused",
+        {},
+        lambda _r: spawn("Owns: c/new.py" + TAGS),
+        2,
+        ["Accept: <the one command"],
+        ["PR-TASK: <", "Owns: <"],
+    ),
+    (
+        "r2 an empty brief lists every missing line in one refusal",
+        {},
+        lambda _r: spawn("fix the thing"),
+        2,
+        ["Owns: <", "Accept: <", "PR-TASK: <", "Plan-Box: <"],
+        [],
+    ),
+    (
+        "r3 a template Plan-Box line is no tag",
+        {},
+        lambda _r: spawn(
+            "Owns: c/new.py"
+            + ACCEPT
+            + "\nPR-TASK: 29d3123a\nPlan-Box: PLAN-<x>.md#<sig8> clauses=all"
+        ),
+        2,
+        ["Plan-Box: <"],
+        ["Accept: <"],
+    ),
+    (
+        "c7 Fixes-Review stands for Plan-Box",
+        {},
+        lambda _r: spawn(
+            "Owns: c/new.py" + ACCEPT + "\nPR-TASK: 29d3123a\nFixes-Review: 1234abcd.2"
+        ),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "r4 a prose Owns line is not read",
+        {},
+        lambda _r: spawn("Owns: the guard, its table and suite" + WHOLE),
+        2,
+        ["Owns: <", "the Owns line was not read"],
+        [],
+    ),
+    (
+        "c8 an inline accept command in backticks counts",
+        {},
+        lambda _r: spawn(
+            "Owns: c/new.py" + TAGS + "\nRun the accept command `pytest c` and read its rc."
+        ),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    # ---- planted miss 2: overlap with a lease still being written ----
+    (
+        "r5 overlap with a writing lease is refused naming lease and path",
+        {},
+        lambda _r: spawn("Owns: a/**" + WHOLE),
+        2,
+        ["fx-writing", "still being written", "a/w.py"],
+        ["land-after"],
+    ),
+    (
+        "r6 a dirty path counts as overlap",
+        {},
+        lambda _r: spawn("Owns: a/dirty.py" + WHOLE),
+        2,
+        ["fx-writing", "a/dirty.py"],
+        [],
+    ),
+    (
+        "c9 a shared generated file is no overlap",
+        {},
+        lambda _r: spawn("Owns: agent/plans/QUEUE.md" + WHOLE),
+        0,
+        [],
+        ["BLOCKED", "fx-writing"],
+    ),
+    (
+        "c10 docs/*/x.md does not reach a file one directory deeper",
+        {},
+        lambda _r: spawn("Owns: docs/*/x.md" + WHOLE),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "r7 docs/*/y.md reaches docs/de/y.md",
+        {},
+        lambda _r: spawn("Owns: docs/*/y.md" + WHOLE),
+        2,
+        ["fx-writing", "docs/de/y.md"],
+        [],
+    ),
+    # ---- planted miss 3: a finished lease admits with land-after ----
+    (
+        "c11 overlap with a finished lease admits with land-after",
+        {},
+        lambda _r: spawn("Owns: b/f.py" + WHOLE, desc="land-after-fixture"),
+        0,
+        ["land-after: fx-finished", "Depends-On-Lease: fx-finished"],
+        ["BLOCKED"],
+    ),
+    (
+        "c12 a declared Depends-On-Lease is not repeated",
+        {},
+        lambda _r: spawn("Owns: b/f.py" + WHOLE + "\nDepends-On-Lease: fx-finished"),
+        0,
+        [],
+        ["BLOCKED", "land-after"],
+    ),
+    (
+        "r8 a held lease refuses, naming the hold",
+        {},
+        lambda _r: spawn("Owns: h/h.py" + WHOLE),
+        2,
+        ["fx-held", "wait for the docs pass", "0fee0fee"],
+        [],
+    ),
+    # ---- the exception lines ----
+    (
+        "c13 Owns: tbd admits with no file list and says what its commits owe",
+        {},
+        lambda _r: spawn("Owns: tbd -- the release lane" + WHOLE),
+        0,
+        ["Owns-Reported:"],
+        ["BLOCKED"],
+    ),
+    (
+        "r9 Owns: tbd still needs an accept",
+        {},
+        lambda _r: spawn("Owns: tbd -- the release lane" + TAGS),
+        2,
+        ["Accept: <"],
+        ["Owns: <"],
+    ),
+    (
+        "c14 Supersedes-Lease on a never-land lease exempts its overlap",
+        {},
+        lambda _r: spawn("Owns: n/n.py" + WHOLE + "\nSupersedes-Lease: fx-never"),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "r10 the same overlap without the line refuses",
+        {},
+        lambda _r: spawn("Owns: n/n.py" + WHOLE),
+        2,
+        ["fx-never", "never-land"],
+        [],
+    ),
+    (
+        "r11 Supersedes-Lease on a lease not held never-land refuses",
+        {},
+        lambda _r: spawn("Owns: a/w.py" + WHOLE + "\nSupersedes-Lease: fx-writing"),
+        2,
+        ["Supersedes-Lease: fx-writing", "not held never-land"],
+        [],
+    ),
+    (
+        "r12 Supersedes-Lease on an unknown lease refuses",
+        {},
+        lambda _r: spawn("Owns: c/new.py" + WHOLE + "\nSupersedes-Lease: fx-nowhere"),
+        2,
+        ["fx-nowhere", "no lease with a record"],
+        [],
+    ),
+    (
+        "c15 Works-In-Lease on an unfinished lease exempts its overlap and its tags",
+        {},
+        lambda _r: spawn("Owns: a/w.py" + ACCEPT + "\nWorks-In-Lease: fx-writing"),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "r13 Works-In-Lease on a finished lease refuses",
+        {},
+        lambda _r: spawn("Owns: b/f.py" + ACCEPT + "\nWorks-In-Lease: fx-finished"),
+        2,
+        ["fx-finished", "finished"],
+        [],
+    ),
+    # ---- a survey row the brief names ----
+    (
+        "c16 a CL row in a survey a Follow file names resolves Owns, accept and box",
+        {},
+        lambda _r: spawn("Follow %s/briefs/cluster.md for cluster CL-T1." % _r),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "r14 a CL row whose files a writing lease holds refuses",
+        {},
+        lambda _r: spawn("Follow %s/briefs/cluster.md for cluster CL-W." % _r),
+        2,
+        ["fx-writing", "a/w.py", "CL-W in"],
+        [],
+    ),
+    (
+        "r15 a CL row with an empty accept cell is refused",
+        {},
+        lambda _r: spawn("Follow %s/briefs/cluster.md for cluster CL-NOACC." % _r),
+        2,
+        ["Accept: <"],
+        ["Owns: <", "Plan-Box: <"],
+    ),
+    (
+        "c17 a section-format CL row resolves",
+        {},
+        lambda _r: spawn("Cluster CL-S1 of %s/surveys/s2.md.%s" % (_r, TAGS)),
+        0,
+        [],
+        ["BLOCKED"],
+    ),
+    (
+        "r16 a CL id no named survey holds is refused",
+        {},
+        lambda _r: spawn("Cluster CL-ZZ of %s/surveys/s1.md." % _r + WHOLE),
+        2,
+        ["CL-ZZ is named but no survey"],
+        [],
+    ),
+    # ---- the snapshot fails open, loudly, and only for the overlap ----
+    (
+        "c18 no snapshot admits an overlap with a named note",
+        {"snapshot": "missing"},
+        lambda _r: spawn("Owns: a/w.py" + WHOLE),
+        0,
+        ["OVERLAP NOT CHECKED", "no lease snapshot"],
+        ["BLOCKED"],
+    ),
+    (
+        "c19 a stale snapshot admits an overlap with a named note",
+        {"snapshot": "stale"},
+        lambda _r: spawn("Owns: a/w.py" + WHOLE),
+        0,
+        ["OVERLAP NOT CHECKED", "s old"],
+        ["BLOCKED"],
+    ),
+    (
+        "r17 no snapshot still refuses a missing field",
+        {"snapshot": "missing"},
+        lambda _r: spawn("Owns: a/w.py" + TAGS),
+        2,
+        ["Accept: <", "OVERLAP NOT CHECKED"],
+        [],
+    ),
+]
+
+WORLD_NAMES = {"": "w-fresh", "missing": "w-missing", "stale": "w-stale"}
+
+
+def root_of(kw):
+    return world(WORLD_NAMES[kw.get("snapshot", "")], **kw)
+
+
+def check_cases():
+    fails = 0
+    for name, kw, build, want, needles, absent in CASES:
+        root = root_of(kw)
+        payload = build(root)
+        rc, out, err = drive(payload, root)
+        problems = []
+        if rc != want:
+            problems.append("rc=%d, want %d" % (rc, want))
+        if out.strip():
+            problems.append("stdout must stay empty (warn_writer_brief owns it): %r" % out[:200])
+        problems.extend("stderr lacks %r" % n for n in needles if n not in err)
+        problems.extend("stderr carries %r" % n for n in absent if n in err)
+        ok = not problems
+        fails += not ok
+        print("%-78s %s" % (name, "ok" if ok else "*** FAIL ***"))
+        if not ok:
+            print("    %s\n    stderr: %s" % ("; ".join(problems), err.strip()[:900]))
+    return fails
+
+
+def check_land_after_note():
+    """c11 left one note for its description under the fixture TMPDIR; c12's declared lease is noted too."""
+    note = BASE / "tmp" / "claude-worklist"
+    found = sorted(note.glob("*.spawnclaims.depends"))
+    rows = []
+    for path in found:
+        rows += [
+            json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()
+        ]
+    mine = [r for r in rows if r.get("desc") == "land-after-fixture"]
+    ok = (
+        len(mine) == 1
+        and mine[0].get("leases") == ["fx-finished"]
+        and mine[0].get("session") == SID
+    )
+    print(
+        "%-78s %s"
+        % (
+            "n1 the land-after lease is left for the spawn claim",
+            "ok" if ok else "*** FAIL *** %r" % rows,
+        )
+    )
+    return 0 if ok else 1
+
+
+def check_claim_note():
+    """`note_depends` then `claim_gate`: the noted spawn's claim carries the leases, another's does not, the note is consumed."""
+    syspath.on_sys_path(STOP)
+    planconc = importlib.import_module("wl_planconc")
+    claims = BASE / "claims" / "w.spawnclaims"
+    claims.parent.mkdir(parents=True, exist_ok=True)
+    allow = planconc.Verdict(True, "unjudged")
+    planconc.note_depends(claims, SID, "noted", ["fx-finished", "fx-b"], 5)
+    planconc.note_depends(claims, SID, "expired", ["fx-old"], 5, now=time.time() - 3600)
+    planconc.claim_gate(
+        claims, lambda _c: allow, planconc.claim_row(SID, (), None, "other", False, 0), 5
+    )
+    planconc.claim_gate(
+        claims, lambda _c: allow, planconc.claim_row(SID, (), None, "noted", False, 0), 5
+    )
+    planconc.claim_gate(
+        claims, lambda _c: allow, planconc.claim_row(SID, (), None, "expired", False, 0), 5
+    )
+    rows = {r["desc"]: r for r in planconc.read_claims(claims, time.time())}
+    note = claims.with_name(claims.name + planconc.DEPENDS_SUFFIX)
+    ok = (
+        rows["noted"].get("depends_on_lease") == ["fx-b", "fx-finished"]
+        and "depends_on_lease" not in rows["other"]
+        and "depends_on_lease" not in rows["expired"]
+        and not note.exists()
+    )
+    print(
+        "%-78s %s"
+        % (
+            "n2 the noted spawn's claim carries depends_on_lease, once",
+            "ok" if ok else "*** FAIL *** %r" % rows,
+        )
+    )
+    return 0 if ok else 1
+
+
+def _outside_defect(src):
+    return "\n".join(ln for ln in src.split("\n") if not ln.startswith("DEFECT = "))
+
+
+def check_defect():
+    """The declared DEFECT, planted in process: every refusal case must turn into an admission."""
+    hookio = importlib.import_module("rediacc_hooks.hookio")
+    good: dict = {"__name__": "good_guard", "__file__": str(GUARD)}
+    exec(compile(SOURCE, str(GUARD), "exec"), good)
+    old, new = good["DEFECT"]
+    if old not in _outside_defect(SOURCE):
+        print(
+            "*** FAIL *** the declared DEFECT no longer applies outside its declaration: %r" % old
+        )
+        return 1
+    bad: dict = {"__name__": "broken_guard", "__file__": str(GUARD)}
+    exec(compile(SOURCE.replace(old, new), str(GUARD), "exec"), bad)
+    flipped, refusals = 0, 0
+    saved = dict(os.environ)
+    try:
+        for _name, kw, build, want, _n, _a in CASES:
+            if want != 2:
+                continue
+            refusals += 1
+            root = root_of(kw)
+            os.environ.clear()
+            os.environ.update(env_for(root))
+            answers = [
+                ns["run"](hookio.Event(json.dumps(build(root)), cwd=str(root)))
+                for ns in (good, bad)
+            ]
+            flipped += answers == [2, 0]
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+    ok = refusals and flipped == refusals
+    print(
+        "%-78s %s"
+        % (
+            "d1 the planted DEFECT admits all %d refusal case(s)" % refusals,
+            "ok" if ok else "*** FAIL *** %d flipped" % flipped,
+        )
+    )
+    return 0 if ok else 1
+
+
+def main():
+    fails = check_cases()
+    fails += check_land_after_note()
+    fails += check_claim_note()
+    fails += check_defect()
+    print("%d failure(s)" % fails)
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

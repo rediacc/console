@@ -25,6 +25,7 @@ SEALED. Reads no environment variable and imports only the standard library and 
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import json
 import os
@@ -57,11 +58,16 @@ HELD_STATUS = "held"
 CLAIM_TTL_S = 180
 # The claim file's suffix beside the worklist's per-machine sidecars.
 CLAIMS_SUFFIX = ".spawnclaims"
+# The note `block_writer_brief` leaves for the next claim of the same spawn: the leases it must land after (rail 6).
+DEPENDS_SUFFIX = ".depends"
+DEPENDS_TTL_S = 120
 
 PLAN_LINE_RE = re.compile(r"^Plan:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE)
 # A `Plan: none -- <reason>` value: the spawn serves no plan, so no item ref or plan-link token elsewhere in the brief makes it serve one.
 PLAN_NONE_RE = re.compile(r"^none\b", re.IGNORECASE)
 PROMPT_OWNS_RE = re.compile(r"^Owns:[ \t]*(\S.*?)[ \t]*$", re.MULTILINE)
+# The value of a brief's `Owns: tbd -- <area>` line: files not known at the start (rail 6).
+OWNS_TBD_RE = re.compile(r"^tbd[ \t]+--[ \t]*\S", re.IGNORECASE)
 BASENAME_RE = re.compile(r"^(?:.*/)?(PLAN-[A-Za-z0-9._-]+\.md)$")
 # A box a brief names: `PLAN-x.md#<sig8>` (the `Plan-Box:` trailer form) or `PLAN-x.md [<sig8>]` (the item-link form, `wl_plandeps.LINK_RE`).
 BOX_REF_RE = re.compile(r"(PLAN-[A-Za-z0-9._-]+\.md)(?:#| \[)([0-9a-f]{8})(?![0-9a-z])")
@@ -554,7 +560,8 @@ def declared_owns(text: str) -> tuple[str, ...] | None:
 def owns_line_problem(text: str) -> str | None:
     """Why a spawn's `Owns:` line could not be read, or None when it reads or is absent. `declared_owns` reads a malformed line as none, so a refusal built on that None names this reason (#55b1f90b: a prose Owns line was refused as unknown files with no word about the line)."""
     m = PROMPT_OWNS_RE.search(str(text or ""))
-    if not m:
+    # `Owns: tbd -- <area>` says the files are not known yet (rail 6, `block_writer_brief`): it declares nothing, on purpose, and is no unread line.
+    if not m or OWNS_TBD_RE.match(m.group(1)):
         return None
     owns, errors = D.parse_owns(m.group(1))
     if errors:
@@ -1054,11 +1061,11 @@ def read_claims(path, now) -> list[dict]:
     return out
 
 
-def claim_gate(path, judge, row, wait, now=None) -> Verdict:
-    """`judge(unexpired claims) -> Verdict` under one exclusive lock, and `row` appended when it allows, so read, decide and append are one step whichever order the harness runs its hooks in. The rewrite drops expired rows. Raises when the lock stays held past `wait` seconds or the file cannot be read or written; the caller fails open, loudly."""
+@contextlib.contextmanager
+def _claims_lock(path, wait):
+    """The exclusive lock of the claim file `path`, `<path>.lock`, waited for at most `wait` seconds. Raises TimeoutError past that."""
     import fcntl
 
-    path = pathlib.Path(path)
     with path.with_name(path.name + ".lock").open("a", encoding="utf-8") as lock:
         deadline = time.monotonic() + wait
         while True:
@@ -1069,14 +1076,65 @@ def claim_gate(path, judge, row, wait, now=None) -> Verdict:
                 if time.monotonic() >= deadline:
                     raise TimeoutError("its lock stayed held for %s s" % wait) from None
                 time.sleep(0.02)
+        yield
+
+
+def _rewrite(path, rows):
+    tmp = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+    tmp.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def note_depends(path, session_id, desc, leases, wait, now=None) -> None:
+    """Leave the leases a spawn must land after (`Depends-On-Lease`, rail 6) for the claim `claim_gate` appends next for the same session and description. `block_writer_brief` (ORDER 3) writes the note and `block_plan_concurrency` (ORDER 4) writes the claim, so the note lives beside the claim file (`<claims><DEPENDS_SUFFIX>`) for DEPENDS_TTL_S and is taken under the claim lock. Raises as `claim_gate` does."""
+    path = pathlib.Path(path)
+    at = time.time() if now is None else now
+    note = path.with_name(path.name + DEPENDS_SUFFIX)
+    with _claims_lock(path, wait):
+        kept = read_claims(note, at)
+        kept.append(
+            {
+                "session": str(session_id or ""),
+                "desc": str(desc or ""),
+                "leases": sorted({str(x) for x in leases if x}),
+                "at": at,
+                "until": at + DEPENDS_TTL_S,
+            }
+        )
+        _rewrite(note, kept)
+
+
+def _take_depends(path, row, at) -> dict:
+    """`row` with `depends_on_lease` from the newest unexpired note of the same session and description, which is consumed. Called under the claim lock."""
+    note = path.with_name(path.name + DEPENDS_SUFFIX)
+    notes = read_claims(note, at)
+    hit = None
+    for n, got in enumerate(notes):
+        if got.get("session") == row.get("session") and got.get("desc") == row.get("desc"):
+            hit = n
+    if hit is None:
+        if not notes and note.exists():
+            note.unlink()
+        return row
+    leases = list(notes[hit].get("leases") or ())
+    rest = notes[:hit] + notes[hit + 1 :]
+    if rest:
+        _rewrite(note, rest)
+    else:
+        note.unlink()
+    return {**row, "depends_on_lease": leases} if leases else row
+
+
+def claim_gate(path, judge, row, wait, now=None) -> Verdict:
+    """`judge(unexpired claims) -> Verdict` under one exclusive lock, and `row` appended when it allows, so read, decide and append are one step whichever order the harness runs its hooks in. The rewrite drops expired rows. An admitted row carries `depends_on_lease` when `note_depends` left one for its session and description. Raises when the lock stays held past `wait` seconds or the file cannot be read or written; the caller fails open, loudly."""
+    path = pathlib.Path(path)
+    with _claims_lock(path, wait):
         at = time.time() if now is None else now
         claims = read_claims(path, at)
         verdict = judge(claims)
         if verdict.allow:
-            kept = [*claims, {**row, "at": at, "until": at + CLAIM_TTL_S}]
-            tmp = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
-            tmp.write_text("".join(json.dumps(r) + "\n" for r in kept), encoding="utf-8")
-            os.replace(tmp, path)
+            row = _take_depends(path, row, at)
+            _rewrite(path, [*claims, {**row, "at": at, "until": at + CLAIM_TTL_S}])
         return verdict
 
 

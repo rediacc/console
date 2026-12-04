@@ -1,0 +1,16 @@
+{
+  "EDGE_CASES": [
+    {"//": "silent: not a spawn, a read-only type, a runner"},
+    ["not-a-spawn", {"tool_name": "Bash", "tool_input": {"command": "true"}}],
+    ["reader-with-nothing", {"tool_name": "Agent", "session_id": "cafe0000-1111-2222-3333-444444444444", "cwd": "/nonexistent-writer-brief-check-fixture", "tool_input": {"subagent_type": "Explore", "description": "fixture", "prompt": "read the code"}}],
+    ["runner-owns-none", {"tool_name": "Agent", "session_id": "cafe0000-1111-2222-3333-444444444444", "cwd": "/nonexistent-writer-brief-check-fixture", "tool_input": {"subagent_type": "general-purpose", "description": "fixture", "prompt": "Owns: none -- a live runner that records evidence only"}}],
+    {"//": "a whole brief on files no lease holds is admitted silently"},
+    ["whole-brief-disjoint", {"tool_name": "Agent", "session_id": "cafe0000-1111-2222-3333-444444444444", "cwd": "/nonexistent-writer-brief-check-fixture", "tool_input": {"subagent_type": "general-purpose", "description": "fixture", "prompt": "Owns: c/new.py\nAccept: `python3 -m pytest a`\nPR-TASK: 29d3123a\nPlan-Box: none -- a fixture brief for the guard table"}}],
+    {"//": "refused: a missing accept line, and an overlap with a lease still being written"},
+    ["brief-without-accept", {"tool_name": "Agent", "session_id": "cafe0000-1111-2222-3333-444444444444", "cwd": "/nonexistent-writer-brief-check-fixture", "tool_input": {"subagent_type": "general-purpose", "description": "fixture", "prompt": "Owns: c/new.py\nPR-TASK: 29d3123a\nPlan-Box: none -- a fixture brief for the guard table"}}],
+    ["overlap-with-a-writing-lease", {"tool_name": "Agent", "session_id": "cafe0000-1111-2222-3333-444444444444", "cwd": "/nonexistent-writer-brief-check-fixture", "tool_input": {"subagent_type": "general-purpose", "description": "fixture", "prompt": "Owns: a/w.py\nAccept: `python3 -m pytest a`\nPR-TASK: 29d3123a\nPlan-Box: none -- a fixture brief for the guard table"}}],
+    {"//": "admitted: an overlap on a shared generated file, and one with a finished lease (land-after)"},
+    ["overlap-on-a-shared-generated-file", {"tool_name": "Agent", "session_id": "cafe0000-1111-2222-3333-444444444444", "cwd": "/nonexistent-writer-brief-check-fixture", "tool_input": {"subagent_type": "general-purpose", "description": "fixture", "prompt": "Owns: agent/plans/QUEUE.md\nAccept: `python3 -m pytest a`\nPR-TASK: 29d3123a\nPlan-Box: none -- a fixture brief for the guard table"}}],
+    ["overlap-with-a-finished-lease", {"tool_name": "Agent", "session_id": "cafe0000-1111-2222-3333-444444444444", "cwd": "/nonexistent-writer-brief-check-fixture", "tool_input": {"subagent_type": "general-purpose", "description": "fixture", "prompt": "Owns: b/f.py\nAccept: `python3 -m pytest a`\nPR-TASK: 29d3123a\nPlan-Box: none -- a fixture brief for the guard table"}}]
+  ]
+}

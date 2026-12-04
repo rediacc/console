@@ -12,10 +12,11 @@ THE DECISION, for an Agent or Task call (the rules are `wl_planconc.spawn_verdic
   2c. the spawn itself briefed `Owns: none -- <reason>` is such a runner: S is empty whatever plan it names, it claims nothing, and its stderr says so (#79b7e92e); a bare `Owns: none` does not parse and is judged as declaring nothing;
   3. DENY when a plan in L is `Concurrency: exclusive` (the mutex);
   4. DENY when a plan in S is exclusive and L is not empty (decision D5: a mutex taken while others hold files is no mutex);
-  5. DENY when S's Owns and L's Owns share a path, naming both globs and one witness path; a spawn the harness isolates in its own tree is ALLOWED with a stderr note naming the witness instead (the lease plan's W12, a lead decision awaiting the operator's look), since a clash then surfaces at landing. Steps 3, 4 and the header refusals still apply to it;
+  5. DENY when S's Owns and L's Owns share a path, naming both globs and one witness path; a spawn the harness isolates in its own tree is ALLOWED with a stderr note naming the witness instead (the lease plan's W12), since a clash then surfaces at landing. Steps 3, 4 and the header refusals still apply to it. W12 is overridden ahead of this guard (operator rulings ASKED:2026-12-04T18:10Z, rail 6): `block_writer_brief` (ORDER 3) refuses an Owns overlap with a lease still being written, isolated or not, so W12 here only governs overlap with a live PLAN's Owns;
   6. a planless spawn is judged on its own `Owns:` line when it declares one, refused under a live exclusive plan unless that
      line is disjoint, and ALLOWED with a stderr note when it declares nothing (decision D4). An `Owns:` line that does not
      parse reads as nothing declared, and every refusal or note built on that says the line was not read and why.
+     D4 is overridden ahead of this guard (operator rulings ASKED:2026-12-04T18:10Z, rail 6): `block_writer_brief` (ORDER 3) refuses a writer brief with no file list, finishing command or commit tags, so a planless spawn that declares nothing reaches this rule only as `Owns: tbd -- <area>` (or with the writer-brief guard failing open).
 
   7. a spawn briefed `Handover: #<id>` with no `Plan:` line is ADMITTED past every file rule (an exclusive plan's mutex is over its files) and still recorded as a claim, with a stderr note, when that id is a handover in the store answered `lease:<lease>` and that lease's record says it was cut with `--tree landing` (agent/plans/PLAN-simple-two-tree-loop.md D5, box B7): the writer works in a tree cut from the landing branch, which no live plan of the development checkout shares. Any other `Handover:` brief (an unknown id, an answer naming no lease, a development-cut lease, or a `Plan:` line beside it) is judged by the rules above, and the note says why the handover did not admit it.
 
@@ -30,7 +31,7 @@ THE DECISION, for an Agent or Task call (the rules are `wl_planconc.spawn_verdic
 
 NO WRITER LIMIT (operator ruling #3ca908ee, 2026-11-23; agent/plans/PLAN-unlimited-writers.md): any number of writers may run, so no count refuses a spawn here; only the file rules above do.
 
-SAME-MESSAGE SPAWNS (#105d59a7, the lease plan's W13). A sibling started by the same message has no meta and no Stop event yet, so the roster cannot list it: on 2026-11-04 three writers passed this guard with real Owns overlaps. Each admitted writer spawn therefore appends a claim (`wl_planconc.claim_gate`), and L above includes the unexpired claims of every session whose agent has not appeared. Read, decide and append sit inside one flock, so two racing spawns cannot both miss each other's claim. As the last guard of the chain that can REFUSE, nothing behind it can refuse a spawn it claimed: the one guard behind it, `warn_writer_brief` (ORDER 4, PLAN-experience-feedback P1/P4), never exits 2, and its own suite asserts rc 0 on every case.
+SAME-MESSAGE SPAWNS (#105d59a7, the lease plan's W13). A sibling started by the same message has no meta and no Stop event yet, so the roster cannot list it: on 2026-11-04 three writers passed this guard with real Owns overlaps. Each admitted writer spawn therefore appends a claim (`wl_planconc.claim_gate`), and L above includes the unexpired claims of every session whose agent has not appeared. Read, decide and append sit inside one flock, so two racing spawns cannot both miss each other's claim. As the last guard of the chain that can REFUSE, nothing behind it can refuse a spawn it claimed: the one guard behind it, `warn_writer_brief` (ORDER 5, PLAN-experience-feedback P1/P4), never exits 2, and its own suite asserts rc 0 on every case. The one refusing guard ahead of it, `block_writer_brief` (ORDER 3), refuses before any claim exists, and leaves the leases a spawn must land after in a note `wl_planconc.claim_gate` folds into the claim as `depends_on_lease`.
 
 THE X FIELDS ARE MANDATORY (PLAN-plan-priority-concurrency.md T11): a missing Owns fails closed as `**` and a spawn for such a plan is refused.
 
@@ -52,7 +53,7 @@ from rediacc_hooks.guards import tables
 
 CHAIN = "pre-agent"
 OWN_SUITE = True
-ORDER = 3
+ORDER = 4
 
 # The refusal kinds of `wl_planconc.spawn_verdict` that are file rules, the only ones a landing-cut handover is admitted past (rule 7).
 HANDOVER_WAIVED_KINDS = frozenset(("mutex", "overlap"))

@@ -200,7 +200,20 @@ GUARD_ARGV = [sys.executable, DISPATCH, "block_plan_concurrency"]
 CHAIN_ARGV = [sys.executable, DISPATCH, "--chain", "pre-agent"]
 
 
+# The lines `block_writer_brief` (ORDER 3, ahead of this guard on the chain) needs before a writer starts: a CHAIN_ARGV case carries them, so the chain judges plan concurrency and not a missing brief line. `Owns: tbd` declares nothing, as the cases' own prompts do, and follows any Owns line a case writes.
+CHAIN_BRIEF = (
+    "\nOwns: tbd -- the concurrency fixture\nAccept: `true`\nPR-TASK: 29d3123a"
+    "\nPlan-Box: none -- a fixture spawn of the concurrency suite"
+)
+
+
 def run_case(proj, doc, argv=None):
+    if argv == CHAIN_ARGV and isinstance(doc.get("tool_input"), dict):
+        tool_input = doc["tool_input"]
+        doc = dict(
+            doc,
+            tool_input=dict(tool_input, prompt=str(tool_input.get("prompt") or "") + CHAIN_BRIEF),
+        )
     proc = _harness.run(
         argv or GUARD_ARGV,
         input=json.dumps(doc),
