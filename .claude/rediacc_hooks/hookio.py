@@ -28,7 +28,7 @@ THE THREE THINGS THIS MODULE IS CAREFUL ABOUT
 
 2. A GUARD'S OBSERVABLE CONTRACT IS (rc, stdout, stderr), so that is what a
    guard returns. Messages are the product for at least the 21 `check_out`
-   assertions in `.claude/hooks/test-hooks.sh`, whose whole point is that "an
+   assertions in `.claude/rediacc_hooks/tests/hookcases.py`, whose whole point is that "an
    exit code alone cannot tell 'blocked, here is the correct command' from
    'blocked, good luck'". So the ports write their messages BYTE FOR BYTE and
    the differential compares the bytes, not a needle.

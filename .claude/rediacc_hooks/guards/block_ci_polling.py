@@ -9,7 +9,7 @@ workaround is trivial (write the file with the Write tool instead).
 
 
 NOT ROUTED THROUGH `shellscan`, and that is a decision rather than an oversight. On 2026-08-27 nine sibling guards moved to the shared scanner to stop them matching prose. This one did not: the scanner drops heredoc bodies, and the operator ruled on 2026-08-25 -- four scored options -- that this guard keeps its prose false positive. It fails LOUDLY (a blocked command that names its
-workaround) while every narrowing fails SILENTLY, and a heredoc is exactly where a real one would hide. test-hooks.sh pins that ruling with a case asserting exit 2, and that case is what caught the attempt.
+workaround) while every narrowing fails SILENTLY, and a heredoc is exactly where a real one would hide. a case in `.claude/rediacc_hooks/tests/hookcases.py` pins that ruling with a case asserting exit 2, and that case is what caught the attempt.
 
 PORT NOTE. The two guards in this pair look interchangeable and are not: this one wants the wait FIRST and `gh run view|list` after it, its sibling `block_ci_reverse_poll` wants them the other way round and additionally requires `--jq`. Reproduced as two separate patterns rather than merged, for the reason the sibling's header gives about one source and many pointers: a merged
 pattern would be a third spelling neither file could be checked against.

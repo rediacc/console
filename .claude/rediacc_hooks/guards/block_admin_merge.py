@@ -32,7 +32,7 @@
   6. An immediate merge (no --auto) must additionally prove CI green NOW.
      Console gets all checks; other rediacc repos get the hygiene checks
      (their thread state feeds console's Submodule Branches gate).
-     Network paths are NOT covered by test-hooks.sh; verification
+     Network paths are NOT covered by the cases in `.claude/rediacc_hooks/tests/hookcases.py`; verification
      failures fail CLOSED.
 
 PORT NOTE ON WHAT THE DIFFERENTIAL CAN AND CANNOT REACH. Under the harness's default `gh` stub (exit 1, nothing on stdout) every merge resolves to an empty `PRDATA`, so the corpus exercises arms 1 and 2 and stops at "could not resolve the PR". The review-record arm is covered instead by `tests/test_wl_review_check.py`, which drives `review_refusals` against a fixture branch; the thread

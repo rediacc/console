@@ -22,7 +22,7 @@ THE ESCAPE IS IN THE MESSAGE, deliberately. A session that genuinely wants every
     git add -A -- packages/cli/src
 That is one edit away, it is reviewable, and it cannot reach a path its author did not name. Blocking without naming the escape is how a guard becomes something sessions route around instead of using.
 
-NO CROSS-TALK with block-worktree-add.sh: `git worktree add x` has `worktree` between `git` and `add`, so the pattern below cannot see it. Pinned by a case in test-hooks.sh, because two guards matching adjacent shapes is exactly where a regex change silently swallows the wrong one.
+NO CROSS-TALK with block-worktree-add.sh: `git worktree add x` has `worktree` between `git` and `add`, so the pattern below cannot see it. Pinned by a case in `.claude/rediacc_hooks/tests/hookcases.py`, because two guards matching adjacent shapes is exactly where a regex change silently swallows the wrong one.
 """
 
 import os
