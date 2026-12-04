@@ -75,7 +75,17 @@ def cmd_commit(args):
         log.error("refused: message file %s does not exist" % msg)
         return 1
     msg = os.path.realpath(msg)
-    for step in (("add", "--", *targets), ("commit", "-q", "-F", msg, "--", *targets)):
+    # A path already removed with `git rm` is in no index entry and not on disk, so `git add`
+    # refuses it; the commit pathspec still names it and records the deletion. `-A` stages a
+    # deletion made without `git rm`. Only the named paths are ever passed.
+    stageable = [
+        t
+        for t in targets
+        if os.path.lexists(os.path.join(cwd, t))
+        or _git(cwd, "ls-files", "--error-unmatch", "--", t).returncode == 0
+    ]
+    adds = (("add", "-A", "--", *stageable),) if stageable else ()
+    for step in (*adds, ("commit", "-q", "-F", msg, "--", *targets)):
         try:
             done = _git(cwd, *step)
         except subprocess.TimeoutExpired:

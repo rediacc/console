@@ -182,5 +182,20 @@ def test_commit_timeout_after_the_add_warns_the_commit_may_exist(
     monkeypatch.setattr(wc.subprocess, "run", run)
     code = wc.cmd_commit(["--msg", message(tmp_path, "feat: x\n"), "--", "f.txt"])
     assert code == 1
-    assert seen[:2] == ["add", "commit"]
+    assert [v for v in seen if v != "ls-files"][:2] == ["add", "commit"]
     assert "may already have written" in capsys.readouterr().err
+
+
+def test_commit_of_a_git_rm_deleted_path_goes_through_and_stages_nothing_unnamed(leased, tmp_path):
+    _repo, tree = leased
+    spike.write(tree / "gone.txt", "g\n")
+    spike.write(tree / "keep.txt", "k\n")
+    seed = message(tmp_path, "feat: seed\n\n%s" % TRAILERS)
+    assert run_commit(tree, "--msg", seed, "--", "gone.txt", "keep.txt").returncode == 0
+    spike.must(tree, "rm", "-q", "--", "gone.txt")
+    spike.write(tree / "keep.txt", "changed\n")
+    msg = message(tmp_path, "chore: drop gone\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg, "--", "gone.txt")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "show", "--name-status", "--format=", "HEAD") == "D\tgone.txt"
+    assert spike.must(tree, "status", "--porcelain") == "M keep.txt"
