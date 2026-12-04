@@ -230,10 +230,7 @@ def test_spawn_write_builds_the_snapshot_in_a_detached_process(world):
     world.lease("fx-bg")
     target = world.root / LS.SNAPSHOT_REL
     assert not target.exists()
-    pid = LS.spawn_write(world.root)
-    assert pid > 0
-    deadline = time.monotonic() + 120
-    while not target.exists() and time.monotonic() < deadline:
-        time.sleep(0.2)
+    proc = LS.spawn_write(world.root)
+    assert proc.wait(timeout=120) == 0
     doc = json.loads(target.read_text(encoding="utf-8"))
     assert "fx-bg" in doc["leases"]

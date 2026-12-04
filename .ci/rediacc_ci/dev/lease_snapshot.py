@@ -1,6 +1,6 @@
 """The lease snapshot: one file naming each lease's changed and dirty paths, and whether a writer is still writing it, for the spawn guard (rail 6, operator rulings ASKED:2026-12-04T18:10Z).
 
-    python3 -m rediacc_ci.dev.lease_snapshot write             write <main>/.ci/cache/leases-snapshot.json, print its path
+    python3 -m rediacc_ci.dev.lease_snapshot write [<checkout>] write <main>/.ci/cache/leases-snapshot.json, print its path
     python3 -m rediacc_ci.dev.lease_snapshot owns-check <lease> the commit side of `Owns: tbd`: the message on stdin
 
 WHY A FILE. `.claude/rediacc_hooks/guards/block_writer_brief.py` refuses a writer whose Owns meet the paths of an unfinished lease. Reading every lease costs git calls per lease and tree (tens of seconds on a tree with ninety leases), and ten spawns in one message would queue past the chain's budget, so the guard reads this file and fails open, loudly, when it is missing or older than its window. The verbs that change a lease (`worktree lease`, `worktree commit`, `worktree land`) call `spawn_write(root)` after they change one, which builds it in a detached process.
@@ -286,19 +286,19 @@ def write(root, now=None) -> pathlib.Path:
     return target
 
 
-def spawn_write(root) -> int:
-    """Start `write` for the repository `root` sits in as a detached process and return its pid at once: the one line a verb adds after it changes a lease, since a build reads every lease (30 to 70 s on the live tree, 2026-12-04) and no verb waits on it. Its output goes nowhere; a failed build leaves the previous snapshot, which the guard reads as stale after its window."""
+def spawn_write(root) -> subprocess.Popen:
+    """Start `write` for the repository `root` sits in as a detached process and return it at once: the one line a verb adds after it changes a lease, since a build reads every lease (30 to 70 s on the live tree, 2026-12-04) and no verb waits on it. The main checkout is passed by path, since the module's own checkout may be a lease or another tree. Its output goes nowhere; a failed build leaves the previous snapshot, which the guard reads as stale after its window."""
     env = dict(os.environ, PYTHONPATH=str(paths.CI_DIR))
-    proc = subprocess.Popen(
-        [sys.executable, "-m", "rediacc_ci.dev.lease_snapshot", "write"],
-        cwd=str(main_root(root)),
+    main = main_root(root)
+    return subprocess.Popen(
+        [sys.executable, "-m", "rediacc_ci.dev.lease_snapshot", "write", str(main)],
+        cwd=str(main),
         env=env,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         start_new_session=True,
     )
-    return proc.pid
 
 
 def writer_prompt(main, lease_path, owner, now=None):
@@ -332,8 +332,8 @@ def owns_check(lease_path, message, now=None) -> str:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    if argv == ["write"]:
-        sys.stdout.write("%s\n" % write(paths.repo_root()))
+    if argv[:1] == ["write"] and len(argv) <= 2:
+        sys.stdout.write("%s\n" % write(argv[1] if len(argv) == 2 else paths.repo_root()))
         return 0
     if len(argv) == 2 and argv[0] == "owns-check":
         refusal = owns_check(argv[1], sys.stdin.read())
@@ -342,7 +342,7 @@ def main(argv=None) -> int:
             return 1
         return 0
     sys.stderr.write(
-        "usage: python3 -m rediacc_ci.dev.lease_snapshot write | owns-check <lease tree>\n"
+        "usage: python3 -m rediacc_ci.dev.lease_snapshot write [<checkout>] | owns-check <lease tree>\n"
     )
     return 2
 
