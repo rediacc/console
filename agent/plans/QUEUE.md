@@ -46,18 +46,18 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 79b7e92e, no plan, 4422 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 254 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 255 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 5 live (session d778be9d): worker:a6bf74f18608aba0f, worker:acbe574c06a7a7873, worker:a70cc68de5d021ac7, worker:ade203b02fb5b0f08, worker:a9641c026b791ac95.
-- Leased items: 7: #2b32936a (worker:a89ed1a017b506784, d778be9d), #b150f17c (worker:acbe574c06a7a7873, d778be9d), #c6ee03cd (worker:lead, d778be9d), #c8ac911c (worker:a9641c026b791ac95, d778be9d), #d01499cc (worker:a6bf74f18608aba0f, d778be9d), #dc0ecc85 (worker:a70cc68de5d021ac7, d778be9d), #e70d5499 (worker:ade203b02fb5b0f08, d778be9d).
+- Writers: 2 live (session d778be9d): worker:acbe574c06a7a7873, worker:aeb416da02ee1dd66.
+- Leased items: 3: #328af131 (worker:aeb416da02ee1dd66, d778be9d), #b150f17c (worker:acbe574c06a7a7873, d778be9d), #c6ee03cd (worker:lead, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 168 plans done, 2164 of 2895 boxes done (74%).
+Promoted: 1 of 168 plans done, 2171 of 2895 boxes done (74%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -211,7 +211,7 @@ Promoted: 1 of 168 plans done, 2164 of 2895 boxes done (74%).
 | 148 | PLAN-www-funnel-truthfulness.md | 10/12 | 2 open |
 | 149 | PLAN-partner-sales-track.md | 12/13 | 1 open |
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
-| 151 | PLAN-family-loop-migrate.md | 1/10 | 9 open |
+| 151 | PLAN-family-loop-migrate.md | 2/10 | 8 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 1/9 | 8 open |
 | 153 | PLAN-first-release-checks.md | 1/30 | 29 open |
 | 154 | PLAN-funnel-metrics.md | 6/9 | 3 open |
@@ -219,13 +219,13 @@ Promoted: 1 of 168 plans done, 2164 of 2895 boxes done (74%).
 | 156 | PLAN-config-modes.md | 16/34 | 18 open |
 | 157 | PLAN-org-security-levels.md | 13/51 | 38 open |
 | 158 | PLAN-config-change-awareness.md | 10/20 | 10 open |
-| 159 | PLAN-identity-sso.md | 23/50 | 27 open |
-| 160 | PLAN-ui-findings-docs-proof.md | 19/44 | 25 open |
+| 159 | PLAN-identity-sso.md | 24/50 | 26 open |
+| 160 | PLAN-ui-findings-docs-proof.md | 22/44 | 22 open |
 | 161 | PLAN-landing-all.md | 14/15 | 1 open |
 | 162 | PLAN-proof-tree.md | 10/12 | 2 open |
-| 163 | PLAN-run-animations.md | 9/35 | 26 open |
+| 163 | PLAN-run-animations.md | 10/35 | 25 open |
 | 164 | PLAN-email-templates.md | 1/10 | 9 open |
-| 165 | PLAN-box-lease-binding.md | 2/11 | 9 open |
+| 165 | PLAN-box-lease-binding.md | 3/11 | 8 open |
 | 166 | PLAN-settings-ui-components.md | 0/6 | 6 open |
 | 167 | PLAN-settings-ui-migration.md | 0/7 | 7 open |
 | 168 | PLAN-settings-ui-gates.md | 0/9 | 9 open |

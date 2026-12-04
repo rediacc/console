@@ -141,8 +141,9 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
 - [x] RA-AN-E [writer] Analysis for track E (`machine-lifecycle`: machine provision, deprovision, setup, then the track's other leaves), as RA-AN-A. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-E overlay parsed.
   Depends on: RA1.
     (ticked) 2026-12-03T20:05:25Z by d778be9d: commit:45a551a177 lands the 10 track-E machine-lifecycle overlays (all gap with backendGaps, read from the real code); accept: npm test -w packages/shared -- animation-spec --no-file-parallelism rc=0 (17 passed); every overlay of the track parses under AnimationOverlaySchema (a tsx parse of all 158: only 3 track-F files fail); open RA16 R3/R4 findings on its verified overlays are left to the family track box
-- [ ] RA-AN-F [writer] Analysis for track F (`health-check`, `access`, `storage`, `inspect`: every proxy-capable leaf no other track claims), as RA-AN-A. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-F overlay parsed.
+- [x] RA-AN-F [writer] Analysis for track F (`health-check`, `access`, `storage`, `inspect`: every proxy-capable leaf no other track claims), as RA-AN-A. Accept: `npm test -w packages/shared -- animation-spec` rc 0 with every track-F overlay parsed.
   Depends on: RA1.
+    (ticked) 2026-12-04T19:00:46Z by d778be9d: tick-proven: commit:c7d835799911 landed with Plan-Box clauses=all; 1 accept command(s) recorded rc 0 in 8a1b03be7bc0
 
 ### P2b: family tracks (R3, D8), one AI agent per track, all six at once
 
