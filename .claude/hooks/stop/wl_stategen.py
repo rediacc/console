@@ -1,0 +1,243 @@
+"""Generated STATE.md regions: `## Delegated` (the `[>]` items of the store) and `## Waiting to land` (the lease tool's unlanded and held leases).
+
+Hand-written copies of these two sections drifted from the store within an hour (bookkeeping rail 3): leases listed as waiting after they had landed, newer ones missing. Both are now rendered from the source of truth. A region reads
+
+    ## Delegated
+    <!-- stategen:delegated begin -->
+    generated <stamp> sig <store sig>
+    - #<id> ...
+    <!-- stategen:delegated end -->
+
+and a hand-typed body under either heading is replaced, never merged. The regions sit outside the hand budget (`AGENT_STATE_MAX_CHARS`): they are applied after the hand body was judged, and each is capped in lines.
+
+A generator that raises leaves a `STATE GENERATOR FAILED ... stale as of <stamp>` line in the region and no old text. Read time (`agent_state_briefing`) renders live; the file is rewritten only by `refresh_state_file`, called by the PreCompact hook.
+"""
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import tempfile
+import time
+
+import wl_core as C
+
+MAX_LINES = 25
+MAX_TEXT = 110
+
+
+def _stamp(now=None):
+    return time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(now if now is not None else time.time()))
+
+
+def _short(text):
+    t = " ".join(str(text or "").split())
+    return t if len(t) <= MAX_TEXT else t[: MAX_TEXT - 3] + "..."
+
+
+def _cap(lines):
+    if len(lines) <= MAX_LINES:
+        return lines
+    return [*lines[:MAX_LINES], "- (+%d more, see the store)" % (len(lines) - MAX_LINES)]
+
+
+def delegated_items(items, session_id):
+    return sorted(
+        (
+            r
+            for r in items or []
+            if r.get("state") == ">" and C.owned_by_me(r.get("owner"), session_id)
+        ),
+        key=lambda r: str(r["id"]),
+    )
+
+
+def render_delegated(items, session_id):
+    """One line per `[>]` item this session owns: id, worker, text."""
+    rows = delegated_items(items, session_id)
+    lines = [
+        "- #%s worker:%s %s"
+        % (r["id"], r.get("worker") or "none", _short(r.get("basetext") or r.get("text")))
+        for r in rows
+    ]
+    return _cap(lines) or ["(none)"]
+
+
+def render_waiting(leases):
+    """One line per lease with unlanded commits, an open hold or dirty paths."""
+    lines = []
+    for lz in sorted(leases or [], key=lambda x: str(x.get("id"))):
+        hold = lz.get("hold") or {}
+        held = bool(hold.get("open"))
+        unlanded = int(lz.get("unlanded") or 0)
+        dirty = int(lz.get("dirty") or 0)
+        if not (unlanded or held or dirty):
+            continue
+        row = "- %s unlanded:%d dirty:%d" % (lz.get("id"), unlanded, dirty)
+        boxes = lz.get("boxes") or []
+        if boxes:
+            row += " boxes:%s" % ",".join(str(b) for b in boxes)
+        if held:
+            row += " HELD(%s)" % _short(hold.get("reason") or hold.get("item") or "")
+        lines.append(row)
+    return _cap(lines) or ["(none)"]
+
+
+CACHE_TTL = 300
+FETCH_TIMEOUT = 90
+
+
+def _cache_path(root):
+    return os.path.join(
+        tempfile.gettempdir(),
+        "stategen-leases-%s.json" % hashlib.sha1(root.encode()).hexdigest()[:12],
+    )
+
+
+def fetch_leases(root, ttl=CACHE_TTL):
+    """The lease tool's JSON, cached for `ttl` seconds (the listing takes tens of seconds on a loaded host and the Stop check reads the briefing every turn); raises on a non-zero exit, a timeout or unparsable output."""
+    cache = _cache_path(root)
+    try:
+        if time.time() - os.stat(cache).st_mtime < ttl:
+            with open(cache, encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list):
+                return data
+    except (OSError, ValueError):
+        pass
+    p = subprocess.run(
+        [os.path.join(root, "run.sh"), "worktree", "leases", "--json"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=FETCH_TIMEOUT,
+        check=True,
+        stdin=subprocess.DEVNULL,
+    )
+    data = json.loads(p.stdout)
+    if not isinstance(data, list):
+        raise TypeError("leases --json is not a list")
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(cache), suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    os.replace(tmp, cache)
+    return data
+
+
+def _store_sig(items, session_id):
+    mine = sorted(
+        "%s:%s" % (r["id"], r["state"])
+        for r in items or []
+        if C.owned_by_me(r.get("owner"), session_id)
+    )
+    return hashlib.sha1("|".join(mine).encode("utf-8", "replace")).hexdigest()[:16]
+
+
+def region_text(key, lines, stamp, sig):
+    return "<!-- stategen:%s begin -->\ngenerated %s sig %s\n%s\n<!-- stategen:%s end -->" % (
+        key,
+        stamp,
+        sig,
+        "\n".join(lines),
+        key,
+    )
+
+
+def failed_text(key, exc, stale_stamp):
+    return (
+        "<!-- stategen:%s begin -->\nSTATE GENERATOR FAILED (%s: %s); stale as of %s\n"
+        "<!-- stategen:%s end -->"
+    ) % (key, type(exc).__name__, _short(exc), stale_stamp, key)
+
+
+def _replace_section(body, heading, region):
+    """Replace the body under `heading` (to the next `## ` line) with `region`, or append the section when absent."""
+    pat = re.compile(r"^%s[^\n]*\n.*?(?=^## |\Z)" % re.escape(heading), re.MULTILINE | re.DOTALL)
+    block = "%s\n%s\n\n" % (heading, region)
+    if pat.search(body):
+        return pat.sub(lambda _m: block, body, count=1)
+    return body.rstrip() + "\n\n" + block
+
+
+def apply_regions(body, items, leases, session_id, now=None, stale_stamp=None, lease_error=None):
+    """The body with both generated regions in place. A failed lease read, or a render that raises, becomes the FAILED line for that region only."""
+    stamp = _stamp(now)
+    stale = stale_stamp or stamp
+    try:
+        dreg = region_text(
+            "delegated", render_delegated(items, session_id), stamp, _store_sig(items, session_id)
+        )
+    except Exception as exc:
+        dreg = failed_text("delegated", exc, stale)
+    try:
+        if lease_error is not None:
+            raise lease_error
+        if leases is None:
+            raise RuntimeError("no lease data")
+        wsig = hashlib.sha1(
+            json.dumps(
+                [
+                    [
+                        lz.get("id"),
+                        lz.get("unlanded"),
+                        lz.get("dirty"),
+                        bool((lz.get("hold") or {}).get("open")),
+                    ]
+                    for lz in leases
+                ]
+            ).encode()
+        ).hexdigest()[:16]
+        wreg = region_text("waiting", render_waiting(leases), stamp, wsig)
+    except Exception as exc:
+        wreg = failed_text("waiting", exc, stale)
+    out = _replace_section(body or "", "## Delegated", dreg)
+    return _replace_section(out, "## Waiting to land", wreg)
+
+
+def _fail_both(body, exc, stale_stamp):
+    stale = stale_stamp or _stamp()
+    out = _replace_section(body or "", "## Delegated", failed_text("delegated", exc, stale))
+    return _replace_section(out, "## Waiting to land", failed_text("waiting", exc, stale))
+
+
+def render_for_briefing(root, session_id, body, stale_stamp=None):
+    """Read-time rendering: loads the store and the leases itself; any failure becomes the FAILED line."""
+    lease_error = None
+    leases = None
+    try:
+        leases = fetch_leases(root)
+    except Exception as exc:
+        lease_error = exc
+    try:
+        import wl_store as S
+
+        items = S.load(C.worklist_for(root), sync=False).items
+    except Exception as exc:
+        return _fail_both(body, exc, stale_stamp)
+    return apply_regions(
+        body, items, leases, session_id, stale_stamp=stale_stamp, lease_error=lease_error
+    )
+
+
+def refresh_state_file(root, session_id):
+    """Rewrite the generated regions inside this session's own section of STATE.md (PreCompact caller). True when the file changed. Other sections stay byte-identical; a file with no section of this session is left alone."""
+    import wl_store as S
+
+    path = S.agent_state_path(root, session_id)
+    text = path.read_text(encoding="utf-8")
+    sections = S.agent_state_parse(text, path.stat().st_mtime)
+    mine = S.agent_state_mine(sections, session_id)
+    if mine is None:
+        return False
+    mine["body"] = render_for_briefing(
+        root, session_id, mine["body"], stale_stamp=S.agent_state_stamp(mine["ts"])
+    )
+    merged = S.agent_state_render(sections)
+    if merged == text:
+        return False
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(merged)
+    os.replace(tmp, path)
+    return True

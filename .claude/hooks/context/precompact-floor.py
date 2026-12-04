@@ -131,6 +131,15 @@ def main():
         slug = B.session_slug(session_id)
         project = B.project_dir(event)
 
+        # Rail 3: refresh ONLY the generated `## Delegated` / `## Waiting to land` regions inside this session's own section. The hand-written rest of the document is untouched, so the floor still cannot demolish it.
+        try:
+            sys.path.insert(0, str(Path(project) / ".claude" / "hooks" / "stop"))
+            import wl_stategen as G
+
+            G.refresh_state_file(project, session_id)
+        except Exception as exc:
+            B.log_error("precompact-floor/stategen", exc)
+
         text, ids, state_md = facts(project, event, slug)
         snapshot = B.state_dir() / ("%s-precompact-facts.md" % slug)
         tmp = snapshot.with_suffix(".tmp")

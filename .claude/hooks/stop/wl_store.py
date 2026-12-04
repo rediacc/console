@@ -3368,6 +3368,19 @@ def agent_state_briefing(root, session_id, projects_dir=""):
         mine = agent_state_mine(sections, session_id)
         if mine is None:
             mine = next((s for s in sections if s["owner"] == AGENT_STATE_LEGACY_OWNER), None)
+    if mine is not None:
+        # RENDERED AT READ TIME (rail 3): `## Delegated` and `## Waiting to land` come from the store and the lease tool, never from the hand-typed body. A generator that raises leaves a STATE GENERATOR FAILED line, not the old text.
+        import wl_stategen as G
+
+        try:
+            mine = dict(
+                mine,
+                body=G.render_for_briefing(
+                    root, session_id, mine["body"], agent_state_stamp(mine["ts"])
+                ),
+            )
+        except Exception as exc:
+            mine = dict(mine, body=G._fail_both(mine["body"], exc, agent_state_stamp(mine["ts"])))
     live, _dead = agent_state_dead(agent_peer_sections(root, session_id), session_id, projects_dir)
     now = time.time()
     rows = [
