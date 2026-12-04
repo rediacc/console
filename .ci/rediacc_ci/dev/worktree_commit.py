@@ -76,7 +76,11 @@ def cmd_commit(args):
         return 1
     msg = os.path.realpath(msg)
     for step in (("add", "--", *targets), ("commit", "-q", "-F", msg, "--", *targets)):
-        done = _git(cwd, *step)
+        try:
+            done = _git(cwd, *step)
+        except subprocess.TimeoutExpired:
+            log.error("refused: git %s timed out after %ss" % (step[0], spike.GIT_TIMEOUT))
+            return 1
         if done.returncode != 0:
             log.error(
                 "refused: git %s failed: %s" % (step[0], (done.stderr or done.stdout).strip())

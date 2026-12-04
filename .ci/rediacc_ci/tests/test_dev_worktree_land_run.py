@@ -1740,6 +1740,17 @@ def test_batch_reset_keep_is_refused_when_a_foreign_commit_sits_in_the_range(
     assert not run.land_lock_path(repo).exists()
 
 
+def test_batch_a_rolled_back_lease_leaves_no_superseded_row(repo, tmp_path):
+    """The first pick of l2 is empty (l1 landed the change) and is recorded as superseded by l1's commit; the second conflicts and the lease is rolled back, so the row would name a commit the branch no longer holds. No row of l2 stays."""
+    narrow, _runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"code.txt": "one\n", "g.txt": "other\n"})
+    two = two_commit_lease(repo, "l2", {"code.txt": "one\n"}, {"g.txt": "g\n"})
+    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert any(line.startswith("deferred: lease l2") for line in lines), lines
+    assert [r for r in ledger_rows(repo) if r["lease"] == "l2"] == [], ledger_rows(repo)
+
+
 def after_pick(monkeypatch, sha, act):
     """Run `act()` right after the console pick of `sha` returns: what another session does in the checkout between two picks."""
     real = run._land_console

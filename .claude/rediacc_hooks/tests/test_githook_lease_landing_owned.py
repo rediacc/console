@@ -180,6 +180,65 @@ def test_a_lease_commit_of_an_unrelated_path_prints_no_note(tiny_lease):
     assert NOTE not in proc.stderr, proc.stderr
 
 
+LAND_WRAPPER = (
+    "import os, subprocess, sys\n"
+    "if sys.argv[1] != '-':\n"
+    "    open(sys.argv[1], 'w').write('%d fixture-1\\n' % os.getpid())\n"
+    "r = subprocess.run(['git', '-C', sys.argv[2], '-c', 'core.editor=true',"
+    " 'cherry-pick', '--continue'], capture_output=True, text=True)\n"
+    "sys.stderr.write(r.stderr)\n"
+    "sys.exit(r.returncode)\n"
+)
+
+
+def _tiny_pick(t) -> str:
+    """A conflicted pick left staged in the tiny repository: the picked commit moves the artifact's input (`src/a.txt`) and the output stays stale. Returns the tip before the continue."""
+    no_hooks = ("-c", "core.hooksPath=/dev/null")
+    ok = GD._env(COMMIT_POLICY_OK="1")
+    GD._git(t.repo, "switch", "-q", "-c", "side", env=ok)
+    (t.repo / "src" / "a.txt").write_text("beta\n", encoding="utf-8")
+    GD._git(t.repo, *no_hooks, "commit", "-q", "-m", "side", "--", "src/a.txt")
+    GD._git(t.repo, "switch", "-q", GD.BRANCH, env=ok)
+    (t.repo / "src" / "a.txt").write_text("gamma\n", encoding="utf-8")
+    GD._git(t.repo, *no_hooks, "commit", "-q", "-m", "main", "--", "src/a.txt")
+    tip = GD._git(t.repo, "rev-parse", "HEAD").stdout.strip()
+    stopped = GD._git(t.repo, *no_hooks, "cherry-pick", "side", check=False)
+    assert stopped.returncode != 0, "the fixture pick did not conflict"
+    (t.repo / "src" / "a.txt").write_text("resolved\n", encoding="utf-8")
+    GD._git(t.repo, "add", "--", "src/a.txt")
+    return tip
+
+
+def _continue_under(t, lock: str):
+    """`cherry-pick --continue` as a child of a process with a land's argv; `lock` is the lock path it writes its pid to, or "-" for none."""
+    t.marker.unlink(missing_ok=True)
+    return subprocess.run(
+        [sys.executable, "-c", LAND_WRAPPER, lock, str(t.repo), *_land_argv()],
+        cwd=t.repo,
+        env=GD._env(GEN_DOCS_PRECOMMIT_VERBOSE="1"),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_a_land_continue_skips_the_artifact_check_and_a_bare_continue_is_refused(tmp_path):
+    """The artifact check takes the landing-owned branch for a running land's own continue (githooks.artifacts_pre_commit), and refuses the same stale output once nothing owns the pick."""
+    t = GAT.Tiny(tmp_path)
+    t.build()
+    tip = _tiny_pick(t)
+    lock = t.repo / ".git" / LAND_LOCK_NAME
+    bare = _continue_under(t, "-")
+    assert bare.returncode != 0, "a continue with no land lock was admitted"
+    assert t.marker.is_file(), "the checker did not run for a continue nothing owns"
+    assert GAT.STALE in bare.stderr, bare.stderr[-2500:]
+    owned = _continue_under(t, str(lock))
+    assert owned.returncode == 0, owned.stderr[-2500:]
+    assert not t.marker.is_file(), "the checker ran for a running land's own continue"
+    assert "%stiny (out/gen.txt)" % NOTE in owned.stderr, owned.stderr[-2500:]
+    assert GD._git(t.repo, "rev-parse", "HEAD").stdout.strip() != tip
+
+
 # --------------------------------------------------------------------------- the gen-docs regions, in the real tree
 
 
@@ -324,6 +383,26 @@ class Pick:
         )
         return proc, self.w.head() != self.tip
 
+    def proceed_under_land(self, *argv: str):
+        """The same continue, run as a child of a process that carries `argv` and writes its own pid into the lock, as `worktree land` does. (process, HEAD moved)."""
+        code = (
+            "import os, subprocess, sys\n"
+            "open(sys.argv[1], 'w').write('%d fixture-1\\n' % os.getpid())\n"
+            "r = subprocess.run(['git', '-C', sys.argv[2], '-c', 'core.editor=true',"
+            " 'cherry-pick', '--continue'], capture_output=True, text=True)\n"
+            "sys.stderr.write(r.stderr)\n"
+            "sys.exit(r.returncode)\n"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", code, str(self.lock), str(self.w.repo), *argv],
+            cwd=self.w.repo,
+            env=GD._env(GEN_DOCS_PRECOMMIT_VERBOSE="1"),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return proc, self.w.head() != self.tip
+
     def close(self) -> None:
         for proc in self.procs:
             proc.kill()
@@ -343,14 +422,24 @@ def pick(world):
 
 
 def test_a_continued_pick_under_a_live_land_lock_is_admitted(pick):
-    pick.lock.write_text(
-        "%d fixture-1\n" % pick.spawn(pick.w.repo, *_land_argv()), encoding="utf-8"
-    )
-    proc, moved = pick.proceed()
+    """The continue runs below the land process, as it does when `worktree land` drives it."""
+    proc, moved = pick.proceed_under_land(*_land_argv())
     assert proc.returncode == 0, proc.stderr[-2500:]
     assert moved
     assert "%sdoc-regions (" % NOTE in proc.stderr, proc.stderr[-2500:]
     assert STALE_REGION not in proc.stderr
+
+
+def test_a_look_alike_land_beside_the_commit_is_refused(pick):
+    """A process with a land's argv and cwd and a lock naming it admits nothing when the commit does not run below it: both are the session's to forge."""
+    pick.lock.write_text(
+        "%d fixture-1\n" % pick.spawn(pick.w.repo, *_land_argv()), encoding="utf-8"
+    )
+    proc, moved = pick.proceed()
+    assert proc.returncode != 0, "a forged land beside the commit was admitted"
+    assert not moved
+    assert STALE_REGION in proc.stderr, proc.stderr[-2500:]
+    assert NOTE not in proc.stderr
 
 
 def _no_lock(_pick) -> str | None:

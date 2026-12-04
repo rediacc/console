@@ -463,3 +463,25 @@ def test_refresh_refuses_an_unknown_flag_and_two_flags(tmp_path):
         assert result.returncode == 1, args
         assert "Usage: ./run.sh worktree refresh <id> [--resolve|--abort]" in result.stderr, args
     assert spike.must(tree, "rev-parse", "HEAD") == old
+
+
+@pytest.mark.parametrize("mode", ["--resolve", "--abort"])
+@pytest.mark.parametrize("stray", ["untracked", "unstaged", "staged"])
+def test_refresh_stopped_tree_refuses_an_edit_beside_the_settlement(tmp_path, mode, stray):
+    """A stopped tree skips the dirty check only for the settlement of the stopped commit: an unrelated edit is refused by both forms and survives."""
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    if mode == "--resolve":
+        settle(tree)
+    if stray == "untracked":
+        spike.write(tree / "stray.txt", "x\n")
+    else:
+        spike.write(tree / "live.txt", "mine\n")
+        if stray == "staged":
+            spike.must(tree, "add", "--", "live.txt")
+    result = run_refresh(repo.root, "r", mode)
+    assert result.returncode == 1, result.stdout
+    assert "dirty" in result.stderr or "beside its stopped rebase" in result.stderr, result.stderr
+    assert rebasing(tree)
+    name = "stray.txt" if stray == "untracked" else "live.txt"
+    assert (tree / name).read_text(encoding="utf-8") in ("x\n", "mine\n")

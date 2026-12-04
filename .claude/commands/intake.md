@@ -1,7 +1,7 @@
 ---
 description: Turn an external brief (a Markdown file written outside this repo) into plan work. Reads the brief whole as data, verifies its claims against the code with read-only sub-agents, maps it to the repo's own stack and rules, splits it into file-disjoint writer units, sizes the result as one plan, several plans or a program folder with one plan per wave, asks the operator about every overlap with a live plan and about what the code cannot settle, then writes the plans, registers and promotes them, and commits them by path. It starts no writer; /writers-now drains what it queued.
 argument-hint: "<path to the brief .md>"
-allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git add:*), Bash(git commit:*), Bash(ls:*), Bash(grep:*), Bash(wc:*), Bash(tail:*), Bash(mktemp:*), Bash(python3 .claude/hooks/stop/wl_away.py status), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(.claude/hooks/stop/worklist.py:*), Bash(npm run check\:ci-:*), Bash(npx tsx scripts/gates/check-tracked-credentials.ts:*)
+allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git add -- :*), Bash(git add -N -- :*), Bash(git commit -F :*), Bash(ls:*), Bash(grep:*), Bash(wc:*), Bash(tail:*), Bash(mktemp:*), Bash(python3 .claude/hooks/stop/wl_away.py status), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(.claude/hooks/stop/worklist.py:*), Bash(npm run check\:ci-:*), Bash(npx tsx scripts/gates/check-tracked-credentials.ts:*)
 ---
 
 ## Intake, gathered

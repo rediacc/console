@@ -144,6 +144,11 @@ def _merge_file(base, ours, theirs):
 def gen_docs_region(base, ours, theirs, path):
     """A text merge whose conflict hunks all lie inside `gen-docs` regions keeps HEAD's side of them; the lander runs gen-docs."""
     if ours is None or theirs is None:
+        if base is None:
+            adder = "the pick" if ours is None else "HEAD"
+            return Stop(
+                "%s: absent from the base and from the other side, added by %s" % (path, adder)
+            )
         return Stop("%s: deleted on one side, changed on the other" % path)
     rc, merged = _merge_file(base, ours, theirs)
     if rc < 0 or rc > 127:
@@ -369,9 +374,13 @@ def _proofs_slot(data, side):
     if end is None or start is None:
         return text, {}
     stop = start + 1
-    while stop < end and lines[stop][:1] in (" ", "\t"):
-        stop += 1
-    entries = _proof_entries(lines[start + 1 : stop], side)
+    seen = stop
+    # YAML lets a blank line sit between list entries: it belongs to the list while an indented line follows it.
+    while seen < end and (lines[seen][:1] in (" ", "\t") or not lines[seen].strip()):
+        seen += 1
+        if lines[seen - 1].strip():
+            stop = seen
+    entries = _proof_entries([ln for ln in lines[start + 1 : stop] if ln.strip()], side)
     if not entries:
         return text, {}
     return "".join([*lines[:start], PROOFS_SLOT + "\n", *lines[stop:]]), entries
@@ -476,6 +485,11 @@ def _merge_slotted(base, ours, theirs):
 def docs_proofs(base, ours, theirs, path):
     """A docs page as text, with the front-matter `proofs:` list merged by proof id and `<!-- proof: ids -->` lines by id; a prose conflict, or one id with two refs or hashes, stops."""
     if ours is None or theirs is None:
+        if base is None:
+            adder = "the pick" if ours is None else "HEAD"
+            return Stop(
+                "%s: absent from the base and from the other side, added by %s" % (path, adder)
+            )
         return Stop("%s: deleted on one side, changed on the other" % path)
     try:
         b_text, b_proofs = _proofs_slot(base, "base")

@@ -1385,7 +1385,7 @@ def _lease_tree(repo: str) -> str:
     return cp.lease_root(repo) if repo else ""
 
 
-# A RUNNING LAND'S OWN CONTINUE IS LANDING-OWNED TOO (PR-TASK 29d3123a, operator ASKED:2026-12-04T04:45Z). A clean pick runs no pre-commit; a pick the land resolved and continues does, in the main checkout, before the land's generate step rebuilds what the pick left stale, so both checks refused the land's own `cherry-pick --continue` (2026-12-04, twice: the gen-docs regions, then the CLI contract i18n). Both must hold, and neither alone admits anything: a `CHERRY_PICK_HEAD` in this tree, and `<git-common-dir>/rediacc-land.lock` naming a pid that is, right now, a `worktree land` run of this checkout by the Stop hook's own reading (`wl_checks.argv_land` and `_same_checkout`, the pair `land_running` is made of). The lock's first word is used only as a decimal pid, never as a path or a command. A missing, unreadable, empty or non-numeric lock, a dead pid, a live pid that is no land (a forged or reused one), a dry `land <id>`, a land of another checkout, and a Stop-hook module that cannot be imported all answer False, which leaves every refusal below as it was. No environment variable reaches this.
+# A RUNNING LAND'S OWN CONTINUE IS LANDING-OWNED TOO (PR-TASK 29d3123a, operator ASKED:2026-12-04T04:45Z). A clean pick runs no pre-commit; a pick the land resolved and continues does, in the main checkout, before the land's generate step rebuilds what the pick left stale, so both checks refused the land's own `cherry-pick --continue` (2026-12-04, twice: the gen-docs regions, then the CLI contract i18n). Both must hold, and neither alone admits anything: a `CHERRY_PICK_HEAD` in this tree, and `<git-common-dir>/rediacc-land.lock` naming a pid that is, right now, a `worktree land` run of this checkout by the Stop hook's own reading (`wl_checks.argv_land` and `_same_checkout`, the pair `land_running` is made of). The lock's first word is used only as a decimal pid, never as a path or a command. A missing, unreadable, empty or non-numeric lock, a dead pid, a live pid that is no land (a forged or reused one), a land that is no ancestor of the committing process (a look-alike running beside it), a dry `land <id>`, a land of another checkout, and a Stop-hook module that cannot be imported all answer False, which leaves every refusal below as it was. No environment variable reaches this.
 _LOCK_PID = re.compile(r"[1-9][0-9]{0,9}")
 
 
@@ -1398,6 +1398,21 @@ def _land_readers():
     finally:
         if inserted and stop in sys.path:
             sys.path.remove(stop)
+
+
+def _is_ancestor(pid: int, proc: str = "/proc") -> bool:
+    """True when `pid` is this hook's own process or one of its parents, read from the `ppid` field of each `/proc/<p>/stat`. A land's commit runs below the land; a process that merely LOOKS like one (its argv and cwd are the session's to choose) and runs beside the commit is no ancestor of it."""
+    here, seen = os.getpid(), set()
+    while here > 1 and here not in seen:
+        if here == pid:
+            return True
+        seen.add(here)
+        try:
+            stat = pathlib.Path(proc, str(here), "stat").read_text(encoding="utf-8")
+            here = int(stat.rpartition(")")[2].split()[1])
+        except (OSError, ValueError, IndexError):
+            return False
+    return here == pid
 
 
 def _land_pick(repo: str) -> bool:
@@ -1419,7 +1434,11 @@ def _land_pick(repo: str) -> bool:
             for a in pathlib.Path("/proc", str(pid), "cmdline").read_bytes().split(b"\0")
             if a
         ]
-        return bool(checks.argv_land(argv) and checks._same_checkout(pid, repo, "/proc"))
+        return bool(
+            checks.argv_land(argv)
+            and checks._same_checkout(pid, repo, "/proc")
+            and _is_ancestor(pid)
+        )
     except (ImportError, SyntaxError, AttributeError, OSError, ValueError):
         return False
 

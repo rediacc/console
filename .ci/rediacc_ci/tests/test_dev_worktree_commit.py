@@ -6,10 +6,12 @@ import os
 import pathlib
 import subprocess
 import sys
+import types
 
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.dev import worktree_commit as wc
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.tests.test_dev_worktree_lease import (
@@ -136,3 +138,22 @@ def test_commit_keeps_an_identity_the_environment_sets(leased, tmp_path):
     result = run_commit(tree, "--msg", msg, "--", "a.txt")
     assert result.returncode == 0, result.stderr
     assert spike.must(tree, "log", "-1", "--format=%ae %ce") == "t@example.test t@example.test"
+
+
+def test_commit_step_that_times_out_is_a_refusal_not_a_traceback(
+    leased, tmp_path, monkeypatch, capsys
+):
+    _repo, tree = leased
+    monkeypatch.chdir(tree)
+
+    def hang(*_args, **_kwargs):
+        raise subprocess.TimeoutExpired(cmd="git", timeout=1)
+
+    monkeypatch.setattr(
+        wc.spike, "load_commit_policy", lambda: types.SimpleNamespace(lease_root=lambda _cwd: True)
+    )
+    monkeypatch.setattr(wc.subprocess, "run", hang)
+    (tree / "f.txt").write_text("x", encoding="utf-8")
+    code = wc.cmd_commit(["--msg", message(tmp_path, "feat: x\n"), "--", "f.txt"])
+    assert code == 1
+    assert "timed out" in capsys.readouterr().err

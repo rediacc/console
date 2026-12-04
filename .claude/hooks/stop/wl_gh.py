@@ -40,6 +40,8 @@ GH_READ_PAUSE_S = 2
 DEFAULT_TIMEOUT_S = 25
 # rc for a spawn that timed out (the coreutils `timeout` convention) and for one that could not run at all (command not found).
 RC_TIMEOUT = 124
+# The runner's own answer once its total budget is spent: rc 124 like a spawn timeout, but final, since a retry could only spend the same budget again.
+BUDGET_SPENT = "the Stop hook's %ds gh budget for this read is spent"
 RC_SPAWN = 127
 # rc for a `write` whose argv is not a write: refused before anything is spawned.
 RC_REFUSED = 125
@@ -103,7 +105,7 @@ def runner(
                 return (
                     RC_TIMEOUT,
                     "",
-                    "the Stop hook's %ds gh budget for this read is spent" % (budget_s or 0),
+                    BUDGET_SPENT % (budget_s or 0),
                 )
             limit = min(timeout, left)
         return spawn(argv, cwd=cwd, timeout=limit)
@@ -145,7 +147,7 @@ def read_raw(
         # A timeout is transient whatever the runner wrote: "gh timed out after 25s" matches no transient pattern, so before this one slow `gh` was never retried and the PR-freshness check went blind on it.
         if result[0] == 0:
             return None
-        if result[0] == RC_TIMEOUT:
+        if result[0] == RC_TIMEOUT and not result[2].startswith(BUDGET_SPENT.partition("%")[0]):
             return str(retry.TIMED_OUT_TEXT)
         return result[2] or result[1] or "failed"
 

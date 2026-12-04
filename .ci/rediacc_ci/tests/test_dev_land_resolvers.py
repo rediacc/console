@@ -637,6 +637,37 @@ def test_docs_proofs_a_deletion_against_a_change_stops():
     assert "loopback-host" in result.reason
 
 
+def test_docs_proofs_folds_a_list_with_a_blank_line_between_entries():
+    """YAML allows a blank line inside the list; the fold used to stop at it, leaving the later entries as raw front matter beside a second list."""
+    gap = "  - id: loopback-host\n"
+    assert gap in DOC_THEIRS
+    theirs = DOC_THEIRS.replace(gap, "\n" + gap, 1)
+    result = _doc(DOC_BASE, DOC_OURS, theirs)
+    assert isinstance(result, lr.Resolved), result
+    text = result.content.decode()
+    assert text.count("proofs:") == 1, text
+    assert text == DOC_MERGED
+
+
+def test_docs_proofs_a_blank_line_cannot_hide_a_duplicate_id():
+    gap = "  - id: org-executor-resolver\n"
+    ours = DOC_OURS.replace(gap, "\n" + gap, 1)
+    ours = ours.replace(
+        "---\n\n# On-Premise",
+        "  - id: mcp-rate-calls\n    ref: a.ts#x\n    hash: 1\n---\n\n# On-Premise",
+        1,
+    )
+    result = _doc(DOC_BASE, ours, DOC_THEIRS)
+    assert isinstance(result, lr.Stop), result
+
+
+def test_docs_proofs_a_page_only_the_pick_adds_is_named_as_an_add():
+    result = lr.resolve(lr.load_table(ROOT), ".", DOC, None, None, DOC_THEIRS.encode())
+    assert isinstance(result, lr.Stop)
+    assert "deleted on one side" not in result.reason, result.reason
+    assert "added by the pick" in result.reason, result.reason
+
+
 def test_docs_proofs_honours_a_one_sided_removal():
     ours = DOC_MERGED.replace(
         "  - id: mcp-rate-calls\n    ref: packages/shared/src/mcp-host/rate.ts#RATE_CALLS_PER_MINUTE\n    hash: e5e6dafa2aa4\n",

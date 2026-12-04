@@ -313,6 +313,20 @@ def test_g16_a_spent_budget_answers_124_without_spawning(fake):
     assert len(f.calls) == 2
 
 
+def test_g16b_a_spent_budget_is_not_retried_or_slept_on(fake):
+    """The budget's own rc 124 is final: a retry could only spend the same budget again and add a pause per read."""
+    f = fake((0, "{}", ""))
+    naps: list[float] = []
+    # the deadline is fixed at 0.0 + 45 and every later read of the clock is past it
+    ticks = iter([0.0, 100.0, 100.0, 100.0, 100.0])
+    run = G.runner("/r", timeout=20, budget_s=45, clock=lambda: next(ticks))
+    data, err = G.call(["api", "x"], run=run, sleep=naps.append)
+    assert data is None
+    assert "budget" in err
+    assert naps == [], "no pause before a retry that cannot spawn"
+    assert f.calls == []
+
+
 # ---- the cache helpers ----
 
 

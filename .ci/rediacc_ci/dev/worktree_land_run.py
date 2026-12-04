@@ -565,6 +565,36 @@ def _record_skipped(ctx, sha, head, emit):
         )
 
 
+def _drop_skipped(ctx, emit):
+    """Take back the superseded rows `_record_skipped` wrote for the picks of a lease that was rolled back: `reset --keep` dropped the commit a row names as the one that held the change, so gc would read a skipped commit as landed while the change is no longer on the branch. Only the rows of this lease and these shas go; a failure is named in a note."""
+    if not ctx.skipped:
+        return
+    store = git(ctx.live, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    path = pathlib.Path(store.stdout.strip() or ".") / SUPERSEDED_REL
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        kept = []
+        for line in lines:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                row = None
+            if (
+                isinstance(row, dict)
+                and row.get("lease") == ctx.lease_id
+                and row.get("sha") in ctx.skipped
+            ):
+                continue
+            kept.append(line)
+        if len(kept) != len(lines):
+            path.write_text("".join(x + "\n" for x in kept), encoding="utf-8")
+    except OSError as exc:
+        emit(
+            "note: the superseded rows of lease %s could not be taken back (%s: %s); remove them from the ledger by hand"
+            % (ctx.lease_id, path, exc)
+        )
+
+
 def _skip_empty(cwd, key, run, ctx):
     """`cherry-pick --skip` for the empty pick in progress in `cwd`, one `skip-empty` step line. Returns git's result (of a sequence: the rest of it, which may stop on a later commit), or None when the pick is still the one in progress, with the stop line emitted."""
     sha = _pick_head(cwd)
@@ -1860,6 +1890,7 @@ def _batch_picks(leases, me, run, kw):
             else:
                 rolled, paths = _roll_back(plan, befores, run)
                 if rolled:
+                    _drop_skipped(ctx, run.emit)
                     deferred.append(plan.lease_id)
                     run.emit(_deferred_line(plan.lease_id, paths))
                     continue

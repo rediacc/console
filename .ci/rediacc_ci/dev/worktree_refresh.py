@@ -108,6 +108,28 @@ def _changed_path(row):
     return fields[8] if fields[0] == "1" and len(fields) == 9 else ""
 
 
+def _strays(tree, ignore=()):
+    """The status rows of a tree stopped mid-rebase that are no part of the settlement: an untracked file, a skip-worktree or assume-unchanged flag, an unstaged edit, and a staged path the stopped commit (`REBASE_HEAD`) does not touch. Unmerged paths and the staged settlement of the stopped commit's own files are the work the rebase goes on with, and `ignore` names the paths (a submodule the console lists as changed) that are no edit of the lease. None when git could not say."""
+    rows = lease._dirty_rows(tree)
+    if rows is None:
+        return None
+    touched = spike.git(tree, "diff-tree", "--no-commit-id", "--name-only", "-r", "REBASE_HEAD")
+    owned = set(touched.stdout.split()) if touched.returncode == 0 else None
+    found = []
+    for row in rows:
+        fields = row.split(" ", 8)
+        kind = fields[0]
+        if kind == "u" or (kind == "1" and len(fields) == 9 and fields[8] in ignore):
+            continue
+        if kind in ("1", "2"):
+            status = fields[1]
+            path = fields[-1].split("\t")[0] if kind == "2" else fields[-1]
+            if status[1] == "." and (owned is None or path in owned):
+                continue
+        found.append(row)
+    return found
+
+
 def _stored_targets(root, record, lease_id):
     """`_targets` of a stopped refresh, read from its record so the second run finishes onto the tips the first one stopped on, wherever the live branch went since."""
     stopped = record[STOPPED]
@@ -193,6 +215,19 @@ def _abort(root, record, lease_id):
         message = "lease %s has no stopped refresh to abort, so nothing is moved" % lease_id
         raise lease.LeaseRefusedError(message)
     targets, _tip, heads = _stored_targets(root, record, lease_id)
+    for key, tree, *_ in targets:
+        if _rebasing(tree):
+            strays = _strays(tree, {k for k, *_ in targets})
+            if strays is None or strays:
+                message = (
+                    "lease %s holds edits beside its stopped rebase in %s (%s), so `--abort` would discard them; commit or remove them first"
+                    % (
+                        lease_id,
+                        key,
+                        "; ".join(strays[:3]) if strays else "git could not say",
+                    )
+                )
+                raise lease.LeaseRefusedError(message)
     _restore(targets, heads)
     del record[STOPPED]
     lease._write_record(root, record)
@@ -249,10 +284,11 @@ def refresh(root, lease_id, mode=""):
     stopped_keys = {key for key, tree, *_ in targets if resumed and _rebasing(tree)}
     for key, tree, _store, _old, _new in targets:
         if key in stopped_keys:
-            continue
-        rows = lease._dirty_rows(tree)
-        if rows:
-            rows = [row for row in rows if _changed_path(row) not in stopped_keys]
+            rows = _strays(tree, stopped_keys)
+        else:
+            rows = lease._dirty_rows(tree)
+            if rows:
+                rows = [row for row in rows if _changed_path(row) not in stopped_keys]
         if rows is None or rows:
             message = "lease %s is dirty in %s (%s), so it is not refreshed" % (
                 lease_id,
