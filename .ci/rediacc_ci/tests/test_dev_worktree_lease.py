@@ -4423,3 +4423,56 @@ def test_leases_json_and_text_carry_the_boxes(box_repo):
     ]
     text = run_verb(box_repo.root, "leases").stdout
     assert "boxes: %s#%s (declared)" % (FX_PLAN, FX_OPEN) in text, text
+
+
+# ---- operator ruling ASKED:2026-12-04T17:57Z: landing closes a writer's item by itself, citing the landed commit ----
+
+
+def _item(item_id, text, worker="", state=">"):
+    return {"id": item_id, "state": state, "text": text, "worker": worker}
+
+
+def test_items_to_close_reads_the_land_placeholder_and_the_agent_naming_the_lease():
+    items = [
+        _item("a1", "writer for the land fixes", worker="land:d778be9d-387"),
+        _item("b2", "lease d778be9d-387: fix the land tail", worker="agentabc"),
+        _item("c3", "lease d778be9d-387: another writer's row", worker="agentother"),
+        _item("d4", "lease d778be9d-3870: a longer id", worker="agentabc"),
+        _item("e5", "lease d778be9d-387 already closed", worker="agentabc", state="x"),
+        _item("f6", "placeholder of another lease", worker="land:d778be9d-38"),
+    ]
+    assert lease.items_to_close(items, "d778be9d-387", "agentabc") == ["a1", "b2"]
+
+
+def test_control_items_to_close_names_nothing_without_an_agent_for_a_text_match():
+    items = [_item("b2", "lease d778be9d-387: fix", worker="")]
+    assert lease.items_to_close(items, "d778be9d-387", "") == []
+
+
+def test_close_items_ticks_each_with_the_landed_shas_through_the_worklist_verb(tmp_path):
+    root = tmp_path / "root"
+    script = root / lease.WORKLIST_REL
+    script.parent.mkdir(parents=True)
+    log_file = tmp_path / "argv.log"
+    script.write_text(
+        "import sys, json\nopen(%r, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n" % str(log_file),
+        encoding="utf-8",
+    )
+    items = [_item("a1", "writer", worker="land:ld")]
+    shas = ["0123456789abcdef0123", "fedcba9876543210fedc"]
+    rc, lines = lease.close_items(root, "feedface", "ld", "agent-x", shas, items=items)
+    assert rc == 0, lines
+    argv = [json.loads(line) for line in log_file.read_text().splitlines()]
+    assert argv == [["--tick", "feedface", "a1", "landed ld as 0123456789ab fedcba987654"]]
+    assert any("a1" in line for line in lines), lines
+
+
+def test_close_items_a_refused_tick_is_rc_1_and_names_the_item(tmp_path):
+    root = tmp_path / "root"
+    script = root / lease.WORKLIST_REL
+    script.parent.mkdir(parents=True)
+    script.write_text("import sys\nprint('refused: nope')\nsys.exit(1)\n", encoding="utf-8")
+    items = [_item("a1", "writer", worker="land:ld")]
+    rc, lines = lease.close_items(root, "feedface", "ld", "", ["0123456789abcdef"], items=items)
+    assert rc == 1
+    assert any("a1" in line and "refused: nope" in line for line in lines), lines

@@ -3942,3 +3942,47 @@ def test_run_followups_calls_rail_4_with_the_investigation_rows(monkeypatch):
     assert seen["refused_marks"] == ["note: review-mark x"]
     assert seen["landed"] == ["abc"]
     assert any(line.startswith("owed: followup tick-proven") for line in lines), lines
+
+
+# ---- operator ruling ASKED:2026-12-04T17:57Z: the landing closes the writer's items ----
+
+
+def _closing(calls, seen):
+    steps = calls.steps(lambda _p, _s: BOX_TEXT)
+
+    def close_items(landed_shas):
+        seen.append(list(landed_shas))
+        return 0, ["closed #a1"]
+
+    return steps._replace(close_items=close_items)
+
+
+def test_all_closes_the_items_with_the_landed_shas_in_one_step(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    seen: list = []
+    lines: list[str] = []
+    plan = run.LandPlan(repo, "lease1", [], [sha], {sha: boxed_message()})
+    rc = run.land_all(
+        plan,
+        "d778",
+        _closing(Calls(repo), seen),
+        emit=lines.append,
+        shard_check=NOOP_GATE,
+        after=lambda _live, _me, **_kw: 0,
+    )
+    assert rc == 0, lines
+    assert seen == [[sh(repo, "rev-parse", "HEAD")]]
+    assert [line for line in lines if line.startswith("step close-items")] == [
+        "step close-items rc=0"
+    ], lines
+    assert "closed #a1" in lines
+
+
+def test_batch_closes_each_green_lease_items(repo):
+    item, calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    seen: list = []
+    item = item._replace(steps=_closing(calls, seen))
+    rc, lines = land_batch([item])
+    assert rc == 0, lines
+    assert len(seen) == 1, lines
+    assert "step close-items l1 rc=0" in lines, lines

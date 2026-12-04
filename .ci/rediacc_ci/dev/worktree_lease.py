@@ -1604,19 +1604,87 @@ def _review_commit(root, me):
     return done.returncode, (done.stdout or "") + (done.stderr or "")
 
 
+LAND_WORKER = "land:%s"
+CLOSE_SHA = 12
+
+
+def _same_agent(worker, agent):
+    """True when an item's worker names the lease's writer: equal, or one id ends with the other (a lease records the full agent id, an item may carry its tail)."""
+    if not worker or not agent:
+        return False
+    short, full = sorted((worker, agent), key=len)
+    return len(short) >= 8 and full.endswith(short)
+
+
+def items_to_close(items, lease_id, agent):
+    """The ids of the open items a landing of `lease_id` closes (operator ruling ASKED:2026-12-04T17:57Z): each leased to the placeholder worker `land:<lease id>`, and each whose text names the lease id as a whole word and is leased to the lease's writer `agent`."""
+    named = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(lease_id))
+    found = []
+    for item in items or ():
+        if item.get("state") in ("x", "~"):
+            continue
+        worker = str(item.get("worker") or "")
+        if worker == LAND_WORKER % lease_id or (
+            named.search(str(item.get("text") or "")) and _same_agent(worker, agent)
+        ):
+            found.append(str(item["id"]))
+    return found
+
+
+def close_items(root, me, lease_id, agent, landed_shas, *, items=None):
+    """Tick every item `items_to_close` names with `landed <lease> as <landed shas>` through `worklist.py --tick`. `(rc, lines)`; rc 1 when the worklist cannot be read or a tick is refused, each named."""
+    if items is None:
+        with _project_env(root):
+            items = _read_items(root)
+    if items is None:
+        return 1, [
+            "close-items: the worklist could not be read, so no item of lease %s is closed"
+            % lease_id
+        ]
+    ids = items_to_close(items, lease_id, agent)
+    if not ids:
+        return 0, ["close-items: no open item names lease %s" % lease_id]
+    evidence = "landed %s as %s" % (lease_id, " ".join(s[:CLOSE_SHA] for s in landed_shas))
+    rc, lines = 0, []
+    for item_id in ids:
+        done = subprocess.run(
+            [
+                sys.executable,
+                str(pathlib.Path(root) / WORKLIST_REL),
+                "--tick",
+                me,
+                item_id,
+                evidence,
+            ],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if done.returncode:
+            rc = 1
+            tail = ((done.stdout or "") + (done.stderr or "")).strip()[-400:]
+            lines.append(
+                "close-items: #%s not ticked (rc=%d): %s" % (item_id, done.returncode, tail)
+            )
+        else:
+            lines.append("close-items: ticked #%s: %s" % (item_id, evidence))
+    return rc, lines
+
+
 def _batch_item(root, lease_id, me):
     """The `worktree_land_run.BatchLease` of one lease: its plan (`land_plan` refuses first), the steps that read its record and the worklist, its writer and its dirty rows."""
     plan = _land_run_plan(root, lease_id)
     record = _record_of(root, lease_id)
+    agent = str(record.get("agent") or "")
     steps = worktree_land_run.AllSteps(
         ticks=lambda: land_ticks(root, lease_id, run=True, me=me),
         review_commit=lambda: _review_commit(root, me),
         gc=lambda: run_gc(root, write=True, only=lease_id),
         box_text=lambda plan_name, sig: _box_text(root, plan_name, sig),
+        close_items=lambda shas: close_items(root, me, lease_id, agent, shas),
     )
-    return worktree_land_run.BatchLease(
-        plan, steps, str(record.get("agent") or ""), tuple(_lease_dirty(record))
-    )
+    return worktree_land_run.BatchLease(plan, steps, agent, tuple(_lease_dirty(record)))
 
 
 def _cmd_all(lease_id, me, bench_unapplied):

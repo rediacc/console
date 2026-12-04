@@ -1099,13 +1099,14 @@ def place_shards(live, run, shard_check=SHARD_CHECK):
 class AllSteps(NamedTuple):
     """The steps of `land_all` that read the lease record and the worklist, supplied by `worktree_lease`.
 
-    `ticks()` -> (lines, rc) runs `land <id> --ticks --run`; `review_commit()` -> (rc, text) runs `worklist.py --review-commit <me>`; `gc()` -> (rc, lines) runs `run_gc(write=True, only=<id>)`; `box_text(plan, sig)` -> the open box's text, or None.
+    `ticks()` -> (lines, rc) runs `land <id> --ticks --run`; `review_commit()` -> (rc, text) runs `worklist.py --review-commit <me>`; `gc()` -> (rc, lines) runs `run_gc(write=True, only=<id>)`; `box_text(plan, sig)` -> the open box's text, or None; `close_items(landed shas)` -> (rc, lines) ticks the writer's open items citing the landed commits (operator ruling ASKED:2026-12-04T17:57Z), None for no such step.
     """
 
     ticks: object
     review_commit: object
     gc: object
     box_text: object
+    close_items: object = None
 
 
 def land_lock_path(live) -> pathlib.Path:
@@ -1630,6 +1631,16 @@ def run_followups(live, me, landed_shas, accepts_run, refused_marks, emit):
     return land_followups.report(steps, emit)
 
 
+def _close_items(steps, landed_shas, run, name):
+    """The `close-items` step of a landed lease, or 0 when its steps name none."""
+    if steps.close_items is None:
+        return 0
+    rc, lines = steps.close_items(landed_shas)
+    for line in lines:
+        run.emit(line)
+    return run.step(name, rc)
+
+
 def _refused_marks(notes):
     return [n for n in notes if "review-mark" in n]
 
@@ -1785,6 +1796,7 @@ def _land_all_locked(plan, me, steps, run, **kw):
         emit(line)
     if run.step("gc", rc):
         return 1
+    closed = _close_items(steps, [landed for _lease_sha, landed in ctx.landed], run, "close-items")
     run.notes.extend(ctx.notes)
     owed = run_followups(
         plan.live,
@@ -1798,7 +1810,7 @@ def _land_all_locked(plan, me, steps, run, **kw):
     still = set(_status_paths(plan.live))
     for line in _tick_commit_lines([p for p in written if p in still]):
         emit(line)
-    return 1 if owed else 0
+    return 1 if owed or closed else 0
 
 
 # ---------------------------------------------------------------- land --batch (finding #401d5201)
@@ -2870,6 +2882,8 @@ def _batch_tail(landed, outcome, me, run, kw):
             for line in gc_lines:
                 emit(line)
             ok = not run.step("gc %s" % name, rc)
+        if ok:
+            _close_items(steps, [sha for _l, sha in entry.ctx.landed], run, "close-items %s" % name)
         (ticked if ok else names).append(name)
     landed_shas = [sha for e in ready for _lease_sha, sha in e.ctx.landed]
     if run_followups(live, me, landed_shas, run.accepts, _refused_marks(run.notes), emit):
