@@ -128,6 +128,9 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'organizations.owner_user_id': 'ownership, moved only by a transfer, never by a level',
   'organizations.customer_id': 'billing identity',
   'organizations.data_region': 'data residency, chosen at creation; not a security level',
+  'organizations.posture_level':
+    'the derived label the one-time stamp writes (`meets` over the settings above); an output of the levels, not a setting an owner sets',
+  'organizations.posture_stamped_at': 'when the one-time stamp wrote posture_level; bookkeeping',
   'organizations.console_executor_blocked_at': 'a root (operator) switch, not an org-set value',
   'organizations.ai_credits_blocked_at': 'a root (operator) switch, not an org-set value',
   'organizations.executor_placement': 'executor placement bookkeeping',
