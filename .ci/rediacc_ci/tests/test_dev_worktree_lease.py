@@ -1425,6 +1425,8 @@ def stub_followups(monkeypatch, seen):
         return 0
 
     monkeypatch.setattr(lease.worktree_land_run, "run_followups", record)
+    # A fixed clock, so every step line reads `<s>s` as 0s whatever the host's load.
+    monkeypatch.setattr(lease.worktree_land_run, "CLOCK", lambda: 0.0)
 
 
 def land_all_in_process(repo, monkeypatch, capsys, *extra):
@@ -1441,6 +1443,8 @@ def land_all_in_process(repo, monkeypatch, capsys, *extra):
 
     monkeypatch.setattr(lease.worktree_land_run, "after_picks", after)
     stub_followups(monkeypatch, seen)
+    # The single land places new tests before its check, as the batch does; the fixture holds no coverage gate.
+    monkeypatch.setattr(lease.worktree_land_run, "_coverage", lambda _live, _check: (0, ""))
     monkeypatch.setattr(
         lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
     )
@@ -1453,13 +1457,13 @@ def test_land_all_lands_the_lease_step_by_step_and_collects_the_tree(landing, mo
     lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
     rc, out, seen = land_all_in_process(repo, monkeypatch, capsys)
     assert rc == 0, out.out + out.err
-    tops = [re.match(r"^step (\S+) rc=\d+$", line) for line in out.out.splitlines()]
+    tops = [re.match(r"^step (\S+) rc=\d+ \d+s$", line) for line in out.out.splitlines()]
     steps = [m.group(1) for m in tops if m and m.group(1) in ALL_ORDER]
     assert steps == ALL_ORDER, out.out
     assert (repo.root / "feat.txt").is_file()
     assert (repo.root / "chk.txt").is_file()
     assert (repo.root / SUB / "sub-new.txt").is_file()
-    assert "step check test -f chk.txt rc=0" in out.out.splitlines()
+    assert "step check test -f chk.txt rc=0 0s" in out.out.splitlines()
     assert not tree.exists(), "gc --write of this lease removes the landed tree"
     assert seen["review"] == ["feedface"]
     assert [s[1] for s in seen["after"]] == ["feedface"]
@@ -1563,8 +1567,8 @@ def test_land_batch_lands_two_leases_and_collects_both(landing, monkeypatch, cap
     )
     assert rc == 0, out.out + out.err
     lines = out.out.splitlines()
-    assert "step picks ld rc=0" in lines, out.out
-    assert "step picks ld2 rc=0" in lines, out.out
+    assert "step picks ld rc=0 0s" in lines, out.out
+    assert "step picks ld2 rc=0 0s" in lines, out.out
     for name in ("feat.txt", "chk.txt", "two.txt", SUB + "/sub-new.txt"):
         assert (repo.root / name).is_file(), name
     assert not tree.exists(), "gc --write collects the first landed tree"

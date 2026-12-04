@@ -41,7 +41,7 @@ FOLLOWUPS: list = []
 
 @pytest.fixture(autouse=True)
 def _recorded_followups(monkeypatch):
-    """Rail 4 (`land_followups`) reads the real worklist, boxes and generators; every land here records its call instead, and a test that asks for a red follow-up sets `FOLLOWUPS_RC`."""
+    """Rail 4 (`land_followups`) reads the real worklist, boxes and generators; every land here records its call instead, and a test that asks for a red follow-up sets `FOLLOWUPS_RC`. The step clock is fixed too."""
     FOLLOWUPS.clear()
     FOLLOWUPS_RC[0] = 0
 
@@ -59,6 +59,8 @@ def _recorded_followups(monkeypatch):
         return FOLLOWUPS_RC[0]
 
     monkeypatch.setattr(run, "run_followups", record)
+    # A fixed clock, so every step line reads its elapsed seconds as 0s whatever the host's load.
+    monkeypatch.setattr(run, "CLOCK", lambda: 0.0)
 
 
 FOLLOWUPS_RC = [0]
@@ -109,7 +111,7 @@ def test_clean_pick_lands_with_x_line(repo):
     sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b\n\nPR-TASK: 1")
     lines: list[str] = []
     assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0
-    assert lines == ["step pick %s rc=0" % sha[:12]]
+    assert lines == ["step pick %s rc=0 0s" % sha[:12]]
     assert (repo / "code.txt").read_text() == "b\n"
     assert "cherry picked from commit %s" % sha in sh(repo, "log", "-1", "--format=%B")
 
@@ -154,7 +156,7 @@ def test_real_conflict_stops_and_leaves_pick_in_progress(repo):
     assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
     assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
     assert any(line.startswith("stop: conflict in doc.md") for line in lines)
-    assert "step pick %s rc=1" % sha[:12] in lines
+    assert "step pick %s rc=1 0s" % sha[:12] in lines
 
 
 def test_staged_change_is_refused(repo):
@@ -288,8 +290,8 @@ def test_run_marks_each_fixes_review_trailer_with_the_landed_sha(repo):
         "--review-mark d778 abc12345.1 fixed %s" % landed,
         "--review-mark d778 abc12345.2 fixed %s" % landed,
     ]
-    assert "step review-mark abc12345.1 %s rc=0" % landed[:12] in lines
-    assert "step review-mark abc12345.2 %s rc=0" % landed[:12] in lines
+    assert "step review-mark abc12345.1 %s rc=0 0s" % landed[:12] in lines
+    assert "step review-mark abc12345.2 %s rc=0 0s" % landed[:12] in lines
 
 
 def test_control_run_marks_nothing_without_me_or_without_a_trailer(repo):
@@ -387,7 +389,7 @@ def test_a_bucketed_lane_is_a_named_stop_for_the_lead(tmp_path):
     lines: list[str] = []
     gate = gate_script(tmp_path, REBALANCE_LINE, red_runs=9)
     assert run.after_picks(tmp_path, "", emit=lines.append, shard_check=gate) == 1
-    assert "step shard-coverage rc=1 lane %s is not placed by --run" % LANE in lines
+    assert "step shard-coverage rc=1 0s lane %s is not placed by --run" % LANE in lines
     assert "stop: coverage gate line for the lead: %s" % REBALANCE_LINE in lines
     assert not [line for line in lines if "names no lane" in line]
 
@@ -398,8 +400,8 @@ def test_control_a_placeable_lane_is_placed_and_the_gate_rechecked(tmp_path):
     lines: list[str] = []
     gate = gate_script(tmp_path, hint, red_runs=1)
     assert run.after_picks(tmp_path, "", emit=lines.append, shard_check=gate) == 0
-    assert "step shard:place unit-lane rc=0" in lines
-    assert "step shard-coverage recheck rc=0" in lines
+    assert "step shard:place unit-lane rc=0 0s" in lines
+    assert "step shard-coverage recheck rc=0 0s" in lines
     assert not [line for line in lines if line.startswith("stop:")]
 
 
@@ -411,7 +413,7 @@ def test_a_gate_still_red_after_placing_is_reported_red(tmp_path):
     gate = gate_script(tmp_path, hint, red_runs=9)
     assert run.after_picks(tmp_path, "", emit=lines.append, shard_check=gate) == 1
     assert any(
-        line.startswith("step shard-coverage recheck rc=1") and "still red" in line
+        line.startswith("step shard-coverage recheck rc=1 0s") and "still red" in line
         for line in lines
     )
 
@@ -574,7 +576,7 @@ def test_a_refused_lane_with_a_green_gate_still_fails_the_run(tmp_path):
     lines: list[str] = []
     gate = (sys.executable, str(script))
     assert run.after_picks(tmp_path, "", emit=lines.append, shard_check=gate) == 1
-    assert "step shard-coverage rc=1 lane %s is not placed by --run" % LANE in lines
+    assert "step shard-coverage rc=1 0s lane %s is not placed by --run" % LANE in lines
     assert any(line.startswith("stop: coverage gate line") for line in lines)
 
 
@@ -618,7 +620,7 @@ def test_a_landed_count_that_differs_from_the_picked_count_is_a_failed_step(
     plan = run.LandPlan(repo, "lease1", [("sub", sub, [sha])], [], {sha: "Fixes-Review: x.1"})
     assert run.execute(plan, emit=lines.append, me="") == 1
     assert not bumped, "ef59d037.1: a partial landed tip must not be bumped into the console"
-    assert [line for line in lines if line.startswith("step landed-count sub rc=1")], lines
+    assert [line for line in lines if line.startswith("step landed-count sub rc=1 0s")], lines
 
 
 def test_a_held_lock_on_the_submodule_branch_switch_is_retried(repo, tmp_path, monkeypatch):
@@ -646,7 +648,7 @@ def test_a_held_lock_on_the_gitlink_step_is_retried(repo, monkeypatch, verb):
     plan = run.LandPlan(repo, "lease1", [("sub", sub, [sha])], [], {})
     assert run.execute(plan, emit=lines.append) == 0, lines
     assert len([c for c in calls if c[0] == verb]) >= 2
-    assert "step gitlink sub rc=0" in lines
+    assert "step gitlink sub rc=0 0s" in lines
     assert sh(repo, "log", "-1", "--format=%s").startswith("chore(sub): land lease lease1")
 
 
@@ -701,9 +703,9 @@ def test_a_failed_submodule_pick_step_carries_gits_stderr_tail(repo, tmp_path):
     lines: list[str] = []
     plan = run.LandPlan(repo, "lease1", [("sub", sub, [sha])], [], {})
     assert run.execute(plan, emit=lines.append) == 1
-    step = [line for line in lines if line.startswith("step pick sub rc=1")]
+    step = [line for line in lines if line.startswith("step pick sub rc=1 0s")]
     assert step, lines
-    assert len(step[0]) > len("step pick sub rc=1"), lines
+    assert len(step[0]) > len("step pick sub rc=1 0s"), lines
 
 
 # ---- LA1 (PLAN-landing-all D1, D3): the resolver table and migration renumbering inside the picks ----
@@ -912,7 +914,7 @@ def test_a_failing_generator_stops_with_the_pick_in_progress(repo):
         "stop: generate contract failed for %s; the cherry-pick is left in progress" % CONTRACT
         in lines
     ), lines
-    assert any(line.startswith("step generate contract rc=4") for line in lines), lines
+    assert any(line.startswith("step generate contract rc=4 0s") for line in lines), lines
 
 
 # ---- the account submodule: the journal and migration numbers ----
@@ -1029,7 +1031,7 @@ def test_two_leases_adding_one_migration_number_land_with_the_second_renumbered(
     assert run.execute(account_plan(repo, account, [second]), emit=lines.append) == 0, lines
     assert sql_tags(account) == ["0001_init", "0002_users", "0003_alpha", "0004_beta"]
     assert (account / "tests/migration-0004-beta.test.ts").read_text() == "const t = '0004_beta';\n"
-    assert "step renumber %s 0003_beta -> 0004_beta rc=0" % ACCOUNT in lines, lines
+    assert "step renumber %s 0003_beta -> 0004_beta rc=0 0s" % ACCOUNT in lines, lines
     body = sh(account, "log", "-1", "--format=%B")
     assert "cherry picked from commit %s" % second in body
     assert "Migration-Renumbered: 0003_beta -> 0004_beta" in body
@@ -1088,7 +1090,7 @@ def test_a_submodule_sequence_resolves_a_conflict_and_continues(repo, account, m
     assert run.execute(account_plan(repo, account, [one, two]), emit=lines.append) == 0, lines
     assert json.loads((account / "config/flags.json").read_text()) == {"a": 2, "b": 2}
     assert (account / "src/other.ts").is_file()
-    assert "step resolve %s/config/flags.json json-3way rc=0" % ACCOUNT in lines, lines
+    assert "step resolve %s/config/flags.json json-3way rc=0 0s" % ACCOUNT in lines, lines
     assert not (account / ".git" / "CHERRY_PICK_HEAD").exists()
 
 
@@ -1138,7 +1140,7 @@ class Calls:
 
 def top_steps(lines):
     """The top-level `step <name> rc=<n>` lines of `land_all`, in order."""
-    found = [re.match(r"^step (\S+) rc=\d+$", line) for line in lines]
+    found = [re.match(r"^step (\S+) rc=\d+ \d+s$", line) for line in lines]
     return [m.group(1) for m in found if m and m.group(1) in ALL_STEPS]
 
 
@@ -1163,7 +1165,7 @@ def test_all_lands_with_one_rc_line_per_step_in_order_and_collects_the_tree(repo
     )
     assert rc == 0, lines
     assert top_steps(lines) == ALL_STEPS, lines
-    assert all(line.endswith("rc=0") for line in lines if line.split(" ")[1:2] == ["gc"])
+    assert all(line.endswith("rc=0 0s") for line in lines if line.split(" ")[1:2] == ["gc"])
     assert calls.ran == ["ticks", "review-commit", "gc"]
     assert (repo / "code.txt").read_text() == "b\n"
 
@@ -1209,7 +1211,7 @@ def test_all_check_runs_each_box_accept_and_the_land_check_trailer(repo):
     for name in ("accept.ran", "accept2.ran", "landcheck.ran"):
         assert (repo / name).is_file(), lines
     assert not (repo / "narrow.ran").exists()
-    assert "step check touch accept.ran rc=0" in lines, lines
+    assert "step check touch accept.ran rc=0 0s" in lines, lines
 
 
 def test_all_check_falls_back_to_the_narrow_run(repo):
@@ -1239,7 +1241,7 @@ def test_all_a_red_check_stops_with_the_lease_kept(repo):
     assert rc == 1
     assert "gc" not in calls.ran
     assert "ticks" not in calls.ran
-    assert any(line.startswith("step check exit 3 rc=3") for line in lines), lines
+    assert any(line.startswith("step check exit 3 rc=3 0s") for line in lines), lines
     assert any(line.startswith("stop: check") and "lease is kept" in line for line in lines), lines
     assert top_steps(lines) == ["picks", "generate", "check"]
 
@@ -1317,7 +1319,7 @@ def test_all_generate_with_an_unmoved_output_commits_nothing(repo):
     sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
     rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
     assert rc == 0, lines
-    assert "step generate contract rc=0" in lines, lines
+    assert "step generate contract rc=0 0s" in lines, lines
     assert "cherry picked from commit %s" % sha in sh(repo, "log", "-1", "--format=%B")
 
 
@@ -1342,7 +1344,7 @@ def test_all_a_failing_generator_stops(repo):
     sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
     rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
     assert rc == 1
-    assert "step generate contract rc=4" in lines, lines
+    assert "step generate contract rc=4 0s" in lines, lines
     assert top_steps(lines)[-1] == "generate"
 
 
@@ -1451,7 +1453,9 @@ def test_refused_rows_of_other_leases_do_not_fail_apply_ticks(tmp_path):
         tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
     )
     assert rc == 0, lines
-    assert any(line.startswith("step apply-ticks rc=0") and "other lease" in line for line in lines)
+    assert any(
+        line.startswith("step apply-ticks rc=0 0s") and "other lease" in line for line in lines
+    )
     assert OTHER_ROW in lines, "the verb's own lines are still shown"
 
 
@@ -1462,7 +1466,7 @@ def test_control_a_refused_row_of_this_lease_fails_apply_ticks(tmp_path):
         tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
     )
     assert rc == 1
-    assert any(line.startswith("step apply-ticks rc=1") for line in lines), lines
+    assert any(line.startswith("step apply-ticks rc=1 0s") for line in lines), lines
 
 
 def test_apply_ticks_failing_without_a_refused_row_still_fails(tmp_path):
@@ -1547,7 +1551,7 @@ def test_apply_ticks_failing_with_its_own_code_after_other_rows_still_fails(tmp_
         tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
     )
     assert rc == 1, lines
-    assert any(line.startswith("step apply-ticks rc=2") for line in lines), lines
+    assert any(line.startswith("step apply-ticks rc=2 0s") for line in lines), lines
 
 
 def test_apply_ticks_without_its_summary_line_still_fails(tmp_path):
@@ -1632,7 +1636,7 @@ def red(gate):
 
 if "--print" in args:
     paths = args[args.index("--paths") + 1 :]
-    log({"mode": "select", "paths": paths})
+    log({"mode": "select", "paths": paths, "lock": bool(cfg["lock"]) and os.path.exists(cfg["lock"])})
     if cfg["select_rc"]:
         sys.exit(cfg["select_rc"])
     print("ci-runner: --narrow --touched human line", file=sys.stderr)
@@ -1778,7 +1782,9 @@ def test_batch_green_runs_one_gate_run_over_the_union_and_ticks_every_lease(repo
     for _item, calls, _sha in made:
         assert calls.ran == FULL, lines
     ticks = [line for line in lines if line.startswith("step ticks ")]
-    assert ticks == ["step ticks l1 rc=0", "step ticks l2 rc=0", "step ticks l3 rc=0"], lines
+    assert ticks == ["step ticks l1 rc=0 0s", "step ticks l2 rc=0 0s", "step ticks l3 rc=0 0s"], (
+        lines
+    )
     summary = [line for line in lines if line.startswith("batch: ")]
     assert summary, lines
     assert "3 lease(s)" in summary[-1], summary
@@ -1812,7 +1818,7 @@ def test_batch_a_red_accept_command_is_named_and_the_others_tick(repo, tmp_path)
     rc, lines = land_batch([one[0], two[0], three[0]], gates=gates)
     assert rc == 1, lines
     assert (one[1].ran, two[1].ran, three[1].ran) == (FULL, [], FULL), lines
-    assert "step check l2 exit 3 rc=3" in lines, lines
+    assert "step check l2 exit 3 rc=3 0s" in lines, lines
     assert any(line.startswith("red: lease l2: accept red") for line in lines), lines
     assert runs() == [gate_ids("f1.txt", "f2.txt", "f3.txt")] * 2, (
         "a lease with its own Accept is still judged by the one gate run over every lease's paths"
@@ -1839,9 +1845,9 @@ def test_batch_defers_the_conflicting_lease_and_lands_the_rest(repo, tmp_path):
     assert "cherry picked from commit %s" % one[2] in log
     assert "cherry picked from commit %s" % three[2] in log
     assert "cherry picked from commit %s" % two[2] not in log
-    assert "step picks l1 rc=0" in lines, lines
-    assert "step picks l2 rc=1" in lines, lines
-    assert "step picks l3 rc=0" in lines, lines
+    assert "step picks l1 rc=0 0s" in lines, lines
+    assert "step picks l2 rc=1 0s" in lines, lines
+    assert "step picks l3 rc=0 0s" in lines, lines
     assert (one[1].ran, two[1].ran, three[1].ran) == (FULL, [], FULL), lines
     deferred = [line for line in lines if line.startswith("deferred: ")]
     assert len(deferred) == 1, lines
@@ -1909,7 +1915,7 @@ def test_batch_a_deferred_lease_loses_the_picks_it_already_landed(repo):
     assert not (repo / "g.txt").exists(), "the first pick of the deferred lease is rolled back"
     assert "cherry picked from commit %s" % two[2][0] not in sh(repo, "log", "--format=%B")
     assert "cherry picked from commit %s" % one[2] in sh(repo, "log", "-1", "--format=%B")
-    assert any(line.startswith("step rollback l2 . rc=0") for line in lines), lines
+    assert any(line.startswith("step rollback l2 . rc=0 0s") for line in lines), lines
     assert one[1].ran == FULL, lines
     assert two[1].ran == [], lines
 
@@ -1937,7 +1943,7 @@ def test_batch_reset_keep_is_refused_when_a_foreign_commit_sits_in_the_range(rep
     foreign = sh(repo, "rev-parse", "HEAD")
     assert (repo / "foreign.txt").is_file()
     assert (repo / "g.txt").is_file()
-    refused = [line for line in lines if line.startswith("step rollback l2 . rc=1")]
+    refused = [line for line in lines if line.startswith("step rollback l2 . rc=1 0s")]
     assert refused, lines
     assert foreign[:12] in refused[0], lines
     assert not any(line.startswith("deferred:") for line in lines), lines
@@ -1985,7 +1991,7 @@ def test_batch_a_reset_git_refuses_is_named_and_stops_the_batch(repo, monkeypatc
     assert (repo / "g.txt").read_text() == "a peer's edit\n"
     refused = [line for line in lines if line.startswith("step rollback l2 . rc=")]
     assert len(refused) == 1, lines
-    assert not refused[0].startswith("step rollback l2 . rc=0"), refused
+    assert not refused[0].startswith("step rollback l2 . rc=0 0s"), refused
     assert "g.txt" in refused[0], refused
     assert not any(line.startswith(("deferred:", "step picks l3")) for line in lines), lines
     assert any(line.startswith("stop: lease l2") for line in lines), lines
@@ -2006,7 +2012,7 @@ def test_batch_a_staged_change_left_behind_refuses_the_rollback(repo, monkeypatc
     assert not _picking_anything(repo)
     assert "A  staged.txt" in sh(repo, "status", "--porcelain")
     assert (repo / "g.txt").is_file(), "nothing is reset once the rollback is refused"
-    refused = [line for line in lines if line.startswith("step rollback l2 . rc=1")]
+    refused = [line for line in lines if line.startswith("step rollback l2 . rc=1 0s")]
     assert refused, lines
     assert "staged change" in refused[0], refused
     assert not any(line.startswith("deferred:") for line in lines), lines
@@ -2056,7 +2062,7 @@ def test_a_resolve_that_takes_heads_side_everywhere_is_skipped_as_empty(repo):
     assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 0, lines
     assert sh(repo, "rev-parse", "HEAD") == head
     assert not _picking_anything(repo)
-    assert any(line.startswith("step skip-empty . %s rc=0" % sha[:12]) for line in lines), lines
+    assert any(line.startswith("step skip-empty . %s rc=0 0s" % sha[:12]) for line in lines), lines
     assert not any(line.startswith("step continue") for line in lines), lines
 
 
@@ -2101,7 +2107,7 @@ def test_an_empty_pick_is_skipped_and_recorded_as_landed(repo):
     assert not _picking_anything(repo)
     assert sh(repo, "rev-parse", "HEAD") == head, "an empty pick adds no commit"
     assert lines == [
-        "step skip-empty . %s rc=0 it applies to nothing, HEAD already holds it" % sha[:12]
+        "step skip-empty . %s rc=0 0s it applies to nothing, HEAD already holds it" % sha[:12]
     ]
     rows = ledger_rows(repo)
     assert [(r["sha"], r["landed"], r["lease"]) for r in rows] == [(sha, head, "lease1")], rows
@@ -2112,7 +2118,7 @@ def test_control_a_pick_that_changes_something_is_not_skipped(repo):
     sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
     lines: list[str] = []
     assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0
-    assert lines == ["step pick %s rc=0" % sha[:12]]
+    assert lines == ["step pick %s rc=0 0s" % sha[:12]]
     assert ledger_rows(repo) == []
 
 
@@ -2164,7 +2170,7 @@ def test_an_empty_pick_inside_a_submodule_sequence_is_skipped_and_the_rest_lands
     assert run.execute(account_plan(repo, account, [one, two]), emit=lines.append) == 0, lines
     assert (account / "src/other.ts").is_file()
     assert not _picking_anything(account)
-    skip = "step skip-empty %s %s rc=0" % (ACCOUNT, one[:12])
+    skip = "step skip-empty %s %s rc=0 0s" % (ACCOUNT, one[:12])
     assert any(line.startswith(skip) for line in lines), lines
     assert len(bumped) == 1, lines
     assert len(bumped[0][3]) == 1, "one landed commit is bumped"
@@ -2210,7 +2216,7 @@ def test_an_empty_pick_git_cannot_skip_is_named_and_left_in_progress(repo, monke
     failing_step(monkeypatch, "--skip")
     lines: list[str] = []
     assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 1, lines
-    assert lines[0] == "step skip-empty . %s rc=1 fatal: simulated --skip" % sha[:12], lines
+    assert lines[0] == "step skip-empty . %s rc=1 0s fatal: simulated --skip" % sha[:12], lines
     assert lines[1].startswith("stop: the empty pick of %s could not be skipped" % sha[:12]), lines
     assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
     assert ledger_rows(repo) == []
@@ -2224,7 +2230,7 @@ def test_batch_an_abort_git_refuses_is_named_and_nothing_is_reset(repo, monkeypa
     failing_step(monkeypatch, "--abort")
     rc, lines = land_batch([one[0], two[0], three[0]])
     assert rc == 1, lines
-    assert "step abort-pick l2 . rc=1 fatal: simulated --abort" in lines, lines
+    assert "step abort-pick l2 . rc=1 0s fatal: simulated --abort" in lines, lines
     assert not any(line.startswith(("step rollback", "deferred:")) for line in lines), lines
     assert not any(line.startswith("step picks l3") for line in lines), lines
     assert any(line.startswith("stop: lease l2") for line in lines), lines
@@ -2562,7 +2568,7 @@ def test_a_check_past_its_timeout_is_stopped_and_named_as_no_verdict(repo, monke
     rc, lines = land_all(repo, [sha], calls, messages={sha: message})
     assert time.monotonic() - began < 10, "the check was not stopped"
     assert rc == 1, lines
-    assert "step check %s rc=124" % LONG_CHECK in "\n".join(lines), lines
+    assert "step check %s rc=124 0s" % LONG_CHECK in "\n".join(lines), lines
     assert any("timed out" in line and "no verdict" in line for line in lines), lines
     assert calls.ran == [], "nothing is ticked without a verdict"
     assert (repo / "code.txt").read_text() == "b\n", "the picks stay landed"
@@ -2883,7 +2889,7 @@ def test_review_mark_offers_each_test_file_until_one_is_accepted(repo):
         "tests/test_a.py",
         "tests/test_b.py",
     ]
-    assert "step review-mark abc12345.1 %s rc=0" % landed[:12] in lines
+    assert "step review-mark abc12345.1 %s rc=0 0s" % landed[:12] in lines
 
 
 def test_control_a_refused_review_mark_with_every_test_tried_is_a_failed_step(repo):
@@ -2933,7 +2939,7 @@ def test_control_a_short_sha_mention_does_not_skip_the_pick(repo):
     )
     lines: list[str] = []
     assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0
-    assert lines == ["step pick %s rc=0" % sha[:12]]
+    assert lines == ["step pick %s rc=0 0s" % sha[:12]]
 
 
 def test_a_finding_the_tests_do_not_close_is_marked_plain_after_every_test_is_refused(repo):
@@ -3027,7 +3033,7 @@ def test_batch_runs_after_picks_once_with_every_landed_writer(repo, tmp_path):
     assert rc == 0, lines
     assert seen == [("agent-l1", "agent-l2", "agent-l3")], "ONE after-picks for the batch"
     assert [line for line in lines if line.startswith("step after-picks")] == [
-        "step after-picks rc=0"
+        "step after-picks rc=0 0s"
     ], lines
 
 
@@ -3067,7 +3073,7 @@ def test_batch_commits_the_placed_shard_manifest_before_the_gates_run(repo, tmp_
     rc, lines = land_batch([one[0]], gates=gates, shard_check=shard)
     assert rc == 0, lines
     manifest = ".ci/config/shards/unit-lane.json"
-    assert "step commit shard manifest rc=0" in lines, lines
+    assert "step commit shard manifest rc=0 0s" in lines, lines
     assert sh(repo, "status", "--porcelain", "--", manifest) == "", "the land commits the manifest"
     assert sh(repo, "log", "-1", "--format=%s", "--", manifest).startswith(
         "chore(land): place new tests on their shards after lease batch l1"
@@ -3295,7 +3301,9 @@ def test_batch_a_held_index_lock_stops_the_batch_before_any_run(repo, tmp_path, 
     ), lines
     assert lock.exists(), "a lock a live git holds is never removed"
     assert sh(repo, "rev-parse", "HEAD") == head
-    assert runs.rows() == [], "nothing ran: no select, no gate"
+    # The selects are read before the land lock (working-tree design 4) and change nothing; no gate runs.
+    assert runs() == [], "nothing ran: no gate"
+    assert all(row["mode"] == "select" for row in runs.rows()), runs.rows()
     lock.unlink()
 
 
@@ -3313,7 +3321,7 @@ def test_batch_a_dirty_generator_input_defers_the_lease_that_would_regenerate(re
     assert lines.index(stop) < min(n for n, line in enumerate(lines) if line.startswith("base:"))
     assert not any(line.startswith("step picks l1") for line in lines), lines
     assert (one[1].ran, two[1].ran) == ([], FULL), "the lease no dirty input concerns still lands"
-    assert "step generate rc=0" in lines, lines
+    assert "step generate rc=0 0s" in lines, lines
     assert runs() == [gate_ids("f2.txt")] * 2, runs()
 
 
@@ -3328,7 +3336,7 @@ def test_batch_an_accept_command_runs_in_the_package_directory_of_the_lease(repo
     rc, lines = land_batch([one[0]], gates=gates)
     assert rc == 0, lines
     assert "cwd: %s" % (repo / "pkg" / "a") in lines, lines
-    assert "step check l1 test -f src/x.txt rc=0" in lines, lines
+    assert "step check l1 test -f src/x.txt rc=0 0s" in lines, lines
 
 
 def test_control_an_accept_command_with_its_own_cd_runs_from_the_checkout_root(repo, tmp_path):
@@ -3408,7 +3416,7 @@ def test_22bf8a71_a_fixture_author_is_reset_to_the_checkout_identity_with_a_note
     assert "cherry picked from commit %s" % sha in body
     assert SPIKE in body, "the note line names the identity the lease commit carried"
     assert body.splitlines()[0] == "feat: b"
-    assert "step reauthor . %s rc=0" % sha[:12] in lines, lines
+    assert "step reauthor . %s rc=0 0s" % sha[:12] in lines, lines
     assert ctx.landed == [(sha, sh(repo, "rev-parse", "HEAD"))], "the landed sha is the amended one"
     assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
 
@@ -3420,7 +3428,7 @@ def test_22bf8a71_control_a_person_author_is_kept(repo):
     lines: list[str] = []
     assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0, lines
     assert sh(repo, "log", "-1", "--format=%ae") == WRITER
-    assert lines == ["step pick %s rc=0" % sha[:12]]
+    assert lines == ["step pick %s rc=0 0s" % sha[:12]]
 
 
 def test_22bf8a71_the_fixture_domain_is_the_commit_policy_hooks():
@@ -3465,7 +3473,7 @@ def test_22bf8a71_a_fixture_author_inside_a_submodule_sequence_is_reset_in_place
     bodies = sh(account, "log", "-3", "--reverse", "--format=%B%x00").split("\0")
     for sha, body in zip(shas, bodies, strict=False):
         assert "cherry picked from commit %s" % sha in body
-    assert "step reauthor %s %s rc=0" % (ACCOUNT, shas[1][:12]) in lines, lines
+    assert "step reauthor %s %s rc=0 0s" % (ACCOUNT, shas[1][:12]) in lines, lines
 
 
 def policy_hook(tmp_path):
@@ -3656,7 +3664,7 @@ def test_b69d4981_control_the_docs_lease_lands_after_its_code_lease_whatever_the
     )
     rc, lines = land_batch([docs[0], code[0]])
     assert rc == 0, lines
-    assert lines.index("step picks l334 rc=0") < lines.index("step picks l336 rc=0"), lines
+    assert lines.index("step picks l334 rc=0 0s") < lines.index("step picks l336 rc=0 0s"), lines
     assert (code[1].ran, docs[1].ran) == (FULL, FULL), lines
 
 
@@ -3846,7 +3854,7 @@ def test_7f9b6449_1_a_failed_shard_place_fails_the_batch_and_holds_the_marker(
     one = batch_lease(repo, "l1", {"tests/new.test.ts": "x\n"})
     rc, lines = land_batch([one[0]], gates=gates, shard_check=shard)
     assert rc == 1, lines
-    assert "step shard:place unit-lane rc=1" in lines, lines
+    assert "step shard:place unit-lane rc=1 0s" in lines, lines
     assert not run.marker_path(repo).exists(), "a failed placement never advances the marker"
     # Review e204203f.2: the stop line names the placement, and says what the batch left behind.
     assert (
@@ -3988,7 +3996,7 @@ def test_all_closes_the_items_with_the_landed_shas_in_one_step(repo):
     assert rc == 0, lines
     assert seen == [[sh(repo, "rev-parse", "HEAD")]]
     assert [line for line in lines if line.startswith("step close-items")] == [
-        "step close-items rc=0"
+        "step close-items rc=0 0s"
     ], lines
     assert "closed #a1" in lines
 
@@ -4000,4 +4008,66 @@ def test_batch_closes_each_green_lease_items(repo):
     rc, lines = land_batch([item])
     assert rc == 0, lines
     assert len(seen) == 1, lines
-    assert "step close-items l1 rc=0" in lines, lines
+    assert "step close-items l1 rc=0 0s" in lines, lines
+
+
+# ---- working-tree design 4 and 5: selects outside the lock, timed step lines, the single land's shard placement ----
+
+
+def test_batch_runs_no_select_with_the_land_lock_held(repo, tmp_path):
+    lock = run.land_lock_path(repo)
+    gates, runs = fake_gates(tmp_path, lock=str(lock))
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 0, lines
+    selects = [row for row in runs.rows() if row["mode"] == "select"]
+    assert selects, "the control: the batch asked the runner for its touched set"
+    assert [row for row in selects if row["lock"]] == [], selects
+
+
+def test_batch_reads_the_selects_again_when_head_moved_before_the_lock(repo, tmp_path, monkeypatch):
+    gates, _runs = fake_gates(tmp_path)
+    item, _calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    real_take = run.LandLock.take
+    moved = []
+
+    def take(self, wait):
+        if not moved:
+            moved.append(1)
+            live_commit(repo, {"code.txt": "moved\n"}, "another land moved HEAD")
+        return real_take(self, wait)
+
+    monkeypatch.setattr(run.LandLock, "take", take)
+    rc, lines = land_batch([item], gates=gates)
+    assert rc == 0, lines
+    assert any(line.startswith("note: HEAD moved from") and "selects" in line for line in lines), (
+        lines
+    )
+
+
+def test_every_step_line_carries_its_elapsed_seconds(monkeypatch):
+    ticks = iter([0.0, 2.4, 7.6])
+    monkeypatch.setattr(run, "CLOCK", lambda: next(ticks))
+    seen: list[str] = []
+    runner = run.Runner(seen.append)
+    runner.step("one", 0)
+    runner.step("two", 1, "why")
+    assert seen == ["step one rc=0 2s", "step two rc=1 5s why"], seen
+
+
+def test_all_places_new_tests_on_their_shards_before_the_check(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = Calls(repo)
+    red_gate = (sys.executable, "-c", "import sys; sys.exit(1)")
+    rc, lines = land_all(
+        repo,
+        [sha],
+        calls,
+        messages={sha: boxed_message()},
+        box_text=lambda _p, _s: BOX_TEXT,
+        shard_check=red_gate,
+    )
+    assert rc == 1, lines
+    assert any(line.startswith("step shard-coverage rc=1 0s") for line in lines), lines
+    assert not any(line.startswith("step check ") for line in lines), lines
+    assert calls.ran == [], lines

@@ -230,9 +230,14 @@ def _gitlink_message(plan, key, landed, picked):
     return "\n".join(body) + "\n"
 
 
+# The clock a step line's elapsed seconds are read from (working-tree design 4); a test plants a fixed one.
+CLOCK = time.monotonic
+
+
 class Runner:
     def __init__(self, emit):
         self.emit = emit
+        self.mark = CLOCK()
         self.rc = 0
         self.landed: list[tuple[str, str]] = []  # (lease sha, landed sha), in landing order
         self.notes: list[str] = []  # refused review marks: shown and recorded, never a stop
@@ -240,8 +245,16 @@ class Runner:
             dict
         ] = []  # `{plan, sig, command, rc}` per accept command run, for rail 4's tick-proven
 
+    def elapsed(self):
+        """Whole seconds since the previous step line of this runner (or since it started), as `<s>s`; the mark moves to now."""
+        now = CLOCK()
+        seconds, self.mark = now - self.mark, now
+        return "%ds" % round(max(seconds, 0))
+
     def step(self, name, rc, detail=""):
-        self.emit("step %s rc=%d%s" % (name, rc, (" " + detail) if detail else ""))
+        self.emit(
+            "step %s rc=%d %s%s" % (name, rc, self.elapsed(), (" " + detail) if detail else "")
+        )
         if rc:
             self.rc = 1
         return rc
@@ -1071,7 +1084,7 @@ def place_shards(live, run, shard_check=SHARD_CHECK):
     lanes = list(dict.fromkeys(SHARD_PLACE_RE.findall(text)))
     refused = [m.group(0).strip() for m in UNPLACEABLE_RE.finditer(text)]
     if not code:
-        emit("step shard-coverage rc=0")
+        run.step("shard-coverage", 0)
     for lane in lanes:
         done = subprocess.run(
             ["npm", "run", "shard:place", "--", lane],
@@ -1764,6 +1777,14 @@ def _land_all_locked(plan, me, steps, run, **kw):
     ]
     if run.step("generate", 0 if _generate(plan, run, ctx, before, messages) else 1):
         return 1
+    # Working-tree design 5: the placement and its manifest commit run before the check, as the batch's do, so the check judges the tree the land leaves.
+    if not _place_and_commit(
+        plan.live, run, kw["shard_check"] or SHARD_CHECK, [plan.lease_id], messages
+    ):
+        emit(
+            "stop: the shard placement or the commit of its manifests failed; the lease is landed and not checked or ticked"
+        )
+        return 1
     if run.step(
         "check",
         0 if _check(run, ctx, steps.box_text, kw["narrow"], messages, lock, base) else 1,
@@ -1919,17 +1940,32 @@ def land_batch(
     if staged:
         emit("refused: staged changes in %s" % ", ".join(staged))
         return 1
+    # Working-tree design 4: the runner's touched sets are read before the lock, each a tsx process of up to SELECT_TIMEOUT; HEAD is read again under it.
+    gates_run = Gates(live, gates or GATES, emit)
+    try:
+        warm_head = _warm_selects(leases, gates_run, live)
+    except SelectError as exc:
+        emit("refused: %s; nothing was picked" % exc)
+        return 1
     lock = LandLock(live, "batch:" + ",".join(ids), emit)
     why = lock.take(LAND_WAIT)
     if why:
         emit("refused: %s" % why)
         return 1
     try:
+        now = git(live, "rev-parse", "HEAD").stdout.strip()
+        if now != warm_head:
+            emit(
+                "note: HEAD moved from %s to %s before the lock was taken, so the selects read before it are read again under the lock"
+                % (warm_head[:12], now[:12])
+            )
+            gates_run.cache.clear()
         return _land_batch_locked(
             leases,
             me,
             run,
             lock=lock,
+            gates_run=gates_run,
             dirty_deferred=dirty,
             gen_cmd=gen_cmd,
             gates=gates,
@@ -2756,7 +2792,10 @@ def _batch_accepts(landed, run, judged):
             if not no_verdict:
                 _record_accept(run, entry.messages, command, rc)
             if no_verdict:
-                run.emit("step check %s %s rc=%d UNJUDGED %s" % (name, command, rc, tail))
+                run.emit(
+                    "step check %s %s rc=%d %s UNJUDGED %s"
+                    % (name, command, rc, run.elapsed(), tail)
+                )
                 blind[name] = "accept command `%s` was killed or timed out (rc %d)" % (command, rc)
                 break
             if run.step("check %s %s" % (name, command), rc, tail):
@@ -2899,6 +2938,26 @@ def _batch_tail(landed, outcome, me, run, kw):
     return ticked, names
 
 
+def _warm_selects(leases, gates, live):
+    """Ask `gates` (cached per path list) for every touched set `_land_batch_locked` asks for before its picks, with no lock held: each lease's paths, the outputs the batch may regenerate, and the green marker's base walk. Returns the HEAD they were read at. Raises SelectError."""
+    head = git(live, "rev-parse", "HEAD").stdout.strip()
+    paths_of = {item.plan.lease_id: _lease_paths(item.plan) for item in leases}
+    for item in leases:
+        gates.selects(paths_of[item.plan.lease_id])
+    union = sorted({p for item in leases for p in _console_paths(item.plan)})
+    every = sorted({p for paths in paths_of.values() for p in paths})
+    gates.selects(_predicted_outputs(live, union, every))
+    marker = land_delta.parse_marker(_read(marker_path(live)) or "")
+
+    def first_parent():
+        return git(
+            live, "rev-list", "--first-parent", "-n", str(land_delta.WALK_LIMIT + 1), head
+        ).stdout.split()
+
+    land_delta.valid_base(marker, first_parent, lambda sha: _diff_paths(live, sha), gates.selects)
+    return head
+
+
 def _finish_line(name, why, gates_left):
     """The line of a lease no verdict was reached for: what is withheld, and the commands that finish it by hand."""
     proof = (
@@ -2917,7 +2976,7 @@ def _land_batch_locked(leases, me, run, **kw):
     emit = run.emit
     live = leases[0].plan.live
     lock = kw["lock"]
-    gates = Gates(live, kw["gates"] or GATES, emit)
+    gates = kw.get("gates_run") or Gates(live, kw["gates"] or GATES, emit)
     paths_of = {item.plan.lease_id: _lease_paths(item.plan) for item in leases}
     links = {
         item.plan.lease_id: land_delta.link_of(item.plan.lease_id, _lease_messages(item.plan))
