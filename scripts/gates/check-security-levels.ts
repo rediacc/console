@@ -56,6 +56,7 @@
  * ---- end gate ----
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -177,6 +178,58 @@ export const CEREMONY_KEYS: readonly string[] = [
   'config.requireSeparateApprovalKey',
   'notice.securityContact',
 ];
+
+/**
+ * Derived columns the NOT_SECURITY_COLUMNS excuse rests on: each is an output of the levels, written
+ * only by the files named here. An excuse that says "never set by an owner" is a claim; this pins it.
+ */
+export const DERIVED_COLUMN_WRITERS: Readonly<
+  Record<string, { readonly keys: readonly string[]; readonly writers: readonly string[] }>
+> = {
+  'organizations.posture_level': {
+    keys: ['postureLevel'],
+    writers: ['src/services/org-security/stamp.ts'],
+  },
+  'organizations.posture_stamped_at': {
+    keys: ['postureStampedAt'],
+    writers: ['src/services/org-security/stamp.ts'],
+  },
+};
+
+/** An object-literal key (`postureLevel:`) is a write; `organizations.postureLevel` in a select is not. */
+export function derivedWriteFindings(
+  sources: ReadonlyMap<string, string>,
+  derived: typeof DERIVED_COLUMN_WRITERS = DERIVED_COLUMN_WRITERS
+): string[] {
+  const out: string[] = [];
+  for (const [ref, d] of Object.entries(derived))
+    for (const [rel, text] of sources) {
+      if (d.writers.includes(rel) || rel === 'src/db/schema.ts') continue;
+      for (const key of d.keys)
+        if (new RegExp(`\\b${key}\\s*:`).test(text))
+          out.push(
+            `${ref} is written in ${rel} (key ${key}); only ${d.writers.join(', ')} may write it`
+          );
+    }
+  return out;
+}
+
+function readAccountSources(accountRoot: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const walk = (dir: string): void => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.name.endsWith('.ts') && !/\.(test|spec)\.ts$/.test(e.name))
+        out.set(
+          path.relative(accountRoot, full).split(path.sep).join('/'),
+          fs.readFileSync(full, 'utf8')
+        );
+    }
+  };
+  walk(path.join(accountRoot, 'src'));
+  return out;
+}
 
 export interface ColumnInfo {
   readonly name: string;
@@ -873,6 +926,27 @@ export function selftestCases(): ControlCase[] {
         }).length === 0,
     },
     {
+      name: 'derived writes fire on a write outside the named writer',
+      ok:
+        derivedWriteFindings(
+          new Map([['src/routes/org.ts', 'db.update(o).set({ postureLevel: x })']])
+        ).length === 1,
+    },
+    {
+      name: 'derived writes pass the named writer, a select and the schema',
+      ok:
+        derivedWriteFindings(
+          new Map([
+            [
+              'src/services/org-security/stamp.ts',
+              '.set({ postureLevel: l, postureStampedAt: a })',
+            ],
+            ['src/routes/read.ts', 'select({ level: organizations.postureLevel })'],
+            ['src/db/schema.ts', "postureLevel: text('posture_level')"],
+          ])
+        ).length === 0,
+    },
+    {
       name: 'coverage fires on a column both registered and excused',
       ok: only({ ...w, notSecurityColumns: { 't.id': 'x', 't.idle': 'x' } }, 'coverage:t.idle'),
     },
@@ -1114,6 +1188,22 @@ export async function main(): Promise<void> {
     );
   }
   for (const id of control.fired) console.log(`Control: ${id} fires on its plant -- OK`);
+
+  // ── Derived columns: the NOT_SECURITY_COLUMNS excuse for them is pinned to their writers ──
+  const sources = readAccountSources(accountRoot);
+  const writerSeen = [...new Set(Object.values(DERIVED_COLUMN_WRITERS).flatMap((d) => d.writers))];
+  for (const wr of writerSeen)
+    if (!sources.has(wr))
+      refuse(
+        `${RED}✗${NC} VACUOUS: derived-column writer ${wr} is not under ${accountRoot}/src; the write scan would pass on nothing.`
+      );
+  const derivedFindings = derivedWriteFindings(sources);
+  if (derivedFindings.length > 0) {
+    for (const f of derivedFindings) console.error(`    ${f}`);
+    refuse(
+      `${RED}✗${NC} ${derivedFindings.length} derived-column write(s) outside the named writer; if an owner may now set it, register it in ${REGISTRY_REL} and delete its NOT_SECURITY_COLUMNS line.`
+    );
+  }
 
   // ── The real check ──
   const report = judge(world);
