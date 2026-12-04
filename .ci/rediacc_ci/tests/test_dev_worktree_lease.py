@@ -1513,6 +1513,9 @@ def land_batch_in_process(repo, monkeypatch, capsys, *args):
         return 0
 
     monkeypatch.setattr(lease.worktree_land_run, "after_picks", after)
+    # The fixture checkout holds no ci-runner: the touched set is empty, so no gate runs.
+    quiet = lease.worktree_land_run.GateCommands("echo '{\"ids\": []}' #", "true #")
+    monkeypatch.setattr(lease.worktree_land_run, "GATES", quiet)
     monkeypatch.setattr(
         lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
     )
@@ -1542,7 +1545,7 @@ def test_land_batch_lands_two_leases_and_collects_both(landing, monkeypatch, cap
     assert not tree.exists(), "gc --write collects the first landed tree"
     assert not tree2.exists(), "gc --write collects the second landed tree"
     assert seen["review"] == ["feedface", "feedface"]
-    assert len(seen["after"]) == 2
+    assert len(seen["after"]) == 1, "ONE after-picks for the batch"
     assert not (repo.root / ".git" / "rediacc-land.lock").exists()
 
 
