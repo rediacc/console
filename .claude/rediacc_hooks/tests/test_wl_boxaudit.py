@@ -678,6 +678,8 @@ def test_stopcheck_the_key_is_in_the_effort_table_and_off_at_quiet():
     assert "plan-box-owed" in blocking
     assert effort.verdict("plan-box-owed", "quiet") == "off"
     assert effort.verdict("plan-box-owed", "smart") == "block"
+    # Review 1f562c00.3: the retired `low` level is gone, so the surviving non-quiet levels are the ones pinned.
+    assert effort.verdict("plan-box-owed", "high") == "block"
 
 
 def test_latest_investigations_keeps_the_later_row_and_skips_unhashable_keys():
