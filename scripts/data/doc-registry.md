@@ -855,7 +855,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/guard_cases/block_away_questions.py | (none) | via .claude/hooks/stop/wl_away.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_backup_unverified_push.py | (none) | via .claude/hooks/stop/test-wl_worktrees.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_bash_write_to_running_script.py | (none) | via .claude/rediacc_hooks/guards/_harness.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_binary_deploy.py | (none) | via .claude/rediacc_hooks/guards/block_binary_deploy.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_binary_deploy.py | (none) | via .claude/rediacc_hooks/guards/block_bash_write_to_running_script.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_blanket_git_add.py | (none) | via .claude/rediacc_hooks/guards/_repo_scope.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_cf_create_outside_inventory.py | (none) | via .claude/rediacc_hooks/guards/_cf_create.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_cf_create_outside_inventory_shell.py | (none) | via .claude/rediacc_hooks/guards/_cf_create.py | py |
@@ -866,7 +866,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/guard_cases/block_commit_meta.py | (none) | via .claude/rediacc_hooks/commit_policy.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_commit_of_live_writer_file.py | (none) | via .claude/hooks/stop/wl_roster.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_commit_on_main.py | (none) | via .claude/rediacc_hooks/commit_policy.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_compacted_plan_edit.py | (none) | via .claude/rediacc_hooks/guards/block_compacted_plan_edit.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_compacted_plan_edit.py | (none) | via .claude/hooks/stop/wl_planrec.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_deploy_target_without_row.py | (none) | via .claude/rediacc_hooks/guards/_deploy_rows.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_deploy_target_without_row_shell.py | (none) | via .claude/rediacc_hooks/guards/_deploy_rows.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_destructive_git_restore.py | (none) | via .claude/rediacc_hooks/guards/block_destructive_git_restore.py | py |
@@ -875,7 +875,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/guard_cases/block_gate_contract_shell_write.py | (none) | via .claude/rediacc_hooks/guards/block_gate_contract_edit.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_git_amend.py | (none) | via .claude/rediacc_hooks/dispatch.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_git_empty_commit.py | (none) | via .claude/rediacc_hooks/guards/_repo_scope.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_git_force_push.py | (none) | via .claude/rediacc_hooks/commit_policy.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_git_force_push.py | (none) | via .claude/hooks/stop/wl_git.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_git_hook_bypass.py | (none) | via .claude/rediacc_hooks/commit_policy.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_guarded_path_edit.py | (none) | via .claude/rediacc_hooks/guards/__init__.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_host_toolchain_run.py | (none) | via .claude/rediacc_hooks/guards/block_gate_contract_edit.py | py |
@@ -898,10 +898,10 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/guard_cases/block_plan_without_depends.py | (none) | via .claude/hooks/stop/wl_plandeps.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_plan_without_tasks.py | (none) | via .claude/rediacc_hooks/guards/block_plan_without_tasks.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_pr_freeze_commit.py | (none) | via .claude/rediacc_hooks/guards/_repo_scope.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_premature_ready.py | (none) | via .claude/rediacc_hooks/guards/block_premature_ready.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_premature_ready.py | (none) | via .claude/rediacc_hooks/guards/block_nondraft_pr_create.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_prose_style_commit.py | (none) | via .claude/hooks/context/stop-hook-edit-check.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_prose_style_edit.py | (none) | via .claude/rediacc_hooks/guards/__init__.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_protected_files.py | (none) | via .claude/rediacc_hooks/guards/block_protected_files.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_protected_files.py | (none) | via .claude/rediacc_hooks/guards/block_destructive_git_restore.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_protected_files_edit.py | (none) | via .claude/rediacc_hooks/guards/_edit_suite.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_push_to_protected_branch.py | (none) | via .claude/rediacc_hooks/commit_policy.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_push_with_unrecorded_reviews.py | (none) | via .claude/hooks/stop/wl_review.py | py |
@@ -910,16 +910,16 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/guard_cases/block_rebase_over_foreign_dirt.py | (none) | via .claude/hooks/stop/wl_git.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_renet_untested_push.py | (none) | via .claude/hooks/stop/wl_renettests.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_review_file_shell_write.py | (none) | via .claude/rediacc_hooks/guards/_review_file_suite.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_roundlog_truncate.py | (none) | via .claude/rediacc_hooks/guards/block_guarded_path_edit.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_roundlog_truncate.py | (none) | via .claude/rediacc_hooks/guards/__init__.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_second_branch.py | (none) | via .claude/hooks/stop/wl_prscope.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_second_open_pr.py | (none) | via .claude/rediacc_hooks/guards/_harness.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_self_matching_pgrep.py | (none) | via .claude/rediacc_hooks/guards/_harness.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_settled_questions.py | (none) | via .claude/rediacc_hooks/guards/block_prose_style_commit.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_settled_questions.py | (none) | via .claude/hooks/stop/wl_admit.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_shape_lessons.py | (none) | via .claude/hooks/trapguard/dispatch.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_short_wake_timeout.py | (none) | via .claude/rediacc_hooks/guards/block_short_wake_timeout.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_ssh_docker.py | (none) | via .claude/rediacc_hooks/guards/block_ssh_docker.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_ssh_file_write.py | (none) | via .claude/rediacc_hooks/guards/block_ssh_file_write.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_suppressions.py | (none) | via .claude/rediacc_hooks/guards/block_suppressions.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_suppressions.py | (none) | via .claude/rediacc_hooks/guards/block_inline_python.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_suppressions_shell_write.py | (none) | via .claude/rediacc_hooks/guards/_write_rules.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_unasked_release.py | (none) | via .claude/hooks/stop/wl_writersnow.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_unlinked_commit_author.py | (none) | via .claude/rediacc_hooks/git/githooks.py | py |
@@ -1060,6 +1060,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_continuity_surface.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_core_blocking.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_core_profiler_guard.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_cwd_roots.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_data_hotpath.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_drift_loops_freshness.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_effort.py | (none) | via pytest (testpaths) | py |
@@ -1187,7 +1188,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/wellknown.py | (none) | via .claude/hooks/post-bash/cancel_old_ci.py | py |
 | run.sh | WorktreeCreate, WorktreeRemove | settings.json | sh |
 
-719 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
+720 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
 
 <!-- <<< gen-docs -->
 
