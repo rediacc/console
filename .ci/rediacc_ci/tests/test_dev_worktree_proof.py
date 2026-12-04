@@ -324,8 +324,43 @@ def test_assert_fresh_refuses_past_the_bound(repo):
     path = make(repo)
     for name in ("c.txt", "d.txt", "e.txt"):
         commit(repo, name)
-    with pytest.raises(worktree_proof.ProofStaleError, match=r"BEHIND 3 .*bound 2.*worktree proof"):
-        worktree_proof.assert_fresh(path, max_behind=2)
+    with pytest.raises(
+        worktree_proof.ProofStaleError,
+        match=r"BEHIND 3 \(3 touching a proof surface\), past the bound 2 .*worktree proof",
+    ):
+        worktree_proof.assert_fresh(path, max_behind=2, touches=lambda _r, _s: True)
+
+
+def commits(root, count, message):
+    return [commit(root, "n%02d.txt" % i, message="%s %d" % (message, i)) for i in range(count)]
+
+
+def test_thirty_commits_behind_with_none_touching_a_surface_is_fresh(repo):
+    """The bound counts the commits that touch a proof surface: a batch of 30 record, plan and docs commits landed beside a running cycle leaves its snapshot fresh at the map's own bound of 20."""
+    path = make(repo)
+    commits(repo, 30, "docs")
+    found = worktree_proof.assert_fresh(path, max_behind=20, touches=touches_by_message)
+    assert (found.behind, found.touching) == (30, 0)
+
+
+def test_twenty_one_surface_touching_commits_are_refused(repo):
+    path = make(repo)
+    commits(repo, 21, "surface change")
+    with pytest.raises(
+        worktree_proof.ProofStaleError,
+        match=r"BEHIND 21 \(21 touching a proof surface\), past the bound 20 ",
+    ):
+        worktree_proof.assert_fresh(path, max_behind=20, touches=touches_by_message)
+
+
+def test_control_twenty_touching_among_thirty_behind_is_fresh(repo):
+    # The control of the refusal above: at exactly the bound the snapshot passes, with ten further commits that touch no surface on top.
+    path = make(repo)
+    commits(repo, 20, "surface change")
+    for i in range(10):
+        commit(repo, "d%02d.txt" % i, message="docs %d" % i)
+    found = worktree_proof.assert_fresh(path, max_behind=20, touches=touches_by_message)
+    assert (found.behind, found.touching) == (30, 20)
 
 
 def test_control_assert_fresh_with_the_bound_off_passes(repo):
@@ -368,7 +403,7 @@ def test_the_bound_defaults_to_the_map(repo, monkeypatch):
     commit(repo, "c.txt")
     monkeypatch.setattr(worktree_proof, "max_behind_bound", lambda *_a: 0)
     with pytest.raises(worktree_proof.ProofStaleError, match="bound 0"):
-        worktree_proof.assert_fresh(path)
+        worktree_proof.assert_fresh(path, touches=lambda _r, _s: True)
 
 
 # --------------------------------------------------------------------------- gc

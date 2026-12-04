@@ -2,7 +2,9 @@
 
 The tree sits at `<dirname of the main checkout>/<basename>-proof`. It is no lease and no landing tree: it lives outside `.claude/worktrees`, never holds a branch, and every tree in it (the console and each submodule at its gitlink) is a locked linked tree whose lock reason is `proof`, which is how `is_proof_tree` knows it. The dependencies come from the lease seed (`scripts/ci-runner/lease-seed.ts`, quick-clone's `cp -al` hard-link seed), so its node_modules are its own and another session's `npm ci` in the main checkout cannot break a run here. Its `.ci/cache` is its own directory, so the gateway record and receipts a run writes there are the tree's own. The snapshot it holds is written to `<proof>/.ci/cache/proof-snapshot.json`.
 
-THE SYNC RULE (R5). A snapshot is the development tip or an ancestor of it at most `max_behind_bound()` commits back (`proof_tree.max_behind` in .ci/config/proof-tiers.json, else `DEFAULT_MAX_BEHIND`). The verb refuses a sha past the bound, and `assert_fresh` is the one check every proof step started in the tree calls before it proves anything, so a stale tree is refused with the `./run.sh worktree proof` line that re-syncs it, never proved.
+THE SYNC RULE (R5). A snapshot is the development tip or an ancestor of it within `max_behind_bound()` (`proof_tree.max_behind` in .ci/config/proof-tiers.json, else `DEFAULT_MAX_BEHIND`). The verb refuses a sha more than that many commits back, and `assert_fresh` is the one check every proof step started in the tree calls before it proves anything, so a stale tree is refused with the `./run.sh worktree proof` line that re-syncs it, never proved.
+
+WHAT `assert_fresh` COUNTS (operator ruling ASKED:2026-12-04T04:45Z, which loosens R5). The bound is held against the commits between the snapshot and the tip that TOUCH A PROOF SURFACE (`Drift.touching`, judged by `touches_surface`), not against every commit between them (`Drift.behind`). A record, plan, docs or tooling commit changes nothing a live proof exercises, so a batch of them landed beside a running proof cycle leaves its snapshot fresh; under the raw count one large landing killed a cycle in flight (proof_cycle's re-check before the live targets and at each target's start). A commit whose surface reading is unknown counts as touching. Both counts stay in the refusal and in `status`. The verb's own `--at` bound (`_bound_check`) still counts every commit: it runs once, before any proof, and nothing lands under it.
 
 Only the last stdout line of `proof [--at <sha>]` is data: the tree's absolute path. Everything else goes to stderr.
 """
@@ -47,7 +49,9 @@ The snapshot is written to <proof>/.ci/cache/proof-snapshot.json. The last stdou
 line is the tree's absolute path.
 
 <sha> must be the development tip or an ancestor at most proof_tree.max_behind
-commits back (.ci/config/proof-tiers.json, default 20). Refused: a run from a
+commits back (.ci/config/proof-tiers.json, default 20). A proof step started in
+the tree later holds the same number against the commits that touch a proof
+surface, so commits touching none never make the snapshot stale. Refused: a run from a
 lease, a sha past that bound or off the development line, a proof tree holding a
 branch, a dirty proof tree, and one a process still runs in.
 
@@ -383,7 +387,7 @@ def _snapshot_or_refuse(tree):
 
 
 def assert_fresh(proof_root, *, max_behind=None, tip_of=None, touches=None):
-    """The one freshness check of a proof step started in the proof tree (vm:check, a deploy, a live-proof record): returns the `Drift` of the snapshot, or raises `ProofStaleError` when `proof_root` is no proof tree, holds a branch, has no snapshot, sits off its snapshot, or the snapshot is off the development line or more than the bound behind its tip."""
+    """The one freshness check of a proof step started in the proof tree (vm:check, a deploy, a live-proof record): returns the `Drift` of the snapshot, or raises `ProofStaleError` when `proof_root` is no proof tree, holds a branch, has no snapshot, sits off its snapshot, or the snapshot is off the development line or more than the bound of surface-touching commits behind its tip (`Drift.touching`; commits touching no proof surface are counted in `Drift.behind` and never refuse)."""
     if not is_proof_tree(proof_root):
         message = "%s is no proof tree (no linked tree locked `%s`)" % (proof_root, REASON)
         raise ProofStaleError(message)
@@ -413,9 +417,9 @@ def assert_fresh(proof_root, *, max_behind=None, tip_of=None, touches=None):
         raise ProofStaleError(message)
     found = drift(main, here, tip, touches)
     bound = max_behind_bound() if max_behind is None else max_behind
-    if found.behind > bound:
+    if found.touching > bound:
         message = (
-            "%s, past the bound %d (proof_tree.max_behind): ./run.sh worktree proof re-syncs it to the tip %s"
+            "%s, past the bound %d of surface-touching commits (proof_tree.max_behind): ./run.sh worktree proof re-syncs it to the tip %s"
             % (
                 describe(found),
                 bound,
