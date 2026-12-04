@@ -1649,6 +1649,29 @@ function killPidFile(file: string): void {
 
 const pidAlive = processAlive;
 
+/** One row of a `--report-file`, as the selftest reads it back raw (no reader of the runner's own between the bytes and the assertion). */
+interface ReportRow {
+  t?: string;
+  id?: string;
+  status?: string;
+  exitCode?: number | null;
+  timedOutMs?: number;
+  planned?: string[];
+}
+
+/** The rows of a `--report-file`; none when the file is absent or a line does not parse. */
+function reportRows(file: string): ReportRow[] {
+  try {
+    return fs
+      .readFileSync(file, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => JSON.parse(l) as ReportRow);
+  } catch {
+    return [];
+  }
+}
+
 /**
  * THE KILL TIMER AND THE SIGNAL HANDLER, END TO END THROUGH A REAL RUNNER PROCESS (gate-timeout.ts, exec.ts LIVE, installSignalHandlers). Two runners are spawned on synthetic manifests, concurrently and started at the top of the selftest so their few seconds overlap the rest of it:
  *   - `--json --gate-timeout 1` over a passing gate and a gate that never exits: stdout must parse as ONE JSON document naming the hung gate in `timedOut`, the hung gate's process must be dead, and stderr (never stdout) must carry the start lines and the TIMED OUT line. Red before 2026-10-07: that runner waited on the hung gate forever and printed nothing about it.
@@ -1831,7 +1854,7 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
         { id: 'selftest:e2e-hang', run: hang(tPid), gate: true },
       ],
       'timeout',
-      ['--json', '--gate-timeout', '1'],
+      ['--json', '--gate-timeout', '1', '--report-file', path.join(dir, 'timeout.report.jsonl')],
       tPid
     );
     const sPid = path.join(dir, 'signal.pid');
@@ -1843,10 +1866,20 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
     );
     // SIGKILL TO THE RUNNER: no handler can run, so only the gate's own wrapper can notice (exec.ts RUSAGE_WRAPPER's watch on fd 4). Red before 2026-10-07's fix: the gate, in its own process group, outlived the runner indefinitely.
     const kPid = path.join(dir, 'sigkill.pid');
+    // THE INCREMENTAL REPORT UNDER THE SAME KILL (big-batch landing, G1): a passing and a failing gate settle before the hung one starts (--jobs 1 runs them in manifest order), so `--report-file` must already hold both when the runner dies with no chance to write anything.
+    const kReport = path.join(dir, 'sigkill.report.jsonl');
     const killed9 = runner(
-      [{ id: 'selftest:e2e-kill9', run: hang(kPid), gate: true }],
+      [
+        { id: 'selftest:e2e-kill9-done', run: 'echo done-before-the-kill', gate: true },
+        {
+          id: 'selftest:e2e-kill9-red',
+          run: 'echo "check-x: FINDING selftest-kill9-key"; exit 1',
+          gate: true,
+        },
+        { id: 'selftest:e2e-kill9', run: hang(kPid), gate: true },
+      ],
       'sigkill',
-      ['--json'],
+      ['--json', '--report-file', kReport],
       kPid
     );
     const up = await fileAppears(sPid, 30_000);
@@ -1865,6 +1898,27 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
     );
     killed9.child.kill('SIGKILL');
     await killed9.done;
+    {
+      const rows = reportRows(kReport);
+      const gateRow = (id: string): ReportRow | undefined =>
+        rows.find((r) => r.t === 'gate' && r.id === id);
+      require_(
+        rows[0]?.t === 'run' &&
+          JSON.stringify(rows[0].planned) ===
+            '["selftest:e2e-kill9-done","selftest:e2e-kill9-red","selftest:e2e-kill9"]',
+        `--report-file must open with a run row naming every planned gate, got ${JSON.stringify(rows[0] ?? null)}`
+      );
+      require_(
+        gateRow('selftest:e2e-kill9-done')?.status === 'ok' &&
+          gateRow('selftest:e2e-kill9-red')?.status === 'fail' &&
+          gateRow('selftest:e2e-kill9-red')?.exitCode === 1,
+        `a SIGKILLed runner must leave its finished gates in --report-file, got ${JSON.stringify(rows)}`
+      );
+      require_(
+        gateRow('selftest:e2e-kill9') === undefined && !rows.some((r) => r.t === 'end'),
+        'the gate still running at the kill has no row and the run has no end row: unfinished reads UNJUDGED, never red'
+      );
+    }
     const goneAfter = await waitGone(kGate, RUNNER_DEATH_BOUND_MS, pidAlive);
     require_(
       Number.isInteger(kGate) && goneAfter !== null,
@@ -1926,6 +1980,17 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
       `--json must put the start lines and the TIMED OUT line on stderr, never stdout; stderr was ${JSON.stringify(t.err.slice(0, 400))}`
     );
     require_(t.code === 1, `a run with a timed-out gate must exit 1, got ${t.code}`);
+    {
+      const rows = reportRows(path.join(dir, 'timeout.report.jsonl'));
+      const end = rows.find((r) => r.t === 'end');
+      require_(
+        rows.filter((r) => r.t === 'gate').length === 3 &&
+          rows.find((r) => r.id === 'selftest:e2e-hang')?.timedOutMs === 1000 &&
+          end?.exitCode === 1 &&
+          rows.indexOf(end) === rows.length - 1,
+        `CONTROL: a run that finishes writes every gate row and closes with an end row carrying its exit code, got ${JSON.stringify(rows)}`
+      );
+    }
 
     require_(sig.code === 143, `SIGTERM to the runner must exit 143, got ${sig.code}`);
     require_(
@@ -2711,6 +2776,79 @@ async function selftest(): Promise<number> {
       !jsonList.split('\n').some((l) => l.startsWith('gate ')),
     `--list --json must print the rows as JSON and not the text table, got ${jsonList.slice(0, 200)}`
   );
+  // `--narrow --touched --print --json --paths X` THROUGH main(): one JSON document on stdout whose ids are T u A and nothing else, exit 0, nothing run. The path is the runner's own source, whose selftest gate declares `scripts/ci-runner/**`.
+  {
+    const realErr = process.stderr.write.bind(process.stderr);
+    const realArgvT = process.argv;
+    const realOutT = process.stdout.write.bind(process.stdout);
+    let touchedOut = '';
+    let touchedErr = '';
+    let touchedCode: number | undefined;
+    process.argv = [
+      realArgvT[0],
+      realArgvT[1],
+      '--narrow',
+      '--touched',
+      '--print',
+      '--json',
+      '--paths',
+      'scripts/ci-runner/run.ts',
+    ];
+    (process.stdout as { write: unknown }).write = (chunk: unknown): boolean => {
+      touchedOut += String(chunk);
+      return true;
+    };
+    (process.stderr as { write: unknown }).write = (chunk: unknown): boolean => {
+      touchedErr += String(chunk);
+      return true;
+    };
+    try {
+      touchedCode = await main();
+    } catch (e) {
+      touchedErr += String(e);
+    } finally {
+      process.argv = realArgvT;
+      (process.stdout as { write: unknown }).write = realOutT;
+      (process.stderr as { write: unknown }).write = realErr;
+    }
+    const doc = ((): {
+      mode?: string;
+      ids?: string[];
+      F?: string[];
+      C?: string[];
+      T?: string[];
+      A?: string[];
+      changed?: string[];
+    } => {
+      try {
+        return JSON.parse(touchedOut);
+      } catch {
+        return {};
+      }
+    })();
+    require_(
+      touchedCode === 0 && doc.mode === 'touched' && Array.isArray(doc.ids),
+      `--narrow --touched --print --json must exit 0 with ONE JSON document on stdout, got code ${touchedCode}, stdout ${JSON.stringify(touchedOut.slice(0, 200))}, stderr ${JSON.stringify(touchedErr.slice(0, 300))}`
+    );
+    require_(
+      doc.ids?.includes('check:ci-runner-selftest') === true &&
+        doc.T?.includes('check:ci-runner-selftest') === true,
+      "the touched set for scripts/ci-runner/run.ts must hold the runner's own selftest gate"
+    );
+    const union = new Set([...(doc.T ?? []), ...(doc.A ?? [])]);
+    require_(
+      (doc.ids ?? []).length === union.size && (doc.ids ?? []).every((id) => union.has(id)),
+      'the touched ids must be exactly T u A'
+    );
+    require_(
+      JSON.stringify(doc.changed) === '["scripts/ci-runner/run.ts"]',
+      'the document must name the change set it judged'
+    );
+    require_(
+      /T {2}inputs the fix touched/.test(touchedErr) && !touchedOut.includes('ci-runner:'),
+      'under --json the human lines go to stderr and stdout stays one document'
+    );
+  }
   const onlyOne = await listGateLines(['--list', '--only', 'check:ci-npmrc']);
   require_(
     onlyOne === 1,
@@ -2828,6 +2966,39 @@ async function selftest(): Promise<number> {
   );
   require_(refusedArgs(['--print']), '--print without --narrow must be refused');
   require_(refusedArgs(['--events', 'rel/ev.jsonl']), '--events must refuse a relative path');
+  // THE TOUCHED READING AND THE INCREMENTAL REPORT (big-batch landing, G1): `--narrow --touched` and `--report-file <abs>`.
+  {
+    const parsed = (argv: string[]): Options | undefined => {
+      try {
+        return parseArgs(argv);
+      } catch {
+        return undefined;
+      }
+    };
+    require_(
+      parsed(['--narrow', '--touched', '--print', '--json', '--paths', 'a'])?.narrowTouched ===
+        true,
+      '--narrow --touched must parse and select the touched reading'
+    );
+    require_(
+      parsed(['--narrow', '--print'])?.narrowTouched === false,
+      'CONTROL: a plain --narrow is not the touched reading'
+    );
+    require_(refusedArgs(['--touched']), '--touched without --narrow must be refused');
+    require_(
+      parsed(['--only', 'x', '--report-file', '/abs/r.jsonl'])?.reportFile === '/abs/r.jsonl',
+      '--report-file must parse an absolute path'
+    );
+    require_(
+      refusedArgs(['--report-file', 'rel/r.jsonl']) && refusedArgs(['--report-file']),
+      '--report-file must refuse a relative path and a missing value'
+    );
+    require_(
+      refusedArgs(['--narrow', '--print', '--report-file', '/abs/r.jsonl']) &&
+        refusedArgs(['--list', '--report-file', '/abs/r.jsonl']),
+      '--report-file with --print or --list must be refused: neither runs a gate, so the file would never be written'
+    );
+  }
   require_(
     refusedArgs(['--narrow', '--only', 'x']),
     '--narrow must refuse --only, being its own selection'
