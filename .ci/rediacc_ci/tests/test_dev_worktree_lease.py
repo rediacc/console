@@ -2878,17 +2878,48 @@ def test_gc_waives_a_dirty_path_the_live_branch_already_holds(gc_repo):
     assert row_of(listing.stdout, "same").split()[0] == "DELETE", listing.stdout
 
 
-def test_land_refusal_stays_unwaived_for_a_dirty_path_gc_waives(gc_repo):
-    """gc waives a dirty path whose blob the live tip holds, while the land's own refusal, `_lease_dirty`, still names it (review 61a9d245.1)."""
+def test_land_refusal_waives_a_dirty_path_the_live_branch_holds(gc_repo, capsys):
+    """The land's refusal reads dirt as gc does: a path whose content the live tip holds is waived and named in one line."""
     repo = gc_repo
-    tree = make_tree(repo, "same")
+    make_tree(repo, "same")
+    spike.write(repo.root / "landed.txt", "landed elsewhere\n")
+    spike.commit_all(repo.root, "console: landed through another commit")
+    tree = pathlib.Path(lease._record_of(repo.root, "same")["path"])
+    spike.write(tree / "landed.txt", "landed elsewhere\n")
+    rows = lease._lease_dirty(repo.root, lease._record_of(repo.root, "same"))
+    assert not any("landed.txt" in row for row in rows), rows
+    assert "waived: same landed.txt (content equals the live branch)" in capsys.readouterr().out
+
+
+def test_land_refusal_keeps_staged_and_worktree_paths_whose_content_differs(gc_repo, capsys):
+    """Control: a staged-only and a worktree-only path with content the branch lacks still defer, and `leases` counts the same two."""
+    repo = gc_repo
+    tree = make_tree(repo, "differs2")
+    spike.write(repo.root / "landed.txt", "landed elsewhere\n")
+    spike.commit_all(repo.root, "console: landed through another commit")
+    spike.write(tree / "staged.txt", "staged only\n")
+    spike.must(tree, "add", "staged.txt")
+    spike.write(tree / "code.txt", "edited in the worktree only\n")
+    record = lease._record_of(repo.root, "differs2")
+    rows = lease._lease_dirty(repo.root, record)
+    assert any("staged.txt" in row for row in rows), rows
+    assert any("code.txt" in row for row in rows), rows
+    assert "waived:" not in capsys.readouterr().out
+    listed = json.loads(run_verb(repo.root, "leases", "--json").stdout)
+    assert listed[0]["dirty"] == len(rows)
+
+
+def test_leases_listing_and_land_refusal_waive_a_staged_path_equal_to_the_branch(gc_repo):
+    """Staged-only content the live tip holds byte for byte counts 0 in `leases` and in the land's refusal alike."""
+    repo = gc_repo
+    tree = make_tree(repo, "same2")
     spike.write(repo.root / "landed.txt", "landed elsewhere\n")
     spike.commit_all(repo.root, "console: landed through another commit")
     spike.write(tree / "landed.txt", "landed elsewhere\n")
-    listing = run_gc(repo.root)
-    assert row_of(listing.stdout, "same").split()[0] == "DELETE", listing.stdout
-    rows = lease._lease_dirty(lease._record_of(repo.root, "same"))
-    assert any("landed.txt" in row for row in rows), rows
+    spike.must(tree, "add", "landed.txt")
+    rows = lease._lease_dirty(repo.root, lease._record_of(repo.root, "same2"), emit=lambda _l: None)
+    assert rows == []
+    assert json.loads(run_verb(repo.root, "leases", "--json").stdout)[0]["dirty"] == 0
 
 
 def test_control_gc_keeps_a_dirty_path_whose_blob_the_live_branch_lacks(gc_repo):
@@ -4554,7 +4585,7 @@ def test_lease_dirty_names_a_rebase_in_progress_in_the_lease_tree(repo):
     git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
     (git_dir / "rebase-merge").mkdir()
     record = lease._record_of(repo.root, "mid")
-    rows = lease._lease_dirty(record)
+    rows = lease._lease_dirty(repo.root, record)
     assert any("rebase" in row for row in rows), rows
 
 
@@ -4568,13 +4599,15 @@ def test_lease_dirty_names_each_operation_in_progress(repo, marker):
     tree = pathlib.Path(made.stdout.strip())
     record = lease._record_of(repo.root, "mid")
     row = "a cherry-pick, merge or rebase in progress"
-    assert row not in lease._lease_dirty(record), "control: a clean lease names no operation"
+    assert row not in lease._lease_dirty(repo.root, record), (
+        "control: a clean lease names no operation"
+    )
     git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
     if marker in ("CHERRY_PICK_HEAD", "MERGE_HEAD"):
         (git_dir / marker).write_text(spike.must(tree, "rev-parse", "HEAD") + "\n")
     else:
         (git_dir / marker).mkdir()
-    assert row in lease._lease_dirty(record)
+    assert row in lease._lease_dirty(repo.root, record)
 
 
 # --------------------------------------------------------------------------- holds with targets (bookkeeping rails rail 5, operator rulings ASKED:2026-12-04T18:10Z) ---------------------------------------------------------------------------

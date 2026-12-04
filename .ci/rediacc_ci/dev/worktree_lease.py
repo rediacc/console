@@ -1563,8 +1563,15 @@ def _record_of(root, lease_id):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _lease_dirty(record):
-    """The uncommitted rows of the lease's console tree and each submodule tree it holds; a tree already gone holds none."""
+def _row_path(row):
+    """The path a `git status --porcelain=v2` row names (the last field of an ordinary row, the rest of an untracked one)."""
+    if row.startswith("? "):
+        return row[2:]
+    return row.split(" ", 8)[-1]
+
+
+def _lease_dirty(root, record, emit=_say):
+    """The uncommitted rows of the lease's console tree and each submodule tree it holds; a tree already gone holds none. A row whose content the live branch already holds (`lease_dirty.unwaived`, the reading `leases` and gc use) is waived and named in one `waived:` line; a row whose content differs stays."""
     rows = []
     base = pathlib.Path(record["path"])
     for key in [CONSOLE, *sorted(k for k in record.get("base", {}) if k != CONSOLE)]:
@@ -1575,6 +1582,13 @@ def _lease_dirty(record):
         if found is None:
             rows.append("%s: git could not read its status" % key)
             continue
+        tip = _repo_tip(root, record, key)
+        kept = lease_dirty.unwaived(tree, found, tip)
+        for row in found:
+            if row not in kept:
+                shown = _row_path(row) if key == CONSOLE else "%s/%s" % (key, _row_path(row))
+                emit("waived: %s %s (content equals the live branch)" % (record["id"], shown))
+        found = kept
         if worktree_land_run._in_progress([tree]):
             # A lease stopped mid-rebase (`worktree refresh --resolve`) holds no landable tip, conflicted or not.
             found = ["a cherry-pick, merge or rebase in progress", *found]
@@ -1696,7 +1710,7 @@ def _batch_item(root, lease_id, me):
         box_text=lambda plan_name, sig: _box_text(root, plan_name, sig),
         close_items=lambda shas: close_items(root, me, lease_id, agent, shas),
     )
-    return worktree_land_run.BatchLease(plan, steps, agent, tuple(_lease_dirty(record)))
+    return worktree_land_run.BatchLease(plan, steps, agent, tuple(_lease_dirty(root, record)))
 
 
 def _cmd_all(lease_id, me, bench_unapplied):
@@ -2172,7 +2186,7 @@ def _repo_facts(tree, key, tip, pin, base, bases=()):
     problems = []
     rows = _dirty_rows(tree)
     if rows:
-        # A path whose content the live branch already holds keeps nothing a removal could lose (working-tree design 1); the land's own refusal, `_lease_dirty`, stays unwaived.
+        # A path whose content the live branch already holds keeps nothing a removal could lose (working-tree design 1); `_lease_dirty` applies the same reading to the land's refusal.
         rows = lease_dirty.unwaived(tree, rows, tip)
     dirty = len(rows or ())
     if rows is None:
