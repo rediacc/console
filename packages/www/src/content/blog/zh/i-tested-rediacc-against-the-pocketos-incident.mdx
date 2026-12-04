@@ -11,8 +11,8 @@ tags:
   - case-study
 featured: true
 language: zh
-sourceHash: "2b10e7d64d0ce38d"
-sourceCommit: "c8a8908f7412252e302fe5280980c35d5cae82da"
+sourceHash: "a112a6bb3b29677a"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
@@ -194,7 +194,7 @@ fork 是父仓库的逐字节 BTRFS reflink。父仓库 `data/`、`.env` 或 `se
 
 针对智能体威胁模型，这个设计有两个值得专门指出来的副作用。第一，`repo secret list` 和 `repo secret get` 作为 MCP 工具暴露出来（读取安全：只给名字和摘要，绝不给值），所以一个帮你搭应用的智能体可以发现配置了什么，而不会看到具体是什么。第二，当一次写操作未通过前置条件时，JSON 错误信封里包含一个结构化的 `next.options[].run` 字段，列出智能体应当原样转交给人类的具体命令。包括针对“我忘了前一个值”的轮换逃生口。完整模型见 [AI 智能体安全](/zh/docs/ai-agents-safety)。
 
-完整的操作指引见 [仓库 § 密钥](/zh/docs/repositories#secrets)。分三步：首先播种值，运行 `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`；然后在 compose 文件里引用 `${REDIACC_SECRET_<KEY>}`；最后运行 `rdc repo fork`，确认 fork 的密钥列表是空的。
+完整的操作指引见 [仓库 § 密钥](/zh/docs/repositories-secrets)。分三步：首先播种值，运行 `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`；然后在 compose 文件里引用 `${REDIACC_SECRET_<KEY>}`；最后运行 `rdc repo fork`，确认 fork 的密钥列表是空的。
 
 ## 这对做这类工作的人意味着什么
 

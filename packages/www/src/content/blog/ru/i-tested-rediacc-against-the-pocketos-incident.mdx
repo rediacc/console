@@ -11,8 +11,8 @@ tags:
   - case-study
 featured: true
 language: ru
-sourceHash: "2b10e7d64d0ce38d"
-sourceCommit: "c8a8908f7412252e302fe5280980c35d5cae82da"
+sourceHash: "a112a6bb3b29677a"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
@@ -194,7 +194,7 @@ Rediacc изолирует инфраструктуру: файл на диск�
 
 Для модели угроз с агентами особо стоит упомянуть два побочных эффекта этого дизайна. Во-первых, `repo secret list` и `repo secret get` доступны как MCP-инструменты (read-safe. Имена и дайджесты, никогда значения), поэтому агент, помогающий вам настроить приложение, может узнать, что сконфигурировано, не видя, что именно. Во-вторых, когда запись не проходит предусловие, JSON-конверт ошибки содержит структурированное поле `next.options[].run` с конкретными командами, которые агент должен передать человеку дословно. Включая аварийный вариант ротации для случая «я забыл прежнее значение». Полная модель описана в [AI Agent Safety](/ru/docs/ai-agents-safety).
 
-Полное руководство в [Repositories § Secrets](/ru/docs/repositories#secrets). Три шага. Сначала задайте значение: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Затем сошлитесь на `${REDIACC_SECRET_<KEY>}` в compose-файле. Наконец, запустите `rdc repo fork` и убедитесь, что форк стартует с пустым списком секретов.
+Полное руководство в [Repositories § Secrets](/ru/docs/repositories-secrets). Три шага. Сначала задайте значение: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Затем сошлитесь на `${REDIACC_SECRET_<KEY>}` в compose-файле. Наконец, запустите `rdc repo fork` и убедитесь, что форк стартует с пустым списком секретов.
 
 ## Что это меняет для тех, кто занимается такой работой
 

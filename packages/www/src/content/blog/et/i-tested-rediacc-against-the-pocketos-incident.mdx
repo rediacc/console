@@ -11,8 +11,8 @@ tags:
   - juhtumiuuring
 featured: true
 language: et
-sourceHash: "2b10e7d64d0ce38d"
-sourceCommit: "c8a8908f7412252e302fe5280980c35d5cae82da"
+sourceHash: "a112a6bb3b29677a"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
@@ -194,7 +194,7 @@ Aus jääkrisk. Saladused, mille kirjutasid repositooriumi pilti enne `rdc repo 
 
 Agendi ohumudeli jaoks konkreetselt on tasub välja tuua kaks selle disaini kõrvalmõju. Esiteks, `repo secret list` ja `repo secret get` on paljastatud MCP tööriistadena (lugemisohutud. Nimed ja digestid, mitte kunagi väärtused), nii et rakenduse seadistamisel abistav agent suudab avastada, mis on seadistatud, nägemata, mis see on. Teiseks, kui kirjutamine ebaõnnestub eeltingimusel, sisaldab JSON veapakend struktureeritud `next.options[].run` välja konkreetsete käskudega, mida agent peaks inimesele sõna-sõnalt edastama. Kaasa arvatud rotatsiooni pääsetee "unustasin eelmise väärtuse" jaoks. Vaata täielikku mudelit lehelt [AI agendi ohutus](/en/docs/ai-agents-safety).
 
-Täielik juhend elab [Repositooriumid § Saladused](/en/docs/repositories#secrets) lehel. Kolm sammu. Esiteks, sisesta väärtus: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Seejärel viita `${REDIACC_SECRET_<KEY>}` oma compose-failis. Lõpuks käivita `rdc repo fork` ja kinnita, et hargi salajuste nimekiri on tühi.
+Täielik juhend elab [Repositooriumid § Saladused](/en/docs/repositories-secrets) lehel. Kolm sammu. Esiteks, sisesta väärtus: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Seejärel viita `${REDIACC_SECRET_<KEY>}` oma compose-failis. Lõpuks käivita `rdc repo fork` ja kinnita, et hargi salajuste nimekiri on tühi.
 
 ## Mida see muudab kellegi jaoks, kes teeb sellist tööd
 

@@ -11,8 +11,8 @@ tags:
   - case-study
 featured: true
 language: de
-sourceHash: "2b10e7d64d0ce38d"
-sourceCommit: "c8a8908f7412252e302fe5280980c35d5cae82da"
+sourceHash: "a112a6bb3b29677a"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
@@ -194,7 +194,7 @@ Die ehrliche Restlücke. Secrets, die Sie vor der Übernahme von `rdc repo secre
 
 Für das Bedrohungsmodell rund um Agenten sind speziell zwei Nebeneffekte dieses Designs erwähnenswert. Erstens werden `repo secret list` und `repo secret get` als MCP-Tools bereitgestellt (lesesicher. Namen und Digests, niemals Werte), sodass ein Agent, der Ihnen beim Einrichten einer Anwendung hilft, herausfinden kann, was konfiguriert ist, ohne zu sehen, was es ist. Zweitens enthält die JSON-Fehlerantwort beim Fehlschlagen einer Vorbedingung eines Schreibvorgangs ein strukturiertes `next.options[].run`-Feld mit konkreten Befehlen, die der Agent wörtlich an den Menschen weitergeben soll. Einschließlich des Rotations-Notausgangs für "Ich habe den vorherigen Wert vergessen". Das vollständige Modell finden Sie unter [Sicherheit für KI-Agenten](/de/docs/ai-agents-safety).
 
-Die vollständige Anleitung finden Sie unter [Repositories § Secrets](/de/docs/repositories#secrets). Drei Schritte. Erstens den Wert anlegen: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Dann `${REDIACC_SECRET_<KEY>}` in der Compose-Datei referenzieren. Abschließend `rdc repo fork` ausführen und bestätigen, dass der Fork mit einer leeren Secret-Liste startet.
+Die vollständige Anleitung finden Sie unter [Repositories § Secrets](/de/docs/repositories-secrets). Drei Schritte. Erstens den Wert anlegen: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Dann `${REDIACC_SECRET_<KEY>}` in der Compose-Datei referenzieren. Abschließend `rdc repo fork` ausführen und bestätigen, dass der Fork mit einer leeren Secret-Liste startet.
 
 ## Was sich für jemanden ändert, der diese Art von Arbeit macht
 

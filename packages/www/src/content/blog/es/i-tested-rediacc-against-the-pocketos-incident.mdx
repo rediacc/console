@@ -11,8 +11,8 @@ tags:
   - case-study
 featured: true
 language: es
-sourceHash: "2b10e7d64d0ce38d"
-sourceCommit: "c8a8908f7412252e302fe5280980c35d5cae82da"
+sourceHash: "a112a6bb3b29677a"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 ---
 
 import YouTubeEmbed from '../../../components/YouTubeEmbed.astro';
@@ -194,7 +194,7 @@ La brecha residual honesta. Los secretos que escribiste en la imagen del reposit
 
 Para el modelo de amenazas de agentes específicamente, vale la pena destacar dos efectos secundarios de este diseño. Primero, `repo secret list` y `repo secret get` están expuestos como herramientas MCP (seguras para lectura: nombres y digests, nunca valores), de modo que un agente que te ayude a configurar una aplicación puede descubrir qué hay configurado sin ver qué es. Segundo, cuando una escritura falla la precondición, el sobre de error JSON incluye un campo estructurado `next.options[].run` con comandos concretos que el agente debe transmitir literalmente al humano, incluida la vía de escape de rotación para "olvidé el valor previo". Consulta [Seguridad de agentes de IA](/es/docs/ai-agents-safety) para el modelo completo.
 
-El cómo-hacerlo completo vive en [Repositorios § Secretos](/es/docs/repositories#secrets). Tres pasos. Primero, siembra el valor: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Luego referencia `${REDIACC_SECRET_<KEY>}` en tu fichero compose. Finalmente, ejecuta `rdc repo fork` y confirma que el fork arranca con una lista de secretos vacía.
+El cómo-hacerlo completo vive en [Repositorios § Secretos](/es/docs/repositories-secrets). Tres pasos. Primero, siembra el valor: `rdc repo secret set <repo> --key <KEY> --value <val> --current ""`. Luego referencia `${REDIACC_SECRET_<KEY>}` en tu fichero compose. Finalmente, ejecuta `rdc repo fork` y confirma que el fork arranca con una lista de secretos vacía.
 
 ## Qué cambia esto para alguien que hace este tipo de trabajo
 
