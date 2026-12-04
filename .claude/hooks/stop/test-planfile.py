@@ -3,7 +3,7 @@
 
     python3 .claude/hooks/stop/test-planfile.py
 
-Run by `.claude/hooks/test-hooks.sh` beside the other stop-hook selftests. That wiring is not optional and not discovered: the suite runs an EXPLICIT list, and its own comment records that omitting a block once meant "WITHOUT THIS BLOCK THOSE CONTROLS RAN NOWHERE".
+Run by `.claude/rediacc_hooks/tests/test_hooks_delegates.py` beside the other stop-hook selftests, which discovers every `test-*.py` under the hook trees (its TAILED discovery), so a counted control file is wired by existing.
 
 EVERY CASE HERE IS A PAIR, for the reason the sibling control file states: a check with only positive cases will happily flag the whole tree, and a matcher that returns None for everything produces output indistinguishable from a real finding. So each "this must be reported" is followed by a "this must be SILENT" built from the same fixture with one thing changed.
 

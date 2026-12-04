@@ -854,4 +854,4 @@ def render_all(rows, unread=0):
     return "\n".join(out)
 
 
-# --------------------------------------------------------------------------- CONTROLS live in test-planfile.py beside this file, and are run by .claude/hooks/test-hooks.sh. Keeping them out of here keeps the import that every Stop pays for free of fixtures.
+# --------------------------------------------------------------------------- CONTROLS live in test-planfile.py beside this file, and are run by `.claude/rediacc_hooks/tests/test_hooks_delegates.py`. Keeping them out of here keeps the import that every Stop pays for free of fixtures.

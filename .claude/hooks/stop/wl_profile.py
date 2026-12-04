@@ -379,7 +379,7 @@ E7_MIN_TICKS = 3
 def e7_stalled(c: Capture) -> list[dict]:
     """A tree that is not merely WAITING but STOPPED. Report-only, by construction.
 
-    THE CASE THIS MUST NOT CALL A HANG is the normal one. `test-hooks.sh` captures a whole suite through `$( )`, so the parent sits in `anon_pipe_read` with its stdout frozen BY DESIGN for minutes while its children cycle. Reading that as a hang cost two killed battery runs before walking /proc down the chain showed the children working. So the predicate never asks "is the parent
+    THE CASE THIS MUST NOT CALL A HANG is the normal one. the retired `test-hooks.sh` captured a whole suite through `$( )`, and `test_hooks_delegates.py` still runs suites under a captured pipe, so the parent sits in `anon_pipe_read` with its stdout frozen BY DESIGN for minutes while its children cycle. Reading that as a hang cost two killed battery runs before walking /proc down the chain showed the children working. So the predicate never asks "is the parent
     blocked"; it asks whether the WHOLE TREE stopped moving, on four independent facts that must hold together for E7_MIN_TICKS consecutive samples:
 
       1. the live pid set is unchanged  -- a set relation

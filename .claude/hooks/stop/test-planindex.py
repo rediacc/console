@@ -13,7 +13,7 @@ W12 P1.7 replaced a plans block that opened every `agent/PLAN-*.md` with one tha
 
 So every state below is asserted with its opposite beside it. The one that matters most is the perturbation control: a staleness check that cannot fire looks exactly like a repo that is never stale, and the only way to tell them apart is to break the census on purpose and watch it be caught.
 
-Run: python3 .claude/hooks/stop/test-planindex.py Reached by: .claude/hooks/test-hooks.sh (the per-module suite loop).
+Run: python3 .claude/hooks/stop/test-planindex.py Reached by: `.claude/rediacc_hooks/tests/test_hooks_delegates.py` (its TAILED discovery of `test-*.py`).
 """
 
 from __future__ import annotations

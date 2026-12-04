@@ -3,7 +3,7 @@
 
     python3 .claude/hooks/stop/test-always-tier.py
 
-Run by `.claude/hooks/test-hooks.sh` beside the other stop-hook selftests.
+Run by `.claude/rediacc_hooks/tests/test_hooks_delegates.py` beside the other stop-hook selftests.
 
 WHY A PINNED SET RATHER THAN A RULE. The admission rule for `always=True` is
 prose (I1/I2/I3, in wl_checks.py beside `vadd`), and prose is exactly what failed: the file DESCRIBED the rule, named the three checks where another party pays in `carry_through_pause`, and left all three in the rotating tier where a crowded session could starve them 23 keys deep. Nobody could point at a failing assertion, because there was none. A pinned literal cannot be talked
