@@ -335,3 +335,65 @@ def test_control_agent_id_and_session_prefix_are_not_unverified_shas(store):
     got = RF.extract(text, store.root, agent_id=AGENT)
     assert got["unverified"] == []
     assert RF.extract(text, store.root)["unverified"] == [AGENT]
+
+
+# ---- review e6471069: the own lease, the release record and the heading ---------------------
+
+
+def test_a_dependency_lease_alone_is_never_the_writers_own(store):
+    """e6471069.2: a report that names only the lease it builds on has no own lease, so that lease is never checked for the writer's land move."""
+    text = "Builds on deadbeef-7, which is not landed yet. Done.\n"
+    assert RF.extract(text, store.root)["own"] == ""
+    assert RF.extract("Depends-On-Lease: deadbeef-7\n", store.root)["own"] == ""
+    # CONTROL: one lease named outside dependency wording is still the writer's own.
+    assert RF.extract("Worked in deadbeef-404; one commit.\n", store.root)["own"] == LEASE
+
+
+def test_a_release_without_an_own_lease_says_nothing_was_checked(store):
+    """e6471069.1: with no own lease named, the unlanded check never runs, so the release record must not claim the worker left no unlanded commit."""
+    rid = leased_item(store)
+    seen = []
+
+    def spy(_root, leases):
+        seen.append(list(leases))
+        return {}
+
+    result = fold(store, "Finished; the commit is on the detached HEAD.\n", spy)
+    assert result["action"] == "release"
+    assert items(store).by_id[rid]["state"] == " "
+    raw = "".join(p.read_text(encoding="utf-8") for p in (store.tmp / "store").rglob("*.jsonl"))
+    unleases = [
+        json.loads(line)
+        for line in raw.splitlines()
+        if line.strip() and json.loads(line).get("ev") == "unlease"
+    ]
+    assert len(unleases) == 1, unleases
+    assert "no unlanded lease commit" not in unleases[0]["t"], unleases[0]
+    assert "named no lease" in unleases[0]["t"], unleases[0]
+    # CONTROL: a named own lease with nothing unlanded keeps the checked wording.
+    rid2 = leased_item(store, text="second writer")
+    fold(store, "Lease: %s, nothing left to land.\n" % LEASE, held_none)
+    raw = "".join(p.read_text(encoding="utf-8") for p in (store.tmp / "store").rglob("*.jsonl"))
+    last = [
+        json.loads(line)
+        for line in raw.splitlines()
+        if line.strip() and json.loads(line).get("ev") == "unlease" and rid2 in line
+    ]
+    assert last, raw[-400:]
+    assert "no unlanded lease commit" in last[-1]["t"], last
+
+
+def test_a_prose_sentence_naming_owed_is_not_the_leads_heading(store):
+    """e6471069.3: "Nothing is owed." followed by a verification list must not turn the list into new items."""
+    text = "Report.\n\nNothing is owed.\n- `pytest test_x.py` rc=0\n- `ruff check` rc=0\n"
+    assert RF.extract(text, store.root)["bullets"] == []
+    text = "Report.\n\nThe lead owes nothing for the lead to do here, all landed.\n- a verification line\n"
+    assert RF.extract(text, store.root)["bullets"] == []
+
+
+@pytest.mark.parametrize(
+    "heading", ["**Left for the lead:**", "Owed:", "## Owed", "__For the lead__"]
+)
+def test_control_heading_forms_still_read(store, heading):
+    got = RF.extract("x\n\n%s\n- one thing\n\nend\n" % heading, store.root)
+    assert got["bullets"] == ["one thing"]

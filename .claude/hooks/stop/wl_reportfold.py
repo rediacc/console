@@ -6,7 +6,7 @@ WHAT THE HOOK NOW DOES, on a non-interim, non-API-error SubagentStop only:
 
   1. the item leased to the agent (a child agent's report folds onto the item leased to its nearest ancestor, read from the `parentAgentId` metas beside the transcript) gets one `update` event: lease ids, shas verified with `git cat-file -e` (an unknown one is recorded only as `unverified:<token>`, never as evidence), and the backticked command plus rc lines;
   2. each bullet under a "left for the lead" / "for the lead" / "owed" heading becomes its own open item, deduplicated by the hash of its normalized text (`report-fold:<hash8>` in the item text);
-  3. when the item was leased to the agent itself: a named lease that still holds unlanded commits moves the item to the placeholder worker `land:<lease>` (wl_leasehelp.land_worker); otherwise the item is released. A child's fold moves nothing, because its parent is still running.
+  3. when the item was leased to the agent itself: the writer's own lease (`own_lease`: a worktree path or `lease` label, else the one lease named outside `builds on` / `Depends-On-Lease:` wording) that still holds unlanded commits moves the item to the placeholder worker `land:<lease>` (wl_leasehelp.land_worker); otherwise the item is released, and the release record says whether a lease was checked at all. A child's fold moves nothing, because its parent is still running.
 
 It NEVER ticks anything: the lead judges every tick. Every failure is returned as a string by `fold_safely`, which wl_report writes into the stop-log row as `fold_error`.
 """
@@ -25,9 +25,14 @@ import wl_store as S
 
 # A lease id: the owner's 8-hex session prefix, a dash, a counter (`d778be9d-404`).
 LEASE_RE = re.compile(r"(?<![0-9A-Za-z])([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])")
-# Where a report names its own lease: the lease tree's path, or a `lease` label right before the id.
+# Where a report names a lease it only builds on: `builds on`, `depends on`, `on top of`, or the `Depends-On-Lease:` trailer, right before the id.
+DEP_LEASE_RE = re.compile(
+    r"(?:\bbuil(?:ds?|t)\s+on|\bdepends?\s+on|\bon\s+top\s+of|Depends-On-Lease:?)\s*(?:(?:lease|unlanded)\s+)*`?([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])",
+    re.IGNORECASE,
+)
+# Where a report names its own lease: the lease tree's path, or a `lease` label right before the id (not the `Depends-On-Lease:` trailer).
 OWN_LEASE_RE = re.compile(
-    r"(?:worktrees/|\blease(?:\s+(?:id|path|tree))?\s*[:=]?\s*`?)([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])",
+    r"(?:worktrees/|(?<![-\w])lease(?:\s+(?:id|path|tree))?\s*[:=]?\s*`?)([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])",
     re.IGNORECASE,
 )
 # A sha candidate: 7 to 40 hex. Not after `#` (an item id or a box sig), `/`, `:` or `-`, and not before `-<digit>` (a lease id's prefix).
@@ -56,11 +61,15 @@ def _plain(line):
 
 
 def _is_heading(line):
-    """A short non-bullet line naming the lead's list."""
-    if not line.strip() or BULLET_RE.match(line):
+    """A short non-bullet line naming the lead's list, written as a heading: a markdown `#` heading, a line ending in `:`, or a line wholly in `**`/`__`. A prose sentence that only mentions the words ("Nothing is owed.") is not one (review e6471069.3)."""
+    raw = line.strip()
+    if not raw or BULLET_RE.match(line):
         return False
     plain = _plain(line)
-    return len(plain) <= HEADING_MAX and bool(HEADING_WORDS.search(plain))
+    if len(plain) > HEADING_MAX or not HEADING_WORDS.search(plain):
+        return False
+    wrapped = len(raw) > 4 and raw[:2] in ("**", "__") and raw.endswith(raw[:2])
+    return raw.startswith("#") or raw.rstrip("*_").rstrip().endswith(":") or wrapped
 
 
 def parse_bullets(text):
@@ -141,11 +150,14 @@ def _sha_candidates(text):
 
 
 def own_lease(text, leases):
-    """The lease the report says it worked in: the first one named in a `.claude/worktrees/<id>` path or after a `lease` label, else the first one named at all; "" when none. A report also names leases it only builds on, and only the writer's own lease decides the `land:` move."""
-    for m in OWN_LEASE_RE.finditer(str(text or "")):
+    """The lease the report says it worked in: the first one named in a `.claude/worktrees/<id>` path or after a `lease` label, else the one lease named outside dependency wording when exactly one is; "" otherwise. A report also names leases it only builds on (`builds on`, `Depends-On-Lease:`), and those never decide the `land:` move (review e6471069.2)."""
+    text = str(text or "")
+    for m in OWN_LEASE_RE.finditer(text):
         if m.group(1) in leases:
             return m.group(1)
-    return leases[0] if leases else ""
+    deps = set(DEP_LEASE_RE.findall(text))
+    rest = [lease for lease in leases if lease not in deps]
+    return rest[0] if len(rest) == 1 else ""
 
 
 def extract(text, root, verify=None, agent_id=""):
@@ -297,6 +309,12 @@ def fold_report(
                 )
             else:
                 action = "release"
+                # Only a checked lease may be called empty: with no own lease named, nothing was read (review e6471069.1).
+                why = (
+                    "worker finished with no unlanded lease commit"
+                    if got["own"]
+                    else "the report named no lease of its own, so no unlanded commit was checked"
+                )
                 S.append_events(
                     worklist,
                     [
@@ -305,7 +323,7 @@ def fold_report(
                             "id": rid,
                             "at": C.stamp_now(),
                             "by": me8,
-                            "t": "report folded; worker finished with no unlanded lease commit",
+                            "t": "report folded; %s" % why,
                         }
                     ],
                 )
