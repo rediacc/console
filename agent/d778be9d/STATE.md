@@ -1,21 +1,16 @@
-## SESSION d778be9d 2026-12-04T22:41:33Z
+## SESSION d778be9d 2026-12-04T23:13:54Z
 
 ## Big pieces
-- Bookkeeping rails (#ddadb9d1): spawn tracking, report fold, generated STATE, landing follow-ups, landing wiring + hold rules, writer start check all LANDED and live; batch trigger (lease 432, waits on 428) and claim-reading fix pending.
-- Landing reliability: UNJUDGED fix landed (ef4aa6ff6b); green marker now 6f1682f069; gc-after-refresh fix (lease 445) and git time-limit sweep (writer) pending.
-- Org security levels: P3 C2 C3 A1 ticked; P4 A4 X1 A2 Z1 C-routes landed; account suite fixes (lease 447) pending; live proof blocked on check:ci-account-server.
-- Cloudflare job tokens: code landed 5d4b99387f; mints need the operator (#4cd929ba, operator-only).
+- Rails, landing reliability, org security levels, Cloudflare code side: landed (see git log 2026-12-04). Green marker 6f1682f069.
 ## Owed ticks
-- After lease 447 lands: rerun `CF_BREAK_GLASS=1 ./run.sh worktree proof cycle --me d778be9d --targets vm,bench,hostinger --at green --task 29d3123a`; release holds #e2cffe9a #27120a1f #16ca6291.
-- Read-and-tick P4 6fd74351, A4 8f008ac1 (partial: 202 handling owed), X1 11c13e08, T2 9764ba69, A2 b67f6489, Z1 a5d2d2b5 against their landed diffs.
+- Read-and-tick org-security P4 A4(partial) X1 A2 Z1 and ui T2 against landed diffs; tick-proven after each batch.
 ## Waiting to land
-- land-next11.sh (running, log .ci/cache/pause/d778be9d/land-next11.log): 445 447 448.
-- Then: 428 (dirty effort.json copied from 422; byte-identical to branch), 432 (depends on 428), 437 (refresh needed), 241 249 (staged agent/** notes already on branch; refresh refuses dirty), 420 (red on i18n until the orgSecurity/drift keys are translated), 410 411 412 (landed? check leases).
+- land-next12.sh (450 451) then land-next13.sh (449 452) running; next: 453 454 (after 449), then 428/432/437/241/249/420.
 ## Delegated
-- ab673cf8731ebf93e #d81b8a2f: bound 22 git subprocess calls in .ci/rediacc_ci/dev; owns dev/*.py + test_dev_*.py; accept pytest -k dev_.
-- adf9d6e371c54e2f4 #33ea2101: drift mail empty case + 12 locales; owns org-security-drift template, emails.json, drift snapshots; accept email-snapshots vitest.
+- a7fa8eef0f73895e5 #bf86241d: last account-suite test (110 refresh-token rows); accept check:ci-account-server.
+- a7610e6fdfddc0172 #7992f5a9: prove write-guard control red on the old scanner in lease 451 + rg derived sweep (read-only).
 ## Next action
-1. On land-next11 rc: read deferred/red; land 428 after a writer clears its dirty file, then 432; refresh 437.
-2. Rerun the proof cycle once the account suite is green on the branch.
-3. Each 20 min: writers-now survey; staff clusters; judge seeds IN-LEASE.
-4. Do not commit in the main checkout during a batch base run.
+1. On batch logs: read deferred/red; queue 453 454 after 449.
+2. When #bf86241d lands: rerun CF_BREAK_GLASS=1 ./run.sh worktree proof cycle --me d778be9d --targets vm,bench,hostinger --task 29d3123a; stop any leftover console-proof dev gateway first (#44152bbe).
+3. Every 20 min: writers-now survey; stage fixed findings on items tied to their batch.
+4. Never commit in the main checkout during a batch base run.
