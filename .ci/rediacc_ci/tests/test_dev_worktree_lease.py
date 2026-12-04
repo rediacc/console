@@ -1453,9 +1453,18 @@ def land_all_in_process(repo, monkeypatch, capsys, *extra):
     return rc, capsys.readouterr(), seen
 
 
+def picked_since(root, before):
+    """The `-x` picks a land made on `root` since `before`, oldest first."""
+    shas = spike.must(
+        root, "log", "--reverse", "--format=%H", "--grep=cherry picked from", "%s..HEAD" % before
+    )
+    return shas.split()
+
+
 def test_land_all_lands_the_lease_step_by_step_and_collects_the_tree(landing, monkeypatch, capsys):
     repo, tree = landing.repo, landing.tree
     lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    before = {d: spike.must(d, "rev-parse", "HEAD") for d in (repo.root, repo.root / SUB)}
     rc, out, seen = land_all_in_process(repo, monkeypatch, capsys)
     assert rc == 0, out.out + out.err
     tops = [re.match(r"^step (\S+) rc=\d+ \d+s$", line) for line in out.out.splitlines()]
@@ -1469,6 +1478,13 @@ def test_land_all_lands_the_lease_step_by_step_and_collects_the_tree(landing, mo
     assert seen["review"] == ["feedface"]
     assert [s[1] for s in seen["after"]] == ["feedface"]
     assert not (repo.root / ".git" / "rediacc-land.lock").exists()
+    # Review 744ba39c.1: rail 4 runs once, with every landed pick, the submodule's included.
+    landed = [sha for d, head in before.items() for sha in picked_since(d, head)]
+    assert len(landed) == 3, landed
+    assert len(seen["followups"]) == 1, seen.get("followups")
+    me, shas = seen["followups"][0]
+    assert me == "feedface"
+    assert sorted(shas) == sorted(landed), (shas, landed)
 
 
 def test_land_all_refuses_a_dirty_lease_and_lands_nothing(landing, monkeypatch, capsys):
@@ -1585,10 +1601,17 @@ def test_land_batch_lands_two_leases_and_collects_both(landing, monkeypatch, cap
     repo, tree = landing.repo, landing.tree
     lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
     tree2 = second_lease(repo, "test -f two.txt")
+    before = {d: spike.must(d, "rev-parse", "HEAD") for d in (repo.root, repo.root / SUB)}
     rc, out, seen = land_batch_in_process(
         repo, monkeypatch, capsys, "--batch", LAND_ID, "ld2", "--all", "--me", "feedface"
     )
     assert rc == 0, out.out + out.err
+    # Review 744ba39c.1: rail 4 runs once for the batch, with the picks of both leases.
+    landed = [sha for d, head in before.items() for sha in picked_since(d, head)]
+    assert len(landed) == 4, landed
+    assert len(seen["followups"]) == 1, seen.get("followups")
+    assert seen["followups"][0][0] == "feedface"
+    assert sorted(seen["followups"][0][1]) == sorted(landed), (seen["followups"], landed)
     lines = out.out.splitlines()
     assert "step picks ld rc=0 0s" in lines, out.out
     assert "step picks ld2 rc=0 0s" in lines, out.out
@@ -1617,6 +1640,11 @@ def test_land_batch_keeps_the_red_lease_and_collects_the_green_one(landing, monk
     assert tree2.is_dir(), "the red lease is kept"
     assert (repo.root / "two.txt").is_file(), "its picks stay landed"
     assert seen["review"] == ["feedface"]
+    # Review 744ba39c.1: the red lease's pick is not among the shas rail 4 is handed.
+    red_pick = spike.must(repo.root, "log", "-1", "--format=%H", "--", "two.txt")
+    assert len(seen["followups"]) == 1, seen.get("followups")
+    assert red_pick not in seen["followups"][0][1], seen["followups"]
+    assert seen["followups"][0][1], "the green lease's picks are handed on"
 
 
 def test_land_batch_all_lands_what_the_selection_names(landing, monkeypatch, capsys):
