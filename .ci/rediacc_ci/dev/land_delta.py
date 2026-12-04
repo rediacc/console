@@ -259,9 +259,25 @@ def attribute(gates, leases, selects):
     return by_gate, tuple(loose)
 
 
-def settle(leases, cycle: Cycle, selects, accept_red=None) -> Outcome:
-    """Where each lease of the batch ends. Red: its accept command was red (`accept_red` is `{lease id: detail}`), or a new red is attributed to it. Unjudged: neither, and a gate its paths select has no verdict. Landed: the rest. A known red and a red already open withhold nobody."""
+KILLED_CAUSE = "its run was killed or left no report"
+NO_BASE_CAUSE = "red with no base reading to tell a new red from an old one"
+FOREIGN_CAUSE = "touched by a commit another land made while the gates ran"
+
+
+def _unjudged_reason(blind, causes):
+    """The UNJUDGED text of one lease: its gates grouped by cause (`causes` is `{gate: cause}`; a gate it does not name was killed or left no report), each cause once."""
+    by_cause: dict = {}
+    for gate in blind:
+        by_cause.setdefault(causes.get(gate, KILLED_CAUSE), []).append(gate)
+    return "UNJUDGED: %s, so nothing is ticked and nothing is blamed" % "; ".join(
+        "no verdict for %s; %s" % (", ".join(gates), cause) for cause, gates in by_cause.items()
+    )
+
+
+def settle(leases, cycle: Cycle, selects, accept_red=None, causes=None) -> Outcome:
+    """Where each lease of the batch ends. Red: its accept command was red (`accept_red` is `{lease id: detail}`), or a new red is attributed to it. Unjudged: neither, and a gate its paths select has no verdict; `causes` (`{gate: cause}`) names why a gate has none, a gate it does not name reading as killed or left with no report (finding #c7e95c85: a red with no base reading was reported as a killed run). Landed: the rest. A known red and a red already open withhold nobody."""
     accept_red = accept_red or {}
+    causes = causes or {}
     landed, red, unjudged = [], {}, {}
     for lease in leases:
         chosen = frozenset(selects(lease.paths))
@@ -275,10 +291,7 @@ def settle(leases, cycle: Cycle, selects, accept_red=None) -> Outcome:
         if reasons:
             red[lease.id] = "; ".join(reasons)
         elif blind:
-            unjudged[lease.id] = (
-                "UNJUDGED: no verdict for %s; its run was killed or left no report, so nothing is ticked and nothing is blamed"
-                % ", ".join(blind)
-            )
+            unjudged[lease.id] = _unjudged_reason(blind, causes)
         else:
             landed.append(lease.id)
     return Outcome(tuple(landed), red, unjudged)

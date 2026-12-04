@@ -1850,12 +1850,24 @@ def _land_all_locked(plan, me, steps, run, **kw):
 
 
 class BatchLease(NamedTuple):
-    """One lease of `land_batch`: its resolved plan, the `AllSteps` that read its record, its writer's agent id and its lease tree's uncommitted rows."""
+    """One lease of `land_batch`: its resolved plan, the `AllSteps` that read its record, its writer's agent id, its lease tree's uncommitted rows and `refused`, why `land_plan` refused its commits (a closed Plan-Box, a missing trailer), "" when it may land."""
 
     plan: LandPlan
     steps: AllSteps
     agent: str = ""
     lease_dirty: tuple = ()
+    refused: str = ""
+
+
+def _refused_step(*_args):
+    raise RuntimeError("a lease refused for landing runs no step")
+
+
+def refused_lease(live, lease_id, why) -> BatchLease:
+    """The `BatchLease` of a lease whose commits `land_plan` refused (finding #00f1f59a): it names no pick and runs no step, and `land_batch` defers it alone with `why`, so one closed Plan-Box no longer refuses the whole batch."""
+    plan = LandPlan(live, lease_id, [], [], {})
+    steps = AllSteps(*(_refused_step,) * 5)
+    return BatchLease(plan, steps, "", (), str(why) or "refused")
 
 
 # A `leases --json` row's `problems` are gc's KEEP reasons; this one (worktree_lease `_repo_facts`) is the state of every finished lease, the reason to land it. Every other problem leaves the lease out.
@@ -1906,7 +1918,7 @@ def land_batch(
 ) -> int:
     """`./run.sh worktree land --batch <id>... --all --me <me>` and `--batch-all`: the preflight, the cached base, every lease's picks in order, one generate, one cycle (each lease's accept commands and ONE run of the touched gates), then per green lease its ticks, review-commit and gc around one after-picks, the red delta and the green marker. Returns 0 only when every lease landed green and every step passed. `gates` (a `GateCommands`) defaults to `GATES`.
 
-    Refused before anything runs: no lease, a lease named twice, leases landing into different checkouts, and what `land_all` refuses (a pick, merge or rebase in progress, a staged change, another live land holding the lock). A dirty or mid-rebase lease (`lease_dirty`) is deferred alone with a `deferred:` line and joins the next batch (item #78ffd3fa); the rest land.
+    Refused before anything runs: no lease, a lease named twice, leases landing into different checkouts, and what `land_all` refuses (a pick, merge or rebase in progress, a staged change, another live land holding the lock). A dirty or mid-rebase lease (`lease_dirty`), and one whose commits `land_plan` refused (`refused`, `refused_lease`, finding #00f1f59a), is deferred alone with a `deferred:` line and joins the next batch (item #78ffd3fa); the rest land.
 
     A lease whose picks stop is deferred, not the batch: its pick is aborted, its own commits are taken back with `reset --keep`, a `deferred:` line names it with its paths and the refresh that settles it in its own tree, and the later leases are picked; the leases that landed are generated, checked and ticked, and the batch returns 1 with the deferred count in its summary. Only a rollback that is refused (a commit of another session sits among the lease's, a staged change is left) or fails stops the batch there: the earlier leases stay landed and are named as unchecked and unticked. No check runs over a tree with a pick in progress.
 
@@ -1926,15 +1938,17 @@ def land_batch(
     if len(lives) != 1:
         emit("refused: the leases land into different checkouts (%s)" % ", ".join(sorted(lives)))
         return 1
-    # Item #78ffd3fa: a dirty or mid-rebase lease is deferred alone, and the rest of the batch lands.
-    dirty = [item.plan.lease_id for item in leases if item.lease_dirty]
+    # Item #78ffd3fa: a dirty or mid-rebase lease is deferred alone, and the rest of the batch lands; finding #00f1f59a: so is a lease whose commits `land_plan` refused.
+    dirty = [item.plan.lease_id for item in leases if item.lease_dirty or item.refused]
     for item in leases:
-        if item.lease_dirty:
+        if item.refused:
+            emit("deferred: lease %s: refused for landing: %s" % (item.plan.lease_id, item.refused))
+        elif item.lease_dirty:
             emit(
                 "deferred: lease %s: uncommitted work (%s)"
                 % (item.plan.lease_id, ", ".join(list(item.lease_dirty)[:5]))
             )
-    leases = [item for item in leases if not item.lease_dirty]
+    leases = [item for item in leases if not item.lease_dirty and not item.refused]
     if not leases:
         emit(
             "batch: 0 lease(s) landed, %d deferred (%s); nothing is picked"
@@ -2882,17 +2896,37 @@ def _batch_base(gates, lock, run, marker, touched, live):
         gates.base_runs += 1
         verdicts.update(second.verdicts or {})
         finished, why = second.finished, second.why
+    # Finding #c7e95c85: a commit landing while the base ran (the lead's ticks, another land) took the whole reading with it, so every red after the picks read UNJUDGED. Only the gates its diff selects lose their reading; the select runs before the lock is taken back.
+    seen = git(live, "rev-parse", "HEAD").stdout.strip()
+    moved = set()
+    if seen != head:
+        try:
+            moved = {g for g in gates.selects(_diff_paths(live, head, seen)) if g in ids}
+        except SelectError as exc:
+            emit("base: %s; the whole base reading is dropped" % exc)
+            moved = set(ids)
     refusal = lock.take(LAND_WAIT)
     if refusal:
         return base, set(), refusal
-    if git(live, "rev-parse", "HEAD").stdout.strip() != head:
+    if git(live, "rev-parse", "HEAD").stdout.strip() != seen:
         emit(
-            "base: another land moved the checkout while the base ran, so its reading is dropped and a red of those %d gate(s) after the picks reads UNJUDGED"
+            "base: another land moved the checkout while the lock was taken back, so the base reading is dropped and a red of those %d gate(s) after the picks reads UNJUDGED"
             % len(ids)
         )
         return base, set(ids), ""
+    if moved:
+        emit(
+            "base: another land moved the checkout from %s to %s while the base ran; the %d gate(s) its diff touches lose their base reading (%s) and a red of theirs after the picks reads UNJUDGED; the other %d keep theirs"
+            % (head[:12], seen[:12], len(moved), _names(sorted(moved)), len(ids) - len(moved))
+        )
+    elif seen != head:
+        emit(
+            "base: another land moved the checkout from %s to %s while the base ran; its diff touches none of the %d gate(s), so every base reading stands"
+            % (head[:12], seen[:12], len(ids))
+        )
+    verdicts = {g: v for g, v in verdicts.items() if g not in moved}
     base = land_delta.with_base_run(base, verdicts)
-    blind = set() if finished else {g for g in ids if g not in base.known}
+    blind = set(moved) | (set() if finished else {g for g in ids if g not in base.known})
     emit(
         "base: %d gate(s) run over the pre-pick tree, %d red: %s%s"
         % (
@@ -3151,6 +3185,7 @@ def _land_batch_locked(leases, me, run, **kw):
             % ", ".join(no_base)
         )
     cycle = _unjudge(cycle, no_base)
+    causes = dict.fromkeys(no_base, land_delta.NO_BASE_CAUSE)
     now = git(live, "rev-parse", "HEAD").stdout.strip()
     if now != judged_head:
         try:
@@ -3166,6 +3201,7 @@ def _land_batch_locked(leases, me, run, **kw):
                 % (judged_head[:12], now[:12], ", ".join(foreign))
             )
         cycle = _unjudge(cycle, foreign)
+        causes.update(dict.fromkeys(foreign, land_delta.FOREIGN_CAUSE))
     run.emit(
         "check: %d gate(s) run: %d green, %d red before the picks (%s), %d red and already open (%s), %d NEW red (%s), %d unjudged (%s)"
         % (
@@ -3182,7 +3218,7 @@ def _land_batch_locked(leases, me, run, **kw):
         )
     )
     # 5. Who lands: no bisect, a new red belongs to the leases whose paths select its gate.
-    outcome = land_delta.settle(delta, cycle, gates.selects, accept_red)
+    outcome = land_delta.settle(delta, cycle, gates.selects, accept_red, causes)
     unjudged = dict(outcome.unjudged)
     for name, detail in accept_blind.items():
         if name not in outcome.red:
