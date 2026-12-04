@@ -4192,3 +4192,37 @@ def test_batch_releases_holds_once_for_the_batch(repo):
     assert rc == 0, lines
     assert seen == [["l1"]], lines
     assert "step holds rc=0 0s" in lines, lines
+
+
+# ---- review finding 3515d3e2.1: the single land's shard placement ----
+
+
+def test_all_commits_the_placed_shard_manifest_before_its_check(repo, tmp_path, monkeypatch):
+    """The single land places a new test and commits the moved manifest before its check (review 3515d3e2.1)."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    npm = bin_dir / "npm"
+    npm.write_text(
+        "#!/bin/sh\nmkdir -p .ci/config/shards && echo placed > .ci/config/shards/$4.json\n"
+    )
+    npm.chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:%s" % (bin_dir, os.environ["PATH"]))
+    hint = "x runs in no CI job. Place it on the lightest leg: npm run shard:place -- unit-lane"
+    sha = new_lease_commit(repo, {"tests/new.test.ts": "x\n"}, boxed_message())
+    rc, lines = land_all(
+        repo,
+        [sha],
+        Calls(repo),
+        messages={sha: boxed_message()},
+        box_text=lambda _p, _s: BOX_TEXT,
+        shard_check=gate_script(tmp_path, hint, red_runs=1),
+    )
+    assert rc == 0, lines
+    manifest = ".ci/config/shards/unit-lane.json"
+    committed = lines.index("step commit shard manifest rc=0 0s")
+    assert committed < next(i for i, ln in enumerate(lines) if ln.startswith("step check ")), lines
+    assert sh(repo, "status", "--porcelain", "--", manifest) == "", "the land commits the manifest"
+    assert sh(repo, "log", "-1", "--format=%s", "--", manifest).startswith(
+        "chore(land): place new tests on their shards after lease batch lease1"
+    )
+    assert "PR-TASK: 1" in sh(repo, "log", "-1", "--format=%B", "--", manifest)
