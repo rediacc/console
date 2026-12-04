@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-04T17:11:04.749Z",
+  "generatedAt": "2026-12-04T17:34:12.982Z",
   "legs": [
     {
       "index": 1,
@@ -171,7 +171,8 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_class.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_state_document.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_registry.py",
-        "pytest:.claude/rediacc_hooks/tests/test_wl_store_journal.py"
+        "pytest:.claude/rediacc_hooks/tests/test_wl_store_journal.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_tickproven.py"
       ]
     },
     {
@@ -866,6 +867,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_hydration_clean.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_incremental_receipt.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_installmethods_manifest.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_main_parses_argv_first.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_media_pool.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_org_gate_sites.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_pin_remedies.py",
