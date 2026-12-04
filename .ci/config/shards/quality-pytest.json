@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-04T18:28:23.080Z",
+  "generatedAt": "2026-12-04T19:05:18.551Z",
   "legs": [
     {
       "index": 1,
@@ -569,6 +569,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_set_preview_worker_secrets.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_signer.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_verify_stable_endpoints.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_commit_overlap.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_phase.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_preflight.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_refresh.py",
@@ -754,6 +755,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_upload_repos_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_wait_for_preview_worker.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_brief_facts.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_resolvers.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_pytest.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_lease.py",
@@ -1200,6 +1202,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_planbox.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_queue_slots.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_receipt_hold.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_reportfold.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_deferrals.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_roster.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_b.py",
