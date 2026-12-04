@@ -4,7 +4,7 @@ WHY A SECOND LAYER (the commit-policy plan in agent/plans, section 5.3; operator
 
 WHAT EACH HOOK REFUSES (the rules are `commit_policy`'s, shared with the pre-bash guards):
 
-  commit-msg              a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
+  commit-msg              an author or committer email under the reserved `.invalid` domain in this checkout's own repositories, a fixture repository excepted (`fixture_ident_refusal` below); a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
   reference-transaction   in the `prepared` state, a new `refs/heads/*` (old oid all zeros AND the name not yet resolving: a forced move of an existing branch also arrives with zeros, and is not a creation) that breaks the one-branch rule: outside a submodule, only from `main`, with no other live branch and an `MMDD-N` name; in a submodule, only the console's current branch name. LOCAL FACTS ONLY: no `gh`, so a branch counts as live until its upstream is gone.
   pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file); in a lease tree neither generated-file check refuses on staleness, each prints a `landing-owned:` note instead (`_lease_tree`).
   pre-push                a push sending or naming a pin under `refs/worktrees/`, from every repository; any push from a lease tree; a push to `main` other than the fast-forward fallback (one ref, a real commit, the live branch's pushed tip, the remote `main` its ancestor; box M2 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02) or the GitLab mirror push (below), a delete of `main` included; a push creating a remote branch that is not the current one; a push of the backup paths that no VERIFIED backup receipt covers (box J10 of PLAN-backup-program, `backup_receipt_refusal` below). A line a live release run lists is admitted instead (box W1-D of PLAN-local-release, `_release_admitted` below). A push naming `refs/backup/**` meets the backup-ref rules instead of all of these (Design G of PLAN-local-first-delivery, `backup_push` below): the repository's pinned GitLab project only, nothing else in the push, create or fast-forward, immutable snapshots, and incremental session-link and secret scans.
@@ -112,7 +112,66 @@ def session_leak(msg: str) -> str:
     return msg[start : end if end >= 0 else len(msg)].strip()[:200]
 
 
+# A FIXTURE IDENTITY NEVER AUTHORS A REAL COMMIT (operator ruling ASKED:2026-12-04T04:45Z, PR-TASK 29d3123a). 79 of the last 400 commits on 1121-1 carried `spike <spike@example.invalid>`: `./run.sh worktree commit` committed through the fixture git helper, which fills that identity whenever the environment names none, over the configured `user.email`, and the land's cherry-pick kept the author. The pre-bash guard `block_unlinked_commit_author` reads the identity of a `git commit` an agent TYPES; this commit ran in a subprocess of `./run.sh`, which no pre-bash guard sees, and nothing at this layer read the identity. So `commit-msg` reads both sides with `git var`, which answers from the `GIT_AUTHOR_*` git exports to its hooks (`--author=` and the environment included; measured on git 2.53) and from the configuration, and refuses an email under `.invalid`, the domain RFC 2606 reserves so that it never names a mailbox.
+# A FIXTURE REPOSITORY IS TOLD BY ITS STORE AND ITS REMOTES, never by an environment switch. The commit is judged only when both hold: its common git directory is this checkout's own (`CONSOLE_ROOT`'s, which the leases and the landing tree share) or sits below it (a submodule's module store, in the main checkout or in a lease), and the repository names a remote that leaves the machine. A throwaway repository hooked to this shim has its own store elsewhere; a throwaway console that carries its own copy of these hooks (`World` in `test_githook_gen_docs.py`) is its own store and has no such remote. Both keep their `t@example.invalid` commits, as they must: dozens of hook tests commit that way. A commit in a repository with no remote cannot be published, which is the only place the identity costs anything.
+# WHAT THIS HOOK CANNOT SEE (measured on git 2.53, 2026-12-04): a clean `git cherry-pick` and every `git rebase` step run neither `pre-commit` nor `commit-msg`. A conflicted pick's `--continue` does run them, with the PICKED commit's author exported; that author was judged where the commit was made, or is history the ruling leaves unrewritten, so under a `CHERRY_PICK_HEAD` only the committer is judged, and a land is never stopped half way over a commit it did not make.
+FIXTURE_DOMAIN = ".invalid"
+IDENT = re.compile(r"<([^<>]*)>[^<>]*$")
+
+
+def _ident_email(which: str) -> str:
+    """The email of `git var <which>`, "" when git resolves no identity (the commit then dies in git itself)."""
+    found = IDENT.search(_git(["var", which]))
+    return found.group(1).strip().lower() if found else ""
+
+
+def _own_store(root: pathlib.Path = CONSOLE_ROOT) -> bool:
+    """True when the repository git runs this hook for is stored in `root`'s common git directory or below it."""
+    asked = ["rev-parse", "--path-format=absolute", "--git-common-dir"]
+    store = cp.git(asked, cwd=str(root), foreign=True)
+    common = _git(asked)
+    if not store or not common:
+        return False
+    store, common = os.path.realpath(store), os.path.realpath(common)
+    return common == store or common.startswith(store + os.sep)
+
+
+def leaves_the_machine(url: str) -> bool:
+    """Whether a remote URL names another host: a scheme other than `file`, or the scp form `[user@]host:path`."""
+    scheme = re.match(r"([A-Za-z][A-Za-z0-9+.-]*)://", url)
+    if scheme:
+        return scheme.group(1).lower() != "file"
+    return ":" in url.split("/", 1)[0]
+
+
+def _publishable() -> bool:
+    """True when the repository git runs this hook for names a remote that leaves the machine."""
+    listed = _git(["config", "--get-regexp", r"^remote\..*\.(push)?url$"])
+    return any(leaves_the_machine(line.partition(" ")[2].strip()) for line in listed.splitlines())
+
+
+def fixture_ident_refusal(root: pathlib.Path = CONSOLE_ROOT) -> int:
+    sides = [("committer", _ident_email("GIT_COMMITTER_IDENT"))]
+    git_dir = _git(["rev-parse", "--absolute-git-dir"])
+    if not (git_dir and os.path.exists(os.path.join(git_dir, "CHERRY_PICK_HEAD"))):
+        sides.insert(0, ("author", _ident_email("GIT_AUTHOR_IDENT")))
+    bad = [(side, email) for side, email in sides if email.endswith(FIXTURE_DOMAIN)]
+    if not bad or not _publishable() or not _own_store(root):
+        return 0
+    return _refuse(
+        "this commit's %s, a test fixture's identity and not a person's.\n"
+        "`.invalid` never names a mailbox, so GitHub links such a commit to no account. Something set\n"
+        "GIT_AUTHOR_EMAIL / GIT_COMMITTER_EMAIL, `--author=` or `-c user.email=` over the configured\n"
+        "identity (`git config user.email`). Commit again without it; in a lease cut before the fix,\n"
+        "`./run.sh worktree refresh <id>` or a typed `git commit -F <msg> -- <paths>` does that."
+        % " and ".join("%s is <%s>" % pair for pair in bad)
+    )
+
+
 def commit_msg(argv: list[str]) -> int:
+    code = fixture_ident_refusal()
+    if code != 0:
+        return code
     if not argv:
         return 0
     try:

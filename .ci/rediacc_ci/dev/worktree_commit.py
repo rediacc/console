@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import subprocess
 
 from rediacc_ci import log
 from rediacc_ci.dev import worktree_spike as spike
@@ -19,6 +20,25 @@ Run inside a lease tree (the console or a submodule tree). `git add` and then
 runs as for a typed commit, so a message without its Plan-Box trailer is refused.
 Outside a lease, with no path or with a missing message file nothing is written.
 """
+
+
+def _git(cwd, *args):
+    """`git <args>` in `cwd` under the caller's own identity.
+
+    NOT `spike.git`: that helper fills `spike <spike@example.invalid>` whenever the environment names no identity, which is right for a fixture on a runner with no git configuration and wrong here, where it overrode the configured `user.email`. 79 of the last 400 commits on 1121-1 carried the fixture author that way (the land's cherry-pick keeps the author). An identity the environment does set, and the configuration otherwise, reach git untouched.
+    """
+    env = {k: v for k, v in os.environ.items() if k not in spike.SCRUBBED_ENV}
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    return subprocess.run(
+        ["git", *args],
+        cwd=str(cwd),
+        env=env,
+        capture_output=True,
+        text=True,
+        errors="replace",
+        check=False,
+        timeout=spike.GIT_TIMEOUT,
+    )
 
 
 def _parse(args):
@@ -56,7 +76,7 @@ def cmd_commit(args):
         return 1
     msg = os.path.realpath(msg)
     for step in (("add", "--", *targets), ("commit", "-q", "-F", msg, "--", *targets)):
-        done = spike.git(cwd, *step)
+        done = _git(cwd, *step)
         if done.returncode != 0:
             log.error(
                 "refused: git %s failed: %s" % (step[0], (done.stderr or done.stdout).strip())

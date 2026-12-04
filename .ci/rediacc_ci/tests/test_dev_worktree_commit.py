@@ -108,3 +108,31 @@ def test_commit_with_a_missing_message_file_refuses_and_stages_nothing(leased, t
     assert result.returncode == 1
     assert "does not exist" in result.stderr
     assert spike.must(tree, "status", "--porcelain") == "?? a.txt"
+
+
+IDENTITY_ENV = ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL")
+
+
+def test_commit_author_and_committer_are_the_configured_identity(leased, tmp_path, monkeypatch):
+    """With no identity in the environment the commit carries `user.email`, never the fixture helper's `spike@example.invalid` (PR-TASK 29d3123a: 79 of 400 commits on 1121-1 carried it)."""
+    repo, tree = leased
+    spike.must(repo.root, "config", "user.name", "Dev Person")
+    spike.must(repo.root, "config", "user.email", "dev@rediacc.test")
+    for key in IDENTITY_ENV:
+        monkeypatch.delenv(key, raising=False)
+    spike.write(tree / "a.txt", "a\n")
+    msg = message(tmp_path, "feat: a\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg, "--", "a.txt")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "log", "-1", "--format=%an <%ae> / %cn <%ce>") == (
+        "Dev Person <dev@rediacc.test> / Dev Person <dev@rediacc.test>"
+    )
+
+
+def test_commit_keeps_an_identity_the_environment_sets(leased, tmp_path):
+    _repo, tree = leased
+    spike.write(tree / "a.txt", "a\n")
+    msg = message(tmp_path, "feat: a\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg, "--", "a.txt")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "log", "-1", "--format=%ae %ce") == "t@example.test t@example.test"
