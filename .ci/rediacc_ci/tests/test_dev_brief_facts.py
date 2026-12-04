@@ -74,3 +74,9 @@ def test_allowed_tools_exact_or_gatherer():
     assert entries == ["Bash(python3 scripts/dev/brief_facts.py:*)"]
     assert "scripts/dev/brief_facts.py" in text
     assert "git log" not in line
+
+
+def test_no_shell_gather_line_splices_the_operator_text() -> None:
+    """A `!` gather line runs in a shell before any validation, so $ARGUMENTS there is a quote break-out (review 86284d28.1)."""
+    lines = BRIEF.read_text(encoding="utf-8").splitlines()
+    assert not [ln for ln in lines if ln.startswith("!") and "$ARGUMENTS" in ln]
