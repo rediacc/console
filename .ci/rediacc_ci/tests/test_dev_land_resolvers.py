@@ -809,6 +809,20 @@ def test_the_translation_hashes_texts_say_only_key_count_is_recomputed() -> None
     whys = [rule["why"] for rule in config["rules"] if rule["resolver"] == "translation-hashes"]
     assert whys
     assert "recomputes `$meta.keyCount` and `sourceCommit`" not in text
+    assert len(whys) == 2, whys
+    assert (
+        "recomputes `$meta.keyCount`, taking the pick's `sourceCommit` only when the pick moved it off the base"
+        in text
+    )
+    for why in whys[:1]:
+        assert (
+            "`sourceCommit` is the pick's when the pick moved it off the base and HEAD's otherwise"
+            in why
+        ), why
+    for why in whys:
+        assert "`$meta.keyCount` recomputed" in why or "`$meta.keyCount` is recomputed" in why, why
+        assert "only when it moved" in why or "moved it off the base" in why, why
+        assert "`sourceCommit`" in why, why
     for why in whys:
         assert "`sourceCommit` are recomputed" not in why, why
         assert "`$meta` recomputed" not in why, why
