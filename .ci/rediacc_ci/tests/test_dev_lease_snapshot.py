@@ -224,3 +224,16 @@ def test_the_owns_check_command_exits_1_with_the_refusal_and_0_with_the_line(wor
     usage = subprocess.run(argv[:4], capture_output=True, text=True, env=env, check=False)
     assert usage.returncode == 2
     assert "usage" in usage.stderr
+
+
+def test_spawn_write_builds_the_snapshot_in_a_detached_process(world):
+    world.lease("fx-bg")
+    target = world.root / LS.SNAPSHOT_REL
+    assert not target.exists()
+    pid = LS.spawn_write(world.root)
+    assert pid > 0
+    deadline = time.monotonic() + 120
+    while not target.exists() and time.monotonic() < deadline:
+        time.sleep(0.2)
+    doc = json.loads(target.read_text(encoding="utf-8"))
+    assert "fx-bg" in doc["leases"]

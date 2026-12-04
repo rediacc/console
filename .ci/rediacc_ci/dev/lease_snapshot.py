@@ -3,7 +3,7 @@
     python3 -m rediacc_ci.dev.lease_snapshot write             write <main>/.ci/cache/leases-snapshot.json, print its path
     python3 -m rediacc_ci.dev.lease_snapshot owns-check <lease> the commit side of `Owns: tbd`: the message on stdin
 
-WHY A FILE. `.claude/rediacc_hooks/guards/block_writer_brief.py` refuses a writer whose Owns meet the paths of an unfinished lease. Reading every lease costs git calls per lease and tree (tens of seconds on a tree with ninety leases), and ten spawns in one message would queue past the chain's budget, so the guard reads this file and fails open, loudly, when it is missing or older than its window. The verbs that change a lease (`worktree lease`, `worktree commit`, `worktree land`) call `write(root)` after they change one.
+WHY A FILE. `.claude/rediacc_hooks/guards/block_writer_brief.py` refuses a writer whose Owns meet the paths of an unfinished lease. Reading every lease costs git calls per lease and tree (tens of seconds on a tree with ninety leases), and ten spawns in one message would queue past the chain's budget, so the guard reads this file and fails open, loudly, when it is missing or older than its window. The verbs that change a lease (`worktree lease`, `worktree commit`, `worktree land`) call `spawn_write(root)` after they change one, which builds it in a detached process.
 
 WHAT A ROW SAYS. Per lease with a record and a tree: `changed` (the paths its unlanded commits touch, `wl_worktrees.lease_commits` deciding what is unlanded), `dirty` (the paths `git status` lists in each of its repositories), both repo-relative from the console root, a submodule's paths prefixed with the submodule; `status` and `why`; the raw `hold`, with `never` true when its reason starts `do not land` or the hold carries a `never` field.
 
@@ -284,6 +284,21 @@ def write(root, now=None) -> pathlib.Path:
         with contextlib.suppress(OSError):
             tmp.unlink()
     return target
+
+
+def spawn_write(root) -> int:
+    """Start `write` for the repository `root` sits in as a detached process and return its pid at once: the one line a verb adds after it changes a lease, since a build reads every lease (30 to 70 s on the live tree, 2026-12-04) and no verb waits on it. Its output goes nowhere; a failed build leaves the previous snapshot, which the guard reads as stale after its window."""
+    env = dict(os.environ, PYTHONPATH=str(paths.CI_DIR))
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "rediacc_ci.dev.lease_snapshot", "write"],
+        cwd=str(main_root(root)),
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    return proc.pid
 
 
 def writer_prompt(main, lease_path, owner, now=None):
