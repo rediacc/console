@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: pt
-sourceHash: "19c305452e698e2c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "522f7470f37b4f03"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Gestão de Conta
@@ -20,6 +20,18 @@ Ao registar uma conta, é criada automaticamente uma organização. A organizaç
 ## Organizações
 
 Cada organização tem um nome único, que por omissão é o e-mail do proprietário, uma subscrição e uma equipa predefinida à qual todos os membros aderem automaticamente. As contas novas começam com um período de teste de 14 dias. A região de dados escolhida no registo é permanente, e o selo de região no portal mostra-a. Consulte [Regiões de Dados](/pt/docs/data-regions). As contas no canal Edge mostram um selo Edge na barra lateral. Consulte [Canais de Lançamento](/pt/docs/release-channels).
+
+## Limites do plano
+
+Cada plano define as licenças flutuantes que uma subscrição inclui e os limites que daí decorrem. Uma licença flutuante ativa uma máquina.
+
+| Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina | Preço mensal por licença (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Gratuito |
+| Professional | 1 a 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 a 39 | 1 | 500 | 5000 | Ilimitado | 250 | 64 | $67 |
+| Enterprise | 40 ou mais | 1 | 1024 | 15000 | Ilimitado | Ilimitado | Ilimitado | $86 |
 
 ## Membros e funções
 

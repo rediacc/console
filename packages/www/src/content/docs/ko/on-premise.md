@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: ko
-sourceHash: "ad1d0279cc629974"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "b1d1271ff998db6c"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # 온프레미스 설치
@@ -68,6 +68,18 @@ rdc server status accounts.example.com
 | 서버 이미지와 템플릿 | `rdc server upgrade <domain>` |
 
 `rdc server upgrade`는 롤백 지점으로 리포지토리를 포크하고, 새 이미지를 놓고, 내장 템플릿이 더 새로우면 다시 적용하고, 재시작합니다. 설치와 마찬가지로 `--image`, `--image-file`, `--local-image`를 받습니다.
+
+## 원격 MCP 엔드포인트
+
+서버는 [원격 MCP 엔드포인트](/ko/docs/ai-agents-mcp-remote)도 `/mcp` 아래에서 호스팅합니다. 따라서 에이전트는 `mcp.<region>.rediacc.cloud` 주소 대신 서버 자체 도메인의 `/mcp/g/<grantId>`에 연결합니다. 여기서는 클라우드와 같은 핸들러가 서버 자체 데이터베이스 위에서 실행되며, 권한 부여당 분당 60회 호출과 동시 5건 호출이라는 같은 한도가 적용됩니다.
+
+도구 호출은 조직이 관리하는 데몬에서 실행됩니다. 데몬은 `rdc serve --mode daemon`으로 시작하고, `REDIACC_TOKEN`에는 `proxy:exec` 범위를 가진 토큰을 설정합니다([프록시와 실행기](/ko/docs/proxy-and-executor) 참고). 서버는 `EXECUTOR_URL` 설정으로 데몬에 접속하며, 하나의 설치가 여러 조직을 서비스할 때는 조직에 저장된 실행기 URL로 접속합니다. URL은 HTTPS여야 하고, HTTP는 루프백 주소로만 허용되며, 저장된 CA 인증서가 데몬의 인증서를 고정합니다. 사용할 수 있는 데몬이 없는 조직은 `EXECUTOR_NOT_MAPPED` 또는 `EXECUTOR_ENDPOINT_REFUSED`를 받으며, 다른 조직의 데몬에 연결되는 일은 없습니다.
+
+클라우드와의 차이는 다음과 같습니다.
+
+- 경로에 Cloudflare가 없습니다. 클라우드에서 Worker 시크릿으로 보관하는 시크릿은 여기서는 서버 호스트의 환경 변수나 구성이므로, Worker 시크릿이라는 경계 대신 그 호스트에 대한 접근 권한이 경계가 됩니다.
+- 요청 서명 키 두 개는 프로세스마다 무작위로 만들어집니다. 재시작 중이던 로그인이나 확인은 다시 요청됩니다.
+- 메타데이터 문서로 등록하는 OAuth 클라이언트는 서버가 그 문서를 가져올 수 있어야 하므로, 인터넷에 연결되지 않은 호스트에서는 등록할 수 없습니다. 에이전트 베어러 토큰은 그대로 사용할 수 있습니다.
 
 ## 관련 문서
 

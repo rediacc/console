@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: de
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 Jeder `rdc`-Befehl kann sein Ergebnis als ein JSON-Envelope ausgeben, sodass ein Skript oder ein KI-Agent eine feste Struktur statt Text parst. Die Ausgabe wechselt von selbst auf JSON, wenn `rdc` ohne Terminal läuft (in einer Pipe, in einer Subshell oder von einem Agenten gestartet). Mit `--output json` (oder `-o json`) erzwingen Sie sie.
@@ -55,6 +55,21 @@ Ein fehlgeschlagener Befehl liefert `success: false`, `data: null` und ein oder 
 | `next` | object | Strukturierter Hinweis auf die nächste Aktion, nur bei Fehlern mit definiertem Ausweg vorhanden |
 
 Nur `NETWORK_ERROR`, `RATE_LIMITED` und `API_ERROR` lassen sich wiederholen. Bei Fehlern zu Authentifizierung, nicht gefundenen Objekten und ungültigen Argumenten muss zuerst die Ursache behoben werden.
+
+### Codes aus MCP-Tool-Aufrufen
+
+Ein MCP-Tool-Ergebnis trägt denselben Fehlercode in `structuredContent.code`. Zusätzlich zu den Codes des CLI-Vertrags vergibt die MCP-Schicht fünf eigene, und der gehostete Server ergänzt `REDIACC_RATE_LIMITED`.
+
+| Code | Bedeutung |
+|------|-----------|
+| `REDIACC_GRANT_EXPIRED` | Die Gültigkeit des Grants ist abgelaufen. Das Ergebnis enthält eine `reauthUrl` für einen neuen Grant. |
+| `REDIACC_GRANT_REVOKED` | Der Grant wurde im Konto widerrufen. |
+| `REDIACC_KEY_ROTATED` | Der Konfigurationsschlüssel wurde seit dem Erstellen des Grants rotiert, daher muss der Grant neu autorisiert werden. |
+| `POLICY_DENIED` | Das Opt-in oder die Richtlinienobergrenze der Organisation erlaubt das Tool nicht. |
+| `NEEDS_CONFIRMATION` | Der Aufruf braucht die Bestätigung des Benutzers, bevor er ausgeführt wird. |
+| `REDIACC_RATE_LIMITED` | Mehr als 60 Aufrufe pro Minute oder 5 gleichzeitige Aufrufe für einen Grant. Die Meldung nennt die Wartezeit in Sekunden. |
+
+Ein Executor, der einen Befehl mit Konfigurationsänderung ausführt, kann außerdem mit `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` oder `AUDIT_UNAVAILABLE` antworten, und eine Sitzung, die der Executor verloren hat, wird mit `EXECUTOR_SESSION_UNKNOWN` beantwortet. Siehe [Proxy & Executor](/de/docs/proxy-and-executor).
 
 ### Strukturierte Next-Action-Hinweise
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [Sicherheit für KI-Agenten](/de/docs/ai-agents-safety)
 - [AGENTS.md-Vorlage](/de/docs/agents-md-template)
 - [MCP-Server einrichten](/de/docs/ai-agents-mcp)
+- [Remote-MCP-Server](/de/docs/ai-agents-mcp-remote)

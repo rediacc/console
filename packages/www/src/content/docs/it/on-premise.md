@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: it
-sourceHash: "ad1d0279cc629974"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "b1d1271ff998db6c"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Installazione on-premise
@@ -68,6 +68,18 @@ Lo stato mostra salute, livello, certificato e immagine. `--machine` e `--repo` 
 | Immagine e template del server | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` clona il repository come punto di rollback, colloca la nuova immagine, riapplica il template quando quello integrato è più recente e riavvia. Accetta `--image`, `--image-file` e `--local-image` come l'installazione.
+
+## Endpoint MCP remoto
+
+Il server ospita anche l'[endpoint MCP remoto](/it/docs/ai-agents-mcp-remote) sotto `/mcp`, quindi un agente si collega a `/mcp/g/<grantId>` sul dominio del server stesso anziché a un indirizzo `mcp.<region>.rediacc.cloud`. Qui gira lo stesso handler del cloud, sul database del server e con gli stessi limiti di 60 chiamate al minuto e 5 chiamate in corso per grant.
+
+Le chiamate agli strumenti vengono eseguite su un daemon controllato dall'organizzazione, avviato con `rdc serve --mode daemon` e con `REDIACC_TOKEN` impostato su un token con ambito `proxy:exec` (vedi [Proxy ed executor](/it/docs/proxy-and-executor)). Il server lo raggiunge tramite l'impostazione `EXECUTOR_URL` oppure tramite un URL dell'executor salvato nell'organizzazione quando un'installazione ne serve più di una. L'URL deve essere HTTPS, oppure HTTP solo verso un indirizzo di loopback, e un certificato CA salvato fissa il certificato del daemon. Un'organizzazione senza un daemon utilizzabile riceve `EXECUTOR_NOT_MAPPED` o `EXECUTOR_ENDPOINT_REFUSED`, mai il daemon di un'altra organizzazione.
+
+Differenze rispetto al cloud:
+
+- Nel percorso non c'è Cloudflare. I segreti che il cloud conserva come segreti dei Worker qui sono variabili d'ambiente o configurazione sull'host del server, quindi l'accesso a quell'host sostituisce il confine dei segreti dei Worker.
+- Le due chiavi di firma delle richieste sono casuali a ogni processo. Un accesso o una conferma in corso durante un riavvio vengono richiesti di nuovo.
+- I client OAuth che si registrano tramite un documento di metadati richiedono che il server lo scarichi, quindi un host senza accesso a internet non può registrarli. Il bearer token dell'agente continua a funzionare.
 
 ## Correlati
 

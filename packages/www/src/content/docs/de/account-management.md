@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: de
-sourceHash: "19c305452e698e2c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "522f7470f37b4f03"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Kontoverwaltung
@@ -20,6 +20,18 @@ Mit der Registrierung entsteht automatisch eine Organisation. Sie ist der oberst
 ## Organisationen
 
 Jede Organisation hat einen eindeutigen Namen, der standardmäßig der E-Mail-Adresse des Eigentümers entspricht, ein Abonnement und ein Standardteam, dem jedes Mitglied automatisch beitritt. Neue Konten starten eine 14-tägige Testphase. Die bei der Registrierung gewählte Datenregion ist dauerhaft, das Regions-Badge im Portal zeigt sie an. Siehe [Datenregionen](/de/docs/data-regions). Konten im Edge-Kanal zeigen in der Seitenleiste ein Edge-Badge. Siehe [Release-Kanäle](/de/docs/release-channels).
+
+## Plangrenzen
+
+Jeder Plan legt fest, wie viele Floating-Lizenzen ein Abonnement enthält und welche Grenzen sich daraus ergeben. Eine Floating-Lizenz aktiviert eine Maschine.
+
+| Plan | Floating-Lizenzen | Maschinen pro Lizenz | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine | Monatspreis pro Lizenz (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Kostenlos |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Kostenlos |
+| Professional | 1 bis 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 bis 39 | 1 | 500 | 5000 | Unbegrenzt | 250 | 64 | $67 |
+| Enterprise | ab 40 | 1 | 1024 | 15000 | Unbegrenzt | Unbegrenzt | Unbegrenzt | $86 |
 
 ## Mitglieder und Rollen
 

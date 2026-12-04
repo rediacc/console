@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: de
-sourceHash: "ad1d0279cc629974"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "b1d1271ff998db6c"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # On-Premise-Installation
@@ -68,6 +68,18 @@ Der Status zeigt Zustand, Tarif, Zertifikat und Image. `--machine` und `--repo` 
 | Server-Image und Vorlage | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` forkt das Repository als Rückfallpunkt, legt das neue Image ab, wendet die Vorlage erneut an, wenn die eingebaute neuer ist, und startet neu. Es akzeptiert `--image`, `--image-file` und `--local-image` wie die Installation.
+
+## Remote-MCP-Endpunkt
+
+Der Server hostet den [Remote-MCP-Endpunkt](/de/docs/ai-agents-mcp-remote) ebenfalls unter `/mcp`. Ein Agent verbindet sich also mit `/mcp/g/<grantId>` auf der eigenen Domain des Servers statt mit einer Adresse wie `mcp.<region>.rediacc.cloud`. Hier läuft derselbe Handler wie in der Cloud, auf der Datenbank des Servers und mit denselben Limits von 60 Aufrufen pro Minute und 5 gleichzeitigen Aufrufen pro Grant.
+
+Tool-Aufrufe laufen auf einem Daemon, den die Organisation selbst betreibt. Er wird mit `rdc serve --mode daemon` gestartet, und `REDIACC_TOKEN` enthält ein Token mit dem Scope `proxy:exec` (siehe [Proxy & Executor](/de/docs/proxy-and-executor)). Der Server erreicht ihn über die Einstellung `EXECUTOR_URL` oder über eine an der Organisation gespeicherte Executor-URL, wenn eine Installation mehrere Organisationen bedient. Die URL muss HTTPS verwenden, HTTP ist nur zu einer Loopback-Adresse erlaubt, und ein hinterlegtes CA-Zertifikat fixiert das Zertifikat des Daemons. Eine Organisation ohne nutzbaren Daemon erhält `EXECUTOR_NOT_MAPPED` oder `EXECUTOR_ENDPOINT_REFUSED`, nie den Daemon einer anderen Organisation.
+
+Unterschiede zur Cloud:
+
+- Cloudflare sitzt nicht im Pfad. Die Secrets, die die Cloud als Worker-Secrets hält, liegen hier als Umgebungsvariablen oder Konfiguration auf dem Server-Host, sodass der Zugriff auf diesen Host die Worker-Secret-Grenze ersetzt.
+- Die beiden Schlüssel für die Anfragensignatur sind pro Prozess zufällig. Eine Anmeldung oder Bestätigung, die während eines Neustarts läuft, wird erneut abgefragt.
+- OAuth-Clients, die sich über ein Metadatendokument registrieren, setzen voraus, dass der Server es abrufen kann. Ein Host ohne Internetzugang kann sie daher nicht registrieren. Das Agent-Bearer-Token funktioniert weiterhin.
 
 ## Verwandte Themen
 

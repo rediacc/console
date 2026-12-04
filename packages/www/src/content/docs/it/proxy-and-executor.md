@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4
 language: it
-sourceHash: "8747c407e1d6d491"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "2e58310ec01dc3da"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Proxy ed executor
@@ -22,7 +22,7 @@ Un thin client invia l'identificatore del comando (il suo percorso nel contratto
 
 Il servizio di comando è la CLI avviata come server con `rdc serve`, in una di due collocazioni:
 
-- **`--mode daemon`** gira su un host controllato dall'organizzazione e si registra come qualsiasi CLI (vedi [Registrazione e sincronizzazione](/it/docs/config-storage-sync)). SSH non esce mai dalla rete dell'organizzazione, e nessun sistema Rediacc vede un segreto.
+- **`--mode daemon`** gira su un host controllato dall'organizzazione e si registra come qualsiasi CLI (vedi [Registrazione e sincronizzazione](/it/docs/config-storage-sync)). SSH non esce mai dalla rete dell'organizzazione, e nessun sistema Rediacc vede un segreto. Richiede `REDIACC_TOKEN` impostato su un token di account con ambito `proxy:exec` e ascolta su `127.0.0.1` salvo diversa indicazione di `--host`. Un indirizzo diverso dal loopback viene rifiutato a meno che non siano indicati `--tls-cert` e `--tls-key`: in quel caso il daemon serve HTTPS, così i bearer token non attraversano mai una rete in chiaro.
 - **`--mode container`** gira in un container con chiave dell'organizzazione ospitato per regione. Non possiede alcuna chiave di configurazione e riceve solo ciò che serve a ogni comando.
 
 ## Sessioni ospitate
@@ -35,7 +35,13 @@ Il servizio di comando ospitato non riceve mai la chiave dell'organizzazione.
 4. **Output sigillato.** L'output torna cifrato, quindi il server account e l'edge trasportano solo testo cifrato.
 5. **Limiti.** Una sessione termina dopo 30 minuti di inattività, dopo 8 ore al massimo, e quando la configurazione si blocca nel browser.
 
+Una sessione appartiene a un grant e a un team. Un utente in due team ottiene due sessioni con due configurazioni, e la configurazione di un team non viene mai servita all'altro. Un grant dura 30 minuti dall'ultimo utilizzo. Quando l'executor non riconosce più una sessione (`EXECUTOR_SESSION_UNKNOWN`, per esempio dopo un riavvio), la CLI ne apre una nuova e ripete il comando una volta.
+
 Ogni comando pericoloso porta un'approvazione firmata dalla chiave di approvazione del membro per esattamente quel comando, e il servizio esegue ogni approvazione una sola volta. Il lavoro senza presidio, come le routine pianificate e le concessioni agli agenti, riceve solo le macchine e i repository approvati per esso. Un dato di runtime locale all'host in una configurazione non raggiunge mai il servizio.
+
+## Modifiche alla configurazione
+
+Un comando che modifica la configurazione, come `repo create`, `repo fork` o `repo delete`, salva la modifica nell'archivio di configurazione prima di toccare una macchina. Il servizio ospitato la invia con l'accesso in scrittura del grant stesso, entro ciò che il team del membro può modificare, e una modifica concorrente da un altro dispositivo viene unita e ritentata. Quando la modifica non può essere salvata, il comando si ferma prima di qualsiasi operazione sulle macchine e segnala `CONFIG_WRITE_UNAVAILABLE` o `CONFIG_WRITE_FAILED`, così non esiste alcun volume o fork privo di una voce di configurazione. Un timeout o un flusso interrotto non rimuove mai la voce di un repository il cui job potrebbe essere ancora in esecuzione. Un comando che modifica dati fallisce anche con `AUDIT_UNAVAILABLE` quando il suo evento di audit non può essere consegnato.
 
 ## Cosa può passare da un proxy
 

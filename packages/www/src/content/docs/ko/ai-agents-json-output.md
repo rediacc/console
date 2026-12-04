@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ko
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 모든 `rdc` 명령은 결과를 JSON 엔벨로프 하나로 출력할 수 있으므로, 스크립트나 AI 에이전트는 텍스트가 아니라 고정된 형태를 파싱합니다. `rdc`가 터미널 없이 실행되면(파이프, 서브셸, 에이전트가 생성한 경우) 출력은 저절로 JSON으로 바뀝니다. 강제하려면 `--output json`(또는 `-o json`)을 추가하세요.
@@ -55,6 +55,21 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `next` | object | 구조화된 다음 작업 힌트. 복구 방법이 정해진 오류에만 있음 |
 
 `NETWORK_ERROR`, `RATE_LIMITED`, `API_ERROR`만 재시도할 수 있습니다. 인증, 찾을 수 없음, 잘못된 인수 오류는 먼저 고쳐야 합니다.
+
+### MCP 도구 호출의 오류 코드
+
+MCP 도구 결과는 같은 오류 코드를 `structuredContent.code`에 담습니다. CLI 규약의 코드 외에 MCP 계층이 자체 코드 다섯 개를 발생시키고, 호스팅 서버는 `REDIACC_RATE_LIMITED`를 더합니다.
+
+| 코드 | 의미 |
+|------|------|
+| `REDIACC_GRANT_EXPIRED` | 권한 부여의 유효 기간이 지났습니다. 결과에는 새로 받을 수 있는 `reauthUrl`이 들어 있습니다. |
+| `REDIACC_GRANT_REVOKED` | 계정에서 권한 부여가 취소되었습니다. |
+| `REDIACC_KEY_ROTATED` | 권한 부여를 만든 뒤 구성 키가 교체되어 권한 부여를 다시 승인해야 합니다. |
+| `POLICY_DENIED` | 옵트인 설정이나 조직의 정책 상한이 이 도구를 허용하지 않습니다. |
+| `NEEDS_CONFIRMATION` | 호출을 실행하기 전에 사용자의 확인이 필요합니다. |
+| `REDIACC_RATE_LIMITED` | 권한 부여 하나당 분당 60회를 넘는 호출이나 동시 5건을 넘는 호출이 있었습니다. 메시지에 기다려야 할 시간이 초 단위로 표시됩니다. |
+
+구성을 바꾸는 명령을 실행하는 실행기는 `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED`, `AUDIT_UNAVAILABLE`로 응답할 수도 있고, 실행기가 잃어버린 세션에는 `EXECUTOR_SESSION_UNKNOWN`으로 응답합니다. [프록시와 실행기](/ko/docs/proxy-and-executor)를 참고하세요.
 
 ### 구조화된 다음 작업 힌트
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [AI 에이전트 안전](/en/docs/ai-agents-safety)
 - [AGENTS.md 템플릿](/en/docs/agents-md-template)
 - [MCP 서버 설정](/en/docs/ai-agents-mcp)
+- [원격 MCP 서버](/ko/docs/ai-agents-mcp-remote)

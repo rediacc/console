@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: fr
-sourceHash: "ad1d0279cc629974"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "b1d1271ff998db6c"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Installation sur site
@@ -68,6 +68,18 @@ L'état affiche la santé, l'offre, le certificat et l'image. `--machine` et `--
 | Image du serveur et modèle | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` forke le dépôt comme point de retour arrière, place la nouvelle image, réapplique le modèle lorsque celui intégré est plus récent, et redémarre. Elle accepte `--image`, `--image-file` et `--local-image` comme l'installation.
+
+## Point d'accès MCP distant
+
+Le serveur héberge aussi le [point d'accès MCP distant](/fr/docs/ai-agents-mcp-remote) sous `/mcp` : un agent se connecte donc à `/mcp/g/<grantId>` sur le domaine du serveur lui-même, et non à une adresse `mcp.<region>.rediacc.cloud`. Le même gestionnaire que dans le cloud s'exécute ici, sur la base de données du serveur, avec les mêmes limites de 60 appels par minute et 5 appels simultanés par autorisation.
+
+Les appels d'outils s'exécutent sur un daemon que l'organisation contrôle, lancé avec `rdc serve --mode daemon` et `REDIACC_TOKEN` défini avec un jeton disposant de la portée `proxy:exec` (voir [Proxy et exécuteur](/fr/docs/proxy-and-executor)). Le serveur l'atteint via le paramètre `EXECUTOR_URL`, ou via une URL d'exécuteur enregistrée sur l'organisation lorsqu'une installation en dessert plusieurs. L'URL doit être en HTTPS, ou en HTTP vers une adresse de bouclage uniquement, et un certificat d'autorité enregistré épingle le certificat du daemon. Une organisation sans daemon utilisable reçoit `EXECUTOR_NOT_MAPPED` ou `EXECUTOR_ENDPOINT_REFUSED`, jamais le daemon d'une autre organisation.
+
+Différences avec le cloud :
+
+- Aucun Cloudflare n'est présent sur le chemin. Les secrets que le cloud conserve comme secrets de Worker sont ici des variables d'environnement ou de la configuration sur l'hôte du serveur, si bien que l'accès à cet hôte remplace la frontière des secrets de Worker.
+- Les deux clés de signature des requêtes sont aléatoires à chaque processus. Une connexion ou une confirmation en cours pendant un redémarrage est redemandée.
+- Les clients OAuth qui s'enregistrent via un document de métadonnées exigent que le serveur le récupère : un hôte sans accès à internet ne peut donc pas les enregistrer. Le jeton porteur de l'agent fonctionne toujours.
 
 ## Voir aussi
 

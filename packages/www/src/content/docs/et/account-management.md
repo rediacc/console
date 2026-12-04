@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: et
-sourceHash: "19c305452e698e2c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "522f7470f37b4f03"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Kontohaldus
@@ -20,6 +20,18 @@ Konto registreerimine loob automaatselt organisatsiooni. Organisatsioon on masin
 ## Organisatsioonid
 
 Igal organisatsioonil on unikaalne nimi, mis on vaikimisi omaniku e-post, tellimus ja vaikemeeskond, millega iga liige automaatselt liitub. Uued kontod alustavad 14-päevast prooviperioodi. Registreerimisel valitud andmeregioon on püsiv ning portaali regioonimärk näitab seda. Vaata [Andmeregioonid](/et/docs/data-regions). Edge'i kanalil olevad kontod näevad külgribal Edge'i märki. Vaata [Väljalaskekanalid](/et/docs/release-channels).
+
+## Paketi piirangud
+
+Iga pakett määrab, mitu ujuvlitsentsi tellimus sisaldab ja millised piirangud sellest tulenevad. Üks ujuvlitsents aktiveerib ühe masina.
+
+| Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta | Kuuhind litsentsi kohta (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Tasuta |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Tasuta |
+| Professional | 1 kuni 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 kuni 39 | 1 | 500 | 5000 | Piiranguteta | 250 | 64 | $67 |
+| Enterprise | 40 ja rohkem | 1 | 1024 | 15000 | Piiranguteta | Piiranguteta | Piiranguteta | $86 |
 
 ## Liikmed ja rollid
 

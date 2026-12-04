@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4
 language: zh
-sourceHash: "8747c407e1d6d491"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "2e58310ec01dc3da"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # 代理与执行器
@@ -22,7 +22,7 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 
 命令服务就是用 `rdc serve` 作为服务器启动的 CLI，有两种部署位置：
 
-- **`--mode daemon`** 运行在组织控制的主机上，并像任何 CLI 一样注册（参见[注册与同步](/zh/docs/config-storage-sync)）。SSH 从不离开组织的网络，任何 Rediacc 系统都看不到密钥。
+- **`--mode daemon`** 运行在组织控制的主机上，并像任何 CLI 一样注册（参见[注册与同步](/zh/docs/config-storage-sync)）。SSH 从不离开组织的网络，任何 Rediacc 系统都看不到密钥。它要求把 `REDIACC_TOKEN` 设为带有 `proxy:exec` 范围的账户令牌，并且除非用 `--host` 另行指定，否则监听 `127.0.0.1`。非回环地址会被拒绝，除非同时提供 `--tls-cert` 和 `--tls-key`；提供后守护进程以 HTTPS 提供服务，因此 Bearer 令牌绝不会在网络上明文传输。
 - **`--mode container`** 运行在按区域托管、以组织为密钥的容器中。它不持有配置密钥，只接收每条命令所需的内容。
 
 ## 托管会话
@@ -35,7 +35,13 @@ sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 4. **密封的输出。** 输出以加密形式返回，所以账户服务器和边缘节点只承载密文。
 5. **限制。** 会话在空闲 30 分钟后结束，最长 8 小时，并在浏览器中配置被锁定时结束。
 
+一个会话属于一个授权和一个团队。同时属于两个团队的用户会得到两个会话和两份配置，一个团队的配置绝不会提供给另一个团队。授权自最后一次使用起持续 30 分钟。当执行器不再识别某个会话时（`EXECUTOR_SESSION_UNKNOWN`，例如重启之后），CLI 会打开新会话并把命令重试一次。
+
 危险命令带有由成员审批密钥针对该命令签署的审批，服务对每份审批只运行一次。无人值守的工作，例如计划例程和代理授权，只会收到为其批准的机器和仓库。配置中仅限主机本地的运行时数据从不会到达该服务。
+
+## 配置变更
+
+执行 `repo create`、`repo fork` 或 `repo delete` 等会修改配置的命令时，会先把变更保存到配置存储，再去操作机器。托管服务使用授权自身的写入权限推送，范围限于该成员所在团队有权修改的内容，来自其他设备的并发变更会被合并并重试。变更无法保存时，命令会在任何机器操作之前停止，并报告 `CONFIG_WRITE_UNAVAILABLE` 或 `CONFIG_WRITE_FAILED`，因此不会出现没有配置条目的卷或 fork。超时或数据流中断绝不会删除其任务可能仍在运行的仓库条目。修改类命令在审计事件无法送达时，也会以 `AUDIT_UNAVAILABLE` 失败。
 
 ## 哪些可以通过代理运行
 

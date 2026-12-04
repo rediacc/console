@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: it
-sourceHash: "19c305452e698e2c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "522f7470f37b4f03"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Gestione dell'account
@@ -20,6 +20,18 @@ Registrando un account si crea automaticamente un'organizzazione. L'organizzazio
 ## Organizzazioni
 
 Ogni organizzazione ha un nome univoco, che per impostazione predefinita è l'email del proprietario, un abbonamento e un team predefinito a cui ogni membro si unisce automaticamente. I nuovi account iniziano con una prova di 14 giorni. La regione dei dati scelta in fase di registrazione è definitiva, e il badge della regione nel portale la mostra. Vedi [Regioni dei dati](/it/docs/data-regions). Gli account sul canale Edge mostrano un badge Edge nella barra laterale. Vedi [Canali di rilascio](/it/docs/release-channels).
+
+## Limiti del piano
+
+Ogni piano stabilisce le licenze flottanti incluse in un abbonamento e i limiti che ne derivano. Una licenza flottante attiva una macchina.
+
+| Piano | Licenze flottanti | Macchine per licenza | Dimensione del repository (GB) | Configurazioni al mese | Utenti | Repository | CPU per macchina | Prezzo mensile per licenza (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Gratuito |
+| Professional | Da 1 a 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | Da 1 a 39 | 1 | 500 | 5000 | Illimitato | 250 | 64 | $67 |
+| Enterprise | 40 o più | 1 | 1024 | 15000 | Illimitato | Illimitato | Illimitato | $86 |
 
 ## Membri e ruoli
 

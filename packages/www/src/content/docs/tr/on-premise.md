@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: tr
-sourceHash: "ad1d0279cc629974"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "b1d1271ff998db6c"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Şirket İçi Kurulum
@@ -68,6 +68,18 @@ Durum; sağlığı, katmanı, sertifikayı ve imajı gösterir. Cihazda alan ad�
 | Sunucu imajı ve şablonu | `rdc server upgrade <domain>` |
 
 `rdc server upgrade`, depoyu bir geri alma noktası olarak fork'lar, yeni imajı yerleştirir, yerleşik şablon daha yeniyse yeniden uygular ve yeniden başlatır. Kurulum gibi `--image`, `--image-file` ve `--local-image` kabul eder.
+
+## Uzak MCP uç noktası
+
+Sunucu, [uzak MCP uç noktasını](/tr/docs/ai-agents-mcp-remote) da `/mcp` altında barındırır. Bu yüzden bir ajan, `mcp.<region>.rediacc.cloud` adresi yerine sunucunun kendi alan adındaki `/mcp/g/<grantId>` adresine bağlanır. Burada bulutla aynı işleyici, sunucunun kendi veritabanı üzerinde ve her grant için dakikada 60 çağrı ile aynı anda 5 çağrı sınırıyla çalışır.
+
+Araç çağrıları, kuruluşun denetlediği bir daemon üzerinde çalışır. Daemon `rdc serve --mode daemon` ile başlatılır ve `REDIACC_TOKEN`, `proxy:exec` kapsamlı bir token'a ayarlanır (bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor)). Sunucu ona `EXECUTOR_URL` ayarı üzerinden ya da bir kurulum birden çok kuruluşa hizmet veriyorsa kuruluşta saklanan yürütücü URL'si üzerinden ulaşır. URL HTTPS olmalıdır, HTTP yalnızca loopback adresine izin verilir ve saklanan bir CA sertifikası daemon'un sertifikasını sabitler. Kullanılabilir daemon'u olmayan bir kuruluş `EXECUTOR_NOT_MAPPED` veya `EXECUTOR_ENDPOINT_REFUSED` alır, başka bir kuruluşun daemon'unu asla almaz.
+
+Buluttan farkları:
+
+- Yolda Cloudflare yoktur. Bulutun Worker sırları olarak tuttuğu sırlar burada sunucu ana makinesinde ortam değişkenleri veya yapılandırmadır, dolayısıyla Worker sırları sınırının yerini o ana makineye erişim alır.
+- İstek imzalama anahtarlarının ikisi de süreç başına rastgeledir. Yeniden başlatma sırasında süren bir oturum açma veya onay yeniden istenir.
+- Metadata belgesi üzerinden kaydolan OAuth istemcileri için sunucunun o belgeyi getirebilmesi gerekir, bu yüzden internet erişimi olmayan bir ana makine onları kaydedemez. Ajan bearer token'ı yine de çalışır.
 
 ## İlgili sayfalar
 

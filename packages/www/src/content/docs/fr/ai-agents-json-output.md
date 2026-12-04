@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: fr
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 Chaque commande `rdc` peut afficher son résultat sous la forme d'une enveloppe JSON, de sorte qu'un script ou un agent IA analyse une structure fixe plutôt que du texte. La sortie passe d'elle-même en JSON lorsque `rdc` s'exécute sans terminal (redirigé, dans un sous-shell ou lancé par un agent). Ajoutez `--output json` (ou `-o json`) pour la forcer.
@@ -55,6 +55,21 @@ Une commande en échec renvoie `success: false`, `data: null` et un ou plusieurs
 | `next` | object | Indication structurée d'action suivante, présente uniquement pour les erreurs dotées d'une procédure de reprise définie |
 
 Seules `NETWORK_ERROR`, `RATE_LIMITED` et `API_ERROR` peuvent être retentées. Les erreurs d'authentification, d'élément introuvable et d'argument invalide demandent d'abord une correction.
+
+### Codes des appels d'outils MCP
+
+Le résultat d'un outil MCP porte le même code d'erreur dans `structuredContent.code`. En plus des codes du contrat de la CLI, la couche MCP en émet cinq qui lui sont propres, et le serveur hébergé ajoute `REDIACC_RATE_LIMITED`.
+
+| Code | Signification |
+|------|---------------|
+| `REDIACC_GRANT_EXPIRED` | L'autorisation a expiré. Le résultat contient une `reauthUrl` pour en obtenir une nouvelle. |
+| `REDIACC_GRANT_REVOKED` | L'autorisation a été révoquée depuis le compte. |
+| `REDIACC_KEY_ROTATED` | La clé de configuration a changé depuis la création de l'autorisation, qui doit donc être autorisée de nouveau. |
+| `POLICY_DENIED` | L'activation volontaire ou le plafond de la politique de l'organisation n'autorise pas l'outil. |
+| `NEEDS_CONFIRMATION` | L'appel nécessite la confirmation de l'utilisateur avant de s'exécuter. |
+| `REDIACC_RATE_LIMITED` | Plus de 60 appels par minute ou 5 appels simultanés pour une même autorisation. Le message indique le nombre de secondes à attendre. |
+
+Un exécuteur qui traite une commande modifiant la configuration peut aussi répondre `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` ou `AUDIT_UNAVAILABLE`, et une session que l'exécuteur a perdue renvoie `EXECUTOR_SESSION_UNKNOWN`. Voir [Proxy et exécuteur](/fr/docs/proxy-and-executor).
 
 ### Indications structurées d'action suivante
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [Sécurité des agents IA](/fr/docs/ai-agents-safety)
 - [Modèle AGENTS.md](/fr/docs/agents-md-template)
 - [Configuration du serveur MCP](/fr/docs/ai-agents-mcp)
+- [Serveur MCP distant](/fr/docs/ai-agents-mcp-remote)

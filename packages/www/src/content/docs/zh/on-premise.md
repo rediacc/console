@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: zh
-sourceHash: "ad1d0279cc629974"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "b1d1271ff998db6c"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # 本地部署安装
@@ -68,6 +68,18 @@ rdc server status accounts.example.com
 | 服务器镜像和模板 | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` 会把仓库分叉为回滚点，放入新的镜像，在内置模板更新时重新应用模板，然后重启。它和安装一样接受 `--image`、`--image-file` 和 `--local-image`。
+
+## 远程 MCP 端点
+
+服务器还在 `/mcp` 下托管[远程 MCP 端点](/zh/docs/ai-agents-mcp-remote)，因此智能体连接的是服务器自有域名下的 `/mcp/g/<grantId>`，而不是 `mcp.<region>.rediacc.cloud` 地址。这里运行的处理程序与云端相同，使用服务器自己的数据库，限额也相同：每个授权每分钟 60 次调用，同时最多 5 个调用。
+
+工具调用在组织自己控制的守护进程上执行。该守护进程用 `rdc serve --mode daemon` 启动，并把 `REDIACC_TOKEN` 设为带有 `proxy:exec` 范围的令牌（参见[代理与执行器](/zh/docs/proxy-and-executor)）。服务器通过 `EXECUTOR_URL` 设置访问它；一次安装服务多个组织时，则通过组织上保存的执行器 URL 访问。该 URL 必须是 HTTPS，或者仅限指向回环地址的 HTTP，并且保存的 CA 证书会固定守护进程的证书。没有可用守护进程的组织会收到 `EXECUTOR_NOT_MAPPED` 或 `EXECUTOR_ENDPOINT_REFUSED`，绝不会连到其他组织的守护进程。
+
+与云端的差异：
+
+- 链路中没有 Cloudflare。云端作为 Worker 密钥保存的机密，在这里是服务器主机上的环境变量或配置，因此对该主机的访问权限取代了 Worker 密钥这道边界。
+- 两个请求签名密钥在每个进程中随机生成。重启期间正在进行的登录或确认会被重新要求。
+- 通过元数据文档注册的 OAuth 客户端需要服务器去获取该文档，因此无法联网的主机不能注册它们。智能体的 Bearer 令牌仍然可用。
 
 ## 相关内容
 

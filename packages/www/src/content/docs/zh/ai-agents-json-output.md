@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: zh
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 每个 `rdc` 命令都可以把结果输出为一个 JSON 信封，这样脚本或 AI 代理解析的是固定结构，而不是文本。当 `rdc` 在没有终端的情况下运行（通过管道、在子 shell 中或由代理拉起）时，输出会自动切换为 JSON。添加 `--output json`（或 `-o json`）可强制使用 JSON。
@@ -55,6 +55,21 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `next` | object | 结构化的下一步操作提示，仅在有明确恢复办法的错误中出现 |
 
 只有 `NETWORK_ERROR`、`RATE_LIMITED` 和 `API_ERROR` 可以重试。认证、未找到和参数无效的错误需要先修复。
+
+### MCP 工具调用返回的错误码
+
+MCP 工具的返回结果会在 `structuredContent.code` 中带上同样的错误码。除 CLI 约定的错误码外，MCP 层还有五个自己的错误码，托管服务器另外增加 `REDIACC_RATE_LIMITED`。
+
+| 错误码 | 含义 |
+|------|------|
+| `REDIACC_GRANT_EXPIRED` | 授权已过期。返回结果带有 `reauthUrl`，可用来获取新的授权。 |
+| `REDIACC_GRANT_REVOKED` | 授权已在账户中被撤销。 |
+| `REDIACC_KEY_ROTATED` | 创建授权之后配置密钥已轮换，授权需要重新授权。 |
+| `POLICY_DENIED` | 用户的选择加入设置或组织的策略上限不允许使用该工具。 |
+| `NEEDS_CONFIRMATION` | 调用需要用户先确认才会执行。 |
+| `REDIACC_RATE_LIMITED` | 同一授权每分钟超过 60 次调用，或同时进行的调用超过 5 个。消息中会写明需要等待的秒数。 |
+
+执行配置变更命令的执行器还可能返回 `CONFIG_WRITE_UNAVAILABLE`、`CONFIG_WRITE_FAILED` 或 `AUDIT_UNAVAILABLE`，执行器丢失的会话则返回 `EXECUTOR_SESSION_UNKNOWN`。参见[代理与执行器](/zh/docs/proxy-and-executor)。
 
 ### 结构化的下一步操作提示
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [AI 代理安全](/zh/docs/ai-agents-safety)
 - [AGENTS.md 模板](/zh/docs/agents-md-template)
 - [MCP 服务器设置](/zh/docs/ai-agents-mcp)
+- [远程 MCP 服务器](/zh/docs/ai-agents-mcp-remote)

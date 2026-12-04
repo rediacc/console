@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4
 language: fr
-sourceHash: "8747c407e1d6d491"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "2e58310ec01dc3da"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Proxy et exécuteur
@@ -22,7 +22,7 @@ Un client léger envoie l'identifiant de la commande (son chemin dans le contrat
 
 Le service de commandes est la CLI démarrée comme serveur avec `rdc serve`, selon l'un de deux emplacements :
 
-- **`--mode daemon`** s'exécute sur un hôte que l'organisation contrôle et s'enrôle comme n'importe quelle CLI (voir [Enrôlement et synchronisation](/fr/docs/config-storage-sync)). Le SSH ne quitte jamais le réseau de l'organisation, et aucun système de Rediacc ne voit de secret.
+- **`--mode daemon`** s'exécute sur un hôte que l'organisation contrôle et s'enrôle comme n'importe quelle CLI (voir [Enrôlement et synchronisation](/fr/docs/config-storage-sync)). Le SSH ne quitte jamais le réseau de l'organisation, et aucun système de Rediacc ne voit de secret. Il exige `REDIACC_TOKEN` défini avec un jeton de compte disposant de la portée `proxy:exec`, et il écoute sur `127.0.0.1` sauf si `--host` en décide autrement. Une adresse autre que de bouclage est refusée, sauf si `--tls-cert` et `--tls-key` sont fournis : le daemon sert alors du HTTPS, si bien que les jetons porteurs ne traversent jamais un réseau en clair.
 - **`--mode container`** s'exécute dans un conteneur à clé d'organisation hébergé par région. Il ne détient aucune clé de configuration et ne reçoit que ce dont chaque commande a besoin.
 
 ## Sessions hébergées
@@ -35,7 +35,13 @@ Le service de commandes hébergé ne reçoit jamais la clé de l'organisation.
 4. **Sortie scellée.** La sortie revient chiffrée : le serveur de comptes et la périphérie ne transportent donc que du texte chiffré.
 5. **Limites.** Une session se termine après 30 minutes d'inactivité, après 8 heures au plus, et lorsque la configuration se verrouille dans le navigateur.
 
+Une session appartient à une autorisation et à une équipe. Un utilisateur présent dans deux équipes obtient deux sessions avec deux configurations, et la configuration d'une équipe n'est jamais servie à l'autre. Une autorisation dure 30 minutes à partir de sa dernière utilisation. Lorsque l'exécuteur ne connaît plus une session (`EXECUTOR_SESSION_UNKNOWN`, par exemple après un redémarrage), la CLI en ouvre une nouvelle et relance la commande une fois.
+
 Les commandes dangereuses portent une approbation signée par la clé d'approbation du membre pour exactement cette commande, et le service exécute chaque approbation une seule fois. Le travail sans surveillance, comme les routines planifiées et les autorisations d'agent, ne reçoit que les machines et les dépôts approuvés pour lui. Les données d'exécution propres à l'hôte dans une configuration n'atteignent jamais le service.
+
+## Modifications de la configuration
+
+Une commande qui modifie la configuration, comme `repo create`, `repo fork` ou `repo delete`, enregistre la modification dans le magasin de configuration avant de toucher à une machine. Le service hébergé l'envoie avec l'accès en écriture propre à l'autorisation, dans les limites de ce que l'équipe du membre peut modifier, et une modification simultanée depuis un autre appareil est fusionnée puis retentée. Lorsque la modification ne peut pas être enregistrée, la commande s'arrête avant tout travail sur une machine et signale `CONFIG_WRITE_UNAVAILABLE` ou `CONFIG_WRITE_FAILED`, de sorte qu'aucun volume ni fork n'existe sans entrée de configuration. Un délai dépassé ou un flux interrompu ne supprime jamais l'entrée d'un dépôt dont la tâche pourrait encore tourner. Une commande qui écrit échoue aussi avec `AUDIT_UNAVAILABLE` lorsque son événement d'audit ne peut pas être livré.
 
 ## Ce qui peut s'exécuter par un proxy
 

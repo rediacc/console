@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ar
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 يستطيع كل أمر `rdc` طباعة نتيجته في غلاف JSON واحد، فيحلّل السكربت أو وكيل الذكاء الاصطناعي شكلاً ثابتاً بدل نص حر. تتحول المخرجات إلى JSON تلقائياً عندما يعمل `rdc` بلا طرفية (عبر أنبوب أو في صدفة فرعية أو يطلقه وكيل). أضف `--output json` (أو `-o json`) لفرضها.
@@ -55,6 +55,21 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `next` | object | تلميح منظَّم للإجراء التالي، يظهر فقط للأخطاء التي لها استرداد محدد |
 
 الأخطاء `NETWORK_ERROR` و`RATE_LIMITED` و`API_ERROR` وحدها قابلة لإعادة المحاولة. أخطاء المصادقة وعدم الوجود والوسائط غير الصالحة تحتاج إلى إصلاح أولاً.
+
+### الرموز الواردة من استدعاءات أدوات MCP
+
+تحمل نتيجة أداة MCP رمز الخطأ نفسه في `structuredContent.code`. وإلى جانب رموز عقد CLI، تصدر طبقة MCP خمسة رموز خاصة بها، ويضيف الخادم المستضاف الرمز `REDIACC_RATE_LIMITED`.
+
+| الرمز | المعنى |
+|------|---------|
+| `REDIACC_GRANT_EXPIRED` | انتهت صلاحية المنحة. تتضمن النتيجة `reauthUrl` للحصول على منحة جديدة. |
+| `REDIACC_GRANT_REVOKED` | أُلغيت المنحة من الحساب. |
+| `REDIACC_KEY_ROTATED` | تغيّر مفتاح الإعداد بعد إنشاء المنحة، فتحتاج المنحة إلى تفويض جديد. |
+| `POLICY_DENIED` | لا يسمح الاشتراك الاختياري أو الحد الأقصى لسياسة المؤسسة باستخدام هذه الأداة. |
+| `NEEDS_CONFIRMATION` | يحتاج الاستدعاء إلى تأكيد المستخدم قبل تنفيذه. |
+| `REDIACC_RATE_LIMITED` | أكثر من 60 استدعاءً في الدقيقة أو 5 استدعاءات متزامنة لمنحة واحدة. تذكر الرسالة عدد الثواني المطلوب انتظارها. |
+
+وقد يردّ المنفِّذ الذي ينفّذ أمرًا يغيّر الإعداد أيضًا بـ `CONFIG_WRITE_UNAVAILABLE` أو `CONFIG_WRITE_FAILED` أو `AUDIT_UNAVAILABLE`، وتردّ الجلسة التي فقدها المنفِّذ بالرمز `EXECUTOR_SESSION_UNKNOWN`. راجع [الوكيل والمنفِّذ](/ar/docs/proxy-and-executor).
 
 ### تلميحات الإجراء التالي المنظَّمة
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [سلامة وكلاء الذكاء الاصطناعي](/ar/docs/ai-agents-safety)
 - [قالب AGENTS.md](/ar/docs/agents-md-template)
 - [إعداد خادم MCP](/ar/docs/ai-agents-mcp)
+- [خادم MCP البعيد](/ar/docs/ai-agents-mcp-remote)

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4
 language: es
-sourceHash: "8747c407e1d6d491"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "2e58310ec01dc3da"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Proxy y ejecutor
@@ -22,7 +22,7 @@ Un cliente ligero envía el identificador del comando (su ruta en el contrato de
 
 El servicio de comandos es la CLI iniciada como servidor con `rdc serve`, en una de dos ubicaciones:
 
-- **`--mode daemon`** se ejecuta en un host que controla la organización y se registra como cualquier CLI (consulta [Registro y sincronización](/es/docs/config-storage-sync)). El SSH nunca sale de la red de la organización, y ningún sistema de Rediacc ve un secreto.
+- **`--mode daemon`** se ejecuta en un host que controla la organización y se registra como cualquier CLI (consulta [Registro y sincronización](/es/docs/config-storage-sync)). El SSH nunca sale de la red de la organización, y ningún sistema de Rediacc ve un secreto. Necesita `REDIACC_TOKEN` definido con un token de cuenta que tenga el ámbito `proxy:exec`, y escucha en `127.0.0.1` salvo que `--host` indique otra cosa. Una dirección que no sea de loopback se rechaza a menos que se indiquen `--tls-cert` y `--tls-key`; en ese caso el daemon sirve HTTPS, de modo que los tokens de portador nunca viajan en claro por una red.
 - **`--mode container`** se ejecuta en un contenedor con clave de la organización alojado por región. No tiene ninguna clave de configuración y recibe solo lo que necesita cada comando.
 
 ## Sesiones alojadas
@@ -35,7 +35,13 @@ El servicio de comandos alojado nunca recibe la clave de la organización.
 4. **Salida sellada.** La salida vuelve cifrada, de modo que el servidor de cuentas y el borde solo transportan texto cifrado.
 5. **Límites.** Una sesión termina tras 30 minutos de inactividad, tras 8 horas como máximo, y cuando la configuración se bloquea en el navegador.
 
+Una sesión pertenece a una concesión y a un equipo. Un usuario en dos equipos obtiene dos sesiones con dos configuraciones, y la configuración de un equipo nunca se entrega al otro. Una concesión dura 30 minutos desde su último uso. Cuando el ejecutor ya no reconoce una sesión (`EXECUTOR_SESSION_UNKNOWN`, por ejemplo tras un reinicio), la CLI abre una nueva y repite el comando una vez.
+
 Los comandos peligrosos llevan una aprobación firmada por la clave de aprobación del miembro para exactamente ese comando, y el servicio ejecuta cada aprobación una sola vez. El trabajo desatendido, como las rutinas programadas y las concesiones de agentes, recibe solo las máquinas y los repositorios aprobados para él. Los datos de ejecución locales del host que hay en una configuración nunca llegan al servicio.
+
+## Cambios de configuración
+
+Un comando que modifica la configuración, como `repo create`, `repo fork` o `repo delete`, guarda el cambio en el almacén de configuración antes de tocar una máquina. El servicio alojado lo envía con el acceso de escritura propio de la concesión, dentro de lo que el equipo del miembro puede modificar, y un cambio simultáneo desde otro dispositivo se fusiona y se reintenta. Si el cambio no se puede guardar, el comando se detiene antes de cualquier trabajo en máquinas e informa `CONFIG_WRITE_UNAVAILABLE` o `CONFIG_WRITE_FAILED`, de modo que no exista ningún volumen ni fork sin entrada en la configuración. Un tiempo de espera agotado o un flujo interrumpido nunca elimina la entrada de un repositorio cuyo trabajo podría seguir en ejecución. Un comando que modifica datos también falla con `AUDIT_UNAVAILABLE` cuando no se puede entregar su evento de auditoría.
 
 ## Qué puede ejecutarse a través de un proxy
 

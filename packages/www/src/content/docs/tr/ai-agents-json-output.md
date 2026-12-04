@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: tr
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 Her `rdc` komutu sonucunu tek bir JSON zarfı olarak yazdırabilir; böylece bir betik veya yapay zeka ajanı metin yerine sabit bir yapıyı ayrıştırır. `rdc` terminal olmadan çalıştığında (boru hattında, bir alt kabukta veya bir ajan tarafından başlatıldığında) çıktı kendiliğinden JSON'a geçer. Zorlamak için `--output json` (veya `-o json`) ekleyin.
@@ -55,6 +55,21 @@ Başarısız bir komut `success: false`, `data: null` ve bir veya daha fazla hat
 | `next` | object | Yapılandırılmış sonraki eylem ipucu; yalnızca tanımlı bir kurtarma yolu olan hatalarda bulunur |
 
 Yalnızca `NETWORK_ERROR`, `RATE_LIMITED` ve `API_ERROR` yeniden denenebilir. Kimlik doğrulama, bulunamama ve geçersiz argüman hataları önce düzeltme gerektirir.
+
+### MCP araç çağrılarından gelen kodlar
+
+Bir MCP araç sonucu aynı hata kodunu `structuredContent.code` içinde taşır. CLI sözleşmesindeki kodlara ek olarak MCP katmanı kendine ait beş kod üretir, barındırılan sunucu ise `REDIACC_RATE_LIMITED` kodunu ekler.
+
+| Kod | Anlamı |
+|-----|--------|
+| `REDIACC_GRANT_EXPIRED` | Grant'in süresi doldu. Sonuç, yenisini almak için bir `reauthUrl` içerir. |
+| `REDIACC_GRANT_REVOKED` | Grant hesapta iptal edildi. |
+| `REDIACC_KEY_ROTATED` | Grant oluşturulduktan sonra yapılandırma anahtarı döndürüldü, bu yüzden grant'in yeniden yetkilendirilmesi gerekir. |
+| `POLICY_DENIED` | Kullanıcının onayı ya da kuruluşun ilke üst sınırı bu aracı kabul etmiyor. |
+| `NEEDS_CONFIRMATION` | Çağrının çalışmadan önce kullanıcı onayına ihtiyacı var. |
+| `REDIACC_RATE_LIMITED` | Tek bir grant için dakikada 60'tan fazla çağrı veya aynı anda 5'ten fazla çağrı yapıldı. Mesajda beklenecek saniye yazar. |
+
+Yapılandırmayı değiştiren bir komutu çalıştıran yürütücü ayrıca `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` veya `AUDIT_UNAVAILABLE` ile yanıt verebilir. Yürütücünün kaybettiği bir oturum ise `EXECUTOR_SESSION_UNKNOWN` döndürür. Bkz. [Vekil ve Yürütücü](/tr/docs/proxy-and-executor).
 
 ### Yapılandırılmış sonraki eylem ipuçları
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [Yapay Zeka Ajanı Güvenliği](/en/docs/ai-agents-safety)
 - [AGENTS.md şablonu](/en/docs/agents-md-template)
 - [MCP sunucusu kurulumu](/en/docs/ai-agents-mcp)
+- [Uzak MCP Sunucusu](/tr/docs/ai-agents-mcp-remote)

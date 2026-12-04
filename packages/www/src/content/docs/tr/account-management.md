@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: tr
-sourceHash: "19c305452e698e2c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "522f7470f37b4f03"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Hesap Yönetimi
@@ -20,6 +20,18 @@ Bir hesap kaydettiğinizde otomatik olarak bir organizasyon oluşturulur. Organi
 ## Organizasyonlar
 
 Her organizasyonun benzersiz bir adı (varsayılan olarak sahibin e-postası), bir aboneliği ve her üyenin otomatik katıldığı varsayılan bir ekibi vardır. Yeni hesaplar 14 günlük deneme sürümüyle başlar. Kayıt sırasında seçilen veri bölgesi kalıcıdır ve portaldaki bölge rozeti bunu gösterir. Bkz. [Veri Bölgeleri](/en/docs/data-regions). Edge kanalındaki hesaplarda kenar çubuğunda bir Edge rozeti görünür. Bkz. [Sürüm Kanalları](/en/docs/release-channels).
+
+## Plan limitleri
+
+Her plan, bir aboneliğin taşıdığı kayan lisansları ve bunlardan doğan limitleri belirler. Bir kayan lisans bir makineyi etkinleştirir.
+
+| Plan | Kayan lisanslar | Lisans başına makine | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU | Lisans başına aylık fiyat (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Ücretsiz |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Ücretsiz |
+| Professional | 1 ile 5 arası | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 ile 39 arası | 1 | 500 | 5000 | Sınırsız | 250 | 64 | $67 |
+| Enterprise | 40 ve üzeri | 1 | 1024 | 15000 | Sınırsız | Sınırsız | Sınırsız | $86 |
 
 ## Üyeler ve roller
 

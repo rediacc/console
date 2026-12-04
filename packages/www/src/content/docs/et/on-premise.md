@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: et
-sourceHash: "ad1d0279cc629974"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "b1d1271ff998db6c"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Kohapealne paigaldus
@@ -68,6 +68,18 @@ Olek näitab tervist, taset, sertifikaati ja tõmmist. `--machine` ja `--repo` n
 | Serveri tõmmis ja mall | `rdc server upgrade <domain>` |
 
 `rdc server upgrade` hargneb hoidlast tagasipööramispunktina, paigutab uue tõmmise, rakendab malli uuesti, kui sisseehitatud on uuem, ja taaskäivitab. See aktsepteerib `--image`, `--image-file` ja `--local-image` nagu paigaldus.
+
+## Kaug-MCP lõpp-punkt
+
+Server majutab ka [kaug-MCP lõpp-punkti](/et/docs/ai-agents-mcp-remote) aadressil `/mcp`, nii et agent ühendub serveri enda domeenil aadressiga `/mcp/g/<grantId>`, mitte aadressiga `mcp.<region>.rediacc.cloud`. Siin töötab sama käsitleja nagu pilves, serveri enda andmebaasil ja samade piirangutega: 60 kutset minutis ja 5 samaaegset kutset loa kohta.
+
+Tööriistakutsed töötavad organisatsiooni hallataval daemonil, mis käivitatakse käsuga `rdc serve --mode daemon` ning mille `REDIACC_TOKEN` on tunnus skoobiga `proxy:exec` (vaata [Proxy ja käitaja](/et/docs/proxy-and-executor)). Server jõuab selleni seadistuse `EXECUTOR_URL` kaudu või organisatsiooni juurde salvestatud käitaja URL-i kaudu, kui üks paigaldus teenindab mitut organisatsiooni. URL peab olema HTTPS või HTTP ainult loopback-aadressile ning salvestatud CA sertifikaat kinnitab daemoni sertifikaadi. Organisatsioon, millel pole kasutatavat daemonit, saab vastuseks `EXECUTOR_NOT_MAPPED` või `EXECUTOR_ENDPOINT_REFUSED`, mitte kunagi mõne teise organisatsiooni daemoni.
+
+Erinevused pilvest:
+
+- Teel pole Cloudflare'i. Saladused, mida pilv hoiab Workeri saladustena, on siin serveri hostis keskkonnamuutujad või seadistus, nii et juurdepääs sellele hostile asendab Workeri saladuste piiri.
+- Kaks päringute allkirjastamise võtit on iga protsessi kohta juhuslikud. Taaskäivituse ajal pooleli olnud sisselogimist või kinnitust küsitakse uuesti.
+- OAuthi kliendid, kes registreeruvad metaandmete dokumendi kaudu, vajavad, et server selle alla laadiks, nii et internetiühenduseta host ei saa neid registreerida. Agendi kandjatunnus töötab endiselt.
 
 ## Seotud
 

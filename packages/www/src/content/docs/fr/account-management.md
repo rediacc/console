@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: fr
-sourceHash: "19c305452e698e2c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "522f7470f37b4f03"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Gestion des comptes
@@ -20,6 +20,18 @@ L'inscription d'un compte crée automatiquement une organisation. L'organisation
 ## Organisations
 
 Chaque organisation a un nom unique, qui est par défaut l'e-mail du propriétaire, un abonnement et une équipe par défaut que chaque membre rejoint automatiquement. Les nouveaux comptes démarrent un essai de 14 jours. La région de données choisie à l'inscription est définitive, et le badge de région du portail l'indique. Voir [Régions de données](/fr/docs/data-regions). Les comptes du canal Edge affichent un badge Edge dans la barre latérale. Voir [Canaux de publication](/fr/docs/release-channels).
+
+## Limites du plan
+
+Chaque offre définit les licences flottantes incluses dans un abonnement et les limites qui en découlent. Une licence flottante active une machine.
+
+| Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine | Prix mensuel par licence (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuit |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Gratuit |
+| Professional | De 1 à 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | De 1 à 39 | 1 | 500 | 5000 | Illimité | 250 | 64 | $67 |
+| Enterprise | 40 et plus | 1 | 1024 | 15000 | Illimité | Illimité | Illimité | $86 |
 
 ## Membres et rôles
 

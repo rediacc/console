@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: ja
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 `rdc`のすべてのコマンドは、結果を1つのJSONエンベロープとして出力できます。スクリプトやAIエージェントは、テキストではなく決まった形式を解析できます。`rdc`がターミナルなしで実行されると（パイプ、サブシェル、エージェントからの起動など）、出力は自動的にJSONに切り替わります。強制するには、`--output json`（または`-o json`）を付けます。
@@ -55,6 +55,21 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `next` | object | 構造化された次のアクションのヒント。復旧手順が定義されているエラーにだけ含まれます |
 
 再試行できるのは、`NETWORK_ERROR`、`RATE_LIMITED`、`API_ERROR`だけです。認証、未検出、引数が無効なエラーは、先に原因の修正が必要です。
+
+### MCPツール呼び出しのエラーコード
+
+MCPツールの結果は、同じエラーコードを`structuredContent.code`に含みます。CLIの契約にあるコードに加えて、MCP層が独自のコードを5つ返し、ホスト型サーバーは`REDIACC_RATE_LIMITED`を追加します。
+
+| コード | 意味 |
+|------|------|
+| `REDIACC_GRANT_EXPIRED` | グラントの有効期限が切れました。結果には、新しいグラントを取得するための`reauthUrl`が含まれます。 |
+| `REDIACC_GRANT_REVOKED` | グラントがアカウントで取り消されました。 |
+| `REDIACC_KEY_ROTATED` | グラントの作成後にconfigのキーがローテーションされたため、グラントの再認可が必要です。 |
+| `POLICY_DENIED` | オプトイン設定、または組織のポリシー上限が、このツールを許可していません。 |
+| `NEEDS_CONFIRMATION` | 呼び出しの実行前に、ユーザーの確認が必要です。 |
+| `REDIACC_RATE_LIMITED` | 1つのグラントで、1分あたり60回を超える呼び出し、または5件を超える同時呼び出しがありました。メッセージには待つべき秒数が示されます。 |
+
+configを変更するコマンドを実行したエグゼキューターは、`CONFIG_WRITE_UNAVAILABLE`、`CONFIG_WRITE_FAILED`、`AUDIT_UNAVAILABLE`を返すこともあり、エグゼキューターが失ったセッションには`EXECUTOR_SESSION_UNKNOWN`が返ります。[プロキシとエグゼキューター](/ja/docs/proxy-and-executor)を参照してください。
 
 ### 構造化された次のアクションのヒント
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [AIエージェントの安全性](/ja/docs/ai-agents-safety)
 - [AGENTS.mdテンプレート](/ja/docs/agents-md-template)
 - [MCPサーバーのセットアップ](/ja/docs/ai-agents-mcp)
+- [リモートMCPサーバー](/ja/docs/ai-agents-mcp-remote)

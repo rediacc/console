@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: pt
-sourceHash: "ad1d0279cc629974"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "b1d1271ff998db6c"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Instalação On-Premise
@@ -68,6 +68,18 @@ O estado mostra a saúde, o nível, o certificado e a imagem. O `--machine` e o 
 | Imagem e modelo do servidor | `rdc server upgrade <domain>` |
 
 O `rdc server upgrade` faz fork do repositório como ponto de reversão, coloca a nova imagem, reaplica o modelo quando o incorporado é mais recente e reinicia. Aceita `--image`, `--image-file` e `--local-image` como a instalação.
+
+## Endpoint MCP remoto
+
+O servidor também aloja o [endpoint MCP remoto](/pt/docs/ai-agents-mcp-remote) em `/mcp`, pelo que um agente se liga a `/mcp/g/<grantId>` no domínio do próprio servidor, em vez de um endereço `mcp.<region>.rediacc.cloud`. Aqui corre o mesmo handler que na cloud, sobre a base de dados do próprio servidor e com os mesmos limites de 60 chamadas por minuto e 5 em curso por concessão.
+
+As chamadas de ferramentas executam-se num daemon controlado pela organização, iniciado com `rdc serve --mode daemon` e com `REDIACC_TOKEN` definido com um token com o âmbito `proxy:exec` (consulte [Proxy e Executor](/pt/docs/proxy-and-executor)). O servidor chega a ele pela definição `EXECUTOR_URL` ou por um URL de executor guardado na organização, quando uma instalação serve várias. O URL tem de ser HTTPS, ou HTTP apenas para um endereço de loopback, e um certificado de CA guardado fixa o certificado do daemon. Uma organização sem um daemon utilizável recebe `EXECUTOR_NOT_MAPPED` ou `EXECUTOR_ENDPOINT_REFUSED`, nunca o daemon de outra organização.
+
+Diferenças em relação à cloud:
+
+- Não há Cloudflare no caminho. Os segredos que a cloud guarda como segredos de Worker são aqui variáveis de ambiente ou configuração no anfitrião do servidor, pelo que o acesso a esse anfitrião substitui a fronteira dos segredos de Worker.
+- As duas chaves de assinatura de pedidos são aleatórias em cada processo. Um início de sessão ou uma confirmação em curso durante um reinício são pedidos de novo.
+- Os clientes OAuth que se registam através de um documento de metadados precisam que o servidor o obtenha, por isso um anfitrião sem acesso à internet não os consegue registar. O token de portador do agente continua a funcionar.
 
 ## Relacionado
 

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: pt
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 Todos os comandos `rdc` podem imprimir o resultado como um único envelope JSON, para que um script ou um agente de IA analise uma estrutura fixa em vez de texto. A saída passa a JSON por si só quando o `rdc` corre sem terminal (em pipe, numa subshell ou lançado por um agente). Acrescente `--output json` (ou `-o json`) para o forçar.
@@ -55,6 +55,21 @@ Um comando que falha devolve `success: false`, `data: null` e um ou mais objetos
 | `next` | object | Sugestão estruturada da próxima ação, presente apenas nos erros com recuperação definida |
 
 Só `NETWORK_ERROR`, `RATE_LIMITED` e `API_ERROR` admitem nova tentativa. Os erros de autenticação, de não encontrado e de argumento inválido exigem primeiro uma correção.
+
+### Códigos das chamadas de ferramentas MCP
+
+O resultado de uma ferramenta MCP traz o mesmo código de erro em `structuredContent.code`. Além dos códigos do contrato da CLI, a camada MCP gera cinco próprios, e o servidor alojado acrescenta `REDIACC_RATE_LIMITED`.
+
+| Código | Significado |
+|--------|-------------|
+| `REDIACC_GRANT_EXPIRED` | A concessão expirou. O resultado inclui um `reauthUrl` para obter uma nova. |
+| `REDIACC_GRANT_REVOKED` | A concessão foi revogada na conta. |
+| `REDIACC_KEY_ROTATED` | A chave da configuração foi rodada depois de a concessão ser criada, por isso é preciso autorizá-la de novo. |
+| `POLICY_DENIED` | A adesão voluntária ou o limite da política da organização não permite a ferramenta. |
+| `NEEDS_CONFIRMATION` | A chamada precisa da confirmação do utilizador antes de ser executada. |
+| `REDIACC_RATE_LIMITED` | Mais de 60 chamadas por minuto ou 5 em curso para uma mesma concessão. A mensagem indica os segundos de espera. |
+
+Um executor que processa um comando que altera a configuração também pode responder `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` ou `AUDIT_UNAVAILABLE`, e uma sessão que o executor perdeu responde `EXECUTOR_SESSION_UNKNOWN`. Consulte [Proxy e Executor](/pt/docs/proxy-and-executor).
 
 ### Sugestões estruturadas da próxima ação
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [Segurança dos Agentes de IA](/pt/docs/ai-agents-safety)
 - [Modelo AGENTS.md](/pt/docs/agents-md-template)
 - [Configuração do servidor MCP](/pt/docs/ai-agents-mcp)
+- [Servidor MCP Remoto](/pt/docs/ai-agents-mcp-remote)

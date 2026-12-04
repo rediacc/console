@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 4
 language: de
-sourceHash: "8747c407e1d6d491"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "2e58310ec01dc3da"
+sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 ---
 
 # Proxy & Executor
@@ -22,7 +22,7 @@ Ein Thin-Client sendet die Kennung des Befehls (seinen Pfad im CLI-Vertrag, zum 
 
 Der Befehlsdienst ist die CLI, die mit `rdc serve` als Server gestartet wird, in einer von zwei Platzierungen:
 
-- **`--mode daemon`** läuft auf einem Host, den die Organisation kontrolliert, und registriert sich wie jede CLI (siehe [Registrierung und Synchronisierung](/de/docs/config-storage-sync)). SSH verlässt das Netzwerk der Organisation nie, und kein Rediacc-System sieht ein Secret.
+- **`--mode daemon`** läuft auf einem Host, den die Organisation kontrolliert, und registriert sich wie jede CLI (siehe [Registrierung und Synchronisierung](/de/docs/config-storage-sync)). SSH verlässt das Netzwerk der Organisation nie, und kein Rediacc-System sieht ein Secret. Er braucht `REDIACC_TOKEN`, gesetzt auf ein Konto-Token mit dem Scope `proxy:exec`, und lauscht auf `127.0.0.1`, solange `--host` nichts anderes sagt. Eine Nicht-Loopback-Adresse wird abgelehnt, es sei denn, `--tls-cert` und `--tls-key` sind angegeben. Dann liefert der Daemon HTTPS aus, sodass Bearer-Tokens nie unverschlüsselt über ein Netzwerk gehen.
 - **`--mode container`** läuft in einem Container mit Schlüssel der Organisation, der pro Region gehostet wird. Er hält keinen Config-Schlüssel und erhält nur, was jeder Befehl braucht.
 
 ## Gehostete Sitzungen
@@ -35,7 +35,13 @@ Der gehostete Befehlsdienst erhält nie den Organisationsschlüssel.
 4. **Versiegelte Ausgabe.** Die Ausgabe kommt verschlüsselt zurück, sodass der Account-Server und der Edge nur Chiffretext transportieren.
 5. **Limits.** Eine Sitzung endet nach 30 Minuten Leerlauf, spätestens nach 8 Stunden und wenn die Config im Browser sperrt.
 
+Eine Sitzung gehört zu einem Grant und einem Team. Ein Benutzer in zwei Teams erhält zwei Sitzungen mit zwei Configs, und die Config des einen Teams wird nie an das andere ausgeliefert. Ein Grant gilt 30 Minuten ab seiner letzten Verwendung. Kennt der Executor eine Sitzung nicht mehr (`EXECUTOR_SESSION_UNKNOWN`, zum Beispiel nach einem Neustart), öffnet die CLI eine neue und wiederholt den Befehl einmal.
+
 Gefährliche Befehle tragen eine Freigabe, die mit dem Freigabeschlüssel des Mitglieds genau für diesen Befehl signiert ist, und der Dienst führt jede Freigabe einmal aus. Arbeit ohne Aufsicht, etwa geplante Routinen und Agenten-Grants, erhält nur die Maschinen und Repositories, die dafür freigegeben sind. Host-lokale Laufzeitdaten in einer Config erreichen den Dienst nie.
+
+## Konfigurationsänderungen
+
+Ein Befehl, der die Konfiguration ändert, etwa `repo create`, `repo fork` oder `repo delete`, speichert die Änderung im Konfigurationsspeicher, bevor er eine Maschine anfasst. Der gehostete Dienst schreibt mit dem eigenen Schreibzugriff des Grants und im Rahmen dessen, was das Team des Mitglieds ändern darf. Eine gleichzeitige Änderung von einem anderen Gerät wird zusammengeführt und erneut versucht. Lässt sich die Änderung nicht speichern, bricht der Befehl vor jeder Arbeit an Maschinen ab und meldet `CONFIG_WRITE_UNAVAILABLE` oder `CONFIG_WRITE_FAILED`, sodass kein Volume und kein Fork ohne Konfigurationseintrag existiert. Ein Timeout oder ein abgebrochener Stream entfernt nie den Eintrag eines Repositorys, dessen Job noch laufen könnte. Ein ändernder Befehl scheitert außerdem mit `AUDIT_UNAVAILABLE`, wenn sich sein Audit-Ereignis nicht zustellen lässt.
 
 ## Was über einen Proxy laufen kann
 

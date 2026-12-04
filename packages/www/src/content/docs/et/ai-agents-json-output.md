@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: et
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 Iga `rdc` käsk võib oma tulemuse printida ühe JSON-ümbrikuna, nii et skript või AI agent parsib fikseeritud kuju teksti asemel. Väljund lülitub ise JSON-ile, kui `rdc` töötab ilma terminalita (toru, alamkest või agendi käivitatud). Lisa `--output json` (või `-o json`), et seda sundida.
@@ -55,6 +55,21 @@ Ebaõnnestunud käsk tagastab `success: false`, `data: null` ja ühe või mitu v
 | `next` | object | Struktureeritud järgmise sammu vihje, olemas ainult vigade puhul, millel on määratud taaste |
 
 Korduskatset lubavad ainult `NETWORK_ERROR`, `RATE_LIMITED` ja `API_ERROR`. Autentimise, mitteleidmise ja vigase argumendi vead vajavad esmalt parandust.
+
+### MCP tööriistakutsete koodid
+
+MCP tööriista tulemus kannab sama veakoodi väljal `structuredContent.code`. Lisaks CLI lepingu koodidele annab MCP kiht viis oma koodi ning hostitud server lisab koodi `REDIACC_RATE_LIMITED`.
+
+| Kood | Tähendus |
+|------|----------|
+| `REDIACC_GRANT_EXPIRED` | Loa kehtivus on lõppenud. Tulemus sisaldab uue loa saamiseks `reauthUrl`-i. |
+| `REDIACC_GRANT_REVOKED` | Luba tühistati kontol. |
+| `REDIACC_KEY_ROTATED` | Seadistuse võtit on pärast loa loomist vahetatud, seega tuleb luba uuesti autoriseerida. |
+| `POLICY_DENIED` | Kasutaja nõusolek või organisatsiooni poliitika ülempiir ei luba seda tööriista. |
+| `NEEDS_CONFIRMATION` | Kutse vajab enne täitmist kasutaja kinnitust. |
+| `REDIACC_RATE_LIMITED` | Ühe loa kohta tehti üle 60 kutse minutis või on korraga käimas üle 5 kutse. Teade nimetab ooteaja sekundites. |
+
+Seadistust muutvat käsku täitev käitaja võib vastata ka koodidega `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` või `AUDIT_UNAVAILABLE` ning käitaja kaotatud seansile vastatakse koodiga `EXECUTOR_SESSION_UNKNOWN`. Vaata [Proxy ja käitaja](/et/docs/proxy-and-executor).
 
 ### Struktureeritud järgmise sammu vihjed
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [AI agendi ohutus](/et/docs/ai-agents-safety)
 - [AGENTS.md mall](/et/docs/agents-md-template)
 - [MCP serveri seadistus](/et/docs/ai-agents-mcp)
+- [Kaug-MCP server](/et/docs/ai-agents-mcp-remote)

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 51
 language: it
-sourceHash: "5875edb26f7dbcfc"
-sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
+sourceHash: "33352ef483237d32"
+sourceCommit: "d2199979809c120f2f7fa657c0ad263ef82cee80"
 ---
 
 Ogni comando `rdc` può stampare il proprio risultato come un unico envelope JSON, così uno script o un agente AI analizza una struttura fissa invece di testo. L'output passa a JSON da solo quando `rdc` gira senza terminale (in pipe, in una subshell o avviato da un agente). Aggiungi `--output json` (o `-o json`) per forzarlo.
@@ -55,6 +55,21 @@ Un comando fallito restituisce `success: false`, `data: null` e uno o più ogget
 | `next` | object | Suggerimento strutturato sull'azione successiva, presente solo per gli errori con un recupero definito |
 
 Solo `NETWORK_ERROR`, `RATE_LIMITED` e `API_ERROR` sono ripetibili. Gli errori di autenticazione, di risorsa non trovata e di argomento non valido richiedono prima una correzione.
+
+### Codici delle chiamate agli strumenti MCP
+
+Il risultato di uno strumento MCP riporta lo stesso codice di errore in `structuredContent.code`. Oltre ai codici del contratto della CLI, il livello MCP ne genera cinque propri, e il server ospitato aggiunge `REDIACC_RATE_LIMITED`.
+
+| Codice | Significato |
+|--------|-------------|
+| `REDIACC_GRANT_EXPIRED` | Il grant è scaduto. Il risultato include una `reauthUrl` per ottenerne una nuova. |
+| `REDIACC_GRANT_REVOKED` | Il grant è stato revocato dall'account. |
+| `REDIACC_KEY_ROTATED` | La chiave di configurazione è stata ruotata dopo la creazione del grant, che va quindi autorizzato di nuovo. |
+| `POLICY_DENIED` | L'attivazione volontaria o il limite massimo della policy dell'organizzazione non consente lo strumento. |
+| `NEEDS_CONFIRMATION` | La chiamata richiede la conferma dell'utente prima di essere eseguita. |
+| `REDIACC_RATE_LIMITED` | Più di 60 chiamate al minuto o 5 in corso per uno stesso grant. Il messaggio indica i secondi di attesa. |
+
+Un executor che esegue un comando che modifica la configurazione può anche rispondere `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` o `AUDIT_UNAVAILABLE`, e una sessione che l'executor ha perso risponde `EXECUTOR_SESSION_UNKNOWN`. Vedi [Proxy ed executor](/it/docs/proxy-and-executor).
 
 ### Suggerimenti strutturati sull'azione successiva
 
@@ -114,3 +129,4 @@ if not envelope["success"]:
 - [Sicurezza degli AI Agent](/it/docs/ai-agents-safety)
 - [Template AGENTS.md](/it/docs/agents-md-template)
 - [Configurazione del server MCP](/it/docs/ai-agents-mcp)
+- [Server MCP remoto](/it/docs/ai-agents-mcp-remote)
