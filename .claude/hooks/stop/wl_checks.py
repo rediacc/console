@@ -46,6 +46,7 @@ import wl_leasehelp
 import wl_liveness
 import wl_loopspeed
 import wl_outcomes
+import wl_plainwords
 import wl_plandeps
 import wl_planenforce
 import wl_planfid
@@ -2752,6 +2753,8 @@ PRIORITY_LADDER = (
                 "ci-presence",
                 "unstated",
                 "mislabelled",
+                # A final message whose subjects are bare internal labels (wl_plainwords, operator ruling ASKED:2026-12-04T14:1xZ): the report the operator reads names nothing, beside the other checks on the message's own wording.
+                "plain-words",
                 "loop-died",
                 "broken-schedule",
                 "many-work-crons",
@@ -4179,13 +4182,15 @@ IDLE_KEEPS = frozenset({"idle-capacity"})
 WORKTREE_KEEPS = frozenset({"worktree-unlanded"})
 # A merged landing branch the development tree still builds on (wl_stack, agent/plans/PLAN-two-track-merge-dev.md LT19) is a FLOOR key, so no stand-down profile parks it either: waiting on writers or winding a PR down does not promote. wl_standdown is sealed, so the keep sits here as WORKTREE_KEEPS does.
 LANDING_KEEPS = frozenset({"landing-stack"})
+# The operator reads the final message in every tree and every phase, so a message named by bare labels is refused under every stand-down profile (wl_plainwords). wl_standdown is sealed, so the keep sits here as WORKTREE_KEEPS does.
+MESSAGE_KEEPS = frozenset({"plain-words"})
 
 
 def stand_down_keeps(profile, key, always, compaction_due):
     """True when violation `key` still blocks under the stand-down `profile`: the keeps above, then `wl_standdown.keeps`. The one predicate the stop applies, and the one test_wl_standdown_class.py checks every effort.json key against."""
     if profile is wl_standdown.PR_LOOP and key in IDLE_KEEPS:
         return True
-    if key in WORKTREE_KEEPS or key in LANDING_KEEPS:
+    if key in WORKTREE_KEEPS or key in LANDING_KEEPS or key in MESSAGE_KEEPS:
         return True
     return wl_standdown.keeps(profile, key, always, compaction_due)
 
@@ -8223,6 +8228,11 @@ def _stop_trapguard(ns):
             False,
             M.V_NO_REMAINING,
         )
+    # PLAIN WORDS (operator ruling ASKED:2026-12-04T14:1xZ): the final message names work by what it does, a label only in parentheses after that name. Pure regex, no model call.
+    if msg_readable:
+        _pw = wl_plainwords.violation(last_msg)
+        if _pw:
+            vadd("plain-words", False, _pw)
 
 
 def _stop_admit(ns):

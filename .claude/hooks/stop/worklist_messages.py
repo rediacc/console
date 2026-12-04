@@ -1278,6 +1278,17 @@ V_HOOK_BLIND = (
 )
 
 # agent/plans/PLAN-stop-hook-store-status.md D6: the opening clause, up to and including "The ", stays byte-identical (five test files match on it); the rest states the message contract and lists no item, because the hook renders the item table from the store.
+V_PLAIN_WORDS = (
+    "PLAIN WORDS: the final message names work by bare internal labels: %(tokens)s. The operator "
+    "reads the message without the plan open, so a box code, lease number, writer letter, item id "
+    "or round id names nothing. Rewrite the message so each piece of work is named by what it does, "
+    "with the label only in parentheses after that name when the operator needs it to act or look "
+    "it up (rule 7 of .claude/output-styles/standing-orders.md). Commands and paths stay in "
+    "backticks.\n"
+    "    before: %(before)s\n"
+    "    after:  %(after)s"
+)
+
 V_NO_REMAINING = (
     "work remains and your last message has no '## Remaining' section. The "
     "final message is the operator's report: what changed this turn, the decisions "

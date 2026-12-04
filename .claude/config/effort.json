@@ -305,6 +305,10 @@
       "block": "smart",
       "advise": "smart"
     },
+    "plain-words": {
+      "block": "smart",
+      "advise": "smart"
+    },
     "agent-state": {
       "block": "high",
       "advise": "smart"
