@@ -77,7 +77,7 @@ const SETTINGS_TABS_FILE = 'components/settings/SettingsTabContent.tsx';
 const NAV_CONFIG = 'lib/nav-config.ts';
 const SETTINGS_TAB_ROUTE = '/account/settings/:tab/:sub?';
 
-/** Shrink-only: the number of entries in the exemption file. Lower it as debt is paid; never raise it to absorb a page. */
+/** The number of entries in the exemption file. Lower it as debt is paid; raise it only together with a new debt entry that names the box that pays it (the config file's own rule), never to absorb an undocumented page. */
 export const CEILING = 5;
 const KINDS = ['redirect', 'fallback', 'no-header', 'pending-doc'] as const;
 type Kind = (typeof KINDS)[number];
