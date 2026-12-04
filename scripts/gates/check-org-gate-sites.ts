@@ -68,7 +68,7 @@ function isDeclarationPosition(node: Node, parent: Node | null): boolean {
     case 'FunctionDeclaration':
     case 'FunctionExpression':
     case 'TSDeclareFunction':
-      return parent.id === node;
+      return parent.id === node || (parent.params as Node[] | undefined)?.includes(node) === true;
     case 'MethodDefinition':
     case 'TSAbstractMethodDefinition':
     case 'PropertyDefinition':
@@ -79,6 +79,11 @@ function isDeclarationPosition(node: Node, parent: Node | null): boolean {
       // An object literal key names a property, and a shorthand's value side is the use; a destructuring key is
       // counted with its pattern property in `sitesIn`.
       return parent.key === node && parent.computed !== true;
+    case 'VariableDeclarator':
+      // `const selectUserOrg = ...` binds a local; the initializer is a separate child.
+      return parent.id === node;
+    case 'ArrowFunctionExpression':
+      return (parent.params as Node[] | undefined)?.includes(node) === true;
     case 'ImportSpecifier':
     case 'ImportDefaultSpecifier':
     case 'ImportNamespaceSpecifier':
@@ -101,6 +106,11 @@ export function sitesIn(file: string, src: string): Site[] {
         out.push({ line: lineAt(src, n.start), name: key.name as string });
         return false;
       }
+      // `const { foo: selectUserOrg } = x` binds a local named like a site; it reads no site property.
+      const value = n.value as Node;
+      if (value.type === 'Identifier' && SITE_NAMES.has(value.name as string) && value !== key) {
+        return false;
+      }
       return undefined;
     }
     if (n.type === 'MemberExpression') {
@@ -118,7 +128,9 @@ export function sitesIn(file: string, src: string): Site[] {
     }
     if (n.type === 'Identifier' && SITE_NAMES.has(n.name as string)) {
       // A member's property was counted with its member expression above.
-      if (parent?.type === 'MemberExpression' && parent.property === n) return undefined;
+      if (parent?.type === 'MemberExpression' && parent.property === n && parent.computed !== true) {
+        return undefined;
+      }
       if (isDeclarationPosition(n, parent)) return undefined;
       out.push({ line: lineAt(src, n.start), name: n.name as string });
     }
@@ -257,8 +269,16 @@ function selftest(): number {
             'class S { async selectUserOrg() {} resolveUserOrg = 1; }',
             'const o = { resolveUserOrg: 1 };',
             'export { readRequestedOrgId as r };',
+            'const selectUserOrg = 1;',
+            'const { foo: resolveUserOrg } = x;',
+            'function f(readRequestedOrgId: string) { return 1; }',
+            'const g = (selectUserOrg: string) => 1;',
           ].join('\n')
         ).length === 0,
+    },
+    {
+      name: 'PLANT: a bare identifier used as a computed member key is a site',
+      ok: sitesIn('r.ts', 'handlers[selectUserOrg];').length === 1,
     },
     {
       name: 'SCRATCH: the real tree agrees with the committed map',

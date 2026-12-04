@@ -15,6 +15,7 @@ import {
   generateCek,
   generateServerSecret,
   PRF_EVAL_SALT_VALUE,
+  prfEvalSalt,
   randomBytes,
   unwrapCekForSlot,
   wrapCekForSlot,
@@ -31,8 +32,12 @@ async function store() {
 
 describe('one PRF output across stores', () => {
   it('the PRF salt is one constant, not a per-store value', () => {
-    expect(typeof PRF_EVAL_SALT_VALUE).toBe('string');
-    expect(PRF_EVAL_SALT_VALUE.length).toBeGreaterThan(0);
+    // The salt is pinned: a per-store salt would change this value or make the accessor take an argument, and an
+    // already-wrapped CEK would stop opening, so the literal is the contract.
+    expect(PRF_EVAL_SALT_VALUE).toBe('rediacc-prf-eval-v2');
+    expect(prfEvalSalt.length).toBe(0);
+    expect(prfEvalSalt()).toEqual(prfEvalSalt());
+    expect(new TextDecoder().decode(prfEvalSalt())).toBe(PRF_EVAL_SALT_VALUE);
   });
 
   it('one PRF output with two server secrets gives two different wrapping keys', async () => {
