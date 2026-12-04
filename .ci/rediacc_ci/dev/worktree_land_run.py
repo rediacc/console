@@ -1048,7 +1048,7 @@ def take_land_lock(live, lease_id, wait=0.0, emit=None):
         except FileExistsError:
             try:
                 words = path.read_text(encoding="utf-8").split()
-            except OSError:
+            except (OSError, ValueError):
                 words = []
             if words and words[0].isdigit() and not _pid_alive(int(words[0])) and stale < 2:
                 stale += 1
@@ -2058,7 +2058,7 @@ class Gates:
         rc, was_killed = land_preflight.killed_rc(done.returncode)
         try:
             verdicts, findings, ended = read_report(self.report.read_text(encoding="utf-8"))
-        except OSError:
+        except (OSError, ValueError):
             verdicts, findings, ended = None, {}, False
         if verdicts is None:
             verdicts, findings = gate_verdicts(done.stdout), {}

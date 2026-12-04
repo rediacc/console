@@ -14,6 +14,7 @@ import subprocess
 import sys
 import threading
 import time
+import types
 
 import pytest
 
@@ -3380,3 +3381,40 @@ def test_60c54d93_control_drop_skipped_takes_back_only_the_rows_of_the_lease(rep
     lines: list[str] = []
     run._drop_skipped(_skipped_ctx(repo), lines.append)
     assert (lines, ledger.read_text()) == ([], other + "\n")
+
+
+# ---- class sweep of f283a3c31c: ledger and lock reads that meet non-UTF-8 bytes ----
+
+
+def test_a_lock_file_with_non_utf8_bytes_is_held_and_not_a_crash(repo):
+    """A holder whose lock bytes cannot be decoded cannot be shown gone: the take is refused, never an uncaught UnicodeDecodeError."""
+    path = run.land_lock_path(repo)
+    path.write_bytes(b"\xff\xfe\xfd")
+    got, why = run.take_land_lock(repo, "l1")
+    assert got is None
+    assert "unreadable holder" in why, why
+    assert path.read_bytes() == b"\xff\xfe\xfd"
+
+
+def test_a_gate_report_with_non_utf8_bytes_reads_as_no_report(repo, monkeypatch):
+    """A report the run left in non-UTF-8 bytes is the same finding as a missing one: it is named, never raised."""
+    gates = run.Gates(repo, types.SimpleNamespace(only="true"), lambda _line: None)
+    real = run._bash
+
+    def fake(cwd, _command):
+        gates.report.write_bytes(b"\xff\xfe{")
+        return real(cwd, "true")
+
+    monkeypatch.setattr(run, "_bash", fake)
+    result = gates.run_only(["g1"])
+    assert not result.finished
+    assert "left no report" in result.why, result.why
+
+
+def test_control_the_registry_reads_survive_non_utf8_bytes(repo):
+    """The registry reads already catch ValueError, which covers UnicodeDecodeError."""
+    reg = repo / run.REGISTRY_REL
+    reg.parent.mkdir(parents=True, exist_ok=True)
+    reg.write_bytes(b"\xff\xfe")
+    assert run.registry_generators(repo) == {}
+    assert run._registry(repo) == {"artifacts": []}
