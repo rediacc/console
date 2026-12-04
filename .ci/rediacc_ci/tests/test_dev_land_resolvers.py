@@ -434,9 +434,7 @@ def _both_add(key_ours, key_theirs):
     [
         (".", CLI_LOCALE),
         (ACCOUNT, WEB_LOCALE),
-        (ACCOUNT, WEB_HASHES),
         (ACCOUNT, SERVER_LOCALE),
-        (ACCOUNT, SERVER_HASHES),
     ],
 )
 def test_a_locale_key_added_on_both_sides_merges_clean(repo, path):
@@ -480,6 +478,54 @@ def test_a_locale_file_keeps_its_non_ascii_layout():
     assert "größer".encode() in result.content
     assert "über".encode() in result.content
     assert list(json.loads(result.content)) == ["a", "b", "c"]
+
+
+def _manifest(hashes, commit="c0"):
+    return b(
+        {
+            "$meta": {"algorithm": "crc32", "keyCount": len(hashes), "sourceCommit": commit},
+            "hashes": hashes,
+        }
+    )
+
+
+@pytest.mark.parametrize("path", [WEB_HASHES, SERVER_HASHES])
+def test_two_sides_adding_disjoint_hash_keys_merge_with_the_right_key_count(path):
+    base = _manifest({"a": "1", "b": "2"})
+    ours = _manifest({"a": "1", "b": "2", "c": "3"}, "c1")
+    theirs = _manifest({"a": "1", "b": "2", "d": "4", "e": "5"}, "c2")
+    result = lr.resolve(lr.load_table(ROOT), ACCOUNT, path, base, ours, theirs)
+    assert isinstance(result, lr.Resolved), result
+    merged = json.loads(result.content)
+    assert merged["hashes"] == {"a": "1", "b": "2", "c": "3", "d": "4", "e": "5"}
+    assert merged["$meta"]["keyCount"] == 5
+    # the pick moved the source commit off the base, so it is the newer one
+    assert merged["$meta"]["sourceCommit"] == "c2"
+    assert merged["$meta"]["algorithm"] == "crc32"
+
+
+def test_a_hash_manifest_keeps_heads_source_commit_when_the_pick_left_it():
+    base = _manifest({"a": "1"}, "c0")
+    ours = _manifest({"a": "1", "b": "2"}, "c1")
+    theirs = _manifest({"a": "1", "c": "3"}, "c0")
+    result = lr.resolve(lr.load_table(ROOT), ACCOUNT, WEB_HASHES, base, ours, theirs)
+    merged = json.loads(result.content)
+    assert merged["$meta"] == {"algorithm": "crc32", "keyCount": 3, "sourceCommit": "c1"}
+
+
+def test_one_hash_key_set_two_ways_stops():
+    base = _manifest({"a": "1"})
+    result = lr.resolve(
+        lr.load_table(ROOT), ACCOUNT, WEB_HASHES, base, _manifest({"a": "2"}), _manifest({"a": "3"})
+    )
+    assert isinstance(result, lr.Stop)
+    assert "hashes/a set two ways" in result.reason
+
+
+def test_a_hash_manifest_without_a_hashes_table_stops():
+    result = lr.resolve(lr.load_table(ROOT), ACCOUNT, WEB_HASHES, b({}), b({"x": 1}), b({"y": 1}))
+    assert isinstance(result, lr.Stop)
+    assert "no `hashes` table" in result.reason
 
 
 def test_the_cli_hash_table_stays_generated():

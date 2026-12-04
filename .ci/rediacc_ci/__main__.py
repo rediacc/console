@@ -86,6 +86,11 @@ VERBS: tuple[Verb, ...] = (
         module="rediacc_ci.dev.backup_ref",
     ),
     Verb(
+        name="i18n",
+        summary="lock --surface <s>: regenerate and commit one surface's translation hash manifest",
+        module="rediacc_ci.dev.i18n_lock",
+    ),
+    Verb(
         name="legal-entity",
         summary="sync | verify the contracting entity projection against the SELLER_* vault entries",
         module="rediacc_ci.legal.entity",

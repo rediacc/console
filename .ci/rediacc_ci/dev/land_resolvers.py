@@ -251,6 +251,35 @@ def json_3way(base, ours, theirs, path):
     return Resolved(_dump_like(merged, ours))
 
 
+def translation_hashes(base, ours, theirs, path):
+    """A `.translation-hashes.json` merge: the `hashes` table key by key, then `$meta` recomputed from the merge.
+
+    `keyCount` is derived (the merged table's size), so two sides adding disjoint keys cannot set it two ways. `sourceCommit` is the pick's when the pick moved it off the base (the pick is the newer source change), else HEAD's. One key hashed two ways stops, and any other `$meta` field keeps HEAD's value.
+    """
+    try:
+        docs = []
+        for side, data in (("base", base), ("HEAD", ours), ("pick", theirs)):
+            doc = _parse(data, side, path)
+            if doc is MISSING and side != "base":
+                return Stop("%s: deleted on one side, changed on the other" % path)
+            if doc is MISSING:
+                doc = {"hashes": {}}
+            if not isinstance(doc, dict) or not isinstance(doc.get("hashes"), dict):
+                return Stop("%s: the %s side has no `hashes` table" % (path, side))
+            docs.append(doc)
+        b, o, t = docs
+        hashes = _merge3(b["hashes"], o["hashes"], t["hashes"], ["hashes"])
+    except _ConflictError as err:
+        return Stop("%s: %s" % (path, err))
+    meta = dict(o.get("$meta") or {})
+    meta["keyCount"] = len(hashes)
+    pick_commit = (t.get("$meta") or {}).get("sourceCommit")
+    if pick_commit and pick_commit != (b.get("$meta") or {}).get("sourceCommit"):
+        meta["sourceCommit"] = pick_commit
+    merged = {**o, "$meta": meta, "hashes": dict(sorted(hashes.items()))}
+    return Resolved(_dump_like(merged, ours))
+
+
 def _lines(data):
     lines = (data or b"").splitlines(keepends=True)
     return [line if line.endswith(b"\n") else line + b"\n" for line in lines]
@@ -515,6 +544,7 @@ RESOLVERS = {
     "generated": generated,
     "gen-docs-region": gen_docs_region,
     "json-3way": json_3way,
+    "translation-hashes": translation_hashes,
     "union": union,
     "drizzle-journal": drizzle_journal,
     "docs-proofs": docs_proofs,

@@ -188,6 +188,8 @@ DEVELOPMENT COMMANDS:
   (rdc)               Use ./rdc.sh instead (standalone CLI runner)
   worktree <cmd>      Manage git worktrees (create, switch, prune, list)
   backup-ref sync     Back up the checked-out branch to refs/backup/ on GitLab
+  i18n lock --surface <s>
+                      Regenerate and commit one surface's translation hash manifest (and its gitlink)
   legal-entity sync|verify
                       Project the SELLER_* vault entries into packages/shared/src/legal/
                       entity.generated.{json,ts}, or verify that projection (field names only)

@@ -41,6 +41,7 @@ DEFAULT_RESOLVERS = (
     "gen-docs-region",
     "generated",
     "json-3way",
+    "translation-hashes",
     "union",
     "drizzle-journal",
 )
