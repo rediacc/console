@@ -20,7 +20,7 @@ import process from 'node:process';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 let bad = 0;
 function check(ok: boolean, what: string): void {
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${what}`);
   if (!ok) bad += 1;
 }
 
