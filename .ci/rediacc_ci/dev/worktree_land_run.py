@@ -3010,6 +3010,28 @@ def _tail_call(live, entry, call, run, gone):
         return None
 
 
+# The rule name gc prints for a tree kept by a live worklist item, writer or process: `worktree_lease.RULE_LIVE`, held equal by test_dev_worktree_land_run.py.
+GC_RULE_LIVE = "rule 2"
+
+
+def _gc_kept_live(lines):
+    """The reason line of a gc listing that kept its one tree only by rule 2 (a live worklist item, a live writer or a process inside it), else None. Anything else in the listing (a DELETE row of a failed removal, another rule, a WAIVE or DROP row) is not this case, so a gc that failed for those reasons still fails. The rows are the ones `worktree_lease.run_gc` prints: `KEEP <id> <rule n: why; rule n: why>` and the closing `N row(s): ...` summary."""
+    keeps = []
+    for line in lines:
+        words = line.split(None, 2)
+        if not words or re.match(r"\d+ row\(s\):", line.strip()):
+            continue
+        if words[0] != "KEEP" or len(words) < 3:
+            return None
+        keeps.append(words[2])
+    if len(keeps) != 1:
+        return None
+    reasons = [r.strip() for r in keeps[0].split(";")]
+    if not all(r.startswith(GC_RULE_LIVE + ":") for r in reasons):
+        return None
+    return keeps[0]
+
+
 def _batch_tail(landed, outcome, me, run, kw):
     """Ticks, review-commit and gc for each lease in `outcome.landed`, with ONE after-picks for the batch between the ticks and the review commits. Returns `(ticked, failed)`. A lease whose record a gc removed while the batch ran is named in a note and counted failed, and the tail of the others runs (finding #5517de22); `kw["tree_hold"]` lets each tree go just before its own gc step."""
     emit = run.emit
@@ -3057,6 +3079,13 @@ def _batch_tail(landed, outcome, me, run, kw):
             rc, gc_lines = done
             for line in gc_lines:
                 emit(line)
+            kept = _gc_kept_live(gc_lines) if rc else None
+            if kept:
+                emit(
+                    "note: lease %s: landed, and gc kept the tree for a live reason (%s); the scheduled sweep collects it once that ends, so this is not a failure"
+                    % (name, kept)
+                )
+                rc = 0
             ok = not run.step("gc %s" % name, rc)
         if ok:
             shas = [sha for _l, sha in entry.ctx.landed]

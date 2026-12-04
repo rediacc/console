@@ -4382,3 +4382,67 @@ def test_batch_a_refused_close_items_counts_the_lease_failed_not_ticked(repo):
     summary = next(ln for ln in lines if ln.startswith("batch: 1 lease(s) landed"))
     assert ", 0 ticked," in summary, summary
     assert "1 failed after the check (l1)" in summary, summary
+
+
+# ---- finding #13339c5f: a landed lease kept by gc's rule 2 is not a failed batch ----
+
+
+def _gc_step(item, lines, rc):
+    def gc():
+        item[1].ran.append("gc")
+        return rc, lines
+
+    return item[0]._replace(steps=item[0].steps._replace(gc=gc))
+
+
+KEEP_LIVE = [
+    "  KEEP    l1                       rule 2: live worklist item #e9dff6ab names it; rule 2: the live writer a7 holds it",
+    "1 row(s): 0 deletable, 1 kept; ignored files do not keep a tree and are deleted with it; deleted 0",
+]
+
+
+def test_gc_rule_name_is_the_one_worktree_lease_prints():
+    assert run.GC_RULE_LIVE == lease.RULE_LIVE
+
+
+def test_batch_gc_keeping_a_landed_lease_for_rule_2_is_a_note_not_a_failure(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    made = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([_gc_step(made, KEEP_LIVE, 1)], gates=gates)
+    assert rc == 0, lines
+    assert any("step gc l1 rc=0" in line for line in lines), lines
+    notes = [line for line in lines if line.startswith("note: lease l1: landed")]
+    assert len(notes) == 1, lines
+    assert "rule 2: live worklist item #e9dff6ab" in notes[0], lines
+    assert "scheduled sweep" in notes[0], lines
+    assert made[1].ran == FULL, lines
+
+
+def test_control_batch_gc_failing_for_another_reason_still_fails(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    for n, rows in enumerate(
+        (
+            ["  KEEP    l1                       rule 4: 1 unlanded commit", KEEP_LIVE[1]],
+            [
+                "  KEEP    l1                       rule 2: live item; rule 3: dirty path",
+                KEEP_LIVE[1],
+            ],
+            [
+                "  DELETE  l1                       every rule holds",
+                "1 row(s): 1 deletable, 0 kept, 1 not fully removed",
+            ],
+            [],
+        )
+    ):
+        made = batch_lease(repo, "l1", {"g%d.txt" % n: "x\n"})
+        rc, lines = land_batch([_gc_step(made, rows, 1)], gates=gates)
+        assert rc == 1, (rows, lines)
+        assert not any(line.startswith("note: lease l1: landed") for line in lines), lines
+
+
+def test_control_batch_gc_collecting_normally_prints_no_keep_note(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    made = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([made[0]], gates=gates)
+    assert rc == 0, lines
+    assert not any("kept the tree" in line for line in lines), lines
