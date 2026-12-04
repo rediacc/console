@@ -193,6 +193,14 @@ def test_owns_check_admits_when_no_writer_names_the_lease(world):
     assert LS.owns_check(path, "fix: a thing\n") == ""
 
 
+def test_a_path_that_only_starts_with_the_lease_path_is_another_lease(world):
+    """With one needle, alternation order cannot help: the id boundary alone keeps `fx-7` out of a transcript that names `fx-70`."""
+    path = world.lease("fx-7")
+    world.agent("fff6", "Owns: tbd -- docs", [str(path) + "0/x.py"], finished=False)
+    assert LS.owns_check(path, "docs: x\n") == ""
+    assert LS.build(world.root)["leases"]["fx-7"]["status"] == LS.IDLE
+
+
 def test_the_owns_check_command_exits_1_with_the_refusal_and_0_with_the_line(world):
     path = world.lease("fx-cli")
     world.agent("eee5", "Owns: tbd -- docs", [str(path)], finished=False)
