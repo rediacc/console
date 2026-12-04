@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "4c513bd346920baf"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "b25a41b83ae7f548"
+sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
 ---
 
 # Konfiguratsioonisalv
@@ -80,9 +80,13 @@ rdc vault enable --name prod-eu
 
 Portaalis annab **Name it** nimetule konfiguratsioonile nime ja ümbernimetamine muudab seda. Võtmevahetus krüpteerib iga nime uuesti.
 
+## Meeskondade eraldamine
+
+Organisatsiooni omanik saab anda igale meeskonnale oma konfiguratsioonisalve ja võtme. Omanik kinnitab passkey'ga ja hoiab lehte avatuna, kuni brauser viib iga meeskonna konfiguratsioonide kõik salvestatud versioonid selle meeskonna uue võtme alla. Lõpus kuvatakse üks kord taastekomplekt, mis avab iga uue salve. Kes hoidis organisatsiooni võtit enne muutust, see jääb sellele alles, mistõttu juba kogutu jääb loetavaks; eraldamine kaitseb seda, mis kirjutatakse pärast seda.
+
 ## Veel pole saadaval
 
-Meeskondade eraldatus (eraldi salv ja võti meeskonna kohta) ja teise vaikekonfiguratsiooni valimine portaalist pole veel saadaval. Seni jagavad kõigi meeskondade konfiguratsioonid ühte organisatsiooni võtit ja meeskonnapõhine ulatus on serveripoolne ligipääsukontroll, mitte krüptograafiline eraldatus.
+Teise vaikekonfiguratsiooni valimine portaalist pole veel saadaval. Kuni meeskondade eraldamine pole sisse lülitatud, jagavad kõigi meeskondade konfiguratsioonid ühte organisatsiooni võtit ja meeskonnapõhine ulatus on serveripoolne ligipääsukontroll, mitte krüptograafiline eraldatus.
 
 ## Seotud
 

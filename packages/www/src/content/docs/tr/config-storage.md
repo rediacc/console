@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "4c513bd346920baf"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "b25a41b83ae7f548"
+sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
 ---
 
 # Yapılandırma Depolama
@@ -80,9 +80,13 @@ rdc vault enable --name prod-eu
 
 Portalda **Name it**, adı olmayan bir yapılandırmaya ad verir ve yeniden adlandırma onu değiştirir. Anahtar değişikliği her adı yeniden şifreler.
 
+## Ekip yalıtımı
+
+Bir organizasyon sahibi, her ekibe kendi yapılandırma deposunu ve anahtarını verebilir. Sahip bir passkey ile onaylar, ardından tarayıcı her ekibin yapılandırmalarının kaydedilmiş tüm sürümlerini o ekibin yeni anahtarına taşırken sayfayı açık tutar. Sonunda bir kez gösterilen kurtarma kiti, her yeni depoyu açar. Değişiklikten önce organizasyon anahtarına sahip olan kişi onu elinde tutar; bu yüzden zaten ele geçirdikleri okunabilir kalır. Yalıtım, sonradan yazılanları korur.
+
 ## Henüz mevcut değil
 
-Ekip yalıtımı (ekip başına ayrı bir depo ve anahtar) ve portaldan farklı bir varsayılan yapılandırma seçmek henüz mevcut değildir. O zamana kadar tüm ekiplerin yapılandırmaları tek bir organizasyon anahtarını paylaşır ve ekip kapsamı kriptografik yalıtım değil, sunucu tarafı erişim denetimidir.
+Portaldan farklı bir varsayılan yapılandırma seçmek henüz mevcut değildir. Ekip yalıtımı açılana kadar tüm ekiplerin yapılandırmaları tek bir organizasyon anahtarını paylaşır ve ekip kapsamı kriptografik yalıtım değil, sunucu tarafı erişim denetimidir.
 
 ## İlgili sayfalar
 

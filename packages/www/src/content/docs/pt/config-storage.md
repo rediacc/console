@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "4c513bd346920baf"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "b25a41b83ae7f548"
+sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
 ---
 
 # Armazenamento de Configuração
@@ -80,9 +80,13 @@ rdc vault enable --name prod-eu
 
 No portal, **Name it** dá nome a uma configuração sem nome e renomear altera-o. Uma mudança de chave volta a encriptar todos os nomes.
 
+## Isolamento por equipa
+
+Um proprietário da organização pode dar a cada equipa o seu próprio armazenamento de configurações e a sua própria chave. O proprietário confirma com uma passkey e mantém a página aberta enquanto o navegador move cada versão guardada das configurações de cada equipa para a nova chave dessa equipa. No fim é mostrado uma única vez um kit de recuperação que abre todos os novos armazenamentos. Quem tinha a chave da organização antes da alteração continua a tê-la, por isso o que já capturou permanece legível; o isolamento protege o que é escrito depois.
+
 ## Ainda não disponível
 
-O isolamento por equipa (um armazenamento e uma chave separados por equipa) e a escolha de outra configuração predefinida a partir do portal ainda não estão disponíveis. Até lá, as configurações de todas as equipas partilham uma só chave da organização, e o âmbito por equipa é um controlo de acesso do lado do servidor e não um isolamento criptográfico.
+A escolha de outra configuração predefinida a partir do portal ainda não está disponível. Enquanto o isolamento por equipa não estiver ativado, as configurações de todas as equipas partilham uma só chave da organização, e o âmbito por equipa é um controlo de acesso do lado do servidor e não um isolamento criptográfico.
 
 ## Relacionado
 

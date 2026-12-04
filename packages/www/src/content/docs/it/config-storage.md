@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "4c513bd346920baf"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "b25a41b83ae7f548"
+sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
 ---
 
 # Archivio di configurazione
@@ -80,9 +80,13 @@ rdc vault enable --name prod-eu
 
 Nel portale, **Name it** dà un nome a una configurazione che non ne ha, e una rinomina lo cambia. Un cambio di chiave cifra di nuovo ogni nome.
 
+## Isolamento dei team
+
+Un proprietario dell'organizzazione può assegnare a ogni team il proprio store di configurazioni e la propria chiave. Il proprietario conferma con una passkey e tiene aperta la pagina mentre il browser sposta ogni versione salvata delle configurazioni di ciascun team sotto la nuova chiave di quel team. Alla fine viene mostrato una sola volta un kit di ripristino che apre ogni nuovo store. Chi possedeva la chiave dell'organizzazione prima della modifica la conserva, quindi ciò che ha già acquisito resta leggibile; l'isolamento protegge ciò che viene scritto dopo.
+
 ## Non ancora disponibile
 
-L'isolamento dei team (uno store e una chiave separati per ogni team) e la scelta di una diversa configurazione predefinita dal portale non sono ancora disponibili. Finché non lo saranno, le configurazioni di tutti i team condividono un'unica chiave dell'organizzazione, e la delimitazione per team è un controllo di accesso lato server e non un isolamento crittografico.
+La scelta di una diversa configurazione predefinita dal portale non è ancora disponibile. Finché l'isolamento dei team non è attivato, le configurazioni di tutti i team condividono un'unica chiave dell'organizzazione, e la delimitazione per team è un controllo di accesso lato server e non un isolamento crittografico.
 
 ## Correlati
 

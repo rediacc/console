@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "4c513bd346920baf"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "b25a41b83ae7f548"
+sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
 ---
 
 # Almacenamiento de configuración
@@ -80,9 +80,13 @@ rdc vault enable --name prod-eu
 
 En el portal, **Name it** pone nombre a una configuración sin él y renombrar lo cambia. Un cambio de clave vuelve a cifrar cada nombre.
 
+## Aislamiento por equipo
+
+Un propietario de la organización puede dar a cada equipo su propio almacén de configuraciones y su propia clave. El propietario confirma con una passkey y mantiene la página abierta mientras el navegador traslada cada versión guardada de las configuraciones de cada equipo a la nueva clave de ese equipo. Al final se muestra una sola vez un kit de recuperación que abre todos los almacenes nuevos. Quien tenía la clave de la organización antes del cambio la conserva, así que lo que ya obtuvo sigue siendo legible; el aislamiento protege lo que se escribe después.
+
 ## Aún no disponible
 
-El aislamiento por equipo (un almacén y una clave separados por equipo) y elegir otra configuración predeterminada desde el portal aún no están disponibles. Hasta entonces, las configuraciones de todos los equipos comparten una clave de la organización, y la delimitación por equipo es un control de acceso en el servidor y no un aislamiento criptográfico.
+Elegir otra configuración predeterminada desde el portal aún no está disponible. Mientras el aislamiento por equipo no esté activado, las configuraciones de todos los equipos comparten una clave de la organización, y la delimitación por equipo es un control de acceso en el servidor y no un aislamiento criptográfico.
 
 ## Relacionado
 

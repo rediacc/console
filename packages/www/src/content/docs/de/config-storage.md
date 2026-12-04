@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "4c513bd346920baf"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "b25a41b83ae7f548"
+sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
 ---
 
 # Config Storage
@@ -80,9 +80,13 @@ rdc vault enable --name prod-eu
 
 Im Portal versieht **Name it** eine unbenannte Config mit einem Namen, und eine Umbenennung ändert ihn. Ein Schlüsselwechsel verschlüsselt jeden Namen neu.
 
+## Teamisolierung
+
+Ein Owner der Organisation kann jedem Team einen eigenen Config-Store mit eigenem Schlüssel geben. Der Owner bestätigt mit einem Passkey und lässt die Seite danach geöffnet, während der Browser jede gespeicherte Version der Team-Configs unter den neuen Schlüssel des Teams verschiebt. Am Ende wird einmalig ein Recovery-Kit angezeigt, das jeden neuen Store öffnet. Wer den Organisationsschlüssel vor der Umstellung besaß, behält ihn, sodass bereits Erfasstes lesbar bleibt; die Isolation schützt, was danach geschrieben wird.
+
 ## Noch nicht verfügbar
 
-Teamisolierung (ein eigener Store und Schlüssel pro Team) und die Wahl einer anderen Standard-Config im Portal sind noch nicht verfügbar. Bis dahin teilen sich die Configs aller Teams einen Organisationsschlüssel, und die Abgrenzung der Teams ist serverseitige Zugriffskontrolle statt kryptografischer Isolation.
+Die Wahl einer anderen Standard-Config im Portal ist noch nicht verfügbar. Solange die Teamisolierung nicht aktiviert ist, teilen sich die Configs aller Teams einen Organisationsschlüssel, und die Abgrenzung der Teams ist serverseitige Zugriffskontrolle statt kryptografischer Isolation.
 
 ## Verwandte Themen
 
