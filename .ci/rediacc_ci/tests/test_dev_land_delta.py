@@ -1,0 +1,377 @@
+"""The red delta of a batch landing (`rediacc_ci.dev.land_delta`), judged over planted reports.
+
+Nothing here runs git or a gate: the first-parent walk, the diff and the gate selection are callables each test plants. Every refusal has its control beside it, the same input with the one fact changed.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from rediacc_ci.dev import land_delta as ld
+
+# Which gates a path selects, the stand-in for the runner's touched list.
+SELECT = {
+    "private/account/web/src/pages/a.tsx": {"check:ci-account-web", "check:lint"},
+    "private/account/src/routes/b.ts": {"check:ci-account-server"},
+    "packages/cli/src/x.ts": {"check:test-cli", "check:lint"},
+    "packages/www/src/y.astro": {"check:www-build"},
+    ".ci/rediacc_ci/dev/z.py": {"check:ci-pytest"},
+    "scripts/ci-runner/run.ts": {"check:ci-gate-contract"},
+    "docs/a.md": {"check:docs-proof"},
+}
+
+
+def selects(paths):
+    out = set()
+    for path in paths:
+        out |= SELECT.get(path, set())
+    return out
+
+
+WEB = ld.Lease("s-1", ("private/account/web/src/pages/a.tsx",), ("aaa1111",), ("PLAN-ui.md",))
+CLI = ld.Lease("s-2", ("packages/cli/src/x.ts",), ("bbb2222", "bbb3333"), ("PLAN-cli.md",))
+WWW = ld.Lease("s-3", ("packages/www/src/y.astro",), ("ccc4444",), ())
+TOUCHED = ("check:ci-account-web", "check:lint", "check:test-cli", "check:www-build")
+
+
+def ok(*ids):
+    return dict.fromkeys(ids, "ok")
+
+
+# ---------------------------------------------------------------- the marker file
+
+
+def test_marker_round_trips_and_an_unreadable_file_is_the_empty_marker():
+    marker = ld.Marker("abc", {"check:lint": "fail"}, {"check:test-cli": "pkg:packages/cli"})
+    assert ld.parse_marker(ld.render_marker(marker)) == marker
+    assert json.loads(ld.render_marker(marker))["open_delta"] == {
+        "check:test-cli": "pkg:packages/cli"
+    }
+    for text in ("", "not json", "[]", '{"sha": 7}', '{"sha": "x", "known": []}'):
+        assert ld.parse_marker(text) == ld.Marker()
+
+
+# ---------------------------------------------------------------- the cached base and its staleness
+
+
+def walk(*shas):
+    return lambda: iter(shas)
+
+
+def test_base_at_the_marker_sha_keeps_every_known_gate_and_runs_only_the_unknown():
+    marker = ld.Marker("m1", {"check:lint": "fail", "check:test-cli": "ok"}, {})
+    base = ld.valid_base(marker, walk("m1", "m0"), lambda _sha: (), selects)
+    assert base.sha == "m1"
+    assert base.stale == frozenset()
+    assert base.known == {"check:lint": "fail", "check:test-cli": "ok"}
+    assert ld.base_run_ids(TOUCHED, base) == ["check:ci-account-web", "check:www-build"]
+
+
+def test_a_diff_since_the_marker_that_touches_a_gate_makes_that_gate_stale():
+    marker = ld.Marker("m1", {"check:lint": "fail", "check:www-build": "ok"}, {})
+    seen = []
+
+    def diff(sha):
+        seen.append(sha)
+        return ("packages/cli/src/x.ts",)
+
+    base = ld.valid_base(marker, walk("h2", "h1", "m1", "m0"), diff, selects)
+    assert seen == ["m1"]
+    assert base.stale == frozenset({"check:lint"})
+    assert base.known == {"check:www-build": "ok"}
+    assert "check:lint" in ld.base_run_ids(TOUCHED, base)
+    # CONTROL: the same walk with a diff that selects no known gate keeps the whole cache.
+    kept = ld.valid_base(marker, walk("h2", "h1", "m1"), lambda _sha: ("docs/a.md",), selects)
+    assert kept.stale == frozenset()
+    assert kept.known == marker.known
+
+
+def test_a_marker_off_the_first_parent_line_or_absent_is_no_base_at_all():
+    marker = ld.Marker("gone", {"check:lint": "fail"}, {})
+    base = ld.valid_base(marker, walk("h2", "h1"), lambda _sha: pytest.fail("no diff"), selects)
+    assert base.sha == ""
+    assert base.known == {}
+    assert base.stale == frozenset({"check:lint"})
+    assert "gone" in base.why
+    assert ld.base_run_ids(TOUCHED, base) == sorted(TOUCHED)
+    empty = ld.valid_base(ld.Marker(), walk("h1"), lambda _sha: (), selects)
+    assert empty.known == {}
+    assert "no green marker" in empty.why
+
+
+def test_the_walk_stops_at_its_limit():
+    marker = ld.Marker("m1", {"check:lint": "ok"}, {})
+    far = ld.valid_base(marker, walk("a", "b", "c", "m1"), lambda _sha: (), selects, limit=3)
+    assert far.sha == ""
+    assert far.known == {}
+    near = ld.valid_base(marker, walk("a", "b", "c", "m1"), lambda _sha: (), selects, limit=4)
+    assert near.sha == "m1"
+
+
+def test_the_pre_pick_run_fills_the_base_and_a_gate_it_never_finished_stays_unknown():
+    base = ld.valid_base(ld.Marker("m1", {"check:lint": "fail"}, {}), walk("m1"), None, selects)
+    filled = ld.with_base_run(base, {"check:www-build": "fail", "check:test-cli": "ok"})
+    assert filled.known == {
+        "check:lint": "fail",
+        "check:www-build": "fail",
+        "check:test-cli": "ok",
+    }
+    assert ld.with_base_run(base, None).known == base.known
+
+
+# ---------------------------------------------------------------- known, new and unjudged
+
+
+def test_only_a_red_the_base_did_not_have_is_new():
+    known = {"check:lint": "fail", "check:test-cli": "ok"}
+    after = {**ok("check:ci-account-web", "check:www-build"), "check:lint": "fail"}
+    after["check:test-cli"] = "fail"
+    cycle = ld.judge(TOUCHED, known, {}, after, 1)
+    assert cycle.new_red == ("check:test-cli",)
+    assert cycle.known_red == ("check:lint",)
+    assert cycle.green == ("check:ci-account-web", "check:www-build")
+    assert cycle.unjudged == ()
+    # CONTROL: with the base red on that gate too, the same report holds no new red.
+    assert ld.judge(TOUCHED, {**known, "check:test-cli": "fail"}, {}, after, 1).new_red == ()
+
+
+def test_a_skipped_gate_is_red_and_a_gate_already_in_the_open_delta_is_not_new_again():
+    after = {**ok("check:ci-account-web", "check:lint"), "check:test-cli": "skipped"}
+    after["check:www-build"] = "fail"
+    cycle = ld.judge(TOUCHED, {}, {"check:www-build": "pkg:packages/www"}, after, 1)
+    assert cycle.new_red == ("check:test-cli",)
+    assert cycle.open_red == ("check:www-build",)
+
+
+@pytest.mark.parametrize("rc", [-9, 137, 247])
+def test_a_killed_run_reads_unjudged_and_keeps_the_gates_that_finished(rc):
+    assert ld.killed(rc)
+    finished = {"check:lint": "ok", "check:test-cli": "fail"}
+    cycle = ld.judge(TOUCHED, {}, {}, finished, rc)
+    assert cycle.unjudged == ("check:ci-account-web", "check:www-build")
+    assert cycle.new_red == ("check:test-cli",)
+    assert cycle.green == ("check:lint",)
+    assert ld.rerun_ids(cycle) == ["check:ci-account-web", "check:www-build"]
+    # No report at all: every gate is unjudged and none is red.
+    blind = ld.judge(TOUCHED, {}, {}, None, rc)
+    assert blind.unjudged == tuple(sorted(TOUCHED))
+    assert blind.new_red == ()
+
+
+def test_a_run_that_was_not_killed_is_not_read_as_killed():
+    assert not any(ld.killed(rc) for rc in (0, 1, 2, 124))
+    # An unreadable report from a run that exited by itself is still no verdict, never a green.
+    cycle = ld.judge(TOUCHED, {}, {}, None, 1)
+    assert cycle.unjudged == tuple(sorted(TOUCHED))
+    assert cycle.green == ()
+
+
+def test_the_one_rerun_settles_the_unjudged_gates_and_a_second_kill_leaves_them_unjudged():
+    first = ld.judge(TOUCHED, {}, {}, {"check:lint": "ok", "check:test-cli": "ok"}, 247)
+    again = ld.judge(
+        ld.rerun_ids(first), {}, {}, {"check:ci-account-web": "fail", "check:www-build": "ok"}, 1
+    )
+    whole = ld.merge(first, again)
+    assert whole.unjudged == ()
+    assert whole.new_red == ("check:ci-account-web",)
+    assert whole.green == ("check:lint", "check:test-cli", "check:www-build")
+    killed_twice = ld.merge(first, ld.judge(ld.rerun_ids(first), {}, {}, None, 137))
+    assert killed_twice.unjudged == ("check:ci-account-web", "check:www-build")
+    assert killed_twice.new_red == ()
+
+
+# ---------------------------------------------------------------- attribution without a bisect
+
+
+def test_a_new_red_goes_to_every_lease_whose_paths_select_the_gate():
+    by_gate, loose = ld.attribute(
+        ("check:lint", "check:www-build", "check:ci-pytest"), (WEB, CLI, WWW), selects
+    )
+    assert by_gate == {"check:lint": ("s-1", "s-2"), "check:www-build": ("s-3",)}
+    assert loose == ("check:ci-pytest",)
+
+
+def test_settle_withholds_the_red_and_the_unjudged_lease_and_lands_the_rest():
+    cycle = ld.Cycle(new_red=("check:test-cli",), unjudged=("check:www-build",))
+    out = ld.settle((WEB, CLI, WWW), cycle, selects)
+    assert out.landed == ("s-1",)
+    assert list(out.red) == ["s-2"]
+    assert "check:test-cli" in out.red["s-2"]
+    assert list(out.unjudged) == ["s-3"]
+    assert "UNJUDGED" in out.unjudged["s-3"]
+    assert "red" not in out.unjudged["s-3"].lower()
+    # CONTROL: a clean cycle lands all three.
+    assert ld.settle((WEB, CLI, WWW), ld.Cycle(), selects).landed == ("s-1", "s-2", "s-3")
+
+
+def test_a_red_accept_withholds_its_lease_and_a_known_red_withholds_nobody():
+    cycle = ld.Cycle(known_red=("check:lint",), open_red=("check:www-build",))
+    out = ld.settle((WEB, CLI, WWW), cycle, selects, accept_red={"s-1": "npx vitest run rc=1"})
+    assert out.landed == ("s-2", "s-3")
+    assert out.red == {"s-1": "accept red: npx vitest run rc=1"}
+
+
+# ---------------------------------------------------------------- areas and repair briefs
+
+
+@pytest.mark.parametrize(
+    ("gate", "paths", "plans", "area"),
+    [
+        ("check:ci-account-web", ("private/account/web/src/a.tsx",), ("PLAN-ui.md",), "pkg:private/account"),
+        ("check:test-cli", ("packages/cli/src/x.ts", "packages/cli/t.ts"), (), "pkg:packages/cli"),
+        # Two packages: the package does not name one area, so the plan does.
+        ("check:lint", ("packages/cli/a.ts", "private/account/b.ts"), ("PLAN-ui.md",), "plan:PLAN-ui.md"),
+        # Outside any submodule or package, one plan.
+        ("check:ci-pytest", (".ci/rediacc_ci/dev/z.py",), ("PLAN-x.md", "PLAN-x.md"), "plan:PLAN-x.md"),
+        # No single package and no single plan: the gate-id family.
+        ("check:ci-gate-contract", ("scripts/a.ts",), ("PLAN-a.md", "PLAN-b.md"), "family:ci-gate"),
+        ("check:lint", (), (), "family:lint"),
+        ("quality:i18n-hashes-fresh", ("docs/a.md",), (), "family:i18n-hashes"),
+    ],
+)  # fmt: skip
+def test_area_is_the_package_then_the_plan_then_the_gate_family(gate, paths, plans, area):
+    assert ld.area_of(gate, paths, plans) == area
+
+
+def test_reds_group_by_area_into_one_brief_each():
+    areas = ld.group_areas(
+        ("check:ci-account-web", "check:test-cli", "check:www-build", "check:ci-pytest"),
+        (WEB, CLI, WWW),
+        selects,
+        findings={"check:test-cli": ("src/x.test.ts::refuses", "src/x.test.ts::accepts")},
+    )
+    assert [a.name for a in areas] == [
+        "family:ci-pytest",
+        "pkg:packages/cli",
+        "pkg:packages/www",
+        "pkg:private/account",
+    ]
+    cli = areas[1]
+    assert cli.gates == ("check:test-cli",)
+    assert cli.leases == ("s-2",)
+    assert cli.commits == ("bbb2222", "bbb3333")
+    assert cli.files == ("packages/cli/src/x.ts",)
+    assert cli.rerun == "npm run ci -- --only check:test-cli"
+    assert cli.cwd == "."
+    text = ld.brief(cli)
+    for needle in (
+        "pkg:packages/cli",
+        "check:test-cli",
+        "src/x.test.ts::refuses",
+        "s-2",
+        "bbb2222",
+        "packages/cli/src/x.ts",
+        "cwd: .",
+        "npm run ci -- --only check:test-cli",
+    ):
+        assert needle in text, needle
+    # A red no lease selects still gets a brief, and says nobody was attributed.
+    assert areas[0].leases == ()
+    assert "no lease" in ld.brief(areas[0])
+
+
+def test_two_gates_of_one_package_share_one_area_and_one_rerun_command():
+    both = ld.Lease(
+        "s-9",
+        ("private/account/web/src/pages/a.tsx", "private/account/src/routes/b.ts"),
+        ("ddd5555",),
+        (),
+    )
+    areas = ld.group_areas(("check:ci-account-server", "check:ci-account-web"), (both,), selects)
+    assert len(areas) == 1
+    assert areas[0].name == "pkg:private/account"
+    assert areas[0].rerun == "npm run ci -- --only check:ci-account-server,check:ci-account-web"
+    assert ld.delta_of(areas) == {
+        "check:ci-account-server": "pkg:private/account",
+        "check:ci-account-web": "pkg:private/account",
+    }
+
+
+# ---------------------------------------------------------------- the red limit: area blocking
+
+
+def test_a_later_lease_that_touches_an_open_area_waits_for_its_repair():
+    open_delta = {"check:ci-account-web": "pkg:private/account"}
+    server = ld.Lease("s-7", ("private/account/src/routes/b.ts",), ("eee",), ())
+    held = ld.blocked(
+        (server, CLI), open_delta, selects, items={"pkg:private/account": "#ab12cd34"}
+    )
+    assert list(held) == ["s-7"]
+    assert "pkg:private/account" in held["s-7"]
+    assert "#ab12cd34" in held["s-7"]
+    assert "private/account/src/routes/b.ts" in held["s-7"]
+    # CONTROL: with the area repaired, the same lease is not held.
+    assert ld.blocked((server, CLI), {}, selects) == {}
+
+
+def test_a_package_area_does_not_hold_a_sibling_whose_name_it_prefixes():
+    open_delta = {"check:test-cli": "pkg:packages/cli"}
+    sibling = ld.Lease("s-8", ("packages/cli-extra/a.ts",), (), ())
+    assert ld.blocked((sibling,), open_delta, selects) == {}
+
+
+def test_a_plan_area_holds_by_trailer_and_a_family_area_by_the_gate_it_selects():
+    by_plan = ld.blocked(
+        (ld.Lease("s-4", ("docs/a.md",), (), ("PLAN-ui.md",)), WWW),
+        {"check:lint": "plan:PLAN-ui.md"},
+        selects,
+    )
+    assert list(by_plan) == ["s-4"]
+    runner = ld.Lease("s-5", ("scripts/ci-runner/run.ts",), (), ())
+    by_gate = ld.blocked((runner, WWW), {"check:ci-gate-contract": "family:ci-gate"}, selects)
+    assert list(by_gate) == ["s-5"]
+    assert "check:ci-gate-contract" in by_gate["s-5"]
+    assert "no repair item recorded" in by_gate["s-5"]
+
+
+# ---------------------------------------------------------------- the green marker
+
+
+def base_at(sha, known):
+    return ld.Base(sha, dict(known), frozenset(), "")
+
+
+def test_the_marker_advances_to_head_only_with_an_empty_open_delta_and_no_held_lease():
+    marker = ld.Marker("m1", {"check:lint": "fail"}, {})
+    base = base_at("m1", marker.known)
+    after = {**ok("check:test-cli", "check:www-build"), "check:lint": "fail"}
+    clean = ld.next_marker(marker, base, "h9", after, areas=(), held=())
+    assert clean.sha == "h9"
+    assert clean.open_delta == {}
+    assert clean.known == {"check:lint": "fail", "check:test-cli": "ok", "check:www-build": "ok"}
+
+    areas = ld.group_areas(("check:test-cli",), (CLI,), selects)
+    red = ld.next_marker(marker, base, "h9", {**after, "check:test-cli": "fail"}, areas, held=())
+    assert red.sha == "m1"
+    assert red.known == marker.known
+    assert red.open_delta == {"check:test-cli": "pkg:packages/cli"}
+
+    held = ld.next_marker(marker, base, "h9", after, areas=(), held=("s-3",))
+    assert held.sha == "m1"
+    assert held.open_delta == {}
+
+
+def test_a_repaired_gate_leaves_the_open_delta_and_the_marker_then_advances():
+    marker = ld.Marker(
+        "m1", {}, {"check:test-cli": "pkg:packages/cli", "check:lint": "family:lint"}
+    )
+    base = base_at("m1", {})
+    half = ld.next_marker(marker, base, "h2", {"check:test-cli": "ok"}, areas=(), held=())
+    assert half.open_delta == {"check:lint": "family:lint"}
+    assert half.sha == "m1"
+    # A gate the cycle never judged stays open: silence is not a repair.
+    done = ld.next_marker(half, base, "h3", {"check:lint": "ok"}, areas=(), held=())
+    assert done.open_delta == {}
+    assert done.sha == "h3"
+
+
+def test_a_stale_cached_status_is_not_carried_into_the_advanced_marker():
+    marker = ld.Marker("m1", {"check:lint": "fail", "check:www-build": "ok"}, {})
+    base = ld.valid_base(
+        marker, walk("h1", "m1"), lambda _sha: ("packages/www/src/y.astro",), selects
+    )
+    out = ld.next_marker(marker, base, "h2", {"check:lint": "fail"}, areas=(), held=())
+    assert out.sha == "h2"
+    assert out.known == {"check:lint": "fail"}

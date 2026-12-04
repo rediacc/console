@@ -1,0 +1,433 @@
+"""The red delta of a batch landing: what a batch's one gate run means against a cached base, which lease each new red belongs to, which area it opens, and when the green marker may move.
+
+WHY. On 2026-12-04 a landing batch cost 21.7 minutes per completed lease. The narrow check ran the whole lane for a one-file change, a red union was bisected with one more full run per probe (30.9 minutes), and a run killed by systemd-oomd read as a red of the lease. The operator's rulings of that day replace all three: one touched-gate run per batch, judged against a cached known-red base so only a NEW red counts; no bisect, a new red goes to the leases whose paths select that gate; a killed run is UNJUDGED, never red; and the red limit, under which batches keep landing while repairs run but a lease whose paths touch an area still open in `open_delta` waits for that area's repair batch.
+
+PURE. This module runs no git and no gate. Every fact comes in as an argument: the marker file's text, the runner's `{gate id: status}` report, and three callables the land wiring owns.
+
+    selects(paths) -> iterable of gate ids   the gates a path list selects (the runner's touched list T)
+    first_parent() -> iterable of shas       HEAD first, then its first-parent ancestors
+    diff_paths(sha) -> iterable of paths     the paths changed between `sha` and HEAD
+
+THE ORDER A LAND CALLS IT IN.
+
+    marker = parse_marker(text of <git-common-dir>/rediacc-land-green.json)
+    held = blocked(leases, marker.open_delta, selects, items)        # the red limit, before any pick
+    base = valid_base(marker, first_parent, diff_paths, selects)
+    ids = base_run_ids(touched, base)                                 # T - known, usually nothing
+    base = with_base_run(base, verdicts of `--only ids --json` over the pre-pick tree)
+    ... picks, one generate, the accept commands ...
+    cycle = judge(touched, base.known, marker.open_delta, verdicts, rc)
+    if rerun_ids(cycle): cycle = merge(cycle, judge(rerun_ids(cycle), base.known, marker.open_delta, verdicts2, rc2))
+    outcome = settle(leases, cycle, selects, accept_red)              # landed / red / unjudged per lease
+    areas = group_areas(cycle.new_red, leases, selects, findings)     # one brief(area) each
+    marker = next_marker(marker, base, head, verdicts, areas, held=[*outcome.red, *outcome.unjudged, *held])
+    write render_marker(marker)
+
+STATUSES. The runner reports `ok`, `fail`, `skipped` and `blocked` (scripts/ci-runner/report.ts). `fail` and `skipped` are red, the two that make the runner exit 1. `blocked` and a gate the report does not name are no verdict: such a gate is unjudged, which withholds the leases that select it and never names them red.
+"""
+
+from __future__ import annotations
+
+import json
+from types import MappingProxyType
+from typing import TYPE_CHECKING, NamedTuple
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+RED_STATUSES = ("fail", "skipped")
+GREEN_STATUS = "ok"
+# SIGKILL as a shell reports it, and as lease_weight.py's scope does when systemd-oomd kills the run.
+KILLED_RCS = (137, 247)
+WALK_LIMIT = 500
+ONLY_COMMAND = "npm run ci -- --only %s"
+ROOT_CWD = "."
+PACKAGE_PARENTS = ("private", "packages")
+# The default of every mapping field: read-only, so one tuple's default is never another's edit.
+_EMPTY: Mapping = MappingProxyType({})
+
+
+class Lease(NamedTuple):
+    """One finished lease of a batch: its id, the paths its commits changed (repository-relative, a submodule's under `private/<name>/`), their shas, and the plan files its `Plan-Box:` trailers name."""
+
+    id: str
+    paths: tuple = ()
+    commits: tuple = ()
+    plans: tuple = ()
+
+
+class Marker(NamedTuple):
+    """The green marker file. `sha` is the last commit a batch left with nothing open, `known` the gate statuses read at it, `open_delta` the `{gate: area}` of the reds a batch added that no repair has closed yet."""
+
+    sha: str = ""
+    known: Mapping = _EMPTY
+    open_delta: Mapping = _EMPTY
+
+
+class Base(NamedTuple):
+    """The part of a marker still true at HEAD. `sha` is empty when no marker commit sits on the first-parent line; `stale` names the cached gates the diff since the marker touched, whose statuses were dropped from `known`."""
+
+    sha: str = ""
+    known: Mapping = _EMPTY
+    stale: frozenset = frozenset()
+    why: str = ""
+
+
+class Cycle(NamedTuple):
+    """One gate run, judged. Every field is a sorted tuple of gate ids, and a gate sits in exactly one. `open_red` is red and already in `open_delta`; `unjudged` has no verdict. `was_killed` records that the run died by a kill."""
+
+    new_red: tuple = ()
+    known_red: tuple = ()
+    open_red: tuple = ()
+    green: tuple = ()
+    unjudged: tuple = ()
+    was_killed: bool = False
+
+
+class Outcome(NamedTuple):
+    """Each lease of the batch in exactly one place: `landed` (ids whose ticks, review commit and gc may run), `red` and `unjudged` (`{id: reason}`, tail withheld)."""
+
+    landed: tuple = ()
+    red: Mapping = _EMPTY
+    unjudged: Mapping = _EMPTY
+
+
+class Area(NamedTuple):
+    """One repair area and what its brief needs: the red gates, their finding keys, the leases and commits attributed, the files that select the gates, and the rerun command with its directory."""
+
+    name: str
+    gates: tuple = ()
+    findings: Mapping = _EMPTY
+    leases: tuple = ()
+    commits: tuple = ()
+    files: tuple = ()
+    rerun: str = ""
+    cwd: str = ROOT_CWD
+
+
+# ---------------------------------------------------------------- the marker file
+
+
+def _str_map(value):
+    if not isinstance(value, dict):
+        return None
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in value.items()):
+        return None
+    return dict(value)
+
+
+def parse_marker(text) -> Marker:
+    """The marker a file's text holds. A missing, unreadable or mis-shaped file is the empty marker, under which every touched gate runs on the pre-pick tree: a cache that cannot be read costs one run and never invents a known red."""
+    try:
+        doc = json.loads(text or "")
+    except ValueError:
+        return Marker()
+    if not isinstance(doc, dict) or not isinstance(doc.get("sha"), str):
+        return Marker()
+    known = _str_map(doc.get("known", {}))
+    open_delta = _str_map(doc.get("open_delta", {}))
+    if known is None or open_delta is None:
+        return Marker()
+    return Marker(doc["sha"], known, open_delta)
+
+
+def render_marker(marker: Marker) -> str:
+    """The text of the marker file, keys sorted so two identical markers are identical bytes."""
+    doc = {
+        "sha": marker.sha,
+        "known": dict(marker.known),
+        "open_delta": dict(marker.open_delta),
+    }
+    return json.dumps(doc, indent=2, sort_keys=True) + "\n"
+
+
+# ---------------------------------------------------------------- the cached base and its staleness
+
+
+def valid_base(marker, first_parent, diff_paths, selects, limit=WALK_LIMIT) -> Base:
+    """The statuses of `marker` that still hold at HEAD. The walk follows `first_parent()` for at most `limit` commits; with the marker at HEAD nothing is stale and `diff_paths` is not called, with it further back every cached gate `selects(diff_paths(marker.sha))` names is stale, and with it not on the line the whole cache is stale."""
+    cached = frozenset(marker.known)
+    if not marker.sha:
+        return Base(
+            "",
+            {},
+            cached,
+            "no green marker is recorded, so every touched gate runs on the pre-pick tree",
+        )
+    depth = None
+    for i, sha in enumerate(first_parent()):
+        if i >= limit:
+            break
+        if sha == marker.sha:
+            depth = i
+            break
+    if depth is None:
+        why = (
+            "the green marker %s is not among the first %d first-parent commits of HEAD, so its cache is stale"
+            % (marker.sha, limit)
+        )
+        return Base("", {}, cached, why)
+    if depth == 0:
+        return Base(marker.sha, dict(marker.known), frozenset(), "the green marker is HEAD")
+    stale = cached & frozenset(selects(tuple(diff_paths(marker.sha))))
+    known = {g: s for g, s in marker.known.items() if g not in stale}
+    why = "the green marker %s is %d commit(s) back; %d cached gate(s) touched since are stale" % (
+        marker.sha,
+        depth,
+        len(stale),
+    )
+    return Base(marker.sha, known, stale, why)
+
+
+def base_run_ids(touched, base: Base) -> list:
+    """The gates to run over the pre-pick tree: the touched ones the base holds no status for."""
+    return sorted(set(touched) - set(base.known))
+
+
+def with_base_run(base: Base, verdicts) -> Base:
+    """`base` with the pre-pick run's statuses added. A gate that run left without a red or green status stays unknown, so a red of it after the picks counts as new (fail closed)."""
+    judged = {g: s for g, s in (verdicts or {}).items() if s in RED_STATUSES or s == GREEN_STATUS}
+    return base._replace(known={**base.known, **judged})
+
+
+# ---------------------------------------------------------------- known, new and unjudged
+
+
+def killed(rc) -> bool:
+    """True when a run's exit code says it was killed: a negative code (a signal, as subprocess reports it), 137 or 247."""
+    return rc is not None and (rc < 0 or rc in KILLED_RCS)
+
+
+def judge(touched, known, open_delta, verdicts, rc=0) -> Cycle:
+    """One run's report read gate by gate. A red gate is `open_red` when `open_delta` already holds it, `known_red` when the base was red on it, and `new_red` otherwise. A gate of `touched` the report does not name, or names `blocked`, is `unjudged`, whatever `rc` is: a killed run keeps the gates that finished, and an unreadable report (`verdicts` None) leaves every gate unjudged and none red or green."""
+    verdicts = verdicts or {}
+    new, old, still_open, green, none = [], [], [], [], []
+    for gate in sorted(set(touched) | set(verdicts)):
+        status = verdicts.get(gate)
+        if status in RED_STATUSES:
+            if gate in open_delta:
+                still_open.append(gate)
+            elif known.get(gate) in RED_STATUSES:
+                old.append(gate)
+            else:
+                new.append(gate)
+        elif status == GREEN_STATUS:
+            green.append(gate)
+        else:
+            none.append(gate)
+    return Cycle(tuple(new), tuple(old), tuple(still_open), tuple(green), tuple(none), killed(rc))
+
+
+def rerun_ids(cycle: Cycle) -> list:
+    """The gates the one rerun covers: the unjudged ones, and nothing that finished."""
+    return list(cycle.unjudged)
+
+
+def merge(first: Cycle, second: Cycle) -> Cycle:
+    """`first` with the rerun `second` laid over it. A gate the rerun judged takes its rerun verdict; one it left unjudged, or never named, stays unjudged. There is no third run."""
+    settled = set(second.new_red + second.known_red + second.open_red + second.green)
+    unjudged = sorted(set(first.unjudged) - settled | set(second.unjudged))
+
+    def both(a, b):
+        return tuple(sorted(set(a) | set(b)))
+
+    return Cycle(
+        both(first.new_red, second.new_red),
+        both(first.known_red, second.known_red),
+        both(first.open_red, second.open_red),
+        both(first.green, second.green),
+        tuple(unjudged),
+        second.was_killed,
+    )
+
+
+# ---------------------------------------------------------------- attribution without a bisect
+
+
+def attribute(gates, leases, selects):
+    """`({gate: lease ids}, unattributed gates)`. A gate belongs to every lease whose paths select it, in batch order; one no lease selects is unattributed, which withholds no lease but still opens an area and holds the marker."""
+    chosen = {lease.id: frozenset(selects(lease.paths)) for lease in leases}
+    by_gate, loose = {}, []
+    for gate in sorted(set(gates)):
+        ids = tuple(lease.id for lease in leases if gate in chosen[lease.id])
+        if ids:
+            by_gate[gate] = ids
+        else:
+            loose.append(gate)
+    return by_gate, tuple(loose)
+
+
+def settle(leases, cycle: Cycle, selects, accept_red=None) -> Outcome:
+    """Where each lease of the batch ends. Red: its accept command was red (`accept_red` is `{lease id: detail}`), or a new red is attributed to it. Unjudged: neither, and a gate its paths select has no verdict. Landed: the rest. A known red and a red already open withhold nobody."""
+    accept_red = accept_red or {}
+    landed, red, unjudged = [], {}, {}
+    for lease in leases:
+        chosen = frozenset(selects(lease.paths))
+        reasons = []
+        if lease.id in accept_red:
+            reasons.append("accept red: %s" % accept_red[lease.id])
+        mine = [g for g in cycle.new_red if g in chosen]
+        if mine:
+            reasons.append("new red: %s" % ", ".join(mine))
+        blind = [g for g in cycle.unjudged if g in chosen]
+        if reasons:
+            red[lease.id] = "; ".join(reasons)
+        elif blind:
+            unjudged[lease.id] = (
+                "UNJUDGED: no verdict for %s; its run was killed or left no report, so nothing is ticked and nothing is blamed"
+                % ", ".join(blind)
+            )
+        else:
+            landed.append(lease.id)
+    return Outcome(tuple(landed), red, unjudged)
+
+
+# ---------------------------------------------------------------- areas and repair briefs
+
+
+def package_of(path):
+    """`private/<name>` or `packages/<name>` for a path under one, else None."""
+    parts = path.split("/")
+    if len(parts) >= 3 and parts[0] in PACKAGE_PARENTS:
+        return "/".join(parts[:2])
+    return None
+
+
+def family_of(gate) -> str:
+    """The first two dash-separated words of a gate id after its last colon: `check:ci-gate-contract` is `ci-gate`, `check:lint` is `lint`."""
+    return "-".join(gate.rsplit(":", 1)[-1].split("-")[:2])
+
+
+def area_of(gate, paths, plans) -> str:
+    """The area a red gate opens: `pkg:<dir>` when the paths that select it sit in exactly one submodule or package, else `plan:<file>` when the attributed leases name exactly one plan, else `family:<gate-id family>`."""
+    packages = {package_of(p) for p in paths}
+    if len(packages) == 1 and None not in packages:
+        return "pkg:%s" % packages.pop()
+    named = set(plans)
+    if len(named) == 1:
+        return "plan:%s" % named.pop()
+    return "family:%s" % family_of(gate)
+
+
+def group_areas(new_red, leases, selects, findings=None, only_command=ONLY_COMMAND, cwd=ROOT_CWD):
+    """The new reds grouped into areas, sorted by name. `findings` is `{gate: finding keys}` as the runner's receipt names them. Each area's rerun command is `only_command` over its gates, run from `cwd` (the repository root, where the runner lives)."""
+    findings = findings or {}
+    by_gate, _loose = attribute(new_red, leases, selects)
+    by_id = {lease.id: lease for lease in leases}
+    grouped = {}
+    for gate in sorted(set(new_red)):
+        owners = [by_id[i] for i in by_gate.get(gate, ())]
+        files = sorted({p for lease in owners for p in lease.paths if gate in set(selects((p,)))})
+        plans = [plan for lease in owners for plan in lease.plans]
+        slot = grouped.setdefault(
+            area_of(gate, files, plans), {"gates": [], "owners": [], "files": set()}
+        )
+        slot["gates"].append(gate)
+        slot["owners"] += [lease for lease in owners if lease not in slot["owners"]]
+        slot["files"] |= set(files)
+    areas = []
+    for name in sorted(grouped):
+        slot = grouped[name]
+        gates = tuple(slot["gates"])
+        areas.append(
+            Area(
+                name,
+                gates,
+                {g: tuple(findings[g]) for g in gates if findings.get(g)},
+                tuple(lease.id for lease in slot["owners"]),
+                tuple(sha for lease in slot["owners"] for sha in lease.commits),
+                tuple(sorted(slot["files"])),
+                only_command % ",".join(gates),
+                cwd,
+            )
+        )
+    return areas
+
+
+def delta_of(areas) -> dict:
+    """`{gate: area name}`, the rows a batch adds to `open_delta`."""
+    return {gate: area.name for area in areas for gate in area.gates}
+
+
+def brief(area: Area) -> str:
+    """One ready repair brief: the area, its gates and finding keys, the leases and commits, the files, and the exact rerun command with its directory."""
+    lines = ["repair brief: area %s" % area.name, "gates: %s" % ", ".join(area.gates)]
+    for gate in area.gates:
+        keys = area.findings.get(gate)
+        lines.append(
+            "findings %s: %s" % (gate, ", ".join(keys) if keys else "none read from the report")
+        )
+    if area.leases:
+        lines.append("leases: %s" % ", ".join(area.leases))
+        lines.append("commits: %s" % (", ".join(area.commits) or "none named"))
+        lines.append("files: %s" % ", ".join(area.files))
+    else:
+        lines.append(
+            "leases: no lease of the batch selects these gates; the red came from the generated outputs or a foreign commit"
+        )
+    lines.append("cwd: %s" % area.cwd)
+    lines.append("rerun: %s" % area.rerun)
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- the red limit: area blocking
+
+
+def _under(path, directory) -> bool:
+    return path == directory or path.startswith(directory + "/")
+
+
+def _touches(lease, area, gates, chosen):
+    """What of `lease` touches the open `area`, as text; empty when nothing does."""
+    kind, _, name = area.partition(":")
+    if kind == "pkg":
+        inside = [p for p in lease.paths if _under(p, name)]
+        if inside:
+            return "path(s) %s" % ", ".join(inside)
+    if kind == "plan" and name in lease.plans:
+        return "plan %s" % name
+    hit = sorted(g for g in gates if g in chosen)
+    if hit:
+        return "gate(s) %s" % ", ".join(hit)
+    return ""
+
+
+def blocked(leases, open_delta, selects, items=None) -> dict:
+    """`{lease id: line}` of the leases the red limit holds back. A lease touches an open area when a path of it sits under a `pkg:` area's directory, when a `Plan-Box:` trailer of it names a `plan:` area's file, or when its paths select a gate that is open, whatever the area's kind. `items` is `{area: repair item}`, named in the line."""
+    items = items or {}
+    by_area = {}
+    for gate, area in open_delta.items():
+        by_area.setdefault(area, []).append(gate)
+    held = {}
+    for lease in leases:
+        chosen = frozenset(selects(lease.paths))
+        for area in sorted(by_area):
+            what = _touches(lease, area, by_area[area], chosen)
+            if not what:
+                continue
+            held[lease.id] = (
+                "deferred: lease %s touches the open area %s (%s) and waits for that area's repair batch (%s)"
+                % (
+                    lease.id,
+                    area,
+                    what,
+                    items.get(area) or "no repair item recorded",
+                )
+            )
+            break
+    return held
+
+
+# ---------------------------------------------------------------- the green marker
+
+
+def next_marker(marker: Marker, base: Base, head, verdicts, areas=(), held=()) -> Marker:
+    """The marker a batch leaves. A gate leaves `open_delta` only when this batch's report reads it `ok` (a gate the report does not name stays open), and the batch's own areas join it. `sha` moves to `head`, with `known` rebuilt from the valid base and the report, only when `open_delta` is then empty and `held` (the red, unjudged and deferred leases) is empty too; otherwise `sha` and `known` stay as they were and only `open_delta` changes."""
+    verdicts = verdicts or {}
+    open_delta = {g: a for g, a in marker.open_delta.items() if verdicts.get(g) != GREEN_STATUS}
+    open_delta.update(delta_of(areas))
+    if open_delta or tuple(held):
+        return Marker(marker.sha, dict(marker.known), open_delta)
+    known = dict(base.known)
+    known.update({g: s for g, s in verdicts.items() if s in RED_STATUSES or s == GREEN_STATUS})
+    return Marker(head, known, {})

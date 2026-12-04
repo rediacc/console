@@ -228,6 +228,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_upload_media_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_once_guard_check.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_backup_ref.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_delta.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_pick_resolve.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_spike.py",
