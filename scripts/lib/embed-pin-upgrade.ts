@@ -22,6 +22,8 @@ export interface Fetchers {
   commitOf(repo: string, tag: string): Promise<string>;
   /** Body of a text URL (a published checksum file). */
   text(url: string): Promise<string>;
+  /** The sha256 of the bytes at a URL (the mirrored source archive, which no listing carries a digest for). */
+  sha256(url: string): Promise<string>;
 }
 
 export interface UpgradeFiles {
@@ -294,11 +296,21 @@ export async function upgradeComponent(
   }
   for (const entry of Object.values(comp.arches ?? {})) entry.url = swap(entry.url, pinned, latest);
   changes.push(`lockfile components.${base}: version, tag and URLs moved`);
-  // `sourceSha256` digests the mirrored source archive of the OLD version, and no listing this tool reads carries the new one. It stays until re-pinned, so say so: mirror_third_party_src refuses the new archive against the old digest rather than uploading it unpinned.
-  if (comp.sourceSha256 !== undefined)
-    changes.push(
-      `lockfile components.${base}.sourceSha256 is still the ${pinned} archive's digest: re-pin it against the ${latest} source archive before the mirror upload`
-    );
+  // `sourceSha256` digests the mirrored source archive, and no listing carries the new one, so the archive is downloaded and hashed: a digest left at the old version would make mirror_third_party_src refuse the new archive.
+  if (comp.sourceSha256 !== undefined) {
+    const url = comp.upstreamSourceUrl;
+    if (!url) return fail('the lockfile has a sourceSha256 but no upstreamSourceUrl to re-pin it from');
+    let digest: string;
+    try {
+      digest = (await fetchers.sha256(url)).trim().toLowerCase();
+    } catch (err) {
+      return fail(`cannot digest the source archive ${url} (${(err as Error).message})`);
+    }
+    if (!/^[0-9a-f]{64}$/.test(digest))
+      return fail(`${url} digested to '${digest}', not a 64-hex sha256`);
+    comp.sourceSha256 = digest;
+    changes.push(`lockfile components.${base}.sourceSha256 = ${digest}`);
+  }
 
   // ---- Go constants and goldens ---------------------------------------------------
   const consts = { ...files.consts };

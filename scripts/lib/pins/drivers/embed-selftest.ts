@@ -81,6 +81,7 @@ function snapshotterAnswers(
 ): Record<string, string | object> {
   const a: Record<string, string | object> = {
     [`${GH}/repos/${SNAP}/commits/v${v}`]: { sha: hex('1', 40) },
+    [`sha256:https://github.com/${SNAP}/archive/v${v}/external-snapshotter-${v}.tar.gz`]: hex('d'),
   };
   if (crds) {
     a[`${GH}/repos/${SNAP}/contents/client/config/crd?ref=v${v}`] = [
@@ -298,7 +299,8 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
     const zv = patchOf(dockerArg(df, 'ZOT_VERSION'));
     const sums = `${hex('a')}  zot-linux-amd64\n${hex('b')}  zot-linux-arm64\n`;
     const url = `https://github.com/project-zot/zot/releases/download/v${zv}/checksums.sha256.txt`;
-    const r = await planOf('embed:zot', zv, { [url]: sums }, mutant);
+    const archive = `https://github.com/project-zot/zot/archive/v${zv}/zot-${zv}.tar.gz`;
+    const r = await planOf('embed:zot', zv, { [url]: sums, [`sha256:${archive}`]: hex('c') }, mutant);
     const out = r.plan ? textOf(r.plan, 'private/renet/Dockerfile') : undefined;
     add(
       'zot bump: both architectures take their digest from the published checksum file, on every ARG line',
@@ -308,9 +310,12 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
         out.includes(`ARG ZOT_SHA256_ARM64=${hex('b')}`),
       r.refused
     );
+    const lockOut = r.plan ? textOf(r.plan, 'private/renet/embed-assets.lock.json') : undefined;
     add(
-      'zot bump: the plan says the lockfile sourceSha256 still digests the old archive (0fa9be43.3)',
-      !!r.plan && r.plan.changes.some((c) => c.includes('components.zot.sourceSha256 is still')),
+      'zot bump: the lockfile sourceSha256 is re-pinned to the digest of the new source archive (5334e293.1)',
+      !!lockOut &&
+        JSON.parse(lockOut).components.zot.sourceSha256 === hex('c') &&
+        r.plan!.changes.some((c) => c.includes(`components.zot.sourceSha256 = ${hex('c')}`)),
       r.refused ?? (r.plan?.changes ?? []).join(' | ')
     );
     const rv = patchOf(dockerArg(df, 'RSYNC_VERSION'));
