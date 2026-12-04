@@ -4,6 +4,8 @@ Order: each submodule's picks, then the gitlink commit that bumps it, then the c
 
 A pick that applies to nothing (HEAD already holds its change through another commit) is skipped with `cherry-pick --skip` and recorded in the superseded ledger with the HEAD that held it, the row gc reads as landed. A single land leaves a pick it cannot settle in progress for the lead. A batch (`land_batch`) leaves none: it aborts the pick, takes the lease's own commits back with `reset --keep` once every commit since the lease began is that lease's, names the lease `deferred:` and goes on with the next one.
 
+A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease; the cached base of `<git-common-dir>/rediacc-land-green.json`, of which only the touched gates with no valid status run on the pre-pick tree; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock released, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, which moves only when no area is open and no lease is red, unjudged or held. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. No gate runs under the land lock, and a gate another land's commits touched while the run went is left to the next batch.
+
 `execute` is the testable core: it takes the resolved plan and runs git in the directories given.
 """
 
@@ -25,7 +27,7 @@ import time
 from typing import NamedTuple
 
 # land_resolvers imports this module back for the gen-docs predicates; both read each other only at call time.
-from rediacc_ci.dev import land_migrations
+from rediacc_ci.dev import land_delta, land_migrations, land_preflight
 from rediacc_ci.dev import land_resolvers as lr
 
 GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
@@ -900,7 +902,7 @@ def _coverage(live, shard_check):
 def _apply_ticks(live, me, agent, run):
     """`worklist.py --apply-ticks <me> --write`, its lines shown as they are, as one step.
 
-    The verb exits 1 when any queued row was refused, and the queue holds every finished writer's rows, so a row of another lease (one left waiting on a commit not landed yet, or refused for its own reasons) used to fail a landing whose every pick succeeded (2026-12-03). With `agent`, the lease's own writer, the step fails only on a REFUSED row that writer queued; refused rows of other leases are named in the step line and kept. Without `agent`, or when the verb failed without a REFUSED row (a usage or identity error), its exit code stands.
+    The verb exits 1 when any queued row was refused, and the queue holds every finished writer's rows, so a row of another lease (one left waiting on a commit not landed yet, or refused for its own reasons) used to fail a landing whose every pick succeeded (2026-12-03). With `agent`, the lease's own writer (a batch passes the writers of its leases as a tuple), the step fails only on a REFUSED row one of them queued; refused rows of other leases are named in the step line and kept. Without `agent`, or when the verb failed without a REFUSED row (a usage or identity error), its exit code stands.
     """
     script = pathlib.Path(live) / ".claude" / "hooks" / "stop" / "worklist.py"
     done = subprocess.run(
@@ -921,7 +923,8 @@ def _apply_ticks(live, me, agent, run):
         # The verb's refusal exit is 1 and it prints its summary line last; anything else is a failure of its own, whatever rows were printed before it.
         run.step("apply-ticks", done.returncode)
         return
-    mine = [a for a in refused if a == agent[-len(a) :] and a != "?"]
+    agents = (agent,) if isinstance(agent, str) else tuple(agent)
+    mine = [a for a in refused if a != "?" and any(a == own[-len(a) :] for own in agents)]
     others = len(refused) - len(mine)
     if mine:
         run.step("apply-ticks", done.returncode, "%d refused row(s) of this lease" % len(mine))
@@ -930,16 +933,25 @@ def _apply_ticks(live, me, agent, run):
         "apply-ticks",
         0,
         "%d refused row(s) of other lease writers kept in the queue; none of agent %s"
-        % (others, agent[-12:]),
+        % (others, " ".join(own[-12:] for own in agents)),
     )
 
 
 def after_picks(live, me, *, emit=print, shard_check=SHARD_CHECK, agent="") -> int:
     """Place new tests on a shard when the coverage gate names a lane, then apply the queued ticks for `me`.
 
-    A lane the gate sends to another verb (a bucketed lane's `check-lane-budget.ts --rebalance`, quality-code's `gate-bind`) is a stop for the lead: it is named with the gate's own line. After a placement the gate runs again, so a red gate is never reported green because `shard:place` itself succeeded. `agent` is the landed lease's writer, which `_apply_ticks` judges refused rows by.
+    A lane the gate sends to another verb (a bucketed lane's `check-lane-budget.ts --rebalance`, quality-code's `gate-bind`) is a stop for the lead: it is named with the gate's own line. After a placement the gate runs again, so a red gate is never reported green because `shard:place` itself succeeded. `agent` is the landed lease's writer, or the writers of a batch's leases as a tuple, which `_apply_ticks` judges refused rows by.
     """
     run = Runner(emit)
+    place_shards(live, run, shard_check)
+    if me:
+        _apply_ticks(live, me, agent, run)
+    return run.rc
+
+
+def place_shards(live, run, shard_check=SHARD_CHECK):
+    """The placement half of `after_picks`: run the coverage gate, place each lane it names with `shard:place`, run the gate again, and name a lane only the lead can place. One step line each on `run`."""
+    emit = run.emit
     code, text = _coverage(live, shard_check)
     lanes = list(dict.fromkeys(SHARD_PLACE_RE.findall(text)))
     refused = [m.group(0).strip() for m in UNPLACEABLE_RE.finditer(text)]
@@ -964,9 +976,6 @@ def after_picks(live, me, *, emit=print, shard_check=SHARD_CHECK, agent="") -> i
         run.step("shard-coverage recheck", again, "still red after placing" if again else "")
     elif code and not refused:
         run.step("shard-coverage", code, "names no lane to place")
-    if me:
-        _apply_ticks(live, me, agent, run)
-    return run.rc
 
 
 # ---------------------------------------------------------------- land <id> --all (PLAN-landing-all D1, D2)
@@ -1631,7 +1640,7 @@ def _land_all_locked(plan, me, steps, run, **kw):
 
 # ---------------------------------------------------------------- land --batch (finding #401d5201)
 #
-# `land <id> --all` runs the narrow check once per lease, about 30 minutes a run under load, so a queue of 30 leases took hours. A batch picks every lease in order, runs the generators once and ONE narrow run over the union of the paths the narrow-checked leases landed; a red union is bisected to the lease whose paths are red, and only that lease's ticks, after-picks and gc are withheld.
+# `land <id> --all` runs the narrow check once per lease, about 30 minutes a run under load, so a queue of 30 leases took hours. A batch picks every lease in order, runs the generators once and judges all of them in one cycle (the batch cycle below); only a lease a new red or a red accept command names has its ticks, after-picks and gc withheld.
 
 
 class BatchLease(NamedTuple):
@@ -1641,34 +1650,6 @@ class BatchLease(NamedTuple):
     steps: AllSteps
     agent: str = ""
     lease_dirty: tuple = ()
-
-
-def bisect_red(ids, probe):
-    """`(red, unattributed, probes run)` for a set `ids` whose check ran red as a whole. `probe(subset)` is True when the subset is green.
-
-    Halves until each red part is one lease. A red part whose halves are both green is unattributed (a flake, or leases red only together), and every lease in it is withheld: a lease is green only when a probe that held it was green or it was cleared by the halving. A one-lease set is named red with no probe, since its own run already said so."""
-    order = {lease: n for n, lease in enumerate(ids)}
-    red: list = []
-    unattributed: list = []
-    count = 0
-
-    def walk(group):
-        nonlocal count
-        if len(group) == 1:
-            red.append(group[0])
-            return
-        mid = len(group) // 2
-        found = False
-        for half in (group[:mid], group[mid:]):
-            count += 1
-            if not probe(half):
-                found = True
-                walk(half)
-        if not found:
-            unattributed.extend(group)
-
-    walk(list(ids))
-    return sorted(red, key=order.get), sorted(unattributed, key=order.get), count
 
 
 # A `leases --json` row's `problems` are gc's KEEP reasons; this one (worktree_lease `_repo_facts`) is the state of every finished lease, the reason to land it. Every other problem leaves the lease out.
@@ -1708,7 +1689,7 @@ def land_batch(
     *,
     emit=print,
     gen_cmd=GEN_DOCS,
-    narrow=NARROW,
+    gates=None,
     shard_check=None,
     after=None,
     table=None,
@@ -1716,7 +1697,7 @@ def land_batch(
     records_dir=None,
     bench_unapplied=(),
 ) -> int:
-    """`./run.sh worktree land --batch <id>... --all --me <me>`: every lease's picks in order, one generate, one check, then per green lease its ticks, after-picks, review-commit and gc. Returns 0 only when every lease landed green and every step passed.
+    """`./run.sh worktree land --batch <id>... --all --me <me>` and `--batch-all`: the preflight, the cached base, every lease's picks in order, one generate, one cycle (each lease's accept commands and ONE run of the touched gates), then per green lease its ticks, review-commit and gc around one after-picks, the red delta and the green marker. Returns 0 only when every lease landed green and every step passed. `gates` (a `GateCommands`) defaults to `GATES`.
 
     Refused before anything runs: no lease, a lease named twice, leases landing into different checkouts, any dirty lease, and what `land_all` refuses (a pick, merge or rebase in progress, a staged change, another live land holding the lock). A lease whose picks stop is deferred, not the batch: its pick is aborted, its own commits are taken back with `reset --keep`, a `deferred:` line names it with its paths and the refresh that settles it in its own tree, and the later leases are picked; the leases that landed are generated, checked and ticked, and the batch returns 1 with the deferred count in its summary. Only a rollback that is refused (a commit of another session sits among the lease's, a staged change is left) or fails stops the batch there: the earlier leases stay landed and are named as unchecked and unticked. No check runs over a tree with a pick in progress."""
     run = Runner(emit)
@@ -1764,7 +1745,7 @@ def land_batch(
             run,
             lock=lock,
             gen_cmd=gen_cmd,
-            narrow=narrow,
+            gates=gates,
             shard_check=shard_check,
             after=after,
             table=table,
@@ -1929,136 +1910,731 @@ def _deferred_line(lease_id, paths):
     )
 
 
-def _batch_check(landed, run, narrow, common, lock, base=None):
-    """`{lease id: reason}` of the red leases. Every command runs with the land lock released (`unlocked_check`). Each lease's own Accept and Land-Check commands run once per distinct command (the tree is the same for all); the leases with none share ONE narrow run over the union of their landed paths and `common` (the regenerated outputs), bisected when red. A red union first probes `common` alone, and a red `common` withholds every pooled lease without bisecting."""
-    red: dict = {}
-    seen: dict = {}
+# ---------------------------------------------------------------- the batch cycle (big-batch landing, operator rulings 2026-12-04)
+#
+# One cycle judges a whole batch: each lease's accept commands, once per distinct command and each in its package directory, then ONE run of the touched gates T over the landed tree, read against the cached base of the green marker so only a NEW red counts. Nothing is bisected: a new red belongs to the leases whose paths select that gate (`land_delta.settle`). A run that was killed reads UNJUDGED and its unfinished gates run once more. No gate runs under the land lock.
 
-    def bash(name, command):
-        if command not in seen:
-            done = unlocked_check(lock, run, command)
-            seen[command] = (done.returncode, (done.stderr or done.stdout).strip()[-TAIL:])
-        rc, tail = seen[command]
-        run.step("check %s %s" % (name, command), rc, tail if rc else "")
-        return rc
 
-    pooled = []
-    for entry in landed:
-        name = entry.item.plan.lease_id
-        if not any(entry.messages):
-            run.emit("note: lease %s landed no commit, so its check runs nothing" % name)
+class GateCommands(NamedTuple):
+    """The two runner commands of a batch. `select` prints the touched set of the `--paths` appended to it as one JSON document (`ids`) and runs nothing; `only` runs the gates named after `--only`, with `--json` and an incremental `--report-file`."""
+
+    select: str = "npx tsx scripts/ci-runner/run.ts --narrow --touched --print --json"
+    only: str = "npm run ci --"
+
+
+# Read at call time, so a test of a caller (`worktree_lease`) plants its own.
+GATES = GateCommands()
+GREEN_MARKER = "rediacc-land-green.json"
+BRIEFS_DIR = "rediacc-land-briefs"
+REPORT_FILE = "rediacc-land-report.%d.jsonl"
+# scripts/ci-runner/report.ts REPORT_VERSION: a `run` row of another version is not read.
+REPORT_VERSION = 1
+SELECT_TIMEOUT = 300.0
+# Paths per select call, so one `bash -c` argument stays far below the kernel's 128 KiB limit.
+SELECT_CHUNK = 200
+SHARD_OUTPUTS = (".ci/config/shards/*.json",)
+GITLINK_MODE = "160000"
+# A repair lease names the open area it closes, so the red limit lets it (and the leases waiting on that area) land: `Land-Repair: pkg:private/account`, or `Land-Repair: all`.
+LAND_REPAIR_RE = re.compile(r"^Land-Repair:\s*(\S+)\s*$", re.MULTILINE)
+REPAIR_ALL = "all"
+WORKTREES_REL = pathlib.PurePath(".claude", "worktrees")
+
+
+class SelectError(RuntimeError):
+    """The touched set of a path list could not be read, so nothing can be judged against it."""
+
+
+class GateRun(NamedTuple):
+    """One `--only` run read back. `verdicts` is `{gate: status}` of the gates that settled, None when neither the report file nor the `--json` report could be read; `finished` is False for a killed or timed-out run and for a report without its `end` row. A timed-out run is never run again: its limit would only be paid twice."""
+
+    verdicts: dict | None
+    findings: dict
+    rc: int
+    finished: bool
+    why: str = ""
+    timed_out: bool = False
+
+
+def marker_path(live) -> pathlib.Path:
+    """`<git-common-dir>/rediacc-land-green.json` of the checkout `live`: the green marker a batch reads its cached base from and `proof_cycle --at green` pins to."""
+    return land_lock_path(live).with_name(GREEN_MARKER)
+
+
+def read_report(text):
+    """`(verdicts, findings, ended)` of a `--report-file` (JSON lines: a `run` row, one `gate` row per settled gate, an `end` row). `verdicts` is None without a `run` row of this version; a row cut mid-write is skipped. Nothing here turns a missing row into a verdict."""
+    verdicts, findings, ended, opened = {}, {}, False, False
+    for line in (text or "").splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
             continue
-        picked = [
-            *(s for _k, _d, shas in entry.item.plan.subs for s in shas),
-            *entry.item.plan.console,
-        ]
-        if not entry.paths and picked and all(sha in entry.ctx.skipped for sha in picked):
-            run.emit(
-                "note: lease %s: every pick was empty and skipped (HEAD already held each change), so its check runs nothing"
-                % name
+        if not isinstance(row, dict):
+            continue
+        if row.get("t") == "run":
+            if row.get("v") != REPORT_VERSION:
+                return None, {}, False
+            opened = True
+        elif (
+            row.get("t") == "gate"
+            and isinstance(row.get("id"), str)
+            and isinstance(row.get("status"), str)
+        ):
+            verdicts[row["id"]] = row["status"]
+            keys = row.get("findings")
+            if isinstance(keys, list):
+                findings[row["id"]] = tuple(k for k in keys if isinstance(k, str))
+        elif row.get("t") == "end" and isinstance(row.get("exitCode"), int):
+            ended = True
+    return (verdicts if opened else None), findings, ended
+
+
+def _select_ids(text):
+    """The `ids` of the last stdout line that is a JSON document naming them, or None."""
+    for line in reversed((text or "").splitlines()):
+        if not line.startswith("{"):
+            continue
+        try:
+            doc = json.loads(line)
+        except ValueError:
+            continue
+        ids = doc.get("ids") if isinstance(doc, dict) else None
+        if isinstance(ids, list) and all(isinstance(i, str) for i in ids):
+            return ids
+    return None
+
+
+class Gates:
+    """The runner as a batch uses it: `selects` (cached per path list, so the delta module may ask per lease and per file) and `run_only`. `base_runs` and `cycle_runs` count the gate runs of each kind."""
+
+    def __init__(self, live, commands, emit):
+        self.live, self.commands, self.emit = live, commands, emit
+        self.cache: dict = {}
+        self.base_runs = 0
+        self.cycle_runs = 0
+        self.report = land_lock_path(live).with_name(REPORT_FILE % os.getpid())
+
+    def selects(self, paths):
+        """The gate ids the runner's touched set names for `paths`, in the runner's order."""
+        key = tuple(sorted({p for p in paths if p}))
+        if key not in self.cache:
+            found: dict = {}
+            for start in range(0, len(key), SELECT_CHUNK):
+                found.update(dict.fromkeys(self._select(key[start : start + SELECT_CHUNK])))
+            self.cache[key] = tuple(found)
+        return self.cache[key]
+
+    def _select(self, chunk):
+        command = "%s --paths %s" % (self.commands.select, " ".join(shlex.quote(p) for p in chunk))
+        done = _bash(self.live, command, timeout=SELECT_TIMEOUT)
+        ids = _select_ids(done.stdout) if done.returncode == 0 else None
+        if ids is None:
+            tail = (done.stderr or done.stdout).strip()[-TAIL:]
+            raise SelectError(
+                "`%s --paths <%d path(s)>` exited %d and named no touched set: %s"
+                % (self.commands.select, len(chunk), done.returncode, tail)
             )
-            continue
-        # As `_check`: the lease's own commands, else the narrow run; the journal check after either when a migration landed.
-        commands = check_commands(entry.messages, entry.item.steps.box_text, run.emit)
-        if not commands:
-            pooled.append(entry)
-        if entry.ctx.migrations:
-            commands = [*commands, JOURNAL_CHECK]
-        for command in commands:
-            if bash(name, command):
-                red[name] = "check `%s` is red" % command
-                break
-    pooled = [e for e in pooled if e.item.plan.lease_id not in red]
-    empty = [e for e in pooled if not e.paths]
-    for entry in empty:
-        red[entry.item.plan.lease_id] = (
-            "it landed commits that change no path, so no narrow run can judge it"
-        )
-    pooled = [e for e in pooled if e.paths]
-    if not pooled:
-        return red, 0
-    paths_of = {e.item.plan.lease_id: e.paths for e in pooled}
-    runs = 0
-    timed_out = False
+        return ids
 
-    def probe(group):
-        nonlocal runs, timed_out
-        runs += 1
-        paths = sorted({*common, *(p for lease in group for p in paths_of[lease])})
-        if base is None:
-            command = "%s --paths %s" % (narrow, " ".join(shlex.quote(p) for p in paths))
+    def run_only(self, ids) -> GateRun:
+        """One run of `ids`, read from its report file (the `--json` report on stdout when the file is not there)."""
+        self.report.unlink(missing_ok=True)
+        command = "%s --only %s --json --report-file %s" % (
+            self.commands.only,
+            ",".join(ids),
+            shlex.quote(str(self.report)),
+        )
+        done = _bash(self.live, command)
+        rc, was_killed = land_preflight.killed_rc(done.returncode)
+        try:
+            verdicts, findings, ended = read_report(self.report.read_text(encoding="utf-8"))
+        except OSError:
+            verdicts, findings, ended = None, {}, False
+        if verdicts is None:
+            verdicts, findings = gate_verdicts(done.stdout), {}
+            ended = verdicts is not None
+        self.report.unlink(missing_ok=True)
+        if _timed_out(done):
+            why = "timed out and was stopped"
+        elif was_killed:
+            why = "was killed (rc %d)" % rc
+        elif verdicts is None:
+            why = "left no report that can be read (rc %d)" % rc
+        elif not ended:
+            why = "left a report without its end row (rc %d)" % rc
         else:
-            command = json_command(narrow, paths)
-        done = unlocked_check(lock, run, command, base)
-        tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
-        run.step(
-            "check narrow %s (%d path(s))" % (",".join(group) or "regenerated-outputs", len(paths)),
-            done.returncode,
-            tail,
-        )
-        timed_out = _timed_out(done)
-        return done.returncode == 0
-
-    group = list(paths_of)
-    green = probe(group)
-    if not green and timed_out:
-        # No verdict about any lease: halving would pay the timeout again per half and still name none.
-        for lease in group:
-            red[lease] = "the narrow run over the set timed out with no verdict"
-    elif not green:
-        # Every probe carries `common`, so a red `common` alone would bisect down to single leases and name each one red for a fault none of them caused.
-        if common and not probe([]):
-            reason = (
-                "the narrow run over the regenerated outputs alone timed out with no verdict"
-                if timed_out
-                else "the narrow run over the regenerated outputs alone is red, so no lease can be judged and none is ticked"
-            )
-            for lease in group:
-                red[lease] = reason
-            return red, runs
-        named, unattributed, _count = bisect_red(group, probe)
-        for lease in named:
-            red[lease] = "the narrow run over its own paths is red"
-        for lease in unattributed:
-            red[lease] = (
-                "the narrow run is red over the set and green over each half, so no one lease is named and none is ticked"
-            )
-    return red, runs
+            why = ""
+        return GateRun(verdicts, findings, rc, not why, why, _timed_out(done))
 
 
-def _planned_paths(plan):
-    """The paths a lease's picks will change, read before they land: each console commit's files and each bumped submodule's gitlink."""
-    found = {key for key, _d, shas in plan.subs if shas}
+def _unjudge(cycle, gates):
+    """`cycle` with `gates` moved out of every verdict and into `unjudged`."""
+    moved = set(gates)
+    if not moved:
+        return cycle
+
+    def keep(ids):
+        return tuple(g for g in ids if g not in moved)
+
+    named = set(cycle.new_red + cycle.known_red + cycle.open_red + cycle.green + cycle.unjudged)
+    return land_delta.Cycle(
+        keep(cycle.new_red),
+        keep(cycle.known_red),
+        keep(cycle.open_red),
+        keep(cycle.green),
+        tuple(sorted(set(cycle.unjudged) | (moved & named))),
+        cycle.was_killed,
+    )
+
+
+def _is_gitlink(live, rev, path) -> bool:
+    return git(live, "ls-tree", rev, "--", path).stdout.startswith(GITLINK_MODE)
+
+
+def _diff_paths(live, old, new="HEAD"):
+    """The paths changed between two console commits, repository-relative. A moved gitlink is followed into its submodule, so the files changed there are named under `private/<name>/` beside the gitlink itself; a submodule git cannot diff keeps the gitlink alone."""
+    found = []
+    for name in git(live, "diff", "--name-only", old, new).stdout.splitlines():
+        found.append(name)
+        if not _is_gitlink(live, new, name):
+            continue
+        before = git(live, "rev-parse", "-q", "--verify", "%s:%s" % (old, name)).stdout.strip()
+        after = git(live, "rev-parse", "-q", "--verify", "%s:%s" % (new, name)).stdout.strip()
+        if not before or not after:
+            continue
+        inner = git(pathlib.Path(live) / name, "diff", "--name-only", before, after)
+        found += ["%s/%s" % (name, p) for p in inner.stdout.splitlines()]
+    return found
+
+
+def _lease_paths(plan):
+    """The paths a lease's picks change, read before they land: each console commit's files, each submodule commit's files under the submodule's path, and the gitlink of every submodule it bumps."""
+    found = set()
     for sha in plan.console:
         out = git(plan.live, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).stdout
-        found.update(out.split())
+        found.update(out.splitlines())
+    for key, sub, shas in plan.subs:
+        if not shas:
+            continue
+        prefix = key.rstrip("/")
+        found.add(prefix)
+        for sha in shas:
+            out = git(sub, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).stdout
+            found.update("%s/%s" % (prefix, p) for p in out.splitlines())
     return sorted(found)
+
+
+def _lease_shas(plan):
+    return [*(s for _k, _d, shas in plan.subs for s in shas), *plan.console]
+
+
+def _git_file(cwd, name) -> pathlib.Path:
+    path = pathlib.Path(git(cwd, "rev-parse", "--git-path", name).stdout.strip() or name)
+    return path if path.is_absolute() else pathlib.Path(cwd) / path
+
+
+def _index_holders(cwd):
+    """The live git processes working in `cwd`, without those inside a lease tree under it: a lease has its own index."""
+    leases = str((pathlib.Path(cwd) / WORKTREES_REL).resolve())
+    found = []
+    for pid in land_preflight.live_git_pids(cwd):
+        try:
+            where = os.readlink("/proc/%d/cwd" % pid)
+        except OSError:
+            where = ""
+        if not (where == leases or where.startswith(leases + os.sep)):
+            found.append(pid)
+    return found
+
+
+def _preflight_locks(dirs, emit) -> bool:
+    """The index lock of each checkout, before any run. A stale one (0 bytes or old, no live git in the checkout) is removed once with a note; one still held after the `LOCK_WAITS` (a peer's git usually lets go within a second), or a fresh one nobody is seen holding, stops the batch with one line. True when the batch may go on."""
+    clear = True
+    for cwd in dirs:
+        path = _git_file(cwd, "index.lock")
+        for wait in (*LOCK_WAITS, None):
+            verdict = land_preflight.lock_verdict(path, lambda cwd=cwd: _index_holders(cwd))
+            if verdict.kind in ("none", "stale") or wait is None:
+                break
+            SLEEP(wait)
+        note = land_preflight.clear_stale_lock(path, verdict)
+        if note:
+            emit(note)
+            clear = clear and not path.exists()
+        elif verdict.kind != "none":
+            emit(verdict.line)
+            clear = False
+    return clear
+
+
+def _checkout_status(live, subs):
+    """The uncommitted paths of the console checkout and of each submodule checkout in `subs` (`{key: dir}`), repository-relative. A submodule's own row in the console status is left out: its paths are named one by one."""
+    keys = {key.rstrip("/") for key in subs}
+    found = [p for p in _status_paths(live) if p.rstrip("/") not in keys]
+    for key, sub in subs.items():
+        found += ["%s/%s" % (key.rstrip("/"), p) for p in _status_paths(sub)]
+    return found
+
+
+def _generator_artifacts(live, paths):
+    """The registry artifacts `_generate` would run for a change of `paths`."""
+    chosen = []
+    for artifact in _registry(live).get("artifacts", []):
+        inputs, skip = artifact.get("inputs", []), artifact.get("inputs_exclude", [])
+        if not artifact.get("generator") or artifact.get("hand_reviewed"):
+            continue
+        if str(artifact["generator"]).startswith(HAND_EDITED):
+            continue
+        if any(_matches(inputs, p) and not _matches(skip, p) for p in paths):
+            chosen.append(artifact)
+    return chosen
+
+
+def _predicted_outputs(live, paths, every=()):
+    """The tracked files the batch's generate and shard placement may rewrite, so their gates are in the base reading: the outputs of every artifact `paths` (console paths, as the generate step reads them) feeds, and the shard manifests when a test file lands (`every` adds the paths inside the submodules)."""
+    globs = [g for a in _generator_artifacts(live, paths) for g in a.get("outputs", [])]
+    if any(TEST_PATH_RE.search(p) for p in (*paths, *every)):
+        globs += SHARD_OUTPUTS
+    if not globs:
+        return []
+    tracked = git(live, "ls-files").stdout.splitlines()
+    return [p for p in tracked if _matches(globs, p)]
+
+
+def _console_paths(plan):
+    """The paths a lease's picks change as the console's own diff will name them: each console commit's files and the gitlink of every submodule it bumps. This is what the generate step matches against the registry's inputs."""
+    found = {key.rstrip("/") for key, _d, shas in plan.subs if shas}
+    for sha in plan.console:
+        out = git(plan.live, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).stdout
+        found.update(out.splitlines())
+    return sorted(found)
+
+
+def _dirty_inputs(live, status, paths):
+    """The uncommitted paths of `status` that are inputs of an artifact a change of `paths` regenerates: what would stop the generate step after the picks."""
+    return tuple(
+        dict.fromkeys(
+            p
+            for a in _generator_artifacts(live, paths)
+            for p in status
+            if _matches(a.get("inputs", []), p) and not _matches(a.get("inputs_exclude", []), p)
+        )
+    )
+
+
+def _preflight(leases, paths_of, run):
+    """`(leases that may land, deferred ids, stopped)`. One `stop:` line per cause before any run. An index lock stops the batch. A dirty overlap between the checkout and a lease's planned paths, and an uncommitted input of a generator the lease's picks would run, defer that lease alone, so the generate step of the rest finds nothing uncommitted."""
+    emit = run.emit
+    live = leases[0].plan.live
+    subs = {key: sub for item in leases for key, sub, shas in item.plan.subs if shas}
+    if not _preflight_locks([live, *subs.values()], emit):
+        return [], [], True
+    status = _checkout_status(live, subs)
+    for key, sub in subs.items():
+        if _status_paths(sub):
+            emit(
+                "note: submodule checkout %s holds uncommitted paths; only an overlap with a planned path stops a lease"
+                % key
+            )
+    kept, deferred = [], []
+    for item in leases:
+        name = item.plan.lease_id
+        found = land_preflight.preflight_lines(
+            status,
+            paths_of[name],
+            generator_inputs=_dirty_inputs(live, status, _console_paths(item.plan)),
+        )
+        if not found:
+            kept.append(item)
+            continue
+        deferred.append(name)
+        for line in found:
+            emit("%s (lease %s)" % (line, name))
+        emit(
+            "deferred: lease %s: the checkout holds uncommitted work its landing would meet; nothing of it was picked"
+            % name
+        )
+    return kept, deferred, False
+
+
+def _slug(area) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", area).strip("-") or "area"
+
+
+def _brief_items(live, open_delta):
+    """`{area: "repair brief <file>"}` for each open area whose brief file is there."""
+    folder = land_lock_path(live).with_name(BRIEFS_DIR)
+    found = {}
+    for area in set(open_delta.values()):
+        path = folder / ("%s.md" % _slug(area))
+        if path.is_file():
+            found[area] = "repair brief %s" % path
+    return found
+
+
+def _write_briefs(live, areas, open_delta, emit):
+    """Print one repair brief per new area and write each to `<git-common-dir>/rediacc-land-briefs/<area>.md`; the file of an area no longer open is removed."""
+    folder = land_lock_path(live).with_name(BRIEFS_DIR)
+    still = {"%s.md" % _slug(area) for area in set(open_delta.values())}
+    if folder.is_dir():
+        for path in folder.glob("*.md"):
+            if path.name not in still:
+                path.unlink(missing_ok=True)
+    if not areas:
+        return
+    emit(
+        "red-delta: %d new red gate(s) in %d area(s); one repair brief each, written under %s"
+        % (sum(len(a.gates) for a in areas), len(areas), folder)
+    )
+    for area in areas:
+        text = "%s\nrepair lease trailer: Land-Repair: %s" % (land_delta.brief(area), area.name)
+        for line in text.splitlines():
+            emit(line)
+        path = folder / ("%s.md" % _slug(area.name))
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            path.write_text(text + "\n", encoding="utf-8")
+            emit("brief file: %s" % path)
+        except OSError as exc:
+            emit(
+                "note: the brief of area %s could not be written to %s (%s)"
+                % (area.name, path, exc)
+            )
+
+
+def _write_marker(live, marker, emit) -> bool:
+    path = marker_path(live)
+    scratch = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+    try:
+        scratch.write_text(land_delta.render_marker(marker), encoding="utf-8")
+        os.replace(scratch, path)
+    except OSError as exc:
+        scratch.unlink(missing_ok=True)
+        emit("note: the green marker %s could not be written (%s)" % (path, exc))
+        return False
+    return True
+
+
+def _commit_moved(live, run, moved, subject, body, messages) -> bool:
+    """One commit of `moved` by path, as `_generate` commits its outputs. True on success."""
+    text = [subject, "", body, "", *_trailers(messages), "Release-Note: none -- landing records"]
+    fd, msg = tempfile.mkstemp(prefix="land-batch-", suffix=".msg")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(text) + "\n")
+        rc = retry_lock(live, "add", "--", *moved).returncode
+        done = retry_lock(live, "commit", "-F", msg, "--", *moved) if not rc else None
+    finally:
+        os.unlink(msg)
+    rc = rc or done.returncode
+    detail = (done.stderr or done.stdout).strip()[-TAIL:] if done and rc else ""
+    return not run.step("commit shard manifest", rc, detail)
+
+
+def _place_and_commit(live, run, shard, ids, messages) -> bool:
+    """Place the batch's new tests on their shards before the gates run, and commit the manifests the placement moved, so the coverage gate judges the tree the batch leaves. True unless the commit failed."""
+    dirty = set(_status_paths(live))
+    place_shards(live, Runner(run.emit), shard)
+    moved = [p for p in _status_paths(live) if p not in dirty and _matches(SHARD_OUTPUTS, p)]
+    if not moved:
+        return True
+    names = " ".join(ids)
+    return _commit_moved(
+        live,
+        run,
+        moved,
+        "chore(land): place new tests on their shards after lease batch %s" % names,
+        "The picks of lease batch %s added test files no shard named; landing placed them and commits the moved manifests."
+        % names,
+        messages,
+    )
+
+
+def _accept_dir(live, command, changed, emit):
+    """The directory one accept command runs in (`land_preflight.resolve_cwd`), with its `cwd:` line. A command that changes directory itself runs from the checkout root, where its own `cd` resolves."""
+    found = land_preflight.resolve_cwd(command, live, changed)
+    emit(found.line)
+    if found.note:
+        emit(found.note)
+    if re.match(r"\s*cd\s+\S+\s*&&", command):
+        return pathlib.Path(live)
+    return found.cwd
+
+
+def _batch_accepts(landed, run, judged):
+    """`(red, unjudged)`, each `{lease id: detail}`, from the accept commands of the leases in `judged`: every distinct command once per directory, with the land lock released. A killed command runs once more and then reads unjudged, never red."""
+    red: dict = {}
+    blind: dict = {}
+    seen: dict = {}
+    for entry in landed:
+        name = entry.item.plan.lease_id
+        if name not in judged:
+            continue
+        commands = check_commands(entry.messages, entry.item.steps.box_text, run.emit)
+        if entry.ctx.migrations:
+            commands = [*commands, JOURNAL_CHECK]
+        if not commands and not judged[name]:
+            red[name] = (
+                "it landed commits that change no path and names no accept command, so nothing can judge it"
+            )
+            continue
+        for command in commands:
+            cwd = _accept_dir(entry.item.plan.live, command, judged[name], run.emit)
+            key = (str(cwd), command)
+            if key not in seen:
+                done = _bash(cwd, command)
+                rc, was_killed = land_preflight.killed_rc(done.returncode)
+                if was_killed and not _timed_out(done):
+                    run.emit("note: `%s` was killed (rc %d); it runs once more" % (command, rc))
+                    done = _bash(cwd, command)
+                    rc, was_killed = land_preflight.killed_rc(done.returncode)
+                tail = (done.stderr or done.stdout).strip()[-TAIL:] if rc else ""
+                seen[key] = (rc, was_killed or _timed_out(done), tail)
+            rc, no_verdict, tail = seen[key]
+            if no_verdict:
+                run.emit("step check %s %s rc=%d UNJUDGED %s" % (name, command, rc, tail))
+                blind[name] = "accept command `%s` was killed or timed out (rc %d)" % (command, rc)
+                break
+            if run.step("check %s %s" % (name, command), rc, tail):
+                red[name] = "check `%s` is red" % command
+                break
+    return red, blind
+
+
+def _gate_cycle(gates, touched, base, open_delta, emit):
+    """One run of `touched`, judged; a run that did not finish is followed by ONE run of the gates it left unjudged. Returns `(cycle, verdicts, findings)`."""
+    if not touched:
+        emit("note: the batch's paths select no gate, so no gate run is made")
+        return land_delta.judge((), base.known, open_delta, {}), {}, {}
+    first = gates.run_only(touched)
+    gates.cycle_runs += 1
+    verdicts, findings = dict(first.verdicts or {}), dict(first.findings)
+    cycle = land_delta.judge(touched, base.known, open_delta, first.verdicts, first.rc)
+    again = land_delta.rerun_ids(cycle)
+    if first.finished or not again:
+        return cycle, verdicts, findings
+    if first.timed_out:
+        emit(
+            "note: the gate run %s: UNJUDGED, not red; %d gate(s) have no verdict and a timeout is not run again"
+            % (first.why, len(again))
+        )
+        return cycle, verdicts, findings
+    emit(
+        "note: the gate run %s: UNJUDGED, not red; %d of %d gate(s) settled and the other %d run once more"
+        % (first.why, len(touched) - len(again), len(touched), len(again))
+    )
+    second = gates.run_only(again)
+    gates.cycle_runs += 1
+    verdicts.update(second.verdicts or {})
+    findings.update(second.findings)
+    cycle = land_delta.merge(
+        cycle, land_delta.judge(again, base.known, open_delta, second.verdicts, second.rc)
+    )
+    if not second.finished:
+        emit(
+            "note: the rerun %s too; %d gate(s) stay UNJUDGED and there is no third run"
+            % (second.why, len(cycle.unjudged))
+        )
+    return cycle, verdicts, findings
+
+
+def _batch_base(gates, lock, run, marker, touched, live):
+    """The base the cycle is judged against: the green marker's statuses still valid at HEAD, plus one run (with the land lock released) of the touched gates it holds none for. Returns `(base, blind, refusal)`; `blind` are the gates with no base reading for a reason that is no verdict (the base run was killed, or another land moved the checkout under it), whose red after the picks reads unjudged."""
+    emit = run.emit
+
+    def first_parent():
+        return git(
+            live, "rev-list", "--first-parent", "-n", str(land_delta.WALK_LIMIT + 1), "HEAD"
+        ).stdout.split()
+
+    base = land_delta.valid_base(
+        marker, first_parent, lambda sha: _diff_paths(live, sha), gates.selects
+    )
+    emit("base: %s" % base.why)
+    ids = land_delta.base_run_ids(touched, base)
+    if not ids:
+        emit("base: every touched gate has a cached status, so no base run is made")
+        return base, set(), ""
+    head = git(live, "rev-parse", "HEAD").stdout.strip()
+    lock.release()
+    first = gates.run_only(ids)
+    gates.base_runs += 1
+    verdicts, finished, why = dict(first.verdicts or {}), first.finished, first.why
+    rest = [g for g in ids if g not in verdicts]
+    if not finished and rest and not first.timed_out:
+        emit("base: the base run %s; the %d gate(s) it left run once more" % (first.why, len(rest)))
+        second = gates.run_only(rest)
+        gates.base_runs += 1
+        verdicts.update(second.verdicts or {})
+        finished, why = second.finished, second.why
+    refusal = lock.take(LAND_WAIT)
+    if refusal:
+        return base, set(), refusal
+    if git(live, "rev-parse", "HEAD").stdout.strip() != head:
+        emit(
+            "base: another land moved the checkout while the base ran, so its reading is dropped and a red of those %d gate(s) after the picks reads UNJUDGED"
+            % len(ids)
+        )
+        return base, set(ids), ""
+    base = land_delta.with_base_run(base, verdicts)
+    blind = set() if finished else {g for g in ids if g not in base.known}
+    emit(
+        "base: %d gate(s) run over the pre-pick tree, %d red: %s%s"
+        % (
+            len(ids),
+            len(_reds(verdicts)),
+            _names(_reds(verdicts)),
+            "; %s, %d gate(s) have no base reading" % (why, len(blind)) if blind else "",
+        )
+    )
+    return base, blind, ""
+
+
+def _batch_tail(landed, outcome, me, run, kw):
+    """Ticks, review-commit and gc for each lease in `outcome.landed`, with ONE after-picks for the batch between the ticks and the review commits. Returns `(ticked, failed)`."""
+    emit = run.emit
+    live = landed[0].item.plan.live
+    after = kw["after"] or after_picks
+    shard = kw["shard_check"] or SHARD_CHECK
+    ready, failed = [], []
+    for entry in landed:
+        name = entry.item.plan.lease_id
+        if name not in outcome.landed:
+            continue
+        lines, rc = entry.item.steps.ticks()
+        for line in lines:
+            emit(line)
+        (failed if run.step("ticks %s" % name, rc) else ready).append(entry)
+    if not ready:
+        return [], [e.item.plan.lease_id for e in failed]
+    agents = tuple(e.item.agent for e in ready if e.item.agent)
+    if run.step("after-picks", after(live, me, emit=emit, shard_check=shard, agent=agents)):
+        emit(
+            "stop: after-picks failed, so no lease of the batch is review-committed or collected; its line above names why"
+        )
+        return [], [e.item.plan.lease_id for e in [*failed, *ready]]
+    ticked = []
+    names = [e.item.plan.lease_id for e in failed]
+    for entry in ready:
+        name, steps = entry.item.plan.lease_id, entry.item.steps
+        rc, text = steps.review_commit()
+        for line in (text or "").splitlines():
+            emit(line)
+        ok = not run.step("review-commit %s" % name, rc)
+        if ok:
+            rc, gc_lines = steps.gc()
+            for line in gc_lines:
+                emit(line)
+            ok = not run.step("gc %s" % name, rc)
+        (ticked if ok else names).append(name)
+    return ticked, names
+
+
+def _finish_line(name, why, gates_left):
+    """The line of a lease no verdict was reached for: what is withheld, and the commands that finish it by hand."""
+    proof = (
+        "`%s` reads green" % (land_delta.ONLY_COMMAND % ",".join(gates_left))
+        if gates_left
+        else "its accept command reads green"
+    )
+    return (
+        "unjudged: lease %s: %s; its picks stay landed, its ticks, after-picks and gc are withheld and the lease is kept. "
+        "Once %s: `./run.sh worktree land %s --ticks --run`, then `./run.sh worktree gc --id %s --write`"
+        % (name, why, proof, name, name)
+    )
 
 
 def _land_batch_locked(leases, me, run, **kw):
     emit = run.emit
     live = leases[0].plan.live
     lock = kw["lock"]
-    pooled = [
-        item
+    gates = Gates(live, kw["gates"] or GATES, emit)
+    paths_of = {item.plan.lease_id: _lease_paths(item.plan) for item in leases}
+    # 1. Preflight, before any run.
+    leases, deferred, stopped = _preflight(leases, paths_of, run)
+    if stopped:
+        emit("refused: the preflight stopped the batch; nothing was picked")
+        return 1
+    # 2. The red limit, then the cached base.
+    marker = land_delta.parse_marker(_read(marker_path(live)) or "")
+    plans_of = {
+        item.plan.lease_id: tuple(p for p, _sig in _boxes_of(_lease_messages(item.plan)))
         for item in leases
-        if any(_lease_messages(item.plan))
-        and not check_commands(_lease_messages(item.plan), item.steps.box_text, _quiet)
-    ]
-    base = None
-    union = sorted({p for item in pooled for p in _planned_paths(item.plan)})
-    if union:
-        base, why = base_verdict(lock, run, json_command(kw["narrow"], union))
-        if why:
-            emit("refused: %s; nothing was picked" % why)
-            return 1
+    }
+
+    def delta_lease(item, paths=None):
+        name = item.plan.lease_id
+        return land_delta.Lease(
+            name,
+            tuple(paths_of[name] if paths is None else paths),
+            tuple(sha[:12] for sha in _lease_shas(item.plan)),
+            plans_of[name],
+        )
+
+    repaired = {
+        area
+        for item in leases
+        for area in LAND_REPAIR_RE.findall("\n".join(_lease_messages(item.plan)))
+    }
+    limiting = {
+        gate: area
+        for gate, area in marker.open_delta.items()
+        if area not in repaired and REPAIR_ALL not in repaired
+    }
+    for area in sorted(set(marker.open_delta.values()) - set(limiting.values())):
+        emit(
+            "note: the batch carries a `Land-Repair:` lease for the open area %s, so the leases waiting on it land with it"
+            % area
+        )
+    try:
+        held = (
+            land_delta.blocked(
+                [delta_lease(item) for item in leases],
+                limiting,
+                gates.selects,
+                _brief_items(live, limiting),
+            )
+            if limiting
+            else {}
+        )
+        for item in leases:
+            if item.plan.lease_id in held:
+                emit(held[item.plan.lease_id])
+        leases = [item for item in leases if item.plan.lease_id not in held]
+        union = sorted({p for item in leases for p in _console_paths(item.plan)})
+        every = sorted({p for item in leases for p in paths_of[item.plan.lease_id]})
+        touched = list(
+            dict.fromkeys(
+                [
+                    *(g for item in leases for g in gates.selects(paths_of[item.plan.lease_id])),
+                    *gates.selects(_predicted_outputs(live, union, every)),
+                ]
+            )
+        )
+        asked = set(touched)
+        base, blind, why = (
+            _batch_base(gates, lock, run, marker, touched, live)
+            if leases
+            else (land_delta.Base(), set(), "")
+        )
+    except SelectError as exc:
+        emit("refused: %s; nothing was picked" % exc)
+        return 1
+    if why:
+        emit("refused: %s; nothing was picked" % why)
+        return 1
+    waiting = [*deferred, *held]
+    # 3. Picks, one generate, the shard placement.
     before = git(live, "rev-parse", "HEAD").stdout.strip()
-    landed, deferred, stopped = _batch_picks(leases, me, run, kw)
+    landed, conflicted, stopped = _batch_picks(leases, me, run, kw) if leases else ([], [], False)
     if stopped:
         return 1
-    held = ", %d deferred%s" % (len(deferred), " (%s)" % " ".join(deferred) if deferred else "")
+    waiting += conflicted
+    held_text = ", %d deferred%s" % (
+        len(waiting),
+        " (%s)" % " ".join(waiting) if waiting else "",
+    )
     if not landed:
-        emit("batch: 0 lease(s) landed%s; nothing is generated, checked or ticked" % held)
+        emit("batch: 0 lease(s) landed%s; nothing is generated, checked or ticked" % held_text)
         return 1
     ids = [x.item.plan.lease_id for x in landed]
     messages = [m for x in landed for m in x.messages]
@@ -2070,60 +2646,156 @@ def _land_batch_locked(leases, me, run, **kw):
             "stop: the batch's generate failed; every lease is landed and none is checked or ticked"
         )
         return 1
-    common = git(live, "diff", "--name-only", "%s..HEAD" % mid).stdout.split()
-    red, narrow_runs = _batch_check(landed, run, kw["narrow"], common, lock, base)
+    if not _place_and_commit(live, run, kw["shard_check"] or SHARD_CHECK, ids, messages):
+        emit(
+            "stop: the placed shard manifests are left uncommitted; every lease is landed and none is checked or ticked"
+        )
+        return 1
+    # 4. One cycle, with the land lock released: the accept commands, then one run of the touched gates.
+    judged_head = git(live, "rev-parse", "HEAD").stdout.strip()
+    common = _diff_paths(live, mid, judged_head)
+    judged = {}
+    for entry in landed:
+        name = entry.item.plan.lease_id
+        picked = _lease_shas(entry.item.plan)
+        if not any(entry.messages):
+            emit("note: lease %s landed no commit, so its check runs nothing" % name)
+        elif picked and all(sha in entry.ctx.skipped for sha in picked):
+            emit(
+                "note: lease %s: every pick was empty and skipped (HEAD already held each change), so its check runs nothing"
+                % name
+            )
+        else:
+            judged[name] = paths_of[name] if entry.paths else []
+    delta = [delta_lease(x.item, judged.get(x.item.plan.lease_id, ())) for x in landed]
+    lock.release()
+    accept_red, accept_blind = _batch_accepts(landed, run, judged)
+    select_error = ""
+    try:
+        touched = list(
+            dict.fromkeys(
+                [
+                    *(g for lease in delta for g in gates.selects(lease.paths)),
+                    *gates.selects(common),
+                    # Every open gate is read again, so an area closes in the first batch after its repair, whatever that batch touches.
+                    *sorted(marker.open_delta),
+                ]
+            )
+        )
+        cycle, verdicts, findings = _gate_cycle(gates, touched, base, marker.open_delta, emit)
+    except SelectError as exc:
+        select_error = str(exc)
+        cycle, verdicts, findings = land_delta.Cycle(), {}, {}
     if _retake(lock, run, "the batch (%s) is landed and checked" % " ".join(ids)):
         return 1
+    if select_error:
+        emit(
+            "stop: %s; every lease is landed and none is judged, ticked or collected" % select_error
+        )
+        return 1
+    # A red with no base reading cannot be called new, and a gate another land's commits touched while the run went belongs to the next batch.
+    no_base = [g for g in cycle.new_red if g in blind or g not in asked]
+    if no_base:
+        emit(
+            "note: gate(s) %s are red and have no base reading, so they read UNJUDGED, not new"
+            % ", ".join(no_base)
+        )
+    cycle = _unjudge(cycle, no_base)
+    now = git(live, "rev-parse", "HEAD").stdout.strip()
+    if now != judged_head:
+        try:
+            foreign = [
+                g for g in gates.selects(_diff_paths(live, judged_head, now)) if g in touched
+            ]
+        except SelectError as exc:
+            emit("note: %s; every gate of the run reads UNJUDGED" % exc)
+            foreign = list(touched)
+        if foreign:
+            emit(
+                "note: HEAD moved from %s to %s while the gates ran; gate(s) %s are touched by that foreign diff, are not judged here and go to the next batch"
+                % (judged_head[:12], now[:12], ", ".join(foreign))
+            )
+        cycle = _unjudge(cycle, foreign)
+    run.emit(
+        "check: %d gate(s) run: %d green, %d red before the picks (%s), %d red and already open (%s), %d NEW red (%s), %d unjudged (%s)"
+        % (
+            len(touched),
+            len(cycle.green),
+            len(cycle.known_red),
+            _names(cycle.known_red),
+            len(cycle.open_red),
+            _names(cycle.open_red),
+            len(cycle.new_red),
+            _names(cycle.new_red),
+            len(cycle.unjudged),
+            _names(cycle.unjudged),
+        )
+    )
+    # 5. Who lands: no bisect, a new red belongs to the leases whose paths select its gate.
+    outcome = land_delta.settle(delta, cycle, gates.selects, accept_red)
+    unjudged = dict(outcome.unjudged)
+    for name, detail in accept_blind.items():
+        if name not in outcome.red:
+            unjudged.setdefault(name, "UNJUDGED: %s" % detail)
+    outcome = land_delta.Outcome(
+        tuple(n for n in outcome.landed if n not in unjudged), outcome.red, unjudged
+    )
     for name in ids:
-        if name in red:
+        if name in outcome.red:
             emit(
                 "red: lease %s: %s; its ticks, after-picks and gc are withheld and the lease is kept"
-                % (name, red[name])
+                % (name, outcome.red[name])
             )
-    run.step("check", 1 if red else 0, "%d red of %d" % (len(red), len(ids)) if red else "")
+        elif name in unjudged:
+            mine = set(gates.selects(judged.get(name, ())))
+            emit(_finish_line(name, unjudged[name], [g for g in cycle.unjudged if g in mine]))
+    withheld = len(outcome.red) + len(unjudged)
+    run.step(
+        "check",
+        1 if withheld else 0,
+        "%d withheld of %d" % (withheld, len(ids)) if withheld else "",
+    )
+    areas = land_delta.group_areas(cycle.new_red, delta, gates.selects, findings)
+    # 6. The tail of every lease that is green, with one after-picks for the batch.
     dirty_before = _dirty_digests(live)
-    after = kw["after"] or after_picks
-    shard = kw["shard_check"] or SHARD_CHECK
-    ticked, failed = [], []
-    for entry in landed:
-        name, steps = entry.item.plan.lease_id, entry.item.steps
-        if name in red:
-            continue
-        lines, rc = steps.ticks()
-        for line in lines:
-            emit(line)
-        ok = not run.step("ticks %s" % name, rc)
-        ok = ok and not run.step(
-            "after-picks %s" % name,
-            after(live, me, emit=emit, shard_check=shard, agent=entry.item.agent),
-        )
-        if ok:
-            rc, text = steps.review_commit()
-            for line in (text or "").splitlines():
-                emit(line)
-            ok = not run.step("review-commit %s" % name, rc)
-        if ok:
-            rc, gc_lines = steps.gc()
-            for line in gc_lines:
-                emit(line)
-            ok = not run.step("gc %s" % name, rc)
-        (ticked if ok else failed).append(name)
+    ticked, failed = _batch_tail(landed, outcome, me, run, kw)
     written = [p for p, digest in _dirty_digests(live).items() if dirty_before.get(p) != digest]
     still = set(_status_paths(live))
     for line in _tick_commit_lines([p for p in written if p in still]):
         emit(line)
+    # 7. The red delta and the green marker.
+    settled = {g: s for g, s in verdicts.items() if g not in cycle.unjudged}
+    after = land_delta.next_marker(
+        marker, base, judged_head, settled, areas, held=[*outcome.red, *unjudged, *held]
+    )
+    _write_briefs(live, areas, after.open_delta, emit)
+    if after != marker:
+        _write_marker(live, after, emit)
+    if after.sha == judged_head:
+        state = "green marker at %s" % judged_head[:12]
+    else:
+        state = "green marker held at %s (%d gate(s) open in %d area(s), %d lease(s) held)" % (
+            after.sha[:12] or "none",
+            len(after.open_delta),
+            len(set(after.open_delta.values())),
+            len(outcome.red) + len(unjudged) + len(held),
+        )
     emit(
-        "batch: %d lease(s) landed%s, %d ticked, %d red%s, %d failed after the check%s; %d narrow run(s) for %d lease(s)"
+        "batch: %d lease(s) landed%s, %d ticked, %d red%s, %d unjudged%s, %d failed after the check%s; %d base run(s) and %d gate run(s) for %d lease(s); %s"
         % (
             len(ids),
-            held,
+            held_text,
             len(ticked),
-            len(red),
-            " (%s)" % " ".join(n for n in ids if n in red) if red else "",
+            len(outcome.red),
+            " (%s)" % " ".join(n for n in ids if n in outcome.red) if outcome.red else "",
+            len(unjudged),
+            " (%s)" % " ".join(n for n in ids if n in unjudged) if unjudged else "",
             len(failed),
             " (%s)" % " ".join(failed) if failed else "",
-            narrow_runs,
+            gates.base_runs,
+            gates.cycle_runs,
             len(ids),
+            state,
         )
     )
-    return 1 if red or failed or run.rc else 0
+    return 1 if outcome.red or unjudged or failed or waiting or areas or run.rc else 0

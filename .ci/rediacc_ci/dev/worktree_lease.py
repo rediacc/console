@@ -973,19 +973,46 @@ Usage: ./run.sh worktree land <id> [--all --me <prefix> | --run [--me <prefix>] 
        ./run.sh worktree land --batch <id> <id>... --all --me <prefix>
        ./run.sh worktree land --batch-all --all --me <prefix>
 
---batch lands several leases as one --all run: every lease's picks in the
-order given (a lease whose pick conflicts is deferred: its pick is aborted
-and its own commits rolled back with `reset --keep`, the rest of the batch
-lands, and the run exits 1 with "N landed, M deferred" and the `refresh <id>
---resolve` that settles it; a pick that applies to nothing is skipped as
-superseded), generate once, each lease's
-own Accept and Land-Check commands, and ONE `npm run ci -- --narrow --paths
-<union>` over the paths of the leases with none, bisected when red to the
-lease whose paths are red. A red lease is named and kept, its ticks,
-after-picks and gc withheld; every other lease runs ticks, after-picks,
-review-commit and gc as --all does. --batch-all takes the leases of session
-<prefix> that are finished, clean, unheld and hold unlanded commits, oldest
-first, and names each one it leaves out.
+--batch lands several leases as one run, and --batch-all takes the leases of
+session <prefix> that are finished, clean, unheld and hold unlanded commits,
+oldest first, naming each one it leaves out. The run, in order:
+  preflight   before anything runs, one `stop:` line per cause: an index.lock
+              (a stale one, 0 bytes or old with no live git in the checkout,
+              is removed once with a note; a held one stops the batch), an
+              uncommitted generator input, and a dirty overlap between the
+              checkout and a lease's paths, which defers that lease alone
+  red limit   a lease whose paths touch an area still open in the green
+              marker is deferred with the area and its repair brief; a lease
+              carrying `Land-Repair: <area>` (or `all`) lands into that area
+              and takes the leases waiting on it along
+  base        <git-common-dir>/rediacc-land-green.json caches the gate
+              statuses of the last green commit; only the touched gates it
+              holds no valid status for run over the pre-pick tree
+  picks       every lease in order; a lease whose pick conflicts is deferred
+              (pick aborted, its own commits rolled back with `reset --keep`,
+              the `refresh <id> --resolve` that settles it named); a pick
+              that applies to nothing is skipped as superseded
+  generate    once for the batch, then new tests are placed on their shards
+              and the moved manifests are committed
+  cycle       each lease's Accept and Land-Check commands, once per distinct
+              command and each in its package directory (a `cwd:` line), then
+              ONE `npm run ci -- --only <touched gates> --json --report-file`
+              run. Only a gate red now and not red on the base is new, and
+              there is no bisect: a new red belongs to the leases whose paths
+              select that gate. A killed run (or one with no readable report)
+              is UNJUDGED, never red; the gates it left run once more. No
+              gate runs under the land lock, and a gate another land's
+              commits touched meanwhile goes to the next batch
+  tail        ticks, review-commit and gc for each green lease, around ONE
+              after-picks for the batch; a red or unjudged lease is named and
+              kept, its picks landed and its tail withheld
+  red delta   one repair brief per area (gates, finding keys, leases,
+              commits, files, the rerun command), printed and written under
+              <git-common-dir>/rediacc-land-briefs/
+  marker      the green marker moves to the judged commit only when no area
+              is open and no lease is red, unjudged or held by the red limit
+The run exits 0 only when every lease landed green; its last line counts the
+landed, deferred, ticked, red and unjudged leases and the gate runs made.
 
 --all --me <prefix> is the landing routine: the whole landing as one run in
 the main checkout, one `step <name> rc=<n>` line per step, stopping at the

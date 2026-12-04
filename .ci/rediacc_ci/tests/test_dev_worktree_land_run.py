@@ -1500,7 +1500,7 @@ def test_a_land_check_with_a_placeholder_is_named_and_skipped():
     assert any("placeholder" in line and "ls <id>" in line for line in lines), lines
 
 
-# ---- `land --batch` (finding #401d5201): one generate and one narrow run for many leases ----
+# ---- `land --batch` (finding #401d5201): one generate and one gate run for many leases ----
 
 NONE_BOX = "feat: x\n\nPR-TASK: 1\nPlan-Box: none -- fixture commit that serves no plan box\n"
 NARROW_FAKE = """\
@@ -1528,6 +1528,146 @@ def fake_narrow(tmp_path, red=()):
     return "%s %s" % (sys.executable, script), runs
 
 
+GATES_FAKE = r"""
+import json, os, pathlib, signal, subprocess, sys
+
+cfg = json.loads(pathlib.Path(__file__).with_suffix(".json").read_text())
+args = sys.argv[1:]
+
+
+def log(row):
+    with open(cfg["log"], "a") as handle:
+        handle.write(json.dumps(row) + "\n")
+
+
+def under(path, prefix):
+    return prefix == "*" or path == prefix or path.startswith(prefix.rstrip("/") + "/")
+
+
+def selected(paths):
+    ids = [g for g, prefixes, _c in cfg["rules"] if any(under(p, x) for p in paths for x in prefixes)]
+    return ids + (["g:" + p for p in paths] if cfg["per_path"] else [])
+
+
+def red(gate):
+    for name, _prefixes, cond in cfg["rules"]:
+        if name == gate:
+            if isinstance(cond, bool):
+                return cond
+            if isinstance(cond, list):
+                return os.path.exists(cond[0]) and cond[1] in open(cond[0]).read()
+            return os.path.exists(cond)
+    return gate[2:] in cfg["red"] and os.path.exists(gate[2:])
+
+
+if "--print" in args:
+    paths = args[args.index("--paths") + 1 :]
+    log({"mode": "select", "paths": paths})
+    if cfg["select_rc"]:
+        sys.exit(cfg["select_rc"])
+    print("ci-runner: --narrow --touched human line", file=sys.stderr)
+    print(json.dumps({"mode": "touched", "ids": selected(paths)}))
+    sys.exit(0)
+ids = args[args.index("--only") + 1].split(",")
+report = args[args.index("--report-file") + 1] if cfg["report"] else None
+log({"mode": "run", "ids": ids, "lock": os.path.exists(cfg["lock"]), "json": "--json" in args})
+
+
+def row(doc, mode="a"):
+    if report:
+        with open(report, mode) as handle:
+            handle.write(json.dumps(doc) + "\n")
+
+
+row({"t": "run", "v": 1, "planned": ids}, "w")
+kills = pathlib.Path(cfg["log"] + ".kills")
+killed = int(kills.read_text()) if kills.exists() else 0
+hooked = pathlib.Path(cfg["log"] + ".hook")
+gates = []
+for n, gate in enumerate(ids):
+    if cfg["kill_when"] and os.path.exists(cfg["kill_when"]) and killed < cfg["kills"] and n == 1:
+        kills.write_text(str(killed + 1))
+        os.kill(os.getpid(), signal.SIGKILL)
+    status = "fail" if red(gate) else "ok"
+    gates.append({"id": gate, "status": status})
+    keys = ["key:" + gate] if status == "fail" else None
+    row({"t": "gate", "id": gate, "gate": True, "status": status, "ms": 1, "findings": keys})
+if cfg["hook"] and os.path.exists(cfg["hook_when"]) and not hooked.exists():
+    hooked.write_text("x")
+    subprocess.run(cfg["hook"], shell=True, check=True)
+code = cfg["red_rc"] if any(g["status"] == "fail" for g in gates) else 0
+row({"t": "end", "exitCode": code, "wallMs": 1})
+print("> rediacc@0.0.0-dev ci")
+print(json.dumps({"exitCode": code, "gates": gates}, indent=2))
+sys.exit(code)
+"""
+
+
+def fake_gates(tmp_path, *, red=(), rules=(), per_path=True, name="gates", **options):
+    """A stand-in for the runner's two batch commands. The select form prints the touched set of its `--paths`: `g:<path>` per path (`per_path`), and each `(gate, [path prefixes or "*"], cond)` rule a path falls under. The run form (`--only <ids> --json --report-file <abs>`) settles the gates in order into the report file: `g:<path>` is red while `<path>` is in `red` and exists in the tree, a rule gate while its `cond` holds (True, a file that exists, or `[file, text]` for a file holding the text).
+
+    Options: `lock` (a path whose existence each run logs), `report` (False writes no report file), `kill_when` and `kills` (while that file exists, the first `kills` runs SIGKILL themselves after one settled gate), `hook` and `hook_when` (a shell command run once, at the end of the first run that sees the file), `select_rc`, `red_rc`. Returns `(GateCommands, runs)`: `runs()` is the sorted ids of each run, `runs.rows()` every logged call."""
+    log = tmp_path / ("%s.log" % name)
+    script = tmp_path / ("%s_fake.py" % name)
+    script.write_text(GATES_FAKE)
+    cfg = {
+        "log": str(log),
+        "red": list(red),
+        "rules": [list(rule) for rule in rules],
+        "per_path": per_path,
+        "lock": "",
+        "report": True,
+        "kill_when": "",
+        "kills": 0,
+        "hook": "",
+        "hook_when": "",
+        "select_rc": 0,
+        "red_rc": 1,
+    }
+    assert set(options) <= set(cfg), options
+    cfg.update(options)
+    script.with_suffix(".json").write_text(json.dumps(cfg))
+
+    def rows():
+        if not log.exists():
+            return []
+        return [json.loads(line) for line in log.read_text().splitlines()]
+
+    def runs():
+        return [sorted(row["ids"]) for row in rows() if row["mode"] == "run"]
+
+    runs.rows = rows
+    command = "%s %s" % (sys.executable, script)
+    return run.GateCommands("%s --narrow --touched --print --json" % command, command), runs
+
+
+def gate_ids(*paths):
+    return sorted("g:%s" % p for p in paths)
+
+
+def marker_of(repo):
+    return json.loads(run.marker_path(repo).read_text())
+
+
+def plant_marker(repo, *, sha=None, known=None, open_delta=None):
+    doc = {
+        "sha": sh(repo, "rev-parse", "HEAD") if sha is None else sha,
+        "known": known or {},
+        "open_delta": open_delta or {},
+    }
+    run.marker_path(repo).write_text(json.dumps(doc))
+    return doc
+
+
+NEUTRAL: dict = {}
+
+
+@pytest.fixture(autouse=True)
+def _neutral_gates(tmp_path_factory):
+    """The gates a batch test that names none runs against: every path selects its own green gate."""
+    NEUTRAL["gates"] = fake_gates(tmp_path_factory.mktemp("neutral-gates"))[0]
+
+
 def new_lease_commit(root, files, message):
     """`lease_commit` for files that may be new: each is added before the commit."""
     sh(root, "switch", "-q", "-c", "lease-%d" % len(sh(root, "branch").splitlines()), "live")
@@ -1553,17 +1693,18 @@ def land_batch(leases, **kw):
     lines: list[str] = []
     kw.setdefault("shard_check", NOOP_GATE)
     kw.setdefault("after", lambda _live, _me, **_kw: 0)
+    kw.setdefault("gates", NEUTRAL["gates"])
     rc = run.land_batch(leases, "d778", emit=lines.append, **kw)
     return rc, lines
 
 
-def test_batch_green_runs_one_narrow_over_the_union_and_ticks_every_lease(repo, tmp_path):
-    narrow, runs = fake_narrow(tmp_path)
+def test_batch_green_runs_one_gate_run_over_the_union_and_ticks_every_lease(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path)
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
-    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 0, lines
-    union = ["f1.txt", "f2.txt", "f3.txt"]
-    assert runs() == [union, union], "ONE narrow run over the union, after one over the base"
+    union = gate_ids("f1.txt", "f2.txt", "f3.txt")
+    assert runs() == [union, union], "with no marker yet: one base run, then ONE run of the union"
     for _item, calls, _sha in made:
         assert calls.ran == FULL, lines
     ticks = [line for line in lines if line.startswith("step ticks ")]
@@ -1572,37 +1713,39 @@ def test_batch_green_runs_one_narrow_over_the_union_and_ticks_every_lease(repo, 
     assert summary, lines
     assert "3 lease(s)" in summary[-1], summary
     assert "3 ticked" in summary[-1], summary
+    assert "1 base run(s) and 1 gate run(s) for 3 lease(s)" in summary[-1], summary
     assert not run.land_lock_path(repo).exists()
 
 
-def test_batch_a_red_narrow_lease_is_named_and_only_the_other_two_tick(repo, tmp_path):
-    """Planted control (1): lease two's paths are red; it is named, its ticks are withheld, and the other two tick."""
-    narrow, runs = fake_narrow(tmp_path, red=["f2.txt"])
+def test_batch_a_new_red_names_its_lease_without_a_bisect_and_the_other_two_tick(repo, tmp_path):
+    """Planted control (1): lease two's path turns its gate red; the lease is named by the gate its paths select, with no further run, and the other two tick."""
+    gates, runs = fake_gates(tmp_path, red=["f2.txt"])
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
-    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 1, lines
     assert made[0][1].ran == FULL, lines
     assert made[1][1].ran == [], "the red lease is neither ticked, reviewed nor collected"
     assert made[2][1].ran == FULL, lines
-    assert any(line.startswith("red: lease l2") for line in lines), lines
-    assert not any(line.startswith(("red: lease l1", "red: lease l3")) for line in lines), lines
-    assert runs()[:2] == [["f1.txt", "f2.txt", "f3.txt"]] * 2, "the base, then the union"
-    assert len(runs()) <= 6, runs()
+    reds = [line for line in lines if line.startswith("red: lease ")]
+    assert len(reds) == 1, lines
+    assert reds[0].startswith("red: lease l2: new red: g:f2.txt"), reds
+    union = gate_ids("f1.txt", "f2.txt", "f3.txt")
+    assert runs() == [union, union], "the base and ONE run: no probe, no bisect"
     assert (repo / "f2.txt").is_file(), "the red lease's picks stay landed"
 
 
 def test_batch_a_red_accept_command_is_named_and_the_others_tick(repo, tmp_path):
-    narrow, runs = fake_narrow(tmp_path)
+    gates, runs = fake_gates(tmp_path)
     one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
     two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, NONE_BOX + "Land-Check: exit 3\n")
     three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
-    rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0], three[0]], gates=gates)
     assert rc == 1, lines
     assert (one[1].ran, two[1].ran, three[1].ran) == (FULL, [], FULL), lines
     assert "step check l2 exit 3 rc=3" in lines, lines
-    assert any(line.startswith("red: lease l2") for line in lines), lines
-    assert runs() == [["f1.txt", "f3.txt"]] * 2, (
-        "a lease with its own Accept is in neither the base nor the narrow run"
+    assert any(line.startswith("red: lease l2: accept red") for line in lines), lines
+    assert runs() == [gate_ids("f1.txt", "f2.txt", "f3.txt")] * 2, (
+        "a lease with its own Accept is still judged by the one gate run over every lease's paths"
     )
 
 
@@ -1612,11 +1755,11 @@ def _picking_anything(root):
 
 def test_batch_defers_the_conflicting_lease_and_lands_the_rest(repo, tmp_path):
     """Lease two conflicts with lease one: its pick is aborted, it is named deferred with its paths and the refresh command, and leases one and three are landed, checked, ticked and collected."""
-    narrow, runs = fake_narrow(tmp_path)
+    gates, runs = fake_gates(tmp_path)
     one = batch_lease(repo, "l1", {"code.txt": "one\n"})
     two = batch_lease(repo, "l2", {"code.txt": "two\n"})
     three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
-    rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0], three[0]], gates=gates)
     assert rc == 1, lines
     assert not _picking_anything(repo), "no pick is left open in the main checkout"
     assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
@@ -1634,7 +1777,9 @@ def test_batch_defers_the_conflicting_lease_and_lands_the_rest(repo, tmp_path):
     assert len(deferred) == 1, lines
     assert deferred[0].startswith("deferred: lease l2: code.txt"), deferred
     assert "./run.sh worktree refresh l2 --resolve" in deferred[0], deferred
-    assert runs() == [["code.txt", "f3.txt"]] * 2, "the base run, then ONE check over what landed"
+    assert runs() == [gate_ids("code.txt", "f3.txt")] * 2, (
+        "the base run, then ONE run over what landed"
+    )
     summary = [line for line in lines if line.startswith("batch: ")]
     assert summary, lines
     assert "2 lease(s) landed, 1 deferred (l2)" in summary[-1], summary
@@ -1643,11 +1788,10 @@ def test_batch_defers_the_conflicting_lease_and_lands_the_rest(repo, tmp_path):
     assert not run.land_lock_path(repo).exists()
 
 
-def test_batch_control_no_conflict_names_no_deferred_lease(repo, tmp_path):
+def test_batch_control_no_conflict_names_no_deferred_lease(repo):
     """Control: a batch with no conflict prints no `deferred:` line, no rollback step and a zero deferred count."""
-    narrow, _runs = fake_narrow(tmp_path)
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
-    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    rc, lines = land_batch([m[0] for m in made])
     assert rc == 0, lines
     quiet = ("deferred:", "step rollback", "step abort-pick")
     assert not any(line.startswith(quiet) for line in lines), lines
@@ -1656,11 +1800,11 @@ def test_batch_control_no_conflict_names_no_deferred_lease(repo, tmp_path):
 
 def test_batch_every_lease_deferred_checks_and_ticks_nothing(repo, tmp_path):
     """The one lease of the batch conflicts with the live branch: nothing landed, so no generate, check or tick runs and the summary says so."""
-    narrow, runs = fake_narrow(tmp_path)
+    gates, runs = fake_gates(tmp_path)
     one = batch_lease(repo, "l1", {"code.txt": "one\n"})
     live_commit(repo, {"code.txt": "live\n"}, "feat: live")
     head = sh(repo, "rev-parse", "HEAD")
-    rc, lines = land_batch([one[0]], narrow=narrow)
+    rc, lines = land_batch([one[0]], gates=gates)
     assert rc == 1, lines
     assert sh(repo, "rev-parse", "HEAD") == head
     assert not _picking_anything(repo)
@@ -1686,12 +1830,11 @@ def two_commit_lease(repo, lease_id, first, second):
     return run.BatchLease(plan, calls.steps(), "agent-%s" % lease_id, ()), calls, shas
 
 
-def test_batch_a_deferred_lease_loses_the_picks_it_already_landed(repo, tmp_path):
+def test_batch_a_deferred_lease_loses_the_picks_it_already_landed(repo):
     """The deferred lease's first commit landed before its second conflicted: `reset --keep` takes it back, so no half of a lease stays on the live branch."""
-    narrow, _runs = fake_narrow(tmp_path)
     one = batch_lease(repo, "l1", {"code.txt": "one\n"})
     two = two_commit_lease(repo, "l2", {"g.txt": "g\n"}, {"code.txt": "two\n"})
-    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0]])
     assert rc == 1, lines
     assert not (repo / "g.txt").exists(), "the first pick of the deferred lease is rolled back"
     assert "cherry picked from commit %s" % two[2][0] not in sh(repo, "log", "--format=%B")
@@ -1701,11 +1844,8 @@ def test_batch_a_deferred_lease_loses_the_picks_it_already_landed(repo, tmp_path
     assert two[1].ran == [], lines
 
 
-def test_batch_reset_keep_is_refused_when_a_foreign_commit_sits_in_the_range(
-    repo, tmp_path, monkeypatch
-):
+def test_batch_reset_keep_is_refused_when_a_foreign_commit_sits_in_the_range(repo, monkeypatch):
     """A commit that is no pick of the lease lands between its picks (another session committing in the checkout): the pick is still aborted, the reset is refused by name, the foreign commit stays and the batch stops."""
-    narrow, _runs = fake_narrow(tmp_path)
     one = batch_lease(repo, "l1", {"code.txt": "one\n"})
     two = two_commit_lease(repo, "l2", {"g.txt": "g\n"}, {"code.txt": "two\n"})
     three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
@@ -1720,7 +1860,7 @@ def test_batch_reset_keep_is_refused_when_a_foreign_commit_sits_in_the_range(
         return done
 
     monkeypatch.setattr(run, "_land_console", land_console)
-    rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0], three[0]])
     assert rc == 1, lines
     assert not _picking_anything(repo), "the pick is aborted even when the reset is refused"
     assert sh(repo, "log", "-1", "--format=%s") == "feat: a peer's commit"
@@ -1740,12 +1880,11 @@ def test_batch_reset_keep_is_refused_when_a_foreign_commit_sits_in_the_range(
     assert not run.land_lock_path(repo).exists()
 
 
-def test_batch_a_rolled_back_lease_leaves_no_superseded_row(repo, tmp_path):
+def test_batch_a_rolled_back_lease_leaves_no_superseded_row(repo):
     """The first pick of l2 is empty (l1 landed the change) and is recorded as superseded by l1's commit; the second conflicts and the lease is rolled back, so the row would name a commit the branch no longer holds. No row of l2 stays."""
-    narrow, _runs = fake_narrow(tmp_path)
     one = batch_lease(repo, "l1", {"code.txt": "one\n", "g.txt": "other\n"})
     two = two_commit_lease(repo, "l2", {"code.txt": "one\n"}, {"g.txt": "g\n"})
-    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0]])
     assert rc == 1, lines
     assert any(line.startswith("deferred: lease l2") for line in lines), lines
     assert [r for r in ledger_rows(repo) if r["lease"] == "l2"] == [], ledger_rows(repo)
@@ -1764,14 +1903,13 @@ def after_pick(monkeypatch, sha, act):
     monkeypatch.setattr(run, "_land_console", land_console)
 
 
-def test_batch_a_reset_git_refuses_is_named_and_stops_the_batch(repo, tmp_path, monkeypatch):
+def test_batch_a_reset_git_refuses_is_named_and_stops_the_batch(repo, monkeypatch):
     """An uncommitted edit sits on a file the lease's first pick added: `reset --keep` refuses to overwrite it, the step carries git's reason, the edit survives and the batch stops with no pick open."""
-    narrow, _runs = fake_narrow(tmp_path)
     two = two_commit_lease(repo, "l2", {"g.txt": "g\n"}, {"code.txt": "two\n"})
     three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
     live_commit(repo, {"code.txt": "live\n"}, "feat: live")
     after_pick(monkeypatch, two[2][0], lambda: _write(repo, "g.txt", "a peer's edit\n"))
-    rc, lines = land_batch([two[0], three[0]], narrow=narrow)
+    rc, lines = land_batch([two[0], three[0]])
     assert rc == 1, lines
     assert not _picking_anything(repo)
     assert (repo / "g.txt").read_text() == "a peer's edit\n"
@@ -1783,9 +1921,8 @@ def test_batch_a_reset_git_refuses_is_named_and_stops_the_batch(repo, tmp_path, 
     assert any(line.startswith("stop: lease l2") for line in lines), lines
 
 
-def test_batch_a_staged_change_left_behind_refuses_the_rollback(repo, tmp_path, monkeypatch):
+def test_batch_a_staged_change_left_behind_refuses_the_rollback(repo, monkeypatch):
     """A change staged in the checkout between the lease's picks is not the lease's to drop: the rollback is refused by name and the staged file stays staged."""
-    narrow, _runs = fake_narrow(tmp_path)
     two = two_commit_lease(repo, "l2", {"g.txt": "g\n"}, {"code.txt": "two\n"})
     live_commit(repo, {"code.txt": "live\n"}, "feat: live")
 
@@ -1794,7 +1931,7 @@ def test_batch_a_staged_change_left_behind_refuses_the_rollback(repo, tmp_path, 
         sh(repo, "add", "--", "staged.txt")
 
     after_pick(monkeypatch, two[2][0], stage)
-    rc, lines = land_batch([two[0]], narrow=narrow)
+    rc, lines = land_batch([two[0]])
     assert rc == 1, lines
     assert not _picking_anything(repo)
     assert "A  staged.txt" in sh(repo, "status", "--porcelain")
@@ -1806,15 +1943,14 @@ def test_batch_a_staged_change_left_behind_refuses_the_rollback(repo, tmp_path, 
 
 
 def test_batch_a_lease_that_stops_with_no_conflicted_path_is_deferred_without_the_refresh_advice(
-    repo, tmp_path
+    repo,
 ):
     """A pick that fails with no conflict (its commit is not in the store) leaves nothing to roll back: the lease is deferred, its line names no path and offers no refresh, and the next lease lands."""
-    narrow, _runs = fake_narrow(tmp_path)
     gone = "1" * 40
     calls = Calls(repo)
     bad = run.BatchLease(run.LandPlan(repo, "l1", [], [gone], {gone: NONE_BOX}), calls.steps())
     two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
-    rc, lines = land_batch([bad, two[0]], narrow=narrow)
+    rc, lines = land_batch([bad, two[0]])
     assert rc == 1, lines
     deferred = [line for line in lines if line.startswith("deferred: ")]
     assert len(deferred) == 1, lines
@@ -1824,15 +1960,14 @@ def test_batch_a_lease_that_stops_with_no_conflicted_path_is_deferred_without_th
     assert (calls.ran, two[1].ran) == ([], FULL), lines
 
 
-def test_batch_a_failed_review_mark_after_the_picks_is_not_rolled_back(repo, tmp_path):
+def test_batch_a_failed_review_mark_after_the_picks_is_not_rolled_back(repo):
     """Every pick of the lease landed and its review mark failed: the commits are not a stopped pick, so nothing is reset, the batch stops and the line says the picks landed."""
-    narrow, _runs = fake_narrow(tmp_path)
     script = repo / ".claude" / "hooks" / "stop" / "worklist.py"
     script.parent.mkdir(parents=True)
     script.write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
     one = batch_lease(repo, "l1", {"f1.txt": "x\n"}, NONE_BOX + "Fixes-Review: abc12345.1\n")
     two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
-    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0]])
     assert rc == 1, lines
     assert (repo / "f1.txt").is_file(), "the landed picks stay"
     assert not any(line.startswith(("step rollback", "deferred:")) for line in lines), lines
@@ -2011,14 +2146,13 @@ def test_an_empty_pick_git_cannot_skip_is_named_and_left_in_progress(repo, monke
     assert ledger_rows(repo) == []
 
 
-def test_batch_an_abort_git_refuses_is_named_and_nothing_is_reset(repo, tmp_path, monkeypatch):
+def test_batch_an_abort_git_refuses_is_named_and_nothing_is_reset(repo, monkeypatch):
     """The abort of the conflicted pick fails: its step carries git's reason, no reset runs over a pick still open, and the batch stops."""
-    narrow, _runs = fake_narrow(tmp_path)
     one = batch_lease(repo, "l1", {"code.txt": "one\n"})
     two = batch_lease(repo, "l2", {"code.txt": "two\n"})
     three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
     failing_step(monkeypatch, "--abort")
-    rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0], three[0]])
     assert rc == 1, lines
     assert "step abort-pick l2 . rc=1 fatal: simulated --abort" in lines, lines
     assert not any(line.startswith(("step rollback", "deferred:")) for line in lines), lines
@@ -2028,17 +2162,17 @@ def test_batch_an_abort_git_refuses_is_named_and_nothing_is_reset(repo, tmp_path
 
 
 def test_batch_a_lease_whose_every_pick_is_empty_is_ticked_and_collected(repo, tmp_path):
-    """A lease whose only pick is empty landed nothing new: no narrow run judges it, it is not named red, and its ticks and gc run."""
-    narrow, runs = fake_narrow(tmp_path)
+    """A lease whose only pick is empty landed nothing new: no gate is run for its paths, it is not named red, and its ticks and gc run."""
+    gates, runs = fake_gates(tmp_path)
     one = batch_lease(repo, "l1", {"code.txt": "b\n"})
     two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
     another_road(repo)
-    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
     assert rc == 0, lines
     assert (one[1].ran, two[1].ran) == (FULL, FULL), lines
     assert not any(line.startswith("red: ") for line in lines), lines
     assert any(line.startswith("note: lease l1") and "empty" in line for line in lines), lines
-    assert runs()[-1] == ["f2.txt"], "the check runs over the paths that landed"
+    assert runs()[-1] == gate_ids("f2.txt"), "the gate run covers the paths that landed"
 
 
 def test_control_single_land_all_runs_the_narrow_unchanged(repo, tmp_path):
@@ -2079,37 +2213,37 @@ def test_batch_ticks_exactly_what_single_landings_tick(tmp_path):
     made = [
         batch_lease(batch, "l%d" % n, {"f%d.txt" % n: "x\n"}, m) for n, m in enumerate(messages, 1)
     ]
-    land_batch([m[0] for m in made], narrow=narrow)
+    land_batch([m[0] for m in made])
     assert [m[1].ran for m in made] == ran_single == [FULL, [], FULL]
     assert sh(batch, "ls-files") == sh(single, "ls-files")
 
 
 def test_batch_generate_runs_once_for_every_lease(repo, tmp_path):
     registry_fixture(repo, marker=True)
-    narrow, runs = fake_narrow(tmp_path)
+    gates, runs = fake_gates(tmp_path)
     one = batch_lease(repo, "l1", {"contract/input.txt": "one\n"})
     two = batch_lease(repo, "l2", {"contract/other.txt": "two\n"})
     head = sh(repo, "rev-parse", "HEAD")
-    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
     assert rc == 0, lines
     subjects = sh(repo, "log", "--format=%s", "%s..HEAD" % head).splitlines()
     assert len([s for s in subjects if s.startswith("chore(land): regenerate")]) == 1, subjects
     assert len([line for line in lines if line.startswith("step generate contract")]) == 1
-    expected = ["contract/data.json", "contract/input.txt", "contract/other.txt"]
-    # The base is read before the picks, when the regenerated output is not known yet.
-    assert runs() == [expected[1:], expected], "the regenerated output is judged with the union"
+    expected = gate_ids("contract/data.json", "contract/input.txt", "contract/other.txt")
+    # The registry names the output the picks will regenerate, so its gate is in the base reading too.
+    assert runs() == [expected, expected], "the regenerated output is judged with the union"
 
 
 def test_batch_refuses_a_dirty_lease_and_lands_nothing(repo, tmp_path):
-    narrow, runs = fake_narrow(tmp_path)
+    gates, runs = fake_gates(tmp_path)
     one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
     two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, dirty=["?? scratch.txt"])
     head = sh(repo, "rev-parse", "HEAD")
-    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
     assert rc == 1
     assert any("l2" in line and "scratch.txt" in line for line in lines), lines
     assert sh(repo, "rev-parse", "HEAD") == head
-    assert runs() == []
+    assert runs.rows() == []
 
 
 @pytest.mark.parametrize("ids", [[], ["l1", "l1"]])
@@ -2121,34 +2255,6 @@ def test_batch_refuses_no_lease_and_a_repeated_lease(repo, ids):
     assert rc == 1
     assert lines, "a refusal names itself"
     assert lines[0].startswith("refused:"), lines
-
-
-def test_bisect_names_one_red_among_eight_in_few_probes():
-    probes = []
-
-    def probe(group):
-        probes.append(list(group))
-        return 5 not in group
-
-    red, unattributed, count = run.bisect_red(list(range(8)), probe)
-    assert (red, unattributed) == ([5], [])
-    assert count == len(probes) <= 6
-
-
-def test_bisect_names_two_reds_in_order():
-    red, unattributed, _count = run.bisect_red(list("abcdef"), lambda g: not set(g) & {"b", "e"})
-    assert (red, unattributed) == (["b", "e"], [])
-
-
-def test_bisect_a_red_set_whose_halves_are_green_is_unattributed():
-    """A red union no half reproduces (a flake, or two leases red only together) withholds every lease in it."""
-    red, unattributed, count = run.bisect_red(["a", "b", "c", "d"], lambda g: len(g) < 4)
-    assert (red, unattributed, count) == ([], ["a", "b", "c", "d"], 2)
-
-
-def test_bisect_a_single_red_lease_needs_no_probe():
-    red, unattributed, count = run.bisect_red(["a"], lambda _g: pytest.fail("no probe"))
-    assert (red, unattributed, count) == (["a"], [], 0)
 
 
 ROW = {
@@ -2387,16 +2493,24 @@ def test_batch_runs_its_check_with_the_lock_released_and_its_tail_under_it(repo)
     assert not lock.exists()
 
 
-def test_batch_a_timed_out_narrow_run_is_not_bisected(repo, monkeypatch):
-    """A timeout is no verdict about any lease, so halving it would only pay the timeout again per half."""
+def test_batch_a_timed_out_gate_run_reads_unjudged_and_is_not_run_again(
+    repo, tmp_path, monkeypatch
+):
+    """A timeout is no verdict about any lease: none is named red, none is ticked, and the limit is not paid a second time."""
     monkeypatch.setattr(run, "CHECK_TIMEOUT", 0.5)
+    fake, _runs = fake_gates(tmp_path)
+    plant_marker(repo, known=dict.fromkeys(gate_ids("f1.txt", "f2.txt", "f3.txt"), "ok"))
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
-    rc, lines = land_batch([m[0] for m in made], narrow=LONG_CHECK + " #")
+    gates = run.GateCommands(
+        fake.select, "echo ran >> %s; %s #" % (tmp_path / "long.log", LONG_CHECK)
+    )
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 1, lines
-    probes = [line for line in lines if line.startswith("step check narrow ")]
-    assert len(probes) == 1, lines
+    assert (tmp_path / "long.log").read_text().splitlines() == ["ran"], "one run, no rerun"
     assert all(m[1].ran == [] for m in made), lines
-    assert sum("timed out" in line for line in lines if line.startswith("red: lease")) == 3, lines
+    assert not any(line.startswith("red: lease") for line in lines), lines
+    assert len([line for line in lines if line.startswith("unjudged: lease")]) == 3, lines
+    assert any("timed out" in line and "UNJUDGED" in line for line in lines), lines
 
 
 # ---- finding #1c5d620b: the land check judges only the reds the picks made ----
@@ -2520,23 +2634,24 @@ def test_all_a_box_accept_check_runs_no_base(repo, tmp_path):
 
 
 def test_batch_a_gate_red_before_the_picks_does_not_withhold_any_tick(repo, tmp_path):
-    narrow, runs = fake_ci(tmp_path, [("check:old", True)])
+    gates, runs = fake_gates(tmp_path, rules=[("check:old", ["*"], True)], per_path=False)
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
-    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 0, lines
     assert all(m[1].ran == FULL for m in made), lines
-    assert "base: 1 gate(s) red before the picks: check:old" in lines, lines
-    argv = runs()
-    assert len(argv) == 2, argv
-    assert argv[0][argv[0].index("--paths") + 1 :] == ["f1.txt", "f2.txt", "f3.txt"], argv
+    assert "base: 1 gate(s) run over the pre-pick tree, 1 red: check:old" in lines, lines
+    assert runs() == [["check:old"]] * 2, runs()
+    assert any("1 red before the picks (check:old)" in line for line in lines), lines
 
 
 def test_batch_a_gate_red_only_after_the_picks_withholds_the_ticks(repo, tmp_path):
-    narrow, _runs = fake_ci(tmp_path, [("check:old", True), ("check:new", "f2.txt")])
+    rules = [("check:old", ["*"], True), ("check:new", ["*"], "f2.txt")]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
-    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 1, lines
-    assert "check: new red after the picks (1): check:new" in lines, lines
+    assert any("1 NEW red (check:new)" in line for line in lines), lines
+    assert all(m[1].ran == [] for m in made), "both leases' paths select the new red gate"
 
 
 # ---- review 3a7b96b5 (the land-lock fix) ----
@@ -2548,18 +2663,12 @@ def test_3a7b96b5_1_the_docstring_names_the_rerun_under_the_lock():
     assert "runs again under the lock" in doc
 
 
-def test_3a7b96b5_3_a_narrow_run_that_exits_124_itself_is_a_red_not_a_timeout(repo, tmp_path):
-    log = tmp_path / "n124.log"
-    script = tmp_path / "n124.py"
-    script.write_text(
-        "import sys\nargs = sys.argv[1:]\npaths = args[args.index('--paths') + 1:]\n"
-        "open(%r, 'a').write(' '.join(paths) + '\\n')\nsys.exit(124 if 'f2.txt' in paths else 0)\n"
-        % str(log)
-    )
+def test_3a7b96b5_3_a_gate_run_that_exits_124_itself_is_a_red_not_a_timeout(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path, red=["f2.txt"], red_rc=124)
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
-    rc, lines = land_batch([m[0] for m in made], narrow="%s %s" % (sys.executable, script))
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 1, lines
-    assert any(line.startswith("red: lease l2") and "own paths" in line for line in lines), lines
+    assert any(line.startswith("red: lease l2: new red: g:f2.txt") for line in lines), lines
     assert not any("timed out" in line for line in lines), lines
     assert made[0][1].ran == FULL, lines
     assert made[2][1].ran == FULL, lines
@@ -2582,41 +2691,39 @@ def test_3a7b96b5_4_control_a_counted_take_holds_the_lock(repo):
     path.unlink()
 
 
-def test_batch_a_red_regenerated_output_withholds_every_lease_without_bisecting(repo, tmp_path):
-    """19330b09.1: the regenerated outputs alone are red; no lease is named red for them by a bisection, all are withheld with that reason."""
+def test_batch_a_red_regenerated_output_blames_no_lease_and_opens_its_area(repo, tmp_path):
+    """19330b09.1: the regenerated output alone turns a gate red. No lease's paths select that gate, so none is named red and all tick; the red opens an area, holds the marker and fails the batch."""
     registry_fixture(repo)
-    narrow, runs = fake_narrow(tmp_path, red=[CONTRACT])
+    rules = [("check:contract", [CONTRACT], [CONTRACT, "one"])]
+    gates, runs = fake_gates(tmp_path, rules=rules, per_path=False)
     one = batch_lease(repo, "l1", {"contract/input.txt": "one\n"})
     two = batch_lease(repo, "l2", {"contract/other.txt": "two\n"})
-    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
     assert rc == 1, lines
-    assert runs() == [
-        ["contract/input.txt", "contract/other.txt"],
-        [CONTRACT, "contract/input.txt", "contract/other.txt"],
-        [CONTRACT],
-    ], "the base, the union, then the outputs alone"
-    for name in ("l1", "l2"):
-        reds = [line for line in lines if line.startswith("red: lease %s:" % name)]
-        assert reds, lines
-        assert "regenerated outputs alone" in reds[0], lines
-        assert "over its own paths" not in reds[0], lines
-    assert (one[1].ran, two[1].ran) == ([], []), lines
-
-
-def test_control_a_green_regenerated_output_still_bisects_to_the_red_lease(repo, tmp_path):
-    """Control for 19330b09.1: with the outputs green alone, the bisection still names the one red lease."""
-    registry_fixture(repo)
-    narrow, runs = fake_narrow(tmp_path, red=["contract/other.txt"])
-    one = batch_lease(repo, "l1", {"contract/input.txt": "one\n"})
-    two = batch_lease(repo, "l2", {"contract/other.txt": "two\n"})
-    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
-    assert rc == 1, lines
-    assert runs()[2] == [CONTRACT], (
-        "after the base and the union, the outputs are probed alone before the halves"
+    assert runs() == [["check:contract"]] * 2, (
+        "the base reads the predicted output's gate, then ONE run"
     )
-    assert any(
-        line.startswith("red: lease l2:") and "over its own paths" in line for line in lines
-    ), lines
+    assert not any(line.startswith("red: lease") for line in lines), lines
+    assert (one[1].ran, two[1].ran) == (FULL, FULL), lines
+    assert "repair brief: area family:contract" in lines, lines
+    assert any(line.startswith("leases: no lease of the batch selects") for line in lines), lines
+    marker = marker_of(repo)
+    assert marker["open_delta"] == {"check:contract": "family:contract"}, marker
+    assert marker["sha"] == "", "an open area holds the green marker"
+
+
+def test_control_a_green_regenerated_output_still_names_the_red_lease(repo, tmp_path):
+    """Control for 19330b09.1: with the outputs green, the one red lease is named by its own gate."""
+    registry_fixture(repo)
+    gates, runs = fake_gates(tmp_path, red=["contract/new.txt"])
+    one = batch_lease(repo, "l1", {"contract/input.txt": "one\n"})
+    two = batch_lease(repo, "l2", {"contract/new.txt": "two\n"})
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 1, lines
+    assert len(runs()) == 2, "the base and one run"
+    assert any(line.startswith("red: lease l2: new red: g:contract/new.txt") for line in lines), (
+        lines
+    )
     assert not any(line.startswith("red: lease l1") for line in lines), lines
     assert one[1].ran == FULL, lines
 
@@ -2627,32 +2734,30 @@ def _landed(repo, lease_id, messages, paths):
     return run._Landed(item, run.Context(repo), messages, paths)
 
 
-def test_batch_check_names_a_lease_whose_commits_change_no_path_red(repo, tmp_path):
-    """19330b09.2: a lease that landed commits changing no path is red, and the narrow run judges only the others."""
-    narrow, runs = fake_narrow(tmp_path)
+def test_batch_accepts_name_a_lease_whose_commits_change_no_path_red(repo):
+    """19330b09.2: a lease that landed commits changing no path and names no accept command is red, since nothing can judge it."""
     lines: list[str] = []
     landed = [
         _landed(repo, "l1", [NONE_BOX], []),
         _landed(repo, "l2", [NONE_BOX], ["f2.txt"]),
     ]
-    red, count = run._batch_check(
-        landed, run.Runner(lines.append), narrow, [], run.LandLock(repo, "batch", lines.append)
-    )
-    assert red == {"l1": "it landed commits that change no path, so no narrow run can judge it"}
-    assert (count, runs()) == (1, [["f2.txt"]]), lines
+    red, blind = run._batch_accepts(landed, run.Runner(lines.append), {"l1": [], "l2": ["f2.txt"]})
+    assert list(red) == ["l1"], red
+    assert "change no path" in red["l1"], red
+    assert blind == {}
 
 
-def test_batch_check_skips_a_lease_that_landed_no_commit(repo, tmp_path):
-    """19330b09.3: a lease with no landed commit message runs nothing, is noted, and is not red."""
-    narrow, runs = fake_narrow(tmp_path)
+def test_batch_accepts_run_nothing_for_a_lease_that_is_not_judged(repo):
+    """19330b09.3: a lease with no landed commit is left out of the judged set, so its accept commands do not run."""
     lines: list[str] = []
-    landed = [_landed(repo, "l1", [""], []), _landed(repo, "l2", [NONE_BOX], ["f2.txt"])]
-    red, count = run._batch_check(
-        landed, run.Runner(lines.append), narrow, [], run.LandLock(repo, "batch", lines.append)
-    )
-    assert red == {}, lines
-    assert "note: lease l1 landed no commit, so its check runs nothing" in lines
-    assert (count, runs()) == (1, [["f2.txt"]]), lines
+    message = NONE_BOX + "Land-Check: touch accept.ran\n"
+    landed = [_landed(repo, "l1", [message], []), _landed(repo, "l2", [message], ["f2.txt"])]
+    red, blind = run._batch_accepts(landed, run.Runner(lines.append), {})
+    assert (red, blind) == ({}, {}), lines
+    assert not (repo / "accept.ran").exists()
+    red, blind = run._batch_accepts(landed, run.Runner(lines.append), {"l2": ["f2.txt"]})
+    assert (red, blind) == ({}, {}), lines
+    assert (repo / "accept.ran").is_file(), "control: a judged lease's accept command runs"
 
 
 # ---- #17ede5e7 (3): review-mark names the landed commit's test files with --test ----
@@ -2768,3 +2873,421 @@ def test_a_finding_the_tests_do_not_close_is_marked_plain_after_every_test_is_re
     plan = plan_for(repo, [sha], {sha: sh(repo, "log", "-1", "--format=%B", sha)})
     assert run.execute(plan, emit=lines.append, me="d778") == 0
     assert any(line.startswith("step review-mark abc12345.1") and "rc=0" in line for line in lines)
+
+
+# ---- the big-batch landing (operator rulings 2026-12-04): one cycle against a cached base ----
+#
+# A batch cost 21.7 minutes per completed lease: the narrow check ran the whole lane for a one-file change, a red union was bisected with one more full run per probe, a run killed by systemd-oomd read as a red of the lease, and a rerun under the land lock queued three batches for over an hour. The controls below hold the replacement: a cached base, one run of the touched gates, no bisect, a killed run UNJUDGED, no gate under the lock, one after-picks, the manifest committed, the red limit by area and the green marker.
+
+
+def test_batch_on_a_cached_sha_runs_no_base_and_one_gate_run(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path)
+    union = gate_ids("f1.txt", "f2.txt", "f3.txt")
+    plant_marker(repo, known=dict.fromkeys(union, "ok"))
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 0, lines
+    assert runs() == [union], "zero base runs and ONE run of the touched gates"
+    assert "base: every touched gate has a cached status, so no base run is made" in lines, lines
+    assert "0 base run(s) and 1 gate run(s) for 3 lease(s)" in lines[-1], lines
+    assert all(m[1].ran == FULL for m in made), lines
+
+
+def test_batch_base_runs_only_the_touched_gates_the_cache_lacks(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path)
+    plant_marker(repo, known={"g:f1.txt": "ok", "g:unrelated.txt": "fail"})
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 0, lines
+    assert runs() == [gate_ids("f2.txt"), gate_ids("f1.txt", "f2.txt")], "T minus known, then T"
+
+
+def test_batch_a_cached_gate_touched_since_the_marker_runs_on_the_base_again(repo, tmp_path):
+    rules = [("check:a", ["code.txt", "f1.txt"], False)]
+    gates, runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, known={"check:a": "ok"})
+    live_commit(repo, {"code.txt": "moved\n"}, "feat: live moved an input of check:a")
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert runs() == [["check:a"], ["check:a"]], (
+        "the stale cached gate is read again before the picks"
+    )
+
+
+def test_control_a_cached_gate_untouched_since_the_marker_is_not_run_again(repo, tmp_path):
+    rules = [("check:a", ["code.txt", "f1.txt"], False)]
+    gates, runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, known={"check:a": "ok"})
+    live_commit(repo, {"doc.md": "moved\n"}, "docs: live moved a file no gate reads")
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert runs() == [["check:a"]], "the cache holds one commit back, so only the cycle runs"
+
+
+def test_batch_runs_after_picks_once_with_every_landed_writer(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    seen = []
+
+    def after(_live, _me, **kw):
+        seen.append(kw["agent"])
+        return 0
+
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates, after=after)
+    assert rc == 0, lines
+    assert seen == [("agent-l1", "agent-l2", "agent-l3")], "ONE after-picks for the batch"
+    assert [line for line in lines if line.startswith("step after-picks")] == [
+        "step after-picks rc=0"
+    ], lines
+
+
+def test_batch_a_failed_after_picks_collects_no_lease(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates, after=lambda _l, _m, **_kw: 1)
+    assert rc == 1, lines
+    assert all(m[1].ran == ["ticks"] for m in made), lines
+    assert "2 failed after the check (l1 l2)" in lines[-1], lines
+
+
+def test_refused_rows_are_judged_against_every_writer_of_a_batch(tmp_path):
+    fake_apply_ticks(tmp_path, MINE_ROW + "\napply-ticks: 1 row(s)", 1)
+    lines: list[str] = []
+    agents = ("agent-of-another-lease", "ada00a30fdb2f0e71")
+    rc = run.after_picks(tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent=agents)
+    assert rc == 1, "a refused row of one of the batch's own writers fails the step"
+    fake_apply_ticks(tmp_path, OTHER_ROW + "\napply-ticks: 1 row(s)", 1)
+    rc = run.after_picks(tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent=agents)
+    assert rc == 0, lines
+
+
+def test_batch_commits_the_placed_shard_manifest_before_the_gates_run(repo, tmp_path, monkeypatch):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    npm = bin_dir / "npm"
+    npm.write_text(
+        "#!/bin/sh\nmkdir -p .ci/config/shards && echo placed > .ci/config/shards/$4.json\n"
+    )
+    npm.chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:%s" % (bin_dir, os.environ["PATH"]))
+    hint = "x runs in no CI job. Place it on the lightest leg: npm run shard:place -- unit-lane"
+    shard = gate_script(tmp_path, hint, red_runs=1)
+    gates, runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"tests/new.test.ts": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates, shard_check=shard)
+    assert rc == 0, lines
+    manifest = ".ci/config/shards/unit-lane.json"
+    assert "step commit shard manifest rc=0" in lines, lines
+    assert sh(repo, "status", "--porcelain", "--", manifest) == "", "the land commits the manifest"
+    assert sh(repo, "log", "-1", "--format=%s", "--", manifest).startswith(
+        "chore(land): place new tests on their shards after lease batch l1"
+    )
+    assert "PR-TASK: 1" in sh(repo, "log", "-1", "--format=%B", "--", manifest)
+    assert runs()[-1] == gate_ids(manifest, "tests/new.test.ts"), (
+        "the gate run judges the tree with the manifest committed"
+    )
+    assert marker_of(repo)["sha"] == sh(repo, "rev-parse", "HEAD")
+
+
+def test_batch_runs_no_gate_under_the_land_lock(repo, tmp_path):
+    lock = run.land_lock_path(repo)
+    gates, runs = fake_gates(tmp_path, lock=str(lock), red=["f2.txt"], kill_when="f1.txt", kills=1)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 1, lines
+    held = [row["lock"] for row in runs.rows() if row["mode"] == "run"]
+    assert held == [False, False, False], "the base, the run and its rerun: none under the lock"
+    assert made[0][1].lock_seen == [True], "control: the tail runs under the lock"
+    assert not lock.exists()
+
+
+def test_batch_a_lease_in_an_open_area_is_deferred_with_its_area_line(repo, tmp_path):
+    rules = [("check:area", ["f2.txt"], True)]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 1, lines
+    held = [line for line in lines if line.startswith("deferred: lease l2")]
+    assert held, lines
+    assert "touches the open area family:area (gate(s) check:area)" in held[0], held
+    assert not (repo / "f2.txt").exists(), "the held lease is not picked"
+    assert not any(line.startswith("step picks l2") for line in lines), lines
+    assert (one[1].ran, two[1].ran) == (FULL, []), "landing goes on for the lease outside the area"
+    marker = marker_of(repo)
+    assert marker["open_delta"] == {"check:area": "family:area"}, "still red, so still open"
+    assert marker["sha"] == "", "a held lease and an open area keep the marker where it was"
+
+
+def test_control_without_an_open_area_the_same_lease_lands(repo, tmp_path):
+    rules = [("check:area", ["f2.txt"], True)]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 0, lines
+    assert (one[1].ran, two[1].ran) == (FULL, FULL), "red before the picks is nobody's new red"
+    assert marker_of(repo)["sha"] == sh(repo, "rev-parse", "HEAD")
+
+
+def test_batch_a_land_repair_lease_lands_into_its_open_area_and_closes_it(repo, tmp_path):
+    _write(repo, "f2.txt", "bad\n")
+    sh(repo, "add", "--", "f2.txt")
+    sh(repo, "commit", "-q", "-m", "feat: the red state", "--", "f2.txt")
+    rules = [("check:area", ["f2.txt"], ["f2.txt", "bad"])]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+    briefs = run.marker_path(repo).with_name(run.BRIEFS_DIR)
+    briefs.mkdir()
+    (briefs / "family-area.md").write_text("repair brief: area family:area\n")
+    fix = batch_lease(repo, "l1", {"f2.txt": "good\n"}, NONE_BOX + "Land-Repair: family:area\n")
+    rc, lines = land_batch([fix[0]], gates=gates)
+    assert rc == 0, lines
+    assert not any(line.startswith("deferred:") for line in lines), lines
+    assert fix[1].ran == FULL, lines
+    marker = marker_of(repo)
+    assert marker["open_delta"] == {}, "the gate read green, so its area is closed"
+    assert marker["sha"] == sh(repo, "rev-parse", "HEAD"), "nothing open, nothing held: it advances"
+    assert not (briefs / "family-area.md").exists(), "the brief of a closed area is removed"
+
+
+def test_batch_a_red_delta_prints_and_writes_one_brief_per_area_and_holds_the_marker(
+    repo, tmp_path
+):
+    gates, _runs = fake_gates(tmp_path, red=["f2.txt"])
+    head = sh(repo, "rev-parse", "HEAD")
+    plant_marker(repo, sha=head, known={"g:code.txt": "ok"})
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 1, lines
+    assert "repair brief: area family:f2.txt" in lines, lines
+    assert "gates: g:f2.txt" in lines, lines
+    assert "findings g:f2.txt: key:g:f2.txt" in lines, "the finding keys of the report file"
+    assert "leases: l2" in lines, lines
+    assert "files: f2.txt" in lines, lines
+    assert "rerun: npm run ci -- --only g:f2.txt" in lines, lines
+    assert "repair lease trailer: Land-Repair: family:f2.txt" in lines, lines
+    brief = run.marker_path(repo).with_name(run.BRIEFS_DIR) / "family-f2.txt.md"
+    assert "rerun: npm run ci -- --only g:f2.txt" in brief.read_text()
+    marker = marker_of(repo)
+    assert marker["sha"] == head, "an open delta keeps the marker on the last green commit"
+    assert marker["known"] == {"g:code.txt": "ok"}, marker
+    assert marker["open_delta"] == {"g:f2.txt": "family:f2.txt"}, marker
+    assert "green marker held at %s" % head[:12] in lines[-1], lines
+
+
+def test_control_a_green_batch_advances_the_marker_with_what_it_read(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 0, lines
+    marker = marker_of(repo)
+    assert marker == {
+        "sha": sh(repo, "rev-parse", "HEAD"),
+        "known": {"g:f1.txt": "ok", "g:f2.txt": "ok"},
+        "open_delta": {},
+    }
+    assert "green marker at %s" % marker["sha"][:12] in lines[-1], lines
+
+
+def test_batch_a_killed_gate_run_reads_unjudged_and_reruns_only_the_unfinished_gates(
+    repo, tmp_path
+):
+    """The run and its one rerun are both killed (as systemd-oomd does): the gates that settled keep their verdicts, the lease whose gate never settled is UNJUDGED, not red, and no third run is made."""
+    gates, runs = fake_gates(tmp_path, kill_when="f1.txt", kills=2)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 1, lines
+    union = gate_ids("f1.txt", "f2.txt", "f3.txt")
+    assert runs() == [union, union, gate_ids("f2.txt", "f3.txt")], (
+        "base, run, ONE rerun of the rest"
+    )
+    assert not any(line.startswith("red: lease") for line in lines), lines
+    unjudged = [line for line in lines if line.startswith("unjudged: lease")]
+    assert len(unjudged) == 1, lines
+    assert unjudged[0].startswith("unjudged: lease l3: UNJUDGED: no verdict for g:f3.txt"), unjudged
+    assert "npm run ci -- --only g:f3.txt" in unjudged[0], unjudged
+    assert [m[1].ran for m in made] == [FULL, FULL, []], lines
+    assert (repo / "f3.txt").is_file(), "its picks stay landed"
+    assert not run.marker_path(repo).exists(), "an unjudged lease holds the marker: none is written"
+    assert "1 unjudged (l3)" in lines[-1], lines
+
+
+def test_control_a_gate_run_killed_once_is_finished_by_its_one_rerun(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path, kill_when="f1.txt", kills=1)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 0, lines
+    assert runs()[2] == gate_ids("f2.txt", "f3.txt"), "the finished gate is not run again"
+    assert all(m[1].ran == FULL for m in made), lines
+    assert any("UNJUDGED, not red" in line and "run once more" in line for line in lines), lines
+
+
+def test_batch_a_killed_run_with_no_report_file_blames_no_lease(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path, kill_when="f1.txt", kills=2, report=False)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    plant_marker(repo, known=dict.fromkeys(gate_ids("f1.txt", "f2.txt"), "ok"))
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 1, lines
+    assert not any(line.startswith("red: lease") for line in lines), lines
+    assert len([line for line in lines if line.startswith("unjudged: lease")]) == 2, lines
+    assert all(m[1].ran == [] for m in made), lines
+
+
+def test_batch_gates_touched_by_a_foreign_commit_during_the_run_go_to_the_next_batch(
+    repo, tmp_path
+):
+    rules = [("check:f", ["foreign.txt", "f1.txt"], False), ("check:g", ["f2.txt"], False)]
+    hook = (
+        "cd %s && echo x > foreign.txt && git add -- foreign.txt && "
+        "git commit -q -m 'feat: a commit of another session' -- foreign.txt" % repo
+    )
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False, hook=hook, hook_when="f1.txt")
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 1, lines
+    moved = [line for line in lines if line.startswith("note: HEAD moved")]
+    assert moved, lines
+    assert "gate(s) check:f" in moved[0], moved
+    assert "go to the next batch" in moved[0], moved
+    assert "check:g" not in moved[0], "the gate the foreign diff does not touch keeps its verdict"
+    assert (one[1].ran, two[1].ran) == ([], FULL), lines
+    assert any(line.startswith("unjudged: lease l1") for line in lines), lines
+    assert not any(line.startswith("red: lease") for line in lines), lines
+
+
+def test_batch_a_dirty_overlap_is_named_before_any_run_and_defers_that_lease(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    _write(repo, "f2.txt", "another session's uncommitted work\n")
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 1, lines
+    stop = "stop: dirty overlap between the checkout and the planned picks: f2.txt (lease l2)"
+    assert stop in lines, lines
+    assert lines.index(stop) < min(n for n, line in enumerate(lines) if line.startswith("base:"))
+    assert not any(line.startswith("step picks l2") for line in lines), lines
+    assert (repo / "f2.txt").read_text().startswith("another session"), (
+        "the dirty file is untouched"
+    )
+    assert (one[1].ran, two[1].ran) == (FULL, []), lines
+    assert runs() == [gate_ids("f1.txt")] * 2, "the deferred lease's gates are not run"
+    assert "1 lease(s) landed, 1 deferred (l2)" in lines[-1], lines
+
+
+def test_batch_removes_a_stale_index_lock_once_with_a_note(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    lock = repo / ".git" / "index.lock"
+    lock.write_text("")
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    notes = [line for line in lines if line.startswith("note: removed index lock")]
+    assert len(notes) == 1, lines
+    assert "stale (0 bytes" in notes[0], notes
+    assert not lock.exists()
+
+
+def test_batch_a_held_index_lock_stops_the_batch_before_any_run(repo, tmp_path, monkeypatch):
+    gates, runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    head = sh(repo, "rev-parse", "HEAD")
+    lock = repo / ".git" / "index.lock"
+    lock.write_text("")
+    monkeypatch.setattr(run, "_index_holders", lambda _cwd: [4242])
+    monkeypatch.setattr(run, "SLEEP", lambda _s: None)
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("stop: index lock") and "live git process 4242" in line for line in lines
+    ), lines
+    assert lock.exists(), "a lock a live git holds is never removed"
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert runs.rows() == [], "nothing ran: no select, no gate"
+    lock.unlink()
+
+
+def test_batch_a_dirty_generator_input_defers_the_lease_that_would_regenerate(repo, tmp_path):
+    """The generate step refuses an uncommitted input after the picks, with the batch landed and unchecked; the preflight names it before any pick and defers only the lease whose picks would run that generator."""
+    registry_fixture(repo)
+    gates, runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"contract/input.txt": "one\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    _write(repo, "contract/other.txt", "half an edit of another session\n")
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 1, lines
+    stop = "stop: dirty generator input: contract/other.txt (lease l1)"
+    assert stop in lines, lines
+    assert lines.index(stop) < min(n for n, line in enumerate(lines) if line.startswith("base:"))
+    assert not any(line.startswith("step picks l1") for line in lines), lines
+    assert (one[1].ran, two[1].ran) == ([], FULL), "the lease no dirty input concerns still lands"
+    assert "step generate rc=0" in lines, lines
+    assert runs() == [gate_ids("f2.txt")] * 2, runs()
+
+
+def test_batch_an_accept_command_runs_in_the_package_directory_of_the_lease(repo, tmp_path):
+    """The accept command names a path relative to its package (`src/x.txt`), as a box's `npx vitest run src/...` does; it runs in the one package directory that holds the lease's changed file and that path."""
+    _write(repo, "pkg/a/package.json", "{}\n")
+    sh(repo, "add", "--", "pkg/a/package.json")
+    sh(repo, "commit", "-q", "-m", "chore: a package", "--", "pkg/a/package.json")
+    gates, _runs = fake_gates(tmp_path)
+    message = NONE_BOX + "Land-Check: test -f src/x.txt\n"
+    one = batch_lease(repo, "l1", {"pkg/a/src/x.txt": "x\n"}, message)
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert "cwd: %s" % (repo / "pkg" / "a") in lines, lines
+    assert "step check l1 test -f src/x.txt rc=0" in lines, lines
+
+
+def test_control_an_accept_command_with_its_own_cd_runs_from_the_checkout_root(repo, tmp_path):
+    _write(repo, "pkg/a/package.json", "{}\n")
+    sh(repo, "add", "--", "pkg/a/package.json")
+    sh(repo, "commit", "-q", "-m", "chore: a package", "--", "pkg/a/package.json")
+    gates, _runs = fake_gates(tmp_path)
+    message = NONE_BOX + "Land-Check: cd pkg/a && test -f src/x.txt\n"
+    one = batch_lease(repo, "l1", {"pkg/a/src/x.txt": "x\n"}, message)
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+
+
+def test_batch_a_touched_set_that_cannot_be_read_refuses_before_any_pick(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path, select_rc=2)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 1, lines
+    assert any(line.startswith("refused:") and "nothing was picked" in line for line in lines), (
+        lines
+    )
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert runs() == []
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_read_report_keeps_settled_gates_and_never_invents_an_end():
+    rows = [
+        {"t": "run", "v": run.REPORT_VERSION, "planned": ["g:a", "g:b", "g:c"]},
+        {"t": "gate", "id": "g:a", "status": "ok", "findings": None},
+        {"t": "gate", "id": "g:b", "status": "fail", "findings": ["k1"]},
+    ]
+    text = "\n".join(json.dumps(row) for row in rows) + '\n{"t":"gate","id":"g:c","sta'
+    assert run.read_report(text) == ({"g:a": "ok", "g:b": "fail"}, {"g:b": ("k1",)}, False)
+    whole = text.rsplit("\n", 1)[0] + "\n" + json.dumps({"t": "end", "exitCode": 1, "wallMs": 9})
+    assert run.read_report(whole)[2] is True, "control: the end row is read"
+    assert run.read_report("")[0] is None
+    assert run.read_report(json.dumps({"t": "run", "v": run.REPORT_VERSION + 1}))[0] is None
+    assert run.read_report(json.dumps(rows[1]))[0] is None, (
+        "gate rows with no run row are no report"
+    )
+
+
+def test_the_runner_commands_of_a_batch_are_the_touched_print_and_the_only_run():
+    assert run.GATES.select.endswith("--narrow --touched --print --json")
+    assert run.GATES.only == "npm run ci --"
+    assert "--batch-all" in lease.LAND_HELP
+    for word in ("rediacc-land-green.json", "UNJUDGED", "Land-Repair:", "no bisect"):
+        assert word in lease.LAND_HELP, word
