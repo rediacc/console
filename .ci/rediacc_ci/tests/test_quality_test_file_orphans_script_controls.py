@@ -1,0 +1,115 @@
+"""The tsx-control half of `.ci/rediacc_ci/quality/test_file_orphans.py`: a `scripts/__tests__/*.control.ts` or `*.test.ts` that nothing runs is reported (finding #2e7e7e2c).
+
+Both directions: a control named by a non-comment line in a `scripts/` source, by package.json or by a manifest token is reached; one mentioned nowhere, or only in a comment, is an orphan. One case plants an unwired control in the REAL tree and runs the gate by its entry path, so the control is the live invocation and not just the helper.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import subprocess
+
+import pytest
+
+from rediacc_ci.quality import test_file_orphans as ORPHANS
+
+REPO = pathlib.Path(__file__).resolve().parents[3]
+GATE = REPO / ".ci" / "scripts" / "quality" / "check_test_file_orphans.py"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("x.control.ts", True),
+        ("x.spawn-buffer.control.ts", True),
+        ("x.test.ts", True),
+        ("x.control.test.ts", True),
+        ("x.ts", False),
+        ("control.ts", False),
+        ("x.control.js", False),
+    ],
+)
+def test_script_name_pattern_both_directions(name, expected):
+    assert bool(ORPHANS.SCRIPT_NAME_RE.match(name)) is expected
+
+
+def _tree(tmp_path, monkeypatch, files):
+    for rel, text in files.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
+    monkeypatch.setattr(ORPHANS, "REPO", tmp_path)
+
+
+def test_wired_by_selftests_table_is_reached(tmp_path, monkeypatch, capsys):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/__tests__/a.control.ts": "// control\n",
+            "scripts/gates/check-standalone-selftests.ts": "  'scripts/__tests__/a.control.ts': { args: [] },\n",
+        },
+    )
+    assert ORPHANS.check_script_tests({"x"})[0] == 0
+    assert "all 1 control file(s)" in capsys.readouterr().out
+
+
+def test_wired_by_package_json_or_manifest_token_is_reached(tmp_path, monkeypatch):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/__tests__/b.control.ts": "// control\n",
+            "scripts/__tests__/c.test.ts": "// control\n",
+            "package.json": '{"scripts":{"t":"tsx scripts/__tests__/b.control.ts"}}\n',
+        },
+    )
+    assert ORPHANS.check_script_tests({"scripts/__tests__/c.test.ts"})[0] == 0
+
+
+def test_unmentioned_and_comment_only_are_orphans(tmp_path, monkeypatch, capsys):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/__tests__/d.control.ts": "// control\n",
+            "scripts/__tests__/e.control.ts": "// control\n",
+            "scripts/gates/g.ts": "// runs scripts/__tests__/e.control.ts someday\n",
+        },
+    )
+    assert ORPHANS.check_script_tests({"x"})[0] == 1
+    out = capsys.readouterr().out
+    assert "scripts/__tests__/d.control.ts" in out
+    assert "scripts/__tests__/e.control.ts" in out
+
+
+def test_zero_discovered_is_a_failure(tmp_path, monkeypatch, capsys):
+    _tree(tmp_path, monkeypatch, {"scripts/gates/g.ts": "x\n"})
+    assert ORPHANS.check_script_tests({"x"})[0] == 1
+    assert "ZERO control files" in capsys.readouterr().out
+
+
+def test_real_tree_manifest_and_grep_flag_a_planted_control(tmp_path, monkeypatch, capsys):
+    """The real lock and the real `git grep` over the real tree, on a plant in a private directory (a plant in scripts/__tests__ would race the sibling test that runs the whole gate under xdist)."""
+    rel_dir = ".ci/cache/orphan-plant-%d" % id(tmp_path)
+    plant_dir = REPO / rel_dir
+    plant_dir.mkdir(parents=True)
+    try:
+        (plant_dir / "zz-orphan-plant.control.ts").write_text("// planted\n", encoding="utf-8")
+        monkeypatch.setattr(ORPHANS, "SCRIPT_TEST_DIRS", (rel_dir,))
+        toks = ORPHANS.manifest_tokens()
+        assert toks
+        assert ORPHANS.check_script_tests(toks)[0] == 1
+        assert "zz-orphan-plant.control.ts" in capsys.readouterr().out
+        (plant_dir / "zz-orphan-plant.control.ts").unlink()
+        (plant_dir / "zz-orphan-plant.control.ts").write_text("// planted\n", encoding="utf-8")
+        monkeypatch.setattr(ORPHANS, "SCRIPT_TEST_DIRS", ("scripts/__tests__",))
+        # the same real tree, no plant: every control but the one lease 309 wires is reached
+        out = ORPHANS.check_script_tests(toks)
+        assert "zz-orphan-plant" not in capsys.readouterr().out
+        assert out[1] >= 20
+    finally:
+        for f in plant_dir.glob("*"):
+            f.unlink()
+        plant_dir.rmdir()

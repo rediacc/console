@@ -127,6 +127,10 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
     args: ['--selftest'],
     controls: /selftest: (\d+) checks passed/,
   },
+  // the docs-proof resolver and hasher (scripts/docs-proof/): hash holds under whitespace and comment edits, moves on a body change.
+  'scripts/__tests__/check-docs-proofs-resolve.test.ts': { args: [] },
+  // check:ci-docs-proofs end to end on a real temp git repository: each red plant beside its green twin.
+  'scripts/__tests__/check-docs-proofs.control.test.ts': { args: [] },
 };
 
 /** Where the table and the tree disagree over the pins selftests. */
