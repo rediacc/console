@@ -485,7 +485,8 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/post-bash/test-two-tree.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/post-bash/test-writers-now-note.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/post-bash/writers_now_note.py | (none) | via .claude/hooks/post-bash/test-writers-now-note.py | py |
-| .claude/hooks/post-tool/commit_remind.py | (none) | via .claude/rediacc_hooks/lifecycle.py | py |
+| .claude/hooks/post-tool/agent_spawn.py | (none) | via .claude/hooks/stop/test-wl_spawntrack.py | py |
+| .claude/hooks/post-tool/commit_remind.py | (none) | via .claude/hooks/post-tool/agent_spawn.py | py |
 | .claude/hooks/profile/bash_env.sh | (none) | via .claude/rediacc_hooks/tests/test_resprofile_trust.py | sh |
 | .claude/hooks/profile/pth_loader.py | (none) | via .claude/hooks/profile/bash_env.sh | py |
 | .claude/hooks/profile/py/sitecustomize.py | (none) | via .claude/hooks/profile/bash_env.sh | py |
@@ -524,11 +525,13 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/test-release-hold.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-review-existence.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-review-mark.py | (none) | via test_hooks_delegates.py (glob) | py |
+| .claude/hooks/stop/test-stategen.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-teammate-idle.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-wl_deployinv.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-wl_previewsmoke.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-wl_review-security.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-wl_reviewsec.py | (none) | via test_hooks_delegates.py (glob) | py |
+| .claude/hooks/stop/test-wl_spawntrack.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-wl_worktrees.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-wl_writersnow-refill.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/wl_admit.py | (none) | via .claude/rediacc_hooks/guards/block_plan_without_depends.py | py |
@@ -579,6 +582,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_models.py | (none) | via .claude/hooks/stop/wl_judge.py | py |
 | .claude/hooks/stop/wl_opshealth.py | (none) | via .claude/hooks/stop/test-opshealth.py | py |
 | .claude/hooks/stop/wl_outcomes.py | (none) | via .claude/hooks/stop/test-wl_worktrees.py | py |
+| .claude/hooks/stop/wl_plainwords.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
 | .claude/hooks/stop/wl_planbind.py | (none) | via .claude/rediacc_hooks/tests/test_wl_planbind.py | py |
 | .claude/hooks/stop/wl_planbox.py | (none) | via .claude/hooks/stop/wl_boxaudit.py | py |
 | .claude/hooks/stop/wl_planconc.py | (none) | via .claude/hooks/stop/test-plandeps.py | py |
@@ -603,6 +607,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_reggate.py | (none) | via .claude/hooks/stop/test-judge-schema.py | py |
 | .claude/hooks/stop/wl_renettests.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
 | .claude/hooks/stop/wl_report.py | SubagentStop | settings.json | py |
+| .claude/hooks/stop/wl_reportfold.py | (none) | via .claude/hooks/stop/wl_leasehelp.py | py |
 | .claude/hooks/stop/wl_resprofile.py | (none) | via .claude/hooks/profile/bash_env.sh | py |
 | .claude/hooks/stop/wl_ressample.py | (none) | via .claude/hooks/stop/wl_common.py | py |
 | .claude/hooks/stop/wl_retro.py | (none) | via .claude/hooks/context/ctx_budget.py | py |
@@ -619,13 +624,16 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_shapedup.py | (none) | via .claude/hooks/stop/test-judge-schema.py | py |
 | .claude/hooks/stop/wl_snapshot.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
 | .claude/hooks/stop/wl_soakedpins.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
+| .claude/hooks/stop/wl_spawntrack.py | (none) | via .claude/hooks/post-tool/agent_spawn.py | py |
 | .claude/hooks/stop/wl_stack.py | (none) | via .claude/hooks/stop/test-landing-stack.py | py |
 | .claude/hooks/stop/wl_standdown.py | (none) | via .claude/hooks/stop/test-landing-wiring.py | py |
+| .claude/hooks/stop/wl_stategen.py | (none) | via .claude/hooks/context/precompact-floor.py | py |
 | .claude/hooks/stop/wl_stopregistry.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
 | .claude/hooks/stop/wl_store.py | (none) | via .claude/hooks/context/ctx_budget.py | py |
 | .claude/hooks/stop/wl_storestatus.py | (none) | via .claude/hooks/stop/test-wl_writersnow-refill.py | py |
 | .claude/hooks/stop/wl_stuckshell.py | (none) | via .claude/hooks/stop/test-always-tier.py | py |
 | .claude/hooks/stop/wl_survey.py | (none) | via .claude/hooks/stop/wl_cli.py | py |
+| .claude/hooks/stop/wl_tickproven.py | (none) | via .claude/hooks/stop/wl_cli.py | py |
 | .claude/hooks/stop/wl_trapfires.py | (none) | via .claude/hooks/stop/test-always-tier.py | py |
 | .claude/hooks/stop/wl_uncommitted.py | (none) | via .claude/hooks/post-tool/commit_remind.py | py |
 | .claude/hooks/stop/wl_wake.py | (none) | via .claude/hooks/stop/test-always-tier.py | py |
@@ -744,6 +752,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/guards/block_user_only_command_shell_write.py | (none) | via dispatch.py (glob) | py |
 | .claude/rediacc_hooks/guards/block_vm_unverified_push.py | (none) | via dispatch.py (glob) | py |
 | .claude/rediacc_hooks/guards/block_worktree_add.py | (none) | via dispatch.py (glob) | py |
+| .claude/rediacc_hooks/guards/block_writer_brief.py | (none) | via dispatch.py (glob) | py |
 | .claude/rediacc_hooks/guards/test-_repo_scope.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/rediacc_hooks/guards/test-block_admin_merge.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/rediacc_hooks/guards/test-block_agent_store_shell_write.py | (none) | via test_hooks_delegates.py (glob) | py |
@@ -808,6 +817,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/guards/test-block_vm_unverified_push.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/rediacc_hooks/guards/test-block_worktree_add.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/rediacc_hooks/guards/test-block_worktree_add_store.py | (none) | via test_hooks_delegates.py (glob) | py |
+| .claude/rediacc_hooks/guards/test-block_writer_brief.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/rediacc_hooks/guards/test-two-tree-scope.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/rediacc_hooks/guards/test-warn_staged_shape_duplication.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/rediacc_hooks/guards/test-warn_writer_brief.py | (none) | via test_hooks_delegates.py (glob) | py |
@@ -923,6 +933,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/guard_cases/block_user_only_command_shell_write.py | (none) | via .claude/rediacc_hooks/guards/_write_rules.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_vm_unverified_push.py | (none) | via .claude/hooks/stop/wl_armed.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_worktree_add.py | (none) | via .claude/hooks/stop/test-landing-stack.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_writer_brief.py | (none) | via .claude/hooks/stop/wl_planconc.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/warn_hook_change.py | (none) | via .claude/rediacc_hooks/guards/block_protected_files_edit.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/warn_remote_drift.py | (none) | via .claude/rediacc_hooks/guards/warn_remote_drift.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/warn_staged_shape_duplication.py | (none) | via .claude/hooks/stop/wl_shapedup.py | py |
@@ -1094,6 +1105,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_named_reads_git.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_named_reads_stack.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_outcomes.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_plainwords.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_plan_boxes.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_plan_deps.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_plan_fidelity.py | (none) | via pytest (testpaths) | py |
@@ -1126,6 +1138,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_report_queue.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_report_scope.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_report_tick.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_reportfold.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_retro.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_review_check.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_review_deferrals.py | (none) | via pytest (testpaths) | py |
@@ -1161,6 +1174,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_survey.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_tick_commit_ref.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_tick_evidence_shapes.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_tickproven.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_triage_and_plans.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_unlanded_line.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_waiter_controls.py | (none) | via pytest (testpaths) | py |
@@ -1173,7 +1187,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/wellknown.py | (none) | via .claude/hooks/post-bash/cancel_old_ci.py | py |
 | run.sh | WorktreeCreate, WorktreeRemove | settings.json | sh |
 
-705 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
+719 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
 
 <!-- <<< gen-docs -->
 
@@ -1281,7 +1295,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/ci_signal | 2 | .py 2 |
 | .ci/rediacc_ci/core | 43 | .py 43 |
 | .ci/rediacc_ci/deploy | 52 | .py 52 |
-| .ci/rediacc_ci/dev | 24 | .py 24 |
+| .ci/rediacc_ci/dev | 30 | .py 30 |
 | .ci/rediacc_ci/diagnostics | 3 | .py 3 |
 | .ci/rediacc_ci/docker | 5 | .py 5 |
 | .ci/rediacc_ci/drills | 27 | .py 27 |
@@ -1308,14 +1322,14 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 17 | .py 17 |
 | .ci/rediacc_ci/testrun/onprem_suites | 9 | .py 9 |
-| .ci/rediacc_ci/tests | 740 | .py 740 |
+| .ci/rediacc_ci/tests | 747 | .py 747 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
 | .ci/rediacc_ci/tests/fixtures/api_smoke_stub | 1 | .py 1 |
 | .ci/rediacc_ci/tests/fixtures/budget_drift | 1 | .json 1 |
 | .ci/rediacc_ci/tests/fixtures/ci_diagnose | 25 | .json 16, .log 9 |
 | .ci/rediacc_ci/tests/fixtures/gate_model/20261008 | 3 | .json 2, .jsonl 1 |
-| .ci/rediacc_ci/tests/gates | 215 | .py 214, .fixture 1 |
+| .ci/rediacc_ci/tests/gates | 216 | .py 215, .fixture 1 |
 | .ci/rediacc_ci/tests/goldens/actionlint | 17 | .golden 17 |
 | .ci/rediacc_ci/tests/goldens/allowlist/bash-pairs | 17 | .golden 17 |
 | .ci/rediacc_ci/tests/goldens/allowlist/corpus | 17 | .list 17 |
@@ -1458,7 +1472,7 @@ Scans: `run.sh`, the `VERBS` table of `.ci/rediacc_ci/__main__.py` and the pins 
 | Entry point | Serves | Count | Names |
 |---|---|---|---|
 | `./run.sh` | router arms (bash, in the router itself) | 2 | `provision`, `www` |
-| `python3 -m rediacc_ci` | verbs in its `VERBS` table (every verb the router does not serve itself) | 15 | `account`, `backup-ref`, `clean`, `dev`, `devbox`, `drill`, `enterprise`, `fix`, `help`, `legal-entity`, `quality`, `rotation`, `service`, `setup`, `worktree` |
+| `python3 -m rediacc_ci` | verbs in its `VERBS` table (every verb the router does not serve itself) | 16 | `account`, `backup-ref`, `clean`, `dev`, `devbox`, `drill`, `enterprise`, `fix`, `help`, `i18n`, `legal-entity`, `quality`, `rotation`, `service`, `setup`, `worktree` |
 | `.ci/bootstrap.sh` | pinned tools, from `.devcontainer/toolchain.env` | 8 | `AGG_VERSION=1.9.0`, `AWSCLI_VERSION=2.43.2`, `COSIGN_VERSION=3.1.6`, `PYTEST_VERSION=9.2.0`, `PYTEST_XDIST_VERSION=3.8.0`, `PYYAML_VERSION=6.0.4`, `RUFF_VERSION=0.17.6`, `UV_VERSION=0.13.12` |
 
 3 row(s). Generated by `npx tsx scripts/gen/gen-docs.ts --write`; do not hand-edit.
@@ -1604,7 +1618,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `.ci/config/override-range-exceptions.json` | .ci/config | code: `scripts/gates/check-override-ranges.ts` | no -- hardcoded in `scripts/gates/check-override-ranges.ts` |
 | `.ci/config/pin-major-grace.json` | .ci/config | code: `scripts/lib/pins/status.ts` | no -- hardcoded in `scripts/lib/pins/status.ts` |
 | `.ci/config/pins.json` | .ci/config | wiring: `knip.jsonc` | yes -- repoint in `knip.jsonc` |
-| `.ci/config/plan-boxes.json` | .ci/config | code: `.ci/rediacc_ci/quality/plan_implementation.py` | no -- hardcoded in `.ci/rediacc_ci/quality/plan_implementation.py` |
+| `.ci/config/plan-boxes.json` | .ci/config | wiring: `.claude/config/shared-generated.json` | yes -- repoint in `.claude/config/shared-generated.json` |
 | `.ci/config/plan-implementation.json` | .ci/config | code: `.ci/rediacc_ci/quality/plan_implementation.py` | no -- hardcoded in `.ci/rediacc_ci/quality/plan_implementation.py` |
 | `.ci/config/plan-lifecycle.json` | .ci/config | code: `.ci/rediacc_ci/quality/plan_housekeeping.py` | no -- hardcoded in `.ci/rediacc_ci/quality/plan_housekeeping.py` |
 | `.ci/config/plan-priority-seed-baseline.json` | .ci/config | code: `.ci/scripts/quality/check_plan_record.py` | no -- hardcoded in `.ci/scripts/quality/check_plan_record.py` |

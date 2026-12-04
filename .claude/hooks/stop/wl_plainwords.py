@@ -70,8 +70,8 @@ _DQUOTES = re.compile(r"\"[^\"\n]*\"|“[^”\n]*”")
 _LINK_TARGET = re.compile(r"\]\([^)\n]*\)")
 _PATHISH = re.compile(r"\S*/\S*")
 _PARENS = re.compile(r"\(([^()\n]*)\)")
-# The character before an allowed parenthesis: the end of a word (a letter, a digit, a closing quote, the placeholder a stripped span leaves, or the `>` closing an example placeholder name).
-_WORD_END = re.compile(r"[A-Za-z0-9'’\"_>]$")
+# What sits right before an allowed parenthesis: the end of a word (a letter, a digit, a closing quote, the placeholder a stripped span leaves), or a whole `<name>` example placeholder; a bare `>` alone is not a word end.
+_WORD_END = re.compile(r"(?:[A-Za-z0-9'’\"_]|<[^<>\n]+>)$")
 
 # The placeholder name each label kind gets in the refusal's example rewrite. It ends in `>`, which `_WORD_END` reads as the end of a name, so the rewritten line passes the check itself.
 PLACEHOLDERS = {

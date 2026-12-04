@@ -115,3 +115,9 @@ def test_hook_mutant_without_the_call_goes_silent(wl) -> None:
     """MUTATION: the hook copy with the check's call removed lets the bad message through, so the fire case above is driven by the registration and nothing else."""
     mutated_hook(wl, "wl_checks.py", "_pw = wl_plainwords.violation(last_msg)", '_pw = ""')
     wl.check_quiet(NEEDLE, "mutant", result=_fixture_stop(wl, BAD))
+
+
+def test_fire_a_label_after_a_bare_angle_bracket() -> None:
+    """Only a whole `<name>` placeholder ends a word; `x>(D3)` still names a bare label (review 4d280f24.1)."""
+    assert "D3" in P.bare_labels("The step x>(D3) shipped.")
+    assert not P.bare_labels("The step <what it does> (D3) shipped.")
