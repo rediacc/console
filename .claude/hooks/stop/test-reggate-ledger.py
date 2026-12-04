@@ -1003,17 +1003,22 @@ _calls = re.findall(
     r"wl_reggate\.apply_regression_verdict\((.*?)\n            \)", _checks_src, re.DOTALL
 )
 check("the Stop segment calls apply_regression_verdict exactly once", len(_calls), 1)
+
+
+def _hands_own_ids(lines):
+    """True when a call's lines pass the fix-set's own ids: the exact `fix_ids=reg_ids,` argument, not a wider or defaulted one."""
+    return any(ln.strip() == "fix_ids=reg_ids," for ln in lines)
+
+
 check(
-    "CONTROL: a call handing `reg_ids or None` or `reg_ids_all` is not read as the fix-set's own ids",
-    any(
-        ln.strip() == "fix_ids=reg_ids,"
-        for ln in ("fix_ids=reg_ids or None,", "fix_ids=reg_ids_all,")
-    ),
+    "CONTROL: the predicate refuses `reg_ids or None` and `reg_ids_all`",
+    _hands_own_ids(["fix_ids=reg_ids or None,", "fix_ids=reg_ids_all,"]),
     False,
 )
+check("CONTROL: ...and accepts the exact argument", _hands_own_ids(["    fix_ids=reg_ids,"]), True)
 check(
-    "...and passes the fix-set's own ids",
-    bool(_calls) and any(ln.strip() == "fix_ids=reg_ids," for ln in _calls[0].splitlines()),
+    "...and the Stop segment's one call passes the fix-set's own ids",
+    bool(_calls) and _hands_own_ids(_calls[0].splitlines()),
     True,
 )
 
