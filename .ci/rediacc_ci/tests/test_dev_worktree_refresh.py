@@ -212,3 +212,254 @@ def test_refresh_failed_checkout_rolls_every_tree_back(tmp_path, monkeypatch):
     assert spike.must(tree, "rev-parse", "HEAD") == before["."]
     assert spike.must(tree / SUB, "rev-parse", "HEAD") == before[SUB]
     assert "refreshed_from" not in record_of(repo, "r")
+
+
+# ---- `--resolve` and `--abort`: a conflict settled inside the lease tree ----
+
+
+def stopped_lease(tmp_path):
+    """A lease whose console commit conflicts with a live edit of `code.txt`, with the live branch also moved in the submodule. Returns (repo, tree, heads before, live tip, live submodule tip)."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree, "code.txt", "lease side\n")
+    before = {
+        ".": spike.must(tree, "rev-parse", "HEAD"),
+        SUB: spike.must(tree / SUB, "rev-parse", "HEAD"),
+    }
+    _tip, sub_tip = advance_live(repo)
+    spike.write(repo.root / "code.txt", "live side\n")
+    spike.commit_all(repo.root, "console: live edit")
+    return repo, tree, before, spike.must(repo.root, "rev-parse", "HEAD"), sub_tip
+
+
+def rebasing(tree):
+    path = spike.must(tree, "rev-parse", "--path-format=absolute", "--git-path", "rebase-merge")
+    return pathlib.Path(path).is_dir()
+
+
+def settle(tree, text="settled\n"):
+    spike.write(tree / "code.txt", text)
+    spike.must(tree, "add", "--", "code.txt")
+
+
+def test_refresh_resolve_leaves_the_rebase_stopped_inside_the_lease(tmp_path):
+    repo, tree, before, _tip, sub_tip = stopped_lease(tmp_path)
+    live_before = spike.must(repo.root, "status", "--porcelain")
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 1, result.stdout
+    assert "code.txt" in result.stderr
+    assert "refresh r --resolve" in result.stderr, "the line names the command that goes on"
+    assert "refresh r --abort" in result.stderr, "and the one that gives up"
+    assert str(tree) in result.stderr
+    assert rebasing(tree), "the rebase is left stopped in the lease tree"
+    assert spike.must(tree, "diff", "--name-only", "--diff-filter=U") == "code.txt"
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") == sub_tip, "the earlier tree stays moved"
+    assert spike.must(repo.root, "status", "--porcelain") == live_before
+    stopped = record_of(repo, "r")["refresh_stopped"]
+    assert stopped["heads"] == before
+    assert "refreshed_from" not in record_of(repo, "r")
+
+
+def test_refresh_resolve_run_again_finishes_the_settled_rebase(tmp_path):
+    repo, tree, before, tip, sub_tip = stopped_lease(tmp_path)
+    spike.must(repo.root, "update-ref", spike.PIN_SPACE + "r", before["."])
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    assert not rebasing(tree)
+    assert spike.must(tree, "rev-parse", "HEAD~1") == tip
+    assert (tree / "code.txt").read_text(encoding="utf-8") == "settled\n"
+    assert spike.must(tree, "status", "--porcelain") == ""
+    record = record_of(repo, "r")
+    assert "refresh_stopped" not in record
+    assert record["base"] == {".": tip, SUB: sub_tip}
+    assert record["refreshed_from"]["."] != tip
+    head = spike.must(tree, "rev-parse", "HEAD")
+    assert spike.must(repo.root, "rev-parse", spike.PIN_SPACE + "r") == head
+
+
+def test_refresh_resolve_finishes_onto_the_tip_it_stopped_on(tmp_path):
+    """The live branch moves again while the lease is stopped: the second run finishes the rebase it began, onto the recorded tip, and a later plain refresh takes the newer one."""
+    repo, tree, _before, tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    spike.write(repo.root / "later.txt", "later\n")
+    spike.commit_all(repo.root, "console: later")
+    settle(tree)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 0
+    assert spike.must(tree, "rev-parse", "HEAD~1") == tip
+    assert record_of(repo, "r")["base"]["."] == tip
+    assert run_refresh(repo.root, "r").returncode == 0
+    assert (tree / "later.txt").is_file()
+
+
+def test_refresh_resolve_stops_again_at_the_next_commits_conflict(tmp_path):
+    """Two lease commits both edit the contested file: settling the first lets the rebase go on to the second, where it stops again, and settling that one finishes."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree, "code.txt", "lease one\n")
+    commit_in(tree, "code.txt", "lease two\n")
+    spike.write(repo.root / "code.txt", "live side\n")
+    spike.commit_all(repo.root, "console: live edit")
+    tip = spike.must(repo.root, "rev-parse", "HEAD")
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree, "settled one\n")
+    again = run_refresh(repo.root, "r", "--resolve")
+    assert again.returncode == 1, again.stdout
+    assert "next conflict" in again.stderr
+    assert "code.txt" in again.stderr
+    assert rebasing(tree)
+    assert "refresh_stopped" in record_of(repo, "r")
+    settle(tree, "settled two\n")
+    done = run_refresh(repo.root, "r", "--resolve")
+    assert done.returncode == 0, done.stderr
+    assert spike.must(tree, "rev-parse", "HEAD~2") == tip
+    assert (tree / "code.txt").read_text(encoding="utf-8") == "settled two\n"
+
+
+def test_refresh_resolve_a_settle_that_takes_the_live_side_finishes(tmp_path):
+    """The conflict is settled to exactly what the live tip holds, so the lease commit has nothing left: the second run still finishes, with the tree clean on the tip."""
+    repo, tree, _before, tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree, "live side\n")
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    assert not rebasing(tree)
+    assert spike.must(tree, "status", "--porcelain") == ""
+    assert spike.must(tree, "merge-base", tip, "HEAD") == tip
+    assert "refresh_stopped" not in record_of(repo, "r")
+
+
+def test_refresh_resolve_a_git_failure_after_the_settled_rebase_puts_every_tree_back(
+    tmp_path, monkeypatch
+):
+    """The submodule's stopped rebase is settled and goes on, then the console checkout fails: no half-moved lease is left, every tree is back at the head it had and the stopped marker is gone."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree / SUB, "clash.txt", "lease side\n")
+    before = {
+        ".": spike.must(tree, "rev-parse", "HEAD"),
+        SUB: spike.must(tree / SUB, "rev-parse", "HEAD"),
+    }
+    spike.write(repo.root / SUB / "clash.txt", "live side\n")
+    spike.commit_all(repo.root / SUB, "sub: live clash")
+    spike.write(repo.root / "live.txt", "live\n")
+    spike.commit_all(repo.root, "console: live")
+    with pytest.raises(refresh_mod.RefreshStoppedError, match=r"clash\.txt"):
+        refresh_mod.refresh(repo.root, "r", refresh_mod.RESOLVE)
+    assert rebasing(tree / SUB)
+    spike.write(tree / SUB / "clash.txt", "settled\n")
+    spike.must(tree / SUB, "add", "--", "clash.txt")
+    real_must = spike.must
+
+    def failing_must(cwd, *args):
+        if args[:1] == ("checkout",):
+            raise RuntimeError("git checkout failed in %s: simulated" % cwd)
+        return real_must(cwd, *args)
+
+    monkeypatch.setattr(spike, "must", failing_must)
+    with pytest.raises(RuntimeError, match="simulated"):
+        refresh_mod.refresh(repo.root, "r", refresh_mod.RESOLVE)
+    monkeypatch.setattr(spike, "must", real_must)
+    assert not rebasing(tree / SUB)
+    assert spike.must(tree, "rev-parse", "HEAD") == before["."]
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") == before[SUB]
+    record = record_of(repo, "r")
+    assert "refresh_stopped" not in record
+    assert "refreshed_from" not in record
+
+
+def test_refresh_refuses_a_mode_it_does_not_know(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    cut(repo)
+    with pytest.raises(lease.LeaseRefusedError, match="knows no mode"):
+        refresh_mod.refresh(repo.root, "r", "--force")
+
+
+def test_refresh_resolve_names_an_unreadable_stopped_entry(tmp_path):
+    """A stopped entry that lost its heads is named, with the lease and the key, instead of being read as nothing stopped."""
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    path = repo.root / ".git" / lease.RECORD_DIR / "r.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    del record["refresh_stopped"]["heads"]
+    path.write_text(json.dumps(record), encoding="utf-8")
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 1
+    assert "refresh_stopped" in result.stderr
+    assert "cannot be read" in result.stderr
+    assert rebasing(tree), "nothing is moved on an entry that cannot be read"
+
+
+def test_refresh_resolve_run_again_with_an_unsettled_path_stays_stopped(tmp_path):
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 1
+    assert "code.txt" in result.stderr
+    assert "still" in result.stderr
+    assert rebasing(tree)
+    assert record_of(repo, "r")["refresh_stopped"]["heads"] == before
+
+
+def test_refresh_abort_puts_every_tree_back(tmp_path):
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    result = run_refresh(repo.root, "r", "--abort")
+    assert result.returncode == 0, result.stderr
+    assert not rebasing(tree)
+    assert spike.must(tree, "rev-parse", "HEAD") == before["."]
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") == before[SUB]
+    assert (tree / "code.txt").read_text(encoding="utf-8") == "lease side\n"
+    assert spike.must(tree, "status", "--porcelain") == ""
+    record = record_of(repo, "r")
+    assert "refresh_stopped" not in record
+    assert "refreshed_from" not in record
+
+
+def test_refresh_plain_is_refused_while_a_refresh_is_stopped(tmp_path):
+    """A plain refresh neither finishes nor drops a stopped one: it names both commands and changes nothing."""
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 1
+    assert "--resolve" in result.stderr
+    assert "--abort" in result.stderr
+    assert rebasing(tree)
+    assert "refresh_stopped" in record_of(repo, "r")
+
+
+def test_refresh_abort_with_nothing_stopped_is_refused_and_moves_nothing(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    old = spike.must(tree, "rev-parse", "HEAD")
+    advance_live(repo)
+    result = run_refresh(repo.root, "r", "--abort")
+    assert result.returncode == 1
+    assert "no stopped refresh" in result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == old
+
+
+def test_refresh_resolve_control_without_a_conflict_refreshes_as_the_plain_form(tmp_path):
+    """Control: `--resolve` on a lease that rebases cleanly finishes in one run and leaves no stopped marker."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree, "mine.txt", "mine\n")
+    tip, _sub = advance_live(repo)
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD~1") == tip
+    assert not rebasing(tree)
+    assert "refresh_stopped" not in record_of(repo, "r")
+
+
+def test_refresh_refuses_an_unknown_flag_and_two_flags(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    old = spike.must(tree, "rev-parse", "HEAD")
+    advance_live(repo)
+    for args in (("r", "--force"), ("r", "--resolve", "--abort"), ("--resolve",)):
+        result = run_refresh(repo.root, *args)
+        assert result.returncode == 1, args
+        assert "Usage: ./run.sh worktree refresh <id> [--resolve|--abort]" in result.stderr, args
+    assert spike.must(tree, "rev-parse", "HEAD") == old

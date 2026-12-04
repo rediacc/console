@@ -2,6 +2,8 @@
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
+A pick that applies to nothing (HEAD already holds its change through another commit) is skipped with `cherry-pick --skip` and recorded in the superseded ledger with the HEAD that held it, the row gc reads as landed. A single land leaves a pick it cannot settle in progress for the lead. A batch (`land_batch`) leaves none: it aborts the pick, takes the lease's own commits back with `reset --keep` once every commit since the lease began is that lease's, names the lease `deferred:` and goes on with the next one.
+
 `execute` is the testable core: it takes the resolved plan and runs git in the directories given.
 """
 
@@ -49,6 +51,9 @@ REGISTRY_REL = pathlib.PurePath(".ci", "config", "generated-artifacts.json")
 RECORDS_REL = pathlib.PurePath(".ci", "cache", "live-deploys")
 # The regenerate keys that mean gen-docs: the registry id of the doc regions and the resolver's own name when a rule carries no registry id.
 GEN_DOCS_KEYS = ("doc-regions", "gen-docs-region")
+# The superseded ledger under the console store, which gc and the Stop hook read as landed: `worktree_lease.RECORD_DIR` and `wl_worktrees.SUPERSEDED_LEDGER`, held equal by test_dev_worktree_land_run.py.
+SUPERSEDED_REL = pathlib.PurePath("rediacc-worktrees", "superseded.jsonl")
+PICKED_LINE = "(cherry picked from commit %s)"
 HAND_EDITED = "hand-edited"
 TAKE_HEAD = "take-head"
 # `--all` (D1): the lock `worktree refresh` and the review hook read, the check step's fallback and its migration check.
@@ -278,7 +283,7 @@ def _read(path):
 
 @dataclasses.dataclass
 class Context:
-    """What the conflict resolution of one run reads: the resolver table (loaded on the first conflict), the registry generators, the gen-docs command and the bench inputs of a migration renumber. `migrations` collects `(key, landed sha, renames)` per migration pick."""
+    """What the conflict resolution of one run reads: the resolver table (loaded on the first conflict), the registry generators, the gen-docs command and the bench inputs of a migration renumber. `migrations` collects `(key, landed sha, renames)` per migration pick. `execute` writes back `lease_id`, `skipped` (the lease shas whose pick was empty and skipped) and `picks_done` (True once every pick landed or was skipped, so a later failure is not a pick's)."""
 
     live: pathlib.Path
     gen_cmd: tuple = GEN_DOCS
@@ -287,6 +292,9 @@ class Context:
     records_dir: pathlib.Path | None = None
     bench_unapplied: tuple = ()
     migrations: list = dataclasses.field(default_factory=list)
+    lease_id: str = ""
+    skipped: list = dataclasses.field(default_factory=list)
+    picks_done: bool = False
 
     def resolvers(self, emit):
         if self.table is None:
@@ -482,6 +490,100 @@ def _continue(cwd):
     return retry_lock(cwd, "cherry-pick", "--continue", env=continue_env())
 
 
+def _again_on_lock(cwd, *args):
+    """A git step run again exactly as given while it fails on a held lock. `retry_lock` turns a locked cherry-pick step into `--continue`, which is neither a `--skip` nor an `--abort`."""
+    done = git(cwd, *args)
+    for wait in LOCK_WAITS:
+        if not held_lock(cwd, done):
+            return done
+        SLEEP(wait)
+        done = git(cwd, *args)
+    return done
+
+
+def _pick_head(cwd) -> str:
+    return git(cwd, "rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD").stdout.strip()
+
+
+def _applies_to_nothing(cwd) -> bool:
+    """True when the pick in progress conflicts nowhere and its result is HEAD's own tree: git merges the picked commit onto HEAD in memory (`merge-tree`) and the tree it writes is the one HEAD holds.
+
+    The proof is the merge, not the index: a pick a lock stopped before it wrote the index also shows an index equal to HEAD. A merge-tree that fails or conflicts, or a tree git cannot name, is not read as empty, so the pick stops as any other."""
+    sha = _pick_head(cwd)
+    if not sha or _unmerged(cwd):
+        return False
+    merged = git(cwd, "merge-tree", "--write-tree", "--merge-base=%s^" % sha, "HEAD", sha)
+    tree = git(cwd, "rev-parse", "HEAD^{tree}")
+    if merged.returncode != 0 or tree.returncode != 0:
+        return False
+    return merged.stdout.strip() == tree.stdout.strip() != ""
+
+
+def _resolved_to_nothing(cwd) -> bool:
+    """True when the pick whose conflicts were just resolved and staged leaves the index equal to HEAD: every hunk took HEAD's side, so nothing is left to commit. Only for a pick that did apply (it had conflicted paths); `_applies_to_nothing` judges one that stopped without a conflict."""
+    return (
+        bool(_pick_head(cwd))
+        and not _unmerged(cwd)
+        and git(cwd, "diff", "--cached", "--quiet").returncode == 0
+    )
+
+
+def _record_skipped(ctx, sha, head, emit):
+    """One superseded-ledger row naming `head` as where the empty pick `sha` landed, appended on a fresh line as `worktree_lease._ledger_write` does. A row that cannot be written is named in a note with the gc command that records it by hand."""
+    row = {
+        "sha": sha,
+        "landed": head,
+        "lease": ctx.lease_id,
+        "reason": "the pick applied to nothing: %s already held the change" % head[:12],
+        "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    store = git(ctx.live, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    why = ""
+    if store.returncode != 0 or not store.stdout.strip():
+        why = "git could not name the store of %s: %s" % (
+            ctx.live,
+            _first_line(store.stderr) or "rc=%d" % store.returncode,
+        )
+    else:
+        path = pathlib.Path(store.stdout.strip()) / SUPERSEDED_REL
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a+b") as handle:
+                handle.seek(0, os.SEEK_END)
+                lead = b""
+                if handle.tell():
+                    handle.seek(-1, os.SEEK_END)
+                    lead = b"" if handle.read(1) == b"\n" else b"\n"
+                handle.write(lead + (json.dumps(row, sort_keys=True) + "\n").encode("utf-8"))
+        except OSError as exc:
+            why = "%s: %s" % (path, exc)
+    if why:
+        emit(
+            "note: the superseded row of the empty pick %s was not written (%s), so gc reads the commit as unlanded and keeps lease %s; "
+            "record it with `./run.sh worktree gc --id %s --write --superseded-by %s=%s --reason '<why>'`"
+            % (sha[:12], why, ctx.lease_id, ctx.lease_id, sha, head)
+        )
+
+
+def _skip_empty(cwd, key, run, ctx):
+    """`cherry-pick --skip` for the empty pick in progress in `cwd`, one `skip-empty` step line. Returns git's result (of a sequence: the rest of it, which may stop on a later commit), or None when the pick is still the one in progress, with the stop line emitted."""
+    sha = _pick_head(cwd)
+    head = git(cwd, "rev-parse", "HEAD").stdout.strip()
+    done = _again_on_lock(cwd, "cherry-pick", "--skip")
+    name = "skip-empty %s %s" % (key, sha[:12])
+    if _pick_head(cwd) == sha:
+        run.step(name, done.returncode or 1, (done.stderr or done.stdout).strip()[-TAIL:])
+        run.emit(
+            "stop: the empty pick of %s could not be skipped; the cherry-pick is left in progress"
+            % sha[:12]
+        )
+        return None
+    run.step(name, 0, "it applies to nothing, HEAD already holds it")
+    ctx.skipped.append(sha)
+    _record_skipped(ctx, sha, head, run.emit)
+    return done
+
+
 def _adds_migration(sub, sha):
     """True when the commit adds a `drizzle/NNNN_<slug>.sql` migration and the checkout holds a drizzle journal: it lands through `land_migrations`."""
     if not (pathlib.Path(sub) / land_migrations.JOURNAL).is_file():
@@ -529,13 +631,22 @@ def _land_migration(run, ctx, key, sub, sha):
 
 
 def _pick_group(run, ctx, key, sub, shas):
-    """One `cherry-pick -x` sequence, settling each conflict the table settles and continuing. True on success."""
+    """One `cherry-pick -x` sequence, settling each conflict the table settles, skipping each commit that applies to nothing, and continuing. True on success."""
     prefix = key.rstrip("/") + "/"
     pick = retry_lock(sub, "cherry-pick", "-x", *shas)
-    # Each continue either finishes the sequence or stops on the next commit's conflict; one resolve per commit at most.
-    for _round in range(len(shas) + 1):
+    # Each continue or skip either finishes the sequence or stops on the next commit; per commit at most one resolve and one skip (a resolve that took HEAD's side everywhere leaves an empty pick).
+    resolved_sha = ""
+    for _round in range(2 * len(shas) + 1):
         if pick.returncode == 0 or held_lock(sub, pick) or not _picking(sub):
             break
+        current = _pick_head(sub)
+        if _resolved_to_nothing(sub) if current == resolved_sha else _applies_to_nothing(sub):
+            skipped = _skip_empty(sub, key, run, ctx)
+            if skipped is None:
+                return False
+            pick = skipped
+            continue
+        resolved_sha = current
         resolved = resolve_pick(sub, key, run, ctx, run.emit)
         if resolved is False:
             return False
@@ -570,15 +681,23 @@ def _land_sub(plan, run, key, sub, shas, branch, ctx):
         if not ok:
             return False
     landed = git(sub, "rev-list", "--reverse", "%s..HEAD" % before).stdout.split()
-    if len(landed) == len(shas):
-        run.landed.extend(zip(shas, landed, strict=True))
+    # A skipped empty pick lands no commit, so the count is held against the commits that were not skipped.
+    kept = [sha for sha in shas if sha not in ctx.skipped]
+    if len(landed) == len(kept):
+        run.landed.extend(zip(kept, landed, strict=True))
     elif run.step(
         "landed-count %s" % key,
         1,
-        "picked %d commit(s) but %d landed; no gitlink commit bumps a partial tip"
-        % (len(shas), len(landed)),
+        "picked %d commit(s), %d of them empty and skipped, but %d landed; no gitlink commit bumps a partial tip"
+        % (len(shas), len(shas) - len(kept), len(landed)),
     ):
         return False
+    if not landed:
+        run.emit(
+            "note: every pick of %s was empty, so its tip did not move and no gitlink commit is made"
+            % key
+        )
+        return True
     return _land_gitlink(plan, run, key, landed, shas)
 
 
@@ -598,16 +717,20 @@ def _land_gitlink(plan, run, key, landed, shas):
 
 
 def _land_console(plan, run, ctx, sha):
-    """One console pick, settled by the table on a conflict. True on success."""
+    """One console pick, settled by the table on a conflict and skipped when it applies to nothing. True on success."""
     live = plan.live
     pick = retry_lock(live, "cherry-pick", "-x", sha)
     if pick.returncode == 0:
         run.step("pick %s" % sha[:12], 0)
         run.landed.append((sha, git(live, "rev-parse", "HEAD").stdout.strip()))
         return True
+    if not held_lock(live, pick) and _applies_to_nothing(live):
+        return _skip_empty(live, ".", run, ctx) is not None
     resolved = None if held_lock(live, pick) else resolve_pick(live, ".", run, ctx, run.emit)
     if resolved is False:
         return False
+    if resolved and _resolved_to_nothing(live):
+        return _skip_empty(live, ".", run, ctx) is not None
     if resolved:
         cont = _continue(live)
         if run.step(
@@ -677,6 +800,7 @@ def execute(
     ctx.generators = generators if generators is not None else ctx.generators
     ctx.records_dir = records_dir if records_dir is not None else ctx.records_dir
     ctx.bench_unapplied = tuple(bench_unapplied) or ctx.bench_unapplied
+    ctx.lease_id = plan.lease_id
     live = plan.live
     dirty = _dirty_index([live, *(d for _k, d, _s in plan.subs)])
     if dirty:
@@ -690,6 +814,7 @@ def execute(
     for sha in _skip_landed(live, plan.console, ".", emit):
         if not _land_console(plan, run, ctx, sha):
             return 1
+    ctx.picks_done = True
     if me:
         _mark_reviews(plan, run, me)
     return run.rc
@@ -1563,7 +1688,7 @@ def land_batch(
 ) -> int:
     """`./run.sh worktree land --batch <id>... --all --me <me>`: every lease's picks in order, one generate, one check, then per green lease its ticks, after-picks, review-commit and gc. Returns 0 only when every lease landed green and every step passed.
 
-    Refused before anything runs: no lease, a lease named twice, leases landing into different checkouts, any dirty lease, and what `land_all` refuses (a pick, merge or rebase in progress, a staged change, another live land holding the lock). A pick that stops stops the batch there: the earlier leases stay landed and are named as unchecked and unticked, and no check runs over a tree with a pick in progress."""
+    Refused before anything runs: no lease, a lease named twice, leases landing into different checkouts, any dirty lease, and what `land_all` refuses (a pick, merge or rebase in progress, a staged change, another live land holding the lock). A lease whose picks stop is deferred, not the batch: its pick is aborted, its own commits are taken back with `reset --keep`, a `deferred:` line names it with its paths and the refresh that settles it in its own tree, and the later leases are picked; the leases that landed are generated, checked and ticked, and the batch returns 1 with the deferred count in its summary. Only a rollback that is refused (a commit of another session sits among the lease's, a staged change is left) or fails stops the batch there: the earlier leases stay landed and are named as unchecked and unticked. No check runs over a tree with a pick in progress."""
     run = Runner(emit)
     if not leases:
         emit(
@@ -1635,13 +1760,89 @@ def _lease_messages(plan):
     ]
 
 
+def _foreign(cwd, before, shas, subjects=()):
+    """Why `before..HEAD` in `cwd` holds more than this lease's own landing, or "" when it holds nothing else.
+
+    A commit is the lease's own when its message carries the `-x` line of one of `shas` (a pick, a continued pick or a renumbered migration all carry it) or its subject is one of `subjects`, the lease's gitlink commits. Anything else is a commit another session made in the checkout meanwhile, which a reset to `before` would drop. A HEAD that no longer descends from `before`, and a git that cannot list or read the range, are named too."""
+    if git(cwd, "merge-base", "--is-ancestor", before, "HEAD").returncode != 0:
+        return "HEAD no longer descends from %s" % before[:12]
+    listed = git(cwd, "rev-list", "%s..HEAD" % before)
+    if listed.returncode != 0:
+        return "git could not list %s..HEAD: %s" % (
+            before[:12],
+            _first_line(listed.stderr) or "rc=%d" % listed.returncode,
+        )
+    own = {PICKED_LINE % sha for sha in shas}
+    for sha in listed.stdout.split():
+        shown = git(cwd, "log", "-1", "--format=%B", sha)
+        if shown.returncode != 0:
+            return "git could not read commit %s: %s" % (
+                sha[:12],
+                _first_line(shown.stderr) or "rc=%d" % shown.returncode,
+            )
+        body = [line.strip() for line in shown.stdout.splitlines()]
+        if not own.intersection(body) and not (body and body[0] in subjects):
+            return "commit %s is no pick of this lease" % sha[:12]
+    return ""
+
+
+def _roll_back(plan, befores, run):
+    """Take a stopped lease out of the checkout. Returns `(rolled back, conflicted paths)`.
+
+    First every pick or sequence the lease left in progress is aborted, in the console and each of its submodules, so none stays open whatever follows. Then, only when no checkout holds a staged change (a migration pick stops applied and uncommitted) and `_foreign` finds nothing but the lease's own commits since `befores`, each checkout that moved is reset to its `befores` head with `reset --keep`, the console first: a console reset that fails leaves the submodules as they were. Each abort and each reset is one step line; a refusal is a `rollback` step with rc 1 and its reason, and nothing is reset."""
+    name = plan.lease_id
+    dirs = [(".", plan.live, plan.console), *((key, d, shas) for key, d, shas in plan.subs)]
+    paths = [
+        ("" if key == "." else key.rstrip("/") + "/") + p
+        for key, d, _shas in reversed(dirs)
+        for p in _unmerged(d)
+    ]
+    for key, d, _shas in dirs:
+        if not (_picking(d) or _sequencing(d)):
+            continue
+        done = _again_on_lock(d, "cherry-pick", "--abort")
+        tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
+        if run.step("abort-pick %s %s" % (name, key), done.returncode, tail):
+            return False, paths
+    subjects = tuple(
+        "chore(%s): land lease %s commits" % (pathlib.PurePath(key).name, name)
+        for key, _d, _shas in plan.subs
+    )
+    for key, d, shas in dirs:
+        why = (
+            "a staged change is left in %s" % d
+            if _dirty_index([d])
+            else _foreign(d, befores[key], shas, subjects if key == "." else ())
+        )
+        if why:
+            run.step("rollback %s %s" % (name, key), 1, why)
+            return False, paths
+    for key, d, _shas in dirs:
+        if git(d, "rev-parse", "HEAD").stdout.strip() == befores[key]:
+            continue
+        done = retry_lock(d, "reset", "--quiet", "--keep", befores[key])
+        detail = (
+            (done.stderr or done.stdout).strip()[-TAIL:]
+            if done.returncode
+            else "back at %s" % befores[key][:12]
+        )
+        if run.step("rollback %s %s" % (name, key), done.returncode, detail):
+            return False, paths
+    return True, paths
+
+
 def _batch_picks(leases, me, run, kw):
-    """Each lease's picks in order. Returns `(landed, stopped)`: the `_Landed` leases, and whether a pick stopped the batch."""
-    landed = []
+    """Each lease's picks in order. Returns `(landed, deferred, stopped)`: the `_Landed` leases, the ids of the leases rolled back and left for the next batch, and whether the batch had to stop.
+
+    A lease whose picks stop is rolled back (`_roll_back`) and named in a `deferred:` line, and the next lease is picked. The batch stops only when the rollback is refused or fails, or when a lease's picks all landed and a later step of it failed (a review mark), since its commits then stay in the checkout unchecked."""
+    landed, deferred = [], []
     for item in leases:
         plan = item.plan
         ctx = Context(plan.live)
         before = git(plan.live, "rev-parse", "HEAD").stdout.strip()
+        befores = {".": before}
+        for key, sub, _shas in plan.subs:
+            befores[key] = git(sub, "rev-parse", "HEAD").stdout.strip()
         rc = execute(
             plan,
             emit=run.emit,
@@ -1654,22 +1855,47 @@ def _batch_picks(leases, me, run, kw):
             ctx=ctx,
         )
         if run.step("picks %s" % plan.lease_id, rc):
+            if ctx.picks_done:
+                why = "landed every pick and a later step of it failed, so its commits stay"
+            else:
+                rolled, paths = _roll_back(plan, befores, run)
+                if rolled:
+                    deferred.append(plan.lease_id)
+                    run.emit(_deferred_line(plan.lease_id, paths))
+                    continue
+                why = "stopped at a pick and is not rolled back (the step above names why), so what it landed stays; no pick is left in progress unless an `abort-pick` step failed"
             run.emit(
-                "stop: lease %s stopped at a pick; no later lease is picked and nothing is checked"
-                % plan.lease_id
+                "stop: lease %s %s; no later lease is picked and nothing is checked"
+                % (plan.lease_id, why)
             )
             if landed:
                 names = " ".join(x.item.plan.lease_id for x in landed)
                 run.emit(
-                    "stop: lease(s) %s are landed and not checked, ticked or collected; settle the pick, "
+                    "stop: lease(s) %s are landed and not checked, ticked or collected; settle lease %s, "
                     "then check them (`%s --paths <their paths>`), run `./run.sh worktree land <id> --ticks --run` "
-                    "and `./run.sh worktree gc --id <id> --write` for each" % (names, NARROW)
+                    "and `./run.sh worktree gc --id <id> --write` for each"
+                    % (names, plan.lease_id, NARROW)
                 )
-            return landed, True
+            return landed, deferred, True
         after = git(plan.live, "rev-parse", "HEAD").stdout.strip()
         changed = git(plan.live, "diff", "--name-only", "%s..%s" % (before, after)).stdout.split()
         landed.append(_Landed(item, ctx, _lease_messages(plan), changed))
-    return landed, False
+    return landed, deferred, False
+
+
+def _deferred_line(lease_id, paths):
+    """The `deferred:` line of a lease rolled back out of the batch: its conflicted paths and the refresh that stops the rebase inside the lease tree, or, with no conflicted path, a pointer to the stop line that names why."""
+    if paths:
+        return (
+            "deferred: lease %s: %s; its picks are taken back and the next lease goes on. Once this batch ends, "
+            "`./run.sh worktree refresh %s --resolve` stops the rebase on those paths inside the lease tree; "
+            "settle them there, run the same command again, and the lease lands with the next batch"
+            % (lease_id, " ".join(paths), lease_id)
+        )
+    return (
+        "deferred: lease %s: no conflicted path (its stop line above names why); its picks are taken back "
+        "and the next lease goes on" % lease_id
+    )
 
 
 def _batch_check(landed, run, narrow, common, lock, base=None):
@@ -1690,6 +1916,16 @@ def _batch_check(landed, run, narrow, common, lock, base=None):
         name = entry.item.plan.lease_id
         if not any(entry.messages):
             run.emit("note: lease %s landed no commit, so its check runs nothing" % name)
+            continue
+        picked = [
+            *(s for _k, _d, shas in entry.item.plan.subs for s in shas),
+            *entry.item.plan.console,
+        ]
+        if not entry.paths and picked and all(sha in entry.ctx.skipped for sha in picked):
+            run.emit(
+                "note: lease %s: every pick was empty and skipped (HEAD already held each change), so its check runs nothing"
+                % name
+            )
             continue
         # As `_check`: the lease's own commands, else the narrow run; the journal check after either when a migration landed.
         commands = check_commands(entry.messages, entry.item.steps.box_text, run.emit)
@@ -1786,8 +2022,12 @@ def _land_batch_locked(leases, me, run, **kw):
             emit("refused: %s; nothing was picked" % why)
             return 1
     before = git(live, "rev-parse", "HEAD").stdout.strip()
-    landed, stopped = _batch_picks(leases, me, run, kw)
+    landed, deferred, stopped = _batch_picks(leases, me, run, kw)
     if stopped:
+        return 1
+    held = ", %d deferred%s" % (len(deferred), " (%s)" % " ".join(deferred) if deferred else "")
+    if not landed:
+        emit("batch: 0 lease(s) landed%s; nothing is generated, checked or ticked" % held)
         return 1
     ids = [x.item.plan.lease_id for x in landed]
     messages = [m for x in landed for m in x.messages]
@@ -1842,9 +2082,10 @@ def _land_batch_locked(leases, me, run, **kw):
     for line in _tick_commit_lines([p for p in written if p in still]):
         emit(line)
     emit(
-        "batch: %d lease(s) landed, %d ticked, %d red%s, %d failed after the check%s; %d narrow run(s) for %d lease(s)"
+        "batch: %d lease(s) landed%s, %d ticked, %d red%s, %d failed after the check%s; %d narrow run(s) for %d lease(s)"
         % (
             len(ids),
+            held,
             len(ticked),
             len(red),
             " (%s)" % " ".join(n for n in ids if n in red) if red else "",

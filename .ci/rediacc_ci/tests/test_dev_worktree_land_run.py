@@ -1606,26 +1606,428 @@ def test_batch_a_red_accept_command_is_named_and_the_others_tick(repo, tmp_path)
     )
 
 
-def test_batch_a_conflict_at_lease_two_stops_with_lease_one_landed(repo, tmp_path):
-    """Planted control (2): lease two conflicts with lease one; the batch stops there, lease one stays landed and lease three is never picked."""
+def _picking_anything(root):
+    return (root / ".git" / "CHERRY_PICK_HEAD").exists() or (root / ".git" / "sequencer").exists()
+
+
+def test_batch_defers_the_conflicting_lease_and_lands_the_rest(repo, tmp_path):
+    """Lease two conflicts with lease one: its pick is aborted, it is named deferred with its paths and the refresh command, and leases one and three are landed, checked, ticked and collected."""
     narrow, runs = fake_narrow(tmp_path)
     one = batch_lease(repo, "l1", {"code.txt": "one\n"})
     two = batch_lease(repo, "l2", {"code.txt": "two\n"})
     three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
     rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
     assert rc == 1, lines
-    assert "cherry picked from commit %s" % one[2] in sh(repo, "log", "-1", "--format=%B")
+    assert not _picking_anything(repo), "no pick is left open in the main checkout"
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+    assert (repo / "code.txt").read_text() == "one\n"
+    assert (repo / "f3.txt").is_file(), "the lease after the deferred one still lands"
+    log = sh(repo, "log", "--format=%B")
+    assert "cherry picked from commit %s" % one[2] in log
+    assert "cherry picked from commit %s" % three[2] in log
+    assert "cherry picked from commit %s" % two[2] not in log
     assert "step picks l1 rc=0" in lines, lines
     assert "step picks l2 rc=1" in lines, lines
+    assert "step picks l3 rc=0" in lines, lines
+    assert (one[1].ran, two[1].ran, three[1].ran) == (FULL, [], FULL), lines
+    deferred = [line for line in lines if line.startswith("deferred: ")]
+    assert len(deferred) == 1, lines
+    assert deferred[0].startswith("deferred: lease l2: code.txt"), deferred
+    assert "./run.sh worktree refresh l2 --resolve" in deferred[0], deferred
+    assert runs() == [["code.txt", "f3.txt"]] * 2, "the base run, then ONE check over what landed"
+    summary = [line for line in lines if line.startswith("batch: ")]
+    assert summary, lines
+    assert "2 lease(s) landed, 1 deferred (l2)" in summary[-1], summary
+    assert "2 ticked" in summary[-1], summary
+    assert not any(line.startswith("stop: lease") for line in lines), lines
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_batch_control_no_conflict_names_no_deferred_lease(repo, tmp_path):
+    """Control: a batch with no conflict prints no `deferred:` line, no rollback step and a zero deferred count."""
+    narrow, _runs = fake_narrow(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], narrow=narrow)
+    assert rc == 0, lines
+    quiet = ("deferred:", "step rollback", "step abort-pick")
+    assert not any(line.startswith(quiet) for line in lines), lines
+    assert "2 lease(s) landed, 0 deferred," in [x for x in lines if x.startswith("batch: ")][-1]
+
+
+def test_batch_every_lease_deferred_checks_and_ticks_nothing(repo, tmp_path):
+    """The one lease of the batch conflicts with the live branch: nothing landed, so no generate, check or tick runs and the summary says so."""
+    narrow, runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"code.txt": "one\n"})
+    live_commit(repo, {"code.txt": "live\n"}, "feat: live")
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_batch([one[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert not _picking_anything(repo)
+    assert one[1].ran == [], lines
+    assert len(runs()) == 1, "only the base run"
+    assert not any(line.startswith(("step generate", "step check")) for line in lines), lines
+    assert "batch: 0 lease(s) landed, 1 deferred (l1)" in lines[-1], lines
+
+
+def two_commit_lease(repo, lease_id, first, second):
+    """A lease of two console commits on one side branch, oldest first: `first` then `second`, each `{name: text}`."""
+    sh(repo, "switch", "-q", "-c", "lease-two-%s" % lease_id, "live")
+    shas = []
+    for files in (first, second):
+        for name, text in files.items():
+            _write(repo, name, text)
+        sh(repo, "add", "--", *files)
+        sh(repo, "commit", "-q", "-m", NONE_BOX, "--", *files)
+        shas.append(sh(repo, "rev-parse", "HEAD"))
+    sh(repo, "switch", "-q", "live")
+    calls = Calls(repo)
+    plan = run.LandPlan(repo, lease_id, [], shas, dict.fromkeys(shas, NONE_BOX))
+    return run.BatchLease(plan, calls.steps(), "agent-%s" % lease_id, ()), calls, shas
+
+
+def test_batch_a_deferred_lease_loses_the_picks_it_already_landed(repo, tmp_path):
+    """The deferred lease's first commit landed before its second conflicted: `reset --keep` takes it back, so no half of a lease stays on the live branch."""
+    narrow, _runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"code.txt": "one\n"})
+    two = two_commit_lease(repo, "l2", {"g.txt": "g\n"}, {"code.txt": "two\n"})
+    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert not (repo / "g.txt").exists(), "the first pick of the deferred lease is rolled back"
+    assert "cherry picked from commit %s" % two[2][0] not in sh(repo, "log", "--format=%B")
+    assert "cherry picked from commit %s" % one[2] in sh(repo, "log", "-1", "--format=%B")
+    assert any(line.startswith("step rollback l2 . rc=0") for line in lines), lines
+    assert one[1].ran == FULL, lines
+    assert two[1].ran == [], lines
+
+
+def test_batch_reset_keep_is_refused_when_a_foreign_commit_sits_in_the_range(
+    repo, tmp_path, monkeypatch
+):
+    """A commit that is no pick of the lease lands between its picks (another session committing in the checkout): the pick is still aborted, the reset is refused by name, the foreign commit stays and the batch stops."""
+    narrow, _runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"code.txt": "one\n"})
+    two = two_commit_lease(repo, "l2", {"g.txt": "g\n"}, {"code.txt": "two\n"})
+    three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
+    real = run._land_console
+
+    def land_console(plan, runner, ctx, sha):
+        done = real(plan, runner, ctx, sha)
+        if sha == two[2][0]:
+            _write(repo, "foreign.txt", "theirs\n")
+            sh(repo, "add", "--", "foreign.txt")
+            sh(repo, "commit", "-q", "-m", "feat: a peer's commit", "--", "foreign.txt")
+        return done
+
+    monkeypatch.setattr(run, "_land_console", land_console)
+    rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert not _picking_anything(repo), "the pick is aborted even when the reset is refused"
+    assert sh(repo, "log", "-1", "--format=%s") == "feat: a peer's commit"
+    foreign = sh(repo, "rev-parse", "HEAD")
+    assert (repo / "foreign.txt").is_file()
+    assert (repo / "g.txt").is_file()
+    refused = [line for line in lines if line.startswith("step rollback l2 . rc=1")]
+    assert refused, lines
+    assert foreign[:12] in refused[0], lines
+    assert not any(line.startswith("deferred:") for line in lines), lines
     assert not any(line.startswith("step picks l3") for line in lines), lines
     assert not (repo / "f3.txt").exists()
     assert (one[1].ran, two[1].ran, three[1].ran) == ([], [], []), lines
-    assert runs() == [["code.txt", "f3.txt"]], (
-        "only the base run, before any pick: no check runs over a tree with a pick in progress"
-    )
-    stops = [line for line in lines if line.startswith("stop:")]
+    stops = [line for line in lines if line.startswith("stop: lease")]
+    assert any("l2" in line and "not rolled back" in line for line in stops), lines
     assert any("l1" in line and "not checked" in line for line in stops), lines
     assert not run.land_lock_path(repo).exists()
+
+
+def after_pick(monkeypatch, sha, act):
+    """Run `act()` right after the console pick of `sha` returns: what another session does in the checkout between two picks."""
+    real = run._land_console
+
+    def land_console(plan, runner, ctx, picked):
+        done = real(plan, runner, ctx, picked)
+        if picked == sha:
+            act()
+        return done
+
+    monkeypatch.setattr(run, "_land_console", land_console)
+
+
+def test_batch_a_reset_git_refuses_is_named_and_stops_the_batch(repo, tmp_path, monkeypatch):
+    """An uncommitted edit sits on a file the lease's first pick added: `reset --keep` refuses to overwrite it, the step carries git's reason, the edit survives and the batch stops with no pick open."""
+    narrow, _runs = fake_narrow(tmp_path)
+    two = two_commit_lease(repo, "l2", {"g.txt": "g\n"}, {"code.txt": "two\n"})
+    three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
+    live_commit(repo, {"code.txt": "live\n"}, "feat: live")
+    after_pick(monkeypatch, two[2][0], lambda: _write(repo, "g.txt", "a peer's edit\n"))
+    rc, lines = land_batch([two[0], three[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert not _picking_anything(repo)
+    assert (repo / "g.txt").read_text() == "a peer's edit\n"
+    refused = [line for line in lines if line.startswith("step rollback l2 . rc=")]
+    assert len(refused) == 1, lines
+    assert not refused[0].startswith("step rollback l2 . rc=0"), refused
+    assert "g.txt" in refused[0], refused
+    assert not any(line.startswith(("deferred:", "step picks l3")) for line in lines), lines
+    assert any(line.startswith("stop: lease l2") for line in lines), lines
+
+
+def test_batch_a_staged_change_left_behind_refuses_the_rollback(repo, tmp_path, monkeypatch):
+    """A change staged in the checkout between the lease's picks is not the lease's to drop: the rollback is refused by name and the staged file stays staged."""
+    narrow, _runs = fake_narrow(tmp_path)
+    two = two_commit_lease(repo, "l2", {"g.txt": "g\n"}, {"code.txt": "two\n"})
+    live_commit(repo, {"code.txt": "live\n"}, "feat: live")
+
+    def stage():
+        _write(repo, "staged.txt", "staged\n")
+        sh(repo, "add", "--", "staged.txt")
+
+    after_pick(monkeypatch, two[2][0], stage)
+    rc, lines = land_batch([two[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert not _picking_anything(repo)
+    assert "A  staged.txt" in sh(repo, "status", "--porcelain")
+    assert (repo / "g.txt").is_file(), "nothing is reset once the rollback is refused"
+    refused = [line for line in lines if line.startswith("step rollback l2 . rc=1")]
+    assert refused, lines
+    assert "staged change" in refused[0], refused
+    assert not any(line.startswith("deferred:") for line in lines), lines
+
+
+def test_batch_a_lease_that_stops_with_no_conflicted_path_is_deferred_without_the_refresh_advice(
+    repo, tmp_path
+):
+    """A pick that fails with no conflict (its commit is not in the store) leaves nothing to roll back: the lease is deferred, its line names no path and offers no refresh, and the next lease lands."""
+    narrow, _runs = fake_narrow(tmp_path)
+    gone = "1" * 40
+    calls = Calls(repo)
+    bad = run.BatchLease(run.LandPlan(repo, "l1", [], [gone], {gone: NONE_BOX}), calls.steps())
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([bad, two[0]], narrow=narrow)
+    assert rc == 1, lines
+    deferred = [line for line in lines if line.startswith("deferred: ")]
+    assert len(deferred) == 1, lines
+    assert deferred[0].startswith("deferred: lease l1: no conflicted path"), deferred
+    assert "refresh" not in deferred[0], deferred
+    assert not any(line.startswith(("step rollback", "step abort-pick")) for line in lines), lines
+    assert (calls.ran, two[1].ran) == ([], FULL), lines
+
+
+def test_batch_a_failed_review_mark_after_the_picks_is_not_rolled_back(repo, tmp_path):
+    """Every pick of the lease landed and its review mark failed: the commits are not a stopped pick, so nothing is reset, the batch stops and the line says the picks landed."""
+    narrow, _runs = fake_narrow(tmp_path)
+    script = repo / ".claude" / "hooks" / "stop" / "worklist.py"
+    script.parent.mkdir(parents=True)
+    script.write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"}, NONE_BOX + "Fixes-Review: abc12345.1\n")
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert (repo / "f1.txt").is_file(), "the landed picks stay"
+    assert not any(line.startswith(("step rollback", "deferred:")) for line in lines), lines
+    stops = [line for line in lines if line.startswith("stop: lease l1")]
+    assert stops, lines
+    assert "landed every pick" in stops[0], stops
+    assert not any(line.startswith("step picks l2") for line in lines), lines
+
+
+def test_a_resolve_that_takes_heads_side_everywhere_is_skipped_as_empty(repo):
+    """The lease only edited a generated region and the regenerate writes what HEAD already holds: the resolved pick has nothing to commit, so it is skipped instead of failing its continue."""
+    sha = lease_commit(repo, {"doc.md": "intro\n" + REGION % "lease"}, "docs: lease")
+    live_commit(repo, {"doc.md": "intro\n" + REGION % REGEN}, "docs: live")
+    head = sh(repo, "rev-parse", "HEAD")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 0, lines
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert not _picking_anything(repo)
+    assert any(line.startswith("step skip-empty . %s rc=0" % sha[:12]) for line in lines), lines
+    assert not any(line.startswith("step continue") for line in lines), lines
+
+
+def test_foreign_reads_a_gitlink_commit_of_the_lease_as_its_own(repo):
+    """Control for the range check: the lease's picks and its own gitlink commit pass, a commit with neither mark is named, and a HEAD moved off `before` is named."""
+    before = sh(repo, "rev-parse", "HEAD")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
+    sh(repo, "cherry-pick", "-x", sha)
+    live_commit(repo, {"doc.md": "bumped\n"}, "chore(account): land lease l9 commits")
+    subjects = ("chore(account): land lease l9 commits",)
+    assert run._foreign(repo, before, [sha], subjects) == ""
+    named = run._foreign(repo, before, [sha])
+    assert sh(repo, "rev-parse", "HEAD")[:12] in named, named
+    assert "is no pick of this lease" in named, named
+    assert "no longer descends" in run._foreign(repo, sha, [sha])
+
+
+def test_the_superseded_ledger_path_is_the_one_gc_reads():
+    """The row of an empty pick lands in the file `worktree gc` and the Stop hook read."""
+    hook = lease._hook_module("wl_worktrees")
+    assert run.SUPERSEDED_REL.parts == (lease.RECORD_DIR, hook.SUPERSEDED_LEDGER)
+    assert hook.PICKED_LINE == run.PICKED_LINE
+
+
+def ledger_rows(repo):
+    path = repo / ".git" / lease.RECORD_DIR / "superseded.jsonl"
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def another_road(repo):
+    """The live branch takes `code.txt: b` through a commit of another shape, so a lease commit making the same edit picks to nothing."""
+    live_commit(repo, {"code.txt": "b\n", "doc.md": "other\n"}, "feat: b by another road")
+    return sh(repo, "rev-parse", "HEAD")
+
+
+def test_an_empty_pick_is_skipped_and_recorded_as_landed(repo):
+    """The lease's change already sits in HEAD through another diff, so its pick applies to nothing: it is skipped, no pick is left open, and the superseded ledger names HEAD as where it landed, which is what gc reads."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
+    head = another_road(repo)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0, lines
+    assert not _picking_anything(repo)
+    assert sh(repo, "rev-parse", "HEAD") == head, "an empty pick adds no commit"
+    assert lines == [
+        "step skip-empty . %s rc=0 it applies to nothing, HEAD already holds it" % sha[:12]
+    ]
+    rows = ledger_rows(repo)
+    assert [(r["sha"], r["landed"], r["lease"]) for r in rows] == [(sha, head, "lease1")], rows
+
+
+def test_control_a_pick_that_changes_something_is_not_skipped(repo):
+    """Control: an ordinary pick lands as a commit, prints no skip line and writes no ledger row."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0
+    assert lines == ["step pick %s rc=0" % sha[:12]]
+    assert ledger_rows(repo) == []
+
+
+def test_control_a_conflicted_pick_is_not_read_as_empty(repo):
+    """Control: a pick with an unmerged path is a conflict, never an empty pick, and a single land still leaves it for the lead."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
+    live_commit(repo, {"code.txt": "c\n"}, "feat: c")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 1
+    assert not any("skip-empty" in line for line in lines), lines
+    assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
+    assert ledger_rows(repo) == []
+
+
+def test_an_unwritable_ledger_is_named_and_the_empty_pick_still_skips(repo):
+    """The ledger row cannot be written (its directory is a file): the skip still runs and a note names the failure and that gc keeps the lease."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
+    another_road(repo)
+    (repo / ".git" / lease.RECORD_DIR).write_text("in the way\n")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0, lines
+    assert not _picking_anything(repo)
+    notes = [line for line in lines if line.startswith("note: ")]
+    assert len(notes) == 1, lines
+    assert "superseded" in notes[0], notes
+    assert sha[:12] in notes[0], notes
+
+
+def test_an_empty_pick_inside_a_submodule_sequence_is_skipped_and_the_rest_lands(
+    repo, account, monkeypatch
+):
+    """The first of two account commits is already in HEAD: it is skipped, the second lands, and the landed count matches the commits that were not skipped."""
+    sh(account, "switch", "-q", "-c", "lease-seq", "live")
+    _write(account, "src/db/schema.ts", "export const users = 2;\n")
+    sh(account, "commit", "-q", "-m", "feat: users", "--", "src/db/schema.ts")
+    one = sh(account, "rev-parse", "HEAD")
+    _write(account, "src/other.ts", "export const o = 1;\n")
+    sh(account, "add", "--", "src/other.ts")
+    sh(account, "commit", "-q", "-m", "feat: other", "--", "src/other.ts")
+    two = sh(account, "rev-parse", "HEAD")
+    sh(account, "switch", "-q", "live")
+    _write(account, "src/db/schema.ts", "export const users = 2;\n")
+    _write(account, "src/side.ts", "export const s = 1;\n")
+    sh(account, "add", "--", "src/side.ts")
+    sh(account, "commit", "-q", "-m", "feat: another road", "--", "src/db/schema.ts", "src/side.ts")
+    bumped: list[tuple] = []
+    monkeypatch.setattr(run, "_land_gitlink", lambda *a: bumped.append(a) or True)
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, [one, two]), emit=lines.append) == 0, lines
+    assert (account / "src/other.ts").is_file()
+    assert not _picking_anything(account)
+    skip = "step skip-empty %s %s rc=0" % (ACCOUNT, one[:12])
+    assert any(line.startswith(skip) for line in lines), lines
+    assert len(bumped) == 1, lines
+    assert len(bumped[0][3]) == 1, "one landed commit is bumped"
+    assert not any(line.startswith("step landed-count") for line in lines), lines
+
+
+def test_a_submodule_whose_every_pick_is_empty_gets_no_gitlink_commit(repo, account, monkeypatch):
+    """The only account commit is already in HEAD: the tip does not move, so no gitlink commit is tried, and a note says so."""
+    sh(account, "switch", "-q", "-c", "lease-only", "live")
+    _write(account, "src/db/schema.ts", "export const users = 2;\n")
+    sh(account, "commit", "-q", "-m", "feat: users", "--", "src/db/schema.ts")
+    one = sh(account, "rev-parse", "HEAD")
+    sh(account, "switch", "-q", "live")
+    _write(account, "src/db/schema.ts", "export const users = 2;\n")
+    _write(account, "src/side.ts", "export const s = 1;\n")
+    sh(account, "add", "--", "src/side.ts")
+    sh(account, "commit", "-q", "-m", "feat: another road", "--", "src/db/schema.ts", "src/side.ts")
+    bumped: list[tuple] = []
+    monkeypatch.setattr(run, "_land_gitlink", lambda *a: bumped.append(a) or True)
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, [one]), emit=lines.append) == 0, lines
+    assert bumped == [], lines
+    assert any(line.startswith("note: every pick of %s was empty" % ACCOUNT) for line in lines), (
+        lines
+    )
+
+
+def failing_step(monkeypatch, flag):
+    """`cherry-pick <flag>` (`--skip` or `--abort`) fails with a reason of its own; every other git step runs."""
+    real = run._again_on_lock
+
+    def again(cwd, *args):
+        if args == ("cherry-pick", flag):
+            return subprocess.CompletedProcess(["git", *args], 1, "", "fatal: simulated %s" % flag)
+        return real(cwd, *args)
+
+    monkeypatch.setattr(run, "_again_on_lock", again)
+
+
+def test_an_empty_pick_git_cannot_skip_is_named_and_left_in_progress(repo, monkeypatch):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
+    another_road(repo)
+    failing_step(monkeypatch, "--skip")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 1, lines
+    assert lines[0] == "step skip-empty . %s rc=1 fatal: simulated --skip" % sha[:12], lines
+    assert lines[1].startswith("stop: the empty pick of %s could not be skipped" % sha[:12]), lines
+    assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
+    assert ledger_rows(repo) == []
+
+
+def test_batch_an_abort_git_refuses_is_named_and_nothing_is_reset(repo, tmp_path, monkeypatch):
+    """The abort of the conflicted pick fails: its step carries git's reason, no reset runs over a pick still open, and the batch stops."""
+    narrow, _runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"code.txt": "one\n"})
+    two = batch_lease(repo, "l2", {"code.txt": "two\n"})
+    three = batch_lease(repo, "l3", {"f3.txt": "x\n"})
+    failing_step(monkeypatch, "--abort")
+    rc, lines = land_batch([one[0], two[0], three[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert "step abort-pick l2 . rc=1 fatal: simulated --abort" in lines, lines
+    assert not any(line.startswith(("step rollback", "deferred:")) for line in lines), lines
+    assert not any(line.startswith("step picks l3") for line in lines), lines
+    assert any(line.startswith("stop: lease l2") for line in lines), lines
+    assert (repo / ".git" / "CHERRY_PICK_HEAD").exists(), "the fixture's abort never ran"
+
+
+def test_batch_a_lease_whose_every_pick_is_empty_is_ticked_and_collected(repo, tmp_path):
+    """A lease whose only pick is empty landed nothing new: no narrow run judges it, it is not named red, and its ticks and gc run."""
+    narrow, runs = fake_narrow(tmp_path)
+    one = batch_lease(repo, "l1", {"code.txt": "b\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    another_road(repo)
+    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    assert rc == 0, lines
+    assert (one[1].ran, two[1].ran) == (FULL, FULL), lines
+    assert not any(line.startswith("red: ") for line in lines), lines
+    assert any(line.startswith("note: lease l1") and "empty" in line for line in lines), lines
+    assert runs()[-1] == ["f2.txt"], "the check runs over the paths that landed"
 
 
 def test_control_single_land_all_runs_the_narrow_unchanged(repo, tmp_path):

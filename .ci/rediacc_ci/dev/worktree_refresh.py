@@ -1,6 +1,8 @@
 """`./run.sh worktree refresh <id>`: move a lease onto the live tip (PLAN-landing-all D4).
 
 A lease with no commits moves to the tip, each submodule tree to its new gitlink. A lease with commits is rebased onto it, submodules first, and a conflict aborts every tree back to the head it had, naming the paths. The pin moves by compare-and-swap and the record keeps `refreshed_from`.
+
+`--resolve` is the form for a lease a batch land deferred: a conflict leaves the rebase stopped inside the lease tree instead of aborting it, and the record keeps `refresh_stopped` (the heads every tree had and the tips the refresh was moving to). The paths are settled and staged in that tree, and the same command run again continues the rebase (a lease writer may not run `git rebase` itself) and finishes the refresh onto the recorded tips. `--abort` drops a stopped refresh and puts every tree back. A plain refresh of a stopped lease is refused and names both.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
 REFRESH_HELP = """\
-Usage: ./run.sh worktree refresh <id>
+Usage: ./run.sh worktree refresh <id> [--resolve|--abort]
 
 Run from the main checkout. Moves the lease <id> onto the live tip: a lease
 with no commits is checked out at the tip and its submodule trees at the new
@@ -25,9 +27,27 @@ compare-and-swap and the record keeps refreshed_from. Refused for a dirty
 lease, while a land holds rediacc-land.lock (it holds it for its picks and
 its tail, not for its check), for a lease whose own landing is running its
 check, and inside a lease tree. Other leases refresh while a check runs.
+
+  --resolve  a conflict leaves the rebase stopped inside the lease tree, with
+             the paths named. Settle them there, `git add` them, and run the
+             same command again: it continues the rebase and finishes the
+             refresh onto the tips it stopped on. The form for a lease that
+             `worktree land --batch` named deferred.
+  --abort    drop a stopped refresh: every tree goes back to the head it had.
+
+A plain refresh of a lease whose refresh is stopped is refused.
 """
 
+USAGE = "Usage: ./run.sh worktree refresh <id> [--resolve|--abort]"
+RESOLVE = "--resolve"
+ABORT = "--abort"
+# The record key of a refresh `--resolve` left stopped: `heads` ({key: the head each tree had}), `targets` ([[key, old base, new tip]], submodules first) and `tip` (the live tip it was moving to).
+STOPPED = "refresh_stopped"
 LAND_LOCK = "rediacc-land.lock"
+
+
+class RefreshStoppedError(lease.LeaseRefusedError):
+    """The refresh is left stopped inside the lease tree for its conflict to be settled; no tree is rolled back."""
 
 
 def _live_pid(lock):
@@ -73,8 +93,122 @@ def _move_pin(store, lease_id, new, old):
     spike.must(store, "update-ref", ref, new, old)
 
 
-def refresh(root, lease_id):
-    """Refresh lease `lease_id`; return the lines to print. Raises `LeaseRefusedError`, with every tree as it was, when it cannot."""
+def _rebasing(tree):
+    """True when a rebase is in progress in `tree`. A git that cannot name the path reads as none, and the step that follows then fails by name."""
+    for name in ("rebase-merge", "rebase-apply"):
+        path = spike.out(tree, "rev-parse", "--path-format=absolute", "--git-path", name)
+        if path and pathlib.Path(path).is_dir():
+            return True
+    return False
+
+
+def _changed_path(row):
+    """The path of an ordinary changed entry (`1 XY sub mH mI mW hH hI path`) of `git status --porcelain=v2`, or "" for any other row."""
+    fields = row.split(" ", 8)
+    return fields[8] if fields[0] == "1" and len(fields) == 9 else ""
+
+
+def _stored_targets(root, record, lease_id):
+    """`_targets` of a stopped refresh, read from its record so the second run finishes onto the tips the first one stopped on, wherever the live branch went since."""
+    stopped = record[STOPPED]
+    tree = pathlib.Path(record["path"])
+    found = []
+    try:
+        for key, old, new in stopped["targets"]:
+            store = root / ".git" if key == lease.CONSOLE else lease._store_of(root, key)
+            here = tree if key == lease.CONSOLE else tree / key
+            if store is None or not here.exists():
+                message = (
+                    "the lease holds no tree for %s, so its stopped refresh cannot go on; `./run.sh worktree refresh %s %s` is refused the same way, so the tree is restored by hand"
+                    % (key, lease_id, ABORT)
+                )
+                raise lease.LeaseRefusedError(message)
+            found.append((key, here, store, old, new))
+        heads = {key: stopped["heads"][key] for key, *_ in found}
+        return found, stopped["tip"], heads
+    except (KeyError, TypeError, ValueError) as exc:
+        message = "the %s entry in the record of lease %s cannot be read (%r)" % (
+            STOPPED,
+            lease_id,
+            exc,
+        )
+        raise lease.LeaseRefusedError(message) from exc
+
+
+def _restore(targets, heads):
+    """Every tree back at the head `heads` names: a rebase left in progress is aborted, then a tree whose HEAD still differs is reset to it. A git failure raises RuntimeError naming the step."""
+    for key, tree, *_ in targets:
+        if _rebasing(tree):
+            spike.must(tree, "rebase", "--abort")
+        if spike.must(tree, "rev-parse", "HEAD") != heads[key]:
+            spike.must(tree, "reset", "-q", "--hard", heads[key])
+
+
+def _how_to_go_on(lease_id, tree):
+    return (
+        "settle them in %s and `git add` them, then run `./run.sh worktree refresh %s %s` again to go on, or `./run.sh worktree refresh %s %s` to put every tree back"
+        % (tree, lease_id, RESOLVE, lease_id, ABORT)
+    )
+
+
+def _continue(lease_id, key, tree):
+    """Go on with the rebase stopped in `tree`. Returns when it finished; raises `RefreshStoppedError` when it is still stopped: on paths not settled yet, on the next commit's conflict, or on a continue git refused."""
+    left = _conflicts(tree)
+    if left:
+        message = "the stopped rebase of %s still holds unsettled paths: %s; %s" % (
+            key,
+            ", ".join(left),
+            _how_to_go_on(lease_id, tree),
+        )
+        raise RefreshStoppedError(message)
+    run = spike.git(tree, "rebase", "--continue", env={"GIT_EDITOR": "true"})
+    if run.returncode == 0:
+        return
+    left = _conflicts(tree)
+    if left and _rebasing(tree):
+        message = "the rebase of %s went on and is stopped at the next conflict in: %s; %s" % (
+            key,
+            ", ".join(left),
+            _how_to_go_on(lease_id, tree),
+        )
+        raise RefreshStoppedError(message)
+    first = ((run.stderr or run.stdout).strip().splitlines() or ["rc=%d" % run.returncode])[0]
+    message = (
+        "the stopped rebase of %s could not go on: %s; %s holds it %s, and `./run.sh worktree refresh %s %s` puts every tree back"
+        % (
+            key,
+            first,
+            tree,
+            "still stopped" if _rebasing(tree) else "no longer in progress",
+            lease_id,
+            ABORT,
+        )
+    )
+    raise RefreshStoppedError(message)
+
+
+def _abort(root, record, lease_id):
+    """`--abort`: drop the stopped refresh of `lease_id` and put every tree back at the head it had."""
+    if STOPPED not in record:
+        message = "lease %s has no stopped refresh to abort, so nothing is moved" % lease_id
+        raise lease.LeaseRefusedError(message)
+    targets, _tip, heads = _stored_targets(root, record, lease_id)
+    _restore(targets, heads)
+    del record[STOPPED]
+    lease._write_record(root, record)
+    return [
+        "aborted the stopped refresh of %s; %d tree(s) are back at the head they had"
+        % (lease_id, len(targets))
+    ]
+
+
+def refresh(root, lease_id, mode=""):
+    """Refresh lease `lease_id`; return the lines to print. Raises `LeaseRefusedError`, with every tree as it was, when it cannot.
+
+    `mode` is "", `RESOLVE` or `ABORT`. With `RESOLVE` a conflict raises `RefreshStoppedError` instead: the rebase stays stopped in the lease tree, the trees already moved stay moved, and the record keeps `STOPPED`, which a second `RESOLVE` run reads to continue the rebase and finish onto the same tips. Any other failure of a `RESOLVE` run puts every tree back as the plain form does and drops `STOPPED`. `ABORT` drops a stopped refresh."""
+    if mode not in ("", RESOLVE, ABORT):
+        message = "refresh knows no mode %r" % mode
+        raise lease.LeaseRefusedError(message)
     root = lease._main_checkout(root)
     record = lease._read_records(root).get(lease_id)
     if not record or not record.get("path"):
@@ -96,10 +230,29 @@ def refresh(root, lease_id):
             % (root / ".git" / (land_phase.CHECK_PREFIX + "*"), lease_id)
         )
         raise lease.LeaseRefusedError(message)
-    held = lease.gitlinks_at(root, lease.tree_tip(root, lease._cut_tree(record)))
-    targets, new_tip = _targets(root, record, held)
+    if mode == ABORT:
+        return _abort(root, record, lease_id)
+    resumed = STOPPED in record
+    if resumed and mode != RESOLVE:
+        message = (
+            "a refresh of lease %s is stopped at a conflict, so it is not refreshed again over it; `./run.sh worktree refresh %s %s` goes on with it once its paths are settled and `./run.sh worktree refresh %s %s` drops it"
+            % (lease_id, lease_id, RESOLVE, lease_id, ABORT)
+        )
+        raise lease.LeaseRefusedError(message)
+    if resumed:
+        targets, new_tip, heads = _stored_targets(root, record, lease_id)
+    else:
+        held = lease.gitlinks_at(root, lease.tree_tip(root, lease._cut_tree(record)))
+        targets, new_tip = _targets(root, record, held)
+        heads = {}
+    # A stopped tree holds the settled paths staged, which is the work `_continue` commits, and the console lists that submodule as changed for as long as it is stopped; neither is a dirty lease.
+    stopped_keys = {key for key, tree, *_ in targets if resumed and _rebasing(tree)}
     for key, tree, _store, _old, _new in targets:
+        if key in stopped_keys:
+            continue
         rows = lease._dirty_rows(tree)
+        if rows:
+            rows = [row for row in rows if _changed_path(row) not in stopped_keys]
         if rows is None or rows:
             message = "lease %s is dirty in %s (%s), so it is not refreshed" % (
                 lease_id,
@@ -107,18 +260,42 @@ def refresh(root, lease_id):
                 "; ".join(rows[:3]) if rows else "git could not say",
             )
             raise lease.LeaseRefusedError(message)
-    heads = {key: spike.must(tree, "rev-parse", "HEAD") for key, tree, *_ in targets}
+    if not resumed:
+        heads = {key: spike.must(tree, "rev-parse", "HEAD") for key, tree, *_ in targets}
     for key, _tree, store, _old, new in targets:
         if spike.git(store, "cat-file", "-e", "%s^{commit}" % new).returncode != 0:
             message = "%s does not hold %s, so the lease cannot move there" % (key, new)
             raise lease.LeaseRefusedError(message)
     try:
         for key, tree, _store, old, new in targets:
+            if resumed and _rebasing(tree):
+                _continue(lease_id, key, tree)
+                continue
+            if (
+                resumed
+                and spike.git(tree, "merge-base", "--is-ancestor", new, "HEAD").returncode == 0
+            ):
+                # The first run already moved this tree onto its tip.
+                continue
             commits = spike.out(tree, "rev-list", "%s..HEAD" % old).split()
             if commits:
                 run = spike.git(tree, "rebase", "--onto", new, old)
                 if run.returncode != 0:
                     paths_in_conflict = _conflicts(tree)
+                    if mode == RESOLVE and paths_in_conflict and _rebasing(tree):
+                        record[STOPPED] = {
+                            "heads": heads,
+                            "targets": [[k, o, n] for k, _t, _s, o, n in targets],
+                            "tip": new_tip,
+                        }
+                        lease._write_record(root, record)
+                        message = "the rebase of %s onto %s is stopped at a conflict in: %s; %s" % (
+                            key,
+                            new,
+                            ", ".join(paths_in_conflict),
+                            _how_to_go_on(lease_id, tree),
+                        )
+                        raise RefreshStoppedError(message)
                     spike.git(tree, "rebase", "--abort")
                     message = (
                         "the rebase of %s onto %s conflicts in: %s; every tree is as it was"
@@ -131,13 +308,17 @@ def refresh(root, lease_id):
                     raise lease.LeaseRefusedError(message)
             else:
                 spike.must(tree, "checkout", "-q", "--detach", new)
+    except RefreshStoppedError:
+        # Left as it is on purpose: the conflict is settled in the lease tree and the next `--resolve` run goes on.
+        raise
     except (lease.LeaseRefusedError, RuntimeError):
         # spike.must raises RuntimeError on any git failure (a checkout that cannot run), and an earlier
         # tree may already have moved, so every git failure rolls every tree back, not only a refusal.
-        for key, tree, *_ in targets:
-            if spike.must(tree, "rev-parse", "HEAD") != heads[key]:
-                spike.must(tree, "reset", "-q", "--hard", heads[key])
+        _restore(targets, heads)
+        if record.pop(STOPPED, None) is not None:
+            lease._write_record(root, record)
         raise
+    record.pop(STOPPED, None)
     for _key, tree, store, _old, new in targets:
         head = spike.must(tree, "rev-parse", "HEAD")
         pin = spike.PIN_SPACE + lease_id
@@ -151,11 +332,13 @@ def refresh(root, lease_id):
 
 
 def cmd_refresh(args):
-    if len(args) != 1 or args[0].startswith("-"):
-        log.error("Usage: ./run.sh worktree refresh <id>")
+    flags = [arg for arg in args if arg.startswith("-")]
+    ids = [arg for arg in args if not arg.startswith("-")]
+    if len(ids) != 1 or len(flags) > 1 or any(flag not in (RESOLVE, ABORT) for flag in flags):
+        log.error(USAGE)
         return 1
     try:
-        lines = refresh(paths.repo_root(), args[0])
+        lines = refresh(paths.repo_root(), ids[0], flags[0] if flags else "")
     except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)
         return 1
