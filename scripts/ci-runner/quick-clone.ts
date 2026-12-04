@@ -464,6 +464,12 @@ export function dependencyGroups(
 export interface DepsSeams {
   /** A real install in `dir` of the clone. */
   install: (dir: string) => void;
+  /** Where one install per lockfile is kept for later clones to hard-link from; default `~/.cache/rediacc/deps`. */
+  cacheRoot?: string;
+}
+
+function defaultDepsCache(): string {
+  return path.join(process.env['HOME'] ?? os.homedir(), '.cache', 'rediacc', 'deps');
 }
 
 function realInstall(dir: string): void {
@@ -517,7 +523,7 @@ export function linkTreeRetrying(
 }
 
 /**
- * Dependencies for every lockfile directory the live tree has installed. The live install is hard-link copied when its hidden lockfile matches the lockfile at HEAD, and left alone when the clone already holds that exact install; a difference gets a real `npm ci` in the clone. Returns one line per group that changed.
+ * Dependencies for every lockfile directory the live tree has installed. The live install is hard-link copied when its hidden lockfile matches the lockfile at HEAD, and left alone when the clone already holds that exact install; a difference gets one real `npm ci` per lockfile, kept under `~/.cache/rediacc/deps/<sha256>/`, and every later clone hard-links from that copy. Returns one line per group that changed.
  */
 export function syncDependencies(
   clone: string,
@@ -556,8 +562,46 @@ export function syncDependencies(
         });
       notes.push(`${dir}: hard-linked ${members.length} node_modules from the live install`);
     } else {
-      seams.install(path.join(clone, dir));
-      notes.push(`${dir}: real install, the live node_modules differs (${difference})`);
+      const entry = path.join(
+        seams.cacheRoot ?? defaultDepsCache(),
+        createHash('sha256').update(`${dir}\n${lockText}`).digest('hex')
+      );
+      const marker = path.join(entry, '.complete');
+      let how: string;
+      if (fs.existsSync(marker)) {
+        for (const m of members)
+          linkTreeRetrying(
+            path.join(entry, m, 'node_modules'),
+            path.join(clone, m, 'node_modules'),
+            {
+              copy: (source, dest) => void sh('cp', ['-al', source, dest], clone),
+              remove: (dest) => cloneFs.remove(dest),
+            }
+          );
+        how = 'hard-linked from the shared install';
+      } else {
+        seams.install(path.join(clone, dir));
+        // A private copy: the clone's own tree stays writable without touching the cached one. Built beside the entry and renamed, so a half-written entry is never read.
+        const tmp = `${entry}.tmp-${process.pid}`;
+        cloneFs.remove(tmp);
+        const installed = members.every((m) => fs.existsSync(path.join(clone, m, 'node_modules')));
+        for (const m of members) cloneFs.ensureDir(path.dirname(path.join(tmp, m, 'node_modules')));
+        for (const m of installed ? members : [])
+          sh(
+            'cp',
+            ['-a', path.join(clone, m, 'node_modules'), path.join(tmp, m, 'node_modules')],
+            clone
+          );
+        cloneFs.putState(path.join(tmp, '.complete'), `${dir}\n`);
+        try {
+          if (!installed) throw new Error('the install left no node_modules, nothing to share');
+          fs.renameSync(tmp, entry);
+        } catch {
+          cloneFs.remove(tmp); // another seed filled the entry first, or the install produced nothing
+        }
+        how = 'real install, now shared';
+      }
+      notes.push(`${dir}: ${how}, the live node_modules differs (${difference})`);
     }
     stamps[dir] = digest;
   }
