@@ -2540,7 +2540,7 @@
         ],
         "values": {
           "business": {
-            "floatingLicenses": "1",
+            "floatingLicenses": "1 a 39",
             "jobsPerMonth": "5.000+",
             "repositories": "250 por licencia",
             "repoSize": "500 GB",
@@ -2568,7 +2568,7 @@
             "usersTeams": "1"
           },
           "professional": {
-            "floatingLicenses": "1",
+            "floatingLicenses": "1 a 5",
             "jobsPerMonth": "2.000+",
             "repositories": "100 por licencia",
             "repoSize": "100 GB",
