@@ -6514,7 +6514,8 @@ def test_a_dirty_proof_tree_is_refused_naming_the_path(tmp_path: pathlib.Path) -
     got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
     assert isinstance(got, str), got
     assert "not clean" in got, got
-    assert " a" in got, got
+    # The porcelain row itself: the bare " a" is also in the fixed text "; a pinned run proves".
+    assert "( M a)" in got, got
 
 
 def test_an_untracked_path_in_the_proof_tree_is_refused(tmp_path: pathlib.Path) -> None:
@@ -6535,6 +6536,31 @@ def test_a_proof_submodule_off_its_gitlink_is_refused(tmp_path: pathlib.Path) ->
     assert isinstance(got, str), got
     assert "not clean" in got, got
     assert " mod" in got, got
+
+
+def test_a_submodule_row_off_its_gitlink_is_refused_past_a_clean_status(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # `git status --ignore-submodules=none` already shows a moved submodule, so the porcelain branch answers first in a real tree; a status that reads clean beside a `+` row pins the `submodule status` branch on its own.
+    _main, tree, tip = _proof_world(tmp_path)
+    real = vm_check.trigger.make_git
+
+    def make_git(cwd: pathlib.Path) -> Callable[[list[str]], str | None]:
+        inner = real(cwd)
+
+        def git(args: list[str]) -> str | None:
+            if args[:1] == ["status"]:
+                return ""
+            if args[:2] == ["submodule", "status"]:
+                return "+%s mod (heads/main)" % ("1" * 40)
+            return inner(args)
+
+        return git
+
+    monkeypatch.setattr(vm_check.trigger, "make_git", make_git)
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "submodule off its gitlink (+%s mod" % ("1" * 40) in got, got
 
 
 def test_a_proof_submodule_with_dirty_content_is_refused(tmp_path: pathlib.Path) -> None:
