@@ -4476,3 +4476,15 @@ def test_close_items_a_refused_tick_is_rc_1_and_names_the_item(tmp_path):
     rc, lines = lease.close_items(root, "feedface", "ld", "", ["0123456789abcdef"], items=items)
     assert rc == 1
     assert any("a1" in line and "refused: nope" in line for line in lines), lines
+
+
+def test_lease_dirty_names_a_rebase_in_progress_in_the_lease_tree(repo):
+    """A lease stopped mid-rebase (`worktree refresh --resolve`) is not landable: `_lease_dirty` names it, so a batch defers it."""
+    made = run_lease(repo.root, "--name", "mid", "--owner", "cli")
+    assert made.returncode == 0, made.stderr
+    tree = pathlib.Path(made.stdout.strip())
+    git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
+    (git_dir / "rebase-merge").mkdir()
+    record = lease._record_of(repo.root, "mid")
+    rows = lease._lease_dirty(record)
+    assert any("rebase" in row for row in rows), rows

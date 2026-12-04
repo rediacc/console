@@ -2304,14 +2304,29 @@ def test_batch_generate_runs_once_for_every_lease(repo, tmp_path):
     assert runs() == [expected, expected], "the regenerated output is judged with the union"
 
 
-def test_batch_refuses_a_dirty_lease_and_lands_nothing(repo, tmp_path):
+def test_batch_defers_a_dirty_lease_and_lands_the_rest(repo, tmp_path):
+    """Item #78ffd3fa: one dirty lease (`refused: lease d778be9d-335 has uncommitted work ... batch rc=1`) no longer refuses the whole batch."""
+    gates, _runs = fake_gates(tmp_path)
+    one, calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, dirty=["?? scratch.txt"])
+    rc, lines = land_batch([one, two[0]], gates=gates)
+    assert rc == 1, lines
+    assert "deferred: lease l2: uncommitted work (?? scratch.txt)" in lines, lines
+    assert (repo / "f1.txt").is_file()
+    assert not (repo / "f2.txt").exists()
+    assert calls.ran == FULL, lines
+    assert two[1].ran == []
+    summary = [line for line in lines if line.startswith("batch: ")][-1]
+    assert "1 lease(s) landed, 1 deferred (l2)" in summary, summary
+
+
+def test_batch_of_only_dirty_leases_lands_nothing_and_exits_1(repo, tmp_path):
     gates, runs = fake_gates(tmp_path)
-    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
     two = batch_lease(repo, "l2", {"f2.txt": "x\n"}, dirty=["?? scratch.txt"])
     head = sh(repo, "rev-parse", "HEAD")
-    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    rc, lines = land_batch([two[0]], gates=gates)
     assert rc == 1
-    assert any("l2" in line and "scratch.txt" in line for line in lines), lines
+    assert "deferred: lease l2: uncommitted work (?? scratch.txt)" in lines, lines
     assert sh(repo, "rev-parse", "HEAD") == head
     assert runs.rows() == []
 

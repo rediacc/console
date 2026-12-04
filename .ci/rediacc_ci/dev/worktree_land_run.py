@@ -1874,7 +1874,7 @@ def land_batch(
 ) -> int:
     """`./run.sh worktree land --batch <id>... --all --me <me>` and `--batch-all`: the preflight, the cached base, every lease's picks in order, one generate, one cycle (each lease's accept commands and ONE run of the touched gates), then per green lease its ticks, review-commit and gc around one after-picks, the red delta and the green marker. Returns 0 only when every lease landed green and every step passed. `gates` (a `GateCommands`) defaults to `GATES`.
 
-    Refused before anything runs: no lease, a lease named twice, leases landing into different checkouts, any dirty lease, and what `land_all` refuses (a pick, merge or rebase in progress, a staged change, another live land holding the lock).
+    Refused before anything runs: no lease, a lease named twice, leases landing into different checkouts, and what `land_all` refuses (a pick, merge or rebase in progress, a staged change, another live land holding the lock). A dirty or mid-rebase lease (`lease_dirty`) is deferred alone with a `deferred:` line and joins the next batch (item #78ffd3fa); the rest land.
 
     A lease whose picks stop is deferred, not the batch: its pick is aborted, its own commits are taken back with `reset --keep`, a `deferred:` line names it with its paths and the refresh that settles it in its own tree, and the later leases are picked; the leases that landed are generated, checked and ticked, and the batch returns 1 with the deferred count in its summary. Only a rollback that is refused (a commit of another session sits among the lease's, a staged change is left) or fails stops the batch there: the earlier leases stay landed and are named as unchecked and unticked. No check runs over a tree with a pick in progress.
 
@@ -1894,13 +1894,20 @@ def land_batch(
     if len(lives) != 1:
         emit("refused: the leases land into different checkouts (%s)" % ", ".join(sorted(lives)))
         return 1
-    dirty = [item for item in leases if item.lease_dirty]
-    for item in dirty:
+    # Item #78ffd3fa: a dirty or mid-rebase lease is deferred alone, and the rest of the batch lands.
+    dirty = [item.plan.lease_id for item in leases if item.lease_dirty]
+    for item in leases:
+        if item.lease_dirty:
+            emit(
+                "deferred: lease %s: uncommitted work (%s)"
+                % (item.plan.lease_id, ", ".join(list(item.lease_dirty)[:5]))
+            )
+    leases = [item for item in leases if not item.lease_dirty]
+    if not leases:
         emit(
-            "refused: lease %s has uncommitted work (%s); commit or discard it first"
-            % (item.plan.lease_id, ", ".join(list(item.lease_dirty)[:5]))
+            "batch: 0 lease(s) landed, %d deferred (%s); nothing is picked"
+            % (len(dirty), " ".join(dirty))
         )
-    if dirty:
         return 1
     live = leases[0].plan.live
     dirs = list(dict.fromkeys([live, *(d for item in leases for _k, d, _s in item.plan.subs)]))
@@ -1923,6 +1930,7 @@ def land_batch(
             me,
             run,
             lock=lock,
+            dirty_deferred=dirty,
             gen_cmd=gen_cmd,
             gates=gates,
             shard_check=shard_check,
@@ -2921,6 +2929,7 @@ def _land_batch_locked(leases, me, run, **kw):
     if stopped:
         emit("refused: the preflight stopped the batch; nothing was picked")
         return 1
+    deferred = [*kw.get("dirty_deferred", ()), *deferred]
     # 2. The red limit, then the cached base.
     marker = land_delta.parse_marker(_read(marker_path(live)) or "")
     plans_of = {

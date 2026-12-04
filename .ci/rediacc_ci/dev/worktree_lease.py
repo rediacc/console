@@ -1566,6 +1566,9 @@ def _lease_dirty(record):
         if found is None:
             rows.append("%s: git could not read its status" % key)
             continue
+        if worktree_land_run._in_progress([tree]):
+            # A lease stopped mid-rebase (`worktree refresh --resolve`) holds no landable tip, conflicted or not.
+            found = ["a cherry-pick, merge or rebase in progress", *found]
         rows += [row if key == CONSOLE else "%s: %s" % (key, row) for row in found]
     return rows
 
