@@ -140,6 +140,7 @@
         "block_user_only_command_shell_write": 499,
         "block_vm_unverified_push": 765,
         "block_worktree_add": 2194,
+        "block_writer_brief": 534,
         "warn_hook_change": 65,
         "warn_remote_drift": 217,
         "warn_staged_shape_duplication": 439,
