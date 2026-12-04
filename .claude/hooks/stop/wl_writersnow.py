@@ -6,7 +6,7 @@ THE CADENCE (WN2). `writers-now-due` (effort.json: blocks at `high`, advises at 
 
 THE CAPACITY REFILL (operator asks 2026-11-25 and 2026-11-26). The clock alone left writer capacity idle for most of each window. `capacity` reads the newest round's survey (its section 4 `### Startable now` clusters, the CODE work presumed independent unless their file lists overlap), drops the clusters a box tick or an open, deferred or leased item of this session already covers, and `assess` turns that into one of two messages under the same `writers-now-due` key: REFILL (start a writer on EVERY free cluster from the existing survey, no new survey) while the roster counts fewer than CAPACITY_FLOOR live writers and a free cluster remains, whatever the clock says; and a new round due, by the clock above, or once a survey at least REFRESH_GAP_MIN minutes old has no free cluster left or REFRESH_TICKS of its boxes were ticked. A clock-due round below the floor also names the free slots and the current survey's unstaffed clusters (`short`), so writers start from the old survey while the new one runs.
 
-THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no startable cluster" over 230 startable live boxes with no runner staffed for six hours, because the check read only the CODE clusters. `capacity` also counts each live target's startable boxes from the survey's section 1 rows (or its `## Staffing` table) and reads the worklist tokens `runner:<target>` (staffed) and `runner-hold:<target> -- <reason>` (held, for HOLD_MAX_MIN minutes after the item's last update), target one of bench, hostinger, vm, prod; `assess` orders STAFF RUNNERS for every unstaffed target ahead of any new survey. A cluster of a "blocked behind" subsection whose named blocker boxes have all closed joins the free clusters.
+THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no startable cluster" over 230 startable live boxes with no runner staffed for six hours, because the check read only the CODE clusters. `capacity` also counts each live target's startable boxes from the survey's section 1 rows (or its `## Staffing` table) and reads the worklist tokens `runner:<target>` (staffed) and `runner-hold:<target> [until:<clauses>] -- <reason>` (held for HOLD_MAX_MIN minutes from the item's creation, or with `until:` until every clause holds, when it reads `released` and counts as unstaffed: THE HOLD GRAMMAR below), target one of bench, hostinger, vm, prod; `assess` orders STAFF RUNNERS for every unstaffed target ahead of any new survey. A cluster of a "blocked behind" subsection whose named blocker boxes have all closed joins the free clusters.
 
 THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held clusters are its agent's reading, and on 2026-12-02 six rounds held or dropped eleven pricing `[writer]` boxes that `wl_boxready.ready_boxes` named ready. `start_round` writes that verdict beside the survey (`<survey stem>-ready.md`) for the survey agent, and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one `READY-<plan>` cluster per plan (`missed_ready`). A box the survey's section 1 routed to a non-writer group (PRESENT, LIVE-*, GITHUB, TIME, OPERATOR) stays with that group, and a plan the survey names nowhere is outside a filtered round's scope (review 7d8f46bb.2, .4).
 
@@ -468,6 +468,7 @@ SIG_TOKEN_RE = re.compile(r"(?<![#0-9A-Za-z])([0-9a-f]{8})(?![0-9A-Za-z])")
 # The item states that staff a cluster: open, deferred and leased.
 STAFFING_STATES = (" ", "?", ">")
 CLUSTER_HEAD_MAX = 140
+FILES_MAX = 300
 WHY_EXHAUSTED = "the survey of round %s has no unstaffed startable cluster left"
 WHY_TICKED = "%d box(es) ticked in the Promoted plans since round %s's survey (refresh at %d)"
 WHY_CLOCK = "no counting round in the last %d minutes" % WINDOW_MIN
@@ -476,7 +477,7 @@ WHY_CLOCK = "no counting round in the last %d minutes" % WINDOW_MIN
 def parse_survey(text) -> tuple[list[dict] | None, set[str]]:
     """(startable clusters, box sigs of the plan tables) of one survey.
 
-    The clusters are the `CL-` rows of each startable run under section 4 (`STARTABLE_HEAD_RE`), up to the first bold paragraph (the review-finding, in-flight and lead blocks) or the next heading, bullets and table rows alike (`cluster_rows`); an id seen twice counts once. Each carries its id, the sigs named before `Files:` (outside a table's files column) that a plan table lists (so a commit sha or a date is never read as a box), and that head clipped. None when the section or a startable heading is missing: an unreadable layout is unknown, never an empty survey.
+    The clusters are the `CL-` rows of each startable run under section 4 (`STARTABLE_HEAD_RE`), up to the first bold paragraph (the review-finding, in-flight and lead blocks) or the next heading, bullets and table rows alike (`cluster_rows`); an id seen twice counts once. Each carries its id, its `files` as written (`cluster_files`, "" when the row names none), the sigs named before `Files:` (outside a table's files column) that a plan table lists (so a commit sha or a date is never read as a box), and that head clipped. None when the section or a startable heading is missing: an unreadable layout is unknown, never an empty survey.
     """
     text = text or ""
     sigs = set(TABLE_SIG_RE.findall(text))
@@ -486,6 +487,7 @@ def parse_survey(text) -> tuple[list[dict] | None, set[str]]:
     runs = [rows for heading, rows in cluster_rows(body) if STARTABLE_HEAD_RE.match(heading)]
     if not runs:
         return None, sigs
+    files = cluster_files(body)
     clusters: list[dict[str, Any]] = []
     seen: set[str] = set()
     for cid, head in (row for rows in runs for row in rows):
@@ -493,12 +495,41 @@ def parse_survey(text) -> tuple[list[dict] | None, set[str]]:
             continue
         seen.add(cid)
         named = list(dict.fromkeys(t for t in SIG_TOKEN_RE.findall(head) if t in sigs))
+        shape = {"id": cid, "sigs": named, "head": _clip_to(head), "files": files.get(cid, "")}
         if named:
-            clusters.append({"id": cid, "sigs": named, "head": _clip_to(head)})
+            clusters.append(shape)
         elif REVIEW_BOX_RE.search(head):
             # A review-finding cluster (`box none`) names no plan sig; it is staffed by an item naming its id (see `capacity`).
-            clusters.append({"id": cid, "sigs": [], "head": _clip_to(head), "review": True})
+            clusters.append({**shape, "review": True})
     return clusters, sigs
+
+
+def cluster_files(body) -> dict[str, str]:
+    """{cluster id: its files as written} of section 4's body: the text after `Files:` of a bullet, or the cells of a table row under each column whose header names files (the part `cluster_rows` cuts from the head). The first row of an id wins."""
+    out: dict[str, str] = {}
+    files_cols: set[int] = set()
+    for ln in (body or "").splitlines():
+        if ln.startswith("#"):
+            files_cols = set()
+            continue
+        if ln.startswith("|"):
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if TABLE_CLUSTER_RE.match(ln.strip()) is None:
+                if cells and cells[0].lower() == "id":
+                    files_cols = {i for i, c in enumerate(cells) if FILES_COLUMN_RE.search(c)}
+                continue
+            cid = cells[0]
+            got = "; ".join(c for i, c in enumerate(cells) if i in files_cols and c)
+            if not got and "Files:" in ln:
+                got = ln.split("Files:", 1)[1].strip().strip("|").strip()
+        else:
+            hit = CLUSTER_RE.match(ln) or HELD_BULLET_RE.match(ln)
+            if not hit:
+                continue
+            cid = hit.group(1)
+            got = ln.split("Files:", 1)[1].strip() if "Files:" in ln else ""
+        out.setdefault(cid, _clip_to(got, FILES_MAX))
+    return out
 
 
 def cluster_rows(body) -> list[tuple[str, list[tuple[str, str]]]]:
@@ -666,17 +697,40 @@ NEEDS_TOKEN_RE = re.compile(r"^\s*(none|bench-deploy|verified-vmcheck|pushed-hea
 SECTION1_RE = re.compile(r"^## 1\.[^\n]*$", re.MULTILINE)
 STAFFING_HEAD_RE = re.compile(r"^## Staffing\b[^\n]*$", re.MULTILINE)
 NEXT_H2_RE = re.compile(r"^## ", re.MULTILINE)
-# The worklist tokens (writers-now.md, "An empty round"). `runner:<target>` on an open or leased item of this session staffs the target while its worker is live or the item moved in the last RUNNER_RECENT_MIN minutes; `runner-hold:<target> -- <reason>` on an open, deferred or leased item holds it for HOLD_MAX_MIN minutes after the item's last update, so a hold expires and never parks a target for good.
+# The worklist tokens (writers-now.md, "An empty round"). `runner:<target>` on an open or leased item of this session staffs the target while its worker is live or the item moved in the last RUNNER_RECENT_MIN minutes; `runner-hold:<target> -- <reason>` on an open, deferred or leased item holds it for HOLD_MAX_MIN minutes after the item's creation, so a hold expires and never parks a target for good.
 # A token followed by an item id (`runner:vm #b201a49d`) names another item's runner, as a note citing it does, and staffs nothing (measured on r81: a ci:quick item's note "the VERIFIED vm:check comes from runner:vm #b201a49d" read as a vm runner). The fold keeps an item's text and only its LAST note, so the claim belongs in the `--add` text, where a later note or an auto-lease cannot overwrite it.
 RUNNER_TOKEN_RE = re.compile(
     r"(?<![\w-])runner:(bench|hostinger|vm|prod)(?![\w-])(?!\s+#[0-9a-f]{6,})"
 )
+# THE HOLD GRAMMAR (operator rulings ASKED:2026-12-04, item #57610e77). `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, the clauses `lease:<id>` (the lease landed), `commit:<sha7-40>` (on the branch, as an ancestor of HEAD or through a `cherry picked from commit <sha>` line), `item:<id>` (the worklist item closed) and `box:<plan>#<sig8>` (the box ticked). A hold was prose before: its age was the only release, and a note re-stamped that age, so a stale hold could park a target for good. The groups are (target, the `until:` spec or "", reason).
 HOLD_TOKEN_RE = re.compile(
-    r"(?<![\w-])runner-hold:(bench|hostinger|vm|prod)\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)",
+    r"(?<![\w-])runner-hold:(bench|hostinger|vm|prod)(?:\s+until:(\S+))?\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)",
     re.MULTILINE,
 )
+UNTIL_REF_RES = {
+    "lease": re.compile(r"(?:[0-9a-f]{8}-)?\d+"),
+    "commit": re.compile(r"[0-9a-f]{7,40}"),
+    "item": re.compile(r"#?[0-9a-f]{6,16}"),
+    "box": re.compile(r"[^\s#,]+#[0-9a-f]{8}"),
+}
+# What a clause reads as once it holds, and while it does not.
+UNTIL_WORDS = {
+    "lease": ("landed", "not landed"),
+    "commit": ("on the branch", "not on the branch"),
+    "item": ("closed", "open"),
+    "box": ("ticked", "open"),
+}
+# The kind of a clause no reader knows: it never resolves, so its hold stays held and says so.
+UNTIL_UNKNOWN = "?"
+UNTIL_GRAMMAR = "lease:<id>, commit:<sha>, item:<id> or box:<plan>#<sig8>"
 RUNNER_RECENT_MIN = 45
+# A prose hold (no `until:`) lives HOLD_MAX_MIN minutes from the item's creation; a hold with `until:` lives until its clauses hold, HOLD_UNTIL_MAX_MIN minutes at most.
 HOLD_MAX_MIN = 120
+HOLD_UNTIL_MAX_MIN = 24 * 60
+HOLD_REASON_MAX = 100
+# How far back the `cherry picked from commit` lines of the branch are read for a `commit:` clause.
+CHERRY_SINCE = "120.days.ago"
+PLAN_DIRS = ("agent/plans", "agent/plans/_done", "agent/plans/_removed")
 RUNNER_STATES = (" ", ">")
 HOLD_STATES = (" ", "?", ">")
 # Production counts as held unless a standing authorization is readable, and none is: block_unasked_release judges each release command against an ASKED line of the transcript, so no record names a standing one. A `runner:prod` item staffs it with no authorization check: the lead records one only once it holds a standing authorization.
@@ -770,14 +824,246 @@ def _upd_min(rec, now) -> float | None:
     return None if stamp is None else (now - stamp).total_seconds() / 60.0
 
 
-def runner_status(items, session, now, live_ids=()) -> dict[str, tuple[str, str]]:
-    """{target: (state, note)} from this session's items: ("staffed", "#<id>") for a `runner:<target>` item open or leased whose worker is live or which moved in the last RUNNER_RECENT_MIN minutes, else ("held", "#<id>: <reason>") for a `runner-hold:<target> -- <reason>` item open, deferred or leased that moved in the last HOLD_MAX_MIN minutes. A target with neither is absent. Staffed wins over held, and an item carrying the token in its own text is named before one carrying it only in a note.
+def parse_until(spec) -> list[tuple[str, str]]:
+    """[(kind, ref)] of a hold's `until:` spec (`lease:320,item:#ab12cd34`), a leading `#` of an item ref dropped. A clause whose kind or ref no reader knows comes back as (UNTIL_UNKNOWN, <the clause as written>)."""
+    out = []
+    for part in str(spec or "").split(","):
+        raw = part.strip()
+        if not raw:
+            continue
+        kind, _sep, ref = raw.partition(":")
+        ref_re = UNTIL_REF_RES.get(kind)
+        if ref_re is None or not ref_re.fullmatch(ref):
+            out.append((UNTIL_UNKNOWN, raw))
+        else:
+            out.append((kind, ref.lstrip("#") if kind == "item" else ref))
+    return out
+
+
+def hold_tokens(text) -> list[tuple[str, list[tuple[str, str]], str]]:
+    """[(target, clauses, reason)] of every `runner-hold:` token in `text`, `clauses` the `parse_until` rows of its `until:` spec ([] for a prose hold). The reader `--add` uses to warn about a hold with no `until:` and to refuse one naming an unknown lease or item (`hold_resolver` answers None for those)."""
+    return [(t, parse_until(spec), reason) for t, spec, reason in HOLD_TOKEN_RE.findall(text or "")]
+
+
+def _answer(got) -> tuple[bool | None, str]:
+    """A resolver's answer as (verdict, why): it may return the bare verdict or the pair."""
+    if isinstance(got, tuple):
+        verdict, why = (*got, "")[:2]
+    else:
+        verdict, why = got, ""
+    return (verdict if isinstance(verdict, bool) else None), str(why or "")
+
+
+def judge_until(clauses, resolve=None) -> tuple[bool | None, str]:
+    """(verdict, text) of a hold's clauses: (True, "lease:320 landed, item:ab closed") when every clause holds; (None, ...) when one cannot be read, naming each such clause and why; else (False, ...) naming each clause that does not hold yet. `resolve(kind, ref)` is the reader (`hold_resolver`); without one, and for a clause of an unknown kind, the clause is unreadable. A resolver that raises is an unreadable clause, never a released hold."""
+    done, waiting, unread = [], [], []
+    for kind, ref in clauses:
+        name = ref if kind == UNTIL_UNKNOWN else "%s:%s" % (kind, ref)
+        if kind == UNTIL_UNKNOWN:
+            verdict, why = None, "not a clause (%s)" % UNTIL_GRAMMAR
+        elif resolve is None:
+            verdict, why = None, "no reader was handed in"
+        else:
+            try:
+                verdict, why = _answer(resolve(kind, ref))
+            except Exception as exc:
+                verdict, why = None, "%s: %s" % (type(exc).__name__, str(exc)[:80])
+        if verdict is True:
+            done.append("%s %s" % (name, UNTIL_WORDS[kind][0]))
+        elif verdict is False:
+            waiting.append("%s %s%s" % (name, UNTIL_WORDS[kind][1], " (%s)" % why if why else ""))
+        else:
+            unread.append("%s unreadable%s" % (name, ": %s" % why if why else ""))
+    if unread:
+        return None, ", ".join(unread + waiting)
+    if waiting:
+        return False, ", ".join(waiting)
+    return (True, ", ".join(done)) if done else (None, "no clause")
+
+
+def _hold_age(rec, now, in_own, has_until) -> float | None:
+    """Minutes a hold has stood. A hold in the item's own text ages from the item's creation, and so does a prose hold wherever it is written, so a later note never extends it. A hold with `until:` written in a note ages from the item's last update: the fold keeps only the last note, so that stamp is the note that carries it."""
+    if has_until and not in_own:
+        return _upd_min(rec, now)
+    stamp = C.parse_stamp(rec.get("first")) or C.parse_stamp(rec.get("upd"))
+    return None if stamp is None else (now - stamp).total_seconds() / 60.0
+
+
+def _git_rc(root, *args) -> tuple[int, str]:
+    """(exit code, stdout) of one read-only git call in `root`; (-1, "") when git cannot run."""
+    import subprocess
+
+    try:
+        run = subprocess.run(
+            ["git", "--no-optional-locks", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return -1, ""
+    return run.returncode, run.stdout
+
+
+def _lease_untouched(root, lease_id) -> bool:
+    """True when the lease's tree still stands and every repository in it sits at the commit it was cut at: no writer has committed there yet, so it has landed nothing."""
+    import wl_worktrees
+
+    world = wl_worktrees.read_world(root)
+    repos = world["leases"].get(lease_id) or {}
+    base = (world["records"].get(lease_id) or {}).get("base") or {}
+    return (
+        bool(repos)
+        and bool(base)
+        and all(
+            row.get("head") and row.get("head") == base.get(repo) for repo, row in repos.items()
+        )
+    )
+
+
+LEASE_ID_RE = re.compile(r"^([0-9a-f]{8})-(\d+)$")
+
+
+def _lease_collected(root, lease_id) -> bool:
+    """True when the lease has neither tree nor record left and the same session holds a lease or a record with a higher number: it was cut and then collected. Only the collector removes a lease, and it keeps any tree holding an unlanded commit or a dirty path, so a collected lease has landed whatever it held. A number above every known one is a lease not cut yet, which stays unknown."""
+    import wl_worktrees
+
+    got = LEASE_ID_RE.match(lease_id)
+    if not got:
+        return False
+    world = wl_worktrees.read_world(root)
+    known = set(world["leases"]) | set(world["records"])
+    if lease_id in known or lease_id in set(world["dirs"]):
+        return False
+    numbers = [
+        int(m.group(2)) for m in map(LEASE_ID_RE.match, known) if m and m.group(1) == got.group(1)
+    ]
+    return any(n > int(got.group(2)) for n in numbers)
+
+
+def _read_lease(root, session, ref) -> tuple[bool | None, str]:
+    import wl_handover
+
+    lease_id = ref if "-" in ref else "%s-%s" % (str(session or "")[:8], ref)
+    got = wl_handover.lease_landed(root, lease_id)
+    if got is None:
+        why = wl_handover.UNREADABLE.get(lease_id)
+        if not why and _lease_collected(root, lease_id):
+            return True, ""
+        why = why or "no such lease is known, or its state does not read"
+        return None, "lease %s: %s" % (lease_id, why)
+    # `lease_landed` answers "holds nothing to land", which a lease cut a minute ago also does.
+    if got and _lease_untouched(root, lease_id):
+        return False, "lease %s has no commit yet" % lease_id
+    return got, ""
+
+
+def _read_commit(root, ref) -> tuple[bool | None, str]:
+    rc, _out = _git_rc(root, "merge-base", "--is-ancestor", ref, "HEAD")
+    if rc == 0:
+        return True, ""
+    if rc < 0 or _git_rc(root, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")[0] != 0:
+        return None, "git does not read HEAD here"
+    rc, out = _git_rc(
+        root,
+        "log",
+        "-1",
+        "--format=%H",
+        "--since=%s" % CHERRY_SINCE,
+        "-F",
+        "--grep=cherry picked from commit %s" % ref,
+        "HEAD",
+    )
+    if rc != 0:
+        return None, "git log failed"
+    return bool(out.strip()), ""
+
+
+def _read_item(items, ref) -> tuple[bool | None, str]:
+    import wl_leasehelp
+
+    ref = ref.lstrip("#")
+    hits = [r for r in items or () if str(r.get("id") or "") == ref]
+    if not hits:
+        hits = [r for r in items or () if str(r.get("id") or "").startswith(ref)]
+    if len(hits) != 1:
+        return None, "%s item matches #%s" % ("no" if not hits else "more than one", ref)
+    return hits[0].get("state") in wl_leasehelp.CLOSED_STATES, ""
+
+
+def _read_box(root, ref) -> tuple[bool | None, str]:
+    import wl_armed
+
+    plan, _sep, sig = ref.rpartition("#")
+    name = pathlib.PurePosixPath(plan).name
+    name = name if name.startswith("PLAN-") else "PLAN-" + name
+    name = name if name.endswith(".md") else name + ".md"
+    paths = [pathlib.Path(root) / d / name for d in PLAN_DIRS]
+    if "/" in plan:
+        paths.insert(0, pathlib.Path(root) / plan)
+    found = False
+    for path in paths:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        found = True
+        # A plan moved to `_done/` leaves a stub with no box behind, so an absent sig reads on.
+        state = wl_armed.box_state(text, sig)
+        if state != "absent":
+            return state == "done", ""
+    return None, ("%s holds no box %s" % (name, sig)) if found else ("no plan file %s" % name)
+
+
+def hold_resolver(root, items=(), session=""):
+    """The real reader of a hold's `until:` clauses: `resolve(kind, ref) -> (verdict, why)`, the callable `runner_status(..., resolve=)`, `live_targets` and `wl_survey.compile_survey` take. Each answer is read once per resolver and nothing is read before the first call, so a world with no `until:` hold costs nothing.
+
+    - `lease`, ref `<session8>-<n>` or the bare `<n>` of this `session`: `wl_handover.lease_landed`, True once the lease holds nothing to land. A lease whose tree still sits at its cut point is False ("no commit yet"); an unknown or unreadable lease is None.
+    - `commit`, ref 7 to 40 hex: True when it is an ancestor of the console HEAD at `root` or a `cherry picked from commit <sha>` line of the last CHERRY_SINCE names it (how a lease's commits are picked); else False; None when git does not read. A submodule commit is not read: name its lease or its box.
+    - `item`, ref a worklist id or a unique prefix of one, any session's: True when its state is closed (`wl_leasehelp.CLOSED_STATES`), False while open, None when no item or several match.
+    - `box`, ref `<plan>#<sig8>` with the plan as `PLAN-x.md`, `PLAN-x`, `x` or a path: True when ticked (`wl_armed.box_state`), False while open, None when no plan file under PLAN_DIRS holds the sig.
+
+    A reader that raises answers (None, "<Error>: <text>")."""
+    items = list(items or ())
+    cache: dict[tuple[str, str], tuple[bool | None, str]] = {}
+
+    def resolve(kind, ref):
+        key = (kind, ref)
+        if key not in cache:
+            try:
+                if kind == "lease":
+                    cache[key] = _read_lease(root, session, ref)
+                elif kind == "commit":
+                    cache[key] = _read_commit(root, ref)
+                elif kind == "item":
+                    cache[key] = _read_item(items, ref)
+                elif kind == "box":
+                    cache[key] = _read_box(root, ref)
+                else:
+                    cache[key] = (None, "not a clause (%s)" % UNTIL_GRAMMAR)
+            except Exception as exc:
+                cache[key] = (None, "%s: %s" % (type(exc).__name__, str(exc)[:120]))
+        return cache[key]
+
+    return resolve
+
+
+def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, tuple[str, str]]:
+    """{target: (state, note)} from this session's items. A target with no live token is absent. The states, strongest first:
+
+    - ("staffed", "#<id>"): a `runner:<target>` item open or leased whose worker is live (`live_ids`) or which moved in the last RUNNER_RECENT_MIN minutes. An item carrying the token in its own text is named before one carrying it only in a note.
+    - ("held", "#<id>: <reason>"): a `runner-hold:<target> -- <reason>` item open, deferred or leased, created less than HOLD_MAX_MIN minutes ago (`_hold_age`: a note does not extend it). With `until:<clauses>` the hold stands while a clause does not hold or cannot be read, HOLD_UNTIL_MAX_MIN minutes at most, and the note ends "(until <each such clause and why>)".
+    - ("released", "#<id>: until <clauses>, hold released"): a hold whose every `until:` clause holds. The target counts as unstaffed (`unstaffed`), and the item is ready to tick with the text after "#<id>: " as evidence (`staffing_order` prints the line).
+
+    `resolve(kind, ref)` answers one clause: True, False or None, or the pair (verdict, why); kind is `lease`, `commit`, `item` or `box` and ref is as written after the kind (`parse_until`). It is injected so this function stays pure: `capacity` and `wl_survey.compile_survey` pass `hold_resolver(root, items, session)`. With `resolve=None` no clause reads, so a hold with `until:` is held and never released.
 
     The item's own text is `basetext` (the fold's `text` of a leased item has the lease note appended), then the last note, then the lease note, each on its own line so a hold's reason ends with its line.
     """
     live = set(live_ids or ())
     staffed: dict[str, tuple[int, str]] = {}
     held: dict[str, str] = {}
+    released: dict[str, str] = {}
     for rec in items or ():
         if not C.owned_by_me(rec.get("owner"), session):
             continue
@@ -793,19 +1079,38 @@ def runner_status(items, session, now, live_ids=()) -> dict[str, tuple[str, str]
                     for target in RUNNER_TOKEN_RE.findall(part):
                         if target not in staffed or rank < staffed[target][0]:
                             staffed[target] = (rank, "#%s" % rec.get("id"))
-        if state in HOLD_STATES and age is not None and age < HOLD_MAX_MIN:
-            for target, reason in HOLD_TOKEN_RE.findall(own + "\n" + notes):
-                held.setdefault(target, "#%s: %s" % (rec.get("id"), _clip_to(reason, 100)))
-    out = {t: ("held", n) for t, n in held.items()}
+        if state not in HOLD_STATES:
+            continue
+        for in_own, part in ((True, own), (False, notes)):
+            for target, clauses, reason in hold_tokens(part):
+                stood = _hold_age(rec, now, in_own, bool(clauses))
+                limit = HOLD_UNTIL_MAX_MIN if clauses else HOLD_MAX_MIN
+                if stood is None or stood >= limit:
+                    continue
+                why = _clip_to(reason, HOLD_REASON_MAX)
+                if not clauses:
+                    held.setdefault(target, "#%s: %s" % (rec.get("id"), why))
+                    continue
+                verdict, said = judge_until(clauses, resolve)
+                if verdict is True:
+                    released.setdefault(
+                        target, "#%s: until %s, hold released" % (rec.get("id"), said)
+                    )
+                else:
+                    held.setdefault(target, "#%s: %s (until %s)" % (rec.get("id"), why, said))
+    out = {t: ("released", n) for t, n in released.items()}
+    out.update({t: ("held", n) for t, n in held.items()})
     out.update({t: ("staffed", n) for t, (_rank, n) in staffed.items()})
     return out
 
 
-def live_targets(text, done, items, session, now, live_ids=(), vm_verified=None) -> list[dict]:
-    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held` or `unstaffed`; prod is `held` by default with PROD_HELD_DEFAULT unless a runner item staffs it) and `note`."""
+def live_targets(
+    text, done, items, session, now, live_ids=(), vm_verified=None, resolve=None
+) -> list[dict]:
+    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held`, `released` or `unstaffed`; prod is `held` by default with PROD_HELD_DEFAULT unless an item staffs, holds or released it) and `note`. `resolve` is `runner_status`'s clause reader."""
     table = staffing_table(text)
     counts = target_counts(survey_rows(text), done, vm_verified) if table is None else None
-    status = runner_status(items, session, now, live_ids)
+    status = runner_status(items, session, now, live_ids, resolve=resolve)
     out = []
     for target in LIVE_TARGETS:
         if counts is None:
@@ -823,12 +1128,16 @@ def live_targets(text, done, items, session, now, live_ids=(), vm_verified=None)
     return out
 
 
+# The states of a live target nobody is on: no token at all, or a hold whose `until:` clauses all hold.
+UNSTAFFED_STATES = ("unstaffed", "released")
+
+
 def unstaffed(cap) -> list[dict]:
-    """The live targets of `cap` with startable boxes that are neither staffed nor held."""
+    """The live-target rows of `cap` (`capacity`'s facts, or any dict whose `targets` are `live_targets` rows) with startable boxes that are neither staffed nor held: state `unstaffed`, or `released` (a hold whose every `until:` clause holds, which no longer holds anything). Each row is the `live_targets` dict (`target`, `startable`, `needs`, `state`, `note`), in LIVE_TARGETS order; [] for an empty or missing `cap`."""
     return [
         t
         for t in (cap or {}).get("targets") or ()
-        if t["startable"] > 0 and t["state"] == "unstaffed"
+        if t["startable"] > 0 and t["state"] in UNSTAFFED_STATES
     ]
 
 
@@ -1054,8 +1363,11 @@ def capacity(
     vm_verified=None,
     ready=None,
     mem_gb=None,
+    resolve=None,
 ) -> dict:
     """The refill facts of this session's newest round.
+
+    `who` is the session's first 8 characters, for the commands `staffing_order` prints. `resolve` is the hold-clause reader `runner_status` takes (None: `hold_resolver(root, items, session)`, the real one).
 
     `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no sig named by an open, deferred or leased item of this session (each carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when the queue signature changed since the round recorded its `open_sig` (an unknown signature on either side counts as moved; `sig_now` a callable returning the current one, None reading `current_queue_sig(root)`, asked only when the survey has no free cluster or REFRESH_TICKS ticked sigs, the cases `assess` reads `moved`); `read` is False when there is no round, no survey file or no parseable cluster section.
 
@@ -1081,6 +1393,7 @@ def capacity(
         "targets": [],
         "mem_gb": None,
         "mem_room": None,
+        "who": str(session or "")[:8],
     }
     if last is None:
         return facts
@@ -1097,7 +1410,16 @@ def capacity(
         return facts
     clusters, table = parse_survey(text)
     done = set(done_sigs())
-    facts["targets"] = live_targets(text, done, items, session, now, live_ids, vm_verified)
+    facts["targets"] = live_targets(
+        text,
+        done,
+        items,
+        session,
+        now,
+        live_ids,
+        vm_verified,
+        resolve=resolve or hold_resolver(root, items, session),
+    )
     named = named_sigs(items, session)
     table_rows = survey_rows(text)
     try:
@@ -1233,6 +1555,103 @@ def staff_fields(cap, me8) -> dict:
         "hold": HOLD_MAX_MIN,
         "who": me8,
     }
+
+
+LEASE_CMD = "./run.sh worktree lease"
+PROOF_CYCLE_CMD = "./run.sh worktree proof cycle --me %s --targets %s"
+RELEASED_NOTE_RE = re.compile(r"^#(\S+): (until .*, hold released)$")
+
+
+def staffing_clusters(cap) -> list[dict]:
+    """The free clusters `staffing_order` names: every free cluster of `cap`, in survey order, cut to the host's memory room when it is known (`mem_room`; 0 names none) and to REFILL_LIST_MAX. The live-writer floor plays no part: ready work with nobody on it is staffed whatever the roster counts."""
+    free = list((cap or {}).get("free") or ())
+    room = (cap or {}).get("mem_room")
+    n = len(free) if room is None else min(len(free), max(0, int(room)))
+    return free[: min(n, REFILL_LIST_MAX)]
+
+
+def staffing_subject(cap) -> dict[str, list[str]]:
+    """{"clusters": [ids], "targets": [names]} of what `staffing_order(cap)` orders staffed: the ids of `staffing_clusters(cap)` and the targets of `unstaffed(cap)`. Both empty exactly when `staffing_order(cap)` is "". The latch subject of the `ready-unstaffed` check."""
+    return {
+        "clusters": [str(cl["id"]) for cl in staffing_clusters(cap)],
+        "targets": [t["target"] for t in unstaffed(cap)],
+    }
+
+
+def staffing_order(cap, me8=None) -> str:
+    """The one staffing order, shared by the Stop hook's `ready-unstaffed` check and the survey verb (`wl_survey.staffing_order` renders a compiled model through it), so both print the same bytes for the same facts.
+
+    `cap` is `capacity`'s facts, or any dict with `free` (cluster dicts: `id`, `sigs`, `head`, optional `files`), `targets` (`live_targets` rows) and optionally `round`, `survey`, `mem_room`, `mem_gb` and `who`. `me8` is the session prefix the printed commands carry (None: `cap["who"]`, else `<me>`).
+
+    Returns "" when nothing is owed: no free cluster the memory room admits and no unstaffed target (`staffing_subject` is then empty). Otherwise one block with no trailing newline: a head line counting both; per cluster its id, sigs and head, a `files:` line and the lease command; per unstaffed target its startable count and the proof-cycle command, and for a released hold its note and the ready `worklist.py --tick` line; then the two exits per target, a `runner:<target>` item or a `runner-hold:<target> until:<clause>[,<clause>] -- <reason>` item.
+    """
+    cap = cap or {}
+    who = me8 or cap.get("who") or "<me>"
+    shown = staffing_clusters(cap)
+    free = list(cap.get("free") or ())
+    targets = unstaffed(cap)
+    if not shown and not targets:
+        return ""
+    out = [
+        "STAFF READY WORK: %d cluster(s) and %d live target(s) of round %s's survey %s have ready "
+        "work with no writer or runner on it and no hold."
+        % (len(shown), len(targets), cap.get("round"), cap.get("survey"))
+    ]
+    if shown:
+        out.append(
+            "Clusters, one writer each in its own lease, all started in one message; then "
+            "`worklist.py --add %s` with the cluster's sigs in the text and `--lease` to the real "
+            "agent id:" % who
+        )
+    for cl in shown:
+        sigs = " ".join(cl.get("sigs") or ())
+        out.append("  - %s%s: %s" % (cl["id"], " " + sigs if sigs else "", cl.get("head") or ""))
+        out.append("    files: %s" % (cl.get("files") or "the survey's section 4 row names them"))
+        out.append("    lease: %s" % LEASE_CMD)
+    if len(free) > len(shown):
+        room = cap.get("mem_room")
+        if room is not None and room < len(free):
+            out.append(
+                "  - host memory: %.1f GB available covers %d more writer(s) at %d GB each with "
+                "%d GB spare; the other %d free cluster(s) start as writers finish"
+                % (
+                    cap.get("mem_gb") or 0.0,
+                    room,
+                    WRITER_MEM_GB,
+                    MEM_SPARE_GB,
+                    len(free) - len(shown),
+                )
+            )
+        else:
+            out.append("  - and %d more free cluster(s) in the survey" % (len(free) - len(shown)))
+    if targets:
+        out.append("Live targets, run from the proof tree by one proof cycle:")
+    for t in targets:
+        split = ", ".join("%d needs %s" % (n, k) for k, n in sorted(t["needs"].items()))
+        out.append(
+            "  - %s: %d startable box(es)%s; %s"
+            % (
+                t["target"],
+                t["startable"],
+                " (%s)" % split if split else "",
+                PROOF_CYCLE_CMD % (who, t["target"]),
+            )
+        )
+        got = RELEASED_NOTE_RE.match(t.get("note") or "") if t["state"] == "released" else None
+        if got:
+            out.append("    %s" % t["note"])
+            out.append(
+                "    close the hold: worklist.py --tick %s %s '%s'"
+                % (who, got.group(1), got.group(2))
+            )
+    if targets:
+        out.append(
+            "The two exits per target: an item carrying `runner:<target>`, leased to the real agent "
+            "id; or an item carrying `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, "
+            "each clause one of %s, which holds the target until every clause holds (%d hours at "
+            "most) and is then released." % (UNTIL_GRAMMAR, HOLD_UNTIL_MAX_MIN // 60)
+        )
+    return "\n".join(out)
 
 
 def refill_shown(cap) -> list[dict]:

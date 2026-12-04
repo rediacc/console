@@ -12,7 +12,7 @@ THE RULE ORDER, first match wins, and the rule's name is in each row's evidence:
 4. `4-lp-box`, `4-local-route`, `4-target-tag`, `4-live-keyword`: an `LP-<target>` box, a valid `Local-route:` correction, a target tag word, or a `[live]` box whose text names exactly one target -> LIVE-<target>. A `[live]` box naming none or several is UNSURE (`4-live-target`). A binding only annotates "code landed" or "code in lease"; it never changes the group.
 5. `5-binding`: a `[writer]` box with an IN-FLIGHT binding -> IN-LEASE; LANDED-AWAITING-TICK or JUDGED-PARTIAL -> LANDED-UNTICKED, `local` or `live` read from its accept (`wl_boxaudit.bindings`).
 6. `6-conditional`: the block says CONTINGENCY, Conditional, Only if, optional, or "After <an open live box>" -> UNSURE, candidate HELD.
-7. `7-held-*`: the ready file holds the box (`wl_boxready.ready_boxes`) -> HELD, each blocker re-resolved against the class map: every blocker LANDED-UNTICKED, PRESENT or CLOSED-BY-RULING releases the box to rule 8 with "the lead ticks X" as its unlock; a blocker IN-LEASE arms it behind that landing; a ref that names no box is UNSURE (the parser hold of check 4).
+7. `7-held-*`: the ready file holds the box (`wl_boxready.ready_boxes`) -> HELD, each blocker re-resolved against the class map: every blocker LANDED-UNTICKED, PRESENT or CLOSED-BY-RULING releases the box to rule 8 with "the lead ticks or closes X" as its unlock (closes for a blocker CLOSED-BY-RULING); a blocker IN-LEASE arms it behind that landing; a ref that names no box is UNSURE (the parser hold of check 4).
 8. `8-absent`: a READY (or released) box is CODE-START only when a file it names is absent in the main checkout and in every lease tree; with every named file present, a file found only in a lease, or no root-anchored file named, it is UNSURE, candidate PRESENT (`8-present`, `8-in-lease`, `8-no-file`).
 9. `9-lead`: a `[lead]` box -> CODE-LEAD, unless its text names a live target, then UNSURE (`9-lead-target`).
 10. `10-untagged`, `10-no-rule`: everything else -> UNSURE.
@@ -23,7 +23,7 @@ THE NINE-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the fi
 
 THE JUDGMENT LEDGER. `agent/ledgers/survey-judgments.jsonl`, one JSON row per answer: `plan` (basename), `sig`, `block` (sha256 of the box block, 16 hex), `binding` (the binding state, "" for none), `class`, `evidence`, `by`, `at`. The key is the first four; the last row of a key wins; a row whose class is not a judged class is ignored. A box whose block or binding state moved has a new key, so it is UNSURE again. A seed's key is (`seed`, seed id, text hash, "").
 
-THE STATE SIGNATURE. sha256 over the sorted rows (plan, sig, class, rule, blockers, needs, needs-met, the binding state with its lease, commit count and landed shas), the cluster membership, each target's startable count with its runner or hold state, the seed ids and the unjudged UNSURE keys. No timestamp, HEAD or round id enters it: it moves on a tick, a new lease commit, a closed blocker and an expired hold, and stands still while only the clock moves. `Model.quiet` is the other half of the skip rule: no free startable cluster, no unstaffed target with startable boxes and no unjudged UNSURE row.
+THE STATE SIGNATURE. sha256 over the sorted rows (plan, sig, class, rule, blockers, needs, needs-met, the binding state with its lease, commit count and landed shas), the cluster membership, each target's startable count with its runner or hold state, the seed ids and the unjudged UNSURE keys. No timestamp, HEAD or round id enters it: it moves on a tick, a new lease commit, a closed blocker, an expired hold and a hold released by its `until:` clauses (a landed lease), and stands still while only the clock moves. `Model.quiet` is the other half of the skip rule: no free startable cluster, no unstaffed target with startable boxes and no unjudged UNSURE row.
 
 NO CLI HERE. The verb `--writers-now-survey` (writer W4) calls `compile_survey`, has the UNSURE rows judged, appends the answers with `append_judgment`, compiles again and writes `render(model)`.
 """
@@ -1070,10 +1070,12 @@ def gather_seeds(root, session, items, now) -> list[dict]:
 # ---- the model -------------------------------------------------------------------
 
 
-def _targets(rows, items, session, now, live_ids) -> dict[str, dict[str, Any]]:
+def _targets(rows, items, session, now, live_ids, resolve=None) -> dict[str, dict[str, Any]]:
     import wl_writersnow as W
 
-    status = W.runner_status(items, session, now, live_ids) if now is not None else {}
+    status = (
+        W.runner_status(items, session, now, live_ids, resolve=resolve) if now is not None else {}
+    )
     out: dict[str, dict[str, Any]] = {}
     for target in TARGETS:
         mine = [r for r in rows if r.cls == live_class(target)]
@@ -1139,8 +1141,11 @@ def compile_survey(
     plans=None,
     trees=None,
     graph=None,
+    resolve=None,
 ) -> Model:
     """The survey model of the checkout at `root`.
+
+    `resolve` reads the `until:` clauses of the `runner-hold:` items (`wl_writersnow.runner_status`; None: the real `wl_writersnow.hold_resolver(root, items, session)`). A hold whose every clause holds gives its target the state `released`, which the `## Staffing` cell shows, which counts as unstaffed for `quiet`, and which moves the `state_sig`.
 
     `plans` are the plan rels of the round (default: the `## Promoted` entries of QUEUE.md). `items` are the worklist records and `session` the session they are read for (the runner and hold tokens, the staffed clusters). `bindings` is `wl_boxaudit.bindings`'s answer ({(rel, sig): row}; None reads it), `ready` the (ready, skipped) pair of `wl_boxready.ready_boxes` (None reads it with `probe`), `probe` a `wl_boxready.NeedsProbe` (None: `default_probe(root)`), `trees` the lease trees the absence check reads (None: `default_trees(root)`), `seeds` the `collect_seeds` rows (None: no seed; `gather_seeds` reads them), `judgments` the ledger rows (None reads the ledger), `now` the instant the runner and hold tokens are aged against (None: `wl_core.utcnow()`), `live_ids` the live worker ids.
     """
@@ -1175,7 +1180,9 @@ def compile_survey(
     if review:
         clusters.append(Cluster(id=REVIEW_CLUSTER_ID, sigs=(), review=True))
     held = held_clusters(rows)
-    targets = _targets(rows, items, session, now or C.utcnow(), live_ids)
+    if resolve is None:
+        resolve = W.hold_resolver(root, items, session)
+    targets = _targets(rows, items, session, now or C.utcnow(), live_ids, resolve)
     unsure = tuple(
         Unsure(r.plan, r.sig, r.id, judgment_key(r), r.block, r.candidates, r.check, r.rule)
         for r in rows
@@ -1189,7 +1196,9 @@ def compile_survey(
     free = tuple(
         c.id for c in clusters if c.review or (c.sigs and not any(s in named for s in c.sigs))
     )
-    unstaffed = [t for t, v in targets.items() if v["startable"] and v["state"] == "unstaffed"]
+    unstaffed = [
+        t for t, v in targets.items() if v["startable"] and v["state"] in W.UNSTAFFED_STATES
+    ]
     return Model(
         rows=tuple(rows),
         clusters=tuple(clusters),
@@ -1202,6 +1211,39 @@ def compile_survey(
         state_sig=state_signature(rows, clusters, held, targets, seed_rows, unjudged),
         free=free,
     )
+
+
+def staffing_cap(model: Model, round_id=None, survey=None, me8=None, mem_gb=None) -> dict:
+    """The facts `wl_writersnow.staffing_order` reads, from a compiled model: `free` the model's free clusters as `wl_writersnow.parse_survey` reads them back from `render(model)` (so each carries the head and files the hook will read from the written survey), `targets` one row per live target in the hook's order with the model's startable count, state and note, `round`, `survey`, `who` and the memory room of `mem_gb` (None: unknown, no cut)."""
+    import wl_writersnow as W
+
+    clusters, _table = W.parse_survey(render(model))
+    free = set(model.free)
+    return {
+        "round": round_id,
+        "survey": survey,
+        "who": me8,
+        "free": [c for c in clusters or () if c["id"] in free],
+        "targets": [
+            {
+                "target": t,
+                "startable": model.targets[t]["startable"],
+                "needs": {},
+                "state": model.targets[t]["state"],
+                "note": model.targets[t]["note"],
+            }
+            for t in W.LIVE_TARGETS
+        ],
+        "mem_gb": mem_gb,
+        "mem_room": W.mem_room(mem_gb),
+    }
+
+
+def staffing_order(model: Model, round_id=None, survey=None, me8=None, mem_gb=None) -> str:
+    """The staffing order of a compiled model, for the survey verb: `wl_writersnow.staffing_order(staffing_cap(...))`, the renderer the Stop hook's `ready-unstaffed` check prints from `capacity`, so the verb and the hook print the same bytes for the same state. "" when the model has no free cluster and no unstaffed target."""
+    import wl_writersnow as W
+
+    return W.staffing_order(staffing_cap(model, round_id, survey, me8, mem_gb), me8)
 
 
 # ---- the survey text -------------------------------------------------------------

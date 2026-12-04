@@ -1580,3 +1580,407 @@ def test_the_due_messages_name_the_compiler_verb_and_no_survey_agent() -> None:
         assert "--writers-now-survey %(who)s <survey path>" in text, name
         assert "--writers-now-start" not in text, name
         assert "no agent" in text, name
+
+
+# ---- the hold release (operator rulings ASKED:2026-12-04, staffing floor A) -------
+#
+# A `runner-hold:<target> until:<clause>[,<clause>] -- <reason>` item releases when every clause holds; a prose hold ages from the item's creation, so a note cannot keep it alive. Every positive case has a control that differs by one planted fact.
+
+HOLD_SURVEY = """# survey
+
+## Staffing
+
+| target | startable | runner item or hold reason |
+|---|---|---|
+| bench | 3 | none |
+| vm | 2 | none |
+| hostinger | 0 | none |
+| production | 0 | held |
+
+## 1. Plan tables
+
+| sig8 | box | group | needs | evidence |
+|---|---|---|---|---|
+| a1a1a1a1 | A1 [writer] first | CODE | none | x |
+| b1b1b1b1 | B1 [writer] second | CODE | none | x |
+
+## 4. CODE boxes clustered by shared files
+
+### Startable now
+
+| id | plan | boxes (sig8) | unlock | Owns (files) | accept |
+|---|---|---|---|---|---|
+| CL-A | PLAN-a.md | A1 `a1a1a1a1` | none | src/a.py, src/a_test.py | pytest a |
+- **CL-B (sonnet)**: plan-b B1 b1b1b1b1. Files: src/b.py.
+
+## 5. LIVE run order per target
+"""
+
+
+def ago(minutes):
+    return (NOW - datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def hold(iid, text, first_min, upd_min=None, state=" ", **extra):
+    upd = first_min if upd_min is None else upd_min
+    return {
+        "id": iid,
+        "state": state,
+        "owner": ME8,
+        "basetext": text,
+        "text": text,
+        "first": ago(first_min),
+        "upd": ago(upd),
+        **extra,
+    }
+
+
+def answers(table):
+    return lambda kind, ref: table[(kind, ref)]
+
+
+def hold_cap(items, resolve=None):
+    targets = WN.live_targets(HOLD_SURVEY, set(), items, ME8, NOW, resolve=resolve)
+    return {"targets": targets, "free": [], "round": "r1", "survey": "/tmp/s.md", "who": ME8}
+
+
+LEASE_HOLD = "runner-hold:bench until:lease:320 -- the deploy rides lease 320"
+
+
+def test_a_hold_whose_lease_landed_is_released_and_the_target_is_unstaffed() -> None:
+    items = [hold("h1", LEASE_HOLD, 300)]
+    got = WN.runner_status(items, ME8, NOW, resolve=answers({("lease", "320"): True}))
+    assert got == {"bench": ("released", "#h1: until lease:320 landed, hold released")}
+    cap = hold_cap(items, answers({("lease", "320"): True}))
+    assert [t["target"] for t in WN.unstaffed(cap)] == ["bench", "vm"]
+    order = WN.staffing_order(cap)
+    assert "#h1: until lease:320 landed, hold released" in order
+    assert "worklist.py --tick aaaa1111 h1 'until lease:320 landed, hold released'" in order
+
+
+def test_control_a_hold_whose_lease_has_not_landed_still_holds_at_300_minutes() -> None:
+    """One fact differs from the test above: the lease reads unlanded. The 120-minute age of a prose hold does not apply to a hold with `until:`."""
+    items = [hold("h1", LEASE_HOLD, 300)]
+    got = WN.runner_status(items, ME8, NOW, resolve=answers({("lease", "320"): False}))
+    assert got["bench"][0] == "held"
+    assert "lease:320 not landed" in got["bench"][1]
+    cap = hold_cap(items, answers({("lease", "320"): False}))
+    assert [t["target"] for t in WN.unstaffed(cap)] == ["vm"]
+
+
+def test_an_unreadable_clause_keeps_the_hold_and_says_why() -> None:
+    items = [hold("h1", LEASE_HOLD, 300)]
+    for answer in (None, (None, "git status failed in .")):
+        got = WN.runner_status(items, ME8, NOW, resolve=answers({("lease", "320"): answer}))
+        assert got["bench"][0] == "held"
+        assert "lease:320 unreadable" in got["bench"][1]
+    assert "git status failed in ." in got["bench"][1]
+    # No resolver at all is the pure reading: nothing is judged released.
+    assert WN.runner_status(items, ME8, NOW)["bench"][0] == "held"
+
+
+def test_every_clause_must_hold_before_the_release() -> None:
+    text = "runner-hold:vm until:lease:320,item:#ab12cd34 -- the fleet waits for both"
+    items = [hold("h2", text, 30)]
+    both = answers({("lease", "320"): True, ("item", "ab12cd34"): True})
+    one = answers({("lease", "320"): True, ("item", "ab12cd34"): False})
+    assert WN.runner_status(items, ME8, NOW, resolve=both)["vm"] == (
+        "released",
+        "#h2: until lease:320 landed, item:ab12cd34 closed, hold released",
+    )
+    state, note = WN.runner_status(items, ME8, NOW, resolve=one)["vm"]
+    assert state == "held"
+    assert "item:ab12cd34 open" in note
+    assert "lease:320" not in note
+
+
+def test_a_hold_with_until_expires_after_24_hours() -> None:
+    no = answers({("lease", "320"): False})
+    inside = [hold("h1", LEASE_HOLD, WN.HOLD_UNTIL_MAX_MIN - 1)]
+    outside = [hold("h1", LEASE_HOLD, WN.HOLD_UNTIL_MAX_MIN + 1)]
+    assert WN.runner_status(inside, ME8, NOW, resolve=no)["bench"][0] == "held"
+    assert WN.runner_status(outside, ME8, NOW, resolve=no) == {}
+
+
+def test_a_prose_hold_holds_at_119_minutes_and_is_gone_at_121() -> None:
+    prose = "runner-hold:bench -- load above nproc"
+    assert WN.runner_status([hold("h3", prose, 119)], ME8, NOW)["bench"] == (
+        "held",
+        "#h3: load above nproc",
+    )
+    assert WN.runner_status([hold("h3", prose, 121)], ME8, NOW) == {}
+
+
+def test_a_note_at_110_minutes_does_not_extend_a_prose_hold() -> None:
+    """The item was created 121 minutes ago and noted 11 minutes ago: `upd` moved, the hold's age did not."""
+    prose = "runner-hold:bench -- load above nproc"
+    noted = hold("h3", prose, 121, upd_min=11, lastnote="still loaded")
+    assert WN.runner_status([noted], ME8, NOW) == {}
+    control = hold("h3", prose, 119, upd_min=11, lastnote="still loaded")
+    assert WN.runner_status([control], ME8, NOW)["bench"][0] == "held"
+
+
+def test_an_until_hold_written_in_a_note_ages_from_that_note() -> None:
+    note = "runner-hold:bench until:lease:320 -- the deploy rides lease 320"
+    rec = hold("h4", "the bench deploy", 3000, upd_min=20, lastnote=note)
+    no = answers({("lease", "320"): False})
+    assert WN.runner_status([rec], ME8, NOW, resolve=no)["bench"][0] == "held"
+    prose = hold("h4", "the bench deploy", 3000, upd_min=20, lastnote="runner-hold:bench -- busy")
+    assert WN.runner_status([prose], ME8, NOW) == {}
+
+
+def test_a_clause_no_reader_knows_keeps_the_hold_as_unreadable() -> None:
+    rec = hold("h5", "runner-hold:bench until:moon:full -- waits", 10)
+    state, note = WN.runner_status([rec], ME8, NOW, resolve=lambda _k, _r: True)["bench"]
+    assert state == "held"
+    assert "moon:full unreadable" in note
+
+
+def test_a_live_runner_wins_over_a_released_hold() -> None:
+    items = [hold("h1", LEASE_HOLD, 30), hold("r1", "the bench runner:bench", 5)]
+    got = WN.runner_status(items, ME8, NOW, resolve=answers({("lease", "320"): True}))
+    assert got["bench"] == ("staffed", "#r1")
+
+
+def _git(cwd, *args):
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.invalid",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.invalid",
+    }
+    run = subprocess.run(
+        ["git", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+        cwd=cwd,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return run.stdout.strip()
+
+
+@pytest.fixture
+def hold_repo(tmp_path):
+    """A branch with one own commit and one cherry-picked with `-x` from a side commit that is not an ancestor; a plan with one ticked and one open box."""
+    _git(tmp_path, "init", "-q", "-b", "work")
+    (tmp_path / "a").write_text("1\n", encoding="utf-8")
+    _git(tmp_path, "add", "a")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    base = _git(tmp_path, "rev-parse", "HEAD")
+    _git(tmp_path, "checkout", "-q", "-b", "side")
+    (tmp_path / "b").write_text("1\n", encoding="utf-8")
+    _git(tmp_path, "add", "b")
+    _git(tmp_path, "commit", "-q", "-m", "side work")
+    picked = _git(tmp_path, "rev-parse", "HEAD")
+    (tmp_path / "c").write_text("1\n", encoding="utf-8")
+    _git(tmp_path, "add", "c")
+    _git(tmp_path, "commit", "-q", "-m", "side work not landed")
+    unlanded = _git(tmp_path, "rev-parse", "HEAD")
+    _git(tmp_path, "checkout", "-q", "work")
+    _git(tmp_path, "cherry-pick", "-x", picked)
+    plans = tmp_path / "agent" / "plans"
+    plans.mkdir(parents=True)
+    text = (
+        "# PLAN\n\n## Boxes\n- [x] T1 [writer] the ticked box\n"
+        "    (ticked) 2026-12-04T05:00:00Z by aaaa1111: commit:abc1234567 evidence\n"
+        "- [ ] O1 [writer] the open box\n"
+    )
+    (plans / "PLAN-hold.md").write_text(text, encoding="utf-8")
+    planrec = wlfix.import_wl("wl_planrec")
+    return {
+        "root": tmp_path,
+        "base": base,
+        "picked": picked,
+        "unlanded": unlanded,
+        "ticked": planrec.done_boxes(text)[0][3],
+        "open": planrec.open_boxes(text)[0][3],
+    }
+
+
+def test_the_real_resolver_reads_a_commit_clause(hold_repo) -> None:
+    resolve = WN.hold_resolver(hold_repo["root"], [], ME8)
+    assert resolve("commit", hold_repo["base"])[0] is True
+    assert resolve("commit", hold_repo["base"][:7])[0] is True
+    # Not an ancestor, but a `cherry picked from commit` line on the branch names it.
+    assert resolve("commit", hold_repo["picked"])[0] is True
+    assert resolve("commit", hold_repo["picked"][:10])[0] is True
+    assert resolve("commit", hold_repo["unlanded"])[0] is False
+    assert resolve("commit", "0" * 40)[0] is False
+
+
+def test_the_real_resolver_reads_an_item_clause(hold_repo) -> None:
+    items = [
+        item("ab12cd34", "x", "done"),
+        item("ef56ab78", " ", "open"),
+        item("0123abcd", "~", "t"),
+    ]
+    resolve = WN.hold_resolver(hold_repo["root"], items, ME8)
+    assert resolve("item", "ab12cd34")[0] is True
+    assert resolve("item", "#0123abcd")[0] is True
+    assert resolve("item", "ef56ab78")[0] is False
+    verdict, why = resolve("item", "99999999")
+    assert verdict is None
+    assert "99999999" in why
+
+
+def test_the_real_resolver_reads_a_box_clause(hold_repo) -> None:
+    resolve = WN.hold_resolver(hold_repo["root"], [], ME8)
+    assert resolve("box", "PLAN-hold.md#%s" % hold_repo["ticked"])[0] is True
+    assert resolve("box", "hold#%s" % hold_repo["ticked"])[0] is True
+    assert resolve("box", "PLAN-hold.md#%s" % hold_repo["open"])[0] is False
+    assert resolve("box", "PLAN-hold.md#00000000")[0] is None
+    assert resolve("box", "PLAN-absent.md#%s" % hold_repo["ticked"])[0] is None
+
+
+def test_the_real_resolver_reads_a_lease_clause_through_lease_landed(
+    hold_repo, monkeypatch
+) -> None:
+    handover = wlfix.import_wl("wl_handover")
+    asked = []
+
+    def landed(_root, lease_id):
+        asked.append(lease_id)
+        return {"aaaa1111-320": True, "aaaa1111-321": False}.get(lease_id)
+
+    monkeypatch.setattr(handover, "lease_landed", landed)
+    monkeypatch.setattr(WN, "_lease_untouched", lambda _root, _lid: False)
+    resolve = WN.hold_resolver(hold_repo["root"], [], "aaaa1111-full-session-id")
+    assert resolve("lease", "320")[0] is True
+    assert resolve("lease", "aaaa1111-321")[0] is False
+    verdict, why = resolve("lease", "999")
+    assert verdict is None
+    assert "aaaa1111-999" in why
+    assert resolve("lease", "320")[0] is True
+    assert asked == ["aaaa1111-320", "aaaa1111-321", "aaaa1111-999"]
+
+
+def test_a_lease_with_no_commit_yet_has_not_landed(hold_repo, monkeypatch) -> None:
+    """`lease_landed` reads a freshly cut lease (clean, nothing unlanded) as True; a hold on it must not release before the writer commits."""
+    handover = wlfix.import_wl("wl_handover")
+    monkeypatch.setattr(handover, "lease_landed", lambda _root, _lid: True)
+    monkeypatch.setattr(WN, "_lease_untouched", lambda _root, _lid: True)
+    verdict, why = WN.hold_resolver(hold_repo["root"], [], ME8)("lease", "320")
+    assert verdict is False
+    assert "no commit" in why
+
+
+def test_capacity_passes_the_real_resolver_and_names_the_session(hold_repo) -> None:
+    root = hold_repo["root"]
+    survey = root / "survey.md"
+    survey.write_text(HOLD_SURVEY, encoding="utf-8")
+    WN.append_round(root, ME8, str(survey), NOW - datetime.timedelta(minutes=10))
+    closed = item("ab12cd34", "x", "the blocker")
+    held = hold("h6", "runner-hold:bench until:item:ab12cd34 -- waits for the blocker", 30)
+    runner = hold("r2", "the fleet runner:vm", 5)
+
+    def cap(items):
+        return WN.capacity(
+            WN.read_rounds(root),
+            ME8,
+            root,
+            items,
+            2,
+            set,
+            now=NOW,
+            sig_now=lambda: None,
+            mem_gb=lambda: None,
+            ready=list,
+        )
+
+    got = cap([closed, held, runner])
+    assert got["who"] == ME8
+    assert [(t["target"], t["state"]) for t in WN.unstaffed(got)] == [("bench", "released")]
+    still_open = cap([{**closed, "state": " "}, held, runner])
+    assert WN.unstaffed(still_open) == []
+
+
+def test_parse_survey_keeps_each_clusters_files() -> None:
+    clusters, _table = WN.parse_survey(HOLD_SURVEY)
+    assert [(c["id"], c["files"]) for c in clusters] == [
+        ("CL-A", "src/a.py, src/a_test.py"),
+        ("CL-B", "src/b.py."),
+    ]
+
+
+def order_cap(items=(), resolve=None, mem_room=None):
+    clusters, _table = WN.parse_survey(HOLD_SURVEY)
+    cap = hold_cap(list(items), resolve)
+    cap.update(free=clusters, mem_room=mem_room, mem_gb=None if mem_room is None else 9.0)
+    return cap
+
+
+def test_staffing_order_names_each_cluster_each_target_and_the_two_exits() -> None:
+    order = WN.staffing_order(order_cap())
+    lines = order.splitlines()
+    assert lines[0].startswith("STAFF READY WORK: 2 cluster(s) and 2 live target(s)")
+    assert "round r1" in lines[0]
+    assert "/tmp/s.md" in lines[0]
+    assert "  - CL-A a1a1a1a1: " in order
+    assert "    files: src/a.py, src/a_test.py" in order
+    assert "  - CL-B b1b1b1b1: " in order
+    assert "    files: src/b.py." in order
+    assert order.count("./run.sh worktree lease") == 2
+    assert (
+        "  - bench: 3 startable box(es); "
+        "./run.sh worktree proof cycle --me aaaa1111 --targets bench" in order
+    )
+    assert "--targets vm" in order
+    assert "`runner:<target>`" in order
+    assert "`runner-hold:<target> until:<clause>[,<clause>] -- <reason>`" in order
+    for clause in ("lease:<id>", "commit:<sha>", "item:<id>", "box:<plan>#<sig8>"):
+        assert clause in order
+
+
+def test_staffing_order_is_empty_once_everything_is_staffed_or_held() -> None:
+    items = [
+        hold("r1", "the bench runner:bench", 5),
+        hold("h7", "runner-hold:vm until:lease:320 -- waits", 5),
+    ]
+    cap = order_cap(items, answers({("lease", "320"): False}))
+    cap["free"] = []
+    assert WN.staffing_order(cap) == ""
+    assert WN.staffing_subject(cap) == {"clusters": [], "targets": []}
+    released = order_cap(items, answers({("lease", "320"): True}))
+    released["free"] = []
+    assert WN.staffing_subject(released) == {"clusters": [], "targets": ["vm"]}
+    assert WN.staffing_order(released).startswith(
+        "STAFF READY WORK: 0 cluster(s) and 1 live target"
+    )
+
+
+def test_staffing_order_caps_the_clusters_by_the_memory_room() -> None:
+    one = WN.staffing_order(order_cap(mem_room=1))
+    assert "CL-A" in one
+    assert "  - CL-B" not in one
+    assert "host memory" in one
+    assert WN.staffing_subject(order_cap(mem_room=1))["clusters"] == ["CL-A"]
+    none = order_cap(mem_room=0)
+    assert WN.staffing_subject(none) == {"clusters": [], "targets": ["bench", "vm"]}
+
+
+def test_staffing_order_takes_the_session_from_the_argument_first() -> None:
+    order = WN.staffing_order(order_cap(), me8="bbbb2222")
+    assert "--me bbbb2222" in order
+    assert "aaaa1111" not in order
+
+
+def test_a_collected_lease_older_than_a_known_one_reads_as_landed(hold_repo, monkeypatch) -> None:
+    """Measured 2026-12-04: lease d778be9d-331 had landed and its tree and record were collected, so `lease_landed` answered None and a hold on it could never release. Only the collector removes a lease, and it keeps any tree with an unlanded commit or a dirty path, so a lease this session numbered below one still on record, with no tree and no record left, has landed. Control: a number above every known one is a lease that does not exist yet."""
+    handover = wlfix.import_wl("wl_handover")
+    worktrees = wlfix.import_wl("wl_worktrees")
+    world = {"leases": {"aaaa1111-334": {}}, "records": {"aaaa1111-333": {}}, "dirs": []}
+    monkeypatch.setattr(handover, "lease_landed", lambda _root, _lid: None)
+    monkeypatch.setattr(worktrees, "read_world", lambda _root: world)
+    resolve = WN.hold_resolver(hold_repo["root"], [], ME8)
+    assert resolve("lease", "331")[0] is True
+    assert resolve("lease", "335")[0] is None
+    assert resolve("lease", "bbbb2222-331")[0] is None
+    handover.UNREADABLE["aaaa1111-330"] = "OSError: unreadable"
+    try:
+        verdict, why = resolve("lease", "330")
+    finally:
+        handover.UNREADABLE.pop("aaaa1111-330", None)
+    assert verdict is None
+    assert "OSError: unreadable" in why

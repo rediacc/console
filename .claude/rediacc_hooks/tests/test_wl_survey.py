@@ -523,3 +523,113 @@ def test_code_clusters_are_file_disjoint(tmp_path):
 
 def test_the_runner_map_covers_every_local_runner():
     assert set(S.RUNNER_TARGET) == set(D.RUNNER_NEEDS)
+
+
+# ---- the hold release (operator rulings ASKED:2026-12-04, staffing floor A) -------
+
+LEASE_HOLD = [
+    {
+        "id": "18e8c32e",
+        "state": " ",
+        "owner": "d778be9d",
+        "text": "runner-hold:bench until:lease:320 -- the bench deploy rides lease 320",
+        "first": "2026-12-04T01:00:00Z",
+        "upd": "2026-12-04T01:00:00Z",
+    }
+]
+
+
+def _lease(landed):
+    return lambda kind, ref: {("lease", "320"): landed}[(kind, ref)]
+
+
+def _staffing_cell(text, target):
+    body = text.split("## Staffing", 1)[1].split("## 1.", 1)[0]
+    return next(ln for ln in body.splitlines() if ln.startswith("| %s |" % target))
+
+
+def test_the_staffing_cell_shows_a_released_hold_and_the_state_sig_moves_when_the_lease_lands(root):
+    """The hold is five hours old: its `until:` clause, not its age, decides. One fact differs between the two compiles: the lease landed."""
+    waiting = _compile(root, items=LEASE_HOLD, resolve=_lease(False))
+    landed = _compile(root, items=LEASE_HOLD, resolve=_lease(True))
+    assert waiting.targets["bench"]["state"] == "held"
+    assert "held: #18e8c32e" in _staffing_cell(S.render(waiting), "bench")
+    assert landed.targets["bench"]["state"] == "released"
+    assert "released: #18e8c32e: until lease:320 landed, hold released" in _staffing_cell(
+        S.render(landed), "bench"
+    )
+    assert landed.state_sig != waiting.state_sig
+    assert not landed.quiet
+
+
+def test_a_released_hold_reads_back_as_unstaffed_through_the_hooks_readers(root):
+    model = _compile(root, items=LEASE_HOLD, resolve=_lease(True))
+    text = S.render(model)
+    rows = WN.live_targets(text, set(), LEASE_HOLD, ME, NOW, resolve=_lease(True))
+    bench = next(t for t in rows if t["target"] == "bench")
+    assert bench["state"] == "released"
+    assert bench["startable"] == model.targets["bench"]["startable"]
+    assert "bench" in [t["target"] for t in WN.unstaffed({"targets": rows})]
+
+
+def test_the_surveys_staffing_order_is_byte_identical_to_the_hooks(root, tmp_path):
+    """The verb prints `wl_survey.staffing_order(model, ...)`; the hook prints `wl_writersnow.staffing_order(capacity(...))` over the survey the verb wrote. Same state, same bytes."""
+    resolve = _lease(True)
+    model = _compile(root, items=LEASE_HOLD, resolve=resolve)
+    survey = tmp_path / "survey-r1.md"
+    survey.write_text(S.render(model), encoding="utf-8")
+    row = WN.append_round(tmp_path, ME, str(survey), NOW - datetime.timedelta(minutes=5))
+    cap = WN.capacity(
+        WN.read_rounds(tmp_path),
+        ME,
+        tmp_path,
+        LEASE_HOLD,
+        0,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        ready=list,
+        resolve=resolve,
+    )
+    hook = WN.staffing_order(cap)
+    verb = S.staffing_order(model, round_id=row["round"], survey=str(survey), me8=ME[:8])
+    assert verb == hook
+    assert verb.startswith("STAFF READY WORK: %d cluster(s)" % len(model.free))
+    for cluster in model.clusters:
+        assert "  - %s " % cluster.id in verb
+        assert "    files: %s" % ", ".join(cluster.files) in verb
+    assert "worklist.py --tick d778be9d 18e8c32e 'until lease:320 landed, hold released'" in verb
+
+
+def test_a_quiet_model_has_no_staffing_order(root):
+    staffed = [
+        {
+            "id": "c%d" % n,
+            "state": ">",
+            "owner": "d778be9d",
+            "text": "writer %s" % " ".join(c.sigs),
+            "first": "2026-12-04T05:50:00Z",
+            "upd": "2026-12-04T05:50:00Z",
+        }
+        for n, c in enumerate(_compile(root).clusters)
+    ]
+    runners = [
+        {
+            "id": "r-%s" % t,
+            "state": " ",
+            "owner": "d778be9d",
+            "text": "the runner runner:%s" % t,
+            "first": "2026-12-04T05:50:00Z",
+            "upd": "2026-12-04T05:50:00Z",
+        }
+        for t in ("bench", "hostinger", "vm")
+    ]
+    model = _compile(root, items=staffed + runners)
+    assert model.free == ()
+    assert S.staffing_order(model, me8=ME[:8]) == ""
+
+
+def test_the_module_docstring_names_both_unlock_verbs():
+    """Review 6b3ab3a7.1: the compiler writes "the lead closes X" for a blocker closed by ruling, so rule 7's text says both."""
+    assert '"the lead ticks or closes X"' in S.__doc__
