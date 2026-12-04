@@ -1875,3 +1875,35 @@ def test_the_stop_names_an_unreadable_inventory(wl):
     (root / ".ci" / "config" / "cloud-inventory.json").write_text("{not json", encoding="utf-8")
     got = wl.run()
     assert "The deploy inventory could not be read" in got.out, got.out[:2500]
+
+
+class _SeenError(Exception):
+    pass
+
+
+def test_the_by_hand_freshness_read_resolves_the_store_from_project_start_not_from_its_own_file(
+    tmp_path, monkeypatch
+):
+    """`wl_schedred.py --freshness` run from another checkout (CLAUDE_PROJECT_DIR set) must read THAT checkout's store: `_main` derived its root from `__file__`, the wake-timer bug's shape (class sweep of lease d778be9d-422)."""
+    proj = tmp_path / "other-checkout"
+    (proj / ".git").mkdir(parents=True)
+    tmp = tmp_path / "tmp"
+    tmp.mkdir()
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(proj))
+    monkeypatch.setenv("TMPDIR", str(tmp))
+    seen = {}
+
+    def spy(root, worklist, **_kw):
+        seen["root"], seen["worklist"] = root, worklist
+        raise _SeenError
+
+    monkeypatch.setattr(SR, "refresh_freshness", spy)
+    with pytest.raises(_SeenError):
+        SR._main(["--freshness"])
+    assert str(seen["root"]) == str(proj.resolve())
+    assert seen["worklist"] == SR.C.worklist_for(str(proj))
+    # CONTROL: with no override the same call names this file's own repo, so the assertion above can only pass through the environment.
+    monkeypatch.delenv("CLAUDE_PROJECT_DIR")
+    with pytest.raises(_SeenError):
+        SR._main(["--freshness"])
+    assert str(seen["root"]) != str(proj.resolve())

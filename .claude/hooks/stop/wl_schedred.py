@@ -1416,7 +1416,7 @@ def _red_session_start_line(worklist):
 
 
 def _main(argv):
-    """`python3 .claude/hooks/stop/wl_schedred.py --freshness [--json]`: a forced freshness read of the repo this file sits in, refreshing the shared cache. Exit 0 every scheduled workflow fresh or waiting, 1 any actionable verdict, 2 unreadable, unset or a blind row."""
+    """`python3 .claude/hooks/stop/wl_schedred.py --freshness [--json]`: a forced freshness read of the repo `project_start()` names (CLAUDE_PROJECT_DIR, else the repo this file sits in), refreshing the shared cache. Exit 0 every scheduled workflow fresh or waiting, 1 any actionable verdict, 2 unreadable, unset or a blind row."""
     import argparse
     import sys
 
@@ -1424,8 +1424,9 @@ def _main(argv):
     ap.add_argument("--freshness", action="store_true", required=True)
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
-    root = pathlib.Path(__file__).resolve().parents[3]
-    doc = refresh_freshness(root, C.worklist_for(root), force=True)
+    start = C.project_start()
+    root = pathlib.Path(C.project_root(start))
+    doc = refresh_freshness(root, C.worklist_for(start), force=True)
     fresh_mod = _freshness_module()
     rows = doc.get("rows") or []
     if args.json:
