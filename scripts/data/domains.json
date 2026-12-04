@@ -112,6 +112,17 @@
       "why": "Operator tool that stores the clipboard in Bitwarden Secrets Manager entries (a human copies each secret by hand). It was added at scripts/dev beside bws-rotate.py and was never given a rule, so the partition gate listed it as unclassified."
     },
     {
+      "id": "devbox-brief-facts",
+      "paths": ["scripts/dev/brief_facts.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "The read-only fact gatherer behind the /brief command, added at scripts/dev beside the other operator tools and never given a rule, so the partition gate listed it as unclassified. The command file names the path and a pytest module imports it from there, so it stays.",
+      "breaksIfMoved": [
+        ".claude/commands/brief.md runs scripts/dev/brief_facts.py as its gather line.",
+        ".ci/rediacc_ci/tests/test_dev_brief_facts.py loads the module from this path."
+      ]
+    },
+    {
       "id": "devbox-rotation",
       "paths": ["scripts/dev/bws-rotate.py"],
       "home": "scripts/dev",
