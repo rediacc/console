@@ -108,28 +108,17 @@ def named_open(items, owned, item_ids):
 
 
 def lease_event(item_id, by, aid, until, note):
-    return {
-        "ev": "lease",
-        "id": item_id,
-        "at": C.stamp_now(),
-        "by": by,
-        "until": until,
-        "worker": aid,
-        "note": note,
-        "worker_verified": True,
-    }
+    """The lease event, built by the store's own `lease_item` (into a list, not the store), so this module never hand-rolls a stateful event (check:ci-worklist-event-builders)."""
+    out = []
+    S.lease_item(None, by, item_id, until, aid, note=note, worker_verified=True, sink=out)
+    return out[0]
 
 
 def add_event(by, text):
-    return {
-        "ev": "add",
-        "id": S.new_item_id(text),
-        "at": C.stamp_now(),
-        "by": by,
-        "s": " ",
-        "o": by,
-        "t": text,
-    }
+    """The add event, built by the store's own `add_items` (into a list, not the store)."""
+    out = []
+    S.add_items(None, by, [text], sink=out)
+    return out[0]
 
 
 def until_stamp():

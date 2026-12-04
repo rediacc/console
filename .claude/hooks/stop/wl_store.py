@@ -1657,8 +1657,11 @@ def add_item(worklist, by, text, state=" ", owner=None, root=None):
     return add_items(worklist, by, [text], state, owner, root=root)[0]
 
 
-def add_items(worklist, by, texts, state=" ", owner=None, root=None):
-    """One add event per text, all written by a single append under one lock. -> their ids, in order."""
+def add_items(worklist, by, texts, state=" ", owner=None, root=None, sink=None):
+    """One add event per text, all written by a single append under one lock. -> their ids, in order.
+
+    `sink` (a list) takes the events instead of the store, for a caller that writes them together with others in one `append_events` call (wl_spawntrack: an add and its lease); `worklist` and `root` are then unused.
+    """
     events = [
         {
             "ev": "add",
@@ -1671,7 +1674,10 @@ def add_items(worklist, by, texts, state=" ", owner=None, root=None):
         }
         for text in texts
     ]
-    append_events(worklist, events, root=root)
+    if sink is not None:
+        sink.extend(events)
+    else:
+        append_events(worklist, events, root=root)
     return [ev["id"] for ev in events]
 
 
@@ -1707,27 +1713,28 @@ def triage_item(worklist, by, item_id, verdict, reason, plan=""):
     append_events(worklist, [ev])
 
 
-def lease_item(worklist, by, item_id, until, worker, note="", worker_verified=False):
-    """Record a lease, INCLUDING whether the worker was verifiable when taken.
+def lease_item(worklist, by, item_id, until, worker, note="", worker_verified=False, sink=None):
+    """Record a lease, INCLUDING whether the worker was verifiable when taken. `sink` (a list) takes the event instead of the store, as in `add_items`.
 
     That bit is the difference between "this worker died" and "this worker was never something the OS could confirm". The liveness ladder used to conflate them: any id absent from the harness snapshot was reported as gone, so an Agent leased by NAME -- which can never appear in a background-task list -- was accused of being dead while it was demonstrably writing files. The caller
     already computes this at lease time to print its warning; it simply threw the answer away.
     """
-    append_events(
-        worklist,
-        [
-            {
-                "ev": "lease",
-                "id": item_id,
-                "at": C.stamp_now(),
-                "by": by,
-                "until": until,
-                "worker": worker,
-                "note": note,
-                "worker_verified": bool(worker_verified),
-            }
-        ],
-    )
+    events = [
+        {
+            "ev": "lease",
+            "id": item_id,
+            "at": C.stamp_now(),
+            "by": by,
+            "until": until,
+            "worker": worker,
+            "note": note,
+            "worker_verified": bool(worker_verified),
+        }
+    ]
+    if sink is not None:
+        sink.extend(events)
+    else:
+        append_events(worklist, events)
 
 
 def status_event(worklist, by, worker, size, mtime, inflight="", silent=False):

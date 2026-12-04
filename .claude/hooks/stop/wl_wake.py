@@ -189,7 +189,7 @@ def _ready_unstaffed(me: str, root) -> bool:
         import wl_store as S
         import wl_writersnow as W
 
-        items = S.load(C.worklist_for(str(root)), sync=False).items
+        items = S.load(C.worklist_for(C.project_start()), sync=False).items
         cap = W.capacity(
             W.read_rounds(root),
             me,

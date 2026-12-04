@@ -320,7 +320,7 @@ def fold_safely(root, me8, agent_id, final, body, transcript, interim, worklist=
 
         if interim or not agent_id or wl_report.looks_api_error(final):
             return ""
-        wl = worklist if worklist is not None else C.worklist_for(str(root))
+        wl = worklist if worklist is not None else C.worklist_for(C.project_start())
         fold_report(root, wl, me8, agent_id, final, body, transcript)
         return ""
     except Exception as exc:
