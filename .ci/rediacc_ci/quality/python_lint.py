@@ -720,4 +720,7 @@ def selftest() -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("python_lint.py", sys.argv[1:], switches=("--selftest",))
     sys.exit(main(sys.argv[1:]))
