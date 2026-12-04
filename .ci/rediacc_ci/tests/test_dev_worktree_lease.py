@@ -1547,10 +1547,32 @@ def land_batch_in_process(repo, monkeypatch, capsys, *args):
     monkeypatch.setattr(
         lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
     )
-    rc = lease.cmd_land(list(args))
-    seen["select"] = select_log.read_text().split() if select_log.exists() else []
-    shutil.rmtree(select_dir, ignore_errors=True)
+    try:
+        rc = lease.cmd_land(list(args))
+        seen["select"] = select_log.read_text().split() if select_log.exists() else []
+    finally:
+        shutil.rmtree(select_dir, ignore_errors=True)
     return rc, capsys.readouterr(), seen
+
+
+def test_land_batch_helper_removes_its_temp_dir_when_land_raises(landing, monkeypatch, capsys):
+    """The helper's select-log directory goes even when `cmd_land` raises (review 93f3d9f0.1)."""
+    made: list[str] = []
+    real = tempfile.mkdtemp
+
+    def spy(*a, **kw):
+        made.append(real(*a, **kw))
+        return made[-1]
+
+    def boom(_args):
+        raise RuntimeError("land blew up")
+
+    monkeypatch.setattr(tempfile, "mkdtemp", spy)
+    monkeypatch.setattr(lease, "cmd_land", boom)
+    with pytest.raises(RuntimeError, match="land blew up"):
+        land_batch_in_process(landing.repo, monkeypatch, capsys, "--batch")
+    assert made
+    assert not [d for d in made if pathlib.Path(d).exists()]
 
 
 def second_lease(repo, land_check):
