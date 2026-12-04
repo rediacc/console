@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-04T17:34:12.982Z",
+  "generatedAt": "2026-12-04T18:28:23.080Z",
   "legs": [
     {
       "index": 1,
@@ -162,6 +162,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_landing_loop.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lineage.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lkg.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_plainwords.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_plan_fidelity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_plan_verbs.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_priority_ladder.py",
@@ -391,6 +392,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_test_d1_migrations.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_once_guard.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_landing_promote.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_lease_dirty.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_proof_cycle.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_land_run.py",
         "pytest:.ci/rediacc_ci/tests/test_doc_providers_test_path.py",
@@ -751,6 +753,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_sync_media_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_upload_repos_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_wait_for_preview_worker.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_brief_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_resolvers.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_pytest.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_lease.py",
@@ -918,6 +921,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_verify_edge_endpoints.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_release_sentinel.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_landing.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_lease_gitlinks.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_measure_page_density.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_commit.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_lease_gates.py",
@@ -1091,6 +1095,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_preview_account.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_r2_promote.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_resolve_www_deploy_target.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_i18n_lock.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_weight.py",
         "pytest:.ci/rediacc_ci/tests/test_doc_providers_parsing.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_backup_swap_order.py",
