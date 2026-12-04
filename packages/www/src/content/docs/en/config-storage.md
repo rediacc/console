@@ -78,9 +78,13 @@ rdc vault enable --name prod-eu
 
 In the portal, **Name it** labels an unnamed config and a rename changes it. A key change re-encrypts every name.
 
+## Team isolation
+
+An organization owner can give each team its own config store and key. The owner confirms with a passkey, then keeps the page open while the browser moves every saved version of each team's configs under that team's new key. A recovery kit is shown once at the end and opens every new store. Anyone who held the organization key before the change keeps it, so what they already captured stays readable; isolation protects what is written afterwards.
+
 ## Not yet available
 
-Team isolation (a separate store and key per team) and choosing a different default config from the portal are not available yet. Until then, configs of all teams share one organization key, and team scoping is server-side access control rather than cryptographic isolation.
+Choosing a different default config from the portal is not available yet. Until team isolation is turned on, configs of all teams share one organization key, and team scoping is server-side access control rather than cryptographic isolation.
 
 ## Related
 
