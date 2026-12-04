@@ -429,6 +429,9 @@ def _d1_rows(sql: str, target: Target | None = None) -> list[dict]:
     """`wrangler d1 execute` against the bench D1 with the Bearer token in `CLOUDFLARE_API_TOKEN` (the Global API Key pair only when no token is set); stdout is never printed (it holds live links)."""
     key, mail = os.environ.get("CF_GLOBAL_API_KEY"), os.environ.get("CF_EMAIL")
     env = dict(os.environ)
+    if not env.get("CLOUDFLARE_API_TOKEN") and env.get("CF_JOB_TOKEN"):
+        # The deploy-bench profile binds its cf-job token as CF_JOB_TOKEN (PLAN-cf-token-hardening B5); wrangler reads CLOUDFLARE_API_TOKEN.
+        env["CLOUDFLARE_API_TOKEN"] = env["CF_JOB_TOKEN"]
     if env.get("CLOUDFLARE_API_TOKEN"):
         # The Bearer token (the resolved Auth) authenticates; the global-key names must not shadow it.
         for name in ("CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL", "CF_API_KEY"):
@@ -438,7 +441,7 @@ def _d1_rows(sql: str, target: Target | None = None) -> list[dict]:
         env["CLOUDFLARE_API_KEY"], env["CLOUDFLARE_EMAIL"] = key, mail
     else:
         raise LoginError(
-            "CLOUDFLARE_API_TOKEN, or CF_GLOBAL_API_KEY and CF_EMAIL, are required to read the captured email"
+            "CLOUDFLARE_API_TOKEN or CF_JOB_TOKEN, or CF_GLOBAL_API_KEY and CF_EMAIL, are required to read the captured email"
         )
     env["CLOUDFLARE_ACCOUNT_ID"] = deploy_bench.ACCOUNT_ID
     argv = [

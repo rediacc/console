@@ -641,6 +641,9 @@ def _could_not_check_lines(stderr: str) -> list[str]:
 def _rotation_check_env() -> dict[str, str]:
     """The deploy environment plus the bootstrap token, read the way `bws_env` reads it (the environment, else the token file). The check reads the OTLP store through `bws`, and no deploy-bench profile passes the token on, so a region run from a shell without BWS_ACCESS_TOKEN exported failed there. The value is only handed to the child, never printed."""
     env = dict(os.environ)
+    if not env.get("CLOUDFLARE_API_TOKEN") and env.get("CF_JOB_TOKEN"):
+        # The check reads Turnstile and the OTLP destinations with the deploy's cf-job token: resolveCloudflare does not read CF_JOB_TOKEN, and the Global API Key is break-glass.
+        env["CLOUDFLARE_API_TOKEN"] = env["CF_JOB_TOKEN"]
     if not env.get(bws_env.ACCESS_ENV):
         try:
             token = bws_env.read_token(env)
@@ -824,6 +827,9 @@ def _d1_rows(sql: str, region: str = DEFAULT_REGION) -> list[dict]:
     """`wrangler d1 execute <the region's bench database> --remote --json --command SQL` from the worker dir, authenticated with the Bearer token in `CLOUDFLARE_API_TOKEN` (the Global API Key pair only when no token is set), and the result rows. The stdout is never printed: it holds live links."""
     key, mail = os.environ.get("CF_GLOBAL_API_KEY"), os.environ.get("CF_EMAIL")
     env = dict(os.environ)
+    if not env.get("CLOUDFLARE_API_TOKEN") and env.get("CF_JOB_TOKEN"):
+        # The deploy-bench profile binds its cf-job token as CF_JOB_TOKEN (PLAN-cf-token-hardening B5); wrangler reads CLOUDFLARE_API_TOKEN.
+        env["CLOUDFLARE_API_TOKEN"] = env["CF_JOB_TOKEN"]
     if env.get("CLOUDFLARE_API_TOKEN"):
         # The Bearer token (the resolved Auth) authenticates; the global-key names must not shadow it.
         for name in ("CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL", "CF_API_KEY"):
@@ -833,7 +839,7 @@ def _d1_rows(sql: str, region: str = DEFAULT_REGION) -> list[dict]:
         env["CLOUDFLARE_API_KEY"], env["CLOUDFLARE_EMAIL"] = key, mail
     else:
         raise SeedError(
-            "CLOUDFLARE_API_TOKEN, or CF_GLOBAL_API_KEY and CF_EMAIL, are required to read the captured email"
+            "CLOUDFLARE_API_TOKEN or CF_JOB_TOKEN, or CF_GLOBAL_API_KEY and CF_EMAIL, are required to read the captured email"
         )
     env["CLOUDFLARE_ACCOUNT_ID"] = ACCOUNT_ID
     argv = [

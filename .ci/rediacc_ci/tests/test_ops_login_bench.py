@@ -1103,7 +1103,27 @@ def test_the_account_api_names_a_transport_failure(monkeypatch):
         login_bench.AccountApi("https://bench.example").post("login")
 
 
+def test_the_d1_reader_takes_the_cf_job_token_as_the_bearer(monkeypatch):
+    for name in ("CLOUDFLARE_API_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("CF_JOB_TOKEN", "job")
+    seen = {}
+
+    class Done:
+        returncode = 0
+        stdout = '[{"results": []}]'
+
+    def fake_run(_argv, **kw):
+        seen["env"] = kw["env"]
+        return Done()
+
+    monkeypatch.setattr(login_bench.subprocess, "run", fake_run)
+    assert login_bench._d1_rows("SELECT 1") == []
+    assert seen["env"]["CLOUDFLARE_API_TOKEN"] == "job"
+
+
 def test_the_d1_reader_needs_the_key_pair_and_parses_the_results(monkeypatch):
+    monkeypatch.delenv("CF_JOB_TOKEN", raising=False)
     monkeypatch.delenv("CF_GLOBAL_API_KEY", raising=False)
     monkeypatch.delenv("CF_EMAIL", raising=False)
     with pytest.raises(login_bench.LoginError, match="CF_GLOBAL_API_KEY"):

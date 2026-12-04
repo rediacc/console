@@ -926,6 +926,31 @@ def test_the_rotation_check_gets_the_token_from_the_file_when_not_exported(monke
     assert deploy_bench._rotation_check_env()["BWS_ACCESS_TOKEN"] == "exported"
 
 
+def test_the_rotation_check_and_the_d1_reader_take_the_cf_job_token_as_the_bearer(monkeypatch):
+    """The deploy-bench profile binds its cf-job token as CF_JOB_TOKEN (PLAN-cf-token-hardening B5); both children read CLOUDFLARE_API_TOKEN."""
+    for name in ("CLOUDFLARE_API_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL", "CF_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("BWS_ACCESS_TOKEN", "bws")
+    monkeypatch.setenv("CF_JOB_TOKEN", "job")
+    assert deploy_bench._rotation_check_env()["CLOUDFLARE_API_TOKEN"] == "job"
+    seen = {}
+
+    class Done:
+        returncode = 0
+        stdout = '[{"results": []}]'
+
+    def fake_run(_argv, **kw):
+        seen["env"] = kw["env"]
+        return Done()
+
+    monkeypatch.setattr(deploy_bench.subprocess, "run", fake_run)
+    deploy_bench._d1_rows("SELECT 1")
+    assert seen["env"]["CLOUDFLARE_API_TOKEN"] == "job"
+    assert "CLOUDFLARE_API_KEY" not in seen["env"]
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "explicit")
+    assert deploy_bench._rotation_check_env()["CLOUDFLARE_API_TOKEN"] == "explicit"
+
+
 def test_the_d1_reader_falls_back_to_the_key_pair_and_refuses_with_neither(monkeypatch):
     for name in ("CLOUDFLARE_API_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL", "CF_API_KEY"):
         monkeypatch.delenv(name, raising=False)
