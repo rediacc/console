@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: es
-sourceHash: "166a19dc03fabb1f"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "a7e3e674a54b3a09"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Avisos del portal y notificaciones por correo
@@ -28,6 +28,17 @@ Acciones principales:
 - **Cargar más** retrocede por el historial.
 
 Un aviso de licencia enumera cada licencia con su fecha de renovación y su caducidad definitiva, y el comando exacto que la renueva, como `rdc plan status`. Una licencia cuyo repositorio ya no existe se elimina con `rdc plan retire <guid>` o con Descartar en la página Plan.
+
+### Ventanas emergentes
+
+Un aviso nuevo también aparece como ventana emergente en la esquina inferior derecha del portal, en una sola pestaña del navegador a la vez. Los avisos que ya existían antes de la primera visita desde un navegador no se muestran como ventana emergente.
+
+- **Marcar como leído** elimina el aviso y el contador de la campana.
+- **Cerrar** oculta la ventana y deja el aviso sin leer.
+- Las ventanas de información y advertencia se ocultan a los 10 segundos, en pausa al pasar el cursor o al enfocar. Las críticas permanecen hasta que se actúa.
+- Se muestran como máximo tres a la vez, y un `+N more` abre la campana.
+
+El interruptor **Show popups**, en **In the portal** de la página Comunicaciones, desactiva las ventanas emergentes. La campana no cambia.
 
 ## Comunicaciones
 

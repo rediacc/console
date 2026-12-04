@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: et
-sourceHash: "166a19dc03fabb1f"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "a7e3e674a54b3a09"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Portaali teated ja e-posti teavitused
@@ -28,6 +28,17 @@ Peamised toimingud:
 - **Laadi veel** kerib ajaloos kaugemale tagasi.
 
 Litsentsiteade loetleb iga litsentsi koos uuendustähtaja ja lõpliku aegumiskuupäevaga ning täpse käsuga, mis seda uuendab, näiteks `rdc plan status`. Litsents, mille hoidlat enam pole, eemaldatakse käsuga `rdc plan retire <guid>` või Plaani lehel nupuga Loobu.
+
+### Hüpikaknad
+
+Uus teade ilmub ka hüpikaknana portaali paremas alanurgas, korraga ainult ühes brauseri vahekaardis. Teated, mis olid olemas enne esimest külastust selles brauseris, hüpikaknana ei ilmu.
+
+- **Märgi loetuks** eemaldab teate ja kella loenduri.
+- **Sulge** peidab hüpikakna ja jätab teate lugemata.
+- Info- ja hoiatushüpikud peituvad 10 sekundi pärast, peatatud kursori ja fookuse ajal. Kriitilised jäävad, kuni neile reageeritakse.
+- Korraga näidatakse kuni kolme ning `+N more` avab kella.
+
+Lüliti **Show popups** jaotises **In the portal** lehel Suhtlus lülitab hüpikaknad välja. Kell jääb samaks.
 
 ## Suhtlus
 

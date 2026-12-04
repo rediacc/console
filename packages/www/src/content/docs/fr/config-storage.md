@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "b25a41b83ae7f548"
-sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
+sourceHash: "44643b83fb2d8d10"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Stockage de configuration
@@ -79,6 +79,15 @@ rdc vault enable --name prod-eu
 - **Par défaut.** Sans `--name`, le nom de la configuration locale est utilisé.
 
 Dans le portail, **Name it** donne un nom à une configuration qui n'en a pas, et un renommage le modifie. Un changement de clé rechiffre chaque nom.
+
+## Modifications des autres membres
+
+Quand un autre membre fait un push, le portail apprend l'existence de la nouvelle version en cinq minutes, ou immédiatement au retour du focus, et chaque lecteur voit qui l'a écrite.
+
+- **Toast.** Un portail déverrouillé charge seul la version plus récente et affiche un toast tel que `v43 by <name>, 2 min ago: machines/x changed`, avec les deux premiers chemins modifiés et le nombre des autres.
+- **Verrouillé.** Un portail verrouillé ne charge rien et affiche `Config changed (v43 by <name>). Unlock to load.`, une fois par version.
+- **Fusion dans l'éditeur.** L'éditeur de configuration n'écrase jamais les modifications non enregistrées. Il affiche une bannière signalant qu'une version plus récente existe et fusionne à l'enregistrement : les modifications de champs différents se combinent, et un champ modifié des deux côtés est listé pour que chaque ligne garde la modification locale ou prenne l'autre version. L'enregistrement reste désactivé tant que chaque ligne n'est pas tranchée et que le résultat ne passe pas la vérification du schéma.
+- **CLI.** `rdc vault status` affiche la version en cache et celle du serveur, avec l'auteur et l'heure. Hors ligne, il affiche `serverVersion: unknown`. Un push qui entre encore en conflit après trois tentatives indique la version du serveur et son auteur, et renvoie à `rdc vault refresh`.
 
 ## Isolation par équipe
 

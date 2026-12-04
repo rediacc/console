@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: fr
-sourceHash: "166a19dc03fabb1f"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "a7e3e674a54b3a09"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Avis du portail et notifications par e-mail
@@ -28,6 +28,17 @@ Actions principales :
 - **Charger plus** remonte plus loin dans l'historique.
 
 Un avis de licence liste chaque licence avec ses dates d'actualisation et d'expiration définitive, ainsi que la commande exacte qui la renouvelle, comme `rdc plan status`. Une licence dont le dépôt n'existe plus se supprime avec `rdc plan retire <guid>` ou avec Ignorer sur la page Plan.
+
+### Fenêtres contextuelles
+
+Un nouvel avis apparaît aussi sous forme de fenêtre contextuelle en bas à droite du portail, dans un seul onglet du navigateur à la fois. Les avis qui existaient avant la première visite dans un navigateur n'apparaissent pas en fenêtre contextuelle.
+
+- **Marquer comme lu** efface l'avis et le compteur de la cloche.
+- **Fermer** masque la fenêtre et laisse l'avis non lu.
+- Les fenêtres d'information et d'avertissement se masquent au bout de 10 secondes, en pause au survol et au focus. Les fenêtres critiques restent jusqu'à une action.
+- Trois au maximum s'affichent en même temps, et un `+N more` ouvre la cloche.
+
+L'interrupteur **Show popups**, sous **In the portal** sur la page Communications, désactive les fenêtres contextuelles. La cloche ne change pas.
 
 ## Communications
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "166a19dc03fabb1f"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "a7e3e674a54b3a09"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Portal-Hinweise und E-Mail-Benachrichtigungen
@@ -28,6 +28,17 @@ Wichtigste Aktionen:
 - **Mehr laden** blättert weiter in den Verlauf zurück.
 
 Ein Lizenzhinweis listet jede Lizenz mit Erneuerungsfrist und hartem Ablaufdatum sowie den genauen Befehl, der sie erneuert, etwa `rdc plan status`. Eine Lizenz, deren Repository nicht mehr existiert, wird mit `rdc plan retire <guid>` oder mit Verwerfen auf der Seite Plan entfernt.
+
+### Popups
+
+Ein neuer Hinweis erscheint außerdem als Popup unten rechts im Portal, jeweils in nur einem Browser-Tab. Hinweise, die schon vor dem ersten Besuch in einem Browser existierten, erscheinen nicht als Popup.
+
+- **Als gelesen markieren** entfernt den Hinweis und die Zahl an der Glocke.
+- **Schließen** blendet das Popup aus und lässt den Hinweis ungelesen.
+- Info- und Warnungs-Popups verschwinden nach 10 Sekunden, pausiert bei Hover und Fokus. Kritische Popups bleiben, bis jemand reagiert.
+- Höchstens drei erscheinen gleichzeitig, und ein `+N more` öffnet die Glocke.
+
+Der Schalter **Show popups** unter **In the portal** auf der Seite Kommunikation schaltet Popups ab. Die Glocke bleibt unverändert.
 
 ## Kommunikation
 

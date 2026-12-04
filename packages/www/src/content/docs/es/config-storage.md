@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "b25a41b83ae7f548"
-sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
+sourceHash: "44643b83fb2d8d10"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Almacenamiento de configuración
@@ -79,6 +79,15 @@ rdc vault enable --name prod-eu
 - **Predeterminado.** Sin `--name` se usa el nombre de la configuración local.
 
 En el portal, **Name it** pone nombre a una configuración sin él y renombrar lo cambia. Un cambio de clave vuelve a cifrar cada nombre.
+
+## Cambios de otros miembros
+
+Cuando otro miembro hace push, el portal se entera de la nueva versión en cinco minutos, o al instante al recuperar el foco, y todos los lectores ven quién la escribió.
+
+- **Toast.** Un portal desbloqueado carga la versión más reciente por sí solo y muestra un toast como `v43 by <name>, 2 min ago: machines/x changed`, con las dos primeras rutas modificadas y el recuento del resto.
+- **Bloqueado.** Un portal bloqueado no carga nada y muestra `Config changed (v43 by <name>). Unlock to load.`, una vez por versión.
+- **Fusión en el editor.** El editor de configuración nunca sobrescribe cambios sin guardar. Muestra un banner indicando que existe una versión más reciente y fusiona al guardar: las ediciones de campos distintos se combinan, y un campo cambiado en ambos lados aparece en una lista para que cada fila conserve la edición propia o adopte la otra versión. Guardar permanece desactivado hasta que se elige cada fila y el resultado supera la comprobación del esquema.
+- **CLI.** `rdc vault status` muestra la versión en caché y la del servidor, con quién la escribió y cuándo. Sin conexión imprime `serverVersion: unknown`. Un push que sigue en conflicto tras tres intentos indica la versión del servidor y su autor, y remite a `rdc vault refresh`.
 
 ## Aislamiento por equipo
 

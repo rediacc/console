@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: it
-sourceHash: "166a19dc03fabb1f"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "a7e3e674a54b3a09"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Avvisi del portale e notifiche e-mail
@@ -28,6 +28,17 @@ Azioni principali:
 - **Carica altri** risale ulteriormente nella cronologia.
 
 Un avviso di licenza elenca ogni licenza con le date di aggiornamento e di scadenza definitiva e il comando esatto che la rinnova, come `rdc plan status`. Una licenza il cui repository non esiste più si rimuove con `rdc plan retire <guid>` oppure con Ignora nella pagina Piano.
+
+### Popup
+
+Un nuovo avviso compare anche come popup in basso a destra nel portale, in una sola scheda del browser alla volta. Gli avvisi esistenti prima della prima visita in un browser non compaiono come popup.
+
+- **Segna come letto** elimina l'avviso e il contatore della campanella.
+- **Chiudi** nasconde il popup e lascia l'avviso non letto.
+- I popup informativi e di avvertimento si nascondono dopo 10 secondi, in pausa al passaggio del mouse e al focus. I popup critici restano finché non si interviene.
+- Ne compaiono al massimo tre alla volta, e un `+N more` apre la campanella.
+
+L'interruttore **Show popups**, sotto **In the portal** nella pagina Comunicazioni, disattiva i popup. La campanella non cambia.
 
 ## Comunicazioni
 

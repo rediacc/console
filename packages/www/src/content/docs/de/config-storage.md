@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "b25a41b83ae7f548"
-sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
+sourceHash: "44643b83fb2d8d10"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Config Storage
@@ -79,6 +79,15 @@ rdc vault enable --name prod-eu
 - **Standard.** Ohne `--name` gilt der Name der lokalen Config.
 
 Im Portal versieht **Name it** eine unbenannte Config mit einem Namen, und eine Umbenennung ändert ihn. Ein Schlüsselwechsel verschlüsselt jeden Namen neu.
+
+## Änderungen anderer Mitglieder
+
+Wenn ein anderes Mitglied pusht, erfährt das Portal innerhalb von fünf Minuten von der neuen Version, bei Fokus sofort, und jeder Lesende sieht, wer sie geschrieben hat.
+
+- **Toast.** Ein entsperrtes Portal lädt die neuere Version selbstständig und zeigt einen Toast wie `v43 by <name>, 2 min ago: machines/x changed`, mit den ersten zwei geänderten Pfaden und der Anzahl der übrigen.
+- **Gesperrt.** Ein gesperrtes Portal lädt nichts und zeigt `Config changed (v43 by <name>). Unlock to load.`, einmal pro Version.
+- **Editor-Merge.** Der Config-Editor überschreibt nie ungespeicherte Änderungen. Er zeigt ein Banner, dass eine neuere Version existiert, und führt beim Speichern zusammen: Änderungen an verschiedenen Feldern werden kombiniert, ein auf beiden Seiten geändertes Feld wird aufgelistet, damit jede Zeile die eigene Änderung behalten oder die andere Version übernehmen kann. Speichern bleibt deaktiviert, bis jede Zeile entschieden ist und das Ergebnis die Schemaprüfung besteht.
+- **CLI.** `rdc vault status` zeigt die gecachte Version und die Version des Servers, mit Autor und Zeitpunkt. Offline gibt es `serverVersion: unknown` aus. Ein Push, der nach drei Versuchen weiterhin kollidiert, nennt Serverversion und Autor und verweist auf `rdc vault refresh`.
 
 ## Teamisolierung
 

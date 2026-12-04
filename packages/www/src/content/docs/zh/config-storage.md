@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: zh
-sourceHash: "b25a41b83ae7f548"
-sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
+sourceHash: "44643b83fb2d8d10"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # 配置存储
@@ -79,6 +79,15 @@ rdc vault enable --name prod-eu
 - **默认。** 不带 `--name` 时，使用本地配置的名称。
 
 在门户中，**Name it** 为没有名称的配置命名，重命名则会修改名称。更换密钥会重新加密每个名称。
+
+## 其他成员的更改
+
+其他成员推送后，门户会在五分钟内得知新版本，获得焦点时则立即得知，每位读者都能看到是谁写入的。
+
+- **Toast。** 已解锁的门户会自动加载较新的版本，并显示类似 `v43 by <name>, 2 min ago: machines/x changed` 的 toast，其中列出前两个变更路径和其余路径的数量。
+- **已锁定。** 已锁定的门户不会加载任何内容，每个版本只显示一次 `Config changed (v43 by <name>). Unlock to load.`。
+- **编辑器合并。** 配置编辑器从不覆盖未保存的更改。它会以横幅提示存在较新的版本，并在保存时合并：对不同字段的编辑会合并在一起，两边都改动过的字段会被列出，每一行可以保留自己的编辑，也可以采用另一个版本。在每一行都选定且结果通过架构检查之前，保存按钮保持禁用。
+- **CLI。** `rdc vault status` 显示缓存的版本和服务器的版本，以及写入者和时间。离线时输出 `serverVersion: unknown`。重试三次仍然冲突的推送会指出服务器版本和作者，并提示使用 `rdc vault refresh`。
 
 ## 团队隔离
 

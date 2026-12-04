@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "b25a41b83ae7f548"
-sourceCommit: "39633e99d253bd098e6af580904f59bdbc64111c"
+sourceHash: "44643b83fb2d8d10"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Yapılandırma Depolama
@@ -79,6 +79,15 @@ rdc vault enable --name prod-eu
 - **Varsayılan.** `--name` verilmezse yerel yapılandırmanın adı kullanılır.
 
 Portalda **Name it**, adı olmayan bir yapılandırmaya ad verir ve yeniden adlandırma onu değiştirir. Anahtar değişikliği her adı yeniden şifreler.
+
+## Diğer üyelerin değişiklikleri
+
+Başka bir üye push yaptığında portal yeni sürümü beş dakika içinde, odağa gelince ise hemen öğrenir ve her okuyucu sürümü kimin yazdığını görür.
+
+- **Toast.** Kilidi açık bir portal yeni sürümü kendiliğinden yükler ve `v43 by <name>, 2 min ago: machines/x changed` gibi bir toast gösterir; toast'ta ilk iki değişen yol ve kalanların sayısı yer alır.
+- **Kilitli.** Kilitli bir portal hiçbir şey yüklemez ve sürüm başına bir kez `Config changed (v43 by <name>). Unlock to load.` gösterir.
+- **Düzenleyicide birleştirme.** Yapılandırma düzenleyicisi kaydedilmemiş değişikliklerin üzerine asla yazmaz. Daha yeni bir sürüm olduğunu belirten bir banner gösterir ve kaydederken birleştirir: farklı alanlardaki düzenlemeler birleşir, iki tarafta da değişen alan ise listelenir; böylece her satır kendi düzenlemesini koruyabilir ya da diğer sürümü alabilir. Her satır seçilene ve sonuç şema denetiminden geçene kadar kaydetme devre dışı kalır.
+- **CLI.** `rdc vault status`, önbellekteki sürümü ve sunucunun sürümünü, kimin ne zaman yazdığıyla birlikte gösterir. Çevrimdışıyken `serverVersion: unknown` yazdırır. Üç denemeden sonra hâlâ çakışan bir push, sunucu sürümünü ve yazarı belirtir ve `rdc vault refresh` komutuna yönlendirir.
 
 ## Ekip yalıtımı
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: pt
-sourceHash: "166a19dc03fabb1f"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "a7e3e674a54b3a09"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Avisos do Portal e Notificações por E-mail
@@ -28,6 +28,17 @@ Ações principais:
 - **Carregar mais** recua mais no histórico.
 
 Um aviso de licença lista cada licença com as datas de renovação e de expiração definitiva e o comando exato que a renova, como `rdc plan status`. Uma licença cujo repositório já não existe é removida com `rdc plan retire <guid>` ou com Dispensar na página Plano.
+
+### Pop-ups
+
+Um novo aviso aparece também como pop-up no canto inferior direito do portal, num único separador do navegador de cada vez. Os avisos que já existiam antes da primeira visita num navegador não aparecem como pop-up.
+
+- **Marcar como lido** limpa o aviso e a contagem do sino.
+- **Fechar** oculta o pop-up e deixa o aviso por ler.
+- Os pop-ups de informação e de alerta ocultam-se após 10 segundos, em pausa ao passar o rato e ao focar. Os críticos ficam até haver uma ação.
+- No máximo três aparecem em simultâneo, e um `+N more` abre o sino.
+
+O interruptor **Show popups**, em **In the portal** na página Comunicações, desativa os pop-ups. O sino não muda.
 
 ## Comunicações
 

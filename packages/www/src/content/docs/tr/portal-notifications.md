@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: tr
-sourceHash: "166a19dc03fabb1f"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "a7e3e674a54b3a09"
+sourceCommit: "0e8161e5b7993fab22099313991f98621e821318"
 ---
 
 # Portal Bildirimleri ve E-posta Bildirimleri
@@ -28,6 +28,17 @@ Başlıca eylemler:
 - **Daha fazla yükle** geçmişte daha geriye gider.
 
 Bir lisans bildirimi, her lisansı yenileme son tarihi ve kesin sona erme tarihiyle ve onu yenileyen tam komutla (örneğin `rdc plan status`) listeler. Deposu artık var olmayan bir lisans `rdc plan retire <guid>` ile veya Plan sayfasındaki Kapat ile kaldırılır.
+
+### Açılır pencereler
+
+Yeni bir bildirim, portalın sağ altında açılır pencere olarak da görünür; aynı anda tarayıcının yalnızca bir sekmesinde. Bir tarayıcıdaki ilk ziyaretten önce var olan bildirimler açılır pencere olarak görünmez.
+
+- **Okundu işaretle** bildirimi ve zil sayacını temizler.
+- **Kapat** açılır pencereyi gizler ve bildirimi okunmamış bırakır.
+- Bilgi ve uyarı pencereleri 10 saniye sonra gizlenir; imleç üzerindeyken ve odaktayken durur. Kritik pencereler işlem yapılana kadar kalır.
+- Aynı anda en fazla üç pencere gösterilir ve `+N more` zili açar.
+
+İletişim sayfasında **In the portal** altındaki **Show popups** anahtarı açılır pencereleri kapatır. Zil değişmez.
 
 ## İletişim
 
