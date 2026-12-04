@@ -14,7 +14,7 @@ import sys
 import time
 
 from rediacc_ci import log, paths
-from rediacc_ci.dev import land_phase, land_preflight
+from rediacc_ci.dev import land_phase, land_preflight, lease_dirty
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
@@ -98,6 +98,37 @@ def _wait_for_land(lock, lease_id, wait, say):
 
 def _say(line):
     print(line, file=sys.stderr, flush=True)
+
+
+def _row_path(row):
+    """The path a `git status --porcelain=v2` row names (the last field of an ordinary row, the rest of an untracked one)."""
+    if row.startswith("? "):
+        return row[2:]
+    return row.split(" ", 8)[-1]
+
+
+def _drop_waived(lease_id, key, tree, rows):
+    """Put each waived row's path back to the lease HEAD (an untracked or newly added path is removed), naming it in one `waived:` line. A waived path holds content the live branch has, in its tip or its history for that path, so the rebase onto the tip carries it and nothing outside the branch is lost; left in place, a modified or untracked path would stop the rebase."""
+    for row in rows:
+        rel = _row_path(row)
+        shown = rel if key == lease.CONSOLE else "%s/%s" % (key, rel)
+        _say("waived: %s %s (content equals the live branch)" % (lease_id, shown))
+        if row.startswith("? "):
+            (tree / rel).unlink()
+            continue
+        if row.split(" ", 2)[1][0] == "A":
+            spike.must(tree, "rm", "-q", "-f", "--cached", "--", ":(literal)%s" % rel)
+            (tree / rel).unlink(missing_ok=True)
+        else:
+            spike.must(
+                tree,
+                "restore",
+                "--source=HEAD",
+                "--staged",
+                "--worktree",
+                "--",
+                ":(literal)%s" % rel,
+            )
 
 
 def _targets(root, record, held):
@@ -314,6 +345,7 @@ def refresh(root, lease_id, mode=""):
         heads = {}
     # A stopped tree holds the settled paths staged, which is the work `_continue` commits, and the console lists that submodule as changed for as long as it is stopped; neither is a dirty lease.
     stopped_keys = {key for key, tree, *_ in targets if resumed and _rebasing(tree)}
+    waived = []
     for key, tree, _store, _old, _new in targets:
         if key in stopped_keys:
             rows = _strays(tree, stopped_keys)
@@ -321,6 +353,12 @@ def refresh(root, lease_id, mode=""):
             rows = lease._dirty_rows(tree)
             if rows:
                 rows = [row for row in rows if _changed_path(row) not in stopped_keys]
+            if rows:
+                # The live branch's own tip, the reading `leases`, gc and the land's refusal use (`lease_dirty.unwaived`).
+                kept = lease_dirty.unwaived(tree, rows, lease._repo_tip(root, record, key))
+                if kept != rows:
+                    waived.append((key, tree, [row for row in rows if row not in kept]))
+                rows = kept
         if rows is None or rows:
             message = "lease %s is dirty in %s (%s), so it is not refreshed" % (
                 lease_id,
@@ -334,6 +372,8 @@ def refresh(root, lease_id, mode=""):
         if spike.git(store, "cat-file", "-e", "%s^{commit}" % new).returncode != 0:
             message = "%s does not hold %s, so the lease cannot move there" % (key, new)
             raise lease.LeaseRefusedError(message)
+    for key, tree, rows in waived:
+        _drop_waived(lease_id, key, tree, rows)
     try:
         for key, tree, _store, old, new in targets:
             if resumed and _rebasing(tree):

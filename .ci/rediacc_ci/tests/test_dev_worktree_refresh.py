@@ -644,3 +644,57 @@ def test_gc_keeps_what_a_rebase_by_hand_onto_the_cut_base_dropped(tmp_path):
     assert row.split()[0] == "KEEP", row
     assert dropped[:12] in row
     assert tree.is_dir()
+
+
+def land_on_live(repo, name, text):
+    spike.write(repo.root / name, text)
+    spike.commit_all(repo.root, "console: %s landed" % name)
+
+
+def test_refresh_waives_untracked_and_modified_paths_the_live_branch_holds(tmp_path):
+    """A dirty path equal to the live branch is named, dropped from the lease tree and carried by the rebase; the lease commit survives."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree, "mine.txt", "mine\n")
+    land_on_live(repo, "landed.txt", "landed\n")
+    land_on_live(repo, "code.txt", "live code\n")
+    advance_live(repo)
+    spike.write(tree / "landed.txt", "landed\n")
+    spike.write(tree / "code.txt", "live code\n")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert "waived: r landed.txt (content equals the live branch)" in result.stderr
+    assert "waived: r code.txt (content equals the live branch)" in result.stderr
+    assert (tree / "landed.txt").read_text(encoding="utf-8") == "landed\n"
+    assert (tree / "code.txt").read_text(encoding="utf-8") == "live code\n"
+    assert (tree / "mine.txt").read_text(encoding="utf-8") == "mine\n"
+    assert spike.must(tree, "status", "--porcelain") == ""
+
+
+def test_refresh_waives_a_staged_new_path_the_live_branch_holds(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    land_on_live(repo, "landed.txt", "landed\n")
+    spike.write(tree / "landed.txt", "landed\n")
+    spike.must(tree, "add", "--", "landed.txt")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert "waived: r landed.txt" in result.stderr
+    assert spike.must(tree, "status", "--porcelain") == ""
+
+
+def test_control_refresh_still_refuses_a_dirty_path_whose_content_differs(tmp_path):
+    """Control: one waived path beside one that differs refuses, names no waiver, and changes nothing."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    land_on_live(repo, "landed.txt", "landed\n")
+    before = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(tree / "landed.txt", "landed\n")
+    spike.write(tree / "scratch.txt", "not on the branch\n")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 1
+    assert "dirty" in result.stderr
+    assert "waived:" not in result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == before
+    assert (tree / "landed.txt").read_text(encoding="utf-8") == "landed\n"
+    assert (tree / "scratch.txt").exists()
