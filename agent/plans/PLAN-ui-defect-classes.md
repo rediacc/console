@@ -8,6 +8,10 @@ Owns: private/account/web/src/**, private/account/src/**, private/account/tests/
 Live-Proof: bench -- the C2 crawl runs against the eu bench with every role
 Owner: d778be9d
 
+## Rulings
+
+- R7 of agent/programs/settings-ui/02-decisions.md (ASKED:2026-12-04T05:38Z): PLAN-settings-ui-components.md SU3 extends D4 (T1 DataTable, T3 bounded-lists gate widened to web/src/components), and PLAN-settings-ui-gates.md SU-L3 re-runs C2's crawl after the settings-ui migrations.
+
 ## Context
 
 The operator met five defect classes on bench-eu by clicking through the portal on 2026-11-30, each a class, not an instance:

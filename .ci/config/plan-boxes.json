@@ -5001,6 +5001,61 @@
       "open_sigs": [],
       "done_sigs": []
     },
+    "agent/plans/PLAN-settings-ui-components.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "00c59a6d",
+        "353eada4",
+        "a9d99213",
+        "db829916",
+        "eda4696a",
+        "ff7d7de0"
+      ],
+      "done_sigs": []
+    },
+    "agent/plans/PLAN-settings-ui-gates.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 9,
+      "done": 0,
+      "open_sigs": [
+        "16fbea01",
+        "2ce35679",
+        "5caedb6e",
+        "5ff7e451",
+        "a5116485",
+        "a70c2f77",
+        "b03bc4cd",
+        "df968090",
+        "fee5d7ab"
+      ],
+      "done_sigs": []
+    },
+    "agent/plans/PLAN-settings-ui-migration.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 7,
+      "done": 0,
+      "open_sigs": [
+        "135b1179",
+        "4ff309a6",
+        "7dead78e",
+        "a90c377d",
+        "b6fbfb36",
+        "cad8bbae",
+        "d9858ce7"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-shell-command-gate-regex-fix.md": {
       "status": "compacted",
       "owner": "f4da5c2e",
