@@ -70,8 +70,17 @@ _DQUOTES = re.compile(r"\"[^\"\n]*\"|“[^”\n]*”")
 _LINK_TARGET = re.compile(r"\]\([^)\n]*\)")
 _PATHISH = re.compile(r"\S*/\S*")
 _PARENS = re.compile(r"\(([^()\n]*)\)")
-# The character before an allowed parenthesis: the end of a word (a letter, a digit, a closing quote or the placeholder a stripped span leaves).
-_WORD_END = re.compile(r"[A-Za-z0-9'’\"_]$")
+# The character before an allowed parenthesis: the end of a word (a letter, a digit, a closing quote, the placeholder a stripped span leaves, or the `>` closing an example placeholder name).
+_WORD_END = re.compile(r"[A-Za-z0-9'’\"_>]$")
+
+# The placeholder name each label kind gets in the refusal's example rewrite. It ends in `>`, which `_WORD_END` reads as the end of a name, so the rewritten line passes the check itself.
+PLACEHOLDERS = {
+    "box": "<what it does>",
+    "lease": "<what it does>",
+    "writer": "<who>",
+    "item": "<the finding>",
+    "round": "<which round>",
+}
 
 
 def _mask(text: str) -> str:
@@ -102,17 +111,34 @@ def _is_label(token: str, kind: str) -> bool:
     return True
 
 
-def _labels_with_lines(text: str) -> list[tuple[str, str]]:
-    masked = _mask(text or "")
+def _bare_matches(masked: str):
+    """Each bare label match in an already masked text, with its kind."""
     allowed = _allowed_spans(masked)
-    out, seen = [], set()
     for m in _LABELS.finditer(masked):
         kind = m.lastgroup or "box"
-        token = m.group(0)
-        if not _is_label(token, kind):
+        if not _is_label(m.group(0), kind):
             continue
         if any(a <= m.start() and m.end() <= b for a, b in allowed):
             continue
+        yield m, kind
+
+
+def rewrite_line(line: str) -> str:
+    """`line` with every bare label given a placeholder name and moved into parentheses behind it."""
+    out, last = [], 0
+    for m, kind in _bare_matches(line):
+        out.append(line[last : m.start()])
+        out.append("%s (%s)" % (PLACEHOLDERS[kind], m.group(0)))
+        last = m.end()
+    out.append(line[last:])
+    return "".join(out)
+
+
+def _labels_with_lines(text: str) -> list[tuple[str, str]]:
+    masked = _mask(text or "")
+    out, seen = [], set()
+    for m, _kind in _bare_matches(masked):
+        token = m.group(0)
         if token in seen:
             continue
         seen.add(token)
@@ -136,9 +162,9 @@ def violation(text: str, limit: int = 8) -> str:
     import worklist_messages as M
 
     tokens = [t for t, _line in found]
-    first, line = found[0]
+    _first, line = found[0]
     before = line if len(line) <= 160 else line[:157] + "..."
-    after = before.replace(first, "<what it does> (%s)" % first, 1)
+    after = rewrite_line(before)
     shown = ", ".join(tokens[:limit]) + (
         " (+%d more)" % (len(tokens) - limit) if len(tokens) > limit else ""
     )

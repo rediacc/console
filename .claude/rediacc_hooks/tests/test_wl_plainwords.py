@@ -45,6 +45,26 @@ def test_fire_a_bare_label_message_names_every_token() -> None:
     assert "<what it does> (D3) landed" in text, text
 
 
+def test_the_refusals_own_after_line_names_every_label() -> None:
+    """The example rewrite gives EVERY flagged label of its line a placeholder name, so the after line itself passes the check (coordinator finding on the first version, which rewrote only the first label)."""
+    after = P.rewrite_line(BAD.strip())
+    assert P.bare_labels(after) == [], after
+    for name in (
+        "<what it does> (D3)",
+        "<what it does> (lease 378)",
+        "<who> (Writer B)",
+        "<the finding> (#e23a6e81)",
+        "<which round> (round a8b659c6)",
+        "<what it does> (G4)",
+    ):
+        assert name in after, (name, after)
+    text = P.violation(BAD)
+    shown = text.split("after:", 1)[1].strip()
+    assert shown == after, text
+    # CONTROL: the before line, unchanged, still fires on every label.
+    assert len(P.bare_labels(text.split("before:", 1)[1].split("after:", 1)[0])) == 6
+
+
 def test_silent_parenthesized_labels_after_words() -> None:
     assert P.bare_labels(GOOD) == []
     assert P.violation(GOOD) == ""
