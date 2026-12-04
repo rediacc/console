@@ -320,11 +320,14 @@ export const SECURITY_SETTINGS = [
     controls: { soc2: ['CC6.1'], iso27001: ['A.5.17', 'A.8.5'] },
   },
   {
-    // Sealed, so client-applied (D8); P3 adds the plaintext mirror the Worker reads.
+    // Sealed, so client-applied (D8); the plaintext mirror is what the Worker and the posture read.
     key: 'console.aiModesDisabled',
     class: 'console',
     scope: 'org-policy',
-    storage: { policyKey: 'aiModesDisabled' },
+    storage: {
+      policyKey: 'aiModesDisabled',
+      mirror: { table: 'config_policies', column: 'ai_modes_disabled' },
+    },
     apply: { mode: 'preset' },
     direction: 'superset-stricter',
     levels: { standard: [], hardened: ['skip'], strict: ['auto', 'skip'] },
