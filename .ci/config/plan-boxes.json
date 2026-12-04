@@ -2465,13 +2465,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 0,
+      "open": 1,
+      "done": 1,
       "open_sigs": [
-        "15031d34",
         "fd28a95f"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "15031d34"
+      ]
     },
     "agent/plans/PLAN-forensics-alerts-notices.md": {
       "status": "approved",
@@ -2690,11 +2691,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 5,
+      "open": 3,
+      "done": 6,
       "open_sigs": [
         "142d6a47",
-        "3b6cdc1b",
         "b61cacdd",
         "c0384c17"
       ],
@@ -2702,6 +2702,7 @@
         "0b331968",
         "112492ba",
         "3582bae0",
+        "3b6cdc1b",
         "b9479c12",
         "bac40960"
       ]
@@ -4226,6 +4227,40 @@
       "open": 0,
       "done": 0,
       "open_sigs": [],
+      "done_sigs": []
+    },
+    "agent/plans/PLAN-release-channel-consistency.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 23,
+      "done": 0,
+      "open_sigs": [
+        "0b393b4d",
+        "17d26f99",
+        "1d8ab7e9",
+        "200d72da",
+        "2b099048",
+        "319806d3",
+        "355c747d",
+        "35df1c1f",
+        "3dbfb842",
+        "43621f8d",
+        "485b0cbb",
+        "4ff7c838",
+        "56214c0a",
+        "59da3978",
+        "5f4f0fb7",
+        "763ad112",
+        "7d6327ce",
+        "ada54421",
+        "b4d2d651",
+        "c2695b0b",
+        "c8b86162",
+        "df7cb31f",
+        "f53062f5"
+      ],
       "done_sigs": []
     },
     "agent/plans/PLAN-release-credits-compliance.md": {

@@ -15,7 +15,7 @@ Owns: agent/plans/PLAN-settings-ui-components.md, docs/ui/components-inventory.m
 agent/programs/settings-ui/02-decisions.md carries R1 to R8 in full; they override the brief (agent/programs/settings-ui/package/PROMPT.md).
 
 - R1: consistency checks on the repo's stack (Biome Grit plugins, check:ci-* gates with planted-defect controls). R2: Tailwind scale plus the existing `--color-*` and `--radius-*`; no arbitrary values, no hex outside styles/app.css, no `--space-*`. R3: autosave with "Saved" for switches and checkboxes, a per-card footer Save for text forms. R4: American spelling; organization settings move to a role-gated organization section. R5: square logo-only provider buttons in one row with official, optimized, recorded logos.
-- R6 (ASKED:2026-12-04T05:38Z): these boxes start now; only the page batches and i18n wait for PLAN-ui-findings-docs-proof T2 and U18.
+- R6 (ASKED:2026-12-04T05:38Z): these boxes start now, except SU1 while a PLAN-ui-findings-docs-proof.md writer holds its shared files (`Concurrency:`); only the page batches and i18n wait for PLAN-ui-findings-docs-proof T2 and U18.
 - R7 (ASKED:2026-12-04T05:38Z): SU3 is an extension of PLAN-ui-defect-classes D4; every box names only the exact files it edits.
 - R8 (ASKED:2026-12-04T05:38Z): three plans: this one, PLAN-settings-ui-migration.md and PLAN-settings-ui-gates.md.
 

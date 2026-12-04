@@ -558,7 +558,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-fix-german-translation-artifacts.md` | compacted | 50 | 0 | 0 | 3117 |
 | `agent/plans/PLAN-fix-in-session-rule.md` | compacted | 55 | 0 | 0 | 3577 |
 | `agent/plans/PLAN-fix-tutorial-player-debug-hook-attachment.md` | compacted | 37 | 0 | 0 | 3148 |
-| `agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md` | executing | 34 | 2 | 0 | 4647 |
+| `agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md` | executing | 35 | 1 | 1 | 5010 |
 | `agent/plans/PLAN-forensics-alerts-notices.md` | approved | 142 | 2 | 13 | 31895 |
 | `agent/plans/PLAN-forensics-capture.md` | approved | 132 | 2 | 11 | 21455 |
 | `agent/plans/PLAN-forensics-detection.md` | approved | 136 | 3 | 12 | 25991 |
@@ -567,7 +567,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-reports.md` | approved | 127 | 2 | 12 | 25477 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 141 | 2 | 14 | 36068 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
-| `agent/plans/PLAN-funnel-metrics.md` | approved | 72 | 4 | 5 | 12434 |
+| `agent/plans/PLAN-funnel-metrics.md` | approved | 73 | 3 | 6 | 12751 |
 | `agent/plans/PLAN-gh-swallow-gates-audit.md` | compacted | 49 | 0 | 6 | 4454 |
 | `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 56 | 5 | 2 | 13406 |
 | `agent/plans/PLAN-git-history-media-rewrite.md` | compacted | 37 | 0 | 0 | 2958 |
@@ -664,7 +664,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-scope-gate-sort-collation.md` | compacted | 38 | 0 | 0 | 2784 |
 | `agent/plans/PLAN-scope-gates-split.md` | compacted | 38 | 0 | 0 | 2608 |
 | `agent/plans/PLAN-sentence-aware-wrapping.md` | compacted | 38 | 0 | 0 | 2804 |
-| `agent/plans/PLAN-settings-ui-components.md` | approved | 45 | 6 | 0 | 14586 |
+| `agent/plans/PLAN-settings-ui-components.md` | approved | 45 | 6 | 0 | 14684 |
 | `agent/plans/PLAN-settings-ui-gates.md` | approved | 59 | 9 | 0 | 8914 |
 | `agent/plans/PLAN-settings-ui-migration.md` | approved | 53 | 7 | 0 | 40338 |
 | `agent/plans/PLAN-shell-command-gate-regex-fix.md` | compacted | 39 | 0 | 0 | 3165 |

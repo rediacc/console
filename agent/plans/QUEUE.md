@@ -46,18 +46,18 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 79b7e92e, no plan, 4421 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 116 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 117 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 7 live (session d778be9d): worker:a72098c67aadd70b8, worker:a2a819de0194566b7, worker:a151e1a1a5cfa8225, worker:afcc48f0f7d6725fb, worker:aa3260e1e81fb63ff, worker:ab65140baaa625d76, worker:adef9c30b0ca7e28c.
-- Leased items: 9: #350b7a35 (worker:adef9c30b0ca7e28c, d778be9d), #35918d84 (worker:a72098c67aadd70b8, d778be9d), #54be17e0 (worker:lead, d778be9d), #61334846 (worker:aa3260e1e81fb63ff, d778be9d), #7d1d676a (worker:afcc48f0f7d6725fb, d778be9d), #86b1021d (worker:b40c035ib, d778be9d), #99b757b1 (worker:a151e1a1a5cfa8225, d778be9d), #c26e0653 (worker:a2a819de0194566b7, d778be9d), #f008df5e (worker:ab65140baaa625d76, d778be9d).
+- Writers: 3 live (session d778be9d): worker:a2a819de0194566b7, worker:aad40faeade60ab47, worker:aeed69f115d9116b8.
+- Leased items: 4: #6f63227b (worker:aeed69f115d9116b8, d778be9d), #86b1021d (worker:b40c035ib, d778be9d), #986eadb1 (worker:aad40faeade60ab47, d778be9d), #c26e0653 (worker:a2a819de0194566b7, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 168 plans done, 2160 of 2895 boxes done (74%).
+Promoted: 1 of 168 plans done, 2162 of 2895 boxes done (74%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -196,7 +196,7 @@ Promoted: 1 of 168 plans done, 2160 of 2895 boxes done (74%).
 | 133 | PLAN-legal-wording-consistency.md | 8/10 | 2 open |
 | 134 | PLAN-config-editor.md | 6/9 | 3 open |
 | 135 | PLAN-tutorial-recorder-licence.md | 12/17 | 5 open |
-| 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 0/2 | 2 open |
+| 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 1/2 | 1 open |
 | 137 | PLAN-ghcr-registry-cleanup.md | 2/7 | 5 open |
 | 138 | PLAN-stop-hook-retro-20261117.md | 8/9 | 1 open |
 | 139 | PLAN-stop-hook-retro-20261122.md | 2/3 | 1 open |
@@ -214,7 +214,7 @@ Promoted: 1 of 168 plans done, 2160 of 2895 boxes done (74%).
 | 151 | PLAN-family-loop-migrate.md | 1/10 | 9 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 1/9 | 8 open |
 | 153 | PLAN-first-release-checks.md | 1/30 | 29 open |
-| 154 | PLAN-funnel-metrics.md | 5/9 | 4 open |
+| 154 | PLAN-funnel-metrics.md | 6/9 | 3 open |
 | 155 | PLAN-ai-ask-form.md | 8/9 | 1 open |
 | 156 | PLAN-config-modes.md | 16/34 | 18 open |
 | 157 | PLAN-org-security-levels.md | 11/51 | 40 open |

@@ -30,5 +30,6 @@ Found on the way and fixed: both teardowns left the CLI's `<cfg>.json.bak` copy 
 
 ## Boxes
 
-- [ ] F1: The drills bring the old-layout daemons up through a path the old renet supports (design chosen by the writer with evidence and recorded here). Accept: U1 and U2 pass live on the KVM fleet.
+- [x] F1: The drills bring the old-layout daemons up through a path the old renet supports (design chosen by the writer with evidence and recorded here). Accept: U1 and U2 pass live on the KVM fleet.
+    (ticked) 2026-12-04T08:46:35Z by d778be9d: present: console commit 2b57f15531 added OldLayoutBringUp at .ci/rediacc_ci/drills/upgrade_converge.py:708; vm:check receipt .ci/cache/vm-check/receipt.json run vmc-12031326-420c3d has U1 and U2 steps all verdict ok (overall FAILED belongs to box F2); unit tests .ci/rediacc_ci/tests/test_drills_upgrade_converge.py
 - [ ] F2: `npm run vm:check -- --changed` reaches VERIFIED. Accept: the receipt at .ci/cache/vm-check/receipt.json reads VERIFIED for the head tree.
