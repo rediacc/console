@@ -261,8 +261,7 @@
       "block": "on"
     },
     "plain-words": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "agent-state": {
       "block": "on"
