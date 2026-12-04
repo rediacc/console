@@ -53,7 +53,9 @@ def rulings_dir(root=None):
     if override:
         return pathlib.Path(override).parent / RULINGS_DIR_NAME
     if root is None:
-        root = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+        import wl_core
+
+        root = wl_core.project_root(wl_core.project_start()) or os.getcwd()
     return pathlib.Path(root) / "agent" / RULINGS_DIR_NAME
 
 

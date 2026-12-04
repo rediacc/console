@@ -237,8 +237,8 @@ SWEEP_OUTSTANDING = {
 
 
 def plant_demand(fix, name: str, fields: dict, fired_ago_s: float) -> None:
-    """A rule's demand marker exactly as `wl_rules.Demand.bank` writes it. The path is keyed on the hook's cwd, which is this process's cwd."""
-    key = hashlib.sha1(os.getcwd().encode("utf-8", "replace")).hexdigest()[:12]
+    """A rule's demand marker exactly as `wl_rules.Demand.bank` writes it. The path is keyed on the hook's project root, the fixture project."""
+    key = hashlib.sha1(str(fix.proj).encode("utf-8", "replace")).hexdigest()[:12]
     path = fix.base / "tmp" / "claude-worklist" / ".judge" / ("%s-%s.json" % (name, key))
     path.parent.mkdir(parents=True, exist_ok=True)
     at = time.time() - fired_ago_s
