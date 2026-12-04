@@ -218,6 +218,7 @@ def commit_msg(argv: list[str]) -> int:
     return (
         lease_pr_task_refusal(msg, repo)
         or lease_plan_box_refusal(msg, repo)
+        or lease_owns_reported_refusal(msg, repo)
         or release_note_refusal(msg, repo, paths)
         or pr_freeze_refusal(msg, repo, branch, paths)
     )
@@ -347,6 +348,41 @@ def lease_plan_box_refusal(msg: str, repo: str) -> int:
         "UNCHECKED: the Plan-Box check exited %d: %s"
         % (done.returncode, done.stderr.strip()[-400:])
     )
+
+
+# A WRITER BRIEFED `Owns: tbd` NAMES ITS FILES ON EACH COMMIT (rail 6, operator rulings ASKED:2026-12-04T18:10Z). The spawn guard `block_writer_brief` admits a writer briefed `Owns: tbd -- <area>` with no file list; this hook refuses a commit from its lease whose message has no `Owns-Reported:` line. Finding the lease's writer and reading its first prompt is `rediacc_ci.dev.lease_snapshot owns-check`'s job, run as a process with `.ci` of this checkout on `PYTHONPATH` (this module adds no `sys.path` entry) and without the `GIT_*` exports git hands a hook, which would point its `rev-parse` at a submodule store. Exit 0 admits and 1 is the refusal it prints. Any other exit, or a process that does not start, is a stderr note and ADMITS: a new reader must not stop every lease commit, and the lead's spot-check of the report stays the backstop. A message already carrying the line starts no process.
+OWNS_CHECK_MODULE = "rediacc_ci.dev.lease_snapshot"
+OWNS_CHECK_TIMEOUT_S = 60
+OWNS_REPORTED_RE = re.compile(r"(?m)^Owns-Reported:[ \t]*\S")
+
+
+def lease_owns_reported_refusal(msg: str, repo: str) -> int:
+    lease = cp.lease_root(repo) if repo else ""
+    if not lease or OWNS_REPORTED_RE.search(msg):
+        return 0
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["PYTHONPATH"] = str(CONSOLE_ROOT / ".ci")
+    try:
+        done = subprocess.run(
+            [sys.executable, "-m", OWNS_CHECK_MODULE, "owns-check", lease],
+            input=msg,
+            capture_output=True,
+            text=True,
+            timeout=OWNS_CHECK_TIMEOUT_S,
+            check=False,
+            env=env,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        sys.stderr.write("commit-policy: note: the Owns-Reported check did not run (%s).\n" % exc)
+        return 0
+    if done.returncode == 1:
+        return _refuse(done.stderr.strip())
+    if done.returncode != 0:
+        sys.stderr.write(
+            "commit-policy: note: the Owns-Reported check exited %d: %s\n"
+            % (done.returncode, done.stderr.strip()[-300:])
+        )
+    return 0
 
 
 # A CUSTOMER-FACING COMMIT CARRIES ITS RELEASE NOTE (agent/plans/PLAN-release-notes.md, box RN2). `feat`, `fix` and `perf` commits on a customer path need `Release-Note: <customer text>` or `Release-Note: none -- <reason>`; the grammar, the requirement rule and the internal path lists are `release_notes.py`, loaded by file (it imports only the standard library at load) so this hook, the land check and the CI gate agree. The repo the commit lands in is `console`, or the submodule path (`private/account`, `private/renet`) read from its superproject; the staged paths are relative to that repo's root.

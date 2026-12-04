@@ -1,0 +1,336 @@
+"""The lease snapshot: one file naming each lease's changed and dirty paths, and whether a writer is still writing it, for the spawn guard (rail 6, operator rulings ASKED:2026-12-04T18:10Z).
+
+    python3 -m rediacc_ci.dev.lease_snapshot write             write <main>/.ci/cache/leases-snapshot.json, print its path
+    python3 -m rediacc_ci.dev.lease_snapshot owns-check <lease> the commit side of `Owns: tbd`: the message on stdin
+
+WHY A FILE. `.claude/rediacc_hooks/guards/block_writer_brief.py` refuses a writer whose Owns meet the paths of an unfinished lease. Reading every lease costs git calls per lease and tree (tens of seconds on a tree with ninety leases), and ten spawns in one message would queue past the chain's budget, so the guard reads this file and fails open, loudly, when it is missing or older than its window. The verbs that change a lease (`worktree lease`, `worktree commit`, `worktree land`) call `write(root)` after they change one.
+
+WHAT A ROW SAYS. Per lease with a record and a tree: `changed` (the paths its unlanded commits touch, `wl_worktrees.lease_commits` deciding what is unlanded), `dirty` (the paths `git status` lists in each of its repositories), both repo-relative from the console root, a submodule's paths prefixed with the submodule; `status` and `why`; the raw `hold`, with `never` true when its reason starts `do not land` or the hold carries a `never` field.
+
+THE STATUS. `finished` when the harness's finished marker exists (`<common>/rediacc-worktrees/<id>.finished`) or every agent whose transcript names the lease path has the harness's own finished mark; `writing` when an agent without that mark names the path in a transcript that moved within WRITER_WINDOW_S, or when nothing names it and the lease is younger than START_GRACE_S (its writer may not have printed the path yet); `idle` otherwise, a lease no writer is seen in. The guard treats `finished` and `idle` alike: waiting to land.
+
+`Owns: tbd`. A writer briefed `Owns: tbd -- <area>` starts with no file list, so its commits name what they touched: `owns_check` refuses a lease commit whose writer's first prompt carries that line and whose message has no `Owns-Reported:` line. The writer is found the same way as above. It answers 0 when no writer is found; the land is the backstop then.
+
+Imports only the standard library and `rediacc_ci.paths` at load; the worklist modules (`wl_worktrees`, `wl_roster`, `wl_leasehelp`) are imported inside the functions that read the live world.
+"""
+
+from __future__ import annotations
+
+import calendar
+import contextlib
+import importlib
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import time
+
+from rediacc_ci import paths
+
+SNAPSHOT_REL = ".ci/cache/leases-snapshot.json"
+VERSION = 1
+RECORD_DIR = "rediacc-worktrees"
+HOLD_SUFFIX = ".hold"
+FINISHED_SUFFIX = ".finished"
+# An agent with no finished mark whose transcript has not moved for this long is not counted as a writer.
+WRITER_WINDOW_S = 3 * 3600
+# A lease this young that no transcript names yet may still have its writer starting.
+START_GRACE_S = 600
+WRITING = "writing"
+FINISHED = "finished"
+IDLE = "idle"
+NEVER_LAND_PREFIX = "do not land"
+# The largest transcript read whole when looking for a lease path.
+TRANSCRIPT_MAX_BYTES = 64 * 1024 * 1024
+
+OWNS_TBD_RE = re.compile(r"(?mi)^Owns:[ \t]*tbd[ \t]+--[ \t]*(\S.*?)[ \t]*$")
+OWNS_REPORTED_RE = re.compile(r"(?m)^Owns-Reported:[ \t]*\S")
+
+OWNS_REPORTED_REFUSAL = (
+    "this commit from the lease tree %s carries no `Owns-Reported:` line, and the writer of this lease\n"
+    "was briefed `Owns: tbd -- %s` (agent %s): its files were not known at the start, so each commit\n"
+    "names the ones it touched. Add one line to the message, for example:\n"
+    "  Owns-Reported: <comma-separated repo paths this commit and the ones before it touched>\n"
+)
+
+
+def _stop(name):
+    paths.on_sys_path(paths.hooks_stop_dir(paths.CI_DIR.parent))
+    return importlib.import_module(name)
+
+
+def _git(cwd, *args):
+    """stdout of `git -C cwd args`, or None when git fails."""
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(cwd), *args],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def main_root(root) -> pathlib.Path:
+    """The main checkout of the repository `root` sits in: the parent of its common git directory."""
+    common = _git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if not common:
+        return pathlib.Path(os.path.realpath(root))
+    return pathlib.Path(os.path.realpath(common.strip())).parent
+
+
+def snapshot_path(root) -> pathlib.Path:
+    return pathlib.Path(root) / SNAPSHOT_REL
+
+
+def _records_dir(main) -> pathlib.Path:
+    return pathlib.Path(main) / ".git" / RECORD_DIR
+
+
+def read_hold(main, lease_id):
+    """{"item", "reason", "never"} from `<id>.hold`, or None when the lease has none or it cannot be read."""
+    path = _records_dir(main) / (lease_id + HOLD_SUFFIX)
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+    reason = str(raw.get("reason") or "")
+    return {
+        "item": str(raw.get("item") or ""),
+        "reason": reason,
+        "never": bool(raw.get("never")) or reason.strip().lower().startswith(NEVER_LAND_PREFIX),
+    }
+
+
+def _changed(repos, commits):
+    """Sorted repo-relative paths the unlanded `commits` ({repo: [sha]}) touch; `repos` maps a repo key to its tree."""
+    out = set()
+    for repo, shas in commits.items():
+        tree = repos.get(repo)
+        if not tree or not shas:
+            continue
+        text = _git(tree, "show", "--no-renames", "--name-only", "--format=", *shas)
+        prefix = "" if repo == "." else repo.rstrip("/") + "/"
+        out.update(prefix + ln.strip() for ln in (text or "").splitlines() if ln.strip())
+    return sorted(out)
+
+
+def _dirty(repos):
+    """Sorted repo-relative paths `git status` lists in each tree of the lease, without the submodule roots (a gitlink a submodule's own edits move)."""
+    subs = {repo for repo in repos if repo != "."}
+    out = set()
+    for repo, tree in repos.items():
+        text = _git(tree, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+        if not text:
+            continue
+        prefix = "" if repo == "." else repo.rstrip("/") + "/"
+        entries = text.split("\0")
+        n = 0
+        while n < len(entries):
+            entry = entries[n]
+            n += 1
+            if len(entry) < 4:
+                continue
+            path = entry[3:]
+            # A rename or copy names its source in the next field.
+            if entry[0] in "RC":
+                n += 1
+            full = prefix + path.rstrip("/")
+            if full not in subs:
+                out.add(full)
+    return sorted(out)
+
+
+def _transcripts(main, owners, now):
+    """[(agent id, transcript, finished, mtime)] of every subagent of the `owners` sessions whose transcript moved within WRITER_WINDOW_S, newest first."""
+    wl_roster = _stop("wl_roster")
+    found = []
+    for owner in sorted(o for o in owners if o):
+        sub_dir = wl_roster.session_subagents_dir(str(main), owner)
+        if sub_dir is None or not sub_dir.is_dir():
+            continue
+        for jsonl in [*sub_dir.glob("agent-*.jsonl"), *sub_dir.glob("workflows/*/agent-*.jsonl")]:
+            try:
+                mtime = jsonl.stat().st_mtime
+            except OSError:
+                continue
+            if now - mtime > WRITER_WINDOW_S:
+                continue
+            aid = jsonl.name[len("agent-") : -len(".jsonl")]
+            meta = jsonl.with_name("agent-%s.meta.json" % aid)
+            try:
+                info = json.loads(meta.read_text(encoding="utf-8", errors="replace"))
+            except (OSError, ValueError):
+                info = {}
+            finished = isinstance(info, dict) and info.get("finished") is True
+            found.append((aid, jsonl, finished, mtime))
+    found.sort(key=lambda row: -row[3])
+    return found
+
+
+def _needle_re(needles):
+    """One pattern for the lease paths `needles` (bytes), each ending where a lease id would: `.../d778be9d-40` does not match inside `.../d778be9d-409`."""
+    alts = b"|".join(re.escape(n) for n in sorted(needles, key=len, reverse=True))
+    return re.compile(b"(" + alts + b")(?![A-Za-z0-9_.-])")
+
+
+def _names(jsonl, pattern):
+    """The lease paths (bytes) `pattern` finds in the transcript."""
+    try:
+        with open(jsonl, "rb") as fh:
+            data = fh.read(TRANSCRIPT_MAX_BYTES)
+    except OSError:
+        return set()
+    return set(pattern.findall(data))
+
+
+def writers(main, leases, now):
+    """{lease id: [(agent id, finished, transcript)]} for each of `leases` ({id: record}) some recent transcript names by path, newest first."""
+    needles = {}
+    for lease_id, record in leases.items():
+        path = str(record.get("path") or "")
+        if path:
+            needles[path.rstrip("/").encode("utf-8")] = lease_id
+    out: dict[str, list] = {}
+    if not needles:
+        return out
+    owners = {str(r.get("owner") or "")[:8] for r in leases.values()}
+    pattern = _needle_re(needles)
+    for aid, jsonl, finished, _mtime in _transcripts(main, owners, now):
+        for needle in _names(jsonl, pattern):
+            out.setdefault(needles[needle], []).append((aid, finished, str(jsonl)))
+    return out
+
+
+def _made_at(record):
+    stamp = str(record.get("created_at") or "")
+    try:
+        return calendar.timegm(time.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        return None
+
+
+def status_of(main, lease_id, record, seen, now):
+    """(status, why) of one lease; `seen` is its rows from `writers`."""
+    if (_records_dir(main) / (lease_id + FINISHED_SUFFIX)).is_file():
+        return FINISHED, "the harness's finished mark"
+    live = [aid for aid, finished, _ in seen if not finished]
+    if live:
+        return WRITING, "agent %s has no finished mark" % live[0]
+    if seen:
+        return FINISHED, "agent %s finished" % seen[0][0]
+    made = _made_at(record)
+    if made is not None and now - made < START_GRACE_S:
+        return WRITING, "cut %ds ago, its writer may still be starting" % int(now - made)
+    return IDLE, "no writer names it"
+
+
+def build(root, now=None):
+    """The snapshot document for the repository `root` sits in."""
+    now = time.time() if now is None else now
+    main = main_root(root)
+    wl_worktrees = _stop("wl_worktrees")
+    got = wl_worktrees.lease_commits(main)
+    records = {lid: row["record"] for lid, row in got.items()}
+    seen = writers(main, records, now)
+    leases = {}
+    doubts = []
+    for lease_id in sorted(got):
+        row = got[lease_id]
+        record = row["record"]
+        if "doubt" in row:
+            doubts.append("%s: %s" % (lease_id, row["doubt"]))
+            continue
+        repos = row.get("repos") or {}
+        status, why = status_of(main, lease_id, record, seen.get(lease_id, []), now)
+        leases[lease_id] = {
+            "owner": str(record.get("owner") or ""),
+            "path": str(record.get("path") or ""),
+            "created_at": str(record.get("created_at") or ""),
+            "status": status,
+            "why": why,
+            "writer": next((aid for aid, _f, _j in seen.get(lease_id, [])), ""),
+            "commits": sum(len(v) for v in (row.get("commits") or {}).values()),
+            "changed": _changed(repos, row.get("commits") or {}),
+            "dirty": _dirty(repos),
+            "hold": read_hold(main, lease_id),
+        }
+    return {
+        "version": VERSION,
+        "written_at": now,
+        "root": str(main),
+        "leases": leases,
+        "doubts": doubts,
+    }
+
+
+def write(root, now=None) -> pathlib.Path:
+    """Build the snapshot and replace `<main>/.ci/cache/leases-snapshot.json` atomically. Returns the path."""
+    doc = build(root, now)
+    target = snapshot_path(doc["root"])
+    target.parent.mkdir(parents=True, exist_ok=True)
+    tmp = target.with_name("%s.%d.tmp" % (target.name, os.getpid()))
+    try:
+        tmp.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        os.replace(tmp, target)
+    finally:
+        with contextlib.suppress(OSError):
+            tmp.unlink()
+    return target
+
+
+def writer_prompt(main, lease_path, owner, now=None):
+    """(agent id, first prompt) of the newest unfinished agent whose transcript names `lease_path`, or ("", "")."""
+    now = time.time() if now is None else now
+    pattern = _needle_re([str(lease_path).rstrip("/").encode("utf-8")])
+    for aid, jsonl, finished, _mtime in _transcripts(main, {owner}, now):
+        if finished or not _names(jsonl, pattern):
+            continue
+        return aid, _stop("wl_leasehelp").first_prompt(jsonl)
+    return "", ""
+
+
+def owns_check(lease_path, message, now=None) -> str:
+    """The refusal text for a lease commit whose writer was briefed `Owns: tbd` and whose `message` has no `Owns-Reported:` line, else ""."""
+    if OWNS_REPORTED_RE.search(message or ""):
+        return ""
+    lease_path = pathlib.Path(os.path.realpath(lease_path))
+    main = main_root(lease_path)
+    record_file = _records_dir(main) / (lease_path.name + ".json")
+    try:
+        record = json.loads(record_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    aid, prompt = writer_prompt(main, lease_path, str(record.get("owner") or "")[:8], now)
+    found = OWNS_TBD_RE.search(prompt or "")
+    if not found:
+        return ""
+    return OWNS_REPORTED_REFUSAL % (lease_path, found.group(1), aid)
+
+
+def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv == ["write"]:
+        sys.stdout.write("%s\n" % write(paths.repo_root()))
+        return 0
+    if len(argv) == 2 and argv[0] == "owns-check":
+        refusal = owns_check(argv[1], sys.stdin.read())
+        if refusal:
+            sys.stderr.write(refusal)
+            return 1
+        return 0
+    sys.stderr.write(
+        "usage: python3 -m rediacc_ci.dev.lease_snapshot write | owns-check <lease tree>\n"
+    )
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
