@@ -101,20 +101,31 @@ def default_generate(root):
 
 
 def _dirty(root, paths):
-    done = _git(root, "status", "--porcelain", "--", *paths)
+    done = _git(root, "status", "--porcelain", "--untracked-files=all", "--", *paths)
     if done.returncode:
         raise RuntimeError("git status failed: %s" % (done.stderr or done.stdout).strip()[-TAIL:])
     return [line[3:] for line in done.stdout.splitlines() if line[3:]]
 
 
 def _snapshot(root, paths):
-    """Dirty path -> content bytes (None when the file is gone), so a second change to an already dirty output shows."""
+    """Dirty path -> its state, so a second change to an already dirty output shows: the file's bytes, None when the path is gone, and for a dirty submodule directory the `git diff` naming its checked-out commit. Untracked directories are listed file by file; any other unreadable path raises RuntimeError."""
     out = {}
     for rel in _dirty(root, paths):
-        try:
-            out[rel] = (pathlib.Path(root) / rel).read_bytes()
-        except OSError:
+        path = pathlib.Path(root) / rel
+        if not os.path.lexists(path):
             out[rel] = None
+        elif path.is_dir():
+            done = _git(root, "diff", "--submodule=short", "--", rel)
+            if done.returncode:
+                raise RuntimeError(
+                    "git diff failed for %s: %s" % (rel, done.stderr.strip()[-TAIL:])
+                )
+            out[rel] = done.stdout.encode("utf-8")
+        else:
+            try:
+                out[rel] = path.read_bytes()
+            except OSError as exc:
+                raise RuntimeError("cannot read dirty output %s: %s" % (rel, exc)) from exc
     return out
 
 

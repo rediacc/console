@@ -8,6 +8,8 @@ from __future__ import annotations
 import subprocess
 import sys
 
+import pytest
+
 from rediacc_ci.dev import land_followups as lf
 
 
@@ -140,6 +142,40 @@ def test_generate_that_changes_nothing_reports_nothing_moved(tmp_path):
     (root / "agent" / "INDEX.md").write_text("dirty\n")
     rc, detail = lf.second_generate(root, lambda _r: (0, ""), ("agent/INDEX.md",))
     assert (rc, detail) == (0, "nothing moved")
+
+
+def test_generate_that_moves_a_file_in_an_untracked_directory_is_committed(tmp_path):
+    """An untracked output directory is snapshot file by file, so a change inside it shows (review 118d10f5.1)."""
+    root = fixture(tmp_path)
+    out = root / "agent" / "gen"
+    out.mkdir()
+    (out / "a.txt").write_text("one\n")
+
+    def gen(r):
+        (r / "agent" / "gen" / "a.txt").write_text("two\n")
+        return 0, ""
+
+    rc, detail = lf.second_generate(root, gen, ("agent/gen",))
+    assert rc == 0, detail
+    assert detail != "nothing moved"
+    assert not lf._dirty(root, ("agent/gen",))
+
+
+def test_snapshot_records_none_only_for_a_missing_file_and_refuses_an_unreadable_one(
+    tmp_path, monkeypatch
+):
+    """None means the dirty path is gone; an unreadable dirty file is an error, not a deletion (review 118d10f5.1)."""
+    root = fixture(tmp_path)
+    (root / "agent" / "INDEX.md").unlink()
+    assert lf._snapshot(root, ("agent/INDEX.md",)) == {"agent/INDEX.md": None}
+    (root / "agent" / "INDEX.md").write_text("dirty\n")
+
+    def denied(_self):
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(lf.pathlib.Path, "read_bytes", denied)
+    with pytest.raises(RuntimeError, match=r"agent/INDEX\.md"):
+        lf._snapshot(root, ("agent/INDEX.md",))
 
 
 def test_git_status_failure_is_red_not_nothing_moved(tmp_path):
