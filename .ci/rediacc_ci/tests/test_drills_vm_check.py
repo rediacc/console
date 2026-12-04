@@ -5532,7 +5532,7 @@ def test_plan_disk_need_arithmetic_for_basic_other_bridges_and_overrides() -> No
 
 def _pinned_run(
     tmp_path: pathlib.Path,
-    before: Callable[[pathlib.Path], None] | None = None,
+    before: Callable[[pathlib.Path], object] | None = None,
     **extra: Any,
 ) -> tuple[int, str, World, pathlib.Path, pathlib.Path]:
     live = tmp_path / "live"
@@ -6446,3 +6446,140 @@ def test_v1_2_visibility_row_fails_when_a_can_list_b(tmp_path: pathlib.Path) -> 
     rc, out = run_merge(tmp_path, make_world(tmp_path, ro_breach=True))
     assert rc != 0
     assert "cannot list B's mount" in out, out
+
+
+# --------------------------------------------------------------------------- the proof tree as its own pinned clone (working-tree design section 6)
+
+
+def _proof_git(cwd: pathlib.Path, *args: str) -> str:
+    return subprocess.run(
+        [
+            "git",
+            "-C",
+            str(cwd),
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "-c",
+            "protocol.file.allow=always",
+            *args,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _proof_world(
+    tmp_path: pathlib.Path, reason: str = "proof"
+) -> tuple[pathlib.Path, pathlib.Path, str]:
+    """A main checkout with one submodule and two commits, and a linked tree locked with `reason` at the tip, its submodule initialised. Returns (main, tree, tip)."""
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    _proof_git(sub, "init", "-q")
+    (sub / "s").write_text("s")
+    _proof_git(sub, "add", "s")
+    _proof_git(sub, "commit", "-q", "-m", "s")
+    main = tmp_path / "main"
+    main.mkdir()
+    _proof_git(main, "init", "-q")
+    (main / "a").write_text("a")
+    _proof_git(main, "add", "a")
+    _proof_git(main, "commit", "-q", "-m", "a")
+    _proof_git(main, "submodule", "add", "-q", str(sub), "mod")
+    _proof_git(main, "commit", "-q", "-m", "mod")
+    tip = _proof_git(main, "rev-parse", "HEAD")
+    tree = tmp_path / "main-proof"
+    _proof_git(
+        main, "worktree", "add", "-q", "--detach", "--lock", "--reason", reason, str(tree), tip
+    )
+    _proof_git(tree, "submodule", "update", "-q", "--init")
+    return main, tree, tip
+
+
+def _no_kept_clone(tmp_path: pathlib.Path) -> dict[str, str]:
+    return {"XDG_CACHE_HOME": str(tmp_path / "cache"), "HOME": str(tmp_path / "home")}
+
+
+def test_a_clean_proof_tree_at_the_pin_is_its_own_clone(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    assert vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path)) == (tree, tip)
+    assert vm_check.resolve_pin(tree, tip[:10], _no_kept_clone(tmp_path)) == (tree, tip)
+
+
+def test_a_dirty_proof_tree_is_refused_naming_the_path(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    (tree / "a").write_text("changed")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert " a" in got, got
+
+
+def test_an_untracked_path_in_the_proof_tree_is_refused(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    (tree / "stray").write_text("x")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert "stray" in got, got
+
+
+def test_a_proof_submodule_off_its_gitlink_is_refused(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    (tree / "mod" / "t").write_text("t")
+    _proof_git(tree / "mod", "add", "t")
+    _proof_git(tree / "mod", "commit", "-q", "-m", "t")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert " mod" in got, got
+
+
+def test_a_proof_submodule_with_dirty_content_is_refused(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    (tree / "mod" / "s").write_text("changed")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert " mod" in got, got
+
+
+def test_a_submodule_ignore_setting_cannot_hide_a_dirty_submodule(tmp_path: pathlib.Path) -> None:
+    _main, tree, tip = _proof_world(tmp_path)
+    _proof_git(tree, "config", "submodule.mod.ignore", "all")
+    (tree / "mod" / "s").write_text("changed")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "not clean" in got, got
+    assert " mod" in got, got
+
+
+def test_a_tree_locked_for_another_reason_still_needs_the_kept_clone(
+    tmp_path: pathlib.Path,
+) -> None:
+    _main, tree, tip = _proof_world(tmp_path, reason="lease")
+    got = vm_check.resolve_pin(tree, tip, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "kept clone" in got, got
+    assert "sits at no commit" in got, got
+
+
+def test_a_proof_tree_pinned_below_its_head_still_needs_the_kept_clone(
+    tmp_path: pathlib.Path,
+) -> None:
+    _main, tree, _tip = _proof_world(tmp_path)
+    first = _proof_git(tree, "rev-parse", "HEAD~1")
+    got = vm_check.resolve_pin(tree, first, _no_kept_clone(tmp_path))
+    assert isinstance(got, str), got
+    assert "kept clone" in got, got
+
+
+def test_an_explicit_clone_dir_wins_over_the_proof_tree(tmp_path: pathlib.Path) -> None:
+    main, tree, tip = _proof_world(tmp_path)
+    clone = tmp_path / "seated"
+    subprocess.run(["git", "clone", "-q", str(main), str(clone)], check=True)
+    _proof_git(clone, "checkout", "-q", "--detach", tip)
+    env = {**_no_kept_clone(tmp_path), "CI_QUICK_CLONE_DIR": str(clone)}
+    assert vm_check.resolve_pin(tree, tip, env) == (clone, tip)

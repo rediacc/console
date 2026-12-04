@@ -5011,16 +5011,61 @@ def kept_clone_dir(live: pathlib.Path, environ: Mapping[str, str]) -> pathlib.Pa
     return pathlib.Path(base) / "rediacc" / "ci-quick-clones" / ("%s-%s" % (real.name, key))
 
 
+def proof_tree_pin(live: pathlib.Path, sha: str) -> pathlib.Path | str | None:
+    """The proof tree as its own pinned clone: `live` when it is the proof tree (`worktree_proof.is_proof_tree`), its HEAD is `sha`, and it is as clean as `prepareClone` leaves a kept clone (quick-clone.ts: an empty `git status --porcelain` and the commit's tree), submodules included, checked here because no setup step ran. A refusal when the tree sits at `sha` but is not clean, and None when the seam does not apply, so the kept clone answers."""
+    worktree_proof = importlib.import_module("rediacc_ci.dev.worktree_proof")
+    if not worktree_proof.is_proof_tree(live):
+        return None
+    git = trigger.make_git(live)
+    if git(["rev-parse", "HEAD"]) != sha:
+        return None
+    # `--ignore-submodules=none` outranks a `submodule.<name>.ignore` setting, so a moved or dirty submodule always shows.
+    status = git(["status", "--porcelain", "--ignore-submodules=none", "--untracked-files=normal"])
+    if status is None:
+        return "the proof tree %s sits at %s, but its status cannot be read" % (live, sha[:12])
+    if status:
+        rows = status.split("\n")
+        return (
+            "the proof tree %s sits at %s but is not clean (%s%s); a pinned run proves the commit's tree only"
+            % (
+                live,
+                sha[:12],
+                " | ".join(rows[:3]),
+                ", and %d more" % (len(rows) - 3) if len(rows) > 3 else "",
+            )
+        )
+    subs = git(["submodule", "status", "--recursive"])
+    if subs is None:
+        return "the proof tree %s sits at %s, but its submodule status cannot be read" % (
+            live,
+            sha[:12],
+        )
+    off = [row.strip() for row in subs.split("\n") if row[:1] in ("+", "U")]
+    if off:
+        return "the proof tree %s sits at %s but is not clean: submodule off its gitlink (%s)" % (
+            live,
+            sha[:12],
+            " | ".join(off[:3]),
+        )
+    if git(["rev-parse", "HEAD^{tree}"]) != git(["rev-parse", "%s^{tree}" % sha]):
+        return "the proof tree %s did not reach the tree of %s" % (live, sha[:12])
+    return live
+
+
 def resolve_pin(
     live: pathlib.Path, spec: str, environ: Mapping[str, str]
 ) -> tuple[pathlib.Path, str] | str:
-    """`(clone, full sha)` for `--commit <spec>`, or why it cannot run. The commit must be HEAD or an ancestor of it in `live`, and the kept clone must already sit at it (`npm run ci:quick -- --commit <sha>` puts it there), so this run builds nothing but the clone's own tree."""
+    """`(clone, full sha)` for `--commit <spec>`, or why it cannot run. The commit must be HEAD or an ancestor of it in `live`, and the kept clone must already sit at it (`npm run ci:quick -- --commit <sha>` puts it there), so this run builds nothing but the clone's own tree. The proof tree whose HEAD is the commit is its own clone (`proof_tree_pin`) unless `CI_QUICK_CLONE_DIR` names one."""
     git = trigger.make_git(live)
     sha = git(["rev-parse", "--verify", "--quiet", "%s^{commit}" % spec])
     if not sha:
         return "--commit %s names no commit in %s" % (spec, live)
     if git(["merge-base", "--is-ancestor", sha, "HEAD"]) is None:
         return "--commit %s (%s) is not an ancestor of HEAD in %s" % (spec, sha[:12], live)
+    if not environ.get("CI_QUICK_CLONE_DIR"):
+        own = proof_tree_pin(live, sha)
+        if own is not None:
+            return own if isinstance(own, str) else (own, sha)
     clone = kept_clone_dir(live, environ)
     at = trigger.make_git(clone)(["rev-parse", "HEAD"]) if clone.is_dir() else None
     if at != sha:
