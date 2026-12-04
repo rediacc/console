@@ -1703,10 +1703,16 @@ def _cmd_all(lease_id, me, bench_unapplied):
             agent=item.agent,
             lease_dirty=item.lease_dirty,
             bench_unapplied=bench_unapplied,
+            holds=lambda landed, emit: _release_holds_in(root, me, emit, landed),
         )
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)
         return 1
+
+
+def _release_holds_in(root, me, emit, landed):
+    with _project_env(root):
+        return release_holds(root, me, emit, landed=landed)
 
 
 def batch_all_ids(root, me):
@@ -1736,7 +1742,13 @@ def _cmd_batch(ids, me, bench_unapplied):
                 return 1
             _say("batch: %d lease(s) of %s: %s" % (len(ids), me, " ".join(ids)))
         items = [_batch_item(root, lease_id, me) for lease_id in ids]
-        return worktree_land_run.land_batch(items, me, emit=_say, bench_unapplied=bench_unapplied)
+        return worktree_land_run.land_batch(
+            items,
+            me,
+            emit=_say,
+            bench_unapplied=bench_unapplied,
+            holds=lambda landed, emit: _release_holds_in(root, me, emit, landed),
+        )
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)
         return 1
@@ -2014,19 +2026,35 @@ def _read_items(root):
 
 
 def _hold_problem(world, lease_id):
-    """The phrase a hold keeps its tree by, or "" for no hold, a hold whose item is closed (a hold cannot outlive its reason) and a hold the Stop hook does not honour either (`hold_check`: not the full item id, not the owner's)."""
+    """The phrase a hold keeps its tree by, or "" for no hold, a hold whose target landed (a hold cannot outlive its reason), a `never` hold whose superseder is named (gc collects that copy), and a hold the Stop hook does not honour either (`hold_check`: not the full item id, not the owner's). A `needs-decision` hold keeps the tree and says so (rail 5 (c))."""
     hold = world.holds.get(lease_id)
     if hold is None:
         return ""
     if hold.get("broken"):
         return "its hold record could not be read"
+    watch = _hook_module("wl_worktrees")
+    if hold.get("never"):
+        return (
+            ""
+            if hold.get("by")
+            else "held never (a superseded copy; name its superseder with --by)"
+        )
     if world.items is None:
-        return "held for #%s: %s (the worklist could not be read)" % (hold["item"], hold["reason"])
-    found, _why = _hook_module("wl_worktrees").hold_check(
-        hold, world.items, world.records.get(lease_id) or {}
-    )
+        return "held for %s: %s (the worklist could not be read)" % (
+            watch.hold_target(hold),
+            hold["reason"],
+        )
+    found, why = watch.hold_check(hold, world.items, world.records.get(lease_id) or {})
     if found:
-        return "held for #%s: %s" % (hold["item"], hold["reason"])
+        state = found.get("state") if isinstance(found, dict) else ""
+        decide = (
+            " [needs-decision: %s]" % (hold.get("state_why") or "?")
+            if state == watch.HOLD_STATE_DECIDE
+            else ""
+        )
+        return "held for %s: %s%s" % (watch.hold_target(hold), hold["reason"], decide)
+    if why.startswith(watch.HOLD_STATE_DECIDE):
+        return "held for %s: %s [%s]" % (watch.hold_target(hold), hold["reason"], why)
     return ""
 
 
@@ -2458,10 +2486,13 @@ def _judge(world, live, lease_id):
     held = _hold_problem(world, lease_id)
     if held:
         why = [held, *why]
+    problems = facts.problems
+    hold = world.holds.get(lease_id) or {}
+    if hold.get("never") and hold.get("by"):
+        # Rail 5 (d): a superseded copy whose superseder is named holds nothing to land; its unlanded commits do not keep it.
+        problems = [p for p in problems if not _is_unlanded_problem(p)]
     kind = "tree" if os.path.lexists(path) else "gone"
-    return GcRow(
-        lease_id, str(path), [*why, *facts.problems], facts.subs if kind == "tree" else [], kind
-    )
+    return GcRow(lease_id, str(path), [*why, *problems], facts.subs if kind == "tree" else [], kind)
 
 
 def _holder_entries(root):
@@ -2883,6 +2914,8 @@ def run_gc(root, *, write=False, only="", discard_dirty="", superseded=(), reaso
             if recorded:
                 _ledger_retract(root, recorded)
             raise
+        if write:
+            lines.extend(_remove_orphan_holds(root))
     tail = "deleted %d" % deletable if write else "listing only, rerun with --write to delete"
     stuck = ", %d not fully removed" % failed if failed else ""
     lines.append(
@@ -2890,6 +2923,26 @@ def run_gc(root, *, write=False, only="", discard_dirty="", superseded=(), reaso
         % (deletable + kept + failed, deletable, kept, stuck, IGNORED_NOTE, tail)
     )
     return (1 if failed or (write and only and kept) else 0), lines
+
+
+def _remove_orphan_holds(root):
+    """Rail 5 (f): delete each `.hold` whose lease (no record, no tree) and item (none named, or not an open one) are both gone. One `UNHOLD` line each. A worklist that cannot be read removes nothing."""
+    watch = _hook_module("wl_worktrees")
+    records = _read_records(root)
+    trees = set(trees_on_disk(root / spike.HOLDER))
+    items = _read_items(root)
+    if items is None:
+        return []
+    open_ids = {str(r.get("id") or "") for r in items if r.get("state") in watch.HOLD_OPEN_STATES}
+    lines = []
+    for lease_id, hold in sorted(watch.read_holds(root / ".git").items()):
+        if lease_id in records or lease_id in trees:
+            continue
+        if not hold.get("broken") and hold.get("item") in open_ids:
+            continue
+        _hold_file(root, lease_id).unlink(missing_ok=True)
+        lines.append("  %-6s  %-24s its lease and its item are both gone" % ("UNHOLD", lease_id))
+    return lines
 
 
 def _parse_gc(args):
@@ -3063,7 +3116,7 @@ def lease_rows(root):
 
 
 def _hold_row(world, lease_id):
-    """{"item", "reason", "open", "note"} for a lease with a hold, else None. `open` is whether the hold still parks the lease, and `note` says why not ("" when it does). An unreadable hold has an empty item and stays open with the note 'gc keeps the tree', since a record that cannot be read cannot be shown closed; a worklist that cannot be read leaves a readable hold open for the same reason."""
+    """{"item", "reason", "open", "note"} for a lease with a hold, else None. `open` is whether the hold still parks the lease (a `never` hold always does, so `--batch-all` skips it, and so does a `needs-decision` hold), and `note` says why not or what state it stands in ("" for an ordinary park). An unreadable hold has an empty item and stays open with the note 'gc keeps the tree', since a record that cannot be read cannot be shown closed; a worklist that cannot be read leaves a readable hold open for the same reason."""
     hold = world.holds.get(lease_id)
     if hold is None:
         return None
@@ -3074,13 +3127,46 @@ def _hold_row(world, lease_id):
             "open": True,
             "note": "gc keeps the tree",
         }
+    watch = _hook_module("wl_worktrees")
+    target = watch.hold_target(hold)
+    if hold.get("never"):
+        return {
+            "item": hold["item"],
+            "reason": hold["reason"],
+            "open": True,
+            "note": target,
+            "target": target,
+        }
     if world.items is None:
-        return {"item": hold["item"], "reason": hold["reason"], "open": True, "note": ""}
-    found, why = _hook_module("wl_worktrees").hold_check(
-        hold, world.items, world.records.get(lease_id) or {}
-    )
-    note = "" if found else (why or "item closed, no longer held")
-    return {"item": hold["item"], "reason": hold["reason"], "open": bool(found), "note": note}
+        return {
+            "item": hold["item"],
+            "reason": hold["reason"],
+            "open": True,
+            "note": "",
+            "target": target,
+        }
+    found, why = watch.hold_check(hold, world.items, world.records.get(lease_id) or {})
+    state = found.get("state") if isinstance(found, dict) else ""
+    if state == watch.HOLD_STATE_DECIDE:
+        note = "needs-decision: %s" % (hold.get("state_why") or "?")
+    elif why.startswith(watch.HOLD_STATE_DECIDE):
+        note = why
+    elif found:
+        note = ""
+    else:
+        note = why or (
+            "target landed, no longer held"
+            if hold.get("until") not in ("", "item:%s" % hold["item"])
+            else "item closed, no longer held"
+        )
+    is_open = bool(found) or why.startswith(watch.HOLD_STATE_DECIDE)
+    return {
+        "item": hold["item"],
+        "reason": hold["reason"],
+        "open": is_open,
+        "note": note,
+        "target": target,
+    }
 
 
 def _lease_line(row):
@@ -3093,8 +3179,9 @@ def _lease_line(row):
     hold = row.get("hold")
     if hold:
         note = " (%s)" % hold["note"] if hold["note"] else ""
-        if hold["item"]:
-            tree += "  held for #%s: %s%s" % (hold["item"], hold["reason"], note)
+        target = hold.get("target") or ("#%s" % hold["item"] if hold["item"] else "")
+        if target:
+            tree += "  held for %s: %s%s" % (target, hold["reason"], note)
         else:
             tree += "  %s%s" % (hold["reason"], note)
     return "  %-24s owner %-10s base %-12s dirty %d  unlanded: %s%s%s" % (
@@ -3139,18 +3226,33 @@ def cmd_leases(args):
 
 
 HOLD_HELP = """\
-Usage: ./run.sh worktree hold <id> --item <worklist id> --reason <text>
+Usage: ./run.sh worktree hold <id> --until <target>[,<target>...] [--item <worklist id>] --reason <text>
+       ./run.sh worktree hold <id> --item <worklist id> --reason <text>
+       ./run.sh worktree hold <id> --never [--by <lease id|ASKED:...>] --reason <text>
+       ./run.sh worktree hold <id> --answer ASKED:<YYYY-MM-DDTHH:MM>Z
 
-Park a finished lease on purpose: its commits must not land until the open
-worklist item's work exists. The Stop hook then reports the lease as one
-advisory line (held for #<item>: <reason>) instead of blocking, and `gc` keeps
-the tree. The hold ends the moment the item is ticked or gone, and the lease
-blocks again. The item is named by its full id (a unique prefix is resolved to
-it here and recorded in full), it must carry the session's own tag, and the
-session must own the lease: the Stop hook honours no other hold. Refused for
-an unknown lease, an item that is not open or whose prefix is ambiguous, a
-session that does not own the lease and an empty reason.
-`./run.sh worktree unhold <id>` removes it.
+Park a finished lease on purpose until its target lands (rail 5, operator
+rulings ASKED:2026-12-04T18:10Z). A target is lease:<id>, box:<plan>#<sig8>,
+item:<id>, commit:<sha of 10+ hex> or operator; the clauses are AND-combined,
+and --item <id> adds item:<id>. A hold that names no target is refused, and so
+is one whose lease clauses lead back to its own lease. The Stop hook reports a
+held lease as one advisory line instead of blocking, `gc` keeps the tree and
+`land --batch-all` skips it.
+
+The land tail, under the land lock, releases a hold once every clause holds or
+24 h after it was placed, whichever comes first, and prints
+`hold released: <id> (<why>)`; the lease joins the NEXT batch. An `operator`
+clause lifts only with a recorded answer (--answer), never by age. A target
+that was dropped (`gc --drop`), is superseded-pending, was reverted (its paths
+gone at the tip) or an item removed with `~` does not release, by target or by
+age: the hold turns needs-decision and is reported.
+
+--never marks a superseded copy that never lands: never released, skipped by
+--batch-all, and collected by gc once --by names the superseding lease or the
+ruling. A landed commit carrying `Supersedes-Lease: <id>` puts <id> in that
+state. `gc --write` removes a hold whose lease and item are both gone.
+The session must own the lease, and an --item must carry the session's tag.
+`./run.sh worktree unhold <id>` removes a hold.
 """
 UNHOLD_HELP = """\
 Usage: ./run.sh worktree unhold <id>
@@ -3158,6 +3260,12 @@ Usage: ./run.sh worktree unhold <id>
 Remove the hold of a lease, so the Stop hook blocks on its unlanded commits
 again and `gc` judges the tree by its rules.
 """
+
+HOLD_MAX_HOURS = 24
+HOLD_OPERATOR = "operator"
+HOLD_COMMIT_RE = re.compile(r"[0-9a-f]{10,40}")
+ASKED_ID_RE = re.compile(r"^ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$")
+SUPERSEDES_RE = re.compile(r"^Supersedes-Lease:\s*(\S+)\s*$", re.MULTILINE)
 
 
 def _hold_file(root, lease_id):
@@ -3168,47 +3276,324 @@ def _known_lease(root, world, lease_id):
     return bool(ID_RE.match(lease_id)) and lease_id in {*world.records, *_holder_entries(root)}
 
 
-def run_hold(root, lease_id, item, reason):
+def _stamp(now=None):
+    return (now or datetime.datetime.now(datetime.UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _write_hold(root, lease_id, record):
+    target = _hold_file(root, lease_id)
+    with _locked(target.parent):
+        partial = target.with_name(".%s.partial" % target.name)
+        partial.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        partial.replace(target)
+
+
+def _read_hold_raw(root, lease_id):
+    try:
+        found = json.loads(_hold_file(root, lease_id).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return found if isinstance(found, dict) else None
+
+
+def split_until(spec):
+    """`([(kind, ref)], operator, refused)` of an `--until` spec: the `lease`, `box`, `item` and `commit` clauses as `wl_writersnow.parse_until` reads them (a lease id this module's ids allow is read too), whether `operator` is named, and the clauses refused as written (an unknown kind, a commit sha under 10 hex)."""
+    grammar = _hook_module("wl_writersnow")
+    clauses, operator, refused = [], False, []
+    for raw in [part.strip() for part in str(spec or "").split(",") if part.strip()]:
+        if raw == HOLD_OPERATOR:
+            operator = True
+            continue
+        kind, _sep, ref = raw.partition(":")
+        if kind == "lease" and ID_RE.match(ref):
+            clauses.append(("lease", ref))
+            continue
+        if kind == "commit" and not HOLD_COMMIT_RE.fullmatch(ref):
+            refused.append(raw)
+            continue
+        parsed = grammar.parse_until(raw)
+        if not parsed or parsed[0][0] == grammar.UNTIL_UNKNOWN:
+            refused.append(raw)
+        else:
+            clauses.extend(parsed)
+    return clauses, operator, refused
+
+
+def _lease_ref(ref, session):
+    return ref if "-" in ref else "%s-%s" % (str(session or "")[:8], ref)
+
+
+def _cycle(holds, lease_id, clauses, session):
+    """The chain of lease clauses that leads back to `lease_id`, or []."""
+    seen, stack = (
+        set(),
+        [
+            [_lease_ref(ref, session) if not ID_RE.match(ref) or ref.isdigit() else ref]
+            for kind, ref in clauses
+            if kind == "lease"
+        ],
+    )
+    while stack:
+        chain = stack.pop()
+        here = chain[-1]
+        if here == lease_id:
+            return chain
+        if here in seen:
+            continue
+        seen.add(here)
+        hold = holds.get(here) or {}
+        nexts, _op, _bad = split_until(hold.get("until") or "")
+        stack.extend([*chain, ref] for kind, ref in nexts if kind == "lease")
+    return []
+
+
+def run_hold(root, lease_id, item, reason, *, until="", never=False, by="", answer=""):
     """Write `<id>.hold` beside the lease records. Returns the line to print; raises LeaseRefusedError."""
     root = pathlib.Path(os.path.realpath(root))
     root = _main_checkout(_holding_checkout(root) or root)
-    reason = reason.strip()
+    if answer:
+        if not ASKED_ID_RE.match(answer):
+            message = (
+                "--answer takes the operator's answer id, ASKED:<YYYY-MM-DDTHH:MM>Z, not %r"
+                % answer
+            )
+            raise LeaseRefusedError(message)
+        record = _read_hold_raw(root, lease_id)
+        if record is None or not split_until(record.get("until"))[1]:
+            message = "%s has no hold with an operator target to answer" % lease_id
+            raise LeaseRefusedError(message)
+        record["answer"] = answer
+        _write_hold(root, lease_id, record)
+        return "%s: the operator target is answered by %s; the next land tail releases it" % (
+            lease_id,
+            answer,
+        )
+    reason = (reason or "").strip()
     if not reason:
         message = "hold needs a non-empty --reason"
+        raise LeaseRefusedError(message)
+    if not never and not until and item is None:
+        message = "the hold names no target: give --until <lease:<id>|box:<plan>#<sig8>|item:<id>|commit:<sha>|operator>, --item <id> or --never (a prose-only hold is refused)"
+        raise LeaseRefusedError(message)
+    clauses, operator, refused = split_until(until)
+    if refused:
+        message = (
+            "not a hold target: %s (lease:<id>, box:<plan>#<sig8>, item:<id>, commit:<10+ hex>, operator)"
+            % ", ".join(refused)
+        )
         raise LeaseRefusedError(message)
     with _project_env(root):
         world = _read_world(root)
         if not _known_lease(root, world, lease_id):
             message = "no lease named %s" % lease_id
             raise LeaseRefusedError(message)
-        items = _read_items(root)
-    if items is None:
-        message = "the worklist could not be read, so the item cannot be checked"
-        raise LeaseRefusedError(message)
-    watch = _hook_module("wl_worktrees")
-    found, why = watch.resolve_open_item(items, item)
-    if not found:
-        raise LeaseRefusedError(why)
+        items = _read_items(root) if item is not None else []
+        holds = _hook_module("wl_worktrees").read_holds(root / ".git")
     session = _hook_module("wl_core").resolve_session_id()[:8]
     if not session:
         message = "no session id in the environment, so the hold cannot name its writer"
         raise LeaseRefusedError(message)
     owner = str((world.records.get(lease_id) or {}).get("owner") or "")[:8]
-    problem = watch.owner_problem(session, found, owner)
-    if problem:
-        raise LeaseRefusedError(problem)
-    record = {
-        "item": str(found["id"]),
-        "session": session,
-        "reason": reason,
-        "held_at": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    watch = _hook_module("wl_worktrees")
+    full_item = ""
+    if item is not None:
+        if items is None:
+            message = "the worklist could not be read, so the item cannot be checked"
+            raise LeaseRefusedError(message)
+        found, why = watch.resolve_open_item(items, item)
+        if not found:
+            raise LeaseRefusedError(why)
+        problem = watch.owner_problem(session, found, owner)
+        if problem:
+            raise LeaseRefusedError(problem)
+        full_item = str(found["id"])
+        clauses.append(("item", full_item))
+    elif not watch._tags_agree(owner, session):
+        message = "hold written by session %s, not the lease owner %s" % (
+            session,
+            owner or "(none recorded)",
+        )
+        raise LeaseRefusedError(message)
+    chain = _cycle(holds, lease_id, clauses, session)
+    if chain:
+        message = "the hold leads back to its own lease: %s" % " -> ".join([lease_id, *chain])
+        raise LeaseRefusedError(message)
+    record = {"session": session, "reason": reason, "held_at": _stamp()}
+    if full_item:
+        record["item"] = full_item
+    if never:
+        record.update(never=True, by=by.strip())
+        _write_hold(root, lease_id, record)
+        return "%s held never: %s%s" % (
+            lease_id,
+            reason,
+            " (superseded by %s)" % record["by"] if record["by"] else "",
+        )
+    spec = ",".join(
+        ["%s:%s" % c for c in dict.fromkeys(clauses)] + ([HOLD_OPERATOR] if operator else [])
+    )
+    record.update(until=spec, state=watch.HOLD_STATE_HELD)
+    _write_hold(root, lease_id, record)
+    if full_item and spec == "item:%s" % full_item:
+        return "%s held for #%s: %s" % (lease_id, full_item, reason)
+    return "%s held until %s: %s" % (lease_id, spec, reason)
+
+
+def _removed_item_ids(root):
+    """The ids of worklist items removed with `~`, which the fold's live items leave out; None when the store cannot be read."""
+    core, store = _hook_module("wl_core"), _hook_module("wl_store")
+    try:
+        worklist = core.worklist_for(core.project_start({"cwd": str(root)}))
+        records = store._fold_events(store._read_events(worklist))[0]
+    except ROSTER_ERRORS:
+        return None
+    return {str(rec.get("id") or key) for key, rec in records.items() if rec.get("state") == "~"}
+
+
+def _ledger_rows(root):
+    try:
+        text = _ledger_file(root).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    rows = []
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
+def _reverted(root, sha):
+    """True when every path the commit `sha` added or changed is gone at HEAD of `root` (its change was reverted away)."""
+    listed = _quiet(root, "diff-tree", "--no-commit-id", "--name-status", "-r", "--no-renames", sha)
+    if not listed:
+        return False
+    kept = [
+        line.split("\t", 1)[1]
+        for line in listed.splitlines()
+        if "\t" in line and not line.startswith("D")
+    ]
+    return bool(kept) and all(
+        spike.git(root, "cat-file", "-e", "HEAD:%s" % path).returncode != 0 for path in kept
+    )
+
+
+def _needs_decision(root, clauses, holds, removed, ledger, session):
+    """Why a clause's target can no longer land (rail 5 (c)), or ""."""
+    for kind, ref in clauses:
+        if kind == "lease":
+            target = _lease_ref(ref, session) if ref.isdigit() else ref
+            for row in ledger:
+                if row.get("lease") == target and row.get("dropped"):
+                    return "lease %s was dropped (gc --drop)" % target
+                if row.get("lease") == target and row.get("pending"):
+                    return "lease %s is superseded-pending by %s" % (target, row["pending"])
+            if (holds.get(target) or {}).get("never"):
+                return "lease %s is a superseded copy that never lands" % target
+        elif kind == "item" and removed and ref.lstrip("#") in removed:
+            return "item #%s was removed with ~" % ref.lstrip("#")
+        elif kind == "commit":
+            full = _quiet(root, "rev-parse", "--verify", "-q", "%s^{commit}" % ref)
+            if (
+                full
+                and spike.git(root, "merge-base", "--is-ancestor", full.strip(), "HEAD").returncode
+                == 0
+                and _reverted(root, full.strip())
+            ):
+                return "commit %s was reverted (its paths are gone at the tip)" % ref
+    return ""
+
+
+def release_holds(root, me, emit, *, landed=(), now=None):
+    """The rail 5 step of the land tail, under the land lock. `landed` is `[(lease id, [messages])]`: a `Supersedes-Lease: <id>` trailer puts <id> in the `never` state, superseded by that lease. Then each held hold is judged: a target that can no longer land turns it `needs-decision` (printed, kept); every clause holding, or 24 h since it was placed with no `operator` clause, releases it (`hold released: <id> (<why>)`), and the lease joins the next batch. Returns 1 when the worklist or a record cannot be read, else 0."""
+    root = pathlib.Path(root)
+    now = now or datetime.datetime.now(datetime.UTC)
+    watch = _hook_module("wl_worktrees")
+    rc = 0
+    for lease_by, messages in landed:
+        for message in messages:
+            for target in SUPERSEDES_RE.findall(message or ""):
+                record = _read_hold_raw(root, target) or {}
+                record.update(
+                    never=True,
+                    by=lease_by,
+                    reason=record.get("reason")
+                    or "superseded by lease %s (Supersedes-Lease trailer)" % lease_by,
+                    session=record.get("session") or str(me)[:8],
+                    held_at=record.get("held_at") or _stamp(now),
+                )
+                _write_hold(root, target, record)
+                emit("hold never: %s (superseded by lease %s)" % (target, lease_by))
+    holds = watch.read_holds(root / ".git")
+    pending = {
+        k: h
+        for k, h in holds.items()
+        if not h.get("broken")
+        and not h.get("never")
+        and h.get("until")
+        and (h.get("state") or watch.HOLD_STATE_HELD) == watch.HOLD_STATE_HELD
     }
-    target = _hold_file(root, lease_id)
-    with _locked(target.parent):
-        partial = target.with_name(".%s.partial" % target.name)
-        partial.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        partial.replace(target)
-    return "%s held for #%s: %s" % (lease_id, record["item"], reason)
+    if not pending:
+        return rc
+    items = _read_items(root)
+    removed = _removed_item_ids(root)
+    if items is None or removed is None:
+        emit("holds: the worklist could not be read, so no hold is judged")
+        return 1
+    ledger = _ledger_rows(root)
+    resolve = _hook_module("wl_writersnow").hold_resolver(root, items, session=str(me)[:8])
+    grammar = _hook_module("wl_writersnow")
+    for lease_id, hold in sorted(pending.items()):
+        record = _read_hold_raw(root, lease_id)
+        if record is None:
+            emit("holds: the hold of %s could not be read" % lease_id)
+            rc = 1
+            continue
+        clauses, operator, _bad = split_until(hold["until"])
+        session = hold.get("session") or str(me)[:8]
+        why = _needs_decision(root, clauses, holds, removed, ledger, session)
+        if why:
+            record.update(state=watch.HOLD_STATE_DECIDE, state_why=why, state_at=_stamp(now))
+            _write_hold(root, lease_id, record)
+            emit("hold needs-decision: %s (%s)" % (lease_id, why))
+            continue
+        verdict, text = grammar.judge_until(clauses, resolve) if clauses else (True, "")
+        answered = bool(ASKED_ID_RE.match(str(record.get("answer") or "")))
+        if operator:
+            text = ", ".join(
+                t
+                for t in (
+                    text,
+                    "operator %s"
+                    % ("answered %s" % record["answer"] if answered else "not answered"),
+                )
+                if t
+            )
+        landed_all = verdict is True and (answered or not operator)
+        try:
+            placed = datetime.datetime.strptime(
+                hold.get("held_at") or "", "%Y-%m-%dT%H:%M:%SZ"
+            ).replace(tzinfo=datetime.UTC)
+        except ValueError:
+            placed = None
+        aged = (
+            placed is not None
+            and now - placed >= datetime.timedelta(hours=HOLD_MAX_HOURS)
+            and not operator
+        )
+        if landed_all or aged:
+            because = (
+                text
+                if landed_all
+                else "%d h since %s; %s" % (HOLD_MAX_HOURS, hold["held_at"], text)
+            )
+            record.update(state=watch.HOLD_STATE_RELEASED, state_why=because, state_at=_stamp(now))
+            _write_hold(root, lease_id, record)
+            emit("hold released: %s (%s)" % (lease_id, because))
+    return rc
 
 
 def run_unhold(root, lease_id):
@@ -3223,23 +3608,53 @@ def run_unhold(root, lease_id):
 
 
 def _parse_hold(args):
-    """`(id, item, reason)`, or None after an error line."""
-    rest, lease_id, item, reason = list(args), "", None, None
+    """`{id, item, reason, until, never, by, answer}`, or None after an error line."""
+    rest = list(args)
+    got = {
+        "lease_id": "",
+        "item": None,
+        "reason": None,
+        "until": "",
+        "never": False,
+        "by": "",
+        "answer": "",
+    }
+    takes = {
+        "--item": "item",
+        "--reason": "reason",
+        "--until": "until",
+        "--by": "by",
+        "--answer": "answer",
+    }
     while rest:
         arg = rest.pop(0)
-        if arg == "--item" and rest:
-            item = rest.pop(0)
-        elif arg == "--reason" and rest:
-            reason = rest.pop(0)
-        elif not arg.startswith("-") and not lease_id:
-            lease_id = arg
+        if arg in takes and rest:
+            got[takes[arg]] = rest.pop(0)
+        elif arg == "--never":
+            got["never"] = True
+        elif not arg.startswith("-") and not got["lease_id"]:
+            got["lease_id"] = arg
         else:
             log.error("Unknown or incomplete option: %s" % arg)
             return None
-    if not lease_id or item is None or reason is None:
-        log.error("hold needs <id> --item <worklist id> --reason <text>")
+    if not got["lease_id"]:
+        log.error("hold needs <id>")
         return None
-    return lease_id, item, reason
+    if got["answer"]:
+        if any(got[k] for k in ("item", "reason", "until", "never", "by")):
+            log.error("--answer takes no other option")
+            return None
+        return got
+    if got["reason"] is None:
+        log.error("hold needs --reason <text>")
+        return None
+    if got["by"] and not got["never"]:
+        log.error("--by belongs to --never")
+        return None
+    if got["never"] and (got["until"] or got["item"] is not None):
+        log.error("--never takes no target: a superseded copy never lands")
+        return None
+    return got
 
 
 def cmd_hold(args):
@@ -3247,7 +3662,16 @@ def cmd_hold(args):
     if parsed is None:
         return 1
     try:
-        line = run_hold(paths.repo_root(), *parsed)
+        line = run_hold(
+            paths.repo_root(),
+            parsed["lease_id"],
+            parsed["item"],
+            parsed["reason"] or "",
+            until=parsed["until"],
+            never=parsed["never"],
+            by=parsed["by"],
+            answer=parsed["answer"],
+        )
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)
         return 1

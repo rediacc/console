@@ -4071,3 +4071,46 @@ def test_all_places_new_tests_on_their_shards_before_the_check(repo):
     assert any(line.startswith("step shard-coverage rc=1 0s") for line in lines), lines
     assert not any(line.startswith("step check ") for line in lines), lines
     assert calls.ran == [], lines
+
+
+# ---- rail 5: the land tail releases holds under the lock ----
+
+
+def test_all_releases_holds_once_under_the_lock_with_the_landed_messages(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message("Supersedes-Lease: old-1\n"))
+    seen: list = []
+
+    def holds(landed, emit):
+        seen.append((landed, run.land_lock_path(repo).exists()))
+        emit("hold released: x (y)")
+        return 0
+
+    rc, lines = land_all(
+        repo,
+        [sha],
+        Calls(repo),
+        messages={sha: boxed_message("Supersedes-Lease: old-1\n")},
+        box_text=lambda _p, _s: BOX_TEXT,
+        holds=holds,
+    )
+    assert rc == 0, lines
+    assert len(seen) == 1, lines
+    landed, locked = seen[0]
+    assert locked, "the holds are judged under the land lock"
+    assert landed[0][0] == "lease1"
+    assert "Supersedes-Lease: old-1" in landed[0][1][0]
+    assert "step holds rc=0 0s" in lines, lines
+
+
+def test_batch_releases_holds_once_for_the_batch(repo):
+    item, _calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    seen: list = []
+
+    def holds(landed, _emit):
+        seen.append([name for name, _m in landed])
+        return 0
+
+    rc, lines = land_batch([item], holds=holds)
+    assert rc == 0, lines
+    assert seen == [["l1"]], lines
+    assert "step holds rc=0 0s" in lines, lines

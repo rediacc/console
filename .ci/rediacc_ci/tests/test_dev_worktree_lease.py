@@ -5,6 +5,7 @@ Nothing here touches a real checkout: `$REDIACC_CI_ROOT` points the verb at a fi
 
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import os
@@ -4492,3 +4493,195 @@ def test_lease_dirty_names_a_rebase_in_progress_in_the_lease_tree(repo):
     record = lease._record_of(repo.root, "mid")
     rows = lease._lease_dirty(record)
     assert any("rebase" in row for row in rows), rows
+
+
+# --------------------------------------------------------------------------- holds with targets (bookkeeping rails rail 5, operator rulings ASKED:2026-12-04T18:10Z) ---------------------------------------------------------------------------
+
+
+def hold_until(repo, *args, lease_id="parked", session=GC_SESSION):
+    return run_verb(repo.root, "hold", lease_id, *args, session=session)
+
+
+def hold_record(repo, name="parked"):
+    return json.loads(hold_file(repo, name).read_text(encoding="utf-8"))
+
+
+def live_sha(repo, name):
+    """A commit on the live branch."""
+    spike.write(repo.root / name, "%s\n" % name)
+    spike.commit_all(repo.root, "console: %s" % name)
+    return spike.must(repo.root, "rev-parse", "HEAD")
+
+
+def release(repo, now=None, landed=()):
+    lines: list[str] = []
+    with lease._project_env(repo.root):
+        rc = lease.release_holds(repo.root, GC_SESSION[:8], lines.append, landed=landed, now=now)
+    return rc, lines
+
+
+def test_hold_refuses_a_prose_only_hold(unlanded_tree):
+    done = hold_until(unlanded_tree, "--reason", "waits on something")
+    assert done.returncode == 1, done.stdout
+    assert "names no target" in done.stderr, done.stderr
+    assert not hold_file(unlanded_tree, "parked").exists()
+
+
+@pytest.mark.parametrize(
+    ("spec", "message"),
+    [
+        ("commit:abc1234", "commit:abc1234"),
+        ("lease:parked", "leads back to its own lease"),
+        ("tide:high", "tide:high"),
+    ],
+)
+def test_hold_refuses_a_bad_target(unlanded_tree, spec, message):
+    done = hold_until(unlanded_tree, "--until", spec, "--reason", "r")
+    assert done.returncode == 1, done.stdout
+    assert message in done.stderr, done.stderr
+    assert not hold_file(unlanded_tree, "parked").exists()
+
+
+def test_hold_refuses_a_clause_chain_back_to_its_own_lease(unlanded_tree):
+    repo = unlanded_tree
+    made = run_lease(repo.root, "--name", "other", "--owner", GC_SESSION[:8])
+    assert made.returncode == 0, made.stderr
+    first = hold_until(repo, "--until", "lease:parked", "--reason", "r", lease_id="other")
+    assert first.returncode == 0, first.stderr
+    done = hold_until(repo, "--until", "lease:other", "--reason", "r")
+    assert done.returncode == 1, done.stdout
+    assert "leads back to its own lease" in done.stderr, done.stderr
+
+
+def test_hold_until_a_landed_commit_is_released_in_the_land_tail(unlanded_tree):
+    repo = unlanded_tree
+    sha = live_sha(repo, "target.txt")
+    done = hold_until(repo, "--until", "commit:%s" % sha[:12], "--reason", "waits on it")
+    assert done.returncode == 0, done.stderr
+    assert hold_record(repo)["until"] == "commit:%s" % sha[:12]
+    held = row_of(run_gc(repo.root).stdout, "parked")
+    assert "held" in held, held
+    rc, lines = release(repo)
+    assert rc == 0, lines
+    assert any(line.startswith("hold released: parked (") for line in lines), lines
+    assert hold_record(repo)["state"] == "released"
+    assert "held" not in row_of(run_gc(repo.root).stdout, "parked")
+
+
+def test_hold_until_an_unlanded_commit_stays_and_lifts_after_24_hours(unlanded_tree):
+    repo = unlanded_tree
+    absent = "ab" * 20
+    assert hold_until(repo, "--until", "commit:%s" % absent, "--reason", "r").returncode == 0
+    rc, lines = release(repo)
+    assert rc == 0, lines
+    assert not any(line.startswith("hold released") for line in lines), lines
+    assert hold_record(repo).get("state", "held") == "held"
+    later = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=25)
+    rc, lines = release(repo, now=later)
+    assert any(line.startswith("hold released: parked (") and "24 h" in line for line in lines)
+    assert hold_record(repo)["state"] == "released"
+
+
+def test_hold_until_operator_lifts_only_with_a_recorded_answer(unlanded_tree):
+    repo = unlanded_tree
+    assert hold_until(repo, "--until", "operator", "--reason", "r").returncode == 0
+    later = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=48)
+    _rc, lines = release(repo, now=later)
+    assert not any(line.startswith("hold released") for line in lines), lines
+    bad = hold_until(repo, "--answer", "yes please")
+    assert bad.returncode == 1, bad.stdout
+    good = hold_until(repo, "--answer", "ASKED:2026-12-04T18:10Z")
+    assert good.returncode == 0, good.stderr
+    _rc, lines = release(repo)
+    assert any(line.startswith("hold released: parked (") for line in lines), lines
+
+
+def test_a_dropped_target_lease_turns_the_hold_needs_decision_and_age_does_not_release(
+    unlanded_tree,
+):
+    repo = unlanded_tree
+    assert hold_until(repo, "--until", "lease:d778be9d-9", "--reason", "r").returncode == 0
+    ledger = repo.root / ".git" / lease.RECORD_DIR / "superseded.jsonl"
+    ledger.write_text(
+        json.dumps({"sha": "ab" * 20, "landed": "", "dropped": True, "lease": "d778be9d-9"}) + "\n",
+        encoding="utf-8",
+    )
+    later = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=48)
+    rc, lines = release(repo, now=later)
+    assert rc == 0, lines
+    assert any(
+        line.startswith("hold needs-decision: parked (") and "dropped" in line for line in lines
+    ), lines
+    assert hold_record(repo)["state"] == "needs-decision"
+    row = row_of(run_gc(repo.root).stdout, "parked")
+    assert "needs-decision" in row, row
+
+
+def test_a_reverted_target_commit_turns_the_hold_needs_decision(unlanded_tree):
+    repo = unlanded_tree
+    sha = live_sha(repo, "gone.txt")
+    spike.must(repo.root, "rm", "-q", "gone.txt")
+    spike.must(repo.root, "commit", "-q", "--no-verify", "-m", "console: revert")
+    assert hold_until(repo, "--until", "commit:%s" % sha, "--reason", "r").returncode == 0
+    _rc, lines = release(repo)
+    assert any(
+        line.startswith("hold needs-decision: parked (") and "reverted" in line for line in lines
+    ), lines
+
+
+def test_a_removed_item_target_is_needs_decision_not_released():
+    watch = lease._hook_module("wl_worktrees")
+    hold = {"item": "ab01", "reason": "r", "session": "feedface", "until": "item:ab01"}
+    found, why = watch.hold_check(hold, [], {"owner": "feedface"})
+    assert found is None
+    assert why.startswith("needs-decision: item #ab01 is gone"), why
+    world = types.SimpleNamespace(holds={"t": hold}, items=[], records={"t": {"owner": "feedface"}})
+    assert lease._hold_row(world, "t")["open"] is True, (
+        "a needs-decision hold keeps the lease out of a batch"
+    )
+    assert "needs-decision" in lease._hold_problem(world, "t")
+    closed = [{"id": "ab01", "state": "x", "owner": "feedface"}]
+    assert watch.hold_check(hold, closed, {"owner": "feedface"}) == (None, ""), "control"
+
+
+def test_never_is_skipped_by_batch_all_and_collected_once_a_superseder_is_named(unlanded_tree):
+    repo = unlanded_tree
+    done = hold_until(repo, "--never", "--reason", "a superseded copy")
+    assert done.returncode == 0, done.stderr
+    later = datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=48)
+    _rc, lines = release(repo, now=later)
+    assert not any("released" in line for line in lines), lines
+    row = row_of(run_gc(repo.root).stdout, "parked")
+    assert row.split()[0] == "KEEP", row
+    rows = lease.lease_rows(repo.root)
+    ids, skipped = lease.worktree_land_run.select_batch(rows, GC_SESSION[:8], lambda _r: "")
+    assert "parked" not in ids
+    assert any(name == "parked" for name, _why in skipped), skipped
+    named = hold_until(repo, "--never", "--by", "d778be9d-12", "--reason", "superseded")
+    assert named.returncode == 0, named.stderr
+    row = row_of(run_gc(repo.root).stdout, "parked")
+    assert row.split()[0] == "DELETE", row
+
+
+def test_a_supersedes_lease_trailer_puts_the_named_lease_in_never(unlanded_tree):
+    repo = unlanded_tree
+    message = "fix: x\n\nSupersedes-Lease: parked\n"
+    rc, lines = release(repo, landed=[("d778be9d-12", [message])])
+    assert rc == 0, lines
+    record = hold_record(repo)
+    assert record["never"] is True
+    assert record["by"] == "d778be9d-12"
+    assert any("never" in line and "parked" in line for line in lines), lines
+
+
+def test_gc_removes_a_hold_file_whose_lease_and_item_are_gone(gc_repo):
+    repo = gc_repo
+    ghost = hold_file(repo, "ghost")
+    ghost.parent.mkdir(parents=True, exist_ok=True)
+    ghost.write_text(
+        json.dumps({"item": "deadbeef", "reason": "r", "session": GC_SESSION[:8]}),
+        encoding="utf-8",
+    )
+    done = run_gc(repo.root, "--write")
+    assert not ghost.exists(), done.stdout + done.stderr
+    assert "ghost" in done.stdout, done.stdout

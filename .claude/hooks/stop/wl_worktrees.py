@@ -49,9 +49,13 @@ LANDED_AS_LINE = "Lease-Landed-As: %s "
 GITLINK_MOVED = "SC.."
 # Waivers `gc --superseded-by` records, one JSON row per lease commit, beside the lease records (the `.jsonl` name keeps the `*.json` record glob off it).
 SUPERSEDED_LEDGER = "superseded.jsonl"
-# A hold, `<id>.hold` beside the records (the suffix keeps the `*.json` record glob off it): the lead parks a finished lease on purpose until a worklist item's work exists. `{"item", "reason", "held_at"}`.
+# A hold, `<id>.hold` beside the records (the suffix keeps the `*.json` record glob off it): the lead parks a finished lease on purpose until its target lands (operator rulings ASKED:2026-12-04T18:10Z, rail 5). `{"item", "reason", "session", "held_at", "until", "never", "by", "answer", "state", "state_why"}`: `until` is the AND-combined target spec (`lease:<id>`, `box:<plan>#<sig8>`, `item:<id>`, `commit:<sha>`, `operator`), `never` a superseded copy that never lands (`by` names what superseded it), and `state` what the land tail last recorded: `held`, `released` or `needs-decision`.
 HOLD_SUFFIX = ".hold"
 HOLD_OPEN_STATES = (" ", "?", ">")
+HOLD_STATE_HELD = "held"
+HOLD_STATE_RELEASED = "released"
+HOLD_STATE_DECIDE = "needs-decision"
+HOLD_FIELDS = ("until", "by", "answer", "state", "state_why", "held_at")
 ORPHAN_TREE = "a tree with no record"
 ORPHAN_RECORD = "a record with no tree"
 ORPHAN_PIN = "a pin with neither a record nor a tree"
@@ -253,7 +257,7 @@ def mark_finished(root, agent_id, transcript, interim, now=None):
 
 
 def read_holds(common):
-    """{lease id: {"item", "reason", "session"}} from `<id>.hold`. A hold that cannot be read, or has no item or no reason, stays as `{"broken": True}`, which parks nothing, so a damaged hold blocks again rather than hiding a lease. `session` is the writer's id prefix, "" when the record names none (`hold_check` then refuses it)."""
+    """{lease id: {"item", "reason", "session", "never", ...HOLD_FIELDS}} from `<id>.hold`. A hold that cannot be read, has no reason, or names no target (no item, no `until`, not `never`) stays as `{"broken": True}`, which parks nothing, so a damaged hold blocks again rather than hiding a lease. `session` is the writer's id prefix, "" when the record names none (`hold_check` then refuses it)."""
     out: dict[str, dict] = {}
     for path in sorted((common / RECORD_DIR).glob("*" + HOLD_SUFFIX)):
         lease_id = path.name[: -len(HOLD_SUFFIX)]
@@ -261,15 +265,34 @@ def read_holds(common):
             hold = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             hold = None
-        if isinstance(hold, dict) and hold.get("item") and hold.get("reason"):
+        targeted = isinstance(hold, dict) and (
+            hold.get("item") or hold.get("until") or hold.get("never")
+        )
+        if targeted and hold.get("reason"):
             out[lease_id] = {
-                "item": str(hold["item"]),
+                "item": str(hold.get("item") or ""),
                 "reason": str(hold["reason"]),
                 "session": str(hold.get("session") or ""),
+                "never": bool(hold.get("never")),
+                **{key: str(hold.get(key) or "") for key in HOLD_FIELDS},
             }
         else:
             out[lease_id] = {"broken": True}
     return out
+
+
+def hold_target(hold):
+    """The words a report names a hold by: `#<item>`, `until <spec>` or `never`, joined."""
+    if hold.get("never"):
+        return "never (%s)" % (
+            "superseded by %s" % hold["by"] if hold.get("by") else "no superseder named"
+        )
+    parts = []
+    if hold.get("item"):
+        parts.append("#%s" % hold["item"])
+    if hold.get("until") and hold.get("until") != "item:%s" % hold.get("item"):
+        parts.append("until %s" % hold["until"])
+    return " ".join(parts) or "?"
 
 
 TAG_MIN_CHARS = 4
@@ -320,16 +343,45 @@ def owner_problem(hold_session, item, lease_owner):
 
 
 def hold_check(hold, items, record):
-    """`(item record, "")` when the hold parks its lease. `(None, "")` for a hold whose item is closed or gone (a hold cannot outlive its reason). `(None, why)` for a hold not honoured: unreadable, an id that is no open item's FULL id, or one that `owner_problem` refuses."""
+    """`(parking record, "")` when the hold parks its lease: the item's record for an item hold, else `{"id": <item or "">, "state": ...}`. `(None, "")` for a hold whose target landed (its item closed, or the land tail recorded it released). `(None, why)` for a hold not honoured: unreadable, an id that is no open item's FULL id, or one that `owner_problem` refuses.
+
+    Rail 5 (operator rulings ASKED:2026-12-04T18:10Z): a `never` hold parks for good; a hold the land tail recorded `needs-decision` parks and says so; an item target that is gone from the live items (removed with `~`) answers `(None, "needs-decision: ...")`, which the Stop hook reports and `worktree_lease` keeps out of every batch; a hold whose `until` names more than its item is released only by the land tail (`worktree_lease.release_holds`)."""
     if hold.get("broken"):
         return None, "its hold record could not be read"
-    ref = hold["item"]
+    owner = str(record.get("owner") or "")[:8]
+    if hold.get("never"):
+        return {"id": hold.get("item") or "", "state": "never"}, ""
+    state = hold.get("state") or HOLD_STATE_HELD
+    if state == HOLD_STATE_RELEASED:
+        return None, ""
+    if state == HOLD_STATE_DECIDE:
+        return {"id": hold.get("item") or "", "state": HOLD_STATE_DECIDE}, ""
+    ref = hold.get("item") or ""
+    if not ref or hold.get("until", "item:%s" % ref) not in ("", "item:%s" % ref):
+        if not _tags_agree(owner, hold.get("session") or ""):
+            return (
+                None,
+                "its hold is not honoured: hold written by session %s, not the lease owner %s"
+                % (
+                    hold.get("session") or "(none recorded)",
+                    owner or "(none recorded)",
+                ),
+            )
+        return {"id": ref, "state": HOLD_STATE_HELD}, ""
     found = next((rec for rec in items if str(rec.get("id", "")) == ref), None)
     if found is None:
         near = [rec for rec in items if str(rec.get("id", "")).startswith(ref)]
         if any(rec.get("state") in HOLD_OPEN_STATES for rec in near):
             return None, "its hold names #%s, which is not a full item id" % ref
-        return None, ""
+        # Gone from the live items: removed with `~` (or never one), which is no landing of its target. It parks nothing here, so the Stop hook blocks and says why, and `worktree_lease` keeps the lease out of every batch (rail 5 (c)).
+        return (
+            None,
+            "%s: item #%s is gone from the worklist (removed with ~), which lands nothing"
+            % (
+                HOLD_STATE_DECIDE,
+                ref,
+            ),
+        )
     if found.get("state") not in HOLD_OPEN_STATES:
         return None, ""
     why = owner_problem(hold["session"], found, str(record.get("owner") or "")[:8])
@@ -833,8 +885,16 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
         if hold:
             found, why = hold_check(hold, items, record)
             if found:
+                state = found.get("state") if isinstance(found, dict) else ""
+                # A needs-decision or never hold is reported to the operator by its state, not hidden as an ordinary park.
+                note = (
+                    " [%s: %s]"
+                    % (state, found.get("why") or hold.get("state_why") or hold_target(hold))
+                    if state in (HOLD_STATE_DECIDE, "never")
+                    else ""
+                )
                 out["parked"].append(
-                    {"id": lease_id, "item": hold["item"], "reason": hold["reason"]}
+                    {"id": lease_id, "item": hold["item"], "reason": hold["reason"] + note}
                 )
                 continue
             if why:

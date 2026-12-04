@@ -1654,6 +1654,13 @@ def _close_items(steps, landed_shas, run, name):
     return run.step(name, rc)
 
 
+def _release_holds(holds, landed, run):
+    """Rail 5: the `holds` step of the land tail, under the land lock: `holds(landed, emit) -> rc` (`worktree_lease.release_holds`), `landed` being `[(lease id, [messages])]`. 0 when no `holds` is given."""
+    if holds is None:
+        return 0
+    return run.step("holds", holds(landed, run.emit))
+
+
 def _refused_marks(notes):
     return [n for n in notes if "review-mark" in n]
 
@@ -1686,6 +1693,7 @@ def land_all(
     generators=None,
     records_dir=None,
     bench_unapplied=(),
+    holds=None,
 ) -> int:
     """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, ticks, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
 
@@ -1728,6 +1736,7 @@ def land_all(
             generators=generators,
             records_dir=records_dir,
             bench_unapplied=bench_unapplied,
+            holds=holds,
         )
     finally:
         lock.release()
@@ -1818,6 +1827,7 @@ def _land_all_locked(plan, me, steps, run, **kw):
     if run.step("gc", rc):
         return 1
     closed = _close_items(steps, [landed for _lease_sha, landed in ctx.landed], run, "close-items")
+    closed = _release_holds(kw.get("holds"), [(plan.lease_id, messages)], run) or closed
     run.notes.extend(ctx.notes)
     owed = run_followups(
         plan.live,
@@ -1892,6 +1902,7 @@ def land_batch(
     generators=None,
     records_dir=None,
     bench_unapplied=(),
+    holds=None,
 ) -> int:
     """`./run.sh worktree land --batch <id>... --all --me <me>` and `--batch-all`: the preflight, the cached base, every lease's picks in order, one generate, one cycle (each lease's accept commands and ONE run of the touched gates), then per green lease its ticks, review-commit and gc around one after-picks, the red delta and the green marker. Returns 0 only when every lease landed green and every step passed. `gates` (a `GateCommands`) defaults to `GATES`.
 
@@ -1967,6 +1978,7 @@ def land_batch(
             lock=lock,
             gates_run=gates_run,
             dirty_deferred=dirty,
+            holds=holds,
             gen_cmd=gen_cmd,
             gates=gates,
             shard_check=shard_check,
@@ -2932,6 +2944,7 @@ def _batch_tail(landed, outcome, me, run, kw):
         if ok:
             _close_items(steps, [sha for _l, sha in entry.ctx.landed], run, "close-items %s" % name)
         (ticked if ok else names).append(name)
+    _release_holds(kw.get("holds"), [(e.item.plan.lease_id, e.messages) for e in ready], run)
     landed_shas = [sha for e in ready for _lease_sha, sha in e.ctx.landed]
     if run_followups(live, me, landed_shas, run.accepts, _refused_marks(run.notes), emit):
         run.rc = 1
