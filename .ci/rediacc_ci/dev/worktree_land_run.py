@@ -2976,7 +2976,9 @@ def _batch_tail(landed, outcome, me, run, kw):
                 emit(line)
             ok = not run.step("gc %s" % name, rc)
         if ok:
-            _close_items(steps, [sha for _l, sha in entry.ctx.landed], run, "close-items %s" % name)
+            ok = not _close_items(
+                steps, [sha for _l, sha in entry.ctx.landed], run, "close-items %s" % name
+            )
         (ticked if ok else names).append(name)
     _release_holds(kw.get("holds"), [(e.item.plan.lease_id, e.messages) for e in ready], run)
     landed_shas = [sha for e in ready for _lease_sha, sha in e.ctx.landed]

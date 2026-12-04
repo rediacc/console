@@ -4194,7 +4194,7 @@ def test_batch_releases_holds_once_for_the_batch(repo):
     assert "step holds rc=0 0s" in lines, lines
 
 
-# ---- review finding 3515d3e2.1: the single land's shard placement ----
+# ---- review findings fd03c56e.1, fd03c56e.2: a refused close-items tick ----
 
 
 def test_all_commits_the_placed_shard_manifest_before_its_check(repo, tmp_path, monkeypatch):
@@ -4226,3 +4226,38 @@ def test_all_commits_the_placed_shard_manifest_before_its_check(repo, tmp_path, 
         "chore(land): place new tests on their shards after lease batch lease1"
     )
     assert "PR-TASK: 1" in sh(repo, "log", "-1", "--format=%B", "--", manifest)
+
+
+def _refusing_close(calls):
+    steps = calls.steps(lambda _p, _s: BOX_TEXT)
+    return steps._replace(close_items=lambda _shas: (1, ["refused #a1"]))
+
+
+def test_all_a_refused_close_items_makes_the_land_exit_1(repo):
+    """Review fd03c56e.2: a refused close-items tick fails the single land."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    lines: list[str] = []
+    plan = run.LandPlan(repo, "lease1", [], [sha], {sha: boxed_message()})
+    rc = run.land_all(
+        plan,
+        "d778",
+        _refusing_close(Calls(repo)),
+        emit=lines.append,
+        shard_check=NOOP_GATE,
+        after=lambda _live, _me, **_kw: 0,
+    )
+    assert rc == 1, lines
+    assert "step close-items rc=1 0s" in lines, lines
+    assert "refused #a1" in lines
+
+
+def test_batch_a_refused_close_items_counts_the_lease_failed_not_ticked(repo):
+    """Review fd03c56e.1: a lease whose close-items tick is refused is named among the failed, not counted ticked."""
+    item, calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    item = item._replace(steps=_refusing_close(calls))
+    rc, lines = land_batch([item])
+    assert rc == 1, lines
+    assert "step close-items l1 rc=1 0s" in lines, lines
+    summary = next(ln for ln in lines if ln.startswith("batch: 1 lease(s) landed"))
+    assert ", 0 ticked," in summary, summary
+    assert "1 failed after the check (l1)" in summary, summary
