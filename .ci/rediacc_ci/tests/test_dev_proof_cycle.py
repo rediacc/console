@@ -13,6 +13,7 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.dev import proof_cycle, worktree, worktree_proof
 from rediacc_ci.dev import worktree_spike as spike
+from rediacc_ci.drills import vm_check
 
 DEV = "0101-1"
 ME = "d778be9d"
@@ -61,6 +62,7 @@ class Fake:
     def __init__(self, tree, *, boxes=(), rcs=None, stale=0, phases=None, admits=None, why=None):
         self.tree = tree
         self.boxes = list(boxes)
+        self.receipt_ok = True
         self.rcs = rcs or {}
         # `phases`: the VM phases a box's ladder charges, by signature. `admits`: the ladder's answers in call order (the last one repeats; none means every call admits). `why`: a red box's refusal line, by signature.
         self.phases = phases or {}
@@ -103,6 +105,15 @@ class Fake:
     def vm(self, _tree, sha):
         self.log("vm", sha)
         return self.rcs.get("vm", 0)
+
+    def receipt(self, _tree, _tree_id):
+        self.log("receipt")
+        return self.receipt_ok, "backup-check receipt [no-receipt]: none"
+
+    def drill(self, _tree, name):
+        self.log("drill", name)
+        rc = self.rcs.get("drill-" + name, 0)
+        return (rc, "refused: %s failed" % name) if rc else rc
 
     def deploy(self, _tree, kind):
         self.log("deploy", kind)
@@ -147,6 +158,8 @@ class Fake:
             fresh=self.fresh,
             collect=self.collect,
             vm=self.vm,
+            receipt=self.receipt,
+            drill=self.drill,
             deploy=self.deploy,
             record=self.record,
             seat=self.seat,
@@ -857,3 +870,60 @@ def test_the_verb_refuses_at_green_without_a_marker_with_rc_1(repo, fake, monkey
     rc = proof_cycle.cmd_cycle(["--me", ME, "--at", "green"], runners=fake.runners())
     assert rc == 1
     assert capsys.readouterr().out == ""
+
+
+# --------------------------------------------------------------------------- the receipt-first drills
+
+
+def test_a_missing_backup_receipt_runs_both_drills_before_vm(repo, fake):
+    fake.receipt_ok = False
+    rc, out = cycle(repo, fake)
+    assert rc == 0
+    kinds = fake.kinds()
+    assert [c for c in fake.calls if c[0] == "drill"] == [
+        ("drill", "backup"),
+        ("drill", "backup-onprem"),
+    ]
+    assert kinds.index("drill") < kinds.index("vm")
+    assert ["drills", "rc=0"] in steps(out)
+
+
+def test_a_present_backup_receipt_runs_no_drill(repo, fake):
+    rc, out = cycle(repo, fake)
+    assert rc == 0
+    assert "drill" not in fake.kinds()
+    assert ["drills", "rc=0"] not in steps(out)
+
+
+def test_a_red_drill_stops_before_vm_and_names_the_drill(repo, fake):
+    fake.receipt_ok = False
+    fake.rcs["drill-backup-onprem"] = 3
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    assert steps(out)[-1] == ["drills", "rc=3"]
+    assert "drill backup-onprem: refused: backup-onprem failed" in out[-1]
+    assert "vm" not in fake.kinds()
+
+
+def test_a_red_first_drill_skips_the_second(repo, fake):
+    fake.receipt_ok = False
+    fake.rcs["drill-backup"] = 1
+    cycle(repo, fake)
+    assert ("drill", "backup-onprem") not in fake.calls
+
+
+def test_the_vm_step_still_reports_an_unmet_receipt_precondition(repo, fake):
+    fake.receipt_ok = False
+    fake.rcs["vm"] = 77
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    assert steps(out)[-1] == ["vm", "rc=77"]
+
+
+def test_the_real_receipt_reader_is_vm_checks(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        vm_check, "backup_receipt_admits", lambda _root, tree: seen.append(tree) or (True, "ok")
+    )
+    assert proof_cycle.backup_receipt("/x", "T1") == (True, "ok")
+    assert seen == ["T1"]

@@ -39,6 +39,7 @@ from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import log, paths
 from rediacc_ci.dev import land_phase, worktree_proof
+from rediacc_ci.drills import vm_check
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
@@ -262,6 +263,34 @@ def run_seat(tree, sha):
     return done.returncode
 
 
+# The drills that produce the backup-check receipt vm:check's receipt-first rule asks for (`vm_check._require_receipts`), in the order its refusal names them.
+BACKUP_DRILLS = ("backup", "backup-onprem")
+
+
+def backup_receipt(tree, tree_id):
+    """`(ok, text)`: whether the backup-check receipt admits `tree_id`, read by vm_check's own reader (`backup_receipt_admits`, the one `_require_receipts` calls)."""
+    return vm_check.backup_receipt_admits(pathlib.Path(tree), tree_id)
+
+
+def run_drill(tree, name):
+    """`(rc, first refusal line)` of `./run.sh drill <name>` run from the proof tree; the log lands under the proof tree's proof-cycle log folder."""
+    log_path = pathlib.Path(tree) / LOG_REL / ("drill-%s.log" % name)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    argv = ["./run.sh", "drill", name]
+    with open(log_path, "w", encoding="utf-8") as sink:
+        sink.write("$ %s\n" % shlex.join(argv))
+        sink.flush()
+        try:
+            done = subprocess.run(
+                argv, cwd=tree, env=_env(tree), stdout=sink, stderr=subprocess.STDOUT, check=False
+            )
+        except OSError as exc:
+            return 1, str(exc)
+    if done.returncode == 0:
+        return 0, ""
+    return done.returncode, first_refusal(log_path.read_text(encoding="utf-8", errors="replace"))
+
+
 def run_vm(tree, sha):
     return _module(tree, "rediacc_ci.drills.vm_check", "--commit", sha, "--changed")
 
@@ -394,6 +423,9 @@ class Runners:
     fresh: Callable[[Any], Any] = worktree_proof.assert_fresh
     collect: Callable[[Any, Sequence[str]], list[LiveBox]] = collect_boxes
     vm: Callable[[Any, str], int] = run_vm
+    receipt: Callable[[Any, str], tuple[bool, str]] = backup_receipt
+    # `drill` answers `(rc, first refusal line)`.
+    drill: Callable[[Any, str], Any] = run_drill
     deploy: Callable[[Any, str], int] = run_deploy
     # `record` answers `(rc, first refusal line)`; a bare rc is read as a red box with no reason.
     record: Callable[[Any, Any, LiveBox, str], Any] = run_record
@@ -592,6 +624,20 @@ def _vm_step(ctx, asked, missing):
     return Outcome(rc, detail)
 
 
+def _drills_step(ctx):
+    """The `drills` Outcome, or None when vm:check's receipt-first precondition already holds for the snapshot tree. A missing backup receipt runs its producing drills in order; the first red drill stops there."""
+    ok, _text = ctx.runners.receipt(ctx.tree, head_tree_of(ctx.tree))
+    if ok:
+        return None
+    for name in BACKUP_DRILLS:
+        got = ctx.runners.drill(ctx.tree, name)
+        rc, why = got if isinstance(got, tuple) else (got, "")
+        if rc != 0:
+            detail = "drill %s" % name + (": %s" % why if why else "")
+            return Outcome(rc, detail)
+    return Outcome(0, "drill %s" % " && drill ".join(BACKUP_DRILLS))
+
+
 def run_cycle(root, *, me, at=None, targets=None, task=None, runners=None, emit=None, live=None):
     """Run one cycle and return its exit code; `emit` takes each stdout line. `live` runs the live targets (default `run_live_parallel`). Raises CycleRefusedError or ProofRefusedError before any step."""
     runners = runners or Runners()
@@ -624,6 +670,9 @@ def run_cycle(root, *, me, at=None, targets=None, task=None, runners=None, emit=
     step("preflight", outcome)
     consumed = VM in targets or bool(missing)
     if consumed:
+        drills = _drills_step(ctx)
+        if drills is not None and not step("drills", drills):
+            return 1
         if not step(VM, _vm_step(ctx, VM in targets, missing)):
             return 1
         missing = _judge(ctx, missing)
