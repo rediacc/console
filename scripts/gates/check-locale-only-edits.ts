@@ -528,16 +528,63 @@ function isSpacedWordChar(c: string | undefined): boolean {
   );
 }
 
-/** At most this many characters on either side of the one edited span. */
-const NUMERIC_SPAN_MAX_CHARS = 24;
-/** At most this many digit-free words (whitespace tokens holding a letter) on either side of it. */
+/** At most this many UTF-16 code units (`.length`, so an astral character such as an emoji counts as two) on either side of the one edited span. */
+const NUMERIC_SPAN_MAX_UNITS = 24;
+/** At most this many words on either side of it: digit-free spaced tokens holding a letter, plus one per NUMERIC_UNSPACED_CHARS_PER_WORD Han or kana characters. */
 const NUMERIC_SPAN_MAX_WORDS = 3;
+/** Han and kana write no spaces, so their words are counted by length: two characters to a word, rounded up over the whole side. */
+const NUMERIC_UNSPACED_CHARS_PER_WORD = 2;
+const UNSPACED_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
+
+/** The letter runs glued to a token's digits in spaced scripts: "14-day" -> 1, "14-free-unlimited-day" -> 3, "15%" -> 0. */
+function gluedWords(token: string): number {
+  return (token.replace(UNSPACED_CHAR, '').match(/[\p{L}\p{M}]+/gu) ?? []).length;
+}
+
+/** English's glued-word count per digit token ("14" -> 1 for "14-day"), the most any locale token carrying the same digits may glue. */
+function englishGlue(en: string): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const t of en.split(/\s+/)) {
+    const d = digitSequence(t);
+    if (d !== '') out.set(d, Math.max(out.get(d) ?? 0, gluedWords(t)));
+  }
+  return out;
+}
+
+/** The whole whitespace tokens of `t` that overlap [from, to): a span cut at a hyphen still judges the full "14-free-day". */
+function overlappingTokens(t: string, from: number, to: number): string[] {
+  let a = from;
+  while (a > 0 && !/\s/.test(t[a - 1])) a--;
+  let b = to;
+  while (b < t.length && !/\s/.test(t[b])) b++;
+  return t
+    .slice(a, b)
+    .split(/\s+/)
+    .filter((w) => w !== '');
+}
+
+/** The word count of one side of the span, or null when a digit token there glues more words than English glues to the same number. */
+function spanWords(side: string, tokens: string[], glue: Map<string, number>): number | null {
+  for (const t of tokens) {
+    const d = digitSequence(t);
+    if (d !== '' && gluedWords(t) > (glue.get(d) ?? 0)) return null;
+  }
+  const unspaced = (side.match(UNSPACED_CHAR) ?? []).length;
+  const spaced = side
+    .replace(UNSPACED_CHAR, ' ')
+    .split(/\s+/)
+    .filter((w) => /\p{L}/u.test(w) && !/[0-9]/.test(w)).length;
+  return spaced + Math.ceil(unspaced / NUMERIC_UNSPACED_CHARS_PER_WORD);
+}
 
 /**
  * The one edited span of `was` -> `now`: strip the longest common prefix and suffix, then
  * widen a cut that splits a word out to the whole word in spaced scripts, so "Säästa 1|7%" edits "17%", not "7%".
  */
-function editedSpan(was: string, now: string): { was: string; now: string } {
+function editedSpan(
+  was: string,
+  now: string
+): { was: string; now: string; p: number; wasEnd: number; nowEnd: number } {
   const min = Math.min(was.length, now.length);
   let p = 0;
   while (p < min && was.charCodeAt(p) === now.charCodeAt(p)) p++;
@@ -560,6 +607,9 @@ function editedSpan(was: string, now: string): { was: string; now: string } {
   return {
     was: was.slice(p, was.length - s),
     now: now.slice(p, now.length - s),
+    p,
+    wasEnd: was.length - s,
+    nowEnd: now.length - s,
   };
 }
 
@@ -579,15 +629,22 @@ function editedSpan(was: string, now: string): { was: string; now: string } {
  *   2. the OLD value's differ from English's, so this only ever moves numbers TOWARD English,
  *   3. the whole edit is ONE contiguous span (common prefix and suffix stripped, cuts widened
  *      to whole words in spaced scripts), and that span changes the digits,
- *   4. each side of the span is small: at most NUMERIC_SPAN_MAX_CHARS characters and at most
- *      NUMERIC_SPAN_MAX_WORDS digit-free words. That admits the words that carry the number
- *      ("14-päevase", "в течение 14-дневного", "在 14 天...内", the dropped "- 2 kuud tasuta"
- *      clause whose "2" is itself a number English does not state) and nothing beside them.
+ *   4. each side of the span is small: at most NUMERIC_SPAN_MAX_UNITS UTF-16 code units and at
+ *      most NUMERIC_SPAN_MAX_WORDS words, where a word is a digit-free spaced token holding a
+ *      letter, and Han or kana (which write no spaces) count one word per
+ *      NUMERIC_UNSPACED_CHARS_PER_WORD characters over the side. That admits the words that
+ *      carry the number ("14-päevase", "в течение 14-дневного", "在 14 天试用期内", the dropped
+ *      "- 2 kuud tasuta" clause whose "2" is itself a number English does not state),
+ *   5. no whole token the span touches glues more letter runs to its digits than English glues
+ *      to the same number: English "14-day" admits "14-päevase" (one) and refuses
+ *      "14-free-unlimited-day" (three), whose glued words would otherwise escape the word count
+ *      of (4) because a token holding a digit is not counted as a word.
  *
  * So "1" -> "10" against English "1" fails (1), a prose rewrite with English's digits already
  * in place fails (2), a move away from English fails (1), and a number fix that also rewrites
- * a far sentence or smuggles a clause in beside it fails (3) or (4). WHAT IT DOES WIDEN, stated:
- * up to three words next to a corrected number may change with it; every use is printed.
+ * a far sentence or smuggles a clause in beside it fails (3), (4) or (5). WHAT IT DOES WIDEN,
+ * stated: up to three words (six Han or kana characters) next to a corrected number may change
+ * with it, plus as many words glued to the number as English glues to it; every use is printed.
  */
 export function isNumericParityRepair(was: string, now: string, en: string): boolean {
   if (was === now) return false;
@@ -595,12 +652,16 @@ export function isNumericParityRepair(was: string, now: string, en: string): boo
   if (want === '' || digitSequence(now) !== want || digitSequence(was) === want) return false;
   const span = editedSpan(was, now);
   if (digitSequence(span.was) === digitSequence(span.now)) return false;
-  const digitFreeWords = (t: string) =>
-    t.split(/\s+/).filter((w) => /\p{L}/u.test(w) && !/[0-9]/.test(w)).length;
-  return [span.was, span.now].every(
-    (side) =>
-      side.length <= NUMERIC_SPAN_MAX_CHARS && digitFreeWords(side) <= NUMERIC_SPAN_MAX_WORDS
-  );
+  const glue = englishGlue(en);
+  const sides: [string, string[]][] = [
+    [span.was, overlappingTokens(was, span.p, span.wasEnd)],
+    [span.now, overlappingTokens(now, span.p, span.nowEnd)],
+  ];
+  return sides.every(([side, tokens]) => {
+    if (side.length > NUMERIC_SPAN_MAX_UNITS) return false;
+    const words = spanWords(side, tokens, glue);
+    return words !== null && words <= NUMERIC_SPAN_MAX_WORDS;
+  });
 }
 
 /** Controls for the numeric-parity exemption, run with `--selftest` through the same function. */
@@ -680,6 +741,27 @@ const NUMERIC_PARITY_CONTROLS: {
     name: 'CONTROL: the number fixed AND words smuggled in beside it is NOT exempt',
     was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu.',
     now: 'Tühista 14-päevase tasuta ja piiramatu Enterprise prooviperioodi ajal - sinult ei võeta kunagi tasu.',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: words glued into the number ("14-free-unlimited-day" against English "14-day") are NOT exempt',
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-free-unlimited-day trial',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: one word glued in before a kept word ("day" -> "14-free-day") is NOT exempt',
+    was: 'Cancel during day trial',
+    now: 'Cancel during 14-free-day trial',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: an unspaced zh clause smuggled beside the number ("在 14 天免费无限企业版试用期内") is NOT exempt',
+    was: '试用期间取消，完全免费。',
+    now: '在 14 天免费无限企业版试用期内取消，完全免费。',
     en: FAQ_EN,
     want: false,
   },
@@ -1198,7 +1280,7 @@ function main(argv: string[]): number {
   }
 
   if (numericParityRepairs.length > 0) {
-    // Printed: up to three words beside a corrected number move with it, so every use stays countable.
+    // Printed: up to three words (six Han or kana characters) beside a corrected number move with it, so every use stays countable.
     process.stdout.write(
       `check-locale-only-edits: ${numericParityRepairs.length} locale value(s) exempted as ` +
         'numeric-parity repairs\n(digits moved from a sequence English does not state to the one it ' +
