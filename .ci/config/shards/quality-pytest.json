@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-04T19:05:18.551Z",
+  "generatedAt": "2026-12-04T20:27:57.354Z",
   "legs": [
     {
       "index": 1,
@@ -393,6 +393,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_once_guard.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_landing_promote.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_dirty.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_lease_snapshot.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_proof_cycle.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_land_run.py",
         "pytest:.ci/rediacc_ci/tests/test_doc_providers_test_path.py",
