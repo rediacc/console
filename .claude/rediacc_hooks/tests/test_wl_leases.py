@@ -330,7 +330,10 @@ def queued_waiter_world(fix, with_token: bool) -> None:
     plant_queued(
         fix, "q0000old", text + (" BLOCKED_BY:#b10c0001" if with_token else ""), 30, expired=True
     )
-    fix.say("working\n\n## Remaining\n- #b10c0001 on the writer, #q0000old queued")
+    fix.say(
+        "working\n\n## Remaining\n"
+        "- the blocker (#b10c0001) on the writer, the golden update (#q0000old) queued"
+    )
 
 
 def test_l7_an_expired_queue_lease_waiting_on_an_open_blocker_does_not_fail_closed(wl):

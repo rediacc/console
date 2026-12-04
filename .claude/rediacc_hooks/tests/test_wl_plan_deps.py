@@ -164,11 +164,11 @@ def test_d6b_inverse_a_root_nobody_tracks_does_not_claim_to_be_finished(wl):
     wl.hand_now()
     root = add(wl, linked("PLAN-z.md", "the root box"))
     waiter = add(wl, linked("PLAN-x.md", "port the x box"))
-    wl.say("working\n\n## Remaining\n- #%s and #%s" % (root, waiter))
+    wl.say("working\n\n## Remaining\n- the root box (#%s) and the x port (#%s)" % (root, waiter))
     wl.run()
     assert wl.cli("--tick", wlfix.ME, root, EVIDENCE).rc == 0
     wl.newturn()
-    wl.say("working\n\n## Remaining\n- #%s" % waiter)
+    wl.say("working\n\n## Remaining\n- the x port (#%s)" % waiter)
     out = wl.run().out
     assert not any("is finished, so it is open work again" in t for t in unblocked_texts(wl))
     assert "is finished, so it is open work again" not in out, out[-700:]

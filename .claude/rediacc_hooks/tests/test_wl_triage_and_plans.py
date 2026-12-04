@@ -354,7 +354,7 @@ def test_172_allow_report_diet_the_guide_is_the_single_source_and_advisories_lat
     aged = time.time() - 48 * 3600
     os.utime(peer, (aged, aged))
     wl.add_item("- [ ] (cafebabe) building the fixture")
-    said = "watching.\n\n## Remaining\n- #%s carry the CI watch to green (in flight)" % iid
+    said = "watching.\n\n## Remaining\n- carry the CI watch to green (#%s, in flight)" % iid
     wl.say(said)
     got = wl.run()
     label = "172: the guide carries the lease once; the duplicate section is gone"
