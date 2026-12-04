@@ -1,0 +1,186 @@
+"""Spawn tracking (bookkeeping rails, rail 1): the worklist events that track a just-spawned agent, computed from the PostToolUse payload of its Agent or Task call.
+
+WHAT IT REPLACES. After every spawn the lead typed `worklist.py --add '... agent <id>'` and then `--lease <id> +N worker:<agent>`. Measured on 2026-12-04: 129 spawns, 72 hand-leased, and 9 UNLEASED WRITER blocks from the ones that were missed. The PostToolUse payload of a background Agent call carries `tool_response.agentId` (probed by the lead the same day), so the hook can write both itself.
+
+THE DECISION, in order:
+
+1. A payload with no `tool_response.agentId` is an error the caller names (`MissingAgentIdError`); nothing is written.
+2. An agent id already in some item's lease history (`lease_workers`) is tracked: nothing is written, so a replayed payload changes nothing.
+3. The `#<id>` refs are read from the CLAIMING lines of description and prompt only (`wl_checks.claimed_text`): an id under exclusion wording ("Excluded: #a", "do not touch #b") is never leased (the #889cb685 case).
+4. Exactly one owned, open (or leased) item named: that item is leased to the agent for `LEASE_MIN` minutes.
+5. Otherwise, for a writer type, one new item is added (description, the parsed ids, `agent <id>`, the session tag) and leased, both events in ONE `append_events` call.
+6. A read-only type (`READ_ONLY_TYPES`) is never given a new item: it is tracked only when its prompt names exactly one owned open item.
+
+A SendMessage to an agent id this store tracks renews that item's lease (`resend_events`); a send to anyone else writes nothing.
+
+PURE. Every function here takes the fold's items and the payload and returns events; the hook member (`.claude/hooks/post-tool/agent_spawn.py`) loads the store and appends them.
+"""
+
+from __future__ import annotations
+
+import re
+
+import wl_core as C
+import wl_leasehelp as LH
+import wl_planconc as PC
+import wl_store as S
+
+# How far ahead a spawn lease reaches: the store's own lease cap (wl_core.MAX_LEASE_MIN).
+LEASE_MIN = C.MAX_LEASE_MIN
+# The agent types that edit nothing; the brief's literal list (rails design, rail 1).
+READ_ONLY_TYPES = frozenset({"Explore", "Plan", "claude-code-guide", "web-fetch"})
+SPAWN_TOOLS = frozenset({"Agent", "Task"})
+SEND_TOOL = "SendMessage"
+CL_RE = re.compile(r"(?<![A-Za-z0-9])CL-[A-Za-z0-9]+(?![A-Za-z0-9-])")
+FINDING_RE = re.compile(r"(?<![0-9a-z.])[0-9a-f]{8}\.\d+(?!\d)(?!\.\d)")
+# The states an item can be leased from: open and already leased. Done, deferred and tombstoned items are left alone.
+LEASABLE = (" ", ">")
+NOTE_PREFIX = "spawn-track:"
+
+
+class MissingAgentIdError(ValueError):
+    """The Agent payload carries no `tool_response.agentId`, so the spawn cannot be tracked."""
+
+
+def agent_id(doc) -> str:
+    """The spawned agent's id from a PostToolUse payload, or raise MissingAgentIdError naming the keys that were there."""
+    resp = (doc or {}).get("tool_response")
+    aid = resp.get("agentId") if isinstance(resp, dict) else None
+    if not isinstance(aid, str) or not aid.strip():
+        keys = sorted(resp) if isinstance(resp, dict) else type(resp).__name__
+        raise MissingAgentIdError("tool_response carries no agentId (got %s)" % (keys,))
+    return aid.strip()
+
+
+def refs(text: str) -> dict:
+    """The ids a brief names: claimed `#<item>` refs, `CL-<id>` clusters, `PLAN-x.md#<sig8>` boxes and `<sha8>.<n>` review findings, each in first-seen order."""
+    import wl_checks as K
+
+    text = str(text or "")
+    claimed = K.claimed_text(text)
+    return {
+        # A box ref's `#<sig8>` is not an item: strip box refs before reading item refs.
+        "items": LH.item_refs(PC.BOX_REF_RE.sub(" ", claimed)),
+        "clusters": _uniq(CL_RE.findall(claimed)),
+        "boxes": ["%s#%s" % pair for pair in sorted(PC.brief_boxes(claimed))],
+        "findings": _uniq(FINDING_RE.findall(claimed)),
+    }
+
+
+def _uniq(seq):
+    out = []
+    for x in seq:
+        if x not in out:
+            out.append(x)
+    return out
+
+
+def tracked_item(items, aid):
+    """The id of the item whose lease history (or text) names agent `aid`, else None. The most recently leased one wins."""
+    hits = [
+        r
+        for r in items
+        if aid in (r.get("lease_workers") or ())
+        or r.get("worker") == aid
+        or re.search(r"\bagent %s\b" % re.escape(aid), str(r.get("text") or ""))
+    ]
+    if not hits:
+        return None
+    hits.sort(key=lambda r: str(r.get("lease_at") or r.get("upd") or ""))
+    return hits[-1]["id"]
+
+
+def named_open(items, owned, item_ids):
+    """The owned, leasable, non-hold items the refs resolve to, without repeats."""
+    by_id = {r["id"]: r for r in items}
+    out = []
+    for ref in item_ids:
+        rid = LH.resolve(ref, by_id)
+        if rid is None or rid in out:
+            continue
+        rec = by_id[rid]
+        if rec.get("state") not in LEASABLE or not owned(rec):
+            continue
+        if "runner-hold:" in str(rec.get("text") or ""):
+            continue
+        out.append(rid)
+    return out
+
+
+def lease_event(item_id, by, aid, until, note):
+    return {
+        "ev": "lease",
+        "id": item_id,
+        "at": C.stamp_now(),
+        "by": by,
+        "until": until,
+        "worker": aid,
+        "note": note,
+        "worker_verified": True,
+    }
+
+
+def add_event(by, text):
+    return {
+        "ev": "add",
+        "id": S.new_item_id(text),
+        "at": C.stamp_now(),
+        "by": by,
+        "s": " ",
+        "o": by,
+        "t": text,
+    }
+
+
+def until_stamp():
+    return C.stamp_ahead(LEASE_MIN)[:16] + "Z"
+
+
+def item_text(description, found, aid, me8):
+    parts = [str(description or "").strip() or "spawned agent"]
+    parts += ["#%s" % i for i in found["items"]]
+    parts += found["clusters"] + found["boxes"] + found["findings"]
+    parts.append("agent %s" % aid)
+    parts.append("(%s)" % me8)
+    return " ".join(p for p in parts if p)
+
+
+def spawn_events(doc, items, owned, me8):
+    """(events, item_id) for one spawn payload. `events` is [] when the agent is already tracked or is read-only and names no single item; `item_id` is the item it rides, or None. Raises MissingAgentIdError."""
+    aid = agent_id(doc)
+    prior = tracked_item(items, aid)
+    if prior is not None:
+        return [], prior
+    tin = doc.get("tool_input") if isinstance(doc.get("tool_input"), dict) else {}
+    description = str(tin.get("description") or "")
+    found = refs(description + "\n" + str(tin.get("prompt") or ""))
+    read_only = str(tin.get("subagent_type") or "") in READ_ONLY_TYPES
+    if read_only and not found["items"]:
+        return [], None
+    named = named_open(items, owned, found["items"])
+    note = "%s agent %s" % (NOTE_PREFIX, aid)
+    if len(named) == 1:
+        return [lease_event(named[0], me8, aid, until_stamp(), note)], named[0]
+    if read_only:
+        return [], None
+    add = add_event(me8, item_text(description, found, aid, me8))
+    return [add, lease_event(add["id"], me8, aid, until_stamp(), note)], add["id"]
+
+
+def resend_events(doc, items, me8):
+    """(events, item_id) for a SendMessage payload: a lease renewal of the open item tracking the recipient, or ([], None)."""
+    tin = doc.get("tool_input") if isinstance(doc.get("tool_input"), dict) else {}
+    to = str(tin.get("to") or "").strip()
+    if not to:
+        return [], None
+    rid = tracked_item(items, to)
+    rec = next((r for r in items if r["id"] == rid), None)
+    if rec is None or rec.get("state") not in LEASABLE:
+        return [], None
+    note = "%s resumed agent %s" % (NOTE_PREFIX, to)
+    return [lease_event(rid, me8, to, until_stamp(), note)], rid
+
+
+def has_lease(events, aid):
+    """Whether `events` lease some item to `aid`: the property every spawn that is tracked must have."""
+    return any(ev.get("ev") == "lease" and ev.get("worker") == aid for ev in events)

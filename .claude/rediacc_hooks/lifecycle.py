@@ -165,7 +165,7 @@ PATTERNS = {
         "matcher": None,
         "head": False,
         "collapsed": True,
-        # IN-PROCESS, same reasons as post-bash: four advisors. stop-hook-edit-check's import smoke of an edited module already runs in its own subprocess, so no half-written module is imported into this runner.
+        # IN-PROCESS, same reasons as post-bash: five advisors. stop-hook-edit-check's import smoke of an edited module already runs in its own subprocess, so no half-written module is imported into this runner.
         "inprocess": True,
         "members": _members(
             {"command": "python3 " + _P % "hooks/context/band-notice.py", "timeout": 15},
@@ -174,6 +174,8 @@ PATTERNS = {
             {"command": "python3 " + _P % "hooks/context/stop-hook-edit-check.py", "timeout": 20},
             # agent/plans/PLAN-fast-loop.md Part 2: after an edit tool, a throttled reminder to commit the verified unit when this session holds uncommitted edits and no commit landed for `commit_remind_min` minutes. Advisory (additionalContext), exits 0, and leaves every other tool name before any import.
             {"command": "python3 " + _P % "hooks/post-tool/commit_remind.py", "timeout": 10},
+            # Bookkeeping rails, rail 1: an Agent or Task spawn is added and leased to its agent id, and a SendMessage to a tracked agent renews that lease (`wl_spawntrack`). One store load and one append; leaves every other tool name before any import. Exits 1 with a named stderr line when a spawn payload carries no agentId.
+            {"command": "python3 " + _P % "hooks/post-tool/agent_spawn.py", "timeout": 15},
         ),
     },
     "pre-compact": {
