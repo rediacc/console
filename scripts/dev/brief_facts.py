@@ -18,6 +18,91 @@ _ALLOWED = re.compile(r"^[A-Za-z0-9 :\-]{1,60}$")
 _LAST = re.compile(r"^last (\d+ (?:minute|hour|day|week)s?)$", re.IGNORECASE)
 _SINCE = re.compile(r"^since (.+)$", re.IGNORECASE)
 LOG_FORMAT = "--format=%h %cI %s"
+# The words git's approxidate reads as a date. Any other word (`backup`, `licensing`) reads to git as no date at all, so a window made of one is a topic, refused here, never a silent empty log.
+_DATE_WORDS = frozenset(
+    [
+        "ago",
+        "last",
+        "a",
+        "an",
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "now",
+        "today",
+        "yesterday",
+        "noon",
+        "midnight",
+        "tea",
+        "am",
+        "pm",
+        "at",
+        "the",
+        "of",
+        "second",
+        "seconds",
+        "minute",
+        "minutes",
+        "hour",
+        "hours",
+        "day",
+        "days",
+        "week",
+        "weeks",
+        "month",
+        "months",
+        "year",
+        "years",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+        "mon",
+        "tue",
+        "tues",
+        "wed",
+        "thu",
+        "thur",
+        "thurs",
+        "fri",
+        "sat",
+        "sun",
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june",
+        "july",
+        "august",
+        "september",
+        "october",
+        "november",
+        "december",
+        "jan",
+        "feb",
+        "mar",
+        "apr",
+        "jun",
+        "jul",
+        "aug",
+        "sep",
+        "sept",
+        "oct",
+        "nov",
+        "dec",
+    ]
+)
 
 
 def validate_window(raw: str) -> str:
@@ -31,7 +116,9 @@ def validate_window(raw: str) -> str:
     m = _LAST.match(text)
     if m:
         text = f"{m.group(1)} ago"
-    if text.startswith("-"):
+    if text.startswith("-") or not all(
+        w.lower() in _DATE_WORDS or any(c.isdigit() for c in w) for w in text.split()
+    ):
         raise ValueError(f"refused time window: {raw!r}")
     return text
 
@@ -58,9 +145,15 @@ def gather(window: str) -> list[tuple[str, str]]:
         ("Branch (landing tree)", _run(["./run.sh", "worktree", "landing", "--status"], 10)),
         (f"Commits on this branch since {window}", _run(["git", *log], 60)),
     ]
+    # A submodule with no checkout is an empty directory, and `git -C` there walks up to this repository's own log.
     sections.extend(
-        (f"Submodule {sub} commits since {window}", _run(["git", "-C", sub, *log], 30))
-        for sub in submodule_paths()
+        (
+            f"Submodule {sub} commits since {window}",
+            _run(["git", "-C", sub, *log], 30)
+            if (ROOT / sub / ".git").exists()
+            else "(not checked out)",
+        )
+        for sub in submodule_paths(ROOT)
     )
     sections += [
         (
@@ -83,8 +176,10 @@ def gather(window: str) -> list[tuple[str, str]]:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if not args:
+        args = ["--since", ""]
     if len(args) != 2 or args[0] != "--since":
-        print("usage: brief_facts.py --since '<window>'", file=sys.stderr)
+        print("usage: brief_facts.py [--since '<window>']", file=sys.stderr)
         return 2
     try:
         window = validate_window(args[1]) if args[1].strip() else DEFAULT_WINDOW

@@ -76,6 +76,55 @@ def test_allowed_tools_exact_or_gatherer():
     assert "git log" not in line
 
 
+def test_the_gather_line_runs_with_no_argument(monkeypatch) -> None:
+    """brief.md's `!` line passes no argument, so main() with none gathers the default window instead of printing usage."""
+    mod = _load()
+    seen = []
+    monkeypatch.setattr(mod, "gather", lambda w: seen.append(w) or [("t", "b")])
+    assert mod.main([]) == 0
+    assert seen == [mod.DEFAULT_WINDOW]
+    # Control: a stray argument is still refused.
+    assert mod.main(["--until", "x"]) == 2
+
+
+@pytest.mark.parametrize("topic", ["backup", "licensing", "the website", "CI speed"])
+def test_a_topic_is_refused_as_a_window(topic) -> None:
+    """A plain word reads to git as no date at all, so it is refused and becomes the topic filter brief.md describes (review 86284d28.2)."""
+    with pytest.raises(ValueError, match="refused time window"):
+        _load().validate_window(topic)
+
+
+@pytest.mark.parametrize(
+    "window", ["yesterday", "3 days ago", "last week", "since monday", "since dec 1", "noon"]
+)
+def test_date_words_stay_accepted(window) -> None:
+    """Control for the topic refusal: the date words git reads keep working."""
+    _load().validate_window(window)
+
+
+def test_an_uninitialised_submodule_is_not_read_as_the_parent(monkeypatch, tmp_path) -> None:
+    """`git -C <empty dir> log` walks up to the superproject, so a submodule with no checkout is named, never logged (review 86284d28.3)."""
+    mod = _load()
+    (tmp_path / ".gitmodules").write_text(
+        '[submodule "a"]\n\tpath = sub/a\n[submodule "b"]\n\tpath = sub/b\n'
+    )
+    (tmp_path / "sub" / "a").mkdir(parents=True)
+    (tmp_path / "sub" / "a" / ".git").write_text("gitdir: x\n")
+    (tmp_path / "sub" / "b").mkdir(parents=True)
+    monkeypatch.setattr(mod, "ROOT", tmp_path)
+    calls = []
+
+    def fake(cmd, **_kw):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout="x\n", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    sections = dict(mod.gather("24 hours ago"))
+    assert ["git", "-C", "sub/a"] in [c[0:3] for c in calls]
+    assert ["git", "-C", "sub/b"] not in [c[0:3] for c in calls]
+    assert sections["Submodule sub/b commits since 24 hours ago"] == "(not checked out)"
+
+
 def test_no_shell_gather_line_splices_the_operator_text() -> None:
     """A `!` gather line runs in a shell before any validation, so $ARGUMENTS there is a quote break-out (review 86284d28.1)."""
     lines = BRIEF.read_text(encoding="utf-8").splitlines()

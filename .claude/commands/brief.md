@@ -10,7 +10,7 @@ allowed-tools: Bash(python3 scripts/dev/brief_facts.py:*)
 
 ## What to do
 
-Write one status for an operator who has been away. The gather above used the 24 hours default; the operator's text is never spliced into that shell line, since a quote in it would break out of the quoting. Window: `$ARGUMENTS` if given. When it reads as a time ("since 14:00", "last 6 hours") and holds nothing but letters, digits, spaces, colons and dashes (the gatherer's own window alphabet, so no quote can reach the shell), run the gatherer again through the Bash tool as `python3 scripts/dev/brief_facts.py --since '<that window>'` and use its output instead; it applies the window to the branch and to every submodule checkout, so submodule commits not yet in a gitlink appear. When the gatherer refuses the text as a window (rc 2), or the text is plainly a topic, it is a topic filter: filter every section to matching topics and say how many entries it hid. Read `STATE.md` only for what is running and held.
+Write one status for an operator who has been away. The gather above used the 24 hours default; the operator's text is never spliced into that shell line, since a quote in it would break out of the quoting. Window: `$ARGUMENTS` if given. When it reads as a time ("since 14:00", "last 6 hours") and holds nothing but letters, digits, spaces, colons and dashes (the gatherer's own window alphabet, so no quote can reach the shell), run the gatherer again through the Bash tool as `python3 scripts/dev/brief_facts.py --since '<that window>'` and use its output instead; it applies the window to the branch and to every submodule checkout, so submodule commits not yet in a gitlink appear. When the text is a topic, or the gatherer refuses it as a window (rc 2: it admits only date words such as `yesterday`, `monday`, `dec 1`, `noon`, numbers and units, so `backup` is refused), keep the 24 hours facts gathered above and use the text as a topic filter: filter every section to matching topics and say how many entries it hid. Read `STATE.md` only for what is running and held.
 
 Output, in this order, nothing else:
 
@@ -25,4 +25,4 @@ Rules:
 - No writer letters (W3, R7 and the like), no plan or box jargon, no gate names unless a gate is the news.
 - At most one screen: about 25 lines. Drop the least important line before exceeding it.
 - No questions, except the decisions listed in section 3. End after section 4, with no offer of further help.
-- Read-only: the one allowed command is `python3 scripts/dev/brief_facts.py`, already run above. Never tick, lease, commit, land or edit anything.
+- Read-only: the one allowed command is `python3 scripts/dev/brief_facts.py`, already run above, and its `--since` rerun for a time window. Never tick, lease, commit, land or edit anything.
