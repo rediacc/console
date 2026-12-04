@@ -3351,12 +3351,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 9,
+      "open": 5,
+      "done": 10,
       "open_sigs": [
         "007d2063",
         "1226aae7",
-        "49ed0888",
         "9f5b850b",
         "da74651d",
         "f5a00c43"
@@ -3364,6 +3363,7 @@
       "done_sigs": [
         "0e1e0baf",
         "1c67f5f7",
+        "49ed0888",
         "748b334f",
         "7d198bbe",
         "7d75a029",
