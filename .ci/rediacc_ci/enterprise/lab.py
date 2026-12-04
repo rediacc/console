@@ -2632,13 +2632,15 @@ def deploy_records(
                 record = json.loads(row.get("detail") or "{}")
             except ValueError:
                 record = {}
-            if str(row.get("company_id") or "") not in live:
+            company = str(row.get("company_id") or "")
+            # Only a record of a known, no-longer-live company is dropped; a record with no company id stays, so the proof names it broken instead of losing it.
+            if company and company not in live:
                 continue
             start, end = _at(record.get("taken_at")), _at(record.get("recorded_at"))
             duration = (end - start).total_seconds() if start and end else None
             out.append(
                 {
-                    "company": str(row.get("company_id") or ""),
+                    "company": company,
                     "version": str(record.get("version") or ""),
                     "duration_s": duration,
                 }

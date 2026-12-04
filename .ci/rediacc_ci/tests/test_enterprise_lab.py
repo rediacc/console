@@ -3233,6 +3233,19 @@ def test_deploy_records_of_a_removed_company_are_not_measured():
     assert got == []
 
 
+def test_a_record_with_no_company_is_kept_so_the_proof_can_name_it():
+    """Control: only a record of a known removed company is dropped; one with no company id is surfaced, never silently lost."""
+    row = {
+        "company_id": "",
+        "detail": record_cost("2026-11-10T10:00:00Z", "2026-11-10T10:01:00Z"),
+    }
+    got = lab.deploy_records(
+        bench=True, query=lambda _d, _s, _p: [row], companies=lambda _b: ROWS_COST
+    )
+    assert got
+    assert {r["company"] for r in got} == {""}
+
+
 def test_a_record_without_a_start_breaks_the_cost_claim():
     """Control: a missing stamp is no duration, and the proof names that record as broken."""
 
