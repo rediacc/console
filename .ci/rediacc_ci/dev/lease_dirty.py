@@ -1,0 +1,127 @@
+"""Waive a finished lease's dirty path whose content the live branch already holds (working-tree design section 1).
+
+WHY. gc keeps a lease tree with any uncommitted path (rule 3 of `worktree_lease`), and plan writers that left their file uncommitted kept four trees on 2026-12-04 (145, 244, 250, 251). In 244 and 249 every dirty path was byte-identical to the main checkout's file: the work had landed through another commit, so the tree held nothing a removal could lose, yet only a hand removal freed it.
+
+WHAT. `unwaived(tree, rows, tip)` returns the `git status --porcelain=v2` rows of `tree` (the spelling `worktree_lease._dirty_rows` reads) that still keep it. A row is waived only when every state it differs from HEAD in is known to the live branch: a blob equal to the one `tip` holds at that path or one that appears in that path's history below `tip` (`git log --raw`), and an absent path that `tip` lacks too. The index and the worktree are judged apart, so content staged nowhere else keeps the row. A rename, an unmerged row, a submodule row, a quoted path, a skip-worktree or assume-unchanged `flag` row, anything that is neither a file nor a symlink, and every row when `tip` is empty or git cannot answer, are kept. The module decides nothing about whether the lease is finished: its caller judges rule 3 only for a lease the liveness rules already let go.
+"""
+
+from __future__ import annotations
+
+import os
+import pathlib
+import subprocess
+
+ZERO = "0" * 40
+
+
+def _git(tree, *args, data=None):
+    """stdout with the trailing newline stripped, or None on any failure."""
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(tree), "-c", "core.quotePath=false", *args],
+            input=data,
+            capture_output=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if done.returncode != 0:
+        return None
+    return done.stdout.decode("utf-8", "surrogateescape").rstrip("\n")
+
+
+def _worktree_blob(tree, rel):
+    """The blob `git add` would store for `rel`, or None when it is neither a file nor a symlink, or git cannot say."""
+    path = pathlib.Path(tree) / rel
+    if path.is_symlink():
+        return _git(
+            tree, "hash-object", "--no-filters", "--stdin", data=os.fsencode(os.readlink(path))
+        )
+    if path.is_file():
+        return _git(tree, "hash-object", "--path=%s" % rel, "--", rel)
+    return None
+
+
+class _Known:
+    """What the live branch holds at one path: the tip's blob (None when the tip lacks the path) and every blob of the path's history."""
+
+    def __init__(self, tree, tip, rel):
+        self.at_tip = _git(tree, "rev-parse", "--verify", "-q", "%s:%s" % (tip, rel))
+        self._tree, self._tip, self._rel = tree, tip, rel
+        self._history = None
+
+    def history(self):
+        if self._history is None:
+            text = _git(
+                self._tree,
+                "log",
+                "--raw",
+                "--no-abbrev",
+                "--no-renames",
+                "--format=",
+                self._tip,
+                "--",
+                self._rel,
+            )
+            found: set[str] = set()
+            for line in (text or "").splitlines():
+                fields = line.split("\t", 1)[0].split()
+                if len(fields) >= 4:
+                    found.update(sha for sha in fields[2:4] if sha != ZERO)
+            self._history = found
+        return self._history
+
+    def holds(self, blob):
+        """True when `blob` (None: the path is absent) is a state the live branch knows."""
+        if blob is None:
+            return self.at_tip is None
+        return blob == self.at_tip or blob in self.history()
+
+
+def _states(tree, row):
+    """`(path, [state, ...])` for a row this module may judge, each state a blob or None for absent; None for a row that always keeps the tree."""
+    if row.startswith("? "):
+        rel = row[2:]
+        if rel.startswith('"'):
+            return None
+        blob = _worktree_blob(tree, rel)
+        return None if blob is None else (rel, [blob])
+    fields = row.split(" ", 8)
+    if len(fields) != 9 or fields[0] != "1" or fields[2] != "N...":
+        return None
+    xy, index_blob, rel = fields[1], fields[7], fields[8]
+    if rel.startswith('"') or len(xy) != 2:
+        return None
+    staged, unstaged = xy
+    states = []
+    index_state = None if staged == "D" else index_blob
+    if staged != ".":
+        states.append(index_state)
+    if unstaged == "D":
+        states.append(None)
+    elif unstaged != ".":
+        blob = _worktree_blob(tree, rel)
+        if blob is None:
+            return None
+        states.append(blob)
+    return rel, states
+
+
+def waived(tree, row, tip):
+    """True when `row` holds nothing the live branch at `tip` lacks."""
+    # A tip git cannot resolve would read every path as absent there.
+    if not tip or _git(tree, "rev-parse", "--verify", "-q", "%s^{commit}" % tip) is None:
+        return False
+    judged = _states(tree, row)
+    if judged is None:
+        return False
+    rel, states = judged
+    if not states:
+        return False
+    known = _Known(tree, tip, rel)
+    return all(known.holds(state) for state in states)
+
+
+def unwaived(tree, rows, tip):
+    """The rows of `rows` that still keep `tree`, in their order."""
+    return [row for row in rows if not waived(tree, row, tip)]
