@@ -199,3 +199,32 @@ def test_commit_of_a_git_rm_deleted_path_goes_through_and_stages_nothing_unnamed
     assert result.returncode == 0, result.stderr
     assert spike.must(tree, "show", "--name-status", "--format=", "HEAD") == "D\tgone.txt"
     assert spike.must(tree, "status", "--porcelain") == "M keep.txt"
+
+
+def test_a_timeout_in_the_deletion_probe_is_a_clean_refusal(leased, tmp_path, monkeypatch, capsys):
+    """The ls-files probe for a path absent from disk sits under the same timeout handling as add and commit."""
+    _repo, tree = leased
+    monkeypatch.chdir(tree)
+
+    def hang(*_argv, **_kwargs):
+        raise subprocess.TimeoutExpired(cmd="git", timeout=1)
+
+    monkeypatch.setattr(
+        wc.spike, "load_commit_policy", lambda: types.SimpleNamespace(lease_root=lambda _cwd: True)
+    )
+    monkeypatch.setattr(wc.subprocess, "run", hang)
+    code = wc.cmd_commit(["--msg", message(tmp_path, "feat: x\n"), "--", "absent.txt"])
+    assert code == 1
+    assert "refused: git ls-files timed out" in capsys.readouterr().err
+
+
+def test_commit_of_a_path_deleted_without_git_rm_records_the_deletion(leased, tmp_path):
+    _repo, tree = leased
+    spike.write(tree / "gone.txt", "g\n")
+    seed = message(tmp_path, "feat: seed\n\n%s" % TRAILERS)
+    assert run_commit(tree, "--msg", seed, "--", "gone.txt").returncode == 0
+    (tree / "gone.txt").unlink()
+    msg = message(tmp_path, "chore: drop gone\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg, "--", "gone.txt")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "show", "--name-status", "--format=", "HEAD") == "D\tgone.txt"
