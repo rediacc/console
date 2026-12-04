@@ -814,6 +814,86 @@ CLI_WRITERS_NOW_SEEDS = (
     "seed (CODE, LIVE, PRESENT or closed) beside the plan boxes"
 )
 
+# `--writers-now-survey` (operator ruling ASKED:2026-12-04T05:47Z, the survey compiler `wl_survey`): usage (static), the compile failure (err), the dry-run line (survey), the skip line (round, at, same, survey), the files line (n, seeds, ready, ledger), the counts line, the skip-cap line (cap) and the UNSURE lines (n, path, who, survey, classes).
+CLI_WRITERS_NOW_SURVEY_USAGE = (
+    "usage: --writers-now-survey <me> <survey-path> [--dry-run] [<plan word> ...]\n"
+    "Compiles the /writers-now survey of the Promoted plans (wl_survey.compile_survey) into "
+    "<survey-path> and records the round: the seeds, the ready verdict, the armed brief drafts "
+    "and the UNSURE rows are written beside it (<survey stem>-seeds.md, -ready.md, -armed/, "
+    "-unsure.jsonl) and one row is appended to agent/ledgers/writers-now-rounds.jsonl. A round "
+    "whose compiled state equals the previous counting round's, with nothing free to staff and "
+    "no unjudged UNSURE row, is recorded as a skip round. A second run onto the same path is the "
+    "round's final write, after `--survey-judge` answered the UNSURE rows. `--dry-run` writes the "
+    "survey and the UNSURE file and records nothing; plan words narrow the round to the Promoted "
+    "plans whose file name holds one. Nothing is committed.\n"
+)
+
+CLI_WRITERS_NOW_SURVEY_FAILED = (
+    "REFUSED: the survey could not be compiled (%(err)s). No round was recorded and no file was "
+    "written.\n"
+)
+
+CLI_WRITERS_NOW_SURVEY_DRY = (
+    "dry run: survey %(survey)s written; no round recorded, no seeds or ready file written"
+)
+
+CLI_WRITERS_NOW_SURVEY_SKIP = (
+    "writers-now round %(round)s recorded at %(at)s as a SKIP round: the compiled state is "
+    "round %(same)s's, nothing is free to staff and no UNSURE row is unjudged, so no agent and "
+    "no writer starts this round; survey %(survey)s"
+)
+
+CLI_WRITERS_NOW_SURVEY_FILES = (
+    "seeds: %(n)d in %(seeds)s; ready verdict: %(ready)s; ledger: %(ledger)s"
+)
+
+CLI_WRITERS_NOW_SURVEY_COUNTS = (
+    "boxes: %(boxes)d (%(totals)s)\n"
+    "startable clusters: %(clusters)d, not yet staffed: %(free)s; held clusters: %(held)d "
+    "(%(drafts)d armed brief draft(s)); live targets with startable boxes and no runner or hold: "
+    "%(unstaffed)s"
+)
+
+CLI_WRITERS_NOW_SURVEY_CAPPED = (
+    "SKIP CAP: %(cap)d consecutive skip rounds ended this session's rounds, so this one is a "
+    "normal round and every cached judgment is listed below to be judged once more."
+)
+
+CLI_WRITERS_NOW_SURVEY_NO_UNSURE = (
+    "UNSURE: 0. Every box is classed by a rule or a cached judgment; no judge is needed."
+)
+
+CLI_WRITERS_NOW_SURVEY_UNSURE = (
+    "UNSURE: %(n)d row(s) no rule decides, in %(path)s (one JSON line each: the key, the box "
+    "block, the candidate classes and the failing check). Judge each with one class of: "
+    "%(classes)s.\n"
+    "  one row:  worklist.py --survey-judge %(who)s %(path)s <plan> <sig> <class> <evidence...>\n"
+    "  a batch:  worklist.py --survey-judge %(who)s %(path)s --from <answers.jsonl>   "
+    '({"plan","sig","class","evidence"} per line)\n'
+    "then run `worklist.py --writers-now-survey %(who)s %(survey)s` again: the same path is the "
+    "round's final write, and a judged row is not asked again until its box block or its "
+    "binding state changes."
+)
+
+CLI_WRITERS_NOW_SURVEY_MORE = "  ... and %(n)d more row(s) in %(path)s"
+
+# `--survey-judge`: usage (static) and the recorded line (n, ledger, left, file, who).
+CLI_SURVEY_JUDGE_USAGE = (
+    "usage: --survey-judge <me> <unsure-file> <plan> <sig> <class> <evidence...>\n"
+    "       --survey-judge <me> <unsure-file> --from <answers.jsonl>\n"
+    "Appends one judgment per answer to agent/ledgers/survey-judgments.jsonl, keyed on the "
+    "(plan, sig, block hash, binding state) the UNSURE file of --writers-now-survey carries for "
+    "that row. <plan> is the plan file name (`seed` for a seed row, whose <sig> is the seed id); "
+    '<answers.jsonl> holds one {"plan","sig","class","evidence"} object per line. Every answer '
+    "is checked before any is written. Nothing is committed.\n"
+)
+
+CLI_SURVEY_JUDGED = (
+    "judged %(n)d row(s) into %(ledger)s; %(left)d row(s) of %(file)s not answered by this call. "
+    "Run `worklist.py --writers-now-survey %(who)s <the same survey path>` again for the "
+    "round's final write."
+)
+
 N_PHANTOM_IDENTITY = (
     "PHANTOM IDENTITY IN THE STORE (%d). These prefixes WRITE here and have "
     "never stopped -- no .lastevent-<prefix>.json exists for any of them, and "
@@ -2543,6 +2623,18 @@ Plan queue switchboard (agent/plans/QUEUE.md `## Settings`):
                                 the round's self-review seeds beside the
                                 survey (<survey stem>-seeds.md) and print the
                                 round id and seeds path; nothing committed
+  --writers-now-survey <me> <survey-path> [--dry-run] [<plan word> ...]
+                                compile the /writers-now survey into
+                                <survey-path> and record the round (it
+                                subsumes --writers-now-start); an unchanged
+                                quiet state is recorded as a skip round, and
+                                the UNSURE rows go to <survey stem>-unsure.jsonl
+  --survey-judge <me> <unsure-file> <plan> <sig> <class> <evidence...>
+  --survey-judge <me> <unsure-file> --from <answers.jsonl>
+                                answer UNSURE rows into
+                                agent/ledgers/survey-judgments.jsonl; the
+                                compiler replays an answer until the box
+                                block or its binding state changes
 
 Maintenance:
   --compact                     drop tombstones and fold the event log
@@ -3308,20 +3400,24 @@ V_WISDOM_DUE = (
     "check. It fires here and not in the late band because the late band leaves about %(late)s "
     "tokens, too few for the briefs."
 )
-# `writers-now-due` (wl_writersnow.due, agent/plans/PLAN-writers-now-cadence.md WN2): no /writers-now round of this session in the last WINDOW_MIN (30) minutes while Promoted boxes are open. Fields from wl_writersnow.due_fields: last, open, window, who (the session prefix). The first sentence names the whole remedy.
+# `writers-now-due` (wl_writersnow.due, agent/plans/PLAN-writers-now-cadence.md WN2): no /writers-now round of this session in the last WINDOW_MIN minutes while Promoted boxes are open. Fields from wl_writersnow.due_fields: last, open, window, who (the session prefix). The first sentence names the whole remedy, and the remedy is the survey compiler (`--writers-now-survey`, operator ruling ASKED:2026-12-04T05:47Z): an unchanged round costs one command and no survey agent.
 V_WRITERS_NOW_DUE = (
     "WRITERS-NOW DUE: run /writers-now now. This session started no round in the last "
     "%(window)d minutes (last: %(last)s) and the Promoted queue holds %(open)d open box(es). "
-    "Step 0 of the round records it (`worklist.py --writers-now-start %(who)s <survey path>`), "
-    "which clears this check for %(window)d minutes; the round's seeds file carries what this "
-    "session's own records surfaced since its previous round."
+    "Step 0 of the round compiles the survey and records it "
+    "(`worklist.py --writers-now-survey %(who)s <survey path>`), which clears this check for "
+    "%(window)d minutes. A state unchanged since the previous round, with nothing free to staff, "
+    "is recorded as a skip round: no agent and no writer starts. Otherwise the verb prints the "
+    "clusters to staff and the UNSURE rows, the only boxes a judge reads; the compiled `## Seeds` "
+    "table carries what this session's own records surfaced since its previous round."
 )
 # The same key when the clock is quiet but the newest survey is spent (wl_writersnow.assess kind "due" with a survey-rule reason): its startable clusters are all staffed or ticked, or REFRESH_TICKS of its boxes were ticked, and it is at least REFRESH_GAP_MIN minutes old. Fields from wl_writersnow.refresh_fields: reason, last, open, who.
 V_WRITERS_NOW_REFRESH = (
     "WRITERS-NOW DUE: run /writers-now now. A new round is due before the window closes: %(reason)s "
     "(last: %(last)s), and the Promoted queue holds %(open)d open box(es). Step 0 of the round "
-    "records it (`worklist.py --writers-now-start %(who)s <survey path>`); the new survey "
-    "replaces the spent one as the source of refill clusters."
+    "compiles the survey and records it (`worklist.py --writers-now-survey %(who)s <survey path>`), "
+    "with no agent unless it lists UNSURE rows to judge; the new survey replaces the spent one as "
+    "the source of refill clusters."
 )
 # The capacity refill under the same `writers-now-due` key (wl_writersnow.assess kind "refill"): fewer live writers than CAPACITY_FLOOR while the newest survey still holds startable clusters no open item names and no tick closed, inside the clock's window or not. Fields from wl_writersnow.refill_fields: n, live, floor, slots, round, survey, free, rows (one `  - CL-<id> <sigs>: <head>` line per cluster), who.
 V_WRITERS_NOW_REFILL = (

@@ -1231,11 +1231,14 @@ def _label(plan: str, sig: str, box_id: str) -> str:
 
 def render(model: Model, armed_dir: str | None = None) -> str:
     """The survey text of `model`, in the section order /writers-now reads. No timestamp, HEAD or round id is written: an unchanged state renders the same bytes. `armed_dir` is where the verb writes the armed brief drafts (`<armed_dir>/<blocker sig>.md`); without it the `## Armed` rows carry `-` for the draft, which `--arm-from-survey` refuses."""
+    import wl_writersnow as W
+
     out: list[str] = []
     add = out.append
     add("# writers-now survey (compiled)")
     add("")
-    add("state_sig: %s" % model.state_sig)
+    # The line `wl_writersnow.embedded_state_sig` reads back, written by its own writer so the two cannot drift.
+    add(W.state_sig_line(model.state_sig))
     add("")
     add(
         "Compiled by `.claude/hooks/stop/wl_survey.py`: every row carries the rule that classed it. "

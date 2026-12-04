@@ -3416,6 +3416,387 @@ def _writers_now_start_cli(argv):
     print("ledger: %s" % WN.LEDGER_REL)
 
 
+def _survey_live_ids(worklist, me) -> set[str]:
+    """The ids of the background tasks the last Stop event of this session listed as running: the live workers a `runner:<target>` item is read against. An unreadable event gives none, and a runner item then staffs its target only while it moved in the last `wl_writersnow.RUNNER_RECENT_MIN` minutes."""
+    try:
+        ev = json.loads(
+            worklist.with_suffix(".lastevent-%s.json" % me[:8]).read_text(encoding="utf-8")
+        )
+        return {
+            str(b.get("id") or "")
+            for b in (ev.get("background_tasks") or [])
+            if isinstance(b, dict) and b.get("status") == "running"
+        }
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
+def _survey_plans(root, words):
+    """The Promoted plan rels whose file name holds one of `words` (case-insensitive), or None for every Promoted plan when no word is given."""
+    if not words:
+        return None
+    import wl_planqueue as PQ
+
+    try:
+        text = (pathlib.Path(root) / PQ.QUEUE_REL).read_text(encoding="utf-8")
+    except OSError:
+        return []
+    low = [w.lower() for w in words]
+    return [
+        rel for rel in PQ.entries(text)[0] if any(w in rel.rsplit("/", 1)[-1].lower() for w in low)
+    ]
+
+
+def _survey_unsure_path(survey) -> pathlib.Path:
+    """`<survey stem>-unsure.jsonl` beside the survey: the judge's input and `--survey-judge`'s key source."""
+    p = pathlib.Path(survey)
+    return p.with_name(p.stem + "-unsure.jsonl")
+
+
+def _survey_unsure_rows(sv, model, rejudge=False) -> list[dict]:
+    """One dict per row the judge is asked about: every unjudged UNSURE box and seed, and with `rejudge` (the skip cap) every box and seed a cached judgment answered. Each carries the ledger key, the box block, the candidate classes and the failing check."""
+    out = []
+    for r in model.rows:
+        if r.cls != sv.UNSURE and not (rejudge and r.judged):
+            continue
+        plan, sig, block, binding = sv.judgment_key(r)
+        out.append(
+            {
+                "plan": plan,
+                "sig": sig,
+                "block": block,
+                "binding": binding,
+                "id": r.id,
+                "rule": r.rule,
+                "candidates": list(r.candidates),
+                "check": r.check,
+                "judged": r.cls if r.judged else "",
+                "text": r.block,
+            }
+        )
+    for s in model.seeds:
+        if s.cls != sv.UNSURE and not (rejudge and s.judged):
+            continue
+        plan, sig, block, binding = sv.judgment_key(s)
+        out.append(
+            {
+                "plan": plan,
+                "sig": sig,
+                "block": block,
+                "binding": binding,
+                "id": s.id,
+                "rule": "seed-%s" % s.kind,
+                "candidates": [],
+                "check": "a free-text %s seed (%s) that names no box" % (s.kind, s.ref),
+                "judged": s.cls if s.judged else "",
+                "text": s.text,
+            }
+        )
+    return out
+
+
+def _survey_armed_drafts(sv, model, armed_dir) -> int:
+    """Write one brief draft per held cluster to `<armed_dir>/<first blocker sig>.md`, the path `render` names in the `## Armed` table and `--arm-from-survey` copies into the armed brief. Returns how many were written."""
+    held = list(model.held)
+    if not held:
+        return 0
+    by_key = {(r.plan, r.sig): r for r in model.rows}
+    armed_dir.mkdir(parents=True, exist_ok=True)
+    for c in held:
+        lines = [
+            "Held cluster %s of %s, compiled by wl_survey: start it once every blocker below has closed."
+            % (c.id, ", ".join(c.plans)),
+            "",
+            "Blockers:",
+        ]
+        lines += [
+            "- %s (%s, %s)" % (sv.box_token(b.plan, b.sig), b.id or "box", b.cls or "open")
+            for b in c.blockers
+        ]
+        lines += ["", "Boxes:"]
+        for plan, sig, bid in c.boxes:
+            row = by_key.get((plan, sig))
+            lines.append("- %s#%s %s" % (plan, sig, bid))
+            if row is not None:
+                lines.append("")
+                lines.extend("    " + ln for ln in row.block.splitlines())
+                lines.append("")
+        (armed_dir / ("%s.md" % c.blockers[0].sig)).write_text(
+            "\n".join(lines).rstrip("\n") + "\n", encoding="utf-8"
+        )
+    return len(held)
+
+
+def _writers_now_survey_cli(argv):
+    """`--writers-now-survey <me> <survey-path> [--dry-run] [<plan word> ...]`: compile the round's survey (`wl_survey.compile_survey`, operator ruling ASKED:2026-12-04T05:47Z) and record the round. It subsumes `--writers-now-start`: the seeds and ready files are written beside the survey and one row is appended to agent/ledgers/writers-now-rounds.jsonl, carrying the compiler's `compiled`, `skip`, `state_sig` and `same_as` (`wl_writersnow.round_fields`). A round whose compiled state equals the previous counting round's, with nothing free to staff and no unjudged UNSURE row, is recorded as a skip round: no agent reads anything.
+
+    The UNSURE rows (box block, candidate classes, failing check) go to `<survey stem>-unsure.jsonl` and are printed for the judge; `--survey-judge` appends the answers, and a second run onto the SAME survey path is the round's final write, reading the seeds of the same window. `--dry-run` writes the survey and the UNSURE file and records nothing. Never commits."""
+    args = list(argv[1:])
+    dry = "--dry-run" in args
+    args = [a for a in args if a != "--dry-run"]
+    if len(args) < 2 or not C.PREFIX_RE.match(args[0]) or any(a.startswith("-") for a in args[1:]):
+        sys.stderr.write(M.CLI_WRITERS_NOW_SURVEY_USAGE)
+        sys.exit(2)
+    me, survey, words = args[0], args[1], args[2:]
+    _identity_or_die(me, _die2)
+    import wl_survey as SV
+    import wl_writersnow as WN
+
+    start = C.project_start()
+    root = pathlib.Path(C.project_root(start) or os.getcwd())
+    worklist = C.worklist_for(start)
+    items = S.load(worklist, sync=False).items
+    # Recorded absolute, so the Stop hook's survey check reads the same file whatever its working directory.
+    survey = str(pathlib.Path(survey).absolute())
+    now = C.utcnow()
+    rows = WN.read_rounds(root)
+    # A RERUN ONTO THE SAME PATH IS THE SAME ROUND. The first run lists the UNSURE rows and the second, after the judgments, is the final write; read from the first run's start, the second would find no seed and the survey would lose the round's seeds table. So the seed window starts at the round before the trailing rows of this path.
+    earlier = list(rows)
+    while True:
+        last = WN.last_round(earlier, me)
+        if last is None or str(last.get("survey")) != survey:
+            break
+        earlier.remove(last)
+    rerun = len(earlier) != len(rows)
+    since = WN.window_start(earlier, me, now)
+    reviews = WN.gather_reviews(root)
+    try:
+        seeds = WN.collect_seeds(items, reviews, WN.gather_reports(start, me, since), me, since)
+        ready = WN.promoted_ready(root, items)
+        model = SV.compile_survey(
+            root,
+            session=me,
+            items=items,
+            ready=ready,
+            seeds=seeds,
+            now=now,
+            live_ids=_survey_live_ids(worklist, me),
+            plans=_survey_plans(root, words),
+        )
+    except Exception as exc:
+        sys.stderr.write(
+            M.CLI_WRITERS_NOW_SURVEY_FAILED % {"err": "%s: %s" % (type(exc).__name__, exc)}
+        )
+        sys.exit(1)
+    fields = WN.round_fields(root, me, model.state_sig, now, quiet=model.quiet, rows=rows)
+    # THE SKIP CAP (SKIP_CAP consecutive skips, about three hours): the state is still the previous round's and still quiet, yet `round_fields` refuses another skip, so this round is a normal one and every cached judgment is put to the judge once more.
+    mine = [
+        r
+        for r in rows
+        if C.same_session(str(r["session"]), me) or C.owned_by_me(str(r["session"]), me)
+    ]
+    capped = (
+        not fields["skip"]
+        and model.quiet
+        and WN.skip_run(mine) >= WN.SKIP_CAP
+        and mine[-1].get("state_sig") == model.state_sig
+    )
+    path = pathlib.Path(survey)
+    armed_dir = path.with_name(path.stem + "-armed")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    drafts = _survey_armed_drafts(SV, model, armed_dir)
+    path.write_text(SV.render(model, armed_dir=str(armed_dir)), encoding="utf-8")
+    unsure = _survey_unsure_rows(SV, model, rejudge=capped)
+    unsure_path = _survey_unsure_path(survey)
+    unsure_path.write_text(
+        "".join(json.dumps(u, sort_keys=True) + "\n" for u in unsure), encoding="utf-8"
+    )
+    if dry:
+        print(M.CLI_WRITERS_NOW_SURVEY_DRY % {"survey": survey})
+    else:
+        try:
+            row, _text = WN.start_round(
+                root,
+                me,
+                survey,
+                now,
+                items,
+                reviews,
+                lambda since_: WN.gather_reports(start, me, since_),
+                verdict=lambda: ready,
+                compiled=fields,
+            )
+        except WN.CopiedSurveyError as exc:
+            _die2(str(exc))
+        if rerun:
+            # `start_round` wrote the seeds since the first run of this round; the file is rewritten with the seeds the survey was compiled from.
+            pathlib.Path(row["seeds"]).write_text(
+                WN.render_seeds(seeds, row["round"], me, since), encoding="utf-8"
+            )
+        if fields["skip"]:
+            print(
+                M.CLI_WRITERS_NOW_SURVEY_SKIP
+                % {
+                    "round": row["round"],
+                    "at": row["at"],
+                    "same": fields["same_as"],
+                    "survey": survey,
+                }
+            )
+        else:
+            print(
+                M.CLI_WRITERS_NOW_STARTED
+                % {"round": row["round"], "at": row["at"], "survey": survey}
+            )
+        print(
+            M.CLI_WRITERS_NOW_SURVEY_FILES
+            % {
+                "n": len(seeds),
+                "seeds": row["seeds"],
+                "ready": row["ready"],
+                "ledger": WN.LEDGER_REL,
+            }
+        )
+    print("state_sig: %s" % model.state_sig)
+    print(
+        M.CLI_WRITERS_NOW_SURVEY_COUNTS
+        % {
+            "boxes": len(model.rows),
+            "totals": ", ".join("%s %d" % kv for kv in model.totals.items()) or "none",
+            "clusters": len(model.clusters),
+            "free": " ".join(model.free) or "none",
+            "held": len(model.held),
+            "drafts": drafts,
+            "unstaffed": " ".join(
+                t for t, v in model.targets.items() if v["startable"] and v["state"] == "unstaffed"
+            )
+            or "none",
+        }
+    )
+    if capped:
+        print(M.CLI_WRITERS_NOW_SURVEY_CAPPED % {"cap": WN.SKIP_CAP})
+    if not unsure:
+        print(M.CLI_WRITERS_NOW_SURVEY_NO_UNSURE)
+        return
+    print(
+        M.CLI_WRITERS_NOW_SURVEY_UNSURE
+        % {
+            "n": len(unsure),
+            "path": unsure_path,
+            "who": me[:8],
+            "survey": survey,
+            "classes": ", ".join(SV.JUDGED_CLASSES),
+        }
+    )
+    for u in unsure[:CLI_SURVEY_UNSURE_SHOWN]:
+        print(
+            "  - %s %s %s [%s] candidates: %s; failing check: %s"
+            % (
+                u["plan"],
+                u["sig"],
+                u["id"] or "-",
+                u["rule"] if not u["judged"] else "%s, judged %s" % (u["rule"], u["judged"]),
+                ", ".join(u["candidates"]) or "any class",
+                " ".join(str(u["check"]).split())[:160],
+            )
+        )
+    if len(unsure) > CLI_SURVEY_UNSURE_SHOWN:
+        print(
+            M.CLI_WRITERS_NOW_SURVEY_MORE
+            % {"n": len(unsure) - CLI_SURVEY_UNSURE_SHOWN, "path": unsure_path}
+        )
+
+
+# How many UNSURE rows `--writers-now-survey` prints; the rest are counted and all of them are in the UNSURE file.
+CLI_SURVEY_UNSURE_SHOWN = 40
+
+
+def _survey_judge_cli(argv):
+    """`--survey-judge <me> <unsure-file> <plan> <sig> <class> <evidence...>` or `--survey-judge <me> <unsure-file> --from <answers.jsonl>`: append judgments to agent/ledgers/survey-judgments.jsonl (`wl_survey.append_judgment`). The key of each answer (plan, sig, block hash, binding state) is read from the UNSURE file `--writers-now-survey` wrote, so no answer is recorded for a row the compiler did not ask about, and a box that changed since has a new key and is asked again. Every answer is validated before any is written. The compiler replays the answers on its next run; rerunning `--writers-now-survey` onto the same survey path is the round's final write. Never commits."""
+    if len(argv) < 5 or not C.PREFIX_RE.match(argv[1]):
+        sys.stderr.write(M.CLI_SURVEY_JUDGE_USAGE)
+        sys.exit(2)
+    me, unsure_file = argv[1], argv[2]
+    _identity_or_die(me, _die2)
+    import wl_survey as SV
+
+    root = pathlib.Path(C.project_root(C.project_start()) or os.getcwd())
+    if argv[3] == "--from":
+        if len(argv) != 5:
+            sys.stderr.write(M.CLI_SURVEY_JUDGE_USAGE)
+            sys.exit(2)
+        answers = []
+        try:
+            lines = pathlib.Path(argv[4]).read_text(encoding="utf-8").splitlines()
+        except OSError as exc:
+            _die2("REFUSED: the answers file %s cannot be read (%s)" % (argv[4], exc))
+        for n, line in enumerate(lines, 1):
+            if not line.strip():
+                continue
+            try:
+                got = json.loads(line)
+            except ValueError:
+                got = None
+            if not isinstance(got, dict):
+                _die2("REFUSED: %s line %d is not a JSON object" % (argv[4], n))
+            answers.append(
+                tuple(str(got.get(k) or "") for k in ("plan", "sig", "class", "evidence"))
+            )
+    else:
+        if len(argv) < 7:
+            sys.stderr.write(M.CLI_SURVEY_JUDGE_USAGE)
+            sys.exit(2)
+        answers = [(argv[3], argv[4], argv[5], " ".join(argv[6:]))]
+    asked: dict[tuple[str, str], dict] = {}
+    try:
+        for line in pathlib.Path(unsure_file).read_text(encoding="utf-8").splitlines():
+            got = json.loads(line)
+            asked[(str(got["plan"]), str(got["sig"]))] = got
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        _die2(
+            "REFUSED: the UNSURE file %s cannot be read (%s: %s); it is the `<survey stem>-unsure.jsonl` that --writers-now-survey writes"
+            % (unsure_file, type(exc).__name__, exc)
+        )
+    at = C.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    planned = []
+    for plan, sig, cls, evidence in answers:
+        ask = asked.get((plan.rsplit("/", 1)[-1], sig))
+        if ask is None:
+            _die2(
+                "REFUSED: %s %s is not a row of %s; the compiler asks only about the rows it lists"
+                % (plan, sig, unsure_file)
+            )
+        if cls not in SV.JUDGED_CLASSES:
+            _die2(
+                "REFUSED: %s %s: %r is not a judged class (UNSURE is the question, not an answer); one of: %s"
+                % (plan, sig, cls, ", ".join(SV.JUDGED_CLASSES))
+            )
+        if len(evidence.strip()) < CLI_SURVEY_EVIDENCE_MIN:
+            _die2(
+                "REFUSED: %s %s: the evidence is under %d characters; name the file, line or command that decides the class"
+                % (plan, sig, CLI_SURVEY_EVIDENCE_MIN)
+            )
+        planned.append(
+            {
+                "plan": ask["plan"],
+                "sig": ask["sig"],
+                "block": str(ask.get("block") or ""),
+                "binding": str(ask.get("binding") or ""),
+                "class": cls,
+                "evidence": evidence.strip(),
+                "by": me[:8],
+                "at": at,
+            }
+        )
+    for row in planned:
+        SV.append_judgment(root, row)
+    left = len(asked) - len({(r["plan"], r["sig"]) for r in planned})
+    print(
+        M.CLI_SURVEY_JUDGED
+        % {
+            "n": len(planned),
+            "ledger": SV.LEDGER_REL,
+            "left": left,
+            "file": unsure_file,
+            "who": me[:8],
+        }
+    )
+
+
+# The shortest evidence `--survey-judge` records: a judgment is replayed until the box changes, so it names what decided it.
+CLI_SURVEY_EVIDENCE_MIN = 12
+
+
 CLI_ARMED_USAGE = """usage:
   worklist.py --arm <me> <id> --when <token> [--when <token> ...] (--run agent/<me8>/armed/<id>.md | --run-cmd "<line>") [--lease <lease-id>] [--expires +<hours>]
   worklist.py --disarm <me> <id> --why <text>
@@ -4545,6 +4926,12 @@ def main():
         return True
     if sys.argv[1:2] == ["--writers-now-start"]:
         _writers_now_start_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--writers-now-survey"]:
+        _writers_now_survey_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--survey-judge"]:
+        _survey_judge_cli(sys.argv[1:])
         return True
     if sys.argv[1:2] and sys.argv[1] in (
         "--arm",

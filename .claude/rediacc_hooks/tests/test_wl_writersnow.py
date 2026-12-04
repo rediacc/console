@@ -257,12 +257,20 @@ def test_the_cli_prints_the_seeds_path(wl) -> None:
     assert ledger_rows(wl)[0]["seeds"] == str(seeds_file)
 
 
-def test_the_skill_hands_the_seeds_file_to_the_survey() -> None:
+def test_the_skill_runs_the_compiler_and_judges_only_the_unsure_rows() -> None:
     text = SKILL.read_text(encoding="utf-8")
-    assert "--writers-now-start <me> <survey path>" in text
+    assert "--writers-now-survey <me> <survey path>" in text
+    assert "Bash(.claude/hooks/stop/worklist.py --writers-now-survey:*)" in text
+    assert "Bash(.claude/hooks/stop/worklist.py --survey-judge:*)" in text
     assert "<branch>-<UTC stamp>-seeds.md" in text
-    assert "classify EVERY seed" in text
+    assert "<branch>-<UTC stamp>-unsure.jsonl" in text
     assert "`## Seeds`" in text
+    assert "UNSURE rows are the only boxes a model reads" in text
+    assert "Judge before the final write" in text
+    # The group cell the Stop hook reads: the nine-group token first.
+    assert "`CODE (HELD)`" in text
+    # No step orders a survey agent to sort the whole queue any more.
+    assert "sorts every open box of the round and writes" not in text
 
 
 # ---- WN2: the cadence check ----------------------------------------------------
@@ -359,7 +367,7 @@ def test_stop_hook_blocks_at_high_with_no_round(wl) -> None:
     got = wl.run()
     assert got.decision == "block", got.out[:600]
     assert "WRITERS-NOW DUE" in got.out, got.out[:1200]
-    assert "--writers-now-start %s" % wlfix.ME in got.out
+    assert "--writers-now-survey %s" % wlfix.ME in got.out
 
 
 def test_stop_hook_control_a_round_ten_minutes_ago_is_silent(wl) -> None:
@@ -1353,3 +1361,218 @@ def test_control_the_real_current_queue_sig_takes_one_argument_and_reads_unknown
         }
     ]
     assert WN.judge_round(tmp_path, rows[0], None, NOW) != ""
+
+
+# ---- `--writers-now-survey` and `--survey-judge` (operator ruling ASKED:2026-12-04T05:47Z, writer W4) ----
+#
+# The verbs are driven through the real CLI against a `wlfix` sandbox whose project holds one Promoted plan. The plan's boxes are an `[operator]` box (classed by rule, nothing to staff) and, where a case asks, an untagged box no rule decides (UNSURE). Every reader the compiler has (the queue, the dependency graph, the ready verdict, the lease bindings) is the real one.
+SV = wlfix.import_wl("wl_survey")
+
+FX_HEAD = (
+    "# PLAN\nStatus: approved\nOwner: deadbeef\nDepends-On: no-dep -- stands alone in this fixture\n"
+    "Priority: P2 -- seed\nConcurrency: parallel\nOwns: docs/fx/**\n\n## Boxes\n"
+)
+FX_OPERATOR = "- [ ] O1 [operator] decide the price of the second seat\n"
+FX_UNTAGGED = "- [ ] U1 a thing nobody tagged\n"
+FX_REWORDED = "- [ ] U1 a thing nobody tagged, now with a second clause\n"
+
+
+def fx_plan(wl, *boxes) -> pathlib.Path:
+    """Write the fixture plan with `boxes` and promote it in the sandbox's QUEUE.md (once)."""
+    folder = wl.proj / "agent" / "plans"
+    plan = folder / "PLAN-fx.md"
+    plan.write_text(FX_HEAD + "".join(boxes), encoding="utf-8")
+    queue = folder / "QUEUE.md"
+    text = queue.read_text(encoding="utf-8")
+    if "PLAN-fx.md" not in text:
+        head, _, tail = text.partition("## Promoted\n")
+        queue.write_text(
+            head + "## Promoted\n\n1. agent/plans/PLAN-fx.md\n" + tail, encoding="utf-8"
+        )
+    return plan
+
+
+def survey_cli(wl, name, *extra):
+    path = wl.base / "wn" / name
+    got = wl.cli("--writers-now-survey", wlfix.ME, str(path), *extra)
+    return got, path
+
+
+def unsure_rows(path) -> list[dict]:
+    file = path.with_name(path.stem + "-unsure.jsonl")
+    return [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()]
+
+
+def test_the_survey_verb_twice_on_an_unchanged_state_writes_a_round_then_a_skip_round(wl) -> None:
+    """The control of the compiler's cadence: the first run records a normal compiled round, the second run on the unchanged quiet state records a skip round, and `due` stays silent on it with no agent having read anything."""
+    fx_plan(wl, FX_OPERATOR)
+    first, a = survey_cli(wl, "a.md")
+    assert first.rc == 0, first.err
+    assert "round %s started" % ledger_rows(wl)[0]["round"] in first.out
+    assert "UNSURE: 0" in first.out
+    second, b = survey_cli(wl, "b.md")
+    assert second.rc == 0, second.err
+    rows = ledger_rows(wl)
+    assert len(rows) == 2
+    normal, skip = rows
+    assert (normal["compiled"], normal["skip"], normal["same_as"]) == (True, False, None)
+    assert (skip["compiled"], skip["skip"], skip["same_as"]) == (True, True, normal["round"])
+    assert skip["state_sig"] == normal["state_sig"]
+    assert normal["open_sig"]
+    assert skip["open_sig"] == normal["open_sig"]
+    assert "SKIP round" in second.out
+    # The survey embeds the row's state_sig through the reader's own writer, and both files hold the same bytes.
+    assert WN.embedded_state_sig(b.read_text(encoding="utf-8")) == skip["state_sig"]
+    assert a.read_bytes() == b.read_bytes()
+    # The seeds and ready files of `--writers-now-start` are written beside the survey.
+    assert pathlib.Path(skip["seeds"]).is_file()
+    assert pathlib.Path(skip["ready"]).is_file()
+    now = WN.C.utcnow()
+    fires, facts = WN.due(WN.read_rounds(wl.proj), wlfix.ME, now, 1, DEV, root=wl.proj)
+    assert (fires, facts["not_counted"]) == (False, "")
+    assert WN.judge_round(wl.proj, skip, normal, now, before=[normal]) == ""
+
+
+def test_the_survey_verb_records_a_normal_round_when_the_state_moved(wl) -> None:
+    """Control of the skip: a box added between the two runs moves the state_sig, so the second round is a normal one."""
+    fx_plan(wl, FX_OPERATOR)
+    first, _a = survey_cli(wl, "a.md")
+    assert first.rc == 0, first.err
+    fx_plan(wl, FX_OPERATOR, "- [ ] O2 [operator] decide the price of the third seat\n")
+    second, _b = survey_cli(wl, "b.md")
+    assert second.rc == 0, second.err
+    normal, moved = ledger_rows(wl)
+    assert moved["state_sig"] != normal["state_sig"]
+    assert (moved["compiled"], moved["skip"], moved["same_as"]) == (True, False, None)
+
+
+def test_an_unjudged_unsure_row_is_listed_and_the_round_is_never_a_skip(wl) -> None:
+    fx_plan(wl, FX_OPERATOR, FX_UNTAGGED)
+    first, a = survey_cli(wl, "a.md")
+    assert first.rc == 0, first.err
+    asked = unsure_rows(a)
+    assert [(u["plan"], u["id"]) for u in asked] == [("PLAN-fx.md", "U1")]
+    assert "a thing nobody tagged" in asked[0]["text"]
+    assert asked[0]["check"]
+    assert "UNSURE: 1 row(s)" in first.out
+    assert "PLAN-fx.md %s U1" % asked[0]["sig"] in first.out
+    assert "--survey-judge %s" % wlfix.ME[:8] in first.out
+    # The same state again: an unjudged UNSURE row keeps the round from being a skip.
+    second, _b = survey_cli(wl, "b.md")
+    assert second.rc == 0, second.err
+    assert [r["skip"] for r in ledger_rows(wl)] == [False, False]
+
+
+def test_a_judged_unsure_box_is_not_listed_again_until_its_key_changes(wl) -> None:
+    plan = fx_plan(wl, FX_OPERATOR, FX_UNTAGGED)
+    first, a = survey_cli(wl, "a.md")
+    assert first.rc == 0, first.err
+    (ask,) = unsure_rows(a)
+    unsure_file = str(a.with_name("a-unsure.jsonl"))
+    judged = wl.cli(
+        "--survey-judge",
+        wlfix.ME,
+        unsure_file,
+        "PLAN-fx.md",
+        ask["sig"],
+        "OPERATOR",
+        "the box asks for a price, which only the operator sets",
+    )
+    assert judged.rc == 0, judged.err
+    assert "judged 1 row(s)" in judged.out
+    (answer,) = SV.read_judgments(wl.proj)
+    assert {k: answer[k] for k in ("plan", "sig", "block", "binding", "class")} == {
+        "plan": "PLAN-fx.md",
+        "sig": ask["sig"],
+        "block": ask["block"],
+        "binding": ask["binding"],
+        "class": "OPERATOR",
+    }
+    # The final write onto the same path: the row carries the judged class and nothing is asked.
+    final, _a = survey_cli(wl, "a.md")
+    assert final.rc == 0, final.err
+    assert unsure_rows(a) == []
+    assert "UNSURE: 0" in final.out
+    text = a.read_text(encoding="utf-8")
+    assert WN.survey_rows(text)[ask["sig"]][0] == "OPERATOR"
+    assert "judged" in text
+    # And the round after it, unchanged and quiet, is a skip round.
+    again, _c = survey_cli(wl, "c.md")
+    assert again.rc == 0, again.err
+    assert [r["skip"] for r in ledger_rows(wl)] == [False, False, True]
+    # The key changes with the box block: the reworded box is asked about again.
+    plan.write_text(FX_HEAD + FX_OPERATOR + FX_REWORDED, encoding="utf-8")
+    moved, d = survey_cli(wl, "d.md")
+    assert moved.rc == 0, moved.err
+    (asked_again,) = unsure_rows(d)
+    assert asked_again["id"] == "U1"
+    assert asked_again["block"] != ask["block"]
+    assert "UNSURE: 1 row(s)" in moved.out
+    assert ledger_rows(wl)[-1]["skip"] is False
+
+
+def test_survey_judge_refuses_a_row_the_compiler_did_not_ask_about_and_a_class_that_is_none(
+    wl,
+) -> None:
+    fx_plan(wl, FX_OPERATOR, FX_UNTAGGED)
+    first, a = survey_cli(wl, "a.md")
+    assert first.rc == 0, first.err
+    (ask,) = unsure_rows(a)
+    unsure_file = str(a.with_name("a-unsure.jsonl"))
+    evidence = "the box asks for a price, which only the operator sets"
+    for argv, why in (
+        (("PLAN-fx.md", "0" * 8, "OPERATOR", evidence), "is not a row of"),
+        (("PLAN-fx.md", ask["sig"], "UNSURE", evidence), "is not a judged class"),
+        (("PLAN-fx.md", ask["sig"], "OPERATOR", "short"), "the evidence is under"),
+    ):
+        got = wl.cli("--survey-judge", wlfix.ME, unsure_file, *argv)
+        assert got.rc != 0
+        assert why in got.err, got.err
+    assert SV.read_judgments(wl.proj) == []
+    # A batch is checked whole before any answer is written: one bad line leaves the ledger empty.
+    answers = wl.base / "answers.jsonl"
+    good = {"plan": "PLAN-fx.md", "sig": ask["sig"], "class": "OPERATOR", "evidence": evidence}
+    answers.write_text(
+        json.dumps(good) + "\n" + json.dumps({**good, "sig": "0" * 8}) + "\n", encoding="utf-8"
+    )
+    got = wl.cli("--survey-judge", wlfix.ME, unsure_file, "--from", str(answers))
+    assert got.rc != 0
+    assert SV.read_judgments(wl.proj) == []
+    # Control: the good line alone is recorded.
+    answers.write_text(json.dumps(good) + "\n", encoding="utf-8")
+    got = wl.cli("--survey-judge", wlfix.ME, unsure_file, "--from", str(answers))
+    assert got.rc == 0, got.err
+    assert [j["class"] for j in SV.read_judgments(wl.proj)] == ["OPERATOR"]
+
+
+def test_a_dry_run_writes_the_survey_and_records_no_round(wl) -> None:
+    fx_plan(wl, FX_OPERATOR, FX_UNTAGGED)
+    got, a = survey_cli(wl, "a.md", "--dry-run")
+    assert got.rc == 0, got.err
+    assert "dry run" in got.out
+    assert WN.embedded_state_sig(a.read_text(encoding="utf-8"))
+    assert len(unsure_rows(a)) == 1
+    assert not (wl.proj / WN.LEDGER_REL).exists()
+    assert not a.with_name("a-seeds.md").exists()
+
+
+def test_the_survey_verb_refuses_a_missing_path_and_a_foreign_session(wl) -> None:
+    got = wl.cli("--writers-now-survey", wlfix.ME)
+    assert got.rc == 2
+    assert "usage: --writers-now-survey" in got.err
+    got = wl.cli("--writers-now-survey", "cafe1234", str(wl.base / "s.md"))
+    assert got.rc != 0
+    assert not (wl.proj / WN.LEDGER_REL).exists()
+    got = wl.cli("--survey-judge", wlfix.ME)
+    assert got.rc == 2
+    assert "usage: --survey-judge" in got.err
+
+
+def test_the_due_messages_name_the_compiler_verb_and_no_survey_agent() -> None:
+    """The Stop hook's writers-now wording orders the compiler, which records an unchanged round with no agent."""
+    msgs = wlfix.import_wl("worklist_messages")
+    for name in ("V_WRITERS_NOW_DUE", "V_WRITERS_NOW_REFRESH"):
+        text = getattr(msgs, name)
+        assert "--writers-now-survey %(who)s <survey path>" in text, name
+        assert "--writers-now-start" not in text, name
+        assert "no agent" in text, name

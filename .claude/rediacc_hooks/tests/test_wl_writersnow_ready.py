@@ -204,11 +204,12 @@ def test_start_round_writes_the_ready_verdict_beside_the_survey(tmp_path):
     assert "| PLAN-coupons.md | %s | CP1 | waits on PLAN-billing.md" % CP1 in text
 
 
-def test_the_skill_hands_the_ready_file_to_the_survey_and_states_the_rule():
+def test_the_skill_names_the_ready_file_beside_the_survey_and_states_the_rule():
     commands = pathlib.Path(plan_gate.STOP_DIR).parents[1] / "commands"
     text = (commands / "writers-now.md").read_text(encoding="utf-8")
     assert "-ready.md" in text
-    assert "Its brief names the seeds file and the ready file of step 0" in text
+    # The compiler of step 0 writes the verdict beside the survey and reads it as its rule 7 and 8 input; no agent is handed the file any more.
+    assert "the mechanical ready verdict of `wl_boxready.ready_boxes`" in text
     assert "satisfies `Depends-On:` for downstream `[writer]` boxes" in text
     assert "downstream live boxes still wait" in text
 

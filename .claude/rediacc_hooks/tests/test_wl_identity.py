@@ -29,7 +29,13 @@ XDIST_GROUP = "wl-identity-l1"
 
 
 #: Exit codes an ACCEPTED run of a verb ends with when the git-less fixture makes it answer with a refusal of its own (see the 184 loop).
-ACCEPTED_RC = {"--add-many": 2, "--promote": 1, "--hint-resolve": 2, "--armed-start": 1}
+ACCEPTED_RC = {
+    "--add-many": 2,
+    "--promote": 1,
+    "--hint-resolve": 2,
+    "--armed-start": 1,
+    "--survey-judge": 2,
+}
 
 
 def l1run(fix, *argv: str, peer: str = "") -> wlfix.Result:
@@ -554,6 +560,18 @@ def drive_l1(fix) -> L1Drive:
             "--writers-now-start @WHO@ %s" % (fix.base / "l1-writers-now.md"),
             "writers-now round",
         ),
+        # The survey compiler's verbs (operator ruling ASKED:2026-12-04T05:47Z). The dry run compiles the fixture's empty Promoted queue and records nothing; the judge is refused for its missing UNSURE file, after the same _identity_or_die a recorded round and a written judgment pass.
+        (
+            "--writers-now-survey",
+            "--writers-now-survey @WHO@ %s --dry-run" % (fix.base / "l1-survey.md"),
+            "dry run: survey",
+        ),
+        (
+            "--survey-judge",
+            "--survey-judge @WHO@ %s PLAN-l1.md 00000000 OPERATOR l1-evidence-text"
+            % (fix.base / "l1-absent-unsure.jsonl"),
+            "the UNSURE file",
+        ),
         # The per-commit review verbs (agent/plans/PLAN-per-commit-review.md section 6), each driven in its no-argument mode: the fixture has no git repository, so HEAD is on no branch and each verb answers without touching a review file, after the same argv parse and _identity_or_die its write modes run.
         ("--review-mark", "--review-mark @WHO@", "open per-commit review findings"),
         ("--review-commit", "--review-commit @WHO@", "no finished review file"),
@@ -689,6 +707,8 @@ def test_185_anti_vacuity_the_verb_list_is_derived_from_the_source_not_typed_her
         "--doctor",
         # --import-tmp relocates bytes this machine already had, from the legacy TMPDIR log into the tracked store. It claims no ownership: every item keeps the owner it already carried, which is why it takes no `<me>`.
         "--import-tmp",
+        # --plan-boxes is a pure READ of one plan file: `--plan-boxes <PLAN-file>.md` prints each open box's signature and its ready `Plan-Box:` trailer. Its argv holds no `<me>`, it writes nothing and touches no item, so there is no identity for a table row to substitute. IF IT EVER TAKES A `<me>`, delete this line.
+        "--plan-boxes",
         # The catalogue.
         "--help",
         "-h",

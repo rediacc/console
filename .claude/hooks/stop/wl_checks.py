@@ -7828,6 +7828,7 @@ def _stop_store_freshness(ns):
     if _lw:
         vadd("lessons-weekly", False, _lw)
     # ---- THE WRITERS-NOW CADENCE (agent/plans/PLAN-writers-now-cadence.md WN2, operator ruling #ac2de21f, halved by the operator request of 2026-11-26): no /writers-now round of this session in the last 30 minutes (wl_writersnow.WINDOW_MIN) while the Promoted queue has an open box. effort.json blocks it at `high` and advises at `smart`; it stands down in the landing tree and the merge phase (wl_writersnow.stand_down), and the capacity refill below shares the key, its levels and its stand-down. A read that fails goes to the read-failure note, never to a silent pass.
+    # THE REMEDY IS THE COMPILER (operator ruling ASKED:2026-12-04T05:47Z): the messages name `worklist.py --writers-now-survey`, which compiles the survey and records the round in one command. A compiled round is judged by its row alone (`wl_writersnow.judge_round`: the survey embeds the row's state_sig, and a skip row sits on an unmoved queue signature), so an unchanged round counts with no survey agent: `_wn_live` below matters only for a round an agent still writes.
     try:
         import wl_writersnow
 
