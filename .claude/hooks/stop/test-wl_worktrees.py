@@ -604,7 +604,12 @@ def control_owner_blocks(tmp):
     check("a finished lease with a commit blocks", ids(got["unlanded"]), ["clean"])
     check("the block names the commit", got["unlanded"][0]["commits"], {".": [sha]})
     check("the block counts no dirty path", got["unlanded"][0]["dirty"], 0)
-    check("the block names `land`", "./run.sh worktree land clean" in got["lines"], True)
+    check("the block names the lease", "clean (" in got["lines"], True)
+    check(
+        "the block names `land --batch-all`",
+        "./run.sh worktree land --batch-all --all --me" in got["lines"],
+        True,
+    )
     check("the owner's figures ran git status", got["statuses"] > 0, True)
     (lease / "c.txt").write_text("c\n", encoding="utf-8")
     got = read(tmp, main)
@@ -1347,7 +1352,8 @@ def control_real_hook(tmp):
     got = hook_stop(fix, env)
     check("the hook blocks an owner's finished lease", got.decision, "block")
     check("the block is this check's", needle in got.out, True)
-    check("the block names land", "./run.sh worktree land w1" in got.out, True)
+    check("the block names land", "./run.sh worktree land --batch-all" in got.out, True)
+    check("the block lists the lease", "w1 (" in got.out, True)
     cached = hook_state(fix).get("worktrees", {}).get("w1", {})
     check("the state doc keeps the figures for the next stop", bool(cached.get("sig")), True)
 

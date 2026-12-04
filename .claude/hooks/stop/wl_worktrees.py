@@ -17,6 +17,7 @@ A STOP WITH NOTHING MOVED RUNS NO STATUS. Full figures are this session's leases
 
 from __future__ import annotations
 
+import calendar
 import contextlib
 import hashlib
 import importlib.util
@@ -867,6 +868,7 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
                 "dirty": entry["dirty"],
                 "commits": entry["commits"],
                 "classes": resolver_classes(root, entry.get("paths") or {}),
+                "finished_at": finished_at(root, lease_id, record),
             }
             # An armed action naming this lease makes the hold legitimate while it covers (wl_armed.covers): the row is listed armed, and `armed-action-due` blocks once the trigger fires. An uncovered row (no arm, or one expired, voided or started) still blocks.
             cover = (armed or {}).get(lease_id)
@@ -948,8 +950,58 @@ def review_fixes(root, finding_ids):
     return out
 
 
+BATCH_LEASES = 4
+BATCH_WAIT_SECONDS = 20 * 60
+
+
+def finished_at(root, lease_id, record=None):
+    """Epoch seconds the lease's agent reached its final stop (`mark_finished`), else the record's `created_at`, else 0 when neither reads."""
+    dirs = C._git_dirs(pathlib.Path(root))
+    if dirs is not None:
+        try:
+            body = json.loads((dirs[1] / RECORD_DIR / (lease_id + ".finished")).read_text("utf-8"))
+            return float(body.get("finished_at") or 0)
+        except (OSError, ValueError, AttributeError):
+            pass
+    stamp = str((record or {}).get("created_at") or "")
+    try:
+        return calendar.timegm(time.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        return 0
+
+
+def batch_due(leases, now, live_writers):
+    """(due, reason) for the big-batch landing trigger (operator ruling 2026-12-04): fires with BATCH_LEASES finished leases waiting, or the oldest waited BATCH_WAIT_SECONDS, or no writer of the session live. `leases` is a list of rows carrying `finished_at` (epoch seconds, 0 or absent = unknown, never old), `now` epoch seconds, `live_writers` the count of this session's live writers (or a list of them)."""
+    count = len(leases)
+    if not count:
+        return False, "no finished lease waits"
+    if count >= BATCH_LEASES:
+        return True, "%d finished leases wait (trigger at %d)" % (count, BATCH_LEASES)
+    stamps = [
+        float(r.get("finished_at") or 0) for r in leases if float(r.get("finished_at") or 0) > 0
+    ]
+    oldest = (now - min(stamps)) if stamps else 0
+    if oldest >= BATCH_WAIT_SECONDS:
+        return True, "the oldest of %d waited %d min (trigger at %d)" % (
+            count,
+            oldest // 60,
+            BATCH_WAIT_SECONDS // 60,
+        )
+    live = live_writers if isinstance(live_writers, int) else len(live_writers or ())
+    if live <= 0:
+        return True, "no writer of the session is live, %d finished lease(s) wait" % count
+    return False, "%d of %d leases, oldest waited %d min, %d writer(s) live" % (
+        count,
+        BATCH_LEASES,
+        oldest // 60,
+        live,
+    )
+
+
 def unlanded_lines(got, me):
-    """Two lines per blocking lease: its figures (dirty paths, the unlanded commit count and shas, the predicted resolver classes), then the ready `./run.sh worktree land <id> --all --me <me>` that lands it (PLAN-landing-all.md D5). `me` is the stop's session prefix."""
+    """The waiting leases (one row each: dirty paths, unlanded commit count and shas, predicted resolver classes), then ONE ready `./run.sh worktree land --batch-all --all --me <me>` that lands them all in one cycle (big-batch landing, operator ruling 2026-12-04). `me` is the stop's session prefix."""
+    if not got["unlanded"]:
+        return ""
     lines = []
     for row in got["unlanded"]:
         commits = ", ".join(
@@ -958,8 +1010,7 @@ def unlanded_lines(got, me):
         )
         count = sum(len(shas) for shas in row["commits"].values())
         lines.append(
-            "    %s (%s): %d dirty path(s); %d unlanded commit(s): %s; resolver classes: %s\n"
-            "      ./run.sh worktree land %s --all --me %s"
+            "    %s (%s): %d dirty path(s); %d unlanded commit(s): %s; resolver classes: %s"
             % (
                 row["id"],
                 row["path"],
@@ -967,10 +1018,9 @@ def unlanded_lines(got, me):
                 count,
                 commits or "none",
                 ", ".join(row.get("classes") or ()) or "none",
-                row["id"],
-                me,
             )
         )
+    lines.append("      ./run.sh worktree land --batch-all --all --me %s" % me)
     return "\n".join(lines)
 
 
