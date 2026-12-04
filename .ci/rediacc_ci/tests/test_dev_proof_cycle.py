@@ -63,6 +63,8 @@ class Fake:
         self.tree = tree
         self.boxes = list(boxes)
         self.receipt_ok = True
+        # A green drill writes the receipt it produces, unless a test sets this to model one that leaves it absent.
+        self.drills_leave_receipt_missing = False
         self.rcs = rcs or {}
         # `phases`: the VM phases a box's ladder charges, by signature. `admits`: the ladder's answers in call order (the last one repeats; none means every call admits). `why`: a red box's refusal line, by signature.
         self.phases = phases or {}
@@ -113,6 +115,8 @@ class Fake:
     def drill(self, _tree, name):
         self.log("drill", name)
         rc = self.rcs.get("drill-" + name, 0)
+        if not rc and not self.drills_leave_receipt_missing:
+            self.receipt_ok = True
         return (rc, "refused: %s failed" % name) if rc else rc
 
     def deploy(self, _tree, kind):
@@ -910,6 +914,16 @@ def test_a_red_first_drill_skips_the_second(repo, fake):
     fake.rcs["drill-backup"] = 1
     cycle(repo, fake)
     assert ("drill", "backup-onprem") not in fake.calls
+
+
+def test_green_drills_that_leave_the_receipt_missing_stop_before_vm(repo, fake):
+    fake.receipt_ok = False
+    fake.drills_leave_receipt_missing = True
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    assert steps(out)[-1][:2] == ["drills", "rc=1"]
+    assert "the receipt is still missing" in out[-1]
+    assert "vm" not in fake.kinds()
 
 
 def test_the_vm_step_still_reports_an_unmet_receipt_precondition(repo, fake):

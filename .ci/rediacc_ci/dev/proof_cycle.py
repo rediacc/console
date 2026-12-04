@@ -635,6 +635,13 @@ def _drills_step(ctx):
         if rc != 0:
             detail = "drill %s" % name + (": %s" % why if why else "")
             return Outcome(rc, detail)
+    ok, text = ctx.runners.receipt(ctx.tree, head_tree_of(ctx.tree))
+    if not ok:
+        return Outcome(
+            1,
+            "drill %s green, but the receipt is still missing: %s"
+            % (" && drill ".join(BACKUP_DRILLS), text),
+        )
     return Outcome(0, "drill %s" % " && drill ".join(BACKUP_DRILLS))
 
 
