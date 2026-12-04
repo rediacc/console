@@ -3768,6 +3768,8 @@
       "serverFailed": "Le serveur de configuration {{server}} a répondu par une erreur (HTTP {{status}})",
       "writeFailedClosed": "Impossible d'enregistrer : la configuration \"{{config}}\" est stockée sur {{server}}, qui est injoignable. La modification n'a PAS été enregistrée.",
       "writeFailedServerError": "Impossible d'enregistrer : la configuration \"{{config}}\" est stockée sur {{server}}, qui a répondu par une erreur (HTTP {{status}}). La modification n'a PAS été enregistrée.",
+      "configMovedRepointed": "La configuration « {{config}} » a été déplacée vers le magasin d'équipe {{store}} lors de l'activation de l'isolation des équipes. Cet appareil y détient un emplacement, son pointeur désigne donc désormais ce magasin. Relancez la commande.",
+      "configMovedEnrol": "La configuration « {{config}} » a été déplacée vers le magasin d'équipe {{store}} lors de l'activation de l'isolation des équipes, et cet appareil n'y détient aucun emplacement. Enrôlez-le avec `{{cmd}}`, puis relancez la commande.",
       "teamForbidden": "La configuration \"{{config}}\" appartient à une équipe dont ce compte n'est pas membre : le serveur de configuration l'a donc refusée. Demandez au propriétaire ou à un administrateur de l'organisation d'ajouter ce compte à cette équipe.",
       "teamForbiddenCachePurged": "La copie hors ligne de la configuration \"{{config}}\" a été supprimée de cet appareil. Les copies faites auparavant ne sont pas récupérées.",
       "teamNotFound": "La configuration \"{{config}}\" désigne l'équipe {{team}}, qui n'appartient pas à cette organisation. Relancez \"{{cmd}}\" pour choisir une équipe de l'organisation.",

@@ -3768,6 +3768,8 @@
       "serverFailed": "El servidor de configuración {{server}} respondió con un error (HTTP {{status}})",
       "writeFailedClosed": "No se puede guardar: la configuración \"{{config}}\" está almacenada en {{server}}, que no está disponible. El cambio NO se guardó.",
       "writeFailedServerError": "No se puede guardar: la configuración \"{{config}}\" está almacenada en {{server}}, que respondió con un error (HTTP {{status}}). El cambio NO se guardó.",
+      "configMovedRepointed": "La configuración \"{{config}}\" se movió al almacén de equipo {{store}} al activarse el aislamiento de equipos. Este dispositivo tiene una ranura allí, así que su puntero ahora apunta a ese almacén. Vuelve a ejecutar el comando.",
+      "configMovedEnrol": "La configuración \"{{config}}\" se movió al almacén de equipo {{store}} al activarse el aislamiento de equipos, y este dispositivo no tiene ninguna ranura allí. Regístralo con `{{cmd}}` y vuelve a ejecutar el comando.",
       "teamForbidden": "La configuración \"{{config}}\" pertenece a un equipo del que esta cuenta no es miembro, así que el servidor de configuración la rechazó. Pide al propietario o a un administrador de la organización que añada esta cuenta a ese equipo.",
       "teamForbiddenCachePurged": "Se eliminó de este dispositivo la copia sin conexión de la configuración \"{{config}}\". Las copias hechas antes no se recuperan.",
       "teamNotFound": "La configuración \"{{config}}\" apunta al equipo {{team}}, que no es un equipo de esta organización. Vuelve a ejecutar \"{{cmd}}\" para elegir un equipo de la organización.",

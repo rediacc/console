@@ -3768,6 +3768,8 @@
       "serverFailed": "Konfiguratsiooniserver {{server}} vastas veaga (HTTP {{status}})",
       "writeFailedClosed": "Salvestamine ebaõnnestus: konfiguratsioon \"{{config}}\" asub serveris {{server}}, mis pole kättesaadav. Muudatust EI salvestatud.",
       "writeFailedServerError": "Salvestamine ebaõnnestus: konfiguratsioon \"{{config}}\" asub serveris {{server}}, mis vastas veaga (HTTP {{status}}). Muudatust EI salvestatud.",
+      "configMovedRepointed": "Konfiguratsioon „{{config}}“ viidi meeskonnahoidlasse {{store}}, kui meeskondade eraldamine sisse lülitati. Sellel seadmel on seal koht, seega osutab selle viit nüüd sellele hoidlale. Käivitage käsk uuesti.",
+      "configMovedEnrol": "Konfiguratsioon „{{config}}“ viidi meeskonnahoidlasse {{store}}, kui meeskondade eraldamine sisse lülitati, ja sellel seadmel pole seal kohta. Registreerige see käsuga `{{cmd}}` ning käivitage seejärel käsk uuesti.",
       "teamForbidden": "Konfiguratsioon \"{{config}}\" kuulub meeskonnale, mille liige see konto ei ole, seega lükkas konfiguratsiooniserver selle tagasi. Palu organisatsiooni omanikul või administraatoril lisada see konto sellesse meeskonda.",
       "teamForbiddenCachePurged": "Konfiguratsiooni \"{{config}}\" võrguühenduseta koopia eemaldati sellest seadmest. Varem tehtud koopiaid see tagasi ei too.",
       "teamNotFound": "Konfiguratsioon \"{{config}}\" viitab meeskonnale {{team}}, mis ei kuulu sellesse organisatsiooni. Organisatsiooni meeskonna valimiseks käivita uuesti \"{{cmd}}\".",

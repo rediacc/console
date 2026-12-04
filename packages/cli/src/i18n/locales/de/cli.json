@@ -3768,6 +3768,8 @@
       "serverFailed": "Config-Server {{server}} hat mit einem Fehler geantwortet (HTTP {{status}})",
       "writeFailedClosed": "Speichern nicht möglich: Konfiguration \"{{config}}\" liegt auf {{server}}, der nicht erreichbar ist. Die Änderung wurde NICHT gespeichert.",
       "writeFailedServerError": "Speichern nicht möglich: Konfiguration \"{{config}}\" liegt auf {{server}}, der mit einem Fehler geantwortet hat (HTTP {{status}}). Die Änderung wurde NICHT gespeichert.",
+      "configMovedRepointed": "Die Konfiguration „{{config}}“ wurde in den Team-Speicher {{store}} verschoben, als die Team-Isolation eingeschaltet wurde. Dieses Gerät hat dort einen Slot, daher verweist sein Zeiger jetzt auf diesen Speicher. Führe den Befehl erneut aus.",
+      "configMovedEnrol": "Die Konfiguration „{{config}}“ wurde in den Team-Speicher {{store}} verschoben, als die Team-Isolation eingeschaltet wurde, und dieses Gerät hat dort keinen Slot. Registriere es mit `{{cmd}}` und führe den Befehl dann erneut aus.",
       "teamForbidden": "Die Konfiguration \"{{config}}\" gehört zu einem Team, in dem dieses Konto kein Mitglied ist, deshalb hat der Konfigurationsserver sie abgelehnt. Bitte den Inhaber oder einen Administrator der Organisation, dieses Konto dem Team hinzuzufügen.",
       "teamForbiddenCachePurged": "Die Offline-Kopie der Konfiguration \"{{config}}\" wurde von diesem Gerät entfernt. Früher angefertigte Kopien werden dadurch nicht zurückgeholt.",
       "teamNotFound": "Die Konfiguration \"{{config}}\" verweist auf das Team {{team}}, das nicht zu dieser Organisation gehört. Führe \"{{cmd}}\" erneut aus, um ein Team der Organisation zu wählen.",

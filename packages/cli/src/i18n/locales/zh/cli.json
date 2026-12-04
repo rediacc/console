@@ -3768,6 +3768,8 @@
       "serverFailed": "配置服务器 {{server}} 返回了错误 (HTTP {{status}})",
       "writeFailedClosed": "无法保存：配置 \"{{config}}\" 存储在不可达的 {{server}} 上。更改未保存。",
       "writeFailedServerError": "无法保存：配置 \"{{config}}\" 存储在 {{server}} 上，服务器返回了错误 (HTTP {{status}})。更改未保存。",
+      "configMovedRepointed": "开启团队隔离后，配置“{{config}}”已迁移到团队存储 {{store}}。此设备在该存储中持有一个密钥槽，因此其指针现已指向该存储。请重新运行该命令。",
+      "configMovedEnrol": "开启团队隔离后，配置“{{config}}”已迁移到团队存储 {{store}}，而此设备在该存储中没有密钥槽。请先用 `{{cmd}}` 注册此设备，然后重新运行该命令。",
       "teamForbidden": "配置 \"{{config}}\" 属于此账户不在其中的团队，因此配置服务器拒绝了请求。请让组织的所有者或管理员将此账户加入该团队。",
       "teamForbiddenCachePurged": "已从此设备删除配置 \"{{config}}\" 的离线副本。此前已复制出去的副本无法收回。",
       "teamNotFound": "配置 \"{{config}}\" 指向的团队 {{team}} 不属于此组织。请再次运行 \"{{cmd}}\" 以选择本组织的团队。",

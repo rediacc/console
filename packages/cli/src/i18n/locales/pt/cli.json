@@ -3768,6 +3768,8 @@
       "serverFailed": "O servidor de configuração {{server}} respondeu com um erro (HTTP {{status}})",
       "writeFailedClosed": "Não é possível guardar: a configuração \"{{config}}\" está armazenada em {{server}}, que está inacessível. A alteração NÃO foi guardada.",
       "writeFailedServerError": "Não é possível guardar: a configuração \"{{config}}\" está armazenada em {{server}}, que respondeu com um erro (HTTP {{status}}). A alteração NÃO foi guardada.",
+      "configMovedRepointed": "A configuração \"{{config}}\" foi movida para o armazenamento de equipa {{store}} quando o isolamento de equipas foi ativado. Este dispositivo tem uma vaga aí, pelo que o seu ponteiro passa a apontar para esse armazenamento. Execute o comando novamente.",
+      "configMovedEnrol": "A configuração \"{{config}}\" foi movida para o armazenamento de equipa {{store}} quando o isolamento de equipas foi ativado, e este dispositivo não tem nenhuma vaga aí. Registe-o com `{{cmd}}` e execute o comando novamente.",
       "teamForbidden": "A configuração \"{{config}}\" pertence a uma equipa da qual esta conta não é membro, por isso o servidor de configuração recusou-a. Peça ao proprietário ou a um administrador da organização que adicione esta conta a essa equipa.",
       "teamForbiddenCachePurged": "A cópia offline da configuração \"{{config}}\" foi removida deste dispositivo. As cópias feitas antes não são recuperadas.",
       "teamNotFound": "A configuração \"{{config}}\" aponta para a equipa {{team}}, que não pertence a esta organização. Execute \"{{cmd}}\" novamente para escolher uma equipa da organização.",

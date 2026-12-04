@@ -3768,6 +3768,8 @@
       "serverFailed": "Yapılandırma sunucusu {{server}} bir hatayla yanıt verdi (HTTP {{status}})",
       "writeFailedClosed": "Kaydedilemiyor: \"{{config}}\" yapılandırması, ulaşılamayan {{server}} üzerinde saklanıyor. Değişiklik KAYDEDİLMEDİ.",
       "writeFailedServerError": "Kaydedilemiyor: \"{{config}}\" yapılandırması {{server}} üzerinde saklanıyor ve sunucu bir hatayla yanıt verdi (HTTP {{status}}). Değişiklik KAYDEDİLMEDİ.",
+      "configMovedRepointed": "\"{{config}}\" yapılandırması, ekip yalıtımı açıldığında {{store}} ekip deposuna taşındı. Bu cihazın orada bir yuvası var, bu nedenle işaretçisi artık o depoyu gösteriyor. Komutu yeniden çalıştırın.",
+      "configMovedEnrol": "\"{{config}}\" yapılandırması, ekip yalıtımı açıldığında {{store}} ekip deposuna taşındı ve bu cihazın orada yuvası yok. Cihazı `{{cmd}}` ile kaydedin, ardından komutu yeniden çalıştırın.",
       "teamForbidden": "\"{{config}}\" yapılandırması bu hesabın üyesi olmadığı bir takıma ait olduğundan yapılandırma sunucusu isteği reddetti. Kuruluşun sahibinden veya bir yöneticisinden bu hesabı o takıma eklemesini isteyin.",
       "teamForbiddenCachePurged": "\"{{config}}\" yapılandırmasının çevrimdışı kopyası bu cihazdan silindi. Daha önce alınmış kopyalar geri çağrılmaz.",
       "teamNotFound": "\"{{config}}\" yapılandırmasının gösterdiği {{team}} takımı bu kuruluşa ait değil. Kuruluşun bir takımını seçmek için \"{{cmd}}\" komutunu yeniden çalıştırın.",
