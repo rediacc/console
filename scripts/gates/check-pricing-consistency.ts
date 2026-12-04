@@ -39,13 +39,10 @@ import { fileURLToPath } from 'node:url';
 import type { PlanCode } from '@rediacc/shared/subscription';
 // The PM1 dimensions are not re-exported by the subscription index (packages/shared/src/subscription/index.ts, outside PM4's Owns, reported to the lead), so they come from the constants module directly.
 import {
-  FREE_PROFESSIONAL_LIMITS,
   LARGE_MACHINE_PASS,
   PLAN_CAPS,
-  PLAN_FLOATING_LICENCES,
   PLAN_LIMITS,
   PLAN_ORDER,
-  PLAN_PER_LICENCE_DIMENSIONS,
   PLAN_PRICING,
 } from '@rediacc/shared/subscription/constants';
 import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table';
@@ -53,7 +50,8 @@ import { PLAN_LIMIT_TABLE } from '@rediacc/shared/subscription/plan-limit-table'
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.join(__dirname, '..', '..');
 const WWW_TRANSLATIONS_DIR = path.join(REPO_ROOT, 'packages/www/src/i18n/translations');
-const WWW_DOCS_EN_DIR = path.join(REPO_ROOT, 'packages/www/src/content/docs/en');
+const WWW_DOCS_DIR = path.join(REPO_ROOT, 'packages/www/src/content/docs');
+const WWW_DOCS_EN_DIR = path.join(WWW_DOCS_DIR, 'en');
 
 const PLAN_ID_BY_CODE: Record<string, string> = {
   COMMUNITY: 'community',
@@ -68,8 +66,6 @@ const PAID_PLAN_CODES = PLAN_ORDER.filter((code) => code !== 'COMMUNITY');
 
 // FREE is a plan code but not a priced card: it has no technicalSummary column and no row in either docs table, so a loop over PLAN_ORDER would report its absence as drift. Its limits are judged where they are defined, in packages/shared; this gate ties the DISPLAYED numbers of the priced plans to them.
 const PRICED_PLAN_CODES = PLAN_ORDER.filter((code) => code !== 'FREE');
-
-const GIB = 1024 ** 3;
 
 /** The slice of a translation catalog this gate reads. */
 interface TechnicalSummaryCell {
@@ -111,12 +107,17 @@ interface Sources {
   locales: Record<string, Catalog>;
   /** English docs by file name. */
   docs: Record<string, string>;
+  /** Locale docs pages, keyed `<locale>/<file name>`. */
+  localeDocs: Record<string, string>;
 }
 
 type Findings = string[];
 
 /** Anti-vacuity floor: 13 catalogs ship (en plus 12), so a directory read that finds fewer lost its corpus. */
 const MIN_CATALOGS = 13;
+
+/** Anti-vacuity floor: 12 locales carry both pages. */
+const MIN_LOCALE_DOCS = 24;
 
 function loadSources(): Sources {
   const locales: Record<string, Catalog> = {};
@@ -135,11 +136,24 @@ function loadSources(): Sources {
     );
   }
   const docs: Record<string, string> = {};
-  for (const name of ['subscription-licensing.md', 'account-management.md']) {
+  const localeDocs: Record<string, string> = {};
+  const PAGES = ['subscription-licensing.md', 'account-management.md'];
+  for (const name of PAGES) {
     docs[name] = fs.readFileSync(path.join(WWW_DOCS_EN_DIR, name), 'utf8');
   }
+  for (const loc of Object.keys(locales).map((n) => n.replace(/\.json$/, ''))) {
+    for (const name of PAGES) {
+      const file = path.join(WWW_DOCS_DIR, loc, name);
+      if (fs.existsSync(file)) localeDocs[`${loc}/${name}`] = fs.readFileSync(file, 'utf8');
+    }
+  }
+  if (Object.keys(localeDocs).length < MIN_LOCALE_DOCS) {
+    throw new Error(
+      `VACUOUS: ${Object.keys(localeDocs).length} locale docs page(s) read, floor ${MIN_LOCALE_DOCS}; the read lost its corpus`
+    );
+  }
   if (!en) throw new Error('en.json not found');
-  return { en, locales, docs };
+  return { en, locales, docs, localeDocs };
 }
 
 /** "2,000+" -> 2000; "10" -> 10; strips thousands separators and a trailing "+". */
@@ -153,23 +167,19 @@ function hasPlusSuffix(raw: string): boolean {
   return raw.trim().endsWith('+');
 }
 
-/** A plan's default floating-licence count (one machine each), from PLAN_LIMIT_TABLE. */
-function defaultActivations(code: PlanCode): number {
-  return PLAN_LIMIT_TABLE[code].defaultActivations;
+/** The floating-licence cell the pricing page carries for a plan: its range, "Custom" where the plan is quoted. */
+function licenceCell(code: PlanCode): string {
+  const { min, max } = PLAN_LIMIT_TABLE[code].floatingLicences;
+  if (max === null) return 'Custom';
+  return min === max ? String(min) : `${min} to ${max}`;
 }
 
 /**
- * Machine/floating-license counts must match the plan's default activations
- * (PLAN_LIMIT_TABLE defaultActivations, the bottom of its floating-licence range)
- * numerically, except ENTERPRISE: it is sold through partners with negotiated terms,
- * so customer-facing surfaces display "Custom". PLAN-ui-findings-docs-proof.md PL3
- * replaces this count check with the range semantics.
+ * The floating-licence cell is the plan's range from PLAN_LIMIT_TABLE (one machine per licence), never a bare
+ * count; ENTERPRISE is sold through partners with negotiated terms, so it displays "Custom".
  */
 function machinesDisplayMatches(code: PlanCode, raw: string): boolean {
-  if (code === 'ENTERPRISE' && raw.trim().toLowerCase() === 'custom') {
-    return true;
-  }
-  return parseCount(raw) === defaultActivations(code);
+  return raw.trim() === licenceCell(code);
 }
 
 function isUnlimitedText(raw: string): boolean {
@@ -224,7 +234,7 @@ function checkEnJson(src: Sources): Findings {
     if (!machinesDisplayMatches(code, entry.floatingLicenses ?? '')) {
       fail(
         `en.json technicalSummary.values.${planId}.floatingLicenses = "${entry.floatingLicenses}" ` +
-          `does not match PLAN_LIMIT_TABLE.${code}.defaultActivations = ${defaultActivations(code)} (or "Custom" for ENTERPRISE)`
+          `does not match PLAN_LIMIT_TABLE.${code}.floatingLicences = "${licenceCell(code)}"`
       );
     }
 
@@ -328,13 +338,13 @@ function checkLocales(src: Sources): Findings {
       if (
         licDigits !== '' &&
         code !== 'ENTERPRISE' &&
-        licDigits !== String(defaultActivations(code))
+        licDigits !== licenceCell(code).replace(/\D/g, '')
       ) {
         note(
           planId,
           'floatingLicenses',
           `${name}: technicalSummary.values.${planId}.floatingLicenses = "${entry.floatingLicenses}" ` +
-            `contradicts PLAN_LIMIT_TABLE.${code}.defaultActivations = ${defaultActivations(code)}`
+            `contradicts PLAN_LIMIT_TABLE.${code}.floatingLicences = "${licenceCell(code)}"`
         );
       }
     }
@@ -342,218 +352,164 @@ function checkLocales(src: Sources): Findings {
   return out;
 }
 
-interface MarkdownTableSpec {
-  /** Row labels are ALL CAPS (account-management.md) vs Title Case (subscription-licensing.md). */
-  rowLabelStyle: 'upper' | 'title';
-  /** null: the file's machines column is a range judged by checkPlanModelTable, not a count. */
-  machinesCol: number | null;
-  /** Row label by plan code when it is not the code itself. */
-  labels?: Record<string, string>;
-  issuancesCol: number;
-}
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function checkMarkdownTable(src: Sources, fileName: string, spec: MarkdownTableSpec): Findings {
-  const out: Findings = [];
-  const fail = (m: string) => out.push(m);
-  const content = src.docs[fileName];
-  for (const code of PRICED_PLAN_CODES) {
-    const rowLabel =
-      spec.labels?.[code] ??
-      (spec.rowLabelStyle === 'upper' ? code : code[0] + code.slice(1).toLowerCase());
-    const rowRegex = new RegExp(`\\|\\s*${escapeRegExp(rowLabel)}\\s*\\|([^\\n]+)\\|`, 'i');
-    const rowMatch = rowRegex.exec(content);
-    if (!rowMatch) {
-      fail(`${fileName}: table row for ${rowLabel} not found`);
-      continue;
-    }
-    const cells = rowMatch[1].split('|').map((c) => c.trim());
-    const issuances = parseCount(cells[spec.issuancesCol]);
-    if (spec.machinesCol !== null && !machinesDisplayMatches(code, cells[spec.machinesCol])) {
-      fail(
-        `${fileName} row ${rowLabel}: machines column "${cells[spec.machinesCol]}" does not match ` +
-          `PLAN_LIMIT_TABLE.${code}.defaultActivations = ${defaultActivations(code)} (or "Custom" for ENTERPRISE)`
-      );
-    }
-    if (issuances !== PLAN_LIMITS[code].maxRepoLicenseIssuancesPerMonth) {
-      fail(
-        `${fileName} row ${rowLabel}: issuances column "${cells[spec.issuancesCol]}" does not match ` +
-          `PLAN_LIMITS.${code}.maxRepoLicenseIssuancesPerMonth = ${PLAN_LIMITS[code].maxRepoLicenseIssuancesPerMonth}`
-      );
-    }
-  }
-  return out;
-}
-
-/** Row label in the docs plan-model table by plan code (R1: COMMUNITY is shown as "Registered (free)"). */
-const DOC_PLAN_ROW_LABEL: Record<string, string> = {
-  COMMUNITY: 'Registered (free)',
+/** Plan label in the generated plan-limits table, by plan code. */
+const DOC_PLAN_LABEL: Record<PlanCode, string> = {
+  FREE: 'Free',
+  COMMUNITY: 'Community',
   PROFESSIONAL: 'Professional',
   BUSINESS: 'Business',
   ENTERPRISE: 'Enterprise',
 };
-const DOC_FREE_PROFESSIONAL_LABEL = 'Free Professional';
 
-function parseTable(
-  content: string,
-  headerCell: string
-): Map<string, Record<string, string>> | null {
-  const lines = content.split('\n');
-  const start = lines.findIndex(
-    (l) => l.trim().startsWith('|') && l.includes(headerCell) && l.includes('Floating Licenses')
-  );
-  if (start === -1) return null;
+/** The floating-licence cell of the generated docs table: the range, "N and up" when open-ended. */
+function docLicenceCell(code: PlanCode): string {
+  const { min, max } = PLAN_LIMIT_TABLE[code].floatingLicences;
+  if (max === null) return `${min} and up`;
+  return min === max ? String(min) : `${min} to ${max}`;
+}
+
+const PLAN_LIMITS_REGION = /<!-- >>> gen-docs: plan-limits -->([\s\S]*?)<!-- <<< gen-docs -->/;
+
+/** The plan-limits table inside a page's generated region, rows by plan label. */
+function parseRegionTable(content: string): Map<string, Record<string, string>> | null {
+  const region = PLAN_LIMITS_REGION.exec(content);
+  if (!region) return null;
+  const lines = region[1].split('\n').filter((l) => l.trim().startsWith('|'));
+  if (lines.length < 3) return null;
   const split = (l: string) =>
     l
       .trim()
       .replace(/^\||\|$/g, '')
       .split('|')
       .map((c) => c.trim());
-  const headers = split(lines[start]);
+  const headers = split(lines[0]);
   const rows = new Map<string, Record<string, string>>();
-  for (let i = start + 2; i < lines.length && lines[i].trim().startsWith('|'); i++) {
-    const cells = split(lines[i]);
+  for (const line of lines.slice(2)) {
+    const cells = split(line);
     rows.set(cells[0], Object.fromEntries(headers.map((h, j) => [h, cells[j] ?? ''])));
   }
   return rows;
 }
 
-function dollars(cents: number): string {
-  return `$${cents / 100}`;
+/**
+ * The generated plan-limits table of an English docs page, every cell against PLAN_LIMIT_TABLE: the floating-licence
+ * range, one machine per licence, the per-licence dimensions, the caps and the price. check:ci-doc-region-parity
+ * holds the region to the provider's output; this judges the semantics (a range, never a bare count) directly.
+ */
+function checkPlanLimitsRegion(src: Sources, fileName: string): Findings {
+  const out: Findings = [];
+  const rows = parseRegionTable(src.docs[fileName]);
+  if (!rows) {
+    out.push(`${fileName}: generated plan-limits table (gen-docs: plan-limits region) not found`);
+    return out;
+  }
+  for (const code of PLAN_ORDER) {
+    const label = DOC_PLAN_LABEL[code];
+    const row = rows.get(label);
+    if (!row) {
+      out.push(`${fileName}: plan-limits table row for ${label} not found`);
+      continue;
+    }
+    const entry = PLAN_LIMIT_TABLE[code];
+    const expectText = (header: string, expected: string) => {
+      if ((row[header] ?? '').trim() !== expected) {
+        out.push(
+          `${fileName} row ${label}: "${header}" = "${row[header]}" does not match PLAN_LIMIT_TABLE.${code} = "${expected}"`
+        );
+      }
+    };
+    const expectCap = (header: string, cap: number | null, what: string) => {
+      if (!capCellMatches(cap, row[header] ?? '')) {
+        out.push(
+          `${fileName} row ${label}: "${header}" = "${row[header]}" does not match ${what} = ${cap ?? 'unlimited'}`
+        );
+      }
+    };
+    expectText('Floating licences', docLicenceCell(code));
+    expectText('Machines per licence', String(entry.machinesPerLicence));
+    expectText('Repository size (GB)', String(entry.limits.maxRepositorySizeGb));
+    expectText('Setups per month', String(entry.limits.maxRepoLicenseIssuancesPerMonth));
+    expectCap('Users', entry.caps.maxUsers, `PLAN_LIMIT_TABLE.${code}.caps.maxUsers`);
+    expectCap(
+      'Repositories',
+      entry.caps.maxRepositories,
+      `PLAN_LIMIT_TABLE.${code}.caps.maxRepositories`
+    );
+    expectCap(
+      'CPUs per machine',
+      entry.caps.maxCpusPerMachine,
+      `PLAN_LIMIT_TABLE.${code}.caps.maxCpusPerMachine`
+    );
+    const cents = entry.pricing.monthlyPriceCents;
+    expectText('Monthly price per licence (USD)', cents === 0 ? 'None' : `$${cents / 100}`);
+  }
+  return out;
+}
+
+/** The old model's phrasings: a plan including "one machine", or exactly one floating licence. */
+const ONE_MACHINE_PROSE = [
+  /\b(?:each|every|all)\b[^.\n]*\binclude(?:s)?\s+(?:exactly\s+)?one machine\b/i,
+  /\bone machine per (?:plan|subscription|account)\b/i,
+  /\bexactly one floating licen[cs]e\b/i,
+];
+
+/** Machine semantics in the prose of the English docs: one machine per floating licence, never per plan. */
+function checkMachineProse(src: Sources): Findings {
+  const out: Findings = [];
+  for (const [fileName, content] of Object.entries(src.docs)) {
+    const prose = content.replace(PLAN_LIMITS_REGION, '');
+    for (const re of ONE_MACHINE_PROSE) {
+      const hit = re.exec(prose);
+      if (hit) {
+        out.push(
+          `${fileName}: prose says "${hit[0]}", but a plan carries a range of floating licences and each activates one machine (PLAN_LIMIT_TABLE.*.floatingLicences)`
+        );
+      }
+    }
+  }
+  return out;
+}
+
+/** The plan-limit values that cannot be mistaken for ordinary prose digits: every table number of 20 or more. */
+function distinctivePlanLimitNumbers(): Set<number> {
+  const out = new Set<number>();
+  const add = (n: number | null) => {
+    if (n !== null && n >= 20) out.add(n);
+  };
+  for (const row of Object.values(PLAN_LIMIT_TABLE)) {
+    add(row.floatingLicences.min);
+    add(row.floatingLicences.max);
+    add(row.limits.maxRepositorySizeGb);
+    add(row.limits.maxRepoLicenseIssuancesPerMonth);
+    add(row.caps.maxUsers);
+    add(row.caps.maxRepositories);
+    add(row.caps.maxCpusPerMachine);
+    add(row.pricing.monthlyPriceCents / 100);
+  }
+  return out;
 }
 
 /**
- * The plan-model table in subscription-licensing.md (R1-R8): floating-licence ranges, issuances,
- * users, repositories, CPUs, hosted R2 and the per-licence price, each against shared.
+ * A locale docs page names a plan limit only through a {{limit:<PLAN>.<field>}} placeholder (D1), so a translation never
+ * carries a digit that can drift. Code, links, comments, the generated region and the placeholders are not prose.
  */
-function checkPlanModelTable(src: Sources): Findings {
+function checkLocaleDocDigits(src: Sources): Findings {
   const out: Findings = [];
-  const fileName = 'subscription-licensing.md';
-  const rows = parseTable(src.docs[fileName], 'Plan');
-  if (!rows) {
-    out.push(
-      `${fileName}: plan-model table (header with "Plan" and "Floating Licenses") not found`
-    );
-    return out;
-  }
-  const cell = (label: string, header: string): string | null => {
-    const row = rows.get(label);
-    if (!row) {
-      out.push(`${fileName}: plan-model table row "${label}" not found`);
-      return null;
-    }
-    if (!(header in row)) {
-      out.push(`${fileName}: plan-model table column "${header}" not found`);
-      return null;
-    }
-    return row[header];
-  };
-  const expectCap = (label: string, header: string, cap: number | null, what: string) => {
-    const raw = cell(label, header);
-    if (raw !== null && !capCellMatches(cap, raw)) {
-      out.push(
-        `${fileName} row ${label}: "${header}" = "${raw}" does not match ${what} = ${cap ?? 'unlimited'}`
-      );
-    }
-  };
-
-  const freeProfessional = {
-    ...PLAN_LIMITS.PROFESSIONAL,
-    ...PLAN_CAPS.PROFESSIONAL,
-    ...FREE_PROFESSIONAL_LIMITS,
-  };
-  const specs: {
-    label: string;
-    code: PlanCode;
-    base: typeof freeProfessional | ((typeof PLAN_LIMITS)[PlanCode] & (typeof PLAN_CAPS)[PlanCode]);
-    free: boolean;
-  }[] = [
-    ...PRICED_PLAN_CODES.map((code) => ({
-      label: DOC_PLAN_ROW_LABEL[code],
-      code,
-      base: { ...PLAN_LIMITS[code], ...PLAN_CAPS[code] },
-      free: false,
-    })),
-    {
-      label: DOC_FREE_PROFESSIONAL_LABEL,
-      code: 'PROFESSIONAL',
-      base: freeProfessional,
-      free: true,
-    },
-  ];
-
-  for (const { label, code, base, free } of specs) {
-    const where = free ? 'FREE_PROFESSIONAL_LIMITS' : `PLAN_*.${code}`;
-    expectCap(label, 'Users', base.maxUsers, `${where}.maxUsers`);
-    expectCap(label, 'Repositories', base.maxRepositories, `${where}.maxRepositories`);
-    expectCap(label, 'CPUs per machine', base.maxCpusPerMachine, `${where}.maxCpusPerMachine`);
-
-    const issuances = cell(label, 'Monthly repo license issuances');
-    if (issuances !== null && parseCount(issuances) !== base.maxRepoLicenseIssuancesPerMonth) {
-      out.push(
-        `${fileName} row ${label}: issuances "${issuances}" does not match ` +
-          `${where}.maxRepoLicenseIssuancesPerMonth = ${base.maxRepoLicenseIssuancesPerMonth}`
-      );
-    }
-
-    // Per-licence dimensions say so in the cell; the others must not.
-    const perLicence = !free && PLAN_PER_LICENCE_DIMENSIONS[code].includes('maxRepositories');
-    const repos = cell(label, 'Repositories');
-    if (
-      repos !== null &&
-      base.maxRepositories !== null &&
-      /per licen[cs]e/i.test(repos) !== perLicence
-    ) {
-      out.push(
-        `${fileName} row ${label}: Repositories "${repos}" ${perLicence ? 'must' : 'must not'} say "per licence" ` +
-          `(PLAN_PER_LICENCE_DIMENSIONS.${code})`
-      );
-    }
-
-    // Hosted R2, in GiB. COMMUNITY is skipped: R2 gives it none but constants.ts still carries the old 10 GiB, a PM-box-external value owed to the lead (see the report).
-    if (code !== 'COMMUNITY') {
-      const r2 = cell(label, 'Hosted R2');
-      const expectGib = base.storageQuotaBytes / GIB;
-      if (r2 !== null && parseCount(r2.replace(/\s*(GiB|GB)\b.*$/i, '')) !== expectGib) {
+  const numbers = distinctivePlanLimitNumbers();
+  for (const [name, content] of Object.entries(src.localeDocs)) {
+    const prose = content
+      .replace(/^---\n[\s\S]*?\n---\n/, '')
+      .replace(PLAN_LIMITS_REGION, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/```[\s\S]*?```/g, '')
+      .replace(/`[^`\n]*`/g, '')
+      .replace(/\]\([^)\n]*\)/g, ']')
+      .replace(/\{\{limit:[^}]*\}\}/g, '');
+    for (const m of prose.matchAll(/\d+(?:[.,   ]\d{3})*/g)) {
+      const n = Number(m[0].replace(/[.,   ]/g, ''));
+      if (numbers.has(n)) {
         out.push(
-          `${fileName} row ${label}: Hosted R2 "${r2}" does not match ${where}.storageQuotaBytes = ${expectGib} GiB`
-        );
-      }
-    }
-
-    // Floating licences (R7): the self-serve range for the paid tiers, 1 elsewhere.
-    const licences = cell(label, 'Floating Licenses');
-    if (licences !== null) {
-      const range =
-        !free && code in PLAN_FLOATING_LICENCES
-          ? PLAN_FLOATING_LICENCES[code as keyof typeof PLAN_FLOATING_LICENCES]
-          : null;
-      const expected = range
-        ? range.max === null
-          ? `${range.min}+`
-          : `${range.min}-${range.max}`
-        : '1';
-      if (licences.replace(/\s/g, '') !== expected) {
-        out.push(
-          `${fileName} row ${label}: Floating Licenses "${licences}" does not match ${where} range "${expected}"`
-        );
-      }
-    }
-
-    // Price per licence: "$monthly / $annual", or "Free".
-    const price = cell(label, 'Price per licence');
-    if (price !== null) {
-      const pricing = free ? PLAN_PRICING.FREE : PLAN_PRICING[code];
-      const expected =
-        pricing.annualPriceCents === 0
-          ? 'Free'
-          : `${dollars(pricing.monthlyPriceCents)} / ${dollars(pricing.annualPriceCents)}`;
-      if (price.replace(/\s+/g, ' ') !== expected) {
-        out.push(
-          `${fileName} row ${label}: Price per licence "${price}" does not match PLAN_PRICING.${free ? 'FREE' : code} = "${expected}"`
+          `${name}: bare plan-limit number "${m[0]}" in prose; use a {{limit:<PLAN>.<field>}} placeholder (PLAN_LIMIT_TABLE)`
         );
       }
     }
@@ -566,20 +522,10 @@ function runChecks(src: Sources): Findings {
     ...new Set([
       ...checkEnJson(src),
       ...checkLocales(src),
-      // | Plan | Floating Licenses | Repository Size | Monthly repo license issuances | ... |
-      ...checkMarkdownTable(src, 'subscription-licensing.md', {
-        rowLabelStyle: 'title',
-        machinesCol: null,
-        issuancesCol: 2,
-        labels: DOC_PLAN_ROW_LABEL,
-      }),
-      // | Plan | Machines | Repo Licenses/mo | Delegation cert default / max | Features |
-      ...checkMarkdownTable(src, 'account-management.md', {
-        rowLabelStyle: 'upper',
-        machinesCol: 0,
-        issuancesCol: 1,
-      }),
-      ...checkPlanModelTable(src),
+      ...checkPlanLimitsRegion(src, 'subscription-licensing.md'),
+      ...checkPlanLimitsRegion(src, 'account-management.md'),
+      ...checkMachineProse(src),
+      ...checkLocaleDocDigits(src),
     ]),
   ];
 }
@@ -592,8 +538,8 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     rule: 'docs price column',
     plant: (s) => {
       s.docs['subscription-licensing.md'] = s.docs['subscription-licensing.md'].replace(
-        '$53 / $550',
-        '$49 / $499'
+        /(\| Professional \|[^\n]*\| )\$53 \|/,
+        '$1$$49 |'
       );
     },
   },
@@ -607,39 +553,40 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     },
   },
   {
-    rule: 'docs CPU column',
-    plant: (s) => {
-      s.docs['subscription-licensing.md'] = s.docs['subscription-licensing.md'].replace(
-        /(\| Business \|[^\n]*)/,
-        (row) => row.replace('| 64 |', '| 128 |')
-      );
-    },
-  },
-  {
-    rule: 'docs free Professional row',
-    plant: (s) => {
-      s.docs['subscription-licensing.md'] = s.docs['subscription-licensing.md'].replace(
-        /(\| Free Professional \|[^\n]*)/,
-        (row) => row.replace('| 500 |', '| 2,000 |')
-      );
-    },
-  },
-  {
     rule: 'docs floating-licence range',
     plant: (s) => {
       s.docs['subscription-licensing.md'] = s.docs['subscription-licensing.md'].replace(
-        '1-39',
-        '1-40'
+        '1 to 39',
+        '1 to 40'
       );
     },
   },
   {
-    rule: 'docs hosted R2 column',
+    rule: 'docs Business machine cell',
     plant: (s) => {
-      s.docs['subscription-licensing.md'] = s.docs['subscription-licensing.md'].replace(
-        /(\| Professional \|[^\n]*)/,
-        (row) => row.replace('| 100 GiB', '| 99 GiB')
+      s.docs['account-management.md'] = s.docs['account-management.md'].replace(
+        /\| Business \| 1 to 39 \|/,
+        '| Business | 1 |'
       );
+    },
+  },
+  {
+    rule: 'docs one machine per plan prose',
+    plant: (s) => {
+      s.docs['account-management.md'] += '\nPaid plans each include one machine.\n';
+    },
+  },
+  {
+    rule: 'locale docs bare plan-limit digit',
+    plant: (s) => {
+      const key = 'de/account-management.md';
+      s.localeDocs[key] += '\nDer Business-Plan umfasst 39 Lizenzen.\n';
+    },
+  },
+  {
+    rule: 'pricing page floating-licence cell',
+    plant: (s) => {
+      pricingCopy(s.en).technicalSummary.values.business.floatingLicenses = '1';
     },
   },
   {
