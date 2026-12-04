@@ -4,19 +4,21 @@ Hand-written copies of these two sections drifted from the store within an hour 
 
     ## Delegated
     <!-- stategen:delegated begin -->
-    generated <stamp> sig <store sig>
+    generated <stamp> sig <sig>
     - #<id> ...
     <!-- stategen:delegated end -->
 
-and a hand-typed body under either heading is replaced, never merged. The regions sit outside the hand budget (`AGENT_STATE_MAX_CHARS`): they are applied after the hand body was judged, and each is capped in lines.
+where `<sig>` is the source's own signature: for `## Delegated` a hash of this session's item ids and states in the store, for `## Waiting to land` a hash of each lease's id, unlanded count, dirty count and open hold as the lease tool reported them. A hand-typed body under either heading is replaced, never merged. The regions sit outside the hand budget (`AGENT_STATE_MAX_CHARS`): they are applied after the hand body was judged, and each is capped in lines.
 
 A generator that raises leaves a `STATE GENERATOR FAILED ... stale as of <stamp>` line in the region and no old text. Read time (`agent_state_briefing`) renders live; the file is rewritten only by `refresh_state_file`, called by the PreCompact hook.
 """
 
+import contextlib
 import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
 import tempfile
 import time
@@ -89,39 +91,64 @@ FETCH_TIMEOUT = 90
 
 
 def _cache_path(root):
-    return os.path.join(
-        tempfile.gettempdir(),
-        "stategen-leases-%s.json" % hashlib.sha1(root.encode()).hexdigest()[:12],
-    )
+    """The lease cache, under the root's own ignored `.ci/cache/`: a predictable name in the shared temp directory let another local user plant the lease data STATE.md renders (review 6a0e8f44.4)."""
+    return os.path.join(str(root), ".ci", "cache", "stategen-leases.json")
+
+
+def _read_cache(cache, ttl):
+    """The cached record (`{"leases": [...]}` or `{"error": "..."}`) when it is a regular file this user owns, younger than `ttl`, opened without following a symlink; else None."""
+    try:
+        fd = os.open(cache, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+    except OSError:
+        return None
+    with os.fdopen(fd, encoding="utf-8") as f:
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid():
+            return None
+        if time.time() - st.st_mtime >= ttl:
+            return None
+        try:
+            data = json.load(f)
+        except ValueError:
+            return None
+    return data if isinstance(data, dict) else None
+
+
+def _write_cache(cache, record):
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(cache), suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(record, f)
+    os.replace(tmp, cache)
 
 
 def fetch_leases(root, ttl=CACHE_TTL):
-    """The lease tool's JSON, cached for `ttl` seconds (the listing takes tens of seconds on a loaded host and the Stop check reads the briefing every turn); raises on a non-zero exit, a timeout or unparsable output."""
+    """The lease tool's JSON, cached for `ttl` seconds (the listing takes tens of seconds on a loaded host and the Stop check reads the briefing every turn); raises on a non-zero exit, a timeout or unparsable output. A failure is cached for the same window, so a broken or hung tool costs one run per window rather than one per read (review 6a0e8f44.2)."""
     cache = _cache_path(root)
+    cached = _read_cache(cache, ttl)
+    if cached is not None:
+        if isinstance(cached.get("leases"), list):
+            return cached["leases"]
+        if cached.get("error"):
+            raise RuntimeError("cached lease tool failure: %s" % cached["error"])
     try:
-        if time.time() - os.stat(cache).st_mtime < ttl:
-            with open(cache, encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, list):
-                return data
-    except (OSError, ValueError):
-        pass
-    p = subprocess.run(
-        [os.path.join(root, "run.sh"), "worktree", "leases", "--json"],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        timeout=FETCH_TIMEOUT,
-        check=True,
-        stdin=subprocess.DEVNULL,
-    )
-    data = json.loads(p.stdout)
-    if not isinstance(data, list):
-        raise TypeError("leases --json is not a list")
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(cache), suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(data, f)
-    os.replace(tmp, cache)
+        p = subprocess.run(
+            [os.path.join(str(root), "run.sh"), "worktree", "leases", "--json"],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            timeout=FETCH_TIMEOUT,
+            check=True,
+            stdin=subprocess.DEVNULL,
+        )
+        data = json.loads(p.stdout)
+        if not isinstance(data, list):
+            raise TypeError("leases --json is not a list")
+    except Exception as exc:
+        with contextlib.suppress(OSError):
+            _write_cache(cache, {"error": "%s: %s" % (type(exc).__name__, _short(exc))})
+        raise
+    _write_cache(cache, {"leases": data})
     return data
 
 

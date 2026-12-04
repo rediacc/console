@@ -7,7 +7,10 @@ Planted miss: a render that filters a `[>]` item out must go red. Twin: a hand l
 """
 
 import importlib.util
+import json
+import os
 import pathlib
+import tempfile
 
 import wl_stategen as G
 
@@ -18,7 +21,7 @@ if _spec is None or _spec.loader is None:
 controls = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(controls)
 
-T = controls.Controls("stategen", floor=14)
+T = controls.Controls("stategen", floor=22)
 check = T.check
 
 ME = "d778be9d"
@@ -81,12 +84,78 @@ check(
 check("a lease failure never keeps the hand text", "hand lease 386" in failed, False)
 check("a lease failure leaves the delegated region live", "#aaaa1111" in failed, True)
 
-# Planted miss: a generator that drops one `[>]` item must be caught by the same assertions.
+# Planted miss: the SAME assertions that pass on the real render must name the item a filtering generator drops. Each expectation is a (name, needle) pair read over the Delegated region, so the planted run proves these assertions can fail, not a separate one written for the mutant.
+DELEGATED_EXPECTED = [
+    ("first leased item", "#aaaa1111 worker:w-one"),
+    ("second leased item", "#bbbb2222 worker:w-two"),
+]
+
+
+def delegated_misses(text):
+    region = text.split("## Delegated")[1].split("## Waiting to land")[0]
+    return [name for name, needle in DELEGATED_EXPECTED if needle not in region]
+
+
 real = G.delegated_items
 G.delegated_items = lambda items, sid: real(items, sid)[:1]
-planted = G.apply_regions(HAND, ITEMS, LEASES, ME, now=0)
-G.delegated_items = real
-check("planted miss: a filtered-out [>] item is detected", "#bbbb2222" in planted, False)
-check("control: the real render has it", "#bbbb2222" in out, True)
+try:
+    planted = G.apply_regions(HAND, ITEMS, LEASES, ME, now=0)
+finally:
+    G.delegated_items = real
+check("control: the real render misses no expected item", delegated_misses(out), [])
+check(
+    "planted miss: the same assertions name the dropped [>] item",
+    delegated_misses(planted),
+    ["second leased item"],
+)
+
+# ---- the lease cache: a failure is cached like a success, and the cache lives under the root, never followed through a link
+with tempfile.TemporaryDirectory() as tmp:
+    root = os.path.join(tmp, "root")
+    os.makedirs(root)
+    counter = os.path.join(tmp, "runs")
+    script = os.path.join(root, "run.sh")
+    with open(script, "w", encoding="utf-8") as f:
+        f.write("#!/bin/sh\necho run >> %s\nexit 3\n" % counter)
+    os.chmod(script, 0o700)
+
+    def runs():
+        try:
+            with open(counter, encoding="utf-8") as f:
+                return len(f.read().splitlines())
+        except OSError:
+            return 0
+
+    def fetch_error():
+        try:
+            G.fetch_leases(root)
+        except Exception as exc:
+            return type(exc).__name__
+        return ""
+
+    first = fetch_error()
+    second = fetch_error()
+    check("a failing lease tool raises", first != "", True)
+    check("a cached failure still raises", second != "", True)
+    check("a failing lease tool runs once per cache window, not per read", runs(), 1)
+    check(
+        "the cache sits under the root, not the shared temp directory",
+        os.path.commonpath([G._cache_path(root), root]) == root,
+        True,
+    )
+
+    with open(script, "w", encoding="utf-8") as f:
+        f.write('#!/bin/sh\necho run >> %s\necho \'[{"id": "real-1"}]\'\n' % counter)
+    os.remove(G._cache_path(root))
+    check("a working lease tool is read", G.fetch_leases(root), [{"id": "real-1"}])
+    planted_cache = os.path.join(tmp, "planted.json")
+    with open(planted_cache, "w", encoding="utf-8") as f:
+        json.dump({"leases": [{"id": "planted-9"}]}, f)
+    os.remove(G._cache_path(root))
+    os.symlink(planted_cache, G._cache_path(root))
+    check("a symlinked cache is never read", G.fetch_leases(root), [{"id": "real-1"}])
+    check(
+        "the planted link was replaced by a real file", os.path.islink(G._cache_path(root)), False
+    )
 
 T.exit()
