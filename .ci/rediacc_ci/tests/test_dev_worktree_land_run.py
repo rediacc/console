@@ -2302,3 +2302,56 @@ def test_the_test_path_pattern_is_wl_reviews():
         and isinstance(node.value, ast.Call)
     ]
     assert found == [run.TEST_PATH_RE.pattern]
+
+
+def test_a_commit_already_picked_by_hand_is_skipped_not_picked_again(repo):
+    """Finding #83c66e08: a batch plan resolved before the picks still names a lease commit a hand `cherry-pick -x` landed since."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b\n\nPR-TASK: 1")
+    sh(repo, "cherry-pick", "-x", sha)
+    live_commit(repo, {"code.txt": "c\n"}, "fix: c\n\nPR-TASK: 1")
+    head = sh(repo, "rev-parse", "HEAD")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert (repo / "code.txt").read_text() == "c\n"
+    assert any("skip pick . %s" % sha[:12] in line for line in lines)
+    assert not any(line.startswith("step pick") for line in lines)
+
+
+def test_control_a_short_sha_mention_does_not_skip_the_pick(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b\n\nPR-TASK: 1")
+    live_commit(
+        repo,
+        {"doc.md": "intro\n" + REGION % "old2"},
+        "docs: x\n\n(cherry picked from commit %s)" % sha[:12],
+    )
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0
+    assert lines == ["step pick %s rc=0" % sha[:12]]
+
+
+def test_a_finding_the_tests_do_not_close_is_marked_plain_after_every_test_is_refused(repo):
+    """e96a1b85.2: with a test file in the commit and every `--test` refused, the plain mark is still tried."""
+    script = repo / ".claude" / "hooks" / "stop" / "worklist.py"
+    script.parent.mkdir(parents=True)
+    script.write_text("import sys\nsys.exit(2 if '--test' in sys.argv else 0)\n", encoding="utf-8")
+    sh(repo, "switch", "-q", "-c", "lease-t", "live")
+    (repo / "code.txt").write_text("b\n")
+    (repo / "test_code.py").write_text("x\n")
+    sh(repo, "add", "--", "test_code.py")
+    sh(
+        repo,
+        "commit",
+        "-q",
+        "-m",
+        "fix: b\n\nFixes-Review: abc12345.1",
+        "--",
+        "code.txt",
+        "test_code.py",
+    )
+    sha = sh(repo, "rev-parse", "HEAD")
+    sh(repo, "switch", "-q", "live")
+    lines: list[str] = []
+    plan = plan_for(repo, [sha], {sha: sh(repo, "log", "-1", "--format=%B", sha)})
+    assert run.execute(plan, emit=lines.append, me="d778") == 0
+    assert any(line.startswith("step review-mark abc12345.1") and "rc=0" in line for line in lines)

@@ -347,3 +347,35 @@ def test_a_conflict_outside_the_journal_prints_a_commit_command_that_finishes_th
     assert "Migration-Renumbered: 0189_beta -> 0192_beta" in message
     assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
     assert_oracle(repo)
+
+
+# ---- review e96a1b85.1 and .3: which lines are the commit's own ----
+
+
+def test_an_identical_line_heads_own_copy_holds_keeps_its_number(repo, tmp_path):
+    """e96a1b85.1: both leases add the same text; only the line the renumbered commit brought moves."""
+    (repo / "src").mkdir()
+    base = "a\nb\nc\nd\ne\nf\n"
+    (repo / "src/shared.ts").write_text(base)
+    sh(repo, "add", "--", "src/shared.ts")
+    sh(repo, "commit", "-q", "-m", "shared", "--", "src/shared.ts")
+    note = "// migration 0189 note\n"
+    first = lease_commit(repo, "alpha", extra={"src/shared.ts": base + note})
+    second = lease_commit(repo, "beta", extra={"src/shared.ts": note + base})
+    records = tmp_path / "records"
+    lm.land_pick(repo, first, records_dir=records)
+    lm.land_pick(repo, second, records_dir=records)
+    assert (repo / "src/shared.ts").read_text() == (
+        "// migration 0192 note\n" + base + "// migration 0189 note\n"
+    )
+
+
+def test_an_added_line_starting_with_plus_plus_is_still_rewritten(repo, tmp_path):
+    """e96a1b85.3: `++i; // migration 0189` shows in the diff as `+++i;...`, which is not a file header."""
+    (repo / "src").mkdir()
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta", extra={"src/loop.c": "++i; // migration 0189\n"})
+    records = tmp_path / "records"
+    lm.land_pick(repo, first, records_dir=records)
+    lm.land_pick(repo, second, records_dir=records)
+    assert (repo / "src/loop.c").read_text() == "++i; // migration 0192\n"

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import difflib
 import json
 import os
 import pathlib
@@ -246,11 +247,27 @@ def _rebuild_journal(repo, sha: str, renames) -> None:
 def _added_lines(repo, sha: str, path: str) -> set[str]:
     """The text (line ending stripped) of each line commit `sha` adds to `path`."""
     diff = _git(repo, "diff", "-U0", "--no-color", "%s^" % sha, sha, "--", path, check=False).stdout
-    return {
-        line[1:].rstrip("\r\n")
-        for line in diff.splitlines()
-        if line.startswith("+") and not line.startswith("+++")
-    }
+    added: set[str] = set()
+    in_hunk = False
+    for line in diff.splitlines():
+        if line.startswith("@@"):
+            in_hunk = True
+        elif in_hunk and line.startswith("+"):
+            added.add(line[1:].rstrip("\r\n"))
+    return added
+
+
+def _brought_indexes(repo, path: str, lines) -> set[int]:
+    """Indexes of `lines` (the worktree text of `path` after the pick) that HEAD's copy of the file does not hold at that place: the lines the pick brought, so an identical line HEAD already had keeps its number."""
+    shown = _git(repo, "show", "HEAD:%s" % path, check=False)
+    head = shown.stdout.splitlines(keepends=True) if shown.returncode == 0 else []
+    brought: set[int] = set()
+    for tag, _i1, _i2, j1, j2 in difflib.SequenceMatcher(
+        None, head, lines, autojunk=False
+    ).get_opcodes():
+        if tag != "equal":
+            brought.update(range(j1, j2))
+    return brought
 
 
 def _rewrite_line(line: str, renames, snapshots) -> str:
@@ -296,10 +313,11 @@ def _apply_renames(repo, sha: str, changed, renames, unmerged=()) -> None:
             continue
         mine = _added_lines(repo, sha, orig)
         lines = text.splitlines(keepends=True)
+        brought = _brought_indexes(repo, orig, lines)
         out = []
-        for line in lines:
+        for index, line in enumerate(lines):
             body = line.rstrip("\r\n")
-            if body in mine:
+            if index in brought and body in mine:
                 out.append(_rewrite_line(body, renames, snapshots) + line[len(body) :])
             else:
                 out.append(line)

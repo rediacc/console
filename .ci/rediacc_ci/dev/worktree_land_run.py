@@ -627,6 +627,33 @@ def _land_console(plan, run, ctx, sha):
     return False
 
 
+def picked_by_hand(cwd, sha):
+    """True when a commit reachable from HEAD but not from `sha` carries `(cherry picked from commit <full sha>)`: the lease commit already landed through a hand `cherry-pick -x` (finding #83c66e08), which a plan resolved before the picks cannot know."""
+    done = git(
+        cwd,
+        "log",
+        "-F",
+        "-1",
+        "--format=%H",
+        "--grep=(cherry picked from commit %s)" % sha,
+        "HEAD",
+        "--not",
+        sha,
+    )
+    return done.returncode == 0 and bool(done.stdout.strip())
+
+
+def _skip_landed(cwd, shas, key, emit):
+    """`shas` without the ones a hand pick already landed, one `skip pick` line each."""
+    kept = []
+    for sha in shas:
+        if picked_by_hand(cwd, sha):
+            emit("skip pick %s %s: already landed by a `cherry-pick -x` on HEAD" % (key, sha[:12]))
+        else:
+            kept.append(sha)
+    return kept
+
+
 def execute(
     plan: LandPlan,
     *,
@@ -656,10 +683,11 @@ def execute(
         emit("refused: staged changes in %s" % ", ".join(dirty))
         return 1
     branch = git(live, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
-    for key, sub, shas in plan.subs:
-        if not _land_sub(plan, run, key, sub, shas, branch, ctx):
+    for key, sub, planned in plan.subs:
+        shas = _skip_landed(sub, planned, key, emit)
+        if shas and not _land_sub(plan, run, key, sub, shas, branch, ctx):
             return 1
-    for sha in plan.console:
+    for sha in _skip_landed(live, plan.console, ".", emit):
         if not _land_console(plan, run, ctx, sha):
             return 1
     if me:
@@ -692,7 +720,7 @@ def _mark_reviews(plan, run, me):
         findings = dict.fromkeys(FIXES_REVIEW_RE.findall(plan.messages.get(lease_sha, "")))
         tests = _commit_tests(plan, landed) if findings else []
         for finding in findings:
-            for test in tests or [""]:
+            for test in [*tests, ""]:
                 argv = [sys.executable, str(script), "--review-mark", me, finding, "fixed", landed]
                 done = subprocess.run(
                     argv + (["--test", test] if test else []),
