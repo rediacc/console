@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Read-only fact gatherer behind /brief.
+
+Validates a free-text time window, then runs only fixed read commands as argument lists (never a shell string) and prints one labelled section per fact: branch, landing tree, commits on the branch, commits in each submodule checkout (including ones no gitlink points at yet), the open worklist, the status table, leases and STATE.md files.
+"""
+
+from __future__ import annotations
+
+import datetime
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+DEFAULT_WINDOW = "24 hours ago"
+_ALLOWED = re.compile(r"^[A-Za-z0-9 :\-]{1,60}$")
+_LAST = re.compile(r"^last (\d+ (?:minute|hour|day|week)s?)$", re.IGNORECASE)
+_SINCE = re.compile(r"^since (.+)$", re.IGNORECASE)
+LOG_FORMAT = "--format=%h %cI %s"
+
+
+def validate_window(raw: str) -> str:
+    """Return a git-approxidate window, or raise ValueError for anything that is not plain date words."""
+    text = " ".join(raw.split())
+    if not text or text.startswith("-") or not _ALLOWED.match(text):
+        raise ValueError(f"refused time window: {raw!r}")
+    m = _SINCE.match(text)
+    if m:
+        text = m.group(1)
+    m = _LAST.match(text)
+    if m:
+        text = f"{m.group(1)} ago"
+    if text.startswith("-"):
+        raise ValueError(f"refused time window: {raw!r}")
+    return text
+
+
+def submodule_paths(root: pathlib.Path = ROOT) -> list[str]:
+    gm = root / ".gitmodules"
+    if not gm.is_file():
+        return []
+    return re.findall(r"^\s*path\s*=\s*(\S+)", gm.read_text(), re.MULTILINE)
+
+
+def _run(cmd: list[str], limit: int) -> str:
+    res = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, shell=False, check=False)
+    out = (res.stdout or "") + (res.stderr or "")
+    lines = out.splitlines()
+    return "\n".join(lines[:limit]) or "(none)"
+
+
+def gather(window: str) -> list[tuple[str, str]]:
+    log = ["log", f"--since={window}", "--no-merges", LOG_FORMAT]
+    sections = [
+        ("UTC now", datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%MZ")),
+        ("Branch (this tree)", _run(["git", "branch", "--show-current"], 2)),
+        ("Branch (landing tree)", _run(["./run.sh", "worktree", "landing", "--status"], 10)),
+        (f"Commits on this branch since {window}", _run(["git", *log], 60)),
+    ]
+    sections.extend(
+        (f"Submodule {sub} commits since {window}", _run(["git", "-C", sub, *log], 30))
+        for sub in submodule_paths()
+    )
+    sections += [
+        (
+            "Open worklist items ([?] operator, [>] running, [ ] open)",
+            _run(["python3", ".claude/hooks/stop/worklist.py", "--list", "--open"], 60),
+        ),
+        ("Status table", _run(["python3", ".claude/hooks/stop/worklist.py", "--status"], 40)),
+        ("Leases", _run(["./run.sh", "worktree", "leases"], 30)),
+        (
+            "Session STATE.md files",
+            "\n".join(
+                x
+                for x in _run(["git", "ls-files", "*STATE.md"], 400).splitlines()
+                if "archive" not in x
+            )[:2000],
+        ),
+    ]
+    return sections
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 2 or args[0] != "--since":
+        print("usage: brief_facts.py --since '<window>'", file=sys.stderr)
+        return 2
+    try:
+        window = validate_window(args[1]) if args[1].strip() else DEFAULT_WINDOW
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    for title, body in gather(window):
+        print(f"## {title}\n{body}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
