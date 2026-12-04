@@ -10,9 +10,11 @@ from __future__ import annotations
 import os
 import pathlib
 import subprocess
+import sys
+import time
 
 from rediacc_ci import log, paths
-from rediacc_ci.dev import land_phase
+from rediacc_ci.dev import land_phase, land_preflight
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
@@ -24,9 +26,12 @@ with no commits is checked out at the tip and its submodule trees at the new
 gitlinks; a lease with commits is rebased onto them, submodules first, and a
 conflict leaves every tree byte-identical and names the paths. The pin moves by
 compare-and-swap and the record keeps refreshed_from. Refused for a dirty
-lease, while a land holds rediacc-land.lock (it holds it for its picks and
-its tail, not for its check), for a lease whose own landing is running its
-check, and inside a lease tree. Other leases refresh while a check runs.
+lease, for a lease whose own landing is running its check, and inside a
+lease tree. While a land holds rediacc-land.lock (it holds it for its picks
+and its tail, not for its check) the refresh queues for it as a land does
+(REDIACC_LAND_LOCK_WAIT seconds, 900 by default), prints a `waiting:` line,
+and is refused only when the wait runs out; a lock whose pid is gone or is
+no running land holds nothing. Other leases refresh while a check runs.
 
   --resolve  a conflict leaves the rebase stopped inside the lease tree, with
              the paths named. Settle them there, `git add` them, and run the
@@ -44,6 +49,11 @@ ABORT = "--abort"
 # The record key of a refresh `--resolve` left stopped: `heads` ({key: the head each tree had}), `targets` ([[key, old base, new tip]], submodules first) and `tip` (the live tip it was moving to).
 STOPPED = "refresh_stopped"
 LAND_LOCK = "rediacc-land.lock"
+# The wait a land itself honours (`worktree_land_run.LAND_WAIT`), read when the refresh runs. A refresh refused at once under a batch's picks was retried by hand 18 times in 9 minutes (refresh-ab.log, 2026-12-04).
+LAND_WAIT_ENV = "REDIACC_LAND_LOCK_WAIT"
+LAND_WAIT_DEFAULT = 900.0
+LAND_POLL = 0.5
+SLEEP = time.sleep
 
 
 class RefreshStoppedError(lease.LeaseRefusedError):
@@ -51,20 +61,43 @@ class RefreshStoppedError(lease.LeaseRefusedError):
 
 
 def _live_pid(lock):
-    """True when `lock` names a running pid. A lock that cannot be read is held, since the holder cannot be shown gone."""
+    """True when `lock` names a pid that can still be the land that wrote it (`land_preflight.land_holder_alive`: it answers `kill -0` and its command line is a land's). A lock that cannot be read is held, since the holder cannot be shown gone."""
     try:
         text = lock.read_text(encoding="utf-8").split()
-    except OSError:
+    except (OSError, ValueError):
         return True
     if not text or not text[0].isdigit():
         return True
+    return land_preflight.land_holder_alive(int(text[0]))
+
+
+def _land_wait() -> float:
     try:
-        os.kill(int(text[0]), 0)
-    except ProcessLookupError:
-        return False
-    except OSError:
-        return True
-    return True
+        return max(0.0, float(os.environ.get(LAND_WAIT_ENV, "")))
+    except ValueError:
+        return LAND_WAIT_DEFAULT
+
+
+def _wait_for_land(lock, lease_id, wait, say):
+    """Queue behind the land holding `lock` for up to `wait` seconds: "" once no live land holds it, else why the refresh is refused. The wait is said once through `say`, as a land's own `waiting:` line."""
+    deadline = time.monotonic() + wait
+    said = False
+    while lock.exists() and _live_pid(lock):
+        if time.monotonic() >= deadline:
+            after = " after %d s in the queue" % wait if said else ""
+            return "another land holds %s%s, so the lease is not moved under it" % (lock, after)
+        if not said:
+            say(
+                "waiting: another land holds %s; the refresh of %s is queued for up to %d s"
+                % (lock, lease_id, wait)
+            )
+            said = True
+        SLEEP(LAND_POLL)
+    return ""
+
+
+def _say(line):
+    print(line, file=sys.stderr, flush=True)
 
 
 def _targets(root, record, held):
@@ -249,9 +282,8 @@ def refresh(root, lease_id, mode=""):
     if not record or not record.get("path"):
         message = "no lease %s" % lease_id
         raise lease.LeaseRefusedError(message)
-    lock = root / ".git" / LAND_LOCK
-    if lock.exists() and _live_pid(lock):
-        message = "another land holds %s, so the lease is not moved under it" % lock
+    message = _wait_for_land(root / ".git" / LAND_LOCK, lease_id, _land_wait(), _say)
+    if message:
         raise lease.LeaseRefusedError(message)
     # The lock is released while a landing's check runs; its marker names the leases whose picks are being judged, and those stay where they are until the landing ends.
     checking = land_phase.lease_in_check(root / ".git", lease_id)

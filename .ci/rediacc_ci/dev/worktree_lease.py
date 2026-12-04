@@ -985,15 +985,29 @@ oldest first, naming each one it leaves out. The run, in order:
               marker is deferred with the area and its repair brief; a lease
               carrying `Land-Repair: <area>` (or `all`) lands into that area
               and takes the leases waiting on it along
+  links       two commit trailers a lease may carry. `Depends-On-Lease: <id>`
+              (repeatable): the lease is deferred, unpicked, while lease <id>
+              is deferred in this batch or still holds an unlanded commit
+              outside it, with a line naming it; a dependency in the batch
+              is picked first. `Land-Group: <name>`: the leases carrying one
+              name land whole or not at all, picked side by side; one member
+              deferred, or one still unlanded outside the batch, defers them
+              all, and a member already picked is taken back
   base        <git-common-dir>/rediacc-land-green.json caches the gate
               statuses of the last green commit; only the touched gates it
               holds no valid status for run over the pre-pick tree
   picks       every lease in order; a lease whose pick conflicts is deferred
-              (pick aborted, its own commits rolled back with `reset --keep`,
-              the `refresh <id> --resolve` that settles it named); a pick
-              that applies to nothing is skipped as superseded
+              (pick aborted, a pick left applied and uncommitted unstaged,
+              its own commits rolled back with `reset --keep`, the
+              `refresh <id> --resolve` that settles it named); a pick that
+              applies to nothing is skipped as superseded; a pick whose
+              lease commit a test fixture identity (`*.invalid`) authored
+              lands under the checkout's own identity, with a note line in
+              its body
   generate    once for the batch, then new tests are placed on their shards
-              and the moved manifests are committed
+              and the moved manifests are committed; an uncommitted output
+              its own generator reads back (agent/plans/QUEUE.md) defers no
+              lease and is rewritten and committed here
   cycle       each lease's Accept and Land-Check commands, once per distinct
               command and each in its package directory (a `cwd:` line), then
               ONE `npm run ci -- --only <touched gates> --json --report-file`
@@ -1040,9 +1054,11 @@ the writes only: this pid holds it for picks and generate, releases it while
 check runs, and takes it again for ticks, after-picks, review-commit and gc,
 so another land picks during a long check. A land that finds the lock held
 queues for it (REDIACC_LAND_LOCK_WAIT seconds, 900 by default), prints a
-`waiting:` line, and is refused only when the wait runs out. While check
-runs, <git-common-dir>/rediacc-land.check.<pid> names the leases being
-landed: `worktree refresh` leaves those where they are and moves any other.
+`waiting:` line, and is refused only when the wait runs out. A lock whose
+pid is gone, a zombie or no running land is stale and is taken with a note.
+While check runs, <git-common-dir>/rediacc-land.check.<pid> names the leases
+being landed: `worktree refresh` leaves those where they are and moves any
+other.
 A check command past REDIACC_LAND_CHECK_TIMEOUT seconds (5400 by default) is
 stopped and reported as rc 124. --bench-unapplied <tag> (repeatable) is the
 typed decision that bench has not applied a migration tag the renumber would

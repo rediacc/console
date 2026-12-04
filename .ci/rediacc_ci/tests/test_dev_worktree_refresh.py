@@ -32,8 +32,13 @@ def hermetic_git(tmp_path_factory):
     patch.undo()
 
 
-def run_refresh(cwd, *args):
-    env = {**os.environ, "PYTHONPATH": str(paths.CI_DIR), paths.ROOT_ENV: str(cwd)}
+def run_refresh(cwd, *args, wait="0"):
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(paths.CI_DIR),
+        paths.ROOT_ENV: str(cwd),
+        "REDIACC_LAND_LOCK_WAIT": wait,
+    }
     return subprocess.run(
         [sys.executable, "-m", "rediacc_ci.dev.worktree", "refresh", *args],
         cwd=str(paths.CI_DIR),
@@ -137,13 +142,70 @@ def test_refresh_refuses_while_a_live_land_holds_the_lock(tmp_path):
     advance_live(repo)
     before = spike.must(tree, "rev-parse", "HEAD")
     lock = repo.root / ".git" / "rediacc-land.lock"
-    lock.write_text("%d\n" % os.getpid(), encoding="utf-8")
-    result = run_refresh(repo.root, "r")
+    holder = land_like(30)
+    try:
+        lock.write_text("%d\n" % holder.pid, encoding="utf-8")
+        result = run_refresh(repo.root, "r")
+    finally:
+        holder.kill()
+        holder.wait()
     assert result.returncode == 1
     assert "rediacc-land.lock" in result.stderr
     assert spike.must(tree, "rev-parse", "HEAD") == before
     # Control: a lock naming a dead pid does not hold the refresh.
     lock.write_text("999999999\n", encoding="utf-8")
+    assert run_refresh(repo.root, "r").returncode == 0
+
+
+def land_like(seconds):
+    """A process whose command line reads as a running land, alive for `seconds`."""
+    return subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(%s)" % seconds, "worktree", "land"]
+    )
+
+
+def test_refresh_waits_for_the_land_lock_instead_of_refusing_at_once(tmp_path):
+    """refresh-ab.log: 18 refusals in 9 minutes under a batch that held the lock for its picks. With REDIACC_LAND_LOCK_WAIT the refresh queues as a land does, says so once, and moves the lease when the holder lets go."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    tip, _sub = advance_live(repo)
+    lock = repo.root / ".git" / "rediacc-land.lock"
+    holder = land_like(3)
+    try:
+        lock.write_text("%d batch:x\n" % holder.pid, encoding="utf-8")
+        result = run_refresh(repo.root, "r", wait="60")
+    finally:
+        holder.kill()
+        holder.wait()
+    assert result.returncode == 0, result.stderr
+    assert "waiting: " in result.stderr, result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == tip
+
+
+def test_refresh_is_refused_once_the_wait_for_the_land_lock_runs_out(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    cut(repo)
+    advance_live(repo)
+    lock = repo.root / ".git" / "rediacc-land.lock"
+    holder = land_like(30)
+    try:
+        lock.write_text("%d batch:x\n" % holder.pid, encoding="utf-8")
+        result = run_refresh(repo.root, "r", wait="1")
+    finally:
+        holder.kill()
+        holder.wait()
+    assert result.returncode == 1
+    assert "waiting: " in result.stderr, result.stderr
+    assert "after 1 s" in result.stderr, result.stderr
+
+
+def test_refresh_reads_a_lock_whose_live_pid_is_no_land_as_stale(tmp_path):
+    """Finding #e266e2b6, the refresh side: this test's own pid answers `kill -0` and is no land."""
+    repo = make_repo(tmp_path.resolve())
+    cut(repo)
+    advance_live(repo)
+    lock = repo.root / ".git" / "rediacc-land.lock"
+    lock.write_text("%d\n" % os.getpid(), encoding="utf-8")
     assert run_refresh(repo.root, "r").returncode == 0
 
 

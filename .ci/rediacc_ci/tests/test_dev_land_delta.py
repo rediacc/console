@@ -375,3 +375,99 @@ def test_a_stale_cached_status_is_not_carried_into_the_advanced_marker():
     out = ld.next_marker(marker, base, "h2", {"check:lint": "fail"}, areas=(), held=())
     assert out.sha == "h2"
     assert out.known == {"check:lint": "fail"}
+
+
+# ---- operator ruling #d0255524: declared dependencies and all-or-nothing groups ----
+
+DEFERRED = "deferred in this batch"
+
+
+def links(*rows):
+    return {row[0]: ld.Link(row[0], tuple(row[1]), row[2] if len(row) > 2 else "") for row in rows}
+
+
+def test_link_of_reads_both_trailers_from_every_commit_of_the_lease():
+    messages = [
+        "feat: a\n\nPR-TASK: 1\nDepends-On-Lease: s-334\nLand-Group: effort-levels\n",
+        "feat: b\n\nDepends-On-Lease: s-335\nDepends-On-Lease: s-334\n",
+        "",
+    ]
+    assert ld.link_of("s-336", messages) == ld.Link("s-336", ("s-334", "s-335"), "effort-levels")
+    # Control: a mention in prose is no trailer, and a lease never depends on itself.
+    plain = ["docs: x\n\nsee Depends-On-Lease: s-1 in the brief\nDepends-On-Lease: s-9\n"]
+    assert ld.link_of("s-9", plain) == ld.Link("s-9")
+
+
+def test_a_lease_whose_dependency_is_deferred_is_held_with_a_line_naming_it():
+    order, held = ld.hold_linked(
+        ["s-336"], links(("s-334", ()), ("s-336", ("s-334",))), {"s-334": DEFERRED}
+    )
+    assert order == []
+    assert held["s-336"].startswith("deferred: lease s-336: it depends on lease s-334")
+    assert DEFERRED in held["s-336"]
+
+
+def test_a_lease_whose_dependency_is_unlanded_outside_the_batch_is_held():
+    why = "unlanded and not in this batch"
+    order, held = ld.hold_linked(
+        ["s-336"], links(("s-336", ("s-334",))), {}, pending={"s-334": why}
+    )
+    assert order == []
+    assert "s-334" in held["s-336"]
+    assert why in held["s-336"]
+
+
+def test_control_a_dependency_that_lands_in_the_batch_is_picked_first():
+    order, held = ld.hold_linked(
+        ["s-336", "s-334", "s-9"], links(("s-334", ()), ("s-336", ("s-334",)), ("s-9", ())), {}
+    )
+    assert held == {}
+    assert order == ["s-334", "s-336", "s-9"]
+    # A dependency that is in no batch and holds nothing unlanded has landed already.
+    assert ld.hold_linked(["s-336"], links(("s-336", ("s-1",))), {}) == (["s-336"], {})
+
+
+def test_a_deferral_runs_down_the_chain_of_dependents():
+    made = links(("a", ()), ("b", ("a",)), ("c", ("b",)), ("d", ()))
+    order, held = ld.hold_linked(["b", "c", "d"], made, {"a": DEFERRED})
+    assert order == ["d"]
+    assert sorted(held) == ["b", "c"]
+    assert "lease b" in held["c"]
+
+
+def test_one_deferred_member_holds_the_whole_group():
+    made = links(("a", (), "g"), ("b", (), "g"), ("c", (), "g"), ("d", ()))
+    order, held = ld.hold_linked(["b", "c", "d"], made, {"a": DEFERRED})
+    assert order == ["d"]
+    assert held["b"].startswith("deferred: lease b: its group g")
+    assert "lease a" in held["b"]
+    assert "lease a" in held["c"]
+
+
+def test_a_group_member_outside_the_batch_holds_the_members_in_it():
+    made = links(("a", (), "g"), ("d", ()))
+    order, held = ld.hold_linked(["a", "d"], made, {}, absent={"g": ("z",)})
+    assert order == ["d"]
+    assert "lease z" in held["a"]
+
+
+def test_control_a_whole_group_is_picked_side_by_side():
+    made = links(("a", (), "g"), ("x", ()), ("b", (), "g"), ("y", ("b",)))
+    order, held = ld.hold_linked(["a", "x", "b", "y"], made, {})
+    assert held == {}
+    assert order == ["a", "b", "x", "y"], "no other lease is picked between two members"
+
+
+def test_a_dependency_cycle_holds_every_lease_in_it():
+    made = links(("a", ("b",)), ("b", ("a",)), ("c", ()))
+    order, held = ld.hold_linked(["a", "b", "c"], made, {})
+    assert order == ["c"]
+    assert "cycle" in held["a"]
+    assert "cycle" in held["b"]
+
+
+def test_link_block_names_a_dependency_or_a_group_mate_deferred_at_its_pick():
+    made = links(("a", (), "g"), ("b", (), "g"), ("c", ("b",)), ("d", ()))
+    assert "its group g" in ld.link_block(made["b"], {"a": DEFERRED}, made)
+    assert "depends on lease b" in ld.link_block(made["c"], {"b": DEFERRED}, made)
+    assert ld.link_block(made["d"], {"a": DEFERRED, "b": DEFERRED}, made) == ""

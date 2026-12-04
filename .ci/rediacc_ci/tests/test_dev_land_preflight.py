@@ -122,3 +122,39 @@ def test_killed_rc_reads_137():
     assert lp.killed_rc(247) == (137, True)
     assert lp.killed_rc(1) == (1, False)
     assert lp.killed_rc(0) == (0, False)
+
+
+# ---- finding #e266e2b6: who still holds the land lock ----
+
+
+def _dead(_pid, _sig):
+    raise ProcessLookupError
+
+
+def _answers(_pid, _sig):
+    return None
+
+
+def test_e266e2b6_a_pid_that_fails_kill_0_holds_nothing():
+    assert not lp.land_holder_alive(4242, cmdline=lambda _pid: ["x"], kill=_dead)
+
+
+def test_e266e2b6_a_zombie_or_a_pid_that_is_no_land_holds_nothing():
+    """A killed land left unreaped answers `kill -0` with an empty argv, and a reused pid answers with another program's."""
+    assert not lp.land_holder_alive(4242, cmdline=lambda _pid: [], kill=_answers)
+    assert not lp.land_holder_alive(
+        4242, cmdline=lambda _pid: ["node", "vitest", "run"], kill=_answers
+    )
+
+
+def test_e266e2b6_control_a_running_land_holds_the_lock():
+    argv = ["python3", "-m", "rediacc_ci", "worktree", "land", "--batch-all", "--all"]
+    assert lp.land_holder_alive(4242, cmdline=lambda _pid: argv, kill=_answers)
+    # A command line that cannot be read cannot show the holder gone, and this process is its own holder.
+    assert lp.land_holder_alive(4242, cmdline=lambda _pid: None, kill=_answers)
+    assert lp.land_holder_alive(os.getpid(), cmdline=lambda _pid: [], kill=_dead)
+
+
+def test_e266e2b6_the_command_line_of_this_process_is_read_from_proc():
+    words = lp.proc_cmdline(os.getpid())
+    assert words is None or words, "a live process has an argv wherever /proc is read"

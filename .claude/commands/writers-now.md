@@ -185,6 +185,7 @@ Rules: no git checkout, restore, stash, clean, reset; no regenerate or sync scri
       Plan-Box: none -- <reason, at least 12 characters>
     and a `Release-Note:` trailer, one customer-facing sentence when the commit changes what a customer sees, else `none -- <why>` (the commit-msg hook refuses a feat or fix on a customer path without one, and `land` refuses any commit without one);
     never push, never touch `agent/**` or a gitlink, never switch or create a branch;
+  - a lease that only makes sense with another one says so in its commit trailers, which the batch landing reads: `Depends-On-Lease: <lease id>` (one line per lease, on any commit of this lease) keeps this lease unpicked while that lease is deferred or unlanded, and `Land-Group: <name>` (the same name on every lease of the group) lands the group whole or not at all; the brief names the id or the group when either applies, and a lease the brief names neither for carries neither;
   - each git command is its own simple Bash call, with no `;`, `&&`, pipe or redirect in the same command, `git -C <lease>` in place of `cd ... &&`, and the exit code read from the tool result rather than `; echo rc=$?`, because the harness refuses a compound command naming git inside an isolated worktree;
   - one verify command per step: `npx tsx scripts/ci-runner/verify-changed.ts --changed` once it exists (DT6), else `npm run ci -- --narrow` or the named tests; ci:quick, vm:check and live_proof record refuse a lease;
   - prose: no first or second person; a line runs to a period (R18) and is never hard-wrapped narrow or reflowed to one width (R19);
@@ -204,6 +205,8 @@ For example:
   TICK PLAN-rediaccfile-unprivileged.md#afa91934 partial commits=ec099603d landed=C1 owed=C2:live
     close: worklist.py --live-proof <me> agent/plans/PLAN-rediaccfile-unprivileged.md afa91934 --write --tick
 ```
+
+**Linked leases.** When one cluster describes or builds on another cluster of the same wave (the docs of a behaviour another writer is changing, a caller of a function another writer adds), the lead writes the link into the brief, because the batch landing defers leases one by one and would otherwise land the half that no longer holds (2026-12-04: a docs lease landed while the two code leases it described were deferred on conflicts). A lease that needs another one landed first is briefed `Depends-On-Lease: <that lease's id>`, set once the other writer's lease id is known, and the leases of one ruling or feature that must not land apart are all briefed the same `Land-Group: <name>`. `./run.sh worktree land --batch-all` then defers a dependent while its dependency is deferred or unlanded, lands a group whole or takes it back whole, and names the lease that held each one in a `deferred:` line.
 
 **Track** every agent of the wave (writers, the review writer, runners) in one `--add-many <me>` call, one line per agent naming its plan or target and its box signatures (a runner's line carries `runner:<target>`), and lease each to the real agent id only after the Agent call returns it (`--lease <me> <id> +120 worker:<agent-id>`). `--plan-investigate` each CODE box when its writer starts.
 

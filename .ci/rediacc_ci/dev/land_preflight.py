@@ -1,6 +1,7 @@
 """Preflight of a batch landing: one stop line per cause before any run, and the directory an accept command runs in.
 
     verdict = lock_verdict(index_lock_path, holders=live_git_pids)   # none | stale | live | unknown
+    alive = land_holder_alive(pid)                                    # False for a dead pid, a zombie, a pid that is no land
     note = clear_stale_lock(index_lock_path, verdict)                 # removes a stale lock once, returns the note
     lines = preflight_lines(status_paths, planned_paths, generator_inputs=..., dirty_submodules=...)
     r = resolve_cwd(command, root, changed_files)                     # r.cwd, r.line ("cwd: <dir>"), r.note
@@ -86,6 +87,37 @@ def clear_stale_lock(path, verdict):
     except OSError as exc:
         return "note: stale lock %s could not be removed: %s" % (path, exc)
     return "note: removed %s" % verdict.line
+
+
+# The argv words of a running land (`python3 -m rediacc_ci worktree land ...`), which the holder of the land lock carries.
+LAND_WORDS = ("worktree", "land")
+
+
+def proc_cmdline(pid):
+    """The argv of `pid` from /proc: a list (empty for a zombie, a kernel thread or a pid gone meanwhile), or None where it cannot be read, so the holder cannot be shown gone."""
+    try:
+        raw = pathlib.Path("/proc/%d/cmdline" % pid).read_bytes()
+    except FileNotFoundError:
+        return [] if os.path.isdir("/proc/self") else None
+    except OSError:
+        return None
+    return [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
+
+
+def land_holder_alive(pid, cmdline=proc_cmdline, kill=os.kill) -> bool:
+    """True while the pid a land lock names can still be the land that wrote it (finding #e266e2b6).
+
+    A pid that fails `kill -0` is gone. One that answers is still not the holder when its command line is no land: a killed land left unreaped answers `kill -0` as a zombie with an empty argv, and a pid the kernel handed to another program answers with that program's. This process is always its own holder, and a command line that cannot be read holds the lock."""
+    if pid == os.getpid():
+        return True
+    try:
+        kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        pass
+    words = cmdline(pid)
+    return words is None or all(word in words for word in LAND_WORDS)
 
 
 def _under(path, prefix):

@@ -12,6 +12,7 @@ THE ORDER A LAND CALLS IT IN.
 
     marker = parse_marker(text of <git-common-dir>/rediacc-land-green.json)
     held = blocked(leases, marker.open_delta, selects, items)        # the red limit, before any pick
+    order, linked = hold_linked(ids, links, deferred, pending, absent) # `Depends-On-Lease` and `Land-Group`, before any pick
     base = valid_base(marker, first_parent, diff_paths, selects)
     ids = base_run_ids(touched, base)                                 # T - known, usually nothing
     base = with_base_run(base, verdicts of `--only ids --json` over the pre-pick tree)
@@ -29,6 +30,7 @@ STATUSES. The runner reports `ok`, `fail`, `skipped` and `blocked` (scripts/ci-r
 from __future__ import annotations
 
 import json
+import re
 from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -431,3 +433,125 @@ def next_marker(marker: Marker, base: Base, head, verdicts, areas=(), held=()) -
     known = dict(base.known)
     known.update({g: s for g, s in verdicts.items() if s in RED_STATUSES or s == GREEN_STATUS})
     return Marker(head, known, {})
+
+
+# ---------------------------------------------------------------- lease links (operator ruling #d0255524, incident #b69d4981)
+#
+# On 2026-12-04 a docs lease landed while the two code leases it describes were deferred on conflicts, so the branch told of behaviour it did not hold. A lease now says what it needs in its commit trailers. `Depends-On-Lease: <id>` (repeatable): the lease is not picked while that lease is deferred or unlanded. `Land-Group: <name>`: the leases carrying one name land together or not at all. Both are decided here from facts the land wiring passes in; the wiring takes back a group member that had landed when a later member defers at its pick.
+
+DEPENDS_RE = re.compile(r"^Depends-On-Lease:[ \t]*(\S+)[ \t]*$", re.MULTILINE)
+GROUP_RE = re.compile(r"^Land-Group:[ \t]*(\S+)[ \t]*$", re.MULTILINE)
+DEFERRED_HERE = "deferred in this batch"
+UNLANDED_ELSEWHERE = "unlanded and not in this batch"
+
+
+class Link(NamedTuple):
+    """What one lease's commit trailers declare: the leases it depends on and the group it lands with ("" for none)."""
+
+    lease: str
+    depends: tuple = ()
+    group: str = ""
+
+
+def link_of(lease_id, messages) -> Link:
+    """The `Link` of a lease, read from the trailers of every commit message of it: each `Depends-On-Lease:` id once, sorted, without the lease itself, and the first `Land-Group:` name."""
+    text = "\n".join(m or "" for m in messages)
+    depends = sorted({d for d in DEPENDS_RE.findall(text) if d != lease_id})
+    groups = GROUP_RE.findall(text)
+    return Link(lease_id, tuple(depends), groups[0] if groups else "")
+
+
+def dependency_line(lease_id, dependency, state) -> str:
+    return (
+        "deferred: lease %s: it depends on lease %s (`Depends-On-Lease`), which is %s; "
+        "nothing of it is picked until that lease has landed" % (lease_id, dependency, state)
+    )
+
+
+def group_line(lease_id, group, mate, state) -> str:
+    return (
+        "deferred: lease %s: its group %s (`Land-Group`) lands whole or not at all, and lease %s is %s; "
+        "nothing of the group stays picked" % (lease_id, group, mate, state)
+    )
+
+
+def link_block(link: Link, out, links) -> str:
+    """The `deferred:` line of a lease whose dependency or group mate is in `out` (`{lease id: state}`), or "" when nothing holds it. `links` maps every lease of the batch to its `Link`."""
+    for dependency in link.depends:
+        if dependency in out:
+            return dependency_line(link.lease, dependency, out[dependency])
+    if link.group:
+        for mate, state in out.items():
+            other = links.get(mate)
+            if mate != link.lease and other is not None and other.group == link.group:
+                return group_line(link.lease, link.group, mate, state)
+    return ""
+
+
+def _stable_order(nodes, needs):
+    """`(ordered, stuck)`: `nodes` with every node after the nodes it needs, otherwise in the order given; `stuck` are the nodes of a cycle and the nodes behind one."""
+    ordered, left = [], list(nodes)
+    while left:
+        ready = next((n for n in left if not (needs(n) & set(left)) - {n}), None)
+        if ready is None:
+            return ordered, left
+        ordered.append(ready)
+        left.remove(ready)
+    return ordered, []
+
+
+def hold_linked(order, links, out, pending=None, absent=None):
+    """`(the order to pick in, {lease id: its deferred line})` for the batch leases `order` still landable.
+
+    `out` maps the batch leases already deferred (the preflight, the red limit) to their state, `pending` the leases outside the batch that still hold an unlanded commit, and `absent` a group name to the leases outside the batch that carry it unlanded. A lease is held when a dependency of it is in `out`, in `pending` or held here, when a member of its group is, when its group has an absent member, or when its dependencies form a cycle. A dependency that is in no batch and is not pending has landed. The order returned keeps the given one except that a dependency comes before its dependents and the members of a group sit side by side, so a group that is taken back holds no other lease's commit."""
+    state = {**(pending or {}), **out}
+    held: dict = {}
+    links = {**{lease: Link(lease) for lease in order}, **links}
+    kept = list(order)
+    changed = True
+    while changed:
+        changed = False
+        for lease in list(kept):
+            link = links[lease]
+            line = link_block(link, state, links)
+            missing = (absent or {}).get(link.group, ()) if link.group else ()
+            if not line and missing:
+                line = group_line(lease, link.group, missing[0], UNLANDED_ELSEWHERE)
+            if line:
+                held[lease] = line
+                state[lease] = DEFERRED_HERE
+                kept.remove(lease)
+                changed = True
+        if changed:
+            continue
+        unit_of = {lease: links[lease].group or lease for lease in kept}
+        members: dict = {}
+        for lease in kept:
+            members.setdefault(unit_of[lease], []).append(lease)
+
+        def unit_needs(unit, members=members, unit_of=unit_of):
+            return {unit_of[d] for m in members[unit] for d in links[m].depends if d in unit_of} - {
+                unit
+            }
+
+        units, stuck = _stable_order(list(members), unit_needs)
+        cyclic = [lease for unit in stuck for lease in members[unit]]
+        placed = []
+        for unit in units:
+            mates = set(members[unit])
+            inside, knot = _stable_order(
+                members[unit], lambda m, mates=mates: set(links[m].depends) & mates
+            )
+            cyclic += knot
+            placed += inside
+        for lease in cyclic:
+            held[lease] = (
+                "deferred: lease %s: its `Depends-On-Lease` trailers form a cycle with %s; nothing of it is picked"
+                % (lease, " ".join(x for x in cyclic if x != lease) or "itself")
+            )
+            state[lease] = DEFERRED_HERE
+            kept.remove(lease)
+            changed = True
+        if not changed:
+            kept = placed
+    return kept, held

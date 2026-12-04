@@ -1339,7 +1339,9 @@ def test_all_removes_the_land_lock_on_failure(repo):
 def test_all_refuses_while_another_live_land_holds_the_lock(repo, monkeypatch):
     monkeypatch.setattr(run, "LAND_WAIT", 0.0)
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
-    holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    holder = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(30)", "worktree", "land"]
+    )
     try:
         run.land_lock_path(repo).write_text("%d other-lease\n" % holder.pid)
         calls = Calls(repo)
@@ -2454,7 +2456,9 @@ def test_a_land_that_cannot_get_the_lock_in_time_is_refused(repo, monkeypatch):
     monkeypatch.setattr(run, "LAND_WAIT", 0.2)
     monkeypatch.setattr(run, "LAND_POLL", 0.05)
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
-    holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(15)"])
+    holder = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(15)", "worktree", "land"]
+    )
     try:
         run.land_lock_path(repo).write_text("%d other-lease\n" % holder.pid)
         rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: boxed_message()})
@@ -3329,6 +3333,367 @@ def test_the_runner_commands_of_a_batch_are_the_touched_print_and_the_only_run()
     assert "--batch-all" in lease.LAND_HELP
     for word in ("rediacc-land-green.json", "UNJUDGED", "Land-Repair:", "no bisect"):
         assert word in lease.LAND_HELP, word
+
+
+# ---- findings #22bf8a71 #e266e2b6 #7acd0fb1 and the operator ruling #d0255524 (incident #b69d4981) ----
+
+PERSON = "lead@rediacc.test"
+WRITER = "writer@rediacc.test"
+SPIKE = "spike@example.invalid"
+LAND_ARGV = ("worktree", "land")
+
+
+def identity(root, email):
+    """The checkout commits under `email` from here on; the commits made before keep the identity they had."""
+    sh(root, "config", "user.email", email)
+    sh(root, "config", "user.name", email.split("@", maxsplit=1)[0])
+
+
+def test_22bf8a71_a_fixture_author_is_reset_to_the_checkout_identity_with_a_note(repo):
+    """A lease cut before the author fix carries `spike@example.invalid` commits: the pick lands under the checkout's own identity and its body says so."""
+    identity(repo, SPIKE)
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b\n\nPR-TASK: 1")
+    identity(repo, PERSON)
+    lines: list[str] = []
+    ctx = run.Context(repo)
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, ctx=ctx) == 0, lines
+    assert sh(repo, "log", "-1", "--format=%ae") == PERSON
+    body = sh(repo, "log", "-1", "--format=%B")
+    assert "cherry picked from commit %s" % sha in body
+    assert SPIKE in body, "the note line names the identity the lease commit carried"
+    assert body.splitlines()[0] == "feat: b"
+    assert "step reauthor . %s rc=0" % sha[:12] in lines, lines
+    assert ctx.landed == [(sha, sh(repo, "rev-parse", "HEAD"))], "the landed sha is the amended one"
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+
+
+def test_22bf8a71_control_a_person_author_is_kept(repo):
+    identity(repo, WRITER)
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b\n\nPR-TASK: 1")
+    identity(repo, PERSON)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0, lines
+    assert sh(repo, "log", "-1", "--format=%ae") == WRITER
+    assert lines == ["step pick %s rc=0" % sha[:12]]
+
+
+def test_22bf8a71_the_fixture_domain_is_the_commit_policy_hooks():
+    """The land reads a fixture identity by the rule the `commit-msg` hook refuses one by."""
+    source = paths.from_root(".claude", "rediacc_hooks", "git", "githooks.py").read_text()
+    found = re.search(r'^FIXTURE_DOMAIN = "([^"]+)"$', source, re.MULTILINE)
+    assert found, "githooks.py names its fixture domain"
+    assert found.group(1) == run.FIXTURE_DOMAIN
+
+
+def sub_chain(sub, rows):
+    """Plain commits on one side branch of `sub`, oldest first, each `(author email, {name: text})`; returns their shas."""
+    sh(sub, "switch", "-q", "-c", "lease-chain", "live")
+    shas = []
+    for email, files in rows:
+        identity(sub, email)
+        for name, text in files.items():
+            _write(sub, name, text)
+        sh(sub, "add", "--", *files)
+        sh(sub, "commit", "-q", "-m", "feat(account): x\n\nPR-TASK: 1", "--", *files)
+        shas.append(sh(sub, "rev-parse", "HEAD"))
+    sh(sub, "switch", "-q", "live")
+    return shas
+
+
+def test_22bf8a71_a_fixture_author_inside_a_submodule_sequence_is_reset_in_place(
+    repo, account, monkeypatch
+):
+    shas = sub_chain(
+        account,
+        [(WRITER, {"a.txt": "a\n"}), (SPIKE, {"b.txt": "b\n"}), (WRITER, {"c.txt": "c\n"})],
+    )
+    identity(account, PERSON)
+    monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True)
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, shas), emit=lines.append) == 0, lines
+    assert sh(account, "log", "-3", "--reverse", "--format=%ae").splitlines() == [
+        WRITER,
+        PERSON,
+        WRITER,
+    ]
+    bodies = sh(account, "log", "-3", "--reverse", "--format=%B%x00").split("\0")
+    for sha, body in zip(shas, bodies, strict=False):
+        assert "cherry picked from commit %s" % sha in body
+    assert "step reauthor %s %s rc=0" % (ACCOUNT, shas[1][:12]) in lines, lines
+
+
+def policy_hook(tmp_path):
+    """The account fixture's `commit-msg` refuses a fixture author, as the commit policy does in a real checkout."""
+    hook = tmp_path / "nohooks" / "commit-msg"
+    hook.write_text(
+        "#!/bin/sh\n"
+        'case "$(git var GIT_AUTHOR_IDENT)" in\n'
+        "  *.invalid\\>*) echo \"commit-policy: this commit's author is a test fixture's identity\" >&2; exit 1;;\n"
+        "esac\n"
+    )
+    hook.chmod(0o755)
+
+
+def test_22bf8a71_a_migration_pick_of_a_fixture_author_lands_under_the_checkout_identity(
+    repo, account, tmp_path, monkeypatch
+):
+    """land-next.log, lease 292: the migration pick commits through the hooks with the lease commit's author, and the commit policy refused `spike@example.invalid`."""
+    sha = migration_commit(account, "0003_beta")
+    identity(account, PERSON)
+    policy_hook(tmp_path)
+    monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True)
+    lines: list[str] = []
+    assert run.execute(account_plan(repo, account, [sha]), emit=lines.append) == 0, lines
+    assert sh(account, "log", "-1", "--format=%ae") == PERSON
+    body = sh(account, "log", "-1", "--format=%B")
+    assert "cherry picked from commit %s" % sha in body
+    assert "t@example.invalid" in body
+    assert sh(account, "status", "--porcelain") == ""
+
+
+def test_22bf8a71_a_refused_migration_commit_is_rolled_back_with_nothing_staged(
+    repo, account, tmp_path
+):
+    """The checkout itself commits as a fixture, so no author can be reset and the hook refuses the migration pick's commit: the applied pick is taken back whole, the lease is deferred and the next one lands."""
+    sha = migration_commit(
+        account, "0003_beta", extra={"tests/migration-0003-beta.test.ts": "'0003_beta'\n"}
+    )
+    policy_hook(tmp_path)
+    head = sh(account, "rev-parse", "HEAD")
+    calls = Calls(repo)
+    plan = run.LandPlan(repo, "l1", [(ACCOUNT, account, [sha])], [], {sha: NONE_BOX})
+    one = run.BatchLease(plan, calls.steps(), "agent-l1", ())
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([one, two[0]])
+    assert rc == 1, lines
+    assert sh(account, "status", "--porcelain") == "", "nothing of the refused pick is left"
+    assert sh(account, "rev-parse", "HEAD") == head
+    assert any(line.startswith("stop: ") and "commit-policy" in line for line in lines), lines
+    assert any(line.startswith("deferred: lease l1") for line in lines), lines
+    assert not any(line.startswith("stop: lease l1") for line in lines), lines
+    assert (calls.ran, two[1].ran) == ([], FULL), lines
+
+
+def test_e266e2b6_a_lock_whose_live_pid_is_no_land_is_taken_with_a_note(repo, monkeypatch):
+    """A pid the kernel handed to another program answers `kill -0`; its command line is no land, so the lock is stale."""
+    monkeypatch.setattr(run, "LAND_WAIT", 0.0)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        run.land_lock_path(repo).write_text("%d batch:old\n" % other.pid)
+        rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    finally:
+        other.kill()
+        other.wait()
+    assert rc == 0, lines
+    notes = [line for line in lines if line.startswith("note: ") and run.LAND_LOCK in line]
+    assert len(notes) == 1, lines
+    assert str(other.pid) in notes[0], notes
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_e266e2b6_a_lock_left_by_a_killed_land_nobody_reaped_is_taken(repo, monkeypatch):
+    """The stopped batch stayed a zombie under its parent: `kill -0` answers, the argv is empty."""
+    monkeypatch.setattr(run, "LAND_WAIT", 0.0)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    gone = subprocess.Popen([sys.executable, "-c", "pass", *LAND_ARGV])
+    try:
+        os.waitid(os.P_PID, gone.pid, os.WEXITED | os.WNOWAIT)
+        run.land_lock_path(repo).write_text("%d batch:old\n" % gone.pid)
+        rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    finally:
+        gone.wait()
+    assert rc == 0, lines
+    assert any(line.startswith("note: ") and str(gone.pid) in line for line in lines), lines
+
+
+QUEUE = "plans/QUEUE.md"
+QUEUE_GEN = (
+    "import pathlib\n"
+    "names = sorted(p.name for p in pathlib.Path('plans').glob('*.txt'))\n"
+    "pathlib.Path('plans/QUEUE.md').write_text('queue: %s\\n' % ' '.join(names))\n"
+)
+
+
+def queue_fixture(repo):
+    """A registry artifact whose output sits among its own inputs, as agent/plans/QUEUE.md does under `plan-renders`."""
+    registry = {
+        "schema": 1,
+        "artifacts": [
+            {
+                "id": "plan-renders",
+                "outputs": [QUEUE],
+                "inputs": ["plans/**"],
+                "generator": "%s queue_gen.py" % sys.executable,
+            }
+        ],
+    }
+    files = {
+        ".ci/config/generated-artifacts.json": _json(registry),
+        "queue_gen.py": QUEUE_GEN,
+        "plans/a.txt": "a\n",
+        "plans/hand.txt": "hand\n",
+        QUEUE: "queue: a.txt hand.txt\n",
+    }
+    for rel, text in files.items():
+        _write(repo, rel, text)
+    sh(repo, "add", "--", *files)
+    sh(repo, "commit", "-q", "-m", "chore: queue registry", "--", *files)
+
+
+def test_7acd0fb1_a_dirty_generated_queue_defers_no_lease_and_the_batch_commits_it(repo, tmp_path):
+    """land-next.log, leases 313 and 381: a routine verb rewrote the generated queue in the checkout and every lease that feeds its generator was deferred on it."""
+    queue_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"plans/b.txt": "b\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    _write(repo, QUEUE, "queue: rewritten by a routine verb\n")
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 0, lines
+    assert not any(line.startswith(("stop: dirty generator", "deferred:")) for line in lines), lines
+    assert any(line.startswith("note: ") and QUEUE in line for line in lines), lines
+    assert (repo / QUEUE).read_text() == "queue: a.txt b.txt hand.txt\n"
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+    assert "regenerate plan-renders" in sh(repo, "log", "--format=%s")
+    assert (one[1].ran, two[1].ran) == (FULL, FULL), lines
+
+
+def test_7acd0fb1_control_a_dirty_hand_written_input_of_that_generator_still_defers(repo, tmp_path):
+    queue_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"plans/b.txt": "b\n"})
+    _write(repo, "plans/hand.txt", "half an edit of another session\n")
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 1, lines
+    assert "stop: dirty generator input: plans/hand.txt (lease l1)" in lines, lines
+    assert one[1].ran == [], lines
+
+
+def test_7acd0fb1_a_single_land_regenerates_a_dirty_generated_queue_too(repo):
+    queue_fixture(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = new_lease_commit(repo, {"plans/b.txt": "b\n"}, message)
+    _write(repo, QUEUE, "queue: rewritten by a routine verb\n")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert (repo / QUEUE).read_text() == "queue: a.txt b.txt hand.txt\n"
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+
+
+def test_b69d4981_a_docs_lease_waits_while_the_code_lease_it_depends_on_is_deferred(repo, tmp_path):
+    """The incident: docs lease 336 landed while code lease 334, which it describes, was deferred on a conflict, so the docs told of code the branch did not hold. With `Depends-On-Lease` the docs lease is not picked."""
+    gates, _runs = fake_gates(tmp_path)
+    code = batch_lease(repo, "l334", {"code.txt": "levels\n"})
+    live_commit(repo, {"code.txt": "live\n"}, "feat: live")
+    docs = batch_lease(
+        repo, "l336", {"docs.md": "on and off\n"}, NONE_BOX + "Depends-On-Lease: l334\n"
+    )
+    other = batch_lease(repo, "l9", {"f9.txt": "x\n"})
+    rc, lines = land_batch([code[0], docs[0], other[0]], gates=gates)
+    assert rc == 1, lines
+    assert not (repo / "docs.md").exists(), "the docs do not land ahead of their code"
+    assert not any(line.startswith("step picks l336") for line in lines), lines
+    waits = [line for line in lines if line.startswith("deferred: lease l336")]
+    assert len(waits) == 1, lines
+    assert "depends on lease l334" in waits[0], waits
+    assert (code[1].ran, docs[1].ran, other[1].ran) == ([], [], FULL), lines
+    assert "1 lease(s) landed, 2 deferred (l334 l336)" in lines[-1], lines
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+
+
+def test_b69d4981_control_the_docs_lease_lands_after_its_code_lease_whatever_the_order(repo):
+    code = batch_lease(repo, "l334", {"levels.txt": "levels\n"})
+    docs = batch_lease(
+        repo, "l336", {"docs.md": "on and off\n"}, NONE_BOX + "Depends-On-Lease: l334\n"
+    )
+    rc, lines = land_batch([docs[0], code[0]])
+    assert rc == 0, lines
+    assert lines.index("step picks l334 rc=0") < lines.index("step picks l336 rc=0"), lines
+    assert (code[1].ran, docs[1].ran) == (FULL, FULL), lines
+
+
+def lease_tree(repo, lease_id, files, message):
+    """A lease tree on disk under `.claude/worktrees/<id>` holding one commit, in no batch; returns the commit."""
+    tree = repo / ".claude" / "worktrees" / lease_id
+    sh(repo, "worktree", "add", "-q", "--detach", str(tree), "live")
+    for name, text in files.items():
+        _write(tree, name, text)
+    sh(tree, "add", "--", *files)
+    sh(tree, "commit", "-q", "-m", message, "--", *files)
+    return sh(tree, "rev-parse", "HEAD")
+
+
+def test_d0255524_a_dependency_unlanded_outside_the_batch_defers_its_dependent(repo):
+    """The code lease's writer is still running, so it is in no batch: its tree holds an unlanded commit and the docs lease waits. Once that commit is on the branch the docs lease lands."""
+    sha = lease_tree(repo, "l334", {"levels.txt": "levels\n"}, NONE_BOX)
+    message = NONE_BOX + "Depends-On-Lease: l334\n"
+    docs = batch_lease(repo, "l336", {"docs.md": "on and off\n"}, message)
+    rc, lines = land_batch([docs[0]])
+    assert rc == 1, lines
+    waits = [line for line in lines if line.startswith("deferred: lease l336")]
+    assert len(waits) == 1, lines
+    assert "l334" in waits[0], waits
+    assert "not in this batch" in waits[0], waits
+    assert not (repo / "docs.md").exists()
+    sh(repo, "cherry-pick", "-x", sha)
+    plan = docs[0].plan
+    again = Calls(repo)
+    rc, lines = land_batch([run.BatchLease(plan, again.steps(), "agent-l336", ())])
+    assert rc == 0, lines
+    assert (repo / "docs.md").is_file()
+
+
+def test_d0255524_one_deferred_member_takes_the_whole_group_back(repo, tmp_path):
+    """`Land-Group`: lease two of the group conflicts, so lease one, already picked, is taken back; the lease outside the group lands."""
+    gates, _runs = fake_gates(tmp_path)
+    group = NONE_BOX + "Land-Group: levels\n"
+    one = batch_lease(repo, "l1", {"g1.txt": "x\n"}, group)
+    mid = batch_lease(repo, "l5", {"f5.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"code.txt": "two\n"}, group)
+    live_commit(repo, {"code.txt": "live\n"}, "feat: live")
+    rc, lines = land_batch([one[0], mid[0], two[0]], gates=gates)
+    assert rc == 1, lines
+    assert not (repo / "g1.txt").exists(), "the member that had landed is taken back"
+    assert (repo / "f5.txt").is_file()
+    assert "cherry picked from commit %s" % one[2] not in sh(repo, "log", "--format=%B")
+    assert not _picking_anything(repo)
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+    taken = [line for line in lines if line.startswith("deferred: lease l1")]
+    assert len(taken) == 1, lines
+    assert "its group levels" in taken[0], taken
+    assert "lease l2" in taken[0], taken
+    assert (one[1].ran, mid[1].ran, two[1].ran) == ([], FULL, []), lines
+    assert "1 lease(s) landed, 2 deferred" in lines[-1], lines
+
+
+def test_d0255524_control_a_group_with_no_deferral_lands_whole_and_marks_its_reviews(repo):
+    log = fake_worklist(repo)
+    group = NONE_BOX + "Land-Group: levels\n"
+    one = batch_lease(repo, "l1", {"g1.txt": "x\n"}, group + "Fixes-Review: abc12345.1\n")
+    two = batch_lease(repo, "l2", {"g2.txt": "x\n"}, group)
+    rc, lines = land_batch([one[0], two[0]])
+    assert rc == 0, lines
+    assert (one[1].ran, two[1].ran) == (FULL, FULL), lines
+    marks = log.read_text().splitlines()
+    assert len(marks) == 1, marks
+    landed = sh(repo, "log", "-1", "--format=%H", "--grep=cherry picked from commit %s" % one[2])
+    assert marks[0] == "--review-mark d778 abc12345.1 fixed %s" % landed
+    assert not any(line.startswith(("deferred:", "step rollback")) for line in lines), lines
+
+
+def test_d0255524_a_group_member_unlanded_outside_the_batch_holds_the_group(repo):
+    group = NONE_BOX + "Land-Group: levels\n"
+    lease_tree(repo, "l7", {"g7.txt": "x\n"}, group)
+    one = batch_lease(repo, "l1", {"g1.txt": "x\n"}, group)
+    rc, lines = land_batch([one[0]])
+    assert rc == 1, lines
+    held = [line for line in lines if line.startswith("deferred: lease l1")]
+    assert len(held) == 1, lines
+    assert "lease l7" in held[0], held
+    assert not (repo / "g1.txt").exists()
+    assert one[1].ran == [], lines
 
 
 # ---- review 60c54d93: taking back the superseded rows of a rolled-back lease ----
