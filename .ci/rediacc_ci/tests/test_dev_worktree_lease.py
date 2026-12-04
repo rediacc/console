@@ -1513,13 +1513,20 @@ def land_batch_in_process(repo, monkeypatch, capsys, *args):
         return 0
 
     monkeypatch.setattr(lease.worktree_land_run, "after_picks", after)
-    # The fixture checkout holds no ci-runner: the touched set is empty, so no gate runs.
-    quiet = lease.worktree_land_run.GateCommands("echo '{\"ids\": []}' #", "true #")
+    # The fixture checkout holds no ci-runner. The select command is a stand-in that records every `--paths` list it is asked
+    # about and names no gate, so the touched set is empty and `only` (a comment) never runs a gate.
+    select_log = pathlib.Path(tempfile.mkdtemp()) / "select.log"
+    recorder = (
+        "python3 -c \"import sys; open(sys.argv[1], 'a').write(' '.join(sys.argv[2:]) + chr(10)); "
+        'print(\'{\\"ids\\": []}\')" %s' % shlex.quote(str(select_log))
+    )
+    quiet = lease.worktree_land_run.GateCommands(recorder, "true #")
     monkeypatch.setattr(lease.worktree_land_run, "GATES", quiet)
     monkeypatch.setattr(
         lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
     )
     rc = lease.cmd_land(list(args))
+    seen["select"] = select_log.read_text().split() if select_log.exists() else []
     return rc, capsys.readouterr(), seen
 
 
@@ -1546,6 +1553,9 @@ def test_land_batch_lands_two_leases_and_collects_both(landing, monkeypatch, cap
     assert not tree2.exists(), "gc --write collects the second landed tree"
     assert seen["review"] == ["feedface", "feedface"]
     assert len(seen["after"]) == 1, "ONE after-picks for the batch"
+    # The touched set is read from the batch's own paths: every file the two leases landed is asked about.
+    for name in ("feat.txt", "chk.txt", "two.txt"):
+        assert name in seen["select"], (name, seen["select"])
     assert not (repo.root / ".git" / "rediacc-land.lock").exists()
 
 
