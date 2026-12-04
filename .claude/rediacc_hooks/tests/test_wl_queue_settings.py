@@ -75,7 +75,7 @@ def test_defaults_when_there_is_no_settings_section():
 # ---- the effort level (agent/plans/PLAN-stop-hook-effort.md E2) ------------------------------------
 
 
-@pytest.mark.parametrize("level", ["quiet", "low", "smart", "high"])
+@pytest.mark.parametrize("level", ["quiet", "smart", "high"])
 def test_every_level_resolves_its_bundle(level):
     got, problems = PQ.settings(block("effort: %s" % level))
     assert problems == []
@@ -88,19 +88,19 @@ def test_every_level_resolves_its_bundle(level):
 
 
 def test_the_levels_differ_where_the_plan_says_they_do():
-    assert E.LEVELS == ("quiet", "low", "smart", "high")
+    assert E.LEVELS == ("quiet", "smart", "high")
     by = {lv: PQ.settings(block("effort: %s" % lv))[0] for lv in E.LEVELS}
-    assert [by[lv].judge for lv in E.LEVELS] == ["off", "off", "core", "full"]
-    assert [by[lv].agent_pushback for lv in E.LEVELS] == [False, False, True, True]
+    assert [by[lv].judge for lv in E.LEVELS] == ["off", "core", "full"]
+    assert [by[lv].agent_pushback for lv in E.LEVELS] == [False, True, True]
 
 
 def test_ultra_is_refused_and_falls_back_to_high():
     """B5: `ultra` left with the throughput knobs, so `effort: ultra` is a problem naming the levels, and the level is the fail-safe one."""
     got, problems = PQ.settings(block("effort: ultra"))
-    assert problems == ["%s: effort: expected quiet|low|smart|high, got 'ultra'" % PQ.QUEUE_REL]
+    assert problems == ["%s: effort: expected quiet|smart|high, got 'ultra'" % PQ.QUEUE_REL]
     assert got.effort == "high"
-    with pytest.raises(ValueError, match=r"expected quiet\|low\|smart\|high, got .ultra."):
-        PQ.set_settings(block("effort: low"), {"effort": "ultra"})
+    with pytest.raises(ValueError, match=r"expected quiet\|smart\|high, got .ultra."):
+        PQ.set_settings(block("effort: quiet"), {"effort": "ultra"})
     # CONTROL: `effort: quiet` parses with no problem, and is not the fail-safe level.
     quiet, none = PQ.settings(block("effort: quiet"))
     assert (quiet.effort, quiet.judge, none) == ("quiet", "off", [])
@@ -145,7 +145,7 @@ def test_the_dataclass_is_frozen_with_the_contract_fields():
     assert set(PQ.BUNDLE_KEYS) == set(E.BUNDLE_TYPES)
     settings: Any = PQ.Settings()
     with pytest.raises(dataclasses.FrozenInstanceError):
-        settings.effort = "low"
+        settings.effort = "quiet"
 
 
 def test_cadence_comes_from_the_level_and_the_env_seam_alone(monkeypatch):
@@ -165,9 +165,11 @@ def test_cadence_comes_from_the_level_and_the_env_seam_alone(monkeypatch):
 
 
 def test_effort_parses_and_its_note_is_kept():
-    got, problems = PQ.settings(block("effort: low -- quiet for the operator -- with a second one"))
+    got, problems = PQ.settings(
+        block("effort: quiet -- quiet for the operator -- with a second one")
+    )
     assert problems == []
-    assert (got.effort, got.judge, got.agent_hint) == ("low", "off", False)
+    assert (got.effort, got.judge, got.agent_hint) == ("quiet", "off", False)
     assert got.notes == {"effort": "quiet for the operator -- with a second one"}
     # CONTROL: another level differs, so the test reads the value.
     other, _ = PQ.settings(block("effort: high"))
@@ -195,11 +197,11 @@ def test_a_line_that_is_not_key_value_is_a_problem():
 
 
 def test_a_second_fence_is_ignored_and_reported():
-    text = block("effort: low").replace(
+    text = block("effort: smart").replace(
         "## Promoted", "```stop-hook\neffort: quiet\n```\n\n## Promoted"
     )
     got, problems = PQ.settings(text)
-    assert got.effort == "low"  # the first fence wins
+    assert got.effort == "smart"  # the first fence wins
     assert any("second" in p for p in problems), problems
 
 
@@ -218,14 +220,14 @@ def test_the_section_below_promoted_is_reported_and_not_read():
 
 
 def test_an_unclosed_fence_and_a_section_without_a_fence_are_reported():
-    _g, unclosed = PQ.settings(HEAD + "## Settings\n\n```stop-hook\neffort: low\n\n" + TAIL)
+    _g, unclosed = PQ.settings(HEAD + "## Settings\n\n```stop-hook\neffort: quiet\n\n" + TAIL)
     assert unclosed
     _g, empty = PQ.settings(HEAD + "## Settings\n\nProse only.\n\n" + TAIL)
     assert any("no `stop-hook` fence" in p for p in empty), empty
 
 
 def test_the_section_does_not_leak_into_the_queue_entries():
-    text = block("effort: low")
+    text = block("effort: quiet")
     assert PQ.entries(text) == (
         [
             "agent/plans/PLAN-a.md",
@@ -249,7 +251,7 @@ def test_settings_for_reads_the_working_tree_and_a_rev(tmp_path):
     assert PQ.settings_for(tmp_path) == (PQ.Settings(), [])  # no file: defaults, no problem
     queue = tmp_path / PQ.QUEUE_REL
     queue.parent.mkdir(parents=True)
-    queue.write_text(block("effort: low"), encoding="utf-8")
+    queue.write_text(block("effort: quiet"), encoding="utf-8")
     git(tmp_path, "init", "-q")
     git(tmp_path, "config", "user.email", "t@t")
     git(tmp_path, "config", "user.name", "t")
@@ -258,7 +260,7 @@ def test_settings_for_reads_the_working_tree_and_a_rev(tmp_path):
     queue.write_text(block("effort: smart"), encoding="utf-8")
     assert PQ.settings_for(tmp_path)[0].effort == "smart"
     at_head, problems = PQ.settings_for(tmp_path, "HEAD")
-    assert (at_head.effort, problems) == ("low", [])
+    assert (at_head.effort, problems) == ("quiet", [])
     bad, problems = PQ.settings_for(tmp_path, "no-such-rev")
     assert bad == PQ.Settings()
     assert problems
@@ -275,29 +277,29 @@ def fence_span(text: str) -> tuple[int, int]:
 
 def test_set_settings_rewrites_only_the_effort_line():
     text = block("effort: smart -- old reason\nturbo: off -- a retired line the lead deletes")
-    new = PQ.set_settings(text, {"effort": "low"}, note="operator test")
+    new = PQ.set_settings(text, {"effort": "quiet"}, note="operator test")
     lo, hi = fence_span(text)
     nlo, nhi = fence_span(new)
     assert (text[:lo], text[hi:]) == (new[:nlo], new[nhi:])  # every other byte identical
     assert new[nlo:nhi] == (
-        "effort: low -- operator test\nturbo: off -- a retired line the lead deletes\n"
+        "effort: quiet -- operator test\nturbo: off -- a retired line the lead deletes\n"
     )
     got, _problems = PQ.settings(new)
-    assert got.effort == "low"
+    assert got.effort == "quiet"
     # The round trip: setting the value already there changes nothing at all.
-    assert PQ.set_settings(new, {"effort": "low"}, note="operator test") == new
+    assert PQ.set_settings(new, {"effort": "quiet"}, note="operator test") == new
 
 
 def test_set_settings_note_policy():
-    text = block("effort: low -- reason one")
-    assert "reason one" in PQ.set_settings(text, {"effort": "low"})  # unchanged value keeps it
+    text = block("effort: quiet -- reason one")
+    assert "reason one" in PQ.set_settings(text, {"effort": "quiet"})  # unchanged value keeps it
     flipped = PQ.set_settings(text, {"effort": "smart"})  # a changed value drops the stale reason
     assert "reason one" not in flipped
     assert "effort: smart\n" in flipped
 
 
 def test_set_settings_drops_later_duplicates_of_the_effort_line():
-    text = block("effort: low\neffort: low")
+    text = block("effort: quiet\neffort: quiet")
     new = PQ.set_settings(text, {"effort": "smart"})
     assert PQ.settings(new) == (PQ.settings(block("effort: smart"))[0], [])
     assert new.count("effort:") == 1
@@ -315,9 +317,9 @@ def test_set_settings_creates_the_section_above_promoted():
     assert problems == []
     assert (got.effort, got.notes) == ("smart", {"effort": "n"})
     # With no Promoted heading the section is appended.
-    bare = PQ.set_settings("# Plan queue\n", {"effort": "low"})
+    bare = PQ.set_settings("# Plan queue\n", {"effort": "quiet"})
     assert bare.startswith("# Plan queue\n")
-    assert PQ.settings(bare)[0].effort == "low"
+    assert PQ.settings(bare)[0].effort == "quiet"
 
 
 @pytest.mark.parametrize(
@@ -327,7 +329,7 @@ def test_set_settings_creates_the_section_above_promoted():
         ({"plan_concurrency": "5"}, None),
         ({"cadence": "off"}, None),
         ({"effort": "ultra"}, None),
-        ({"effort": "low"}, "two\nlines"),
+        ({"effort": "quiet"}, "two\nlines"),
     ],
 )
 def test_set_settings_refuses_what_the_reader_would_reject(updates, note):
@@ -337,11 +339,11 @@ def test_set_settings_refuses_what_the_reader_would_reject(updates, note):
 
 
 def test_set_settings_refuses_a_structurally_broken_block():
-    below = HEAD + TAIL + "\n## Settings\n\n```stop-hook\neffort: low\n```\n"
+    below = HEAD + TAIL + "\n## Settings\n\n```stop-hook\neffort: quiet\n```\n"
     with pytest.raises(ValueError, match="below"):
-        PQ.set_settings(below, {"effort": "low"})
+        PQ.set_settings(below, {"effort": "quiet"})
     with pytest.raises(ValueError, match="no `stop-hook` fence"):
-        PQ.set_settings(HEAD + "## Settings\n\nProse.\n\n" + TAIL, {"effort": "low"})
+        PQ.set_settings(HEAD + "## Settings\n\nProse.\n\n" + TAIL, {"effort": "quiet"})
 
 
 def test_sources_name_where_each_value_comes_from():
@@ -358,7 +360,7 @@ def test_sources_name_where_each_value_comes_from():
 
 
 def test_solo_marker():
-    text = block("effort: low")
+    text = block("effort: quiet")
     assert PQ.solo_plans(text) == {
         "agent/plans/PLAN-b.md",
         "agent/plans/PLAN-e.md",
@@ -421,13 +423,13 @@ def test_queue_set_writes_atomically_prints_git_add_and_never_commits(wl):
     "pairs",
     [
         ["effort=medium"],
-        ["effort=low", "turbo=on"],  # one good pair must not be written when another is refused
+        ["effort=quiet", "turbo=on"],  # one good pair must not be written when another is refused
         ["plan_concurrency=25"],
         ["effort=ultra"],
         ["effort"],
-        ["effort=low", "effort=smart"],
+        ["effort=quiet", "effort=smart"],
         ["--oops"],
-        ["effort=low", "--note"],
+        ["effort=quiet", "--note"],
     ],
 )
 def test_queue_set_refuses_a_bad_call_and_leaves_the_file_untouched(wl, pairs):
@@ -442,18 +444,18 @@ def test_queue_set_refuses_a_bad_call_and_leaves_the_file_untouched(wl, pairs):
     assert queue.read_bytes() == before
     assert queue.stat().st_mtime_ns == mtime
     # CONTROL: the same file accepts the one good pair.
-    assert wl.cli("--queue-set", wlfix.ME, "effort=low").rc == 0
+    assert wl.cli("--queue-set", wlfix.ME, "effort=quiet").rc == 0
     assert queue.read_bytes() != before
 
 
 def test_queue_set_refuses_a_broken_block_and_a_missing_file(wl):
     # setup() writes `effort: high` into QUEUE.md; this case needs the file gone.
     (wl.proj / PQ.QUEUE_REL).unlink(missing_ok=True)
-    missing = wl.cli("--queue-set", wlfix.ME, "effort=low")
+    missing = wl.cli("--queue-set", wlfix.ME, "effort=quiet")
     assert missing.rc == 2
     assert "unreadable" in missing.err
     assert not (wl.proj / PQ.QUEUE_REL).exists()  # a refusal does not create the file
-    queue = plant(wl, HEAD + TAIL + "\n## Settings\n\n```stop-hook\neffort: low\n```\n")
+    queue = plant(wl, HEAD + TAIL + "\n## Settings\n\n```stop-hook\neffort: quiet\n```\n")
     before = queue.read_bytes()
     got = wl.cli("--queue-set", wlfix.ME, "effort=smart")
     assert got.rc == 2
@@ -464,7 +466,7 @@ def test_queue_set_refuses_a_broken_block_and_a_missing_file(wl):
 def test_queue_set_checks_the_identity_like_the_other_verbs(wl):
     queue = plant(wl, block("effort: high"))
     before = queue.read_bytes()
-    foreign = wl.cli("--queue-set", "cafe1234", "effort=low")
+    foreign = wl.cli("--queue-set", "cafe1234", "effort=quiet")
     assert foreign.rc != 0, (foreign.rc, foreign.err)
     assert queue.read_bytes() == before
     usage = wl.cli("--queue-set")
@@ -518,12 +520,12 @@ def gate_output(tmp_path, queue_text: str) -> str:
 
 
 def test_rq_settings_is_a_finding_for_a_malformed_block_and_silent_for_a_good_one(tmp_path):
-    good = "# Plan queue\n\n" + block("effort: low").split("# Plan queue\n\n", 1)[1]
+    good = "# Plan queue\n\n" + block("effort: quiet").split("# Plan queue\n\n", 1)[1]
     finding = (
         "RQ-SETTINGS: agent/plans/QUEUE.md"  # the selftest's own PASS lines say RQ-SETTINGS too
     )
     assert finding not in gate_output(tmp_path / "ok", good)
-    bad = gate_output(tmp_path / "bad", good.replace("effort: low", "effort: low\nturbo: on"))
+    bad = gate_output(tmp_path / "bad", good.replace("effort: quiet", "effort: quiet\nturbo: on"))
     assert (
         finding + ": 'turbo' is not a setting (effort is the only one); delete the line `turbo: on`"
         in bad
@@ -668,10 +670,10 @@ def test_inflight_a_branch_with_only_planless_epics_names_them_and_no_plan():
 
 def test_inflight_planted_wrong_mode_render_fails_the_mode_check():
     """CONTROL: a block that shows another level than the one in force, or drops the mode line, must fail the reading every case above relies on."""
-    settings = PQ.settings(block("effort: low"))[0]
+    settings = PQ.settings(block("effort: quiet"))[0]
     good = rendered(inflight(settings=settings))
     assert_mode_matches(good, settings)
-    planted = good.replace("effort low;", "effort high;")
+    planted = good.replace("effort quiet;", "effort high;")
     assert planted != good
     with pytest.raises(AssertionError, match="disagrees with the settings"):
         assert_mode_matches(planted, settings)
@@ -680,7 +682,7 @@ def test_inflight_planted_wrong_mode_render_fails_the_mode_check():
 
 
 def test_inflight_block_sits_between_settings_and_promoted_and_keeps_every_other_byte():
-    text = block("effort: low")
+    text = block("effort: quiet")
     once = PQ.with_inflight(text, "- one\n")
     assert once.index("## Settings") < once.index(PQ.INFLIGHT_HEADING) < once.index("## Promoted")
     assert (
@@ -704,7 +706,7 @@ def test_inflight_block_is_never_compared_by_the_queue_gate(tmp_path):
     path.write_text(PQ.SKELETON, encoding="utf-8")
     assert PQ.problems(root, update=True) == []
     fresh = path.read_text(encoding="utf-8")
-    for body in ("- Mode: effort low.\n", "- anything at all, 1. agent/plans/PLAN-x.md\n"):
+    for body in ("- Mode: effort quiet.\n", "- anything at all, 1. agent/plans/PLAN-x.md\n"):
         planted = PQ.with_inflight(fresh, body)
         path.write_text(planted, encoding="utf-8")
         assert PQ.problems(root) == [], body
@@ -725,5 +727,62 @@ def test_queue_set_refreshes_the_inflight_block(wl):
     assert PQ.inflight_text(text) is not None, text
     assert_mode_matches(text, PQ.settings(text)[0])
     assert PQ.inflight_mode(text)["effort"] == "smart"
-    assert wl.cli("--queue-set", wlfix.ME, "effort=low").rc == 0
-    assert PQ.inflight_mode(path.read_text(encoding="utf-8"))["effort"] == "low"
+    assert wl.cli("--queue-set", wlfix.ME, "effort=quiet").rc == 0
+    assert PQ.inflight_mode(path.read_text(encoding="utf-8"))["effort"] == "quiet"
+
+
+# ---- `low` is retired: the levels are quiet, smart, high (operator order 2026-12-04) ---------------
+
+
+def test_the_levels_are_quiet_smart_high_and_low_is_refused():
+    """`low` left the dial: a fence that names it is a problem naming the three levels and resolves to the fail-safe level, and the writer refuses it."""
+    assert E.LEVELS == ("quiet", "smart", "high")
+    got, problems = PQ.settings(block("effort: low"))
+    assert problems == ["%s: effort: expected quiet|smart|high, got 'low'" % PQ.QUEUE_REL]
+    assert got.effort == E.FAILSAFE == "high"
+    with pytest.raises(ValueError, match=r"expected quiet\|smart\|high, got .low."):
+        PQ.set_settings(block("effort: quiet"), {"effort": "low"})
+    # CONTROL: the writer takes each of the three.
+    for level in E.LEVELS:
+        assert (
+            PQ.settings(PQ.set_settings(block("effort: high"), {"effort": level}))[0].effort
+            == level
+        )
+
+
+def test_the_shipped_table_names_no_level_outside_the_three():
+    """Every key of the shipped table resolves at each level, and no threshold, bundle or tuned `from` entry names a retired level: `verdict` answers BLOCK for an unknown threshold, so a leftover `low` would silently block at every level."""
+    table = E.load(REPO / E.TABLE_REL)[0]
+    assert table is not None
+    assert tuple(table["levels"]) == E.LEVELS
+    assert set(table["bundles"]) == set(E.LEVELS)
+    named = []
+    for key, entry in table["checks"].items():
+        if entry == E.FLOOR_MARK:
+            continue
+        assert isinstance(entry, dict), key
+        assert entry, key
+        named.extend((key, field, value) for field, value in entry.items())
+        for level in E.LEVELS:
+            assert E.verdict(key, level, table) in (E.BLOCK, E.ADVISE, E.OFF), (key, level)
+    for key, rec in table.get("tuned", {}).items():
+        named.extend(("tuned." + key, field, value) for field, value in rec.get("from", {}).items())
+    assert len(named) > 100, "the scan read the table's thresholds"
+    assert [n for n in named if n[1] not in ("block", "advise") or n[2] not in E.LEVELS] == []
+    # CONTROL: the same scan over a table carrying `low` finds it, and the table rule names it.
+    planted = {
+        **table,
+        "checks": {**table["checks"], "open-items": {"block": "smart", "advise": "low"}},
+    }
+    assert [
+        v
+        for e in planted["checks"].values()
+        if isinstance(e, dict)
+        for v in e.values()
+        if v not in E.LEVELS
+    ] == ["low"]
+    blocking, advisory = E.produced_keys()
+    assert E.table_problems(table, blocking, advisory) == []
+    assert "checks: open-items: a level outside quiet|smart|high" in E.table_problems(
+        planted, blocking, advisory
+    )

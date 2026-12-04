@@ -199,6 +199,8 @@ def _drive_worktree(monkeypatch, items):
     blocks: list[str] = []
     monkeypatch.setattr(CK, "vm_check_running", lambda *_a: False)
     monkeypatch.setattr(CK, "release_local_running", lambda *_a: False)
+    # A `worktree land` really running in this checkout (another session's) turns the unlanded block into a report, so the reader is pinned like its two neighbours.
+    monkeypatch.setattr(CK, "land_running", lambda *_a: False)
     monkeypatch.setattr(CK, "green_receipt_on_unpushed_head", lambda *_a: False)
 
     def outq_add(_w, _s, _st, _k, text, _p, **_kw):
@@ -269,7 +271,7 @@ def test_c_a_fired_arm_covers_only_while_the_armed_block_blocks(monkeypatch):
     try:
         _notes, blocks = _drive_worktree(monkeypatch, [_held(dict(fired))])
         assert blocks == [], blocks
-        EFFORT.activate("low")
+        EFFORT.activate("quiet")
         _notes, blocks = _drive_worktree(monkeypatch, [_held(dict(fired))])
         assert blocks == ["worktree-unlanded"], blocks
     finally:
@@ -286,9 +288,8 @@ def test_d_pr_loop_keeps_armed_action_due_and_the_landing_tree_parks_it():
     # CONTROL: the landing tree finishes and does not start (ruling B2).
     assert not SD.keeps(SD.LANDING_TREE, "armed-action-due", False, False)
     table = EFFORT.load()[0]
-    assert table["checks"]["armed-action-due"] == {"block": "smart", "advise": "low"}
+    assert table["checks"]["armed-action-due"] == {"block": "smart", "advise": "smart"}
     assert EFFORT.verdict("armed-action-due", "smart", table) == EFFORT.BLOCK
-    assert EFFORT.verdict("armed-action-due", "low", table) == EFFORT.ADVISE
     assert EFFORT.verdict("armed-action-due", "quiet", table) == EFFORT.OFF
 
 

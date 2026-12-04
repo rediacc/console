@@ -1,6 +1,6 @@
 {
   "$why": [
-    "The Stop hook's one effort dial (agent/plans/PLAN-stop-hook-effort.md). agent/plans/QUEUE.md `## Settings` names a level, `effort: quiet|low|smart|high`, each a superset of the one before; this file says what each level turns on. `effort` is the only setting (agent/plans/PLAN-simple-two-tree-loop.md B5).",
+    "The Stop hook's one effort dial (agent/plans/PLAN-stop-hook-effort.md). agent/plans/QUEUE.md `## Settings` names a level, `effort: quiet|smart|high`, each a superset of the one before; this file says what each level turns on. `effort` is the only setting (agent/plans/PLAN-simple-two-tree-loop.md B5).",
     "`bundles` gives each level its switch values: cadence, judge, agent_hint and agent_pushback. They resolve from the level alone; the QUEUE.md fence takes no override line (`wl_planqueue.settings`). commit_remind_min (15, wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit (agent/plans/PLAN-unlimited-writers.md).",
     "`checks` gives every Stop-hook check key exactly once. A blocking key (a `vadd` in wl_checks.py) carries `block` and `advise`: it blocks at `block` and above, rides the advisory queue from `advise` up to the level below `block`, and is off below `advise`. An advisory-only key (an `outq_add`) carries `advise` alone. A FLOOR key is the string `floor`: it blocks at every level, and the set is the literal in .claude/hooks/stop/wl_floor.py, not this file.",
     "Kept honest by the effort-table rule of `npm run check:ci-plan-record`: every key the hook can produce appears once, no unknown key, every FLOOR key is `floor` and nothing else is, and `block` is never below `advise`.",
@@ -8,18 +8,11 @@
   ],
   "levels": [
     "quiet",
-    "low",
     "smart",
     "high"
   ],
   "bundles": {
     "quiet": {
-      "cadence": true,
-      "judge": "off",
-      "agent_hint": false,
-      "agent_pushback": false
-    },
-    "low": {
       "cadence": true,
       "judge": "off",
       "agent_hint": false,
@@ -51,210 +44,210 @@
     "unread-reports": "floor",
     "wake-timer": "floor",
     "landing-stack": {
-      "block": "low",
+      "block": "smart",
       "advise": "quiet"
     },
     "landing-behind": {
-      "advise": "low"
+      "advise": "smart"
     },
     "open-items": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "wl-stale": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "lessons-weekly": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "writers-now-due": {
       "block": "high",
       "advise": "smart"
     },
     "plan-unimplemented": {
-      "block": "low",
-      "advise": "low"
+      "block": "smart",
+      "advise": "smart"
     },
     "plan-box-owed": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "pr-finish": {
-      "block": "low",
-      "advise": "low"
+      "block": "smart",
+      "advise": "smart"
     },
     "pr-review": {
-      "block": "low",
-      "advise": "low"
+      "block": "smart",
+      "advise": "smart"
     },
     "commit-review": {
-      "block": "low",
-      "advise": "low"
+      "block": "smart",
+      "advise": "smart"
     },
     "idle-capacity": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "loop-next": {
-      "block": "low",
-      "advise": "low"
+      "block": "smart",
+      "advise": "smart"
     },
     "defer-expired": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "armed-action-due": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "undefaulted": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "completion": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "unjustified": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "bg-report": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "cl-owner": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "agent-pushback": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "giveup-claim": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "ladder-investigate": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "ladder-gone": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "ladder-idle": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "ladder-resolve": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "unconfirmed": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "roster-silent": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "scheduled-red": {
       "block": "high",
-      "advise": "low"
+      "advise": "smart"
     },
     "ops-health-red": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "ops-health-offbox-stale": {
       "block": "high",
-      "advise": "low"
+      "advise": "smart"
     },
     "pr-unreadable": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "ci-waiting": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "commit-review-malformed": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "plan-fidelity": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "agent-bootstrap": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "pending-ask": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "stuck": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "idle-stall": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "unblocked-claim": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "uncited": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "phantom-gate": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "gate-contract": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "deploy-inventory": {
       "block": "high",
-      "advise": "low"
+      "advise": "smart"
     },
     "preview-smoke": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "ci-presence": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "unstated": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "mislabelled": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "loop-died": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "broken-schedule": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "many-work-crons": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "resume-dead-agent": {
-      "block": "low",
+      "block": "smart",
       "advise": "quiet"
     },
     "ready-ticks": {
@@ -263,15 +256,15 @@
     },
     "roster-unleased": {
       "block": "high",
-      "advise": "low"
+      "advise": "smart"
     },
     "queue-slot": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "roster-concurrency": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "stuck-shell": {
       "block": "quiet",
@@ -282,31 +275,31 @@
     },
     "plan-adopted": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "cl-producing": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "cl-flip": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "cl-waves": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "found-not-fixed": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "deferred-finding": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "deflected-finding": {
       "block": "smart",
-      "advise": "low"
+      "advise": "smart"
     },
     "no-remaining": {
       "block": "smart",
@@ -368,61 +361,61 @@
       "advise": "quiet"
     },
     "ci-report": {
-      "advise": "low"
+      "advise": "smart"
     },
     "ci-queue": {
-      "advise": "low"
+      "advise": "smart"
     },
     "ci-verdict": {
-      "advise": "low"
+      "advise": "smart"
     },
     "ci-hold": {
-      "advise": "low"
+      "advise": "smart"
     },
     "prscope-broken": {
-      "advise": "low"
+      "advise": "smart"
     },
     "commit-review-note": {
-      "advise": "low"
+      "advise": "smart"
     },
     "receipt-behind": {
-      "advise": "low"
+      "advise": "smart"
     },
     "commit-remind": {
-      "advise": "low"
+      "advise": "smart"
     },
     "landing-release-unreadable": {
-      "advise": "low"
+      "advise": "smart"
     },
     "check-read-failed": {
-      "advise": "low"
+      "advise": "smart"
     },
     "backup-lag": {
-      "advise": "low"
+      "advise": "smart"
     },
     "feedback-triage-due": {
-      "advise": "low"
+      "advise": "smart"
     },
     "ciquick-on-red": {
-      "advise": "low"
+      "advise": "smart"
     },
     "main-push-unreadable": {
-      "advise": "low"
+      "advise": "smart"
     },
     "github-status": {
-      "advise": "low"
+      "advise": "smart"
     },
     "github-recovered": {
-      "advise": "low"
+      "advise": "smart"
     },
     "archived": {
-      "advise": "low"
+      "advise": "smart"
     },
     "plan-pr-open": {
-      "advise": "low"
+      "advise": "smart"
     },
     "settings-problem": {
-      "advise": "low"
+      "advise": "smart"
     },
     "ladder": {
       "advise": "smart"
@@ -434,13 +427,13 @@
       "advise": "smart"
     },
     "claim-check": {
-      "advise": "low"
+      "advise": "smart"
     },
     "reg-capped": {
-      "advise": "low"
+      "advise": "smart"
     },
     "reg-flood": {
-      "advise": "low"
+      "advise": "smart"
     },
     "reg-forgot": {
       "advise": "smart"
@@ -449,10 +442,10 @@
       "advise": "smart"
     },
     "reg-settled": {
-      "advise": "low"
+      "advise": "smart"
     },
     "sweep-ungrounded": {
-      "advise": "low"
+      "advise": "smart"
     },
     "judge-contentless": {
       "advise": "smart"
@@ -479,16 +472,16 @@
       "advise": "smart"
     },
     "scheduled-stale": {
-      "advise": "low"
+      "advise": "smart"
     },
     "scheduled-stale-bug": {
       "advise": "smart"
     },
     "inventory-orphan": {
-      "advise": "low"
+      "advise": "smart"
     },
     "inventory-unreadable": {
-      "advise": "low"
+      "advise": "smart"
     },
     "ops-health-peer": {
       "advise": "smart"
@@ -542,7 +535,7 @@
       "advise": "smart"
     },
     "plan-backlog": {
-      "advise": "low"
+      "advise": "smart"
     },
     "agent-hint": {
       "advise": "smart"
@@ -563,35 +556,35 @@
       "advise": "high"
     },
     "effort-tune": {
-      "advise": "low"
+      "advise": "smart"
     },
     "renet-tests": {
-      "advise": "low"
+      "advise": "smart"
     },
     "soaked-pins": {
       "advise": "smart"
     },
     "wisdom-due": {
-      "block": "low",
+      "block": "smart",
       "advise": "quiet"
     },
     "worktree-orphan": {
-      "advise": "low"
+      "advise": "smart"
     },
     "worktree-unlanded": {
-      "block": "low",
-      "advise": "low"
+      "block": "smart",
+      "advise": "smart"
     },
     "handover-open": {
-      "block": "low",
-      "advise": "low"
+      "block": "smart",
+      "advise": "smart"
     },
     "handover-land": {
-      "block": "low",
-      "advise": "low"
+      "block": "smart",
+      "advise": "smart"
     },
     "handover-lesson": {
-      "advise": "low"
+      "advise": "smart"
     },
     "handover-bug": {
       "advise": "smart"
@@ -695,7 +688,7 @@
     "scheduled-red": {
       "direction": "demote",
       "from": {
-        "advise": "low",
+        "advise": "smart",
         "block": "smart"
       },
       "tuned_at": "2026-11-06T14:26:07Z",
@@ -705,7 +698,7 @@
     "roster-unleased": {
       "direction": "demote",
       "from": {
-        "advise": "low",
+        "advise": "smart",
         "block": "smart"
       },
       "tuned_at": "2026-11-06T14:26:09Z",
@@ -715,8 +708,8 @@
     "open-items": {
       "direction": "demote",
       "from": {
-        "advise": "low",
-        "block": "low"
+        "advise": "smart",
+        "block": "smart"
       },
       "tuned_at": "2026-11-06T14:26:11Z",
       "review_after": "2026-11-20T14:26:11Z",
@@ -725,7 +718,7 @@
     "stuck-shell": {
       "direction": "promote",
       "from": {
-        "block": "low",
+        "block": "smart",
         "advise": "quiet"
       },
       "tuned_at": "2026-11-29T05:00:43Z",
@@ -735,7 +728,7 @@
     "bg-live-work": {
       "direction": "promote",
       "from": {
-        "advise": "low"
+        "advise": "smart"
       },
       "tuned_at": "2026-11-29T05:00:43Z",
       "review_after": "2026-12-13T05:00:43Z",
@@ -744,7 +737,7 @@
     "stuck-shell-live": {
       "direction": "promote",
       "from": {
-        "advise": "low"
+        "advise": "smart"
       },
       "tuned_at": "2026-11-29T05:00:43Z",
       "review_after": "2026-12-13T05:00:43Z",

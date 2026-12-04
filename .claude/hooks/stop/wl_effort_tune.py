@@ -40,15 +40,16 @@ REVIEW_DAYS = 14
 DEAD_MIN_STOPS = 20
 # A judge-error shape needs this many rows to become a proposed rule.
 JUDGE_SHAPE_MIN = 3
-# `quiet` is the FLOOR alone, so a tuned threshold never goes below `low`.
-LOWEST = "low"
+# `quiet` is the FLOOR alone, so a tuned threshold never goes below `smart`, the first level above it.
+LOWEST = "smart"
 ASK_OPTIONS = 4
 ASK_QUESTIONS = 4
 RUN_DIR = "effort-tune"
 
 _ROW_ID = re.compile(r"\beo-[0-9a-f]{8}\b")
 _COUNT = re.compile(r"\b\d+\s*/\s*\d+\b|\bn\s*=\s*\d+\b|\b\d+\s+of\s+\d+\b")
-_SPEC = re.compile(r"^(block|advise|off)@(quiet|low|smart|high)$")
+# The levels come from wl_effort.LEVELS, so a retired level (`low`, 2026-12-04) is refused here without a second list to keep.
+_SPEC = re.compile(r"^(block|advise|off)@(%s)$" % "|".join(map(re.escape, wl_effort.LEVELS)))
 
 
 def _now():
@@ -189,13 +190,15 @@ def stats(rows, now=None, window_days=WINDOW_DAYS, table=None):
         if row.get("miss") and verdict != "block":
             slot["miss_quiet"] += 1
             slot["miss_ids"].append(str(row.get("id") or ""))
-        # ONLY A RETUNED KEY DROPS ITS OLDER ROWS. The recorded verdict is not always the table's: an advisory the hook queued for a key the table BLOCKS (a parked or stood-down check) is recorded as `advise`, so comparing every row with the table hid 8 of the first 12 real rows (2026-10-14). A row is set aside only when its key was tuned after the row was decided and the tuned table gives another verdict.
+        # ONLY A RETUNED KEY DROPS ITS OLDER ROWS, and with them its rows at a RETIRED level (`low`, 2026-12-04): the ledger keeps those rows as history, and a level the dial no longer has gives no verdict to compare. The recorded verdict is not always the table's: an advisory the hook queued for a key the table BLOCKS (a parked or stood-down check) is recorded as `advise`, so comparing every row with the table hid 8 of the first 12 real rows (2026-10-14). A row is set aside only when its key was tuned after the row was decided and the tuned table gives another verdict.
         tuned_at = _parse((((table or {}).get("tuned") or {}).get(key) or {}).get("tuned_at"))
         if (
             tuned_at is not None
             and when < tuned_at
-            and row.get("level") in wl_effort.LEVELS
-            and wl_effort.verdict(key, row["level"], table) != verdict
+            and (
+                row.get("level") not in wl_effort.LEVELS
+                or wl_effort.verdict(key, row["level"], table) != verdict
+            )
         ):
             continue
         c = slot[verdict]
@@ -498,7 +501,7 @@ def judge_shapes(rows, minimum=JUDGE_SHAPE_MIN):
 
 
 def tuned_problems(table):
-    """Every way the table's `tuned` section is wrong: a FLOOR key tuned, a key that is not a row, a missing or bad `tuned_at` / `review_after` / `direction`."""
+    """Every way the table's `tuned` section is wrong: a FLOOR key tuned, a key that is not a row, a missing or bad `tuned_at` / `review_after` / `direction`, a `from` entry naming a level outside wl_effort.LEVELS (a re-promotion writes `from` back into `checks`)."""
     if not isinstance(table, dict) or "tuned" not in table:
         return []
     tuned = table.get("tuned")
@@ -525,6 +528,13 @@ def tuned_problems(table):
             out.append("tuned: %s: review_after is not after tuned_at" % key)
         if rec.get("direction") not in ("promote", "demote"):
             out.append("tuned: %s: direction must be promote or demote" % key)
+        was = rec.get("from")
+        out.extend(
+            "tuned: %s: from.%s names %r, a level outside %s"
+            % (key, field, was[field], "|".join(wl_effort.LEVELS))
+            for field in ("block", "advise")
+            if isinstance(was, dict) and field in was and was[field] not in wl_effort.LEVELS
+        )
     return out
 
 

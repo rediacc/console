@@ -412,7 +412,7 @@ def test_t5_the_floor_is_never_tuned(proj):
                     "key": floor_key,
                     "direction": "demote",
                     "from": "floor",
-                    "to": {"block": "high", "advise": "low"},
+                    "to": {"block": "high", "advise": "smart"},
                     "ids": [],
                 }
             ],
@@ -626,3 +626,64 @@ def test_an_untuned_key_counts_rows_whose_recorded_verdict_differs_from_the_tabl
         },
     }
     assert T.stats(rows, NOW, table=tuned)[key]["advise"]["rows"] == 0
+
+
+# ---- `low` is retired: the levels are quiet, smart, high (operator order 2026-12-04) --------------
+
+
+def test_a_promotion_never_goes_below_smart_and_a_demotion_from_quiet_lands_on_smart():
+    assert (T.LOWEST, E.LEVELS) == ("smart", ("quiet", "smart", "high"))
+    assert T.promote({"advise": "smart"}) == {"advise": "smart"}
+    assert T.promote({"block": "smart", "advise": "smart"}) == {"block": "smart", "advise": "smart"}
+    assert T.promote({"block": "high", "advise": "smart"}) == {"block": "smart", "advise": "smart"}
+    assert T.promote({"advise": "high"}) == {"advise": "smart"}
+    assert T.demote({"advise": "quiet"}) == {"advise": "smart"}
+    assert T.demote({"block": "smart", "advise": "smart"}) == {"block": "high", "advise": "smart"}
+
+
+def test_the_spec_parser_takes_the_three_levels_and_refuses_low(proj):
+    for level in E.LEVELS:
+        assert T._SPEC.match("block@%s" % level), level
+    for spec in ("block@low", "advise@low", "off@low", "block@ultra"):
+        assert T._SPEC.match(spec) is None, spec
+    with pytest.raises(ValueError, match=r"expected <block\|advise\|off>@<level>, got 'block@low'"):
+        T.propose(proj, ME, DEMOTE_KEY, "block@low", "eo-00000001 1/10 led to work", now=NOW)
+    # CONTROL: the same call at a live level is appended.
+    T.propose(proj, ME, DEMOTE_KEY, "block@smart", "eo-00000001 1/10 led to work", now=NOW)
+    assert [r["key"] for r in T.proposal_rows(proj)] == [DEMOTE_KEY]
+
+
+def test_a_row_recorded_at_a_retired_level_before_the_tune_is_not_evidence(proj):
+    """The ledger keeps its `low` rows (append-only history). For a tuned key, a row decided before the tune at a level the dial no longer has says nothing about the table's thresholds, so it is set aside with the rows whose verdict moved."""
+    key = "reg-queue"
+    table = table_of(proj)
+    tuned = {
+        **table,
+        "tuned": {
+            key: {
+                "tuned_at": stamp(0),
+                "review_after": stamp(-60 * 24 * 30),
+                "direction": "promote",
+                "from": {"block": "high", "advise": "smart"},
+            }
+        },
+    }
+    assert T.wl_effort.verdict(key, "smart", tuned) == "block"
+    retired = [row(n, key, "block", "low", "work") for n in range(1, 4)]
+    live = [row(n, key, "block", "smart", "work") for n in range(4, 6)]
+    assert T.stats(retired + live, NOW, table=tuned)[key]["block"]["rows"] == 2
+    # CONTROL: an untuned key keeps every row, the retired-level ones included (the rule sets aside pre-tune rows only).
+    assert T.stats(retired + live, NOW, table=table)[key]["block"]["rows"] == 5
+    # The replay skips a retired-level row: it has no verdict under either table.
+    assert T.replay(retired, table, tuned) == []
+
+
+def test_a_tuned_from_entry_naming_a_retired_level_is_a_table_problem(proj):
+    """A re-promotion writes the `from` entry back into `checks`, so a `from` naming a level outside the dial would plant a threshold `verdict` cannot rank."""
+    table = table_of(proj)
+    assert T.tuned_problems(table) == []
+    key = min(table["tuned"])
+    table["tuned"][key]["from"] = {"block": "smart", "advise": "low"}
+    assert T.tuned_problems(table) == [
+        "tuned: %s: from.advise names 'low', a level outside quiet|smart|high" % key
+    ]

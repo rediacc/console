@@ -115,7 +115,7 @@ def test_the_advisory_rides_the_allow_queue_at_advise_level():
     assert 'vadd("backup-lag"' not in source
     assert re.search(r'"backup-lag",\s*_bl,', source)
     table = json.loads((wlfix.STOP_DIR.parent.parent / "config" / "effort.json").read_text("utf-8"))
-    assert table["checks"]["backup-lag"] == {"advise": "low"}
+    assert table["checks"]["backup-lag"] == {"advise": "smart"}
     assert "block" not in table["checks"]["backup-lag"]
     assert "backup-lag" not in wl_standdown.CORE
 

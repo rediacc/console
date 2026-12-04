@@ -195,9 +195,8 @@ def test_wk10_the_idle_sleep_is_capped_at_the_next_round_only_where_the_check_as
     _queue_at(tmp_path, "high")
     assert wake._writers_now_due_in(ME, tmp_path) == 1.0
     # The same ledger-less session at an effort level below the advise threshold waits the plain sleep.
-    for level in ("quiet", "low"):
-        _queue_at(tmp_path, level)
-        assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN), level
+    _queue_at(tmp_path, "quiet")
+    assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN)
     # With a round 5 minutes old at effort high the sleep ends when the window does, not before.
     _queue_at(tmp_path, "high")
     _round_ago(tmp_path, 5)
@@ -207,7 +206,7 @@ def test_wk10_the_idle_sleep_is_capped_at_the_next_round_only_where_the_check_as
     _round_ago(tmp_path, 40)
     assert wake._writers_now_due_in(ME, tmp_path) == 1.0
     assert wake._writers_now_due_in("cafebabe", tmp_path) == 1.0
-    _queue_at(tmp_path, "low")
+    _queue_at(tmp_path, "quiet")
     assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN)
 
 

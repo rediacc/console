@@ -93,7 +93,6 @@ def test_the_advisory_is_shown_from_smart_and_hidden_below() -> None:
     assert "soaked-pins" in table["checks"]
     assert E.advises("soaked-pins", "smart")
     assert E.advises("soaked-pins", "high")
-    assert not E.advises("soaked-pins", "low")
     assert not E.advises("soaked-pins", "quiet")
 
 

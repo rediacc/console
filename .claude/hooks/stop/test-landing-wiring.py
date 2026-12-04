@@ -49,7 +49,7 @@ PR_BRANCH = "1120-1"
 DEV_BRANCH = "1120-2"
 OWN = "agent/plans/PLAN-own.md"
 NEXT = "agent/plans/PLAN-next.md"
-LEVELS = ("quiet", "low", "smart", "high")
+LEVELS = ("quiet", "smart", "high")
 
 GH_SHIM = """#!/bin/bash
 for a in "$@"; do
@@ -375,7 +375,7 @@ def loopnext_cases(tmp, tag, mutate=None):
 
 
 # ---- LT19: the landing stack -------------------------------------------------
-STACK_MERGED = "LANDING MERGED (blocks from effort low; an advisory at quiet)"
+STACK_MERGED = "LANDING MERGED (blocks from effort smart; an advisory at quiet)"
 STACK_BEHIND = "LANDING AHEAD"
 STACK_PENDING = "LANDING MERGED, RELEASE PENDING"
 # B7: the handover verdicts' first words (wl_handover).
@@ -486,12 +486,12 @@ def stack_cases(tmp, tag, mutate=None):
                 level != "quiet",
             )
         )
-    w.effort("low")
+    w.effort("smart")
     w.settle()
     got = w.stop(w.fix.proj)
     out.append(
         (
-            "CONTROL merged landing, effort low: the development stop does say LANDING MERGED",
+            "CONTROL merged landing, effort smart: the development stop does say LANDING MERGED",
             "LANDING MERGED" in got.out,
             True,
         )
@@ -596,13 +596,13 @@ MUTANTS = (
         ],
     ),
     (
-        "landing-stack blocks from low, not only from smart",
+        "landing-stack blocks from smart, not only from high",
         stack_cases,
         [
             (
                 "config/effort.json",
-                '"landing-stack": {\n      "block": "low",',
                 '"landing-stack": {\n      "block": "smart",',
+                '"landing-stack": {\n      "block": "high",',
             ),
         ],
     ),

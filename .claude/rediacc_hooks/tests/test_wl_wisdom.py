@@ -1,7 +1,7 @@
 """`wisdom-due`: near compaction the Stop hook orders /wisdom (operator 2026-10-21).
 
 The operator asked by hand, at 935,224 of 967,000 tokens, for the session to hand its in-flight work to sub-agents before compaction, because nothing in the hook ever asked: the near-compaction duties were the effort tuner's request at 85% and the STATE.md demand in the late band (98%, 19,340 tokens of headroom on a 1M window). Each case drives the real Stop hook against a planted band state (ctx_budget.state_file under
-CTX_BAND_STATE_DIR) at the `low` effort level the queue runs at, and each block case has its clearing twin.
+CTX_BAND_STATE_DIR) at the `smart` effort level, and each block case has its clearing twin.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ UNDELEGATED = "# STATE\n\nBranch 1020-1.\n\n## Next action\nKeep going on the pl
 def wl(tmp_path):
     fixture = wlfix.Fixture(tmp_path / "hookfix")
     fixture.setup()
-    fixture.settings(effort="low")
+    fixture.settings(effort="smart")
     return fixture
 
 
@@ -51,7 +51,7 @@ def stop(fix, env, text="still working"):
     return fix.run(env)
 
 
-def test_w1_past_the_fraction_the_hook_orders_wisdom_at_effort_low(wl):
+def test_w1_past_the_fraction_the_hook_orders_wisdom_at_effort_smart(wl):
     wl.plant_state(UNDELEGATED)
     got = stop(wl, band(wl, 920_000))
     assert got.decision == "block", wl.why("w1", "block", got, NEEDLE)

@@ -1707,7 +1707,7 @@ def selftest_effort():
     )
     planted(
         "RE: a demoted FLOOR key reds",
-        lambda t: t["checks"].__setitem__(floor_key, {"block": "smart", "advise": "low"}),
+        lambda t: t["checks"].__setitem__(floor_key, {"block": "high", "advise": "smart"}),
         "%s is a FLOOR key" % floor_key,
     )
     planted(
@@ -1724,13 +1724,46 @@ def selftest_effort():
     )
     planted(
         "RE: block below advise reds",
-        lambda t: t["checks"].__setitem__(graded, {"block": "low", "advise": "high"}),
-        "blocks at low, below its advise level high",
+        lambda t: t["checks"].__setitem__(graded, {"block": "smart", "advise": "high"}),
+        "blocks at smart, below its advise level high",
     )
     planted(
         "RE: a bundle switch of the wrong type reds",
         lambda t: t["bundles"]["smart"].__setitem__("cadence", "on"),
         "bundles.smart.cadence: expected bool",
+    )
+    # THE RETIRED LEVEL (operator order 2026-12-04: the levels are quiet, smart, high). `wl_effort.verdict` answers BLOCK for a threshold it cannot rank, so a table that still carries `low` would block that key at every level; each place the old table named it reds here.
+    retired = "low"
+    ck("RE CONTROL: the retired level is not a level", retired not in EF.LEVELS, repr(EF.LEVELS))
+    planted(
+        "RE: a threshold naming the retired level reds",
+        lambda t: t["checks"].__setitem__(graded, {"block": "smart", "advise": retired}),
+        "checks: %s: a level outside %s" % (graded, "|".join(EF.LEVELS)),
+    )
+    planted(
+        "RE: a bundle for the retired level reds",
+        lambda t: t["bundles"].__setitem__(retired, dict(t["bundles"]["quiet"])),
+        "bundles.%s: unknown level" % retired,
+    )
+    planted(
+        "RE: a levels list carrying the retired level reds",
+        lambda t: t.__setitem__("levels", ["quiet", retired, "smart", "high"]),
+        "levels: expected %s" % list(EF.LEVELS),
+    )
+    planted(
+        "RE: a tuned `from` entry naming the retired level reds",
+        lambda t: t.__setitem__(
+            "tuned",
+            {
+                graded: {
+                    "direction": "demote",
+                    "from": {"block": "smart", "advise": retired},
+                    "tuned_at": "2026-10-14T00:00:00Z",
+                    "review_after": "2026-10-28T00:00:00Z",
+                }
+            },
+        ),
+        "tuned: %s: from.advise names %r" % (graded, retired),
     )
     return bad
 

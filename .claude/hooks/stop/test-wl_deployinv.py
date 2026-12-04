@@ -5,10 +5,10 @@
 
 Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py (glob over test-*.py under .claude/hooks/stop/).
 
-Every case builds the gate's own fixture tree (rediacc_ci.quality.deploy_inventory._fixture: two covered regions, a covered company family row, one cron row) with an empty baseline, so the static half is clean and each report is the plant's. The effort table is passed in (`deploy-inventory` blocks at high, advises at low), the shape DI8 wires.
+Every case builds the gate's own fixture tree (rediacc_ci.quality.deploy_inventory._fixture: two covered regions, a covered company family row, one cron row) with an empty baseline, so the static half is clean and each report is the plant's. The effort table is passed in (`deploy-inventory` blocks at high, advises at smart), the shape DI8 wires.
 
 WHAT EACH SECTION PINS, and what turns it red:
-  1. one held, one new  a cache holding one baselined and one new company cell advises at low and blocks at high, naming the new one. Red when `verdict` stops telling the new cell from the held one.
+  1. one held, one new  a cache holding one baselined and one new company cell advises at smart and blocks at high, naming the new one. Red when `verdict` stops telling the new cell from the held one.
   2. held only          the same cache with the new cell gone advises at high and never blocks. Red when a held cell can block.
   3. masked             a company cell prints as enterprise-company:<sha8>, never a label.
   4. no cache           a static missing cell is reported from the static half alone, and the report says so.
@@ -30,7 +30,7 @@ import wl_gh
 GATE = wl_gh.import_ci("rediacc_ci.quality.deploy_inventory")
 SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="wl-deployinv-"))
 atexit.register(shutil.rmtree, SCRATCH, True)
-TABLE = {"checks": {"deploy-inventory": {"block": "high", "advise": "low"}}}
+TABLE = {"checks": {"deploy-inventory": {"block": "high", "advise": "smart"}}}
 HELD_KEY = "1a2b3c4d"
 NEW_KEY = "5e6f7a8b"
 PLANTED = "zqplantedco"
@@ -89,9 +89,9 @@ def main():
     # 1. one held, one new
     root = tree("mixed")
     cache(root, [company_cell(HELD_KEY, True), company_cell(NEW_KEY, False)])
-    v_low, _t_low = D.verdict(root, "low", TABLE, GATE)
+    v_smart, _t_smart = D.verdict(root, "smart", TABLE, GATE)
     v_high, t_high = D.verdict(root, "high", TABLE, GATE)
-    control("one held + one new advises at low", v_low, "advise")
+    control("one held + one new advises at smart", v_smart, "advise")
     control("one held + one new blocks at high", v_high, "block")
     check(
         "the block names the new cell as NEW",
@@ -113,7 +113,9 @@ def main():
         D.verdict(root, "high", TABLE, GATE)[0],
         "advise",
     )
-    control("a held-only report advises at low", D.verdict(root, "low", TABLE, GATE)[0], "advise")
+    control(
+        "a held-only report advises at smart", D.verdict(root, "smart", TABLE, GATE)[0], "advise"
+    )
     control(
         "below the advise level a held-only report is off",
         D.verdict(root, "quiet", TABLE, GATE)[0],
@@ -210,7 +212,7 @@ def main():
         "a tree with no inventory is silent", D.verdict(bare, "high", TABLE, GATE), (None, None)
     )
 
-    # 8. the DI8 wiring: the shipped effort table carries the key (block at high, advise at low), wl_checks raises it and the advisory twin, and neither loop profile parks it
+    # 8. the DI8 wiring: the shipped effort table carries the key (block at high, advise at smart), wl_checks raises it and the advisory twin, and neither loop profile parks it
     import wl_effort
     import wl_standdown
 
@@ -221,13 +223,13 @@ def main():
         "block",
     )
     control(
-        "the shipped effort table advises deploy-inventory at low",
-        wl_effort.verdict(D.KEY, "low", shipped),
+        "the shipped effort table advises deploy-inventory at smart",
+        wl_effort.verdict(D.KEY, "smart", shipped),
         "advise",
     )
     control(
-        "the shipped effort table advises inventory-orphan at low",
-        wl_effort.advises("inventory-orphan", "low", shipped),
+        "the shipped effort table advises inventory-orphan at smart",
+        wl_effort.advises("inventory-orphan", "smart", shipped),
         True,
     )
     # Whether wl_checks RAISES these reports is judged through the real hook, not by grepping its source: test_wl_checks_duty_reach.py (deploy-inventory) and test_wl_schedred.py (stale duty, orphan row, unreadable inventory).

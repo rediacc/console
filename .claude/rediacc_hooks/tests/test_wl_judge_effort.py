@@ -117,7 +117,7 @@ def test_controls_that_stand_at_smart(label, change):
 
 def test_the_table_decides_not_a_list_in_the_judge():
     """A planted table where no-remaining blocks at smart keeps the continue: the threshold is read, not assumed."""
-    table = {"checks": {"no-remaining": {"block": "smart", "advise": "low"}}}
+    table = {"checks": {"no-remaining": {"block": "smart", "advise": "smart"}}}
     assert J.settle_by_effort(dict(REPORT_ONLY), "smart", table)["verdict"] == "continue"
     assert J.report_bases_quiet("smart", table) == ()
     assert J.report_bases_quiet("smart", PINNED) == ("no-remaining",)

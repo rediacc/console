@@ -1,6 +1,6 @@
 """The Stop hook's gate-contract duty (agent/plans/PLAN-ciquick-gate-contract.md C3).
 
-A scratch git repository holds the baseline at a base commit; the working copy then grows it, drains it or leaves it alone. A grown baseline blocks at smart and only advises at low through the `gate-contract` effort row (the `phantom-gate` shape), an unchanged or drained baseline is silent, and a base that predates the file is silent too.
+A scratch git repository holds the baseline at a base commit; the working copy then grows it, drains it or leaves it alone. A grown baseline blocks at smart through the `gate-contract` effort row (the `phantom-gate` shape), advises where a row puts its advise level below its block level and is off at quiet, an unchanged or drained baseline is silent, and a base that predates the file is silent too.
 """
 
 from __future__ import annotations
@@ -17,7 +17,9 @@ from rediacc_hooks.tests import wlfix
 GC = wlfix.import_wl("wl_gatecontract")
 
 # The row C3 asks for in .claude/config/effort.json, given here so the verdict does not depend on whether the table already carries it.
-TABLE = {"checks": {"gate-contract": {"block": "smart", "advise": "low"}}}
+TABLE = {"checks": {"gate-contract": {"block": "smart", "advise": "smart"}}}
+# A row whose advise level sits below its block level, for the advise verdict (`low` is retired, so the shipped row has no such gap).
+ADVISING = {"checks": {"gate-contract": {"block": "high", "advise": "smart"}}}
 BASE_DOC: dict[str, Any] = {
     "schema": 1,
     "wholeTree": {"check:ci-old": "BLOCKER: reads every tracked file by design"},
@@ -67,13 +69,15 @@ def test_grown_baseline_blocks_at_smart(repo):
     assert "--write-baseline" in text
 
 
-def test_same_fixture_only_advises_at_low(repo):
+def test_same_fixture_only_advises_below_the_block_level_and_is_off_at_quiet(repo):
     put(
         repo, {**BASE_DOC, "wholeTree": {**BASE_DOC["wholeTree"], "check:ci-new": "BLOCKER: x" * 5}}
     )
-    level, text = GC.verdict(repo, "low", TABLE)
+    level, text = GC.verdict(repo, "smart", ADVISING)
     assert level == "advise"
     assert "check:ci-new" in text
+    assert GC.verdict(repo, "high", ADVISING)[0] == "block"
+    assert GC.verdict(repo, "quiet", TABLE)[0] == "off"
 
 
 def test_new_over_budget_gate_is_owed(repo):
@@ -126,15 +130,17 @@ def test_default_table_is_read_through_wl_effort(repo, monkeypatch):
     """Review 4e58e902.2: the production call passes no table, so the verdict comes from the table wl_effort.load reads, not a fixture argument."""
     _grow(repo)
     monkeypatch.setattr(GC.wl_effort, "load", lambda _path=None: (TABLE, ""))
-    assert GC.verdict(repo, "low")[0] == "advise"
+    assert GC.verdict(repo, "quiet")[0] == "off"
     assert GC.verdict(repo, "smart")[0] == "block"
+    monkeypatch.setattr(GC.wl_effort, "load", lambda _path=None: (ADVISING, ""))
+    assert GC.verdict(repo, "smart")[0] == "advise"
 
 
 def test_default_table_without_the_row_blocks_at_every_level(repo, monkeypatch):
-    """The docstring's fail-closed clause: an effort table that does not carry `gate-contract` blocks even at low."""
+    """The docstring's fail-closed clause: an effort table that does not carry `gate-contract` blocks even at quiet."""
     _grow(repo)
     monkeypatch.setattr(GC.wl_effort, "load", lambda _path=None: ({"checks": {}}, ""))
-    assert GC.verdict(repo, "low")[0] == "block"
+    assert GC.verdict(repo, "quiet")[0] == "block"
 
 
 def test_control_unimportable_policy_seam_is_silent(repo, monkeypatch):

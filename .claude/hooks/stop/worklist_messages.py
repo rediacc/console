@@ -787,7 +787,7 @@ CLI_ADOPT_DONE = (
 CLI_QUEUE_SET_USAGE = (
     'usage: --queue-set <me> [key=value ...] [--note "<text>"]\n'
     "Writes the `## Settings` block of agent/plans/QUEUE.md. `effort` "
-    "(quiet|low|smart|high) is the only key; its bundle in .claude/config/effort.json "
+    "(quiet|smart|high) is the only key; its bundle in .claude/config/effort.json "
     "decides judge, cadence, agent_hint and agent_pushback, and any other key is refused. "
     "An empty value (`effort=`) drops the line, so the fail-safe level `high` decides. "
     "Every pair is validated before the file is touched, the write is atomic, and nothing is "
@@ -2523,7 +2523,7 @@ Operator rulings (agent/rulings/<session>.jsonl, rendered into agent/RULES.md):
 
 Plan queue switchboard (agent/plans/QUEUE.md `## Settings`):
   --queue-set <me> [key=value ...] [--note "<text>"]
-                                write effort (quiet|low|smart|high), the
+                                write effort (quiet|smart|high), the
                                 only key; its bundle decides judge, cadence,
                                 agent_hint and agent_pushback, and any other
                                 key is refused (`effort=` drops the line,
