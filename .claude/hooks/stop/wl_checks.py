@@ -9107,6 +9107,8 @@ def _stop_judge(ns):
                 reg_sig,
                 lines,
                 me8,
+                # The fix-set this stop asked about (`fix_signals`' ids, one unit per stop). Left out, the verdict read every fix commit since the marker's head, and a test an earlier fix of that range shipped settled a later, unrelated fix (review bae871b7.1).
+                fix_ids=reg_ids,
             )
             wl_reggate.save_reggate(reg_marker, reg_state)  # persist gate_runs regardless
             if kind == "malformed":

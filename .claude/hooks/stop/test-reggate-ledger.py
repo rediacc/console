@@ -20,6 +20,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -933,6 +934,81 @@ with tempfile.TemporaryDirectory() as td:
     kind, _p = verdict_of(root, scripts, seed, shipped)
     check("CONTROL: ...and the artifact in the fix commit no longer settles", kind, "block")
 
+# --- 11. the verdict reads the fix-set's own commits, not every fix commit since the marker (review bae871b7.1). With no `fix_ids`, `apply_regression_verdict` derives them from `state["head"]..HEAD`, so a test an EARLIER fix of the range committed settled the verdict of a later, unrelated fix that never touched it. The Stop segment asks about one fix per stop and holds that fix-set's ids (`reg_ids`), so it passes them.
+with tempfile.TemporaryDirectory() as td:
+    root = pathlib.Path(td)
+    git(root, "init", "-q")
+    scripts = {
+        "ci": "npm run check:ci-pytest",
+        "check:ci-pytest": "python3 .ci/rediacc_ci/check_pytest.py",
+    }
+    (root / "package.json").write_text(json.dumps({"scripts": scripts}))
+    (root / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\ntestpaths = [".claude/rediacc_hooks/tests"]\n'
+        'python_files = ["test_*.py"]\n'
+    )
+    stop = root / ".claude" / "hooks" / "stop"
+    stop.mkdir(parents=True)
+    driver = root / R.HOOK_SUITE_DRIVER
+    driver.parent.mkdir(parents=True)
+    driver.write_text("def test_x(): pass\n")
+    for name in ("test-first.py", "wl_first.py", "wl_second.py"):
+        (stop / name).write_text("print('before')\n")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "seed")
+    seed = C._git(root, "rev-parse", "HEAD")
+    # The first fix ships its own test; the second, unrelated fix touches one module and no test.
+    (stop / "test-first.py").write_text("print('after')\n")
+    (stop / "wl_first.py").write_text("print('fixed')\n")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "fix(hooks): the first defect")
+    first_fix = C._git(root, "rev-parse", "HEAD")
+    (stop / "wl_second.py").write_text("print('fixed')\n")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "fix(hooks): the second defect")
+    second_fix = C._git(root, "rev-parse", "HEAD")
+    first_test = ".claude/hooks/stop/test-first.py"
+
+    def verdict_with(fix_ids):
+        return R.apply_regression_verdict(
+            hooks_verdict(first_test),
+            scripts,
+            root,
+            fresh_state(seed),
+            "feedfacecafe",
+            [],
+            "abcd1234",
+            fix_ids=fix_ids,
+        )[0]
+
+    check(
+        "the second fix's verdict is not settled by the first fix's test",
+        verdict_with([second_fix]),
+        "block",
+    )
+    check(
+        "CONTROL: the first fix's own verdict is settled by the test it shipped",
+        verdict_with([first_fix]),
+        "settle",
+    )
+    check(
+        "CONTROL: with no fix ids the whole range is read, and the first fix's test settles it",
+        verdict_with(None),
+        "settle",
+    )
+
+# The wiring: the Stop segment's one call hands the verdict the fix-set it asked about.
+_checks_src = (pathlib.Path(__file__).resolve().parent / "wl_checks.py").read_text(encoding="utf-8")
+_calls = re.findall(
+    r"wl_reggate\.apply_regression_verdict\((.*?)\n            \)", _checks_src, re.DOTALL
+)
+check("the Stop segment calls apply_regression_verdict exactly once", len(_calls), 1)
+check(
+    "...and passes the fix-set's own ids",
+    bool(_calls) and "fix_ids=reg_ids" in _calls[0],
+    True,
+)
+
 # The judge prompt names the runner that exists. `.claude/hooks/test-hooks.sh` retired with the bash batteries, and a prompt naming it sent the judge's instruction to a file nobody can add a case to.
 check("the judge prompt names the hook suite driver", R.HOOK_SUITE_DRIVER in M.REGGATE_PROMPT, True)
 check("...and not the retired shell runner", "test-hooks.sh" in M.REGGATE_PROMPT, False)
@@ -942,7 +1018,7 @@ check(
     True,
 )
 
-if Tally.count < 122:
+if Tally.count < 127:
     Tally.fails += 1
     print(
         "FAIL  only %d control(s) ran; the file is not being executed as written" % Tally.count,
