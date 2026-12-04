@@ -3248,10 +3248,12 @@ gone at the tip) or an item removed with `~` does not release, by target or by
 age: the hold turns needs-decision and is reported.
 
 --never marks a superseded copy that never lands: never released, skipped by
---batch-all, and collected by gc once --by names the superseding lease or the
-ruling. A landed commit carrying `Supersedes-Lease: <id>` puts <id> in that
-state. `gc --write` removes a hold whose lease and item are both gone.
-The session must own the lease, and an --item must carry the session's tag.
+--batch-all, and collected by gc once --by names the superseding lease (a
+lease this checkout still records) or the ruling. A landed commit carrying
+`Supersedes-Lease: <id>` puts <id> in that state. `gc --write` removes a hold
+whose lease and item are both gone.
+The session must own the lease (an --answer too), and an --item must carry the
+session's tag.
 `./run.sh worktree unhold <id>` removes a hold.
 """
 UNHOLD_HELP = """\
@@ -3326,15 +3328,16 @@ def _lease_ref(ref, session):
     return ref if "-" in ref else "%s-%s" % (str(session or "")[:8], ref)
 
 
+def _lease_target(ref, session):
+    """The lease id a `lease:<ref>` clause names: a bare number is the writing session's `<session8>-<n>`."""
+    return _lease_ref(ref, session) if not ID_RE.match(ref) or ref.isdigit() else ref
+
+
 def _cycle(holds, lease_id, clauses, session):
-    """The chain of lease clauses that leads back to `lease_id`, or []."""
+    """The chain of lease clauses that leads back to `lease_id`, or []. A clause at every depth is read as its hold's writer wrote it, so a bare number names that writer's lease."""
     seen, stack = (
         set(),
-        [
-            [_lease_ref(ref, session) if not ID_RE.match(ref) or ref.isdigit() else ref]
-            for kind, ref in clauses
-            if kind == "lease"
-        ],
+        [[_lease_target(ref, session)] for kind, ref in clauses if kind == "lease"],
     )
     while stack:
         chain = stack.pop()
@@ -3346,7 +3349,8 @@ def _cycle(holds, lease_id, clauses, session):
         seen.add(here)
         hold = holds.get(here) or {}
         nexts, _op, _bad = split_until(hold.get("until") or "")
-        stack.extend([*chain, ref] for kind, ref in nexts if kind == "lease")
+        writer = hold.get("session") or session
+        stack.extend([*chain, _lease_target(ref, writer)] for kind, ref in nexts if kind == "lease")
     return []
 
 
@@ -3365,6 +3369,18 @@ def run_hold(root, lease_id, item, reason, *, until="", never=False, by="", answ
         if record is None or not split_until(record.get("until"))[1]:
             message = "%s has no hold with an operator target to answer" % lease_id
             raise LeaseRefusedError(message)
+        with _project_env(root):
+            world = _read_world(root)
+        session = _hook_module("wl_core").resolve_session_id()[:8]
+        owner = str(
+            (world.records.get(lease_id) or {}).get("owner") or record.get("session") or ""
+        )[:8]
+        if not _hook_module("wl_worktrees")._tags_agree(owner, session):
+            message = "answer written by session %s, not the lease owner %s" % (
+                session or "(none recorded)",
+                owner or "(none recorded)",
+            )
+            raise LeaseRefusedError(message)
         record["answer"] = answer
         _write_hold(root, lease_id, record)
         return "%s: the operator target is answered by %s; the next land tail releases it" % (
@@ -3374,6 +3390,13 @@ def run_hold(root, lease_id, item, reason, *, until="", never=False, by="", answ
     reason = (reason or "").strip()
     if not reason:
         message = "hold needs a non-empty --reason"
+        raise LeaseRefusedError(message)
+    by = (by or "").strip()
+    if by and not ASKED_ID_RE.match(by) and (not ID_RE.match(by) or by == lease_id):
+        message = (
+            "--by takes the superseding lease id or the ruling ASKED:<YYYY-MM-DDTHH:MM>Z, not %r"
+            % by
+        )
         raise LeaseRefusedError(message)
     if not never and not until and item is None:
         message = "the hold names no target: give --until <lease:<id>|box:<plan>#<sig8>|item:<id>|commit:<sha>|operator>, --item <id> or --never (a prose-only hold is refused)"
@@ -3389,6 +3412,12 @@ def run_hold(root, lease_id, item, reason, *, until="", never=False, by="", answ
         world = _read_world(root)
         if not _known_lease(root, world, lease_id):
             message = "no lease named %s" % lease_id
+            raise LeaseRefusedError(message)
+        if by and not ASKED_ID_RE.match(by) and not _known_lease(root, world, by):
+            message = (
+                "--by %s names no lease of this checkout; a superseder already collected is named by its ruling, --by ASKED:<YYYY-MM-DDTHH:MM>Z"
+                % by
+            )
             raise LeaseRefusedError(message)
         items = _read_items(root) if item is not None else []
         holds = _hook_module("wl_worktrees").read_holds(root / ".git")
@@ -3425,7 +3454,7 @@ def run_hold(root, lease_id, item, reason, *, until="", never=False, by="", answ
     if full_item:
         record["item"] = full_item
     if never:
-        record.update(never=True, by=by.strip())
+        record.update(never=True, by=by)
         _write_hold(root, lease_id, record)
         return "%s held never: %s%s" % (
             lease_id,
@@ -3488,7 +3517,7 @@ def _needs_decision(root, clauses, holds, removed, ledger, session):
     """Why a clause's target can no longer land (rail 5 (c)), or ""."""
     for kind, ref in clauses:
         if kind == "lease":
-            target = _lease_ref(ref, session) if ref.isdigit() else ref
+            target = _lease_target(ref, session)
             for row in ledger:
                 if row.get("lease") == target and row.get("dropped"):
                     return "lease %s was dropped (gc --drop)" % target

@@ -4679,7 +4679,7 @@ def test_never_is_skipped_by_batch_all_and_collected_once_a_superseder_is_named(
     ids, skipped = lease.worktree_land_run.select_batch(rows, GC_SESSION[:8], lambda _r: "")
     assert "parked" not in ids
     assert any(name == "parked" for name, _why in skipped), skipped
-    named = hold_until(repo, "--never", "--by", "d778be9d-12", "--reason", "superseded")
+    named = hold_until(repo, "--never", "--by", "ASKED:2026-12-04T18:10Z", "--reason", "superseded")
     assert named.returncode == 0, named.stderr
     row = row_of(run_gc(repo.root).stdout, "parked")
     assert row.split()[0] == "DELETE", row
@@ -4727,3 +4727,54 @@ def test_every_hold_path_refuses_a_non_lease_id(tmp_path, bad):
     """The one hold path builder refuses an id outside ID_RE, so no caller can name a path outside the record dir."""
     with pytest.raises(ValueError, match="not a lease id"):
         lease._hold_file(tmp_path, bad)
+
+
+# ---- review findings e65f3e2f.2-.4: --by names a real superseder, nested lease refs, --answer by the owner ----
+
+
+@pytest.mark.parametrize("by", ["d778be9d-99", "parked", "not a lease", "a/b", "ASKED:yesterday"])
+def test_never_by_refuses_a_superseder_that_names_no_lease_or_ruling(unlanded_tree, by):
+    """A mistyped --by would let gc collect the copy's unlanded commits, so it is refused (review e65f3e2f.2)."""
+    done = hold_until(unlanded_tree, "--never", "--by", by, "--reason", "superseded")
+    assert done.returncode == 1, done.stdout
+    assert "--by" in done.stderr, done.stderr
+    assert not hold_file(unlanded_tree, "parked").exists()
+    row = row_of(run_gc(unlanded_tree.root).stdout, "parked")
+    assert row.split()[0] == "KEEP", row
+
+
+def test_never_by_a_live_lease_is_recorded(unlanded_tree):
+    repo = unlanded_tree
+    made = run_lease(repo.root, "--name", "other", "--owner", GC_SESSION[:8])
+    assert made.returncode == 0, made.stderr
+    done = hold_until(repo, "--never", "--by", "other", "--reason", "superseded")
+    assert done.returncode == 0, done.stderr
+    assert hold_record(repo)["by"] == "other"
+
+
+def test_hold_refuses_a_numeric_lease_chain_back_to_its_own_lease(gc_repo):
+    """A bare-number lease clause two holds deep names its writer's lease too (review e65f3e2f.3)."""
+    repo = gc_repo
+    me = GC_SESSION[:8]
+    for n in (5, 6):
+        made = run_lease(repo.root, "--name", "%s-%d" % (me, n), "--owner", me)
+        assert made.returncode == 0, made.stderr
+    first = hold_until(repo, "--until", "lease:5", "--reason", "r", lease_id="%s-6" % me)
+    assert first.returncode == 0, first.stderr
+    done = hold_until(repo, "--until", "lease:6", "--reason", "r", lease_id="%s-5" % me)
+    assert done.returncode == 1, done.stdout
+    assert "leads back to its own lease" in done.stderr, done.stderr
+    assert not hold_file(repo, "%s-5" % me).exists()
+
+
+def test_answer_refuses_a_session_that_does_not_own_the_lease(unlanded_tree):
+    """HOLD_HELP: the session must own the lease, an --answer included (review e65f3e2f.4)."""
+    repo = unlanded_tree
+    assert hold_until(repo, "--until", "operator", "--reason", "r").returncode == 0
+    peer = hold_until(repo, "--answer", "ASKED:2026-12-04T18:10Z", session="0badc0de99")
+    assert peer.returncode == 1, peer.stdout
+    assert "not the lease owner" in peer.stderr, peer.stderr
+    assert "answer" not in hold_record(repo)
+    own = hold_until(repo, "--answer", "ASKED:2026-12-04T18:10Z")
+    assert own.returncode == 0, own.stderr
+    assert hold_record(repo)["answer"] == "ASKED:2026-12-04T18:10Z"
