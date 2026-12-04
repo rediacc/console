@@ -536,9 +536,9 @@ const NUMERIC_SPAN_MAX_WORDS = 3;
 const NUMERIC_UNSPACED_CHARS_PER_WORD = 2;
 const UNSPACED_CHAR = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
 
-/** The letter runs glued to a token's digits in spaced scripts: "14-day" -> 1, "14-free-unlimited-day" -> 3, "15%" -> 0. */
+/** The letter runs glued to a token's digits in spaced scripts: "14-day" -> 1, "14-free-unlimited-day" -> 3, "15%" -> 0. Han and kana separate runs ("14-free天day" -> 2), as spanWords reads them. */
 function gluedWords(token: string): number {
-  return (token.replace(UNSPACED_CHAR, '').match(/[\p{L}\p{M}]+/gu) ?? []).length;
+  return (token.replace(UNSPACED_CHAR, ' ').match(/[\p{L}\p{M}]+/gu) ?? []).length;
 }
 
 /** English's glued-word count per digit token ("14" -> 1 for "14-day"), the most any locale token carrying the same digits may glue. */
@@ -570,10 +570,15 @@ function spanWords(side: string, tokens: string[], glue: Map<string, number>): n
     if (d !== '' && gluedWords(t) > (glue.get(d) ?? 0)) return null;
   }
   const unspaced = (side.match(UNSPACED_CHAR) ?? []).length;
+  // A digit-free token counts one word per hyphen-joined segment ("free-unlimited-x" is three), as gluedWords counts a digit token's.
   const spaced = side
     .replace(UNSPACED_CHAR, ' ')
     .split(/\s+/)
-    .filter((w) => /\p{L}/u.test(w) && !/[0-9]/.test(w)).length;
+    .filter((w) => /\p{L}/u.test(w) && !/[0-9]/.test(w))
+    .reduce(
+      (n, w) => n + w.split(/[-\u2010-\u2015]+/).filter((seg) => /\p{L}/u.test(seg)).length,
+      0
+    );
   return spaced + Math.ceil(unspaced / NUMERIC_UNSPACED_CHARS_PER_WORD);
 }
 
@@ -643,8 +648,9 @@ function editedSpan(
  * So "1" -> "10" against English "1" fails (1), a prose rewrite with English's digits already
  * in place fails (2), a move away from English fails (1), and a number fix that also rewrites
  * a far sentence or smuggles a clause in beside it fails (3), (4) or (5). WHAT IT DOES WIDEN,
- * stated: up to three words (six Han or kana characters) next to a corrected number may change
- * with it, plus as many words glued to the number as English glues to it; every use is printed.
+ * stated: up to three words next to a corrected number may change with it (one per
+ * spaced or hyphen-joined word, one per two Han or kana characters, rounded up over the side, so six Han
+ * or kana characters only when no spaced word is present), plus as many words glued to the number as English glues to it; every use is printed.
  */
 export function isNumericParityRepair(was: string, now: string, en: string): boolean {
   if (was === now) return false;
@@ -764,6 +770,27 @@ const NUMERIC_PARITY_CONTROLS: {
     now: '在 14 天免费无限企业版试用期内取消，完全免费。',
     en: FAQ_EN,
     want: false,
+  },
+  {
+    name: 'CONTROL: a Han character between glued letter runs ("14-free天day" against English "14-day") is NOT exempt',
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-free\u5929day trial',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: a digit-free hyphenated run ("so-so-so-so") beside the corrected number is NOT exempt',
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-day so-so-so-so trial',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'a short hyphenated word ("well-known") beside the corrected number is still exempt',
+    was: 'Cancel during trial',
+    now: 'Cancel during 14-day well-known trial',
+    en: FAQ_EN,
+    want: true,
   },
   {
     name: 'CONTROL: an unchanged value is NOT exempt',
@@ -1280,7 +1307,7 @@ function main(argv: string[]): number {
   }
 
   if (numericParityRepairs.length > 0) {
-    // Printed: up to three words (six Han or kana characters) beside a corrected number move with it, so every use stays countable.
+    // Printed: up to three words (spaced, hyphen-joined, or two Han or kana characters each) beside a corrected number move with it, so every use stays countable.
     process.stdout.write(
       `check-locale-only-edits: ${numericParityRepairs.length} locale value(s) exempted as ` +
         'numeric-parity repairs\n(digits moved from a sequence English does not state to the one it ' +
