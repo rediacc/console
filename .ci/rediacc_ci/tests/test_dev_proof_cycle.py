@@ -813,3 +813,47 @@ def test_the_module_never_runs_git_commit():
     source = pathlib.Path(proof_cycle.__file__).read_text(encoding="utf-8")
     assert '"commit"' not in source
     assert "'commit'" not in source
+
+
+# --------------------------------------------------------------------------- `--at green` freezes at the land's marker
+
+
+def write_marker(repo, text):
+    marker = proof_cycle.land_phase.common_dir(repo) / proof_cycle.GREEN_MARKER
+    marker.write_text(text, encoding="utf-8")
+    return marker
+
+
+def test_at_green_freezes_at_the_marker_sha(repo, fake):
+    write_marker(repo, '{"sha": "%s", "known": {}, "open_delta": {}}' % ("d" * 40))
+    rc, _out = cycle(repo, fake, at="green")
+    assert rc == 0
+    assert fake.calls[0] == ("freeze", "d" * 40)
+
+
+def test_at_a_plain_sha_ignores_the_marker(repo, fake):
+    write_marker(repo, '{"sha": "%s"}' % ("d" * 40))
+    cycle(repo, fake, at="e" * 40)
+    assert fake.calls[0] == ("freeze", "e" * 40)
+
+
+def test_at_green_without_a_marker_refuses_naming_the_land(repo, fake):
+    with pytest.raises(proof_cycle.CycleRefusedError, match="land --batch-all") as caught:
+        cycle(repo, fake, at="green")
+    assert proof_cycle.GREEN_MARKER in str(caught.value)
+    assert fake.calls == []
+
+
+@pytest.mark.parametrize("text", ["not json", "[]", '{"sha": ""}', '{"known": {}}', '{"sha": 7}'])
+def test_at_green_with_an_unreadable_marker_refuses(repo, fake, text):
+    write_marker(repo, text)
+    with pytest.raises(proof_cycle.CycleRefusedError, match="sha"):
+        cycle(repo, fake, at="green")
+    assert fake.calls == []
+
+
+def test_the_verb_refuses_at_green_without_a_marker_with_rc_1(repo, fake, monkeypatch, capsys):
+    monkeypatch.setattr(paths, "repo_root", lambda: repo)
+    rc = proof_cycle.cmd_cycle(["--me", ME, "--at", "green"], runners=fake.runners())
+    assert rc == 1
+    assert capsys.readouterr().out == ""

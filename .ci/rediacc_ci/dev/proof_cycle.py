@@ -1,6 +1,6 @@
 """`./run.sh worktree proof cycle`: one batch of proofs from one snapshot of the development tip (agent/plans/PLAN-proof-tree.md D7, box PT11, rulings R4 and R5).
 
-    ./run.sh worktree proof cycle --me <prefix> [--at <sha>] [--targets vm,bench,hostinger] [--task <PR-TASK id>]
+    ./run.sh worktree proof cycle --me <prefix> [--at <sha>|green] [--targets vm,bench,hostinger] [--task <PR-TASK id>]
 
 THE STEPS, one `step <name> rc=<n> [detail]` stdout line each, in this order:
 
@@ -14,6 +14,8 @@ THE STEPS, one `step <name> rc=<n> [detail]` stdout line each, in this order:
 A red `freeze`, `vm`, `ladder` or `bench` stops the cycle there: no later step runs and no later line is printed. Before the live targets start, the snapshot's bound is re-checked (`worktree_proof.assert_fresh`); a snapshot past it is re-synced first (`step resync rc=<n>`) when neither the vm nor the bench step consumed it, else every live target is red. Each target re-checks the bound again as it starts.
 
 THEN the VERIFIED rows the live step appended to the main checkout's ledger yield one ready `worklist.py --plan-tick` line each, and the one combined commit line for the tick batch (the ledger, `.ci/config/plan-boxes.json` and every ticked plan). The cycle NEVER COMMITS: the lead runs the tick lines and the commit line.
+
+`--at green` freezes at the `sha` of `<git-common-dir>/rediacc-land-green.json`, the last green batch landing; a missing marker is refused naming the land that writes it.
 
 REFUSED before any step: a run from a lease (`worktree_proof.main_of`), an unknown target, a missing `--me`. Refused at `freeze`: a tree that is the main checkout's own tree, or no proof tree: every proof runs from the frozen snapshot, never from the checkout writers keep landing in.
 
@@ -36,7 +38,7 @@ import sys
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import log, paths
-from rediacc_ci.dev import worktree_proof
+from rediacc_ci.dev import land_phase, worktree_proof
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
@@ -84,7 +86,7 @@ const fs = require('node:fs');
 """
 
 CYCLE_HELP = """\
-Usage: ./run.sh worktree proof cycle --me <prefix> [--at <sha>] [--targets vm,bench,hostinger] [--task <id>]
+Usage: ./run.sh worktree proof cycle --me <prefix> [--at <sha>|green] [--targets vm,bench,hostinger] [--task <id>]
 
 One batch of proofs from one snapshot (agent/plans/PLAN-proof-tree.md D7), one
 `step <name> rc=<n>` line per step:
@@ -108,6 +110,32 @@ line per VERIFIED row and the one combined commit line. Nothing is committed.
 --task     the PR-TASK id the printed commit line carries
 Refused: a run from a lease, and a freeze that answers the main checkout's own tree.
 """
+
+
+GREEN = "green"
+GREEN_MARKER = "rediacc-land-green.json"
+GREEN_WRITER = "./run.sh worktree land --batch-all --all --me <me>"
+
+
+def green_sha(main):
+    """The sha of the last green landing, read from `<git-common-dir>/rediacc-land-green.json` (`sha` field), the marker the batch land writes. Refused, naming that land, when the marker is missing or carries no sha."""
+    marker = land_phase.common_dir(main) / GREEN_MARKER
+    why = "--at green: %s is missing; `%s` writes it once a batch lands green" % (
+        marker,
+        GREEN_WRITER,
+    )
+    try:
+        data = json.loads(marker.read_text(encoding="utf-8"))
+    except OSError:
+        raise CycleRefusedError(why) from None
+    except ValueError:
+        data = None
+    sha = data.get("sha") if isinstance(data, dict) else None
+    if not isinstance(sha, str) or not sha:
+        if data is None or isinstance(data, (dict, list)):
+            why = "--at green: %s carries no `sha`; `%s` rewrites it" % (marker, GREEN_WRITER)
+        raise CycleRefusedError(why)
+    return sha
 
 
 class CycleRefusedError(RuntimeError):
@@ -585,6 +613,8 @@ def run_cycle(root, *, me, at=None, targets=None, task=None, runners=None, emit=
             emit(line)
         return outcome.rc == 0
 
+    if at == GREEN:
+        at = green_sha(ctx.main)
     outcome, boxes = _freeze(ctx, at, live_names)
     if not step("freeze", outcome):
         return 1
