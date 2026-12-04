@@ -2850,6 +2850,19 @@ def test_gc_waives_a_dirty_path_the_live_branch_already_holds(gc_repo):
     assert row_of(listing.stdout, "same").split()[0] == "DELETE", listing.stdout
 
 
+def test_land_refusal_stays_unwaived_for_a_dirty_path_gc_waives(gc_repo):
+    """gc waives a dirty path whose blob the live tip holds, while the land's own refusal, `_lease_dirty`, still names it (review 61a9d245.1)."""
+    repo = gc_repo
+    tree = make_tree(repo, "same")
+    spike.write(repo.root / "landed.txt", "landed elsewhere\n")
+    spike.commit_all(repo.root, "console: landed through another commit")
+    spike.write(tree / "landed.txt", "landed elsewhere\n")
+    listing = run_gc(repo.root)
+    assert row_of(listing.stdout, "same").split()[0] == "DELETE", listing.stdout
+    rows = lease._lease_dirty(lease._record_of(repo.root, "same"))
+    assert any("landed.txt" in row for row in rows), rows
+
+
 def test_control_gc_keeps_a_dirty_path_whose_blob_the_live_branch_lacks(gc_repo):
     repo = gc_repo
     tree = make_tree(repo, "differs")
