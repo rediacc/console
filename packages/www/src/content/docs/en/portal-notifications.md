@@ -27,6 +27,17 @@ Main actions:
 
 A licence notice lists each licence with its refresh-by and hard-expiry dates and the exact command that renews it, such as `rdc plan status`. A licence whose repository no longer exists is removed with `rdc plan retire <guid>` or with Dismiss on the Plan page.
 
+### Popups
+
+A new notice also appears as a popup at the bottom right of the portal, in one tab of the browser at a time. Notices that existed before the first visit in a browser do not pop up.
+
+- **Mark as read** clears the notice and the bell count.
+- **Close** hides the popup and leaves the notice unread.
+- Info and warning popups hide after 10 seconds, paused on hover and focus. Critical popups stay until acted on.
+- At most three show at once, and a `+N more` opens the bell.
+
+The switch **Show popups** under **In the portal** on the Communications page turns popups off. The bell is unchanged.
+
 ## Communications
 
 The Communications page at **/account/notifications** is for choosing which emails the portal sends. Preferences are per member, and each switch applies at once.

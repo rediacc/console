@@ -78,6 +78,15 @@ rdc vault enable --name prod-eu
 
 In the portal, **Name it** labels an unnamed config and a rename changes it. A key change re-encrypts every name.
 
+## Changes from other members
+
+When another member pushes, the portal learns of the new version within five minutes, or at once on focus, and every reader sees who wrote it.
+
+- **Toast.** An unlocked portal loads the newer version by itself and shows a toast such as `v43 by <name>, 2 min ago: machines/x changed`, with the first two changed paths and a count of the rest.
+- **Locked.** A locked portal loads nothing and shows `Config changed (v43 by <name>). Unlock to load.`, once per version.
+- **Editor merge.** The Config editor never overwrites unsaved changes. It shows a banner that a newer version exists and merges on save: edits to different fields combine, and a field changed on both sides is listed so each row can keep the edit or take the other version. Saving stays disabled until every row is chosen and the result passes the schema check.
+- **CLI.** `rdc vault status` shows the cached version and the server's version, with who wrote it and when. Offline it prints `serverVersion: unknown`. A push that still conflicts after three attempts names the server version and author and points to `rdc vault refresh`.
+
 ## Team isolation
 
 An organization owner can give each team its own config store and key. The owner confirms with a passkey, then keeps the page open while the browser moves every saved version of each team's configs under that team's new key. A recovery kit is shown once at the end and opens every new store. Anyone who held the organization key before the change keeps it, so what they already captured stays readable; isolation protects what is written afterwards.

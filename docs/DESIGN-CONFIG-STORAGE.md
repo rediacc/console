@@ -23,6 +23,7 @@ Config storage syncs CLI configs (SSH keys, machine addresses, credentials) betw
 |---|---|---|
 | Content | Remove its own two layers (SDK and org passphrase) | Remove the CEK layer: it holds no CEK, unlock secret or private key |
 | Metadata | Read the plaintext envelope: config id, team, version, SDK epoch, last-modified time, blob size, the number of leaves and of committed fields and each field's value kind, the path key of each console command it relays, plus request times and client IPs | Read config, machine, repository or storage names: config names are sealed and blinded per team, commitment keys are blinded, leaves are stored under blinded ids, and a fresh salt per push hides which values changed |
+| Authorship | Record which member wrote each version (`updated_by_user_id`, and `author_user_id` on an archived version), and show that member's display name to every reader of the config | Link an author to any leaf, name or value: the column sits beside the version, not inside the blob |
 | Command traffic | Relay sealed command requests, output, slices and write intents | Open them: they are sealed end to end between the browser and the command service ([Sealed channel](#sealed-channel)) |
 | Substitution | Refuse, delay or drop any request | Serve one config's blob as another config's, another team's or another version's, or next to edited commitments: the GCM tag fails |
 | Key distribution | Relay sealed keys | Substitute a member's public key unnoticed by an admin who compares verification codes; substitute a command service key (pinned in the clients) |
@@ -421,15 +422,17 @@ The request lives for 10 minutes; a user holds at most 5 pending requests. Ctrl+
 
 ### Push
 
-A push is two requests under one token lease: `POST /configs/session` returns the rotated token, the store's `server_secret` and the current epoch's SDK key; the CLI opens the CEK through its device slot, commits fields, seals each leaf's two client layers under the v5 leaf AAD, and sends `PUT /configs/:id` with the version it replaces. The server checks the token, IP, envelope version, epoch window, version and tombstones, adds the org-passphrase layer, writes a new blob key, and moves the row by compare-and-swap. A losing push gets a conflict, and the CLI replays its edit on the fresh copy.
+A push is two requests under one token lease: `POST /configs/session` returns the rotated token, the store's `server_secret` and the current epoch's SDK key; the CLI opens the CEK through its device slot, commits fields, seals each leaf's two client layers under the v5 leaf AAD, and sends `PUT /configs/:id` with the version it replaces. The server checks the token, IP, envelope version, epoch window, version and tombstones, adds the org-passphrase layer, writes a new blob key, and moves the row by compare-and-swap. A losing push gets a 409 whose body carries `currentVersion`, `lastModified` and `updatedBy`, so the client can name the other version and its author. The CLI then replays its edit on the fresh copy through a leaf-level 3-way merge (base, local, remote) shared by the CLI and the portal: disjoint leaf edits both survive, and a leaf changed on both sides keeps the local value in the CLI and asks the person in the portal editor. The push records the acting member as the version's author.
 
 ### Pull
 
 A pull is one request: `GET /configs/:id` returns the rotated token, the store's `server_secret`, the SDK key of the stored epoch, the blob and the envelope. The CLI rebuilds the AAD from its own pointer, opens both layers, refuses a version below its high-water mark, and updates its encrypted read cache.
 
+Heads ride on the notice bell's poll: `GET /portal/notices/unread-count` also returns `configHeads`, a list of `{ configId, teamId, version, lastModified, updatedBy }` for the configs the caller may read, with no config token minted. A portal tab that is unlocked and sees a head above its loaded version pulls the newer copy by itself and shows a toast naming the version, the author, the age and the first changed pointers. A locked tab only says the config changed. An editor with unsaved changes keeps its draft, shows that a newer version exists and merges on save. The CLI does not poll: its push 409 is the check, and `rdc vault status` lists the store's configs once to show the server head.
+
 ### Offline
 
-A remote config keeps an encrypted-at-rest read cache. When the server is unreachable, reads are served from it with a staleness warning; writes fail closed, with no offline queue.
+A remote config keeps an encrypted-at-rest read cache. When the server is unreachable, reads are served from it with a staleness warning; writes fail closed, with no offline queue. The server's current version is unknown while offline, and the warning and `rdc vault status` say so.
 
 ## Config tokens
 
