@@ -1,7 +1,7 @@
 ---
 description: Plain-language status for the operator coming back after a while. Says what shipped (grouped by product feature, from git log on the branch and its submodules), what is waiting and why (finished but not landed, held live runs), what needs the operator's decision (open `[?]` items with their DEFAULT) and what runs right now, on one screen. Reads only; changes nothing. Free text after the command is a time window (`since 14:00`, `last 6 hours`) or a topic filter.
 argument-hint: "[window or topic: 'since yesterday', 'last 6 hours', 'backup'; omit for since the last /brief]"
-allowed-tools: Bash(git log --since:*), Bash(git branch --show-current), Bash(git ls-files:*), Bash(python3 .claude/hooks/stop/worklist.py --list --open:*), Bash(python3 .claude/hooks/stop/worklist.py --status:*), Bash(./run.sh worktree leases), Bash(./run.sh worktree landing --status), Bash(date -u:*), Bash(head:*), Bash(grep:*), Bash(ls:*)
+allowed-tools: Bash(date -u +%Y-%m-%dT%H:%MZ), Bash(git branch --show-current), Bash(./run.sh worktree landing --status), Bash(git log --since='24 hours ago' --no-merges --format='%h %cI %s'), Bash(git log --since='24 hours ago' --no-merges --format='%h %s' -- private/), Bash(python3 .claude/hooks/stop/worklist.py --list --open), Bash(python3 .claude/hooks/stop/worklist.py --status), Bash(./run.sh worktree leases), Bash(git ls-files '*STATE.md'), Bash(head -60), Bash(head -40), Bash(head -30), Bash(head -20), Bash(head -5), Bash(grep -v archive)
 ---
 
 ## Facts, gathered (read-only)
