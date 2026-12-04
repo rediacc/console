@@ -292,6 +292,129 @@ with tempfile.TemporaryDirectory() as td:
     rc, out, err = run_member(tmp, {"session_id": SID, "tool_name": "Read", "tool_input": {}})
     check("member: another tool is a silent no-op", (rc, out, err), (0, "", ""))
 
+# ---- one store across the rails: the spawn tracker, the report fold and the wake timer resolve the same worklist from different cwds (regression gate for d778be9d-422: wl_reportfold and wl_wake passed an already-resolved root to `C.worklist_for`, and the wake timer's root is the hook file's own repo, not the project). No WORKLIST_STORE_DIR here, so the store each one reaches is the one its own path resolution names.
+RAIL_PROBE = r"""
+import json, os, pathlib, sys
+sys.path.insert(0, sys.argv[1])
+import wl_core as C
+import wl_store as S
+
+mode, me, aid = sys.argv[2], sys.argv[3], sys.argv[4]
+seen = []
+real_load = S.load
+
+
+def spy(wl, *a, **k):
+    seen.append(str(wl))
+    return real_load(wl, *a, **k)
+
+
+S.load = spy
+out = {"cwd": os.getcwd()}
+if mode == "spawn-path":
+    out["path"] = str(C.worklist_for(C.project_start()))
+elif mode == "fold":
+    import wl_reportfold as RF
+
+    root = C.project_root(C.project_start({"cwd": os.getcwd()}))
+    out["err"] = RF.fold_safely(str(root), me, aid, "Finished; nothing is left.", "", "", False)
+    out["items"] = [
+        {"id": r["id"], "state": r["state"], "lastnote": r.get("lastnote") or ""}
+        for r in real_load(C.worklist_for(C.project_start()), sync=False).items
+    ]
+elif mode == "wake":
+    import wl_wake
+
+    wl_wake._ready_unstaffed(me, pathlib.Path(wl_wake.__file__).resolve().parents[3])
+out["seen"] = seen
+print(json.dumps(out))
+"""
+
+
+def rail_env(project, tmpdir):
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("CLAUDE_", "WORKLIST_", "GIT_")) and k != "TMPDIR"
+    }
+    env.update(
+        CLAUDE_PROJECT_DIR=str(project),
+        WORKLIST_SESSION_ID=SID,
+        TMPDIR=str(tmpdir),
+        PYTHONDONTWRITEBYTECODE="1",
+    )
+    return env
+
+
+def rail_probe(mode, cwd, env):
+    done = subprocess.run(
+        [sys.executable, "-c", RAIL_PROBE, str(_REAL.parent), mode, ME, AID],
+        cwd=str(cwd),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+    if done.returncode != 0:
+        return {"rc": done.returncode, "stderr": done.stderr[-600:]}
+    return json.loads(done.stdout)
+
+
+with tempfile.TemporaryDirectory() as td:
+    tmp = pathlib.Path(td)
+    project, elsewhere, tdir = tmp / "proj", tmp / "elsewhere", tmp / "t"
+    for repo in (project, elsewhere):
+        repo.mkdir()
+        subprocess.run(["git", "init", "-q", str(repo)], check=True, capture_output=True)
+    tdir.mkdir()
+    env = rail_env(project, tdir)
+    spawned = subprocess.run(
+        [sys.executable, str(MEMBER)],
+        input=json.dumps(payload("Work cluster CL-RAIL.")),
+        cwd=str(project),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    check("rails: the spawn tracker exits 0", (spawned.returncode, spawned.stderr), (0, ""))
+    ctx = spawned.stdout and json.loads(spawned.stdout)["hookSpecificOutput"]["additionalContext"]
+    rid = str(ctx).rsplit("#", 1)[-1].split()[0] if ctx else ""
+    check("rails: the spawn tracker names the item it added", len(rid) >= 8, True)
+    spawn_path = rail_probe("spawn-path", project, env).get("path")
+
+    fold = rail_probe("fold", elsewhere, env)
+    check("rails: the fold runs from a different cwd", fold.get("cwd"), str(elsewhere))
+    check("rails: the fold raised nothing", fold.get("err"), "")
+    check(
+        "rails: the fold loads the spawn tracker's store file",
+        fold.get("seen", [None])[:1],
+        [spawn_path],
+    )
+    folded = {r["id"]: r for r in fold.get("items") or []}.get(rid) or {}
+    check(
+        "rails: the fold updated the spawned item",
+        ("report fold: agent %s" % AID) in folded.get("lastnote", ""),
+        True,
+    )
+    check("rails: the fold released the spawned item", folded.get("state"), " ")
+
+    wake = rail_probe("wake", elsewhere, env)
+    check(
+        "rails: the wake timer's store lookup is the same store file",
+        wake.get("seen", [None])[:1],
+        [spawn_path],
+    )
+
+effort = json.loads((_REAL.parents[2] / "config" / "effort.json").read_text(encoding="utf-8"))
+check(
+    "effort: the plain-words row blocks on the `on` key",
+    effort["checks"].get("plain-words"),
+    {"block": "on"},
+)
+
 # ---- wiring: the member runs in the post-tool pattern and the summed timeout covers it
 _lc_spec = importlib.util.spec_from_file_location(
     "lifecycle_t", _REAL.parents[2] / "rediacc_hooks" / "lifecycle.py"
