@@ -777,22 +777,23 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 11,
-      "done": 0,
+      "open": 9,
+      "done": 2,
       "open_sigs": [
         "24ae6050",
         "4b4ceb22",
         "57e7120a",
         "6f895332",
         "733199c3",
-        "81cdb854",
         "82b10abf",
         "83d6e722",
         "83e51912",
-        "869d5322",
-        "a8bef4cd"
+        "869d5322"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "81cdb854",
+        "a8bef4cd"
+      ]
     },
     "agent/plans/PLAN-bump-k3s-upstream-1-36-4.md": {
       "status": "compacted",
@@ -5425,11 +5426,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 8,
+      "open": 2,
+      "done": 9,
       "open_sigs": [
         "53e18fa0",
-        "7e1402a9",
         "c288a491"
       ],
       "done_sigs": [
@@ -5437,6 +5437,7 @@
         "4c29250e",
         "547ffb5a",
         "622da616",
+        "7e1402a9",
         "9c185837",
         "bd8a600b",
         "de852acf",
@@ -5600,8 +5601,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 26,
-      "done": 18,
+      "open": 25,
+      "done": 19,
       "open_sigs": [
         "1ba0d96e",
         "2af51c39",
@@ -5627,7 +5628,6 @@
         "dcaf5fc2",
         "dfb394a4",
         "e6e8909f",
-        "e824349b",
         "fd8bae3d"
       ],
       "done_sigs": [
@@ -5647,6 +5647,7 @@
         "ba5007c3",
         "ccbf4607",
         "d28becc6",
+        "e824349b",
         "fa5687e5",
         "ff8b25e7"
       ]

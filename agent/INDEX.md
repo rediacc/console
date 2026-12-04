@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 347 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 348 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -488,7 +488,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-restore-target-license.md` | compacted | 56 | 0 | 0 | 5560 |
 | `agent/plans/PLAN-backup-schedule-origin-guard.md` | proposed | 47 | 1 | 3 | 7057 |
 | `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 77 | 7 | 3 | 12893 |
-| `agent/plans/PLAN-box-lease-binding.md` | approved | 122 | 11 | 0 | 29124 |
+| `agent/plans/PLAN-box-lease-binding.md` | approved | 124 | 9 | 2 | 29421 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 70 | 3 | 5 | 15561 |
 | `agent/plans/PLAN-cf-token-hardening.md` | draft | 61 | 6 | 2 | 9960 |
@@ -630,6 +630,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 269 | 5 | 18 | 43413 |
 | `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 91 | 3 | 8 | 18806 |
 | `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 37 | 0 | 0 | 2804 |
+| `agent/plans/PLAN-release-channel-consistency.md` | approved | 169 | 23 | 0 | 32456 |
 | `agent/plans/PLAN-release-credits-compliance.md` | proposed | 69 | 2 | 8 | 20233 |
 | `agent/plans/PLAN-release-notes.md` | approved | 135 | 4 | 9 | 29993 |
 | `agent/plans/PLAN-release-path-protection-2027.md` | approved | 58 | 4 | 0 | 4609 |
@@ -689,13 +690,13 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tested-on-bench.md` | approved | 336 | 4 | 16 | 48532 |
 | `agent/plans/PLAN-testing-surface-audit.md` | compacted | 38 | 0 | 0 | 3684 |
 | `agent/plans/PLAN-tick-tracking.md` | approved | 269 | 2 | 13 | 37957 |
-| `agent/plans/PLAN-tooling-code-reduction.md` | approved | 108 | 3 | 8 | 24988 |
+| `agent/plans/PLAN-tooling-code-reduction.md` | approved | 109 | 2 | 9 | 25086 |
 | `agent/plans/PLAN-tooling-speed.md` | approved | 99 | 1 | 7 | 18544 |
 | `agent/plans/PLAN-tutorial-recorder-licence.md` | approved | 88 | 5 | 12 | 17763 |
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11289 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 368 | 3 | 41 | 77976 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 87 | 2 | 15 | 15480 |
-| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 403 | 26 | 18 | 86532 |
+| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 404 | 25 | 19 | 86630 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 47 | 1 | 4 | 6616 |
 | `agent/plans/PLAN-vmcheck-incremental.md` | approved | 24 | 1 | 2 | 3682 |
@@ -812,7 +813,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-347 plan(s), 285 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+348 plan(s), 286 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 
