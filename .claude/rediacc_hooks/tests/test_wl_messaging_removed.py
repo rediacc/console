@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import subprocess
 import sys
 import time
@@ -235,8 +236,24 @@ def test_a_leftover_poll_marker_buys_no_silent_stop(wl):
 def test_no_hook_still_wires_the_waiter():
     commands = [m["command"] for m in lifecycle.flat_commands("post-tool")]
     assert not [c for c in commands if "wl_wait" in c], commands
-    # 15 (band-notice) + 60 (onboard) + 20 (stop-hook-edit-check, PLAN-stop-hook-continuity P2.6) + 10 (commit_remind, PLAN-fast-loop.md Part 2), the members that remain.
-    assert lifecycle.entry_timeout("post-tool") == 105, lifecycle.entry_timeout("post-tool")
+    # The collapsed entry's budget is the sum of its members' own budgets, read from the table rather than typed as a literal: a member added on purpose (the spawn tracker raised it from 105 to 120) moves both sides together, and the wired settings entry must carry the same figure.
+    budgets = [
+        m.get("timeout", lifecycle.DEFAULT_TIMEOUT) for m in lifecycle.flat_commands("post-tool")
+    ]
+    assert lifecycle.entry_timeout("post-tool") == sum(budgets), (
+        lifecycle.entry_timeout("post-tool"),
+        budgets,
+    )
+    settings = json.loads(
+        (pathlib.Path(lifecycle.__file__).resolve().parents[1] / "settings.json").read_text("utf-8")
+    )
+    wired = [
+        h.get("timeout")
+        for block in settings["hooks"]["PostToolUse"]
+        for h in block["hooks"]
+        if h["command"].endswith('lifecycle.py" post-tool')
+    ]
+    assert wired == [sum(budgets)], (wired, budgets)
     # CONTROL: the reader sees the chain at all.
     assert any("band-notice.py" in c for c in commands), commands
     assert any("onboard.py" in c for c in commands), commands
