@@ -231,7 +231,7 @@ function familyConfig(): void {
   });
 }
 
-describe('repo migrate — a family with forks (PLAN-family-loop-migrate F2)', () => {
+describe('repo migrate: a family with forks (PLAN-family-loop-migrate F2)', () => {
   beforeEach(() => {
     mockBackground.mockReturnValue(false);
     familyConfig();

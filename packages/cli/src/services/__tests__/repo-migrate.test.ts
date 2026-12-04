@@ -198,7 +198,7 @@ describe('repo migrate — placement rewrite (R1)', () => {
   });
 });
 
-describe('repo migrate — family semantics (R2)', () => {
+describe('repo migrate: family semantics (R2)', () => {
   it('exits 2 on a fork ref, teaching push/promote', async () => {
     familyConfig('main', ['main', 'test']);
     vi.mocked(resolveRepoRef).mockResolvedValueOnce({
