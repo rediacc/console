@@ -196,7 +196,11 @@ export const DERIVED_COLUMN_WRITERS: Readonly<
   },
 };
 
-/** An object-literal key (`postureLevel:`) is a write; `organizations.postureLevel` in a select is not. */
+/**
+ * A bare key (`postureLevel:`, shorthand `{ postureLevel }`) or the raw column name in an UPDATE or
+ * INSERT (`posture_level`) is a write; `organizations.postureLevel` in a select is not. A computed key or a
+ * SQL string built from pieces is beyond a text scan.
+ */
 export function derivedWriteFindings(
   sources: ReadonlyMap<string, string>,
   derived: typeof DERIVED_COLUMN_WRITERS = DERIVED_COLUMN_WRITERS
@@ -205,8 +209,13 @@ export function derivedWriteFindings(
   for (const [ref, d] of Object.entries(derived))
     for (const [rel, text] of sources) {
       if (d.writers.includes(rel) || rel === 'src/db/schema.ts') continue;
-      for (const key of d.keys)
-        if (new RegExp(`\\b${key}\\s*:`).test(text))
+      const column = ref.slice(ref.indexOf('.') + 1);
+      const patterns = [
+        ...d.keys.map((key): [string, RegExp] => [key, new RegExp(`(?<![.\\w])${key}\\b`)]),
+        [column, new RegExp(`\\b(?:update|insert)\\b[^;]{0,200}?\\b${column}\\b`, 'i')],
+      ] as const;
+      for (const [key, re] of patterns)
+        if (re.test(text))
           out.push(
             `${ref} is written in ${rel} (key ${key}); only ${d.writers.join(', ')} may write it`
           );
@@ -227,7 +236,8 @@ function readAccountSources(accountRoot: string): Map<string, string> {
         );
     }
   };
-  walk(path.join(accountRoot, 'src'));
+  const src = path.join(accountRoot, 'src');
+  if (fs.existsSync(src)) walk(src);
   return out;
 }
 
@@ -930,6 +940,15 @@ export function selftestCases(): ControlCase[] {
       ok:
         derivedWriteFindings(
           new Map([['src/routes/org.ts', 'db.update(o).set({ postureLevel: x })']])
+        ).length === 1,
+    },
+    {
+      name: 'derived writes fire on a shorthand key and on the raw column name',
+      ok:
+        derivedWriteFindings(new Map([['src/routes/a.ts', '.set({ postureLevel })']])).length ===
+          1 &&
+        derivedWriteFindings(
+          new Map([['src/routes/b.ts', 'sql`UPDATE organizations SET posture_level = 1`']])
         ).length === 1,
     },
     {
