@@ -334,9 +334,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 
 ### Phase 8: drift alert and loosening approval (1 to 2 weeks)
 
-- [ ] A1 [writer] Governance core per D10: migration `NNNN_org_security_changes.sql` (`org_security_changes`), private/account/src/services/org-security/governance.service.ts (`propose`, `approve`, `cancel`, the 24 h path, the 7-day expiry run from the scheduled handler); tests first: a tightening applies at once, a loosening answers 202 and changes nothing, the proposer cannot approve, a second admin's approval applies it, an org with no second owner-or-admin applies it after 24 h, a cancel stops it, and an expired row applies nothing. Accept: `cd private/account && npx vitest run tests/integration/org-security-governance.test.ts` rc 0.
+- [x] A1 [writer] Governance core per D10: migration `NNNN_org_security_changes.sql` (`org_security_changes`), private/account/src/services/org-security/governance.service.ts (`propose`, `approve`, `cancel`, the 24 h path, the 7-day expiry run from the scheduled handler); tests first: a tightening applies at once, a loosening answers 202 and changes nothing, the proposer cannot approve, a second admin's approval applies it, an org with no second owner-or-admin applies it after 24 h, a cancel stops it, and an expired row applies nothing. Accept: `cd private/account && npx vitest run tests/integration/org-security-governance.test.ts` rc 0.
   Depends on: P2.
   Needs: none
+    (ticked) 2026-12-04T19:38:00Z by d778be9d: A1 every clause met: propose/approve/cancel, second owner-or-admin with 2FA, 24 h path, 7-day expiry, runDue from the scheduled handler (private/account/src/entry/cloudflare.ts:589); governance + scheduler tests 11 passed rc=0; landed as 19782023cc, read recorded commit:092708bd7e
 - [ ] A2 [writer] Drift alert per D10: the `org.security.posture_drift` event, the notice and the mail (templates `org-security-drift-*`) to the owner and the security contact, mandatory; tests first: an applied loosening writes one event and one notice and mails both recipients, a tightening sends nothing, a label move to `custom` alerts, and an opted-out recipient still receives it. Accept: `cd private/account && npx vitest run tests/integration/org-security-drift.test.ts` rc 0.
   Depends on: A1.
   Needs: none

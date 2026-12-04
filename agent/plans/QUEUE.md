@@ -34,7 +34,7 @@ effort: high
 What the loop is working on now, rendered between the markers by `.claude/hooks/stop/wl_planqueue.py` (`refresh_inflight`) on every stop and on every `worklist.py --queue-set` or `--phase`. It is runtime state: rewritten only when it changes, never compared by `npm run check:ci-plan-record`, and a committed copy is a snapshot from its commit.
 
 <!-- queue:inflight:begin -->
-- Mode: effort high; judge full; cadence on; agent_hint on; agent_pushback on.
+- Mode: effort on; judge full; cadence on; agent_hint on; agent_pushback on.
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
@@ -46,18 +46,18 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 79b7e92e, no plan, 4422 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 259 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 286 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 4 live (session d778be9d): worker:acbe574c06a7a7873, worker:a5e9083064b9ea135, worker:acd2d6bf46c176319, worker:ab2cedb128a65ad4e.
-- Leased items: 6: #1b9d2f45 (worker:ab2cedb128a65ad4e, d778be9d), #328af131 (worker:aeb416da02ee1dd66, d778be9d), #8a9eafd3 (worker:acd2d6bf46c176319, d778be9d), #b150f17c (worker:acbe574c06a7a7873, d778be9d), #c6ee03cd (worker:lead, d778be9d), #d20453a6 (worker:a5e9083064b9ea135, d778be9d).
+- Writers: 2 live (session d778be9d): worker:a66050cb6f22e61ee, worker:ac9050b87167213c1.
+- Leased items: 5: #39d68424 (worker:a66050cb6f22e61ee, d778be9d), #426181ec (worker:ac9050b87167213c1, d778be9d), #c6ee03cd (worker:lead, d778be9d), #d508b912 (worker:ac9050b87167213c1, d778be9d), #e9dfd4ca (worker:lead, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 168 plans done, 2171 of 2895 boxes done (74%).
+Promoted: 1 of 168 plans done, 2172 of 2895 boxes done (75%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -217,7 +217,7 @@ Promoted: 1 of 168 plans done, 2171 of 2895 boxes done (74%).
 | 154 | PLAN-funnel-metrics.md | 6/9 | 3 open |
 | 155 | PLAN-ai-ask-form.md | 8/9 | 1 open |
 | 156 | PLAN-config-modes.md | 16/34 | 18 open |
-| 157 | PLAN-org-security-levels.md | 13/51 | 38 open |
+| 157 | PLAN-org-security-levels.md | 14/51 | 37 open |
 | 158 | PLAN-config-change-awareness.md | 10/20 | 10 open |
 | 159 | PLAN-identity-sso.md | 24/50 | 26 open |
 | 160 | PLAN-ui-findings-docs-proof.md | 22/44 | 22 open |
