@@ -74,14 +74,34 @@ def test_g2_a_non_zero_exit_is_none_and_the_reason(fake):
     assert "HTTP 404" in err
 
 
-def test_g3_a_timeout_is_none_and_is_not_retried(fake):
+def test_g3_one_timeout_is_retried_once_and_the_second_attempt_answers(monkeypatch, fake):
+    monkeypatch.setattr(G, "GH_READ_PAUSE_S", 2)
+    naps: list[float] = []
+    f = fake(subprocess.TimeoutExpired(["gh"], 25), (0, '{"ok": true}', ""))
+    assert G.call(["api", "x"], timeout=25, sleep=naps.append) == ({"ok": True}, "")
+    assert len(f.calls) == 2, "one gh timeout must not blind the read"
+    assert naps == [2], "the hook's own bound, not gh_retry's 5 s"
+
+
+def test_g3b_a_timeout_twice_is_still_blind_and_bounded_to_the_attempts(fake):
     f = fake(subprocess.TimeoutExpired(["gh"], 25))
     data, err = G.call(["api", "x"], timeout=25)
     assert data is None
-    assert "timed out" in err
-    assert len(f.calls) == 1, (
-        "a timeout is not a transient fault, so it must not double the hook's wait"
-    )
+    assert "exited 124" in err
+    assert "timed out after 25s" in err, "the reason names the spawn's own timeout"
+    assert len(f.calls) == G.GH_READ_ATTEMPTS == 2
+
+
+def test_g3c_an_injected_runner_answering_124_is_retried_whatever_its_stderr():
+    answers = [(G.RC_TIMEOUT, "", ""), (0, '{"ok": true}', "")]
+    seen: list[list[str]] = []
+
+    def run(argv):
+        seen.append(argv)
+        return answers[len(seen) - 1]
+
+    assert G.call(["api", "x"], run=run) == ({"ok": True}, "")
+    assert len(seen) == 2
 
 
 def test_g4_a_spawn_failure_is_none_and_the_reason(fake):

@@ -5,7 +5,7 @@ consent) would have blocked a Stop hook on input nobody can give. Every hook rea
 
 THE TWO CALLS.
 - `call(argv, ...)` is the READ. It returns `(data, error)` and never raises: spawn failure, timeout, non-zero exit, non-JSON output and a GraphQL `errors` array delivered with exit 0 each come back as `(None, why)`. A TRANSIENT fault (a 5xx or a connection reset, `rediacc_ci.core.gh_retry.is_transient`) is retried within GH_READ_ATTEMPTS and one GH_READ_PAUSE_S pause, the bound PLAN-gh-retry G13 set for
-  the hook budget, never gh_retry's 5 s then 15 s default. A 4xx, a timeout and every other failure come back at once. `call_list` is the `--paginate --slurp` flatten over the same read.
+  the hook budget, never gh_retry's 5 s then 15 s default. A TIMEOUT (rc 124) is retried the same way, read as gh_retry's TIMED_OUT_TEXT, so one slow `gh` does not blind a check; a second one comes back as `(None, why)`. A 4xx and every other failure come back at once. `call_list` is the `--paginate --slurp` flatten over the same read.
 - `write(argv, ...)` is ONE attempt, never retried: a retried POST after a lost response is a second comment.
 
 THE `run=` SEAM. Both calls take an optional `run(argv) -> (rc, stdout, stderr)` that replaces the spawn, so wl_prreview's injected fake and wl_checks' budgeted runner keep working, and the retry, the JSON arms and the error text stay in one place.
@@ -36,7 +36,7 @@ Runner = Callable[[list[str]], tuple[int, str, str]]
 # The hook's bound on one READ (PLAN-gh-retry G13): two attempts and one 2 s pause, so a 5xx costs a stop two seconds. Read at call time, so a test can zero the pause.
 GH_READ_ATTEMPTS = 2
 GH_READ_PAUSE_S = 2
-# Per spawn. The worst READ is therefore 2 * DEFAULT_TIMEOUT_S + GH_READ_PAUSE_S, and only when the first attempt failed transiently rather than timing out (a timeout is not retried).
+# Per spawn. The worst READ is therefore 2 * DEFAULT_TIMEOUT_S + GH_READ_PAUSE_S: both attempts timed out, or the first failed transiently and the second timed out.
 DEFAULT_TIMEOUT_S = 25
 # rc for a spawn that timed out (the coreutils `timeout` convention) and for one that could not run at all (command not found).
 RC_TIMEOUT = 124
@@ -140,9 +140,18 @@ def read_raw(
         return None, "rediacc_ci.core.gh_retry could not be imported: %s" % str(exc)[:160]
     once = run or runner(cwd, timeout)
     nap = sleep or time.sleep
+
+    def failure_text(result: tuple[int, str, str]) -> str | None:
+        # A timeout is transient whatever the runner wrote: "gh timed out after 25s" matches no transient pattern, so before this one slow `gh` was never retried and the PR-freshness check went blind on it.
+        if result[0] == 0:
+            return None
+        if result[0] == RC_TIMEOUT:
+            return str(retry.TIMED_OUT_TEXT)
+        return result[2] or result[1] or "failed"
+
     rc, out, err = retry.retry_transient(
         lambda: _attempt(once, argv),
-        lambda r: None if r[0] == 0 else (r[2] or r[1] or "failed"),
+        failure_text,
         attempts=GH_READ_ATTEMPTS,
         sleep=lambda _scheduled: nap(GH_READ_PAUSE_S),
     )
