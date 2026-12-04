@@ -1513,6 +1513,8 @@ def land_batch_in_process(repo, monkeypatch, capsys, *args):
         return 0
 
     monkeypatch.setattr(lease.worktree_land_run, "after_picks", after)
+    # The batch places new tests before its gates (`_place_and_commit`); the fixture holds no coverage gate, so it reads green here.
+    monkeypatch.setattr(lease.worktree_land_run, "_coverage", lambda _live, _check: (0, ""))
     # The fixture checkout holds no ci-runner. The select command is a stand-in that records every `--paths` list it is asked
     # about and names no gate, so the touched set is empty and `only` (a comment) never runs a gate.
     select_dir = pathlib.Path(tempfile.mkdtemp())
