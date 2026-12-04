@@ -11,6 +11,8 @@ from rediacc_ci.dev import lease_dirty
 if TYPE_CHECKING:
     import pathlib
 
+    import pytest
+
 
 def _git(cwd: pathlib.Path, *args: str) -> str:
     return subprocess.run(
@@ -156,3 +158,90 @@ def test_no_live_tip_waives_nothing(tmp_path: pathlib.Path) -> None:
     (lease / "f").write_text("v3\n")
     rows = _rows(lease)
     assert lease_dirty.unwaived(lease, rows, "") == rows
+
+
+def test_a_glob_character_path_borrows_no_other_path_history(tmp_path: pathlib.Path) -> None:
+    """`f*` is a literal name: `f`'s history (v1, v2, v3) is not this path's, so an untracked `f*` holding v2 is kept."""
+    main, lease = _world(tmp_path)
+    (lease / "f*").write_text("v2\n")
+    rows = _rows(lease)
+    assert rows == ["? f*"]
+    assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+
+
+def test_a_tip_path_git_cannot_read_keeps_a_deleted_row(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed read of `tip:g` is no proof the tip lacks `g`, so a deletion of `g` stays kept."""
+    main, lease = _world(tmp_path)
+    tip = _tip(main)
+    (lease / "g").unlink()
+    rows = _rows(lease)
+    real = lease_dirty._git
+    spec = "%s:g" % tip
+
+    def failing(tree: object, *args: str, data: bytes | None = None) -> str | None:
+        if any(spec in arg for arg in args) or (data is not None and spec.encode() in data):
+            return None
+        return real(tree, *args, data=data)
+
+    monkeypatch.setattr(lease_dirty, "_git", failing)
+    assert lease_dirty.unwaived(lease, rows, tip) == rows
+
+
+def test_a_tip_git_cannot_resolve_waives_nothing(tmp_path: pathlib.Path) -> None:
+    main, lease = _world(tmp_path)
+    (lease / "f").write_text("v3\n")
+    rows = _rows(lease)
+    assert lease_dirty.unwaived(lease, rows, "e" * 40) == rows
+    assert lease_dirty.unwaived(lease, rows, "no-such-ref") == rows
+    assert lease_dirty.unwaived(lease, rows, _tip(main)) == []
+
+
+def test_a_rename_row_is_kept(tmp_path: pathlib.Path) -> None:
+    main, lease = _world(tmp_path)
+    _git(lease, "mv", "g", "h")
+    rows = [row for row in _rows(lease) if row.startswith("2 ")]
+    assert len(rows) == 1, _rows(lease)
+    assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+
+
+def test_a_submodule_row_is_kept(tmp_path: pathlib.Path) -> None:
+    main, lease = _world(tmp_path)
+    sha = _git(main, "rev-parse", "HEAD")
+    rows = ["1 .M SC.. 160000 160000 160000 %s %s mod" % (sha, sha)]
+    assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+
+
+def test_a_type_change_row_is_kept(tmp_path: pathlib.Path) -> None:
+    """The tip holds `link` as a symlink to `f`; a regular file whose bytes are `f` has the same blob but is another state."""
+    main, lease = _world(tmp_path)
+    os.symlink("f", main / "link")
+    _git(main, "add", "link")
+    _git(main, "commit", "-q", "-m", "link")
+    _git(lease, "checkout", "-q", "--detach", _tip(main))
+    os.unlink(lease / "link")
+    (lease / "link").write_text("f")
+    rows = _rows(lease)
+    assert len(rows) == 1, rows
+    assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+
+
+def test_a_mode_only_change_is_kept(tmp_path: pathlib.Path) -> None:
+    """An executable bit the live branch never held is lost by a removal, though the blob is the tip's."""
+    main, lease = _world(tmp_path)
+    _git(lease, "checkout", "-q", "--detach", _tip(main))
+    os.chmod(lease / "f", 0o700)
+    rows = _rows(lease)
+    assert len(rows) == 1, rows
+    assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+
+
+def test_an_untracked_executable_the_tip_holds_plain_is_kept(tmp_path: pathlib.Path) -> None:
+    main, lease = _world(tmp_path)
+    _commit(main, "new/h", "h\n")
+    (lease / "new").mkdir()
+    (lease / "new" / "h").write_text("h\n")
+    os.chmod(lease / "new" / "h", 0o700)
+    rows = _rows(lease)
+    assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
