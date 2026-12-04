@@ -54,7 +54,7 @@
     "check:ci-i18n-www-content": "npm run validate:content -w @rediacc/www",
     "check:ci-i18n-www-content-accuracy": "npm run validate:content-accuracy -w @rediacc/www",
     "check:ci-i18n-www-comparison-refs": "npm run validate:comparison-refs -w @rediacc/www",
-    "check:ci-docs-structure-parity": "tsx scripts/gates/check-docs-structure-parity.ts",
+    "check:ci-docs-structure-parity": "tsx scripts/gates/check-docs-structure-parity.ts --selftest && tsx scripts/gates/check-docs-structure-parity.ts",
     "check:ci-locale-de-contamination": "tsx scripts/gates/check-locale-de-contamination.ts",
     "check:ci-locale-currency": "tsx scripts/gates/check-locale-currency-integrity.ts --selftest && tsx scripts/gates/check-locale-currency-integrity.ts",
     "check:ci-i18n-untranslated": "tsx scripts/gates/check-i18n-untranslated.ts",
