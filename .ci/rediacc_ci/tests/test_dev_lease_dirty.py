@@ -209,8 +209,10 @@ def test_a_rename_row_is_kept(tmp_path: pathlib.Path) -> None:
 def test_a_submodule_row_is_kept(tmp_path: pathlib.Path) -> None:
     main, lease = _world(tmp_path)
     sha = _git(main, "rev-parse", "HEAD")
-    rows = ["1 .M SC.. 160000 160000 160000 %s %s mod" % (sha, sha)]
+    # `f` is a plain file the tip holds byte for byte, so only the `SC..` guard in `_states` keeps this row.
+    rows = ["1 .M SC.. 160000 160000 160000 %s %s f" % (sha, sha)]
     assert lease_dirty.unwaived(lease, rows, _tip(main)) == rows
+    assert lease_dirty.unwaived(lease, _rows(lease), _tip(main)) == []
 
 
 def test_a_type_change_row_is_kept(tmp_path: pathlib.Path) -> None:
