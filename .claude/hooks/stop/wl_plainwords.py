@@ -2,7 +2,7 @@
 
 WHY. The lead's reports were hard to follow because their subjects were bare internal labels: plan box codes (A1, D3, SU7), lease numbers ("lease 378"), writer letters ("writer B", "G4"), item ids (#e23a6e81) and round ids. The operator reads the message without the plan open, so a bare code names nothing.
 
-WHAT FIRES. A label outside every allowed place. ALLOWED: inside parentheses that follow words ("the docs heading check (D3)"), inside backticks or a fenced code block (commands and paths), in a quoted tool-output line (`>`) or a double-quoted span, and in a path or link target. A short list of product and standard names that share the box shape (R2, D1, S3, SHA256, I18n) never counts.
+WHAT FIRES. A label outside every allowed place, a writer letter in either case. ALLOWED: inside parentheses that follow words ("the docs heading check (D3)"), inside backticks or a closed fenced code block (commands and paths), in a quoted tool-output line (`>`) or a double-quoted span, and in a path or link target (a slash-joined run of labels such as `D3/D4` is no path). A short list of product and standard names that share the box shape (R2, D1, S3, SHA256, I18n), an RFC number, a quarter followed by its year ("Q3 2026"), and the pronoun I or the article a after writer never count.
 
 The detector is pure and cheap (regex over the message, no model call); `violation` returns "" for a clean message, so the Stop battery's `vadd` sits behind one truthiness test.
 """
@@ -63,17 +63,25 @@ NOT_LABELS = frozenset(
     }
 )
 
-_FENCE = re.compile(r"```.*?(?:```|\Z)", re.DOTALL)
+# Plan box codes that are ordinary prose: a quarter followed by its year ("Q3 2026") and an RFC number ("RFC822").
+_QUARTER_YEAR = re.compile(r"Q[1-4]$")
+_YEAR_AFTER = re.compile(r"[ \t]+(?:19|20)\d\d\b")
+# The pronoun "I" and the article "a" after writer/runner are prose, not a writer letter ("every writer I started").
+_NOT_WRITER_LETTERS = frozenset("aiI")
+
+# Only a closed fence is a code block; an unclosed one leaves the rest of the message checked.
+_FENCE = re.compile(r"```.*?```", re.DOTALL)
 _TICKS = re.compile(r"`[^`\n]*`")
 _QUOTE_LINE = re.compile(r"^[ \t]*>.*$", re.MULTILINE)
 _DQUOTES = re.compile(r"\"[^\"\n]*\"|“[^”\n]*”")
-_LINK_TARGET = re.compile(r"\]\([^)\n]*\)")
+_LINK_TARGET = re.compile(r"(?<=\])\([^)\n]*\)")
 _PATHISH = re.compile(r"\S*/\S*")
+_SEGMENT_TRIM = ".,;:!?()[]{}'\"’”“"
 _PARENS = re.compile(r"\(([^()\n]*)\)")
-# What sits right before an allowed parenthesis: the end of a word (a letter, a digit, a closing quote, the placeholder a stripped span leaves), or a whole `<name>` example placeholder; a bare `>` alone is not a word end.
-_WORD_END = re.compile(r"(?:[A-Za-z0-9'’\"_]|<[^<>\n]+>)$")
+# Masked spans become this filler, one per character, so offsets into the masked text are offsets into the message.
+_FILL = "\x00"
 
-# The placeholder name each label kind gets in the refusal's example rewrite. It ends in `>`, which `_WORD_END` reads as the end of a name, so the rewritten line passes the check itself.
+# The placeholder name each label kind gets in the refusal's example rewrite. `_WORD_END` reads each one as the end of a name, so the rewritten line passes the check itself.
 PLACEHOLDERS = {
     "box": "<what it does>",
     "lease": "<what it does>",
@@ -81,16 +89,34 @@ PLACEHOLDERS = {
     "item": "<the finding>",
     "round": "<which round>",
 }
+# What sits right before an allowed parenthesis: the end of a word (a letter, a digit, a closing quote, the filler of a masked span), or exactly one of the PLACEHOLDERS names above; any other angle-bracketed text is not a word end.
+_WORD_END = re.compile(
+    r"(?:[A-Za-z0-9'’\"_"
+    + _FILL
+    + r"]|"
+    + "|".join(re.escape(name) for name in sorted(set(PLACEHOLDERS.values())))
+    + r")$"
+)
+
+
+def _fill(m: re.Match) -> str:
+    return re.sub(r"[^\n]", _FILL, m.group(0))
+
+
+def _fill_path(m: re.Match) -> str:
+    """A path or link target is masked; a slash-joined run of labels (`D3/D4`) is not a path and stays checked."""
+    segments = [seg.strip(_SEGMENT_TRIM) for seg in m.group(0).split("/")]
+    segments = [seg for seg in segments if seg]
+    if segments and all(_BOX_EXACT.match(seg) for seg in segments):
+        return m.group(0)
+    return _fill(m)
 
 
 def _mask(text: str) -> str:
-    """The message with every allowed span replaced by a placeholder word, so offsets keep their sentence shape."""
-    text = _FENCE.sub(" CODE ", text)
-    text = _TICKS.sub(" CODE ", text)
-    text = _QUOTE_LINE.sub("", text)
-    text = _DQUOTES.sub(" QUOTE ", text)
-    text = _LINK_TARGET.sub("] ", text)
-    return _PATHISH.sub(" PATH ", text)
+    """The message with every allowed span replaced by filler of the same length, so offsets and line breaks match the message."""
+    for pattern in (_FENCE, _TICKS, _QUOTE_LINE, _DQUOTES, _LINK_TARGET):
+        text = pattern.sub(_fill, text)
+    return _PATHISH.sub(_fill_path, text)
 
 
 def _allowed_spans(text: str) -> list[tuple[int, int]]:
@@ -102,12 +128,16 @@ def _allowed_spans(text: str) -> list[tuple[int, int]]:
     return spans
 
 
-def _is_label(token: str, kind: str) -> bool:
+def _is_label(m: re.Match, kind: str) -> bool:
+    token = m.group(0)
     if kind == "box":
-        return bool(_BOX_EXACT.match(token)) and token.upper() not in NOT_LABELS
+        if not _BOX_EXACT.match(token) or token.upper() in NOT_LABELS:
+            return False
+        if token.upper().startswith("RFC"):
+            return False
+        return not (_QUARTER_YEAR.match(token) and _YEAR_AFTER.match(m.string, m.end()))
     if kind == "writer":
-        # The letter must be a capital even though the keyword is matched case-insensitively.
-        return token[-1].isupper()
+        return token[-1] not in _NOT_WRITER_LETTERS
     return True
 
 
@@ -116,7 +146,7 @@ def _bare_matches(masked: str):
     allowed = _allowed_spans(masked)
     for m in _LABELS.finditer(masked):
         kind = m.lastgroup or "box"
-        if not _is_label(m.group(0), kind):
+        if not _is_label(m, kind):
             continue
         if any(a <= m.start() and m.end() <= b for a, b in allowed):
             continue
@@ -124,18 +154,20 @@ def _bare_matches(masked: str):
 
 
 def rewrite_line(line: str) -> str:
-    """`line` with every bare label given a placeholder name and moved into parentheses behind it."""
+    """`line` with every bare label given a placeholder name and moved into parentheses behind it; code spans, quotes and paths in `line` stay as written."""
     out, last = [], 0
-    for m, kind in _bare_matches(line):
+    for m, kind in _bare_matches(_mask(line)):
         out.append(line[last : m.start()])
-        out.append("%s (%s)" % (PLACEHOLDERS[kind], m.group(0)))
+        out.append("%s (%s)" % (PLACEHOLDERS[kind], line[m.start() : m.end()]))
         last = m.end()
     out.append(line[last:])
     return "".join(out)
 
 
-def _labels_with_lines(text: str) -> list[tuple[str, str]]:
-    masked = _mask(text or "")
+def found_labels(text: str) -> list[tuple[str, str]]:
+    """Each bare internal label in `text` once, in order of first appearance, with the message line it sits on as written."""
+    text = text or ""
+    masked = _mask(text)
     out, seen = [], set()
     for m, _kind in _bare_matches(masked):
         token = m.group(0)
@@ -144,27 +176,25 @@ def _labels_with_lines(text: str) -> list[tuple[str, str]]:
         seen.add(token)
         start = masked.rfind("\n", 0, m.start()) + 1
         end = masked.find("\n", m.end())
-        line = masked[start : end if end >= 0 else len(masked)].strip()
-        out.append((token, line))
+        out.append((token, text[start : end if end >= 0 else len(text)].strip()))
     return out
 
 
-def bare_labels(text: str) -> list[str]:
-    """Every bare internal label in `text`, in order of first appearance, each once."""
-    return [token for token, _line in _labels_with_lines(text)]
+def _clip(line: str, width: int) -> str:
+    return line if len(line) <= width else line[: width - 3] + "..."
 
 
 def violation(text: str, limit: int = 8) -> str:
     """The refusal text for a message carrying bare labels, or "" when every label has a plain-words name beside it."""
-    found = _labels_with_lines(text)
+    found = found_labels(text)
     if not found:
         return ""
     import worklist_messages as M
 
     tokens = [t for t, _line in found]
     _first, line = found[0]
-    before = line if len(line) <= 160 else line[:157] + "..."
-    after = rewrite_line(before)
+    before = _clip(line, 160)
+    after = _clip(rewrite_line(line), 200)
     shown = ", ".join(tokens[:limit]) + (
         " (+%d more)" % (len(tokens) - limit) if len(tokens) > limit else ""
     )

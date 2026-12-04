@@ -14,6 +14,13 @@ E = wlfix.import_wl("wl_effort")
 STD = wlfix.import_wl("wl_standdown")
 
 KEY = "plain-words"
+
+
+def bare(text: str) -> list[str]:
+    """The flagged tokens of `text`, in order of first appearance."""
+    return [token for token, _line in P.found_labels(text)]
+
+
 NEEDLE = "PLAIN WORDS"
 
 BAD = (
@@ -35,7 +42,7 @@ PRODUCTS = "The R2 bucket and the D1 database moved, SHA256 sums match, and the 
 
 
 def test_fire_a_bare_label_message_names_every_token() -> None:
-    got = P.bare_labels(BAD)
+    got = bare(BAD)
     assert got == ["D3", "lease 378", "Writer B", "#e23a6e81", "round a8b659c6", "G4"], got
     text = P.violation(BAD)
     assert NEEDLE in text
@@ -48,7 +55,7 @@ def test_fire_a_bare_label_message_names_every_token() -> None:
 def test_the_refusals_own_after_line_names_every_label() -> None:
     """The example rewrite gives EVERY flagged label of its line a placeholder name, so the after line itself passes the check (coordinator finding on the first version, which rewrote only the first label)."""
     after = P.rewrite_line(BAD.strip())
-    assert P.bare_labels(after) == [], after
+    assert bare(after) == [], after
     for name in (
         "<what it does> (D3)",
         "<what it does> (lease 378)",
@@ -62,27 +69,27 @@ def test_the_refusals_own_after_line_names_every_label() -> None:
     shown = text.split("after:", 1)[1].strip()
     assert shown == after, text
     # CONTROL: the before line, unchanged, still fires on every label.
-    assert len(P.bare_labels(text.split("before:", 1)[1].split("after:", 1)[0])) == 6
+    assert len(bare(text.split("before:", 1)[1].split("after:", 1)[0])) == 6
 
 
 def test_silent_parenthesized_labels_after_words() -> None:
-    assert P.bare_labels(GOOD) == []
+    assert bare(GOOD) == []
     assert P.violation(GOOD) == ""
 
 
 def test_silent_commands_in_backticks_and_code_blocks() -> None:
-    assert P.bare_labels(COMMANDS) == []
+    assert bare(COMMANDS) == []
 
 
 def test_silent_quoted_tool_output_and_product_names() -> None:
-    assert P.bare_labels(QUOTED) == []
-    assert P.bare_labels(PRODUCTS) == []
+    assert bare(QUOTED) == []
+    assert bare(PRODUCTS) == []
 
 
 def test_fire_a_parenthesis_that_follows_no_words() -> None:
     """CONTROL for the parenthesis rule: a code in parentheses opening a line still has no plain-words name before it."""
-    assert P.bare_labels("(D3) landed.\n") == ["D3"]
-    assert P.bare_labels("Landed: (D3).\n") == ["D3"]
+    assert bare("(D3) landed.\n") == ["D3"]
+    assert bare("Landed: (D3).\n") == ["D3"]
 
 
 def test_registration_effort_ladder_and_standdown() -> None:
@@ -119,5 +126,53 @@ def test_hook_mutant_without_the_call_goes_silent(wl) -> None:
 
 def test_fire_a_label_after_a_bare_angle_bracket() -> None:
     """Only a whole `<name>` placeholder ends a word; `x>(D3)` still names a bare label (review 4d280f24.1)."""
-    assert "D3" in P.bare_labels("The step x>(D3) shipped.")
-    assert not P.bare_labels("The step <what it does> (D3) shipped.")
+    assert "D3" in bare("The step x>(D3) shipped.")
+    assert not bare("The step <what it does> (D3) shipped.")
+
+
+def test_refusal_quotes_the_operators_own_line_not_the_masked_one() -> None:
+    """The before line keeps the backticks and quotes of the message, and the after line rewrites that same line (review 45cee034.1)."""
+    msg = 'D3 landed via `npm run x` and "quoted A1".\n'
+    text = P.violation(msg)
+    assert 'before: D3 landed via `npm run x` and "quoted A1".' in text, text
+    assert 'after:  <what it does> (D3) landed via `npm run x` and "quoted A1".' in text, text
+    assert "CODE" not in text, text
+    assert "QUOTE" not in text, text
+
+
+def test_rewrite_line_masks_code_spans_itself() -> None:
+    """A direct caller passing raw text gets the labels inside backticks left alone (review 4d280f24.4)."""
+    assert P.rewrite_line("D3 ran `A1 x`") == "<what it does> (D3) ran `A1 x`"
+
+
+def test_quarters_with_a_year_and_rfc_numbers_are_not_labels() -> None:
+    """Ordinary prose such as a quarter with its year or an RFC number is no label (review 45cee034.2); a bare quarter-shaped code alone still is."""
+    assert bare("The Q3 2026 plan follows RFC822 headers.\n") == []
+    assert bare("Q3 landed.\n") == ["Q3"]
+
+
+def test_slash_joined_labels_are_not_a_path() -> None:
+    """`D3/D4` is two bare labels, not a path (review 45cee034.3); a real path or URL still hides its segments."""
+    assert bare("D3/D4 landed.\n") == ["D3", "D4"]
+    assert bare("Read agent/plans/A1.md and https://example.com/D3 first.\n") == []
+
+
+def test_an_unclosed_fence_does_not_hide_the_rest() -> None:
+    """Only a closed fence is a code block (review 45cee034.4)."""
+    assert bare("Output:\n```\nA1 ok\nD3 landed.\n") == ["A1", "D3"]
+    assert bare("```\nA1 ok\n```\nDone.\n") == []
+
+
+def test_writer_letters_in_lowercase_fire_but_pronoun_and_article_do_not() -> None:
+    """A lowercase writer letter is still a label (review 45cee034.5); the pronoun I and the article a after writer are prose (operator ruling 2026-12-04)."""
+    assert bare("writer b reported.\n") == ["writer b"]
+    assert bare("Every writer I started reported, and the writer a brief went to is done.\n") == []
+    assert bare("Writer B reported.\n") == ["Writer B"]
+
+
+def test_only_a_placeholder_name_of_the_rewrite_ends_a_word() -> None:
+    """An arbitrary angle-bracketed span before a parenthesis is no plain-words name (review bf5adf84.1, .2)."""
+    assert bare("The step <x>(D3) shipped.\n") == ["D3"]
+    assert bare("The step a <b c>(D4) shipped.\n") == ["D4"]
+    for name in set(P.PLACEHOLDERS.values()):
+        assert bare("The step %s (D3) shipped.\n" % name) == [], name
