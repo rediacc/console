@@ -4709,15 +4709,17 @@ def test_gc_removes_a_hold_file_whose_lease_and_item_are_gone(gc_repo):
     assert "ghost" in done.stdout, done.stdout
 
 
-def test_supersedes_trailer_with_a_path_like_id_writes_no_hold(unlanded_tree):
-    """A `Supersedes-Lease:` value that is not a lease id writes no hold file (review e65f3e2f.1)."""
-    rc, lines = release(
-        unlanded_tree, landed=[("redo", ["fix\n\nSupersedes-Lease: ../../escape\n"])]
-    )
+@pytest.mark.parametrize(
+    "value", ["../../escape", "parked/../../escape", "parked/../parked", "parked/x"]
+)
+def test_supersedes_trailer_with_a_path_like_id_writes_no_hold(unlanded_tree, value):
+    """A `Supersedes-Lease:` value that is not a lease id writes no hold file, a value that opens with a real lease id included (reviews e65f3e2f.1, 22225406.2, 22225406.3)."""
+    before = sorted(unlanded_tree.root.rglob("*.hold"))
+    rc, lines = release(unlanded_tree, landed=[("redo", ["fix\n\nSupersedes-Lease: %s\n" % value])])
     assert rc == 1, lines
-    assert any("not a lease id" in ln for ln in lines), lines
-    assert not (unlanded_tree.root / ".git" / "escape.hold").exists()
-    assert not list((unlanded_tree.root / ".git").rglob("*escape*.hold"))
+    assert any("not a lease id" in ln and value in ln for ln in lines), lines
+    assert sorted(unlanded_tree.root.rglob("*.hold")) == before
+    assert not list(unlanded_tree.root.parent.rglob("*escape*.hold"))
 
 
 @pytest.mark.parametrize("bad", ["../x", "a/b", ".hidden", ""])

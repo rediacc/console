@@ -3511,7 +3511,7 @@ def _needs_decision(root, clauses, holds, removed, ledger, session):
 
 
 def release_holds(root, me, emit, *, landed=(), now=None):
-    """The rail 5 step of the land tail, under the land lock. `landed` is `[(lease id, [messages])]`: a `Supersedes-Lease: <id>` trailer puts <id> in the `never` state, superseded by that lease. Then each held hold is judged: a target that can no longer land turns it `needs-decision` (printed, kept); every clause holding, or 24 h since it was placed with no `operator` clause, releases it (`hold released: <id> (<why>)`), and the lease joins the next batch. Returns 1 when the worklist or a record cannot be read, else 0."""
+    """The rail 5 step of the land tail, under the land lock. `landed` is `[(lease id, [messages])]`: a `Supersedes-Lease: <id>` trailer puts <id> in the `never` state, superseded by that lease. Then each held hold is judged: a target that can no longer land turns it `needs-decision` (printed, kept); every clause holding, or 24 h since it was placed with no `operator` clause, releases it (`hold released: <id> (<why>)`), and the lease joins the next batch. Returns 1 when a `Supersedes-Lease:` value is not a lease id (no hold is written for it), or when the worklist or a record cannot be read, else 0."""
     root = pathlib.Path(root)
     now = now or datetime.datetime.now(datetime.UTC)
     watch = _hook_module("wl_worktrees")
