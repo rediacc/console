@@ -1,7 +1,7 @@
 ---
 description: Plain-language status for the operator coming back after a while. Says what shipped (grouped by product feature, from git log on the branch and its submodules), what is waiting and why (finished but not landed, held live runs), what needs the operator's decision (open `[?]` items with their DEFAULT) and what runs right now, on one screen. Reads only; changes nothing. Free text after the command is a time window (`since 14:00`, `last 6 hours`) or a topic filter.
 argument-hint: "[window or topic: 'since yesterday', 'last 6 hours', 'backup'; omit for since the last /brief]"
-allowed-tools: Bash(git log:*), Bash(git branch:*), Bash(git -C private/*:*), Bash(git ls-files:*), Bash(python3 .claude/hooks/stop/worklist.py --list --open:*), Bash(python3 .claude/hooks/stop/worklist.py --status:*), Bash(.claude/hooks/stop/worklist.py --list --open:*), Bash(.claude/hooks/stop/worklist.py --status:*), Bash(./run.sh worktree leases), Bash(./run.sh worktree landing --status), Bash(date:*), Bash(head:*), Bash(grep:*), Bash(ls:*)
+allowed-tools: Bash(git log --since:*), Bash(git branch --show-current), Bash(git ls-files:*), Bash(python3 .claude/hooks/stop/worklist.py --list --open:*), Bash(python3 .claude/hooks/stop/worklist.py --status:*), Bash(./run.sh worktree leases), Bash(./run.sh worktree landing --status), Bash(date -u:*), Bash(head:*), Bash(grep:*), Bash(ls:*)
 ---
 
 ## Facts, gathered (read-only)
@@ -10,7 +10,7 @@ allowed-tools: Bash(git log:*), Bash(git branch:*), Bash(git -C private/*:*), Ba
 - Branch (this tree): !`git branch --show-current`
 - Branch (landing tree): !`./run.sh worktree landing --status`
 - Last 24 hours of commits on this branch: !`git log --since='24 hours ago' --no-merges --format='%h %cI %s' 2>&1 | head -60`
-- Submodule commits, same window: !`for d in private/*/; do [ -e "$d/.git" ] && git -C "$d" log --since='24 hours ago' --no-merges --format="$d %h %s" 2>/dev/null | head -10; done`
+- Submodule commits, same window: !`git log --since='24 hours ago' --no-merges --format='%h %s' -- private/ 2>&1 | head -20`
 - Open worklist items (`[?]` = waiting on the operator, `[>]` = running, `[ ]` = open): !`python3 .claude/hooks/stop/worklist.py --list --open 2>&1 | head -60`
 - Status table: !`python3 .claude/hooks/stop/worklist.py --status 2>&1 | head -40`
 - Leases (finished-but-not-landed work and why it is held): !`./run.sh worktree leases 2>&1 | head -30`
