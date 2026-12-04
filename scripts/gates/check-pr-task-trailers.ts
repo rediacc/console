@@ -477,7 +477,6 @@ const selftestBody = (): number => {
     let defaultBufferFails = false;
     try {
       execFileSync('git', ['log', `${big.base}..${big.tip}`, '--format=%H%x1f%B%x1e'], {
-        maxBuffer: 1 << 28,
         encoding: 'utf8',
         cwd: big.dir,
       });
@@ -593,7 +592,6 @@ const selftestBody = (): number => {
     const graftedMerge = g('commit-tree', empty, '-m', `Merge ${b} into ${a}`);
     const listed = (tip: string): string =>
       execFileSync('git', ['log', tip, '--no-merges', '--format=%s'], {
-        maxBuffer: 1 << 28,
         cwd: scratch,
         encoding: 'utf8',
       });

@@ -201,7 +201,6 @@ export function runSelftest(
 /** The tracked pins selftests, from git. */
 export function pinsSelftests(root: string = REPO_ROOT): string[] {
   const out = spawnSync('git', ['-C', root, 'ls-files', '--', PINS_SELFTEST_PATHSPEC], {
-    maxBuffer: 1 << 28,
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
   });

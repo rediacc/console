@@ -643,7 +643,6 @@ function expandGitlinks(named: readonly string[], warn: (text: string) => void):
     out.add(`${entry}/**`);
     try {
       const inner = execFileSync('git', ['-C', entry, 'diff', '--name-only', 'HEAD'], {
-        maxBuffer: 1 << 28,
         cwd: REPO_ROOT,
         encoding: 'utf-8',
         maxBuffer: 256 * 1024 * 1024,
@@ -701,7 +700,6 @@ function changedFiles(): ChangeSet {
       stdio: ['ignore', 'pipe', 'pipe'],
     }).trim();
     const named = execFileSync('git', ['diff', '--name-only', mergeBase], {
-      maxBuffer: 1 << 28,
       cwd: REPO_ROOT,
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
