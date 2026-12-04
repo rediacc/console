@@ -302,6 +302,11 @@ function* stringsOf(node: unknown, where: string): Generator<{ where: string; te
   }
 }
 
+/** The digit runs of a cell, space-joined, so a range keeps its two ends apart. */
+function digitGroups(cell: string): string {
+  return (cell.match(/\d+/g) ?? []).join(' ');
+}
+
 /**
  * Every locale's technicalSummary.values must agree with PLAN_LIMITS. The prose around the
  * digits is translated and not parseable, but the digits are not: strip everything but them
@@ -334,11 +339,12 @@ function checkLocales(src: Sources): Findings {
             `contradicts PLAN_LIMITS.${code}.maxRepoLicenseIssuancesPerMonth = ${PLAN_LIMITS[code].maxRepoLicenseIssuancesPerMonth}`
         );
       }
-      const licDigits = String(entry.floatingLicenses ?? '').replace(/\D/g, '');
+      // Digit groups, not the digits run together: "1 bis 5" is [1, 5], and a bare "15" must not match it.
+      const licDigits = digitGroups(String(entry.floatingLicenses ?? ''));
       if (
         licDigits !== '' &&
         code !== 'ENTERPRISE' &&
-        licDigits !== licenceCell(code).replace(/\D/g, '')
+        licDigits !== digitGroups(licenceCell(code))
       ) {
         note(
           planId,
@@ -490,8 +496,9 @@ function distinctivePlanLimitNumbers(): Set<number> {
 }
 
 /**
- * A locale docs page names a plan limit only through a {{limit:<PLAN>.<field>}} placeholder (D1), so a translation never
- * carries a digit that can drift. Code, links, comments, the generated region and the placeholders are not prose.
+ * A locale docs page names a plan limit only through a {{limit:<PLAN>.<field>}} placeholder (D1), so a translation carries
+ * no plan-limit number that can drift. Only numbers of 20 or more are judged: a small digit such as 1 or 5 is
+ * ordinary prose and cannot be told from a limit. Code, links, comments, the generated region and the placeholders are not prose.
  */
 function checkLocaleDocDigits(src: Sources): Findings {
   const out: Findings = [];
@@ -611,6 +618,14 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     rule: 'locale technicalSummary',
     plant: (s) => {
       pricingCopy(s.locales['de.json']).technicalSummary.values.community.jobsPerMonth = '1.234';
+    },
+  },
+  {
+    rule: 'locale floating-licence range',
+    plant: (s) => {
+      // "1 bis 5" collapses to the digit string "15" when only digits are kept.
+      pricingCopy(s.locales['de.json']).technicalSummary.values.professional.floatingLicenses =
+        '15';
     },
   },
   {
