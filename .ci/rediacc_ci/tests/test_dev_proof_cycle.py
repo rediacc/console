@@ -26,6 +26,9 @@ PROXY_BOX = proof_cycle.LiveBox(
 HOST_BOX = proof_cycle.LiveBox(
     PLAN_B, "bbbb0001", "hostinger", "renet-live", "eu-remote", "renet-hash"
 )
+WWW_BOX = proof_cycle.LiveBox(PLAN_A, "aaaa0003", "bench", "www-smoke", None, "unrecorded")
+RENET = frozenset({"renet"})
+LADDER_WHY = "no-receipt: no vm:check receipt exists for tree cccccccccccc"
 
 
 def git(cwd, *args):
@@ -55,10 +58,14 @@ def repo(tmp_path):
 class Fake:
     """Faked runners: every call is logged in `calls`, in order, and `ledger` is the main checkout's ledger."""
 
-    def __init__(self, tree, *, boxes=(), rcs=None, stale=0):
+    def __init__(self, tree, *, boxes=(), rcs=None, stale=0, phases=None, admits=None, why=None):
         self.tree = tree
         self.boxes = list(boxes)
         self.rcs = rcs or {}
+        # `phases`: the VM phases a box's ladder charges, by signature. `admits`: the ladder's answers in call order (the last one repeats; none means every call admits). `why`: a red box's refusal line, by signature.
+        self.phases = phases or {}
+        self.admits = list(admits or [])
+        self.why = why or {}
         self.calls = []
         self.ledger = [
             {
@@ -101,6 +108,20 @@ class Fake:
         self.log("deploy", kind)
         return self.rcs.get(kind, 0)
 
+    def seat(self, _tree, sha):
+        self.log("seat", sha)
+        return self.rcs.get("seat", 0)
+
+    def box_phases(self, _tree, box):
+        return self.phases.get(box.sig, frozenset())
+
+    def admit(self, _tree, _main, phases):
+        self.log("admit", tuple(sorted(phases)))
+        ok = True
+        if self.admits:
+            ok = self.admits.pop(0) if len(self.admits) > 1 else self.admits[0]
+        return ok, "ok" if ok else LADDER_WHY
+
     def record(self, _tree, _main, box, _me):
         self.log("record", box.target, box.sig)
         rc = self.rcs.get(box.sig, 0)
@@ -115,6 +136,8 @@ class Fake:
         with self.lock:
             if rc == 0:
                 self.ledger.append(row)
+        if box.sig in self.why:
+            return rc, self.why[box.sig]
         return rc
 
     def runners(self):
@@ -126,6 +149,9 @@ class Fake:
             vm=self.vm,
             deploy=self.deploy,
             record=self.record,
+            seat=self.seat,
+            phases=self.box_phases,
+            admit=self.admit,
             rows=lambda _m: list(self.ledger),
             snapshot=lambda _t: {"sha": SHA, "behind": 0},
         )
@@ -161,6 +187,7 @@ def test_one_step_line_per_step_in_order(repo, fake):
     assert rc == 0
     assert steps(out) == [
         ["freeze", "rc=0"],
+        ["preflight", "rc=0"],
         ["vm", "rc=0"],
         ["bench", "rc=0"],
         ["live:bench", "rc=0"],
@@ -193,17 +220,22 @@ def test_a_red_vm_stops_the_cycle(repo, fake):
     fake.rcs["vm"] = 1
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out) == [["freeze", "rc=0"], ["vm", "rc=1"]]
+    assert steps(out) == [["freeze", "rc=0"], ["preflight", "rc=0"], ["vm", "rc=1"]]
     assert "deploy" not in fake.kinds()
     assert "record" not in fake.kinds()
-    assert len(out) == 2
+    assert len(out) == 3
 
 
 def test_a_red_bench_stops_the_cycle(repo, fake):
     fake.rcs["deploy_bench"] = 1
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out) == [["freeze", "rc=0"], ["vm", "rc=0"], ["bench", "rc=1"]]
+    assert steps(out) == [
+        ["freeze", "rc=0"],
+        ["preflight", "rc=0"],
+        ["vm", "rc=0"],
+        ["bench", "rc=1"],
+    ]
     assert "record" not in fake.kinds()
     assert ("deploy", "deploy_proxy") not in fake.calls
 
@@ -266,8 +298,8 @@ def test_a_red_box_does_not_stop_its_targets_next_box(repo, fake):
     assert rc == 1
     assert ("record", "bench", "aaaa0002") in fake.calls
     line = next(line for line in out if line.startswith("step live:bench"))
-    assert "aaaa0001" in line
     assert "1 red" in line
+    assert any(line.startswith("red live:bench") and "aaaa0001" in line for line in out)
 
 
 # --------------------------------------------------------------------------- the printed tick lines
@@ -327,6 +359,7 @@ def test_targets_narrow_the_live_step(repo, fake):
     assert rc == 0
     assert steps(out) == [
         ["freeze", "rc=0"],
+        ["preflight", "rc=0"],
         ["vm", "rc=0"],
         ["bench", "rc=0"],
         ["live:hostinger", "rc=0"],
@@ -335,8 +368,8 @@ def test_targets_narrow_the_live_step(repo, fake):
     assert [c for c in fake.calls if c[0] == "record"] == [("record", "hostinger", "bbbb0001")]
     assert "vm" not in fake.kinds()
     assert "deploy" not in fake.kinds()
-    assert "skipped" in out[1]
-    assert "no bench box" in out[2]
+    assert "skipped" in out[2]
+    assert "no bench box" in out[3]
 
 
 def test_an_unknown_target_refuses_before_any_step(repo, fake):
@@ -350,6 +383,7 @@ def test_the_default_targets_are_vm_and_every_live_target(repo, fake):
     assert rc == 0
     assert [s[0] for s in steps(out)] == [
         "freeze",
+        "preflight",
         "vm",
         "bench",
         *("live:%s" % t for t in proof_cycle.live_targets()),
@@ -397,6 +431,259 @@ def test_cmd_cycle_refuses_in_a_lease_with_rc_1(repo, fake, monkeypatch, capsys)
     assert capsys.readouterr().out == ""
 
 
+# --------------------------------------------------------------------------- the kept clone is seated by the cycle
+
+
+def test_the_vm_step_seats_the_kept_clone_first(repo, fake):
+    rc, _out = cycle(repo, fake)
+    assert rc == 0
+    assert ("seat", SHA) in fake.calls
+    assert fake.kinds().index("seat") < fake.kinds().index("vm")
+
+
+def test_a_red_seat_reds_the_vm_step_and_starts_no_vm_check(repo, fake):
+    fake.rcs["seat"] = 1
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    assert steps(out)[-1] == ["vm", "rc=1"]
+    assert "could not be seated at %s" % SHA[:12] in out[-1]
+    assert "vm" not in fake.kinds()
+    assert "deploy" not in fake.kinds()
+
+
+def test_a_cycle_without_vm_seats_nothing(repo, fake):
+    cycle(repo, fake, targets=["bench", "hostinger"])
+    assert "seat" not in fake.kinds()
+    assert "vm" not in fake.kinds()
+
+
+class FakeRun:
+    """The subprocess layer: every `subprocess.run` of the module is logged, writes `text` to the sink it was handed and answers `rc`."""
+
+    def __init__(self, rc=0, text=""):
+        self.rc = rc
+        self.text = text
+        self.calls = []
+
+    def __call__(self, argv, **kw):
+        self.calls.append((list(argv), kw))
+        sink = kw.get("stdout")
+        if self.text and hasattr(sink, "write"):
+            sink.write(self.text)
+
+        class Done:
+            returncode = self.rc
+            stdout = self.text
+
+        return Done()
+
+
+def test_the_seat_prepares_the_proof_trees_own_clone_and_runs_no_lane(tmp_path, monkeypatch):
+    run = FakeRun()
+    monkeypatch.setattr(proof_cycle.subprocess, "run", run)
+    tree = tmp_path / "console-proof"
+    assert proof_cycle.run_seat(tree, SHA) == 0
+    ((argv, kw),) = run.calls
+    # The clone is keyed on the tree the command runs from (quick-clone.ts cloneDirFor), so the seat runs from the proof tree with that tree's own tsx and quick-clone module.
+    assert kw["cwd"] == tree
+    assert argv[0] == str(tree / "node_modules" / ".bin" / "tsx")
+    assert kw["env"][proof_cycle.SEAT_SHA_ENV] == SHA
+    assert kw["env"][proof_cycle.SEAT_MODULE_ENV] == str(
+        tree / "scripts" / "ci-runner" / "quick-clone.ts"
+    )
+    script = argv[-1]
+    assert "prepareClone" in script
+    assert "acquireLock" in script
+    # No gate lane: a red ci:quick base cannot hold the seat (vm_check.resolve_pin asks only where the clone sits).
+    assert "quickMain" not in script
+    assert not any("ci:quick" in a or "runner" in a for a in argv[:-1])
+    run.rc = 1
+    assert proof_cycle.run_seat(tree, SHA) == 1
+
+
+# --------------------------------------------------------------------------- the ladder preflight
+
+
+def test_the_preflight_adds_vm_when_a_requested_box_needs_its_receipt(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=ALL,
+        phases={"bbbb0001": RENET},
+        admits=[False, True],
+    )
+    rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
+    assert rc == 0, out
+    assert [s[0] for s in steps(out)] == [
+        "freeze",
+        "preflight",
+        "vm",
+        "bench",
+        "live:bench",
+        "live:hostinger",
+    ]
+    kinds = fake.kinds()
+    assert kinds.index("admit") < kinds.index("seat") < kinds.index("vm") < kinds.index("deploy")
+    preflight = next(line for line in out if line.startswith("step preflight"))
+    assert "renet" in preflight
+    assert LADDER_WHY in preflight
+    assert "vm added" in preflight
+    assert "added" in next(line for line in out if line.startswith("step vm"))
+
+
+def test_an_unadmitted_ladder_stops_before_any_deploy_with_one_line(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=ALL,
+        phases={"bbbb0001": RENET, "aaaa0001": RENET},
+        admits=[False],
+    )
+    rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
+    assert rc == 1
+    assert steps(out)[-1] == ["ladder", "rc=1"]
+    assert len([line for line in out if line.startswith("step ladder")]) == 1
+    line = out[-1]
+    assert "renet" in line
+    assert LADDER_WHY in line
+    assert "2 box(es)" in line
+    assert "vm_check --commit %s" % SHA in line
+    assert "deploy" not in fake.kinds()
+    assert "record" not in fake.kinds()
+
+
+def test_an_admitted_ladder_runs_no_vm_for_live_targets(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=ALL, phases={"bbbb0001": RENET}, admits=[True])
+    rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
+    assert rc == 0
+    assert "vm" not in fake.kinds()
+    assert "seat" not in fake.kinds()
+    assert fake.kinds().count("admit") == 1
+    assert "skipped" in next(line for line in out if line.startswith("step vm"))
+
+
+def test_each_distinct_phase_set_is_judged_once(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=ALL,
+        phases={"bbbb0001": RENET, "aaaa0001": RENET, "aaaa0002": frozenset({"account"})},
+    )
+    cycle(repo, fake, targets=["bench", "hostinger"])
+    assert sorted(c for c in fake.calls if c[0] == "admit") == [
+        ("admit", ("account",)),
+        ("admit", ("renet",)),
+    ]
+
+
+class Verdict:
+    def __init__(self, ok, code, message, receipt=None):
+        self.ok, self.code, self.message, self.receipt = ok, code, message, receipt
+
+
+def test_the_ladder_reads_the_main_checkouts_receipt_into_the_proof_tree(tmp_path, monkeypatch):
+    tree, main = tmp_path / "console-proof", tmp_path / "console"
+    receipt = {"tree": "d" * 40, "runId": "vm-1", "status": "VERIFIED"}
+    seen = []
+
+    def admit(root, head_tree, digest, phases, *, inputs_by=None):
+        seen.append((root, head_tree, digest, frozenset(phases), inputs_by))
+        if root == main:
+            return Verdict(True, "ok", "VERIFIED receipt vm-1 covers the renet phase", receipt)
+        if (proof_cycle.vm_tier.receipt_dir(root) / ("%s.json" % ("d" * 40))).is_file():
+            return Verdict(True, "ok", "VERIFIED receipt vm-1 covers the renet phase", receipt)
+        return Verdict(False, "no-receipt", "no vm:check receipt exists for tree eeeeeeeeeeee")
+
+    monkeypatch.setattr(proof_cycle.vm_tier, "admit", admit)
+    monkeypatch.setattr(proof_cycle, "head_tree_of", lambda _t: "e" * 40)
+    monkeypatch.setattr(proof_cycle.S, "inputs", lambda _r, _t: "digest")
+    monkeypatch.setattr(proof_cycle.S, "inputs_by", lambda _r, _t: {"renet": "r"})
+    ok, why = proof_cycle.ladder_admit(tree, main, RENET)
+    assert ok, why
+    assert "vm-1" in why
+    assert str(main) in why
+    assert [s[0] for s in seen] == [tree, main, tree]
+    assert all(s[1:] == ("e" * 40, "digest", RENET, {"renet": "r"}) for s in seen)
+    # CONTROL: with no admitting receipt in the main checkout either, the refusal is the proof tree's own and nothing is copied.
+    monkeypatch.setattr(
+        proof_cycle.vm_tier,
+        "admit",
+        lambda *_a, **_k: Verdict(False, "no-receipt", "no vm:check receipt exists"),
+    )
+    other = tmp_path / "other-proof"
+    ok, why = proof_cycle.ladder_admit(other, main, RENET)
+    assert not ok
+    assert why == "no-receipt: no vm:check receipt exists"
+    assert not proof_cycle.vm_tier.receipt_dir(other).exists()
+
+
+def test_a_box_whose_check_records_no_deploy_is_held_not_run(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(*ALL, WWW_BOX))
+    rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
+    assert rc == 0, out
+    assert ("record", "bench", "aaaa0003") not in fake.calls
+    preflight = next(line for line in out if line.startswith("step preflight"))
+    assert "1 held" in preflight
+    assert "www-smoke" in preflight
+    assert "unrecorded" in preflight
+    assert "2 box(es)" in next(line for line in out if line.startswith("step live:bench"))
+
+
+# --------------------------------------------------------------------------- the red reasons
+
+
+LADDER_LINE = "NOT_VERIFIED ladder: no VM receipt admits the head tree (%s)" % LADDER_WHY
+
+
+def test_each_red_box_reason_is_printed_and_identical_reasons_collapse(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=ALL,
+        rcs={"aaaa0001": 1, "aaaa0002": 1, "bbbb0001": 1},
+        why={
+            "aaaa0001": LADDER_LINE,
+            "aaaa0002": LADDER_LINE,
+            "bbbb0001": "FAILED check-failed: step status exited 1",
+        },
+    )
+    rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
+    assert rc == 1
+    red = [line for line in out if line.startswith("red ")]
+    assert red == [
+        "red live:bench 2 box(es): %s [aaaa0001 aaaa0002]" % LADDER_LINE,
+        "red live:hostinger 1 box(es): FAILED check-failed: step status exited 1 [bbbb0001]",
+    ]
+    assert (
+        out.index(red[0]) == out.index(next(o for o in out if o.startswith("step live:bench"))) + 1
+    )
+
+
+def test_a_red_box_without_a_reason_still_gets_a_line(repo, fake):
+    fake.rcs["aaaa0001"] = 3
+    _rc, out = cycle(repo, fake)
+    assert "red live:bench 1 box(es): rc=3, no refusal line in its log [aaaa0001]" in out
+
+
+def test_the_recorder_log_yields_the_first_refusal_line(tmp_path, monkeypatch):
+    text = (
+        "\u2717 %s; nothing written; log .ci/cache/live-proof/lp-df18a1b11133.log\n" % LADDER_LINE
+        + "\u2717 a later line\n"
+    )
+    run = FakeRun(rc=1, text=text)
+    monkeypatch.setattr(proof_cycle.subprocess, "run", run)
+    main = tmp_path / "console"
+    rc, why = proof_cycle.run_record(tmp_path / "console-proof", main, BENCH_BOX, ME)
+    assert (rc, why) == (1, LADDER_LINE)
+    logs = list((main / ".ci" / "cache" / "proof-cycle").glob("*-bench-aaaa0001.log"))
+    assert len(logs) == 1
+    run.rc, run.text = 0, "\u2713 VERIFIED\n"
+    assert proof_cycle.run_record(tmp_path / "console-proof", main, BENCH_BOX, ME) == (0, "")
+
+
+def test_first_refusal_falls_back_to_the_last_output_line():
+    assert proof_cycle.first_refusal("$ python3 -m x\nTraceback\nValueError: boom\n") == (
+        "ValueError: boom"
+    )
+    assert proof_cycle.first_refusal("$ python3 -m x\n") == ""
+
+
 # --------------------------------------------------------------------------- the bound before the live step
 
 
@@ -404,7 +691,14 @@ def test_a_stale_unconsumed_snapshot_is_re_synced_before_the_live_step(repo, fak
     fake.stale = 1
     rc, out = cycle(repo, fake, targets=["hostinger"])
     assert rc == 0
-    assert [s[0] for s in steps(out)] == ["freeze", "vm", "bench", "resync", "live:hostinger"]
+    assert [s[0] for s in steps(out)] == [
+        "freeze",
+        "preflight",
+        "vm",
+        "bench",
+        "resync",
+        "live:hostinger",
+    ]
     assert len([c for c in fake.calls if c[0] == "freeze"]) == 2
 
 
