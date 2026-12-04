@@ -79,7 +79,16 @@ def cmd_commit(args):
         try:
             done = _git(cwd, *step)
         except subprocess.TimeoutExpired:
-            log.error("refused: git %s timed out after %ss" % (step[0], spike.GIT_TIMEOUT))
+            log.error(
+                "refused: git %s timed out after %ss%s"
+                % (
+                    step[0],
+                    spike.GIT_TIMEOUT,
+                    "; it may already have written the commit, so read `git log` before committing again"
+                    if step[0] == "commit"
+                    else "",
+                )
+            )
             return 1
         if done.returncode != 0:
             log.error(

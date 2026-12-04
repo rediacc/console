@@ -156,4 +156,31 @@ def test_commit_step_that_times_out_is_a_refusal_not_a_traceback(
     (tree / "f.txt").write_text("x", encoding="utf-8")
     code = wc.cmd_commit(["--msg", message(tmp_path, "feat: x\n"), "--", "f.txt"])
     assert code == 1
-    assert "timed out" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "timed out" in err
+    # The add timed out first here, so no commit can exist yet and no warning is owed.
+    assert "may already have written" not in err
+
+
+def test_commit_timeout_after_the_add_warns_the_commit_may_exist(
+    leased, tmp_path, monkeypatch, capsys
+):
+    """The commit step is killed after git may have written the commit: a retry could make a second one, so the message says to read the log first."""
+    _repo, tree = leased
+    monkeypatch.chdir(tree)
+    seen = []
+
+    def run(argv, **_kwargs):
+        seen.append(argv[1])
+        if argv[1] == "commit":
+            raise subprocess.TimeoutExpired(cmd="git", timeout=1)
+        return subprocess.CompletedProcess(argv, 0, "", "")
+
+    monkeypatch.setattr(
+        wc.spike, "load_commit_policy", lambda: types.SimpleNamespace(lease_root=lambda _cwd: True)
+    )
+    monkeypatch.setattr(wc.subprocess, "run", run)
+    code = wc.cmd_commit(["--msg", message(tmp_path, "feat: x\n"), "--", "f.txt"])
+    assert code == 1
+    assert seen[:2] == ["add", "commit"]
+    assert "may already have written" in capsys.readouterr().err
