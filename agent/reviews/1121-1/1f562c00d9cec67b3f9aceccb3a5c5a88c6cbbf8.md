@@ -22,13 +22,13 @@ Body-Sig: 3e0e937ecf8bbef8
 Anchor: in-diff
 Claim: When the base gitlink is absent from the submodule checkout, the retry `git log tip` (no `^old`) walks the submodule's whole history, so a trailer committed before the base is charged to an in-range console commit and reads as landed in base..HEAD.
 Class: other
-Resolution: open
+Resolution: fixed 0bb87368360756ba9cf8b2e26a2f00d9dd660e1d | d778be9d 2026-12-04T08:08:33Z
 
 ### 1f562c00.2 [medium] .claude/rediacc_hooks/tests/test_wl_boxaudit.py:1038
 Anchor: in-diff
 Claim: The no-checkout case removes the submodule after its only new commit (line 1034) carries no Plan-Box trailer, so the test passes whether or not the missing checkout is skipped; it does not exercise the skip the commit message claims.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 0bb87368360756ba9cf8b2e26a2f00d9dd660e1d | d778be9d 2026-12-04T08:08:33Z
 
 ### 1f562c00.3 [low] .claude/rediacc_hooks/tests/test_wl_boxaudit.py:680
 Anchor: in-diff
