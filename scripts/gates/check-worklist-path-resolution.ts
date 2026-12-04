@@ -48,6 +48,11 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const HOOKS = path.join(ROOT, ".claude", "hooks");
+/** The second tree that resolves the worklist store: pr_freeze.py and the guards read it too. Its tests are not scanned (they build scratch roots on purpose). */
+const RHOOKS = path.join(ROOT, ".claude", "rediacc_hooks");
+/** The one admitted spelling of a __file__-derived root handed to the PR freeze (see FREEZE_ADMISSION). */
+const GITHOOKS_REL = ".claude/rediacc_hooks/git/githooks.py";
+const FREEZE_ADMISSION_FN = "pr_freeze_refusal";
 
 /** The one sanctioned argument. `project_start()` and `project_start(event)`
  *  and `project_start({...})` all qualify; anything else does not. */
@@ -62,6 +67,22 @@ interface Finding {
   line: number;
   text: string;
   why: string;
+}
+
+/** A rediacc_hooks file the gate scans: non-test Python (no `tests/` directory, no test_*.py, no conftest.py). */
+function isHookSource(base0: string, p: string): boolean {
+  const rel = path.relative(base0, p).split(path.sep);
+  const base = rel[rel.length - 1] as string;
+  return (
+    !rel.includes("tests") &&
+    !base.startsWith("test_") &&
+    base !== "conftest.py" &&
+    base.endsWith(".py")
+  );
+}
+
+function rhookSources(dir: string): string[] {
+  return pyFiles(dir).filter((p) => isHookSource(dir, p));
 }
 
 function pyFiles(dir: string): string[] {
@@ -87,8 +108,22 @@ function pyFiles(dir: string): string[] {
  * around, which is the failure mode this repo has written down.
  */
 function derivedFromFile(src: string, ident: string): boolean {
-  const esc = ident.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`\\b${esc}\\s*=[^\\n]*__file__`).test(src);
+  // Transitive: `HERE = Path(__file__)...` then `ROOT = HERE.parents[2]` makes ROOT file-derived too.
+  const derived = new Set<string>(["__file__"]);
+  const assign = /^[ \t]*([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)([^\n]*)$/gm;
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const m of src.matchAll(assign)) {
+      const name = m[1] as string;
+      if (derived.has(name)) continue;
+      const rhs = m[2] as string;
+      if ([...derived].some((d) => new RegExp(`\\b${d}\\b`).test(rhs))) {
+        derived.add(name);
+        grew = true;
+      }
+    }
+  }
+  return derived.has(ident) && ident !== "__file__";
 }
 
 function boundFromProjectStart(src: string, ident: string): boolean {
@@ -103,12 +138,45 @@ function boundFromProjectStart(src: string, ident: string): boolean {
   return assigned.test(src) || param.test(src);
 }
 
-function scan(files: string[]): Finding[] {
+/** The `def` a line sits inside (nearest preceding `def name(` at any indent); "" at module level. */
+function enclosingDef(lines: string[], idx: number): string {
+  for (let i = idx; i >= 0; i--) {
+    const m = /^\s*def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(lines[i] as string);
+    if (m) return m[1] as string;
+  }
+  return "";
+}
+
+/** `<freeze>.check(` hands a root to pr_freeze, which opens the worklist store with it. */
+const FREEZE_CHECK = /\b(?:pr_)?freeze\.check\(([^)]*)\)/;
+
+function scan(
+  files: string[],
+  relOf: (f: string) => string = (f) => path.relative(ROOT, f),
+): Finding[] {
   const out: Finding[] = [];
   for (const f of files) {
     const src = fs.readFileSync(f, "utf-8");
     const lines = src.split("\n");
     lines.forEach((line, i) => {
+      // SECOND RULE: a root derived from __file__ handed to the PR freeze. ADMITTED in exactly one place, by name: git hooks have no hook event to read project_start from, a lease commit is skipped before the call, and the hook file's own repo is the repo being committed to.
+      const fc = line.trimStart().startsWith("#") ? null : FREEZE_CHECK.exec(line);
+      if (fc) {
+        const bad = (fc[1] as string)
+          .split(",")
+          .map((a) => a.trim())
+          .find((a) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(a) && derivedFromFile(src, a));
+        const admitted =
+          relOf(f) === GITHOOKS_REL && enclosingDef(lines, i) === FREEZE_ADMISSION_FN;
+        if (bad && !admitted) {
+          out.push({
+            file: relOf(f),
+            line: i + 1,
+            text: line.trim().slice(0, 100),
+            why: `\`${bad}\` is derived from __file__ and handed to the PR freeze, which opens the worklist store with it; only ${GITHOOKS_REL} ${FREEZE_ADMISSION_FN}() is admitted (git hooks have no hook event). Take the root from project_start() instead.`,
+          });
+        }
+      }
       if (!/worklist_for\s*\(/.test(line)) return;
       if (DEFINITION.test(line)) return;
       if (line.trimStart().startsWith("#")) return; // prose about the rule
@@ -129,7 +197,7 @@ function scan(files: string[]): Finding[] {
             ? "double-resolves through project_root, which lands on the repository root and ignores CLAUDE_PROJECT_DIR"
             : "does not pass project_start(), so it does not use the shared ladder";
       out.push({
-        file: path.relative(ROOT, f),
+        file: relOf(f),
         line: i + 1,
         text: line.trim().slice(0, 100),
         why,
@@ -277,6 +345,47 @@ function selftest(): void {
     "  PASS  CONTROL: a project_start-bound root is accepted, also under str()",
   );
 
+  // PLANT 6/7 + CONTROL: the rediacc_hooks scope and the githooks admission.
+  const rh = path.join(tmp, ".claude", "rediacc_hooks");
+  fs.mkdirSync(path.join(rh, "guards"), { recursive: true });
+  fs.mkdirSync(path.join(rh, "tests"), { recursive: true });
+  fs.writeFileSync(path.join(rh, "guards", "g.py"), "x = 1\n");
+  fs.writeFileSync(path.join(rh, "pr_freeze.py"), "x = 1\n");
+  fs.writeFileSync(path.join(rh, "tests", "t.py"), "x = 1\n");
+  fs.writeFileSync(path.join(rh, "test_a.py"), "x = 1\n");
+  fs.writeFileSync(path.join(rh, "conftest.py"), "x = 1\n");
+  const picked = rhookSources(rh).map((p) => path.relative(rh, p));
+  if (picked.join(",") !== ["guards/g.py", "pr_freeze.py"].join(",")) {
+    console.error(`  FAIL  rediacc_hooks scope is wrong: ${JSON.stringify(picked)}`);
+    process.exit(1);
+  }
+  console.log("  PASS  the rediacc_hooks scope takes the non-test sources and skips tests, test_*.py and conftest.py");
+  const planted = w(
+    "planted.py",
+    "HERE = pathlib.Path(__file__).resolve()\nROOT = HERE.parents[2]\n\n\ndef g():\n    return C.worklist_for(ROOT)\n",
+  );
+  const pl = scan([planted]);
+  if (pl.length !== 1 || !pl[0]?.why.includes("__file__")) {
+    console.error(`  FAIL  a transitively __file__-derived store lookup was not caught: ${JSON.stringify(pl)}`);
+    process.exit(1);
+  }
+  console.log("  PASS  a __file__-derived store lookup (through an intermediate name) is caught");
+  const githooksShape =
+    "HERE = pathlib.Path(__file__).resolve().parent\nCONSOLE_ROOT = HERE.parents[2]\n\n\ndef pr_freeze_refusal(msg, repo, branch, paths):\n    ok, reason = freeze.check(repo, CONSOLE_ROOT, branch, msg, paths)\n    return ok\n";
+  const gh = w("githooks.py", githooksShape);
+  if (scan([gh], () => GITHOOKS_REL).length !== 0) {
+    console.error("  FAIL  CONTROL: the admitted githooks shape was reported");
+    process.exit(1);
+  }
+  console.log("  PASS  CONTROL: the githooks pr_freeze_refusal shape is admitted");
+  const copy = scan([gh], () => ".claude/rediacc_hooks/guards/other.py");
+  const copy2 = scan([w("g2.py", githooksShape.replace("pr_freeze_refusal", "other_fn"))], () => GITHOOKS_REL);
+  if (copy.length !== 1 || copy2.length !== 1 || !copy[0]?.why.includes("PR freeze")) {
+    console.error(`  FAIL  a copy of the admitted shape elsewhere was not caught: ${JSON.stringify([copy, copy2])}`);
+    process.exit(1);
+  }
+  console.log("  PASS  the same shape in another file, or another function of githooks.py, is caught");
+
   const core = `LANDING_RECORD_NAME = "${LANDING_RECORD}"\n\n\ndef project_root(start):\n    tree = checkout_root(start)\n    return landing_main(tree) or tree\n\n\ndef landing_main(tree):\n    return None\n`;
   const cli = `def _local_landing_main(tree):\n    return tree / ".git" / "${LANDING_RECORD}"\n\n\ndef _local_worklist_path(start):\n    root = _local_landing_main(start) or start\n    return root\n`;
   const ok = landingPins(core, cli);
@@ -323,7 +432,7 @@ function selftest(): void {
 function main(): void {
   if (process.argv.includes("--selftest")) {
     selftest();
-    console.log("check-worklist-path-resolution: selftest ok (10 controls)");
+    console.log("check-worklist-path-resolution: selftest ok (14 controls)");
     return;
   }
   if (!fs.existsSync(HOOKS)) {
@@ -332,7 +441,16 @@ function main(): void {
     );
     process.exit(1);
   }
-  const files = pyFiles(HOOKS);
+  if (!fs.existsSync(RHOOKS)) {
+    console.error(`✗ ${path.relative(ROOT, RHOOKS)} does not exist, so this gate checked NOTHING there`);
+    process.exit(1);
+  }
+  const rfiles = rhookSources(RHOOKS);
+  if (rfiles.length === 0) {
+    console.error("✗ no non-test python files under .claude/rediacc_hooks; refusing a verdict");
+    process.exit(1);
+  }
+  const files = [...pyFiles(HOOKS), ...rfiles];
   if (files.length === 0) {
     console.error("✗ no python files under .claude/hooks; refusing a verdict");
     process.exit(1);
