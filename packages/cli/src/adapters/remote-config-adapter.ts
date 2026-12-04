@@ -688,7 +688,12 @@ export class RemoteConfigAdapter {
     try {
       return await this.http.fetch<T>(lease, path, options);
     } catch (error) {
-      if (error instanceof RemoteConfigMovedError && error.repointed) await this.repoint(error);
+      if (error instanceof RemoteConfigMovedError && error.repointed) {
+        // A pointer that could not be written (write failure, no remote) is not reported as
+        // re-pointed, and a write error never replaces the moved error.
+        const applied = await this.repoint(error).catch(() => false);
+        if (!applied) throw new RemoteConfigMovedError(error.moved, false, this.configName);
+      }
       throw error;
     }
   }
@@ -698,13 +703,15 @@ export class RemoteConfigAdapter {
    * called for a device that holds a slot in that store: a pointer is never re-pointed to a store
    * the device cannot open.
    */
-  private async repoint(moved: RemoteConfigMovedError): Promise<void> {
+  private async repoint(moved: RemoteConfigMovedError): Promise<boolean> {
     const { storeId, teamId } = moved.moved;
     const { configFileStorage } = await import('./config-file-storage.js');
-    await configFileStorage.update(this.configName, (config) =>
-      config.remote
-        ? { ...config, remote: { ...config.remote, storeId, teamId: teamId ?? undefined } }
-        : config
-    );
+    let applied = false;
+    await configFileStorage.update(this.configName, (config) => {
+      if (!config.remote) return config;
+      applied = true;
+      return { ...config, remote: { ...config.remote, storeId, teamId: teamId ?? undefined } };
+    });
+    return applied;
   }
 }

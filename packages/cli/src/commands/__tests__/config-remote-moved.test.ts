@@ -70,7 +70,7 @@ function tokenStorage() {
   };
 }
 
-function moved(slot: boolean) {
+function moved(slot: boolean, teamId = 'team-1') {
   return new (ConfigServerError as unknown as new (...a: unknown[]) => Error)(
     'Config moved',
     409,
@@ -79,7 +79,7 @@ function moved(slot: boolean) {
     undefined,
     undefined,
     undefined,
-    { storeId: 'team-store', configId: 'config-1', teamId: 'team-1', slot }
+    { storeId: 'team-store', configId: 'config-1', teamId, slot }
   );
 }
 
@@ -98,14 +98,17 @@ function adapter(): RemoteConfigAdapter {
 }
 
 /** The config the pointer update was applied to, as the updater returned it. */
-function updated(): RdcConfig {
+function updated(config: Partial<RdcConfig> = { remote: { ...REMOTE } } as RdcConfig): RdcConfig {
   const updater = mockUpdate.mock.calls[0][1] as (config: RdcConfig) => RdcConfig;
-  return updater({ remote: { ...REMOTE } } as unknown as RdcConfig);
+  return updater(config as RdcConfig);
 }
 
 describe('config_moved', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    mockUpdate.mockImplementation((_name: string, fn: (c: RdcConfig) => RdcConfig) =>
+      Promise.resolve(fn({ remote: { ...REMOTE } } as unknown as RdcConfig))
+    );
   });
 
   it('a device holding a slot in the new store is re-pointed to it on pull', async () => {
@@ -118,6 +121,37 @@ describe('config_moved', () => {
     expect(mockUpdate).toHaveBeenCalledTimes(1);
     expect(mockUpdate.mock.calls[0][0]).toBe('cfg');
     expect(updated().remote).toMatchObject({ storeId: 'team-store', teamId: 'team-1' });
+  });
+
+  it('the moved teamId, not the old one, is written to the pointer', async () => {
+    mockConfigServerFetch.mockRejectedValue(moved(true, 'team-2'));
+    await adapter()
+      .pull()
+      .catch(() => undefined);
+    expect(updated().remote).toMatchObject({ storeId: 'team-store', teamId: 'team-2' });
+  });
+
+  it('a failing pointer write still surfaces the moved error, as an enrol line', async () => {
+    mockConfigServerFetch.mockRejectedValue(moved(true));
+    mockUpdate.mockRejectedValue(new Error('EACCES: write failed'));
+    const error = await adapter()
+      .pull()
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(RemoteConfigMovedError);
+    expect((error as RemoteConfigMovedError).repointed).toBe(false);
+    expect((error as Error).message).toContain('rdc --config cfg vault enable');
+  });
+
+  it('a config without a remote block is not reported as re-pointed', async () => {
+    mockConfigServerFetch.mockRejectedValue(moved(true));
+    mockUpdate.mockImplementation((_name: string, fn: (c: RdcConfig) => RdcConfig) =>
+      Promise.resolve(fn({} as RdcConfig))
+    );
+    const error = await adapter()
+      .pull()
+      .catch((e: unknown) => e);
+    expect((error as RemoteConfigMovedError).repointed).toBe(false);
+    expect(updated({})).toEqual({});
   });
 
   it('a device holding no slot is not re-pointed and is told the enrol line', async () => {
