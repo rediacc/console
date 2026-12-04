@@ -77,7 +77,7 @@ uncommitted, no stash, no restore). Before touching anything, record the pre-reb
     echo "$d = $(git -C "$d" rev-parse HEAD)"; done
   ```
 
-Recorded SHAs are enough, and they are the DEFAULT here: `git reflog` keeps them reachable and nothing pollutes the branch namespace. If you want a durable ref instead, use a **tag** (`git tag prerebase-$(date +%m%d) <branch>`) or take the next free `MMDD-N`. Do **not** decorate the branch name: `0826-1-prerebase` is refused by `block-nonstandard-branch-name.sh`, because step 3
+Recorded SHAs are enough, and they are the DEFAULT here: `git reflog` keeps them reachable and nothing pollutes the branch namespace. If you want a durable ref instead, use a **tag** (`git tag prerebase-$(date +%m%d) <branch>`) or take the next free `MMDD-N`. Do **not** decorate the branch name: `0826-1-prerebase` is refused by `block_nonstandard_branch_name.py`, because step 3
 below matches a submodule branch against the console branch name EXACTLY, and a suffixed name matches nothing while looking like it belongs to the wave.
 
 These SHAs are the recovery path (`git reset --hard <sha>` by the operator, or `git reflog`). A rebase that goes wrong is recoverable ONLY while they are known.
@@ -158,7 +158,7 @@ If the base itself changed settings.local.json, the rebase does not start: git r
 
 Every conflict falls into one of two kinds and they are resolved differently.
 
-**a. Ordinary file conflicts.** Resolve normally, `git add <paths>`, `git rebase --continue`, then the release line. Keep edits surgical; `git add -A` is banned by `block-blanket-git-add.sh`.
+**a. Ordinary file conflicts.** Resolve normally, `git add <paths>`, `git rebase --continue`, then the release line. Keep edits surgical; `git add -A` is banned by `block_blanket_git_add.py`.
 
 **b. Gitlink conflicts (`UU <submodule>`).** Never `--ours`/`--theirs` (see the table above). Pick by which case the submodule is in:
 

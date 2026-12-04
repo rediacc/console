@@ -5,10 +5,10 @@ without noticing, which is exactly what happened.
 
 THE MECHANISM, since the error never points at it: bash reads a script LAZILY, by byte offset. Rewrite it mid-run and the interpreter resumes at its old offset inside the new bytes and starts parsing mid-token. It dies naming an INNOCENT line while `bash -n` on that same file stays clean. Documented at docs/agent-reference/TRAPS.md, and hit three times on 2026-08-26/27.
 
-HOOK-CHAIN SIBLINGS ARE NOT A RUNNING JOB, and excluding them is not a loophole -- it is the difference between this guard working and this guard making a whole directory uneditable. Every pre-bash guard executes on EVERY Bash call, including the one carrying your edit. So while you edit block-binary-deploy.sh, that guard is running, as a sibling in the chain evaluating that very
+HOOK-CHAIN SIBLINGS ARE NOT A RUNNING JOB, and excluding them is not a loophole -- it is the difference between this guard working and this guard making a whole directory uneditable. Every pre-bash guard executes on EVERY Bash call, including the one carrying your edit. So while you edit block_binary_deploy.py, that guard is running, as a sibling in the chain evaluating that very
 edit. This fired on exactly that on 2026-08-27, and the block is PERMANENT: there is no moment when a pre-bash guard is not running during a Bash call, so no amount of waiting clears it. It cost four blocked commands before the cause was visible, one of them the fix itself.
 
-The exclusion costs close to nothing. A chain evaluator lives for milliseconds and is re-read from scratch on the next call, so the lazy-read corruption below needs a window that does not exist here. What this guard is actually for -- a suite, a build, a background job running for minutes -- is untouched, test-hooks.sh included: that runs from the hooks ROOT, not a chain directory,
+The exclusion costs close to nothing. A chain evaluator lives for milliseconds and is re-read from scratch on the next call, so the lazy-read corruption below needs a window that does not exist here. What this guard is actually for -- a suite, a build, a background job running for minutes -- is untouched, the hook selftests included (`.claude/rediacc_hooks/tests/test_hooks_delegates.py`): that suite runs from the hooks ROOT, not a chain directory,
 so it still matches and still blocks.
 
 WRITE INTENT IS REQUIRED, not merely the filename. Every second command in this repo mentions a .sh path -- running it, grepping it, checking its processes. Blocking on the name alone would be the over-matching that gets a guard switched off, so this needs a write operator AND a live process.
@@ -176,7 +176,7 @@ clean, which is what makes the failure so expensive to chase.
 
 This is TRAPS.md, "Editing a shell script while a background job is RUNNING it".
 Hit three times on 2026-08-26/27, twice on this very file. Its Edit-tool sibling
-(block-edit-of-running-script.sh) covers the other door; this one exists because
+(block_edit_of_running_script.py) covers the other door; this one exists because
 covering only that door meant walking through this one within the hour.
 
 Pick one:

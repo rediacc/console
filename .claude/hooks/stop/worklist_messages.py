@@ -100,7 +100,7 @@ V_PENDING_ASK = (
     "but AskUserQuestion was not called since the operator last spoke, and no "
     "[?] deferral of yours appeared this turn. So this stop hands the operator "
     "a turn whose ONLY content is 'go ahead and ask' -- and the question then "
-    "still has to survive .claude/hooks/pre-ask/block-settled-questions.sh, "
+    "still has to survive .claude/rediacc_hooks/guards/block_settled_questions.py, "
     "which refuses whatever CLAUDE.md already answers. Announcing costs the "
     "round trip; it does not buy permission.\n"
     "Three exits, and you can finish any of them THIS turn:\n"
@@ -118,7 +118,7 @@ V_PENDING_ASK = (
 N_ASK_REFUSALS = (
     "ADVISORY (this stop is already allowed; nothing here blocks you).\n"
     "%d question(s) from this session were REFUSED by "
-    ".claude/hooks/pre-ask/block-settled-questions.sh, which means the operator "
+    ".claude/rediacc_hooks/guards/block_settled_questions.py, which means the operator "
     "never saw them. Every refusal is now one line -- timestamp, session, the "
     "matched question, and the two spans that matched -- in:\n"
     "    %s\n"

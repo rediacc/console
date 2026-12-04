@@ -49,7 +49,7 @@ AUTHORS_A_MESSAGE = hookio.rx(
     r"(^|[;&|(]|[{S}])git[{S}]+([^{S};|&]+[{S}]+)*(commit|tag)\b|(^|[;&|(]|[{S}])gh[{S}]+pr[{S}]+(create|edit)\b"
 )
 
-# THE SANCTIONED PR-BODY WRITE HAS NO `pr` VERB IN IT, so the gate above could not see it. block-adhoc-sanctioned.sh refuses `gh pr edit --body`/`--body-file` outright (measured 2026-08-25 on PR #574: it exits 1 on the deprecated projectCards GraphQL field with the body UNCHANGED) and redirects every caller to `gh api repos/<o>/<r>/pulls/<n> -X PATCH -F body=@<file>`, where
+# THE SANCTIONED PR-BODY WRITE HAS NO `pr` VERB IN IT, so the gate above could not see it. block_adhoc_sanctioned.py refuses `gh pr edit --body`/`--body-file` outright (measured 2026-08-25 on PR #574: it exits 1 on the deprecated projectCards GraphQL field with the body UNCHANGED) and redirects every caller to `gh api repos/<o>/<r>/pulls/<n> -X PATCH -F body=@<file>`, where
 # the only `pr` is inside the URL path. So the two spellings this guard watched for a PR description were the two nobody in this repository may use, and the one everybody does walked past.
 #
 # TWO INDEPENDENT CHECKS, NOT ONE COMBINED PATTERN, and the METHOD one is what keeps the audit shapes legal. `gh api`'s flags are order-independent -- `-X PATCH` may precede or follow the endpoint -- so a single sequential regex would have to spell every ordering. More importantly, without the method test a plain READ of a body would be gated:

@@ -4,7 +4,7 @@ WHY. The PR body's generated epic block (the pr-epics skill) groups the branch's
 `git log --grep='^PR-TASK: <id>'`. A commit with no trailer belongs to no epic,
 so the block omits it silently. The ruleset requires only `CI Complete`; the trailer is not a merge check, it is what keeps the PR's account of its own work complete.
 
-ANCHORED TO LINE START, deliberately. The sibling guard block-commit-meta.sh states the rule this follows in its own header: a guard whose only failure mode is refusing CORRECT input teaches people to reword honest messages until it
+ANCHORED TO LINE START, deliberately. The sibling guard block_commit_meta.py states the rule this follows in its own header: a guard whose only failure mode is refusing CORRECT input teaches people to reword honest messages until it
 stops complaining. A commit whose prose merely mentions PR-TASK is not tagged;
 only a real trailer line is.
 

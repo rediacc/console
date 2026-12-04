@@ -90,7 +90,7 @@ To change the narrative part of the description, keep EVERY marker in the body
 you write -- a body that already carries them all is not refused, because it
 cannot be the thing that drops them. Read the current body, change your prose,
 leave the marker sections alone, and send it with the PATCH form (`gh pr edit
---body` is refused by block-adhoc-sanctioned.sh: it exits 1 on a deprecated
+--body` is refused by block_adhoc_sanctioned.py: it exits 1 on a deprecated
 GraphQL field and leaves the body unchanged). Give the file by its LITERAL path;
 a path behind a shell variable is unreadable here and is refused, not trusted:
 
@@ -465,7 +465,7 @@ def run(ev):
     # ANCHORED AT COMMAND POSITION, not matched anywhere on the line.
     #
     # The first version grepped the raw string and blocked `echo "never use gh pr edit --body by hand"`, which is prose ABOUT the rule, not a violation of it. block-commit-meta.sh's header names that failure exactly: "a guard whose only failure mode is refusing CORRECT input teaches people to reword honest messages until it stops complaining." lib/command-scan.sh already solves
-    # this, and block-second-open-pr.sh uses the same two calls for `gh pr create`.
+    # this, and block_second_open_pr.py uses the same two calls for `gh pr create`.
     scan = shellscan._command_substitution(shellscan.scan_target(cmd))
 
     # The sanctioned tool is allowed to do exactly what it exists to do.
@@ -533,7 +533,7 @@ def run(ev):
             ev.warn_raw(REFUSE_WHOLE_BODY)
             return hookio.DENY
 
-    # ---- the SANCTIONED body write is a whole-body write too --------------- block-adhoc-sanctioned.sh refuses `gh pr edit --body` (it exits 1 on the deprecated projectCards GraphQL field with the body UNCHANGED) and prescribes
+    # ---- the SANCTIONED body write is a whole-body write too --------------- block_adhoc_sanctioned.py refuses `gh pr edit --body` (it exits 1 on the deprecated projectCards GraphQL field with the body UNCHANGED) and prescribes
     # `gh api repos/<o>/<r>/pulls/<n> -X PATCH -F body=@<file>` instead. That form
     # replaces the whole body exactly as `gh pr edit --body` does, and until 2026-09-04 it walked past this guard unread: this file's own message pointed at `gh pr edit --body-file`, the sanctioned guard refused that, and the door it pointed to instead had no marker check at all. Same rule as the edit arm: every generated marker must be visible in the body this call writes, and an
     # unreadable body is refused, because it can silently replace one that exists.
@@ -559,7 +559,7 @@ def run(ev):
         readable = not (need and not saw) and written is None
         patch_ok = readable and _has_every_marker(patch_body)
         # THE LIVE BODY IS CONSULTED ONLY FOR THIS ARM, and only once the static rule has already said no, which is what keeps the lookup off the common path and out of every case that never needed it. Two reasons it is this arm rather than both: this is the door the message above prescribes, and the `gh pr edit --body`/`--body-file` door is refused one guard earlier by
-        # block-adhoc-sanctioned.sh (ORDER 32 against this file's 36) on the deprecated projectCards field, so its copy of the over-block is unreachable.
+        # block_adhoc_sanctioned.py (ORDER 32 against this file's 36) on the deprecated projectCards field, so its copy of the over-block is unreachable.
         #
         # A WRITE CARRYING NO GENERATED MARKER AT ALL IS STILL REFUSED WITHOUT ASKING GitHub. That is a hand-written body, the thing this guard exists for, and it is also every negative case in the suite: making the verdict depend on a network read there would trade a deterministic refusal for one that answers differently depending on what a PR looks like today.
         if not patch_ok and readable and any(_carries(m, patch_body) for m in GENERATED_MARKERS):

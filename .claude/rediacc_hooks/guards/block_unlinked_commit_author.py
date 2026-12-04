@@ -7,7 +7,7 @@ THE CONFIG WAS NOT THE CAUSE, and that decides the whole design. Measured in tha
 So those 30 came from an override at commit time -- `-c user.email=`, `--author=`,
 GIT_AUTHOR_EMAIL, or a different HOME. A guard that only read `git config` would have watched all 30 go past.
 
-WHY THIS DOES NOT PATTERN-MATCH THE COMMAND TEXT. The author identity is not IN the command; it comes from git's ident resolution. That is why this guard cannot repeat the failure recorded in block-commit-meta.sh's header, where a phrase check fired on prose and even on `grep -rn 'co-authored-by' docs/` -- its own audit. A command that merely MENTIONS an address is not a commit and
+WHY THIS DOES NOT PATTERN-MATCH THE COMMAND TEXT. The author identity is not IN the command; it comes from git's ident resolution. That is why this guard cannot repeat the failure recorded in block_commit_meta.py's header, where a phrase check fired on prose and even on `grep -rn 'co-authored-by' docs/` -- its own audit. A command that merely MENTIONS an address is not a commit and
 is never scanned here.
 
 `git var GIT_AUTHOR_IDENT` implements git's entire precedence chain except
@@ -281,7 +281,7 @@ def run(ev):
         ev.warn("this command is harmless.")
         return hookio.DENY
 
-    # WHICH REPO IS JUDGED, and this deliberately DIFFERS from block-untagged-commit.sh. That guard exits on ANY foreign root because epics are console's business alone. Three submodules carried this exact defect, so a commit into one of them IS in scope here; only a repository outside this tree is somebody else's identity policy (`_elsewhere`, #381462dc). Past that test the commit is judged here, so a
+    # WHICH REPO IS JUDGED, and this deliberately DIFFERS from block_untagged_commit.py. That guard exits on ANY foreign root because epics are console's business alone. Three submodules carried this exact defect, so a commit into one of them IS in scope here; only a repository outside this tree is somebody else's identity policy (`_elsewhere`, #381462dc). Past that test the commit is judged here, so a
     # target outside the root is no longer let through by its path alone: `GIT_DIR=<this checkout>/.git git -C <scratch> commit` was (measured 2026-11-11, rc 0), and `_elsewhere` reads that `GIT_DIR` as a doubt.
     if _elsewhere(ev, cmd, scan, root):
         return hookio.ALLOW
@@ -351,7 +351,7 @@ def run(ev):
     #
     # But reading the raw command whole was ALSO wrong, and this file's own first commit
     # proved it: the message explaining `--author=` contained the string, so the guard
-    # refused the commit that introduced it. That is precisely the failure recorded in block-commit-meta.sh's header, where a phrase check blocked its own audit -- and "accept the false positive, it is loud" was the wrong call. A guard that cannot be described in a commit message is a guard people route around.
+    # refused the commit that introduced it. That is precisely the failure recorded in block_commit_meta.py's header, where a phrase check blocked its own audit -- and "accept the false positive, it is loud" was the wrong call. A guard that cannot be described in a commit message is a guard people route around.
     #
     # So the MESSAGE VALUE is removed first, then `--author` is looked for in what is left. git takes the message as the argument to -m/--message, so a mention inside it is prose by construction, while a real `--author` sits outside it.
     deauthored = cmd

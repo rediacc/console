@@ -1,6 +1,6 @@
 """Enforce the draft-PR flow on `gh pr create`.
 
-The org is on the GitHub FREE plan: draft PRs exist only on PUBLIC repos. console + homebrew-tap are public -> their PRs MUST be created as drafts (the PR stays draft until CI is green; `gh pr ready` is gated by block-premature-ready.sh). renet/account/elite are private -> GitHub rejects --draft there, so the hook blocks it up front with a real message instead of letting the API
+The org is on the GitHub FREE plan: draft PRs exist only on PUBLIC repos. console + homebrew-tap are public -> their PRs MUST be created as drafts (the PR stays draft until CI is green; `gh pr ready` is gated by block_premature_ready.py). renet/account/elite are private -> GitHub rejects --draft there, so the hook blocks it up front with a real message instead of letting the API
 fail cryptically.
 
 Target-repo resolution order: explicit --repo/-R flag > GH_REPO in the call's environment > the session's own GH_REPO > a cd/`git -C` into a private/<submodule> path inside the command > the session cwd's origin remote (`shellscan.gh_run_repo`). Unknown/foreign repos are not policed; a repo named through something the hook cannot evaluate is refused (UNRESOLVED_MESSAGE).

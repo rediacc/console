@@ -8,7 +8,7 @@ So `modules()` reads the directory. A file named `block_x.py` or `warn_x.py` tha
 WHAT A GUARD MODULE DECLARES, and why each one is needed rather than derivable:
 
     CHAIN      "pre-bash", "pre-edit", "pre-ask", "pre-agent", "post-bash". NOT
-               derivable from the filename: `block-roundlog-truncate.sh` is
+               derivable from the filename: `block_roundlog_truncate.py` is
                pre-bash and `block-roundlog-write.sh` is pre-edit, and their
                stems differ by one word. It is also the key
                `check-hook-integrity.sh` uses, which chain-qualifies names

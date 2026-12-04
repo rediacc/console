@@ -266,7 +266,7 @@ def process_admission(ad, text, worklist, session_id, me8, hits, sig, settled, a
 
 # ---- THE PENDING-ASK GATE ---------------------------------------------------
 #
-# WHAT IT COSTS TODAY, measured as a sequence rather than argued: a session announces in prose that it is going to ask the operator something, stops, the operator spends a turn saying "ask", and only THEN does .claude/hooks/pre-ask/block-settled-questions.sh refuse the question as already settled. The removable cost is the OPERATOR'S TURN, and a Stop hook that blocks is the only
+# WHAT IT COSTS TODAY, measured as a sequence rather than argued: a session announces in prose that it is going to ask the operator something, stops, the operator spends a turn saying "ask", and only THEN does .claude/rediacc_hooks/guards/block_settled_questions.py refuse the question as already settled. The removable cost is the OPERATOR'S TURN, and a Stop hook that blocks is the only
 # place that reaches it: every other hook in the chain runs after the turn has already been yielded.
 #
 # IT LIVES HERE, NOT IN wl_checks, for a size reason that is not cosmetic. wl_checks is ~5,000 lines and is the file every stop-gate change has to be read against; a detector with its own regex family and its own state signature belongs beside its sibling in this module, and wl_checks gains one call site and one violation key.
@@ -472,7 +472,7 @@ def pending_ask(last_msg, tool_names, deferred_this_turn):
     return bool(line), line
 
 
-# ---- THE REFUSAL LEDGER, read side ------------------------------------------ .claude/hooks/pre-ask/block-settled-questions.sh appends one line per refusal. Nothing read it, which made the ledger a write-only file and left the operator exactly where test-hooks.sh says they were: "a false positive is invisible by construction: the operator never learns what was not asked." This is
+# ---- THE REFUSAL LEDGER, read side ------------------------------------------ .claude/rediacc_hooks/guards/block_settled_questions.py appends one line per refusal. Nothing read it, which made the ledger a write-only file and left the operator exactly where test-hooks.sh says they were: "a false positive is invisible by construction: the operator never learns what was not asked." This is
 # the minimum that changes that -- a count and a path, ADVISORY, never a violation.
 
 

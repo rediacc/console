@@ -19,7 +19,7 @@ A gate needing a hand-only field (`paths`, `reads`, `heavy`, `mutex`, `writesTre
 
 ## The pre-push lane (`npm run ci:quick`)
 
-`git push` is refused unless `.ci/cache/prepush-receipt.json` shows a green, whole run of this lane against the CURRENT `HEAD^{tree}` (`.claude/hooks/pre-bash/block-unverified-push.sh`). That is enforced, not advised, because advice was already here and did not work: three of the five CI reds on PR #579 were `check:format` (1.72s), `check:ci-python-lint` (0.59s) and
+`git push` is refused unless `.ci/cache/prepush-receipt.json` shows a green, whole run of this lane against the CURRENT `HEAD^{tree}` (`.claude/rediacc_hooks/guards/block_unverified_push.py`). That is enforced, not advised, because advice was already here and did not work: three of the five CI reds on PR #579 were `check:format` (1.72s), `check:ci-python-lint` (0.59s) and
 `check:ci-parity` (1.29s) — 3.6 seconds of gate time that cost roughly 45 minutes of CI.
 
 - **It is ONE PASS, and PARTIAL only where the change set allows.** The fast gates and
@@ -218,7 +218,7 @@ of the check.
 When fixing CI failures, follow this loop:
 
 1. **Run locally first**: Run `npm run ci` sub-commands locally before pushing to avoid costly CI round-trips. Use parallel sub-agents for independent checks.
-2. **Push and watch**: After pushing, run `.ci/scripts/ci/ci-trace.py --wait` with run_in_background: true — the process exit notifies on completion. Ad-hoc watch commands are refused by `block-adhoc-sanctioned.sh` and a hand-rolled watch blocks the Stop hook, because the recipe rotted in nine places and reported superseded verdicts twice.
+2. **Push and watch**: After pushing, run `.ci/scripts/ci/ci-trace.py --wait` with run_in_background: true — the process exit notifies on completion. Ad-hoc watch commands are refused by `block_adhoc_sanctioned.py` and a hand-rolled watch blocks the Stop hook, because the recipe rotted in nine places and reported superseded verdicts twice.
 3. **Fix on notification**: When the background watch completes, list every job that is neither `success` nor `skipped` (filtering for `== "failure"` alone hides a cancelled gate, which did not report). A run that ends `cancelled` with a failed job means the watchdog killed it for that failure; `cancelled` with zero failed jobs is a gate that did NOT report — a newer push superseding the run is the usual cause, but it is not proof of one, so confirm a newer head actually exists before assuming it (on 2026-09-05 a cancelled `Review Status` sat on `a032863c7` while that WAS the head). `.ci/scripts/ci/ci-trace.py --run <id> --why` attributes the cancel from evidence instead (`watchdog-budget`, `watchdog-failure`, `superseded`, `timeout-kill`, `manual`, `unknown`); run 36953549081 on 2026-10-02 was a watchdog budget cancel with zero failed jobs. Cancelled NEVER means green — the run is only done when every job passes (deploy preview is among the last).
 
 Two ways this step lies to you, both observed on 0804-1:

@@ -1460,7 +1460,7 @@ def main(argv):
         sys.stdout.write("\nNothing was written. Re-run with --execute to perform it.\n")
         return 0
 
-    # ONLY force-push EXECUTES, and the restriction is a design decision, not an unfinished corner. Everything else this module plans -- rebase, checkout, add, fetch -- the caller can already run from Bash, where the pre-bash guards see it and the transcript records it. force-push is the single command Bash cannot run (block-git-force-push.sh refuses it unconditionally), which is
+    # ONLY force-push EXECUTES, and the restriction is a design decision, not an unfinished corner. Everything else this module plans -- rebase, checkout, add, fetch -- the caller can already run from Bash, where the pre-bash guards see it and the transcript records it. force-push is the single command Bash cannot run (block_git_force_push.py refuses it unconditionally), which is
     # the whole reason this module exists.
     #
     # A REBASE EXECUTOR IS DELIBERATELY NOT BUILT. A conflicting rebase halts mid-list and needs a human before --continue, and Plan is a flat list with no resume, no rollback and no way to say "step 3 of 7 stopped, the tree is mid-rebase". Conflict is the NORMAL case here, so executing that flow would be a re-implementation of git's own state machine in a tree where stash and

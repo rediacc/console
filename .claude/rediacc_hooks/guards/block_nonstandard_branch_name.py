@@ -7,7 +7,7 @@ THE SUBMODULE POINT IS THE SHARP ONE. `/pr-merge` finds a submodule's PRs by mat
 
 ONLY CREATION IS CHECKED. `git branch -d`, `-r`, `--list`, `--show-current` and `--contains` read; they are none of this hook's business. Blocking a read would be the over-matching that gets a guard switched off.
 
-CITED BY HEADING, NOT LINE. Three of this file's original `:NNN` references rotted inside the same session that wrote them, because the files they point at were edited in the same working tree. block-blanket-git-add.sh adopted the heading convention for exactly this reason.
+CITED BY HEADING, NOT LINE. Three of this file's original `:NNN` references rotted inside the same session that wrote them, because the files they point at were edited in the same working tree. block_blanket_git_add.py adopted the heading convention for exactly this reason.
 
 `main` is allowed because it is not a feature branch. Nothing else is special cased: if a name is neither `main` nor `MMDD-N`, the convention does not describe it, and the operator is the one who decides to widen the convention.
 

@@ -2453,7 +2453,7 @@ def run(ev):
     if _backup_push.admitted(ev, cmd):
         return hookio.ALLOW
 
-    # Command position, so prose about pushing is not a push. Same anchor as block-untagged-commit.sh; see lib/command-scan.sh for why the raw string is never matched directly.
+    # Command position, so prose about pushing is not a push. Same anchor as block_untagged_commit.py; see lib/command-scan.sh for why the raw string is never matched directly.
     if not hookio.grep_q(PUSH_AT_COMMAND_POS, scan):
         return hookio.ALLOW
 

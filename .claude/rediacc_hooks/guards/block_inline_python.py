@@ -22,7 +22,7 @@ streams into one, and the detector writes its findings to STDERR, so a port that
 the private helper below spells the merge as `stderr=STDOUT`, which is the same
 file-descriptor duplication the shell performs.
 
-PORT NOTE ON THE `case` WITH NO EMPTY ARM. Unlike block-suppressions.sh, this guard's `case` has no `"")` arm, so a payload naming no file exits 0 and the detector is never forked for it. That asymmetry between two neighbouring pre-edit guards is real and is preserved; it is also why the corpus's `edit_json` payloads cost this guard nothing.
+PORT NOTE ON THE `case` WITH NO EMPTY ARM. Unlike block_suppressions.py, this guard's `case` has no `"")` arm, so a payload naming no file exits 0 and the detector is never forked for it. That asymmetry between two neighbouring pre-edit guards is real and is preserved; it is also why the corpus's `edit_json` payloads cost this guard nothing.
 """
 
 import contextlib
@@ -41,7 +41,7 @@ ORDER = 8
 # The documented escape. Removing it does not make the guard stricter in any useful way -- it makes it the guard "somebody deletes the first time it is wrong", which removes the protection permanently rather than for one edit.
 DEFECT = ('if ev.env("REDIACC_ALLOW_INLINE_PYTHON") == "1":', "if False:")
 
-# `case "$FILE" in *.ts | *.tsx | *.js | *.jsx | *.cjs | *.mjs) ;; *) exit 0`. Narrower than block-suppressions.sh's list on purpose: .vue, .svelte and .astro are not places this incident can take the shape it took.
+# `case "$FILE" in *.ts | *.tsx | *.js | *.jsx | *.cjs | *.mjs) ;; *) exit 0`. Narrower than block_suppressions.py's list on purpose: .vue, .svelte and .astro are not places this incident can take the shape it took.
 CODE_SUFFIXES = ("*.ts", "*.tsx", "*.js", "*.jsx", "*.cjs", "*.mjs")
 
 DETECTOR_REL = ".ci/scripts/quality/check_inline_python.py"

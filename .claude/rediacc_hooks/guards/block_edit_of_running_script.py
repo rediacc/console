@@ -21,7 +21,7 @@ separators were, and a kernel thread's empty cmdline is invisible to `pgrep -f`.
 twin kept apart. There is no twin left, so this file keeps only what is genuinely its own: `run()`, the fixture world and the message.
 
 PORT NOTE ON WHY THIS GUARD'S FIXTURE STARTS A REAL PROCESS. Every branch that produces output is behind "an interpreter is executing this script right now", and nothing in the payload or the environment can fake that: the bash twin consults the real process table through real pgrep. So the fixture below LAUNCHES two `bash <script>` processes, in their own session, and kills them
-when the interpreter that built them exits. Both sides then read the same two processes, and the pids in the message are identical because it is literally the same process. Its Bash-side sibling (block-bash-write-to-running-script.sh) reads the same world through the same token rather than starting two more.
+when the interpreter that built them exits. Both sides then read the same two processes, and the pids in the message are identical because it is literally the same process. Its Bash-side sibling (block_bash_write_to_running_script.py) reads the same world through the same token rather than starting two more.
 """
 
 from rediacc_hooks import hookio, runningscript

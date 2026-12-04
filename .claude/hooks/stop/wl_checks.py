@@ -7613,7 +7613,7 @@ def _stop_big_pieces(ns):
                 outq_add(worklist, session_id, state_doc, "unread-reports", _ur_text, 2)
     except Exception as exc:
         note_read_failure("unread-reports", exc)
-    # v23: the pre-ask refusal ledger, surfaced. `block-settled-questions.sh` refuses permission-shaped git questions and, until now, left no trace anywhere the operator looks -- which .claude/hooks/test-hooks.sh names as the flaw in its own design: "a false positive is invisible by construction: the operator never learns what was not asked". The hook now appends one row per
+    # v23: the pre-ask refusal ledger, surfaced. `block_settled_questions.py` refuses permission-shaped git questions and, until now, left no trace anywhere the operator looks -- which .claude/hooks/test-hooks.sh names as the flaw in its own design: "a false positive is invisible by construction: the operator never learns what was not asked". The hook now appends one row per
     # refusal; this is the read side.
     #
     # ROTATING AND ADVISORY, never a violation. A refusal is the gate working;

@@ -1,6 +1,6 @@
 """Deny TRUNCATING Bash writes to a pr-babysit round log. Appends and reads pass.
 
-WHY A SECOND GUARD. block-roundlog-write.sh (pre-edit) stops the Write tool, which is what an agent reaches for first. It cannot see Bash. Its neighbour block-agent-state-shape.sh names that residual honestly and leaves it open: "a Bash heredoc straight onto the path, which no PreToolUse hook can see".
+WHY A SECOND GUARD. block-roundlog-write.sh (pre-edit) stops the Write tool, which is what an agent reaches for first. It cannot see Bash. Its neighbour block_agent_state_shape.py names that residual honestly and leaves it open: "a Bash heredoc straight onto the path, which no PreToolUse hook can see".
 
 For STATE.md that residual is theoretical. For the round log it is the ACTUAL incident: on 2026-08-19 the appendix was destroyed by
 

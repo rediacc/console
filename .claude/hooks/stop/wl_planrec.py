@@ -2266,7 +2266,7 @@ def records(root, plan_records):
 #
 # Ticking in place can satisfy neither. Writing the ledger makes `abandoned` a provable lie (R4's second direction fires immediately); not writing it makes
 # A0 red instead. And `done=<commit>` cannot name the commit that will carry the
-# tick, because that commit does not exist while the file is being written, and nothing here commits. The state is genuinely unrepresentable, so the verb says so and hands over the sequence that IS representable: revive, tick the plan, commit, compact again. That is the same sequence block-compacted-plan-edit.sh prints, which is not a coincidence -- both are the same constraint
+# tick, because that commit does not exist while the file is being written, and nothing here commits. The state is genuinely unrepresentable, so the verb says so and hands over the sequence that IS representable: revive, tick the plan, commit, compact again. That is the same sequence block_compacted_plan_edit.py prints, which is not a coincidence -- both are the same constraint
 # seen from two sides.
 
 #: How the evidence is spelled into the plan. Four spaces and no bullet, so

@@ -1,6 +1,6 @@
 """A PR must not be opened from a branch carrying an OLD date.
 
-WHAT WENT WRONG, 2026-08-26: PR #575 was opened from branch `0825-2`. The branch itself was created correctly at 23:50 the previous night, but the PR was filed the NEXT day, so it shipped with yesterday's number. Nothing noticed, because every existing pr-create guard asks a different question: block-nondraft-pr-create.sh asks "is it a draft", block-second-open-pr.sh asks "is one
+WHAT WENT WRONG, 2026-08-26: PR #575 was opened from branch `0825-2`. The branch itself was created correctly at 23:50 the previous night, but the PR was filed the NEXT day, so it shipped with yesterday's number. Nothing noticed, because every existing pr-create guard asks a different question: block_nondraft_pr_create.py asks "is it a draft", block_second_open_pr.py asks "is one
 already open". Neither looks at the branch NAME.
 
 The convention is stated in .claude/agents/pr-babysitter.md loop step 2 (branch naming):

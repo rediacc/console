@@ -206,7 +206,7 @@ error that the syntax checker cannot reproduce is not in the file, it is in the 
 So: never edit a script a background job is running. Let it finish, or copy the
 tree and edit the copy. And when a shell syntax error cites a line that looks fine, check whether anything rewrote the file mid-run before debugging the line.
 
-**Hit again on 2026-08-26, on the same file, with the same signature**: a backgrounded `test-hooks.sh` died at `line 1179: syntax error near unexpected token 'else'` while `bash -n` on that exact file was clean. Two occurrences of a trap this fully written up is a trap that needs a gate, so it now has one: `.claude/hooks/pre-edit/block-edit-of-running-script.sh` refuses an Edit or
+**Hit again on 2026-08-26, on the same file, with the same signature**: a backgrounded `test-hooks.sh` died at `line 1179: syntax error near unexpected token 'else'` while `bash -n` on that exact file was clean. Two occurrences of a trap this fully written up is a trap that needs a gate, so it now has one: `.claude/rediacc_hooks/guards/block_edit_of_running_script.py` refuses an Edit or
 Write to a `.sh` file a live process is executing, and names the process. Scope is shell scripts only -- a `.ts` or `.py` file is read into memory once, so editing it mid-run is confusing rather than corrupting.
 
 ## Rerunning Smoke Test Preview trades one failure for another
@@ -1302,7 +1302,7 @@ Residue: `npm ci` may not notice. A range the lock records that is merely WIDER 
 
 Found 2026-09-03, by diffing a restored lockfile against the one already committed.
 
-`.claude/hooks/pre-bash/block-blanket-git-add.sh` exists so a sweep cannot ship a half-finished file into an unrelated commit. It guards `git add`. It cannot guard npm, and npm is the one that writes here.
+`.claude/rediacc_hooks/guards/block_blanket_git_add.py` exists so a sweep cannot ship a half-finished file into an unrelated commit. It guards `git add`. It cannot guard npm, and npm is the one that writes here.
 
 `npm install --package-lock-only` resolves from the **working tree's** package.json files, not from HEAD. `packages/www/package.json` was sitting there with an uncommitted
 
@@ -1388,7 +1388,7 @@ and the first guess (a case file created mid-run) was wrong, because the suite's
 **The rule**: every case helper closes its own stdin (`</dev/null`) rather than trusting the caller. `18-identity.sh` already did this in three places; the case file that hung was the one that did not. Do not "fix" this by adding the redirect at the one call site only — that repairs one caller and leaves every helper still depending on an inherited fd.
 
 Related: the same "healthy-looking wait" failure mode is why
-`.claude/hooks/pre-bash/block-self-matching-pgrep.sh` exists. A loop that cannot exit and a loop that is being patient are indistinguishable from outside.
+`.claude/rediacc_hooks/guards/block_self_matching_pgrep.py` exists. A loop that cannot exit and a loop that is being patient are indistinguishable from outside.
 
 ## An exact-string edit after `ruff format` matches nothing, and the assert fires before the write
 Trap-Id: exact-anchor-after-formatter

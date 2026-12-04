@@ -1,6 +1,6 @@
 """WARNING ONLY. Always exits 0. Never blocks.
 
-The hooks are the enforcement layer, and until 2026-08-25 nothing at all guarded changing them: block-protected-files.sh covers only settings.json and pre-commit-check.sh, and only against restore/checkout/rm. One session changed 5 hook files across 6 commits with no friction. A session that finds a guard inconvenient can weaken it AND delete its controls in the same commit.
+The hooks are the enforcement layer, and until 2026-08-25 nothing at all guarded changing them: block_protected_files.py covers only settings.json and pre-commit-check.sh, and only against restore/checkout/rm. One session changed 5 hook files across 6 commits with no friction. A session that finds a guard inconvenient can weaken it AND delete its controls in the same commit.
 
 The operator chose WARN over BLOCK here (2026-08-25): a hard block would have fired six times that day on legitimate hook work. The teeth are in CI instead -- check:ci-hook-integrity holds a shrink-only inventory and requires every guard to keep controls in BOTH directions. This is the reminder at the moment of the act; the gate is what actually refuses.
 

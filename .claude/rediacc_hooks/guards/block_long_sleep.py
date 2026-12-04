@@ -14,7 +14,7 @@ Two corrections landed 2026-08-25, both found while landing console#574.
    terminal-state watch is supposed to idle between polls. The cap is
    therefore raised for run_in_background, which is what makes the attempt-
    stable watch (same run_attempt seen twice, 90s apart) expressible at all.
-   block-ci-polling.sh still catches real foreground polling shapes.
+   block_ci_polling.py still catches real foreground polling shapes.
 
 COMMAND POSITION, NOT TEXT (2026-10-01, #8e5a6452). The guard used to grep the raw command, so the word inside a QUOTED argument was read as a pause: a `printf` writing commit-message prose that named a 600-second sleep, and a worklist `--add "<text naming one>"`, were refused although neither runs anything. It now asks `shellscan._analyse` for the commands bash would run.
 A `sleep` is judged only where it is the command, after `do`, `then`, `!`, `timeout N`, `nohup`, `env`, `sudo` and the other prefixes the walk strips. The walk still descends into `sh -c` payloads, `eval`, substitutions, and a heredoc, here-string or `echo`/`cat` pipe fed to a shell, so every way of RUNNING a sleep is still seen.

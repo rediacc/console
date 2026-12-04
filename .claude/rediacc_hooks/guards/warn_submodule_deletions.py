@@ -9,7 +9,7 @@ Exit 0 ALWAYS. This hook's only job is to put the paths in front of you.
 
 PORT NOTE ON THE PROCESS SUBSTITUTION. The bash feeds its loop with
 `done < <(git config -f .gitmodules --get-regexp path | awk '{print $2}')`
-rather than a pipe, and the choice is load-bearing in bash for the same reason block-binary-deploy.sh records: a piped `while` runs in a SUBSHELL, so `found` would be accumulated in a child and thrown away, and the guard would report nothing while looking correct. Neither the subshell nor the redirection exists in Python, so this paragraph is the only surviving record of why the
+rather than a pipe, and the choice is load-bearing in bash for the same reason block_binary_deploy.py records: a piped `while` runs in a SUBSHELL, so `found` would be accumulated in a child and thrown away, and the guard would report nothing while looking correct. Neither the subshell nor the redirection exists in Python, so this paragraph is the only surviving record of why the
 original is spelled the way it is.
 
 PORT NOTE ON WHERE THE `git` CALLS RUN. The bash `cd`s once, to the toplevel it just resolved, and every later `git -C "$sub"` is therefore relative to that
