@@ -974,8 +974,11 @@ Usage: ./run.sh worktree land <id> [--all --me <prefix> | --run [--me <prefix>] 
        ./run.sh worktree land --batch-all --all --me <prefix>
 
 --batch lands several leases as one --all run: every lease's picks in the
-order given (a pick that stops stops the batch there, the earlier leases
-landed and named as not yet checked or ticked), generate once, each lease's
+order given (a lease whose pick conflicts is deferred: its pick is aborted
+and its own commits rolled back with `reset --keep`, the rest of the batch
+lands, and the run exits 1 with "N landed, M deferred" and the `refresh <id>
+--resolve` that settles it; a pick that applies to nothing is skipped as
+superseded), generate once, each lease's
 own Accept and Land-Check commands, and ONE `npm run ci -- --narrow --paths
 <union>` over the paths of the leases with none, bisected when red to the
 lease whose paths are red. A red lease is named and kept, its ticks,
