@@ -5,11 +5,11 @@ WHAT IT REPLACES. After every spawn the lead typed `worklist.py --add '... agent
 THE DECISION, in order:
 
 1. A payload with no `tool_response.agentId` is an error the caller names (`MissingAgentIdError`); nothing is written.
-2. An agent id already in some item's lease history (`lease_workers`) is tracked: nothing is written, so a replayed payload changes nothing.
-3. The `#<id>` refs are read from the CLAIMING lines of description and prompt only (`wl_checks.claimed_text`): an id under exclusion wording ("Excluded: #a", "do not touch #b") is never leased (the #889cb685 case).
+2. An agent id some item already names is tracked: nothing is written, so a replayed payload changes nothing. An item names the agent through its lease history (`lease_workers`), its current `worker`, or an `agent <id>` token in its text, so an item the lead added by hand with that token counts as tracking it too (`tracked_item`).
+3. The `#<id>` refs are read from the CLAIMING sentences of description and prompt only (`claimed`, which runs `wl_checks.claimed_text` over the text with each sentence on its own line): an id under exclusion wording ("Excluded: #a", "do not touch #b") is never leased (the #889cb685 case), and a claim sharing a line with an unrelated exclusion word is still read (2026-12-04: a one-line brief naming "Finding #8488013f" beside "the way the repo runs gen-docs elsewhere" added a new item instead of leasing it).
 4. Exactly one owned, open (or leased) item named: that item is leased to the agent for `LEASE_MIN` minutes.
 5. Otherwise, for a writer type, one new item is added (description, the parsed ids, `agent <id>`, the session tag) and leased, both events in ONE `append_events` call.
-6. A read-only type (`READ_ONLY_TYPES`) is never given a new item: it is tracked only when its prompt names exactly one owned open item.
+6. A read-only type (`READ_ONLY_TYPES`) is never given a new item: it is tracked only when its description or prompt names exactly one owned open item.
 
 A SendMessage to an agent id this store tracks renews that item's lease (`resend_events`); a send to anyone else writes nothing.
 
@@ -36,6 +36,8 @@ FINDING_RE = re.compile(r"(?<![0-9a-z.])[0-9a-f]{8}\.\d+(?!\d)(?!\.\d)")
 # The states an item can be leased from: open and already leased. Done, deferred and tombstoned items are left alone.
 LEASABLE = (" ", ">")
 NOTE_PREFIX = "spawn-track:"
+# A sentence break inside a line: end punctuation, blanks, then a capital, a backtick, a bracket or an emphasis mark. Not before `#`, so "Excluded: #a. #b" stays one excluded sentence.
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])[ \t]+(?=[A-Z`(\[*_])")
 
 
 class MissingAgentIdError(ValueError):
@@ -52,18 +54,22 @@ def agent_id(doc) -> str:
     return aid.strip()
 
 
-def refs(text: str) -> dict:
-    """The ids a brief names: claimed `#<item>` refs, `CL-<id>` clusters, `PLAN-x.md#<sig8>` boxes and `<sha8>.<n>` review findings, each in first-seen order."""
+def claimed(text: str) -> str:
+    """`wl_checks.claimed_text` read sentence by sentence: each sentence of a line goes on its own line first, so exclusion wording drops only its own sentence, never a claim beside it on a one-line brief."""
     import wl_checks as K
 
-    text = str(text or "")
-    claimed = K.claimed_text(text)
+    return K.claimed_text(SENTENCE_BREAK.sub("\n", str(text or "")))
+
+
+def refs(text: str) -> dict:
+    """The ids a brief names: claimed `#<item>` refs, `CL-<id>` clusters, `PLAN-x.md#<sig8>` boxes and `<sha8>.<n>` review findings, each in first-seen order."""
+    claimed_lines = claimed(text)
     return {
         # A box ref's `#<sig8>` is not an item: strip box refs before reading item refs.
-        "items": LH.item_refs(PC.BOX_REF_RE.sub(" ", claimed)),
-        "clusters": _uniq(CL_RE.findall(claimed)),
-        "boxes": ["%s#%s" % pair for pair in sorted(PC.brief_boxes(claimed))],
-        "findings": _uniq(FINDING_RE.findall(claimed)),
+        "items": LH.item_refs(PC.BOX_REF_RE.sub(" ", claimed_lines)),
+        "clusters": _uniq(CL_RE.findall(claimed_lines)),
+        "boxes": ["%s#%s" % pair for pair in sorted(PC.brief_boxes(claimed_lines))],
+        "findings": _uniq(FINDING_RE.findall(claimed_lines)),
     }
 
 

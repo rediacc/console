@@ -136,6 +136,23 @@ check(
 evs, rid = spawn("Excluded (in flight elsewhere):\n- #%s\n\nItem #%s: fix it." % (B, A))
 check("exclusion twin: the claimed id beside an excluded list is leased", rid, A)
 
+# ---- one line, read sentence by sentence (2026-12-04: a one-line brief "Finding #8488013f: ... invoke it the way the repo runs gen-docs elsewhere ..." added a new item, because "elsewhere" dropped the whole line and the claim with it)
+evs, rid = spawn(
+    "Follow the brief. Finding #%s: the gen step fails. Invoke it the way the repo runs it elsewhere; sweep siblings."
+    % A
+)
+check("one-line brief: the claimed finding item is leased", (len(evs), rid), (1, A))
+evs, rid = spawn("Take #%s. Do not touch #%s." % (A, B))
+check("one-line twin: the excluding sentence still drops its id", (len(evs), rid), (1, A))
+evs, rid = spawn("Excluded: #%s, #%s. Survey the plans." % (A, B))
+check(
+    "one-line twin: an excluded list in one sentence is never leased",
+    any(e["id"] in (A, B) for e in evs),
+    False,
+)
+evs, rid = spawn("Survey the callers.", description="Survey #%s" % A, subagent_type="Explore")
+check("read-only, the description alone names one item: it is leased", (len(evs), rid), (1, A))
+
 # ---- refusals and their twins
 evs, rid = spawn("Take #%s and #%s." % (A, B))
 check("two items named: neither is leased", any(e["id"] in (A, B) for e in evs), False)
