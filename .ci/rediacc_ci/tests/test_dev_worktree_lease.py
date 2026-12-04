@@ -4517,6 +4517,25 @@ def test_lease_dirty_names_a_rebase_in_progress_in_the_lease_tree(repo):
     assert any("rebase" in row for row in rows), rows
 
 
+@pytest.mark.parametrize(
+    "marker", ["CHERRY_PICK_HEAD", "MERGE_HEAD", "sequencer", "rebase-merge", "rebase-apply"]
+)
+def test_lease_dirty_names_each_operation_in_progress(repo, marker):
+    """Each git operation `_in_progress` reads, a cherry-pick and a merge included, makes `_lease_dirty` name the tree (review 4f977b04.2)."""
+    made = run_lease(repo.root, "--name", "mid", "--owner", "cli")
+    assert made.returncode == 0, made.stderr
+    tree = pathlib.Path(made.stdout.strip())
+    record = lease._record_of(repo.root, "mid")
+    row = "a cherry-pick, merge or rebase in progress"
+    assert row not in lease._lease_dirty(record), "control: a clean lease names no operation"
+    git_dir = pathlib.Path(spike.must(tree, "rev-parse", "--absolute-git-dir"))
+    if marker in ("CHERRY_PICK_HEAD", "MERGE_HEAD"):
+        (git_dir / marker).write_text(spike.must(tree, "rev-parse", "HEAD") + "\n")
+    else:
+        (git_dir / marker).mkdir()
+    assert row in lease._lease_dirty(record)
+
+
 # --------------------------------------------------------------------------- holds with targets (bookkeeping rails rail 5, operator rulings ASKED:2026-12-04T18:10Z) ---------------------------------------------------------------------------
 
 
