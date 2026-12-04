@@ -1,5 +1,5 @@
 ---
-description: Pause the session for an operator break (a restart, an update, a trip): switch the Stop hook to off, start nothing new, let running sub-agents finish and record what they left, cancel the session's crons, and write a resume point. Resuming restores the effort level and continues from STATE.md.
+description: Pause the session for an operator break (a restart, an update, a trip): switch the Stop hook to off, start nothing new, let running sub-agents finish and record what they left, cancel the session's crons, and write a resume point. Resuming sets the effort level back to on and continues from STATE.md.
 argument-hint: "[note]  (free text kept as the pause reason)"
 allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(grep:*), Bash(head:*), Bash(git status:*), Bash(git add -- *), Bash(git commit -F *), Bash(git log:*), Bash(cp /tmp/* .ci/cache/pause/*), Bash(mkdir -p .ci/cache/pause/*), Bash(.claude/hooks/stop/worklist.py:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(python3 .claude/hooks/stop/wl_wake.py:*), Bash(./rdc.sh --config dev ops status), Bash(docker version), CronList, CronDelete, Bash(./run.sh worktree landing --status)
 ---

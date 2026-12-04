@@ -122,7 +122,7 @@ The worklist tokens (`wl_writersnow.RUNNER_TOKEN_RE` and `HOLD_TOKEN_RE`), on it
 |---|---|---|
 | `runner:<target>` | open or leased | staffs the target while the item's worker is live or the item moved in the last 45 minutes |
 | `runner-hold:<target> until:<clause>[,<clause>] -- <reason>` | open, deferred or leased | holds the target until every clause resolves (24 h cap), then the hold is released and counts as unstaffed |
-| `runner-hold:<target> -- <reason>` | open, deferred or leased | prose-only hold: 120 minutes from the item's creation, then expires; a note does not extend it |
+| `runner-hold:<target> -- <reason>` | open, deferred or leased | prose-only hold: counts for 120 minutes after the item's last update, then expires; `--update` renews it |
 
 Clauses: `lease:<id>` (the lease landed), `commit:<sha>` (an ancestor of HEAD, or cherry-picked onto the branch), `item:<id>` (the item closed), `box:<plan>#<sig8>` (the box ticked). A clause the hook cannot read keeps the hold and says why. A released hold prints the ready `worklist.py --tick <me> <id> '<evidence>'` line. Staffing is not a lead decision: the FLOOR check `ready-unstaffed` blocks at every level until each startable cluster has a lease writer and each live target has a `runner:<target>` item or one of these holds, and its message is the one staffing order (cluster ids, sigs, files and lease command, the proof-cycle line per target, and the two exits).
 
