@@ -204,3 +204,57 @@ def test_a_superproject_mid_pick_is_refused(tmp_path: pathlib.Path) -> None:
     got = lease_gitlinks.heal(root, [_moved(root, "mod")], wait=0)
     assert isinstance(got, str), got
     assert "in progress" in got
+
+
+def test_an_unpopulated_submodule_directory_reads_as_no_checkout(tmp_path: pathlib.Path) -> None:
+    root = _world(tmp_path)
+    row = _moved(root, "mod")
+    before = _git(root, "rev-parse", "HEAD")
+    # `submodule deinit` leaves the directory empty, so a rev-parse inside it walks up to the superproject.
+    _git(root, "submodule", "deinit", "-q", "-f", "mod")
+    assert (root / "mod").is_dir()
+    assert not any((root / "mod").iterdir())
+    got = lease_gitlinks.heal(root, [row], wait=0)
+    assert isinstance(got, str), got
+    assert "mod has no readable checkout" in got, got
+    assert _git(root, "rev-parse", "HEAD") == before
+
+
+def test_a_failed_trailer_read_commits_nothing(tmp_path: pathlib.Path, monkeypatch) -> None:
+    root = _world(tmp_path)
+    before = _git(root, "rev-parse", "HEAD")
+    _commit(root / "mod", "t", "t", "work\n\nPR-TASK: 29d3123a")
+    real = land_run.git
+
+    def failing_log(cwd, *args, env=None):
+        if args and args[0] == "log":
+            return subprocess.CompletedProcess(["git", *args], 128, "", "fatal: log broke")
+        return real(cwd, *args, env=env)
+
+    monkeypatch.setattr(land_run, "git", failing_log)
+    got = lease_gitlinks.heal(root, [_moved(root, "mod")], wait=0)
+    assert isinstance(got, str), got
+    assert "log of mod" in got, got
+    assert _git(root, "rev-parse", "HEAD") == before
+    assert not land_run.land_lock_path(root).exists()
+
+
+def test_a_nested_change_hidden_by_an_ignore_setting_is_refused(tmp_path: pathlib.Path) -> None:
+    root = _world(tmp_path)
+    sub = root / "mod"
+    inner = tmp_path / "origin-inner"
+    inner.mkdir()
+    _git(inner, "init", "-q")
+    _commit(inner, "i", "i", "i")
+    _git(sub, "submodule", "add", "-q", str(inner), "inner")
+    _git(sub, "commit", "-q", "-m", "inner")
+    # `ignore = all` hides the nested change from a plain status; only `--ignore-submodules=none` shows it.
+    _git(sub, "config", "submodule.inner.ignore", "all")
+    (sub / "inner" / "i").write_text("changed")
+    assert _git(sub, "status", "--porcelain") == ""
+    before = _git(root, "rev-parse", "HEAD")
+    got = lease_gitlinks.heal(root, [_moved(root, "mod")], wait=0)
+    assert isinstance(got, str), got
+    assert "uncommitted" in got, got
+    assert "inner" in got, got
+    assert _git(root, "rev-parse", "HEAD") == before

@@ -36,6 +36,10 @@ def _index(root, sub):
 def _judge(root, sub, committed):
     """`(checkout, why)`: why "" means the gitlink may be committed at `checkout`; a checkout equal to `committed` needs nothing."""
     tree = pathlib.Path(root) / sub
+    # An unpopulated submodule directory has no repository of its own, and a rev-parse inside it walks up to the superproject.
+    top = _out(tree, "rev-parse", "--show-toplevel") if tree.is_dir() else ""
+    if not top or pathlib.Path(top).resolve() != tree.resolve():
+        return "", "%s has no readable checkout" % sub
     head = _out(tree, "rev-parse", "--verify", "-q", "HEAD^{commit}")
     if not head:
         return "", "%s has no readable checkout" % sub
@@ -94,6 +98,7 @@ def _plan(root, moved):
 
 
 def _message(root, rows):
+    """`(message, why)`: why names a submodule whose commit log cannot be read, so its trailers would be dropped silently."""
     subs = [sub for sub, _, _ in rows]
     if len(rows) == 1:
         sub, _, head = rows[0]
@@ -112,20 +117,30 @@ def _message(root, rows):
             "Submodule %s moved from %s to %s (%s commit(s)) with no gitlink commit; a lease cut found it strictly ahead, clean and not mid-pick, and committed it under the land lock (lease_gitlinks)."
             % (sub, committed[:SHA_SHOWN], head[:SHA_SHOWN], count)
         )
-        log = _out(tree, "log", "--format=%B", "%s..%s" % (committed, head))
-        trailers += land_run._trailers([log])
+        log = land_run.git(tree, "log", "--format=%B", "%s..%s" % (committed, head))
+        if log.returncode != 0:
+            return "", "the log of %s %s..%s cannot be read: %s" % (
+                sub,
+                committed[:SHA_SHOWN],
+                head[:SHA_SHOWN],
+                (log.stderr or log.stdout).strip(),
+            )
+        trailers += land_run._trailers([log.stdout])
     body.append("")
     body += list(dict.fromkeys(trailers))
-    return "\n".join(body).rstrip("\n") + "\n"
+    return "\n".join(body).rstrip("\n") + "\n", ""
 
 
 def _commit(root, rows):
     """ "" once the gitlinks are committed, else why not."""
     subs = [sub for sub, _, _ in rows]
+    text, why = _message(root, rows)
+    if why:
+        return why
     fd, msg = tempfile.mkstemp(prefix="lease-gitlinks-", suffix=".msg")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(_message(root, rows))
+            handle.write(text)
         # A pathspec commit (`--only`) records each checkout's HEAD through a temporary index, so a failed commit leaves the real index as it was.
         done = land_run.retry_lock(root, "commit", "-q", "-F", msg, "--", *subs)
         if done.returncode != 0:
