@@ -2342,9 +2342,13 @@ def _commit_moved(live, run, moved, subject, body, messages) -> bool:
 
 
 def _place_and_commit(live, run, shard, ids, messages) -> bool:
-    """Place the batch's new tests on their shards before the gates run, and commit the manifests the placement moved, so the coverage gate judges the tree the batch leaves. True unless the commit failed."""
+    """Place the batch's new tests on their shards before the gates run, and commit the manifests the placement moved, so the coverage gate judges the tree the batch leaves. False when the placement or the commit failed."""
     dirty = set(_status_paths(live))
-    place_shards(live, Runner(run.emit), shard)
+    held, run.rc = run.rc, 0
+    place_shards(live, run, shard)
+    failed, run.rc = run.rc, held or run.rc
+    if failed:
+        return False
     moved = [p for p in _status_paths(live) if p not in dirty and _matches(SHARD_OUTPUTS, p)]
     if not moved:
         return True
@@ -2659,7 +2663,7 @@ def _land_batch_locked(leases, me, run, **kw):
         return 1
     if not _place_and_commit(live, run, kw["shard_check"] or SHARD_CHECK, ids, messages):
         emit(
-            "stop: the placed shard manifests are left uncommitted; every lease is landed and none is checked or ticked"
+            "stop: the shard placement or the commit of its manifests failed; every lease is landed and none is checked or ticked"
         )
         return 1
     # 4. One cycle, with the land lock released: the accept commands, then one run of the touched gates.

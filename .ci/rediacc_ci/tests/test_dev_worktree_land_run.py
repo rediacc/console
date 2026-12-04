@@ -3418,3 +3418,22 @@ def test_control_the_registry_reads_survive_non_utf8_bytes(repo):
     reg.write_bytes(b"\xff\xfe")
     assert run.registry_generators(repo) == {}
     assert run._registry(repo) == {"artifacts": []}
+
+
+def test_7f9b6449_1_a_failed_shard_place_fails_the_batch_and_holds_the_marker(
+    repo, tmp_path, monkeypatch
+):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    npm = bin_dir / "npm"
+    npm.write_text("#!/bin/sh\nexit 1\n")
+    npm.chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:%s" % (bin_dir, os.environ["PATH"]))
+    hint = "x runs in no CI job. Place it on the lightest leg: npm run shard:place -- unit-lane"
+    shard = gate_script(tmp_path, hint, red_runs=9)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"tests/new.test.ts": "x\n"})
+    rc, lines = land_batch([one[0]], gates=gates, shard_check=shard)
+    assert rc == 1, lines
+    assert "step shard:place unit-lane rc=1" in lines, lines
+    assert not run.marker_path(repo).exists(), "a failed placement never advances the marker"
