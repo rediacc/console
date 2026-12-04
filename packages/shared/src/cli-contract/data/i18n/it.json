@@ -2722,6 +2722,8 @@
   "commands.update.statusDescription": "Mostra lo stato dell'auto-aggiornamento e la diagnostica",
   "commands.update.success": "Aggiornato da v{{from}} a v{{to}}",
   "commands.update.upToDate": "Gia aggiornato (v{{version}})",
+  "commands.vault.configMovedEnrol": "La configurazione \"{{config}}\" è stata spostata nello store del team {{store}} quando è stato attivato l'isolamento dei team, e questo dispositivo non vi ha alcuno slot. Registralo con `{{cmd}}`, poi esegui di nuovo il comando.",
+  "commands.vault.configMovedRepointed": "La configurazione \"{{config}}\" è stata spostata nello store del team {{store}} quando è stato attivato l'isolamento dei team. Questo dispositivo vi ha uno slot, quindi il suo puntatore ora indica quello store. Esegui di nuovo il comando.",
   "commands.vault.conflictRetryExhausted": "La configurazione \"{{config}}\" è ancora in conflitto con un altro dispositivo dopo 3 tentativi. Esegui `{{cmd}}` e riprova.",
   "commands.vault.conflictRetryExhaustedHead": "La configurazione \"{{config}}\" è ancora in conflitto dopo 3 tentativi: il server è alla v{{version}} (da {{author}}, {{age}} fa). Esegui `{{cmd}}` e riprova.",
   "commands.vault.description": "Salva questa configurazione nel vault cifrato sul server degli account e la mantiene sincronizzata: attiva e disattiva il collegamento, ne mostra lo stato, elenca e ripristina le versioni, aggiorna la copia locale e ruota la chiave dell'organizzazione.",

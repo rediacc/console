@@ -2722,6 +2722,8 @@
   "commands.update.statusDescription": "Otomatik güncelleme durumunu ve tanılama bilgilerini göster",
   "commands.update.success": "v{{from}} sürümünden v{{to}} sürümüne güncellendi",
   "commands.update.upToDate": "Zaten güncel (v{{version}})",
+  "commands.vault.configMovedEnrol": "\"{{config}}\" yapılandırması, ekip yalıtımı açıldığında {{store}} ekip deposuna taşındı ve bu cihazın orada yuvası yok. Cihazı `{{cmd}}` ile kaydedin, ardından komutu yeniden çalıştırın.",
+  "commands.vault.configMovedRepointed": "\"{{config}}\" yapılandırması, ekip yalıtımı açıldığında {{store}} ekip deposuna taşındı. Bu cihazın orada bir yuvası var, bu nedenle işaretçisi artık o depoyu gösteriyor. Komutu yeniden çalıştırın.",
   "commands.vault.conflictRetryExhausted": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ başka bir cihazla çakışıyor. `{{cmd}}` komutunu çalıştırıp yeniden deneyin.",
   "commands.vault.conflictRetryExhaustedHead": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ çakışıyor: sunucu v{{version}} sürümünde ({{author}} tarafından, {{age}} önce). `{{cmd}}` komutunu çalıştırıp yeniden deneyin.",
   "commands.vault.description": "Bu yapılandırmayı hesap sunucusundaki şifreli kasada saklar ve eşitler: bağlantıyı açıp kapatır, durumunu gösterir, sürümleri listeler ve geri yükler, yerel kopyayı yeniler ve kurum anahtarını değiştirir.",
