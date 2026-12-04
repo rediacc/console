@@ -2722,6 +2722,8 @@
   "commands.update.statusDescription": "Show auto-update status and diagnostics",
   "commands.update.success": "Updated from v{{from}} to v{{to}}",
   "commands.update.upToDate": "Already up to date (v{{version}})",
+  "commands.vault.configMovedEnrol": "Config \"{{config}}\" moved to team store {{store}} when team isolation was turned on, and this device holds no slot there. Enrol it with `{{cmd}}`, then run the command again.",
+  "commands.vault.configMovedRepointed": "Config \"{{config}}\" moved to team store {{store}} when team isolation was turned on. This device holds a slot there, so its pointer now names that store. Run the command again.",
   "commands.vault.conflictRetryExhausted": "Config \"{{config}}\" is still conflicting with another device after 3 attempts. Run `{{cmd}}` and retry.",
   "commands.vault.conflictRetryExhaustedHead": "Config \"{{config}}\" is still conflicting after 3 attempts: the server is at v{{version}} (by {{author}}, {{age}} ago). Run `{{cmd}}` and retry.",
   "commands.vault.description": "Store this config in the encrypted vault on the account server and keep it in sync: enable and disable the link, show its status, list and restore versions, refresh the local copy, and rotate the organization key.",
