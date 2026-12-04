@@ -991,6 +991,22 @@ def gate_only_fixset(root, shas):
     return seen
 
 
+def _fix_commits(root, base, head):
+    """[(sha, "<sha7> <subject>")] for the fix commits in `base..head`, in `git log` order: a subject matching FIX_SUBJECT, minus a commit touching only docs/** and **/*.md. `[]` when either end is empty or the two are equal; a rewound or unreachable `base` yields an empty log and so `[]` too."""
+    commits = []
+    if not (base and head) or base == head:
+        return commits
+    for row in C._git(root, "log", "--format=%H%x09%s", "%s..%s" % (base, head)).splitlines():
+        sha, _, subj = row.partition("\t")
+        if not FIX_SUBJECT.match(subj):
+            continue
+        files = C._git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).splitlines()
+        if files and all(f.startswith("docs/") or f.endswith(".md") for f in files):
+            continue
+        commits.append((sha, "%s %s" % (sha[:7], subj)))
+    return commits
+
+
 def fix_signals(root, items, session_id, state):
     """(descriptions, ids, new_tick_triples, current_head, banked_only_ids).
 
@@ -1004,20 +1020,7 @@ def fix_signals(root, items, session_id, state):
     to scan it all for a path; only the I7 evidence check needs the narrower, unpolluted slice. Before this, both consumers shared one accumulated blob, and a tick whose history grew past a few dozen lease/update notes buried its own closing sha under longer worker-id-shaped tokens that a "5 longest hex candidates" heuristic picked first -- the real evidence sat there,
     unchecked."""
     head = C._git(root, "rev-parse", "HEAD")
-    commits, new_ticks = [], []
-    if state["head"] and head and state["head"] != head:
-        for row in C._git(
-            root, "log", "--format=%H%x09%s", "%s..%s" % (state["head"], head)
-        ).splitlines():
-            sha, _, subj = row.partition("\t")
-            if not FIX_SUBJECT.match(subj):
-                continue
-            files = C._git(
-                root, "diff-tree", "--no-commit-id", "--name-only", "-r", sha
-            ).splitlines()
-            if files and all(f.startswith("docs/") or f.endswith(".md") for f in files):
-                continue
-            commits.append((sha, "%s %s" % (sha[:7], subj)))
+    commits, new_ticks = _fix_commits(root, state["head"], head), []
     for rec in items:
         if rec["state"] == "x" and C.owned_by_me(rec.get("owner"), session_id):
             line = rec["line"]
@@ -1148,15 +1151,17 @@ def gate_reachable(scripts, target, root=None):
     return runner and target in _manifest_gate_ids(root)
 
 
-def prove_named_artifact(root, artifact):
+def prove_named_artifact(root, artifact, scripts=None, fix_ids=None):
     """(proven, note) for a case on ANY surface, by the path the judge named.
 
     THE GLOB PROBE BELOW CAN ONLY SEE ONE SURFACE. It matches check-*.ts, check-*.sh and the two test suites, so a fix whose regression home is an E2E case, an ops step, an install script or a unit test had no acceptable answer at all: the only thing it could prove was a static gate, which for a behavioural defect asserts that the source still looks right. Enumerating the other
-    five here would rot the moment a sixth appears, so this asks a different question -- the judge names the path, and this checks whether that path CHANGED in this session's tree.
+    five here would rot the moment a sixth appears, so this asks a different question -- the judge names the path, and this checks whether that path CHANGED with the fix: dirty in the working tree, or touched by one of the fix-set's own commits.
+
+    THE COMMITTED ARM (operator-approved loop fix, ASKED:2026-12-04T04:45Z). `fix_ids` are the fix-set's commit shas. A clean path is proven when `fixset_files` lists it for those commits under provenance `"diff-tree"` and `_artifact_reachable` holds, read against `scripts` (the package.json scripts; None reads as none). The dirty test alone assumed the case is still uncommitted, and a case that landed inside the fix commit is clean: 6f45ac7825 carried .claude/hooks/stop/test-release-hold.py in its own commit and was asked for that case on about twelve stops. With no `fix_ids` (a tick-based fix-set, or a caller that has none) only the dirty arm applies. The dirty arm does not check reachability and the committed arm does.
 
     Deliberately weaker than the glob probe, and it says so: this proves the
-    case was written, not that it runs or that it fails on the defect. The
-    surface's own file in `.claude/skills/testing/` names the run that would. A path that does not exist, or exists unchanged, proves nothing.
+    case was written (and, on the committed arm, that the path, when it is a check script, is reached from `npm run ci`), not that it fails on the defect; the dirty arm does not show that it runs at all. The
+    surface's own file in `.claude/skills/testing/` names the run that would. A path that does not exist, or exists and neither arm finds changed, proves nothing.
     """
     # `.lstrip("./")` was the first spelling and it is wrong: lstrip takes a CHARACTER SET, so `.claude/hooks/...` came back as `claude/hooks/...` and every hook-surface artifact was reported as nonexistent. Strip the prefix.
     rel = str(artifact or "").strip()
@@ -1167,9 +1172,17 @@ def prove_named_artifact(root, artifact):
     full = pathlib.Path(root) / rel
     if not full.exists():
         return False, "named artifact %s does not exist" % rel
-    if not _is_dirty(rel, root):
+    if _is_dirty(rel, root):
+        return True, "named artifact %s was written or changed this session" % rel
+    files, provenance = fixset_files(root, fix_ids) if fix_ids else ([], "")
+    if provenance != "diff-tree" or rel not in files:
         return False, "named artifact %s exists but this session did not touch it" % rel
-    return True, "named artifact %s was written or changed this session" % rel
+    if not _artifact_reachable(root, scripts or {}, rel):
+        return False, (
+            "named artifact %s is committed in this fix-set but nothing `npm run ci` runs reaches it"
+            % rel
+        )
+    return True, "named artifact %s was committed in this fix-set" % rel
 
 
 def pytest_collects(rel, root):
@@ -1428,22 +1441,37 @@ def _is_dirty(rel, root):
     return bool(pr.stdout.strip())
 
 
-def apply_regression_verdict(rg, scripts, root, state, sig, lines, me8):
+def _hook_suite_citation(scripts, eg, root):
+    """True when `eg` cites a hook suite that is on disk and that `_hook_suite_reachable` finds run, exact or with a trailing "::name"/"#name" case qualifier and/or a leading "./" (the spellings `_citation_matches_gate` takes). The file must exist: `_hook_suite_reachable` reads the name only."""
+    rel = _clean_rel(re.split(r"::|#", eg, maxsplit=1)[0].strip())
+    if not rel or not (pathlib.Path(root) / rel).is_file():
+        return False
+    return _hook_suite_reachable(scripts, rel, root)
+
+
+def apply_regression_verdict(rg, scripts, root, state, sig, lines, me8, fix_ids=None):
     """('malformed'|'settle'|'block', payload, detail).
 
     Deterministic mapping from the judge's regression_gate object to an action, with every model claim VERIFIED against artifacts:
       applicable false                      -> settle 'not-applicable'
-      existing_gate is a REAL check:* key   -> settle 'covered'
-      existing_gate names a key that is not -> hallucinated coverage, counts
+      existing_gate is a REAL check:* key,
+      a manifest gate id or run path, or a
+      hook suite the suite driver runs      -> settle 'covered'
+      existing_gate names none of those     -> hallucinated coverage, counts
                                                as none, falls through
       recurring false                       -> settle 'one-off'
       a `- [?]` line carrying reggate:<sig> -> settle 'deferred' (the deferral
                                                machinery prints it every stop)
       a new/changed gate, wired + green     -> settle 'proven'
+      a non-gates surface whose named
+      artifact is dirty, or is in the
+      fix-set's commits and reachable       -> settle 'proven'
       otherwise: recurring AND ungated AND unproven AND undeferred -> block,
       naming the three exits. gate_needed=false with recurring=true and no
       real coverage is incoherent and blocks too; the REBUT exit lets the
-      judge re-answer coherently next stop."""
+      judge re-answer coherently next stop.
+
+    `fix_ids` are the fix-set's commit shas (fix_signals' ids). None derives them from the marker: the fix commits in `state["head"]..HEAD`, which is the commit unit fix_signals asks about first. A tick-based fix-set asked with no fix commit in that range has none, and its artifact is proven by the dirty arm only."""
     fields = (
         "applicable",
         "blind_spot",
@@ -1470,6 +1498,9 @@ def apply_regression_verdict(rg, scripts, root, state, sig, lines, me8):
         # bare id was checked.
         if _citation_matches_gate(eg, root):
             return "settle", "covered", eg
+        # A HOOK SUITE has no check:* key and no manifest run path: HOOK_SUITE_DRIVER globs it and pytest collects the driver under check:ci-pytest. The debt path already took that as reachable (`_artifact_reachable`); this path reported the same citation as hallucinated.
+        if _hook_suite_citation(scripts, eg, root):
+            return "settle", "covered", eg
         hall = eg
     if rg["recurring"] is False and not hall:
         return "settle", "one-off", str(rg["blind_spot"])[:160]
@@ -1484,7 +1515,14 @@ def apply_regression_verdict(rg, scripts, root, state, sig, lines, me8):
     # The other five surfaces. Only consulted when the judge routed AWAY from `gates`, so a static gate still has to clear the stricter probe above -- wired, reachable and green -- rather than being waved through by touching a file.
     surface = str(rg.get("surface") or "").strip()
     if surface and surface not in ("gates", "none"):
-        ok, note = prove_named_artifact(root, rg.get("artifact"))
+        if fix_ids is None:
+            fix_ids = [
+                sha
+                for sha, _d in _fix_commits(
+                    root, state.get("head", ""), C._git(root, "rev-parse", "HEAD")
+                )
+            ]
+        ok, note = prove_named_artifact(root, rg.get("artifact"), scripts, fix_ids)
         if ok:
             return "settle", "proven", ("%s (%s)" % (note, surface))[:300]
         if note:

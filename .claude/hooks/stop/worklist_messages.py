@@ -2190,8 +2190,8 @@ regression surfaces and only the first is a check-*.ts:
   install  install.sh, packaging, the updater, rdc.sh env. A case in the
            .ci/scripts/test/test-install-*.sh or test-rdc-*.sh that owns it.
   unit     a pure function. That package's __tests__ directory.
-  hooks    a .claude/hooks script. A case in its test-*.py/sh, CALLED FROM
-           .claude/hooks/test-hooks.sh.
+  hooks    a .claude/hooks script. A case in its test-*.py suite, which
+           .claude/rediacc_hooks/tests/test_hooks_delegates.py collects.
 
 Answering `gates` for a BEHAVIOURAL defect is the failure to avoid: a source
 assertion about a runtime bug proves the source still looks right, which is

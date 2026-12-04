@@ -797,7 +797,152 @@ with tempfile.TemporaryDirectory() as td, scratch_store(td) as wl:
         len(open_items) + 1,
     )
 
-if Tally.count < 97:
+
+# --- 10. a test shipped in the fix commit settles the fix-set (operator-approved loop fix, ASKED:2026-12-04T04:45Z). The fix 6f45ac7825 carried .claude/hooks/stop/test-release-hold.py in its own commit and was asked for that test again on about twelve stops: `prove_named_artifact` accepted a dirty path only, and a landed commit leaves the path clean.
+def hooks_verdict(artifact, existing=""):
+    """A judge answer that routes to the hooks surface and names `artifact`, citing `existing` as coverage."""
+    return {
+        "applicable": True,
+        "blind_spot": "nothing ran the release hold",
+        "existing_gate": existing,
+        "recurring": True,
+        "gate_needed": True,
+        "gate_proven": False,
+        "instruction": "add the case",
+        "surface": "hooks",
+        "artifact": artifact,
+    }
+
+
+def fresh_state(head):
+    return {"head": head, "gate_runs": {}, "seen_ticks": [], "fixsets": {}}
+
+
+def verdict_of(root, scripts, head, artifact, existing=""):
+    """(kind, payload) of `apply_regression_verdict` for one answer, against a fresh marker whose last-seen head is `head`."""
+    kind, payload, _detail = R.apply_regression_verdict(
+        hooks_verdict(artifact, existing),
+        scripts,
+        root,
+        fresh_state(head),
+        "feedfacecafe",
+        [],
+        "abcd1234",
+    )
+    return kind, payload
+
+
+with tempfile.TemporaryDirectory() as td:
+    root = pathlib.Path(td)
+    git(root, "init", "-q")
+    scripts = {
+        "ci": "npm run check:ci-pytest",
+        "check:ci-pytest": "python3 .ci/rediacc_ci/check_pytest.py",
+    }
+    (root / "package.json").write_text(json.dumps({"scripts": scripts}))
+    (root / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\ntestpaths = [".claude/rediacc_hooks/tests"]\n'
+        'python_files = ["test_*.py"]\n'
+    )
+    stop = root / ".claude" / "hooks" / "stop"
+    stop.mkdir(parents=True)
+    driver = root / R.HOOK_SUITE_DRIVER
+    driver.parent.mkdir(parents=True)
+    driver.write_text("def test_x(): pass\n")
+    for name in ("test-shipped.py", "test-untouched.py", "test-later.py", "wl_thing.py"):
+        (stop / name).write_text("print('before')\n")
+    # In the seed, because a suite file NEW since the marker's head is accepted on change by `prove_new_gate` for whatever fix is being asked about, which would settle every case below before the named artifact is read.
+    (stop / "test-orphan.sh").write_text("echo ok\n")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "seed")
+    seed = C._git(root, "rev-parse", "HEAD")
+    # The fix commit carries its own test, a shell script no runner reads, and the fixed module.
+    (stop / "test-shipped.py").write_text("print('after')\n")
+    (stop / "test-orphan.sh").write_text("echo ok again\n")
+    (stop / "wl_thing.py").write_text("print('fixed')\n")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "fix(hooks): the release hold")
+    # A later commit that is no fix changes another suite inside the same range.
+    (stop / "test-later.py").write_text("print('after')\n")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "chore(hooks): an unrelated edit")
+    shipped = ".claude/hooks/stop/test-shipped.py"
+    check(
+        "the fixture's tree is clean, so no dirty-path proof can apply",
+        C._git(root, "status", "--porcelain"),
+        "",
+    )
+    kind, payload = verdict_of(root, scripts, seed, shipped)
+    check("a clean artifact committed in the fix commit settles", kind, "settle")
+    check("...as proven", payload, "proven")
+    kind, _p = verdict_of(root, scripts, seed, ".claude/hooks/stop/test-untouched.py")
+    check("CONTROL: an untouched, uncommitted artifact still blocks", kind, "block")
+    kind, _p = verdict_of(root, scripts, seed, ".claude/hooks/stop/test-later.py")
+    check("an artifact only a non-fix commit of the range changed still blocks", kind, "block")
+    kind, payload = verdict_of(root, scripts, seed, ".claude/hooks/stop/test-orphan.sh")
+    check("an artifact in the fix commit that no runner reaches still blocks", kind, "block")
+    check(
+        "...and the block says the path is committed but unreached",
+        "nothing `npm run ci` runs" in payload,
+        True,
+    )
+    head = C._git(root, "rev-parse", "HEAD")
+    kind, _p = verdict_of(root, scripts, head, shipped)
+    check(
+        "CONTROL: with the marker already at HEAD the range holds no fix commit and the artifact blocks",
+        kind,
+        "block",
+    )
+    kind, _p = verdict_of(root, scripts, "", shipped)
+    check(
+        "CONTROL: a marker with no head names no fix commit and the artifact blocks", kind, "block"
+    )
+    check(
+        "the direct probe proves the artifact from the fix commit's id",
+        R.prove_named_artifact(root, shipped, scripts, [C._git(root, "rev-parse", "HEAD~1")])[0],
+        True,
+    )
+    check(
+        "CONTROL: the direct probe with no fix ids refuses the same clean path",
+        R.prove_named_artifact(root, shipped)[0],
+        False,
+    )
+    # A hook suite cited as EXISTING coverage: a real, driver-run suite is coverage, with or without a case qualifier.
+    kind, payload = verdict_of(root, scripts, head, "", existing=shipped)
+    check(
+        "a hook suite the driver runs is accepted as existing coverage",
+        (kind, payload),
+        ("settle", "covered"),
+    )
+    kind, payload = verdict_of(
+        root, scripts, head, "", existing="./" + shipped + "::case_release_hold"
+    )
+    check("...with a case qualifier and a leading ./ too", (kind, payload), ("settle", "covered"))
+    kind, payload = verdict_of(
+        root, scripts, head, "", existing=".claude/hooks/stop/test-absent.py"
+    )
+    check("CONTROL: a hook suite that is not on disk is no coverage", kind, "block")
+    check("...and is reported as hallucinated", "HALLUCINATED" in payload, True)
+    kind, _p = verdict_of(root, scripts, head, "", existing=".claude/hooks/stop/test-orphan.sh")
+    check("CONTROL: a hook test-*.sh no runner reads is no coverage", kind, "block")
+    kind, _p = verdict_of(root, scripts, head, "", existing=".claude/hooks/stop/wl_thing.py")
+    check("CONTROL: a hook module that is no suite is no coverage", kind, "block")
+    driver.unlink()
+    kind, _p = verdict_of(root, scripts, head, "", existing=shipped)
+    check("CONTROL: with the driver gone the cited suite is no coverage", kind, "block")
+    kind, _p = verdict_of(root, scripts, seed, shipped)
+    check("CONTROL: ...and the artifact in the fix commit no longer settles", kind, "block")
+
+# The judge prompt names the runner that exists. `.claude/hooks/test-hooks.sh` retired with the bash batteries, and a prompt naming it sent the judge's instruction to a file nobody can add a case to.
+check("the judge prompt names the hook suite driver", R.HOOK_SUITE_DRIVER in M.REGGATE_PROMPT, True)
+check("...and not the retired shell runner", "test-hooks.sh" in M.REGGATE_PROMPT, False)
+check(
+    "CONTROL: the driver the prompt names is a real file in this tree",
+    (pathlib.Path(__file__).resolve().parents[3] / R.HOOK_SUITE_DRIVER).is_file(),
+    True,
+)
+
+if Tally.count < 122:
     Tally.fails += 1
     print(
         "FAIL  only %d control(s) ran; the file is not being executed as written" % Tally.count,
