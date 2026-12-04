@@ -1360,7 +1360,11 @@ def test_control_the_real_current_queue_sig_takes_one_argument_and_reads_unknown
             "open_sig": "y",
         }
     ]
-    assert WN.judge_round(tmp_path, rows[0], None, NOW) != ""
+    assert WN.judge_round(tmp_path, rows[0], None, NOW) == WN.WHY_STATE_SIG
+    # The unreadable queue never raises out of due(): the judged round does not count, so the check fires and names why.
+    fires, facts = WN.due(rows, "s", NOW, 1, root=tmp_path)
+    assert fires is True
+    assert facts["not_counted"] == WN.WHY_STATE_SIG
 
 
 # ---- `--writers-now-survey` and `--survey-judge` (operator ruling ASKED:2026-12-04T05:47Z, writer W4) ----

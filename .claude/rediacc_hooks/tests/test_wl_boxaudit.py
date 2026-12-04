@@ -1033,8 +1033,10 @@ def test_bind_control_the_console_only_reading_is_unchanged_beside_a_submodule(b
     sub = _sub_init(bound)
     _commit(sub, "s1.txt", _trailer("free"))
     _bump(bound)
-    assert BA.trailer_links(bound.root, base) != before, (
-        "the submodule trailer is read while the checkout exists"
+    with_sub = BA.trailer_links(bound.root, base)
+    assert with_sub != before, "the submodule trailer is read while the checkout exists"
+    assert with_sub[(PLAN, BSIG["lease"])] == before[(PLAN, BSIG["lease"])], (
+        "the console link is unchanged beside the submodule"
     )
     # A registered submodule that is not checked out reads as no links, not as an error.
     shutil.rmtree(sub)

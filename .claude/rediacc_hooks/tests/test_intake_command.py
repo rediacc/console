@@ -21,7 +21,11 @@ def _allowed():
 def test_brief_copy_is_secret_scanned_before_staging():
     t = _text()
     assert "scripts/gates/check-tracked-credentials.ts" in t
-    assert t.index("check-tracked-credentials.ts") < t.index("--plan-new")
+    body = t.split("\n---\n", 2)[-1]
+    assert "check-tracked-credentials.ts" in body, (
+        "the scan step lives in the body, not only the allowlist"
+    )
+    assert body.index("check-tracked-credentials.ts") < body.index("--plan-new")
     assert "refuses the copy" in t
 
 

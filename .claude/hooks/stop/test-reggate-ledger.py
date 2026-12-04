@@ -1004,8 +1004,16 @@ _calls = re.findall(
 )
 check("the Stop segment calls apply_regression_verdict exactly once", len(_calls), 1)
 check(
+    "CONTROL: a call handing `reg_ids or None` or `reg_ids_all` is not read as the fix-set's own ids",
+    any(
+        ln.strip() == "fix_ids=reg_ids,"
+        for ln in ("fix_ids=reg_ids or None,", "fix_ids=reg_ids_all,")
+    ),
+    False,
+)
+check(
     "...and passes the fix-set's own ids",
-    bool(_calls) and "fix_ids=reg_ids" in _calls[0],
+    bool(_calls) and any(ln.strip() == "fix_ids=reg_ids," for ln in _calls[0].splitlines()),
     True,
 )
 
