@@ -22,16 +22,16 @@ Body-Sig: f6bb4556ef4e92ae
 Anchor: in-diff
 Claim: The docstring says `--dry-run` writes the survey and the UNSURE file and records nothing, but the code writes the armed brief drafts (`_survey_armed_drafts`, called at line 3594) before the `if dry:` branch, so a dry run also writes the `-armed/` directory.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed a8ddbeab7b9c974a23a07dbe2f771c7ed1a9fcb0 | d778be9d 2026-12-04T19:05:00Z
 
 ### dd8ff8db.2 [medium] .claude/hooks/stop/wl_cli.py:3443
 Anchor: in-diff
 Claim: `_survey_plans` returns [] on an OSError reading QUEUE.md, so when plan words are given and the queue is unreadable the round compiles with no plans and is recorded with no error, which can clear the writers-now-due check for the window.
 Class: swallowed-error
-Resolution: open
+Resolution: fixed a8ddbeab7b9c974a23a07dbe2f771c7ed1a9fcb0 | d778be9d 2026-12-04T19:05:01Z
 
 ### dd8ff8db.3 [low] .claude/hooks/stop/wl_cli.py:3620
 Anchor: in-diff
 Claim: On a rerun onto the same survey path the seeds file is rewritten from the wider window, but the ledger row that start_round appended keeps the seed count of its own narrower window, so the row's seed_count can disagree with the survey's Seeds table.
 Class: other
-Resolution: open
+Resolution: fixed a8ddbeab7b9c974a23a07dbe2f771c7ed1a9fcb0 | d778be9d 2026-12-04T19:05:01Z
