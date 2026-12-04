@@ -2798,6 +2798,26 @@ def test_control_gc_keeps_a_dirty_tree_without_discard(repo):
     assert (tree / "scratch.txt").is_file()
 
 
+def test_gc_waives_a_dirty_path_the_live_branch_already_holds(gc_repo):
+    """Working-tree design 1: a finished tree whose only dirty path holds the blob the live tip holds there is removed, with no --discard-dirty."""
+    repo = gc_repo
+    tree = make_tree(repo, "same")
+    spike.write(repo.root / "landed.txt", "landed elsewhere\n")
+    spike.commit_all(repo.root, "console: landed through another commit")
+    spike.write(tree / "landed.txt", "landed elsewhere\n")
+    listing = run_gc(repo.root)
+    assert row_of(listing.stdout, "same").split()[0] == "DELETE", listing.stdout
+
+
+def test_control_gc_keeps_a_dirty_path_whose_blob_the_live_branch_lacks(gc_repo):
+    repo = gc_repo
+    tree = make_tree(repo, "differs")
+    spike.write(repo.root / "landed.txt", "landed elsewhere\n")
+    spike.commit_all(repo.root, "console: landed through another commit")
+    spike.write(tree / "landed.txt", "a different edit\n")
+    kept_by(run_gc(repo.root).stdout, "differs", "rule 3")
+
+
 def test_gc_discard_dirty_removes_the_named_tree_and_prints_the_reason(repo):
     made = run_lease(repo.root, "--name", "dirty-done", "--owner", "cli")
     assert made.returncode == 0, made.stderr
@@ -4118,19 +4138,36 @@ def _advance_sub(repo):
     return spike.must(sub, "rev-parse", "HEAD")
 
 
-def test_lease_refuses_a_submodule_ahead_of_its_gitlink_and_leaves_nothing(tmp_path):
+def test_lease_commits_the_gitlink_of_a_clean_submodule_ahead_and_cuts_at_it(tmp_path):
+    """Working-tree design 2: a submodule strictly ahead, clean and not mid-pick gets its gitlink committed by the cut, which then cuts at it."""
     repo = make_repo(tmp_path.resolve())
     committed = spike.must(repo.root, "rev-parse", "HEAD:%s" % SUB)
     head = _advance_sub(repo)
+    result = run_lease(repo.root, "--name", "t")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(repo.root, "rev-parse", "HEAD:%s" % SUB) == head
+    assert committed != head
+    tree = pathlib.Path(result.stdout.splitlines()[-1])
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") == head
+    assert spike.out(repo.root, "status", "--porcelain", "--", SUB) == ""
+
+
+def test_lease_refuses_a_dirty_submodule_ahead_of_its_gitlink_and_leaves_nothing(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    committed = spike.must(repo.root, "rev-parse", "HEAD:%s" % SUB)
+    head = _advance_sub(repo)
+    spike.write(repo.root / SUB / "wip.txt", "wip\n")
     before = shared_state(repo)
     result = run_lease(repo.root, "--name", "t")
     assert result.returncode == 1, result.stdout
     assert committed in result.stderr
     assert head in result.stderr
     assert "git commit -F <msg-file> -- %s" % SUB in result.stderr
+    assert "the cut could not commit it" in result.stderr
     assert result.stdout == ""
     leaves_nothing(repo, "t")
     assert shared_state(repo) == before
+    assert spike.must(repo.root, "rev-parse", "HEAD:%s" % SUB) == committed
 
 
 def test_lease_refuses_a_staged_gitlink_that_differs_from_the_tip(tmp_path):
@@ -4152,11 +4189,13 @@ def test_lease_at_committed_gitlinks_cuts_and_names_what_it_lacks(tmp_path):
     assert head in result.stderr
     tree = pathlib.Path(result.stdout.splitlines()[-1])
     assert spike.must(tree / SUB, "rev-parse", "HEAD") == committed
+    assert spike.must(repo.root, "rev-parse", "HEAD:%s" % SUB) == committed
 
 
 def test_lease_hook_refuses_the_same_state(tmp_path):
     repo = make_repo(tmp_path.resolve())
     _advance_sub(repo)
+    spike.write(repo.root / SUB / "wip.txt", "wip\n")
     result = subprocess.run(
         [sys.executable, "-m", "rediacc_ci.dev.worktree", "lease-hook"],
         cwd=str(paths.CI_DIR),

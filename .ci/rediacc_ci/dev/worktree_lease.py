@@ -30,7 +30,7 @@ from typing import NamedTuple
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import host_slots
-from rediacc_ci.dev import worktree_land_run
+from rediacc_ci.dev import lease_dirty, lease_gitlinks, worktree_land_run
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.release import release_notes
 
@@ -620,7 +620,18 @@ def make_lease(root, *, name="", owner="", agent="", tree="", at_committed=False
     if tree != TREE_LANDING:
         moved = _moved_gitlinks(root, held)
         if moved and not at_committed:
-            raise LeaseRefusedError(_moved_message(moved))
+            # Working-tree design 2: a clean submodule strictly ahead gets the gitlink commit the refusal used to print, under the land lock, and the cut reads the new tip.
+            healed = lease_gitlinks.heal(root, moved, emit=log.info)
+            if isinstance(healed, str):
+                raise LeaseRefusedError(
+                    _moved_message(moved) + "\nthe cut could not commit it: " + healed
+                )
+            if healed:
+                tip = tree_tip(root, tree)
+                held = gitlinks_at(root, tip)
+                moved = _moved_gitlinks(root, held)
+            if moved:
+                raise LeaseRefusedError(_moved_message(moved))
         if moved:
             lacks = ", ".join(
                 "%s (checkout %s, lease %s)" % (sub, head, sha) for sub, sha, head, _ in moved
@@ -2023,6 +2034,9 @@ def _repo_facts(tree, key, tip, pin, base):
         return {"dirty": 0, "commits": []}, ["%s: %s has no live tip" % (RULE_LANDED, key)]
     problems = []
     rows = _dirty_rows(tree)
+    if rows:
+        # A path whose content the live branch already holds keeps nothing a removal could lose (working-tree design 1); the land's own refusal, `_lease_dirty`, stays unwaived.
+        rows = lease_dirty.unwaived(tree, rows, tip)
     dirty = len(rows or ())
     if rows is None:
         problems.append("%s: git status failed in %s" % (RULE_CLEAN, key))
