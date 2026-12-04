@@ -3786,6 +3786,8 @@
       "offlineNoCache": "Config server {{server}} is unreachable and config \"{{config}}\" has no offline cache yet. Run \"{{cmd}}\" once the server is reachable to seed the cache.",
       "writeFailedClosed": "Cannot save: config \"{{config}}\" is stored on {{server}}, which is unreachable. The change was NOT saved.",
       "writeFailedServerError": "Cannot save: config \"{{config}}\" is stored on {{server}}, which answered with an error (HTTP {{status}}). The change was NOT saved.",
+      "configMovedRepointed": "Config \"{{config}}\" moved to team store {{store}} when team isolation was turned on. This device holds a slot there, so its pointer now names that store. Run the command again.",
+      "configMovedEnrol": "Config \"{{config}}\" moved to team store {{store}} when team isolation was turned on, and this device holds no slot there. Enrol it with `{{cmd}}`, then run the command again.",
       "teamForbidden": "Config \"{{config}}\" belongs to a team this account is not a member of, so the config server refused it. Ask an owner or admin of the organization to add this account to that team.",
       "teamForbiddenCachePurged": "The offline copy of config \"{{config}}\" was removed from this device. Copies made before the removal are not recalled.",
       "teamNotFound": "Config \"{{config}}\" names team {{team}}, which is not a team of this organization. Run \"{{cmd}}\" again to pick a team of the organization.",

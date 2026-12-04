@@ -49,6 +49,14 @@ export interface ConfigConflictHead {
   updatedBy: string | null;
 }
 
+/** A 409 `config_moved`: where the isolation ceremony moved the config, and whether this account holds a passkey slot there. */
+export interface ConfigMovedTarget {
+  storeId: string;
+  configId: string;
+  teamId: string | null;
+  slot: boolean;
+}
+
 export class ConfigServerError extends Error {
   constructor(
     message: string,
@@ -65,7 +73,9 @@ export class ConfigServerError extends Error {
     /** A 409 `config_exists_for_team` or `config_name_taken`: the config the team already holds, or the one holding the name. */
     public readonly existingConfigId?: string,
     /** A 409 version conflict: the server's current version, its time and its author. */
-    public readonly head?: ConfigConflictHead
+    public readonly head?: ConfigConflictHead,
+    /** A 409 `config_moved`: the store the config now lives in. */
+    public readonly moved?: ConfigMovedTarget
   ) {
     super(message);
     this.name = 'ConfigServerError';
@@ -97,6 +107,9 @@ function serverErrorFrom(
     newServerToken?: string;
     mismatchedPaths?: unknown;
     configId?: unknown;
+    storeId?: unknown;
+    teamId?: unknown;
+    slot?: unknown;
     currentVersion?: unknown;
     lastModified?: unknown;
     updatedBy?: unknown;
@@ -111,6 +124,17 @@ function serverErrorFrom(
     typeof parsed.configId === 'string'
       ? parsed.configId
       : undefined;
+  const moved =
+    parsed.code === 'config_moved' &&
+    typeof parsed.storeId === 'string' &&
+    typeof parsed.configId === 'string'
+      ? {
+          storeId: parsed.storeId,
+          configId: parsed.configId,
+          teamId: typeof parsed.teamId === 'string' ? parsed.teamId : null,
+          slot: parsed.slot === true,
+        }
+      : undefined;
   return new ConfigServerError(
     msg,
     status,
@@ -118,7 +142,8 @@ function serverErrorFrom(
     parsed.newServerToken,
     paths,
     existingConfigId,
-    conflictHeadFrom(parsed)
+    conflictHeadFrom(parsed),
+    moved
   );
 }
 

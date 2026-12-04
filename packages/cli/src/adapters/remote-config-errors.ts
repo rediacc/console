@@ -6,7 +6,11 @@
 
 import { t } from '../i18n/index.js';
 import { getEffectiveConfigName, rdcCommand } from '../services/config/config-name.js';
-import { type ConfigConflictHead, ConfigServerError } from '../services/config/config-server-client.js';
+import {
+  type ConfigConflictHead,
+  type ConfigMovedTarget,
+  ConfigServerError,
+} from '../services/config/config-server-client.js';
 import type { RemoteConfig } from '../types/index.js';
 
 // ─── Error Classes ──────────────────────────────────────────────────────
@@ -124,6 +128,30 @@ export class RemoteConfigNameTakenError extends Error {
   ) {
     super(serverMessage);
     this.name = 'RemoteConfigNameTakenError';
+  }
+}
+
+/**
+ * The server answered a pull or push with 409 `config_moved` (PLAN-config-modes D6): team
+ * isolation moved the config into `moved.storeId`. `repointed` is true when this device holds a
+ * slot there and its pointer now names the new store; false when it holds none, in which case the
+ * pointer is left alone and the message carries the one `rdc vault enable` line that enrols it.
+ * Either way the request itself was not served, so the command exits non-zero.
+ */
+export class RemoteConfigMovedError extends Error {
+  constructor(
+    public readonly moved: ConfigMovedTarget,
+    public readonly repointed: boolean,
+    configName: string
+  ) {
+    super(
+      t(repointed ? 'commands.vault.configMovedRepointed' : 'commands.vault.configMovedEnrol', {
+        config: configName,
+        store: moved.storeId,
+        cmd: rdcCommand('vault enable', configName),
+      })
+    );
+    this.name = 'RemoteConfigMovedError';
   }
 }
 
@@ -437,6 +465,10 @@ function classifyServerAnswer(
 /** A 409, by its code. */
 function classifyConflict(error: ConfigServerError, configName: string): Error {
   switch (error.code) {
+    case 'config_moved':
+      return error.moved
+        ? new RemoteConfigMovedError(error.moved, error.moved.slot, configName)
+        : new RemoteVersionConflictError(error.message);
     // The refusal names the store's generation, newer than the one this push was sealed under.
     case 'stale_cek_generation':
       return new RemoteStaleSlotError({ cause: error }, configName);

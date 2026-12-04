@@ -37,6 +37,7 @@ import type { SecureStorage, SyncReadableSecureStorage } from '../utils/secure-s
 import { clearSealKeyCache, readCachedSecret } from './config-seal-key.js';
 import {
   findUnreachable,
+  RemoteConfigMovedError,
   RemoteConfigUndecryptableError,
   RemoteEnvelopeTooOldError,
   RemotePreconditionError,
@@ -70,6 +71,7 @@ export {
   isNetworkError,
   RemoteAuthError,
   RemoteConfigExistsForTeamError,
+  RemoteConfigMovedError,
   RemoteConfigNameTakenError,
   RemoteConfigUndecryptableError,
   RemoteEnvelopeTooOldError,
@@ -678,11 +680,31 @@ export class RemoteConfigAdapter {
     }
   }
 
-  private fetch<T>(
+  private async fetch<T>(
     lease: TokenLease,
     path: string,
     options?: { method?: string; body?: unknown }
   ): Promise<{ data: T }> {
-    return this.http.fetch<T>(lease, path, options);
+    try {
+      return await this.http.fetch<T>(lease, path, options);
+    } catch (error) {
+      if (error instanceof RemoteConfigMovedError && error.repointed) await this.repoint(error);
+      throw error;
+    }
+  }
+
+  /**
+   * Point this config's local pointer at the store the isolation ceremony moved it to (D6). Only
+   * called for a device that holds a slot in that store: a pointer is never re-pointed to a store
+   * the device cannot open.
+   */
+  private async repoint(moved: RemoteConfigMovedError): Promise<void> {
+    const { storeId, teamId } = moved.moved;
+    const { configFileStorage } = await import('./config-file-storage.js');
+    await configFileStorage.update(this.configName, (config) =>
+      config.remote
+        ? { ...config, remote: { ...config.remote, storeId, teamId: teamId ?? undefined } }
+        : config
+    );
   }
 }
