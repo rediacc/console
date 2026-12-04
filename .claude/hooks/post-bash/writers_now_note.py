@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PostToolUse(Bash): name a due /writers-now round inside a long turn, not only at the next stop.
 
-WHY (operator report 2026-11-25: no writers-now rounds were visible at effort high). `writers-now-due` is a Stop-hook check, so it can fire only when a turn ends. Measured on session d778be9d over 2026-11-24/25: rounds started 63 to 107 minutes apart against the then 60-minute window (cut to 30 and then to 20 minutes, `wl_writersnow.WINDOW_MIN`, by the operator requests of 2026-11-26), because the lead's turns (landings, merged-tree checks, gate repairs) ran 30 to 90 minutes and the due round waited for the turn to end. This note reads the same `wl_writersnow.due` verdict after every Bash call and, at effort `high`, adds one line of context naming the round as due, at most once per NOTE_EVERY_MIN minutes per session, so the round starts inside the turn.
+WHY (operator report 2026-11-25: no writers-now rounds were visible at the then effort high, now `on`). `writers-now-due` is a Stop-hook check, so it can fire only when a turn ends. Measured on session d778be9d over 2026-11-24/25: rounds started 63 to 107 minutes apart against the then 60-minute window (cut to 30 and then to 20 minutes, `wl_writersnow.WINDOW_MIN`, by the operator requests of 2026-11-26), because the lead's turns (landings, merged-tree checks, gate repairs) ran 30 to 90 minutes and the due round waited for the turn to end. This note reads the same `wl_writersnow.due` verdict after every Bash call and, at effort `high`, adds one line of context naming the round as due, at most once per NOTE_EVERY_MIN minutes per session, so the round starts inside the turn.
 
 The capacity refill rides the same note and the same throttle (operator asks 2026-11-25 and 2026-11-26): whatever the clock says, `wl_writersnow.capacity` and `assess` name every unstaffed startable cluster of the newest survey while the roster's estimate counts fewer than CAPACITY_FLOOR live writers, or name a new round as due once that survey is at least REFRESH_GAP_MIN minutes old and has no free cluster left or REFRESH_TICKS of its boxes were ticked; a clock-due note below the floor names the free slots and those clusters too.
 
@@ -36,7 +36,7 @@ NOTE_EVERY_MIN = 5
 
 
 # A stamp dated in the future (a clock stepped back) has a negative age and holds nothing, for this throttle and the note throttle above alike.
-# Seconds a quiet verdict (nothing due) is reused before the store, QUEUE.md and the roster are read again: the throttle above is set only when a note is emitted, so without this every Bash call of a quiet turn at effort high re-read all three (review 7d036d68.3). A round that falls due inside this gap is named at most this much later.
+# Seconds a quiet verdict (nothing due) is reused before the store, QUEUE.md and the roster are read again: the throttle above is set only when a note is emitted, so without this every Bash call of a quiet turn at effort on re-read all three (review 7d036d68.3). A round that falls due inside this gap is named at most this much later.
 QUIET_EVERY_SEC = 60
 
 
@@ -72,7 +72,7 @@ def _touch(me8):
 
 
 def note_for(doc, now=None):
-    """The note text for one PostToolUse payload, or "" when neither a round nor a refill is due, effort is below `high`, or a note was given within NOTE_EVERY_MIN minutes."""
+    """The note text for one PostToolUse payload, or "" when neither a round nor a refill is due, effort is `off`, or a note was given within NOTE_EVERY_MIN minutes."""
     now = time.time() if now is None else now
     session = str(doc.get("session_id") or "")
     if len(session) < 8:
@@ -91,7 +91,7 @@ def note_for(doc, now=None):
         return ""
     root = pathlib.Path(root)
     got, _problems = wl_planqueue.settings_for(root)
-    if got.effort != "high":
+    if got.effort != "on":
         return ""
     rows = wl_writersnow.read_rounds(root)
     fires, facts = wl_writersnow.due(
@@ -126,7 +126,7 @@ def note_for(doc, now=None):
         _touch(me8)
         f = wl_writersnow.staff_fields(cap, me8)
         return (
-            "WRITERS-NOW STAFF (%d live target(s) unstaffed, effort high): start the runner(s) now "
+            "WRITERS-NOW STAFF (%d live target(s) unstaffed, effort on): start the runner(s) now "
             "from round %s's survey %s, no new survey, then record each with `runner:<target>`:\n%s"
             % (f["n"], f["round"], f["survey"], f["rows"])
         )
@@ -135,7 +135,7 @@ def note_for(doc, now=None):
         age = facts.get("age")
         since = "no round yet" if age is None else "last round %d min ago" % int(age)
         return (
-            "WRITERS-NOW DUE (%s, %d open Promoted box(es), effort high): start the round now, "
+            "WRITERS-NOW DUE (%s, %d open Promoted box(es), effort on): start the round now, "
             "inside this turn: `.claude/hooks/stop/worklist.py --writers-now-start %s <survey "
             "path>` and the survey agent (.claude/commands/writers-now.md steps 0 and 1). The Stop "
             "hook blocks on it at the next stop anyway; starting it here keeps the 20-minute "
@@ -144,7 +144,7 @@ def note_for(doc, now=None):
     if kind == "due":
         _touch(me8)
         return (
-            "WRITERS-NOW DUE (%s, %d open Promoted box(es), effort high): start the next round now, "
+            "WRITERS-NOW DUE (%s, %d open Promoted box(es), effort on): start the next round now, "
             "inside this turn: `.claude/hooks/stop/worklist.py --writers-now-start %s <survey "
             "path>` and the survey agent (.claude/commands/writers-now.md steps 0 and 1)."
             % (why, facts["open"], me8)
@@ -154,7 +154,7 @@ def note_for(doc, now=None):
         f = wl_writersnow.refill_fields(cap, me8)
         return (
             "WRITERS-NOW REFILL (%d live writer(s) against a floor of %d, %d slot(s) free, effort "
-            "high): start %d writer(s) now from round %s's survey %s, no new survey: %s. Each takes "
+            "on): start %d writer(s) now from round %s's survey %s, no new survey: %s. Each takes "
             "its cluster's section 4 line in a lease, every free cluster in one message (presumed "
             "independent unless the file lists overlap); the item text carries the cluster's sigs."
             % (

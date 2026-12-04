@@ -599,6 +599,8 @@ DEADCODE_CONSUMERS = (
     # `wl_worktrees.resolve_open_item` is called from the lease verb, and `wl_planqueue.number_notes` from the plan-folders gate.
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "dev" / "worktree_lease.py",
     wlfix.STOP_DIR.parents[2] / ".ci" / "rediacc_ci" / "quality" / "plan_folders.py",
+    # The mid-turn writers-now note renders its own STAFF and REFILL lines from wl_writersnow.staff_fields and refill_fields, since `ready-unstaffed` took the Stop hook's copies of them (operator ruling ASKED:2026-12-04, item #57610e77).
+    wlfix.STOP_DIR.parent / "post-bash" / "writers_now_note.py",
 )
 
 

@@ -67,16 +67,16 @@ WHAT IS ASSERTED, one rule per planted control in `--selftest`:
       wl_checklist's per-slug `_ckey` classes), never listed by hand, so a new
       check with no row is a finding and a row for a check that no longer
       exists is too. Every FLOOR key (`wl_floor.FLOOR`, the sealed literal) is
-      `floor` and no other key is; `block` is never below `advise`; a blocking
-      key carries `block`, an advisory-only key does not; every level's bundle
+      `floor` and no other key is; every other row is `on` or `none` (two
+      levels since the operator ruling of 2026-12-04); every level's bundle
       sets every switch with the right type; the `tuned` section the effort
       tuner writes (agent/plans/PLAN-stop-hook-effort-tuning.md T5) names only
       table rows, never a FLOOR key, each with `tuned_at`, `review_after` and a
       direction (`wl_effort_tune.tuned_problems`). `--effort-table [<path>]`
       judges that rule alone, against the real table or a planted copy, in
       about a second; `--selftest` plants an unknown key, a missing key, a
-      demoted FLOOR key, a tuned FLOOR key and `block` below `advise`, and each
-      must red.
+      demoted FLOOR key, a tuned FLOOR key and a row of the retired
+      three-level dial, and each must red.
   R9  THE CROSS-REFERENCE HEADERS RESOLVE (W12 P3.4b). `Supersedes:`, `Extends:`
       and `Related:` were taught to PARSE by P3.4a -- `wl_planrec.HEADER_FIELD_KEYS`
       lists them so a `# PLAN: ...` heading is not read as a field -- and nothing
@@ -1642,7 +1642,8 @@ def effort_table_only(root, argv):
             print("    %s" % p, file=sys.stderr)
         return 1
     print(
-        "✓ effort table: %s; every key once, the FLOOR marked floor, no block below advise." % note
+        "✓ effort table: %s; every key once, the FLOOR marked floor, every other row on or none."
+        % note
     )
     return 0
 
@@ -1692,12 +1693,10 @@ def selftest_effort():
         ck(label, any(needle in p for p in got), "; ".join(got[:3]) or "(silent)")
 
     floor_key = min(EF.wl_floor.FLOOR)
-    graded = next(
-        k for k, v in sorted(table["checks"].items()) if isinstance(v, dict) and "block" in v
-    )
+    graded = next(k for k, v in sorted(table["checks"].items()) if v == {"block": EF.ON_MARK})
     planted(
         "RE: an unknown key reds",
-        lambda t: t["checks"].__setitem__("no-such-check", {"block": "high", "advise": "smart"}),
+        lambda t: t["checks"].__setitem__("no-such-check", {"block": "on"}),
         "no-such-check is not a key the hook produces",
     )
     planted(
@@ -1707,7 +1706,7 @@ def selftest_effort():
     )
     planted(
         "RE: a demoted FLOOR key reds",
-        lambda t: t["checks"].__setitem__(floor_key, {"block": "high", "advise": "smart"}),
+        lambda t: t["checks"].__setitem__(floor_key, {"block": "on"}),
         "%s is a FLOOR key" % floor_key,
     )
     planted(
@@ -1723,47 +1722,57 @@ def selftest_effort():
         "tuned: %s is a FLOOR key" % floor_key,
     )
     planted(
-        "RE: block below advise reds",
-        lambda t: t["checks"].__setitem__(graded, {"block": "smart", "advise": "high"}),
-        "blocks at smart, below its advise level high",
+        "RE: a row value outside on|none reds",
+        lambda t: t["checks"].__setitem__(graded, {"block": "sometimes"}),
+        'checks: %s: expected {"block": "on|none"}' % graded,
+    )
+    planted(
+        "RE: a key that is not FLOOR marked floor reds",
+        lambda t: t["checks"].__setitem__(graded, {"block": "floor"}),
+        "%s is marked floor but is not in wl_floor.FLOOR" % graded,
     )
     planted(
         "RE: a bundle switch of the wrong type reds",
-        lambda t: t["bundles"]["smart"].__setitem__("cadence", "on"),
-        "bundles.smart.cadence: expected bool",
+        lambda t: t["bundles"]["on"].__setitem__("cadence", "on"),
+        "bundles.on.cadence: expected bool",
     )
-    # THE RETIRED LEVEL (operator order 2026-12-04: the levels are quiet, smart, high). `wl_effort.verdict` answers BLOCK for a threshold it cannot rank, so a table that still carries `low` would block that key at every level; each place the old table named it reds here.
-    retired = "low"
-    ck("RE CONTROL: the retired level is not a level", retired not in EF.LEVELS, repr(EF.LEVELS))
+    # THE RETIRED DIAL (operator ruling ASKED:2026-12-04, item #57610e77: the levels are off and on; quiet, smart, high, low and the advise tier are retired). `wl_effort.verdict` answers BLOCK for a row it cannot read, so a table that still carries a threshold of the old dial would block that key at every level; each place the old table named a level reds here.
+    for retired in EF.RETIRED:
+        ck(
+            "RE CONTROL: the retired level %s is not a level" % retired,
+            retired not in EF.LEVELS,
+            repr(EF.LEVELS),
+        )
+    retired = "smart"
     planted(
-        "RE: a threshold naming the retired level reds",
-        lambda t: t["checks"].__setitem__(graded, {"block": "smart", "advise": retired}),
-        "checks: %s: a level outside %s" % (graded, "|".join(EF.LEVELS)),
+        "RE: a row carrying thresholds of the retired dial reds",
+        lambda t: t["checks"].__setitem__(graded, {"block": "high", "advise": retired}),
+        'checks: %s: expected {"block": "on|none"}' % graded,
     )
     planted(
-        "RE: a bundle for the retired level reds",
-        lambda t: t["bundles"].__setitem__(retired, dict(t["bundles"]["quiet"])),
+        "RE: a bundle for a retired level reds",
+        lambda t: t["bundles"].__setitem__(retired, dict(t["bundles"]["off"])),
         "bundles.%s: unknown level" % retired,
     )
     planted(
-        "RE: a levels list carrying the retired level reds",
-        lambda t: t.__setitem__("levels", ["quiet", retired, "smart", "high"]),
+        "RE: a levels list carrying the retired levels reds",
+        lambda t: t.__setitem__("levels", ["quiet", "smart", "high"]),
         "levels: expected %s" % list(EF.LEVELS),
     )
     planted(
-        "RE: a tuned `from` entry naming the retired level reds",
+        "RE: a tuned `from` entry of the retired dial reds",
         lambda t: t.__setitem__(
             "tuned",
             {
                 graded: {
                     "direction": "demote",
-                    "from": {"block": "smart", "advise": retired},
+                    "from": {"block": "high", "advise": retired},
                     "tuned_at": "2026-10-14T00:00:00Z",
                     "review_after": "2026-10-28T00:00:00Z",
                 }
             },
         ),
-        "tuned: %s: from.advise names %r" % (graded, retired),
+        "tuned: %s: from is " % graded,
     )
     return bad
 
@@ -2388,8 +2397,8 @@ def selftest():
             PQ.problems(root) != [],
             "a stale section was accepted",
         )
-        # RQ-SETTINGS: a clean block is silent, `effort: highh` is a finding, and `--update` keeps the block byte for byte.
-        with_block = PQ.set_settings(fresh, {"effort": "high"})
+        # RQ-SETTINGS: a clean block is silent, `effort: onn` is a finding, and `--update` keeps the block byte for byte.
+        with_block = PQ.set_settings(fresh, {"effort": "on"})
         ck("RQ-SETTINGS CONTROL: a block is created above Promoted", "```stop-hook" in with_block)
         R.write_atomic(queue_path, with_block)
         ck(
@@ -2397,21 +2406,21 @@ def selftest():
             PQ.settings_for(root)[1] == [],
             f"got {PQ.settings_for(root)[1]}",
         )
-        bad_block = with_block.replace("effort: high", "effort: highh", 1)
+        bad_block = with_block.replace("effort: on", "effort: onn", 1)
         ck(
             "RQ-SETTINGS CONTROL: the perturbation actually changes the file",
             bad_block != with_block,
         )
         R.write_atomic(queue_path, bad_block)
         ck(
-            "RQ-SETTINGS: `effort: highh` is reported",
+            "RQ-SETTINGS: `effort: onn` is reported",
             PQ.settings_for(root)[1] != [],
             "a malformed value was accepted",
         )
         PQ.problems(root, update=True)
         ck(
             "RQ-SETTINGS CONTROL: --update keeps the block byte for byte",
-            "effort: highh" in queue_path.read_text(encoding="utf-8"),
+            "effort: onn" in queue_path.read_text(encoding="utf-8"),
             f"{queue_path.read_text(encoding='utf-8')[:200]!r}",
         )
         # RQ-MOVED, red first: the same entry is silent while its plan is live, and a finding once the file is a moved stub. The live half comes first so a moved_problems that fired on everything cannot pass.

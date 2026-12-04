@@ -282,14 +282,20 @@ def test_l6_the_queue_switch_turns_the_stop_path_off_and_only_it(wl):
     wl.say("working\n\n## Remaining\n- the item")
     assert "OPEN worklist item" in wl.run().out
     # The retired key and a malformed level both keep every check on.
-    for bad in ("stop_hook: off", "effort: of", "effort: quiet\neffort: quiet", "effort: off"):
+    for bad in (
+        "stop_hook: off",
+        "effort: of",
+        "effort: off\neffort: off",
+        "effort: ultra",
+        "effort: high",
+    ):
         queue_with(wl, bad)
         wl.newturn()
         wl.say("working\n\n## Remaining\n- the item")
         got = wl.run()
         assert "OPEN worklist item" in got.out, (bad, got.out[:300])
-    # quiet: the open item no longer blocks, rc 0, and the verbs are unaffected.
-    queue_with(wl, "effort: quiet -- operator test reason")
+    # off: the open item no longer blocks, rc 0, and the verbs are unaffected.
+    queue_with(wl, "effort: off -- pause: operator test reason")
     wl.newturn()
     wl.say("working\n\n## Remaining\n- the item")
     got = wl.run()
@@ -298,7 +304,7 @@ def test_l6_the_queue_switch_turns_the_stop_path_off_and_only_it(wl):
     assert "OPEN worklist item" not in got.out
     assert wl.cli("--list", "--open", wlfix.ME).rc == 0  # verbs unaffected
     # A settings problem rides the stop as an advisory, at every level that advises it.
-    queue_with(wl, "effort: high\nturbo: on")
+    queue_with(wl, "effort: on\nturbo: on")
     wl.newturn()
     wl.say("working\n\n## Remaining\n- the item")
     got = wl.run()

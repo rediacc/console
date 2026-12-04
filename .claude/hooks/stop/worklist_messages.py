@@ -785,17 +785,35 @@ CLI_ADOPT_DONE = (
 # The CLI_QUEUE_SET_* strings serve `--queue-set` (`effort` alone since agent/plans/PLAN-simple-two-tree-loop.md B5): usage (static) and the refusal reason (one %s).
 
 CLI_QUEUE_SET_USAGE = (
-    'usage: --queue-set <me> [key=value ...] [--note "<text>"]\n'
+    'usage: --queue-set <me> [key=value ...] [--note "<text>" | -- <note...>]\n'
     "Writes the `## Settings` block of agent/plans/QUEUE.md. `effort` "
-    "(quiet|smart|high) is the only key; its bundle in .claude/config/effort.json "
+    "(on|off) is the only key; its bundle in .claude/config/effort.json "
     "decides judge, cadence, agent_hint and agent_pushback, and any other key is refused. "
-    "An empty value (`effort=`) drops the line, so the fail-safe level `high` decides. "
+    "`on` is every check. `off` keeps only the FLOOR and starts nothing; /pause writes it, and it "
+    "needs its reason: `effort=off -- pause: <why>`. "
+    "An empty value (`effort=`) drops the line, so the fail-safe level `on` decides. "
     "Every pair is validated before the file is touched, the write is atomic, and nothing is "
     "committed: the verb prints the `git add` line. It prints the resolved settings, where "
     "each value comes from, what the level does to the checks, and any problems.\n"
 )
 
 CLI_QUEUE_SET_REFUSED = "REFUSED: %s. agent/plans/QUEUE.md is unchanged.\n"
+# `effort=off` without its pause note (operator ruling ASKED:2026-12-04, item #57610e77): one %s, the session prefix.
+CLI_QUEUE_SET_OFF_NEEDS_PAUSE = (
+    "effort=off is the pause level and needs its reason: "
+    "`worklist.py --queue-set %s effort=off -- pause: <why>`"
+)
+# A new item carrying a `runner-hold:<target>` token (the hold grammar of the same ruling). The warning for a hold with no `until:` clause (one %s, the target), and the refusal of an `until:` clause that names a lease or an item nothing knows (the clause, then what is unknown).
+CLI_HOLD_NO_UNTIL = (
+    "WARNING: `runner-hold:%s` carries no `until:` clause, so nothing can release it but its age "
+    "(120 minutes from the item's creation). A hold with a checkable reason is "
+    "`runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, clauses `lease:<id>`, "
+    "`commit:<sha>`, `item:<id>` and `box:<plan>#<sig8>`; it releases when every clause holds."
+)
+CLI_HOLD_UNKNOWN = (
+    "REFUSED: the hold's `until:%s` names %s; a hold waiting on nothing would never release. "
+    "Nothing was tracked."
+)
 
 # `--writers-now-start` (agent/plans/PLAN-writers-now-cadence.md WN1): usage (static) and the started line (round, at, survey).
 CLI_WRITERS_NOW_USAGE = (
@@ -1594,7 +1612,7 @@ N_HINT_CLUSTERS_READY = (
     " %(k)d source family(ies) hold 3 or more of them, one weekly-lessons box each: %(families)s."
 )
 
-# THE WEEKLY LESSONS CHECK (PLAN-weekly-lessons.md D4): `lessons-weekly` blocks at effort smart. It owns the pending-proposal subject, so the old `hint-proposals` advisory is gone and its text rides inside this one.
+# THE WEEKLY LESSONS CHECK (PLAN-weekly-lessons.md D4): `lessons-weekly` blocks at effort on. It owns the pending-proposal subject, so the old `hint-proposals` advisory is gone and its text rides inside this one.
 N_LESSONS_WEEKLY_DISPATCH = (
     "LESSONS WEEKLY: %(why)s\n%(pending)s\n"
     "Dispatch the read-only lesson-curator (.claude/agents/lesson-curator.md, prompt "
@@ -2620,11 +2638,12 @@ Operator rulings (agent/rulings/<session>.jsonl, rendered into agent/RULES.md):
 
 Plan queue switchboard (agent/plans/QUEUE.md `## Settings`):
   --queue-set <me> [key=value ...] [--note "<text>"]
-                                write effort (quiet|smart|high), the
+                                write effort (on|off), the
                                 only key; its bundle decides judge, cadence,
                                 agent_hint and agent_pushback, and any other
                                 key is refused (`effort=` drops the line,
-                                so `high` decides); every pair is validated before
+                                so `on` decides; `effort=off` needs
+                                `-- pause: <why>`); every pair is validated before
                                 the file is touched, the write is atomic,
                                 nothing is committed (it prints the git add
                                 line). Bare: print the resolved settings, the
@@ -3449,40 +3468,19 @@ V_WRITERS_NOW_REFRESH = (
     "with no agent unless it lists UNSURE rows to judge; the new survey replaces the spent one as "
     "the source of refill clusters."
 )
-# The capacity refill under the same `writers-now-due` key (wl_writersnow.assess kind "refill"): fewer live writers than CAPACITY_FLOOR while the newest survey still holds startable clusters no open item names and no tick closed, inside the clock's window or not. Fields from wl_writersnow.refill_fields: n, live, floor, slots, round, survey, free, rows (one `  - CL-<id> <sigs>: <head>` line per cluster), who.
-V_WRITERS_NOW_REFILL = (
-    "WRITERS-NOW REFILL: start %(n)d writer(s) now from the current survey, no new survey. "
-    "The roster counts %(live)d live writer(s) against a floor of %(floor)d (%(slots)d slot(s) "
-    "free), and round %(round)s's survey %(survey)s still holds %(free)d startable cluster(s) "
-    "not yet staffed (no open item names them and no tick closed them):\n%(rows)s\n"
-    "Staff every one of them in one message: the clusters are presumed independent unless "
-    "their section 4 file lists overlap, and the floor triggers the refill without capping it. "
-    "Each writer takes one cluster in a lease, with the files and the model its section 4 line "
-    "names; `worklist.py --add %(who)s` and `--lease` to the real agent id, with the cluster's "
-    "sigs in the item text, so the next stop counts the cluster as staffed."
-)
-# The same key when a live target has startable boxes and is neither staffed nor held (wl_writersnow.assess kind "staff", operator order 2026-11-27): it comes ahead of any new survey, the clock's included, because a survey cannot move a live box. Fields from wl_writersnow.staff_fields: n, round, survey, rows (one `  - <target>: <n> startable box(es) ...` line per unstaffed target), others (the staffed and held targets), recent, hold, who.
-V_WRITERS_NOW_STAFF = (
-    "WRITERS-NOW STAFF RUNNERS: start %(n)d live runner(s) now from the current survey, no new "
-    "survey. Round %(round)s's survey %(survey)s holds startable live boxes for each target below, "
-    "and no `runner:<target>` item of this session staffs it and no `runner-hold:<target> -- "
-    "<reason>` item holds it:\n%(rows)s\nThe other targets: %(others)s.\n"
-    "Each runner runs in the main checkout with the brief of .claude/commands/writers-now.md "
-    "section 5 (`Owns: none -- live runner <target>`, read-only steps before mutating ones, one "
-    "evidence file, no tick and no commit, no production data wiped, no fleet run beside "
-    "ci:quick). Track it with `worklist.py --add %(who)s` carrying `runner:<target>` in the text "
-    "and `--lease` it to the real agent id; the item staffs the target while its worker is live "
-    "or it moved in the last %(recent)d minutes. A target that cannot run now takes an item "
-    "carrying `runner-hold:<target> -- <reason>`, which holds it for %(hold)d minutes from the "
-    "item's last update. A new survey is due only once every CODE cluster and every live target "
-    "with startable boxes is staffed or held."
-)
 # Appended to V_WRITERS_NOW_DUE when the clock fires below the floor and the current survey still holds free clusters (wl_writersnow.short): the old survey staffs writers while the new one runs. Fields from wl_writersnow.refill_fields.
 V_WRITERS_NOW_SHORT = (
     "\nMeanwhile the roster counts %(live)d live writer(s) against a floor of %(floor)d "
     "(%(slots)d slot(s) free), and round %(round)s's survey %(survey)s still holds %(free)d "
     "startable cluster(s) not yet staffed; start a writer on each now, without waiting for the "
     "new survey:\n%(rows)s"
+)
+
+# `ready-unstaffed` (a FLOOR key, wl_floor; operator ruling ASKED:2026-12-04, item #57610e77): ready work has no writer or runner and no hold. It took STAFF RUNNERS and REFILL from `writers-now-due`. Fields: who (the session prefix) and order (wl_writersnow.staffing_order: each free cluster with its lease command, each unstaffed target with its proof-cycle command, a released hold with its ready tick line, and the two exits per target).
+V_READY_UNSTAFFED = (
+    "READY WORK UNSTAFFED (blocks at every effort level). Only a pause "
+    "(`worklist.py --queue-set %(who)s effort=off -- pause: <why>`), the landing tree and the "
+    "merge phase stand this down; a target that cannot run now takes a checkable hold.\n%(order)s"
 )
 
 # Appended to a STATE.md demand the concurrency-saturated wait KEPT because compaction is imminent.

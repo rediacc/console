@@ -851,5 +851,5 @@ def test_the_advisory_rides_the_allow_queue_and_the_effort_table():
     assert 'vadd("ciquick-on-red"' not in source
     assert re.search(r'"ciquick-on-red",\s*M\.N_CIQUICK_ON_RED %', source)
     table = json.loads((STOP_DIR.parent.parent / "config" / "effort.json").read_text("utf-8"))
-    assert table["checks"]["ciquick-on-red"] == {"advise": "smart"}
+    assert table["checks"]["ciquick-on-red"] == {"block": "on"}
     assert "ciquick-on-red" not in wl_standdown.CORE

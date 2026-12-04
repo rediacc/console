@@ -1,30 +1,24 @@
 {
   "$why": [
-    "The Stop hook's one effort dial (agent/plans/PLAN-stop-hook-effort.md). agent/plans/QUEUE.md `## Settings` names a level, `effort: quiet|smart|high`, each a superset of the one before; this file says what each level turns on. `effort` is the only setting (agent/plans/PLAN-simple-two-tree-loop.md B5).",
+    "The Stop hook's one effort dial (agent/plans/PLAN-stop-hook-effort.md; two levels by operator ruling ASKED:2026-12-04, item #57610e77). agent/plans/QUEUE.md `## Settings` names a level, `effort: on|off`; this file says what each level turns on. `effort` is the only setting (agent/plans/PLAN-simple-two-tree-loop.md B5).",
+    "`on` is every check. `off` is the FLOOR alone and starts nothing; only /pause writes it, as `worklist.py --queue-set <me> effort=off -- pause: <why>`. `quiet`, `smart`, `high`, `low` and the advise tier are retired: a stored retired level reads as `on` (`wl_effort.stored`).",
     "`bundles` gives each level its switch values: cadence, judge, agent_hint and agent_pushback. They resolve from the level alone; the QUEUE.md fence takes no override line (`wl_planqueue.settings`). commit_remind_min (15, wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit (agent/plans/PLAN-unlimited-writers.md).",
-    "`checks` gives every Stop-hook check key exactly once. A blocking key (a `vadd` in wl_checks.py) carries `block` and `advise`: it blocks at `block` and above, rides the advisory queue from `advise` up to the level below `block`, and is off below `advise`. An advisory-only key (an `outq_add`) carries `advise` alone. A FLOOR key is the string `floor`: it blocks at every level, and the set is the literal in .claude/hooks/stop/wl_floor.py, not this file.",
-    "Kept honest by the effort-table rule of `npm run check:ci-plan-record`: every key the hook can produce appears once, no unknown key, every FLOOR key is `floor` and nothing else is, and `block` is never below `advise`.",
-    "`tuned` stamps every key the effort tuner changed (agent/plans/PLAN-stop-hook-effort-tuning.md, .claude/hooks/stop/wl_effort_tune.py): `direction`, the `from` entry, `tuned_at`, `review_after` and the outcome rows it rests on. Promotions are applied by the tuner with a report line; demotions only through the operator's answer to one batched /ask. A FLOOR key never appears here, and the effort-table rule refuses one that does."
+    "`checks` gives every Stop-hook check key exactly once, as one `block` value. `on`: a blocking key (a `vadd` in wl_checks.py) blocks at `on` and an advisory-only key (an `outq_add`) is shown at `on`; both are off at `off`. `none`: the emission is recorded in the outcome ledger and never shown, at any level. `floor`: the key blocks at every level, and the set is the literal in .claude/hooks/stop/wl_floor.py, not this file.",
+    "Kept honest by the effort-table rule of `npm run check:ci-plan-record`: every key the hook can produce appears once, no unknown key, every FLOOR key is `floor` and nothing else is, and every other row is `on` or `none`.",
+    "`tuned` stamps every key the effort tuner changed (agent/plans/PLAN-stop-hook-effort-tuning.md, .claude/hooks/stop/wl_effort_tune.py): `direction`, the `from` entry, `tuned_at`, `review_after` and the outcome rows it rests on. A promotion (`none` to `on`) is applied by the tuner with a report line; a demotion (`on` to `none`) only through the operator's answer to one batched /ask. A FLOOR key never appears here, and the effort-table rule refuses one that does. The stamps written before 2026-12-04 named thresholds of the three-level dial and were dropped with it: every row restarted at `on`."
   ],
   "levels": [
-    "quiet",
-    "smart",
-    "high"
+    "off",
+    "on"
   ],
   "bundles": {
-    "quiet": {
+    "off": {
       "cadence": true,
       "judge": "off",
       "agent_hint": false,
       "agent_pushback": false
     },
-    "smart": {
-      "cadence": true,
-      "judge": "core",
-      "agent_hint": true,
-      "agent_pushback": true
-    },
-    "high": {
+    "on": {
       "cadence": true,
       "judge": "full",
       "agent_hint": true,
@@ -32,720 +26,511 @@
     }
   },
   "checks": {
-    "hook-blind": "floor",
-    "event-unparseable": "floor",
-    "cl-shape": "floor",
-    "adhoc-watch": "floor",
-    "adhoc-watch-broken": "floor",
-    "trapguard-errors": "floor",
-    "ci-red": "floor",
-    "ci-unreadable": "floor",
-    "roster-dead": "floor",
-    "unread-reports": "floor",
-    "wake-timer": "floor",
+    "hook-blind": {
+      "block": "floor"
+    },
+    "event-unparseable": {
+      "block": "floor"
+    },
+    "cl-shape": {
+      "block": "floor"
+    },
+    "adhoc-watch": {
+      "block": "floor"
+    },
+    "adhoc-watch-broken": {
+      "block": "floor"
+    },
+    "trapguard-errors": {
+      "block": "floor"
+    },
+    "ci-red": {
+      "block": "floor"
+    },
+    "ci-unreadable": {
+      "block": "floor"
+    },
+    "roster-dead": {
+      "block": "floor"
+    },
+    "unread-reports": {
+      "block": "floor"
+    },
+    "wake-timer": {
+      "block": "floor"
+    },
+    "ready-unstaffed": {
+      "block": "floor"
+    },
     "landing-stack": {
-      "block": "smart",
-      "advise": "quiet"
+      "block": "on"
     },
     "landing-behind": {
-      "advise": "smart"
+      "block": "on"
     },
     "open-items": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "wl-stale": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "lessons-weekly": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "writers-now-due": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "plan-unimplemented": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "plan-box-owed": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "pr-finish": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "pr-review": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "commit-review": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "idle-capacity": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "loop-next": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "defer-expired": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "armed-action-due": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "undefaulted": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "completion": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "unjustified": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "bg-report": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "cl-owner": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "agent-pushback": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "giveup-claim": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "ladder-investigate": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "ladder-gone": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "ladder-idle": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "ladder-resolve": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "unconfirmed": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "roster-silent": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "scheduled-red": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "ops-health-red": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "ops-health-offbox-stale": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "pr-unreadable": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "ci-waiting": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "commit-review-malformed": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "plan-fidelity": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "agent-bootstrap": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "pending-ask": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "stuck": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "idle-stall": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "unblocked-claim": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "uncited": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "phantom-gate": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "gate-contract": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "deploy-inventory": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "preview-smoke": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "ci-presence": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "unstated": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "mislabelled": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "loop-died": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "broken-schedule": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "many-work-crons": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "resume-dead-agent": {
-      "block": "smart",
-      "advise": "quiet"
+      "block": "on"
     },
     "ready-ticks": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "roster-unleased": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "queue-slot": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "roster-concurrency": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "stuck-shell": {
-      "block": "quiet",
-      "advise": "quiet"
+      "block": "on"
     },
     "stuck-shell-live": {
-      "advise": "quiet"
+      "block": "on"
     },
     "plan-adopted": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "cl-producing": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "cl-flip": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "cl-waves": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "found-not-fixed": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "deferred-finding": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "deflected-finding": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "no-remaining": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "plain-words": {
       "block": "smart",
       "advise": "smart"
     },
     "agent-state": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "agent-absent": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "sweep-moment": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "intent-expired": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "plan-drift": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "stale-local": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "diverged": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "submodule": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "bigpieces": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "pr-stale": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "solo-grind": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "idle": {
-      "block": "high",
-      "advise": "smart"
+      "block": "on"
     },
     "bg-orphan": {
-      "block": "quiet",
-      "advise": "quiet"
+      "block": "on"
     },
     "bg-live-work": {
-      "advise": "quiet"
+      "block": "on"
     },
     "ci-report": {
-      "advise": "smart"
+      "block": "on"
     },
     "ci-queue": {
-      "advise": "smart"
+      "block": "on"
     },
     "ci-verdict": {
-      "advise": "smart"
+      "block": "on"
     },
     "ci-hold": {
-      "advise": "smart"
+      "block": "on"
     },
     "prscope-broken": {
-      "advise": "smart"
+      "block": "on"
     },
     "commit-review-note": {
-      "advise": "smart"
+      "block": "on"
     },
     "receipt-behind": {
-      "advise": "smart"
+      "block": "on"
     },
     "commit-remind": {
-      "advise": "smart"
+      "block": "on"
     },
     "landing-release-unreadable": {
-      "advise": "smart"
+      "block": "on"
     },
     "check-read-failed": {
-      "advise": "smart"
+      "block": "on"
     },
     "backup-lag": {
-      "advise": "smart"
+      "block": "on"
     },
     "feedback-triage-due": {
-      "advise": "smart"
+      "block": "on"
     },
     "ciquick-on-red": {
-      "advise": "smart"
+      "block": "on"
     },
     "main-push-unreadable": {
-      "advise": "smart"
+      "block": "on"
     },
     "github-status": {
-      "advise": "smart"
+      "block": "on"
     },
     "github-recovered": {
-      "advise": "smart"
+      "block": "on"
     },
     "archived": {
-      "advise": "smart"
+      "block": "on"
     },
     "plan-pr-open": {
-      "advise": "smart"
+      "block": "on"
     },
     "settings-problem": {
-      "advise": "smart"
+      "block": "on"
     },
     "ladder": {
-      "advise": "smart"
+      "block": "on"
     },
     "defer-settle": {
-      "advise": "smart"
+      "block": "on"
     },
     "audit": {
-      "advise": "smart"
+      "block": "on"
     },
     "claim-check": {
-      "advise": "smart"
+      "block": "on"
     },
     "reg-capped": {
-      "advise": "smart"
+      "block": "on"
     },
     "reg-flood": {
-      "advise": "smart"
+      "block": "on"
     },
     "reg-forgot": {
-      "advise": "smart"
+      "block": "on"
     },
     "reg-queue": {
-      "advise": "smart"
+      "block": "on"
     },
     "reg-settled": {
-      "advise": "smart"
+      "block": "on"
     },
     "sweep-ungrounded": {
-      "advise": "smart"
+      "block": "on"
     },
     "judge-contentless": {
-      "advise": "smart"
+      "block": "on"
     },
     "archival-due-soon": {
-      "advise": "smart"
+      "block": "on"
     },
     "judge-away-ask": {
-      "advise": "smart"
+      "block": "on"
     },
     "judge-finished-reraise": {
-      "advise": "smart"
+      "block": "on"
     },
     "judge-status-demand": {
-      "advise": "smart"
+      "block": "on"
     },
     "scheduled-green": {
-      "advise": "smart"
+      "block": "on"
     },
     "scheduled-red-bug": {
-      "advise": "smart"
+      "block": "on"
     },
     "scheduled-red-peer": {
-      "advise": "smart"
+      "block": "on"
     },
     "scheduled-stale": {
-      "advise": "smart"
+      "block": "on"
     },
     "scheduled-stale-bug": {
-      "advise": "smart"
+      "block": "on"
     },
     "inventory-orphan": {
-      "advise": "smart"
+      "block": "on"
     },
     "inventory-unreadable": {
-      "advise": "smart"
+      "block": "on"
     },
     "ops-health-peer": {
-      "advise": "smart"
+      "block": "on"
     },
     "ops-health-unreadable": {
-      "advise": "smart"
+      "block": "on"
     },
     "host-temp": {
-      "advise": "quiet"
+      "block": "on"
     },
     "scheduled-unreadable": {
-      "advise": "smart"
+      "block": "on"
     },
     "phantom-identity": {
-      "advise": "smart"
+      "block": "on"
     },
     "phantom-blind": {
-      "advise": "smart"
+      "block": "on"
     },
     "planfid-degraded": {
-      "advise": "smart"
+      "block": "on"
     },
     "orphans": {
-      "advise": "smart"
+      "block": "on"
     },
     "handoff": {
-      "advise": "smart"
+      "block": "on"
     },
     "unblocked": {
-      "advise": "smart"
+      "block": "on"
     },
     "cl-foreign": {
-      "advise": "smart"
+      "block": "on"
     },
     "cl-foreign-waves": {
-      "advise": "smart"
+      "block": "on"
     },
     "cl-door": {
-      "advise": "smart"
+      "block": "on"
     },
     "trapfires-retire": {
-      "advise": "smart"
+      "block": "on"
     },
     "ask-refusals": {
-      "advise": "smart"
+      "block": "on"
     },
     "shapedup": {
-      "advise": "smart"
+      "block": "on"
     },
     "plan-tasks": {
-      "advise": "smart"
+      "block": "on"
     },
     "plan-backlog": {
-      "advise": "smart"
+      "block": "on"
     },
     "agent-hint": {
-      "advise": "smart"
+      "block": "on"
     },
     "agent-corpus-err": {
-      "advise": "smart"
+      "block": "on"
     },
     "hint-corpus-err": {
-      "advise": "high"
+      "block": "on"
     },
     "resprofile": {
-      "advise": "high"
+      "block": "on"
     },
     "shapedup-wide": {
-      "advise": "high"
+      "block": "on"
     },
     "shapedup-wide-note": {
-      "advise": "high"
+      "block": "on"
     },
     "effort-tune": {
-      "advise": "smart"
+      "block": "on"
     },
     "renet-tests": {
-      "advise": "smart"
+      "block": "on"
     },
     "soaked-pins": {
-      "advise": "smart"
+      "block": "on"
     },
     "wisdom-due": {
-      "block": "smart",
-      "advise": "quiet"
+      "block": "on"
     },
     "worktree-orphan": {
-      "advise": "smart"
+      "block": "on"
     },
     "worktree-unlanded": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "handover-open": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "handover-land": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "on"
     },
     "handover-lesson": {
-      "advise": "smart"
+      "block": "on"
     },
     "handover-bug": {
-      "advise": "smart"
+      "block": "on"
     }
   },
-  "tuned": {
-    "no-remaining": {
-      "direction": "promote",
-      "from": {
-        "block": "high",
-        "advise": "smart"
-      },
-      "tuned_at": "2026-10-14T22:42:13Z",
-      "review_after": "2026-10-28T22:42:13Z",
-      "evidence": "eo-39d733e9, eo-7b9cfade, eo-fa20bec6, eo-95cffaba, eo-fdadb35f, eo-a847d62a, eo-1931478e, eo-fc097b32, eo-2955b892, eo-dfed90e8"
-    },
-    "plan-backlog": {
-      "direction": "promote",
-      "from": {
-        "advise": "smart"
-      },
-      "tuned_at": "2026-10-14T22:42:13Z",
-      "review_after": "2026-10-28T22:42:13Z",
-      "evidence": "eo-5b51a195, eo-4a48cdfe, eo-2c8ce2cb, eo-2e161bd7, eo-426369d0"
-    },
-    "bg-orphan": {
-      "direction": "promote",
-      "from": {
-        "block": "smart",
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-29T05:00:43Z",
-      "review_after": "2026-12-13T05:00:43Z",
-      "evidence": "eo-d8118643, eo-1eeb0b1e"
-    },
-    "bigpieces": {
-      "direction": "promote",
-      "from": {
-        "block": "high",
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-06T14:23:19Z",
-      "review_after": "2026-11-20T14:23:19Z",
-      "evidence": "eo-8e489f0e, eo-cf9e8c96, eo-f2d930a8, eo-5fee2b7f, eo-ed0ffc6b, eo-ee9336d0, eo-b281ce13, eo-d4c6f02b, eo-fbd1734a, eo-de55de3a, eo-347560bb, eo-72f9f8ba"
-    },
-    "claim-check": {
-      "direction": "promote",
-      "from": {
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-06T14:23:19Z",
-      "review_after": "2026-11-20T14:23:19Z",
-      "evidence": "eo-6064c474, eo-63c5b57a, eo-905d7062, eo-3402a702, eo-76ecab46, eo-71073147, eo-46ff6676, eo-49b083b7, eo-d570962c, eo-bc24ae51, eo-030c1558, eo-c15194bf"
-    },
-    "reg-capped": {
-      "direction": "promote",
-      "from": {
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-06T14:23:19Z",
-      "review_after": "2026-11-20T14:23:19Z",
-      "evidence": "eo-cc58dd24, eo-dbeca78d, eo-4c0f8270, eo-a60147f4, eo-e4bc17ae, eo-50905e4d, eo-55319689, eo-3fcbad42, eo-5f182438, eo-d184e279, eo-53ca15a0, eo-f6f5f5cf"
-    },
-    "reg-flood": {
-      "direction": "promote",
-      "from": {
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-06T14:23:19Z",
-      "review_after": "2026-11-20T14:23:19Z",
-      "evidence": "eo-e49a8333, eo-698df3c0, eo-a41016b1, eo-350d0edc, eo-7ed8993a, eo-d7367419, eo-568bb8c8, eo-68dd8615, eo-6cd70ec9, eo-b6466765, eo-2bbcc613, eo-a6ddac93"
-    },
-    "reg-settled": {
-      "direction": "promote",
-      "from": {
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-06T14:23:19Z",
-      "review_after": "2026-11-20T14:23:19Z",
-      "evidence": "eo-2babb889, eo-60d07410, eo-6634c182, eo-19460157, eo-6ce0058c, eo-654dfabf, eo-cc02280a, eo-eb3d0bb5, eo-7949662b, eo-eb6cdcbe, eo-4a537b90, eo-e1f99fb4"
-    },
-    "submodule": {
-      "direction": "promote",
-      "from": {
-        "block": "high",
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-06T14:23:19Z",
-      "review_after": "2026-11-20T14:23:19Z",
-      "evidence": "eo-23b61f97, eo-8fc5457c, eo-f7cd436e, eo-d8214fd0, eo-8d01e8bd, eo-9ed8cfb1, eo-0bec4ef1, eo-aefa4365, eo-33f96724, eo-fa1c5b2f, eo-744b0cf3, eo-af2c03dc"
-    },
-    "sweep-ungrounded": {
-      "direction": "promote",
-      "from": {
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-06T14:23:19Z",
-      "review_after": "2026-11-20T14:23:19Z",
-      "evidence": "eo-c9995656, eo-5782e96a, eo-755dc36d, eo-b30c16e5, eo-fd399b20, eo-d08889d4, eo-6b09a5f2, eo-c16b69ac, eo-574e3910, eo-ff5d4398, eo-ceefac56, eo-41eb6f41"
-    },
-    "scheduled-red": {
-      "direction": "demote",
-      "from": {
-        "advise": "smart",
-        "block": "smart"
-      },
-      "tuned_at": "2026-11-06T14:26:07Z",
-      "review_after": "2026-11-20T14:26:07Z",
-      "evidence": "eo-6939aea4, eo-e98d8f99, eo-50fb11fc, eo-c01cf35e, eo-69be2077, eo-55ffad4c, eo-1e7c57dd, eo-6a180fe4, eo-e88bd2e8, eo-4ede2dc4, eo-f64a806f, eo-cd68352f"
-    },
-    "roster-unleased": {
-      "direction": "demote",
-      "from": {
-        "advise": "smart",
-        "block": "smart"
-      },
-      "tuned_at": "2026-11-06T14:26:09Z",
-      "review_after": "2026-11-20T14:26:09Z",
-      "evidence": "eo-ffd26543, eo-5e54638c, eo-e6fc1279, eo-8a9643cd, eo-18310dcb, eo-5fbc4791, eo-9bc57e1a, eo-3eb12d11, eo-ba9eba50, eo-971a0a63, eo-0099cd7b, eo-a6807a36"
-    },
-    "open-items": {
-      "direction": "demote",
-      "from": {
-        "advise": "smart",
-        "block": "smart"
-      },
-      "tuned_at": "2026-11-06T14:26:11Z",
-      "review_after": "2026-11-20T14:26:11Z",
-      "evidence": "eo-f5c470ec, eo-a90fd65f, eo-f839d387, eo-18ee6d54, eo-79f1e507, eo-bc8bc913, eo-f25187cf, eo-6a651a46, eo-6cbfee0e, eo-103661a5, eo-d87e9bc3, eo-e1790bf4"
-    },
-    "stuck-shell": {
-      "direction": "promote",
-      "from": {
-        "block": "smart",
-        "advise": "quiet"
-      },
-      "tuned_at": "2026-11-29T05:00:43Z",
-      "review_after": "2026-12-13T05:00:43Z",
-      "evidence": "eo-78d5db02, eo-e54417b5"
-    },
-    "bg-live-work": {
-      "direction": "promote",
-      "from": {
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-29T05:00:43Z",
-      "review_after": "2026-12-13T05:00:43Z",
-      "evidence": "eo-92dd5c9d, eo-2ad3a94c"
-    },
-    "stuck-shell-live": {
-      "direction": "promote",
-      "from": {
-        "advise": "smart"
-      },
-      "tuned_at": "2026-11-29T05:00:43Z",
-      "review_after": "2026-12-13T05:00:43Z",
-      "evidence": "eo-2dffea06, eo-042eeaa4"
-    }
-  }
+  "tuned": {}
 }

@@ -24,8 +24,8 @@ REPO = wlfix.STOP_DIR.parents[2]
 NOW = datetime.datetime(2026, 10, 14, 12, 0, tzinfo=datetime.UTC)
 ME = wlfix.ME
 
-DEMOTE_KEY = "plan-drift"  # blocks at high: planted to block 10 times with 1 led to work
-PROMOTE_KEY = "no-remaining"  # advises at smart: planted to advise 8 times with 6 led to work
+DEMOTE_KEY = "plan-drift"  # an `on` row: planted to block 10 times with 1 led to work
+PROMOTE_KEY = "no-remaining"  # a `none` row: planted as recorded 8 times while off, 6 led to work
 DEAD_KEY = "plan-unimplemented"  # planted with no row at all
 
 
@@ -60,16 +60,16 @@ def fixture_ledger():
     n = 0
     for i in range(10):
         n += 1
-        rows.append(row(n, DEMOTE_KEY, "block", "high", "work" if i == 0 else "paperwork"))
+        rows.append(row(n, DEMOTE_KEY, "block", "on", "work" if i == 0 else "paperwork"))
     for i in range(8):
         n += 1
-        rows.append(row(n, PROMOTE_KEY, "advise", "smart", "work" if i < 6 else "expired"))
+        rows.append(row(n, PROMOTE_KEY, "off", "on", "work" if i < 6 else "expired"))
     for _ in range(4):
         n += 1
-        rows.append(row(n, "open-items", "block", "smart", "work"))
+        rows.append(row(n, "open-items", "block", "on", "work"))
     for _ in range(6):  # a FLOOR key that never leads to work is still never tuned
         n += 1
-        rows.append(row(n, "ci-red", "block", "smart", "expired"))
+        rows.append(row(n, "ci-red", "block", "on", "expired"))
     return rows
 
 
@@ -81,10 +81,10 @@ def wl(tmp_path):
     return fixture
 
 
-# The levels the planted rows are written against. The real table is tuned in place (a promotion moved no-remaining to block at smart on 2026-10-14), so the copy pins the planted keys back to these and drops their `tuned` records; every other row stays the real one.
+# The row values the planted rows are written against. The real table is tuned in place, so the copy pins the planted keys back to these and drops their `tuned` records; every other row stays the real one.
 PLANTED = {
-    DEMOTE_KEY: {"block": "high", "advise": "smart"},
-    PROMOTE_KEY: {"block": "high", "advise": "smart"},
+    DEMOTE_KEY: {"block": "on"},
+    PROMOTE_KEY: {"block": "none"},
 }
 
 
@@ -124,10 +124,15 @@ def test_t3_the_planted_demotion_and_promotion_and_nothing_on_the_floor(proj):
     dem, pro = changes[DEMOTE_KEY], changes[PROMOTE_KEY]
     assert (dem["direction"], dem["from"], dem["to"]) == (
         "demote",
-        {"block": "high", "advise": "smart"},
-        {"block": "high", "advise": "high"},
+        {"block": "on"},
+        {"block": "none"},
     )
-    assert (pro["direction"], pro["to"]) == ("promote", {"block": "smart", "advise": "smart"})
+    assert (pro["direction"], pro["from"], pro["to"]) == (
+        "promote",
+        {"block": "none"},
+        {"block": "on"},
+    )
+    assert "while off" in pro["reason"]
     assert dem["ids"][0] == "eo-00000001"
     assert "ci-red" not in changes, "the FLOOR is never tuned"
 
@@ -150,10 +155,12 @@ def test_t3_the_replay_names_the_emissions_that_change(proj):
     by_key: dict[str, set] = {}
     for r in moved:
         by_key.setdefault(r[3], set()).add((r[4], r[5], r[6]))
-    # The demotion moves no row recorded at `high`: with `ultra` gone (agent/plans/PLAN-simple-two-tree-loop.md B5) a key that blocks at the top level still blocks there, and demoting it only quiets its advise level below.
-    assert by_key == {PROMOTE_KEY: {("smart", "advise", "block")}}
-    assert len(moved) == 8
-    assert {r[3] for r in moved} == {PROMOTE_KEY}
+    # Every planted row was recorded at `on`: the demotion turns its ten blocks off, and the promotion turns its eight off rows into blocks.
+    assert by_key == {
+        DEMOTE_KEY: {("on", "block", "off")},
+        PROMOTE_KEY: {("on", "off", "block")},
+    }
+    assert len(moved) == 18
 
 
 def test_t3_the_window_drops_old_rows():
@@ -188,8 +195,15 @@ def test_t4_a_fixture_run_writes_the_patch_and_the_evidence(proj):
     doc = T.run(proj, ME, 1, now=NOW)
     out = T.run_dir(proj, ME, 1)
     patch = (out / "effort.json.patch").read_text(encoding="utf-8")
-    assert '-      "advise": "smart"' in patch
-    assert '+      "advise": "high"' in patch
+    # The rows are uniform, so difflib may anchor the two moved rows on their neighbours: the patch is read by what it carries (the tuned stamps of both keys), and test_t3_the_diff_applies_with_git proves it applies.
+    assert patch.startswith("diff --git a/%s b/%s" % (E.TABLE_REL, E.TABLE_REL))
+    assert '+    "%s": {' % DEMOTE_KEY in patch
+    assert '+      "direction": "demote",' in patch
+    assert '+    "%s": {' % PROMOTE_KEY in patch
+    assert {(c["key"], c["direction"]) for c in doc["changes"]} == {
+        (DEMOTE_KEY, "demote"),
+        (PROMOTE_KEY, "promote"),
+    }
     evidence = (out / "evidence.md").read_text(encoding="utf-8")
     assert "| %s | 10 (w1 p9 o0 e0) 0.10 |" % DEMOTE_KEY in evidence
     assert "demote %s" % DEMOTE_KEY in evidence
@@ -203,7 +217,7 @@ def test_t4_a_fixture_run_writes_the_patch_and_the_evidence(proj):
 
 def test_t4_the_brief_hands_over_this_contexts_rows(proj):
     OUT.append_rows(
-        OUT.ledger_path(proj), [dict(row(99, "open-items", "block", "smart", "work"), epoch=7)]
+        OUT.ledger_path(proj), [dict(row(99, "open-items", "block", "on", "work"), epoch=7)]
     )
     text = T.brief(proj, ME, 7)
     out = T.run_dir(proj, ME, 7)
@@ -282,7 +296,7 @@ def test_t4_the_stop_hook_asks_exactly_once_per_context(wl):
             if r.get("kind") == "tuner-request"
         ]
 
-    wl.settings(effort="smart")
+    wl.settings(effort="on")
     plant(1, 500_000)
     wl.say("working")
     wl.run(env)
@@ -309,7 +323,7 @@ def test_t4_a_blocked_stop_still_delivers_the_request(wl):
         encoding="utf-8",
     )
     assert wl.cli("--add", ME, "(%s) do the thing" % ME).rc == 0
-    wl.settings(effort="smart")
+    wl.settings(effort="on")
     wl.say("still going")
     got = wl.run({"CTX_BAND_STATE_DIR": str(d)})
     assert got.decision == "block", got.out[:400]
@@ -324,10 +338,8 @@ def test_t5_promotions_apply_with_a_report_and_demotions_wait_for_one_ask(proj):
     out = T.run_dir(proj, ME, 1)
     report, payload = T.apply(proj, ME, out, now=NOW)
     table = table_of(proj)
-    assert table["checks"][PROMOTE_KEY] == {"block": "smart", "advise": "smart"}
-    assert table["checks"][DEMOTE_KEY] == {"block": "high", "advise": "smart"}, (
-        "not without the operator"
-    )
+    assert table["checks"][PROMOTE_KEY] == {"block": "on"}
+    assert table["checks"][DEMOTE_KEY] == {"block": "on"}, "not without the operator"
     tuned = table["tuned"][PROMOTE_KEY]
     assert (tuned["direction"], tuned["tuned_at"], tuned["review_after"]) == (
         "promote",
@@ -337,7 +349,7 @@ def test_t5_promotions_apply_with_a_report_and_demotions_wait_for_one_ask(proj):
     assert any(line.startswith("effort-tune: promoted %s" % PROMOTE_KEY) for line in report)
     [question] = payload["questions"]
     assert question["options"][0]["label"] == "Demote %s" % DEMOTE_KEY
-    assert '+      "advise": "high"' in question["options"][0]["preview"]
+    assert '+      "block": "none"' in question["options"][0]["preview"]
     assert json.loads((out / "ask.json").read_text(encoding="utf-8")) == payload
     assert T.tuned_problems(table) == []
 
@@ -377,8 +389,11 @@ def test_t5_an_accepted_answer_applies_and_is_never_asked_again(proj):
     line = T.answer(proj, ME, DEMOTE_KEY, "accept", "operator said yes", now=NOW)
     assert "accept of the demotion of %s" % DEMOTE_KEY in line
     table = table_of(proj)
-    assert table["checks"][DEMOTE_KEY] == {"block": "high", "advise": "high"}
+    assert table["checks"][DEMOTE_KEY] == {"block": "none"}
     assert table["tuned"][DEMOTE_KEY]["direction"] == "demote"
+    # A demoted row is recorded and never shown, at either level.
+    E._CACHE.clear()
+    assert [E.verdict(DEMOTE_KEY, lv, table) for lv in E.LEVELS] == ["off", "off"]
     # The same evidence a second time asks nothing.
     E._CACHE.clear()
     T.run(proj, ME, 2, now=NOW)
@@ -391,7 +406,7 @@ def test_t5_a_recorded_rejection_suppresses_the_repeat_question(proj):
     T.run(proj, ME, 1, now=NOW)
     T.apply(proj, ME, T.run_dir(proj, ME, 1), now=NOW)
     T.answer(proj, ME, DEMOTE_KEY, "reject", now=NOW)
-    assert table_of(proj)["checks"][DEMOTE_KEY] == {"block": "high", "advise": "smart"}
+    assert table_of(proj)["checks"][DEMOTE_KEY] == {"block": "on"}
     T.run(proj, ME, 2, now=NOW)
     report, payload = T.apply(proj, ME, T.run_dir(proj, ME, 2), now=NOW)
     assert payload is None
@@ -411,8 +426,8 @@ def test_t5_the_floor_is_never_tuned(proj):
                 {
                     "key": floor_key,
                     "direction": "demote",
-                    "from": "floor",
-                    "to": {"block": "high", "advise": "smart"},
+                    "from": {"block": "floor"},
+                    "to": {"block": "none"},
                     "ids": [],
                 }
             ],
@@ -463,7 +478,7 @@ def test_t5_the_effort_table_gate_refuses_a_tuned_floor_key(proj, tmp_path):
 
 def test_t5_tuned_rows_need_their_stamps():
     table = {
-        "checks": {"plan-drift": {"block": "high", "advise": "smart"}},
+        "checks": {"plan-drift": {"block": "on"}},
         "tuned": {
             "plan-drift": {
                 "direction": "sideways",
@@ -482,7 +497,8 @@ def test_t5_tuned_rows_need_their_stamps():
 def test_t5_a_demoted_key_quiet_before_a_miss_is_promoted_back(proj):
     table = table_of(proj)
     before = dict(table["checks"][DEMOTE_KEY])
-    table["checks"][DEMOTE_KEY] = {"block": "high", "advise": "high"}
+    assert before == {"block": "on"}
+    table["checks"][DEMOTE_KEY] = {"block": "none"}
     table["tuned"] = {
         DEMOTE_KEY: {
             "direction": "demote",
@@ -491,14 +507,13 @@ def test_t5_a_demoted_key_quiet_before_a_miss_is_promoted_back(proj):
             "review_after": "2026-10-15T00:00:00Z",
         }
     }
-    rows = [row(1, DEMOTE_KEY, "advise", "high", "expired", miss=True)]
+    rows = [row(1, DEMOTE_KEY, "off", "on", "expired", miss=True)]
     [ch] = T.candidates(table, T.stats(rows, NOW, table=table), NOW)
     assert (ch["key"], ch["direction"], ch["to"]) == (DEMOTE_KEY, "promote", before)
     assert "re-promotion" in ch["reason"]
     # CONTROL: the same quiet row without the miss changes nothing.
     assert (
-        T.candidates(table, T.stats([row(1, DEMOTE_KEY, "advise", "high", "expired")], NOW), NOW)
-        == []
+        T.candidates(table, T.stats([row(1, DEMOTE_KEY, "off", "on", "expired")], NOW), NOW) == []
     )
     assert T.review_due(table, datetime.datetime(2026, 10, 16, tzinfo=datetime.UTC)) == [DEMOTE_KEY]
 
@@ -508,16 +523,16 @@ def test_t5_a_demoted_key_quiet_before_a_miss_is_promoted_back(proj):
 
 def test_t2_a_proposal_without_row_citations_is_refused_and_one_with_them_appends(wl):
     OUT.append_rows(OUT.ledger_path(wl.proj), fixture_ledger())
-    bare = wl.cli("--effort-propose", ME, DEMOTE_KEY, "advise@high", "it", "feels", "noisy")
+    bare = wl.cli("--effort-propose", ME, DEMOTE_KEY, "off", "it", "feels", "noisy")
     assert bare.rc == 1, (bare.rc, bare.out, bare.err)
     assert "cites no outcome row" in bare.err
-    uncounted = wl.cli("--effort-propose", ME, DEMOTE_KEY, "advise@high", "rows", "eo-00000002")
+    uncounted = wl.cli("--effort-propose", ME, DEMOTE_KEY, "off", "rows", "eo-00000002")
     assert uncounted.rc == 1
     assert "gives no count" in uncounted.err
-    foreign = wl.cli("--effort-propose", ME, DEMOTE_KEY, "advise@high", "1/10", "eo-00000011")
+    foreign = wl.cli("--effort-propose", ME, DEMOTE_KEY, "off", "1/10", "eo-00000011")
     assert foreign.rc == 1
     assert "are not outcome rows of %s" % DEMOTE_KEY in foreign.err
-    floor = wl.cli("--effort-propose", ME, "ci-red", "off@smart", "0/6", "eo-00000017")
+    floor = wl.cli("--effort-propose", ME, "ci-red", "off", "0/6", "eo-00000017")
     assert floor.rc == 1
     assert "FLOOR" in floor.err
     assert not OUT.proposals_path(wl.proj).exists(), "a refusal writes nothing"
@@ -525,7 +540,7 @@ def test_t2_a_proposal_without_row_citations_is_refused_and_one_with_them_append
         "--effort-propose",
         ME,
         DEMOTE_KEY,
-        "advise@high",
+        "off",
         "1/10",
         "led",
         "to",
@@ -538,7 +553,7 @@ def test_t2_a_proposal_without_row_citations_is_refused_and_one_with_them_append
     assert (prop["kind"], prop["key"], prop["to"], prop["cites"]) == (
         "proposal",
         DEMOTE_KEY,
-        {"verdict": "advise", "level": "high"},
+        {"block": "none"},
         ["eo-00000001", "eo-00000002"],
     )
     listing = wl.cli("--effort-propose", ME)
@@ -563,7 +578,7 @@ def test_t6_three_reraised_finished_items_yield_one_rule_and_its_test(tmp_path):
         )
         for i, rid in enumerate(("aaaa1111", "bbbb2222", "cccc3333"))
     ]
-    rows.append(row(50, "judge", "block", "smart", "work", text="Fix the failing gate."))
+    rows.append(row(50, "judge", "block", "on", "work", text="Fix the failing gate."))
     [rule] = T.judge_shapes(rows)
     assert rule["shape"] == "reraised-finished"
     assert rule["ids"] == ["eo-00000028", "eo-00000029", "eo-0000002a"]
@@ -611,8 +626,8 @@ def test_an_untuned_key_counts_rows_whose_recorded_verdict_differs_from_the_tabl
     """2026-10-14, first real run: a queued advisory for a key the table BLOCKS is recorded `advise`, and comparing every row with the table hid 8 of 12 real rows. Only a key tuned after the row was decided sets the row aside."""
     table = table_of(proj)
     key = "reg-queue"
-    assert T.wl_effort.verdict(key, "smart", table) == "block"
-    rows = [row(n, key, "advise", "smart", "work") for n in range(1, 4)]
+    assert T.wl_effort.verdict(key, "on", table) == "block"
+    rows = [row(n, key, "advise", "on", "work") for n in range(1, 4)]
     assert T.stats(rows, NOW, table=table)[key]["advise"]["rows"] == 3
     # CONTROL: once the key is tuned AFTER those rows, the rows recorded under the old verdict are set aside.
     tuned = {
@@ -628,33 +643,50 @@ def test_an_untuned_key_counts_rows_whose_recorded_verdict_differs_from_the_tabl
     assert T.stats(rows, NOW, table=tuned)[key]["advise"]["rows"] == 0
 
 
-# ---- `low` is retired: the levels are quiet, smart, high (operator order 2026-12-04) --------------
+# ---- two levels (operator ruling ASKED:2026-12-04, item #57610e77): the tuner keeps `block` (an `on` row) and `off` (a `none` row) ----
 
 
-def test_a_promotion_never_goes_below_smart_and_a_demotion_from_quiet_lands_on_smart():
-    assert (T.LOWEST, E.LEVELS) == ("smart", ("quiet", "smart", "high"))
-    assert T.promote({"advise": "smart"}) == {"advise": "smart"}
-    assert T.promote({"block": "smart", "advise": "smart"}) == {"block": "smart", "advise": "smart"}
-    assert T.promote({"block": "high", "advise": "smart"}) == {"block": "smart", "advise": "smart"}
-    assert T.promote({"advise": "high"}) == {"advise": "smart"}
-    assert T.demote({"advise": "quiet"}) == {"advise": "smart"}
-    assert T.demote({"block": "smart", "advise": "smart"}) == {"block": "high", "advise": "smart"}
+def test_a_demotion_turns_an_on_row_off_and_a_promotion_turns_a_none_row_on():
+    on, none = {"block": "on"}, {"block": "none"}
+    assert (T.demote(on), T.promote(none)) == (none, on)
+    # Each is a no-op where there is nothing left to move.
+    assert (T.demote(none), T.promote(on)) == (none, on)
+    assert T._stricter(none, on)
+    assert not T._stricter(on, none)
+    assert not T._stricter(on, on)
+    # A FLOOR row is not tunable, whatever its shape.
+    table = {"checks": {"ci-red": {"block": "floor"}, "plan-drift": on, "odd": {"block": "high"}}}
+    assert [T.tunable(k, table) for k in ("ci-red", "plan-drift", "odd", "absent")] == [
+        False,
+        True,
+        False,
+        False,
+    ]
 
 
-def test_the_spec_parser_takes_the_three_levels_and_refuses_low(proj):
-    for level in E.LEVELS:
-        assert T._SPEC.match("block@%s" % level), level
-    for spec in ("block@low", "advise@low", "off@low", "block@ultra"):
+def test_an_on_row_is_never_promoted_by_its_advisory_rows(proj):
+    """The advise tier is gone: an advisory that usually led to work has no stricter row to move to, so the tuner proposes nothing for it."""
+    table = table_of(proj)
+    key = "agent-hint"
+    assert table["checks"][key] == {"block": "on"}
+    rows = [row(n, key, "advise", "on", "work") for n in range(1, 9)]
+    assert T.candidates(table, T.stats(rows, NOW, table=table), NOW) == []
+
+
+def test_the_spec_parser_takes_block_and_off_and_refuses_the_retired_forms(proj):
+    assert T._SPEC.match("block")
+    assert T._SPEC.match("off")
+    for spec in ("advise", "block@on", "block@smart", "advise@high", "off@low", "none", ""):
         assert T._SPEC.match(spec) is None, spec
-    with pytest.raises(ValueError, match=r"expected <block\|advise\|off>@<level>, got 'block@low'"):
-        T.propose(proj, ME, DEMOTE_KEY, "block@low", "eo-00000001 1/10 led to work", now=NOW)
-    # CONTROL: the same call at a live level is appended.
-    T.propose(proj, ME, DEMOTE_KEY, "block@smart", "eo-00000001 1/10 led to work", now=NOW)
-    assert [r["key"] for r in T.proposal_rows(proj)] == [DEMOTE_KEY]
+    with pytest.raises(ValueError, match=r"expected block or off, got 'block@smart'"):
+        T.propose(proj, ME, DEMOTE_KEY, "block@smart", "eo-00000001 1/10 led to work", now=NOW)
+    # CONTROL: the same call with a live spec is appended, and names the row it asks for.
+    T.propose(proj, ME, DEMOTE_KEY, "off", "eo-00000001 1/10 led to work", now=NOW)
+    assert [(r["key"], r["to"]) for r in T.proposal_rows(proj)] == [(DEMOTE_KEY, {"block": "none"})]
 
 
 def test_a_row_recorded_at_a_retired_level_before_the_tune_is_not_evidence(proj):
-    """The ledger keeps its `low` rows (append-only history). For a tuned key, a row decided before the tune at a level the dial no longer has says nothing about the table's thresholds, so it is set aside with the rows whose verdict moved."""
+    """The ledger keeps its rows of the retired levels (append-only history). For a tuned key, a row decided before the tune at a level the dial no longer has says nothing about the table's thresholds, so it is set aside with the rows whose verdict moved."""
     key = "reg-queue"
     table = table_of(proj)
     tuned = {
@@ -664,13 +696,15 @@ def test_a_row_recorded_at_a_retired_level_before_the_tune_is_not_evidence(proj)
                 "tuned_at": stamp(0),
                 "review_after": stamp(-60 * 24 * 30),
                 "direction": "promote",
-                "from": {"block": "high", "advise": "smart"},
+                "from": {"block": "none"},
             }
         },
     }
-    assert T.wl_effort.verdict(key, "smart", tuned) == "block"
-    retired = [row(n, key, "block", "low", "work") for n in range(1, 4)]
-    live = [row(n, key, "block", "smart", "work") for n in range(4, 6)]
+    assert T.wl_effort.verdict(key, "on", tuned) == "block"
+    retired = [
+        row(n, key, "block", level, "work") for n, level in ((1, "low"), (2, "smart"), (3, "high"))
+    ]
+    live = [row(n, key, "block", "on", "work") for n in range(4, 6)]
     assert T.stats(retired + live, NOW, table=tuned)[key]["block"]["rows"] == 2
     # CONTROL: an untuned key keeps every row, the retired-level ones included (the rule sets aside pre-tune rows only).
     assert T.stats(retired + live, NOW, table=table)[key]["block"]["rows"] == 5
@@ -679,13 +713,22 @@ def test_a_row_recorded_at_a_retired_level_before_the_tune_is_not_evidence(proj)
 
 
 def test_a_tuned_from_entry_naming_a_retired_level_is_a_table_problem(proj):
-    """A re-promotion writes the `from` entry back into `checks`, so a `from` naming a level outside the dial would plant a threshold `verdict` cannot rank."""
+    """A re-promotion writes the `from` entry back into `checks`, so a `from` carrying a threshold of the retired dial would plant a row `verdict` cannot read."""
     table = table_of(proj)
+    key = DEMOTE_KEY
+    table["tuned"] = {
+        key: {
+            "direction": "demote",
+            "from": {"block": "on"},
+            "tuned_at": "2026-10-14T00:00:00Z",
+            "review_after": "2026-10-28T00:00:00Z",
+        }
+    }
     assert T.tuned_problems(table) == []
-    key = min(table["tuned"])
     table["tuned"][key]["from"] = {"block": "smart", "advise": "low"}
     assert T.tuned_problems(table) == [
-        "tuned: %s: from.advise names 'low', a level outside quiet|smart|high" % key
+        'tuned: %s: from is {"advise": "low", "block": "smart"}, expected {"block": "on|none"}'
+        % key
     ]
 
 
@@ -700,14 +743,14 @@ def test_a_level_less_row_before_the_tune_stays_evidence(proj):
                 "tuned_at": stamp(0),
                 "review_after": stamp(-60 * 24 * 30),
                 "direction": "promote",
-                "from": {"block": "high", "advise": "smart"},
+                "from": {"block": "none"},
             }
         },
     }
     bare = []
     for n in range(1, 4):
-        r = row(n, key, "block", "smart", "work")
+        r = row(n, key, "block", "on", "work")
         r.pop("level")
         bare.append(r)
-    retired = [row(n, key, "block", "low", "work") for n in range(4, 6)]
+    retired = [row(n, key, "block", "smart", "work") for n in range(4, 6)]
     assert T.stats(bare + retired, NOW, table=tuned)[key]["block"]["rows"] == 3

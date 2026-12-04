@@ -391,8 +391,8 @@ class Fixture:
     def store_dir(self) -> pathlib.Path:
         return pathlib.Path(self.env.get("WORKLIST_STORE_DIR", str(self.base / "store")))
 
-    def settings(self, **kw) -> None:
-        """Write `kw` (`effort="smart"`, the one key the fence takes) into the fixture project's agent/plans/QUEUE.md settings block, through `wl_planqueue.set_settings`, the verb's own writer. A bool becomes on|off; anything else is stringified."""
+    def settings(self, note=None, **kw) -> None:
+        """Write `kw` (`effort="on"`, the one key the fence takes; `note` its ` -- <note>`, which `effort="off"` carries as `pause: <why>`) into the fixture project's agent/plans/QUEUE.md settings block, through `wl_planqueue.set_settings`, the verb's own writer. A bool becomes on|off; anything else is stringified."""
         paths.on_sys_path(STOP_DIR)
         wl_planqueue = importlib.import_module("wl_planqueue")
 
@@ -404,7 +404,7 @@ class Fixture:
         updates = {
             k: (("on" if v else "off") if isinstance(v, bool) else str(v)) for k, v in kw.items()
         }
-        path.write_text(wl_planqueue.set_settings(text, updates), encoding="utf-8")
+        path.write_text(wl_planqueue.set_settings(text, updates, note), encoding="utf-8")
 
     def stem(self, suffix: str) -> pathlib.Path:
         """A sibling of the worklist markdown, e.g. `.reggate-deadbeef`."""
@@ -473,7 +473,7 @@ class Fixture:
         self.wl = self.base / "tmp" / "claude-worklist" / ("%s.md" % slug)
         self.wl.write_text("", encoding="utf-8")
         # The fixture QUEUE.md names the fail-safe level, so `--queue-set` finds a file and a block. CADENCE OFF BY DEFAULT rides `self.cadence` into WORKLIST_CADENCE (see `run`): the fence takes `effort` alone (agent/plans/PLAN-simple-two-tree-loop.md B5).
-        self.settings(effort="high")
+        self.settings(effort="on")
 
         self.transcript.write_text(
             json.dumps({"type": "user", "message": {"content": "go"}}) + "\n", encoding="utf-8"

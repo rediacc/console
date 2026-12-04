@@ -705,9 +705,9 @@ def _t(name):
 
 
 def test_settings_at_reads_the_working_tree_and_defaults_without_a_file(tmp_path):
-    root = _plan_root(tmp_path, {"a": _xplan()}, ["a"], "```stop-hook\neffort: quiet\n```\n")
+    root = _plan_root(tmp_path, {"a": _xplan()}, ["a"], "```stop-hook\neffort: off\n```\n")
     got, problems = plan_gate.settings_at(root)
-    assert got.effort == "quiet"
+    assert got.effort == "off"
     assert problems == []
     empty, problems = plan_gate.settings_at(str(tmp_path / "nowhere"))
     assert empty.effort == plan_gate._planqueue().Settings().effort

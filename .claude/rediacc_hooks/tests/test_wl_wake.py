@@ -191,14 +191,14 @@ def test_wk10_the_idle_sleep_is_capped_at_the_next_round_only_where_the_check_as
     """review d09c81b0.1 and .2: a timer armed with no --minutes wakes when the next round is due, and at an effort level where `writers-now-due` is silent a session with no round row keeps the plain sleep."""
     wake = _wake(monkeypatch, tmp_path)
     wn = wlfix.import_wl("wl_writersnow")
-    # CONTROL: at effort high a session that has never run a round is due at once.
-    _queue_at(tmp_path, "high")
+    # CONTROL: at effort on a session that has never run a round is due at once.
+    _queue_at(tmp_path, "on")
     assert wake._writers_now_due_in(ME, tmp_path) == 1.0
-    # The same ledger-less session at an effort level below the advise threshold waits the plain sleep.
-    _queue_at(tmp_path, "quiet")
+    # The same ledger-less session at effort off, where no round is asked for, waits the plain sleep.
+    _queue_at(tmp_path, "off")
     assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN)
-    # With a round 5 minutes old at effort high the sleep ends when the window does, not before.
-    _queue_at(tmp_path, "high")
+    # With a round 5 minutes old at effort on the sleep ends when the window does, not before.
+    _queue_at(tmp_path, "on")
     _round_ago(tmp_path, 5)
     got = wake._writers_now_due_in(ME, tmp_path)
     assert abs(got - (wn.WINDOW_MIN - 5)) < 0.5, got
@@ -206,8 +206,35 @@ def test_wk10_the_idle_sleep_is_capped_at_the_next_round_only_where_the_check_as
     _round_ago(tmp_path, 40)
     assert wake._writers_now_due_in(ME, tmp_path) == 1.0
     assert wake._writers_now_due_in("cafebabe", tmp_path) == 1.0
-    _queue_at(tmp_path, "quiet")
+    _queue_at(tmp_path, "off")
     assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN)
+
+
+def test_wk10b_ready_unstaffed_work_tightens_the_sleep_at_every_level_but_a_pause(
+    monkeypatch, tmp_path
+):
+    """The staffing floor (operator ruling ASKED:2026-12-04, item #57610e77): while `ready-unstaffed` would fire the timer wakes after READY_WAKE_MIN minutes, at `on` and at `off`, since that check blocks at every level; a pause keeps the plain sleep."""
+    wake = _wake(monkeypatch, tmp_path)
+    asked: list[str] = []
+    monkeypatch.setattr(wake, "_ready_unstaffed", lambda me, _root: asked.append(me) or True)
+    _round_ago(tmp_path, 5)
+    for level in ("on", "off", "off -- the operator said so"):
+        _queue_at(tmp_path, level)
+        assert wake._writers_now_due_in(ME, tmp_path) == wake.READY_WAKE_MIN, level
+    assert wake.READY_WAKE_MIN < wake.WAKE_DEFAULT_MIN
+    # A pause stands the floor down, so the timer does not ask and keeps the plain sleep.
+    del asked[:]
+    _queue_at(tmp_path, "off -- pause: an operator restart")
+    assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN)
+    assert asked == []
+    # CONTROL: with nothing ready the level decides as before.
+    monkeypatch.setattr(wake, "_ready_unstaffed", lambda _me, _root: False)
+    _queue_at(tmp_path, "off")
+    assert wake._writers_now_due_in(ME, tmp_path) == float(wake.WAKE_DEFAULT_MIN)
+    # And the real reader answers False, never raises, for a session with no round and no survey.
+    monkeypatch.undo()
+    wake = _wake(monkeypatch, tmp_path)
+    assert wake._ready_unstaffed("cafebabe", tmp_path / "nowhere") is False
 
 
 def test_wk11_main_caps_the_default_sleep_at_the_due_time_and_keeps_an_explicit_minutes(

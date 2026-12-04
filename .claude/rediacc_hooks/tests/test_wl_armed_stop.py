@@ -264,14 +264,14 @@ def test_c_an_armed_lease_is_listed_armed_and_the_same_lease_unarmed_or_expired_
 
 
 def test_c_a_fired_arm_covers_only_while_the_armed_block_blocks(monkeypatch):
-    """Design 6: exactly one check blocks at every level. A fired arm hands the lease to `armed-action-due` at `smart` and above; below it the unlanded block speaks."""
+    """Design 6: exactly one check blocks at every level. A fired arm hands the lease to `armed-action-due` at `on`; at `off` the unlanded block speaks."""
     _lease_world(monkeypatch)
     fired = _arm(verdict="fired", why="CI-QUICK:done: ...")
-    EFFORT.activate("high")
+    EFFORT.activate("on")
     try:
         _notes, blocks = _drive_worktree(monkeypatch, [_held(dict(fired))])
         assert blocks == [], blocks
-        EFFORT.activate("quiet")
+        EFFORT.activate("off")
         _notes, blocks = _drive_worktree(monkeypatch, [_held(dict(fired))])
         assert blocks == ["worktree-unlanded"], blocks
     finally:
@@ -288,9 +288,9 @@ def test_d_pr_loop_keeps_armed_action_due_and_the_landing_tree_parks_it():
     # CONTROL: the landing tree finishes and does not start (ruling B2).
     assert not SD.keeps(SD.LANDING_TREE, "armed-action-due", False, False)
     table = EFFORT.load()[0]
-    assert table["checks"]["armed-action-due"] == {"block": "smart", "advise": "smart"}
-    assert EFFORT.verdict("armed-action-due", "smart", table) == EFFORT.BLOCK
-    assert EFFORT.verdict("armed-action-due", "quiet", table) == EFFORT.OFF
+    assert table["checks"]["armed-action-due"] == {"block": "on"}
+    assert EFFORT.verdict("armed-action-due", "on", table) == EFFORT.BLOCK
+    assert EFFORT.verdict("armed-action-due", "off", table) == EFFORT.OFF
 
 
 def test_d_the_segment_is_registered_after_defer_expired_and_tiered_at_mission():

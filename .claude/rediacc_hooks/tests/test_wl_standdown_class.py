@@ -1,8 +1,8 @@
 """The PR loop parks nothing silently (agent/plans/PLAN-writers-now-cadence.md, operator ruling #ac2de21f).
 
-ROOT CAUSE this file pins: the operator ordered that at effort `high` a /writers-now round runs at least hourly, and `writers-now-due` (effort.json: block `high`) fired correctly in `wl_writersnow.due`. But the development tree stops under `wl_standdown.PR_LOOP`, a KEEP-list in which a key named in no set stands down, and `writers-now-due` sat in none of CORE, _PR_GUARD, _LOOP_DUTIES or _BUILD_ONLY. Every stop parked it: "Stood down: ... writers-now-due x81" (session ace763dd, last round 3595e029 at 2026-11-23T20:01:30Z).
+ROOT CAUSE this file pins: the operator ordered that a /writers-now round runs at least hourly, and `writers-now-due` (effort.json: blocks at `on`) fired correctly in `wl_writersnow.due`. But the development tree stops under `wl_standdown.PR_LOOP`, a KEEP-list in which a key named in no set stands down, and `writers-now-due` sat in none of CORE, _PR_GUARD, _LOOP_DUTIES or _BUILD_ONLY. Every stop parked it: "Stood down: ... writers-now-due x81" (session ace763dd, last round 3595e029 at 2026-11-23T20:01:30Z).
 
-Three layers: the class guard (every effort.json key blocking at `high` or below is kept by PR_LOOP or named in `wl_standdown.PARKED_BY_DESIGN`, never both), the cadence through the real hook on a live development loop with its controls, and the replay of the 2026-11-23 shape. The mutation case runs a private copy of the hook with the keep line removed, which is the old code, and must see the check stand down again.
+Three layers: the class guard (every effort.json key blocking at `on` is kept by PR_LOOP or named in `wl_standdown.PARKED_BY_DESIGN`, never both), the cadence through the real hook on a live development loop with its controls, and the replay of the 2026-11-23 shape. The mutation case runs a private copy of the hook with the keep line removed, which is the old code, and must see the check stand down again.
 """
 
 from __future__ import annotations
@@ -32,27 +32,24 @@ M = wlfix.import_wl("worklist_messages")
 
 KEY = "writers-now-due"
 NEEDLE = "WRITERS-NOW DUE"
-HIGH = "high"
+ON = "on"
+READY = "ready-unstaffed"
 
 
 # ---- the class guard -------------------------------------------------------------------------
 
 
-def blocking_at_high() -> dict[str, str]:
-    """{key: its block level} for every effort.json key that blocks at `high`: a level at or below it, or a FLOOR key."""
+def blocking_at_on() -> dict[str, str]:
+    """{key: its row value} for every effort.json key that blocks at `on`: a blocking check (a `vadd`, read by wl_effort.produced_keys) whose row is `on`, or a FLOOR key. An advisory-only key shares the `on` value and blocks nowhere."""
     table, problems = E.load()
     assert not problems, problems
-    levels = list(table["levels"])
-    out = {}
-    for key, row in table["checks"].items():
-        if row == "floor":
-            out[key] = "floor"
-        elif (
-            isinstance(row, dict)
-            and row.get("block") in levels
-            and levels.index(row["block"]) <= levels.index(HIGH)
-        ):
-            out[key] = row["block"]
+    assert ON in table["levels"]
+    blocking = E.produced_keys()[0] | set(E.wl_floor.FLOOR)
+    out = {
+        key: row["block"]
+        for key, row in table["checks"].items()
+        if key in blocking and E.verdict(key, ON, table) == E.BLOCK
+    }
     assert len(out) > 40, "SETUP: the effort table yielded only %d blocking keys" % len(out)
     return out
 
@@ -66,17 +63,17 @@ def kept_by_pr_loop(key: str, profile=None) -> bool:
 
 
 def silent_keys(profile=None, parked=None) -> list[str]:
-    """The class guard's verdict: every key blocking at `high` that `profile` stands down and `parked` does not name."""
+    """The class guard's verdict: every key blocking at `on` that `profile` stands down and `parked` does not name."""
     parked = STD.PARKED_BY_DESIGN if parked is None else parked
     return sorted(
-        k for k in blocking_at_high() if not kept_by_pr_loop(k, profile) and k not in parked
+        k for k in blocking_at_on() if not kept_by_pr_loop(k, profile) and k not in parked
     )
 
 
-def test_class_every_key_blocking_at_high_is_kept_by_pr_loop_or_parked_by_design() -> None:
+def test_class_every_key_blocking_at_on_is_kept_by_pr_loop_or_parked_by_design() -> None:
     silent = silent_keys()
     assert not silent, (
-        "these keys block at effort high but PR_LOOP stands them down with no reason: %s. "
+        "these keys block at effort on but PR_LOOP stands them down with no reason: %s. "
         "Keep each in a wl_standdown set the development tree acts on, or name it in "
         "PARKED_BY_DESIGN with the reason it is out of the one-PR scope." % silent
     )
@@ -95,7 +92,7 @@ def test_class_a_parked_key_is_never_also_kept_and_every_parked_key_is_live() ->
 def test_class_guard_catches_the_old_keep_lists() -> None:
     """The guard is not vacuous: PR_LOOP without this change's keep leaves writers-now-due neither kept nor parked, which is the guard's failing shape."""
     old = STD.PR_LOOP._replace(keeps=STD.PR_LOOP.keeps - {KEY})
-    assert KEY in blocking_at_high()
+    assert KEY in blocking_at_on()
     assert not K.stand_down_keeps(old, KEY, False, False)
     assert KEY not in STD.PARKED_BY_DESIGN
     # e8e49cc0.3: the guard itself, run on the old keep list, names the key; on the live list it names nothing.
@@ -112,6 +109,19 @@ def test_writers_now_due_is_a_build_duty_parked_in_the_landing_tree() -> None:
     # Control: the landing tree finishes the one PR and starts nothing.
     assert STD.profile_for(STD.ROLE_LANDING, False, True) is STD.LANDING_TREE
     assert not K.stand_down_keeps(STD.LANDING_TREE, KEY, False, False)
+
+
+def test_ready_unstaffed_is_a_floor_key_the_pr_loop_keeps_and_the_landing_tree_parks() -> None:
+    """The staffing floor (operator ruling ASKED:2026-12-04, item #57610e77): the development tree staffs ready work at every level, and the landing tree finishes the one PR and starts nothing."""
+    assert READY in E.wl_floor.FLOOR
+    assert blocking_at_on()[READY] == "floor"
+    assert K.stand_down_keeps(STD.PR_LOOP, READY, False, False)
+    assert not K.stand_down_keeps(STD.LANDING_TREE, READY, False, False)
+    assert READY not in STD.PARKED_BY_DESIGN
+    # CONTROL: the class guard names the key once the keep line is gone.
+    old = STD.PR_LOOP._replace(keeps=STD.PR_LOOP.keeps - {READY})
+    assert READY in silent_keys(old)
+    assert READY not in silent_keys()
 
 
 def test_plan_box_owed_is_a_development_duty_parked_in_the_landing_tree() -> None:

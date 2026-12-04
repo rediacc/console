@@ -178,10 +178,37 @@ def wake_report(me: str, minutes: float, root: pathlib.Path) -> str:
     ) % (minutes, me, arm_command(me), listing)
 
 
+# Minutes a timer armed without --minutes sleeps while ready work has no writer or runner (the `ready-unstaffed` FLOOR check).
+READY_WAKE_MIN = 5.0
+
+
+def _ready_unstaffed(me: str, root) -> bool:
+    """True when this session's newest survey shows ready work nobody holds: a live target with startable boxes that is neither staffed nor held, or a free startable cluster the host's memory has room for. The `ready-unstaffed` check's own reading (wl_checks.ready_unstaffed) without the roster, which a timer cannot count: no worker is known live, so a runner item counts only while it moved recently, and the timer errs toward waking early. A read that fails is False."""
+    try:
+        import wl_core as C
+        import wl_store as S
+        import wl_writersnow as W
+
+        items = S.load(C.worklist_for(str(root)), sync=False).items
+        cap = W.capacity(
+            W.read_rounds(root),
+            me,
+            root,
+            items,
+            0,
+            lambda: W.promoted_done_sigs(root),
+            open_sigs=lambda: W.promoted_open_sigs(root),
+        )
+        subject = W.staffing_subject(cap)
+        return bool(subject["targets"] or subject["clusters"])
+    except Exception:
+        return False
+
+
 def _writers_now_due_in(me: str, root=None) -> float:
     """Minutes until this session's next /writers-now round is due (at least 1), or WAKE_DEFAULT_MIN when no round is due to be waited for or the round ledger cannot be read. A timer armed without --minutes wakes no later than that, so an idle wait does not overshoot the round's WINDOW_MIN cadence (20 minutes since 2026-11-26) by up to a whole sleep (operator report 2026-11-25: rounds 63 to 107 min apart).
 
-    Only at an effort level where `writers-now-due` blocks or advises (wl_effort.advises): below it no round is asked for, so a session with no round row, or any other, keeps the plain sleep (review d09c81b0.1). `root` defaults to the repository this file sits in."""
+    Only at an effort level where `writers-now-due` fires (wl_effort.advises): at `off` no round is asked for, so a session with no round row, or any other, keeps the plain sleep (review d09c81b0.1). READY WORK TIGHTENS IT AT EVERY LEVEL: while `ready-unstaffed` would fire (`_ready_unstaffed`), the timer wakes after READY_WAKE_MIN minutes, since that check blocks whatever the level; only a pause (effort `off` with a `pause:` note) keeps the plain sleep. `root` defaults to the repository this file sits in."""
     try:
         import wl_core as C
         import wl_effort
@@ -189,7 +216,12 @@ def _writers_now_due_in(me: str, root=None) -> float:
         import wl_writersnow
 
         root = pathlib.Path(root) if root else pathlib.Path(__file__).resolve().parents[3]
-        level = wl_planqueue.settings_for(root)[0].effort
+        cfg = wl_planqueue.settings_for(root)[0]
+        level = cfg.effort
+        if wl_effort.paused(level, (cfg.notes or {}).get("effort")):
+            return float(WAKE_DEFAULT_MIN)
+        if _ready_unstaffed(me, root):
+            return READY_WAKE_MIN
         if not wl_effort.advises("writers-now-due", level):
             return float(WAKE_DEFAULT_MIN)
         mine = [

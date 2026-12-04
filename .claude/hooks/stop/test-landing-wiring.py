@@ -49,7 +49,7 @@ PR_BRANCH = "1120-1"
 DEV_BRANCH = "1120-2"
 OWN = "agent/plans/PLAN-own.md"
 NEXT = "agent/plans/PLAN-next.md"
-LEVELS = ("quiet", "smart", "high")
+LEVELS = ("off", "on")
 
 GH_SHIM = """#!/bin/bash
 for a in "$@"; do
@@ -465,14 +465,14 @@ def stack_cases(tmp, tag, mutate=None):
     w.bind()
     # The release at the merged sha still in flight: reported, never blocked on (agent/plans/PLAN-simple-two-tree-loop.md D3).
     w.release("feedface0001", ci="success")
-    # Its own level, not whatever an earlier step left: `high`, the fixture's fail-safe default, where the advisory queue delivers `landing-behind` (at `quiet` it does not, review 838eb2d2.1).
-    w.effort("high")
+    # Its own level, not whatever an earlier step left: `on`, the fixture's fail-safe default, where the advisory queue delivers `landing-behind` (at `off` it does not, review 838eb2d2.1).
+    w.effort("on")
     got = w.stop(w.fix.proj)
     out.append(("merged landing, release pending: no block", w.blocked(got, STACK_MERGED), False))
     out.append(("merged landing, release pending: reported", STACK_PENDING in got.out, True))
     w.release("feedface0001", ci="success", edge="success")
-    # Not on the FLOOR (operator ruling 2026-11-22: "effort: quiet" must let the stop through): quiet stands it down to an
-    # advisory, every other level blocks.
+    # Not on the FLOOR (operator ruling 2026-11-22: the level below every check must let the stop through; `off` since the two-level dial of 2026-12-04): off stands it
+    # down, on blocks.
     # The tree is clean (every [writer] box ticked, no dirt), so promote would proceed and the block stands.
     for level in LEVELS:
         w.effort(level)
@@ -481,17 +481,17 @@ def stack_cases(tmp, tag, mutate=None):
         out.append(
             (
                 "merged landing at %s: the development stop %s"
-                % (level, "stands down" if level == "quiet" else "blocks"),
+                % (level, "stands down" if level == "off" else "blocks"),
                 w.blocked(got, STACK_MERGED),
-                level != "quiet",
+                level != "off",
             )
         )
-    w.effort("smart")
+    w.effort("on")
     w.settle()
     got = w.stop(w.fix.proj)
     out.append(
         (
-            "CONTROL merged landing, effort smart: the development stop does say LANDING MERGED",
+            "CONTROL merged landing, effort on: the development stop does say LANDING MERGED",
             "LANDING MERGED" in got.out,
             True,
         )
@@ -596,13 +596,13 @@ MUTANTS = (
         ],
     ),
     (
-        "landing-stack blocks from smart, not only from high",
+        "landing-stack blocks at on (a `none` row stands it down)",
         stack_cases,
         [
             (
                 "config/effort.json",
-                '"landing-stack": {\n      "block": "smart",',
-                '"landing-stack": {\n      "block": "high",',
+                '"landing-stack": {\n      "block": "on"',
+                '"landing-stack": {\n      "block": "none"',
             ),
         ],
     ),

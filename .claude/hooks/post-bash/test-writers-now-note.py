@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""writers_now_note: a due round at effort high is named once inside the turn, then held for NOTE_EVERY_MIN; a round inside the window, effort below high, and a short session id stay silent. The capacity refill rides the same note and throttle: every free survey cluster below the floor of 12 is named with the free slots, live writers at the floor stay silent, a clock-due note below the floor carries the free clusters, and an exhausted survey names the next round."""
+"""writers_now_note: a due round at effort on is named once inside the turn, then held for NOTE_EVERY_MIN; a round inside the window, effort off, and a short session id stay silent. The capacity refill rides the same note and throttle: every free survey cluster below the floor of 12 is named with the free slots, live writers at the floor stay silent, a clock-due note below the floor carries the free clusters, and an exhausted survey names the next round."""
 
 import datetime
 import importlib
@@ -75,7 +75,7 @@ def plant_survey(tmp, age_min):
 
 def run(
     minutes_ago,
-    effort="high",
+    effort="on",
     session=SESSION,
     stamp_dir=None,
     survey="/nonexistent",
@@ -106,7 +106,7 @@ def refill_cases():
     with tempfile.TemporaryDirectory() as tmp:
         survey = plant_survey(tmp, 10)
         got = run(12, stamp_dir=tmp, survey=survey, items=[LEASED_B])
-        want = "WRITERS-NOW REFILL (2 live writer(s) against a floor of 12, 10 slot(s) free, effort high): start 1 writer(s)"
+        want = "WRITERS-NOW REFILL (2 live writer(s) against a floor of 12, 10 slot(s) free, effort on): start 1 writer(s)"
         check("a free cluster below the floor is named", got.startswith(want), True)
         check("the refill names the free cluster", "CL-A a1a1a1a1" in got, True)
         check("the refill is held by the same throttle", run(12, stamp_dir=tmp, survey=survey), "")
@@ -216,7 +216,7 @@ def live_id_cases():
             mock.patch.object(
                 wl_planqueue,
                 "settings_for",
-                return_value=(wl_planqueue.Settings(effort="high"), []),
+                return_value=(wl_planqueue.Settings(effort="on"), []),
             ),
             mock.patch.object(
                 wl_writersnow,
@@ -280,7 +280,7 @@ def run_quiet(survey, tmp, now=None):
         mock.patch.object(wl_core, "utcnow", return_value=NOW),
         mock.patch.object(wl_core, "project_root", return_value="/repo"),
         mock.patch.object(
-            wl_planqueue, "settings_for", return_value=(wl_planqueue.Settings(effort="high"), [])
+            wl_planqueue, "settings_for", return_value=(wl_planqueue.Settings(effort="on"), [])
         ),
         mock.patch.object(wl_writersnow, "read_rounds", return_value=rows),
         mock.patch.object(wl_writersnow, "promoted_open", return_value=469),
@@ -323,7 +323,7 @@ def main():
             True,
         )
     with tempfile.TemporaryDirectory() as tmp:
-        check("effort smart is silent", run(75, effort="smart", stamp_dir=tmp), "")
+        check("effort off is silent", run(75, effort="off", stamp_dir=tmp), "")
     with tempfile.TemporaryDirectory() as tmp:
         check("a short session id is silent", run(75, session="d77", stamp_dir=tmp), "")
     refill_cases()

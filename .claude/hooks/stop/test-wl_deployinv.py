@@ -5,11 +5,11 @@
 
 Auto-discovered by TAILED in .claude/rediacc_hooks/tests/test_hooks_delegates.py (glob over test-*.py under .claude/hooks/stop/).
 
-Every case builds the gate's own fixture tree (rediacc_ci.quality.deploy_inventory._fixture: two covered regions, a covered company family row, one cron row) with an empty baseline, so the static half is clean and each report is the plant's. The effort table is passed in (`deploy-inventory` blocks at high, advises at smart), the shape DI8 wires.
+Every case builds the gate's own fixture tree (rediacc_ci.quality.deploy_inventory._fixture: two covered regions, a covered company family row, one cron row) with an empty baseline, so the static half is clean and each report is the plant's. The effort table is passed in (`deploy-inventory` blocks at on, advises at smart), the shape DI8 wires.
 
 WHAT EACH SECTION PINS, and what turns it red:
-  1. one held, one new  a cache holding one baselined and one new company cell advises at smart and blocks at high, naming the new one. Red when `verdict` stops telling the new cell from the held one.
-  2. held only          the same cache with the new cell gone advises at high and never blocks. Red when a held cell can block.
+  1. one held, one new  a cache holding one baselined and one new company cell blocks at on and is off at off, naming the new one. Red when `verdict` stops telling the new cell from the held one.
+  2. held only          the same cache with the new cell gone advises at on and never blocks. Red when a held cell can block.
   3. masked             a company cell prints as enterprise-company:<sha8>, never a label.
   4. no cache           a static missing cell is reported from the static half alone, and the report says so.
   5. clean              a clean tree with a clean cache is silent.
@@ -30,7 +30,7 @@ import wl_gh
 GATE = wl_gh.import_ci("rediacc_ci.quality.deploy_inventory")
 SCRATCH = pathlib.Path(tempfile.mkdtemp(prefix="wl-deployinv-"))
 atexit.register(shutil.rmtree, SCRATCH, True)
-TABLE = {"checks": {"deploy-inventory": {"block": "high", "advise": "smart"}}}
+TABLE = {"checks": {"deploy-inventory": {"block": "on"}}}
 HELD_KEY = "1a2b3c4d"
 NEW_KEY = "5e6f7a8b"
 PLANTED = "zqplantedco"
@@ -89,10 +89,10 @@ def main():
     # 1. one held, one new
     root = tree("mixed")
     cache(root, [company_cell(HELD_KEY, True), company_cell(NEW_KEY, False)])
-    v_smart, _t_smart = D.verdict(root, "smart", TABLE, GATE)
-    v_high, t_high = D.verdict(root, "high", TABLE, GATE)
-    control("one held + one new advises at smart", v_smart, "advise")
-    control("one held + one new blocks at high", v_high, "block")
+    v_off, _t_off = D.verdict(root, "off", TABLE, GATE)
+    v_high, t_high = D.verdict(root, "on", TABLE, GATE)
+    control("one held + one new is off at off", v_off, "off")
+    control("one held + one new blocks at on", v_high, "block")
     check(
         "the block names the new cell as NEW",
         "NEW M1 probe" in (t_high or "") and "enterprise-company:%s:" % NEW_KEY in (t_high or ""),
@@ -109,23 +109,25 @@ def main():
     root = tree("held")
     cache(root, [company_cell(HELD_KEY, True)])
     control(
-        "a held-only report advises at high, never blocks",
-        D.verdict(root, "high", TABLE, GATE)[0],
+        "a held-only report advises at on, never blocks",
+        D.verdict(root, "on", TABLE, GATE)[0],
         "advise",
     )
     control(
-        "a held-only report advises at smart", D.verdict(root, "smart", TABLE, GATE)[0], "advise"
+        "at off a held-only report is off",
+        D.verdict(root, "off", TABLE, GATE)[0],
+        "off",
     )
     control(
-        "below the advise level a held-only report is off",
-        D.verdict(root, "quiet", TABLE, GATE)[0],
+        "a demoted row (`none`) turns the report off at on too",
+        D.verdict(root, "on", {"checks": {"deploy-inventory": {"block": "none"}}}, GATE)[0],
         "off",
     )
 
     # 3. masked
     check(
         "a company cell prints by its sha8 key",
-        "enterprise-company:%s" % HELD_KEY in (D.verdict(root, "high", TABLE, GATE)[1] or ""),
+        "enterprise-company:%s" % HELD_KEY in (D.verdict(root, "on", TABLE, GATE)[1] or ""),
     )
     check(
         "no company label reaches the report",
@@ -143,7 +145,7 @@ def main():
     )
     cell["detail"] = "account-%s answered 500" % PLANTED
     cache(root, [cell])
-    _v, t = D.verdict(root, "high", TABLE, GATE)
+    _v, t = D.verdict(root, "on", TABLE, GATE)
     check(
         "a company label planted in closes and detail never prints",
         PLANTED not in (t or ""),
@@ -162,7 +164,7 @@ def main():
     gh: Any = wl_gh  # the cached import_ci is swapped for one control run, so the module is typed loosely here
     gh.import_ci = _no_masker
     try:
-        _v, t = D.verdict(root, "high", TABLE, GATE)
+        _v, t = D.verdict(root, "on", TABLE, GATE)
     finally:
         gh.import_ci = real
     check(
@@ -174,8 +176,8 @@ def main():
     # 4. no cache: the static half alone, said so
     root = tree("nocache")
     GATE._edit_inventory(root, lambda d: d["targets"][0].pop("capabilities"))
-    v, t = D.verdict(root, "high", TABLE, GATE)
-    control("a static new cell with no cache blocks at high", v, "block")
+    v, t = D.verdict(root, "on", TABLE, GATE)
+    control("a static new cell with no cache blocks at on", v, "block")
     check(
         "the report names the static cell",
         "shared-region:north:" in (t or "") and "NEW M1 probe" in (t or ""),
@@ -190,46 +192,44 @@ def main():
     cache(root, [])
     control(
         "a clean tree with a clean cache is silent",
-        D.verdict(root, "high", TABLE, GATE),
+        D.verdict(root, "on", TABLE, GATE),
         (None, None),
     )
     root = tree("clean-nocache")
     control(
-        "a clean tree with no cache is silent", D.verdict(root, "high", TABLE, GATE), (None, None)
+        "a clean tree with no cache is silent", D.verdict(root, "on", TABLE, GATE), (None, None)
     )
 
     # 6. cannot run
     root = tree("empty")
     GATE._edit_inventory(root, lambda d: d.update(targets=[]))
-    v, t = D.verdict(root, "high", TABLE, GATE)
-    control("an inventory with zero rows blocks at high", v, "block")
+    v, t = D.verdict(root, "on", TABLE, GATE)
+    control("an inventory with zero rows blocks at on", v, "block")
     check("the report carries the CANNOT RUN reason", "zero target rows" in (t or ""), t or "")
 
     # 7. a tree with no inventory file is not measured: silence, never a CANNOT RUN block (every Stop fixture is such a tree)
     bare = SCRATCH / "bare"
     bare.mkdir()
-    control(
-        "a tree with no inventory is silent", D.verdict(bare, "high", TABLE, GATE), (None, None)
-    )
+    control("a tree with no inventory is silent", D.verdict(bare, "on", TABLE, GATE), (None, None))
 
-    # 8. the DI8 wiring: the shipped effort table carries the key (block at high, advise at smart), wl_checks raises it and the advisory twin, and neither loop profile parks it
+    # 8. the DI8 wiring: the shipped effort table carries the key (blocks at on), wl_checks raises it and the advisory twin, and neither loop profile parks it
     import wl_effort
     import wl_standdown
 
     shipped = wl_effort.load()[0]
     control(
-        "the shipped effort table blocks deploy-inventory at high",
-        wl_effort.verdict(D.KEY, "high", shipped),
+        "the shipped effort table blocks deploy-inventory at on",
+        wl_effort.verdict(D.KEY, "on", shipped),
         "block",
     )
     control(
-        "the shipped effort table advises deploy-inventory at smart",
-        wl_effort.verdict(D.KEY, "smart", shipped),
-        "advise",
+        "the shipped effort table turns deploy-inventory off at off",
+        wl_effort.verdict(D.KEY, "off", shipped),
+        "off",
     )
     control(
-        "the shipped effort table advises inventory-orphan at smart",
-        wl_effort.advises("inventory-orphan", "smart", shipped),
+        "the shipped effort table shows inventory-orphan at on",
+        wl_effort.advises("inventory-orphan", "on", shipped),
         True,
     )
     # Whether wl_checks RAISES these reports is judged through the real hook, not by grepping its source: test_wl_checks_duty_reach.py (deploy-inventory) and test_wl_schedred.py (stale duty, orphan row, unreadable inventory).

@@ -94,7 +94,7 @@ def ordered(text: str) -> list[str]:
 # ------------------------------------------------------------ the settings block
 # `## Settings` above `## Promoted` holds ONE fenced block, info string `stop-hook`, of `key: value` lines with an optional ` -- <note>`. It is the single switchboard for the Stop hook; a reader that doubts anything falls back to the fail-safe value.
 #
-# agent/plans/PLAN-simple-two-tree-loop.md B5 (ruling 11): the block takes ONE key, `effort`, and refuses every other line by name with the line to delete. The level's bundle in .claude/config/effort.json (`wl_effort.bundle`) decides judge, cadence, agent_hint and agent_pushback, and nothing in the fence overrides them. commit_remind_min (wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit to set (agent/plans/PLAN-unlimited-writers.md). A missing or bad `effort:` line is `high` (wl_effort.FAILSAFE): every check. There is no off switch; `effort: quiet` keeps only the FLOOR (wl_floor).
+# agent/plans/PLAN-simple-two-tree-loop.md B5 (ruling 11): the block takes ONE key, `effort`, and refuses every other line by name with the line to delete. The level's bundle in .claude/config/effort.json (`wl_effort.bundle`) decides judge, cadence, agent_hint and agent_pushback, and nothing in the fence overrides them. commit_remind_min (wl_checks.COMMIT_REMIND_MIN) is fixed in code, and there is no writer limit to set (agent/plans/PLAN-unlimited-writers.md). A missing or bad `effort:` line is `on` (wl_effort.FAILSAFE): every check. `effort: off` is the pause level and keeps only the FLOOR (wl_floor); `--queue-set` writes it only with a `pause: <why>` note. A stored level of the retired three-level dial reads as `on` (wl_effort.stored).
 
 SETTINGS_HEADING = "## Settings"
 SETTINGS_FENCE = "stop-hook"
@@ -118,7 +118,7 @@ _SOLO = re.compile(r"[ \t]--[ \t]+solo[ \t]*$")
 
 @dataclasses.dataclass(frozen=True)
 class Settings:
-    """The effective switches, resolved from the effort level and its bundle. `notes` maps `effort` to the note after ` -- ` on its line. The field defaults are the `high` bundle, the fail-safe level."""
+    """The effective switches, resolved from the effort level and its bundle. `notes` maps `effort` to the note after ` -- ` on its line. The field defaults are the `on` bundle, the fail-safe level."""
 
     effort: str = wl_effort.FAILSAFE
     # `off`, `core` (the judge without riders: no regression sweep, deferral audit, settle or admission sections) or `full`.
@@ -264,7 +264,11 @@ def _parse(text: str) -> tuple[Settings, list[str], set[str]]:
             problems.append("%s: set %d times; the default is used" % (key, len(rows)))
         else:
             try:
-                values[key] = _value(key, rows[0][0])
+                # A level the dial retired on 2026-12-04 reads as `on`, and `quiet` under a pause note as `off` (wl_effort.stored): the stored line is no problem, and the writer still refuses a retired word.
+                raw = rows[0][0].strip()
+                if key == EFFORT_KEY:
+                    raw = wl_effort.stored(raw, rows[0][1]) or raw
+                values[key] = _value(key, raw)
             except ValueError as exc:
                 problems.append(str(exc))
                 continue
@@ -276,7 +280,7 @@ def _parse(text: str) -> tuple[Settings, list[str], set[str]]:
 
 
 def settings(text: str) -> tuple[Settings, list[str]]:
-    """The effective settings of a QUEUE.md text and the problems found. A missing section is all defaults and no problem; a bad `effort:` value is `high`, and a line naming any other key is refused by name."""
+    """The effective settings of a QUEUE.md text and the problems found. A missing section is all defaults and no problem; a bad `effort:` value is `on`, and a line naming any other key is refused by name."""
     got, problems, _set = _parse(text)
     return got, ["%s: %s" % (QUEUE_REL, p) for p in problems]
 
@@ -327,7 +331,7 @@ def _line(key: str, value, note: str | None) -> str:
 
 
 def set_settings(text: str, updates: dict[str, str], note: str | None = None) -> str:
-    """`text` with `updates` ({key: raw value}) written into the settings fence. `effort` is the only key. Only the fence's lines change: the `effort` line is replaced (later duplicates of it dropped) or appended, every other byte stays. An EMPTY value removes the line, so the fail-safe level `high` decides. An absent section is created above `## Promoted` with the `effort` line.
+    """`text` with `updates` ({key: raw value}) written into the settings fence. `effort` is the only key. Only the fence's lines change: the `effort` line is replaced (later duplicates of it dropped) or appended, every other byte stays. An EMPTY value removes the line, so the fail-safe level `on` decides. An absent section is created above `## Promoted` with the `effort` line.
 
     `note` is attached to the updated line. Without it, the line keeps its note when its value is unchanged and loses it when the value changes (a stale reason is worse than none). ValueError, nothing written, for any key but `effort` (refused by name), a bad value, a multi-line note, or a structurally broken block (section below Promoted, a second or unclosed fence)."""
     for key in updates:

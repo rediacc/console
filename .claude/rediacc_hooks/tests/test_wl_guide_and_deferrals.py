@@ -178,8 +178,8 @@ def test_146d_truncation_is_loud_twelve_of_fifteen_and_the_three_named(wl):
     for index in range(1, 16):
         wl.add_item("- [ ] (deadbeef) backlog item number %d" % index)
     wl.say("answer\n\n## Remaining\n- fifteen backlog items")
-    # The guide leads an ALLOW and no longer rides a block, so the open items must not block: effort quiet keeps only the FLOOR (agent/plans/PLAN-stop-hook-effort.md).
-    wl.settings(effort="quiet")
+    # The guide leads an ALLOW and no longer rides a block, so the open items must not block: effort off keeps only the FLOOR (agent/plans/PLAN-stop-hook-effort.md).
+    wl.settings(effort="off")
     got = wl.run()
     assert got.decision == "allow", got.out[:300]
     shown = got.out.count("do it, then --tick")

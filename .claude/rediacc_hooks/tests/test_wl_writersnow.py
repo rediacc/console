@@ -333,12 +333,11 @@ def test_the_restated_loop_names_match_wl_prscope() -> None:
     assert WN.MERGED_KIND == PS.MERGED
 
 
-def test_the_effort_row_blocks_at_high_and_advises_at_smart() -> None:
+def test_the_effort_row_blocks_at_on_and_is_off_at_off() -> None:
     table, _problems = E.load()
-    assert table["checks"]["writers-now-due"] == {"block": "high", "advise": "smart"}
-    assert E.verdict("writers-now-due", "high") == E.BLOCK
-    assert E.verdict("writers-now-due", "smart") == E.ADVISE
-    assert E.verdict("writers-now-due", "quiet") == E.OFF
+    assert table["checks"]["writers-now-due"] == {"block": "on"}
+    assert E.verdict("writers-now-due", "on") == E.BLOCK
+    assert E.verdict("writers-now-due", "off") == E.OFF
 
 
 def plant_promoted(wl, boxes="- [ ] B1 [writer] one open box\n"):
@@ -359,7 +358,7 @@ def test_promoted_open_counts_the_fixture_queue(wl) -> None:
     assert WN.promoted_open(wl.proj) == 2
 
 
-def test_stop_hook_blocks_at_high_with_no_round(wl) -> None:
+def test_stop_hook_blocks_at_on_with_no_round(wl) -> None:
     wl.say("All finished.")
     wl.brief_now()
     wl.hand_now()

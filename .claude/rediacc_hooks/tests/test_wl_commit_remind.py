@@ -19,6 +19,7 @@ from typing import Any
 
 import pytest
 import wl_core as C
+import wl_effort
 import wl_planqueue
 import wl_standdown
 import wl_store as S
@@ -375,11 +376,12 @@ def test_the_keys_are_advisories_and_not_core():
     )["checks"]
     for key in ("commit-remind", "receipt-behind", "ci-hold"):
         assert key not in wl_standdown.CORE, "%s must not be a blocking core key" % key
-        # 09af23fb.3: each is declared an advisory in the effort table, with an advise level and no block level.
+        # 09af23fb.3: each is an advisory, never a block: the effort table shows it at `on`, and the hook produces it through outq_add alone.
         entry = checks.get(key)
-        assert isinstance(entry, dict), "%s has no effort.json entry" % key
-        assert "advise" in entry, entry
-        assert "block" not in entry, entry
+        assert entry == {"block": "on"}, (key, entry)
+        blocking, advisory = wl_effort.produced_keys()
+        assert key in advisory, key
+        assert key not in blocking, key
 
 
 def test_the_stop_wiring_uses_the_allow_queue_and_never_vadd():

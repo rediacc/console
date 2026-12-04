@@ -87,13 +87,12 @@ def test_a_long_list_is_capped_and_counted(tmp_path) -> None:
     assert "npm:p%d:" % SP.MAX_LISTED not in text
 
 
-def test_the_advisory_is_shown_from_smart_and_hidden_below() -> None:
+def test_the_advisory_is_shown_at_on_and_hidden_at_off() -> None:
     table, problem = E.load()
     assert not problem
     assert "soaked-pins" in table["checks"]
-    assert E.advises("soaked-pins", "smart")
-    assert E.advises("soaked-pins", "high")
-    assert not E.advises("soaked-pins", "quiet")
+    assert E.advises("soaked-pins", "on")
+    assert not E.advises("soaked-pins", "off")
 
 
 def _wired(monkeypatch, advisory):

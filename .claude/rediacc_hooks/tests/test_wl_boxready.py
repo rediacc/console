@@ -230,7 +230,7 @@ def test_the_effort_table_owns_the_key_and_the_hook_produces_it():
     blocking, _advisory = E.produced_keys()
     assert "idle-capacity" in blocking
     table = json.loads(pathlib.Path(E.TABLE_PATH).read_text(encoding="utf-8"))
-    assert table["checks"]["idle-capacity"] == {"block": "smart", "advise": "smart"}
+    assert table["checks"]["idle-capacity"] == {"block": "on"}
     assert E.table_problems(table, *E.produced_keys()) == []
 
 

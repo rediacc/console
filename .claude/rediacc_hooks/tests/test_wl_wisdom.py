@@ -31,7 +31,7 @@ UNDELEGATED = "# STATE\n\nBranch 1020-1.\n\n## Next action\nKeep going on the pl
 def wl(tmp_path):
     fixture = wlfix.Fixture(tmp_path / "hookfix")
     fixture.setup()
-    fixture.settings(effort="smart")
+    fixture.settings(effort="on")
     return fixture
 
 
@@ -51,7 +51,7 @@ def stop(fix, env, text="still working"):
     return fix.run(env)
 
 
-def test_w1_past_the_fraction_the_hook_orders_wisdom_at_effort_smart(wl):
+def test_w1_past_the_fraction_the_hook_orders_wisdom_at_effort_on(wl):
     wl.plant_state(UNDELEGATED)
     got = stop(wl, band(wl, 920_000))
     assert got.decision == "block", wl.why("w1", "block", got, NEEDLE)

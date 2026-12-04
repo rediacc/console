@@ -1,13 +1,14 @@
-"""The effort level through the real Stop hook (agent/plans/PLAN-stop-hook-effort.md boxes E3 and E4).
+"""The effort level through the real Stop hook (agent/plans/PLAN-stop-hook-effort.md boxes E3 and E4; two levels by operator ruling ASKED:2026-12-04, item #57610e77).
 
-E3: one key of each family is driven through all four levels (`ultra` left with agent/plans/PLAN-simple-two-tree-loop.md B5), and the FLOOR blocks at `quiet`. The table verdicts are read from .claude/config/effort.json through `wl_effort`; the stops run `worklist.py` with a Stop event, as the harness does, against a fixture project whose QUEUE.md names the level.
+E3: one key of each family is driven through both levels, `on` (every check blocks) and `off` (the FLOOR alone), and the FLOOR blocks at `off`. No level turns a block into an advisory: the advise tier is retired with `quiet`, `smart`, `high` and `low`, and a stored retired level reads as `on`. The table verdicts are read from the real table.
+
+THE STAFFING FLOOR: `ready-unstaffed` is a FLOOR key, so ready work with no writer or runner blocks at `on` and at `off`; only a pause (effort `off` with a `pause:` note), the landing tree, the merge phase and a roster that cannot count stand it down. Its segment-level controls (the survey worlds) are in .claude/hooks/stop/test-wl_writersnow-refill.py.
 
 E4: `--focus` is gone (an unknown verb, exit 2), and so is its successor, the phase verb (agent/plans/PLAN-simple-two-tree-loop.md B10): a wind-down phase event left in the append-only store parks nothing.
 """
 
 from __future__ import annotations
 
-import itertools
 import json
 import time
 
@@ -17,7 +18,10 @@ from rediacc_hooks.tests import wlfix
 
 E = wlfix.import_wl("wl_effort")
 FLOOR = wlfix.import_wl("wl_floor")
-LEVELS = ("quiet", "smart", "high")
+K = wlfix.import_wl("wl_checks")
+M = wlfix.import_wl("worklist_messages")
+LEVELS = ("off", "on")
+PAUSE = "pause: an operator restart"
 
 
 @pytest.fixture
@@ -38,89 +42,234 @@ def blocked_keys(fx) -> set[str]:
     return keys
 
 
+# ---- the dial -----------------------------------------------------------------------------------
+
+
+def test_the_dial_has_two_levels_and_on_is_the_fail_safe():
+    assert E.LEVELS == LEVELS
+    assert E.FAILSAFE == "on"
+    assert (E.BLOCK, E.OFF) == ("block", "off")
+    table = E.load()[0]
+    assert table["levels"] == list(LEVELS)
+    assert set(table["bundles"]) == set(LEVELS)
+    assert table["bundles"]["on"]["judge"] == "full"
+    assert table["bundles"]["off"]["judge"] == "off"
+
+
+@pytest.mark.parametrize("retired", ["smart", "high", "low", "quiet"])
+def test_a_stored_retired_level_reads_as_on(retired):
+    assert retired in E.RETIRED
+    assert E.stored(retired) == "on"
+    assert E.stored(retired, "an old reason") == "on"
+
+
+def test_stored_quiet_under_a_pause_note_reads_as_off_and_nothing_else_does():
+    assert E.stored("quiet", PAUSE) == "off"
+    # CONTROLS: a pause note with no reason is no pause note; the note turns no other retired level off; the current levels are themselves; a word the dial never had is unknown.
+    assert E.stored("quiet", "pause:") == "on"
+    assert E.stored("high", PAUSE) == "on"
+    assert (E.stored("on"), E.stored("off"), E.stored("off", PAUSE)) == ("on", "off", "off")
+    assert E.stored("ultra") is None
+    assert E.stored("") is None
+
+
+def test_paused_needs_the_off_level_and_a_pause_note_with_a_reason():
+    assert E.paused("off", PAUSE)
+    assert not E.paused("off", None)
+    assert not E.paused("off", "the operator said so")
+    assert not E.paused("off", "pause:")
+    assert not E.paused("on", PAUSE)
+
+
 # ---- the table, one key per family --------------------------------------------------------------
-# The effort tuner rewrites rows of the real table in place and records each old entry under `tuned.<key>.from` (wl_effort_tune.apply_changes), so a family's levels are read from the untuned table: the real one with every tuned row put back to its `from`.
 
-
-def untuned_table():
-    table = json.loads(E.TABLE_PATH.read_text(encoding="utf-8"))
-    for key, rec in (table.get("tuned") or {}).items():
-        table["checks"][key] = {**table["checks"][key], **rec["from"]}
-    return table
-
-
-# (family, key, verdict at quiet, smart, high)
+# (family, key, verdict at off, on)
 FAMILIES = [
-    ("floor", "ci-red", ("block",) * 3),
-    ("mission", "open-items", ("off", "block", "block")),
-    ("owed", "bg-report", ("off", "block", "block")),
-    ("integrity", "completion", ("off", "block", "block")),
-    ("advise-at-smart", "no-remaining", ("off", "advise", "block")),
-    ("hygiene", "plan-drift", ("off", "advise", "block")),
+    ("floor", "ci-red", ("block", "block")),
+    ("staffing-floor", "ready-unstaffed", ("block", "block")),
+    ("mission", "open-items", ("off", "block")),
+    ("owed", "bg-report", ("off", "block")),
+    ("integrity", "completion", ("off", "block")),
+    ("report", "no-remaining", ("off", "block")),
+    ("hygiene", "plan-drift", ("off", "block")),
+    ("cadence", "writers-now-due", ("off", "block")),
 ]
 
 
 @pytest.mark.parametrize(("family", "key", "want"), FAMILIES, ids=[f[0] for f in FAMILIES])
-def test_one_key_per_family_through_every_level(family, key, want):
+def test_one_key_per_family_through_both_levels(family, key, want):
     del family
-    table = untuned_table()
-    assert tuple(E.verdict(key, level, table) for level in LEVELS) == want
+    assert tuple(E.verdict(key, level) for level in LEVELS) == want
     # A `:<subject>` suffix is the same check class.
-    assert E.verdict(key + ":x", "smart", table) == want[1]
+    assert E.verdict(key + ":x", "on") == want[1]
 
 
-def test_the_floor_blocks_at_quiet_whatever_the_table_says():
-    planted = {"checks": {k: {"block": "high", "advise": "high"} for k in FLOOR.FLOOR}}
+def test_no_verdict_is_an_advisory_at_any_level():
+    """The advise tier is retired: every key of the shipped table blocks or is off, at both levels."""
+    table = E.load()[0]
+    got = {E.verdict(key, level, table) for key in table["checks"] for level in LEVELS}
+    assert got == {E.BLOCK, E.OFF}
+
+
+def test_a_none_row_is_off_at_every_level_and_never_shown():
+    planted = {"checks": {"plan-drift": {"block": "none"}, "agent-hint": {"block": "none"}}}
+    assert [E.verdict("plan-drift", lv, planted) for lv in LEVELS] == ["off", "off"]
+    assert [E.advises("agent-hint", lv, planted) for lv in LEVELS] == [False, False]
+    # CONTROL: the same keys as `on` rows block and show at `on`.
+    planted = {"checks": {"plan-drift": {"block": "on"}, "agent-hint": {"block": "on"}}}
+    assert [E.verdict("plan-drift", lv, planted) for lv in LEVELS] == ["off", "block"]
+    assert [E.advises("agent-hint", lv, planted) for lv in LEVELS] == [False, True]
+
+
+def test_the_floor_blocks_at_off_whatever_the_table_says():
+    planted = {"checks": {k: {"block": "none"} for k in FLOOR.FLOOR}}
     for key in FLOOR.FLOOR:
-        assert E.verdict(key, "quiet", planted) == "block", key
+        assert E.verdict(key, "off", planted) == "block", key
+    assert "ready-unstaffed" in FLOOR.FLOOR
     # STATE.md joins the floor only while compaction is due.
-    assert E.verdict("agent-state", "quiet") == "off"
-    assert E.verdict("agent-state", "quiet", compaction_due=True) == "block"
+    assert E.verdict("agent-state", "off") == "off"
+    assert E.verdict("agent-state", "off", compaction_due=True) == "block"
 
 
-def test_an_unreadable_table_or_an_unlisted_key_blocks():
-    assert E.verdict("open-items", "quiet", {"checks": {}}) == "block"
-    assert E.verdict("anything", "quiet", None) == "block"  # the real table: unlisted
-    assert E.advises("anything-new", "quiet") is True
+def test_an_unreadable_table_an_unlisted_key_a_malformed_row_or_an_unknown_level_blocks():
+    assert E.verdict("open-items", "off", {"checks": {}}) == "block"
+    assert E.verdict("anything", "off", None) == "block"  # the real table: unlisted
+    assert E.advises("anything-new", "off") is True
+    # A row of the retired three-level dial is malformed now, and a level the dial retired is unknown: both block rather than quiet the hook.
+    old_row = {"checks": {"open-items": {"block": "high", "advise": "smart"}}}
+    assert E.verdict("open-items", "off", old_row) == "block"
+    assert E.verdict("open-items", "smart") == "block"
+    assert E.verdict("open-items", "quiet") == "block"
 
 
-def test_advisory_keys_follow_their_advise_level():
-    assert [E.advises("agent-hint", lv) for lv in LEVELS] == [False, True, True]
-    assert [E.advises("ci-report:pr-review", lv) for lv in LEVELS] == [False, True, True]
-    assert E.advises("unread-reports", "quiet") is True  # a FLOOR key advises at every level too
+def test_advisory_keys_are_shown_at_on_and_hidden_at_off():
+    assert [E.advises("agent-hint", lv) for lv in LEVELS] == [False, True]
+    assert [E.advises("ci-report:pr-review", lv) for lv in LEVELS] == [False, True]
+    assert E.advises("unread-reports", "off") is True  # a FLOOR key is shown at every level too
     assert E.advises("agent-hint", None) is True  # no stop in progress: everything passes
+
+
+def test_the_table_rule_takes_the_three_row_values_and_refuses_the_rest():
+    table = E.load()[0]
+    blocking, advisory = E.produced_keys()
+    assert E.table_problems(table, blocking, advisory) == []
+    assert "ready-unstaffed" in blocking
+
+    def problems(key, row):
+        planted = {**table, "checks": {**table["checks"], key: row}}
+        return "\n".join(E.table_problems(planted, blocking, advisory))
+
+    assert problems("open-items", {"block": "none"}) == ""
+    assert 'open-items: expected {"block": "on|none"}' in problems("open-items", {"block": "high"})
+    assert 'open-items: expected {"block": "on|none"}' in problems(
+        "open-items", {"block": "on", "advise": "on"}
+    )
+    assert "open-items is marked floor but is not in wl_floor.FLOOR" in problems(
+        "open-items", {"block": "floor"}
+    )
+    assert "ready-unstaffed is a FLOOR key" in problems("ready-unstaffed", {"block": "on"})
+    assert "ready-unstaffed is a FLOOR key" in problems("ready-unstaffed", "floor")
+
+
+def test_level_keys_sorts_blocking_checks_and_advisories():
+    rows = E.level_keys(E.load()[0], "off")
+    assert sorted(rows) == ["block", "hidden", "off", "shown"]
+    assert set(rows["block"]) == set(FLOOR.FLOOR)
+    assert "open-items" in rows["off"]
+    assert "agent-hint" in rows["hidden"]
+    at_on = E.level_keys(E.load()[0], "on")
+    assert at_on["off"] == []
+    assert at_on["hidden"] == []
+    assert "open-items" in at_on["block"]
+    assert "agent-hint" in at_on["shown"]
+
+
+# ---- the staffing floor's own reading ------------------------------------------------------------
+
+TARGET = {"target": "bench", "startable": 3, "needs": {}, "state": "unstaffed", "note": ""}
+CLUSTER = {"id": "CL-A", "sigs": ["a1a1a1a1"], "head": "plan-a A1", "files": "a.py"}
+
+
+def cap(**kw):
+    base = {
+        "read": True,
+        "live": 2,
+        "free": [dict(CLUSTER)],
+        "targets": [dict(TARGET)],
+        "mem_room": None,
+        "round": "feedf00d",
+        "survey": "/tmp/survey.md",
+    }
+    return {**base, **kw}
+
+
+def test_ready_unstaffed_names_the_unstaffed_target_and_the_free_cluster():
+    assert K.ready_unstaffed(cap()) == {"clusters": ["CL-A"], "targets": ["bench"]}
+    text = K.staffing_text(cap(), "deadbeef")
+    assert text.startswith("READY WORK UNSTAFFED (blocks at every effort level)")
+    assert "effort=off -- pause: <why>" in text
+    assert "CL-A" in text
+    assert "bench" in text
+
+
+@pytest.mark.parametrize(
+    ("label", "kw", "want"),
+    [
+        ("a staffed target", {"targets": [{**TARGET, "state": "staffed"}], "free": []}, ([], [])),
+        ("a held target", {"targets": [{**TARGET, "state": "held"}], "free": []}, ([], [])),
+        (
+            "a target with no startable box",
+            {"targets": [{**TARGET, "startable": 0}], "free": []},
+            ([], []),
+        ),
+        ("no memory room", {"targets": [], "mem_room": 0}, ([], [])),
+        ("memory room for one", {"targets": [], "mem_room": 1}, (["CL-A"], [])),
+        ("a blind roster", {"live": None}, ([], [])),
+        ("no model", None, ([], [])),
+    ],
+)
+def test_ready_unstaffed_stand_downs(label, kw, want):
+    got = K.ready_unstaffed(None if kw is None else cap(**kw))
+    assert (got["clusters"], got["targets"]) == want, label
+
+
+def test_regression_three_released_holds_block_and_the_text_names_the_three_items():
+    """The 2026-12-04 shape: three targets held on a lease that has landed. Each hold reads `released`, which counts as unstaffed, and the order names each hold's item."""
+    released = [
+        {
+            "target": target,
+            "startable": 5,
+            "needs": {},
+            "state": "released",
+            "note": "#%s: until lease:320 landed, hold released" % item,
+        }
+        for target, item in (("bench", "aa11aa11"), ("hostinger", "bb22bb22"), ("vm", "cc33cc33"))
+    ]
+    model = cap(free=[], targets=released)
+    assert K.ready_unstaffed(model) == {"clusters": [], "targets": ["bench", "hostinger", "vm"]}
+    text = K.staffing_text(model, "deadbeef")
+    for item in ("aa11aa11", "bb22bb22", "cc33cc33"):
+        assert item in text, text
+    # CONTROL: the same three still held order nothing.
+    held = [{**t, "state": "held"} for t in released]
+    assert K.ready_unstaffed(cap(free=[], targets=held)) == {"clusters": [], "targets": []}
 
 
 # ---- through the real Stop hook ------------------------------------------------------------------
 
 
-# The two report checks this world trips besides `open-items`. The hook reads the real, tuned table, so which level blocks or only advises each one is read from that table, never written down here.
+# The two report checks this world trips besides `open-items`.
 REPORT_KEYS = ("no-remaining", "agent-state")
 
 
-def test_e3_one_world_through_every_level(world):
-    """An open item and a message with no `## Remaining`: `open-items` (mission), `no-remaining` and `agent-state` fire, and each level blocks on exactly its share as the real table gives it. A fresh world per level, so every level judges the same first stop."""
-    seen = {}
-    for level in LEVELS:
-        world.setup()
-        assert world.cli("--add", wlfix.ME, "(%s) do the thing" % wlfix.ME).rc == 0
-        world.say("done for now")
-        world.settings(effort=level)
-        got = world.run()
-        seen[level] = (got.decision, blocked_keys(world))
-    # Every level's share is read from the real table, the mission check included, so a tuner promotion or demotion moves the expectation with it (review 31c4e5c3.1): no level's set is written down here.
-    watched = ("open-items", *REPORT_KEYS)
-    for level in LEVELS:
-        want = {key for key in watched if E.verdict(key, level) == "block"}
-        # The whole blocked set, not its watched slice (review 2e50ca28.2): this world trips nothing else, so a check that starts blocking here at any level, quiet included, fails the row.
-        assert seen[level][1] == want, (level, want, seen[level])
-        assert seen[level][0] == ("block" if want else "allow"), (level, seen[level])
-    # NOT VACUOUS: the table blocks at least one watched check at some level and leaves at least one level unblocked, so the loop above judges both directions.
-    assert any(seen[lv][1] for lv in LEVELS), seen
-    assert any(not seen[lv][1] & set(watched) for lv in LEVELS), seen
-    # The levels are supersets of one another, as the plan says.
-    order = [seen[lv][1] for lv in LEVELS]
-    assert all(a <= b for a, b in itertools.pairwise(order)), order
+def stop_at(world, level, note=None):
+    """One fresh stop of this world (an open item, no `## Remaining`) at `level`: (decision, blocked keys, queued keys)."""
+    world.setup()
+    assert world.cli("--add", wlfix.ME, "(%s) do the thing" % wlfix.ME).rc == 0
+    world.say("done for now")
+    world.settings(note, effort=level)
+    got = world.run()
+    return got.decision, blocked_keys(world), queued_keys(world)
 
 
 def queued_keys(fx) -> set[str]:
@@ -130,35 +279,35 @@ def queued_keys(fx) -> set[str]:
     return {str(e.get("key")) for e in ((doc.get("outq") or {}).get("items") or [])}
 
 
-def stop_at(world, level):
-    """One fresh stop of this world (an open item, no `## Remaining`) at `level`: (blocked keys, queued keys)."""
-    world.setup()
-    assert world.cli("--add", wlfix.ME, "(%s) do the thing" % wlfix.ME).rc == 0
-    world.say("done for now")
-    world.settings(effort=level)
-    world.run()
-    return blocked_keys(world), queued_keys(world)
+def test_e3_one_world_through_both_levels(world):
+    """An open item and a message with no `## Remaining`: `open-items` (mission), `no-remaining` and `agent-state` fire. `on` blocks on all of what the table gives it; `off` blocks on none and queues none in their place."""
+    watched = ("open-items", *REPORT_KEYS)
+    decision, blocked, queued = stop_at(world, "on")
+    want = {key for key in watched if E.verdict(key, "on") == "block"}
+    assert "open-items" in want
+    assert blocked == want, (want, blocked)
+    assert decision == "block"
+    assert not want & queued, queued
+    # At `off` the same world allows: nothing blocks, and no check rides the advisory queue in a block's place (the advise tier is gone).
+    decision, blocked, queued = stop_at(world, "off", PAUSE)
+    assert (decision, blocked) == ("allow", set())
+    assert not set(watched) & queued, queued
 
 
-def test_e3_an_advise_level_turns_a_report_check_into_an_advisory(world):
-    """At a level where the real table only advises a report check, the check does not block: it rides the advisory queue in the block's place. At its block level it blocks and is not queued; at quiet it is neither."""
-    advised = [
-        (key, level) for key in REPORT_KEYS for level in LEVELS if E.verdict(key, level) == "advise"
-    ]
-    assert advised, "the table advises none of %s at any level" % (REPORT_KEYS,)
-    key, level = advised[0]
-    blocked, queued = stop_at(world, level)
-    assert key not in blocked, (key, level, blocked)
-    assert key in queued, (key, level, queued)
-    # CONTROL, the same world at the first level that blocks it: it blocks.
-    above = next(lv for lv in LEVELS if E.verdict(key, lv) == "block")
-    blocked, queued = stop_at(world, above)
-    assert key in blocked, (key, above, blocked)
-    assert key not in queued, (key, above, queued)
-    # CONTROL, at quiet: neither blocked nor queued.
-    assert E.verdict(key, "quiet") == "off"
-    blocked, queued = stop_at(world, "quiet")
-    assert key not in blocked | queued
+def test_e3_a_stored_retired_level_blocks_like_on(world):
+    """A QUEUE.md still naming `smart`, `high` or `low` is every check: the hook is never quieted by a word the dial dropped."""
+    path = world.proj / "agent" / "plans" / "QUEUE.md"
+    for retired in ("smart", "high", "low"):
+        world.setup()
+        assert world.cli("--add", wlfix.ME, "(%s) do the thing" % wlfix.ME).rc == 0
+        world.say("done for now")
+        text = path.read_text(encoding="utf-8")
+        assert "effort: on" in text
+        path.write_text(text.replace("effort: on", "effort: %s" % retired), encoding="utf-8")
+        got = world.run()
+        assert got.decision == "block", (retired, got.out[:300])
+        assert "open-items" in blocked_keys(world), retired
+        assert "SETTINGS PROBLEM" not in got.out, retired
 
 
 @pytest.mark.parametrize(
@@ -168,8 +317,8 @@ def test_e3_an_advise_level_turns_a_report_check_into_an_advisory(world):
         ("background wait with no wake-up timer", {}),
     ],
 )
-def test_e3_the_floor_blocks_at_quiet(world, label, kw):
-    world.settings(effort="quiet")
+def test_e3_the_floor_blocks_at_off(world, label, kw):
+    world.settings(PAUSE, effort="off")
     if not kw:
         world.bg = json.dumps(
             [{"id": "b1", "type": "shell", "status": "running", "description": "x"}]
@@ -178,23 +327,50 @@ def test_e3_the_floor_blocks_at_quiet(world, label, kw):
     got = world.run(event=kw.get("event"))
     assert got.decision == "block", (label, got.out[:300])
     assert blocked_keys(world) & FLOOR.FLOOR, label
-    # CONTROL: the same world with the floor's cause removed allows at quiet.
+    # CONTROL: the same world with the floor's cause removed allows at off.
     world.bg, world.waker = "[]", True
     assert world.run().decision == "allow"
 
 
-def test_quiet_replaces_the_off_switch_and_stop_hook_is_refused(world):
+def test_off_replaces_the_off_switch_and_stop_hook_is_refused(world):
     """`stop_hook: off` is an unknown key now: it never quiets the hook, and the settings problem rides the stop."""
     assert world.cli("--add", wlfix.ME, "(%s) do the thing" % wlfix.ME).rc == 0
     world.say("done")
     path = world.proj / "agent" / "plans" / "QUEUE.md"
-    path.write_text(
-        path.read_text(encoding="utf-8").replace("cadence: off", "cadence: off\nstop_hook: off"),
-        encoding="utf-8",
-    )
+    text = path.read_text(encoding="utf-8")
+    assert "effort: on" in text
+    path.write_text(text.replace("effort: on", "effort: on\nstop_hook: off"), encoding="utf-8")
     got = world.run()
     assert got.decision == "block", got.out[:300]
     assert "open-items" in blocked_keys(world)
+
+
+# ---- the item verb reads a hold's `until:` --------------------------------------------------------
+
+
+def test_add_warns_on_a_hold_with_no_until_and_still_tracks_it(world):
+    got = world.cli("--add", wlfix.ME, "(%s) runner-hold:bench -- the fleet is busy" % wlfix.ME)
+    assert got.rc == 0, got.err
+    assert "added #" in got.out
+    assert "`runner-hold:bench` carries no `until:` clause" in got.err
+
+
+def test_add_refuses_a_hold_waiting_on_an_unknown_item_or_lease(world):
+    for clause in ("item:0badc0de", "lease:99999"):
+        got = world.cli(
+            "--add", wlfix.ME, "(%s) runner-hold:bench until:%s -- waiting" % (wlfix.ME, clause)
+        )
+        assert got.rc == 2, (clause, got.rc, got.out, got.err)
+        assert "REFUSED: the hold's `until:%s`" % clause in got.err, got.err
+        assert "added #" not in got.out
+    # CONTROL: a hold on an item the store holds is tracked, with no warning.
+    rid = world.cli("--add", wlfix.ME, "--id-only", "(%s) the blocker" % wlfix.ME).out.strip()
+    assert rid
+    got = world.cli(
+        "--add", wlfix.ME, "(%s) runner-hold:bench until:item:%s -- waiting" % (wlfix.ME, rid)
+    )
+    assert got.rc == 0, got.err
+    assert "carries no `until:`" not in got.err
 
 
 # ---- E4: no wind-down verb ----------------------------------------------------------------------
@@ -223,10 +399,10 @@ def _plant_phase(world, mode):
 
 
 def test_e4_a_babysit_phase_left_in_the_store_parks_nothing(world):
-    """At effort smart the open item blocks; a fresh babysit phase event of this session (which once parked it, since the item carries no pr:77) changes nothing."""
+    """At effort on the open item blocks; a fresh babysit phase event of this session (which once parked it, since the item carries no pr:77) changes nothing."""
     assert world.cli("--add", wlfix.ME, "(%s) unrelated work" % wlfix.ME).rc == 0
     world.say("done")
-    world.settings(effort="smart")
+    world.settings(effort="on")
     assert world.run().decision == "block"
     assert "open-items" in blocked_keys(world)
     _plant_phase(world, "babysit")

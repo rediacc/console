@@ -314,11 +314,21 @@ def clock_cases(tmp):
     )
 
 
+READY = "ready-unstaffed"
+CADENCE = "writers-now-due"
+# The latch subjects the segment handed vadd, by key, for the newest run_segment call.
+SUBJECTS: dict = {}
+
+
 def segment_ns(tmp, items, fired, writers=("w1",)):
+    def vadd(key, _block, text, subject=None, latch_min=None):
+        SUBJECTS[key] = (subject, latch_min)
+        fired.append((key, text))
+
     return {
         "_ss_rows": [],
         "me8": ME[:8],
-        "vadd": lambda key, _block, text: fired.append((key, text)),
+        "vadd": vadd,
         "root": pathlib.Path(tmp),
         "worklist": pathlib.Path(tmp) / "wl",
         "session_id": ME,
@@ -366,46 +376,98 @@ class Patched:
             setattr(obj, name, value)
 
 
-def run_segment(tmp, items, writers=("w1",), rows=None, text=SURVEY, live_bg=()):
+def run_segment(
+    tmp, items, writers=("w1",), rows=None, text=SURVEY, live_bg=(), key=CADENCE, extra=None
+):
     fired: list = []
+    SUBJECTS.clear()
     ns = segment_ns(tmp, items, fired, writers)
+    ns.update(extra or {})
     ns["live_bg"] = list(live_bg)
     planted = plant(tmp, text=text)
     with Patched(rows or planted):
         wl_checks._stop_store_freshness(ns)
-    return fired
+    return [(k, t) for k, t in fired if k == key]
+
+
+def cfg(effort, note=None):
+    return types.SimpleNamespace(effort=effort, notes={"effort": note} if note else {})
 
 
 def segment_cases(tmp):
-    refill = "WRITERS-NOW REFILL: start 1 writer(s)"
-    fired = run_segment(tmp, [LEASED_B])
+    # THE STAFFING FLOOR (operator ruling ASKED:2026-12-04, item #57610e77): a free startable cluster is `ready-unstaffed`, a FLOOR key, and no longer a refill under `writers-now-due`.
+    ready = "READY WORK UNSTAFFED (blocks at every effort level)"
+    check("a free cluster no longer fires the cadence key", run_segment(tmp, [LEASED_B]), [])
+    fired = run_segment(tmp, [LEASED_B], key=READY)
     check(
-        "the segment renders a refill",
-        [(k, t.startswith(refill)) for k, t in fired],
-        [("writers-now-due", True)],
+        "the segment renders the free cluster under ready-unstaffed",
+        [(k, t.startswith(ready)) for k, t in fired],
+        [(READY, True)],
     )
     check(
-        "the refill names the free slots",
-        "against a floor of 12 (11 slot(s) free)" in fired[0][1]
-        and "presumed independent" in fired[0][1],
+        "the text is the shared staffing order and names the cluster and the pause exit",
+        "STAFF READY WORK: 1 cluster(s) and 0 live target(s)" in fired[0][1]
+        and "  - CL-A a1a1a1a1 a2a2a2a2" in fired[0][1]
+        and "effort=off -- pause: <why>" in fired[0][1],
         True,
+    )
+    check(
+        "the latch subject is the cluster, for 30 minutes",
+        SUBJECTS.get(READY),
+        (["cluster:CL-A"], 30),
     )
     due = "WRITERS-NOW DUE: run /writers-now now. A new round is due before the window closes: the survey"
     fired = run_segment(tmp, [LEASED_B, OPEN_A2])
     check(
         "the segment renders an exhausted survey",
         [(k, t.startswith(due)) for k, t in fired],
-        [("writers-now-due", True)],
+        [(CADENCE, True)],
     )
-    writers = ["w%d" % i for i in range(W.CAPACITY_FLOOR)]
-    check("the segment stays silent at the floor", run_segment(tmp, [LEASED_B], writers), [])
-    seven = ["w%d" % i for i in range(W.CAPACITY_FLOOR - 1)]
     check(
-        "seven live writers, one below the floor, still refill",
-        [k for k, _t in run_segment(tmp, [LEASED_B], seven)],
-        ["writers-now-due"],
+        "control: a staffed cluster is not ready work",
+        run_segment(tmp, [LEASED_B, OPEN_A2], key=READY),
+        [],
     )
-    check("no read failure is noted", "writers-now-due" in wl_checks.READ_FAILURES, False)
+    # The live-writer floor plays no part: ready work with nobody on it is staffed whatever the roster counts.
+    writers = ["w%d" % i for i in range(W.CAPACITY_FLOOR)]
+    check(
+        "at the old floor the free cluster still fires",
+        [k for k, _t in run_segment(tmp, [LEASED_B], writers, key=READY)],
+        [READY],
+    )
+    # It blocks at every level: `on`, and `off` with no pause note. Only a pause stands it down.
+    for label, settings, want in (
+        ("effort on", cfg("on"), [READY]),
+        ("effort off with no pause note", cfg("off"), [READY]),
+        ("effort off with a note that is no pause note", cfg("off", "operator said so"), [READY]),
+        ("a pause", cfg("off", "pause: an operator restart"), []),
+        ("control: a pause note on effort on stands nothing down", cfg("on", "pause: x"), [READY]),
+    ):
+        check(
+            "ready-unstaffed, %s" % label,
+            [k for k, _t in run_segment(tmp, [LEASED_B], key=READY, extra={"_cfg": settings})],
+            want,
+        )
+    # The stand-downs it keeps: the landing tree, the merge phase, and a roster that cannot count.
+    for label, extra in (
+        ("the landing tree", {"_loop": types.SimpleNamespace(role=W.LANDING_ROLE)}),
+        ("the merge phase", {"_loop": types.SimpleNamespace(role="", kind=W.MERGED_KIND)}),
+        ("a blind roster", {"_roster": {"blind": True, "writers": []}}),
+        ("no roster", {"_roster": None}),
+    ):
+        check(
+            "ready-unstaffed stands down in %s" % label,
+            run_segment(tmp, [LEASED_B], key=READY, extra=extra),
+            [],
+        )
+    with Mutant("staffing_subject", lambda _cap: {"clusters": [], "targets": []}):
+        check(
+            "mutant: without the staffing subject the free cluster orders nothing",
+            run_segment(tmp, [LEASED_B], key=READY),
+            [],
+        )
+    check("no read failure is noted", CADENCE in wl_checks.READ_FAILURES, False)
+    check("no ready read failure is noted", READY in wl_checks.READ_FAILURES, False)
 
 
 def producing_segment_cases(tmp):
@@ -906,15 +968,45 @@ def live_segment_cases(tmp):
         (len(VM_ASKED), len(WHOLE_TIER_ASKED)),
         (1, 0),
     )
+    check("unstaffed live targets no longer fire the cadence key", fired, [])
+    fired = run_segment(tmp, [LEASED_LA], text=LIVE_SURVEY, key=READY)
     check(
-        "the segment renders STAFF RUNNERS",
-        [(k, t.startswith("WRITERS-NOW STAFF RUNNERS: start 2 live runner(s)")) for k, t in fired],
-        [("writers-now-due", True)],
+        "the segment renders the unstaffed targets under ready-unstaffed",
+        [(k, "STAFF READY WORK: 0 cluster(s) and 2 live target(s)" in t) for k, t in fired],
+        [(READY, True)],
     )
     check(
-        "the STAFF message names the token convention",
-        "`runner:<target>`" in fired[0][1] and "`runner-hold:<target> -- <reason>`" in fired[0][1],
+        "the latch subject is the two targets",
+        SUBJECTS.get(READY),
+        (["target:%s" % t for t in W.staffing_subject(live_cap(tmp))["targets"]], 30),
+    )
+    check(
+        "the order names both exits, the runner item and the hold with its until clause",
+        "`runner:<target>`" in fired[0][1]
+        and "`runner-hold:<target> until:<clause>[,<clause>] -- <reason>`" in fired[0][1],
         True,
+    )
+    for label, settings, want in (
+        ("off with no pause note", cfg("off"), [READY]),
+        ("a pause", cfg("off", "pause: an operator restart"), []),
+    ):
+        check(
+            "unstaffed targets, effort %s" % label,
+            [
+                k
+                for k, _t in run_segment(
+                    tmp, [LEASED_LA], text=LIVE_SURVEY, key=READY, extra={"_cfg": settings}
+                )
+            ],
+            want,
+        )
+    # The two exits: a runner item staffs its target, and a hold with a checkable reason holds it.
+    targets = W.staffing_subject(live_cap(tmp))["targets"]
+    run_segment(tmp, [LEASED_LA, runner(targets[0], "20", 1)], text=LIVE_SURVEY, key=READY)
+    check(
+        "a runner item takes its target out of the subject",
+        SUBJECTS.get(READY, ([], 0))[0],
+        ["target:%s" % t for t in targets[1:]],
     )
     check("no read failure is noted", "writers-now-due" in wl_checks.READ_FAILURES, False)
 

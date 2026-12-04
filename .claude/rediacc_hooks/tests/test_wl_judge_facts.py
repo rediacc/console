@@ -566,7 +566,7 @@ def test_run_judge_reads_a_status_demand_as_stop_at_high(judge):
         0,
         "none declared",
         with_riders=False,
-        effort_level="high",
+        effort_level="on",
         facts={"tracked": OPEN},
     )
     assert err is None, err
@@ -586,7 +586,7 @@ def wl(tmp_path):
 
 def hook_world(fix, out):
     """One live leased writer; the canned claude records its prompt and answers `out`."""
-    fix.settings(effort="high")
+    fix.settings(effort="on")
     fix.brief_now()
     fix.hand_now()
     mk_sub(fix, "a1111111111111111", "general-purpose", 0)

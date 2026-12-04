@@ -1,11 +1,11 @@
 """wl_effort_tune: the effort table tunes itself from measured outcomes (agent/plans/PLAN-stop-hook-effort-tuning.md T2-T6).
 
-THE ASK (operator 2026-10-14): make `smart` "smarter/auto-improved by the AI contexts ... for all the sessions for the future contexts as well". wl_outcomes records what followed each check; this module turns those rows into a reviewed change to `.claude/config/effort.json`, and nothing else edits the table for tuning.
+THE ASK (operator 2026-10-14): make the dial "smarter/auto-improved by the AI contexts ... for all the sessions for the future contexts as well". Since the two-level dial (operator ruling ASKED:2026-12-04, item #57610e77) the tuner keeps one choice per check: `block` (the row is `on`) or `off` (the row is `none`: recorded, never shown). wl_outcomes records what followed each check; this module turns those rows into a reviewed change to `.claude/config/effort.json`, and nothing else edits the table for tuning.
 
-  PROPOSALS (T2)  `worklist.py --effort-propose <me> <key> <block|advise|off>@<level> <evidence>`: a row in agent/ledgers/effort-proposals.jsonl, refused unless the evidence cites outcome rows of that key by id (`eo-xxxxxxxx`) with a count.
+  PROPOSALS (T2)  `worklist.py --effort-propose <me> <key> <block|off> <evidence>`: a row in agent/ledgers/effort-proposals.jsonl, refused unless the evidence cites outcome rows of that key by id (`eo-xxxxxxxx`) with a count.
   THE CORE (T3)   `stats` (per-key precision over a window), `candidates` (demotions, promotions, re-promotions), `dead_keys`, `replay` (which recorded stops would decide differently under the candidate table), written by `run` as a git-apply patch with an evidence table.
   THE TRIGGER (T4) at ctx_budget.TUNE_FRACTION of the auto-compact threshold, once per context epoch, the Stop hook queues the request (`request_due`); `brief` hands the session's context to the `effort-tuner` agent (.claude/agents/effort-tuner.md), whose run lands under agent/<me8>/effort-tune/e<epoch>/ and survives compaction.
-  TRUST (T5)      `apply`: a promotion (stricter) is written at once with a report line; demotions wait for ONE batched /ask (`ask.json`, the diff as each option's preview) and `--effort-answer`, which records each answer so it is not asked again. The FLOOR (wl_floor.FLOOR) is never tuned, and the effort-table rule refuses a `tuned` row for a FLOOR key (`tuned_problems`). Every tuned key carries `tuned_at` and `review_after`; a demoted key that stayed quiet before a CI red or a review finding (a `miss` row) is promoted back.
+  TRUST (T5)      `apply`: a promotion (`none` to `on`) is written at once with a report line; demotions (`on` to `none`) wait for ONE batched /ask (`ask.json`, the diff as each option's preview) and `--effort-answer`, which records each answer so it is not asked again. The FLOOR (wl_floor.FLOOR) is never tuned, and the effort-table rule refuses a `tuned` row for a FLOOR key (`tuned_problems`). Every tuned key carries `tuned_at` and `review_after`; a demoted key that stayed quiet before a CI red or a review finding (a `miss` row) is promoted back.
   JUDGE ERRORS (T6) `judge_shapes`: recurring judge-error shapes among the `judge` rows become a proposed rule with its test.
 
 The operator's rulings are binding: the tuner runs near compaction through a sub-agent; demotions reach the operator as one /ask with the diff as preview and recorded answers; `work` is wl_outcomes' 3-stop rule; promotions auto-apply and report. Reads no environment variable.
@@ -40,16 +40,17 @@ REVIEW_DAYS = 14
 DEAD_MIN_STOPS = 20
 # A judge-error shape needs this many rows to become a proposed rule.
 JUDGE_SHAPE_MIN = 3
-# `quiet` is the FLOOR alone, so a tuned threshold never goes below `smart`, the first level above it.
-LOWEST = "smart"
 ASK_OPTIONS = 4
 ASK_QUESTIONS = 4
 RUN_DIR = "effort-tune"
 
 _ROW_ID = re.compile(r"\beo-[0-9a-f]{8}\b")
 _COUNT = re.compile(r"\b\d+\s*/\s*\d+\b|\bn\s*=\s*\d+\b|\b\d+\s+of\s+\d+\b")
-# The levels come from wl_effort.LEVELS, so a retired level (`low`, 2026-12-04) is refused here without a second list to keep.
-_SPEC = re.compile(r"^(block|advise|off)@(%s)$" % "|".join(map(re.escape, wl_effort.LEVELS)))
+# What a proposal may ask for: the check blocks (its row becomes `on`) or is off (`none`). A retired `<verdict>@<level>` spec is refused.
+_SPEC = re.compile(r"^(block|off)$")
+_SPEC_MARK = {"block": wl_effort.ON_MARK, "off": wl_effort.NONE_MARK}
+# The two values a tunable row's `block` field takes; `floor` is wl_floor's and is never tuned.
+TUNED_MARKS = (wl_effort.ON_MARK, wl_effort.NONE_MARK)
 
 
 def _now():
@@ -95,54 +96,32 @@ def write_table(root, table):
     wl_effort._CACHE.clear()
 
 
-# ---- levels -------------------------------------------------------------------------------------
-
-
-def _step(level, by):
-    at = wl_effort.rank(level) + by
-    lo = wl_effort.rank(LOWEST)
-    return wl_effort.LEVELS[max(lo, min(at, len(wl_effort.LEVELS) - 1))]
+# ---- the two row values ---------------------------------------------------------------------------
 
 
 def demote(entry):
-    """One step quieter: a blocking key blocks one level later; one already blocking only at the top level (`high`, the last of wl_effort.LEVELS) advises one level later instead; an advisory-only key advises one level later."""
-    new = dict(entry)
-    if "block" in new and new["block"] != wl_effort.LEVELS[-1]:
-        new["block"] = _step(new["block"], 1)
-    else:
-        new["advise"] = _step(new["advise"], 1)
-    return new
+    """The row turned off: `on` becomes `none` (recorded, never shown). A row already `none` is returned unchanged."""
+    return {"block": wl_effort.NONE_MARK} if _mark(entry) == wl_effort.ON_MARK else dict(entry)
 
 
 def promote(entry):
-    """One step stricter: a blocking key blocks one level sooner (dragging `advise` along when they meet), never below LOWEST; an advisory-only key advises one level sooner."""
-    new = dict(entry)
-    if "block" in new:
-        if wl_effort.rank(new["block"]) > wl_effort.rank(new["advise"]):
-            new["block"] = _step(new["block"], -1)
-        else:
-            new["block"] = new["advise"] = _step(new["advise"], -1)
-    else:
-        new["advise"] = _step(new["advise"], -1)
-    return new
+    """The row turned on: `none` becomes `on`. A row already `on` is returned unchanged."""
+    return {"block": wl_effort.ON_MARK} if _mark(entry) == wl_effort.NONE_MARK else dict(entry)
+
+
+def _mark(entry):
+    return entry.get("block") if isinstance(entry, dict) else None
 
 
 def _stricter(old, new):
-    """True when `new` blocks or advises at a lower level than `old` anywhere."""
-    for field in ("block", "advise"):
-        if (
-            field in old
-            and field in new
-            and wl_effort.rank(new[field]) < wl_effort.rank(old[field])
-        ):
-            return True
-    return False
+    """True when `new` is on where `old` was off."""
+    return _mark(old) == wl_effort.NONE_MARK and _mark(new) == wl_effort.ON_MARK
 
 
 def tunable(key, table):
-    """True for a key the tuner may touch: a table row with levels, never a FLOOR key."""
+    """True for a key the tuner may touch: a table row that is `on` or `none`, never a FLOOR key."""
     entry = ((table or {}).get("checks") or {}).get(key)
-    return key not in wl_floor.FLOOR and isinstance(entry, dict)
+    return key not in wl_floor.FLOOR and _mark(entry) in TUNED_MARKS
 
 
 # ---- T3: per-key precision ----------------------------------------------------------------------
@@ -190,7 +169,7 @@ def stats(rows, now=None, window_days=WINDOW_DAYS, table=None):
         if row.get("miss") and verdict != "block":
             slot["miss_quiet"] += 1
             slot["miss_ids"].append(str(row.get("id") or ""))
-        # ONLY A RETUNED KEY DROPS ITS OLDER ROWS, and with them its rows at a RETIRED level (`low`, 2026-12-04): the ledger keeps those rows as history, and a level the dial no longer has gives no verdict to compare. The recorded verdict is not always the table's: an advisory the hook queued for a key the table BLOCKS (a parked or stood-down check) is recorded as `advise`, so comparing every row with the table hid 8 of the first 12 real rows (2026-10-14). A row is set aside only when its key was tuned after the row was decided and the tuned table gives another verdict.
+        # ONLY A RETUNED KEY DROPS ITS OLDER ROWS, and with them its rows at a RETIRED level (`quiet`, `smart`, `high` or `low`, 2026-12-04): the ledger keeps those rows as history, and a level the dial no longer has gives no verdict to compare. The recorded verdict is not always the table's: an advisory the hook queued for a key the table BLOCKS (a parked or stood-down check) is recorded as `advise`, so comparing every row with the table hid 8 of the first 12 real rows (2026-10-14). A row is set aside only when its key was tuned after the row was decided and the tuned table gives another verdict.
         tuned_at = _parse((((table or {}).get("tuned") or {}).get(key) or {}).get("tuned_at"))
         if (
             tuned_at is not None
@@ -219,7 +198,7 @@ def precision(counts):
 
 
 def candidates(table, st, now=None):
-    """The changes the evidence supports, one per key at most: a re-promotion when a demoted key stayed quiet before a miss, else a demotion of a blocking verdict that rarely led to work, else a promotion of an advisory that usually did."""
+    """The changes the evidence supports, one per key at most: a re-promotion when a demoted key stayed quiet before a miss, else a demotion (`on` to `none`) of a blocking verdict that rarely led to work, else a promotion (`none` to `on`) of a key whose recorded emissions usually did while it was off."""
     now = now or _now()
     tuned = (table or {}).get("tuned") or {}
     out = []
@@ -245,8 +224,8 @@ def candidates(table, st, now=None):
                     )
                 )
                 continue
-        blk, adv = slot["block"], slot["advise"]
-        p_blk, p_adv = precision(blk), precision(adv)
+        blk = slot["block"]
+        p_blk = precision(blk)
         if blk["rows"] >= MIN_ROWS and p_blk is not None and p_blk < DEMOTE_BELOW:
             new = demote(entry)
             if new != entry:
@@ -270,7 +249,9 @@ def candidates(table, st, now=None):
                     )
                 )
                 continue
-        if adv["rows"] >= MIN_ROWS and p_adv is not None and p_adv >= PROMOTE_AT:
+        off = slot["off"]
+        p_off = precision(off)
+        if off["rows"] >= MIN_ROWS and p_off is not None and p_off >= PROMOTE_AT:
             new = promote(entry)
             if new != entry:
                 out.append(
@@ -279,10 +260,10 @@ def candidates(table, st, now=None):
                         "promote",
                         entry,
                         new,
-                        "advised %d time(s), %d/%d led to work"
-                        % (adv["rows"], adv["work"], adv["rows"]),
-                        adv["ids"],
-                        p_adv,
+                        "recorded %d time(s) while off, %d/%d led to work"
+                        % (off["rows"], off["work"], off["rows"]),
+                        off["ids"],
+                        p_off,
                     )
                 )
     return out
@@ -351,10 +332,9 @@ def apply_changes(table, changes, now=None):
 
 
 def _ordered(entry, like):
-    """`entry` with its fields in `like`'s order, then `block` before `advise` as the table writes them, so a tuned row diffs only in its values."""
+    """`entry` with its fields in `like`'s order, so a tuned row diffs only in its values."""
     order = [k for k in like if k in entry] if isinstance(like, dict) else []
-    rest = [k for k in ("block", "advise") if k in entry and k not in order]
-    return {k: entry[k] for k in [*order, *rest]}
+    return {k: entry[k] for k in [*order, *(k for k in entry if k not in order)]}
 
 
 def diff(old_text, new_text):
@@ -504,7 +484,7 @@ def judge_shapes(rows, minimum=JUDGE_SHAPE_MIN):
 
 
 def tuned_problems(table):
-    """Every way the table's `tuned` section is wrong: a FLOOR key tuned, a key that is not a row, a missing or bad `tuned_at` / `review_after` / `direction`, a `from` entry naming a level outside wl_effort.LEVELS (a re-promotion writes `from` back into `checks`)."""
+    """Every way the table's `tuned` section is wrong: a FLOOR key tuned, a key that is not a row, a missing or bad `tuned_at` / `review_after` / `direction`, a `from` entry that is not an `on` or `none` row (a re-promotion writes `from` back into `checks`, so a threshold of the retired three-level dial is refused here)."""
     if not isinstance(table, dict) or "tuned" not in table:
         return []
     tuned = table.get("tuned")
@@ -532,12 +512,11 @@ def tuned_problems(table):
         if rec.get("direction") not in ("promote", "demote"):
             out.append("tuned: %s: direction must be promote or demote" % key)
         was = rec.get("from")
-        out.extend(
-            "tuned: %s: from.%s names %r, a level outside %s"
-            % (key, field, was[field], "|".join(wl_effort.LEVELS))
-            for field in ("block", "advise")
-            if isinstance(was, dict) and field in was and was[field] not in wl_effort.LEVELS
-        )
+        if isinstance(was, dict) and (set(was) != {"block"} or was["block"] not in TUNED_MARKS):
+            out.append(
+                'tuned: %s: from is %s, expected {"block": "%s"}'
+                % (key, json.dumps(was, sort_keys=True), "|".join(TUNED_MARKS))
+            )
     return out
 
 
@@ -1036,7 +1015,7 @@ def propose(root, me8, key, spec, evidence, now=None):
         raise ValueError("%s is not a row of %s" % (key, wl_effort.TABLE_REL))
     m = _SPEC.match(spec or "")
     if not m:
-        raise ValueError("expected <block|advise|off>@<level>, got %r" % spec)
+        raise ValueError("expected block or off, got %r" % spec)
     cites = sorted(set(_ROW_ID.findall(evidence or "")))
     if not cites:
         raise ValueError(
@@ -1055,7 +1034,7 @@ def propose(root, me8, key, spec, evidence, now=None):
         "id": O.new_id("ep"),
         "kind": "proposal",
         "key": key,
-        "to": {"verdict": m.group(1), "level": m.group(2)},
+        "to": {"block": _SPEC_MARK[m.group(1)]},
         "evidence": evidence[:600],
         "cites": cites,
         "session": me8,
@@ -1088,7 +1067,7 @@ def summary(root):
 
 
 def cli(argv, root, identity):
-    """`--effort-propose <me> [<key> <verdict>@<level> <evidence...>]` and `--effort-answer <me> [<key> accept|reject [note...]]`, dispatched from worklist.py. `identity(me, die)` is worklist.py's identity check. Returns the exit code."""
+    """`--effort-propose <me> [<key> <block|off> <evidence...>]` and `--effort-answer <me> [<key> accept|reject [note...]]`, dispatched from worklist.py. `identity(me, die)` is worklist.py's identity check. Returns the exit code."""
 
     def die(msg, rc=2):
         print(msg, file=sys.stderr)
@@ -1106,19 +1085,11 @@ def cli(argv, root, identity):
     try:
         if verb == "--effort-propose":
             if len(rest) < 4:
-                die(
-                    "usage: worklist.py --effort-propose <me> <key> <block|advise|off>@<level> <evidence...>"
-                )
+                die("usage: worklist.py --effort-propose <me> <key> <block|off> <evidence...>")
             row = propose(root, me8, rest[1], rest[2], " ".join(rest[3:]))
             print(
-                "effort proposal %s: %s -> %s@%s, citing %s"
-                % (
-                    row["id"],
-                    row["key"],
-                    row["to"]["verdict"],
-                    row["to"]["level"],
-                    ", ".join(row["cites"]),
-                )
+                "effort proposal %s: %s -> %s, citing %s"
+                % (row["id"], row["key"], rest[2], ", ".join(row["cites"]))
             )
             return 0
         if len(rest) < 3 or rest[2] not in ("accept", "reject"):

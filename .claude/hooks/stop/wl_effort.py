@@ -2,11 +2,11 @@
 
 THE ASK (operator 2026-10-14): one `effort` instead of a hook switch, a focus verb, turbo and four more booleans, with "a modifiable list, to move some of the checks/tasks between the options instead of that complex switchings". agent/plans/QUEUE.md `## Settings` names the level; `.claude/config/effort.json` is the modifiable list.
 
-THE LEVELS, each a superset of the one before: `quiet` (the FLOOR only), `smart` (plus the mission: open items, the PR's plan, its finish line, reviews, the loop orders, and owed work and record integrity; `no-remaining` starts advise-only, and the table's `tuned` section names any the tuner has moved since; the judge runs without riders), `high` (every check, the full judge). There is no level above `high` (agent/plans/PLAN-simple-two-tree-loop.md B5 dropped `ultra` with the throughput knobs), and none between `quiet` and `smart`: `low` was retired on 2026-12-04 (operator order), its thresholds became `smart`, and a table or fence that still names it is refused.
+THE LEVELS (operator ruling ASKED:2026-12-04, item #57610e77): `on` (every check blocks, as `high` did) and `off` (the FLOOR only: start nothing; written only by /pause, with a `pause: <why>` note). `quiet`, `smart`, `high`, `low` and the advise tier are retired: a check blocks or it does not, and no level turns a block into an advisory. A stored retired level reads as `on` (`stored`), except `quiet` carrying a `pause:` note, which reads as `off`.
 
-ONE VERDICT PER KEY AND LEVEL, `verdict(key, level)`: `block`, `advise` (the check rides the advisory queue instead of holding the stop) or `off`. A FLOOR key (`wl_floor`) blocks at every level and is never read from the table. An unreadable table, or a key the table does not list, BLOCKS: the dial can only quiet the hook on purpose, the same rule `stop_hook: off` followed, and the effort-table rule of `npm run check:ci-plan-record` keeps the table complete so the second case does not ship.
+ONE VERDICT PER KEY AND LEVEL, `verdict(key, level)`: `block` or `off`. Each table row is `{"block": "on"}` (blocks at `on`, off at `off`), `{"block": "none"}` (never shown: the emission is recorded in the outcome ledger and nothing else, which is where the tuner demotes a key to) or `{"block": "floor"}` (a FLOOR key, `wl_floor`: blocks at every level, and the set is read from wl_floor, never from the table). For an advisory-only key (an `outq_add`) the same field says where the advisory is shown. An unreadable table, or a key the table does not list, BLOCKS: the dial can only quiet the hook on purpose, and the effort-table rule of `npm run check:ci-plan-record` keeps the table complete so the second case does not ship.
 
-THE ADVISORY QUEUE IS GATED HERE TOO. `wl_checks.outq_add` asks `advises(key)` against the level `activate` set for this stop; with no level active (a verb, a SessionStart) every advisory passes.
+THE ADVISORY QUEUE IS GATED HERE TOO. `wl_checks.outq_add` asks `advises(key)` against the level `activate` set for this stop; with no level active (a verb, a SessionStart) every advisory passes. `ADVISE` names the recorded verdict of a shown advisory in the outcome ledger; `verdict` never returns it.
 
 Reads no environment variable.
 """
@@ -19,10 +19,22 @@ import pathlib
 
 import wl_floor
 
-LEVELS = ("quiet", "smart", "high")
-# The level a missing or unparseable `effort:` line resolves to: every check, today's judge, no throughput change. A broken line must never be what quiets the hook.
-FAILSAFE = "high"
+LEVELS = ("off", "on")
+# The level a missing or unparseable `effort:` line resolves to: every check. A broken line must never be what quiets the hook.
+FAILSAFE = "on"
+OFF_LEVEL = "off"
+# The level names the dial had before 2026-12-04. `stored` reads one as `on`, or as `off` for `quiet` under a pause note.
+RETIRED = ("quiet", "smart", "high", "low")
+RETIRED_PAUSE = "quiet"
+# The note `--queue-set effort=off` must carry, and the one that stands `ready-unstaffed` down: a pause starts nothing on purpose.
+PAUSE_NOTE = "pause:"
+# The three values of a row's `block` field.
+ON_MARK = "on"
+NONE_MARK = "none"
 FLOOR_MARK = "floor"
+MARKS = (ON_MARK, FLOOR_MARK, NONE_MARK)
+# The two a row outside the FLOOR takes.
+ROW_MARKS = (ON_MARK, NONE_MARK)
 BLOCK, ADVISE, OFF = "block", "advise", "off"
 TABLE_PATH = pathlib.Path(__file__).resolve().parents[2] / "config" / "effort.json"
 TABLE_REL = ".claude/config/effort.json"
@@ -42,6 +54,27 @@ _CACHE: dict[str, tuple[dict | None, str]] = {}
 def rank(level: str) -> int:
     """The position of `level` in LEVELS; ValueError for an unknown one."""
     return LEVELS.index(level)
+
+
+def pause_note(note) -> bool:
+    """True when a Settings note is a pause note (`pause: <why>`, with a reason)."""
+    text = str(note or "").strip()
+    return text.startswith(PAUSE_NOTE) and bool(text[len(PAUSE_NOTE) :].strip())
+
+
+def stored(raw, note=None):
+    """The level a stored `effort:` value reads as, None for a word the dial never had. A current level is itself; a retired one is `on`, except `quiet` under a pause note, which a /pause from before the two-level dial wrote and which reads as `off`."""
+    raw = str(raw or "").strip()
+    if raw in LEVELS:
+        return raw
+    if raw == RETIRED_PAUSE and pause_note(note):
+        return OFF_LEVEL
+    return FAILSAFE if raw in RETIRED else None
+
+
+def paused(level, note) -> bool:
+    """True when the hook is paused: effort `off` with a pause note. `off` without one starts nothing new either, but ready work still blocks (`ready-unstaffed`, a FLOOR key)."""
+    return level == OFF_LEVEL and pause_note(note)
 
 
 def load(path=None) -> tuple[dict | None, str]:
@@ -77,37 +110,33 @@ def _entry(key: str, table):
     return ((table or {}).get("checks") or {}).get(wl_floor.base(key))
 
 
+def _mark(key: str, table):
+    """The `block` value of `key`'s row, None when the row is missing or malformed."""
+    entry = _entry(key, table)
+    mark = entry.get("block") if isinstance(entry, dict) else None
+    return mark if mark in MARKS else None
+
+
 def verdict(key: str, level: str, table=None, compaction_due: bool = False) -> str:
-    """`block`, `advise` or `off` for violation `key` at `level`."""
+    """`block` or `off` for violation `key` at `level`. A FLOOR key, a key with no readable row and an unknown level all block."""
     if wl_floor.floored(key, compaction_due):
         return BLOCK
     table = load()[0] if table is None else table
-    entry = _entry(key, table)
-    if not isinstance(entry, dict) or level not in LEVELS:
+    mark = _mark(key, table)
+    if level not in LEVELS or mark in (None, FLOOR_MARK):
         return BLOCK
-    try:
-        at = rank(level)
-        if at >= rank(str(entry.get("block", "quiet"))):
-            return BLOCK
-        if at >= rank(str(entry.get("advise", entry.get("block", "quiet")))):
-            return ADVISE
-    except ValueError:
-        return BLOCK
-    return OFF
+    return BLOCK if mark == ON_MARK and level == FAILSAFE else OFF
 
 
 def advises(key: str, level: str | None, table=None) -> bool:
-    """True when advisory `key` is queued at `level`. None (no stop in progress) admits everything."""
+    """True when advisory `key` is queued at `level`. None (no stop in progress) admits everything, and so do a FLOOR key, a key with no readable row and an unknown level."""
     if level is None or wl_floor.floored(key):
         return True
     table = load()[0] if table is None else table
-    entry = _entry(key, table)
-    if not isinstance(entry, dict) or level not in LEVELS:
+    mark = _mark(key, table)
+    if level not in LEVELS or mark in (None, FLOOR_MARK):
         return True
-    try:
-        return rank(level) >= rank(str(entry.get("advise", entry.get("block", "quiet"))))
-    except ValueError:
-        return True
+    return mark == ON_MARK and level == FAILSAFE
 
 
 # ---- the level of the stop in progress ----------------------------------------
@@ -229,7 +258,7 @@ def produced_keys(stop_dir=None) -> tuple[set[str], set[str]]:
 
 
 def table_problems(table, blocking: set[str], advisory: set[str]) -> list[str]:
-    """Every way `table` disagrees with the hook: each produced key once, no unknown key, the FLOOR marked `floor` and nothing else, `block` never below `advise`, every level's bundle well formed."""
+    """Every way `table` disagrees with the hook: each produced key once, no unknown key, the FLOOR marked `floor` and nothing else, every other row `on` or `none`, every level's bundle well formed."""
     out: list[str] = []
     if not isinstance(table, dict):
         return ["%s is not a JSON object" % TABLE_REL]
@@ -267,44 +296,37 @@ def table_problems(table, blocking: set[str], advisory: set[str]) -> list[str]:
     out.extend(
         "checks: %s is not a key the hook produces" % key for key in sorted(set(checks) - produced)
     )
+    floor_row = {"block": FLOOR_MARK}
     for key, entry in sorted(checks.items()):
         if key in wl_floor.FLOOR:
-            if entry != FLOOR_MARK:
+            if entry != floor_row:
                 out.append(
                     "checks: %s is a FLOOR key (wl_floor.FLOOR) and must be %r, got %r"
-                    % (key, FLOOR_MARK, entry)
+                    % (key, floor_row, entry)
                 )
             continue
-        if entry == FLOOR_MARK:
+        if entry == floor_row:
             out.append("checks: %s is marked floor but is not in wl_floor.FLOOR" % key)
             continue
-        if not isinstance(entry, dict) or set(entry) - {"block", "advise"} or "advise" not in entry:
+        if (
+            not isinstance(entry, dict)
+            or set(entry) != {"block"}
+            or entry["block"] not in ROW_MARKS
+        ):
             out.append(
-                'checks: %s: expected {"block": <level>, "advise": <level>} or "floor", got %r'
-                % (key, entry)
-            )
-            continue
-        if entry.get("advise") not in LEVELS or ("block" in entry and entry["block"] not in LEVELS):
-            out.append("checks: %s: a level outside %s" % (key, "|".join(LEVELS)))
-            continue
-        if key in blocking and "block" not in entry:
-            out.append("checks: %s blocks (a vadd) and needs a `block` level" % key)
-        if key not in blocking and "block" in entry:
-            out.append("checks: %s is advisory only (an outq_add) and takes no `block` level" % key)
-        if "block" in entry and rank(entry["block"]) < rank(entry["advise"]):
-            out.append(
-                "checks: %s blocks at %s, below its advise level %s"
-                % (key, entry["block"], entry["advise"])
+                'checks: %s: expected {"block": "%s"}, got %r' % (key, "|".join(ROW_MARKS), entry)
             )
     return out
 
 
-def level_keys(table, level: str) -> dict[str, list[str]]:
-    """Every key of `table` at `level`, for the `--queue-set` printout and the operator's review of the table: a blocking check (a `vadd`, or a FLOOR key) under `block`, `advise` or `off`, and an advisory-only key (an `outq_add`) under `shown` or `hidden`."""
-    out: dict[str, list[str]] = {BLOCK: [], ADVISE: [], OFF: [], "shown": [], "hidden": []}
-    for key, entry in sorted(((table or {}).get("checks") or {}).items()):
-        if isinstance(entry, dict) and "block" not in entry:
-            out["shown" if advises(key, level, table) else "hidden"].append(key)
-        else:
+def level_keys(table, level: str, blocking=None) -> dict[str, list[str]]:
+    """Every key of `table` at `level`, for the `--queue-set` printout and the operator's review of the table: a blocking check (a `vadd`, or a FLOOR key) under `block` or `off`, and an advisory-only key (an `outq_add`) under `shown` or `hidden`. `blocking` is the set of blocking check classes, read from the hook's own modules when None (`produced_keys`)."""
+    if blocking is None:
+        blocking = produced_keys()[0]
+    out: dict[str, list[str]] = {BLOCK: [], OFF: [], "shown": [], "hidden": []}
+    for key in sorted((table or {}).get("checks") or {}):
+        if key in blocking or key in wl_floor.FLOOR:
             out[verdict(key, level, table)].append(key)
+        else:
+            out["shown" if advises(key, level, table) else "hidden"].append(key)
     return out

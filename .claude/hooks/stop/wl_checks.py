@@ -1373,7 +1373,7 @@ def outq_add(
 
     PERSISTS ON EVERY CALL, deliberately. Six of run_stop's emit paths do not save the state doc before emitting, so a "save at the end" contract would lose exactly what this queue exists to keep. The cost is at most about ten tempfile+os.replace writes on a path that already runs git and gh subprocesses.
 
-    THE EFFORT LEVEL GATES IT (agent/plans/PLAN-stop-hook-effort.md): a key whose `advise` level in .claude/config/effort.json is above the level `run_stop` activated is not queued at all, and the call returns False."""
+    THE EFFORT LEVEL GATES IT (agent/plans/PLAN-stop-hook-effort.md): a key that .claude/config/effort.json does not show at the level `run_stop` activated (effort `off`, or a row marked `none`) is not queued at all, and the call returns False."""
     _shown = wl_effort.advises(key, wl_effort.active())
     # The outcome ledger records every advisory, shown or hidden (agent/plans/PLAN-stop-hook-effort-tuning.md T1).
     wl_outcomes.note(state_doc, key, text, _shown)
@@ -2663,6 +2663,8 @@ PRIORITY_LADDER = (
                 "loop-next",
                 # Ready `[writer]` boxes no writer serves (agent/plans/PLAN-idle-writer-capacity.md D5): idle capacity beside asked-for work is the mission stalling, the failure of 2026-11-09.
                 "idle-capacity",
+                # Ready work of the current survey with no writer or runner and no hold (a FLOOR key, operator ruling ASKED:2026-12-04, item #57610e77): staffing it is the mission moving, at every effort level.
+                "ready-unstaffed",
                 "defer-expired",
                 # An armed action of this session fired, expired or went void and is not started (agent/plans/PLAN-armed-actions.md Design 4): held work whose trigger cleared is the asked-for work, beside the expired DEFAULT it generalises.
                 "armed-action-due",
@@ -7026,7 +7028,7 @@ def _stop_host_temp(ns):
     session_id = ns["session_id"]
     state_doc = ns["state_doc"]
     worklist = ns["worklist"]
-    # ---- HOST TEMP (agent/plans/PLAN-host-temp-disposal.md D7, Design 6). SubagentStop marks a finished lease; this stop does the cheap inline check (no git, no du, no subprocess but the one sweeper start) and starts ONE detached `host_temp sweep` when a marker is past its 30-minute grace. The sweeper kills the lease's leftover processes, deletes its temp and lets gc remove the tree; its rows print here at the next stop of every session, once. Advisory only, shown at every effort level.
+    # ---- HOST TEMP (agent/plans/PLAN-host-temp-disposal.md D7, Design 6). SubagentStop marks a finished lease; this stop does the cheap inline check (no git, no du, no subprocess but the one sweeper start) and starts ONE detached `host_temp sweep` when a marker is past its 30-minute grace. The sweeper kills the lease's leftover processes, deletes its temp and lets gc remove the tree; its rows print here at the next stop of every session, once. Advisory only, shown at effort on.
     try:
         import wl_hosttemp
 
@@ -7232,7 +7234,7 @@ def _stop_landing_stack(ns):
     state_doc = ns["state_doc"]
     vadd = ns["vadd"]
     worklist = ns["worklist"]
-    # ---- THE LANDING STACK (agent/plans/PLAN-two-track-merge-dev.md LT19, wl_stack): read from the session's own tree, never the mapped root, since the landing tree's root is the main checkout. A landing branch already merged while the record still names it blocks from effort smart and advises at quiet (`landing-stack` in effort.json; off the FLOOR since 2026-11-22) once its release is green (`landing_released`, agent/plans/PLAN-simple-two-tree-loop.md D3): promotion runs before anything else is built on it. Until then the merged branch rides the advisory queue, since the development tree never waits on landing. A landing branch ahead of the development branch is advisory (`landing-behind`). No record, or the landing tree itself, reads nothing; the readers never raise.
+    # ---- THE LANDING STACK (agent/plans/PLAN-two-track-merge-dev.md LT19, wl_stack): read from the session's own tree, never the mapped root, since the landing tree's root is the main checkout. A landing branch already merged while the record still names it blocks at effort on (`landing-stack` in effort.json; off the FLOOR since 2026-11-22) once its release is green (`landing_released`, agent/plans/PLAN-simple-two-tree-loop.md D3): promotion runs before anything else is built on it. Until then the merged branch rides the advisory queue, since the development tree never waits on landing. A landing branch ahead of the development branch is advisory (`landing-behind`). No record, or the landing tree itself, reads nothing; the readers never raise.
     _ls_value = int(getattr(_loop, "landing_released", 0) or 0)
     _ls_released = _ls_value > 0
     if _ls_value == wl_prscope.UNREADABLE_RELEASE:
@@ -7826,6 +7828,22 @@ def _stop_ladder_rungs(ns):
         )
 
 
+def ready_unstaffed(cap):
+    """{"clusters": [ids], "targets": [names]} of the `ready-unstaffed` check over a `wl_writersnow.capacity` model (`wl_writersnow.staffing_subject`): the free startable clusters the host's memory has room for, and the live targets with startable boxes that are neither staffed nor held, a released hold included. Both empty with no model and with a roster that could not count (`live` None): a blind roster cannot say a target has no runner."""
+    import wl_writersnow
+
+    if not cap or cap.get("live") is None:
+        return {"clusters": [], "targets": []}
+    return wl_writersnow.staffing_subject(cap)
+
+
+def staffing_text(cap, me8):
+    """The `ready-unstaffed` text: the header naming the floor and its stand-downs, then `wl_writersnow.staffing_order`, the one staffing order the survey verb prints too."""
+    import wl_writersnow
+
+    return M.V_READY_UNSTAFFED % {"who": me8, "order": wl_writersnow.staffing_order(cap, me8)}
+
+
 def _stop_store_freshness(ns):
     """Segment "store-freshness" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _ss_rows = ns["_ss_rows"]
@@ -7848,7 +7866,7 @@ def _stop_store_freshness(ns):
         _lw = ""
     if _lw:
         vadd("lessons-weekly", False, _lw)
-    # ---- THE WRITERS-NOW CADENCE (agent/plans/PLAN-writers-now-cadence.md WN2, operator ruling #ac2de21f, halved by the operator request of 2026-11-26): no /writers-now round of this session in the last 30 minutes (wl_writersnow.WINDOW_MIN) while the Promoted queue has an open box. effort.json blocks it at `high` and advises at `smart`; it stands down in the landing tree and the merge phase (wl_writersnow.stand_down), and the capacity refill below shares the key, its levels and its stand-down. A read that fails goes to the read-failure note, never to a silent pass.
+    # ---- THE WRITERS-NOW CADENCE (agent/plans/PLAN-writers-now-cadence.md WN2, operator ruling #ac2de21f, halved by the operator request of 2026-11-26): no /writers-now round of this session in the last 30 minutes (wl_writersnow.WINDOW_MIN) while the Promoted queue has an open box. effort.json blocks it at `on`; it stands down in the landing tree and the merge phase (wl_writersnow.stand_down). The capacity model read below feeds `ready-unstaffed`, which took STAFF RUNNERS and REFILL from this key. A read that fails goes to the read-failure note, never to a silent pass.
     # THE REMEDY IS THE COMPILER (operator ruling ASKED:2026-12-04T05:47Z): the messages name `worklist.py --writers-now-survey`, which compiles the survey and records the round in one command. A compiled round is judged by its row alone (`wl_writersnow.judge_round`: the survey embeds the row's state_sig, and a skip row sits on an unmoved queue signature), so an unchanged round counts with no survey agent: `_wn_live` below matters only for a round an agent still writes.
     try:
         import wl_writersnow
@@ -7918,18 +7936,25 @@ def _stop_store_freshness(ns):
     except Exception as exc:
         note_read_failure("writers-now-due", exc)
         _wn_kind = ""
-    if _wn_kind == "staff":
-        vadd(
-            "writers-now-due",
-            False,
-            M.V_WRITERS_NOW_STAFF % wl_writersnow.staff_fields(_wn_cap, me8)
-            + (
-                M.V_WRITERS_NOW_SHORT % wl_writersnow.refill_fields(_wn_cap, me8)
-                if wl_writersnow.short(_wn_cap)
-                else ""
-            ),
-        )
-    elif _wn_kind == "due" and _wn_why == wl_writersnow.WHY_CLOCK:
+        _wn_cap = None
+    # ---- READY WORK NEVER IDLES (operator ruling ASKED:2026-12-04, item #57610e77): `ready-unstaffed`, a FLOOR key (wl_floor), so it blocks at every effort level. It fires while the capacity model above shows a live target with startable boxes that is neither staffed nor held (`wl_writersnow.unstaffed`, a released hold included) or a free startable cluster the host's memory has room for; the text is `wl_writersnow.staffing_order`. It took STAFF RUNNERS and REFILL from `writers-now-due`, which keeps the clock and the survey refresh. Stood down by the landing tree and the merge phase (no capacity is read there), by a roster that cannot count, and by a pause (effort `off` with a `pause:` note); effort `off` without that note still blocks. The latch keeps an unchanged set of targets and clusters from holding every stop: it surfaces again after 30 minutes or when the set changes.
+    try:
+        _ru_cfg = ns.get("_cfg")
+        _ru = ready_unstaffed(_wn_cap)
+        if (_ru["targets"] or _ru["clusters"]) and not wl_effort.paused(
+            getattr(_ru_cfg, "effort", None), (getattr(_ru_cfg, "notes", None) or {}).get("effort")
+        ):
+            vadd(
+                "ready-unstaffed",
+                False,
+                staffing_text(_wn_cap, me8),
+                subject=["target:%s" % t for t in _ru["targets"]]
+                + ["cluster:%s" % c for c in _ru["clusters"]],
+                latch_min=30,
+            )
+    except Exception as exc:
+        note_read_failure("ready-unstaffed", exc)
+    if _wn_kind == "due" and _wn_why == wl_writersnow.WHY_CLOCK:
         vadd(
             "writers-now-due",
             False,
@@ -7946,12 +7971,6 @@ def _stop_store_freshness(ns):
             False,
             M.V_WRITERS_NOW_REFRESH
             % wl_writersnow.refresh_fields(_wn_facts, _wn_cap, _wn_why, me8),
-        )
-    elif _wn_kind == "refill":
-        vadd(
-            "writers-now-due",
-            False,
-            M.V_WRITERS_NOW_REFILL % wl_writersnow.refill_fields(_wn_cap, me8),
         )
 
 
@@ -8051,7 +8070,7 @@ def _stop_ci_waiting(ns):
         _gc = wl_gatecontract.text(root)
         if _gc:
             vadd("gate-contract", False, _gc)
-    # THE DEPLOY-INVENTORY REPORT (agent/plans/PLAN-cloud-inventory.md DI7, DI8): the missing matrix cells of the deploy inventory, from the gate's static half and its cached company half, never the network. A cell the baseline does not hold is a violation (`deploy-inventory`: block at high, advise at smart); a report of held cells only rides the advisory queue and never blocks. See wl_deployinv.text.
+    # THE DEPLOY-INVENTORY REPORT (agent/plans/PLAN-cloud-inventory.md DI7, DI8): the missing matrix cells of the deploy inventory, from the gate's static half and its cached company half, never the network. A cell the baseline does not hold is a violation (`deploy-inventory`: blocks at effort on); a report of held cells only rides the advisory queue and never blocks. See wl_deployinv.text.
     with contextlib.suppress(
         Exception
     ):  # a missing module or unreadable cache must never wedge a stop
@@ -8275,7 +8294,7 @@ def _stop_effort(ns):
     state_doc = ns["state_doc"]
     violations = ns["violations"]
     worklist = ns["worklist"]
-    # ---- THE EFFORT LEVEL (agent/plans/PLAN-stop-hook-effort.md), applied ONCE, here, after every check has had its say and before the roster's honest suppression and the stand-down profiles: each violation blocks, rides the advisory queue in its place, or is dropped, by its threshold in .claude/config/effort.json. The FLOOR (wl_floor) blocks at every level, and STATE.md joins it while compaction is due.
+    # ---- THE EFFORT LEVEL (agent/plans/PLAN-stop-hook-effort.md), applied ONCE, here, after every check has had its say and before the roster's honest suppression and the stand-down profiles: each violation blocks or is dropped, by its row in .claude/config/effort.json (two levels since the operator ruling ASKED:2026-12-04, item #57610e77: no level turns a block into an advisory). The FLOOR (wl_floor) blocks at every level, and STATE.md joins it while compaction is due.
     _compaction_due = astate in _COMPACTION_ASTATES and _ctx_late_band(session_id)
     # THE OUTCOME LEDGER (agent/plans/PLAN-stop-hook-effort-tuning.md T1): this stop's emissions get ids and earlier ones are classified into agent/ledgers/effort-outcomes.jsonl. Never raises.
     wl_outcomes.observe(
@@ -8296,14 +8315,11 @@ def _stop_effort(ns):
             worklist, session_id, state_doc, "effort-tune", _tune[0], 1, sticky=True
         ):
             wl_effort_tune.mark_requested(root, session_id, _tune[1], _tune[2])
-    _effort_kept = []
-    for _ev in violations:
-        _ew = wl_effort.verdict(_ev[0], _cfg.effort, compaction_due=_compaction_due)
-        if _ew == wl_effort.BLOCK:
-            _effort_kept.append(_ev)
-        elif _ew == wl_effort.ADVISE:
-            outq_add(worklist, session_id, state_doc, _ev[0], _ev[2], 2)
-    violations = _effort_kept
+    violations = [
+        _ev
+        for _ev in violations
+        if wl_effort.verdict(_ev[0], _cfg.effort, compaction_due=_compaction_due) == wl_effort.BLOCK
+    ]
     if bgwait_due and not any(k == "bg-report" for k, _a, _t in violations):
         bgwait_due = False  # turned down by the level, not delivered
     ns.update(R.exports(locals(), ("_compaction_due", "bgwait_due", "violations")))
@@ -8788,7 +8804,7 @@ def _stop_judge(ns):
     for k in [k for k in audit_cache if k not in fold.by_id]:
         del audit_cache[k]  # its item is gone; a banked verdict for it is litter
     audit_batch = []
-    # The deferral audit rides the judge call, which a cap-saturated wait skips, and is one of the riders a `judge: core` level (effort smart) leaves off.
+    # The deferral audit rides the judge call, which a cap-saturated wait skips, and is one of the riders a `judge: core` bundle leaves off.
     _riders = wl_judge.riders(_cfg)
     if _riders and not _in_standdown:
         for r in sorted(
@@ -8816,7 +8832,7 @@ def _stop_judge(ns):
         settle_batch = wl_defersettle.build_batch(
             root, state_doc, deferred_recs, disabled=not _riders or _in_standdown
         )
-    # `judge: core` (effort smart, agent/plans/PLAN-stop-hook-effort.md): the judge answers its own question and nothing rides it, so the regression fix-set and the admission check wait for a level that runs riders. Neither is lost: the fix-set marker advances only when a fix-set settles, and Tier R already banked the admission hit above.
+    # `judge: core` (a bundle value no level names since the two-level dial, agent/plans/PLAN-stop-hook-effort.md): the judge answers its own question and nothing rides it, so the regression fix-set and the admission check wait for a level that runs riders. Neither is lost: the fix-set marker advances only when a fix-set settles, and Tier R already banked the admission hit above.
     if not _riders:
         reg_signals, admit_hits = [], []
     # ADMISSION DETECTOR (wl_admit.py). The prefilter runs on every stop, above the block exit, and is measured at under 0.4 ms with zero tokens, firing on ~1% of real turns. It decides only whether to SPEND a model call; it is never the last word on a negative, because the regexes provably miss the euphemistic phrasings.
@@ -9043,7 +9059,7 @@ def _stop_judge(ns):
         # UNGROUNDED SWEEP AND PROOF FIRES (R20260924.19): queued, never blocked on, and before any path below that can exit. STICKY, because the fix-set that raised one is banked and never re-asked.
         for _adv in verdict.get("advisories") or []:
             outq_add(worklist, session_id, state_doc, "sweep-ungrounded", str(_adv), 2, sticky=True)
-        # A continue the effort level reads as stop (wl_judge.settle_by_effort) rides its report key's own threshold instead of the block.
+        # A continue the effort level reads as stop (wl_judge.settle_by_effort) rides its report key's own row instead of the block.
         for _ekey, _etext in verdict.get("effort_advised") or []:
             outq_add(worklist, session_id, state_doc, _ekey, _etext, 2)
         queue_judge_settled(worklist, session_id, state_doc, verdict)

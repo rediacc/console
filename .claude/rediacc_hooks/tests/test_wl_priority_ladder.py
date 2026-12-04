@@ -242,7 +242,7 @@ def test_233_the_pr_babysit_finish_line_blocks_a_green_but_unfinished_wave(wl):
     # ROTATION, and the reason is worth stating: adding the claim item makes `open-items` outstanding too, and the focused block quotes ONE rotating check per stop (the WORKLIST_FOCUS=off dump that quoted every check was removed by agent/plans/PLAN-stop-hook-effort.md). The rotation is LRU over the outstanding keys, so the finish line is quoted within as many stops as rotating checks are
     # outstanding; this case is about what the finish line SAYS about an open claim, so it reads the stop that quotes it. Effort smart is the lowest level that carries the mission checks, so the finish line rotates with the other outstanding keys and the loop below reads enough stops to reach it.
     focus_off: dict[str, str] = {}
-    wl.settings(effort="smart")
+    wl.settings(effort="on")
     outs = [prf_run(wl, extra_env=focus_off).out for _ in range(4)]
     quoting = [o for o in outs if "THE WAVE IS NOT FINISHED" in wlfix.quoted(o)]
     assert quoting, "233c: no stop quoted the finish line: %s" % outs[-1][:400]

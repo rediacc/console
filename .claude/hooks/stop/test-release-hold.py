@@ -350,10 +350,10 @@ def dirty_overlap_cases(tmp):
 
 
 def armed_blocks_now_cases():
-    """Review a4873334.1: with no effort level active the effort reader answers BLOCK, as the docstring says; `quiet` turns the check off (no block) and `smart` blocks."""
+    """Review a4873334.1: with no effort level active the effort reader answers BLOCK, as the docstring says; `off` turns the check off (no block) and `on` blocks."""
     from unittest import mock
 
-    for level, want in ((None, True), ("quiet", False), ("smart", True)):
+    for level, want in ((None, True), ("off", False), ("on", True)):
         with mock.patch.object(wl_checks.wl_effort, "active", stub(level)):
             check("armed_blocks_now at %r" % (level,), wl_checks.armed_blocks_now(), want)
 

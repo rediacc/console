@@ -672,13 +672,14 @@ def test_stopcheck_a_failing_audit_is_reported_not_swallowed():
     assert [ast.literal_eval(a) for a in call.args[:2]] == ["plan-box-owed", False]
 
 
-def test_stopcheck_the_key_is_in_the_effort_table_and_off_at_quiet():
+def test_stopcheck_the_key_is_in_the_effort_table_and_off_at_off():
     effort = wlfix.import_wl("wl_effort")
     blocking, _advisory = effort.produced_keys()
     assert "plan-box-owed" in blocking
-    assert effort.verdict("plan-box-owed", "quiet") == "off"
-    assert effort.verdict("plan-box-owed", "smart") == "block"
-    # Review 1f562c00.3: the retired `low` level is gone, so the surviving non-quiet levels are the ones pinned.
+    assert effort.verdict("plan-box-owed", "off") == "off"
+    assert effort.verdict("plan-box-owed", "on") == "block"
+    # Review 1f562c00.3: every level outside `off` is pinned. The dial has two levels since 2026-12-04, so that is `on`; the retired words are no levels, and an unknown level blocks.
+    assert effort.LEVELS == ("off", "on")
     assert effort.verdict("plan-box-owed", "high") == "block"
 
 

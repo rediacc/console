@@ -235,9 +235,8 @@ def test_the_stop_hook_queues_the_advisory_under_its_own_key_and_the_table_advis
     body = inspect.getsource(CK._stop_sched_fresh)
     assert '"archival-due-soon"' in body
     assert "archival_due_soon_cached(" in body
-    assert EFFORT.advises("archival-due-soon", "smart") is True
-    assert EFFORT.advises("archival-due-soon", "high") is True
-    assert EFFORT.advises("archival-due-soon", "quiet") is False
+    assert EFFORT.advises("archival-due-soon", "on") is True
+    assert EFFORT.advises("archival-due-soon", "off") is False
     # An advisory, never a violation: it is queued with outq_add, not vadd.
     assert 'vadd(\n            "archival-due-soon"' not in body
 

@@ -2153,6 +2153,22 @@ def _item_cli(argv, worklist):
             if _berr:
                 print("REFUSED: %s" % _berr, file=sys.stderr)
                 sys.exit(2)
+        # A HOLD NAMES WHAT RELEASES IT (operator ruling ASKED:2026-12-04, item #57610e77): an `until:` clause naming a lease or an item nothing knows is refused, since that hold would never release; a hold with no `until:` warns and is tracked.
+        import wl_writersnow as _WN
+
+        _hold_refusal, _hold_warnings = hold_problems(
+            text,
+            _WN.hold_resolver(
+                pathlib.Path(C.project_root(C.project_start()) or os.getcwd()),
+                S.load(worklist, sync=True).items,
+                me,
+            ),
+        )
+        if _hold_refusal:
+            print(_hold_refusal, file=sys.stderr)
+            sys.exit(2)
+        for _hold_warning in _hold_warnings:
+            print(_hold_warning, file=sys.stderr)
         # A NEAR-DUPLICATE WARNS, and still adds (R20260925.7): on 2026-09-24 #48bc48b4 re-tracked #91224636's finding 49 seconds later.
         import wl_planfile as PF
 
@@ -3350,8 +3366,34 @@ def _promote_cli(argv):
     refuse("%s changed under both reads" % PQ.QUEUE_REL)
 
 
+def hold_problems(text, resolve):
+    """(refusal, warnings) for the `runner-hold:` tokens of a new item's text (operator ruling ASKED:2026-12-04, item #57610e77; the grammar is wl_writersnow.hold_tokens). A hold with no `until:` clause warns. A clause the grammar does not know, or a `lease:` or `item:` clause the resolver cannot find (`resolve(kind, ref)` answering None, wl_writersnow.hold_resolver), is the refusal: that hold would never release. `commit:` and `box:` clauses are left to the stop, since a commit or a box may not exist yet."""
+    import wl_writersnow as WN
+
+    warnings: list[str] = []
+    for target, clauses, _reason in WN.hold_tokens(text):
+        if not clauses:
+            warnings.append(M.CLI_HOLD_NO_UNTIL % target)
+            continue
+        for kind, ref in clauses:
+            if kind == WN.UNTIL_UNKNOWN:
+                return M.CLI_HOLD_UNKNOWN % (
+                    ref,
+                    "a clause the hold grammar does not know",
+                ), warnings
+            if kind in ("lease", "item"):
+                verdict, why = resolve(kind, ref)
+                if verdict is None:
+                    return (
+                        M.CLI_HOLD_UNKNOWN
+                        % ("%s:%s" % (kind, ref), why or "a %s nothing knows" % kind),
+                        warnings,
+                    )
+    return "", warnings
+
+
 def _queue_set_cli(argv):
-    """`--queue-set <me> [key=value ...] [--note "<text>"]`: the one writer of `agent/plans/QUEUE.md` `## Settings` (`effort` alone, agent/plans/PLAN-simple-two-tree-loop.md B5).
+    """`--queue-set <me> [key=value ...] [--note "<text>" | -- <note...>]`: the one writer of `agent/plans/QUEUE.md` `## Settings` (`effort` alone, agent/plans/PLAN-simple-two-tree-loop.md B5). `effort=off` is the pause level and is refused without a `pause: <why>` note, which is stored on the line (operator ruling ASKED:2026-12-04, item #57610e77).
 
     Every pair is validated BEFORE the file is touched, so one bad pair refuses the whole call and leaves the bytes as they were; the write is atomic; the verb never commits and ends by printing the `git add` line. With no pair it prints the effective settings, where each value came from, and the problems found.
     """
@@ -3368,9 +3410,17 @@ def _queue_set_cli(argv):
     rest = list(argv[2:])
     while rest:
         arg = rest.pop(0)
-        if arg == "--note":
-            if not rest:
-                sys.stderr.write(M.CLI_QUEUE_SET_REFUSED % "--note needs its text")
+        if arg == "--":
+            # Everything after a bare `--` is the note: `effort=off -- pause: <why>`.
+            if note is not None or not rest:
+                sys.stderr.write(
+                    M.CLI_QUEUE_SET_REFUSED % "`--` takes the note's text, once, and no --note"
+                )
+                sys.exit(2)
+            note, rest = " ".join(rest), []
+        elif arg == "--note":
+            if not rest or note is not None:
+                sys.stderr.write(M.CLI_QUEUE_SET_REFUSED % "--note needs its text, once")
                 sys.exit(2)
             note = rest.pop(0)
         elif "=" in arg and not arg.startswith("-"):
@@ -3398,6 +3448,11 @@ def _queue_set_cli(argv):
         return
     if not pairs:
         sys.stderr.write(M.CLI_QUEUE_SET_REFUSED % "--note needs at least one key=value")
+        sys.exit(2)
+    if pairs.get(PQ.EFFORT_KEY, "").strip() == PQ.wl_effort.OFF_LEVEL and not (
+        PQ.wl_effort.pause_note(note)
+    ):
+        sys.stderr.write(M.CLI_QUEUE_SET_REFUSED % (M.CLI_QUEUE_SET_OFF_NEEDS_PAUSE % me))
         sys.exit(2)
     try:
         new = PQ.set_settings(text or "", pairs, note)
@@ -4202,13 +4257,12 @@ def _print_resolved(pq, root, text):
         print("%s: %s (%s)%s" % (key, shown, src[key], extra))
     rows = effort.level_keys(effort.load()[0], got.effort)
     print(
-        "checks at effort %s: %d block (%d of them the FLOOR, at every level), %d advise instead, "
+        "checks at effort %s: %d block (%d of them the FLOOR, at every level), "
         "%d off; advisories: %d shown, %d hidden (%s)"
         % (
             got.effort,
             len(rows[effort.BLOCK]),
             len(effort.wl_floor.FLOOR),
-            len(rows[effort.ADVISE]),
             len(rows[effort.OFF]),
             len(rows["shown"]),
             len(rows["hidden"]),

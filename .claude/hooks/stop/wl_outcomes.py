@@ -1,8 +1,8 @@
 """wl_outcomes: what followed each check the Stop hook emitted (agent/plans/PLAN-stop-hook-effort-tuning.md T1).
 
-THE ASK (operator 2026-10-14): the `smart` effort level should improve itself from what sessions live through. The session a check blocks is the worst judge of whether the check should exist, so the table is tuned by OUTCOME, and this module records the outcomes.
+THE ASK (operator 2026-10-14): the effort table should improve itself from what sessions live through. The session a check blocks is the worst judge of whether the check should exist, so the table is tuned by OUTCOME, and this module records the outcomes.
 
-EVERY EMISSION GETS AN ID. A check that fires on a stop becomes one pending entry in the session's state doc (`effort_outcomes`): its key, the verdict the effort level gave it (`block`, `advise` or `off`), the level, the subjects its text names (item ids, plan files, paths) and when. `observe` runs once per stop, beside the effort verdicts in `wl_checks.run_stop`, and `note` runs inside `outq_add` for every advisory. A key already pending, or the same key with the same text as the emission last classified, is not a new emission: a check that holds a stop for ten stops with the same words is one emission.
+EVERY EMISSION GETS AN ID. A check that fires on a stop becomes one pending entry in the session's state doc (`effort_outcomes`): its key, the verdict the effort level gave it (`block` or `off` for a check; `advise` for an advisory the level showed, `off` for one it hid), the level, the subjects its text names (item ids, plan files, paths) and when. `observe` runs once per stop, beside the effort verdicts in `wl_checks.run_stop`, and `note` runs inside `outq_add` for every advisory. A key already pending, or the same key with the same text as the emission last classified, is not a new emission: a check that holds a stop for ten stops with the same words is one emission.
 
 THE FOLLOW-UP IS CLASSIFIED within WINDOW_STOPS stops (operator ruling: "A commit or tick naming the item, within 3 stops"):
   `work`       a worklist tick or lease, a plan tick (the plan file moved) or a commit touching what the check named after it fired; a check that names nothing takes any of this session's ticks or leases, or any commit on HEAD since it fired (a commit carries no session id, so another session's counts);
@@ -176,7 +176,7 @@ def _entry(st, key, verdict, level, text, epoch, at=None):
 
 
 def note(state_doc, key, text, shown):
-    """Record an advisory (`wl_checks.outq_add`) as an emission: `advise` when the level queues it, `off` when it hides it. Only inside a stop (`wl_effort.active()`), so a verb's or a SessionStart's queue writes record nothing."""
+    """Record an advisory (`wl_checks.outq_add`) as an emission: `advise` when the level shows it, `off` when it hides it (effort `off`, or a row the table marks `none`). Only inside a stop (`wl_effort.active()`), so a verb's or a SessionStart's queue writes record nothing."""
     with contextlib.suppress(Exception):
         level = wl_effort.active()
         if level is None:
@@ -369,7 +369,7 @@ def _observe(
 
     # Operator actions since the last stop: an effort change, and accepted demotion answers.
     prev = st.get("level")
-    # A stored level the dial has retired (`low`, 2026-12-04) is a migration, not an operator action, and `rank` of it raises: `observe` would swallow that and lose this stop's rows and every later one's, since the stored level would never move.
+    # A stored level the dial has retired (`quiet`, `smart`, `high` or `low`, 2026-12-04) is a migration, not an operator action, and `rank` of it raises: `observe` would swallow that and lose this stop's rows and every later one's, since the stored level would never move.
     if prev and prev != level and level in wl_effort.LEVELS and prev in wl_effort.LEVELS:
         rows.append(_operator_row(me8, "effort-change", **{"from": prev, "to": level}))
         for e in st["pending"]:

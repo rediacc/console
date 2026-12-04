@@ -2,11 +2,11 @@
 
 THREE STATES STAND THE BATTERY DOWN, and all share one mechanism. A KEEP-list rather than a drop-list, deliberately: a check that is not kept stands down, which is what "should not be invoked" means, and it matches `check_tier`'s rule that an unknown key is hygiene.
 
-PR_LOOP PARKS NOTHING SILENTLY. Every effort.json key that blocks at `high` or below (a FLOOR key included) is either kept by PR_LOOP or named in PARKED_BY_DESIGN with the reason it stands down; test_wl_standdown_class.py fails on a key that is neither. The keep-list alone let `writers-now-due` (operator ruling #ac2de21f: a /writers-now round at least hourly at effort high) block nowhere: the development tree stops under PR_LOOP, which named it in no set, and 81 stops in a row parked it ("Stood down: ... writers-now-due x81", session ace763dd, 2026-11-23). A new check has to be placed in a keep set or argued into PARKED_BY_DESIGN before the class guard passes.
+PR_LOOP PARKS NOTHING SILENTLY. Every effort.json key that blocks at `on` (a FLOOR key included) is either kept by PR_LOOP or named in PARKED_BY_DESIGN with the reason it stands down; test_wl_standdown_class.py fails on a key that is neither. The keep-list alone let `writers-now-due` (operator ruling #ac2de21f: a /writers-now round at least hourly) block nowhere: the development tree stops under PR_LOOP, which named it in no set, and 81 stops in a row parked it ("Stood down: ... writers-now-due x81", session ace763dd, 2026-11-23). A new check has to be placed in a keep set or argued into PARKED_BY_DESIGN before the class guard passes.
 
   CONC_WAIT  every queued item is held by a live plan's mutex or Owns and nothing this session could start (operator 2026-09-24, first given for a full writer cap: stand the order down while nothing can start, with "exceptions like 2% compaction"; agent/plans/PLAN-stop-hook-cap-saturated-wait.md, narrowed to file-clash queues when the writer limit was removed, agent/plans/PLAN-unlimited-writers.md). `wl_roster.concurrency_wait` decides it, because it needs the roster's queue holds.
 
-THE EFFORT LEVEL RUNS FIRST (wl_effort, agent/plans/PLAN-stop-hook-effort.md): it turns each check into a block, an advisory or nothing, and these profiles then park what remains. The FLOOR that blocks at every level lives in wl_floor, beside CORE, and is sealed the same way.
+THE EFFORT LEVEL RUNS FIRST (wl_effort, agent/plans/PLAN-stop-hook-effort.md): it turns each check into a block or nothing, and these profiles then park what remains. The FLOOR that blocks at every level lives in wl_floor, beside CORE, and is sealed the same way.
 
   PR_LOOP   the checkout is on the one-plan-per-PR loop (`wl_prscope.loop_state`, kind other than off-loop; operator ruling 2026-10-03, agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4). The hook blocks only on the live PR's plan set, its CI and reviews, the items on that set's epics and the loop's own duties; every other check is parked and named in one queued line.
 
@@ -146,6 +146,8 @@ _BUILD_ONLY = frozenset(
         "plan-adopted",
         # No /writers-now round of this session in the last hour while Promoted boxes are open (operator ruling #ac2de21f, wl_writersnow.due): the round is how the development tree starts writers.
         "writers-now-due",
+        # Ready work with no writer or runner and no hold (wl_floor.FLOOR, operator ruling ASKED:2026-12-04, item #57610e77): staffing it is how the development tree builds, at every effort level. The landing tree parks it with the other starters, and the check stands itself down there (wl_writersnow.stand_down).
+        "ready-unstaffed",
         # An armed action of this session fired, expired or went void (agent/plans/PLAN-armed-actions.md Design 10): it starts held development work the moment its trigger fires; the landing tree finishes and does not start (ruling B2), and it owns no development arms.
         "armed-action-due",
         # A commit landed on the live branch names a still-open box with no investigation row (wl_boxaudit): the tick duty of the plan the branch builds. Kept by the development tree, which builds the plans and commits each verified unit with its box ticked; parked in the landing tree on purpose, whose role is to babysit the PR to green and merge it ("finish, don't start"), so a tick owed there is carried by the development tree's next commit rather than started from the landing tree (e8e49cc0.2).
@@ -196,7 +198,7 @@ LANDING_TREE = Profile(
 )
 PROFILES = (CONC_WAIT, PR_LOOP, LANDING_TREE)
 
-# THE CHECKS PR_LOOP PARKS ON PURPOSE, each with its reason. Every effort.json key that blocks at `high` or below is kept by PR_LOOP (here, or through wl_checks' IDLE_KEEPS, WORKTREE_KEEPS and LANDING_KEEPS, which `wl_checks.stand_down_keeps` folds in) or named here; test_wl_standdown_class.py refuses a key that is neither, and a key that is both. The scope reasons cite agent/plans/PLAN-stop-hook-one-plan-scope.md ruling 2: every item and plan outside the PR's plan set is one queued line.
+# THE CHECKS PR_LOOP PARKS ON PURPOSE, each with its reason. Every effort.json key that blocks at `on` is kept by PR_LOOP (here, or through wl_checks' IDLE_KEEPS, WORKTREE_KEEPS and LANDING_KEEPS, which `wl_checks.stand_down_keeps` folds in) or named here; test_wl_standdown_class.py refuses a key that is neither, and a key that is both. The scope reasons cite agent/plans/PLAN-stop-hook-one-plan-scope.md ruling 2: every item and plan outside the PR's plan set is one queued line.
 _ITEM_SCOPE = "a ladder over every owned open item; items outside the PR plan's epic are one queued line (ruling 2), and in-epic ones block through open-items"
 _JUDGE = "the judge's audit of the closing message's evidence wording, not a duty of the plan set; Design 4 parks the judge battery (SC5 names no-remaining)"
 _HYGIENE = "session or repository hygiene with no bearing on the PR's plan set"
