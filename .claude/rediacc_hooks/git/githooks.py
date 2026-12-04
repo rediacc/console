@@ -6,7 +6,7 @@ WHAT EACH HOOK REFUSES (the rules are `commit_policy`'s, shared with the pre-bas
 
   commit-msg              an author or committer email under the reserved `.invalid` domain in this checkout's own repositories, a fixture repository excepted (`fixture_ident_refusal` below); a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
   reference-transaction   in the `prepared` state, a new `refs/heads/*` (old oid all zeros AND the name not yet resolving: a forced move of an existing branch also arrives with zeros, and is not a creation) that breaks the one-branch rule: outside a submodule, only from `main`, with no other live branch and an `MMDD-N` name; in a submodule, only the console's current branch name. LOCAL FACTS ONLY: no `gh`, so a branch counts as live until its upstream is gone.
-  pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file); in a lease tree neither generated-file check refuses on staleness, each prints a `landing-owned:` note instead (`_lease_tree`).
+  pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file); in a lease tree neither generated-file check refuses on staleness, each prints a `landing-owned:` note instead (`_lease_tree`), and so does a running land's own `cherry-pick --continue` in the main checkout (`_land_pick`).
   pre-push                a push sending or naming a pin under `refs/worktrees/`, from every repository; any push from a lease tree; a push to `main` other than the fast-forward fallback (one ref, a real commit, the live branch's pushed tip, the remote `main` its ancestor; box M2 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02) or the GitLab mirror push (below), a delete of `main` included; a push creating a remote branch that is not the current one; a push of the backup paths that no VERIFIED backup receipt covers (box J10 of PLAN-backup-program, `backup_receipt_refusal` below). A line a live release run lists is admitted instead (box W1-D of PLAN-local-release, `_release_admitted` below). A push naming `refs/backup/**` meets the backup-ref rules instead of all of these (Design G of PLAN-local-first-delivery, `backup_push` below): the repository's pinned GitLab project only, nothing else in the push, create or fast-forward, immutable snapshots, and incremental session-link and secret scans.
 
 `post-commit` REFUSES NOTHING. In a lease tree it runs the `pin` verb of `.ci/rediacc_ci/dev/worktree_lease.py`, which moves `refs/worktrees/<id>` forward to HEAD, so a commit outlives its tree until it lands (agent/plans/PLAN-worktree-lease.md, Design 3). Outside a lease, it and `post-rewrite` and `post-merge` start the backup worker detached in a repository with a pinned `gitlab` remote, on a branch other than `main` (box G3 of PLAN-local-first-delivery, `spawn_backup` below). They run under the override too.
@@ -1385,6 +1385,50 @@ def _lease_tree(repo: str) -> str:
     return cp.lease_root(repo) if repo else ""
 
 
+# A RUNNING LAND'S OWN CONTINUE IS LANDING-OWNED TOO (PR-TASK 29d3123a, operator ASKED:2026-12-04T04:45Z). A clean pick runs no pre-commit; a pick the land resolved and continues does, in the main checkout, before the land's generate step rebuilds what the pick left stale, so both checks refused the land's own `cherry-pick --continue` (2026-12-04, twice: the gen-docs regions, then the CLI contract i18n). Both must hold, and neither alone admits anything: a `CHERRY_PICK_HEAD` in this tree, and `<git-common-dir>/rediacc-land.lock` naming a pid that is, right now, a `worktree land` run of this checkout by the Stop hook's own reading (`wl_checks.argv_land` and `_same_checkout`, the pair `land_running` is made of). The lock's first word is used only as a decimal pid, never as a path or a command. A missing, unreadable, empty or non-numeric lock, a dead pid, a live pid that is no land (a forged or reused one), a dry `land <id>`, a land of another checkout, and a Stop-hook module that cannot be imported all answer False, which leaves every refusal below as it was. No environment variable reaches this.
+_LOCK_PID = re.compile(r"[1-9][0-9]{0,9}")
+
+
+def _land_readers():
+    """`(wl_review.LAND_LOCK, wl_checks)`, imported with `.claude/hooks/stop` on sys.path for the import only."""
+    stop = str(sp.STOP_DIR)
+    inserted = sp.on_sys_path(stop)
+    try:
+        return importlib.import_module("wl_review").LAND_LOCK, importlib.import_module("wl_checks")
+    finally:
+        if inserted and stop in sys.path:
+            sys.path.remove(stop)
+
+
+def _land_pick(repo: str) -> bool:
+    """True when this commit is the continue of a pick a live `worktree land` of this checkout holds the land lock for."""
+    if not repo:
+        return False
+    pick_head = _git(["rev-parse", "--path-format=absolute", "--git-path", "CHERRY_PICK_HEAD"])
+    common = _git(["rev-parse", "--path-format=absolute", "--git-common-dir"])
+    if not pick_head or not common or not os.path.isfile(pick_head):
+        return False
+    try:
+        lock_name, checks = _land_readers()
+        words = pathlib.Path(common, lock_name).read_text(encoding="utf-8").split()
+        if not words or not _LOCK_PID.fullmatch(words[0]):
+            return False
+        pid = int(words[0])
+        argv = [
+            a.decode("utf-8", "replace")
+            for a in pathlib.Path("/proc", str(pid), "cmdline").read_bytes().split(b"\0")
+            if a
+        ]
+        return bool(checks.argv_land(argv) and checks._same_checkout(pid, repo, "/proc"))
+    except (ImportError, SyntaxError, AttributeError, OSError, ValueError):
+        return False
+
+
+def _landing_owns(repo: str) -> str:
+    """Who regenerates this commit's generated outputs instead of the committer: the lease tree, "land" for a running land's own continue, "" for nobody."""
+    return _lease_tree(repo) or ("land" if _land_pick(repo) else "")
+
+
 def _landing_owned_regions(repo: str, env: dict | None, why: str = "") -> int:
     """The lease note for the gen-docs regions, naming the registry's `doc-regions` outputs; `why` says when the selection itself could not run. Always 0."""
     outputs = ga.outputs_of(repo, env if env is not None else dict(os.environ), ga.DOC_REGIONS_ID)
@@ -1407,7 +1451,7 @@ def gen_docs_pre_commit() -> int:
             % GEN_ENTRY
         )
         return 0
-    lease = _lease_tree(repo)
+    lease = _landing_owns(repo)
     node = shutil.which("node")
     if node is None:
         why = "`node` is not on PATH; install Node 24 (.devcontainer/toolchain.env pins it) or commit from the devbox"
@@ -1575,7 +1619,7 @@ def artifacts_pre_commit() -> int:
     git_dir = _git(["rev-parse", "--absolute-git-dir"])
     scratch = scratch_for(git_dir or repo)
     env = _gen_env(repo, scratch)
-    if _lease_tree(repo):
+    if _landing_owns(repo):
         return _artifacts_landing_owned(repo, env)
     try:
         slot: contextlib.AbstractContextManager[dict] = (

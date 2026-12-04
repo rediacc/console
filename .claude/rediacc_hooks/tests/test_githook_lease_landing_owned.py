@@ -12,6 +12,11 @@ WHAT IS PROVED, with REAL git and the real hooks:
     a lease commit leaving a gen-docs region drifted is admitted with the `doc-regions` note;
     the same commit in the main checkout is refused.
 
+  a land's own continue (PR-TASK 29d3123a, operator ASKED:2026-12-04T04:45Z), in the world's MAIN checkout: a clean pick runs no pre-commit, a continued one does, and it runs before the land's generate step. So a `cherry-pick --continue` there is landing-owned only while BOTH hold: a `CHERRY_PICK_HEAD`, and a `rediacc-land.lock` naming a live `worktree land` run of that checkout.
+    a continued pick under a live land's lock is admitted with the `doc-regions` note;
+    the same continue with no lock, a dead pid, a lock that is no pid, a live pid that is no land, or a land of another checkout is refused;
+    a plain commit (no pick in progress) under a live land's lock is refused.
+
 THE CONTROL. Each admission is also run against a copy of the hooks whose lease branch is planted out (`_lease_tree` answers ""), where it must be REFUSED: an admission that survives the plant is not the lease branch's doing.
 """
 
@@ -22,6 +27,8 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -241,5 +248,176 @@ def test_control_the_gen_docs_lease_admission_is_refused_without_the_lease_branc
 def test_the_same_drift_in_the_main_checkout_is_still_refused(world):
     world.use(world.real_hooks)
     ok, detail = GD.case_refused(world, " (ga1 main)")
+    assert ok, detail[-2500:]
+    assert NOTE not in detail
+
+
+# --------------------------------------------------------------------------- a land's own continue, in the main checkout
+
+LAND_LOCK_NAME = "rediacc-land.lock"
+PICK_PROBE = "zz-land-continue-probe.txt"
+PICK_MSG = (
+    "test(fixture): a picked lease commit\n\nA body paragraph.\n\n"
+    "Release-Note: none -- a fixture commit\nPR-TASK: 79b7e92e\n"
+    "Plan-Box: none -- a fixture commit that serves no plan box\n"
+)
+STALE_REGION = "leaves a generated doc region stale"
+NO_HOOKS = ("-c", "core.hooksPath=/dev/null")
+
+
+def _spawn(cwd: pathlib.Path, *argv: str) -> subprocess.Popen:
+    """A sleeping process whose /proc cmdline carries `argv` after the interpreter's own words, running in `cwd`."""
+    return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(900)", *argv], cwd=cwd)
+
+
+def _land_argv() -> tuple[str, ...]:
+    return ("rediacc_ci", "worktree", "land", "fixture-1", "--all")
+
+
+def _dead_pid() -> int:
+    gone = subprocess.Popen([sys.executable, "-c", "pass"])
+    gone.wait()
+    return gone.pid
+
+
+class Pick:
+    """A conflicted cherry-pick left in progress in the World's main checkout, resolved and staged: the picked commit moves a gen-docs provider input and leaves its region stale, as a lease commit does."""
+
+    def __init__(self, world):
+        self.w = world
+        self.base = world.head()
+        self.lock = world.repo / ".git" / LAND_LOCK_NAME
+        self.procs: list[subprocess.Popen] = []
+        msg = world.base / "pick-msg"
+        msg.write_text(PICK_MSG, encoding="utf-8")
+        world.plant_env_manifest_name()
+        (world.repo / PICK_PROBE).write_text("theirs\n", encoding="utf-8")
+        GD._git(world.repo, "add", "--", GD.ENV_MANIFEST, PICK_PROBE)
+        GD._git(world.repo, *NO_HOOKS, "commit", "-q", "-F", str(msg))
+        picked = world.head()
+        world.reset(self.base)
+        (world.repo / PICK_PROBE).write_text("ours\n", encoding="utf-8")
+        GD._git(world.repo, "add", "--", PICK_PROBE)
+        GD._git(world.repo, *NO_HOOKS, "commit", "-q", "-F", str(msg))
+        self.tip = world.head()
+        stopped = GD._git(world.repo, *NO_HOOKS, "cherry-pick", "-x", picked, check=False)
+        assert stopped.returncode != 0, "the fixture pick did not conflict"
+        assert (world.repo / ".git" / "CHERRY_PICK_HEAD").is_file(), stopped.stderr
+        (world.repo / PICK_PROBE).write_text("resolved\n", encoding="utf-8")
+        GD._git(world.repo, "add", "--", PICK_PROBE)
+
+    def spawn(self, cwd: pathlib.Path, *argv: str) -> int:
+        proc = _spawn(cwd, *argv)
+        self.procs.append(proc)
+        return proc.pid
+
+    def proceed(self):
+        """`cherry-pick --continue` through the real hooks, the editor pinned as the land pins it. (process, HEAD moved)."""
+        proc = GD._git(
+            self.w.repo,
+            "-c",
+            "core.editor=true",
+            "cherry-pick",
+            "--continue",
+            env=GD._env(GEN_DOCS_PRECOMMIT_VERBOSE="1"),
+            check=False,
+        )
+        return proc, self.w.head() != self.tip
+
+    def close(self) -> None:
+        for proc in self.procs:
+            proc.kill()
+            proc.wait()
+        self.lock.unlink(missing_ok=True)
+        GD._git(self.w.repo, *NO_HOOKS, "cherry-pick", "--abort", check=False)
+        self.w.reset(self.base)
+        (self.w.repo / PICK_PROBE).unlink(missing_ok=True)
+
+
+@pytest.fixture
+def pick(world):
+    world.use(world.real_hooks)
+    fx = Pick(world)
+    yield fx
+    fx.close()
+
+
+def test_a_continued_pick_under_a_live_land_lock_is_admitted(pick):
+    pick.lock.write_text(
+        "%d fixture-1\n" % pick.spawn(pick.w.repo, *_land_argv()), encoding="utf-8"
+    )
+    proc, moved = pick.proceed()
+    assert proc.returncode == 0, proc.stderr[-2500:]
+    assert moved
+    assert "%sdoc-regions (" % NOTE in proc.stderr, proc.stderr[-2500:]
+    assert STALE_REGION not in proc.stderr
+
+
+def _no_lock(_pick) -> str | None:
+    return None
+
+
+def _dead(_pick) -> str:
+    return "%d fixture-1\n" % _dead_pid()
+
+
+def _not_a_pid(_pick) -> str:
+    return "../../proc/self fixture-1\n"
+
+
+def _empty(_pick) -> str:
+    return ""
+
+
+def _live_but_no_land(pick) -> str:
+    """A forged lock: a live pid of this checkout that is not a land run."""
+    return "%d fixture-1\n" % pick.spawn(pick.w.repo, "rediacc_ci", "worktree", "leases")
+
+
+def _dry_land(pick) -> str:
+    """`land <id>` with no `--all` is the dry reading, which holds no lock and continues no pick."""
+    return "%d fixture-1\n" % pick.spawn(pick.w.repo, "rediacc_ci", "worktree", "land", "fixture-1")
+
+
+def _land_of_another_checkout(pick) -> str:
+    return "%d fixture-1\n" % pick.spawn(pick.w.base, *_land_argv())
+
+
+@pytest.mark.parametrize(
+    "lock_text",
+    [
+        _no_lock,
+        _dead,
+        _not_a_pid,
+        _empty,
+        _live_but_no_land,
+        _dry_land,
+        _land_of_another_checkout,
+    ],
+    ids=lambda f: f.__name__.strip("_"),
+)
+def test_a_continued_pick_without_a_live_land_lock_is_still_refused(pick, lock_text):
+    text = lock_text(pick)
+    if text is not None:
+        pick.lock.write_text(text, encoding="utf-8")
+    proc, moved = pick.proceed()
+    assert proc.returncode != 0, "a continued pick no live land owns was admitted"
+    assert not moved
+    assert STALE_REGION in proc.stderr, proc.stderr[-2500:]
+    assert NOTE not in proc.stderr
+
+
+def test_a_plain_commit_under_a_live_land_lock_is_still_refused(world):
+    """The lock alone admits nothing: with no pick in progress the commit is the session's own."""
+    world.use(world.real_hooks)
+    lock = world.repo / ".git" / LAND_LOCK_NAME
+    land = _spawn(world.repo, *_land_argv())
+    try:
+        lock.write_text("%d fixture-1\n" % land.pid, encoding="utf-8")
+        ok, detail = GD.case_refused(world, " (land lock, no pick)")
+    finally:
+        land.kill()
+        land.wait()
+        lock.unlink(missing_ok=True)
     assert ok, detail[-2500:]
     assert NOTE not in detail
