@@ -19,7 +19,7 @@ import types
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.dev import land_followups
+from rediacc_ci.dev import land_followups, worktree_spike
 from rediacc_ci.dev import worktree_land_run as run
 from rediacc_ci.dev import worktree_lease as lease
 
@@ -1770,6 +1770,124 @@ def land_batch(leases, **kw):
     kw.setdefault("gates", NEUTRAL["gates"])
     rc = run.land_batch(leases, "d778", emit=lines.append, **kw)
     return rc, lines
+
+
+# ---- finding #5517de22: the batch tail survives a lease collected while the batch ran ----
+#
+# The eleventh batch (2026-12-04) landed leases 445, 447 and 448; the Stop hook's detached sweeper ran the store gc during the batch's nine-minute check with the land lock released, collected 447 (landed and clean), and the tail's ticks of 447 raised "no lease record d778be9d-447", which refused the whole batch, so 447 and 448 lost review-commit, gc and close-items.
+
+
+def _held_by_a_process(tree):
+    """True while some process on this machine works inside `tree`, the fact gc's rule 2 keeps a tree by."""
+    real = os.path.realpath(str(tree))
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            cwd = os.readlink(os.path.join("/proc", pid, "cwd"))
+        except OSError:
+            continue
+        if cwd == real or cwd.startswith(real + os.sep):
+            return True
+    return False
+
+
+def _collected_ticks(calls, lease_id):
+    """A ticks step that meets the lease record gone, as `worktree_lease.landed_boxes` does."""
+
+    def ticks():
+        calls.ran.append("ticks")
+        raise lease.LeaseRefusedError("no lease record %s" % lease_id)
+
+    return ticks
+
+
+def test_batch_tail_a_lease_collected_mid_batch_is_a_note_and_the_others_finish(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    item, calls, _sha = made[1]
+    gone = item._replace(steps=item.steps._replace(ticks=_collected_ticks(calls, "l2")))
+    rc, lines = land_batch([made[0][0], gone, made[2][0]], gates=gates)
+    assert rc == 1, lines
+    assert made[0][1].ran == FULL, lines
+    assert made[2][1].ran == FULL, lines
+    assert calls.ran == ["ticks"], "nothing more runs for a lease whose record is gone"
+    notes = [line for line in lines if line.startswith("note: lease l2:")]
+    assert len(notes) == 1, lines
+    assert "record is gone" in notes[0], lines
+    assert not any(line.startswith("refused") for line in lines), lines
+    summary = [line for line in lines if line.startswith("batch: ")]
+    assert len(summary) == 1, lines
+    assert "2 ticked" in summary[0], lines
+    assert "(l2)" in summary[0], lines
+
+
+def test_control_batch_tail_a_lease_error_with_its_record_present_still_stops(repo, tmp_path):
+    """Only a GONE record is a note: a step failing while the record is still there is a real error and is raised as before."""
+    gates, _runs = fake_gates(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    record = run.land_lock_path(repo).with_name(run.SUPERSEDED_REL.parts[0]) / "l2.json"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text("{}\n")
+    item, calls, _sha = made[1]
+    broken = item._replace(steps=item.steps._replace(ticks=_collected_ticks(calls, "l2")))
+    with pytest.raises(lease.LeaseRefusedError):
+        land_batch([made[0][0], broken], gates=gates)
+
+
+def test_control_batch_tail_with_nothing_collected_names_no_collected_lease(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 0, lines
+    assert all(m[1].ran == FULL for m in made), lines
+    assert not any("record is gone" in line for line in lines), lines
+
+
+def test_batch_holds_every_lease_tree_from_collection_until_its_own_gc(repo, tmp_path):
+    """gc's rule 2 keeps a tree a process works inside: the batch keeps one in each lease tree from before its check until that lease's own gc step, and none after it."""
+    trees = {n: repo / run.LEASE_HOLDER / n for n in ("l1", "l2")}
+    for tree in trees.values():
+        tree.mkdir(parents=True)
+    probe = tmp_path / "probe.py"
+    probe.write_text(
+        "import os, sys\n"
+        "real = os.path.realpath(sys.argv[1])\n"
+        "def cwd(p):\n"
+        "    try:\n"
+        "        return os.readlink('/proc/%s/cwd' % p)\n"
+        "    except OSError:\n"
+        "        return ''\n"
+        "sys.exit(0 if any(cwd(p) == real for p in os.listdir('/proc') if p.isdigit()) else 1)\n"
+    )
+    seen: dict[str, list] = {"ticks": [], "gc": []}
+    made = []
+    for name, tree in trees.items():
+        message = NONE_BOX + "Land-Check: %s %s %s\n" % (sys.executable, probe, tree)
+        item, calls, _sha = batch_lease(repo, name, {"%s.txt" % name: "x\n"}, message)
+
+        def ticks(calls=calls):
+            calls.ran.append("ticks")
+            seen["ticks"].append({n: _held_by_a_process(t) for n, t in trees.items()})
+            return [], 0
+
+        def gc(calls=calls, name=name):
+            calls.ran.append("gc")
+            seen["gc"].append((name, {n: _held_by_a_process(t) for n, t in trees.items()}))
+            return 0, ["DELETE %s" % name]
+
+        made.append(item._replace(steps=item.steps._replace(ticks=ticks, gc=gc)))
+    rc, lines = land_batch(made)
+    assert rc == 0, "the check of each lease saw its tree held: %s" % lines
+    assert seen["ticks"] == [{"l1": True, "l2": True}] * 2, seen
+    assert seen["gc"] == [("l1", {"l1": False, "l2": True}), ("l2", {"l1": False, "l2": False})], (
+        seen
+    )
+    assert not any(_held_by_a_process(t) for t in trees.values()), "no holder outlives the batch"
+
+
+def test_batch_lease_holder_is_the_tree_gc_judges():
+    assert run.LEASE_HOLDER == worktree_spike.HOLDER
 
 
 def test_batch_green_runs_one_gate_run_over_the_union_and_ticks_every_lease(repo, tmp_path):

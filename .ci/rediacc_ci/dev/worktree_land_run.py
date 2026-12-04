@@ -55,6 +55,11 @@ RECORDS_REL = pathlib.PurePath(".ci", "cache", "live-deploys")
 GEN_DOCS_KEYS = ("doc-regions", "gen-docs-region")
 # The superseded ledger under the console store, which gc and the Stop hook read as landed: `worktree_lease.RECORD_DIR` and `wl_worktrees.SUPERSEDED_LEDGER`, held equal by test_dev_worktree_land_run.py.
 SUPERSEDED_REL = pathlib.PurePath("rediacc-worktrees", "superseded.jsonl")
+# Where a lease tree lives under the main checkout, `worktree_spike.HOLDER`, held equal by test_dev_worktree_land_run.py.
+LEASE_HOLDER = pathlib.PurePath(".claude", "worktrees")
+# The idle child a batch keeps in each lease tree (`TreeHold`): it reads its stdin until the batch closes it, or the batch dies and the pipe closes.
+HOLD_CODE = "import sys; sys.stdin.buffer.read()"
+HOLD_STOP_S = 5
 PICKED_LINE = "(cherry picked from commit %s)"
 HAND_EDITED = "hand-edited"
 # The email domain of a test fixture's identity, which the `commit-msg` hook refuses on a commit that can be published (`FIXTURE_DOMAIN` in .claude/rediacc_hooks/git/githooks.py; test_dev_worktree_land_run.py holds the two equal).
@@ -1981,6 +1986,8 @@ def land_batch(
     if why:
         emit("refused: %s" % why)
         return 1
+    # Finding #5517de22: from the first pick to each lease's own gc step, a gc running beside the batch (the sweeper's store gc above all) keeps every lease tree of it.
+    tree_hold = TreeHold(live, [item.plan.lease_id for item in leases])
     try:
         now = git(live, "rev-parse", "HEAD").stdout.strip()
         if now != warm_head:
@@ -2005,8 +2012,10 @@ def land_batch(
             generators=generators,
             records_dir=records_dir,
             bench_unapplied=bench_unapplied,
+            tree_hold=tree_hold,
         )
     finally:
+        tree_hold.release_all()
         lock.release()
 
 
@@ -2943,48 +2952,133 @@ def _batch_base(gates, lock, run, marker, touched, live):
     return base, blind, ""
 
 
+class TreeHold:
+    """Keeps the lease trees of a batch from collection until each lease's own gc step (finding #5517de22). gc's rule 2 keeps a tree a process works inside, and the store gc of the Stop hook's detached sweeper (`host_temp.sweep_store`) runs on its own clock: on 2026-12-04 it collected lease 447, landed and clean, during the batch's nine-minute check with the land lock released, and the tail then met no record. One idle child per tree, its cwd inside it, until `release` closes its stdin; a batch that dies closes the pipe, so no holder outlives it. A tree that is missing or cannot be held is skipped, and the tail still survives its collection (`_tail_call`)."""
+
+    def __init__(self, live, ids):
+        self.procs = {}
+        for lease_id in ids:
+            tree = pathlib.Path(live) / LEASE_HOLDER / lease_id
+            if not tree.is_dir():
+                continue
+            try:
+                self.procs[lease_id] = subprocess.Popen(
+                    [sys.executable, "-I", "-c", HOLD_CODE],
+                    cwd=str(tree),
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            except OSError:
+                continue
+
+    def release(self, lease_id):
+        """Let `lease_id`'s tree go, so its own gc step may collect it."""
+        proc = self.procs.pop(lease_id, None)
+        if proc is None:
+            return
+        try:
+            proc.stdin.close()
+            proc.wait(timeout=HOLD_STOP_S)
+        except (OSError, subprocess.TimeoutExpired):
+            proc.kill()
+            proc.wait()
+
+    def release_all(self):
+        for lease_id in list(self.procs):
+            self.release(lease_id)
+
+
+def _record_path(live, lease_id):
+    """`<git-common-dir>/rediacc-worktrees/<id>.json`, the lease record every tail step reads."""
+    return land_lock_path(live).with_name(SUPERSEDED_REL.parts[0]) / ("%s.json" % lease_id)
+
+
+def _tail_call(live, entry, call, run, gone):
+    """`call()` for one tail step of a landed lease, or None when it raised because the lease record is gone: a gc collected the lease after its picks landed, so the step is named in a note and `gone` gains the lease. A step that raises while the record is still there raises as before."""
+    name = entry.item.plan.lease_id
+    try:
+        return call()
+    except RuntimeError as exc:
+        if _record_path(live, name).exists():
+            raise
+        gone.append(name)
+        run.emit(
+            "note: lease %s: its record is gone (%s): a gc collected it after its picks landed, so its ticks, review-commit, gc and close-items are skipped and the other leases go on; its landed commits (%s) stay, and the boxes and items they serve are ticked by hand"
+            % (name, exc, " ".join(sha[:12] for _l, sha in entry.ctx.landed) or "none")
+        )
+        return None
+
+
 def _batch_tail(landed, outcome, me, run, kw):
-    """Ticks, review-commit and gc for each lease in `outcome.landed`, with ONE after-picks for the batch between the ticks and the review commits. Returns `(ticked, failed)`."""
+    """Ticks, review-commit and gc for each lease in `outcome.landed`, with ONE after-picks for the batch between the ticks and the review commits. Returns `(ticked, failed)`. A lease whose record a gc removed while the batch ran is named in a note and counted failed, and the tail of the others runs (finding #5517de22); `kw["tree_hold"]` lets each tree go just before its own gc step."""
     emit = run.emit
     live = landed[0].item.plan.live
     after = kw["after"] or after_picks
     shard = kw["shard_check"] or SHARD_CHECK
-    ready, failed = [], []
+    hold = kw.get("tree_hold")
+    ready, failed, gone = [], [], []
     for entry in landed:
         name = entry.item.plan.lease_id
         if name not in outcome.landed:
             continue
-        lines, rc = entry.item.steps.ticks()
+        done = _tail_call(live, entry, entry.item.steps.ticks, run, gone)
+        if done is None:
+            continue
+        lines, rc = done
         for line in lines:
             emit(line)
         (failed if run.step("ticks %s" % name, rc) else ready).append(entry)
     if not ready:
-        return [], [e.item.plan.lease_id for e in failed]
+        return [], [e.item.plan.lease_id for e in failed] + gone
     agents = tuple(e.item.agent for e in ready if e.item.agent)
     if run.step("after-picks", after(live, me, emit=emit, shard_check=shard, agent=agents)):
         emit(
             "stop: after-picks failed, so no lease of the batch is review-committed or collected; its line above names why"
         )
-        return [], [e.item.plan.lease_id for e in [*failed, *ready]]
+        return [], [e.item.plan.lease_id for e in [*failed, *ready]] + gone
     ticked = []
     names = [e.item.plan.lease_id for e in failed]
     for entry in ready:
         name, steps = entry.item.plan.lease_id, entry.item.steps
-        rc, text = steps.review_commit()
+        done = _tail_call(live, entry, steps.review_commit, run, gone)
+        if done is None:
+            continue
+        rc, text = done
         for line in (text or "").splitlines():
             emit(line)
         ok = not run.step("review-commit %s" % name, rc)
         if ok:
-            rc, gc_lines = steps.gc()
+            if hold is not None:
+                hold.release(name)
+            done = _tail_call(live, entry, steps.gc, run, gone)
+            if done is None:
+                continue
+            rc, gc_lines = done
             for line in gc_lines:
                 emit(line)
             ok = not run.step("gc %s" % name, rc)
         if ok:
-            ok = not _close_items(
-                steps, [sha for _l, sha in entry.ctx.landed], run, "close-items %s" % name
+            shas = [sha for _l, sha in entry.ctx.landed]
+            closed = _tail_call(
+                live,
+                entry,
+                lambda steps=steps, shas=shas, name=name: _close_items(
+                    steps, shas, run, "close-items %s" % name
+                ),
+                run,
+                gone,
             )
+            if closed is None:
+                continue
+            ok = not closed
         (ticked if ok else names).append(name)
-    _release_holds(kw.get("holds"), [(e.item.plan.lease_id, e.messages) for e in ready], run)
+    names += gone
+    _release_holds(
+        kw.get("holds"),
+        [(e.item.plan.lease_id, e.messages) for e in ready if e.item.plan.lease_id not in gone],
+        run,
+    )
     landed_shas = [sha for e in ready for _lease_sha, sha in e.ctx.landed]
     if run_followups(live, me, landed_shas, run.accepts, _refused_marks(run.notes), emit):
         run.rc = 1
