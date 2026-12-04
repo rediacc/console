@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-04T07:34:11.771Z",
+  "generatedAt": "2026-12-04T17:11:04.749Z",
   "legs": [
     {
       "index": 1,
@@ -471,6 +471,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_goldenio_idempotent_mark.py",
         "pytest:.claude/rediacc_hooks/tests/test_guarded_path_edit.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_static.py",
+        "pytest:.claude/rediacc_hooks/tests/test_intake_command.py",
         "pytest:.claude/rediacc_hooks/tests/test_post_bash_differential.py",
         "pytest:.claude/rediacc_hooks/tests/test_regolden_bootstrap.py",
         "pytest:.claude/rediacc_hooks/tests/test_regolden_shrink.py",
@@ -709,6 +710,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_resprofile.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_scope_baseline_attest.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_scope_gate_outputs.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_unsatisfiable_pid_wait.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_vendored_blocker_derivation.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_no_retry_cancel.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_watchdog_supersession.py",
@@ -1143,6 +1145,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_python_gate_deps.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_shell_size.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_subscription_schema.py",
+        "pytest:.ci/rediacc_ci/tests/test_quality_test_file_orphans_script_controls.py",
         "pytest:.ci/rediacc_ci/tests/test_regolden_reexec.py",
         "pytest:.ci/rediacc_ci/tests/test_release_assert_artifact_version.py",
         "pytest:.ci/rediacc_ci/tests/test_release_backfill_write_sentinel.py",
