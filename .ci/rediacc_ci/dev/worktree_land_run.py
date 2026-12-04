@@ -2629,8 +2629,11 @@ def _place_and_commit(live, run, shard, ids, messages) -> bool:
     """Place the batch's new tests on their shards before the gates run, and commit the manifests the placement moved, so the coverage gate judges the tree the batch leaves. False when the placement or the commit failed."""
     dirty = set(_status_paths(live))
     held, run.rc = run.rc, 0
-    place_shards(live, run, shard)
-    failed, run.rc = run.rc, held or run.rc
+    try:
+        place_shards(live, run, shard)
+    finally:
+        # A placement that raises still leaves the failure recorded before it (review e204203f.1).
+        failed, run.rc = run.rc, held or run.rc
     if failed:
         return False
     moved = [p for p in _status_paths(live) if p not in dirty and _matches(SHARD_OUTPUTS, p)]

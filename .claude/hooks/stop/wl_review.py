@@ -3240,25 +3240,39 @@ def surface_new(root, branch, session_id, cfg=None):
 
 
 LAND_LOCK = "rediacc-land.lock"
+# The argv words of a running land (`python3 -m rediacc_ci worktree land ...`), which the holder of the land lock carries; `.ci/rediacc_ci/dev/land_preflight.py` holds the same tuple and test_dev_land_preflight.py holds the copies equal.
+LAND_WORDS = ("worktree", "land")
+
+
+def _land_holder_alive(pid, proc="/proc"):
+    """True while the pid a land lock names can still be the land that wrote it (finding #e266e2b6, the rule of `land_preflight.land_holder_alive`): it answers `kill -0` and its command line is a land's. A killed land left unreaped answers as a zombie with an empty argv, and a pid the kernel handed to another program answers with that program's; neither holds the lock. A command line that cannot be read holds it, since the holder cannot be shown gone."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        pass
+    try:
+        raw = pathlib.Path(proc, str(pid), "cmdline").read_bytes()
+    except FileNotFoundError:
+        return not os.path.isdir(os.path.join(proc, "self"))
+    except OSError:
+        return True
+    words = [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
+    return all(word in words for word in LAND_WORDS)
 
 
 def _land_lock_live(lock):
-    """True when `lock` (written by `worktree land <id> --all`) names a running pid. An unreadable or pid-less lock is held, since its holder cannot be shown gone; only a pid `kill -0` reports gone releases it."""
+    """True when `lock` (written by `worktree land <id> --all`) names a pid that is still a running land. An unreadable or pid-less lock is held, since its holder cannot be shown gone; a pid `kill -0` reports gone, a zombie and a pid that is no land release it (`_land_holder_alive`)."""
     try:
         words = lock.read_text(encoding="utf-8").split()
     except FileNotFoundError:
         return False
-    except OSError:
+    except (OSError, ValueError):
         return True
     if not words or not words[0].isdigit():
         return True
-    try:
-        os.kill(int(words[0]), 0)
-    except ProcessLookupError:
-        return False
-    except OSError:
-        return True
-    return True
+    return _land_holder_alive(int(words[0]))
 
 
 # A landing releases the lock while its check runs and leaves `rediacc-land.check.<pid>` (`<pid> <start ticks> <label>`) for that time; `.ci/rediacc_ci/dev/land_phase.py` writes it and holds the format. Read here without that module, as the lock is.

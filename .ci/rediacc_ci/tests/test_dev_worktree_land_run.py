@@ -3802,3 +3802,29 @@ def test_7f9b6449_1_a_failed_shard_place_fails_the_batch_and_holds_the_marker(
     assert rc == 1, lines
     assert "step shard:place unit-lane rc=1" in lines, lines
     assert not run.marker_path(repo).exists(), "a failed placement never advances the marker"
+    # Review e204203f.2: the stop line names the placement, and says what the batch left behind.
+    assert (
+        "stop: the shard placement or the commit of its manifests failed; every lease is landed and none is checked or ticked"
+        in lines
+    ), lines
+
+
+def test_e204203f_1_a_placement_that_raises_leaves_the_runners_rc_as_it_was(repo, monkeypatch):
+    """Review e204203f.1: `run.rc` is set to 0 around the placement to read its own result; a placement that raises must not leave an earlier failure of the batch reading as 0."""
+
+    def boom(*_a, **_k):
+        raise RuntimeError("the coverage gate could not start")
+
+    monkeypatch.setattr(run, "place_shards", boom)
+    runner = run.Runner(lambda _line: None)
+    runner.rc = 1
+    with pytest.raises(RuntimeError, match="could not start"):
+        run._place_and_commit(repo, runner, NOOP_GATE, ["l1"], [])
+    assert runner.rc == 1, "the failure recorded before the placement is kept"
+
+
+def test_e204203f_1_control_a_clean_placement_keeps_an_earlier_failure_and_goes_on(repo):
+    runner = run.Runner(lambda _line: None)
+    runner.rc = 1
+    assert run._place_and_commit(repo, runner, NOOP_GATE, ["l1"], []) is True
+    assert runner.rc == 1

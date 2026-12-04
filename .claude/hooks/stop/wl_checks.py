@@ -3142,8 +3142,30 @@ def argv_land(words):
     return any(w in ("--all", "--batch", "--batch-all") for w in rest[2:])
 
 
+# The argv words of a running land (`python3 -m rediacc_ci worktree land ...`), which the holder of the land lock carries; `.ci/rediacc_ci/dev/land_preflight.py` holds the same tuple and test_dev_land_preflight.py holds the copies equal.
+LAND_WORDS = ("worktree", "land")
+
+
+def land_holder_alive(pid, proc="/proc"):
+    """True while the pid a land lock names can still be the land that wrote it (finding #e266e2b6, the rule of `land_preflight.land_holder_alive`): it answers `kill -0` and its command line is a land's. A killed land left unreaped answers as a zombie with an empty argv, and a pid the kernel handed to another program answers with that program's; neither holds the lock. A command line that cannot be read holds it, since the holder cannot be shown gone."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        pass
+    try:
+        raw = pathlib.Path(proc, str(pid), "cmdline").read_bytes()
+    except FileNotFoundError:
+        return not os.path.isdir(os.path.join(proc, "self"))
+    except OSError:
+        return True
+    words = [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
+    return all(word in words for word in LAND_WORDS)
+
+
 def land_lock_held(root):
-    """True when `<git-common-dir>/rediacc-land.lock` of `root` names a live pid in its first word (the file `worktree_land_run.take_land_lock` writes, live by the same `os.kill(pid, 0)` rule). No file, an unreadable or pidless one, and a dead pid read False."""
+    """True when `<git-common-dir>/rediacc-land.lock` of `root` names, in its first word, a pid that is still a running land (the file `worktree_land_run.take_land_lock` writes, live by the same `land_holder_alive` rule). No file, an unreadable or pidless one, a dead pid, a zombie and a pid that is no land read False."""
     try:
         common = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "--git-common-dir"],
@@ -3159,15 +3181,9 @@ def land_lock_held(root):
         )
         if not words or not words[0].isdigit():
             return False
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError):
         return False
-    try:
-        os.kill(int(words[0]), 0)
-    except ProcessLookupError:
-        return False
-    except OSError:
-        return True
-    return True
+    return land_holder_alive(int(words[0]))
 
 
 def land_running(root, proc="/proc"):

@@ -141,11 +141,22 @@ def land_lock_cases(drive):
             lock = os.path.join(repo, ".git", "rediacc-land.lock")
             child = subprocess.Popen(["true"])
             child.wait()
+            holder = subprocess.Popen(
+                [sys.executable, "-c", "import time; time.sleep(60)", "worktree", "land"]
+            )
+            try:
+                with open(lock, "w") as f:
+                    f.write("%d lease-x\n" % holder.pid)
+                notes, blocks = drive(False, False, False, land=None, cwd=repo)
+            finally:
+                holder.kill()
+                holder.wait()
+            check("a lock naming a live land keeps the check silent", blocks, [])
+            check("...and reports the landing note", notes, [M.N_WORKTREE_LANDING % "lease1"])
             with open(lock, "w") as f:
                 f.write("%d lease-x\n" % os.getpid())
             notes, blocks = drive(False, False, False, land=None, cwd=repo)
-            check("a lock naming a live pid keeps the check silent", blocks, [])
-            check("...and reports the landing note", notes, [M.N_WORKTREE_LANDING % "lease1"])
+            check("a lock naming a live pid that is no land blocks", blocks, ["worktree-unlanded"])
             with open(lock, "w") as f:
                 f.write("%d lease-x\n" % child.pid)
             notes, blocks = drive(False, False, False, land=None, cwd=repo)

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import os
+import re
 
+from rediacc_ci import paths
 from rediacc_ci.dev import land_preflight as lp
 
 
@@ -158,3 +160,12 @@ def test_e266e2b6_control_a_running_land_holds_the_lock():
 def test_e266e2b6_the_command_line_of_this_process_is_read_from_proc():
     words = lp.proc_cmdline(os.getpid())
     assert words is None or words, "a live process has an argv wherever /proc is read"
+
+
+def test_e266e2b6_the_stop_hook_and_the_review_hook_read_the_holder_by_the_same_words():
+    """`wl_checks.land_lock_held` and `wl_review._land_lock_live` cannot import this package, so each carries the rule; the three word lists are held equal here."""
+    for name in ("wl_checks.py", "wl_review.py"):
+        source = (paths.hooks_stop_dir() / name).read_text(encoding="utf-8")
+        found = re.search(r"^LAND_WORDS = (\(.+\))$", source, re.MULTILINE)
+        assert found, "%s names the words of a running land" % name
+        assert found.group(1) == repr(lp.LAND_WORDS).replace("'", '"'), name
