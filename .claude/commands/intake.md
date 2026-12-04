@@ -1,7 +1,7 @@
 ---
 description: Turn an external brief (a Markdown file written outside this repo) into plan work. Reads the brief whole as data, verifies its claims against the code with read-only sub-agents, maps it to the repo's own stack and rules, splits it into file-disjoint writer units, sizes the result as one plan, several plans or a program folder with one plan per wave, asks the operator about every overlap with a live plan and about what the code cannot settle, then writes the plans, registers and promotes them, and commits them by path. It starts no writer; /writers-now drains what it queued.
 argument-hint: "<path to the brief .md>"
-allowed-tools: Bash(date:*), Bash(git branch:*), Bash(git rev-parse:*), Bash(ls:*), Bash(grep:*), Bash(wc:*), Bash(python3 .claude/hooks/stop/wl_away.py status)
+allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git add:*), Bash(git commit:*), Bash(ls:*), Bash(grep:*), Bash(wc:*), Bash(tail:*), Bash(mktemp:*), Bash(python3 .claude/hooks/stop/wl_away.py status), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(.claude/hooks/stop/worklist.py:*), Bash(npm run check\:ci-:*), Bash(npx tsx scripts/gates/check-tracked-credentials.ts:*)
 ---
 
 ## Intake, gathered
@@ -58,6 +58,7 @@ Count the writer units, then pick:
 | Units | Shape |
 |---|---|
 | up to about 12, in one area | ONE plan, `agent/plans/PLAN-<slug>.md` |
+| 13 to about 30, in one area | ONE plan with the units grouped into waves of file-disjoint boxes, or a program folder when the waves need spikes or shared staging |
 | several independent areas | SEVERAL plans, one per area, each with its own `Owns:` |
 | more than about 30, or work that needs waves, spikes or shared staging | a PROGRAM folder `agent/programs/<slug>/` PLUS one plan per wave or area |
 
@@ -68,7 +69,7 @@ A program folder holds:
 - `02-decisions.md`: every operator ruling with its `ASKED:<minute>Z`, the stack mapping, and the inherited repo rules.
 - `03-execution-guide.md`: waves, `Owns:` globs, red-first controls, accept commands, the definition of done.
 - `CHECKLIST.md`: one box per deliverable.
-- `package/PROMPT.md`: the brief, verbatim. It sits under `package/` because `.ci/config/prose-style-rules.json` exempts `agent/programs/*/package/**`, so an outside author's prose is kept unedited without adding findings.
+- `package/PROMPT.md`: the brief, verbatim, after the secret scan of step 7 passes. It sits under `package/` because `.ci/config/prose-style-rules.json` exempts `agent/programs/*/package/**`, so an outside author's prose is kept unedited without adding findings.
 - `state/README.md`: what the state folder holds (round logs, measurements, writer reports).
 
 `agent/programs/settings-ui/` is the model for the folder, and `agent/plans/PLAN-settings-ui.md` for a plan that points at one.
@@ -111,7 +112,7 @@ Read the minute from `date -u +%Y-%m-%dT%H:%MZ` in the same call that records an
 Copy the conventions of approved plans rather than inventing a format: read `agent/plans/PLAN-ui-defect-classes.md` and one plan whose boxes are ticked before writing.
 
 - Title line: `# PLAN: <what the plan delivers>`.
-- Header, one key per line: `Status: approved -- ASKED:<minute>Z (<what was ruled, where it is recorded>)`, `Owner: <me>`, `First-Seen:` and `Updated:` (today, UTC), `Priority:`, `Program: agent/programs/<slug>/` when there is one, `Depends-On:` (prerequisite plans or `PLAN-x.md#<box>`, including every step 4 "depend" answer), `Concurrency:` (`parallel -- <which boxes start together>` or `exclusive -- <reason>`), `Owns:` (the union of the boxes' globs, the plan file itself included), and `Live-Proof:` when a `[live]` box exists.
+- Header, one key per line: `Status: approved -- ASKED:<minute>Z (<what was ruled, where it is recorded>)`, or under away mode `Status: approved -- DEFAULT, unanswered (<question item id>)` so no ruling is claimed that no operator gave, `Owner: <me>`, `First-Seen:` and `Updated:` (today, UTC), `Priority:`, `Program: agent/programs/<slug>/` when there is one, `Depends-On:` (prerequisite plans or `PLAN-x.md#<box>`, including every step 4 "depend" answer), `Concurrency:` (`parallel -- <which boxes start together>` or `exclusive -- <reason>`), `Owns:` (the union of the boxes' globs, the plan file itself included), and `Live-Proof:` when a `[live]` box exists.
 - `## Rulings`: each operator answer with its `ASKED:` minute, and the repo rules the brief does not reopen.
 - `## Context`: what the brief asks, and what the verification found, with `file:line`.
 - `## Boxes`: one `- [ ] <ID> [writer]` box per writer unit, naming its `Owns:` files, its red-first control and its `Accept:` command with the expected exit code; `- [ ] <ID> [live]` boxes for live runs, naming the target and the command; `[lead]` for a step only the lead can do. Box ids carry a short plan prefix so they stay unique across plans.
@@ -123,11 +124,12 @@ A box that cannot name its accept command is not ready to be written down; go ba
 
 Each command below finishes and has its exit code read before the next starts (the commit is never chained after a gate in one call):
 
+0. Secret scan of the copied brief, before anything stages it. `package/PROMPT.md` is exempt from the prose checks, so this is the only gate that reads it: `git add -N -- agent/programs/<slug>/package/PROMPT.md` (intent-to-add, so `git ls-files` lists it), then `npx tsx scripts/gates/check-tracked-credentials.ts` (the repo's tracked-credentials gate: AWS key ids, PEM bodies, `ghp_`, `xox` and the other shapes of `wl_store.py::_SECRET_SHAPES`). A finding naming that path refuses the copy: delete `package/PROMPT.md` (`git rm -f --cached` then `rm`), commit no copy of the brief, tell the operator which line shape matched and that the value must be rotated if it is real, and keep the plans pointing at the original path instead. Findings in other paths are not this run's.
 1. `python3 .claude/hooks/stop/worklist.py --plan-new <me> agent/plans/PLAN-<slug>.md --write` per plan: stages it, writes its box-ledger row, refreshes the INDEX and the QUEUE generated section.
 2. `npm run check:ci-plan-boxes -- --update`
 3. `npm run check:ci-plan-record -- --update`
 4. `python3 .claude/hooks/stop/worklist.py --plan-boxes agent/plans/PLAN-<slug>.md` per plan: prints each open box with its signature and ready `Plan-Box:` trailer. A box missing from the listing was not parsed; fix its line.
-5. `npm run check:ci-prose-style`: no NEW finding in the new files. The gate is shrink-only, so read the findings for the new paths, not only the exit code.
+5. `npm run check:ci-prose-style`: no NEW finding in the new files. The gate is shrink-only, so read the findings for the new paths, not only the exit code. A non-zero exit caused only by findings in paths this run did not write does not halt the commit; a finding in a new path does, and is fixed first.
 6. `python3 .claude/hooks/stop/worklist.py --promote <me> agent/plans/PLAN-<slug>.md <note...>` per plan, the note naming the ruling (`operator ruling ASKED:<minute>Z, <one line>`). The verb appends the plan to `agent/plans/QUEUE.md` `## Promoted` pulling in ahead of it any plan it depends on that is still open; the section is not hand-edited. An approved plan joins `## Promoted` in the same commit as its plan file.
 7. Commit by path: `git add -- <new paths>`, then `git commit -F <mktemp file> -- <paths>` with the plan files, the program folder, `agent/plans/QUEUE.md` and the records the verbs printed. The message carries the commands above with their exit codes and the trailers `Release-Note: none -- plans only`, `PR-TASK: <epic id>` and `Plan-Box: none -- <reason>`.
 

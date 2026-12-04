@@ -196,8 +196,11 @@ def stats(rows, now=None, window_days=WINDOW_DAYS, table=None):
             tuned_at is not None
             and when < tuned_at
             and (
-                row.get("level") not in wl_effort.LEVELS
-                or wl_effort.verdict(key, row["level"], table) != verdict
+                (row.get("level") is not None and row["level"] not in wl_effort.LEVELS)
+                or (
+                    row.get("level") in wl_effort.LEVELS
+                    and wl_effort.verdict(key, row["level"], table) != verdict
+                )
             )
         ):
             continue

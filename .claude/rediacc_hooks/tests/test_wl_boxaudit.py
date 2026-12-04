@@ -1031,10 +1031,27 @@ def test_bind_control_the_console_only_reading_is_unchanged_beside_a_submodule(b
     before = BA.trailer_links(bound.root, base)
     assert before == {(PLAN, BSIG["lease"]): [(sha, ("C1",))]}
     sub = _sub_init(bound)
-    _commit(sub, "s1.txt", "chore: no trailer")
+    _commit(sub, "s1.txt", _trailer("free"))
     _bump(bound)
-    assert BA.trailer_links(bound.root, base) == before
+    assert BA.trailer_links(bound.root, base) != before, (
+        "the submodule trailer is read while the checkout exists"
+    )
     # A registered submodule that is not checked out reads as no links, not as an error.
     shutil.rmtree(sub)
     assert BA.trailer_links(bound.root, base) == before
     assert bound.bindings(use_cache=False)[(REL, BSIG["lease"])]["landed"] == [sha]
+
+
+def test_bind_control_a_base_gitlink_missing_from_the_checkout_links_nothing(bound, tmp_path):
+    """CONTROL (review 1f562c00.1): a shallow submodule that lacks the base gitlink cannot bound the range, so its trailer is not charged to an in-range console commit."""
+    sub = _sub_init(bound)
+    base = _bump(bound, "chore: add the submodule")
+    _commit(sub, "s1.txt", "chore: no trailer")
+    _commit(sub, "s2.txt", _trailer("free"))
+    _bump(bound)
+    assert BA.trailer_links(bound.root, base), "precondition: the full checkout links the trailer"
+    shallow = tmp_path / "shallow"
+    _git(tmp_path, "clone", "-q", "--depth", "1", "file://%s" % sub, str(shallow))
+    shutil.rmtree(sub)
+    shutil.move(str(shallow), str(sub))
+    assert BA.trailer_links(bound.root, base) == {}

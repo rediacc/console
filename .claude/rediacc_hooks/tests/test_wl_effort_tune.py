@@ -687,3 +687,27 @@ def test_a_tuned_from_entry_naming_a_retired_level_is_a_table_problem(proj):
     assert T.tuned_problems(table) == [
         "tuned: %s: from.advise names 'low', a level outside quiet|smart|high" % key
     ]
+
+
+def test_a_level_less_row_before_the_tune_stays_evidence(proj):
+    """Review 6da90fe8.1: only a row at a RETIRED level (a string outside LEVELS) is set aside; a row with no level was never compared against the table and keeps counting, as it did before `low` was retired."""
+    key = "reg-queue"
+    table = table_of(proj)
+    tuned = {
+        **table,
+        "tuned": {
+            key: {
+                "tuned_at": stamp(0),
+                "review_after": stamp(-60 * 24 * 30),
+                "direction": "promote",
+                "from": {"block": "high", "advise": "smart"},
+            }
+        },
+    }
+    bare = []
+    for n in range(1, 4):
+        r = row(n, key, "block", "smart", "work")
+        r.pop("level")
+        bare.append(r)
+    retired = [row(n, key, "block", "low", "work") for n in range(4, 6)]
+    assert T.stats(bare + retired, NOW, table=tuned)[key]["block"]["rows"] == 3

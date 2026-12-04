@@ -1334,3 +1334,22 @@ def test_round_fields_skip_only_an_unchanged_quiet_state_under_the_cap(
     # The skip after the judged round names that round, not the one nine skips back.
     assert (got["skip"], got["same_as"]) == (True, rows[-1]["round"])
     assert rows[-1]["round"] != rows[0]["round"]
+
+
+def test_control_the_real_current_queue_sig_takes_one_argument_and_reads_unknown_as_none(tmp_path):
+    """Reviews c072dbab.2 and .3: the one-argument calls in `_judge_compiled` and `round_fields` reach the real function (every other test patches it), and an unreadable queue is None (moved), never an exception out of due()."""
+    assert WN.current_queue_sig(tmp_path) is None
+    assert WN.current_queue_sig(tmp_path, []) is None
+    rows = [
+        {
+            "round": "r1",
+            "session": "s",
+            "survey": "none.md",
+            "at": "2026-12-04T00:00:00Z",
+            "compiled": True,
+            "skip": True,
+            "state_sig": "x",
+            "open_sig": "y",
+        }
+    ]
+    assert WN.judge_round(tmp_path, rows[0], None, NOW) != ""

@@ -203,15 +203,13 @@ def submodule_trailer_links(root, base):
         fmt = ("-F", "--grep=Plan-Box:", "-i", "--format=%H%x00%B%x1e")
         rc, out = _git(sub, "log", *fmt, tip, *(["^" + old] if old else []))
         if rc != 0 and old:
-            # The base gitlink is not in this checkout (a shallow or rewritten submodule): nothing is known to be below it.
-            rc, out = _git(sub, "log", *fmt, tip)
+            # The base gitlink is not in this checkout (a shallow or rewritten submodule): the range cannot be bounded, and the whole history would charge a trailer committed before the base to an in-range console commit (review 1f562c00.1). Nothing is linked.
+            continue
         found = _trailer_boxes(out) if rc == 0 else []
         if not found:
             continue
         # Each trailer commit is charged to the oldest console commit whose gitlink reaches it. The submodule's graph is read once and walked from each gitlink move in turn, every commit visited once (one `rev-list` per move cost 678 git calls and 1.5 s on the live branch, 2026-12-04).
         rc, graph = _git(sub, "rev-list", "--parents", tip, *(["^" + old] if old else []))
-        if rc != 0 and old:
-            rc, graph = _git(sub, "rev-list", "--parents", tip)
         parents = {}
         for line in graph.splitlines() if rc == 0 else ():
             sha, *rest = line.split()
