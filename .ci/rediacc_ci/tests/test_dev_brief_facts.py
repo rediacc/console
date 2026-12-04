@@ -125,10 +125,34 @@ def test_an_uninitialised_submodule_is_not_read_as_the_parent(monkeypatch, tmp_p
     assert sections["Submodule sub/b commits since 24 hours ago"] == "(not checked out)"
 
 
-def test_no_shell_gather_line_splices_the_operator_text() -> None:
-    """A `!` gather line runs in a shell before any validation, so $ARGUMENTS there is a quote break-out (review 86284d28.1)."""
-    lines = BRIEF.read_text(encoding="utf-8").splitlines()
-    assert not [ln for ln in lines if ln.startswith("!") and "$ARGUMENTS" in ln]
+_SPLICE = re.compile(r"\$(?:\{?ARGUMENTS\b|\{?\d|\{?[A-Za-z_]|\()")
+
+
+def _spliced_gather_lines(text: str) -> list[str]:
+    """Every `!` shell command in a command file that expands anything: a variable in any spelling, a positional, or a substitution."""
+    cmds = re.findall(r"(?:^|\s)!`([^`]*)`", text, re.MULTILINE)
+    return [c for c in cmds if "$" in c or "`" in c]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "!`python3 scripts/dev/brief_facts.py --since '$ARGUMENTS'`",
+        "!`python3 scripts/dev/brief_facts.py --since '${ARGUMENTS}'`",
+        '!`python3 scripts/dev/brief_facts.py --since "$1"`',
+        "Facts: !`python3 scripts/dev/brief_facts.py $(cat x)`",
+    ],
+)
+def test_the_splice_check_catches_every_spelling(line) -> None:
+    """Control for the gather-line check: each spelling of a splice is caught, not only the literal $ARGUMENTS (review e1bc6c54.2)."""
+    assert _spliced_gather_lines(f"# x\n\n{line}\n")
+
+
+def test_no_gather_line_expands_anything() -> None:
+    """brief.md's gather lines hold no `$` at all, so no spelling of the operator's text reaches the shell (review e1bc6c54.2)."""
+    text = BRIEF.read_text(encoding="utf-8")
+    assert re.findall(r"(?:^|\s)!`([^`]*)`", text, re.MULTILINE), "no gather line found"
+    assert not _spliced_gather_lines(text)
 
 
 def test_the_rerun_instruction_names_the_window_alphabet() -> None:
