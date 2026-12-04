@@ -463,3 +463,72 @@ def test_dead_root_marker_needs_a_foreign_owner_and_a_dead_pid(tmp_path, monkeyp
     assert ht._dead_root_marker(str(gone)) is True
     assert ht._dead_root_marker(str(live)) is False, "owner pid is alive"
     assert ht._dead_root_marker(str(plain)) is False, "unstamped dirs go through the legacy path"
+
+
+def _store_gc(fx, trees: dict[str, float], seen: list[bool]):
+    """A stand-in for the store-wide gc: removes every landed tree older than the rule 2 doubt, keeps the rest, and records whether the sweep lock was held at the call."""
+
+    def run(_root):
+        seen.append((fx.records / ht.LOCK_NAME).exists())
+        lines = []
+        for lease_id, born in sorted(trees.items()):
+            tree = fx.root / ".claude" / "worktrees" / lease_id
+            if NOW - born < ht.worktree_lease.WRITER_DOUBT_S:
+                lines.append("  KEEP    %-24s rule 2: younger than 10 minutes" % lease_id)
+                continue
+            (tree / "work.txt").unlink()
+            tree.rmdir()
+            lines.append("  DELETE  %-24s every rule holds" % lease_id)
+        return 0, lines
+
+    return run
+
+
+def test_a_landed_clean_lease_with_no_marker_is_gone_after_one_sweep(fx):
+    old, young = "d778be9d-1", "d778be9d-2"
+    for lease_id in (old, young):
+        tree = fx.root / ".claude" / "worktrees" / lease_id
+        tree.mkdir(parents=True)
+        (tree / "work.txt").write_text("x")
+    seen: list[bool] = []
+    gc_all = _store_gc(fx, {old: NOW - 3600, young: NOW - 60}, seen)
+    rows = ht.sweep(
+        fx.root,
+        now=NOW,
+        busy=lambda _id: "",
+        gc=fx.gc(keep="rule 4: 1 unlanded commit"),
+        gc_all=gc_all,
+        bases=[],
+        home=str(fx.home),
+        lock_held=False,
+        term_wait=2.0,
+    )
+    assert not (fx.root / ".claude" / "worktrees" / old).exists()
+    assert (fx.root / ".claude" / "worktrees" / young).exists()
+    assert "gc removed 1 finished lease tree(s)" in rows, rows
+    assert seen == [True], "the store gc must run once, under the sweep lock"
+
+
+def test_control_without_a_store_gc_the_landed_lease_stays(fx):
+    tree = fx.root / ".claude" / "worktrees" / "d778be9d-1"
+    tree.mkdir(parents=True)
+    fx.sweep(gc=fx.gc(keep="rule 4: 1 unlanded commit"))
+    assert tree.exists()
+
+
+def test_a_store_gc_that_raises_is_reported_and_the_sweep_goes_on(fx):
+    def boom(_root):
+        raise RuntimeError("worklist unreadable")
+
+    rows = ht.sweep(
+        fx.root,
+        now=NOW,
+        busy=lambda _id: "",
+        gc=fx.gc(),
+        gc_all=boom,
+        bases=[],
+        home=str(fx.home),
+        term_wait=2.0,
+    )
+    assert "store gc failed: worklist unreadable" in rows, rows
+    assert not fx.tree.exists()

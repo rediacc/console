@@ -97,6 +97,7 @@ ROOT_OWNED = re.compile(r"^renet-markers-\d+(-n\d+-\d+)?$")
 LIVE_ERRORS = (OSError, ValueError, RuntimeError, AttributeError, TypeError, KeyError, ImportError)
 
 GcFn = Callable[[pathlib.Path, str], tuple[int, list[str]]]
+GcAllFn = Callable[[pathlib.Path], tuple[int, list[str]]]
 BusyFn = Callable[[str], str]
 
 
@@ -435,6 +436,20 @@ def sweep_lease(
     return out
 
 
+def sweep_store(root: pathlib.Path, gc_all: GcAllFn) -> list[str]:
+    """The store-wide gc: every landed, clean lease past gc's own rules (a lease younger than WRITER_DOUBT_S stays by rule 2), finished marker or not. Landing leaves such trees behind whenever a batch stops before its tail. The sweeper is detached and holds the sweep lock, so gc's minutes do not block a session."""
+    try:
+        rc, lines = gc_all(root)
+    except (*LIVE_ERRORS, worktree_lease.LeaseRefusedError) as exc:
+        return ["store gc failed: %s" % exc]
+    gone = sum(1 for line in lines if line.split(None, 1)[:1] == ["DELETE"])
+    if gone:
+        return [
+            "gc removed %d finished lease tree(s)%s" % (gone, "" if rc == 0 else " (rc=%d)" % rc)
+        ]
+    return ["store gc failed (rc=%d)" % rc] if rc else []
+
+
 def sweep_dead_runs(bases: list[str], prefixes: tuple[str, ...] = PREFIXES) -> list[str]:
     """D10: dead-pid run dirs of every registered prefix in every base."""
     removed: list[str] = []
@@ -571,6 +586,7 @@ def sweep(
     now: float | None = None,
     busy: BusyFn | None = None,
     gc: GcFn | None = None,
+    gc_all: GcAllFn | None = None,
     scan: Callable[[], list[Proc]] = scan_procs,
     bases: list[str] | None = None,
     home: str | None = None,
@@ -588,6 +604,9 @@ def sweep(
             return []
     try:
         busy = busy or default_busy(root)
+        # The store-wide gc runs only on the real wiring; a caller that injects its own per-lease `gc` and no `gc_all` is a fixture with no store to read.
+        if gc_all is None and gc is None:
+            gc_all = default_gc_all
         gc = gc or default_gc
         bases = default_bases() if bases is None else bases
         home = home or os.path.expanduser("~")
@@ -613,6 +632,9 @@ def sweep(
                 gen_bases=bases,
                 term_wait=term_wait,
             )
+        if gc_all is not None:
+            _heartbeat(common)
+            rows += sweep_store(root, gc_all)
         dead = sweep_dead_runs(bases)
         if dead:
             where = ", ".join(sorted({os.path.dirname(d) for d in dead}))
@@ -633,6 +655,10 @@ def sweep(
 
 def default_gc(root: pathlib.Path, lease_id: str) -> tuple[int, list[str]]:
     return worktree_lease.run_gc(root, write=True, only=lease_id)
+
+
+def default_gc_all(root: pathlib.Path) -> tuple[int, list[str]]:
+    return worktree_lease.run_gc(root, write=True)
 
 
 def default_busy(root: pathlib.Path) -> BusyFn:
