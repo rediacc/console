@@ -4194,7 +4194,7 @@ def test_batch_releases_holds_once_for_the_batch(repo):
     assert "step holds rc=0 0s" in lines, lines
 
 
-# ---- review findings fd03c56e.1, fd03c56e.2: a refused close-items tick ----
+# ---- review finding 3515d3e2.1: the single land's shard placement ----
 
 
 def test_all_commits_the_placed_shard_manifest_before_its_check(repo, tmp_path, monkeypatch):
@@ -4226,6 +4226,9 @@ def test_all_commits_the_placed_shard_manifest_before_its_check(repo, tmp_path, 
         "chore(land): place new tests on their shards after lease batch lease1"
     )
     assert "PR-TASK: 1" in sh(repo, "log", "-1", "--format=%B", "--", manifest)
+
+
+# ---- review findings fd03c56e.1, fd03c56e.2: a refused close-items tick ----
 
 
 def _refusing_close(calls):
