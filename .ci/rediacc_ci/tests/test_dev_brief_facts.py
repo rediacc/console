@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import re
+import shlex
+import string
 import subprocess
 
 import pytest
@@ -155,8 +157,16 @@ def test_no_gather_line_expands_anything() -> None:
     assert not _spliced_gather_lines(text)
 
 
-def test_the_rerun_instruction_names_the_window_alphabet() -> None:
-    """The model's own --since rerun admits only the gatherer's alphabet, so a quote never reaches the shell (review e1bc6c54.1)."""
+def test_the_stated_alphabet_is_the_gatherers_and_quotes_nothing() -> None:
+    """The alphabet brief.md names is exactly what validate_window admits, and every admitted character survives single quoting unchanged (review fc852056.1)."""
+    mod = _load()
+    admitted = {c for c in map(chr, range(32, 127)) if mod._ALLOWED.match(f"a{c}a")}
+    assert admitted == set(string.ascii_letters + string.digits + " :-")
     assert "nothing but letters, digits, spaces, colons and dashes" in BRIEF.read_text(
         encoding="utf-8"
     )
+    every = "".join(sorted(admitted))
+    assert shlex.split(f"--since '{every}'") == ["--since", every]
+    for c in "'\"`$;|&\\":
+        with pytest.raises(ValueError, match="refused time window"):
+            mod.validate_window(f"since 14:00{c}")
