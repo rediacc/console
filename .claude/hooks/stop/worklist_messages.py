@@ -3738,16 +3738,25 @@ V_WORKTREE_UNLANDED = (
     "UNLANDED LEASE: %d finished lease tree(s) of this session hold work the live branch does "
     "not:\n"
     "%s\n"
-    "  Each lease lands with the ready `./run.sh worktree land <id> --all --me <me>` on its row: "
+    "  Run that ONE command (`--batch-all` with `--all --me <me>`): it lands every row in one cycle, "
     "the picks with the resolvers, the generators, the served boxes' checks, the ticks, the review "
-    "records and the tree's collection, one `step <name> rc=<n>` line each, stopping at the first "
-    "red. The resolver classes are a prediction from the paths the commits touch; `unmatched` is "
-    "a path no rule settles, resolved by hand if it conflicts. `./run.sh worktree land <id>` alone "
-    "is the dry reading.\n"
+    "records and the trees' collection, one `step <name> rc=<n>` line each, and defers a lease "
+    "whose picks conflict. The resolver classes are a prediction from the paths the commits "
+    "touch; `unmatched` is a path no rule settles, resolved by hand if it conflicts. `land <id>` "
+    "alone is the dry reading of one lease.\n"
     "  A commit whose change already landed through another commit is named to gc, `--superseded-by "
     "<lease-sha>=<landed-sha>`, and one whose change waits in a second lease that is still live, "
     "`--superseded-by <lease-sha>=pending:<lease-id>` (each with --reason).\n"
     "  A dirty path gets committed in the lease first, or `gc` lists the tree for a decision."
+)
+
+# The big-batch landing trigger fired (operator ruling #f1b9a29d, 2026-12-04; wl_checks.land_batch_due). Positional: the reason it fired.
+V_WORKTREE_BATCH_DUE = "  The batch landing is due now: %s."
+
+# Below the trigger: ONE advisory line, never a block. Positionals: the count, the lease ids, the reason it is not due yet, then the three trigger values.
+N_WORKTREE_BATCH_WAIT = (
+    "UNLANDED LEASE, batching: %d finished lease(s) wait (%s), not due yet (%s); the batch landing "
+    "is ordered at %d finished leases, %d min since the oldest finished, or no live writer."
 )
 
 # R20261117.7: the per-commit review directories the archival gate reds on within two days. Positionals: the count, the lead time in hours, the rows.
@@ -3769,8 +3778,8 @@ N_WORKTREE_VMCHECK = (
 
 N_WORKTREE_LANDING = (
     "UNLANDED LEASE, held for the running `worktree land` of this checkout: it may land some or "
-    "none of these, and a second landing beside it would race its cherry-picks in the same tree. "
-    "Read its result once it ends, then land what is still listed:\n%s"
+    "none of these, and a second landing beside it would race its cherry-picks in the same tree, "
+    "so nothing is ordered while it runs. Read its result once it ends:\n%s"
 )
 
 N_WORKTREE_RELEASE = (

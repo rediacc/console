@@ -64,6 +64,53 @@ check(
 )
 check("claimed_text: empty text", K.claimed_text(""), "")
 
+# ---- one line, read sentence by sentence (finding #b117f1d8, 2026-12-04): a one-line brief "Finding #8488013f: ... invoke it the way the repo runs gen-docs elsewhere ..." lost its claim, because "elsewhere" dropped the whole line.
+F8 = "8488013f"
+ONE_LINE = (
+    "Follow the brief. Finding #%s: the gen step fails. Invoke it the way the repo runs "
+    "gen-docs elsewhere; sweep siblings." % F8
+)
+check(
+    "claimed_text: a claim beside an unrelated exclusion word on one line is kept",
+    LH.item_refs(K.claimed_text(ONE_LINE)),
+    [F8],
+)
+check(
+    "claimed_text: the exclusion sentence of that line is still dropped",
+    "elsewhere" in K.claimed_text(ONE_LINE),
+    False,
+)
+check(
+    "claimed_text: a line keeps its place, so a claim stays among the first lines",
+    len(K.claimed_text(ONE_LINE).splitlines()),
+    1,
+)
+check(
+    "claimed_text: the excluding sentence of a line still drops its id",
+    LH.item_refs(K.claimed_text("Take #%s. Do not touch #%s." % (A, B))),
+    [A],
+)
+check(
+    "claimed_text: an excluded list in one sentence is never claimed",
+    LH.item_refs(K.claimed_text("Excluded: #%s, #%s. Survey the plans." % (A, B))),
+    [],
+)
+check(
+    "claimed_text: no break before `#`, so `Excluded: #a. #b` stays excluded",
+    LH.item_refs(K.claimed_text("Excluded: #%s. #%s" % (A, B))),
+    [],
+)
+check(
+    "claimed_text: a line ending in an excluding lead-in keeps its claim and opens the block",
+    LH.item_refs(K.claimed_text("Take #%s. Excluded (in flight elsewhere):\n- #%s" % (A, B))),
+    [A],
+)
+check(
+    "own_claims: `Item #<id>` beside an excluding sentence still claims",
+    LH.item_refs(K.own_claims(K.claimed_text("Item #%s: fix it. Do not touch the lockfile." % A))),
+    [A],
+)
+
 
 def rec(rid):
     return {

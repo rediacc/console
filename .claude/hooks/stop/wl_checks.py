@@ -1828,10 +1828,14 @@ _EXCLUSION_WORDING = re.compile(
 )
 
 
-def claimed_text(text):
-    """`text` reduced to the lines that CLAIM items for the task: a line with exclusion wording is dropped, and so is everything under a heading or lead-in line (ending in `:`) that carries it, up to the next blank line or heading.
+# A sentence break inside a line: end punctuation, blanks, then a capital, a backtick, a bracket or an emphasis mark. Never before `#`, so "Excluded: #a. #b" stays one excluded sentence (the rule wl_spawntrack.claimed reads with).
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])[ \t]+(?=[A-Z`(\[*_])")
 
-    The auto-lease reads item ids out of a live task's prompt. A brief that says `Excluded (in flight elsewhere): #a, #b` names those ids to keep the task off them, so they are not leased to it (2026-11-23: #889cb685 was leased to a read-only survey agent that way). `Take #c` on its own line, after a blank line or a heading, still claims #c; a line that carries exclusion wording of its own (`Take #c; do not touch the lockfile`) is dropped whole, because dropping only the excluded clause would keep the ids of `Excluded: #a; #b`.
+
+def claimed_text(text):
+    """`text` reduced to what CLAIMS items for the task, read sentence by sentence: a sentence with exclusion wording is dropped, and so is everything under a heading or lead-in (a line ending in `:`) that carries it, up to the next blank line or heading. A line keeps its place: its kept sentences stay on one line, and a line with none is dropped.
+
+    The auto-lease reads item ids out of a live task's prompt. A brief that says `Excluded (in flight elsewhere): #a, #b` names those ids to keep the task off them, so they are not leased to it (2026-11-23: #889cb685 was leased to a read-only survey agent that way). `Take #c` on its own line, after a blank line or a heading, still claims #c. Exclusion wording drops only its own sentence (finding #b117f1d8, 2026-12-04: the one-line brief "Finding #8488013f: ... the way the repo runs gen-docs elsewhere ..." lost its claim when the whole line went), so `Take #c. Do not touch the lockfile.` keeps #c, while `Excluded: #a; #b` is one sentence and keeps nothing.
     """
     keep = []
     in_block = False
@@ -1843,12 +1847,19 @@ def claimed_text(text):
         heading = stripped.startswith("#") and not wl_leasehelp.ITEM_REF.match(stripped)
         if heading:
             in_block = False
-        if (heading or stripped.endswith(":")) and _EXCLUSION_WORDING.search(stripped):
+            if _EXCLUSION_WORDING.search(stripped):
+                in_block = True
+                continue
+        if in_block:
+            continue
+        sentences = SENTENCE_BREAK.split(stripped)
+        # A lead-in is the line's last sentence ending in `:`; it opens the excluded block after the claims before it.
+        if stripped.endswith(":") and _EXCLUSION_WORDING.search(sentences[-1]):
             in_block = True
-            continue
-        if in_block or _EXCLUSION_WORDING.search(stripped):
-            continue
-        keep.append(stripped)
+            sentences = sentences[:-1]
+        kept = [s for s in sentences if not _EXCLUSION_WORDING.search(s)]
+        if kept:
+            keep.append(" ".join(kept))
     return "\n".join(keep)
 
 
@@ -3392,6 +3403,42 @@ def armed_row_text(rec, arm, verdict, why, me8, root, push_owed):
     return row
 
 
+# The big-batch landing trigger (operator ruling #f1b9a29d, 2026-12-04): `worktree-unlanded` blocks once this many finished leases wait, or the oldest finished this long ago, or no writer of the session is live. Below it the check advises one line.
+LAND_BATCH_LEASES = 4
+LAND_BATCH_WAIT_SECONDS = 20 * 60
+
+
+def land_batch_due(rows, now, live_writers):
+    """(due, reason) for the big-batch landing trigger. `rows` are the finished unlanded leases (`finished_at` epoch seconds; 0 or absent is unknown and never counts as old), `now` epoch seconds, `live_writers` the count of this session's live writers."""
+    count = len(rows)
+    if not count:
+        return False, "no finished lease waits"
+    if count >= LAND_BATCH_LEASES:
+        return True, "%d finished leases wait (trigger at %d)" % (count, LAND_BATCH_LEASES)
+    stamps = [float(r.get("finished_at") or 0) for r in rows]
+    stamps = [stamp for stamp in stamps if stamp > 0]
+    oldest = int(now - min(stamps)) if stamps else 0
+    if oldest >= LAND_BATCH_WAIT_SECONDS:
+        return True, "the oldest of %d finished %d min ago (trigger at %d)" % (
+            count,
+            oldest // 60,
+            LAND_BATCH_WAIT_SECONDS // 60,
+        )
+    if live_writers <= 0:
+        return True, "no writer of the session is live, %d finished lease(s) wait" % count
+    return False, "%d of %d leases, the oldest finished %d min ago, %d writer(s) live" % (
+        count,
+        LAND_BATCH_LEASES,
+        oldest // 60,
+        live_writers,
+    )
+
+
+def _lease_rows_only(lines):
+    """`wl_worktrees.unlanded_lines` without its landing command: the note of a running land lists the leases and orders nothing."""
+    return "\n".join(line for line in lines.splitlines() if "worktree land --batch-all" not in line)
+
+
 def worktree_check(
     worklist, session_id, state_doc, fold, roster, event, vadd, merged=False, armed=None
 ):
@@ -3426,90 +3473,69 @@ def worktree_check(
         outq_add(worklist, session_id, state_doc, "worktree-orphan", text, 3)
         return
     state_doc["worktrees"] = got["cache"]
+    # Every note of this check rides ONE queue entry: `outq_add` keeps one entry per key, so a second call under "worktree-orphan" replaced the first (a hold or batching note was lost to the orphan report of the same stop).
+    notes = []
     if got["unlanded"] and vm_check_running():
         # Landing a CLI or renet commit while an unpinned vm:check runs changes the tree it rebuilds from on every rdc call (a run of 2026-11-06 failed V1.1 that way), so the lease waits for the run: reported, not blocked. A pinned run builds from the kept clone, so vm_check_running reads False and the landing goes ahead.
-        outq_add(
-            worklist,
-            session_id,
-            state_doc,
-            "worktree-orphan",
-            M.N_WORKTREE_VMCHECK % wl_worktrees.unlanded_lines(got, session_id[:8]),
-            3,
-        )
+        notes.append(M.N_WORKTREE_VMCHECK % wl_worktrees.unlanded_lines(got, session_id[:8]))
     elif got["unlanded"] and land_running(root):
         # The landing the block would order is already running in this checkout (worklist #4dba6a8d: a `--batch-all` run of 37 leases was re-ordered on every stop): reported, not blocked.
-        outq_add(
-            worklist,
-            session_id,
-            state_doc,
-            "worktree-orphan",
-            M.N_WORKTREE_LANDING % wl_worktrees.unlanded_lines(got, session_id[:8]),
-            3,
+        notes.append(
+            M.N_WORKTREE_LANDING
+            % _lease_rows_only(wl_worktrees.unlanded_lines(got, session_id[:8]))
         )
     elif got["unlanded"] and release_local_running(root):
         # Any running release:local of this checkout (`release_local_running` matches the module, so a --branch-release run counts too) ships HEAD, and refuses unless HEAD is the pushed tip (the pushed branch head for --branch-release) with receipts on HEAD^{tree}: landing now makes the release refuse. The lease waits for it: reported, not blocked.
-        outq_add(
-            worklist,
-            session_id,
-            state_doc,
-            "worktree-orphan",
-            M.N_WORKTREE_RELEASE % wl_worktrees.unlanded_lines(got, session_id[:8]),
-            3,
-        )
+        notes.append(M.N_WORKTREE_RELEASE % wl_worktrees.unlanded_lines(got, session_id[:8]))
     elif got["unlanded"] and drill_running(root):
         # A drill of this checkout reads its tree on each call (R20261117.6): landing now changes what it proves. The lease waits for it: reported, not blocked.
-        outq_add(
-            worklist,
-            session_id,
-            state_doc,
-            "worktree-orphan",
-            M.N_WORKTREE_DRILL % wl_worktrees.unlanded_lines(got, session_id[:8]),
-            3,
-        )
+        notes.append(M.N_WORKTREE_DRILL % wl_worktrees.unlanded_lines(got, session_id[:8]))
     elif got["unlanded"] and (
         staged := staged_index_paths(root) or dirty_overlap(root, got["unlanded"])
     ):
         # `worktree land` refuses on a staged index, and its cherry-pick refuses a pick whose files carry unstaged edits (`dirty_overlap`); either set of paths may be another agent's (unstaging or reverting them is not the lead's call), so the lease waits for the index to clear and the overlapping edits to be committed or cleared: reported, not blocked.
-        outq_add(
-            worklist,
-            session_id,
-            state_doc,
-            "worktree-orphan",
+        notes.append(
             M.N_WORKTREE_STAGED
             % (
                 len(staged),
                 ", ".join(staged[:5]),
                 wl_worktrees.unlanded_lines(got, session_id[:8]),
-            ),
-            3,
+            )
         )
     elif got["unlanded"] and green_receipt_on_unpushed_head(root):
         # A passing ci:quick receipt for HEAD's tree (read through its advances), not yet pushed: landing now changes that tree and voids the receipt the push needs, another full run. The lease waits for the push: reported, not blocked.
-        outq_add(
-            worklist,
-            session_id,
-            state_doc,
-            "worktree-orphan",
-            M.N_WORKTREE_RECEIPT % wl_worktrees.unlanded_lines(got, session_id[:8]),
-            3,
-        )
+        notes.append(M.N_WORKTREE_RECEIPT % wl_worktrees.unlanded_lines(got, session_id[:8]))
     elif got["unlanded"]:
-        vadd(
-            "worktree-unlanded",
-            False,
-            M.V_WORKTREE_UNLANDED
-            % (len(got["unlanded"]), wl_worktrees.unlanded_lines(got, session_id[:8]))
-            + _lease_rebase_text(root, session_id, merged),
-            subject=[row["id"] for row in got["unlanded"]],
-        )
+        # The big-batch trigger (operator ruling #f1b9a29d): a live writer holds its lease (`held`), so the held count is the session's live writers. Below the trigger one advisory line; at it ONE batch landing for every row.
+        due, why = land_batch_due(got["unlanded"], time.time(), len(got.get("held") or ()))
+        if due:
+            vadd(
+                "worktree-unlanded",
+                False,
+                M.V_WORKTREE_UNLANDED
+                % (len(got["unlanded"]), wl_worktrees.unlanded_lines(got, session_id[:8]))
+                + "\n"
+                + M.V_WORKTREE_BATCH_DUE % why
+                + _lease_rebase_text(root, session_id, merged),
+                subject=[row["id"] for row in got["unlanded"]],
+            )
+        else:
+            notes.append(
+                M.N_WORKTREE_BATCH_WAIT
+                % (
+                    len(got["unlanded"]),
+                    ", ".join(row["id"] for row in got["unlanded"]),
+                    why,
+                    LAND_BATCH_LEASES,
+                    LAND_BATCH_WAIT_SECONDS // 60,
+                )
+            )
     if held_by_arm:
-        outq_add(
-            worklist, session_id, state_doc, "worktree-orphan", M.N_WORKTREE_ARMED % held_by_arm, 3
-        )
+        notes.append(M.N_WORKTREE_ARMED % held_by_arm)
     if report:
-        outq_add(
-            worklist, session_id, state_doc, "worktree-orphan", M.N_WORKTREE_REPORT % report, 3
-        )
+        notes.append(M.N_WORKTREE_REPORT % report)
+    if notes:
+        outq_add(worklist, session_id, state_doc, "worktree-orphan", "\n\n".join(notes), 3)
 
 
 def _lease_rebase_text(root, session_id, merged):
