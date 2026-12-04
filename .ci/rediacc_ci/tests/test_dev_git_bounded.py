@@ -1,0 +1,363 @@
+"""Every git subprocess of the dev tools is bounded in time, and a git that hangs past the bound is refused by name (`rediacc_ci.dev.git_bounded`).
+
+Each case makes one git call raise `TimeoutExpired`, as `subprocess.run` does when its `timeout=` passes, and asserts the entry point that holds the call refuses through its own failure path with a line naming the timeout: no traceback, no empty result read as an answer. The fake refuses a call that carries no `timeout=`, since only a bounded call can time out. The scan at the end fails on any git call in the package without a `timeout=`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import pathlib
+import subprocess
+
+import pytest
+
+from rediacc_ci.dev import (
+    backup_ref,
+    git_bounded,
+    host_temp,
+    i18n_lock,
+    land_followups,
+    land_migrations,
+    land_phase,
+    land_preflight,
+    land_resolvers,
+    landing,
+    lease_dirty,
+    lease_pytest,
+    pick_resolve,
+    proof_cycle,
+    temp_probe,
+    worktree_lease,
+)
+from rediacc_ci.dev import worktree_land_run as land_run
+
+DEV = pathlib.Path(land_run.__file__).resolve().parent
+REAL_RUN = subprocess.run
+
+
+def _git(root, *args):
+    REAL_RUN(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+
+@pytest.fixture
+def repo(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    _git(root, "init", "-q")
+    _git(
+        root,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@e.invalid",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "base",
+    )
+    return root
+
+
+def _hang(monkeypatch, word):
+    """Make every git call whose argv holds `word` time out; any other call runs for real."""
+    seen = []
+
+    def fake(argv, *args, **kwargs):
+        if isinstance(argv, (list, tuple)) and argv[:1] == ["git"] and word in argv:
+            seen.append(list(argv))
+            assert "timeout" in kwargs, "unbounded git call: %s" % " ".join(argv)
+            raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
+        return REAL_RUN(argv, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    return seen
+
+
+def _case_backup_ref(_root):
+    with pytest.raises(backup_ref.StepError, match="timed out"):
+        backup_ref._targets(argparse.Namespace(all=False, repo=None))
+
+
+def _case_host_temp(root):
+    with pytest.raises(SystemExit, match="timed out"):
+        host_temp.main_checkout(root)
+
+
+def _case_i18n_lock(root):
+    done = i18n_lock._git(root, "status", "--porcelain")
+    assert done.returncode != 0
+    assert "timed out" in done.stderr
+    assert i18n_lock._dirty(i18n_lock._git, root, ".", "x") is None
+
+
+def _case_land_followups(root):
+    with pytest.raises(RuntimeError, match="timed out"):
+        land_followups._dirty(root, ["x"])
+
+
+def _case_land_migrations(root):
+    with pytest.raises(land_migrations.MigrationStopError, match="timed out"):
+        land_migrations._git(root, "status", check=False)
+
+
+def _case_land_phase(root):
+    with pytest.raises(OSError, match="timed out"):
+        land_phase.common_dir(root)
+
+
+def _case_proof_cycle_green(root):
+    with pytest.raises(proof_cycle.CycleRefusedError, match="timed out"):
+        proof_cycle.green_sha(root)
+
+
+def _case_land_preflight(root):
+    (root / "sub").mkdir()
+    (root / "sub" / ".git").write_text("gitdir: nowhere\n", encoding="utf-8")
+    found = land_preflight.dirty_submodules(root, ["sub"])
+    assert len(found) == 1
+    assert found[0].startswith("sub ")
+    assert "timed out" in found[0]
+
+
+def _case_merge_file(_root):
+    got = land_resolvers.gen_docs_region(b"a\n", b"b\n", b"c\n", "x.md")
+    assert isinstance(got, land_resolvers.Stop)
+    assert "timed out" in got.reason
+
+
+def _case_merge_slotted(_root):
+    with pytest.raises(land_resolvers._ConflictError, match="timed out"):
+        land_resolvers._merge_slotted("a\n", "b\n", "c\n")
+
+
+def _case_tracked(root):
+    files, why = land_resolvers._tracked(root, ".")
+    assert files is None
+    assert "timed out" in why
+
+
+def _case_driver(root):
+    paths = []
+    for name, text in (("base", b"a\n"), ("ours", b"b\n"), ("theirs", b"c\n")):
+        p = root / name
+        p.write_bytes(text)
+        paths.append(str(p))
+    rc = land_resolvers.driver("no-such-resolver", paths[0], paths[1], paths[2], "x.md")
+    assert rc == 1
+    return "timed out"
+
+
+def _case_lease_dirty(root):
+    assert lease_dirty._git(root, "status") is None
+
+
+def _case_lease_pytest(root):
+    with pytest.raises(SystemExit, match="timed out"):
+        lease_pytest.toplevel(root)
+
+
+def _case_head_tree(root):
+    with pytest.raises(proof_cycle.CycleRefusedError, match="timed out"):
+        proof_cycle.head_tree_of(root)
+
+
+def _case_temp_probe(root):
+    assert "timed out" in temp_probe.source_of("x", cwd=str(root))
+
+
+def _case_land_run_git(root):
+    done = land_run.git(root, "status")
+    assert done.returncode != 0
+    assert "timed out" in done.stderr
+
+
+def _case_stages_list(root):
+    with pytest.raises(land_run.StageReadError, match="timed out"):
+        land_run._stages(root, "x")
+
+
+def _case_status_paths(root):
+    with pytest.raises(RuntimeError, match="timed out"):
+        land_run._status_paths(root)
+
+
+# (id, the argv word the hang matches, the case). A case that returns a string expects it on stderr or stdout.
+CASES = [
+    ("backup_ref._targets", "--show-toplevel", _case_backup_ref),
+    ("host_temp.main_checkout", "--git-common-dir", _case_host_temp),
+    ("i18n_lock._git", "status", _case_i18n_lock),
+    ("land_followups._git", "status", _case_land_followups),
+    ("land_migrations._git", "status", _case_land_migrations),
+    ("land_phase.common_dir", "--git-common-dir", _case_land_phase),
+    ("proof_cycle.green_sha", "--git-common-dir", _case_proof_cycle_green),
+    ("land_preflight.dirty_submodules", "status", _case_land_preflight),
+    ("land_resolvers._merge_file", "merge-file", _case_merge_file),
+    ("land_resolvers._merge_slotted", "merge-file", _case_merge_slotted),
+    ("land_resolvers._tracked", "ls-files", _case_tracked),
+    ("land_resolvers.driver", "merge-file", _case_driver),
+    ("lease_dirty._git", "status", _case_lease_dirty),
+    ("lease_pytest._git", "--show-toplevel", _case_lease_pytest),
+    ("proof_cycle.head_tree_of", "HEAD^{tree}", _case_head_tree),
+    ("temp_probe.source_of", "grep", _case_temp_probe),
+    ("worktree_land_run.git", "status", _case_land_run_git),
+    ("worktree_land_run._stages", "ls-files", _case_stages_list),
+    ("worktree_land_run._status_paths", "status", _case_status_paths),
+]
+
+
+@pytest.mark.parametrize(("word", "case"), [c[1:] for c in CASES], ids=[c[0] for c in CASES])
+def test_a_hung_git_is_refused_by_name(repo, monkeypatch, capsys, word, case):
+    monkeypatch.chdir(repo)
+    seen = _hang(monkeypatch, word)
+    expect = case(repo)
+    assert seen, "the case never reached its git call"
+    if expect:
+        out = capsys.readouterr()
+        assert expect in out.err + out.out
+
+
+def test_a_hung_cat_file_is_a_stage_read_error(repo, monkeypatch):
+    """The second git call of `_stages` (cat-file of each listed stage) is bounded too."""
+    listing = b"100644 " + b"0" * 40 + b" 2\tx\0"
+
+    def fake(argv, *args, **kwargs):
+        if argv[:2] == ["git", "ls-files"]:
+            return subprocess.CompletedProcess(argv, 0, listing, b"")
+        if argv[:2] == ["git", "cat-file"]:
+            assert "timeout" in kwargs
+            raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
+        return REAL_RUN(argv, *args, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    with pytest.raises(land_run.StageReadError, match="timed out"):
+        land_run._stages(repo, "x")
+
+
+def test_landing_status_names_an_unreadable_branch(repo, monkeypatch, capsys):
+    policy = type(
+        "P", (), {"read_landing_record": staticmethod(lambda _root: ({"path": str(repo)}, None))}
+    )
+    monkeypatch.setattr(landing, "_policy", lambda: policy)
+    _hang(monkeypatch, "--show-current")
+    assert landing.cmd_status(repo) == 0
+    out = capsys.readouterr().out
+    assert "timed out" in out
+    assert "(detached)" not in out
+
+
+def test_pick_resolve_stops_on_a_hung_git(repo, monkeypatch, capsys):
+    monkeypatch.chdir(repo)
+    _hang(monkeypatch, "CHERRY_PICK_HEAD")
+    assert pick_resolve.run(3) == 1
+    err = capsys.readouterr().err
+    assert "STOP" in err
+    assert "timed out" in err
+
+
+def test_lease_problems_name_a_hung_trailer_parse(repo, monkeypatch):
+    sha = REAL_RUN(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    monkeypatch.setattr(worktree_lease, "_plan_box_problems", lambda *_: [])
+    _hang(monkeypatch, "interpret-trailers")
+    found = worktree_lease._problems(repo, sha, repo)
+    assert any("timed out" in p for p in found), found
+
+
+def test_driver_names_a_hung_fallback_merge(repo, monkeypatch, capsys):
+    _hang(monkeypatch, "merge-file")
+    _case_driver(repo)
+    err = capsys.readouterr().err
+    assert "timed out" in err
+
+
+# Controls: with git answering, each entry point reads what it read before.
+
+
+def test_control_a_normal_call_is_unchanged(repo):
+    done = git_bounded.run(
+        ["git", "-C", str(repo), "rev-parse", "--git-dir"], capture_output=True, text=True
+    )
+    assert done.returncode == 0
+    assert done.stdout.strip() == ".git"
+    assert not done.timed_out
+    raw = git_bounded.run(["git", "-C", str(repo), "rev-parse", "--git-dir"], capture_output=True)
+    assert raw.stdout == b".git\n"
+
+
+def test_control_entry_points_answer_with_git_alive(repo, monkeypatch):
+    monkeypatch.chdir(repo)
+    assert land_phase.common_dir(repo) == repo / ".git"
+    assert land_run._status_paths(repo) == []
+    assert land_preflight.dirty_submodules(repo, []) == []
+    assert len(proof_cycle.head_tree_of(repo)) == 40
+    assert lease_pytest.toplevel(repo) == repo.resolve()
+    assert land_resolvers._tracked(repo, ".") == ([], "")
+    assert host_temp.main_checkout(repo) == repo.resolve()
+    assert pick_resolve.pick_in_progress() is False
+    assert temp_probe.source_of("nothing-names-this", cwd=str(repo)) == "-"
+
+
+def test_control_timeout_result_shape():
+    text = git_bounded.GitResult(["git"], 124, "", "git x timed out after 1 s", timed_out=True)
+    assert git_bounded.stderr_text(text) == "git x timed out after 1 s"
+    raw = git_bounded.GitResult(["git"], 124, b"", b"git x timed out after 1 s", timed_out=True)
+    assert git_bounded.stderr_text(raw) == "git x timed out after 1 s"
+
+
+# The class guard.
+
+SUBPROCESS_CALLS = {"run", "check_output", "check_call", "call"}
+
+
+def _argv_starts_with_git(call):
+    argv = call.args[0] if call.args else None
+    for kw in call.keywords:
+        if kw.arg == "args":
+            argv = kw.value
+    while isinstance(argv, ast.BinOp):
+        argv = argv.left
+    if isinstance(argv, (ast.List, ast.Tuple)) and argv.elts:
+        first = argv.elts[0]
+        return isinstance(first, ast.Constant) and first.value == "git"
+    return False
+
+
+def unbounded_git_calls(folder):
+    """`file:line` of every `subprocess.<call>(["git", ...])` in `folder` with no `timeout=`."""
+    found = []
+    for path in sorted(pathlib.Path(folder).glob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in SUBPROCESS_CALLS
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "subprocess"
+            ):
+                continue
+            if _argv_starts_with_git(node) and not any(k.arg == "timeout" for k in node.keywords):
+                found.append("%s:%d" % (path.name, node.lineno))
+    return found
+
+
+def test_no_git_call_in_the_dev_package_is_unbounded():
+    found = unbounded_git_calls(DEV)
+    assert not found, (
+        "git subprocess calls without timeout= (route them through git_bounded.run): %s"
+        % ", ".join(found)
+    )
+
+
+def test_control_the_scan_sees_an_unbounded_call(tmp_path):
+    (tmp_path / "bad.py").write_text(
+        "import subprocess\nsubprocess.run(['git', 'status'], check=False)\n"
+        "subprocess.run(['git', *['a']] + ['b'])\n"
+        "subprocess.run(['git', 'status'], timeout=5)\n"
+        "subprocess.run(['ls'])\n",
+        encoding="utf-8",
+    )
+    assert unbounded_git_calls(tmp_path) == ["bad.py:2", "bad.py:3"]

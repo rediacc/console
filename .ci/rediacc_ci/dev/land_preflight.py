@@ -18,8 +18,9 @@ import dataclasses
 import os
 import pathlib
 import re
-import subprocess
 import time
+
+from rediacc_ci.dev import git_bounded
 
 OLD_LOCK_SECONDS = 60
 GENERATOR_INPUTS = ("scripts/gen/",)
@@ -154,20 +155,24 @@ def preflight_lines(
 
 
 def dirty_submodules(root, submodule_paths):
-    """The submodule paths whose own checkout has uncommitted changes."""
+    """The submodule paths whose own checkout has uncommitted changes. A checkout whose `git status` fails is listed with git's reason, so the stop names it rather than reading it as clean."""
     dirty = []
     for sub in submodule_paths:
         d = pathlib.Path(root) / sub
         if not (d / ".git").exists():
             continue
-        out = subprocess.run(
+        done = git_bounded.run(
             ["git", "status", "--porcelain"],
             cwd=str(d),
             capture_output=True,
             text=True,
-            check=False,
-        ).stdout
-        if out.strip():
+        )
+        if done.returncode != 0:
+            dirty.append(
+                "%s (git status failed: %s)"
+                % (sub, git_bounded.stderr_text(done) or "rc %d" % done.returncode)
+            )
+        elif done.stdout.strip():
             dirty.append(sub)
     return dirty
 

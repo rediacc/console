@@ -12,7 +12,8 @@ from __future__ import annotations
 import contextlib
 import os
 import pathlib
-import subprocess
+
+from rediacc_ci.dev import git_bounded
 
 CHECK_PREFIX = "rediacc-land.check."
 BATCH_PREFIX = "batch:"
@@ -21,13 +22,14 @@ STAT_STARTTIME = 19
 
 
 def common_dir(live) -> pathlib.Path:
-    """The git common directory of the checkout `live`, where the land lock and the markers sit."""
-    done = subprocess.run(
+    """The git common directory of the checkout `live`, where the land lock and the markers sit. Raises OSError naming the command when git does not answer within its bound."""
+    done = git_bounded.run(
         ["git", "-C", str(live), "rev-parse", "--git-common-dir"],
         capture_output=True,
         text=True,
-        check=False,
     )
+    if done.timed_out:
+        raise OSError(git_bounded.stderr_text(done))
     path = pathlib.Path(done.stdout.strip() or ".git")
     return path if path.is_absolute() else pathlib.Path(live) / path
 

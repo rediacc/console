@@ -16,12 +16,12 @@ import json
 import pathlib
 import re
 import shlex
-import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
 
 from rediacc_ci import paths
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.dev import worktree_land_run as land_run
 
 CONFIG_REL = ".ci/config/land-resolvers.json"
@@ -126,19 +126,20 @@ def generated(base, ours, theirs, path):
 
 
 def _merge_file(base, ours, theirs):
-    """`git merge-file -p` over the three sides: (rc, marked bytes); rc is the conflict count, negative or above 127 on an error."""
+    """`git merge-file -p` over the three sides: (rc, marked bytes, why); rc is the conflict count, negative or above 127 on an error. A merge-file stopped at its bound is rc -1 with `why` naming the timeout; `why` is empty otherwise."""
     with tempfile.TemporaryDirectory(prefix="land-resolvers-") as tmp:
         names = []
         for name, data in (("ours", ours), ("base", base), ("theirs", theirs)):
             target = pathlib.Path(tmp) / name
             target.write_bytes(data or b"")
             names.append(str(target))
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "merge-file", "-p", "-L", "HEAD", "-L", "base", "-L", "pick", *names],
             capture_output=True,
-            check=False,
         )
-    return done.returncode, done.stdout
+    if done.timed_out:
+        return -1, b"", git_bounded.stderr_text(done)
+    return done.returncode, done.stdout, ""
 
 
 def gen_docs_region(base, ours, theirs, path):
@@ -150,9 +151,9 @@ def gen_docs_region(base, ours, theirs, path):
                 "%s: absent from the base and from the other side, added by %s" % (path, adder)
             )
         return Stop("%s: deleted on one side, changed on the other" % path)
-    rc, merged = _merge_file(base, ours, theirs)
+    rc, merged, why = _merge_file(base, ours, theirs)
     if rc < 0 or rc > 127:
-        return Stop("%s: git merge-file failed (rc %d)" % (path, rc))
+        return Stop("%s: git merge-file failed (rc %d)%s" % (path, rc, ": " + why if why else ""))
     if rc == 0:
         return Resolved(merged)
     try:
@@ -500,11 +501,12 @@ def _merge_slotted(base, ours, theirs):
             target = pathlib.Path(tmp) / name
             target.write_bytes(text.encode("utf-8"))
             names.append(str(target))
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "merge-file", "-p", "--diff3", "--marker-size=%d" % PROOF_MARKER_SIZE, *names],
             capture_output=True,
-            check=False,
         )
+    if done.timed_out:
+        raise _ConflictError(git_bounded.stderr_text(done))
     if done.returncode < 0 or done.returncode > 127:
         message = "git merge-file failed (rc %d)" % done.returncode
         raise _ConflictError(message)
@@ -668,16 +670,16 @@ def driver_command(root, name: str) -> str:
     )
 
 
-def _tracked(root: pathlib.Path, repo: str) -> list[str] | None:
-    done = subprocess.run(
+def _tracked(root: pathlib.Path, repo: str) -> tuple[list[str] | None, str]:
+    """`(files, "")`, or `(None, why)` when git cannot list the tracked files of `repo`."""
+    done = git_bounded.run(
         ["git", "-C", str(root / repo), "ls-files", "-z"],
         capture_output=True,
         text=True,
-        check=False,
     )
     if done.returncode != 0:
-        return None
-    return [p for p in done.stdout.split("\0") if p]
+        return None, git_bounded.stderr_text(done) or "git ls-files rc %d" % done.returncode
+    return [p for p in done.stdout.split("\0") if p], ""
 
 
 def _rule_findings(rule, tracked):
@@ -707,10 +709,11 @@ def check(root) -> list[str]:
     for rule in table.rules:
         if rule.repo not in listings:
             listings[rule.repo] = _tracked(root, rule.repo)
-        if listings[rule.repo] is None:
-            findings.append("%s: cannot list its tracked files" % rule.repo)
+        tracked, why = listings[rule.repo]
+        if tracked is None:
+            findings.append("%s: cannot list its tracked files: %s" % (rule.repo, why))
             continue
-        findings += _rule_findings(rule, listings[rule.repo])
+        findings += _rule_findings(rule, tracked)
     attrs = root / ATTRIBUTES
     text = attrs.read_text(encoding="utf-8") if attrs.is_file() else ""
     if current_block(text) != render_block(table):
@@ -756,11 +759,15 @@ def driver(name: str, base_p: str, ours_p: str, theirs_p: str, path: str) -> int
         else "%s: a deletion is not a driver result" % path
     )
     sys.stderr.write("land-resolvers %s: %s\n" % (name, reason))
-    subprocess.run(
+    marked = git_bounded.run(
         ["git", "merge-file", "-L", "HEAD", "-L", "base", "-L", "pick", ours_p, base_p, theirs_p],
         capture_output=True,
-        check=False,
     )
+    if marked.returncode < 0 or marked.returncode > 127 or marked.timed_out:
+        sys.stderr.write(
+            "land-resolvers %s: %s: the conflict markers were not written: %s\n"
+            % (name, path, git_bounded.stderr_text(marked) or "rc %d" % marked.returncode)
+        )
     return 1
 
 

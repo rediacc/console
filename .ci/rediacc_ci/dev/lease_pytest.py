@@ -14,12 +14,17 @@ import pathlib
 import subprocess
 import sys
 
+from rediacc_ci.dev import git_bounded
+
 PYTEST_REL = pathlib.PurePath(".ci", "cache", "toolchain", "uv-tools", "bin", "pytest")
 USAGE = "Usage: lease_pytest.py pytest [<pytest args>...]\n"
 
 
 def _git(top, *args):
-    done = subprocess.run(["git", *args], cwd=str(top), capture_output=True, text=True, check=False)
+    """stdout stripped, or "" when git fails. A git stopped at its bound exits with the line naming it."""
+    done = git_bounded.run(["git", *args], cwd=str(top), capture_output=True, text=True)
+    if done.timed_out:
+        raise SystemExit("lease_pytest: %s" % git_bounded.stderr_text(done))
     return done.stdout.strip() if done.returncode == 0 else ""
 
 

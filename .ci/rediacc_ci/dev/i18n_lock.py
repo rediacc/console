@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from rediacc_ci import paths
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.dev import worktree_land_run as land_run
 
 NAME = "i18n_lock"
@@ -29,7 +30,14 @@ DEFAULT_TASK_KEY = "PR-TASK"
 
 
 def _git(cwd, *args):
-    return subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True, check=False)
+    """A git step; it commits too, so it takes the hooked bound."""
+    return git_bounded.run(
+        ["git", *args],
+        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        cwd=str(cwd),
+        capture_output=True,
+        text=True,
+    )
 
 
 def _generate(root, surface):

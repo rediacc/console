@@ -28,6 +28,8 @@ import tempfile
 import threading
 from typing import Any
 
+from rediacc_ci.dev import git_bounded
+
 __all__ = ["census", "main", "prefix_of", "probe", "roots", "snapshot"]
 
 IGNORED = "ignored TMPDIR"
@@ -290,17 +292,18 @@ def census(watched=None, today_only=True, now=None):
 
 
 def source_of(prefix, cwd=None):
-    """The first tracked files naming `prefix`, via `git grep`, or `-` when none does."""
+    """The first tracked files naming `prefix`, via `git grep`, or `-` when none does; `(git grep timed out ...)` when git is stopped at its bound."""
     try:
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "grep", "-l", "-F", "--", prefix],
             cwd=cwd,
             capture_output=True,
             text=True,
-            check=False,
         )
     except OSError:
         return "-"
+    if done.timed_out:
+        return "(%s)" % git_bounded.stderr_text(done)
     files = done.stdout.split() if done.returncode == 0 else []
     return ", ".join(files[:3]) if files else "-"
 

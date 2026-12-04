@@ -21,6 +21,8 @@ import sys
 import tempfile
 from typing import NamedTuple
 
+from rediacc_ci.dev import git_bounded
+
 
 class Step(NamedTuple):
     name: str
@@ -48,8 +50,13 @@ def _stop_module(root, name):
 
 
 def _git(root, *args):
-    return subprocess.run(
-        ["git", *args], cwd=str(root), capture_output=True, text=True, check=False
+    """A git step; it commits too, so it takes the hooked bound."""
+    return git_bounded.run(
+        ["git", *args],
+        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        cwd=str(root),
+        capture_output=True,
+        text=True,
     )
 
 

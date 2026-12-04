@@ -10,19 +10,19 @@ from __future__ import annotations
 import os
 import pathlib
 import stat
-import subprocess
+
+from rediacc_ci.dev import git_bounded
 
 ZERO = "0" * 40
 
 
 def _git(tree, *args, data=None):
-    """stdout with the trailing newline stripped, or None on any failure."""
+    """stdout with the trailing newline stripped, or None on any failure, a git stopped at its bound included."""
     try:
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "-C", str(tree), "-c", "core.quotePath=false", *args],
             input=data,
             capture_output=True,
-            check=False,
         )
     except OSError:
         return None

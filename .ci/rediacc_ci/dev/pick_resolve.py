@@ -18,8 +18,9 @@ from __future__ import annotations
 import argparse
 import json
 import pathlib
-import subprocess
 import sys
+
+from rediacc_ci.dev import git_bounded
 
 TABLE_SUFFIX = "pkg/i18n/locales/hashes.json"
 MISSING = object()
@@ -31,7 +32,12 @@ class StopError(Exception):
 
 
 def _git(*args, check=False):
-    done = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    """The git result; raises StopError when `check` is set and git fails, and always when git is stopped at its bound."""
+    done = git_bounded.run(
+        ["git", *args], timeout=git_bounded.GIT_HOOKED_TIMEOUT_S, capture_output=True, text=True
+    )
+    if done.timed_out:
+        raise StopError(git_bounded.stderr_text(done))
     if check and done.returncode != 0:
         message = "git %s exited %d: %s" % (" ".join(args), done.returncode, done.stderr.strip())
         raise StopError(message)
@@ -134,17 +140,21 @@ def step():
 
 
 def run(limit):
+    try:
+        return _run(limit)
+    except StopError as err:
+        sys.stderr.write("pick_resolve: STOP %s\n" % err)
+        return 1
+
+
+def _run(limit):
     if not pick_in_progress():
         sys.stderr.write(
             "pick_resolve: no cherry-pick in progress; start it with git cherry-pick first\n"
         )
         return 2
     for n in range(1, limit + 1):
-        try:
-            rc, first = step()
-        except StopError as err:
-            sys.stderr.write("pick_resolve: STOP %s\n" % err)
-            return 1
+        rc, first = step()
         sys.stdout.write("pick_resolve: step %d: continue rc=%d %s\n" % (n, rc, first))
         if not pick_in_progress():
             sys.stdout.write("pick_resolve: done\n")

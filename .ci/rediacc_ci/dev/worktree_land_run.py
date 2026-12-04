@@ -27,7 +27,7 @@ import time
 from typing import NamedTuple
 
 # land_resolvers imports this module back for the gen-docs predicates; both read each other only at call time.
-from rediacc_ci.dev import land_delta, land_followups, land_migrations, land_preflight
+from rediacc_ci.dev import git_bounded, land_delta, land_followups, land_migrations, land_preflight
 from rediacc_ci.dev import land_resolvers as lr
 
 GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
@@ -108,12 +108,13 @@ class LandPlan(NamedTuple):
 
 
 def git(cwd, *args, env=None):
-    return subprocess.run(
+    """A git step of the landing, bounded by `git_bounded.GIT_HOOKED_TIMEOUT_S` since a commit or a pick runs the repo's hooks; a git stopped there is rc 124 with stderr naming it."""
+    return git_bounded.run(
         ["git", *args],
+        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
         cwd=str(cwd),
         capture_output=True,
         text=True,
-        check=False,
         env=env,
     )
 
@@ -365,11 +366,10 @@ class StageReadError(RuntimeError):
 
 def _stages(cwd, path):
     """`(base, ours, theirs)` bytes of a conflicted path from the index stages 1, 2 and 3; None for an absent stage. Raises `StageReadError` when git cannot list the stages or read one of them (a failed read is never an absent stage)."""
-    done = subprocess.run(
+    done = git_bounded.run(
         ["git", "ls-files", "-u", "-z", "--", path],
         cwd=str(cwd),
         capture_output=True,
-        check=False,
     )
     if done.returncode:
         raise StageReadError(
@@ -383,11 +383,10 @@ def _stages(cwd, path):
         fields = meta.split()
         if len(fields) != 3:
             continue
-        blob = subprocess.run(
+        blob = git_bounded.run(
             ["git", "cat-file", "blob", fields[1].decode()],
             cwd=str(cwd),
             capture_output=True,
-            check=False,
         )
         if blob.returncode:
             raise StageReadError(
@@ -1389,14 +1388,19 @@ def _in_progress(dirs):
 
 
 def _status_paths(live):
-    """The paths `git status` lists in `live`, untracked ones included."""
-    out = subprocess.run(
+    """The paths `git status` lists in `live`, untracked ones included. Raises RuntimeError naming git's reason when the status cannot be read, since an empty list would read as a clean tree."""
+    done = git_bounded.run(
         ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
         cwd=str(live),
         capture_output=True,
         text=True,
-        check=False,
-    ).stdout
+    )
+    if done.returncode != 0:
+        raise RuntimeError(
+            "git status in %s failed: %s"
+            % (live, git_bounded.stderr_text(done)[-TAIL:] or "rc %d" % done.returncode)
+        )
+    out = done.stdout
     found, fields = [], out.split("\0")
     i = 0
     while i < len(fields):

@@ -38,7 +38,7 @@ import sys
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import log, paths
-from rediacc_ci.dev import land_phase, worktree_proof
+from rediacc_ci.dev import git_bounded, land_phase, worktree_proof
 from rediacc_ci.drills import vm_check
 from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
@@ -120,7 +120,10 @@ GREEN_WRITER = "./run.sh worktree land --batch-all --all --me <me>"
 
 def green_sha(main):
     """The sha of the last green landing, read from `<git-common-dir>/rediacc-land-green.json` (`sha` field), the marker the batch land writes. Refused, naming that land, when the marker is missing or carries no sha."""
-    marker = land_phase.common_dir(main) / GREEN_MARKER
+    try:
+        marker = land_phase.common_dir(main) / GREEN_MARKER
+    except OSError as exc:
+        raise CycleRefusedError("--at green: %s" % exc) from None
     why = "--at green: %s is missing; `%s` writes it once a batch lands green" % (
         marker,
         GREEN_WRITER,
@@ -318,14 +321,16 @@ def box_phases(tree, box):
 
 
 def head_tree_of(tree):
-    done = subprocess.run(
+    """The tree id of HEAD in `tree`, or "" when git cannot resolve it. Raises CycleRefusedError naming the command when git is stopped at its bound."""
+    done = git_bounded.run(
         ["git", "rev-parse", "HEAD^{tree}"],
         cwd=tree,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
         text=True,
-        check=False,
     )
+    if done.timed_out:
+        raise CycleRefusedError(git_bounded.stderr_text(done))
     return done.stdout.strip() if done.returncode == 0 else ""
 
 

@@ -16,7 +16,7 @@ import sys
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import gh_retry
-from rediacc_ci.dev import landing_promote
+from rediacc_ci.dev import git_bounded, landing_promote
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
@@ -430,7 +430,7 @@ def make_landing(root, *, gh=run_gh, seed=None, next_name=None, today=None):
 
 
 def cmd_status(root):
-    """Print the landing tree in one line, `<path> on <branch>`, `(no landing record)`, or `(landing record unreadable: <defect>)`; always rc 0. The commands' Branch lines call this instead of reading the record with grep, so their allowed-tools name one exact command."""
+    """Print the landing tree in one line, `<path> on <branch>` (`<branch>` reads `(branch unreadable: <why>)` when git cannot say), `(no landing record)`, or `(landing record unreadable: <defect>)`; always rc 0. The commands' Branch lines call this instead of reading the record with grep, so their allowed-tools name one exact command."""
     policy = _policy()
     record, defect = policy.read_landing_record(str(root))
     if record is None:
@@ -438,15 +438,17 @@ def cmd_status(root):
             "(landing record unreadable: %s)\n" % defect if defect else "(no landing record)\n"
         )
         return 0
-    branch = (
-        subprocess.run(
-            ["git", "-C", record["path"], "branch", "--show-current"],
-            capture_output=True,
-            text=True,
-            check=False,
-        ).stdout.strip()
-        or "(detached)"
+    done = git_bounded.run(
+        ["git", "-C", record["path"], "branch", "--show-current"],
+        capture_output=True,
+        text=True,
     )
+    if done.returncode != 0:
+        branch = "(branch unreadable: %s)" % (
+            git_bounded.stderr_text(done) or "rc %d" % done.returncode
+        )
+    else:
+        branch = done.stdout.strip() or "(detached)"
     sys.stdout.write("%s on %s\n" % (record["path"], branch))
     return 0
 

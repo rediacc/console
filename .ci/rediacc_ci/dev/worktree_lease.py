@@ -30,7 +30,7 @@ from typing import NamedTuple
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import host_slots
-from rediacc_ci.dev import lease_dirty, lease_gitlinks, worktree_land_run
+from rediacc_ci.dev import git_bounded, lease_dirty, lease_gitlinks, worktree_land_run
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.release import release_notes
 
@@ -1158,14 +1158,21 @@ def _problems(tree, sha, root, key="."):
     """What makes `sha` refused for landing, one phrase each. `root` is the main checkout whose plans the Plan-Box trailer is judged against; `key` is the repo of the lease the commit sits in (`.` for the console, else the submodule path), which the Release-Note trailer is judged against (PLAN-release-notes RN3)."""
     found = []
     trailers = spike.must(tree, "show", "-s", "--format=%B", sha)
-    parsed = subprocess.run(
+    done = git_bounded.run(
         ["git", "-C", str(tree), "interpret-trailers", "--parse"],
         input=trailers,
         capture_output=True,
         text=True,
-        check=False,
-    ).stdout
-    if not any(line.startswith(TRAILER_KEY + ":") for line in parsed.splitlines()):
+    )
+    if done.returncode != 0:
+        found.append(
+            "its trailers cannot be read: %s"
+            % (git_bounded.stderr_text(done) or "git interpret-trailers rc %d" % done.returncode)
+        )
+    parsed = done.stdout
+    if done.returncode == 0 and not any(
+        line.startswith(TRAILER_KEY + ":") for line in parsed.splitlines()
+    ):
         found.append("no %s trailer" % TRAILER_KEY)
     found += _plan_box_problems(root, trailers)
     raw = spike.must(tree, "diff-tree", "-r", "--root", "-m", "--no-commit-id", "--raw", "-z", sha)

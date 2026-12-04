@@ -29,7 +29,7 @@ from collections.abc import Callable
 from typing import Any, NamedTuple
 
 from rediacc_ci import runtmp
-from rediacc_ci.dev import worktree_lease
+from rediacc_ci.dev import git_bounded, worktree_lease
 
 GRACE_S = 1800
 TERM_WAIT_S = 5.0
@@ -127,13 +127,14 @@ def default_bases() -> list[str]:
 
 def main_checkout(start: str | os.PathLike[str]) -> pathlib.Path:
     """The main checkout of the repository `start` sits in, found through the common git dir."""
-    done = subprocess.run(
+    done = git_bounded.run(
         ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
         cwd=str(start),
         capture_output=True,
         text=True,
-        check=False,
     )
+    if done.timed_out:
+        raise SystemExit("host_temp: %s" % git_bounded.stderr_text(done))
     if done.returncode != 0 or not done.stdout.strip():
         raise SystemExit("host_temp: %s is no git checkout" % start)
     return pathlib.Path(done.stdout.strip()).parent

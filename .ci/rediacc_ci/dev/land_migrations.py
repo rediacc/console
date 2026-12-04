@@ -23,12 +23,12 @@ import os
 import pathlib
 import re
 import shlex
-import subprocess
 import sys
 import tempfile
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
+from rediacc_ci.dev import git_bounded
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -55,9 +55,16 @@ class Landed:
 
 
 def _git(repo, *args, check=True, env=None):
-    done = subprocess.run(
-        ["git", *args], cwd=str(repo), capture_output=True, text=True, check=False, env=env
+    done = git_bounded.run(
+        ["git", *args],
+        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        cwd=str(repo),
+        capture_output=True,
+        text=True,
+        env=env,
     )
+    if done.timed_out:
+        raise MigrationStopError(git_bounded.stderr_text(done))
     if check and done.returncode != 0:
         raise MigrationStopError(
             "git %s exited %d: %s" % (" ".join(args), done.returncode, done.stderr.strip())
