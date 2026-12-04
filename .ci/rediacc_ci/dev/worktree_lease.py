@@ -36,8 +36,8 @@ from rediacc_ci.release import release_notes
 
 BASE_BRANCH = "main"
 RECORD_DIR = "rediacc-worktrees"
-# The record key listing, per repo, each base an earlier `worktree refresh` rebased onto; the current base is in `base`.
-REFRESH_BASES = "refresh_bases"
+# The record key listing, per repo, the heads `worktree refresh` replaced by rebasing the tree.
+REFRESH_REPLACED = "refresh_replaced"
 SEED_ENTRY = pathlib.PurePath("scripts", "ci-runner", "lease-seed.ts")
 TSX = pathlib.PurePath("node_modules", ".bin", "tsx")
 # The seed's hold on the machine-wide core pool (host_slots, PR-TASK 79b7e92e). A writer wave spawns up to ten leases in one message, and ten seeds syncing dependencies and building packages at once were part of the load 134 on 24 cores of 2026-11-24. Two cores per seed lets a wave seed in parallel without taking the machine. The wait is bounded: past it the seed runs anyway and says so, because a long ci:quick holding the pool must not stall a lease for its whole run.
@@ -2109,42 +2109,22 @@ def _dirty_rows(tree):
     return rows
 
 
-# The reflog subject `git rebase --onto <new> <old>` writes as it checks out `<new>`.
-REBASE_START = "rebase (start): checkout "
+def refresh_replaced(record, key):
+    """The heads `./run.sh worktree refresh` replaced in repo `key` of this lease: each refresh that rebased the tree writes the head it had before under `REFRESH_REPLACED`."""
+    listed = ((record or {}).get(REFRESH_REPLACED) or {}).get(key) or []
+    return {sha for sha in listed if isinstance(sha, str) and sha}
 
 
-def refresh_bases(record, key):
-    """Every base `./run.sh worktree refresh` rebased repo `key` of this lease onto: the earlier ones it listed under `REFRESH_BASES`, and the current base once a refresh finished (`refreshed_from` names the key)."""
-    record = record or {}
-    listed = (record.get(REFRESH_BASES) or {}).get(key) or []
-    done = key in (record.get("refreshed_from") or {})
-    current = [_base_of(record).get(key, "")] if done else []
-    return {sha for sha in [*listed, *current] if isinstance(sha, str) and sha}
-
-
-def _replaced_by_refresh(entries, bases):
-    """The heads a refresh's rebase replaced, read from `(sha, subject)` reflog entries, newest first: the entry just older than each `rebase (start): checkout <base>` whose base is one in `bases`."""
-    return {
-        entries[i + 1][0]
-        for i, (_sha, subject) in enumerate(entries[:-1])
-        if subject.startswith(REBASE_START) and subject[len(REBASE_START) :].strip() in bases
-    }
-
-
-def _hidden_tips(tree, known, bases=()):
+def _hidden_tips(tree, known, replaced=()):
     """Commits only this tree's reflog or per-worktree refs hold, which die with its admin directory: a second rewrite leaves its first attempt in neither HEAD nor the pin. None when git could not say.
 
-    A head a refresh's rebase replaced is no hidden tip: the rebase carried its commits into HEAD, where they are judged, or dropped the ones its base already held, and an old patch whose conflict the refresh settled can never land as it was. `bases` names the bases the refresh rebased onto (`refresh_bases`); a rebase onto any other commit leaves its replaced head judged."""
-    logged = _quiet(tree, "log", "-g", "--format=%H %gs", "HEAD")
+    A head a refresh's rebase replaced is no hidden tip: the rebase carried its commits into HEAD, where they are judged, or dropped the ones its base already held, and an old patch whose conflict the refresh settled can never land as it was. `replaced` names those heads as the refresh recorded them (`refresh_replaced`), so a rebase by hand, onto any commit, leaves its replaced head judged."""
+    logged = _quiet(tree, "log", "-g", "--format=%H", "HEAD")
     refs = _quiet(tree, "for-each-ref", "--format=%(objectname)", *PER_TREE_REFS)
     if logged is None or refs is None:
         return None
-    entries = [tuple(line.partition(" ")[::2]) for line in logged.splitlines() if line]
-    replaced = _replaced_by_refresh(entries, set(bases))
-    known = [*known, *sorted(replaced)]
-    tips = list(
-        dict.fromkeys([sha for sha, _subject in entries if sha not in replaced] + refs.split())
-    )
+    gone = set(replaced)
+    tips = [sha for sha in dict.fromkeys((logged + refs).split()) if sha not in gone]
     if not tips:
         return []
     alone = _quiet(tree, "rev-list", *tips, "--not", *known)
@@ -2179,8 +2159,8 @@ def _commit_problems(tree, key, tips, tip, base):
     return found, problems
 
 
-def _repo_facts(tree, key, tip, pin, base, bases=()):
-    """(entry, problems) for one repo with a tree on disk. HEAD and the pin are both judged: after a rewrite HEAD no longer descends from the pin, and either can hold the only copy. `bases` are the bases a refresh rebased this repo onto (`refresh_bases`)."""
+def _repo_facts(tree, key, tip, pin, base, replaced=()):
+    """(entry, problems) for one repo with a tree on disk. HEAD and the pin are both judged: after a rewrite HEAD no longer descends from the pin, and either can hold the only copy. `replaced` are the heads a refresh replaced in this repo (`refresh_replaced`)."""
     if not tip:
         return {"dirty": 0, "commits": []}, ["%s: %s has no live tip" % (RULE_LANDED, key)]
     problems = []
@@ -2200,7 +2180,7 @@ def _repo_facts(tree, key, tip, pin, base, bases=()):
     if not head:
         problems.append("%s: %s has no readable HEAD" % (RULE_LANDED, key))
         return {"dirty": dirty, "commits": []}, problems
-    hidden = _hidden_tips(tree, [head, *([pin] if pin else []), tip], bases)
+    hidden = _hidden_tips(tree, [head, *([pin] if pin else []), tip], replaced)
     if hidden is None:
         problems.append("%s: git could not read the reflog of %s" % (RULE_LANDED, key))
         hidden = []
@@ -2308,7 +2288,7 @@ def _lease_facts(world, lease_id, path, record):
             console_tip,
             pins.get(CONSOLE, ""),
             base.get(CONSOLE, ""),
-            refresh_bases(record, CONSOLE),
+            refresh_replaced(record, CONSOLE),
         )
         problems += more
         for key in keys:
@@ -2328,7 +2308,7 @@ def _lease_facts(world, lease_id, path, record):
                     tip,
                     pins.get(key, ""),
                     base.get(key, ""),
-                    refresh_bases(record, key),
+                    refresh_replaced(record, key),
                 )
                 problems += more
     heads = {

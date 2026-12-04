@@ -592,7 +592,7 @@ def test_gc_keeps_a_refreshed_lease_while_its_rebased_commit_is_unlanded(tmp_pat
 
 
 def test_gc_collects_a_lease_refreshed_twice_over_conflicts(tmp_path):
-    """The first refresh's rebased commit is itself replaced by the second refresh, whose base the record names last; the record keeps every base a refresh rebased onto."""
+    """The first refresh's rebased commit is itself replaced by the second refresh, whose base the record names last; the record keeps every head a refresh replaced."""
     repo, tree, first = refreshed_over_a_conflict(tmp_path)
     between = spike.must(tree, "rev-parse", "HEAD")
     spike.write(repo.root / "code.txt", "live again\n")
@@ -606,11 +606,13 @@ def test_gc_collects_a_lease_refreshed_twice_over_conflicts(tmp_path):
     assert row_of(listing.stdout, "r").split()[:1] == ["DELETE"], listing.stdout
     assert first[:12] not in listing.stdout
     assert between[:12] not in listing.stdout
-    assert record_of(repo, "r")[lease.REFRESH_BASES]["."], "the first refresh's base is listed"
+    listed = record_of(repo, "r")[lease.REFRESH_REPLACED]["."]
+    assert first in listed
+    assert between in listed
 
 
 def test_gc_keeps_the_head_a_rebase_by_hand_replaced(tmp_path):
-    """Control: only a rebase onto a base the refresh recorded is the refresh's own rewrite. A rebase by hand leaves its replaced head judged, so the tree stays."""
+    """Control: only a head the refresh recorded is the refresh's own rewrite. A rebase by hand leaves its replaced head judged, so the tree stays."""
     repo, tree, before, tip, _sub_tip = stopped_lease(tmp_path)
     plant_session(repo.root)
     age_record(repo.root, "r")
@@ -626,7 +628,7 @@ def test_gc_keeps_the_head_a_rebase_by_hand_replaced(tmp_path):
 
 
 def test_gc_keeps_what_a_rebase_by_hand_onto_the_cut_base_dropped(tmp_path):
-    """Control: the cut base counts as a refresh's base only once a refresh finished. A rebase by hand onto it that drops a commit leaves that commit judged, so the tree stays."""
+    """Control: no refresh ran, so nothing is recorded as replaced. A rebase by hand onto the cut base that drops a commit leaves that commit judged, so the tree stays."""
     repo = make_repo(tmp_path.resolve())
     plant_session(repo.root)
     tree = cut(repo)
@@ -698,3 +700,22 @@ def test_control_refresh_still_refuses_a_dirty_path_whose_content_differs(tmp_pa
     assert spike.must(tree, "rev-parse", "HEAD") == before
     assert (tree / "landed.txt").read_text(encoding="utf-8") == "landed\n"
     assert (tree / "scratch.txt").exists()
+
+
+def test_gc_keeps_what_a_rebase_by_hand_onto_the_refreshed_base_dropped(tmp_path):
+    """Review 199852a3.1/.2: a refresh finished, so the current base is one it rebased onto, but a later rebase by hand onto it that drops a commit is no refresh's rewrite. The dropped commit stays judged and keeps the tree."""
+    repo, tree, replaced = refreshed_over_a_conflict(tmp_path)
+    base = record_of(repo, "r")["base"]["."]
+    commit_in(tree, "a.txt", "1\n")
+    dropped = spike.must(tree, "rev-parse", "HEAD")
+    commit_in(tree, "a.txt", "2\n")
+    assert spike.git(tree, "rebase", "--onto", base, dropped).returncode != 0
+    spike.write(tree / "a.txt", "2\n")
+    spike.must(tree, "add", "--", "a.txt")
+    assert spike.git(tree, "rebase", "--continue", env={"GIT_EDITOR": "true"}).returncode == 0
+    land(repo, spike.must(tree, "rev-parse", "HEAD"))
+    row = row_of(run_gc(repo.root, "--write").stdout, "r")
+    assert row.split()[0] == "KEEP", row
+    assert dropped[:12] in row
+    assert replaced[:12] not in row
+    assert tree.is_dir()
