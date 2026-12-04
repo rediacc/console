@@ -24,9 +24,14 @@ import { createHash } from 'node:crypto';
  *                                [--changed] [--json] [--list]
  *                                [--merge-output] [--verbose] [--selftest]
  *                                [--lane <lane> --shard i/N]
- *                                [--narrow [--print] [--paths <p...> | --whole-tree]]
+ *                                [--narrow [--touched] [--print] [--paths <p...> | --whole-tree]]
+ *                                [--report-file <abs>]
  *
  * `--narrow` selects from the last receipt's non-carried fails, their learned clusters, and the gates the CHANGE SET touches. The change set is the staged paths plus the commits since the receipt's head; other dirty or untracked files in a shared tree are ignored (in a lease they count, being the writer's own). `--paths <p...>` names the set instead, and `--whole-tree` judges every path that differs from the receipt's head in the working tree.
+ *
+ * `--narrow --touched` keeps only what the change set selects (T, the touched gates, and A, the gates associated with the changed classes) and leaves out the receipt's fails and their clusters, which belong to other work; with `--paths` it needs no receipt. `--narrow --print --json` prints the set as one JSON document on stdout (`ids`, `F`, `C`, `T`, `A`, `why`, `changed`, `command`), and with `--touched` an empty set is exit 0 with `ids: []`.
+ *
+ * `--report-file <abs>` writes the run as JSON lines while it happens (report.ts `openReportFile`): a `run` row naming every planned id, a `gate` row as each one settles, an `end` row with the exit code. A runner killed mid-run leaves the finished gates in the file and no `end` row, so a reader can tell a gate that was never judged from a red one (report.ts `readReport`).
  *
  * `--lane <lane> --shard i/N` (PLAN-ci-time-budget T2.10) replays one committed CI leg of
  * a sharded lane locally, from `.ci/config/shards/<lane>.json`. Today this only resolves
@@ -177,6 +182,7 @@ import {
   type GateTiming,
   idleCoreMsBetween,
   openEventSink,
+  openReportFile,
   parseCarried,
   type StageStop,
   streamSelftest,
@@ -271,6 +277,10 @@ interface Options {
   narrow: boolean;
   /** `--narrow --print`: print the narrow set and its command, run nothing. */
   narrowPrint: boolean;
+  /** `--narrow --touched`: only T and A, the gates the change set selects; the receipt's fails and their clusters stay out. */
+  narrowTouched: boolean;
+  /** `--report-file <abs>`: the run as JSON lines, appended as each gate settles (report.ts openReportFile). */
+  reportFile?: string;
   /** `--narrow --paths <p...>`: the paths the commit in hand will take; the touched-gate rules judge these and no other path. */
   narrowPaths?: string[];
   /** `--narrow --whole-tree`: judge every path that differs from the receipt's head in the working tree, other sessions' dirty files included (the behaviour before `--paths` and the staged default). */
@@ -293,6 +303,7 @@ const EMPTY_OPTS: Options = {
   verbose: false,
   narrow: false,
   narrowPrint: false,
+  narrowTouched: false,
 };
 
 /** A scheduler name, refused loudly when misspelt: a typo that silently fell back to the default would make an A/B compare slots with slots. */
@@ -313,6 +324,7 @@ function parseArgs(argv: readonly string[]): Options {
     verbose: false,
     narrow: false,
     narrowPrint: false,
+    narrowTouched: false,
     manifest: process.env.CI_RUNNER_MANIFEST,
   };
   const value = (i: number, flag: string): string => {
@@ -431,6 +443,18 @@ function parseArgs(argv: readonly string[]): Options {
       case '--print':
         opts.narrowPrint = true;
         break;
+      case '--touched':
+        opts.narrowTouched = true;
+        break;
+      case '--report-file': {
+        // ABSOLUTE ONLY, as --receipt-out: npm runs scripts from whichever directory it chose.
+        const out = value(i, arg);
+        if (!path.isAbsolute(out))
+          throw new Error(`ci-runner: ${arg} needs an absolute path, got '${out}'`);
+        opts.reportFile = out;
+        i += 1;
+        break;
+      }
       case '--whole-tree':
         opts.narrowWholeTree = true;
         break;
@@ -508,6 +532,12 @@ function parseArgs(argv: readonly string[]): Options {
   }
   if (opts.narrowPrint && !opts.narrow)
     throw new Error('ci-runner: --print goes with --narrow, which it prints instead of running.');
+  if (opts.narrowTouched && !opts.narrow)
+    throw new Error('ci-runner: --touched goes with --narrow, whose set it cuts to T and A.');
+  if (opts.reportFile !== undefined && (opts.narrowPrint || opts.list || opts.selftest))
+    throw new Error(
+      'ci-runner: --report-file records a run; --print, --list and --selftest run no gate, so it would never be written.'
+    );
   if ((opts.narrowPaths !== undefined || opts.narrowWholeTree === true) && !opts.narrow)
     throw new Error(
       'ci-runner: --paths and --whole-tree go with --narrow, whose change set they pick.'
@@ -3034,6 +3064,18 @@ async function selftest(): Promise<number> {
     require_(
       touchedSlow(pathless, { ...base, failOpen: NARROW_FAIL_OPEN }).length === 0,
       '--narrow must not select a path-less gate just because something changed (rule 4 off)'
+    );
+  }
+  {
+    // `--touched` IS T u A: a planted fail and its cluster stay out, and without the flag the same parts give all four.
+    const parts = { F: ['g:f'], C: ['g:f', 'g:c'], T: ['g:t'], A: ['g:a', 'g:t'] };
+    require_(
+      [...narrowSetOf(parts, true)].join() === 'g:t,g:a',
+      '--narrow --touched must hold T and A only: no F id, no C id'
+    );
+    require_(
+      [...narrowSetOf(parts, false)].join() === 'g:f,g:c,g:t,g:a',
+      'CONTROL: a plain --narrow still holds F, C, T and A, so the case above is the flag at work'
     );
   }
   // THE NARROW CHANGE SET IS THE COMMIT'S, NOT THE TREE'S (hostinger bug report 2026-11-20, defect 7).
@@ -6488,6 +6530,12 @@ async function runGraph(
     out: humanOut,
     jsonOut: opts.json ? (text: string) => process.stdout.write(text) : undefined,
   });
+  // THE INCREMENTAL REPORT (--report-file): the run row before the first launch, so a runner killed at once still leaves the planned ids. A file that cannot be opened throws here, before any gate runs: the caller asked for a record and a run without one could not be read back.
+  const reportSink = openReportFile(opts.reportFile, humanOut);
+  reportSink.open(
+    graph.map((spec) => spec.id),
+    description
+  );
   const started = Date.now();
   const meta = {
     jobs,
@@ -6683,6 +6731,7 @@ async function runGraph(
         }
         const stop = stream?.finish(result, atMs);
         reporter.finish(result);
+        reportSink.gate(result);
         if (ctx !== undefined) {
           const findings =
             result.status === 'fail'
@@ -6722,6 +6771,7 @@ async function runGraph(
   saveDurations(cachePath, durations, results);
   saveFailCosts(cachePath, results);
   const exitCode = reporter.footer(results, { ...meta, util, startedAt: started });
+  reportSink.end(exitCode, meta.wallMs);
   // A grant above the tokens held is the bounded lease hold expiring, never routine; each one is named so a run that oversubscribed the machine says so.
   for (const r of results)
     if (r.overLease !== undefined)
@@ -7341,6 +7391,38 @@ function narrowScript(main: string | undefined): string {
 /** Rule 4 (a gate with no `paths` is touched by any change) is off for `--narrow`: with it on, check:ci-account-server and every other path-less gate joined the set for any edit (hostinger bug report 2026-11-20, defect 7). */
 const NARROW_FAIL_OPEN = false;
 
+/** The four parts of a narrow set, each a list of gate ids. */
+interface NarrowParts {
+  F: readonly string[];
+  C: readonly string[];
+  T: readonly string[];
+  A: readonly string[];
+}
+
+/**
+ * The ids a narrow run takes from its parts: all four, or under `--touched` only T and A. A landing judges what its own paths select; F and C are another change's reds and their clusters, and they made a one-file check a 311-gate run (big-batch landing, 2026-12-04). Pure, so the selftest plants an F and a C and reads that neither comes back.
+ */
+export function narrowSetOf(parts: NarrowParts, touched: boolean): Set<string> {
+  return new Set(
+    touched ? [...parts.T, ...parts.A] : [...parts.F, ...parts.C, ...parts.T, ...parts.A]
+  );
+}
+
+/** What `--narrow --print --json` writes to stdout: the set, its parts, the reason each touched gate is in it, the change set judged and the command that runs the same ids (null for an empty set). */
+export interface NarrowDoc {
+  mode: 'narrow' | 'touched';
+  ids: string[];
+  F: string[];
+  C: string[];
+  T: string[];
+  A: string[];
+  why: Record<string, string>;
+  changed: string[] | null;
+  changeSource: string | null;
+  head: string | null;
+  command: string | null;
+}
+
 /**
  * THE CHANGE SET `--narrow` judges, from what the commit in hand takes and not from the working tree (hostinger bug report 2026-11-20, defect 7: a 3-file commit selected gates for every dirty path in a shared tree and reported other sessions' uncommitted files).
  * `--paths` names the set outright; `--whole-tree` keeps the old reading (`git diff <head>` plus untracked files); the default is the staged set plus the commits since the receipt's head, so a commit already made is still judged, except in a lease (`inLease`), where the default is the working-tree reading, because a lease's uncommitted edits are the change in hand. `git` is a parameter so the selftest can plant a dirty tree. Undefined when git cannot answer.
@@ -7544,18 +7626,24 @@ function narrowPlan(
   model: { model: ModelV1 } | { error: string },
   anchors: readonly Anchor[],
   carried: readonly CarriedEntry[]
-): { ids?: Set<string>; lines: string[]; error?: string } {
+): { ids?: Set<string>; lines: string[]; error?: string; doc?: NarrowDoc } {
+  const touchedOnly = opts.narrowTouched;
   const leaseMain = leaseMainOf(REPO_ROOT);
   const leaseBase =
     leaseMain === undefined
       ? undefined
       : leaseAnchor(leaseMain, gitTry, () => leaseRecordBase(leaseMain, REPO_ROOT));
   const dest = receiptPathFor(opts);
-  const receipt = narrowReceipt(leaseBase, () => fs.readFileSync(dest, 'utf8'));
+  const held = narrowReceipt(leaseBase, () => fs.readFileSync(dest, 'utf8'));
+  // `--touched --paths` reads nothing a receipt holds: the paths are the change set, and F and C stay out. With no receipt it runs on an empty one, and the script rule (below) fails open for want of a base.
+  const receipt: Partial<Receipt> | undefined =
+    held ?? (touchedOnly && opts.narrowPaths !== undefined ? {} : undefined);
   if (receipt === undefined)
     return {
       lines: [],
-      error: `ci-runner: --narrow needs the last receipt at ${dest}; run ${wholeLane(leaseMainOf(REPO_ROOT))} first`,
+      error: touchedOnly
+        ? `ci-runner: --narrow --touched needs --paths <p...>, or the last receipt at ${dest} to diff against; run ${wholeLane(leaseMainOf(REPO_ROOT))} first or name the paths`
+        : `ci-runner: --narrow needs the last receipt at ${dest}; run ${wholeLane(leaseMainOf(REPO_ROOT))} first`,
     };
   const gates = specs.filter((s) => s.gate);
   const known = new Set(gates.map((s) => s.id));
@@ -7576,8 +7664,10 @@ function narrowPlan(
   const head = typeof receipt.head === 'string' ? receipt.head : '';
   let changed: string[] | undefined;
   let T: string[] = [];
+  const why: Record<string, string> = {};
   let changeSource = '';
-  if (head !== '') {
+  // `--paths` is a change set with or without a head; the other readings diff against it.
+  if (head !== '' || opts.narrowPaths !== undefined) {
     const picked = narrowChangeSet(opts, head, gitTry, leaseMain !== undefined);
     if (picked !== undefined) {
       changeSource = picked.source;
@@ -7587,7 +7677,8 @@ function narrowPlan(
   if (changed !== undefined) {
     let scriptsBase: Record<string, string> | undefined;
     try {
-      const raw = gitTry(['show', `${head}:package.json`]);
+      // An empty head would read `:package.json`, the index's copy, as if it were the base.
+      const raw = head === '' ? undefined : gitTry(['show', `${head}:package.json`]);
       scriptsBase =
         raw === undefined
           ? undefined
@@ -7595,7 +7686,7 @@ function narrowPlan(
     } catch {
       scriptsBase = undefined;
     }
-    T = touchedSlow(
+    const touches = touchedSlow(
       // Rules 1-3 only: an absent `paths` becomes an empty one, which rule 1 never matches and rule 4 never sees.
       gates.map((s) => ({
         id: s.id,
@@ -7612,36 +7703,61 @@ function narrowPlan(
         scriptsBase,
         failOpen: NARROW_FAIL_OPEN,
       }
-    ).map((t) => t.id);
+    );
+    T = touches.map((t) => t.id);
+    for (const t of touches) why[t.id] = t.why;
     if ('model' in model)
       for (const c of classesOf(changed, anchors))
         for (const [id, p] of Object.entries(model.model.associations[c] ?? {}))
           if (p >= ASSOC_MIN_P && known.has(id)) A.add(id);
   }
-  const ids = new Set([...F, ...C, ...T, ...A]);
+  const ids = narrowSetOf({ F, C: [...C], T, A: [...A] }, touchedOnly);
+  const out = touchedOnly ? ' (NOT in the set: --touched)' : '';
   const list = (xs: Iterable<string>): string => {
     const a = [...xs];
     return a.length === 0 ? '0' : `${a.length}: ${a.join(', ')}`;
   };
   const lines = [
-    `ci-runner: --narrow from ${leaseBase === undefined ? dest : `the lease base ${leaseBase.slice(0, 9)} (main receipt not read)`} (tree ${(receipt.headTree ?? '').slice(0, 9) || '(none)'}, head ${head.slice(0, 9) || '(none)'}, ${failed.length} failed, ${carriedF.length} of them carried):\n`,
-    `  F  non-carried fails ${list(F)}\n`,
-    `  C  their learned clusters ${list(C)}${modelNote}\n`,
+    `ci-runner: --narrow${touchedOnly ? ' --touched' : ''} from ${leaseBase !== undefined ? `the lease base ${leaseBase.slice(0, 9)} (main receipt not read)` : held === undefined ? '--paths alone (no receipt read)' : dest} (tree ${(receipt.headTree ?? '').slice(0, 9) || '(none)'}, head ${head.slice(0, 9) || '(none)'}, ${failed.length} failed, ${carriedF.length} of them carried):\n`,
+    `  F  non-carried fails ${list(F)}${out}\n`,
+    `  C  their learned clusters ${list(C)}${modelNote}${out}\n`,
     changed === undefined
       ? `  T  UNKNOWN: git could not list what changed since the receipt's head '${head === '' ? '(none)' : head}', so no touched gate is in the set\n`
       : `  T  inputs the fix touched (quick-select rules 1-3, ${changed.length} changed file(s): ${changeSource}) ${list(T)}\n`,
     `  A  associated with the changed classes ${list(A)}${modelNote}\n`,
     `  narrow set: ${ids.size} gate(s)\n`,
   ];
-  if (ids.size === 0)
+  const command =
+    ids.size === 0 ? null : `npx tsx scripts/ci-runner/run.ts --only ${[...ids].join(',')}`;
+  const doc: NarrowDoc = {
+    mode: touchedOnly ? 'touched' : 'narrow',
+    ids: [...ids],
+    F,
+    C: [...C],
+    T,
+    A: [...A],
+    why,
+    changed: changed ?? null,
+    changeSource: changed === undefined ? null : changeSource,
+    head: head === '' ? null : head,
+    command,
+  };
+  if (ids.size === 0) {
+    // A touched set that is empty is an answer, not a failure, when it is only printed: the landing reads `ids: []` and runs nothing. Asked to RUN, an empty set stays an error, since a run of zero gates is a green nothing judged.
+    if (touchedOnly && opts.narrowPrint && changed !== undefined) return { ids, lines, doc };
     return {
       lines,
-      error: `ci-runner: --narrow found nothing to run: no non-carried fail, no touched gate, no cluster or association. Run the whole lane: ${wholeLane(leaseMainOf(REPO_ROOT))}`,
+      error: touchedOnly
+        ? `ci-runner: --narrow --touched found nothing to run: ${changed === undefined ? 'git could not list the change set' : 'the change set selects no gate and no association'}.`
+        : `ci-runner: --narrow found nothing to run: no non-carried fail, no touched gate, no cluster or association. Run the whole lane: ${wholeLane(leaseMainOf(REPO_ROOT))}`,
     };
+  }
   lines.push(
-    `  run it: npm run ${narrowScript(leaseMainOf(REPO_ROOT))} -- --narrow  (the same set: npx tsx scripts/ci-runner/run.ts --only ${[...ids].join(',')})\n`
+    touchedOnly
+      ? `  run it: ${command}\n`
+      : `  run it: npm run ${narrowScript(leaseMainOf(REPO_ROOT))} -- --narrow  (the same set: ${command})\n`
   );
-  return { ids, lines };
+  return { ids, lines, doc };
 }
 
 /** Whether this run writes the push receipt: a --quick run on the real manifest that is not a dropped-gate merge and not --narrow. A stage stop never reaches the question: it exits 3 from inside the run. */
@@ -7794,7 +7910,11 @@ async function main(): Promise<number> {
       process.stderr.write(`${n.error ?? 'ci-runner: --narrow produced no set'}\n`);
       return 1;
     }
-    if (opts.narrowPrint) return 0;
+    if (opts.narrowPrint) {
+      // One document, on stdout alone: the lines above went to stderr under --json.
+      if (opts.json && n.doc !== undefined) process.stdout.write(`${JSON.stringify(n.doc)}\n`);
+      return 0;
+    }
     narrowed = n.ids;
   }
 
@@ -7802,7 +7922,10 @@ async function main(): Promise<number> {
   try {
     selection =
       narrowed !== undefined
-        ? { ids: narrowed, description: `--narrow (${narrowed.size} gate(s))` }
+        ? {
+            ids: narrowed,
+            description: `--narrow${opts.narrowTouched ? ' --touched' : ''} (${narrowed.size} gate(s))`,
+          }
         : select(specs, opts, humanOut);
   } catch (err) {
     // A REFUSAL IS NOT A CRASH, and it must not read as one. `--changed` with a change set it cannot trust exits 1 with the reason and the fix on stderr, rather than selecting the 418 gates that happen to declare no `paths` and reporting a green over the 46 it dropped.
