@@ -472,6 +472,19 @@ function defaultDepsCache(): string {
   return path.join(process.env['HOME'] ?? os.homedir(), '.cache', 'rediacc', 'deps');
 }
 
+/** The shared install for one lockfile directory. The key holds the directory's package.json beside its lockfile, since `realInstall` runs the `install:natives` script read from it. */
+export function depsCacheEntry(
+  cacheRoot: string,
+  dir: string,
+  lockText: string,
+  pkgText: string
+): string {
+  return path.join(
+    cacheRoot,
+    createHash('sha256').update(`${dir}\n${lockText}\n${pkgText}`).digest('hex')
+  );
+}
+
 function realInstall(dir: string): void {
   sh('npm', ['ci', '--no-audit', '--no-fund'], dir);
   const scripts = (
@@ -562,9 +575,11 @@ export function syncDependencies(
         });
       notes.push(`${dir}: hard-linked ${members.length} node_modules from the live install`);
     } else {
-      const entry = path.join(
+      const entry = depsCacheEntry(
         seams.cacheRoot ?? defaultDepsCache(),
-        createHash('sha256').update(`${dir}\n${lockText}`).digest('hex')
+        dir,
+        lockText,
+        fs.readFileSync(path.join(clone, dir, 'package.json'), 'utf8')
       );
       const marker = path.join(entry, '.complete');
       let how: string;
@@ -592,14 +607,26 @@ export function syncDependencies(
             ['-a', path.join(clone, m, 'node_modules'), path.join(tmp, m, 'node_modules')],
             clone
           );
-        cloneFs.putState(path.join(tmp, '.complete'), `${dir}\n`);
-        try {
-          if (!installed) throw new Error('the install left no node_modules, nothing to share');
-          fs.renameSync(tmp, entry);
-        } catch {
-          cloneFs.remove(tmp); // another seed filled the entry first, or the install produced nothing
+        // Every later lease hard-links these inodes, so an in-place write in one lease would change the cache and every other lease. Read-only files turn that write into an EACCES, while a tool that replaces a file (unlink, then create) still works.
+        if (installed) {
+          sh('chmod', ['-R', 'a-w', tmp], clone);
+          sh('find', [tmp, '-type', 'd', '-exec', 'chmod', 'u+w', '{}', '+'], clone);
         }
-        how = 'real install, now shared';
+        cloneFs.putState(path.join(tmp, '.complete'), `${dir}\n`);
+        if (!installed) {
+          cloneFs.remove(tmp);
+          how = 'real install, not shared (the install left no node_modules)';
+        } else {
+          try {
+            fs.renameSync(tmp, entry);
+            how = 'real install, now shared';
+          } catch (err) {
+            cloneFs.remove(tmp);
+            how = fs.existsSync(marker)
+              ? 'real install; another seed shared the same install first'
+              : `real install, not shared (${(err as Error).message})`;
+          }
+        }
       }
       notes.push(`${dir}: ${how}, the live node_modules differs (${difference})`);
     }

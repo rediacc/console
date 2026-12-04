@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { syncDependencies } from '../quick-clone';
+import { depsCacheEntry, syncDependencies } from '../quick-clone';
 import { rewriteDirPrefix, rewriteRelativePrefix } from '../lease-seed';
 
 let failed = 0;
@@ -64,64 +64,122 @@ check(
   rewriteDirPrefix(stamp('/w/main/a.ts'), '/w/main', '/w/$&lease') === stamp('/w/$&lease/a.ts')
 );
 
-// Two seeds against a live install that differs from the lockfile: one real install, the second hard-links from the shared copy.
+// Seeds against a live install that differs from the lockfile: one real install, later seeds hard-link from the shared copy (reviews 8c52b106.1-.5).
 {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lease-deps-'));
   const git = (cwd: string, ...args: string[]): string => {
-    const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
+      cwd,
+      encoding: 'utf8',
+    });
     if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
     return r.stdout.trim();
   };
   const live = path.join(root, 'live');
   fs.mkdirSync(path.join(live, 'node_modules'), { recursive: true });
+  const lockText = JSON.stringify({
+    packages: { 'node_modules/a': { version: '2.0.0' } },
+  });
   fs.writeFileSync(path.join(live, 'package.json'), '{"name":"x"}\n');
-  fs.writeFileSync(
-    path.join(live, 'package-lock.json'),
-    JSON.stringify({ packages: { 'node_modules/a': { version: '2.0.0' } } })
-  );
+  fs.writeFileSync(path.join(live, 'package-lock.json'), lockText);
   // The live install holds a stale version of a, so it differs from the lockfile.
   fs.writeFileSync(
     path.join(live, 'node_modules', '.package-lock.json'),
     JSON.stringify({ packages: { 'node_modules/a': { version: '1.0.0' } } })
   );
   git(live, 'init', '-q');
-  git(
-    live,
-    '-c',
-    'user.name=t',
-    '-c',
-    'user.email=t@t',
-    'add',
-    'package.json',
-    'package-lock.json'
-  );
-  git(live, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x');
-  const head = git(live, 'rev-parse', 'HEAD');
+  git(live, 'add', 'package.json', 'package-lock.json');
+  git(live, 'commit', '-qm', 'x');
+  let head = git(live, 'rev-parse', 'HEAD');
   const cacheRoot = path.join(root, 'cache');
   let installs = 0;
+  const installer: { produce: boolean } = { produce: true };
   const seams = {
     cacheRoot,
     install: (dir: string): void => {
       installs++;
+      if (!installer.produce) return;
       fs.mkdirSync(path.join(dir, 'node_modules', 'a'), { recursive: true });
       fs.writeFileSync(path.join(dir, 'node_modules', 'a', 'index.js'), 'ok\n');
     },
   };
-  const seed = (name: string): string => {
+  let notes: string[] = [];
+  const seed = (name: string, cache = cacheRoot): string => {
     const clone = path.join(root, name);
     git(root, 'clone', '-q', live, clone);
-    syncDependencies(clone, live, head, seams);
+    notes = syncDependencies(clone, live, head, { ...seams, cacheRoot: cache });
     return path.join(clone, 'node_modules', 'a', 'index.js');
   };
+  const entry = depsCacheEntry(cacheRoot, '.', lockText, '{"name":"x"}\n');
+  const cached = path.join(entry, 'node_modules', 'a', 'index.js');
   const first = seed('c1');
+  check(
+    'the first seed says its install is now shared',
+    notes.some((n) => n.includes('real install, now shared'))
+  );
   const second = seed('c2');
   check('two seeds against a stale live install install once', installs === 1);
   check(
+    'the cache holds exactly the one entry named by the lockfile and package.json',
+    JSON.stringify(fs.existsSync(cacheRoot) ? fs.readdirSync(cacheRoot) : []) ===
+      JSON.stringify([path.basename(entry)])
+  );
+  check(
     'the second seed hard-links the shared copy',
-    fs.statSync(second).ino ===
-      fs.statSync(
-        path.join(cacheRoot, (fs.existsSync(cacheRoot) ? fs.readdirSync(cacheRoot)[0] : undefined) ?? '', 'node_modules', 'a', 'index.js')
-      ).ino && fs.existsSync(first)
+    fs.existsSync(cached) && fs.statSync(second).ino === fs.statSync(cached).ino
+  );
+  check(
+    'the first seed keeps a private copy, not the cached inode',
+    fs.existsSync(first) &&
+      fs.existsSync(cached) &&
+      fs.statSync(first).ino !== fs.statSync(cached).ino
+  );
+  check('a cached file carries no write bit', (fs.statSync(cached).mode & 0o222) === 0);
+  if (process.getuid?.() !== 0) {
+    let refused = false;
+    try {
+      fs.writeFileSync(second, 'poisoned\n');
+    } catch {
+      refused = true;
+    }
+    check(
+      'an in-place write in a lease is refused and leaves the shared copy whole',
+      refused && fs.readFileSync(cached, 'utf8') === 'ok\n'
+    );
+  }
+
+  // A package.json change with the same lockfile changes what install:natives runs, so it is a new entry.
+  fs.writeFileSync(
+    path.join(live, 'package.json'),
+    '{"name":"x","scripts":{"install:natives":"echo y"}}\n'
+  );
+  git(live, 'commit', '-qam', 'scripts');
+  head = git(live, 'rev-parse', 'HEAD');
+  seed('c3');
+  check('a package.json change with the same lockfile installs again', installs === 2);
+
+  // An install that produced nothing is not reported as shared.
+  installer.produce = false;
+  seed('c4', path.join(root, 'cache-empty'));
+  check(
+    'an install with no node_modules is reported as not shared',
+    notes.some((n) => n.includes('not shared')) && !notes.some((n) => n.includes('now shared'))
+  );
+
+  // A rename that fails for any reason but a finished entry from another seed is named in the note.
+  installer.produce = true;
+  const blockedRoot = path.join(root, 'cache-blocked');
+  const blocked = depsCacheEntry(
+    blockedRoot,
+    '.',
+    lockText,
+    '{"name":"x","scripts":{"install:natives":"echo y"}}\n'
+  );
+  fs.mkdirSync(path.join(blocked, 'leftover'), { recursive: true });
+  seed('c5', blockedRoot);
+  check(
+    'a failed rename into the cache is reported with its error',
+    notes.some((n) => /not shared \(.*(ENOTEMPTY|EEXIST)/.test(n))
   );
   fs.rmSync(root, { recursive: true, force: true });
 }
