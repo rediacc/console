@@ -34,4 +34,4 @@ Resolution: fixed 0bb87368360756ba9cf8b2e26a2f00d9dd660e1d | d778be9d 2026-12-04
 Anchor: in-diff
 Claim: With the `low` assertion dropped, nothing in this test still checks that a non-smart effort level does not block plan-box-owed; this is acceptable only because the level is being removed elsewhere.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 5c5d831cdfa0782085125aa4fa67f8cbc3788223 | d778be9d 2026-12-04T13:15:55Z
