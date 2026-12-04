@@ -19,7 +19,13 @@ from rediacc_ci.tests.test_dev_worktree_lease import (
     SUB,
     TRAILERS,
     _hermetic,
+    age_record,
+    gone_everywhere,
+    land,
     make_repo,
+    plant_session,
+    row_of,
+    run_gc,
     run_lease,
 )
 
@@ -547,3 +553,94 @@ def test_refresh_stopped_tree_refuses_an_edit_beside_the_settlement(tmp_path, mo
     assert rebasing(tree)
     name = "stray.txt" if stray == "untracked" else "live.txt"
     assert (tree / name).read_text(encoding="utf-8") in ("x\n", "mine\n")
+
+
+def refreshed_over_a_conflict(tmp_path, settled="settled\n"):
+    """A lease whose one commit is rebased by `refresh --resolve` over a live edit of the same file, so the rebased commit's patch differs from the commit it replaced. Returns (repo, tree, replaced console HEAD)."""
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    plant_session(repo.root)
+    age_record(repo.root, "r")
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree, settled)
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    return repo, tree, before["."]
+
+
+def test_gc_collects_a_refreshed_lease_once_its_rebased_commits_are_landed(tmp_path):
+    """Finding 29d3123a: the commit a refresh's rebase replaced lives on only in the tree's reflog, and gc read it as unlanded work after the rebased one landed."""
+    repo, tree, replaced = refreshed_over_a_conflict(tmp_path)
+    rebased = spike.must(tree, "rev-parse", "HEAD")
+    assert spike.git(repo.root, "merge-base", "--is-ancestor", replaced, rebased).returncode != 0
+    land(repo, rebased)
+    listing = run_gc(repo.root)
+    assert row_of(listing.stdout, "r").split()[:1] == ["DELETE"], listing.stdout
+    assert replaced[:12] not in listing.stdout
+    assert run_gc(repo.root, "--write").returncode == 0
+    gone_everywhere(repo, "r")
+
+
+def test_gc_keeps_a_refreshed_lease_while_its_rebased_commit_is_unlanded(tmp_path):
+    """Control: the replaced commit is no longer named, and the rebased one still keeps the tree."""
+    repo, tree, replaced = refreshed_over_a_conflict(tmp_path)
+    rebased = spike.must(tree, "rev-parse", "HEAD")
+    row = row_of(run_gc(repo.root, "--write").stdout, "r")
+    assert row.split()[0] == "KEEP", row
+    assert "1 unlanded commit(s): %s" % rebased[:12] in row
+    assert replaced[:12] not in row
+    assert tree.is_dir()
+
+
+def test_gc_collects_a_lease_refreshed_twice_over_conflicts(tmp_path):
+    """The first refresh's rebased commit is itself replaced by the second refresh, whose base the record names last; the record keeps every base a refresh rebased onto."""
+    repo, tree, first = refreshed_over_a_conflict(tmp_path)
+    between = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(repo.root / "code.txt", "live again\n")
+    spike.commit_all(repo.root, "console: live edit again")
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree, "settled again\n")
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 0
+    rebased = spike.must(tree, "rev-parse", "HEAD")
+    land(repo, rebased)
+    listing = run_gc(repo.root)
+    assert row_of(listing.stdout, "r").split()[:1] == ["DELETE"], listing.stdout
+    assert first[:12] not in listing.stdout
+    assert between[:12] not in listing.stdout
+    assert record_of(repo, "r")[lease.REFRESH_BASES]["."], "the first refresh's base is listed"
+
+
+def test_gc_keeps_the_head_a_rebase_by_hand_replaced(tmp_path):
+    """Control: only a rebase onto a base the refresh recorded is the refresh's own rewrite. A rebase by hand leaves its replaced head judged, so the tree stays."""
+    repo, tree, before, tip, _sub_tip = stopped_lease(tmp_path)
+    plant_session(repo.root)
+    age_record(repo.root, "r")
+    base = record_of(repo, "r")["base"]["."]
+    assert spike.git(tree, "rebase", "--onto", tip, base).returncode != 0
+    settle(tree)
+    assert spike.git(tree, "rebase", "--continue", env={"GIT_EDITOR": "true"}).returncode == 0
+    land(repo, spike.must(tree, "rev-parse", "HEAD"))
+    row = row_of(run_gc(repo.root, "--write").stdout, "r")
+    assert row.split()[0] == "KEEP", row
+    assert "1 unlanded commit(s): %s" % before["."][:12] in row
+    assert tree.is_dir()
+
+
+def test_gc_keeps_what_a_rebase_by_hand_onto_the_cut_base_dropped(tmp_path):
+    """Control: the cut base counts as a refresh's base only once a refresh finished. A rebase by hand onto it that drops a commit leaves that commit judged, so the tree stays."""
+    repo = make_repo(tmp_path.resolve())
+    plant_session(repo.root)
+    tree = cut(repo)
+    age_record(repo.root, "r")
+    base = record_of(repo, "r")["base"]["."]
+    commit_in(tree, "a.txt", "1\n")
+    dropped = spike.must(tree, "rev-parse", "HEAD")
+    commit_in(tree, "a.txt", "2\n")
+    assert spike.git(tree, "rebase", "--onto", base, dropped).returncode != 0
+    spike.write(tree / "a.txt", "2\n")
+    spike.must(tree, "add", "--", "a.txt")
+    assert spike.git(tree, "rebase", "--continue", env={"GIT_EDITOR": "true"}).returncode == 0
+    land(repo, spike.must(tree, "rev-parse", "HEAD"))
+    row = row_of(run_gc(repo.root, "--write").stdout, "r")
+    assert row.split()[0] == "KEEP", row
+    assert dropped[:12] in row
+    assert tree.is_dir()

@@ -1,6 +1,6 @@
 """`./run.sh worktree refresh <id>`: move a lease onto the live tip (PLAN-landing-all D4).
 
-A lease with no commits moves to the tip, each submodule tree to its new gitlink. A lease with commits is rebased onto it, submodules first, and a conflict aborts every tree back to the head it had, naming the paths. The pin moves by compare-and-swap and the record keeps `refreshed_from`.
+A lease with no commits moves to the tip, each submodule tree to its new gitlink. A lease with commits is rebased onto it, submodules first, and a conflict aborts every tree back to the head it had, naming the paths. The pin moves by compare-and-swap and the record keeps `refreshed_from`, with each earlier refresh's base listed under `refresh_bases`, which gc reads to know the heads a refresh's rebase replaced from any other commit the tree's reflog holds.
 
 `--resolve` is the form for a lease a batch land deferred: a conflict leaves the rebase stopped inside the lease tree instead of aborting it, and the record keeps `refresh_stopped` (the heads every tree had and the tips the refresh was moving to). The paths are settled and staged in that tree, and the same command run again continues the rebase (a lease writer may not run `git rebase` itself) and finishes the refresh onto the recorded tips. `--abort` drops a stopped refresh and puts every tree back. A plain refresh of a stopped lease is refused and names both.
 """
@@ -25,9 +25,9 @@ Run from the main checkout. Moves the lease <id> onto the live tip: a lease
 with no commits is checked out at the tip and its submodule trees at the new
 gitlinks; a lease with commits is rebased onto them, submodules first, and a
 conflict leaves every tree byte-identical and names the paths. The pin moves by
-compare-and-swap and the record keeps refreshed_from. Refused for a dirty
-lease, for a lease whose own landing is running its check, and inside a
-lease tree. While a land holds rediacc-land.lock (it holds it for its picks
+compare-and-swap and the record keeps refreshed_from and refresh_bases, so gc
+collects the lease once its rebased commits land. Refused for a dirty lease,
+for a lease whose own landing is running its check, and inside a lease tree. While a land holds rediacc-land.lock (it holds it for its picks
 and its tail, not for its check) the refresh queues for it as a land does
 (REDIACC_LAND_LOCK_WAIT seconds, 900 by default), prints a `waiting:` line,
 and is refused only when the wait runs out; a lock whose pid is gone or is
@@ -393,6 +393,13 @@ def refresh(root, lease_id, mode=""):
         was = spike.out(store, "rev-parse", "--verify", "-q", "%s^{commit}" % pin)
         if was or head != new:
             _move_pin(store, lease_id, head, was)
+    if "refreshed_from" in record:
+        # The base this refresh moves off was an earlier refresh's target; gc reads the list to know that refresh's rebase (`lease.refresh_bases`).
+        earlier = record.get(lease.REFRESH_BASES) or {}
+        for key, sha in lease._base_of(record).items():
+            if sha and sha not in earlier.get(key, []):
+                earlier[key] = [*earlier.get(key, []), sha]
+        record[lease.REFRESH_BASES] = earlier
     record["refreshed_from"] = {key: old for key, _t, _s, old, _n in targets}
     record["base"] = {key: new for key, _t, _s, _o, new in targets}
     lease._write_record(root, record)
