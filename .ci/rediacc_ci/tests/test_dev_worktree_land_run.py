@@ -3291,3 +3291,55 @@ def test_the_runner_commands_of_a_batch_are_the_touched_print_and_the_only_run()
     assert "--batch-all" in lease.LAND_HELP
     for word in ("rediacc-land-green.json", "UNJUDGED", "Land-Repair:", "no bisect"):
         assert word in lease.LAND_HELP, word
+
+
+# ---- review 60c54d93: taking back the superseded rows of a rolled-back lease ----
+
+
+def _skipped_ctx(live, sha="a" * 40):
+    ctx = run.Context(live)
+    ctx.lease_id = "l1"
+    ctx.skipped = [sha]
+    return ctx
+
+
+def test_60c54d93_1_drop_skipped_never_falls_back_to_the_working_directory(tmp_path, monkeypatch):
+    """git cannot name the store of a directory that is no checkout: the rows are not looked for under the process's own cwd, where another ledger may sit, and a note names why."""
+    live = tmp_path / "no-checkout"
+    live.mkdir()
+    cwd = tmp_path / "cwd"
+    ledger = cwd / run.SUPERSEDED_REL
+    ledger.parent.mkdir(parents=True)
+    row = json.dumps({"lease": "l1", "sha": "a" * 40})
+    ledger.write_text(row + "\n")
+    monkeypatch.chdir(cwd)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+    lines: list[str] = []
+    run._drop_skipped(_skipped_ctx(live), lines.append)
+    assert ledger.read_text() == row + "\n", "a ledger under the cwd is not this checkout's"
+    assert len(lines) == 1, lines
+    assert "git could not name the store" in lines[0], lines
+    assert "lease l1" in lines[0], lines
+
+
+def test_60c54d93_2_a_ledger_that_is_not_utf8_is_named_in_a_note(repo):
+    ledger = repo / ".git" / run.SUPERSEDED_REL
+    ledger.parent.mkdir(parents=True)
+    ledger.write_bytes(b"\xff\xfe not utf-8\n")
+    lines: list[str] = []
+    run._drop_skipped(_skipped_ctx(repo), lines.append)
+    assert len(lines) == 1, lines
+    assert lines[0].startswith("note: the superseded rows of lease l1 could not be taken back"), (
+        lines
+    )
+    assert ledger.read_bytes() == b"\xff\xfe not utf-8\n", "the unreadable ledger is left as it is"
+
+
+def test_60c54d93_control_drop_skipped_takes_back_only_the_rows_of_the_lease(repo):
+    ledger = repo / ".git" / run.SUPERSEDED_REL
+    ledger.parent.mkdir(parents=True)
+    other = json.dumps({"lease": "l2", "sha": "a" * 40})
+    ledger.write_text(json.dumps({"lease": "l1", "sha": "a" * 40}) + "\n" + other + "\n")
+    lines: list[str] = []
+    run._drop_skipped(_skipped_ctx(repo), lines.append)
+    assert (lines, ledger.read_text()) == ([], other + "\n")

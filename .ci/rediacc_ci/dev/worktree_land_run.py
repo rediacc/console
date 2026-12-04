@@ -572,7 +572,14 @@ def _drop_skipped(ctx, emit):
     if not ctx.skipped:
         return
     store = git(ctx.live, "rev-parse", "--path-format=absolute", "--git-common-dir")
-    path = pathlib.Path(store.stdout.strip() or ".") / SUPERSEDED_REL
+    if store.returncode != 0 or not store.stdout.strip():
+        # No fallback to the working directory: a ledger found there would be another checkout's (review 60c54d93.1).
+        emit(
+            "note: the superseded rows of lease %s could not be taken back (git could not name the store of %s: %s); remove them from the ledger by hand"
+            % (ctx.lease_id, ctx.live, _first_line(store.stderr) or "rc=%d" % store.returncode)
+        )
+        return
+    path = pathlib.Path(store.stdout.strip()) / SUPERSEDED_REL
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
         kept = []
@@ -590,7 +597,8 @@ def _drop_skipped(ctx, emit):
             kept.append(line)
         if len(kept) != len(lines):
             path.write_text("".join(x + "\n" for x in kept), encoding="utf-8")
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
+        # ValueError covers a ledger that is not UTF-8 (UnicodeDecodeError), which would otherwise escape after the rollback (review 60c54d93.2).
         emit(
             "note: the superseded rows of lease %s could not be taken back (%s: %s); remove them from the ledger by hand"
             % (ctx.lease_id, path, exc)
