@@ -1118,3 +1118,219 @@ def test_capacity_reads_the_host_by_default(tmp_path, monkeypatch):
         ready=list,
     )
     assert (got["mem_gb"], got["mem_room"]) == (9.5, 1)
+
+
+# ---- compiled rounds and skip rounds (operator ruling ASKED:2026-12-04T05:47Z, the writers-now survey compiler) ----
+#
+# A compiled round whose state is unchanged is recorded with no agent: its row reads `compiled: true, skip: true, state_sig, same_as, open_sig`, and its survey holds the previous round's bytes by construction. `judge_round` counts it when the survey file embeds the row's state_sig and the queue signature still equals the row's open_sig, for at most SKIP_CAP consecutive skip rows. Each case has a control that differs by one planted fact.
+
+SIG_A = "a" * 64
+SIG_B = "b" * 64
+QUEUE = "c" * 64
+SKIP_STEP_SEC = 60
+# A step that leaves only the newest round inside the cadence window, so `due` reads that round alone.
+WINDOW_STEP_SEC = WN.WINDOW_MIN * 60
+
+
+def compiled_text(sig=SIG_A):
+    """A compiled survey: the survey text with the state_sig line the compiler embeds, spelled out here so the reader is tested against the literal form."""
+    return SURVEY_TEXT + "\nstate_sig: %s\n" % sig
+
+
+def compiled_rounds(tmp_path, skips, last_ago=5, text=None, step=SKIP_STEP_SEC, **last_extra):
+    """One compiled round, then `skips` skip rows `step` seconds apart, the newest `last_ago` minutes old; every survey holds the same bytes, written a second after its round started. `last_extra` overrides fields of the newest row."""
+    text = compiled_text() if text is None else text
+    start = NOW - datetime.timedelta(minutes=last_ago, seconds=step * skips)
+    first = None
+    for i in range(skips + 1):
+        at = start + datetime.timedelta(seconds=step * i)
+        survey = tmp_path / "wn" / ("c%d.md" % i)
+        extra = {
+            "compiled": True,
+            "skip": i > 0,
+            "state_sig": SIG_A,
+            "same_as": first,
+            "open_sig": QUEUE,
+            "started": at.timestamp(),
+        }
+        if i == skips:
+            extra.update(last_extra)
+        row = WN.append_round(tmp_path, ME8, str(survey), at, **extra)
+        first = first or row["round"]
+        write_survey(survey, text, at + datetime.timedelta(seconds=1))
+    return WN.read_rounds(tmp_path)
+
+
+def judge_last(tmp_path, rows):
+    return WN.judge_round(tmp_path, rows[-1], rows[-2], NOW)
+
+
+def test_a_compiled_skip_row_counts(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    rows = compiled_rounds(tmp_path, 1)
+    assert WN.survey_digest(rows[0]["survey"]) == WN.survey_digest(rows[1]["survey"])
+    assert judge_last(tmp_path, rows) == ""
+    assert WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path)[0] is False
+
+
+def test_a_skip_row_whose_queue_signature_moved_does_not_count(tmp_path, monkeypatch) -> None:
+    rows = compiled_rounds(tmp_path, 1, step=WINDOW_STEP_SEC)
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: SIG_B)
+    assert judge_last(tmp_path, rows) == WN.WHY_SKIP_MOVED
+    # An unreadable queue is unknown, and unknown counts as moved.
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: None)
+    assert judge_last(tmp_path, rows) == WN.WHY_SKIP_MOVED
+    fires, facts = WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path)
+    assert fires
+    assert WN.WHY_SKIP_MOVED in WN.due_fields(facts, ME8)["last"]
+    # Control: the recorded signature again.
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    assert judge_last(tmp_path, rows) == ""
+    assert WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path)[0] is False
+
+
+def test_a_skip_row_with_no_recorded_queue_signature_does_not_count(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: None)
+    rows = compiled_rounds(tmp_path, 1, open_sig=None)
+    assert judge_last(tmp_path, rows) == WN.WHY_SKIP_MOVED
+
+
+def test_a_skip_row_whose_survey_lacks_its_state_sig_does_not_count(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    # The survey embeds another state_sig.
+    rows = compiled_rounds(tmp_path / "other", 1, text=compiled_text(SIG_B))
+    assert judge_last(tmp_path / "other", rows) == WN.WHY_STATE_SIG
+    # The survey embeds none.
+    rows = compiled_rounds(tmp_path / "none", 1, text=SURVEY_TEXT)
+    assert judge_last(tmp_path / "none", rows) == WN.WHY_STATE_SIG
+    # The row records none.
+    rows = compiled_rounds(tmp_path / "row", 1, state_sig=None)
+    assert judge_last(tmp_path / "row", rows) == WN.WHY_STATE_SIG
+    # The survey was never written: a compiled round has no agent to wait for, so no grace applies.
+    rows = compiled_rounds(tmp_path / "gone", 1)
+    pathlib.Path(rows[-1]["survey"]).unlink()
+    assert judge_last(tmp_path / "gone", rows) == WN.WHY_STATE_SIG
+    # Control: the matching survey.
+    rows = compiled_rounds(tmp_path / "ok", 1)
+    assert judge_last(tmp_path / "ok", rows) == ""
+
+
+def test_the_embedded_state_sig_is_read_whole() -> None:
+    assert WN.state_sig_line(SIG_B) == "state_sig: %s" % SIG_B
+    assert WN.embedded_state_sig(compiled_text(SIG_B)) == SIG_B
+    assert WN.embedded_state_sig("<!-- state_sig: %s -->\n" % SIG_A) == SIG_A
+    assert WN.embedded_state_sig("state_sig: `%s`\n" % SIG_A) == SIG_A
+    assert WN.embedded_state_sig(SURVEY_TEXT) is None
+    # A longer or shorter hex run is not a state_sig.
+    assert WN.embedded_state_sig("state_sig: %s\n" % (SIG_A + "a")) is None
+    assert WN.embedded_state_sig("state_sig: %s\n" % SIG_A[:-1]) is None
+
+
+def test_a_copied_survey_of_a_non_compiled_round_is_still_a_copy(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    # The same world as the counting skip row, with `compiled` absent: the `skip` flag alone buys nothing.
+    rows = compiled_rounds(tmp_path / "flag", 1, compiled=False)
+    assert judge_last(tmp_path / "flag", rows) == WN.WHY_COPIED_SAME
+    rows = compiled_rounds(tmp_path / "bare", 1, compiled=None, skip=None, state_sig=None)
+    assert judge_last(tmp_path / "bare", rows) == WN.WHY_COPIED_SAME
+
+
+def test_start_round_still_refuses_copied_bytes_for_a_non_compiled_round(tmp_path) -> None:
+    items, reviews, reports = fixture_world()
+
+    def start(name, **kw):
+        path = write_survey(tmp_path / "wn" / name, compiled_text(), NOW)
+        return WN.start_round(
+            tmp_path,
+            ME8,
+            str(path),
+            NOW,
+            items,
+            reviews,
+            lambda _s: reports,
+            sig_now=lambda: QUEUE,
+            **kw,
+        )
+
+    fields = {"compiled": True, "skip": False, "state_sig": SIG_A, "same_as": None}
+    first, _text = start("a.md", compiled=fields)
+    assert (first["compiled"], first["skip"], first["state_sig"]) == (True, False, SIG_A)
+    assert first["open_sig"] == QUEUE
+    with pytest.raises(WN.CopiedSurveyError):
+        start("b.md")
+    assert len(WN.read_rounds(tmp_path)) == 1
+    # The compiled round with the same bytes is recorded, with the contract's five fields.
+    skip, _text = start("c.md", compiled={**fields, "skip": True, "same_as": first["round"]})
+    got = WN.read_rounds(tmp_path)[-1]
+    assert got["round"] == skip["round"]
+    assert {k: got[k] for k in ("compiled", "skip", "state_sig", "same_as", "open_sig")} == {
+        "compiled": True,
+        "skip": True,
+        "state_sig": SIG_A,
+        "same_as": first["round"],
+        "open_sig": QUEUE,
+    }
+
+
+def test_the_skip_cap_fires_after_nine_consecutive_skip_rows(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    assert WN.SKIP_CAP == 9
+    # Nine skip rows: the ninth still counts.
+    rows = compiled_rounds(tmp_path / "nine", WN.SKIP_CAP, step=WINDOW_STEP_SEC)
+    assert WN.skip_run(rows) == WN.SKIP_CAP
+    assert WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path / "nine")[0] is False
+    # A tenth skip row does not: the round after nine skips is a judged one.
+    rows = compiled_rounds(tmp_path / "ten", WN.SKIP_CAP + 1, step=WINDOW_STEP_SEC)
+    fires, facts = WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path / "ten")
+    assert fires
+    assert WN.WHY_SKIP_CAP in WN.due_fields(facts, ME8)["last"]
+    assert (
+        WN.judge_round(tmp_path / "ten", rows[-1], rows[-2], NOW, before=rows[:-1])
+        == WN.WHY_SKIP_CAP
+    )
+    # Control: the tenth row recorded as a judged compiled round (skip false) counts, with the same bytes.
+    rows = compiled_rounds(tmp_path / "judged", WN.SKIP_CAP + 1, step=WINDOW_STEP_SEC, skip=False)
+    assert WN.skip_run(rows) == 0
+    assert WN.due(rows, ME8, NOW, 4, DEV, root=tmp_path / "judged")[0] is False
+
+
+def test_round_fields_skip_only_an_unchanged_quiet_state_under_the_cap(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    # No earlier round: a first compiled round is never a skip.
+    assert WN.round_fields(tmp_path / "empty", ME8, SIG_A, NOW) == {
+        "compiled": True,
+        "skip": False,
+        "state_sig": SIG_A,
+        "same_as": None,
+    }
+    root = tmp_path / "one"
+    rows = compiled_rounds(root, 1)
+    origin = rows[0]["round"]
+    assert WN.round_fields(root, ME8, SIG_A, NOW) == {
+        "compiled": True,
+        "skip": True,
+        "state_sig": SIG_A,
+        "same_as": origin,
+    }
+    # Controls, one fact each: a moved state, a round with work to hand out, a peer's rounds, a moved queue.
+    assert WN.round_fields(root, ME8, SIG_B, NOW)["skip"] is False
+    assert WN.round_fields(root, ME8, SIG_A, NOW, quiet=False)["skip"] is False
+    assert WN.round_fields(root, "bbbb2222", SIG_A, NOW)["skip"] is False
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: SIG_B)
+    assert WN.round_fields(root, ME8, SIG_A, NOW)["skip"] is False
+    monkeypatch.setattr(WN, "current_queue_sig", lambda _root: QUEUE)
+    # The cap: after nine consecutive skip rows the next round is judged, and the one after may skip again.
+    capped = tmp_path / "capped"
+    compiled_rounds(capped, WN.SKIP_CAP)
+    assert WN.round_fields(capped, ME8, SIG_A, NOW)["skip"] is False
+    under = tmp_path / "under"
+    compiled_rounds(under, WN.SKIP_CAP - 1)
+    assert WN.round_fields(under, ME8, SIG_A, NOW)["skip"] is True
+    after = tmp_path / "after"
+    rows = compiled_rounds(after, WN.SKIP_CAP + 1, skip=False)
+    got = WN.round_fields(after, ME8, SIG_A, NOW)
+    # The skip after the judged round names that round, not the one nine skips back.
+    assert (got["skip"], got["same_as"]) == (True, rows[-1]["round"])
+    assert rows[-1]["round"] != rows[0]["round"]

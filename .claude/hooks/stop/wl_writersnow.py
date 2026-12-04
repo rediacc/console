@@ -14,6 +14,8 @@ THE MOVEMENT TEST (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.2). An
 
 THE MEMORY CAP (hint 4ae3cc79, 2026-12-03: a 9-agent wave in one 31 GB pane made systemd-oomd kill the desktop app). The floor of CAPACITY_FLOOR live writers is a trigger sized for slots, not for RAM, so the REFILL demand also reads MemAvailable: it asks for at most (available GB - MEM_SPARE_GB) / WRITER_MEM_GB more writers, and for none below that (docs/workstation-oom-survival.md section 9).
 
+THE COMPILED ROUND AND THE SKIP (operator ruling ASKED:2026-12-04T05:47Z). The survey compiler writes its survey with no agent, and a round whose compiled state is unchanged is recorded as a skip: the row reads `compiled: true, skip: true, state_sig, same_as, open_sig`, and its survey holds the previous round's bytes by construction. A compiled row is therefore judged by what it embeds, not by the copy tests: `judge_round` counts it when its survey file embeds the row's `state_sig` (`state_sig_line`, `embedded_state_sig`), and a skip row also needs `current_queue_sig(root)` to equal its `open_sig` and at most SKIP_CAP consecutive skip rows up to and including it, so the round after SKIP_CAP skips is a judged one (the UNSURE set is re-judged, about every 3 hours). `round_fields` gives the compiler the row fields of its next round, and `start_round(compiled=...)` records them; the copy tests of `judge_round` and the copy refusal of `start_round` stand for every row without `compiled`.
+
 THE SEEDS (WN3). A repeat round re-surveys the same plan text, so work that surfaced only in this session's own records stays invisible to it. `collect_seeds` lists, since the previous round of this session (or LOOKBACK_H hours without one): the open items this session added or updated (not the ones a worker holds), the `BLOCKED_BY:` items whose every blocker is now closed (at any age), the per-commit review findings still open that were reviewed in the window, and the "owed", "outside Owns" and "for the lead" lines of the sub-agent reports `wl_report` captured for this session in the window. `--writers-now-start` writes them to `<survey stem>-seeds.md`, and the skill hands that file to the survey agent, which classifies every seed.
 """
 
@@ -42,6 +44,16 @@ WHY_COPIED_OLD = "its survey was written before the round started (a copied surv
 WHY_COPIED_SAME = (
     "its survey has the same content as the previous round's (a copied survey is not a round)"
 )
+WHY_STATE_SIG = "its compiled survey does not embed the round's state_sig"
+WHY_SKIP_MOVED = "it is a skip round and the queue signature moved since it was recorded"
+# The most consecutive skip rounds (about 3 hours at the 20-minute window): the round after them is compiled and judged again, never skipped.
+SKIP_CAP = 9
+WHY_SKIP_CAP = (
+    "it is a skip round after %d consecutive skip rounds (the next round is judged again)"
+    % SKIP_CAP
+)
+# The line a compiled survey embeds (`state_sig_line`), read back whole: a 64-hex run after the key, with at most a few punctuation characters between (a colon, a backtick, an HTML comment's spacing).
+STATE_SIG_RE = re.compile(r"\bstate_sig\b[^\w\n]{1,8}([0-9a-f]{64})(?![0-9A-Za-z])")
 WHY_NEVER_WRITTEN = "survey never written within %d min of the start" % SURVEY_GRACE_MIN
 WHY_TOO_OLD = "older than %d min" % WINDOW_MIN
 COPIED_SURVEY_REFUSED = (
@@ -198,11 +210,86 @@ def survey_live(row, prompts, items, live_worker_ids) -> bool:
     return False
 
 
-def judge_round(root, row, prev, now, survey_live=False) -> str:
-    """Why `row` does not count toward the cadence, or "" when it counts. `prev` is this session's round before it (or None). A missing survey counts while `survey_live` holds for up to SURVEY_LIVE_MAX_MIN minutes (a live agent or a live-leased item is still producing it), and otherwise for SURVEY_GRACE_MIN minutes after the start, then stops; a survey last written at or before the start is a copy; a survey with the previous round's bytes is a copy.
+def state_sig_line(state_sig) -> str:
+    """The line a compiled survey embeds so `judge_round` can tie the file to its round row."""
+    return "state_sig: %s" % state_sig
+
+
+def embedded_state_sig(text) -> str | None:
+    """The state_sig a survey text embeds (the first `state_sig` key followed by a whole 64-hex run), or None."""
+    got = STATE_SIG_RE.search(text or "")
+    return got.group(1) if got else None
+
+
+def is_compiled(row) -> bool:
+    return row.get("compiled") is True
+
+
+def is_skip(row) -> bool:
+    """True for a compiled skip row. The `skip` flag on a row that is not `compiled` buys nothing."""
+    return is_compiled(row) and row.get("skip") is True
+
+
+def skip_run(rows) -> int:
+    """How many consecutive skip rows end `rows` (one session's rows, oldest first)."""
+    n = 0
+    for row in reversed(list(rows or ())):
+        if not is_skip(row):
+            break
+        n += 1
+    return n
+
+
+def _judge_compiled(root, row, before) -> str:
+    """`judge_round` for a compiled row: the survey file must embed the row's state_sig (a missing file embeds none, and no grace applies, since no agent is producing it); a skip row must also sit within SKIP_CAP consecutive skips and on an unmoved queue signature (unknown on either side counts as moved)."""
+    want = row.get("state_sig")
+    try:
+        text = survey_file(root, row["survey"]).read_text(encoding="utf-8")
+    except (FileNotFoundError, UnicodeDecodeError):
+        return WHY_STATE_SIG
+    if not want or embedded_state_sig(text) != str(want):
+        return WHY_STATE_SIG
+    if not is_skip(row):
+        return ""
+    if skip_run(before) >= SKIP_CAP:
+        return WHY_SKIP_CAP
+    then = row.get("open_sig")
+    if not then or current_queue_sig(root) != then:
+        return WHY_SKIP_MOVED
+    return ""
+
+
+def round_fields(root, session, state_sig, now, quiet=True, rows=None) -> dict:
+    """The contract fields of the compiler's next round row, for `start_round(compiled=...)`: `compiled: true`, `skip`, `state_sig` and `same_as` (`open_sig` is recorded by `start_round`).
+
+    `skip` is True when all of these hold: `quiet` (the compiler found no free startable cluster, no unstaffed target and no unjudged UNSURE row); this session's previous round is a compiled one with the same `state_sig` that still counts (`judge_round`) on the queue signature it recorded; and fewer than SKIP_CAP consecutive skip rows end the session's rounds. `same_as` then names the judged round the state was last compiled in (the previous row's own `same_as` when that row is a skip), and is None otherwise. `rows` defaults to the ledger read now.
+    """
+    mine = _mine(read_rounds(root) if rows is None else rows, session)
+    fields = {"compiled": True, "skip": False, "state_sig": state_sig, "same_as": None}
+    if not quiet or not mine or not state_sig:
+        return fields
+    prev = mine[-1]
+    if not is_compiled(prev) or prev.get("state_sig") != state_sig:
+        return fields
+    if skip_run(mine) >= SKIP_CAP:
+        return fields
+    if judge_round(root, prev, mine[-2] if len(mine) > 1 else None, now, before=mine[:-1]):
+        return fields
+    then = prev.get("open_sig")
+    if not then or current_queue_sig(root) != then:
+        return fields
+    fields["skip"] = True
+    fields["same_as"] = (prev.get("same_as") if is_skip(prev) else None) or prev.get("round")
+    return fields
+
+
+def judge_round(root, row, prev, now, survey_live=False, before=None) -> str:
+    """Why `row` does not count toward the cadence, or "" when it counts. `prev` is this session's round before it (or None), `before` every round of the session before it, oldest first (None reads as `prev` alone, which cannot reach the skip cap). A compiled row is judged by `_judge_compiled` and by nothing below. A missing survey counts while `survey_live` holds for up to SURVEY_LIVE_MAX_MIN minutes (a live agent or a live-leased item is still producing it), and otherwise for SURVEY_GRACE_MIN minutes after the start, then stops; a survey last written at or before the start is a copy; a survey with the previous round's bytes is a copy.
 
     Liveness first, the timer as fallback: surveys were measured at 21 to 48 minutes, so a 50-minute grace left a 2-minute margin over a load-dependent duration, and a slower survey fired the check while its agent was visibly working (agent/plans/PLAN-stop-hook-retro-20261125.md friction 3).
     """
+    if is_compiled(row):
+        return _judge_compiled(root, row, ([prev] if prev else []) if before is None else before)
     path = survey_file(root, row["survey"])
     try:
         mtime = path.stat().st_mtime
@@ -284,7 +371,12 @@ def due(rows, session, now, open_boxes, loop=None, root=None, live=None) -> tupl
         if (now - C.parse_stamp(row["at"])).total_seconds() / 60.0 >= WINDOW_MIN:
             break
         why = judge_round(
-            root, row, mine[i - 1] if i else None, now, bool(live(row)) if live else False
+            root,
+            row,
+            mine[i - 1] if i else None,
+            now,
+            bool(live(row)) if live else False,
+            before=mine[:i],
         )
         if not why:
             return False, facts
@@ -1427,10 +1519,21 @@ def gather_reviews(root):
 
 
 def start_round(
-    root, session, survey, now, items, review_records, reports_since, verdict=None, sig_now=None
+    root,
+    session,
+    survey,
+    now,
+    items,
+    review_records,
+    reports_since,
+    verdict=None,
+    sig_now=None,
+    compiled=None,
 ) -> tuple[dict, str]:
     """WN1 + WN3: build the seeds since this session's previous round, write the seeds file beside the survey, write the mechanical ready verdict beside it (`<survey stem>-ready.md`, from `verdict()` or `promoted_ready(root, items)`, both returning the (ready, held) pair, unlike `capacity`'s `ready`, which returns the ready list alone: review 7d8f46bb.3), append the round row.
-    `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb). The row records `open_sig`, the queue signature `capacity` compares (R20261202.2; `sig_now()` or `current_queue_sig(root, review_records)`, None when the queue cannot be read). A verdict read that raises still records the round: the ready file names the error and the row carries `ready_error` (review 7d8f46bb.1), the same tolerance `capacity` gives it. Returns (row, seeds text)."""
+    `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb). The row records `open_sig`, the queue signature `capacity` compares (R20261202.2; `sig_now()` or `current_queue_sig(root, review_records)`, None when the queue cannot be read). A verdict read that raises still records the round: the ready file names the error and the row carries `ready_error` (review 7d8f46bb.1), the same tolerance `capacity` gives it. `compiled` is the compiler's `round_fields` dict (`compiled`, `skip`, `state_sig`, `same_as`), recorded on the row; a compiled round's survey may hold the previous round's bytes, so the copy refusal applies only without it. Returns (row, seeds text)."""
+    compiled = dict(compiled or {})
+    is_compiled_round = compiled.get("compiled") is True
     rows = read_rounds(root)
     mine = _mine(rows, session)
     prev = mine[-1] if mine else None
@@ -1440,7 +1543,7 @@ def start_round(
     if prev_digest:
         known.add(prev_digest)
     here = survey_digest(survey_file(root, survey))
-    if here and here in known:
+    if here and here in known and not is_compiled_round:
         raise CopiedSurveyError(
             COPIED_SURVEY_REFUSED
             % {"survey": survey, "prev": prev["survey"] if prev else "?", "digest": here[:12]}
@@ -1471,6 +1574,13 @@ def start_round(
     except Exception:
         open_sig = None
     extra = {"ready_error": ready_error} if ready_error else {}
+    if is_compiled_round:
+        extra.update(
+            compiled=True,
+            skip=compiled.get("skip") is True,
+            state_sig=compiled.get("state_sig"),
+            same_as=compiled.get("same_as"),
+        )
     row = append_round(
         root,
         session,
