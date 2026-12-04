@@ -514,6 +514,184 @@ const SENTINEL_CONTROLS: { name: string; was: string; now: string; en: string; w
   },
 ];
 
+/** The ordered ASCII digit runs of a value: "Save 15%, 2 months" -> "15,2". Other digit scripts are not read, so a value written in them never qualifies (the safe direction). */
+function digitSequence(t: string): string {
+  return (t.match(/[0-9]+/g) ?? []).join(',');
+}
+
+/** A character a word boundary may not cut. Han and kana are excluded: those scripts write no spaces, so widening over them would swallow the sentence. */
+function isSpacedWordChar(c: string | undefined): boolean {
+  return (
+    c !== undefined &&
+    /[\p{L}\p{M}\p{Nd}]/u.test(c) &&
+    !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(c)
+  );
+}
+
+/** At most this many characters on either side of the one edited span. */
+const NUMERIC_SPAN_MAX_CHARS = 24;
+/** At most this many digit-free words (whitespace tokens holding a letter) on either side of it. */
+const NUMERIC_SPAN_MAX_WORDS = 3;
+
+/**
+ * The one edited span of `was` -> `now`: strip the longest common prefix and suffix, then
+ * widen a cut that splits a word out to the whole word in spaced scripts, so "Säästa 1|7%" edits "17%", not "7%".
+ */
+function editedSpan(was: string, now: string): { was: string; now: string } {
+  const min = Math.min(was.length, now.length);
+  let p = 0;
+  while (p < min && was.charCodeAt(p) === now.charCodeAt(p)) p++;
+  let s = 0;
+  while (s < min - p && was.charCodeAt(was.length - 1 - s) === now.charCodeAt(now.length - 1 - s))
+    s++;
+  // Widen only a cut that splits a word: a word character on the kept side AND on either edited side.
+  while (
+    p > 0 &&
+    isSpacedWordChar(was[p - 1]) &&
+    (isSpacedWordChar(was[p]) || isSpacedWordChar(now[p]))
+  )
+    p--;
+  while (
+    s > 0 &&
+    isSpacedWordChar(was[was.length - s]) &&
+    (isSpacedWordChar(was[was.length - s - 1]) || isSpacedWordChar(now[now.length - s - 1]))
+  )
+    s--;
+  return {
+    was: was.slice(p, was.length - s),
+    now: now.slice(p, now.length - s),
+  };
+}
+
+/**
+ * True when the edit ONLY corrects a number the locale got wrong against English.
+ *
+ * THE CASE, found 2026-12-04 (commit 1dd93bb719). Four pricing values said something English
+ * does not: et `pages.pricing.ui.billingToggle.annualSavings` read "Säästa 17% - 2 kuud tasuta"
+ * against English "Save 15%", and et, ru and zh `pages.pricing.faq.items.5.answer` dropped the
+ * "14-day" of English's "14-day trial". The fixes are pinned by pricing-numeric-parity.test.ts,
+ * the keys are vouched for at base, and the gate's remedy (a translation-only commit, re-run
+ * with --base past it) cannot apply inside a PR, so without this the wrong facts are the only
+ * shippable ones.
+ *
+ * NARROW BY CONSTRUCTION. All four must hold:
+ *   1. the NEW value's ordered digit runs EQUAL English's ("15", "14"),
+ *   2. the OLD value's differ from English's, so this only ever moves numbers TOWARD English,
+ *   3. the whole edit is ONE contiguous span (common prefix and suffix stripped, cuts widened
+ *      to whole words in spaced scripts), and that span changes the digits,
+ *   4. each side of the span is small: at most NUMERIC_SPAN_MAX_CHARS characters and at most
+ *      NUMERIC_SPAN_MAX_WORDS digit-free words. That admits the words that carry the number
+ *      ("14-päevase", "в течение 14-дневного", "在 14 天...内", the dropped "- 2 kuud tasuta"
+ *      clause whose "2" is itself a number English does not state) and nothing beside them.
+ *
+ * So "1" -> "10" against English "1" fails (1), a prose rewrite with English's digits already
+ * in place fails (2), a move away from English fails (1), and a number fix that also rewrites
+ * a far sentence or smuggles a clause in beside it fails (3) or (4). WHAT IT DOES WIDEN, stated:
+ * up to three words next to a corrected number may change with it; every use is printed.
+ */
+export function isNumericParityRepair(was: string, now: string, en: string): boolean {
+  if (was === now) return false;
+  const want = digitSequence(en);
+  if (want === '' || digitSequence(now) !== want || digitSequence(was) === want) return false;
+  const span = editedSpan(was, now);
+  if (digitSequence(span.was) === digitSequence(span.now)) return false;
+  const digitFreeWords = (t: string) =>
+    t.split(/\s+/).filter((w) => /\p{L}/u.test(w) && !/[0-9]/.test(w)).length;
+  return [span.was, span.now].every(
+    (side) =>
+      side.length <= NUMERIC_SPAN_MAX_CHARS && digitFreeWords(side) <= NUMERIC_SPAN_MAX_WORDS
+  );
+}
+
+/** Controls for the numeric-parity exemption, run with `--selftest` through the same function. */
+const FAQ_EN =
+  'Cancel during the 14-day trial and no charge ever lands. Cancel a paid plan later and its features stay until the end of the billing period, then the account falls back to the free Community plan. Repositories keep running the whole time.';
+const NUMERIC_PARITY_CONTROLS: {
+  name: string;
+  was: string;
+  now: string;
+  en: string;
+  want: boolean;
+}[] = [
+  {
+    name: 'the real et case: "Säästa 17% - 2 kuud tasuta" -> "Säästa 15%" (English "Save 15%")',
+    was: 'Säästa 17% - 2 kuud tasuta',
+    now: 'Säästa 15%',
+    en: 'Save 15%',
+    want: true,
+  },
+  {
+    name: 'the real et case: "14-päevase" inserted before prooviperioodi',
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.',
+    now: 'Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.',
+    en: FAQ_EN,
+    want: true,
+  },
+  {
+    name: 'the real ru case: "во время" -> "в течение 14-дневного"',
+    was: 'Отмена во время пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.',
+    now: 'Отмена в течение 14-дневного пробного периода не приводит к списанию. При отмене платного плана функции остаются до конца цикла, потом переход на Community. Репозитории работают всё это время.',
+    en: FAQ_EN,
+    want: true,
+  },
+  {
+    name: 'the real zh case: "试用期间" -> "在 14 天试用期内"',
+    was: '试用期间取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。',
+    now: '在 14 天试用期内取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。',
+    en: FAQ_EN,
+    want: true,
+  },
+  {
+    name: 'CONTROL: the 2026-07-28 shape, "1" became "10" against English "1", is NOT exempt',
+    was: '1 플로팅 라이선스',
+    now: '10 플로팅 라이선스',
+    en: '1 Floating license',
+    want: false,
+  },
+  {
+    name: 'CONTROL: a prose rewrite with unchanged digits is NOT exempt',
+    was: 'Säästa 15% aastase maksega',
+    now: 'Aastamaksega hoiad kokku 15%',
+    en: 'Save 15%',
+    want: false,
+  },
+  {
+    name: 'CONTROL: digits moved AWAY from English (15% -> 17%) are NOT exempt',
+    was: 'Säästa 15%',
+    now: 'Säästa 17%',
+    en: 'Save 15%',
+    want: false,
+  },
+  {
+    name: 'CONTROL: digits moved to a DIFFERENT wrong value (17% -> 20%) are NOT exempt',
+    was: 'Säästa 17%',
+    now: 'Säästa 20%',
+    en: 'Save 15%',
+    want: false,
+  },
+  {
+    name: 'CONTROL: the number fixed AND a far clause rewritten (two edits) is NOT exempt',
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Hoidlad töötavad kogu aja katkematult.',
+    now: 'Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Hoidlad seisavad.',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: the number fixed AND words smuggled in beside it is NOT exempt',
+    was: 'Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu.',
+    now: 'Tühista 14-päevase tasuta ja piiramatu Enterprise prooviperioodi ajal - sinult ei võeta kunagi tasu.',
+    en: FAQ_EN,
+    want: false,
+  },
+  {
+    name: 'CONTROL: an unchanged value is NOT exempt',
+    was: 'Säästa 15%',
+    now: 'Säästa 15%',
+    en: 'Save 15%',
+    want: false,
+  },
+];
+
 /**
  * True when the base ledger vouches for this (locale, key) against the base English.
  *
@@ -539,6 +717,7 @@ export interface LocaleScan {
   diacriticRepairs: string[];
   sentinelRepairs: string[];
   englishRestores: string[];
+  numericParityRepairs: string[];
   checkedKeys: number;
 }
 
@@ -559,6 +738,7 @@ export function scanLocale(
     diacriticRepairs: [],
     sentinelRepairs: [],
     englishRestores: [],
+    numericParityRepairs: [],
     checkedKeys: 0,
   };
   for (const key of Object.keys(now)) {
@@ -594,6 +774,11 @@ export function scanLocale(
 
     if (isDiacriticRepair(was[key], now[key])) {
       out.diacriticRepairs.push(`  ${loc}  ${key}`);
+      continue;
+    }
+
+    if (isNumericParityRepair(was[key], now[key], enNow[key] ?? '')) {
+      out.numericParityRepairs.push(`  ${loc}  ${key}`);
       continue;
     }
 
@@ -734,6 +919,12 @@ function selftest(): number {
     if (!ok) bad++;
     process.stdout.write(`  ${ok ? 'PASS' : 'FAIL'}  ${c.name}\n`);
   }
+  for (const c of NUMERIC_PARITY_CONTROLS) {
+    const got = isNumericParityRepair(c.was, c.now, c.en);
+    const ok = got === c.want;
+    if (!ok) bad++;
+    process.stdout.write(`  ${ok ? 'PASS' : 'FAIL'}  ${c.name}\n`);
+  }
   for (const c of RESTORE_CONTROLS) {
     const got = isRestoredToEnglish(c.now, c.enBase, c.enNow);
     const ok = got === c.want;
@@ -804,6 +995,42 @@ function selftest(): number {
       `  ${red ? 'PASS' : 'FAIL'}  CONTROL: sentinel restored plus a rewrite is still RED through scanLocale\n`
     );
   }
+  // Numeric parity through scanLocale, on a vouched key: the real et shape exempts, 1 -> 10 stays RED.
+  {
+    const key = 'pricing.savings';
+    const en = { [key]: 'Save 15%' };
+    const enHash = flattenAndHash(en);
+    const vouched = { [key]: enHash[key] };
+    const fix = scanLocale(
+      'xx',
+      { [key]: 'Säästa 17% - 2 kuud tasuta' },
+      { [key]: 'Säästa 15%' },
+      en,
+      en,
+      vouched,
+      enHash
+    );
+    const ok = fix.findings.length === 0 && fix.numericParityRepairs.length === 1;
+    if (!ok) bad++;
+    process.stdout.write(
+      `  ${ok ? 'PASS' : 'FAIL'}  numeric-parity repair on a vouched key is exempted by scanLocale\n`
+    );
+    const lic = 'pricing.license';
+    const away = scanLocale(
+      'xx',
+      { [lic]: '1 플로팅 라이선스' },
+      { [lic]: '10 플로팅 라이선스' },
+      EN,
+      EN,
+      { [lic]: EN_HASH[lic] },
+      EN_HASH
+    );
+    const red = away.findings.length === 1 && away.numericParityRepairs.length === 0;
+    if (!red) bad++;
+    process.stdout.write(
+      `  ${red ? 'PASS' : 'FAIL'}  CONTROL: "1" -> "10" against English "1" is still RED through scanLocale\n`
+    );
+  }
   for (const p of LEDGER_PROBES) {
     const r = scanLocale('xx', p.was, p.now, EN, EN, p.ledger, EN_HASH);
     const got = r.findings
@@ -819,7 +1046,7 @@ function selftest(): number {
   }
   if (bad > 0) {
     process.stderr.write(
-      `check-locale-only-edits: ${bad} control(s) failed; an exemption (marker, sentinel, restore-to-English) or the base-ledger rule cannot be trusted\n`
+      `check-locale-only-edits: ${bad} control(s) failed; an exemption (marker, sentinel, restore-to-English, numeric parity) or the base-ledger rule cannot be trusted\n`
     );
     return 1;
   }
@@ -920,6 +1147,7 @@ function main(argv: string[]): number {
   const diacriticRepairs: string[] = [];
   const sentinelRepairs: string[] = [];
   const englishRestores: string[] = [];
+  const numericParityRepairs: string[] = [];
   let checkedKeys = 0;
 
   for (const loc of locales) {
@@ -935,6 +1163,7 @@ function main(argv: string[]): number {
     diacriticRepairs.push(...r.diacriticRepairs);
     sentinelRepairs.push(...r.sentinelRepairs);
     englishRestores.push(...r.englishRestores);
+    numericParityRepairs.push(...r.numericParityRepairs);
     checkedKeys += r.checkedKeys;
   }
 
@@ -965,6 +1194,16 @@ function main(argv: string[]): number {
         'restored to the exact English value at the same key\n(English unchanged; no byte ' +
         'English does not already carry; confirm each is a title or name meant to stay English):\n' +
         `${englishRestores.join('\n')}\n\n`
+    );
+  }
+
+  if (numericParityRepairs.length > 0) {
+    // Printed: up to three words beside a corrected number move with it, so every use stays countable.
+    process.stdout.write(
+      `check-locale-only-edits: ${numericParityRepairs.length} locale value(s) exempted as ` +
+        'numeric-parity repairs\n(digits moved from a sequence English does not state to the one it ' +
+        'does, in one small span):\n' +
+        `${numericParityRepairs.join('\n')}\n\n`
     );
   }
 
