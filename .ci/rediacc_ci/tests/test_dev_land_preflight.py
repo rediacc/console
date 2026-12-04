@@ -1,0 +1,124 @@
+"""`land_preflight.py`: the stop lines a batch landing prints before any run, and the cwd of an accept command."""
+
+from __future__ import annotations
+
+import os
+
+from rediacc_ci.dev import land_preflight as lp
+
+
+def _lock(tmp_path, size=0, age=1000):
+    path = tmp_path / "index.lock"
+    path.write_bytes(b"x" * size)
+    old = path.stat().st_mtime - age
+    os.utime(path, (old, old))
+    return path
+
+
+def test_lock_absent(tmp_path):
+    assert lp.lock_verdict(tmp_path / "index.lock", holders=list).kind == "none"
+
+
+def test_empty_old_lock_without_holder_is_removed_once_with_a_note(tmp_path):
+    path = _lock(tmp_path)
+    v = lp.lock_verdict(path, holders=list)
+    assert v.kind == "stale"
+    assert "removed" in lp.clear_stale_lock(path, v)
+    assert not path.exists()
+
+
+def test_live_holder_stops_the_batch_and_keeps_the_lock(tmp_path):
+    path = _lock(tmp_path)
+    v = lp.lock_verdict(path, holders=lambda: [4242])
+    assert v.kind == "live"
+    assert "4242" in v.line
+    assert lp.clear_stale_lock(path, v) == ""
+    assert path.exists()
+
+
+def test_fresh_nonempty_lock_without_holder_is_not_removed(tmp_path):
+    path = _lock(tmp_path, size=5, age=1)
+    v = lp.lock_verdict(path, holders=list)
+    assert v.kind == "unknown"
+    assert lp.clear_stale_lock(path, v) == ""
+    assert path.exists()
+
+
+def test_dirty_overlap_names_each_path_before_any_run():
+    lines = lp.overlap_lines(["a/x.py", "docs/y.md", "dir/sub/z"], ["a/x.py", "dir/"])
+    assert len(lines) == 1
+    assert lines[0].startswith("stop: dirty overlap")
+    assert "a/x.py" in lines[0]
+    assert "dir/sub/z" in lines[0]
+    assert "docs/y.md" not in lines[0]
+    assert lp.overlap_lines(["q"], ["a/x.py"]) == []
+
+
+def test_generator_inputs_and_submodules_each_get_their_own_line():
+    status = ["scripts/gen/gen-docs.ts", "notes.txt"]
+    lines = lp.preflight_lines(
+        status, [], generator_inputs=("scripts/gen/",), dirty_submodules=["private/account"]
+    )
+    assert [line.split(":")[1].strip() for line in lines] == [
+        "dirty generator input",
+        "dirty submodule checkout",
+    ]
+
+
+def _tree(tmp_path, files, packages):
+    for p in packages:
+        d = tmp_path / p
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "package.json").write_text("{}")
+    for f in files:
+        t = tmp_path / f
+        t.parent.mkdir(parents=True, exist_ok=True)
+        t.write_text("")
+
+
+def test_cwd_resolves_a_vitest_path_to_the_package_that_holds_it(tmp_path):
+    _tree(
+        tmp_path,
+        ["private/account/web/src/pages/a.test.tsx"],
+        [".", "private/account", "private/account/web"],
+    )
+    r = lp.resolve_cwd(
+        "npx vitest run src/pages/a.test.tsx", tmp_path, ["private/account/web/src/pages/a.tsx"]
+    )
+    assert r.cwd == tmp_path / "private/account/web"
+    assert r.line == "cwd: %s" % r.cwd
+    assert r.note == ""
+
+
+def test_cwd_leading_cd_is_kept(tmp_path):
+    _tree(tmp_path, [], [".", "packages/cli"])
+    r = lp.resolve_cwd("cd packages/cli && npx vitest run", tmp_path, ["x"])
+    assert r.cwd == tmp_path / "packages/cli"
+    assert r.note == ""
+
+
+def test_cwd_ambiguous_falls_back_to_root_with_a_line(tmp_path):
+    _tree(tmp_path, ["a/src/t.ts", "b/src/t.ts"], [".", "a", "b"])
+    r = lp.resolve_cwd("npx vitest run src/t.ts", tmp_path, ["a/src/x.ts", "b/src/y.ts"])
+    assert r.cwd == tmp_path
+    assert "ambiguous" in r.note
+
+
+def test_cwd_without_path_arguments_uses_the_shared_package_of_the_changes(tmp_path):
+    _tree(tmp_path, [], [".", "packages/cli"])
+    r = lp.resolve_cwd("npm test", tmp_path, ["packages/cli/src/a.ts", "packages/cli/src/b.ts"])
+    assert r.cwd == tmp_path / "packages/cli"
+
+
+def test_cwd_no_package_holds_every_path_falls_back_to_root(tmp_path):
+    _tree(tmp_path, [], [".", "a"])
+    r = lp.resolve_cwd("pytest nope/t.py", tmp_path, ["a/x.ts"])
+    assert r.cwd == tmp_path
+    assert r.note
+
+
+def test_killed_rc_reads_137():
+    assert lp.killed_rc(-9) == (137, True)
+    assert lp.killed_rc(247) == (137, True)
+    assert lp.killed_rc(1) == (1, False)
+    assert lp.killed_rc(0) == (0, False)

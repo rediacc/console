@@ -272,3 +272,23 @@ def test_run_sh_reexecs_a_lease_root_once_and_nothing_else(tmp_path):
     assert _run(main, "worktree", "leases") == "ROUTED worktree leases"
     other = _tree(tmp_path / "repo" / ".claude" / "worktrees" / "landing")
     assert _run(other, "worktree", "leases") == "ROUTED worktree leases"
+
+
+def test_sigkill_reads_137_with_one_stderr_line(capsys):
+    assert lw.finish(-9, ["vitest"]) == 137
+    err = capsys.readouterr().err
+    assert err.count("\n") == 1
+    assert "SIGKILL" in err
+    assert "vitest" in err
+
+
+def test_ordinary_rc_passes_through_silently(capsys):
+    assert lw.finish(3, ["x"]) == 3
+    assert lw.finish(0, ["x"]) == 0
+    assert capsys.readouterr().err == ""
+
+
+def test_main_maps_a_killed_child_to_137(monkeypatch, capsys):
+    monkeypatch.setattr(lw.subprocess, "run", lambda *a, **_k: subprocess.CompletedProcess(a, -9))
+    assert lw.main(["lw", "/tmp/x", "true"]) == 137
+    assert "137" in capsys.readouterr().err

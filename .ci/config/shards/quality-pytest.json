@@ -566,6 +566,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_signer.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_verify_stable_endpoints.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_phase.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_preflight.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_refresh.py",
         "pytest:.ci/rediacc_ci/tests/test_diagnostics_collect_drill_diagnostics.py",
         "pytest:.ci/rediacc_ci/tests/test_doc_env_manifest_region.py",

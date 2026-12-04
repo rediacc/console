@@ -155,6 +155,16 @@ def plan(
     return [runner, "--user", "--scope", "--quiet", *flags, *argv], env, None
 
 
+def finish(rc, cmd):
+    """The exit code to hand back: a child killed by a signal (a negative rc, which `sys.exit` would wrap to 247 for SIGKILL) reads 128 + signal, 137 for SIGKILL, with one stderr line so a kill never looks like a failed check."""
+    if rc < 0:
+        sig = -rc
+        name = "SIGKILL" if sig == 9 else "signal %d" % sig
+        sys.stderr.write("lease_weight: %s killed by %s (rc %d)\n" % (cmd[0], name, 128 + sig))
+        return 128 + sig
+    return rc
+
+
 def main(argv):
     args = argv[1:]
     heavy = bool(args) and args[0] == "--heavy"
@@ -179,7 +189,7 @@ def main(argv):
     if note:
         sys.stderr.write(note + "\n")
     try:
-        return subprocess.run(cmd, env=env, check=False).returncode
+        return finish(subprocess.run(cmd, env=env, check=False).returncode, cmd)
     except OSError as exc:
         sys.stderr.write(f"lease_weight: cannot run {cmd[0]}: {exc}\n")
         return 127

@@ -1,0 +1,223 @@
+"""Preflight of a batch landing: one stop line per cause before any run, and the directory an accept command runs in.
+
+    verdict = lock_verdict(index_lock_path, holders=live_git_pids)   # none | stale | live | unknown
+    note = clear_stale_lock(index_lock_path, verdict)                 # removes a stale lock once, returns the note
+    lines = preflight_lines(status_paths, planned_paths, generator_inputs=..., dirty_submodules=...)
+    r = resolve_cwd(command, root, changed_files)                     # r.cwd, r.line ("cwd: <dir>"), r.note
+    rc, killed = killed_rc(rc)                                        # -9 and 247 read 137
+
+WHY. A batch of leases spent its first minutes on causes a stat could name: a 0-byte `index.lock` left by a dead git, a lease touching a path the checkout already has dirty, a half-edited generator input, a dirty submodule. Each is one `stop:` line printed before the first pick. An accept command written without `cd` ran from the repo root and failed for a reason that belongs to the resolver (`npx vitest run src/pages/x.test.tsx` lives in `private/account/web`); `resolve_cwd` picks the unique package directory that is an ancestor of a changed file and under which every path argument exists, and falls back to the root with a line when that is ambiguous. A SIGKILL (systemd-oomd) reads as 137, never as a failed gate.
+
+Pure functions: process listing, the clock and git are injected or passed in, so each cause is testable without a repository.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import os
+import pathlib
+import re
+import subprocess
+import time
+
+OLD_LOCK_SECONDS = 60
+GENERATOR_INPUTS = ("scripts/gen/",)
+KILLED_RCS = (137, 247)
+_PATH_ARG = re.compile(r"^[\w@./-]+$")
+
+
+@dataclasses.dataclass(frozen=True)
+class LockVerdict:
+    kind: str  # none | stale | live | unknown
+    line: str = ""
+
+
+def live_git_pids(checkout):
+    """PIDs of `git` processes whose cwd is inside `checkout`; empty when /proc cannot be read."""
+    found, root = [], str(pathlib.Path(checkout).resolve())
+    try:
+        entries = os.listdir("/proc")
+    except OSError:
+        return found
+    for name in entries:
+        if not name.isdigit():
+            continue
+        try:
+            comm = pathlib.Path("/proc", name, "comm").read_text(encoding="utf-8").strip()
+            cwd = os.readlink("/proc/%s/cwd" % name)
+        except OSError:
+            continue
+        if comm == "git" and (cwd == root or cwd.startswith(root + os.sep)):
+            found.append(int(name))
+    return found
+
+
+def lock_verdict(path, holders, now=None, old=OLD_LOCK_SECONDS):
+    """`none` when absent; `live` (the batch stops once) when a git process holds the checkout; `stale` for a 0-byte or old lock nobody holds; `unknown` for a fresh non-empty lock nobody is seen holding."""
+    path = pathlib.Path(path)
+    try:
+        st = path.stat()
+    except OSError:
+        return LockVerdict("none")
+    pids = list(holders())
+    if pids:
+        return LockVerdict(
+            "live",
+            "stop: index lock %s is held by live git process %s; the batch waits for it"
+            % (path, " ".join(str(p) for p in pids)),
+        )
+    age = (time.time() if now is None else now) - st.st_mtime
+    if st.st_size == 0 or age >= old:
+        return LockVerdict(
+            "stale", "index lock %s is stale (%d bytes, %d s old)" % (path, st.st_size, age)
+        )
+    return LockVerdict(
+        "unknown",
+        "stop: index lock %s is fresh and non-empty but no git process is seen holding it" % path,
+    )
+
+
+def clear_stale_lock(path, verdict):
+    """Remove a stale lock once and return the note naming it; anything else is left and returns an empty string."""
+    if verdict.kind != "stale":
+        return ""
+    try:
+        pathlib.Path(path).unlink()
+    except OSError as exc:
+        return "note: stale lock %s could not be removed: %s" % (path, exc)
+    return "note: removed %s" % verdict.line
+
+
+def _under(path, prefix):
+    return path == prefix or path.startswith(prefix if prefix.endswith("/") else prefix + "/")
+
+
+def overlap_lines(status_paths, planned_paths):
+    """One stop line naming every dirty path in the checkout that a planned pick also touches (a planned path ending in `/` is a directory)."""
+    hit = sorted(
+        {
+            s
+            for s in status_paths
+            if any(_under(s, p.rstrip("/") + "/" if p.endswith("/") else p) for p in planned_paths)
+        }
+    )
+    return (
+        ["stop: dirty overlap between the checkout and the planned picks: " + " ".join(hit)]
+        if hit
+        else []
+    )
+
+
+def preflight_lines(
+    status_paths, planned_paths, generator_inputs=GENERATOR_INPUTS, dirty_submodules=()
+):
+    """The dirty-state stop lines, one per cause, in a fixed order: overlap, generator input, submodule."""
+    lines = overlap_lines(status_paths, planned_paths)
+    gen = sorted({s for s in status_paths if any(_under(s, g) for g in generator_inputs)})
+    if gen:
+        lines.append("stop: dirty generator input: " + " ".join(gen))
+    if dirty_submodules:
+        lines.append("stop: dirty submodule checkout: " + " ".join(dirty_submodules))
+    return lines
+
+
+def dirty_submodules(root, submodule_paths):
+    """The submodule paths whose own checkout has uncommitted changes."""
+    dirty = []
+    for sub in submodule_paths:
+        d = pathlib.Path(root) / sub
+        if not (d / ".git").exists():
+            continue
+        out = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=str(d),
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout
+        if out.strip():
+            dirty.append(sub)
+    return dirty
+
+
+@dataclasses.dataclass(frozen=True)
+class Cwd:
+    cwd: pathlib.Path
+    note: str = ""
+
+    @property
+    def line(self):
+        return "cwd: %s" % self.cwd
+
+
+def _path_args(command):
+    """Tokens of the command, after the program, that look like repo-relative paths."""
+    tokens = command.split()
+    return [t for t in tokens[1:] if not t.startswith("-") and "/" in t and _PATH_ARG.match(t)]
+
+
+def _ancestors(root, rel):
+    """Directories from the file's own directory up to `root` that hold a package.json."""
+    d = pathlib.PurePosixPath(rel).parent
+    out = []
+    while True:
+        if (pathlib.Path(root) / d / "package.json").is_file():
+            out.append(pathlib.Path(root) / d)
+        if str(d) in (".", ""):
+            return out
+        d = d.parent
+
+
+def resolve_cwd(command, root, changed_files):
+    """The directory an accept command runs in. A leading `cd <dir> &&` wins. Otherwise: the one package directory (an ancestor of a changed file) under which every path argument exists; no path argument means the package the changed files share. Ambiguity or no match runs from `root` with a note."""
+    root = pathlib.Path(root)
+    m = re.match(r"\s*cd\s+(\S+)\s*&&", command)
+    if m:
+        return Cwd(
+            (root / m.group(1)).resolve()
+            if not os.path.isabs(m.group(1))
+            else pathlib.Path(m.group(1))
+        )
+    chains = [_ancestors(root, f) for f in changed_files]
+    candidates = []
+    for chain in chains:
+        for d in chain:
+            if d not in candidates:
+                candidates.append(d)
+    if root not in candidates and (root / "package.json").is_file():
+        candidates.append(root)
+    args = _path_args(command)
+    if args:
+        ok = [d for d in candidates if all((d / a).exists() for a in args)]
+        if len(ok) == 1:
+            return Cwd(ok[0])
+        if not ok:
+            return Cwd(
+                root,
+                "note: no package directory holds every path argument (%s); running from the root"
+                % " ".join(args),
+            )
+        return Cwd(
+            root,
+            "note: ambiguous cwd for %s (%s); running from the root"
+            % (" ".join(args), " ".join(str(d.relative_to(root)) or "." for d in ok)),
+        )
+    nearest = {chain[0] for chain in chains if chain}
+    if len(nearest) == 1:
+        return Cwd(next(iter(nearest)))
+    return Cwd(
+        root,
+        "note: ambiguous cwd, the changed files span %d packages; running from the root"
+        % len(nearest)
+        if nearest
+        else "",
+    )
+
+
+def killed_rc(rc):
+    """`(rc, killed)`: a negative rc and 247 (a SIGKILL wrapped by `sys.exit(-9)`) both read 137, and 137 itself counts as killed, so the caller reports UNJUDGED rather than red."""
+    if rc < 0:
+        return 128 + -rc, True
+    if rc in KILLED_RCS:
+        return 137, True
+    return rc, False
