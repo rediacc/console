@@ -97,8 +97,11 @@ def test_marker_written_by_the_subagent_stop_handler():
     report = _mod("wl_report")
     with tempfile.TemporaryDirectory() as tmp:
         root, records = _fixture(tmp)
-        keys = ("CLAUDE_PROJECT_DIR", "WORKLIST_REPORTS_DIR")
+        # TMPDIR too: the handler resolves the worklist store (`<TMPDIR>/claude-worklist`, created on first use), which would otherwise land in the caller's temp root and outlive the test.
+        keys = ("CLAUDE_PROJECT_DIR", "WORKLIST_REPORTS_DIR", "TMPDIR")
         before = dict(os.environ)
+        os.environ["TMPDIR"] = str(pathlib.Path(tmp) / "tmpdir")
+        (pathlib.Path(tmp) / "tmpdir").mkdir()
         os.environ["CLAUDE_PROJECT_DIR"] = str(root)
         os.environ["WORKLIST_REPORTS_DIR"] = str(pathlib.Path(tmp) / "reports")
         real = report.armed_monitors

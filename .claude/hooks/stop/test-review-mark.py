@@ -418,7 +418,7 @@ def runner_fixture(name):
     )
     (runner / "gates.lock.json").write_text(json.dumps(GATES), encoding="utf-8")
     (repo / "scripts" / "lib").mkdir()
-    for lib_name in ("policy-paths.ts", "entry-point.ts"):
+    for lib_name in ("policy-paths.ts", "entry-point.ts", "host-memory.mjs", "host-memory.d.mts"):
         shutil.copy(ROOT / "scripts" / "lib" / lib_name, repo / "scripts" / "lib" / lib_name)
     for rel in ("__init__.py", "core/__init__.py", "core/tmp_capacity.py"):
         dest = repo / ".ci" / "rediacc_ci" / rel
