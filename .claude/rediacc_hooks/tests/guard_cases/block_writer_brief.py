@@ -42,6 +42,8 @@ def _world(_unused):
     """WORLD/tree: a `.git` directory holding a record store, the snapshot under `.ci/cache`, and `.claude/config/shared-generated.json`."""
     tree = pathlib.Path(WORLD) / "tree"
     (tree / ".git" / "rediacc-worktrees").mkdir(parents=True, exist_ok=True)
+    (tree / ".ci" / "cache").mkdir(parents=True, exist_ok=True)
+    (tree / ".claude" / "config").mkdir(parents=True, exist_ok=True)
     hookio.write_world_file(
         tree / ".ci" / "cache" / "leases-snapshot.json", json.dumps(SNAPSHOT, sort_keys=True)
     )
