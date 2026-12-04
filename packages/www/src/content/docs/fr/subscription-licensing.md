@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "73da36c35f3309d8"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "c0e54467655d1b46"
+sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
 # Abonnement et licences
@@ -20,7 +20,15 @@ Les licences déterminent combien de machines un abonnement couvre et si un dép
 - **Les licences flottantes** comptent les machines. Chaque machine détient un emplacement tant qu'elle est utilisée. Voir [Emplacements de machine et clusters](/fr/docs/subscription-licensing-slots).
 - **Les licences de dépôt** sont des fichiers signés qui autorisent un dépôt sur une machine. Elles portent les limites de l'offre et une expiration. Voir [Ce dont chaque opération a besoin](/fr/docs/subscription-licensing-operations).
 
-Les limites des offres (machines par offre, taille des dépôts, émissions mensuelles, utilisateurs, dépôts, CPU, stockage de sauvegarde hébergé et prix) figurent sur la [page des tarifs](/fr/pricing). Cette page est la source unique de ces chiffres.
+Les limites des offres proviennent d'une seule table du paquet partagé, et un test vérifie que les cellules des licences flottantes et des équipes de la [page des tarifs](/fr/pricing) correspondent à cette même table. Chaque licence flottante active une machine.
+
+| Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine | Prix mensuel par licence (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuit |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Gratuit |
+| Professional | De 1 à 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | De 1 à 39 | 1 | 500 | 5000 | Illimité | 250 | 64 | $67 |
+| Enterprise | 40 et plus | 1 | 1024 | 15000 | Illimité | Illimité | Illimité | $86 |
 
 ## Comment une commande de dépôt est placée sous licence
 

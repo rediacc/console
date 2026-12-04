@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: pt
-sourceHash: "73da36c35f3309d8"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "c0e54467655d1b46"
+sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
 # Subscrição e Licenciamento
@@ -20,7 +20,15 @@ O licenciamento decide quantas máquinas uma subscrição abrange e se um reposi
 - **As licenças flutuantes** contam máquinas. Cada máquina detém um slot enquanto está em uso. Consulte [Slots de máquina e clusters](/pt/docs/subscription-licensing-slots).
 - **As licenças de repositório** são ficheiros assinados que autorizam um repositório numa máquina. Trazem os limites do plano e uma expiração. Consulte [O que cada operação precisa](/pt/docs/subscription-licensing-operations).
 
-Os limites dos planos (máquinas por plano, tamanho dos repositórios, emissões mensais, utilizadores, repositórios, CPUs, armazenamento de backups alojado e preços) estão listados na [página de preços](/pt/pricing). Essa página é a fonte única desses números.
+Os limites dos planos vêm de uma única tabela no pacote partilhado, e um teste garante que as células de licenças flutuantes e de equipas da [página de preços](/pt/pricing) coincidem com essa mesma tabela. Cada licença flutuante ativa uma máquina.
+
+| Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina | Preço mensal por licença (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Gratuito |
+| Professional | 1 a 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 a 39 | 1 | 500 | 5000 | Ilimitado | 250 | 64 | $67 |
+| Enterprise | 40 ou mais | 1 | 1024 | 15000 | Ilimitado | Ilimitado | Ilimitado | $86 |
 
 ## Como um comando de repositório é licenciado
 

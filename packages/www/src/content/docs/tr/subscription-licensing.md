@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "73da36c35f3309d8"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "c0e54467655d1b46"
+sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
 # Abonelik ve Lisanslama
@@ -20,7 +20,15 @@ Lisanslama, bir aboneliğin kaç makineyi kapsadığına ve bir deponun oluştur
 - **Kayan lisanslar** makineleri sayar. Her makine kullanımdayken bir yuva tutar. Bkz. [Makine yuvaları ve kümeler](/en/docs/subscription-licensing-slots).
 - **Depo lisansları**, bir makinedeki bir depoya yetki veren imzalı dosyalardır. Plan limitlerini ve bir son kullanma tarihini taşırlar. Bkz. [Her işlemin ihtiyaç duyduğu](/en/docs/subscription-licensing-operations).
 
-Plan limitleri (plan başına makineler, depo boyutu, aylık düzenlemeler, kullanıcılar, depolar, CPU'lar, barındırılan yedek depolama ve fiyatlar) [fiyatlandırma sayfasında](/en/pricing) listelenir. Bu sayfa o sayıların tek kaynağıdır.
+Plan limitleri paylaşılan paketteki tek bir tablodan gelir ve [fiyatlandırma sayfasındaki](/en/pricing) değişken lisans ve ekip hücrelerinin aynı tabloyla uyumlu olduğunu bir test doğrular. Her değişken lisans bir makineyi etkinleştirir.
+
+| Plan | Kayan lisanslar | Lisans başına makine | Depo boyutu (GB) | Aylık kurulum | Kullanıcılar | Depolar | Makine başına CPU | Lisans başına aylık fiyat (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Ücretsiz |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Ücretsiz |
+| Professional | 1 ile 5 arası | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 ile 39 arası | 1 | 500 | 5000 | Sınırsız | 250 | 64 | $67 |
+| Enterprise | 40 ve üzeri | 1 | 1024 | 15000 | Sınırsız | Sınırsız | Sınırsız | $86 |
 
 ## Bir depo komutu nasıl lisanslanır
 

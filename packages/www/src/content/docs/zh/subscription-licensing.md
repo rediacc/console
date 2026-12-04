@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "73da36c35f3309d8"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "c0e54467655d1b46"
+sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
 # 订阅与许可
@@ -20,7 +20,15 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 - **浮动许可证**统计机器数量。每台机器在使用期间占用一个槽位。参见[机器槽位与集群](/zh/docs/subscription-licensing-slots)。
 - **仓库许可证**是签名的文件，授权某台机器上的某一个仓库。它们携带套餐限额和到期时间。参见[每种操作需要什么](/zh/docs/subscription-licensing-operations)。
 
-套餐限额（每个套餐的机器数、仓库大小、每月签发数、用户、仓库、CPU、托管备份存储和价格）列在[定价页面](/zh/pricing)上。该页面是这些数字的唯一来源。
+套餐限额来自共享包中的同一张表，并由测试确保[定价页面](/zh/pricing)上浮动许可证和团队的单元格与这张表一致。每个浮动许可证可激活一台机器。
+
+| 套餐 | 浮动许可证 | 每个许可证的机器数 | 仓库大小 (GB) | 每月设置次数 | 用户 | 仓库 | 每台机器的 CPU | 每个许可证的月价格 (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 免费 |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | 免费 |
+| Professional | 1 至 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 至 39 | 1 | 500 | 5000 | 无限制 | 250 | 64 | $67 |
+| Enterprise | 40 及以上 | 1 | 1024 | 15000 | 无限制 | 无限制 | 无限制 | $86 |
 
 ## 仓库命令如何获得许可
 

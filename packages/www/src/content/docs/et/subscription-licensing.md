@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "73da36c35f3309d8"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "c0e54467655d1b46"
+sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
 # Tellimus ja litsentsid
@@ -20,7 +20,15 @@ Litsentsimine otsustab, mitu masinat tellimus katab ja kas hoidlat tohib luua, s
 - **Ujuvlitsentsid** loevad masinaid. Iga masin hoiab pesa, kui see on kasutusel. Vaata [Masinapesad ja klastrid](/et/docs/subscription-licensing-slots).
 - **Hoidla litsentsid** on allkirjastatud failid, mis volitavad ühte hoidlat ühes masinas. Need kannavad plaani piiranguid ja aegumist. Vaata [Mida iga toiming vajab](/et/docs/subscription-licensing-operations).
 
-Plaani piirangud (masinad plaani kohta, hoidla suurus, kuised väljastused, kasutajad, hoidlad, CPU-d, hostitud varukoopia salvestus ja hinnad) on loetletud [hinnalehel](/et/pricing). See leht on nende arvude ainus allikas.
+Plaani piirangud pärinevad ühest tabelist jagatud paketis ning test tagab, et [hinnalehe](/et/pricing) ujuvlitsentside ja meeskondade lahtrid vastavad samale tabelile. Iga ujuvlitsents aktiveerib ühe masina.
+
+| Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta | Kuuhind litsentsi kohta (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Tasuta |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Tasuta |
+| Professional | 1 kuni 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 kuni 39 | 1 | 500 | 5000 | Piiranguteta | 250 | 64 | $67 |
+| Enterprise | 40 ja rohkem | 1 | 1024 | 15000 | Piiranguteta | Piiranguteta | Piiranguteta | $86 |
 
 ## Kuidas hoidlakäsk litsentsitakse
 

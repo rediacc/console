@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: de
-sourceHash: "73da36c35f3309d8"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "c0e54467655d1b46"
+sourceCommit: "9206c4678dc9eaeed514a0cf23cf301d219aa300"
 ---
 
 # Abonnement & Lizenzierung
@@ -20,7 +20,15 @@ Die Lizenzierung entscheidet, wie viele Maschinen ein Abonnement abdeckt und ob 
 - **Floating-Lizenzen** zählen Maschinen. Jede Maschine hält einen Slot, solange sie genutzt wird. Siehe [Maschinen-Slots und Cluster](/de/docs/subscription-licensing-slots).
 - **Repository-Lizenzen** sind signierte Dateien, die ein Repository auf einer Maschine berechtigen. Sie tragen die Plangrenzen und ein Ablaufdatum. Siehe [Was jede Operation braucht](/de/docs/subscription-licensing-operations).
 
-Die Plangrenzen (Maschinen pro Plan, Repository-Größe, monatliche Ausstellungen, Benutzer, Repositories, CPUs, gehosteter Backup-Speicher und Preise) stehen auf der [Preisseite](/de/pricing). Diese Seite ist die einzige Quelle für diese Zahlen.
+Die Plangrenzen stammen aus einer einzigen Tabelle im gemeinsamen Paket, und ein Test stellt sicher, dass die Zellen für Floating-Lizenzen und Teams auf der [Preisseite](/de/pricing) mit derselben Tabelle übereinstimmen. Jede Floating-Lizenz aktiviert eine Maschine.
+
+| Plan | Floating-Lizenzen | Maschinen pro Lizenz | Repository-Größe (GB) | Setups pro Monat | Benutzer | Repositories | CPUs pro Maschine | Monatspreis pro Lizenz (USD) |
+|---|---|---|---|---|---|---|---|---|
+| Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Kostenlos |
+| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Kostenlos |
+| Professional | 1 bis 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
+| Business | 1 bis 39 | 1 | 500 | 5000 | Unbegrenzt | 250 | 64 | $67 |
+| Enterprise | ab 40 | 1 | 1024 | 15000 | Unbegrenzt | Unbegrenzt | Unbegrenzt | $86 |
 
 ## Wie ein Repository-Befehl lizenziert wird
 
