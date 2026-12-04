@@ -4685,3 +4685,14 @@ def test_gc_removes_a_hold_file_whose_lease_and_item_are_gone(gc_repo):
     done = run_gc(repo.root, "--write")
     assert not ghost.exists(), done.stdout + done.stderr
     assert "ghost" in done.stdout, done.stdout
+
+
+def test_supersedes_trailer_with_a_path_like_id_writes_no_hold(unlanded_tree):
+    """A `Supersedes-Lease:` value that is not a lease id writes no hold file (review e65f3e2f.1)."""
+    rc, lines = release(
+        unlanded_tree, landed=[("redo", ["fix\n\nSupersedes-Lease: ../../escape\n"])]
+    )
+    assert rc == 1, lines
+    assert any("not a lease id" in ln for ln in lines), lines
+    assert not (unlanded_tree.root / ".git" / "escape.hold").exists()
+    assert not list((unlanded_tree.root / ".git").rglob("*escape*.hold"))

@@ -3516,6 +3516,13 @@ def release_holds(root, me, emit, *, landed=(), now=None):
     for lease_by, messages in landed:
         for message in messages:
             for target in SUPERSEDES_RE.findall(message or ""):
+                if not ID_RE.match(target):
+                    emit(
+                        "hold never refused: %r is not a lease id (Supersedes-Lease trailer of %s)"
+                        % (target, lease_by)
+                    )
+                    rc = 1
+                    continue
                 record = _read_hold_raw(root, target) or {}
                 record.update(
                     never=True,
