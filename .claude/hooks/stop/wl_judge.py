@@ -1310,6 +1310,8 @@ def _render_finished(finished):
                 for repo, shas in sorted((row.get("commits") or {}).items())
             )
             hold = row.get("hold")
+            # A hold that could not be read is no named hold: the facts text calls a named hold a legitimate reason to wait, so this row says the reading failed and points at the lander instead.
+            unread = bool(hold) and str(hold).startswith("unknown")
             lines.append(
                 "  #%s: lease %s (%s %s), unlanded commits: %s; %s"
                 % (
@@ -1318,7 +1320,11 @@ def _render_finished(finished):
                     "current worker" if row.get("current") else "past worker",
                     row.get("worker"),
                     commits,
-                    "held for %s" % hold
+                    "hold unreadable (the reading failed, so no hold is named and none is a reason "
+                    "to wait); check it, or land it with ./run.sh worktree land %s"
+                    % row.get("lease")
+                    if unread
+                    else "held for %s" % hold
                     if hold
                     else "no hold, it lands with ./run.sh worktree land %s" % row.get("lease"),
                 )

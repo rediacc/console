@@ -406,3 +406,14 @@ def test_a_generic_box_id_of_another_plan_does_not_name_a_finished_item():
     assert J.settle_finished_reraise(order("Redo W2.3 of PLAN-hash.md"), mine)["verdict"] == "stop"
     sig = J.settle_finished_reraise(order("Redo ee3be061 of PLAN-pricing-coupons.md"), two)
     assert sig["verdict"] == "stop"
+
+
+def test_an_unreadable_hold_is_not_rendered_as_a_named_hold():
+    """A hold whose reader failed must not read as a legitimate reason to wait (review e0e66d69.2); a real hold still does."""
+    text = J.render_facts(facts([W_ITEM], CACHE, hold="unknown (the hold reading failed)"))
+    assert "held for unknown" not in text
+    assert "hold unreadable (the reading failed" in text
+    assert "./run.sh worktree land %s" % LEASE in text
+    named = J.render_facts(facts([W_ITEM], CACHE))
+    assert "held for vm:check" in named
+    assert "hold unreadable" not in named
