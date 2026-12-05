@@ -18,6 +18,7 @@
  */
 
 import {
+  ExecChannelError,
   type ExecChannelClient,
   type ExecRequestFrame,
   encodeFrameHeader,
@@ -104,6 +105,54 @@ function initFor(
   };
 }
 
+/** How long a finished body waits for the sealed stream itself to end before it counts as held open. */
+const SETTLE_WAIT_MS = 5000;
+
+/**
+ * The opened body, closed only once the sealed stream has ended clean: a frame after the final one
+ * (even past the transport's grace) errors the body with its refusal, and a stream still open
+ * after SETTLE_WAIT_MS errors it too, so a trailing frame is never reported as a success.
+ */
+function settledBody(
+  body: ReadableStream<Uint8Array>,
+  settled: Promise<void>
+): ReadableStream<Uint8Array> {
+  const reader = body.getReader();
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const { value, done } = await reader.read();
+        if (!done) {
+          controller.enqueue(value);
+          return;
+        }
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const held = new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () =>
+              reject(
+                new ExecChannelError(
+                  'The sealed response stream stayed open after its final frame.',
+                  'EXEC_CHANNEL_GAP'
+                )
+              ),
+            SETTLE_WAIT_MS
+          );
+        });
+        try {
+          await Promise.race([settled, held]);
+        } finally {
+          clearTimeout(timer);
+        }
+        controller.close();
+      } catch (error) {
+        controller.error(error);
+      }
+    },
+    cancel: (reason) => reader.cancel(reason),
+  });
+}
+
 /** The opened answer to request `n`: the executor's own status, content type and body. */
 async function openedAnswer(
   client: ExecChannelClient,
@@ -117,7 +166,7 @@ async function openedAnswer(
     );
   }
   const opened = await openResponseStream(client, n, response.body);
-  return new Response(opened.body, {
+  return new Response(settledBody(opened.body, opened.settled), {
     status: opened.head.status,
     headers: opened.head.contentType ? { 'content-type': opened.head.contentType } : {},
   });
