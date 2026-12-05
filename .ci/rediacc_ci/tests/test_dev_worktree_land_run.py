@@ -2926,6 +2926,32 @@ def test_all_a_base_run_over_a_checkout_another_land_moved_is_no_verdict(repo, m
     assert "check: new red after the picks (1): check:old" in lines, lines
 
 
+def test_all_a_base_run_that_cannot_take_the_lock_back_refuses_before_any_pick(
+    repo, tmp_path, monkeypatch
+):
+    """The lock cannot be taken back after the base run: the land is refused with the reason, nothing is picked and no step runs."""
+    narrow, runs = fake_ci(tmp_path, [("check:old", True)])
+    sha = new_lease_commit(repo, {"lease.txt": "x\n"}, NONE_BOX)
+    real = run.take_land_lock
+    takes: list[int] = []
+
+    def take(live, label, *args, **kw):
+        takes.append(1)
+        if len(takes) == 2:
+            return None, "the land lock is held by another land"
+        return real(live, label, *args, **kw)
+
+    monkeypatch.setattr(run, "take_land_lock", take)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: NONE_BOX}, narrow=narrow)
+    assert rc == 1, lines
+    assert "refused: the land lock is held by another land; nothing was picked" in lines, lines
+    assert not (repo / "lease.txt").exists(), "no pick ran"
+    assert calls.ran == [], lines
+    assert not any(line.startswith("step picks") for line in lines), lines
+    assert len(runs()) == 1, "only the base run happened"
+
+
 def test_all_a_box_accept_check_runs_no_base(repo, tmp_path):
     """Control: a lease checked by its own Accept commands runs no narrow and so no base."""
     narrow, runs = fake_ci(tmp_path, [("check:old", True)])
