@@ -148,7 +148,7 @@ def _epoch(stamp):
 
 
 def first_mention(jsonl, tree):
-    """The epoch of the first transcript record naming the tree path `tree` as a whole path (not a longer lease id it prefixes), or None. A record with no readable timestamp counts at the last stamp read before it."""
+    """The epoch of the first transcript record naming the tree path `tree` as a whole path (not a longer lease id it prefixes), or None. A record with no readable timestamp counts at the last stamp read before it, else at the next stamp read after it, else at the transcript's modification time."""
     try:
         data = pathlib.Path(jsonl).read_bytes()
     except OSError:
@@ -156,7 +156,8 @@ def first_mention(jsonl, tree):
     if tree.encode("utf-8") not in data:
         return None
     named = re.compile(re.escape(tree) + r"(?![\w-])")
-    last = 0.0
+    last = None
+    undated = False
     for raw in data.decode("utf-8", errors="replace").splitlines():
         try:
             row = json.loads(raw)
@@ -164,10 +165,19 @@ def first_mention(jsonl, tree):
             row = None
         when = _epoch(row.get("timestamp")) if isinstance(row, dict) else None
         if when is not None:
+            if undated:
+                return when
             last = when
-        if named.search(raw):
-            return last
-    return None
+        if not undated and named.search(raw):
+            if last is not None:
+                return last
+            undated = True
+    if not undated:
+        return None
+    try:
+        return pathlib.Path(jsonl).stat().st_mtime
+    except OSError:
+        return None
 
 
 def writer_of(live, lease_id, emit) -> str:
@@ -351,8 +361,10 @@ def _pathspecs(globs):
     return [":(glob)%s" % g for glob in globs for g in expand_braces(glob)]
 
 
-def _log(cwd, rev_range, globs):
-    done = git(cwd, "log", "--format=%H", rev_range, "--", *_pathspecs(globs))
+def _log(cwd, rev_range, globs, after=None):
+    """The commits of `rev_range` touching `globs`; `after` (a unix time) keeps only commits committed after it."""
+    extra = ["--since=%d" % after] if after is not None else []
+    done = git(cwd, "log", "--format=%H", *extra, rev_range, "--", *_pathspecs(globs))
     if done.returncode != 0:
         raise BlameError("git log %s in %s failed: %s" % (rev_range, cwd, _why(done)))
     return done.stdout.split()
@@ -378,6 +390,8 @@ def blame(live, globs, since):
     mine = {key: [g[len(key) + 1 :] for g in globs if g.startswith(key + "/")] for key in subs}
     console = [g for g in globs if not any(g.startswith(key + "/") for key in subs)]
     shas = _log(live, "%s..HEAD" % since, console) if console else []
+    stamp = git(live, "log", "-1", "--format=%ct", since).stdout.strip()
+    marker_time = int(stamp) if stamp.isdigit() else None
     hits = [_hit(live, ".", sha) for sha in shas]
     for key, rel in mine.items():
         if not rel:
@@ -388,8 +402,10 @@ def blame(live, globs, since):
             old = git(live, "rev-parse", "-q", "--verify", "%s^:%s" % (sha, key)).stdout.strip()
             if not new:
                 continue
+            # A gitlink added in this commit has no earlier pointer to bound the span, so the submodule's history up to `new` is cut at the marker commit's time: only commits made since the marker are blamed.
             span = "%s..%s" % (old, new) if old else new
-            hits += [_hit(sub, key, s) for s in _log(sub, span, rel)]
+            after = None if old else marker_time
+            hits += [_hit(sub, key, s) for s in _log(sub, span, rel, after)]
     return hits
 
 

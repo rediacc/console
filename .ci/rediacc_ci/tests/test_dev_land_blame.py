@@ -123,6 +123,46 @@ def test_the_writer_is_the_sub_agent_that_named_the_tree_first(repo, tmp_path, m
     assert "alonger" not in lines[0], lines
 
 
+def test_an_undated_first_mention_counts_at_the_next_stamp_not_at_epoch_zero(tmp_path):
+    tree = str(tmp_path / "worktrees" / "d778-60")
+    path = transcript(
+        tmp_path / "undated.jsonl",
+        [
+            {"message": "cut %s" % tree},
+            {"timestamp": "2026-12-05T06:07:00Z", "message": "later"},
+        ],
+    )
+    got = lb.first_mention(path, tree)
+    assert got == lb._epoch("2026-12-05T06:07:00Z"), got
+
+
+def test_an_undated_mention_after_a_stamp_counts_at_that_stamp(tmp_path):
+    tree = str(tmp_path / "worktrees" / "d778-61")
+    path = transcript(
+        tmp_path / "dated.jsonl",
+        [
+            {"timestamp": "2026-12-05T06:03:00Z", "message": "start"},
+            {"message": "cut %s" % tree},
+            {"timestamp": "2026-12-05T06:09:00Z", "message": "later"},
+        ],
+    )
+    assert lb.first_mention(path, tree) == lb._epoch("2026-12-05T06:03:00Z")
+
+
+def test_an_undated_transcript_with_no_stamp_at_all_falls_back_to_its_mtime(tmp_path):
+    tree = str(tmp_path / "worktrees" / "d778-62")
+    path = transcript(tmp_path / "bare.jsonl", [{"message": "cut %s" % tree}])
+    got = lb.first_mention(path, tree)
+    assert got == pytest.approx(os.stat(path).st_mtime)
+    assert got > 0
+
+
+def test_control_a_transcript_not_naming_the_tree_has_no_mention(tmp_path):
+    tree = str(tmp_path / "worktrees" / "d778-63")
+    path = transcript(tmp_path / "other.jsonl", [{"message": "cut %s1" % tree}])
+    assert lb.first_mention(path, tree) is None
+
+
 def test_control_a_transcript_older_than_the_lease_is_not_read(repo, tmp_path, monkeypatch):
     tree = str(tmp_path / "worktrees" / "d778-50")
     record(repo, "l1", path=tree, owner="d778be9d", created_at="2026-12-05T06:00:00Z")
@@ -215,6 +255,34 @@ def test_a_submodule_path_is_blamed_through_its_gitlink_moves(repo, tmp_path):
         "writer awsub commits=1 leases=l7"
     ], out
     assert any(" private/sub lease=l7 fix: k" in line for line in out), out
+
+
+def test_a_submodule_added_after_the_marker_blames_only_commits_made_since_it(
+    repo, tmp_path, monkeypatch
+):
+    sub_origin = init(tmp_path / "sub-origin")
+    monkeypatch.setenv("GIT_COMMITTER_DATE", "2020-01-01T00:00:00Z")
+    commit(sub_origin, {"src/old.go": "0\n"}, stamped("feat: old", "l0", "awold"))
+    monkeypatch.delenv("GIT_COMMITTER_DATE")
+    plant_marker(repo, sh(repo, "rev-parse", "HEAD"))
+    commit(sub_origin, {"src/new.go": "1\n"}, stamped("feat: new", "l8", "awnew"))
+    sh(
+        repo,
+        "-c",
+        "protocol.file.allow=always",
+        "submodule",
+        "add",
+        "-q",
+        str(sub_origin),
+        "private/sub",
+    )
+    sh(repo, "commit", "-q", "-m", "chore: add sub")
+    out: list[str] = []
+    assert lb.run_blame(repo, ["--paths", "private/sub/src/**"], out.append) == 0
+    assert [line for line in out if line.startswith("writer ")] == [
+        "writer awnew commits=1 leases=l8"
+    ], out
+    assert not any("feat: old" in line for line in out), out
 
 
 def test_a_gate_a_vm_leg_and_a_ci_job_resolve_to_their_paths(repo):
