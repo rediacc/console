@@ -1231,23 +1231,36 @@ def _render_line(rec):
     return line
 
 
+def _blocked_suffix(rec, note):
+    """The "BLOCKED_BY #<ids>: <reason>" segment for an item whose blocking note was overwritten, one group per distinct reason so a later blocker never inherits an earlier one's note; "" when nothing needs showing."""
+    refs = LH.blocked_by(rec.get("text", ""))
+    if not refs:
+        return ""
+    per_ref = rec.get("blocked_notes") or {}
+    fallback = str(rec.get("blocked_note", "")).strip()
+    groups = {}
+    for ref in refs:
+        why = str(per_ref.get(ref) or fallback).strip()
+        if why and why != note:
+            groups.setdefault(why, []).append(ref)
+    return "".join(
+        "  BLOCKED_BY #%s: %s" % (",#".join(rs), why[:120]) for why, rs in groups.items()
+    )
+
+
 def brief_text(rec, cap=None):
-    """basetext + LATEST note only, plus a `BLOCKED_BY` segment when a later update overwrote the blocking note -- the v14 display identity.
+    """basetext + LATEST note + the blocking reason when it differs -- the v14 display identity.
 
     rec['text'] accumulates every state/lease note forever; one live item reached ~20 concatenated update lines and every block that mentioned it printed them all. Logic (DEFAULT_TOKEN scans, lease_state, the reggate token scan) still reads the FULL line; only human-facing rendering goes through here. Items folded before v14 have no basetext, so the fallback splits at the first
-    double space, which is exactly the join the accumulator uses. With a cap, the blocked segment counts against it (cut to a third of the cap at most), and base and note split the rest roughly in half so the newest information survives truncation."""
+    double space, which is exactly the join the accumulator uses. An in-flight item whose blocking note was overwritten by a later update appends a `BLOCKED_BY #<ids>: <reason>` segment, one per distinct reason. With a cap, the blocked segment counts against it (cut to a third of the cap at most), and base and note split the rest roughly in half so the newest information survives truncation."""
     base = (rec.get("basetext") or "").strip()
     if not base:
         base = str(rec.get("text", "")).strip().split("  ", 1)[0]
     note = str(rec.get("lastnote", "")).strip()
     # An in-flight item whose blocking note was overwritten by a later update still shows why it waits.
-    blocked = ""
-    refs = LH.blocked_by(rec.get("text", ""))
-    why = str(rec.get("blocked_note", "")).strip()
-    if refs and why and why != note:
-        blocked = "  BLOCKED_BY #%s: %s" % (",#".join(refs), why[:120])
-        if cap:
-            blocked = blocked[: max(30, cap // 3)]
+    blocked = _blocked_suffix(rec, note)
+    if cap and blocked:
+        blocked = blocked[: max(30, cap // 3)]
     room = max(cap - len(blocked), 2 * 30 + 12) if cap else None
     if not note or note == base or note in base:
         return (base[:room] if cap else base) + blocked
@@ -1448,6 +1461,7 @@ def _fold_events(events, statuses=None):
                         rec["text"] = (rec["text"] + "  BLOCKED_BY:#" + _ref).strip()
                         # The note that introduced the block is the reason; `lastnote` is overwritten by the next --update, so the reason is kept apart for the display line and the judge's BLOCKED fact.
                         rec["blocked_note"] = note
+                        rec.setdefault("blocked_notes", {})[_ref] = note
             elif kind == "lease":
                 rec["state"] = ">"
                 rec["until"] = str(ev.get("until", ""))
