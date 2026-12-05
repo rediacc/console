@@ -573,6 +573,27 @@ def test_a_destroy_failure_during_a_canary_failure_keeps_the_canary_error(
     with pytest.raises(m.PhaseError) as exc:
         v.phase_idempotency()
     assert exc.value.status == 5
+    # The canary's status stays, and the message names both failures and the cluster that may still be billing.
+    assert "canary broke" in str(exc.value.message)
+    assert "destroy broke" in str(exc.value.message)
+    assert "may still be up" in str(exc.value.message)
+
+
+def test_a_clean_destroy_during_a_canary_failure_adds_nothing_to_the_canary_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Control: the destroy succeeded, so the canary's error is untouched."""
+    v = m.Validation(yes=True)
+    monkeypatch.setattr(v, "phase_provision", lambda: None)
+
+    def canary() -> None:
+        raise m.PhaseError(5, "canary broke")
+
+    monkeypatch.setattr(v, "phase_canary", canary)
+    monkeypatch.setattr(v, "phase_destroy", lambda: None)
+    with pytest.raises(m.PhaseError) as exc:
+        v.phase_idempotency()
+    assert (exc.value.status, exc.value.message) == (5, "canary broke")
 
 
 def test_a_destroy_failure_after_a_good_canary_fails_the_phase(
