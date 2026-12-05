@@ -532,6 +532,29 @@ def check_land_after_note():
     return 0 if ok else 1
 
 
+def check_stale_note_overridden():
+    """A spawn that was noted for a land-after lease and then refused later leaves its note; the same description spawned again with no overlap must supersede it with an empty note, so the claim inherits nothing."""
+    root = root_of({})
+    desc = "stale-note-fixture"
+    drive(spawn("Owns: b/f.py" + WHOLE, desc=desc), root)
+    rc, _out, err = drive(spawn("Owns: z/unshared.py" + WHOLE, desc=desc), root)
+    rows = []
+    for path in sorted((BASE / "tmp" / "claude-worklist").glob("*.spawnclaims.depends")):
+        rows += [
+            json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()
+        ]
+    mine = sorted((r for r in rows if r.get("desc") == desc), key=lambda r: r["at"])
+    ok = rc == 0 and len(mine) == 2 and mine[0].get("leases") and mine[-1].get("leases") == []
+    print(
+        "%-78s %s"
+        % (
+            "n3 a later spawn of the same description supersedes a stale land-after note",
+            "ok" if ok else "*** FAIL *** rc=%d %r %s" % (rc, mine, err[:200]),
+        )
+    )
+    return 0 if ok else 1
+
+
 def check_claim_note():
     """`note_depends` then `claim_gate`: the noted spawn's claim carries the leases, another's does not, the note is consumed."""
     syspath.on_sys_path(STOP)
@@ -617,6 +640,7 @@ def check_defect():
 def main():
     fails = check_cases()
     fails += check_land_after_note()
+    fails += check_stale_note_overridden()
     fails += check_claim_note()
     fails += check_defect()
     print("%d failure(s)" % fails)

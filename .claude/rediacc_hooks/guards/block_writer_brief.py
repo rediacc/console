@@ -522,13 +522,13 @@ def run(event):
             % (lease_id, witness, lease_id)
         )
     record = sorted(depends | {lease_id for lease_id, _w in after})
-    if record:
-        try:
-            claims = C.worklist_for(C.project_start({"cwd": cwd})).with_suffix(X.CLAIMS_SUFFIX)
-            X.note_depends(claims, session_id, tool_input.get("description"), record, LOCK_WAIT_S)
-        except Exception as exc:
-            event.warn(
-                "writer-brief-check: the land-after lease(s) %s were not recorded in the spawn claim (%s: %s)."
-                % (", ".join(record), type(exc).__name__, str(exc)[:160])
-            )
+    # Written even when empty: a spawn this guard admitted and `block_plan_concurrency` then refused leaves its note behind, and the next spawn of the same session and description takes the NEWEST note, so an empty one keeps it from inheriting a land-after it did not earn.
+    try:
+        claims = C.worklist_for(C.project_start({"cwd": cwd})).with_suffix(X.CLAIMS_SUFFIX)
+        X.note_depends(claims, session_id, tool_input.get("description"), record, LOCK_WAIT_S)
+    except Exception as exc:
+        event.warn(
+            "writer-brief-check: the land-after lease(s) %s were not recorded in the spawn claim (%s: %s)."
+            % (", ".join(record) or "none", type(exc).__name__, str(exc)[:160])
+        )
     return hookio.ALLOW
