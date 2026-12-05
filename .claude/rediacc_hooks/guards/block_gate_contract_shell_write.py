@@ -14,7 +14,7 @@ THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-
 """
 
 import ast
-import collections
+import difflib
 import os
 import re
 import shlex
@@ -43,6 +43,10 @@ _PATH_LOADERS = frozenset(("run_path", "execfile", "spec_from_file_location"))
 _CODE_LOADERS = frozenset(("exec", "compile", "eval"))
 _MODULE_LOADERS = frozenset(("import_module", "__import__"))
 _LOAD_DEPTH = 3
+# Write code on a line an edit adds to a hook suite (review 85e5bda1.2).
+ADDED_WRITE = re.compile(
+    r"\bopen\s*\(|\.write(lines)?\s*\(|write_(text|bytes)|os\.(replace|rename)|shutil\."
+)
 WRITE_CODE = re.compile(
     r"open\([^)]*,\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]|\.open\(\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]"
     r"|write_text|write_bytes|os\.replace|os\.rename|shutil\.(copy|move)|unlink|writeFileSync|appendFileSync|createWriteStream"
@@ -100,23 +104,49 @@ def _suite_head(path):
     return done.stdout if done.returncode == 0 else None
 
 
-def _script_findings(script, base, depth, suites):
-    """Every hand write `python3 <script>` run from `base` would make, as a list of `(path, how)`."""
+def _script_findings(script, base, depth, suites, follow=True):
+    """Every hand write `python3 <script>` run from `base` would make, as a list of `(path, how)`; `follow` False leaves the scripts it loads unread."""
     direct = "python3 " + shlex.quote(script)
-    return list(_findings(direct, base, shellscan.write_records(direct, base), depth + 1, suites))
+    records = shellscan.write_records(direct, base)
+    return list(_findings(direct, base, records, depth + 1, suites, follow))
+
+
+def _added_lines(head, now):
+    """The lines of `now` an edit of `head` inserted or replaced."""
+    old, new = head.splitlines(), now.splitlines()
+    matcher = difflib.SequenceMatcher(None, old, new, autojunk=False)
+    return [
+        new[k]
+        for tag, _, _, j1, j2 in matcher.get_opcodes()
+        if tag != "equal"
+        for k in range(j1, j2)
+    ]
 
 
 def _suite_additions(script, head, base, depth):
-    """The hand writes an edited hook suite makes that its HEAD text does not (review f690564a.1)."""
-    now = collections.Counter(_script_findings(script, base, depth, False))
-    if not now:
+    """The hand writes an edited hook suite adds to its HEAD text (reviews f690564a.1, 85e5bda1.2, 85e5bda1.4).
+
+    The suite's own writes are compared as a SET against its HEAD copy, both read without following what they load, so where the copy sits does not change what it imports. The walk reads repeated writes once, so a set cannot see an added write identical to a committed one: an edit adding write code to a suite that already shows a registry write is refused for that alone. The scripts the edited suite loads are judged whole, from its real directory."""
+    try:
+        with open(script, encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+    except OSError:
         return []
-    with tempfile.TemporaryDirectory(prefix="gate-contract-head-") as scratch:
-        committed = os.path.join(scratch, os.path.basename(script))
-        with open(committed, "w", encoding="utf-8") as handle:
-            handle.write(head)
-        before = collections.Counter(_script_findings(committed, base, depth, False))
-    return list((now - before).elements())
+    now = set(_script_findings(script, base, depth, False, follow=False))
+    if now:
+        with tempfile.TemporaryDirectory(prefix="gate-contract-head-") as scratch:
+            committed = os.path.join(scratch, os.path.basename(script))
+            with open(committed, "w", encoding="utf-8") as handle:
+                handle.write(head)
+            before = set(_script_findings(committed, base, depth, False, follow=False))
+        added = sorted(now - before)
+        if added:
+            return added
+        if any(ADDED_WRITE.search(line) for line in _added_lines(head, text)):
+            path = min(now)[0]
+            return [(path, "python3, write code added to a hook suite that already writes it")]
+    home = os.path.dirname(os.path.realpath(script))
+    return list(_loaded_scripts(text, "file", base, home, "python3", depth))
 
 
 def _loaded(code):
@@ -140,7 +170,8 @@ def _loaded(code):
             args, into = node.args[:1], modules
         elif name in _PATH_LOADERS:
             args = node.args[1:2] if name == "spec_from_file_location" else node.args[:1]
-            args, into = args + [k.value for k in node.keywords if k.arg == "location"], paths
+            named = [k.value for k in node.keywords if k.arg in ("path_name", "location")]
+            args, into = args + named, paths
         elif name in _CODE_LOADERS:
             args, into = list(node.args) + [k.value for k in node.keywords], paths
         else:
@@ -173,19 +204,11 @@ def _run_dir(run, cwd):
     return os.path.normpath(os.path.join(cwd, str(landed)))
 
 
-def _loaded_scripts(run, text, kind, cwd, depth):
-    """Every hand write a script the Python run loads would make (a literal path, an import, a `-m` module), judged as a direct `python3 <script>` run from the same directory (review f690564a.3)."""
+def _loaded_scripts(text, kind, base, home, loader, depth):
+    """Every hand write a script a Python program loads would make (a literal path, an import, a `-m` module), judged as a direct `python3 <script>` run from `base`, its imports found under `home` (review f690564a.3)."""
     if depth >= _LOAD_DEPTH:
         return
-    base = _run_dir(run, cwd)
-    loader = run.name.rsplit("/", 1)[-1]
-    if kind == "module":
-        paths, modules = [], [text]
-    else:
-        paths, modules = _loaded(text)
-    target = shellscan.script_target(run, cwd) if kind == "file" else None
-    # sys.path[0] is the script's own directory for a file, the working directory otherwise.
-    home = os.path.dirname(os.path.realpath(target)) if target else base
+    paths, modules = ([], [text]) if kind == "module" else _loaded(text)
     scripts = [p if os.path.isabs(p) else os.path.join(base, p) for p in paths if _plain(p)]
     scripts += list(_module_files(modules, home))
     for script in scripts:
@@ -218,7 +241,7 @@ def _plain(path):
     return bool(path) and len(path) <= shellscan.PATH_MAX and "\n" not in path and "\0" not in path
 
 
-def _findings(cmd, cwd, records, depth=0, suites=True):
+def _findings(cmd, cwd, records, depth=0, suites=True, follow=True):
     """Every hand write in `cmd` as `(path, how)`. With `suites`, a tracked hook suite's run yields only the writes its edit adds."""
     suite_runs = set()
     for write in records:
@@ -250,12 +273,15 @@ def _findings(cmd, cwd, records, depth=0, suites=True):
             m = TARGET_TEXT.search(line)
             if m and WRITE_CODE.search(line):
                 yield m.group(0), "%s code" % name
-        if name.startswith("python"):
+        if name.startswith("python") and follow:
+            base, loader = _run_dir(run, cwd), run.name.rsplit("/", 1)[-1]
+            # sys.path[0] is the script's own directory for a file, the working directory otherwise.
+            home = os.path.dirname(os.path.realpath(target)) if target and kind == "file" else base
             module = _module_operand(run.argv)
             if shellscan.program_parse(name, list(run.argv))[0] == "module" and module:
-                yield from _loaded_scripts(run, module, "module", cwd, depth)
+                yield from _loaded_scripts(module, "module", base, home, loader, depth)
             elif text:
-                yield from _loaded_scripts(run, text, kind, cwd, depth)
+                yield from _loaded_scripts(text, kind, base, home, loader, depth)
 
 
 def run(ev):

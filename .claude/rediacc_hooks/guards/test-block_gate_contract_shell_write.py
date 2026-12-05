@@ -45,6 +45,15 @@ HAND_TEXT = "open('scripts/ci-runner/" + "manifest.ts', 'w').write('')\n"
 
 ADDED = ".claude/rediacc_hooks/guards/test-block_scratch_added.py"
 SCRATCH_NEW = ".claude/rediacc_hooks/guards/test-block_scratch_new.py"
+# Review 85e5bda1.2: an edit adding a write the walk reads exactly like one HEAD already makes.
+TWIN = ".claude/rediacc_hooks/guards/test-block_scratch_twin.py"
+TWIN_WRITE = 'p = "scripts/ci-runner/' + 'manifest.ts"\nopen(p, "w").write("")\n'
+QUIET = ".claude/rediacc_hooks/guards/test-block_scratch_quiet.py"
+# Review 85e5bda1.4: a suite importing a sibling is judged from its own directory.
+IMPORTER = ".claude/rediacc_hooks/tests/test_importer.py"
+SIBLING = ".claude/rediacc_hooks/tests/hand_sibling.py"
+TRACKED_SIBLING = ".claude/rediacc_hooks/tests/kept_sibling.py"
+IMPORTER_OK = ".claude/rediacc_hooks/tests/test_importer_ok.py"
 
 
 def _checkout():
@@ -55,6 +64,11 @@ def _checkout():
         (SUITE, SUITE_TEXT),
         (ADDED, SUITE_TEXT),
         (SCRATCH_NEW, "# at HEAD\n"),
+        (TWIN, SUITE_TEXT),
+        (QUIET, SUITE_TEXT),
+        (IMPORTER, "import hand_sibling\n"),
+        (TRACKED_SIBLING, HAND_TEXT),
+        (IMPORTER_OK, "import kept_sibling\n"),
         (HAND, HAND_TEXT),
     ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -62,7 +76,21 @@ def _checkout():
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
     for argv in (
         ["git", "init", "-q", str(CHECKOUT)],
-        [*git, "-C", str(CHECKOUT), "add", "--", SUITE, ADDED, SCRATCH_NEW],
+        [
+            *git,
+            "-C",
+            str(CHECKOUT),
+            "add",
+            "--",
+            SUITE,
+            ADDED,
+            SCRATCH_NEW,
+            TWIN,
+            QUIET,
+            IMPORTER,
+            TRACKED_SIBLING,
+            IMPORTER_OK,
+        ],
         [*git, "-C", str(CHECKOUT), "commit", "-q", "--no-verify", "-m", "seed"],
     ):
         subprocess.run(argv, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -70,6 +98,11 @@ def _checkout():
         (SUITE, SUITE_TEXT + "# edited past HEAD\n"),
         (ADDED, SUITE_TEXT + HAND_TEXT),
         (SCRATCH_NEW, SUITE_TEXT),
+        (TWIN, SUITE_TEXT + TWIN_WRITE),
+        (QUIET, SUITE_TEXT + "print(WORLD)\n"),
+        (IMPORTER, "import hand_sibling\n# edited past HEAD\n"),
+        (SIBLING, HAND_TEXT),
+        (IMPORTER_OK, "import kept_sibling\n# edited past HEAD\n"),
         (OUTSIDE, SUITE_TEXT),
         (UNTRACKED, SUITE_TEXT),
     ):
@@ -93,6 +126,11 @@ SCRIPTS = [
     ("that suite through runpy", here(runpy_of(ADDED)), True),
     ("that suite through a cd", here("cd .claude && python3 ../" + ADDED), True),
     ("a tracked suite whose edit adds scratch writes", here("python3 " + SCRATCH_NEW), True),
+    ("an edit adding a write HEAD already reads as one", here("python3 " + TWIN), True),
+    ("that edit through runpy", here(runpy_of(TWIN)), True),
+    ("an edit adding no write to a writing suite", here("python3 " + QUIET), False),
+    ("an edited suite importing a hand writer", here("python3 " + IMPORTER), True),
+    ("an edited suite importing a tracked module", here("python3 " + IMPORTER_OK), False),
     ("the suite text outside the hook suites", here("python3 " + OUTSIDE), True),
     ("an untracked suite beside the hook suites", here("python3 " + UNTRACKED), True),
     ("an untracked suite through runpy", here(runpy_of(UNTRACKED)), True),
@@ -140,6 +178,17 @@ SCRIPTS = [
     ("stdlib imports beside it", here("cd scripts && python3 -c 'import os, json'"), False),
     ("a module run of the stdlib", here("cd scripts && python3 -m json.tool /dev/null"), False),
     ("runpy of a script that does not exist", here(runpy_of("scripts/none.py")), False),
+    # Review 85e5bda1.1: the keyword spelling of run_path.
+    (
+        "that script through run_path(path_name=)",
+        here("python3 -c \"import runpy; runpy.run_path(path_name='%s')\"" % HAND),
+        True,
+    ),
+    (
+        "run_path(path_name=) of a missing script",
+        here("python3 -c \"import runpy; runpy.run_path(path_name='scripts/none.py')\""),
+        False,
+    ),
     ("a reader of the hand script", here("cat " + HAND), False),
 ]
 
