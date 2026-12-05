@@ -899,7 +899,9 @@ class Plan:
 
 
 def repo_root():
-    rc, out, _ = run_git(["rev-parse", "--show-toplevel"], cwd=os.getcwd())
+    import wl_core
+
+    rc, out, _ = run_git(["rev-parse", "--show-toplevel"], cwd=str(wl_core.project_start()))
     if rc != 0:
         raise RefusalError("not inside a git repository")
     return out

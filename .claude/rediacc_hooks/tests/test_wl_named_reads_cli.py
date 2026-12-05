@@ -99,7 +99,7 @@ def test_unavailable_output_ages_are_named(monkeypatch, capsys):
     def boom():
         raise OSError("sf6-injected")
 
-    monkeypatch.setattr(wl_cli.os, "getcwd", boom)
+    monkeypatch.setattr(wl_cli, "_task_root_here", boom)
     assert wl_cli._annotated_running(["a1", "b2"], "abcd1234") == "a1, b2"
     assert "output ages unavailable (OSError: sf6-injected)" in capsys.readouterr().err
 

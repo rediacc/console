@@ -36,6 +36,8 @@
  * _local_landing_main, and both readers name the record file the landing
  * verb writes. test-landing-store.py is the behavioural half.
  *
+ * THE CWD RULE (item #6954cbf2, 2026-12-05). The same incident class, one level wider: a bare `os.getcwd()` / `Path.cwd()` used as a ROOT in `.claude/hooks/stop/wl_*.py` reads whatever tree the process happened to start in, so a hook started from a lease or a subdirectory read the wrong writers, transcripts and projects directory (wl_cli `live_plans`, the task directory, `projects_dirs`; wl_git `repo_root`). A root comes from project_start(). Two spellings are admitted: the trailing `... or os.getcwd()` after a project_root(project_start()) resolution, and a site named in CWD_ALLOW with the reason cwd is genuinely the right answer there. CWD_PENDING names sites that are bugs in files outside the fixing item's ownership; each is a tracked fix, and an entry whose site disappeared fails the gate so the list cannot rot.
+ *
  * ---- gate ----
  * step: Worklist path resolution
  * needs: node
@@ -59,6 +61,26 @@ const FREEZE_ADMISSION_FN = "pr_freeze_refusal";
 const OK = /worklist_for\(\s*(?:[A-Za-z_][A-Za-z0-9_]*\.)?project_start\(/;
 /** Its own definition and self-contained twin are not call sites. */
 const DEFINITION = /def\s+(worklist_for|_local_worklist_path)\b/;
+/** Sites where the process cwd is genuinely the right answer: the file, a substring of the line, and why. */
+const CWD_ALLOW: { file: string; text: string; why: string }[] = [
+  { file: "wl_core.py", text: "return os.getcwd()", why: "project_start()'s own last rung, the floor of the ladder" },
+  { file: "wl_cli.py", text: 'event.get("cwd") or os.getcwd()', why: "the hook event's own cwd; getcwd only when the event carries none" },
+  { file: "wl_models.py", text: "pathlib.Path.cwd().resolve()", why: "last ancestor walk for a file lookup, after the hook file's own ancestors" },
+  { file: "wl_store.py", text: "pathlib.Path.cwd().resolve()", why: "last ancestor walk for a module lookup, after the hook file's own ancestors" },
+  { file: "wl_resprofile.py", text: "Path(cwd or os.getcwd())", why: "in_scope asks whether the given or process cwd lies inside the repo; cwd is the question" },
+  { file: "wl_reggate.py", text: "else os.getcwd()", why: "--prove defaults its target to the directory the operator typed it in" },
+  { file: "wl_proofcheck.py", text: "i, cwd = 1, os.getcwd()", why: "resolves `git -C` against the directory the judged command will itself run in" },
+  { file: "wl_review.py", text: "where = cwd or os.getcwd()", why: "review_root asks which bound tree the typed verb's cwd lies in" },
+];
+/** Bugs in files outside item #6954cbf2's Owns, to be fixed with the same project_start() routing. */
+const CWD_PENDING: { file: string; text: string; why: string }[] = [
+  { file: "wl_prreview.py", text: "session_subagents_dir(str(pathlib.Path.cwd())", why: "default_asked_ok locates the lead transcript from cwd instead of project_start()" },
+  { file: "wl_liveproof.py", text: "session_subagents_dir(os.getcwd()", why: "lead_transcript locates the lead transcript from cwd instead of project_start()" },
+];
+const CWD_CALL = /\bos\.getcwd\(\)|\bPath\.cwd\(\)/;
+/** `X(project_start/root(...)) or os.getcwd()`: the cwd is only the floor after a real resolution, and the resolution itself does not take cwd. */
+const CWD_FALLBACK = /\bproject_(?:root|start)\([^\n]*\)\s*or\s*os\.getcwd\(\)/;
+
 /** Floor for the corpus: see the VACUOUS refusal in main(). */
 const MIN_CALL_SITES = 10;
 
@@ -201,6 +223,40 @@ function scan(
         line: i + 1,
         text: line.trim().slice(0, 100),
         why,
+      });
+    });
+  }
+  return out;
+}
+
+/** Bare cwd used as a root in a stop-hook wl_*.py. `used` collects the allowlist entries that matched, for the staleness check. */
+function scanCwd(
+  files: string[],
+  allow: { file: string; text: string; why: string }[],
+  used: Set<{ file: string; text: string; why: string }>,
+  relOf: (f: string) => string = (f) => path.basename(f),
+): Finding[] {
+  const out: Finding[] = [];
+  for (const f of files) {
+    const lines = fs.readFileSync(f, "utf-8").split("\n");
+    lines.forEach((line, i) => {
+      if (line.trimStart().startsWith("#") || !CWD_CALL.test(line)) return;
+      if (/project_(?:root|start)\(\s*os\.getcwd\(\)/.test(line)) {
+        out.push({
+          file: relOf(f), line: i + 1, text: line.trim().slice(0, 100),
+          why: "project_root/project_start fed os.getcwd() skips the CLAUDE_PROJECT_DIR rung; call project_start() with no cwd",
+        });
+        return;
+      }
+      if (CWD_FALLBACK.test(line)) return;
+      const hit = allow.find((a) => a.file === path.basename(f) && line.includes(a.text));
+      if (hit) {
+        used.add(hit);
+        return;
+      }
+      out.push({
+        file: relOf(f), line: i + 1, text: line.trim().slice(0, 100),
+        why: "bare process cwd used as a root: a hook started from a lease or a subdirectory reads the wrong tree. Route it through C.project_start() / C.project_root(C.project_start()), or add a CWD_ALLOW entry naming why cwd is right",
       });
     });
   }
@@ -386,6 +442,39 @@ function selftest(): void {
   }
   console.log("  PASS  the same shape in another file, or another function of githooks.py, is caught");
 
+  // CWD RULE plants and controls.
+  const cw = (name: string, body: string): string => w(name, body);
+  const none = new Set<{ file: string; text: string; why: string }>();
+  const bareCwd = scanCwd([cw("wl_x.py", "def f():\n    return X.live_plans(os.getcwd(), s, fold)\n")], [], none);
+  const pathCwd = scanCwd([cw("wl_y.py", "def f():\n    return pathlib.Path.cwd()\n")], [], none);
+  const fedCwd = scanCwd([cw("wl_z.py", "def f():\n    return C.project_root(os.getcwd()) or os.getcwd()\n")], [], none);
+  if (bareCwd.length !== 1 || pathCwd.length !== 1 || fedCwd.length !== 1) {
+    console.error(`  FAIL  a bare cwd root was not caught: ${JSON.stringify([bareCwd, pathCwd, fedCwd])}`);
+    process.exit(1);
+  }
+  console.log("  PASS  a bare os.getcwd()/Path.cwd() root, and project_root(os.getcwd()), are caught");
+  const okCwd = scanCwd(
+    [cw("wl_ok.py", "def f():\n    r = pathlib.Path(C.project_root(C.project_start()) or os.getcwd())\n    # os.getcwd() in prose\n    return r\n")],
+    [], none,
+  );
+  if (okCwd.length !== 0) {
+    console.error(`  FAIL  CONTROL: the project_start fallback or a comment was reported: ${JSON.stringify(okCwd)}`);
+    process.exit(1);
+  }
+  console.log("  PASS  CONTROL: the trailing `or os.getcwd()` after project_start() and prose are silent");
+  const entry = { file: "wl_al.py", text: "return os.getcwd()", why: "floor" };
+  const used = new Set<{ file: string; text: string; why: string }>();
+  if (scanCwd([cw("wl_al.py", "def f():\n    return os.getcwd()\n")], [entry], used).length !== 0 || !used.has(entry)) {
+    console.error("  FAIL  CONTROL: an allowlisted site was reported or not recorded as used");
+    process.exit(1);
+  }
+  console.log("  PASS  CONTROL: an allowlisted site is silent and recorded as used");
+  const unused = scanCwd([cw("wl_al2.py", "def f():\n    return 1\n")], [entry], new Set());
+  if (unused.length !== 0) {
+    console.error("  FAIL  CONTROL: a clean file was reported");
+    process.exit(1);
+  }
+
   const core = `LANDING_RECORD_NAME = "${LANDING_RECORD}"\n\n\ndef project_root(start):\n    tree = checkout_root(start)\n    return landing_main(tree) or tree\n\n\ndef landing_main(tree):\n    return None\n`;
   const cli = `def _local_landing_main(tree):\n    return tree / ".git" / "${LANDING_RECORD}"\n\n\ndef _local_worklist_path(start):\n    root = _local_landing_main(start) or start\n    return root\n`;
   const ok = landingPins(core, cli);
@@ -432,7 +521,7 @@ function selftest(): void {
 function main(): void {
   if (process.argv.includes("--selftest")) {
     selftest();
-    console.log("check-worklist-path-resolution: selftest ok (14 controls)");
+    console.log("check-worklist-path-resolution: selftest ok (18 controls)");
     return;
   }
   if (!fs.existsSync(HOOKS)) {
@@ -484,7 +573,23 @@ function main(): void {
     process.exit(1);
   }
 
-  const findings = scan(files);
+  const stopFiles = pyFiles(path.join(HOOKS, "stop")).filter(
+    (p) => path.basename(p).startsWith("wl_") && isHookSource(path.join(HOOKS, "stop"), p),
+  );
+  if (stopFiles.length < 10) {
+    console.error(`✗ VACUOUS: only ${stopFiles.length} wl_*.py file(s) under .claude/hooks/stop for the cwd rule`);
+    process.exit(1);
+  }
+  const usedCwd = new Set<{ file: string; text: string; why: string }>();
+  const cwdFindings = scanCwd(stopFiles, [...CWD_ALLOW, ...CWD_PENDING], usedCwd);
+  const staleCwd = [...CWD_ALLOW, ...CWD_PENDING].filter((a) => !usedCwd.has(a));
+  if (staleCwd.length > 0) {
+    console.error("✗ stale cwd allowlist entr(ies), the site no longer exists; remove them:");
+    for (const a of staleCwd) console.error(`  ${a.file}: ${a.text}`);
+    process.exit(1);
+  }
+
+  const findings = [...scan(files), ...cwdFindings];
   if (findings.length > 0) {
     console.error(
       `✗ ${findings.length} worklist path resolution(s) bypassing the shared ladder:\n`,

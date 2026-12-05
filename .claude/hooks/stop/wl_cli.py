@@ -104,17 +104,23 @@ def _identity_or_die(me, die):
         die(msg)
 
 
+def _live_plans_here(fold, session_id):
+    """`wl_planconc.live_plans` rooted at the project start (CLAUDE_PROJECT_DIR, then this hook file's repo, then cwd), never the bare process cwd: a hook started from a lease or a subdirectory would otherwise read that directory's writers."""
+    import wl_planconc as X
+
+    return X.live_plans(str(C.project_start()), session_id, fold)
+
+
 def _plan_hold(fold, item_id, session_id):
     """([holder plan, ...], reason) when the plan-concurrency spawn guard would refuse a writer for this item right now (agent/plans/PLAN-plan-priority-concurrency.md section 5b); ([], "") when it would not, or when the live plans cannot be read (the queue lease is then refused, with the read failure on stderr)."""
     rec = fold.by_id.get(item_id)
     if rec is None:
         return [], ""
     try:
-        import wl_planconc as X
         import wl_planorder as PO
 
         root = C.project_root(C.project_start())
-        live = X.live_plans(os.getcwd(), session_id, fold)
+        live = _live_plans_here(fold, session_id)
         got = PO.hold(rec, live, PO.xinfo_for(root))
     except Exception as exc:
         print("plan-concurrency: not judged (%s: %s)" % (type(exc).__name__, exc), file=sys.stderr)
@@ -1652,7 +1658,7 @@ def _lead_transcript(me):
     sid = C.resolve_session_id() or me
     if not sid:
         return None
-    root = C.project_root(C.project_start({"cwd": os.getcwd()}))
+    root = C.project_root(C.project_start())
     # Every transcript directory (C.projects_dirs): a landing session writes under the landing tree's name, not the main checkout's. The resolution is wl_roster.session_subagents_dir's, per directory: a session with a directory or a transcript there, then a full id in the first directory, then a prefix only when exactly one session carries it.
     projs = [p for p in C.projects_dirs(root, base=RPT._projects_dir()) if p.is_dir()]
     for proj in projs:
@@ -2102,9 +2108,7 @@ def _item_cli(argv, worklist):
             # The rows carry their plan rank inside each band (agent/plans/PLAN-plan-priority-concurrency.md T9), and an item a live plan holds says so. The live plans are the spawn guard's own estimate; a read that fails leaves the rows unannotated, never missing.
             _live = None
             with contextlib.suppress(Exception):
-                import wl_planconc as X
-
-                _live = X.live_plans(os.getcwd(), C.resolve_session_id() or me or None, fold)
+                _live = _live_plans_here(fold, C.resolve_session_id() or me or None)
             print(
                 CK.guided_slice(
                     fold, me or None, None, me or None, root, full=True, live_plans=_live
@@ -2628,6 +2632,12 @@ def _relay_cli(argv, worklist, me, die):
     )
 
 
+def _task_root_here():
+    """The harness task directory of the project start: the munged project path under the per-user temp dir. Munging keeps only [A-Za-z0-9] and joins under one fixed parent, so no start can name a path outside it."""
+    munged = re.sub(r"[^A-Za-z0-9]", "-", str(C.project_start()))
+    return os.path.join(tempfile.gettempdir(), "claude-%d" % os.getuid(), munged)
+
+
 def _annotated_running(ids, me):
     """Render harness-reported running task ids with their output-file age.
 
@@ -2642,8 +2652,7 @@ def _annotated_running(ids, me):
         # Resolve the task directory by SESSION PREFIX. The liveness module derives it from a full session id supplied by the harness event, and there is no event on this path -- a --lease is a plain CLI call. The first cut passed an empty id, found no files, and annotated nothing
         # while still printing a confident list: a check that silently could not
         # fire, which is worse than no check because the caller reads the bare ids as verified.
-        munged = re.sub(r"[^A-Za-z0-9]", "-", os.getcwd())
-        root = os.path.join(tempfile.gettempdir(), "claude-%d" % os.getuid(), munged)
+        root = _task_root_here()
         base = ""
         with contextlib.suppress(OSError):
             for d in sorted(os.listdir(root)):
@@ -2988,7 +2997,7 @@ def _adopt_cli(argv):
 
     sid = C.resolve_session_id() or me
     # The directory holding this session's own transcript (C.projects_dirs: the main checkout's, or the landing tree's for a landing session), since a compaction successor and its predecessor write side by side.
-    dirs = C.projects_dirs(C.project_root(os.getcwd()))
+    dirs = C.projects_dirs(C.project_root(C.project_start()))
     projects = dirs[0] if dirs else ""
     transcript = os.environ.get("CLAUDE_TRANSCRIPT_PATH")
     if transcript:
@@ -3904,7 +3913,7 @@ def _armed_world(root, worklist, fold, me):
         import wl_roster
 
         sid = C.resolve_session_id() or me
-        sub = wl_roster.session_subagents_dir(os.getcwd(), sid)
+        sub = wl_roster.session_subagents_dir(str(C.project_start()), sid)
         if sub is None:
             world.agents_why = "the subagents directory of session %s cannot be located" % sid[:8]
         else:
@@ -4486,7 +4495,9 @@ def main():
         _identity_or_die(me, _die2)
         # WORKLIST_PUBLISH_ROOT lets a test point the snapshot somewhere harmless. Without it the L1 harness ran --publish with the real repo as cwd and left agent/pr/l1probe.md in a TRACKED directory: a suite that dirties a shared working tree, which is the one thing this repo's sessions cannot tolerate from each other.
         root = pathlib.Path(
-            os.environ.get("WORKLIST_PUBLISH_ROOT") or C.project_root(os.getcwd()) or os.getcwd()
+            os.environ.get("WORKLIST_PUBLISH_ROOT")
+            or C.project_root(C.project_start())
+            or os.getcwd()
         )
         # THE BRANCH DEFAULTS TO HEAD'S (R20260924.22). A `--publish <me>` with no branch used to print usage and write nothing, and on 2026-09-24 a session spent three calls finding that out after a commit guard judged the snapshot this call was meant to write. `symbolic-ref`, not `rev-parse --abbrev-ref`: a detached HEAD answers EMPTY here rather than the literal "HEAD", so it still asks for a branch instead of writing agent/pr/HEAD.md (the same reason wl_core.git_branch gives).
         branch = sys.argv[3] if len(sys.argv) > 3 else ""
