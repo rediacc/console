@@ -22,7 +22,7 @@ Body-Sig: 46eb8c901b4716d4
 Anchor: in-diff
 Claim: The new no-store branch of runUnlock (`if (!storeId) return fail(...)`) and the `unexpected` classification path have no provider-level test; the only coverage of no-store is the UnlockPanel text test, which mocks the provider and cannot fail if runUnlock regresses.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 1d5ddd0088eac10800ae3e47cf8583dd473ba995 | d778be9d 2026-12-05T12:53:52Z
 
 ### 90df995f.2 [low] src/services/config.service.ts:3526
 Anchor: in-diff
