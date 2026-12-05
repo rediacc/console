@@ -102,7 +102,7 @@ const DUMMY: Record<string, string> = {
   AI_GATEWAY_LOGS_TOKEN: 'boot-matrix-ai-gateway-logs-token',
   CLOUDFLARE_ACCOUNT_ID: '0123456789abcdef0123456789abcdef',
   ROOT_EMAIL: 'root@example.com',
-  AWS_SES_ACCESS_KEY_ID: 'AKIABOOTMATRIX000000',
+  AWS_SES_ACCESS_KEY_ID: 'boot-matrix-ses-access-key-id',
   AWS_SES_SECRET_ACCESS_KEY: 'boot-matrix-ses-secret-access-key',
   AWS_SES_REGION: 'eu-central-1',
   AWS_SES_FROM: 'noreply@example.com',

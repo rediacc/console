@@ -875,6 +875,32 @@ def pem_body(text: str) -> tuple[int, bool]:
     return count, stopped
 
 
+# A KNOWN SYNTHETIC FIXTURE IS NOT A KEY (PR-TASK 29d3123a, measured 2026-12-05). `73a2b777b5` and `93a6433f23` on 1121-1 added the boot-matrix SES fixture, an AWS-key-id-shaped literal no AWS account issued, and the scan refused every backup sync of 1121-1 from 2026-12-02 on (1807 FAILED lines in `<git-dir>/rediacc-backup/log`). The range cannot be rewritten, so each entry here admits ONE exact literal, named by its sha256 so this file carries no key shape, in the exact paths listed and nowhere else: any other value of the same shape, the same literal in any other path, and a real shape beside it on the same line are all still refused (`test_githook_backup_ref.py`). An admitted hit is printed on every scan that meets it, never passed in silence. The fixture files at HEAD carry a value off the key shape (the test `test_the_admitted_fixture_is_gone_from_the_tree` holds them to it), so an entry only covers history and never grows.
+BACKUP_SECRET_FIXTURES: tuple[dict, ...] = (
+    {
+        "paths": (
+            "workers/account/src/__tests__/boot-matrix.test.ts",
+            "workers/account/src/__tests__/boot-matrix-enterprise.test.ts",
+        ),
+        "sha256": "69bf92cd58a35a600f9df83a836fd509a85b31428dc603319c350165acc5aac3",
+        "reason": (
+            "BLOCKER: the AWS_SES_ACCESS_KEY_ID value `AKIABOOTMATRIX` plus six zeros that commits 73a2b777b5 and 93a6433f23"
+            " added to the account boot-matrix tests is a synthetic fixture no AWS account issued, and 1121-1 may not be"
+            " rewritten to drop it; retire this entry once both commits' content is on a remote (`--not --remotes` then skips it)"
+        ),
+    },
+)
+_DIFF_DST = "+++ b/"
+
+
+def _fixture_admits(path: str, literal: str) -> bool:
+    """Whether `literal`, a secret-shape match on an added line of `path`, is an admitted synthetic fixture (`BACKUP_SECRET_FIXTURES`)."""
+    digest = hashlib.sha256(literal.encode("utf-8")).hexdigest()
+    return any(
+        entry["sha256"] == digest and path in entry["paths"] for entry in BACKUP_SECRET_FIXTURES
+    )
+
+
 def backup_exclusions(repo: str, lines: list[list[str]]) -> list[str]:
     """Each line's remote old oid that is a commit here: the history the remote already holds under these refs. An old oid missing here is left out, which only widens the scan."""
     out: list[str] = []
@@ -888,9 +914,9 @@ def backup_exclusions(repo: str, lines: list[list[str]]) -> list[str]:
 
 
 def outgoing_secret_shapes(
-    repo: str, lines: list[list[str]], exclude: list[str]
+    repo: str, lines: list[list[str]], exclude: list[str], admitted: list[str] | None = None
 ) -> tuple[list[str], str]:
-    """`(offenders, unchecked)`: each new commit (`<tips> --not --remotes <exclude>`) whose patch ADDS a line carrying a secret shape, as `<sha12> <subject>: <shape>`, and a non-empty `unchecked` when the range or the scanner could not be read. Streamed, so a long first sync never holds its whole patch in memory."""
+    """`(offenders, unchecked)`: each new commit (`<tips> --not --remotes <exclude>`) whose patch ADDS a line carrying a secret shape, as `<sha12> <subject>: <shape>`, and a non-empty `unchecked` when the range or the scanner could not be read. Streamed, so a long first sync never holds its whole patch in memory. A shape whose every match on the line is an admitted synthetic fixture (`BACKUP_SECRET_FIXTURES`) is appended to `admitted` as `<sha12> <path>` instead, once per commit and path."""
     tips = [line[1] for line in lines if line[1] != cp.ZERO_OID]
     if not tips:
         return [], ""
@@ -905,6 +931,9 @@ def outgoing_secret_shapes(
         "--no-color",
         "--no-ext-diff",
         "--no-textconv",
+        # Pinned so the `+++ b/<path>` header the fixture allowlist reads is the same under any `diff.noprefix` or `diff.mnemonicPrefix` the user's git config sets.
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
         "--format=%x1e%H%x1f%s",
         *tips,
         "--not",
@@ -913,7 +942,7 @@ def outgoing_secret_shapes(
     ]
     offenders: list[str] = []
     seen: set[tuple[str, str]] = set()
-    sha = subject = ""
+    sha = subject = path = ""
     try:
         proc = subprocess.Popen(argv, cwd=repo, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     except OSError as exc:
@@ -961,6 +990,10 @@ def outgoing_secret_shapes(
                 if text.startswith("diff "):
                     cols = 0
                     pem = None
+                    path = ""
+                    continue
+                if not cols and text.startswith(_DIFF_DST):
+                    path = text[len(_DIFF_DST) :]
                     continue
                 if not cols or text[:cols] != "+" * cols:
                     # A header an earlier commit added shows here only as a context line, so it opens the count for a body this commit adds under it (review ff1355d4.1); any other non-added line closes it.
@@ -983,6 +1016,12 @@ def outgoing_secret_shapes(
                         pem = None
                 for shape in shapes_in(added):
                     if shape != PEM_SHAPE:
+                        hits = [m.group(0) for m in re.finditer(shape, added)]
+                        if hits and all(_fixture_admits(path, hit) for hit in hits):
+                            note = "%s %s" % (sha[:12], path)
+                            if admitted is not None and note not in admitted:
+                                admitted.append(note)
+                            continue
                         _flag(shape)
                         continue
                     head = _PEM_HEAD_RE.search(added)
@@ -1014,8 +1053,13 @@ def backup_push(repo: str, url: str, lines: list[list[str]]) -> int:
     exclude = backup_exclusions(repo, lines)
     leaks, unchecked = outgoing_session_leaks(repo, lines, exclude)
     secrets: list[str] = []
+    admitted: list[str] = []
     if not unchecked and not leaks:
-        secrets, unchecked = outgoing_secret_shapes(repo, lines, exclude)
+        secrets, unchecked = outgoing_secret_shapes(repo, lines, exclude, admitted)
+    for note in admitted:
+        sys.stderr.write(
+            "commit-policy: admitted a synthetic fixture (BACKUP_SECRET_FIXTURES): %s\n" % note
+        )
     if unchecked:
         return _refuse(
             "UNCHECKED: the new commits of this backup push could not be scanned (%s).\n"

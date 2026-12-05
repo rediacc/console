@@ -58,7 +58,7 @@ const DUMMY: Record<string, string> = {
   ACCOUNT_CONFIG_SERVER_KEY: 'boot-matrix-config-server-key-of-32-chars',
   ACCOUNT_BACKUP_STORE_KEK: 'boot-matrix-backup-store-kek-of-32-chars!',
   ROOT_EMAIL: 'root@example.com',
-  AWS_SES_ACCESS_KEY_ID: 'AKIABOOTMATRIX000000',
+  AWS_SES_ACCESS_KEY_ID: 'boot-matrix-ses-access-key-id',
   AWS_SES_SECRET_ACCESS_KEY: 'boot-matrix-ses-secret-access-key',
   AWS_SES_REGION: 'eu-central-1',
   AWS_SES_FROM: 'noreply@example.com',
