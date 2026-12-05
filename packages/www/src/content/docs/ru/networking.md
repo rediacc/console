@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ru
-sourceHash: "c025d06c5e0f700a"
-sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+sourceHash: "fc64105ce4d0a360"
+sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
 ---
 
 # Сеть

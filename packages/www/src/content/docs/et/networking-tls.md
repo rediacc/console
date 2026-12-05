@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: et
-sourceHash: "0c0ce32b91663a22"
-sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
+sourceHash: "fac0d7d523070cd5"
+sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
 ---
 
 # TLS-sertifikaadid

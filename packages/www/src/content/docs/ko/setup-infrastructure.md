@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3.2
 language: ko
-sourceHash: "825adc4e3a8a87a2"
-sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+sourceHash: "ce73e7fb6eaf3c10"
+sourceCommit: "ee7c0947f5b215a3c314a58358e6260795c50bbb"
 ---
 
 # 공개 트래픽 설정
