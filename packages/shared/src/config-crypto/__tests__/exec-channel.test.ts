@@ -5,7 +5,7 @@
  * the executor.
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getCommand } from '../../cli-contract/index.js';
 import { omitKey } from '../../utils/omit-key.js';
 import { fromBase64 } from '../aes.js';
@@ -340,6 +340,46 @@ describe('response frames', () => {
     await expect(collect(refused.body)).rejects.toMatchObject({
       code: 'EXEC_CHANNEL_GAP',
     });
+  });
+
+  it('a frame arriving after the grace is refused through `settled` (control: a clean end resolves it)', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const { client, executor } = await grantedPair();
+      await executor.openRequest(await client.sealRequest(text('1')));
+      const head = { status: 200, contentType: 'text/plain' };
+      const lines = await sealedLines(sealResponseStream(executor, 1, head, streamOf('x', 'y')));
+      const open = async (sent: string[], later: string[], end: boolean) => {
+        let feed!: ReadableStreamDefaultController<Uint8Array>;
+        const sealed = new ReadableStream<Uint8Array>({
+          start(controller) {
+            feed = controller;
+            for (const line of sent) controller.enqueue(text(`${line}\n`));
+          },
+        });
+        const opened = await openResponseStream(client, 1, sealed);
+        const drained = collect(opened.body);
+        let text_: string | undefined;
+        void drained.then((value) => {
+          text_ = value;
+        });
+        // The pull that arms the grace timer runs on a later tick than the first advance.
+        for (let i = 0; i < 50 && text_ === undefined; i++) {
+          await vi.advanceTimersByTimeAsync(300);
+          await new Promise<void>((resolve) => setImmediate(resolve));
+        }
+        expect(text_).toBe('xy');
+        for (const line of later) feed.enqueue(text(`${line}\n`));
+        if (end) feed.close();
+        return opened.settled;
+      };
+      await expect(open(lines, [], true)).resolves.toBeUndefined();
+      await expect(open(lines, [lines[1] as string], false)).rejects.toMatchObject({
+        code: 'EXEC_CHANNEL_GAP',
+      });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('a request sealed for the executor does not open as a response (directions differ)', async () => {

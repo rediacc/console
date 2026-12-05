@@ -205,13 +205,19 @@ export function sealResponseStream(
 /**
  * Client side: open the sealed answer to request `n`. Resolves once frame 0 (the head) is open, with
  * the executor's status and content type and the plaintext body as a stream; the stream errors
- * (EXEC_CHANNEL_TRUNCATED, _GAP, _TAMPERED) on any frame out of place.
+ * (EXEC_CHANNEL_TRUNCATED, _GAP, _TAMPERED) on any frame out of place. `settled` resolves once the
+ * sealed stream has ended clean and rejects if a frame arrives after the end (also after the body
+ * closed, when the stream was held open past the grace).
  */
 export async function openResponseStream(
   channel: ExecChannelClient,
   n: number,
   sealed: ReadableStream<Uint8Array>
-): Promise<{ head: SealedResponseHead; body: ReadableStream<Uint8Array> }> {
+): Promise<{
+  head: SealedResponseHead;
+  body: ReadableStream<Uint8Array>;
+  settled: Promise<void>;
+}> {
   const reader = channel.responseReader(n);
   const frames = lines(sealed);
   const parse = (line: string): unknown => {
@@ -233,10 +239,22 @@ export async function openResponseStream(
   const head = parseHead(opened.bytes);
   let ended = opened.fin;
   let drained = false;
+  const settle = {
+    resolve: (): void => {},
+    reject: (_error: unknown): void => {},
+  };
+  const settled = new Promise<void>((resolve, reject) => {
+    settle.resolve = resolve;
+    settle.reject = reject;
+  });
+  // A caller that never reads `settled` must not trip an unhandled rejection.
+  settled.catch(() => undefined);
   /**
    * After `fin` the sealed stream must end: a trailing frame is opened only to be refused. The wait
    * is bounded by TRAILING_FRAME_GRACE_MS, so a transport that holds the stream open after `fin`
-   * cannot hang the caller; a frame arriving later than that is not looked for.
+   * cannot hang the caller. The body then closes clean, but the read stays attached: a frame that
+   * arrives after the grace is still opened and refused, and `settled` rejects with that error
+   * (a caller that must know the channel ended clean awaits it; it resolves when the stream ends).
    */
   const refuseTrailingFrame = async (): Promise<void> => {
     if (drained) return;
@@ -249,11 +267,15 @@ export async function openResponseStream(
     try {
       const extra = await Promise.race([pending, expired]);
       if (extra === 'expired') {
-        // The abandoned read may still settle (or fail) later; nothing waits on it.
-        pending.catch(() => undefined);
+        void pending
+          .then(async (late) => {
+            if (!late.done) await reader.open(parse(late.value));
+          })
+          .then(settle.resolve, settle.reject);
         return;
       }
       if (!extra.done) await reader.open(parse(extra.value));
+      settle.resolve();
     } finally {
       clearTimeout(timer);
     }
@@ -287,7 +309,7 @@ export async function openResponseStream(
       await frames.return(undefined);
     },
   });
-  return { head, body };
+  return { head, body, settled };
 }
 
 /**
