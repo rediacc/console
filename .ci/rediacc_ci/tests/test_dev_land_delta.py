@@ -471,3 +471,32 @@ def test_link_block_names_a_dependency_or_a_group_mate_deferred_at_its_pick():
     assert "its group g" in ld.link_block(made["b"], {"a": DEFERRED}, made)
     assert "depends on lease b" in ld.link_block(made["c"], {"b": DEFERRED}, made)
     assert ld.link_block(made["d"], {"a": DEFERRED, "b": DEFERRED}, made) == ""
+
+
+# ---------------------------------------------------------------- one lease, several areas
+
+
+def test_a_lease_that_opens_two_areas_gives_briefs_naming_both_and_the_combined_trailer():
+    both = ld.Lease("s-9", ("packages/cli/src/x.ts", "packages/www/src/y.astro"), ("ddd",), ())
+    areas = ld.group_areas(("check:test-cli", "check:www-build"), (both,), selects)
+    assert [a.name for a in areas] == ["pkg:packages/cli", "pkg:packages/www"]
+    for area in areas:
+        text = ld.brief(area)
+        assert "areas opened by the same lease(s): pkg:packages/cli, pkg:packages/www" in text, text
+        assert "Land-Repair: pkg:packages/cli" in text.splitlines(), text
+        assert "Land-Repair: pkg:packages/www" in text.splitlines(), text
+
+
+def test_a_single_area_brief_only_gains_its_trailer_line():
+    areas = ld.group_areas(("check:test-cli", "check:www-build"), (CLI, WWW), selects)
+    # Two leases, one area each: no area names another.
+    assert [a.opened for a in areas] == [("pkg:packages/cli",), ("pkg:packages/www",)]
+    text = ld.brief(areas[0])
+    assert "areas opened" not in text
+    assert text.splitlines()[-1] == "repair lease trailer: Land-Repair: pkg:packages/cli"
+
+
+def test_the_deferral_line_names_the_trailer_that_admits_the_lease():
+    server = ld.Lease("s-7", ("private/account/src/routes/b.ts",), ("eee",), ())
+    held = ld.blocked((server,), {"check:ci-account-web": "pkg:private/account"}, selects)
+    assert "`Land-Repair: pkg:private/account`" in held["s-7"], held

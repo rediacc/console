@@ -2717,7 +2717,7 @@ def _write_briefs(live, areas, open_delta, emit):
         % (sum(len(a.gates) for a in areas), len(areas), folder)
     )
     for area in areas:
-        text = "%s\nrepair lease trailer: Land-Repair: %s" % (land_delta.brief(area), area.name)
+        text = land_delta.brief(area)
         for line in text.splitlines():
             emit(line)
         path = folder / ("%s.md" % _slug(area.name))

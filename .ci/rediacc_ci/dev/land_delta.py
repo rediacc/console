@@ -95,7 +95,7 @@ class Outcome(NamedTuple):
 
 
 class Area(NamedTuple):
-    """One repair area and what its brief needs: the red gates, their finding keys, the leases and commits attributed, the files that select the gates, and the rerun command with its directory."""
+    """One repair area and what its brief needs: the red gates, their finding keys, the leases and commits attributed, the files that select the gates, the rerun command with its directory, and `opened` (every area, this one included, that a lease of this area also opened, sorted)."""
 
     name: str
     gates: tuple = ()
@@ -105,6 +105,7 @@ class Area(NamedTuple):
     files: tuple = ()
     rerun: str = ""
     cwd: str = ROOT_CWD
+    opened: tuple = ()
 
 
 # ---------------------------------------------------------------- the marker file
@@ -343,6 +344,14 @@ def group_areas(new_red, leases, selects, findings=None, only_command=ONLY_COMMA
     areas = []
     for name in sorted(grouped):
         slot = grouped[name]
+        mates = {lease.id for lease in slot["owners"]}
+        opened = tuple(
+            sorted(
+                other
+                for other, theirs in grouped.items()
+                if other == name or mates & {lease.id for lease in theirs["owners"]}
+            )
+        )
         gates = tuple(slot["gates"])
         areas.append(
             Area(
@@ -354,6 +363,7 @@ def group_areas(new_red, leases, selects, findings=None, only_command=ONLY_COMMA
                 tuple(sorted(slot["files"])),
                 only_command % ",".join(gates),
                 cwd,
+                opened,
             )
         )
     return areas
@@ -365,7 +375,7 @@ def delta_of(areas) -> dict:
 
 
 def brief(area: Area) -> str:
-    """One ready repair brief: the area, its gates and finding keys, the leases and commits, the files, and the exact rerun command with its directory."""
+    """One ready repair brief: the area, its gates and finding keys, the leases and commits, the files, the exact rerun command with its directory, the areas the same lease(s) opened, and the trailer that admits a repair into all of them."""
     lines = ["repair brief: area %s" % area.name, "gates: %s" % ", ".join(area.gates)]
     for gate in area.gates:
         keys = area.findings.get(gate)
@@ -382,6 +392,13 @@ def brief(area: Area) -> str:
         )
     lines.append("cwd: %s" % area.cwd)
     lines.append("rerun: %s" % area.rerun)
+    every = area.opened or (area.name,)
+    if len(every) > 1:
+        lines.append("areas opened by the same lease(s): %s" % ", ".join(every))
+        lines.append("repair lease trailer:")
+        lines.extend("Land-Repair: %s" % name for name in every)
+    else:
+        lines.append("repair lease trailer: Land-Repair: %s" % every[0])
     return "\n".join(lines)
 
 
@@ -421,12 +438,13 @@ def blocked(leases, open_delta, selects, items=None) -> dict:
             if not what:
                 continue
             held[lease.id] = (
-                "deferred: lease %s touches the open area %s (%s) and waits for that area's repair batch (%s)"
+                "deferred: lease %s touches the open area %s (%s) and waits for that area's repair batch (%s); the trailer `Land-Repair: %s` admits a repair lease"
                 % (
                     lease.id,
                     area,
                     what,
                     items.get(area) or "no repair item recorded",
+                    area,
                 )
             )
             break
