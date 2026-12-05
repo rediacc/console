@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T08:33:27.717Z",
+  "generatedAt": "2026-12-05T08:44:17.804Z",
   "legs": [
     {
       "index": 1,
@@ -320,6 +320,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_hints.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_hookreport.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_local_batch.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_land_holder_shared.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_stack.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planconc_narrow.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_promote.py",
@@ -795,6 +796,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_backup_cutover_preflight.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_preflight_region.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_enterprise_lookup.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_gitlab_mirror.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_job_latency.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_mail_events_ledger.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_r2_lifecycle.py",
@@ -1183,6 +1185,7 @@
         "pytest:.ci/rediacc_ci/tests/test_runtmp.py",
         "pytest:.ci/rediacc_ci/tests/test_security_dependency_inventory.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_build_packages.py",
+        "pytest:.ci/rediacc_ci/tests/test_setup_gitlab_mirror_timer.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_mobile_toolchain.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_port.py",
         "pytest:.ci/rediacc_ci/tests/test_signal_create_complete.py",
