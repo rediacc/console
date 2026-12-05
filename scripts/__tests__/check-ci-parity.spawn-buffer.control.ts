@@ -23,6 +23,10 @@ import path from 'node:path';
 import process from 'node:process';
 
 const gateFlag = process.argv.indexOf('--gate');
+if (gateFlag > -1 && !process.argv[gateFlag + 1]) {
+  console.error('--gate needs a path to a gate module; refusing to fall back to the real gate');
+  process.exit(2);
+}
 const GATE =
   gateFlag > -1 && process.argv[gateFlag + 1]
     ? path.resolve(process.argv[gateFlag + 1])
