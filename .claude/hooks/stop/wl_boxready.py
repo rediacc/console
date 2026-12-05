@@ -2,7 +2,7 @@
 
 WHY. On 2026-11-09 the Stop hook printed that no queued plan was eligible for a free writer for hours while 17 of the then 25 writers' worth of capacity sat idle and PLAN-enterprise-isolation.md had `[writer]` boxes a writer could take. The plan picker of the time worked in whole plans and its ceiling counted live-only plans; nothing looked at boxes. The operator ruled (2026-11-09, R1-R4): a block that names the ready boxes and the spawn command, never an auto-spawn; only boxes explicitly tagged `[writer]` count; a box's own `Depends on:` line judges it, and a plan-level edge gates only the boxes that state none.
 
-THE TAG GRAMMAR LIVES HERE, ONCE. The first bracketed tag after a box's id (`S2 [writer] ...`, `V1 [live, post-merge] ...`), split into lowercase words. `plan_gate.writer_startable` reads the same functions, so the two readings of "a writer can do this box" cannot drift. The grammar functions import nothing outside the standard library; `post_merge` imports `wl_planenforce` on first use and calls its `after_merge(line)`.
+THE TAG GRAMMAR LIVES HERE, ONCE. The first bracketed tag after a box's id (`S2 [writer] ...`, `V1 [live, post-merge] ...`), split into lowercase words. The word `wire` marks a plan group's switch-on box (merge groups D2) and never decides who does the box; `box_wire` reads its `Wire: <path> ~ <literal>` lines for `rediacc_ci.quality.plan_groups`. `plan_gate.writer_startable` reads the same functions, so the two readings of "a writer can do this box" cannot drift. The grammar functions import nothing outside the standard library; `post_merge` imports `wl_planenforce` on first use and calls its `after_merge(line)`.
 
 READY (D4). An open box is ready when it is writer-tagged and not post-merge; its plan is not held, not finished and has no `Writers: none` header; `wl_plandeps.Graph.box_blockers` finds nothing unresolved, where a LIVE plan-level edge is cleared for a writer box when the prerequisite's remaining open boxes (or the one box a task edge names) are all non-writer or post-merge, because a writer box builds on the prerequisite's code and code is writer work (an untagged open box of the prerequisite still holds it, failing closed); no open, deferred or leased worklist item names the plan and the box; and its `Owns:` line overlaps no box in flight, no other plan a live writer serves, and no box named before it.
 
@@ -32,6 +32,8 @@ if TYPE_CHECKING:
 TAG_RE = re.compile(r"^\s*(?:[-*+]\s+\[[ xX?>]\]\s+)?(?:\*\*)?(?:[^\s\[]+\s+)?\[([^\]\n]{1,60})\]")
 WRITER = "writer"
 POST_MERGE = "post-merge"
+# The switch-on box of a plan group (merge groups D2, operator ruling R2 of 2026-12-05): the one box whose landing lights the group's code. A word beside writer/lead, never in NON_WRITER_WORDS, so `[writer, wire]` stays a writer box and `[lead, wire]` stays the lead's.
+WIRE = "wire"
 # A tag word that names work no writer agent does: a live system, the operator, the lead, a machine or fleet, a drill, a date.
 NON_WRITER_WORDS = frozenset(
     {"live", "operator", "lead", "hostinger", "fleet", "ops", "drill", "deadline", "bench", "local"}
@@ -40,6 +42,8 @@ NON_WRITER_WORDS = frozenset(
 WRITERS_NONE_RE = re.compile(r"^Writers:\s*none\b", re.IGNORECASE | re.MULTILINE)
 _BULLET_RE = re.compile(r"^\s*[-*+]\s+\[[ xX?>]\]\s+")
 _OWNS_LINE_RE = re.compile(r"^\s*Owns:\s*(.+?)\s*$", re.MULTILINE)
+# A wire box's `Wire: <path> ~ <literal>` continuation line: the group is lit when `<literal>` is in `<path>` at the judged tree. A line with no `~`, an empty side or a path holding a space is malformed and yields no pair.
+_WIRE_LINE_RE = re.compile(r"^[ \t]*Wire:[ \t]*(\S+)[ \t]+~[ \t]+(.*?)[ \t]*$", re.MULTILINE)
 # How many boxes the block lists before it says "and N more".
 LIST_MAX = 10
 
@@ -55,6 +59,22 @@ def tag_words(line: str) -> tuple[str, ...]:
 def writer_tagged(line: str) -> bool:
     """True when the box is explicitly tagged `[writer]` (ruling R3)."""
     return WRITER in tag_words(line)
+
+
+def wire_tagged(line: str) -> bool:
+    """True when the box's first tag carries `wire`: it is its group's switch-on step. Says nothing about who does it; `startable` and `non_writer` read the other words."""
+    return WIRE in tag_words(line)
+
+
+def box_wire(block: str | None) -> tuple[tuple[str, str], ...]:
+    """The `(path, literal)` pairs of a box's `Wire: <path> ~ <literal>` continuation lines, in file order, backticks around the path dropped; () when it states none or every line is malformed. Never raises."""
+    out = []
+    for m in _WIRE_LINE_RE.finditer(block or ""):
+        path = m.group(1).strip("`")
+        literal = m.group(2)
+        if path and path != "~" and literal:
+            out.append((path, literal))
+    return tuple(out)
 
 
 def non_writer(line: str) -> bool:

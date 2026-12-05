@@ -72,6 +72,51 @@ def test_tag_grammar():
     assert B.post_merge("S2 [writer] x") is False
 
 
+def test_wire_tag_marks_the_switch_on_box_and_never_makes_it_non_writer():
+    # merge groups D2: `wire` sits beside writer/lead and only says "this box lights the group".
+    assert B.WIRE == "wire"
+    assert B.wire_tagged("MG3 [writer, wire] register the gate") is True
+    assert B.startable("MG3 [writer, wire] register the gate") is True
+    assert B.writer_tagged("MG3 [writer, wire] register the gate") is True
+    assert B.wire_tagged("MG17 [lead, wire] flip the mode") is True
+    assert B.startable("MG17 [lead, wire] flip the mode") is False
+    assert B.non_writer("MG17 [lead, wire] flip the mode") is True
+    # A bare `[wire]` box is not non-writer: wire is no writer-excluding word.
+    assert B.non_writer("W1 [wire] mount the route") is False
+    # Silent controls: no wire word, no tag, and `wire` outside the first tag.
+    assert B.wire_tagged("S2 [writer] signer") is False
+    assert B.wire_tagged("C9 an untagged code box that mentions wire") is False
+    assert B.wire_tagged("S2 [writer] wire the route [wire]") is False
+
+
+def test_box_wire_reads_every_wire_line_as_a_path_literal_pair():
+    block = (
+        "- [ ] W1 [writer, wire] mount it\n"
+        "  Wire: private/account/src/app.ts ~ app.route('/vault'\n"
+        "  Wire: `packages/cli/src/cli.ts` ~ registerVaultCommand(program)\n"
+    )
+    assert B.box_wire(block) == (
+        ("private/account/src/app.ts", "app.route('/vault'"),
+        ("packages/cli/src/cli.ts", "registerVaultCommand(program)"),
+    )
+
+
+def test_a_malformed_wire_line_yields_no_pair_and_does_not_raise():
+    for bad in (
+        "  Wire: private/account/src/app.ts\n",  # no ~
+        "  Wire: ~ app.route(\n",  # no path
+        "  Wire: private/account/src/app.ts ~   \n",  # no literal
+        "  Wire: two words ~ x\n",  # a path with a space is no path
+    ):
+        assert B.box_wire("- [ ] W1 [writer, wire] x\n" + bad) == (), bad
+    # A literal-less line never borrows the next line as its literal.
+    assert B.box_wire("- [ ] W1 [wire] x\n  Wire: a.ts ~\n  Wire: b.ts ~ c\n") == (("b.ts", "c"),)
+    assert B.box_wire("") == ()
+    assert B.box_wire(None) == ()
+    # Control: a box with no Wire: line at all.
+    assert B.box_wire("- [ ] S2 [writer] x\n  Owns: docs/x.py\n") == ()
+
+
 def test_the_2026_11_09_shape_names_the_ready_writer_boxes(tmp_path):
     """Five in-set plans with live-only boxes and a Promoted plan with ready `[writer]` boxes: S2 and K2 are named; S3 waits on S2, C9 is untagged (R3), G9 is post-merge and V1 is live."""
     plans = dict.fromkeys(("p1", "p2", "p3", "p4", "p5"), LIVE_ONLY)
