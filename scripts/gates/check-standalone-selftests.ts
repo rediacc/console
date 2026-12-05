@@ -120,6 +120,8 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/__tests__/check-ci-parity.spawn-buffer.control.ts': { args: [] },
   // every whole-tree git listing under scripts/ and .ci/ sets maxBuffer, and check-typecheck-scope-coverage survives a 2 MiB listing (5009954e48).
   'scripts/__tests__/git-listing-maxbuffer.control.ts': { args: [] },
+  // writeOut (scripts/pins/pins.ts) gives its `git diff` patch spawns a maxBuffer, so a patch past 1 MiB is not cut short (5fd8ab50.1).
+  'scripts/__tests__/pins-diff-maxbuffer.control.ts': { args: [] },
   // the settings verb (scripts/settings/settings.ts): its controls for range, peer-dirty files, restore-on-failure and unit parsing.
   'scripts/settings/settings.ts': { args: ['--selftest'] },
   // the guard refusal census (scripts/census/guard-fires.py): its fingerprint, dedup and chain-filter controls, both directions.
