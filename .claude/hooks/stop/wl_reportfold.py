@@ -152,8 +152,10 @@ def _sha_candidates(text):
 def own_lease(text, leases):
     """The lease the report says it worked in: the first one named in a `.claude/worktrees/<id>` path or after a `lease` label, else the one lease named outside dependency wording when exactly one is; "" otherwise. A report also names leases it only builds on (`builds on`, `Depends-On-Lease:`), and those never decide the `land:` move (review e6471069.2)."""
     text = str(text or "")
+    spans = [m.span(1) for m in DEP_LEASE_RE.finditer(text)]
     for m in OWN_LEASE_RE.finditer(text):
-        if m.group(1) in leases:
+        # `builds on lease <id>` carries a `lease` label too, but it names a lease the report only builds on.
+        if m.group(1) in leases and m.span(1) not in spans:
             return m.group(1)
     deps = set(DEP_LEASE_RE.findall(text))
     rest = [lease for lease in leases if lease not in deps]

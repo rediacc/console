@@ -350,6 +350,21 @@ def test_a_dependency_lease_alone_is_never_the_writers_own(store):
     assert RF.extract("Worked in deadbeef-404; one commit.\n", store.root)["own"] == LEASE
 
 
+def test_a_lease_label_after_builds_on_is_not_the_own_lease():
+    """Review cc08ffd9.1: `Builds on lease <id>` carries the `lease` label, yet names a dependency."""
+    text = "Builds on lease deadbeef-7. Own lease: cafe0001-2."
+    assert RF.own_lease(text, ["deadbeef-7", "cafe0001-2"]) == "cafe0001-2"
+    assert RF.own_lease("Builds on lease deadbeef-7.", ["deadbeef-7"]) == ""
+
+
+def test_a_labelled_lease_is_still_the_own_lease():
+    """Control: the plain `lease <id>` label keeps deciding."""
+    assert (
+        RF.own_lease("lease cafe0001-2, depends on deadbeef-7", ["deadbeef-7", "cafe0001-2"])
+        == "cafe0001-2"
+    )
+
+
 def test_a_release_without_an_own_lease_says_nothing_was_checked(store):
     """e6471069.1: with no own lease named, the unlanded check never runs, so the release record must not claim the worker left no unlanded commit."""
     rid = leased_item(store)
