@@ -93,21 +93,36 @@ export function parseVerdict(
   return { ok: true, verdict: { verdict: 'APPROVE', reason: reason.trim() } };
 }
 
-/** The fixed prompt (scripts/docs-proof/prompts/triage.md) followed by the stale section's facts. */
+/** A backtick fence longer than any backtick run in `text`, so no line of the text can close it. */
+function fenceFor(text: string): string {
+  const longest = Math.max(0, ...[...text.matchAll(/`+/g)].map((m) => m[0].length));
+  return '`'.repeat(Math.max(3, longest + 1));
+}
+
+/** The text as a fenced block the text itself cannot end. */
+function fenced(text: string): string {
+  const fence = fenceFor(text);
+  return `${fence}\n${text}\n${fence}`;
+}
+
+/** One line of a header value: a doc name or a ref with a line break in it could not start a prompt line of its own. */
+const oneLine = (text: string): string => text.replace(/\s+/g, ' ');
+
+/** The fixed prompt (scripts/docs-proof/prompts/triage.md) followed by the stale section's facts. The code on both sides and the section are data from the changed tree: each sits in a fence its own text cannot close, so nothing in them reads as a line of the prompt. */
 export function buildPrompt(template: string, s: StaleSection): string {
   const code = (label: string, text: string | undefined): string =>
-    `${label}\n${text === undefined ? '(not available)' : `\`\`\`\n${text}\n\`\`\``}\n`;
+    `${label}\n${text === undefined ? '(not available)' : fenced(text)}\n`;
   return [
     template.trimEnd(),
     '',
-    `PAGE ${s.doc}`,
-    `PROOF ${s.proofId} -> ${s.ref}`,
-    `HASH ${s.oldHash} -> ${s.newHash}`,
+    `PAGE ${oneLine(s.doc)}`,
+    `PROOF ${oneLine(s.proofId)} -> ${oneLine(s.ref)}`,
+    `HASH ${oneLine(s.oldHash)} -> ${oneLine(s.newHash)}`,
     '',
     code('CODE AT THE STAMPED REVISION', s.oldCode),
     code('CODE NOW', s.newCode),
     'SECTION',
-    s.sectionText.trimEnd(),
+    fenced(s.sectionText.trimEnd()),
     '',
   ].join('\n');
 }
