@@ -45,6 +45,11 @@ if a[:1] == ["api"] and len(a) > 1:
     prefix = "repos/__GH_REPO__/actions/runs/"
     if path.startswith(prefix):
         rest = path[len(prefix):].split("/")
+        flaky = os.environ.get("FX_FLAKY_FILE", "")
+        if flaky and os.path.exists(flaky):
+            os.unlink(flaky)
+            sys.stderr.write("gh: Server Error (HTTP 502)\n")
+            sys.exit(1)
         run = runs.get(rest[0])
         if run is None:
             sys.stderr.write("gh: Not Found (HTTP 404)\n")
@@ -410,3 +415,20 @@ def test_the_row_is_written_only_after_every_other_check(tmp_path, monkeypatch, 
     line = "refs/heads/main %s refs/heads/main %s\n" % (w.tip, w.base)
     assert githooks.pre_push(["origin", str(w.bare)], line) == rc
     assert len(w.rows()) == rows
+
+
+def test_a_transient_502_on_the_run_read_is_retried(tmp_path, monkeypatch):
+    """The first run read answers HTTP 502 and the second the red run: the push is admitted. Its control is the same world with no retry (`GH_READ_ATTEMPTS = 1`), which refuses on the 502."""
+    w = World(tmp_path)
+    flaky = tmp_path / "flaky-once"
+    flaky.write_text("1", encoding="utf-8")
+    monkeypatch.setenv("PATH", w.env["PATH"])
+    monkeypatch.setenv("FX_RUNS", w.env["FX_RUNS"])
+    monkeypatch.setenv("FX_FLAKY_FILE", str(flaky))
+    hp = _hotfix_module()
+    monkeypatch.setattr(hp, "GH_READ_PAUSE_S", 0)
+    assert hp.run_refusal(str(w.root), w.base, RED_RUN) == ""
+    assert not flaky.exists()
+    flaky.write_text("1", encoding="utf-8")
+    monkeypatch.setattr(hp, "GH_READ_ATTEMPTS", 1)
+    assert "HTTP 502" in hp.run_refusal(str(w.root), w.base, RED_RUN)

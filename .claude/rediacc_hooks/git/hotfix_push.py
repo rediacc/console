@@ -26,6 +26,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 CONSOLE_ROOT = HERE.parents[2]
@@ -36,6 +37,9 @@ MAX_COMMITS = 5
 TRACE_RED = 1
 # Seconds each read may take; the pre-bash guard's own budget (dispatch.GUARD_BUDGET_S) refuses an overrun first.
 GH_TIMEOUT_S = 15
+# The hook's retry budget for a gh read, the same two attempts and 2 s pause `block_push_to_protected_branch._gh_json` uses.
+GH_READ_ATTEMPTS = 2
+GH_READ_PAUSE_S = 2
 TRACE_TIMEOUT_S = 15
 RECEIPT_TIMEOUT_S = 15
 RED_CONCLUSIONS = frozenset(("failure", "timed_out", "startup_failure"))
@@ -190,21 +194,38 @@ def receipt_refusal(repo: str, tip: str) -> tuple[str, str]:
 
 
 def _gh_run(run_id: str) -> tuple[dict | None, str]:
+    """(run object, "") from `gh api`, or (None, why not). A transient 5xx is retried within the hook's budget (`rediacc_ci.core.gh_retry.retry_transient`, two attempts, one 2 s pause); a 4xx and the last failure answer at once, and a retry helper that cannot be imported is a refusal, never a one-shot read."""
     try:
-        proc = subprocess.run(
-            ["gh", "api", "repos/%s/actions/runs/%s" % (GH_REPO, run_id)],
-            capture_output=True,
-            text=True,
-            timeout=GH_TIMEOUT_S,
-            check=False,
+        retry = _load("githook_hotfix_syspath", HERE.parent / "syspath.py").import_from_ci(
+            "rediacc_ci.core.gh_retry"
         )
-    except (OSError, subprocess.SubprocessError) as exc:
-        return None, "gh could not run (%s)" % str(exc)[:120]
-    if proc.returncode != 0:
-        said = (proc.stderr or proc.stdout or "").strip().split("\n")[0][:160]
-        return None, "gh: %s" % (said or "exit %d" % proc.returncode)
+    except (ImportError, OSError, SystemExit) as exc:
+        return None, "gh_retry could not be imported (%s)" % str(exc)[:120]
+
+    def once():
+        try:
+            proc = subprocess.run(
+                ["gh", "api", "repos/%s/actions/runs/%s" % (GH_REPO, run_id)],
+                capture_output=True,
+                text=True,
+                timeout=GH_TIMEOUT_S,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return 127, "", "gh could not run (%s)" % str(exc)[:120]
+        return proc.returncode, proc.stdout, proc.stderr or proc.stdout or ""
+
+    rc, out, err = retry.retry_transient(
+        once,
+        lambda r: None if r[0] == 0 else (r[2] or "failed"),
+        attempts=GH_READ_ATTEMPTS,
+        sleep=lambda _scheduled: time.sleep(GH_READ_PAUSE_S),
+    )
+    if rc != 0:
+        said = err.strip().split("\n")[0][:160]
+        return None, "gh: %s" % (said or "exit %d" % rc)
     try:
-        data = json.loads(proc.stdout)
+        data = json.loads(out)
     except ValueError:
         return None, "gh returned no JSON"
     return (data, "") if isinstance(data, dict) else (None, "gh returned no run object")
