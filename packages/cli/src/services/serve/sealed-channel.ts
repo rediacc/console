@@ -13,7 +13,7 @@
  *      route a request rebuilt from the SEALED path, query, content type and body;
  *   5. seal whatever the route answers, a stream frame by frame.
  *
- * A refusal before step 3 consumed a counter is answered in clear, which tells the client the
+ * A refusal before step 3 spends a counter is answered in clear, which tells the client the
  * counter was not spent (it rewinds and reuses it). From step 3 on, every answer is sealed, so a
  * clear answer to an opened request cannot be forged by a hop. The one thing that stays clear beside
  * a sealed answer is the relay-result header (an approval's minted allowance for the relaying
