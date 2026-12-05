@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "d51e5aed57c32d17"
+sourceHash: "5baa6dd65c628062"
 sourceCommit: "4a998fea0a9c05d6f84d66c137d5bf40d45f4c12"
 ---
 
@@ -21,7 +21,7 @@ La bande au-dessus des cartes contient trois tuiles, dans cet ordre :
 
 - **Stockage de sauvegarde** affiche l'espace de sauvegarde hébergé utilisé par rapport au quota du forfait. Lorsque des machines signalent des sauvegardes échouées au cours des dernières 24 heures, la tuile ajoute leur nombre et combien de machines ont répondu.
 - **Emplacements machine** affiche les emplacements occupés par rapport au total de l'abonnement. Une machine occupe un emplacement dès qu'elle active une licence.
-- **Crédits IA** affiche les crédits restants, ou « Avec votre propre fournisseur » lorsque l'organisation utilise son propre fournisseur de modèles.
+- **Crédits IA** affiche les crédits restants, ou `Avec votre propre fournisseur` lorsque l'organisation utilise son propre fournisseur de modèles.
 
 Chaque tuile se remplit dès que sa réponse arrive, de sorte qu'une réponse lente ne bloque jamais les autres.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "d51e5aed57c32d17"
+sourceHash: "5baa6dd65c628062"
 sourceCommit: "4a998fea0a9c05d6f84d66c137d5bf40d45f4c12"
 ---
 
@@ -21,7 +21,7 @@ Kartların üstündeki şerit, şu sırayla üç kutucuk içerir:
 
 - **Yedek depolama**, barındırılan yedek alanının plan kotasına göre ne kadarının kullanıldığını gösterir. Makineler son 24 saatte başarısız yedek bildirirse kutucuk sayıyı ve kaç makinenin yanıt verdiğini de ekler.
 - **Makine yuvaları**, aboneliğin toplamına göre kullanımdaki yuvaları gösterir. Bir makine, lisans etkinleştirdiği anda bir yuva kullanır.
-- **Yapay zeka kredisi**, kalan krediyi gösterir. Kuruluş kendi model sağlayıcısını kullanıyorsa "Kendi sağlayıcınız kullanılıyor" yazar.
+- **Yapay zeka kredisi**, kalan krediyi gösterir. Kuruluş kendi model sağlayıcısını kullanıyorsa `Kendi sağlayıcınız kullanılıyor` yazar.
 
 Her kutucuk kendi yanıtı geldiğinde dolar, bu yüzden yavaş bir yanıt diğerlerini hiçbir zaman engellemez.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: pt
-sourceHash: "d51e5aed57c32d17"
+sourceHash: "5baa6dd65c628062"
 sourceCommit: "4a998fea0a9c05d6f84d66c137d5bf40d45f4c12"
 ---
 
@@ -21,7 +21,7 @@ A faixa acima dos cartões tem três blocos, nesta ordem:
 
 - **Armazenamento de backup** mostra o espaço de backup hospedado usado em relação à cota do plano. Quando as máquinas relatam backups com falha nas últimas 24 horas, o bloco acrescenta a contagem e quantas máquinas responderam.
 - **Slots de máquina** mostra os slots em uso em relação ao total da assinatura. Uma máquina ocupa um slot assim que ativa uma licença.
-- **Créditos de IA** mostra os créditos restantes, ou «A usar o seu próprio fornecedor» quando a organização usa o seu próprio provedor de modelos.
+- **Créditos de IA** mostra os créditos restantes, ou `A usar o seu próprio fornecedor` quando a organização usa o seu próprio provedor de modelos.
 
 Cada bloco é preenchido assim que a sua resposta chega, portanto uma resposta lenta nunca bloqueia as outras.
 

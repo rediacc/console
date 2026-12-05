@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "d51e5aed57c32d17"
+sourceHash: "5baa6dd65c628062"
 sourceCommit: "4a998fea0a9c05d6f84d66c137d5bf40d45f4c12"
 ---
 
@@ -21,7 +21,7 @@ La barra sopra le schede contiene tre riquadri, in quest'ordine:
 
 - **Archiviazione backup** mostra lo spazio di backup ospitato usato rispetto alla quota del piano. Quando le macchine segnalano backup non riusciti nelle ultime 24 ore, il riquadro aggiunge il conteggio e quante macchine hanno risposto.
 - **Slot macchina** mostra gli slot in uso rispetto al totale della sottoscrizione. Una macchina occupa uno slot appena attiva una licenza.
-- **Crediti IA** mostra i crediti rimasti, oppure «Con il tuo provider» quando l'organizzazione usa un proprio provider di modelli.
+- **Crediti IA** mostra i crediti rimasti, oppure `Con il tuo provider` quando l'organizzazione usa un proprio provider di modelli.
 
 Ogni riquadro si compila man mano che arriva la sua risposta, quindi una risposta lenta non blocca mai le altre.
 

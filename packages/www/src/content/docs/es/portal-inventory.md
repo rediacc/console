@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: es
-sourceHash: "d51e5aed57c32d17"
+sourceHash: "5baa6dd65c628062"
 sourceCommit: "4a998fea0a9c05d6f84d66c137d5bf40d45f4c12"
 ---
 
@@ -21,7 +21,7 @@ La franja situada sobre las tarjetas tiene tres mosaicos, en este orden:
 
 - **Almacenamiento de copias** muestra el espacio de copias alojado que se usa respecto a la cuota del plan. Si las máquinas informan de copias fallidas en las últimas 24 horas, el mosaico añade el recuento y cuántas máquinas han respondido.
 - **Plazas de máquina** muestra las plazas ocupadas respecto al total de la suscripción. Una máquina ocupa una plaza en cuanto activa una licencia.
-- **Créditos de IA** muestra los créditos que quedan, o «Con tu propio proveedor» cuando la organización usa su propio proveedor de modelos.
+- **Créditos de IA** muestra los créditos que quedan, o `Con tu propio proveedor` cuando la organización usa su propio proveedor de modelos.
 
 Cada mosaico se rellena cuando llega su respuesta, así que una respuesta lenta nunca bloquea a las demás.
 
