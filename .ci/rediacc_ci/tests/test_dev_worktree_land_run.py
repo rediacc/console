@@ -3526,6 +3526,41 @@ def test_batch_a_commit_during_the_base_run_drops_only_the_gates_its_diff_touche
     assert not any(line.startswith("red: lease") for line in lines), lines
 
 
+def test_batch_a_commit_during_the_base_run_whose_diff_cannot_be_selected_drops_every_reading(
+    repo, tmp_path, monkeypatch
+):
+    """When the foreign diff cannot be mapped to gates, every base reading is dropped and the note names the cause, so a red the base read too reads UNJUDGED."""
+    rules = [("check:f", ["foreign.txt", "f1.txt"], True), ("check:k", ["f2.txt"], True)]
+    hook = (
+        "cd %s && echo x > foreign.txt && git add -- foreign.txt && "
+        "git commit -q -m 'chore: a tick of the lead' -- foreign.txt" % repo
+    )
+    gates, _runs = fake_gates(
+        tmp_path, rules=rules, per_path=False, hook=hook, hook_when=str(repo / "code.txt")
+    )
+
+    real_diff = run._diff_paths
+
+    def cannot_diff(live, old, new="HEAD"):
+        if old == new:
+            return real_diff(live, old, new)
+        raise run.SelectError("cannot diff the moved paths")
+
+    monkeypatch.setattr(run, "_diff_paths", cannot_diff)
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 1, lines
+    assert "base: cannot diff the moved paths; the whole base reading is dropped" in lines, lines
+    moved = [line for line in lines if line.startswith("base: another land moved")]
+    assert moved, lines
+    assert "check:f" in moved[0], moved
+    assert "check:k" in moved[0], moved
+    assert "lose their base reading" in moved[0], moved
+    assert two[1].ran == [], "the red the base read too is unjudged, not ticked"
+    assert any(line.startswith("unjudged: lease l2") for line in lines), lines
+
+
 def test_control_a_quiet_base_run_judges_both_reds_as_known(repo, tmp_path):
     rules = [("check:f", ["foreign.txt", "f1.txt"], True), ("check:k", ["f2.txt"], True)]
     gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
