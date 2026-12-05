@@ -22,10 +22,10 @@ Body-Sig: b1a751ee153279a6
 Anchor: in-diff
 Claim: main returns 0 whenever the SES send succeeds, even when notify's ingest post came back non-zero in record['ingest_rc']; a caller that trusts the exit code never learns the release-smoke red was not posted, and the ingest is what owns the recovery mail.
 Class: swallowed-error
-Resolution: open
+Resolution: fixed 79f13394d78c32e9d4f67b922efaaf8db20d9a0e | d778be9d 2026-12-05T13:32:48Z
 
 ### 94fd6334.2 [medium] .ci/rediacc_ci/tests/test_emergency_mail.py:90
 Anchor: in-diff
 Claim: test_send_signs_a_v2_post only checks the Credential/scope prefix of the Authorization header, never the Signature value against a reference SigV4 vector, so a wrong canonical request or signing-key derivation would still pass the suite and only fail on the first real send.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 79f13394d78c32e9d4f67b922efaaf8db20d9a0e | d778be9d 2026-12-05T13:32:49Z

@@ -22,10 +22,10 @@ Body-Sig: 1009dfafcffe6d28
 Anchor: in-diff
 Claim: The Korean transferScheduledMessage uses the particle "(으)로의" and then "양도이 예약되었습니다", where the subject particle should be "가" ("양도가"). It reads as a grammar error to any Korean user; the placeholder is intact.
 Class: other
-Resolution: open
+Resolution: fixed 8e9fb72a904de9a902d55f8a84c6bb72e667c20a | d778be9d 2026-12-05T13:34:36Z
 
 ### 5e4cfd0a.2 [low] web/src/i18n/locales/ko/team.json:44
 Anchor: in-diff
 Claim: pendingTransferCancelledMessage reads "소유권 양도을 취소했습니다", where the object particle after the vowel-ending "양도" should be "를"; pendingTransferCancelFailedMessage on line 45 has the same "양도을" error.
 Class: other
-Resolution: open
+Resolution: fixed 8e9fb72a904de9a902d55f8a84c6bb72e667c20a | d778be9d 2026-12-05T13:34:37Z

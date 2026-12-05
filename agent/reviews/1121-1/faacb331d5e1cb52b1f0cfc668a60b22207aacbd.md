@@ -22,4 +22,4 @@ Body-Sig: d36b8a3c92a32aa8
 Anchor: in-diff
 Claim: The comment says the reporting effect always runs before a page's own effects, so the page gets the banner as well as its message. Effects run in declaration order within one component, so that holds only when the page calls usePolling or useApi above its own useEffect; a page that calls the hook below an effect that reads error gets no banner from that read.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 2d0497262b9aec8a9065aa9d304316d03be66cda | d778be9d 2026-12-05T13:35:00Z

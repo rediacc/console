@@ -22,19 +22,19 @@ Body-Sig: 55681036cbf0af59
 Anchor: in-diff
 Claim: cleanup() only logs a revoke that answers a status other than 200 or 404, and main() then still returns 0 with 'held'; a live grant the run minted can outlive a run that exits green, and no test covers this failure path.
 Class: swallowed-error
-Resolution: open
+Resolution: fixed 635507fd7e5521b23dc33b9eb844b8f412a2b388 | d778be9d 2026-12-05T13:32:45Z
 
 ### bbd4a7db.2 [medium] .ci/rediacc_ci/ops/agent_grant_proof.py:18
 Anchor: in-diff
 Claim: The docstring promises every grant is revoked 'a failed run included, so no live grant outlives it', but the cascade step timeout (2400 s, against three portal children of up to 1500 s each) or any SIGTERM/SIGKILL from the runner kills the process without running the finally/cleanup, so minted grants stay live.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 635507fd7e5521b23dc33b9eb844b8f412a2b388 | d778be9d 2026-12-05T13:32:46Z
 
 ### bbd4a7db.3 [medium] .ci/rediacc_ci/ops/agent_grant_proof.py:770
 Anchor: in-diff
 Claim: The _reexec refusal that stops a run under another bench's profile has no test in the diff, so removing or inverting it would not fail the suite.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 635507fd7e5521b23dc33b9eb844b8f412a2b388 | d778be9d 2026-12-05T13:32:46Z
 
 ### bbd4a7db.4 [low] .ci/rediacc_ci/ops/agent_grant_proof.py:579
 Anchor: in-diff
