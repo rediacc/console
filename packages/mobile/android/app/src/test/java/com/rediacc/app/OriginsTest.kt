@@ -42,6 +42,8 @@ class OriginsTest {
         assertNull(Origins.deepLink("https://evil.example:8443/account/approve/x", origin))
         assertNull(Origins.deepLink("https://rediacc.example.com:8443/other", origin))
         assertNull(Origins.deepLink("https://rediacc.example.com:8443/account/../other", origin))
+        assertNull(Origins.deepLink("https://rediacc.example.com:8443/account/%2e%2e/other", origin))
+        assertNull(Origins.deepLink("https://rediacc.example.com:8443/account/%2E%2E/other", origin))
         assertNull(Origins.deepLink("http://rediacc.example.com:8443/account/", origin))
     }
 }

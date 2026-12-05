@@ -32,12 +32,16 @@ object Origins {
      */
     fun deepLink(url: String?, origin: String?): String? {
         if (url == null || origin == null || !sameOrigin(url, origin)) return null
-        val path = try {
-            URI(url.trim()).rawPath
+        val uri = try {
+            URI(url.trim())
         } catch (_: Exception) {
             return null
-        } ?: return null
-        if (!path.startsWith("/account/") || path.split('/').any { it == ".." }) return null
+        }
+        val path = uri.rawPath ?: return null
+        // A percent-encoded dot segment (%2e%2e) decodes to `..`, so the decoded path is judged as well.
+        val decoded = uri.path ?: return null
+        if (!path.startsWith("/account/") || !decoded.startsWith("/account/")) return null
+        if ((path.split('/') + decoded.split('/')).any { it == ".." }) return null
         return url.trim()
     }
 
