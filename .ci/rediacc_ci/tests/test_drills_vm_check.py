@@ -7111,3 +7111,26 @@ def test_an_only_run_that_wants_no_vitest_suite_writes_no_a1_leg(tmp_path: pathl
     assert _npm_scripts(world) == ["typecheck"], _npm_scripts(world)
     assert "A1" not in check.legs, check.legs
     assert "no ci:quick receipt covers" not in check.out.getvalue(), check.out.getvalue()
+
+
+def test_an_only_renet_step_run_never_consults_renet_reuse(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review a3c01f19.1: an `--only V1.2` run asks to run V1.2, so it must never take the renet rows from an earlier VERIFIED receipt. `renet_reuse` is planted to answer "reused" and record the call; the run never calls it and V1.2 forks and runs. CONTROL: a full run does consult it (the PT13 reuse tests)."""
+    asked: list[str] = []
+
+    real = vm_check.VmCheck.renet_reuse
+
+    def planted(self: vm_check.VmCheck) -> bool:
+        # The full run `_run_only` plants first is not the run under test: it reuses nothing.
+        if not self.opts.only:
+            return real(self)
+        asked.append("renet_reuse")
+        return True
+
+    monkeypatch.setattr(vm_check.VmCheck, "renet_reuse", planted)
+    world = make_world(tmp_path, stored_ok=True)
+    _rc, text, _ = _run_only(tmp_path, world, "V1.2")
+    assert asked == [], asked
+    assert [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert "reused from VERIFIED receipt" not in text
