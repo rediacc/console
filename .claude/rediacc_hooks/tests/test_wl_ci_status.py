@@ -604,14 +604,14 @@ RED_PAIR = "[%s, %s]" % (
 
 
 def test_long_red_a_final_red_writes_one_row_and_prints_the_wall_verdict(wl):
-    """A red 80 h after the PR's first round: the stop appends round 2 and the CI block carries the wall ask with its DEFAULT. A second stop over the same finished run appends nothing."""
+    """A red 80 h after the PR's first round: the stop appends round 2 and the CI block carries the wall verdict with its DEFAULT (applied, not asked). A second stop over the same finished run appends nothing."""
     ci_setup(wl)
     seed_old_round(wl, 80)
     ci_rollup(wl, "FAILURE", RED_PAIR)
     got = ci_run(wl)
     assert "CI IS RED ON PR #543" in got.out, got.out[:400]
-    assert "long red: wall-ask" in got.out, got.out[:1200]
-    assert "DEFAULT: keep fixing" in got.out, got.out[:1200]
+    assert "long red: wall-default" in got.out, got.out[:1200]
+    assert "DEFAULT yourself: keep fixing" in got.out, got.out[:1200]
     rows = ledger_rows(wl)
     assert [r["round"] for r in rows] == [1, 2], rows
     assert rows[1]["kind"] == "push"
@@ -683,14 +683,14 @@ def test_long_red_control_an_unattributed_cancel_writes_no_row(wl, monkeypatch):
 
 
 def test_long_red_a_cached_stop_still_prints_the_verdict(wl):
-    """The verdict is read on every stop over a finished red, cache or not (b74a99a2.3): the second stop keeps its `.cistate` sidecar and still prints the wall ask."""
+    """The verdict is read on every stop over a finished red, cache or not (b74a99a2.3): the second stop keeps its `.cistate` sidecar and still prints the wall verdict."""
     ci_setup(wl)
     seed_old_round(wl, 80)
     ci_rollup(wl, "FAILURE", RED_PAIR)
-    assert "long red: wall-ask" in ci_run(wl).out
+    assert "long red: wall-default" in ci_run(wl).out
     assert wl.stem(".cistate-deadbeef").exists()
     again = ci_run(wl)
-    assert "long red: wall-ask" in again.out, again.out[:1200]
+    assert "long red: wall-default" in again.out, again.out[:1200]
     assert len(ledger_rows(wl)) == 2
 
 

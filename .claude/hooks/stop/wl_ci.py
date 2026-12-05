@@ -1752,7 +1752,7 @@ def ci_trouble(root, worklist, session_id, live_bg, ack_text, ref=None, owned=Fa
     _ci_cache_write(cache_p, tip, state, info, steps, final=not live)
     if not live:
         # A FINISHED round: one ledger row, and the long-red verdict rides the status text (ci_rows_text reads info["longred"]). Set after the cache write, so the verdict, which moves with the clock, is never served stale from it.
-        # Only the reds that still block count: a finding `.ci/config/carried-reds.json` carries on purpose is reported as an advisory, so it must not start the wall-ask or outage clocks.
+        # Only the reds that still block count: a finding `.ci/config/carried-reds.json` carries on purpose is reported as an advisory, so it must not start the wall-default or outage clocks.
         ci_longred(root, info, tip, hard)
     if not hard and carried_rows:
         return "carried", {

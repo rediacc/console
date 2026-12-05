@@ -100,11 +100,11 @@ The landing Stop hook reads one state from the world on every stop (the PR, its 
 
 Every push, rerun or watchdog retry on the landing PR appends one row to `agent/ledgers/landing-rounds.jsonl` (`wl_longred.py` writes it, never by hand). The long-red rules read the ledger and give one verdict per stop:
 
-- **Outage** (an outside signature: GitHub 5xx, registry 429, no runner): rerun with gaps of 10, 20, 40 and 80 minutes, then every 2 hours, and ask the operator once 24 hours of outage rounds have passed.
-- **Operator-only** (HTTP 401, an expired secret, a billing refusal): ask at once, because no retry fixes it.
+- **Outage** (an outside signature: GitHub 5xx, registry 429, no runner): rerun with gaps of 10, 20, 40 and 80 minutes, then every 2 hours; once 24 hours of outage rounds have passed the agent applies the DEFAULT (keep rerunning every 2 hours) itself and records it as a DECISION in the round log, with no operator ask (ruling ASKED 2026-12-05, #de5b8b92).
+- **Operator-only** (HTTP 401, an expired secret, a billing refusal): ask at once, because no retry fixes it and the agent cannot mint the credential; this is the one long-red verdict that still asks.
 - **Stuck** (one check still red after 3 rounds whose fix targeted it): hand it to the development session with the ledger rows as evidence, `worklist.py --handover <me> stuck <check> <evidence...>`. The development session answers with `--handover-answer <me> <id> lease:<lease-id>|keep|change|undo|done`, and a lease answer is a writer in a tree cut with `./run.sh worktree lease --tree landing` that the landing session lands once.
 - **Churn** (fixes regress a previously green check in 2 of the last 4 rounds): pause and consult the development session with `--handover <me> churn`, which answers keep, change or undo.
-- **Wall** (72 hours since the PR opened): ask the operator with the DEFAULT "keep fixing".
+- **Wall** (72 hours since the PR opened): the agent applies the DEFAULT "keep fixing" itself and records it as a DECISION in the round log, with no operator ask.
 - **Lesson**: a small CI-only failure fixed in the landing tree is handed over as `--handover <me> lesson <check> <evidence...>`, so the development session can extend the local quick checks to catch that class where that is cheap. It advises and never blocks.
 
 ## The per-PR loop: one plan, one PR, one live branch per tree

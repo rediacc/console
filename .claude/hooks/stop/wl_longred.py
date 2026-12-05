@@ -6,8 +6,8 @@ ONE VERDICT PER STOP, read from the rows alone, so a restart resumes where the l
 
   operator-only  a red ci_diagnose classed `operator-only` (HTTP 401, an expired secret, a billing refusal): ask at once; no retry fixes it.
   outage-retry   every red of the latest round is an outside outage (GitHub 5xx, a registry refusal, no runner, an unreachable upstream, a bitwarden 5xx, a network failure, a package-mirror or package-install outage; `OUTAGE_SIGNATURES` is the list): rerun after 10, 20, 40 and 80 minutes, then every 120.
-  outage-ask     outage rounds have run back to back for 24 h: ask the operator.
-  wall-ask       72 h since the PR opened and still red: ask the operator, DEFAULT "keep fixing".
+  outage-default outage rounds have run back to back for 24 h: the agent applies the DEFAULT "keep rerunning every 2 hours" itself and logs it as a DECISION in the round log (operator ruling ASKED 2026-12-05, #de5b8b92: routine duties run by the agent with its own guardrails, no operator ping).
+  wall-default   72 h since the PR opened and still red: the agent applies the DEFAULT "keep fixing" itself and logs it as a DECISION. Only `operator-only` still asks, because no retry or default fixes a refused credential, an expired secret or a billing refusal.
   stuck          one check red after 3 rounds whose fix_target named THAT check: hand it to the development session with the rows as evidence.
   churn          a push regressed a previously green check in 2 of the last 4 rounds: pause and consult the development session (keep, change or undo).
 
@@ -37,6 +37,7 @@ STUCK_FIXES = 3
 CHURN_REGRESSIONS = 2
 CHURN_WINDOW = 4
 WALL_DEFAULT = "keep fixing"
+OUTAGE_DEFAULT = "keep rerunning every 2 hours"
 
 # ci_diagnose signatures that name a failure OUTSIDE the tree: a rerun is the fix. `slow-setup` is absent on purpose (a renet phase running long is renet's code), and so is every code row.
 OUTAGE_SIGNATURES = frozenset(
@@ -56,8 +57,10 @@ OUTAGE_SIGNATURES = frozenset(
 FIX_TARGET_RE = re.compile(r"^Fix-Target:\s*(.+?)\s*$", re.MULTILINE)
 
 # Verdict order: the first that fires is the primary; every other one that fires rides `also`.
-ORDER = ("operator-only", "outage-ask", "wall-ask", "outage-retry", "stuck", "churn")
-ASKS = frozenset({"operator-only", "outage-ask", "wall-ask"})
+ORDER = ("operator-only", "outage-default", "wall-default", "outage-retry", "stuck", "churn")
+ASKS = frozenset({"operator-only"})
+# Verdicts whose DEFAULT the agent applies itself and records as a DECISION; nothing is asked.
+DECIDES = frozenset({"outage-default", "wall-default"})
 HANDOVERS = frozenset({"stuck", "churn"})
 
 
@@ -77,9 +80,14 @@ class Verdict:
     def ask(self) -> bool:
         return self.kind in ASKS
 
+    @property
+    def decided(self) -> bool:
+        return self.kind in DECIDES
+
     def as_dict(self) -> dict[str, Any]:
         d = dataclasses.asdict(self)
         d["ask"] = self.ask
+        d["decided"] = self.decided
         return d
 
 
@@ -295,8 +303,9 @@ def _outage(rows, latest, now, ask):
         if not ask:
             return None
         return Verdict(
-            "outage-ask",
+            "outage-default",
             rounds=rounds,
+            default=OUTAGE_DEFAULT,
             why="outside outage (%s) for %d rounds since %s, past %d h"
             % (", ".join(sigs), k, _stamp(first), OUTAGE_ASK_H),
         )
@@ -318,7 +327,7 @@ def _wall(rows, latest, now):
     if opened is None or (now - opened).total_seconds() < WALL_H * 3600:
         return None
     return Verdict(
-        "wall-ask",
+        "wall-default",
         rounds=[latest.get("round")],
         default=WALL_DEFAULT,
         why="red %d h after the PR opened (%s), past the %d h wall"
@@ -401,8 +410,8 @@ def verdict(rows: list[dict[str, Any]], now: Any = None) -> Verdict:
         return Verdict(pr=pr)
     rules = {
         "operator-only": lambda: _operator_only(latest),
-        "outage-ask": lambda: _outage(rows, latest, t, ask=True),
-        "wall-ask": lambda: _wall(rows, latest, t),
+        "outage-default": lambda: _outage(rows, latest, t, ask=True),
+        "wall-default": lambda: _wall(rows, latest, t),
         "outage-retry": lambda: _outage(rows, latest, t, ask=False),
         "stuck": lambda: _stuck(rows, latest),
         "churn": lambda: _churn(rows),
@@ -439,8 +448,11 @@ def render(v: Verdict) -> str:
             v.due_utc,
             v.next_gap_min,
         )
-    elif v.kind == "wall-ask":
-        act = "ask the operator, DEFAULT: %s" % v.default
+    elif v.decided:
+        act = (
+            "apply the DEFAULT yourself: %s, and record it as a DECISION in the round log"
+            " (worklist.py --roundlog), no operator ask" % v.default
+        )
     elif v.ask:
         act = "ask the operator now"
     else:

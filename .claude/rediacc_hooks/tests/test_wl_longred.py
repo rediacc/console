@@ -77,7 +77,7 @@ def test_control_slow_setup_is_infra_but_no_outside_outage():
     assert L.verdict(rows, now=at(minutes=5)).kind == "none"
 
 
-# ---- outage-ask at 24 h ---------------------------------------------------------------------------
+# ---- outage-default at 24 h ---------------------------------------------------------------------------
 
 
 def _outage_rows(span_h: float):
@@ -88,11 +88,18 @@ def _outage_rows(span_h: float):
     ]
 
 
-def test_outage_rounds_for_24_hours_ask_the_operator():
+def test_outage_rounds_for_24_hours_apply_the_default_and_do_not_ask():
+    """Operator ruling ASKED 2026-12-05 (#de5b8b92): after 24 h the agent applies the DEFAULT itself and logs it as a DECISION."""
     v = L.verdict(_outage_rows(23), now=at(24))
-    assert v.kind == "outage-ask", v
-    assert v.ask
+    assert v.kind == "outage-default", v
+    assert v.decided
+    assert not v.ask
+    assert v.default == "keep rerunning every 2 hours"
     assert v.rounds == [1, 2, 3]
+    line = L.render(v)
+    assert "apply the DEFAULT yourself: keep rerunning every 2 hours" in line, line
+    assert "DECISION" in line
+    assert "ask the operator" not in line
 
 
 def test_control_one_minute_short_of_24_hours_still_retries():
@@ -116,6 +123,7 @@ def test_an_operator_only_red_asks_at_once():
     v = L.verdict(rows, now=at(minutes=1))
     assert v.kind == "operator-only", v
     assert v.ask
+    assert not v.decided
     assert v.check == "Quality / Security"
     assert "ask the operator now" in L.render(v)
 
@@ -224,13 +232,17 @@ def test_control_regressions_outside_the_last_four_rounds_do_not_count():
 # ---- wall at 72 h -----------------------------------------------------------------------------------
 
 
-def test_red_72_hours_after_the_pr_opened_asks_with_default_keep_fixing():
+def test_red_72_hours_after_the_pr_opened_applies_keep_fixing_and_does_not_ask():
     rows = [row(1, at(0), [red("A")]), row(2, at(70), [red("A")])]
     v = L.verdict(rows, now=at(72))
-    assert v.kind == "wall-ask", v
-    assert v.ask
+    assert v.kind == "wall-default", v
+    assert v.decided
+    assert not v.ask
     assert v.default == "keep fixing"
-    assert "DEFAULT: keep fixing" in L.render(v)
+    line = L.render(v)
+    assert "apply the DEFAULT yourself: keep fixing" in line, line
+    assert "DECISION" in line
+    assert "ask the operator" not in line
 
 
 def test_control_one_minute_short_of_72_hours_is_no_wall():
@@ -324,7 +336,7 @@ def test_the_ledger_is_created_on_first_write_and_read_back_per_pr(tmp_path, mon
 
 
 def test_handover_trigger_is_none_for_every_non_handover_kind():
-    for kind in ("none", "outage-retry", "outage-ask", "operator-only", "wall-ask"):
+    for kind in ("none", "outage-retry", "outage-default", "operator-only", "wall-default"):
         assert L.handover_trigger(L.Verdict(kind)) is None
     assert L.render(L.Verdict()) == ""
 

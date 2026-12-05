@@ -240,7 +240,7 @@ check("carried-only: the advisory names the job", "Quality / Branch" in note, Tr
 check("carried-only: the advisory is ONE line", note.count("\n"), 0)
 check("carried-only: the next step's finding is not lent to this step", "P-R9" in note, False)
 
-# b74a99a2.7: a carried-only final head is advisory, so the long-red ledger records it with no red (the wall-ask and outage clocks never start on it).
+# b74a99a2.7: a carried-only final head is advisory, so the long-red ledger records it with no red (the wall-default and outage clocks never start on it).
 _L = importlib.import_module("wl_longred")
 _rows = _L.read_rows(det["_base"], 599)
 check(
