@@ -427,3 +427,33 @@ def test_stacked_git_c_options_resolve_each_against_the_one_before(tmp_path, mon
     sub = demand(scope="private/account/src/a.ts", instruction="Compare private/account/src/a.ts.")
     assert discharges("git -C private -C account show HEAD~1:src/a.ts", sub)
     assert not discharges("git -C private -C account show HEAD~1:../../packages/x", sub)
+
+
+def test_a_git_show_of_a_root_level_file_with_the_scope_basename_keeps_the_demand(tmp_path):
+    """`git show HEAD~1:cli.json` reads another file than the scope's (review b7a892fa.3); the full path still discharges."""
+    cli_demand = demand(scope=CLI_SCOPE, instruction="Diff the generated contract.")
+    assert (
+        PF.proof_evidenced(cli_demand, transcript(tmp_path, ["git show HEAD~1:cli.json"])) is False
+    )
+    full = transcript(tmp_path, ["git show HEAD~1:packages/cli/src/contract/cli.json | head"])
+    assert PF.proof_evidenced(cli_demand, full) is True
+
+
+def test_a_proof_note_naming_a_longer_file_name_keeps_the_demand(tmp_path):
+    """`data.md` contains `a.md` but is another file (review b7a892fa.4); a note naming `a.md` as a word discharges."""
+    a_demand = demand(scope="docs/a.md", instruction="Diff the page.")
+    tick = ".claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF %s compared'"
+    assert PF.proof_evidenced(a_demand, transcript(tmp_path, [tick % "data.md"])) is False
+    assert PF.proof_evidenced(a_demand, transcript(tmp_path, [tick % "docs/data.md"])) is False
+    assert PF.proof_evidenced(a_demand, transcript(tmp_path, [tick % "a.md"])) is True
+    assert PF.proof_evidenced(a_demand, transcript(tmp_path, [tick % "docs/a.md,"])) is True
+
+
+def test_a_shape_cluster_diff_on_an_instruction_path_outside_the_scope_keeps_the_demand(tmp_path):
+    """The diff discharges over the demand's scope only (review b7a892fa.5); the instruction's paths widen the git show and note routes."""
+    d = demand(scope="docs/a.md", instruction="Compare packages/other/x.json before and after.")
+    diff = ".ci/scripts/quality/shape_cluster_diff.py --rev HEAD~1 %s"
+    assert PF.proof_evidenced(d, transcript(tmp_path, [diff % "packages/other/x.json"])) is False
+    assert PF.proof_evidenced(d, transcript(tmp_path, [diff % "docs/a.md"])) is True
+    read = transcript(tmp_path, ["git show HEAD~1:packages/other/x.json | head"])
+    assert PF.proof_evidenced(d, read) is True

@@ -16,6 +16,7 @@ fail closed, because the only thing this object can do is turn a stop into a con
 NOT DUPLICATED, REUSED. `validate_search`, `names_destructive` and the Demand class already live behind `wl_classsweep`/`wl_rules` and are called here rather than copied, which is the discipline `agent/plans/PLAN-consolidation-pressure.md` argues for: a rule of this shape belongs in one place, consulted by every caller, not re-derived by each one that needs it.
 """
 
+import fnmatch
 import os
 import re
 import shlex
@@ -176,6 +177,9 @@ def _runs_proof_on(scope_list, command):
             # The same path, a directory above it, or a path inside it: each runs the proof over the scope's files.
             if have == want or want.startswith(have + "/") or have.startswith(want + "/"):
                 return True
+            # A scope written as a glob (`search-index*.json`) is covered by each path it matches.
+            if any(c in want for c in "*?[") and fnmatch.fnmatchcase(have, want):
+                return True
     return False
 
 
@@ -215,8 +219,8 @@ def demand_record(payload):
     }
 
 
-def _covers(have, want, by_name=True):
-    """True when path `have` is the same as `want`, a directory above it, or a path inside it, or (with `by_name`) a bare file name `want` ends with: a scope path may be spelled by its basename. A path resolved from a repository root passes `by_name=False`, so a root-level `cli.json` is not `packages/cli/src/contract/cli.json` (review b7a892fa.3)."""
+def _covers(have, want, basename=True):
+    """True when path `have` is the same as `want`, a directory above it, or a path inside it, or (with `basename`) a bare file name that ends `want` (a scope path may be spelled by its basename). A `have` that is already a root-relative path, as a `git show` operand is, passes `basename=False`: a root-level `cli.json` is another file than `packages/cli/src/contract/cli.json`."""
     have = have.strip().removeprefix("./").rstrip("/")
     if not have or have.startswith("-"):
         return False
@@ -224,8 +228,23 @@ def _covers(have, want, by_name=True):
         have == want
         or want.startswith(have + "/")
         or have.startswith(want + "/")
-        or (by_name and "/" not in have and want.endswith("/" + have))
+        or (basename and "/" not in have and want.endswith("/" + have))
     )
+
+
+_NOTE_TRIM = ".,;:!?()[]{}'\"`"
+
+
+def _note_names(text, wanted):
+    """True when a whole word of the note `text` is one of the `wanted` paths, spelled in full, a path inside or above it, or by its basename; a longer file name that merely contains the basename (`data.md` for `a.md`) is another file."""
+    for word in text.split():
+        have = word.strip(_NOTE_TRIM)
+        for want in wanted:
+            if _covers(have, want) or (
+                have and "/" not in want and have.rsplit("/", 1)[-1] == want
+            ):
+                return True
+    return False
 
 
 # The programs that EXECUTE a gate named among their arguments; a program that merely carries the name (echo, grep, cat, a commit message) discharges nothing.
@@ -360,7 +379,7 @@ def _git_show_reads(wanted, words):
             continue
         full = os.path.relpath(target, _REPO_ROOT)
         if any(
-            _covers(full, want, by_name=False)
+            _covers(full, want, basename=False)
             or ("/" not in want and os.path.basename(full) == want)
             for want in wanted
         ):
@@ -379,17 +398,14 @@ def _note_proves(wanted, words):
     for i, tok in enumerate(words):
         if tok in _NOTE_VERBS:
             text = " ".join(words[i + 3 :])
-            # Whole path tokens: `data.md` is not `a.md` (review b7a892fa.4).
-            named = {t.rstrip(".,;:") for t in re.findall(r"[^\s'\"()\[\]]+", text)}
-            return text.startswith("PROOF") and any(
-                want in named or want.rsplit("/", 1)[-1] in named for want in wanted
-            )
+            return text.startswith("PROOF") and _note_names(text, wanted)
     return False
 
 
-def _discharges(wanted, gates, command):
+def _discharges(wanted, gates, command, scope=None):
     """True when Bash `command` answers a proof demand over `wanted` paths and `gates`: a shape-cluster diff on the scope (the original rule), and, as an executed simple command (never text inside another command's arguments), a run of one of its gates, a read of the scope through `git show <rev>:<path>`, or a PROOF note on the worklist naming it (R20261202.3)."""
-    if _runs_proof_on(wanted, command):
+    # The shape-cluster diff answers the demand only over its `scope`; the instruction's own paths widen the git show and PROOF note routes, never the diff.
+    if _runs_proof_on(wanted if scope is None else scope, command):
         return True
     return any(
         _runs_gate(gates, words) or _git_show_reads(wanted, words) or _note_proves(wanted, words)
@@ -404,15 +420,13 @@ def proof_evidenced(outstanding, transcript):
     """
     if not isinstance(outstanding, dict) or not transcript:
         return False
-    wanted = [
-        *scope_paths(outstanding.get("scope") or ""),
-        *[str(p) for p in outstanding.get("paths") or ()],
-    ]
+    scope = scope_paths(outstanding.get("scope") or "")
+    wanted = [*scope, *[str(p) for p in outstanding.get("paths") or ()]]
     gates = [str(g) for g in outstanding.get("gates") or ()]
     since = CS.demand_since(outstanding)
     if not wanted or since <= 0:
         return False
-    return CS.ran_after(transcript, since, lambda cmd: _discharges(wanted, gates, cmd))
+    return CS.ran_after(transcript, since, lambda cmd: _discharges(wanted, gates, cmd, scope))
 
 
 def discharge_if_evidenced(outstanding, transcript, path=None):
