@@ -388,6 +388,20 @@ function writeDrafts(
   });
 }
 
+/** A patch can run to many MiB (a regenerated lockfile or catalog), well past spawnSync's 1 MiB default, so the buffer is raised; a spawn error or a git failure throws naming the command rather than writing a cut-off `.patch`. `git diff --no-index` exits 1 when the files differ, which is its answer, not a failure. */
+export function gitPatch(repoAbs: string, args: string[]): string {
+  const r = spawnSync('git', ['-C', repoAbs, ...args], {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  const failed = r.error !== undefined || (r.status !== 0 && !(args.includes('--no-index') && r.status === 1));
+  if (failed)
+    throw new Error(
+      `git ${args.join(' ')} in ${repoAbs} did not produce a patch: ${r.error?.message ?? `exit ${r.status}: ${r.stderr}`}`
+    );
+  return r.stdout;
+}
+
 function writeOut(w: World, outDir: string, report: unknown, drafts: RepoDraft[]): void {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
@@ -396,16 +410,9 @@ function writeOut(w: World, outDir: string, report: unknown, drafts: RepoDraft[]
     const repoAbs = path.join(w.root, d.repo);
     const tracked = d.paths.filter((p) => !d.added.includes(p));
     let patch = '';
-    if (tracked.length)
-      patch +=
-        spawnSync('git', ['-C', repoAbs, 'diff', '--binary', '--', ...tracked], {
-          encoding: 'utf8',
-        }).stdout ?? '';
+    if (tracked.length) patch += gitPatch(repoAbs, ['diff', '--binary', '--', ...tracked]);
     for (const a of d.added)
-      patch +=
-        spawnSync('git', ['-C', repoAbs, 'diff', '--no-index', '--binary', '--', '/dev/null', a], {
-          encoding: 'utf8',
-        }).stdout ?? '';
+      patch += gitPatch(repoAbs, ['diff', '--no-index', '--binary', '--', '/dev/null', a]);
     fs.writeFileSync(path.join(outDir, `${slug(d.repo)}.patch`), patch);
   }
 }
@@ -2779,6 +2786,36 @@ const CASES: Record<string, Case> = {
             .includes('+ARG ZED_VERSION=2.1.0'),
         detail: `rc=${r.rc} ${r.err}`,
       },
+      (() => {
+        // A diff past spawnSync's 1 MiB default is returned whole, and a failing git throws instead of yielding an empty patch.
+        const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'pins-patch-'));
+        try {
+          sh(repo, 'init', '-q');
+          fs.writeFileSync(path.join(repo, 'big.txt'), 'a\n');
+          sh(repo, 'add', 'big.txt');
+          sh(repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'x');
+          fs.writeFileSync(path.join(repo, 'big.txt'), `${'line of changed text\n'.repeat(120_000)}`);
+          const big = gitPatch(repo, ['diff', '--binary', '--', 'big.txt']);
+          const added = gitPatch(repo, ['diff', '--no-index', '--binary', '--', '/dev/null', 'big.txt']);
+          let threw = '';
+          try {
+            gitPatch(path.join(repo, 'absent'), ['diff', '--', 'x']);
+          } catch (err) {
+            threw = (err as Error).message;
+          }
+          return {
+            name: 'writeOut patches: a diff past 1 MiB comes back whole, an --no-index diff exit of 1 is no failure, and a git failure throws',
+            ok:
+              big.length > 2 * 1024 * 1024 &&
+              big.endsWith('line of changed text\n') &&
+              added.length > 2 * 1024 * 1024 &&
+              threw.includes('did not produce a patch'),
+            detail: `diff ${big.length} bytes, no-index ${added.length} bytes, failure: ${threw.slice(0, 80)}`,
+          };
+        } finally {
+          fs.rmSync(repo, { recursive: true, force: true });
+        }
+      })(),
     ];
   },
   async onrecord(m) {
