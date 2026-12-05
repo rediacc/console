@@ -488,6 +488,7 @@ def section_root():
     control_no_subprocess(tmp, main, lease)
     control_path_twin(tmp, main, lease)
     control_twin_source()
+    control_rewritten_twins(tmp)
     check(
         "the fixture's shared git config did not move", (main / ".git/config").read_bytes(), config
     )
@@ -1526,6 +1527,63 @@ def control_pending_cli(tmp):
     # CONTROL: the path this control added is gone again (review 4d305588.3).
     check(
         "the CI root does not leak into sys.path", str(_CI.parent) in sys.path and inserted, False
+    )
+
+
+def control_rewritten_twins(tmp):
+    """review 71e8f295.1: a rewritten twin counts as landed only when its patch holds every added and removed line of the older head, so a rewrite that dropped a hunk keeps the older head unlanded."""
+    _by_file("paths").on_sys_path(SOURCE / "hooks/stop")
+    import wl_worktrees as W
+
+    repo = tmp / "twins"
+    repo.mkdir()
+    stamp = "2026-01-02T03:04:05 +0000"
+
+    def g(*args):
+        done = subprocess.run(
+            ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", *args],
+            cwd=repo,
+            env=child_env(tmp, GIT_AUTHOR_DATE=stamp, GIT_COMMITTER_DATE=stamp),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return done.stdout.strip()
+
+    def write(lines):
+        (repo / "a.txt").write_text("".join("%s\n" % x for x in lines), encoding="utf-8")
+
+    base = ["line %d" % n for n in range(30)]
+    g("init", "-q", "-b", "main")
+    write(base)
+    g("add", "a.txt")
+    g("commit", "-q", "-m", "base")
+    both = list(base)
+    both[2], both[27] = "first edit", "second edit"
+    one = list(base)
+    one[2] = "first edit"
+    g("checkout", "-q", "-b", "old")
+    write(both)
+    g("commit", "-q", "-am", "feature")
+    old = g("rev-parse", "HEAD")
+    g("checkout", "-q", "main")
+    g("checkout", "-q", "-b", "dropped")
+    write(one)
+    g("commit", "-q", "-am", "feature")
+    g("checkout", "-q", "main")
+    g("checkout", "-q", "-b", "kept")
+    write(["extra", *both])
+    g("commit", "-q", "-am", "feature")
+    check(
+        "a rewrite that dropped a hunk is no twin",
+        W.rewritten_twins(str(repo), [old], "dropped"),
+        set(),
+    )
+    # CONTROL: the same patch rewritten onto a moved base is still a twin.
+    check(
+        "a rewrite that kept every hunk is a twin",
+        W.rewritten_twins(str(repo), [old], "kept"),
+        {old},
     )
 
 

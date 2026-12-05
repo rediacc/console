@@ -18,6 +18,7 @@ A STOP WITH NOTHING MOVED RUNS NO STATUS. Full figures are this session's leases
 from __future__ import annotations
 
 import calendar
+import collections
 import contextlib
 import hashlib
 import importlib.util
@@ -502,8 +503,25 @@ def index_stamp(path):
     return [st.st_mtime_ns, st.st_size]
 
 
+def _changed_lines(tree, sha):
+    """The multiset of (file, sign, line) a commit adds and removes, or None when git could not say."""
+    text = _git(tree, "show", "--format=", "--no-color", "--no-ext-diff", "-U0", sha)
+    if text is None:
+        return None
+    rows: collections.Counter = collections.Counter()
+    current = ""
+    for line in text.splitlines():
+        if line.startswith("+++ "):
+            current = line[4:]
+        elif line.startswith("--- "):
+            continue
+        elif line[:1] in "+-":
+            rows[(current, line[0], line[1:])] += 1
+    return rows
+
+
 def rewritten_twins(tree, shas, tip):
-    """The members of `shas` the live `tip` holds a rewritten twin of, or None when git could not say. A rebase, a conflict resolution or an amend keeps the author, the author date, the subject and the files a commit touches and changes its patch, so neither `git cherry` nor a `-x` line (which names only the last rewrite) can tie an older head in the reflog to what landed."""
+    """The members of `shas` the live `tip` holds a rewritten twin of, or None when git could not say. A rebase, a conflict resolution or an amend keeps the author, the author date, the subject and the files a commit touches and changes its patch, so neither `git cherry` nor a `-x` line (which names only the last rewrite) can tie an older head in the reflog to what landed. The same key alone is not proof, since a resolution can drop a hunk: a twin counts only when its patch holds every added and removed line of the older commit (review 71e8f295.1), and a rewrite that changed a line instead of keeping it reads as unlanded, which keeps the tree."""
     wanted = {}
     for sha in shas:
         head = _git(tree, "log", "-1", "--format=%at%x00%ae%x00%s", sha)
@@ -527,7 +545,13 @@ def rewritten_twins(tree, shas, tip):
             touched = _git(tree, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", twin)
             if touched is None:
                 return None
-            if sorted(touched.split()) == files:
+            if sorted(touched.split()) != files:
+                continue
+            old_rows = _changed_lines(tree, sha)
+            new_rows = _changed_lines(tree, twin)
+            if old_rows is None or new_rows is None:
+                return None
+            if not old_rows - new_rows:
                 found.add(sha)
                 break
     return found
