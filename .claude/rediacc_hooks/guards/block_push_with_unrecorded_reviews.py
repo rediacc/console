@@ -54,7 +54,7 @@ DRAFT_DEFECT = ("admitted = DRAFT_ADMITS & set(reasons)", "admitted = set()")
 DRAFT_ADMITS = frozenset({"blocking"})
 
 DRAFT_NOTE = (
-    "block-push-with-unrecorded-reviews: `%s` pushes %s, the development branch of open draft "
+    "block-push-with-unrecorded-reviews: a push of %s, the development branch of open draft "
     "PR #%s; %d open blocking finding(s) (%s) admitted on the draft push. They still refuse "
     "`gh pr ready` (wl_review.py --check) and `gh pr merge` (operator ruling #48709b8c, F3)."
 )
@@ -132,6 +132,8 @@ def run(ev):
     root = pathlib.Path(root)
     base = pathlib.Path(ev.field("cwd") or root)
     states = {}
+    # The admission line is written only once every push of the command is judged: a later refused push denies the command, and a line saying the findings were admitted would then be false.
+    notes = []
     for push in pushes:
         # A `cd` bash could not perform leaves git in the directory the command started in (commit_policy.effective_dir, the #5810a9f3 failed-cd rule); a `-C` into a missing directory keeps its path and git refuses to run there.
         where = pathlib.Path(
@@ -174,10 +176,10 @@ def run(ev):
             if draft:
                 reasons = [r for r in reasons if r not in admitted]
                 if not reasons:
-                    ev.warn(
+                    # The destinations are ref names; the push argv is never echoed, since a remote URL in it can carry a credential.
+                    notes.append(
                         DRAFT_NOTE
                         % (
-                            " ".join(["git", "push", *args]),
                             ", ".join(VMPUSH.RECEIPT.push_destinations(repo, args) or ()),
                             draft,
                             len(st["blocking"]),
@@ -191,4 +193,6 @@ def run(ev):
                 + TAIL
             )
             return hookio.DENY
+    for note in notes:
+        ev.warn(note)
     return hookio.ALLOW
