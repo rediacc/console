@@ -25,6 +25,12 @@
       "reason": "BLOCKER: one button per stored config of every team the user reaches grows with the org; it moves to a searchable picker or DataTable over the config list route"
     },
     {
+      "file": "pages/OrgIdentity.tsx",
+      "site": "OrgIdentity connections.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: an organization holds at most MAX_CONNECTIONS_PER_ORG (10) single sign-on connections (src/services/identity/connection.service.ts), so the connection cards never pass ten"
+    },
+    {
       "file": "pages/SecurityIncident.tsx",
       "site": "SecurityIncident published.map",
       "kind": "bounded",
@@ -185,12 +191,6 @@
       "site": "ResourcesPanel hubTiles(resources, failedRuns).map",
       "kind": "bounded",
       "reason": "BLOCKER: hubTiles returns a literal array of the console hub tiles; the fetched resources only fill each tile's count"
-    },
-    {
-      "file": "pages/console/JobDetail.tsx",
-      "site": "JobDetail <Table> rows:Object.entries(status)",
-      "kind": "bounded",
-      "reason": "BLOCKER: a key and value table over the status object of one detached job, bounded by the status keys the job reports"
     },
     {
       "file": "pages/console/Permissions.tsx",

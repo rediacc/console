@@ -58,6 +58,11 @@
       "reason": "The public certificate verification URL from private/account/src/services/exam.service.ts, printed on certificates and shared by partners (pages/partner/Certificates.tsx copies it); a frozen contract for third parties without an account."
     },
     {
+      "route": "/account/sso/continue",
+      "kind": "entry",
+      "reason": "The same-site interstitial the identity callback redirects to after the provider's cross-site return (private/account/src/routes/identity.ts); the one-use token in its query string is minted by the server, so no page links to it."
+    },
+    {
       "route": "/account/partner/enablement/product",
       "kind": "redirect",
       "reason": "Legacy enablement slug kept for old bookmarks; it redirects to /account/partner/enablement/what-rediacc-is, which the enablement index links."

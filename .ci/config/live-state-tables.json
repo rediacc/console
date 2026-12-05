@@ -66,6 +66,20 @@
       "kind": "human",
       "boundedBy": "expires_at",
       "reason": "BLOCKER: an action request waits on its approver tapping a passkey on a second device; ActionRequestService.settleExpiry turns a pending row past expires_at into expired on every read (action-request.service.ts), so no process holds it and a stale row never shows as working"
+    },
+    {
+      "table": "org_ownership_transfers",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: an ownership transfer waits on the outgoing owner confirming the emailed code and then on an owner or admin cancelling within the 24 hour delay; the scheduled run executes a due pending row and the retention sweep deletes the row at expires_at, so no writer holds it and nothing shows it as working"
+    },
+    {
+      "table": "org_security_changes",
+      "column": "state",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a security level change waits on a second owner or admin approving it or on its 24 hour apply time; OrgSecurityGovernanceService.runDue applies a due row and expires one past expires_at, so no writer holds it and nothing shows it as working"
     }
   ]
 }

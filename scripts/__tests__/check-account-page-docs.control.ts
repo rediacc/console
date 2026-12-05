@@ -151,7 +151,7 @@ function check(name: string, ok: boolean, r: Run): void {
   );
 }
 
-const DASHBOARD = "  '/account/dashboard': d('account-management', 'dashboard'),\n";
+const DASHBOARD = "  '/account/dashboard': d('portal-inventory', 'dashboard'),\n";
 
 async function main(): Promise<void> {
   if (!fs.existsSync(path.join(WEB_SRC, 'lib/page-docs.ts'))) {
@@ -196,7 +196,7 @@ async function main(): Promise<void> {
       plant(
         r,
         'lib/page-docs.ts',
-        "d('account-management', 'dashboard')",
+        "d('portal-inventory', 'dashboard')",
         "d('zz-missing-doc', 'dashboard')"
       )
     );
@@ -204,13 +204,13 @@ async function main(): Promise<void> {
       ACCOUNT_PAGE_DOCS_CONTENT: contentWithout('de', 'quick-start.md'),
     });
     add('an anchor that is no English heading id', 'bad-anchor', 'zz-no-such-heading', (r) =>
-      plant(r, 'lib/page-docs.ts', "'members--roles'", "'zz-no-such-heading'")
+      plant(r, 'lib/page-docs.ts', "'inviteAccept', 'members-and-roles'", "'inviteAccept', 'zz-no-such-heading'")
     );
     add('a summary key missing from en/pageDocs.json', 'missing-summary', 'zzMissingKey', (r) =>
       plant(
         r,
         'lib/page-docs.ts',
-        "d('account-management', 'dashboard')",
+        "d('portal-inventory', 'dashboard')",
         "d('account-management', 'zzMissingKey')"
       )
     );

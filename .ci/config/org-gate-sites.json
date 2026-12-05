@@ -17,14 +17,6 @@
       "count": 3,
       "reason": "social sign-in choosing which org a new session binds to, before any session exists (D1)"
     },
-    "private/account/src/routes/notices.ts": {
-      "count": 1,
-      "reason": "OWED (box F7 sweep, file outside the F7 writer's Owns): /portal/notices/unread-count passes the requested org to configHeadsFor without the gate"
-    },
-    "private/account/src/routes/org-security.ts": {
-      "count": 4,
-      "reason": "OWED (box F7 sweep, file outside the F7 writer's Owns, shared with PLAN-org-security-levels): GET and PATCH /portal/org/security resolve the requested org themselves"
-    },
     "private/account/src/routes/test-agent-grant.ts": {
       "count": 1,
       "reason": "TEST_MODE seed route: provisions the owner's own org, no request names one"
@@ -36,10 +28,6 @@
     "private/account/src/services/billing.service.ts": {
       "count": 1,
       "reason": "resolves a stored org for a billing record, named in D2 as a legitimate service site"
-    },
-    "private/account/src/services/config-heads.service.ts": {
-      "count": 1,
-      "reason": "OWED with routes/notices.ts: takes the requested org from its caller and selects it without the gate"
     },
     "private/account/src/services/device-code.service.ts": {
       "count": 2,

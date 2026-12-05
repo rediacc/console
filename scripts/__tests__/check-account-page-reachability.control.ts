@@ -169,11 +169,18 @@ async function main(): Promise<void> {
       "{ path: 'machines', element: <Machines /> },",
       "{ path: 'machines', element: <Machines /> },\n      { path: 'zz-orphan-probe', element: <Machines /> },"
     );
-    // The entry itself goes, not just its use: any literal path in a rendered file counts as a link (the gate
-    // over-counts life on purpose), so an unused CONFIG_STORAGE_CHILDREN would still "link" the wizard.
+    // The link itself goes, not just its label: the isolation page has no menu entry, only the config storage
+    // overview's action link, and the rotate-key wizard stays reachable through that page's own link.
     plant(
-      path.join(hidden, 'private/account/web/src/lib/nav-config.ts'),
-      "  item('configRotateKey', `${A}/config-storage/rotate-key`, RefreshCw, { requires: ['orgAdmin'] }),\n",
+      path.join(hidden, 'private/account/web/src/pages/ConfigStorage.tsx'),
+      `            <Link
+              to="/account/config-storage/isolation"
+              className="inline-flex items-center justify-center rounded-md border bg-background px-3 py-2 text-sm font-medium hover:bg-accent"
+              data-testid="overview-isolation"
+            >
+              {t('isolationTitle')}
+            </Link>
+`,
       ''
     );
     const ex = JSON.parse(fs.readFileSync(EXEMPTIONS, 'utf8')) as { entries: unknown[] };
@@ -198,8 +205,8 @@ async function main(): Promise<void> {
       r1
     );
     check(
-      'PLANT: dropping the rotate-key menu entry hides the wizard again, and it is named',
-      r2.rc === 1 && r2.out.includes('/account/config-storage/rotate-key'),
+      'PLANT: dropping the overview link to team isolation hides that page again, and it is named',
+      r2.rc === 1 && r2.out.includes('/account/config-storage/isolation'),
       r2
     );
     check(
