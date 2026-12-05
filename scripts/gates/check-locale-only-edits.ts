@@ -530,7 +530,7 @@ function isSpacedWordChar(c: string | undefined): boolean {
 
 /** At most this many UTF-16 code units (`.length`, so an astral character such as an emoji counts as two) on either side of the one edited span. */
 const NUMERIC_SPAN_MAX_UNITS = 24;
-/** At most this many words on either side of it: digit-free spaced tokens holding a letter, plus one per NUMERIC_UNSPACED_CHARS_PER_WORD Han or kana characters. */
+/** At most this many words on either side of it: letter-holding digit-free spaced tokens, counting each hyphen-joined segment of one ("so-so-so-so" is four), plus one per NUMERIC_UNSPACED_CHARS_PER_WORD Han or kana characters. */
 const NUMERIC_SPAN_MAX_WORDS = 3;
 /** Han and kana write no spaces, so their words are counted by length: two characters to a word, rounded up over the whole side. */
 const NUMERIC_UNSPACED_CHARS_PER_WORD = 2;
