@@ -59,8 +59,8 @@ def _declared_epics(root):
 
 
 def _in_ledger(ledger, task):
-    """True when `task` is a whole quoted id in the ledger text, never a prefix or a piece of a longer one (review a635e2d1.2)."""
-    return '"%s"' % task in ledger
+    """True when `task` is a whole declared id, never a prefix or a piece of a longer one, nor an id a row only covers (review a635e2d1.2)."""
+    return task in ledger
 
 
 def task_declared(root, task):
