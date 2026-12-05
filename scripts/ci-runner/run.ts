@@ -2807,6 +2807,19 @@ async function selftest(): Promise<number> {
       !jsonList.split('\n').some((l) => l.startsWith('gate ')),
     `--list --json must print the rows as JSON and not the text table, got ${jsonList.slice(0, 200)}`
   );
+  // A gate that reads the built CLI output (packages/cli/dist/cli-bundle.cjs, dist/cli/rdc-*) declares the producer as a `needs` edge, so a rebuilt bundle moves its input hash; paths alone name no untracked output (review 4ad0ee69.1, 4ad0ee69.2).
+  for (const id of ['check:ci-no-otlp-creds', 'check:ci-no-rclone-embedded']) {
+    const spec = GATES.find((g) => g.id === id);
+    require_(
+      spec !== undefined && (spec.needs ?? []).includes('build:cli'),
+      `${id} reads the built CLI bundle, so it must declare needs: ['build:cli']; got ${JSON.stringify(spec?.needs)}`
+    );
+  }
+  // Control: a gate that reads no built output keeps no such edge, so the rule above is not a blanket one.
+  require_(
+    !(GATES.find((g) => g.id === 'check:ci-npmrc')?.needs ?? []).includes('build:cli'),
+    'check:ci-npmrc reads no built CLI output and must not wait on build:cli'
+  );
   // `--narrow --touched --print --json --paths X` THROUGH main(): one JSON document on stdout whose ids are T u A and nothing else, exit 0, nothing run. The path is the runner's own source, whose selftest gate declares `scripts/ci-runner/**`.
   {
     const realErr = process.stderr.write.bind(process.stderr);
