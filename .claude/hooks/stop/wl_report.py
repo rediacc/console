@@ -1115,7 +1115,7 @@ def handle_subagent_stop(event):
             kids = _unfinished_children({"transcript": transcript})
             if kids:
                 interim = "agents:%d" % len(kids)
-    capture(
+    entry = capture(
         store,
         _branch_of(start),
         agent_id=agent_id,
@@ -1152,7 +1152,10 @@ def handle_subagent_stop(event):
                 file=sys.stderr,
             )
     fold_error = _fold(root, me8, agent_id, final, body, transcript, interim) if me8 else ""
-    return subagent_resume(root, me8, event, final, queued, tick_error, fold_error)
+    armed = ""
+    with contextlib.suppress(Exception):
+        armed = armed_final_shell(entry, interim, transcript)
+    return subagent_resume(root, me8, event, final, queued, tick_error, fold_error, armed)
 
 
 def _fold(root, me8, agent_id, final, body, transcript, interim):
@@ -1202,8 +1205,31 @@ def queue_report_ticks(root, me8, agent_id, final, body):
     return len(wl_planbox.queue_ticks(root, me8, agent_id, rows, C.stamp_now()))
 
 
-def self_resumes(root, me8, agent_id):
-    """How many times this hook already blocked `agent_id`'s stop to resume it."""
+# A FINAL REPORT WITH ITS OWN SHELL STILL ARMED (operator ruling 2026-12-05, wl_stucksub). Sub-agent a3f15bad3fb0a0e0d delivered its report with daemon shell bij5nzcn2 (`./run.sh account dev`) still armed and sat "waiting on 1 shell" for six hours: the harness holds an agent until every shell it armed notifies, and a daemon never does. The stop is blocked ONCE (ARMED_FINAL_MAX, counted like the API-error resumes in the stop log), so the agent either stops the shell or says the report is interim; a second stop passes whatever it says, because a wedged sub-agent costs more than a held one.
+ARMED_FINAL_MAX = 1
+ARMED_FINAL_REASON = (
+    "This report reads as final, yet background shell %s that this agent started is still "
+    "armed, so the harness keeps the agent waiting until it exits. Stop it (KillShell or "
+    "TaskStop %s) if the work is done, or state in the report that it is interim and what it "
+    "waits on."
+)
+
+
+def armed_final_shell(entry, interim, transcript):
+    """The id of the background Bash shell `interim` when the captured index row `entry` would be a final report (`wl_stuckshell.is_final`) but for that armed shell; "" otherwise. A Monitor (no `"backgroundTaskId"` launch in the transcript) and the agent's own sub-agents (`agents:N`) are the agent's declared ways to wait, and answer ""."""
+    if not isinstance(entry, dict) or not interim or str(interim).startswith("agents:"):
+        return ""
+    import wl_stuckshell as S
+
+    # `armed` (a report with substance) and `interim` (a silent one) both record the very shell asked about here, so the row is judged without them.
+    if not S.is_final({k: v for k, v in entry.items() if k not in ("armed", "interim")}):
+        return ""
+    data = pathlib.Path(transcript).read_bytes()
+    return interim if (b'"backgroundTaskId":"%s"' % str(interim).encode()) in data else ""
+
+
+def _stop_log_count(root, me8, agent_id, field):
+    """How many stop-log rows for `agent_id` carry a true `field`."""
     n = 0
     try:
         text = stop_log_path(root, me8).read_text(encoding="utf-8", errors="replace")
@@ -1214,21 +1240,43 @@ def self_resumes(root, me8, agent_id):
             row = json.loads(line)
         except ValueError:
             continue
-        if isinstance(row, dict) and row.get("agent") == agent_id and row.get("resumed"):
+        if isinstance(row, dict) and row.get("agent") == agent_id and row.get(field):
             n += 1
     return n
 
 
-def subagent_resume(root, me8, event, final, queued=0, tick_error="", fold_error=""):
-    """Log this SubagentStop, and return the block reason when the agent stopped on an API error, `stop_hook_active` is false and the hook has resumed it fewer than RESUME_SELF_MAX times; "" otherwise. Never raises."""
+def self_resumes(root, me8, agent_id):
+    """How many times this hook already blocked `agent_id`'s stop to resume it."""
+    return _stop_log_count(root, me8, agent_id, "resumed")
+
+
+def armed_final_blocks(root, me8, agent_id):
+    """How many times this hook already blocked `agent_id`'s stop on a final report with a shell armed."""
+    return _stop_log_count(root, me8, agent_id, "armed_final")
+
+
+def subagent_resume(root, me8, event, final, queued=0, tick_error="", fold_error="", armed=""):
+    """Log this SubagentStop, and return the block reason, or "" for none. Never raises.
+
+    Two reasons block, both only while `stop_hook_active` is false: an API-error stop the hook has resumed fewer than RESUME_SELF_MAX times (RESUME_REASON), and a final-shaped report whose agent still has background shell `armed` (`armed_final_shell`) that the hook has blocked on fewer than ARMED_FINAL_MAX times (ARMED_FINAL_REASON), returned only once its stop-log row is written, since that row is the cap. The API-error resume wins when both apply."""
     agent_id = str(event.get("agent_id") or "")
     api = looks_api_error(final)
     active = bool(event.get("stop_hook_active"))
     resume = False
+    hold = False
     with contextlib.suppress(Exception):
         resume = bool(
             api and not active and me8 and self_resumes(root, me8, agent_id) < RESUME_SELF_MAX
         )
+    with contextlib.suppress(Exception):
+        hold = bool(
+            armed
+            and not resume
+            and not active
+            and me8
+            and armed_final_blocks(root, me8, agent_id) < ARMED_FINAL_MAX
+        )
+    logged = False
     if me8:
         with contextlib.suppress(Exception):
             _append_line(
@@ -1244,9 +1292,14 @@ def subagent_resume(root, me8, event, final, queued=0, tick_error="", fold_error
                     # Rail 2's report fold, named like a lost TICK row: "" when it ran or had nothing to do.
                     "fold_error": str(fold_error or "")[:300],
                     "resumed": resume,
+                    "armed_final": hold,
                 },
             )
-    return RESUME_REASON if resume else ""
+            logged = True
+    if resume:
+        return RESUME_REASON
+    # Only a block the log recorded is returned: the log is what caps it, so an unwritable log must not turn the one block into a wedge.
+    return ARMED_FINAL_REASON % (armed, armed) if hold and logged else ""
 
 
 def surface_block(store, branch, hook_path, reader):
@@ -1653,7 +1706,7 @@ def main(argv):
     mode = argv[0]
 
     if mode == "--subagent-stop":
-        # Swallowed on purpose -- see handle_subagent_stop's docstring. The one output is the documented SubagentStop `decision: block`, which keeps an agent cut by an API error running with the reason as its next instruction (subagent_resume).
+        # Swallowed on purpose -- see handle_subagent_stop's docstring. The one output is the documented SubagentStop `decision: block`, which keeps an agent cut by an API error running, or holds once a final report whose own shell is still armed, with the reason as its next instruction (subagent_resume).
         reason = ""
         with contextlib.suppress(Exception):
             reason = handle_subagent_stop(_stdin_event()) or ""

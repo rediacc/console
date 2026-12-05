@@ -479,9 +479,11 @@ def test_13d_an_os_confirmed_ordinary_shell_job_owes_no_check_in(wl):
     wl.hand_now()
     bgout(wl)
     stream(wl, "sj1")
-    proc = subprocess.Popen(
-        ["sleep", SLEEP_ARG], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
+    # The harness gives the shell its `tasks/<id>.output` as stdout, and verify_background finds it by that fd (wl_stucksub.holders).
+    held = wl.base / "bgshell" / "tasks" / "sj1.output"
+    held.parent.mkdir(parents=True, exist_ok=True)
+    with open(held, "wb") as out:
+        proc = subprocess.Popen(["sleep", SLEEP_ARG], stdout=out, stderr=subprocess.DEVNULL)
     wl.env["WORKLIST_HARNESS_PID"] = str(os.getpid())
     try:
         liveness = wlfix.import_wl("wl_liveness")

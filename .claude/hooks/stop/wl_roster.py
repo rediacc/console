@@ -761,6 +761,7 @@ def armed_waiters(running, metas, now=None, lead=None, said=None):
         # BOUNDED LIKE transcript_waiting: an agent that armed a daemon (`./run.sh account dev`) and ended its turn is "waiting" on a shell that never exits. Past WAIT_HORIZON_MIN of transcript silence it is finished, not waiting; without the bound a completed writer held a slot and raised UNLEASED WRITER 1010 minutes later (2026-09-25, a5469082799b4a5af on bi06trcl0).
         mt = _mtime(m["jsonl"])
         if mt is None or now - mt > WAIT_HORIZON_MIN * 60:
+            # Past the horizon the agent is no waiter for liveness, but a shell it still has armed is not forgotten: wl_stucksub reports it at every effort level (a daemon with a live holder, an orphan with none, a Monitor past the horizon) until its stream ends (operator ruling 2026-12-05, agent a3f15bad3fb0a0e0d).
             continue
         # ARMED, not merely launched (agent/plans/PLAN-stop-hook-retro-20260924.md R.6): a shell whose `<task-id>` notification already reached the agent's own transcript is one it is no longer waiting on, even while the event still lists that shell as running. Without this a finished writer held a slot (2026-09-24 15:08, a9130421).
         armed = armed_shells(m["jsonl"])
@@ -804,25 +805,36 @@ def shell_ended(jsonl, sid):
 
     THE STREAM IS THE AUTHORITY, not the agent's transcript. A shell that ends after its agent already finished never gets its `<task-id>` notification into that transcript, so `armed_shells` read it as armed forever and the agent counted as a live writer: on 2026-09-25 the finished harness writer a9fb71e0 (quiet 67 minutes) blocked a spawn at 4 of 4 on `br7n2v42t`, whose stream read `[killed]`. The stream sits at `<tmp>/claude-<uid>/<project>/<session>/tasks/<id>.output`, and the agent transcript at `<projects>/<project>/<session>/subagents/agent-<id>.jsonl` names both segments. A stream that cannot be found or read proves nothing, so the shell stays armed (the safe side for a cap).
     """
-    try:
-        path = pathlib.Path(jsonl)
-        session, project = path.parents[1].name, path.parents[2].name
-    except (IndexError, TypeError):
-        return False
-    # No environment override, on purpose: this module is sealed against env reads (test_r6b), so no knob can hide a live writer.
-    bases = [
-        os.path.join(tempfile.gettempdir(), "claude-%d" % os.getuid(), project, session, "tasks"),
-        os.path.join(tempfile.gettempdir(), project, session, "tasks"),
-    ]
-    for b in bases:
+    for p in stream_paths(jsonl, sid):
         try:
-            with open(os.path.join(b, sid + ".output"), "rb") as fh:
+            with open(p, "rb") as fh:
                 fh.seek(0, os.SEEK_END)
                 fh.seek(max(0, fh.tell() - 256))
                 return bool(_SHELL_END.search(fh.read()))
         except OSError:
             continue
     return False
+
+
+def stream_paths(jsonl, sid):
+    """The candidate paths of background task `sid`'s output stream, derived from the agent transcript `jsonl` (`<projects>/<project>/<session>/subagents/agent-<id>.jsonl`): `<tmp>/claude-<uid>/<project>/<session>/tasks/<sid>.output`, then the same without the `claude-<uid>` segment. Empty when the transcript path has too few parents."""
+    try:
+        path = pathlib.Path(jsonl)
+        session, project = path.parents[1].name, path.parents[2].name
+    except (IndexError, TypeError):
+        return []
+    # No environment override, on purpose: this module is sealed against env reads (test_r6b), so no knob can hide a live writer.
+    return [
+        os.path.join(
+            tempfile.gettempdir(),
+            "claude-%d" % os.getuid(),
+            project,
+            session,
+            "tasks",
+            sid + ".output",
+        ),
+        os.path.join(tempfile.gettempdir(), project, session, "tasks", sid + ".output"),
+    ]
 
 
 def transcript_waiting(jsonl, now):

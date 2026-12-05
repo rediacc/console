@@ -6,6 +6,7 @@ Every case drives the real CLI and the real Stop hook through `wlfix`, and every
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -38,6 +39,15 @@ def shell(ident: str) -> dict:
     return {"id": ident, "type": "shell", "status": "running", "description": "a watch"}
 
 
+def hold(fix, ident: str) -> subprocess.Popen:
+    """A real process holding shell `ident`'s `tasks/<id>.output` as stdout, under a harness pid pointed at this test, so `wl_liveness.verify_background` (the stream-holder oracle) confirms the shell rather than calling it suspect. The caller kills it."""
+    tasks = fix.base / "bgshell" / "tasks"
+    tasks.mkdir(parents=True, exist_ok=True)
+    fix.env["WORKLIST_HARNESS_PID"] = str(os.getpid())
+    with open(tasks / ("%s.output" % ident), "wb") as out:
+        return subprocess.Popen(["sleep", "300"], stdout=out, stderr=subprocess.DEVNULL)
+
+
 def ready(fix) -> None:
     fix.brief_now()
     fix.hand_now()
@@ -60,9 +70,26 @@ def test_l1_a_lead_lease_survives_a_shell_replacement_without_a_new_lease(wl):
         wl.bg = json.dumps([shell(sid)])
         wl.newturn()
         wl.say(said)
-        out = wl.run().out
+        holder = hold(wl, sid)
+        try:
+            out = wl.run().out
+        finally:
+            holder.kill()
+            holder.wait()
         assert "worker:lead with nothing of this session running" not in out, out[:600]
         assert "OPEN worklist item" not in out, out[:600]
+
+
+def test_l1f_inverse_a_lead_lease_on_a_shell_nothing_holds_is_open(wl):
+    """The stream-holder oracle (wl_stucksub.holders): a listed shell whose `tasks/<id>.output` no process holds is `suspect`, so it covers no lead lease. Under the old command-text match a shell with no command read `unverifiable` and covered it."""
+    ready(wl)
+    item = add(wl, "(deadbeef) driven inline by the lead")
+    wl.cli("--lease", wlfix.ME, item, "+30", "worker:lead", "driving it")
+    wl.bg = json.dumps([shell("bshell01")])
+    wl.env["WORKLIST_HARNESS_PID"] = str(os.getpid())
+    wl.say("working\n\n## Remaining\n- #%s in flight, inline" % item)
+    out = wl.run().out
+    assert "worker:lead with nothing of this session running" in out, out[:800]
 
 
 def test_l1b_inverse_a_lead_lease_with_nothing_running_is_open(wl):
@@ -114,7 +141,12 @@ def test_l1d_a_covered_lead_lease_is_renewed_by_the_hook(wl):
     wl.cli("--lease", wlfix.ME, item, "+10", "worker:lead")
     wl.bg = json.dumps([shell("bshell01")])
     wl.say("working\n\n## Remaining\n- #%s in flight, inline" % item)
-    wl.run()
+    holder = hold(wl, "bshell01")
+    try:
+        wl.run()
+    finally:
+        holder.kill()
+        holder.wait()
     leases = [
         json.loads(ln)
         for ln in wl.wl_events().splitlines()

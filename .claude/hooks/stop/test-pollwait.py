@@ -199,9 +199,11 @@ def stop_result(command: str, silent_min: float, pending: bool = True):
     stream.write_text("old\n", encoding="utf-8")
     old = time.time() - silent_min * 60
     os.utime(stream, (old, old))
-    proc = subprocess.Popen(
-        ["bash", "-c", command], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
+    # The harness gives a background shell its `tasks/<id>.output` as stdout, and wl_liveness.verify_background finds the shell by that fd (wl_stucksub.holders). A second file, so the silence measured on `stream` above is not moved by the shell's own writes.
+    held = wl.base / "bgshell" / "tasks" / "bp1.output"
+    held.parent.mkdir(parents=True, exist_ok=True)
+    with open(held, "wb") as out:
+        proc = subprocess.Popen(["bash", "-c", command], stdout=out, stderr=subprocess.DEVNULL)
     wl.env["WORKLIST_HARNESS_PID"] = str(os.getpid())
     try:
         wl.bg = json.dumps(

@@ -5,11 +5,11 @@ THE ASK (operator, 2026-07-30): "stale background shells and stale 'ongoing' sta
 WHAT IS ACTUALLY VERIFIABLE, measured on this machine rather than assumed:
 
   * Background SHELL tasks are direct children of the harness process, and
-    each child's cmdline embeds the declared `command` text verbatim inside
-    the snapshot-sourcing eval wrapper. The harness is found by walking
-    /proc ppid ancestry from this very hook (hook -> sh -> claude). So a
-    shell task's claim to be running is CHECKABLE: a live child whose
-    cmdline carries a distinctive substring of that command exists or not.
+    each one's stdout and stderr are its `tasks/<id>.output` stream, which
+    every descendant inherits. The harness is found by walking /proc ppid
+    ancestry from this very hook (hook -> sh -> claude). So a shell task's
+    claim to be running is CHECKABLE: a descendant holding that stream as
+    fd 1 or fd 2 exists or not (`wl_stucksub.holders`).
   * Teammate/agent tasks have NO OS process (they run inside the node
     harness). Their only oracle is the task output file in the session task
     dir (a symlink to the subagent transcript), whose mtime advances while
@@ -100,8 +100,7 @@ def proc_table():
 
 
 def harness_ancestors(table):
-    """The pid set of this process's ancestors (a few hops: hook -> sh -> harness -> ...). WORKLIST_HARNESS_PID overrides for tests and for setups where the walk cannot see the harness. Matching workers against ANY ancestor is deliberate: it needs no knowledge of which ancestor is the harness binary, and a false positive requires an unrelated ancestor to have spawned a child
-    whose cmdline embeds this exact command text."""
+    """The pid set of this process's ancestors (a few hops: hook -> sh -> harness -> ...). WORKLIST_HARNESS_PID overrides for tests and for setups where the walk cannot see the harness. Descending from ANY ancestor is deliberate: it needs no knowledge of which ancestor is the harness binary, and a false positive requires an unrelated process under one of them to hold this session's own `tasks/<id>.output` stream."""
     override = os.environ.get("WORKLIST_HARNESS_PID", "")
     if override.isdigit():
         return {int(override)}
@@ -115,20 +114,6 @@ def harness_ancestors(table):
             break
         out.add(cur)
     return out
-
-
-def _needle(command):
-    """A distinctive, quote-free substring of a declared command, or ''. The harness wraps the command in an eval with shell re-quoting, so quote characters may be rewritten in the child cmdline; but re-quoting only inserts or replaces QUOTE characters, so any maximal quote-free run of the original text survives contiguously. Segments, not whole lines: the CI-watch poll loop is one
-    long line with a quoted middle, and requiring the whole line quote-free left exactly that worker unverifiable, which
-    let the pure-wait check-in call a healthy silent poll loop POSSIBLY
-    STUCK (2026-07-31)."""
-    best = ""
-    for line in (command or "").splitlines():
-        for raw_seg in re.split(r"['\"]", line):
-            seg = raw_seg.strip()
-            if len(seg) > len(best):
-                best = seg
-    return best if len(best) >= 12 else ""
 
 
 def bg_output_facts(cwd, session_id, live_bg):
@@ -222,29 +207,29 @@ BG_STALE_MIN = int(os.environ.get("WORKLIST_BG_STALE_MIN", "15"))
 BG_REPORT_MIN = int(os.environ.get("WORKLIST_BG_REPORT_MIN", "15"))
 
 
-def verify_background(event_bg, table=None, ancestors=None):
+def verify_background(event_bg, table=None, ancestors=None, stream_of=None):
     """{task_id: verdict} for RUNNING background tasks.
 
-    Verdicts: 'confirmed' (a live descendant-of-harness process carries the command), 'suspect' (shell task, OS visible, no matching process found), 'unverifiable' (teammate task, unusable needle, or no OS view). Only ever ADDS information; existence remains the event's word.
+    Verdicts: 'confirmed' (a descendant of the harness holds the task's `tasks/<id>.output` as its stdout or stderr, `wl_stucksub.holders`), 'suspect' (a shell task, the OS visible, and no process holds its stream; a child may have reopened its fds, so never "dead"), 'unverifiable' (a teammate or agent task, or no OS view). Only ever ADDS information; existence remains the event's word.
+
+    THE STREAM, NOT THE COMMAND TEXT (operator ruling 2026-12-05). The harness opens each background shell's stream as its fd 1 and fd 2, and every descendant inherits them, so the holder is found exactly; the old match of a quote-free command segment against cmdlines could confirm an unrelated process carrying the same text and missed a shell whose command the eval wrapper rewrote. `stream_of(pid)` is the seam a test plants (default `wl_stucksub.fd_streams`).
     """
+    import wl_stucksub
+
     if table is None:
         table = proc_table()
     if ancestors is None:
         ancestors = harness_ancestors(table)
+    held = wl_stucksub.holders(ancestors, table, stream_of) if table and ancestors else None
     out = {}
     for b in event_bg or []:
         tid = str(b.get("id") or "")
         if not tid:
             continue
-        if b.get("type") != "shell" or not b.get("command"):
+        if b.get("type") != "shell" or held is None:
             out[tid] = "unverifiable"
             continue
-        needle = _needle(b.get("command"))
-        if not needle or table is None or not ancestors:
-            out[tid] = "unverifiable"
-            continue
-        hit = any(ppid in ancestors and needle in cmd for _pid, ppid, cmd in table)
-        out[tid] = "confirmed" if hit else "suspect"
+        out[tid] = "confirmed" if held.get(tid) else "suspect"
     return out
 
 
@@ -676,7 +661,7 @@ def worker_facts(event, session_id):
         if v == "confirmed":
             osword = "OS process confirmed"
         elif v == "suspect":
-            osword = "harness lists it as running but NO matching process was found (it may have just finished; check its output)"
+            osword = "SUSPECT: the harness lists it as running but no process holds its output stream (it may have just finished; check its output)"
         else:
             osword = "no OS-level check possible for this task type"
         line = "%s (%s) %s; %s%s" % (

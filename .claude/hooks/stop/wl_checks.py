@@ -5679,6 +5679,21 @@ def _stop_roster(ns):
         ),
     )
 
+    # STUCK SUB-AGENTS (wl_stucksub, operator ruling 2026-12-05): a sub-agent with an armed shell the OS oracle calls a daemon (a holder alive while the agent is final or quiet past wl_roster.WAIT_HORIZON_MIN) or an orphan (no holder, no end marker, the agent's turn ended), or a Monitor armed past the horizon, is never woken by the harness. Filed under `roster-dead`, the dead-writer class: FLOOR at every effort level, kept by every stand-down profile. An agent the stuck-shell rows already name is left to them.
+    import wl_stucksub
+
+    _sub_problems: list[str] = []
+    try:
+        _stuck_subs = wl_stucksub.stop_rows(
+            event, session_id, problems=_sub_problems, skip=[aid for aid, _r in _stuck]
+        )
+        if _stuck_subs:
+            vadd("roster-dead", True, wl_stucksub.render(_stuck_subs, me8))
+    except Exception as exc:
+        note_read_failure("stuck-subagent", exc)
+    if _sub_problems:
+        note_read_failure("stuck-subagent-read", RuntimeError("; ".join(_sub_problems)))
+
     # The armed actions are judged here, before any check that stands down for them: a lease an arm covers is listed armed rather than blocking, with this stop's latch already applied.
     _armed = armed_world(ns)
     worktree_check(

@@ -374,9 +374,11 @@ def test_163f_a_stale_stream_with_a_verified_alive_process_is_not_called_stuck(w
     quiet_stream.write_text("old content\n", encoding="utf-8")
     old = time.time() - 25 * 60
     os.utime(quiet_stream, (old, old))
-    probe = subprocess.Popen(
-        ["sleep", "3717171717"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-    )
+    # The harness gives the shell its `tasks/<id>.output` as stdout, and verify_background finds it by that fd (wl_stucksub.holders); a second file, so the silence of `quiet_stream` stays.
+    held = wl.base / "bgshell" / "tasks" / "bw6.output"
+    held.parent.mkdir(parents=True, exist_ok=True)
+    with open(held, "wb") as out:
+        probe = subprocess.Popen(["sleep", "3717171717"], stdout=out, stderr=subprocess.DEVNULL)
     wl.env["WORKLIST_HARNESS_PID"] = str(os.getpid())
     try:
         # The quoted tail is load-bearing: the OLD _needle refused any line carrying a quote, which is exactly how the live worker became unverifiable.

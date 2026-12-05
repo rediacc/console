@@ -14,10 +14,12 @@ import contextlib
 import datetime
 import json
 import os
+import pathlib
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 from rediacc_hooks.tests import wlfix
@@ -458,7 +460,11 @@ def test_140_os_verification_confirmed_suspect_and_unverifiable():
     """Library-level, against the real OS: a spawned child IS found, a killed one is not, and a teammate task is honestly unverifiable."""
     liveness = wlfix.import_wl("wl_liveness")
     command = "sleep 987654321099"
-    child = subprocess.Popen(["sleep", "987654321099"])
+    # The harness gives a background shell its `tasks/<id>.output` as stdout; verify_background finds the shell by that fd (wl_stucksub.holders).
+    tasks = pathlib.Path(tempfile.mkdtemp(prefix="vb140-")) / "tasks"
+    tasks.mkdir()
+    with open(tasks / "sh1.output", "wb") as out:
+        child = subprocess.Popen(["sleep", "987654321099"], stdout=out)
     try:
         time.sleep(0.2)
         ancestors = {os.getpid()}
@@ -475,6 +481,7 @@ def test_140_os_verification_confirmed_suspect_and_unverifiable():
         if child.poll() is None:
             child.kill()
             child.wait()
+        shutil.rmtree(tasks.parent, ignore_errors=True)
     got = "live=%s teammate=%s dead=%s" % (first.get("sh1"), first.get("tm1"), second.get("sh1"))
     assert got == "live=confirmed teammate=unverifiable dead=suspect", (
         "verification verdicts wrong: %s" % got
