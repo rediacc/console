@@ -36,7 +36,7 @@
  * _local_landing_main, and both readers name the record file the landing
  * verb writes. test-landing-store.py is the behavioural half.
  *
- * THE CWD RULE (item #6954cbf2, 2026-12-05). The same incident class, one level wider: a bare `os.getcwd()` / `Path.cwd()` used as a ROOT in `.claude/hooks/stop/wl_*.py` reads whatever tree the process happened to start in, so a hook started from a lease or a subdirectory read the wrong writers, transcripts and projects directory (wl_cli `live_plans`, the task directory, `projects_dirs`; wl_git `repo_root`). A root comes from project_start(). Two spellings are admitted: the trailing `... or os.getcwd()` after a project_root(project_start()) resolution, and a site named in CWD_ALLOW with the reason cwd is genuinely the right answer there. CWD_PENDING names sites that are bugs in files outside the fixing item's ownership; each is a tracked fix, and an entry whose site disappeared fails the gate so the list cannot rot.
+ * THE CWD RULE (item #6954cbf2, 2026-12-05). The same incident class, one level wider: a bare `os.getcwd()` / `Path.cwd()` used as a ROOT in `.claude/hooks/stop/wl_*.py` reads whatever tree the process happened to start in, so a hook started from a lease or a subdirectory read the wrong writers, transcripts and projects directory (wl_cli `live_plans`, the task directory, `projects_dirs`; wl_git `repo_root`). A root comes from project_start(). Two spellings are admitted: the trailing `... or os.getcwd()` after a project_root(project_start()) resolution, and a site named in CWD_ALLOW with the reason cwd is genuinely the right answer there. A CWD_ALLOW entry whose site disappeared fails the gate so the list cannot rot.
  *
  * ---- gate ----
  * step: Worklist path resolution
@@ -71,11 +71,6 @@ const CWD_ALLOW: { file: string; text: string; why: string }[] = [
   { file: "wl_reggate.py", text: "else os.getcwd()", why: "--prove defaults its target to the directory the operator typed it in" },
   { file: "wl_proofcheck.py", text: "i, cwd = 1, os.getcwd()", why: "resolves `git -C` against the directory the judged command will itself run in" },
   { file: "wl_review.py", text: "where = cwd or os.getcwd()", why: "review_root asks which bound tree the typed verb's cwd lies in" },
-];
-/** Bugs in files outside item #6954cbf2's Owns, to be fixed with the same project_start() routing. */
-const CWD_PENDING: { file: string; text: string; why: string }[] = [
-  { file: "wl_prreview.py", text: "session_subagents_dir(str(pathlib.Path.cwd())", why: "default_asked_ok locates the lead transcript from cwd instead of project_start()" },
-  { file: "wl_liveproof.py", text: "session_subagents_dir(os.getcwd()", why: "lead_transcript locates the lead transcript from cwd instead of project_start()" },
 ];
 const CWD_CALL = /\bos\.getcwd\(\)|\bPath\.cwd\(\)/;
 /** `X(project_start/root(...)) or os.getcwd()`: the cwd is only the floor after a real resolution, and the resolution itself does not take cwd. */
@@ -581,8 +576,8 @@ function main(): void {
     process.exit(1);
   }
   const usedCwd = new Set<{ file: string; text: string; why: string }>();
-  const cwdFindings = scanCwd(stopFiles, [...CWD_ALLOW, ...CWD_PENDING], usedCwd);
-  const staleCwd = [...CWD_ALLOW, ...CWD_PENDING].filter((a) => !usedCwd.has(a));
+  const cwdFindings = scanCwd(stopFiles, CWD_ALLOW, usedCwd);
+  const staleCwd = CWD_ALLOW.filter((a) => !usedCwd.has(a));
   if (staleCwd.length > 0) {
     console.error("✗ stale cwd allowlist entr(ies), the site no longer exists; remove them:");
     for (const a of staleCwd) console.error(`  ${a.file}: ${a.text}`);

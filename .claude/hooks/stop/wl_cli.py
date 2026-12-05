@@ -4495,9 +4495,7 @@ def main():
         _identity_or_die(me, _die2)
         # WORKLIST_PUBLISH_ROOT lets a test point the snapshot somewhere harmless. Without it the L1 harness ran --publish with the real repo as cwd and left agent/pr/l1probe.md in a TRACKED directory: a suite that dirties a shared working tree, which is the one thing this repo's sessions cannot tolerate from each other.
         root = pathlib.Path(
-            os.environ.get("WORKLIST_PUBLISH_ROOT")
-            or C.project_root(C.project_start())
-            or os.getcwd()
+            os.environ.get("WORKLIST_PUBLISH_ROOT") or C.project_root(C.project_start())
         )
         # THE BRANCH DEFAULTS TO HEAD'S (R20260924.22). A `--publish <me>` with no branch used to print usage and write nothing, and on 2026-09-24 a session spent three calls finding that out after a commit guard judged the snapshot this call was meant to write. `symbolic-ref`, not `rev-parse --abbrev-ref`: a detached HEAD answers EMPTY here rather than the literal "HEAD", so it still asks for a branch instead of writing agent/pr/HEAD.md (the same reason wl_core.git_branch gives).
         branch = sys.argv[3] if len(sys.argv) > 3 else ""
