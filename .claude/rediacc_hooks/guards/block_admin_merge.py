@@ -30,7 +30,8 @@
      or a matching receipt of the landing tree's local run (`wl_previewsmoke`); `skipped`,
      `cancelled`, an absent job and a receipt for another sha each refuse. Both --auto and immediate.
   6. The VM receipt, console PR only (ruling ASKED:2026-12-05, #c5ade565): a VERIFIED vm:check
-     receipt on the PR head, `_vm_receipt.pr_vm_deny`. Both --auto and immediate.
+     receipt on the PR head covering every VM side that `origin/main..head` touches,
+     `_vm_receipt.pr_vm_deny`; a head touching no VM trigger path needs none. Both --auto and immediate.
   7. An immediate merge (no --auto) must additionally prove CI green NOW.
      Console gets all checks; other rediacc repos get the hygiene checks
      (their thread state feeds console's Submodule Branches gate).
