@@ -16,6 +16,7 @@
  * See agent/plans/PLAN-npm-ci-parallel-parity.md section 4.4.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { receiptFindings } from './findings';
 import type { GateSpec } from './manifest';
@@ -988,5 +989,38 @@ export function streamSelftest(): { failures: string[]; assertions: number } {
         undefined,
     'a file with no run row, or a run row of another version, must read as an error and never as an empty green run'
   );
+  // THE WRITER READ BACK THROUGH THE READER: openReportFile's own rows, not hand-written JSON, so a renamed field or `t` tag in the writer reads as torn or unfinished here.
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'report-roundtrip-'));
+    const file = path.join(dir, 'report.json');
+    const warned: string[] = [];
+    const sink = openReportFile(file, (t) => warned.push(t));
+    sink.open(['w:ok', 'w:red', 'w:never'], 'selftest');
+    sink.gate(res('w:ok', 'ok'));
+    sink.gate({ ...res('w:red', 'fail', '::finding::rule/k9\n'), timedOutMs: 5000 });
+    const midRun = readReport(fs.readFileSync(file, 'utf8'));
+    check(
+      !midRun.ended &&
+        midRun.error === undefined &&
+        midRun.torn === 0 &&
+        midRun.planned.join() === 'w:ok,w:red,w:never' &&
+        midRun.unfinished.join() === 'w:never' &&
+        midRun.settled['w:ok']?.status === 'ok' &&
+        midRun.settled['w:ok']?.exitCode === 0 &&
+        midRun.settled['w:ok']?.ms === 1500 &&
+        midRun.settled['w:red']?.status === 'fail' &&
+        midRun.settled['w:red']?.exitCode === 1 &&
+        midRun.settled['w:red']?.timedOutMs === 5000 &&
+        midRun.settled['w:red']?.findings?.join() === 'rule/k9',
+      `rows written by openReportFile must read back as settled gates with a missing end row, got ${JSON.stringify(midRun)}`
+    );
+    sink.end(1, 42);
+    const finished = readReport(fs.readFileSync(file, 'utf8'));
+    check(
+      finished.ended && finished.exitCode === 1 && finished.torn === 0 && warned.length === 0,
+      `CONTROL: the end row openReportFile writes must read back as ended with its exit code and no warning, got ${JSON.stringify(finished)} warned=${JSON.stringify(warned)}`
+    );
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
   return { failures, assertions };
 }
