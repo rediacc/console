@@ -682,19 +682,23 @@ jobs:
         with:
           access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
           secrets: |
-            CLOUDFLARE_API_TOKEN > BWS_CLOUDFLARE_API_TOKEN
             CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
             OBS_GRAFANA_READ_TOKEN > BWS_OBS_GRAFANA_READ_TOKEN
             CLOUDFLARE_JOB_USAGE_REPORT_TOKEN > BWS_CF_JOB_TOKEN
 
       - name: "Test: usage report under the per-job token"
         env:
-          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CF_JOB_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
           OBS_GRAFANA_READ_TOKEN: ${{ env.BWS_OBS_GRAFANA_READ_TOKEN }}
           CF_JOB_TOKEN: ${{ env.BWS_CF_JOB_TOKEN }}
         shell: bash
         run: |
+          # Both Cloudflare names carry the per-job token, so no fallback reaches the account-wide one; an empty per-job token is a red, never a silent pass under a broader credential.
+          if [ -z "${CF_JOB_TOKEN}" ] || [ "${CLOUDFLARE_API_TOKEN}" != "${CF_JOB_TOKEN}" ]; then
+            echo "::error::usage report: CLOUDFLARE_JOB_USAGE_REPORT_TOKEN is empty or CLOUDFLARE_API_TOKEN is not the per-job token" >&2
+            exit 1
+          fi
           PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile cf-usage-report -- env -u CF_GLOBAL_API_KEY -u CF_EMAIL python3 -m rediacc_ci.ops.cf_usage_report
 
       - name: Build the on-premise server image
