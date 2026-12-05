@@ -214,7 +214,8 @@ export async function addKeyToAgent(
  */
 export async function stopSSHAgent(agentPid: string, gracePeriodMs = 1000): Promise<void> {
   const pid = Number.parseInt(agentPid, 10);
-  if (Number.isNaN(pid)) {
+  // kill(0, ...) and kill(-n, ...) signal a whole process group, never one agent.
+  if (!Number.isInteger(pid) || pid <= 0) {
     return;
   }
 
