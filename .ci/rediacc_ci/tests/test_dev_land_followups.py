@@ -73,7 +73,7 @@ def test_tick_step_closes_the_box_and_generate_commits(tmp_path):
     assert "step followup tick-proven rc=0" in lines
     assert "step followup generate rc=0" in lines
     assert lf.report(steps, lines.append) == 0
-    assert not lf._dirty(root, lf.GEN_PATHS)
+    assert not lf._dirty(root, ())
 
 
 def test_planted_miss_with_tick_stubbed_out_leaves_the_box_open(tmp_path):
@@ -137,6 +137,47 @@ def test_generate_that_moves_an_already_dirty_output_is_committed(tmp_path):
     assert not lf._dirty(root, ("agent/INDEX.md",))
 
 
+def test_generate_that_rewrites_a_doc_registry_file_commits_it_and_spares_a_predirty_path(tmp_path):
+    """The whole gen-docs run is followed: any file it rewrites is committed, a path dirty before and unchanged is not."""
+    root = fixture(tmp_path)
+    (root / "scripts" / "data").mkdir(parents=True)
+    (root / "scripts" / "data" / "doc-registry.md").write_text("old\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "registry")
+    (root / "agent" / "INDEX.md").write_text("someone else's edit\n")
+
+    def gen(r):
+        (r / "scripts" / "data" / "doc-registry.md").write_text("new\n")
+        return 0, ""
+
+    rc, detail = lf.second_generate(root, gen)
+    assert rc == 0, detail
+    assert lf._dirty(root, ()) == ["agent/INDEX.md"]
+    shown = subprocess.run(
+        ["git", "show", "--name-only", "--format=", "HEAD"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert shown == ["scripts/data/doc-registry.md"]
+
+
+def test_generate_that_rewrites_nothing_makes_no_commit_even_with_dirty_paths(tmp_path):
+    root = fixture(tmp_path)
+    (root / "agent" / "INDEX.md").write_text("dirty\n")
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], check=False, cwd=str(root), capture_output=True, text=True
+    ).stdout
+    assert lf.second_generate(root, lambda _r: (0, "")) == (0, "nothing moved")
+    assert (
+        head
+        == subprocess.run(
+            ["git", "rev-parse", "HEAD"], check=False, cwd=str(root), capture_output=True, text=True
+        ).stdout
+    )
+
+
 def test_generate_that_changes_nothing_reports_nothing_moved(tmp_path):
     root = fixture(tmp_path)
     (root / "agent" / "INDEX.md").write_text("dirty\n")
@@ -155,7 +196,7 @@ def test_generate_that_moves_a_file_in_an_untracked_directory_is_committed(tmp_p
         (r / "agent" / "gen" / "a.txt").write_text("two\n")
         return 0, ""
 
-    rc, detail = lf.second_generate(root, gen, ("agent/gen",))
+    rc, detail = lf.second_generate(root, gen)
     assert rc == 0, detail
     assert detail != "nothing moved"
     assert not lf._dirty(root, ("agent/gen",))

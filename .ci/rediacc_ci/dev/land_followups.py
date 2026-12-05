@@ -4,7 +4,7 @@
 
 1. investigation rows for each landed box with none (only with `investigate=True`; the rows are worded "recorded by land at <sha>, not read", since a tool cannot attest that a box text was read);
 2. `wl_tickproven.tick_proven(root, me, write=True)` with the accepts the landing just ran;
-3. a second generate pass over the paths the ticks changed (`agent/plans/QUEUE.md`, `agent/INDEX.md`, `.ci/config/plan-boxes.json`), the moved outputs committed by path;
+3. a second generate pass (the whole `gen-docs --write`), committing exactly the paths it rewrote in that run, read from a before/after status of the tree; a path already dirty and left unchanged is never committed;
 4. one worklist item per review mark the landing refused.
 
 A red step makes `report` return non-zero and print an `owed:` line naming it. Every effect is a keyword callable, so a test plants each one.
@@ -31,7 +31,14 @@ class Step(NamedTuple):
 
 
 TAIL = 400
-GEN_PATHS = ("agent/plans/QUEUE.md", "agent/INDEX.md", ".ci/config/plan-boxes.json")
+# Every generated output the whole `gen-docs --write` may rewrite is a candidate (QUEUE.md, INDEX.md, plan-boxes.json, the doc-registry and port-brief regions, ...); the paths the generators moved are read from a before/after status of the tree, so no list of outputs can go stale. The machine-written stores below change under other sessions while the step runs and are never generator outputs.
+LIVE_STORES = (
+    "agent/ledgers/",
+    "agent/worklist/",
+    "agent/reviews/",
+    "agent/reggate/",
+    ".claude/settings.local.json",
+)
 GEN_CMD = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
 READ_PHRASE = "the box text was read against that diff"
 
@@ -101,10 +108,15 @@ def default_generate(root):
 
 
 def _dirty(root, paths):
-    done = _git(root, "status", "--porcelain", "--untracked-files=all", "--", *paths)
+    done = _git(
+        root, "status", "--porcelain", "--untracked-files=all", *(("--", *paths) if paths else ())
+    )
     if done.returncode:
         raise RuntimeError("git status failed: %s" % (done.stderr or done.stdout).strip()[-TAIL:])
-    return [line[3:] for line in done.stdout.splitlines() if line[3:]]
+    rels = [line[3:] for line in done.stdout.splitlines() if line[3:]]
+    if not paths:
+        rels = [r for r in rels if not r.startswith(LIVE_STORES)]
+    return rels
 
 
 def _snapshot(root, paths):
@@ -129,8 +141,8 @@ def _snapshot(root, paths):
     return out
 
 
-def second_generate(root, generate=default_generate, paths=GEN_PATHS):
-    """Run the generators once more and commit what they moved among `paths`; `(rc, detail)`."""
+def second_generate(root, generate=default_generate, paths=()):
+    """Run the generators once more and commit what they moved (among `paths`, or anywhere outside LIVE_STORES when none are given); `(rc, detail)`."""
     before = _snapshot(root, paths)
     rc, detail = generate(root)
     if rc:
