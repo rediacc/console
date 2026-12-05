@@ -1955,6 +1955,61 @@ def _pins_soaked_phase(pins_file: str) -> tuple[list[str], list[str]]:
     return [], ["pins-soaked holds: " + "; ".join(shape)]
 
 
+# THE CD-STAGE PERMISSION PIN (review 843e6730.1). cd-stage.yml carries NO workflow-level `permissions:` block on purpose: its `stage` job inherits the calling job's grant (see the header comment there), and a workflow-level `permissions: {}` would strip it. The residue of that choice is that any OTHER job added to the file inherits the same grant, including `id-token: write` and `packages: write`, with nothing reading it. So every job other than `stage` must declare its own `permissions:` block, and the file must still hold the `stage` job (vacuity is red).
+STAGE_KINDS = ("stage-job-inherits-grant", "stage-no-stage-job")
+STAGE_JOB = "stage"
+
+
+def analyse_stage_permissions(doc: object) -> list[tuple[str, str]]:
+    """Findings for cd-stage.yml: a job other than `stage` with no `permissions:` key of its own, or no `stage` job at all."""
+    jobs = doc.get("jobs") if isinstance(doc, dict) else None
+    if not isinstance(jobs, dict) or STAGE_JOB not in jobs:
+        return [("stage-no-stage-job", "<none>")]
+    return [
+        ("stage-job-inherits-grant", str(name))
+        for name, job in jobs.items()
+        if name != STAGE_JOB and not (isinstance(job, dict) and "permissions" in job)
+    ]
+
+
+def stage_message_for(kind: str, name: str, stage_file: str) -> str | None:
+    if kind == "stage-no-stage-job":
+        return (
+            "INVARIANT-FAIL: cd-stage-permissions: %s has no `%s` job, so the permission pin "
+            "checked nothing. Retarget it deliberately." % (stage_file, STAGE_JOB)
+        )
+    if kind == "stage-job-inherits-grant":
+        return (
+            "INVARIANT-FAIL: cd-stage-permissions: job '%s' in %s has no `permissions:` block, so "
+            "it inherits the calling job's whole grant (packages: write, id-token: write). "
+            "cd-stage.yml has no workflow-level block on purpose (the `%s` job needs the "
+            "inherited grant), so every other job declares its own narrow one."
+            % (name, stage_file, STAGE_JOB)
+        )
+    return None
+
+
+def _stage_phase(stage_file: str) -> tuple[list[str], list[str]]:
+    """(errors, info lines). A missing or unparseable file is an error, never a pass."""
+    if not os.path.isfile(stage_file):
+        return [
+            "INVARIANT-FAIL: cd-stage-permissions: no file at %s (nothing to check cannot pass)"
+            % stage_file
+        ], []
+    try:
+        doc = load_workflow(stage_file)
+    except SetupExitError as exc:
+        return ["INVARIANT-FAIL: cd-stage-permissions: %s" % exc.message.strip()], []
+    errors = [
+        m
+        for k, n in analyse_stage_permissions(doc)
+        if (m := stage_message_for(k, n, stage_file)) is not None
+    ]
+    if errors:
+        return errors, []
+    return [], ["cd-stage permissions hold: every job beside `stage` declares its own permissions"]
+
+
 # THE WORKFLOW-ESTATE PINS (2026-10-23, asked for by the Stop hook's regression judge). Two fixes landed that day that no check could catch, so both are pinned here over EVERY workflow and composite action, not one named file:
 #
 #   * `pipe-no-pipefail` (commit 2f3035966). A `run:` with no explicit `shell:` runs under `bash -e {0}`, which has NO pipefail, so `report | tee -a "$GITHUB_STEP_SUMMARY"` took tee's exit 0 and a failing report passed green. A run that contains a shell pipe must run under the bare `shell: bash` (GitHub expands it to `bash --noprofile --norc -eo pipefail {0}`), under a custom shell line naming pipefail, or `set -o pipefail` (any `set` spelling carrying it) on or before the pipe's line. Every pipe counts, not only a final `tee`: `cmd | tail` and `cmd | grep` lose the exit code the same way.
@@ -2446,6 +2501,9 @@ def main(argv: list[str]) -> int:
     pins_file = os.environ.get("PINS_SOAKED_WORKFLOW_FILE") or os.path.join(
         root_dir, ".github", "workflows", "ops-pins-soaked.yml"
     )
+    stage_file = os.environ.get("CD_STAGE_WORKFLOW_FILE") or os.path.join(
+        root_dir, ".github", "workflows", "cd-stage.yml"
+    )
     quality_file = os.environ.get("QUALITY_WORKFLOW_FILE") or os.path.join(
         root_dir, ".github", "workflows", "ci-quality.yml"
     )
@@ -2490,14 +2548,18 @@ def main(argv: list[str]) -> int:
         preflight_errors, preflight_info = _preflight_phase(workflow_file, cd_file, hk_file)
         upstream_errors, upstream_info = _upstream_gate_phase(workflow_file, quality_file)
         pins_errors, pins_info = _pins_soaked_phase(pins_file)
+        stage_errors, stage_info = _stage_phase(stage_file)
         estate_errors, estate_info = _estate_phase(root_dir)
         local_errors, local_info = _local_release_phase()
-        release_info += preflight_info + upstream_info + pins_info + estate_info + local_info
+        release_info += (
+            preflight_info + upstream_info + pins_info + stage_info + estate_info + local_info
+        )
         for message in (
             release_errors
             + preflight_errors
             + upstream_errors
             + pins_errors
+            + stage_errors
             + estate_errors
             + local_errors
         ):

@@ -3071,3 +3071,72 @@ def test_an_unreadable_npm_pin_is_an_error_annotation_not_a_silent_exit(
     assert done.returncode == 1
     assert "::error::the npm pin could not be read" in done.stdout
     assert out == ""
+
+
+# --------------------------------------------------------------------------- the cd-stage permission pin (review 843e6730.1)
+
+
+def stage_kinds(doc: object) -> list[str]:
+    return [k for k, _n in ci_workflow_invariants.analyse_stage_permissions(doc)]
+
+
+def test_the_real_cd_stage_workflow_passes_the_permission_pin() -> None:
+    doc = yaml.safe_load(paths.from_root(".github", "workflows", "cd-stage.yml").read_text())
+    assert stage_kinds(doc) == []
+    errors, info = ci_workflow_invariants._stage_phase(
+        str(paths.from_root(".github", "workflows", "cd-stage.yml"))
+    )
+    assert errors == []
+    assert info
+
+
+def test_a_second_cd_stage_job_without_permissions_is_refused() -> None:
+    doc = {"jobs": {"stage": {"runs-on": "x"}, "extra": {"runs-on": "x", "steps": []}}}
+    assert stage_kinds(doc) == ["stage-job-inherits-grant"]
+    named = ci_workflow_invariants.analyse_stage_permissions(doc)
+    assert named == [("stage-job-inherits-grant", "extra")]
+
+
+def test_a_second_cd_stage_job_with_its_own_permissions_is_allowed() -> None:
+    doc = {
+        "jobs": {
+            "stage": {},
+            "extra": {"permissions": {}},
+            "other": {"permissions": {"contents": "read"}},
+        }
+    }
+    assert stage_kinds(doc) == []
+
+
+def test_a_cd_stage_file_without_a_stage_job_checked_nothing() -> None:
+    assert stage_kinds({"jobs": {"other": {"permissions": {}}}}) == ["stage-no-stage-job"]
+    assert stage_kinds([]) == ["stage-no-stage-job"]
+
+
+def test_a_missing_cd_stage_file_is_an_error_never_a_pass(tmp_path) -> None:
+    errors, info = ci_workflow_invariants._stage_phase(str(tmp_path / "cd-stage.yml"))
+    assert len(errors) == 1
+    assert "nothing to check cannot pass" in errors[0]
+    assert info == []
+
+
+def test_the_gate_run_refuses_an_unpermissioned_cd_stage_job(tmp_path) -> None:
+    bad = tmp_path / "cd-stage.yml"
+    bad.write_text("jobs:\n  stage:\n    runs-on: x\n  extra:\n    runs-on: x\n", encoding="utf-8")
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(paths.from_root(".ci")),
+        "CD_STAGE_WORKFLOW_FILE": str(bad),
+    }
+    proc = subprocess.run(
+        [
+            "python3",
+            str(paths.from_root(".ci", "rediacc_ci", "security", "ci_workflow_invariants.py")),
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "cd-stage-permissions: job 'extra'" in proc.stdout + proc.stderr
