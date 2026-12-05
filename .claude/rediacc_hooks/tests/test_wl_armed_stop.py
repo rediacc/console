@@ -24,6 +24,7 @@ M = wlfix.import_wl("worklist_messages")
 SD = wlfix.import_wl("wl_standdown")
 WT = wlfix.import_wl("wl_worktrees")
 EFFORT = wlfix.import_wl("wl_effort")
+WK = wlfix.import_wl("wl_wake")
 
 DUE = "ARMED ACTION DUE"
 SAID = "held work armed\n\n## Remaining\n- the held start waits on its trigger"
@@ -487,6 +488,10 @@ def test_f_an_unfired_arm_with_no_waker_raises_wake_timer_and_a_waker_silences_i
     assert "#7777cccc on NOT-BEFORE:" in got.out, got.out[:2000]
     # R20261202.5: aimed at the earliest time-triggered arm, clamped to the timer's ceiling (the arm is 120 minutes out).
     assert "wl_wake.py deadbeef --minutes 110" in got.out, got.out[:2000]
+    # Review 9f6f1462.1: the harness timeout is the aimed figure, not the default one.
+    assert WK.harness_timeout_ms(110) != WK.harness_timeout_ms(), "SETUP: aim equals default"
+    assert "timeout: %d)" % WK.harness_timeout_ms(110) in got.out, got.out[:2000]
+    assert "timeout: %d)" % WK.harness_timeout_ms() not in got.out, got.out[:2000]
 
     # CONTROL: the session's timer is running.
     wl.bg = json.dumps([dict(wlfix.WAKER_TASK)])
