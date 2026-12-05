@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T19:02:57.823Z",
+  "generatedAt": "2026-12-05T19:26:18.753Z",
   "legs": [
     {
       "index": 1,
@@ -307,6 +307,7 @@
         "pytest:.ci/rediacc_ci/tests/test_workflow_local_release_assist_admit.py",
         "pytest:.ci/rediacc_ci/tests/test_www_home_video_downloads_link.py",
         "pytest:.claude/rediacc_hooks/tests/test_block_settled_questions.py",
+        "pytest:.claude/rediacc_hooks/tests/test_githook_lease_message_paths.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_release_note.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_release_run.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_delegates.py",
