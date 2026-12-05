@@ -4,7 +4,7 @@ check:ci-gate-contract (C1) holds every gate to inputs, a reuse kind and a budge
 
 `verdict` reads the `gate-contract` row of .claude/config/effort.json through wl_effort (with no `table` argument, the table wl_effort.load reads), so the level decides whether the text holds the stop or rides the advisory queue. The row C3 asks for blocks at smart and is off at quiet, the shape `phantom-gate` uses; a table that does not carry the row blocks at every level, wl_effort's fail-closed rule for an unknown key.
 
-It reads two blobs through git (the baseline at the merge base and at HEAD's working copy) and nothing else. A missing merge base, a base that predates the baseline file, an unreadable file, or a checkout where `rediacc_ci.policy_paths` cannot be imported is silence: "not measured" never becomes a refusal to stop.
+It reads two blobs through git (the baseline at the merge base and at HEAD's working copy) and nothing else. A missing merge base, a base that predates the baseline file or an unreadable file is silence. A checkout where `rediacc_ci.policy_paths` cannot be loaded (the hop file missing, unparsable or raising) is not: `text` then reports that the baseline could not be measured (V_UNMEASURED), because a duty that goes quiet when it cannot look is indistinguishable from a clean baseline (review 50e4cc01.1, 50e4cc01.3).
 """
 
 from __future__ import annotations
@@ -33,7 +33,9 @@ def baseline_rel():
         syspath = importlib.util.module_from_spec(spec)
         try:
             spec.loader.exec_module(syspath)
-        except OSError as exc:
+        except (
+            Exception
+        ) as exc:  # OSError, SyntaxError or anything the hop file raises while loading
             raise ImportError("cannot load %s: %s" % (SYSPATH_HOP, exc)) from exc
         policy_paths = syspath.import_from_ci("rediacc_ci.policy_paths")
         _BASELINE_REL.append(policy_paths.policy_rel("gate-contract-baseline.json"))
@@ -50,6 +52,11 @@ V_GATE_CONTRACT = (
     "    npx tsx scripts/ci-runner/path-trace.ts --gate <id> --write   (inputs; a slow gate also needs budgetS)\n"
     "    npx tsx scripts/gates/check-gate-contract.ts --write-baseline\n"
     "  then npm run check:ci-gate-contract."
+)
+
+V_UNMEASURED = (
+    "GATE CONTRACT: the gate-contract baseline could not be measured (%s).\n"
+    "  The duty reads .ci/policy/gate-contract-baseline.json through rediacc_ci.policy_paths; until that import loads, growth of the baseline is unseen. Repair the import (.claude/rediacc_hooks/syspath.py, .ci/rediacc_ci/policy_paths.py) and re-run the stop."
 )
 
 
@@ -83,15 +90,12 @@ def _ids(text):
 
 
 def grown(root, base=None):
-    """{section: sorted new ids} the working baseline holds and the base's does not; {} when nothing grew or nothing could be measured."""
+    """{section: sorted new ids} the working baseline holds and the base's does not; {} when nothing grew or the base/file is absent; ImportError when the policy seam cannot load."""
     root = pathlib.Path(root)
     base = base or merge_base(root)
     if not base:
         return {}
-    try:
-        rel = baseline_rel()
-    except ImportError:
-        return {}
+    rel = baseline_rel()  # ImportError propagates: text() reports it as unmeasured
     then = _ids(_git(root, "show", "%s:%s" % (base, rel)))
     try:
         now = _ids((root / rel).read_text(encoding="utf-8"))
@@ -110,6 +114,11 @@ def grown(root, base=None):
 def text(root, base=None):
     """The owed-work text, or None when the baseline did not grow."""
     base = base or merge_base(pathlib.Path(root))
+    if base:
+        try:
+            baseline_rel()
+        except ImportError as exc:
+            return V_UNMEASURED % exc
     found = grown(root, base)
     if not found:
         return None

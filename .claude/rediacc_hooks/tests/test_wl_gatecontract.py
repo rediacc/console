@@ -143,10 +143,29 @@ def test_default_table_without_the_row_blocks_at_every_level(repo, monkeypatch):
     assert GC.verdict(repo, "off")[0] == "block"
 
 
-def test_control_unimportable_policy_seam_is_silent(repo, monkeypatch):
-    """Review 6a9b9cc1.1: with rediacc_ci not importable the duty is silence ("not measured"), never an ImportError out of the Stop hook."""
+def test_unimportable_policy_seam_is_reported_not_silent(repo, monkeypatch):
+    """Reviews 50e4cc01.1: with rediacc_ci not importable the duty says the baseline could not be measured; it never passes as a clean baseline."""
     _grow(repo)
     monkeypatch.setattr(GC, "_BASELINE_REL", [])
     monkeypatch.setitem(sys.modules, "rediacc_ci.policy_paths", None)
-    assert GC.grown(repo, head(repo)) == {}
-    assert GC.verdict(repo, "on", TABLE) == (None, None)
+    with pytest.raises(ImportError):
+        GC.grown(repo, head(repo))
+    out = GC.text(repo, head(repo))
+    assert out is not None
+    assert "could not be measured" in out
+    assert GC.verdict(repo, "on", TABLE)[0] == "block"
+
+
+def test_hop_file_syntax_error_is_the_same_loud_failure(repo, monkeypatch, tmp_path):
+    """Review 50e4cc01.3: a hop file that raises SyntaxError while loading folds into the unmeasured report."""
+    bad = tmp_path / "syspath_bad.py"
+    bad.write_text("def (:\n", encoding="utf-8")
+    monkeypatch.setattr(GC, "_BASELINE_REL", [])
+    monkeypatch.setattr(GC, "SYSPATH_HOP", bad)
+    out = GC.text(repo, head(repo))
+    assert out is not None
+    assert "could not be measured" in out
+
+
+def test_control_loadable_seam_unchanged_baseline_stays_silent(repo):
+    assert GC.text(repo, head(repo)) is None
