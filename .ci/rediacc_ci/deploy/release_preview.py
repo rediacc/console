@@ -151,9 +151,9 @@ def _toml_string(value: object) -> str:
 
 
 def render_worker_config(
-    production_text: str, *, name: str, signer: str, db: str, db_id: str
+    production_text: str, *, name: str, signer: str, db: str, db_id: str, region: str
 ) -> str:
-    """The preview Worker's config: every production [vars] key and value, the two preview keys, no route, one D1 binding to the copy."""
+    """The preview Worker's config: every production [vars] key and value, the two preview keys, no route, one D1 binding to the copy, and a signer binding whose props name `region`."""
     try:
         doc = tomllib.loads(production_text)
     except tomllib.TOMLDecodeError as exc:
@@ -191,7 +191,7 @@ def render_worker_config(
         'binding = "LICENSE_SIGNER"',
         "service = %s" % _toml_string(signer),
         'entrypoint = "LicenseSigner"',
-        'props = { tier = "shared", region = "eu" }',
+        'props = { tier = "shared", region = %s }' % _toml_string(region),
         "",
     ]
     return "\n".join(lines)
@@ -380,7 +380,9 @@ def create(
             "script", worker, "the preview Worker of release %s in %s" % (sha8, region), inventory
         )
         state.resources.append(Resource("worker", worker))
-        text = render_worker_config(production_text, name=worker, signer=signer, db=db, db_id=db_id)
+        text = render_worker_config(
+            production_text, name=worker, signer=signer, db=db, db_id=db_id, region=region
+        )
         reasons = config_refusals(text, production_text, name=worker, db=db)
         if reasons:
             raise PreviewError("%s: the preview config is refused: %s" % (SELF, "; ".join(reasons)))

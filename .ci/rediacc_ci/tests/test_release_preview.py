@@ -151,10 +151,21 @@ def test_create_renders_every_production_var_and_binds_only_the_copy(
     )
 
 
+@pytest.mark.parametrize("region", ["eu", "us", "asia"])
+def test_the_signer_props_carry_the_previews_own_region(tree: pathlib.Path, region: str) -> None:
+    """The LICENSE_SIGNER props name the region being previewed (eu is the silent control)."""
+    text = (tree / "workers/account/wrangler.eu.toml").read_text()
+    rendered = release_preview.render_worker_config(
+        text, name="rel-x", signer="rel-x-signer", db="rel-x-db", db_id="id", region=region
+    )
+    props = tomllib.loads(rendered)["services"][0]["props"]
+    assert props == {"tier": "shared", "region": region}
+
+
 def test_a_dropped_production_var_reds_the_renderer(tree: pathlib.Path) -> None:
     text = (tree / "workers/account/wrangler.eu.toml").read_text()
     rendered = release_preview.render_worker_config(
-        text, name="rel-x", signer="rel-x-signer", db="rel-x-db", db_id="id"
+        text, name="rel-x", signer="rel-x-signer", db="rel-x-db", db_id="id", region="eu"
     )
     assert release_preview.config_refusals(rendered, text, name="rel-x", db="rel-x-db") == []
     dropped = rendered.replace("ACCOUNT_FORENSICS_S3_BUCKET", "ZZ_ACCOUNT_FORENSICS_S3_BUCKET")
