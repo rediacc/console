@@ -19,6 +19,7 @@ function stdinFailingChild(code: string, message: string): unknown {
     setImmediate(() => stdin.emit('error', Object.assign(new Error(message), { code })));
   };
   child.stdin = stdin;
+  child.kill = vi.fn();
   return child;
 }
 
@@ -66,10 +67,15 @@ describe('CliRunner.runWithInput', () => {
 
   it('resolves code 1 and names the error when the stdin error is not EPIPE', async () => {
     process.env.E2E_CLI_BIN = '/bin/cat';
-    spawnMock.mockImplementationOnce(() => stdinFailingChild('EIO', 'write EIO on stdin'));
+    let child: { kill: ReturnType<typeof vi.fn> } | undefined;
+    spawnMock.mockImplementationOnce(() => {
+      child = stdinFailingChild('EIO', 'write EIO on stdin') as { kill: ReturnType<typeof vi.fn> };
+      return child;
+    });
     const result = await CliRunner.create().runWithInput(['term'], 'key-material');
     expect(result.code).toBe(1);
     expect(result.stderr).toContain('write EIO on stdin');
+    expect(child?.kill).toHaveBeenCalledTimes(1);
   });
 
   it('control: an EPIPE stdin error stays silent and leaves the exit code to close', async () => {
@@ -85,5 +91,6 @@ describe('CliRunner.runWithInput', () => {
     const result = await pending;
     expect(result.code).toBe(3);
     expect(result.stderr).not.toContain('EPIPE');
+    expect((child as unknown as { kill: ReturnType<typeof vi.fn> }).kill).not.toHaveBeenCalled();
   });
 });
