@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T18:18:29.010Z",
+  "generatedAt": "2026-12-05T18:25:21.292Z",
   "legs": [
     {
       "index": 1,
@@ -860,6 +860,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_data_hotpath.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_epic_render.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_receipt_inflight.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_judge_staffing.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_message_catalogue.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_messaging_removed.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_cli.py",
