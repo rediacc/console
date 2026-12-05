@@ -211,7 +211,7 @@ SIB_OK_MAIN = built("vmc-cli-verified")
 SIB_OK_TREE = linked_world(SIB_OK_MAIN, "landing-verified", receipt=True)
 
 # ---- the draft push (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)). The `gh` stub below answers `gh pr list --head <b>` from `.ci/cache/fx-gh-prs.json` in CLAUDE_PROJECT_DIR (none: no open PR), so no case reaches the real GitHub. Each world sends to the console's GitHub remote unless named otherwise, and carries a CLI change with no receipt: only the deferral can admit it.
-GH_ORIGIN_URL = "%s/%s.git" % (G._backup_push.GH_ORIGIN, G.GH_REPO)
+GH_ORIGIN_URL = "%s/%s.git" % (G._backup_push.GH_ORIGIN, G._backup_push.GH_REPO)
 GH_STUB = r"""#!/usr/bin/env python3
 import json, os, pathlib, sys
 a = sys.argv[1:]
