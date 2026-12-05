@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLI_CONTRACT } from '../../cli-contract/index.js';
-import { FIX_STRATEGIES } from '../strategies.js';
+import { FIX_STRATEGIES, STRATEGY_STEP_FLAGS } from '../strategies.js';
 
 /**
  * RV6 of PLAN-ai-security-fixes-mobile: every verb the strategy catalogue names is a command the
@@ -13,16 +13,15 @@ function missingVerbs(verbs: readonly string[]): string[] {
   return verbs.filter((verb) => !byPathKey.has(verb));
 }
 
-/** The flags Design G's verb sequences and the egress and read-only questions (G4) pass. */
-const STEP_FLAGS: Record<string, readonly string[]> = {
-  'repo fork': ['tag', 'immutable', 'up', 'read-only'],
-  'repo freeze': ['maintenance-page', 'max'],
-  'repo route switch': ['to'],
-  'repo policy set': ['egress'],
-  'repo down': ['checkpoint'],
-  'repo canary create': ['image', 'weight'],
-  'backup restore': ['at'],
-};
+/** Each `<command> --flag` the strategy steps pass (STRATEGY_STEP_FLAGS) that the contract lacks. */
+function missingFlags(stepFlags: Readonly<Record<string, readonly string[]>>): string[] {
+  const missing: string[] = [];
+  for (const [pathKey, flags] of Object.entries(stepFlags)) {
+    const longs = new Set((byPathKey.get(pathKey)?.options ?? []).map((o) => o.long));
+    for (const flag of flags) if (!longs.has(flag)) missing.push(`${pathKey} --${flag}`);
+  }
+  return missing;
+}
 
 /** Every `<command> --flag` the catalogue's own text writes (a rollback line, a note), by contract command. */
 function writtenFlags(): Map<string, Set<string>> {
@@ -43,7 +42,7 @@ function writtenFlags(): Map<string, Set<string>> {
   return found;
 }
 
-/** STEP_FLAGS commands the catalogue does not list as strategy verbs: the CLI fix prompt asks them. */
+/** STRATEGY_STEP_FLAGS commands the catalogue does not list as strategy verbs: the CLI fix prompt asks them. */
 const ASKED_OUTSIDE_THE_CATALOGUE = new Set(['repo policy set', 'backup restore']);
 
 describe('FIX_STRATEGIES against the CLI contract', () => {
@@ -58,17 +57,23 @@ describe('FIX_STRATEGIES against the CLI contract', () => {
   });
 
   it('finds every flag the strategy steps pass on its command', () => {
-    for (const [pathKey, flags] of Object.entries(STEP_FLAGS)) {
-      const command = byPathKey.get(pathKey);
-      expect(command, pathKey).toBeDefined();
-      const longs = new Set((command?.options ?? []).map((o) => o.long));
-      for (const flag of flags) expect(longs.has(flag), `${pathKey} --${flag}`).toBe(true);
+    for (const pathKey of Object.keys(STRATEGY_STEP_FLAGS)) {
+      expect(byPathKey.get(pathKey), pathKey).toBeDefined();
     }
+    expect(missingFlags(STRATEGY_STEP_FLAGS)).toEqual([]);
   });
 
-  it('keeps STEP_FLAGS tied to the catalogue: each verb is one a strategy runs', () => {
+  it('reports a flag a mutated step passes that the contract lacks (control)', () => {
+    const mutated = {
+      ...STRATEGY_STEP_FLAGS,
+      'repo fork': [...(STRATEGY_STEP_FLAGS['repo fork'] ?? []), 'teleport'],
+    };
+    expect(missingFlags(mutated)).toContain('repo fork --teleport');
+  });
+
+  it('keeps STRATEGY_STEP_FLAGS tied to the catalogue: each verb is one a strategy runs', () => {
     const verbs = new Set(FIX_STRATEGIES.flatMap((s) => [...s.verbs]));
-    for (const pathKey of Object.keys(STEP_FLAGS)) {
+    for (const pathKey of Object.keys(STRATEGY_STEP_FLAGS)) {
       const known = verbs.has(pathKey) || ASKED_OUTSIDE_THE_CATALOGUE.has(pathKey);
       expect(known, `${pathKey} is in no strategy's verbs`).toBe(true);
     }

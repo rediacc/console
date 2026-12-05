@@ -35,6 +35,21 @@ export interface FixStrategy {
   notes: string;
 }
 
+/**
+ * The flags the strategy steps pass on each contract command (Design G's verb sequences and the
+ * egress and read-only questions of G4), by command path key. The contract test holds every entry
+ * to the CLI contract, so a flag a step needs and the CLI lacks fails there.
+ */
+export const STRATEGY_STEP_FLAGS: Readonly<Record<string, readonly string[]>> = {
+  'repo fork': ['tag', 'immutable', 'up', 'read-only'],
+  'repo freeze': ['maintenance-page', 'max'],
+  'repo route switch': ['to'],
+  'repo policy set': ['egress'],
+  'repo down': ['checkpoint'],
+  'repo canary create': ['image', 'weight'],
+  'backup restore': ['at'],
+};
+
 export const FIX_STRATEGIES: readonly FixStrategy[] = [
   {
     id: 'S1',
@@ -82,7 +97,10 @@ export const FIX_STRATEGIES: readonly FixStrategy[] = [
     title: 'Fix on a fork, then promote, with a write freeze',
     verbs: ['repo freeze', 'repo fork', 'repo up', 'repo health', 'repo promote', 'repo thaw'],
     preconditions: ['fixed-image-available'],
-    dataLoss: { level: 'none', reason: 'Writes are frozen from the final fork to the promote.' },
+    dataLoss: {
+      level: 'none',
+      reason: 'Writes are frozen from the final fork to the promote.',
+    },
     rollback: 'The old data is kept as a backup fork; promote it back.',
     recommended: false,
     notes: 'Downtime equals the freeze.',
@@ -118,7 +136,10 @@ export const FIX_STRATEGIES: readonly FixStrategy[] = [
     title: 'Canary',
     verbs: ['repo canary create', 'repo canary status', 'repo canary weight'],
     preconditions: ['fixed-image-available', 'cluster-repo'],
-    dataLoss: { level: 'none', reason: 'The canary serves beside the current version.' },
+    dataLoss: {
+      level: 'none',
+      reason: 'The canary serves beside the current version.',
+    },
     rollback: 'Remove the canary with repo canary remove.',
     recommended: false,
     notes: 'Cluster repos only.',
