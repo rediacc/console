@@ -125,18 +125,25 @@ def _str_map(value):
     return dict(value)
 
 
+def _open_map(value):
+    """The `open_delta` entries a file holds: every key stays open, a value that is no string is read as its text, so a hand-edited or half-written entry still holds its area."""
+    if not isinstance(value, dict):
+        return {}
+    return {str(k): v if isinstance(v, str) else str(v) for k, v in value.items()}
+
+
 def parse_marker(text) -> Marker:
-    """The marker a file's text holds. A missing, unreadable or mis-shaped file is the empty marker, under which every touched gate runs on the pre-pick tree: a cache that cannot be read costs one run and never invents a known red."""
+    """The marker a file's text holds. A missing, unreadable or mis-shaped file is the empty marker, under which every touched gate runs on the pre-pick tree: a cache that cannot be read costs one run and never invents a known red. The one part kept from a mis-shaped file is `open_delta` (a dict whose keys are gate ids): it is the red limit, and dropping it would release leases whose area is still under repair."""
     try:
         doc = json.loads(text or "")
     except ValueError:
         return Marker()
-    if not isinstance(doc, dict) or not isinstance(doc.get("sha"), str):
+    if not isinstance(doc, dict):
         return Marker()
+    open_delta = _open_map(doc.get("open_delta", {}))
     known = _str_map(doc.get("known", {}))
-    open_delta = _str_map(doc.get("open_delta", {}))
-    if known is None or open_delta is None:
-        return Marker()
+    if not isinstance(doc.get("sha"), str) or known is None:
+        return Marker("", {}, open_delta)
     return Marker(doc["sha"], known, open_delta)
 
 

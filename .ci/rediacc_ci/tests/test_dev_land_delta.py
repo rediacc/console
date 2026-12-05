@@ -53,6 +53,18 @@ def test_marker_round_trips_and_an_unreadable_file_is_the_empty_marker():
         assert ld.parse_marker(text) == ld.Marker()
 
 
+def test_a_mis_shaped_marker_keeps_its_open_delta_so_the_red_limit_still_holds():
+    shaped = '{"sha": "abc", "known": {"check:a": 7}, "open_delta": {"check:b": "pkg:x"}}'
+    assert ld.parse_marker(shaped) == ld.Marker("", {}, {"check:b": "pkg:x"})
+    no_sha = '{"known": {}, "open_delta": {"check:b": "pkg:x", "check:c": 3}}'
+    assert ld.parse_marker(no_sha) == ld.Marker("", {}, {"check:b": "pkg:x", "check:c": "3"})
+
+
+def test_control_a_mis_shaped_marker_with_no_open_delta_is_the_empty_marker():
+    assert ld.parse_marker('{"sha": "abc", "known": {"check:a": 7}}') == ld.Marker()
+    assert ld.parse_marker('{"sha": "abc", "open_delta": []}') == ld.Marker("abc")
+
+
 # ---------------------------------------------------------------- the cached base and its staleness
 
 
