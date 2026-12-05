@@ -1324,7 +1324,7 @@ class LandLock:
 def unlocked_check(lock, run, command, base=None):
     """Run one check command with the land lock released, so other lands pick meanwhile. Green is final: the tree it judged holds this land's commits. A red read while another land wrote into the checkout (the take count or HEAD moved, or a land holds the lock now) is not trusted, and the command runs once more, again with the lock released, so no land queues behind a check (finding #ac2f918f: a rerun under the lock held every other land for a full narrow run). The red of that one rerun stands, even over a checkout moved again: a red stops the land with its picks landed, which is fail-closed. A timeout is never run again.
 
-    With `base` (a `Base`, for a narrow command already carrying `--json`), each verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green and so runs nothing more, a red with a gate new against the base runs once more and is judged against the base again, and the lists are printed for the verdict that stands. A base with no verdict counts every red as new."""
+    With `base` (a `Base`, for a narrow command already carrying `--json`), each verdict is judged against it (`judge`): a red whose every red gate was red before the picks reads green and so runs nothing more, a red with a gate new against the base runs once more and is judged against the base again, and the lists of each verdict are printed as it is read (a superseded first verdict's lists come before the rerun note, the verdict that stands prints last). A base with no verdict counts every red as new."""
     mark = lock.mark()
     lock.release()
     done, said = _judged(lock.live, command, base)
