@@ -149,7 +149,8 @@ export function suggestAnswer(
  * A suggestion the page sent back with an earlier reply, checked again before the model or the
  * store reads it (review finding ffa7867c.4): the command must still pass the contract
  * (`prepareCommand`: a known, dispatchable command and arguments it declares), and its CLI line is
- * rebuilt from the checked command rather than taken from the page, so a page cannot plant text in
+ * rebuilt from the suggestion's own pathKey, params and positionals (which the contract check
+ * just passed) rather than taken from the page, so a page cannot plant text in
  * the executor-labelled offer note. Null for a suggestion the contract refuses.
  */
 export function recheckedSuggestion(suggestion: AiSuggestion): AiSuggestion | null {
