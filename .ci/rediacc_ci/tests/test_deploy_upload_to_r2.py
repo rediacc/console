@@ -13,7 +13,7 @@ THE FAKE ECHOES ITS OWN ARGV ONTO STDERR, and that is not decoration. Every line
 
 The file log is still kept, and it holds the one thing the stream cannot: the CONTENT written to `cli/<channel>/latest.json` and to `cli/versions.json`. Two implementations can make identical calls and upload a different retention list.
 
-`aws s3 cp ... - 2>/dev/null` (`r2_get`) and `aws s3 rm ... 2>/dev/null` (`r2_rm`) discard stderr on BOTH sides, so those two calls appear in the file log and not on the stream. That is the twin's behaviour, not a gap in the harness, and `test_a_failed_tracker_read_is_silent_on_both_streams` pins it.
+`aws s3 cp ... - 2>/dev/null` (`r2_get`) and `aws s3 rm ... 2>/dev/null` (`r2_rm`) discard stderr on BOTH sides, so those two calls appear in the file log and not on the stream. That is the twin's behaviour, not a gap in the harness. The tracker read is the one exception: the port keeps its stderr and reports a failed read (`test_a_failed_tracker_read_ends_the_run_and_keeps_the_window`).
 """
 
 from __future__ import annotations
@@ -707,64 +707,61 @@ def test_a_version_already_in_the_tracker_is_not_added_twice(tmp_path: pathlib.P
     _assert_agree(old, new, "no-duplicate", old_calls, new_calls)
 
 
-def test_defect_a_failed_tracker_read_resets_the_retention_window(
+def test_a_failed_tracker_read_ends_the_run_and_keeps_the_window(
     tmp_path: pathlib.Path,
 ) -> None:
-    """DEFECT 3, PINNED. `r2_get` is `... 2>/dev/null || echo ""`, so an expired token and an absent object are one empty string. A 22-entry tracker comes back as a one-entry tracker, exit 0, no warning, and the 21 versions that vanished are never passed to `cleanup_old_versions`, so their prefixes are orphaned until the nightly sweep.
+    """REPAIRED DEFECT 3. `r2_get` was `... 2>/dev/null || echo ""`, so an expired token and an absent object were one empty string: a 22-entry tracker came back as a one-entry tracker, exit 0, no warning, and the 21 lost versions were never pruned. The tracker read now tells the two apart: a failed read exits 1 with aws's own words on stderr and writes no tracker.
 
-    Reproduced rather than repaired, for the reason in the docstring."""
+    The control is `test_an_absent_tracker_is_a_first_release_not_an_error`."""
     tracker = "[%s]" % ",".join('"9.9.%d"' % index for index in range(22))
-    old, new, old_calls, new_calls = run_both(
-        tmp_path,
+    root = fixture(tmp_path, None)
+    new, new_calls = _run(
+        root,
+        "new",
         argv=("--version", "1.2.3", "--channel", "stable"),
         FAKE_TRACKER=tracker,
         FAKE_GET_RC="255",
     )
-    assert old.returncode == 0
-    assert 'STDIN<<<[\n  "1.2.3"\n]\n>>>' in old_calls, "the window was not reset"
-    assert "9.9." not in old.stderr, "the loss was announced"
-    assert "aws\ts3\trm" not in old_calls, "the lost versions were pruned after all"
-    assert port.A_FAILED_TRACKER_READ_RESETS_THE_WINDOW
-    _assert_agree(old, new, "tracker-reset", old_calls, new_calls)
-
-
-def test_a_failed_tracker_read_is_silent_on_both_streams(tmp_path: pathlib.Path) -> None:
-    """`2>/dev/null` ON BOTH SIDES. aws's own explanation of the failure is discarded, which is why the fake's `call:` marker for `r2_get` appears in the file log and NOT on stderr. Asserted so a later reader does not mistake the absence for a hole in the harness."""
-    old, new, old_calls, new_calls = run_both(
-        tmp_path, argv=("--version", "1.2.3", "--channel", "stable"), FAKE_GET_RC="255"
+    assert new.returncode == 1
+    assert "ExpiredToken" in new.stderr, "aws's own words were not surfaced"
+    assert "not rewriting the tracker" in new.stderr
+    assert not any(c.startswith("STDIN<<<") and "1.2.3" in c for c in new_calls), (
+        "a tracker was written after a failed read"
     )
-    assert "ExpiredToken" not in old.stderr
-    assert ("call: aws s3 cp s3://" + WK_RELEASES_BUCKET + "/cli/versions.json") not in old.stderr
-    assert ("aws\ts3\tcp\ts3://" + WK_RELEASES_BUCKET + "/cli/versions.json\t-") in old_calls
-    _assert_agree(old, new, "silent-get", old_calls, new_calls)
+    assert "R2 upload complete" not in new.stderr
 
 
-def test_defect_a_malformed_tracker_is_overwritten_with_an_empty_file(
+def test_an_absent_tracker_is_a_first_release_not_an_error(tmp_path: pathlib.Path) -> None:
+    """The control for the repair above: a tracker aws reports as absent (`no such key`, rc 1) is still the first-release case, written as a one-entry tracker, exit 0, silent on both streams about the read."""
+    root = fixture(tmp_path, None)
+    new, new_calls = _run(root, "new", argv=("--version", "1.2.3", "--channel", "stable"))
+    assert new.returncode == 0
+    assert 'STDIN<<<[\n  "1.2.3"\n]\n>>>' in new_calls
+    assert ("aws\ts3\tcp\ts3://" + WK_RELEASES_BUCKET + "/cli/versions.json\t-") in new_calls
+    assert "no such key" not in new.stderr
+
+
+def test_a_malformed_tracker_is_refused_not_overwritten_empty(
     tmp_path: pathlib.Path,
 ) -> None:
-    """DEFECT 4, PINNED, AND IT DESTROYS DATA. A `cli/versions.json` that is not valid JSON makes the first jq fail. Nothing stops: the three pipelines live
-    inside `CLI_PRUNED=$(update_versions_tracker ...)`, and bash does not apply
-    errexit inside a command substitution whose value is assigned. `updated` is empty, the next two jq calls on empty input succeed producing nothing, and the tracker is REPLACED WITH AN EMPTY BODY. One `jq: parse error` scrolls past, `R2 upload complete` prints, and the run exits 0.
-
-    Reproduced rather than repaired, for the reason in the docstring. This is the test that would have gone red for a port that simply raised on a non-zero `jq`, which is what a careful reader writes first."""
-    old, new, old_calls, new_calls = run_both(
-        tmp_path,
+    """REPAIRED DEFECT 4, WHICH DESTROYED DATA. A `cli/versions.json` that is not valid JSON made the first jq fail and the twin REPLACED the tracker with an EMPTY body, printed `R2 upload complete` and exited 0. The port exits 1 with one error naming the object and writes nothing. The control is `test_a_version_already_in_the_tracker_is_not_added_twice` and the other valid-tracker tests: a well-formed tracker is still rewritten."""
+    root = fixture(tmp_path, None)
+    new, new_calls = _run(
+        root,
+        "new",
         argv=("--version", "1.2.3", "--channel", "stable"),
         FAKE_TRACKER="{ this is not json",
     )
-    assert old.returncode == 0, "the malformed tracker stopped being survivable"
-    assert "jq: parse error" in old.stderr
-    assert "→ R2 upload complete\n" in old.stderr, "the run did not report success"
-    assert "STDIN<<<\n>>>" in old_calls, "the tracker was not overwritten empty"
-    assert old.stdout == "", "a failing jq leaked its partial output onto stdout"
-    assert port.A_MALFORMED_TRACKER_IS_OVERWRITTEN_EMPTY
-    _assert_agree(old, new, "bad-tracker", old_calls, new_calls)
+    assert new.returncode == 1
+    assert "STDIN<<<\n>>>" not in new_calls, "the tracker was overwritten empty"
+    assert "is not a JSON array of versions" in new.stderr
+    assert "R2 upload complete" not in new.stderr
 
 
 def test_delta_a_non_string_tracker_entry_is_dropped_and_the_rest_kept(
     tmp_path: pathlib.Path,
 ) -> None:
-    """RULE-T DELTA, review finding 12f71bd1.1. The twin's jq pipeline keeps `["1.2.3", null]` as it is (`index($v)` finds the version and nothing inspects the other entries). An earlier cut of this port answered a tracker holding ANY non-string entry by uploading an EMPTY tracker, which erases the retention history over one bad entry. The port drops the entries that are not version strings and keeps every other one; a tracker that is not an array at all still takes the DEFECT 4 path.
+    """RULE-T DELTA, review finding 12f71bd1.1. The twin's jq pipeline keeps `["1.2.3", null]` as it is (`index($v)` finds the version and nothing inspects the other entries). An earlier cut of this port answered a tracker holding ANY non-string entry by uploading an EMPTY tracker, which erases the retention history over one bad entry. The port drops the entries that are not version strings and keeps every other one; a tracker that is not an array at all is refused (repaired defect 4).
 
     FAILS ON THE EARLIER CUT: it uploaded `STDIN<<<\n>>>` here. The twin is the control for what each tracker looked like on the way in."""
     argv = ("--version", "1.2.3", "--channel", "stable")

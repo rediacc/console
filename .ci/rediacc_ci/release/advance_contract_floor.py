@@ -23,15 +23,7 @@ this caller:
     already-`sort -uV`-ed list. `list_sentinels` returns that same sorted unique
     list, so `[0]` is the same element.
 
-THE DEFECT THIS PORT REPRODUCES, AND IT IS THE VACUITY CLASS.
-`rsv_list_sentinels` swallows aws's stderr (`2>/dev/null`) and wraps its whole
-pipeline in `{ ... } || true`, so A FAILED PROBE IS INDISTINGUISHABLE FROM AN
-EMPTY BUCKET. Driven against the real twin on 2026-09-13 with an `aws` that exits 255: stdout is
-
-    ::notice::no cli sentinels on R2; skipping ratchet advance
-
-and the exit code is 0. So expired credentials, a DNS fault and a genuinely scrubbed bucket all read as a green no-op on the script whose entire reason for existing is to defend against a scrub. It is reproduced rather than repaired because the acceptance rule for this wave is agreement with the live twin, and `release_state_validator.py` already records the same defect at the
-library level (its DEFECT 2). `PROBE_FAILURE_READS_AS_EMPTY_BUCKET` names it and the differential pins it in both directions.
+A FAILED PROBE IS AN ERROR, NOT AN EMPTY BUCKET. The twin's `rsv_list_sentinels` swallowed aws's stderr and wrapped its pipeline in `{ ... } || true`, so expired credentials, a DNS fault and a genuinely scrubbed bucket all printed `::notice::no cli sentinels on R2; skipping ratchet advance` and exited 0, on the script whose entire reason for existing is to defend against a scrub. `list_sentinels_checked` runs the same `aws` call (same argv, same parse) but keeps the exit status: a non-zero aws prints its own stderr and one error line naming the probe, and `main` exits 1 with the floor file untouched. An aws that answers with no sentinel keys is still the genuine no-op. `rediacc_ci.core.release_state_validator.list_sentinels` keeps the twin's behaviour for its other callers (its DEFECT 2).
 
 TWO DIVERGENCES, BOTH IN REFUSAL TEXT NOBODY PARSES, plus one deliberate change (no git, so `GIT_BOT_NAME` / `GIT_BOT_EMAIL` are no longer demanded):
 
@@ -81,8 +73,49 @@ REQUIRED_ENV = (
     "CLOUDFLARE_R2_ENDPOINT",
 )
 
-# The defect named in the module docstring, as a constant so a test can assert it by name instead of restating the sentence.
-PROBE_FAILURE_READS_AS_EMPTY_BUCKET = True
+
+class SentinelProbeError(Exception):
+    """The sentinel listing could not be read: `aws` failed, so the bucket is UNKNOWN rather than empty."""
+
+
+def list_sentinels_checked(product: str) -> list[str]:
+    """`rsv.list_sentinels`, with the listing's exit status kept: the same argv and the same parse, but a failed `aws` raises `SentinelProbeError` instead of reading as an empty list."""
+    if not os.environ.get("AWS_ACCESS_KEY_ID"):
+        raise SentinelProbeError(
+            "AWS_ACCESS_KEY_ID must be exported (map it from CLOUDFLARE_R2_ACCESS_KEY_ID)"
+        )
+    argv = [
+        awscli.AWS,
+        "s3api",
+        "list-objects-v2",
+        "--bucket",
+        rsv.bucket(),
+        "--prefix",
+        "%s/v" % product,
+        "--endpoint-url",
+        os.environ.get("CLOUDFLARE_R2_ENDPOINT", ""),
+        "--query",
+        "Contents[?ends_with(Key, `/%s`)].Key" % rsv.SENTINEL_KEY,
+        "--output",
+        "text",
+    ]
+    try:
+        proc = awscli.run(argv, capture_output=True, text=True)
+    except (OSError, awscli.AwsCliMissingError) as exc:
+        raise SentinelProbeError("aws could not run: %s" % exc) from None
+    if proc.returncode != 0:
+        detail = (proc.stderr or "").strip()
+        raise SentinelProbeError(
+            "aws s3api list-objects-v2 exited %d%s"
+            % (proc.returncode, ": " + detail if detail else "")
+        )
+    pattern = re.compile(rsv.SENTINEL_LINE % (re.escape(product), re.escape(rsv.SENTINEL_KEY)))
+    found = []
+    for line in rsv.records(proc.stdout.replace("\t", "\n")):
+        match = pattern.match(line)
+        if match and rsv.STRICT_SEMVER.match(match.group(1)):
+            found.append(match.group(1))
+    return rsv.sort_unique_versions(found)
 
 
 def console_root() -> pathlib.Path:
@@ -120,9 +153,8 @@ def decide(current: str, oldest: str) -> tuple[bool, str]:
     THE WHOLE SAFETY PROPERTY IS HERE, so it is a pure function rather than four branches tangled with I/O:
 
       no observed sentinel  -> never advance, and say so with the ::notice::
-                               that this run saw nothing. (Which, per the
-                               module docstring, is ALSO what a failed probe
-                               looks like.)
+                               that this run saw nothing. (A failed probe never
+                               reaches here: `main` exits 1 first.)
       observed <= current   -> never advance. The ratchet only goes up, which
                                is what a scrub cannot walk backwards.
       observed >  current   -> advance.
@@ -177,7 +209,16 @@ def main(argv: list[str]) -> int:
         return 0
 
     current = read_floor(floor_path.read_text(encoding="utf-8"))
-    sentinels = rsv.list_sentinels(PRODUCT)
+    try:
+        sentinels = list_sentinels_checked(PRODUCT)
+    except SentinelProbeError as exc:
+        print(
+            "%s: the cli sentinel listing failed, so the ratchet was not evaluated: %s"
+            % (SELF, exc),
+            file=sys.stderr,
+            flush=True,
+        )
+        return 1
     oldest = sentinels[0] if sentinels else ""
 
     advance, message = decide(current, oldest)

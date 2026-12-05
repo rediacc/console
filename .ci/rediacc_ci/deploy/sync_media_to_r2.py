@@ -21,42 +21,20 @@ THE CALL LOG IS THE PRIMARY EVIDENCE. What this script prints is three `Syncing 
 publishing objects with the wrong headers.
 
 -----------------------------------------------------------------------------
-FOUR FACTS ABOUT THE TWIN THAT LOOK LIKE MISTAKES. ALL FOUR ARE REPRODUCED
+TWO TWIN DEFECTS ARE REPAIRED, ONE LOOK-ALIKE IS REPRODUCED
 -----------------------------------------------------------------------------
-  1. A RUN THAT UPLOADS NOTHING PRINTS `Sync complete.` AND EXITS 0. `sync_dir`
-     answers a missing local directory with `return 0` and a warning, and
-     nothing counts how many of the three legs actually ran. Driven 2026-09-13
-     in a fixture with no `packages/www/public/assets/videos/`:
-     `--solutions-only` printed one `Skipping ...` warning, then `Sync
-     complete. Verify with:` and its two recipe lines, and exited 0. THIS IS THE
-     VACUITY CLASS, in the script whose whole job is to move bytes: the closing
-     line is unconditional on work, so "it said complete" is not evidence that
-     anything was published.
-     `A_RUN_THAT_UPLOADS_NOTHING_STILL_SAYS_COMPLETE` names it.
-  2. `require_var` VALIDATES ONLY ITS FIRST ARGUMENT. The twin writes
-     `require_var CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID
-     CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY CLOUDFLARE_R2_MEDIA_ENDPOINT` and
-     `common.sh:131-137` reads `local var_name="$1"` and stops. Driven
-     2026-09-13: `require_var A B C` with only `A` set reaches the next line.
-     What catches the other two is `set -u`, three lines later, and only when
-     they are UNSET.
-     `REQUIRE_VAR_CHECKS_ONLY_ITS_FIRST_ARGUMENT` names it.
-  3. AN EMPTY SECRET OR AN EMPTY ENDPOINT IS NOT CAUGHT AT ALL, which is fact 2
-     with the one escape `set -u` leaves open. Driven 2026-09-13 with
-     `CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY=` and
-     `CLOUDFLARE_R2_MEDIA_ENDPOINT=`: the run handed `--endpoint-url` followed
-     by the empty string to `aws`, printed the closing recipe and exited 0. This
-     is the SHAPE of the 2026-08-28 incident the repository's own pre-bash hook
-     describes ("uploads nothing, exits 0, and warns about the wrong thing"):
-     the script cannot tell a credential it never validated from one that works.
-     `AN_EMPTY_CREDENTIAL_IS_NOT_CAUGHT` names it.
-  4. A PATH THAT EXISTS AS A FILE IS REPORTED AS "not present locally". The test
+Repaired (the bash twin is gone, so agreement with it is no longer the contract):
+  1. A RUN THAT UPLOADS NOTHING NOW FAILS. The twin printed `Sync complete.` and exited 0 when every selected leg was skipped for a missing local directory. `main` counts the legs that ran; none ran means one error line on stderr, exit 1, and no closing recipe. One skipped leg beside a leg that ran stays a warning.
+  2. AN EMPTY SECRET OR ENDPOINT IS REFUSED. The twin's `require_var` validated only its first argument, so an exported-empty secret or endpoint reached `aws` as `--endpoint-url ""` and the run exited 0. All three credentials are now checked, empty and unset alike; an UNSET secret or endpoint still reports `NAME: unbound variable` first, an EMPTY one reports `NAME must be set`.
+
+Reproduced:
+  3. A PATH THAT EXISTS AS A FILE IS REPORTED AS "not present locally". The test
      is `[[ ! -d "$local_dir" ]]`, so a regular file where a directory belongs
      produces the same warning as an absent path. Driven 2026-09-13. Fails
      closed, with a diagnosis that names the wrong thing, and `os.path.isdir`
      reproduces it exactly.
 
-None is repaired here. This wave's acceptance rule is agreement with the live twin; changing what a credential guard accepts, or making a no-op run non-zero, is a cutover-box decision rather than a port's.
+Fact 3 fails closed with a diagnosis that names the wrong thing, and is left as the twin had it.
 
 -----------------------------------------------------------------------------
 THE ONE DIVERGENCE: WHAT `set -u` PRINTS
@@ -103,6 +81,9 @@ TUTORIALS = ("packages/www/public/assets/tutorials/video/", "tutorials/video/")
 SOLUTIONS = ("packages/www/public/assets/videos/", "videos/")
 AUDIO = ("packages/www/public/assets/tutorials/audio/", "tutorials/audio/")
 
+# `main`'s refusal when every selected leg was skipped for a missing local directory.
+NOTHING_SYNCED = "Nothing was synced: none of the selected local directories is present"
+
 # The environment names, as literals, for the messages and the registry.
 ACCESS_KEY_ENV = "CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID"
 SIGNING_KEY_ENV = "CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY"
@@ -121,10 +102,7 @@ CLOSING_LINES = (
     ("  curl -sI " + MEDIA_ORIGIN + "/<path>"),
 )
 
-# The four facts in the module docstring, as constants so a test can assert each by name instead of restating the sentence.
-A_RUN_THAT_UPLOADS_NOTHING_STILL_SAYS_COMPLETE = True
-REQUIRE_VAR_CHECKS_ONLY_ITS_FIRST_ARGUMENT = True
-AN_EMPTY_CREDENTIAL_IS_NOT_CAUGHT = True
+# The reproduced fact in the module docstring, as a constant so a test can assert it by name instead of restating the sentence.
 A_FILE_IN_A_DIRECTORYS_PLACE_IS_REPORTED_AS_ABSENT = True
 
 
@@ -237,7 +215,7 @@ def environment() -> dict[str, str | None]:
 
     NOT `dict(os.environ)`, AND THE DIFFERENCE IS A GATE RATHER THAN A STYLE. `check:ci-python-env-registry` derives a module's declared inputs by walking its AST for literal `os.environ` subscripts, `.get` calls and `in` tests; a read that goes through a materialised copy or a local alias is INVISIBLE to it, and the module then reports zero inputs while depending on three.
 
-    `None` MEANS UNSET AND `""` MEANS SET-BUT-EMPTY, and the distinction is the whole of fact 3 in the module docstring: `set -u` fires on the first and not on the second, so a helper that folded them together would refuse a run the twin performs.
+    `None` MEANS UNSET AND `""` MEANS SET-BUT-EMPTY, and the distinction is what keeps the two refusals apart (fact 2 in the module docstring): unset prints `NAME: unbound variable`, empty prints `NAME must be set`.
     """
     return {
         ACCESS_KEY_ENV: os.environ.get("CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID"),
@@ -247,34 +225,30 @@ def environment() -> dict[str, str | None]:
 
 
 def require_access_key(env: dict[str, str | None]) -> str:
-    """`require_var CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID ...` (twin :78).
-
-    THE ONLY ONE OF THE THREE THAT IS ACTUALLY GUARDED (fact 2). Unset and empty
-    are one outcome here, because `common.sh`'s test is `[[ -z "${!v:-}" ]]`.
-    """
+    """`require_var CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID ...` (twin :78). Unset and empty are one outcome here, because `common.sh`'s test is `[[ -z "${!v:-}" ]]`."""
     return common.require_var(ACCESS_KEY_ENV, {ACCESS_KEY_ENV: env.get(ACCESS_KEY_ENV) or ""})
 
 
 def require_secret_key(env: dict[str, str | None]) -> str:
     """`export AWS_SECRET_ACCESS_KEY="$CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY"` (twin :83).
 
-    Not a guard: an expansion that `set -u` happens to police. An empty value is accepted and exported, which is fact 3.
+    Unset reports `unbound variable` (the twin's `set -u`); empty is refused like the access key, since `aws` would otherwise sign with an empty secret and fail late or not at all.
     """
     value = env.get(SIGNING_KEY_ENV)
     if value is None:
         raise UnboundVariableError(SIGNING_KEY_ENV)
-    return value
+    return common.require_var(SIGNING_KEY_ENV, {SIGNING_KEY_ENV: value})
 
 
 def require_endpoint(env: dict[str, str | None]) -> str:
     """`SYNC_ARGS=(--endpoint-url "$CLOUDFLARE_R2_MEDIA_ENDPOINT" ...)` (twin :86).
 
-    Same shape as the secret, three lines later, which is why an unset secret is reported before an unset endpoint even though both are missing.
+    Same shape as the secret, three lines later, which is why an unset secret is reported before an unset endpoint even though both are missing. An empty endpoint is refused, not handed to `aws` as `--endpoint-url ""`.
     """
     value = env.get(ENDPOINT_ENV)
     if value is None:
         raise UnboundVariableError(ENDPOINT_ENV)
-    return value
+    return common.require_var(ENDPOINT_ENV, {ENDPOINT_ENV: value})
 
 
 def sync_args(endpoint: str, *, dry_run: bool, delete: bool) -> list[str]:
@@ -308,9 +282,9 @@ def _run(argv: list[str], env: dict[str, str]) -> None:
 def sync_dir(local_dir: str, remote_prefix: str, args: list[str], env: dict[str, str]) -> bool:
     """`sync_dir` (twin :98-105). True when it uploaded, False when it skipped.
 
-    THE SKIP IS `return 0`, NOT AN ERROR, and nothing downstream counts the Falses. That is fact 1 in the module docstring. The boolean exists so the differential can assert the skip happened without parsing the warning, and so a future cutover has a value to build a floor on; the twin discards it.
+    A SKIP IS A WARNING AND A False, NOT AN ERROR HERE: `main` counts the Falses and fails the run when every selected leg skipped (fact 1 in the module docstring).
 
-    `os.path.isdir` FOLLOWS SYMLINKS, exactly as `[[ -d ]]` does, and answers False for a regular file, which is fact 4.
+    `os.path.isdir` FOLLOWS SYMLINKS, exactly as `[[ -d ]]` does, and answers False for a regular file, which is fact 3.
 
     THE TRAILING SLASH MAKES THAT ROBUST IN A WAY WORTH RECORDING, because it swallowed a planted defect while the plant was being validated 2026-09-13. Every `local_dir` here ends in `/`, and a trailing slash asks the kernel to resolve the final component: `os.path.islink("<dir>/")` is False even for a symlinked directory, and `os.path.lexists("<file>/")` is False for a regular
     file. So a port that tried to distinguish a symlink at THIS path would find it cannot, and a reader who "simplifies" the slash away would change three answers at once.
@@ -362,6 +336,9 @@ def main(argv: list[str]) -> int:
     except UnboundVariableError as exc:
         print(str(exc), file=sys.stderr)
         return exc.code
+    except common.RefusalError as exc:
+        exc.report()
+        return exc.code
 
     child = child_env(access_key, secret_key)
     args = sync_args(endpoint, dry_run=opts.dry_run, delete=opts.delete)
@@ -370,11 +347,16 @@ def main(argv: list[str]) -> int:
     if opts.delete:
         log.warn("Delete mode: remote objects with no local counterpart will be removed.")
 
+    ran = 0
     try:
         for local_relative, remote_prefix in opts.selected():
-            sync_dir(os.path.join(repo_root(), local_relative), remote_prefix, args, child)
+            if sync_dir(os.path.join(repo_root(), local_relative), remote_prefix, args, child):
+                ran += 1
     except BashExitError as exc:
         return exc.code
+    if ran == 0:
+        log.error(NOTHING_SYNCED)
+        return 1
 
     if not opts.dry_run:
         for line in CLOSING_LINES:

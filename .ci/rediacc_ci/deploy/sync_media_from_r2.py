@@ -23,27 +23,14 @@ THE CALL LOG IS THE PRIMARY EVIDENCE FOR THIS SCRIPT. Everything it prints is th
 `mkdir -p` is an external binary here (bash has no `mkdir` builtin), so the twin genuinely execs `/usr/bin/mkdir` and, under `set -e`, hands its exit status and its stderr BYTES straight to the caller. Driven 2026-09-13 with a regular file sitting where `tutorials/video/` belongs: the run printed `mkdir: Already exists` and exited 1, before the step line. `os.makedirs` would print
 a Python traceback for the same condition, with a different status. Calling the same binary is what keeps those bytes identical, and it is the same ruling `promote_r2_to_stable.py` makes for `find` and `sed`.
 
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+ONE TWIN DEFECT IS REPAIRED, ONE LOOK-ALIKE IS REPRODUCED
 -----------------------------------------------------------------------------
-THREE FACTS ABOUT THE TWIN THAT LOOK LIKE MISTAKES. ALL THREE ARE REPRODUCED
------------------------------------------------------------------------------
-  1. `require_var` VALIDATES ONLY ITS FIRST ARGUMENT, SO TWO OF THE THREE
-     DOCUMENTED-AS-REQUIRED CREDENTIALS ARE NEVER CHECKED. The twin writes
-     `require_var CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID
-     CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY CLOUDFLARE_R2_MEDIA_ENDPOINT`, and
-     `common.sh:131-137` reads `local var_name="$1"` and stops there. Driven
-     2026-09-13: `require_var A B C` with only `A` set reaches the next line.
-     What catches the other two is not the guard but `set -u`, three lines
-     later, and only when they are UNSET.
-     `REQUIRE_VAR_CHECKS_ONLY_ITS_FIRST_ARGUMENT` names it.
-  2. AN EMPTY SECRET OR AN EMPTY ENDPOINT IS NOT CAUGHT AT ALL, which is fact 1
-     with the one escape `set -u` leaves open. `set -u` fires on UNSET, never on
-     SET-BUT-EMPTY, and the twin's own guard would have caught empty (it is a
-     `-z` test) if it had looked. Driven 2026-09-13 with
-     `CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY=` and
-     `CLOUDFLARE_R2_MEDIA_ENDPOINT=`: the run passed `--endpoint-url` followed by
-     the empty string to `aws`, printed `Restore complete.` and exited 0.
-     `AN_EMPTY_CREDENTIAL_IS_NOT_CAUGHT` names it.
-  3. `--dry-run` STILL CREATES THE LOCAL DIRECTORIES. `mkdir -p "$local_dir"`
+Repaired (the bash twin is gone, so agreement with it is no longer the contract):
+  1. AN EMPTY SECRET OR ENDPOINT IS REFUSED. The twin's `require_var` validated only its first argument, so an exported-empty secret or endpoint reached `aws` as `--endpoint-url ""`, `Restore complete.` printed and the run exited 0. All three credentials are now checked, empty and unset alike; an UNSET secret or endpoint still reports `NAME: unbound variable` first, an EMPTY one reports `Required environment variable 'NAME' is not set`.
+
+Reproduced:
+  2. `--dry-run` STILL CREATES THE LOCAL DIRECTORIES. `mkdir -p "$local_dir"`
      sits above the `aws` call in `restore_dir` and is not conditioned on
      `DRY_RUN`, so the flag that promises to "download nothing" leaves three new
      empty directories in the working copy. Driven 2026-09-13 in a fixture tree:
@@ -53,7 +40,7 @@ THREE FACTS ABOUT THE TWIN THAT LOOK LIKE MISTAKES. ALL THREE ARE REPRODUCED
      write from a flag documented as read-only.
      `DRY_RUN_STILL_CREATES_THE_LOCAL_DIRECTORIES` names it.
 
-None is repaired here. This wave's acceptance rule is agreement with the live twin; changing what a credential guard accepts is a cutover-box decision rather than a port's.
+Fact 2 is a write from a read-only flag, and is left as the twin had it.
 
 -----------------------------------------------------------------------------
 THE ONE DIVERGENCE: WHAT `set -u` PRINTS
@@ -99,9 +86,7 @@ ENDPOINT_ENV = "CLOUDFLARE_R2_MEDIA_ENDPOINT"
 # spelled `auto`; a real region name makes the SigV4 signature wrong.
 AWS_DEFAULT_REGION = "auto"
 
-# The three facts in the module docstring, as constants so a test can assert each by name instead of restating the sentence.
-REQUIRE_VAR_CHECKS_ONLY_ITS_FIRST_ARGUMENT = True
-AN_EMPTY_CREDENTIAL_IS_NOT_CAUGHT = True
+# The reproduced fact in the module docstring, as a constant so a test can assert it by name instead of restating the sentence.
 DRY_RUN_STILL_CREATES_THE_LOCAL_DIRECTORIES = True
 
 
@@ -207,7 +192,7 @@ def environment() -> dict[str, str | None]:
 
     NOT `dict(os.environ)`, AND THE DIFFERENCE IS A GATE RATHER THAN A STYLE. `check:ci-python-env-registry` derives a module's declared inputs by walking its AST for literal `os.environ` subscripts, `.get` calls and `in` tests; a read that goes through a materialised copy or a local alias is INVISIBLE to it, and the module then reports zero inputs while depending on three.
 
-    `None` MEANS UNSET AND `""` MEANS SET-BUT-EMPTY, and the distinction is the whole of fact 2 in the module docstring: `set -u` fires on the first and not on the second, so a helper that folded them together would refuse a run the twin performs.
+    `None` MEANS UNSET AND `""` MEANS SET-BUT-EMPTY, and the distinction keeps the two refusals apart (fact 1 in the module docstring): unset prints `NAME: unbound variable`, empty prints the `is not set` refusal.
     """
     return {
         ACCESS_KEY_ENV: os.environ.get("CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID"),
@@ -219,8 +204,7 @@ def environment() -> dict[str, str | None]:
 def require_access_key(env: dict[str, str | None]) -> str:
     """`require_var CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID ...` (twin :85).
 
-    THE ONLY ONE OF THE THREE THAT IS ACTUALLY GUARDED (fact 1). Unset and empty
-    are one outcome here, because `common.sh`'s test is `[[ -z "${!v:-}" ]]`.
+    Unset and empty are one outcome here, because `common.sh`'s test is `[[ -z "${!v:-}" ]]`.
     """
     return common.require_var(ACCESS_KEY_ENV, {ACCESS_KEY_ENV: env.get(ACCESS_KEY_ENV) or ""})
 
@@ -228,23 +212,23 @@ def require_access_key(env: dict[str, str | None]) -> str:
 def require_secret_key(env: dict[str, str | None]) -> str:
     """`export AWS_SECRET_ACCESS_KEY="$CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY"` (twin :90).
 
-    Not a guard: an expansion that `set -u` happens to police. An empty value is accepted and exported, which is fact 2.
+    Unset reports `unbound variable` (the twin's `set -u`); empty is refused like the access key, since `aws` would otherwise sign with an empty secret.
     """
     value = env.get(SIGNING_KEY_ENV)
     if value is None:
         raise UnboundVariableError(SIGNING_KEY_ENV)
-    return value
+    return common.require_var(SIGNING_KEY_ENV, {SIGNING_KEY_ENV: value})
 
 
 def require_endpoint(env: dict[str, str | None]) -> str:
     """`SYNC_ARGS=(--endpoint-url "$CLOUDFLARE_R2_MEDIA_ENDPOINT" ...)` (twin :93).
 
-    Same shape as the secret, three lines later, which is why an unset secret is reported before an unset endpoint even though both are missing.
+    Same shape as the secret, three lines later, which is why an unset secret is reported before an unset endpoint even though both are missing. An empty endpoint is refused, not handed to `aws` as `--endpoint-url ""`.
     """
     value = env.get(ENDPOINT_ENV)
     if value is None:
         raise UnboundVariableError(ENDPOINT_ENV)
-    return value
+    return common.require_var(ENDPOINT_ENV, {ENDPOINT_ENV: value})
 
 
 def sync_args(endpoint: str, *, dry_run: bool) -> list[str]:
@@ -276,7 +260,7 @@ def _run(argv: list[str], env: dict[str, str]) -> None:
 def restore_dir(remote_prefix: str, local_dir: str, args: list[str], env: dict[str, str]) -> None:
     """`restore_dir` (twin :100-106).
 
-    `mkdir -p` FIRST AND UNCONDITIONALLY (fact 3), then the step line, then the sync. The order matters to the output: a `mkdir` that fails produces its own stderr and NO step line at all, so a reader sees the failure without ever learning which prefix was being restored.
+    `mkdir -p` FIRST AND UNCONDITIONALLY (fact 2), then the step line, then the sync. The order matters to the output: a `mkdir` that fails produces its own stderr and NO step line at all, so a reader sees the failure without ever learning which prefix was being restored.
     """
     _run(["mkdir", "-p", local_dir], env)
     log.step("Restoring s3://%s/%s -> %s" % (BUCKET, remote_prefix, local_dir))
@@ -321,6 +305,9 @@ def main(argv: list[str]) -> int:
         endpoint = require_endpoint(env)
     except UnboundVariableError as exc:
         print(str(exc), file=sys.stderr)
+        return exc.code
+    except common.RefusalError as exc:
+        exc.report()
         return exc.code
 
     child = child_env(access_key, secret_key)

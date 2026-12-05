@@ -414,29 +414,31 @@ def test_missing_aws_is_refused_after_the_access_key_and_before_the_secret(
     _assert_agree(old, new, "missing-aws", old_calls, new_calls)
 
 
-def test_defect_require_var_checks_only_its_first_argument(tmp_path: pathlib.Path) -> None:
-    """THE DEFECT, PINNED. The twin passes THREE names to `require_var` and
-    `common.sh:131-137` reads `local var_name="$1"`, so two documented-as-required
-    credentials are never checked. `set -u` catches them only when UNSET, so an EXPORTED-EMPTY secret and an EXPORTED-EMPTY endpoint sail straight through: `aws` is handed `--endpoint-url` followed by the empty string, the run prints `Restore complete.` and exits 0.
+@pytest.mark.parametrize(
+    "name",
+    ["CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY", "CLOUDFLARE_R2_MEDIA_ENDPOINT"],
+)
+def test_an_exported_empty_secret_or_endpoint_is_refused_before_any_aws_call(
+    tmp_path: pathlib.Path, name: str
+) -> None:
+    """REPAIRED DEFECT. The twin's `require_var` read only its first argument, so an exported-EMPTY secret or endpoint reached `aws` as `--endpoint-url ""`, `Restore complete.` printed and the run exited 0. The port refuses each one on stderr with exit 1 and makes no `aws` call. The control is the next test: the same run with every credential set downloads."""
+    tree = _tree(tmp_path)
+    _layout(tree, ())
+    new, new_calls = _exec(PORT_REL, tree, ["--audio-only"], **{name: ""})
+    assert new.returncode == 1
+    assert new_calls == [], "aws was called with an empty credential"
+    assert f"Required environment variable '{name}' is not set" in new.stderr
+    assert "Restore complete" not in new.stderr
 
-    Reproduced because agreement with the live twin is the deliverable;
-    repaired, this test goes red and names the port that must follow.
-    """
-    old, new, old_calls, new_calls = run_both(
-        tmp_path,
-        ["--audio-only"],
-        CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY="",
-        CLOUDFLARE_R2_MEDIA_ENDPOINT="",
-    )
-    assert old.returncode == 0, "the twin started validating the other two names"
-    assert old.stderr.endswith("✓ Restore complete.\n")
-    assert len(old_calls) == 1
-    assert old_calls[0].endswith("--endpoint-url\t\t--no-progress"), (
-        "the empty endpoint is no longer passed through verbatim"
-    )
-    assert port.REQUIRE_VAR_CHECKS_ONLY_ITS_FIRST_ARGUMENT
-    assert port.AN_EMPTY_CREDENTIAL_IS_NOT_CAUGHT
-    _assert_agree(old, new, "empty-credentials", old_calls, new_calls)
+
+def test_control_a_set_secret_and_endpoint_still_reach_aws(tmp_path: pathlib.Path) -> None:
+    """The control for the refusal above: with all three credentials set the same run downloads and exits 0."""
+    tree = _tree(tmp_path)
+    _layout(tree, ())
+    new, new_calls = _exec(PORT_REL, tree, ["--audio-only"])
+    assert new.returncode == 0
+    assert len(new_calls) == 1
+    assert new.stderr.endswith("✓ Restore complete.\n")
 
 
 def test_divergence_set_u_names_the_bash_file_and_line(tmp_path: pathlib.Path) -> None:
@@ -585,7 +587,11 @@ def test_pure_helpers() -> None:
         "--no-progress",
     ]
 
-    assert port.require_secret_key({port.SIGNING_KEY_ENV: ""}) == ""
+    assert port.require_secret_key({port.SIGNING_KEY_ENV: "k"}) == "k"
+    with pytest.raises(port.common.RefusalError):
+        port.require_secret_key({port.SIGNING_KEY_ENV: ""})
+    with pytest.raises(port.common.RefusalError):
+        port.require_endpoint({port.ENDPOINT_ENV: ""})
     with pytest.raises(port.UnboundVariableError) as caught:
         port.require_secret_key({port.SIGNING_KEY_ENV: None})
     assert str(caught.value) == "CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY: unbound variable"

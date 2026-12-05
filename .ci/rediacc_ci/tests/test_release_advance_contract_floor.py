@@ -376,29 +376,19 @@ def test_a_non_sentinel_key_under_the_prefix_is_ignored(tmp_path: pathlib.Path) 
     _assert_no_git(calls)
 
 
-def test_defect_a_failed_aws_probe_is_reported_as_an_empty_bucket(
-    tmp_path: pathlib.Path,
-) -> None:
-    """THE VACUITY DEFECT, PINNED. `rsv_list_sentinels` sends aws's stderr to
-    /dev/null and wraps its pipeline in `{ ... } || true`, so an expired
-    credential, a DNS fault and a genuinely scrubbed bucket all produce
-
-        ::notice::no cli sentinels on R2; skipping ratchet advance
-
-    and exit 0 -- on the script whose entire reason for existing is to defend a high-water mark against a scrub. Reproduced because agreement with the live twin is the deliverable; repaired, this test goes red and names the port that must follow.
-    """
-    old, new, old_calls, new_calls, floor = run_both(
+def test_a_failed_aws_probe_is_an_error_not_an_empty_bucket(tmp_path: pathlib.Path) -> None:
+    """REPAIRED DEFECT. `rsv_list_sentinels` sent aws's stderr to /dev/null and wrapped its pipeline in `{ ... } || true`, so an expired credential, a DNS fault and a genuinely scrubbed bucket all printed `::notice::no cli sentinels on R2; skipping ratchet advance` and exited 0, on the script whose reason for existing is to defend a high-water mark against a scrub. The port exits 1, names the probe and aws's own stderr, and leaves the floor file alone. The control is `test_no_sentinels_at_all_is_a_skip`: an aws that answers with nothing is still a clean no-op."""
+    proc, _calls, floor = run_new(
         tmp_path,
         "v1.2.21\n",
         FAKE_AWS_RC="255",
         FAKE_AWS_ERR="Unable to locate credentials\n",
     )
-    assert old.returncode == 0, "the twin now fails on an unreachable bucket"
-    assert old.stdout == "::notice::no cli sentinels on R2; skipping ratchet advance\n"
-    assert old.stderr == "", "the twin now surfaces aws's own diagnostic"
+    assert proc.returncode == 1
+    assert "no cli sentinels on R2" not in proc.stdout
+    assert "the cli sentinel listing failed" in proc.stderr
+    assert "Unable to locate credentials" in proc.stderr
     assert floor == "v1.2.21\n"
-    assert port.PROBE_FAILURE_READS_AS_EMPTY_BUCKET
-    _assert_agree(old, new, "aws-fails", old_calls, new_calls)
 
 
 def test_a_git_that_would_refuse_everything_is_never_asked(tmp_path: pathlib.Path) -> None:

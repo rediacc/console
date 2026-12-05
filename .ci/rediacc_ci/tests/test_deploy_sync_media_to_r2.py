@@ -396,29 +396,34 @@ def test_missing_aws_is_refused_after_the_access_key_and_before_the_secret(
     _assert_agree(old, new, "missing-aws", old_calls, new_calls)
 
 
-def test_defect_require_var_checks_only_its_first_argument(tmp_path: pathlib.Path) -> None:
-    """THE DEFECT, PINNED, and it is the shape of the 2026-08-28 incident this repository's pre-bash hook still warns about. The twin passes THREE names to
-    `require_var` and `common.sh:131-137` reads `local var_name="$1"`, so two
-    documented-as-required credentials are never checked. `set -u` catches them only when UNSET, so an EXPORTED-EMPTY secret and an EXPORTED-EMPTY endpoint sail through: `aws` is handed `--endpoint-url` followed by the empty string, the closing recipe prints, and the run exits 0.
+@pytest.mark.parametrize(
+    "name",
+    ["CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY", "CLOUDFLARE_R2_MEDIA_ENDPOINT"],
+)
+def test_an_exported_empty_secret_or_endpoint_is_refused_before_any_aws_call(
+    tmp_path: pathlib.Path, name: str
+) -> None:
+    """REPAIRED DEFECT. The twin's `require_var` read only its first argument, so an exported-EMPTY secret or endpoint reached `aws` as `--endpoint-url ""`, the closing recipe printed and the run exited 0, the shape of the 2026-08-28 incident. The port refuses each one on stderr with exit 1 and makes no `aws` call.
 
-    Reproduced because agreement with the live twin is the deliverable;
-    repaired, this test goes red and names the port that must follow.
-    """
-    old, new, old_calls, new_calls = run_both(
-        tmp_path,
-        ["--audio-only"],
-        CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY="",
-        CLOUDFLARE_R2_MEDIA_ENDPOINT="",
-    )
-    assert old.returncode == 0, "the twin started validating the other two names"
-    assert old.stderr.endswith(CLOSING)
-    assert len(old_calls) == 1
-    assert "\t--endpoint-url\t\t--cache-control\t" in old_calls[0], (
-        "the empty endpoint is no longer passed through verbatim"
-    )
-    assert port.REQUIRE_VAR_CHECKS_ONLY_ITS_FIRST_ARGUMENT
-    assert port.AN_EMPTY_CREDENTIAL_IS_NOT_CAUGHT
-    _assert_agree(old, new, "empty-credentials", old_calls, new_calls)
+    The control is the next test: the same run with every credential set uploads."""
+    tree = _tree(tmp_path)
+    _layout(tree, ALL_DIRS)
+    new, new_calls = _exec(PORT_REL, tree, ["--audio-only"], **{name: ""})
+    assert new.returncode == 1
+    assert new_calls == [], "aws was called with an empty credential"
+    assert f"Required environment variable '{name}' is not set" in new.stderr
+    assert "Sync complete" not in new.stderr
+
+
+def test_control_a_set_secret_and_endpoint_still_reach_aws(tmp_path: pathlib.Path) -> None:
+    """The control for the refusal above: with all three credentials set the same run uploads and exits 0, so the refusal is the empty value and not the leg or the flag."""
+    tree = _tree(tmp_path)
+    _layout(tree, ALL_DIRS)
+    new, new_calls = _exec(PORT_REL, tree, ["--audio-only"])
+    assert new.returncode == 0
+    assert len(new_calls) == 1
+    assert f"--endpoint-url\t{ENDPOINT}\t" in new_calls[0]
+    assert new.stderr.endswith(CLOSING)
 
 
 def test_divergence_set_u_names_the_bash_file_and_line(tmp_path: pathlib.Path) -> None:
@@ -489,22 +494,20 @@ def test_a_missing_directory_is_a_warning_and_the_other_legs_still_run(
     _assert_agree(old, new, "one-missing-leg", old_calls, new_calls)
 
 
-def test_defect_a_run_that_uploads_nothing_still_says_complete(tmp_path: pathlib.Path) -> None:
-    """THE DEFECT, PINNED, AND IT IS THE VACUITY CLASS IN A SCRIPT WHOSE ONLY JOB
-    IS TO MOVE BYTES. With none of the three directories present the run makes ZERO `aws` calls, prints three warnings and then `Sync complete. Verify
-    with:` plus its two recipe lines, and exits 0. Nothing counts the skips, so
-    "it said complete" is not evidence that anything was published.
+def test_a_run_that_uploads_nothing_fails_and_does_not_say_complete(
+    tmp_path: pathlib.Path,
+) -> None:
+    """REPAIRED DEFECT, THE VACUITY CLASS in a script whose only job is to move bytes. With none of the three directories present the twin made ZERO `aws` calls, printed three warnings, then `Sync complete.` and exited 0. The port prints the three warnings, one error naming the cause, no closing recipe, and exits 1.
 
-    Reproduced because agreement with the live twin is the deliverable;
-    repaired, this test goes red and names the port that must follow.
-    """
-    old, new, old_calls, new_calls = run_both(tmp_path, [], dirs=())
-    assert old.returncode == 0, "the twin started refusing a no-op run"
-    assert old_calls == [], "something was uploaded from an empty tree"
-    assert old.stderr.count("⚠ Skipping ") == 3
-    assert old.stderr.endswith(CLOSING)
-    assert port.A_RUN_THAT_UPLOADS_NOTHING_STILL_SAYS_COMPLETE
-    _assert_agree(old, new, "uploads-nothing", old_calls, new_calls)
+    The control for the failure is the partial-skip test above, where one leg runs and the run still exits 0."""
+    tree = _tree(tmp_path)
+    _layout(tree, ())
+    new, new_calls = _exec(PORT_REL, tree, [])
+    assert new.returncode == 1
+    assert new_calls == [], "something was uploaded from an empty tree"
+    assert new.stderr.count("⚠ Skipping ") == 3
+    assert new.stderr.endswith(f"✗ {port.NOTHING_SYNCED}\n")
+    assert "Sync complete" not in new.stderr
 
 
 def test_defect_a_file_where_a_directory_belongs_is_reported_as_absent(
@@ -517,7 +520,8 @@ def test_defect_a_file_where_a_directory_belongs_is_reported_as_absent(
         (tree / "packages/www/public/assets").mkdir(parents=True, exist_ok=True)
         (tree / SOLUTIONS_DIR).write_text("not a directory", encoding="utf-8")
         proc, calls = _run(subject, tree, ["--solutions-only"])
-        assert proc.returncode == 0
+        # The twin's golden exits 0 on a run that synced nothing; the port fails it (see the uploads-nothing test).
+        assert proc.returncode == (0 if subject == TWIN_REL else 1)
         assert calls == []
         assert proc.stderr.startswith(f"⚠ Skipping {tree}/{SOLUTIONS_DIR}/ (not present locally)\n")
     assert port.A_FILE_IN_A_DIRECTORYS_PLACE_IS_REPORTED_AS_ABSENT
@@ -582,7 +586,11 @@ def test_pure_helpers() -> None:
         "--no-progress",
     ]
 
-    assert port.require_secret_key({port.SIGNING_KEY_ENV: ""}) == ""
+    assert port.require_secret_key({port.SIGNING_KEY_ENV: "k"}) == "k"
+    with pytest.raises(port.common.RefusalError):
+        port.require_secret_key({port.SIGNING_KEY_ENV: ""})
+    with pytest.raises(port.common.RefusalError):
+        port.require_endpoint({port.ENDPOINT_ENV: ""})
     with pytest.raises(port.UnboundVariableError) as caught:
         port.require_secret_key({port.SIGNING_KEY_ENV: None})
     assert str(caught.value) == "CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY: unbound variable"
