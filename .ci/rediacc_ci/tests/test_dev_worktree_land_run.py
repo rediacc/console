@@ -4815,3 +4815,31 @@ def test_control_a_development_tree_batch_copies_nothing(repo):
     rc, lines = land_batch([m[0] for m in made])
     assert rc == 0, lines
     assert not any(line.startswith("step sync-to-dev") for line in lines), lines
+
+
+def test_a_path_already_dirty_before_the_regenerate_is_not_staged_into_the_pick(repo):
+    first, _second = _two_picks_over_a_second_region_file(repo)
+    (repo / "doc2.md").write_text("USER EDIT\n" + REGION % "old")
+    lines: list[str] = []
+    run.execute(plan_for(repo, [first]), emit=lines.append, gen_cmd=GEN_ALL_CMD)
+    committed = sh(repo, "show", "--name-only", "--format=", "HEAD").split()
+    assert "doc2.md" not in committed, lines
+
+
+def test_an_unreadable_status_after_the_regenerate_is_a_named_stop(repo, monkeypatch):
+    sha = lease_commit(repo, {"doc.md": "intro\n" + REGION % "from-lease"}, "feat: doc")
+    live_commit(repo, {"doc.md": "intro\n" + REGION % "from-head"}, "chore: doc head")
+    real = run._dirty_digests
+    calls = []
+
+    def second_call_breaks(live):
+        calls.append(live)
+        if len(calls) > 1:
+            raise RuntimeError("git status in x failed: boom")
+        return real(live)
+
+    monkeypatch.setattr(run, "_dirty_digests", second_call_breaks)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
+    assert "stop: status failed for doc.md; the cherry-pick is left in progress" in lines
+    assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()

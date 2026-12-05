@@ -208,7 +208,7 @@ def _git_error(text):
 
 
 def _failed_pick_stop(cwd, done, what, prefix=""):
-    """The stop line for a pick that failed: the conflicted paths (under `prefix`, a submodule's key), a held lock with its full path, or git's own first line."""
+    """The stop line for a pick that failed: the conflicted paths (under `prefix`, a submodule's key), a held lock with its full path, or git's own error (its `error:` header with the path lines under it, else its first line)."""
     left = (
         "the cherry-pick is left in progress"
         if _picking(cwd) or _sequencing(cwd)
@@ -524,7 +524,7 @@ def resolve_pick(cwd, key, run, ctx, emit):
         return False
     adds = [p for p, content, _again, _how in settled if content is not None]
     if before is not None:
-        # gen-docs rewrites every region file, not only the conflicted ones; those rewrites ride this pick's commit so they roll back with it and cannot block the next pick.
+        # gen-docs rewrites every region file, not only the conflicted ones; the paths that were clean before and dirty after ride this pick's commit so they roll back with it and cannot block the next pick. A path already dirty before (an uncommitted edit that is not the pick's) is never staged.
         try:
             after = _dirty_digests(cwd)
         except RuntimeError as exc:
@@ -533,7 +533,7 @@ def resolve_pick(cwd, key, run, ctx, emit):
                 "stop: status failed for %s; the cherry-pick is left in progress" % " ".join(paths)
             )
             return False
-        adds += [p for p in after if before.get(p) != after[p] and p not in adds]
+        adds += [p for p in after if p not in before and p not in adds]
     outputs = [
         ":(glob)%s" % g for again in regen if again not in GEN_DOCS_KEYS for g in ctx.outputs(again)
     ]
