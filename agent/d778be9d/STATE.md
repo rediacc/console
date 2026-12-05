@@ -36,3 +36,4 @@
 - ~22:00Z: queued 639 (issue-guard size repair, entry 119), 544 (entry 118), 550 (entry 120; resolver kept the live "any sentence carries the exclusion wording" rule in wl_checks.claimed_text over the lease's "last sentence only": check the lease's intent when 120 lands).
 - ~22:25Z: review findings 6fbadf28.1 (security: exec-transport late frame after grace accepted) and .2 routed to writer a42cee6269e31b586.
 - ~22:35Z: lease 640 (exec-transport late frame refused + CLI caller awaits it, 8fe4563822 8e2400c0d9) queued. DECIDED (away rule 2): a sealed stream still open 5 s after its final frame fails with EXEC_CHANNEL_GAP (fail closed, no hang); veto by asking for a different bound.
+- ~23:00Z: more deferrals to REQUEUE after repairs: 593 (family:ci-review, after 636 at entry 110), 595 (family:ci-hook, after 639 at 119), 597 626 (pkg:packages/cli, after 638 at 116); 590 conflict with the resolver. 589 592 landed.
