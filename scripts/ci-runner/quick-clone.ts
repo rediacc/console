@@ -616,7 +616,7 @@ export function syncDependencies(
             ['-a', path.join(clone, m, 'node_modules'), path.join(tmp, m, 'node_modules')],
             clone
           );
-        // Every later lease hard-links these inodes, so an in-place write in one lease would change the cache and every other lease. Read-only files turn that write into an EACCES, while a tool that replaces a file (unlink, then create) still works.
+        // Every later lease hard-links these inodes, so an in-place write in one lease would change the cache and every other lease. Read-only files turn that write into an EACCES for a non-root process, while a tool that replaces a file (unlink, then create) still works. A root process bypasses the permission bits, so under root the protection does not hold and an in-place write still reaches the shared cache.
         if (installed) {
           sh('chmod', ['-R', 'a-w', tmp], clone);
           sh('find', [tmp, '-type', 'd', '-exec', 'chmod', 'u+w', '{}', '+'], clone);
