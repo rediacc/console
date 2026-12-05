@@ -128,7 +128,7 @@ def test_submodule_landed_tick_cites_the_console_gitlink_commit(wl):
 
 
 def test_control_a_later_gitlink_bump_does_not_replace_the_first_one_that_holds_the_sha(wl):
-    sig = seed(wl)
+    seed(wl)
     seed_submodule(wl)
     wl.git("branch", "-M", "main")
     _lease, landed = lease_then_land(
@@ -143,7 +143,7 @@ def test_control_a_later_gitlink_bump_does_not_replace_the_first_one_that_holds_
     wl.git("add", SUB)
     wl.git("commit", "-qm", "feat(submodules): bump acct again")
     assert PB.gitlink_commit(wl.proj, SUB, landed) == first
-    assert sig
+    assert PB.gitlink_commit(wl.proj, SUB, landed) != wl.git("rev-parse", "HEAD").stdout.strip()
 
 
 def test_control_console_only_landing_cites_the_landed_console_commit(wl):
