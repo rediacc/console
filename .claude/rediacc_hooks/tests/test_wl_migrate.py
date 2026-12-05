@@ -985,3 +985,51 @@ def test_215_an_idle_session_with_only_a_state_next_action_is_a_candidate(wl):
     assert [c for c in candidates_json(wl) if c["prefix"] == "cafe1234"] == [], (
         "a STATE.md with no Next action still lists the peer"
     )
+
+
+def stamp_host(fix, prefix: str, host: str, minutes: int) -> None:
+    """Rewrite one prefix's events as written on `host`, `minutes` ago."""
+    stamp = (datetime.datetime.now(datetime.UTC) - datetime.timedelta(minutes=minutes)).strftime(
+        "%Y-%m-%dT%H:%M:%SZ"
+    )
+    for path in fix.store_dir.glob("*.jsonl"):
+        out = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            ev = json.loads(line)
+            if str(ev.get("by") or "")[:8] == prefix[:8]:
+                ev.update({"h": host, "at": stamp})
+            out.append(json.dumps(ev, separators=(",", ":")))
+        path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    marker = fix.stem(".lastevent-%s.json" % prefix[:8])
+    marker.write_text("", encoding="utf-8")
+    backdate(marker, minutes * 60)
+
+
+def test_215_migrate_all_leaves_a_recently_active_other_host_session_alone(wl):
+    """Review ab0c340e.2: a session active minutes ago on another machine reads idle here, and the sweep must not take it.
+
+    Controls: the same session past the window is swept, and a named prefix moves it at once.
+    """
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "remote01", "(remote01) work on another machine")
+    stamp_host(wl, "remote01", "ffffffffffff", 60)
+
+    out = mig(wl, "--all")
+    assert "skipped remote01" in out, out[:600]
+    assert "work on another machine" not in wl.cli("--list", "--open", "deadbeef").out
+
+    stamp_host(wl, "remote01", "ffffffffffff", 24 * 60)
+    swept = mig(wl, "--all")
+    assert "migrated 1 item(s) from remote01" in swept, swept[:600]
+
+
+def test_215b_a_named_prefix_still_moves_a_recent_other_host_session(wl):
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "remote02", "(remote02) named work")
+    stamp_host(wl, "remote02", "ffffffffffff", 60)
+    out = mig(wl, "remote02")
+    assert "migrated 1 item(s) from remote02" in out, out[:600]

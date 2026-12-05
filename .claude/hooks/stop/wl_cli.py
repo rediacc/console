@@ -2794,8 +2794,24 @@ def _migrate_cli(argv):
             return
         total_moved, adopted = 0, 0
         plan_paths: list[str] = []
+        # Review ab0c340e.2: liveness is judged per machine, so a session recently active on ANOTHER host reads idle here. The sweep asks nobody, so it leaves such a session alone until its last event is older than the window; naming the prefix moves it at once.
+        foreign_min = float(os.environ.get("WORKLIST_MIGRATE_ALL_FOREIGN_MIN", "360"))
         for c in cands:
             prev = c["prefix"]
+            _when = C.parse_stamp(str(c.get("newest") or ""))
+            _age = None if _when is None else (C.utcnow() - _when).total_seconds() / 60.0
+            if c.get("host") == "another host" and (_age is None or _age < foreign_min):
+                print(
+                    "skipped %s: last event on another host %s; its liveness cannot be read here "
+                    "(name it with --migrate %s %s to take it now)"
+                    % (
+                        prev,
+                        "has no readable stamp" if _age is None else "%d min ago" % _age,
+                        me,
+                        prev,
+                    )
+                )
+                continue
             try:
                 total_moved += _migrate_move(
                     worklist, fold, me, prev, projects, root, plan_hint=not with_plans
