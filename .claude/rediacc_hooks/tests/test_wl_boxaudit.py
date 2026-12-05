@@ -928,6 +928,16 @@ def test_bind_the_cache_answers_again_and_misses_on_a_new_row(bound):
     assert bound.state("past") is None
 
 
+def test_bind_the_key_rests_on_the_pending_leases_as_the_lease_figures_do(bound, monkeypatch):
+    """Review 83807110.4: the key signed each lease without the pending set the per-lease figures rest on."""
+    bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    world = W.read_world(bound.root)
+    head = BA.head_of(bound.root)
+    plain = BA._bindings_key(bound.root, head, world, None, ())
+    monkeypatch.setattr(W, "pending_alive", lambda *_a, **_k: {"agent-bbbb2222"})
+    assert BA._bindings_key(bound.root, head, world, None, ()) != plain
+
+
 def test_bind_an_unreadable_history_below_the_merge_base_raises_not_unbinds(bound, monkeypatch):
     """Review 83807110.2: a failed `git log` made the landed commit below the merge base vanish, reading the box unbound."""
     real = BA._git

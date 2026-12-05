@@ -683,13 +683,17 @@ def past_base_links(root, base, wanted):
 
 
 def _bindings_key(root, head, world, live, items):
-    """What a cached `bindings` answer rests on: HEAD, every lease's pins and `wl_worktrees.signature` (its HEAD, the live tip, the pin, the index stat), the record directory's files (records, holds, `.finished` markers, the superseded ledger), `inputs_stamp`, the live roster's ids and trees, and the state of every item a hold names."""
+    """What a cached `bindings` answer rests on: HEAD, every lease's pins and `wl_worktrees.signature` (its HEAD, the live tip, the pin, the index stat, the live pending set), the record directory's files (records, holds, `.finished` markers, the superseded ledger), `inputs_stamp`, the live roster's ids and trees, and the state of every item a hold names."""
     import wl_worktrees as W
 
     leases = []
+    # The per-lease figures (`lease_commits`) sign each lease with the live pending set, so the key does too.
+    pending = W.pending_alive(world, root, None, [], [])
     for lease_id in sorted(world["leases"]):
         pins = world["pins"].get(lease_id) or {}
-        leases.append([lease_id, W.signature(world["leases"][lease_id], world["tips"], pins)])
+        leases.append(
+            [lease_id, W.signature(world["leases"][lease_id], world["tips"], pins, pending)]
+        )
     files = []
     dirs = _git_dirs_of(root)
     if dirs is not None:
