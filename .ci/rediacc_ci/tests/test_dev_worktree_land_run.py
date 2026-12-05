@@ -2720,6 +2720,47 @@ def test_a_red_check_over_a_checkout_another_land_moved_runs_again_with_the_lock
     assert any(line.startswith("note: ") and "runs again" in line for line in lines), lines
 
 
+def test_a_red_rerun_over_a_checkout_moved_again_names_the_second_move(repo, monkeypatch):
+    """The rerun's red stands even when another land moved the checkout again, and a note names that second move."""
+    message = boxed_message("Land-Check: the-check\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls: list[str] = []
+
+    def fake_bash(live, command):
+        calls.append(command)
+        live_commit(
+            pathlib.Path(live), {"doc.md": "moved %d\n" % len(calls)}, "chore: another land"
+        )
+        return subprocess.CompletedProcess(command, 1, "", "red")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1, lines
+    assert calls == ["the-check", "the-check"], "one rerun, never a third run"
+    assert any(
+        "moved the checkout again during the rerun; its red stands" in line for line in lines
+    ), lines
+
+
+def test_control_a_red_rerun_over_a_checkout_not_moved_again_names_no_second_move(
+    repo, monkeypatch
+):
+    message = boxed_message("Land-Check: the-check\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls: list[str] = []
+
+    def fake_bash(live, command):
+        calls.append(command)
+        if len(calls) == 1:
+            live_commit(pathlib.Path(live), {"doc.md": "moved\n"}, "chore: another land")
+        return subprocess.CompletedProcess(command, 1, "", "red")
+
+    monkeypatch.setattr(run, "_bash", fake_bash)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1, lines
+    assert not any("moved the checkout again" in line for line in lines), lines
+
+
 def test_control_a_red_check_over_an_unmoved_checkout_is_final(repo, monkeypatch):
     message = boxed_message("Land-Check: the-check\n")
     sha = lease_commit(repo, {"code.txt": "b\n"}, message)
