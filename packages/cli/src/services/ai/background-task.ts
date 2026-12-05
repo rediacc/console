@@ -19,7 +19,7 @@
  * (`AI_HOLD_TEAM_ADMIN`, `AI_HOLD_DATA_LOSS`) it waits as `needs_approver`: an approval never
  * releases it, only {@link BackgroundTasks.resumeFix} with a fix run context the account rebuilt
  * after a team admin answered. When its session key lapses it is `suspended`, not failed: it keeps
- * the case id and the plan hash, counts against no cap, and {@link BackgroundTasks.resume} continues
+ * the case id and the plan hash, counts against no live cap (the oldest beyond MAX_SUSPENDED_PER_USER is ended as cancelled), and {@link BackgroundTasks.resume} continues
  * it on a new session with the same plan hash and no second approval; another hash is refused.
  *
  * The manager knows nothing about models or routes: the host passes the step that runs one turn.
