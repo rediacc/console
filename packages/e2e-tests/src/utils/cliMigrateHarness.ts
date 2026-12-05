@@ -106,8 +106,8 @@ export class CliMigrateSuite {
     expect(res.code, `unmount ${guid}: ${res.stderr.slice(-400)}`).toBe(0);
   };
 
-  // Bytes of an image's extents that no other file on the machine shares: the "Exclusive" column of `btrfs filesystem du`, which a reflink copy keeps near zero until it is written to.
-  readonly exclusiveBytes = async (
+  // Bytes an image references (the "Total" column of `btrfs filesystem du`), shared or not. The "Exclusive" column cannot measure sharing between family members: every machine push reflink-retains the pushed image as a delta base on the destination (packages/cli/src/commands/repo-delta.ts applyPushDeltaParams), so an image with no relative at all still reads Exclusive 0 (vm:check 2026-12-05, control image `353685504 0 353685504`).
+  readonly imageTotalBytes = async (
     runner: RenetFunctionsTestRunner,
     guid: string
   ): Promise<number> => {
@@ -116,10 +116,23 @@ export class CliMigrateSuite {
     );
     expect(res.code, `btrfs filesystem du ${guid}: ${res.stderr.slice(-400)}`).toBe(0);
     const row = res.stdout.trim().split('\n').at(-1) ?? '';
-    const columns = row.trim().split(/\s+/);
-    const exclusive = Number(columns[1]);
-    expect(Number.isFinite(exclusive), `unparsable du row: ${row}`).toBe(true);
-    return exclusive;
+    const total = Number(row.trim().split(/\s+/)[0]);
+    expect(Number.isFinite(total) && total > 0, `unparsable du row: ${row}`).toBe(true);
+    return total;
+  };
+
+  // Data bytes allocated on the datastore filesystem, after a commit: the difference across a transfer is what the transfer stored, which a reflink (shared) extent does not add to.
+  readonly dataUsedBytes = async (runner: RenetFunctionsTestRunner): Promise<number> => {
+    const res = await runner.executeViaBridge(
+      `sudo btrfs filesystem sync ${DS} && sudo btrfs filesystem df -b ${DS}`
+    );
+    expect(res.code, `btrfs filesystem df ${DS}: ${res.stderr.slice(-400)}`).toBe(0);
+    const row = res.stdout.split('\n').find((l) => /^Data,/.test(l.trim())) ?? '';
+    const used = Number(/used=(\d+)/.exec(row)?.[1]);
+    expect(Number.isFinite(used) && used > 0, `no Data row in: ${res.stdout.slice(-400)}`).toBe(
+      true
+    );
+    return used;
   };
 
   // Bridge-side cross-check: does renet on <runner> report the repo present? The CLI claims placement; the bridge is ground truth (07 §9). TRANSCRIPT-CONFIRMED live: storage speaks GUID (#93) — the raw repository_list carries the GUID as the repo's name, never the config name — and with --debug the listing rides the logrus stream (stderr), so both channels are grepped.

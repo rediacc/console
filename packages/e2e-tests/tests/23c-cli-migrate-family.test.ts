@@ -58,24 +58,29 @@ test.describe
       // The grand first, then the fork: the CLI seeds the fork's push from its parent and grand GUIDs.
       const pushGrand = await s.cli.run(['repo', 'push', `${APP_SHARE}@${M1}`, '--to', M2]);
       expect(pushGrand.code, `push grand: ${pushGrand.stderr.slice(-600)}`).toBe(0);
+      // The measure is what each push adds to machine-12's allocated data: a shared extent adds nothing. A per-image "Exclusive" count cannot tell, because every push also reflink-retains its image as a delta base there (see imageTotalBytes).
+      const beforeFork = await s.dataUsedBytes(s.w2);
       const pushFork = await s.cli.run(['repo', 'push', `${APP_SHARE}:${TAG_A}@${M1}`, '--to', M2]);
       expect(pushFork.code, `push fork: ${pushFork.stderr.slice(-600)}`).toBe(0);
-      const seeded = await s.exclusiveBytes(s.w2, fork);
+      const seeded = (await s.dataUsedBytes(s.w2)) - beforeFork;
+      expect(await s.imageExists(s.w2, fork), 'the fork image is missing on machine-12').toBe(true);
 
       // Control: an independent repository with the same amount of data shares nothing on the destination, so a measure that cannot tell shared from unshared fails here. Its push is the same command as the measured fork push (no `--force`: the control is new on M2), so lineage is the only difference between the two.
       const control = await s.seedRepo(APP_CONTROL, () => '    true', '2G');
       await s.writeRandom(s.w1, control, 'control.bin', 256);
       await s.unmount(s.w1, control);
+      const beforeControl = await s.dataUsedBytes(s.w2);
       const pushControl = await s.cli.run(['repo', 'push', `${APP_CONTROL}@${M1}`, '--to', M2]);
       expect(pushControl.code, `push control: ${pushControl.stderr.slice(-600)}`).toBe(0);
-      const unshared = await s.exclusiveBytes(s.w2, control);
+      const unshared = (await s.dataUsedBytes(s.w2)) - beforeControl;
 
       test
         .info()
-        .annotations.push({ type: 'exclusive', description: `fork ${seeded} control ${unshared}` });
-      expect(unshared, 'the control shares extents, so the measure cannot fail').toBeGreaterThan(
-        200 * MIB
-      );
+        .annotations.push({ type: 'stored', description: `fork ${seeded} control ${unshared}` });
+      expect(
+        unshared,
+        'the control push stored no new data, so the measure cannot fail'
+      ).toBeGreaterThan(200 * MIB);
       expect(seeded, 'the seeded fork rewrote extents it shares with its grand').toBeLessThan(
         96 * MIB
       );
@@ -86,6 +91,7 @@ test.describe
       const { grand, forks } = await buildFamily(APP_MOVE, '1G', 96, writtenMib);
       expect(await s.placementOf(APP_MOVE)).toBe(M1);
 
+      const beforeMigrate = await s.dataUsedBytes(s.w2);
       const mig = await s.cli.run(['repo', 'migrate', `${APP_MOVE}@${M1}`, '--to', M2]);
       expect(mig.code, `family migrate: ${(mig.stdout + mig.stderr).slice(-1000)}`).toBe(0);
 
@@ -97,12 +103,15 @@ test.describe
         const up = await s.w2.executeViaBridge(`mountpoint -q ${DS}/mounts/${guid}`);
         expect(up.code, `${guid} is not up on machine-12`).toBe(0);
       }
-      // Each fork kept the grand's extents: its exclusive bytes stay within what it wrote plus 32 MiB.
-      for (const guid of forks) {
-        expect(await s.exclusiveBytes(s.w2, guid), `${guid} lost sharing`).toBeLessThan(
-          (writtenMib + 32) * MIB
-        );
-      }
+      // Each fork kept the grand's extents: the family added the grand's own size to machine-12 plus at most what each fork wrote and 32 MiB, where two unshared forks would add two more grands.
+      const stored = (await s.dataUsedBytes(s.w2)) - beforeMigrate;
+      const grandBytes = await s.imageTotalBytes(s.w2, grand);
+      test
+        .info()
+        .annotations.push({ type: 'stored', description: `family ${stored} grand ${grandBytes}` });
+      expect(stored, 'a fork lost its sharing with the grand on machine-12').toBeLessThan(
+        grandBytes + forks.length * (writtenMib + 32) * MIB
+      );
     });
 
     test('3. a migrate killed after the grand cutover leaves placement on the source and a re-run completes', async () => {
