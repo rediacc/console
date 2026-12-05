@@ -578,7 +578,11 @@ def edge_cases(module):
     }
     with _pinned_tz(EDGE_CLOCK_TZ):
         exec(compile(source, module.__file__, "exec"), namespace)
-    return namespace.get("EDGE_CASES", [])
+    # A table moved out to `guard_cases/` (CR5) is served by the module's `__getattr__` forwarder, which a bare dict lookup on the re-evaluated namespace never reaches: a clock-reading guard whose table moved dropped ALL of its edge cases from the recording without a word (block_settled_questions, 61 cases, found 2026-12-05).
+    if "EDGE_CASES" in namespace:
+        return namespace["EDGE_CASES"]
+    forward = namespace.get("__getattr__")
+    return forward("EDGE_CASES") if forward is not None else []
 
 
 # --------------------------------------------------------------------------- Building the case list ---------------------------------------------------------------------------
@@ -948,6 +952,26 @@ def test_the_case_environment_names_no_host(fixture_work):
     finally:
         os.environ.clear()
         os.environ.update(saved)
+
+
+def test_no_guard_loses_edge_cases_to_the_clock_freeze():
+    """`edge_cases(module)` answers every case the module declares, for the clock readers too.
+
+    The re-evaluated namespace of a clock reader used to be read with a bare `.get("EDGE_CASES")`, which is empty for a guard whose table is forwarded by `__getattr__`; the differential then replayed none of that guard's edge cases and a regolden refused for 59 lost ids. Both sides are held: every clock reader keeps its full table, and a non-reader is unchanged.
+    """
+    readers = sorted(CLOCK_READERS)
+    assert readers, "no clock reader is seen; the freeze would be vacuous"
+    short = [
+        (
+            stem,
+            len(edge_cases(guards.load(stem))),
+            len(getattr(guards.load(stem), "EDGE_CASES", [])),
+        )
+        for stem in guards.stems()
+        if len(edge_cases(guards.load(stem))) != len(getattr(guards.load(stem), "EDGE_CASES", []))
+    ]
+    assert short == [], short
+    assert len(edge_cases(guards.load("block_settled_questions"))) > 0
 
 
 def test_the_frozen_clock_reaches_the_guard_and_straddles(fixture_work):
