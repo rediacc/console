@@ -15,9 +15,9 @@ WHAT IS PROVED, against today's design. A grant is cut the way the portal cuts i
 
 WHERE IT RUNS. The bench login user (the `bench-login-<region>` profile; the run re-executes under it as rediacc_ci.ops.bench_store does) signs in with its password and TOTP, accepts the current Terms, and elevates through the reauth mail (`login_bench.elevate`): grant creation, member removal and a key change all need a two-factor, elevated session. The store is the agent bench org's (`.ci/cache/bench-store/<region>.json`, written by `bench_store provision`), opened with BENCH_STORE_RECOVERY_CODE. The portal half (unlock, cut, wrap, key change) runs in a `tsx` child in private/account/e2e, where `@rediacc/shared` resolves: its program is PORTAL_TS below, its secrets reach it through its environment and stdin only, and it answers one JSON line. Another session using the agent org's executor during the idle wait keeps the container awake, and the rehydrate leg then proves only a held session.
 
-Every grant this run creates is revoked before it exits, a failed run included, so no live grant outlives it. Ids are printed cut to 8 characters; no bearer, secret, code, cookie or seed is printed.
+Every grant this run creates is revoked before it exits, a failed run and a SIGTERM (the runner's step timeout) included; a revoke that fails exits 1 and names the grant, and only a SIGKILL, which no process can catch, leaves a minted grant live. Ids are printed cut to 8 characters; no bearer, secret, code, cookie or seed is printed.
 
-Exit 0: every expectation held. 1: an expectation failed or a step was refused. 2: a refusal before anything ran (usage, a missing value, no agent store recorded).
+Exit 0: every expectation held and every grant was revoked. 1: an expectation failed, a step was refused or a cleanup revoke failed. 128+N: killed by signal N (SIGTERM) after the cleanup ran. 2: a refusal before anything ran (usage, a missing value, no agent store recorded).
 """
 
 from __future__ import annotations
@@ -26,9 +26,11 @@ import dataclasses
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import time
+import typing
 import urllib.error
 from collections.abc import Callable, Mapping, Sequence
 from urllib.parse import quote, urlsplit
@@ -53,6 +55,8 @@ HTTP_OK = 200
 HTTP_UNAUTHORIZED = 401
 HTTP_NOT_FOUND = 404
 ARGC = 3
+# A process killed by signal N exits 128+N by the shell's convention.
+EXIT_SIGNAL_BASE = 128
 GRANT_ENDED_PREFIX = "REDIACC_GRANT_"
 OPENED, REFUSED, ERROR = "opened", "refused", "error"
 REASON_USER = "user_revoked"
@@ -622,8 +626,9 @@ class Bench:
         )
         return status
 
-    def cleanup(self) -> None:
-        """Revoke every grant this run minted and did not see end; a failure is logged, never hidden."""
+    def cleanup(self) -> list[str]:
+        """Revoke every grant this run minted and did not see end. Returns the cut ids of the grants it could not revoke (each failure is logged), so the caller fails the run rather than reporting it held."""
+        left: list[str] = []
         for seat, grant in self.minted:
             if grant.grant_id in self.ended:
                 continue
@@ -631,11 +636,14 @@ class Bench:
                 status = self.revoke(seat, grant)
             except LoginError as exc:
                 log.error("cleanup: revoking grant %s failed: %s" % (cut(grant.grant_id), exc))
+                left.append(cut(grant.grant_id))
                 continue
             if status not in (HTTP_OK, HTTP_NOT_FOUND):
                 log.error(
                     "cleanup: revoking grant %s answered HTTP %d" % (cut(grant.grant_id), status)
                 )
+                left.append(cut(grant.grant_id))
+        return left
 
 
 def rehydrate(bench: Bench) -> None:
@@ -813,12 +821,20 @@ def _reexec(argv: Sequence[str], region: str) -> int | None:
     ).returncode
 
 
+def _terminated(signum: int, _frame: object) -> typing.NoReturn:
+    """SIGTERM (the runner's step timeout) as an exception, so `main`'s cleanup runs before the process dies."""
+    raise ProofError("terminated by signal %d" % signum, rc=EXIT_SIGNAL_BASE + signum)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] in ("-h", "--help"):
         print((__doc__ or "").strip())
         return 0
     bench = None
+    rc = 0
+    left: list[str] = []
+    previous = signal.signal(signal.SIGTERM, _terminated)
     try:
         verb, region = parse_args(args)
         rebound = _reexec(args, region)
@@ -828,10 +844,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         (rehydrate if verb == "rehydrate" else cascade)(bench)
     except (ProofError, LoginError) as exc:
         log.error(str(exc))
-        return exc.rc
+        rc = exc.rc
     finally:
+        signal.signal(signal.SIGTERM, previous)
         if bench is not None:
-            bench.cleanup()
+            left = bench.cleanup()
+    if left:
+        log.error(
+            "agent-grant %s: grant(s) %s may still be live on the %s bench: the revoke in the "
+            "cleanup failed" % (verb, ", ".join(left), region)
+        )
+        return rc or 1
+    if rc:
+        return rc
     log.success("agent-grant %s held on the %s bench" % (verb, region))
     return 0
 

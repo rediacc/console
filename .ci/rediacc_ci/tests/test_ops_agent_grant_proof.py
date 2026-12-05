@@ -6,7 +6,9 @@ The fake keeps grants the way the bench would: a minted grant opens, a revoke or
 from __future__ import annotations
 
 import json
+import os
 import re
+import signal
 import subprocess
 from typing import cast
 
@@ -242,6 +244,80 @@ def test_cleanup_revokes_only_the_grants_the_run_did_not_see_end() -> None:
     deletes = list(cast("FakeAccount", finished.owner.account).deletes)
     finished.cleanup()
     assert cast("FakeAccount", finished.owner.account).deletes == deletes
+
+
+def _run_main(monkeypatch: pytest.MonkeyPatch, fake: FakeBench, verb) -> int:
+    """`main` over a fake bench: the re-exec and the sign-ins are bypassed, the verb is VERB."""
+    bench = bench_of(fake)
+    monkeypatch.setattr(agp, "_reexec", lambda *_a: None)
+    monkeypatch.setattr(agp, "open_bench", lambda *_a: bench)
+    monkeypatch.setattr(agp, "rehydrate", verb)
+    return agp.main(["rehydrate", "--config", "eu-bench"])
+
+
+def _mint_and_hold(bench: agp.Bench) -> None:
+    bench.mint(bench.owner, "agent-grant-rehydrate")
+
+
+def test_a_revoke_that_fails_in_cleanup_fails_the_run_and_names_the_grant(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A green verb with a live grant left behind exits 1, not 0 'held'."""
+    fake = FakeBench()
+    monkeypatch.setattr(agp.Bench, "revoke", lambda *_a: 500)
+    assert _run_main(monkeypatch, fake, _mint_and_hold) == 1
+    (grant_id,) = fake.grants
+    err = capsys.readouterr().err
+    assert agp.cut(grant_id) in err
+    assert "may still be live" in err
+    assert "held on the" not in err
+
+
+def test_a_clean_cleanup_leaves_a_green_verb_green(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Control: the same unended grant, revoked cleanly, exits 0."""
+    fake = FakeBench()
+    assert _run_main(monkeypatch, fake, _mint_and_hold) == 0
+    (grant_id,) = fake.grants
+    assert fake.grants[grant_id]["revokedReason"] == agp.REASON_USER
+
+
+def test_a_sigterm_mid_verb_still_revokes_the_minted_grants(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The runner's timeout sends SIGTERM; the grant minted before it is revoked and the exit is 128+15."""
+    fake = FakeBench()
+
+    def hold_then_get_killed(bench: agp.Bench) -> None:
+        _mint_and_hold(bench)
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    before = signal.getsignal(signal.SIGTERM)
+    assert _run_main(monkeypatch, fake, hold_then_get_killed) == 128 + signal.SIGTERM
+    (grant_id,) = fake.grants
+    assert fake.grants[grant_id]["revokedReason"] == agp.REASON_USER
+    assert signal.getsignal(signal.SIGTERM) == before, "the handler is restored on exit"
+
+
+def test_reexec_refuses_another_benchs_profile_and_runs_its_own(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-us")
+    with pytest.raises(agp.ProofError, match="refuses to run under bench-login-us") as caught:
+        agp._reexec(["rehydrate", "--config", "eu-bench"], "eu")
+    assert caught.value.rc == 2
+    # control: the region's own profile is already bound, so nothing re-executes
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-eu")
+    assert agp._reexec(["rehydrate"], "eu") is None
+    # control: nothing bound re-executes under the region's profile
+    seen: list[list[str]] = []
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "")
+    monkeypatch.setattr(
+        agp.subprocess,
+        "run",
+        lambda argv, **_kw: seen.append(list(argv)) or subprocess.CompletedProcess(argv, 7),
+    )
+    assert agp._reexec(["rehydrate"], "eu") == 7
+    assert "bench-login-eu" in seen[0]
 
 
 # ── the pure parts ───────────────────────────────────────────────────────
