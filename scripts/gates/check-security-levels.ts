@@ -151,7 +151,7 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'organizations.updated_at': 'row bookkeeping',
   'org_security_settings.org_id': 'row identity: the owning org',
   'org_security_settings.two_factor_deadline':
-    'derived: the enabling instant plus identity.twoFactorGraceDays, never set on its own',
+    'derived: the enabling instant plus identity.twoFactorGraceDays; DERIVED_COLUMN_WRITERS pins its one writer',
   'org_security_settings.updated_by_user_id': 'row bookkeeping',
   'org_security_settings.updated_at': 'row bookkeeping',
 };
@@ -195,12 +195,29 @@ export const DERIVED_COLUMN_WRITERS: Readonly<
     keys: ['postureStampedAt'],
     writers: ['src/services/org-security/stamp.ts'],
   },
+  'org_security_settings.two_factor_deadline': {
+    keys: ['twoFactorDeadline'],
+    writers: ['src/services/org-security/settings.service.ts'],
+  },
 };
+
+/** The text of an UPDATE or INSERT before its own top-level WHERE: a WHERE inside parentheses (a subquery) does not end the assigned part. */
+function assignedPart(stmt: string): string {
+  let depth = 0;
+  for (let i = 0; i < stmt.length; i++) {
+    const c = stmt[i];
+    if (c === '(') depth++;
+    else if (c === ')') depth = Math.max(0, depth - 1);
+    else if (depth === 0 && /^where\b/i.test(stmt.slice(i, i + 6)) && !/\w/.test(stmt[i - 1] ?? ' '))
+      return stmt.slice(0, i);
+  }
+  return stmt;
+}
 
 /**
  * A key position (`{ postureLevel: x }`, `postureLevel:` opening a line, shorthand `{ postureLevel }` or
  * `postureLevel,`) or the raw column name in the assigned part of an UPDATE or INSERT (`posture_level`,
- * before any WHERE) is a write. A read is not: `organizations.postureLevel`, an import, a declaration, a
+ * before its top-level WHERE; a quoted key such as `{ 'postureLevel': x }` is a write too) is a write. A read is not: `organizations.postureLevel`, an import, a declaration, a
  * return, a destructuring (`{ postureLevel } = row`) and a SQL `WHERE posture_level = 1`. A computed key or a
  * SQL string built from pieces is beyond a text scan.
  */
@@ -219,23 +236,16 @@ export function derivedWriteFindings(
       );
       const column = ref.slice(ref.indexOf('.') + 1);
       const rawRe = new RegExp(`\\b${column}\\b`);
-      // A subselect's own WHERE must not cut the assigned part short, so `(SELECT … WHERE …)` groups go first.
-      const withoutSubselects = (sql: string): string => {
-        let prev = '';
-        let cur = sql;
-        while (cur !== prev) {
-          prev = cur;
-          cur = cur.replace(/\(\s*select\b[^()]*\)/gi, '()');
-        }
-        return cur;
-      };
       const rawWrite = [...text.matchAll(/\b(?:update|insert)\b[^;]{0,200}/gi)].some((m) =>
-        rawRe.test(withoutSubselects(m[0]).split(/\bwhere\b/i)[0] ?? '')
+        rawRe.test(assignedPart(m[0]))
       );
       const patterns = [
         ...d.keys.map((key): [string, boolean] => [
           key,
-          new RegExp(`(?:^|[{,])\\s*['"]?${key}['"]?\\s*(?::|,|\\}(?!\\s*=[^=]))`, 'm').test(text),
+          new RegExp(
+            `(?:^|[{,])\\s*(?:${key}\\s*(?::|,|\\}(?!\\s*=[^=]))|(['"\`])${key}\\1\\s*:)`,
+            'm'
+          ).test(text),
         ]),
         [column, rawWrite],
       ] as const;
@@ -1001,6 +1011,57 @@ export function selftestCases(): ControlCase[] {
         ).length === 1,
     },
     {
+      name: 'derived writes fire on a quoted key (`{ \'postureLevel\': l }`) and pass a quoted name in a list',
+      ok:
+        derivedWriteFindings(new Map([['src/routes/q.ts', ".set({ 'postureLevel': l })"]])).length ===
+          1 &&
+        derivedWriteFindings(new Map([['src/routes/q.ts', '.set({ "postureLevel": l })']])).length ===
+          1 &&
+        derivedWriteFindings(new Map([['src/routes/q.ts', "const names = ['postureLevel', 'x'];"]]))
+          .length === 0,
+    },
+    {
+      name: 'derived writes fire on an assignment after a subquery that carries its own WHERE, and pass a filter-only UPDATE',
+      ok:
+        derivedWriteFindings(
+          new Map([
+            [
+              'src/routes/s.ts',
+              'sql`UPDATE organizations SET name=(SELECT id FROM u WHERE a=1), posture_level=2`',
+            ],
+          ])
+        ).length === 1 &&
+        derivedWriteFindings(
+          new Map([
+            [
+              'src/routes/s.ts',
+              'sql`UPDATE organizations SET name=(SELECT n FROM u WHERE a=1) WHERE posture_level = 1`',
+            ],
+          ])
+        ).length === 0,
+    },
+    {
+      name: 'the 2FA deadline column is pinned to its writer: a write elsewhere fires, the writer and a read pass',
+      ok:
+        derivedWriteFindings(
+          new Map([['src/routes/d.ts', 'db.update(s).set({ twoFactorDeadline: null })']])
+        ).length === 1 &&
+        derivedWriteFindings(
+          new Map([
+            ['src/routes/d.ts', 'sql`UPDATE org_security_settings SET two_factor_deadline = 0`'],
+          ])
+        ).length === 1 &&
+        derivedWriteFindings(
+          new Map([
+            [
+              'src/services/org-security/settings.service.ts',
+              '.set({ twoFactorDeadline: new Date().toISOString() })',
+            ],
+            ['src/routes/r.ts', 'return { deadline: s.twoFactorDeadline };'],
+          ])
+        ).length === 0,
+    },
+    {
       name: 'derived writes pass a bare read, a return and an import of the key',
       ok:
         derivedWriteFindings(
@@ -1079,8 +1140,13 @@ export function selftestCases(): ControlCase[] {
     {
       name: 'a missing src leaves every named writer missing, so the gate refuses instead of passing',
       ok:
-        missingWriters(new Map()).length === 1 &&
-        missingWriters(new Map([['src/services/org-security/stamp.ts', '']])).length === 0,
+        missingWriters(new Map()).length === 2 &&
+        missingWriters(
+          new Map([
+            ['src/services/org-security/stamp.ts', ''],
+            ['src/services/org-security/settings.service.ts', ''],
+          ])
+        ).length === 0,
     },
     {
       name: 'readAccountSources reads a non-test .ts under src and skips a test file',
