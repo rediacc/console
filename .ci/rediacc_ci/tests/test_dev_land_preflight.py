@@ -169,3 +169,17 @@ def test_e266e2b6_the_stop_hook_and_the_review_hook_read_the_holder_by_the_same_
         found = re.search(r"^LAND_WORDS = (\(.+\))$", source, re.MULTILINE)
         assert found, "%s names the words of a running land" % name
         assert found.group(1) == repr(lp.LAND_WORDS).replace("'", '"'), name
+
+
+def test_a_running_worktree_sync_holds_the_lock():
+    """`./run.sh worktree sync --to dev|landing` takes the land lock for its copy (branch_sync), so another land must not read it as a stale holder and take the lock over mid-copy."""
+    for direction in ("dev", "landing"):
+        argv = ["python3", "-m", "rediacc_ci", "worktree", "sync", "--to", direction]
+        assert lp.land_holder_alive(4242, cmdline=lambda _pid, argv=argv: argv, kill=_answers)
+
+
+def test_control_a_word_sync_outside_the_worktree_verb_holds_nothing():
+    assert not lp.land_holder_alive(4242, cmdline=lambda _pid: ["rsync", "sync"], kill=_answers)
+    assert not lp.land_holder_alive(
+        4242, cmdline=lambda _pid: ["python3", "-m", "rediacc_ci", "worktree", "sync"], kill=_dead
+    )

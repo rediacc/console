@@ -92,6 +92,8 @@ def clear_stale_lock(path, verdict):
 
 # The argv words of a running land (`python3 -m rediacc_ci worktree land ...`), which the holder of the land lock carries.
 LAND_WORDS = ("worktree", "land")
+# The other holder: `worktree sync --to dev|landing` (branch_sync) takes the land lock for its copy.
+SYNC_WORDS = ("worktree", "sync")
 
 
 def proc_cmdline(pid):
@@ -108,7 +110,7 @@ def proc_cmdline(pid):
 def land_holder_alive(pid, cmdline=proc_cmdline, kill=os.kill) -> bool:
     """True while the pid a land lock names can still be the land that wrote it (finding #e266e2b6).
 
-    A pid that fails `kill -0` is gone. One that answers is still not the holder when its command line is no land: a killed land left unreaped answers `kill -0` as a zombie with an empty argv, and a pid the kernel handed to another program answers with that program's. This process is always its own holder, and a command line that cannot be read holds the lock."""
+    A pid that fails `kill -0` is gone. One that answers is still not the holder when its command line is no land and no `worktree sync`: a killed land left unreaped answers `kill -0` as a zombie with an empty argv, and a pid the kernel handed to another program answers with that program's. This process is always its own holder, and a command line that cannot be read holds the lock."""
     if pid == os.getpid():
         return True
     try:
@@ -118,7 +120,7 @@ def land_holder_alive(pid, cmdline=proc_cmdline, kill=os.kill) -> bool:
     except OSError:
         pass
     words = cmdline(pid)
-    return words is None or all(word in words for word in LAND_WORDS)
+    return words is None or any(all(w in words for w in held) for held in (LAND_WORDS, SYNC_WORDS))
 
 
 def _under(path, prefix):
