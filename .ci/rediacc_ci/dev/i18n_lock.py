@@ -30,10 +30,10 @@ DEFAULT_TASK_KEY = "PR-TASK"
 
 
 def _git(cwd, *args):
-    """A git step; it commits too, so it takes the hooked bound."""
+    """A git step; a commit takes the hooked bound (`git_bounded.bound_for`), a read the plain one."""
     return git_bounded.run(
         ["git", *args],
-        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        timeout=git_bounded.bound_for(args),
         cwd=str(cwd),
         capture_output=True,
         text=True,

@@ -582,3 +582,43 @@ def test_control_the_scan_ignores_non_git_variants(tmp_path):
         encoding="utf-8",
     )
     assert unbounded_git_calls(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    ("args", "hooked"),
+    [
+        (("commit", "-F", "m"), True),
+        (("cherry-pick", "--continue"), True),
+        (("-c", "core.editor=true", "cherry-pick", "--continue"), True),
+        (("-C", "/x", "rebase", "--continue"), True),
+        (("rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD"), False),
+        (("-C", "/x", "diff", "--name-only"), False),
+        (("-c", "a=b", "show", ":2:f"), False),
+        ((), False),
+    ],
+)
+def test_bound_for_gives_the_hooked_bound_only_to_hook_running_subcommands(args, hooked):
+    want = git_bounded.GIT_HOOKED_TIMEOUT_S if hooked else git_bounded.GIT_TIMEOUT_S
+    assert git_bounded.bound_for(args) == want
+
+
+@pytest.mark.parametrize(
+    ("call", "hooked"),
+    [
+        (pick_resolve.pick_in_progress, False),
+        (lambda: pick_resolve._git("-c", "core.editor=true", "cherry-pick", "--continue"), True),
+        (lambda: land_run.git(".", "rev-parse", "HEAD"), False),
+        (lambda: land_run.git(".", "commit", "-m", "x"), True),
+    ],
+)
+def test_the_wrappers_pass_the_bound_of_their_subcommand(monkeypatch, call, hooked):
+    seen = []
+
+    def fake(argv, *, timeout, **_kwargs):
+        seen.append(timeout)
+        return git_bounded.GitResult(argv, 0, "", "")
+
+    monkeypatch.setattr(git_bounded, "run", fake)
+    call()
+    want = git_bounded.GIT_HOOKED_TIMEOUT_S if hooked else git_bounded.GIT_TIMEOUT_S
+    assert seen == [want]

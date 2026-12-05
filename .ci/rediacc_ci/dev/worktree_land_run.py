@@ -132,10 +132,10 @@ class LandPlan(NamedTuple):
 
 
 def git(cwd, *args, env=None):
-    """A git step of the landing, bounded by `git_bounded.GIT_HOOKED_TIMEOUT_S` since a commit or a pick runs the repo's hooks; a git stopped there is rc 124 with stderr naming it."""
+    """A git step of the landing, bounded by `git_bounded.bound_for`: the hooked bound for a commit or a pick, which run the repo's hooks, the plain one for a read; a git stopped there is rc 124 with stderr naming it."""
     return git_bounded.run(
         ["git", *args],
-        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        timeout=git_bounded.bound_for(args),
         cwd=str(cwd),
         capture_output=True,
         text=True,

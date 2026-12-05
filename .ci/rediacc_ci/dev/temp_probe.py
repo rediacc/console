@@ -292,7 +292,7 @@ def census(watched=None, today_only=True, now=None):
 
 
 def source_of(prefix, cwd=None):
-    """The first tracked files naming `prefix`, via `git grep`, or `-` when none does; `(git grep timed out ...)` when git is stopped at its bound."""
+    """The first tracked files naming `prefix`, via `git grep`, or `-` when none does; `(<git argv> timed out after <n> s)`, e.g. `(git grep -l -F -- <prefix> timed out after 120 s)`, when git is stopped at its bound."""
     try:
         done = git_bounded.run(
             ["git", "grep", "-l", "-F", "--", prefix],

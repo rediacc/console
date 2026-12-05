@@ -57,7 +57,7 @@ class Landed:
 def _git(repo, *args, check=True, env=None):
     done = git_bounded.run(
         ["git", *args],
-        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        timeout=git_bounded.bound_for(args),
         cwd=str(repo),
         capture_output=True,
         text=True,

@@ -56,10 +56,10 @@ def _stop_module(root, name):
 
 
 def _git(root, *args):
-    """A git step; it commits too, so it takes the hooked bound."""
+    """A git step; a commit takes the hooked bound (`git_bounded.bound_for`), a read the plain one."""
     return git_bounded.run(
         ["git", *args],
-        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        timeout=git_bounded.bound_for(args),
         cwd=str(root),
         capture_output=True,
         text=True,
@@ -124,7 +124,7 @@ def _repo_state(root, rel):
     def nested(*args):
         done = git_bounded.run(
             ["git", *args],
-            timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+            timeout=git_bounded.bound_for(args),
             cwd=str(base),
             capture_output=True,
         )
@@ -137,7 +137,7 @@ def _repo_state(root, rel):
 
     head = git_bounded.run(
         ["git", "rev-parse", "--verify", "-q", "HEAD"],
-        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        timeout=git_bounded.GIT_TIMEOUT_S,
         cwd=str(base),
         capture_output=True,
     )

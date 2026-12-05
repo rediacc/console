@@ -32,9 +32,9 @@ class StopError(Exception):
 
 
 def _git(*args, check=False):
-    """The git result; raises StopError when `check` is set and git fails, and always when git is stopped at its bound."""
+    """The git result, bounded by `git_bounded.bound_for`; raises StopError when `check` is set and git fails, and always when git is stopped at its bound."""
     done = git_bounded.run(
-        ["git", *args], timeout=git_bounded.GIT_HOOKED_TIMEOUT_S, capture_output=True, text=True
+        ["git", *args], timeout=git_bounded.bound_for(args), capture_output=True, text=True
     )
     if done.timed_out:
         raise StopError(git_bounded.stderr_text(done))

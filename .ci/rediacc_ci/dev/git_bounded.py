@@ -10,8 +10,24 @@ import subprocess
 from rediacc_ci.proc import TIMEOUT_RC
 
 GIT_TIMEOUT_S = 120.0
-# A wrapper that also commits, picks or continues a pick runs the repo's git hooks, which take minutes; it takes this bound, the one `worktree_spike.GIT_TIMEOUT` gives the lease tool's own git.
+# A git step that commits, picks or continues a pick runs the repo's git hooks, which take minutes; `bound_for` gives it this bound, the one `worktree_spike.GIT_TIMEOUT` gives the lease tool's own git.
 GIT_HOOKED_TIMEOUT_S = 1800.0
+# The git subcommands that run the repo's hooks; every other one is a read or a plain index step and keeps `GIT_TIMEOUT_S`.
+HOOKED_SUBCOMMANDS = frozenset(
+    {
+        "commit",
+        "cherry-pick",
+        "rebase",
+        "merge",
+        "am",
+        "push",
+        "revert",
+        "checkout",
+        "switch",
+        "reset",
+    }
+)
+_OPTIONS_WITH_VALUE = frozenset({"-C", "-c", "--git-dir", "--work-tree", "--namespace"})
 
 
 class GitResult(subprocess.CompletedProcess):
@@ -29,6 +45,25 @@ def _text_mode(kwargs) -> bool:
         or kwargs.get("encoding")
         or kwargs.get("errors")
     )
+
+
+def subcommand(args) -> str:
+    """The git subcommand of `args` (what follows `git`), past leading global options such as `-C <dir>` and `-c <k=v>`; `""` when there is none."""
+    items = [str(a) for a in args]
+    i = 0
+    while i < len(items):
+        if items[i] in _OPTIONS_WITH_VALUE:
+            i += 2
+        elif items[i].startswith("-"):
+            i += 1
+        else:
+            return items[i]
+    return ""
+
+
+def bound_for(args) -> float:
+    """`GIT_HOOKED_TIMEOUT_S` for a subcommand that runs the repo's hooks, `GIT_TIMEOUT_S` for any other, so a hung read stops in two minutes rather than thirty."""
+    return GIT_HOOKED_TIMEOUT_S if subcommand(args) in HOOKED_SUBCOMMANDS else GIT_TIMEOUT_S
 
 
 def timeout_message(argv, timeout) -> str:
