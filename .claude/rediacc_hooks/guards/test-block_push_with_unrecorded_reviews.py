@@ -6,7 +6,7 @@ an in-process fake reviewer, and the hand edit is a byte change of the kind `blo
 
 Then the guard's DEFECT is planted in-process and the refusal cases MUST fail, which is the proof they can.
 
-THE DRAFT PUSH (operator ruling #48709b8c, 2026-12-05, F3). A push of the development branch carried by an open DRAFT console PR, sent to the console's GitHub remote, is admitted with an open blocking finding when every commit has a well-formed, committed review; one stderr line names the admitted findings. It is still refused for an uncovered commit, a malformed record or an uncommitted review, and an open finding still refuses when the PR is ready or absent, on another remote, or when the push targets `main`. A `gh` stub on PATH answers every PR listing from `$FX_GH_PRS`, so no case reaches GitHub. DRAFT_DEFECT (the admission dropped) must flip the admit case, and the controls show `wl_review.check_state`, which `wl_review.py --check` (the ready-flip precondition) and block_admin_merge read, still refuses the open finding.
+THE DRAFT PUSH (operator ruling #48709b8c, 2026-12-05, F3). A push of the development branch carried by an open DRAFT console PR, sent to the console's GitHub remote, is admitted with an open blocking finding when every commit has a well-formed, committed review; one stderr line names the admitted findings. It is still refused for an uncovered commit, a malformed record or an uncommitted review, and an open finding still refuses when the PR is ready or absent, on another remote, or when the push targets `main`. A `gh` stub on PATH answers `pr list --head <branch>` from `$FX_GH_PRS` and exits 1 for any other call, so no case reaches GitHub. DRAFT_DEFECT (the admission dropped) must flip the admit case, and the controls show `wl_review.check_state`, which `wl_review.py --check` (the ready-flip precondition) and block_admin_merge read, still refuses the open finding.
 
     test-block_push_with_unrecorded_reviews.py
 """
@@ -282,6 +282,7 @@ if a[:2] == ["pr", "list"] and "--head" in a:
 sys.exit(1)
 """
 ADMITTED = "admitted on the draft push"
+FLIP_NEEDLE = "--review-mark <me>"
 
 
 def world_high_unrecorded(rv, repo, sha):
@@ -299,6 +300,15 @@ DRAFT_CASES = [
         "git push origin %s" % BRANCH,
         None,
         ADMITTED,
+    ),
+    (
+        "draft: a later refused push voids the admission line",
+        world_high,
+        {BRANCH: True, "main": True},
+        True,
+        "git push origin %s && git push origin %s:main" % (BRANCH, BRANCH),
+        "--review-mark <me>",
+        None,
     ),
     (
         "draft: HEAD of the dev branch with an open finding",
@@ -408,9 +418,13 @@ def run_drafts(base, rv, runner, store, flips_only=False):
         rc, text = runner(repo, cmd)
         blocked = rc != 0
         if flips_only:
-            ok = blocked
+            # Refused for the reason the admission exists to lift, never by a crash that happens to exit nonzero.
+            ok = blocked and FLIP_NEEDLE in text
         elif want is None:
-            ok = not blocked and (note in text if note else ADMITTED not in text)
+            # The admission line names the findings and destinations, never the push argv (a remote URL in it can carry a credential).
+            ok = not blocked and (
+                (note in text and "git push" not in text) if note else ADMITTED not in text
+            )
         else:
             ok = blocked and want in text and ADMITTED not in text
         fails += not ok
