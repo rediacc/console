@@ -1,7 +1,7 @@
 /**
  * The sanctioned `(corrected ASKED:<minute>Z) <form>` sub-line under a plan box (docs/agent-reference/plan-records.md).
  *
- * Box text cannot change once signed, so a box that names a command the CLI no longer takes is corrected by an indented sub-line carrying the form that runs. The command validator skips the superseded box (its line and its continuation lines) and validates the corrected form instead.
+ * Box text cannot change once signed, so a box that names a command the CLI no longer takes is corrected by an indented sub-line carrying the form that runs. The command validator skips the superseded box (its line, its continuation lines, and any tick record or sub-line between the box and its correction line) and validates the corrected form instead.
  */
 
 const BOX_LINE = /^- \[[ x>?]\] /;
