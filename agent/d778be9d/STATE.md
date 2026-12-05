@@ -1,22 +1,24 @@
-## SESSION d778be9d 2026-12-05T18:50:44Z
+## SESSION d778be9d 2026-12-05T19:35:50Z
 
-# STATE d778be9d (2026-12-05 19:10Z, 1121-1, PR #607) -- context epoch 37, handover
+# STATE d778be9d (2026-12-05 ~19:45Z, branch 1121-1, draft PR #607)
 
 ## Big pieces
-- Land queue ~45 entries (to 101); waiter bz9qbxzai. 25 leases had dropped out silently and were requeued 18:50Z (bug #ae2c208c, unstaffed). Real staffing landed 9cb43d35748b; draft-push change lease 616 queued (entry 57).
-- origin/1121-1 last pushed 6 days ago. Push = queue drained -> ci:quick -> worklist.py --review-commit d778be9d -> push 1121-1 to the draft PR.
-- check:ci-review-resolutions red on the tip (22 high findings, fixes in queued leases; lease 624 more).
-- Operator rulings this session (#48709b8c): real staffing, draft push admits open findings, one-plan-per-PR removed (lease 617 queued; apply .git/worktrees/d778be9d-617/lease-msg/queue-header.patch to agent/plans/QUEUE.md after it lands). Stuck-sub-agent fd oracle lease 612 landed/queued. Commit-message guardrails lease 608 requeued.
-
-## Delegated
-- a883f83e32f8d220e, #dc87c5, block_gate_contract_shell_write.py + tests, fix 85e5bda1.1 .2 red-first.
-- ad8b4023d477e43cc, #b5843813, SSO locales (12 single-sign-on.md copies, account-security.md, identity/auth/settings/cli keys), accept check:i18n rc 0.
+- Land queue: ~44 entries open (to entry 106), drainer running; waiter shell bz9qbxzai prints only on drain. Newest: 105 = lease 634 (review findings CL-RF1), 106 = lease 633 (email templates ET5-ET8, private/account eb57af73 bcfdbc6f b1ed4a1d f68abc55 + console a8f3ccccec).
+- Push sequence once drained: ci:quick -> `worklist.py --review-commit d778be9d` -> push 1121-1 to the draft PR (origin last pushed 6 days ago).
+- Writer a35f8d695971fe2ee (item #eac658ed, opus, own lease): (1) lease-binding scan 29 s -> under 2 s (wl_boxaudit.bindings / wl_worktrees.lease_commits); (2) cluster holds: HOLD_TOKEN_RE (wl_writersnow.py:741) accepts only bench|hostinger|vm|prod, so runner-hold on CL-*/READY-* never parses and ready-unstaffed orders writers forever (holds #01379ced #95b48c31 ignored). Hint 8bdfbeaf.
+- Post-bash note throttle fix landed 1e348d0d59.
+- Cloudflare token rediacc-cd-20261128T181526Z gained R2 Storage Read (#d2b18b84 ticked); EU buckets need `--jurisdiction eu`.
+- PLAN-post-quantum installed, not promoted (16a9737f82).
 
 ## Owed ticks
-- Each landed lease's items with the landed sha. ET4 box (#e26e0717, 4af7fc3d): the plan-tick commit was refused by the git commit-policy hook (agent/plans/PLAN-email-templates.md + .ci/config/plan-boxes.json uncommitted); rerun and read the full refusal.
+- `worklist.py --box-audit d778be9d` lists 117 owed boxes. Tickable as their leases land: email-templates 30a3a108 1faf2ade (ET5-ET8, lease 633), org-security 4d3bec9d c8114669. Live-owed: proxied-licence 935f9fa8, org-security 01d07319.
+- Landed leases' items get the landed sha.
+- Lease 633 report: WL21 needs WL20 live first; nightly-green F2 superseded (drift_job deleted in 24c9f6ba16): retire or rewrite the box; e605e494 boxes are fix-forward placeholders.
+- Lease 634 report: ad133990.1/.2 patch at /tmp/writers-now/ad133990-reggate-triage.patch for the lead to commit; then --review-mark the CL-RF1 findings after 634 lands.
+- After lease 632 lands: wire wl_landqueue into wl_checks.worktree_check (#1b832137). After 617: apply .git/worktrees/d778be9d-617/lease-msg/queue-header.patch.
+- R9 plan tick needs a fresh --plan-investigate row; dda696df.1 review-mark after 614 lands.
 
 ## Next action
-1. On each writer report: queue its lease, review-mark, tick.
-2. Staff #ae2c208c (land queue keeps deferred leases listed, Stop hook names unlanded leases missing from the queue) and ET5-ET8 after the SSO writer (#c1ec6ce4).
-3. Holds: CL-RV5 until lease 207 (#1d6ff95e), CL-BB3/BB6/BB9 until lease 257 (#27926ba1, #536c82e2).
-4. Queue drained -> push sequence above.
+1. Commit the ad133990 reggate-triage patch (agent/e0f36861/reggate-triage.md) and tick the tickable-now boxes from --box-audit.
+2. On the writer's report: land its lease, time the post-bash note, re-check ready-unstaffed honours cluster holds.
+3. Handle each queue entry's result; queue drained -> push sequence.
