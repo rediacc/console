@@ -121,12 +121,23 @@ interface GateAnswer {
   raw: string;
 }
 
+/** A header dump with every live session value cut out: the cookie value and the token a redirect carries (reviews f5a181ed.1, f5a181ed.2). Assertion messages print this, never the dump itself. */
+function redactGateDump(dump: string): string {
+  return dump
+    .replace(new RegExp(`(${SESSION_COOKIE}=)[^;\\s]*`, 'g'), '$1<redacted>')
+    .replace(/(rdc_vscode=)[^&\s"']*/g, '$1<redacted>');
+}
+
 function parseGateAnswer(result: ExecResult): GateAnswer {
-  const raw = result.stdout;
+  const raw = redactGateDump(result.stdout);
   const status = Number(/^HTTP (\d{3})\s*$/m.exec(raw)?.[1] ?? 0);
+  const live = result.stdout;
   const header = (name: string) => new RegExp(`^${name}:\\s*(.*?)\\s*$`, 'im').exec(raw)?.[1] ?? '';
+  const cookie =
+    new RegExp(`^${SESSION_COOKIE}=([^;]*)`, 'im').exec(
+      new RegExp(`^set-cookie:\\s*(.*?)\\s*$`, 'im').exec(live)?.[1] ?? ''
+    )?.[1] ?? '';
   const setCookie = header('set-cookie');
-  const cookie = new RegExp(`^${SESSION_COOKIE}=([^;]*)`).exec(setCookie)?.[1] ?? '';
   return { status, location: header('location'), cookie, setCookie, raw };
 }
 
@@ -378,7 +389,7 @@ test.describe
     test('the gate refuses a request with neither token nor session', async () => {
       const answer = await askGate({});
       expect(answer.status, answer.raw).toBe(401);
-      expect(answer.cookie).toBe('');
+      expect(answer.cookie !== '', 'the gate set a session cookie (value not printed)').toBe(false);
     });
 
     test('a fresh token is admitted once and the session cookie it sets opens the editor', async () => {
@@ -389,7 +400,7 @@ test.describe
       expect(answer.setCookie.toLowerCase()).toContain('httponly');
       expect(answer.setCookie.toLowerCase()).toContain('secure');
       expect(answer.setCookie.toLowerCase()).not.toContain('domain=');
-      expect(answer.location).not.toContain('rdc_vscode=');
+      expect(answer.location.includes('rdc_vscode='), 'the redirect carries the token').toBe(false);
       usedToken = token;
 
       const withCookie = await askGate({ cookie: answer.cookie });
@@ -400,14 +411,14 @@ test.describe
       expect(usedToken, 'the admission test minted no token').not.toBe('');
       const answer = await askGate({ token: usedToken });
       expect(answer.status, answer.raw).toBe(401);
-      expect(answer.cookie).toBe('');
+      expect(answer.cookie !== '', 'the gate set a session cookie (value not printed)').toBe(false);
     });
 
     test('a heartbeat token admits nothing', async () => {
       const heartbeat = await mintToken('heartbeat');
       const answer = await askGate({ token: heartbeat });
       expect(answer.status, answer.raw).toBe(401);
-      expect(answer.cookie).toBe('');
+      expect(answer.cookie !== '', 'the gate set a session cookie (value not printed)').toBe(false);
     });
 
     test('repository_vscode_unexpose removes the editor at once', async () => {
