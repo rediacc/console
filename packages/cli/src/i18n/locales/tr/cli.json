@@ -1447,7 +1447,7 @@
           "noOptions": "Seçenek belirtilmedi. --public-ipv4, --base-domain vb. kullanın",
           "optionBaseDomain": "Uygulamalar için temel alan adı (makine başına)",
           "optionCertEmail": "TLS sertifika bildirimleri için e-posta (makineler arasında paylaşılır)",
-          "optionCfDnsToken": "ACME DNS-01 doğrulaması için Cloudflare DNS API anahtarı (makineler arasında paylaşılır)",
+          "optionCfDnsToken": "ACME DNS-01 doğrulaması için Cloudflare DNS API anahtarı (makineler arasında paylaşılır). Stdin'den okumak için `-` verin.",
           "optionPublicIPv4": "Genel IPv4 adresi (makine başına)",
           "optionPublicIPv6": "Genel IPv6 adresi (makine başına)",
           "optionTcpPorts": "Yönlendirilecek TCP portları (virgülle ayrılmış, örn., 25,143,465)",

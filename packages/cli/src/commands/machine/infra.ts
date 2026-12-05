@@ -12,10 +12,21 @@ import {
   parseConfig,
 } from '../../utils/config-schema.js';
 import { handleError, ValidationError } from '../../utils/errors.js';
+import { readStdinValue } from '../../utils/stdin.js';
 
 interface ParsedInfraOptions {
   infra: Partial<InfraConfig>;
   configLevel: { certEmail?: string; cfDnsApiToken?: string };
+}
+
+/** `--cf-dns-token -` reads the token from stdin, which keeps it off argv and out of the process list (review 06a7632e.1); any other value is the token itself. */
+export async function withStdinCfDnsToken(
+  options: Record<string, string>
+): Promise<Record<string, string>> {
+  if (options.cfDnsToken !== '-') return options;
+  const token = (await readStdinValue()).trim();
+  if (token.length === 0) throw new ValidationError(t('commands.auth.login.emptyToken'));
+  return { ...options, cfDnsToken: token };
 }
 
 function parseInfraOptions(options: Record<string, string>): ParsedInfraOptions {
@@ -57,9 +68,11 @@ function registerInfraCore(infra: Command, program: Command): void {
     .option('--cf-dns-token <token>', t('commands.machine.infra.set.optionCfDnsToken'))
     .option('--tcp-ports <ports>', t('commands.machine.infra.set.optionTcpPorts'))
     .option('--udp-ports <ports>', t('commands.machine.infra.set.optionUdpPorts'))
-    .action(async (machineName: string, options) => {
+    .action(async (machineName: string, rawOptions) => {
       try {
-        const { infra: infraOpts, configLevel } = parseInfraOptions(options);
+        const { infra: infraOpts, configLevel } = parseInfraOptions(
+          await withStdinCfDnsToken(rawOptions)
+        );
 
         if (Object.keys(infraOpts).length === 0 && Object.keys(configLevel).length === 0) {
           outputService.warn(t('commands.machine.infra.set.noOptions'));

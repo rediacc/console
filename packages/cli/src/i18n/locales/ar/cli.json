@@ -1447,7 +1447,7 @@
           "noOptions": "لم تُحدَّد خيارات. استخدم --public-ipv4 أو --base-domain أو غيرها.",
           "optionBaseDomain": "النطاق الأساسي للتطبيقات (لكل جهاز)",
           "optionCertEmail": "البريد الإلكتروني لإشعارات شهادات TLS (مشترك بين الأجهزة)",
-          "optionCfDnsToken": "رمز Cloudflare DNS API لتحدي ACME DNS-01 (مشترك بين الأجهزة)",
+          "optionCfDnsToken": "رمز Cloudflare DNS API لتحدي ACME DNS-01 (مشترك بين الأجهزة). مرّر `-` لقراءته من الإدخال القياسي.",
           "optionPublicIPv4": "عنوان IPv4 العام (لكل جهاز)",
           "optionPublicIPv6": "عنوان IPv6 العام (لكل جهاز)",
           "optionTcpPorts": "منافذ TCP للتوجيه (مفصولة بفواصل، مثال: 25,143,465)",

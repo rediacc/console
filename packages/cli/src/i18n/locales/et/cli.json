@@ -1447,7 +1447,7 @@
           "noOptions": "Valikuid ei ole määratud. Kasuta --public-ipv4, --base-domain jne.",
           "optionBaseDomain": "Rakenduste baasdomeen (masina-spetsiifiline)",
           "optionCertEmail": "E-posti aadress TLS-sertifikaadi teadete jaoks (ühine kõigile masinatele)",
-          "optionCfDnsToken": "Cloudflare DNS API tõend ACME DNS-01 väljakutse jaoks (ühine kõigile masinatele)",
+          "optionCfDnsToken": "Cloudflare DNS API tõend ACME DNS-01 väljakutse jaoks (ühine kõigile masinatele). Stdin-ist lugemiseks anna `-`.",
           "optionPublicIPv4": "Avalik IPv4-aadress (masina-spetsiifiline)",
           "optionPublicIPv6": "Avalik IPv6-aadress (masina-spetsiifiline)",
           "optionTcpPorts": "Edastatavad TCP-pordid (komaga eraldatud, nt 25,143,465)",

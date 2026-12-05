@@ -1447,7 +1447,7 @@
           "noOptions": "未指定选项。请使用 --public-ipv4、--base-domain 等",
           "optionBaseDomain": "应用程序的基础域名（按机器）",
           "optionCertEmail": "TLS 证书通知邮箱（跨机器共享）",
-          "optionCfDnsToken": "用于 ACME DNS-01 验证的 Cloudflare DNS API 令牌（跨机器共享）",
+          "optionCfDnsToken": "用于 ACME DNS-01 验证的 Cloudflare DNS API 令牌（跨机器共享）。传入 `-` 可从标准输入读取。",
           "optionPublicIPv4": "公共 IPv4 地址（按机器）",
           "optionPublicIPv6": "公共 IPv6 地址（按机器）",
           "optionTcpPorts": "要转发的 TCP 端口（逗号分隔，例如 25,143,465）",

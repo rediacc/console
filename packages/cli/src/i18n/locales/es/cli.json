@@ -1447,7 +1447,7 @@
           "noOptions": "No se especificaron opciones. Usa --public-ipv4, --base-domain, etc.",
           "optionBaseDomain": "Dominio base para aplicaciones (por máquina)",
           "optionCertEmail": "Correo para notificaciones de certificados TLS (compartido entre máquinas)",
-          "optionCfDnsToken": "Token de Cloudflare DNS API para desafío ACME DNS-01 (compartido entre máquinas)",
+          "optionCfDnsToken": "Token de Cloudflare DNS API para desafío ACME DNS-01 (compartido entre máquinas). Con `-` se lee desde stdin.",
           "optionPublicIPv4": "Dirección IPv4 pública (por máquina)",
           "optionPublicIPv6": "Dirección IPv6 pública (por máquina)",
           "optionTcpPorts": "Puertos TCP a reenviar (separados por comas, ej., 25,143,465)",

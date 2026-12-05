@@ -1447,7 +1447,7 @@
           "noOptions": "옵션이 지정되지 않았습니다. --public-ipv4, --base-domain 등을 사용하십시오.",
           "optionBaseDomain": "애플리케이션의 기본 도메인 (머신별)",
           "optionCertEmail": "TLS 인증서 알림을 위한 이메일 (머신 간 공유)",
-          "optionCfDnsToken": "ACME DNS-01 챌린지를 위한 Cloudflare DNS API 토큰 (머신 간 공유)",
+          "optionCfDnsToken": "ACME DNS-01 챌린지를 위한 Cloudflare DNS API 토큰 (머신 간 공유). `-`를 지정하면 표준 입력에서 읽습니다.",
           "optionPublicIPv4": "공용 IPv4 주소 (머신별)",
           "optionPublicIPv6": "공용 IPv6 주소 (머신별)",
           "optionTcpPorts": "포워드할 TCP 포트 (쉼표로 구분, 예: 25,143,465)",

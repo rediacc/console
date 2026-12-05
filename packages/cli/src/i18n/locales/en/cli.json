@@ -748,7 +748,7 @@
           "noOptions": "No options specified. Use --public-ipv4, --base-domain, etc.",
           "optionBaseDomain": "Base domain for applications (per-machine)",
           "optionCertEmail": "Email for TLS certificate notifications (shared across machines)",
-          "optionCfDnsToken": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines)",
+          "optionCfDnsToken": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin.",
           "optionPublicIPv4": "Public IPv4 address (per-machine)",
           "optionPublicIPv6": "Public IPv6 address (per-machine)",
           "optionTcpPorts": "TCP ports to forward (comma-separated, e.g., 25,143,465)",

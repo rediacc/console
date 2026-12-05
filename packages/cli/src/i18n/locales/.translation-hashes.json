@@ -1233,7 +1233,7 @@
     "commands.machine.infra.set.noOptions": "86384cdb",
     "commands.machine.infra.set.optionBaseDomain": "0a1e5301",
     "commands.machine.infra.set.optionCertEmail": "c2d849d2",
-    "commands.machine.infra.set.optionCfDnsToken": "7eeb45b3",
+    "commands.machine.infra.set.optionCfDnsToken": "91f05a95",
     "commands.machine.infra.set.optionPublicIPv4": "0eb79b62",
     "commands.machine.infra.set.optionPublicIPv6": "e321488b",
     "commands.machine.infra.set.optionTcpPorts": "6beef4da",

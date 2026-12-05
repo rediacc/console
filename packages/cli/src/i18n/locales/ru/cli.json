@@ -1447,7 +1447,7 @@
           "noOptions": "Параметры не указаны. Используйте --public-ipv4, --base-domain и т.д.",
           "optionBaseDomain": "Базовый домен для приложений (для каждой машины)",
           "optionCertEmail": "Email для уведомлений о TLS-сертификатах (общий для всех машин)",
-          "optionCfDnsToken": "Cloudflare DNS API-токен для ACME DNS-01 проверки (общий для всех машин)",
+          "optionCfDnsToken": "Cloudflare DNS API-токен для ACME DNS-01 проверки (общий для всех машин). Передайте `-`, чтобы прочитать его из stdin.",
           "optionPublicIPv4": "Публичный IPv4-адрес (для каждой машины)",
           "optionPublicIPv6": "Публичный IPv6-адрес (для каждой машины)",
           "optionTcpPorts": "TCP-порты для проброса (через запятую, например, 25,143,465)",
