@@ -4112,7 +4112,7 @@ def _item_worker_ids(rec):
 
 
 def _lease_hold(root):
-    """What keeps a finished lease from landing right now, in worktree_check's order: "vm:check", "release:local", "a staged index", "a green ci:quick receipt awaiting its push", else None. A reader that raises is recorded (`judge-lease-hold`) and named as "unknown (the hold reading failed)", never as no hold."""
+    """What keeps a finished lease from landing right now, in worktree_check's order: "vm:check", "release:local", "a drill", "a staged index", "a green ci:quick receipt awaiting its push", else None. A reader that raises is recorded (`judge-lease-hold`) and named as "unknown (the hold reading failed)", never as no hold."""
     try:
         if vm_check_running():
             return "vm:check"
