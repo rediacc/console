@@ -13,6 +13,8 @@ THE THEN-STEP RUNS BESIDE THE DRAIN, NOT IN IT (item #98622ce1). A proof cycle t
 
 The then-step runs after a red batch too (a batch that defers a lease exits 1 and the proof cycle still has the landed leases to prove), the then log's first line names the batch rc, and the then-step's rc is recorded in the entry's done event. An enqueue whose drainer cannot be started marks its own entry done ("drainer could not start") and is refused, so its ids are not left queued behind nothing.
 
+A DEFERRED LEASE STAYS LISTED (item #ae2c208c). A batch that defers a lease (a pick conflict, an open area, a held dependency, uncommitted work) or stops before picking it used to close the entry and drop the lease from the queue in silence: at 18:50Z on 2026-12-05 25 leases with unlanded commits were in no queue although each had been queued. After each batch the drainer reads the batch log: every `deferred: lease <id>` line records a `deferred` event with its reason, a `step picks <id> rc=0` line records a `landed` event, and, when the batch exits non-zero, a lease of the batch named by neither is recorded deferred with the batch's first `refused:` or `stop:` line. `--status` lists each deferred lease as `<id> deferred <reason>` until a later batch lands it, it is queued again, or its record under `<git-common-dir>/rediacc-worktrees/` is gone (landed and collected). The Stop hook's `wl_landqueue` names every unlanded lease that is neither queued, deferred-listed nor held.
+
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
 FORWARDED ENV, NAMES ONLY. An enqueue records the names of the break-glass style variables it carries (`FORWARDED_ENV_NAMES` and `FORWARDED_ENV_PREFIXES`: `CF_BREAK_GLASS`, `COMMIT_POLICY_OK`, `REDIACC_ALLOW_*`) in the entry's `env`; their values are never written to the queue file. The drainer inherits the environment of the enqueue that started it, so a batch or then-step gets one of those names only when its own entry recorded it: the rest are removed from its environment, and a recorded name the drainer does not hold is written to the entry's log as not forwarded.
@@ -26,6 +28,7 @@ import fcntl
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import threading
@@ -38,6 +41,10 @@ QUEUE_LOCK = "rediacc-land-queue.lock"
 DRAINER_LOCK = "rediacc-land-queue.drainer"
 THEN_LOCK = "rediacc-land-queue.then-%s.lock"
 LOG_DIR = "rediacc-land-queue"
+RECORD_DIR = "rediacc-worktrees"
+DEFERRED_LINE_RE = re.compile(r"^deferred: lease ([A-Za-z0-9._-]+?):?\s+(.*)$", re.MULTILINE)
+PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILINE)
+STOP_LINE_RE = re.compile(r"^(?:refused|stop): .*$", re.MULTILINE)
 LOCK_WAIT_DEFAULT = "7200"
 FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
@@ -127,6 +134,91 @@ def fold(common):
         elif kind == "done" and n in entries:
             entries[n].update(state="done", rc=ev.get("rc"), why=ev.get("why", ""))
     return entries
+
+
+def batch_outcome(text, ids, rc):
+    """`(landed ids, {id: reason})` of one batch over `ids` from its log `text` and exit code `rc`.
+
+    A `deferred: lease <id>` line defers that lease with the line's reason (the last line of an id wins); a `step picks <id> rc=0` line lands it. A batch that exits 0 lands every lease it did not defer. A batch that exits non-zero leaves a lease it neither picked nor deferred unlanded, and that lease is deferred with the batch's first `refused:` or `stop:` line, so it is never dropped in silence."""
+    wanted = set(ids)
+    deferred = {}
+    for lease_id, why in DEFERRED_LINE_RE.findall(text):
+        if lease_id in wanted:
+            deferred[lease_id] = why.strip()
+    picked = {i for i in PICKED_LINE_RE.findall(text) if i in wanted}
+    landed = [i for i in ids if i in picked and i not in deferred]
+    if rc == 0:
+        landed = [i for i in ids if i not in deferred]
+        return landed, deferred
+    stop = STOP_LINE_RE.search(text)
+    why = "the batch exited %d before picking it%s" % (
+        rc,
+        ": %s" % stop.group(0) if stop else " (no refused: or stop: line in its log)",
+    )
+    for lease_id in ids:
+        if lease_id not in picked and lease_id not in deferred:
+            deferred[lease_id] = why
+    return landed, deferred
+
+
+def _record_exists(common, lease_id):
+    return (pathlib.Path(common) / RECORD_DIR / ("%s.json" % lease_id)).is_file()
+
+
+def deferred_leases(common):
+    """`{lease id: {"n", "why", "at", "log"}}` of the leases a batch deferred that are still out: not landed by a later batch, not queued again, and with a lease record under `rediacc-worktrees/` (a landed and collected lease has none)."""
+    out = {}
+    for ev in _events(common):
+        kind = ev.get("event")
+        if kind == "enqueue":
+            for lease_id in ev.get("ids") or ():
+                out.pop(lease_id, None)
+        elif kind == "landed":
+            out.pop(ev.get("id"), None)
+        elif kind == "deferred" and ev.get("id"):
+            out[ev["id"]] = {
+                "n": ev.get("n"),
+                "why": ev.get("why", ""),
+                "at": ev.get("at", ""),
+                "log": str(log_path(common, ev["n"])) if isinstance(ev.get("n"), int) else "",
+            }
+    return {k: v for k, v in out.items() if _record_exists(common, k)}
+
+
+def queued_ids(common):
+    """The lease ids of every entry whose batch has not run yet or still runs (pending, or running with no `batch` event)."""
+    return {
+        lease_id
+        for entry in fold(common).values()
+        if entry["state"] != "done" and "batch_rc" not in entry
+        for lease_id in entry.get("ids") or ()
+    }
+
+
+def _record_outcome(common, n, ids, rc, path):
+    """Append a `landed` or `deferred` event per lease of the batch, read from its log; called holding the queue lock."""
+    try:
+        text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError as exc:
+        text = ""
+        rc = rc or 255
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("land queue: the batch log could not be read (%s)\n" % exc)
+    landed, deferred = batch_outcome(text, ids, rc)
+    for lease_id in landed:
+        _append(common, {"event": "landed", "n": n, "id": lease_id, "at": _now()})
+    for lease_id in ids:
+        if lease_id in deferred:
+            _append(
+                common,
+                {
+                    "event": "deferred",
+                    "n": n,
+                    "id": lease_id,
+                    "why": deferred[lease_id],
+                    "at": _now(),
+                },
+            )
 
 
 def parse_then(text):
@@ -443,6 +535,7 @@ def drain(common, run_batch=default_batch, run_then=default_then):
             thens = [e for e in group if e.get("then")]
             last = thens[-1] if thens else None
             with _flock(common / QUEUE_LOCK):
+                _record_outcome(common, n, batch_entry["ids"], rc, path)
                 for e in group:
                     _append(common, {"event": "batch", "n": e["n"], "rc": rc, "at": _now()})
                 for e in group:
@@ -467,17 +560,23 @@ def drain(common, run_batch=default_batch, run_then=default_then):
 def status_lines(common):
     common = pathlib.Path(common)
     live = [e for e in fold(common).values() if e["state"] != "done"]
-    if not live:
+    deferred = deferred_leases(common)
+    if not live and not deferred:
         return ["land queue: empty"]
     lines = [
-        "land queue: %d open, drainer: %s"
-        % (len(live), "running" if _drainer_alive(common) else "not running")
+        "land queue: %d open, %d deferred, drainer: %s"
+        % (len(live), len(deferred), "running" if _drainer_alive(common) else "not running")
     ]
     for e in live:
         then = " then %s" % e["then"] if e.get("then") else ""
         lines.append(
             "  %d %s %s (%s)%s  log %s"
             % (e["n"], e["state"], " ".join(e["ids"]), e["me"], then, log_path(common, e["n"]))
+        )
+    for lease_id, d in sorted(deferred.items()):
+        lines.append(
+            "  %s deferred %s  (entry %s, log %s; `land --queue %s --me <me>` queues it again)"
+            % (lease_id, d["why"], d["n"], d["log"], lease_id)
         )
     return lines
 

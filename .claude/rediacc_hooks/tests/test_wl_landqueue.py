@@ -1,0 +1,70 @@
+"""The Stop hook names a lease with unlanded commits that the land queue dropped: neither queued, deferred-listed nor held (worklist #ae2c208c)."""
+
+from __future__ import annotations
+
+import pytest
+
+from rediacc_hooks.tests import wlfix
+
+LQ = wlfix.import_wl("wl_landqueue")
+land_queue = LQ._land_queue()
+
+
+def _row(lease_id, commits=True, hold=None):
+    return {"id": lease_id, "commits": {".": ["a" * 40]} if commits else {}, "hold": hold}
+
+
+@pytest.fixture
+def common(tmp_path):
+    path = tmp_path / "git-common"
+    (path / land_queue.RECORD_DIR).mkdir(parents=True)
+    for lease_id in ("Q-1", "D-1", "X-1", "H-1", "P-1", "A-1"):
+        (path / land_queue.RECORD_DIR / ("%s.json" % lease_id)).write_text("{}", encoding="utf-8")
+    return path
+
+
+def _deferred(common, lease_id):
+    land_queue.enqueue(common, [lease_id], "me", None, spawn=lambda _c: None)
+
+    def run(_entry, path):
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("deferred: lease %s: a.py; its picks are taken back\n" % lease_id)
+        return 1
+
+    land_queue.drain(common, run_batch=run, run_then=lambda *_a: 0)
+
+
+def test_only_the_dropped_lease_is_named(common):
+    _deferred(common, "D-1")
+    land_queue.enqueue(common, ["Q-1"], "me", None, spawn=lambda _c: None)
+    got = {
+        "unlanded": [_row("Q-1"), _row("D-1"), _row("X-1"), _row("E-1", commits=False)],
+        "parked": [{"id": "P-1"}],
+        "armed": [dict(_row("A-1"))],
+    }
+    assert LQ.check(got, common) == ["X-1"]
+    text = LQ.lines(LQ.check(got, common), "deadbeef")
+    assert "LAND QUEUE DROPPED 1 lease(s)" in text
+    assert "./run.sh worktree land --queue X-1 --me deadbeef" in text
+
+
+def test_queued_and_held_leases_are_not_named(common):
+    land_queue.enqueue(common, ["Q-1"], "me", None, spawn=lambda _c: None)
+    rows = [_row("Q-1"), _row("H-1", hold={"reason": "waits", "note": ""})]
+    queued, deferred = LQ.queue_view(common)
+    assert LQ.dropped(rows, queued, deferred) == []
+    assert LQ.dropped(rows, queued, deferred, held=["Q-1"]) == []
+
+
+def test_a_lease_listing_row_reads_its_unlanded_map():
+    rows = [{"id": "X-1", "unlanded": {".": ["b" * 40]}, "hold": None}]
+    assert LQ.dropped(rows, set(), {}) == ["X-1"]
+    assert LQ.lines([], "deadbeef") == ""
+
+
+def test_a_lease_named_deferred_by_its_batch_is_not_dropped_until_it_lands(common):
+    _deferred(common, "D-1")
+    assert LQ.check({"unlanded": [_row("D-1")]}, common) == []
+    (common / land_queue.RECORD_DIR / "D-1.json").unlink()
+    # Record gone but commits still unlanded: the listing no longer covers it, so the hook names it.
+    assert LQ.check({"unlanded": [_row("D-1")]}, common) == ["D-1"]
