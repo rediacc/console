@@ -1,5 +1,26 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { EventEmitter } from 'node:events';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CliRunner } from '../CliRunner';
+
+const spawnMock = vi.hoisted(() => vi.fn());
+vi.mock('node:child_process', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:child_process')>();
+  spawnMock.mockImplementation(actual.spawn);
+  return { ...actual, spawn: spawnMock };
+});
+
+/** A child whose stdin emits `code` as an error and which never exits by itself. */
+function stdinFailingChild(code: string, message: string): unknown {
+  const child = new EventEmitter() as EventEmitter & Record<string, unknown>;
+  child.stdout = new EventEmitter();
+  child.stderr = new EventEmitter();
+  const stdin = new EventEmitter() as EventEmitter & { end: (input: string) => void };
+  stdin.end = () => {
+    setImmediate(() => stdin.emit('error', Object.assign(new Error(message), { code })));
+  };
+  child.stdin = stdin;
+  return child;
+}
 
 const envOf = (runner: CliRunner): NodeJS.ProcessEnv =>
   (runner as unknown as { env: NodeJS.ProcessEnv }).env;
@@ -41,5 +62,28 @@ describe('CliRunner.runWithInput', () => {
     const result = await CliRunner.create().runWithInput([], 'key-material');
     expect(result.code).toBe(1); // cat rejects the --config argument it is handed
     expect(result.stderr).toContain('--config');
+  });
+
+  it('resolves code 1 and names the error when the stdin error is not EPIPE', async () => {
+    process.env.E2E_CLI_BIN = '/bin/cat';
+    spawnMock.mockImplementationOnce(() => stdinFailingChild('EIO', 'write EIO on stdin'));
+    const result = await CliRunner.create().runWithInput(['term'], 'key-material');
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain('write EIO on stdin');
+  });
+
+  it('control: an EPIPE stdin error stays silent and leaves the exit code to close', async () => {
+    process.env.E2E_CLI_BIN = '/bin/cat';
+    let child: EventEmitter | undefined;
+    spawnMock.mockImplementationOnce(() => {
+      child = stdinFailingChild('EPIPE', 'write EPIPE') as EventEmitter;
+      return child;
+    });
+    const pending = CliRunner.create().runWithInput(['term'], 'key-material');
+    await new Promise((r) => setTimeout(r, 20));
+    child?.emit('close', 3);
+    const result = await pending;
+    expect(result.code).toBe(3);
+    expect(result.stderr).not.toContain('EPIPE');
   });
 });
