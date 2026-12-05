@@ -562,6 +562,8 @@ function throwInnerStatusError(
   }
   const orgSession = orgSessionRefusalError(parsed, status);
   if (orgSession) throw orgSession;
+  const orgTwoFactor = orgTwoFactorRefusalError(parsed, status);
+  if (orgTwoFactor) throw orgTwoFactor;
   if (status === 503 && parsed.code === DELEGATION_CERT_REFUSED) {
     throw Object.assign(
       new ValidationError(t('errors.delegationCertRefused', { code: DELEGATION_CERT_REFUSED })),
@@ -617,6 +619,30 @@ function orgSessionRefusalError(
   return Object.assign(new ValidationError(orgSessionMessage(code, text)), {
     status,
     code,
+    details: fields,
+  });
+}
+
+/** The server's refusal code for a member suspended in an organization that requires two-factor authentication. */
+const ORG_TWO_FACTOR_REQUIRED = 'ORG_TWO_FACTOR_REQUIRED';
+
+/** The org 2FA refusal (403) as one validation-class line naming the organization and where to turn 2FA on. */
+function orgTwoFactorRefusalError(
+  parsed: { code?: string; details?: Record<string, unknown> },
+  status: number
+): ValidationError | undefined {
+  if (status !== 403 || parsed.code !== ORG_TWO_FACTOR_REQUIRED) return undefined;
+  const fields = mergedFields(parsed);
+  const orgId = typeof fields.orgId === 'string' ? fields.orgId : '';
+  const setupUrl = typeof fields.setupUrl === 'string' ? fields.setupUrl : '';
+  let message: string;
+  if (orgId && setupUrl) message = t('errors.orgTwoFactor.required', { orgId, setupUrl });
+  else if (orgId) message = t('errors.orgTwoFactor.requiredNoUrl', { orgId });
+  else if (setupUrl) message = t('errors.orgTwoFactor.requiredNoOrg', { setupUrl });
+  else message = t('errors.orgTwoFactor.requiredBare');
+  return Object.assign(new ValidationError(message), {
+    status,
+    code: ORG_TWO_FACTOR_REQUIRED,
     details: fields,
   });
 }

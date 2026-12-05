@@ -4051,6 +4051,12 @@
     "machineRequiredLocal": "Machine name required. Use --machine <name>",
     "noActiveConfig": "No active config. Create one with: rdc config init <name>",
     "permissionDenied": "Permission denied",
+    "orgTwoFactor": {
+      "required": "The organization {{orgId}} requires two-factor authentication, and this account has not turned it on. Enable it at {{setupUrl}}, then run the command again.",
+      "requiredNoUrl": "The organization {{orgId}} requires two-factor authentication, and this account has not turned it on. Enable it in your account settings, then run the command again.",
+      "requiredNoOrg": "This organization requires two-factor authentication, and this account has not turned it on. Enable it at {{setupUrl}}, then run the command again.",
+      "requiredBare": "This organization requires two-factor authentication, and this account has not turned it on. Enable it in your account settings, then run the command again."
+    },
     "precondition": {
       "next": {
         "summary": "Provide the current value or acknowledge rotation.",
