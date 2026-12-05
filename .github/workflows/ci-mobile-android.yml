@@ -43,6 +43,27 @@ jobs:
         with:
           persist-credentials: false
 
+      # packages/shared's animation-spec test reads private/renet/pkg/jobs/steps.go, so the
+      # private submodules are checked out on the readonly-preset App token.
+      - name: Fetch secrets from Bitwarden
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          repositories: console,renet,account,elite,homebrew-tap
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: false
+
       - uses: ./.github/actions/setup-workspace
 
       # packages/mobile is a standalone npm tree (its own package-lock.json, not a root workspace).
