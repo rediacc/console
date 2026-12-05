@@ -54,11 +54,16 @@ export function runNeedsApproval(
   return dangerous && !isPreviewRun(entry, request.params);
 }
 
-/** A repo ref names a grand repo when it is bare, carries the reserved `base` tag, or does not parse. */
+/**
+ * A repo ref names a grand repo when it is bare, carries the reserved `base` tag, or cannot be read:
+ * a ref that does not parse, an empty string and a non-string value all fail closed. Only an absent
+ * value (undefined or null) names no repo.
+ */
 function namesGrand(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
   const refs = Array.isArray(value) ? value : [value];
   return refs.some((ref) => {
-    if (typeof ref !== 'string' || ref.length === 0) return false;
+    if (typeof ref !== 'string' || ref.length === 0) return true;
     try {
       const tag = parseRef(ref).tag;
       return tag === undefined || tag === 'base';

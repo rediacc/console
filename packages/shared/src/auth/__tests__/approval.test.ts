@@ -64,6 +64,24 @@ describe('alwaysAskReasons', () => {
     expect(targetsGrand(optionEntry, { params: { repo: 'mail:t1' } })).toBe(false);
   });
 
+  it('a repo value the check cannot read fails closed as grand, an absent one does not', () => {
+    const optionEntry = repoEntry({
+      positionals: [],
+      options: [{ long: 'repo', kinds: ['repo'] }],
+    } as unknown as Partial<ContractCommand>);
+    for (const unreadable of [42, true, { name: 'mail' }, '', ['mail:t1', 7]]) {
+      expect(targetsGrand(repoEntry(), { params: {}, positionals: { repo: unreadable } })).toBe(
+        true
+      );
+      expect(targetsGrand(optionEntry, { params: { repo: unreadable } })).toBe(true);
+    }
+    for (const absent of [undefined, null]) {
+      expect(targetsGrand(repoEntry(), { params: {}, positionals: { repo: absent } })).toBe(false);
+      expect(targetsGrand(optionEntry, { params: { repo: absent } })).toBe(false);
+    }
+    expect(targetsGrand(optionEntry, { params: {} })).toBe(false);
+  });
+
   it('an array-valued repo argument is grand when any element is', () => {
     const optionEntry = repoEntry({
       positionals: [],
