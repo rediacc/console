@@ -22,7 +22,7 @@ Body-Sig: 60f03d1fc737f662
 Anchor: in-diff
 Claim: The comment says the k3s unit's ExecStartPre enables every controller kubelet needs (including hugetlb) before kubelet starts, but this commit touches no unit file (STAT lists only distro.go and k3s.go); if that ExecStartPre does not already exist, kubelet fails to start with the 'missing controllers: hugetlb' error the old comment documents, on every node.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | private/renet/pkg/daemon/k3s_systemd.go:49 the ExecStartPre enabling the controllers including hugetlb exists | d778be9d 2026-12-05T09:26:37Z
 
 ### 42d2cbda.2 [medium] pkg/kube/distro/k3s.go:196
 Anchor: in-diff
