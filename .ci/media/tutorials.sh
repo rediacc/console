@@ -107,6 +107,25 @@ _tutorial_licence_cleanup() {
     _bridge_ssh 'rm -f /tmp/rec/.licence.env' || true
 }
 
+# Mints the recording licence environment into a 0600 host temp file and copies it over
+# stdin to /tmp/rec/.licence.env on the bridge, then deletes the host copy. The EXIT trap is
+# armed before the mint: under errexit a failed copy, or any later failure before the
+# caller runs `trap - EXIT`, exits the shell, and _tutorial_licence_cleanup then removes
+# both copies at shell exit.
+_tutorial_licence_stage() {
+    local licence_env
+    licence_env="$(mktemp "${TMPDIR:-/tmp}/tutorial-licence-XXXXXXXX")"
+    _TUTORIAL_LICENCE_HOST_FILE="$licence_env"
+    trap _tutorial_licence_cleanup EXIT
+    if ! _tutorial_licence_env "$licence_env"; then
+        rm -f "$licence_env"
+        log_error "No subscription token from the local dev gateway (./run.sh account dev); every repo create would refuse"
+        exit 1
+    fi
+    _bridge_ssh 'mkdir -p /tmp/rec && umask 077 && cat >/tmp/rec/.licence.env' <"$licence_env"
+    rm -f "$licence_env"
+}
+
 www_tutorials_record() {
     local force=false
     local keep_vms=false
@@ -286,23 +305,12 @@ TEOF
     vm_home="$(_bridge_ssh 'echo $HOME')"
     log_info "Recording on bridge $bridge as $vm_user → worker $worker1 (backup ${worker2:-none})"
 
-    # The licence environment rides a 0600 file on the bridge, copied over stdin
-    # and sourced by each record command, so the token never lands on an argv, in
-    # the log or in a cast. The host copy is deleted at once, the bridge copy when
-    # the function returns, on failure included.
-    local licence_env
-    licence_env="$(mktemp "${TMPDIR:-/tmp}/tutorial-licence-XXXXXXXX")"
-    # Under errexit a failed copy or rsync exits the script past any later cleanup line, so an EXIT
-    # trap removes both copies on every path; the explicit removals below stay for the normal flow.
-    _TUTORIAL_LICENCE_HOST_FILE="$licence_env"
-    trap _tutorial_licence_cleanup EXIT
-    if ! _tutorial_licence_env "$licence_env"; then
-        rm -f "$licence_env"
-        log_error "No subscription token from the local dev gateway (./run.sh account dev); every repo create would refuse"
-        exit 1
-    fi
-    _bridge_ssh 'mkdir -p /tmp/rec && umask 077 && cat >/tmp/rec/.licence.env' <"$licence_env"
-    rm -f "$licence_env"
+    # The licence environment rides a 0600 file on the bridge (_tutorial_licence_stage),
+    # read by each record command, so the token never lands on an argv, in the log
+    # or in a cast. The host copy is deleted once copied. The bridge copy is deleted
+    # after the last recording below; on a failure the shell exits and the EXIT trap
+    # deletes both copies.
+    _tutorial_licence_stage
 
     # Record each changed tutorial on the bridge, then pull the cast back. The
     # cast is the only handoff artifact; downstream stages read it unchanged.

@@ -424,6 +424,65 @@ def test_the_cleanup_trap_is_armed_before_the_licence_leaves_the_host():
     assert "trap - EXIT" in text[first_copy:]
 
 
+# Review 009ba5dc.2: the EXIT trap is driven, not read. A copy or an rsync that fails under
+# errexit leaves no licence file on the host and asks the bridge to delete its copy.
+def run_stage(tmp_path, after_stage, *, fail_copy=False):
+    host_dir = tmp_path / "host-tmp"
+    host_dir.mkdir()
+    calls = tmp_path / "ssh-calls"
+    code = (
+        "set -euo pipefail\n"
+        'eval "$(sed -n \'/^_tutorial_licence_cleanup() {/,/^}/p\' "$1")"\n'
+        'eval "$(sed -n \'/^_tutorial_licence_stage() {/,/^}/p\' "$1")"\n'
+        'log_error() { printf "%s\\n" "$*" >&2; }\n'
+        '_tutorial_licence_env() { printf "TOKEN=x\\n" >"$1"; }\n'
+        '_bridge_ssh() { printf "%s\\n" "$*" >>"$CALLS"; '
+        'if [[ "$*" == *"cat >"* ]]; then cat >/dev/null; [[ -z "${FAIL_COPY:-}" ]]; fi; }\n'
+        "_bridge_rsync() { return 23; }\n"
+        "_tutorial_licence_stage\n" + after_stage
+    )
+    env = {"PATH": os.environ["PATH"], "CALLS": str(calls), "TMPDIR": str(host_dir)}
+    if fail_copy:
+        env["FAIL_COPY"] = "1"
+    done = subprocess.run(
+        ["bash", "-c", code, "bash", str(TUTORIALS)],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    ssh_calls = calls.read_text() if calls.exists() else ""
+    return done, list(host_dir.iterdir()), ssh_calls
+
+
+def test_a_failed_copy_to_the_bridge_leaves_no_licence_file_anywhere(tmp_path):
+    done, left, ssh_calls = run_stage(tmp_path, "echo unreachable\n", fail_copy=True)
+    assert done.returncode != 0
+    assert "unreachable" not in done.stdout
+    assert left == []
+    assert "rm -f /tmp/rec/.licence.env" in ssh_calls
+
+
+def test_a_failed_rsync_after_the_copy_removes_the_bridge_copy(tmp_path):
+    done, left, ssh_calls = run_stage(tmp_path, "_bridge_rsync a b\necho unreachable\n")
+    assert done.returncode == 23
+    assert "unreachable" not in done.stdout
+    assert left == []
+    assert ssh_calls.index("cat >/tmp/rec/.licence.env") < ssh_calls.index(
+        "rm -f /tmp/rec/.licence.env"
+    )
+
+
+def test_a_staged_licence_waits_on_the_bridge_until_the_trap_is_disarmed(tmp_path):
+    """Control: a clean stage removes only the host copy and leaves the bridge copy for the recordings."""
+    done, left, ssh_calls = run_stage(tmp_path, "trap - EXIT\necho staged\n")
+    assert done.returncode == 0, done.stderr
+    assert "staged" in done.stdout
+    assert left == []
+    assert "cat >/tmp/rec/.licence.env" in ssh_calls
+    assert "rm -f /tmp/rec/.licence.env" not in ssh_calls
+
+
 def source_licence(env):
     return subprocess.run(
         ["bash", "-c", 'source "$1" && echo sourced', "bash", str(LICENCE_LIB)],
