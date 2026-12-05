@@ -27,7 +27,7 @@ import wl_store as S
 LEASE_RE = re.compile(r"(?<![0-9A-Za-z])([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])")
 # Where a report names a lease it only builds on: `builds on`, `depends on`, `on top of`, or the `Depends-On-Lease:` trailer, right before the id.
 DEP_LEASE_RE = re.compile(
-    r"(?:\bbuil(?:ds?|t)\s+on|\bdepends?\s+on|\bon\s+top\s+of|Depends-On-Lease:?)\s*(?:(?:lease|unlanded)\s+)*`?([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])",
+    r"(?:\bbuil(?:ds?|t)\s+on|\bdepends?\s+on|\bon\s+top\s+of|Depends-On-Lease:?)\s*(?:(?:lease|unlanded)[:\s]\s*)*`?([0-9a-f]{8}-\d{1,6})(?![0-9A-Za-z-])",
     re.IGNORECASE,
 )
 # Where a report names its own lease: the lease tree's path, or a `lease` label right before the id (not the `Depends-On-Lease:` trailer).
@@ -152,10 +152,10 @@ def _sha_candidates(text):
 def own_lease(text, leases):
     """The lease the report says it worked in: the first one named in a `.claude/worktrees/<id>` path or after a `lease` label, else the one lease named outside dependency wording when exactly one is; "" otherwise. A report also names leases it only builds on (`builds on`, `Depends-On-Lease:`), and those never decide the `land:` move (review e6471069.2)."""
     text = str(text or "")
-    spans = [m.span(1) for m in DEP_LEASE_RE.finditer(text)]
+    # A `lease` word inside dependency wording (`builds on lease <id>`) labels the dependency, so an id read there is never the writer's own.
+    dep_spans = [m.span(1) for m in DEP_LEASE_RE.finditer(text)]
     for m in OWN_LEASE_RE.finditer(text):
-        # `builds on lease <id>` carries a `lease` label too, but it names a lease the report only builds on.
-        if m.group(1) in leases and m.span(1) not in spans:
+        if m.group(1) in leases and m.span(1) not in dep_spans:
             return m.group(1)
     deps = set(DEP_LEASE_RE.findall(text))
     rest = [lease for lease in leases if lease not in deps]

@@ -365,6 +365,23 @@ def test_a_labelled_lease_is_still_the_own_lease():
     )
 
 
+def test_the_lease_word_inside_dependency_wording_never_makes_the_dependency_own(store):
+    """cc08ffd9.1 and .2: `Builds on lease <id>` and `Depends on lease <id>` name a dependency even though a `lease` label sits before the id."""
+    for text in (
+        "Builds on lease deadbeef-7, which is not landed yet.\n",
+        "Depends on lease deadbeef-7.\n",
+        "Built on unlanded lease deadbeef-7.\n",
+        "On top of lease: deadbeef-7.\n",
+    ):
+        assert RF.extract(text, store.root)["own"] == "", text
+    # CONTROL: the dependency does not hide the writer's own lease, named by a label or by path.
+    both = "Builds on lease deadbeef-7. My lease deadbeef-404 holds the commit.\n"
+    assert RF.extract(both, store.root)["own"] == LEASE
+    by_path = "Builds on lease deadbeef-7; work is in .claude/worktrees/deadbeef-404.\n"
+    assert RF.extract(by_path, store.root)["own"] == LEASE
+    assert RF.extract("Lease deadbeef-404 holds the commit.\n", store.root)["own"] == LEASE
+
+
 def test_a_release_without_an_own_lease_says_nothing_was_checked(store):
     """e6471069.1: with no own lease named, the unlanded check never runs, so the release record must not claim the worker left no unlanded commit."""
     rid = leased_item(store)
