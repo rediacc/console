@@ -660,7 +660,7 @@ def with_block(text: str, block: str) -> str:
 
 def driver_command(root, name: str) -> str:
     """The `merge.rediacc-<name>.driver` value: this script over the console's `.ci`, from any repository store."""
-    if not re.match(r"^[a-z][a-z0-9-]*$", name):
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", name):
         raise ValueError("resolver name %r is not a lowercase slug" % name)
     root = pathlib.Path(root)
     return "PYTHONPATH=%s python3 %s driver %s %%O %%A %%B %%P" % (
@@ -741,7 +741,22 @@ def driver(name: str, base_p: str, ours_p: str, theirs_p: str, path: str) -> int
     elif ours == theirs:
         result = Resolved(ours)
     else:
-        result = resolver(base, ours, theirs, path)
+        try:
+            result = resolver(base, ours, theirs, path)
+        except (
+            ArithmeticError,
+            AttributeError,
+            LookupError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as err:
+            # A malformed input (a non-numeric journal `when`, a non-dict entry) is a stop with its reason and the conflict markers, never a bare traceback over HEAD's unmarked bytes.
+            result = Stop(
+                "%s: resolver %s failed on its input (%s: %s)"
+                % (path, name, type(err).__name__, err)
+            )
     if isinstance(result, Resolved) and result.content is not None:
         pathlib.Path(ours_p).write_bytes(result.content)
         if (result.regenerate or name in REGENERATES) and ours != theirs:

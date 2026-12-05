@@ -410,6 +410,43 @@ def test_driver_command_refuses_a_name_with_shell_text(tmp_path):
         lr.driver_command(tmp_path, "union$(id)")
 
 
+def test_driver_command_refuses_a_name_with_a_trailing_newline(tmp_path):
+    with pytest.raises(ValueError, match="not a lowercase slug"):
+        lr.driver_command(tmp_path, "union\n")
+
+
+def _driver_files(tmp_path):
+    paths_ = []
+    for name, text in (("base", "a\n"), ("ours", "b\n"), ("theirs", "c\n")):
+        target = tmp_path / name
+        target.write_text(text)
+        paths_.append(str(target))
+    return paths_
+
+
+def test_a_resolver_that_raises_is_a_named_stop_with_conflict_markers(
+    tmp_path, monkeypatch, capsys
+):
+    def boom(_base, _ours, _theirs, _path):
+        message = "invalid literal for int()"
+        raise ValueError(message)
+
+    monkeypatch.setitem(lr.RESOLVERS, "boom", boom)
+    base_p, ours_p, theirs_p = _driver_files(tmp_path)
+    assert lr.driver("boom", base_p, ours_p, theirs_p, "drizzle/meta/_journal.json") == 1
+    err = capsys.readouterr().err
+    assert "resolver boom failed on its input (ValueError: invalid literal for int())" in err
+    assert "<<<<<<<" in (tmp_path / "ours").read_text()
+
+
+def test_control_a_resolver_that_returns_is_written_and_exits_0(tmp_path, monkeypatch, capsys):
+    monkeypatch.setitem(lr.RESOLVERS, "fine", lambda _b, _o, _t, _p: lr.Resolved(b"merged\n"))
+    base_p, ours_p, theirs_p = _driver_files(tmp_path)
+    assert lr.driver("fine", base_p, ours_p, theirs_p, "x") == 0
+    assert (tmp_path / "ours").read_text() == "merged\n"
+    assert capsys.readouterr().err == ""
+
+
 # ---------------------------------------------------------------- the locale rows of the real table
 
 CLI_LOCALE = "packages/cli/src/i18n/locales/de/cli.json"
