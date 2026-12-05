@@ -165,7 +165,7 @@ def config_test_files(
 ) -> list[pathlib.Path]:
     """The test files a `--config <file>` vitest config names by literal, or [] when it names none.
 
-    `npx vitest run --config vitest.windows.config.ts` runs the files that config lists and nothing else (the Windows lane lists its tier-A files by name), so sweeping the whole package charged the job with tests it never runs. A quoted string in the config is a test file when `src/<string>.test.ts` exists or the string is itself an existing `*.test.ts(x)` path or glob under a workspace the job named (any package when it named none). A config that lists none gives [], and the caller sweeps as before.
+    `npx vitest run --config vitest.windows.config.ts` runs the files that config lists and nothing else (the Windows lane lists its tier-A files by name), so sweeping the whole package charged the job with tests it never runs. A quoted string in the config is a test file when `src/<string>.test.ts` exists, or when the string itself ends in `.test.ts(x)` or `.spec.ts(x)` and is an existing path or glob, resolved from the workspace root (not only under `src/`), under a workspace the job named (any package when it named none). A config that lists none gives [], and the caller sweeps as before.
     """
     repo = repo or REPO
     try:
@@ -189,7 +189,7 @@ def config_test_files(
         if not cfg.is_file():
             continue
         for lit in re.findall(r"""['"]([\w./@*-]+)['"]""", cfg.read_text(errors="replace")):
-            if re.search(r"\.test\.tsx?$", lit):
+            if re.search(r"\.(?:test|spec)\.tsx?$", lit):
                 hits = list(root.glob(lit)) if "*" in lit else [root / lit]
             else:
                 hits = [root / "src" / f"{lit}.test.ts"]
@@ -525,6 +525,23 @@ def run_controls(subs: list[str], scripts: dict[str, str]) -> list[str]:
         (root / "packages" / "cli" / "empty.config.ts").write_text("export default {};\n")
         if config_test_files("npx vitest run --config w.config.ts", [], root) != [listed]:
             failures.append("a vitest config listing one file was not narrowed to that file")
+        # A config mixing a test glob with a spec glob runs both, so both are swept; a config with only the test glob does not sweep the spec file.
+        spec = root / "packages" / "cli" / "src" / "a" / "z.spec.ts"
+        spec.write_text("// z\n")
+        (root / "packages" / "cli" / "mix.config.ts").write_text(
+            "const t = ['src/**/*.test.ts', 'src/**/*.spec.ts'];\n"
+        )
+        (root / "packages" / "cli" / "testonly.config.ts").write_text(
+            "const t = ['src/**/*.test.ts'];\n"
+        )
+        mixed = sorted(config_test_files("npx vitest run --config mix.config.ts", [], root))
+        if mixed != sorted([listed, root / "packages" / "cli" / "src" / "y.test.ts", spec]):
+            failures.append(
+                "a vitest config listing a test glob and a spec glob did not sweep the spec file: "
+                f"{[str(m) for m in mixed]}"
+            )
+        if spec in config_test_files("npx vitest run --config testonly.config.ts", [], root):
+            failures.append("a vitest config listing only a test glob swept a spec file")
         if config_test_files("npx vitest run --config empty.config.ts", [], root) != []:
             failures.append("a vitest config listing no file narrowed the sweep")
         if config_test_files("npx vitest run", [], root) != []:
