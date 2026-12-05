@@ -1098,7 +1098,9 @@ def run(dry_run: bool, deps: Deps | None = None, env: Mapping[str, str] | None =
         if rc != 0:
             raise DrillError("bench allowlist refresh failed")
 
-        rc, _ = d.rdc(["config", "init", config, "--server", BENCH_ORIGIN], base)
+        rc, _ = d.rdc(
+            ["--config", config, "config", "init", config, "--server", BENCH_ORIGIN], base
+        )
         config_made = rc == 0
         ev.add(2, "config", rc, "name=%s server=%s" % (config, BENCH_ORIGIN))
         if rc != 0:

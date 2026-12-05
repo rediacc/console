@@ -1,4 +1,7 @@
 import { EventEmitter } from 'node:events';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CliRunner } from '../CliRunner';
 
@@ -92,5 +95,35 @@ describe('CliRunner.runWithInput', () => {
     expect(result.code).toBe(3);
     expect(result.stderr).not.toContain('EPIPE');
     expect((child as unknown as { kill: ReturnType<typeof vi.fn> }).kill).not.toHaveBeenCalled();
+  });
+});
+
+describe('CliRunner.initConfig', () => {
+  const savedBin = process.env.E2E_CLI_BIN;
+  afterEach(() => {
+    if (savedBin === undefined) delete process.env.E2E_CLI_BIN;
+    else process.env.E2E_CLI_BIN = savedBin;
+  });
+
+  // A stand-in CLI that prints its argv on stderr and exits 1, so initConfig throws with that argv in its message.
+  const argvEcho = (): string => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'cli-runner-'));
+    const bin = path.join(dir, 'echo-argv.sh');
+    writeFileSync(bin, '#!/bin/sh\necho "ARGV:$*" >&2\nexit 1\n', { mode: 0o755 });
+    return bin;
+  };
+
+  it('selects the config it creates, ahead of config init', async () => {
+    process.env.E2E_CLI_BIN = argvEcho();
+    const runner = CliRunner.create({ configName: 'e2e-probe' });
+    await expect(runner.initConfig('/k')).rejects.toThrow(
+      'ARGV:--config e2e-probe config init e2e-probe --ssh-key /k'
+    );
+  });
+
+  it('control: run() still prefixes --config exactly once', async () => {
+    process.env.E2E_CLI_BIN = argvEcho();
+    const result = await CliRunner.create({ configName: 'e2e-probe' }).run(['machine', 'list']);
+    expect(result.stderr).toContain('ARGV:--config e2e-probe machine list');
   });
 });

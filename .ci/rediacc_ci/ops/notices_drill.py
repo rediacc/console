@@ -456,7 +456,9 @@ def _step_terms(d: Deps, ev: Evidence, st: State, password: str) -> None:
 
 
 def _step_config(d: Deps, ev: Evidence, st: State, base: Mapping[str, str], password: str) -> None:
-    rc, _ = d.rdc(["config", "init", st.config, "--server", BENCH_ORIGIN], base)
+    rc, _ = d.rdc(
+        ["--config", st.config, "config", "init", st.config, "--server", BENCH_ORIGIN], base
+    )
     st.config_made = rc == 0
     if rc != 0:
         ev.add(4, "config", rc, "config init failed")

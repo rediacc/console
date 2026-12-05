@@ -1348,6 +1348,8 @@ def test_a_missing_regional_config_is_created_before_the_subscription_login():
     init = argvs[1]
     assert init[0].endswith("/rdc.sh")
     assert init[1:] == [
+        "--config",
+        "us-bench",
         "config",
         "init",
         "us-bench",

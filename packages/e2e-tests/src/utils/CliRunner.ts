@@ -281,6 +281,8 @@ export class CliRunner {
    */
   async initConfig(sshKeyPath: string): Promise<CliResult> {
     const result = await this.exec([
+      "--config",
+      this.configName,
       "config",
       "init",
       this.configName,

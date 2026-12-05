@@ -850,7 +850,16 @@ def login(
         _step(
             run,
             "Creating the rdc config %s (config init)" % config,
-            [str(paths.repo_root() / "rdc.sh"), "config", "init", config, "--server", server],
+            [
+                str(paths.repo_root() / "rdc.sh"),
+                "--config",
+                config,
+                "config",
+                "init",
+                config,
+                "--server",
+                server,
+            ],
             dict(clean),
         )
 

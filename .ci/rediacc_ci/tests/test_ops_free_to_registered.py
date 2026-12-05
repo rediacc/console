@@ -116,7 +116,7 @@ class Fake:
 
     def rdc(self, argv, env):
         self.argvs.append(list(argv))
-        if argv[0] == "config" and argv[1] == "init":
+        if "config" in argv[:3] and argv[argv.index("config") + 1] == "init":
             self.calls.append("config-init")
             return 0, ""
         if argv[0] == "config" and argv[1] == "delete":
@@ -380,8 +380,11 @@ def test_address_pattern_and_throwaway_config():
     assert not ftr.ADDRESS.match("someone@rediacc.io")
     fake = Fake()
     go(fake)
-    init = next(a for a in fake.argvs if a[:2] == ["config", "init"])
-    assert init[2] == "ftr-20261111103000"
+    init = next(a for a in fake.argvs if "init" in a[:4] and "config" in a[:3])
+    assert init[:4] == ["--config", "ftr-20261111103000", "config", "init"]
+    assert init[4] == "ftr-20261111103000"
+    # control: a delete is not mistaken for an init
+    assert not any(a[-2:-1] == ["init"] for a in fake.argvs if "delete" in a)
     assert "eu-bench" not in " ".join(" ".join(a) for a in fake.argvs)
 
 

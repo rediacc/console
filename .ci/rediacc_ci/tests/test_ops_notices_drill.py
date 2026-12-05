@@ -117,7 +117,7 @@ class Fake:
 
     def rdc(self, argv, _env):
         self.argvs.append(list(argv))
-        if argv[0] == "config" and argv[1] == "init":
+        if "config" in argv[:3] and argv[argv.index("config") + 1] == "init":
             self.calls.append("config-init")
             self.config_file.write_text(json.dumps({"schemaVersion": 3, "resources": {}}))
             return 0, ""
@@ -244,6 +244,17 @@ def test_a_clean_run_holds_every_step(tmp_path, capsys):
     cfg = json.loads(fake.config_file.read_text())
     assert cfg["resources"]["repositories"]["drill"]["tags"]["latest"]["repositoryGuid"] == HARD
     assert cfg["resources"]["repositories"]["drill"]["placement"] == {"machine": "drillbox"}
+
+
+def test_config_init_selects_the_config_it_creates(tmp_path, capsys):
+    fake, rc, out = drill(tmp_path, capsys)
+    assert rc == 0, out.err
+    init = next(a for a in fake.argvs if "init" in a[:4] and "config" in a[:3])
+    assert init[:5] == ["--config", init[4], "config", "init", init[4]]
+    # control: every later call also carries the same --config
+    later = [a for a in fake.argvs if a[:1] == ["--config"]]
+    assert later
+    assert all(a[1] == init[4] for a in later)
 
 
 def test_planted_events_are_two_realistic_issued_rows(tmp_path, capsys):
