@@ -6,7 +6,7 @@ THE CADENCE (WN2). `writers-now-due` (effort.json: blocks at `high`, advises at 
 
 THE CAPACITY REFILL (operator asks 2026-11-25 and 2026-11-26). The clock alone left writer capacity idle for most of each window. `capacity` reads the newest round's survey (its section 4 `### Startable now` clusters, the CODE work presumed independent unless their file lists overlap), drops the clusters a box tick, an item of this session leased to a live agent, or an IN-FLIGHT lease binding already covers (`named_sigs`; operator ruling #48709b8c, F1), and `assess` turns that into one of two messages under the same `writers-now-due` key: REFILL (start a writer on EVERY free cluster from the existing survey, no new survey) while the roster counts fewer than CAPACITY_FLOOR live writers and a free cluster remains, whatever the clock says; and a new round due, by the clock above, or once a survey at least REFRESH_GAP_MIN minutes old has no free cluster left or REFRESH_TICKS of its boxes were ticked. A clock-due round below the floor also names the free slots and the current survey's unstaffed clusters (`short`), so writers start from the old survey while the new one runs.
 
-THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no startable cluster" over 230 startable live boxes with no runner staffed for six hours, because the check read only the CODE clusters. `capacity` also counts each live target's startable boxes from the survey's section 1 rows (or its `## Staffing` table) and reads the worklist tokens `runner:<target>` (staffed) and `runner-hold:<target> [until:<clauses>] -- <reason>` (held for HOLD_MAX_MIN minutes from the item's creation, or with `until:` until every clause holds, when it reads `released` and counts as unstaffed: THE HOLD GRAMMAR below), target one of bench, hostinger, vm, prod; `assess` orders STAFF RUNNERS for every unstaffed target ahead of any new survey. A cluster of a "blocked behind" subsection whose named blocker boxes have all closed joins the free clusters.
+THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no startable cluster" over 230 startable live boxes with no runner staffed for six hours, because the check read only the CODE clusters. `capacity` also counts each live target's startable boxes from the survey's section 1 rows (or its `## Staffing` table) and reads the worklist tokens `runner:<target>` (staffed) and `runner-hold:<target> [until:<clauses>] -- <reason>` (held for HOLD_MAX_MIN minutes from the item's creation, or with `until:` until every clause holds, when it reads `released` and counts as unstaffed: THE HOLD GRAMMAR below), target one of bench, hostinger, vm, prod, or a cluster id (`CL-<id>`, `READY-<plan>`) whose standing hold leaves the cluster out of `free`; `assess` orders STAFF RUNNERS for every unstaffed target ahead of any new survey. A cluster of a "blocked behind" subsection whose named blocker boxes have all closed joins the free clusters.
 
 THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held clusters are its agent's reading, and on 2026-12-02 six rounds held or dropped eleven pricing `[writer]` boxes that `wl_boxready.ready_boxes` named ready. `start_round` writes that verdict beside the survey (`<survey stem>-ready.md`) for the survey agent, and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one `READY-<plan>` cluster per plan (`missed_ready`). A box the survey's section 1 routed to a non-writer group (PRESENT, LIVE-*, GITHUB, TIME, OPERATOR) stays with that group, and a plan the survey names nowhere is outside a filtered round's scope (review 7d8f46bb.2, .4).
 
@@ -737,9 +737,12 @@ NEXT_H2_RE = re.compile(r"^## ", re.MULTILINE)
 RUNNER_TOKEN_RE = re.compile(
     r"(?<![\w-])runner:(bench|hostinger|vm|prod)(?![\w-])(?!\s+#[0-9a-f]{6,})"
 )
-# THE HOLD GRAMMAR (operator rulings ASKED:2026-12-04, item #57610e77). `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, the clauses `lease:<id>` (the lease landed), `commit:<sha7-40>` (on the branch, as an ancestor of HEAD or through a `cherry picked from commit <sha>` line), `item:<id>` (the worklist item closed) and `box:<plan>#<sig8>` (the box ticked). A hold was prose before: its age was the only release, and a note re-stamped that age, so a stale hold could park a target for good. The groups are (target, the `until:` spec or "", reason).
+# A cluster the survey or `capacity` names (`CL-<id>`, `READY-<plan>`) takes the same hold when it cannot start (another lease owns its files, or its box is not doable in a lease): the `ready-unstaffed` check then leaves it out of `free` while the hold stands (`held_cluster_ids`), where an open note no longer staffs it.
+HOLD_CLUSTER_RE = r"(?:CL|READY)-[A-Za-z0-9_.-]+"
+# THE HOLD GRAMMAR (operator rulings ASKED:2026-12-04, item #57610e77). `runner-hold:<target> until:<clause>[,<clause>] -- <reason>`, the target a live target or a cluster id (HOLD_CLUSTER_RE), the clauses `lease:<id>` (the lease landed), `commit:<sha7-40>` (on the branch, as an ancestor of HEAD or through a `cherry picked from commit <sha>` line), `item:<id>` (the worklist item closed) and `box:<plan>#<sig8>` (the box ticked). A hold was prose before: its age was the only release, and a note re-stamped that age, so a stale hold could park a target for good. The groups are (target, the `until:` spec or "", reason).
 HOLD_TOKEN_RE = re.compile(
-    r"(?<![\w-])runner-hold:(bench|hostinger|vm|prod)(?:\s+until:(\S+))?\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)",
+    r"(?<![\w-])runner-hold:(bench|hostinger|vm|prod|%s)(?:\s+until:(\S+))?\s+--\s+(\S[^\n]*?)(?=\s+runner(?:-hold)?:|$)"
+    % HOLD_CLUSTER_RE,
     re.MULTILINE,
 )
 UNTIL_REF_RES = {
@@ -1085,7 +1088,7 @@ def hold_resolver(root, items=(), session=""):
 
 
 def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, tuple[str, str]]:
-    """{target: (state, note)} from this session's items. A target with no live token is absent. The states, strongest first:
+    """{target: (state, note)} from this session's items, a held cluster keyed by its id (HOLD_CLUSTER_RE) beside the live targets. A target with no live token is absent. The states, strongest first:
 
     - ("staffed", "#<id>"): a `runner:<target>` item open or leased whose worker is live (`live_ids`) or which moved in the last RUNNER_RECENT_MIN minutes. An item carrying the token in its own text is named before one carrying it only in a note.
     - ("held", "#<id>: <reason>"): a `runner-hold:<target> -- <reason>` item open, deferred or leased, created less than HOLD_MAX_MIN minutes ago (`_hold_age`: a note does not extend it). With `until:<clauses>` the hold stands while a clause does not hold or cannot be read, HOLD_UNTIL_MAX_MIN minutes at most, and the note ends "(until <each such clause and why>)".
@@ -1414,7 +1417,7 @@ def capacity(
 
     `who` is the session's first 8 characters, for the commands `staffing_order` prints. `resolve` is the hold-clause reader `runner_status` takes (None: `hold_resolver(root, items, session)`, the real one).
 
-    `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no staffed sig (`named_sigs`: a sig a `[>]` item of this session leased to a live agent names, or one an IN-FLIGHT lease binding holds; each cluster carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when the queue signature changed since the round recorded its `open_sig` (an unknown signature on either side counts as moved; `sig_now` a callable returning the current one, None reading `current_queue_sig(root)`, asked only when the survey has no free cluster or REFRESH_TICKS ticked sigs, the cases `assess` reads `moved`); `read` is False when there is no round, no survey file or no parseable cluster section.
+    `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no staffed sig (`named_sigs`: a sig a `[>]` item of this session leased to a live agent names, or one an IN-FLIGHT lease binding holds; each cluster carrying only its unticked sigs) and no standing `runner-hold:<cluster-id>` item (`held_clusters`, {id: note}, `held_cluster_ids`), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when the queue signature changed since the round recorded its `open_sig` (an unknown signature on either side counts as moved; `sig_now` a callable returning the current one, None reading `current_queue_sig(root)`, asked only when the survey has no free cluster or REFRESH_TICKS ticked sigs, the cases `assess` reads `moved`); `read` is False when there is no round, no survey file or no parseable cluster section.
 
     The live half: `targets` holds one `live_targets` row per target whenever the survey file reads, section 4 or not (`live_ids` the live worker ids, `vm_verified` the VERIFIED vm:check probe); and a cluster of a "blocked behind" subsection joins `free` once every blocker it names has closed (`held_clusters`, `unblocked`: a `BOX:` blocker no Promoted plan knows keeps it held; `open_sigs` a callable returning the Promoted plans' open sigs, asked only when a held cluster names a blocker).
 
@@ -1457,6 +1460,7 @@ def capacity(
         return facts
     clusters, table = parse_survey(text)
     done = set(done_sigs())
+    resolve = resolve or hold_resolver(root, items, session)
     facts["targets"] = live_targets(
         text,
         done,
@@ -1465,7 +1469,7 @@ def capacity(
         now,
         live_ids,
         vm_verified,
-        resolve=resolve or hold_resolver(root, items, session),
+        resolve=resolve,
     )
     named = named_sigs(
         items,
@@ -1509,6 +1513,11 @@ def capacity(
     missed = missed_ready(in_scope(boxes, text), clusters, table_rows, done, named | seen)
     facts["free"].extend(missed)
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
+    # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.
+    facts["held_clusters"] = held_cluster_ids(
+        runner_status(items, session, now, live_ids, resolve=resolve)
+    )
+    facts["free"] = [cl for cl in facts["free"] if str(cl.get("id")) not in facts["held_clusters"]]
     # Movement since the round started (R20261202.2): a queue signature other than the one the round recorded, which a tick since the start changes. A landing that ticks nothing and brings no new finding is not movement, and neither is `ticked`: the survey's tables can still list a box ticked before the round (a working-tree tick the survey agent read as IN-LEASE), which ordered four re-surveys of an unchanged queue on 2026-12-03 (rounds 2526d22e to 2e2a8ece). Read only when `assess` would read it: no free cluster, or REFRESH_TICKS table sigs ticked.
     if not facts["free"] or facts["ticked"] >= REFRESH_TICKS:
         then = last.get("open_sig")
@@ -1518,6 +1527,15 @@ def capacity(
             now_sig = None
         facts["moved"] = not then or not now_sig or then != now_sig
     return facts
+
+
+def held_cluster_ids(status) -> dict[str, str]:
+    """{cluster id: note} of the clusters a standing `runner-hold:<cluster-id>` item holds (`runner_status` state `held`). A released hold, and a prose hold past HOLD_MAX_MIN, are absent, so the cluster counts as free again."""
+    return {
+        name: note
+        for name, (state, note) in (status or {}).items()
+        if state == "held" and re.fullmatch(HOLD_CLUSTER_RE, name)
+    }
 
 
 def _staffing_read(facts, name, read) -> set[str]:

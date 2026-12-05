@@ -1942,6 +1942,108 @@ def test_capacity_passes_the_real_resolver_and_names_the_session(hold_repo) -> N
     assert WN.unstaffed(still_open) == []
 
 
+# ---- cluster holds (worklist #eac658ed): a cluster that cannot start takes a checkable hold ----------
+#
+# Since an open note no longer staffs a cluster, the `ready-unstaffed` check ordered writers for a cluster another lease owned, forever: `runner-hold:CL-RV5-29184be1 until:lease:d778be9d-207 -- ...` never parsed. The same grammar now holds a cluster, and a held cluster leaves `free`.
+
+CLUSTER_HOLD = "runner-hold:CL-A until:lease:d778be9d-207 -- lease d778be9d-207 owns src/a.py"
+
+
+def cluster_cap(hold_repo, items, resolve):
+    root = hold_repo["root"]
+    survey = root / "survey.md"
+    survey.write_text(HOLD_SURVEY, encoding="utf-8")
+    WN.append_round(root, ME8, str(survey), NOW - datetime.timedelta(minutes=10))
+    return WN.capacity(
+        WN.read_rounds(root),
+        ME8,
+        root,
+        items,
+        2,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        ready=list,
+        resolve=resolve,
+        agents=set,
+        bound=set,
+    )
+
+
+def test_a_cluster_hold_parses_with_the_until_grammar() -> None:
+    assert WN.hold_tokens(CLUSTER_HOLD) == [
+        ("CL-A", [("lease", "d778be9d-207")], "lease d778be9d-207 owns src/a.py")
+    ]
+    ready = "runner-hold:READY-rmcp-docs until:item:#95b48c31 -- not doable in a lease"
+    assert WN.hold_tokens(ready) == [
+        ("READY-rmcp-docs", [("item", "95b48c31")], "not doable in a lease")
+    ]
+
+
+def test_control_a_cluster_word_that_is_no_cluster_id_still_parses_as_nothing() -> None:
+    assert WN.hold_tokens("runner-hold:cluster-a -- no such target") == []
+    assert WN.hold_tokens("runner-hold:CL- -- an empty id") == []
+
+
+def test_a_held_cluster_leaves_free(hold_repo) -> None:
+    items = [hold("h7", CLUSTER_HOLD, 30)]
+    got = cluster_cap(hold_repo, items, answers({("lease", "d778be9d-207"): False}))
+    assert [cl["id"] for cl in got["free"]] == ["CL-B"]
+    assert list(got["held_clusters"]) == ["CL-A"]
+    assert "lease d778be9d-207 owns src/a.py" in got["held_clusters"]["CL-A"]
+    assert [c["id"] for c in WN.staffing_clusters(got)] == ["CL-B"]
+
+
+def test_control_with_no_hold_both_clusters_are_free(hold_repo) -> None:
+    got = cluster_cap(hold_repo, [], answers({}))
+    assert [cl["id"] for cl in got["free"]] == ["CL-A", "CL-B"]
+    assert got["held_clusters"] == {}
+
+
+def test_a_released_cluster_hold_puts_the_cluster_back(hold_repo) -> None:
+    items = [hold("h7", CLUSTER_HOLD, 30)]
+    got = cluster_cap(hold_repo, items, answers({("lease", "d778be9d-207"): True}))
+    assert [cl["id"] for cl in got["free"]] == ["CL-A", "CL-B"]
+    assert got["held_clusters"] == {}
+
+
+def test_a_prose_cluster_hold_expires_after_hold_max_min(hold_repo) -> None:
+    prose = "runner-hold:CL-A -- another lease owns src/a.py"
+    young = cluster_cap(hold_repo, [hold("h8", prose, WN.HOLD_MAX_MIN - 1)], answers({}))
+    assert [cl["id"] for cl in young["free"]] == ["CL-B"]
+    old = cluster_cap(hold_repo, [hold("h8", prose, WN.HOLD_MAX_MIN + 1)], answers({}))
+    assert [cl["id"] for cl in old["free"]] == ["CL-A", "CL-B"]
+
+
+def test_a_cluster_hold_leaves_the_live_targets_alone() -> None:
+    items = [hold("h7", CLUSTER_HOLD, 30)]
+    cap = hold_cap(items, answers({("lease", "d778be9d-207"): False}))
+    assert {t["target"] for t in cap["targets"]} == set(WN.LIVE_TARGETS)
+    assert (
+        WN.runner_status(items, ME8, NOW, resolve=answers({("lease", "d778be9d-207"): False}))[
+            "CL-A"
+        ][0]
+        == "held"
+    )
+
+
+def test_add_still_warns_about_a_cluster_hold_with_no_until() -> None:
+    msgs = wlfix.import_wl("worklist_messages")
+    refusal, warnings = WCLI.hold_problems(
+        "runner-hold:CL-A -- another lease owns src/a.py", answers({})
+    )
+    assert refusal == ""
+    assert warnings == [msgs.CLI_HOLD_NO_UNTIL % "CL-A"]
+
+
+def test_control_add_does_not_warn_about_a_cluster_hold_with_until() -> None:
+    refusal, warnings = WCLI.hold_problems(
+        CLUSTER_HOLD, answers({("lease", "d778be9d-207"): (False, "")})
+    )
+    assert (refusal, warnings) == ("", [])
+
+
 def test_parse_survey_keeps_each_clusters_files() -> None:
     clusters, _table = WN.parse_survey(HOLD_SURVEY)
     assert [(c["id"], c["files"]) for c in clusters] == [
