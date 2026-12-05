@@ -18,7 +18,7 @@ case "$(basename "$0") $1 $2" in
   "kubectl get nodes") cat "$FAKE_NODES" ;;
   "kubectl get --raw") echo '{"major":"1","minor":"37+","gitVersion":"v1.37.2+k3s1"}' ;;
   "sonobuoy version --short") echo "v$FAKE_SONOBUOY_VERSION" ;;
-  "sonobuoy status --json") cat "$FAKE_STATUS" ;;
+  "sonobuoy status --json") [ -n "$FAKE_HANG" ] && exec sleep 15; cat "$FAKE_STATUS" ;;
   "sonobuoy retrieve "*) cp "$FAKE_TARBALL" "$2/results.tar.gz"; echo "$2/results.tar.gz" ;;
   "sonobuoy delete --wait") [ -n "$FAKE_DELETE_FAILS" ] && { echo "delete broke" >&2; exit 1; }; true ;;
 esac
@@ -34,7 +34,7 @@ def node(ready: bool) -> dict:
     return {"status": {"conditions": [{"type": "Ready", "status": "True" if ready else "False"}]}}
 
 
-def tarball(path: pathlib.Path, failed: bool) -> pathlib.Path:
+def tarball(path: pathlib.Path, failed: bool, junit: str | None = None) -> pathlib.Path:
     extra = (
         '<testcase name="d"><failure>boom</failure></testcase>'
         if failed
@@ -42,7 +42,7 @@ def tarball(path: pathlib.Path, failed: bool) -> pathlib.Path:
     )
     files = {
         "e2e.log": b"log line\n",
-        "junit_01.xml": JUNIT.format(failed=int(failed), extra=extra).encode(),
+        "junit_01.xml": (junit or JUNIT.format(failed=int(failed), extra=extra)).encode(),
     }
     with tarfile.open(path, "w:gz") as tar:
         for name, data in files.items():
@@ -73,6 +73,7 @@ def lab(tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_TARBALL", str(tarball(tmp_path / "t.tar.gz", failed=False)))
     monkeypatch.setenv("FAKE_SONOBUOY_VERSION", kc.SONOBUOY_VERSION)
     monkeypatch.delenv("FAKE_DELETE_FAILS", raising=False)
+    monkeypatch.delenv("FAKE_HANG", raising=False)
     return tmp_path
 
 
@@ -178,3 +179,23 @@ def test_main_maps_refusal_to_exit_code(lab, capsys):
     (lab / "nodes.json").write_text(json.dumps({"items": [node(True)]}))
     assert kc.main(["cc-lab", "--out-root", str(lab / "out")]) == kc.EXIT_REFUSED
     assert "Ready node" in capsys.readouterr().err
+
+
+def test_a_junit_with_no_testcases_is_not_a_green_run(lab, monkeypatch):
+    """Zero testcases means nothing ran; it fails, names why, and still deletes the run. Control: the green run above has 4."""
+    empty = tarball(lab / "none.tar.gz", failed=False, junit="<testsuite/>")
+    monkeypatch.setenv("FAKE_TARBALL", str(empty))
+    with pytest.raises(kc.ConformanceError, match="no testcases") as err:
+        go(lab)
+    assert err.value.code == kc.EXIT_FAILED
+    assert calls(lab)[-1] == "sonobuoy delete --wait"
+
+
+def test_a_hung_call_times_out_and_the_run_is_still_deleted(lab, monkeypatch):
+    """A sonobuoy or kubectl call that never returns is a timeout, not an endless wait; control: a quick call is untouched (the green run)."""
+    monkeypatch.setenv("FAKE_HANG", "1")
+    monkeypatch.setattr(kc, "CALL_TIMEOUT_S", 0.5)
+    with pytest.raises(kc.ConformanceError, match=r"timed out after 0\.5 s") as err:
+        go(lab)
+    assert err.value.code == kc.EXIT_TIMEOUT
+    assert calls(lab)[-1] == "sonobuoy delete --wait"

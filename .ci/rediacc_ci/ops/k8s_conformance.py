@@ -35,6 +35,8 @@ EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_REFUSED = 2
 EXIT_TIMEOUT = 3
+# The longest any one sonobuoy or kubectl call may run (`sonobuoy delete --wait` is the slowest); the `wait_complete` deadline bounds the run, this bounds each call inside it.
+CALL_TIMEOUT_S = 1800.0
 
 
 class ConformanceError(Exception):
@@ -57,11 +59,22 @@ class Counts:
 
 
 def _run(argv: Sequence[str], env: dict[str, str] | None = None) -> str:
-    """Run ARGV and return stdout; a non-zero exit raises with stderr, so a step never fails silently."""
+    """Run ARGV and return stdout; a non-zero exit raises with stderr and a call past CALL_TIMEOUT_S raises a timeout, so a step never fails silently or hangs."""
     try:
-        proc = subprocess.run(list(argv), capture_output=True, text=True, env=env, check=False)
+        proc = subprocess.run(
+            list(argv),
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+            timeout=CALL_TIMEOUT_S,
+        )
     except FileNotFoundError as exc:
         raise ConformanceError("%s is not on PATH" % argv[0], EXIT_REFUSED) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise ConformanceError(
+            "`%s` timed out after %g s" % (" ".join(argv), CALL_TIMEOUT_S), EXIT_TIMEOUT
+        ) from exc
     if proc.returncode != 0:
         raise ConformanceError(
             "`%s` exited %d: %s" % (" ".join(argv), proc.returncode, proc.stderr.strip())
@@ -192,6 +205,8 @@ def run(
                 raise ConformanceError("sonobuoy retrieve printed no tarball path")
             junit = collect(pathlib.Path(retrieved[-1].strip()), dest)
         counts = parse_junit(junit)
+        if counts.total == 0:
+            raise ConformanceError("the junit at %s holds no testcases: nothing ran" % junit)
     except BaseException:
         # The original failure wins; a cleanup failure on top of it is only reported.
         try:
