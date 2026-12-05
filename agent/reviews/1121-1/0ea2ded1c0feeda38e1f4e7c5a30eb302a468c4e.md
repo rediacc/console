@@ -28,4 +28,4 @@ Resolution: open
 Anchor: in-diff
 Claim: For a CryptoKey CEK, deriveSubjectKey now feeds cekIkmKey output instead of the exported CEK bytes, which changes every subject_hash for the same org; the diff adds no test pinning the new derived key or hash, so a future regression of this derivation would not be caught by this commit.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | packages/shared/src/findings/__tests__/babysit.test.ts:91 already resolved at HEAD (fixed): packages/shared/src/findings/__tests__/babysit.test.ts:91-98 (pinned hash, and the same hash from raw bytes an | d778be9d 2026-12-05T09:15:59Z

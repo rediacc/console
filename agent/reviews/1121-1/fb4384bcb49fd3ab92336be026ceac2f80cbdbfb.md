@@ -22,7 +22,7 @@ Body-Sig: 04c83d3190ad27bd
 Anchor: in-diff
 Claim: byCommand is keyed by command string, so when two command probes build the identical command (e.g. two config-match probes on the same root/path with different patterns), the later probe id overwrites the earlier one; a sample that supplies output under the earlier probe's id gets a failed command for that probe, so its component reads unknown.
 Class: other
-Resolution: open
+Resolution: not-a-bug | packages/shared/src/advisory/probe-sample.ts:1 already resolved at HEAD (fixed): packages/shared/src/advisory/probe-sample.ts:~78. `byCommand` maps each command to an array of probe ids, and | d778be9d 2026-12-05T09:16:38Z
 
 ### fb4384bc.2 [medium] packages/shared/src/advisory/probe-sample.ts:101
 Anchor: in-diff
