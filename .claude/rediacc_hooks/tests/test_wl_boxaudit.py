@@ -928,6 +928,24 @@ def test_bind_the_cache_answers_again_and_misses_on_a_new_row(bound):
     assert bound.state("past") is None
 
 
+def test_bind_an_unreadable_history_below_the_merge_base_raises_not_unbinds(bound, monkeypatch):
+    """Review 83807110.2: a failed `git log` made the landed commit below the merge base vanish, reading the box unbound."""
+    real = BA._git
+
+    def failing(root, *args):
+        if args and args[0] == "log" and "--grep=Plan-Box:" in args:
+            return 1, ""
+        return real(root, *args)
+
+    monkeypatch.setattr(BA, "_git", failing)
+    with pytest.raises(BA.BindingsUnreadableError):
+        bound.bindings(use_cache=False)
+
+
+def test_bind_control_a_readable_history_below_the_merge_base_still_binds(bound):
+    assert bound.state("past", use_cache=False) == BA.LANDED_AWAITING_TICK
+
+
 def test_bind_a_lease_git_could_not_read_binds_its_declared_box_as_doubt(bound, monkeypatch):
     """Review 83807110.1: a doubted lease was dropped, so its declared box read unbound with no sign of the failure."""
     bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))

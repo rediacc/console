@@ -46,6 +46,10 @@ SHOWN_LANDED = 4
 CACHE_NAME = "box-audit-%s.json"
 
 
+class BindingsUnreadableError(RuntimeError):
+    """A git read the bindings rest on failed: the answer would have dropped boxes silently, so the reader raises and each caller decides (the writer-spawn guard names it and fails open, loudly)."""
+
+
 @dataclasses.dataclass
 class BoxAudit:
     plan: str
@@ -660,12 +664,12 @@ def lease_links(root, *, items=(), live=None, world=None, cache=None):
 
 
 def past_base_links(root, base, wanted):
-    """{(plan basename, sig): [(sha, clauses)]} for the keys in `wanted` from the `Plan-Box:` trailers of the history BEFORE the merge base (`base` and its ancestors), so an open box whose landed commit a rebase moved below the merge base keeps its link (PLAN-box-lease-binding.md Context 9). One `git log` serves every box; {} with no base (the in-range reading already covered all of HEAD) or nothing wanted."""
+    """{(plan basename, sig): [(sha, clauses)]} for the keys in `wanted` from the `Plan-Box:` trailers of the history BEFORE the merge base (`base` and its ancestors), so an open box whose landed commit a rebase moved below the merge base keeps its link (PLAN-box-lease-binding.md Context 9). One `git log` serves every box; {} with no base (the in-range reading already covered all of HEAD) or nothing wanted. A failed `git log` raises `BindingsUnreadableError`: an empty answer would read a box landed below the merge base as unbound."""
     if not base or not wanted:
         return {}
     rc, out = _git(root, "log", "-F", "--grep=Plan-Box:", "--format=%H%x00%B%x1e", base)
     if rc != 0:
-        return {}
+        raise BindingsUnreadableError("git log below the merge base %s failed" % base[:12])
     links: dict[tuple[str, str], list[tuple[str, Any]]] = {}
     for rec in out.split("\x1e"):
         sha, _, msg = rec.strip("\n").partition("\x00")
