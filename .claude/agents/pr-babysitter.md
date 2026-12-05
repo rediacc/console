@@ -95,7 +95,7 @@ The landing Stop hook reads one state from the world on every stop (the PR, its 
 | L-REVIEW | `CI Complete` SUCCESS on the head | per-commit reviews clean, the PR review answered with `wl_prreview.py`, threads resolved, open live boxes run | L-MERGE |
 | L-MERGE | every box ticked, `CI Complete` SUCCESS, reviews clean | `gh pr merge --rebase --auto`, submodules first | L-RELEASE |
 | L-RELEASE | the PR merged | watch Console CI on main and the CD edge deploy at the merged sha | L-HOTFIX on a main-only red; on green the `cd-done` notice and L-IDLE |
-| L-HOTFIX | a main-only failure | the tree on detached `origin/main`, a `[hotfix]` commit with `Hotfix-Evidence:`, the session pushes main under the hotfix predicate | L-RELEASE |
+| L-HOTFIX | a main-only failure | the tree on detached `origin/main`, a `[hotfix]` commit with `Hotfix-Evidence:`, the agent pushes main itself via hotfix_push (`git push origin main`, no operator ask) | L-RELEASE |
 | L-IDLE | no open landing PR | a quiet stop; nothing blocks | L-CI when promote opens the next PR |
 
 Every push, rerun or watchdog retry on the landing PR appends one row to `agent/ledgers/landing-rounds.jsonl` (`wl_longred.py` writes it, never by hand). The long-red rules read the ledger and give one verdict per stop:
