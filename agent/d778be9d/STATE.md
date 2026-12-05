@@ -1,20 +1,21 @@
-## SESSION d778be9d 2026-12-05T10:47:23Z
+## SESSION d778be9d 2026-12-05T11:33:30Z
+
+# STATE d778be9d (2026-12-05 ~11:30Z, 1121-1, PR #607)
 
 ## Big pieces
-- Landed today: draft pushes on ci:quick, agent hotfix push, writer tracking, tree map, land --queue, vm:check keep-going/--failed, two-branch sync, hourly GitLab backup timer.
-- Merge groups / GitHub loop (operator rulings #d716ef3e #9ad8fc32): design .ci/cache/pause/d778be9d/merge-groups-design.md; MG1-5 lease 508 in queue, MG4 lease 509 held on #3a7e9519, MG6/7 lease 510 held on #3d8a8d76, MG8/9 landed off. Ruleset PUT drafted /home/developer/.cache/tmp/tmp.IwVtBiHhuW/proposed.json (apply only after VM Receipt and Submodules Landed post on #607). Babysit harvest: .ci/cache/pause/d778be9d/babysit-harvest.md.
-- PR preview isolation (#ed941bbf): Cloudflare account rediacc-pr-preview 99abe8fb2973d5f6415d99ba0f1baa34 created, Workers Paid confirmed (operator paid), token CLOUDFLARE_API_TOKEN_PR_PREVIEW and id CLOUDFLARE_ACCOUNT_ID_PR_PREVIEW in bws; preview signer keeps its own key certified by the central signer (operator ruling); lease 573 (80dd78a4c2 reclass) held until done.
-- Review backlog: 680 commits reviewed; ~400 fixes in leases 543-592 (land queue entries 3-23), triage TSVs in .ci/cache/pause/d778be9d/*-triage.tsv.
+- Land queue (drainer running, waiter bz9qbxzai): 508 (plan groups MG1-5), 525 (guard parser), 546 (gc fix), 565/594 (vm_check), 574-592 + 595 (sweeper fixes, pid<=0 sweep), 593 (preview prep). 583 conflicts with 525 in `_sanctioned`: keep both sides.
+- Sweeper ad5284c86514d1bf1 finished; its 31 item leases relayed to bz9qbxzai.
+- VM e2e writer a3f15bad3fb0a0e0d (#129b8bbe) fixing 3 red legs; then vm:check --failed in /home/developer/console-proof, then bench+hostinger proof (holds #30c9c400 #5373b742 #d5ec3e09).
+- Trust writer a41bf3ca78ba08163 and guard writer af0730bdf533ab8a9 running.
+- Preview: [?] #ed941bbf signer design, DEFAULT (b); resume a214faa9ba42c969a with the answer.
+
 ## Owed ticks
-- Review-mark each Fixes-Review id and tick its item as each queue entry lands; lease 554 b93335d025 has a wrong Fixes-Review (0ba4f471.2); lease 570 placeholder trailers; cf012856.1 fixed in 554 e22f12f4b8 (unnamed).
-## Delegated
-- a214faa9ba42c969a (#ed941bbf): preview account move; owns ci.yml preview jobs, deploy_www.py, preview_signer.py, bws-secret-map.json, bws-pr-path.json; accept: check:ci-bws-pr-path rc 0.
-- ad5284c86514d1bf1 (#b9fc98b9): standing review sweeper, all areas; accept: every open medium/high finding fixed in a lease, in sweep-triage.tsv, or an operator question.
-- a3f15bad3fb0a0e0d (#129b8bbe): vm:check legs cli-migrate-23, k8s-15, k8s-multinode-17-24; accept: each suite passes on the dev fleet.
-- aacfbf7b5552bb70e (#53ca7574): V1.2 mountpoint check plus five vm_check findings; accept: test_drills_vm_check.py rc 0.
-- a41bf3ca78ba08163 (#1a254d3b): host-key admins-only (ruling #f8ac2913), approval.ts, push guard 004b0e11.1, ui-crawl origin; accept: each finding test rc 0.
+- #59543607 #6a0321df #fff5064e and each Fixes-Review id of a lease close with the landed sha once that lease lands.
+- #187d5725 (renet drainer) closes when 530/539 land; 530 landed (#571b1c9c).
+
 ## Next action
-1. Land queue: `./run.sh worktree land --queue --status`; route each red back to its writer; after 566 lands entries merge into one batch (#801a0628).
-2. When #129b8bbe reports: vm:check --failed in /home/developer/console-proof, then proof cycle bench and hostinger (holds #30c9c400 #5373b742 #d5ec3e09).
-3. After the queue drains: npm run i18n:generate-hashes and check:i18n (#06ca9b72), trace refresh for CLI plane gate (#58f94e75), fresh ci:quick, push 1121-1.
-4. Ask the operator: 94e06f3d.4 2FA reminder wording, aa3bebf9.2 session-close route.
+1. On bz9qbxzai wake: route each red entry to its writer, tick items with landed shas, review-mark Fixes-Review ids.
+2. After 546 lands: pytest test_dev_worktree_refresh.py -k rebase_by_hand (HOLD #ab1ffa71: no gc --write before).
+3. After 525 lands: fix #f71672a0.
+4. Then gen-docs --write (591), i18n:generate-hashes (#06ca9b72), gen:gates-lock, fresh ci:quick, push 1121-1.
+5. Leftover: stash@{0} duplicates 595 content; a98c00f8.1/.3 unstaffed; ask operator 94e06f3d.4, aa3bebf9.2.
