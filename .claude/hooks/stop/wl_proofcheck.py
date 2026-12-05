@@ -215,8 +215,8 @@ def demand_record(payload):
     }
 
 
-def _covers(have, want):
-    """True when path `have` is the same as `want`, a directory above it, or a path inside it, or shares its file name (a scope path may be spelled by its basename)."""
+def _covers(have, want, by_name=True):
+    """True when path `have` is the same as `want`, a directory above it, or a path inside it, or (with `by_name`) a bare file name `want` ends with: a scope path may be spelled by its basename. A path resolved from a repository root passes `by_name=False`, so a root-level `cli.json` is not `packages/cli/src/contract/cli.json` (review b7a892fa.3)."""
     have = have.strip().removeprefix("./").rstrip("/")
     if not have or have.startswith("-"):
         return False
@@ -224,7 +224,7 @@ def _covers(have, want):
         have == want
         or want.startswith(have + "/")
         or have.startswith(want + "/")
-        or ("/" not in have and want.endswith("/" + have))
+        or (by_name and "/" not in have and want.endswith("/" + have))
     )
 
 
@@ -359,7 +359,11 @@ def _git_show_reads(wanted, words):
         if os.path.relpath(target, top).split(os.sep)[0] == "..":
             continue
         full = os.path.relpath(target, _REPO_ROOT)
-        if any(_covers(full, want) for want in wanted):
+        if any(
+            _covers(full, want, by_name=False)
+            or ("/" not in want and os.path.basename(full) == want)
+            for want in wanted
+        ):
             return True
     return False
 
@@ -375,8 +379,10 @@ def _note_proves(wanted, words):
     for i, tok in enumerate(words):
         if tok in _NOTE_VERBS:
             text = " ".join(words[i + 3 :])
+            # Whole path tokens: `data.md` is not `a.md` (review b7a892fa.4).
+            named = {t.rstrip(".,;:") for t in re.findall(r"[^\s'\"()\[\]]+", text)}
             return text.startswith("PROOF") and any(
-                want in text or want.rsplit("/", 1)[-1] in text for want in wanted
+                want in named or want.rsplit("/", 1)[-1] in named for want in wanted
             )
     return False
 
@@ -392,7 +398,7 @@ def _discharges(wanted, gates, command):
 
 
 def proof_evidenced(outstanding, transcript):
-    """True when the lead transcript, AFTER the demand first fired, holds a Bash call, with its result back, that answers the demand (R20260924.18, R20261202.3): a shape-cluster diff on a path of the demand's `scope`, a run of the gate its instruction named, a `git show <rev>:<path>` read of a scope path, or a worklist `--update` or `--tick` whose text starts with PROOF and names one. The proof twin of `wl_classsweep.sweep_evidenced`, reading the same harness record.
+    """True when the lead transcript, AFTER the demand first fired, holds a Bash call, with its result back, that answers the demand (R20260924.18, R20261202.3): a shape-cluster diff on a path of the demand's `scope` or of the paths its instruction named, a run of the gate its instruction named, a `git show <rev>:<path>` read of a scope path, or a worklist `--update` or `--tick` whose text starts with PROOF and names one. The proof twin of `wl_classsweep.sweep_evidenced`, reading the same harness record.
 
     Fails toward "not evidenced": a scope naming no path, a call before the demand, another tool, another path, or a call with no result each keep the demand.
     """

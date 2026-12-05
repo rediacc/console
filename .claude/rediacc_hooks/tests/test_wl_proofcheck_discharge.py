@@ -122,6 +122,42 @@ def test_a_git_show_of_a_scope_path_discharges_and_an_unrelated_path_keeps_it(tm
     assert PF.proof_evidenced(demand(), plain) is False
 
 
+def test_a_show_of_a_root_file_with_the_same_name_keeps_a_demand_over_a_nested_path(tmp_path):
+    """Review b7a892fa.3: `HEAD~1:cli.json` is the repository root's file, not the nested contract."""
+    cli_demand = demand(scope=CLI_SCOPE, instruction="Diff the generated contract.")
+    root_file = transcript(tmp_path, ["git show HEAD~1:cli.json | head"])
+    assert PF.proof_evidenced(cli_demand, root_file) is False
+    # CONTROL: the full path still discharges.
+    nested = transcript(tmp_path, [f"git show HEAD~1:{CLI_SCOPE} | head"])
+    assert PF.proof_evidenced(cli_demand, nested) is True
+
+
+def test_a_proof_note_naming_a_longer_file_name_keeps_the_demand(tmp_path):
+    """Review b7a892fa.4: `data.md` contains `a.md` as text only."""
+    md_demand = demand(scope="docs/a.md", instruction="Diff the page.")
+    longer = ".claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF data.md compared'"
+    assert PF.proof_evidenced(md_demand, transcript(tmp_path, [longer])) is False
+    # CONTROL: the exact name, with trailing punctuation, discharges.
+    exact = ".claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF a.md compared.'"
+    assert PF.proof_evidenced(md_demand, transcript(tmp_path, [exact])) is True
+
+
+def test_a_shape_cluster_diff_on_an_instruction_path_outside_the_scope_discharges(tmp_path):
+    """Review b7a892fa.5: the instruction's own paths count beside the scope, as the docstring now says."""
+    wide = demand(scope="packages/www/public/search-index*.json")
+    tx = transcript(
+        tmp_path,
+        [
+            ".ci/scripts/quality/shape_cluster_diff.py --rev HEAD~1 packages/www/public/search-index.json"
+        ],
+    )
+    assert PF.proof_evidenced(wide, tx) is True
+    elsewhere = transcript(
+        tmp_path, [".ci/scripts/quality/shape_cluster_diff.py --rev HEAD~1 packages/x/other.json"]
+    )
+    assert PF.proof_evidenced(wide, elsewhere) is False
+
+
 def test_a_proof_tick_naming_a_scope_path_discharges_the_19_57_demand(tmp_path):
     cli_demand = demand(scope=CLI_SCOPE, instruction="Diff the generated contract.")
     tick = ".claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF structural diff of cli.json: 0 removed keys'"
