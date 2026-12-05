@@ -7099,3 +7099,15 @@ def test_mount_absent_reads_only_a_positive_answer_for_the_exact_path(
     text: str, want: bool
 ) -> None:
     assert vm_check.mount_absent(text, "/mnt/rediacc/mounts/b") is want
+
+
+def test_an_only_run_that_wants_no_vitest_suite_writes_no_a1_leg(tmp_path: pathlib.Path) -> None:
+    """Review f8785b6f.1: `--only A1.3` wants no step the A1 gate map names, so no vitest suite is judged or run; the run records no `legs.A1` (a merge would otherwise replace the base receipt's real ci-quick record with a false `ran` one) and claims no receipt is missing. CONTROL: `--only A1.1` still records its leg (test_an_only_a1_run_records_a_covered_step_from_the_receipt)."""
+    world = make_world(tmp_path)
+    check = _bare_check(tmp_path, world, opts=vm_check.Options(only=frozenset({"A1.3"})))
+    check.tree = TREE
+    check.run_id = "vmc-x"
+    assert check.a1_suites() is True
+    assert _npm_scripts(world) == ["typecheck"], _npm_scripts(world)
+    assert "A1" not in check.legs, check.legs
+    assert "no ci:quick receipt covers" not in check.out.getvalue(), check.out.getvalue()

@@ -3755,9 +3755,10 @@ class VmCheck:
                 for step, gate in gates.items()
                 if not self.opts.only or self._only_wants(step)
             }
-            covers = (
-                self.a1_leg_fn(self.publish_root or self.root, self.tree, wanted) if wanted else {}
-            )
+            if not wanted:
+                # An `--only` run that names no mapped step (`--only A1.3`) runs no vitest suite, so there is no A1 leg to judge or record: a `ran` record here would replace the base receipt's real one in a merge.
+                return
+            covers = self.a1_leg_fn(self.publish_root or self.root, self.tree, wanted)
         except (trigger.MapError, OSError, ValueError, ImportError) as exc:
             wanted, covers = {}, {}
             self.say("vm:check: A1: the ci:quick receipt leg could not be judged (%s)" % exc)
