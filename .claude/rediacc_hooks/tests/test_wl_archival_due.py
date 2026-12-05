@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+import ast
 import inspect
 import os
 import subprocess
+import textwrap
 
 import pytest
 from rediacc_ci.quality import agent_session_archival as ASA
@@ -215,8 +217,13 @@ def test_the_default_lookup_raises_on_a_gh_failure_and_not_on_no_merge(monkeypat
         return lambda *_a, **_k: subprocess.CompletedProcess([], rc, out, "boom")
 
     monkeypatch.setattr(subprocess, "run", run(1, ""))
-    with pytest.raises(CK.ArchivalLookupError):
+    with pytest.raises(CK.ArchivalLookupError) as raised:
         CK._archival_merged_at("b")
+    # Review 7be0ff0e.2: an ImportError of GH_REPO is wrapped into the same class, so the cause is asserted, not the class alone.
+    assert raised.value.__cause__ is None, (
+        "raised by the gh failure branch, not a wrapped exception"
+    )
+    assert "ImportError" not in str(raised.value)
     monkeypatch.setattr(subprocess, "run", run(0, "[]"))
     assert CK._archival_merged_at("b") is None
 
@@ -256,8 +263,44 @@ def test_the_stop_hook_queues_the_advisory_under_its_own_key_and_the_table_advis
     assert "archival_due_soon_cached(" in body
     assert EFFORT.advises("archival-due-soon", "on") is True
     assert EFFORT.advises("archival-due-soon", "off") is False
-    # An advisory, never a violation: it is queued with outq_add, not vadd.
-    assert 'vadd(\n            "archival-due-soon"' not in body
+    # An advisory, never a violation: it is queued with outq_add, not vadd, whatever the call's layout (review 6694bec7.2).
+    keyed = [
+        node.func.id
+        for node in ast.walk(ast.parse(textwrap.dedent(body)))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and any(isinstance(a, ast.Constant) and a.value == "archival-due-soon" for a in node.args)
+    ]
+    assert "vadd" not in keyed, "the advisory key is a vadd argument: %s" % keyed
+    assert "outq_add" in keyed
+
+
+def test_the_stop_segment_queues_the_advisory_through_outq_add_and_never_vadd(monkeypatch):
+    """Review 6694bec7.2: the segment is RUN, so a one-line vadd call cannot hide from a source-text search."""
+    queued = []
+    violations = []
+    monkeypatch.setattr(CK, "archival_due_soon_cached", lambda *_a, **_k: "ARCHIVAL DUE SOON: 1 x")
+    monkeypatch.setattr(CK.wl_schedred, "refresh_freshness", lambda *_a, **_k: None)
+    monkeypatch.setattr(CK.wl_schedred, "freshness_advisory", lambda *_a, **_k: "")
+    monkeypatch.setattr(
+        CK, "outq_add", lambda _wl, _sid, _doc, key, _text, prio, **_kw: queued.append((key, prio))
+    )
+    ns = {
+        "me8": "me",
+        "root": "r",
+        "session_id": "s",
+        "state_doc": {},
+        "worklist": None,
+        "vadd": lambda *a, **_k: violations.append(a),
+    }
+    CK._stop_sched_fresh(ns)
+    assert ("archival-due-soon", 2) in queued
+    assert violations == []
+    # Control: with no advisory text nothing is queued under the key.
+    queued.clear()
+    monkeypatch.setattr(CK, "archival_due_soon_cached", lambda *_a, **_k: "")
+    CK._stop_sched_fresh(dict(ns))
+    assert all(key != "archival-due-soon" for key, _prio in queued)
 
 
 def test_a_checkout_with_no_review_directories_needs_no_retention_config(tmp_path):
