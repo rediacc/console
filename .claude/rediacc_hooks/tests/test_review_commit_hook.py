@@ -842,14 +842,20 @@ def test_a_check_marker_naming_a_dead_pid_prints_the_note_as_today(world):
     _assert_noted(world, sha)
 
 
-def test_the_review_hook_reads_the_marker_the_landing_writes(world):
-    """One file format, two readers: the marker `land_phase.enter_check` writes is active to `pick_sequence_active`, a reused pid (another start time) is not, and an unparsable marker is held."""
+def test_the_review_hook_reads_the_marker_the_landing_writes(world, monkeypatch):
+    """One file format, two readers: the marker `land_phase.enter_check` writes is active to `pick_sequence_active`, a reused pid (another start time) is not, and an unparsable marker is held. The start time is planted, so the reused-pid arm always runs, whether or not /proc reports one (review a6f4520a.6)."""
+    monkeypatch.setattr(R, "_pid_start", lambda _pid: 4242)
+    monkeypatch.setattr(land_phase, "start_ticks", lambda _pid: 4242)
     marker = land_phase.enter_check(world.repo, "batch:w1,w2")
     assert R.pick_sequence_active(world.repo)
-    pid, start, label = marker.read_text(encoding="utf-8").split(None, 2)
-    if int(start):
-        marker.write_text("%s %d %s" % (pid, int(start) + 1, label), encoding="utf-8")
-        assert not R.pick_sequence_active(world.repo)
+    pid, _start, label = marker.read_text(encoding="utf-8").split(None, 2)
+    # The reused-pid arm: the marker names another start time than the live pid's.
+    marker.write_text("%s %d %s" % (pid, 4243, label), encoding="utf-8")
+    assert not R.pick_sequence_active(world.repo)
+    # The same marker is held when /proc cannot say what the live start time is (0).
+    monkeypatch.setattr(R, "_pid_start", lambda _pid: 0)
+    assert R.pick_sequence_active(world.repo)
+    monkeypatch.setattr(R, "_pid_start", lambda _pid: 4242)
     marker.write_text("garbage\n", encoding="utf-8")
     assert R.pick_sequence_active(world.repo)
     land_phase.leave_check(marker)
