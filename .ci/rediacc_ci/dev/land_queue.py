@@ -31,6 +31,7 @@ import sys
 import threading
 
 from rediacc_ci import log, paths
+from rediacc_ci.dev import git_bounded
 
 QUEUE = "rediacc-land-queue.jsonl"
 QUEUE_LOCK = "rediacc-land-queue.lock"
@@ -482,15 +483,14 @@ def status_lines(common):
 
 
 def common_dir(root):
-    out = subprocess.run(
+    out = git_bounded.run(
         ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
         capture_output=True,
         text=True,
-        check=False,
     )
     if out.returncode != 0 or not out.stdout.strip():
         raise RuntimeError(
-            "git rev-parse --git-common-dir failed in %s: %s" % (root, out.stderr.strip())
+            "git rev-parse --git-common-dir failed in %s: %s" % (root, git_bounded.stderr_text(out))
         )
     return pathlib.Path(out.stdout.strip())
 

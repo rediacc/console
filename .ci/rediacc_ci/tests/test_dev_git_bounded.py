@@ -22,6 +22,7 @@ from rediacc_ci.dev import (
     land_migrations,
     land_phase,
     land_preflight,
+    land_queue,
     land_resolvers,
     landing,
     lease_dirty,
@@ -269,14 +270,32 @@ def test_a_hung_cat_file_is_a_stage_read_error(repo, monkeypatch):
 
 def test_landing_status_names_an_unreadable_branch(repo, monkeypatch, capsys):
     policy = type(
-        "P", (), {"read_landing_record": staticmethod(lambda _root: ({"path": str(repo)}, None))}
+        "P",
+        (),
+        {
+            "read_landing_record": staticmethod(lambda _root: ({"path": str(repo)}, None)),
+            "main_checkout": staticmethod(lambda root: root),
+        },
     )
     monkeypatch.setattr(landing, "_policy", lambda: policy)
     _hang(monkeypatch, "--show-current")
     assert landing.cmd_status(repo) == 0
     out = capsys.readouterr().out
-    assert "timed out" in out
-    assert "(detached)" not in out
+    status_line = out.splitlines()[0]
+    assert "(branch unreadable:" in status_line
+    assert "timed out" in status_line
+    assert "(detached)" not in status_line
+
+
+def test_queue_common_dir_names_a_hung_git(repo, monkeypatch):
+    seen = _hang(monkeypatch, "--git-common-dir")
+    with pytest.raises(RuntimeError, match="timed out after"):
+        land_queue.common_dir(repo)
+    assert seen
+
+
+def test_queue_common_dir_reads_a_healthy_repo(repo):
+    assert land_queue.common_dir(repo) == (repo / ".git").resolve()
 
 
 def test_pick_resolve_stops_on_a_hung_git(repo, monkeypatch, capsys):
