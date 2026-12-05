@@ -88,7 +88,11 @@ SCOPED_GROUPS = {
     # T4: POST .../workers/observability/telemetry/query names Workers Observability Write.
     "observability-volume": ("Workers Observability Write",),
     # T6: the GraphQL Analytics datasets (R2, D1, Workers invocations) take Account Analytics Read; the telemetry query fallback takes Workers Observability Write.
-    "cf-usage-report": ("Account Analytics Read", "Workers Observability Write"),
+    "cf-usage-report": (
+        "Account Analytics Read",
+        "Workers Observability Write",
+        "Workers Containers Read",
+    ),
     # `mirror_config_store`: `wrangler d1 execute|time-travel info` on both account databases, `wrangler r2 object get|put` on the config buckets, and the Workers secrets list (names only) for the CONFIG_SERVER_KEY presence check.
     "mirror-config-store": ("D1 Write", "Workers R2 Storage Write", "Workers Scripts Read"),
 }
