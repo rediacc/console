@@ -1356,8 +1356,9 @@ def _render_blocked(blocked):
 # typed that worker "agent type unknown", and the checklist called an item delegated only when its line named a Plan or writer worker, so a shell lease read as nobody. STAFFING says who holds each remaining item NOW, by the store's current lease and this stop's live worker set, whatever the worker's type, and quotes the LATEST note with the commit it names as waiting on its landing.
 
 # A commit sha a note names: the token after `commit`/`sha`, else a hex token carrying a letter and a digit, else a 10-digit token (this repo's short-sha width; 9226677582 is a real one).
-_SHA_AFTER_WORD = re.compile(r"\b(?:commit|sha)[:\s]+([0-9a-f]{7,40})\b", re.IGNORECASE)
-_SHA_HEX = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b")
+# A lease id (`d778be9d-606`, 8 hex, a dash, digits) is not a sha: its hex half is refused by `(?!-\d)` (review cfcfa2a3.1).
+_SHA_AFTER_WORD = re.compile(r"\b(?:commit|sha)[:\s]+([0-9a-f]{7,40})\b(?!-\d)", re.IGNORECASE)
+_SHA_HEX = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b(?!-\d)")
 _SHA_DIGITS = re.compile(r"(?<![\w.])\d{10}(?![\w.])")
 # What makes a named sha committed work waiting on its landing, not a sha the note merely mentions (a repro, a base).
 _LANDING_CUE = re.compile(

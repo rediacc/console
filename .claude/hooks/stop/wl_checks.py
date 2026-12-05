@@ -4153,11 +4153,13 @@ def _finished_in_lease(recs, worktrees, root, hold=None):
         rows = []
         pairs = [(wid, LEASE_PREFIX + wid) for wid in _item_worker_ids(rec)]
         # A `./run.sh worktree lease` tree is keyed by its lease id (`d778be9d-606`), never `agent-<worker>`: the item names it in its text (a report fold's `leases=<id>`, a lead's note), so each named id that is a cache key joins too, credited to the item's current worker.
-        pairs += [
-            (cur, lease)
-            for lease in dict.fromkeys(_LEASE_ID.findall(str(rec.get("text") or "")))
-            if lease in worktrees
-        ]
+        # Only an item leased right now: an open item whose text merely names a finished or discarded lease is not waiting on it (review cfcfa2a3.2).
+        if cur:
+            pairs += [
+                (cur, lease)
+                for lease in dict.fromkeys(_LEASE_ID.findall(str(rec.get("text") or "")))
+                if lease in worktrees
+            ]
         for wid, lease in pairs:
             entry = worktrees.get(lease)
             if entry is None:

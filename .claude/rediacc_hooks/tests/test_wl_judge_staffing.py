@@ -144,6 +144,10 @@ def test_the_queue_and_lead_placeholders_read_as_themselves():
         ("reproduced at 3f1c2a9b7d, root cause unknown", None),
         ("waiting on the landing queue", None),
         ("", None),
+        # Review cfcfa2a3.1: a lease id is not a sha, whatever hex its first half spells; a sha beside it still reads.
+        ("queued in lease d778be9d-606", None),
+        ("commit: d778be9d-606 queued", None),
+        ("queued in lease d778be9d-606 as bb611f3fe5", "bb611f3fe5"),
     ],
 )
 def test_landing_wait_reads_a_committed_sha_only_beside_a_landing_cue(note, sha):
@@ -168,6 +172,18 @@ def test_a_lease_id_named_in_the_item_joins_the_survey_cache():
 def test_control_a_lease_the_item_does_not_name_stays_out():
     cache = {"%s-999" % ME[:8]: {"dirty": 0, "commits": {".": ["bb611f3fe5" + "0" * 30]}}}
     assert CK._finished_in_lease([QUEUED, BARE], cache, "/nonexistent", hold="none") == {}
+
+
+def test_an_open_item_naming_a_finished_lease_is_not_listed_under_it():
+    """Review cfcfa2a3.2: the text-named lease join belongs to an item leased right now. An open item whose text merely names a finished (discarded) lease must not read as waiting on its landing; the control is the same text on a `[>]` item."""
+    lease = "%s-606" % ME[:8]
+    cache = {lease: {"dirty": 0, "commits": {".": ["bb611f3fe5" + "0" * 30]}}}
+    text = "Fix the drill's parser  earlier try in lease %s was discarded" % lease
+    open_rec = dict(BARE, text=text)
+    assert CK._finished_in_lease([open_rec], cache, "/nonexistent", hold="none") == {}
+    leased = dict(BARE, text=text, state=">", worker=SHELL, lease_workers=[SHELL])
+    got = CK._finished_in_lease([leased], cache, "/nonexistent", hold="none")
+    assert [r["lease"] for r in got["b2b2b2b2"]] == [lease]
 
 
 # ---- GATES ------------------------------------------------------------------------------------------
