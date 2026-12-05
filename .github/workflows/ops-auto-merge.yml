@@ -68,6 +68,10 @@ jobs:
           # The head must be fetchable and origin/main must be an ancestor candidate.
           fetch-depth: 0
 
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-slim
+
       - name: Fetch secrets from Bitwarden
         uses: ./.github/actions/bws-secrets
         with:

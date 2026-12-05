@@ -58,6 +58,10 @@ jobs:
           # git cherry and merge-base need main's history and the draft head.
           fetch-depth: 0
 
+      - uses: ./.github/actions/profiler
+        with:
+          runner-label: ubuntu-slim
+
       - name: Read the promote_draft switch
         id: switch
         run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.auto_merge --enabled promote_draft
