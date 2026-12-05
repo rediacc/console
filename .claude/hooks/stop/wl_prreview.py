@@ -757,7 +757,7 @@ def default_asked_ok(text: str) -> bool:
     checks = importlib.import_module("wl_checks")
     core = importlib.import_module("wl_core")
     roster = importlib.import_module("wl_roster")
-    sub = roster.session_subagents_dir(str(pathlib.Path.cwd()), core.resolve_session_id())
+    sub = roster.session_subagents_dir(str(core.project_start()), core.resolve_session_id())
     transcript = str(sub.parent.with_suffix(".jsonl")) if sub is not None else None
     return bool(checks._asked_in_transcript(text, transcript))
 
