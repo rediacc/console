@@ -624,6 +624,59 @@ describe('AI transcripts', () => {
     ).toEqual({ role: 'user', text: 'Target: shop', questionAnswer });
   });
 
+  it('records a reply with no text that only carries model steps', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'look at the fleet' }]);
+    await transcripts.opening(asked);
+    const steps = [{ textChars: 0 }];
+    await transcripts.reply(asked, '', 'model-a', { steps });
+    expect(posted).toHaveLength(2);
+    const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
+    const reply = posted[1];
+    expect(
+      await openAiMessage(
+        CEK,
+        ctx,
+        { messageId: reply?.messageId as string, parentId: posted[0]?.messageId ?? null, seq: 1 },
+        reply?.body as string
+      )
+    ).toEqual({ role: 'assistant', text: '', model: 'model-a', steps });
+  });
+
+  it('records a reply with no text that only asked a form', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'fork mail' }]);
+    await transcripts.opening(asked);
+    const form = {
+      toolCallId: 'f1',
+      form: { title: 'Fork mail', commands: [{ pathKey: 'repo fork' }] },
+      layout: { shared: [], sections: [{ command: 0, pathKey: 'repo fork', fields: ['ref'] }] },
+    } as unknown as NonNullable<Parameters<AiTranscripts['reply']>[3]>['form'];
+    await transcripts.reply(asked, '', 'model-a', { form });
+    expect(posted).toHaveLength(2);
+    const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
+    const reply = posted[1];
+    expect(
+      await openAiMessage(
+        CEK,
+        ctx,
+        { messageId: reply?.messageId as string, parentId: posted[0]?.messageId ?? null, seq: 1 },
+        reply?.body as string
+      )
+    ).toEqual({ role: 'assistant', text: '', model: 'model-a', form });
+  });
+
+  it('control: a reply with no text and an empty steps list records nothing', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'hi' }]);
+    await transcripts.opening(asked);
+    await transcripts.reply(asked, '', 'model-a', { steps: [] });
+    expect(posted).toHaveLength(1);
+  });
+
   it('keys each message id under the config key, so a server cannot confirm a guessed text', async () => {
     const text = 'restart the mail repo on prod-1';
     const rootUnder = async (cek: Uint8Array) => {
