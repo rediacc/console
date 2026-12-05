@@ -1497,7 +1497,7 @@ def control_pending_cli(tmp):
     """R20261117.6: `gc --superseded-by <sha>=pending:<lease-id>` records a pending row for a lease of the store, and refuses an id that names no other lease."""
     import types
 
-    _by_file("paths").on_sys_path(_CI.parent)
+    inserted = _by_file("paths").on_sys_path(_CI.parent)
     from rediacc_ci.dev import worktree_lease as lease
 
     sha = "ab" * 20
@@ -1521,6 +1521,12 @@ def control_pending_cli(tmp):
             )
     finally:
         lease._unlanded_of = real
+        if inserted:
+            sys.path.remove(str(_CI.parent))
+    # CONTROL: the path this control added is gone again (review 4d305588.3).
+    check(
+        "the CI root does not leak into sys.path", str(_CI.parent) in sys.path and inserted, False
+    )
 
 
 def control_drill(tmp):
