@@ -4,12 +4,12 @@
  * ai-chat-history.ts and ai-chat-history-reply.ts).
  */
 
-import { type AiReplyStep, boundedStepOutputs } from '@rediacc/shared/ai/seal';
-import { getCommand } from '@rediacc/shared/cli-contract';
-import { maskParams } from '@rediacc/shared/cli-contract/mask';
-import { listProxyTools } from '@rediacc/shared/mcp/registry';
-import type { RanCommand } from '../ai/context-trim.js';
-import type { ChatRun } from './ai-request-schemas.js';
+import { type AiReplyStep, boundedStepOutputs } from "@rediacc/shared/ai/seal";
+import { getCommand } from "@rediacc/shared/cli-contract";
+import { maskParams } from "@rediacc/shared/cli-contract/mask";
+import { listProxyTools } from "@rediacc/shared/mcp/registry";
+import type { RanCommand } from "../ai/context-trim.js";
+import type { ChatRun } from "./ai-request-schemas.js";
 
 /** The contract path of one registry tool ("repo_list" -> "repo list"); undefined for any other tool. */
 export function pathKeyOfTool(name: string): string | undefined {
@@ -25,8 +25,8 @@ export function pathKeyOfRun(run: ChatRun): string | undefined {
 
 /** The line, outcome, rows and summary a page-sent run carries, each only when present. */
 export function outcomeFieldsOf(
-  run: ChatRun
-): Pick<RanCommand, 'commandLine' | 'ok' | 'warnings' | 'rows' | 'summary'> {
+  run: ChatRun,
+): Pick<RanCommand, "commandLine" | "ok" | "warnings" | "rows" | "summary"> {
   return {
     ...(run.commandLine ? { commandLine: run.commandLine } : {}),
     ...(run.ok === undefined ? {} : { ok: run.ok }),
@@ -37,7 +37,9 @@ export function outcomeFieldsOf(
 }
 
 /** The commands of one earlier reply the model's run record names. */
-export function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[] {
+export function ranCommandsOf(
+  runs: readonly ChatRun[] | undefined,
+): RanCommand[] {
   return (runs ?? []).flatMap((run) => {
     const pathKey = pathKeyOfRun(run);
     if (!pathKey) return [];
@@ -58,7 +60,7 @@ export function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[
  */
 export function maskedStepInput(
   toolName: string,
-  input: Record<string, unknown>
+  input: Record<string, unknown>,
 ): Record<string, unknown> {
   const entry = listProxyTools().find((e) => e.name === toolName);
   const command = entry ? getCommand(entry.command) : undefined;
@@ -66,10 +68,11 @@ export function maskedStepInput(
   const positionals = new Set(command.positionals.map((p) => p.name));
   return Object.fromEntries(
     Object.entries(input).map(([key, value]) => {
-      if (positionals.has(key)) return [key, maskParams(undefined, { [key]: value })[key]];
-      const long = key.replaceAll('_', '-');
+      if (positionals.has(key))
+        return [key, maskParams(command, { [key]: value })[key]];
+      const long = key.replaceAll("_", "-");
       return [key, maskParams(command, { [long]: value })[long]];
-    })
+    }),
   );
 }
 
@@ -85,10 +88,10 @@ export function maskedSteps(steps: readonly AiReplyStep[]): AiReplyStep[] {
           calls: step.calls.map((call) =>
             call.input === undefined
               ? call
-              : { ...call, input: maskedStepInput(call.toolName, call.input) }
+              : { ...call, input: maskedStepInput(call.toolName, call.input) },
           ),
         }
-      : step
+      : step,
   );
 }
 
@@ -101,7 +104,10 @@ export function formSubCallId(toolCallId: string, index: number): string {
 }
 
 /** The index of the form command `callId` runs, when it is one of the form `toolCallId`; else undefined. */
-export function formSubCallIndex(toolCallId: string, callId: string): number | undefined {
+export function formSubCallIndex(
+  toolCallId: string,
+  callId: string,
+): number | undefined {
   const prefix = `${toolCallId}_form`;
   if (!callId.startsWith(prefix)) return undefined;
   const rest = callId.slice(prefix.length);
