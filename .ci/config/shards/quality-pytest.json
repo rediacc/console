@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-04T23:15:01.674Z",
+  "generatedAt": "2026-12-05T00:19:34.041Z",
   "legs": [
     {
       "index": 1,
@@ -666,6 +666,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_ci_category.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_identity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_fixset_scope.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_land_trigger.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lessons_weekly.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_loop_next.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_plan_priority.py",
