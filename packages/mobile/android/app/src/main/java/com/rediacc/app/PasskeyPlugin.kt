@@ -108,22 +108,10 @@ class PasskeyPlugin : Plugin() {
         } catch (_: Exception) {
             null
         }
-        if (host == null || !RpIds.allowed(rpId?.ifEmpty { host }, host)) {
+        if (host == null || !RpIds.allowed(RpIds.effective(rpId, host), host)) {
             call.reject("the passkey's site does not match the selected server", "rp-mismatch")
             return null
         }
         return raw
-    }
-}
-
-/** RP ID scoping, pure for the JVM tests. */
-object RpIds {
-    /** WebAuthn's rule: the RP ID is the origin's host or a registrable parent of it (no bare public suffix check here). */
-    fun allowed(rpId: String?, host: String): Boolean {
-        if (rpId.isNullOrEmpty()) return false
-        val rp = rpId.lowercase()
-        val h = host.lowercase()
-        if (!rp.contains('.')) return false
-        return h == rp || h.endsWith(".$rp")
     }
 }

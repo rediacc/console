@@ -57,4 +57,13 @@ class RpIdsTest {
         assertFalse(RpIds.allowed(null, "eu.rediacc.cloud"))
     }
 
+    @Test
+    fun emptyRpIdFallsBackToTheHostAndMissingStaysMissing() {
+        val host = "eu.rediacc.cloud"
+        assertEquals("rediacc.cloud", RpIds.effective("rediacc.cloud", host))
+        assertEquals(host, RpIds.effective("", host))
+        assertNull(RpIds.effective(null, host))
+        assertTrue(RpIds.allowed(RpIds.effective("", host), host))
+        assertFalse(RpIds.allowed(RpIds.effective(null, host), host))
+    }
 }
