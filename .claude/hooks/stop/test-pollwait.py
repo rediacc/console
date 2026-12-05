@@ -286,9 +286,118 @@ ck(
     calm,
 )
 
+print("== 5. REDIRECTIONS AND A FILE NAMED BY AN EARLIER LITERAL ASSIGNMENT ==")
+logdir = work / "logs"
+logdir.mkdir()
+(logdir / "x.log").write_text("step one\nbatch rc=0\n", encoding="utf-8")
+(logdir / "y.log").write_text("step one\n", encoding="utf-8")
+BATCH = "'^batch rc='"
+
+
+def until_grep(file_word: str, redirect: str = "2>/dev/null") -> str:
+    return "until grep -q %s %s %s; do %s 30; done" % (BATCH, file_word, redirect, NAP)
+
+
+for redir in ("2>/dev/null", ">/dev/null", "2>&1", ">/dev/null 2>&1"):
+    r = P.condition(until_grep(str(logdir / "x.log"), redir))
+    ck(
+        "a %s redirection is stripped before parsing, so the grep is evaluable" % redir,
+        r and r["argv"] is not None and P.evaluate(r) == "matches now",
+        r,
+    )
+r = P.condition(until_grep(str(logdir / "y.log")))
+ck(
+    "control: the same stripped shape on a file without the line reads no match",
+    P.evaluate(r) == "no match now",
+    r,
+)
+r = P.condition(until_grep(str(logdir / "x.log")))
+ck(
+    "the stripped redirection leaves no stray fd word in the condition text",
+    r and " 2" not in r["text"].replace("2>", ""),
+    r,
+)
+r = P.condition("grep -q 'a>b' %s; until false; do %s 5; done" % (logdir / "x.log", NAP))
+ck(
+    "control: a > inside a quoted pattern is not a redirection",
+    r and r["argv"] and "a>b" in r["argv"],
+    r,
+)
+
+r = P.condition(
+    "cd %s; L=logs/x.log; until grep -q %s $L 2>/dev/null; do %s 30; done" % (work, BATCH, NAP)
+)
+ck(
+    "a variable assigned a literal earlier resolves, relative to the command's cd",
+    r
+    and r["argv"]
+    and r["argv"][-1] == str(work / "logs" / "x.log")
+    and P.evaluate(r) == "matches now",
+    r,
+)
+r = P.condition(
+    "L=%s; until grep -q %s ${L} 2>/dev/null; do %s 30; done" % (logdir / "y.log", BATCH, NAP)
+)
+ck(
+    "an absolute literal assignment resolves through ${L} and reads no match",
+    r and P.evaluate(r) == "no match now",
+    r,
+)
+r = P.condition(
+    "L=.ci/cache/pause/x.log; until grep -q %s $L 2>/dev/null; do %s 30; done" % (BATCH, NAP),
+    cwd=str(work),
+)
+ck(
+    "with no cd, a relative literal resolves against the session cwd",
+    r and r["argv"] and r["argv"][-1] == str(work / ".ci/cache/pause/x.log"),
+    r,
+)
+r = P.condition(
+    "L=%s; until grep -q %s $L 2>/dev/null; do %s 30; done" % (logdir / "absent.log", BATCH, NAP)
+)
+ck(
+    "a resolved file that does not exist yet reads no match, naming the absence",
+    P.evaluate(r) == "no match now (the file does not exist yet)",
+    r,
+)
+os.chmod(logdir / "y.log", 0)
+r = P.condition(
+    "L=%s; until grep -q %s $L 2>/dev/null; do %s 30; done" % (logdir / "y.log", BATCH, NAP)
+)
+unreadable = P.evaluate(r)
+os.chmod(logdir / "y.log", 0o644)
+ck(
+    "control: an existing file grep cannot read stays unevaluated",
+    os.geteuid() == 0 or unreadable.startswith("unevaluated: grep rc=2"),
+    unreadable,
+)
+r = P.condition(
+    "L=$(ls -t %s/*.log | head -1); until grep -q %s $L 2>/dev/null; do %s 30; done"
+    % (logdir, BATCH, NAP)
+)
+ck(
+    "control: a variable assigned from a command substitution stays unevaluated",
+    r and r["argv"] is None and P.evaluate(r).startswith("unevaluated: ") and "L" in r["why"],
+    r,
+)
+r = P.condition("until grep -q %s $L 2>/dev/null; do %s 30; done" % (BATCH, NAP))
+ck(
+    "control: a variable the command never assigns stays unevaluated",
+    r and r["argv"] is None and "L" in r["why"],
+    r,
+)
+r = P.condition("until grep -q %s $L; do L=%s; %s 30; done" % (BATCH, logdir / "x.log", NAP))
+ck("control: an assignment AFTER the use does not resolve it", r and r["argv"] is None, r)
+r = P.condition("cd $HOME; L=logs/x.log; until grep -q %s $L; do %s 30; done" % (BATCH, NAP))
+ck(
+    "control: a relative file under a cd to a variable stays unevaluated",
+    r and r["argv"] is None,
+    r,
+)
+
 print()
-if Tally.count < 29:
-    print("VACUOUS: only %d checks ran; this suite has 29+" % Tally.count)
+if Tally.count < 45:
+    print("VACUOUS: only %d checks ran; this suite has 45+" % Tally.count)
     Tally.fails += 1
 print("%d checks, %d failures" % (Tally.count, Tally.fails))
 sys.exit(1 if Tally.fails else 0)

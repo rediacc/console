@@ -57,14 +57,113 @@ def _segments(command: str) -> list[list[str]]:
         if not cur and tok in _KEYWORDS:
             continue
         if not cur and tok.endswith("=$"):
-            continue  # `l=$` before a `$(` substitution
+            # `l=$` before a `$(` substitution: kept as its own segment so the assignment reads as non-literal.
+            out.append([tok])
+            continue
         cur.append(tok)
     if cur:
         out.append(cur)
     return out
 
 
-def _git_log_grep(words: list[str], cwd: str | None):
+_REDIR = re.compile(
+    r"\d*(?:&>>?|>>|>&|<&|>|<)(?:&?\d+-?|-|\s*(?:'[^']*'|\"[^\"]*\"|[^\s;&|()<>'\"]+))"
+)
+_VAR = re.compile(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?")
+_ASSIGN = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=(.*)", re.DOTALL)
+
+
+def strip_redirections(command: str) -> str:
+    """`command` without its shell redirections (`2>/dev/null`, `>/dev/null`, `2>&1`, ...), outside quotes only.
+
+    Live 2026-12-05: `until grep -q '^batch rc=' $L 2>/dev/null; ...` tokenized the `2` of `2>` as a second grep file, so the condition read `unevaluated: grep needs exactly one pattern and one file`.
+    """
+    out, i, quote, n = [], 0, "", len(command)
+    while i < n:
+        ch = command[i]
+        if quote:
+            out.append(ch)
+            if ch == quote:
+                quote = ""
+            elif ch == "\\" and quote == '"' and i + 1 < n:
+                out.append(command[i + 1])
+                i += 1
+            i += 1
+            continue
+        if ch in "'\"":
+            quote = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "\\" and i + 1 < n:
+            out.append(command[i : i + 2])
+            i += 2
+            continue
+        prev = command[i - 1] if i else " "
+        if prev.isspace() or prev in ";&|(":
+            m = _REDIR.match(command, i)
+            if m:
+                out.append(" ")
+                i = m.end()
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+class _Scope:
+    """What the command has said by the segment being read: the literal assignments made earlier and the directory its `cd` moved to."""
+
+    def __init__(self, cwd: str | None):
+        self.base = cwd if cwd and os.path.isabs(cwd) else None
+        self.base_why = "" if self.base else "relative path and no known working directory"
+        self.vars: dict[str, str | None] = {}
+
+    def read(self, words: list[str]) -> None:
+        """Record a segment's assignments or `cd`, in command order."""
+        if words and words[0] == "cd":
+            target = words[1] if len(words) == 2 else ""
+            if (
+                not target
+                or _EXPANSION.search(target)
+                or _GLOB.search(target)
+                or target.startswith("~")
+            ):
+                self.base, self.base_why = (
+                    None,
+                    "relative path after a cd to a non-literal directory",
+                )
+            elif os.path.isabs(target):
+                self.base, self.base_why = target, ""
+            elif self.base:
+                self.base = os.path.normpath(os.path.join(self.base, target))
+            return
+        if words and all(_ASSIGN.fullmatch(w) for w in words):
+            for w in words:
+                name, value = _ASSIGN.fullmatch(w).groups()
+                literal = value and not _EXPANSION.search(value) and not value.startswith("~")
+                self.vars[name] = value if literal else None
+
+    def path(self, word: str) -> tuple[str | None, str | None]:
+        """(absolute path, None) for a literal or earlier-literal-assigned word, (None, why) otherwise."""
+        m = _VAR.fullmatch(word)
+        if m:
+            name = m.group(1)
+            if name not in self.vars:
+                return None, "$%s is not assigned a literal earlier in the command" % name
+            if self.vars[name] is None:
+                return None, "$%s is assigned from a command substitution or expansion" % name
+            word = self.vars[name]
+        if _EXPANSION.search(word) or _GLOB.search(word):
+            return None, "the path %r carries a shell expansion" % word
+        if os.path.isabs(word):
+            return word, None
+        if not self.base:
+            return None, self.base_why
+        return os.path.normpath(os.path.join(self.base, word)), None
+
+
+def _git_log_grep(words: list[str], scope: _Scope):
     """(argv, None) for an allowlisted `git [-C dir] log ... --grep <pat>`, (None, why) for any other git log --grep, None when not one."""
     if not words or words[0] != "git":
         return None
@@ -110,17 +209,16 @@ def _git_log_grep(words: list[str], cwd: str | None):
         return None, "%d --grep patterns (one is evaluable)" % len(pats)
     if _EXPANSION.search(pats[0]):
         return None, "the --grep pattern carries a shell expansion"
-    if gdir is None:
-        gdir = cwd
-    if not gdir or _EXPANSION.search(gdir) or not os.path.isabs(gdir):
-        return None, "the repository directory is not a literal absolute path"
+    gdir, why = scope.path(gdir if gdir is not None else ".")
+    if why:
+        return None, "repository directory: %s" % why
     argv = ["git", "-C", gdir, "log", "--oneline", "-1", *flags, "--grep=" + pats[0]]
     if refs:
         argv += ["--end-of-options", *refs]
     return argv, None
 
 
-def _grep_q(words: list[str], cwd: str | None):
+def _grep_q(words: list[str], scope: _Scope):
     """(argv, None) for an allowlisted `grep -q <pat> <file>`, (None, why) for another quiet grep, None when not one."""
     if not words or words[0] != "grep":
         return None
@@ -150,13 +248,12 @@ def _grep_q(words: list[str], cwd: str | None):
         return None, "grep option %r is outside the evaluable set" % unknown[0]
     if len(pats) != 1 or len(rest) != 1:
         return None, "grep needs exactly one pattern and one file to be evaluable"
-    pat, path = pats[0], rest[0]
-    if _EXPANSION.search(pat) or _EXPANSION.search(path) or _GLOB.search(path):
-        return None, "the grep pattern or file carries a shell expansion"
-    if not os.path.isabs(path):
-        if not cwd or not os.path.isabs(cwd):
-            return None, "relative file and no known working directory"
-        path = os.path.join(cwd, path)
+    pat = pats[0]
+    if _EXPANSION.search(pat):
+        return None, "the grep pattern carries a shell expansion"
+    path, why = scope.path(rest[0])
+    if why:
+        return None, "grep file: %s" % why
     opts = "-q" + "".join(sorted(f for f in flags if len(f) == 1 and f != "q"))
     return ["grep", opts, "-e", pat, "--", path], None
 
@@ -168,9 +265,12 @@ def condition(command: str, cwd: str | None = None) -> dict | None:
     """
     if not is_poll_loop(command):
         return None
+    command = strip_redirections(command)
+    scope = _Scope(cwd)
     for words in _segments(command):
+        scope.read(words)
         for probe in (_git_log_grep, _grep_q):
-            got = probe(words, cwd)
+            got = probe(words, scope)
             if got is None:
                 continue
             argv, why = got
@@ -227,6 +327,9 @@ def evaluate(cond: dict, timeout: float = EVAL_TIMEOUT_S) -> str:
         return "matches now"
     if done.returncode == 1:
         return "no match now"
+    if not os.path.exists(argv[-1]):
+        # A loop waiting for a log line usually starts before the log exists, so an absent file is a state, not a probe failure.
+        return "no match now (the file does not exist yet)"
     return "unevaluated: grep rc=%d %s" % (done.returncode, _clip(done.stderr or ""))
 
 
