@@ -3322,18 +3322,13 @@ def branch_sync_block(root, floor=None, note=None):
 
 
 def red_unrouted_stop_rows(event, session_id, root):
-    """`red_unrouted_rows` for one Stop event: the briefs under the store of `root`, the session's own sub-agents, the event's transcript."""
+    """`red_unrouted_rows` for one Stop event: the briefs under the store of `root`, the session's own sub-agents, the event's transcript. The store is wl_core's process-free read of the common dir (`_repo_git_dirs`, memoized per stop), so the check starts no git (test_wl_stop_speed_git.py)."""
     import wl_roster
 
-    common = subprocess.run(
-        ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    ).stdout.strip()
-    if not common:
+    dirs = C._repo_git_dirs(root)
+    if dirs is None:
         return []
+    common = dirs[1]
     metas = wl_roster.load_metas(
         wl_roster.session_subagents_dir(event.get("cwd") or str(root), session_id)
     )
