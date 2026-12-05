@@ -1,5 +1,5 @@
 /**
- * `npm run mobile -- android e2e`: the store app on this host's emulator, driven by Maestro
+ * `npx tsx packages/mobile/scripts/mobile.ts android e2e`: the store app on this host's emulator, driven by Maestro
  * (PLAN-ai-security-fixes-mobile Design J8, box MO6).
  *
  * The run, in order, each step named in the output and the report:

@@ -55,12 +55,12 @@ jobs:
 
       - name: Build the simulator app
         run: |
-          npm run mobile -- ios sim
+          npx tsx packages/mobile/scripts/mobile.ts ios sim
           test -d packages/mobile/ios/build/sim/App.app
 
       - name: Build the unsigned archive
         run: |
-          npm run mobile -- ios archive --unsigned
+          npx tsx packages/mobile/scripts/mobile.ts ios archive --unsigned
           test -d packages/mobile/ios/build/App.xcarchive
 
       - name: "Smoke: boot a simulator, install and launch the app"

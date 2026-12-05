@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * npm run docs:proof [-- --triage] [-- --root <dir>] [-- --base <rev>] -- the local docs-proof command
+ * npx tsx scripts/docs-proof/cli.ts [--triage] [--root <dir>] [--base <rev>] -- the local docs-proof command
  * (PLAN-ui-findings-docs-proof.md D3, box B3).
  *
  * With no flag it runs the gate (scripts/gates/check-docs-proofs.ts). With `--triage` it scans, then runs one Sonnet

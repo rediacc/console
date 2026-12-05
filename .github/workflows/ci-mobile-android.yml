@@ -59,18 +59,18 @@ jobs:
         run: |
           (cd packages/mobile && npx vitest run)
           eval "$(PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain env)"
-          npm run mobile -- android test
+          npx tsx packages/mobile/scripts/mobile.ts android test
 
       - name: Build the debug APK
         run: |
           eval "$(PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain env)"
-          npm run mobile -- android debug
+          npx tsx packages/mobile/scripts/mobile.ts android debug
           test -s packages/mobile/android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Build the unsigned AAB
         run: |
           eval "$(PYTHONPATH=.ci python3 -m rediacc_ci.setup.mobile_toolchain env)"
-          npm run mobile -- android bundle --unsigned
+          npx tsx packages/mobile/scripts/mobile.ts android bundle --unsigned
           test -s packages/mobile/android/app/build/outputs/bundle/release/app-release.aab
 
       # The published names (rediacc_ci.deploy.upload_mobile_to_r2.ARTIFACTS).

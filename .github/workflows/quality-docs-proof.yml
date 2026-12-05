@@ -1,7 +1,7 @@
 name: Docs Proof
 
 # PLAN-ui-findings-docs-proof.md D3, box B4. Runs the docs-proof gate (check:ci-docs-proofs). When the gate finds
-# stale proofs and the review model secret is present, `npm run docs:proof -- --triage` runs in-run (one model call
+# stale proofs and the review model secret is present, `npx tsx scripts/docs-proof/cli.ts --triage` runs in-run (one model call
 # per stale section, verdicts cached by (proof, oldHash, newHash)); the job passes when every stale section is
 # APPROVEd and the gate then re-runs green. The approval rows and the report are uploaded either way. With no key the
 # job fails and names the local command. The model CLI is the native binary the pinned Agent SDK already installs
@@ -69,17 +69,17 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ env.BWS_ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           if [ -z "${CLAUDE_CODE_OAUTH_TOKEN}" ]; then
-            echo "::error::the docs-proof gate found stale proofs and no review model key is present; run 'npm run docs:proof -- --triage' locally and commit the approval rows"
+            echo "::error::the docs-proof gate found stale proofs and no review model key is present; run 'npx tsx scripts/docs-proof/cli.ts --triage' locally and commit the approval rows"
             exit 1
           fi
           export DOCS_PROOF_MODEL_CMD="$PWD/node_modules/@anthropic-ai/claude-agent-sdk-linux-x64/claude -p --model sonnet"
-          npm run docs:proof -- --triage
+          npx tsx scripts/docs-proof/cli.ts --triage
           npm run check:ci-docs-proofs
 
       - name: Fail on the gate when it did not pass and triage did not run
         if: ${{ !cancelled() && steps.gate.outputs.rc != '0' && steps.triage.outcome == 'skipped' }}
         run: |
-          echo "::error::check:ci-docs-proofs failed before triage could run (rc=${{ steps.gate.outputs.rc }}); fix it or run 'npm run docs:proof -- --triage' locally"
+          echo "::error::check:ci-docs-proofs failed before triage could run (rc=${{ steps.gate.outputs.rc }}); fix it or run 'npx tsx scripts/docs-proof/cli.ts --triage' locally"
           exit 1
 
       - name: Upload approval rows and report

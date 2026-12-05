@@ -1,5 +1,5 @@
 /**
- * `npm run mobile -- <platform> <action> [flags]`: builds and tests the store app (packages/mobile).
+ * `npx tsx packages/mobile/scripts/mobile.ts <platform> <action> [flags]`: builds and tests the store app (packages/mobile).
  *
  *   android debug              debug APK  -> android/app/build/outputs/apk/debug/app-debug.apk
  *   android bundle --unsigned  unsigned AAB -> android/app/build/outputs/bundle/release/app-release.aab
@@ -31,8 +31,8 @@ export const OUTPUTS = {
   iosArchive: join(PKG, 'ios/build/App.xcarchive'),
 } as const;
 
-const USAGE = `usage: npm run mobile -- android debug|bundle --unsigned|test|e2e
-       npm run mobile -- ios sim|archive --unsigned`;
+const USAGE = `usage: npx tsx packages/mobile/scripts/mobile.ts android debug|bundle --unsigned|test|e2e
+       npx tsx packages/mobile/scripts/mobile.ts ios sim|archive --unsigned`;
 
 export class MobileError extends Error {}
 

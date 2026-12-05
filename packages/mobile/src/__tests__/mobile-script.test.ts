@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { main, parseExports } from '../../scripts/mobile.js';
 
-describe('npm run mobile', () => {
+describe('mobile.ts', () => {
   it('reads the toolchain exports and expands $PATH', () => {
     const env = parseExports('export JAVA_HOME="/t/jdk"\nexport PATH="/t/jdk/bin:$PATH"\nnoise\n', {
       PATH: '/usr/bin',
