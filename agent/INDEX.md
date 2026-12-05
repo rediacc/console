@@ -670,7 +670,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-shell-command-gate-regex-fix.md` | compacted | 39 | 0 | 0 | 3165 |
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
 | `agent/plans/PLAN-silent-failure-sweep.md` | approved | 223 | 1 | 9 | 30040 |
-| `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 191 | 2 | 10 | 41267 |
+| `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 192 | 2 | 10 | 41650 |
 | `agent/plans/PLAN-site-entry-points.md` | approved | 162 | 3 | 8 | 23469 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
 | `agent/plans/PLAN-ssr-nav-locale.md` | compacted | 36 | 0 | 0 | 1976 |
