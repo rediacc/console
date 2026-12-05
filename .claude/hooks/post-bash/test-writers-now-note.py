@@ -1,18 +1,38 @@
 #!/usr/bin/env python3
 """writers_now_note: a due round at effort on is named once inside the turn, then held for NOTE_EVERY_MIN; a round inside the window, effort off, and a short session id stay silent. The capacity refill rides the same note and throttle: every free survey cluster below the floor of 12 is named with the free slots, live writers at the floor stay silent, a clock-due note below the floor carries the free clusters, and an exhausted survey names the next round."""
 
+import atexit
 import contextlib
 import datetime
 import importlib
 import importlib.util
 import os
 import pathlib
+import shutil
 import sys
 import tempfile
 import time
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
+
+
+def _drop_private_tmp(path):
+    """Remove the suite's private TMPDIR on exit, naming a failure on stderr rather than leaving it unsaid."""
+    try:
+        shutil.rmtree(path)
+    except OSError as exc:
+        print(
+            "%s: could not remove its private TMPDIR %s: %s" % (__file__, path, exc),
+            file=sys.stderr,
+        )
+
+
+# Every cache the code under test writes beneath TMPDIR (`wl_boxaudit.cache_path`'s `claude-worklist/`, reached through the bindings read) lands in one private directory this suite removes on exit, child processes included, so it leaves the TMPDIR it was given as it found it. Real runs keep their cache location.
+_PRIVATE_TMP = tempfile.mkdtemp(prefix="writers-now-note-")
+atexit.register(_drop_private_tmp, _PRIVATE_TMP)
+os.environ["TMPDIR"] = _PRIVATE_TMP
+tempfile.tempdir = None
 
 
 def _load_syspath():

@@ -6,14 +6,34 @@ Each case drives onboard.py as a subprocess with a synthetic event, a temp band-
 Run: python3 .claude/hooks/context/test-onboard-treemap.py
 """
 
+import atexit
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+
+def _drop_private_tmp(path):
+    """Remove the suite's private TMPDIR on exit, naming a failure on stderr rather than leaving it unsaid."""
+    try:
+        shutil.rmtree(path)
+    except OSError as exc:
+        print(
+            "%s: could not remove its private TMPDIR %s: %s" % (__file__, path, exc),
+            file=sys.stderr,
+        )
+
+
+# Every cache the code under test writes beneath TMPDIR (`wl_boxaudit.cache_path`'s `claude-worklist/`, reached through the bindings read) lands in one private directory this suite removes on exit, child processes included, so it leaves the TMPDIR it was given as it found it. Real runs keep their cache location.
+_PRIVATE_TMP = tempfile.mkdtemp(prefix="onboard-treemap-")
+atexit.register(_drop_private_tmp, _PRIVATE_TMP)
+os.environ["TMPDIR"] = _PRIVATE_TMP
+tempfile.tempdir = None
 ONBOARD = HERE / "onboard.py"
 SID = "cafe0000-1111-2222-3333-444444444444"
 REPO = HERE.parents[1]
