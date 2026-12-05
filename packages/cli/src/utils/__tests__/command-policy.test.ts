@@ -554,28 +554,58 @@ describe('a remote config, judged as the session names its member (D2)', () => {
           args,
         } as unknown as Command);
 
-      it('is judged as the owner of the new config, never opening the active session', async () => {
-        const { policyContext, cachedPolicyContext } = offline(unrenewable(), undefined);
+      it('is judged by the recorded member policy when the session cannot be opened, and allowed by it', async () => {
+        const { policyContext, cachedPolicyContext } = offline(unrenewable(), {
+          principal: MEMBER,
+          policy: allowing,
+        });
         await expect(init(['e2e-cli'])).resolves.toBeUndefined();
-        expect(policyContext).not.toHaveBeenCalled();
-        expect(cachedPolicyContext).not.toHaveBeenCalled();
+        expect(policyContext).toHaveBeenCalledTimes(1);
+        expect(cachedPolicyContext).toHaveBeenCalledTimes(1);
       });
 
-      it("is not refused by the active config's member policy", async () => {
+      it('is refused when the recorded member policy denies config init', async () => {
         const denyingInit = {
           org: { version: 1, defaults: { commands: { allow: ['*'], deny: ['config init'] } } },
         };
-        const policyContext = vi.fn(() =>
-          Promise.resolve({ principal: MEMBER, policy: denyingInit })
-        );
+        offline(unrenewable(), { principal: MEMBER, policy: denyingInit });
+        expect(await refusalCode(init(['e2e-cli']))).toBe('POLICY_DENIED');
+      });
+
+      it("is refused by the active config's member policy when the session opens", async () => {
+        const denyingInit = {
+          org: { version: 1, defaults: { commands: { allow: ['*'], deny: ['config init'] } } },
+        };
+        state.adapter = {
+          policyContext: () => Promise.resolve({ principal: MEMBER, policy: denyingInit }),
+        };
+        expect(await refusalCode(init(['e2e-cli']))).toBe('POLICY_DENIED');
+      });
+
+      it('control: passes when the member policy has no deny rule for config init', async () => {
+        state.adapter = {
+          policyContext: () => Promise.resolve({ principal: MEMBER, policy: allowing }),
+        };
+        await expect(init(['e2e-cli'])).resolves.toBeUndefined();
+      });
+
+      it('fails closed when the member policy cannot be read and none was recorded', async () => {
+        offline(unrenewable(), undefined);
+        const error = await init(['e2e-cli']).catch((e: unknown) => e);
+        expect((error as CliExitError).details?.[0]).toBe('POLICY_UNJUDGED');
+      });
+
+      it('control: under a local active config it is judged as the owner of the new config', async () => {
+        state.config = { version: 3 } as typeof state.config;
+        const policyContext = vi.fn();
         state.adapter = { policyContext };
         await expect(init(['e2e-cli'])).resolves.toBeUndefined();
         expect(policyContext).not.toHaveBeenCalled();
       });
 
-      it('is allowed for an agent too, which meets only the agent rules', async () => {
+      it('is allowed for an agent too when the recorded member policy allows it', async () => {
         mockIsAgent.mockReturnValue(true);
-        offline(unrenewable(), undefined);
+        offline(unrenewable(), { principal: MEMBER, policy: allowing });
         await expect(init(['e2e-cli'])).resolves.toBeUndefined();
       });
 

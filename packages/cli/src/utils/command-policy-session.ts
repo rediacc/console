@@ -80,8 +80,8 @@ export const LOCAL_VM_COMMANDS: ReadonlySet<string> = new Set([
  * token that cannot be renewed) the run is judged with the member policy the last opened session
  * recorded on this device (RemoteConfigAdapter.cachedPolicyContext). With no such record the run
  * is refused, naming the session error. The bare `config init` re-initializes the active config,
- * and `feedback report` sends the error ring. `config init <name>` is not judged here
- * (`createsConfig`), and the local ops VM verbs are LOCAL_VM_COMMANDS.
+ * and `feedback report` sends the error ring. `config init <name>` is judged by
+ * `createsConfig`, and the local ops VM verbs are LOCAL_VM_COMMANDS.
  */
 export const SESSION_OPTIONAL_COMMANDS: ReadonlySet<string> = new Set([
   'config init',
@@ -105,12 +105,13 @@ export type SessionRecovery =
   | 'creates-config';
 
 /**
- * `config init <name>` creates a fresh local config and acts through no other: it is judged as the
- * owner of the config it creates, which carries no policy yet, never by the active config's member
- * policy (vm:check 2026-11-27: `config init e2e-cli` under a remote default config whose token was
- * tied to another address failed POLICY_UNJUDGED and wrote nothing). A name already taken is
- * refused by the action itself, before it writes. The bare form re-initializes the ACTIVE config,
- * a remote one through its store, so it stays session-optional.
+ * `config init <name>` creates a fresh local config and acts through no other. Under a local or
+ * absent active config it is judged as the owner of the config it creates, which carries no policy
+ * yet. Under a remote active config the member policy still applies to it (a deny rule for
+ * `config init` covers the named form), judged like a session-optional run: the session first, the
+ * recorded member policy when it cannot be opened, a refusal when none was recorded. A name
+ * already taken is refused by the action itself, before it writes. The bare form re-initializes
+ * the ACTIVE config, a remote one through its store, so it is session-optional.
  */
 function createsConfig(commandPath: string, actionCommand: Command): boolean {
   if (commandPath !== 'config init') return false;

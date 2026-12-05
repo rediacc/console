@@ -16,7 +16,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -249,14 +249,31 @@ describe('a remote config whose server is unreachable', () => {
   });
 
   // vm:check 2026-11-27 (item #e7bba8d5): `config init e2e-cli` under a remote active config with no judgement kept failed POLICY_UNJUDGED and wrote nothing, so the e2e harness died with ENOENT on the new file.
-  it('creates a named config with no session kept, judged as the owner of the new config', async () => {
+  it('refuses a named config with no session kept, because the active remote config judges it', async () => {
     writeTokenFile(undefined);
     const created = join(configDir(), 'offline-fresh.json');
     const run = await rdc('config', 'init', 'offline-fresh');
-    expect(run.errors).not.toContain('POLICY_UNJUDGED');
+    expect(run.code).not.toBe(0);
+    expect(run.errors).toContain('POLICY_UNJUDGED');
+    expect(existsSync(created)).toBe(false);
+  });
+
+  it('creates a named config when the kept session allows config init', async () => {
+    writeTokenFile(ADMIN_CONTEXT);
+    const created = join(configDir(), 'offline-fresh.json');
+    const run = await rdc('config', 'init', 'offline-fresh');
+    expect(run.errors).not.toContain('POLICY_');
     expect(run.code).toBe(0);
     expect(JSON.parse(readFileSync(created, 'utf8')).remote).toBeUndefined();
-    expect(serverFetch).not.toHaveBeenCalled();
+  });
+
+  it('refuses a named config when the kept member policy refuses it', async () => {
+    writeTokenFile(MEMBER_CONTEXT);
+    const created = join(configDir(), 'offline-denied.json');
+    const run = await rdc('config', 'init', 'offline-denied');
+    expect(run.code).not.toBe(0);
+    expect(run.errors).toContain('POLICY_DENIED');
+    expect(existsSync(created)).toBe(false);
   });
 
   it('control: the bare config init re-initializes the active remote config and fails closed with no session kept', async () => {

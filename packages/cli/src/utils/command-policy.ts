@@ -267,8 +267,10 @@ const remoteJudgements = new WeakMap<RemoteConfigAdapter, Promise<RemotePolicyCo
  * cannot be opened the run is refused with that error, save for a recovery run and a
  * session-optional run judged with the recorded member policy (`sessionRecoveryOf`).
  *
- * A run that creates a config (`createsConfig`) is judged as the owner of that new config, whatever
- * the active one is.
+ * A run that creates a config (`createsConfig`) is judged by the active config too: under a remote
+ * one the member policy applies to it (an org deny rule for `config init` covers the named form),
+ * judged from the recorded member policy when the session cannot be opened, and refused when none
+ * was recorded. Otherwise it is judged as the owner of the new config, which has no policy yet.
  */
 async function localJudgement(
   recovery: SessionRecovery,
@@ -276,13 +278,13 @@ async function localJudgement(
 ): Promise<LocalJudgement | UnjudgedRun | null> {
   const kind = isAgentEnvironment() ? 'agent' : 'human';
   const owner: DecisionPrincipal = { kind, userEmail: '', orgRole: 'owner' };
-  if (recovery === 'creates-config') return { principal: owner, policy: null };
   const name = configService.getCurrentName();
   if (!(await configFileStorage.exists(name))) return { principal: owner, policy: null };
   const config = await configFileStorage.load(name);
   if (config.remote !== undefined) {
     return remoteOrOwner(kind, recovery, { commandPath, configName: name, remote: config.remote });
   }
+  if (recovery === 'creates-config') return { principal: owner, policy: null };
   if (config.policy === undefined) return { principal: owner, policy: null };
   const effective = localPolicyCeiling(config);
   for (const document of [effective.org, effective.team]) {
@@ -312,7 +314,8 @@ function remoteOrOwner(
   if (recovery === 'never-open') {
     return Promise.resolve({ principal: { kind, userEmail: '', orgRole: 'owner' }, policy: null });
   }
-  return remoteJudgement(kind, recovery, run);
+  // A run that creates a config meets the member policy like a session-optional one.
+  return remoteJudgement(kind, recovery === 'creates-config' ? 'cached' : recovery, run);
 }
 
 /**
