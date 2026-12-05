@@ -1,5 +1,5 @@
 {
-  "description": "Last code-to-docs sync point, read and written by the /docs-sync command (.claude/commands/docs-sync.md). The next run lists code changed since lastSync.commit to focus its scope.",
+  "description": "Last code-to-docs sync point, read and written by the /docs-sync command (.claude/commands/docs-sync.md). The next run lists code changed since lastSync.commit, and in each submodule since the sha pinned under lastSync.submodules (the submodule commit the console's gitlink named at lastSync.commit), to focus its scope.",
   "lastSync": {
     "commit": "6ec9b3d7d3",
     "at": "2026-12-03T10:27Z",
@@ -7,7 +7,7 @@
     "pages": 64,
     "findings": 0,
     "submodules": {
-      "private/account": "517b3a9647",
+      "private/account": "2129da8b7d",
       "private/elite": "2692f1e783",
       "private/homebrew-tap": "9c78e63a32",
       "private/renet": "614fa1e982"
