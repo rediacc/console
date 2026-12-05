@@ -484,7 +484,7 @@ _OWED_KINDS = ("live", "ci", "post-push", "operator", "code")
 
 
 def _owed_kind(owed) -> str:
-    """The `--owed` kind a `partial` investigation needs (the verb refuses a partial without one): the first owed clause's kind when it names a known one, else `code`, the open remainder of a box whose code landed with no owed clause recorded."""
+    """The `--owed` kind a `partial` investigation needs (the verb refuses a partial without one): the kind of the first owed clause that names a known one (an unknown kind is skipped, not taken), else `code`, the open remainder of a box whose code landed with no known owed clause."""
     for _clause, kind in owed or ():
         if kind in _OWED_KINDS:
             return kind

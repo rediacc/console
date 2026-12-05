@@ -942,6 +942,13 @@ def test_bind_a_cache_hit_is_answered_from_the_file_without_recomputing(bound, m
         bound.bindings()
 
 
+def test_owed_kind_takes_the_first_known_kind_and_skips_an_unknown_one():
+    """Review cf0d2bf7.1: the docstring promised `code` for a first unknown clause; the loop skips it and takes the first KNOWN kind."""
+    assert BA._owed_kind([("C1", "bogus"), ("C2", "live")]) == "live"
+    assert BA._owed_kind([("C1", "bogus")]) == "code"
+    assert BA._owed_kind([]) == "code"
+
+
 def test_bind_the_lister_reuses_a_lease_whose_signature_has_not_moved(bound):
     tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
     sha = _commit(tree, "b1.txt", _trailer("lease"))
