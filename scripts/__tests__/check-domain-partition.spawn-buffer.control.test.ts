@@ -63,4 +63,4 @@ if (!/domain-partition|partition|scripts\//i.test(text)) {
   );
   process.exit(1);
 }
-console.log('ok: a 2 MB git ls-files listing is read without ENOBUFS');
+console.log('  PASS  a 2 MB git ls-files listing is read without ENOBUFS');

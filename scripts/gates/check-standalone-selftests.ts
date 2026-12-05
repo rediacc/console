@@ -131,6 +131,18 @@ export const SELFTESTS: Readonly<Record<string, Standalone>> = {
   'scripts/__tests__/check-docs-proofs-resolve.test.ts': { args: [] },
   // check:ci-docs-proofs end to end on a real temp git repository: each red plant beside its green twin.
   'scripts/__tests__/check-docs-proofs.control.test.ts': { args: [] },
+  // the screenshot proofs (scripts/docs-proof/shots.ts): a changed component flags its page and image, an unchanged tree flags nothing.
+  'scripts/__tests__/check-docs-proofs-shots.test.ts': {
+    args: [],
+    controls: /^ok: (\d+) of \d+ docs-proof screenshot case/,
+  },
+  // the docs-proof triage module (scripts/docs-proof/triage.ts): its stale-section input and finding shapes, both directions.
+  'scripts/__tests__/check-docs-proofs-triage.test.ts': {
+    args: [],
+    controls: /^ok: (\d+) of \d+ docs-proof triage case/,
+  },
+  // check-domain-partition's tracked-file listing reads a 2 MB git ls-files whole instead of failing with ENOBUFS (0667277af8).
+  'scripts/__tests__/check-domain-partition.spawn-buffer.control.test.ts': { args: [] },
 };
 
 /** Where the table and the tree disagree over the pins selftests. */
