@@ -18,10 +18,10 @@ A receipt records two phases (`phases.renet`, `phases.account`, each `{required,
 
 `admit` is the rule the push guard applies. A receipt admits a push when its status is VERIFIED, its `tree` equals the pushed tree or its `inputs` digest equals the digest of the pushed tree, every side the push touches (`sides`) had its phase run, and `receipt.identity_refusal` keeps the identity rules for the surfaces of those sides: a clean console tree, each needed submodule checked out at its pointer and unmodified, and a renet build that is the renet pointer and unmodified when a surface needs one. A later commit outside the trigger paths keeps the `inputs` digest, so it costs no new VM run; any trigger blob or pointer move changes it.
 
-THE `--only` MERGE (agent/plans/PLAN-vmcheck-incremental.md V1). A FAILED receipt can be repaired step by step: a `--only` run of steps that receipt FAILED merges its rows into the receipt of the same tree, and vm_check re-judges the merged ledger with the verdict a full run uses, so the receipt becomes VERIFIED only when no failed step remains AND every required phase and area leg is proven. `merge_refusal` is the admission rule of that merge, and every rule is a refusal:
+THE `--only` MERGE (agent/plans/PLAN-vmcheck-incremental.md V1). A FAILED receipt can be repaired step by step: a `--only` run of steps that receipt FAILED or skipped merges its rows into the receipt of the same tree, and vm_check re-judges the merged ledger with the verdict a full run uses, so the receipt becomes VERIFIED only when no failed step remains AND every required phase and area leg is proven. `merge_refusal` is the admission rule of that merge, and every rule is a refusal:
 
   the base       is FAILED (`step-failed`), has no stop row (`--`), a clean teardown, and failed only phase steps: a failure in P0-P4 (`MANDATORY_STEPS`) or T is never merged, since those rows decide what every later step ran against
-  the run        carries `only` (the steps it named), each a step the base FAILED, at least one row per named step and every such row ok, no failed row anywhere, no stop row, a clean teardown, and a reason that only says it was narrowed (`phase-not-run`, `only-partial`)
+  the run        carries `only` (the steps it named, an external leg as its row id `X.<leg>`), each a step the base FAILED or SKIPPED (`repairable_step_ids`: a skip row is a step a failed prerequisite kept from running), at least one row per named step and every such row ok, no failed row anywhere, no stop row, a clean teardown, and a reason that only says it was narrowed (`phase-not-run`, `only-partial`)
   the identity   the run's `tree`, `inputs` and `submodules` equal the base's, its `dirty` is false, and its renet build (`built`, `modified`, `sha256`) equals the base's. The CLI runs from the console tree on every `rdc` call, so the tree is the CLI build identity.
 
 A merged receipt records each merge in `merged` (`runId`, `tree`, `inputs`, `steps`, `renet`, `submodules`), and `validate` holds every entry to the receipt it sits in: the same tree, inputs, submodules and renet build, no mandatory step, and on a VERIFIED receipt an ok row for every merged step. A merge that would leave the receipt NOT_VERIFIED is not written: the FAILED receipt stays, and the run says why.
@@ -363,12 +363,28 @@ def _base_refusal(base: dict[str, Any]) -> str | None:
     return None
 
 
+def base_refusal(base: dict[str, Any]) -> str | None:
+    """Why the receipt `base` takes no `--only` merge at all, or None. PURE."""
+    return _base_refusal(base)
+
+
+def repairable_step_ids(receipt: dict[str, Any]) -> list[str]:
+    """The ids of the rows `receipt` FAILED or SKIPPED (a step a failed prerequisite kept from running), in ledger order, each once: the steps a `--only` merge may replace. The mandatory chain, T and the stop row are never among them."""
+    out = list(failed_step_ids(receipt))
+    for row in receipt.get("steps") or []:
+        if isinstance(row, dict) and row.get("verdict") == "skip":
+            sid = str(row.get("id"))
+            if sid not in out and sid not in UNMERGEABLE_ROWS:
+                out.append(sid)
+    return out
+
+
 def _run_refusal(run: dict[str, Any], named: Sequence[str], failed: Sequence[str]) -> str | None:
     extra = [s for s in named if s not in failed]
     if extra:
-        return "the --only run names %s, which the FAILED receipt did not fail (it failed %s)" % (
-            ", ".join(extra),
-            ", ".join(failed),
+        return (
+            "the --only run names %s, which the FAILED receipt did not fail or skip (it failed or skipped %s)"
+            % (", ".join(extra), ", ".join(failed))
         )
     if run.get("status") == FAILED or failed_step_ids(run):
         return "the --only run has a failed row (%s)" % ", ".join(failed_step_ids(run) or ["?"])
@@ -424,7 +440,7 @@ def merge_refusal(base: dict[str, Any], run: dict[str, Any]) -> str | None:
         isinstance(e, dict) and e.get("runId") == run.get("runId") for e in base.get("merged") or []
     ):
         return "run %s is already part of this receipt" % run.get("runId")
-    return _run_refusal(run, named, failed_step_ids(base)) or _identity_mismatch(base, run)
+    return _run_refusal(run, named, repairable_step_ids(base)) or _identity_mismatch(base, run)
 
 
 def merge_steps(

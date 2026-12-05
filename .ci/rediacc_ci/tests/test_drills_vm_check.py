@@ -6735,3 +6735,100 @@ def test_an_explicit_clone_dir_wins_over_the_proof_tree(tmp_path: pathlib.Path) 
     _proof_git(clone, "checkout", "-q", "--detach", tip)
     env = {**_no_kept_clone(tmp_path), "CI_QUICK_CLONE_DIR": str(clone)}
     assert vm_check.resolve_pin(tree, tip, env) == (clone, tip)
+
+
+# --------------------------------------------------------------------------- --failed: rerun just what the current receipt failed or skipped
+
+
+def test_failed_parses_and_refuses_what_it_cannot_combine_with() -> None:
+    assert vm_check.parse_args(["--failed"], {}).failed is True
+    assert vm_check.parse_args([], {}).failed is False
+    for other in (["--only", "V1.2"], ["--dry-run"], ["--windows-client", "192.168.111.30"]):
+        with pytest.raises(SystemExit):
+            vm_check.parse_args(["--failed", *other], {})
+
+
+def _receipt_with(rows: list[tuple[str, str]], **over: Any) -> dict[str, Any]:
+    return {
+        "status": receipt_mod.FAILED,
+        "tree": TREE,
+        "runId": "vmc-base",
+        "reason": {"class": "step-failed", "detail": "x"},
+        "teardown": {"ok": True, "leftovers": []},
+        "steps": [{"id": sid, "verdict": verdict, "desc": sid} for sid, verdict in rows],
+        **over,
+    }
+
+
+def test_failed_rerun_ids_maps_failed_and_skipped_rows_to_only_ids() -> None:
+    """A FAIL or skip row of a nameable step is rerun by its id; a failed external leg row `X.<leg>` by its leg id; ok rows and the infra chain are not rerun."""
+    receipt = _receipt_with(
+        [
+            ("P0", "ok"),
+            ("A1.1", "FAIL"),
+            ("V1.1", "FAIL"),
+            ("V1.2", "skip"),
+            ("U1", "ok"),
+            ("X.multi-machine-11", "FAIL"),
+            ("XR", "ok"),
+            ("T", "ok"),
+        ]
+    )
+    ids, why = vm_check.failed_rerun_ids(receipt, TREE)
+    assert why == "", why
+    assert ids == frozenset({"A1.1", "V1.1", "V1.2", "multi-machine-11"}), ids
+
+
+@pytest.mark.parametrize(
+    ("receipt", "want"),
+    [
+        (None, "no current vm:check receipt"),
+        (
+            _receipt_with([("V1.2", "FAIL")], tree="9" * 40),
+            "is for tree 999999999999, not this tree",
+        ),
+        (_receipt_with([("V1.2", "ok")], status=receipt_mod.VERIFIED), "is VERIFIED"),
+        (_receipt_with([("XR", "FAIL")]), "XR, which --only cannot rerun"),
+        (_receipt_with([("V1.2", "FAIL"), ("--", "FAIL")]), "stopped part-way"),
+    ],
+)
+def test_failed_rerun_ids_refuses_by_name(receipt: dict[str, Any] | None, want: str) -> None:
+    ids, why = vm_check.failed_rerun_ids(receipt, TREE)
+    assert ids == frozenset()
+    assert want in why, why
+
+
+def test_failed_reruns_only_the_red_suite_and_merges_to_verified(tmp_path: pathlib.Path) -> None:
+    """End to end: a red A1.1 makes the receipt FAILED; `--failed` reruns A1.1 alone (no other suite, no fork) through `--only`, and the merge makes the receipt VERIFIED. CONTROL: a plain `--only` with no ids is refused, so the ids came from the receipt."""
+    red = make_world(tmp_path, suites={"A1.1": (1, "FAIL x\n1 failed\n")})
+    rc, out = run_merge(tmp_path, red)
+    assert rc == vm_check.EXIT_FAILED, out
+    world = make_world(tmp_path)
+    rc, out = run_merge(tmp_path, world, "--failed")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "--failed reruns A1.1 from receipt" in out, out
+    assert _npm_scripts(world) == ["check:ci-account-server"], _npm_scripts(world)
+    assert not [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"account"}).ok
+
+
+def test_failed_reruns_a_failed_step_and_the_steps_it_skipped(tmp_path: pathlib.Path) -> None:
+    """V1.1 failed, so V1.2-V1.7 and the extra drills that need its forks are skip rows; `--failed` reruns V1.1 and every skipped step, and the merge (which takes a skipped step as repairable) makes the receipt VERIFIED. CONTROL: `--only V1.1` alone stays NOT_VERIFIED (test_a_failure_that_stopped_the_battery_never_merges_to_verified)."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    rc, out = run_merge(tmp_path, _StaleRenetWorld(root))
+    assert rc == vm_check.EXIT_FAILED, out
+    world = make_world(tmp_path)
+    rc, out = run_merge(tmp_path, world, "--failed")
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
+
+
+def test_failed_on_a_verified_tree_is_refused_before_any_fleet_work(tmp_path: pathlib.Path) -> None:
+    run_merge(tmp_path, make_world(tmp_path))
+    world = make_world(tmp_path)
+    rc, out = run_merge(tmp_path, world, "--failed")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert "--failed refused before touching any fleet" in out, out
+    assert "is VERIFIED" in out, out
+    assert world.rdc_calls() == []

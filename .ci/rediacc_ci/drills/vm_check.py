@@ -1737,7 +1737,7 @@ class Options:
     selftest: bool = False
     keep_work: bool = False
     net_base: str = DEFAULT_NET_BASE
-    # `--only <id>[,...]` runs P0 plus the named steps alone, to iterate one step without a full run; a run so narrowed writes a run record, never receipt.json, and is never VERIFIED itself (`_finish`). When it names only steps the FAILED receipt of its tree failed, and keeps that receipt's tree and build identity, its rows merge into that receipt, which is re-judged whole (`_merge_into_failed`, `vm_tier.merge_refusal`).
+    # `--only <id>[,...]` runs P0 plus the named steps alone, to iterate one step without a full run; a run so narrowed writes a run record, never receipt.json, and is never VERIFIED itself (`_finish`). When it names only steps the FAILED receipt of its tree failed or skipped, and keeps that receipt's tree and build identity, its rows merge into that receipt, which is re-judged whole (`_merge_into_failed`, `vm_tier.merge_refusal`).
     only: frozenset[str] = frozenset()
     # `--dry-run` prints what the run would prove (sides, phases, areas and their legs) and touches nothing: no lock, no fleet, no gateway, no receipt.
     dry_run: bool = False
@@ -1748,6 +1748,8 @@ class Options:
     # `--windows-client <ip>` (Tier B, PLAN-windows-lane D14) routes the `vm_check_winclient.ROWS` calls through that Windows VM; `--rdc-exe <path>` stages that rdc.exe there instead of the bundle.
     windows_client: str = ""
     rdc_exe: str = ""
+    # `--failed` reads the current receipt (`receipt.json`) and, when it is the FAILED receipt of this very tree, reruns exactly its failed and skipped steps and failed external legs through the `--only` path (`failed_rerun_ids`), so the merge can repair the receipt; any other receipt is refused by name before any fleet work.
+    failed: bool = False
 
 
 def only_step_ids() -> frozenset[str]:
@@ -1773,6 +1775,7 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
     parser.add_argument("--machine", default="")
     parser.add_argument("--wait", dest="wait_s", type=float, default=DEFAULT_WAIT_S)
     parser.add_argument("--only", default="")
+    parser.add_argument("--failed", action="store_true")
     parser.add_argument("--dry-run", dest="dry_run", action="store_true")
     parser.add_argument("--paths", action="append", default=[])
     parser.add_argument("--commit", default="")
@@ -1811,6 +1814,16 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
         parser.error("--paths only applies with --dry-run")
     if ns.dry_run and ns.only:
         parser.error("--dry-run and --only do not combine: --only is an iteration run")
+    if ns.failed and ns.only:
+        parser.error(
+            "--failed reads its steps from the current receipt, so it does not combine with --only"
+        )
+    if ns.failed and ns.dry_run:
+        parser.error("--failed reruns steps; --dry-run judges nothing")
+    if ns.failed and ns.windows_client:
+        parser.error(
+            "--windows-client does not combine with --failed: its rows merge into no receipt"
+        )
     if paths_ and ns.base is not None:
         parser.error("--paths replaces the diff, so --base has nothing to name")
     if ns.base is not None:
@@ -1842,7 +1855,51 @@ def parse_args(argv: Sequence[str], environ: Mapping[str, str] | None = None) ->
         commit=ns.commit,
         windows_client=ns.windows_client,
         rdc_exe=ns.rdc_exe,
+        failed=ns.failed,
     )
+
+
+def failed_rerun_ids(receipt: Mapping[str, Any] | None, tree: str) -> tuple[frozenset[str], str]:
+    """`--failed`: (the `--only` ids to rerun, "") from the current receipt, or (empty, why) when it names nothing this run may rerun. The receipt must be the FAILED receipt of `tree` that a `--only` merge takes (`vm_tier.base_refusal`); every FAIL or skip row becomes its `--only` id (an external leg row `X.<leg>` its leg id), and a row `--only` cannot name refuses the whole rerun by name. PURE."""
+    if receipt is None:
+        return frozenset(), "no current vm:check receipt (%s/%s); run the whole check" % (
+            receipt_mod.CACHE_DIR,
+            receipt_mod.LATEST,
+        )
+    if receipt.get("tree") != tree:
+        return frozenset(), (
+            "the current receipt (run %s) is for tree %s, not this tree %s; run the whole check"
+            % (receipt.get("runId"), str(receipt.get("tree"))[:12], tree[:12])
+        )
+    if receipt.get("status") != receipt_mod.FAILED:
+        return frozenset(), (
+            "the current receipt of tree %s (run %s) is %s, and only a FAILED receipt names steps to rerun"
+            % (tree[:12], receipt.get("runId"), receipt.get("status"))
+        )
+    refused = receipt_mod.base_refusal(dict(receipt))
+    if refused is not None:
+        return frozenset(), refused
+    steps, legs = only_step_ids(), only_leg_ids()
+    ids: set[str] = set()
+    stuck: list[str] = []
+    for row in receipt.get("steps") or []:
+        if not isinstance(row, dict) or row.get("verdict") not in ("FAIL", "skip"):
+            continue
+        sid = str(row.get("id"))
+        if sid in steps:
+            ids.add(sid)
+        elif sid.startswith(EXTERNAL_ROW) and sid[len(EXTERNAL_ROW) :] in legs:
+            ids.add(sid[len(EXTERNAL_ROW) :])
+        elif sid not in stuck:
+            stuck.append(sid)
+    if stuck:
+        return frozenset(), (
+            "the current receipt failed or skipped %s, which --only cannot rerun; run the whole check"
+            % ", ".join(stuck)
+        )
+    if not ids:
+        return frozenset(), "the current receipt names no failed or skipped step to rerun"
+    return frozenset(ids), ""
 
 
 # --------------------------------------------------------------------------- the check
@@ -2236,6 +2293,17 @@ class VmCheck:
         self.say("\n=== %s %s ===" % (NAME, self.run_id))
         self.tree = self.git("rev-parse", "HEAD^{tree}")
         self.head = self.git("rev-parse", "HEAD")
+        if self.opts.failed:
+            current = receipt_mod.read_latest(self.root)
+            ids, why = failed_rerun_ids(current, self.tree)
+            if why:
+                self.say("vm:check: --failed refused before touching any fleet: %s" % why)
+                return EXIT_NOT_VERIFIED
+            self.opts = dataclasses.replace(self.opts, only=ids)
+            self.say(
+                "vm:check: --failed reruns %s from receipt %s of tree %s"
+                % (", ".join(sorted(ids)), (current or {}).get("runId"), self.tree[:12])
+            )
         if self.opts.changed and not self._evaluate_trigger():
             return EXIT_VERIFIED
         if not self.opts.changed and not self.opts.only:
@@ -4810,7 +4878,16 @@ class VmCheck:
                 else None
             ),
             # The steps an `--only` run named, which `vm_tier.merge_refusal` reads; absent on a full run.
-            **({"only": sorted(self.opts.only)} if self.opts.only else {}),
+            # An external leg is named by its leg id and recorded by its row id (`X.<leg>`), the id a merge matches against the FAILED receipt's rows.
+            **(
+                {
+                    "only": sorted(
+                        EXTERNAL_ROW + s if s in only_leg_ids() else s for s in self.opts.only
+                    )
+                }
+                if self.opts.only
+                else {}
+            ),
             # How the A1 leg (`a1_judge`) and the renet leg (`renet_reuse`) were proven; absent when the run reached neither.
             **({"legs": {k: dict(v) for k, v in self.legs.items()}} if self.legs else {}),
             "startedAt": _iso(self.started_at),
