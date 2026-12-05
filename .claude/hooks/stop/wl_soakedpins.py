@@ -42,10 +42,20 @@ def _git(repo, args):
 
 
 def _declared_epics(root):
+    """The set of epic ids the ledger declares (the `id` field of each row; ids named only in a row's `covers` do not count), or None when the ledger cannot be read."""
     try:
-        return (pathlib.Path(root) / "agent/worklist/epics.jsonl").read_text(encoding="utf-8")
+        text = (pathlib.Path(root) / "agent/worklist/epics.jsonl").read_text(encoding="utf-8")
     except OSError:
         return None
+    ids = set()
+    for line in text.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and isinstance(row.get("id"), str):
+            ids.add(row["id"])
+    return ids
 
 
 def _in_ledger(ledger, task):

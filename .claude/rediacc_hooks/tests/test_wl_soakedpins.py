@@ -423,6 +423,19 @@ def test_a_task_that_is_only_a_piece_of_a_declared_id_is_not_declared(tmp_path) 
     assert SP.task_declared(tmp_path, "29d3123a")
 
 
+def test_a_partial_or_covered_id_is_not_a_declared_task(tmp_path) -> None:
+    """Review a635e2d1.2: a declared id is matched whole, never as a substring of the ledger text or as an id a row only covers."""
+    _bump_repo(tmp_path)
+    ledger = tmp_path / "agent/worklist/epics.jsonl"
+    ledger.write_text('{"id": "abcd1234", "covers": ["99887766"]}\n')
+    assert SP.task_declared(tmp_path, "abcd1234")
+    assert not SP.task_declared(tmp_path, "abcd12")
+    assert not SP.task_declared(tmp_path, "99887766")
+    # Silent control: a trailer naming the partial id resolves to nothing, the whole one resolves.
+    _sh(tmp_path, "git", "commit", "-q", "--allow-empty", "-m", "x\n\nPR-TASK: abcd12\n")
+    assert SP.resolve_task(tmp_path) == "abcd1234"
+
+
 def test_a_report_older_than_this_run_is_not_committed(tmp_path) -> None:
     _bump_repo(tmp_path)
     assert SP.commit_report(tmp_path, since=time.time() + 60)["state"] == "none"
