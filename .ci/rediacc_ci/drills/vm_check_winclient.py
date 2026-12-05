@@ -42,6 +42,7 @@ UNREACHABLE = "windows-client-unreachable"
 STAGE = "windows-client-stage"
 NOT_RUN = "windows-client-not-run"
 VSCODE_ABSENT = "windows-client-vscode-absent"
+CLI_NOT_RUN_RC = 127  # the script's exit code when the CLI never started
 
 USER_ENV = "WINDOWS_CLIENT_USER"
 DEFAULT_USER = "rdc"
@@ -129,7 +130,10 @@ def call_script(
             "if (Test-Path -LiteralPath $tokenFile) {"
             " $env:REDIACC_TOKEN = (Get-Content -Raw -LiteralPath $tokenFile).Trim() }"
         ),
+        "$global:LASTEXITCODE = $null",
         "& %s" % " ".join([*(ps_arg(p) for p in program), *(ps_arg(a) for a in args)]),
+        # A CLI that never started leaves $LASTEXITCODE $null, and `exit $null` exits 0: that would record a pass for a call that did not run.
+        "if ($null -eq $LASTEXITCODE) { exit %d }" % CLI_NOT_RUN_RC,
         "exit $LASTEXITCODE",
     ]
     return "\r\n".join(lines) + "\r\n"

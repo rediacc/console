@@ -432,3 +432,31 @@ def test_doctor_errors_reads_the_json_envelope() -> None:
     assert wc.doctor_errors('{"A": [{"name": "x", "status": "ok"}]}') == (True, [])
     assert wc.doctor_errors('noise {"A": [{"name": "x", "status": "error"}]}') == (True, ["A/x"])
     assert wc.doctor_errors("not json") == (False, [])
+
+
+def test_the_script_exits_nonzero_when_the_cli_never_started() -> None:
+    """Review 7fbcdcce.1: `exit $null` exits 0, so the script clears $LASTEXITCODE first and refuses a still-null code."""
+    script = wc.call_script(["node"], ["doctor"], {}, "dev")
+    lines = script.split("\r\n")
+    call = next(i for i, ln in enumerate(lines) if ln.startswith("& "))
+    assert lines[call - 1] == "$global:LASTEXITCODE = $null"
+    assert lines[call + 1] == "if ($null -eq $LASTEXITCODE) { exit %d }" % wc.CLI_NOT_RUN_RC
+    assert wc.CLI_NOT_RUN_RC != 0
+    assert (
+        lines[call + 2] == "exit $LASTEXITCODE"
+    )  # control: a started CLI still reports its own code
+
+
+def test_a_failing_vscode_connect_records_a_row_instead_of_raising(tmp_path: pathlib.Path) -> None:
+    """Review 7fbcdcce.2: the refusal text lives on vm_check (VSCODE_ABSENT), the stage tag here; a plain failure is a FAIL row, the absent text is NOT_VERIFIED."""
+    world = win_world(tmp_path, win_answers={("vscode", "connect"): (1, "", "boom\n")})
+    rc, out, receipt = tier_b(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    (row,) = [r for r in receipt["steps"] if r["id"] == wc.ROW_VSCODE]
+    assert row["verdict"] == "FAIL"
+    tmp_path_b = tmp_path / "b"
+    tmp_path_b.mkdir()
+    absent = (1, "", vm_check.VSCODE_ABSENT + "\n")
+    world = win_world(tmp_path_b, win_answers={("vscode", "connect"): absent})
+    rc, out, receipt = tier_b(tmp_path_b, world)
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
