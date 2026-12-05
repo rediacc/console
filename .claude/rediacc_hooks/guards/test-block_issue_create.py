@@ -42,6 +42,12 @@ WORK = pathlib.Path(
     'query { repository(owner:"o", name:"r") { issues(first:1) { nodes { number } } } }\n',
     encoding="utf-8",
 )
+# A query source padded past the 1 MiB read cap with the mutation after the padding (review ec911e35.1), and a small clean file as its control.
+(WORK / "big.graphql").write_text(
+    "#" * ((1 << 20) + 16)
+    + '\nmutation { createIssue(input:{repositoryId:"R", title:"x"}) { issue { number } } }\n',
+    encoding="utf-8",
+)
 (WORK / "body.json").write_text('{"title":"x"}\n', encoding="utf-8")
 # A FIFO with no writer: opening it blocks forever, which is how a `read_text` on any path the command names hung the pre-bash hook (review 81488a75.1).
 os.mkfifo(WORK / "query.fifo")
@@ -138,6 +144,11 @@ FIRE_SPEC = [
         False,
     ),
     (
+        "graphql unknown stdin source beside a file padded past the read cap",
+        "cat big.graphql | gh api graphql --input -",
+        False,
+    ),
+    (
         "curl -X POST",
         "curl -X POST -H 'Authorization: token t' "
         + GH_API_BASE
@@ -197,6 +208,10 @@ ADMIT_SPEC = [
     (
         "graphql read file copied from another read file",
         'F=read.graphql; cp read.graphql "$F.bak"; gh api graphql -F query=@"$F"',
+    ),
+    (
+        "graphql unknown stdin source beside a small clean file",
+        "cat read.graphql | gh api graphql --input -",
     ),
     ("graphql query from a FIFO", "gh api graphql -F query=@query.fifo"),
     ("graphql --input from a FIFO", "gh api graphql --input query.fifo"),
