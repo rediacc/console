@@ -667,6 +667,16 @@ def test_vm_verified_with_no_push_base_charges_every_side(tmp_path):
     assert A.vmcheck_admits_push(work) is False
 
 
+def test_vm_verified_answers_no_when_the_probe_module_cannot_be_imported(tmp_path, monkeypatch):
+    """Review 9b46327c.1: the docstring promises no for a failed import, so an ImportError must not reach the caller."""
+    work = push_ranged_repo(tmp_path, inputs_by=True)
+    monkeypatch.setitem(sys.modules, "wl_boxready", None)
+    assert A.vmcheck_admits_push(work) is False
+    # Silent control: with the module importable again the same repo admits.
+    monkeypatch.undo()
+    assert A.vmcheck_admits_push(work) is True
+
+
 def test_vm_verified_answers_no_outside_a_repo(tmp_path):
     assert A.vmcheck_admits_push(tmp_path / "not-a-repo") is False
 

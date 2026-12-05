@@ -380,7 +380,6 @@ def vmcheck_admits_push(root) -> bool:
         import wl_boxready as BR
     except ImportError:
         return False
-
     rc_head, head = _git(root, "rev-parse", "HEAD")
     rc_tree, tree = _git(root, "rev-parse", "HEAD^{tree}")
     head, tree = head.strip(), tree.strip()
