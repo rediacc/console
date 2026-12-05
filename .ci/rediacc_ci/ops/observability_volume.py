@@ -76,15 +76,15 @@ def real_transport(
 
 
 def cf_headers(env: Mapping[str, str]) -> dict[str, str]:
-    """Bearer token when `CLOUDFLARE_API_TOKEN` is set, else the Global API Key pair; VolumeError when neither is."""
-    token = env.get("CLOUDFLARE_API_TOKEN") or env.get("CF_API_TOKEN")
+    """Bearer token when `CF_JOB_TOKEN` or `CLOUDFLARE_API_TOKEN` is set, else the Global API Key pair; VolumeError when none is."""
+    token = env.get("CF_JOB_TOKEN") or env.get("CLOUDFLARE_API_TOKEN") or env.get("CF_API_TOKEN")
     if token:
         return {"Authorization": "Bearer %s" % token}
     key, email = env.get("CF_GLOBAL_API_KEY"), env.get("CF_EMAIL")
     if key and email:
         return {"X-Auth-Key": key, "X-Auth-Email": email}
     raise VolumeError(
-        "no Cloudflare credential: set CLOUDFLARE_API_TOKEN (or CF_GLOBAL_API_KEY and CF_EMAIL)"
+        "no Cloudflare credential: set CF_JOB_TOKEN or CLOUDFLARE_API_TOKEN (or CF_GLOBAL_API_KEY and CF_EMAIL)"
     )
 
 
@@ -93,6 +93,8 @@ def telemetry_headers(env: Mapping[str, str]) -> dict[str, str]:
 
     The long-lived scoped `CLOUDFLARE_API_TOKEN` carries no Workers Observability Write and answers this query 403, so preferring it (as `cf_headers` does, rightly, for GraphQL) made the Global-key route that secret-supply.json describes unreachable whenever both were bound.
     """
+    if env.get("CF_JOB_TOKEN"):
+        return cf_headers(env)
     key, email = env.get("CF_GLOBAL_API_KEY"), env.get("CF_EMAIL")
     if key and email:
         return {"X-Auth-Key": key, "X-Auth-Email": email}

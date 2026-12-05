@@ -1372,7 +1372,7 @@ def test_cf_auth_group_and_secret_supply_consumer_are_wired() -> None:
     )
     spec = json.loads((ROOT / ".ci" / "config" / "secret-supply.json").read_text(encoding="utf-8"))
     consumer = spec["consumers"]["mirror-config-store"]
-    assert consumer["required"] == ["CF_GLOBAL_API_KEY", "CF_EMAIL"]
+    assert consumer["required"] == ["CLOUDFLARE_JOB_MIRROR_CONFIG_STORE_TOKEN > CF_JOB_TOKEN"]
     # Review 6247005b.2: a csk1 row makes check_server_key read the target's own key.
     assert (
         "ACCOUNT_CONFIG_SERVER_KEY_BENCH_EU > ACCOUNT_CONFIG_SERVER_KEY_BENCH"
@@ -1949,3 +1949,16 @@ def test_the_real_reseal_script_round_trips_under_the_workers_crypto(tmp_path, m
         mod.reseal_server_key(ROOT, SRC, DST, STORE, forged)
     for secret in (SRC_KEY_VALUE, DST_KEY_VALUE, forged):
         assert secret not in str(info.value)
+
+
+def test_reexec_is_skipped_when_a_per_job_token_is_bound(monkeypatch) -> None:
+    for name in ("CF_MANAGEMENT_TOKEN", "CF_GLOBAL_API_KEY", "CF_EMAIL", "CF_JOB_TOKEN"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(mod.target_mod, "profile_bound", lambda _p: False)
+
+    def no_reexec(*_args, **_kwargs):
+        raise AssertionError("re-exec")
+
+    monkeypatch.setattr(mod.subprocess, "run", no_reexec)
+    monkeypatch.setenv("CF_JOB_TOKEN", "j")
+    assert mod._reexec(["--dry-run"]) is None

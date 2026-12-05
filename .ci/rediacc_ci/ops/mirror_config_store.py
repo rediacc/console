@@ -1584,7 +1584,7 @@ def _parser() -> argparse.ArgumentParser:
 def _reexec(argv: list[str]) -> int | None:
     """This run under the mirror-config-store profile, unless a credential is in the environment; None when it should run here."""
     have_key = os.environ.get("CF_GLOBAL_API_KEY") and os.environ.get("CF_EMAIL")
-    if os.environ.get("CF_MANAGEMENT_TOKEN") or have_key:
+    if os.environ.get("CF_JOB_TOKEN") or os.environ.get("CF_MANAGEMENT_TOKEN") or have_key:
         return None
     if target_mod.profile_bound(PROFILE):
         return None
