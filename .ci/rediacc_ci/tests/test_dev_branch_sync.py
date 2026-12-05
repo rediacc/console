@@ -511,3 +511,33 @@ def test_status_through_the_verb_is_read_only(two, monkeypatch, capsys):
         tip(two.landing),
         spike.must(two.main, "status", "--porcelain"),
     ) == before
+
+
+# ---- the land tail ------------------------------------------------------------
+
+
+def test_land_tail_copies_after_a_landing_land_and_skips_any_other_tree(two):
+    sha = commit(two.landing, {"other.txt": "b\n"}, "fix: landed in the landing tree")
+    lines = []
+    assert bs.land_tail(two.main, lines.append) == 0
+    assert lines == []
+    assert tip(two.main, "HEAD~0") == tip(two.landing, "%s~1" % LANDING)
+    assert bs.land_tail(two.landing, lines.append) == 0
+    assert "(cherry picked from commit %s)" % sha in spike.must(
+        two.main, "log", "-1", "--format=%B"
+    )
+    assert lines[-1] == "step sync-to-dev rc=0 (1 copied)"
+
+
+def test_land_tail_names_a_conflict_and_fails_its_step(two):
+    commit(
+        two.landing,
+        {"code.txt": "one\nLANDING\nthree\n"},
+        "fix: conflicting",
+        "Writer-Agent: agent-77",
+    )
+    commit(two.main, {"code.txt": "one\nDEV\nthree\n"}, "feat: dev edit")
+    lines = []
+    assert bs.land_tail(two.landing, lines.append) == 1
+    assert any(ln.startswith("stop: conflict") and "agent-77" in ln for ln in lines)
+    assert lines[-1] == "step sync-to-dev rc=1"

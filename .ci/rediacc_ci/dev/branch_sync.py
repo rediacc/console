@@ -1059,6 +1059,28 @@ def sync_to_dev(root, sha="", emit=None, note=None, held=False):
         lock.release()
 
 
+def land_tail(live, emit, note=None):
+    """The step a land runs after its picks while it holds the land lock: in the landing tree, every landed commit goes to the development branch at once (`sync_to_dev` with `held`); any other tree has nothing to copy and prints nothing. Returns the step's rc, 1 on a conflict (naming the writer who ports it) or a refusal, and prints one `step sync-to-dev rc=<n>` line."""
+    policy = spike.load_commit_policy()
+    if policy.tree_role(str(live)) != policy.ROLE_LANDING:
+        return 0
+    try:
+        copied, conflict = sync_to_dev(live, emit=emit, note=note or emit, held=True)
+    except SyncRefusedError as exc:
+        emit("stop: the copy to the development branch was refused: %s" % exc)
+        emit("step sync-to-dev rc=1")
+        return 1
+    if conflict is not None:
+        emit(
+            "stop: conflict: %s; writer %s ports it in a lease on the development tip with `%s: %s`, %d copied before it"
+            % (conflict.line(), conflict.writer or LEAD, SYNCED_KEY, conflict.sha, len(copied))
+        )
+        emit("step sync-to-dev rc=1")
+        return 1
+    emit("step sync-to-dev rc=0 (%d copied)" % len(copied))
+    return 0
+
+
 def _upward_row(w, sha, gates, filters, gh, note):
     """The Row for a named commit going up: a pending main hotfix, or a fix candidate of a red gate; anything else refuses by name."""
     full = _tip(w.root, sha)
