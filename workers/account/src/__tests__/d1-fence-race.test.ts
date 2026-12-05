@@ -41,6 +41,23 @@ describe('D1Fence overlapping probes', () => {
     expect(pending).toHaveLength(2); // served from the cache, no third probe
   });
 
+  it('keeps the newer answer when two probes started in the same millisecond and the older lands last', async () => {
+    const fence = new D1Fence(100, () => 0);
+    const { db, pending } = slowDb();
+
+    const older = fence.frozen(db);
+    const newer = fence.frozen(db);
+    expect(pending).toHaveLength(2);
+
+    pending[1]?.([{ present: 1 }]);
+    expect(await newer).toBe(true);
+    pending[0]?.([]);
+    expect(await older).toBe(false);
+
+    expect(await fence.frozen(db)).toBe(true);
+    expect(pending).toHaveLength(2);
+  });
+
   it('CONTROL: probes that resolve in order still refresh the cache', async () => {
     let clock = 0;
     const fence = new D1Fence(100, () => clock);
