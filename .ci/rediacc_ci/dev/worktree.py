@@ -45,6 +45,7 @@ from pathlib import Path
 
 from rediacc_ci import log, paths
 from rediacc_ci.dev import (
+    branch_sync,
     land_blame,
     landing,
     landing_promote,
@@ -133,6 +134,7 @@ SUBCOMMAND_HELP = {
     "unhold": worktree_lease.UNHOLD_HELP,
     "lease-hook": "The WorktreeCreate hook: reads the harness JSON on stdin, prints the tree path.\n",
     "gc-hook": "The WorktreeRemove hook: reads the harness JSON on stdin, exits non-zero on a kept tree.\n",
+    "sync": branch_sync.SYNC_HELP,
 }
 
 MAIN_HELP = """\
@@ -155,6 +157,7 @@ Commands:
   landing [--promote]  Make or reuse the landing tree; --promote moves the development branch in
   proof [--at <sha>|status]  Make or move the detached proof tree beside the main checkout; status prints its drift
   proof cycle --me <prefix>  One batch from the proof tree: freeze, vm, bench, live per target; prints the tick lines
+  sync [--status] [--to dev|landing] [<sha>]  Copy landing commits to the development branch, or a red-fix up
   leases [--json]   List every lease with owner, base, dirty count and unlanded commits (read-only)
   gc [options]      List lease trees and pins as DELETE or KEEP; --write deletes what passes
   hold <id> --item <worklist id> --reason <text>  Park a finished lease until that open item's work exists
@@ -937,6 +940,7 @@ COMMANDS = {
     "unhold": worktree_lease.cmd_unhold,
     "lease-hook": worktree_lease.cmd_lease_hook,
     "gc-hook": worktree_lease.cmd_gc_hook,
+    "sync": branch_sync.cmd_sync,
 }
 
 
