@@ -1926,7 +1926,7 @@ class Housekeeping:
     ) -> dict[str, str] | None:
         """{version id: why} for every version Phase 3 must not delete beyond `should_retain`, or None when the set cannot be completed (the caller then deletes nothing from the package).
 
-        Computed before any delete: the tag keeps (`ghcr_tag_keep`), then every child digest named by the manifest of a version that is kept (by a tag, or inside the count window), so deleting an old untagged child never breaks a kept multi-arch index. Children are read only when the package has a version to delete at all. A kept version whose manifest cannot be read (no digest, no registry token, a failed or unrecognised read) fails closed: the package is kept whole this run, and a real run latches as failed (a dry run says so without latching).
+        Computed before any delete: the tag keeps (`ghcr_tag_keep`), then every child digest named by the manifest of a version that is kept (by a tag, inside the count window, or inside the retention window), so deleting an old untagged child never breaks a kept multi-arch index. Children are read only when the package has a version to delete at all. A kept version whose manifest cannot be read (no digest, no registry token, a failed or unrecognised read) fails closed: the package is kept whole this run, and a real run latches as failed (a dry run says so without latching).
         """
         keep = self.ghcr_tag_keep(versions)
         ids = [jq_text(v.get("id")) for v in versions]
@@ -1938,8 +1938,7 @@ class Housekeeping:
         token: str | None = None
         problem = ""
         for i, version in enumerate(versions):
-            in_window = arith_cmp(i, "lt", self.keep_versions)
-            if ids[i] not in keep and not in_window:
+            if ids[i] not in keep and not retained[i]:
                 continue
             digest = version.get("name")
             if not isinstance(digest, str) or not digest.startswith("sha256:"):

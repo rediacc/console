@@ -1971,6 +1971,27 @@ def test_phase_3_keeps_the_untagged_children_of_a_kept_image_index() -> None:
     assert not any(a.endswith((_digest(80), _digest(76))) for a in manifests)
 
 
+def test_phase_3_keeps_the_children_of_an_index_kept_only_by_age_beyond_the_count() -> None:
+    """A version past `--versions` that the retention window alone keeps is a kept index too: its untagged old child (version 96) stays. Control: the old untagged version no kept index names (95) still goes."""
+    versions = [
+        _image_version(100, ago(1.5)),
+        _image_version(99, ago(2.5)),
+        _image_version(98, ago(3.5)),  # index 2: past --versions 2, kept by age (7 days)
+        _image_version(97, ago(30.5)),  # named by 98
+        _image_version(96, ago(31.5)),  # named by nothing
+    ]
+    code, _out, err, _calls = _port_alone(
+        "cleanup_packages",
+        ("--dry-run", "--versions", "2", "--days", "7"),
+        _keep_set_fixture(versions, curl=_registry_rules({98: [97]})),
+    )
+    assert code == 0
+    assert "Keeping version: 97 (tags: ): named by kept index 98" in err, err
+    assert "Would delete version: 97 (" not in err
+    assert "Would delete version: 96 (" in err
+    assert "Package rdc: would delete 1 of 5 versions" in err
+
+
 def test_phase_3_an_unreadable_index_keeps_its_package_and_fails_the_run() -> None:
     """Fail closed: when a kept index's children cannot be read, nothing of that package is deleted, the run latches as failed, and the other packages still run."""
     rdc = _old_versions(25, {21: ["stable"]})
