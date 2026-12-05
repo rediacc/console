@@ -432,3 +432,52 @@ def test_a_transient_502_on_the_run_read_is_retried(tmp_path, monkeypatch):
     flaky.write_text("1", encoding="utf-8")
     monkeypatch.setattr(hp, "GH_READ_ATTEMPTS", 1)
     assert "HTTP 502" in hp.run_refusal(str(w.root), w.base, RED_RUN)
+
+
+# ---------------------------------------------------------------- ASKED evidence (operator ruling ASKED 2026-12-05, #de5b8b92)
+
+ASKED_MINUTE = "2026-12-05T06:08Z"
+
+
+def test_an_asked_hotfix_is_admitted_when_the_caller_proves_the_minute(tmp_path):
+    w = World(tmp_path, messages=[hotfix_msg("ASKED:%s" % ASKED_MINUTE)])
+    hp = _hotfix_module()
+    proven = []
+
+    def asked_ok(minute):
+        proven.append(minute)
+        return True
+
+    why, facts = hp.hotfix_refusal(str(w.root), w.base, w.tip, asked_ok=asked_ok)
+    assert why == "", why
+    assert proven == [ASKED_MINUTE], "the minute handed over is the trailer's own"
+    assert facts["evidence"] == ["ASKED:%s" % ASKED_MINUTE]
+    assert facts["commits"] == [w.tip]
+
+
+def test_an_asked_hotfix_whose_minute_is_not_proven_is_refused(tmp_path):
+    w = World(tmp_path, messages=[hotfix_msg("ASKED:%s" % ASKED_MINUTE)])
+    hp = _hotfix_module()
+    why, facts = hp.hotfix_refusal(str(w.root), w.base, w.tip, asked_ok=lambda _minute: False)
+    assert "no operator answer in this session's transcript proves" in why, why
+    assert facts == {}
+
+
+def test_an_asked_hotfix_with_no_proof_supplied_stays_the_operators(tmp_path):
+    """The git-level hook has no transcript, so it passes no verifier: the control that the default did not loosen."""
+    w = World(tmp_path, messages=[hotfix_msg("ASKED:%s" % ASKED_MINUTE)])
+    hp = _hotfix_module()
+    why, _facts = hp.hotfix_refusal(str(w.root), w.base, w.tip)
+    assert "pushed by the operator" in why, why
+
+
+def test_a_range_mixing_asked_and_run_evidence_still_reads_the_run(tmp_path, monkeypatch):
+    w = World(
+        tmp_path,
+        messages=[hotfix_msg("ASKED:%s" % ASKED_MINUTE), hotfix_msg(GREEN_RUN)],
+    )
+    monkeypatch.setenv("PATH", w.env["PATH"])
+    monkeypatch.setenv("FX_RUNS", w.env["FX_RUNS"])
+    hp = _hotfix_module()
+    why, _facts = hp.hotfix_refusal(str(w.root), w.base, w.tip, asked_ok=lambda _minute: True)
+    assert "not a finished red run" in why, why

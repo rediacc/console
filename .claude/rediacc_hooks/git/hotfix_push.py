@@ -6,7 +6,7 @@ WHAT IS ADMITTED, every condition read, and any one that cannot be read refused:
 
   (1) the push sends local `main` to `origin`'s `main` as a fast-forward: the remote tip is an ancestor of the pushed commit, and the range between them holds 1 to `MAX_COMMITS` commits, none a merge;
   (2) every commit in that range is a well-formed `[hotfix]` by `commit_policy.hotfix_ok` (the tag, the trailer, at most `hotfix_max_files` paths), the same check `block_commit_on_main` and `commit-msg` apply at commit time;
-  (3) each commit carries exactly one `Hotfix-Evidence:` line, and it names a RUN (a bare run id, or an actions/runs URL of the console repository); `ASKED:<minute>` is the operator's own evidence and stays the operator's push;
+  (3) each commit carries exactly one `Hotfix-Evidence:` line, and it names a RUN (a bare run id, or an actions/runs URL of the console repository), or `ASKED:<minute>` when the caller hands over an `asked_ok(minute)` that proves the minute is an operator answer in the session's transcript (operator ruling ASKED 2026-12-05, #de5b8b92). The git-level `pre-push` hook has no transcript and passes none, so an `ASKED:` hotfix is refused there ("pushed by the operator") until a caller that can read the transcript wires a verifier; an unproven minute is refused, and an ASKED commit needs no run lookup;
   (4) a whole ci:quick receipt admits the pushed tree, judged by `block_unverified_push.read_receipt` and `receipt_refusal` (the release entry's reader), run as a process so this file adds no `sys.path` entry;
   (5) each cited run is a completed, red run of `ci.yml` (Console CI) or a `cd-*.yml` workflow, on `main`, of the console repository, whose head commit is in the history of the remote `main` being pushed onto (`gh api`), and `.ci/scripts/ci/ci-trace.py --run <id>` reads it RED.
 
@@ -101,8 +101,8 @@ def run_id_of(evidence: str) -> str:
     return match.group(1) if match else ""
 
 
-def commit_refusal(repo: str, sha: str, cfg: dict) -> tuple[str, str]:
-    """("", run id) when commit `sha` is a well-formed `[hotfix]` citing one run, else (why not, "")."""
+def commit_refusal(repo: str, sha: str, cfg: dict, asked_ok=None) -> tuple[str, str]:
+    """("", run id) when commit `sha` is a well-formed `[hotfix]` citing one run, ("", "ASKED:<minute>") when it cites an operator answer `asked_ok` proves, else (why not, "")."""
     parents = (_git(["rev-list", "--parents", "-n", "1", sha], repo) or "").split()
     if len(parents) != 2:
         return "`%s` is a merge or a root commit, and a hotfix is one plain commit" % sha[:12], ""
@@ -119,6 +119,22 @@ def commit_refusal(repo: str, sha: str, cfg: dict) -> tuple[str, str]:
             sha[:12],
             len(cited),
         ), ""
+    if cp.EVIDENCE_ASKED.match(cited[0].strip()):
+        minute = cited[0].strip()[len("ASKED:") :]
+        minute = minute if minute.endswith("Z") else minute + "Z"
+        if asked_ok is None:
+            return (
+                "`%s` cites %s, an `ASKED:` hotfix, which is pushed by the operator: no transcript proof was supplied"
+                % (sha[:12], _quote(cited[0])),
+                "",
+            )
+        if not asked_ok(minute):
+            return (
+                "`%s` cites %s, which no operator answer in this session's transcript proves"
+                % (sha[:12], _quote(cited[0])),
+                "",
+            )
+        return "", "ASKED:%s" % minute
     run_id = run_id_of(cited[0])
     if not run_id:
         return (
@@ -128,8 +144,10 @@ def commit_refusal(repo: str, sha: str, cfg: dict) -> tuple[str, str]:
     return "", run_id
 
 
-def range_refusal(repo: str, base: str, tip: str, cfg: dict) -> tuple[str, list[str], list[str]]:
-    """("", commits oldest first, distinct run ids) when `base..tip` is a fast-forward of 1 to MAX_COMMITS hotfix commits, else (why not, [], [])."""
+def range_refusal(
+    repo: str, base: str, tip: str, cfg: dict, asked_ok=None
+) -> tuple[str, list[str], list[str]]:
+    """("", commits oldest first, distinct evidence: run ids and `ASKED:<minute>` tokens) when `base..tip` is a fast-forward of 1 to MAX_COMMITS hotfix commits, else (why not, [], [])."""
     if not (SHA40.match(base or "") and SHA40.match(tip or "")):
         return "the remote `main` or the pushed commit is not a full commit id", [], []
     if base == tip:
@@ -152,7 +170,7 @@ def range_refusal(repo: str, base: str, tip: str, cfg: dict) -> tuple[str, list[
         )
     runs: list[str] = []
     for sha in commits:
-        why, run_id = commit_refusal(repo, sha, cfg)
+        why, run_id = commit_refusal(repo, sha, cfg, asked_ok)
         if why:
             return why, [], []
         if run_id not in runs:
@@ -288,20 +306,24 @@ def run_refusal(repo: str, base: str, run_id: str) -> str:
     return ""
 
 
-def hotfix_refusal(repo: str, base: str, tip: str, cfg: dict | None = None) -> tuple[str, dict]:
+def hotfix_refusal(
+    repo: str, base: str, tip: str, cfg: dict | None = None, asked_ok=None
+) -> tuple[str, dict]:
     """("", facts for the ledger row) when pushing `tip` onto the remote `main` at `base` is the admitted hotfix push, else (why not, {}). Local reads first, the network last."""
     if not repo:
         return "the pushing repository cannot be read", {}
     if cp.superproject(repo):
         return "a submodule's `main` has no hotfix push", {}
     cfg = cfg or cp.load_config(CONSOLE_ROOT)
-    why, commits, runs = range_refusal(repo, base, tip, cfg)
+    why, commits, runs = range_refusal(repo, base, tip, cfg, asked_ok)
     if why:
         return why, {}
     why, receipt = receipt_refusal(repo, tip)
     if why:
         return why, {}
     for run_id in runs:
+        if run_id.startswith("ASKED:"):
+            continue  # an operator answer, proven by the caller; there is no run to read
         why = run_refusal(repo, base, run_id)
         if why:
             return why, {}
