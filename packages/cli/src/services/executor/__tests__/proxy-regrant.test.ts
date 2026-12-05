@@ -61,6 +61,8 @@ interface Executor {
   refuseNextPoll(code: string): void;
   /** Fail the next session open with a 503 (a grant that cannot be made). */
   failNextOpen(): void;
+  /** Answer the next session open with a body that names no session (an executor identity refusal). */
+  malformNextOpen(): void;
   /** Make the next job poll fail at the transport, before the executor sees it. */
   dropNextPoll(): void;
 }
@@ -89,6 +91,7 @@ async function fakeContainerExecutor(
   let refusal: string | undefined;
   let pollRefusal: string | undefined;
   let openFails = false;
+  let openMalformed = false;
   let pollDropped = false;
   const polls: Executor['polls'] = [];
   const sealed = sealedExecutorFake(keyPair.privateKey);
@@ -99,6 +102,10 @@ async function fakeContainerExecutor(
     if (openFails) {
       openFails = false;
       return Response.json({ error: 'unavailable' }, { status: 503 });
+    }
+    if (openMalformed) {
+      openMalformed = false;
+      return Response.json({});
     }
     opened += 1;
     const sessionId = `s${opened}`;
@@ -224,6 +231,9 @@ async function fakeContainerExecutor(
     },
     failNextOpen: () => {
       openFails = true;
+    },
+    malformNextOpen: () => {
+      openMalformed = true;
     },
     dropNextPoll: () => {
       pollDropped = true;
@@ -383,6 +393,18 @@ describe('ProxyClient re-grant and cross-run reuse', () => {
 
     const status = await proxy.followJob('m1', 'job-1', 0, () => undefined);
     expect(status?.state).toBe('succeeded');
+  });
+
+  it('a re-grant the executor identity refuses during a poll ends the follow with the cause', async () => {
+    const executor = await fakeContainerExecutor();
+    const proxy = client(executor);
+    await proxy.run('repo list', {}, {}, () => undefined);
+    executor.refuseNextPoll('EXEC_CHANNEL_GAP');
+    executor.malformNextOpen();
+
+    await expect(proxy.followJob('m1', 'job-1', 0, () => undefined)).rejects.toMatchObject({
+      code: 'EXECUTOR_IDENTITY_MALFORMED',
+    });
   });
 
   it('gives the counter back when a sealed request fails at the transport, so the next one is not a gap', async () => {

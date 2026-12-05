@@ -31,6 +31,7 @@ import {
   PROXY_ROUTES,
   type ServerInfo,
 } from '@rediacc/shared/cli-contract/wire';
+import { ExecutorIdentityError } from '@rediacc/shared/config-crypto';
 import { VERSION } from '../../version.js';
 import type { TicketStore } from '../jobs/ticket-store.js';
 import { annotatePolled } from './job-span.js';
@@ -548,8 +549,10 @@ export class ProxyClient {
     const { response, pollSlice } = sent;
     if (await sessionLost(response)) {
       // The session is gone or out of step: the next poll goes out on a fresh grant, from the same line.
-      // A grant that fails now (transport, a 5xx at the new offer) is one more poll to retry, not a thrown follow.
-      await this.regrantSession().catch(() => undefined);
+      // A grant that fails now (transport, a 5xx at the new offer) is one more poll to retry, not a thrown follow; an executor identity the client refuses is final, and the follow ends with that cause.
+      await this.regrantSession().catch((error: unknown) => {
+        if (error instanceof ExecutorIdentityError) throw error;
+      });
       return undefined;
     }
     if (!response.ok) {
