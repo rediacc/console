@@ -4102,6 +4102,12 @@
     "machineRequiredLocal": "需要机器名称。使用 --machine <name>",
     "noActiveConfig": "没有活跃的配置。请使用以下命令创建：rdc config init <name>",
     "permissionDenied": "权限被拒绝",
+    "orgTwoFactor": {
+      "required": "组织 {{orgId}} 要求启用两步验证，而此账户尚未启用。请前往 {{setupUrl}} 启用，然后重新运行该命令。",
+      "requiredNoUrl": "组织 {{orgId}} 要求启用两步验证，而此账户尚未启用。请在账户设置中启用，然后重新运行该命令。",
+      "requiredNoOrg": "该组织要求启用两步验证，而此账户尚未启用。请前往 {{setupUrl}} 启用，然后重新运行该命令。",
+      "requiredBare": "该组织要求启用两步验证，而此账户尚未启用。请在账户设置中启用，然后重新运行该命令。"
+    },
     "precondition": {
       "next": {
         "options": {

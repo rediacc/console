@@ -4102,6 +4102,12 @@
     "machineRequiredLocal": "Masina nimi on nõutud. Kasuta --machine <name>",
     "noActiveConfig": "Aktiivset konfiguratsiooni ei ole. Loo uus käsuga: rdc config init <name>",
     "permissionDenied": "Ligipääs keelatud",
+    "orgTwoFactor": {
+      "required": "Organisatsioon {{orgId}} nõuab kaheastmelist autentimist ja sellel kontol see veel sisse lülitatud pole. Lülita see sisse aadressil {{setupUrl}} ning käivita käsk uuesti.",
+      "requiredNoUrl": "Organisatsioon {{orgId}} nõuab kaheastmelist autentimist ja sellel kontol see veel sisse lülitatud pole. Lülita see sisse oma konto seadetes ning käivita käsk uuesti.",
+      "requiredNoOrg": "See organisatsioon nõuab kaheastmelist autentimist ja sellel kontol see veel sisse lülitatud pole. Lülita see sisse aadressil {{setupUrl}} ning käivita käsk uuesti.",
+      "requiredBare": "See organisatsioon nõuab kaheastmelist autentimist ja sellel kontol see veel sisse lülitatud pole. Lülita see sisse oma konto seadetes ning käivita käsk uuesti."
+    },
     "precondition": {
       "next": {
         "options": {

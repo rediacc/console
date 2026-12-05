@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3618,
-    "sourceCommit": "abb20478fdc6b1731a0a58c6baf6ebd8431af25d"
+    "keyCount": 3622,
+    "sourceCommit": "a827ec8f8517c1ef825f5b3c8880ade481d59ac5"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3238,6 +3238,10 @@
     "errors.machineRequired": "09625d3d",
     "errors.machineRequiredLocal": "09625d3d",
     "errors.noActiveConfig": "3acc8169",
+    "errors.orgTwoFactor.required": "2a069662",
+    "errors.orgTwoFactor.requiredBare": "b911728e",
+    "errors.orgTwoFactor.requiredNoOrg": "debc005c",
+    "errors.orgTwoFactor.requiredNoUrl": "bc0b9f59",
     "errors.permissionDenied": "40866b3d",
     "errors.precondition.next.options.confirm.description": "8d1ade9d",
     "errors.precondition.next.options.confirm.run": "6a71f0e6",

@@ -4102,6 +4102,12 @@
     "machineRequiredLocal": "머신 이름이 필요합니다. --machine <name>을 사용하세요",
     "noActiveConfig": "활성 설정이 없습니다. 다음 명령으로 생성하세요: rdc config init <name>",
     "permissionDenied": "권한이 거부되었습니다",
+    "orgTwoFactor": {
+      "required": "{{orgId}} 조직은 2단계 인증을 요구하는데, 이 계정은 아직 켜지 않았습니다. {{setupUrl}}에서 켠 다음 명령을 다시 실행하세요.",
+      "requiredNoUrl": "{{orgId}} 조직은 2단계 인증을 요구하는데, 이 계정은 아직 켜지 않았습니다. 계정 설정에서 켠 다음 명령을 다시 실행하세요.",
+      "requiredNoOrg": "이 조직은 2단계 인증을 요구하는데, 이 계정은 아직 켜지 않았습니다. {{setupUrl}}에서 켠 다음 명령을 다시 실행하세요.",
+      "requiredBare": "이 조직은 2단계 인증을 요구하는데, 이 계정은 아직 켜지 않았습니다. 계정 설정에서 켠 다음 명령을 다시 실행하세요."
+    },
     "precondition": {
       "next": {
         "options": {

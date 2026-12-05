@@ -4102,6 +4102,12 @@
     "machineRequiredLocal": "Le nom de la machine est requis. Utilisez --machine <name>",
     "noActiveConfig": "Aucune configuration active. Créez-en une avec : rdc config init <name>",
     "permissionDenied": "Permission refusée",
+    "orgTwoFactor": {
+      "required": "L'organisation {{orgId}} exige l'authentification à deux facteurs, et ce compte ne l'a pas encore activée. Activez-la sur {{setupUrl}}, puis relancez la commande.",
+      "requiredNoUrl": "L'organisation {{orgId}} exige l'authentification à deux facteurs, et ce compte ne l'a pas encore activée. Activez-la dans les paramètres de votre compte, puis relancez la commande.",
+      "requiredNoOrg": "Cette organisation exige l'authentification à deux facteurs, et ce compte ne l'a pas encore activée. Activez-la sur {{setupUrl}}, puis relancez la commande.",
+      "requiredBare": "Cette organisation exige l'authentification à deux facteurs, et ce compte ne l'a pas encore activée. Activez-la dans les paramètres de votre compte, puis relancez la commande."
+    },
     "precondition": {
       "next": {
         "options": {

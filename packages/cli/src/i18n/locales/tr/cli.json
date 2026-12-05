@@ -4102,6 +4102,12 @@
     "machineRequiredLocal": "Makine adı gerekli. --machine <name> kullanın",
     "noActiveConfig": "Etkin yapılandırma yok. Şununla oluşturun: rdc config init <name>",
     "permissionDenied": "İzin reddedildi",
+    "orgTwoFactor": {
+      "required": "{{orgId}} kuruluşu iki aşamalı doğrulama istiyor ve bu hesapta henüz açık değil. {{setupUrl}} adresinden açın, sonra komutu yeniden çalıştırın.",
+      "requiredNoUrl": "{{orgId}} kuruluşu iki aşamalı doğrulama istiyor ve bu hesapta henüz açık değil. Hesap ayarlarından açın, sonra komutu yeniden çalıştırın.",
+      "requiredNoOrg": "Bu kuruluş iki aşamalı doğrulama istiyor ve bu hesapta henüz açık değil. {{setupUrl}} adresinden açın, sonra komutu yeniden çalıştırın.",
+      "requiredBare": "Bu kuruluş iki aşamalı doğrulama istiyor ve bu hesapta henüz açık değil. Hesap ayarlarından açın, sonra komutu yeniden çalıştırın."
+    },
     "precondition": {
       "next": {
         "options": {
