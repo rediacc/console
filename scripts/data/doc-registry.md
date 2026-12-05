@@ -1703,7 +1703,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `scripts/data/shape-duplication-seed-advisory.json` | scripts/data | code: `.claude/hooks/stop/wl_shapedup.py` | no -- hardcoded in `.claude/hooks/stop/wl_shapedup.py` |
 | `scripts/data/shape-duplication-seed.json` | scripts/data | code: `.ci/rediacc_ci/quality/plan_citations.py` | no -- hardcoded in `.ci/rediacc_ci/quality/plan_citations.py` |
 | `scripts/data/static-nowrap-baseline.json` | scripts/data | code: `scripts/gates/check-layout-overflow.ts` | no -- hardcoded in `scripts/gates/check-layout-overflow.ts` |
-| `.ci/policy/carry-exempt.json` | .ci/policy | code: `.claude/rediacc_hooks/guards/block_gate_contract_edit.py` | no -- hardcoded in `.claude/rediacc_hooks/guards/block_gate_contract_edit.py` |
+| `.ci/policy/carry-exempt.json` | .ci/policy | code: `.ci/rediacc_ci/dev/worktree_land_run.py` | no -- hardcoded in `.ci/rediacc_ci/dev/worktree_land_run.py` |
 | `.ci/policy/cf-leftovers-baseline.json` | .ci/policy | code: `.ci/rediacc_ci/housekeeping/cf_leftovers.py` | no -- hardcoded in `.ci/rediacc_ci/housekeeping/cf_leftovers.py` |
 | `.ci/policy/deploy-inventory-baseline.json` | .ci/policy | code: `.ci/rediacc_ci/quality/deploy_inventory.py` | no -- hardcoded in `.ci/rediacc_ci/quality/deploy_inventory.py` |
 | `.ci/policy/deps-major-exceptions.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |
