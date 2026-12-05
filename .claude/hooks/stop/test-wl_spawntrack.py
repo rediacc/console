@@ -155,6 +155,15 @@ check(
     any(e["id"] in (A, B) for e in evs),
     False,
 )
+for abbr in ("e.g.", "i.e.", "E.g.", "cf.", "vs."):
+    evs, rid = spawn("Take #%s. Do not touch the gen step, %s Finding #%s." % (A, abbr, B))
+    check("abbreviation: %s does not end the excluding sentence" % abbr, (len(evs), rid), (1, A))
+evs, rid = spawn("Take #%s. Do not touch the gen step. Finding #%s." % (A, B))
+check(
+    "abbreviation twin: a plain period ends it, so the next sentence is a claim and two items are named",
+    any(e["id"] in (A, B) for e in evs),
+    False,
+)
 evs, rid = spawn("Survey the callers.", description="Survey #%s" % A, subagent_type="Explore")
 check("read-only, the description alone names one item: it is leased", (len(evs), rid), (1, A))
 
@@ -292,7 +301,7 @@ with tempfile.TemporaryDirectory() as td:
     rc, out, err = run_member(tmp, {"session_id": SID, "tool_name": "Read", "tool_input": {}})
     check("member: another tool is a silent no-op", (rc, out, err), (0, "", ""))
 
-# ---- one store across the rails: the spawn tracker, the report fold and the wake timer resolve the same worklist from different cwds (regression gate for d778be9d-422: wl_reportfold and wl_wake passed an already-resolved root to `C.worklist_for`, and the wake timer's root is the hook file's own repo, not the project). No WORKLIST_STORE_DIR here, so the store each one reaches is the one its own path resolution names.
+# ---- one store across the rails: the spawn tracker, the report fold and the wake timer resolve the same worklist from different cwds (regression gate for d778be9d-422: wl_wake passed an already-resolved root to `C.worklist_for`, and the wake timer's root is the hook file's own repo, not the project; the fold case only pins that wl_report's fold reaches the spawn tracker's store, since its root was already right). No WORKLIST_STORE_DIR here, so the store each one reaches is the one its own path resolution names.
 RAIL_PROBE = r"""
 import json, os, pathlib, sys
 sys.path.insert(0, sys.argv[1])
@@ -314,10 +323,11 @@ out = {"cwd": os.getcwd()}
 if mode == "spawn-path":
     out["path"] = str(C.worklist_for(C.project_start()))
 elif mode == "fold":
-    import wl_reportfold as RF
+    import wl_report as WR
 
+    # The call wl_report makes after a subagent stops: its own `_fold` wrapper over the project root of the event's cwd.
     root = C.project_root(C.project_start({"cwd": os.getcwd()}))
-    out["err"] = RF.fold_safely(str(root), me, aid, "Finished; nothing is left.", "", "", False)
+    out["err"] = WR._fold(str(root), me, aid, "Finished; nothing is left.", "", "", False)
     out["items"] = [
         {"id": r["id"], "state": r["state"], "lastnote": r.get("lastnote") or ""}
         for r in real_load(C.worklist_for(C.project_start()), sync=False).items
@@ -390,7 +400,7 @@ with tempfile.TemporaryDirectory() as td:
     check("rails: the fold raised nothing", fold.get("err"), "")
     check(
         "rails: the fold loads the spawn tracker's store file",
-        fold.get("seen", [None])[:1],
+        sorted(set(fold.get("seen") or [None])),
         [spawn_path],
     )
     folded = {r["id"]: r for r in fold.get("items") or []}.get(rid) or {}
@@ -404,7 +414,7 @@ with tempfile.TemporaryDirectory() as td:
     wake = rail_probe("wake", elsewhere, env)
     check(
         "rails: the wake timer's store lookup is the same store file",
-        wake.get("seen", [None])[:1],
+        sorted(set(wake.get("seen") or [None])),
         [spawn_path],
     )
 
