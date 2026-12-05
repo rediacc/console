@@ -10,6 +10,8 @@ TWO TREES (agent/plans/PLAN-two-track-merge-dev.md LT5). With a landing record (
 
 THE LANDING STATE MACHINE (agent/plans/PLAN-simple-two-tree-loop.md D1, box B2). In the landing tree `landing_loop` reads one of seven states from the world on every stop -- L-CI (the PR's checks in flight), L-FIX (a required check red), L-REVIEW (CI Complete SUCCESS, boxes or reviews still open), L-MERGE (all clear), L-RELEASE (merged, the release at the merged sha in flight), L-HOTFIX (that release red on main), L-IDLE (no open PR, or a merged PR whose release is green) -- and names one step; L-IDLE blocks on nothing. The PR is read on the record's branch, so a detached HEAD on origin/main during a hotfix still finds the merged PR. The release is Console CI and CD - Release to Edge at the merged sha (`read_release`, gh run list). The development tree reads the same release (`landing_released`): a merged landing PR with a green release is its cue to promote. No event stores the state, so a restart resumes where the world is.
 
+THE BRANCH SYNC (operator rulings ASKED 2026-12-05). `branch_sync_floor` reads the two-branch sync's FLOOR state from `rediacc_ci.dev.branch_sync.floor_state`: S-CONFLICT (a landing commit does not apply to the development tip; its `Writer-Agent:` writer ports it), S-PENDING (landing commits wait for `./run.sh worktree sync --to dev`), S-NEEDED (a red landing gate a development commit fixed, copied up with `--to landing <sha>`). Nothing is stored: the state follows from the landing tip, the development tip and origin/main.
+
 `today` is the MMDD the next branch is named for. It defaults to LOCAL time, the clock `block_second_branch` names branches with, so the name printed here is the one that guard admits.
 
 Reads no environment variable of its own; gh is reached through `wl_ci`, `commit_policy` and, for the merge and release reads, `wl_gh.call`.
@@ -491,6 +493,34 @@ def landing_released(top, nodes, gh=None):
         # An unreadable release is not a pending one (review a77a0f9e.1): the caller names it instead of reading it as "not released yet".
         return UNREADABLE_RELEASE
     return pr if verdict == CI_GREEN else 0
+
+
+# --------------------------------------------------------------------------- branch sync (operator rulings ASKED 2026-12-05)
+
+# The FLOOR states of the two-branch sync, worst first: a landing commit that cannot apply to the development tip, landing commits waiting to be copied, a red landing gate a development commit fixed.
+SYNC_STATES = ("S-CONFLICT", "S-PENDING", "S-NEEDED")
+
+
+def _branch_sync():
+    """`rediacc_ci.dev.branch_sync`, through the canonical hop (`syspath.import_from_ci`); ImportError when it cannot load."""
+    helper = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+    spec = importlib.util.spec_from_file_location("_rediacc_syspath", helper)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load %s" % helper)
+    syspath = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(syspath)
+    return syspath.import_from_ci("rediacc_ci.dev.branch_sync")
+
+
+def branch_sync_floor(top, red_gates=None, note=None, loader=None):
+    """`(state, line)`: one of SYNC_STATES with the line naming the next step (`branch_sync.floor_state`), or ("", "") when nothing waits. `red_gates` are the landing PR's red gates when the caller read them (else only the landing tree's own ci:quick receipt counts); `loader` replaces the import for a test. A reader that cannot load, a missing landing record or a git read that fails is quiet and says why through `note`: the floor never blocks on a sync it cannot see. The trial behind it is cached per tip triple in the common git dir, so a stop at unchanged tips reads one file."""
+    try:
+        sync = (loader or _branch_sync)()
+    except ImportError as exc:
+        if note:
+            note("branch-sync: the reader cannot load (%s)" % exc)
+        return "", ""
+    return sync.floor_state(str(top), red_gates, note)
 
 
 def _console_top(commit_policy, root):
