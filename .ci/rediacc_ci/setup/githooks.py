@@ -10,7 +10,7 @@ THE BACKUP REMOTES RIDE THIS PHASE. After the hooks path, `backup_remotes.py` be
 
 A DIFFERENT EXISTING VALUE IS REPLACED AND SAID SO. There is no other hooks directory in this repository (no husky, no lefthook, no `.githooks`; `.git/hooks` holds only samples), so a foreign value is a leftover rather than a second tool, and leaving it would leave the policy silently unenforced.
 
-THE LAND RESOLVERS RIDE THIS PHASE TOO (box ST1 of agent/plans/PLAN-landing-all.md, D8). Every repository gets `merge.conflictStyle=zdiff3` and one `merge.rediacc-<name>.driver` per resolver, running `land_resolvers.py driver <name> %O %A %B %P`; each checked-out submodule also gets a marked block in its `info/attributes` (a submodule has no tracked `.gitattributes` of the console's), naming the rules whose `repo` is that submodule. The names come from .ci/config/land-resolvers.json when it exists, else from the D1 list.
+THE LAND RESOLVERS RIDE THIS PHASE TOO (box ST1 of agent/plans/PLAN-landing-all.md, D8). Every repository gets `merge.conflictStyle=zdiff3` and one `merge.rediacc-<name>.driver` per resolver, running `land_resolvers.py driver <name> %O %A %B %P`; each checked-out submodule also gets a marked block in its `info/attributes` (a submodule has no tracked `.gitattributes` of the console's), naming the rules whose `repo` is that submodule. The names come from .ci/config/land-resolvers.json when it exists, else from the D1 list; a table that cannot be used (unreadable, not an object, `rules` not a list) is named and fails the phase while the D1 list is still installed.
 """
 
 from __future__ import annotations
@@ -119,17 +119,43 @@ def _table(root: pathlib.Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def table_problem(root: pathlib.Path) -> str | None:
+    """Why the committed table cannot be used, or None when it is absent (the defaults apply) or well formed."""
+    path = root.joinpath(*RESOLVERS_JSON)
+    if not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return "%s is unreadable (%s); the default resolvers are used" % (path.name, exc)
+    if not isinstance(data, dict):
+        return "%s holds %s, not an object; the default resolvers are used" % (
+            path.name,
+            type(data).__name__,
+        )
+    if "rules" in data and not isinstance(data["rules"], list):
+        return '%s "rules" is %s, not a list; the default resolvers are used' % (
+            path.name,
+            type(data["rules"]).__name__,
+        )
+    return None
+
+
+def _rule_entries(root: pathlib.Path) -> list:
+    """The table's `rules` list; a missing or non-list value reads as empty, which `table_problem` reports."""
+    got = _table(root).get("rules", [])
+    return got if isinstance(got, list) else []
+
+
 def rules(root: pathlib.Path) -> list[dict]:
-    got = [r for r in _table(root).get("rules", []) if isinstance(r, dict)]
+    got = [r for r in _rule_entries(root) if isinstance(r, dict)]
     return got or [dict(r) for r in DEFAULT_RULES]
 
 
 def resolver_names(root: pathlib.Path) -> list[str]:
     """`identical` first (the pre-pass), then each resolver the table names, else the D1 list."""
     named = [
-        r["resolver"]
-        for r in _table(root).get("rules", [])
-        if isinstance(r, dict) and r.get("resolver")
+        r["resolver"] for r in _rule_entries(root) if isinstance(r, dict) and r.get("resolver")
     ]
     if not named:
         return list(DEFAULT_RESOLVERS)
@@ -145,7 +171,7 @@ _RESOLVER_NAME = re.compile(r"^[a-z][a-z0-9-]*$")
 
 def driver_command(root: pathlib.Path, name: str) -> str:
     """The driver value; a resolver name read from the committed table must be a plain slug, never shell text."""
-    if not _RESOLVER_NAME.match(name):
+    if not _RESOLVER_NAME.fullmatch(name):
         raise ValueError("resolver name %r is not a lowercase slug" % name)
     script = shlex.quote(str(root.joinpath(*RESOLVER_SCRIPT)))
     return "python3 %s driver %s %%O %%A %%B %%P" % (script, shlex.quote(name))
@@ -232,6 +258,10 @@ def _write_attributes(root: pathlib.Path, repo: pathlib.Path, rel: str) -> None:
 
 def _install_merge(root: pathlib.Path, say) -> int:
     failed = 0
+    problem = table_problem(root)
+    if problem:
+        failed += 1
+        say("git hooks: .ci/config/land-resolvers.json: %s" % problem)
     want = wanted_config(root)
     for repo, key, value in pending_config(root):
         rel = repo.relative_to(root) if repo != root else pathlib.Path(".")

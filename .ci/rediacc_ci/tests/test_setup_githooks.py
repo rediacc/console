@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
+import pathlib
 import subprocess
-from typing import TYPE_CHECKING
 
 import pytest
 
 from rediacc_ci.setup import githooks as gh
-
-if TYPE_CHECKING:
-    import pathlib
 
 SUB = "private/account"
 
@@ -129,3 +126,85 @@ def test_driver_command_refuses_a_name_with_shell_text(tmp_path):
     assert "driver json-3way" in gh.driver_command(tmp_path, "json-3way")
     with pytest.raises(ValueError, match="not a lowercase slug"):
         gh.driver_command(tmp_path, "x; touch /tmp/pwned")
+
+
+def test_driver_command_refuses_a_name_with_a_trailing_newline():
+    """`$` matches before a final newline, so a slug check built on it let `json-3way\\n` reach the config key."""
+    with pytest.raises(ValueError, match="not a lowercase slug"):
+        gh.driver_command(pathlib.Path("/x"), "json-3way\n")
+
+
+def _write_table(root, text):
+    cfg = root / ".ci" / "config"
+    cfg.mkdir(parents=True, exist_ok=True)
+    (cfg / "land-resolvers.json").write_text(text)
+
+
+@pytest.mark.parametrize("bad", ['{"rules": null}', '{"rules": 3}', '{"rules": "x"}'])
+def test_a_non_list_rules_value_falls_back_to_the_defaults_and_is_named(tmp_path, monkeypatch, bad):
+    root = _console(tmp_path)
+    _write_table(root, bad)
+    assert gh.resolver_names(root) == list(gh.DEFAULT_RESOLVERS)
+    assert gh.rules(root) == [dict(r) for r in gh.DEFAULT_RULES]
+    said = []
+    assert _install(monkeypatch, root, said.append) == 1
+    assert any('"rules" is' in s and "not a list" in s for s in said)
+    # the defaults were still installed
+    assert "merge=rediacc-drizzle-journal" in gh._attributes_path(root / SUB).read_text()
+
+
+def test_a_well_formed_or_absent_table_reports_no_problem(tmp_path, monkeypatch):
+    root = _console(tmp_path)
+    assert gh.table_problem(root) is None  # absent: the defaults apply
+    _write_table(root, '{"schema":1,"rules":[]}')
+    assert gh.table_problem(root) is None
+    said = []
+    assert _install(monkeypatch, root, said.append) == 0
+    assert not any("land-resolvers.json" in s for s in said)
+
+
+def test_an_unreadable_table_is_named(tmp_path):
+    root = _console(tmp_path)
+    _write_table(root, "{not json")
+    assert "unreadable" in (gh.table_problem(root) or "")
+    _write_table(root, "[1]")
+    assert "not an object" in (gh.table_problem(root) or "")
+
+
+def _failing_git(monkeypatch, *, when):
+    real = gh._git
+
+    def fake(repo, *args):
+        if when(args):
+            return subprocess.CompletedProcess(args, 1, "", "boom: config is locked")
+        return real(repo, *args)
+
+    monkeypatch.setattr(gh, "_git", fake)
+
+
+def test_a_failed_merge_config_write_is_named_and_fails_the_install(tmp_path, monkeypatch):
+    root = _console(tmp_path)
+    _failing_git(monkeypatch, when=lambda a: "merge.conflictStyle" in a and "--get" not in a)
+    said = []
+    assert _install(monkeypatch, root, said.append) == 1
+    assert any("git config merge.conflictStyle failed: boom: config is locked" in s for s in said)
+
+
+def test_a_failed_attributes_write_is_named_and_fails_the_install(tmp_path, monkeypatch):
+    root = _console(tmp_path)
+
+    def refuse(*_a, **_k):
+        raise OSError("read-only file system")
+
+    monkeypatch.setattr(gh, "_write_attributes", refuse)
+    said = []
+    assert _install(monkeypatch, root, said.append) == 1
+    assert any("info/attributes write failed: read-only file system" in s for s in said)
+
+
+def test_a_clean_install_has_no_failure_line(tmp_path, monkeypatch):
+    """Control for the two failure tests above: the same install without the fault returns 0 and names no failure."""
+    root = _console(tmp_path)
+    said = []
+    assert _install(monkeypatch, root, said.append) == 0
+    assert not any("failed" in s for s in said)
