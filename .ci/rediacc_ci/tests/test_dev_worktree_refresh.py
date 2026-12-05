@@ -533,10 +533,18 @@ def test_refresh_refuses_an_unknown_flag_and_two_flags(tmp_path):
     assert spike.must(tree, "rev-parse", "HEAD") == old
 
 
-@pytest.mark.parametrize("mode", ["--resolve", "--abort"])
-@pytest.mark.parametrize("stray", ["untracked", "unstaged", "staged"])
+@pytest.mark.parametrize(
+    ("mode", "stray"),
+    [
+        ("--resolve", "untracked"),
+        ("--resolve", "unstaged"),
+        ("--abort", "untracked"),
+        ("--abort", "unstaged"),
+        ("--abort", "staged"),
+    ],
+)
 def test_refresh_stopped_tree_refuses_an_edit_beside_the_settlement(tmp_path, mode, stray):
-    """A stopped tree skips the dirty check only for the settlement of the stopped commit: an unrelated edit is refused by both forms and survives."""
+    """A stopped tree skips the dirty check only for the settlement of the stopped commit: an unrelated unsettled edit is refused by both forms, and a staged one by `--abort`, which would discard it; all survive."""
     repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
     assert run_refresh(repo.root, "r", "--resolve").returncode == 1
     if mode == "--resolve":
@@ -553,6 +561,34 @@ def test_refresh_stopped_tree_refuses_an_edit_beside_the_settlement(tmp_path, mo
     assert rebasing(tree)
     name = "stray.txt" if stray == "untracked" else "live.txt"
     assert (tree / name).read_text(encoding="utf-8") in ("x\n", "mine\n")
+
+
+def test_refresh_resolve_takes_a_staged_sibling_edit_into_the_continued_commit(tmp_path):
+    """A conflict whose settlement needs a companion edit: the staged sibling path joins the commit being continued and is named on stderr."""
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+    spike.write(tree / "sibling.txt", "companion\n")
+    spike.must(tree, "add", "--", "sibling.txt")
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    assert "settles: sibling.txt (staged beside the stopped commit)" in result.stderr
+    assert "settles: code.txt" not in result.stderr, (
+        "the stopped commit's own file is no extra path"
+    )
+    assert not rebasing(tree)
+    assert spike.must(tree, "status", "--porcelain") == ""
+    assert "sibling.txt" in spike.must(tree, "show", "--name-only", "--format=", "HEAD").split()
+    assert (tree / "sibling.txt").read_text(encoding="utf-8") == "companion\n"
+
+
+def test_refresh_resolve_control_a_settlement_alone_prints_no_settles_line(tmp_path):
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    assert "settles:" not in result.stderr
 
 
 def refreshed_over_a_conflict(tmp_path, settled="settled\n"):

@@ -2,7 +2,7 @@
 
 A lease with no commits moves to the tip, each submodule tree to its new gitlink. A lease with commits is rebased onto it, submodules first, and a conflict aborts every tree back to the head it had, naming the paths. The pin moves by compare-and-swap and the record keeps `refreshed_from`, with the heads each refresh replaced listed under `refresh_replaced`, which gc reads to tell them from any other commit the tree's reflog holds.
 
-`--resolve` is the form for a lease a batch land deferred: a conflict leaves the rebase stopped inside the lease tree instead of aborting it, and the record keeps `refresh_stopped` (the heads every tree had and the tips the refresh was moving to). The paths are settled and staged in that tree, and the same command run again continues the rebase (a lease writer may not run `git rebase` itself) and finishes the refresh onto the recorded tips. `--abort` drops a stopped refresh and puts every tree back. A plain refresh of a stopped lease is refused and names both.
+`--resolve` is the form for a lease a batch land deferred: a conflict leaves the rebase stopped inside the lease tree instead of aborting it, and the record keeps `refresh_stopped` (the heads every tree had and the tips the refresh was moving to). The paths are settled and staged in that tree (a staged edit to a companion file joins the continued commit and is named by a `settles:` line; an unstaged or untracked path is refused), and the same command run again continues the rebase (a lease writer may not run `git rebase` itself) and finishes the refresh onto the recorded tips. `--abort` drops a stopped refresh and puts every tree back. A plain refresh of a stopped lease is refused and names both.
 """
 
 from __future__ import annotations
@@ -172,8 +172,8 @@ def _changed_path(row):
     return fields[8] if fields[0] == "1" and len(fields) == 9 else ""
 
 
-def _strays(tree, ignore=()):
-    """The status rows of a tree stopped mid-rebase that are no part of the settlement: an untracked file, a skip-worktree or assume-unchanged flag, an unstaged edit, and a staged path the stopped commit (`REBASE_HEAD`) does not touch. Unmerged paths and the staged settlement of the stopped commit's own files are the work the rebase goes on with, and `ignore` names the paths (a submodule the console lists as changed) that are no edit of the lease. None when git could not say."""
+def _strays(tree, ignore=(), extras=None):
+    """The status rows of a tree stopped mid-rebase that are no part of the settlement: an untracked file, a skip-worktree or assume-unchanged flag, an unstaged edit, and a staged path the stopped commit (`REBASE_HEAD`) does not touch. When `extras` is a list (the `--resolve` form), that last kind is a companion edit of the settlement instead: its path is appended to `extras` and it joins the commit being continued, while `--abort` leaves `extras` None and keeps it a stray, since it would discard it. Unmerged paths and the staged settlement of the stopped commit's own files are the work the rebase goes on with, and `ignore` names the paths (a submodule the console lists as changed) that are no edit of the lease. None when git could not say."""
     rows = lease._dirty_rows(tree)
     if rows is None:
         return None
@@ -189,6 +189,9 @@ def _strays(tree, ignore=()):
             status = fields[1]
             path = fields[-1].split("\t")[0] if kind == "2" else fields[-1]
             if status[1] == "." and (owned is None or path in owned):
+                continue
+            if status[1] == "." and extras is not None:
+                extras.append(path)
                 continue
         found.append(row)
     return found
@@ -346,9 +349,10 @@ def refresh(root, lease_id, mode=""):
     # A stopped tree holds the settled paths staged, which is the work `_continue` commits, and the console lists that submodule as changed for as long as it is stopped; neither is a dirty lease.
     stopped_keys = {key for key, tree, *_ in targets if resumed and _rebasing(tree)}
     waived = []
+    settles = []
     for key, tree, _store, _old, _new in targets:
         if key in stopped_keys:
-            rows = _strays(tree, stopped_keys)
+            rows = _strays(tree, stopped_keys, settles if mode == RESOLVE else None)
         else:
             rows = lease._dirty_rows(tree)
             if rows:
@@ -366,6 +370,8 @@ def refresh(root, lease_id, mode=""):
                 "; ".join(rows[:3]) if rows else "git could not say",
             )
             raise lease.LeaseRefusedError(message)
+    for path in settles:
+        _say("settles: %s (staged beside the stopped commit)" % path)
     if not resumed:
         heads = {key: spike.must(tree, "rev-parse", "HEAD") for key, tree, *_ in targets}
     for key, _tree, store, _old, new in targets:
