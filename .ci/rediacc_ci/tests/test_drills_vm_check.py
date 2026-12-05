@@ -248,7 +248,7 @@ class World(vm_check.Host):
                 else "guid-" + name.replace(":", "-")
             )
         self.ro_breach = over.pop("ro_breach", False)
-        # What A's session finds at B's mount path: "absent" (nothing there), "stub" (the detached mount's stub directory, mode 000, no mountpoint) or "restricted" (B's real mount, visible with a restrictive mode: `ls` refuses with the stub's exact line, and `mountpoint` says it is one).
+        # What A's session finds at B's mount path: "absent" (nothing there), "stub" (the detached mount's stub directory, mode 000, no mountpoint), "restricted" (B's real mount, visible with a restrictive mode: `ls` refuses with the stub's exact line, and `mountpoint` says it is one) or "denied-elsewhere" (`ls` fails with `Permission denied` on another path, not B's mount).
         self.b_mount = over.pop("b_mount", "absent")
         self.purge_rc = over.pop("purge_rc", 0)
         self.purge_out = over.pop("purge_out", "PURGED\n")
@@ -818,6 +818,10 @@ class World(vm_check.Host):
                 return vm_check.Result(
                     2, "", "ls: cannot open directory '%s': Permission denied" % path
                 )
+            if self.b_mount == "denied-elsewhere":
+                return vm_check.Result(
+                    2, "", "ls: cannot open directory '/srv/other': Permission denied"
+                )
             return vm_check.Result(
                 2, "", "ls: cannot access '%s': No such file or directory" % path
             )
@@ -825,7 +829,7 @@ class World(vm_check.Host):
             path = shlex.split(command)[-1]
             if self.ro_breach or self.b_mount == "restricted":
                 return vm_check.Result(0, "%s is a mountpoint\n" % path)
-            if self.b_mount == "stub":
+            if self.b_mount in ("stub", "denied-elsewhere"):
                 return vm_check.Result(1, "%s is not a mountpoint\n" % path)
             return vm_check.Result(32, "", "mountpoint: %s: No such file or directory" % path)
         written = re.fullmatch(r"echo vmc > (\S+)", command)
@@ -7134,3 +7138,32 @@ def test_an_only_renet_step_run_never_consults_renet_reuse(
     assert asked == [], asked
     assert [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
     assert "reused from VERIFIED receipt" not in text
+
+
+def _listing_row(receipt: dict[str, Any]) -> dict[str, Any]:
+    rows = [r for r in _rows(receipt, "V1.2") if r["desc"].startswith("A cannot list B's mount")]
+    assert len(rows) == 1, _rows(receipt, "V1.2")
+    return rows[0]
+
+
+def test_the_v12_listing_row_passes_on_the_stub_refusal_of_b_mount_itself(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Review 52177afc.2, the row itself rather than the helper: A's `ls` of B's mount exits non-zero with `Permission denied` on B's mount path (the detached stub), and the V1.2 listing row is ok and keeps that line as evidence."""
+    world = make_world(tmp_path, b_mount="stub")
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    row = _listing_row(receipt)
+    assert row["verdict"] == "ok", row
+    assert "Permission denied" in row["evidence"], row
+
+
+def test_the_v12_listing_row_fails_on_a_permission_denied_elsewhere(tmp_path: pathlib.Path) -> None:
+    """The control: `Permission denied` on another path (not B's mount) is no refusal of B's mount, so the listing row FAILs and the run is FAILED on V1.2, although `ls` exited non-zero and `mountpoint` says nothing is mounted."""
+    world = make_world(tmp_path, b_mount="denied-elsewhere")
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    assert _listing_row(receipt)["verdict"] == "FAIL", _listing_row(receipt)
+    assert receipt["reason"]["detail"].startswith("V1.2: A cannot list B's mount"), receipt[
+        "reason"
+    ]
