@@ -4,27 +4,6 @@
  */
 
 /**
- * Sensitive keys that should be redacted from telemetry.
- * Matches any key containing these substrings (case-insensitive).
- */
-const SENSITIVE_KEYS = [
-  'password',
-  'token',
-  'key',
-  'secret',
-  'vault',
-  'vaults',
-  'vaultcontent',
-  'queuevault',
-  'masterpassword',
-  'privatekey',
-  'credential',
-  'authorization',
-  'cookie',
-  'apikey',
-] as const;
-
-/**
  * Generate a unique session ID for telemetry attribution.
  * Format: session_{timestamp}_{random}
  */
@@ -66,12 +45,60 @@ export function anonymizeEmail(email: string): string {
   return `***@${parts[1]}`;
 }
 
+/** A secret word standing alone (or plural): "key" must not match "monkey" or "keyboard". */
+const SECRET_WORDS = new Set([
+  'key',
+  'vault',
+  'vaultcontent',
+  'queuevault',
+  'cookie',
+  'authorization',
+  'credential',
+  'passphrase',
+  'pwd',
+]);
+
+/** A stem that marks a secret even inside a joined word ("csrftoken", "dbpassword", "xapikey"). */
+const SECRET_STEMS = [
+  'password',
+  'passwd',
+  'token',
+  'secret',
+  'credential',
+  'cookie',
+  'authorization',
+  'apikey',
+  'privatekey',
+  'secretkey',
+  'accesskey',
+  'vault',
+] as const;
+
+/** A counting word beside a secret word says the value measures a secret, it is not one. */
+const COUNTING_WORDS = new Set(['count', 'length', 'size', 'total', 'used', 'max', 'min']);
+
+function keyWords(key: string): string[] {
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+}
+
 /**
- * Check if a key name matches any sensitive key pattern.
+ * Check if a key names a secret. The key is judged by its words (split on _ - . and camelCase), so
+ * "api_key", "x-api-key" and "clientSecret" redact while "token_count" and "max_tokens" do not.
  */
 export function isSensitiveKey(key: string): boolean {
-  const lowerKey = key.toLowerCase();
-  return SENSITIVE_KEYS.some((sensitive) => lowerKey.includes(sensitive));
+  const words = keyWords(key);
+  if (words.some((w) => COUNTING_WORDS.has(w))) {
+    return false;
+  }
+  return words.some(
+    (w) => SECRET_WORDS.has(w) || SECRET_STEMS.some((stem) => w.endsWith(stem))
+  );
 }
 
 /**
