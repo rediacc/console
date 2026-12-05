@@ -6,12 +6,12 @@ WHAT IT DOES. Reads `.ci/config/cf-spend-guard.json` `notifications.products` an
 
 AVAILABILITY. `available_alerts` returns `billing_usage_alert` with `AvailableValues: null` for both filters (read 2026-10-23), so a product name is only judged by the policy write itself: Cloudflare answers `17106 Invalid product selection.` That configured product prints `UNAVAILABLE <product>` and the run exits 1, never a silent skip. Products already known to be refused sit under `notifications.unavailable` with their evidence and dashboard fallback; they print `UNAVAILABLE <name> (recorded ...)` on every run and do not fail it.
 
-AUTH. `cf_auth.resolve_scoped("cf-notifications")`: a supplied `CF_MANAGEMENT_TOKEN`, or a token minted from the Global API Key with Notifications Write only, awaited on the policies listing and self-destructed at the end. Credentials reach curl on its stdin (`rediacc_ci.core.curl_stdin`), never argv, and no token is printed. Run it under the Bitwarden profile that carries the Global API Key:
+AUTH. `cf_auth.resolve_scoped("cf-notifications")`: the per-job Cloudflare token the `cf-notifications` profile binds as `CF_JOB_TOKEN` (used as supplied, never deleted), else a supplied `CF_MANAGEMENT_TOKEN`, else a token minted from the Global API Key with Notifications Write only (break-glass: it needs `CF_BREAK_GLASS=1`), awaited on the policies listing and self-destructed at the end. Credentials reach curl on its stdin (`rediacc_ci.core.curl_stdin`), never argv, and no token is printed. Run it under its own Bitwarden profile:
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile rotation -- \\
+    PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile cf-notifications -- \\
         env PYTHONPATH=.ci python3 -m rediacc_ci.ops.cf_notifications
 
-`--dry-run` lists the changes and writes nothing (it still mints and destroys the read token).
+`--dry-run` lists the changes and writes nothing (it still resolves the same token, and mints and destroys one only on the break-glass path).
 """
 
 from __future__ import annotations
