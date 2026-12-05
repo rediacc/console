@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # Kontosicherheit & API
@@ -23,6 +23,7 @@ Rediacc authentifiziert Personen im Portal, Skripte und Agenten über API-Token 
 - **Password.** E-Mail und Passwort.
 - **Magic link.** Ein passwortloser Link per E-Mail, 15 Minuten gültig.
 - **Two-factor authentication.** Eine Authenticator-App (TOTP) mit Backup-Codes. Bei aktiver 2FA braucht die Anmeldung das Passwort oder den Magic Link sowie einen 6-stelligen Code.
+- **Verknüpfte Konten.** Ein unter **Einstellungen** verknüpftes Google-, GitHub-, Microsoft- oder GitLab-Konto meldet ohne Passwort an. Eine so gestartete Sitzung muss einen lokalen Faktor nachweisen, etwa einen Authenticator-Code, bevor sie Zugangsdaten ändert. Siehe [Single Sign-On und verknüpfte Konten](/de/docs/single-sign-on).
 
 Profil, Passwort und 2FA verwalten Sie unter [Aktivität, Sitzungen und Einstellungen](/de/docs/account-security-activity).
 
@@ -87,5 +88,6 @@ Eine Anfrage an eine Teamressource muss jede Ebene bestehen, die zutrifft.
 
 - [Kontoverwaltung](/de/docs/account-management)
 - [Aktivität, Sitzungen und Einstellungen](/de/docs/account-security-activity)
+- [Single Sign-On und verknüpfte Konten](/de/docs/single-sign-on)
 - [Sicherheitsmodell](/de/docs/security-model)
 - [Release-Kanäle](/de/docs/release-channels)

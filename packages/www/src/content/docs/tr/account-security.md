@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # Hesap Güvenliği ve API
@@ -23,6 +23,7 @@ Rediacc, portaldaki kişileri, betikleri ve ajanları API token'ları ile, CLI'�
 - **Parola.** E-posta ve parola.
 - **Magic link.** E-postayla gelen, parolasız ve 15 dakika geçerli bir bağlantı.
 - **İki aşamalı doğrulama.** Yedek kodlarla birlikte bir kimlik doğrulayıcı uygulama (TOTP). 2FA açıkken oturum açmak için parola veya magic link ile 6 haneli bir kod gerekir.
+- **Bağlı hesaplar.** **Ayarlar** bölümünden bağlanan bir Google, GitHub, Microsoft veya GitLab hesabı parolasız oturum açar. Bu yolla başlayan bir oturum, kimlik bilgilerini değiştirmeden önce kimlik doğrulama uygulaması kodu gibi yerel bir faktörü kanıtlamalıdır. Ayrıntılar için [Çoklu Oturum Açma ve Bağlı Hesaplar](/tr/docs/single-sign-on) sayfasına bakın.
 
 Profili, parolayı ve 2FA'yı [Etkinlik, oturumlar ve ayarlar](/en/docs/account-security-activity) sayfasından yönetin.
 
@@ -87,5 +88,6 @@ Bir ekip kaynağına yönelik istek, uygulanan her katmandan geçmelidir.
 
 - [Hesap Yönetimi](/en/docs/account-management)
 - [Etkinlik, oturumlar ve ayarlar](/en/docs/account-security-activity)
+- [Çoklu Oturum Açma ve Bağlı Hesaplar](/tr/docs/single-sign-on)
 - [Güvenlik Modeli](/en/docs/security-model)
 - [Sürüm Kanalları](/en/docs/release-channels)

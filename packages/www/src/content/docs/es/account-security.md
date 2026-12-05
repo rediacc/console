@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: es
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # Seguridad de la cuenta y API
@@ -23,6 +23,7 @@ Rediacc autentica a las personas en el portal, a los scripts y agentes mediante 
 - **Contraseña.** Correo y contraseña.
 - **Enlace mágico.** Un enlace sin contraseña enviado por correo, válido durante 15 minutos.
 - **Verificación en dos pasos.** Una aplicación de autenticación (TOTP) con códigos de respaldo. Con 2FA activada, para iniciar sesión hacen falta la contraseña o el enlace mágico y un código de 6 dígitos.
+- **Cuentas vinculadas.** Una cuenta de Google, GitHub, Microsoft o GitLab vinculada en **Ajustes** inicia sesión sin contraseña. Una sesión iniciada así debe demostrar un factor local, como un código de la aplicación de autenticación, antes de cambiar credenciales. Consulta [Inicio de sesión único y cuentas vinculadas](/es/docs/single-sign-on).
 
 Gestiona el perfil, la contraseña y la 2FA en [Actividad, sesiones y ajustes](/es/docs/account-security-activity).
 
@@ -87,5 +88,6 @@ Una petición a un recurso de equipo debe superar todas las capas que le corresp
 
 - [Gestión de cuentas](/es/docs/account-management)
 - [Actividad, sesiones y ajustes](/es/docs/account-security-activity)
+- [Inicio de sesión único y cuentas vinculadas](/es/docs/single-sign-on)
 - [Modelo de seguridad](/es/docs/security-model)
 - [Canales de versiones](/es/docs/release-channels)

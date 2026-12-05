@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: pt
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # Segurança da Conta e API
@@ -23,6 +23,7 @@ O Rediacc autentica as pessoas no portal, os scripts e os agentes através de to
 - **Palavra-passe.** E-mail e palavra-passe.
 - **Ligação mágica.** Uma ligação sem palavra-passe enviada por e-mail, válida durante 15 minutos.
 - **Autenticação de dois fatores.** Uma aplicação de autenticação (TOTP) com códigos de recuperação. Com a 2FA ativa, o início de sessão exige a palavra-passe ou a ligação mágica e um código de 6 dígitos.
+- **Contas associadas.** Uma conta Google, GitHub, Microsoft ou GitLab associada em **Configurações** inicia sessão sem palavra-passe. Uma sessão iniciada assim tem de provar um fator local, como um código da aplicação de autenticação, antes de alterar credenciais. Consulte [Início de sessão único e contas associadas](/pt/docs/single-sign-on).
 
 Gira o perfil, a palavra-passe e a 2FA em [Atividade, sessões e definições](/pt/docs/account-security-activity).
 
@@ -87,5 +88,6 @@ O `rdc` classifica cada invocação como humana ou de agente a partir de sinais 
 
 - [Gestão de Conta](/pt/docs/account-management)
 - [Atividade, sessões e definições](/pt/docs/account-security-activity)
+- [Início de sessão único e contas associadas](/pt/docs/single-sign-on)
 - [Modelo de Segurança](/pt/docs/security-model)
 - [Canais de Lançamento](/pt/docs/release-channels)

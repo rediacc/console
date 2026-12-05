@@ -21,6 +21,7 @@ Rediacc authenticates people in the portal, scripts and agents through API token
 - **Password.** Email and password.
 - **Magic link.** A passwordless link by email, valid for 15 minutes.
 - **Two-factor authentication.** An authenticator app (TOTP) with backup codes. With 2FA on, sign-in needs the password or magic link and a 6-digit code.
+- **Linked accounts.** A Google, GitHub, Microsoft or GitLab account linked in **Settings** signs in without a password. A session that started this way must prove a local factor, such as an authenticator code, before it changes credentials. See [Single Sign-On and Linked Accounts](/en/docs/single-sign-on).
 
 Manage the profile, password and 2FA in [Activity, sessions and settings](/en/docs/account-security-activity).
 
@@ -85,5 +86,6 @@ A request to a team resource must pass every layer that applies.
 
 - [Account Management](/en/docs/account-management)
 - [Activity, sessions and settings](/en/docs/account-security-activity)
+- [Single Sign-On and Linked Accounts](/en/docs/single-sign-on)
 - [Security Model](/en/docs/security-model)
 - [Release Channels](/en/docs/release-channels)

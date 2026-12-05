@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: zh
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # 账户安全与 API
@@ -23,6 +23,7 @@ Rediacc 在门户中对用户进行认证，脚本和代理使用 API 令牌，C
 - **密码。** 邮箱加密码。
 - **魔法链接。** 通过邮件发送的免密码链接，有效期 15 分钟。
 - **双因素认证。** 身份验证器应用（TOTP）加备用码。开启 2FA 后，登录需要密码或魔法链接，外加 6 位验证码。
+- **关联账号。** 在**设置**中关联的 Google、GitHub、Microsoft 或 GitLab 账号可免密码登录。以这种方式开始的会话，在更改凭据之前必须先证明一个本地因素，例如身份验证器代码。参见[单点登录与关联账号](/zh/docs/single-sign-on)。
 
 个人资料、密码和 2FA 在[活动、会话与设置](/zh/docs/account-security-activity)中管理。
 
@@ -87,5 +88,6 @@ rdc auth login
 
 - [账户管理](/zh/docs/account-management)
 - [活动、会话与设置](/zh/docs/account-security-activity)
+- [单点登录与关联账号](/zh/docs/single-sign-on)
 - [安全模型](/zh/docs/security-model)
 - [发布渠道](/zh/docs/release-channels)

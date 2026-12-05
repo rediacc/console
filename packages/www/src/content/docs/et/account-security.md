@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: et
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # Konto turvalisus ja API
@@ -23,6 +23,7 @@ Rediacc autentib portaalis inimesi, skripte ja agente API tokenite kaudu ning CL
 - **Parool.** E-post ja parool.
 - **Võlulink.** Paroolivaba link e-postiga, kehtib 15 minutit.
 - **Kaheastmeline autentimine.** Autentimisrakendus (TOTP) koos varukoodidega. Kui kaheastmeline autentimine on sees, vajab sisselogimine parooli või võlulinki ja 6-kohalist koodi.
+- **Lingitud kontod.** Lehel **Seaded** lingitud Google'i, GitHubi, Microsofti või GitLabi konto võimaldab sisse logida ilma paroolita. Nii alanud seanss peab enne mandaatide muutmist tõendama kohalikku tegurit, näiteks autentimisrakenduse koodi. Vaata [Ühekordne sisselogimine ja lingitud kontod](/et/docs/single-sign-on).
 
 Halda profiili, parooli ja kaheastmelist autentimist lehel [Tegevus, seansid ja seaded](/et/docs/account-security-activity).
 
@@ -87,5 +88,6 @@ Meeskonna ressursile esitatud päring peab läbima iga kehtiva kihi.
 
 - [Kontohaldus](/et/docs/account-management)
 - [Tegevus, seansid ja seaded](/et/docs/account-security-activity)
+- [Ühekordne sisselogimine ja lingitud kontod](/et/docs/single-sign-on)
 - [Turvamudel](/et/docs/security-model)
 - [Väljalaskekanalid](/et/docs/release-channels)

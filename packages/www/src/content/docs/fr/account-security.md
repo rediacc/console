@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # Sécurité du compte et API
@@ -23,6 +23,7 @@ Rediacc authentifie les personnes dans le portail, ainsi que les scripts et les 
 - **Mot de passe.** Adresse e-mail et mot de passe.
 - **Lien magique.** Un lien de connexion sans mot de passe envoyé par e-mail, valable 15 minutes.
 - **Authentification à deux facteurs.** Une application d'authentification (TOTP) avec des codes de secours. Lorsque la 2FA est activée, la connexion exige le mot de passe ou le lien magique, plus un code à 6 chiffres.
+- **Comptes liés.** Un compte Google, GitHub, Microsoft ou GitLab lié dans **Paramètres** permet de se connecter sans mot de passe. Une session ouverte ainsi doit prouver un facteur local, comme un code de l'application d'authentification, avant de modifier des identifiants. Voir [Authentification unique et comptes liés](/fr/docs/single-sign-on).
 
 Gérez le profil, le mot de passe et la 2FA dans [Activité, sessions et paramètres](/fr/docs/account-security-activity).
 
@@ -87,5 +88,6 @@ Une requête vers une ressource d'équipe doit passer toutes les couches qui s'a
 
 - [Gestion des comptes](/fr/docs/account-management)
 - [Activité, sessions et paramètres](/fr/docs/account-security-activity)
+- [Authentification unique et comptes liés](/fr/docs/single-sign-on)
 - [Modèle de sécurité](/fr/docs/security-model)
 - [Canaux de publication](/fr/docs/release-channels)

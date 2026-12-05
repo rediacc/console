@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: ko
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # 계정 보안 및 API
@@ -23,6 +23,7 @@ Rediacc는 포털에서는 사람을, 스크립트와 에이전트는 API 토큰
 - **암호.** 이메일과 암호.
 - **매직 링크.** 이메일로 받는 암호 없는 링크이며 15분 동안 유효합니다.
 - **2단계 인증.** 백업 코드가 있는 인증 앱(TOTP). 2단계 인증을 켜면 로그인에 암호 또는 매직 링크와 6자리 코드가 필요합니다.
+- **연결된 계정.** **설정**에서 연결한 Google, GitHub, Microsoft, GitLab 계정으로 암호 없이 로그인할 수 있습니다. 이렇게 시작한 세션은 자격 증명을 바꾸기 전에 인증 앱 코드 같은 로컬 요소를 확인해야 합니다. 자세한 내용은 [싱글 사인온과 연결된 계정](/ko/docs/single-sign-on)를 참고하세요.
 
 프로필, 암호, 2단계 인증은 [활동, 세션, 설정](/en/docs/account-security-activity)에서 관리합니다.
 
@@ -87,5 +88,6 @@ rdc auth login
 
 - [계정 관리](/en/docs/account-management)
 - [활동, 세션, 설정](/en/docs/account-security-activity)
+- [싱글 사인온과 연결된 계정](/ko/docs/single-sign-on)
 - [보안 모델](/en/docs/security-model)
 - [릴리스 채널](/en/docs/release-channels)

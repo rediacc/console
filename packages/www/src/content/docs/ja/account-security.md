@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: ja
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # アカウントセキュリティとAPI
@@ -23,6 +23,7 @@ Rediaccは、ポータルでは人を、スクリプトやエージェントで�
 - **パスワード.** メールアドレスとパスワードで認証します。
 - **マジックリンク.** メールで届くパスワード不要のリンクです。有効期限は15分です。
 - **二要素認証.** 認証アプリ（TOTP）とバックアップコードを使います。2FAを有効にすると、サインインにはパスワードまたはマジックリンクに加えて、6桁のコードが必要です。
+- **連携アカウント.** **設定**で連携したGoogle、GitHub、Microsoft、GitLabのアカウントでは、パスワードなしでサインインできます。この方法で開始したセッションは、認証情報を変更する前に、認証アプリのコードなどローカルな要素の確認が必要です。詳しくは[シングルサインオンと連携アカウント](/ja/docs/single-sign-on)をご覧ください。
 
 プロフィール、パスワード、2FAは[アクティビティ、セッション、設定](/ja/docs/account-security-activity)で管理します。
 
@@ -87,5 +88,6 @@ Elevatedセッションは、パスワードやメールアドレスの変更、
 
 - [アカウント管理](/ja/docs/account-management)
 - [アクティビティ、セッション、設定](/ja/docs/account-security-activity)
+- [シングルサインオンと連携アカウント](/ja/docs/single-sign-on)
 - [セキュリティモデル](/ja/docs/security-model)
 - [リリースチャンネル](/ja/docs/release-channels)

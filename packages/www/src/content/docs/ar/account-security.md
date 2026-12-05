@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: ar
-sourceHash: "eca7aea93f703123"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "bd5d59b98548525d"
+sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
 # أمان الحساب وواجهة API
@@ -23,6 +23,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 - **كلمة المرور.** البريد الإلكتروني وكلمة المرور.
 - **الرابط السحري.** رابط بلا كلمة مرور يصل بالبريد، صالح 15 دقيقة.
 - **المصادقة الثنائية.** تطبيق مصادقة (TOTP) مع رموز احتياطية. عند تفعيلها يتطلب تسجيل الدخول كلمة المرور أو الرابط السحري مع رمز من 6 أرقام.
+- **الحسابات المرتبطة.** يتيح حساب Google أو GitHub أو Microsoft أو GitLab مرتبط من **الإعدادات** تسجيل الدخول دون كلمة مرور. الجلسة التي بدأت بهذه الطريقة تحتاج إلى إثبات عامل محلي، مثل رمز تطبيق المصادقة، قبل تغيير بيانات الاعتماد. راجع [تسجيل الدخول الموحد والحسابات المرتبطة](/ar/docs/single-sign-on).
 
 أدر الملف الشخصي وكلمة المرور والمصادقة الثنائية من [النشاط والجلسات والإعدادات](/ar/docs/account-security-activity).
 
@@ -87,5 +88,6 @@ rdc auth login
 
 - [إدارة الحساب](/ar/docs/account-management)
 - [النشاط والجلسات والإعدادات](/ar/docs/account-security-activity)
+- [تسجيل الدخول الموحد والحسابات المرتبطة](/ar/docs/single-sign-on)
 - [نموذج الأمان](/ar/docs/security-model)
 - [قنوات الإصدار](/ar/docs/release-channels)
