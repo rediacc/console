@@ -66,8 +66,21 @@ vi.mock('../repo-push-stats.js', () => ({
 
 vi.mock('../repo-backup.js', () => ({
   autoProvisionTarget: vi.fn().mockResolvedValue(undefined),
-  buildPushParams: (repo: string, guid: string, type: string, to: string) => ({
-    params: { repository: repo, dest: guid, destinationType: type, to },
+  // Mirrors the real mapping of the options (repo-backup.ts applyPushFlags: force becomes override).
+  buildPushParams: (
+    repo: string,
+    guid: string,
+    type: string,
+    to: string,
+    options: { force?: boolean } = {}
+  ) => ({
+    params: {
+      repository: repo,
+      dest: guid,
+      destinationType: type,
+      to,
+      ...(options.force ? { override: true } : {}),
+    },
     dest: guid,
   }),
 }));
@@ -252,6 +265,17 @@ describe('repo migrate: a family with forks (PLAN-family-loop-migrate F2)', () =
     ]);
     expect(mockSetRepositoryPlacement).toHaveBeenCalledTimes(1);
     expect(mockSetRepositoryPlacement).toHaveBeenCalledWith('app', { machine: 'dst-machine' });
+  });
+
+  it('pre-seeds with override, so a re-run replaces the copies an interrupted run left on the target', async () => {
+    await migrateRepo('app', { to: 'dst-machine', skipDns: true });
+
+    // renet refuses a seeded push onto an existing image unless it is forced (backup_push.go "fork repository already exists on target"), and a killed family migrate leaves every pass-1 copy on the target: without override the re-run that is meant to resume fails on the first fork (vm:check suite 23c test 3, 2026-12-05).
+    const pushes = calls().filter((c) => c.functionName === 'backup_push');
+    expect(pushes).toHaveLength(3);
+    for (const push of pushes) {
+      expect((push as { params?: { override?: boolean } }).params?.override).toBe(true);
+    }
   });
 
   it('starts every member on the target before deleting any source image', async () => {

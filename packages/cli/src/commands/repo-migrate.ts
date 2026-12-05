@@ -693,12 +693,13 @@ async function preseedMember(
   options: MigrateOptions,
 ): Promise<"done" | "pending"> {
   await deployRepoKeyIfNeeded(member.repoKey, to);
+  // Forced: a copy already on the target is this family's own pre-seed from an interrupted run (placement is still on the source, and assertNotMountedOnTarget refused a member mounted there), and renet refuses a seeded push onto an existing image without --force, so a re-run could never resume. renet's in-use check still runs under --force.
   const { params } = buildPushParams(
     member.repoKey,
     member.guid,
     "machine",
     to,
-    {},
+    { force: true },
   );
   if (member.seeds.length > 0) params.seed = member.seeds.join(",");
   if (options.bwlimit !== undefined)
