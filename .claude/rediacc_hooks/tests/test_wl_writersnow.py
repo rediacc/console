@@ -1646,6 +1646,15 @@ def hold_cap(items, resolve=None):
 LEASE_HOLD = "runner-hold:bench until:lease:320 -- the deploy rides lease 320"
 
 
+def test_a_released_prod_hold_stays_held_by_default() -> None:
+    """Review dd42fab1.1: a `runner-hold:prod` whose clauses all hold reads as released, which is no production authorization."""
+    items = [hold("h1", "runner-hold:prod until:lease:320 -- the release rides lease 320", 300)]
+    cap = hold_cap(items, answers({("lease", "320"): True}))
+    prod = next(t for t in cap["targets"] if t["target"] == "prod")
+    assert (prod["state"], prod["note"]) == ("held", WN.PROD_HELD_DEFAULT)
+    assert all(t["target"] != "prod" for t in WN.unstaffed(cap))
+
+
 def test_a_hold_whose_lease_landed_is_released_and_the_target_is_unstaffed() -> None:
     items = [hold("h1", LEASE_HOLD, 300)]
     got = WN.runner_status(items, ME8, NOW, resolve=answers({("lease", "320"): True}))
@@ -1983,6 +1992,7 @@ def test_a_collected_lease_older_than_a_known_one_reads_as_landed(hold_repo, mon
         handover.UNREADABLE.pop("aaaa1111-330", None)
     assert verdict is None
     assert "OSError: unreadable" in why
+
 
 # ---- review findings on c072dbab and dd8ff8db -----------------------------------------------------
 

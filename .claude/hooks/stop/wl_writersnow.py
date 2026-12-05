@@ -1115,7 +1115,7 @@ def runner_status(items, session, now, live_ids=(), resolve=None) -> dict[str, t
 def live_targets(
     text, done, items, session, now, live_ids=(), vm_verified=None, resolve=None
 ) -> list[dict]:
-    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held`, `released` or `unstaffed`; prod is `held` by default with PROD_HELD_DEFAULT unless an item staffs, holds or released it) and `note`. `resolve` is `runner_status`'s clause reader."""
+    """One row per live target, in LIVE_TARGETS order: `target`, `startable` (the `## Staffing` table's count when the survey has one, else the section 1 rows counted by `target_counts`), `needs` (the per-value counts, {} when the table decided), `state` (`staffed`, `held`, `released` or `unstaffed`; prod is `held` by default with PROD_HELD_DEFAULT unless an item staffs or holds it; a released hold stays held) and `note`. `resolve` is `runner_status`'s clause reader."""
     table = staffing_table(text)
     counts = target_counts(survey_rows(text), done, vm_verified) if table is None else None
     status = runner_status(items, session, now, live_ids, resolve=resolve)
@@ -1128,7 +1128,8 @@ def live_targets(
             needs = counts[target]
             startable = sum(needs.values())
         state, note = status.get(target, ("unstaffed", ""))
-        if target == "prod" and state == "unstaffed":
+        # A released hold is no production authorization either: only a staffing item or a live hold moves prod off the default.
+        if target == "prod" and state in ("unstaffed", "released"):
             state, note = "held", PROD_HELD_DEFAULT
         out.append(
             {"target": target, "startable": startable, "needs": needs, "state": state, "note": note}

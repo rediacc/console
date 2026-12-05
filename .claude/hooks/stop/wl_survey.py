@@ -1087,7 +1087,7 @@ def _targets(rows, items, session, now, live_ids, resolve=None) -> dict[str, dic
                 needs[r.needs] = needs.get(r.needs, 0) + 1
             queue.append((r.order if can else len(ORDER_NAMES) - 1, r))
         state, note = status.get(target, ("unstaffed", ""))
-        if target == "prod" and state == "unstaffed":
+        if target == "prod" and state in ("unstaffed", "released"):
             state, note = "held", W.PROD_HELD_DEFAULT
         out[target] = {
             "total": len(mine),
