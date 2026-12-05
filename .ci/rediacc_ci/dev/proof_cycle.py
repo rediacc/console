@@ -940,30 +940,63 @@ def _rows_in(tree, runners):
     return dict(worktree_proof.runs_in(tree, runners.procs))
 
 
+def _group_members(group):
+    """Every pid whose process group is `group`, read from /proc whatever its cwd."""
+    members = set()
+    for entry in pathlib.Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+        except OSError:
+            continue
+        fields = stat[stat.rindex(")") + 2 :].split()
+        if len(fields) > 2 and int(fields[2]) == group:
+            members.add(int(entry.name))
+    return members
+
+
+def _own_group(pid, new):
+    """The group to signal for `pid`, or None to signal the pid alone: a group is signalled only when every member of it is new, so a pre-existing process or one outside the tree never receives the signal."""
+    group = _pgid(pid)
+    if group is None or group == os.getpgrp():
+        return None
+    return group if _group_members(group) <= set(new) else None
+
+
 def stop_started(tree, before, runners, emit):
-    """Stop every process now living in `tree` that was not in `before` (a set of pids): its process group when the group leader is itself new, else the process alone. One `stopped: <pid> <cmd>` line each; SIGKILL after STOP_GRACE_SECONDS. A process in `before` is never signalled."""
+    """Stop every process now living in `tree` that was not in `before` (a set of pids): its process group when every member of the group is new, else the process alone. One `stopped: <pid> <cmd>` line each; SIGKILL after STOP_GRACE_SECONDS. A process in `before` is never signalled. Returns the `(pid, cmd)` pairs still alive afterwards, each also emitted as a `not stopped:` line."""
     new = [pid for pid in _rows_in(tree, runners) if pid not in before]
     if not new:
-        return
+        return []
     targets = []
     for pid in new:
-        group = _pgid(pid)
-        if group is not None and (group in new or group == pid) and group != os.getpgrp():
-            targets.append((pid, group))
-        else:
-            targets.append((pid, None))
+        targets.append((pid, _own_group(pid, new)))
         emit("stopped: %d %s" % (pid, _cmdline(pid)))
     for pid, group in targets:
         _signal(pid, group, signal.SIGTERM)
     deadline = time.monotonic() + STOP_GRACE_SECONDS
     while time.monotonic() < deadline:
         if not [p for p in _rows_in(tree, runners) if p in new]:
-            return
+            return []
         time.sleep(0.1)
     alive = {p for p in _rows_in(tree, runners) if p in new}
     for pid, group in targets:
         if pid in alive:
             _signal(pid, group, signal.SIGKILL)
+    time.sleep(min(1.0, STOP_GRACE_SECONDS))
+    left = [(p, _cmdline(p)) for p in _rows_in(tree, runners) if p in new]
+    for pid, cmd in left:
+        emit("not stopped: %d %s" % (pid, cmd))
+    return left
+
+
+def _stop_after_failure(ctx, before, emit):
+    """Stop the cycle's processes while an exception is already on its way out: a failure here is logged and never replaces the original one."""
+    try:
+        stop_started(ctx.tree, before, ctx.runners, emit)
+    except (OSError, ValueError, RuntimeError) as exc:
+        log.error("proof cycle cleanup failed while another error was raised: %s" % exc)
 
 
 def _run_locked(ctx, at, targets, task, emit, live):
@@ -972,12 +1005,16 @@ def _run_locked(ctx, at, targets, task, emit, live):
         at = green_sha(ctx.main)
     outcome, boxes = _freeze(ctx, at, live_names)
     if outcome.rc != 0:
+        # No process of the cycle exists yet: the tree is unknown until the freeze returns, and the lanes start only after it.
         return _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names)
     before = set(_rows_in(ctx.tree, ctx.runners))
     try:
-        return _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names)
-    finally:
-        stop_started(ctx.tree, before, ctx.runners, emit)
+        rc = _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names)
+    except BaseException:
+        _stop_after_failure(ctx, before, emit)
+        raise
+    survivors = stop_started(ctx.tree, before, ctx.runners, emit)
+    return 1 if survivors and rc == 0 else rc
 
 
 def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names):

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import signal
 import subprocess
 import sys
 import threading
@@ -1311,7 +1312,7 @@ def test_a_process_a_lane_started_in_the_tree_is_stopped_after_the_cycle(repo, f
     try:
         rc, out = cycle(repo, fake)
         assert rc == 0
-        assert started[0].wait(timeout=10) is not None
+        assert started[0].wait(timeout=10) == -signal.SIGTERM
         assert "stopped: %d tail -f /dev/null" % started[0].pid in out
     finally:
         _reap(*started)
@@ -1339,7 +1340,137 @@ def test_a_lane_that_raises_still_gets_its_children_stopped(repo, fake):
     try:
         rc, out = cycle(repo, fake)
         assert rc == 1
-        assert started[0].wait(timeout=10) is not None
+        assert started[0].wait(timeout=10) == -signal.SIGTERM
         assert any(line.startswith("stopped: %d " % started[0].pid) for line in out)
     finally:
         _reap(*started)
+
+
+def test_a_process_that_survives_both_signals_fails_the_cycle_and_is_named(repo, fake, monkeypatch):
+    """Review f7e06044.1: a survivor is reported on its own line and turns a green cycle red."""
+    started = []
+    orig = fake.deploy
+
+    def deploy(tree, kind):
+        if not started:
+            started.append(_child(fake.tree))
+        return orig(tree, kind)
+
+    fake.deploy = deploy
+    monkeypatch.setattr(proof_cycle, "_signal", lambda *_a: None)
+    monkeypatch.setattr(proof_cycle, "STOP_GRACE_SECONDS", 0.2)
+    try:
+        rc, out = cycle(repo, fake)
+        assert rc == 1
+        assert any(line.startswith("not stopped: %d " % started[0].pid) for line in out)
+    finally:
+        _reap(*started)
+
+
+def test_a_signal_that_fails_with_eperm_is_a_survivor_not_a_silent_pass(repo, fake, monkeypatch):
+    started = []
+    orig = fake.deploy
+
+    def deploy(tree, kind):
+        if not started:
+            started.append(_child(fake.tree))
+        return orig(tree, kind)
+
+    def refuse(_pid, _sig):
+        raise PermissionError(1, "denied")
+
+    fake.deploy = deploy
+    monkeypatch.setattr(os, "kill", refuse)
+    monkeypatch.setattr(os, "killpg", refuse)
+    monkeypatch.setattr(proof_cycle, "STOP_GRACE_SECONDS", 0.2)
+    try:
+        rc, out = cycle(repo, fake)
+        assert rc == 1
+        assert any(line.startswith("not stopped: %d " % started[0].pid) for line in out)
+    finally:
+        monkeypatch.undo()
+        _reap(*started)
+
+
+def test_control_a_stopped_process_leaves_the_rc_alone(repo, fake):
+    started = []
+    orig = fake.deploy
+
+    def deploy(tree, kind):
+        if not started:
+            started.append(_child(fake.tree))
+        return orig(tree, kind)
+
+    fake.deploy = deploy
+    try:
+        rc, out = cycle(repo, fake)
+        assert rc == 0
+        assert not [line for line in out if line.startswith("not stopped:")]
+    finally:
+        _reap(*started)
+
+
+def test_a_group_with_a_member_outside_the_new_set_is_not_signalled_as_a_group(fake):
+    """Review f7e06044.2: the new leader's group also holds a pre-existing process; only the leader is signalled."""
+    tree = fake.tree
+    tree.mkdir(exist_ok=True)
+    # one session: a leader in the tree plus a sibling in the same group whose cwd is outside it
+    leader = subprocess.Popen(
+        ["sh", "-c", "(cd / && exec tail -f /dev/null) & exec tail -f /dev/null"],
+        cwd=tree,
+        start_new_session=True,
+    )
+    time.sleep(0.5)
+    try:
+        proof_cycle.stop_started(str(tree), set(), proof_cycle.Runners(), lambda _l: None)
+        assert leader.wait(timeout=10) == -signal.SIGTERM
+        siblings = [p for p in proof_cycle._group_members(leader.pid) if p != leader.pid]
+        assert siblings, "the outside-cwd sibling must survive the leader's stop"
+    finally:
+        _reap(leader)
+        for pid in proof_cycle._group_members(leader.pid):
+            os.kill(pid, signal.SIGKILL)
+
+
+def test_control_a_group_of_only_new_processes_is_stopped_whole(fake):
+    tree = fake.tree
+    tree.mkdir(exist_ok=True)
+    leader = subprocess.Popen(
+        ["sh", "-c", "tail -f /dev/null & exec tail -f /dev/null"],
+        cwd=tree,
+        start_new_session=True,
+    )
+    time.sleep(0.5)
+    try:
+        proof_cycle.stop_started(str(tree), set(), proof_cycle.Runners(), lambda _l: None)
+        assert leader.wait(timeout=10) == -signal.SIGTERM
+        time.sleep(0.3)
+        assert not proof_cycle._group_members(leader.pid)
+    finally:
+        _reap(leader)
+        for pid in proof_cycle._group_members(leader.pid):
+            os.kill(pid, signal.SIGKILL)
+
+
+def test_a_cleanup_failure_does_not_hide_the_lane_error(repo, fake, monkeypatch):
+    """Review f7e06044.4: the lane's exception is the one that surfaces."""
+
+    def deploy(_tree, _kind):
+        raise KeyboardInterrupt("lane")
+
+    def broken(*_a):
+        raise RuntimeError("cleanup")
+
+    fake.deploy = deploy
+    monkeypatch.setattr(proof_cycle, "stop_started", broken)
+    with pytest.raises(KeyboardInterrupt):
+        cycle(repo, fake)
+
+
+def test_control_a_cleanup_failure_after_a_clean_cycle_still_surfaces(repo, fake, monkeypatch):
+    def broken(*_a):
+        raise RuntimeError("cleanup")
+
+    monkeypatch.setattr(proof_cycle, "stop_started", broken)
+    with pytest.raises(RuntimeError, match="cleanup"):
+        cycle(repo, fake)
