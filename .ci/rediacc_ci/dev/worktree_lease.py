@@ -588,15 +588,29 @@ def _moved_gitlinks(root, held):
 
 
 def _moved_message(moved):
-    lines = []
+    """The refusal for held submodules the cut cannot take whole. A row whose checkout still sits at the committed gitlink differs only in the index, so it is worded as a staged gitlink; any other row is ahead."""
+    lines, staged_only = [], True
     for sub, sha, head, index in moved:
-        lines.append("%s: committed gitlink %s, checkout %s, index %s" % (sub, sha, head, index))
+        if head == sha:
+            lines.append(
+                "%s: staged gitlink %s differs from committed gitlink %s" % (sub, index, sha)
+            )
+        else:
+            staged_only = False
+            lines.append(
+                "%s: committed gitlink %s, checkout %s, index %s" % (sub, sha, head, index)
+            )
     subs = " ".join(sub for sub, *_ in moved)
+    state = (
+        "a submodule gitlink is staged but not committed"
+        if staged_only
+        else "a submodule is ahead of its committed gitlink"
+    )
     return (
-        "a submodule is ahead of its committed gitlink, so a lease would lack that work:\n  %s\n"
+        "%s, so a lease would lack that work:\n  %s\n"
         "commit the gitlink first: git commit -F <msg-file> -- %s\n"
         "or cut at the committed gitlinks with --at-committed-gitlinks"
-    ) % ("\n  ".join(lines), subs)
+    ) % (state, "\n  ".join(lines), subs)
 
 
 def make_lease(root, *, name="", owner="", agent="", tree="", at_committed=False, boxes=()):

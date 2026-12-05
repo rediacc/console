@@ -4394,6 +4394,9 @@ def test_lease_refuses_a_staged_gitlink_that_differs_from_the_tip(tmp_path):
     result = run_lease(repo.root, "--name", "t")
     assert result.returncode == 1, result.stdout
     assert spike.MISSING_SHA in result.stderr
+    # bb443030.1: the checkout equals the committed gitlink, so the message must not call it ahead.
+    assert "staged but not committed" in result.stderr
+    assert "ahead of its committed gitlink" not in result.stderr
     leaves_nothing(repo, "t")
 
 
