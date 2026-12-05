@@ -22,4 +22,4 @@ Body-Sig: 3e1d27b06baa8e82
 Anchor: in-diff
 Claim: The beneath-check accepts any grant whose chain runs under a top-level caller and ends at an exempted job, without requiring that grant to be `id-token: write`, so the caller's id-token exemption can stand when the only grant beneath it is some other permission; the docstring says the signer is what the exemption is for.
 Class: other
-Resolution: open
+Resolution: fixed 16d988fc6ae9ced5ccda269895be6a1b164c6a10 | d778be9d 2026-12-05T18:09:59Z
