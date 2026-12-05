@@ -50,7 +50,9 @@ function forkOverlay(): Record<string, unknown> {
         internal: [],
       },
     ],
-    endStates: { succeeded: { summaryKey: 'console.animations.end.forkCreated' } },
+    endStates: {
+      succeeded: { summaryKey: 'console.animations.end.forkCreated' },
+    },
     source: { files: [] },
   };
 }
@@ -67,7 +69,10 @@ describe('overlay schema', () => {
   });
 
   it('refuses an overlay that sets `destructive`, which the contract owns', () => {
-    const result = AnimationOverlaySchema.safeParse({ ...forkOverlay(), destructive: false });
+    const result = AnimationOverlaySchema.safeParse({
+      ...forkOverlay(),
+      destructive: false,
+    });
     expect(result.success).toBe(false);
     expect(JSON.stringify(result.error?.issues)).toContain('destructive');
   });
@@ -107,8 +112,21 @@ describe('overlay schema', () => {
     }
   });
 
+  it('documents the limit of the template shape: up to three bare lowercase words pass, four do not', () => {
+    const withNext = (next: string) => ({
+      ...forkOverlay(),
+      endStates: { succeeded: { next }, failed: {} },
+    });
+    expect(AnimationOverlaySchema.safeParse(withNext('stop now please')).success).toBe(true);
+    expect(AnimationOverlaySchema.safeParse(withNext('stop now please sir')).success).toBe(false);
+    expect(AnimationOverlaySchema.safeParse(withNext('Stop now please')).success).toBe(false);
+  });
+
   it('refuses a `source.files` entry that is not `path:line`', () => {
-    const overlay = { ...forkOverlay(), source: { files: ['private/renet/pkg/jobs/steps.go'] } };
+    const overlay = {
+      ...forkOverlay(),
+      source: { files: ['private/renet/pkg/jobs/steps.go'] },
+    };
     expect(AnimationOverlaySchema.safeParse(overlay).success).toBe(false);
   });
 });
@@ -124,7 +142,10 @@ describe('merge', () => {
 
   it('rejects an overlay carrying `destructive`', () => {
     expect(() =>
-      mergeAnimationSpec(forkStatics(), { ...forkOverlay(), destructive: true })
+      mergeAnimationSpec(forkStatics(), {
+        ...forkOverlay(),
+        destructive: true,
+      })
     ).toThrow(/destructive/);
   });
 
@@ -136,7 +157,10 @@ describe('merge', () => {
 
   it('rejects an overlay for a different command', () => {
     expect(() =>
-      mergeAnimationSpec(forkStatics(), { ...forkOverlay(), command: 'repo up' })
+      mergeAnimationSpec(forkStatics(), {
+        ...forkOverlay(),
+        command: 'repo up',
+      })
     ).toThrow(/repo up/);
   });
 });
@@ -149,7 +173,9 @@ function overlayRefusals(dir: string, files: string[]): string[] {
   const refused: string[] = [];
   for (const file of files) {
     try {
-      const overlay = JSON.parse(readFileSync(join(dir, file), 'utf8')) as { command?: string };
+      const overlay = JSON.parse(readFileSync(join(dir, file), 'utf8')) as {
+        command?: string;
+      };
       const leaf = statics.find((c) => c.command === overlay.command);
       if (!leaf) throw new Error(`no contract leaf for command ${String(overlay.command)}`);
       mergeAnimationSpec(leaf, overlay);
@@ -162,7 +188,9 @@ function overlayRefusals(dir: string, files: string[]): string[] {
 
 describe('committed overlays', () => {
   it('every overlay file merges through mergeAnimationSpec', () => {
-    const files = readdirSync(OVERLAY_DIR).filter((f) => f.endsWith('.json')).sort(byText);
+    const files = readdirSync(OVERLAY_DIR)
+      .filter((f) => f.endsWith('.json'))
+      .sort(byText);
     expect(files.length).toBeGreaterThan(0);
     expect(overlayRefusals(OVERLAY_DIR, files)).toEqual([]);
   });
@@ -171,10 +199,7 @@ describe('committed overlays', () => {
     const dir = mkdtempSync(join(tmpdir(), 'overlay-control-'));
     try {
       writeFileSync(join(dir, 'good.json'), JSON.stringify(forkOverlay()));
-      writeFileSync(
-        join(dir, 'bad.json'),
-        JSON.stringify({ ...forkOverlay(), destructive: true })
-      );
+      writeFileSync(join(dir, 'bad.json'), JSON.stringify({ ...forkOverlay(), destructive: true }));
       const refused = overlayRefusals(dir, ['good.json', 'bad.json']);
       expect(refused).toHaveLength(1);
       expect(refused[0]).toMatch(/^bad\.json: .*destructive/s);
