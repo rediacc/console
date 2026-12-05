@@ -428,10 +428,15 @@ def first_refusal(text):
 
 
 def ledger_rows(main):
+    """The rows of the main ledger: none when it does not exist yet. A ledger that exists and cannot be read raises CycleRefusedError, since an empty list would read as "nothing VERIFIED" and the rows would never be ticked."""
+    path = LT.ledger_path(pathlib.Path(main))
     try:
-        text = LT.ledger_path(pathlib.Path(main)).read_text(encoding="utf-8")
-    except OSError:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
         return []
+    except OSError as exc:
+        message = "cannot read the ledger %s (VERIFIED rows could not be ticked): %s" % (path, exc)
+        raise CycleRefusedError(message) from exc
     rows = []
     for line in text.splitlines():
         try:
@@ -735,7 +740,7 @@ def _freeze(ctx, at, live_names):
     try:
         tree = (
             runners.freeze(main, at, pr_head=ctx.pr_head)
-            if ctx.pr_head
+            if ctx.pr_head is not None
             else runners.freeze(main, at)
         )
     except worktree_proof.ERRORS as exc:
@@ -991,12 +996,26 @@ def stop_started(tree, before, runners, emit):
     return left
 
 
+CLEANUP_ERRORS = (
+    OSError,
+    ValueError,
+    RuntimeError,
+    LookupError,
+    TypeError,
+    AttributeError,
+    subprocess.SubprocessError,
+)
+
+
 def _stop_after_failure(ctx, before, emit):
-    """Stop the cycle's processes while an exception is already on its way out: a failure here is logged and never replaces the original one."""
+    """Stop the cycle's processes while an exception is already on its way out: a failure here is logged and never replaces the original one. The ordinary failure classes of a cleanup (`CLEANUP_ERRORS`: OS, value, runtime, lookup, type, attribute and subprocess errors) are caught; a `KeyboardInterrupt` or `SystemExit` during the cleanup still propagates, since the operator or the runtime asked for it."""
     try:
         stop_started(ctx.tree, before, ctx.runners, emit)
-    except (OSError, ValueError, RuntimeError) as exc:
-        log.error("proof cycle cleanup failed while another error was raised: %s" % exc)
+    except CLEANUP_ERRORS as exc:
+        log.error(
+            "proof cycle cleanup failed while another error was raised: %s: %s"
+            % (type(exc).__name__, exc)
+        )
 
 
 def _run_locked(ctx, at, targets, task, emit, live):

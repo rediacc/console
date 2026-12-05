@@ -1474,3 +1474,97 @@ def test_control_a_cleanup_failure_after_a_clean_cycle_still_surfaces(repo, fake
     monkeypatch.setattr(proof_cycle, "stop_started", broken)
     with pytest.raises(RuntimeError, match="cleanup"):
         cycle(repo, fake)
+
+
+def test_an_unreadable_ledger_is_refused_not_read_as_no_rows(tmp_path, monkeypatch):
+    """Review c20c21f0.2: only a missing ledger is empty; one that exists and cannot be read names itself."""
+    ledger = tmp_path / "ledger.jsonl"
+    monkeypatch.setattr(proof_cycle.LT, "ledger_path", lambda _main: ledger)
+    assert proof_cycle.ledger_rows(tmp_path) == []
+    ledger.mkdir()  # reading a directory raises IsADirectoryError, an OSError that is not a missing file
+    with pytest.raises(
+        proof_cycle.CycleRefusedError, match=r"cannot read the ledger .*ledger\.jsonl"
+    ):
+        proof_cycle.ledger_rows(tmp_path)
+
+
+def test_a_readable_ledger_yields_its_rows_and_skips_a_torn_line(tmp_path, monkeypatch):
+    """Silent control: a torn line is skipped as before, and the rows of the good lines come back."""
+    ledger = tmp_path / "ledger.jsonl"
+    ledger.write_text('{"id": 1}\n{torn\n[1]\n{"id": 2}\n', encoding="utf-8")
+    monkeypatch.setattr(proof_cycle.LT, "ledger_path", lambda _main: ledger)
+    assert proof_cycle.ledger_rows(tmp_path) == [{"id": 1}, {"id": 2}]
+
+
+def test_an_empty_pr_head_reaches_the_freeze_instead_of_being_dropped(repo, fake):
+    """Review 731676c3.1: `--pr-head ""` is handed to the freeze, which refuses it, never run as a development freeze."""
+    seen = []
+
+    def freeze(_main, at, pr_head=None):
+        seen.append((at, pr_head))
+        raise worktree_proof.ProofRefusedError("--pr-head takes a PR number, not ''")
+
+    runners = fake.runners()
+    runners.freeze = freeze
+    out = []
+    rc = proof_cycle.run_cycle(
+        repo, me=ME, targets=["hostinger"], pr_head="", runners=runners, emit=out.append
+    )
+    assert rc == 1
+    assert seen == [(None, "")]
+    assert any("takes a PR number" in line for line in out)
+
+
+def test_no_pr_head_freezes_without_the_keyword(repo, fake):
+    """Silent control: with no `--pr-head` the freeze is called as it always was, with no pr_head argument."""
+    seen = []
+
+    def freeze(_main, at):
+        seen.append(at)
+        fake.tree.mkdir(exist_ok=True)
+        return str(fake.tree)
+
+    runners = fake.runners()
+    runners.freeze = freeze
+    out = []
+    rc = proof_cycle.run_cycle(repo, me=ME, targets=["hostinger"], runners=runners, emit=out.append)
+    assert rc == 0, out
+    assert seen == [None]
+
+
+class _Ctx:
+    tree = "/nonexistent-tree"
+    runners = None
+
+
+@pytest.mark.parametrize(
+    "error",
+    [KeyError("gone"), subprocess.CalledProcessError(1, "ps"), TypeError("x"), OSError("io")],
+)
+def test_a_cleanup_failure_of_any_ordinary_class_never_replaces_the_original(
+    monkeypatch, capsys, error
+):
+    """Review bbf9def5.1: the docstring promise holds beyond OSError, ValueError and RuntimeError."""
+
+    def broken(*_a, **_k):
+        raise error
+
+    monkeypatch.setattr(proof_cycle, "stop_started", broken)
+    proof_cycle._stop_after_failure(_Ctx(), set(), lambda _l: None)
+    assert "cleanup failed" in capsys.readouterr().err
+
+
+def test_a_clean_cleanup_logs_nothing(monkeypatch, capsys):
+    """Silent control: a cleanup that succeeds logs no failure."""
+    monkeypatch.setattr(proof_cycle, "stop_started", lambda *_a, **_k: [])
+    proof_cycle._stop_after_failure(_Ctx(), set(), lambda _l: None)
+    assert "cleanup failed" not in capsys.readouterr().err
+
+
+def test_an_interrupt_during_cleanup_still_propagates(monkeypatch):
+    def interrupted(*_a, **_k):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(proof_cycle, "stop_started", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        proof_cycle._stop_after_failure(_Ctx(), set(), lambda _l: None)
