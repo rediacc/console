@@ -772,12 +772,21 @@ def _selftest():
         check("a saved verdict round-trips", settled == {"sig1": "none"} and not corrupt)
         # Tier R must land even with no verdict at all.
         # The ledger directory is this checkout's git dir unless a store override says otherwise; the selftest writes into its own temp directory.
+        prior_store = os.environ.get("WORKLIST_STORE_DIR")
         os.environ["WORKLIST_STORE_DIR"] = td
         try:
             wrote = record_hits(wl, "abcdefgh", prefilter(real), turn_sig(real))
             line = admit_log_path(wl, "abcdefgh").read_text(encoding="utf-8").strip()
         finally:
-            os.environ.pop("WORKLIST_STORE_DIR", None)
+            if prior_store is None:
+                os.environ.pop("WORKLIST_STORE_DIR", None)
+            else:
+                os.environ["WORKLIST_STORE_DIR"] = prior_store
+        check(
+            "a caller's store override survives the selftest",
+            os.environ.get("WORKLIST_STORE_DIR") == prior_store,
+            os.environ.get("WORKLIST_STORE_DIR"),
+        )
         # Parenthesised deliberately: `a and b or c` parses as `(a and b) or c`, so the sloppy form passes on `c` alone even when nothing was written.
         check(
             "Tier R records the hit with no model call",
