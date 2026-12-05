@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import atexit
 import contextlib
+import fcntl
 import json
 import os
 import pathlib
@@ -92,23 +93,27 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
 
 
 def extend(me: str, holder: dict, requested_until: float) -> dict:
-    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick. The lock is rewritten in place, atomically; the holder is returned unchanged when its own time is later or the lock cannot be rewritten."""
-    try:
-        held = float(holder.get("until") or 0)
-    except (TypeError, ValueError):
-        held = 0.0
-    if requested_until <= held:
-        return holder
-    doc = dict(holder, until=requested_until)
+    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick. The lock is rewritten in place, atomically and under a file lock, from the lock as it stands then; the holder is returned unchanged when its own time is later or the lock cannot be rewritten."""
     path = lock_path(me)
     tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
     try:
-        tmp.write_text(json.dumps(doc), encoding="utf-8")
-        os.replace(tmp, path)
+        # The read-modify-write runs under a flock on a sidecar file and re-reads the lock inside it, so two arms cannot both start from the old `until` and let the later write shorten the earlier one (review c717e55c.2).
+        with open(path.with_name(path.name + ".guard"), "a", encoding="utf-8") as guard:
+            fcntl.flock(guard, fcntl.LOCK_EX)
+            current = read_lock(me) or holder
+            try:
+                held = float(current.get("until") or 0)
+            except (TypeError, ValueError):
+                held = 0.0
+            if requested_until <= held:
+                return current
+            doc = dict(current, until=requested_until)
+            tmp.write_text(json.dumps(doc), encoding="utf-8")
+            os.replace(tmp, path)
+            return doc
     except OSError:
         tmp.unlink(missing_ok=True)
         return holder
-    return doc
 
 
 def dead_lock(me: str, now: float | None = None):
@@ -122,7 +127,8 @@ def dead_lock(me: str, now: float | None = None):
     except (TypeError, ValueError):
         until = 0.0
     if not is_waker_pid(doc.get("pid")) or until <= now:
-        return until
+        # A timer that died before its time did not fire then: it is gone as of now, never at a time still ahead (review c717e55c.1).
+        return min(until, now)
     return None
 
 

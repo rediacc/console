@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -300,6 +301,29 @@ def test_wk13_the_sleeper_reads_until_from_its_lock_on_every_tick(tmp_path):
     finally:
         proc.kill()
         proc.communicate()
+
+
+def test_a_dead_timer_with_its_time_still_ahead_is_gone_as_of_now(monkeypatch, tmp_path):
+    """Review c717e55c.1: pid 1 is no timer, so the lock is dead, but its `until` has not passed; it did not fire then."""
+    wake = _wake(monkeypatch, tmp_path)
+    ahead = time.time() + 3600
+    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": ahead}), encoding="utf-8")
+    now = time.time()
+    fired = wake.dead_lock(ME, now=now)
+    assert fired == now
+
+
+def test_extend_keeps_a_later_until_another_arm_already_wrote(monkeypatch, tmp_path):
+    """Review c717e55c.2: an arm that read the old lock must not shorten the longer extension on disk."""
+    wake = _wake(monkeypatch, tmp_path)
+    now = time.time()
+    stale = {"pid": os.getpid(), "start": now, "until": now + 600}
+    wake.lock_path(ME).write_text(json.dumps(dict(stale, until=now + 7200)), encoding="utf-8")
+    got = wake.extend(ME, stale, now + 1800)
+    assert got["until"] == now + 7200
+    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 7200
+    # CONTROL: a later request than the disk still extends it.
+    assert wake.extend(ME, stale, now + 9000)["until"] == now + 9000
 
 
 def test_wk14_dead_lock_names_the_fire_time_of_a_gone_timer(monkeypatch, tmp_path):
