@@ -1,7 +1,7 @@
 {
   "lane": "test-account-e2e",
   "of": 4,
-  "generatedAt": "2026-12-02T05:42:36.952Z",
+  "generatedAt": "2026-12-05T13:35:47.413Z",
   "legs": [
     {
       "index": 1,
@@ -101,7 +101,8 @@
         "account-e2e:27-console/27-31-ai-context-note.test.ts",
         "account-e2e:20-config-storage/20-14-key-roles.test.ts",
         "account-e2e:20-config-storage/20-91-live-unlock-noprf.test.ts",
-        "account-e2e:27-console/27-71-live-safe-mode.test.ts"
+        "account-e2e:27-console/27-71-live-safe-mode.test.ts",
+        "account-e2e:30-crawl/30-00-mask-url.test.ts"
       ]
     },
     {
