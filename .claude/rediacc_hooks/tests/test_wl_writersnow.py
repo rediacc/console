@@ -1666,6 +1666,32 @@ def test_a_hold_whose_lease_landed_is_released_and_the_target_is_unstaffed() -> 
     assert "worklist.py --tick aaaa1111 h1 'until lease:320 landed, hold released'" in order
 
 
+PROD_HOLD = "runner-hold:prod until:lease:320 -- production waits for lease 320"
+
+
+def prod_cap(items, resolve=None):
+    survey = HOLD_SURVEY.replace("| production | 0 | held |", "| production | 2 | held |")
+    targets = WN.live_targets(survey, set(), items, ME8, NOW, resolve=resolve)
+    return {"targets": targets, "free": [], "round": "r1", "survey": "/tmp/s.md", "who": ME8}
+
+
+def test_a_released_prod_hold_stays_held_by_default_and_orders_no_prod_cycle() -> None:
+    """Review dd42fab1.1: a released `runner-hold:prod` must not order a production proof cycle; only a `runner:prod` item staffs it."""
+    items = [hold("h1", PROD_HOLD, 300)]
+    cap = prod_cap(items, answers({("lease", "320"): True}))
+    row = {t["target"]: t for t in cap["targets"]}["prod"]
+    assert row["state"] == "held"
+    assert row["note"] == WN.PROD_HELD_DEFAULT
+    assert "prod" not in [t["target"] for t in WN.unstaffed(cap)]
+
+
+def test_control_a_released_bench_hold_still_orders_its_cycle_beside_the_prod_one() -> None:
+    """Silent control: the same release on a non-prod target is still unstaffed."""
+    items = [hold("h1", LEASE_HOLD, 300), hold("h2", PROD_HOLD, 300)]
+    cap = prod_cap(items, answers({("lease", "320"): True}))
+    assert [t["target"] for t in WN.unstaffed(cap)] == ["bench", "vm"]
+
+
 def test_control_a_hold_whose_lease_has_not_landed_still_holds_at_300_minutes() -> None:
     """One fact differs from the test above: the lease reads unlanded. The 120-minute age of a prose hold does not apply to a hold with `until:`."""
     items = [hold("h1", LEASE_HOLD, 300)]
