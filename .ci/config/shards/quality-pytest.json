@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T09:47:53.143Z",
+  "generatedAt": "2026-12-05T12:13:03.001Z",
   "legs": [
     {
       "index": 1,
@@ -1030,6 +1030,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_sf7_cd_done.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_differential.py",
         "pytest:.claude/rediacc_hooks/tests/test_shellscan_feed_stages.py",
+        "pytest:.claude/rediacc_hooks/tests/test_shellscan_script_operand.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_advisories_rotation.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_stop.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cwd_roots.py",
