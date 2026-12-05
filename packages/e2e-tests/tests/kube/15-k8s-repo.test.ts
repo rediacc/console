@@ -1137,9 +1137,14 @@ spec:
         `-n ${NS} delete pod zotprobe --ignore-not-found --grace-period=1 --timeout=60s`
       );
       expect(ready.code, `zotprobe never Ready: ${ready.stderr.slice(-200)}`).toBe(0);
-      // The blob store holds the committed index: the cache commits manifest lists, it does not only proxy them.
+      // The blob store holds the committed index: the cache commits manifest lists, it does not only proxy them. The store root is read from the config zot runs with: kube_registry_up passes the bridge's datastore (`--datastore /mnt/rediacc` puts it at /mnt/rediacc/zot), so the /var/lib/rediacc/zot default is not where this cache lives (vm:check 2026-12-05 read the default and found no index).
+      const zotConfig = await w1.executeViaBridge('sudo cat /opt/rediacc/zot/config.json');
+      expect(zotConfig.code, `zot config unreadable: ${zotConfig.stderr.slice(-200)}`).toBe(0);
+      const zotRoot = (JSON.parse(zotConfig.stdout) as { storage?: { rootDirectory?: string } })
+        .storage?.rootDirectory;
+      expect(zotRoot, 'zot config names no storage.rootDirectory').toMatch(/^\//);
       const committed = await w1.executeViaBridge(
-        `sudo cat /var/lib/rediacc/zot/library/busybox/index.json 2>/dev/null; true`
+        `sudo cat ${zotRoot}/library/busybox/index.json 2>/dev/null; true`
       );
       // The 1.36 entry itself, by its ref-name annotation: a substring match would also pass for another tag such as 1.36.1.
       const committedTags = ((): string[] => {
