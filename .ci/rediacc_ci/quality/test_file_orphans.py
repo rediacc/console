@@ -449,6 +449,11 @@ def main():
     return 1 if drills or files or scripts_rc else 0
 
 
+def names_file(line, name):
+    """True when `line` names the file `name` itself, not a longer file whose name ends or starts with it (`buffer.control.ts` inside `git-listing-maxbuffer.control.ts`)."""
+    return re.search(r"(?<![\w.-])%s(?![\w-]|\.\w)" % re.escape(name), line) is not None
+
+
 def mention_reach(f, rel, ref_dirs=REF_DIRS):
     """(non-comment referencing files, all referencing files) for `f`, or None when git grep cannot run."""
     refs = referencing_files(f.name, ref_dirs)
@@ -464,7 +469,7 @@ def mention_reach(f, rel, ref_dirs=REF_DIRS):
         except OSError:
             continue
         for line in text.splitlines():
-            if f.name in line and not line.lstrip().startswith(("#", "//", "*")):
+            if names_file(line, f.name) and not line.lstrip().startswith(("#", "//", "*")):
                 real.append(r)
                 break
     return real, outside

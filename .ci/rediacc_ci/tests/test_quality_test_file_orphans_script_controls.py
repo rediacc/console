@@ -1,6 +1,6 @@
 """The tsx-control half of `.ci/rediacc_ci/quality/test_file_orphans.py`: a `scripts/__tests__/*.control.ts` or `*.test.ts` that nothing runs is reported (finding #2e7e7e2c).
 
-Both directions: a control named by a non-comment line in a `scripts/` source, by package.json or by a manifest token is reached; one mentioned nowhere, or only in a comment, is an orphan. One case plants an unwired control in the REAL tree and runs the gate by its entry path, so the control is the live invocation and not just the helper.
+Both directions: a control named by a non-comment line in a `scripts/` source, by package.json or by a manifest token is reached; one mentioned nowhere, or only in a comment, is an orphan. One case plants an unwired control in the REAL tree and runs `check_script_tests` on it with the real manifest lock and the real `git grep`; the gate's entry script is not run here.
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ import pytest
 from rediacc_ci.quality import test_file_orphans as ORPHANS
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
-GATE = REPO / ".ci" / "scripts" / "quality" / "check_test_file_orphans.py"
 
 
 @pytest.mark.parametrize(
@@ -113,3 +112,53 @@ def test_real_tree_manifest_and_grep_flag_a_planted_control(tmp_path, monkeypatc
         for f in plant_dir.glob("*"):
             f.unlink()
         plant_dir.rmdir()
+
+
+def test_a_longer_name_that_contains_the_basename_does_not_reach_it(tmp_path, monkeypatch, capsys):
+    """`buffer.control.ts` is a substring of `git-listing-maxbuffer.control.ts`; mentioning the longer file does not wire the shorter one."""
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            "scripts/__tests__/buffer.control.ts": "// control\n",
+            "scripts/__tests__/git-listing-maxbuffer.control.ts": "// control\n",
+            "scripts/gates/g.ts": "run('scripts/__tests__/git-listing-maxbuffer.control.ts')\n",
+        },
+    )
+    assert ORPHANS.check_script_tests({"x"})[0] == 1
+    out = capsys.readouterr().out
+    assert "scripts/__tests__/buffer.control.ts" in out
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "run('scripts/__tests__/buffer.control.ts')",
+        "tsx scripts/__tests__/buffer.control.ts --flag",
+        '"buffer.control.ts"',
+        "buffer.control.ts",
+    ],
+)
+def test_an_exact_mention_still_reaches_it(tmp_path, monkeypatch, line):
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {"scripts/__tests__/buffer.control.ts": "// control\n", "scripts/gates/g.ts": line + "\n"},
+    )
+    assert ORPHANS.check_script_tests({"x"})[0] == 0
+
+
+def test_a_reference_suffix_widening_is_pinned_both_ways(tmp_path, monkeypatch):
+    """`.mjs` and `.mts` callers count as references to a test file; a `.txt` mention does not."""
+    _tree(
+        tmp_path,
+        monkeypatch,
+        {
+            ".ci/scripts/run.mjs": "import 'test_alpha.py'\n",
+            ".ci/scripts/run.mts": "import 'test_beta.py'\n",
+            ".ci/scripts/notes.txt": "test_gamma.py\n",
+        },
+    )
+    assert ORPHANS.referencing_files("test_alpha.py") == [".ci/scripts/run.mjs"]
+    assert ORPHANS.referencing_files("test_beta.py") == [".ci/scripts/run.mts"]
+    assert ORPHANS.referencing_files("test_gamma.py") == []
