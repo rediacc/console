@@ -52,15 +52,21 @@ def test_wl_cli_task_root_names_the_project_not_cwd(two_dirs):
 
     root = wl_cli._task_root_here()
     proj, other = two_dirs
-    assert root.endswith(_munge(proj))
+    assert os.path.basename(root) == _munge(proj)
     assert _munge(other) not in root
+
+
+def test_the_strict_task_root_compare_rejects_a_longer_munged_path():
+    """Review a5c6db18.1: the old suffix check passed `/a/home/dev/repo` for the repo `/home/dev/repo`; the whole-name compare does not."""
+    assert _munge("/a/home/dev/repo").endswith(_munge("/home/dev/repo"))
+    assert _munge("/a/home/dev/repo") != _munge("/home/dev/repo")
 
 
 def test_wl_cli_task_root_control_same_dir(two_dirs, monkeypatch):
     wl_cli = importlib.import_module("wl_cli")
 
     monkeypatch.chdir(two_dirs[0])
-    assert wl_cli._task_root_here().endswith(_munge(two_dirs[0]))
+    assert os.path.basename(wl_cli._task_root_here()) == _munge(two_dirs[0])
 
 
 def test_wl_git_repo_root_uses_project_start(two_dirs):
@@ -122,6 +128,6 @@ def test_wl_cli_reads_start_at_repo_in_a_subprocess_from_a_foreign_cwd(tmp_path)
     got = json.loads(run.stdout.strip().splitlines()[-1])
     assert os.path.realpath(got["cwd"]) == str(foreign.resolve())
     assert [os.path.realpath(p) for p in got["plans"]] == [repo]
-    assert got["task"].endswith(_munge(repo))
+    assert os.path.basename(got["task"]) == _munge(repo)
     assert os.path.realpath(got["exe"]) == os.path.realpath(sys.executable)
     assert _munge(foreign.resolve()) not in got["task"]
