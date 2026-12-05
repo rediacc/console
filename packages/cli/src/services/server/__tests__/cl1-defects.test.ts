@@ -51,6 +51,25 @@ describe('a failing inner step', () => {
     expect((error as Error).message).not.toContain('hunter2');
   });
 
+  it('masks the whole credential after a scheme word and a quoted JSON key', () => {
+    const bearer = stderrTail('Authorization: Bearer abc123xyz');
+    expect(bearer).not.toContain('abc123xyz');
+    expect(bearer).not.toContain('Bearer');
+    const json = stderrTail('{"password": "hunter2", "user": "bob"}');
+    expect(json).not.toContain('hunter2');
+    expect(json).toContain('"user": "bob"');
+    const single = stderrTail("'token': 's3cr3t value'");
+    expect(single).not.toContain('s3cr3t');
+  });
+
+  it('leaves a line without a secret keyword, and a keyword-prefixed word, unchanged', () => {
+    expect(stderrTail('write failed: No space left on device')).toBe(
+      'write failed: No space left on device'
+    );
+    // `token_count` is a counter, not a credential: the keyword must be the whole key.
+    expect(stderrTail('token_count: 5')).toBe('token_count: 5');
+  });
+
   it('keeps the bare message when stderr is empty, and bounds a long one', () => {
     expect(stderrTail('')).toBe('');
     expect(stderrTail('x'.repeat(5000)).length).toBeLessThan(700);
