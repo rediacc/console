@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T03:40:07.979Z",
+  "generatedAt": "2026-12-05T03:49:56.261Z",
   "legs": [
     {
       "index": 1,
@@ -498,6 +498,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_models.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_plan_boxes.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_proofcheck_discharge.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_prreview_transcript_root.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_report_inbox.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_report_tick.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_check.py",
@@ -1201,6 +1202,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_interim_reports.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_held.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lease_replace.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_liveproof_transcript_root.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_git.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_outcomes.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_plan_preflight.py",
