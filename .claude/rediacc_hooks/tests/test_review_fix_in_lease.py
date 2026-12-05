@@ -111,12 +111,15 @@ def test_a_fixes_review_trailer_in_an_unlanded_lease_is_found(repo):
 
 
 def test_a_message_naming_the_finding_counts_and_a_longer_id_does_not(repo):
+    # Control first, with no matching lease at all: `1234abcd.12` and `x1234abcd.1` are other tokens, so a lease holding only those finds nothing. (Review a6f4520a.1: beside a matching earlier lease the first-lease-wins rule hid a regex that matched them.)
+    longer = _lease(repo, "w2")
+    _commit(longer, "fix(x): z\n\nFixes-Review: %s2" % FID, rel="g.py")
+    prefixed = _lease(repo, "w3")
+    _commit(prefixed, "fix(x): z\n\nSee x%s" % FID, rel="h.py")
+    assert W.review_fixes(repo, [FID]) == {}
     tree = _lease(repo, "w1")
     _commit(tree, "fix(x): z\n\nCloses review finding %s." % FID)
     assert set(W.review_fixes(repo, [FID])) == {FID}
-    # Control: `1234abcd.12` and `x1234abcd.1` are other tokens.
-    other = _lease(repo, "w2")
-    _commit(other, "fix(x): z\n\nFixes-Review: %s2\nSee x%s" % (FID, FID), rel="g.py")
     assert W.review_fixes(repo, [FID])[FID]["lease"] == "w1"
 
 
