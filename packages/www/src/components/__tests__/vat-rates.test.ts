@@ -45,6 +45,17 @@ describe('VAT rates', () => {
   });
 });
 
+describe('PricingCalculator wiring (review cd5cf5e7.1)', () => {
+  it('routes the estimate through createCalculatorEstimator with its labels and elements', () => {
+    const source = read('../pricing/PricingCalculator.astro');
+    const call = /createCalculatorEstimator<[^>]*>\(\{([\s\S]*?)\}\);/.exec(source);
+    expect(call).not.toBeNull();
+    for (const binding of ['labels', 'priceEl', 'errorEl']) {
+      expect(call?.[1]).toMatch(new RegExp(`\\b${binding}\\b`));
+    }
+  });
+});
+
 describe('PricingCalculator failed estimate', () => {
   const run = async (fetchImpl: typeof fetch) => {
     const price = { text: '' };
