@@ -627,6 +627,18 @@ def test_gc_keeps_a_refreshed_lease_while_its_rebased_commit_is_unlanded(tmp_pat
     assert tree.is_dir()
 
 
+def test_gc_judges_a_replaced_head_checked_out_again_by_hand(tmp_path):
+    """Review d1858635.1: a reset by hand back to a head the refresh replaced, then on to the rebased one, names the head in the reflog once more, so it is judged and the tree is kept."""
+    repo, tree, replaced = refreshed_over_a_conflict(tmp_path)
+    rebased = spike.must(tree, "rev-parse", "HEAD")
+    assert spike.git(tree, "reset", "--hard", replaced).returncode == 0
+    assert spike.git(tree, "reset", "--hard", rebased).returncode == 0
+    row = row_of(run_gc(repo.root, "--write").stdout, "r")
+    assert row.split()[0] == "KEEP", row
+    assert replaced[:12] in row
+    assert tree.is_dir()
+
+
 def test_gc_collects_a_lease_refreshed_twice_over_conflicts(tmp_path):
     """The first refresh's rebased commit is itself replaced by the second refresh, whose base the record names last; the record keeps every head a refresh replaced."""
     repo, tree, first = refreshed_over_a_conflict(tmp_path)

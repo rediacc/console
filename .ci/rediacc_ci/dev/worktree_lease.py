@@ -38,6 +38,7 @@ BASE_BRANCH = "main"
 RECORD_DIR = "rediacc-worktrees"
 # The record key listing, per repo, the heads `worktree refresh` replaced by rebasing the tree.
 REFRESH_REPLACED = "refresh_replaced"
+REFRESH_SEEN = "refresh_replaced_seen"
 SEED_ENTRY = pathlib.PurePath("scripts", "ci-runner", "lease-seed.ts")
 TSX = pathlib.PurePath("node_modules", ".bin", "tsx")
 # The seed's hold on the machine-wide core pool (host_slots, PR-TASK 79b7e92e). A writer wave spawns up to ten leases in one message, and ten seeds syncing dependencies and building packages at once were part of the load 134 on 24 cores of 2026-11-24. Two cores per seed lets a wave seed in parallel without taking the machine. The wait is bounded: past it the seed runs anyway and says so, because a long ci:quick holding the pool must not stall a lease for its whole run.
@@ -2139,20 +2140,25 @@ def _dirty_rows(tree):
 
 
 def refresh_replaced(record, key):
-    """The heads `./run.sh worktree refresh` replaced in repo `key` of this lease: each refresh that rebased the tree writes the head it had before under `REFRESH_REPLACED`."""
+    """{sha: times the reflog named it when the refresh finished} for the heads `./run.sh worktree refresh` replaced in repo `key` of this lease: each refresh that rebased the tree writes the head it had before under `REFRESH_REPLACED`, and the count under `REFRESH_SEEN` (None for a record that has none)."""
     listed = ((record or {}).get(REFRESH_REPLACED) or {}).get(key) or []
-    return {sha for sha in listed if isinstance(sha, str) and sha}
+    seen = ((record or {}).get(REFRESH_SEEN) or {}).get(key) or {}
+    return {sha: seen.get(sha) for sha in listed if isinstance(sha, str) and sha}
 
 
 def _hidden_tips(tree, known, replaced=()):
     """Commits only this tree's reflog or per-worktree refs hold, which die with its admin directory: a second rewrite leaves its first attempt in neither HEAD nor the pin. None when git could not say.
 
-    A head a refresh's rebase replaced is no hidden tip: the rebase carried its commits into HEAD, where they are judged, or dropped the ones its base already held, and an old patch whose conflict the refresh settled can never land as it was. `replaced` names those heads as the refresh recorded them (`refresh_replaced`), so a rebase by hand, onto any commit, leaves its replaced head judged."""
+    A head a refresh's rebase replaced is no hidden tip: the rebase carried its commits into HEAD, where they are judged, or dropped the ones its base already held, and an old patch whose conflict the refresh settled can never land as it was. `replaced` maps those heads to how often the reflog named them as the refresh recorded them (`refresh_replaced`), so a rebase by hand, onto any commit, leaves its replaced head judged."""
     logged = _quiet(tree, "log", "-g", "--format=%H", "HEAD")
     refs = _quiet(tree, "for-each-ref", "--format=%(objectname)", *PER_TREE_REFS)
     if logged is None or refs is None:
         return None
-    gone = set(replaced)
+    # A replaced head the reflog names more often than the refresh left it was checked out again (a reset by hand), so it is judged.
+    named = logged.split()
+    gone = {
+        sha for sha, times in dict(replaced).items() if times is None or named.count(sha) <= times
+    }
     tips = [sha for sha in dict.fromkeys((logged + refs).split()) if sha not in gone]
     if not tips:
         return []

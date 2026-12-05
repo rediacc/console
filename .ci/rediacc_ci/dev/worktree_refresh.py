@@ -441,10 +441,17 @@ def refresh(root, lease_id, mode=""):
             _move_pin(store, lease_id, head, was)
     # The head each tree had before the rebase is the commit the refresh replaced; gc reads the list (`lease.refresh_replaced`) to tell it from a head a rebase by hand left in the reflog.
     replaced = record.get(lease.REFRESH_REPLACED) or {}
+    seen = record.get(lease.REFRESH_SEEN) or {}
+    trees = {key: tree for key, tree, _s, _o, _n in targets}
     for key, sha in heads.items():
         if sha and sha not in replaced.get(key, []):
             replaced[key] = [*replaced.get(key, []), sha]
+        # How often the reflog names the head now: gc reads one more naming (a reset by hand back to it) as a head the refresh did not replace.
+        logged = spike.out(trees[key], "log", "-g", "--format=%H", "HEAD") if sha else None
+        if logged is not None:
+            seen.setdefault(key, {})[sha] = logged.split().count(sha)
     record[lease.REFRESH_REPLACED] = replaced
+    record[lease.REFRESH_SEEN] = seen
     record["refreshed_from"] = {key: old for key, _t, _s, old, _n in targets}
     record["base"] = {key: new for key, _t, _s, _o, new in targets}
     lease._write_record(root, record)
