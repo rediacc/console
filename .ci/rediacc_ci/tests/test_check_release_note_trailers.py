@@ -142,5 +142,34 @@ def test_the_command_line_exit_codes(gate, fx):
     assert run().returncode == 0
 
 
+def test_a_pr_head_named_main_in_a_pull_request_is_still_read(gate, fx):
+    env = {k: v for k, v in os.environ.items() if k not in gate.GIT_REPO_VARS}
+    env.update(PR_BASE_REF=fx.base_sha, PR_HEAD_REF="main")
+    fx.commit(fx.console, "packages/cli/src/x.ts", "feat(cli): a feature with no trailer")
+
+    def run(event: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(GATE_PATH), "--root", str(fx.console)],
+            capture_output=True,
+            text=True,
+            env={**env, "GITHUB_EVENT_NAME": event},
+            check=False,
+        )
+
+    assert run("pull_request").returncode == 1
+    assert run("push").returncode == 0
+
+
+def test_a_pr_cut_before_the_gate_uses_the_plain_range_when_the_base_has_it(gate, fx):
+    base = fx.git(fx.console, "rev-parse", "HEAD")
+    fx.git(fx.console, "checkout", "-q", "-b", "topic", fx.base_sha)
+    fx.commit(fx.console, "packages/cli/src/x.ts", "feat(cli): a feature with no trailer")
+    tip = fx.git(fx.console, "rev-parse", "HEAD")
+    rc, lines = gate.evaluate(fx.console, base, tip)
+    assert rc == 1
+    assert "commit the gate" not in "\n".join(lines)
+    assert "already on the base" in "\n".join(lines)
+
+
 def test_the_selftest_controls_pass(gate):
     assert gate.run_controls() is True

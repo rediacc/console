@@ -110,6 +110,11 @@ def range_start(
         raise GateError(msg)
     found = anchor or first_added(root, tip, gate_rel)
     if not found:
+        # A PR cut before the gate landed lacks it at the tip; the gate on the base still fixes the range.
+        on_base = first_added(root, base, gate_rel)
+        if on_base:
+            return merge_base, "merge-base %s (the gate is already on the base)" % merge_base[:10]
+    if not found:
         msg = (
             "%s has no history at %s, so the range has no start; commit the gate before running it"
             % (gate_rel, tip)
@@ -330,7 +335,8 @@ def main(argv: list[str] | None = None) -> int:
 
     root = pathlib.Path(args.root).resolve() if args.root else REPO_ROOT
     head = os.environ.get("PR_HEAD_REF") or os.environ.get("GITHUB_HEAD_REF") or ""
-    if head == "main":
+    event = os.environ.get("GITHUB_EVENT_NAME") or ""
+    if head == "main" and not event.startswith("pull_request"):
         print("- skipped: on main; the range gate is a PR artefact")
         return 0
     base = os.environ.get("PR_BASE_REF") or "origin/main"
