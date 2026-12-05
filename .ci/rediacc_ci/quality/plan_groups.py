@@ -27,14 +27,7 @@ PLAN SHAPE (operator addition 2026-12-05). A plan whose `First-Seen:` is on or a
 
 Exit codes: 0 green or advisory, 1 a blocking row in block mode, 2 bad usage, 77 cannot run.
 
----- gate ----
-step: Plan groups
-needs: none
-selftest: false
-lane: plan-groups
-why: a plan group whose code is switched on with boxes still open ships a half-built feature; the
-     merge gate refuses it while letting a dark half-group ride, so a plan may span PRs safely.
----- end gate ----
+HAND-REGISTERED, with no `---- gate ----` header: the header binder places gates in `ci-quality.yml` lanes, and this gate runs in its own top-level `ci.yml` job `plan-groups` (D4, R3) that only ci-complete needs, so a red here never cancels or skips the rest of CI. The binding lives in scripts/ci-runner/manifest.ts.
 """
 
 from __future__ import annotations
@@ -137,14 +130,20 @@ class Tree:
         return "Tree(%s@%s)" % (self.root, self.sha[:10])
 
     @functools.cached_property
-    def gitlinks(self) -> dict[str, str]:
-        """{gitlink path: recorded commit} at this tree, listed once."""
+    def entries(self) -> dict[str, tuple[str, str]]:
+        """{path: (mode, object id)} for every blob and gitlink at this tree, listed once by `ls-tree -r`, which reads no index."""
         out = {}
-        for line in _git(self.root, "ls-tree", "-r", self.sha).stdout.splitlines():
-            if line.startswith(GITLINK + " "):
-                meta, _tab, path = line.partition("\t")
-                out[path] = meta.split()[2]
+        for line in _git(self.root, "ls-tree", "-r", "-z", self.sha).stdout.split("\0"):
+            meta, _tab, path = line.partition("\t")
+            parts = meta.split()
+            if len(parts) == 3 and path:
+                out[path] = (parts[0], parts[2])
         return out
+
+    @functools.cached_property
+    def gitlinks(self) -> dict[str, str]:
+        """{gitlink path: recorded commit} at this tree."""
+        return {p: oid for p, (mode, oid) in self.entries.items() if mode == GITLINK}
 
     def _gitlink(self, path: str) -> tuple[str, str] | None:
         """(submodule path, rest) when a directory prefix of `path` is a gitlink at this tree."""
@@ -236,52 +235,42 @@ class Tree:
         elif link:
             out = ["%s/%s" % (link[0], f) for f in self.sub(link[0]).files(link[1].rstrip("/"))]
         else:
-            argv = ["ls-tree", "-r", self.sha]
-            if directory:
-                argv += ["--", directory + "/"]
-            for line in _git(self.root, *argv).stdout.splitlines():
-                meta, _tab, path = line.partition("\t")
-                parts = meta.split()
-                if parts and parts[0] == GITLINK:
+            prefix = directory + "/" if directory else ""
+            for path, (mode, _oid) in self.entries.items():
+                if not path.startswith(prefix):
+                    continue
+                if mode == GITLINK:
                     out.extend("%s/%s" % (path, f) for f in self.sub(path).files(""))
-                elif len(parts) == 3 and parts[1] == "blob":
+                else:
                     out.append(path)
         self._lists[directory] = out
         return out
 
 
-def changed_paths(root, base: Tree, head: Tree) -> tuple[set[str], list[str]]:
+def changed_paths(base: Tree, head: Tree) -> tuple[set[str], list[str]]:
     """(paths changed B..H, submodule paths whose own diff could not be read). A changed gitlink is diffed inside its submodule, so an owned path under `private/**` is matched on its real file."""
-    out: set[str] = set()
     unknown: list[str] = []
-    done = _git(root, "diff", "--raw", "--no-renames", "-z", base.sha, head.sha)
-    fields = done.stdout.split("\0")
-    i = 0
-    while i + 1 < len(fields):
-        meta, path = fields[i], fields[i + 1]
-        i += 2
-        parts = meta.lstrip(":").split()
-        out.add(path)
-        if len(parts) >= 4 and GITLINK in (parts[0], parts[1]):
-            try:
-                old = base.sub(path).sha if parts[0] == GITLINK else None
-                new = head.sub(path).sha if parts[1] == GITLINK else None
-            except UnknownReadError:
-                unknown.append(path)
-                continue
-            if old and new:
-                sub = _git(pathlib.Path(root) / path, "diff", "--name-only", old, new)
-                if sub.returncode != 0:
-                    unknown.append(path)
-                    continue
-                out.update("%s/%s" % (path, f) for f in sub.stdout.splitlines() if f)
-            else:
-                try:
-                    tree = head if new else base
-                    out.update(tree.files(path))
-                except UnknownReadError:
-                    unknown.append(path)
+    # Two `ls-tree -r` listings compared, never `git diff` or `diff-tree`: both load the index (measured on git 2.53 under strace), which path-trace reads as a verdict over the worktree's tracked list.
+    out = _differing(base.entries, head.entries)
+    for path in sorted(out):
+        old_mode = base.entries.get(path, ("", ""))[0]
+        new_mode = head.entries.get(path, ("", ""))[0]
+        if GITLINK not in (old_mode, new_mode):
+            continue
+        try:
+            old = base.sub(path) if old_mode == GITLINK else None
+            new = head.sub(path) if new_mode == GITLINK else None
+        except UnknownReadError:
+            unknown.append(path)
+            continue
+        inner = _differing(old.entries if old else {}, new.entries if new else {})
+        out |= {"%s/%s" % (path, f) for f in inner}
     return out, unknown
+
+
+def _differing(a: dict, b: dict) -> set[str]:
+    """The paths whose (mode, object id) differ between two `Tree.entries` maps, an added or deleted path included."""
+    return {p for p in a.keys() | b.keys() if a.get(p) != b.get(p)}
 
 
 # --------------------------------------------------------------------------- groups
@@ -706,7 +695,7 @@ def verdict(base: str, head: str, root=None, config: dict | None = None) -> Verd
     at_b.update(plan_groups_at(b, only=moved))
     wh = wiring_at(h, cfg["wiring"])
     wb = wiring_at(b, cfg["wiring"])
-    changed, diff_unknown = changed_paths(root, b, h)
+    changed, diff_unknown = changed_paths(b, h)
     rows: list[Row] = []
     findings: list[Row] = [
         Row(

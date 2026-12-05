@@ -204,6 +204,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/agent_session_archival.py:306 (cite) agent/reviews"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".ci/rediacc_ci/quality/trap_registry.py:761 (glob) *.md"
         },
@@ -525,6 +529,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
@@ -817,6 +825,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
@@ -1103,6 +1115,10 @@
         {
           "id": "check:ci-plan-folders",
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
         },
         {
           "id": "check:ci-plan-implementation",
@@ -1428,6 +1444,10 @@
           "evidence": ".claude/hooks/stop/wl_ci.py:804 (cite) .ci/config/carried-reds.json"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".claude/hooks/stop/wl_ci.py:803 (cite) .ci/config/carried-reds.json"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".claude/hooks/stop/wl_ci.py:801 (cite) .ci/config/carried-reds.json"
         },
@@ -1734,6 +1754,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5223 (declared) paths agent/plans/**"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:71 (cite) agent/plans"
+        },
+        {
           "id": "check:ci-plan-housekeeping",
           "evidence": "scripts/ci-runner/gates.lock.json:3914 (declared) paths agent/plans/**"
         },
@@ -2026,6 +2050,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5223 (declared) paths agent/INDEX.md"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:79 (cite) agent/INDEX.md"
         },
@@ -2313,6 +2341,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:79 (cite) .ci/config/plan-boxes.json"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
         },
@@ -2588,6 +2620,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:449 (cite) agent/ledgers/plan-investigation.jsonl"
         },
@@ -2845,6 +2881,10 @@
         {
           "id": "check:ci-plan-folders",
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
         },
         {
           "id": "check:ci-plan-implementation",
@@ -3108,6 +3148,10 @@
         {
           "id": "check:ci-plan-folders",
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
         },
         {
           "id": "check:ci-plan-implementation",
@@ -3399,6 +3443,10 @@
         {
           "id": "check:ci-plan-folders",
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
         },
         {
           "id": "check:ci-plan-implementation",
@@ -3696,6 +3744,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:316 (root) agent/"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
@@ -3991,6 +4043,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
         },
         {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:309 (root) agent/"
+        },
+        {
           "id": "check:ci-plan-implementation",
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
@@ -4284,6 +4340,10 @@
         {
           "id": "check:ci-plan-folders",
           "evidence": ".ci/rediacc_ci/quality/plan_folders.py:155 (root) agent/"
+        },
+        {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/plan_groups.py:309 (root) agent/"
         },
         {
           "id": "check:ci-plan-implementation",
@@ -4611,6 +4671,10 @@
         {
           "id": "check:ci-plan-folders",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:51 (cite) agent"
+        },
+        {
+          "id": "check:ci-plan-groups",
+          "evidence": ".ci/rediacc_ci/quality/agent_session_archival.py:43 (cite) agent"
         },
         {
           "id": "check:ci-plan-housekeeping",

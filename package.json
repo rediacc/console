@@ -130,6 +130,7 @@
     "check:ci-config-parity": ".ci/scripts/quality/check_config_parity.py",
     "check:ci-health-coverage": ".ci/scripts/quality/check_health_coverage.py",
     "check:ci-plan-boxes": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.plan_boxes",
+    "check:ci-plan-groups": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.plan_groups --base origin/main --head HEAD",
     "check:ci-plan-implementation": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.plan_implementation",
     "check:ci-plan-record": ".ci/scripts/quality/check_plan_record.py",
     "check:ci-plan-citations": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.plan_citations",

@@ -17,6 +17,11 @@
       "kind": "history"
     },
     {
+      "id": "check:ci-plan-groups",
+      "reason": "Judges plan groups between the merge base with origin/main and HEAD, reading both commits through git objects (cat-file, ls-tree, diff) and each submodule's wiring files at the gitlink commit those trees record, so its verdict moves with origin/main and with submodule history, not with the worktree's tracked content alone.",
+      "kind": "history"
+    },
+    {
       "id": "check:ci-runner-selftest",
       "reason": "Selftest of the runner drives quick-select and merge-base resolution against origin/main, reads .ci/cache state and the clock, so its verdict depends on history and untracked cache files that no tracked-input hash covers.",
       "kind": "history"

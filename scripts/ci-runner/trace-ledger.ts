@@ -2178,6 +2178,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 3.7,
     seconds: 3.1,
   },
+  'check:ci-plan-groups': {
+    tracedAt: '2026-12-05T08:19Z',
+    tree: '299a5d49d0e70e47460dcc41476295f53efd4ce1',
+    verdict: 'paths',
+    reads: 34,
+    listed: 5,
+    coveragePct: 0.2,
+    seconds: 3.1,
+  },
   'check:ci-plan-implementation': {
     tracedAt: '2026-11-28T13:49Z',
     tree: '25ee2d233cd9fe0928e390ad05bc739e09800a89',

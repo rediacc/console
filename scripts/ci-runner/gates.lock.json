@@ -12242,6 +12242,69 @@
     }
   },
   {
+    "id": "check:ci-plan-groups",
+    "run": "npm run check:ci-plan-groups",
+    "gate": true,
+    "paths": [
+      ".ci/config/plan-groups.json",
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/paths.py",
+      ".ci/rediacc_ci/proc.py",
+      ".ci/rediacc_ci/quality/__init__.py",
+      ".ci/rediacc_ci/quality/plan_groups.py",
+      ".claude/hooks/stop/wl_boxready.py",
+      ".claude/hooks/stop/wl_bravedefault.py",
+      ".claude/hooks/stop/wl_claimcheck.py",
+      ".claude/hooks/stop/wl_classsweep.py",
+      ".claude/hooks/stop/wl_common.py",
+      ".claude/hooks/stop/wl_core.py",
+      ".claude/hooks/stop/wl_defersettle.py",
+      ".claude/hooks/stop/wl_effort.py",
+      ".claude/hooks/stop/wl_floor.py",
+      ".claude/hooks/stop/wl_judge.py",
+      ".claude/hooks/stop/wl_leasehelp.py",
+      ".claude/hooks/stop/wl_models.py",
+      ".claude/hooks/stop/wl_planconc.py",
+      ".claude/hooks/stop/wl_plandeps.py",
+      ".claude/hooks/stop/wl_planfid.py",
+      ".claude/hooks/stop/wl_planfile.py",
+      ".claude/hooks/stop/wl_planrec.py",
+      ".claude/hooks/stop/wl_proc.py",
+      ".claude/hooks/stop/wl_proofcheck.py",
+      ".claude/hooks/stop/wl_reggate.py",
+      ".claude/hooks/stop/wl_resprofile.py",
+      ".claude/hooks/stop/wl_roster.py",
+      ".claude/hooks/stop/wl_rules.py",
+      ".claude/hooks/stop/wl_store.py",
+      ".claude/hooks/stop/worklist_messages.py",
+      ".npmrc",
+      "package.json",
+      "private/account",
+      "private/renet"
+    ],
+    "lists": [
+      "",
+      ".ci",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/quality",
+      ".claude/hooks/stop"
+    ],
+    "refs": [
+      "HEAD",
+      "origin/main"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      ".ci/rediacc_ci/quality/plan_groups.py"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "plan-groups",
+      "step": "Plan groups"
+    }
+  },
+  {
     "id": "check:ci-plan-implementation",
     "env": {
       "GITHUB_BASE_REF": "${{ github.base_ref }}"
