@@ -5353,8 +5353,12 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
+# A kept-clone lock that names no pid (empty, not JSON, no int pid) is a run between its O_EXCL create and its write for at most this long; older, it is a run killed in that window, and stale.
+GARBLED_LOCK_GRACE_S = 60
+
+
 def hold_clone_lock(clone: pathlib.Path, pid: int | None = None) -> pathlib.Path | str:
-    """Take the kept clone's pid lock for a pinned run (agent/plans/PLAN-proof-tree.md D4), in the format and with the takeover rule of quick-clone.ts `acquireLock`: one O_EXCL create writes `{pid, at}`, and a holder whose pid is gone is renamed aside and removed. Returns the lock path, or why it is held (naming the holder), never waiting: a pinned run that cannot hold the clone would judge a tree `ci:quick` may reset under it. While the lock is held, `ci:quick` on this checkout waits for it (up to its own 90 minute bound)."""
+    """Take the kept clone's pid lock for a pinned run (agent/plans/PLAN-proof-tree.md D4), in the format and with the takeover rule of quick-clone.ts `acquireLock`: one O_EXCL create writes `{pid, at}`, and a holder whose pid is gone is renamed aside and removed, as is a lock that names no pid (empty or garbled) once it is older than GARBLED_LOCK_GRACE_S (a run killed between the create and the write). Returns the lock path, or why it is held (naming the holder), never waiting: a pinned run that cannot hold the clone would judge a tree `ci:quick` may reset under it. While the lock is held, `ci:quick` on this checkout waits for it (up to its own 90 minute bound)."""
     path = clone_lock_path(clone)
     pid = os.getpid() if pid is None else pid
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -5373,11 +5377,20 @@ def hold_clone_lock(clone: pathlib.Path, pid: int | None = None) -> pathlib.Path
         except (OSError, ValueError):
             holder = None
         held_pid = holder.get("pid") if isinstance(holder, dict) else None
-        if (
-            isinstance(held_pid, int)
-            and not isinstance(held_pid, bool)
-            and not _pid_alive(held_pid)
-        ):
+        named = isinstance(held_pid, int) and not isinstance(held_pid, bool)
+        if not named:
+            try:
+                age = time.time() - path.stat().st_mtime
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                return "the kept clone lock %s names no pid and cannot be read (%s)" % (path, exc)
+            if age < GARBLED_LOCK_GRACE_S:
+                return (
+                    "the kept clone lock %s names no pid yet (%d s old, under the %d s write window); another run may be writing it, so run again"
+                    % (path, int(age), GARBLED_LOCK_GRACE_S)
+                )
+        if not named or not _pid_alive(held_pid):
             stale = path.with_name("%s.stale-%d" % (path.name, pid))
             with contextlib.suppress(OSError):
                 path.rename(stale)

@@ -6027,6 +6027,27 @@ def test_release_never_removes_a_lock_another_process_took(tmp_path: pathlib.Pat
     assert path.exists()
 
 
+@pytest.mark.parametrize("body", ["", "{not json", "[]"])
+def test_an_old_unreadable_clone_lock_is_taken_over(tmp_path: pathlib.Path, body: str) -> None:
+    """Review 78d676c7.1: a run killed between the O_EXCL create and the write leaves an empty or garbled lock that names no pid; once it is older than the write window it is stale and taken over, instead of refusing every later pinned run with `held by pid unknown`."""
+    path = vm_check.clone_lock_path(tmp_path / "clone")
+    path.write_text(body)
+    old = time.time() - vm_check.GARBLED_LOCK_GRACE_S - 5
+    os.utime(path, (old, old))
+    assert vm_check.hold_clone_lock(tmp_path / "clone", pid=os.getpid()) == path
+    assert json.loads(path.read_text())["pid"] == os.getpid()
+
+
+def test_a_fresh_unreadable_clone_lock_is_left_to_its_writer(tmp_path: pathlib.Path) -> None:
+    """The control: a lock that names no pid yet but is younger than the write window may be a run between its create and its write, so it is refused naming that, never taken over."""
+    path = vm_check.clone_lock_path(tmp_path / "clone")
+    path.write_text("")
+    got = vm_check.hold_clone_lock(tmp_path / "clone", pid=os.getpid())
+    assert isinstance(got, str), got
+    assert "names no pid yet" in got, got
+    assert path.read_text() == ""
+
+
 # --------------------------------------------------------------------------- PT4: the receipt carries inputsBy (agent/plans/PLAN-proof-tree.md D2)
 
 
