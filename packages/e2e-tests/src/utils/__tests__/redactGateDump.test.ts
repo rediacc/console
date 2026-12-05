@@ -22,4 +22,10 @@ describe('redactGateDump', () => {
     const dump = 'HTTP 200\nContent-Type: text/plain';
     expect(redactGateDump(dump, COOKIE)).toBe(dump);
   });
+
+  it('matches the cookie name literally: a metacharacter in it neither widens the match nor throws', () => {
+    expect(redactGateDump('aXb=KEEP; a.b=SECRET', 'a.b')).toBe('aXb=KEEP; a.b=<redacted>');
+    expect(() => redactGateDump('x=1', 'a(b')).not.toThrow();
+    expect(redactGateDump('a(b=SECRET', 'a(b')).toBe('a(b=<redacted>');
+  });
 });
