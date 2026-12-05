@@ -233,7 +233,10 @@ export function carryStepProblem(
 /**
  * The first-parent tree chain from `from` to `to`, oldest first, read off `newestFirst` (the `%T` lines of
  * `git log --first-parent HEAD`). Consecutive repeats (an empty commit) collapse. Undefined when the list holds no
- * `to` with a `from` below it, and the caller then judges the range as one step. Pure; the twin is
+ * `to` with a `from` below it, and the caller then judges the range as one step. `from` is matched at its OLDEST
+ * occurrence below `to`: a tree is not a commit, and a revert that restores the start tree puts a second `from` above
+ * the commits that widened the carry file, so the newest match would drop them from the per-commit judgment. The
+ * oldest match may reach past the real start, which only judges more commits (the stricter answer). Pure; the twin is
  * block_unverified_push `tree_chain_between`.
  */
 export function treeChainBetween(
@@ -243,8 +246,8 @@ export function treeChainBetween(
 ): string[] | undefined {
   const top = newestFirst.indexOf(to);
   if (top < 0) return undefined;
-  const bottom = newestFirst.indexOf(from, top + 1);
-  if (bottom < 0) return undefined;
+  const bottom = newestFirst.lastIndexOf(from);
+  if (bottom <= top) return undefined;
   const out: string[] = [];
   for (const t of newestFirst.slice(top, bottom + 1).reverse())
     if (out[out.length - 1] !== t) out.push(t);
