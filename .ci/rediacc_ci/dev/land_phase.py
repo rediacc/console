@@ -46,7 +46,9 @@ def start_ticks(pid: int, proc="/proc") -> int:
 
 
 def _alive(pid: int, start: int) -> bool:
-    """True unless `pid` is shown gone: `kill -0` reports no such process, or the process now under that pid started at another time."""
+    """True unless `pid` is shown gone: `kill -0` reports no such process, or the process now under that pid started at another time. A pid of 0 or below is gone: `kill(0, 0)` signals our own group."""
+    if pid <= 0:
+        return False
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

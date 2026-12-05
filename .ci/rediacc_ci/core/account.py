@@ -236,7 +236,9 @@ def wait_port(
 
 
 def pid_alive(pid: int) -> bool:
-    """`kill -0 "$pid" 2>/dev/null`."""
+    """`kill -0 "$pid" 2>/dev/null`. A pid of 0 or below is no process: `os.kill(0, 0)` signals our own group and would read as alive."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
     try:
         os.kill(pid, 0)
     except OSError:
