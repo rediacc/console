@@ -429,7 +429,110 @@ def make_landing(root, *, gh=run_gh, seed=None, next_name=None, today=None):
     return str(path)
 
 
-def cmd_status(root):
+MAP_PROC_LIMIT = 4000
+MAP_LEASE_LIMIT = 80
+MAP_GIT_TIMEOUT = 4
+
+
+def read_claude_procs(proc_root="/proc", limit=MAP_PROC_LIMIT):
+    """`[(pid, cwd)]` for each live `claude` process, read from `proc_root` (read-only, at most `limit` entries, an unreadable entry skipped)."""
+    found = []
+    try:
+        names = os.listdir(proc_root)
+    except OSError:
+        return found
+    for name in names[:limit]:
+        if not name.isdigit():
+            continue
+        base = os.path.join(proc_root, name)
+        try:
+            with open(os.path.join(base, "comm"), encoding="utf-8") as handle:
+                comm = handle.read().strip()
+            if comm != "claude":
+                continue
+            found.append((int(name), os.path.realpath(os.readlink(os.path.join(base, "cwd")))))
+        except OSError:
+            continue
+    return found
+
+
+def _g(tree, *args):
+    done = git_bounded.run(
+        ["git", "-C", str(tree), *args],
+        timeout=MAP_GIT_TIMEOUT,
+        capture_output=True,
+        text=True,
+    )
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def _inside(path, tree):
+    path, tree = os.path.realpath(path), os.path.realpath(str(tree))
+    return path == tree or path.startswith(tree + os.sep)
+
+
+def _tree_line(label, tree, role):
+    """`label path on branch @sha (role, N unpushed)`; `not made` when the directory is absent."""
+    if not os.path.isdir(str(tree)):
+        return "%-8s %s: not made (%s)" % (label, tree, role)
+    branch = _g(tree, "branch", "--show-current") or "(detached)"
+    sha = _g(tree, "rev-parse", "--short=10", "HEAD") or "?"
+    tail = ""
+    if branch != "(detached)":
+        ahead = _g(tree, "rev-list", "--count", "origin/%s..HEAD" % branch)
+        if ahead is not None and ahead.isdigit():
+            tail = ", %s unpushed" % ahead
+    return "%-8s %s on %s @%s (%s%s)" % (label, tree, branch, sha, role, tail)
+
+
+def tree_map(root, *, procs=None):
+    """The tree map, at most 8 lines: the development checkout, the landing tree (and whether a live Claude session has its cwd there), the proof tree, the lease trees with the count holding unlanded commits, and the kept ci-quick clones. It lets a session that forgot the trees (a fresh start, a compaction) see which is which. Read-only, no network, every git call bounded; `procs` is `[(pid, cwd)]` of live `claude` processes (default `read_claude_procs()`)."""
+    policy = _policy()
+    main = pathlib.Path(policy.main_checkout(str(root)) or str(root))
+    lines = [_tree_line("dev", main, "development: builds, commits, pushes as backup")]
+    record, defect = policy.read_landing_record(str(main))
+    if record is None:
+        why = defect or "no landing record, ./run.sh worktree landing makes it"
+        lines.append("landing  %s: %s" % (landing_path(main), why))
+    else:
+        role = "PR branch: babysit, CI fixes, /landing"
+        if _g(record["path"], "branch", "--show-current") in ("main", None, ""):
+            role = "between PRs, on no PR branch"
+        lines.append(_tree_line("landing", record["path"], role))
+        live = procs if procs is not None else read_claude_procs()
+        here = [str(pid) for pid, cwd in live if _inside(cwd, record["path"])]
+        if here:
+            lines.append(
+                "         a live Claude session is in the landing tree (pid %s)"
+                % ", ".join(here[:3])
+            )
+        else:
+            lines.append("         no live Claude session has its cwd in the landing tree")
+    proof = main.parent / (main.name + "-proof")
+    if os.path.isdir(str(proof)):
+        lines.append(_tree_line("proof", proof, "frozen snapshot for live proofs"))
+    else:
+        lines.append("proof    %s: not made, ./run.sh worktree proof makes it" % proof)
+    base = main / ".claude" / "worktrees"
+    leases = sorted(p for p in base.glob("*") if p.is_dir()) if base.is_dir() else []
+    dev_branch = _g(main, "branch", "--show-current") or "HEAD"
+    unlanded = 0
+    for tree in leases[:MAP_LEASE_LIMIT]:
+        cherry = _g(tree, "cherry", dev_branch, "HEAD")
+        if cherry and any(row.startswith("+") for row in cherry.splitlines()):
+            unlanded += 1
+    more = " (first %d checked)" % MAP_LEASE_LIMIT if len(leases) > MAP_LEASE_LIMIT else ""
+    lines.append(
+        "leases   %d lease tree(s) under %s, %d holding unlanded commits%s"
+        % (len(leases), base, unlanded, more)
+    )
+    clones = pathlib.Path.home() / ".cache" / "rediacc" / "ci-quick-clones"
+    kept = [p for p in clones.glob("*") if p.is_dir()] if clones.is_dir() else []
+    lines.append("clones   %d kept ci-quick clone(s) under %s" % (len(kept), clones))
+    return "\n".join(lines[:8])
+
+
+def _status_line(root):
     """Print the landing tree in one line, `<path> on <branch>` (`<branch>` reads `(branch unreadable: <why>)` when git cannot say), `(no landing record)`, or `(landing record unreadable: <defect>)`; always rc 0. The commands' Branch lines call this instead of reading the record with grep, so their allowed-tools name one exact command."""
     policy = _policy()
     record, defect = policy.read_landing_record(str(root))
@@ -450,6 +553,16 @@ def cmd_status(root):
     else:
         branch = done.stdout.strip() or "(detached)"
     sys.stdout.write("%s on %s\n" % (record["path"], branch))
+    return 0
+
+
+def cmd_status(root):
+    """The one `_status_line`, then the tree map (`tree_map`); always rc 0, and a map that cannot be read prints one `(tree map unreadable: <why>)` line instead."""
+    _status_line(root)
+    try:
+        sys.stdout.write(tree_map(root) + "\n")
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        sys.stdout.write("(tree map unreadable: %s)\n" % exc)
     return 0
 
 

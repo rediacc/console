@@ -448,12 +448,13 @@ def test_promote_is_dispatched_and_listed(monkeypatch, capsys):
 def test_status_names_the_landing_tree_and_its_branch(repo, capsys):
     path = landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
     assert landing.cmd_status(repo) == 0
-    assert capsys.readouterr().out == "%s on %s\n" % (os.path.realpath(path), PR)
+    first = capsys.readouterr().out.splitlines()[0]
+    assert first == "%s on %s" % (os.path.realpath(path), PR)
 
 
 def test_status_without_a_record(repo, capsys):
     assert landing.cmd_status(repo) == 0
-    assert capsys.readouterr().out == "(no landing record)\n"
+    assert capsys.readouterr().out.splitlines()[0] == "(no landing record)"
 
 
 def test_status_names_a_defective_record(repo, capsys):
@@ -466,4 +467,54 @@ def test_status_names_a_defective_record(repo, capsys):
 def test_status_is_dispatched_by_the_verb(repo, monkeypatch, capsys):
     monkeypatch.setattr(landing.paths, "repo_root", lambda: str(repo))
     assert landing.cmd_landing(["--status"]) == 0
-    assert capsys.readouterr().out == "(no landing record)\n"
+    assert capsys.readouterr().out.splitlines()[0] == "(no landing record)"
+
+
+def test_tree_map_names_every_tree_and_the_session_in_the_landing_tree(repo):
+    path = landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
+    here = landing.tree_map(repo, procs=[(4242, os.path.join(os.path.realpath(path), "sub"))])
+    lines = here.splitlines()
+    assert len(lines) <= 8
+    assert lines[0].startswith("dev ")
+    assert "development" in lines[0]
+    assert lines[1].startswith("landing ")
+    assert os.path.realpath(path) in lines[1]
+    assert "live Claude session is in the landing tree (pid 4242)" in lines[2]
+    assert any(row.startswith("proof ") and "not made" in row for row in lines)
+    assert any(row.startswith("leases ") and "0 lease tree(s)" in row for row in lines)
+    assert any(row.startswith("clones ") for row in lines)
+
+
+def test_tree_map_silent_control_no_session_elsewhere(repo):
+    path = landing.make_landing(repo, gh=gh_for(PR), seed=Seeded())
+    out = landing.tree_map(repo, procs=[(7, str(repo))])
+    assert "no live Claude session has its cwd in the landing tree" in out
+    assert "pid 7" not in out
+    assert os.path.realpath(path) in out
+
+
+def test_tree_map_without_a_record_says_how_to_make_it(repo):
+    out = landing.tree_map(repo, procs=[])
+    assert "no landing record" in out
+    assert "worktree landing" in out
+
+
+def test_tree_map_counts_a_lease_with_an_unlanded_commit(repo):
+    base = repo / ".claude" / "worktrees"
+    lease = base / "x-1"
+    spike.must(repo, "worktree", "add", "--detach", str(lease))
+    (lease / "new.txt").write_text("n", encoding="utf-8")
+    spike.must(lease, "add", "new.txt")
+    spike.must(lease, "-c", "user.email=a@b", "-c", "user.name=t", "commit", "-m", "x")
+    out = landing.tree_map(repo, procs=[])
+    assert "1 lease tree(s)" in out
+    assert "1 holding unlanded commits" in out
+
+
+def test_read_claude_procs_reads_only_claude_comm(tmp_path):
+    for pid, comm in (("11", "claude"), ("12", "bash"), ("x", "claude")):
+        d = tmp_path / pid
+        d.mkdir()
+        (d / "comm").write_text(comm + "\n", encoding="utf-8")
+        (d / "cwd").symlink_to(tmp_path)
+    assert landing.read_claude_procs(str(tmp_path)) == [(11, os.path.realpath(tmp_path))]
