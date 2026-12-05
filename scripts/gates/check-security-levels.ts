@@ -212,16 +212,30 @@ export function derivedWriteFindings(
   for (const [ref, d] of Object.entries(derived))
     for (const [rel, rawText] of sources) {
       if (d.writers.includes(rel) || rel === 'src/db/schema.ts') continue;
-      const text = rawText.replace(/^\s*(?:import|export)\b[^;]*?\bfrom\b[^;\n]*;?/gm, '');
+      // Only a module-specifier statement goes (`import x, { a } from '…'`, `export * from '…'`): `[^;]*` here once let an `export function` with no `;` swallow everything up to a later `.from(`.
+      const text = rawText.replace(
+        /^\s*(?:import|export)\s+(?:type\s+)?(?:\*(?:\s+as\s+[\w$]+)?|[\w$]+\s*,?\s*)?(?:\{[^{}]*\})?\s*from\s*['"][^'"\n]*['"];?/gm,
+        ''
+      );
       const column = ref.slice(ref.indexOf('.') + 1);
       const rawRe = new RegExp(`\\b${column}\\b`);
+      // A subselect's own WHERE must not cut the assigned part short, so `(SELECT … WHERE …)` groups go first.
+      const withoutSubselects = (sql: string): string => {
+        let prev = '';
+        let cur = sql;
+        while (cur !== prev) {
+          prev = cur;
+          cur = cur.replace(/\(\s*select\b[^()]*\)/gi, '()');
+        }
+        return cur;
+      };
       const rawWrite = [...text.matchAll(/\b(?:update|insert)\b[^;]{0,200}/gi)].some((m) =>
-        rawRe.test(m[0].split(/\bwhere\b/i)[0] ?? '')
+        rawRe.test(withoutSubselects(m[0]).split(/\bwhere\b/i)[0] ?? '')
       );
       const patterns = [
         ...d.keys.map((key): [string, boolean] => [
           key,
-          new RegExp(`(?:^|[{,])\\s*${key}\\s*(?::|,|\\}(?!\\s*=[^=]))`, 'm').test(text),
+          new RegExp(`(?:^|[{,])\\s*['"]?${key}['"]?\\s*(?::|,|\\}(?!\\s*=[^=]))`, 'm').test(text),
         ]),
         [column, rawWrite],
       ] as const;
@@ -1005,6 +1019,49 @@ export function selftestCases(): ControlCase[] {
           new Map([
             ['src/routes/r.ts', 'sql`SELECT posture_level FROM organizations`'],
             ['src/routes/w.ts', "sql`UPDATE organizations SET name = 'x' WHERE posture_level = 1`"],
+          ])
+        ).length === 0,
+    },
+    {
+      name: 'derived writes fire on a quoted key',
+      ok:
+        derivedWriteFindings(
+          new Map([['src/routes/q.ts', '.set({ \'postureLevel\': l, "postureLevel": l })']])
+        ).length === 1,
+    },
+    {
+      name: 'derived writes fire on an assignment after a subselect with its own WHERE',
+      ok:
+        derivedWriteFindings(
+          new Map([
+            [
+              'src/routes/s.ts',
+              'sql`UPDATE t SET name = (SELECT id FROM u WHERE a = 1), posture_level = 2`',
+            ],
+          ])
+        ).length === 1,
+    },
+    {
+      name: 'derived writes fire on a write that follows an export statement with no semicolon',
+      ok:
+        derivedWriteFindings(
+          new Map([
+            [
+              'src/routes/e.ts',
+              'export function f() {\n  db.update(o).set({ postureLevel: l })\n}\nconst r = db.select().from(o)',
+            ],
+          ])
+        ).length === 1,
+    },
+    {
+      name: 'derived writes still pass a multi-line import and an export-from of the key',
+      ok:
+        derivedWriteFindings(
+          new Map([
+            [
+              'src/routes/i.ts',
+              "import {\n  postureLevel,\n  other,\n} from './x';\nexport { postureLevel } from './y'",
+            ],
           ])
         ).length === 0,
     },
