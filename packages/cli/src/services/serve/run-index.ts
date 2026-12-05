@@ -233,7 +233,8 @@ export interface RunIndex {
   ): void;
   /**
    * The events of a poll of `jobId`, stamped with a `seq` that continues the run's stream and rises with
-   * the line, so a resumed run never rewinds; a job no run remembers is returned as it came.
+   * the line, so a resumed run never rewinds. A job whose run just ended keeps its stream, so the
+   * terminal poll continues it; a job no run remembers is stamped from a fresh stream, rising with the line.
    */
   stampPolled(
     jobId: string,
@@ -746,6 +747,8 @@ export function createRunIndex(options: RunIndexOptions): RunIndex {
     maxFollow: options.maxFollowMs ?? MAX_FOLLOW_MS,
   };
   const detached = new Map<string, Run>();
+  // The streams of runs a terminal poll just ended, so the poll after (or the same one) keeps stamping from them.
+  const endedStreams = new Map<string, RunStream>();
 
   const registry = {
     remember(jobId: string, run: Run): void {
@@ -786,13 +789,19 @@ export function createRunIndex(options: RunIndexOptions): RunIndex {
       }
     },
     stampPolled(jobId, entries) {
-      const run = detached.get(jobId);
-      return run ? run.stream.polled(entries) : [...entries];
+      const stream = detached.get(jobId)?.stream ?? endedStreams.get(jobId) ?? new RunStream();
+      return stream.polled(entries);
     },
     async endJob(jobId, outcome) {
       const run = detached.get(jobId);
       if (!run) return;
       detached.delete(jobId);
+      endedStreams.delete(jobId);
+      endedStreams.set(jobId, run.stream);
+      if (endedStreams.size > MAX_DETACHED) {
+        const oldest = endedStreams.keys().next();
+        if (!oldest.done) endedStreams.delete(oldest.value);
+      }
       await run.endFromPoll(outcome);
     },
   };

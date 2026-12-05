@@ -210,4 +210,26 @@ describe('the run index folds the new event types', () => {
     expect(posted.map((event) => event.state)).toEqual(['running', 'succeeded']);
     expect(posted[1]?.data).toEqual({ ipRange: '127.0.0.0/26' });
   });
+
+  it('stamps a poll of a job no run remembers, and a terminal poll after its run ended', async () => {
+    const { index } = recorder();
+    const entries = [
+      { line: 0, event: { type: 'step_progress', name: 'a' } as WireEvent },
+      { line: 1, event: { type: 'step_progress', name: 'b' } as WireEvent },
+    ];
+    const unknown = index.stampPolled('job-never', entries);
+    expect(unknown.map((e) => e.event.seq)).toEqual([1, 2]);
+
+    // Control: a remembered run keeps stamping past what it streamed, before and after its end.
+    const run = index.begin({ principal: PRINCIPAL, runId: 'r7', pathKey: 'backup push' });
+    run.stream.stamp({ type: 'run_cancellable', cancellable: true } as WireEvent);
+    run.stream.stamp({ type: 'run_cancellable', cancellable: true } as WireEvent);
+    run.job('job-7', 'm1');
+    await run.end({ state: 'detached' });
+    const first = index.stampPolled('job-7', entries);
+    expect(first.map((e) => e.event.seq)).toEqual([3, 4]);
+    await index.endJob('job-7', { state: 'succeeded', exitCode: 0 });
+    const terminal = index.stampPolled('job-7', entries);
+    expect(terminal.map((e) => e.event.seq)).toEqual([3, 4]);
+  });
 });
