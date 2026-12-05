@@ -515,8 +515,12 @@ function checkLocaleDocDigits(src: Sources): Findings {
     for (const m of prose.matchAll(/\d+(?:[.,   ]\d{3})*/g)) {
       const n = Number(m[0].replace(/[.,   ]/g, ''));
       if (numbers.has(n)) {
+        // The finding quotes its surroundings: findings are deduplicated by text, so a bare "39" planted by a control
+        // would otherwise collapse into a real "39" finding of the same page and the control could never fail.
+        const at = m.index ?? 0;
+        const around = prose.slice(Math.max(0, at - 24), at + m[0].length + 24).replace(/\s+/g, ' ').trim();
         out.push(
-          `${name}: bare plan-limit number "${m[0]}" in prose; use a {{limit:<PLAN>.<field>}} placeholder (PLAN_LIMIT_TABLE)`
+          `${name}: bare plan-limit number "${m[0]}" in prose (near "${around}"); use a {{limit:<PLAN>.<field>}} placeholder (PLAN_LIMIT_TABLE)`
         );
       }
     }
