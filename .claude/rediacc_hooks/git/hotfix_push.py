@@ -35,7 +35,7 @@ LEDGER_REL = "agent/ledgers/hotfix-pushes.jsonl"
 MAX_COMMITS = 5
 # ci-trace's exit code for a run it read RED (`EXIT_RED` there).
 TRACE_RED = 1
-# Seconds each read may take; the pre-bash guard's own budget (dispatch.GUARD_BUDGET_S) refuses an overrun first.
+# Seconds one gh attempt may take; a read makes GH_READ_ATTEMPTS of them with GH_READ_PAUSE_S between, so up to about 32 s before it is refused.
 GH_TIMEOUT_S = 15
 # The hook's retry budget for a gh read, the same two attempts and 2 s pause `block_push_to_protected_branch._gh_json` uses.
 GH_READ_ATTEMPTS = 2
