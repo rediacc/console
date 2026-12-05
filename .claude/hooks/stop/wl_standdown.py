@@ -63,6 +63,8 @@ CORE = frozenset(
         "roster-dead",
         # A sub-agent an API error killed (wl_roster_resume): only the lead's SendMessage restarts it, and a saturated wait is exactly when its silence would read as a writer still running.
         "resume-dead-agent",
+        # A repair brief whose writers of this session got no SendMessage since it was written (wl_checks.red_unrouted_rows, operator ruling #c5ade565 (c)): only the lead's SendMessage reaches the writer that landed the red, so a saturated wait must not park it.
+        "red-unrouted",
         # A wait on background work with no wake-up timer (wl_wake): every profile stands the session down to WAIT, which is exactly when a hung task would never wake it.
         "wake-timer",
         # The operator's ownership question for a checklist whose owner is not live: parking it would turn it back into the advisory nobody settles.

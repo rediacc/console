@@ -218,6 +218,9 @@
     "resume-dead-agent": {
       "block": "on"
     },
+    "red-unrouted": {
+      "block": "on"
+    },
     "ready-ticks": {
       "block": "on"
     },
