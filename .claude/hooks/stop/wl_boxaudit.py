@@ -34,6 +34,7 @@ import os
 import pathlib
 import re
 import subprocess
+import sys
 from typing import Any
 
 import wl_planbox as PB
@@ -250,7 +251,8 @@ def _descends(root, older, newer, memo=None):
     if memo is not None and (older, newer) in memo:
         return memo[(older, newer)]
     rc, _ = _git(root, "merge-base", "--is-ancestor", older, newer)
-    if memo is not None:
+    # Exit 0 and 1 are git's answer and hold for good between two commits; any other exit is a failure, read again next time rather than kept as a "no".
+    if memo is not None and rc in (0, 1):
         memo[(older, newer)] = rc == 0
     return rc == 0
 
@@ -612,8 +614,8 @@ def _lease_status(root, lease_id, record, world, live, items, dirty):
     return "finished", None
 
 
-def lease_links(root, *, items=(), live=None, world=None, cache=None):
-    """{lease id: {"boxes": {(plan basename, sig): [lease sha]}, "declared": [(plan basename, sig)], "commits", "dirty", "status", "hold", "agent"}} over every lease record (`wl_worktrees.lease_commits`): the `Plan-Box:` trailers of each lease's UNLANDED commits, and the boxes its record declares (`boxes` rows with `source: declared`, PLAN-box-lease-binding.md D2). A lease git could not read keeps its declared boxes with `status` `doubt` and the reason in `doubt`: its trailers are unknown, so only the record's own claim binds. `live` is `wl_worktrees.live_work`'s answer, or None to read liveness from the `.finished` markers; `items` are the worklist records a hold is checked against; `cache` is `wl_worktrees.lease_commits`' per-lease cache."""
+def lease_links(root, *, items=(), live=None, world=None, cache=None, trailers=None):
+    """{lease id: {"boxes": {(plan basename, sig): [lease sha]}, "declared": [(plan basename, sig)], "commits", "dirty", "status", "hold", "agent"}} over every lease record (`wl_worktrees.lease_commits`): the `Plan-Box:` trailers of each lease's UNLANDED commits, and the boxes its record declares (`boxes` rows with `source: declared`, PLAN-box-lease-binding.md D2). A lease git could not read keeps its declared boxes with `status` `doubt` and the reason in `doubt`: its trailers are unknown, so only the record's own claim binds. `live` is `wl_worktrees.live_work`'s answer, or None to read liveness from the `.finished` markers; `items` are the worklist records a hold is checked against; `cache` is `wl_worktrees.lease_commits`' per-lease cache; `trailers` ({sha: [[plan basename, sig]]}, updated in place) keeps the boxes each commit message names, which never change for a sha, so a lease commit read once costs no `git log` again."""
     import wl_worktrees as W
 
     root = pathlib.Path(root)
@@ -623,13 +625,23 @@ def lease_links(root, *, items=(), live=None, world=None, cache=None):
         record = got["record"]
         boxes: dict[tuple[str, str], list[str]] = {}
         for repo, shas in sorted((got.get("commits") or {}).items()):
-            msgs = _messages(got["repos"][repo], shas)
-            for sha in shas:
-                msg = msgs.get(sha, "")
-                if "plan-box" not in msg.lower():
+            known = trailers if isinstance(trailers, dict) else {}
+            unread = [sha for sha in shas if sha not in known]
+            msgs = _messages(got["repos"][repo], unread) if unread else {}
+            for sha in unread:
+                if sha not in msgs:
                     continue
-                for box in PB.parse_plan_box(msg).boxes:
-                    boxes.setdefault((box.plan.rsplit("/", 1)[-1], box.sig), []).append(sha)
+                msg = msgs[sha]
+                named = []
+                if "plan-box" in msg.lower():
+                    named = [
+                        [box.plan.rsplit("/", 1)[-1], box.sig]
+                        for box in PB.parse_plan_box(msg).boxes
+                    ]
+                known[sha] = named
+            for sha in shas:
+                for plan, sig in known.get(sha) or ():
+                    boxes.setdefault((plan, sig), []).append(sha)
         declared = []
         for row in record.get("boxes") or ():
             if not isinstance(row, dict) or str(row.get("source") or "") != DECLARED_SOURCE:
@@ -699,13 +711,13 @@ def _declared_dirt(world):
     return out
 
 
-def _bindings_key(root, head, world, live, items, dirt=None):
-    """What a cached `bindings` answer rests on: HEAD, every lease's pins and `wl_worktrees.signature` (its HEAD, the live tip, the pin, the index stat, the live pending set), the record directory's files (records, holds, `.finished` markers, the superseded ledger), `inputs_stamp`, the live roster's ids and trees, and the state of every item a hold names, and the working-tree state of each lease that declares a box (`dirt`, `_declared_dirt`)."""
+def _bindings_key(root, head, world, live, items, dirt=None, lease_cache=None):
+    """What a cached `bindings` answer rests on: HEAD, every lease's pins and `wl_worktrees.signature` (its HEAD, the live tip, the pin, the index stat, the live pending set), the record directory's files (records, holds, `.finished` markers, the superseded ledger), `inputs_stamp`, the live roster's ids and trees, and the state of every item a hold names, and the working-tree state of each lease that declares a box (`dirt`, `_declared_dirt`). `lease_cache` is the per-lease cache the pending set is read through (`wl_worktrees.pending_of`)."""
     import wl_worktrees as W
 
     leases = []
     # The per-lease figures (`lease_commits`) sign each lease with the live pending set, so the key does too.
-    pending = W.pending_alive(world, root, None, [], [])
+    pending = W.pending_of(world, root, lease_cache)
     for lease_id in sorted(world["leases"]):
         pins = world["pins"].get(lease_id) or {}
         leases.append(
@@ -768,17 +780,26 @@ def _bind_row(state, rel, sig, **extra):
     return row
 
 
-def _compute_bindings(root, base, items, live, world, lease_cache=None):
+def _compute_bindings(root, base, items, live, world, lease_cache=None, facts=None):
+    """The rows `bindings` answers. `facts` ({"descends": {(older, newer): bool}, "trailers": {sha: [[plan, sig]]}}, updated in place) carries what never changes for a pair of commits or one commit across calls."""
     import wl_planrec as R
 
+    facts = facts if isinstance(facts, dict) else {}
     boxes = open_plan_boxes(root)
-    links = lease_links(root, items=items, live=live, world=world, cache=lease_cache)
+    links = lease_links(
+        root,
+        items=items,
+        live=live,
+        world=world,
+        cache=lease_cache,
+        trailers=facts.setdefault("trailers", {}),
+    )
     in_range = trailer_links(root, base)
     wanted = {(rel.rsplit("/", 1)[-1], sig) for rel, sig, _b in boxes} - set(in_range)
     past = past_base_links(root, base, wanted)
     inv_last = latest_investigations(R.read_investigations(root))
     progress = PB.read_progress(root)
-    memo: dict[tuple[str, str], bool] = {}
+    memo: dict[tuple[str, str], bool] = facts.setdefault("descends", {})
     out = {}
     for rel, sig, _body in boxes:
         key = (rel.rsplit("/", 1)[-1], sig)
@@ -843,7 +864,10 @@ def bindings(root, *, items=(), live=None, use_cache=True):
     world = W.read_world(root)
     cache = cache_path(root, "bind-%s" % (head or "nohead"))
     dirt = _declared_dirt(world) if use_cache else {}
-    key = _bindings_key(root, head, world, live, items, dirt) if use_cache else ""
+    # The per-lease figures outlive a HEAD: a lease whose signature has not moved costs no git call even when the answer below misses (65 leases read cold cost 20 s, 2026-12-03). They are read before the key, which signs with the pending set their `unwaived` readings carry.
+    figures_file = cache_path(root, "bind-leases")
+    lease_cache = _read_lease_cache(figures_file, world, dirt) if use_cache else {}
+    key = _bindings_key(root, head, world, live, items, dirt, lease_cache) if use_cache else ""
     if use_cache:
         try:
             doc = json.loads(cache.read_text(encoding="utf-8"))
@@ -851,23 +875,86 @@ def bindings(root, *, items=(), live=None, use_cache=True):
                 return {(r["plan"], r["sig"]): r for r in doc.get("rows") or []}
         except (OSError, ValueError, AttributeError, KeyError, TypeError):
             pass
-    # The per-lease figures outlive a HEAD: a lease whose signature has not moved costs no git call even when the answer above missed (65 leases read cold cost 20 s, 2026-12-03).
-    figures_file = cache_path(root, "bind-leases")
-    lease_cache: dict = {}
-    if use_cache:
-        with contextlib.suppress(OSError, ValueError):
-            loaded = json.loads(figures_file.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                # A declared lease is read again: its dirty count is the one figure a signature does not carry.
-                lease_cache = {
-                    k: v for k, v in loaded.items() if k in world["leases"] and k not in dirt
-                }
-    out = _compute_bindings(root, base, items, live, world, lease_cache)
+    # What never changes for a commit or a pair of commits (an ancestry answer, the boxes a message names) outlives every key: 169 `merge-base` and 70 `git log` calls a recompute paid on 2026-12-05.
+    facts_file = cache_path(root, "bind-facts")
+    facts = _read_facts(facts_file) if use_cache else {}
+    out = _compute_bindings(root, base, items, live, world, lease_cache, facts)
     if use_cache:
         with contextlib.suppress(OSError):
             cache.write_text(json.dumps({"key": key, "rows": list(out.values())}), encoding="utf-8")
             figures_file.write_text(json.dumps(lease_cache), encoding="utf-8")
+            facts_file.write_text(json.dumps(_facts_doc(facts)), encoding="utf-8")
     return out
+
+
+FACTS_KEEP = 20000
+
+
+def _read_lease_cache(path, world, dirt):
+    """`wl_worktrees.lease_commits`' cache as the `bind-leases` file holds it, narrowed to the leases that still exist, {} when there is none yet. A lease in `dirt` (it declares a box) keeps only its `unwaived` readings: its dirty count is the one figure no signature carries, so its own reading is taken again. A file that exists and cannot be read or parsed is said on stderr, and the call computes from git."""
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        print(
+            "wl_boxaudit: the lease figures cache %s is unreadable (%s); reading git" % (path, exc),
+            file=sys.stderr,
+        )
+        return {}
+    if not isinstance(loaded, dict):
+        print(
+            "wl_boxaudit: the lease figures cache %s is not an object; reading git" % path,
+            file=sys.stderr,
+        )
+        return {}
+    out = {}
+    for lease_id, entry in loaded.items():
+        if lease_id not in world["leases"] or not isinstance(entry, dict):
+            continue
+        if lease_id in dirt:
+            if "unwaived" in entry:
+                out[lease_id] = {"unwaived": entry["unwaived"]}
+            continue
+        out[lease_id] = entry
+    return out
+
+
+def _read_facts(path):
+    """The `bind-facts` cache as `_compute_bindings` takes it, {} when there is none yet. A file that exists and cannot be read or parsed is said on stderr, and the call computes from git."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        print(
+            "wl_boxaudit: the bind-facts cache %s is unreadable (%s); reading git" % (path, exc),
+            file=sys.stderr,
+        )
+        return {}
+    if not isinstance(doc, dict):
+        print(
+            "wl_boxaudit: the bind-facts cache %s is not an object; reading git" % path,
+            file=sys.stderr,
+        )
+        return {}
+    descends = {}
+    for row in doc.get("descends") or ():
+        if isinstance(row, list) and len(row) == 3 and isinstance(row[2], bool):
+            descends[(str(row[0]), str(row[1]))] = row[2]
+    trailers = {
+        str(sha): [list(pair) for pair in named if isinstance(pair, list) and len(pair) == 2]
+        for sha, named in (doc.get("trailers") or {}).items()
+        if isinstance(named, list)
+    }
+    return {"descends": descends, "trailers": trailers}
+
+
+def _facts_doc(facts):
+    """`facts` as JSON, the last FACTS_KEEP entries of each kind in insertion order, so the oldest entries go first. The cap only bounds the file: an entry it drops is read from git again when next asked."""
+    descends = [[a, b, v] for (a, b), v in (facts.get("descends") or {}).items()][-FACTS_KEEP:]
+    trailers = dict(list((facts.get("trailers") or {}).items())[-FACTS_KEEP:])
+    return {"descends": descends, "trailers": trailers}
 
 
 # ---- the blocking check `plan-box-owed` (T10) ----------------------------------------------

@@ -941,11 +941,11 @@ def test_bind_an_unstaged_edit_in_a_finished_declared_lease_moves_the_cache(boun
 def test_bind_the_key_rests_on_the_pending_leases_as_the_lease_figures_do(bound, monkeypatch):
     """Review 83807110.4: the key signed each lease without the pending set the per-lease figures rest on."""
     bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
-    world = W.read_world(bound.root)
     head = BA.head_of(bound.root)
-    plain = BA._bindings_key(bound.root, head, world, None, ())
+    plain = BA._bindings_key(bound.root, head, W.read_world(bound.root), None, ())
     monkeypatch.setattr(W, "pending_alive", lambda *_a, **_k: {"agent-bbbb2222"})
-    assert BA._bindings_key(bound.root, head, world, None, ()) != plain
+    # The pending set is read once per world (`wl_worktrees.pending_of`), so the second key reads a fresh one.
+    assert BA._bindings_key(bound.root, head, W.read_world(bound.root), None, ()) != plain
 
 
 def test_bind_an_unreadable_history_below_the_merge_base_raises_not_unbinds(bound, monkeypatch):
@@ -1025,6 +1025,245 @@ def test_bind_the_lister_reuses_a_lease_whose_signature_has_not_moved(bound):
     moved = W.lease_commits(bound.root, cache=cache)["agent-aaaa1111"]["commits"]["."]
     assert sha in moved, "a moved lease HEAD is read again"
     assert len(moved) == 2, moved
+
+
+# ---- a live tip that only moved forward (worklist #eac658ed) ---------------------------------
+#
+# A commit on the live branch moves every lease's tip and so every lease signature; reading 109 leases again cost 26 s a call on 2026-12-05. `lease_commits` carries each repo's reading across a forward-only move that cannot land what it read as unlanded, and reads again otherwise. Every test compares the carried answer with a fresh reading (`cache=None`).
+
+
+def _counted(monkeypatch):
+    """A list that grows by one per git call `wl_worktrees` makes."""
+    calls: list = []
+    real = W._git
+
+    def counting(cwd, *args):
+        calls.append(args[:1])
+        return real(cwd, *args)
+
+    monkeypatch.setattr(W, "_git", counting)
+    return calls
+
+
+def _three_leases(bound):
+    """An unlanded lease, a lease landed with `cherry-pick -x`, and a lease with no commit."""
+    open_tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    unlanded = _commit(open_tree, "a1.txt", _trailer("lease"))
+    picked_tree = bound.lease("agent-cccc3333", agent="cccc3333")
+    landed = _commit(picked_tree, "c1.txt", "feat: landed work\n")
+    _git(bound.root, "cherry-pick", "-x", landed)
+    bound.lease("agent-dddd4444", agent="dddd4444")
+    return open_tree, unlanded
+
+
+def _fresh(bound):
+    return {k: v["commits"] for k, v in W.lease_commits(bound.root).items()}
+
+
+def _carried(bound, cache):
+    return {k: v["commits"] for k, v in W.lease_commits(bound.root, cache=cache).items()}
+
+
+def test_bind_a_tip_moved_forward_by_unrelated_work_reads_no_lease_again(bound, monkeypatch):
+    """The second call after an unrelated commit on the live branch spends git only on the move itself (two `rev-list` and one `log` for the one store), never per lease; the old reader ran `status` and `cherry` in every lease."""
+    _three_leases(bound)
+    cache: dict = {}
+    first = _carried(bound, cache)
+    _commit(bound.root, "unrelated.txt", "chore: the live branch moves on")
+    world = W.read_world(bound.root)
+    calls = _counted(monkeypatch)
+    got = {k: v["commits"] for k, v in W.lease_commits(bound.root, world, cache).items()}
+    # The ledger lookup (`rev-parse`) and the move (`rev-list` twice, `log` once) are per call, not per lease.
+    assert len(calls) <= 5, calls
+    assert ("status",) not in calls, calls
+    assert ("cherry",) not in calls, calls
+    monkeypatch.undo()
+    assert got == first == _fresh(bound)
+
+
+def test_bind_control_a_tip_that_did_not_move_spends_no_git_call(bound, monkeypatch):
+    _three_leases(bound)
+    cache: dict = {}
+    _carried(bound, cache)
+    world = W.read_world(bound.root)
+    calls = _counted(monkeypatch)
+    W.lease_commits(bound.root, world, cache)
+    assert set(calls) <= {("rev-parse",)}, "only the ledger lookup: %s" % calls
+
+
+def test_bind_a_lease_whose_head_moves_is_read_again_across_a_tip_move(bound):
+    open_tree, unlanded = _three_leases(bound)
+    cache: dict = {}
+    _carried(bound, cache)
+    _commit(bound.root, "unrelated.txt", "chore: the live branch moves on")
+    # `commit-tree` and `update-ref` move the lease HEAD without touching its index, so the HEAD in the key is what notices.
+    tree_id = _git(open_tree, "rev-parse", "HEAD^{tree}")
+    more = _git(
+        open_tree, "commit-tree", "-p", "HEAD", "-m", "feat: the writer adds a commit", tree_id
+    )
+    _git(open_tree, "update-ref", "HEAD", more)
+    got = _carried(bound, cache)
+    assert got["agent-aaaa1111"] == {".": [unlanded, more]}, got
+    assert got == _fresh(bound)
+
+
+def test_bind_a_tip_move_that_picks_an_unlanded_commit_reads_it_landed(bound):
+    _open_tree, unlanded = _three_leases(bound)
+    cache: dict = {}
+    assert _carried(bound, cache)["agent-aaaa1111"] == {".": [unlanded]}
+    _git(bound.root, "cherry-pick", "-x", unlanded)
+    got = _carried(bound, cache)
+    assert got["agent-aaaa1111"] == {}, got
+    assert got == _fresh(bound)
+
+
+def test_bind_a_tip_move_that_lands_an_equal_patch_without_a_pick_line_reads_it_landed(bound):
+    """No `-x` line names the commit: only the path set it shares with the new commit (`git cherry`'s patch-id) says it may have landed."""
+    _open_tree, unlanded = _three_leases(bound)
+    cache: dict = {}
+    _carried(bound, cache)
+    _git(bound.root, "cherry-pick", unlanded)
+    assert unlanded not in _git(bound.root, "show", "-s", "--format=%B", "HEAD")
+    got = _carried(bound, cache)
+    assert got["agent-aaaa1111"] == {}, got
+    assert got == _fresh(bound)
+
+
+def test_bind_a_tip_moved_backwards_reads_a_landed_lease_unlanded_again(bound):
+    """A rewound live branch drops the pick that landed the lease commit; no carried reading survives a move that is not forward only."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    before = _git(bound.root, "rev-parse", "HEAD")
+    sha = _commit(tree, "a1.txt", _trailer("lease"))
+    _git(bound.root, "cherry-pick", "-x", sha)
+    cache: dict = {}
+    assert _carried(bound, cache)["agent-aaaa1111"] == {}
+    _git(bound.root, "reset", "-q", "--hard", before)
+    got = _carried(bound, cache)
+    assert got["agent-aaaa1111"] == {".": [sha]}, got
+    assert got == _fresh(bound)
+
+
+def test_bind_a_branch_that_lost_its_pick_reads_the_lease_commit_unlanded_again(bound):
+    """A `-x` line is searched over every branch, so a deleted branch that held the only pick unlands the commit while the live tip never moved."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "a1.txt", _trailer("lease"))
+    _git(bound.root, "switch", "-q", "-c", "keeper")
+    _git(bound.root, "cherry-pick", "-x", sha)
+    _git(bound.root, "switch", "-q", "0101-1")
+    cache: dict = {}
+    assert _carried(bound, cache)["agent-aaaa1111"] == {}
+    _git(bound.root, "branch", "-q", "-D", "keeper")
+    _commit(bound.root, "unrelated.txt", "chore: the live branch moves on")
+    got = _carried(bound, cache)
+    assert got["agent-aaaa1111"] == {".": [sha]}, got
+    assert got == _fresh(bound)
+
+
+def test_bind_tip_moved_keeps_reads_again_on_each_named_reason():
+    """Each guard of `_tip_moved_keeps` on its own, against one carried reading it would keep."""
+    was = {"pre": ["a" * 40], "files": {"a" * 40: ["x.txt"]}, "sensitive": False}
+    quiet = {
+        "shas": {"b" * 40},
+        "bodies": "chore: other",
+        "sets": {frozenset({"y.txt"})},
+        "merge": False,
+    }
+    assert W._tip_moved_keeps(was, quiet) is True
+    assert W._tip_moved_keeps(was, None) is False
+    assert W._tip_moved_keeps(dict(was, pre=[]), None) is False
+    assert W._tip_moved_keeps(dict(was, pre=[]), dict(quiet, merge=True)) is True
+    assert W._tip_moved_keeps(dict(was, sensitive=True), quiet) is False
+    assert W._tip_moved_keeps(was, dict(quiet, merge=True)) is False
+    assert W._tip_moved_keeps(was, dict(quiet, shas={"a" * 40})) is False
+    assert (
+        W._tip_moved_keeps(was, dict(quiet, bodies="(cherry picked from commit %s)" % ("a" * 40)))
+        is False
+    )
+    assert W._tip_moved_keeps(was, dict(quiet, sets={frozenset({"x.txt"})})) is False
+    assert W._tip_moved_keeps(dict(was, files={}), quiet) is False
+
+
+def test_bind_a_landed_as_row_makes_a_reading_sensitive(bound):
+    """A `Lease-Landed-As:` row whose landed sha the tip does not hold yet keeps the commit unlanded, and only a fresh reading sees that sha arrive."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "a1.txt", _trailer("lease"))
+    _git(bound.root, "switch", "-q", "-c", "side")
+    other = _commit(bound.root, "other.txt", "fix: the same change by another hand")
+    _git(bound.root, "switch", "-q", "0101-1")
+    _commit(bound.root, "rec.txt", "chore: record\n\nLease-Landed-As: %s %s\n" % (sha, other))
+    tip = _git(bound.root, "rev-parse", "HEAD")
+    got = W._unlanded_detail(tree, sha, "", tip, "")
+    assert got["pre"] == [sha], got
+    assert got["sensitive"] is True, got
+    plain = bound.lease("agent-eeee5555", agent="eeee5555")
+    lone = _commit(plain, "e1.txt", "feat: no record names it")
+    assert W._unlanded_detail(plain, lone, "", tip, "")["sensitive"] is False
+
+
+def test_bind_an_unreadable_facts_cache_is_said_and_the_answer_is_computed(bound, capsys):
+    first = bound.bindings(use_cache=False)
+    facts = BA.cache_path(bound.root, "bind-facts")
+    facts.write_text("{not json", encoding="utf-8")
+    assert bound.bindings() == first
+    assert "bind-facts cache" in capsys.readouterr().err
+
+
+def test_bind_control_a_missing_facts_cache_is_silent(bound, capsys):
+    bound.bindings()
+    assert capsys.readouterr().err == ""
+
+
+def test_bind_an_unreadable_lease_figures_cache_is_said(bound, capsys):
+    bound.lease("agent-aaaa1111", agent="aaaa1111")
+    first = bound.bindings(use_cache=False)
+    BA.cache_path(bound.root, "bind-leases").write_text("[]", encoding="utf-8")
+    assert bound.bindings() == first
+    assert "lease figures cache" in capsys.readouterr().err
+
+
+def test_bind_a_failed_ancestry_answer_is_not_kept(bound, monkeypatch):
+    memo: dict = {}
+    monkeypatch.setattr(BA, "_git", lambda *_a, **_k: (128, ""))
+    assert BA._descends(bound.root, "a" * 40, "b" * 40, memo) is False
+    assert memo == {}, "a git failure is read again, never kept as a no"
+    monkeypatch.setattr(BA, "_git", lambda *_a, **_k: (1, ""))
+    BA._descends(bound.root, "a" * 40, "b" * 40, memo)
+    assert memo == {("a" * 40, "b" * 40): False}
+
+
+def test_bind_the_trailers_of_a_lease_commit_are_read_once(bound, monkeypatch):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "a1.txt", _trailer("lease"))
+    trailers: dict = {}
+    first = BA.lease_links(bound.root, trailers=trailers)["agent-aaaa1111"]["boxes"]
+    assert first == {(PLAN, BSIG["lease"]): [sha]}
+    assert trailers == {sha: [[PLAN, BSIG["lease"]]]}
+
+    def boom(*_a, **_k):
+        raise AssertionError("a known sha is not read again")
+
+    monkeypatch.setattr(BA, "_messages", boom)
+    assert BA.lease_links(bound.root, trailers=trailers)["agent-aaaa1111"]["boxes"] == first
+
+
+def test_bind_the_pending_reading_is_carried_in_the_lease_cache(bound, monkeypatch):
+    """`pending_alive` with a cache keeps each pending lease's unwaived reading, so a second call spends no git on it."""
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "a1.txt", "feat: waits for a second lease\n")
+    ledger = bound.common / "rediacc-worktrees" / "superseded.jsonl"
+    ledger.write_text(
+        json.dumps({"sha": "f" * 40, "pending": "agent-aaaa1111"}) + "\n", encoding="utf-8"
+    )
+    cache: dict = {}
+    world = W.read_world(bound.root)
+    assert W.pending_alive(world, bound.root, None, [], [], cache) == {"agent-aaaa1111"}
+    assert cache["agent-aaaa1111"]["unwaived"]["."]["left"] == [sha]
+    again = W.read_world(bound.root)
+    calls = _counted(monkeypatch)
+    assert W.pending_alive(again, bound.root, None, [], [], cache) == {"agent-aaaa1111"}
+    assert set(calls) <= {("rev-parse",)}, "only the ledger lookup: %s" % calls
+    monkeypatch.undo()
+    assert W.pending_alive(world, bound.root, None, [], []) == {"agent-aaaa1111"}
 
 
 # ---- submodule Plan-Box trailers (writers-now compiler, W1) ----------------------------------------

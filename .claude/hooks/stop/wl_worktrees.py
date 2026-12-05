@@ -38,6 +38,7 @@ RECORD_DIR = "rediacc-worktrees"
 # The record `tree` of a lease cut with `--tree landing`, and the tree role (wl_prscope.LANDING) of a stop in the landing tree.
 LANDING_TREE = "landing"
 PIN_ROOT = "refs/worktrees/"
+HEADS_ROOT = "refs/heads/"
 # The console's key in `tips`, `pins`, a lease's repos and a record's `base`; a submodule's is its store path under `modules/`.
 CONSOLE = "."
 GIT_TIMEOUT_S = 30
@@ -185,13 +186,18 @@ def _tip_row(rows, here):
 
 
 def _read_store(world, repo, store, base, here=""):
-    refs = _git(store, "for-each-ref", "--format=%(objectname) %(refname)", PIN_ROOT)
+    # The branch heads ride the pin read: `lease_commits` keeps a lease whose live tip only moved forward when no branch lost a commit, and a `-x` line is searched over every branch.
+    refs = _git(store, "for-each-ref", "--format=%(objectname) %(refname)", PIN_ROOT, HEADS_ROOT)
     if refs is None:
         world["doubts"].append("%s: its pins could not be read" % repo)
     else:
+        heads = world["heads"].setdefault(repo, {})
         for line in refs.splitlines():
             sha, _, ref = line.partition(" ")
-            world["pins"].setdefault(ref[len(PIN_ROOT) :], {})[repo] = sha
+            if ref.startswith(HEADS_ROOT):
+                heads[ref] = sha
+            else:
+                world["pins"].setdefault(ref[len(PIN_ROOT) :], {})[repo] = sha
     # No admin directory means no linked tree, by git's own layout, so most stores spend no second call.
     if not (store / "worktrees").is_dir():
         return
@@ -403,6 +409,7 @@ def read_world(root):
         "leases": {},
         "tips": {},
         "pins": {},
+        "heads": {},
         "records": {},
         "holds": {},
         "dirs": [],
@@ -476,17 +483,23 @@ def signature(repos, tips, pins, pending=frozenset()):
     parts = []
     for repo in sorted(repos):
         row = repos[repo]
-        dirs = C._git_dirs(pathlib.Path(row["path"]))
-        stamp = []
-        if dirs is not None:
-            try:
-                st = os.stat(dirs[0] / "index")
-                stamp = [st.st_mtime_ns, st.st_size]
-            except OSError:
-                stamp = []
-        parts.append([repo, row["head"], tips.get(repo, ""), pins.get(repo, ""), stamp])
+        parts.append(
+            [repo, row["head"], tips.get(repo, ""), pins.get(repo, ""), index_stamp(row["path"])]
+        )
     parts.append(sorted(pending))
     return hashlib.sha1(json.dumps(parts).encode("utf-8")).hexdigest()[:16]
+
+
+def index_stamp(path):
+    """[mtime_ns, size] of the index of the tree at `path`, [] when it cannot be read: what a cached `git status` count rests on."""
+    dirs = C._git_dirs(pathlib.Path(path))
+    if dirs is None:
+        return []
+    try:
+        st = os.stat(dirs[0] / "index")
+    except OSError:
+        return []
+    return [st.st_mtime_ns, st.st_size]
 
 
 def rewritten_twins(tree, shas, tip):
@@ -522,6 +535,12 @@ def rewritten_twins(tree, shas, tip):
 
 def unlanded_commits(tree, head, pin, tip, base, pending=frozenset(), rewritten=False):
     """The commits of `head` and `pin` the live tip does not hold, or None when git could not say. `base` only narrows the history searched for a `-x` line. `pending` is the set of lease ids a `--superseded-by <sha>=pending:<lease-id>` waiver may name while they are live (`pending_alive`). `rewritten` also reads a commit as landed when the tip holds its rewritten twin (`rewritten_twins`), which the listing and gc set for the older heads a reflog keeps."""
+    got = _unlanded_detail(tree, head, pin, tip, base, pending, rewritten)
+    return None if got is None else got["left"]
+
+
+def _unlanded_detail(tree, head, pin, tip, base, pending=frozenset(), rewritten=False):
+    """`unlanded_commits`' answer as {"left", "pre", "sensitive"}, or None when git could not say. `pre` is what stays unlanded before the revert pairs are dropped: every test a commit passes to read as landed (the tip's patch-equivalent, a `-x` line on a branch or the tip, a `Lease-Landed-As:` row or a ledger waiver whose landed sha the tip holds) keeps passing while the tip and the branches only gain commits, so a reading whose `pre` is empty stays empty then (`_tip_moved_keeps`). `sensitive` is true when a `Lease-Landed-As:` line or a ledger row names a member of `pre`: its landed sha may reach the tip later without the commit itself showing up anywhere a newer tip adds, so such a reading is never carried."""
     found: list[str] = []
     for ref in dict.fromkeys(r for r in (head, pin) if r):
         text = _git(tree, "cherry", tip, ref)
@@ -531,7 +550,7 @@ def unlanded_commits(tree, head, pin, tip, base, pending=frozenset(), rewritten=
             if line.startswith("+ ") and line[2:].strip() not in found:
                 found.append(line[2:].strip())
     if not found:
-        return []
+        return {"left": [], "pre": [], "sensitive": False}
     greps = ["--grep=" + PICKED_LINE % sha for sha in found]
     greps += ["--grep=" + LANDED_AS_LINE % sha for sha in found]
     narrow = ["--not", base] if base else []
@@ -556,7 +575,18 @@ def unlanded_commits(tree, head, pin, tip, base, pending=frozenset(), rewritten=
         if twins is None:
             return None
         left = [sha for sha in left if sha not in twins]
-    return _drop_revert_pairs(tree, left)
+    named = {
+        ln.split()[1]
+        for ln in text.splitlines()
+        if ln.startswith("Lease-Landed-As:") and len(ln.split()) > 1
+    }
+    if left:
+        named.update(str(row.get("sha") or "") for row in ledger_rows(tree) if row.get("landed"))
+    return {
+        "left": _drop_revert_pairs(tree, left),
+        "pre": left,
+        "sensitive": any(sha in named for sha in left),
+    }
 
 
 def ledger_path(tree):
@@ -618,8 +648,8 @@ def superseded_commits(tree, shas, tip, pending=frozenset()):
     return out
 
 
-def pending_alive(world, root, live, leases, cwds):
-    """The lease ids that `pending:<lease-id>` ledger rows name and that are live (R20261117.6): a record and a tree exist, and the lease has a holder or unlanded commits of its own (read without any pending waiver, so two leases cannot keep each other alive)."""
+def pending_alive(world, root, live, leases, cwds, cache=None):
+    """The lease ids that `pending:<lease-id>` ledger rows name and that are live (R20261117.6): a record and a tree exist, and the lease has a holder or unlanded commits of its own (read without any pending waiver, so two leases cannot keep each other alive). `cache` is `lease_commits`' cache: each pending lease's unwaived reading is kept under its entry's `unwaived` and carried the way `_lease_reading` carries a repo."""
     names = {
         str(row.get("pending") or "")
         for row in ledger_rows(pathlib.Path(root))
@@ -634,15 +664,46 @@ def pending_alive(world, root, live, leases, cwds):
         if live is not None and _holder(lease_id, record, live, leases, cwds):
             alive.add(lease_id)
             continue
-        got = figures(
-            repos,
-            world["tips"],
-            world["pins"].get(lease_id) or {},
-            record.get("base") or {},
-        )
+        if not isinstance(cache, dict):
+            got = figures(
+                repos,
+                world["tips"],
+                world["pins"].get(lease_id) or {},
+                record.get("base") or {},
+            )
+        else:
+            entry = cache.get(lease_id)
+            entry = entry if isinstance(entry, dict) else {}
+            prior = entry.get("unwaived")
+            got = _lease_reading(
+                repos,
+                world["tips"],
+                world["pins"].get(lease_id) or {},
+                record.get("base") or {},
+                frozenset(),
+                ledger_stamp(root),
+                world.get("heads") or {},
+                prior if isinstance(prior, dict) else {},
+                {},
+            )
+            if "repos" in got:
+                entry["unwaived"] = got["repos"]
+                cache[lease_id] = entry
         if got.get("commits"):
             alive.add(lease_id)
     return alive
+
+
+def ledger_stamp(root):
+    """ "<size>.<mtime_ns>" of the superseded ledger as seen from `root`, "" when there is none: a waiver written to it moves no lease's signature, so every cached reading that applied it carries this stamp."""
+    ledger = ledger_path(pathlib.Path(root))
+    if ledger is None:
+        return ""
+    try:
+        st = ledger.stat()
+    except OSError:
+        return ""
+    return "%d.%d" % (st.st_size, st.st_mtime_ns)
 
 
 def _patch_id(tree, *diff_args):
@@ -666,25 +727,10 @@ def _patch_id(tree, *diff_args):
 
 
 def _same_file_set_commits(tree, shas):
-    """The members of `shas` whose changed-path set equals another member's, in `shas` order. Paths are read verbatim from `-z` output (NUL between names, whitespace kept), so two paths differing only by leading or trailing whitespace stay distinct. A commit whose paths could not be read (git failed, or a merge with no diff of its own) stays a candidate, so the filter only ever narrows what a patch-id comparison would have decided."""
-    text = _git(
-        tree,
-        "log",
-        "-z",
-        "--no-walk=unsorted",
-        "--no-renames",
-        "--name-only",
-        "--format=%x01%H",
-        *shas,
-    )
-    if text is None:
+    """The members of `shas` whose changed-path set equals another member's, in `shas` order (`_file_sets`), so two paths differing only by leading or trailing whitespace stay distinct. A commit whose paths could not be read (git failed, or a merge with no diff of its own) stays a candidate, so the filter only ever narrows what a patch-id comparison would have decided."""
+    files = _file_sets(tree, shas)
+    if files is None:
         return list(shas)
-    files: dict[str, frozenset[str]] = {}
-    # With -z a record is `\x01<sha>\0\n<name>\0<name>\0`: the sha ends at the first NUL, one newline follows it, and every name after that is NUL-terminated and kept verbatim.
-    for chunk in text.split("\x01")[1:]:
-        sha, _, rest = chunk.partition("\0")
-        names = rest.removeprefix("\n").split("\0")
-        files[sha.strip()] = frozenset(n for n in names if n)
     count: dict[frozenset[str], int] = {}
     for sha in shas:
         if files.get(sha):
@@ -752,20 +798,18 @@ def finished_marker(root, lease_id):
 def lease_commits(root, world=None, cache=None):
     """{lease id: {"record", "repos", "commits", "dirty"}} for every lease of every owner that has a readable record and a tree, or {lease id: {"record", "doubt"}} for one git could not read (agent/plans/PLAN-box-lease-binding.md D1).
 
-    `commits` is {repo: [sha]}: each repo's commits past the record's `base` on the lease HEAD and its pin that `unlanded_commits` does not find landed, superseded or reverted, so a landed or waived commit is never listed. The live tip is the one `survey` judges against: the HEAD of the tree `root` stands in, or the landing branch for a lease cut from it. `world` is `read_world(root)` when the caller already holds one. `cache` ({lease id: {"sig", "commits", "dirty"}}, updated in place) keeps a lease whose `signature` has not moved off git, the way `survey` keeps its own; an unstaged edit after the last reading moves no signature, the limit `survey` documents.
+    `commits` is {repo: [sha]}: each repo's commits past the record's `base` on the lease HEAD and its pin that `unlanded_commits` does not find landed, superseded or reverted, so a landed or waived commit is never listed. The live tip is the one `survey` judges against: the HEAD of the tree `root` stands in, or the landing branch for a lease cut from it. `world` is `read_world(root)` when the caller already holds one.
+
+    `cache` ({lease id: {"sig", "commits", "dirty", "repos"}}, updated in place) keeps what has not moved off git. A lease whose `signature` has not moved is answered whole, the way `survey` keeps its own. Each repo of a lease is also kept on its own (`repos`, keyed by `_repo_key`: its HEAD, pin, base, index stamp, the pending set and the ledger's stat), so a repo whose live tip did not move costs nothing when a sibling's did, and one whose tip only moved forward is carried when `_tip_moved_keeps` proves no commit the move added can land what it read as unlanded: a commit on the live branch moves every lease's tip, and reading all of them again cost 26 s on 2026-12-05. An unstaged edit after the last reading moves no signature, the limit `survey` documents.
     """
     world = read_world(root) if world is None else world
     out: dict[str, dict] = {}
     landing = C.landing_record(pathlib.Path(root))
     landing_branch = landing["branch"] if landing else ""
-    pending = pending_alive(world, root, None, [], [])
+    pending = pending_of(world, root, cache)
     # A waiver written to the superseded ledger moves no lease's signature, so the ledger's own stat is part of each cached entry's.
-    waivers = ""
-    ledger = ledger_path(pathlib.Path(root))
-    if ledger is not None:
-        with contextlib.suppress(OSError):
-            st = ledger.stat()
-            waivers = "%d.%d" % (st.st_size, st.st_mtime_ns)
+    waivers = ledger_stamp(root)
+    deltas: dict = {}
     for lease_id in sorted(set(world["leases"]) & set(world["records"])):
         record = world["records"][lease_id]
         if record.get("broken"):
@@ -781,12 +825,26 @@ def lease_commits(root, world=None, cache=None):
         sig = "%s:%s" % (signature(repos, tips, pins, pending), waivers)
         got = cache.get(lease_id) if isinstance(cache, dict) else None
         if not isinstance(got, dict) or got.get("sig") != sig:
-            got = figures(repos, tips, pins, record.get("base") or {}, pending)
+            prior = got.get("repos") if isinstance(got, dict) else None
+            got = _lease_reading(
+                repos,
+                tips,
+                pins,
+                record.get("base") or {},
+                pending,
+                waivers,
+                world.get("heads") or {},
+                prior if isinstance(prior, dict) else {},
+                deltas,
+            )
             if "doubt" in got:
                 out[lease_id] = {"record": record, "doubt": got["doubt"]}
                 continue
-            got = {"sig": sig, "commits": got["commits"], "dirty": got["dirty"]}
+            got["sig"] = sig
             if isinstance(cache, dict):
+                unwaived = (cache.get(lease_id) or {}).get("unwaived")
+                if unwaived is not None:
+                    got["unwaived"] = unwaived
                 cache[lease_id] = got
         out[lease_id] = {
             "record": record,
@@ -795,6 +853,163 @@ def lease_commits(root, world=None, cache=None):
             "dirty": got["dirty"],
         }
     return out
+
+
+def pending_of(world, root, cache=None):
+    """`pending_alive(world, root, None, [], [], cache)`, read once per `world`: the binding key and the lease figures both sign with it, and each reading runs git in every pending lease the cache cannot carry."""
+    memo = world.get("pending_read")
+    if not isinstance(memo, frozenset):
+        memo = frozenset(pending_alive(world, root, None, [], [], cache))
+        world["pending_read"] = memo
+    return set(memo)
+
+
+def _repo_key(row, pin, base, pending, waivers):
+    """What one repo's cached reading rests on apart from the live tip and the branch heads: the lease HEAD, its pin, the record's base, the index stamp (the `git status` count), the live pending set and the superseded ledger's stat."""
+    return json.dumps([row["head"], pin, base, index_stamp(row["path"]), sorted(pending), waivers])
+
+
+def _lease_reading(repos, tips, pins, base, pending, waivers, heads, prior, deltas):
+    """{"commits", "dirty", "repos"} for one lease, or {"doubt"} naming the repo git could not read. Each repo's reading in `prior` is carried when its `_repo_key` holds and its live tip and branch heads are the ones it was read at, or moved only forward with nothing landing what it read as unlanded (`_tip_moved_keeps`); otherwise the repo is read again. `deltas` memoizes `_tip_delta` across the leases of one call."""
+    dirty, commits, kept = 0, {}, {}
+    for repo in sorted(repos):
+        row = repos[repo]
+        tip = tips.get(repo, "")
+        now_heads = heads.get(repo) or {}
+        key = _repo_key(row, pins.get(repo, ""), base.get(repo, ""), pending, waivers)
+        was = prior.get(repo)
+        reading = None
+        if isinstance(was, dict) and was.get("key") == key:
+            memo = (
+                repo,
+                str(was.get("tip") or ""),
+                tip,
+                json.dumps(was.get("heads") or {}, sort_keys=True),
+            )
+            if memo not in deltas:
+                deltas[memo] = _tip_delta(
+                    row["path"], was.get("tip") or "", tip, was.get("heads") or {}, now_heads
+                )
+            if _tip_moved_keeps(was, deltas[memo]):
+                reading = dict(was, tip=tip, heads=now_heads)
+        if reading is None:
+            reading = _repo_reading(row, pins.get(repo, ""), tip, base.get(repo, ""), pending)
+            if "doubt" in reading:
+                return {"doubt": "%s in %s" % (reading["doubt"], repo)}
+            reading.update(key=key, tip=tip, heads=now_heads)
+        kept[repo] = reading
+        dirty += int(reading["dirty"])
+        if reading["left"]:
+            commits[repo] = list(reading["left"])
+    return {"commits": commits, "dirty": dirty, "repos": kept}
+
+
+def _repo_reading(row, pin, tip, base, pending):
+    """One repo's fresh reading: {"dirty", "left", "pre", "sensitive", "files"} (`_unlanded_detail`, and the path set of each `pre` commit), or {"doubt"}."""
+    status = _git(row["path"], "status", "--porcelain=v2", "--untracked-files=normal")
+    if status is None:
+        return {"doubt": "git status failed"}
+    got = _unlanded_detail(row["path"], row["head"], pin, tip, base, pending)
+    if got is None:
+        return {"doubt": "the landed reading failed"}
+    files = {}
+    if got["pre"]:
+        sets = _file_sets(row["path"], got["pre"])
+        # Path sets unread: the reading is still right, only never carried across a tip move.
+        files = {sha: sorted(paths) for sha, paths in (sets or {}).items()}
+    return {
+        "dirty": dirty_count(status),
+        "left": got["left"],
+        "pre": got["pre"],
+        "sensitive": got["sensitive"],
+        "files": files,
+    }
+
+
+def _tip_delta(tree, old_tip, new_tip, old_heads, new_heads):
+    """What moved between two readings of one store: {"shas", "bodies", "sets", "merge"} over the commits the new tip and branch heads reach that the old ones did not (their shas, their messages joined, their changed-path sets, and whether one is a merge), or None when the move was not forward only (the old tip is not an ancestor of the new one, a branch lost a commit, or git could not say), which no carried reading survives."""
+    if old_tip == new_tip and old_heads == new_heads:
+        return {"shas": set(), "bodies": "", "sets": set(), "merge": False}
+    if not old_tip or not new_tip:
+        return None
+    if _git(tree, "rev-list", "-1", old_tip, "--not", new_tip) != "":
+        return None
+    old = sorted(set(old_heads.values()))
+    new = sorted(set(new_heads.values()))
+    if old and _git(tree, "rev-list", "-1", *old, "--not", new_tip, *new) != "":
+        return None
+    text = _git(
+        tree,
+        "log",
+        "-z",
+        "--no-renames",
+        "--name-only",
+        "--format=%x01%H%x00%P%x00%B%x02",
+        new_tip,
+        *new,
+        "--not",
+        old_tip,
+        *old,
+    )
+    if text is None:
+        return None
+    delta = {"shas": set(), "bodies": "", "sets": set(), "merge": False}
+    bodies = []
+    for chunk in text.split("\x01")[1:]:
+        head, _, rest = chunk.partition("\x02")
+        sha, _, tail = head.partition("\0")
+        parents, _, body = tail.partition("\0")
+        delta["shas"].add(sha.strip())
+        delta["merge"] = delta["merge"] or len(parents.split()) > 1
+        bodies.append(body)
+        names = rest.removeprefix("\0").removeprefix("\n").split("\0")
+        delta["sets"].add(frozenset(n for n in names if n))
+    delta["bodies"] = "\n".join(bodies)
+    return delta
+
+
+def _tip_moved_keeps(was, delta):
+    """True when a repo reading taken at an older tip still answers at the newer one. The move must be forward only (`delta` not None). A reading with nothing unlanded before the revert pairs (`pre` empty) then stays so (`_unlanded_detail`). Otherwise each unlanded commit must stay untouched by what the move added: not reached by it, its sha named in none of the added messages (a `-x` line or a `Lease-Landed-As:` row), and no added commit changing the very path set it changes, which a patch-equivalent commit (`git cherry`) always does; an added merge, a commit whose path set was not read, and a reading `sensitive` to a landed sha are read again."""
+    if delta is None:
+        return False
+    pre = was.get("pre")
+    if not isinstance(pre, list):
+        return False
+    if not pre:
+        return True
+    if was.get("sensitive") or delta["merge"]:
+        return False
+    files = was.get("files") or {}
+    for sha in pre:
+        paths = files.get(sha)
+        if not paths or sha in delta["shas"] or sha in delta["bodies"]:
+            return False
+        if frozenset(paths) in delta["sets"]:
+            return False
+    return True
+
+
+def _file_sets(tree, shas):
+    """{sha: frozenset of changed paths} for `shas` from one `git log -z`, or None when git failed. Paths are read verbatim (NUL between names, whitespace kept); a merge or an empty commit maps to an empty set."""
+    text = _git(
+        tree,
+        "log",
+        "-z",
+        "--no-walk=unsorted",
+        "--no-renames",
+        "--name-only",
+        "--format=%x01%H",
+        *shas,
+    )
+    if text is None:
+        return None
+    files: dict[str, frozenset[str]] = {}
+    # With -z a record is `\x01<sha>\0\n<name>\0<name>\0`: the sha ends at the first NUL, one newline follows it, and every name after that is NUL-terminated and kept verbatim.
+    for chunk in text.split("\x01")[1:]:
+        sha, _, rest = chunk.partition("\0")
+        names = rest.removeprefix("\n").split("\0")
+        files[sha.strip()] = frozenset(n for n in names if n)
+    return files
 
 
 # The class every path meets first in `land --all` (land_resolvers.resolve's pre-pass), the class of a path no table rule matches (a stop for a hand resolution), and the answer when the table cannot be read.
