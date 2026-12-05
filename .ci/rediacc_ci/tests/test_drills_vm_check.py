@@ -332,7 +332,7 @@ class World(vm_check.Host):
         self.inventory_rc = over.pop("inventory_rc", 0)
         self.inventory_probes = 0
         # Root disk bytes by VM ip for `PROBE_ROOT_DISK` (absent: 100 GiB; None: the probe fails).
-        self.disks: dict[str, int | None] = dict(over.pop("disks", {}))
+        self.disks: dict[str, int | str | None] = dict(over.pop("disks", {}))
         # The disks a recreated fleet has after `ops down` + `ops up` (None: the recipe's VM_DSK does not reach them, so they stay as they were).
         self.disks_after_down: dict[str, int | None] | None = over.pop("disks_after_down", None)
         assert not over, over
@@ -446,6 +446,8 @@ class World(vm_check.Host):
                 size = self.disks.get(argv[-2].rsplit("@", 1)[-1], 100 * vm_check.GIB)
                 if size is None:
                     return vm_check.Result(255, "", "ssh: connect to host: No route to host")
+                if isinstance(size, str):
+                    return vm_check.Result(0, size + "\n")
                 return vm_check.Result(0, "%d\n" % size)
             if argv[-1] == "sudo sh -c %s" % shlex.quote(vm_check.inventory_script()):
                 return self._inventory()
@@ -2507,7 +2509,7 @@ def test_a_red_suite_fails_the_run_and_the_renet_phase_still_runs(
     assert set(V_STEPS) <= set(ids), ids
     assert all(r["verdict"] == "ok" for r in receipt["steps"] if r["id"] in V_STEPS)
     assert receipt["phases"]["renet"]["ran"] is True
-    assert "the renet phase and the external legs still run" in out, out
+    assert "the account phase has a finding; the renet phase still runs" in out, out
     assert "T" in ids
     assert world.forks_left() == []
     assert receipt["phases"]["account"]["ran"] is False
@@ -6798,12 +6800,24 @@ def test_an_explicit_clone_dir_wins_over_the_proof_tree(tmp_path: pathlib.Path) 
 # --------------------------------------------------------------------------- --failed: rerun just what the current receipt failed or skipped
 
 
-def test_failed_parses_and_refuses_what_it_cannot_combine_with() -> None:
+@pytest.mark.parametrize(
+    ("other", "message"),
+    [
+        (["--only", "V1.2"], "--failed reads its steps from the current receipt"),
+        (["--dry-run"], "--failed reruns steps; --dry-run judges nothing"),
+        (["--windows-client", "192.168.111.30"], "--windows-client does not combine with --failed"),
+    ],
+)
+def test_failed_parses_and_refuses_what_it_cannot_combine_with(
+    capsys: pytest.CaptureFixture[str], other: list[str], message: str
+) -> None:
+    """Each pairing is refused by its own --failed rule, read from the parser's message, so another parser error firing first does not pass the test (review c5a643f3.2)."""
     assert vm_check.parse_args(["--failed"], {}).failed is True
     assert vm_check.parse_args([], {}).failed is False
-    for other in (["--only", "V1.2"], ["--dry-run"], ["--windows-client", "192.168.111.30"]):
-        with pytest.raises(SystemExit):
-            vm_check.parse_args(["--failed", *other], {})
+    with pytest.raises(SystemExit):
+        vm_check.parse_args(["--failed", *other], {})
+    err = capsys.readouterr().err
+    assert message in err, err
 
 
 def _receipt_with(rows: list[tuple[str, str]], **over: Any) -> dict[str, Any]:
@@ -6876,9 +6890,20 @@ def test_failed_reruns_a_failed_step_and_the_steps_it_skipped(tmp_path: pathlib.
     root.mkdir()
     rc, out = run_merge(tmp_path, _StaleRenetWorld(root))
     assert rc == vm_check.EXIT_FAILED, out
+    base = archived(make_world(tmp_path))
+    skipped = sorted(r["id"] for r in base["steps"] if r["verdict"] == "skip")
+    needs_forks = sorted(
+        s for s in V_STEPS if s not in ("P5", "V1.1") and "V1.1" in vm_check.VmCheck._ONLY_DEPS[s]
+    )
+    assert skipped == needs_forks, (skipped, needs_forks)
+    assert {"V1.2", "V1.7"} <= set(skipped)
     world = make_world(tmp_path)
     rc, out = run_merge(tmp_path, world, "--failed")
     assert rc == vm_check.EXIT_VERIFIED, out
+    # The rerun is exactly V1.1 and the steps it skipped, read from the run's own line and record (review c5a643f3.3).
+    assert "--failed reruns %s from receipt" % ", ".join(sorted(["V1.1", *skipped])) in out, out
+    merged = archived(world)["merged"][-1]
+    assert merged["steps"] == sorted(["V1.1", *skipped]), merged
     assert receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
 
 
@@ -6890,3 +6915,78 @@ def test_failed_on_a_verified_tree_is_refused_before_any_fleet_work(tmp_path: pa
     assert "--failed refused before touching any fleet" in out, out
     assert "is VERIFIED" in out, out
     assert world.rdc_calls() == []
+
+
+# --------------------------------------------------------------------------- review findings 882a9d3e and 656e5b07
+
+
+def test_a_step_whose_prerequisite_was_skipped_is_skipped_too(tmp_path: pathlib.Path) -> None:
+    """Review 882a9d3e.2: a two-level chain A <- B <- C, where C names only B. A failed, so B is skipped; C must be skipped as well (it needs B's inputs), naming B. CONTROL: D needs nothing and still runs."""
+    check = _bare_check(tmp_path, make_world(tmp_path))
+    check._ONLY_DEPS = {"B": ("A",), "C": ("B",), "D": ()}
+    check.broken["A"] = "failed"
+    ran: list[str] = []
+
+    def step(name: str) -> Any:
+        def fn() -> bool:
+            ran.append(name)
+            return check.check(name, "ran %s" % name, True)
+
+        return fn
+
+    for name in ("B", "C", "D"):
+        check._guarded(name, step(name))
+    assert ran == ["D"], ran
+    rows = {r["id"]: r for r in check.steps}
+    assert rows["B"]["verdict"] == "skip"
+    assert rows["C"]["verdict"] == "skip", rows["C"]
+    assert "needs B, which was skipped" in rows["C"]["desc"], rows["C"]
+    assert rows["D"]["verdict"] == "ok"
+
+
+def test_the_keep_going_notice_on_an_account_only_run_names_no_renet_phase(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Review 882a9d3e.3: an account-only run with a red suite runs no renet phase and no external leg, so the notice says nothing else is planned. CONTROL: a both-sides run says the renet phase still runs (test_a_red_suite_fails_the_run_and_the_renet_phase_still_runs)."""
+    world = account_only_world(tmp_path, suites={"A1.1": (1, "FAIL x\n1 failed\n")})
+    rc, out, _receipt = run_check(tmp_path, world, "--changed")
+    assert rc == vm_check.EXIT_FAILED, out
+    assert "the account phase has a finding; nothing else is planned on this run" in out, out
+    assert "the renet phase" not in out.split("account phase has a finding", 1)[1].splitlines()[0]
+
+
+def test_a_recreate_that_leaves_the_fleet_running_is_measured_again(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 656e5b07.1: `ops down` exits 0 but the short VM keeps running, so `ops status` reads every ip running after the recreate; the disks are measured again and the still-short disk is refused, never reused. CONTROL: a running fleet whose disks meet VM_DSK is reused (test_a_running_fleet_whose_disks_meet_vm_dsk_is_reused)."""
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: 18 * vm_check.GIB})
+    real = world._rdc
+
+    def sticky_down(args: list[str], env: dict[str, str]) -> vm_check.Result:
+        if tuple(strip_config(args)[:2]) == ("ops", "down"):
+            return vm_check.Result(0, "")
+        return real(args, env)
+
+    monkeypatch.setattr(world, "_rdc", sticky_down)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    leg = _leg(receipt, "multi-vm", "multi-machine-11")
+    assert "fleet-disk-too-small" in leg["detail"], leg
+    assert "was recreated once" in leg["detail"], leg
+    assert "reused" not in leg["detail"], leg
+    assert world.bash_cmds == []
+    assert _disk_probes(world).count(WORKER) == 2, _disk_probes(world)
+
+
+def test_an_unparseable_disk_size_is_named_as_such(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 656e5b07.2: ssh exits 0 with text that is no size; the refusal says `unparseable size: <text>`, never `ssh rc=0`."""
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: "lsblk: not found"})
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    leg = _leg(receipt, "multi-vm", "multi-machine-11")
+    assert "%s unmeasured: unparseable size: lsblk: not found" % WORKER in leg["detail"], leg
+    assert "ssh rc=0" not in leg["detail"], leg

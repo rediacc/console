@@ -29,7 +29,7 @@ PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.pr
   V1.1-V1.7  renet only: two forks, cross-repo read-only denial, the positive set, isolation, sync round trip, VS Code URL and SFTP confinement.
   REUSE  renet only, after the account phase and before P5 (agent/plans/PLAN-proof-tree.md D8, `renet_reuse`): the renet leg is keyed on the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument (`vm_tier.renet_leg_key`). When a VERIFIED receipt (the main checkout's on a pinned run) ran the renet phase at an equal key (`vm_tier.renet_leg_source`), P5, V1.1-V1.7, U1 and the extra drills do not run: each records one ok row naming that receipt's run id and tree, and the receipt records `legs.renet = {source: reused, receipt: {runId, tree}, key}`. Otherwise they run and `legs.renet = {source: ran, run, key}`. An account-only commit moves neither half of the key, so such a run skips the fleet legs; a rebuilt renet, a cli-remote edit or an instrument edit runs them. A `--windows-client` run always runs them.
   X   the external legs and XR, described under AREAS; they run after V1.7, U1 and the extra steps, or after A2 when the renet side is not required, and they run even when the battery has a finding (KEEP GOING).
-KEEP GOING. A finding in a phase step ends neither the phase nor the run: each phase step runs through `_guarded`, and a step that failed or could not judge is BROKEN; a later step whose `_ONLY_DEPS` prerequisites name a broken step is recorded as a skip row (`skipped: needs <id>, which failed` or `which could not judge (<class>: ...)`) and does not run, and every other step runs. So a failed V1.1 skips V1.2-V1.7 and the extra drills that need its forks, a P5 that cannot judge skips every step that needs the parent, and U1 and the steps that need neither still run. The verdict is unchanged in kind: any failed row makes the run FAILED, and its reason names the first failed row and counts the others by id; with no failed row the first could-not-judge class is the reason, and later classes are appended to its detail. P0-P4 and A0 are the run's preconditions, so a NotVerifiedError there, an interrupt or a crash still ends the run.
+KEEP GOING. A finding in a phase step ends neither the phase nor the run: each phase step runs through `_guarded`, and a step that failed or could not judge is BROKEN; a later step whose `_ONLY_DEPS` prerequisites name a broken step is recorded as a skip row (`skipped: needs <id>, which failed` or `which could not judge (<class>: ...)`, a failed prerequisite named before a skipped one) and does not run, and is broken in turn, so a chain of prerequisites skips to its end; every other step runs. So a failed V1.1 skips V1.2-V1.7 and the extra drills that need its forks, a P5 that cannot judge skips every step that needs the parent, and U1 and the steps that need neither still run. The verdict is unchanged in kind: any failed row makes the run FAILED, and its reason names the first failed row and counts the others by id; with no failed row the first could-not-judge class is the reason, and later classes are appended to its detail. P0-P4 and A0 are the run's preconditions, so a NotVerifiedError there, an interrupt or a crash still ends the run.
   T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started is detached and stays up.
 
 THE RULES. Every VM action goes through `./rdc.sh`. Nothing here sets or clears REDIACC_AGENT, CLAUDECODE or REDIACC_ALLOW_*: a verb the CLI's agent guard refuses makes the run NOT_VERIFIED `agent-policy-refused` with the refusal's first line (inside a phase step the run goes on with the steps that do not need that one, KEEP GOING). The one guard variable set is REDIACC_SKIP_FILE_WRITE_GUARD=1, and only on the child of a V1.3 write row: the CLI's file-write guard (packages/cli/src/utils/repo-context-guard.ts) refuses `echo x > f` through `term connect` in an agent session with "File write detected", and that variable is its documented usability override (docs/environment-variables.md), not a security boundary. The raw `ssh` probes and the `sftp -b` leg are built from the constants below, the leg under `-F` with a config built from the alias block `vscode connect` wrote. Nothing is uploaded with scp. Suites and drills run under this process's environment with DRILL_ENV_SCRUB removed, never under `child_env()`, so a declared keyring skip (DRILL_EXPECT_NO_KEYRING) cannot turn into a pass and the minted token never reaches a drill.
@@ -338,6 +338,8 @@ EXTERNAL_ROW = "X."
 RESTORE_ROW = "XR"
 # A row's `outcome` when the leg could not be judged (its fleet would not come up, its setup failed, or it ran no test): NOT_VERIFIED, never a failed assertion.
 OUTCOME_NOT_VERIFIED = "not-verified"
+# How `_guarded` marks a step it skipped because a prerequisite was broken; `_blocked_by` names a failed prerequisite before such a one.
+SKIPPED_BROKEN = "was skipped"
 EXTERNAL_TIMEOUT_S = 5400
 FLEET_UP_TIMEOUT_S = 1800
 # The flags a fleet's `up` recipe may pass to `./rdc.sh ops up` (packages/cli/src/commands/ops/up.ts); `--os` takes a value.
@@ -1748,7 +1750,7 @@ class Options:
     # `--windows-client <ip>` (Tier B, PLAN-windows-lane D14) routes the `vm_check_winclient.ROWS` calls through that Windows VM; `--rdc-exe <path>` stages that rdc.exe there instead of the bundle.
     windows_client: str = ""
     rdc_exe: str = ""
-    # `--failed` reads the current receipt (`receipt.json`) and, when it is the FAILED receipt of this very tree, reruns exactly its failed and skipped steps and failed external legs through the `--only` path (`failed_rerun_ids`), so the merge can repair the receipt; any other receipt is refused by name before any fleet work.
+    # `--failed` reads the current receipt (`receipt.json`) and, when it is the FAILED receipt of this very tree, reruns exactly its failed and skipped steps and its failed and skipped external legs through the `--only` path (`failed_rerun_ids`), so the merge can repair the receipt; any other receipt is refused by name before any fleet work.
     failed: bool = False
 
 
@@ -2352,17 +2354,18 @@ class VmCheck:
             self.reason = (self.reason[0], "%s; then %s: %s" % (self.reason[1], cls, detail))
 
     def _blocked_by(self, step_id: str) -> str:
-        """The broken prerequisite of `step_id` (its `_ONLY_DEPS`), or ""."""
-        for dep in self._ONLY_DEPS.get(step_id, ()):
-            if dep in self.broken:
-                return dep
-        return ""
+        """The broken prerequisite of `step_id` (its `_ONLY_DEPS`), or "": one that failed or could not judge is named before one that was only skipped, so the skip row names the root cause."""
+        broken = [dep for dep in self._ONLY_DEPS.get(step_id, ()) if dep in self.broken]
+        roots = [dep for dep in broken if not self.broken[dep].startswith(SKIPPED_BROKEN)]
+        return (roots or broken or [""])[0]
 
     def _guarded(self, step_id: str, fn: Callable[..., Any], *args: Any) -> Any:
-        """KEEP GOING: run one phase step so a finding in it ends neither the phase nor the run. A step whose prerequisite is broken is recorded as a skip row naming that prerequisite and why, and does not run (None). A step that returns False is broken (`failed`); one that raises NotVerifiedError is broken (`could not judge (<class>: ...)`), its class goes to the run's reason, and the run goes on with the steps that do not need it. A RunInterruptedError or a crash still ends the run."""
+        """KEEP GOING: run one phase step so a finding in it ends neither the phase nor the run. A step whose prerequisite is broken is recorded as a skip row naming that prerequisite and why, does not run (None), and is broken in turn, so a chain of prerequisites skips to its end. A step that returns False is broken (`failed`); one that raises NotVerifiedError is broken (`could not judge (<class>: ...)`), its class goes to the run's reason, and the run goes on with the steps that do not need it. A RunInterruptedError or a crash still ends the run."""
         dep = self._blocked_by(step_id)
         if dep:
             self.record(step_id, "skipped: needs %s, which %s" % (dep, self.broken[dep]), None)
+            # A skipped step is broken too: a later step that names only it would otherwise run without its inputs.
+            self.broken[step_id] = "%s (needs %s)" % (SKIPPED_BROKEN, dep)
             return None
         try:
             result = fn(*args)
@@ -2660,15 +2663,24 @@ class VmCheck:
             account_ok = self.a1_join() and a2_ok is not False
         if not account and area_a2:
             account_ok = self._guarded("A2", self.a2_drills, area_a2) is not False
-        if not account_ok and (renet or external_legs(self.areas)):
+        reused = bool(renet) and self.renet_reuse()
+        if not account_ok:
+            # The notice names only what this run will still do: the renet phase when it runs here (not on an account-only run, not under renet reuse) and the external legs when the touched areas have any.
+            still = [
+                *(["the renet phase"] if renet and not reused else []),
+                *(["the external legs"] if external_legs(self.areas) else []),
+            ]
             self.say(
-                "vm:check: the account phase has a finding; the renet phase and the external legs still run, since neither depends on it"
+                "vm:check: the account phase has a finding; %s"
+                % (
+                    "%s still run%s, since none depends on it"
+                    % (" and ".join(still), "s" if len(still) == 1 else "")
+                    if still
+                    else "nothing else is planned on this run"
+                )
             )
-        if not renet:
-            return
-        if self.renet_reuse():
-            return
-        self._renet_phase()
+        if renet and not reused:
+            self._renet_phase()
 
     def _renet_phase(self, wants: Callable[[str], bool] | None = None) -> None:
         """P5, the V-steps, U1 and the extra drills, each through `_guarded`: a step whose prerequisite failed is a skip row, every other step runs. `wants` (the `--only` filter) leaves out a step it refuses."""
@@ -2778,8 +2790,17 @@ class VmCheck:
         elif short or any(p[3] is None for p in probes):
             return self._fleet_disk_refusal(fleet, probes, ""), ""
         if set(fleet.ips) <= set(running):
+            if recreated and plans is not None:
+                # Every recreate path measures again: an `ops down` that exited 0 but left the short VM running reads as a running fleet here, and its disk is still the old one.
+                again = self._probe_disks(fleet, plans, running)
+                if any(p[3] is None or p[3] < p[1] * GIB for p in again):
+                    return self._fleet_disk_refusal(fleet, again, recreated), ""
             self.ips = list(running) if plans is None else self._own_group(plans, running)
-            return "", "fleet %s reused (%s running)" % (fleet.name, " ".join(fleet.ips))
+            return "", "fleet %s %sreused (%s running)" % (
+                fleet.name,
+                "recreated for its disks, measured again and " if recreated else "",
+                " ".join(fleet.ips),
+            )
         missing = [ip for ip in fleet.ips if ip not in running]
         if plans is None:
             return (
@@ -2887,11 +2908,12 @@ class VmCheck:
                 timeout=60,
             )
             size = disk_bytes(res.out) if res.rc == 0 else None
-            why = (
-                ""
-                if size is not None
-                else "ssh rc=%d: %s" % (res.rc, last_lines(res.err or res.out))
-            )
+            if size is not None:
+                why = ""
+            elif res.rc == 0:
+                why = "unparseable size: %s" % (last_lines(res.out or res.err) or "<empty output>")
+            else:
+                why = "ssh rc=%d: %s" % (res.rc, last_lines(res.err or res.out))
             probes.append((ip, gib, index, size, why))
         return probes
 
