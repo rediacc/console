@@ -28,6 +28,7 @@ from typing import NamedTuple
 
 # land_resolvers imports this module back for the gen-docs predicates; both read each other only at call time.
 from rediacc_ci.dev import (
+    branch_sync,
     git_bounded,
     land_blame,
     land_delta,
@@ -1934,6 +1935,10 @@ def _land_all_locked(plan, me, steps, run, **kw):
         emit(line)
     if run.step("gc", rc):
         return 1
+    # A land into the landing tree copies what it landed to the development branch at once (operator rulings ASKED 2026-12-05); a red here leaves the land red and the rest of its tail runs.
+    synced = branch_sync.is_landing(plan.live) and run.step(
+        "sync-to-dev", branch_sync.land_tail(plan.live, emit)
+    )
     closed = _close_items(steps, [landed for _lease_sha, landed in ctx.landed], run, "close-items")
     closed = _release_holds(kw.get("holds"), [(plan.lease_id, messages)], run) or closed
     run.notes.extend(ctx.notes)
@@ -1949,7 +1954,7 @@ def _land_all_locked(plan, me, steps, run, **kw):
     still = set(_status_paths(plan.live))
     for line in _tick_commit_lines([p for p in written if p in still]):
         emit(line)
-    return 1 if owed or closed else 0
+    return 1 if owed or closed or synced else 0
 
 
 # ---------------------------------------------------------------- land --batch (finding #401d5201)
@@ -3267,6 +3272,9 @@ def _batch_tail(landed, outcome, me, run, kw):
             ok = not closed
         (ticked if ok else names).append(name)
     names += gone
+    # One copy for the whole batch into the landing tree, after every lease's own tail (operator rulings ASKED 2026-12-05).
+    if ticked and branch_sync.is_landing(live):
+        run.step("sync-to-dev", branch_sync.land_tail(live, emit))
     _release_holds(
         kw.get("holds"),
         [(e.item.plan.lease_id, e.messages) for e in ready if e.item.plan.lease_id not in gone],

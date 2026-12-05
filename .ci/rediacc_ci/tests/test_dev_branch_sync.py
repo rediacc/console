@@ -526,7 +526,9 @@ def test_land_tail_copies_after_a_landing_land_and_skips_any_other_tree(two):
     assert "(cherry picked from commit %s)" % sha in spike.must(
         two.main, "log", "-1", "--format=%B"
     )
-    assert lines[-1] == "step sync-to-dev rc=0 (1 copied)"
+    assert lines[-1] == "note: sync-to-dev copied 1 landed commit(s) to the development branch"
+    assert bs.is_landing(two.landing)
+    assert not bs.is_landing(two.main)
 
 
 def test_land_tail_names_a_conflict_and_fails_its_step(two):
@@ -540,4 +542,3 @@ def test_land_tail_names_a_conflict_and_fails_its_step(two):
     lines: list[str] = []
     assert bs.land_tail(two.landing, lines.append) == 1
     assert any(ln.startswith("stop: conflict") and "agent-77" in ln for ln in lines)
-    assert lines[-1] == "step sync-to-dev rc=1"

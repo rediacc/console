@@ -4741,3 +4741,74 @@ def test_batch_a_repair_brief_names_the_writer_of_the_red_lease(repo, tmp_path):
         "Writer-Agent: awriterone",
         "Writer-Agent: awritertwo",
     }
+
+
+# ---- the sync-to-dev step (operator rulings ASKED 2026-12-05) -------------------
+
+
+def _landing_tail(monkeypatch, rc=0):
+    """Make `repo` read as the landing tree and record every `land_tail` call; the copy itself is branch_sync's, tested in test_dev_branch_sync.py."""
+    seen: list[str] = []
+
+    def tail(live, emit, **_kw):
+        seen.append(str(live))
+        emit("note: sync-to-dev recorded")
+        return rc
+
+    monkeypatch.setattr(run.branch_sync, "is_landing", lambda _live: True)
+    monkeypatch.setattr(run.branch_sync, "land_tail", tail)
+    return seen
+
+
+def test_a_landing_tree_land_copies_down_after_its_gc(repo, monkeypatch):
+    seen = _landing_tail(monkeypatch)
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    rc, lines = land_all(
+        repo, [sha], Calls(repo), messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    assert seen == [str(repo)]
+    step = next(i for i, line in enumerate(lines) if line.startswith("step sync-to-dev rc=0"))
+    assert step > next(i for i, line in enumerate(lines) if line.startswith("step gc ")), lines
+
+
+def test_a_landing_tree_land_whose_copy_conflicts_exits_1(repo, monkeypatch):
+    _landing_tail(monkeypatch, rc=1)
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    rc, lines = land_all(
+        repo, [sha], Calls(repo), messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 1, lines
+    assert any(line.startswith("step sync-to-dev rc=1") for line in lines), lines
+    assert "step followup recorded rc=0" in lines, "the rest of the tail still runs"
+
+
+def test_control_a_development_tree_land_copies_nothing(repo, monkeypatch):
+    calls: list[str] = []
+    monkeypatch.setattr(
+        run.branch_sync, "land_tail", lambda live, _emit, **_kw: calls.append(live) or 0
+    )
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    rc, lines = land_all(
+        repo, [sha], Calls(repo), messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    assert calls == []
+    assert not any(line.startswith("step sync-to-dev") for line in lines), lines
+
+
+def test_a_landing_tree_batch_copies_down_once_after_its_tails(repo, monkeypatch):
+    seen = _landing_tail(monkeypatch)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made])
+    assert rc == 0, lines
+    assert seen == [str(repo)]
+    step = next(i for i, line in enumerate(lines) if line.startswith("step sync-to-dev rc=0"))
+    assert step > max(i for i, line in enumerate(lines) if line.startswith("step gc ")), lines
+
+
+def test_control_a_development_tree_batch_copies_nothing(repo):
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made])
+    assert rc == 0, lines
+    assert not any(line.startswith("step sync-to-dev") for line in lines), lines
