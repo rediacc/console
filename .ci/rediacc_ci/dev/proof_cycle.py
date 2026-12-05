@@ -15,6 +15,8 @@ THE STEPS, one `step <name> rc=<n> [detail]` stdout line each. The work runs as 
      - `live:<target>`, one lane per other live target of `--targets`: the target's boxes recorded one by one with `live_proof record --write --ledger-root <main checkout>` from the proof tree.
      In every target lane a box with no ladder phase starts at once; a ladder-charged box starts once the vm lane is green, and a red vm reds the ladder-charged boxes only (with no `vm` target they start at once and the recorder judges the ladder itself). A red box does not stop its target's other boxes, and a red lane stops no other lane.
 
+The cycle holds the `proof-tree` lock (`worktree_proof.proof_lock`) from before the freeze to its last line, so no other make, move or cycle moves the tree under a running lane; a lock another process holds refuses the cycle before any step.
+
 A red `freeze` or `prepare` stops the cycle there. After the prepare, the snapshot's bound is re-checked (`worktree_proof.assert_fresh`); a snapshot past it is re-synced and prepared again once (`step resync rc=<n>`), and one still stale stops the cycle. Each target lane re-checks the bound again as it starts.
 
 THEN the VERIFIED rows the live step appended to the main checkout's ledger yield one ready `worklist.py --plan-tick` line each, and the one combined commit line for the tick batch (the ledger, `.ci/config/plan-boxes.json` and every ticked plan). The cycle NEVER COMMITS: the lead runs the tick lines and the commit line.
@@ -470,6 +472,7 @@ class Runners:
     admit: Callable[[Any, Any, Collection[str]], tuple[bool, str]] = ladder_admit
     rows: Callable[[Any], list[dict]] = ledger_rows
     snapshot: Callable[[Any], dict | None] = worktree_proof.read_snapshot
+    lock: Callable[[str], Any] = worktree_proof.proof_lock
 
 
 @dataclasses.dataclass
@@ -866,6 +869,12 @@ def run_cycle(
         message = "unknown target(s) %s; known: %s" % (", ".join(unknown), ", ".join(known))
         raise CycleRefusedError(message)
     ctx = Context(pathlib.Path(worktree_proof.main_of(root)), me, runners, pr_head=pr_head)
+    with runners.lock("proof cycle"):
+        return _run_locked(ctx, at, targets, task, emit, live)
+
+
+def _run_locked(ctx, at, targets, task, emit, live):
+    runners, me = ctx.runners, ctx.me
     live_names = [t for t in targets if t != VM]
 
     def step(name, outcome):

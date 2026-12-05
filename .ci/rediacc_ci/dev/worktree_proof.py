@@ -8,11 +8,14 @@ WHAT `assert_fresh` COUNTS (operator ruling ASKED:2026-12-04T04:45Z, which loose
 
 THE PR-HEAD MODE (operator ruling #85c8623e). The bound is for development proofs only. `--pr-head <n>` admits a snapshot that is the head of open PR <n> (read with `gh pr view <n> --json headRefOid,state`) at any distance from the development tip, on the development line or not, because the merge-time `--handover` re-proof (D6) tests exactly what merges. The snapshot records `mode: pr-head` and the PR number; `assert_fresh` re-reads the PR head and refuses once the PR moved or closed. Any other sha keeps the bound.
 
+THE LOCK. `make_proof` moves the tree under the `proof-tree` resource lock (`rediacc_ci.core.resource_lock`), taken exclusively and without waiting, so a second make or move while another holds it is refused naming the holder and leaves the tree and its snapshot untouched. A holder that is this process or an ancestor (a cycle, which holds it from its freeze to its end) is entered at once.
+
 Only the last stdout line of `proof [--at <sha>]` is data: the tree's absolute path. Everything else goes to stderr.
 """
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import json
 import os
@@ -24,6 +27,7 @@ import time
 from typing import NamedTuple
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import resource_lock
 from rediacc_ci.dev import landing
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
@@ -40,6 +44,7 @@ MODE_DEV = "development"
 MODE_PR_HEAD = "pr-head"
 GH_TIMEOUT_S = 60
 IDLE_S = 24 * 3600
+LOCK_RESOURCE = "proof-tree"
 # The `dist` directories the lease seed copies with `cp -a` (lease-seed.ts BUILT_PACKAGES). A second seed over an existing one would nest `dist/dist`, so a move removes them first; they are ignored build output the seed makes again.
 SEEDED_DIST = ("packages/shared/dist", "packages/provisioning/dist", "packages/json/dist")
 
@@ -148,6 +153,24 @@ def main_of(root):
         return lease._main_checkout(root)
     except lease.LeaseRefusedError as exc:
         raise ProofRefusedError(str(exc)) from exc
+
+
+@contextlib.contextmanager
+def proof_lock(purpose):
+    """Hold the `proof-tree` lock for the block, or raise `ProofRefusedError` naming the holder; never waits. Entered at once when this process or an ancestor holds it."""
+    lock = resource_lock.ResourceLock(LOCK_RESOURCE)
+    try:
+        lock.acquire(purpose, 0)
+    except resource_lock.ResourceBusyError as exc:
+        message = "the proof tree is in use (%s): let that run end, then rerun" % exc
+        raise ProofRefusedError(message) from exc
+    except OSError as exc:
+        message = "the proof tree lock cannot be taken: %s" % exc
+        raise ProofRefusedError(message) from exc
+    try:
+        yield lock
+    finally:
+        lock.release()
 
 
 def _resolve(main, rev):
@@ -421,6 +444,11 @@ def make_proof(
 ):
     """Make or move the proof tree to `at` (default the development tip, or the PR head with `pr_head`) and return its absolute path. With `pr_head` (a PR number) the sha must be that open PR's head (`pr_head_of(main, number)`, default `gh_pr_head`) and the bound does not apply. Raises `ProofRefusedError`."""
     main = main_of(root)
+    with proof_lock("proof tree make or move"):
+        return _make_locked(main, at, seed, tip_of, max_behind, path, procs, pr_head, pr_head_of)
+
+
+def _make_locked(main, at, seed, tip_of, max_behind, path, procs, pr_head, pr_head_of):
     tip = (tip_of or lease.live_tip)(main)
     number = None
     if pr_head is not None:

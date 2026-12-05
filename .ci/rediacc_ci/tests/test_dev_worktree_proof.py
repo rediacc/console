@@ -5,11 +5,13 @@ Each test builds a console on a development branch with one submodule, under a t
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import time
 
 import pytest
@@ -41,6 +43,15 @@ class Seeded:
 
     def __call__(self, path, root, tip):
         self.calls.append((pathlib.Path(path), pathlib.Path(root), tip))
+
+
+@pytest.fixture(autouse=True)
+def own_lock_dir(tmp_path, monkeypatch):
+    """Every test takes the proof-tree lock in its own runtime directory, never the user's."""
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
+    return runtime
 
 
 @pytest.fixture
@@ -541,6 +552,72 @@ def test_the_verb_parses_pr_head(repo, monkeypatch, capsys):
     assert seen == {"at": "abc", "pr_head": "42"}
     assert capsys.readouterr().out == "/x/console-proof\n"
     assert worktree_proof.cmd_proof(["--pr-head"]) == 1
+
+
+# --------------------------------------------------------------------------- the proof-tree lock
+
+
+@contextlib.contextmanager
+def lock_held_elsewhere():
+    """The `proof-tree` lock held by another process (no ancestor of this one) until the block ends."""
+    code = (
+        "import sys\n"
+        "from rediacc_ci.core import resource_lock as r\n"
+        "lock = r.ResourceLock('proof-tree')\n"
+        "lock.acquire('a test holder', 0, 'feedface')\n"
+        "print('held', flush=True)\n"
+        "sys.stdin.read()\n"
+    )
+    env = dict(os.environ, PYTHONPATH=str(paths.CI_DIR))
+    proc = subprocess.Popen(
+        [sys.executable, "-c", code],
+        env=env,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert proc.stdout.readline() == "held\n"
+        yield proc.pid
+    finally:
+        proc.stdin.close()
+        proc.wait(timeout=10)
+        proc.stdout.close()
+
+
+def tree_state(path):
+    snap = (path / worktree_proof.SNAPSHOT_REL).read_bytes()
+    return head(path), snap
+
+
+def test_a_second_make_proof_under_a_held_lock_refuses_and_changes_nothing(repo):
+    path = make(repo)
+    before = tree_state(path)
+    commit(repo, "c.txt")
+    with (
+        lock_held_elsewhere() as pid,
+        pytest.raises(worktree_proof.ProofRefusedError, match="a test holder") as refused,
+    ):
+        make(repo)
+    assert "pid %d" % pid in str(refused.value)
+    assert tree_state(path) == before
+
+
+def test_control_without_the_lock_the_tree_moves(repo, monkeypatch):
+    path = make(repo)
+    before = tree_state(path)
+    tip = commit(repo, "c.txt")
+    monkeypatch.setattr(worktree_proof, "proof_lock", lambda _purpose: contextlib.nullcontext())
+    with lock_held_elsewhere():
+        make(repo)
+    assert tree_state(path) != before
+    assert head(path) == tip
+
+
+def test_a_holder_in_this_process_nests(repo):
+    with worktree_proof.proof_lock("the cycle"):
+        path = make(repo)
+    assert worktree_proof.read_snapshot(path) is not None
 
 
 # --------------------------------------------------------------------------- gc

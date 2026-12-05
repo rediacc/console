@@ -5,7 +5,10 @@ A throwaway console on a development branch stands in for the main checkout; the
 
 from __future__ import annotations
 
+import os
 import pathlib
+import subprocess
+import sys
 import threading
 import time
 
@@ -46,6 +49,15 @@ def commit(root, name, text="x\n"):
     git(root, "add", name)
     git(root, "commit", "-q", "-m", "add %s" % name)
     return git(root, "rev-parse", "HEAD")
+
+
+@pytest.fixture(autouse=True)
+def own_lock_dir(tmp_path, monkeypatch):
+    """Every test takes the proof-tree lock in its own runtime directory, never the user's."""
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
+    return runtime
 
 
 @pytest.fixture
@@ -564,6 +576,61 @@ def test_the_cycle_refuses_the_main_checkouts_own_tree(repo, fake):
     assert "main checkout's own tree" in out[0]
     assert "vm" not in fake.kinds()
     assert "record" not in fake.kinds()
+
+
+def test_the_cycle_holds_the_proof_tree_lock_from_freeze_to_the_end(repo, fake):
+    seen = []
+    plain = fake.record
+
+    def record(tree, main, box, me):
+        lock = worktree_proof.resource_lock.ResourceLock(worktree_proof.LOCK_RESOURCE)
+        seen.append(lock.holder())
+        return plain(tree, main, box, me)
+
+    def freeze(_main, _at):
+        lock = worktree_proof.resource_lock.ResourceLock(worktree_proof.LOCK_RESOURCE)
+        seen.append(lock.holder())
+        fake.tree.mkdir(exist_ok=True)
+        return str(fake.tree)
+
+    fake.record = record
+    runners = fake.runners()
+    runners.freeze = freeze
+    out = []
+    rc = proof_cycle.run_cycle(repo, me=ME, targets=["hostinger"], runners=runners, emit=out.append)
+    assert rc == 0, out
+    assert len(seen) == 2
+    assert all("purpose proof cycle" in h for h in seen), seen
+    after = worktree_proof.resource_lock.ResourceLock(worktree_proof.LOCK_RESOURCE).holder()
+    assert "purpose proof cycle" not in after
+
+
+def test_the_cycle_refuses_while_another_process_holds_the_lock(repo, fake):
+    code = (
+        "import sys\n"
+        "from rediacc_ci.core import resource_lock as r\n"
+        "lock = r.ResourceLock('proof-tree')\n"
+        "lock.acquire('another cycle', 0, 'feedface')\n"
+        "print('held', flush=True)\n"
+        "sys.stdin.read()\n"
+    )
+    env = dict(os.environ, PYTHONPATH=str(paths.CI_DIR))
+    proc = subprocess.Popen(
+        [sys.executable, "-c", code],
+        env=env,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert proc.stdout.readline() == "held\n"
+        with pytest.raises(worktree_proof.ProofRefusedError, match="another cycle"):
+            proof_cycle.run_cycle(repo, me=ME, runners=fake.runners(), emit=[].append)
+    finally:
+        proc.stdin.close()
+        proc.wait(timeout=10)
+        proc.stdout.close()
+    assert fake.calls == []
 
 
 def test_the_cycle_refuses_a_tree_that_is_no_proof_tree(repo, fake):
