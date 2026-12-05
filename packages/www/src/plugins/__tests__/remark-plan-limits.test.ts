@@ -88,6 +88,14 @@ describe("the provider import under plain node", () => {
     );
     expect(Number(out.trim())).toBe(Object.keys(PLAN_LIMIT_TABLE).length);
   });
+
+  it("keeps doc-providers.ts on relative imports of the shared table (review 9206c467.1)", () => {
+    const source = fs.readFileSync(
+      path.join(REPO_ROOT, "scripts/lib/doc-providers.ts"),
+      "utf-8",
+    );
+    expect(source).not.toMatch(/from\s+["']@rediacc\/shared/);
+  });
 });
 
 describe("remarkPlanLimits", () => {
