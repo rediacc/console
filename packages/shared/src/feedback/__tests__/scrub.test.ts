@@ -64,4 +64,22 @@ describe('scrubText', () => {
     expect(scrubText('Got: password=hunter2hunter2')).toBe('Got: password=<redacted>');
     expect(scrubText('note=token:abc12345')).toBe('note=token:<redacted>');
   });
+
+  it('redacts quoted JSON and dict keys with the whole quoted value', () => {
+    expect(scrubText('{"password": "hunter2"}')).toBe('{"password": <redacted>}');
+    expect(scrubText("'api_key': 'sk_live_abc'")).toBe("'api_key': <redacted>");
+    expect(scrubText('{"user": "bob", "password": "a b c"}')).toBe(
+      '{"user": "bob", "password": <redacted>}'
+    );
+  });
+
+  it('redacts a short credential after an auth scheme', () => {
+    expect(scrubText('Authorization: Bearer abc')).not.toContain('abc');
+    expect(scrubText('Authorization: Basic dXNl')).not.toContain('dXNl');
+  });
+
+  it('keeps non-secret keys unchanged', () => {
+    expect(scrubText('token_count: 5')).toBe('token_count: 5');
+    expect(scrubText('{"user": "bob"}')).toBe('{"user": "bob"}');
+  });
 });

@@ -16,7 +16,10 @@ const JWT = /\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b/g;
 const PREFIXED_TOKEN = /\b(?:rdt_|sk-|ghp_|gho_|xox[abprs]-)[A-Za-z0-9_-]{8,}/g;
 const BEARER = /\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi;
 const LONG_RUN = /(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_-]{32,}={0,2}(?![A-Za-z0-9+/_=-])/g;
-const KEY_VALUE = /\b([A-Za-z][A-Za-z0-9_.-]*)(\s*[=:]\s*)("[^"]*"|'[^']*'|[^\s,;&"']+)/g;
+// The key may sit in matching quotes (JSON, Python dicts); an auth scheme word ahead of a credential is
+// part of the value, so "Authorization: Bearer abc" masks the credential whatever its length.
+const KEY_VALUE =
+  /(["']?)\b([A-Za-z][A-Za-z0-9_.-]*)\1(\s*[=:]\s*)("[^"]*"|'[^']*'|(?:(?:Bearer|Basic|Digest|Token|Negotiate)\s+)?[^\s,;&"']+)/g;
 const IPV4 = /\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b/g;
 const IPV6_FULL = /\b(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b/gi;
 const IPV6_COMPRESSED =
@@ -37,13 +40,20 @@ export interface ScrubOptions {
   homeDir?: string;
 }
 
+// A counter or size beside a secret-sounding word ("token_count") carries no secret.
+const METRIC_SUFFIX = /[_.-]?(?:count|length|size|total)$/i;
+
+function isSecretKey(key: string): boolean {
+  return isSensitiveKey(key) && !METRIC_SUFFIX.test(key);
+}
+
 function scrubKeyValues(text: string): string {
   // A plain key's value is scanned again: in "Got: password=x" the "Got" pair would otherwise take
   // the password pair whole as its value and leave the secret in place.
-  return text.replace(KEY_VALUE, (match, key: string, sep: string, value: string) => {
-    if (isSensitiveKey(key)) return `${key}${sep}<redacted>`;
+  return text.replace(KEY_VALUE, (match, quote: string, key: string, sep: string, value: string) => {
+    if (isSecretKey(key)) return `${quote}${key}${quote}${sep}<redacted>`;
     const inner = scrubKeyValues(value);
-    return inner === value ? match : `${key}${sep}${inner}`;
+    return inner === value ? match : `${quote}${key}${quote}${sep}${inner}`;
   });
 }
 
