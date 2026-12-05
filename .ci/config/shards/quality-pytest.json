@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T12:54:00.883Z",
+  "generatedAt": "2026-12-05T18:18:29.010Z",
   "legs": [
     {
       "index": 1,
@@ -690,6 +690,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_resume_dead.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_store_status.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stuckshell.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_stucksub.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_survey.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_waiter_controls.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_wisdom.py",
