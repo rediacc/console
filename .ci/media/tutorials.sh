@@ -100,7 +100,7 @@ PY
 }
 
 # Removes both copies of the recording licence environment: the host temp file named by
-# _TUTORIAL_LICENCE_HOST_FILE and the bridge file. Idempotent; the EXIT trap in www_tutorials_record runs it.
+# _TUTORIAL_LICENCE_HOST_FILE and the bridge file. Idempotent; the EXIT trap _tutorial_licence_stage arms runs it.
 _TUTORIAL_LICENCE_HOST_FILE=""
 _tutorial_licence_cleanup() {
     [[ -n "$_TUTORIAL_LICENCE_HOST_FILE" ]] && rm -f "$_TUTORIAL_LICENCE_HOST_FILE"
