@@ -197,10 +197,11 @@ def test_a_live_pr_with_a_plan_line_gives_that_plan_and_its_epic_items(world):
     assert got.kind == "live"
     assert got.pr == 592
     assert got.branch == "1003-1"
-    assert got.plans == (rel("a"),)
+    # The Promoted plan b is live work beside the PR's own plan (operator ruling #48709b8c), and its epic items join the scope.
+    assert got.plans == (rel("a"), rel("b"))
     assert got.prereqs == ()
-    assert got.epic_items == frozenset({"i1", "i2"})
-    assert got.next_plan == rel("b")
+    assert got.epic_items == frozenset({"i1", "i2", "i9"})
+    assert got.next_plan == ""
 
 
 def test_a_live_pr_without_a_plan_line_gives_the_queue_head(world):
@@ -215,15 +216,15 @@ def test_a_live_pr_without_a_plan_line_gives_the_queue_head(world):
     assert got.next_plan == rel("a")
 
 
-def test_an_operational_reason_body_scopes_to_both_plans(world):
+def test_a_two_plan_body_scopes_to_both_plans_and_the_promoted_one(world):
     world.plans(a=_plan(), b=_plan(), c=_plan())
     world.queue("c")
     world.branch("1003-1")
-    body = "Plan: agent/plans/PLAN-a.md, agent/plans/PLAN-b.md\nOperational-Reason: one PR"
+    body = "Plan: agent/plans/PLAN-a.md, agent/plans/PLAN-b.md"
     world.nodes([node(592, "OPEN", body)])
     got = state(world)
-    assert got.plans == (rel("a"), rel("b"))
-    assert got.next_plan == rel("c")
+    assert got.plans == (rel("a"), rel("b"), rel("c"))
+    assert got.next_plan == ""
 
 
 def test_a_merged_pr_gives_merged_and_the_first_entry_with_an_open_box(world):
@@ -303,7 +304,8 @@ def test_a_branch_with_no_pr_is_no_pr(world):
     got = state(world)
     assert got.kind == "no-pr"
     assert got.pr == 0
-    assert got.plans == ()
+    # A branch with no PR still works the open Promoted plans (operator ruling #48709b8c).
+    assert got.plans == (rel("a"),)
 
 
 # ---- SC2 with prerequisites (operator ruling 7), through plan_gate.pr_plan_set -----------
@@ -417,22 +419,55 @@ def test_epic_reader_without_plan_epics_is_empty(monkeypatch):
     assert prscope.epic_items((rel("a"),)) == frozenset()
 
 
-# ---- one plan per PR (agent/plans/PLAN-simple-two-tree-loop.md ruling 4, box B4) ----------------
+# ---- many plans at once (operator ruling #48709b8c, 2026-12-05): every Promoted plan is live work ----
 
 
-def test_a_live_pr_carries_its_one_plan_and_never_takes_a_queued_one(world):
-    """Four queued plans and a live PR naming the first: the set is that plan alone, the next plan is the second, and it waits for the next branch. The batch fields that once named queued plans for idle writers are gone from the state."""
-    world.plans(a=_plan(), b=_plan(), c=_plan(), d=_plan())
-    world.queue("a", "b", "c", "d")
+def test_every_promoted_plan_with_an_open_box_is_live_work_beside_the_prs_plan(world):
+    """Four Promoted plans and a live PR naming the first: all four are in the set, the PR's own plan first, and no Promoted plan waits as the next one. A Generated entry is not live work until it is promoted, so it is the next plan. The batch fields that once named queued plans for idle writers stay gone from the state."""
+    world.plans(a=_plan(), b=_plan(), c=_plan(), d=_plan(), g=_plan())
+    world.queue("a", "b", "c", "d", generated=("g",))
     world.branch("1003-1")
     world.nodes([node(592, "OPEN", "Plan: agent/plans/PLAN-a.md\n\nBody.")])
     got = state(world)
-    assert (got.kind, got.pr, got.plans) == ("live", 592, (rel("a"),))
-    assert got.next_plan == rel("b")
+    assert (got.kind, got.pr) == ("live", 592)
+    assert got.plans == (rel("a"), rel("b"), rel("c"), rel("d"))
+    assert got.prereqs == ()
+    assert got.next_plan == rel("g")
     prscope = wlfix.import_wl("wl_prscope")
     fields = {f.name for f in dataclasses.fields(prscope.LoopState)}
     assert not {f for f in fields if "batch" in f or "pick" in f or "push" in f}, fields
     assert not hasattr(prscope, "batch_ready")
+
+
+def test_control_a_finished_promoted_plan_is_not_live_work(world):
+    """The control: a Promoted plan with every box ticked stays out of the set, and a branch with no PR still works every open Promoted plan."""
+    world.plans(a=_plan(), b=_plan(opened=0, done=2), c=_plan())
+    world.queue("a", "b", "c")
+    world.branch("1003-1")
+    got = state(world)
+    assert got.kind == "no-pr"
+    assert got.plans == (rel("a"), rel("c"))
+    assert got.next_plan == ""
+
+
+def test_control_the_landing_tree_keeps_the_prs_own_plans(world):
+    """The landing tree reads no queue: its PR's `Plan:` plans are its whole set, whatever QUEUE.md promotes."""
+    world.plans(a=_plan(), b=_plan())
+    world.queue("a", "b")
+    world.branch("1003-1")
+    world.nodes([node(592, "OPEN", "Plan: agent/plans/PLAN-a.md\n\nBody.")])
+    prscope = wlfix.import_wl("wl_prscope")
+    got = prscope.loop_state(
+        world.root,
+        world.worklist,
+        ME,
+        today="1003",
+        epics=lambda _rel: set(),
+        landing={"path": str(world.root), "branch": "1003-1"},
+        branches={},
+    )
+    assert got.role == "landing"
+    assert got.plans == (rel("a"),)
 
 
 def test_release_verdict_names_a_workflow_with_no_run_at_the_merged_sha():

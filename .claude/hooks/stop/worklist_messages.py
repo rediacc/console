@@ -1238,9 +1238,9 @@ V_PLAN_BOX_OWED = (
 )
 
 V_PLAN_UNIMPLEMENTED = (
-    "THE PR'S PLAN IS NOT FINISHED. One plan per PR: its open boxes are the work this branch "
-    "exists for, so the turn is held while one is open and nothing of this session is running "
-    "for it.\n\n"
+    "A LIVE PLAN IS NOT FINISHED. Every Promoted plan and the PR's own plans are worked at once: "
+    "their open boxes are the work this branch exists for, so the turn is held while one is open "
+    "and nothing of this session is running for it.\n\n"
     "%(body)s"
 )
 
@@ -3548,23 +3548,24 @@ N_CONC_WAIT_COMPACTION = (
     "(Kept although every queued item waits on a live plan: the context is in its last band before "
     "auto-compact, and the recovery document must be current before it is summarised.)"
 )
-# THE ONE-PLAN-PER-PR LOOP (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4 and 7). N_PR_SCOPE is the one queued line every stop on the loop carries, on blocks and allows alike, because a reader with no memory of the ruling learns it from this line: who (one PR_SCOPE_WHO_* rendered), the queued item count, the other queued plan count, the next plan, the stood-down checks (PR_SCOPE_STOOD or ""), the session prefix.
+# THE PR LOOP (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4 and 7, widened by operator ruling #48709b8c: many plans at once). N_PR_SCOPE is the one queued line every stop on the loop carries, on blocks and allows alike, because a reader with no memory of the ruling learns it from this line: who (one PR_SCOPE_WHO_* rendered), the queued item count, the other queued plan count, the next plan, the stood-down checks (PR_SCOPE_STOOD or ""), the session prefix.
 N_PR_SCOPE = (
-    "%(who)s One plan per PR: only this PR's plan, its prerequisites and the loop's duties block. "
+    "%(who)s Many plans at once: the PR's plans, every Promoted plan with an open box, their "
+    "prerequisites and the loop's duties block. "
     "Queued, not blocking: %(items)d item(s), %(plans)d other plan(s); next: %(next)s.%(stood)s "
     "See worklist.py --list --open %(me)s."
 )
-PR_SCOPE_WHO_LIVE = "PR #%(pr)s works %(plans)s."
+PR_SCOPE_WHO_LIVE = "PR #%(pr)s; live plans: %(plans)s."
 PR_SCOPE_WHO_UNREADABLE = "The PR read for %(branch)s failed; scoped to %(plans)s."
-PR_SCOPE_WHO_NO_PR = "Branch %(branch)s has no PR yet."
+PR_SCOPE_WHO_NO_PR = "Branch %(branch)s has no PR yet; live plans: %(plans)s."
 PR_SCOPE_WHO_MERGED = "PR #%(pr)s on %(branch)s is merged."
 PR_SCOPE_WHO_ON_MAIN = "On main with no live branch."
 PR_SCOPE_STOOD = " Stood down: %s."
-PR_SCOPE_NO_NEXT = "none (QUEUE.md holds no plan with an open box)"
+PR_SCOPE_NO_NEXT = "none (QUEUE.md holds no plan outside the live set with an open box)"
 # Advisory: wl_prscope.loop_state raised, so the stop ran the full battery off the loop.
 N_PR_SCOPE_BROKEN = (
     "THIS IS A HOOK BUG: wl_prscope.loop_state failed (%s), so this stop ran off the "
-    "one-plan-per-PR loop with every check armed."
+    "PR loop with every check armed."
 )
 
 # loop-next (Design 7): the loop continues after a merge. Each names the exact next commands. Substitutions by name: pr, branch, next (plan path), next_branch, delete (LOOP_NEXT_DELETE or ""), stale (LOOP_NEXT_STALE or ""), box (the first open box), ahead, plans.

@@ -8,7 +8,7 @@ PR_LOOP PARKS NOTHING SILENTLY. Every effort.json key that blocks at `on` (a FLO
 
 THE EFFORT LEVEL RUNS FIRST (wl_effort, agent/plans/PLAN-stop-hook-effort.md): it turns each check into a block or nothing, and these profiles then park what remains. The FLOOR that blocks at every level lives in wl_floor, beside CORE, and is sealed the same way.
 
-  PR_LOOP   the checkout is on the one-plan-per-PR loop (`wl_prscope.loop_state`, kind other than off-loop; operator ruling 2026-10-03, agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4). The hook blocks only on the live PR's plan set, its CI and reviews, the items on that set's epics and the loop's own duties; every other check is parked and named in one queued line.
+  PR_LOOP   the checkout is on the PR loop (`wl_prscope.loop_state`, kind other than off-loop; operator ruling 2026-10-03, agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4, widened by operator ruling #48709b8c). The hook blocks only on the live plan set (the PR's plans and every Promoted plan with an open box), its CI and reviews, the items on that set's epics and the loop's own duties; every other check is parked and named in one queued line.
 
   LANDING_TREE  the stop runs in the landing tree (agent/plans/PLAN-simple-two-tree-loop.md B2). The landing tree's job is to land the one PR, so it keeps the PR protection (_PR_GUARD) plus the loop's duties (the landing state machine's step rides `loop-next`) and parks the checks that start new work.
 
@@ -207,10 +207,10 @@ LANDING_TREE = Profile(
 PROFILES = (CONC_WAIT, PR_LOOP, LANDING_TREE)
 
 # THE CHECKS PR_LOOP PARKS ON PURPOSE, each with its reason. Every effort.json key that blocks at `on` is kept by PR_LOOP (here, or through wl_checks' IDLE_KEEPS, WORKTREE_KEEPS and LANDING_KEEPS, which `wl_checks.stand_down_keeps` folds in) or named here; test_wl_standdown_class.py refuses a key that is neither, and a key that is both. The scope reasons cite agent/plans/PLAN-stop-hook-one-plan-scope.md ruling 2: every item and plan outside the PR's plan set is one queued line.
-_ITEM_SCOPE = "a ladder over every owned open item; items outside the PR plan's epic are one queued line (ruling 2), and in-epic ones block through open-items"
+_ITEM_SCOPE = "a ladder over every owned open item; items outside a live plan's epic are one queued line (ruling 2), and in-epic ones block through open-items"
 _JUDGE = "the judge's audit of the closing message's evidence wording, not a duty of the plan set; Design 4 parks the judge battery (SC5 names no-remaining)"
-_HYGIENE = "session or repository hygiene with no bearing on the PR's plan set"
-_PROGRAMS = "an agent/programs checklist is work outside the PR's plan set (ruling 2)"
+_HYGIENE = "session or repository hygiene with no bearing on the live plan set"
+_PROGRAMS = "an agent/programs checklist is work outside the live plan set (ruling 2)"
 PARKED_BY_DESIGN = types.MappingProxyType(
     {
         "wl-stale": _ITEM_SCOPE,

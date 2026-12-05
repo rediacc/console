@@ -1,6 +1,6 @@
-"""wl_planenforce: the blocking half of "implement the plans", scoped to the live PR's plan set (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC6).
+"""wl_planenforce: the blocking half of "implement the plans", scoped to the live plan set (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC6).
 
-THE RULING. One plan per PR (operator rulings 2026-10-03): the Stop hook blocks on the PR's plan set, its `Plan:` plans and every unfinished plan they depend on, prerequisites first (`plan_gate.pr_plan_set`, read through `wl_prscope.loop_state`). Every other plan is queued and counted in one line, never blocked on. So `evaluate` takes the set as `scope` and judges only those plans, with no ceiling: the same rule P-A1 has followed since 2026-09-26 ("no threshold"). An empty scope (off the loop, or a branch with no PR yet) is silent.
+THE RULING. Many plans at once (operator ruling #48709b8c, 2026-12-05, replacing the 2026-10-03 rulings): the Stop hook blocks on the live plan set, the PR's `Plan:` plans, every Promoted plan with an open box, and every unfinished plan they depend on, prerequisites first (`plan_gate.live_plan_set`, read through `wl_prscope.loop_state`). Every other plan is queued and counted in one line, never blocked on. So `evaluate` takes the set as `scope` and judges only those plans, with no ceiling: the same rule P-A1 has followed since 2026-09-26 ("no threshold"). An empty scope (off the loop, the landing tree with no PR, or an empty queue) is silent.
 
 THE BLOCK NAMES EXACTLY ONE BOX: the first open box of the first plan in the set that has one, which is the deepest unfinished prerequisite when one exists. Its exact `wl_planrec.box_sig` signature makes the printed `--plan-investigate` / `--plan-tick` pair copy-pasteable.
 
@@ -197,7 +197,7 @@ def render(rows, scope, session_id, named=None):
     """The body: the plan set's open counts, then the one named box and the commands that close it. NO LIVE COUNTER, so the advisory delivery's content signature keeps it from repeating while nothing changes. `named` is `dependency_box`'s answer: the dependency root's box replaces the first row's, with `(PLAN-x.md waits on it)`."""
     me8 = (session_id or "")[:8]
     lines = [
-        "PR PLAN SET OPEN -- %d open box(es) across %d of its %d plan(s), prerequisites first:"
+        "LIVE PLAN SET OPEN -- %d open box(es) across %d of its %d plan(s), prerequisites first:"
         % (sum(n for _r, n, _f in rows), len(rows), len(scope))
     ]
     lines.extend("    %s  %d open" % (rel, n) for rel, n, _f in rows)
@@ -290,7 +290,7 @@ def gating_deferral(items, session_id, owned_by_me, holds):
 def evaluate(root, scope, session_id, live=False, read_text=None, in_flight=None):
     """(state, text, detail) for one stop: `block` while a plan of `scope` has an open box and `live` is False, `advisory` for the same with a background task of this session running, `silent` otherwise.
 
-    `scope` is the PR's plan set, prerequisites first (`LoopState.plans`); () is silent. `in_flight(rel, sig, body)` names a box that is not open work any more because its commits wait in the land queue (`landing_in_flight`): it counts for neither the block nor the named box. A plan whose text resolves no open box is skipped, so the named box is the first one the parser can see. A plan that fails to read is skipped and named, never the cause of a block: when none of the set parses the answer is ADVISORY with the unparsed text (and `detail['reason']`), when some do the text rides at the end of the readable plans' own answer, and SILENT is only ever returned when nothing failed.
+    `scope` is the live plan set, prerequisites first (`LoopState.plans`); () is silent. `in_flight(rel, sig, body)` names a box that is not open work any more because its commits wait in the land queue (`landing_in_flight`): it counts for neither the block nor the named box. A plan whose text resolves no open box is skipped, so the named box is the first one the parser can see. A plan that fails to read is skipped and named, never the cause of a block: when none of the set parses the answer is ADVISORY with the unparsed text (and `detail['reason']`), when some do the text rides at the end of the readable plans' own answer, and SILENT is only ever returned when nothing failed.
     """
     scope = tuple(scope or ())
     detail: dict = {"reason": "", "rows": []}

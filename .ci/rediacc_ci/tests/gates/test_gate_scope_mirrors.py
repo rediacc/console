@@ -235,13 +235,17 @@ def test_t4_terms_drift_names_that_file_only(gate):
     gate = Proving(gate)
     with harness.temp_dir() as tmp:
         root = build_root(gate, tmp)
-        bullet = line_of(root, BABYSITTER, "- <!-- scope: pr.one-plan-per-pr -->")
-        if "`Operational-Reason:`" not in bullet:
+        bullet = line_of(root, BABYSITTER, "- **Many plans at once.**")
+        if "unfinished prerequisites" not in bullet:
             gate.log_fail(
-                "T4: the pr-babysitter plan-set bullet carries no `Operational-Reason:` to remove"
+                "T4: the pr-babysitter plan-set bullet carries no `unfinished prerequisites` to remove"
             )
         mutate(
-            root, BABYSITTER, bullet, bullet.replace("`Operational-Reason:`", "a reason line"), 1
+            root,
+            BABYSITTER,
+            bullet,
+            bullet.replace("unfinished prerequisites", "open prerequisites"),
+            1,
         )
         result = run_gate(root)
         gate.assert_exit(1, result, "T4: a terms mirror missing an atom is red")
@@ -381,9 +385,13 @@ def test_t10_baseline_refuses_growth_and_admits_a_drain(gate):
         root = build_root(gate, tmp)
         baseline = root / BASELINE_REL
         clean = (root / BABYSITTER).read_text(encoding="utf-8")
-        bullet = line_of(root, BABYSITTER, "- <!-- scope: pr.one-plan-per-pr -->")
+        bullet = line_of(root, BABYSITTER, "- **Many plans at once.**")
         mutate(
-            root, BABYSITTER, bullet, bullet.replace("`Operational-Reason:`", "a reason line"), 1
+            root,
+            BABYSITTER,
+            bullet,
+            bullet.replace("unfinished prerequisites", "open prerequisites"),
+            1,
         )
         before = baseline.read_bytes()
         result = run_gate(root, "--write-baseline")

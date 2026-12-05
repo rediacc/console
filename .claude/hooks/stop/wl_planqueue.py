@@ -385,7 +385,7 @@ def set_settings(text: str, updates: dict[str, str], note: str | None = None) ->
 
 
 def solo_plans(text: str) -> set[str]:
-    """The Promoted and Generated entries whose note ends with ` -- solo`. Every plan rides its own PR, so the marker is shown in the In-flight block and decides nothing."""
+    """The Promoted and Generated entries whose note ends with ` -- solo`. Many plans are worked at once (operator ruling #48709b8c), so the marker is shown in the In-flight block and decides nothing."""
     block = (generated_text(text) or "").split(NOT_QUEUED_HEADING, 1)[0]
     return {
         m.group(1)
@@ -1912,19 +1912,19 @@ def render_inflight(inf: InFlight) -> str:
     if inf.reason:
         out.append("- Loop note: %s." % inf.reason.rstrip("."))
     if inf.plans:
-        out.append("- Plans on the PR (%d):" % len(inf.plans))
+        out.append("- Live plans (%d):" % len(inf.plans))
         for p in inf.plans:
             boxes = "unreadable" if p.total < 0 else "%d of %d boxes ticked" % (p.done, p.total)
             out.append("  - %s -- %s, %s" % (p.rel, boxes, p.source))
     elif inf.kind == P.NO_PR and inf.queue_head:
         out.append(
-            "- Plans on the PR: none yet. The push that opens this branch's PR writes the queue head, %s, as its `Plan:` line unless the body names a plan first."
+            "- Live plans: none yet. The push that opens this branch's PR writes the queue head, %s, as its `Plan:` line unless the body names a plan first."
             % inf.queue_head
         )
     else:
-        out.append("- Plans on the PR: none.")
+        out.append("- Live plans: none.")
     if inf.epics:
-        out.append("- Work outside the PR's plans (%d epic(s)):" % len(inf.epics))
+        out.append("- Work outside the live plans (%d epic(s)):" % len(inf.epics))
         for e in inf.epics:
             where = "plan %s, outside the set" % e.plan if e.plan else "no plan"
             out.append(
@@ -1932,7 +1932,7 @@ def render_inflight(inf: InFlight) -> str:
                 % (e.id, where, e.commits, e.open_items, e.title or "(untitled)")
             )
     else:
-        out.append("- Work outside the PR's plans: none.")
+        out.append("- Work outside the live plans: none.")
     if inf.writers is None:
         out.append("- Writers: not counted at this refresh.")
     else:
@@ -1953,7 +1953,9 @@ def render_inflight(inf: InFlight) -> str:
             % (inf.next_plan, inf.next_why, "; %s" % inf.next_when if inf.next_when else "")
         )
     else:
-        out.append("- Next plan: none; the queue holds no plan with an open box.")
+        out.append(
+            "- Next plan: none; the queue holds no plan outside the live set with an open box."
+        )
     out.extend(inf.promoted)
     return "\n".join(out) + "\n"
 
@@ -1974,18 +1976,22 @@ def with_inflight(text: str, body: str) -> str:
 
 
 def _plan_source(rel, loop, body) -> str:
-    """How `rel` joined the live PR's plan set: the `Plan:` line, a prerequisite, or the queue head standing in for a body with no `Plan:` line. No other body line adds a plan (merge groups R7: the `Operational-Reason:` line is retired)."""
+    """How `rel` joined the live plan set: the PR body's `Plan:` line, a prerequisite, the queue head standing in for a body with no `Plan:` line, or a Promoted plan with an open box (operator ruling #48709b8c: many plans at once). No other body line adds a plan (merge groups R7: the `Operational-Reason:` line is retired)."""
     import wl_prscope as P
 
     plan_gate, _cp = P._hooks_pkg()
     listed = plan_gate.body_plans(body) if isinstance(body, str) else []
     if rel in loop.prereqs:
         return "a prerequisite pulled in (an unfinished `Depends-On:` of the set)"
-    if not listed:
+    if rel in listed:
+        return "the PR body's `Plan:` line"
+    if not listed and rel == loop.queue_head:
         if loop.kind == P.UNREADABLE:
             return "the queue head, standing in while the PR read fails"
+        if loop.kind == P.NO_PR:
+            return "the queue head, which the first push writes as the PR's `Plan:` line"
         return "the queue head, standing in while the PR body names no `Plan:` line"
-    return "the PR body's `Plan:` line"
+    return "a Promoted plan with an open box, worked beside the PR's plans"
 
 
 def _branch_epic_commits(root, kind) -> dict[str, int]:
@@ -2080,19 +2086,13 @@ def gather_inflight(root, worklist, session_id, fold=None, loop=None, writers=No
                 " (solo)" if nxt in solo_plans(text) else "",
             )
         elif nxt in generated:
-            why = "Generated entry %d (no Promoted entry ahead of it has an open box)" % (
+            why = "Generated entry %d (every Promoted plan is live work already)" % (
                 generated.index(nxt) + 1
             )
         else:
             why = "the deepest unfinished prerequisite of the first open queue entry"
-        if loop.kind == P.LIVE:
-            when = "starts on the next branch after PR #%d merges" % loop.pr
-        elif loop.kind == P.NO_PR:
-            when = (
-                "starts when this branch's PR binds it on its first push"
-                if nxt == loop.queue_head
-                else "starts after this branch's PR merges"
-            )
+        if loop.kind in (P.LIVE, P.NO_PR, P.UNREADABLE):
+            when = "starts once it is promoted into ## Promoted, beside the live plans"
         elif loop.kind in (P.MERGED, P.ON_MAIN):
             when = "starts on branch %s" % (loop.next_branch or "<next MMDD-N>")
     return InFlight(

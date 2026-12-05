@@ -1,8 +1,8 @@
 {
   "canonical": "CLAUDE.md",
   "floors": {
-    "clauses": 14,
-    "mirror_checks": 27
+    "clauses": 13,
+    "mirror_checks": 25
   },
   "quote_sources": [
     {
@@ -103,39 +103,11 @@
         }
       ]
     },
-    "pr.one-plan-per-pr": {
-      "sha": "2fdfc650681f",
-      "atoms": [
-        "one plan per PR"
-      ],
-      "sentinels": [
-        "works one plan per PR"
-      ],
-      "mirrors": [
-        {
-          "path": ".claude/commands/landing.md",
-          "mode": "terms"
-        },
-        {
-          "path": ".claude/agents/pr-babysitter.md",
-          "mode": "terms",
-          "where": "frontmatter:description"
-        },
-        {
-          "path": ".claude/agents/pr-babysitter.md",
-          "mode": "terms"
-        },
-        {
-          "path": "agent/plans/QUEUE.md",
-          "mode": "terms"
-        }
-      ]
-    },
     "pr.plan-set": {
-      "sha": "c0d8ebae2d30",
+      "sha": "6c8e3ac55c51",
       "atoms": [
         "`Plan:`",
-        "`Operational-Reason:`",
+        "`## Promoted`",
         "unfinished prerequisites"
       ],
       "sentinels": [
@@ -153,17 +125,21 @@
         {
           "path": ".claude/agents/pr-babysitter.md",
           "mode": "terms"
+        },
+        {
+          "path": "agent/plans/QUEUE.md",
+          "mode": "terms"
         }
       ]
     },
     "pr.queued-plan-start": {
-      "sha": "ddfc8176c1d4",
+      "sha": "87423b36ba9d",
       "atoms": [
-        "starts only when the hook names it",
-        "`loop-next`"
+        "plan outside `## Promoted`",
+        "starts once it is promoted there"
       ],
       "sentinels": [
-        "starts only when the hook names it"
+        "starts once it is promoted there"
       ],
       "mirrors": [
         {
@@ -173,11 +149,15 @@
         {
           "path": ".claude/agents/pr-babysitter.md",
           "mode": "terms"
+        },
+        {
+          "path": "agent/plans/QUEUE.md",
+          "mode": "terms"
         }
       ]
     },
     "pr.epic-carries-plan": {
-      "sha": "45804a0a0bd3",
+      "sha": "e1a24f4e1d38",
       "atoms": [
         "`--epic <me> new --plan"
       ],

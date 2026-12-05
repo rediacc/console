@@ -1,4 +1,4 @@
-"""Background shell hygiene through the real Stop hook on the one-plan-per-PR loop (wl_bgsweep.findings, the `bg-orphan` key).
+"""Background shell hygiene through the real Stop hook on the PR loop (wl_bgsweep.findings, the `bg-orphan` key).
 
 2026-10-24: twelve declared `until [ -s <task output> ]; do sleep 15; done` waiters a sub-agent armed lived for hours while every stop printed "Stood down: bg-orphan x158". Two defects: `wl_bgsweep.bookkept` excused every declared shell, and the PR_LOOP stand-down parked the check. Each case here spawns a REAL process tree under a holder pid the hook is pointed at (`WORKLIST_HARNESS_PID`), with the inner shell's stdout on a `tasks/<id>.output` the event declares, exactly the shape the harness gives a background Bash call.
 

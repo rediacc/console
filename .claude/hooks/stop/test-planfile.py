@@ -669,7 +669,7 @@ control(
     "",
 )
 
-# --------------------------------------------------------------------------- 8b. ONE PLAN PER PR (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC6). On the loop, plan-adopted and plan-tasks read only the PR's plan set; the hook-level fire and control cases live in .claude/rediacc_hooks/tests/test_wl_pr_scope_stop.py, and this pins the filter's place: after plan_rows, before both consumers.
+# --------------------------------------------------------------------------- 8b. THE LIVE PLAN SET (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC6, widened by operator ruling #48709b8c to every Promoted plan). On the loop, plan-adopted and plan-tasks read only the live plan set; the hook-level fire and control cases live in .claude/rediacc_hooks/tests/test_wl_pr_scope_stop.py, and this pins the filter's place: after plan_rows, before both consumers.
 _checks_src = (pathlib.Path(__file__).resolve().parent / "wl_checks.py").read_text(encoding="utf-8")
 _filter = '_pf_rows = [r for r in _pf_rows if r["rel"] in _loop_plans]'
 truthy("SC6: the plan-row filter to the PR's plan set is in wl_checks", _filter in _checks_src)

@@ -643,17 +643,25 @@ def test_inflight_a_pr_with_a_plan_line_lists_its_plans_and_their_sources():
                     2,
                 ),
                 PQ.PlanLine(OWN, "the PR body's `Plan:` line", 1, 2),
-                PQ.PlanLine("agent/plans/PLAN-or.md", "the PR body's `Plan:` line", 0, -1),
+                PQ.PlanLine(
+                    "agent/plans/PLAN-or.md",
+                    "a Promoted plan with an open box, worked beside the PR's plans",
+                    0,
+                    -1,
+                ),
             ),
         )
     )
     body = PQ.inflight_text(text)
     assert "- Branch: 1006-2, PR #543 open." in body
-    assert "- Plans on the PR (3):" in body
+    assert "- Live plans (3):" in body
     assert "  - agent/plans/PLAN-own.md -- 1 of 2 boxes ticked, the PR body's `Plan:` line" in body
     assert "  - agent/plans/PLAN-pre.md -- 1 of 2 boxes ticked, a prerequisite pulled in" in body
-    assert "  - agent/plans/PLAN-or.md -- unreadable, the PR body's `Plan:` line" in body
-    assert "- Work outside the PR's plans: none." in body
+    assert (
+        "  - agent/plans/PLAN-or.md -- unreadable, a Promoted plan with an open box, worked beside the PR's plans"
+        in body
+    )
+    assert "- Work outside the live plans: none." in body
 
 
 def test_inflight_a_branch_with_only_planless_epics_names_them_and_no_plan():
@@ -665,7 +673,7 @@ def test_inflight_a_branch_with_only_planless_epics_names_them_and_no_plan():
         )
     )
     body = PQ.inflight_text(text)
-    assert "- Plans on the PR: none." in body
+    assert "- Live plans: none." in body
     assert (
         "  - epic 97672f9f, no plan, 29 commit(s) on the branch, 0 open item(s): Operator 2026-10-06 follow-ups"
         in body

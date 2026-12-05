@@ -2742,7 +2742,7 @@ PRIORITY_LADDER = (
                 "wl-stale",
                 # A plan this session ADOPTED (its Owner line says so) with boxes nothing tracks: the adoption is the statement that it is being executed.
                 "plan-adopted",
-                # The PR's plan set (its `Plan:` plans and their unfinished prerequisites) has an open box: the thing this branch exists for is not done (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5). See wl_planenforce.
+                # The live plan set (the PR's `Plan:` plans, every Promoted plan with an open box, and their unfinished prerequisites) has an open box: the thing this branch exists for is not done (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5). See wl_planenforce.
                 "plan-unimplemented",
                 # The loop after a merge: the next branch, plan and PR do not exist yet (Design 7).
                 "loop-next",
@@ -4221,7 +4221,7 @@ def wisdom_due(root, session_id, state_doc, now=None):
 
 
 def loop_governs(state):
-    """True when the one-plan-per-PR loop scopes this stop (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4): any loop state but `off-loop` that has something to work, a PR plan set, a queue head or a next plan. A checkout with neither a PR plan nor anything in agent/plans/QUEUE.md has no loop to scope or continue (on main after the last queued plan merged, or a project that never queued one), so it keeps the full battery."""
+    """True when the PR loop scopes this stop (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4): any loop state but `off-loop` that has something to work, a PR plan set, a queue head or a next plan. A checkout with neither a PR plan nor anything in agent/plans/QUEUE.md has no loop to scope or continue (on main after the last queued plan merged, or a project that never queued one), so it keeps the full battery."""
     if state is None or state.kind == wl_prscope.OFF_LOOP:
         return False
     # The landing tree reads no queue, so after its PR merged it holds none of the three; the release watch and a hotfix are its next steps (agent/plans/PLAN-simple-two-tree-loop.md D1), named by `landing_next_text` on or off the loop.
@@ -4277,7 +4277,9 @@ def ci_arming(root, session_id, state):
         return env_ref, False
     if state is None or state.kind != wl_prscope.LIVE or not state.branch:
         return None, False
-    own = [p for p in state.plans if p not in state.prereqs]
+    # The PR's own plans (the merge gate's set less its prerequisites), never a Promoted plan the PR does not name.
+    pr_set = tuple(getattr(state, "pr_plans", state.plans))
+    own = [p for p in pr_set if p not in state.prereqs]
     owned = any(C.owned_by_me(plan_owner(root, rel), session_id) for rel in own)
     return state.branch, owned
 
@@ -4597,7 +4599,7 @@ def loop_next_text(state, root, state_doc, pr_finish_fired):
         "next_branch": state.next_branch or M.LOOP_NEXT_BRANCH_UNKNOWN,
         "stale": stale,
         "box": _first_box_text(root, nxt) if nxt else "",
-        "plans": ", ".join(_base(p) for p in state.plans),
+        "plans": ", ".join(_base(p) for p in getattr(state, "pr_plans", state.plans)),
         "delete": "",
         "ahead": 0,
     }
@@ -4618,9 +4620,11 @@ def loop_next_text(state, root, state_doc, pr_finish_fired):
             return "", False
         return M.V_LOOP_NEXT_NO_PR_WORK % fields, True
     if kind == wl_prscope.LIVE:
-        if pr_finish_fired or not state.plans:
+        # The finish condition is the merge gate's set, the PR's own plans and their prerequisites: a Promoted plan the PR does not name is live work, never a reason to hold the merge (operator ruling #48709b8c).
+        finish = tuple(getattr(state, "pr_plans", state.plans))
+        if pr_finish_fired or not finish:
             return "", False
-        if any(wl_planenforce.first_box(root, rel) for rel in state.plans):
+        if any(wl_planenforce.first_box(root, rel) for rel in finish):
             return "", False
         text = M.loop_next_variant(role, False, landing_open, M.ARM_FINISH)
         # The development tree's draft while the landing PR is open: the merge is the landing tree's loop (LT5), so the wait rides the advisory queue and never blocks.
@@ -4952,9 +4956,9 @@ def _stop_setup(ns):
         _loop_err = "%s: %s" % (type(exc).__name__, str(exc)[:160])
     _on_loop = loop_governs(_loop)
     _scope_ids = _loop.epic_items if _loop is not None else frozenset()
-    # The PR's plan set while the loop governs, () otherwise: the scope of plan-adopted, plan-tasks and plan-unimplemented below.
+    # The live plan set (the PR's plans and every Promoted plan with an open box) while the loop governs, () otherwise: the scope of plan-adopted, plan-tasks and plan-unimplemented below.
     _loop_plans: tuple[str, ...] = _loop.plans if _loop is not None and _on_loop else ()
-    # THE PR'S ITEM SCOPE (Design 2). On the loop an open item blocks only while it is on an epic of the PR's plan set; off the loop None puts every item in scope. The same predicate scopes the guide below.
+    # THE PR'S ITEM SCOPE (Design 2). On the loop an open item blocks only while it is on an epic of the live plan set; off the loop None puts every item in scope. The same predicate scopes the guide below.
     # Bound once with functools.partial so both classify calls below carry it and each call keeps the exact shape the order-key mutation control (test_wl_plan_priority m4) edits.
     _in_scope = (lambda rec: rec["id"] in _scope_ids) if _on_loop else None
     # TWO TREES (agent/plans/PLAN-two-track-merge-dev.md LT5): on or off the loop, a plain open item outside this tree's scope (wl_prscope.foreign_items) fails the predicate, so classify_items queues it instead of blocking on it (wl_prscope.with_tree_scope). Without a landing record the predicate is unchanged.
@@ -6762,7 +6766,7 @@ def _stop_plan_file(ns):
         _pf_rows, _pf_unread = wl_planfile.plan_rows(
             root, plan_records(root), fold, session_id, plan_owner
         )
-        # ON THE LOOP, ONLY THE PR'S PLAN SET (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5): an adoption of a plan the PR does not work is queued with every other plan, counted in the N_PR_SCOPE line.
+        # ON THE LOOP, ONLY THE LIVE PLAN SET (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, widened by operator ruling #48709b8c to every Promoted plan): an adoption of a plan outside it is queued with every other plan, counted in the N_PR_SCOPE line.
         if _on_loop:
             _pf_rows = [r for r in _pf_rows if r["rel"] in _loop_plans]
         if not _pf_rows:
@@ -8127,7 +8131,7 @@ def _stop_idle_capacity(ns):
     vadd = ns["vadd"]
     violations = ns["violations"]
     worklist = ns["worklist"]
-    # ---- IDLE CAPACITY (agent/plans/PLAN-idle-writer-capacity.md D5, operator rulings R1-R3 of 2026-11-09): ready `[writer]` boxes no writer serves. Names the boxes and the `/writers-now` line, never spawns. Runs in every phase (the call passes `phase=False`: a babysit or merge phase no longer stands it down); outranked (IDLE_OUTRANKED_BY), it rides the advisory queue. It reads only the PR's plan set, one plan per PR. The subject latch keeps an unchanged set from holding every stop: it surfaces again after 30 minutes or when the set changes.
+    # ---- IDLE CAPACITY (agent/plans/PLAN-idle-writer-capacity.md D5, operator rulings R1-R3 of 2026-11-09): ready `[writer]` boxes no writer serves. Names the boxes and the `/writers-now` line, never spawns. Runs in every phase (the call passes `phase=False`: a babysit or merge phase no longer stands it down); outranked (IDLE_OUTRANKED_BY), it rides the advisory queue. It reads only the live plan set (the PR's plans and every Promoted plan with an open box). The subject latch keeps an unchanged set from holding every stop: it surfaces again after 30 minutes or when the set changes.
     if _on_loop and _loop is not None and _roster is not None and not _roster.get("blind"):
         try:
             import wl_boxaudit
@@ -9243,7 +9247,7 @@ def _stop_verdict(ns):
             guide_empty = False
     # ---- THE STAND-DOWN, a stricter second pass after the HONEST one: the concurrency-saturated wait (agent/plans/PLAN-stop-hook-cap-saturated-wait.md step 6, narrowed to file-clash queues by agent/plans/PLAN-unlimited-writers.md), whose keep-list lives in wl_standdown. The STATE.md demand
     # survives only when compaction is imminent (the late band, ~2% before auto-compact) and the document is not current.
-    # THE PR LOOP (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4) is the third profile, applied when neither narrower declaration holds: the live PR's plan set, its CI and reviews, its epic's items and the loop's duties block; everything else is parked and named in the N_PR_SCOPE line.
+    # THE PR LOOP (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 4) is the third profile, applied when neither narrower declaration holds: the live plan set (the PR's plans and every Promoted plan with an open box), its CI and reviews, its epics' items and the loop's duties block; everything else is parked and named in the N_PR_SCOPE line.
     # THE LANDING TREE (agent/plans/PLAN-simple-two-tree-loop.md B2) stands down by its tree role: wl_standdown.profile_for picks LANDING_TREE there.
     _profile = wl_standdown.profile_for(getattr(_loop, "role", ""), _in_conc_wait, _on_loop)
     _pr_scope_stood: dict[str, int] = {}

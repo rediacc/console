@@ -169,6 +169,8 @@ def _progress_of(fix) -> str:
 
 def test_the_stop_hook_heals_a_stale_progress_block(hook):
     own = PS.loop_world(hook)
+    # Both plans Promoted, so the table carries two rows (loop_world keeps the second in the Generated block).
+    PS.write_queue(hook, own, "agent/plans/PLAN-queued-next.md")
     path = hook.proj / PQ.QUEUE_REL
     stale = PQ.with_progress(path.read_text(encoding="utf-8"), "Promoted: stale.\n")
     path.write_text(stale, encoding="utf-8")

@@ -1,8 +1,8 @@
-"""wl_prscope: where the one-plan-per-PR loop stands, computed once per stop (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 1, box SC2).
+"""wl_prscope: where the PR loop stands, computed once per stop (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 1, box SC2).
 
-THE RULING. The Stop hook blocks only on the live PR's plan set, that PR's CI and reviews, the worklist items attached to that set's epics, and the loop's own duties (operator ruling 2026-10-03). Everything else is one queued line. After the PR merges, the hook holds the turn until the next branch, plan and PR exist. `loop_state` answers the questions both halves need: which PR, which plans, which items, what comes next.
+THE RULING. Many plans are worked at once (operator ruling #48709b8c, 2026-12-05, replacing the 2026-10-03 ruling of a single plan per PR): the Stop hook blocks on the live plan set (the PR's `Plan:` plans, every `## Promoted` plan with an open box, and their unfinished prerequisites), that PR's CI and reviews, the worklist items attached to that set's epics, and the loop's own duties. Everything else is one queued line, and the PR carries whatever has landed. `loop_state` answers the questions both halves need: which PR, which plans, which items, what comes next.
 
-ONE READER EACH. The PR is read once, through `wl_ci.pr_link` (the read focus mode also ends on). The plan set is `plan_gate.pr_plan_set`, the function the merge gate and P-A1 call, so the hook, CI and the merge cannot disagree about which plans a PR owns (ruling 7: the PR's `Plan:` plans plus every unfinished plan they depend on, prerequisites first). The queue is `plan_gate.queue`, the branch rules are `commit_policy`'s. The epic-to-plan link is `wl_epic.plan_epics` (box SC3), imported lazily; a `wl_epic` that does not carry it yet reads as no items.
+ONE READER EACH. The PR is read once, through `wl_ci.pr_link` (the read focus mode also ends on). The development tree's plan set is `plan_gate.live_plan_set`, which closes the PR's plans and the Promoted ones through `plan_gate.pr_plan_set`, the function P-A1 calls (ruling 7: every unfinished plan they depend on joins, prerequisites first). The landing tree reads no queue, so its set is the PR's own `pr_plan_set`. The queue is `plan_gate.queue`, the branch rules are `commit_policy`'s. The epic-to-plan link is `wl_epic.plan_epics` (box SC3), imported lazily; a `wl_epic` that does not carry it yet reads as no items.
 
 KINDS. `live` (an MMDD-N branch with an OPEN PR), `no-pr` (such a branch, no PR yet, or only closed ones), `merged` (its newest PR MERGED, none open), `on-main` (main, no live branch), `off-loop` (any other branch, detached HEAD, a submodule, or not a git checkout), `unreadable` (the PR read failed; the plans fall back to the queue head's set, so item scope survives a gh outage).
 
@@ -66,13 +66,15 @@ KINDS = (LIVE, NO_PR, MERGED, ON_MAIN, OFF_LOOP, UNREADABLE)
 
 @dataclasses.dataclass(frozen=True)
 class LoopState:
-    """Where the loop stands. `plans` is ordered prerequisites first; `prereqs` names the members that are not the PR's own `Plan:` plans; `stale_promoted` is the queue head's path when it has no open box left (a finished Promoted entry nobody removed), else "". `role` is `landing`, `development` or "" (no landing record), `landing_branch` the record's branch, `foreign_items` the item ids outside this tree's scope (see TWO TREES), `landing_open` True in the development tree while the landing branch's PR is open, and `landing_released` the landing PR's number in the development tree once that PR is merged and its release is fully green (D3: the cue to promote), else 0."""
+    """Where the loop stands. `plans` is ordered prerequisites first; `prereqs` names the members that are not the PR's own `Plan:` plans or Promoted plans; `pr_plans` is the PR's own set (`plan_gate.pr_plan_set`: the PR's `Plan:` plans and their unfinished prerequisites), so the finish condition never waits on a Promoted plan the PR does not name; `stale_promoted` is the queue head's path when it has no open box left (a finished Promoted entry nobody removed), else "".
+    `role` is `landing`, `development` or "" (no landing record), `landing_branch` the record's branch, `foreign_items` the item ids outside this tree's scope (see TWO TREES), `landing_open` True in the development tree while the landing branch's PR is open, and `landing_released` the landing PR's number in the development tree once that PR is merged and its release is fully green (D3: the cue to promote), else 0."""
 
     kind: str
     branch: str = ""
     pr: int = 0
     plans: tuple[str, ...] = ()
     prereqs: tuple[str, ...] = ()
+    pr_plans: tuple[str, ...] = ()
     epic_items: frozenset[str] = frozenset()
     next_plan: str = ""
     queue_head: str = ""
@@ -574,12 +576,21 @@ def loop_state(
     def done(kind, pr=0, body=None, reason="", next_branch=""):
         plans: tuple[str, ...] = ()
         prereqs: tuple[str, ...] = ()
+        pr_plans: tuple[str, ...] = ()
         notes = [reason] if reason else []
-        if kind in (LIVE, UNREADABLE):
+        if role != LANDING and kind in (LIVE, UNREADABLE, NO_PR):
+            # Many plans at once (operator ruling #48709b8c): the PR's own plans and every Promoted plan with an open box are this tree's live work.
+            plans, problems, own = plan_gate.live_plan_set(top, body)
+            notes.extend(problems)
+            prereqs = tuple(p for p in plans if p not in own)
+            if kind in (LIVE, UNREADABLE):
+                pr_plans, _problems = plan_gate.pr_plan_set(top, body)
+        elif kind in (LIVE, UNREADABLE):
             plans, problems = plan_gate.pr_plan_set(top, body)
             notes.extend(problems)
-            own = set(plan_gate.body_plans(body) if body else ()) or {head}
-            prereqs = tuple(p for p in plans if p not in own)
+            mine = set(plan_gate.body_plans(body) if body else ()) or {head}
+            prereqs = tuple(p for p in plans if p not in mine)
+            pr_plans = plans
         nxt, problem = next_queued(top, exclude=plans) if role != LANDING else ("", "")
         if problem:
             notes.append("next plan %s: %s" % (nxt, problem))
@@ -589,6 +600,7 @@ def loop_state(
             pr=pr,
             plans=plans,
             prereqs=prereqs,
+            pr_plans=pr_plans,
             epic_items=epic_items(plans, epics) if plans else frozenset(),
             next_plan=nxt,
             queue_head=head,

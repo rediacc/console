@@ -1,4 +1,4 @@
-"""loop-next: after the PR merges, the Stop hook holds the turn until the next branch, plan and PR exist (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 7, box SC9; operator addition 2026-10-03).
+"""loop-next: after the PR merges, the Stop hook holds the turn until the next branch and PR exist (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 7, box SC9; operator addition 2026-10-03), and a live PR whose named plans are ticked is told to merge whatever Promoted plans are still in flight (operator ruling #48709b8c).
 
 Every case drives the real hook against a fixture checkout and the shared gh shim of prloop_world, so `wl_prscope.loop_state` resolves the state from a real git branch and a planted PR read. Each fire case has a control that differs by one planted fact; the mutation control deletes the `merged` arm in a PRIVATE COPY of the hook.
 
@@ -116,9 +116,10 @@ def test_ln2_control_on_main_with_an_empty_queue_says_nothing(wl):
 
 
 def test_ln3_a_branch_with_commits_and_no_pr_opens_the_draft(wl):
+    """Every queued box ticked, so no live plan's box leads the stop and the draft line is the one named."""
     base_world(wl)
     wl.git("switch", "-q", "-c", BRANCH)
-    _own, nxt = plans(wl)
+    _own, nxt = plans(wl, next_open=0)
     write_queue(wl, nxt)
     (wl.proj / "b.txt").write_text("b\n", encoding="utf-8")
     wl.git("add", "b.txt")
@@ -138,7 +139,9 @@ def test_ln3_control_no_commits_ahead_works_the_queue_head(wl):
     got = stop(wl)
     out = reason(got)
     assert "gh pr create" not in out, out[:1500]
-    assert "has no PR and no commit ahead of origin/main" in out, out[:1500]
+    # The queue head is live work on a branch with no PR (operator ruling #48709b8c), so its first box is named by the live plan set's block.
+    assert "plan-unimplemented" in keys_of(wl, got), out[:1500]
+    assert "T0 the open queued-next fixture box" in out, out[:1500]
 
 
 def live_world(fix, own_open: int, pre_open: int | None = None):
@@ -150,7 +153,7 @@ def live_world(fix, own_open: int, pre_open: int | None = None):
         dep = "PLAN-pre.md"
     own = loop_plan(fix, "pr-own", opened=own_open, dep=dep)
     nxt = loop_plan(fix, "queued-next", opened=2, done=0)
-    write_queue(fix, own, nxt)
+    write_queue(fix, own, generated=(nxt,))
     F.merged_nodes(fix, [pr_node("OPEN", "Plan: %s\n" % own)])
     return own
 
@@ -242,3 +245,15 @@ def test_ln_m1_without_the_merged_arm_the_merged_case_allows(wl):
     assert "loop-next" not in keys_of(wl, got), (
         "m1: the merged case does not depend on its arm: %s" % reason(got)[:900]
     )
+
+
+def test_ln5c_a_ticked_pr_plan_names_the_merge_while_a_promoted_plan_is_still_open(wl):
+    """Many plans at once (operator ruling #48709b8c): the PR carries whatever has landed, so a Promoted plan the PR does not name never holds its merge order. The open Promoted box still blocks as live work; the merge order rides beside it. ln4 is the control: an open box on the PR's own plan gives no merge order."""
+    own = live_world(wl, own_open=0)
+    write_queue(wl, own, "agent/plans/PLAN-queued-next.md")
+    got = stop(wl)
+    out = reason(got) + got.out
+    assert "plan-unimplemented" in keys_of(wl, got), out[:1500]
+    assert (
+        "loop-next: LOOP NEXT: every box of PR #543's plan set is ticked (PLAN-pr-own.md)" in out
+    ), out[:3000]

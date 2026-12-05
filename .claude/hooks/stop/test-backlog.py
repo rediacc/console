@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Controls for wl_backlog -- the next plan the one-plan-per-PR loop starts, read off agent/plans/QUEUE.md (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC7).
+"""Controls for wl_backlog -- the next plan the PR loop starts, read off agent/plans/QUEUE.md (agent/plans/PLAN-stop-hook-one-plan-scope.md Design 5, box SC7).
 
     python3 .claude/hooks/stop/test-backlog.py
 

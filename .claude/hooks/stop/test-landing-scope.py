@@ -146,7 +146,9 @@ def control_loop_state(tmp, wl_prscope, wl_ci, wl_checks):
     check("development: the role", dev.role, wl_prscope.DEVELOPMENT)
     check("development: the draft PR is live", (dev.kind, dev.pr), (wl_prscope.LIVE, 8))
     check("development: the queue head is read", dev.queue_head, rel("q"))
-    check("development: the next plan is read", dev.next_plan, rel("n"))
+    # Many plans at once (operator ruling #48709b8c): both Promoted plans are live work, so no Promoted plan waits as the next one.
+    check("development: every Promoted plan is live", dev.plans, (rel("q"), rel("n")))
+    check("development: no Promoted plan waits as the next one", dev.next_plan, "")
     check("development: the landing branch is named", dev.landing_branch, PR_BRANCH)
     check("development: the landing branch's items are foreign", dev.foreign_items, {"aaaa0001"})
     bare = loop(wl_prscope, wl_ci, main, None, nodes, branches=ITEMS)
@@ -185,7 +187,12 @@ def control_loop_state(tmp, wl_prscope, wl_ci, wl_checks):
     )
     lbare = loop(wl_prscope, wl_ci, landing, None, nodes, branches=ITEMS)
     check("CONTROL landing, no record: the queue head", lbare.queue_head, rel("q"))
-    check("CONTROL landing, no record: the next plan", lbare.next_plan, rel("q"))
+    check(
+        "CONTROL landing, no record: the Promoted plans join the PR's",
+        lbare.plans,
+        (rel("pr"), rel("q"), rel("n")),
+    )
+    check("CONTROL landing, no record: no next plan", lbare.next_plan, "")
     check("CONTROL landing, no record: nothing foreign", lbare.foreign_items, frozenset())
 
     # The merge offer: the landing tree's, never the development tree's draft.

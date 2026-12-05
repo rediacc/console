@@ -110,7 +110,7 @@ PLANS = {
     PLAN_OPEN: "# PLAN-fx-open\nStatus: approved\n\n## Boxes\n- [x] A the first box is finished and ticked\n- [ ] B the second box is still open on this branch\n",
     PLAN_NOBOX: "# PLAN-fx-nobox\nStatus: approved\n\nProse only, no boxes at all.\n",
 }
-# The two-plan world: a second finished plan committed at the pushed sha. A plan rides exactly one PR (agent/plans/PLAN-simple-two-tree-loop.md ruling 4), so naming both refuses the fallback whatever QUEUE.md says.
+# The two-plan world: a second finished plan committed at the pushed sha. Many plans ride one PR (operator ruling #48709b8c, 2026-12-05), so naming both changes nothing: the plan groups judge the push.
 PLAN_DONE2 = "agent/plans/PLAN-fx-done2.md"
 
 

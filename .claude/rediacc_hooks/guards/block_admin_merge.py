@@ -19,12 +19,13 @@
      since the PR-level review was retired on 2026-10-02.
   4. The plan gate, console PR only (box L2 of PLAN-plan-per-pr-loop,
      `plan_gate.plan_merge_refusal`, shared with the fast-forward fallback in
-     block_push_to_protected_branch): the body's `Plan:` line names one plan
-     whose boxes are all ticked at `origin/<head>`, every unfinished
-     prerequisite included (a plan rides exactly one PR, so a body naming
-     several plans is refused); or the body carries an `Operational-Reason:`
-     line.
-     Both --auto and immediate merges; a body that cannot be read is refused.
+     block_push_to_protected_branch): the plan-group verdict between the
+     merge base with `origin/main` and `origin/<head>` (merge groups R2, R6,
+     operator rulings #9ad8fc32). A group lit with an open box the PR
+     touches, or a shipped group the PR reopens, refuses in block mode; a
+     dark group merges freely. Any number of plans rides one PR (operator
+     ruling #48709b8c), and no body line admits a merge (R7).
+     Both --auto and immediate merges.
   5. The preview smoke, console PR only (box M1 of PLAN-preprod-simulation, D-merge): the PR head
      needs a `success` Smoke Test Preview job in the head's check rollup (the rollup ci-trace reads),
      or a matching receipt of the landing tree's local run (`wl_previewsmoke`); `skipped`,
@@ -94,12 +95,10 @@ REVIEWS_MESSAGE = (
 
 PLAN_MESSAGE = (
     "❌ BLOCKED: console PR #%s fails the plan gate (box L2 of agent/plans/PLAN-plan-per-pr-loop.md): "
-    "%s. A console PR merges when its body names its plan (`Plan: agent/plans/PLAN-<slug>.md`, "
-    "written by the post-push PR-body refresh from agent/plans/QUEUE.md) and every box of that plan is "
-    "ticked; a plan rides exactly one PR, so the line names one plan. Otherwise the body carries an "
-    "`Operational-Reason:` line saying why it merges anyway (a multi-plan PR included). Tick the boxes "
-    "with their commits, or add the reason with "
-    "`gh api repos/%s/pulls/%s -X PATCH -F body=@<file>`."
+    "%s. A console PR merges when no plan group it lights or reopens still has an open box "
+    "(`npm run check:ci-plan-groups` prints every row); no body line admits a merge. Tick the boxes "
+    "with their commits, keep the half-built group dark, or put new work in a new phase; the body is "
+    "edited with `gh api repos/%s/pulls/%s -X PATCH -F body=@<file>`."
 )
 
 PREVIEW_MESSAGE = (

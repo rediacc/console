@@ -2,7 +2,7 @@
 
 THE MERGE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). Each `### Phase` heading of a live plan is a group, and its `[wire]` box is the step that switches the group's code on. `plan_merge_refusal` asks `rediacc_ci.quality.plan_groups.verdict`: a group lit at the head with an open box that the PR touches is refused, a shipped group the PR reopens is refused, and a dark group merges freely, so a plan may span PRs while each group lights in exactly one. `.ci/config/plan-groups.json` `mode` decides whether those rows refuse (`block`) or only print (`advisory`). No PR body line admits a merge (R7): the `Operational-Reason:` bypass and the one-PR-per-plan read of merged PRs are gone.
 
-THE LINK. A PR names its plan with one `Plan: agent/plans/PLAN-<slug>.md` line in its body. `.claude/hooks/post-bash/refresh_pr_body.py` writes that line from the head of the plan queue (`agent/plans/QUEUE.md`, read by `queue`: its hand-ordered `## Promoted` list first, then the `## Generated` one `wl_planqueue` renders) on the first push that finds the body without one, and never rewrites it after that: the link is set once and is then the PR's own, so a queue edit mid-PR cannot re-point a PR at another plan. The link scopes the Stop hook and P-A1 (`pr_plan_set`); it no longer decides the merge.
+THE LINK. A PR names its plans with `Plan: agent/plans/PLAN-<slug>.md` lines in its body (one line may list several, comma-separated). `.claude/hooks/post-bash/refresh_pr_body.py` writes the first line from the head of the plan queue (`agent/plans/QUEUE.md`, read by `queue`: its hand-ordered `## Promoted` list first, then the `## Generated` one `wl_planqueue` renders) on the first push that finds the body without one, and never rewrites it after that. Many plans are worked at once and the PR carries whatever has landed (operator ruling #48709b8c, 2026-12-05), so a body may name several plans, and a plan an earlier PR named may ride again. The link scopes the Stop hook and P-A1 (`pr_plan_set`, and `live_plan_set` in the development tree); it no longer decides the merge.
 
 THE ONE BOX PARSER. Boxes are counted by `wl_planfile.plan_boxes` (the Stop hook's parser, which `check_plan_boxes.py` and `.ci/config/plan-boxes.json` also use), cross-checked against `wl_planfile.raw_box_counts`, its dumber line count: the larger open count wins, so a parser that stops seeing a box cannot turn an open plan into a finished one. A plan with no
 boxes at all proves nothing and is refused rather than read as finished.
@@ -56,6 +56,18 @@ def queue_head(root: str) -> str:
         if (pathlib.Path(root) / rel).is_file():
             return rel
     return ""
+
+
+def promoted(root: str) -> list[str]:
+    """The `## Promoted` entries of agent/plans/QUEUE.md that exist in the working tree, in their hand order; [] when the file is absent or the format module cannot load. Every one with an open box is live work in the development tree (operator ruling #48709b8c, 2026-12-05: many plans are worked at once)."""
+    try:
+        text = (pathlib.Path(root) / QUEUE_REL).read_text(encoding="utf-8")
+        syspath.on_sys_path(STOP_DIR)
+        import wl_planqueue
+    except (OSError, ImportError):
+        return []
+    rels, _generated = wl_planqueue.entries(text)
+    return [rel for rel in dict.fromkeys(rels) if (pathlib.Path(root) / rel).is_file()]
 
 
 def pushed_tip(root: str, branch: str) -> str:
@@ -114,7 +126,7 @@ def body_plans(body: str) -> list[str]:
 
 
 def with_plan_line(body: str, plan: str) -> str:
-    """`body` with `Plan: <plan>` as its first line, unchanged when it already names a plan or `plan` is "": the write-once link. A PR carries one plan, so nothing is ever appended to an existing `Plan:` line."""
+    """`body` with `Plan: <plan>` as its first line, unchanged when it already names a plan or `plan` is "": the write-once link. Further plans are named by hand, never appended by this writer."""
     if not plan or body_plans(body):
         return body
     return "Plan: %s\n\n%s" % (plan, body) if body.strip() else "Plan: %s\n" % plan
@@ -288,6 +300,28 @@ def pr_plan_set(root: str, body: str | None, rev: str = "") -> tuple[tuple[str, 
     return tuple(order), problems
 
 
+def live_plan_set(
+    root: str, body: str | None, rev: str = ""
+) -> tuple[tuple[str, ...], list[str], tuple[str, ...]]:
+    """(plans, problems, own): the plans the development tree works at once (operator ruling #48709b8c, 2026-12-05). `own` is the PR body's `Plan:` plans (the queue head when the body names none) followed by every `promoted` plan with an open box; `plans` is `pr_plan_set` over all of them, so each unfinished prerequisite joins too, prerequisites first. The merge gate reads neither: `plan_merge_refusal` judges plan groups."""
+    own: list[str] = []
+    for rel in body_plans(body) if isinstance(body, str) else []:
+        if rel not in own:
+            own.append(rel)
+    if not own:
+        head = queue_head(root)
+        if head:
+            own.append(head)
+    for rel in promoted(root):
+        opened, _done, why = open_boxes(root, rel, rev)
+        if rel not in own and not why and opened > 0:
+            own.append(rel)
+    if not own:
+        return (), [], ()
+    plans, problems = pr_plan_set(root, "Plan: %s" % ", ".join(own), rev)
+    return plans, problems, tuple(own)
+
+
 def _base(rel: str) -> str:
     return str(rel).rsplit("/", 1)[-1]
 
@@ -458,9 +492,11 @@ __all__ = [
     "QUEUE_REL",
     "body_plans",
     "exists_at",
+    "live_plan_set",
     "open_boxes",
     "plan_merge_refusal",
     "pr_plan_set",
+    "promoted",
     "pushed_tip",
     "queue",
     "queue_at",
