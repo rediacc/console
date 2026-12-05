@@ -38,6 +38,7 @@ import { CACHE_DIR, cacheFile } from './typecheck-cache-dir';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const WORKERS_CLAUSE = 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.typecheck_workers';
+const MOBILE_INSTALL_CLAUSE = 'npm ci --prefix packages/mobile';
 const WWW_CLAUSE = 'npm run typecheck --workspace packages/www';
 const WWW_EXPECTED = 'astro sync && tsc --noEmit';
 const WORKERS_INSTALL = 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.typecheck_workers --install';
@@ -368,6 +369,11 @@ export function planFrom(
       skipped.push('astro sync for packages/www (generated content types read as last synced)');
       continue;
     }
+    // The install is not a tsc project: the mirror reads node_modules as last installed, like the astro sync above.
+    if (clause === MOBILE_INSTALL_CLAUSE) {
+      skipped.push('npm ci for packages/mobile (its node_modules read as last installed)');
+      continue;
+    }
     if (clause === WORKERS_CLAUSE) {
       if (workerConfigs.length === 0) {
         throw new PlanRefusal(
@@ -604,6 +610,23 @@ async function selftest(): Promise<number> {
   check(
     refuses(() => planFrom('', undefined, [])),
     'an empty script must be refused'
+  );
+  const withInstall = planFrom(
+    `${MOBILE_INSTALL_CLAUSE} && tsc --noEmit -p packages/mobile/tsconfig.json`,
+    undefined,
+    []
+  );
+  check(
+    withInstall.steps.length === 1 &&
+      withInstall.steps[0].label === 'packages/mobile/tsconfig.json' &&
+      withInstall.skipped.some((x) => x.startsWith('npm ci for packages/mobile')),
+    'the packages/mobile install clause must be skipped with a note and its tsc clause kept as a step'
+  );
+  check(
+    refuses(() =>
+      planFrom('npm ci --prefix packages/other && tsc --noEmit -p a/tsconfig.json', undefined, [])
+    ),
+    'an install clause for another prefix must still be refused'
   );
   check(
     refuses(() => planFrom(WORKERS_CLAUSE, undefined, [])),
