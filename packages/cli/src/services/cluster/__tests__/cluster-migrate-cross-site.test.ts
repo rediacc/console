@@ -264,6 +264,21 @@ describe("migrateCrossSite", () => {
     expect(call?.params).toEqual({ name: "ds-control-prod", force: true });
   });
 
+  it("restarts the source when the down itself fails partway (review e73c462a.2)", async () => {
+    const h = harness({ failOn: "kube_prep_fork@prod-cp-1" });
+    await expect(migrateCrossSite(ctx, h.deps)).rejects.toThrow(
+      /ROLLED BACK[\s\S]*kube_prep_fork boom/,
+    );
+    const down = h.log.indexOf("kube_prep_fork@prod-cp-1");
+    const reattach = h.log.indexOf("datastore_attach@prod-cp-1");
+    const rewrite = h.log.indexOf("kube_identity_rewrite@prod-cp-1");
+    expect(reattach).toBeGreaterThan(down);
+    expect(rewrite).toBeGreaterThan(reattach);
+    // Site B is undone too, and nothing went on to the cutover.
+    expect(h.calls.filter((c) => c.fn === "datastore_forget")).toHaveLength(2);
+    expect(h.log).not.toContain("gate@site-b-cp-1");
+  });
+
   it("control: a failure before the down never touches the source datastore", async () => {
     const h = harness({ failOn: "datastore_adopt@site-b-cp-1" });
     await expect(migrateCrossSite(ctx, h.deps)).rejects.toThrow(

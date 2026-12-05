@@ -226,6 +226,19 @@ describe('contract semantics: invariants', () => {
     expect(checkContractInvariants(contract([command()]))).toEqual([]);
   });
 
+  it('sorts the groups index by code unit, as the generator does (review 7d08bb7f.3)', () => {
+    const upper = command({ path: ['Beta', 'prune'], pathKey: 'Beta prune', domain: 'Beta' });
+    const lower = command({ path: ['alpha', 'prune'], pathKey: 'alpha prune', domain: 'alpha' });
+    const [beta] = groupsFor([upper]);
+    const [alpha] = groupsFor([lower]);
+    // Code-unit order puts `Beta` before `alpha`; locale collation puts `alpha` first.
+    const generated = contract([upper, lower], { groups: [beta, alpha] });
+    expect(checkContractInvariants(generated)).toEqual([]);
+    // CONTROL: the other order is the unsorted one.
+    const reversed = contract([upper, lower], { groups: [alpha, beta] });
+    expect(checkContractInvariants(reversed)).toEqual(['groups: not sorted by name']);
+  });
+
   it('requires a group line within the summary limit', () => {
     const [thing] = groupsFor([command()]);
     const long = contract([command()], {

@@ -72,7 +72,7 @@ export function trimmedHistory(messages: ModelMessage[]): ModelMessage[] {
   const over = messages.length - MODEL_MESSAGES_MAX;
   const drop = Math.ceil(over / MODEL_TRIM_CHUNK) * MODEL_TRIM_CHUNK;
   const at = messages.findIndex((m, index) => index >= drop && m.role === 'user');
-  // A history with no user message after the cut keeps the request's own bound (ai-request-schemas.ts).
+  // A history with no user message after the cut is kept whole, up to the request's own bound (MAX_MESSAGES, 1000, in ai-request-schemas.ts), which is above MODEL_MESSAGES_MAX.
   return at === -1 ? messages : messages.slice(at);
 }
 

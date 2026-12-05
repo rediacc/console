@@ -556,11 +556,13 @@ function checkDetachable(cmd: ContractCommand): string[] {
 /** The groups index names every top-level command exactly once, sorted, and nothing else. */
 function checkGroups(contract: CliContract): string[] {
   const problems: string[] = [];
+  // Code-unit order, as the generator sorts (generate-cli-contract.ts buildGroups): locale collation could refuse a valid index (review 7d08bb7f.3).
+  const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const topLevel = [...new Set(contract.commands.map((c) => c.path[0]))].sort(
-    (a, b) => a.localeCompare(b),
+    byCodeUnit,
   );
   const indexed = contract.groups.map((g) => g.name);
-  const sorted = [...indexed].sort((a, b) => a.localeCompare(b));
+  const sorted = [...indexed].sort(byCodeUnit);
   if (indexed.join("\n") !== sorted.join("\n"))
     problems.push("groups: not sorted by name");
   if (new Set(indexed).size !== indexed.length)

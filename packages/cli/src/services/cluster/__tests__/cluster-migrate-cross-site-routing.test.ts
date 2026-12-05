@@ -80,9 +80,9 @@ function execSpy() {
   });
 }
 
-__setHealthGateDelay(() => Promise.resolve());
 let restoreJobDeps: () => void;
 beforeEach(() => {
+  __setHealthGateDelay(() => Promise.resolve());
   restoreJobDeps = installJobDeps((options) => localExecutorService.execute(options));
   crossSite.run.mockReset();
   crossSite.run.mockResolvedValue(undefined);
@@ -92,6 +92,8 @@ afterEach(() => {
   restoreJobDeps();
   vi.restoreAllMocks();
   __setHealthGateClock(() => Date.now());
+  // The zero-delay seam is set for this file's tests only (review e73c462a.4).
+  __setHealthGateDelay((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
 });
 
 describe('migrateCluster fsid routing', () => {

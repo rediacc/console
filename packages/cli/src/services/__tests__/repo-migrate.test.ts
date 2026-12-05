@@ -240,7 +240,10 @@ describe('repo migrate: family semantics (R2)', () => {
 
   it('refuses a family whose fork names no parent before moving anything', async () => {
     familyConfig('main', ['main', 'test']);
-    await expect(migrateRepo('shop', { to: 'm2' })).rejects.toBeInstanceOf(ValidationError);
+    const refused = migrateRepo('shop', { to: 'm2' });
+    await expect(refused).rejects.toBeInstanceOf(ValidationError);
+    // The cause is the missing parent, not another refusal (review bcf3b850.2).
+    await expect(refused).rejects.toThrow('fork "test" names no parent');
     expect(h.written).toBeUndefined();
   });
 

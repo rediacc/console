@@ -469,8 +469,9 @@ export async function migrateCrossSite(
     await undoDest(s);
     throw err;
   }
+  // The cutover clock starts at the down: everything above ran while the source served.
+  const downStart = now();
   try {
-    // The cutover clock starts at the down: everything above ran while the source served.
     await rpc(s, "kube_prep_fork", control.name, {
       mount_path: ctx.controlDsMount,
       node: "",
@@ -491,7 +492,6 @@ export async function migrateCrossSite(
       })
     );
   }
-  const downStart = now();
   await cutover(s);
   await rewriteAndJoin(s);
   const downtimeMs = now() - downStart;

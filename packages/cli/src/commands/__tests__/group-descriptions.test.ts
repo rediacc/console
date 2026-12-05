@@ -32,7 +32,7 @@ const squash = (text: string) => text.replaceAll(/\s+/g, ' ').trim();
 
 describe('group descriptions', () => {
   const topLevel = [...new Set(contract.commands.map((c) => c.path[0]))].sort((a, b) =>
-    a.localeCompare(b)
+    a < b ? -1 : a > b ? 1 : 0
   );
 
   it('indexes exactly the 30 top-level groups of the contract', () => {
@@ -59,18 +59,27 @@ describe('group descriptions', () => {
     }
   });
 
+  /** Whether `line`'s first 40 characters appear in the help `rdc --help` prints. */
+  const printed = (line: string) => squash(cli.helpInformation()).includes(squash(line).slice(0, 40));
+
   it('prints the advisory line in `rdc --help`', () => {
     const advisory = contract.groups.find((g) => g.name === 'advisory');
     expect(advisory).toBeDefined();
-    const help = squash(cli.helpInformation());
     // Agent sessions get the long form, people the short one (utils/mode-guard.ts); either is the advisory group's own line.
-    const shown = [advisory?.groupDescriptionShort ?? '', advisory?.groupDescription ?? '']
-      .map((line) => squash(line).slice(0, 40))
-      .filter((head) => help.includes(head));
+    const shown = [advisory?.groupDescriptionShort ?? '', advisory?.groupDescription ?? ''].filter(
+      printed
+    );
     expect(shown.length).toBeGreaterThan(0);
   });
 
   it('does not find a line the help never printed (control)', () => {
-    expect(squash(cli.helpInformation()).includes('No group carries this line')).toBe(false);
+    // The same reader that finds a group's real line refuses that line with its head changed.
+    const advisory = contract.groups.find((g) => g.name === 'advisory');
+    const real = [advisory?.groupDescriptionShort ?? '', advisory?.groupDescription ?? ''].find(
+      printed
+    );
+    expect(real).toBeDefined();
+    expect(printed(`Not printed: ${real}`)).toBe(false);
+    expect(printed('No group carries this line')).toBe(false);
   });
 });

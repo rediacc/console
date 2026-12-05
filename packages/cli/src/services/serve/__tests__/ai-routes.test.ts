@@ -3063,6 +3063,7 @@ describe("POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
     ];
     const res = await chat(hono, { ...body, messages }, as(LEG_TOKEN));
     expect(res.status).toBe(403);
+    // Refused for the card, not for another reason: the approver role the stripped card hides.
     expect(((await res.json()) as Record<string, unknown>).code).toBe(
       "FIX_QUESTION_APPROVER_REQUIRED",
     );
