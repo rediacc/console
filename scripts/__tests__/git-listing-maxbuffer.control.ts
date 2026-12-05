@@ -6,7 +6,7 @@
  *   1. CONTROL: the default buffer really fails on a 2 MiB listing (without it the other legs prove nothing).
  *   2. BEHAVIOUR: a fixed gate (check-typecheck-scope-coverage) run with a fake `git` that prints a 2 MiB listing
  *      does not die with ENOBUFS.
- *   3. SWEEP: every execFileSync/spawnSync/execSync of git that lists or greps the tree, under scripts/ and .ci/,
+ *   3. SWEEP: every execFileSync/spawnSync/execSync of git that lists or greps the tree, under scripts/ and .ci/ (this file excepted, as its own plants quote the calls),
  *      names a maxBuffer.
  *
  *   npx tsx scripts/__tests__/git-listing-maxbuffer.control.ts
@@ -70,14 +70,11 @@ try {
     maxBuffer: 256 * 1024 * 1024,
   })
     .split('\n')
-    .filter((f) => /\.(ts|mjs|js|cjs)$/.test(f) && !f.includes('/__tests__/'));
+    .filter((f) => /\.(ts|mjs|js|cjs)$/.test(f) && f !== 'scripts/__tests__/git-listing-maxbuffer.control.ts');
   const call = /\b(execFileSync|spawnSync|execSync)\(/g;
   const listing = /\bls-files\b|\bls-tree\b|'grep'/;
-  const offenders: string[] = [];
-  for (const rel of tracked) {
-    const abs = path.join(ROOT, rel);
-    if (!fs.existsSync(abs)) continue;
-    const src = fs.readFileSync(abs, 'utf8');
+  const offendersIn = (rel: string, src: string): string[] => {
+    const found: string[] = [];
     for (const m of src.matchAll(call)) {
       let depth = 1;
       let j = m.index + m[0].length;
@@ -92,9 +89,25 @@ try {
       // A call quoted inside a string or comment is prose about the command, not the command.
       if (/["'`]\s*$/.test(src.slice(Math.max(0, m.index - 2), m.index))) continue;
       if (!body.includes('maxBuffer')) {
-        offenders.push(`${rel}:${src.slice(0, m.index).split('\n').length}`);
+        found.push(`${rel}:${src.slice(0, m.index).split('\n').length}`);
       }
     }
+    return found;
+  };
+  // The sweep reads tracked test files too: a planted unbuffered listing under __tests__ is found, a buffered one is not.
+  check(
+    offendersIn('scripts/__tests__/x.control.ts', "execFileSync('git', ['ls-files']);").length === 1 &&
+      offendersIn(
+        'scripts/__tests__/x.control.ts',
+        "execFileSync('git', ['ls-files'], { maxBuffer: 1 });"
+      ).length === 0,
+    'CONTROL: the sweep flags an unbuffered listing in a __tests__ file and passes a buffered one'
+  );
+  const offenders: string[] = [];
+  for (const rel of tracked) {
+    const abs = path.join(ROOT, rel);
+    if (!fs.existsSync(abs)) continue;
+    offenders.push(...offendersIn(rel, fs.readFileSync(abs, 'utf8')));
   }
   check(
     offenders.length === 0,
