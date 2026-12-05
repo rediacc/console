@@ -71,10 +71,16 @@ def advance_live(repo):
     return spike.must(repo.root, "rev-parse", "HEAD"), spike.must(sub, "rev-parse", "HEAD")
 
 
-def commit_in(tree, name, text):
+def commit_in(tree, name, text, subject=None):
     spike.write(tree / name, text)
     spike.must(tree, "add", "--", name)
-    spike.must(tree, "commit", "--no-gpg-sign", "-m", "lease: %s\n\n%s" % (name, TRAILERS))
+    spike.must(
+        tree,
+        "commit",
+        "--no-gpg-sign",
+        "-m",
+        "%s\n\n%s" % (subject or "lease: %s" % name, TRAILERS),
+    )
 
 
 def record_of(repo, lease_id):
@@ -660,7 +666,7 @@ def test_gc_collects_a_lease_refreshed_twice_over_conflicts(tmp_path):
 
 
 def test_gc_keeps_the_head_a_rebase_by_hand_replaced(tmp_path):
-    """Control: only a head the refresh recorded is the refresh's own rewrite. A rebase by hand leaves its replaced head judged, so the tree stays."""
+    """Control: only a head the refresh recorded is the refresh's own rewrite. A rebase by hand leaves its replaced head judged, so the tree stays. The rebased commit is reworded, because a rewrite with the same author, author date, subject and files reads as the replaced head's landed twin (`wl_worktrees.rewritten_twins`)."""
     repo, tree, before, tip, _sub_tip = stopped_lease(tmp_path)
     plant_session(repo.root)
     age_record(repo.root, "r")
@@ -668,6 +674,14 @@ def test_gc_keeps_the_head_a_rebase_by_hand_replaced(tmp_path):
     assert spike.git(tree, "rebase", "--onto", tip, base).returncode != 0
     settle(tree)
     assert spike.git(tree, "rebase", "--continue", env={"GIT_EDITOR": "true"}).returncode == 0
+    spike.must(
+        tree,
+        "commit",
+        "--amend",
+        "--no-gpg-sign",
+        "-m",
+        "lease: reworded by hand\n\n%s" % TRAILERS,
+    )
     land(repo, spike.must(tree, "rev-parse", "HEAD"))
     row = row_of(run_gc(repo.root, "--write").stdout, "r")
     assert row.split()[0] == "KEEP", row
@@ -676,13 +690,13 @@ def test_gc_keeps_the_head_a_rebase_by_hand_replaced(tmp_path):
 
 
 def test_gc_keeps_what_a_rebase_by_hand_onto_the_cut_base_dropped(tmp_path):
-    """Control: no refresh ran, so nothing is recorded as replaced. A rebase by hand onto the cut base that drops a commit leaves that commit judged, so the tree stays."""
+    """Control: no refresh ran, so nothing is recorded as replaced. A rebase by hand onto the cut base that drops a commit leaves that commit judged, so the tree stays. The dropped commit carries its own subject, because one sharing author, author date, subject and files with a landed commit reads as its twin (`wl_worktrees.rewritten_twins`)."""
     repo = make_repo(tmp_path.resolve())
     plant_session(repo.root)
     tree = cut(repo)
     age_record(repo.root, "r")
     base = record_of(repo, "r")["base"]["."]
-    commit_in(tree, "a.txt", "1\n")
+    commit_in(tree, "a.txt", "1\n", subject="lease: a.txt first draft")
     dropped = spike.must(tree, "rev-parse", "HEAD")
     commit_in(tree, "a.txt", "2\n")
     assert spike.git(tree, "rebase", "--onto", base, dropped).returncode != 0
@@ -755,10 +769,10 @@ def test_control_refresh_still_refuses_a_dirty_path_whose_content_differs(tmp_pa
 
 
 def test_gc_keeps_what_a_rebase_by_hand_onto_the_refreshed_base_dropped(tmp_path):
-    """Review 199852a3.1/.2: a refresh finished, so the current base is one it rebased onto, but a later rebase by hand onto it that drops a commit is no refresh's rewrite. The dropped commit stays judged and keeps the tree."""
+    """Review 199852a3.1/.2: a refresh finished, so the current base is one it rebased onto, but a later rebase by hand onto it that drops a commit is no refresh's rewrite. The dropped commit stays judged and keeps the tree. It carries its own subject, because one sharing author, author date, subject and files with a landed commit reads as its twin (`wl_worktrees.rewritten_twins`)."""
     repo, tree, replaced = refreshed_over_a_conflict(tmp_path)
     base = record_of(repo, "r")["base"]["."]
-    commit_in(tree, "a.txt", "1\n")
+    commit_in(tree, "a.txt", "1\n", subject="lease: a.txt first draft")
     dropped = spike.must(tree, "rev-parse", "HEAD")
     commit_in(tree, "a.txt", "2\n")
     assert spike.git(tree, "rebase", "--onto", base, dropped).returncode != 0
