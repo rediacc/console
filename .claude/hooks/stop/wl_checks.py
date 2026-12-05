@@ -4131,7 +4131,7 @@ def _lease_hold(root):
 
 
 def _finished_in_lease(recs, worktrees, root, hold=None):
-    """`finished_in_lease` of `_judge_facts`. A cache that is not a dict is recorded (`judge-worktrees`) and reads as no lease."""
+    """`finished_in_lease` of `_judge_facts`. A cache that is not a dict, or a lease entry in it that is not a dict, is recorded (`judge-worktrees`) and reads as no lease."""
     if worktrees is None:
         return {}
     if not isinstance(worktrees, dict):
@@ -4152,7 +4152,13 @@ def _finished_in_lease(recs, worktrees, root, hold=None):
         ]
         for wid, lease in pairs:
             entry = worktrees.get(lease)
+            if entry is None:
+                continue
             if not isinstance(entry, dict):
+                note_read_failure(
+                    "judge-worktrees",
+                    TypeError("worktree cache entry %s is %s" % (lease, type(entry).__name__)),
+                )
                 continue
             commits = {
                 str(repo): [str(sha) for sha in shas]

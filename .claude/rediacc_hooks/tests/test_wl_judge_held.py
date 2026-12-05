@@ -159,6 +159,17 @@ def test_a_cache_that_is_not_a_dict_is_recorded():
     assert "judge-worktrees" not in CK.READ_FAILURES
 
 
+def test_a_lease_entry_that_is_not_a_dict_is_recorded_and_a_missing_one_is_not():
+    """Review e0e66d69.1: a malformed entry hides finished work from the judge, so it leaves a read failure; a lease the cache simply lacks does not."""
+    CK.READ_FAILURES.clear()
+    assert facts([W_ITEM], {LEASE: ["not", "a", "dict"]})["finished_in_lease"] == {}
+    assert "judge-worktrees" in CK.READ_FAILURES
+    assert LEASE in CK.READ_FAILURES["judge-worktrees"]
+    CK.READ_FAILURES.clear()
+    assert facts([W_ITEM], {"agent-other": {"dirty": 0, "commits": {}}})["finished_in_lease"] == {}
+    assert "judge-worktrees" not in CK.READ_FAILURES
+
+
 # ---- blocked -------------------------------------------------------------------------------------
 
 
