@@ -534,3 +534,87 @@ def test_control_a_brief_with_no_named_writer_says_so():
     # A red no lease selects names no writer line at all.
     lone = ld.group_areas(("check:ci-pytest",), (CLI,), selects)
     assert not any(line.startswith("writers:") for line in ld.brief(lone[0]).splitlines())
+
+
+# ---- worklist #8d7d86a5: a gate reading state outside the tree is never carried by the marker ----
+#
+# `check:ci-review-resolutions` reads `agent/reviews/<branch>/` and the branch name, which its `paths` do not name. The marker cached `ok` for it 260 commits back, the branch then gained open high findings, and the next batch selecting it read the red as NEW, blamed lease d778be9d-514 (only `package.json`) and wrote a repair brief that three resumed writers could not act on.
+
+LOCK_ROWS = [
+    {"id": "check:state", "env": {"GITHUB_HEAD_REF": "${{ github.head_ref }}"}},
+    {"id": "check:clock"},
+    {"id": "check:on-state", "needs": ["check:state"]},
+    {"id": "check:on-on-state", "needs": ["check:on-state"]},
+    {"id": "build:token", "gate": False, "env": {"TOKEN": "${{ secrets.T }}"}},
+    {"id": "check:on-build", "needs": ["build:token"]},
+    {"id": "check:plain"},
+]
+
+
+def test_uncached_gates_are_the_env_the_exempt_and_their_verdict_dependents():
+    found = ld.uncached_gates(LOCK_ROWS, ["check:clock"])
+    assert found == {
+        "check:state",
+        "check:clock",
+        "check:on-state",
+        "check:on-on-state",
+        "build:token",
+    }
+
+
+def test_control_a_needs_on_a_producer_and_a_plain_gate_stay_carried():
+    found = ld.uncached_gates(LOCK_ROWS, ["check:clock"])
+    assert "check:on-build" not in found, (
+        "the artifact edge of input-hash.ts: a producer passes nothing on"
+    )
+    assert "check:plain" not in found
+
+
+def test_an_uncached_gate_is_stale_at_the_marker_and_runs_on_the_pre_pick_tree():
+    marker = ld.Marker("m1", {"check:state": "ok", "check:plain": "ok"}, {})
+    base = ld.valid_base(
+        marker, lambda: iter(("m1",)), lambda _sha: (), lambda _p: (), uncached={"check:state"}
+    )
+    assert base.known == {"check:plain": "ok"}
+    assert base.stale == {"check:state"}
+    assert "never carried" in base.why
+    assert ld.base_run_ids(("check:state", "check:plain"), base) == ["check:state"]
+
+
+def test_a_red_the_pre_pick_tree_already_had_opens_no_area_once_the_gate_is_not_carried():
+    marker = ld.Marker("m1", {"check:state": "ok"}, {})
+    lease = ld.Lease("s-514", ("package.json",), ("b5b90b3d14",), (), "aw514")
+    base = ld.valid_base(
+        marker, lambda: iter(("m1",)), lambda _sha: (), lambda _p: (), uncached={"check:state"}
+    )
+    base = ld.with_base_run(base, {"check:state": "fail"})
+    cycle = ld.judge(("check:state",), base.known, {}, {"check:state": "fail"})
+    assert cycle.new_red == ()
+    assert cycle.known_red == ("check:state",)
+    assert ld.group_areas(cycle.new_red, (lease,), lambda _p: {"check:state"}) == []
+
+
+def test_control_the_carried_ok_made_the_same_red_new_and_opened_an_area():
+    marker = ld.Marker("m1", {"check:state": "ok"}, {})
+    lease = ld.Lease("s-514", ("package.json",), ("b5b90b3d14",), (), "aw514")
+    base = ld.valid_base(marker, lambda: iter(("m1",)), lambda _sha: (), lambda _p: ())
+    assert ld.base_run_ids(("check:state",), base) == [], "the cache answers, nothing runs"
+    cycle = ld.judge(("check:state",), base.known, {}, {"check:state": "fail"})
+    assert cycle.new_red == ("check:state",)
+    areas = ld.group_areas(cycle.new_red, (lease,), lambda _p: {"check:state"})
+    assert [a.name for a in areas] == ["family:state"]
+
+
+def test_a_brief_of_an_uncached_gate_says_a_lease_cannot_rerun_it():
+    lease = ld.Lease("s-9", ("package.json",), ("c1",), (), "aw9")
+    areas = ld.group_areas(
+        ("check:state",), (lease,), lambda _p: {"check:state"}, uncached={"check:state"}
+    )
+    assert areas[0].outside == ("check:state",)
+    assert ld.OUTSIDE_LINE % "check:state" in ld.brief(areas[0]).splitlines()
+
+
+def test_control_a_brief_of_a_carried_gate_has_no_outside_line():
+    areas = ld.group_areas(("check:test-cli",), (CLI,), selects, uncached={"check:state"})
+    assert areas[0].outside == ()
+    assert not any(line.startswith("outside the tree:") for line in ld.brief(areas[0]).splitlines())

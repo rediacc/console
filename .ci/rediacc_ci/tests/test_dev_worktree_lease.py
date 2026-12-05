@@ -1556,7 +1556,7 @@ def land_batch_in_process(repo, monkeypatch, capsys, *args):
         "python3 -c \"import sys; open(sys.argv[1], 'a').write(' '.join(sys.argv[2:]) + chr(10)); "
         'print(\'{\\"ids\\": []}\')" %s' % shlex.quote(str(select_log))
     )
-    quiet = lease.worktree_land_run.GateCommands(recorder, "true #")
+    quiet = lease.worktree_land_run.GateCommands(recorder, "true #", "", "")
     monkeypatch.setattr(lease.worktree_land_run, "GATES", quiet)
     # The fixture checkout holds no coverage gate; a green stand-in keeps the batch's shard placement a no-op.
     monkeypatch.setattr(lease.worktree_land_run, "SHARD_CHECK", ("true",))

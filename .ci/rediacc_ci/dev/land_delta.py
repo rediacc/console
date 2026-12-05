@@ -13,14 +13,14 @@ THE ORDER A LAND CALLS IT IN.
     marker = parse_marker(text of <git-common-dir>/rediacc-land-green.json)
     held = blocked(leases, marker.open_delta, selects, items)        # the red limit, before any pick
     order, linked = hold_linked(ids, links, deferred, pending, absent) # `Depends-On-Lease` and `Land-Group`, before any pick
-    base = valid_base(marker, first_parent, diff_paths, selects)
+    base = valid_base(marker, first_parent, diff_paths, selects, uncached=uncached_gates(lock rows, exempt ids))
     ids = base_run_ids(touched, base)                                 # T - known, usually nothing
     base = with_base_run(base, verdicts of `--only ids --json` over the pre-pick tree)
     ... picks, one generate, the accept commands ...
     cycle = judge(touched, base.known, marker.open_delta, verdicts, rc)
     if rerun_ids(cycle): cycle = merge(cycle, judge(rerun_ids(cycle), base.known, marker.open_delta, verdicts2, rc2))
     outcome = settle(leases, cycle, selects, accept_red)              # landed / red / unjudged per lease
-    areas = group_areas(cycle.new_red, leases, selects, findings)     # one brief(area) each
+    areas = group_areas(cycle.new_red, leases, selects, findings, uncached=...)  # one brief(area) each
     marker = next_marker(marker, base, head, verdicts, areas, held=[*outcome.red, *outcome.unjudged, *held])
     write render_marker(marker)
 
@@ -49,6 +49,8 @@ LEAD_WRITER = "lead"
 # The `writers:` line of a brief whose leases name no agent: the Stop hook's `red-unrouted` check reads it as nobody to resume.
 NO_WRITERS_LINE = "writers: none named (the lead's own commits, or no agent on record)"
 PACKAGE_PARENTS = ("private", "packages")
+# The brief line of gates whose verdict reads state the tree does not hold: in a lease (detached HEAD) `check:ci-review-resolutions` prints "not a PR branch: nothing to judge" and exits 0, so three resumed writers read a red branch as green (worklist #8d7d86a5).
+OUTSIDE_LINE = "outside the tree: %s read state no lease holds (an env entry or carry-exempt.json); rerun in the checkout on the live branch, where a detached lease can pass with nothing judged"
 # The default of every mapping field: read-only, so one tuple's default is never another's edit.
 _EMPTY: Mapping = MappingProxyType({})
 
@@ -100,7 +102,7 @@ class Outcome(NamedTuple):
 
 
 class Area(NamedTuple):
-    """One repair area and what its brief needs: the red gates, their finding keys, the leases and commits attributed, the files that select the gates, the rerun command with its directory, `opened` (every area, this one included, that a lease of this area also opened, sorted), and `writers`, the agent ids of the attributed leases in lease order, which the repair goes back to (operator ruling #c5ade565 (c))."""
+    """One repair area and what its brief needs: the red gates, their finding keys, the leases and commits attributed, the files that select the gates, the rerun command with its directory, `opened` (every area, this one included, that a lease of this area also opened, sorted), `writers`, the agent ids of the attributed leases in lease order, which the repair goes back to (operator ruling #c5ade565 (c)), and `outside`, its gates that read state outside the tree (`uncached_gates`)."""
 
     name: str
     gates: tuple = ()
@@ -112,6 +114,7 @@ class Area(NamedTuple):
     cwd: str = ROOT_CWD
     opened: tuple = ()
     writers: tuple = ()
+    outside: tuple = ()
 
 
 # ---------------------------------------------------------------- the marker file
@@ -160,9 +163,42 @@ def render_marker(marker: Marker) -> str:
 # ---------------------------------------------------------------- the cached base and its staleness
 
 
-def valid_base(marker, first_parent, diff_paths, selects, limit=WALK_LIMIT) -> Base:
-    """The statuses of `marker` that still hold at HEAD. The walk follows `first_parent()` for at most `limit` commits; with the marker at HEAD nothing is stale and `diff_paths` is not called, with it further back every cached gate `selects(diff_paths(marker.sha))` names is stale, and with it not on the line the whole cache is stale."""
+def uncached_gates(rows, exempt) -> frozenset:
+    """The gate ids whose status no marker may carry, from the rows of scripts/ci-runner/gates.lock.json and the ids of .ci/policy/carry-exempt.json: a gate with an `env` entry (it reads state the tree does not hold: a branch name, an event), a carry-exempt gate (clock, history, cache, network), and a gate whose `needs` names such a gate, transitively. A `needs` on a producer (`gate: false`) does not pass it on, the artifact edge of scripts/ci-runner/input-hash.ts, whose `inputHash` is null for the same three reasons; its rarer ones (a forbidden glob, a capped leaf closure) are not mirrored here.
+
+    WHY (worklist #8d7d86a5). `check:ci-review-resolutions` reads `agent/reviews/<branch>/` and the branch name, none of which its `paths` name, so a status the marker cached 260 commits back still read `ok` while the branch had 22 open high findings. The batch that next selected it (lease d778be9d-514, through `package.json`) read it red after the picks, called that red NEW, blamed the lease and wrote a repair brief nobody could act on."""
+    rows = [row for row in rows or () if isinstance(row, dict) and isinstance(row.get("id"), str)]
+    by_id = {row["id"]: row for row in rows}
+    out = {row["id"] for row in rows if row.get("env")} | set(exempt or ())
+    grew = True
+    while grew:
+        grew = False
+        for row in rows:
+            if row["id"] in out:
+                continue
+            needs = row.get("needs") or ()
+            if any(
+                n in out and by_id.get(n, {}).get("gate", True) is not False
+                for n in needs
+                if isinstance(n, str)
+            ):
+                out.add(row["id"])
+                grew = True
+    return frozenset(out)
+
+
+def valid_base(marker, first_parent, diff_paths, selects, limit=WALK_LIMIT, uncached=()) -> Base:
+    """The statuses of `marker` that still hold at HEAD. The walk follows `first_parent()` for at most `limit` commits; with the marker at HEAD nothing is stale and `diff_paths` is not called, with it further back every cached gate `selects(diff_paths(marker.sha))` names is stale, and with it not on the line the whole cache is stale. A cached gate of `uncached` (`uncached_gates`) is stale wherever the marker sits: its verdict hangs on state no diff shows, so only a reading of the pre-pick tree tells its old red from a new one."""
     cached = frozenset(marker.known)
+    never = cached & frozenset(uncached)
+    if never:
+        marker = marker._replace(known={g: s for g, s in marker.known.items() if g not in never})
+        base = valid_base(marker, first_parent, diff_paths, selects, limit)
+        return base._replace(
+            stale=base.stale | never,
+            why="%s; %d cached gate(s) read state outside the tree and are never carried"
+            % (base.why, len(never)),
+        )
     if not marker.sha:
         return Base(
             "",
@@ -338,8 +374,10 @@ def area_of(gate, paths, plans) -> str:
     return "family:%s" % family_of(gate)
 
 
-def group_areas(new_red, leases, selects, findings=None, only_command=ONLY_COMMAND, cwd=ROOT_CWD):
-    """The new reds grouped into areas, sorted by name. `findings` is `{gate: finding keys}` as the runner's receipt names them. Each area's rerun command is `only_command` over its gates, run from `cwd` (the repository root, where the runner lives)."""
+def group_areas(
+    new_red, leases, selects, findings=None, only_command=ONLY_COMMAND, cwd=ROOT_CWD, uncached=()
+):
+    """The new reds grouped into areas, sorted by name. `findings` is `{gate: finding keys}` as the runner's receipt names them. Each area's rerun command is `only_command` over its gates, run from `cwd` (the repository root, where the runner lives); an area's gates in `uncached` are its `outside`."""
     findings = findings or {}
     by_gate, _loose = attribute(new_red, leases, selects)
     by_id = {lease.id: lease for lease in leases}
@@ -384,6 +422,7 @@ def group_areas(new_red, leases, selects, findings=None, only_command=ONLY_COMMA
                         if lease.writer and lease.writer != LEAD_WRITER
                     )
                 ),
+                tuple(g for g in gates if g in frozenset(uncached)),
             )
         )
     return areas
@@ -413,6 +452,8 @@ def brief(area: Area) -> str:
         )
     lines.append("cwd: %s" % area.cwd)
     lines.append("rerun: %s" % area.rerun)
+    if area.outside:
+        lines.append(OUTSIDE_LINE % ", ".join(area.outside))
     every = area.opened or (area.name,)
     if len(every) > 1:
         lines.append("areas opened by the same lease(s): %s" % ", ".join(every))

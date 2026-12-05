@@ -20,7 +20,7 @@ import types
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.dev import land_blame, land_followups, worktree_spike
+from rediacc_ci.dev import land_blame, land_delta, land_followups, worktree_spike
 from rediacc_ci.dev import worktree_land_run as run
 from rediacc_ci.dev import worktree_lease as lease
 
@@ -1768,7 +1768,7 @@ def fake_gates(tmp_path, *, red=(), rules=(), per_path=True, name="gates", **opt
 
     runs.rows = rows
     command = "%s %s" % (sys.executable, script)
-    return run.GateCommands("%s --narrow --touched --print --json" % command, command), runs
+    return run.GateCommands("%s --narrow --touched --print --json" % command, command, "", ""), runs
 
 
 def gate_ids(*paths):
@@ -2877,7 +2877,7 @@ def test_batch_a_timed_out_gate_run_reads_unjudged_and_is_not_run_again(
     plant_marker(repo, known=dict.fromkeys(gate_ids("f1.txt", "f2.txt", "f3.txt"), "ok"))
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
     gates = run.GateCommands(
-        fake.select, "echo ran >> %s; %s #" % (tmp_path / "long.log", LONG_CHECK)
+        fake.select, "echo ran >> %s; %s #" % (tmp_path / "long.log", LONG_CHECK), "", ""
     )
     rc, lines = land_batch([m[0] for m in made], gates=gates)
     assert rc == 1, lines
@@ -5175,3 +5175,87 @@ def test_control_take_back_staged_ignores_a_foreign_drizzle_file_when_the_lease_
     (repo / "drizzle" / "0006_other.sql").write_text("foreign\n")
     sh(repo, "add", "--", "drizzle/0006_other.sql")
     assert run._take_back_staged("l1", ".", repo, [sha], runner) is False
+
+
+# ---- worklist #8d7d86a5: a repair brief for a red the branch already had ----
+#
+# The marker cached `ok` for `check:ci-review-resolutions` 260 commits back. That gate reads `agent/reviews/<branch>/` and the branch name, outside its `paths`, so the cache was never dropped; the branch gained open findings, and every batch after lease d778be9d-514 (only `package.json`) read the red as that lease's, kept `family-ci-review.md` open and sent its writer to repair a gate that a lease reads green.
+
+
+def _carry_rules(repo, env_gates=(), exempt=()):
+    """Commit a gate lock and a carry-exempt.json naming `env_gates` (an `env` entry each) and `exempt`, at the paths `GateCommands` reads by default."""
+    rows = [{"id": g, "env": {"GITHUB_HEAD_REF": "${{ github.head_ref }}"}} for g in env_gates]
+    doc = {"schema": 1, "exempt": [{"id": g, "kind": "history"} for g in exempt]}
+    files = {
+        "scripts/ci-runner/gates.lock.json": json.dumps(rows),
+        ".ci/policy/carry-exempt.json": json.dumps(doc),
+    }
+    for name, text in files.items():
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(text)
+    sh(repo, "add", "--", *files)
+    live_commit(repo, files, "chore: the carry rules")
+
+
+def _carrying(fake):
+    """`fake` (a `fake_gates` command pair) reading the checkout's own carry rules."""
+    return run.GateCommands(fake.select, fake.only)
+
+
+def test_batch_a_red_the_branch_already_had_writes_no_brief_for_a_gate_read_outside_the_tree(
+    repo, tmp_path
+):
+    fake, runs = fake_gates(tmp_path, rules=[("check:state", ["*"], True)], per_path=False)
+    _carry_rules(repo, env_gates=["check:state"])
+    plant_marker(repo, known={"check:state": "ok"})
+    one = batch_lease(repo, "l1", {"package.json": "{}\n"})
+    rc, lines = land_batch([one[0]], gates=_carrying(fake))
+    assert rc == 0, lines
+    assert runs() == [["check:state"], ["check:state"]], "the cached ok is not trusted: a base run"
+    assert any("1 red before the picks (check:state)" in line for line in lines), lines
+    assert not any(line.startswith("repair brief:") for line in lines), lines
+    assert not (repo / ".git" / run.BRIEFS_DIR / "family-state.md").exists()
+    assert marker_of(repo)["open_delta"] == {}, "no area is opened"
+    assert one[1].ran == FULL, "the lease is not blamed: its ticks run"
+
+
+def test_control_the_same_batch_with_the_gate_carried_blames_the_lease_and_writes_the_brief(
+    repo, tmp_path
+):
+    fake, runs = fake_gates(tmp_path, rules=[("check:state", ["*"], True)], per_path=False)
+    _carry_rules(repo)
+    plant_marker(repo, known={"check:state": "ok"})
+    one = batch_lease(repo, "l1", {"package.json": "{}\n"})
+    rc, lines = land_batch([one[0]], gates=_carrying(fake))
+    assert rc == 1, lines
+    assert runs() == [["check:state"]], "the cache answers the base, so the red reads NEW"
+    assert "repair brief: area family:state" in lines, lines
+    assert (repo / ".git" / run.BRIEFS_DIR / "family-state.md").is_file()
+
+
+def test_control_a_gate_read_outside_the_tree_that_the_picks_turn_red_still_gets_its_brief(
+    repo, tmp_path
+):
+    fake, _runs = fake_gates(tmp_path, rules=[("check:state", ["*"], "f1.txt")], per_path=False)
+    _carry_rules(repo, exempt=["check:state"])
+    plant_marker(repo, known={"check:state": "ok"})
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=_carrying(fake))
+    assert rc == 1, lines
+    assert any("1 NEW red (check:state)" in line for line in lines), lines
+    brief = (repo / ".git" / run.BRIEFS_DIR / "family-state.md").read_text().splitlines()
+    assert "gates: check:state" in brief, brief
+    assert land_delta.OUTSIDE_LINE % "check:state" in brief, "it says a lease cannot rerun it"
+
+
+def test_batch_carry_rules_that_cannot_be_read_drop_the_whole_cache(repo, tmp_path):
+    fake, runs = fake_gates(tmp_path, rules=[("check:a", ["*"], False)], per_path=False)
+    plant_marker(repo, known={"check:a": "ok"})
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]], gates=_carrying(fake))
+    assert rc == 0, lines
+    assert any(
+        line.startswith("base: the carry rules") and "no cached status is trusted" in line
+        for line in lines
+    ), lines
+    assert runs() == [["check:a"], ["check:a"]], "fail closed: the cached gate runs on the base"

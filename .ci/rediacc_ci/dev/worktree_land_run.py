@@ -2472,10 +2472,12 @@ def _deferred_line(lease_id, paths):
 
 
 class GateCommands(NamedTuple):
-    """The two runner commands of a batch. `select` prints the touched set of the `--paths` appended to it as one JSON document (`ids`) and runs nothing; `only` runs the gates named after `--only`, with `--json` and an incremental `--report-file`."""
+    """The two runner commands of a batch and the two files its carry rules live in. `select` prints the touched set of the `--paths` appended to it as one JSON document (`ids`) and runs nothing; `only` runs the gates named after `--only`, with `--json` and an incremental `--report-file`. `lock` and `exempt` are the gate lock and carry-exempt.json, relative to the checkout, read by `Gates.uncached`; both "" is a runner that declares no gate uncarriable (a test's stand-in)."""
 
     select: str = "npx tsx scripts/ci-runner/run.ts --narrow --touched --print --json"
     only: str = "npm run ci --"
+    lock: str = "scripts/ci-runner/gates.lock.json"
+    exempt: str = ".ci/policy/carry-exempt.json"
 
 
 # Read at call time, so a test of a caller (`worktree_lease`) plants its own.
@@ -2568,6 +2570,31 @@ class Gates:
         self.base_runs = 0
         self.cycle_runs = 0
         self.report = land_lock_path(live).with_name(REPORT_FILE % os.getpid())
+        self._uncached = None
+
+    def uncached(self):
+        """`(gate ids, problem)`: the gates no green marker may carry (`land_delta.uncached_gates` over the checkout's `lock` and `exempt` files), read once. `problem` names a file that could not be read, and the gate ids are then None: the caller drops the whole cache rather than guess which gates it may trust."""
+        if self._uncached is None:
+            if not (self.commands.lock or self.commands.exempt):
+                self._uncached = (frozenset(), "")
+            else:
+                self._uncached = self._read_uncached()
+        return self._uncached
+
+    def _read_uncached(self):
+        try:
+            rows = json.loads((pathlib.Path(self.live) / self.commands.lock).read_text("utf-8"))
+            doc = json.loads((pathlib.Path(self.live) / self.commands.exempt).read_text("utf-8"))
+            exempt = [e["id"] for e in doc["exempt"]]
+            if not isinstance(rows, list) or not all(isinstance(i, str) for i in exempt):
+                raise ValueError("not a list of gate rows and exempt ids")
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            return None, "the carry rules (%s, %s) could not be read: %s" % (
+                self.commands.lock,
+                self.commands.exempt,
+                exc,
+            )
+        return land_delta.uncached_gates(rows, exempt), ""
 
     def selects(self, paths):
         """The gate ids the runner's touched set names for `paths`, in the runner's order."""
@@ -3088,8 +3115,12 @@ def _batch_base(gates, lock, run, marker, touched, live):
             live, "rev-list", "--first-parent", "-n", str(land_delta.WALK_LIMIT + 1), "HEAD"
         ).stdout.split()
 
+    uncached, problem = gates.uncached()
+    if problem:
+        emit("base: %s; no cached status is trusted" % problem)
+        uncached = frozenset(marker.known)
     base = land_delta.valid_base(
-        marker, first_parent, lambda sha: _diff_paths(live, sha), gates.selects
+        marker, first_parent, lambda sha: _diff_paths(live, sha), gates.selects, uncached=uncached
     )
     emit("base: %s" % base.why)
     ids = land_delta.base_run_ids(touched, base)
@@ -3576,7 +3607,9 @@ def _land_batch_locked(leases, me, run, **kw):
         1 if withheld else 0,
         "%d withheld of %d" % (withheld, len(ids)) if withheld else "",
     )
-    areas = land_delta.group_areas(cycle.new_red, delta, gates.selects, findings)
+    areas = land_delta.group_areas(
+        cycle.new_red, delta, gates.selects, findings, uncached=gates.uncached()[0] or ()
+    )
     # 6. The tail of every lease that is green, with one after-picks for the batch.
     dirty_before = _dirty_digests(live)
     ticked, failed = _batch_tail(landed, outcome, me, run, kw)
