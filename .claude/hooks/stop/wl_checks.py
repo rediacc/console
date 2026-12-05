@@ -6567,6 +6567,29 @@ def _stop_landed_work(ns):
     ns.update(R.exports(locals(), ("b", "exc", "p")))
 
 
+def commit_review_texts(root, state, review_view, items, session_id):
+    """(block, malformed, note) of the per-commit review state `state` for the Stop hook: `wl_review.stop_texts` with this session's live `[>]` items as holders (`review_view` is `review_items`, which already demoted a dead worker's lease to `!`, so the block names one and the in-flight route runs as printed), and with the fix of an open finding that sits in an unlanded lease (`wl_worktrees.review_fixes`, read only while a finding would block) moved from the block to the note. A reader that raises is recorded (`commit-review-lease-fixes`) and the finding keeps blocking."""
+    import wl_review
+
+    holders = sorted(
+        r["id"]
+        for r in items
+        if review_view.get(r["id"], ("",))[0] == ">" and C.owned_by_me(r.get("owner"), session_id)
+    )
+    fixes = {}
+    open_ids = wl_review.open_blocking_ids(state)
+    if open_ids:
+        try:
+            import wl_worktrees
+
+            fixes = wl_worktrees.review_fixes(root, open_ids)
+        except Exception as exc:
+            note_read_failure("commit-review-lease-fixes", exc)
+    return wl_review.stop_texts(
+        state, holders=holders, lease_fixes=fixes, me=(session_id or "")[:8]
+    )
+
+
 def _stop_ci_queue(ns):
     """Segment "ci-queue" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
@@ -6666,24 +6689,8 @@ def _stop_ci_queue(ns):
             % (type(exc).__name__, str(exc)[:160]),
         )
     if _rv is not None:
-        # This session's live `[>]` items (review_items already demoted a dead worker's lease to `!`): the block names one, so the in-flight route runs as printed.
-        _rv_holders = sorted(
-            r["id"]
-            for r in fold.items
-            if _rv_items.get(r["id"], ("",))[0] == ">" and C.owned_by_me(r.get("owner"), session_id)
-        )
-        # An open finding whose fix commit sits in an unlanded lease waits on that landing as a note (wl_worktrees.review_fixes); the leases are read only while a finding would block.
-        _rv_fixes = {}
-        _rv_open = wl_review.open_blocking_ids(_rv)
-        if _rv_open:
-            try:
-                import wl_worktrees
-
-                _rv_fixes = wl_worktrees.review_fixes(root, _rv_open)
-            except Exception as exc:
-                note_read_failure("commit-review-lease-fixes", exc)
-        _rv_block, _rv_bad, _rv_note = wl_review.stop_texts(
-            _rv, holders=_rv_holders, lease_fixes=_rv_fixes, me=(session_id or "")[:8]
+        _rv_block, _rv_bad, _rv_note = commit_review_texts(
+            root, _rv, _rv_items, fold.items, session_id
         )
         if _rv_bad:
             vadd("commit-review-malformed", True, _rv_bad)

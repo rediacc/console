@@ -5,14 +5,18 @@
 
 from __future__ import annotations
 
+import ast
+import inspect
 import json
 import os
 import subprocess
+import textwrap
 
 import pytest
 
 from rediacc_hooks.tests import wlfix
 
+CK = wlfix.import_wl("wl_checks")
 R = wlfix.import_wl("wl_review")
 W = wlfix.import_wl("wl_worktrees")
 
@@ -184,3 +188,60 @@ def test_open_blocking_ids_leaves_out_a_finding_a_live_item_already_holds(repo):
     assert R.open_blocking_ids(st) == [FID]
     leased = R.branch_state(repo, BRANCH, repos=(), items={"abcd1234": (">", "fixing %s" % FID)})
     assert R.open_blocking_ids(leased) == []
+
+
+# ---- the Stop hook's own wiring (review a6f4520a.3) ---------------------------------------------
+
+
+def test_the_stop_hook_moves_a_lease_fixed_finding_from_the_block_to_the_note(repo):
+    tree = _lease(repo, "w1")
+    _commit(tree, "fix(x): release the lock\n\nFixes-Review: %s" % FID)
+    block, bad, note = CK.commit_review_texts(repo, _state(repo), {}, [], ME)
+    assert block == ""
+    assert bad == ""
+    assert "unlanded lease w1" in note, note
+    assert FID in note, note
+
+
+def test_the_stop_hook_keeps_blocking_without_a_lease_fix_and_when_the_lease_reader_fails(
+    repo, monkeypatch
+):
+    tree = _lease(repo, "w1")
+    _commit(tree, "fix(x): release the lock\n\nFixes-Review: %s" % FID)
+
+    def boom(*_a, **_k):
+        raise RuntimeError("worktree store unreadable")
+
+    monkeypatch.setattr(W, "review_fixes", boom)
+    CK.READ_FAILURES.clear()
+    block, _bad, note = CK.commit_review_texts(repo, _state(repo), {}, [], ME)
+    assert "OPEN PER-COMMIT REVIEW FINDING(S)" in block, block
+    assert FID in block, block
+    assert "unlanded lease" not in note
+    assert "worktree store unreadable" in CK.READ_FAILURES["commit-review-lease-fixes"]
+
+
+def test_the_stop_hook_names_this_sessions_live_item_as_a_holder(repo):
+    items = [{"id": "abcd1234", "owner": ME}, {"id": "ffff0000", "owner": "0ddba11c"}]
+    view = {"abcd1234": (">", "x"), "ffff0000": (">", "y")}
+    block, _bad, _note = CK.commit_review_texts(repo, _state(repo), view, items, ME)
+    assert "abcd1234" in block, block
+    assert "ffff0000" not in block, block
+
+
+def test_the_stop_segment_routes_the_block_to_vadd_and_the_note_to_the_queue():
+    tree = ast.parse(textwrap.dedent(inspect.getsource(CK._stop_ci_queue)))
+    calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)]
+
+    def keyed(fn, key):
+        return [
+            c
+            for c in calls
+            if c.func.id == fn
+            and any(isinstance(a, ast.Constant) and a.value == key for a in c.args)
+        ]
+
+    assert [c.func.id for c in calls].count("commit_review_texts") == 1
+    assert keyed("vadd", "commit-review"), "the block rides vadd under `commit-review`"
+    assert keyed("outq_add", "commit-review-note"), "the note rides the advisory queue"
+    assert not keyed("vadd", "commit-review-note")
