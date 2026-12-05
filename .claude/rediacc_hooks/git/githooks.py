@@ -216,7 +216,8 @@ def commit_msg(argv: list[str]) -> int:
                 % (", ".join(offenders[:8]) or "(no staged path)")
             )
     return (
-        lease_pr_task_refusal(msg, repo)
+        lease_trailer_block_refusal(msg, repo)
+        or lease_pr_task_refusal(msg, repo)
         or lease_plan_box_refusal(msg, repo)
         or lease_owns_reported_refusal(msg, repo)
         or release_note_refusal(msg, repo, paths)
@@ -282,6 +283,53 @@ def _main_branch(main: str) -> str:
     except (OSError, subprocess.SubprocessError):
         return ""
     return done.stdout.strip() if done.returncode == 0 else ""
+
+
+TRAILER_PARSE_TIMEOUT_S = 30
+#: The trailer keys `land` reads (`worktree_lease._problems`, `release_notes.refusal`, the Owns-Reported check); each must sit in the message's trailer block.
+LEASE_TRAILER_KEYS = ("PR-TASK:", "Plan-Box:", "Release-Note:", "Owns-Reported:")
+
+
+def lease_trailer_block_refusal(msg: str, repo: str) -> int:
+    """A required key that appears in the message but not in the trailer block git parses (#7ec337c4). Three lease commits put `PR-TASK:` and `Plan-Box:` straight after the last body line; git parses no trailers from that shape, `land` refused them, and the regexes of the other lease checks had admitted them. The parse is `git interpret-trailers --parse`, the reader `land` runs, so the two cannot disagree."""
+    lease = cp.lease_root(repo) if repo else ""
+    if not lease:
+        return 0
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("GIT_") or k.startswith("GIT_CONFIG")
+    }
+    try:
+        done = subprocess.run(
+            ["git", "-C", lease, "interpret-trailers", "--parse"],
+            input=msg,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=TRAILER_PARSE_TIMEOUT_S,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return _refuse("UNCHECKED: the commit trailers could not be parsed (%s)." % exc)
+    if done.returncode != 0:
+        return _refuse(
+            "the commit trailers cannot be parsed: %s"
+            % (done.stderr.strip() or "git interpret-trailers rc %d" % done.returncode)
+        )
+    parsed = done.stdout.splitlines()
+    stray = [
+        key
+        for key in LEASE_TRAILER_KEYS
+        if any(line.startswith(key) for line in msg.splitlines())
+        and not any(line.startswith(key) for line in parsed)
+    ]
+    if not stray:
+        return 0
+    return _refuse(
+        "this commit from the lease tree %s has %s outside the trailer block: git parses a trailer only when it follows a BLANK LINE after the last body line, so the line before the first trailer must be empty (`land` would refuse it as carrying no trailer).\n"
+        % (lease, ", ".join("`%s`" % k for k in stray))
+    )
 
 
 def lease_pr_task_refusal(msg: str, repo: str) -> int:

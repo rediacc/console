@@ -291,3 +291,34 @@ def test_pr_task_hook_runs_under_a_real_git_commit(epics):
         check=False,
     )
     assert admitted.returncode == 0, admitted.stderr
+
+
+# --------------------------------------------------------------------------- trailers read the way git reads them (#7ec337c4) ---------------------------------------------------------------------------
+# Three lease commits carried `PR-TASK:` and `Plan-Box:` lines straight after the last body line, with no blank line. Git parses no trailers from that shape, `land` refused them with "no PR-TASK trailer", and the hook's own regex had accepted them. `lease_trailer_block_refusal` asks `git interpret-trailers --parse`, the reader `land` uses.
+NO_BLANK_LINE = "chore(x): a subject\n\nA body line.\nPR-TASK: %s\n%s" % (EPIC, NONE_BOX)
+
+
+def test_lease_trailers_after_a_body_line_without_a_blank_line_are_refused(
+    epics, monkeypatch, tmp_path, capsys
+):
+    _main, lease, _plain = epics
+    assert _run(monkeypatch, tmp_path, lease, NO_BLANK_LINE) == 1
+    err = capsys.readouterr().err
+    assert "BLANK LINE" in err
+    assert "PR-TASK:" in err
+    assert "Plan-Box:" in err
+
+
+def test_lease_trailers_control_a_well_formed_message_is_admitted(epics, monkeypatch, tmp_path):
+    _main, lease, _plain = epics
+    assert _run(monkeypatch, tmp_path, lease, BODY + "PR-TASK: %s\n" % EPIC + NONE_BOX) == 0
+
+
+def test_lease_trailers_control_a_message_without_pr_task_is_still_refused(
+    epics, monkeypatch, tmp_path, capsys
+):
+    _main, lease, _plain = epics
+    assert _run(monkeypatch, tmp_path, lease, BODY + NONE_BOX) == 1
+    err = capsys.readouterr().err
+    assert "carries no PR-TASK trailer" in err
+    assert "BLANK LINE" not in err
