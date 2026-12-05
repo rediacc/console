@@ -43,21 +43,38 @@ HAND = "scripts/hand.py"
 HAND_TEXT = "open('scripts/ci-runner/" + "manifest.ts', 'w').write('')\n"
 
 
+ADDED = ".claude/rediacc_hooks/guards/test-block_scratch_added.py"
+SCRATCH_NEW = ".claude/rediacc_hooks/guards/test-block_scratch_new.py"
+
+
 def _checkout():
-    """A git checkout holding the hook suite tracked at HEAD and then edited, two uncovered copies of it, and a hand-writing script."""
-    for rel, text in ((SUITE, "# at HEAD\n"), (HAND, HAND_TEXT)):
+    """A git checkout holding hook suites tracked at HEAD and then edited, two uncovered copies of one, and a hand-writing script.
+
+    SUITE and ADDED hold the scratch-world text at HEAD, as the real suites do; SUITE's edit adds a comment, ADDED's adds a hand write of the manifest (review f690564a.1), and SCRATCH_NEW's edit adds the scratch-world writes to a suite that had none."""
+    for rel, text in (
+        (SUITE, SUITE_TEXT),
+        (ADDED, SUITE_TEXT),
+        (SCRATCH_NEW, "# at HEAD\n"),
+        (HAND, HAND_TEXT),
+    ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
         (CHECKOUT / rel).write_text(text, encoding="utf-8")
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
     for argv in (
         ["git", "init", "-q", str(CHECKOUT)],
-        [*git, "-C", str(CHECKOUT), "add", "--", SUITE],
+        [*git, "-C", str(CHECKOUT), "add", "--", SUITE, ADDED, SCRATCH_NEW],
         [*git, "-C", str(CHECKOUT), "commit", "-q", "--no-verify", "-m", "seed"],
     ):
         subprocess.run(argv, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for rel in (SUITE, OUTSIDE, UNTRACKED):
+    for rel, text in (
+        (SUITE, SUITE_TEXT + "# edited past HEAD\n"),
+        (ADDED, SUITE_TEXT + HAND_TEXT),
+        (SCRATCH_NEW, SUITE_TEXT),
+        (OUTSIDE, SUITE_TEXT),
+        (UNTRACKED, SUITE_TEXT),
+    ):
         (CHECKOUT / rel).parent.mkdir(parents=True, exist_ok=True)
-        (CHECKOUT / rel).write_text(SUITE_TEXT, encoding="utf-8")
+        (CHECKOUT / rel).write_text(text, encoding="utf-8")
 
 
 def here(cmd):
@@ -72,6 +89,10 @@ SCRIPTS = [
     ("a tracked hook suite edited past HEAD", here("python3 " + SUITE), False),
     ("the same suite by absolute path", here("python3 %s/%s" % (CHECKOUT, SUITE)), False),
     ("the same suite through runpy", here(runpy_of(SUITE)), False),
+    ("a tracked suite whose edit adds a hand write", here("python3 " + ADDED), True),
+    ("that suite through runpy", here(runpy_of(ADDED)), True),
+    ("that suite through a cd", here("cd .claude && python3 ../" + ADDED), True),
+    ("a tracked suite whose edit adds scratch writes", here("python3 " + SCRATCH_NEW), True),
     ("the suite text outside the hook suites", here("python3 " + OUTSIDE), True),
     ("an untracked suite beside the hook suites", here("python3 " + UNTRACKED), True),
     ("an untracked suite through runpy", here(runpy_of(UNTRACKED)), True),
@@ -98,6 +119,26 @@ SCRIPTS = [
         here("python3 -c \"open('scripts/ci-runner/" + "manifest.ts','w').write('')\""),
         True,
     ),
+    # Review f690564a.3: an import runs the module's file as a script run would.
+    (
+        "that script imported from its directory",
+        here("cd scripts && python3 -c 'import hand'"),
+        True,
+    ),
+    ("that script run as a module", here("cd scripts && python3 -m hand"), True),
+    ("that script as a submodule import", here("python3 -c 'from scripts import hand'"), True),
+    (
+        "that script through importlib.import_module",
+        here("cd scripts && python3 -c \"import importlib; importlib.import_module('hand')\""),
+        True,
+    ),
+    (
+        "that script through __import__",
+        here("cd scripts && python3 -c \"__import__('hand')\""),
+        True,
+    ),
+    ("stdlib imports beside it", here("cd scripts && python3 -c 'import os, json'"), False),
+    ("a module run of the stdlib", here("cd scripts && python3 -m json.tool /dev/null"), False),
     ("runpy of a script that does not exist", here(runpy_of("scripts/none.py")), False),
     ("a reader of the hand script", here("cat " + HAND), False),
 ]

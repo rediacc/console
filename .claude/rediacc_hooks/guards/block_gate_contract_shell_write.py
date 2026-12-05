@@ -4,17 +4,21 @@ WHY (agent/plans/PLAN-ciquick-gate-contract.md C2). The edit half judges the con
 
 WHAT COUNTS AS A WRITE, read by the lexer and never by a regex over the raw text, so `cat`, `grep`, `jq`, `git diff` and `git commit -- <path>` all pass: every record of the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, `rm`, a Python write call's string target) judged where it lands, and interpreter code (node, perl, ruby, Python the walk does not parse) with a line naming either file beside write code.
 
-A SCRIPT IS JUDGED BY WHAT IT IS (#f71672a0). The script a run executes is `shellscan.script_target`'s answer, the one shared resolver: a tracked hook suite (`.claude/rediacc_hooks/guards/test-*.py`, `.claude/rediacc_hooks/tests/**/test_*.py`) builds a scratch world through a base the Python walk cannot know (`tempfile.mkdtemp()`), which the walk reads as relative, so `python3 .claude/rediacc_hooks/guards/test-block_gate_contract_edit.py` edited past HEAD was refused as a hand write of manifest.ts; such a suite passes, edited or not. A Python program that loads a script by a literal path (`runpy.run_path`, `execfile`, `spec_from_file_location`, a literal inside `exec`/`compile`/`eval` such as `exec(open(p).read())`) is judged as `python3 <that script>` from the same directory, so `python3 -c "import runpy; runpy.run_path('w.py')"` is refused where `python3 w.py` is.
+A HOOK SUITE IS JUDGED BY WHAT ITS EDIT ADDS (#f71672a0, review f690564a.1). The script a run executes is `shellscan.script_target`'s answer, the one shared resolver. A tracked hook suite (`.claude/rediacc_hooks/guards/test-*.py`, `.claude/rediacc_hooks/tests/**/test_*.py`) builds a scratch world through a base the Python walk cannot know (`tempfile.mkdtemp()`), which the walk reads as relative, so `python3 .claude/rediacc_hooks/guards/test-block_gate_contract_edit.py` edited past HEAD was refused as a hand write of manifest.ts. Such a suite is judged against its own HEAD text: a write the committed version already makes is not counted again, and a write the edit adds is refused like any other. A suite git does not track is judged whole.
 
-RESIDUE: a path assembled from parts in non-Python code, a loader handed a computed path, and a tracked hook suite edited to write the real file, are not read. check:ci-gate-contract and check:ci-gates-lock still judge the result.
+A LOADED SCRIPT IS A RUN. A Python program that loads a script by a literal path (`runpy.run_path`, `execfile`, `spec_from_file_location`, a literal inside `exec`/`compile`/`eval` such as `exec(open(p).read())`) is judged as `python3 <that script>` from the same directory, so `python3 -c "import runpy; runpy.run_path('w.py')"` is refused where `python3 w.py` is. So is a module the run imports from its first sys.path entry (the script's directory, else the working directory): `import w`, `from p import w`, `importlib.import_module('w')`, `__import__('w')` and `python3 -m w` (review f690564a.3).
+
+RESIDUE: a path assembled from parts in non-Python code, and a loader handed a computed path, are not read. check:ci-gate-contract and check:ci-gates-lock still judge the result.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-block_gate_contract_shell_write.py` beside it and against its own DEFECT, never against a golden.
 """
 
 import ast
+import collections
 import os
 import re
 import shlex
+import tempfile
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import tables
@@ -37,8 +41,7 @@ HOOK_SUITE = re.compile(
 # Script loaders: a path one of these takes runs the script as `python3 <path>` would.
 _PATH_LOADERS = frozenset(("run_path", "execfile", "spec_from_file_location"))
 _CODE_LOADERS = frozenset(("exec", "compile", "eval"))
-LOADER_TEXT = re.compile(r"\b(run_path|execfile|spec_from_file_location|exec|compile|eval)\s*\(")
-QUOTED = re.compile(r"(['\"])([^'\"\n]+)\1")
+_MODULE_LOADERS = frozenset(("import_module", "__import__"))
 _LOAD_DEPTH = 3
 WRITE_CODE = re.compile(
     r"open\([^)]*,\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]|\.open\(\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]"
@@ -80,54 +83,86 @@ def _lands(path, cwd):
     return bool(TARGET.search(norm))
 
 
-def _tracked(path):
-    """Does the checkout holding `path` track it? Edited past HEAD or not: a hook suite is judged by what it is, not by whether it changed."""
+def _suite_head(path):
+    """The HEAD text of `path` when it is a hook suite its checkout tracks, else None: the committed version an edit is judged against."""
+    if not path or not os.path.isfile(path):
+        return None
+    real = os.path.realpath(path)
+    if not HOOK_SUITE.search(real.replace("\\", "/")):
+        return None
     done = hookio.run(
-        ["git", "--literal-pathspecs", "ls-files", "--error-unmatch", "--", os.path.basename(path)],
-        cwd=os.path.dirname(path) or ".",
+        ["git", "--literal-pathspecs", "show", "HEAD:./" + os.path.basename(real)],
+        cwd=os.path.dirname(real) or ".",
         capture_output=True,
+        text=True,
         check=False,
     )
-    return done.returncode == 0
+    return done.stdout if done.returncode == 0 else None
 
 
-def _sanctioned(path):
-    """Is `path` (a script a run executes, links followed) a tracked hook suite? Those write only the scratch world they make, often through a base (`tempfile.mkdtemp()`) the Python walk cannot know and so reads as relative (#f71672a0)."""
-    if not path or not os.path.isfile(path):
-        return False
-    return bool(HOOK_SUITE.search(os.path.realpath(path).replace("\\", "/"))) and _tracked(
-        os.path.realpath(path)
-    )
+def _script_findings(script, base, depth, suites):
+    """Every hand write `python3 <script>` run from `base` would make, as a list of `(path, how)`."""
+    direct = "python3 " + shlex.quote(script)
+    return list(_findings(direct, base, shellscan.write_records(direct, base), depth + 1, suites))
 
 
-def _loaded_literals(code):
-    """The string literals a Python program hands to a script loader: `runpy.run_path(p)`, `execfile(p)`, `spec_from_file_location(n, p)`, and every literal inside an `exec`/`compile`/`eval` call (`exec(open(p).read())`). Code that does not parse is read by LOADER_TEXT, a loader word and every quoted word on its line."""
+def _suite_additions(script, head, base, depth):
+    """The hand writes an edited hook suite makes that its HEAD text does not (review f690564a.1)."""
+    now = collections.Counter(_script_findings(script, base, depth, False))
+    if not now:
+        return []
+    with tempfile.TemporaryDirectory(prefix="gate-contract-head-") as scratch:
+        committed = os.path.join(scratch, os.path.basename(script))
+        with open(committed, "w", encoding="utf-8") as handle:
+            handle.write(head)
+        before = collections.Counter(_script_findings(committed, base, depth, False))
+    return list((now - before).elements())
+
+
+def _loaded(code):
+    """`(paths, modules)` a Python program loads: the string literals it hands to a path loader (`runpy.run_path(p)`, `execfile(p)`, `spec_from_file_location(n, p)`, every literal inside an `exec`/`compile`/`eval` call such as `exec(open(p).read())`), and the dotted names it imports (`import m`, `from p import m`, `importlib.import_module('m')`, `__import__('m')`). Code that does not parse runs nothing, so it loads nothing."""
     try:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError):
-        out = []
-        for line in code.splitlines():
-            if LOADER_TEXT.search(line):
-                out.extend(m.group(2) for m in QUOTED.finditer(line))
-        return out
-    out = []
+        return [], []
+    paths, modules = [], []
     for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
+            modules.append(node.module)
+            modules.extend("%s.%s" % (node.module, alias.name) for alias in node.names)
         if not isinstance(node, ast.Call):
             continue
         func = node.func
         name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-        if name in _PATH_LOADERS:
+        if name in _MODULE_LOADERS:
+            args, into = node.args[:1], modules
+        elif name in _PATH_LOADERS:
             args = node.args[1:2] if name == "spec_from_file_location" else node.args[:1]
-            args += [k.value for k in node.keywords if k.arg in ("path_name", "location")]
+            args, into = args + [k.value for k in node.keywords if k.arg == "location"], paths
         elif name in _CODE_LOADERS:
-            args = list(node.args) + [k.value for k in node.keywords]
+            args, into = list(node.args) + [k.value for k in node.keywords], paths
         else:
             continue
         for arg in args:
-            for leaf in ast.walk(arg):
-                if isinstance(leaf, ast.Constant) and isinstance(leaf.value, str):
-                    out.append(leaf.value)
-    return out
+            into.extend(
+                leaf.value
+                for leaf in ast.walk(arg)
+                if isinstance(leaf, ast.Constant) and isinstance(leaf.value, str)
+            )
+    return paths, modules
+
+
+def _module_files(names, home):
+    """The files under `home` the dotted module `names` resolve to (`m.py` or `m/__init__.py`), as the import system finds them with `home` first on sys.path."""
+    for name in names:
+        if not name or not all(part.isidentifier() for part in name.split(".")):
+            continue
+        stem = os.path.join(home, *name.split("."))
+        for found in (stem + ".py", os.path.join(stem, "__init__.py")):
+            if os.path.isfile(found):
+                yield found
 
 
 def _run_dir(run, cwd):
@@ -138,32 +173,61 @@ def _run_dir(run, cwd):
     return os.path.normpath(os.path.join(cwd, str(landed)))
 
 
-def _loaded_script(run, code, cwd, depth):
-    """The first hand write a script `code` loads by path would make, judged as a direct `python3 <script>` run from the same directory: `(path, how)`, or `(None, "")`."""
+def _loaded_scripts(run, text, kind, cwd, depth):
+    """Every hand write a script the Python run loads would make (a literal path, an import, a `-m` module), judged as a direct `python3 <script>` run from the same directory (review f690564a.3)."""
     if depth >= _LOAD_DEPTH:
-        return None, ""
+        return
     base = _run_dir(run, cwd)
-    for literal in _loaded_literals(code):
-        if not literal or len(literal) > shellscan.PATH_MAX or "\n" in literal or "\0" in literal:
+    loader = run.name.rsplit("/", 1)[-1]
+    if kind == "module":
+        paths, modules = [], [text]
+    else:
+        paths, modules = _loaded(text)
+    target = shellscan.script_target(run, cwd) if kind == "file" else None
+    # sys.path[0] is the script's own directory for a file, the working directory otherwise.
+    home = os.path.dirname(os.path.realpath(target)) if target else base
+    scripts = [p if os.path.isabs(p) else os.path.join(base, p) for p in paths if _plain(p)]
+    scripts += list(_module_files(modules, home))
+    for script in scripts:
+        if not os.path.isfile(script):
             continue
-        script = literal if os.path.isabs(literal) else os.path.join(base, literal)
-        if not os.path.isfile(script) or _sanctioned(script):
-            continue
-        direct = "python3 " + shlex.quote(os.path.realpath(script))
-        path, how = _offending(direct, base, shellscan.write_records(direct, base), depth + 1)
-        if how:
-            return path, "%s, loaded through %s" % (how, run.name.rsplit("/", 1)[-1])
-    return None, ""
+        for path, how in _script_findings(os.path.realpath(script), base, depth, True):
+            yield path, "%s, loaded through %s" % (how, loader)
 
 
-def _offending(cmd, cwd, records, depth=0):
+def _module_operand(argv):
+    """The module `python -m <name>` runs: options are read as CPython reads them, `-W`/`-X` taking a value, and `m` taking the rest of its bundle or the next word."""
+    k = 0
+    while k < len(argv):
+        arg = argv[k]
+        k += 1
+        if not arg.startswith("-") or arg in ("-", "--") or arg.startswith("--"):
+            return None
+        for i, letter in enumerate(arg[1:], 1):
+            if letter in "WX":
+                k += 0 if arg[i + 1 :] else 1
+                break
+            if letter == "m":
+                if arg[i + 1 :]:
+                    return arg[i + 1 :]
+                return argv[k] if k < len(argv) else None
+    return None
+
+
+def _plain(path):
+    return bool(path) and len(path) <= shellscan.PATH_MAX and "\n" not in path and "\0" not in path
+
+
+def _findings(cmd, cwd, records, depth=0, suites=True):
+    """Every hand write in `cmd` as `(path, how)`. With `suites`, a tracked hook suite's run yields only the writes its edit adds."""
+    suite_runs = set()
     for write in records:
-        sanctioned = write.how == "interpreter" and write.run is not None
-        if sanctioned and _sanctioned(shellscan.script_target(write.run, cwd, cmd)):
+        of_run = write.how == "interpreter" and write.run is not None and suites
+        if of_run and _suite_head(shellscan.script_target(write.run, cwd, cmd)) is not None:
             continue
         if write.how in _WRITES and _lands(write.path, cwd):
             name = write.run.name.rsplit("/", 1)[-1] if write.run is not None else "a command"
-            return write.path, "%s, %s" % (name, write.how)
+            yield write.path, "%s, %s" % (name, write.how)
     for run in shellscan.every_run(cmd):
         name = run.name.rsplit("/", 1)[-1]
         shebang = shellscan.shebang_interpreter(run, cwd, cmd)
@@ -171,21 +235,27 @@ def _offending(cmd, cwd, records, depth=0):
             name = shebang
         if not name.startswith(INTERPRETERS):
             continue
-        if _sanctioned(shellscan.script_target(run, cwd, cmd)):
+        target = shellscan.script_target(run, cwd, cmd)
+        head = _suite_head(target) if suites else None
+        if head is not None:
+            if target not in suite_runs:
+                suite_runs.add(target)
+                yield from _suite_additions(target, head, _run_dir(run, cwd), depth)
             continue
         text, kind = shellscan.interpreter_program(run, cmd, cwd)
         code = " ".join(run.argv) + "\n" + (text or "")
         if kind == "unjudgeable" and TARGET_TEXT.search(cmd) and WRITE_CODE.search(cmd):
-            return "a gate registry file", "%s code this hook cannot read" % name
+            yield "a gate registry file", "%s code this hook cannot read" % name
         for line in code.splitlines():
             m = TARGET_TEXT.search(line)
             if m and WRITE_CODE.search(line):
-                return m.group(0), "%s code" % name
-        if name.startswith("python") and text:
-            path, how = _loaded_script(run, text, cwd, depth)
-            if how:
-                return path, how
-    return None, ""
+                yield m.group(0), "%s code" % name
+        if name.startswith("python"):
+            module = _module_operand(run.argv)
+            if shellscan.program_parse(name, list(run.argv))[0] == "module" and module:
+                yield from _loaded_scripts(run, module, "module", cwd, depth)
+            elif text:
+                yield from _loaded_scripts(run, text, kind, cwd, depth)
 
 
 def run(ev):
@@ -196,7 +266,7 @@ def run(ev):
         cwd = ev.default(("cwd",), str(hookio.repo_root()))
     except RuntimeError:
         cwd = ev.cwd
-    path, how = _offending(cmd, cwd, shellscan.event_write_records(ev))
+    path, how = next(_findings(cmd, cwd, shellscan.event_write_records(ev)), (None, ""))
     if not how:
         return hookio.ALLOW
     ev.warn_raw(MESSAGE % (path, how))
