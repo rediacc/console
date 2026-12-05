@@ -782,6 +782,34 @@ def test_e266e2b6_the_stop_hook_reads_the_land_lock_by_the_same_rule(world):
     assert not checks.land_lock_held(world.repo)
 
 
+# Review 86a9c663.1, 801b5b40.3, 21857c29.2/.3: a lock that exists but names no usable pid is held, by BOTH readers, and never reaches `os.kill`.
+UNUSABLE_LOCKS = {
+    "undecodable": b"\xff\xfe\x00\xff",
+    "empty": b"",
+    "no leading digits": b"lease-x\n",
+    "zero": b"0 lease-x\n",
+    "unicode digit": "\u00b2 lease-x\n".encode("utf-8"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(UNUSABLE_LOCKS))
+def test_a_lock_naming_no_usable_pid_is_held_by_both_readers(world, name, monkeypatch):
+    checks = wlfix.import_wl("wl_checks")
+    _land_lock(world).write_bytes(UNUSABLE_LOCKS[name])
+    killed = []
+    monkeypatch.setattr(os, "kill", lambda pid, _sig: killed.append(pid))
+    assert checks.land_lock_held(world.repo), "the Stop hook reads %s as held" % name
+    assert R._land_lock_live(_land_lock(world)), "the review hook reads %s as held" % name
+    assert killed == [], "a pid that is no pid never reaches kill(2): %r" % killed
+
+
+def test_no_lock_file_is_held_by_neither_reader(world):
+    checks = wlfix.import_wl("wl_checks")
+    assert not _land_lock(world).exists()
+    assert not checks.land_lock_held(world.repo)
+    assert not R._land_lock_live(_land_lock(world))
+
+
 def test_a_land_lock_naming_a_dead_pid_prints_the_note_as_today(world):
     sha = _fresh_review(world)
     _land_lock(world).write_text("%d\n" % _dead_pid(), encoding="utf-8")

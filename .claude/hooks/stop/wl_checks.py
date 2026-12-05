@@ -3361,7 +3361,7 @@ def red_unrouted_stop_rows(event, session_id, root):
 
 
 def land_lock_held(root):
-    """True when `<git-common-dir>/rediacc-land.lock` of `root` names, in its first word, a pid that is still a running land (the file `worktree_land_run.take_land_lock` writes, live by the same `land_holder_alive` rule). No file, an unreadable or pidless one, a dead pid, a zombie and a pid that is no land read False."""
+    """True when `<git-common-dir>/rediacc-land.lock` of `root` is held: its first word names a pid that is still a running land (the file `worktree_land_run.take_land_lock` writes, live by the same `land_holder_alive` rule). A lock file that exists but cannot be read or decoded, or whose first word is no usable pid (empty, not ASCII digits, zero), is held too, since its holder cannot be shown gone; `wl_review._land_lock_live` reads it the same way. No file, a dead pid, a zombie and a pid that is no land read False."""
     try:
         common = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "--git-common-dir"],
@@ -3375,10 +3375,12 @@ def land_lock_held(root):
         words = (
             (pathlib.Path(root) / common / "rediacc-land.lock").read_text(encoding="utf-8").split()
         )
-        if not words or not words[0].isdigit():
-            return False
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (FileNotFoundError, subprocess.SubprocessError):
         return False
+    except (OSError, ValueError):
+        return True
+    if not words or not (words[0].isascii() and words[0].isdigit()) or int(words[0]) == 0:
+        return True
     return land_holder_alive(int(words[0]))
 
 

@@ -3276,14 +3276,14 @@ def _land_holder_alive(pid, proc="/proc"):
 
 
 def _land_lock_live(lock):
-    """True when `lock` (written by `worktree land <id> --all`) names a pid that is still a running land. An unreadable or pid-less lock is held, since its holder cannot be shown gone; a pid `kill -0` reports gone, a zombie and a pid that is no land release it (`_land_holder_alive`)."""
+    """True when `lock` (written by `worktree land <id> --all`) names a pid that is still a running land. A lock that exists but cannot be read or decoded, or whose first word is no usable pid (empty, not ASCII digits, zero), is held, since its holder cannot be shown gone; `wl_checks.land_lock_held` reads it the same way. A missing file, a pid `kill -0` reports gone, a zombie and a pid that is no land release it (`_land_holder_alive`)."""
     try:
         words = lock.read_text(encoding="utf-8").split()
     except FileNotFoundError:
         return False
     except (OSError, ValueError):
         return True
-    if not words or not words[0].isdigit():
+    if not words or not (words[0].isascii() and words[0].isdigit()) or int(words[0]) == 0:
         return True
     return _land_holder_alive(int(words[0]))
 
