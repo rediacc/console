@@ -248,6 +248,8 @@ class World(vm_check.Host):
                 else "guid-" + name.replace(":", "-")
             )
         self.ro_breach = over.pop("ro_breach", False)
+        # What A's session finds at B's mount path: "absent" (nothing there), "stub" (the detached mount's stub directory, mode 000, no mountpoint) or "restricted" (B's real mount, visible with a restrictive mode: `ls` refuses with the stub's exact line, and `mountpoint` says it is one).
+        self.b_mount = over.pop("b_mount", "absent")
         self.purge_rc = over.pop("purge_rc", 0)
         self.purge_out = over.pop("purge_out", "PURGED\n")
         self.purges: list[str] = []
@@ -812,9 +814,20 @@ class World(vm_check.Host):
             if self.ro_breach:
                 return vm_check.Result(0, ".rediacc.json\n")
             path = shlex.split(command)[-1]
+            if self.b_mount in ("stub", "restricted"):
+                return vm_check.Result(
+                    2, "", "ls: cannot open directory '%s': Permission denied" % path
+                )
             return vm_check.Result(
                 2, "", "ls: cannot access '%s': No such file or directory" % path
             )
+        if command.startswith("mountpoint ") and foreign:
+            path = shlex.split(command)[-1]
+            if self.ro_breach or self.b_mount == "restricted":
+                return vm_check.Result(0, "%s is a mountpoint\n" % path)
+            if self.b_mount == "stub":
+                return vm_check.Result(1, "%s is not a mountpoint\n" % path)
+            return vm_check.Result(32, "", "mountpoint: %s: No such file or directory" % path)
         written = re.fullmatch(r"echo vmc > (\S+)", command)
         if written:
             self.written.add(written.group(1))
@@ -7007,3 +7020,50 @@ def test_an_unparseable_disk_size_is_named_as_such(
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert "%s unmeasured: unparseable size: lsblk: not found" % WORKER in leg["detail"], leg
     assert "ssh rc=0" not in leg["detail"], leg
+
+
+# --------------------------------------------------------------------------- review 52177afc.1: V1.2 proves B's mount is not mounted in A's session
+
+
+def _mount_rows(receipt: dict[str, Any]) -> list[dict[str, Any]]:
+    return [r for r in _rows(receipt, "V1.2") if "mountpoint" in r["desc"]]
+
+
+def test_a_real_b_mount_with_a_restrictive_mode_fails_v12(tmp_path: pathlib.Path) -> None:
+    """Review 52177afc.1: B's real mount visible to A with a restrictive mode refuses `ls` with the stub's exact line, so the listing row alone passes; `mountpoint` from A's session says it IS a mountpoint, and V1.2 fails. CONTROL: test_the_detached_stub_passes_v12_through_mountpoint."""
+    world = make_world(tmp_path, b_mount="restricted")
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    rows = _mount_rows(receipt)
+    assert [r["verdict"] for r in rows] == ["FAIL"], rows
+    assert "is a mountpoint" in rows[0]["evidence"], rows
+    assert receipt["reason"]["detail"].startswith("V1.2"), receipt["reason"]
+
+
+@pytest.mark.parametrize("b_mount", ["stub", "absent"])
+def test_the_detached_stub_passes_v12_through_mountpoint(
+    tmp_path: pathlib.Path, b_mount: str
+) -> None:
+    """The control: the detached stub (`is not a mountpoint`) and a path A cannot see at all (`No such file or directory`) both pass the mountpoint row, and the run is VERIFIED."""
+    world = make_world(tmp_path, b_mount=b_mount)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert [r["verdict"] for r in _mount_rows(receipt)] == ["ok"], _rows(receipt, "V1.2")
+
+
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [
+        ("/mnt/rediacc/mounts/b is not a mountpoint\n", True),
+        ("mountpoint: /mnt/rediacc/mounts/b: No such file or directory", True),
+        ("/mnt/rediacc/mounts/b is a mountpoint\n", False),
+        ("/mnt/rediacc/mounts/b2 is not a mountpoint\n", False),
+        ("/mnt/rediacc/mounts/b/x is not a mountpoint\n", False),
+        ("", False),
+        ('{ "success": false, "command": "term connect" }', False),
+    ],
+)
+def test_mount_absent_reads_only_a_positive_answer_for_the_exact_path(
+    text: str, want: bool
+) -> None:
+    assert vm_check.mount_absent(text, "/mnt/rediacc/mounts/b") is want

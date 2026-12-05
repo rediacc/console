@@ -217,6 +217,14 @@ def listing_refused(text: str, path: str) -> bool:
     return any(stub.search(ln) for ln in lines)
 
 
+def mount_absent(text: str, path: str) -> bool:
+    """True when `mountpoint <path>` (the printing form, never `-q`) said nothing is mounted at `path` in the session: `<path> is not a mountpoint` (the detached mount's stub directory) or `No such file or directory` on a line naming `path` (A cannot see it at all). Only a positive answer for the exact path counts: `is a mountpoint`, a sibling or child path, an empty answer or a CLI envelope is not, so a failed `term connect` can never read as an absent mount."""
+    bare = path.rstrip("/")
+    absent = re.compile(r"(?:^|\s)%s/? is not a mountpoint\s*$" % re.escape(bare))
+    missing = re.compile(r"(?:^|[\s:])%s/?: %s\s*$" % (re.escape(bare), re.escape(NOT_VISIBLE)))
+    return any(absent.search(ln) or missing.search(ln) for ln in text.splitlines())
+
+
 # The CLI's file-write guard, and the one override the V1.3 write rows pass (see THE RULES).
 SKIP_FILE_WRITE_GUARD = "REDIACC_SKIP_FILE_WRITE_GUARD"
 WRITE_ROW_ENV = {SKIP_FILE_WRITE_GUARD: "1"}
@@ -4179,6 +4187,15 @@ class VmCheck:
             listing.rc != 0 and listing_refused(listing.text(), self.mount(b)),
             listing,
             evidence=listing.text(),
+        )
+        # A refused listing does not prove the mount is detached: B's real mount, visible to A with a restrictive mode, refuses `ls` with the stub's own `Permission denied` line (review 52177afc.1). `mountpoint` from A's session must say nothing is mounted there (the stub directory, or no path at all); the printing form, since `-q` answers only with an exit code a failed `term connect` shares.
+        probe = self.shell(self.ref(a), "mountpoint %s" % shlex.quote(self.mount(b)))
+        self.check(
+            "V1.2",
+            "A's session has no mount at B's path (mountpoint)",
+            probe.rc != 0 and mount_absent(probe.text(), self.mount(b)),
+            probe,
+            evidence=probe.text(),
         )
         for command in (
             "chmod 0777 %s" % shlex.quote(target),
