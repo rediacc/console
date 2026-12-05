@@ -1607,6 +1607,29 @@ def test_a_land_check_with_a_placeholder_is_named_and_skipped():
     assert any("placeholder" in line and "ls <id>" in line for line in lines), lines
 
 
+def test_a_land_check_with_a_quoted_tag_is_run_not_skipped():
+    """3a60a838.1: a tag inside quotes is a literal, so `grep -q "<div>" index.html` is a real check and is kept."""
+    lines: list[str] = []
+    found = run.check_commands(
+        [
+            "feat: x\n\nLand-Check: grep -q \"<div>\" index.html\nLand-Check: grep -q '<b-1>' a.html\n"
+        ],
+        lambda *_a: None,
+        lines.append,
+    )
+    assert found == ['grep -q "<div>" index.html', "grep -q '<b-1>' a.html"]
+    assert not any("placeholder" in line for line in lines), lines
+
+
+def test_control_an_unquoted_tag_beside_a_quoted_one_is_still_a_placeholder():
+    lines: list[str] = []
+    found = run.check_commands(
+        ['feat: x\n\nLand-Check: grep "<div>" <file>\n'], lambda *_a: None, lines.append
+    )
+    assert found == []
+    assert any("placeholder" in line and "<file>" in line for line in lines), lines
+
+
 # ---- `land --batch` (finding #401d5201): one generate and one gate run for many leases ----
 
 NONE_BOX = "feat: x\n\nPR-TASK: 1\nPlan-Box: none -- fixture commit that serves no plan box\n"

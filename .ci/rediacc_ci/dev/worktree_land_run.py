@@ -103,6 +103,12 @@ LAND_CHECK_RE = re.compile(r"^Land-Check:\s*(.+?)\s*$", re.MULTILINE)
 APPLY_TICKS_SUMMARY_RE = re.compile(r"^apply-ticks: \d+ row\(s\)", re.MULTILINE)
 ACCEPT_RE = re.compile(r"`([^`]+)`\s+rc 0\b")
 PLACEHOLDER_RE = re.compile(r"<[A-Za-z][\w-]*>")
+QUOTED_RE = re.compile(r"\"[^\"]*\"|'[^']*'")
+
+
+def has_placeholder(command):
+    """True when `command` holds a `<placeholder>` outside quotes (an unfilled template: the shell would read `<id>` as a redirect). A tag inside a quoted string, as in `grep -q "<div>" index.html`, is a literal and is no placeholder."""
+    return bool(PLACEHOLDER_RE.search(QUOTED_RE.sub("", command)))
 
 
 def continue_env():
@@ -1698,7 +1704,7 @@ def _boxes_of(messages):
 
 
 def check_commands(messages, box_text, emit):
-    """The check step's commands: each served box's backticked Accept commands followed by `rc 0`, then each `Land-Check:` trailer, in order and once each. A command with a `<placeholder>` is named and skipped."""
+    """The check step's commands: each served box's backticked Accept commands followed by `rc 0`, then each `Land-Check:` trailer, in order and once each. A command with an unquoted `<placeholder>` is named and skipped."""
     found: list[str] = []
     for plan, sig in _boxes_of(messages):
         text = box_text(plan, sig) or ""
@@ -1707,13 +1713,13 @@ def check_commands(messages, box_text, emit):
             continue
         accept = text.split("Accept:", 1)[1] if "Accept:" in text else text
         for command in ACCEPT_RE.findall(accept):
-            if PLACEHOLDER_RE.search(command):
+            if has_placeholder(command):
                 emit("note: skipped the Accept command with a placeholder: %s" % command)
             elif command not in found:
                 found.append(command)
     for message in messages:
         for command in LAND_CHECK_RE.findall(message):
-            if PLACEHOLDER_RE.search(command):
+            if has_placeholder(command):
                 emit("note: skipped the Land-Check command with a placeholder: %s" % command)
             elif command not in found:
                 found.append(command)
