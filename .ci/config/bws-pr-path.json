@@ -329,8 +329,8 @@
       "reason": "BLOCKER: the broad production Cloudflare token (Workers, D1, cache, DNS); agent/plans/PLAN-pr-path-ephemeral-credentials.md D5 gives PR jobs a scoped CLOUDFLARE_API_TOKEN_PREVIEW instead"
     },
     "CLOUDFLARE_API_TOKEN_PREVIEW": {
-      "class": "pr-safe",
-      "reason": "minted for the PR path alone (Workers Scripts Write, D1 Write and Turnstile Sites Write on the one account, no zone, cache, DNS, KV or R2 permission, no API Tokens grant); the preview deploy and its smoke test use it in place of the broad CLOUDFLARE_API_TOKEN. Cloudflare cannot scope Workers or D1 to a name prefix, so it can still touch production Workers and D1 until D6 removes it from the PR path (PLAN-pr-path-ephemeral-credentials D5 and Risks)"
+      "class": "release-only",
+      "reason": "BLOCKER: minted for the preview path (Workers Scripts Write, D1 Write and Turnstile Sites Write on the one account, no zone, cache, DNS, KV or R2 permission, no API Tokens grant), but Cloudflare cannot scope Workers or D1 to a name prefix, so it can write production Workers and D1; PR-controlled code in a pull-request job must not hold it (PLAN-pr-path-ephemeral-credentials D5 and Risks, D6 removes it from the PR path)"
     },
     "CLOUDFLARE_BREAKPOINT_TUNNEL_TOKEN": {
       "class": "release-only",
