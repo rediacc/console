@@ -540,3 +540,44 @@ def test_a_range_mixing_asked_and_run_evidence_still_reads_the_run(tmp_path, mon
     hp = _hotfix_module()
     why, _facts = hp.hotfix_refusal(str(w.root), w.base, w.tip, asked_ok=lambda _minute: True)
     assert "not a finished red run" in why, why
+
+
+def _tracer(tmp_path, code, said=""):
+    script = tmp_path / ("tracer-%d.py" % code)
+    script.write_text(
+        "import sys\nsys.stderr.write(%r)\nsys.exit(%d)\n" % (said, code), encoding="utf-8"
+    )
+    return script
+
+
+@pytest.mark.parametrize(
+    ("code", "needle"),
+    [
+        (0, "GREEN"),
+        (2, "UNCHECKED: ci-trace gave no verdict"),
+        (3, "UNCHECKED: ci-trace gave no verdict"),
+        (1, ""),
+    ],
+)
+def test_the_tracer_verdicts_each_reach_their_refusal(tmp_path, monkeypatch, code, needle):
+    """ci-trace exit 1 (RED) admits; 0 (GREEN) refuses as no evidence; any other code is UNCHECKED, never admitted."""
+    w = World(tmp_path)
+    monkeypatch.setenv("PATH", w.env["PATH"])
+    monkeypatch.setenv("FX_RUNS", w.env["FX_RUNS"])
+    hp = _hotfix_module()
+    monkeypatch.setattr(hp, "CI_TRACE", _tracer(tmp_path, code, "tracer said so"))
+    why = hp.run_refusal(str(w.root), w.base, RED_RUN)
+    if needle:
+        assert needle in why, why
+    else:
+        assert why == ""
+
+
+def test_a_ledger_that_cannot_be_written_refuses_the_row(tmp_path):
+    """A ledger path blocked by a regular file makes record() return the reason, not "" ."""
+    w = World(tmp_path)
+    hp = _hotfix_module()
+    (w.root / "agent").write_text("a file where the ledger directory belongs\n", encoding="utf-8")
+    why = hp.record(str(w.root), {"sha": w.tip}, "test")
+    assert "the ledger row cannot be written" in why, why
+    assert hp.record(str(tmp_path / "other-repo"), {"sha": w.tip}, "test") == ""
