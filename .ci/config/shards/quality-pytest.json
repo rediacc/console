@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T08:44:17.804Z",
+  "generatedAt": "2026-12-05T09:47:53.143Z",
   "legs": [
     {
       "index": 1,
@@ -396,6 +396,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_set_account_worker_secrets.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_test_d1_migrations.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_once_guard.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_bws_put_clipboard.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_landing_promote.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_dirty.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_snapshot.py",
