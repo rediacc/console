@@ -432,14 +432,14 @@ def test_a_continued_pick_under_a_live_land_lock_is_admitted(pick):
 
 
 def test_a_look_alike_land_beside_the_commit_is_refused(pick):
-    """A process with a land's argv and cwd and a lock naming it admits nothing when the commit does not run below it: both are the session's to forge."""
+    """A process with a land's argv and cwd and a lock naming it admits nothing when the commit does not run below it: both are the session's to forge. Such a land holds the lock with a pick stopped here, so the continue meets `land_pick_commit_refusal` before the region check (test_githook_land_pick_commit.py)."""
     pick.lock.write_text(
         "%d fixture-1\n" % pick.spawn(pick.w.repo, *_land_argv()), encoding="utf-8"
     )
     proc, moved = pick.proceed()
     assert proc.returncode != 0, "a forged land beside the commit was admitted"
     assert not moved
-    assert STALE_REGION in proc.stderr, proc.stderr[-2500:]
+    assert "its cherry-pick is stopped in this checkout" in proc.stderr, proc.stderr[-2500:]
     assert NOTE not in proc.stderr
 
 

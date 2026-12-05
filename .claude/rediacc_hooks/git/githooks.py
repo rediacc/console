@@ -6,7 +6,7 @@ WHAT EACH HOOK REFUSES (the rules are `commit_policy`'s, shared with the pre-bas
 
   commit-msg              an author or committer email under the reserved `.invalid` domain in this checkout's own repositories, a fixture repository excepted (`fixture_ident_refusal` below); a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
   reference-transaction   in the `prepared` state, a new `refs/heads/*` (old oid all zeros AND the name not yet resolving: a forced move of an existing branch also arrives with zeros, and is not a creation) that breaks the one-branch rule: outside a submodule, only from `main`, with no other live branch and an `MMDD-N` name; in a submodule, only the console's current branch name. LOCAL FACTS ONLY: no `gh`, so a branch counts as live until its upstream is gone.
-  pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file); in a lease tree neither generated-file check refuses on staleness, each prints a `landing-owned:` note instead (`_lease_tree`), and so does a running land's own `cherry-pick --continue` in the main checkout (`_land_pick`).
+  pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit, other than the land's own, in a checkout where a live `worktree land` holds the land lock and a cherry-pick is stopped (`land_pick_commit_refusal` below: any commit there clears `CHERRY_PICK_HEAD` and the land's continue fails); a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file); in a lease tree neither generated-file check refuses on staleness, each prints a `landing-owned:` note instead (`_lease_tree`), and so does a running land's own `cherry-pick --continue` in the main checkout (`_land_pick`).
   pre-push                a push sending or naming a pin under `refs/worktrees/`, from every repository; any push from a lease tree; a push to `main` other than the fast-forward fallback (one ref, a real commit, the live branch's pushed tip, the remote `main` its ancestor; box M2 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02) or the agent hotfix push (`[hotfix]` commits citing a red Console CI or CD run on `main` with a ci:quick receipt for the pushed tree; operator ruling 2026-12-05, `hotfix_push.py` beside this file, which also appends its row to `agent/ledgers/hotfix-pushes.jsonl`) or the GitLab mirror push (below), a delete of `main` included; a push creating a remote branch that is not the current one; a push of the backup paths that no VERIFIED backup receipt covers (box J10 of PLAN-backup-program, `backup_receipt_refusal` below). A line a live release run lists is admitted instead (box W1-D of PLAN-local-release, `_release_admitted` below). A push naming `refs/backup/**` meets the backup-ref rules instead of all of these (Design G of PLAN-local-first-delivery, `backup_push` below): the repository's pinned GitLab project only, nothing else in the push, create or fast-forward, immutable snapshots, and incremental session-link and secret scans.
 
 `post-commit` REFUSES NOTHING. In a lease tree it runs the `pin` verb of `.ci/rediacc_ci/dev/worktree_lease.py`, which moves `refs/worktrees/<id>` forward to HEAD, so a commit outlives its tree until it lands (agent/plans/PLAN-worktree-lease.md, Design 3). Outside a lease, it and `post-rewrite` and `post-merge` start the backup worker detached in a repository with a pinned `gitlab` remote, on a branch other than `main` (box G3 of PLAN-local-first-delivery, `spawn_backup` below). They run under the override too.
@@ -1585,8 +1585,11 @@ def lease_commit_refusal() -> int:
 
 
 def pre_commit(_argv: list[str]) -> int:
-    """The lease boundary, the staged Python's lint, then both generated-file checks, cheapest refusal first: the doc regions, then the registry's artifacts."""
+    """The lease boundary, a running land's stopped pick, the staged Python's lint, then both generated-file checks, cheapest refusal first: the doc regions, then the registry's artifacts."""
     code = lease_commit_refusal()
+    if code != 0:
+        return code
+    code = land_pick_commit_refusal()
     if code != 0:
         return code
     code = python_lint_pre_commit()
@@ -1654,6 +1657,26 @@ def _is_ancestor(pid: int, proc: str = "/proc") -> bool:
     return here == pid
 
 
+def _live_land(repo: str, common: str) -> tuple[int, str]:
+    """`(pid, label)` when `<common>/rediacc-land.lock` names, in its first word, a pid that is right now a `worktree land` run of the checkout `repo` (`wl_checks.argv_land` and `_same_checkout`); `(0, "")` for no lock, an empty or non-numeric one, a dead pid, a pid that is no land and a land of another checkout. `label` is the lock's second word, the lease or batch the land named. An unreadable lock or /proc entry raises OSError, and a Stop-hook module that cannot load raises ImportError, SyntaxError or AttributeError, for the caller to name."""
+    lock_name, checks = _land_readers()
+    try:
+        words = pathlib.Path(common, lock_name).read_text(encoding="utf-8").split()
+    except FileNotFoundError:
+        return 0, ""
+    if not words or not _LOCK_PID.fullmatch(words[0]):
+        return 0, ""
+    pid = int(words[0])
+    try:
+        raw = pathlib.Path("/proc", str(pid), "cmdline").read_bytes()
+    except FileNotFoundError:
+        return 0, ""
+    argv = [a.decode("utf-8", "replace") for a in raw.split(b"\0") if a]
+    if checks.argv_land(argv) and checks._same_checkout(pid, repo, "/proc"):
+        return pid, " ".join(words[1:2])
+    return 0, ""
+
+
 def _land_pick(repo: str) -> bool:
     """True when this commit is the continue of a pick a live `worktree land` of this checkout holds the land lock for."""
     if not repo:
@@ -1663,23 +1686,87 @@ def _land_pick(repo: str) -> bool:
     if not pick_head or not common or not os.path.isfile(pick_head):
         return False
     try:
-        lock_name, checks = _land_readers()
-        words = pathlib.Path(common, lock_name).read_text(encoding="utf-8").split()
-        if not words or not _LOCK_PID.fullmatch(words[0]):
-            return False
-        pid = int(words[0])
-        argv = [
-            a.decode("utf-8", "replace")
-            for a in pathlib.Path("/proc", str(pid), "cmdline").read_bytes().split(b"\0")
-            if a
-        ]
-        return bool(
-            checks.argv_land(argv)
-            and checks._same_checkout(pid, repo, "/proc")
-            and _is_ancestor(pid)
-        )
+        pid, _label = _live_land(repo, common)
+        return bool(pid and _is_ancestor(pid))
     except (ImportError, SyntaxError, AttributeError, OSError, ValueError):
         return False
+
+
+# NO COMMIT ENDS A RUNNING LAND'S STOPPED PICK (worklist #176c559e, PR-TASK 29d3123a, measured 2026-12-05). The land queue cherry-picks leases into the main checkout, and git clears `CHERRY_PICK_HEAD` on ANY successful commit there. Queue entry 103 (lease d778be9d-632) took HEAD's side of `scripts/data/doc-registry.md`, ran gen-docs and staged the resolution; the lead's `git commit -F <msg> -- <paths>` (a9dca4cfa5) landed in the same checkout at 23:49:01 CET, and the queue's next step, `continue 02bbf9cdd32c`, failed 9 s later with "error: no cherry-pick or revert in progress", so the lease did not land (`.git/rediacc-land-queue/103.log`). So a commit is refused while BOTH hold: a pick is in progress in this tree (`CHERRY_PICK_HEAD`, or a `sequencer` directory, under `git rev-parse --git-path`), and the land lock names a live land of this checkout by the same reading `_land_pick` uses (`_live_land`). The land's own commits run below it and pass (`_is_ancestor`): its `cherry-pick --continue` and every commit it makes after the picks, which meet no pick in progress anyway. A hand pick with no land holding the lock, a land of another checkout (the landing tree and every lease share this store but not its `CHERRY_PICK_HEAD`), and a lock with no live land pass. An unreadable lock or /proc entry, or a Stop-hook reader that cannot load, is named on stderr and passes: `_land_pick` and the Stop hook's `wl_checks.land_lock_held` read the same unknowns as no land, and this check follows them rather than refuse every commit of the checkout on a reading it cannot make.
+LAND_STATUS = "./run.sh worktree land --queue --status"
+
+
+def _running_queue_entries(common: str) -> str:
+    """The land queue's running entries as `entry <n> (<ids>), log <path>`, joined by `; `; "" for none, or a sentence naming why the queue could not be read."""
+    try:
+        queue = sp.import_from_ci("rediacc_ci.dev.land_queue")
+        running = [e for e in queue.fold(common).values() if e.get("state") == "running"]
+        return "; ".join(
+            "entry %s (%s), log %s"
+            % (e.get("n"), " ".join(e.get("ids") or ()), queue.log_path(common, e.get("n")))
+            for e in running
+        )
+    except (ImportError, SyntaxError, AttributeError, OSError, RuntimeError, TypeError) as exc:
+        return "the land queue could not be read (%s: %s)" % (type(exc).__name__, exc)
+
+
+def land_pick_commit_refusal() -> int:
+    """A commit outside a running land, made in the checkout where that land's cherry-pick is stopped (the section above)."""
+    repo = _repo()
+    if not repo:
+        return 0
+    found = _git(
+        [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-path",
+            "CHERRY_PICK_HEAD",
+            "--git-path",
+            "sequencer",
+            "--git-common-dir",
+        ]
+    ).splitlines()
+    if len(found) != 3:
+        sys.stderr.write(
+            "commit-policy hook: `git rev-parse --git-path` answered %r in %s, so whether a land's pick is stopped here is unknown; the commit is not held for it\n"
+            % (found, repo)
+        )
+        return 0
+    pick_head, sequencer, common = found
+    stopped = [
+        name
+        for name, path in (("CHERRY_PICK_HEAD", pick_head), ("sequencer", sequencer))
+        if os.path.exists(path)
+    ]
+    if not stopped:
+        return 0
+    lock = os.path.join(common, "rediacc-land.lock")
+    try:
+        pid, label = _live_land(repo, common)
+    except (ImportError, SyntaxError, AttributeError, OSError, ValueError) as exc:
+        sys.stderr.write(
+            "commit-policy hook: a cherry-pick is in progress here (%s) and the land lock %s could not be read (%s: %s), so whether a land holds it is unknown; the commit is not held for it\n"
+            % (" and ".join(stopped), lock, type(exc).__name__, exc)
+        )
+        return 0
+    if not pid or _is_ancestor(pid):
+        return 0
+    queue = _running_queue_entries(common)
+    return _refuse(
+        "a land holds %s (pid %d%s) and its cherry-pick is stopped in this checkout (%s).\n"
+        "A commit here now ends that pick: git clears CHERRY_PICK_HEAD on any successful commit,\n"
+        "and the land's own `cherry-pick --continue` then fails with \"no cherry-pick or revert in\n"
+        'progress", so the lease does not land.%s\n'
+        "Wait until the land finishes (`%s`), then commit."
+        % (
+            lock,
+            pid,
+            ", %s" % label if label else "",
+            " and ".join(stopped),
+            "\nRunning land queue: %s." % queue if queue else "",
+            LAND_STATUS,
+        )
+    )
 
 
 def _landing_owns(repo: str) -> str:
