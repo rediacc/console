@@ -4446,3 +4446,90 @@ def test_control_batch_gc_collecting_normally_prints_no_keep_note(repo, tmp_path
     rc, lines = land_batch([made[0]], gates=gates)
     assert rc == 0, lines
     assert not any("kept the tree" in line for line in lines), lines
+
+
+# ---- item #2fec2f8d: a batch leaves the checkout clean of what its generators wrote ----
+#
+# The follow-up generate runs the whole gen-docs but commits only its own paths, so docs/ci-overhaul/07-port-brief.md and scripts/data/doc-registry.md stayed dirty after batches 46 and 47 and the next batches deferred every lease on "the checkout holds uncommitted work its landing would meet".
+
+
+def _leaves_generated(monkeypatch, text="{\"generated\": 'left over'}\n", also=None):
+    """The batch body writes registry outputs after its last commit, as the follow-up gen-docs did."""
+    real = run._land_batch_locked
+
+    def locked(leases, me, run_, **kw):
+        rc = real(leases, me, run_, **kw)
+        live = leases[0].plan.live
+        _write(live, CONTRACT, text)
+        for rel, body in (also or {}).items():
+            _write(live, rel, body)
+        return rc
+
+    monkeypatch.setattr(run, "_land_batch_locked", locked)
+
+
+def test_2fec2f8d_a_red_batch_commits_the_generated_outputs_it_left(repo, tmp_path, monkeypatch):
+    registry_fixture(repo)
+    gates, _runs = fake_gates(tmp_path, red=["f1.txt"])
+    made = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    _leaves_generated(monkeypatch)
+    rc, lines = land_batch([made[0]], gates=gates)
+    assert rc == 1, lines
+    assert any("red: lease l1" in line for line in lines), lines
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == "", lines
+    assert (repo / CONTRACT).read_text() == "{\"generated\": 'left over'}\n"
+    assert [line for line in lines if line.startswith("clean: committed")] == [
+        "clean: committed the generated output(s) the batch left: %s" % CONTRACT
+    ], lines
+    assert "Release-Note: none -- batch leaves the checkout clean" in sh(
+        repo, "log", "-1", "--format=%B"
+    )
+
+
+def test_2fec2f8d_a_batch_that_landed_nothing_puts_back_what_it_wrote(repo, tmp_path, monkeypatch):
+    registry_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    made = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    monkeypatch.setattr(run, "_batch_picks", lambda *_a: ([], ["l1"], False))
+    _leaves_generated(monkeypatch)
+    before = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_batch([made[0]], gates=gates)
+    assert rc == 1, lines
+    assert sh(repo, "rev-parse", "HEAD") == before
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == "", lines
+    assert (repo / CONTRACT).read_text() == "{\"generated\": 'base'}\n"
+    assert any(line.startswith("clean: no lease landed") for line in lines), lines
+
+
+def test_2fec2f8d_control_a_green_batch_without_leftovers_says_nothing(repo, tmp_path):
+    registry_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    made = batch_lease(repo, "l1", {"contract/input.txt": "lease\n"})
+    rc, lines = land_batch([made[0]], gates=gates)
+    assert rc == 0, lines
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+    assert not any(line.startswith("clean:") for line in lines), lines
+    assert "regenerate contract" in sh(repo, "log", "--format=%s")
+
+
+def test_2fec2f8d_control_unrelated_dirty_paths_and_agent_records_stay_untouched(
+    repo, tmp_path, monkeypatch
+):
+    registry_fixture(repo)
+    _write(repo, "other.txt", "other session\n")
+    sh(repo, "add", "--", "other.txt")
+    sh(repo, "commit", "-q", "-m", "chore: other", "--", "other.txt")
+    gates, _runs = fake_gates(tmp_path, red=["f1.txt"])
+    made = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    _write(repo, "other.txt", "half an edit\n")
+    _write(repo, "scratch.txt", "untracked\n")
+    _leaves_generated(monkeypatch, also={"agent/ledgers/x.jsonl": "tick\n"})
+    rc, lines = land_batch([made[0]], gates=gates)
+    assert rc == 1, lines
+    assert (repo / "other.txt").read_text() == "half an edit\n"
+    assert (repo / "scratch.txt").read_text() == "untracked\n"
+    assert (repo / "agent/ledgers/x.jsonl").read_text() == "tick\n"
+    status = sh(repo, "status", "--porcelain", "--untracked-files=all").splitlines()
+    assert sorted(status) == sorted(
+        ["M other.txt", "?? scratch.txt", "?? agent/ledgers/x.jsonl"]
+    ), status

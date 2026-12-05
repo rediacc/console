@@ -1996,7 +1996,9 @@ def land_batch(
                 % (warm_head[:12], now[:12])
             )
             gates_run.cache.clear()
-        return _land_batch_locked(
+        start_head = git(live, "rev-parse", "HEAD").stdout.strip()
+        start_dirty = set(_status_paths(live))
+        rc = _land_batch_locked(
             leases,
             me,
             run,
@@ -2014,9 +2016,72 @@ def land_batch(
             bench_unapplied=bench_unapplied,
             tree_hold=tree_hold,
         )
+        return _leave_clean(live, run, lock, start_head, start_dirty, leases) or rc
     finally:
         tree_hold.release_all()
         lock.release()
+
+
+def _leave_clean(live, run, lock, start_head, start_dirty, leases) -> int:
+    """Whatever the batch's own generators wrote and left uncommitted is committed (a lease landed) or put back (HEAD did not move), so the next batch does not defer on it (item #2fec2f8d).
+
+    Finding: the follow-up generate runs the whole `gen-docs` but commits only `land_followups.GEN_PATHS`, so `docs/ci-overhaul/07-port-brief.md` and `scripts/data/doc-registry.md` stayed dirty after batches 46 and 47 and deferred the leases after them. Only a path that was clean when the batch started, is now dirty and is an output of a registry artifact is touched; `agent/**` (the tick and review records, which the lead commits in one batch) and every other dirty path stay as they are. Returns 1 when the sweep itself failed."""
+    outputs = [g for a in _registry(live).get("artifacts", []) for g in a.get("outputs", [])]
+    try:
+        left = [
+            p
+            for p in _status_paths(live)
+            if p not in start_dirty and not p.startswith("agent/") and _matches(outputs, p)
+        ]
+    except RuntimeError as exc:
+        run.step("clean generated", 1, str(exc))
+        return 1
+    if not left:
+        return 0
+    why = lock.take(LAND_TAIL_WAIT)
+    if why:
+        run.step("clean generated", 1, "%s; left dirty: %s" % (why, " ".join(left)))
+        return 1
+    if git(live, "rev-parse", "HEAD").stdout.strip() != start_head:
+        messages = [m for item in leases for m in _lease_messages(item.plan)]
+        body = [
+            "chore(land): commit the generated outputs the batch left uncommitted",
+            "",
+            "The batch's generators wrote %s after the last generate commit; landing commits them by path so the next batch does not defer on them."
+            % ", ".join(left),
+            "",
+            *_trailers(messages),
+            "Release-Note: none -- batch leaves the checkout clean",
+        ]
+        fd, msg = tempfile.mkstemp(prefix="land-clean-", suffix=".msg")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write("\n".join(body) + "\n")
+            rc = retry_lock(live, "add", "--", *left).returncode
+            done = retry_lock(live, "commit", "-F", msg, "--", *left) if not rc else None
+        finally:
+            os.unlink(msg)
+        rc = rc or done.returncode
+        detail = (done.stderr or done.stdout).strip()[-TAIL:] if done and rc else ""
+        if run.step("clean generated", rc, detail):
+            run.emit("stop: the generated outputs %s are left uncommitted" % " ".join(left))
+            return 1
+        run.emit("clean: committed the generated output(s) the batch left: %s" % " ".join(left))
+        return 0
+    tracked = set(git(live, "ls-files", "--", *left).stdout.split())
+    for rel in left:
+        if rel in tracked:
+            done = retry_lock(live, "restore", "--source=HEAD", "--worktree", "--", rel)
+            if done.returncode:
+                run.step("clean generated", 1, (done.stderr or done.stdout).strip()[-TAIL:])
+                return 1
+        else:
+            (pathlib.Path(live) / rel).unlink(missing_ok=True)
+    run.emit(
+        "clean: no lease landed, so the generated output(s) the batch wrote were put back: %s"
+        % " ".join(left)
+    )
+    return 0
 
 
 class _Landed(NamedTuple):
