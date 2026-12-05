@@ -21274,6 +21274,8 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     // READS private/renet/bin/renet (`go version -m`), so it waits for the `renet-bin` writers: on 2026-10-04 ci:quick ran it while check:ci-renet-types rebuilt the binary, `go version -m` met a half-written file ("unrecognized file format"), and the gate reported a credential leak that did not exist. It also reads packages/cli/dist/cli-bundle.cjs, which build:cli writes under `build-artifacts`.
     mutex: ['renet-bin', 'build-artifacts'],
+    // The built bundle is untracked, so paths cannot name it: the `build:cli` edge makes its sources the artifact hash this gate's input carries, so a rebuilt bundle moves the input. The renet binary derives from private/renet, which paths names.
+    needs: ['build:cli'],
     paths: [
       '.ci/config/well-known.env',
       '.ci/rediacc_ci/__init__.py',
@@ -21315,6 +21317,8 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     // READS the built binaries (private/bin/renet-*, private/renet/bin/renet*, dist/cli/rdc-*), so it waits for the writers of each: a half-written binary scans as a clean one or fails on a short read.
     mutex: ['renet-bin', 'build-artifacts'],
+    // The built binaries are untracked, so paths cannot name them: the `build:cli` edge covers dist/cli/rdc-*, and private/bin/renet-* and private/renet/bin/renet* derive from private/renet, which paths names.
+    needs: ['build:cli'],
     paths: [
       '.npmrc',
       'package.json',
