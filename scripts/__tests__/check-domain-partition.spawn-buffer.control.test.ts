@@ -42,6 +42,20 @@ exec ${realGit} "$@"
   { mode: 0o755 }
 );
 
+// VACUOUS guard: the planted listing must really be oversized, else the run below proves nothing about the buffer.
+const MIN_PLANTED_LISTING_BYTES = 1024 * 1024;
+const probe = spawnSync('git', ['ls-files'], {
+  encoding: 'utf8',
+  maxBuffer: 1 << 28,
+  env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
+});
+if ((probe.stdout ?? '').length < MIN_PLANTED_LISTING_BYTES) {
+  console.error(
+    `FAIL: VACUOUS: the planted git listing is ${(probe.stdout ?? '').length} bytes, floor ${MIN_PLANTED_LISTING_BYTES}; the fake git is not first on PATH, so the buffer is untested`
+  );
+  process.exit(1);
+}
+
 const r = spawnSync('npx', ['tsx', GATE], {
   cwd: REPO,
   encoding: 'utf8',
