@@ -8,7 +8,7 @@
  * same pair an in-tab tap seals, so a sealed run can carry it as its approval.
  */
 
-import { stepDigest } from '@rediacc/shared/advisory';
+import { stepDigest } from "@rediacc/shared/advisory";
 import {
   type ActionReceipt,
   blindSensitiveStep,
@@ -20,13 +20,16 @@ import {
   type ReceiptRefusal,
   type RequesterKind,
   summaryCommandLine,
-} from '@rediacc/shared/approval';
-import type { ContractCommand } from '@rediacc/shared/cli-contract';
-import type { SealedApproval } from '@rediacc/shared/config-crypto';
-import { t } from '../../i18n/index.js';
-import { ERROR_CODES } from '../../types/errors.js';
-import { CliExitError } from '../../utils/cli-exit-error.js';
-import type { ActionRequestPoll, ActionRequestServer } from './action-request-client.js';
+} from "@rediacc/shared/approval";
+import type { ContractCommand } from "@rediacc/shared/cli-contract";
+import type { SealedApproval } from "@rediacc/shared/config-crypto";
+import { t } from "../../i18n/index.js";
+import { ERROR_CODES } from "../../types/errors.js";
+import { CliExitError } from "../../utils/cli-exit-error.js";
+import type {
+  ActionRequestPoll,
+  ActionRequestServer,
+} from "./action-request-client.js";
 
 /** The first wait between two polls; the server admits one poll a second. */
 export const TAP_POLL_FIRST_MS = 1_500;
@@ -68,14 +71,17 @@ export interface TapReceipt {
 /** A tap that ended without a receipt for this command: declined, expired, or a receipt that does not admit it. */
 export class TapRefusedError extends CliExitError {
   constructor(
-    readonly reason: 'declined' | 'expired' | ReceiptRefusal,
+    readonly reason: "declined" | "expired" | ReceiptRefusal,
     message: string,
-    requestId: string
+    requestId: string,
   ) {
     super(ERROR_CODES.PERMISSION_DENIED, message, {
-      details: [`APPROVAL_${reason.toUpperCase().replaceAll('-', '_')}`, `request ${requestId}`],
+      details: [
+        `APPROVAL_${reason.toUpperCase().replaceAll("-", "_")}`,
+        `request ${requestId}`,
+      ],
     });
-    this.name = 'TapRefusedError';
+    this.name = "TapRefusedError";
   }
 }
 
@@ -89,8 +95,12 @@ function isTooFast(error: unknown): boolean {
 }
 
 /** Raise the request for a gated run and print where to approve it; answers the request and the poll secret. */
-async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string[]) {
-  // The digest is over the raw run, the one the executor and `admitRun` recompute; the step goes out blind (AP15, review 8a89f5a1.1), every sensitive value in its hashed form, which digests the same, so the account server recomputes the digest and holds the summary to it without ever holding the secret.
+async function raiseFor(
+  input: TapInput,
+  deps: TapDeps,
+  reasons: readonly string[],
+) {
+  // The digest is over the raw run, the one the executor and `admitRun` recompute; the step goes out blind (AP15, review 8a89f5a1.1), every sensitive value in its hashed form, which digests the same, so the account server recomputes the digest and holds the summary to it without the plain value. The hash is unsalted, so a low-entropy secret such as a short password can be guessed from it (review 2a4eea79.1).
   const run = {
     pathKey: input.entry.pathKey,
     params: input.run.params,
@@ -108,15 +118,17 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
       command: summaryCommandLine(input.entry, step),
       machine: input.machine ?? null,
       repo: input.repo ?? null,
-      grand: reasons.includes('grand'),
+      grand: reasons.includes("grand"),
       requesterLabel: input.requester.label,
       deviceLabel: input.requester.deviceLabel,
     },
     pollVerifier,
   });
-  deps.write(t('errors.approval.needsTap', { reasons: reasons.join(', ') }));
-  deps.write(t('errors.approval.approveAt', { url: raised.approveUrl }));
-  deps.write(t('errors.approval.matchCode', { code: raised.request.matchCode }));
+  deps.write(t("errors.approval.needsTap", { reasons: reasons.join(", ") }));
+  deps.write(t("errors.approval.approveAt", { url: raised.approveUrl }));
+  deps.write(
+    t("errors.approval.matchCode", { code: raised.request.matchCode }),
+  );
   return { request: raised.request, digest, pollSecret };
 }
 
@@ -128,7 +140,7 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
 async function pollOnce(
   deps: TapDeps,
   request: { id: string; expiresAt: string },
-  pollSecret: string
+  pollSecret: string,
 ): Promise<ActionRequestPoll | null> {
   let answer: ActionRequestPoll | null;
   try {
@@ -137,9 +149,13 @@ async function pollOnce(
     if (!isTooFast(error)) throw error;
     answer = null;
   }
-  if (answer && answer.status !== 'pending') return answer;
+  if (answer && answer.status !== "pending") return answer;
   if (!(deps.now() <= Date.parse(request.expiresAt) + TAP_POLL_MAX_MS)) {
-    throw new TapRefusedError('expired', t('errors.approval.expired'), request.id);
+    throw new TapRefusedError(
+      "expired",
+      t("errors.approval.expired"),
+      request.id,
+    );
   }
   return null;
 }
@@ -147,20 +163,33 @@ async function pollOnce(
 /** The checked receipt of a decided request, or the refusal of a decline, an expiry or a receipt for another run. */
 async function receiptOf(
   answer: ActionRequestPoll,
-  expected: { requestId: string; digest: string; requesterId: string; now: number }
+  expected: {
+    requestId: string;
+    digest: string;
+    requesterId: string;
+    now: number;
+  },
 ): Promise<TapReceipt> {
-  if (answer.status === 'declined') {
-    throw new TapRefusedError('declined', t('errors.approval.declined'), expected.requestId);
+  if (answer.status === "declined") {
+    throw new TapRefusedError(
+      "declined",
+      t("errors.approval.declined"),
+      expected.requestId,
+    );
   }
-  if (answer.status === 'expired') {
-    throw new TapRefusedError('expired', t('errors.approval.expired'), expected.requestId);
+  if (answer.status === "expired") {
+    throw new TapRefusedError(
+      "expired",
+      t("errors.approval.expired"),
+      expected.requestId,
+    );
   }
   const checked = await checkActionReceipt(answer.receipt, expected);
   if (!checked.ok) {
     throw new TapRefusedError(
       checked.reason,
-      t('errors.approval.receiptRefused', { reason: checked.reason }),
-      expected.requestId
+      t("errors.approval.receiptRefused", { reason: checked.reason }),
+      expected.requestId,
     );
   }
   return {
@@ -176,7 +205,10 @@ async function receiptOf(
  * name (nothing is raised); otherwise the checked receipt. Throws TapRefusedError on a decline, an expiry, or a
  * receipt that does not admit this exact command for this requester.
  */
-export async function requestTap(input: TapInput, deps: TapDeps): Promise<TapReceipt | null> {
+export async function requestTap(
+  input: TapInput,
+  deps: TapDeps,
+): Promise<TapReceipt | null> {
   const reasons = gateReasons(input.entry, input.run);
   if (reasons.length === 0) return null;
   const { request, digest, pollSecret } = await raiseFor(input, deps, reasons);
