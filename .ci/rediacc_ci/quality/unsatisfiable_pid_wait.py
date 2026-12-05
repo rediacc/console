@@ -7,7 +7,8 @@ THE SHAPE, the same one the guard anchors and one step wider:
   - a loop condition: `while` or `until` up to the `; do` that closes it (or the end of the logical line, for a `do` on the next line);
   - a liveness test on a command substitution: `-e`/`-d` on `/proc/$(...)`, `kill -0 $(...)` or `ps -p $(...)`. The guard leaves `kill -0` as a named v1 gap; a committed script has no such excuse, so this gate covers it, and `ps -p` is the third spelling of the same question;
   - the substitution is exactly `cat <one path> [2>/dev/null] || echo <fallback>`;
-  - the fallback is provably alive for as long as the loop runs: `1` (init) or `$$` (the waiting shell itself).
+  - the fallback is provably alive for as long as the loop runs: `1` (init) or `$$` (the waiting shell itself);
+  - the polarity makes the loop endless: the test is always true, so `while <alive>` and `until ! <alive>` never exit, while `while ! <alive>` and `until <alive>` exit at once and pass. A `!` is read when it stands directly before the test (`! [ -e /proc/...`, `[ ! -e /proc/...`, `! kill -0 ...`).
 
 A fallback of `0` (never alive, so an honest "not started yet"), any other literal, a variable, a one-shot `if`, and a `cat || echo 1` outside a liveness test (the ordinary read-with-default idiom) all pass: each is either not provably wrong or not an unbounded wait.
 
@@ -56,6 +57,8 @@ DO_CLOSE = re.compile(r";\s*do\b")
 LIVENESS = re.compile(
     r"(?:-[ed]\s+\"?/proc/|\bkill\s+-0\s+(?:--\s+)?\"?|\bps\s+(?:-\w+\s+)*-p\s*\"?)\$\("
 )
+# A `!` directly before a liveness test: `! [ -e /proc/...`, `[ ! -e /proc/...`, `! kill -0 ...`.
+NEGATED_BEFORE = re.compile(r"!\s*(?:(?:\[\[?|test)\s+)?$")
 LEFT_IS_BARE_CAT = re.compile(r"^\s*cat\s+[^|;&\s]+(?:\s*2>\s*/dev/null)?\s*$")
 RIGHT_IS_ECHO = re.compile(r"^\s*echo\s+(?:-[A-Za-z]+\s+)?(\S+)\s*$")
 
@@ -145,7 +148,11 @@ def offences_in(text):
         for head in LOOP_HEAD.finditer(line):
             close = DO_CLOSE.search(line, head.end())
             condition = line[head.end() : close.start() if close else len(line)]
+            until = "until" in head.group()
             for test in LIVENESS.finditer(condition):
+                # The test is always true (the fallback PID is alive), so `while` never exits on it and `until` never exits on its negation; the other two pairings exit at once.
+                if until != bool(NEGATED_BEFORE.search(condition[: test.start()])):
+                    continue
                 body = substitution(condition, test.end() - 1)
                 fallback = always_alive_fallback(body) if body is not None else None
                 if fallback is not None:
@@ -184,7 +191,7 @@ def planted_script(fallback):
 
 def selftest():
     """Both directions for every rule: what must fire, and the near miss that must not."""
-    ok = controls.Controls("unsatisfiable_pid_wait", 22)
+    ok = controls.Controls("unsatisfiable_pid_wait", 27)
 
     def n(text):
         return len(offences_in(text))
@@ -196,8 +203,33 @@ def selftest():
     ok.check("CONTROL: a variable fallback cannot be judged", n(planted_script('"$FALLBACK"')), 0)
     ok.check("FIRE: a quoted fallback", n(planted_script("'1'")), 1)
     ok.check(
-        "FIRE: `while` and `-d` read the same",
+        "FIRE: `while` on an alive test, with `-d`",
+        n("while [ -d /proc/$(cat x.pid || echo 1) ]; do sleep 1; done\n"),
+        1,
+    )
+    ok.check(
+        "FIRE: `until` on a negated `-d` test",
+        n("until ! [ -d /proc/$(cat x.pid || echo 1) ]; do sleep 1; done\n"),
+        1,
+    )
+    ok.check(
+        "CONTROL: `while ! alive` exits at once on the always-alive fallback",
         n("while ! [ -d /proc/$(cat x.pid || echo 1) ]; do sleep 1; done\n"),
+        0,
+    )
+    ok.check(
+        "CONTROL: `until alive` exits at once on the always-alive fallback",
+        n("until kill -0 $(cat x.pid 2>/dev/null || echo 1); do sleep 1; done\n"),
+        0,
+    )
+    ok.check(
+        "CONTROL: `while ! kill -0` exits at once",
+        n("while ! kill -0 $(cat x.pid || echo $$); do sleep 1; done\n"),
+        0,
+    )
+    ok.check(
+        "FIRE: `until [ ! -e ... ]`, the negation inside the brackets",
+        n("until [ ! -e /proc/$(cat x.pid || echo 1) ]; do sleep 1; done\n"),
         1,
     )
     ok.check(
