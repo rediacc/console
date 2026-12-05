@@ -22,4 +22,4 @@ Body-Sig: 59553d4fd5e09074
 Anchor: in-diff
 Claim: The new fake branch returns "subscription" for any argv ending in plan status, and the generic loop below still returns "subscription" for any argv containing subscription. If proof-tiers.json is reverted to ["subscription", "status"], the fake still answers the step the same way, so the test passes and cannot catch the argv change this commit makes.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed a635e2d1e241d75d18af566c929eca50f6cdf813 | d778be9d 2026-12-05T09:27:00Z

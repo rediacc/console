@@ -22,13 +22,13 @@ Body-Sig: 74b4ee26dc4d4f0f
 Anchor: in-diff
 Claim: The comment on refreshTokens.lastActiveAt cites migration 0198, but this commit ships the migration as 0200_org_security_session.sql, so a reader following the comment lands on the wrong migration.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed a23e255d49c4c106079a89e9ee9b2087eb95030f | d778be9d 2026-12-05T09:28:41Z
 
 ### 7bfa21db.2 [low] src/db/schema.ts:744
 Anchor: in-diff
 Claim: The comment on orgSecuritySettings.sessionIdleMinutes cites migration 0198, but the column is added by drizzle/0200_org_security_session.sql, so the reference is stale after the renumbering.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed a23e255d49c4c106079a89e9ee9b2087eb95030f | d778be9d 2026-12-05T09:28:41Z
 
 ### 7bfa21db.3 [low] tests/integration/org-security-session-policy.test.ts:1
 Anchor: in-diff

@@ -34,7 +34,7 @@ Resolution: fixed b0a6fe453793c54a79a64966c8063bb78779d8bb | d778be9d 2026-12-03
 Anchor: in-diff
 Claim: The boot-test evidence reader returns the same tree-level verdict for every company, so a specific company whose boot test never ran is green for boot-test as long as the template and case files exist; the per-company M1 cell for boot-test can no longer go red for that company.
 Class: other
-Resolution: open
+Resolution: not-a-bug | .ci/rediacc_ci/quality/deploy_inventory.py:566 boot-test verdict is tree-level on purpose (DI18) since every company boots from the shared template | d778be9d 2026-12-05T09:26:56Z
 
 ### d79b2da0.4 [low] .ci/rediacc_ci/quality/deploy_inventory.py:677
 Anchor: in-diff

@@ -22,4 +22,4 @@ Body-Sig: ba27df57ab67c41c
 Anchor: in-diff
 Claim: The summary format changes (exception line instead of 600-byte tail) but no assertion in this diff checks the new `CRASH`/summary text, so a later regression back to a caret row would not fail any test shown here.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed c16b95a0010f0f8d247d80b0adc3f39569bfe7d2 | d778be9d 2026-12-05T09:27:45Z

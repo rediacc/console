@@ -22,13 +22,13 @@ Body-Sig: 887ead0e00cc7dd2
 Anchor: in-diff
 Claim: `fs.existsSync` follows symlinks and returns false for a dangling symlink or a path under an unsearchable directory, so `leaseBase` returns '' and `changedFiles` silently takes the merge-base, the wrong base this commit says must be refused.
 Class: other
-Resolution: open
+Resolution: fixed 9a91e5dd8649eb85ed02af7761448a3717b01697 | d778be9d 2026-12-05T09:27:22Z
 
 ### fdafb2f5.2 [medium] scripts/ci-runner/__tests__/verify-changed.test.ts:200
 Anchor: in-diff
 Claim: The `throws` helper accepts any exception, so this check still passes if `changedFiles` fails for an unrelated reason (for example a git error) and never reaches `leaseBase`; nothing asserts the error names the record file.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 9a91e5dd8649eb85ed02af7761448a3717b01697 | d778be9d 2026-12-05T09:27:22Z
 
 ### fdafb2f5.3 [low] scripts/ci-runner/__tests__/verify-changed.test.ts:205
 Anchor: in-diff

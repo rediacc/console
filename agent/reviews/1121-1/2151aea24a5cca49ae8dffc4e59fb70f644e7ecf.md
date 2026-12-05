@@ -22,7 +22,7 @@ Body-Sig: 709ae72e53f16aed
 Anchor: in-diff
 Claim: The comment says the swap file 'is created once', but the guard at line 183 re-runs fallocate/mkswap/swapon on every bootstrap where no swap is active, including after a bridge reboot, because nothing persists the swap in /etc/fstab.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 009ba5dcf751d16b85ef2b78b1a52e3e841d3659 | d778be9d 2026-12-05T09:27:06Z
 
 ### 2151aea2.2 [low] .ci/media/bridge.sh:183
 Anchor: in-diff

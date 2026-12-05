@@ -22,7 +22,7 @@ Body-Sig: 3627f94ac9b02ec0
 Anchor: in-diff
 Claim: keepRunning's `work.catch(() => undefined)` silently drops a failure of the background session open after the 503 was sent, with no log, so a failed start leaves no trace for operators.
 Class: swallowed-error
-Resolution: open
+Resolution: fixed 6a03f4845e0a66523f3e0e7ca3e4d76b518a5a3a | d778be9d 2026-12-05T09:29:02Z
 
 ### aa3bebf9.2 [low] src/routes/console.ts:629
 Anchor: in-diff
