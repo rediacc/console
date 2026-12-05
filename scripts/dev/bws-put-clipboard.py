@@ -6,10 +6,9 @@ Usage: scripts/dev/bws-put-clipboard.py NAME [NAME ...]
 
 The first form stores what the clipboard holds now in every NAME. The second clears the clipboard, then for each group prints its LABEL and waits (up to 10 minutes) for a new clipboard value, so a run of secrets needs only one copy click each.
 
-A value goes through a 0600 file to `bws_env put --from-file` (a path, so the value is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. The value is never printed, only its length in bytes. An entry that does not exist yet is created. Only a trailing line end is dropped from the copy; a value with any other surrounding whitespace, a line break inside, or over 512 bytes is refused, and the clipboard is cleared on a refusal too.
+A value goes through a 0600 file to `bws_env put --from-file` (a path, so the value is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. A shred or clipboard clear that fails is named on stderr and makes the run exit 1; a --watch run whose first clear fails stops before reading. The value is never printed, only its length in bytes. An entry that does not exist yet is created. Only a trailing line end is dropped from the copy; a value with any other surrounding whitespace, a line break inside, or over 512 bytes is refused, and the clipboard is cleared on a refusal too.
 """
 
-import contextlib
 import os
 import subprocess
 import sys
@@ -34,20 +33,44 @@ def read_clipboard() -> bytes:
     return b""
 
 
-def clear_clipboard() -> bool:
-    """True when a clipboard tool cleared it (Wayland or X11)."""
+def clear_clipboard() -> str | None:
+    """Clear the Wayland and the X11 clipboard. None when at least one tool cleared it; else the reason none did, naming each tool and its failure."""
+    failures = []
     cleared = False
-    with contextlib.suppress(FileNotFoundError):
-        cleared = subprocess.run(["wl-copy", "--clear"], check=False).returncode == 0
-    with contextlib.suppress(FileNotFoundError, subprocess.TimeoutExpired):
-        cleared = (
-            subprocess.run(
-                ["xclip", "-selection", "clipboard", "-i", "/dev/null"], check=False, timeout=5
-            ).returncode
-            == 0
-            or cleared
-        )
-    return cleared
+    for cmd in (["wl-copy", "--clear"], ["xclip", "-selection", "clipboard", "-i", "/dev/null"]):
+        try:
+            rc = subprocess.run(cmd, check=False, timeout=5).returncode
+        except FileNotFoundError:
+            failures.append(f"{cmd[0]} is not installed")
+            continue
+        except subprocess.TimeoutExpired:
+            failures.append(f"{cmd[0]} timed out")
+            continue
+        if rc == 0:
+            cleared = True
+        else:
+            failures.append(f"{cmd[0]} failed (rc={rc})")
+    return None if cleared else "; ".join(failures)
+
+
+def remove_secret_file(path: str) -> str | None:
+    """Shred the temp file holding the secret. None when `shred -u` succeeded; else the reason, after a plain unlink as the fallback (the file is gone but was not overwritten) or, when that fails too, with the path that still holds the secret."""
+    try:
+        rc = subprocess.run(["shred", "-u", path], check=False, timeout=60).returncode
+        reason = None if rc == 0 else f"shred -u failed (rc={rc})"
+    except FileNotFoundError:
+        reason = "shred is not installed"
+    except subprocess.TimeoutExpired:
+        reason = "shred -u timed out"
+    if reason is None:
+        return None
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        return f"{reason}; {path} is already gone"
+    except OSError as exc:
+        return f"{reason}; the secret is still in {path} ({exc})"
+    return f"{reason}; {path} was unlinked without being overwritten"
 
 
 def one_secret(value: bytes) -> str | None:
@@ -89,32 +112,39 @@ def store(value: bytes, names: list[str]) -> int:
             print(f"  {name}: {status}", flush=True)
             rc = rc or res.returncode
     finally:
-        shred = subprocess.run(["shred", "-u", path], check=False)
-        if shred.returncode != 0:
-            # A failed shred leaves the plaintext in the temp file: remove it plainly and fail the run.
-            print(
-                f"  shred failed rc={shred.returncode}; removing {path} unshredded", file=sys.stderr
-            )
-            with contextlib.suppress(FileNotFoundError):
-                os.unlink(path)
-            rc = rc or 1
-        if not clear_clipboard():
-            print(
-                "  the clipboard could not be cleared; it still holds the secret", file=sys.stderr
-            )
-            rc = rc or 1
-    return rc
+        shred_problem = remove_secret_file(path)
+        clear_problem = clear_clipboard()
+    if shred_problem:
+        print(f"  WARNING: {shred_problem}", file=sys.stderr, flush=True)
+    if clear_problem:
+        print(
+            f"  WARNING: the clipboard still holds the secret: {clear_problem}",
+            file=sys.stderr,
+            flush=True,
+        )
+    return rc or (1 if shred_problem or clear_problem else 0)
 
 
 def watch(groups: list[str]) -> int:
     parsed = []
     for group in groups:
         label, _, names = group.partition(":")
-        if not label or not names:
-            print(f"bad group {group!r}: expected LABEL:NAME,NAME", file=sys.stderr)
+        name_list = [n for n in names.split(",") if n]
+        if not label or not name_list:
+            print(
+                f"bad group {group!r}: expected LABEL:NAME,NAME with a label and at least one name"
+                " (no names to store under)",
+                file=sys.stderr,
+            )
             return 2
-        parsed.append((label, [n for n in names.split(",") if n]))
-    clear_clipboard()
+        parsed.append((label, name_list))
+    problem = clear_clipboard()
+    if problem:
+        print(
+            f"the clipboard could not be cleared ({problem}); stopping, since a stale value would be stored under the first label",
+            file=sys.stderr,
+        )
+        return 1
     rc = 0
     for i, (label, names) in enumerate(parsed, 1):
         print(f"[{i}/{len(parsed)}] copy: {label}", flush=True)
@@ -128,7 +158,9 @@ def watch(groups: list[str]) -> int:
         reason = one_secret(value)
         if reason:
             print(f"  {reason}; skipped (timeout or bad copy)", flush=True)
-            clear_clipboard()
+            problem = clear_clipboard()
+            if problem:
+                print(f"  WARNING: the clipboard was not cleared: {problem}", file=sys.stderr)
             rc = rc or 1
             continue
         print(f"  got {len(value)} bytes", flush=True)
@@ -146,7 +178,7 @@ def main(argv: list[str]) -> int:
     reason = one_secret(value)
     if reason:
         print(reason, file=sys.stderr)
-        if value and not clear_clipboard():
+        if value and clear_clipboard():
             print("the clipboard could not be cleared; it still holds the value", file=sys.stderr)
         return 1
     print(f"clipboard: {len(value)} bytes")

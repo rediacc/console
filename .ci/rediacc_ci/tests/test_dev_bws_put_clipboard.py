@@ -1,53 +1,159 @@
-"""scripts/dev/bws-put-clipboard.py: a secret left behind by a failed shred or a failed clipboard clear is a failed run (review 00800e91.2, 00800e91.3)."""
+"""`scripts/dev/bws-put-clipboard.py`: every clean-up step that can fail says so, and a run that left a secret behind exits non-zero.
+
+No real clipboard, shred or bws is touched: `subprocess.run` is replaced by a table keyed on the command's first word, so each case picks which tool is missing, failing or fine.
+"""
+
+from __future__ import annotations
 
 import importlib.util
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
+SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "dev" / "bws-put-clipboard.py"
+
+
+def _load():
+    spec = importlib.util.spec_from_file_location("bws_put_clipboard_under_test", SCRIPT)
+    assert spec is not None
+    assert spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 @pytest.fixture
 def mod():
-    spec = importlib.util.spec_from_file_location(
-        "bws_put_clipboard", ROOT / "scripts" / "dev" / "bws-put-clipboard.py"
+    return _load()
+
+
+def _fake_run(table: dict, calls: list | None = None):
+    """A `subprocess.run` double. `table[cmd0]` is a return code, or an exception to raise; an unlisted tool returns 0."""
+
+    def run(cmd, *_args, **_kwargs):
+        if calls is not None:
+            calls.append(list(cmd))
+        # The bws_env writer is `python -m ...`, named by its interpreter.
+        key = "bws" if cmd[0] == sys.executable else cmd[0]
+        outcome = table.get(key, 0)
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return subprocess.CompletedProcess(cmd, outcome, stdout="", stderr="")
+
+    return run
+
+
+def test_clear_without_wl_copy_uses_xclip(mod, monkeypatch):
+    """9064d74a.2: a host without wl-copy (X11) clears through xclip instead of crashing."""
+    monkeypatch.setattr(mod.subprocess, "run", _fake_run({"wl-copy": FileNotFoundError("wl-copy")}))
+    assert mod.clear_clipboard() is None
+
+
+def test_clear_names_a_failed_wl_copy(mod, monkeypatch):
+    """9064d74a.1 and 00800e91.3: a non-zero wl-copy with no xclip to fall back on is reported, naming the tool and its code."""
+    monkeypatch.setattr(
+        mod.subprocess,
+        "run",
+        _fake_run({"wl-copy": 1, "xclip": FileNotFoundError("xclip")}),
     )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    reason = mod.clear_clipboard()
+    assert reason is not None
+    assert "wl-copy" in reason
+    assert "rc=1" in reason
 
 
-def _run_with(monkeypatch, mod, shred_rc, clear_ok):
-    seen = {}
-
-    def fake(cmd, **_kw):
-        if cmd[0] == "shred":
-            seen["path"] = cmd[-1]
-            return subprocess.CompletedProcess(cmd, shred_rc, stdout="", stderr="")
-        return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
-
-    monkeypatch.setattr(subprocess, "run", fake)
-    monkeypatch.setattr(mod, "clear_clipboard", lambda: clear_ok)
-    return mod.store(b"s3cret", ["NAME"]), seen
+def test_clear_with_neither_tool_is_reported(mod, monkeypatch):
+    monkeypatch.setattr(
+        mod.subprocess,
+        "run",
+        _fake_run({"wl-copy": FileNotFoundError("wl-copy"), "xclip": FileNotFoundError("xclip")}),
+    )
+    reason = mod.clear_clipboard()
+    assert reason is not None
+    assert "wl-copy" in reason
+    assert "xclip" in reason
 
 
-def test_a_failed_shred_fails_the_run_and_removes_the_file(monkeypatch, mod):
-    rc, seen = _run_with(monkeypatch, mod, 1, True)
-    assert rc == 1
-    assert not Path(seen["path"]).exists()
+def test_clear_silent_control_when_wl_copy_works(mod, monkeypatch):
+    """CONTROL: a working wl-copy is enough, whatever xclip does."""
+    monkeypatch.setattr(
+        mod.subprocess, "run", _fake_run({"wl-copy": 0, "xclip": FileNotFoundError("xclip")})
+    )
+    assert mod.clear_clipboard() is None
 
 
-def test_a_failed_clipboard_clear_fails_the_run(monkeypatch, mod):
-    rc, _ = _run_with(monkeypatch, mod, 0, False)
-    assert rc == 1
+def test_watch_refuses_to_start_when_the_clipboard_cannot_be_cleared(mod, monkeypatch, capsys):
+    """9064d74a.1: a stale clipboard value must never be stored under the first label."""
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: "wl-copy --clear failed (rc=1)")
+
+    def boom():
+        raise AssertionError("the clipboard was read after a failed clear")
+
+    monkeypatch.setattr(mod, "read_clipboard", boom)
+    assert mod.watch(["L:NAME"]) == 1
+    assert "could not be cleared" in capsys.readouterr().err
 
 
-def test_a_clean_store_stays_rc_0(monkeypatch, mod):
-    """Control: shred and the clear both worked."""
-    rc, _ = _run_with(monkeypatch, mod, 0, True)
-    assert rc == 0
+def test_watch_rejects_a_group_with_no_names(mod, monkeypatch, capsys):
+    """9064d74a.3: 'LABEL:,' has no name to store under, so the run stops before any copy."""
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: None)
+    monkeypatch.setattr(mod, "read_clipboard", lambda: pytest.fail("read with no names"))
+    assert mod.watch(["LABEL:,"]) == 2
+    assert "no names to store" in capsys.readouterr().err
+
+
+def test_watch_accepts_a_group_with_a_name_control(mod, monkeypatch):
+    """CONTROL: a well-formed group still stores."""
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: None)
+    monkeypatch.setattr(mod, "read_clipboard", lambda: b"secret")
+    stored = []
+    monkeypatch.setattr(mod, "store", lambda value, names: stored.append((value, names)) or 0)
+    assert mod.watch(["LABEL:A,B"]) == 0
+    assert stored == [(b"secret", ["A", "B"])]
+
+
+def test_store_reports_a_failed_shred(mod, monkeypatch, tmp_path, capsys):
+    """00800e91.2: a shred that fails leaves the plaintext; the run says where and exits non-zero."""
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: None)
+    monkeypatch.setattr(mod.subprocess, "run", _fake_run({"shred": 1}))
+    rc = mod.store(b"secret", ["NAME"])
+    out = capsys.readouterr()
+    assert rc != 0
+    assert "shred" in out.err
+    assert "bws-put-" in out.err
+    assert "secret" not in out.out + out.err
+
+
+def test_store_reports_a_missing_shred(mod, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: None)
+    monkeypatch.setattr(mod.subprocess, "run", _fake_run({"shred": FileNotFoundError("shred")}))
+    assert mod.store(b"secret", ["NAME"]) != 0
+    assert "shred" in capsys.readouterr().err
+
+
+def test_store_reports_an_uncleared_clipboard(mod, monkeypatch, tmp_path, capsys):
+    """00800e91.3: success lines are not enough when the secret is still on the clipboard."""
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: "wl-copy --clear failed (rc=1)")
+    monkeypatch.setattr(mod.subprocess, "run", _fake_run({}))
+    assert mod.store(b"secret", ["NAME"]) != 0
+    assert "clipboard still holds the secret" in capsys.readouterr().err
+
+
+def test_store_silent_control(mod, monkeypatch, tmp_path, capsys):
+    """CONTROL: a clean store exits 0, leaves no file and prints nothing on stderr."""
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: None)
+    calls: list = []
+    monkeypatch.setattr(mod.subprocess, "run", _fake_run({}, calls))
+    assert mod.store(b"secret", ["NAME"]) == 0
+    assert capsys.readouterr().err == ""
+    assert any(c[0] == "shred" for c in calls)
 
 
 # Review 00800e91.4-.8: the refusal reasons, the byte count, the untouched value,
@@ -116,14 +222,14 @@ def test_the_count_is_printed_in_bytes(monkeypatch, mod, capsys):
 def test_a_refused_value_is_cleared_from_the_clipboard(monkeypatch, mod):
     cleared = []
     monkeypatch.setattr(mod, "read_clipboard", lambda: b"line one\nline two")
-    monkeypatch.setattr(mod, "clear_clipboard", lambda: cleared.append(1) or True)
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: cleared.append(1) or None)
     assert mod.main(["NAME"]) == 1
     assert cleared == [1]
 
 
 def test_an_empty_clipboard_is_refused(monkeypatch, mod, capsys):
     monkeypatch.setattr(mod, "read_clipboard", lambda: b"")
-    monkeypatch.setattr(mod, "clear_clipboard", lambda: True)
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: None)
     assert mod.main(["NAME"]) == 1
     assert "clipboard is empty" in capsys.readouterr().err
 
@@ -140,7 +246,7 @@ def _store_with(monkeypatch, mod, update_rc, update_err):
         return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake)
-    monkeypatch.setattr(mod, "clear_clipboard", lambda: True)
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: None)
     rc = mod.store(b"s3cret", ["NAME"])
     puts = [c for c in calls if "put" in c]
     return rc, puts
