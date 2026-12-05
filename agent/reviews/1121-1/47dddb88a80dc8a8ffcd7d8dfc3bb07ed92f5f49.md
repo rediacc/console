@@ -22,13 +22,13 @@ Body-Sig: bd20eb09096f5786
 Anchor: in-diff
 Claim: main.tsx wraps the app in StrictMode, so in development the effect cleanup calls controller.dispose(), which removes the beforeinstallprompt and appinstalled listeners, and the remount re-runs an effect that does not re-attach them, so the install button never appears in dev builds.
 Class: other
-Resolution: open
+Resolution: fixed a06f4639dced52f65ea8ca47319a4ee914a4f7eb | d778be9d 2026-12-05T09:31:24Z
 
 ### 47dddb88.2 [medium] web/src/sw/sw.ts:22
 Anchor: in-diff
 Claim: install calls skipWaiting and activate calls clients.claim and deletes the previous shell cache, so after a deploy an already-open tab that lazily imports a hashed chunk from the old build can fetch a file the new build no longer serves.
 Class: other
-Resolution: open
+Resolution: fixed ed76d47201415fe3417668f796cd5e5746b4e666 | d778be9d 2026-12-05T09:31:25Z
 
 ### 47dddb88.3 [low] web/src/sw/sw.ts:41
 Anchor: in-diff

@@ -22,4 +22,4 @@ Body-Sig: b5979d16c521b8c9
 Anchor: in-diff
 Claim: The member test now checks only that the reveal control with the one testid 'reveal-leaf-/credentials/cfDnsApiToken' is absent, replacing the role-name check that failed on any reveal/show button, so a member reveal control under another testid or on another leaf would pass.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 2d03f27ee381ab7b4962d08fdeba13efd43c8473 | d778be9d 2026-12-05T09:31:21Z

@@ -22,4 +22,4 @@ Body-Sig: 7d55d757d96cc93c
 Anchor: in-diff
 Claim: The comment says the href is 'Pinned literally', but the assertion on line 207 now builds the expected string with ['', 'en', 'docs', 'cli-application#cli-local-repo-list'].join('/'), so the comment no longer describes the code (the asserted value is unchanged, so the test still fails if the path or anchor is dropped).
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | private/account/web/src/components/console/command-line/__tests__/dock-prompt.test.tsx:207 the joined list of literals is the literal path | d778be9d 2026-12-05T09:30:30Z

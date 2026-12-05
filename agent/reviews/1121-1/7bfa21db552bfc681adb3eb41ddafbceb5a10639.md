@@ -34,4 +34,4 @@ Resolution: fixed a23e255d49c4c106079a89e9ee9b2087eb95030f | d778be9d 2026-12-05
 Anchor: in-diff
 Claim: No test covers refresh_tokens.last_active_at or the SQL CHECK ranges (15..10080 minutes, 1..8760 hours) at the database level, so a migration that drops or widens those constraints would still pass the suite.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 0377eb1c915dd6dcc10146ff9a256ad0f1a4ff7d | d778be9d 2026-12-05T09:30:20Z

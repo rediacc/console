@@ -40,4 +40,4 @@ Resolution: open
 Anchor: in-diff
 Claim: The 20-device cap is a count followed by a separate insert with no transaction, so concurrent subscribe calls from one user can each pass the count and push the user past MAX_SUBSCRIPTIONS_PER_USER.
 Class: other
-Resolution: open
+Resolution: fixed 71016c535e8ab93b2bf5fe6ef954260b1e3d2ce9 | d778be9d 2026-12-05T09:29:57Z

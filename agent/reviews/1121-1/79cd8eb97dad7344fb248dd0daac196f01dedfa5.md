@@ -22,4 +22,4 @@ Body-Sig: 187ee9604ee40f1a
 Anchor: in-diff
 Claim: sourceFiles skips every directory named __tests__, so a raw commandHref( call in any file under such a directory is never scanned, and the scan also ignores .js/.jsx files and aliased calls such as const h = commandHref; h(...), so the one-caller gate can pass while a raw link exists.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed a55ca49bae880b03bb73c3c541f081fa92fe7e4f | d778be9d 2026-12-05T09:32:46Z
