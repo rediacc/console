@@ -1114,3 +1114,23 @@ def test_a_moved_tree_writes_no_record(monkeypatch, tmp_path):
         _deploy_with_events(monkeypatch, tmp_path, events, refuse="the tree moved")
     assert "record" not in events
     assert events[-1] == "refuse_moved"
+
+
+OAUTH_KEYS = tuple(
+    "OAUTH_%s_CLIENT_%s" % (provider, part)
+    for provider in ("GOOGLE", "GITHUB", "GITLAB", "MICROSOFT")
+    for part in ("ID", "SECRET")
+)
+
+
+def test_the_payload_pushes_each_aliased_oauth_value_and_empty_when_unbound(monkeypatch):
+    """The profile's aliased `OAUTH_<P>_CLIENT_*` values reach the Worker under their plain names, and an unbound one is "" (button hidden)."""
+    _bench_env(monkeypatch, **{name: "v-" + name for name in OAUTH_KEYS})
+    payload = deploy_bench.secrets_payload()
+    assert {name: payload[name] for name in OAUTH_KEYS} == {
+        name: "v-" + name for name in OAUTH_KEYS
+    }
+    for name in OAUTH_KEYS:
+        monkeypatch.delenv(name)
+    payload = deploy_bench.secrets_payload()
+    assert {name: payload[name] for name in OAUTH_KEYS} == dict.fromkeys(OAUTH_KEYS, "")
