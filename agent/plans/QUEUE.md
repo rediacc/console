@@ -46,11 +46,11 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 79b7e92e, no plan, 4425 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 490 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 492 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 3 live (session d778be9d): worker:a038383e728774265, worker:aacd47017063a9a01, worker:adc3a52a88b417e4a.
-- Leased items: 7: #0fc3b95a (worker:bsmrtbalr, d778be9d), #4489c833 (worker:bsmrtbalr, d778be9d), #59735f3a (worker:adc3a52a88b417e4a, d778be9d), #899060a5 (worker:aacd47017063a9a01, d778be9d), #8bb75904 (worker:bsmrtbalr, d778be9d), #c5ade565 (worker:a038383e728774265, d778be9d), #ffc2e3f4 (worker:a038383e728774265, d778be9d).
+- Writers: 8 live (session d778be9d): worker:a038383e728774265, worker:a2a856017174c46a4, worker:a68eaff735df86a49, worker:aed0c3abc4ab2bd70, worker:adc3a52a88b417e4a, worker:a2a54cff46d4a004a, worker:aacd47017063a9a01, worker:aff517c2e64d130c8.
+- Leased items: 13: #0fc3b95a (worker:bsmrtbalr, d778be9d), #1a72c0f7 (worker:aed0c3abc4ab2bd70, d778be9d), #24c26ff1 (worker:aff517c2e64d130c8, d778be9d), #3a7e9519 (worker:a2a856017174c46a4, d778be9d), #4489c833 (worker:bsmrtbalr, d778be9d), #59735f3a (worker:adc3a52a88b417e4a, d778be9d), #5cc0bef7 (worker:land:d778be9d-509, d778be9d), #899060a5 (worker:aacd47017063a9a01, d778be9d), #8bb75904 (worker:bsmrtbalr, d778be9d), #a1dfa11f (worker:a68eaff735df86a49, d778be9d), #c1759a14 (worker:a2a54cff46d4a004a, d778be9d), #c5ade565 (worker:a038383e728774265, d778be9d), and 1 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
