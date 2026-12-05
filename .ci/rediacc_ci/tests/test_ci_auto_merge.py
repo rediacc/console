@@ -373,7 +373,7 @@ def test_the_status_is_posted_with_the_status_token(tmp_path):
     world = World()
     assert run(world, tmp_path, env={"STATUS_TOKEN": "ghs_status"}) == 0
     assert world.status_envs
-    assert all(e["GH_TOKEN"] == "ghs_status" for e in world.status_envs)
+    assert all(isinstance(e, dict) and e["GH_TOKEN"] == "ghs_status" for e in world.status_envs)
 
 
 def test_control_without_a_status_token_gh_keeps_its_own(tmp_path):
