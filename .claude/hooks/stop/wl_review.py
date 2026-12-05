@@ -950,6 +950,8 @@ def dir_records(d):
 def _pid_is_reviewer(pid):
     try:
         pid = int(pid)
+        if pid <= 0:
+            return False  # kill(0, 0) signals our own group and would read as alive
         os.kill(pid, 0)
     except (TypeError, ValueError, ProcessLookupError, PermissionError, OSError):
         return False

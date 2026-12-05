@@ -147,6 +147,8 @@ def process_start(pid):
 
 def pid_alive(pid, start=None):
     """True when `pid` names a running process: not a zombie, and when `start` is given, the same process that recorded it rather than a reused pid. A pid owned by another user counts as running."""
+    if not isinstance(pid, int) or pid <= 0:
+        return False
     try:
         os.kill(pid, 0)
     except PermissionError:

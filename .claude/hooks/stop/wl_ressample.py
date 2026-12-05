@@ -273,6 +273,8 @@ def watch(
     n = 0
     try:
         while time.monotonic() - t0 < max_s:
+            if root_pid <= 0:
+                break  # kill(0, 0) signals our own group and would read as alive
             try:
                 os.kill(root_pid, 0)
             except ProcessLookupError:
