@@ -584,6 +584,52 @@ def test_list_sentinels_parses_the_tab_packed_key_list(
     assert got == ["v1.0.0", "v1.2.0", "v1.10.0"]
 
 
+@pytest.mark.parametrize("rc", [1, 127, 255])
+def test_list_sentinels_raises_on_a_failed_listing_instead_of_reading_an_empty_bucket(
+    monkeypatch: pytest.MonkeyPatch, rc: int
+) -> None:
+    """The twin wrapped the listing in `|| true` with stderr to /dev/null, so an outage and a scrubbed bucket were both []. A non-zero aws (127 is aws missing) now raises `ListingError` carrying aws's stderr and exit status."""
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "x")
+
+    def failing(argv: list[str], **_kwargs: object) -> subprocess.CompletedProcess:
+        return subprocess.CompletedProcess(argv, rc, "", "ExpiredToken\n")
+
+    monkeypatch.setattr(rsv, "_run", failing)
+    with pytest.raises(rsv.ListingError, match="ExpiredToken") as caught:
+        rsv.list_sentinels("cli", "https://example.invalid")
+    assert caught.value.returncode == rc
+    assert caught.value.stderr == "ExpiredToken\n"
+
+
+def test_list_sentinels_still_answers_empty_for_a_successful_empty_listing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The control for the raise above: aws exits 0 with no keys (a bucket with no sentinels) is the genuine empty list."""
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "x")
+
+    def empty(argv: list[str], **_kwargs: object) -> subprocess.CompletedProcess:
+        return subprocess.CompletedProcess(argv, 0, "None\n", "")
+
+    monkeypatch.setattr(rsv, "_run", empty)
+    assert rsv.list_sentinels("cli", "https://example.invalid") == []
+
+
+def test_the_sentinels_verb_exits_1_with_aws_stderr_on_a_failed_listing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The command-line entry reads the same failure: exit 1, aws's words on stderr, nothing on stdout."""
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "x")
+    monkeypatch.setattr(
+        rsv,
+        "_run",
+        lambda argv, **_kw: subprocess.CompletedProcess(argv, 255, "", "ExpiredToken\n"),
+    )
+    assert rsv.main(["sentinels", "cli"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "ExpiredToken" in captured.err
+
+
 def test_get_sentinel_payload_fails_open_exactly_as_the_twin_does(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

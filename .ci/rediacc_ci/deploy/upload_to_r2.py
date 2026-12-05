@@ -34,15 +34,15 @@ THREE PROGRAMS ARE SPAWNED, EACH FOR A MEASURED REASON
 `basename` IS THE ONE EXTERNAL THE PORT DOES NOT SPAWN. `os.path.basename` differs from the binary only for a path with a trailing slash or an empty argument, and every argument here is a glob expansion of `<dir>/rdc-*`, which can be neither.
 
 --------------------------------------------------------------------------
-FOUR DEFECTS IN THE TWIN: DEFECTS 3 AND 4 ARE REPAIRED, 1 AND 2 ARE REPRODUCED (the non-string tracker entry is a further delta, named below)
+FOUR DEFECTS IN THE TWIN: DEFECTS 1, 3 AND 4 ARE REPAIRED, 2 IS REPRODUCED (the non-string tracker entry is a further delta, named below)
 --------------------------------------------------------------------------
-Defects 1 and 2 are carried, each named as a constant so a test can pin it. Defects 3 and 4 destroy the retention history on a failed or unreadable tracker and are repaired: see each one.
+Defect 2 is carried, named as a constant so a test can pin it. Defect 1 (an empty cli dir) is refused, and defects 3 and 4 destroy the retention history on a failed or unreadable tracker and are repaired: see each one.
 
 One neighbouring behaviour is NOT reproduced: a tracker that is valid JSON but holds a non-string entry keeps its other entries (a Rule-T delta, review finding 12f71bd1.1, at `update_versions_tracker`). Defect 4 below is the different case of a tracker that is not JSON at all.
 
-DEFECT 1, `AN_EMPTY_CLI_DIR_PUBLISHES_A_POINTER`. A `dist/cli/` that EXISTS and holds no `rdc-*` and no `manifest.json` uploads nothing, then still writes
-`cli/<channel>/latest.json` = `{"version":"<V>"}` and prints
-`CLI: uploaded to cli/v<V>/ + cli/<channel>/`. Every installer and every auto-updater on that channel then resolves to a version with zero binaries. The summary prints `Artifacts uploaded: 0` on the line below and nothing acts on it. This is the same harm the bump-none guard at the top of the same file exists to prevent, arriving by a different door. Driven 2026-09-13.
+REPAIRED DEFECT 1 (formerly `AN_EMPTY_CLI_DIR_PUBLISHES_A_POINTER`). A `dist/cli/` that EXISTS and holds no `rdc-*` and no `manifest.json` used to upload nothing, then still write
+`cli/<channel>/latest.json` = `{"version":"<V>"}` and print
+`CLI: uploaded to cli/v<V>/ + cli/<channel>/`, so every installer and every auto-updater on that channel resolved to a version with zero binaries. `_upload_cli` now refuses that directory with exit 1 before any write.
 
 DEFECT 2, `AN_UNANSWERED_COUNT_READS_AS_SEALED_BUT_EMPTY`. When the sentinel exists and `rsv_binary_count` CANNOT ANSWER (AccessDenied, a 5xx, an expired token), the guard reports the release as corrupt and tells the operator to run `scripts/ops/scrub-sentinel.sh v<V> --execute`, which destroys the sentinel of a perfectly healthy sealed release. The library goes to explicit trouble
 to avoid this: its own comment at `release-state-validator.sh:161-166` says the `|| echo 0` was removed because "callers run under `set -e`, so a failed probe now aborts them instead of feeding them a fabricated zero". The abort never happens here,
@@ -143,8 +143,7 @@ REQUIRED_CREDENTIALS = (
 # aws's words for a key that is not there (`head-object` 404, the S3 `NoSuchKey` code, the CLI's "does not exist"). Anything else a failed `cp` says is a failure, not an absence.
 _ABSENT_KEY = re.compile(r"\b404\b|NoSuchKey|no such key|does not exist|Not Found", re.IGNORECASE)
 
-# The two carried defects in the module docstring, named so a test can pin each by name instead of restating the sentence.
-AN_EMPTY_CLI_DIR_PUBLISHES_A_POINTER = True
+# The remaining carried defect in the module docstring, named so a test can pin it by name instead of restating the sentence.
 AN_UNANSWERED_COUNT_READS_AS_SEALED_BUT_EMPTY = True
 
 
@@ -628,6 +627,15 @@ def parse_args(argv: list[str], argv0: str) -> dict[str, str]:
 def _upload_cli(run: Uploader, cli_dir: str) -> None:
     """The CLI section (:373-421)."""
     log.step("Uploading CLI binaries")
+    # An empty `dist/cli` would still write the channel's `latest.json`, pointing every installer at a version with no binaries behind it: refuse before any write.
+    if not any(os.path.isfile(b) for b in bash_glob(cli_dir, "rdc-*")) and not os.path.isfile(
+        os.path.join(cli_dir, "manifest.json")
+    ):
+        log.error(
+            "%s holds no rdc-* binary and no manifest.json; refusing to publish a latest.json pointer for v%s with nothing behind it"
+            % (cli_dir, run.version)
+        )
+        raise BashExitError(1)
     # The manifest text a sealed rerun publishes instead of this build's file; see the module docstring.
     sealed: str | None = None
 

@@ -23,7 +23,7 @@ this caller:
     already-`sort -uV`-ed list. `list_sentinels` returns that same sorted unique
     list, so `[0]` is the same element.
 
-A FAILED PROBE IS AN ERROR, NOT AN EMPTY BUCKET. The twin's `rsv_list_sentinels` swallowed aws's stderr and wrapped its pipeline in `{ ... } || true`, so expired credentials, a DNS fault and a genuinely scrubbed bucket all printed `::notice::no cli sentinels on R2; skipping ratchet advance` and exited 0, on the script whose entire reason for existing is to defend against a scrub. `list_sentinels_checked` runs the same `aws` call (same argv, same parse) but keeps the exit status: a non-zero aws prints its own stderr and one error line naming the probe, and `main` exits 1 with the floor file untouched. An aws that answers with no sentinel keys is still the genuine no-op. `rediacc_ci.core.release_state_validator.list_sentinels` keeps the twin's behaviour for its other callers (its DEFECT 2).
+A FAILED SENTINEL LISTING IS AN ERROR, NOT AN EMPTY BUCKET. The twin's `rsv_list_sentinels` swallowed aws's stderr (`2>/dev/null`) and wrapped its pipeline in `{ ... } || true`, so expired credentials, a DNS fault and a genuinely scrubbed bucket all printed `::notice::no cli sentinels on R2; skipping ratchet advance` and exited 0, on the script whose entire reason for existing is to defend against a scrub. `core.release_state_validator.list_sentinels` now raises `ListingError` when aws exits non-zero; `main` prints aws's stderr and one error line and exits 1, with the floor file untouched. An aws that answers with no sentinel keys is still the genuine no-op.
 
 TWO DIVERGENCES, BOTH IN REFUSAL TEXT NOBODY PARSES, plus one deliberate change (no git, so `GIT_BOT_NAME` / `GIT_BOT_EMAIL` are no longer demanded):
 
@@ -72,50 +72,6 @@ REQUIRED_ENV = (
     "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
     "CLOUDFLARE_R2_ENDPOINT",
 )
-
-
-class SentinelProbeError(Exception):
-    """The sentinel listing could not be read: `aws` failed, so the bucket is UNKNOWN rather than empty."""
-
-
-def list_sentinels_checked(product: str) -> list[str]:
-    """`rsv.list_sentinels`, with the listing's exit status kept: the same argv and the same parse, but a failed `aws` raises `SentinelProbeError` instead of reading as an empty list."""
-    if not os.environ.get("AWS_ACCESS_KEY_ID"):
-        raise SentinelProbeError(
-            "AWS_ACCESS_KEY_ID must be exported (map it from CLOUDFLARE_R2_ACCESS_KEY_ID)"
-        )
-    argv = [
-        awscli.AWS,
-        "s3api",
-        "list-objects-v2",
-        "--bucket",
-        rsv.bucket(),
-        "--prefix",
-        "%s/v" % product,
-        "--endpoint-url",
-        os.environ.get("CLOUDFLARE_R2_ENDPOINT", ""),
-        "--query",
-        "Contents[?ends_with(Key, `/%s`)].Key" % rsv.SENTINEL_KEY,
-        "--output",
-        "text",
-    ]
-    try:
-        proc = awscli.run(argv, capture_output=True, text=True)
-    except (OSError, awscli.AwsCliMissingError) as exc:
-        raise SentinelProbeError("aws could not run: %s" % exc) from None
-    if proc.returncode != 0:
-        detail = (proc.stderr or "").strip()
-        raise SentinelProbeError(
-            "aws s3api list-objects-v2 exited %d%s"
-            % (proc.returncode, ": " + detail if detail else "")
-        )
-    pattern = re.compile(rsv.SENTINEL_LINE % (re.escape(product), re.escape(rsv.SENTINEL_KEY)))
-    found = []
-    for line in rsv.records(proc.stdout.replace("\t", "\n")):
-        match = pattern.match(line)
-        if match and rsv.STRICT_SEMVER.match(match.group(1)):
-            found.append(match.group(1))
-    return rsv.sort_unique_versions(found)
 
 
 def console_root() -> pathlib.Path:
@@ -210,14 +166,11 @@ def main(argv: list[str]) -> int:
 
     current = read_floor(floor_path.read_text(encoding="utf-8"))
     try:
-        sentinels = list_sentinels_checked(PRODUCT)
-    except SentinelProbeError as exc:
-        print(
-            "%s: the cli sentinel listing failed, so the ratchet was not evaluated: %s"
-            % (SELF, exc),
-            file=sys.stderr,
-            flush=True,
-        )
+        sentinels = rsv.list_sentinels(PRODUCT)
+    except rsv.ListingError as exc:
+        # A failed listing is not an empty bucket: the ratchet is left untouched and the run fails.
+        print(exc.stderr, end="", file=sys.stderr)
+        log.error("%s: %s; the floor file is untouched" % (SELF, exc))
         return 1
     oldest = sentinels[0] if sentinels else ""
 

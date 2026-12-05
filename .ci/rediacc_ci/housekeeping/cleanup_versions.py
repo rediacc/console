@@ -3054,9 +3054,21 @@ class Housekeeping:
         if tags_unreadable:
             log.warn("  8d: could not list git tags; skipping orphan deletion and drift checks")
 
-        cli_sentinels_list = rsv.list_sentinels("cli")
+        # An unreadable sentinel listing is not an empty bucket: every sentinel-less prefix would read as an orphan. The orphan sweep and the drift checks are skipped this run and the run is latched failed.
+        sentinels_unreadable = False
+        cli_sentinels_list: list[str] = []
+        try:
+            cli_sentinels_list = rsv.list_sentinels("cli")
+        except rsv.ListingError as exc:
+            sentinels_unreadable = True
+            self.housekeeping_fail(
+                "Sentinel listing failed",
+                "8d: orphan sweep and drift checks skipped: %s" % exc,
+            )
         pre_contract_floor = rsv.pre_contract_floor(cli_sentinels_list)
-        if pre_contract_floor != "":
+        if sentinels_unreadable:
+            pass  # already latched and logged above; no floor line to print
+        elif pre_contract_floor != "":
             log.info(
                 "  8d: pre-contract floor = %s (versions below this are grandfathered)"
                 % pre_contract_floor
@@ -3069,7 +3081,16 @@ class Housekeeping:
 
         directory = "cli"
         # The twin calls `rsv_list_sentinels "$dir"` a SECOND time here rather than reusing the list it just fetched, which is a second aws call per run. Reproduced: the call log is part of the comparison.
-        sentinel_set = {s for s in rsv.list_sentinels(directory) if s != ""}
+        sentinel_set: set[str] = set()
+        if not sentinels_unreadable:
+            try:
+                sentinel_set = {s for s in rsv.list_sentinels(directory) if s != ""}
+            except rsv.ListingError as exc:
+                sentinels_unreadable = True
+                self.housekeeping_fail(
+                    "Sentinel listing failed",
+                    "8d: orphan sweep and drift checks skipped: %s" % exc,
+                )
 
         for line in _stream_lines(self.r2_ls_prefix("%s/" % directory)):
             sub = _awk_pre_field(line, _PRE_VERSION_RE)
@@ -3090,7 +3111,7 @@ class Housekeeping:
             if in_flight != "" and ver == in_flight:
                 continue
 
-            if tags_unreadable:
+            if tags_unreadable or sentinels_unreadable:
                 continue
 
             has_sentinel = ver in sentinel_set

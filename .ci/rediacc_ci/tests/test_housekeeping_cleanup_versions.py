@@ -1650,7 +1650,7 @@ def test_delta_phase_1_never_deletes_a_promotion_candidate_release() -> None:
 
 
 def test_delta_phase_8d_a_failed_sentinel_listing_cannot_make_a_sealed_release_an_orphan() -> None:
-    """`rsv.list_sentinels` reads a failed listing as an empty bucket (its DEFECT 2). With the tag already gone, a sealed v9.0.0 then classified as an orphan and the twin removed the whole prefix. The port re-asks the direct probe, which answers YES, and keeps it."""
+    """`rsv.list_sentinels` used to read a failed listing as an empty bucket. With the tag already gone, a sealed v9.0.0 then classified as an orphan and the twin removed the whole prefix. The port now raises on the failed listing: phase 8d removes nothing, names aws's stderr and latches the run failed (the exit status is set at the end of the whole run, so the phase-only verb shows the latch as the `::error` annotation). The control (a working listing that does not show the prefix, so an aged orphan is reaped) is `test_phase_8d_keeps_a_committed_release_and_reaps_an_aged_orphan`."""
     fixture = r2_fixture(
         rule(("ls s3://" + RELEASES_BUCKET + "/cli/ "), raw=pre_line("v9.0.0/")),
         # The listing FAILS: exit 255, nothing on stdout.
@@ -1663,8 +1663,10 @@ def test_delta_phase_8d_a_failed_sentinel_listing_cannot_make_a_sealed_release_a
     rm = ["s3", "rm", "s3://%s/cli/v9.0.0/" % RELEASES_BUCKET]
     assert any(c[:3] == rm for c in calls_of(old[3], "aws")), "the control moved"
     assert not any(c[:3] == rm for c in calls_of(new[3], "aws"))
-    assert b"8d: cli/v9.0.0 kept" in new[2]
-    assert b"::error title=Orphan check unanswered::" in new[1]
+    assert b"::error title=Sentinel listing failed::" in new[1]
+    assert b"Could not connect" in new[2]
+    assert b"pre-contract floor" not in new[2]
+    assert b"no cli sentinels yet" not in new[2]
 
 
 # --------------------------------------------------------------------------- PHASE 3: GHCR PACKAGE VERSIONS ---------------------------------------------------------------------------

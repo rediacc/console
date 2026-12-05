@@ -115,7 +115,7 @@ state = load()
 if rest[:2] == ["d1", "info"]:
     name = rest[2]
     if name not in state:
-        sys.stderr.write("wrangler: no D1 database named %s\n" % name)
+        sys.stderr.write("A request to the Cloudflare API failed. Couldn't find DB with name '%s' [code: 7404]\n" % name)
         sys.exit(1)
     sys.stdout.write(" wrangler 4.0.0 (fixture)\n")
     sys.stdout.write("-------------------\n")
@@ -710,6 +710,27 @@ def test_an_npx_failure_mid_run_stops_with_npxs_status(tmp_path) -> None:
     assert proc.returncode == 1
     assert proc.stderr.endswith("wrangler: a fixture failure was injected on call 2\n")
     assert len(_calls(calls)) == 2
+    assert config == ""
+
+
+def test_a_failed_first_d1_lookup_stops_the_run_with_wranglers_stderr(tmp_path) -> None:
+    """The twin ran `d1 info ... 2>/dev/null || true`, so an unauthenticated wrangler read as "no such database" and the run went on to create over a database it had not seen. A `d1 info` that fails for any reason but the not-found answer now prints wrangler's stderr and exits 1, before the create. The control is every test that runs against a database that is absent (the fake answers Couldn't find DB, exit 1) and still creates it."""
+    root = fixture(tmp_path)
+    proc, calls, config = _run_live(root, "new", "--name", "pr-8", FAKE_NPX_FAIL_ON_CALL="1")
+    assert proc.returncode == 1
+    assert "a fixture failure was injected on call 1" in proc.stderr, proc.stderr
+    assert "wrangler d1 info account-pr-8 failed" in proc.stderr
+    assert [c for c in _calls(calls) if "d1 create" in c or "d1 delete" in c] == [], calls
+    assert config == ""
+
+
+def test_a_failed_second_d1_lookup_also_stops_with_wranglers_stderr(tmp_path) -> None:
+    """The same refusal on the lookup after the create (call 3: info, create, info)."""
+    root = fixture(tmp_path)
+    proc, _calls_log, config = _run_live(root, "new", "--name", "pr-8", FAKE_NPX_FAIL_ON_CALL="3")
+    assert proc.returncode == 1
+    assert "a fixture failure was injected on call 3" in proc.stderr, proc.stderr
+    assert "Failed to retrieve UUID" not in proc.stderr
     assert config == ""
 
 

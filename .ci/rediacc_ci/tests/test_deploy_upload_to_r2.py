@@ -862,18 +862,24 @@ def test_the_env_spellings_that_do_not_skip(tmp_path: pathlib.Path, spelling: st
 # --------------------------------------------------------------------------- Vacuity, credentials, and the shapes of `dist/` ---------------------------------------------------------------------------
 
 
-def test_defect_an_empty_cli_dir_publishes_a_channel_pointer(tmp_path: pathlib.Path) -> None:
-    """DEFECT 1, PINNED. `dist/cli/` exists and holds nothing. No binary and no manifest is uploaded, and `latest.json` is written anyway, so every installer on the channel resolves to a version with zero bytes behind it. The summary prints `Artifacts uploaded: 0` on the next line and nothing acts on it.
+def test_an_empty_cli_dir_is_refused_and_publishes_no_pointer(tmp_path: pathlib.Path) -> None:
+    """REPAIRED DEFECT 1. `dist/cli/` exists and holds nothing. The twin wrote `latest.json` anyway, so every installer on the channel resolved to a version with zero bytes behind it. The port now exits 1 before any write."""
+    root = fixture(tmp_path, tree={})
+    new, new_calls = _run(root, "new")
+    assert new.returncode == 1
+    assert "holds no rdc-* binary and no manifest.json" in new.stderr
+    assert 'STDIN<<<{"version":"1.2.3"}' not in new_calls, "a pointer was written"
+    assert "aws\ts3\tcp" not in new_calls, "something was uploaded"
+    assert "CLI: uploaded" not in new.stderr
+    assert "R2 upload complete" not in new.stderr
 
-    Reproduced rather than repaired, for the reason in the docstring. This is the same harm the bump-none block at the top of the twin prevents, arriving by a different door."""
-    old, new, old_calls, new_calls = run_both(tmp_path, tree={})
-    assert old.returncode == 0
-    assert 'STDIN<<<{"version":"1.2.3"}\n>>>' in old_calls, "no pointer, so there is no defect"
-    assert "rdc-" not in old_calls, "a binary was uploaded after all"
-    assert "✓ CLI: uploaded to cli/v1.2.3/ + cli/edge/\n" in old.stderr
-    assert "✓   Artifacts uploaded: 0\n" in old.stderr
-    assert port.AN_EMPTY_CLI_DIR_PUBLISHES_A_POINTER
-    _assert_agree(old, new, "empty-cli-dir", old_calls, new_calls)
+
+def test_a_cli_dir_with_only_a_manifest_still_publishes(tmp_path: pathlib.Path) -> None:
+    """The control for the refusal above: a manifest alone (the sealed-rerun shape) is not an empty directory, so the run goes ahead and writes the pointer."""
+    root = fixture(tmp_path, tree={"dist/cli/manifest.json": '{"schema":1}\n'})
+    new, new_calls = _run(root, "new")
+    assert new.returncode == 0, new.stderr
+    assert 'STDIN<<<{"version":"1.2.3"}\n>>>' in new_calls
 
 
 def test_the_uploaded_counter_ignores_every_channel_upload(tmp_path: pathlib.Path) -> None:
@@ -979,14 +985,18 @@ def test_the_bucket_is_read_from_the_environment(tmp_path: pathlib.Path) -> None
 
 
 def test_the_npm_directory_is_read_from_the_environment(tmp_path: pathlib.Path) -> None:
-    """`NPM_DIR="${NPM_DIR:-$REPO_ROOT/dist/npm}"`, resolved AFTER the CLI section
-    and therefore after `latest.json` has already been written."""
-    root = fixture(tmp_path, tree={"alt/rediacc-cli-9.9.9.tgz": "alt tarball\n"})
-    old, old_calls = _run(root, "old", NPM_DIR=str(root / "alt"))
+    """`NPM_DIR="${NPM_DIR:-$REPO_ROOT/dist/npm}"`, resolved AFTER the CLI section and therefore after `latest.json` has already been written. The tree carries one binary because an empty `dist/cli` is refused before the npm section is reached (not compared with the twin: the twin published from the empty directory)."""
+    root = fixture(
+        tmp_path,
+        tree={
+            "dist/cli/rdc-linux-x64": "linux binary\n",
+            "alt/rediacc-cli-9.9.9.tgz": "alt tarball\n",
+        },
+    )
     new, new_calls = _run(root, "new", NPM_DIR=str(root / "alt"))
-    assert old.returncode == 0
-    assert ("s3://" + WK_RELEASES_BUCKET + "/npm/edge/rediacc-cli-9.9.9.tgz") in old_calls
-    _assert_agree(old, new, "npm-dir-override", old_calls, new_calls)
+    assert new.returncode == 0, new.stderr
+    assert ("s3://" + WK_RELEASES_BUCKET + "/npm/edge/rediacc-cli-9.9.9.tgz") in new_calls
+    assert "rediacc-cli-1.2.3.tgz" not in new_calls, "the default npm directory was read"
 
 
 def test_an_unguarded_aws_failure_ends_the_run_with_its_status(tmp_path: pathlib.Path) -> None:

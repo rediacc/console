@@ -85,7 +85,7 @@ All three are refused before any call when missing; nothing falls back to the si
 -----------------------------------------------------------------------------
 THE UUID IS LOOKED UP TWICE AND THE SECOND LOOKUP IS THE LOAD-BEARING ONE
 -----------------------------------------------------------------------------
-The first `get_d1_uuid` only decides whether to delete. After `d1 create` the lookup runs again and an empty answer is fatal, which is the ONE place this script refuses on its own account rather than on a child's exit status. Every other failure path is a bare `set -e` on an unguarded `npx`.
+The first `get_d1_uuid` only decides whether to delete. After `d1 create` the lookup runs again and an empty answer is fatal, which is one of the TWO places this script refuses on its own account rather than on a child's exit status (the other is a failed `d1 info` that is not a not-found answer, which prints wrangler's stderr and exits 1). Every other failure path is a bare `set -e` on an unguarded `npx`.
 
 -----------------------------------------------------------------------------
 ONE DIVERGENCE, IN TEXT NOBODY PARSES
@@ -466,18 +466,31 @@ def preview_toml(worker_name: str, db_name: str, db_uuid: str) -> str:
     return PREVIEW_TOML % (worker_name, db_name, db_uuid)
 
 
+# What wrangler prints when `d1 info` names a database that does not exist (Cloudflare API error 7404). That is the one non-zero exit `get_d1_uuid` reads as "absent"; every other non-zero exit is a failed lookup.
+D1_NOT_FOUND = re.compile(r"couldn't find db|\[code: 7404\]", re.IGNORECASE)
+
+
+class D1LookupError(RuntimeError):
+    """`wrangler d1 info` failed for a reason other than the database being absent (no credentials, API outage). Carries wrangler's stderr."""
+
+    def __init__(self, db_name: str, returncode: int, stderr: str) -> None:
+        self.stderr = stderr
+        super().__init__(
+            "wrangler d1 info %s failed (exit %d): %s"
+            % (db_name, returncode, stderr.strip() or "no stderr")
+        )
+
+
 def get_d1_uuid(db_name: str) -> str:
-    """`get_d1_uuid` (twin :41-58), as the same three programs.
+    """`get_d1_uuid` (twin :41-58), as the same three programs, with the failure of the first one no longer discarded.
 
-    THREE EARLY RETURNS, all producing the empty string:
+    The empty string means "no such database" or "wrangler answered without a uuid". A failed lookup raises `D1LookupError` with wrangler's stderr: the twin ran `npx wrangler d1 info ... 2>/dev/null || true`, so an unauthenticated wrangler, an API outage and a database that does not exist were the same answer, and the first one then proceeded to create over a database it had not seen. A non-zero exit whose stderr matches `D1_NOT_FOUND` is the absent database and stays the empty string.
 
-      1. `npx wrangler d1 info ... 2>/dev/null || true` produced nothing. Its
-         STDERR IS DISCARDED and its exit status is thrown away, so an
-         unauthenticated wrangler and a database that does not exist are the
-         same answer here.
+    EARLY RETURNS, all producing the empty string:
+
+      1. `d1 info` exited 0 with no output, or exited non-zero with the not-found message.
       2. The `sed` range matched no line, so there was output but no JSON.
-      3. `jq` printed nothing, either because `.uuid` was absent or because jq
-         itself failed (`2>/dev/null || true` again).
+      3. `jq` printed nothing, either because `.uuid` was absent or because jq itself failed (its stderr and status are still discarded).
 
     Command substitution strips ALL trailing newlines from each stage, so the caller's `[[ -n "$DB_UUID" ]]` sees the empty string in all three cases and a bare UUID otherwise.
 
@@ -485,10 +498,14 @@ def get_d1_uuid(db_name: str) -> str:
     """
     info = subprocess.run(
         info_argv(db_name),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
+        capture_output=True,
         check=False,
     )
+    if info.returncode != 0:
+        stderr = info.stderr.decode("utf-8", "surrogateescape")
+        if D1_NOT_FOUND.search(stderr):
+            return ""
+        raise D1LookupError(db_name, info.returncode, stderr)
     output = info.stdout.decode("utf-8", "surrogateescape").rstrip("\n")
     if not output:
         return ""
@@ -616,6 +633,13 @@ def _run(argv: list[str]) -> int:
     return subprocess.run(argv, check=False).returncode
 
 
+def _lookup_failed(exc: D1LookupError) -> int:
+    """Print wrangler's own stderr and the one line naming the lookup, and give the exit status for the run."""
+    print(exc.stderr, end="", file=sys.stderr)
+    log.error("%s: %s" % (SELF, exc))
+    return 1
+
+
 def _preview(worker_name: str, worker_dir: pathlib.Path, args: dict | None = None) -> int:
     """The `if [[ -n "${ARG_NAME:-}" ]]` arm (twin :60-141), plus a word-named preview's signer and build identity."""
     log.step("Deploying preview worker: %s" % worker_name)
@@ -644,7 +668,11 @@ def _preview(worker_name: str, worker_dir: pathlib.Path, args: dict | None = Non
         log.error("CRITICAL: refusing to delete production/edge database: %s" % db_name)
         return 1
 
-    if get_d1_uuid(db_name):
+    try:
+        existing = get_d1_uuid(db_name)
+    except D1LookupError as exc:
+        return _lookup_failed(exc)
+    if existing:
         log.step("Deleting existing D1 database: %s (clean slate)" % db_name)
         status = _run(delete_argv(db_name))
         if status != 0:
@@ -656,7 +684,10 @@ def _preview(worker_name: str, worker_dir: pathlib.Path, args: dict | None = Non
     if status != 0:
         return status  # `set -e`
 
-    db_uuid = get_d1_uuid(db_name)
+    try:
+        db_uuid = get_d1_uuid(db_name)
+    except D1LookupError as exc:
+        return _lookup_failed(exc)
     if not db_uuid:
         log.error("Failed to retrieve UUID for newly created D1 database: %s" % db_name)
         return 1
