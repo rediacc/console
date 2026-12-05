@@ -15,7 +15,7 @@ Design 2 of agent/plans/PLAN-vm-check.md and Design 3 of agent/plans/PLAN-accoun
 
 PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.proof.surfaces.SIDES`, the VM phases of `.ci/config/proof-tiers.json`). With `--changed` the sides of `Changed.sides` are required; with no `--changed`, or a push base that cannot be resolved, both are. The renet phase is P5 and V1.1-V1.7; the account phase is A1.1-A1.4, A0 and A2.1-A2.3. P0-P4 and T run on every run, P1 included, because the license drill deploys renet too and the receipt check needs `renet.built == renet.pointer` even on an account-only receipt. `phases.<side>.ran` is true only when every step of that phase recorded a row and every such row is ok. The steps, in run order:
 
-  A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 runs beside the thread (the drills need no suite result) and the thread is joined after A2 and before P5, and the main thread then records the rows in the order below (so they follow A2's rows), so a red suite no longer stops the run before a VM is touched: it ends the run FAILED at the join, and T tears down what P0-P3 and A2 made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. Any failure ends the run FAILED at the join. A1.1 and A1.2 are ci:quick gates, so they are first judged as a receipt leg (agent/plans/PLAN-proof-tree.md D1, `a1_judge`, `vm_tier.a1_leg`, the steps and gates of `tiers.vm.a1_gates`): each step is judged on its own, and a step whose gate a ci:quick receipt judged ok at this tree or at byte-equal gate inputs (a red at this very tree is never outvoted) is CARRIED: its suite does not run and its row is an ok row naming the receipt. Every other suite runs with VITEST_MAX_WORKERS from the core lease (`suite_env`, never bare). The receipt records `legs.A1 = {source: ci-quick, receipt: {step: tree}}` when both were carried, else `legs.A1 = {source: ran, run: <runId>}` with `carried: {step: tree}` naming any carried step. A1.3 and A1.4 always run.
+  A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 runs beside the thread (the drills need no suite result) and the thread is joined after A2 and before P5, and the main thread then records the rows in the order below (so they follow A2's rows), so a red suite never stops the run: it makes the run FAILED, the renet phase and the external legs still run (KEEP GOING), and T tears down what the run made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. Any failure makes the run FAILED. A1.1 and A1.2 are ci:quick gates, so they are first judged as a receipt leg (agent/plans/PLAN-proof-tree.md D1, `a1_judge`, `vm_tier.a1_leg`, the steps and gates of `tiers.vm.a1_gates`): each step is judged on its own, and a step whose gate a ci:quick receipt judged ok at this tree or at byte-equal gate inputs (a red at this very tree is never outvoted) is CARRIED: its suite does not run and its row is an ok row naming the receipt. Every other suite runs with VITEST_MAX_WORKERS from the core lease (`suite_env`, never bare). The receipt records `legs.A1 = {source: ci-quick, receipt: {step: tree}}` when both were carried, else `legs.A1 = {source: ran, run: <runId>}` with `carried: {step: tree}` naming any carried step. A1.3 and A1.4 always run.
   PREFLIGHT  before P0 and before any VM, gateway or suite work: (1) `--only` needs the FAILED receipt archived for this tree (`_only_refusal`), since its rows only ever merge into that receipt and a named leg's e2e setup runs `ops up --force`; with none the run is NOT_VERIFIED, naming why. (2) The external legs the run reaches must fit the VM disk directory (`REDIACC_VM_DISK_DIR`, default /var/lib/libvirt/images/rediacc-vms): the fleet's need is renet's own estimate (`plan_disk_need`, from private/renet/pkg/infra/vm/kvm/diskdir.go `plannedDiskBytes`), and free space plus the disks `ops up --force` replaces must cover it, else NOT_VERIFIED with renet's numbers and the cleanup hint (`disk_preflight`).
   P0  an exclusive flock on `rediacc-vm-check.lock` in the per-user runtime directory, waited for up to `--wait` seconds (`fleet-busy`). A run that gives up there judged nothing while a holder may still be running, so it writes neither `receipt.json` nor the tree archive: its record goes to `runs/<run id>/receipt.json` (`vm_tier.write_run_record`), and the summary prints where.
   P1  `go version -m private/renet/bin/renet` must carry the submodule HEAD as `vcs.revision` and `vcs.modified=false`; one `./rdc.sh --version` rebuild is tried before `renet-build-mismatch`.
@@ -24,11 +24,12 @@ PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.pr
   P2  `/dev/kvm` and `virsh` (`no-kvm`); `rdc ops status -o json`: the bridge (.1) and the worker (.11) both running is REUSE, neither is COLD (`ops up --basic`), anything else is `fleet-unavailable`. The worker's machine name comes from `machine list` (`worker-not-in-config`). Under the dev config a worker absent from it is registered as OPS_WORKER_NAME (`machine add`), and a `--machine` name absent from it is `worker-not-in-config` naming the command; a dev config that cannot be listed ("Decryption failed") is `account-unavailable`.
   P3  `machine scan-keys <worker>` before any other ssh, then the worker's /etc/os-release, which under `--os` must match a reused fleet (`fleet-os-mismatch`). A config with no SSH key (`config ssh show` says `embedded: no`) gets the key the ops VMs authorize (`config ssh set --key`, the license drill's step), since the CLI would otherwise offer ~/.ssh/id_rsa or id_ed25519, which the VMs reject; a config holding another key is never overwritten, and a failing `config ssh show` leaves the config alone and lets P5 judge. P3's own os-release probe uses the drill's key, not the CLI's, so its failure stays `fleet-unavailable`; the CLI's key is first used by the leftover check's `repo list`, where an ssh authentication refusal is `worker-ssh-key`.
       Then, also on an `--only` run and before any step creates anything, the LEFTOVER CHECK (`find_fleet_leftovers`): renet's repository list and every `rediacc-docker-*.service` read as root on the worker (`inventory_script`), the newest earlier receipt (`prior_receipt`) and the run's `repo list`. A worker repository counts when the earlier receipt's teardown named it (by guid or name) or its name is this harness's (`harness_repo_name`); a live daemon counts when no repository of the run's config has its network id. Any of them ends the run NOT_VERIFIED `fleet-leftovers`, naming each one with `sudo renet repository delete --name <guid> --force --stop-docker --datastore /mnt/rediacc --network-id <N>` (or `systemctl disable --now` for a daemon with no repository); nothing is deleted, and the leftovers ride into T's leftovers so the next run names them until they are gone. An unreadable inventory is `fleet-leftovers` too, since unchecked is not clean. The one exemption, said aloud, is a config-listed `<parent>:vmc-` fork older than an hour, which P5's sweep deletes on the same run (2026-11-06: run 7 failed U1, K1.5 and K1.9 on run 6's orphan fork and its U2 parent, not on its own tree).
-  A2  account only, against the worker: A2.1 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.universe --no-restart`, A2.2 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer --no-restart`, A2.3 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.license --legs c,d,e,f --no-restart --seed-repo --vm <worker ip>`. Each drill is judged by its summary line (`%d assertions: %d passed, %d failed`, `classify_drill`): a failed assertion is a failed row naming the drill and the failed assertions by number and description (the row's `failedAssertions`, and the head of its evidence); rc 0 with a positive count and the PASSED line is ok; a SKIPPED line, 0 assertions, or rc 0 with no summary line at all is `account-drill-skipped`; anything else, such as a non-zero rc with no summary (a preflight `SystemExit`), is `account-drill-setup`. All three run; a failed row ends the run FAILED, otherwise the first could-not-judge class ends it NOT_VERIFIED. A2 runs before P5 because the license drill deploys `bin/renet` to the worker, and P5 re-uploads that same binary before the V-steps; there is one licensed build, so neither rebuilds it.
+  A2  account only, against the worker: A2.1 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.universe --no-restart`, A2.2 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer --no-restart`, A2.3 `PYTHONPATH=.ci python3 -m rediacc_ci.drills.license --legs c,d,e,f --no-restart --seed-repo --vm <worker ip>`. Each drill is judged by its summary line (`%d assertions: %d passed, %d failed`, `classify_drill`): a failed assertion is a failed row naming the drill and the failed assertions by number and description (the row's `failedAssertions`, and the head of its evidence); rc 0 with a positive count and the PASSED line is ok; a SKIPPED line, 0 assertions, or rc 0 with no summary line at all is `account-drill-skipped`; anything else, such as a non-zero rc with no summary (a preflight `SystemExit`), is `account-drill-setup`. All three run; a failed row makes the run FAILED, otherwise the first could-not-judge class makes it NOT_VERIFIED, and either way the A1 rows are still recorded at the join and the renet phase and the external legs still run (KEEP GOING). A2 runs before P5 because the license drill deploys `bin/renet` to the worker, and P5 re-uploads that same binary before the V-steps; there is one licensed build, so neither rebuilds it.
   P5  renet only. The parent must be a grand on the worker. When it is missing and the worker's configured address is on the ops VM network (OPS_VM_NETWORK, the predicate of packages/cli/src/utils/ops-vm.ts), the check creates it with `repo create <parent> -m <worker> --size 2G` under P4's credential, says so and records the creation as a P5 row: the ops VMs are development-only (operator ruling 2026-10-15, .claude/agents/ops-vms.md), so that step is never an operator's. A failed create is `parent-grand-missing` naming the CLI's error; on any other worker a missing grand stays `parent-grand-missing` naming the command for the operator. Stale `vmc-` forks of the parent older than an hour are deleted on every path once `repo list` answers, before the grand is judged (a missing grand that is then created included), nothing else is touched.
   V1.1-V1.7  renet only: two forks, cross-repo read-only denial, the positive set, isolation, sync round trip, VS Code URL and SFTP confinement.
   REUSE  renet only, after the account phase and before P5 (agent/plans/PLAN-proof-tree.md D8, `renet_reuse`): the renet leg is keyed on the sha256 of the `bin/renet` P1 proved and the cli-remote digest with the renet phase's instrument (`vm_tier.renet_leg_key`). When a VERIFIED receipt (the main checkout's on a pinned run) ran the renet phase at an equal key (`vm_tier.renet_leg_source`), P5, V1.1-V1.7, U1 and the extra drills do not run: each records one ok row naming that receipt's run id and tree, and the receipt records `legs.renet = {source: reused, receipt: {runId, tree}, key}`. Otherwise they run and `legs.renet = {source: ran, run, key}`. An account-only commit moves neither half of the key, so such a run skips the fleet legs; a rebuilt renet, a cli-remote edit or an instrument edit runs them. A `--windows-client` run always runs them.
-  X   the external legs and XR, described under AREAS; they run after V1.7, U1 and the extra steps, or after A2 when the renet side is not required.
+  X   the external legs and XR, described under AREAS; they run after V1.7, U1 and the extra steps, or after A2 when the renet side is not required, and they run even when the battery has a finding (KEEP GOING).
+KEEP GOING. A finding in a phase step ends neither the phase nor the run: each phase step runs through `_guarded`, and a step that failed or could not judge is BROKEN; a later step whose `_ONLY_DEPS` prerequisites name a broken step is recorded as a skip row (`skipped: needs <id>, which failed` or `which could not judge (<class>: ...)`) and does not run, and every other step runs. So a failed V1.1 skips V1.2-V1.7 and the extra drills that need its forks, a P5 that cannot judge skips every step that needs the parent, and U1 and the steps that need neither still run. The verdict is unchanged in kind: any failed row makes the run FAILED, and its reason names the first failed row and counts the others by id; with no failed row the first could-not-judge class is the reason, and later classes are appended to its detail. P0-P4 and A0 are the run's preconditions, so a NotVerifiedError there, an interrupt or a crash still ends the run.
   T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started is detached and stays up.
 
 THE RULES. Every VM action goes through `./rdc.sh`. Nothing here sets or clears REDIACC_AGENT, CLAUDECODE or REDIACC_ALLOW_*: a verb the CLI's agent guard refuses ends the run NOT_VERIFIED `agent-policy-refused` with the refusal's first line. The one guard variable set is REDIACC_SKIP_FILE_WRITE_GUARD=1, and only on the child of a V1.3 write row: the CLI's file-write guard (packages/cli/src/utils/repo-context-guard.ts) refuses `echo x > f` through `term connect` in an agent session with "File write detected", and that variable is its documented usability override (docs/environment-variables.md), not a security boundary. The raw `ssh` probes and the `sftp -b` leg are built from the constants below, the leg under `-F` with a config built from the alias block `vscode connect` wrote. Nothing is uploaded with scp. Suites and drills run under this process's environment with DRILL_ENV_SCRUB removed, never under `child_env()`, so a declared keyring skip (DRILL_EXPECT_NO_KEYRING) cannot turn into a pass and the minted token never reaches a drill.
@@ -907,6 +908,12 @@ def verdict(
     """(status, reason) of a run. A failed assertion is the strongest finding, then a could-not-judge class, then a required phase that did not run, then an empty ledger, then the teardown."""
     if failures:
         detail = failures[0]
+        if len(failures) > 1:
+            # Every failed row is in the ledger; the reason names the first and counts the rest by step id, so a reader of the reason alone knows there is more than one finding.
+            detail += "; %d more failed: %s" % (
+                len(failures) - 1,
+                ", ".join(f.split(":", 1)[0] for f in failures[1:]),
+            )
         if leftovers:
             detail += "; teardown left: " + ", ".join(leftovers)
         return receipt_mod.FAILED, {"class": "step-failed", "detail": detail}
@@ -1913,6 +1920,8 @@ class VmCheck:
         self.assertions = 0
         self.failures: list[str] = []
         self.reason: tuple[str, str] | None = None
+        # KEEP GOING: the steps that failed or could not judge, by id, with why; a later step whose prerequisites (`_ONLY_DEPS`) name one of them is a skip row, never run (`_guarded`).
+        self.broken: dict[str, str] = {}
         self.leftovers: list[str] = []
         # Licence state a P5 sweep could not purge: carried into the T row like a teardown purge, so the run cannot reach VERIFIED over a dead blob.
         self.sweep_leftovers: list[str] = []
@@ -2249,13 +2258,13 @@ class VmCheck:
         try:
             self._steps()
         except NotVerifiedError as exc:
-            self.reason = (exc.cls, self.scrub(exc.detail))
+            self._note_reason(exc.cls, exc.detail)
             self.record("--", "stopped: %s" % exc.cls, False, evidence=exc.detail)
         except RunInterruptedError as exc:
-            self.reason = ("interrupted", self.scrub(str(exc)))
+            self._note_reason("interrupted", str(exc), outranks=True)
             self.record("--", "stopped: interrupted", False, evidence=str(exc))
         except CRASHES as exc:
-            self.reason = ("crashed", self.scrub("%s: %s" % (type(exc).__name__, exc)))
+            self._note_reason("crashed", "%s: %s" % (type(exc).__name__, exc), outranks=True)
             log.error("vm:check crashed:\n%s" % self.scrub(traceback.format_exc().rstrip()))
             self.record("--", "stopped: crashed", False, evidence=self.reason[1])
         finally:
@@ -2263,6 +2272,46 @@ class VmCheck:
             self._teardown()
             self._restore_signals(previous)
         return self._finish()
+
+    def _note_reason(self, cls: str, detail: str, *, outranks: bool = False) -> None:
+        """Record a could-not-judge class. A run that keeps going past one may meet another: the first class stays the run's (unless `outranks`, an interrupt or a crash, which is why the run is incomplete) and every later one is appended to the detail, so no class is lost."""
+        detail = self.scrub(detail)
+        if self.reason is None:
+            self.reason = (cls, detail)
+        elif outranks:
+            self.reason = (cls, "%s; earlier %s: %s" % (detail, *self.reason))
+        else:
+            self.reason = (self.reason[0], "%s; then %s: %s" % (self.reason[1], cls, detail))
+
+    def _blocked_by(self, step_id: str) -> str:
+        """The broken prerequisite of `step_id` (its `_ONLY_DEPS`), or ""."""
+        for dep in self._ONLY_DEPS.get(step_id, ()):
+            if dep in self.broken:
+                return dep
+        return ""
+
+    def _guarded(self, step_id: str, fn: Callable[..., Any], *args: Any) -> Any:
+        """KEEP GOING: run one phase step so a finding in it ends neither the phase nor the run. A step whose prerequisite is broken is recorded as a skip row naming that prerequisite and why, and does not run (None). A step that returns False is broken (`failed`); one that raises NotVerifiedError is broken (`could not judge (<class>: ...)`), its class goes to the run's reason, and the run goes on with the steps that do not need it. A RunInterruptedError or a crash still ends the run."""
+        dep = self._blocked_by(step_id)
+        if dep:
+            self.record(step_id, "skipped: needs %s, which %s" % (dep, self.broken[dep]), None)
+            return None
+        try:
+            result = fn(*args)
+        except NotVerifiedError as exc:
+            self._note_reason(exc.cls, exc.detail)
+            self.broken[step_id] = "could not judge (%s: %s)" % (exc.cls, first_line(exc.detail))
+            self.record(
+                "--",
+                "%s could not judge: %s; the run keeps going with the steps that do not need it"
+                % (step_id, exc.cls),
+                False,
+                evidence=exc.detail,
+            )
+            return False
+        if result is False:
+            self.broken[step_id] = "failed"
+        return result
 
     def _only_refusal(self) -> str:
         """Why an `--only` run may not start, or "". An `--only` run writes no receipt.json, and its rows go anywhere only through the merge into the FAILED receipt of its tree (`_merge_into_failed`); with no such receipt it would recreate fleets (a named leg's e2e setup runs `ops up --force`) for a result nothing keeps, and an interrupted one leaves the VMs bare (2026-11-18, run 7). There is no iteration flag: the run must be a whole one first."""
@@ -2536,32 +2585,54 @@ class VmCheck:
         self.p3_leftovers()
         # A2 runs BEFORE the join, beside the A1 worker: the drills need P4, the gateway and the fleet, not the suites' results. The suites are in-memory vitest and `tsc --noEmit` (no port, no database file, no write to the worker), and the preparation lock orders any rebuild a drill's `./rdc.sh` needs behind them. A red A1 still ends the run, now after A2 instead of before it; its rows are recorded at the join, so they follow A2's.
         # A2 before P5: the license drill deploys bin/renet and P5 re-uploads the same binary; neither rebuilds it.
+        # KEEP GOING: a red or unjudged account step no longer ends the run. The A1 thread is always joined (its rows recorded) and the renet phase and the external legs still run, since none of them depends on an account step; the verdict stays FAILED or NOT_VERIFIED on the account finding.
+        account_ok = True
         if account:
-            a2_ok = self.a2_drills()
-            if not self.a1_join() or not a2_ok:
-                return
-        if not account and area_a2 and not self.a2_drills(area_a2):
-            return
+            a2_ok = self._guarded("A2", self.a2_drills)
+            account_ok = self.a1_join() and a2_ok is not False
+        if not account and area_a2:
+            account_ok = self._guarded("A2", self.a2_drills, area_a2) is not False
+        if not account_ok and (renet or external_legs(self.areas)):
+            self.say(
+                "vm:check: the account phase has a finding; the renet phase and the external legs still run, since neither depends on it"
+            )
         if not renet:
             return
         if self.renet_reuse():
             return
-        self.p5_parent()
-        if not self.v1_1_forks():
-            return
-        self.v1_2_cross_repo()
-        self.v1_3_positive()
-        self.v1_4_isolation()
-        self.v1_5_sync()
-        self.v1_6_vscode()
-        self.v1_7_sftp()
-        if self.winclient:
-            self.winclient.v_rows()
-        self.u1_converge()
+        self._renet_phase()
+
+    def _renet_phase(self, wants: Callable[[str], bool] | None = None) -> None:
+        """P5, the V-steps, U1 and the extra drills, each through `_guarded`: a step whose prerequisite failed is a skip row, every other step runs. `wants` (the `--only` filter) leaves out a step it refuses."""
+
+        def want(step_id: str) -> bool:
+            return wants is None or wants(step_id)
+
+        if want("P5"):
+            self._guarded("P5", self.p5_parent)
+        if want("V1.1"):
+            self._guarded("V1.1", self.v1_1_forks)
+        for step_id, fn in (
+            ("V1.2", self.v1_2_cross_repo),
+            ("V1.3", self.v1_3_positive),
+            ("V1.4", self.v1_4_isolation),
+            ("V1.5", self.v1_5_sync),
+            ("V1.6", self.v1_6_vscode),
+            ("V1.7", self.v1_7_sftp),
+        ):
+            if want(step_id):
+                self._guarded(step_id, fn)
+        # The Windows client's rows ride fork A, so they need V1.1 as V1.2 does.
+        client = self.winclient if wants is None else None
+        if client and not self._blocked_by("V1.2"):
+            client.v_rows()
+        if want("U1"):
+            self._guarded("U1", self.u1_converge)
         for step_id, _deps, _fn in EXTRA_RENET_STEPS:
-            self.extra_fns[step_id](self)
-        if self.winclient:
-            self.winclient.complete()
+            if want(step_id):
+                self._guarded(step_id, self.extra_fns[step_id], self)
+        if client and not self._blocked_by("V1.2"):
+            client.complete()
 
     def _steps_only(self) -> None:
         """A `--only <ids>` run: the infra chain to reach the worker, then just the named steps (and their declared prerequisites). The verdict path never writes receipt.json for it (`_finish`)."""
@@ -2584,33 +2655,13 @@ class VmCheck:
         if account_named:
             self.a1_suites()
             self.a2_drills()
-        if self._only_wants("P5"):
-            self.p5_parent()
-        if self._only_wants("V1.1") and not self.v1_1_forks():
-            return
-        if self._only_wants("V1.2"):
-            self.v1_2_cross_repo()
-        if self._only_wants("V1.3"):
-            self.v1_3_positive()
-        if self._only_wants("V1.4"):
-            self.v1_4_isolation()
-        if self._only_wants("V1.5"):
-            self.v1_5_sync()
-        if self._only_wants("V1.6"):
-            self.v1_6_vscode()
-        if self._only_wants("V1.7"):
-            self.v1_7_sftp()
-        if self._only_wants("U1"):
-            self.u1_converge()
-        for step_id, _deps, _fn in EXTRA_RENET_STEPS:
-            if self._only_wants(step_id):
-                self.extra_fns[step_id](self)
+        self._renet_phase(self._only_wants)
         self._external_legs(legs_named)
 
     # ------------------------------------------------------------------ X: the external legs
 
     def _external_legs(self, named: Collection[str] | None = None) -> None:
-        """Run every `external` leg of the touched areas (with `named`, the named legs of any area, touched or not: naming a leg is the request to run it), after the base battery and under the same fleet lock: tear this run's forks down first (an e2e global setup may recreate the VMs), bring each leg's fleet up (or reuse it when every ip already runs), run the leg's commands from the console root, record one `X.<leg id>` row, then prove the parent grand is still on the worker and recreate it when it is not. A run whose battery already has a finding skips them: its verdict cannot become VERIFIED, and an e2e run costs minutes to an hour."""
+        """Run every `external` leg of the touched areas (with `named`, the named legs of any area, touched or not: naming a leg is the request to run it), after the base battery and under the same fleet lock: tear this run's forks down first (an e2e global setup may recreate the VMs), bring each leg's fleet up (or reuse it when every ip already runs), run the leg's commands from the console root, record one `X.<leg id>` row, then prove the parent grand is still on the worker and recreate it when it is not. A run whose battery already has a finding still runs them (KEEP GOING): no leg depends on a battery assertion, and one run then names every independent failure instead of one per hour-long run."""
         legs = (
             external_legs(self.areas)
             if named is None
@@ -2619,12 +2670,16 @@ class VmCheck:
         if not legs:
             return
         legs = order_legs(legs)
-        if self.failures:
+        if self.failures or self.broken or self.reason is not None:
+            # KEEP GOING: a leg needs the fleet P0-P4 brought up (a stop there never reaches here) and its own recipe, never a battery assertion, so it runs; the verdict stays FAILED or NOT_VERIFIED on the battery's finding, and the leg's own row is one more finding or none.
             self.say(
-                "vm:check: %d external leg(s) not run: the base battery already failed (%s)"
-                % (len(legs), self.failures[0])
+                "vm:check: the base battery has a finding (%s); the external legs still run, since none depends on a battery step"
+                % (
+                    self.failures[0]
+                    if self.failures
+                    else "; ".join(sorted(self.broken)) or "a step could not judge"
+                )
             )
-            return
         self.say(
             "vm:check: external legs run here, after the base battery: %s"
             % ", ".join("%s/%s" % (area, leg.id) for area, leg in legs)
@@ -3675,7 +3730,9 @@ class VmCheck:
             green = self._record_suite(step_id, *ran[step_id]) and green
         self.a1_results = []
         if not green:
-            self.say("        an account suite is red; the run ends here, before P5")
+            self.say(
+                "        an account suite is red; the run is FAILED and goes on with the steps that do not need A1"
+            )
         return green
 
     def a1_stop(self) -> None:

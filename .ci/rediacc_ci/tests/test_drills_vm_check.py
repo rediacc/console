@@ -1335,9 +1335,9 @@ def scenario_a_skipped_drill_is_not_verified(m: types.ModuleType, tmp_path: path
     assert receipt["reason"]["class"] == "account-drill-skipped", receipt["reason"]
     assert "A2.1 drill universe" in receipt["reason"]["detail"], receipt["reason"]
     assert receipt["phases"]["account"]["ran"] is False
-    # All three drills ran before the run stopped, and no renet step followed.
+    # All three drills ran, and the renet steps still followed (KEEP GOING: they need no drill).
     assert len(world.drill_calls()) == 3, world.drill_calls()
-    assert not [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
 
 
 def write_gateway_record(root: pathlib.Path, account: str, started: str = GATEWAY_STARTED) -> None:
@@ -2479,10 +2479,10 @@ def test_an_account_only_change_is_verified_with_the_account_phase_alone(
     scenario_account_only_runs_the_account_phase_and_no_renet_step(vm_check, tmp_path)
 
 
-def test_a_red_suite_ends_the_run_failed_at_the_join_and_t_still_tears_down(
+def test_a_red_suite_fails_the_run_and_the_renet_phase_still_runs(
     tmp_path: pathlib.Path,
 ) -> None:
-    """Case 4, restated for R3 and V3: the suites run beside P0-P3 and A2, so the fleet steps and the drills ran before the red result was read; the run ends FAILED at the join, with no P5 row, and T tears the forks down."""
+    """Case 4, restated for keep-going: the suites run beside P0-P3 and A2, and a red suite no longer ends the run at the join: the renet phase depends on no account step, so P5 and every renet step run and record their rows, the run still ends FAILED on the red suite, and T tears the forks down. CONTROL: with the old early return at the join, no P5 row exists and this test fails."""
     world = make_world(
         tmp_path, suites={"A1.1": (1, "running 412 tests\nFAIL src/licenses.test.ts\n3 failed\n")}
     )
@@ -2500,7 +2500,10 @@ def test_a_red_suite_ends_the_run_failed_at_the_join_and_t_still_tears_down(
     assert {"P0", "P1", "P2", "P3"} <= set(ids)
     assert ids.index("P3") < ids.index("A2.1") < ids.index("A1.1")
     assert len(world.drill_calls()) == 3
-    assert "P5" not in ids
+    assert set(V_STEPS) <= set(ids), ids
+    assert all(r["verdict"] == "ok" for r in receipt["steps"] if r["id"] in V_STEPS)
+    assert receipt["phases"]["renet"]["ran"] is True
+    assert "the renet phase and the external legs still run" in out, out
     assert "T" in ids
     assert world.forks_left() == []
     assert receipt["phases"]["account"]["ran"] is False
@@ -2549,7 +2552,7 @@ def test_a1_starts_before_p0_returns_and_is_still_running_when_it_does(
 def test_a2_runs_before_the_a1_join_and_a_failing_join_still_fails_the_battery(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """V3: A2 overlaps the A1 worker, so `a2_drills` is called while the thread is still unjoined. CONTROL: with a green A1 the order is a2 then join then P5; a red join ends the run FAILED even though A2 was green, and P5 never runs."""
+    """V3: A2 overlaps the A1 worker, so `a2_drills` is called while the thread is still unjoined. CONTROL: with a green A1 the order is a2 then join then P5; a red join ends the run FAILED even though A2 was green, and P5 still runs (it depends on no account step)."""
     events: list[str] = []
     real_join = vm_check.VmCheck.a1_join
     real_a2 = vm_check.VmCheck.a2_drills
@@ -2574,7 +2577,7 @@ def test_a2_runs_before_the_a1_join_and_a_failing_join_still_fails_the_battery(
     assert events == ["a2:thread_unjoined=True", "join"], events
     ids = _ids(receipt)
     assert {"A2.1", "A2.2", "A2.3", "A1.3"} <= set(ids)
-    assert "P5" not in ids
+    assert "P5" in ids
     assert receipt["phases"]["account"]["ran"] is False
 
 
@@ -2700,8 +2703,8 @@ def test_a_failed_license_assertion_is_failed_naming_the_drill(tmp_path: pathlib
     detail = receipt["reason"]["detail"]
     assert detail.startswith("A2.3: drill license"), detail
     assert "1 of 10 assertions failed" in detail, detail
-    # A red account phase stops before the renet steps.
-    assert not [i for i in _ids(receipt) if i in V_STEPS], _ids(receipt)
+    # A red account phase no longer stops the renet steps: they depend on none of it.
+    assert set(V_STEPS) <= set(_ids(receipt)), _ids(receipt)
     assert world.forks_left() == []
 
 
@@ -2717,9 +2720,12 @@ def test_a_drill_that_stops_in_its_preflight_is_account_drill_setup(
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert receipt["reason"]["class"] == "account-drill-setup", receipt["reason"]
     assert "A2.2 drill transfer: rc=1 with no summary line" in receipt["reason"]["detail"]
-    # The license drill still ran after it; nothing was asserted against the renet side.
+    # The license drill still ran after it, the A1 rows were still recorded at the join (run vmc-12050505-46e357 lost them), and the renet side still ran: none of it depends on the transfer drill. CONTROL: with the drill's NotVerifiedError stopping the run, no A1 row and no fork exist.
     assert len(world.drill_calls()) == 3
-    assert not [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert [i for i in _ids(receipt) if i.startswith("A1")] == ["A1.1", "A1.2", "A1.3", "A1.4"]
+    assert [c for c in world.rdc_calls() if c[:2] == ["repo", "fork"]]
+    assert receipt["phases"]["renet"]["ran"] is True
+    assert receipt["status"] == receipt_mod.NOT_VERIFIED
 
 
 def test_a_skipped_drill_is_account_drill_skipped(tmp_path: pathlib.Path) -> None:
@@ -4104,15 +4110,94 @@ def test_a_failed_env_write_is_not_verified_and_the_suite_never_runs(
     assert len(world.bash_cmds) == 1
 
 
-def test_a_battery_failure_skips_the_external_legs(
+def test_a_battery_failure_still_runs_the_external_legs(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Keep-going: an external leg depends on no battery assertion (its fleet comes from P0-P4 and its own recipe), so a red V-step no longer skips it; the leg's own row is judged and the run stays FAILED on the V-step. CONTROL: with the old skip, no bash command runs and the leg is not-run."""
     world = make_world(tmp_path, running=TWO_WORKERS, ro_breach=True)
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_FAILED, out
-    assert world.bash_cmds == []
-    assert "external leg(s) not run: the base battery already failed" in out
-    assert _leg(receipt, "multi-vm", "multi-machine-11")["status"] == "not-run"
+    assert len(world.bash_cmds) == 2, world.bash_cmds
+    assert "the external legs still run" in out, out
+    assert _rows(receipt, "X.multi-machine-11")[0]["verdict"] == "ok"
+    assert _leg(receipt, "multi-vm", "multi-machine-11")["status"] == "ok"
+    assert receipt["status"] == receipt_mod.FAILED
+
+
+def test_one_run_records_every_independent_failure(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Tonight's chain in one run: a red account suite, a red V-step and a red external leg are three independent findings, and the receipt holds a FAIL row for each, with the reason naming the first and counting the rest. CONTROL: a run that stops at its first red records only A1.1."""
+    failing = e2e_output(reachable="passed", push_pull="failed")
+    world = make_world(
+        tmp_path,
+        running=TWO_WORKERS,
+        ro_breach=True,
+        suites={"A1.1": (1, "FAIL a.test.ts\n1 failed\n")},
+        external={"11-multi-machine": (1, failing)},
+    )
+
+    def trigger(self: vm_check.VmCheck) -> bool:
+        self.areas = frozenset({"multi-vm"})
+        self.trigger_info = {
+            "base": "origin/main",
+            "via": "test",
+            "hits": ["private/renet/x.go", "private/account/src/x.ts"],
+            "sides": ["account", "renet"],
+            "areas": ["multi-vm"],
+        }
+        return True
+
+    monkeypatch.setattr(vm_check.VmCheck, "_evaluate_trigger", trigger)
+    rc, out, receipt = run_check(tmp_path, world, "--changed")
+    assert rc == vm_check.EXIT_FAILED, out
+    failed = [r["id"] for r in receipt["steps"] if r["verdict"] == "FAIL"]
+    assert "A1.1" in failed, failed
+    assert any(i.startswith("V1.") for i in failed), failed
+    assert "X.multi-machine-11" in failed, failed
+    detail = receipt["reason"]["detail"]
+    assert "more failed:" in detail, detail
+    assert "X.multi-machine-11" in detail, detail
+
+
+def test_a_failed_v11_skips_only_the_steps_that_need_the_forks(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """V1.2-V1.7 and the extra drills that drag V1.1 in need the forks V1.1 failed to make, so each is a skip row naming V1.1; U1 and the extra drills that need only P5 still run. CONTROL: the old early return records no U1 row and no skip row."""
+
+    def red_forks(self: vm_check.VmCheck) -> bool:
+        return self.check("V1.1", "fork refused (planted)", False, evidence="planted")
+
+    monkeypatch.setattr(vm_check.VmCheck, "v1_1_forks", red_forks)
+    world = make_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    needs_forks = [
+        s for s in V_STEPS if s not in ("P5", "V1.1") and "V1.1" in vm_check.VmCheck._ONLY_DEPS[s]
+    ]
+    assert {"V1.2", "V1.7"} <= set(needs_forks), needs_forks
+    for step in needs_forks:
+        rows = _rows(receipt, step)
+        assert [r["verdict"] for r in rows] == ["skip"], (step, rows)
+        assert "needs V1.1, which failed" in rows[0]["desc"], rows
+    independent = [s for s in V_STEPS if s not in needs_forks and s not in ("P5", "V1.1")]
+    assert "U1" in independent
+    for step in independent:
+        assert [r["verdict"] for r in _rows(receipt, step)] == ["ok"], step
+    assert receipt["reason"]["detail"].startswith("V1.1: fork refused (planted)"), receipt
+
+
+def test_a_missing_parent_skips_its_dependents_and_runs_the_rest(tmp_path: pathlib.Path) -> None:
+    """P5 cannot judge (no grand on a non-ops worker): every step that needs P5 is a skip row naming it, U1 still runs, and the run stays NOT_VERIFIED parent-grand-missing. CONTROL: a run stopped by P5 records no U1 row."""
+    world = make_world(tmp_path, **NOT_VERIFIED_CASES["parent-grand-missing"])
+    rc, out, receipt = run_check(tmp_path, world, "--machine", "prod-1")
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "parent-grand-missing"
+    assert [r["verdict"] for r in _rows(receipt, "U1")] == ["ok"], _ids(receipt)
+    assert [r["verdict"] for r in _rows(receipt, "V1.1")] == ["skip"]
+    assert (
+        "needs P5, which could not judge (parent-grand-missing" in _rows(receipt, "V1.1")[0]["desc"]
+    )
 
 
 @pytest.mark.parametrize(
@@ -4460,6 +4545,7 @@ def _order_stub(only: set[str]) -> Any:
         "p4_rebind",
         "p3_keys",
         "p3_leftovers",
+        "_renet_phase",
     ):
         setattr(stub, name, rec(name))
     stub.say = lambda _text: None
@@ -5030,7 +5116,7 @@ class _StaleRenetWorld(World):
 def test_a_failure_that_stopped_the_battery_never_merges_to_verified(
     tmp_path: pathlib.Path,
 ) -> None:
-    """V1.1 FAILED and the battery returned, so V1.2 to the extra steps never ran: a passing V1.1 alone leaves a ledger with no row for them, which is NOT_VERIFIED, so nothing is written and the FAILED receipt stays."""
+    """V1.1 FAILED, so V1.2 to the extra steps that need its forks are skip rows: a passing V1.1 alone leaves those skip rows in the ledger, which is NOT_VERIFIED, so nothing is written and the FAILED receipt stays. A skip row never merges a run to VERIFIED."""
     root = tmp_path / "repo"
     root.mkdir()
     rc, out = run_merge(tmp_path, _StaleRenetWorld(root))
@@ -5038,7 +5124,7 @@ def test_a_failure_that_stopped_the_battery_never_merges_to_verified(
     world = make_world(tmp_path)
     before = archived(world)
     assert receipt_mod.failed_step_ids(before) == ["V1.1"]
-    assert "V1.2" not in _ids(before)
+    assert [r["verdict"] for r in _rows(before, "V1.2")] == ["skip"]
     rc, out = run_merge(tmp_path, world, "--only", "V1.1")
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert "--only merge not written: the merged ledger would be NOT_VERIFIED (phase-not-run" in out
@@ -5046,20 +5132,19 @@ def test_a_failure_that_stopped_the_battery_never_merges_to_verified(
     assert not receipt_mod.admit(world.root, TREE, DIGEST, {"renet"}).ok
 
 
-def test_a_red_a1_run_ends_at_the_join_so_a_green_only_leaves_the_ledger_incomplete(
+def test_a_red_a1_run_keeps_going_so_a_green_only_a1_merges_to_verified(
     tmp_path: pathlib.Path,
 ) -> None:
-    """A red A1 suite ends the run at the join, after P1 read the renet identity and before A2 and the renet steps, so a green `--only A1.1` merges into a ledger with no row for them: NOT_VERIFIED, nothing written, and the FAILED receipt stays."""
+    """KEEP GOING: a red A1 suite no longer ends the run at the join, so A2 and every renet step recorded their ok rows, and a green `--only A1.1` (the one failed step rerun) merges into a ledger that is then whole: VERIFIED, and the push guard admits the tree. CONTROL: the old stop at the join left no renet row, and the same merge stayed NOT_VERIFIED."""
     red = make_world(tmp_path, suites={"A1.1": (1, "FAIL x\n1 failed\n")})
     rc, out = run_merge(tmp_path, red)
     assert rc == vm_check.EXIT_FAILED, out
     world = make_world(tmp_path)
-    before = archived(world)
+    assert receipt_mod.failed_step_ids(archived(world)) == ["A1.1"]
     rc, out = run_merge(tmp_path, world, "--only", "A1.1")
-    assert rc == vm_check.EXIT_NOT_VERIFIED, out
-    assert "--only merge not written: the merged ledger would be NOT_VERIFIED" in out, out
-    assert archived(world) == before
-    assert not receipt_mod.admit(world.root, TREE, DIGEST, {"account"}).ok
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "now VERIFIED" in out, out
+    assert receipt_mod.admit(world.root, TREE, DIGEST, {"account"}).ok
 
 
 def test_a_verified_receipt_takes_no_merge(tmp_path: pathlib.Path) -> None:
