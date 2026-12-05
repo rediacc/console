@@ -4785,9 +4785,12 @@ def test_a_landing_tree_land_whose_copy_conflicts_exits_1(repo, monkeypatch):
 
 def test_control_a_development_tree_land_copies_nothing(repo, monkeypatch):
     calls: list[str] = []
-    monkeypatch.setattr(
-        run.branch_sync, "land_tail", lambda live, _emit, **_kw: calls.append(live) or 0
-    )
+
+    def tail(live, _emit, **_kw):
+        calls.append(live)
+        return 0
+
+    monkeypatch.setattr(run.branch_sync, "land_tail", tail)
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
     rc, lines = land_all(
         repo, [sha], Calls(repo), messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
