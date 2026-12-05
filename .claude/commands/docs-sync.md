@@ -7,7 +7,7 @@ argument-hint: "[full | since <ref> | <slug or topic>...]"
 
 - UTC now: !`date -u +%Y-%m-%dT%H:%MZ`
 - HEAD: !`git rev-parse --short HEAD`
-- Last recorded sync: !`python3 -c "import json;d=json.load(open('.ci/config/docs-sync-state.json'));s=d['lastSync'];print(s['commit'],s['at'],s['scope'])" 2>/dev/null || echo "none recorded"`
+- Last recorded sync: !`python3 -c "import json,os;p='.ci/config/docs-sync-state.json';s=json.load(open(p))['lastSync'] if os.path.exists(p) else None;print('none recorded' if s is None else ' '.join([s['commit'],s['at'],s['scope']]))" || echo "state file UNREADABLE: repair .ci/config/docs-sync-state.json before scoping"`
 - Memory available (GB): !`free -g | awk '/Mem:/{print $7}'`
 - Arguments: `$ARGUMENTS`
 
@@ -24,7 +24,7 @@ The default is a general code-to-docs sync, focused by what changed since the la
 - With `full`, no recorded sync, or a `since <ref>` the state file does not hold: every English page over 500 words (`wc -w`), largest first, `cli-application.md` excepted.
 - With a slug or topic: only those pages and their children.
 
-Read the state file's `history` for pages a previous run left owed (`owed` entries) and add them to the scope.
+Read the state file's top-level `owed` list for the pages and findings a previous run left owed and add them to the scope.
 
 ### 2. Group and staff
 
@@ -61,7 +61,7 @@ Once every group has landed, one writer (same brief, `Owns` the English docs, th
 
 ### 6. Record the sync point
 
-When the English pages, the findings fixes, the cross-page pass and the translations have landed, update `.ci/config/docs-sync-state.json`: `lastSync` becomes `{commit: <HEAD sha>, submodules: {<path>: <that submodule's HEAD sha>, ...} for every submodule in `git submodule status`, at: <UTC>, scope: <general|full|topic list>, pages: <count>, findings: <count fixed>}`, and the previous `lastSync` moves to the front of `history`, with an `owed` list of any page or finding left for the next run. Commit it with the run's last commit. A run that stopped early still records what it finished, with the rest under `owed`, so the next session starts from there.
+When the English pages, the findings fixes, the cross-page pass and the translations have landed, update `.ci/config/docs-sync-state.json`: `lastSync` becomes `{commit: <HEAD sha>, submodules: {<path>: <that submodule's HEAD sha>, ...} for every submodule that the git submodule listing names, at: <UTC>, scope: <general|full|topic list>, pages: <count>, findings: <count fixed>}`, and the previous `lastSync` moves to the front of `history`; the top-level `owed` list is replaced by the pages and findings left for the next run (empty when none), which is the list step 1 reads. Commit it with the run's last commit. A run that stopped early still records what it finished, with the rest under `owed`, so the next session starts from there.
 
 ### 7. Report
 
