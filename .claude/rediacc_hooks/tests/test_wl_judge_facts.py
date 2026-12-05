@@ -341,7 +341,7 @@ def test_the_k17_worker_reaches_the_prompt(judge):
     assert err is None, err
     prompt = judge.prompt()
     assert "#k17k17k1: past worker %s (general-purpose, writer) report:" % K17_WORKER in prompt
-    assert "names a Plan or writer worker is already\n    delegated" in prompt
+    assert "names a\n    Plan or writer worker, is already delegated" in prompt
 
 
 @pytest.mark.usefixtures("tmpdir_root")

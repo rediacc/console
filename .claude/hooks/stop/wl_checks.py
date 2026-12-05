@@ -3984,6 +3984,7 @@ def _judge_facts(
     hold=None,
     prior_blocked_ask=None,
     away=None,
+    live_ids=None,
 ):
     """The judge's `facts` (agent/plans/PLAN-stop-hook-retro-20261110.md R20261110.4, .5; agent/plans/PLAN-stop-hook-store-status.md J1, D5): what the checklist asked the model to find by reading, measured here. Nothing here reads the message: the store is the status channel, so no fact asks the message to repeat an id.
 
@@ -3992,11 +3993,13 @@ def _judge_facts(
     changes       {"first": bool, "rows": [(id, kind, detail)], "more": n}: the change rows since the last stop (`store_changes`, wl_storestatus.changes) cut at wl_storestatus.CHANGES_CAP; `first` when no snapshot existed (`store_first`).
     wake_until    the fire time (epoch) of this session's wake timer, only while its lock names a live wl_wake process (wl_wake.read_lock, is_waker_pid).
     item_workers  {item id: [{id, current, type, kind, title}]}: every worker each item was leased to (the store's `lease_workers`, then `worker`), with the agent type and title of its newest report-index row (`reports`, wl_report.read_index) and `kind` "Plan", "read-only" or "writer" by type (`read_only`, wl_roster.read_only_types); the queue and lead placeholders are left out.
-    finished_in_lease  {item id: [{lease, worker, current, commits, dirty, hold}]} (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2, D3): each worker of the item whose lease tree `agent-<worker>` sits in the unlanded-lease survey cache (`worktrees`, state_doc["worktrees"], which worktree_check rewrote earlier in this stop) with unlanded commits. The survey caches only finished leases (a held tree is skipped before its entry is written), so the work is committed and waits only to land. `commits` is {repo: [sha]}; `hold` is what keeps the landing waiting right now (`_lease_hold`), None when nothing does. `hold` is read once and only when some item has such a lease; a caller may pass it.
+    finished_in_lease  {item id: [{lease, worker, current, commits, dirty, hold}]} (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2, D3): each worker of the item whose lease tree `agent-<worker>` sits in the unlanded-lease survey cache, and each `./run.sh worktree lease` id (`<me8>-<n>`) the item's text names that sits there (credited to its current worker) (`worktrees`, state_doc["worktrees"], which worktree_check rewrote earlier in this stop) with unlanded commits. The survey caches only finished leases (a held tree is skipped before its entry is written), so the work is committed and waits only to land. `commits` is {repo: [sha]}; `hold` is what keeps the landing waiting right now (`_lease_hold`), None when nothing does. `hold` is read once and only when some item has such a lease; a caller may pass it.
     box_tokens    {item id: [token]}: the box tokens (`W2.6`) each remaining item's base text names; `wl_judge.settle_finished_reraise` (R20261117.3) matches an order against them.
     plan_refs     {item id: [plan slug]}: the plans each remaining item's base text names; a box token names the item only when the order names no other plan (review 5be72e80.1).
     away          the stamp (`since`) of the operator's away flag while it stands (`away`, wl_away.away), else None; `parked` is {item id: has DEFAULT} for every `[?]` among the remaining records. `wl_judge.settle_away_ask` (R20261125.5) reads both.
     prior_blocked_ask  the signature of the previous stop's continue that named only blocked items (`prior_blocked_ask`), or None.
+    staffing      {item id: {status, worker, verified, latest, landing}} (wl_judge.staffing): who holds each remaining item now, its current lease read against `live_ids` (this stop's live worker set, wl_liveness.live_worker_ids; None says liveness was not measured) whatever the worker's type, with its LATEST note and the sha that note names as waiting on its landing. On 2026-12-05 a live background shell's lease read as "no worker" four stops in a row.
+    root          `root` as a string; wl_judge.run_judge reads the gate registry under it for GATES NAMED.
     blocked       {item id: [{blocker, state, text, note}]} (R20261117.2): each still-open BLOCKED_BY blocker of a remaining item, `[>]` included (wl_leasehelp.waiting_on over `by_id`, every folded record; the remaining records alone when None), with the blocker's state and brief text and the note that introduced the token (`blocked_note`, "" while the fold does not keep it).
     """
     tracked = [str(r.get("id")) for r in recs if r.get("id")] + [str(t) for t in task_ids]
@@ -4067,6 +4070,8 @@ def _judge_facts(
         "changes": changes,
         "wake_until": wake_until,
         "item_workers": workers,
+        "staffing": wl_judge.staffing(recs, live_ids),
+        "root": str(root),
         "finished_in_lease": _finished_in_lease(recs, worktrees, root, hold),
         "blocked": _blocked_facts(recs, by_id),
         "plan_refs": {
@@ -4091,6 +4096,8 @@ def _judge_facts(
 
 # The lease tree a worker's writer commits in: `./run.sh worktree lease` names it after the agent id (.ci/rediacc_ci/dev/worktree_lease.py), and the survey cache is keyed on that name.
 LEASE_PREFIX = "agent-"
+# A `./run.sh worktree lease` id: the session prefix and the lease number (`d778be9d-606`).
+_LEASE_ID = re.compile(r"(?<![\w-])([0-9a-f]{8}-\d+)(?![\w-])")
 
 
 def _item_worker_ids(rec):
@@ -4134,8 +4141,14 @@ def _finished_in_lease(recs, worktrees, root, hold=None):
     for rec in recs:
         cur = str(rec.get("worker") or "") if rec.get("state") == ">" else ""
         rows = []
-        for wid in _item_worker_ids(rec):
-            lease = LEASE_PREFIX + wid
+        pairs = [(wid, LEASE_PREFIX + wid) for wid in _item_worker_ids(rec)]
+        # A `./run.sh worktree lease` tree is keyed by its lease id (`d778be9d-606`), never `agent-<worker>`: the item names it in its text (a report fold's `leases=<id>`, a lead's note), so each named id that is a cache key joins too, credited to the item's current worker.
+        pairs += [
+            (cur, lease)
+            for lease in dict.fromkeys(_LEASE_ID.findall(str(rec.get("text") or "")))
+            if lease in worktrees
+        ]
+        for wid, lease in pairs:
             entry = worktrees.get(lease)
             if not isinstance(entry, dict):
                 continue
@@ -9292,6 +9305,7 @@ def _stop_judge(ns):
                     by_id=fold.by_id,
                     prior_blocked_ask=state_doc.get("judge_blocked_ask") or None,
                     away=_away_since(event.get("transcript_path")),
+                    live_ids=ns["_live_worker_ids"],
                 ),
             )
             # The judge call's own facts (R20261202.9) ride this stop's blocklog and timing rows.

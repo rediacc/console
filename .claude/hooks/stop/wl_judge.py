@@ -1027,6 +1027,13 @@ def run_judge(
         prompt += M.JUDGE_RECEIPT_IN_FLIGHT % {"run": receipt_run}
     if facts is not None:
         prompt += render_facts(facts)
+        # GATES NAMED rides the facts: a caller that measured nothing (facts None) gets neither block.
+        prompt += (
+            render_gates(gate_facts([message, *(remaining_lines or ())], facts["root"]))
+            if facts.get("root")
+            else JUDGE_GATES
+            % "  (not measured by this caller; never assert what a gate measures this stop)"
+        )
     call["prompt_chars"] = len(prompt)
     call["riders"] = [
         name
@@ -1265,6 +1272,9 @@ def render_facts(facts):
         "workers": "\n".join(rows) or "  (no remaining item has had a worker)",
         "finished": _render_finished(facts.get("finished_in_lease")),
         "blocked": _render_blocked(facts.get("blocked")),
+        "staffing": _render_staffing(facts.get("staffing"))
+        if "staffing" in facts
+        else "  (not measured by this caller)",
     }
 
 
@@ -1323,6 +1333,221 @@ def _render_blocked(blocked):
                 )
             )
     return "\n".join(lines) or "  (no remaining item waits on an open blocker)"
+
+
+# ---- WHO HOLDS AN ITEM RIGHT NOW (STAFFING) --------------------------------------------------------------------------
+# On 2026-12-05 the judge ordered a fix for #730838bc and #90d49350 four stops in a row, saying neither had a worker in ITEM WORKERS, while both were [>] leased to worker:bz9qbxzai, a live background shell waiting on the landing queue, with LATEST "ALREADY FIXED AND COMMITTED: ... commit bb611f3fe5 in lease 606 (landing queue entry 47)". ITEM WORKERS
+# typed that worker "agent type unknown", and the checklist called an item delegated only when its line named a Plan or writer worker, so a shell lease read as nobody. STAFFING says who holds each remaining item NOW, by the store's current lease and this stop's live worker set, whatever the worker's type, and quotes the LATEST note with the commit it names as waiting on its landing.
+
+# A commit sha a note names: the token after `commit`/`sha`, else a hex token carrying a letter and a digit, else a 10-digit token (this repo's short-sha width; 9226677582 is a real one).
+_SHA_AFTER_WORD = re.compile(r"\b(?:commit|sha)[:\s]+([0-9a-f]{7,40})\b", re.IGNORECASE)
+_SHA_HEX = re.compile(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b")
+_SHA_DIGITS = re.compile(r"(?<![\w.])\d{10}(?![\w.])")
+# What makes a named sha committed work waiting on its landing, not a sha the note merely mentions (a repro, a base).
+_LANDING_CUE = re.compile(
+    r"\b(?:land(?:s|ed|ing)?|queued|unlanded|cherry-pick(?:ed)?|lease\s+\d+)\b", re.IGNORECASE
+)
+STAFFING_LATEST_MAX = 160
+
+
+def landing_wait(note):
+    """The commit sha `note` names as committed work waiting on its landing (or landed and waiting on its tick), else None. Both a sha and a landing cue (`land`, `landed`, `landing`, `queued`, `unlanded`, `cherry-pick`, `lease <n>`) must be present: a sha alone is as often a repro or a base as a fix."""
+    note = str(note or "")
+    if not _LANDING_CUE.search(note):
+        return None
+    for pattern in (_SHA_AFTER_WORD, _SHA_HEX, _SHA_DIGITS):
+        m = pattern.search(note)
+        if m:
+            return m.group(m.lastindex or 0)
+    return None
+
+
+def staffing(recs, live_ids):
+    """{item id: {status, worker, verified, latest, landing}} for every remaining record.
+
+    `status` is "staffed" ([>] whose current worker is in `live_ids`, this stop's live worker set: running background tasks of any kind, shells included, and agents waiting on a shell they armed, wl_liveness.live_worker_ids), "not-live" ([>] whose worker is not in it), "unmeasured" (`live_ids` None: the caller measured nothing, and the render says so rather than guessing), "queued" (the queue placeholder), "lead" (the lead placeholder), "parked" ([?]) or "unstaffed" (open, or [>] with no worker). The worker's agent type plays no part. `verified` is the lease's own OS check (`worker_verified`); `latest` the item's LATEST note (`lastnote`); `landing` the sha `landing_wait` reads from that note, else from the current lease's note."""
+    queue_worker, lead_worker = "queue", "lead"
+    out = {}
+    for rec in recs or ():
+        rid = str(rec.get("id") or "")
+        if not rid:
+            continue
+        state = rec.get("state")
+        worker = str(rec.get("worker") or "") if state == ">" else ""
+        if state == "?":
+            status = "parked"
+        elif not worker:
+            status = "unstaffed"
+        elif worker == queue_worker:
+            status = "queued"
+        elif worker == lead_worker:
+            status = "lead"
+        elif live_ids is None:
+            status = "unmeasured"
+        elif worker in live_ids:
+            status = "staffed"
+        else:
+            status = "not-live"
+        latest = str(rec.get("lastnote") or "").strip()
+        out[rid] = {
+            "status": status,
+            "worker": worker,
+            "verified": bool(rec.get("worker_verified")) if worker else False,
+            "latest": latest,
+            "landing": landing_wait(latest) or landing_wait(rec.get("lease_note")),
+        }
+    return out
+
+
+_STAFFING_WORDS = {
+    "staffed": "STAFFED by %(worker)s (live this stop%(verified)s); it is delegated, never order a worker for it",
+    "not-live": "LEASED to %(worker)s, NOT LIVE this stop (absent from the live worker set%(verified)s)",
+    "unmeasured": "LEASED to %(worker)s, liveness not measured this stop%(verified)s",
+    "queued": "QUEUED behind a live plan's mutex or Owns (worker:queue)",
+    "lead": "HELD by the lead session itself (worker:lead)",
+    "parked": "PARKED [?] for an operator answer",
+    "unstaffed": "UNSTAFFED (no current lease)",
+}
+
+
+def _render_staffing(staff):
+    """The STAFFING rows: one per remaining item, its status, the commit its LATEST names as waiting on its landing, and the LATEST note itself."""
+    lines = []
+    for item_id, row in (staff or {}).items():
+        text = _STAFFING_WORDS.get(row.get("status"), "status %s" % row.get("status")) % {
+            "worker": row.get("worker") or "?",
+            "verified": ", OS-verified at lease" if row.get("verified") else "",
+        }
+        if row.get("landing"):
+            text += (
+                "; its fix is committed (commit %s) and waits only on its landing or its tick, never on the fix again"
+                % row["landing"]
+            )
+        latest = str(row.get("latest") or "")
+        if latest:
+            text += '; LATEST: "%s"' % latest[:STAFFING_LATEST_MAX]
+        lines.append("  #%s: %s" % (item_id, text))
+    return "\n".join(lines) or "  (no remaining item)"
+
+
+# ---- WHAT A NAMED GATE RUNS (GATES NAMED) ----------------------------------------------------------------------------
+# The same judge claimed `check:ci-hook-exec-baseline` "counts processes, not lines", while that gate prints guard line-budget findings ("block_admin_merge 451 > 450", budgets.guardLines in .ci/policy/hook-exec-baseline.json). A model with no tools describes a gate from its name. Each check:* id the message or the remaining items name gets the registry's line instead: the command, the
+# source file and the source's own first summary line, under a rule against asserting what a gate measures beyond it.
+_NAMED_GATE = re.compile(r"(?<![\w:/-])(check:[A-Za-z0-9][A-Za-z0-9:._-]*[A-Za-z0-9])")
+GATES_SHOWN = 12
+GATE_SUMMARY_MAX = 200
+
+
+def _source_summary(path):
+    """The first line of `path`'s own summary: a Python module docstring, else the first comment line of a script. "" when it has neither or cannot be read."""
+    try:
+        text = pathlib.Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+    if path.endswith(".py"):
+        import ast
+
+        try:
+            doc = ast.get_docstring(ast.parse(text)) or ""
+        except (SyntaxError, ValueError):
+            doc = ""
+        return doc.strip().splitlines()[0][:GATE_SUMMARY_MAX] if doc.strip() else ""
+    for line in text.splitlines()[:40]:
+        s = line.strip().lstrip("/*#! ").strip()
+        if s and not s.startswith(("usr/bin", "env ", "eslint", "@ts-", "use strict")):
+            return s[:GATE_SUMMARY_MAX]
+    return ""
+
+
+def gate_facts(texts, root):
+    """One row per check:* id `texts` name, first-seen order, at most GATES_SHOWN: {id, registered: True, run, source, summary} for a gates.lock.json entry (`source` its first leaf, `summary` that file's first summary line), {id, registered: True, run, source: "package.json", summary: ""} for a root package.json script alone, {id, registered: False} for neither. None when neither registry can be read, which the render names."""
+    ids = []
+    for text in texts or ():
+        for raw in _NAMED_GATE.findall(str(text or "")):
+            gid = raw.rstrip(".:")
+            if gid not in ids:
+                ids.append(gid)
+    if not ids:
+        return []
+    lock, scripts, readable = {}, {}, False
+    try:
+        with open(
+            os.path.join(str(root), "scripts", "ci-runner", "gates.lock.json"), encoding="utf-8"
+        ) as fh:
+            lock = {g["id"]: g for g in json.load(fh) if isinstance(g, dict) and g.get("id")}
+        readable = True
+    except (OSError, ValueError, TypeError):
+        pass
+    try:
+        with open(os.path.join(str(root), "package.json"), encoding="utf-8") as fh:
+            scripts = dict((json.load(fh) or {}).get("scripts") or {})
+        readable = True
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    if not readable:
+        return None
+    rows = []
+    for gid in ids[:GATES_SHOWN]:
+        entry = lock.get(gid)
+        if entry:
+            leaves = [str(p) for p in entry.get("leaves") or () if p]
+            source = leaves[0] if leaves else ""
+            rows.append(
+                {
+                    "id": gid,
+                    "registered": True,
+                    "run": str(entry.get("run") or ""),
+                    "source": source,
+                    "summary": _source_summary(os.path.join(str(root), source)) if source else "",
+                }
+            )
+        elif gid in scripts:
+            rows.append(
+                {
+                    "id": gid,
+                    "registered": True,
+                    "run": str(scripts[gid]),
+                    "source": "package.json",
+                    "summary": "",
+                }
+            )
+        else:
+            rows.append({"id": gid, "registered": False})
+    return rows
+
+
+JUDGE_GATES = """
+  GATES NAMED (one line per check:* id the message or the remaining items name, read from
+  scripts/ci-runner/gates.lock.json and package.json; the summary is the source's own first line,
+  not an inventory of what the gate measures). Never assert what a gate measures, or does not
+  measure, beyond its line here and the output the message quotes from it: a finding the message
+  quotes from a gate is what that gate measured.
+%s
+"""
+
+
+def render_gates(rows):
+    """JUDGE_GATES for `gate_facts` rows: an unreadable registry (None) and an empty list are each named, never left out."""
+    if rows is None:
+        body = (
+            "  (the gate registry could not be read; never assert what a gate measures this stop)"
+        )
+    elif not rows:
+        body = "  (no check:* id is named; never assert what a gate measures without a line here)"
+    else:
+        body = "\n".join(
+            "  %s: runs `%s`; source %s%s"
+            % (
+                r["id"],
+                r.get("run") or "?",
+                r.get("source") or "(none recorded)",
+                '; summary: "%s"' % r["summary"] if r.get("summary") else "",
+            )
+            if r.get("registered")
+            else "  %s: not registered in gates.lock.json or package.json" % r["id"]
+            for r in rows
+        )
+    return JUDGE_GATES % body
 
 
 # ---- A CONTENT-FREE VERDICT (R20261110.7). On 2026-11-09T21:21:05Z the judge returned continue with reason "Duplicate call ignored." and next action "Ignore.", which blocked the stop and drew a restated Remaining list. A continue carries an order. One whose order is empty or a non-order word (CONTENTLESS_ORDERS) is read as stop whatever its reason names, and so is one with a short reason and a short order that both name nothing; either is reported as the `judge-contentless` advisory.

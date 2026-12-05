@@ -2441,8 +2441,10 @@ Check these specifically, because they are how this session drifts:
     sub-agent will implement it. This session leads and reviews; it does not do
     complicated work inline. Sub-agents are kept OPEN and given feedback rather
     than re-spawned, so they fix their own mistakes in their own context.
-    An item whose ITEM WORKERS line names a Plan or writer worker is already
-    delegated, and this check passes for it.
+    An item the STAFFING fact calls STAFFED, or whose ITEM WORKERS line names a
+    Plan or writer worker, is already delegated, and this check passes for it.
+    A background shell is a worker. An item whose STAFFING row names a commit
+    waiting on its landing needs only that landing or its tick, never the fix.
 Answer "continue" if any of these is missing.
 
 Hard-won facts about THIS repository, one line each. They are the titles of
@@ -3635,7 +3637,7 @@ V_JUDGE_RECEIPT_ORDER_REJECTED = (
     "%r. Treat this stop as having NO next action; local work during the run goes to a writer "
     "in a lease tree.]"
 )
-# R20261110.4 and .5, agent/plans/PLAN-stop-hook-store-status.md J1, agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2: what the hook measured for the checklist, appended to JUDGE_PROMPT on every judge call from the Stop hook. Keys: freshness, changes, wake, away, workers, finished, blocked.
+# R20261110.4 and .5, agent/plans/PLAN-stop-hook-store-status.md J1, agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2: what the hook measured for the checklist, appended to JUDGE_PROMPT on every judge call from the Stop hook. Keys: freshness, changes, wake, away, workers, finished, blocked, staffing (wl_judge.staffing, 2026-12-05: a live shell lease read as no worker).
 JUDGE_FACTS = """
 MEASURED FACTS, computed by the hook from its own store, locks, lease survey and report index.
 They are not readings of the message; trust them over any reading of it.
@@ -3652,6 +3654,10 @@ They are not readings of the message; trust them over any reading of it.
   BLOCKED (the item waits on a blocker that is still open; its work cannot start until the
   blocker closes, so order the blocker, or a slice that is genuinely separable from it):
 %(blocked)s
+  STAFFING (who holds each remaining item right now: its current lease, read against this
+  stop's live worker set whatever the worker's type, a waiting background shell included,
+  with its LATEST note; an item STAFFED here has a worker, never say it has none):
+%(staffing)s
 """
 # R20261110.7: the advisory a content-free judge continue becomes. Positionals: the reason, the next action.
 N_JUDGE_CONTENTLESS = (
