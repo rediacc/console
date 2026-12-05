@@ -196,7 +196,7 @@ def test_generate_that_moves_a_file_in_an_untracked_directory_is_committed(tmp_p
         (r / "agent" / "gen" / "a.txt").write_text("two\n")
         return 0, ""
 
-    rc, detail = lf.second_generate(root, gen)
+    rc, detail = lf.second_generate(root, gen, ("agent/gen",))
     assert rc == 0, detail
     assert detail != "nothing moved"
     assert not lf._dirty(root, ("agent/gen",))
@@ -306,3 +306,175 @@ def test_default_generate_runs_the_gen_command(tmp_path, monkeypatch):
         lf, "GEN_CMD", (sys.executable, "-c", "import sys; sys.stderr.write('bad'); sys.exit(2)")
     )
     assert lf.default_generate(tmp_path) == (2, "bad")
+
+
+def _committed(root):
+    return subprocess.run(
+        ["git", "show", "--name-only", "--format=", "HEAD"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+
+
+def _nested_repo(root, rel):
+    """An untracked nested git repository (its own `.git`) at `rel` holding one committed file."""
+    nested = root / rel
+    nested.mkdir(parents=True)
+    git(nested, "init", "-q")
+    for key, value in (("user.email", "t@t"), ("user.name", "t")):
+        git(nested, "config", key, value)
+    (nested / "f.txt").write_text("one\n")
+    git(nested, "add", "-A")
+    git(nested, "commit", "-qm", "n")
+    return nested
+
+
+def test_a_change_inside_an_untracked_nested_repo_shows(tmp_path):
+    """status collapses a nested repo to `dir/`; its inner changes still move the snapshot (review f66f2736.1)."""
+    root = fixture(tmp_path)
+    nested = _nested_repo(root, "agent/nested")
+    (nested / "f.txt").write_text("dirty\n")
+    before = lf._snapshot(root, ())
+    assert "agent/nested/" in before
+    (nested / "f.txt").write_text("dirtier\n")
+    assert lf._snapshot(root, ()) != before
+
+
+def test_an_untracked_file_inside_a_nested_repo_shows(tmp_path):
+    root = fixture(tmp_path)
+    nested = _nested_repo(root, "agent/nested")
+    (nested / "new.txt").write_text("a\n")
+    before = lf._snapshot(root, ())
+    (nested / "new.txt").write_text("b\n")
+    assert lf._snapshot(root, ()) != before
+
+
+def test_an_unchanged_nested_repo_snapshots_the_same(tmp_path):
+    """Silent control: nothing changed inside the repository, so the snapshot is equal."""
+    root = fixture(tmp_path)
+    nested = _nested_repo(root, "agent/nested")
+    (nested / "f.txt").write_text("dirty\n")
+    assert lf._snapshot(root, ()) == lf._snapshot(root, ())
+
+
+def test_a_second_change_to_a_dirty_submodule_shows(tmp_path):
+    """A submodule whose HEAD stays put and whose worktree changes again still moves the snapshot (review f66f2736.2)."""
+    root = fixture(tmp_path)
+    source = _nested_repo(tmp_path, "source")
+    subprocess.run(
+        ["git", "-c", "protocol.file.allow=always", "submodule", "add", str(source), "sub"],
+        cwd=str(root),
+        check=True,
+        capture_output=True,
+    )
+    git(root, "commit", "-qm", "sub")
+    (root / "sub" / "f.txt").write_text("first\n")
+    before = lf._snapshot(root, ())
+    assert "sub" in before
+    (root / "sub" / "f.txt").write_text("second\n")
+    assert lf._snapshot(root, ()) != before
+
+
+def test_a_nested_repo_that_cannot_report_status_is_named(tmp_path):
+    """A directory that git cannot read as a repository raises with the path, never an empty state."""
+    root = fixture(tmp_path)
+    nested = _nested_repo(root, "agent/nested")
+    (nested / "f.txt").write_text("dirty\n")
+    (nested / ".git" / "HEAD").write_text("garbage\n")
+    with pytest.raises(RuntimeError, match=r"agent/nested"):
+        lf._repo_state(root, "agent/nested")
+
+
+def test_live_stores_are_neither_snapshotted_nor_committed(tmp_path):
+    """With no named paths, a dirty file under a live store is outside the follow-up (review 896270c1.2)."""
+    root = fixture(tmp_path)
+    for store in ("ledgers", "worklist", "reviews", "reggate"):
+        (root / "agent" / store).mkdir()
+        (root / "agent" / store / "x.jsonl").write_text("row\n")
+    (root / ".claude").mkdir()
+    (root / ".claude" / "settings.local.json").write_text("{}\n")
+    assert lf._dirty(root, ()) == []
+
+    def gen(r):
+        (r / "agent" / "INDEX.md").write_text("regenerated\n")
+        for store in ("ledgers", "worklist", "reviews", "reggate"):
+            (r / "agent" / store / "x.jsonl").write_text("moved\n")
+        (r / ".claude" / "settings.local.json").write_text('{"a": 1}\n')
+        return 0, ""
+
+    rc, detail = lf.second_generate(root, gen)
+    assert rc == 0, detail
+    assert _committed(root) == ["agent/INDEX.md"]
+
+
+def test_live_store_exclusion_does_not_hide_a_neighbouring_output(tmp_path):
+    """Silent control: `agent/ledgers-notes.md` shares a prefix text but is not under the store directory."""
+    root = fixture(tmp_path)
+
+    def gen(r):
+        (r / "agent" / "ledgers-notes.md").write_text("x\n")
+        return 0, ""
+
+    rc, detail = lf.second_generate(root, gen)
+    assert rc == 0, detail
+    assert _committed(root) == ["agent/ledgers-notes.md"]
+
+
+def test_a_foreign_dirty_path_the_generator_moves_is_left_uncommitted_and_named(tmp_path):
+    """Without named paths a path dirty before the run is not swept into the commit (review 896270c1.1)."""
+    root = fixture(tmp_path)
+    (root / "scripts" / "data").mkdir(parents=True)
+    (root / "scripts" / "data" / "doc-registry.md").write_text("old\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "registry")
+    (root / "agent" / "INDEX.md").write_text("someone else's edit\n")
+
+    def gen(r):
+        (r / "agent" / "INDEX.md").write_text("someone else's edit, regenerated\n")
+        (r / "scripts" / "data" / "doc-registry.md").write_text("new\n")
+        return 0, ""
+
+    notes = []
+    rc, detail = lf.second_generate(root, gen, emit=notes.append)
+    assert rc == 0, detail
+    assert _committed(root) == ["scripts/data/doc-registry.md"]
+    assert lf._dirty(root, ()) == ["agent/INDEX.md"]
+    assert len(notes) == 1
+    assert "agent/INDEX.md" in notes[0]
+
+
+def test_only_foreign_paths_moved_commits_nothing_and_says_so(tmp_path):
+    root = fixture(tmp_path)
+    (root / "agent" / "INDEX.md").write_text("foreign\n")
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=str(root), capture_output=True, text=True, check=True
+    ).stdout
+
+    def gen(r):
+        (r / "agent" / "INDEX.md").write_text("foreign, regenerated\n")
+        return 0, ""
+
+    notes = []
+    rc, detail = lf.second_generate(root, gen, emit=notes.append)
+    assert rc == 0
+    assert "none committed" in detail
+    assert notes
+    assert (
+        head
+        == subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=str(root), capture_output=True, text=True, check=True
+        ).stdout
+    )
+
+
+def test_named_paths_keep_committing_an_already_dirty_moved_output(tmp_path):
+    """Silent control: the caller named the path, so the dirty-before path is committed and no note is printed."""
+    root = fixture(tmp_path)
+    (root / "agent" / "INDEX.md").write_text("dirty before\n")
+    notes = []
+    rc, detail = lf.second_generate(root, noop_gen, ("agent/INDEX.md",), emit=notes.append)
+    assert rc == 0, detail
+    assert _committed(root) == ["agent/INDEX.md"]
+    assert not notes

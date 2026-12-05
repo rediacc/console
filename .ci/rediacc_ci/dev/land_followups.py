@@ -4,7 +4,7 @@
 
 1. investigation rows for each landed box with none (only with `investigate=True`; the rows are worded "recorded by land at <sha>, not read", since a tool cannot attest that a box text was read);
 2. `wl_tickproven.tick_proven(root, me, write=True)` with the accepts the landing just ran;
-3. a second generate pass (the whole `gen-docs --write`), committing exactly the paths it rewrote in that run, read from a before/after status of the tree; a path already dirty and left unchanged is never committed;
+3. a second generate pass (the whole `gen-docs --write`), committing exactly the paths it rewrote in that run, read from a before/after status of the tree; a path that was already dirty before the run is never committed (unchanged or moved), and a moved one is named in a `note:` line;
 4. one worklist item per review mark the landing refused.
 
 A red step makes `report` return non-zero and print an `owed:` line naming it. Every effect is a keyword callable, so a test plants each one.
@@ -119,20 +119,57 @@ def _dirty(root, paths):
     return rels
 
 
+def _repo_state(root, rel):
+    """The state of the nested git repository (a submodule or an untracked repo) at `rel`, as bytes: its HEAD, its status, its tracked diff and the bytes of every untracked file, so a second change inside an already dirty repository shows. A failing git call raises RuntimeError naming it."""
+    base = pathlib.Path(root) / rel
+    parts = []
+
+    def nested(*args):
+        done = git_bounded.run(
+            ["git", *args],
+            timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+            cwd=str(base),
+            capture_output=True,
+        )
+        if done.returncode:
+            raise RuntimeError(
+                "git %s failed in %s: %s"
+                % (args[0], rel, done.stderr.decode("utf-8", "replace").strip()[-TAIL:])
+            )
+        return done.stdout
+
+    head = git_bounded.run(
+        ["git", "rev-parse", "--verify", "-q", "HEAD"],
+        timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
+        cwd=str(base),
+        capture_output=True,
+    )
+    parts.append(head.stdout if not head.returncode else b"no HEAD\n")
+    status = nested("status", "--porcelain=v1", "-z", "--untracked-files=all")
+    parts.append(status)
+    if not head.returncode:
+        parts.append(nested("diff", "HEAD"))
+    for entry in status.split(b"\0"):
+        if entry.startswith(b"?? "):
+            name = entry[3:].decode("utf-8", "replace")
+            try:
+                parts.append(name.encode() + b"\0" + (base / name).read_bytes())
+            except OSError as exc:
+                raise RuntimeError(
+                    "cannot read untracked file %s/%s: %s" % (rel, name, exc)
+                ) from exc
+    return b"\0".join(parts)
+
+
 def _snapshot(root, paths):
-    """Dirty path -> its state, so a second change to an already dirty output shows: the file's bytes, None when the path is gone, and for a dirty submodule directory the `git diff` naming its checked-out commit. Untracked directories are listed file by file; any other unreadable path raises RuntimeError."""
+    """Dirty path -> its state, so a second change to an already dirty output shows: the file's bytes, None when the path is gone, and for a dirty directory (a submodule, or an untracked nested git repository that status collapses to one `dir/` entry) the full state of that repository (`_repo_state`). Untracked plain directories are listed file by file; any other unreadable path raises RuntimeError."""
     out = {}
     for rel in _dirty(root, paths):
         path = pathlib.Path(root) / rel
         if not os.path.lexists(path):
             out[rel] = None
         elif path.is_dir():
-            done = _git(root, "diff", "--submodule=short", "--", rel)
-            if done.returncode:
-                raise RuntimeError(
-                    "git diff failed for %s: %s" % (rel, done.stderr.strip()[-TAIL:])
-                )
-            out[rel] = done.stdout.encode("utf-8")
+            out[rel] = _repo_state(root, rel)
         else:
             try:
                 out[rel] = path.read_bytes()
@@ -141,18 +178,25 @@ def _snapshot(root, paths):
     return out
 
 
-def second_generate(root, generate=default_generate, paths=()):
-    """Run the generators once more and commit what they moved (among `paths`, or anywhere outside LIVE_STORES when none are given); `(rc, detail)`."""
+def second_generate(root, generate=default_generate, paths=(), emit=print):
+    """Run the generators once more and commit what they moved; `(rc, detail)`. With `paths` given, the caller names the outputs and every one that moved is committed. With none, every path outside LIVE_STORES that was clean before and moved is committed, and a path that was already dirty before the run and moved is left uncommitted (its earlier edit may belong to another session) and named in a `note:` line."""
     before = _snapshot(root, paths)
     rc, detail = generate(root)
     if rc:
         return rc, detail
     after = _snapshot(root, paths)
-    moved = sorted(
+    changed = sorted(
         rel for rel, content in after.items() if rel not in before or before[rel] != content
     )
+    left = [] if paths else [rel for rel in changed if rel in before]
+    moved = [rel for rel in changed if rel not in left]
+    if left:
+        emit(
+            "note: gen-docs moved %d path(s) that were already dirty before the run and are left uncommitted: %s"
+            % (len(left), ", ".join(left))
+        )
     if not moved:
-        return 0, "nothing moved"
+        return 0, "nothing moved" if not left else "moved only already-dirty paths, none committed"
     body = (
         "chore(land): regenerate %s after the landing ticks\n\n"
         "The ticks changed the inputs of the generated outputs; the landing ran the generators again and commits what moved.\n\n"
@@ -214,7 +258,7 @@ def run(
     step("followup tick-proven", lambda: (tick_fn or default_tick)(root, me, accepts_run))
     step(
         "followup generate",
-        lambda: second_generate(root, generate_fn or default_generate),
+        lambda: second_generate(root, generate_fn or default_generate, emit=emit),
     )
 
     def file_marks():
