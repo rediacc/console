@@ -509,10 +509,16 @@ def build_import_sql(tmpdir: str, drop_tables: list[str] | None = None) -> None:
     with open(import_sql, "wb") as out:
         out.writelines(("%s\n" % line).encode("utf-8") for line in IMPORT_HEADER)
         out.flush()
-        _run(["sed", "-n", DROP_STATEMENTS_SED, export_sql], stdout=out)
-        out.flush()
-        _run(["cat", export_sql], stdout=out)
-        out.flush()
+        # A failed stage leaves a short `import.sql` that the next step runs against the TARGET database, so each status is the run's: a DROP list that is missing, or a dump cut off, must stop here.
+        for argv in (["sed", "-n", DROP_STATEMENTS_SED, export_sql], ["cat", export_sql]):
+            status = _run(argv, stdout=out)
+            out.flush()
+            if status:
+                log.error(
+                    "Preparing import.sql failed: `%s` exited %d, so the file is incomplete"
+                    % (argv[0], status)
+                )
+                raise BashExitError(status)
         # `--drop-tables`: rows only, after the dump, still under the FK pragmas of the header.
         out.writelines(delete_rows_statement(name).encode("utf-8") for name in drop_tables or [])
         out.writelines(("%s\n" % line).encode("utf-8") for line in IMPORT_FOOTER)

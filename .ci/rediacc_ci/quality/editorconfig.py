@@ -125,6 +125,10 @@ def mime_encodings(root: pathlib.Path, rel_paths: list[str]) -> list[str]:
     return out
 
 
+class TrackedFilesError(RuntimeError):
+    """`git ls-files` failed, so the corpus is unknown rather than empty."""
+
+
 def tracked_files(root: pathlib.Path) -> list[str]:
     """`git ls-files -z --recurse-submodules`, as a list of repo-relative paths.
 
@@ -136,6 +140,12 @@ def tracked_files(root: pathlib.Path) -> list[str]:
         capture_output=True,
         check=False,
     )
+    if proc.returncode != 0:
+        # A failed listing is an EMPTY corpus, and an empty corpus has no findings: the gate would print "clean" for a tree it never read.
+        raise TrackedFilesError(
+            "git ls-files exited %d: %s"
+            % (proc.returncode, proc.stderr.decode("utf-8", "replace").strip() or "(no stderr)")
+        )
     raw = proc.stdout.decode("utf-8", "surrogateescape")
     return [p for p in raw.split("\0") if p]
 
@@ -276,7 +286,11 @@ def main(argv: list[str] | None = None) -> int:
 
     log.step("Checking editorconfig compliance across repository (including submodules)...")
 
-    tracked = tracked_files(root)
+    try:
+        tracked = tracked_files(root)
+    except TrackedFilesError as exc:
+        log.error("editorconfig: cannot list the tracked files, so nothing was checked: %s" % exc)
+        return 1
     binary = set(classify_binary(mime_encodings(root, tracked)))
     findings = scan(root, tracked, binary)
 
