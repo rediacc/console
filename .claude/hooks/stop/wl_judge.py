@@ -793,8 +793,18 @@ JUDGE_LOG_CAP = 400
 
 
 def judge_log_path(worklist, me8):
-    """Per-session, in the ledger directory (wl_store.ledger_path, R20261117.8), beside the worklist where there is none."""
-    return wl_store.ledger_path(worklist.with_suffix(".judge-%s.jsonl" % me8))
+    """Per-session, in the ledger directory (wl_store.ledger_path, R20261117.8), beside the worklist where there is none.
+
+    A history still in the old file beside the worklist is moved into the new path when the new one does not exist yet, so the consecutive-continue streak survives the relocation instead of restarting from zero. Best effort: a move that fails leaves the old file for the retro, which reads both homes."""
+    legacy = worklist.with_suffix(".judge-%s.jsonl" % me8)
+    path = wl_store.ledger_path(legacy)
+    if path != legacy and legacy.is_file() and not path.exists():
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(legacy), str(path))
+        except OSError:
+            pass
+    return path
 
 
 def log_verdict(path, verdict, reason, error=None):
