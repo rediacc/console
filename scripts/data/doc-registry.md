@@ -1106,6 +1106,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_judge_fixset_scope.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_judge_held.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_judge_local_batch.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_judge_log_upgrade.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_judge_receipt_inflight.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_judge_staffing.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_judge_state.py | (none) | via pytest (testpaths) | py |
@@ -1196,6 +1197,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_stop_speed_planfile.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_stop_speed_reads.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_stop_speed_registry.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_store_brief.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_store_journal.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_store_status.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_stuck_and_blockers.py | (none) | via pytest (testpaths) | py |
