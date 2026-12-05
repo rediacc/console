@@ -1403,7 +1403,7 @@ def _names(ids):
 
 
 def judge(done, base):
-    """`(verdict, lines)`: `done` judged against `base`. Green, a timeout, or no base stand as they are. A red stands unless its report names at least one red gate and every one of them was red before the picks, in which case the verdict reads rc 0; a red whose report cannot be read, or names no red gate, stands (fail closed)."""
+    """`(verdict, lines)`: `done` judged against `base`. Green, a timeout, or no base stand as they are. A red stands unless its report names at least one red gate and every one of them was red before the picks, in which case the verdict reads rc 0; a red whose report cannot be read, or names no red gate, stands (fail closed). The verdict is per gate id: a violation the picks add inside a gate that was already red is not seen (the report carries no per-finding list to compare), which is the price of not stopping every land on a red base."""
     if base is None or done.returncode == 0 or _timed_out(done):
         return done, []
     verdicts = gate_verdicts(done.stdout)
