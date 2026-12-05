@@ -4,7 +4,7 @@ THE TWO BRANCHES. The landing tree (the landing record, `rediacc-landing.json` i
 
   1. landing -> development, ALWAYS. Every landing commit is copied to the development branch in the `git cherry-pick -x` form (the original message and a `(cherry picked from commit <sha>)` line) right after it lands. A commit already present there (a patch-equivalent reachable from the development tip, or a development commit naming it in a `-x` line or a `Synced-From:` trailer) is skipped and reported present. A real conflict stops the copy at that commit, and the Stop hook FLOOR names the landing fix's writer (its `Writer-Agent:` trailer, else `lead`) to port it in a lease on the development tip with `Synced-From: <landing sha>` in the message.
   2. development -> landing ONLY to fix a red on the landing PR, found automatically: a development commit that touched a red gate's input paths and has that gate green on the development branch after it (a ci:quick receipt judging the gate `ok` at a head the commit is an ancestor of, the search starting at the newest receipt that judged it red). Only that commit goes up, with a `Synced-From: <development sha>` trailer, after `pr_freeze.verdict` admits it; the landing checks rerun on the next push.
-  3. Plan work (a `Plan-Box:` trailer naming a box) never syncs either way. Record files (`agent/**`, the record set of .ci/policy/record-paths.json, the hook ledgers) and generated outputs (.ci/config/generated-artifacts.json) are never copied: a commit touching only those is skipped, and a mixed commit is copied without them (a generated output is rebuilt where it lands). A gitlink is never copied either: a submodule moves on its own branch.
+  3. Plan work (a `Plan-Box:` trailer naming a box) never syncs either way. Record files (`agent/**`, the record set of the record-paths policy, the hook ledgers) and generated outputs (.ci/config/generated-artifacts.json) are never copied: a commit touching only those is skipped, and a mixed commit is copied without them (a generated output is rebuilt where it lands). A gitlink is never copied either: a submodule moves on its own branch.
   4. A hotfix on main (a subject ending in `[hotfix]`) reaches both branches.
 
 DERIVED, NOTHING STORED. Every run computes the pending sets from the three tips (the landing branch, the development branch, origin/main). The dry trial runs `git merge-tree --write-tree` for each pending copy in order, chained through throwaway commit objects, and its verdict is cached per tip triple in `<common git dir>/rediacc-branch-sync/`, so a Stop hook reading the same tips again pays one file read. A conflict is recorded by being derivable: the same tips give the same trial.
@@ -262,7 +262,7 @@ def world(root) -> World:
 
 
 class Filters:
-    """The record globs (landing_promote's reading of .ci/policy/record-paths.json plus the hook ledgers) and the outputs of the generated-artifacts registry."""
+    """The record globs (landing_promote's reading of the record-paths policy plus the hook ledgers) and the outputs of the generated-artifacts registry."""
 
     def __init__(self, tree):
         tree = pathlib.Path(tree)
