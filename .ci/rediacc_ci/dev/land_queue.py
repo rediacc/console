@@ -7,7 +7,11 @@ A chain script waited on the previous script's log, ran `land --batch <ids> --al
   * The drainer holds `rediacc-land-queue.drainer` (an flock) for its life. It lets go only while holding the queue lock with nothing pending, and an enqueue starts a drainer only when it can take that lock itself, so an entry added at the moment a drainer ends is never stranded.
   * `--status` prints the pending and running entries with their log paths.
 
-A lease id already queued or running is refused by name. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. The then-step runs after a red batch too (a batch that defers a lease exits 1 and the proof cycle still has the landed leases to prove), and its rc is recorded in the entry's done event.
+A lease id whose batch is queued or running is refused by name; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. The then-step runs after a red batch too (a batch that defers a lease exits 1 and the proof cycle still has the landed leases to prove), the then log's first line names the batch rc, and the then-step's rc is recorded in the entry's done event. An enqueue whose drainer cannot be started marks its own entry done ("drainer could not start") and is refused, so its ids are not left queued behind nothing.
+
+`--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
+
+FORWARDED ENV, NAMES ONLY. An enqueue records the names of the break-glass style variables it carries (`FORWARDED_ENV_NAMES` and `FORWARDED_ENV_PREFIXES`: `CF_BREAK_GLASS`, `COMMIT_POLICY_OK`, `REDIACC_ALLOW_*`) in the entry's `env`; their values are never written to the queue file. The drainer inherits the environment of the enqueue that started it, so a batch or then-step gets one of those names only when its own entry recorded it: the rest are removed from its environment, and a recorded name the drainer does not hold is written to the entry's log as not forwarded.
 """
 
 from __future__ import annotations
@@ -28,8 +32,10 @@ QUEUE_LOCK = "rediacc-land-queue.lock"
 DRAINER_LOCK = "rediacc-land-queue.drainer"
 LOG_DIR = "rediacc-land-queue"
 LOCK_WAIT_DEFAULT = "7200"
+FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
+FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
 THEN_TARGETS = ("vm", "bench", "hostinger")
-USAGE = "land --queue <lease id>... --me <prefix> [--then proof-cycle[:vm,bench,hostinger]] | land --queue --status"
+USAGE = "land --queue <lease id>... --me <prefix> [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --status"
 
 
 class QueueRefusedError(Exception):
@@ -82,6 +88,24 @@ def _append(common, event):
         out.write(json.dumps(event, sort_keys=True) + "\n")
 
 
+def _is_forwarded_name(name):
+    return name in FORWARDED_ENV_NAMES or name.startswith(FORWARDED_ENV_PREFIXES)
+
+
+def forwarded_env_names(environ=None):
+    """The break-glass style names `environ` (default: this process's) carries, sorted; values are never read out."""
+    return sorted(n for n in (os.environ if environ is None else environ) if _is_forwarded_name(n))
+
+
+def entry_env(entry, base=None):
+    """`(env, missing)` for one entry's subprocesses: `base` (default: this process's environment) with every forwarded name removed except the ones the entry recorded, and the recorded names `base` does not hold."""
+    env = dict(os.environ if base is None else base)
+    recorded = set(entry.get("env") or [])
+    for name in [n for n in env if _is_forwarded_name(n) and n not in recorded]:
+        del env[name]
+    return env, sorted(n for n in recorded if n not in env)
+
+
 def fold(common):
     """`{n: entry}` in enqueue order, each with `state` pending, running or done."""
     entries = {}
@@ -91,6 +115,8 @@ def fold(common):
             entries[n] = dict(ev, state="pending")
         elif kind == "start" and n in entries:
             entries[n]["state"] = "running"
+        elif kind == "batch" and n in entries:
+            entries[n]["batch_rc"] = ev.get("rc")
         elif kind == "done" and n in entries:
             entries[n].update(state="done", rc=ev.get("rc"), why=ev.get("why", ""))
     return entries
@@ -131,19 +157,21 @@ def _spawn_drainer(common):
     )
 
 
-def enqueue(common, ids, me, then, spawn=_spawn_drainer):
+def enqueue(common, ids, me, then, spawn=_spawn_drainer, task=None):
     """Append one entry and start a drainer when none runs; returns its number."""
     common = pathlib.Path(common)
     if then:
         parse_then(then)
+    if task and not then:
+        raise QueueRefusedError("--task needs --then: only the then-step carries it")
     repeated = sorted({i for i in ids if ids.count(i) > 1})
     if repeated:
         raise QueueRefusedError("a lease id is named more than once: %s" % ", ".join(repeated))
     with _flock(common / QUEUE_LOCK):
         entries = fold(common)
         for n, entry in entries.items():
-            if entry["state"] == "done":
-                continue
+            if entry["state"] == "done" or "batch_rc" in entry:
+                continue  # the batch is over, so its ids hold nothing even while the then-step runs
             for lease_id in ids:
                 if lease_id in entry["ids"]:
                     raise QueueRefusedError(
@@ -157,18 +185,35 @@ def enqueue(common, ids, me, then, spawn=_spawn_drainer):
                     )
         n = max(entries, default=0) + 1
         event = {"event": "enqueue", "n": n, "ids": list(ids), "me": me, "then": then}
+        if task:
+            event["task"] = task
+        event["env"] = forwarded_env_names()
         _append(common, dict(event, root=str(paths.repo_root()), enqueued_at=_now()))
         starts = not _drainer_alive(common)
     if starts:
-        spawn(common)
+        try:
+            spawn(common)
+        except (OSError, subprocess.SubprocessError) as exc:
+            why = "drainer could not start: %s" % exc
+            with _flock(common / QUEUE_LOCK):
+                _append(common, {"event": "done", "n": n, "rc": None, "why": why, "at": _now()})
+            raise QueueRefusedError(
+                "%s (entry %d is closed, nothing was queued)" % (why, n)
+            ) from None
     return n
 
 
 def default_batch(entry, path):
     """The existing `land --batch <ids> --all --me <session>`, output to the entry's log."""
-    env = dict(os.environ)
+    env, missing = entry_env(entry)
     env.setdefault("REDIACC_LAND_LOCK_WAIT", LOCK_WAIT_DEFAULT)
     with open(path, "a", encoding="utf-8") as out:
+        if missing:
+            out.write(
+                "land queue: not forwarded (the drainer does not hold them): %s\n"
+                % ", ".join(missing)
+            )
+            out.flush()
         proc = subprocess.run(
             [
                 "./run.sh",
@@ -195,12 +240,21 @@ def default_then(entry, path):
     cmd = ["./run.sh", "worktree", "proof", "cycle", "--me", entry["me"]]
     if targets:
         cmd += ["--targets", targets]
+    if entry.get("task"):
+        cmd += ["--task", entry["task"]]
+    env, missing = entry_env(entry)
     with open(path, "a", encoding="utf-8") as out:
         out.write("then %s: %s\n" % (step, " ".join(cmd)))
+        if missing:
+            out.write(
+                "land queue: not forwarded (the drainer does not hold them): %s\n"
+                % ", ".join(missing)
+            )
         out.flush()
         proc = subprocess.run(
             cmd,
             cwd=entry["root"],
+            env=env,
             stdout=out,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
@@ -210,8 +264,11 @@ def default_then(entry, path):
     return proc.returncode
 
 
-def _next_entry(common):
-    """The first pending entry, marked running, or None. Called holding the drainer lock, so a `running` entry is a dead drainer's."""
+def _next_entry(common, on_empty=None):
+    """The first pending entry, marked running, or None. Called holding the drainer lock, so a `running` entry is a dead drainer's.
+
+    `on_empty` runs while the queue lock is still held and nothing is pending: the drainer lets go of its own lock there, so an enqueue that takes the queue lock next sees no drainer and starts one (review 6efeeb9a.1).
+    """
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
         for n, entry in fold(common).items():
             if entry["state"] == "running":
@@ -221,13 +278,16 @@ def _next_entry(common):
                         "event": "done",
                         "n": n,
                         "rc": None,
-                        "why": "drainer died before the batch finished",
+                        "why": "drainer died before the %s finished"
+                        % ("then-step" if "batch_rc" in entry else "batch"),
                     },
                 )
         for n, entry in fold(common).items():
             if entry["state"] == "pending":
                 _append(common, {"event": "start", "n": n, "at": _now()})
                 return entry
+        if on_empty is not None:
+            on_empty()
         return None
 
 
@@ -240,7 +300,7 @@ def drain(common, run_batch=default_batch, run_then=default_then):
             log.info("land queue: another drainer is running; this one leaves the queue to it")
             return 1
         while True:
-            entry = _next_entry(common)
+            entry = _next_entry(common, on_empty=lambda: fcntl.flock(held, fcntl.LOCK_UN))
             if entry is None:
                 return 0
             n = entry["n"]
@@ -253,9 +313,21 @@ def drain(common, run_batch=default_batch, run_then=default_then):
                     out.write("land queue: the batch could not run: %s\n" % exc)
             with open(path, "a", encoding="utf-8") as out:
                 out.write("batch rc=%d\n" % rc)
+            with _flock(common / QUEUE_LOCK):
+                _append(common, {"event": "batch", "n": n, "rc": rc, "at": _now()})
             why = ""
             if entry.get("then"):
                 then_path = _log_dir(common) / ("%d.then.log" % n)
+                with open(then_path, "a", encoding="utf-8") as out:
+                    out.write(
+                        "batch rc=%d%s\n"
+                        % (
+                            rc,
+                            ""
+                            if rc == 0
+                            else " (red or deferred: the then-step still runs, the landed leases keep their proof)",
+                        )
+                    )
                 try:
                     then_rc = run_then(entry, then_path)
                 except (OSError, subprocess.SubprocessError, QueueRefusedError) as exc:
@@ -299,10 +371,10 @@ def common_dir(root):
     return pathlib.Path(out.stdout.strip())
 
 
-def cmd_queue(args, me, common):
+def cmd_queue(args, me, common, spawn=_spawn_drainer):
     """The `--queue` arm of `land`: `args` still holds `--queue` and the rest, `me` was taken out by the caller."""
     rest = [a for a in args if a != "--queue"]
-    then, tail = None, []
+    then, task, tail = None, None, []
     it = iter(rest)
     for arg in it:
         if arg == "--then":
@@ -310,19 +382,25 @@ def cmd_queue(args, me, common):
             if not then or then.startswith("-"):
                 log.error("--then takes proof-cycle or proof-cycle:<targets>")
                 return 1
+        elif arg == "--task":
+            task = next(it, "")
+            if not task or task.startswith("-"):
+                log.error("--task takes a PR-TASK id: %s" % USAGE)
+                return 1
         else:
             tail.append(arg)
     flags = [a for a in tail if a.startswith("-")]
     ids = [a for a in tail if not a.startswith("-")]
     if "--status" in flags:
-        if len(tail) != 1 or then or me:
+        if len(tail) != 1 or then or task or me:
             log.error("--status stands alone: %s" % USAGE)
             return 1
         sys.stdout.write("".join(line + "\n" for line in status_lines(common)))
         return 0
     if flags:
         log.error(
-            "--queue takes lease ids, --me, --then and nothing else; got %s" % " ".join(flags)
+            "--queue takes lease ids, --me, --then, --task and nothing else; got %s"
+            % " ".join(flags)
         )
         return 1
     if not me:
@@ -332,7 +410,7 @@ def cmd_queue(args, me, common):
         log.error("--queue takes one or more lease ids: %s" % USAGE)
         return 1
     try:
-        n = enqueue(common, ids, me, then)
+        n = enqueue(common, ids, me, then, spawn=spawn, task=task)
     except QueueRefusedError as exc:
         log.error("refused: %s" % exc)
         return 1

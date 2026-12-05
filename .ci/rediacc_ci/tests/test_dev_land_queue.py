@@ -36,6 +36,13 @@ class FakeRuns:
         return 0
 
 
+@pytest.fixture(autouse=True)
+def _no_ambient_forwarded_names(monkeypatch):
+    """The session running the tests may hold break-glass style names; the queue reads them at enqueue."""
+    for name in lq.forwarded_env_names():
+        monkeypatch.delenv(name)
+
+
 @pytest.fixture
 def common(tmp_path):
     path = tmp_path / "git-common"
@@ -182,3 +189,158 @@ def test_cmd_land_routes_queue_to_the_queue(monkeypatch, tmp_path):
     )
     assert lease.cmd_land(["--queue", "a-1", "--me", "x", "--then", "proof-cycle"]) == 0
     assert seen == [(["--queue", "a-1", "--then", "proof-cycle"], "x", tmp_path)]
+
+
+def _capture_run(monkeypatch):
+    """Replace `subprocess.run` in the module with a recorder; returns the list of `(cmd, env)`."""
+    calls = []
+
+    class Done:
+        returncode = 0
+
+    def fake(cmd, **kw):
+        calls.append((cmd, kw.get("env")))
+        return Done()
+
+    monkeypatch.setattr(lq.subprocess, "run", fake)
+    return calls
+
+
+def test_then_proof_cycle_carries_the_task_id_the_enqueue_gave(common, monkeypatch, tmp_path):
+    calls = _capture_run(monkeypatch)
+    lq.enqueue(common, ["a-1"], "me", "proof-cycle:vm", task="29d3123a", spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "me", "proof-cycle", spawn=lambda _c: None)
+    entries = lq.fold(common)
+    lq.default_then(entries[1], tmp_path / "1.then.log")
+    lq.default_then(entries[2], tmp_path / "2.then.log")
+    first, second = calls[0][0], calls[1][0]
+    assert first[first.index("--task") + 1] == "29d3123a"
+    assert "--task" not in second, "an enqueue with no --task leaves the proof cycle's own default"
+
+
+def test_cli_task_flag_is_stored_and_refused_where_it_means_nothing(common, capsys):
+    assert (
+        lq.cmd_queue(
+            ["--queue", "a-1", "--then", "proof-cycle", "--task", "29d3123a"],
+            "x",
+            common,
+            spawn=lambda _c: None,
+        )
+        == 0
+    )
+    assert lq.fold(common)[1]["task"] == "29d3123a"
+    capsys.readouterr()
+    assert lq.cmd_queue(["--queue", "a-2", "--task", "29d3123a"], "x", common) == 1
+    assert "--task needs --then" in capsys.readouterr().err
+    assert lq.cmd_queue(["--queue", "a-2", "--then", "proof-cycle", "--task"], "x", common) == 1
+    assert "--task takes a PR-TASK id" in capsys.readouterr().err
+
+
+def test_the_entry_records_forwarded_env_names_and_never_their_values(common, monkeypatch):
+    monkeypatch.setenv("CF_BREAK_GLASS", "s3cr3t-value")
+    monkeypatch.setenv("REDIACC_ALLOW_THING", "s3cr3t-value")
+    monkeypatch.setenv("UNRELATED_SETTING", "s3cr3t-value")
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    assert lq.fold(common)[1]["env"] == ["CF_BREAK_GLASS", "REDIACC_ALLOW_THING"]
+    assert "s3cr3t-value" not in (common / "rediacc-land-queue.jsonl").read_text()
+    monkeypatch.delenv("CF_BREAK_GLASS")
+    monkeypatch.delenv("REDIACC_ALLOW_THING")
+    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None)
+    assert lq.fold(common)[2]["env"] == [], "nothing forwarded records nothing"
+
+
+def test_a_batch_gets_a_forwarded_name_only_from_its_own_enqueue(common, monkeypatch, tmp_path):
+    calls = _capture_run(monkeypatch)
+    monkeypatch.setenv("CF_BREAK_GLASS", "1")
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    monkeypatch.delenv("CF_BREAK_GLASS")
+    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None)
+    monkeypatch.setenv("CF_BREAK_GLASS", "1")  # the drainer started with the first enqueue's env
+    entries = lq.fold(common)
+    lq.default_batch(entries[1], tmp_path / "1.log")
+    lq.default_batch(entries[2], tmp_path / "2.log")
+    assert calls[0][1].get("CF_BREAK_GLASS") == "1"
+    assert "CF_BREAK_GLASS" not in calls[1][1], (
+        "a later session's entry must not inherit the earlier enqueue's break-glass name"
+    )
+
+
+def test_the_then_log_opens_with_the_batch_rc(common):
+    for rc in (1, 0):
+        sub = common / ("r%d" % rc)
+        sub.mkdir()
+        runs = FakeRuns(rcs={"a-1": rc})
+        lq.enqueue(sub, ["a-1"], "me", "proof-cycle", spawn=lambda _c: None)
+        lq.drain(sub, runs.batch, runs.then)
+        first = (sub / "rediacc-land-queue" / "1.then.log").read_text().splitlines()[0]
+        assert first.startswith("batch rc=%d" % rc), first
+        assert runs.thens == [(["a-1"], "proof-cycle")], "a red batch still runs the then-step"
+
+
+def test_the_drainer_lock_is_free_before_the_queue_lock_is_given_back(common, monkeypatch):
+    """An enqueue between 'queue empty' and 'drainer exits' must see no drainer and start one."""
+    seen = []
+    real = lq._next_entry
+
+    def probe(*args, **kw):
+        entry = real(*args, **kw)
+        if entry is None:
+            seen.append(lq._drainer_alive(common))
+        return entry
+
+    monkeypatch.setattr(lq, "_next_entry", probe)
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    assert lq.drain(common, runs.batch, runs.then) == 0
+    assert seen == [False], "the last empty read left the drainer lock held when it let go"
+
+
+def test_the_drainer_lock_stays_held_while_an_entry_runs(common):
+    gate = threading.Event()
+    runs = FakeRuns(gate=gate)
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, runs.then))
+    drainer.start()
+    assert runs.started.wait(10)
+    assert lq._drainer_alive(common)
+    gate.set()
+    drainer.join(10)
+
+
+def test_a_drainer_that_cannot_start_leaves_no_pending_entry(common):
+    def broken(_common):
+        raise FileNotFoundError("python3: not found")
+
+    with pytest.raises(lq.QueueRefusedError, match=r"drainer could not start.*python3: not found"):
+        lq.enqueue(common, ["a-1"], "me", None, spawn=broken)
+    entry = lq.fold(common)[1]
+    assert entry["state"] == "done"
+    assert "drainer could not start" in entry["why"]
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)  # the id is free again
+    assert lq.fold(common)[2]["state"] == "pending", "a started drainer leaves the entry pending"
+
+
+def test_a_lease_whose_batch_is_over_can_be_queued_while_the_then_step_runs(common):
+    batch_gate, then_gate = threading.Event(), threading.Event()
+    then_started = threading.Event()
+    runs = FakeRuns(gate=batch_gate, rcs={"a-1": 1})
+
+    def slow_then(_entry, _path):
+        then_started.set()
+        assert then_gate.wait(10), "the test never released the then-step"
+        return 0
+
+    lq.enqueue(common, ["a-1", "a-2"], "me", "proof-cycle", spawn=lambda _c: None)
+    drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, slow_then))
+    drainer.start()
+    assert runs.started.wait(10)
+    with pytest.raises(lq.QueueRefusedError, match=r"a-2.*already running in entry 1"):
+        lq.enqueue(common, ["a-2"], "me", None, spawn=no_spawn)
+    batch_gate.set()
+    assert then_started.wait(10)
+    assert lq.fold(common)[1]["state"] == "running", "the entry itself runs through its then-step"
+    lq.enqueue(common, ["a-2"], "me", None, spawn=no_spawn)  # batch over: no new drainer needed
+    then_gate.set()
+    drainer.join(10)
+    assert not drainer.is_alive()
+    assert runs.calls == [["a-1", "a-2"], ["a-2"]]
