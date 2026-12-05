@@ -1159,7 +1159,7 @@ export function shardDirLegs(files: readonly { name: string; text: string }[]): 
 }
 
 /**
- * The writer's view of today's legs: `budget_report.traced_leg_samples` (the function `--refresh` builds `job_p90_plans` from) driven over ONE synthetic run whose commit is the working tree, with one successful job per leg named `<lane> (i/of)` and one per manifest-less lane named `<lane>`. It returns, per display name, the hash the writer would record for a measurement of that leg today, so the selftest can hold it against `legPlanHash` over the same leg as this gate reads it.
+ * The writer's view of today's legs: `budget_report.traced_leg_samples` (the function `--refresh` builds `job_p90_plans` from) driven over ONE synthetic run whose commit is the working tree, with one successful job per leg and one per manifest-less lane, each named the way the workflow names it (the raw job name with its templates filled, checked against the pattern `br.lane_display_patterns` derives, the one `--refresh` uses). It returns, per `<lane> (i/of)` or `<lane>`, the hash the writer would record for a measurement of that leg today, so the selftest can hold it against `legPlanHash` over the same leg as this gate reads it.
  *
  * WHY NOT THE LIVE RECORD. The control this replaces asked whether any hash already in `job_p90_plans` matched a leg committed now. That answer moves with the tree, not with the code: every `shard:place` or rebalance re-hashes the legs it touches, and once quality-code, quality-pytest, test-e2e-workers and test-account-e2e had each been re-packed after the 2026-11-29 refresh (86519890d4, 08665a722c, e83e12b7a7, 1f98b9e71f), it went red with no code wrong, while `budget_report --refresh` refused to run on a sample of zero completed PR runs. This one asks the question the control exists for (do the writer and this reader name the same leg the same way) on the live manifests and lock, so it is red only when they disagree. Python missing returns the spawn error as `error`; the import or the script failing returns its stderr (review 51b4f554.3).
  */
@@ -1174,18 +1174,47 @@ export function writerLegHashes(
     'root = pathlib.Path(sys.argv[1])',
     'spec = json.loads(sys.argv[2])',
     'ok = {"conclusion": "success", "started_at": "2026-01-01T00:00:00Z", "completed_at": "2026-01-01T00:01:00Z"}',
-    'jobs, patterns = [], {}',
+    'patterns = br.lane_display_patterns(root)',
+    'raw = {}',
+    'ci_jobs = br.parse_workflow_jobs((root / ".github" / "workflows" / br.DEFAULT_WORKFLOW).read_text(encoding="utf-8"))',
+    'for rec in ci_jobs.values():',
+    '    if rec["uses"] and (root / rec["uses"].removeprefix("./")).is_file():',
+    '        for cid, crec in br.parse_workflow_jobs((root / rec["uses"].removeprefix("./")).read_text(encoding="utf-8")).items():',
+    '            raw[cid] = ("%s / %s" % (rec["name"], crec["name"]), crec["has_matrix"])',
+    'def real_name(lane, i, of):',
+    '    if lane not in raw:',
+    '        sys.exit("lane %s has no job display name in %s, so the writer cannot be driven over it" % (lane, br.DEFAULT_WORKFLOW))',
+    '    base, has_matrix = raw[lane]',
+    '    parts = br._TEMPLATE_RE.split(base)',
+    '    name = parts[0]',
+    '    counted = False',
+    '    for part in parts[1:]:',
+    '        m = br._LEG_COUNT_RE.match(part)',
+    '        if m and of is not None:',
+    '            name += "%d/%d" % (i, of) + part[m.end():]',
+    '            counted = True',
+    '        else:',
+    '            name += "x" + part',
+    '    if of is not None and not counted:',
+    '        name += " (%d/%d)" % (i, of)',
+    '    if lane not in patterns or not patterns[lane].match(name):',
+    '        sys.exit("derived job name %r does not match the writer pattern for lane %s" % (name, lane))',
+    '    return name',
+    'jobs, keys = [], {}',
     'for lane, of in spec["manifest"].items():',
-    '    patterns[lane] = re.compile(re.escape(lane) + r" \\(")',
-    '    jobs += [dict(ok, name="%s (%d/%d)" % (lane, i, of)) for i in range(1, of + 1)]',
+    '    for i in range(1, of + 1):',
+    '        n = real_name(lane, i, of)',
+    '        keys[n] = "%s (%d/%d)" % (lane, i, of)',
+    '        jobs.append(dict(ok, name=n))',
     'for lane in spec["solo"]:',
-    '    patterns[lane] = re.compile(re.escape(lane) + "$")',
-    '    jobs.append(dict(ok, name=lane))',
+    '    n = real_name(lane, 1, None)',
+    '    keys[n] = lane',
+    '    jobs.append(dict(ok, name=n))',
     'def show(sha, rel):',
     '    p = root / rel',
     '    return p.read_text(encoding="utf-8") if p.is_file() else None',
     'out, untraced = br.traced_leg_samples([{"head_sha": "LIVE"}], [jobs], patterns, show)',
-    'print(json.dumps({"plans": {n: [h for h, _ in v] for n, v in out.items()}, "untraced": sorted(untraced)}))',
+    'print(json.dumps({"plans": {keys.get(n, n): [h for h, _ in v] for n, v in out.items()}, "untraced": sorted(keys.get(n, n) for n in untraced)}))',
   ].join('\n');
   const done = spawnSync(
     'python3',
