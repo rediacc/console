@@ -349,6 +349,22 @@ def test_a_refused_review_mark_is_a_note_and_the_batch_continues(repo):
     assert sh(repo, "log", "-1", "--format=%s") == "fix: z"
 
 
+def test_control_a_mark_failure_that_only_mentions_refused_is_a_failed_step(repo):
+    """fa6b43aa.1: only a line opening `refused:` is a refusal; `connection refused` in another failure's text stops the land."""
+    script = repo / ".claude" / "hooks" / "stop" / "worklist.py"
+    script.parent.mkdir(parents=True)
+    script.write_text(
+        "import sys\nprint('push failed: connection refused by the remote')\nsys.exit(1)\n",
+        encoding="utf-8",
+    )
+    message = "fix: b\n\nFixes-Review: abc12345.1"
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha], {sha: message}), emit=lines.append, me="d778") == 1
+    assert any(line.startswith("step review-mark abc12345.1") and "rc=1" in line for line in lines)
+    assert not any(line.startswith("note: review-mark") for line in lines), lines
+
+
 def test_control_a_real_pick_failure_still_stops_beside_a_refused_mark(repo):
     refusing_worklist(repo)
     sha = lease_commit(repo, {"code.txt": "b\n"}, "fix: b\n\nFixes-Review: abc12345.1")

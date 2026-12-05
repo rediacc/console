@@ -1102,6 +1102,10 @@ def _commit_tests(plan, landed):
     return []
 
 
+# The line a refused mark opens with (`worklist.py --review-mark`: `refused: <sha> does not touch <file>`); the word inside another failure's text (`connection refused`) is no refusal.
+REFUSED_MARK_RE = re.compile(r"^\s*refused:", re.MULTILINE)
+
+
 def _mark_reviews(plan, run, me):
     """`worklist.py --review-mark <me> <id> fixed <landed sha> [--test <path>]` for each `Fixes-Review:` trailer of a landed commit, one step line each.
 
@@ -1122,8 +1126,9 @@ def _mark_reviews(plan, run, me):
                 )
                 if done.returncode == 0:
                     break
-            tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
-            if done.returncode == 1 and "refused" in tail:
+            output = (done.stderr or done.stdout).strip() if done.returncode else ""
+            tail = output[-TAIL:]
+            if done.returncode == 1 and REFUSED_MARK_RE.search(output):
                 # A refused mark (the commit does not touch the finding's file) leaves the landed pick as it is: a note, not a stop.
                 note = "note: review-mark %s %s %s" % (finding, landed[:12], tail)
                 run.notes.append(note)
