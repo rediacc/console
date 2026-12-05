@@ -711,10 +711,6 @@
     "CLOUDFLARE_JOB_RESET_BENCH_TOKEN": {
       "kind": "no-github-twin",
       "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile reset-bench-eu` for the local rediacc_ci.ops.reset_bench, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
-    },
-    "CLOUDFLARE_JOB_USAGE_REPORT_TOKEN": {
-      "kind": "no-github-twin",
-      "reason": "Per-job Cloudflare token (agent/plans/PLAN-cf-token-hardening.md Design B), bound as `CF_JOB_TOKEN` only by `bws_env exec --profile cf-usage-report` for the local rediacc_ci.ops.cf_usage_report, which cf_auth prefers over minting from the Global API Key. No workflow requests it and no GitHub secret of that name exists."
     }
   },
   "no_fetch_jobs": {}
