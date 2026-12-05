@@ -682,8 +682,25 @@ def past_base_links(root, base, wanted):
     return links
 
 
-def _bindings_key(root, head, world, live, items):
-    """What a cached `bindings` answer rests on: HEAD, every lease's pins and `wl_worktrees.signature` (its HEAD, the live tip, the pin, the index stat, the live pending set), the record directory's files (records, holds, `.finished` markers, the superseded ledger), `inputs_stamp`, the live roster's ids and trees, and the state of every item a hold names."""
+def _declared_dirt(world):
+    """{lease id: sha1 of the `git status` of each of its trees} for every lease whose record declares a box. An unstaged edit moves no `wl_worktrees.signature`, and it is what turns a finished declared lease from released to stranded, so these leases are read fresh on every call (a few per stop, never all 65)."""
+    import wl_worktrees as W
+
+    out = {}
+    for lease_id, record in sorted((world.get("records") or {}).items()):
+        rows = record.get("boxes") if isinstance(record, dict) else None
+        if not any(isinstance(r, dict) and r.get("source") == DECLARED_SOURCE for r in rows or ()):
+            continue
+        parts = []
+        for repo, row in sorted((world["leases"].get(lease_id) or {}).items()):
+            status = W._git(row["path"], "status", "--porcelain=v2", "--untracked-files=normal")
+            parts.append([repo, status])
+        out[lease_id] = hashlib.sha1(json.dumps(parts).encode("utf-8")).hexdigest()
+    return out
+
+
+def _bindings_key(root, head, world, live, items, dirt=None):
+    """What a cached `bindings` answer rests on: HEAD, every lease's pins and `wl_worktrees.signature` (its HEAD, the live tip, the pin, the index stat, the live pending set), the record directory's files (records, holds, `.finished` markers, the superseded ledger), `inputs_stamp`, the live roster's ids and trees, and the state of every item a hold names, and the working-tree state of each lease that declares a box (`dirt`, `_declared_dirt`)."""
     import wl_worktrees as W
 
     leases = []
@@ -712,7 +729,16 @@ def _bindings_key(root, head, world, live, items):
         if live is None
         else [sorted(live.get("ids") or ()), sorted(live.get("trees") or ()), live.get("cwd")]
     )
-    doc = [head, sorted(world["pins"].items()), leases, files, inputs_stamp(root), seen, states]
+    doc = [
+        head,
+        sorted(world["pins"].items()),
+        leases,
+        files,
+        inputs_stamp(root),
+        seen,
+        states,
+        sorted((dirt or {}).items()),
+    ]
     return hashlib.sha1(json.dumps(doc, sort_keys=True, default=str).encode("utf-8")).hexdigest()
 
 
@@ -816,7 +842,8 @@ def bindings(root, *, items=(), live=None, use_cache=True):
     base = merge_base(root) or ""
     world = W.read_world(root)
     cache = cache_path(root, "bind-%s" % (head or "nohead"))
-    key = _bindings_key(root, head, world, live, items) if use_cache else ""
+    dirt = _declared_dirt(world) if use_cache else {}
+    key = _bindings_key(root, head, world, live, items, dirt) if use_cache else ""
     if use_cache:
         try:
             doc = json.loads(cache.read_text(encoding="utf-8"))
@@ -831,7 +858,10 @@ def bindings(root, *, items=(), live=None, use_cache=True):
         with contextlib.suppress(OSError, ValueError):
             loaded = json.loads(figures_file.read_text(encoding="utf-8"))
             if isinstance(loaded, dict):
-                lease_cache = {k: v for k, v in loaded.items() if k in world["leases"]}
+                # A declared lease is read again: its dirty count is the one figure a signature does not carry.
+                lease_cache = {
+                    k: v for k, v in loaded.items() if k in world["leases"] and k not in dirt
+                }
     out = _compute_bindings(root, base, items, live, world, lease_cache)
     if use_cache:
         with contextlib.suppress(OSError):

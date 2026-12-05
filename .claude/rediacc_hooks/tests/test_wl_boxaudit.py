@@ -928,6 +928,16 @@ def test_bind_the_cache_answers_again_and_misses_on_a_new_row(bound):
     assert bound.state("past") is None
 
 
+def test_bind_an_unstaged_edit_in_a_finished_declared_lease_moves_the_cache(bound):
+    """Review 83807110.3: the clean finished lease read unbound, the edit that followed moved no signature, and the cached answer kept saying unbound."""
+    tree = bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    bound.finish("agent-bbbb2222")
+    assert bound.state("declared") is None
+    (tree / "half-done.txt").write_text("edit\n", encoding="utf-8")
+    row = bound.bindings()[(REL, BSIG["declared"])]
+    assert (row["state"], row["status"]) == (BA.IN_FLIGHT, "stranded"), row
+
+
 def test_bind_the_key_rests_on_the_pending_leases_as_the_lease_figures_do(bound, monkeypatch):
     """Review 83807110.4: the key signed each lease without the pending set the per-lease figures rest on."""
     bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
