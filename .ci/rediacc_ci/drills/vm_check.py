@@ -5,7 +5,7 @@
     npm run vm:check -- [--changed] --dry-run [--paths <path>[,...]]
     ./run.sh drill vmcheck [same flags]
 
-AREAS. `.ci/config/proof-tiers.json` `tiers.vm.areas` (agent/plans/PLAN-renet-change-test-triggers.md Design item 3) splits the renet surface into license, functions, migrate, multi-vm, ceph, kube and backup. The areas a change touches are read from the same diff as the sides, with or without `--changed` (a full run cannot be the way past an area); an unresolved push base selects every area. A `vmcheck` leg names steps of this battery and runs on its worker fleet (the license area's A0 and A2.3 run even when the account side is not required). A `receipt` leg is judged by that receipt (the backup area by the backup-check receipt). An `external` leg (an e2e suite on a fleet of its own) runs after the base battery, under the same fleet lock, and only when the battery has no finding (`_external_legs`): this run's forks are torn down first, because an e2e global setup can recreate the VMs; the leg's fleet is reused when every ip runs, else brought up with its `up` recipe (`fleet_up_plan` admits only `[VAR=value ...] ./rdc.sh [--config <name>] ops up [flags]`, and every mapped recipe names the dev config (`rediacc_ci.core.ops_fleet`), so a prose recipe is NOT_VERIFIED, never skipped); a running worker whose recipe sets VM_DSK=<N> must have a root disk of N GiB or more (`_undersized`, one ssh per VM), else the leg is NOT_VERIFIED `fleet-disk-too-small` naming `ops down` and the recipe, since `ops up` leaves a running VM alone and, like P3's `fleet-os-mismatch`, nothing here tears a running fleet down; A0 has already made sure the dev gateway answers, which the e2e setup licenses against through .account-state; the leg's commands run from the console root under the suites' scrubbed environment, the last judged by `classify_e2e` from its exit code and TextFileReporter's per-test lines, and the outcome is one `X.<leg id>` row (a failed test is a failed assertion, a fleet, setup or empty run is NOT_VERIFIED). Then XR proves the parent grand is still on the worker and recreates it when the e2e setup removed it. After the run each leg is judged (`judge_areas`, recorded as the receipt's `areas`), and any leg not proven turns a VERIFIED run into NOT_VERIFIED `area-not-verified`, naming the leg, its fleet and the exact commands. A renet path in no area gets the base battery alone.
+AREAS. `.ci/config/proof-tiers.json` `tiers.vm.areas` (agent/plans/PLAN-renet-change-test-triggers.md Design item 3) splits the renet surface into license, functions, migrate, multi-vm, ceph, kube and backup. The areas a change touches are read from the same diff as the sides, with or without `--changed` (a full run cannot be the way past an area); an unresolved push base selects every area. A `vmcheck` leg names steps of this battery and runs on its worker fleet (the license area's A0 and A2.3 run even when the account side is not required). A `receipt` leg is judged by that receipt (the backup area by the backup-check receipt). An `external` leg (an e2e suite on a fleet of its own) runs after the base battery, under the same fleet lock, and only when the battery has no finding (`_external_legs`): this run's forks are torn down first, because an e2e global setup can recreate the VMs; the leg's fleet is reused when every ip runs, else brought up with its `up` recipe (`fleet_up_plan` admits only `[VAR=value ...] ./rdc.sh [--config <name>] ops up [flags]`, and every mapped recipe names the dev config (`rediacc_ci.core.ops_fleet`), so a prose recipe is NOT_VERIFIED, never skipped); a running worker whose recipe sets VM_DSK=<N> must have a root disk of N GiB or more (`_probe_disks`, one ssh per VM), else the fleet is recreated once (`_recreate`: `ops down` of the short recipe group, then its `ops up`, since `ops up` alone leaves a running VM alone and the ops VMs are development-only) and measured again, and only a disk still short is NOT_VERIFIED `fleet-disk-too-small`, naming every probed worker's measured size or `unmeasured: <why>` (a recipe that is not machine-runnable cannot be recreated and is refused with the commands); A0 has already made sure the dev gateway answers, which the e2e setup licenses against through .account-state; the leg's commands run from the console root under the suites' scrubbed environment, the last judged by `classify_e2e` from its exit code and TextFileReporter's per-test lines, and the outcome is one `X.<leg id>` row (a failed test is a failed assertion, a fleet, setup or empty run is NOT_VERIFIED). Then XR proves the parent grand is still on the worker and recreates it when the e2e setup removed it. After the run each leg is judged (`judge_areas`, recorded as the receipt's `areas`), and any leg not proven turns a VERIFIED run into NOT_VERIFIED `area-not-verified`, naming the leg, its fleet and the exact commands. A renet path in no area gets the base battery alone.
 
 TIER B. `--windows-client <ip>` (agent/plans/PLAN-windows-lane.md D14) routes P3's `machine scan-keys`, V1.5's sync round trip, V1.6's `vscode connect --url-only`, `term connect -c` and `doctor` through a Windows client VM as extra `WC-` rows beside the Linux rows, with `rdc.exe` from `--rdc-exe <path>` or the staged bundle on `node`; it makes the renet phase required and does not combine with `--changed` or `--only`. The seam, its staging, its verdicts and its teardown are in `rediacc_ci.drills.vm_check_winclient`; the hooks here are the client's preflight at the top of `_battery`, WC-P3 after P3, the other rows after V1.7, `complete` at the end of `_battery`, and the client's teardown in `_release_forks`.
 
@@ -2760,17 +2760,23 @@ class VmCheck:
             self._restore_parent()
 
     def _ensure_fleet(self, fleet: trigger.Fleet) -> tuple[str, str]:
-        """("", how) when every ip of `fleet` runs, reusing it or bringing it up with its `up` recipe; (why, "") when it cannot be had. Ops VMs are development-only, so bringing a fleet up is never an operator's step; `ops up` without `--force` leaves a running VM alone (renet skipRunningVM), so a superset topology only adds VMs. A fleet this check brings up is left up for the next run, unless the base fleet was cold, whose `ops down` in T takes everything down."""
+        """("", how) when every ip of `fleet` runs, reusing it or bringing it up with its `up` recipe; (why, "") when it cannot be had. Ops VMs are development-only, so bringing a fleet up is never an operator's step; `ops up` without `--force` leaves a running VM alone (renet skipRunningVM), so a superset topology only adds VMs, and a running worker with a disk below its recipe's VM_DSK is recreated once (`ops down` of its group, then the recipe) and measured again. A fleet this check brings up is left up for the next run, unless the base fleet was cold, whose `ops down` in T takes everything down."""
         plans = fleet_up_plans(fleet)
-        running: list[str] = []
-        for env in [p[0] for p in plans] if plans is not None else [{}]:
-            status = self.rdc("ops", "status", "-o", "json", extra_env=env)
-            if status.rc != 0:
-                return "ops status rc=%d: %s" % (status.rc, rdc_failure(status)), ""
-            running += lib.running_ips(status.out)
-        small = self._undersized(fleet, plans, running)
-        if small:
-            return small, ""
+        why, running = self._fleet_running(plans)
+        if why:
+            return why, ""
+        probes = self._probe_disks(fleet, plans, running)
+        short = [p for p in probes if p[3] is not None and p[3] < p[1] * GIB]
+        recreated = ""
+        if short and plans is not None:
+            recreated, why = self._recreate(fleet, plans, sorted({p[2] for p in short}))
+            if why:
+                return why, ""
+            why, running = self._fleet_running(plans)
+            if why:
+                return why, ""
+        elif short or any(p[3] is None for p in probes):
+            return self._fleet_disk_refusal(fleet, probes, ""), ""
         if set(fleet.ips) <= set(running):
             self.ips = list(running) if plans is None else self._own_group(plans, running)
             return "", "fleet %s reused (%s running)" % (fleet.name, " ".join(fleet.ips))
@@ -2812,19 +2818,66 @@ class VmCheck:
         still = [ip for ip in fleet.ips if ip not in running]
         if still:
             return "%s exited 0 but %s still do not run" % (spelled, " ".join(still)), ""
+        if recreated:
+            # The recreated fleet is measured once more: a recipe whose VM_DSK does not reach the disk is refused, never looped on.
+            again = self._probe_disks(fleet, plans, running)
+            if any(p[3] is None or p[3] < p[1] * GIB for p in again):
+                return self._fleet_disk_refusal(fleet, again, recreated), ""
         self.ips = self._own_group(plans, running)
-        return "", "fleet %s brought up with %s in %d s" % (fleet.name, spelled, total_ms // 1000)
+        return "", "fleet %s %sbrought up with %s in %d s" % (
+            fleet.name,
+            "recreated for its disks and " if recreated else "",
+            spelled,
+            total_ms // 1000,
+        )
 
-    def _undersized(
+    def _fleet_running(
+        self, plans: Sequence[tuple[dict[str, str], list[str]]] | None
+    ) -> tuple[str, list[str]]:
+        """(why, []) when an `ops status` fails, else ("", every running ip of every group the recipe names)."""
+        running: list[str] = []
+        for env in [p[0] for p in plans] if plans is not None else [{}]:
+            status = self.rdc("ops", "status", "-o", "json", extra_env=env)
+            if status.rc != 0:
+                return "ops status rc=%d: %s" % (status.rc, rdc_failure(status)), []
+            running += lib.running_ips(status.out)
+        return "", running
+
+    def _recreate(
+        self,
+        fleet: trigger.Fleet,
+        plans: Sequence[tuple[dict[str, str], list[str]]],
+        groups: Sequence[int],
+    ) -> tuple[str, str]:
+        """(commands, "") after `ops down` of each recipe group in `groups` (the bring-up that follows is `ops up` with the recipe's own VM_DSK); ("", why) when a down fails. Ops VMs are development-only, so recreating one for its disk is never an operator's step; it happens once per fleet bring-up and the disk is measured again after."""
+        spelled: list[str] = []
+        for index in groups:
+            env, args = plans[index]
+            down = [*args[: args.index("ops")], "ops", "down"]
+            self.say(
+                "        fleet %s: a running disk is below its recipe's VM_DSK; recreating it (%s, then the recipe's ops up)"
+                % (fleet.name, spell_recipe(env, down))
+            )
+            res = self.rdc(*down, timeout=FLEET_UP_TIMEOUT_S, extra_env=env)
+            if res.rc != 0:
+                return "", "%s rc=%d after %d s: %s" % (
+                    spell_recipe(env, down),
+                    res.rc,
+                    res.ms // 1000,
+                    rdc_failure(res),
+                )
+            spelled.append(spell_recipe(env, down))
+        return " && ".join(spelled), ""
+
+    def _probe_disks(
         self,
         fleet: trigger.Fleet,
         plans: Sequence[tuple[dict[str, str], list[str]]] | None,
         running: Sequence[str],
-    ) -> str:
-        """Why a running fleet is not the one its recipe asks for, or "" when it is: each running worker whose plan sets VM_DSK=<N> must have a root disk of at least N GiB (one ssh per VM). With no runnable recipe (`plans` is None) there is no plan, and the smallest VM_DSK from `loose_disk_floors` is the floor. `ops up` without `--force` leaves a running VM alone, so bringing the fleet up cannot grow it, and like P3's `fleet-os-mismatch` the check never tears a running fleet down: it refuses, naming the commands that recreate it."""
-        short: list[str] = []
-        down: list[int] = []
+    ) -> list[tuple[str, int, int, int | None, str]]:
+        """(ip, VM_DSK GiB, plan index, measured bytes or None, why unmeasured) for each running worker whose plan sets VM_DSK=<N> (one ssh per VM). With no runnable recipe (`plans` is None) the smallest VM_DSK from `loose_disk_floors` is the floor."""
         floors = loose_disk_floors(fleet) if plans is None else disk_floors(fleet, plans)
+        probes: list[tuple[str, int, int, int | None, str]] = []
         for ip, gib, index in floors:
             if ip not in running:
                 continue
@@ -2834,36 +2887,48 @@ class VmCheck:
                 timeout=60,
             )
             size = disk_bytes(res.out) if res.rc == 0 else None
-            if size is None:
-                return (
-                    "fleet-disk-unreadable: fleet %s asks VM_DSK=%d, and the root disk of %s is unreadable over ssh (rc=%d): %s"
-                    % (fleet.name, gib, ip, res.rc, last_lines(res.err or res.out))
-                )
-            if size < gib * GIB:
-                short.append("%s has %.1f GiB of VM_DSK=%d" % (ip, size / GIB, gib))
-                if index not in down:
-                    down.append(index)
+            why = (
+                ""
+                if size is not None
+                else "ssh rc=%d: %s" % (res.rc, last_lines(res.err or res.out))
+            )
+            probes.append((ip, gib, index, size, why))
+        return probes
+
+    def _fleet_disk_refusal(
+        self,
+        fleet: trigger.Fleet,
+        probes: Sequence[tuple[str, int, int, int | None, str]],
+        recreated: str,
+    ) -> str:
+        """The NOT_VERIFIED reason of a fleet whose disks are short or unmeasured, naming every probed worker's measured size or `unmeasured: <why>`. `recreated` is the `ops down` already run for it ("" when none could be: an unrunnable recipe, or unmeasured disks with no short one), and the sizes lead, since the row's evidence is clipped."""
+        report = "; ".join(
+            "%s unmeasured: %s" % (ip, why)
+            if size is None
+            else "%s has %.1f GiB of VM_DSK=%d" % (ip, size / GIB, gib)
+            if size < gib * GIB
+            else "%s has %.1f GiB, enough for VM_DSK=%d" % (ip, size / GIB, gib)
+            for ip, gib, _index, size, why in probes
+        )
+        short = [p for p in probes if p[3] is not None and p[3] < p[1] * GIB]
         if not short:
-            return ""
-        commands: list[str] = []
-        if plans is None:
-            commands = [rdc_ops("down"), fleet.up]
-        else:
-            for index in down:
-                env, args = plans[index]
-                commands += [
-                    spell_recipe(env, [*args[: args.index("ops")], "ops", "down"]),
-                    spell_recipe(env, args),
-                ]
-        # The row's evidence is clipped to EVIDENCE_MAX bytes, so the commands come first and the reasoning goes to the run's output.
+            return "fleet-disk-unreadable: %s (fleet %s)" % (report, fleet.name)
+        if recreated:
+            self.say(
+                "        fleet %s recreated with `%s` and still short" % (fleet.name, recreated)
+            )
+            return "fleet-disk-too-small: fleet %s was recreated once and is still short: %s" % (
+                fleet.name,
+                report,
+            )
         self.say(
-            "        fleet %s is not reused: `ops up` leaves a running VM alone and vm:check never tears a running fleet down"
+            "        fleet %s is not reused: its recipe is not machine-runnable, so vm:check cannot recreate it"
             % fleet.name
         )
-        return "fleet-disk-too-small: recreate fleet %s with `%s`: %s" % (
+        return "fleet-disk-too-small: %s; recreate fleet %s with `%s`" % (
+            report,
             fleet.name,
-            " && ".join(commands),
-            "; ".join(short),
+            " && ".join([rdc_ops("down"), fleet.up]),
         )
 
     @staticmethod

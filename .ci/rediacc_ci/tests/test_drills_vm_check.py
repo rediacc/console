@@ -333,6 +333,8 @@ class World(vm_check.Host):
         self.inventory_probes = 0
         # Root disk bytes by VM ip for `PROBE_ROOT_DISK` (absent: 100 GiB; None: the probe fails).
         self.disks: dict[str, int | None] = dict(over.pop("disks", {}))
+        # The disks a recreated fleet has after `ops down` + `ops up` (None: the recipe's VM_DSK does not reach them, so they stay as they were).
+        self.disks_after_down: dict[str, int | None] | None = over.pop("disks_after_down", None)
         assert not over, over
         self.store = root / "remote-store"
         self.mnt = root / "mnt"
@@ -516,6 +518,8 @@ class World(vm_check.Host):
             return ok
         if head == ("ops", "down"):
             self.running = []
+            if self.disks_after_down is not None:
+                self.disks = dict(self.disks_after_down)
             return ok
         if head == ("machine", "list"):
             if self.dev_list_err and self.config_of(env) == "dev":
@@ -4262,29 +4266,74 @@ def _sized_two_workers(monkeypatch: pytest.MonkeyPatch, up: str) -> None:
     monkeypatch.setitem(vm_check.trigger.MAP.fleets, "two-workers", fleet)
 
 
+def _lifecycle(world: World) -> list[list[str]]:
+    return [c for c in world.rdc_calls() if c[:2] in (["ops", "up"], ["ops", "down"])]
+
+
 @pytest.mark.parametrize("size", [18 * vm_check.GIB, int(47.9 * vm_check.GIB)])
-def test_a_running_fleet_with_smaller_disks_than_its_vm_dsk_is_refused_with_the_commands(
+def test_a_running_fleet_with_smaller_disks_than_its_vm_dsk_is_recreated_once_and_runs_the_leg(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, size: int
 ) -> None:
-    """Fleet run 12: worker .11 had been created at the default size, the leg's recipe asks VM_DSK=48, and the reuse ran suite 31 into `insufficient disk space`. A running VM is left alone by `ops up`, and like P3's fleet-os-mismatch nothing tears a running fleet down, so the leg is NOT_VERIFIED naming `ops down` and the recipe."""
+    """Fleet run 12 ran suite 31 into `insufficient disk space` on a worker created at the default size, and a refusal left the fleet as it was, so the leg could never go green by itself. The ops VMs are development-only: vm:check recreates the fleet with the recipe's VM_DSK once, measures again and runs the leg."""
     _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
-    world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: size})
+    world = make_world(
+        tmp_path,
+        running=TWO_WORKERS,
+        disks={WORKER: size},
+        disks_after_down={WORKER: 48 * vm_check.GIB, NET + ".12": 48 * vm_check.GIB},
+    )
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert _leg(receipt, "multi-vm", "multi-machine-11")["status"] == "ok"
+    assert "recreating it" in out
+    assert "fleet two-workers recreated for its disks and brought up with" in out
+    assert [c[:2] for c in _lifecycle(world)] == [["ops", "down"], ["ops", "up"]]
+    # Measured before the recreate (both workers) and again after it (both).
+    assert sorted(_disk_probes(world)) == sorted([WORKER, NET + ".12"] * 2)
+
+
+def test_a_fleet_whose_disks_stay_short_after_the_recreate_is_refused_naming_every_size(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The recreate happens once: a recipe whose VM_DSK does not reach the disk ends NOT_VERIFIED naming each worker's measured size, the adequate one too (`.12` was not the short one)."""
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(
+        tmp_path,
+        running=TWO_WORKERS,
+        disks={WORKER: 18 * vm_check.GIB, NET + ".12": 60 * vm_check.GIB},
+    )
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
     assert receipt["reason"]["class"] == "area-not-verified"
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert leg["status"] == "not-verified", leg
     assert "fleet-disk-too-small" in leg["detail"]
-    assert "%s has %.1f GiB of VM_DSK=48" % (WORKER, size / vm_check.GIB) in leg["detail"]
-    assert NET + ".12 has" not in leg["detail"]
-    assert (
-        "`VM_DSK=48 ./rdc.sh --config dev ops down && VM_DSK=48 ./rdc.sh --config dev ops up`"
-        in leg["detail"]
-    )
-    assert "never tears a running fleet down" in out
+    assert "was recreated once" in leg["detail"]
+    assert "VM_DSK=48 ./rdc.sh --config dev ops down" in out
+    assert "%s has 18.0 GiB of VM_DSK=48" % WORKER in leg["detail"]
+    assert NET + ".12 has 60.0 GiB, enough for VM_DSK=48" in leg["detail"]
     assert world.bash_cmds == []
-    assert not [c for c in world.rdc_calls() if c[:2] in (["ops", "up"], ["ops", "down"])]
-    assert sorted(_disk_probes(world)) == sorted([WORKER, NET + ".12"])
+    assert [c[:2] for c in _lifecycle(world)] == [["ops", "down"], ["ops", "up"]]
+
+
+def test_a_failed_ops_down_for_a_short_disk_names_its_failure(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
+    world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: 18 * vm_check.GIB})
+    real = world._rdc
+
+    def failing(args: list[str], env: dict[str, str]) -> vm_check.Result:
+        if tuple(strip_config(args)[:2]) == ("ops", "down"):
+            return vm_check.Result(4, "", "virsh: domain busy")
+        return real(args, env)
+
+    monkeypatch.setattr(world, "_rdc", failing)
+    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    leg = _leg(receipt, "multi-vm", "multi-machine-11")
+    assert "ops down rc=4" in leg["detail"]
+    assert "domain busy" in leg["detail"]
 
 
 def test_a_running_fleet_whose_disks_meet_vm_dsk_is_reused(
@@ -4300,7 +4349,8 @@ def test_a_running_fleet_whose_disks_meet_vm_dsk_is_reused(
     assert rc == vm_check.EXIT_VERIFIED, out
     assert _leg(receipt, "multi-vm", "multi-machine-11")["status"] == "ok"
     assert "fleet two-workers reused" in out
-    assert not [c for c in world.rdc_calls() if c[:2] == ["ops", "up"]]
+    assert "recreating it" not in out
+    assert _lifecycle(world) == []
     # One probe per worker; the bridge is not a worker.
     assert sorted(_disk_probes(world)) == sorted([WORKER, NET + ".12"])
 
@@ -4337,20 +4387,22 @@ def test_a_superset_fleet_missing_a_needed_vm_is_still_brought_up(
     assert world.bash_cmds == []
 
 
-def test_a_superset_fleet_with_a_small_disk_on_a_needed_vm_is_refused(
+def test_a_superset_fleet_with_a_small_disk_on_a_needed_vm_is_recreated(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """CONTROL: the ceph fleet's workers carry the default disk (19.5 GiB), below VM_DSK=48, so a superset reuse is refused as fleet-disk-too-small. Disk size, not the extra VMs, is what failed fleet run 17's worker legs."""
+    """The ceph fleet's workers carry the default disk (19.5 GiB), below VM_DSK=48 (fleet run 17's worker legs): the fleet is recreated by the recipe, whose own VMs then run the leg."""
     _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     disks = dict.fromkeys(SUPERSET, 48 * vm_check.GIB)
     disks[WORKER] = int(19.5 * vm_check.GIB)
-    world = make_world(tmp_path, running=SUPERSET, disks=disks)
-    rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
-    assert rc == vm_check.EXIT_NOT_VERIFIED, out
-    leg = _leg(receipt, "multi-vm", "multi-machine-11")
-    assert "fleet-disk-too-small" in leg["detail"]
-    assert "%s has 19.5 GiB of VM_DSK=48" % WORKER in leg["detail"]
-    assert world.bash_cmds == []
+    world = make_world(
+        tmp_path,
+        running=SUPERSET,
+        disks=disks,
+        disks_after_down=dict.fromkeys(SUPERSET, 48 * vm_check.GIB),
+    )
+    rc, out, _receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert [c[:2] for c in _lifecycle(world)] == [["ops", "down"], ["ops", "up"]]
 
 
 def test_a_fleet_with_an_unrunnable_recipe_still_has_its_disks_probed(
@@ -4365,6 +4417,10 @@ def test_a_fleet_with_an_unrunnable_recipe_still_has_its_disks_probed(
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert "fleet-disk-too-small" in leg["detail"]
     assert "%s has 18.0 GiB of VM_DSK=48" % WORKER in leg["detail"]
+    assert NET + ".12 has 100.0 GiB, enough for VM_DSK=48" in leg["detail"]
+    assert "recreate fleet two-workers with" in leg["detail"]
+    # No runnable recipe: nothing to recreate it with, so vm:check runs no ops command.
+    assert _lifecycle(world) == []
     assert sorted(_disk_probes(world)) == sorted([WORKER, NET + ".12"])
 
 
@@ -4403,6 +4459,8 @@ def test_an_unreadable_root_disk_is_not_taken_for_a_big_one(
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert "fleet-disk-unreadable" in leg["detail"]
     assert "No route to host" in leg["detail"]
+    assert "%s unmeasured: ssh rc=255" % WORKER in leg["detail"]
+    assert _lifecycle(world) == []
     assert world.bash_cmds == []
 
 
