@@ -2,7 +2,7 @@
 
     python3 -m rediacc_ci.testrun.ios_sim_smoke <App.app> <screenshot.png>
 
-macOS only (`xcrun simctl`). The device is the first available iPhone on the newest installed iOS runtime, so a runner image refresh moves the device with it rather than failing on a hard-coded model name. The bundle id is read from the build's own Info.plist, never typed here. A launch that exits non-zero, or a process that is gone a few seconds after launch (a crash at start), fails the smoke. The simulator is shut down on every path.
+macOS only (`xcrun simctl`). The device is the first available iPhone on the newest installed iOS runtime that has one (an older runtime is used when the newest lists no available iPhone), so a runner image refresh moves the device with it rather than failing on a hard-coded model name. The bundle id is read from the build's own Info.plist, never typed here. A launch that exits non-zero, or a launched pid that no `launchctl list` line for the bundle carries a few seconds after launch (a crash at start), fails the smoke. The simulator is shut down on every path.
 """
 
 from __future__ import annotations
@@ -65,6 +65,15 @@ def launched_pid(stdout: str, bundle: str) -> int:
     return int(found.group(1))
 
 
+def is_alive(launchctl_list: str, bundle: str, pid: int) -> bool:
+    """True when a `launchctl list` line (`<pid>\\t<status>\\t<label>`) carries the launched pid and a label naming the bundle exactly (`UIKitApplication:<bundle>[...]`), so a sibling service whose label merely starts with the bundle id does not count."""
+    for line in launchctl_list.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 3 and parts[0].strip() == str(pid) and ("%s[" % bundle) in parts[2]:
+            return True
+    return False
+
+
 def _must(result: subprocess.CompletedProcess[str], what: str) -> str:
     if result.returncode != 0:
         raise SmokeError(
@@ -91,8 +100,10 @@ def run(app: str, screenshot: str) -> None:
         print("launched pid %d" % pid)
         time.sleep(SETTLE_SECONDS)
         alive = simctl("spawn", udid, "launchctl", "list")
-        if bundle not in _must(alive, "launchctl list"):
-            raise SmokeError("%s is not running %ds after launch" % (bundle, SETTLE_SECONDS))
+        if not is_alive(_must(alive, "launchctl list"), bundle, pid):
+            raise SmokeError(
+                "%s (pid %d) is not running %ds after launch" % (bundle, pid, SETTLE_SECONDS)
+            )
         _must(simctl("io", udid, "screenshot", screenshot), "simctl io screenshot")
         print("screenshot %s" % screenshot)
     finally:

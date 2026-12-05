@@ -49,6 +49,34 @@ def test_no_iphone_is_a_refusal() -> None:
         )
 
 
+def test_an_older_runtime_is_used_when_the_newest_has_no_available_iphone() -> None:
+    listing = {
+        "devices": {
+            "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+                {"udid": "OLD", "name": "iPhone 15", "isAvailable": True}
+            ],
+            "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+                {"udid": "IPAD", "name": "iPad Air", "isAvailable": True}
+            ],
+        }
+    }
+    assert smoke.pick_device(listing) == "OLD"
+
+
+def test_liveness_needs_the_launched_pid_on_a_line_for_the_bundle() -> None:
+    sibling = "55\t0\tUIKitApplication:com.rediacc.app.widget[1a2b]\n"
+    assert not smoke.is_alive(sibling, "com.rediacc.app", 99)
+    other_pid = "55\t0\tUIKitApplication:com.rediacc.app[1a2b]\n"
+    assert not smoke.is_alive(other_pid, "com.rediacc.app", 99)
+    listed_dead = "-\t0\tUIKitApplication:com.rediacc.app[1a2b]\n"
+    assert not smoke.is_alive(listed_dead, "com.rediacc.app", 99)
+    assert smoke.is_alive(
+        "1\t0\tcom.apple.springboard\n99\t0\tUIKitApplication:com.rediacc.app[1a2b]\n",
+        "com.rediacc.app",
+        99,
+    )
+
+
 def _app(tmp_path: pathlib.Path, bundle: str = "com.rediacc.app") -> pathlib.Path:
     app = tmp_path / "App.app"
     app.mkdir()
@@ -72,7 +100,9 @@ def test_the_launch_pid_is_parsed() -> None:
         smoke.launched_pid("An error was encountered\n", "com.rediacc.app")
 
 
-def _fake_simctl(monkeypatch: pytest.MonkeyPatch, running: bool) -> list[tuple[str, ...]]:
+def _fake_simctl(
+    monkeypatch: pytest.MonkeyPatch, running: bool, *, sibling_only: bool = False
+) -> list[tuple[str, ...]]:
     calls: list[tuple[str, ...]] = []
 
     def fake(*args: str, **_kw: int) -> subprocess.CompletedProcess[str]:
@@ -83,11 +113,12 @@ def _fake_simctl(monkeypatch: pytest.MonkeyPatch, running: bool) -> list[tuple[s
         elif args[0] == "launch":
             out = "com.rediacc.app: 99\n"
         elif args[:2] == ("spawn", "NEW"):
-            out = (
-                "99\t0\tUIKitApplication:com.rediacc.app[1a2b]\n"
-                if running
-                else "1\t0\tcom.apple.springboard\n"
-            )
+            if sibling_only:
+                out = "77\t0\tUIKitApplication:com.rediacc.app.widget[3c4d]\n"
+            elif running:
+                out = "99\t0\tUIKitApplication:com.rediacc.app[1a2b]\n"
+            else:
+                out = "1\t0\tcom.apple.springboard\n"
         return subprocess.CompletedProcess(list(args), 0, out, "")
 
     monkeypatch.setattr(smoke, "simctl", fake)
@@ -109,6 +140,15 @@ def test_an_app_gone_after_launch_fails_and_still_shuts_down(
 ) -> None:
     calls = _fake_simctl(monkeypatch, running=False)
     assert smoke.main([str(_app(tmp_path)), str(tmp_path / "shot.png")]) == 1
+    assert calls[-1][0] == "shutdown"
+
+
+def test_a_sibling_service_with_the_bundle_prefix_does_not_pass_the_smoke(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    calls = _fake_simctl(monkeypatch, running=False, sibling_only=True)
+    assert smoke.main([str(_app(tmp_path)), str(tmp_path / "shot.png")]) == 1
+    assert "(pid 99) is not running" in capsys.readouterr().err
     assert calls[-1][0] == "shutdown"
 
 
