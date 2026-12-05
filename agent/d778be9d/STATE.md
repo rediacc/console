@@ -1,25 +1,16 @@
-## SESSION d778be9d 2026-12-05T15:09:00Z
+## SESSION d778be9d 2026-12-05T16:38:33Z
 
-# STATE d778be9d (2026-12-05 15:08Z, 1121-1, PR #607) -- operator AWAY since 15:07Z
+# STATE d778be9d (2026-12-05 16:45Z, 1121-1, PR #607) -- operator asked why no push and no plan work
 
 ## Big pieces
-- Landing queue drain (waiter bz9qbxzai), then ci:quick, review-records commit and the push of 1121-1.
-- Live proof: vm:check --failed in /home/developer/console-proof, then bench + hostinger.
-- Merge groups (#9ad8fc32): 508 in queue, 509/510 held.
-
-## Overnight
-- Landed so far today incl. 525 (shared guard parser), 530, 541; repaired and requeued 539, 542, 551, 552, 556, 558, 568, 571, 604 (account + i18n gate repair).
-- Decided under the DEFAULT rule: preview signer option (b), short-lived prod Worker per preview (#ed941bbf); preview move complete in lease 593, live proof needs preview-certify.yml on main.
-- Operator ruling this session: commit-message guardrails options 1+2+brief (#62954783), writer a33fc41f3915a34fe building.
-- Fail-open sweep: leases 605, 606, 607 queued (607 commit 9226677582 carries a foreign message body; fix correct; recorded on #90d49350, no amend).
-- Parked for the operator: old CLOUDFLARE_API_TOKEN_PREVIEW revoke via ./run.sh rotation (#6c5338c1).
+- PUSH: origin/1121-1 is 6 days old, 2372 unpushed. Plan: freeze the review loop (no new writers for low/medium findings; high only), let the 15 queued land entries drain, add nothing to the queue, run ci:quick once, --review-commit, push.
+- PLAN WORK: the writers-now survey lists 7 startable clusters (CL-R9-9c439380 reggate-debt, CL-RV5-29184be1, CL-T5-c346f08e + CL-K4-a37043c5 org-security-levels, CL-L10-51aa0a83 identity-sso, CL-ET4-e26e0717 email-templates, CL-BB3-733199c3 box-lease-binding) and says "not yet staffed: none", but only #e55a4c58 (CL-K4, worker finished) names one. Find why the verb counts them staffed (likely my bulk --relay of ~31 items onto worker:bz9qbxzai, or armed brief drafts), release false holds, and start one lease writer per cluster in one message, alongside the landing.
+- Stuck-sub-agent fix (operator chose 2+1 then 3): writer a759bc60623798460. Stop-judge staffing fix: writer a84b725bbba249e41. Guard red repair: a883f83e32f8d220e.
 
 ## Owed ticks
-- Every queued lease's items close with the landed sha when its entry lands (all tied to worker:bz9qbxzai).
-- Review backlog #3d8a8d76: 679/680 reviewed; records commit after a green ci:quick receipt, then lease 510 (rule v).
+- Queued lease items close with landed shas (all on worker:bz9qbxzai).
 
 ## Next action
-1. On bz9qbxzai wake or a writer report: queue the lease, route reds to their writer, tick with landed shas.
-2. After 546 lands: rebase_by_hand gc tests (HOLD #ab1ffa71, no gc --write before).
-3. Queue drained: gen-docs --write, i18n:generate-hashes, gen:gates-lock, fresh ci:quick, review-commit, push 1121-1.
-4. Then the proof cycle; k8s-multinode CSI bug #da8abcc1 needs a writer (renet reads kubelet root-dir from node k3s config).
+1. Investigate the writers-now "staffed" verdict for the 7 clusters (wl_writersnow.py staffing check) and staff them.
+2. On queue drain: ci:quick, review-commit, push 1121-1 (no ask: CLAUDE.md rule 1 push cadence).
+3. Then the proof cycle (vm:check --failed in /home/developer/console-proof, bench, hostinger).
