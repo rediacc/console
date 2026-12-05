@@ -288,7 +288,7 @@ function allowedPriceDollars(): Set<number> {
 /** Dollar amounts followed by a billing period ("$49/month", "$599 per year", "$67 a month", "$550/yr"). */
 function recurringDollarAmounts(text: string): number[] {
   const out: number[] = [];
-  const re = /\$\s?(\d[\d,]*(?:\.\d+)?)\s*(?:\/|per\s+|a\s+|each\s+)(?:month|mo|year|yr|annum)\b/gi;
+  const re = /\$\s?(\d[\d,]*(?:\.\d+)?)\s*(?:\/\s*|per\s+|a\s+|each\s+)(?:month|mo|year|yr|annum)\b/gi;
   for (const m of text.matchAll(re)) out.push(Number(m[1].replace(/,/g, '')));
   return out;
 }
@@ -603,6 +603,18 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
     },
   },
   {
+    rule: 'pricing page price copy spaced slash',
+    plant: (s) => {
+      pricingCopy(s.en).technicalSummary.metrics[0].tooltip = 'Professional is $49 / month.';
+    },
+  },
+  {
+    rule: 'pricing page price copy spaced per',
+    plant: (s) => {
+      pricingCopy(s.en).technicalSummary.metrics[0].tooltip = 'Professional is $49 per  month.';
+    },
+  },
+  {
     rule: 'pricing page user cap',
     plant: (s) => {
       pricingCopy(s.en).technicalSummary.values.business.usersTeams = '50';
@@ -636,10 +648,21 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
   },
 ];
 
-/** Runs every planted control against the real sources; returns the rules that stayed quiet. */
+/** Silent controls: an on-plan price in each spacing must add no finding, so the spaced-form controls cannot pass by flagging every price. */
+const SILENT_CONTROLS: { rule: string; text: string }[] = [
+  { rule: 'on-plan price, spaced slash', text: 'Professional is $53 / month.' },
+  { rule: 'on-plan price, spaced per', text: 'Professional is $53 per  month.' },
+];
+
+/** Runs every planted control against the real sources; returns the rules that stayed quiet (and the silent controls that fired). */
 function selfTest(real: Sources): string[] {
   const quiet: string[] = [];
   const baseline = runChecks(real).length;
+  for (const { rule, text } of SILENT_CONTROLS) {
+    const copy: Sources = structuredClone(real);
+    pricingCopy(copy.en).technicalSummary.metrics[0].tooltip = text;
+    if (runChecks(copy).length > baseline) quiet.push(`${rule} (flagged an allowed price)`);
+  }
   for (const { rule, plant } of CONTROLS) {
     const copy: Sources = structuredClone(real);
     plant(copy);
