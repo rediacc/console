@@ -2176,8 +2176,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 1,
+      "open": 8,
+      "done": 2,
       "open_sigs": [
         "01284389",
         "1b00280f",
@@ -2186,11 +2186,11 @@
         "30a3a108",
         "9738b035",
         "bb8dd8ae",
-        "e26e0717",
         "f7e71441"
       ],
       "done_sigs": [
-        "2b59df27"
+        "2b59df27",
+        "e26e0717"
       ]
     },
     "agent/plans/PLAN-enterprise-isolation.md": {
