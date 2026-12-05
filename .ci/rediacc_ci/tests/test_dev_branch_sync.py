@@ -226,6 +226,7 @@ def test_a_conflict_names_the_writer_and_leaves_the_rest_untried(two):
     assert state == bs.S_CONFLICT
     assert "agent-abc123" in line
     assert "%s: %s" % (bs.SYNCED_KEY, first) in line
+    assert "Plan-Box: none -- branch-sync port of landing %s" % first[:12] in line
 
 
 def test_a_commit_building_on_an_earlier_pending_one_trials_clean(two):

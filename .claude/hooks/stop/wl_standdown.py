@@ -82,6 +82,8 @@ CORE = frozenset(
         "wisdom-due",
         # A trapguard rule raised and was skipped (wl_trapfires): a FLOOR key (wl_floor.FLOOR), which no effort level turns off, so no profile parks it either.
         "trapguard-errors",
+        # The landing and development branches out of step (wl_prscope.branch_sync_floor, operator rulings ASKED 2026-12-05): a FLOOR key, kept by every profile, since both trees owe the copy and a saturated wait is when a missing fix would sit unseen.
+        "branch-sync",
     }
 )
 # Kept whatever their suffix: `agent-pushback:<id>`, `giveup-claim:<id>` (one-shot latches, as above).

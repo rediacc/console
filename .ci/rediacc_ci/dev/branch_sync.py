@@ -5,6 +5,8 @@ THE TWO BRANCHES. The landing tree (the landing record, `rediacc-landing.json` i
   1. landing -> development, ALWAYS. Every landing commit is copied to the development branch in the `git cherry-pick -x` form (the original message and a `(cherry picked from commit <sha>)` line) right after it lands. A commit already present there (a patch-equivalent reachable from the development tip, or a development commit naming it in a `-x` line or a `Synced-From:` trailer) is skipped and reported present. A real conflict stops the copy at that commit, and the Stop hook FLOOR names the landing fix's writer (its `Writer-Agent:` trailer, else `lead`) to port it in a lease on the development tip with `Synced-From: <landing sha>` in the message.
   2. development -> landing ONLY to fix a red on the landing PR, found automatically: a development commit that touched a red gate's input paths and has that gate green on the development branch after it (a ci:quick receipt judging the gate `ok` at a head the commit is an ancestor of, the search starting at the newest receipt that judged it red). Only that commit goes up, with a `Synced-From: <development sha>` trailer, after `pr_freeze.verdict` admits it; the landing checks rerun on the next push.
   3. Plan work (a `Plan-Box:` trailer naming a box) never syncs either way. Record files (`agent/**`, the record set of the record-paths policy, the hook ledgers) and generated outputs (.ci/config/generated-artifacts.json) are never copied: a commit touching only those is skipped, and a mixed commit is copied without them (a generated output is rebuilt where it lands). A gitlink is never copied either: a submodule moves on its own branch.
+
+OUT OF SCOPE: submodule commits. Only the console repository's two branches are synced; a landing commit's submodule commits, and the gitlink that moves to them, reach the development branch only through that submodule's own branch (and promote), and a red fix that lives in a submodule is not found or copied up. Nothing here reads a submodule's history.
   4. A hotfix on main (a subject ending in `[hotfix]`) reaches both branches.
 
 DERIVED, NOTHING STORED. Every run computes the pending sets from the three tips (the landing branch, the development branch, origin/main). The dry trial runs `git merge-tree --write-tree` for each pending copy in order, chained through throwaway commit objects, and its verdict is cached per tip triple in `<common git dir>/rediacc-branch-sync/`, so a Stop hook reading the same tips again pays one file read. A conflict is recorded by being derivable: the same tips give the same trial.
@@ -759,6 +761,15 @@ def freeze_verdict(w, message, row, pr, freeze=None):
 # --------------------------------------------------------------------------- the floor
 
 
+def port_trailers(sha):
+    """The ready trailers of a hand port of the landing commit `sha` onto the development tip: `Synced-From:`, which makes the original read present, and the `Plan-Box: none` line the lease commit-msg hook asks for (a port serves no box of its own; plan work never syncs)."""
+    return "%s: %s` and `Plan-Box: none -- branch-sync port of landing %s" % (
+        SYNCED_KEY,
+        sha,
+        sha[:12],
+    )
+
+
 def floor_state(root, red_gates=None, note=None):
     """`(state, line)` for the Stop hook: S-CONFLICT, S-PENDING or S-NEEDED with the one line that names the next step, or ("", "") when nothing waits. `red_gates` are the landing PR's red gates when the caller read them; with None only the landing tree's own receipt is read. A read that fails (no landing record included) answers ("", "") and notes why: the floor never blocks on a sync it cannot see."""
     try:
@@ -775,7 +786,7 @@ def floor_state(root, red_gates=None, note=None):
         who = writer if writer == LEAD else "%s (resume it with SendMessage)" % writer
         line = (
             "%s: landing commit %s (%s) conflicts with the development tip of %s in %s. Writer %s ports it in a "
-            "lease on the development tip (`./run.sh worktree lease`) with `%s: %s` in the message, then "
+            "lease on the development tip (`./run.sh worktree lease`) with the trailers `%s` in the message, then "
             "`./run.sh worktree sync --to dev`."
             % (
                 S_CONFLICT,
@@ -784,8 +795,7 @@ def floor_state(root, red_gates=None, note=None):
                 w.dev_branch,
                 " ".join(conflict.conflict[:SHOWN]),
                 who,
-                SYNCED_KEY,
-                conflict.sha,
+                port_trailers(conflict.sha),
             )
         )
         return S_CONFLICT, line
@@ -1076,8 +1086,8 @@ def land_tail(live, emit, note=None):
         return 1
     if conflict is not None:
         emit(
-            "stop: conflict: %s; writer %s ports it in a lease on the development tip with `%s: %s`, %d copied before it"
-            % (conflict.line(), conflict.writer or LEAD, SYNCED_KEY, conflict.sha, len(copied))
+            "stop: conflict: %s; writer %s ports it in a lease on the development tip with the trailers `%s`, %d copied before it"
+            % (conflict.line(), conflict.writer or LEAD, port_trailers(conflict.sha), len(copied))
         )
         return 1
     emit("note: sync-to-dev copied %d landed commit(s) to the development branch" % len(copied))

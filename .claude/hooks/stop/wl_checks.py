@@ -2677,6 +2677,8 @@ PRIORITY_LADDER = (
                 "idle-capacity",
                 # Ready work of the current survey with no writer or runner and no hold (a FLOOR key, operator ruling ASKED:2026-12-04, item #57610e77): staffing it is the mission moving, at every effort level.
                 "ready-unstaffed",
+                # The landing and development branches out of step (a FLOOR key, operator rulings ASKED 2026-12-05): a landing fix the development branch lacks, or a development fix the red landing PR lacks, is the mission's own work missing from a branch.
+                "branch-sync",
                 "defer-expired",
                 # An armed action of this session fired, expired or went void and is not started (agent/plans/PLAN-armed-actions.md Design 4): held work whose trigger cleared is the asked-for work, beside the expired DEFAULT it generalises.
                 "armed-action-due",
@@ -3251,6 +3253,72 @@ def red_unrouted_text(rows):
             "      RESUME: SendMessage to=%s '%s'" % (w, RED_RESUME_MESSAGE % path) for w in writers
         )
     return "\n".join(lines)
+
+
+BRANCH_SYNC_STATES = ("S-CONFLICT", "S-PENDING", "S-NEEDED")
+BRANCH_SYNC_CACHE_NAME = "rediacc-branchsync-stop.json"
+# The answer also expires with the clock, so a state a write outside the key's files changed is read again within this many seconds.
+BRANCH_SYNC_CACHE_TTL_S = 900
+RECEIPTS_REL = pathlib.Path(".ci") / "cache" / "receipts"
+
+
+def _branch_sync_cache_key(root):
+    """(cache file, key hash) for `branch_sync_block`, or None when the repository state cannot be read. The key is wl_core's repository state (HEAD, every ref, packed-refs, config), which moves with either branch tip and origin/main, plus the stat of the landing record and of the two receipt directories the red gates and the fixes are read from; none of it starts git."""
+    state = C.git_state_key(root)
+    dirs = C._repo_git_dirs(root)
+    if state is None or dirs is None:
+        return None
+    gd, cd = dirs
+    record = cd / "rediacc-landing.json"
+    sig = [C._stat_sig(record), C._stat_sig(cd.parent / RECEIPTS_REL)]
+    try:
+        landing = json.loads(record.read_text(encoding="utf-8")).get("path")
+    # swallowed-failure-ok: no record, or an unreadable one, has no landing receipts to stat; the floor names the record's defect itself
+    except (OSError, ValueError, AttributeError):
+        landing = None
+    if isinstance(landing, str):
+        sig.append(C._stat_sig(pathlib.Path(landing) / RECEIPTS_REL))
+    return gd / BRANCH_SYNC_CACHE_NAME, C._key_hash([state, sig])
+
+
+def branch_sync_block(root, floor=None, note=None):
+    """The `branch-sync` block text, or None. `floor(top, red_gates, note)` is wl_prscope.branch_sync_floor; red_gates is None, so the landing PR's red gates are read from the landing tree's own ci:quick receipt at the landing tip (branch_sync.receipt_red_gates) and no gh call is made at a stop. A state outside BRANCH_SYNC_STATES, a quiet floor or a reader that cannot load raises nothing (the floor notes why).
+
+    With the default floor the answer is cached by `_branch_sync_cache_key` for BRANCH_SYNC_CACHE_TTL_S, so a warm stop on unchanged refs, record and receipts starts no git (agent/plans/PLAN-tooling-speed.md D3)."""
+    cache = _branch_sync_cache_key(root) if floor is None else None
+    if cache is not None:
+        try:
+            row = json.loads(cache[0].read_text(encoding="utf-8"))
+            if (
+                row.get("key") == cache[1]
+                and 0 <= time.time() - float(row.get("at", 0)) < BRANCH_SYNC_CACHE_TTL_S
+            ):
+                return row.get("text")
+        # swallowed-failure-ok: no cache file yet, or an unreadable one, is a miss and the floor below answers
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+    if floor is None:
+        import wl_prscope
+
+        floor = wl_prscope.branch_sync_floor
+    state, line = floor(str(root), None, note)
+    text = None
+    if state in BRANCH_SYNC_STATES and line:
+        text = (
+            "BRANCH SYNC (%s): %s\nEvery pending row and its verdict: `./run.sh worktree sync --status`."
+            % (
+                state,
+                line,
+            )
+        )
+    if cache is not None:
+        try:
+            cache[0].write_text(
+                json.dumps({"key": cache[1], "at": time.time(), "text": text}), encoding="utf-8"
+            )
+        except OSError as exc:
+            _sys.stderr.write("branch-sync: could not write its cache (%s)\n" % exc)
+    return text
 
 
 def red_unrouted_stop_rows(event, session_id, root):
@@ -5549,6 +5617,14 @@ def _stop_roster(ns):
             )
     except Exception as exc:
         note_read_failure("red-unrouted", exc)
+
+    # THE TWO BRANCHES OUT OF STEP (operator rulings ASKED 2026-12-05): a landing commit the development branch lacks or cannot take, or a red landing gate a development commit fixed. A FLOOR key, read in both trees; the trial behind it is cached per tip triple, so an unchanged stop reads one file.
+    try:
+        _branch_sync = branch_sync_block(root)
+        if _branch_sync:
+            vadd("branch-sync", False, _branch_sync)
+    except Exception as exc:
+        note_read_failure("branch-sync", exc)
 
     # TICKS A WRITER REPORTED, READY TO APPLY (wl_planbox's pending-tick queue, filled at SubagentStop): every lease commit landed, or none named (`ready`), or the box was ticked by hand since (`closed`). A closed row stays queued and counted until `--apply-ticks --write` retires it (wl_cli.py marks it applied as `closed`), so the block holds until then by design and only a retired row stops it.
     try:
