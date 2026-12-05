@@ -220,3 +220,17 @@ def test_the_baseline_is_derived_and_covers_every_required_job(gate):
         "twin's fixture exactly"
         % (len(jobs["HARD_REQUIRED"]), len(jobs["SOFT_REQUIRED"]), len(derived))
     )
+
+
+def test_a_failed_release_stage_is_red(gate):
+    """Review 843e6730.2: STAGE_ARTIFACTS_RELEASE failing (the push-side stage job) must refuse CI Complete, on a normal run and on the fast path, while the all-green control passes."""
+    run_assert(gate, 0, "control: release stage green passes")
+    run_assert(
+        gate, 1, "a failed release stage is red", {"RESULT_STAGE_ARTIFACTS_RELEASE": "failure"}
+    )
+    run_assert(
+        gate,
+        1,
+        "fast path: a failed release stage is still red",
+        {"POINTER_BUMP_ONLY": "true", "RESULT_STAGE_ARTIFACTS_RELEASE": "failure"},
+    )
