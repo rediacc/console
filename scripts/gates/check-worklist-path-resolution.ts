@@ -125,6 +125,11 @@ function pyFiles(dir: string): string[] {
  * around, which is the failure mode this repo has written down.
  */
 function derivedFromFile(src: string, ident: string): boolean {
+  return ident !== "__file__" && fileDerivedNames(src).has(ident);
+}
+
+/** Every name this file binds from `__file__`, transitively, plus `__file__` itself. */
+function fileDerivedNames(src: string): Set<string> {
   // Transitive: `HERE = Path(__file__)...` then `ROOT = HERE.parents[2]` makes ROOT file-derived too.
   const derived = new Set<string>(["__file__"]);
   const assign = /^[ \t]*([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)([^\n]*)$/gm;
@@ -140,7 +145,7 @@ function derivedFromFile(src: string, ident: string): boolean {
       }
     }
   }
-  return derived.has(ident) && ident !== "__file__";
+  return derived;
 }
 
 function boundFromProjectStart(src: string, ident: string): boolean {
@@ -164,8 +169,58 @@ function enclosingDef(lines: string[], idx: number): string {
   return "";
 }
 
-/** `<freeze>.check(` hands a root to pr_freeze, which opens the worklist store with it. */
-const FREEZE_CHECK = /\b(?:pr_)?freeze\.check\(([^)]*)\)/;
+/** `<freeze>.check(` hands a root to pr_freeze, which opens the worklist store with it. Only the opening is matched: the arguments run to the balanced `)`, across lines (freezeCalls). */
+const FREEZE_CHECK = /\b(?:pr_)?freeze\.check\(/g;
+
+/** The index of the `)` closing the `(` at `open`, skipping quoted strings; -1 when unbalanced. */
+function closeParen(s: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < s.length; i++) {
+    const ch = s[i] as string;
+    if (ch === "'" || ch === '"') {
+      const end = s.indexOf(ch, i + 1);
+      if (end < 0) return -1;
+      i = end;
+    } else if (ch === "(" || ch === "[" || ch === "{") depth++;
+    else if (ch === ")" || ch === "]" || ch === "}") {
+      depth--;
+      if (depth === 0) return ch === ")" ? i : -1;
+    }
+  }
+  return -1;
+}
+
+/** The top-level comma-separated pieces of an argument list. */
+function topLevelArgs(args: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of args) {
+    if (ch === "(" || ch === "[" || ch === "{") depth++;
+    else if (ch === ")" || ch === "]" || ch === "}") depth--;
+    if (ch === "," && depth === 0) {
+      out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
+/** Each `<freeze>.check(...)` call in `src` outside a comment line: its 0-based start line and its argument list, read to the balanced `)` across lines. An unbalanced call yields its arguments to the end of the source, so it is still judged. */
+function freezeCalls(src: string): { line: number; args: string[] }[] {
+  const lines = src.split("\n");
+  const out: { line: number; args: string[] }[] = [];
+  for (const m of src.matchAll(FREEZE_CHECK)) {
+    const at = m.index as number;
+    const line = src.slice(0, at).split("\n").length - 1;
+    if ((lines[line] as string).trimStart().startsWith("#")) continue;
+    const open = at + m[0].length - 1;
+    const close = closeParen(src, open);
+    out.push({ line, args: topLevelArgs(src.slice(open + 1, close < 0 ? src.length : close)) });
+  }
+  return out;
+}
 
 function scan(
   files: string[],
@@ -175,25 +230,24 @@ function scan(
   for (const f of files) {
     const src = fs.readFileSync(f, "utf-8");
     const lines = src.split("\n");
-    lines.forEach((line, i) => {
-      // SECOND RULE: a root derived from __file__ handed to the PR freeze. ADMITTED in exactly one place, by name: git hooks have no hook event to read project_start from, a lease commit is skipped before the call, and the hook file's own repo is the repo being committed to.
-      const fc = line.trimStart().startsWith("#") ? null : FREEZE_CHECK.exec(line);
-      if (fc) {
-        const bad = (fc[1] as string)
-          .split(",")
-          .map((a) => a.trim())
-          .find((a) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(a) && derivedFromFile(src, a));
-        const admitted =
-          relOf(f) === GITHOOKS_REL && enclosingDef(lines, i) === FREEZE_ADMISSION_FN;
-        if (bad && !admitted) {
-          out.push({
-            file: relOf(f),
-            line: i + 1,
-            text: line.trim().slice(0, 100),
-            why: `\`${bad}\` is derived from __file__ and handed to the PR freeze, which opens the worklist store with it; only ${GITHOOKS_REL} ${FREEZE_ADMISSION_FN}() is admitted (git hooks have no hook event). Take the root from project_start() instead.`,
-          });
-        }
+    // SECOND RULE: a root derived from __file__ handed to the PR freeze. ADMITTED in exactly one place, by name: git hooks have no hook event to read project_start from, a lease commit is skipped before the call, and the hook file's own repo is the repo being committed to. An argument is a __file__ root when it names `__file__` or any name this file derives from it, anywhere in the argument (`str(ROOT)`, `ROOT / "x"`, an inline `Path(__file__).parents[2]`).
+    const derived = fileDerivedNames(src);
+    for (const call of freezeCalls(src)) {
+      const bad = call.args.find((a) =>
+        [...derived].some((d) => new RegExp(`(?<![.\\w])${d}\\b`).test(a)),
+      );
+      const admitted =
+        relOf(f) === GITHOOKS_REL && enclosingDef(lines, call.line) === FREEZE_ADMISSION_FN;
+      if (bad && !admitted) {
+        out.push({
+          file: relOf(f),
+          line: call.line + 1,
+          text: (lines[call.line] as string).trim().slice(0, 100),
+          why: `\`${bad}\` is derived from __file__ and handed to the PR freeze, which opens the worklist store with it; only ${GITHOOKS_REL} ${FREEZE_ADMISSION_FN}() is admitted (git hooks have no hook event). Take the root from project_start() instead.`,
+        });
       }
+    }
+    lines.forEach((line, i) => {
       if (!/worklist_for\s*\(/.test(line)) return;
       if (DEFINITION.test(line)) return;
       if (line.trimStart().startsWith("#")) return; // prose about the rule
@@ -436,6 +490,22 @@ function selftest(): void {
     process.exit(1);
   }
   console.log("  PASS  the same shape in another file, or another function of githooks.py, is caught");
+  // PLANT (f0fa7149.1): the freeze call split across lines, and one whose arguments hold a `)` (an inline Path(__file__) root, or a call before the root).
+  const multi = scan([w("multi.py", "ROOT = pathlib.Path(__file__).resolve().parents[2]\n\n\ndef g(repo, branch):\n    return freeze.check(\n        repo,\n        ROOT,\n        branch,\n    )\n")], () => ".claude/rediacc_hooks/guards/multi.py");
+  const paren = scan([w("paren.py", "ROOT = pathlib.Path(__file__).resolve().parents[2]\n\n\ndef g(repo):\n    return pr_freeze.check(str(repo), ROOT, b(), m)\n")], () => ".claude/rediacc_hooks/guards/paren.py");
+  const inline = scan([w("inline.py", "def g(repo):\n    return freeze.check(repo, pathlib.Path(__file__).resolve().parents[2], b)\n")], () => ".claude/rediacc_hooks/guards/inline.py");
+  if (multi.length !== 1 || multi[0]?.line !== 5 || paren.length !== 1 || inline.length !== 1) {
+    console.error(`  FAIL  a multi-line freeze call, or one with \`)\` in its arguments, was not caught: ${JSON.stringify([multi, paren, inline])}`);
+    process.exit(1);
+  }
+  console.log("  PASS  a freeze call split across lines, or with `)` in its arguments, is caught at its first line");
+  const multiOk = scan([w("githooks.py", githooksShape.replace("freeze.check(repo, CONSOLE_ROOT, branch, msg, paths)", "freeze.check(\n        repo,\n        CONSOLE_ROOT,\n        branch, msg, paths,\n    )"))], () => GITHOOKS_REL);
+  const projOk = scan([w("proj.py", "def g(repo):\n    return freeze.check(\n        repo, C.project_root(C.project_start()), b(), m,\n    )\n")], () => ".claude/rediacc_hooks/guards/proj.py");
+  if (multiOk.length !== 0 || projOk.length !== 0) {
+    console.error(`  FAIL  CONTROL: a multi-line admitted or project_start-rooted freeze call was reported: ${JSON.stringify([multiOk, projOk])}`);
+    process.exit(1);
+  }
+  console.log("  PASS  CONTROL: the admitted githooks shape split across lines, and a project_start root, stay silent");
 
   // CWD RULE plants and controls.
   const cw = (name: string, body: string): string => w(name, body);
@@ -516,7 +586,7 @@ function selftest(): void {
 function main(): void {
   if (process.argv.includes("--selftest")) {
     selftest();
-    console.log("check-worklist-path-resolution: selftest ok (18 controls)");
+    console.log("check-worklist-path-resolution: selftest ok (20 controls)");
     return;
   }
   if (!fs.existsSync(HOOKS)) {
