@@ -462,8 +462,8 @@ export async function rotateCek(configName: string, apiUrl: string): Promise<voi
 
 // ─── Command Registration ────────────────────────────────────────────────
 
-/** The finalize options the `enable` flags carry. */
-function enableOptions(
+/** The finalize options the `enable` flags carry. Exported for its test. */
+export function enableOptions(
   options: { force?: boolean; configId?: string; name?: string },
   configName: string
 ): {
