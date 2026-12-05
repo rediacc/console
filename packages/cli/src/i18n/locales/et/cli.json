@@ -2721,6 +2721,7 @@
     "serve": {
       "description": "Käivita see protsess täiturina, et kliendid saaksid käske käivitada selle kaudu ise SSH kaudu ühendumise asemel",
       "draining": "Pooleliolevate käskude lõpetamine enne seiskamist.",
+      "shutdownStopFailed": "Üks seiskamise samm ebaõnnestus: {{error}}",
       "examples": {
         "basic": "Käivita kohalik täituri server.",
         "container": "Käivita täituri server konteineri režiimis.",

@@ -2721,6 +2721,7 @@
     "serve": {
       "description": "Ejecuta este proceso como ejecutor para que los clientes puedan ejecutar comandos a través de él en lugar de conectarse ellos mismos por SSH",
       "draining": "Finalizando los comandos en curso antes de apagar.",
+      "shutdownStopFailed": "Falló un paso del apagado: {{error}}",
       "examples": {
         "basic": "Inicia el servidor ejecutor local.",
         "container": "Inicia el servidor ejecutor en modo contenedor.",

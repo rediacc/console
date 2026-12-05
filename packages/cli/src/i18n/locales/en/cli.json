@@ -2851,6 +2851,7 @@
       "listening": "Executor listening on {{scheme}}://{{host}}:{{port}} (mode: {{mode}})",
       "hint": "Point a client at it with: rdc --proxy <url> <command>",
       "draining": "Draining in-flight commands before shutdown.",
+      "shutdownStopFailed": "A shutdown step failed: {{error}}",
       "examples": {
         "basic": "Start the local executor server.",
         "customPort": "Start the executor server on a specific port.",

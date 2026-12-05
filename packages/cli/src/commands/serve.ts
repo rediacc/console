@@ -204,9 +204,8 @@ export function registerServeCommand(program: Command): void {
         // A container gets SIGTERM and then 15 minutes before SIGKILL. Stop accepting new work immediately, but let commands already in flight finish rather than orphaning an operation halfway through a machine. Every unattended run drops its key first.
         const shutdown = () => {
           outputService.info(t('commands.serve.draining'));
-          // allSettled: a stop that rejects must not leave the server open or the rejection unhandled.
-          void Promise.allSettled([windows.stopAll(), stopMachineKey()]).then(() =>
-            server.close(() => process.exit(0))
+          void runShutdown([() => windows.stopAll(), () => stopMachineKey()]).then((code) =>
+            server.close(() => process.exit(code))
           );
         };
         process.on('SIGTERM', shutdown);
@@ -215,6 +214,23 @@ export function registerServeCommand(program: Command): void {
         handleError(error);
       }
     });
+}
+
+/**
+ * Runs the shutdown stops together. allSettled: a stop that rejects must not leave the server open or the rejection
+ * unhandled. Each rejection is logged, and the exit code is 1 when any stop rejected, 0 otherwise.
+ */
+export async function runShutdown(stops: Array<() => Promise<unknown>>): Promise<number> {
+  const results = await Promise.allSettled(stops.map((stop) => stop()));
+  let code = 0;
+  for (const result of results) {
+    if (result.status === 'rejected') {
+      code = 1;
+      const error = result.reason instanceof Error ? result.reason.message : String(result.reason);
+      outputService.error(t('commands.serve.shutdownStopFailed', { error }));
+    }
+  }
+  return code;
 }
 
 /**

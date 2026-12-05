@@ -2721,6 +2721,7 @@
     "serve": {
       "description": "Diesen Prozess als Executor ausführen, damit Clients Befehle darüber ausführen können, statt sich selbst per SSH zu verbinden",
       "draining": "Laufende Befehle werden vor dem Herunterfahren abgeschlossen.",
+      "shutdownStopFailed": "Ein Schritt beim Herunterfahren ist fehlgeschlagen: {{error}}",
       "examples": {
         "basic": "Den lokalen Executor-Server starten.",
         "container": "Den Executor-Server im Container-Modus starten.",

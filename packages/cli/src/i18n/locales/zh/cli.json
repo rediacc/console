@@ -2721,6 +2721,7 @@
     "serve": {
       "description": "将此进程作为执行器运行，让客户端可以通过它执行命令，而不必自己通过 SSH 连接",
       "draining": "正在排空进行中的命令，然后关闭。",
+      "shutdownStopFailed": "关闭过程中有一步失败：{{error}}",
       "examples": {
         "basic": "启动本地执行器服务。",
         "container": "以容器模式启动执行器服务。",

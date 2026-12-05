@@ -2721,6 +2721,7 @@
     "serve": {
       "description": "Esegui questo processo come esecutore in modo che i client possano eseguire comandi tramite esso invece di connettersi da soli via SSH",
       "draining": "Completamento dei comandi in corso prima dell'arresto.",
+      "shutdownStopFailed": "Un passaggio dell'arresto non è riuscito: {{error}}",
       "examples": {
         "basic": "Avvia il server executor locale.",
         "container": "Avvia il server executor in modalità container.",

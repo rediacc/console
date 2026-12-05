@@ -2721,6 +2721,7 @@
     "serve": {
       "description": "İstemcilerin SSH üzerinden kendileri bağlanmak yerine komutları bu süreç üzerinden çalıştırabilmesi için bu süreci yürütücü olarak çalıştır",
       "draining": "Kapatmadan önce devam eden komutlar tamamlanıyor.",
+      "shutdownStopFailed": "Kapatma adımlarından biri başarısız oldu: {{error}}",
       "examples": {
         "basic": "Yerel yürütücü sunucusunu başlat.",
         "container": "Yürütücü sunucusunu konteyner modunda başlat.",

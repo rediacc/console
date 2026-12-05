@@ -2721,6 +2721,7 @@
     "serve": {
       "description": "Exécute ce processus en tant qu'exécuteur afin que les clients puissent lancer des commandes via lui au lieu de se connecter eux-mêmes en SSH",
       "draining": "Finalisation des commandes en cours avant l'arrêt.",
+      "shutdownStopFailed": "Une étape de l'arrêt a échoué : {{error}}",
       "examples": {
         "basic": "Démarrer le serveur exécuteur local.",
         "container": "Démarrer le serveur exécuteur en mode conteneur.",

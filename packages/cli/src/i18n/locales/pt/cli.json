@@ -2721,6 +2721,7 @@
     "serve": {
       "description": "Executa este processo como executor para que os clientes possam executar comandos através dele em vez de se conectarem eles próprios via SSH",
       "draining": "Finalizando os comandos em andamento antes do desligamento.",
+      "shutdownStopFailed": "Uma etapa do desligamento falhou: {{error}}",
       "examples": {
         "basic": "Inicia o servidor executor local.",
         "container": "Inicia o servidor executor em modo container.",
