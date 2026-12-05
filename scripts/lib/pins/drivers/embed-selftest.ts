@@ -318,6 +318,37 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
         r.plan!.changes.some((c) => c.includes(`components.zot.sourceSha256 = ${hex('c')}`)),
       r.refused ?? (r.plan?.changes ?? []).join(' | ')
     );
+    // The three refusals of the sourceSha256 re-pin: each names its cause and never writes a stale digest.
+    const checksums = { [url]: sums };
+    const noArchive = await planOf('embed:zot', zv, checksums, mutant);
+    add(
+      'zot bump: a source archive that cannot be downloaded is refused, naming the archive',
+      (noArchive.refused ?? '').includes('cannot digest the source archive') &&
+        (noArchive.refused ?? '').includes(archive),
+      noArchive.refused ?? 'a plan was returned'
+    );
+    const badDigest = await planOf(
+      'embed:zot',
+      zv,
+      { ...checksums, [`sha256:${archive}`]: 'not-a-digest' },
+      mutant
+    );
+    add(
+      'zot bump: a non-hex archive digest is refused rather than written to the lockfile',
+      (badDigest.refused ?? '').includes('not a 64-hex sha256'),
+      badDigest.refused ?? 'a plan was returned'
+    );
+    const bare = tree();
+    const lockPath = path.join(bare, 'private/renet/embed-assets.lock.json');
+    const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+    delete lock.components.zot.upstreamSourceUrl;
+    fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2));
+    const noUrl = await planOf('embed:zot', zv, { ...checksums, [`sha256:${archive}`]: hex('c') }, mutant, bare);
+    add(
+      'zot bump: a lockfile with sourceSha256 but no upstreamSourceUrl is refused',
+      (noUrl.refused ?? '').includes('no upstreamSourceUrl'),
+      noUrl.refused ?? 'a plan was returned'
+    );
     const rv = patchOf(dockerArg(df, 'RSYNC_VERSION'));
     const rs = await planOf('embed:rsync', rv, {}, mutant);
     add(
