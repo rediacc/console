@@ -27,7 +27,7 @@ import time
 from typing import NamedTuple
 
 from rediacc_ci import log, paths
-from rediacc_ci.core import resource_lock
+from rediacc_ci.core import gh_retry, resource_lock
 from rediacc_ci.dev import landing
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
@@ -199,25 +199,23 @@ def drift(main, sha, tip, touches=None):
     return Drift(sha, tip, len(between), sum(1 for c in between if judge(main, c)))
 
 
-def gh_pr_head(main, number):
-    """The head sha of open PR `number`, read with `gh pr view`. Raises `ProofRefusedError` when gh fails or the PR is not open."""
-    argv = ["gh", "pr", "view", str(number), "--json", "headRefOid,state"]
+def gh_pr_head(_main, number):
+    """The head sha of open PR `number`, read with `gh pr view` in the current directory (`_main` only fits the `pr_head_of` signature). Raises `ProofRefusedError` when gh fails or the PR is not open."""
+    argv = ["pr", "view", str(number), "--json", "headRefOid,state"]
     try:
-        done = subprocess.run(
-            argv, cwd=str(main), capture_output=True, text=True, check=False, timeout=GH_TIMEOUT_S
-        )
+        done = gh_retry.gh(argv, timeout=GH_TIMEOUT_S)
     except (OSError, subprocess.SubprocessError) as exc:
         message = "cannot read PR #%s with gh: %s" % (number, exc)
         raise ProofRefusedError(message) from exc
     try:
-        body = json.loads(done.stdout) if done.returncode == 0 else None
+        body = json.loads(done.stdout_raw) if done.returncode == 0 else None
     except ValueError:
         body = None
     if not isinstance(body, dict) or not isinstance(body.get("headRefOid"), str):
         message = "cannot read PR #%s with gh (rc=%d): %s" % (
             number,
             done.returncode,
-            (done.stderr or done.stdout).strip(),
+            (done.stderr or done.stdout_raw).strip(),
         )
         raise ProofRefusedError(message)
     if body.get("state") != "OPEN":

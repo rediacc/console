@@ -526,14 +526,14 @@ def test_assert_fresh_refuses_a_pr_head_snapshot_once_the_pr_moved(repo):
 
 
 def test_gh_pr_head_reads_an_open_pr(monkeypatch, tmp_path):
-    def fake_run(argv, **_kw):
-        assert argv[:3] == ["gh", "pr", "view"]
+    def fake_gh(argv, **_kw):
+        assert argv[:2] == ["pr", "view"]
         body = {"headRefOid": "a" * 40, "state": "OPEN"}
-        if argv[3] == "8":
+        if argv[2] == "8":
             body["state"] = "MERGED"
-        return subprocess.CompletedProcess(argv, 0, json.dumps(body), "")
+        return worktree_proof.gh_retry.ghx.GhResult(argv, 0, json.dumps(body), "")
 
-    monkeypatch.setattr(worktree_proof.subprocess, "run", fake_run)
+    monkeypatch.setattr(worktree_proof.gh_retry, "gh", fake_gh)
     assert worktree_proof.gh_pr_head(tmp_path, "5") == "a" * 40
     with pytest.raises(worktree_proof.ProofRefusedError, match="MERGED"):
         worktree_proof.gh_pr_head(tmp_path, "8")
