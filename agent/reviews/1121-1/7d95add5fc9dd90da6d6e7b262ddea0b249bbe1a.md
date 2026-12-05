@@ -22,7 +22,7 @@ Body-Sig: a04afb69c0a0eb3f
 Anchor: in-diff
 Claim: The header says the validator skips only the superseded box line and its continuation lines, but the new findCorrectedBoxes end: k (line 43) also blanks tick records and sub-lines between the box and its correction, so those lines are no longer validated for rdc commands.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 6fc7b4a9cb21e94a601157ddb1f72c4469583575 | d778be9d 2026-12-05T17:19:11Z
 
 ### 7d95add5.2 [low] scripts/ci-runner/select.ts:208
 Anchor: in-diff
