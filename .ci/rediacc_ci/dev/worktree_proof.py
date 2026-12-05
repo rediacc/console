@@ -20,6 +20,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -199,11 +200,22 @@ def drift(main, sha, tip, touches=None):
     return Drift(sha, tip, len(between), sum(1 for c in between if judge(main, c)))
 
 
-def gh_pr_head(_main, number):
-    """The head sha of open PR `number`, read with `gh pr view` in the current directory (`_main` only fits the `pr_head_of` signature). Raises `ProofRefusedError` when gh fails or the PR is not open."""
+def origin_repo(main):
+    """`owner/repo` of the `origin` remote of the checkout `main`, so `gh` reads the PR of that repository whatever directory the proof runs from. Raises `ProofRefusedError` naming the remote when it is missing or not a GitHub URL."""
+    url = spike.out(main, "remote", "get-url", "origin")
+    found = re.search(r"github\.com[/:]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    if not found:
+        message = "cannot name the GitHub repository of origin in %s (remote URL %r)" % (main, url)
+        raise ProofRefusedError(message)
+    return "%s/%s" % found.groups()
+
+
+def gh_pr_head(main, number):
+    """The head sha of open PR `number` of the repository `origin` names in `main`, read with `gh pr view --repo`, so the directory the proof runs from does not matter. Raises `ProofRefusedError` when the origin is not a GitHub repository, gh fails or the PR is not open."""
     argv = ["pr", "view", str(number), "--json", "headRefOid,state"]
+    repo = origin_repo(main)
     try:
-        done = gh_retry.gh(argv, timeout=GH_TIMEOUT_S)
+        done = gh_retry.gh(argv, repo=repo, timeout=GH_TIMEOUT_S)
     except (OSError, subprocess.SubprocessError) as exc:
         message = "cannot read PR #%s with gh: %s" % (number, exc)
         raise ProofRefusedError(message) from exc

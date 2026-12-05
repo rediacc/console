@@ -525,8 +525,19 @@ def test_assert_fresh_refuses_a_pr_head_snapshot_once_the_pr_moved(repo):
         worktree_proof.assert_fresh(path, max_behind=20, pr_head_of=PrHeads({}))
 
 
+def _origin(tmp_path, url):
+    root = tmp_path / "origin-repo"
+    root.mkdir()
+    git(root, "init", "-q", "-b", "main")
+    git(root, "remote", "add", "origin", url)
+    return root
+
+
 def test_gh_pr_head_reads_an_open_pr(monkeypatch, tmp_path):
-    def fake_gh(argv, **_kw):
+    seen = []
+
+    def fake_gh(argv, **kw):
+        seen.append(kw.get("repo"))
         assert argv[:2] == ["pr", "view"]
         body = {"headRefOid": "a" * 40, "state": "OPEN"}
         if argv[2] == "8":
@@ -534,9 +545,44 @@ def test_gh_pr_head_reads_an_open_pr(monkeypatch, tmp_path):
         return worktree_proof.gh_retry.ghx.GhResult(argv, 0, json.dumps(body), "")
 
     monkeypatch.setattr(worktree_proof.gh_retry, "gh", fake_gh)
-    assert worktree_proof.gh_pr_head(tmp_path, "5") == "a" * 40
+    root = _origin(tmp_path, "https://github.com/acme/console.git")
+    assert worktree_proof.gh_pr_head(root, "5") == "a" * 40
     with pytest.raises(worktree_proof.ProofRefusedError, match="MERGED"):
-        worktree_proof.gh_pr_head(tmp_path, "8")
+        worktree_proof.gh_pr_head(root, "8")
+    assert seen == ["acme/console", "acme/console"]
+
+
+def test_gh_pr_head_names_the_repository_of_main_not_the_current_directory(monkeypatch, tmp_path):
+    """Review 95461d20.1: the PR is read from main's origin whatever the cwd is."""
+    seen = []
+
+    def fake_gh(argv, **kw):
+        seen.append(kw.get("repo"))
+        body = {"headRefOid": "b" * 40, "state": "OPEN"}
+        return worktree_proof.gh_retry.ghx.GhResult(argv, 0, json.dumps(body), "")
+
+    monkeypatch.setattr(worktree_proof.gh_retry, "gh", fake_gh)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    ssh = _origin(tmp_path, "git@github.com:acme/other-repo.git")
+    assert worktree_proof.gh_pr_head(ssh, "3") == "b" * 40
+    assert seen == ["acme/other-repo"]
+
+
+def test_gh_pr_head_refuses_an_origin_that_is_not_a_github_repository(monkeypatch, tmp_path):
+    """The failure names the checkout and the remote URL; gh is never called."""
+    called = []
+    monkeypatch.setattr(worktree_proof.gh_retry, "gh", lambda *_a, **_k: called.append(1))
+    root = _origin(tmp_path, "/srv/git/console.git")
+    with pytest.raises(worktree_proof.ProofRefusedError, match=r"origin-repo.*/srv/git/console"):
+        worktree_proof.gh_pr_head(root, "5")
+    bare = tmp_path / "no-origin"
+    bare.mkdir()
+    git(bare, "init", "-q", "-b", "main")
+    with pytest.raises(worktree_proof.ProofRefusedError, match="no-origin"):
+        worktree_proof.gh_pr_head(bare, "5")
+    assert not called
 
 
 def test_the_verb_parses_pr_head(repo, monkeypatch, capsys):
