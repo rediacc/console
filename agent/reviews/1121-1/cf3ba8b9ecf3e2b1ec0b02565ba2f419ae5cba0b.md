@@ -22,4 +22,4 @@ Body-Sig: f012f41e47831c55
 Anchor: in-diff
 Claim: The Cleanup guard fails the test whenever any pool appears in the system libvirt during the run, including one created by another process on the host, so a concurrent VM provisioning run can make this opt-in test fail with a pool it did not create.
 Class: other
-Resolution: open
+Resolution: not-a-bug | private/renet/pkg/infra/vm/kvm/windows_test.go:322 opt-in test documented as exclusive | d778be9d 2026-12-05T12:04:18Z
