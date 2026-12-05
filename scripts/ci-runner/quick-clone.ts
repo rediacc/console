@@ -826,7 +826,9 @@ function lockHolder(lockPath: string): LockBody | undefined {
   }
 }
 
-function pidAlive(pid: number): boolean {
+/** A pid that is not a positive integer names no process: `kill(0, 0)` and `kill(-1, 0)` signal a whole group and succeed, so a lock recording one would never be taken over. */
+export function pidAlive(pid: number): boolean {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
     return true;
