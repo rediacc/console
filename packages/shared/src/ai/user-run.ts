@@ -55,7 +55,7 @@ const BEL = String.fromCharCode(7);
 /**
  * CSI and OSC escape sequences, which a terminal colours, titles and links output with. An OSC runs to
  * BEL or ST (`ESC \`); its body stops at ESC, BEL and a newline, so a stray `ESC ]` never eats the
- * text up to a later terminator.
+ * text up to a terminator on a later line; a terminator on the same line closes it (review 832f6209.1).
  */
 const ANSI = new RegExp(
   `${ESC}(?:\\[[0-?]*[ -/]*[@-~]|\\][^${ESC}${BEL}\\n]*(?:${BEL}|${ESC}\\\\))`,
