@@ -218,6 +218,37 @@ def test_an_id_token_grant_on_another_quality_job_is_not_covered_by_the_exemptio
     assert "quality-content grants" in iii[0].text
 
 
+def test_the_exempt_caller_with_its_signer_stays_silent(tmp_path: pathlib.Path) -> None:
+    """Control: the real caller and signer pair raises no rule (iii) finding."""
+    root = _real_copy(tmp_path)
+    assert not [f for f in _evaluate_copy(root).current if f.rule == "iii"]
+
+
+def test_the_exempt_caller_is_reported_once_its_signer_is_gone(tmp_path: pathlib.Path) -> None:
+    root = _real_copy(tmp_path)
+    quality = root / ".github" / "workflows" / "ci-quality.yml"
+    text = quality.read_text(encoding="utf-8")
+    old = "      id-token: write\n      attestations: write\n"
+    assert old in text
+    quality.write_text(text.replace(old, "      attestations: write\n", 1), encoding="utf-8")
+    iii = [f for f in _evaluate_copy(root).current if f.rule == "iii"]
+    assert any("ci.yml:quality " in f.text for f in iii), [f.text for f in iii]
+
+
+def test_a_write_all_grant_on_the_exempt_caller_is_reported(tmp_path: pathlib.Path) -> None:
+    root = _real_copy(tmp_path)
+    ci = root / ".github" / "workflows" / "ci.yml"
+    text = ci.read_text(encoding="utf-8")
+    start = text.index("\n  quality:\n")
+    perm = text.index("    permissions:\n", start)
+    end = text.index("    needs: [initialize]", perm)
+    ci.write_text(text[:perm] + "    permissions: write-all\n" + text[end:], encoding="utf-8")
+    iii = [f for f in _evaluate_copy(root).current if f.rule == "iii"]
+    assert any("ci.yml:quality " in f.text and "write-all" in f.text for f in iii), [
+        f.text for f in iii
+    ]
+
+
 def test_an_exemption_that_matches_no_grant_is_a_dead_entry(tmp_path: pathlib.Path) -> None:
     root = _real_copy(tmp_path / "tree")
     cfg = _scratch_config(tmp_path)

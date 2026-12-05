@@ -827,6 +827,23 @@ def _chain_ends_at(chain: str, job: str) -> bool:
     return chain.rsplit(" > ", maxsplit=1)[-1] == job
 
 
+def _exempt_grant(g: Grant, grants: list[Grant], exemptions: dict[str, str]) -> bool:
+    """True when the ruling covers this grant: a named job holding exactly `id-token: write`.
+
+    A top-level caller job is covered only while a called-workflow grant beneath it is itself named, since its grant exists
+    to let that signer run; a caller with no signer below it, or one widened to `permissions: write-all`, is reported.
+    """
+    if g.what != "id-token: write" or not any(_chain_ends_at(g.chain, j) for j in exemptions):
+        return False
+    if " > " in g.chain:
+        return True
+    below = g.chain + " > "
+    return any(
+        o.chain.startswith(below) and any(_chain_ends_at(o.chain, j) for j in exemptions)
+        for o in grants
+    )
+
+
 def findings(scan: Scan, classes: dict[str, str]) -> list[Finding]:
     """Rules (i) and (iii): one finding per (call chain, name) and per granting chain."""
     out: dict[str, Finding] = {}
@@ -948,9 +965,7 @@ def evaluate_tree(
         for j in sorted(set(cfg.id_token_exemptions) - matched)
     ]
     scan.grants = [
-        g
-        for g in scan.grants
-        if not any(_chain_ends_at(g.chain, j) for j in cfg.id_token_exemptions)
+        g for g in scan.grants if not _exempt_grant(g, scan.grants, cfg.id_token_exemptions)
     ]
     current = findings(scan, cfg.classes)
     base = set(cfg.baseline)
