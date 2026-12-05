@@ -4621,6 +4621,69 @@ def test_2fec2f8d_control_unrelated_dirty_paths_and_agent_records_stay_untouched
     ), status
 
 
+class _TakeLock:
+    """A lock stand-in whose `take` answers with a fixed reason ("" holds the lock)."""
+
+    def __init__(self, why=""):
+        self.why = why
+
+    def take(self, _wait):
+        return self.why
+
+
+def _clean_after(repo, monkeypatch, *, lock, moved, fail=None):
+    """`_leave_clean` over a checkout whose contract output the batch left dirty. `moved` makes HEAD differ from the batch's start head; `fail` is a git verb whose `retry_lock` run answers rc 1 with the stderr `boom`. Returns `(rc, lines)`."""
+    registry_fixture(repo)
+    start = sh(repo, "rev-parse", "HEAD~1") if moved else sh(repo, "rev-parse", "HEAD")
+    _write(repo, CONTRACT, "dirty\n")
+    real = run.retry_lock
+
+    def retry(cwd, *args, **kw):
+        if args[0] == fail:
+            return subprocess.CompletedProcess(args, 1, "", "boom")
+        return real(cwd, *args, **kw)
+
+    monkeypatch.setattr(run, "retry_lock", retry)
+    lines: list[str] = []
+    rc = run._leave_clean(repo, run.Runner(lines.append), lock, start, set(), [])
+    return rc, lines
+
+
+def test_leave_clean_names_the_lock_it_could_not_take_and_the_paths_left_dirty(repo, monkeypatch):
+    rc, lines = _clean_after(repo, monkeypatch, lock=_TakeLock("the land lock is busy"), moved=True)
+    assert rc == 1, lines
+    assert lines == [
+        "step clean generated rc=1 0s the land lock is busy; left dirty: %s" % CONTRACT
+    ], lines
+    assert (repo / CONTRACT).read_text() == "dirty\n", "nothing is touched without the lock"
+
+
+@pytest.mark.parametrize("verb", ["add", "commit"])
+def test_leave_clean_a_failed_add_or_commit_stops_and_names_the_outputs(repo, monkeypatch, verb):
+    rc, lines = _clean_after(repo, monkeypatch, lock=_TakeLock(), moved=True, fail=verb)
+    assert rc == 1, lines
+    step = [line for line in lines if line.startswith("step clean generated rc=1")]
+    assert step, lines
+    if verb == "commit":
+        assert step[0].endswith("boom"), step
+    assert "stop: the generated outputs %s are left uncommitted" % CONTRACT in lines, lines
+    assert not any(line.startswith("clean: committed") for line in lines), lines
+
+
+def test_leave_clean_a_failed_restore_stops_and_keeps_the_file(repo, monkeypatch):
+    rc, lines = _clean_after(repo, monkeypatch, lock=_TakeLock(), moved=False, fail="restore")
+    assert rc == 1, lines
+    assert lines == ["step clean generated rc=1 0s boom"], lines
+    assert (repo / CONTRACT).read_text() == "dirty\n"
+
+
+def test_control_leave_clean_puts_back_a_tracked_output_when_nothing_failed(repo, monkeypatch):
+    rc, lines = _clean_after(repo, monkeypatch, lock=_TakeLock(), moved=False)
+    assert rc == 0, lines
+    assert (repo / CONTRACT).read_text() == "{\"generated\": 'base'}\n"
+    assert any(line.startswith("clean: no lease landed") for line in lines), lines
+
+
 GEN_ALL_CMD = (
     sys.executable,
     "-c",
