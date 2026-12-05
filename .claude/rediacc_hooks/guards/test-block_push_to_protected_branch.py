@@ -541,11 +541,12 @@ CASES = [
         False,
         fx(body="Some prose about the work."),
     ),
+    # A PR answer with no body is refused by the fallback's own field check (PR_FIELDS, 65f2a27e.2), whatever the plan gate says.
     (
-        "L2 advisory: an unreadable body passes",
+        "M2 a PR answer with no body is refused by the field check",
         "git push origin 0914-1:%s" % MAIN,
         LIVE,
-        False,
+        True,
         fx(gh="nobody"),
     ),
     (
