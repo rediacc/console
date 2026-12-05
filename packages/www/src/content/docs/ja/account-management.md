@@ -28,10 +28,10 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | プラン | フローティングライセンス | ライセンスあたりのマシン数 | リポジトリサイズ (GB) | 月あたりのセットアップ数 | ユーザー | リポジトリ | マシンあたりのCPU | ライセンスあたりの月額 (USD) |
 |---|---|---|---|---|---|---|---|---|
 | Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 無料 |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | 無料 |
-| Professional | 1～5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | 1～39 | 1 | 500 | 5000 | 無制限 | 250 | 64 | $67 |
-| Enterprise | 40以上 | 1 | 1024 | 15000 | 無制限 | 無制限 | 無制限 | $86 |
+| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 無料 |
+| Professional | 1～{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
+| Business | 1～{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 無制限 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}}以上 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 無制限 | 無制限 | 無制限 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
 
 ## メンバーとロール
 

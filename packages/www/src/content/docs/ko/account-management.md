@@ -28,10 +28,10 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | 플랜 | 플로팅 라이선스 | 라이선스당 머신 수 | 리포지토리 크기 (GB) | 월별 설정 횟수 | 사용자 | 리포지토리 | 머신당 CPU | 라이선스당 월 가격 (USD) |
 |---|---|---|---|---|---|---|---|---|
 | Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | 무료 |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | 무료 |
-| Professional | 1~5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | 1~39 | 1 | 500 | 5000 | 무제한 | 250 | 64 | $67 |
-| Enterprise | 40 이상 | 1 | 1024 | 15000 | 무제한 | 무제한 | 무제한 | $86 |
+| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | 무료 |
+| Professional | 1~{{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
+| Business | 1~{{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | 무제한 | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} 이상 | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | 무제한 | 무제한 | 무제한 | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
 
 ## 구성원과 역할
 

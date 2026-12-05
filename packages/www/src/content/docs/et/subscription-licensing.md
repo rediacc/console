@@ -25,10 +25,10 @@ Plaani piirangud pärinevad ühest tabelist jagatud paketis ning test tagab, et 
 | Pakett | Ujuvlitsentsid | Masinaid litsentsi kohta | Hoidla suurus (GB) | Seadistusi kuus | Kasutajad | Hoidlad | Protsessoreid masina kohta | Kuuhind litsentsi kohta (USD) |
 |---|---|---|---|---|---|---|---|---|
 | Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Tasuta |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Tasuta |
-| Professional | 1 kuni 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | 1 kuni 39 | 1 | 500 | 5000 | Piiranguteta | 250 | 64 | $67 |
-| Enterprise | 40 ja rohkem | 1 | 1024 | 15000 | Piiranguteta | Piiranguteta | Piiranguteta | $86 |
+| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Tasuta |
+| Professional | 1 kuni {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
+| Business | 1 kuni {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Piiranguteta | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ja rohkem | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Piiranguteta | Piiranguteta | Piiranguteta | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
 
 ## Kuidas hoidlakäsk litsentsitakse
 

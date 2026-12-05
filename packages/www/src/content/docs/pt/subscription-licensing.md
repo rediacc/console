@@ -25,10 +25,10 @@ Os limites dos planos vêm de uma única tabela no pacote partilhado, e um teste
 | Plano | Licenças flutuantes | Máquinas por licença | Tamanho do repositório (GB) | Configurações por mês | Utilizadores | Repositórios | CPUs por máquina | Preço mensal por licença (USD) |
 |---|---|---|---|---|---|---|---|---|
 | Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Gratuito |
-| Professional | 1 a 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | 1 a 39 | 1 | 500 | 5000 | Ilimitado | 250 | 64 | $67 |
-| Enterprise | 40 ou mais | 1 | 1024 | 15000 | Ilimitado | Ilimitado | Ilimitado | $86 |
+| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
+| Professional | 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
+| Business | 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Ilimitado | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} ou mais | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Ilimitado | Ilimitado | Ilimitado | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
 
 ## Como um comando de repositório é licenciado
 

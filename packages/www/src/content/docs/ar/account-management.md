@@ -28,10 +28,10 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | الخطة | التراخيص العائمة | الأجهزة لكل ترخيص | حجم المستودع (GB) | عمليات الإعداد شهريًا | المستخدمون | المستودعات | المعالجات لكل جهاز | السعر الشهري لكل ترخيص (USD) |
 |---|---|---|---|---|---|---|---|---|
 | Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | مجانًا |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | مجانًا |
-| Professional | من 1 إلى 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | من 1 إلى 39 | 1 | 500 | 5000 | غير محدود | 250 | 64 | $67 |
-| Enterprise | 40 فأكثر | 1 | 1024 | 15000 | غير محدود | غير محدود | غير محدود | $86 |
+| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | مجانًا |
+| Professional | من 1 إلى {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
+| Business | من 1 إلى {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | غير محدود | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} فأكثر | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | غير محدود | غير محدود | غير محدود | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
 
 ## الأعضاء والأدوار
 

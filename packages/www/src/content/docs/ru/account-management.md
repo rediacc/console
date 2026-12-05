@@ -28,10 +28,10 @@ sourceCommit: "a084c802ff374ed7b66ac79a1a6bf0f82657d717"
 | Тариф | Плавающие лицензии | Машин на лицензию | Размер репозитория (ГБ) | Настроек в месяц | Пользователи | Репозитории | CPU на машину | Цена за лицензию в месяц (USD) |
 |---|---|---|---|---|---|---|---|---|
 | Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Бесплатно |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Бесплатно |
-| Professional | От 1 до 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | От 1 до 39 | 1 | 500 | 5000 | Без ограничений | 250 | 64 | $67 |
-| Enterprise | От 40 | 1 | 1024 | 15000 | Без ограничений | Без ограничений | Без ограничений | $86 |
+| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Бесплатно |
+| Professional | От 1 до {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
+| Business | От 1 до {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Без ограничений | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | От {{limit:ENTERPRISE.floatingMin}} | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Без ограничений | Без ограничений | Без ограничений | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
 
 ## Участники и роли
 

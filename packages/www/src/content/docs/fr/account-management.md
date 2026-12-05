@@ -28,10 +28,10 @@ Chaque offre définit les licences flottantes incluses dans un abonnement et les
 | Offre | Licences flottantes | Machines par licence | Taille du dépôt (Go) | Configurations par mois | Utilisateurs | Dépôts | CPU par machine | Prix mensuel par licence (USD) |
 |---|---|---|---|---|---|---|---|---|
 | Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuit |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Gratuit |
-| Professional | De 1 à 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | De 1 à 39 | 1 | 500 | 5000 | Illimité | 250 | 64 | $67 |
-| Enterprise | 40 et plus | 1 | 1024 | 15000 | Illimité | Illimité | Illimité | $86 |
+| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuit |
+| Professional | De 1 à {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
+| Business | De 1 à {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Illimité | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} et plus | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Illimité | Illimité | Illimité | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
 
 ## Membres et rôles
 

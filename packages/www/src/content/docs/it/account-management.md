@@ -28,10 +28,10 @@ Ogni piano stabilisce le licenze flottanti incluse in un abbonamento e i limiti 
 | Piano | Licenze flottanti | Macchine per licenza | Dimensione del repository (GB) | Configurazioni al mese | Utenti | Repository | CPU per macchina | Prezzo mensile per licenza (USD) |
 |---|---|---|---|---|---|---|---|---|
 | Free | 1 | 1 | 3 | 0 | 1 | 1 | 16 | Gratuito |
-| Community | 1 | 1 | 10 | 100 | 1 | 5 | 16 | Gratuito |
-| Professional | Da 1 a 5 | 1 | 100 | 2000 | 25 | 100 | 32 | $53 |
-| Business | Da 1 a 39 | 1 | 500 | 5000 | Illimitato | 250 | 64 | $67 |
-| Enterprise | 40 o più | 1 | 1024 | 15000 | Illimitato | Illimitato | Illimitato | $86 |
+| Community | 1 | 1 | 10 | {{limit:COMMUNITY.issuancesPerMonth}} | 1 | 5 | 16 | Gratuito |
+| Professional | Da 1 a {{limit:PROFESSIONAL.floatingMax}} | 1 | {{limit:PROFESSIONAL.repoSizeGb}} | {{limit:PROFESSIONAL.issuancesPerMonth}} | {{limit:PROFESSIONAL.maxUsers}} | {{limit:PROFESSIONAL.maxRepositories}} | {{limit:PROFESSIONAL.maxCpusPerMachine}} | ${{limit:PROFESSIONAL.monthlyPriceUsd}} |
+| Business | Da 1 a {{limit:BUSINESS.floatingMax}} | 1 | {{limit:BUSINESS.repoSizeGb}} | {{limit:BUSINESS.issuancesPerMonth}} | Illimitato | {{limit:BUSINESS.maxRepositories}} | {{limit:BUSINESS.maxCpusPerMachine}} | ${{limit:BUSINESS.monthlyPriceUsd}} |
+| Enterprise | {{limit:ENTERPRISE.floatingMin}} o più | 1 | {{limit:ENTERPRISE.repoSizeGb}} | {{limit:ENTERPRISE.issuancesPerMonth}} | Illimitato | Illimitato | Illimitato | ${{limit:ENTERPRISE.monthlyPriceUsd}} |
 
 ## Membri e ruoli
 
