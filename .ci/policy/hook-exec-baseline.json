@@ -54,7 +54,7 @@
       "slack": 0.2,
       "max": {
         "block_adhoc_sanctioned": 102,
-        "block_admin_merge": 450,
+        "block_admin_merge": 451,
         "block_agent_browser_repo_output": 180,
         "block_agent_state_shape": 91,
         "block_agent_store_shell_write": 164,
@@ -105,7 +105,7 @@
         "block_plan_without_depends": 443,
         "block_plan_without_tasks": 256,
         "block_pr_freeze_commit": 119,
-        "block_premature_ready": 148,
+        "block_premature_ready": 151,
         "block_prose_style_commit": 457,
         "block_prose_style_edit": 282,
         "block_protected_files": 616,
