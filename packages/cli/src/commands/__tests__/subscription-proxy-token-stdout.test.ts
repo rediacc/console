@@ -76,7 +76,7 @@ describe('the auth token command inside $(...)', () => {
     fakeAccountServer.mockRejectedValueOnce(
       Object.assign(new Error('A proxy token cannot mint another proxy token.'), { status: 403 })
     );
-    const { registerAuthCommands } = await import('../subscription.js');
+    const { registerAuthCommands } = await import('../auth.js');
     const program = new Command().exitOverride();
     registerAuthCommands(program);
 

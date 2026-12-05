@@ -3,7 +3,7 @@ import { t } from '../i18n/index.js';
 import type { ClaimTerms } from '../services/account/subscription-device-auth.js';
 import { outputService } from '../services/core/output.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
-import { outputSubscriptionScope } from './subscription-output.js';
+import { outputSubscriptionScope } from './subscription-scope-output.js';
 
 export function setSubscriptionTelemetryContext(input: {
   subscriptionId?: string;

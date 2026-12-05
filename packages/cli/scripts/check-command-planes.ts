@@ -66,6 +66,7 @@ import {
   instrumentRegistration,
   leafModules,
   MACHINE_MARKERS,
+  markersExcusing,
   type Reach,
 } from './lib/plane-rules.js';
 
@@ -88,7 +89,7 @@ const { createDescriptionResolver, loadLocale, walkContractCommands } = await im
  */
 const DOMAIN_MODULES = new Map<string, string>([
   ['advisory', 'commands/advisory.ts'],
-  ['auth', 'commands/subscription.ts'],
+  ['auth', 'commands/auth.ts'],
   ['backup', 'commands/backup.ts'],
   ['cluster', 'commands/cluster/index.ts'],
   ['config', 'commands/config.ts'],
@@ -104,7 +105,7 @@ const DOMAIN_MODULES = new Map<string, string>([
   ['job', 'commands/job.ts'],
   ['machine', 'commands/machine/index.ts'],
   ['mcp', 'commands/mcp/index.ts'],
-  ['notices', 'commands/subscription.ts'],
+  ['notices', 'commands/notices.ts'],
   ['ops', 'commands/ops/index.ts'],
   ['plan', 'commands/subscription.ts'],
   ['preview', 'commands/preview.ts'],
@@ -131,28 +132,6 @@ const OVERRIDES = new Map<
   string,
   { expectMachineTouching: boolean; reason: string; excusedModules?: readonly string[] }
 >([
-  [
-    'auth',
-    {
-      expectMachineTouching: false,
-      reason:
-        'commands/subscription.ts registers three domains, auth, plan and notices, and the graph is module-granular, so ' +
-        'auth inherits the license push (commands/subscription-actions.ts -> services/account/license.ts -> ' +
-        "remote/sftp and services/machine/machine-connection) that only plan's machine-plane commands traverse. auth talks to the account server and the local token store only. Drop this override if " +
-        'the auth registration moves into a module of its own.',
-    },
-  ],
-  [
-    'notices',
-    {
-      expectMachineTouching: false,
-      reason:
-        'commands/subscription.ts registers three domains, auth, plan and notices, and the graph is module-granular, so ' +
-        'notices inherits the license push (commands/subscription-actions.ts -> services/account/license.ts -> ' +
-        "remote/sftp and services/machine/machine-connection) that only plan's machine-plane commands traverse. notices reads the account notices from the account server. Drop this override if " +
-        'the notices registration moves into a module of its own.',
-    },
-  ],
   [
     'tools',
     {
@@ -191,19 +170,6 @@ const OVERRIDES = new Map<
 
 const reachOf = createReachability(SRC);
 
-/** MACHINE_MARKERS with each excused module removed: a directory marker is expanded to its files, minus the excused ones. */
-function markersExcusing(excused: readonly string[]): string[] {
-  const stem = (file: string): string => file.replace(/\.tsx?$/, '');
-  return MACHINE_MARKERS.flatMap((marker) => {
-    const dir = path.join(SRC, marker);
-    if (!excused.some((m) => m.startsWith(marker)) || !fs.existsSync(dir)) return [marker];
-    if (!fs.statSync(dir).isDirectory()) return [marker];
-    return fs
-      .readdirSync(dir)
-      .map((f) => `${marker}/${stem(f)}`)
-      .filter((m) => !excused.includes(m));
-  });
-}
 const reachability = (entry: string): Reach => reachOf(path.relative(SRC, entry));
 
 const report = process.argv.includes('--report');
@@ -250,7 +216,7 @@ for (const [domain, paths] of [...byDomain].sort(byKey)) {
   if (override?.excusedModules) {
     const rest = createReachability(
       SRC,
-      markersExcusing(override.excusedModules)
+      markersExcusing(SRC, override.excusedModules)
     )(path.relative(SRC, entry));
     if (rest.machineTouching) {
       violations.push(

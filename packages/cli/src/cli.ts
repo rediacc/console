@@ -2,6 +2,7 @@ import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
 import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
 import { Command } from 'commander';
 import { registerAdvisoryCommand } from './commands/advisory.js';
+import { registerAuthCommands } from './commands/auth.js';
 import { registerBackupCommands } from './commands/backup.js';
 import { registerClusterCommands } from './commands/cluster/index.js';
 import {
@@ -22,6 +23,7 @@ import { registerLegalCommand } from './commands/legal.js';
 import { registerMachineCommands } from './commands/machine/index.js';
 import { registerProviderCommands } from './commands/machine/provider.js';
 import { registerMcpCommands } from './commands/mcp/index.js';
+import { registerNoticesCommand } from './commands/notices.js';
 import { registerOpsCommands } from './commands/ops/index.js';
 import { printPreviewBanner, registerPreviewCommand } from './commands/preview.js';
 import { registerRepoCommands } from './commands/repo.js';
@@ -29,11 +31,7 @@ import { registerServeCommand } from './commands/serve.js';
 import { registerServerCommands } from './commands/server.js';
 import { registerShortcuts } from './commands/shortcuts.js';
 import { registerStackCommand } from './commands/stack.js';
-import {
-  registerAuthCommands,
-  registerNoticesCommand,
-  registerPlanCommands,
-} from './commands/subscription.js';
+import { registerPlanCommands } from './commands/subscription.js';
 import { registerTermCommands } from './commands/term.js';
 import { registerToolsCommands } from './commands/tools.js';
 import { registerUpdateCommand } from './commands/update.js';

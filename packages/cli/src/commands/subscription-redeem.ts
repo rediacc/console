@@ -19,7 +19,7 @@ import { askConfirm } from '../utils/prompt.js';
 import {
   assertSubscriptionScopeMatchesConfig,
   unreadyTokenDiagnostic,
-} from './subscription-actions.js';
+} from './subscription-token-guard.js';
 
 const PREVIEW_PATH = '/account/api/v1/redeem/preview';
 const REDEEM_PATH = '/account/api/v1/redeem/token';

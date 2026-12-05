@@ -167,9 +167,8 @@ const {
   executeAccountRefresh,
   executeMachineRefresh,
   executeRepoLicenseRefresh,
-  resolveLoginToken,
-  registerAuthCommands,
 } = await import('../subscription.js');
+const { resolveLoginToken, registerAuthCommands } = await import('../auth.js');
 const { Command } = await import('commander');
 
 const { renderRepoBatchRefreshSummary } = await import('../subscription-output.js');

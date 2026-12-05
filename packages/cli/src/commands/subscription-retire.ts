@@ -30,11 +30,11 @@ import { setExitCode } from '../services/core/request-context.js';
 import { listRepoGuids } from '../services/repo/repo-mount-check.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
+import { licenceStateLabel, printOtherLicences } from './subscription-status-view.js';
 import {
   assertSubscriptionScopeMatchesConfig,
   unreadyTokenDiagnostic,
-} from './subscription-actions.js';
-import { licenceStateLabel, printOtherLicences } from './subscription-status-view.js';
+} from './subscription-token-guard.js';
 
 /** A GUID prefix shorter than this matches too many licenses to name one. */
 const MIN_GUID_PREFIX = 8;

@@ -24,6 +24,25 @@ export const MACHINE_MARKERS = [
 ] as const;
 
 /**
+ * MACHINE_MARKERS with each excused module removed: a marker that is itself excused drops out, and a
+ * directory marker is expanded to its files, minus the excused ones (review 88be233f.1: a file marker
+ * such as services/executor/local-executor used to stay in place however it was excused).
+ */
+export function markersExcusing(src: string, excused: readonly string[]): string[] {
+  const stem = (file: string): string => file.replace(/\.tsx?$/, '');
+  return MACHINE_MARKERS.flatMap((marker) => {
+    if (excused.includes(marker)) return [];
+    const dir = path.join(src, marker);
+    if (!excused.some((m) => m.startsWith(marker)) || !fs.existsSync(dir)) return [marker];
+    if (!fs.statSync(dir).isDirectory()) return [marker];
+    return fs
+      .readdirSync(dir)
+      .map((f) => `${marker}/${stem(f)}`)
+      .filter((m) => !excused.includes(m));
+  });
+}
+
+/**
  * Reaching this means `--background` can actually detach the command.
  *
  * `-b` only bites inside `backgroundDecorator`, which wraps the executor handed

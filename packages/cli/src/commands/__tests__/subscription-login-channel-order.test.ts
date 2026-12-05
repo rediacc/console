@@ -41,7 +41,7 @@ vi.mock('../../adapters/config-file-storage.js', () => ({
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: h.info, warn: h.warn, success: vi.fn(), error: vi.fn() },
 }));
-vi.mock('../subscription-output.js', () => ({ outputSubscriptionScope: vi.fn() }));
+vi.mock('../subscription-scope-output.js', () => ({ outputSubscriptionScope: vi.fn() }));
 vi.mock('../../utils/errors.js', async (orig) => ({
   ...(await orig<typeof import('../../utils/errors.js')>()),
   handleError: (error: unknown) => {
@@ -49,7 +49,7 @@ vi.mock('../../utils/errors.js', async (orig) => ({
   },
 }));
 
-import { registerAuthCommands } from '../subscription.js';
+import { registerAuthCommands } from '../auth.js';
 
 async function runCommand(...args: string[]): Promise<void> {
   const program = new Command();

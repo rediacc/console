@@ -35,7 +35,7 @@ vi.mock('../../services/core/output.js', () => ({
   outputService: { info: mockInfo, warn: mockWarn, success: vi.fn(), error: vi.fn() },
 }));
 
-import { resolveAndSyncServer } from '../subscription.js';
+import { resolveAndSyncServer } from '../auth.js';
 
 const INFO = { updateChannel: 'stable', e2e: { keys: [{ publicKeySpki: 'DEV-KEY' }] } };
 

@@ -20,12 +20,7 @@ import {
 import { DEFAULT_DATASTORE } from '../services/account/license-machine.js';
 import { type LicenceRow, licenceRows } from '../services/account/license-retire.js';
 import type { RemoteRepoLicenseScanEntry } from '../services/account/license-types.js';
-import {
-  getSubscriptionScopeMismatch,
-  getSubscriptionServerUrl,
-  getSubscriptionTokenState,
-  type SubscriptionTokenState,
-} from '../services/account/subscription-auth.js';
+import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
@@ -40,14 +35,18 @@ import {
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { withSpinner } from '../utils/spinner.js';
 import {
-  outputSubscriptionScope,
   renderMachineActivationStatus,
   renderRepoBatchRefreshSummary,
 } from './subscription-output.js';
 import { executeRepoLicenseRefresh } from './subscription-repo-refresh.js';
 import { renderRepoLicenseTable } from './subscription-repo-table.js';
+import { outputSubscriptionScope } from './subscription-scope-output.js';
 import { renderLicenceView, renderMachineTable } from './subscription-status-view.js';
 import { executeTokenFreeMachineRefresh } from './subscription-token-free.js';
+import {
+  assertSubscriptionScopeMatchesConfig,
+  unreadyTokenDiagnostic,
+} from './subscription-token-guard.js';
 
 export { executeRepoLicenseRefresh };
 
@@ -55,44 +54,6 @@ export interface SubscriptionCommandContext {
   machine: Awaited<ReturnType<typeof configService.getLocalMachine>>;
   sshPrivateKey: string;
   remoteRenetPath: string;
-}
-
-type UnreadyTokenState = Exclude<SubscriptionTokenState, { kind: 'ready' }>;
-
-/**
- * Each non-ready token kind's diagnostic: prints the kind's context line and returns the kind's message. The Record is keyed by every non-ready kind, so a new SubscriptionTokenState kind fails tsc here until it has its own entry.
- */
-const UNREADY_TOKEN_DIAGNOSTICS: Record<UnreadyTokenState['kind'], () => string> = {
-  missing: () => {
-    outputService.info(
-      t('commands.plan.status.serverWouldUse', { server: getSubscriptionServerUrl() })
-    );
-    return t('errors.subscription.notLoggedIn');
-  },
-};
-
-/**
- * The one diagnostic for a token that is not ready, which a failing verb throws and the best-effort activation section prints (review 8b3374e0.1: the status verb had bypassed it, so every non-ready kind read as "not logged in").
- * A kind with no entry is a programming error, never reported as "not logged in".
- */
-export function unreadyTokenDiagnostic(tokenState: UnreadyTokenState): string {
-  const diagnostic = Object.hasOwn(UNREADY_TOKEN_DIAGNOSTICS, tokenState.kind)
-    ? UNREADY_TOKEN_DIAGNOSTICS[tokenState.kind]
-    : undefined;
-  if (!diagnostic) {
-    throw new Error(`Unhandled subscription token state: ${JSON.stringify(tokenState)}`);
-  }
-  return diagnostic();
-}
-
-export async function assertSubscriptionScopeMatchesConfig(tokenState: {
-  teamName?: string;
-}): Promise<void> {
-  const configTeamName = await configService.getTeam();
-  const mismatch = getSubscriptionScopeMismatch(tokenState, configTeamName);
-  if (mismatch) {
-    throw new ValidationError(mismatch);
-  }
 }
 
 /**

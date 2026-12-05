@@ -57,7 +57,7 @@ vi.mock('../../utils/spinner.js', () => ({
 vi.mock('../../services/core/output.js', () => ({
   outputService: { info: vi.fn(), warn: vi.fn(), success: vi.fn(), error: vi.fn() },
 }));
-vi.mock('../subscription-output.js', () => ({ outputSubscriptionScope: vi.fn() }));
+vi.mock('../subscription-scope-output.js', () => ({ outputSubscriptionScope: vi.fn() }));
 vi.mock('../../utils/errors.js', async (orig) => ({
   ...(await orig<typeof import('../../utils/errors.js')>()),
   handleError: (error: unknown) => {
@@ -65,7 +65,7 @@ vi.mock('../../utils/errors.js', async (orig) => ({
   },
 }));
 
-import { registerAuthCommands } from '../subscription.js';
+import { registerAuthCommands } from '../auth.js';
 
 async function run(...args: string[]): Promise<void> {
   const program = new Command();

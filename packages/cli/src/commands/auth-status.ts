@@ -15,7 +15,7 @@ import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import {
   assertSubscriptionScopeMatchesConfig,
   unreadyTokenDiagnostic,
-} from './subscription-actions.js';
+} from './subscription-token-guard.js';
 
 /** The first and last four characters of a token, never the whole of it. */
 export function tokenPreview(token: string): string {

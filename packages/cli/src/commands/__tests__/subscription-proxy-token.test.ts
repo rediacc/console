@@ -84,7 +84,7 @@ afterEach(() => {
 
 /** Drive the real command tree, as `rdc auth token ...` would. */
 async function run(...args: string[]): Promise<void> {
-  const { registerAuthCommands } = await import('../subscription.js');
+  const { registerAuthCommands } = await import('../auth.js');
   const program = new Command().exitOverride();
   registerAuthCommands(program);
   await program.parseAsync(['node', 'rdc', 'auth', 'token', ...args]);

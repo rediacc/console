@@ -30,7 +30,7 @@ vi.mock('../../services/account/subscription-auth.js', () => ({
   loadEnvSubscriptionToken: () => (state.fromEnv ? { token: 'x' } : null),
 }));
 vi.mock('../../services/config/config-name.js', () => ({ getEffectiveConfigName: () => 'work' }));
-vi.mock('../subscription-actions.js', () => ({
+vi.mock('../subscription-token-guard.js', () => ({
   assertSubscriptionScopeMatchesConfig: vi.fn().mockResolvedValue(undefined),
   unreadyTokenDiagnostic: () => 'not signed in',
 }));

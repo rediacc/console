@@ -5,22 +5,6 @@ import type {
 } from '../services/account/license.js';
 import { outputService } from '../services/core/output.js';
 
-export function outputSubscriptionScope(input: {
-  orgName?: string;
-  teamName?: string;
-  serverUrl?: string;
-}): void {
-  if (input.serverUrl) {
-    outputService.report(`Server: ${input.serverUrl}`);
-  }
-  if (input.orgName) {
-    outputService.report(`Organization: ${input.orgName}`);
-  }
-  if (input.teamName) {
-    outputService.report(`Team: ${input.teamName}`);
-  }
-}
-
 export function renderRepoBatchRefreshSummary(batchSummary: RepoBatchRefreshResult): void {
   outputService.report(
     `Repo licenses: scanned ${batchSummary.scanned}, issued ${batchSummary.issued}, refreshed ${batchSummary.refreshed}, unchanged ${batchSummary.unchanged}, failed ${batchSummary.failed}`

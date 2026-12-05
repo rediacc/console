@@ -21,7 +21,7 @@ import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import {
   assertSubscriptionScopeMatchesConfig,
   unreadyTokenDiagnostic,
-} from './subscription-actions.js';
+} from './subscription-token-guard.js';
 
 const NOTICES_PATH = '/account/api/v1/notices';
 const PAGE_LIMIT = 100;
