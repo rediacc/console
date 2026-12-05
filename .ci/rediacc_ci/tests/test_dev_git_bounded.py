@@ -385,44 +385,110 @@ def test_control_timeout_result_shape():
 
 # The class guard.
 
-SUBPROCESS_CALLS = {"run", "check_output", "check_call", "call"}
+SUBPROCESS_CALLS = {"run", "check_output", "check_call", "call", "Popen"}
 
 
-def _argv_starts_with_git(call):
-    argv = call.args[0] if call.args else None
-    for kw in call.keywords:
-        if kw.arg == "args":
-            argv = kw.value
-    while isinstance(argv, ast.BinOp):
-        argv = argv.left
+def _starts_with_git(argv, named, seen=frozenset()):
+    """True when `argv` is a list or tuple whose first item is "git", also through `+`, and through a plain name assigned such a list in the same scope (`named`)."""
+    while isinstance(argv, (ast.BinOp, ast.Name)):
+        if isinstance(argv, ast.BinOp):
+            argv = argv.left
+            continue
+        if argv.id in seen or argv.id not in named:
+            return False
+        return any(_starts_with_git(value, named, seen | {argv.id}) for value in named[argv.id])
     if isinstance(argv, (ast.List, ast.Tuple)) and argv.elts:
         first = argv.elts[0]
         return isinstance(first, ast.Constant) and first.value == "git"
     return False
 
 
+def _argv_starts_with_git(call, named=None):
+    argv = call.args[0] if call.args else None
+    for kw in call.keywords:
+        if kw.arg == "args":
+            argv = kw.value
+    return _starts_with_git(argv, named or {})
+
+
+def _subprocess_names(tree):
+    """Local names bound to a subprocess call by `from subprocess import run [as r]`."""
+    return {
+        (alias.asname or alias.name)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "subprocess"
+        for alias in node.names
+        if alias.name in SUBPROCESS_CALLS
+    }
+
+
+def _named_argvs(scope):
+    """{name: [assigned values]} for every plain `name = value` directly in one scope (a function body, or the module outside its functions)."""
+    named = {}
+    stack = list(ast.iter_child_nodes(scope))
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+            continue
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    named.setdefault(target.id, []).append(node.value)
+        stack.extend(ast.iter_child_nodes(node))
+    return named
+
+
+def _scoped_calls(tree):
+    """[(call, {name: [assigned values]} of its enclosing function or module)] for every Call in the file."""
+    out = []
+    scopes = [
+        tree,
+        *(n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))),
+    ]
+    for scope in scopes:
+        named = _named_argvs(scope)
+        stack = list(ast.iter_child_nodes(scope))
+        while stack:
+            node = stack.pop()
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if isinstance(node, ast.Call):
+                out.append((node, named))
+            stack.extend(ast.iter_child_nodes(node))
+    return sorted(out, key=lambda pair: (pair[0].lineno, pair[0].col_offset))
+
+
+def _is_subprocess_call(node, direct):
+    func = node.func
+    if isinstance(func, ast.Attribute):
+        return (
+            func.attr in SUBPROCESS_CALLS
+            and isinstance(func.value, ast.Name)
+            and func.value.id == "subprocess"
+        )
+    return isinstance(func, ast.Name) and func.id in direct
+
+
 def unrouted_git_calls(folder):
-    """`file:line` of every `subprocess.<call>(["git", ...])` in `folder` outside `git_bounded.py`, with or without `timeout=`: a `timeout=` alone leaves `TimeoutExpired` uncaught, so every git call goes through `git_bounded.run`."""
+    """`file:line` of every subprocess call on a git argv in `folder` outside `git_bounded.py`, with or without `timeout=`: a `timeout=` alone leaves `TimeoutExpired` uncaught, so every git call goes through `git_bounded.run`."""
     return unbounded_git_calls(folder, any_call=True)
 
 
 def unbounded_git_calls(folder, any_call=False):
-    """`file:line` of every `subprocess.<call>(["git", ...])` in `folder` with no `timeout=`; with `any_call`, of every one outside `git_bounded.py`."""
+    """`file:line` of every subprocess call on a git argv in `folder` with no `timeout=`; with `any_call`, of every one outside `git_bounded.py`.
+
+    A call is `subprocess.<run|check_output|check_call|call|Popen>(...)` or the same name imported with `from subprocess import`; the argv is a literal list or tuple, a `+` chain on one, or a name assigned one in the same function (or module level).
+    """
     found = []
     for path in sorted(pathlib.Path(folder).glob("*.py")):
         if any_call and path.name == "git_bounded.py":
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for node in ast.walk(tree):
-            if not (
-                isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Attribute)
-                and node.func.attr in SUBPROCESS_CALLS
-                and isinstance(node.func.value, ast.Name)
-                and node.func.value.id == "subprocess"
-            ):
+        direct = _subprocess_names(tree)
+        for node, named in _scoped_calls(tree):
+            if not _is_subprocess_call(node, direct):
                 continue
-            if _argv_starts_with_git(node) and (
+            if _argv_starts_with_git(node, named) and (
                 any_call or not any(k.arg == "timeout" for k in node.keywords)
             ):
                 found.append("%s:%d" % (path.name, node.lineno))
@@ -463,3 +529,46 @@ def test_control_the_scan_sees_an_unbounded_call(tmp_path):
         encoding="utf-8",
     )
     assert unbounded_git_calls(tmp_path) == ["bad.py:2", "bad.py:3"]
+
+
+def test_control_the_scan_sees_popen_imported_names_and_named_argvs(tmp_path):
+    (tmp_path / "bad.py").write_text(
+        "import subprocess\n"
+        "from subprocess import run, check_output as co\n"
+        "subprocess.Popen(['git', 'status'])\n"
+        "run(['git', 'log'])\n"
+        "co(('git', 'log'))\n"
+        "argv = ['git', 'fetch']\n"
+        "subprocess.run(argv)\n"
+        "subprocess.run(argv + ['x'], timeout=5)\n",
+        encoding="utf-8",
+    )
+    assert unbounded_git_calls(tmp_path) == ["bad.py:3", "bad.py:4", "bad.py:5", "bad.py:7"]
+    assert unrouted_git_calls(tmp_path) == [
+        "bad.py:3",
+        "bad.py:4",
+        "bad.py:5",
+        "bad.py:7",
+        "bad.py:8",
+    ]
+
+
+def test_control_the_scan_ignores_non_git_variants(tmp_path):
+    (tmp_path / "ok.py").write_text(
+        "import subprocess\n"
+        "from subprocess import run\n"
+        "from os import system\n"
+        "ls = ['ls', '-l']\n"
+        "loop = loop2 = loop\n"
+        "subprocess.Popen(['ls'])\n"
+        "run(ls)\n"
+        "def other():\n"
+        "    ls = ['git', 'x']\n"
+        "    return ls\n"
+        "run(['git', 'status'], timeout=5)\n"
+        "system(['git'])\n"
+        "subprocess.run(unknown)\n"
+        "subprocess.run(loop)\n",
+        encoding="utf-8",
+    )
+    assert unbounded_git_calls(tmp_path) == []
