@@ -46,6 +46,14 @@
   color: "FEF2C0"
   description: "Forces an unconditional full CI round, bypassing the scope engine's job skips"
 
+# Merge loop: ops-promote-draft.yml (rediacc_ci.dev.promote_remote) applies it to the development
+# draft whose head lacks origin/main and drops it once the head is current; `./run.sh worktree
+# landing --promote --adopt` rebases a draft that carries it. Bot-applied, so kept out of the guide.
+- name: needs-rebase
+  color: "FBCA04"
+  description: "The development draft's head lacks origin/main; --adopt rebases it before promotion"
+  guide: false
+
 # Release control
 - name: rollback
   color: "D93F0B"
