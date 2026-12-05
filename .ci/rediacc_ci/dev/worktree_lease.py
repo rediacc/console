@@ -2169,6 +2169,29 @@ def _hidden_tips(tree, known, replaced=()):
     return [sha for sha in tips if sha in reached]
 
 
+# A reflog entry that rewrote the head before it in place: an amend, or a step inside a rebase already under way. `rebase (start)` (a rebase by hand begins) and a plain `commit` (HEAD moved on, keeping the head as a parent) replace nothing in place.
+REWRITE_IN_PLACE = re.compile(r"^(?:commit \(amend\)|rebase (?!\(start\))\()")
+
+
+def _rewritten_in_place(tree, hidden):
+    """The members of `hidden` that every reflog entry moving HEAD off them rewrote in place (`REWRITE_IN_PLACE`): only those are read through a rewritten twin. A head a rebase by hand started from, or one a later commit built on, stays judged by patch-id and `-x` alone, so neither a hand rebase's replaced head nor a same-subject commit it dropped reads as landed (d18586354b). An unreadable reflog reads as no rewrite."""
+    if not hidden:
+        return set()
+    logged = _quiet(tree, "log", "-g", "--format=%H%x00%gs", "HEAD")
+    if logged is None:
+        return set()
+    entries = [ln.split("\0", 1) for ln in logged.splitlines() if "\0" in ln]
+    moves: dict[str, list[str]] = {}
+    # Newest first: the entry before index i in this list is the one that moved HEAD off entry i.
+    for i in range(1, len(entries)):
+        moves.setdefault(entries[i][0], []).append(entries[i - 1][1])
+    return {
+        sha
+        for sha in hidden
+        if moves.get(sha) and all(REWRITE_IN_PLACE.match(m) for m in moves[sha])
+    }
+
+
 def _commit_problems(tree, key, tips, tip, base, hidden=()):
     """(unlanded shas, problems) over every (head, pin) pair; a head in `hidden` is an older head from the reflog, read as landed too when the tip holds its rewritten twin. `git cherry` omits a merge, so a merge not on the live tip is its own problem: the reader would call what it resolved landed."""
     found = []
@@ -2220,7 +2243,12 @@ def _repo_facts(tree, key, tip, pin, base, replaced=()):
         problems.append("%s: git could not read the reflog of %s" % (RULE_LANDED, key))
         hidden = []
     commits, more = _commit_problems(
-        tree, key, [(head, pin), *((sha, "") for sha in hidden)], tip, base, hidden=set(hidden)
+        tree,
+        key,
+        [(head, pin), *((sha, "") for sha in hidden)],
+        tip,
+        base,
+        hidden=_rewritten_in_place(tree, hidden),
     )
     problems += more
     apart = pin and spike.git(tree, "merge-base", "--is-ancestor", pin, head).returncode != 0
