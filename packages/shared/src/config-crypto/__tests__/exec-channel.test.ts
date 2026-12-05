@@ -51,8 +51,16 @@ import {
   verifyRunDescriptor,
 } from '../run-descriptor.js';
 
-const CTX: ExecChannelContext = { sessionId: 'sess-1', orgId: 'org-1', target: 'dev' };
-const OTHER: ExecChannelContext = { sessionId: 'sess-2', orgId: 'org-1', target: 'dev' };
+const CTX: ExecChannelContext = {
+  sessionId: 'sess-1',
+  orgId: 'org-1',
+  target: 'dev',
+};
+const OTHER: ExecChannelContext = {
+  sessionId: 'sess-2',
+  orgId: 'org-1',
+  target: 'dev',
+};
 
 function code(error: unknown): string | undefined {
   return error instanceof ExecChannelError ? error.code : undefined;
@@ -187,7 +195,10 @@ describe('request counters', () => {
   it('a tampered frame does not advance the counter', async () => {
     const { client, executor } = await grantedPair();
     const frame = await client.sealRequest(text('genuine'));
-    const tampered = { ...frame, ct: frame.ct.replace(/^./, (c) => (c === 'A' ? 'B' : 'A')) };
+    const tampered = {
+      ...frame,
+      ct: frame.ct.replace(/^./, (c) => (c === 'A' ? 'B' : 'A')),
+    };
     expect(await refusal(executor.openRequest(tampered))).toBe('EXEC_CHANNEL_TAMPERED');
     expect(read((await executor.openRequest(frame)).plaintext)).toBe('genuine');
   });
@@ -252,7 +263,10 @@ describe('response frames', () => {
       streamOf('{"a":1}\n', '{"b":2}\n')
     );
     const opened = await openResponseStream(client, n, sealed);
-    expect(opened.head).toEqual({ status: 200, contentType: 'application/x-ndjson' });
+    expect(opened.head).toEqual({
+      status: 200,
+      contentType: 'application/x-ndjson',
+    });
     expect(await collect(opened.body)).toBe('{"a":1}\n{"b":2}\n');
   });
 
@@ -301,6 +315,31 @@ describe('response frames', () => {
     expect(await drain(lines)).toBe('resolved');
     expect(await drain([...lines, lines[1]])).toBe('EXEC_CHANNEL_GAP');
     expect(await drain([...lines, 'not json'])).toBe('EXEC_CHANNEL_MALFORMED');
+  });
+
+  it('a stream held open after fin does not hang the reader, and a trailing frame is still refused', async () => {
+    const { client, executor } = await grantedPair();
+    await executor.openRequest(await client.sealRequest(text('1')));
+    const head = { status: 200, contentType: 'text/plain' };
+    const lines = await sealedLines(sealResponseStream(executor, 1, head, streamOf('x', 'y')));
+    const heldOpen = (sent: string[]): ReadableStream<Uint8Array> =>
+      new ReadableStream({
+        start(controller) {
+          for (const line of sent) controller.enqueue(text(`${line}\n`));
+          // No close(): the transport keeps the stream open after the last frame.
+        },
+      });
+    const opened = await openResponseStream(client, 1, heldOpen(lines));
+    const outcome = await Promise.race([
+      collect(opened.body).then(() => 'drained'),
+      new Promise((resolve) => setTimeout(() => resolve('hung'), 3000)),
+    ]);
+    expect(outcome).toBe('drained');
+    // Control: a trailing frame on a held-open stream is still refused.
+    const refused = await openResponseStream(client, 1, heldOpen([...lines, lines[1] as string]));
+    await expect(collect(refused.body)).rejects.toMatchObject({
+      code: 'EXEC_CHANNEL_GAP',
+    });
   });
 
   it('a request sealed for the executor does not open as a response (directions differ)', async () => {
@@ -425,7 +464,11 @@ describe('approval binding (Design E3)', () => {
     );
     expect(
       await refusal(
-        verifySealedApproval({ ...base, approval: { challenge, nonce }, attestation: undefined })
+        verifySealedApproval({
+          ...base,
+          approval: { challenge, nonce },
+          attestation: undefined,
+        })
       )
     ).toBe('EXEC_APPROVAL_UNBOUND');
     expect(
@@ -439,7 +482,11 @@ describe('approval binding (Design E3)', () => {
       )
     ).toBe('EXEC_APPROVAL_ATTESTATION_INVALID');
     expect(
-      await verifySealedApproval({ ...base, approval: undefined, attestation: undefined })
+      await verifySealedApproval({
+        ...base,
+        approval: undefined,
+        attestation: undefined,
+      })
     ).toBe(false);
   });
 
@@ -527,7 +574,11 @@ describe('run descriptor', () => {
     const descriptor = await describeRun(entry, {
       pathKey: 'repo delete',
       requestId: 'r-9',
-      params: { force: true, password: 'hunter2-secret', note: 'plain-note-value' },
+      params: {
+        force: true,
+        password: 'hunter2-secret',
+        note: 'plain-note-value',
+      },
       positionals: { ref: 'app' },
     });
     expect(descriptor.target).toEqual({ ref: 'app' });

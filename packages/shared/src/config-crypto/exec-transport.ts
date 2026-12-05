@@ -136,6 +136,9 @@ function parseHead(bytes: Uint8Array): SealedResponseHead {
   return { status: h.status as number, contentType: h.contentType ?? null };
 }
 
+/** How long the reader waits after `fin` for a trailing frame before it stops looking. */
+const TRAILING_FRAME_GRACE_MS = 250;
+
 /** Split a byte stream into lines (LF), yielding each non-empty line as text. */
 async function* lines(stream: ReadableStream<Uint8Array>): AsyncGenerator<string> {
   const reader = stream.getReader();
@@ -230,12 +233,30 @@ export async function openResponseStream(
   const head = parseHead(opened.bytes);
   let ended = opened.fin;
   let drained = false;
-  /** After `fin` the sealed stream must end: a trailing frame is opened only to be refused. */
+  /**
+   * After `fin` the sealed stream must end: a trailing frame is opened only to be refused. The wait
+   * is bounded by TRAILING_FRAME_GRACE_MS, so a transport that holds the stream open after `fin`
+   * cannot hang the caller; a frame arriving later than that is not looked for.
+   */
   const refuseTrailingFrame = async (): Promise<void> => {
     if (drained) return;
     drained = true;
-    const extra = await frames.next();
-    if (!extra.done) await reader.open(parse(extra.value));
+    const pending = frames.next();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const expired = new Promise<'expired'>((resolve) => {
+      timer = setTimeout(() => resolve('expired'), TRAILING_FRAME_GRACE_MS);
+    });
+    try {
+      const extra = await Promise.race([pending, expired]);
+      if (extra === 'expired') {
+        // The abandoned read may still settle (or fail) later; nothing waits on it.
+        pending.catch(() => undefined);
+        return;
+      }
+      if (!extra.done) await reader.open(parse(extra.value));
+    } finally {
+      clearTimeout(timer);
+    }
   };
   /** The next non-empty chunk of plaintext, or null at the end of the response. */
   const nextChunk = async (): Promise<Uint8Array | null> => {
