@@ -239,6 +239,44 @@ def test_state_a_member_changes_is_put_back(tmp_path):
     assert "LEAKED_BY_MEMBER" not in os.environ
 
 
+def test_env_none_keeps_the_process_environment_after_an_in_process_run(tmp_path, monkeypatch):
+    """env=None aliased os.environ: the clear inside run_inprocess emptied the mapping it then restored from."""
+    monkeypatch.setenv("LIFECYCLE_SENTINEL", "kept")
+    member = script(
+        tmp_path,
+        "sees",
+        "import os\nprint('saw=' + os.environ.get('LIFECYCLE_SENTINEL', 'missing'))\n",
+    )
+    rc, out, _err = lifecycle.run_pattern("post-bash", "{}", env=None, members=[member])
+    assert rc == 0
+    assert "saw=kept" in out
+    assert os.environ.get("LIFECYCLE_SENTINEL") == "kept"
+    assert "PATH" in os.environ
+
+
+def test_an_explicit_env_is_exactly_what_the_member_sees_and_the_process_env_returns(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("LIFECYCLE_SENTINEL", "kept")
+    member = script(
+        tmp_path,
+        "sees2",
+        "import os\nprint('only=' + os.environ.get('ONLY_IN_EXPLICIT', 'missing'))\n"
+        "print('sentinel=' + os.environ.get('LIFECYCLE_SENTINEL', 'missing'))\n",
+    )
+    explicit = {
+        "ONLY_IN_EXPLICIT": "yes",
+        "PATH": os.environ["PATH"],
+        "CLAUDE_PROJECT_DIR": str(REPO),
+    }
+    rc, out, _err = lifecycle.run_pattern("post-bash", "{}", env=explicit, members=[member])
+    assert rc == 0
+    assert "only=yes" in out
+    assert "sentinel=missing" in out
+    assert os.environ.get("LIFECYCLE_SENTINEL") == "kept"
+    assert "ONLY_IN_EXPLICIT" not in os.environ
+
+
 def test_a_member_marked_process_keeps_its_process(tmp_path, monkeypatch):
     member = script(tmp_path, "proc", "import os\nprint('pid=%d' % os.getpid())\n")
     member["process"] = "planted: the control for the marker"

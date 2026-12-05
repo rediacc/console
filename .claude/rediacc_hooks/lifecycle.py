@@ -344,8 +344,9 @@ def run_inprocess(argv, payload, env, cwd, budget):
         _syspath().on_sys_path(here)
         sys.stdin = io.TextIOWrapper(io.BytesIO((payload or "").encode("utf-8")), encoding="utf-8")
         sys.stdout, sys.stderr = out, err
+        member_env = dict(env)
         os.environ.clear()
-        os.environ.update(env)
+        os.environ.update(member_env)
         if cwd:
             os.chdir(cwd)
         signal.setitimer(signal.ITIMER_REAL, float(budget))
@@ -542,7 +543,8 @@ def run_pattern(key, payload, env=None, cwd=None, members=None):
     members = [dict(m) for m in members]
     if not members:
         return 2, "", EMPTY_PATTERN % key
-    environ = os.environ if env is None else env
+    # A copy: run_inprocess clears os.environ, and a live alias would be emptied before it is restored from.
+    environ = dict(os.environ) if env is None else env
     out = []
     err = []
     failed = False
