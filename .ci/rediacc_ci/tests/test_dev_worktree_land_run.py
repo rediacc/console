@@ -10,6 +10,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -19,7 +20,7 @@ import types
 import pytest
 
 from rediacc_ci import paths
-from rediacc_ci.dev import land_followups, worktree_spike
+from rediacc_ci.dev import land_blame, land_followups, worktree_spike
 from rediacc_ci.dev import worktree_land_run as run
 from rediacc_ci.dev import worktree_lease as lease
 
@@ -64,6 +65,8 @@ def _recorded_followups(monkeypatch):
 
 
 FOLLOWUPS_RC = [0]
+# The writer of the fixture lease `lease1`, which `Writer-Agent` names on every pick of it.
+FIXTURE_WRITER = "afixture0writer01"
 
 
 def sh(cwd, *args):
@@ -83,6 +86,8 @@ def repo(tmp_path):
     (root / "code.txt").write_text("a\n")
     sh(root, "add", "--", "doc.md", "code.txt")
     sh(root, "commit", "-q", "-m", "base", "--", "doc.md", "code.txt")
+    # A real land always reads a lease record (`land_plan` refuses without one); the plans here are lease1's.
+    lease_record(root, "lease1", agent=FIXTURE_WRITER)
     return root
 
 
@@ -2255,11 +2260,13 @@ def test_an_unwritable_ledger_is_named_and_the_empty_pick_still_skips(repo):
     """The ledger row cannot be written (its directory is a file): the skip still runs and a note names the failure and that gc keeps the lease."""
     sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
     another_road(repo)
+    shutil.rmtree(repo / ".git" / lease.RECORD_DIR)
     (repo / ".git" / lease.RECORD_DIR).write_text("in the way\n")
     lines: list[str] = []
     assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0, lines
     assert not _picking_anything(repo)
-    notes = [line for line in lines if line.startswith("note: ")]
+    # The file in the way hides the lease record too, which its own note names (the pick lands as the lead's).
+    notes = [line for line in lines if line.startswith("note: ") and "lease record" not in line]
     assert len(notes) == 1, lines
     assert "superseded" in notes[0], notes
     assert sha[:12] in notes[0], notes
@@ -3962,7 +3969,7 @@ def test_60c54d93_1_drop_skipped_never_falls_back_to_the_working_directory(tmp_p
     live.mkdir()
     cwd = tmp_path / "cwd"
     ledger = cwd / run.SUPERSEDED_REL
-    ledger.parent.mkdir(parents=True)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
     row = json.dumps({"lease": "l1", "sha": "a" * 40})
     ledger.write_text(row + "\n")
     monkeypatch.chdir(cwd)
@@ -3977,7 +3984,7 @@ def test_60c54d93_1_drop_skipped_never_falls_back_to_the_working_directory(tmp_p
 
 def test_60c54d93_2_a_ledger_that_is_not_utf8_is_named_in_a_note(repo):
     ledger = repo / ".git" / run.SUPERSEDED_REL
-    ledger.parent.mkdir(parents=True)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
     ledger.write_bytes(b"\xff\xfe not utf-8\n")
     lines: list[str] = []
     run._drop_skipped(_skipped_ctx(repo), lines.append)
@@ -3990,7 +3997,7 @@ def test_60c54d93_2_a_ledger_that_is_not_utf8_is_named_in_a_note(repo):
 
 def test_60c54d93_control_drop_skipped_takes_back_only_the_rows_of_the_lease(repo):
     ledger = repo / ".git" / run.SUPERSEDED_REL
-    ledger.parent.mkdir(parents=True)
+    ledger.parent.mkdir(parents=True, exist_ok=True)
     other = json.dumps({"lease": "l2", "sha": "a" * 40})
     ledger.write_text(json.dumps({"lease": "l1", "sha": "a" * 40}) + "\n" + other + "\n")
     lines: list[str] = []
@@ -4615,3 +4622,122 @@ def test_a_failed_pick_stop_names_every_path_git_listed(repo):
 def test_control_output_without_an_error_header_keeps_its_first_line():
     assert run._git_error("fatal: something\nmore\n") == "fatal: something"
     assert run._git_error("") == ""
+
+
+# ---- operator ruling #c5ade565 (c): each landed commit names its lease and its writer ----
+
+
+def lease_record(root, lease_id, **fields):
+    """A lease record in the store of `root`, where `land_blame.lease_record` reads it."""
+    folder = root / ".git" / lease.RECORD_DIR
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / ("%s.json" % lease_id)).write_text(json.dumps({"id": lease_id, **fields}))
+
+
+def parsed_trailers(cwd, rev="HEAD"):
+    body = sh(cwd, "log", "-1", "--format=%B", rev)
+    done = subprocess.run(
+        ["git", "interpret-trailers", "--parse"],
+        input=body + "\n",
+        cwd=str(cwd),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return done.stdout.splitlines()
+
+
+def sub_repo(tmp_path):
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    sh(sub, "init", "-q", "-b", "live")
+    sh(sub, "config", "user.email", "t@example.invalid")
+    sh(sub, "config", "user.name", "t")
+    (sub / "s.txt").write_text("a\n")
+    sh(sub, "add", "--", "s.txt")
+    sh(sub, "commit", "-q", "-m", "base", "--", "s.txt")
+    return sub
+
+
+def test_a_landed_console_pick_carries_lease_and_writer_trailers(repo):
+    lease_record(repo, "lease1", agent="a1b2c3d4e5f6a7b8c")
+    sha = lease_commit(
+        repo, {"code.txt": "b\n"}, "feat: b\n\n# kept line\n\nPR-TASK: 1\nPlan-Box: none -- x"
+    )
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 0, lines
+    assert lines == ["step pick %s rc=0 0s" % sha[:12]], lines
+    assert parsed_trailers(repo) == [
+        "PR-TASK: 1",
+        "Plan-Box: none -- x",
+        "Lease: lease1",
+        "Writer-Agent: a1b2c3d4e5f6a7b8c",
+    ]
+    body = sh(repo, "log", "-1", "--format=%B")
+    assert "(cherry picked from commit %s)" % sha in body
+    assert "# kept line" in body
+    # The stamp keeps the author, the tree and the parent of the pick.
+    assert sh(repo, "log", "-1", "--format=%an <%ae>") == "t <t@example.invalid>"
+    assert sh(repo, "rev-parse", "HEAD^{tree}") == sh(repo, "rev-parse", "%s^{tree}" % sha)
+    assert sh(repo, "status", "--porcelain") == ""
+
+
+def test_every_submodule_pick_of_a_sequence_is_stamped(repo, tmp_path, monkeypatch):
+    sub = sub_repo(tmp_path)
+    lease_record(repo, "lease1", agent="agentsub")
+    sh(sub, "switch", "-q", "-c", "side", "live")
+    shas = []
+    for text in ("b\n", "c\n"):
+        (sub / "s.txt").write_text(text)
+        sh(sub, "commit", "-q", "-m", "feat: s %s\n\nPR-TASK: 1" % text.strip(), "--", "s.txt")
+        shas.append(sh(sub, "rev-parse", "HEAD"))
+    sh(sub, "switch", "-q", "live")
+    monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True, raising=False)
+    plan = run.LandPlan(repo, "lease1", [("sub", sub, shas)], [], {})
+    lines: list[str] = []
+    assert run.execute(plan, emit=lines.append) == 0, lines
+    for rev in ("HEAD", "HEAD~1"):
+        assert parsed_trailers(sub, rev)[-2:] == ["Lease: lease1", "Writer-Agent: agentsub"], rev
+    assert (sub / "s.txt").read_text() == "c\n"
+
+
+def test_a_lease_with_no_record_lands_as_the_lead_and_says_why(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b\n\nPR-TASK: 1")
+    lines: list[str] = []
+    plan = run.LandPlan(repo, "norecord", [], [sha], {})
+    assert run.execute(plan, emit=lines.append) == 0, lines
+    assert parsed_trailers(repo)[-1] == "Writer-Agent: lead"
+    assert any(
+        line.startswith("note: no lease record at ") and "Writer-Agent: lead" in line
+        for line in lines
+    ), lines
+
+
+def test_a_failed_stamp_names_itself_and_stops(repo, monkeypatch):
+    lease_record(repo, "lease1", agent="a1")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b\n\nPR-TASK: 1")
+    monkeypatch.setattr(land_blame, "stamp_text", lambda *_a: ("", "git refused it"))
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 1
+    assert "step stamp . %s rc=1 0s git refused it" % sha[:12] in lines, lines
+    assert any(line.startswith("stop: the pick of %s" % sha[:12]) for line in lines), lines
+
+
+def test_batch_a_repair_brief_names_the_writer_of_the_red_lease(repo, tmp_path):
+    """The red lease's writer, read from its record at pick time, is the brief's `writers:` line and its landed commit's `Writer-Agent`; the green lease's writer is not named."""
+    gates, _runs = fake_gates(tmp_path, red=["f2.txt"])
+    plant_marker(repo, sha=sh(repo, "rev-parse", "HEAD"), known={"g:code.txt": "ok"})
+    lease_record(repo, "l1", agent="awriterone")
+    lease_record(repo, "l2", agent="awritertwo")
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
+    rc, lines = land_batch([m[0] for m in made], gates=gates)
+    assert rc == 1, lines
+    assert "writers: awritertwo" in lines, lines
+    assert not any("awriterone" in line for line in lines if line.startswith("writers:")), lines
+    brief = (repo / ".git" / run.BRIEFS_DIR / "family-f2.txt.md").read_text()
+    assert "writers: awritertwo" in brief.splitlines(), brief
+    landed = sh(repo, "log", "--format=%H", "-2").split()
+    assert {parsed_trailers(repo, sha)[-1] for sha in landed} == {
+        "Writer-Agent: awriterone",
+        "Writer-Agent: awritertwo",
+    }

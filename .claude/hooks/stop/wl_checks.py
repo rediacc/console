@@ -2782,6 +2782,8 @@ PRIORITY_LADDER = (
                 "stuck-shell",
                 # A lead's sub-agent an API error killed, not resumed since (wl_roster_resume, operator 2026-11-24): its work stops where the error cut it, and only the lead's SendMessage restarts it. Same roster family: a verdict about in-flight work whose silence would read as a finished writer.
                 "resume-dead-agent",
+                # A repair brief whose writers of this session got no SendMessage since it was written (operator ruling #c5ade565 (c), `red_unrouted_rows`): the red waits on the writer that landed it, and only the lead's SendMessage reaches that writer. Same roster family as resume-dead-agent.
+                "red-unrouted",
                 # A trapguard rule raised and was skipped (wl_trapfires, PLAN-trap-enforcement.md section 4.3.4): the dispatcher fails open per rule, and this is what keeps that from being silent.
                 "trapguard-errors",
             }
@@ -3178,6 +3180,97 @@ def land_holder_alive(pid, proc="/proc"):
         return True
     words = [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
     return all(word in words for word in LAND_WORDS)
+
+
+# ---- RED NOT ROUTED TO ITS WRITER (operator ruling #c5ade565 (c), ASKED 2026-12-05): a bug found after a writer finished goes back to THAT writer. A batch landing writes one repair brief per new red area under `<git-common-dir>/rediacc-land-briefs/`, and its `writers:` line names the `Writer-Agent` ids of the leases the red belongs to (rediacc_ci.dev.land_delta.brief). The block holds while a brief names a writer of this session and the lead's transcript shows no SendMessage to any of its writers since the brief was written; evidence as `resume-dead-agent` reads it (wl_roster_resume.parent_facts). A brief with no writer, a writer of another session and a brief already answered stay silent.
+RED_BRIEFS_DIR = "rediacc-land-briefs"
+RED_WRITERS_RE = re.compile(r"^writers:[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+RED_AGENT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+RED_RESUME_MESSAGE = "Your landed work turned a gate red; read the repair brief %s, fix it in a new lease, and report."
+
+
+def _red_same_agent(one, two):
+    """True when two agent ids name one agent: equal, or the longer ends with the shorter (a trailer carries the full id, a SendMessage may carry its tail)."""
+    if not one or not two:
+        return False
+    short, full = sorted((one, two), key=len)
+    return full == short or full.endswith(short)
+
+
+def red_unrouted_rows(briefs_dir, transcript, own_agents):
+    """`[(brief path, [writer ids owed a SendMessage])]`, one row per brief under `briefs_dir` whose `writers:` line names an agent in `own_agents` and whose writers got no SendMessage in `transcript` at or after the brief's mtime. A missing folder is no row."""
+    import wl_roster_resume
+
+    try:
+        briefs = sorted(pathlib.Path(briefs_dir).glob("*.md"))
+    except OSError:
+        return []
+    if not briefs:
+        return []
+    _failed, sends = wl_roster_resume.parent_facts(transcript)
+    rows = []
+    for path in briefs:
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+            written = path.stat().st_mtime
+        except OSError:
+            continue
+        match = RED_WRITERS_RE.search(text)
+        if not match:
+            continue
+        named = [w.strip() for w in match.group(1).split(",")]
+        writers = [
+            w
+            for w in named
+            if RED_AGENT_ID_RE.match(w) and any(_red_same_agent(w, a) for a in own_agents)
+        ]
+        if not writers:
+            continue
+        answered = any(
+            _red_same_agent(to, w) and any(t >= written - 1 for t in times)
+            for to, times in sends.items()
+            for w in writers
+        )
+        if not answered:
+            rows.append((str(path), writers))
+    return rows
+
+
+def red_unrouted_text(rows):
+    """The block text: one SendMessage line per owed writer of each brief."""
+    lines = [
+        "RED NOT ROUTED TO ITS WRITER: %d repair brief(s) name writers of this session that got no "
+        "SendMessage since the brief was written. A red goes back to the writer that landed it "
+        "(operator ruling #c5ade565 (c)); resume one of them per brief (a resume, never a respawn):"
+        % len(rows)
+    ]
+    for path, writers in rows:
+        lines.append("    brief %s" % path)
+        lines.extend(
+            "      RESUME: SendMessage to=%s '%s'" % (w, RED_RESUME_MESSAGE % path) for w in writers
+        )
+    return "\n".join(lines)
+
+
+def red_unrouted_stop_rows(event, session_id, root):
+    """`red_unrouted_rows` for one Stop event: the briefs under the store of `root`, the session's own sub-agents, the event's transcript."""
+    import wl_roster
+
+    common = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    ).stdout.strip()
+    if not common:
+        return []
+    metas = wl_roster.load_metas(
+        wl_roster.session_subagents_dir(event.get("cwd") or str(root), session_id)
+    )
+    return red_unrouted_rows(
+        pathlib.Path(common) / RED_BRIEFS_DIR, event.get("transcript_path") or "", set(metas)
+    )
 
 
 def land_lock_held(root):
@@ -5439,6 +5532,19 @@ def _stop_roster(ns):
             )
     except Exception as exc:
         note_read_failure("resume-dead-agent", exc)
+
+    # A RED NOT ROUTED TO ITS WRITER (operator ruling #c5ade565 (c)): a repair brief names writers of this session and none of them got a SendMessage since it was written.
+    try:
+        _red_unrouted = red_unrouted_stop_rows(event, session_id, root)
+        if _red_unrouted:
+            vadd(
+                "red-unrouted",
+                False,
+                red_unrouted_text(_red_unrouted),
+                subject=[path for path, _w in _red_unrouted],
+            )
+    except Exception as exc:
+        note_read_failure("red-unrouted", exc)
 
     # TICKS A WRITER REPORTED, READY TO APPLY (wl_planbox's pending-tick queue, filled at SubagentStop): every lease commit landed, or none named (`ready`), or the box was ticked by hand since (`closed`). A closed row stays queued and counted until `--apply-ticks --write` retires it (wl_cli.py marks it applied as `closed`), so the block holds until then by design and only a retired row stops it.
     try:

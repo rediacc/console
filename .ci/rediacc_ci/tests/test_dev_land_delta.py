@@ -500,3 +500,25 @@ def test_the_deferral_line_names_the_trailer_that_admits_the_lease():
     server = ld.Lease("s-7", ("private/account/src/routes/b.ts",), ("eee",), ())
     held = ld.blocked((server,), {"check:ci-account-web": "pkg:private/account"}, selects)
     assert "`Land-Repair: pkg:private/account`" in held["s-7"], held
+
+
+# ---- operator ruling #c5ade565 (c): a repair brief names the writers to resume ----
+
+
+def test_a_brief_names_the_writers_of_the_leases_its_reds_belong_to():
+    first = ld.Lease("s-2", ("packages/cli/src/x.ts",), ("bbb2222",), (), "aw1")
+    second = ld.Lease("s-4", ("packages/cli/src/x.ts",), ("bbb4444",), (), "aw2")
+    lead = ld.Lease("s-5", ("packages/cli/src/x.ts",), ("bbb5555",), (), "lead")
+    areas = ld.group_areas(("check:test-cli",), (first, second, lead, WWW), selects)
+    assert areas[0].writers == ("aw1", "aw2")
+    assert "writers: aw1, aw2" in ld.brief(areas[0]).splitlines()
+
+
+def test_control_a_brief_with_no_named_writer_says_so():
+    areas = ld.group_areas(("check:test-cli",), (CLI,), selects)
+    assert areas[0].writers == ()
+    lines = ld.brief(areas[0]).splitlines()
+    assert [line for line in lines if line.startswith("writers:")] == [ld.NO_WRITERS_LINE]
+    # A red no lease selects names no writer line at all.
+    lone = ld.group_areas(("check:ci-pytest",), (CLI,), selects)
+    assert not any(line.startswith("writers:") for line in ld.brief(lone[0]).splitlines())

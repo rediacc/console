@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Controls for the Stop-hook check `red-unrouted` (operator ruling #c5ade565 (c)): a repair brief that names writers blocks until the lead's transcript shows a SendMessage to one of them since the brief was written.
+
+    python3 .claude/hooks/stop/test-red-unrouted.py
+    PYTHONPATH=.claude/hooks/stop python3 -m pytest -q .claude/hooks/stop/test-red-unrouted.py
+
+Every case builds its briefs and its transcript under a temporary directory. Runs under pytest (the `test_` functions) and as a script (the `__main__` block runs each of them).
+"""
+
+import contextlib
+import importlib
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+wl_checks = importlib.import_module("wl_checks")
+
+WRITER = "a0123456789abcdef"
+OTHER = "afedcba9876543210"
+BRIEF_AT = 1_800_000_000.0
+
+
+def _check(cond, what=""):
+    """A failed control: raised, so it fails under pytest and the script alike."""
+    if not cond:
+        raise AssertionError(what)
+
+
+def _stamp(epoch):
+    import datetime
+
+    return datetime.datetime.fromtimestamp(epoch, datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def _brief(folder, name, writers_line):
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / name
+    path.write_text(
+        "repair brief: area pkg:packages/cli\ngates: check:test-cli\nleases: d778-1\n%s\ncwd: .\n"
+        % writers_line
+    )
+    os.utime(path, (BRIEF_AT, BRIEF_AT))
+    return path
+
+
+def _transcript(path, sends):
+    """A lead transcript holding one SendMessage tool call per `(to, epoch)`."""
+    rows = []
+    for to, when in sends:
+        rows.append(
+            {
+                "type": "assistant",
+                "timestamp": _stamp(when),
+                "message": {
+                    "content": [
+                        {
+                            "type": "tool_use",
+                            "name": "SendMessage",
+                            "input": {"to": to, "message": "fix it"},
+                        }
+                    ]
+                },
+            }
+        )
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    return str(path)
+
+
+def _rows(tmp, writers_line, sends, own=(WRITER, OTHER)):
+    folder = tmp / "briefs"
+    _brief(folder, "pkg-packages-cli.md", writers_line)
+    transcript = _transcript(tmp / "lead.jsonl", sends)
+    return wl_checks.red_unrouted_rows(folder, transcript, set(own))
+
+
+def test_a_brief_naming_a_writer_nobody_messaged_blocks():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [])
+        _check(len(rows) == 1, rows)
+        path, owed = rows[0]
+        _check(path.endswith("pkg-packages-cli.md") and owed == [WRITER], rows)
+        text = wl_checks.red_unrouted_text(rows)
+        _check("SendMessage to=%s" % WRITER in text, text)
+        _check(path in text, text)
+
+
+def test_a_send_before_the_brief_does_not_answer_it():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [(WRITER, BRIEF_AT - 600)])
+        _check(len(rows) == 1, rows)
+
+
+def test_control_a_brief_already_answered_does_not_block():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [(WRITER, BRIEF_AT + 60)])
+        _check(rows == [], rows)
+
+
+def test_control_one_answered_writer_of_two_routes_the_brief():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows(
+            pathlib.Path(tmp), "writers: %s, %s" % (WRITER, OTHER), [(OTHER, BRIEF_AT + 5)]
+        )
+        _check(rows == [], rows)
+
+
+def test_control_a_brief_with_no_writers_does_not_block():
+    with tempfile.TemporaryDirectory() as tmp:
+        none_line = "writers: none named (the lead's own commits, or no agent on record)"
+        _check(_rows(pathlib.Path(tmp), none_line, []) == [], "a none line")
+        folder = pathlib.Path(tmp) / "bare"
+        _brief(folder, "family-x.md", "files: x")
+        transcript = _transcript(pathlib.Path(tmp) / "lead2.jsonl", [])
+        _check(wl_checks.red_unrouted_rows(folder, transcript, {WRITER}) == [], "no writers line")
+
+
+def test_control_a_writer_of_another_session_does_not_block():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [], own=(OTHER,))
+        _check(rows == [], rows)
+
+
+def test_a_short_id_on_either_side_matches_the_full_one():
+    with tempfile.TemporaryDirectory() as tmp:
+        rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [(WRITER[-8:], BRIEF_AT + 1)])
+        _check(rows == [], rows)
+
+
+def test_control_a_missing_briefs_folder_is_no_block():
+    with tempfile.TemporaryDirectory() as tmp:
+        transcript = _transcript(pathlib.Path(tmp) / "lead.jsonl", [])
+        _check(
+            wl_checks.red_unrouted_rows(pathlib.Path(tmp) / "absent", transcript, {WRITER}) == [],
+            "absent folder",
+        )
+
+
+def test_the_stop_reader_finds_the_briefs_under_the_common_dir():
+    """The Stop-side wrapper: the briefs of `<git-common-dir>/rediacc-land-briefs`, the session's own agents and the event's transcript."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp) / "repo"
+        root.mkdir()
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        _brief(root / ".git" / "rediacc-land-briefs", "pkg-a.md", "writers: %s" % WRITER)
+        transcript = _transcript(pathlib.Path(tmp) / "lead.jsonl", [])
+        import wl_roster
+
+        kept = (wl_roster.session_subagents_dir, wl_roster.load_metas)
+        wl_roster.session_subagents_dir = lambda _cwd, _sid: pathlib.Path(tmp)
+        wl_roster.load_metas = lambda _d: {WRITER: {"jsonl": ""}}
+        try:
+            rows = wl_checks.red_unrouted_stop_rows(
+                {"cwd": str(root), "transcript_path": transcript}, "d778be9d", root
+            )
+        finally:
+            wl_roster.session_subagents_dir, wl_roster.load_metas = kept
+        _check(len(rows) == 1 and rows[0][1] == [WRITER], rows)
+
+
+if __name__ == "__main__":
+    failed = 0
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+            except Exception as exc:  # report every failing case, then exit 1
+                failed += 1
+                print("FAIL %s: %r" % (name, exc))
+            else:
+                print("ok   %s" % name)
+    with contextlib.suppress(BrokenPipeError):
+        sys.stdout.flush()
+    sys.exit(1 if failed else 0)

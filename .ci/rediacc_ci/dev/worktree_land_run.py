@@ -27,7 +27,14 @@ import time
 from typing import NamedTuple
 
 # land_resolvers imports this module back for the gen-docs predicates; both read each other only at call time.
-from rediacc_ci.dev import git_bounded, land_delta, land_followups, land_migrations, land_preflight
+from rediacc_ci.dev import (
+    git_bounded,
+    land_blame,
+    land_delta,
+    land_followups,
+    land_migrations,
+    land_preflight,
+)
 from rediacc_ci.dev import land_resolvers as lr
 
 GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
@@ -321,7 +328,7 @@ def _read(path):
 
 @dataclasses.dataclass
 class Context:
-    """What the conflict resolution of one run reads: the resolver table (loaded on the first conflict), the registry generators, the gen-docs command and the bench inputs of a migration renumber. `migrations` collects `(key, landed sha, renames)` per migration pick. `execute` writes back `lease_id`, `skipped` (the lease shas whose pick was empty and skipped) and `picks_done` (True once every pick landed or was skipped, so a later failure is not a pick's). `landed` is the run's `(lease sha, landed sha)` list, which a batch reads to mark the reviews of a `Land-Group` member once its whole group has landed."""
+    """What the conflict resolution of one run reads: the resolver table (loaded on the first conflict), the registry generators, the gen-docs command and the bench inputs of a migration renumber. `migrations` collects `(key, landed sha, renames)` per migration pick. `execute` writes back `lease_id`, `writer` (the `Writer-Agent` of its picks, `land_blame.writer_of`), `skipped` (the lease shas whose pick was empty and skipped) and `picks_done` (True once every pick landed or was skipped, so a later failure is not a pick's). `landed` is the run's `(lease sha, landed sha)` list, which a batch reads to mark the reviews of a `Land-Group` member once its whole group has landed."""
 
     live: pathlib.Path
     gen_cmd: tuple = GEN_DOCS
@@ -333,6 +340,7 @@ class Context:
     lease_id: str = ""
     skipped: list = dataclasses.field(default_factory=list)
     picks_done: bool = False
+    writer: str = land_blame.LEAD
     landed: list = dataclasses.field(default_factory=list)
     notes: list = dataclasses.field(default_factory=list)
 
@@ -748,6 +756,56 @@ def _reauthor(cwd, key, run, lease_sha, email) -> str:
     return head
 
 
+def _stamp(cwd, key, run, ctx, lease_sha) -> str:
+    """Append `Lease: <lease id>` and `Writer-Agent: <writer>` (operator ruling #c5ade565 (c), `land_blame`) to HEAD, the landed pick of `lease_sha`, without moving its tree, parents or author: the stamped message is committed with `commit-tree` and HEAD moves to it by compare-and-swap, so no hook runs and the index stays as the pick left it. Silent on success. Returns the new HEAD, or "" with a `stamp` step line and a stop line naming the failure (HEAD then still holds the unstamped pick, which a batch takes back by its `-x` line)."""
+    name = "stamp %s %s" % (key, lease_sha[:12])
+
+    def failed(why):
+        run.step(name, 1, why[-TAIL:])
+        run.emit(
+            "stop: the pick of %s landed and its Lease and Writer-Agent trailers could not be written"
+            % lease_sha[:12]
+        )
+        return ""
+
+    old = git(cwd, "rev-parse", "HEAD").stdout.strip()
+    shown = git(cwd, "log", "-1", "--format=%P%x00%an%x00%ae%x00%ad%x00%B", "--date=raw", "HEAD")
+    fields = shown.stdout.split("\x00", 4)
+    if shown.returncode != 0 or len(fields) != 5 or not old:
+        return failed(
+            "git could not read HEAD: %s"
+            % (_first_line(shown.stderr) or "rc=%d" % shown.returncode)
+        )
+    parents, author, email, date, body = fields
+    if PICKED_LINE % lease_sha not in [line.strip() for line in body.splitlines()]:
+        return failed("HEAD is not the pick of that commit")
+    text, why = land_blame.stamp_text(cwd, body.rstrip("\n"), ctx.lease_id, ctx.writer)
+    if why:
+        return failed(why)
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": author,
+        "GIT_AUTHOR_EMAIL": email,
+        "GIT_AUTHOR_DATE": date,
+    }
+    argv = ["git", "commit-tree", "HEAD^{tree}"]
+    for parent in parents.split():
+        argv += ["-p", parent]
+    made = git_bounded.run(argv, cwd=str(cwd), capture_output=True, text=True, input=text, env=env)
+    new = made.stdout.strip()
+    if made.returncode != 0 or not new:
+        return failed(
+            "git commit-tree failed: %s" % (_first_line(made.stderr) or "rc=%d" % made.returncode)
+        )
+    moved = retry_lock(cwd, "update-ref", "-m", "land: stamp %s" % lease_sha[:12], "HEAD", new, old)
+    if moved.returncode != 0:
+        return failed(
+            "git update-ref failed: %s" % (_first_line(moved.stderr) or "rc=%d" % moved.returncode)
+        )
+    run.landed[:] = [(a, new if b == old else b) for a, b in run.landed]
+    return new
+
+
 @contextlib.contextmanager
 def _own_author(email):
     """While held with a fixture `email`, a migration pick commits under the checkout's own identity: `land_migrations` exports the lease commit's author to its commit, which the commit policy refuses for a fixture."""
@@ -775,9 +833,14 @@ def _author_runs(cwd, shas):
 
 
 def _pick_run(run, ctx, key, sub, shas, email):
-    """One `_pick_group`, then the author reset of its one commit when a fixture authored it and it was not skipped as empty. True on success."""
-    if not _pick_group(run, ctx, key, sub, shas):
-        return False
+    """`_pick_group` one commit at a time, each landed commit stamped (`_stamp`) before the next is picked, then the author reset of the one commit when a fixture authored it and it was not skipped as empty. True on success.
+
+    One commit at a time because a `cherry-pick` sequence hands nothing back between its commits, and a stamp written after the sequence would rewrite commits a skipped pick's superseded row already names."""
+    for sha in shas:
+        if not _pick_group(run, ctx, key, sub, [sha]):
+            return False
+        if sha not in ctx.skipped and not _stamp(sub, key, run, ctx, sha):
+            return False
     return not email or shas[0] in ctx.skipped or bool(_reauthor(sub, key, run, shas[0], email))
 
 
@@ -801,7 +864,13 @@ def _land_migration(run, ctx, key, sub, sha):
         run.emit(
             "note: %s %s renumbered under --bench-unapplied (recorded in the commit)" % (key, tag)
         )
-    tip = _reauthor(sub, key, run, sha, email) if email else landed.sha
+    if not _stamp(sub, key, run, ctx, sha):
+        return False
+    tip = (
+        _reauthor(sub, key, run, sha, email)
+        if email
+        else git(sub, "rev-parse", "HEAD").stdout.strip()
+    )
     if not tip:
         return False
     ctx.migrations.append((key, tip, landed.renames))
@@ -904,7 +973,7 @@ def _land_console(plan, run, ctx, sha):
     if pick.returncode == 0:
         run.step("pick %s" % sha[:12], 0)
         run.landed.append((sha, git(live, "rev-parse", "HEAD").stdout.strip()))
-        return True
+        return bool(_stamp(live, ".", run, ctx, sha))
     if not held_lock(live, pick) and _applies_to_nothing(live):
         return _skip_empty(live, ".", run, ctx) is not None
     resolved = None if held_lock(live, pick) else resolve_pick(live, ".", run, ctx, run.emit)
@@ -925,7 +994,7 @@ def _land_console(plan, run, ctx, sha):
             )
             return False
         run.landed.append((sha, git(live, "rev-parse", "HEAD").stdout.strip()))
-        return True
+        return bool(_stamp(live, ".", run, ctx, sha))
     run.step("pick %s" % sha[:12], 1)
     run.emit(_failed_pick_stop(live, pick, sha[:12]))
     return False
@@ -989,6 +1058,8 @@ def execute(
     if dirty:
         emit("refused: staged changes in %s" % ", ".join(dirty))
         return 1
+    if plan.subs or plan.console:
+        ctx.writer = land_blame.writer_of(plan.live, plan.lease_id, emit)
     branch = git(live, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
     for key, sub, planned in plan.subs:
         shas = _skip_landed(sub, planned, key, emit)
@@ -3265,13 +3336,14 @@ def _land_batch_locked(leases, me, run, **kw):
         for item in leases
     }
 
-    def delta_lease(item, paths=None):
+    def delta_lease(item, paths=None, writer=""):
         name = item.plan.lease_id
         return land_delta.Lease(
             name,
             tuple(paths_of[name] if paths is None else paths),
             tuple(sha[:12] for sha in _lease_shas(item.plan)),
             plans_of[name],
+            writer,
         )
 
     repaired = {
@@ -3373,7 +3445,9 @@ def _land_batch_locked(leases, me, run, **kw):
             )
         else:
             judged[name] = paths_of[name] if entry.paths else []
-    delta = [delta_lease(x.item, judged.get(x.item.plan.lease_id, ())) for x in landed]
+    delta = [
+        delta_lease(x.item, judged.get(x.item.plan.lease_id, ()), x.ctx.writer) for x in landed
+    ]
     lock.release()
     accept_red, accept_blind = _batch_accepts(landed, run, judged)
     select_error = ""

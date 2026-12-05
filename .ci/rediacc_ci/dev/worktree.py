@@ -45,6 +45,7 @@ from pathlib import Path
 
 from rediacc_ci import log, paths
 from rediacc_ci.dev import (
+    land_blame,
     landing,
     landing_promote,
     proof_cycle,
@@ -120,6 +121,7 @@ SUBCOMMAND_HELP = {
     "pin": worktree_lease.PIN_HELP,
     "bind": worktree_lease.BIND_HELP,
     "land": worktree_lease.LAND_HELP,
+    "blame": land_blame.BLAME_HELP,
     "refresh": worktree_refresh.REFRESH_HELP,
     "commit": worktree_commit.COMMIT_HELP,
     "landing": landing.LANDING_HELP + "\n" + landing_promote.PROMOTE_HELP,
@@ -149,6 +151,7 @@ Commands:
   refresh <id>      Move a lease onto the live tip (rebasing its commits); run in the main checkout
   land <id>         Land a lease: --all --me <prefix> runs picks, generate, check, ticks and gc; bare prints the picks
   land --batch <id>...|--batch-all --all --me <prefix>  Land many leases with one generate and one narrow check
+  blame (--paths <p>...|--gate <id>|--vm-leg <id>|--ci-job <name>) [--since <sha>]  Rank the Writer-Agent ids behind a red
   landing [--promote]  Make or reuse the landing tree; --promote moves the development branch in
   proof [--at <sha>|status]  Make or move the detached proof tree beside the main checkout; status prints its drift
   proof cycle --me <prefix>  One batch from the proof tree: freeze, vm, bench, live per target; prints the tick lines
@@ -923,6 +926,7 @@ COMMANDS = {
     "pin": worktree_lease.cmd_pin,
     "bind": worktree_lease.cmd_bind,
     "land": worktree_lease.cmd_land,
+    "blame": land_blame.cmd_blame,
     "refresh": worktree_refresh.cmd_refresh,
     "commit": worktree_commit.cmd_commit,
     "landing": landing.cmd_landing,

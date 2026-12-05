@@ -44,18 +44,23 @@ KILLED_RCS = (137, 247)
 WALK_LIMIT = 500
 ONLY_COMMAND = "npm run ci -- --only %s"
 ROOT_CWD = "."
+# The `Writer-Agent` of a pick no agent made (`land_blame.LEAD`); it is no SendMessage target, so a brief never names it as a writer.
+LEAD_WRITER = "lead"
+# The `writers:` line of a brief whose leases name no agent: the Stop hook's `red-unrouted` check reads it as nobody to resume.
+NO_WRITERS_LINE = "writers: none named (the lead's own commits, or no agent on record)"
 PACKAGE_PARENTS = ("private", "packages")
 # The default of every mapping field: read-only, so one tuple's default is never another's edit.
 _EMPTY: Mapping = MappingProxyType({})
 
 
 class Lease(NamedTuple):
-    """One finished lease of a batch: its id, the paths its commits changed (repository-relative, a submodule's under `private/<name>/`), their shas, and the plan files its `Plan-Box:` trailers name."""
+    """One finished lease of a batch: its id, the paths its commits changed (repository-relative, a submodule's under `private/<name>/`), their shas, the plan files its `Plan-Box:` trailers name, and `writer`, the agent id its landed commits carry as `Writer-Agent` (`land_blame.LEAD` or "" when no agent is named)."""
 
     id: str
     paths: tuple = ()
     commits: tuple = ()
     plans: tuple = ()
+    writer: str = ""
 
 
 class Marker(NamedTuple):
@@ -95,7 +100,7 @@ class Outcome(NamedTuple):
 
 
 class Area(NamedTuple):
-    """One repair area and what its brief needs: the red gates, their finding keys, the leases and commits attributed, the files that select the gates, the rerun command with its directory, and `opened` (every area, this one included, that a lease of this area also opened, sorted)."""
+    """One repair area and what its brief needs: the red gates, their finding keys, the leases and commits attributed, the files that select the gates, the rerun command with its directory, `opened` (every area, this one included, that a lease of this area also opened, sorted), and `writers`, the agent ids of the attributed leases in lease order, which the repair goes back to (operator ruling #c5ade565 (c))."""
 
     name: str
     gates: tuple = ()
@@ -106,6 +111,7 @@ class Area(NamedTuple):
     rerun: str = ""
     cwd: str = ROOT_CWD
     opened: tuple = ()
+    writers: tuple = ()
 
 
 # ---------------------------------------------------------------- the marker file
@@ -364,6 +370,13 @@ def group_areas(new_red, leases, selects, findings=None, only_command=ONLY_COMMA
                 only_command % ",".join(gates),
                 cwd,
                 opened,
+                tuple(
+                    dict.fromkeys(
+                        lease.writer
+                        for lease in slot["owners"]
+                        if lease.writer and lease.writer != LEAD_WRITER
+                    )
+                ),
             )
         )
     return areas
@@ -375,7 +388,7 @@ def delta_of(areas) -> dict:
 
 
 def brief(area: Area) -> str:
-    """One ready repair brief: the area, its gates and finding keys, the leases and commits, the files, the exact rerun command with its directory, the areas the same lease(s) opened, and the trailer that admits a repair into all of them."""
+    """One ready repair brief: the area, its gates and finding keys, the leases and commits, the files, the writers to resume with `SendMessage`, the exact rerun command with its directory, the areas the same lease(s) opened, and the trailer that admits a repair into all of them."""
     lines = ["repair brief: area %s" % area.name, "gates: %s" % ", ".join(area.gates)]
     for gate in area.gates:
         keys = area.findings.get(gate)
@@ -386,6 +399,7 @@ def brief(area: Area) -> str:
         lines.append("leases: %s" % ", ".join(area.leases))
         lines.append("commits: %s" % (", ".join(area.commits) or "none named"))
         lines.append("files: %s" % ", ".join(area.files))
+        lines.append("writers: %s" % ", ".join(area.writers) if area.writers else NO_WRITERS_LINE)
     else:
         lines.append(
             "leases: no lease of the batch selects these gates; the red came from the generated outputs or a foreign commit"
