@@ -4,16 +4,18 @@
 
 `--pr-head <n>` is the merge-time handover re-proof (D6, operator ruling #85c8623e): the freeze and any resync take the head of open PR <n> (`worktree_proof.make_proof(pr_head=...)`), admitted at any distance from the development tip; any other sha keeps the bound.
 
-THE STEPS, one `step <name> rc=<n> [detail]` stdout line each, in this order:
+THE STEPS, one `step <name> rc=<n> [detail]` stdout line each. The work runs as LANES, and the lines are printed in this fixed order once every lane has ended:
 
-  1. `freeze`: `worktree_proof.make_proof` makes or moves the proof tree to `--at` (default the development tip, re-read now: a cycle never reuses the previous cycle's snapshot), then the open live boxes of the snapshot's plans are collected (an `Accept: live-proof <target> <check> [args]` sub-line naming a target of `--targets`, the plan live, not finished, not a stub, declaring that target in `Live-Proof:`, the box not post-merge).
-  2. `preflight`: before anything is deployed, every collected box is sorted. A box whose check has deploy `unrecorded` (`www-smoke`: no bench www Worker and no deploy record exist) is HELD and named, never run: no run of it can be VERIFIED. For every other box the VM phases its ladder charges are read the way the recorder reads them (`live_tier.ladder_phases` of the plan's touched surfaces and the check), and each distinct phase set is judged once with the recorder's own `vm_tier.admit` call over the snapshot tree. A proof tree whose own receipts refuse reads the main checkout's: an admitting receipt there is copied into the proof tree's receipt folder, since admission is keyed on the tree and its input digests, never on the checkout. A phase set no receipt admits ADDS the vm step, whether or not `vm` is a target.
-  3. `vm`: when `vm` is a target or the preflight added it. The kept clone of the PROOF TREE is seated at the snapshot first (`prepareClone` of scripts/ci-runner/quick-clone.ts under the clone's own lock, from the proof tree: the clone is keyed on the tree's path, so `ci:quick --commit` from the main checkout seats another clone). No gate lane runs: `vm_check.resolve_pin` asks only where the clone sits, so a red ci:quick base does not hold the vm step. Then one pinned `vm_check --commit <snapshot> --changed` in the proof tree.
-  4. `ladder`, printed only when it is red: a phase set still unadmitted after a green vm step stops the cycle with one line naming the phases, the refusal, the waiting boxes and the full `vm_check --commit` command.
-  5. `bench`: `deploy_bench` (for a `bench-cache` check) and `deploy_proxy --target bench` (for a `bench-proxy-cache` check) from the proof tree, when a collected bench box needs one.
-  6. `live:<target>`, one line per live target of `--targets`, in that order: the target's boxes recorded one by one with `live_proof record --write --ledger-root <main checkout>` from the proof tree. The targets run in PARALLEL and a red target does not stop another; a red box does not stop its target's other boxes. Under a red target's line, one `red live:<target> <n> box(es): <reason> [<sigs>]` line per distinct reason: the first refusal line of each red box's log (`.ci/cache/proof-cycle/<stamp>-<target>-<sig>.log`), identical reasons collapsed.
+  1. `freeze`: `worktree_proof.make_proof` makes or moves the proof tree to `--at` (default the development tip, re-read now: a cycle never reuses the previous cycle's snapshot), then the open live boxes of the snapshot's plans are collected (an `Accept: live-proof <target> <check> [args]` sub-line naming a target of `--targets`, the plan live, not finished, not a stub, declaring that target in `Live-Proof:`, the box not post-merge). Each box carries its ladder phases (`live_tier.ladder_phases` of the check's surfaces admissible for the target): the VM phases whose run must admit the head before the box is recorded.
+  2. `preflight`, before any build or deploy: a box whose check has deploy `unrecorded` (`www-smoke`) is HELD and named, never run; for every other box the VM phases its ladder charges are read the way the recorder reads them and each distinct phase set is judged once with `vm_tier.admit` over the snapshot tree (a proof tree whose receipts refuse reads the main checkout's). A phase set no receipt admits ADDS the vm lane, whether or not `vm` is a target.
+  3. `prepare`, once and shared by every lane: the shared package, CLI and renet builds in the proof tree (`rediacc_ci.core.local_common prepare-cli`).
+  4. The lanes, all at once:
+     - `vm`, when `vm` is a target or the preflight added it: the receipt-first backup drills when no backup receipt admits the snapshot tree (`drills`), the kept clone of the PROOF TREE seated at the snapshot (`prepareClone` of scripts/ci-runner/quick-clone.ts, no gate lane), then one pinned `vm_check --commit <snapshot> --changed` in the proof tree. A phase set still unadmitted after a green vm prints a red `ladder` line (the phases, the refusal, the waiting boxes and the full `vm_check --commit` command).
+     - `bench` then `live:bench`: `deploy_bench` (for a `bench-cache` check) and `deploy_proxy --target bench` (for a `bench-proxy-cache` check) from the proof tree when a collected bench box needs one, then the bench boxes. A red deploy reds the bench boxes only.
+     - `live:<target>`, one lane per other live target of `--targets`: the target's boxes recorded one by one with `live_proof record --write --ledger-root <main checkout>` from the proof tree.
+     In every target lane a box with no ladder phase starts at once; a ladder-charged box starts once the vm lane is green, and a red vm reds the ladder-charged boxes only (with no `vm` target they start at once and the recorder judges the ladder itself). A red box does not stop its target's other boxes, and a red lane stops no other lane.
 
-A red `freeze`, `vm`, `ladder` or `bench` stops the cycle there: no later step runs and no later line is printed. Before the live targets start, the snapshot's bound is re-checked (`worktree_proof.assert_fresh`); a snapshot past it is re-synced first (`step resync rc=<n>`) when neither the vm nor the bench step consumed it, else every live target is red. Each target re-checks the bound again as it starts.
+A red `freeze` or `prepare` stops the cycle there. After the prepare, the snapshot's bound is re-checked (`worktree_proof.assert_fresh`); a snapshot past it is re-synced and prepared again once (`step resync rc=<n>`), and one still stale stops the cycle. Each target lane re-checks the bound again as it starts.
 
 THEN the VERIFIED rows the live step appended to the main checkout's ledger yield one ready `worklist.py --plan-tick` line each, and the one combined commit line for the tick batch (the ledger, `.ci/config/plan-boxes.json` and every ticked plan). The cycle NEVER COMMITS: the lead runs the tick lines and the commit line.
 
@@ -37,6 +39,7 @@ import re
 import shlex
 import subprocess
 import sys
+import threading
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import log, paths
@@ -96,19 +99,24 @@ One batch of proofs from one snapshot (agent/plans/PLAN-proof-tree.md D7), one
 `step <name> rc=<n>` line per step:
   freeze         sync the proof tree to --at (default the development tip) and
                  collect the open live boxes of the snapshot's plans
-  preflight      before any deploy: hold the boxes whose check records no deploy
+  preflight      before any build: hold the boxes whose check records no deploy
                  (www-smoke), and judge the VM ladder of every other box over the
-                 snapshot tree; a phase set no VM receipt admits adds the vm step
-  vm             seat the proof tree's kept clone at the snapshot (no gate lane), then
-                 one pinned vm:check --commit <snapshot> --changed (target vm, or added
-                 by the preflight)
-  ladder         only when red: a ladder still unadmitted after vm, in one line
-  bench          deploy_bench / deploy_proxy --target bench when a bench box needs it
-  live:<target>  each live target's boxes recorded with --ledger-root <main checkout>,
-                 the targets in parallel; a red target does not stop the others; one
-                 `red live:<target> <n> box(es): <reason> [<sigs>]` line per reason
-A red freeze, vm, ladder or bench stops the cycle. Then one ready `worklist.py --plan-tick`
-line per VERIFIED row and the one combined commit line. Nothing is committed.
+                 snapshot tree; a phase set no VM receipt admits adds the vm lane
+  prepare        the shared, CLI and renet builds, once for every lane
+then three kinds of lane at once:
+  vm             backup drills when their receipt is missing, the proof tree's kept
+                 clone seated at the snapshot, then one pinned vm:check --commit
+                 <snapshot> --changed (target vm, or added by the preflight); a
+                 ladder still unadmitted after it prints a red `ladder` line
+  bench          deploy_bench / deploy_proxy --target bench when a bench box needs
+                 it, then live:bench, the bench boxes
+  live:<target>  each other live target's boxes, recorded with
+                 --ledger-root <main checkout>; one `red live:<target> <n> box(es):
+                 <reason> [<sigs>]` line per reason
+A box with no ladder phase starts at once; a ladder-charged box waits for a green
+vm, and a red vm reds only those. A red freeze or prepare stops the cycle; a red
+lane stops no other lane. Then one ready `worklist.py --plan-tick` line per
+VERIFIED row and the one combined commit line. Nothing is committed.
 
 --targets  the targets the cycle proves (default every one: vm and each live target)
 --task     the PR-TASK id the printed commit line carries
@@ -159,6 +167,8 @@ class LiveBox:
     check: str
     machine: str | None = None
     deploy: str = ""
+    # The VM phases a green vm lane must admit before the box is recorded; empty starts it at once.
+    phases: frozenset[str] = frozenset()
 
 
 @dataclasses.dataclass
@@ -229,7 +239,13 @@ def collect_boxes(tree, targets):
             check = checks.get(accept.check)
             rel = path.relative_to(tree).as_posix()
             deploy = check.deploy if check else ""
-            found.append(LiveBox(rel, box.sig, accept.target, accept.check, machine, deploy))
+            phases = frozenset()
+            if check is not None:
+                admitted = LT.row_surfaces(check.surfaces, check, accept.target)
+                phases = LT.ladder_phases(admitted, check)
+            found.append(
+                LiveBox(rel, box.sig, accept.target, accept.check, machine, deploy, phases)
+            )
     return found
 
 
@@ -297,6 +313,11 @@ def run_drill(tree, name):
     if done.returncode == 0:
         return 0, ""
     return done.returncode, first_refusal(log_path.read_text(encoding="utf-8", errors="replace"))
+
+
+def run_prepare(tree):
+    """The shared builds every lane reads: packages, the CLI bundle and renet, in the order `./rdc.sh` prepares them."""
+    return _module(tree, "rediacc_ci.core.local_common", "prepare-cli")
 
 
 def run_vm(tree, sha):
@@ -436,6 +457,7 @@ class Runners:
     is_proof: Callable[[Any], bool] = worktree_proof.is_proof_tree
     fresh: Callable[[Any], Any] = worktree_proof.assert_fresh
     collect: Callable[[Any, Sequence[str]], list[LiveBox]] = collect_boxes
+    prepare: Callable[[Any], int] = run_prepare
     vm: Callable[[Any, str], int] = run_vm
     receipt: Callable[[Any, str], tuple[bool, str]] = backup_receipt
     # `drill` answers `(rc, first refusal line)`.
@@ -460,24 +482,56 @@ class Context:
     pr_head: str | None = None
 
 
-# --------------------------------------------------------------------------- the live step
+# --------------------------------------------------------------------------- the lanes
 
 
-def run_target(target, boxes, ctx):
-    """Every box of one target, in order; a red box does not stop the next. The bound is re-checked first."""
+class VmGate:
+    """The vm lane's verdict, awaited by the ladder-charged boxes: `green` once it is set."""
+
+    def __init__(self, green=None):
+        self.event = threading.Event()
+        self.green = False
+        if green is not None:
+            self.open(green)
+
+    def open(self, green):
+        self.green = bool(green)
+        self.event.set()
+
+    def wait(self):
+        self.event.wait()
+        return self.green
+
+
+def run_target(target, boxes, ctx, gate=None):
+    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); a red box does not stop the next. The bound is re-checked first."""
     try:
         ctx.runners.fresh(ctx.tree)
     except worktree_proof.ProofRefusedError as exc:
         return Outcome(1, "snapshot refused: %s" % exc)
     mine = [b for b in boxes if b.target == target]
     red = []
-    for box in mine:
+    blocked = []
+
+    def record(box):
         answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
         rc, why = answer if isinstance(answer, tuple) else (answer, "")
         if rc != 0:
             red.append((box.sig, why or "rc=%d, no refusal line in its log" % rc))
-    detail = "%d box(es), %d red" % (len(mine), len(red))
-    return Outcome(1 if red else 0, detail, reason_lines("live:%s" % target, red))
+
+    for box in mine:
+        if not box.phases:
+            record(box)
+    charged = [b for b in mine if b.phases]
+    if charged and gate is not None and not gate.wait():
+        blocked = [b.sig for b in charged]
+    else:
+        for box in charged:
+            record(box)
+    detail = "%d box(es), %d red" % (len(mine), len(red) + len(blocked))
+    if blocked:
+        detail += "; vm red, not run: %s" % " ".join(blocked)
+    return Outcome(1 if red or blocked else 0, detail, reason_lines("live:%s" % target, red))
 
 
 def reason_lines(name, red):
@@ -491,13 +545,111 @@ def reason_lines(name, red):
     ]
 
 
-def run_live_parallel(targets, boxes, ctx):
-    """Each target in its own worker, so a slow or red target neither waits for nor stops another. Results in `targets` order."""
-    if not targets:
-        return []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=len(targets)) as pool:
-        futures = [pool.submit(run_target, t, boxes, ctx) for t in targets]
-        return [f.result() for f in futures]
+class Lane:
+    """One lane: `names` are the step lines it yields, and calling it runs the lane and returns `[(name, Outcome)]`."""
+
+    def __init__(self, names, body):
+        self.names = list(names)
+        self._body = body
+
+    def __call__(self):
+        return self._body()
+
+
+def _vm_lane(ctx, targets, gate, missing):
+    asked = VM in targets
+
+    def body():
+        if not (asked or missing):
+            gate.open(True)
+            return [
+                (VM, Outcome(0, "skipped: vm not in --targets and no box waits on a VM receipt"))
+            ]
+        out, green = [], False
+        try:
+            drills = _drills_step(ctx)
+            if drills is not None:
+                out.append(("drills", drills))
+                if drills.rc != 0:
+                    return out
+            result = _vm_step(ctx, asked, missing)
+            out.append((VM, result))
+            if result.rc != 0:
+                return out
+            still = _judge(ctx, missing)
+            if still:
+                why = "%s after a green vm:check --changed; the full run takes every phase: %s" % (
+                    _ladder_text(still),
+                    vm_full_command(ctx.tree, ctx.sha),
+                )
+                out.append(("ladder", Outcome(1, why)))
+                return out
+            green = True
+            return out
+        finally:
+            gate.open(green)
+
+    return Lane([VM], body)
+
+
+def _bench_lane(ctx, live_names, boxes, gate):
+    needed = {BENCH_DEPLOYS.get(b.deploy) for b in boxes if b.target == BENCH}
+    kinds = sorted(k for k in needed if k)
+    names = [BENCH] + (["live:%s" % BENCH] if BENCH in live_names else [])
+
+    def body():
+        rc = 0
+        for kind in kinds:
+            rc = ctx.runners.deploy(ctx.tree, kind)
+            if rc != 0:
+                break
+        detail = (
+            "%s from %s" % (", ".join(kinds), ctx.sha[:12])
+            if kinds
+            else "no bench box needs a deploy"
+        )
+        out = [(BENCH, Outcome(rc, detail))]
+        if BENCH not in live_names:
+            return out
+        if rc != 0:
+            mine = [b.sig for b in boxes if b.target == BENCH]
+            why = "bench deploy red, %d box(es) not run: %s" % (len(mine), " ".join(mine))
+            return [*out, ("live:%s" % BENCH, Outcome(1, why))]
+        return [*out, ("live:%s" % BENCH, run_target(BENCH, boxes, ctx, gate))]
+
+    return Lane(names, body)
+
+
+def lanes_of(targets, boxes, ctx, missing=()):
+    """The cycle's lanes in step-line order: vm, bench (the deploy, then the bench boxes), then one per other live target."""
+    live_names = [t for t in targets if t != VM]
+    gate = VmGate()
+    lanes = [_vm_lane(ctx, targets, gate, list(missing)), _bench_lane(ctx, live_names, boxes, gate)]
+    for target in live_names:
+        if target == BENCH:
+            continue
+        name = "live:%s" % target
+        lanes.append(Lane([name], lambda t=target, n=name: [(n, run_target(t, boxes, ctx, gate))]))
+    return lanes
+
+
+# What a lane's runners raise (a subprocess that cannot start, a broken ledger line, a refused snapshot): reported as that lane's red, so a crashed lane never stops the tick lines of the others.
+LANE_ERRORS = (*worktree_proof.ERRORS, ImportError, KeyError, TypeError)
+
+
+def _lane_result(lane, future):
+    try:
+        return future.result()
+    except LANE_ERRORS as exc:
+        why = "the lane raised %s: %s" % (type(exc).__name__, exc)
+        return [(name, Outcome(1, why)) for name in lane.names]
+
+
+def run_parallel(lanes):
+    """Each lane in its own worker, so a slow or red lane neither waits for nor stops another. Results in `lanes` order."""
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(lanes)) as pool:
+        futures = [pool.submit(lane) for lane in lanes]
+        return [_lane_result(lane, f) for lane, f in zip(lanes, futures, strict=True)]
 
 
 # --------------------------------------------------------------------------- the printed lines
@@ -627,6 +779,11 @@ def _preflight(ctx, boxes, vm_asked):
         parts.append("ladder: a VM receipt admits the snapshot tree for every phase set charged")
     else:
         parts.append("ladder: no box charges a VM phase")
+    # A box waits on the vm lane exactly when its ladder charges a VM phase, read as the recorder reads it.
+    rest = [
+        dataclasses.replace(b, phases=memo.get((b.plan, b.check, b.target), frozenset()))
+        for b in rest
+    ]
     return Outcome(0, "; ".join(parts)), rest, missing
 
 
@@ -666,6 +823,26 @@ def _drills_step(ctx):
     return Outcome(0, "drill %s" % " && drill ".join(BACKUP_DRILLS))
 
 
+def _fresh_or_resync(ctx, live_names, boxes, step):
+    """`(ok, boxes)`: the snapshot re-checked after the prepare, re-synced and prepared again once when it went past the bound."""
+    try:
+        ctx.runners.fresh(ctx.tree)
+        return True, boxes
+    except worktree_proof.ProofRefusedError:
+        pass
+    outcome, boxes = _freeze(ctx, None, live_names)
+    if outcome.rc == 0:
+        rc = ctx.runners.prepare(ctx.tree)
+        if rc != 0:
+            outcome = Outcome(rc, "the prepare after the resync is red")
+    if outcome.rc == 0:
+        try:
+            ctx.runners.fresh(ctx.tree)
+        except worktree_proof.ProofRefusedError as exc:
+            outcome = Outcome(1, "still stale after the resync: %s" % exc)
+    return step("resync", outcome), boxes
+
+
 def run_cycle(
     root,
     *,
@@ -678,10 +855,10 @@ def run_cycle(
     live=None,
     pr_head=None,
 ):
-    """Run one cycle and return its exit code; `emit` takes each stdout line. `live` runs the live targets (default `run_live_parallel`). Raises CycleRefusedError or ProofRefusedError before any step."""
+    """Run one cycle and return its exit code; `emit` takes each stdout line. `live` runs the lanes (default `run_parallel`; it takes the `Lane` list and returns each lane's `[(name, Outcome)]` in order). Raises CycleRefusedError or ProofRefusedError before any step."""
     runners = runners or Runners()
     emit = emit or _print
-    live = live or run_live_parallel
+    live = live or run_parallel
     known = known_targets()
     targets = list(targets) if targets else known
     unknown = [t for t in targets if t not in known]
@@ -707,55 +884,19 @@ def run_cycle(
 
     outcome, boxes, missing = _preflight(ctx, boxes, VM in targets)
     step("preflight", outcome)
-    consumed = VM in targets or bool(missing)
-    if consumed:
-        drills = _drills_step(ctx)
-        if drills is not None and not step("drills", drills):
-            return 1
-        if not step(VM, _vm_step(ctx, VM in targets, missing)):
-            return 1
-        missing = _judge(ctx, missing)
-        if missing:
-            why = "%s after a green vm:check --changed; the full run takes every phase: %s" % (
-                _ladder_text(missing),
-                vm_full_command(ctx.tree, ctx.sha),
-            )
-            step("ladder", Outcome(1, why))
-            return 1
-    else:
-        step(VM, Outcome(0, "skipped: vm not in --targets and no box waits on a VM receipt"))
-
-    needed = {BENCH_DEPLOYS.get(b.deploy) for b in boxes if b.target == BENCH}
-    kinds = sorted(k for k in needed if k)
-    rc = 0
-    for kind in kinds:
-        consumed = True
-        rc = runners.deploy(ctx.tree, kind)
-        if rc != 0:
-            break
-    detail = (
-        "%s from %s" % (", ".join(kinds), ctx.sha[:12]) if kinds else "no bench box needs a deploy"
-    )
-    if not step(BENCH, Outcome(rc, detail)):
+    if not step("prepare", Outcome(runners.prepare(ctx.tree), "shared, CLI and renet builds")):
         return 1
-
-    try:
-        runners.fresh(ctx.tree)
-    except worktree_proof.ProofRefusedError as exc:
-        if consumed:
-            why = "snapshot past the bound after the vm/bench steps consumed it: %s" % exc
-            for target in live_names:
-                step("live:%s" % target, Outcome(1, why))
-            return 1
-        outcome, boxes = _freeze(ctx, None, live_names)
-        if not step("resync", outcome):
-            return 1
-        # The held boxes stay held at the new snapshot; the recorder judges each ladder there itself.
-        boxes = [b for b in boxes if b.deploy != LT.UNRECORDED]
+    fresh, boxes_now = _fresh_or_resync(ctx, live_names, boxes, step)
+    if not fresh:
+        return 1
+    if boxes_now is not boxes:
+        # Re-synced: the held boxes stay held at the new snapshot, and the ladders are judged there.
+        _, boxes, missing = _preflight(ctx, boxes_now, VM in targets)
     worst = 0
-    for target, result in zip(live_names, live(live_names, boxes, ctx), strict=True):
-        step("live:%s" % target, result)
-        worst = worst or result.rc
+    for lane in live(lanes_of(targets, boxes, ctx, missing)):
+        for name, result in lane:
+            step(name, result)
+            worst = worst or result.rc
 
     ran = {(b.plan, b.sig, b.target) for b in boxes}
     verified = [

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pathlib
 import threading
+import time
 
 import pytest
 
@@ -30,6 +31,10 @@ HOST_BOX = proof_cycle.LiveBox(
 WWW_BOX = proof_cycle.LiveBox(PLAN_A, "aaaa0003", "bench", "www-smoke", None, "unrecorded")
 RENET = frozenset({"renet"})
 LADDER_WHY = "no-receipt: no vm:check receipt exists for tree cccccccccccc"
+# A ladder-charged box: its row needs the renet VM phase green first (`Fake(phases={"bbbb0002": RENET})`).
+LADDER_BOX = proof_cycle.LiveBox(
+    PLAN_B, "bbbb0002", "hostinger", "renet-ladder", "eu-remote", "renet-hash"
+)
 
 
 def git(cwd, *args):
@@ -82,6 +87,9 @@ class Fake:
         ]
         self.stale = stale
         self.lock = threading.Lock()
+        # Called inside the vm runner before it returns, so a test can hold the vm lane open.
+        self.vm_hook = None
+        self.vm_saw = None
 
     def log(self, *call):
         with self.lock:
@@ -104,8 +112,15 @@ class Fake:
         self.log("collect", tuple(targets))
         return [b for b in self.boxes if b.target in targets]
 
+    def prepare(self, _tree):
+        self.log("prepare")
+        return self.rcs.get("prepare", 0)
+
     def vm(self, _tree, sha):
         self.log("vm", sha)
+        if self.vm_hook:
+            self.vm_hook()
+        self.log("vm-end")
         return self.rcs.get("vm", 0)
 
     def receipt(self, _tree, _tree_id):
@@ -161,6 +176,7 @@ class Fake:
             is_proof=lambda _t: True,
             fresh=self.fresh,
             collect=self.collect,
+            prepare=self.prepare,
             vm=self.vm,
             receipt=self.receipt,
             drill=self.drill,
@@ -188,6 +204,15 @@ def steps(out):
     return [line.split()[1:3] for line in out if line.startswith("step ")]
 
 
+def line_of(out, name):
+    """The `step <name>` line, whatever lane order or tick lines follow it."""
+    return next(line for line in out if line.startswith("step %s " % name))
+
+
+def step_of(out, name):
+    return line_of(out, name).split()[1:3]
+
+
 ALL = (BENCH_BOX, PROXY_BOX, HOST_BOX)
 
 
@@ -205,6 +230,7 @@ def test_one_step_line_per_step_in_order(repo, fake):
     assert steps(out) == [
         ["freeze", "rc=0"],
         ["preflight", "rc=0"],
+        ["prepare", "rc=0"],
         ["vm", "rc=0"],
         ["bench", "rc=0"],
         ["live:bench", "rc=0"],
@@ -215,7 +241,12 @@ def test_one_step_line_per_step_in_order(repo, fake):
         ("deploy", "deploy_bench"),
         ("deploy", "deploy_proxy"),
     ]
-    assert fake.kinds().index("vm") < fake.kinds().index("deploy") < fake.kinds().index("record")
+    kinds = fake.kinds()
+    assert kinds.count("prepare") == 1
+    assert kinds.index("prepare") < min(kinds.index("vm"), kinds.index("deploy"))
+    # The bench boxes follow the bench deploy inside their lane.
+    bench = [c for c in fake.calls if c[0] == "deploy" or (c[0] == "record" and c[1] == "bench")]
+    assert [c[0] for c in bench] == ["deploy", "deploy", "record", "record"]
 
 
 def test_the_freeze_re_reads_the_tip_each_cycle(repo, fake):
@@ -233,42 +264,146 @@ def test_a_red_freeze_stops_the_cycle(repo, fake):
     assert fake.kinds() == ["freeze"]
 
 
-def test_a_red_vm_stops_the_cycle(repo, fake):
-    fake.rcs["vm"] = 1
+def test_a_red_prepare_stops_the_cycle(repo, fake):
+    fake.rcs["prepare"] = 1
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out) == [["freeze", "rc=0"], ["preflight", "rc=0"], ["vm", "rc=1"]]
+    assert steps(out) == [["freeze", "rc=0"], ["preflight", "rc=0"], ["prepare", "rc=1"]]
+    assert "vm" not in fake.kinds()
     assert "deploy" not in fake.kinds()
     assert "record" not in fake.kinds()
-    assert len(out) == 3
 
 
-def test_a_red_bench_stops_the_cycle(repo, fake):
+def test_a_red_vm_reds_only_the_ladder_charged_boxes(repo):
+    fake = Fake(
+        repo.parent / "console-proof",
+        boxes=(*ALL, LADDER_BOX),
+        rcs={"vm": 1},
+        phases={"bbbb0002": RENET},
+    )
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    got = {s[0]: s[1] for s in steps(out)}
+    assert got["vm"] == "rc=1"
+    assert got["bench"] == "rc=0"
+    assert got["live:bench"] == "rc=0"
+    assert got["live:hostinger"] == "rc=1"
+    line = next(line for line in out if line.startswith("step live:hostinger"))
+    assert "bbbb0002" in line
+    assert ("record", "hostinger", "bbbb0001") in fake.calls
+    assert ("record", "hostinger", "bbbb0002") not in fake.calls
+    assert ("record", "bench", "aaaa0001") in fake.calls
+
+
+def test_a_red_bench_deploy_reds_only_the_bench_boxes(repo, fake):
     fake.rcs["deploy_bench"] = 1
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out) == [
-        ["freeze", "rc=0"],
-        ["preflight", "rc=0"],
-        ["vm", "rc=0"],
-        ["bench", "rc=1"],
-    ]
-    assert "record" not in fake.kinds()
+    got = {s[0]: s[1] for s in steps(out)}
+    assert got == {
+        "freeze": "rc=0",
+        "preflight": "rc=0",
+        "prepare": "rc=0",
+        "vm": "rc=0",
+        "bench": "rc=1",
+        "live:bench": "rc=1",
+        "live:hostinger": "rc=0",
+    }
+    assert not any(c[0] == "record" and c[1] == "bench" for c in fake.calls)
     assert ("deploy", "deploy_proxy") not in fake.calls
+    assert ("record", "hostinger", "bbbb0001") in fake.calls
+
+
+# --------------------------------------------------------------------------- the lanes
+
+
+def serial(lanes):
+    """The control: the lanes one after another, in order (vm, bench, then each other target)."""
+    return [lane() for lane in lanes]
+
+
+def vm_waits_for(fake, *calls, timeout=3.0):
+    """The vm runner returns once every call in `calls` was logged, or after `timeout`; `fake.vm_saw` says which."""
+
+    def hook():
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            with fake.lock:
+                if all(c in fake.calls for c in calls):
+                    fake.vm_saw = True
+                    return
+            time.sleep(0.02)
+        fake.vm_saw = False
+
+    fake.vm_hook = hook
+
+
+def overlap_holds(repo, live):
+    fake = Fake(repo.parent / "console-proof", boxes=(PROXY_BOX, HOST_BOX))
+    vm_waits_for(fake, ("deploy", "deploy_proxy"), ("record", "hostinger", "bbbb0001"))
+    rc, out = cycle(repo, fake, live=live)
+    return rc == 0 and fake.vm_saw, out
+
+
+def test_the_bench_deploy_and_a_no_ladder_box_finish_before_vm_returns(repo):
+    held, out = overlap_holds(repo, None)
+    assert held, out
+
+
+def test_control_serial_lanes_fail_the_overlap_case(repo):
+    held, _out = overlap_holds(repo, serial)
+    assert not held
+
+
+def test_a_ladder_charged_box_starts_only_after_vm(repo):
+    fake = Fake(
+        repo.parent / "console-proof", boxes=(HOST_BOX, LADDER_BOX), phases={"bbbb0002": RENET}
+    )
+    vm_waits_for(fake, ("record", "hostinger", "bbbb0001"))
+    rc, out = cycle(repo, fake)
+    assert rc == 0, out
+    assert fake.vm_saw
+    calls = fake.calls
+    assert calls.index(("record", "hostinger", "bbbb0002")) > calls.index(("vm-end",))
+
+
+def test_a_raising_lane_reds_itself_and_the_others_still_tick(repo, fake):
+    plain = fake.record
+
+    def record(tree, main, box, me):
+        if box.target == "bench":
+            raise OSError("ssh died")
+        return plain(tree, main, box, me)
+
+    fake.record = record
+    rc, out = cycle(repo, fake)
+    assert rc == 1
+    got = {s[0]: s[1] for s in steps(out)}
+    assert got["live:bench"] == "rc=1"
+    assert got["live:hostinger"] == "rc=0"
+    assert any("--plan-tick" in line and "bbbb0001" in line for line in out)
+
+
+def test_ladder_boxes_start_at_once_when_vm_is_no_target(repo):
+    fake = Fake(repo.parent / "console-proof", boxes=(LADDER_BOX,))
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert ("record", "hostinger", "bbbb0002") in fake.calls
 
 
 # --------------------------------------------------------------------------- independence of the live targets
 
 
-def serial_stop_at_first_red(targets, boxes, ctx):
-    """The control: live targets one after another, stopping at the first red."""
-    results = []
-    for target in targets:
-        result = proof_cycle.run_target(target, boxes, ctx)
+def serial_stop_at_first_red(lanes):
+    """The control: the lanes one after another, every lane after the first red one not run."""
+    results, red = [], False
+    for lane in lanes:
+        if red:
+            results.append([(name, proof_cycle.Outcome(1, "not run")) for name in lane.names])
+            continue
+        result = lane()
         results.append(result)
-        if result.rc:
-            results += [proof_cycle.Outcome(1, "not run")] * (len(targets) - len(results))
-            break
+        red = any(o.rc for _name, o in result)
     return results
 
 
@@ -377,6 +512,7 @@ def test_targets_narrow_the_live_step(repo, fake):
     assert steps(out) == [
         ["freeze", "rc=0"],
         ["preflight", "rc=0"],
+        ["prepare", "rc=0"],
         ["vm", "rc=0"],
         ["bench", "rc=0"],
         ["live:hostinger", "rc=0"],
@@ -385,8 +521,8 @@ def test_targets_narrow_the_live_step(repo, fake):
     assert [c for c in fake.calls if c[0] == "record"] == [("record", "hostinger", "bbbb0001")]
     assert "vm" not in fake.kinds()
     assert "deploy" not in fake.kinds()
-    assert "skipped" in out[2]
-    assert "no bench box" in out[3]
+    assert "skipped" in line_of(out, "vm")
+    assert "no bench box" in line_of(out, "bench")
 
 
 def test_an_unknown_target_refuses_before_any_step(repo, fake):
@@ -401,6 +537,7 @@ def test_the_default_targets_are_vm_and_every_live_target(repo, fake):
     assert [s[0] for s in steps(out)] == [
         "freeze",
         "preflight",
+        "prepare",
         "vm",
         "bench",
         *("live:%s" % t for t in proof_cycle.live_targets()),
@@ -462,10 +599,9 @@ def test_a_red_seat_reds_the_vm_step_and_starts_no_vm_check(repo, fake):
     fake.rcs["seat"] = 1
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out)[-1] == ["vm", "rc=1"]
-    assert "could not be seated at %s" % SHA[:12] in out[-1]
+    assert step_of(out, "vm") == ["vm", "rc=1"]
+    assert "could not be seated at %s" % SHA[:12] in line_of(out, "vm")
     assert "vm" not in fake.kinds()
-    assert "deploy" not in fake.kinds()
 
 
 def test_a_cycle_without_vm_seats_nothing(repo, fake):
@@ -533,13 +669,16 @@ def test_the_preflight_adds_vm_when_a_requested_box_needs_its_receipt(repo):
     assert [s[0] for s in steps(out)] == [
         "freeze",
         "preflight",
+        "prepare",
         "vm",
         "bench",
         "live:bench",
         "live:hostinger",
     ]
     kinds = fake.kinds()
-    assert kinds.index("admit") < kinds.index("seat") < kinds.index("vm") < kinds.index("deploy")
+    assert kinds.index("admit") < kinds.index("seat") < kinds.index("vm")
+    # The charged box waits for the green vm; the uncharged bench boxes do not.
+    assert fake.calls.index(("record", "hostinger", "bbbb0001")) > fake.calls.index(("vm-end",))
     preflight = next(line for line in out if line.startswith("step preflight"))
     assert "renet" in preflight
     assert LADDER_WHY in preflight
@@ -556,15 +695,17 @@ def test_an_unadmitted_ladder_stops_before_any_deploy_with_one_line(repo):
     )
     rc, out = cycle(repo, fake, targets=["bench", "hostinger"])
     assert rc == 1
-    assert steps(out)[-1] == ["ladder", "rc=1"]
+    assert step_of(out, "ladder") == ["ladder", "rc=1"]
     assert len([line for line in out if line.startswith("step ladder")]) == 1
-    line = out[-1]
+    line = line_of(out, "ladder")
     assert "renet" in line
     assert LADDER_WHY in line
     assert "2 box(es)" in line
     assert "vm_check --commit %s" % SHA in line
-    assert "deploy" not in fake.kinds()
-    assert "record" not in fake.kinds()
+    # The ladder-charged boxes are never recorded; the lanes run beside the red vm lane.
+    assert ("record", "hostinger", "bbbb0001") not in fake.calls
+    assert ("record", "bench", "aaaa0001") not in fake.calls
+    assert step_of(out, "live:hostinger")[1] == "rc=1"
 
 
 def test_an_admitted_ladder_runs_no_vm_for_live_targets(repo):
@@ -704,26 +845,29 @@ def test_first_refusal_falls_back_to_the_last_output_line():
 # --------------------------------------------------------------------------- the bound before the live step
 
 
-def test_a_stale_unconsumed_snapshot_is_re_synced_before_the_live_step(repo, fake):
+def test_a_snapshot_stale_after_the_prepare_is_re_synced_once_before_the_lanes(repo, fake):
     fake.stale = 1
     rc, out = cycle(repo, fake, targets=["hostinger"])
     assert rc == 0
     assert [s[0] for s in steps(out)] == [
         "freeze",
         "preflight",
+        "prepare",
+        "resync",
         "vm",
         "bench",
-        "resync",
         "live:hostinger",
     ]
-    assert len([c for c in fake.calls if c[0] == "freeze"]) == 2
+    assert fake.kinds().count("freeze") == 2
+    assert fake.kinds().count("prepare") == 2
 
 
-def test_a_stale_consumed_snapshot_reds_every_live_target(repo, fake):
-    fake.stale = 1
+def test_a_snapshot_still_stale_after_the_resync_stops_the_cycle(repo, fake):
+    fake.stale = 2
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out)[-2:] == [["live:bench", "rc=1"], ["live:hostinger", "rc=1"]]
+    assert steps(out)[-1] == ["resync", "rc=1"]
+    assert "vm" not in fake.kinds()
     assert "record" not in fake.kinds()
 
 
@@ -866,6 +1010,10 @@ def test_collect_boxes_reads_the_open_live_boxes(tmp_path):
         ("agent/plans/PLAN-undeclared.md", "hostinger", "renet-live", "eu-remote"),
     ]
     assert found[0].deploy == "bench-cache"
+    # The ladder phases come from the live registry: account-smoke on bench waits for the account
+    # phase, renet-live on hostinger (a renet-hash deploy) for the renet phase.
+    assert found[0].phases == frozenset({"account"})
+    assert found[1].phases == frozenset({"renet"})
     assert all(len(b.sig) == 8 for b in found)
     narrowed = proof_cycle.collect_boxes(tmp_path, ["hostinger"])
     assert [b.target for b in narrowed] == ["hostinger", "hostinger"]
@@ -977,8 +1125,8 @@ def test_a_red_drill_stops_before_vm_and_names_the_drill(repo, fake):
     fake.rcs["drill-backup-onprem"] = 3
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out)[-1] == ["drills", "rc=3"]
-    assert "drill backup-onprem: refused: backup-onprem failed" in out[-1]
+    assert step_of(out, "drills") == ["drills", "rc=3"]
+    assert "drill backup-onprem: refused: backup-onprem failed" in line_of(out, "drills")
     assert "vm" not in fake.kinds()
 
 
@@ -994,8 +1142,8 @@ def test_green_drills_that_leave_the_receipt_missing_stop_before_vm(repo, fake):
     fake.drills_leave_receipt_missing = True
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out)[-1][:2] == ["drills", "rc=1"]
-    assert "the receipt is still missing" in out[-1]
+    assert step_of(out, "drills") == ["drills", "rc=1"]
+    assert "the receipt is still missing" in line_of(out, "drills")
     assert "vm" not in fake.kinds()
 
 
@@ -1004,7 +1152,7 @@ def test_the_vm_step_still_reports_an_unmet_receipt_precondition(repo, fake):
     fake.rcs["vm"] = 77
     rc, out = cycle(repo, fake)
     assert rc == 1
-    assert steps(out)[-1] == ["vm", "rc=77"]
+    assert step_of(out, "vm") == ["vm", "rc=77"]
 
 
 def test_the_real_receipt_reader_is_vm_checks(monkeypatch):
