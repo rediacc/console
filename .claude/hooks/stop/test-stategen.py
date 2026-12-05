@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import shutil
 import tempfile
 
 import wl_stategen as G
@@ -157,5 +158,19 @@ with tempfile.TemporaryDirectory() as tmp:
     check(
         "the planted link was replaced by a real file", os.path.islink(G._cache_path(root)), False
     )
+
+    # An unwritable cache location costs the cache, never the listing that succeeded (review 52983051.1).
+    blocked = os.path.join(tmp, "blocked")
+    os.makedirs(blocked)
+    with open(os.path.join(blocked, ".ci"), "w", encoding="utf-8") as f:
+        f.write("a file where the cache directory should be")
+    shutil.copy(script, os.path.join(blocked, "run.sh"))
+    try:
+        got = G.fetch_leases(blocked)
+    except OSError as exc:
+        got = "OSError: %s" % exc
+    check("a cache that cannot be written still returns the listing", got, [{"id": "real-1"}])
+    # CONTROL: the same root with a writable cache returns the listing too.
+    check("control: a writable cache returns the listing", G.fetch_leases(root), [{"id": "real-1"}])
 
 T.exit()

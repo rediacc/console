@@ -148,7 +148,9 @@ def fetch_leases(root, ttl=CACHE_TTL):
         with contextlib.suppress(OSError):
             _write_cache(cache, {"error": "%s: %s" % (type(exc).__name__, _short(exc))})
         raise
-    _write_cache(cache, {"leases": data})
+    # A cache that cannot be written (read-only tree) costs the cache, not the listing that succeeded.
+    with contextlib.suppress(OSError):
+        _write_cache(cache, {"leases": data})
     return data
 
 
