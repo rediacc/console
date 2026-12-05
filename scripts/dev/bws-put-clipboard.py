@@ -6,7 +6,7 @@ Usage: scripts/dev/bws-put-clipboard.py NAME [NAME ...]
 
 The first form stores what the clipboard holds now in every NAME. The second clears the clipboard, then for each group prints its LABEL and waits (up to 10 minutes) for a new clipboard value, so a run of secrets needs only one copy click each.
 
-A value goes through a 0600 file to `bws_env put --from-file` (a path, so the value is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. The value is never printed, only its length. An entry that does not exist yet is created.
+A value goes through a 0600 file to `bws_env put --from-file` (a path, so the value is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. The value is never printed, only its length in bytes. An entry that does not exist yet is created. Only a trailing line end is dropped from the copy; a value with any other surrounding whitespace, a line break inside, or over 512 bytes is refused, and the clipboard is cleared on a refusal too.
 """
 
 import contextlib
@@ -21,10 +21,12 @@ WAIT_SECONDS = 600
 
 
 def read_clipboard() -> bytes:
-    """The clipboard's text, from Wayland first and the X11 selection second."""
+    """The clipboard's text, from Wayland first and the X11 selection second, with only a trailing line end dropped."""
     for cmd in (["wl-paste", "--no-newline"], ["xclip", "-o", "-selection", "clipboard"]):
         try:
-            out = subprocess.run(cmd, capture_output=True, check=False, timeout=5).stdout.strip()
+            out = subprocess.run(cmd, capture_output=True, check=False, timeout=5).stdout.rstrip(
+                b"\r\n"
+            )
         except (FileNotFoundError, subprocess.TimeoutExpired):
             continue
         if out:
@@ -52,8 +54,12 @@ def one_secret(value: bytes) -> str | None:
     """None when the value looks like one secret, else the refusal reason."""
     if not value:
         return "clipboard is empty"
-    if b"\n" in value or len(value) > 512:
-        return f"refused: the clipboard holds {len(value)} bytes over several lines, not one secret"
+    if b"\n" in value or b"\r" in value:
+        return "refused: the clipboard holds several lines, not one secret"
+    if len(value) > 512:
+        return f"refused: the clipboard holds {len(value)} bytes, over the 512-byte limit for one secret"
+    if value != value.strip():
+        return "refused: the clipboard value has surrounding whitespace; copy the secret alone"
     return None
 
 
@@ -125,7 +131,7 @@ def watch(groups: list[str]) -> int:
             clear_clipboard()
             rc = rc or 1
             continue
-        print(f"  got {len(value)} characters", flush=True)
+        print(f"  got {len(value)} bytes", flush=True)
         rc = store(value, names) or rc
     return rc
 
@@ -140,8 +146,10 @@ def main(argv: list[str]) -> int:
     reason = one_secret(value)
     if reason:
         print(reason, file=sys.stderr)
+        if value and not clear_clipboard():
+            print("the clipboard could not be cleared; it still holds the value", file=sys.stderr)
         return 1
-    print(f"clipboard: {len(value)} characters")
+    print(f"clipboard: {len(value)} bytes")
     return store(value, argv)
 
 
