@@ -314,10 +314,11 @@ ${dataSource ?? ''}`;
     type CsiFootprint = { pv: string; img: string; mapper: string; canonical: string };
     const csiFootprints = new Map<string, CsiFootprint>();
     // Each probe prints name=1 or name=0 so no exit code or `$` expansion has to cross the three shells of executeViaBridge.
+    // The `=0` marker is printed only after a bare `sudo true` succeeds, so a sudo failure (no marker) throws instead of reading as "absent".
     // Fails closed: a probe whose output lacks its `name=0|1` marker (bridge or ssh failure, empty stdout) or whose PV lookup exits non-zero throws, so it can never read as "absent".
     const csiProbe = async (fp: CsiFootprint): Promise<Record<string, boolean>> => {
       const flag = async (name: string, cmd: string): Promise<[string, boolean]> => {
-        const res = await w1.executeViaBridge(`sudo ${cmd} && echo ${name}=1 || echo ${name}=0`);
+        const res = await w1.executeViaBridge(`sudo ${cmd} && echo ${name}=1 || { sudo true && echo ${name}=0; }`);
         const m = new RegExp(`(?:^|\\s)${name}=([01])(?:\\s|$)`).exec(res.stdout);
         if (!m) {
           throw new Error(
