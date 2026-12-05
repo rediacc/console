@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 import io
 import json
+import os
 import pathlib
 
 import pytest
@@ -325,3 +326,17 @@ def test_the_drift_check_fails_on_the_pre_fix_pair() -> None:
     drift = _drift(tokens, pre_fix)
     assert len(drift) == 1, drift
     assert "Workers Containers Read" in drift[0], drift
+
+
+def test_wrangler_env_never_hands_the_break_glass_switch_to_a_child(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The child environment is read directly, not through the fake npx harness (which filters the name out of what it records)."""
+    monkeypatch.setenv("CF_BREAK_GLASS", "1")
+    monkeypatch.setenv("CF_EMAIL", "ops@example.invalid")
+    env = cf_auth.wrangler_env(cf_auth.Auth(token="minted", created=True), "acct")
+    assert "CF_BREAK_GLASS" not in env
+    assert env["CLOUDFLARE_API_TOKEN"] == "minted"
+    assert env["CLOUDFLARE_ACCOUNT_ID"] == "acct"
+    assert env["CF_EMAIL"] == "ops@example.invalid", "control: other names pass through"
+    assert os.environ["CF_BREAK_GLASS"] == "1", "this process keeps its own switch"
