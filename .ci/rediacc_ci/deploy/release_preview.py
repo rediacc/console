@@ -357,7 +357,16 @@ def create(
         )
         leftover = sorted(set(deploy_signer.TOKEN_RE.findall(signer_text)))
         if leftover or deploy_signer.PRIVATE_KEY in signer_text:
-            raise PreviewError("%s: the preview signer config is refused (%s)" % (SELF, leftover))
+            raise PreviewError(
+                "%s: the preview signer config is refused (%d unrendered token(s)%s)"
+                % (
+                    SELF,
+                    len(leftover),
+                    ", names %s" % deploy_signer.PRIVATE_KEY
+                    if deploy_signer.PRIVATE_KEY in signer_text
+                    else "",
+                )
+            )
         signer_config = _write(
             signer_dir / GENERATED_DIR / ("wrangler.%s.toml" % signer), signer_text
         )
@@ -423,18 +432,28 @@ def _delete_argv(resource: Resource) -> list[str]:
     return [*wrangler.ARGV, "delete", "--name", resource.name, "--force"]
 
 
-def _gone(resource: Resource, run: Runner, cwd: pathlib.Path) -> bool:
-    """Read the resource back: a D1 is gone when `d1 list` omits it, a Worker when `deployments list` no longer answers."""
+# What `wrangler deployments list` says for a Worker the account does not hold (Cloudflare error 10007); any other failure (auth, network, rate limit) says nothing about the Worker.
+WORKER_ABSENT_RE = re.compile(r"does not exist|not found|\b10007\b", re.IGNORECASE)
+
+
+def _gone(resource: Resource, run: Runner, cwd: pathlib.Path) -> tuple[bool, str]:
+    """Read the resource back: (gone, why not). A D1 is gone when `d1 list` omits it, a Worker when `deployments list` answers that it does not exist; a failed read of any other kind is not gone, and the reason names it."""
     if resource.kind == "d1":
         res = run([*wrangler.ARGV, "d1", "list", "--json"], cwd, None)
         if res.rc != 0:
-            return False
+            return False, "d1 list read failed (rc %d)" % res.rc
         try:
-            return all(row.get("name") != resource.name for row in json.loads(res.stdout))
+            if all(row.get("name") != resource.name for row in json.loads(res.stdout)):
+                return True, ""
         except (ValueError, AttributeError, TypeError):
-            return False
+            return False, "d1 list answered something unreadable"
+        return False, "still listed by d1 list"
     res = run([*wrangler.ARGV, "deployments", "list", "--name", resource.name, "--json"], cwd, None)
-    return res.rc != 0
+    if res.rc == 0:
+        return False, "still has deployments"
+    if WORKER_ABSENT_RE.search("%s\n%s" % (res.stdout, res.stderr)):
+        return True, ""
+    return False, "deployments list failed (rc %d) without saying the Worker is absent" % res.rc
 
 
 def teardown(
@@ -449,13 +468,15 @@ def teardown(
     survivors: list[Resource] = []
     for resource in reversed(state.resources):
         done = run(_delete_argv(resource), account_dir, None)
-        gone = done.rc == 0 and _gone(resource, run, account_dir)
+        gone, why = (
+            (False, "delete rc %d" % done.rc) if done.rc else _gone(resource, run, account_dir)
+        )
         state.record(
             "delete",
             resource.kind,
             resource.name,
             gone,
-            "read back as gone" if gone else "delete rc %d; still present or unreadable" % done.rc,
+            "read back as gone" if gone else "%s; not retired" % why,
         )
         if gone:
             _retire("d1" if resource.kind == "d1" else "script", resource.name, inventory)

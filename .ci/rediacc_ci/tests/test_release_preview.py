@@ -68,7 +68,11 @@ class World:
             self.workers.discard(tail[2])
         elif tail[:2] == ["deployments", "list"]:
             name = tail[tail.index("--name") + 1]
-            return deploy_signer.Result(0 if name in self.workers else 1, "[]", "")
+            if name in self.workers:
+                return deploy_signer.Result(0, "[]", "")
+            return deploy_signer.Result(
+                1, "", "This Worker does not exist on your account. [code: 10007]"
+            )
         return ok
 
 
@@ -323,6 +327,66 @@ def test_registry_a_planted_teardown_failure_leaves_exactly_one_registered_resou
     world = World("eu", fail=lambda argv: argv[3:5] == ["d1", "delete"])
     _stage(tree, world, inventory)
     assert _registered(inventory) == [db]
+
+
+def _worker_state() -> release_preview.State:
+    state = release_preview.State("eu", SHA8)
+    state.resources.append(release_preview.Resource("worker", "rel-x"))
+    return state
+
+
+def _runner(read: deploy_signer.Result) -> Callable[..., deploy_signer.Result]:
+    """Deletes succeed; the `deployments list` read answers READ."""
+
+    def run(argv: list[str], _cwd: pathlib.Path, _stdin: str | None) -> deploy_signer.Result:
+        if argv[3:5] == ["deployments", "list"]:
+            return read
+        return deploy_signer.Result(0, "", "")
+
+    return run
+
+
+def test_a_failed_deployments_read_is_not_a_gone_worker(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    """An auth error on the read-back says nothing about the Worker: it stays a survivor, its registry row stays, and the row names the failure."""
+    state = _worker_state()
+    run = _runner(deploy_signer.Result(1, "", "Authentication error [code: 10000]"))
+    survivors = release_preview.teardown(tree, state, run=run, inventory=inventory)
+    assert [r.name for r in survivors] == ["rel-x"]
+    detail = state.rows[-1]["detail"]
+    assert not state.rows[-1]["ok"]
+    assert "deployments list failed (rc 1)" in detail
+
+
+def test_a_worker_the_account_does_not_hold_reads_back_as_gone(
+    tree: pathlib.Path, inventory: pathlib.Path
+) -> None:
+    """Control: the not-found answer is what proves a delete."""
+    state = _worker_state()
+    run = _runner(
+        deploy_signer.Result(1, "", "This Worker does not exist on your account. [code: 10007]")
+    )
+    assert release_preview.teardown(tree, state, run=run, inventory=inventory) == []
+    assert state.rows[-1]["ok"]
+
+
+def test_the_leftover_token_refusal_prints_a_count_never_the_token(
+    tree: pathlib.Path, inventory: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = deploy_signer.render
+    monkeypatch.setattr(
+        deploy_signer,
+        "render",
+        lambda template, values: real(template, values) + "\nx = @SECRET_SHAPED@\n",
+    )
+    world = World("eu")
+    with pytest.raises(release_preview.CreateFailedError) as err:
+        _create(tree, world, inventory)
+    message = str(err.value)
+    assert "1 unrendered token(s)" in message
+    assert "SECRET_SHAPED" not in message
+    assert all("SECRET_SHAPED" not in r["detail"] for r in err.value.state.rows)
 
 
 def test_a_bad_sha_or_region_is_refused() -> None:
