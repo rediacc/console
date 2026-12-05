@@ -45,8 +45,8 @@ See juurutab rakenduse aadressil `app.example.com` koos TLS-iga. Andmebaasil pol
 1. Seadista masin üks kord ([Masina ülesseadmine](/et/docs/setup#infrastructure-configuration)):
 
    ```bash
-   rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
-     --cert-email admin@example.com --cf-dns-token <cloudflare-token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
+     --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 

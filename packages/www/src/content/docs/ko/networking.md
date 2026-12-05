@@ -45,8 +45,8 @@ TLS가 적용된 `app.example.com`에 앱을 배포합니다. 데이터베이스
 1. 머신을 한 번 구성합니다([머신 설정](/en/docs/setup#infrastructure-configuration)).
 
    ```bash
-   rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
-     --cert-email admin@example.com --cf-dns-token <cloudflare-token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
+     --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 

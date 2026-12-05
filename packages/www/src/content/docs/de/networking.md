@@ -45,8 +45,8 @@ Das stellt eine App unter `app.example.com` mit TLS bereit. Die Datenbank trägt
 1. Konfigurieren Sie die Maschine einmalig ([Maschineneinrichtung](/de/docs/setup#infrastructure-configuration)):
 
    ```bash
-   rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
-     --cert-email admin@example.com --cf-dns-token <cloudflare-token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
+     --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 

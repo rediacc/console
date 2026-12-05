@@ -22,7 +22,7 @@ Sertifikaadid antakse automaatselt välja Let's Encrypti kaudu Cloudflare'i DNS-
 2. Salvesta see ja tee konfiguratsiooni push:
 
    ```bash
-   rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token <token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 

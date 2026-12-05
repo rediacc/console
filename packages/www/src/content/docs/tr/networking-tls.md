@@ -22,7 +22,7 @@ Sertifikalar, Cloudflare DNS-01 sınamasıyla Let's Encrypt üzerinden otomatik 
 2. Onu saklayın ve yapılandırmayı push edin:
 
    ```bash
-   rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token <token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 

@@ -43,8 +43,8 @@ This deploys an app at `app.example.com` with TLS. The database carries no Traef
 1. Configure the machine once ([Machine Setup](/en/docs/setup#infrastructure-configuration)):
 
    ```bash
-   rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
-     --cert-email admin@example.com --cf-dns-token <cloudflare-token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
+     --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 

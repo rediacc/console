@@ -17,11 +17,11 @@ A machine that serves repositories on the internet needs a base domain, its publ
 ## Configure a machine
 
 ```bash
-rdc machine infra set server-1 \
+printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
   --public-ipv4 203.0.113.50 \
   --base-domain example.com \
   --cert-email admin@example.com \
-  --cf-dns-token <cloudflare-api-token>
+  --cf-dns-token -
 ```
 
 | Option | Scope | Description |

@@ -22,7 +22,7 @@ Ogni certificato viene emesso automaticamente tramite Let's Encrypt con la sfida
 2. Memorizzalo e invia la configurazione:
 
    ```bash
-   rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token <token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 

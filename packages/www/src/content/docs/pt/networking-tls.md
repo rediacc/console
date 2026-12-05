@@ -22,7 +22,7 @@ Os certificados são emitidos automaticamente através do Let's Encrypt com o de
 2. Guarde-o e faça push da configuração:
 
    ```bash
-   rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token <token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 

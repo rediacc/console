@@ -45,8 +45,8 @@ sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
 1. اضبط الجهاز مرة واحدة ([إعداد الجهاز](/ar/docs/setup#infrastructure-configuration)):
 
    ```bash
-   rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
-     --cert-email admin@example.com --cf-dns-token <cloudflare-token>
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
+     --cert-email admin@example.com --cf-dns-token -
    rdc machine infra push server-1
    ```
 
