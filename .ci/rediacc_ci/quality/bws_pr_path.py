@@ -771,14 +771,23 @@ def _environment_name(body: dict) -> str | None:
     return env if isinstance(env, str) else None
 
 
+_ALL_SECRETS_RE = re.compile(r"toJSON\(\s*secrets\s*\)")
+
+
+def _reads_release_token(node: object) -> bool:
+    """True when `node` names RELEASE_CRED_NAME or dumps every secret (`toJSON(secrets)`), which reaches the token without the name."""
+    text = json.dumps(node, default=str)
+    return RELEASE_CRED_NAME in text or _ALL_SECRETS_RE.search(text) is not None
+
+
 def rule_iv(wf_dir: pathlib.Path, root: pathlib.Path) -> tuple[list[str], int]:
-    """Rule (iv): every job that reads RELEASE_CRED_NAME names `environment: release`, in every workflow, reachable on a pull request or not.
+    """Rule (iv): every job that reads RELEASE_CRED_NAME (by name or through `toJSON(secrets)`) names `environment: release`, in every `.yml` and `.yaml` workflow, reachable on a pull request or not.
 
     The environment's deployment policy (main only) is what keeps the token from a PR run; a job that reads it outside the environment sees an empty value and misleads the reader into treating it as an ordinary repository secret. Returns (problems, compliant readers). A `uses:` job cannot name an environment, so a caller that references the token is refused too: the called workflow's own job reads it.
     """
     problems: list[str] = []
     ok = 0
-    for path in sorted(wf_dir.glob("*.yml")):
+    for path in sorted([*wf_dir.glob("*.yml"), *wf_dir.glob("*.yaml")]):
         label = _rel(path, root)
         try:
             doc = workflows.parse(path.read_text(encoding="utf-8"))
@@ -788,7 +797,7 @@ def rule_iv(wf_dir: pathlib.Path, root: pathlib.Path) -> tuple[list[str], int]:
         if not isinstance(doc, dict):
             continue
         top = {k: v for k, v in doc.items() if k != "jobs"}
-        if RELEASE_CRED_NAME in json.dumps(top, default=str):
+        if _reads_release_token(top):
             problems.append(
                 "rule (iv) %s reads %s outside any job; a workflow-level value cannot name an environment. "
                 "Fix: read it in the release job that carries `environment: %s`."
@@ -796,7 +805,7 @@ def rule_iv(wf_dir: pathlib.Path, root: pathlib.Path) -> tuple[list[str], int]:
             )
         jobs = doc.get("jobs")
         for job_id, body in jobs.items() if isinstance(jobs, dict) else []:
-            if not isinstance(body, dict) or RELEASE_CRED_NAME not in json.dumps(body, default=str):
+            if not isinstance(body, dict) or not _reads_release_token(body):
                 continue
             if isinstance(body.get("uses"), str):
                 problems.append(

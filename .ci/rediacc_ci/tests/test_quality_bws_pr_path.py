@@ -440,3 +440,41 @@ def test_a_release_token_planted_into_a_real_release_job_without_the_environment
     assert res.rc == 1
     assert gate.fired_rules(res.stderr) == {"iv"}, res.stderr
     assert "cd-release-stable.yml:promote" in "\n".join(res.stderr)
+
+
+def _iv_dir(tmp: pathlib.Path, name: str, text: str) -> pathlib.Path:
+    wf = tmp / "wf"
+    wf.mkdir()
+    (wf / name).write_text(text, encoding="utf-8")
+    return wf
+
+
+_IV_JOB = "on: push\njobs:\n  j:\n    runs-on: ubuntu-latest\n%s    steps:\n      - run: %s\n"
+
+
+def test_rule_iv_inspects_a_yaml_suffixed_workflow(tmp_path: pathlib.Path) -> None:
+    wf = _iv_dir(tmp_path, "w.yaml", _IV_JOB % ("", "echo ${{ secrets.%s }}" % RELEASE_TOKEN))
+    problems, _ = gate.rule_iv(wf, tmp_path)
+    assert any("w.yaml:j" in p and RELEASE_TOKEN in p for p in problems), problems
+
+
+def test_rule_iv_counts_a_yaml_suffixed_compliant_reader(tmp_path: pathlib.Path) -> None:
+    wf = _iv_dir(
+        tmp_path,
+        "w.yaml",
+        _IV_JOB % ("    environment: release\n", "echo ${{ secrets.%s }}" % RELEASE_TOKEN),
+    )
+    assert gate.rule_iv(wf, tmp_path) == ([], 1)
+
+
+def test_rule_iv_refuses_a_reader_that_dumps_every_secret(tmp_path: pathlib.Path) -> None:
+    wf = _iv_dir(tmp_path, "w.yml", _IV_JOB % ("", "echo '${{ toJSON(secrets) }}'"))
+    problems, _ = gate.rule_iv(wf, tmp_path)
+    assert any("w.yml:j" in p and "environment: release" in p for p in problems), problems
+
+
+def test_rule_iv_is_silent_for_a_job_that_reads_no_token(tmp_path: pathlib.Path) -> None:
+    wf = _iv_dir(
+        tmp_path, "w.yml", _IV_JOB % ("", "echo ${{ secrets.OTHER }} ${{ toJSON(github) }}")
+    )
+    assert gate.rule_iv(wf, tmp_path) == ([], 0)
