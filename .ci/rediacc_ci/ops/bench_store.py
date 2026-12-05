@@ -82,7 +82,7 @@ process.stdin.on('end', () => {
   } catch {
     process.exit(2);
   }
-  // A malformed answer is a broken check (exit 2), never "the code does not open the store".
+  // A missing or empty field is a malformed answer, a broken check (exit 2). A present but wrong code, salt or serverSecret only derives another key and fails the GCM authentication below (exit 1): no check can tell those from a wrong code.
   for (const field of ['code', 'salt', 'serverSecret', 'wrappedCek']) {
     if (typeof m[field] !== 'string' || m[field] === '') process.exit(2);
   }
