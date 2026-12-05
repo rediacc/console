@@ -630,6 +630,23 @@ def test_a_quiet_model_has_no_staffing_order(root):
     assert S.staffing_order(model, me8=ME[:8]) == ""
 
 
+def test_a_blocker_closed_by_ruling_unlocks_with_closes_not_ticks(root):
+    """Review dd42fab1.2: the compiler writes the unlock verb; a blocker CLOSED-BY-RULING is closed by the lead, a landed one is ticked."""
+    boxes = dict(BOXES)
+    boxes["W4"] = "- [ ] W4 [writer] the reader in `docs/fx/w4.py`. Depends on: R1\n"
+    sigs = _rewrite(root, boxes)
+    w4 = _row(_compile(root, bindings={}), "W4", sigs)
+    assert w4.cls == "CODE-START"
+    assert "the lead closes R1" in w4.unlock
+    assert "ticks R1" not in w4.unlock
+    # Silent control: the same box behind a LANDED-UNTICKED blocker says ticks.
+    boxes["W4"] = "- [ ] W4 [writer] the reader in `docs/fx/w4.py`. Depends on: W2\n"
+    sigs = _rewrite(root, boxes)
+    ctl = _row(_compile(root, bindings=_bindings()), "W4", sigs)
+    assert "the lead ticks W2" in ctl.unlock
+    assert "closes" not in ctl.unlock
+
+
 def test_the_module_docstring_names_both_unlock_verbs():
     """Review 6b3ab3a7.1: the compiler writes "the lead closes X" for a blocker closed by ruling, so rule 7's text says both."""
     assert '"the lead ticks or closes X"' in S.__doc__
