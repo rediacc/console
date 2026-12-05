@@ -9,7 +9,7 @@ WHAT IT DOES. Every scope this module makes is `systemd-run --user --scope` with
 
 LIMITS. Derived from MemTotal unless set: `MemoryHigh` = 30%, `MemoryMax` = 37.5%, `MemorySwapMax` = 6.25% (18.3 / 22.9 / 3.8 GiB on a 61 GiB host). The measurement behind them: libvirt's `machine.slice` is capped at 28 GiB (about 46% of that host), the largest single gate peak in `.ci/cache/gate-durations.json` is 8.4 GiB (`check:ci-account-backup` at 24 workers; `check:test-cli` 7.3 GiB at 13), and the 24 largest gate peaks sum to 76 GiB, which is why an uncapped full run can overrun the host. The ci runner reads the scope's limit back (`scripts/lib/host-memory.mjs`) and admits gates only into 75% of the headroom left under it. `REDIACC_SCOPE_MEMORY_HIGH`, `REDIACC_SCOPE_MEMORY_MAX` and `REDIACC_SCOPE_MEMORY_SWAP_MAX` override one each, in systemd's syntax (`20G`, `512M`, a byte count, or `infinity`).
 
-FALLBACK. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
+FALLBACK. When MemTotal is unreadable and no override is set, no memory cap can be derived: a lease keeps its CPU-weight scope, a `--heavy` run goes unscoped, and one stderr line says so. When `systemd-run` is missing, the user manager does not delegate the controllers the scope needs, or there is no user session bus (CI runners, containers), the command runs unwrapped, still with the worker cap of a lease, and one line on stderr says why.
 """
 
 from __future__ import annotations
@@ -119,7 +119,7 @@ def plan(
     is_lease=is_lease_root,
     bus=None,
 ):
-    """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else, or a run already inside such a scope, is unchanged. `note` is the one stderr line of a fallback, else None."""
+    """The (argv, env, note) to run. A lease root (unless the verb is `vm:check`) or a `heavy` run is wrapped in one user scope carrying the memory limits, plus the low CPU weight for a lease; anything else, or a run already inside such a scope, is unchanged. `note` is the one stderr line of a fallback, else None; it is also set when no memory limit is known (MemTotal unreadable, no override), where a heavy run goes unscoped and a lease keeps its CPU-weight scope without a memory cap."""
     env = dict(env)
     if env.get(MARK):
         return list(argv), env, None
@@ -136,6 +136,13 @@ def plan(
     else:
         tail = "; running without a memory cap"
     memory = memory_limits(env, mem_total)
+    uncapped = (
+        None
+        if memory
+        else "lease_weight: MemTotal unreadable and no REDIACC_SCOPE_MEMORY_* override set; no memory cap applies"
+    )
+    if uncapped and not lease:
+        return list(argv), env, uncapped + "; running unscoped"
     needed = (("cpu",) if lease else ()) + (("memory",) if memory else ())
     runner = which("systemd-run")
     if not runner:
@@ -152,7 +159,7 @@ def plan(
         return list(argv), env, "lease_weight: no user session bus" + tail
     props = ([WEIGHT] if lease else []) + memory
     flags = [x for p in props for x in ("-p", p)]
-    return [runner, "--user", "--scope", "--quiet", *flags, *argv], env, None
+    return [runner, "--user", "--scope", "--quiet", *flags, *argv], env, uncapped
 
 
 def finish(rc, cmd):

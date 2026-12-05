@@ -94,9 +94,29 @@ def test_a_malformed_override_is_refused():
         _plan(env={"REDIACC_SCOPE_MEMORY_HIGH": "20 GB"})
 
 
-def test_unknown_memtotal_keeps_the_scope_without_memory_limits():
+def test_unknown_memtotal_keeps_a_lease_scope_without_memory_limits_and_says_so():
+    """Review 0b1a77bd.1: the memory guard no longer fails open silently."""
     argv, _, note = _plan(total=None)
     assert _props(argv) == ["CPUWeight=20"]
+    assert note is not None
+    assert "MemTotal unreadable" in note
+    assert "no memory cap" in note
+
+
+def test_unknown_memtotal_runs_a_heavy_run_unscoped_and_says_so():
+    argv, env, note = _plan(
+        ["sh", "-c", "x"], pathlib.Path("/repo"), {"A": "b"}, heavy=True, total=None
+    )
+    assert argv == ["sh", "-c", "x"]
+    assert env[lw.MARK] == "1"
+    assert "MemTotal unreadable" in note
+    assert "unscoped" in note
+
+
+def test_unknown_memtotal_with_an_override_is_silent():
+    """Silent control: one override is a known limit, so the scope carries it and no line is printed."""
+    argv, _, note = _plan(total=None, env={"REDIACC_SCOPE_MEMORY_MAX": "20G"})
+    assert _props(argv) == ["CPUWeight=20", "MemoryMax=20G"]
     assert note is None
 
 
