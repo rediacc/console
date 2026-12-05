@@ -18,7 +18,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.dev import lease_snapshot as LS
-from rediacc_ci.dev import worktree_lease
+from rediacc_ci.dev import worktree, worktree_lease
 
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "t",
@@ -289,17 +289,25 @@ def test_a_lone_spawn_builds_once_and_leaves_no_mark(world, monkeypatch):
     assert "fx-sf3" in json.loads(target.read_text(encoding="utf-8"))["leases"]
 
 
-def test_the_module_doc_does_not_claim_a_verb_calls_spawn_write():
-    """The wiring is not in the verbs yet (reviews e9fd247e.1, c67c77b6.3): the doc says so, and this fails once a verb calls it, so the doc is revisited then."""
-    callers = []
-    for path in (paths.CI_DIR / "rediacc_ci").rglob("*.py"):
-        if path.name == "lease_snapshot.py" or "tests" in path.parts:
-            continue
-        if "spawn_write(" in path.read_text(encoding="utf-8"):
-            callers.append(path.name)
-    doc = LS.__doc__
-    if callers:
-        assert "no verb" not in doc, "a verb now calls spawn_write (%s): fix the doc" % callers
-    else:
-        assert "no verb" in doc
-        assert "calls it yet" in doc
+@pytest.mark.parametrize("verb", ["lease", "commit", "land", "gc", "leases"])
+def test_the_lease_changing_verbs_start_the_snapshot_build(verb, monkeypatch):
+    """c67c77b6.3, e9fd247e.1: lease, commit and land each end with `spawn_write`; the control verbs that change no lease do not."""
+    spawned = []
+    monkeypatch.setattr(LS, "spawn_write", spawned.append)
+    monkeypatch.setitem(worktree.COMMANDS, verb, lambda _args: 0)
+    assert worktree.main([verb]) == 0
+    assert bool(spawned) is (verb in ("lease", "commit", "land"))
+    # A refused verb changed no lease, so it starts no build.
+    spawned.clear()
+    monkeypatch.setitem(worktree.COMMANDS, verb, lambda _args: 1)
+    assert worktree.main([verb]) == 1
+    assert not spawned
+
+
+def test_a_failed_snapshot_spawn_never_fails_the_verb(monkeypatch):
+    def boom(_root):
+        raise OSError("no fork")
+
+    monkeypatch.setattr(LS, "spawn_write", boom)
+    monkeypatch.setitem(worktree.COMMANDS, "lease", lambda _args: 0)
+    assert worktree.main(["lease"]) == 0

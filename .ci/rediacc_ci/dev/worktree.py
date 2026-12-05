@@ -49,6 +49,7 @@ from rediacc_ci.dev import (
     land_blame,
     landing,
     landing_promote,
+    lease_snapshot,
     proof_cycle,
     worktree_commit,
     worktree_lease,
@@ -944,6 +945,18 @@ COMMANDS = {
 }
 
 
+# The verbs that change a lease: each, once it succeeds (a refusal leaves nothing changed, nor a stray cache file in the repository), ends by starting the guard's snapshot build, which is single-flight (`lease_snapshot.write`).
+SNAPSHOT_VERBS = ("lease", "commit", "land")
+
+
+def _refresh_snapshot() -> None:
+    """Start the detached snapshot build; a verb never fails on it, and the guard reads a stale file as such."""
+    try:
+        lease_snapshot.spawn_write(paths.repo_root())
+    except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as exc:
+        log.warn("the lease snapshot was not refreshed: %s" % exc)
+
+
 def main(argv: list[str]) -> int:
     """`worktree <command> [args]`. Help is decided from argv alone, before any git call (D1)."""
     command = argv[0] if argv else ""
@@ -965,7 +978,10 @@ def main(argv: list[str]) -> int:
     if any(arg in HELP_FLAGS for arg in rest):
         sys.stdout.write(SUBCOMMAND_HELP[command])
         return 0
-    return handler(rest)
+    rc = handler(rest)
+    if rc == 0 and command in SNAPSHOT_VERBS:
+        _refresh_snapshot()
+    return rc
 
 
 if __name__ == "__main__":
