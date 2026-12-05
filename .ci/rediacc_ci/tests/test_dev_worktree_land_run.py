@@ -1839,6 +1839,32 @@ def test_batch_tail_a_lease_collected_mid_batch_is_a_note_and_the_others_finish(
     assert "(l2)" in summary[0], lines
 
 
+def test_batch_tail_a_lease_collected_mid_batch_keeps_its_holds_and_the_others_release_theirs(
+    repo, tmp_path
+):
+    """The holds step names only the leases whose tail ran to the end: a lease whose record a gc removed at its own gc step is left out, and its note says its holds are skipped."""
+    gates, _runs = fake_gates(tmp_path)
+    made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2, 3)]
+    item, calls, _sha = made[1]
+
+    def collected_gc():
+        calls.ran.append("gc")
+        raise lease.LeaseRefusedError("no lease record l2")
+
+    gone = item._replace(steps=item.steps._replace(gc=collected_gc))
+    seen: list = []
+
+    def holds(landed, _emit):
+        seen.append([name for name, _m in landed])
+        return 0
+
+    rc, lines = land_batch([made[0][0], gone, made[2][0]], gates=gates, holds=holds)
+    assert rc == 1, lines
+    assert seen == [["l1", "l3"]], seen
+    note = next(line for line in lines if line.startswith("note: lease l2:"))
+    assert "close-items and holds are skipped" in note, note
+
+
 def test_control_batch_tail_a_lease_error_with_its_record_present_still_stops(repo, tmp_path):
     """Only a GONE record is a note: a step failing while the record is still there is a real error and is raised as before."""
     gates, _runs = fake_gates(tmp_path)
@@ -4558,6 +4584,17 @@ def test_control_batch_gc_failing_for_another_reason_still_fails(repo, tmp_path)
         made = batch_lease(repo, "l1", {"g%d.txt" % n: "x\n"})
         rc, lines = land_batch([_gc_step(made, rows, 1)], gates=gates)
         assert rc == 1, (rows, lines)
+        assert not any(line.startswith("note: lease l1: landed") for line in lines), lines
+
+
+def test_control_batch_gc_failing_with_any_code_but_1_is_not_a_kept_live_note(repo, tmp_path):
+    """The kept-live reading is gc's own rc 1 (not fully removed); another failing code with the same one KEEP row is still a failure."""
+    gates, _runs = fake_gates(tmp_path)
+    for n, code in enumerate((2, 127)):
+        made = batch_lease(repo, "l1", {"h%d.txt" % n: "x\n"})
+        rc, lines = land_batch([_gc_step(made, KEEP_LIVE, code)], gates=gates)
+        assert rc == 1, (code, lines)
+        assert "step gc l1 rc=%d 0s" % code in lines, lines
         assert not any(line.startswith("note: lease l1: landed") for line in lines), lines
 
 

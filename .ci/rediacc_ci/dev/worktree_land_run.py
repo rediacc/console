@@ -3184,7 +3184,7 @@ def _tail_call(live, entry, call, run, gone):
             raise
         gone.append(name)
         run.emit(
-            "note: lease %s: its record is gone (%s): a gc collected it after its picks landed, so its ticks, review-commit, gc and close-items are skipped and the other leases go on; its landed commits (%s) stay, and the boxes and items they serve are ticked by hand"
+            "note: lease %s: its record is gone (%s): a gc collected it after its picks landed, so its ticks, review-commit, gc, close-items and holds are skipped and the other leases go on; its landed commits (%s) stay, and the boxes and items they serve are ticked by hand"
             % (name, exc, " ".join(sha[:12] for _l, sha in entry.ctx.landed) or "none")
         )
         return None
@@ -3259,7 +3259,7 @@ def _batch_tail(landed, outcome, me, run, kw):
             rc, gc_lines = done
             for line in gc_lines:
                 emit(line)
-            kept = _gc_kept_live(gc_lines) if rc else None
+            kept = _gc_kept_live(gc_lines) if rc == 1 else None
             if kept:
                 emit(
                     "note: lease %s: landed, and gc kept the tree for a live reason (%s); the scheduled sweep collects it once that ends, so this is not a failure"
@@ -3286,6 +3286,7 @@ def _batch_tail(landed, outcome, me, run, kw):
     # One copy for the whole batch into the landing tree, after every lease's own tail (operator rulings ASKED 2026-12-05).
     if ticked and branch_sync.is_landing(live):
         run.step("sync-to-dev", branch_sync.land_tail(live, emit))
+    # A lease in `gone` is left out: its tail did not run, so the holds its landed messages name stay (the note `_tail_call` printed says so).
     _release_holds(
         kw.get("holds"),
         [(e.item.plan.lease_id, e.messages) for e in ready if e.item.plan.lease_id not in gone],
