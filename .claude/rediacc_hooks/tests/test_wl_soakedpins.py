@@ -414,6 +414,15 @@ def test_a_task_the_ledger_does_not_declare_is_not_used(tmp_path) -> None:
     assert SP.resolve_task(tmp_path) is None
 
 
+def test_a_task_that_is_only_a_piece_of_a_declared_id_is_not_declared(tmp_path) -> None:
+    """Review a635e2d1.2: a prefix of a declared id is not declared; the whole id is (control)."""
+    (tmp_path / "agent/worklist").mkdir(parents=True)
+    (tmp_path / "agent/worklist/epics.jsonl").write_text('{"id": "29d3123a", "covers": []}\n')
+    assert not SP.task_declared(tmp_path, "29d312")
+    assert not SP.task_declared(tmp_path, "9d3123a")
+    assert SP.task_declared(tmp_path, "29d3123a")
+
+
 def test_a_report_older_than_this_run_is_not_committed(tmp_path) -> None:
     _bump_repo(tmp_path)
     assert SP.commit_report(tmp_path, since=time.time() + 60)["state"] == "none"

@@ -48,10 +48,15 @@ def _declared_epics(root):
         return None
 
 
+def _in_ledger(ledger, task):
+    """True when `task` is a whole quoted id in the ledger text, never a prefix or a piece of a longer one (review a635e2d1.2)."""
+    return '"%s"' % task in ledger
+
+
 def task_declared(root, task):
     """True when `task` is an id the epic ledger declares. An absent ledger declares nothing: the check fails closed (review d1592fc1.2)."""
     ledger = _declared_epics(root)
-    return bool(task) and ledger is not None and str(task) in ledger
+    return bool(task) and ledger is not None and _in_ledger(ledger, task)
 
 
 def resolve_task(root, git=None):
@@ -69,7 +74,7 @@ def resolve_task(root, git=None):
             continue
         for body in out.split("\x00"):
             for task in reversed(_TASK_RE.findall(body)):
-                if task in ledger:
+                if _in_ledger(ledger, task):
                     return task
     return None
 
