@@ -732,6 +732,11 @@ def _land_like():
     )
 
 
+def _no_land():
+    """A live process whose command line is no land and no `worktree sync`. Not this test's own pid: the shared rule (`land_preflight.land_holder_alive`) always counts the calling process as its own holder."""
+    return subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+
+
 def test_a_land_lock_naming_a_live_pid_holds_the_commit_note(world):
     sha = _fresh_review(world)
     holder = _land_like()
@@ -747,15 +752,25 @@ def test_a_land_lock_naming_a_live_pid_holds_the_commit_note(world):
 def test_e266e2b6_a_land_lock_naming_a_live_pid_that_is_no_land_prints_the_note(world):
     """Finding #e266e2b6: a pid that answers `kill -0` and is no `worktree land` (this test's own, a reused pid, a zombie) holds no lock, by the rule the land itself takes a stale lock over."""
     sha = _fresh_review(world)
-    _land_lock(world).write_text("%d\n" % os.getpid(), encoding="utf-8")
-    assert not R.pick_sequence_active(world.repo)
+    other = _no_land()
+    try:
+        _land_lock(world).write_text("%d\n" % other.pid, encoding="utf-8")
+        assert not R.pick_sequence_active(world.repo)
+    finally:
+        other.kill()
+        other.wait()
     _assert_noted(world, sha)
 
 
 def test_e266e2b6_the_stop_hook_reads_the_land_lock_by_the_same_rule(world):
     checks = wlfix.import_wl("wl_checks")
-    _land_lock(world).write_text("%d lease-x\n" % os.getpid(), encoding="utf-8")
-    assert not checks.land_lock_held(world.repo), "a live pid that is no land holds nothing"
+    other = _no_land()
+    try:
+        _land_lock(world).write_text("%d lease-x\n" % other.pid, encoding="utf-8")
+        assert not checks.land_lock_held(world.repo), "a live pid that is no land holds nothing"
+    finally:
+        other.kill()
+        other.wait()
     holder = _land_like()
     try:
         _land_lock(world).write_text("%d lease-x\n" % holder.pid, encoding="utf-8")

@@ -162,13 +162,13 @@ def test_e266e2b6_the_command_line_of_this_process_is_read_from_proc():
     assert words is None or words, "a live process has an argv wherever /proc is read"
 
 
-def test_e266e2b6_the_stop_hook_and_the_review_hook_read_the_holder_by_the_same_words():
-    """`wl_checks.land_lock_held` and `wl_review._land_lock_live` cannot import this package, so each carries the rule; the three word lists are held equal here."""
+def test_e266e2b6_the_stop_hook_and_the_review_hook_read_the_holder_by_this_rule():
+    """`wl_checks.land_holder_alive` and `wl_review._land_holder_alive` call `land_holder_alive` here, through the canonical hop, and carry no word list of their own (a copy missed a running `worktree sync`); their behaviour is driven in .claude/rediacc_hooks/tests/test_wl_land_holder_shared.py."""
     for name in ("wl_checks.py", "wl_review.py"):
         source = (paths.hooks_stop_dir() / name).read_text(encoding="utf-8")
-        found = re.search(r"^LAND_WORDS = (\(.+\))$", source, re.MULTILINE)
-        assert found, "%s names the words of a running land" % name
-        assert found.group(1) == repr(lp.LAND_WORDS).replace("'", '"'), name
+        assert not re.search(r"^LAND_WORDS = ", source, re.MULTILINE), name
+        assert 'import_from_ci("rediacc_ci.dev.land_preflight")' in source, name
+        assert "preflight.land_holder_alive(pid, cmdline=cmdline)" in source, name
 
 
 def test_a_running_worktree_sync_holds_the_lock():

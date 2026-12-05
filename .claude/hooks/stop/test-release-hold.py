@@ -153,9 +153,15 @@ def land_lock_cases(drive):
                 holder.wait()
             check("a lock naming a live land keeps the check silent", blocks, [])
             check("...and reports the landing note", notes, [M.N_WORKTREE_LANDING % "lease1"])
-            with open(lock, "w") as f:
-                f.write("%d lease-x\n" % os.getpid())
-            notes, blocks = drive(False, False, False, land=None, cwd=repo)
+            # Not this process's own pid: the shared rule (land_preflight.land_holder_alive) always counts the caller as its own holder.
+            other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+            try:
+                with open(lock, "w") as f:
+                    f.write("%d lease-x\n" % other.pid)
+                notes, blocks = drive(False, False, False, land=None, cwd=repo)
+            finally:
+                other.kill()
+                other.wait()
             check("a lock naming a live pid that is no land blocks", blocks, ["worktree-unlanded"])
             with open(lock, "w") as f:
                 f.write("%d lease-x\n" % child.pid)

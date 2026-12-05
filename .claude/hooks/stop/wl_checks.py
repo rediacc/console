@@ -7,6 +7,7 @@ import contextlib
 import datetime
 import functools
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -3163,26 +3164,35 @@ def argv_land(words):
     return any(w in ("--all", "--batch", "--batch-all") for w in rest[2:])
 
 
-# The argv words of a running land (`python3 -m rediacc_ci worktree land ...`), which the holder of the land lock carries; `.ci/rediacc_ci/dev/land_preflight.py` holds the same tuple and test_dev_land_preflight.py holds the copies equal.
-LAND_WORDS = ("worktree", "land")
+def _land_preflight():
+    """`rediacc_ci.dev.land_preflight`, the one rule for the holder of the land lock, through the canonical hop (`.claude/rediacc_hooks/syspath.py` `import_from_ci`); ImportError when it cannot load."""
+    helper = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+    spec = importlib.util.spec_from_file_location("_wl_checks_syspath", helper)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load %s" % helper)
+    syspath = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(syspath)
+    return syspath.import_from_ci("rediacc_ci.dev.land_preflight")
 
 
 def land_holder_alive(pid, proc="/proc"):
-    """True while the pid a land lock names can still be the land that wrote it (finding #e266e2b6, the rule of `land_preflight.land_holder_alive`): it answers `kill -0` and its command line is a land's. A killed land left unreaped answers as a zombie with an empty argv, and a pid the kernel handed to another program answers with that program's; neither holds the lock. A command line that cannot be read holds it, since the holder cannot be shown gone."""
+    """True while the pid a land lock names can still be its holder: `land_preflight.land_holder_alive`, the rule the land itself applies (a running `worktree land` or `worktree sync`; a pid `kill -0` reports gone, a zombie and a pid that is another program hold nothing; a command line that cannot be read holds the lock), read here over `proc`. A rule that cannot load holds the lock too, since its holder cannot be shown gone."""
+
+    def cmdline(p):
+        try:
+            raw = pathlib.Path(proc, str(p), "cmdline").read_bytes()
+        except FileNotFoundError:
+            return [] if os.path.isdir(os.path.join(proc, "self")) else None
+        except OSError:
+            return None
+        return [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
+
     try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except OSError:
-        pass
-    try:
-        raw = pathlib.Path(proc, str(pid), "cmdline").read_bytes()
-    except FileNotFoundError:
-        return not os.path.isdir(os.path.join(proc, "self"))
-    except OSError:
+        preflight = _land_preflight()
+    except ImportError as exc:
+        note_read_failure("land-holder", exc)
         return True
-    words = [word.decode("utf-8", "replace") for word in raw.split(b"\0") if word]
-    return all(word in words for word in LAND_WORDS)
+    return preflight.land_holder_alive(pid, cmdline=cmdline)
 
 
 # ---- RED NOT ROUTED TO ITS WRITER (operator ruling #c5ade565 (c), ASKED 2026-12-05): a bug found after a writer finished goes back to THAT writer. A batch landing writes one repair brief per new red area under `<git-common-dir>/rediacc-land-briefs/`, and its `writers:` line names the `Writer-Agent` ids of the leases the red belongs to (rediacc_ci.dev.land_delta.brief). The block holds while a brief names a writer of this session and the lead's transcript shows no SendMessage to any of its writers since the brief was written; evidence as `resume-dead-agent` reads it (wl_roster_resume.parent_facts). A brief with no writer, a writer of another session and a brief already answered stay silent.
