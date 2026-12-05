@@ -5344,7 +5344,9 @@ def clone_lock_path(clone: pathlib.Path) -> pathlib.Path:
 
 
 def _pid_alive(pid: int) -> bool:
-    """quick-clone.ts `pidAlive`: signal 0 answers; EPERM means a live process of another user."""
+    """quick-clone.ts `pidAlive`: signal 0 answers; EPERM means a live process of another user. A pid of 0 or below names no process: `kill` would signal this process group (0) or a group or every process (negative), and answer "alive" for a lock no process holds."""
+    if pid <= 0:
+        return False
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

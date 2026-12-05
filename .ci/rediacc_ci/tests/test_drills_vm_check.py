@@ -6021,6 +6021,18 @@ def test_a_clone_that_moves_while_the_lock_is_taken_is_refused(tmp_path: pathlib
     assert not (tmp_path / "clone.lock").exists()
 
 
+@pytest.mark.parametrize("pid", [0, -1, -4242])
+def test_a_clone_lock_naming_pid_zero_or_a_negative_pid_is_stale(
+    tmp_path: pathlib.Path, pid: int
+) -> None:
+    """Review 78d676c7.2: `os.kill(0, 0)` signals the caller's own process group and a negative pid a whole group, so either answers "alive" and the lock was never taken over. No process has such a pid, so the lock is stale and taken. CONTROL: a lock naming this live process is refused (test_release_never_removes_a_lock_another_process_took)."""
+    assert vm_check._pid_alive(pid) is False
+    path = vm_check.clone_lock_path(tmp_path / "clone")
+    path.write_text(json.dumps({"pid": pid, "at": "x"}))
+    assert vm_check.hold_clone_lock(tmp_path / "clone", pid=os.getpid()) == path
+    assert json.loads(path.read_text())["pid"] == os.getpid()
+
+
 def test_release_never_removes_a_lock_another_process_took(tmp_path: pathlib.Path) -> None:
     path = vm_check.clone_lock_path(tmp_path / "clone")
     assert path == tmp_path / "clone.lock"
