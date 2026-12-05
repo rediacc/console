@@ -928,6 +928,30 @@ def test_bind_the_cache_answers_again_and_misses_on_a_new_row(bound):
     assert bound.state("past") is None
 
 
+def test_bind_a_lease_git_could_not_read_binds_its_declared_box_as_doubt(bound, monkeypatch):
+    """Review 83807110.1: a doubted lease was dropped, so its declared box read unbound with no sign of the failure."""
+    bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    real = W.lease_commits
+
+    def doubting(root, world=None, cache=None):
+        got = real(root, world, cache)
+        return {
+            k: {"record": v["record"], "doubt": "git status failed in ."} for k, v in got.items()
+        }
+
+    monkeypatch.setattr(W, "lease_commits", doubting)
+    row = bound.bindings(use_cache=False)[(REL, BSIG["declared"])]
+    assert (row["state"], row["status"]) == (BA.IN_FLIGHT, "doubt"), row
+    assert "git status failed" in row["note"]
+
+
+def test_bind_control_a_lease_git_can_read_keeps_its_status(bound):
+    bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    row = bound.bindings(use_cache=False)[(REL, BSIG["declared"])]
+    assert row["status"] == "live"
+    assert row["note"] == ""
+
+
 def test_bind_a_cache_hit_is_answered_from_the_file_without_recomputing(bound, monkeypatch):
     """Review 83807110.6: equal answers prove nothing when a cache that never answers still passes, so the second read runs with the compute path made to raise."""
     first = bound.bindings()

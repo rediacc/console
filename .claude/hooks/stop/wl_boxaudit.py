@@ -562,7 +562,8 @@ LANDED_AWAITING_TICK = "LANDED-AWAITING-TICK"
 JUDGED_PARTIAL = "JUDGED-PARTIAL"
 BINDING_STATES = (IN_FLIGHT, LANDED_AWAITING_TICK, JUDGED_PARTIAL)
 # A declared box binds while its lease is one of these; a `finished` lease (its writer reached a final stop, its tree clean and commit-free) releases it.
-BINDING_LEASE_STATES = ("live", "held", "stranded")
+# `doubt` is a lease git could not read: its declared boxes stay bound, because an unreadable tree may hold the work.
+BINDING_LEASE_STATES = ("live", "held", "stranded", "doubt")
 DECLARED_SOURCE = "declared"
 
 
@@ -608,18 +609,16 @@ def _lease_status(root, lease_id, record, world, live, items, dirty):
 
 
 def lease_links(root, *, items=(), live=None, world=None, cache=None):
-    """{lease id: {"boxes": {(plan basename, sig): [lease sha]}, "declared": [(plan basename, sig)], "commits", "dirty", "status", "hold", "agent"}} over every lease record (`wl_worktrees.lease_commits`): the `Plan-Box:` trailers of each lease's UNLANDED commits, and the boxes its record declares (`boxes` rows with `source: declared`, PLAN-box-lease-binding.md D2). A lease git could not read is left out. `live` is `wl_worktrees.live_work`'s answer, or None to read liveness from the `.finished` markers; `items` are the worklist records a hold is checked against; `cache` is `wl_worktrees.lease_commits`' per-lease cache."""
+    """{lease id: {"boxes": {(plan basename, sig): [lease sha]}, "declared": [(plan basename, sig)], "commits", "dirty", "status", "hold", "agent"}} over every lease record (`wl_worktrees.lease_commits`): the `Plan-Box:` trailers of each lease's UNLANDED commits, and the boxes its record declares (`boxes` rows with `source: declared`, PLAN-box-lease-binding.md D2). A lease git could not read keeps its declared boxes with `status` `doubt` and the reason in `doubt`: its trailers are unknown, so only the record's own claim binds. `live` is `wl_worktrees.live_work`'s answer, or None to read liveness from the `.finished` markers; `items` are the worklist records a hold is checked against; `cache` is `wl_worktrees.lease_commits`' per-lease cache."""
     import wl_worktrees as W
 
     root = pathlib.Path(root)
     world = W.read_world(root) if world is None else world
     out = {}
     for lease_id, got in W.lease_commits(root, world, cache).items():
-        if "doubt" in got:
-            continue
         record = got["record"]
         boxes: dict[tuple[str, str], list[str]] = {}
-        for repo, shas in sorted(got["commits"].items()):
+        for repo, shas in sorted((got.get("commits") or {}).items()):
             msgs = _messages(got["repos"][repo], shas)
             for sha in shas:
                 msg = msgs.get(sha, "")
@@ -634,6 +633,18 @@ def lease_links(root, *, items=(), live=None, world=None, cache=None):
             plan, sig = str(row.get("plan") or ""), str(row.get("sig") or "")
             if plan and sig:
                 declared.append((plan.rsplit("/", 1)[-1], sig))
+        if "doubt" in got:
+            out[lease_id] = {
+                "boxes": boxes,
+                "declared": declared,
+                "commits": 0,
+                "dirty": 0,
+                "status": "doubt",
+                "hold": None,
+                "agent": str(record.get("agent") or ""),
+                "doubt": str(got["doubt"]),
+            }
+            continue
         status, hold = _lease_status(root, lease_id, record, world, live, items, got["dirty"])
         out[lease_id] = {
             "boxes": boxes,
@@ -643,6 +654,7 @@ def lease_links(root, *, items=(), live=None, world=None, cache=None):
             "status": status,
             "hold": hold,
             "agent": str(record.get("agent") or ""),
+            "doubt": "",
         }
     return out
 
@@ -750,6 +762,7 @@ def _compute_bindings(root, base, items, live, world, lease_cache=None):
                     commits=got["commits"],
                     status=got["status"],
                     hold=got["hold"],
+                    note=got["doubt"],
                 )
                 break
         if row is None:
