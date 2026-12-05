@@ -46,6 +46,8 @@ const TEMPLATE_FILES = [
   'identity-transfer.ts',
   // Added 2026-12-03 (PLAN-email-templates ET3): the organization 2FA enforcement reminder, on disk since its plan and never listed.
   'org-security-2fa-reminder.ts',
+  // Added 2026-12-05 (PLAN-org-security-levels D10): the posture drift alert, on disk since its plan and never listed.
+  'org-security-drift.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */
