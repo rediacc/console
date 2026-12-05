@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T06:39:08.088Z",
+  "generatedAt": "2026-12-05T07:10:36.656Z",
   "legs": [
     {
       "index": 1,
@@ -650,6 +650,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_commit_policy_landing.py",
         "pytest:.claude/rediacc_hooks/tests/test_commit_policy_trees.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_backup_ref.py",
+        "pytest:.claude/rediacc_hooks/tests/test_githook_hotfix_push_protected_branch.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_plan_box.py",
         "pytest:.claude/rediacc_hooks/tests/test_guard_cases.py",
         "pytest:.claude/rediacc_hooks/tests/test_guard_stdin_procfs_seams.py",
