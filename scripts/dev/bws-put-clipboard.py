@@ -6,7 +6,7 @@ Usage: scripts/dev/bws-put-clipboard.py NAME [NAME ...]
 
 The first form stores what the clipboard holds now in every NAME. The second clears the clipboard, then for each group prints its LABEL and waits (up to 10 minutes) for a new clipboard value, so a run of secrets needs only one copy click each.
 
-A value goes through a 0600 file to `bws_env put --update` (the stdin-only writer, so it is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. The value is never printed, only its length. An entry that does not exist yet is created.
+A value goes through a 0600 file to `bws_env put --from-file` (a path, so the value is on neither argv nor stdout); the file is shredded and the clipboard cleared after each store. The value is never printed, only its length. An entry that does not exist yet is created.
 """
 
 import contextlib
@@ -32,12 +32,20 @@ def read_clipboard() -> bytes:
     return b""
 
 
-def clear_clipboard() -> None:
-    subprocess.run(["wl-copy", "--clear"], check=False)
+def clear_clipboard() -> bool:
+    """True when a clipboard tool cleared it (Wayland or X11)."""
+    cleared = False
+    with contextlib.suppress(FileNotFoundError):
+        cleared = subprocess.run(["wl-copy", "--clear"], check=False).returncode == 0
     with contextlib.suppress(FileNotFoundError, subprocess.TimeoutExpired):
-        subprocess.run(
-            ["xclip", "-selection", "clipboard", "-i", "/dev/null"], check=False, timeout=5
+        cleared = (
+            subprocess.run(
+                ["xclip", "-selection", "clipboard", "-i", "/dev/null"], check=False, timeout=5
+            ).returncode
+            == 0
+            or cleared
         )
+    return cleared
 
 
 def one_secret(value: bytes) -> str | None:
@@ -75,8 +83,20 @@ def store(value: bytes, names: list[str]) -> int:
             print(f"  {name}: {status}", flush=True)
             rc = rc or res.returncode
     finally:
-        subprocess.run(["shred", "-u", path], check=False)
-        clear_clipboard()
+        shred = subprocess.run(["shred", "-u", path], check=False)
+        if shred.returncode != 0:
+            # A failed shred leaves the plaintext in the temp file: remove it plainly and fail the run.
+            print(
+                f"  shred failed rc={shred.returncode}; removing {path} unshredded", file=sys.stderr
+            )
+            with contextlib.suppress(FileNotFoundError):
+                os.unlink(path)
+            rc = rc or 1
+        if not clear_clipboard():
+            print(
+                "  the clipboard could not be cleared; it still holds the secret", file=sys.stderr
+            )
+            rc = rc or 1
     return rc
 
 
