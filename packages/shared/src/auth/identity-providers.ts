@@ -1,19 +1,24 @@
-import { getPlanFeatures } from '../subscription/constants.js';
-import type { FeatureFlags } from '../subscription/types.js';
+import { getPlanFeatures } from "../subscription/constants.js";
+import type { FeatureFlags } from "../subscription/types.js";
 
 /** Social sign-in providers (D5). Issuer rules (D7) are added by the OIDC boxes. */
-export const IDENTITY_PROVIDERS = ['google', 'github', 'microsoft', 'gitlab'] as const;
+export const IDENTITY_PROVIDERS = [
+  "google",
+  "github",
+  "microsoft",
+  "gitlab",
+] as const;
 export type IdentityProvider = (typeof IDENTITY_PROVIDERS)[number];
 
 /** The plan flags that gate identity features. The values live in PLAN_FEATURES. */
 export const IDENTITY_FEATURE_KEYS = [
-  'socialSignIn',
-  'orgSso',
-  'verifiedDomains',
-  'jitProvisioning',
-  'ssoEnforcement',
-  'scim',
-  'groupMapping',
+  "socialSignIn",
+  "orgSso",
+  "verifiedDomains",
+  "jitProvisioning",
+  "ssoEnforcement",
+  "scim",
+  "groupMapping",
 ] as const satisfies readonly (keyof FeatureFlags)[];
 export type IdentityFeatureKey = (typeof IDENTITY_FEATURE_KEYS)[number];
 export type IdentityFeatures = Record<IdentityFeatureKey, boolean>;
@@ -31,11 +36,11 @@ export function identityFeaturesFor(planCode: string): IdentityFeatures {
 
 /**
  * The configured identity features the target plan lacks, in the order given.
- * A non-empty result refuses a plan change with 409 SSO_CONFIGURED_DOWNGRADE.
+ * The plan-change caller refuses the change while the result is non-empty.
  */
 export function identityFeaturesLostOnChange(
   targetPlanCode: string,
-  configured: readonly IdentityFeatureKey[]
+  configured: readonly IdentityFeatureKey[],
 ): IdentityFeatureKey[] {
   const target = identityFeaturesFor(targetPlanCode);
   return configured.filter((key) => !target[key]);
