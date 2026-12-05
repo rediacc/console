@@ -39,6 +39,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { reportFindings } from '../lib/findings-report.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const WORKFLOWS = path.join(ROOT, '.github', 'workflows');
@@ -194,15 +195,19 @@ function main(): void {
     }
   }
   if (findings.length > 0) {
-    console.error(`✗ ${findings.length} orphaned step key(s):\n`);
-    for (const f of findings) console.error(`  ${f.file}:${f.line}  ${f.text}`);
-    console.error(
-      '\n  A step-level key after a comment at the list-item indent, with no `- ` between\n' +
+    const report = {
+      header: `✗ ${findings.length} orphaned step key(s):\n`,
+      items: findings,
+      limit: Infinity,
+      indent: '  ',
+      format: (f: Finding) => `${f.file}:${f.line}  ${f.text}`,
+      remedy:
+        '\n  A step-level key after a comment at the list-item indent, with no `- ` between\n' +
         '  them, belongs to a step that is not there. YAML attaches it to the PREVIOUS step\n' +
         '  instead, so nothing fails and the comment above it describes code that is gone.\n' +
-        '  Delete the leftover, or restore the step the comment is talking about.'
-    );
-    process.exit(1);
+        '  Delete the leftover, or restore the step the comment is talking about.',
+    };
+    process.exit(reportFindings(report));
   }
   console.log(
     `✓ workflow orphan step keys: ${files.length} workflow(s), no key left behind by a deleted step`
