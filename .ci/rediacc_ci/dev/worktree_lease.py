@@ -30,7 +30,7 @@ from typing import NamedTuple
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import host_slots
-from rediacc_ci.dev import git_bounded, lease_dirty, lease_gitlinks, worktree_land_run
+from rediacc_ci.dev import git_bounded, land_queue, lease_dirty, lease_gitlinks, worktree_land_run
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.release import release_notes
 
@@ -985,6 +985,16 @@ LAND_HELP = """\
 Usage: ./run.sh worktree land <id> [--all --me <prefix> | --run [--me <prefix>] | --ticks [--run]]
        ./run.sh worktree land --batch <id> <id>... --all --me <prefix>
        ./run.sh worktree land --batch-all --all --me <prefix>
+       ./run.sh worktree land --queue <id>... --me <prefix> [--then proof-cycle[:<targets>]]
+       ./run.sh worktree land --queue --status
+
+--queue appends the leases as one entry to the landing queue and starts a
+detached drainer when none runs; the drainer lands the entries in order
+(`--batch ... --all --me <prefix>` under the land lock, REDIACC_LAND_LOCK_WAIT
+7200 s unless set), logs each to <git-common-dir>/rediacc-land-queue/<n>.log
+ending in a `batch rc=` line, runs the optional then-step, and exits on an empty
+queue. A lease already queued or running is refused. It replaces a session-local
+chain script, which block_land_scripts refuses.
 
 --batch lands several leases as one run, and --batch-all takes the leases of
 session <prefix> that are finished, clean, unheld and hold unlanded commits,
@@ -1841,6 +1851,12 @@ def cmd_land(args):
         args = args[:at] + args[at + 2 :]
         if not me or me.startswith("-"):
             log.error("--me takes a session id prefix")
+            return 1
+    if "--queue" in args:
+        try:
+            return land_queue.cmd_queue(args, me, land_queue.common_dir(paths.repo_root()))
+        except (OSError, RuntimeError) as exc:
+            log.error("refused: land --queue: %s" % exc)
             return 1
     bench, args = _take_values(args, "--bench-unapplied")
     if bench is None:
