@@ -1,9 +1,10 @@
 """The lease snapshot: one file naming each lease's changed and dirty paths, and whether a writer is still writing it, for the spawn guard (rail 6, operator rulings ASKED:2026-12-04T18:10Z).
 
     python3 -m rediacc_ci.dev.lease_snapshot write [<checkout>] write <main>/.ci/cache/leases-snapshot.json, print its path
+    python3 -m rediacc_ci.dev.lease_snapshot write-coalesced [<checkout>] the same, one build at a time (what `spawn_write` runs)
     python3 -m rediacc_ci.dev.lease_snapshot owns-check <lease> the commit side of `Owns: tbd`: the message on stdin
 
-WHY A FILE. `.claude/rediacc_hooks/guards/block_writer_brief.py` refuses a writer whose Owns meet the paths of an unfinished lease. Reading every lease costs git calls per lease and tree (tens of seconds on a tree with ninety leases), and ten spawns in one message would queue past the chain's budget, so the guard reads this file and fails open, loudly, when it is missing or older than its window. The verbs that change a lease (`worktree lease`, `worktree commit`, `worktree land`) call `spawn_write(root)` after they change one, which builds it in a detached process.
+WHY A FILE. `.claude/rediacc_hooks/guards/block_writer_brief.py` refuses a writer whose Owns meet the paths of an unfinished lease. Reading every lease costs git calls per lease and tree (tens of seconds on a tree with ninety leases), and ten spawns in one message would queue past the chain's budget, so the guard reads this file and fails open, loudly, when it is missing or older than its window. `spawn_write(root)` is the one line a verb that changes a lease adds to refresh it in a detached process; no verb (`worktree lease`, `worktree commit`, `worktree land`) calls it yet, so until one does the file is written only by an explicit `write`, and the guard reads it as stale after its window. Concurrent spawns coalesce (`write_coalesced`): one build runs, and the spawns that arrive meanwhile leave a pending mark that makes it build once more.
 
 WHAT A ROW SAYS. Per lease with a record and a tree: `changed` (the paths its unlanded commits touch, `wl_worktrees.lease_commits` deciding what is unlanded), `dirty` (the paths `git status` lists in each of its repositories), both repo-relative from the console root, a submodule's paths prefixed with the submodule; `status` and `why`; the raw `hold`, with `never` true when its reason starts `do not land` or the hold carries a `never` field.
 
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 import calendar
 import contextlib
+import fcntl
 import importlib
 import json
 import os
@@ -289,12 +291,41 @@ def write(root, now=None) -> pathlib.Path:
     return target
 
 
+LOCK_SUFFIX = ".lock"
+PENDING_SUFFIX = ".pending"
+
+
+def write_coalesced(root, now=None):
+    """`write`, one build at a time: a call that finds a build running leaves a `.pending` mark beside the snapshot and returns None (the running build then builds once more, so a lease change made after that build began is not lost); the call that holds the lock builds until no mark is left, and returns the path."""
+    main = main_root(root)
+    target = snapshot_path(main)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lock = target.with_name(target.name + LOCK_SUFFIX)
+    pending = target.with_name(target.name + PENDING_SUFFIX)
+    built = None
+    while True:
+        with open(lock, "a", encoding="utf-8") as handle:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                pending.touch()
+                return built
+            while True:
+                pending.unlink(missing_ok=True)
+                built = write(main, now)
+                if not pending.exists():
+                    break
+        # A mark left between the last check and the unlock is picked up here.
+        if not pending.exists():
+            return built
+
+
 def spawn_write(root) -> subprocess.Popen:
-    """Start `write` for the repository `root` sits in as a detached process and return it at once: the one line a verb adds after it changes a lease, since a build reads every lease (30 to 70 s on the live tree, 2026-12-04) and no verb waits on it. The main checkout is passed by path, since the module's own checkout may be a lease or another tree. Its output goes nowhere; a failed build leaves the previous snapshot, which the guard reads as stale after its window."""
+    """Start `write_coalesced` for the repository `root` sits in as a detached process and return it at once: the one line a verb adds after it changes a lease, since a build reads every lease (30 to 70 s on the live tree, 2026-12-04) and no verb waits on it, and a burst of spawns runs one build at a time. The main checkout is passed by path, since the module's own checkout may be a lease or another tree. Its output goes nowhere; a failed build leaves the previous snapshot, which the guard reads as stale after its window."""
     env = dict(os.environ, PYTHONPATH=str(paths.CI_DIR))
     main = main_root(root)
     return subprocess.Popen(
-        [sys.executable, "-m", "rediacc_ci.dev.lease_snapshot", "write", str(main)],
+        [sys.executable, "-m", "rediacc_ci.dev.lease_snapshot", "write-coalesced", str(main)],
         cwd=str(main),
         env=env,
         stdin=subprocess.DEVNULL,
@@ -346,6 +377,10 @@ def _dispatch(argv) -> int:
     if argv[:1] == ["write"] and len(argv) <= 2:
         sys.stdout.write("%s\n" % write(argv[1] if len(argv) == 2 else paths.repo_root()))
         return 0
+    if argv[:1] == ["write-coalesced"] and len(argv) <= 2:
+        built = write_coalesced(argv[1] if len(argv) == 2 else paths.repo_root())
+        sys.stdout.write("%s\n" % (built or "another build is running; a rebuild is queued"))
+        return 0
     if len(argv) == 2 and argv[0] == "owns-check":
         refusal = owns_check(argv[1], sys.stdin.read())
         if refusal:
@@ -353,7 +388,7 @@ def _dispatch(argv) -> int:
             return 1
         return 0
     sys.stderr.write(
-        "usage: python3 -m rediacc_ci.dev.lease_snapshot write [<checkout>] | owns-check <lease tree>\n"
+        "usage: python3 -m rediacc_ci.dev.lease_snapshot write|write-coalesced [<checkout>] | owns-check <lease tree>\n"
     )
     return 2
 

@@ -6,6 +6,7 @@ A real repository with real leases: a finished one with an unlanded commit, an i
 from __future__ import annotations
 
 import datetime
+import fcntl
 import json
 import os
 import re
@@ -234,3 +235,71 @@ def test_spawn_write_builds_the_snapshot_in_a_detached_process(world):
     assert proc.wait(timeout=120) == 0
     doc = json.loads(target.read_text(encoding="utf-8"))
     assert "fx-bg" in doc["leases"]
+
+
+def _lock_paths(world):
+    target = world.root / LS.SNAPSHOT_REL
+    return (
+        target,
+        target.with_name(target.name + LS.LOCK_SUFFIX),
+        target.with_name(target.name + LS.PENDING_SUFFIX),
+    )
+
+
+def test_a_spawn_that_finds_a_build_running_builds_nothing_and_queues_a_rebuild(world):
+    """Single flight (review e9fd247e.2): with the lock held, the call returns at once and leaves the pending mark."""
+    world.lease("fx-sf")
+    target, lock, pending = _lock_paths(world)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock, "a", encoding="utf-8") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        assert LS.write_coalesced(world.root) is None
+    assert not target.exists()
+    assert pending.exists()
+
+
+def test_the_build_that_holds_the_lock_rebuilds_once_for_a_mark_left_meanwhile(world, monkeypatch):
+    world.lease("fx-sf2")
+    target, _lock, pending = _lock_paths(world)
+    real = LS.write
+    calls = []
+
+    def write_and_get_marked(root, now=None):
+        calls.append(1)
+        if len(calls) == 1:
+            pending.touch()  # a second spawn arrived while this build ran
+        return real(root, now)
+
+    monkeypatch.setattr(LS, "write", write_and_get_marked)
+    assert LS.write_coalesced(world.root) == target
+    assert len(calls) == 2
+    assert not pending.exists()
+
+
+def test_a_lone_spawn_builds_once_and_leaves_no_mark(world, monkeypatch):
+    """Silent control: no other build, so one build, the path, and no pending mark."""
+    world.lease("fx-sf3")
+    target, _lock, pending = _lock_paths(world)
+    real = LS.write
+    calls = []
+    monkeypatch.setattr(LS, "write", lambda r, now=None: calls.append(1) or real(r, now))
+    assert LS.write_coalesced(world.root) == target
+    assert len(calls) == 1
+    assert not pending.exists()
+    assert "fx-sf3" in json.loads(target.read_text(encoding="utf-8"))["leases"]
+
+
+def test_the_module_doc_does_not_claim_a_verb_calls_spawn_write():
+    """The wiring is not in the verbs yet (reviews e9fd247e.1, c67c77b6.3): the doc says so, and this fails once a verb calls it, so the doc is revisited then."""
+    callers = []
+    for path in (paths.CI_DIR / "rediacc_ci").rglob("*.py"):
+        if path.name == "lease_snapshot.py" or "tests" in path.parts:
+            continue
+        if "spawn_write(" in path.read_text(encoding="utf-8"):
+            callers.append(path.name)
+    doc = LS.__doc__
+    if callers:
+        assert "no verb" not in doc, "a verb now calls spawn_write (%s): fix the doc" % callers
+    else:
+        assert "no verb" in doc
+        assert "calls it yet" in doc
