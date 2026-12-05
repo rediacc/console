@@ -6,6 +6,7 @@ Each test starts the process in a DIFFERENT directory from CLAUDE_PROJECT_DIR (t
 from __future__ import annotations
 
 import importlib
+import json
 import os
 import re
 import subprocess
@@ -81,3 +82,40 @@ def test_wl_cli_source_has_no_bare_cwd_root():
     assert "project_root(os.getcwd())" not in src
     assert 'project_start({"cwd": os.getcwd()})' not in src
     assert "session_subagents_dir(os.getcwd()" not in src
+
+
+_PROBE = """
+import json, os, sys
+sys.path.insert(0, %r)
+import worklist  # binds wl_cli's host names, as the CLI entry point does
+import wl_cli, wl_planconc
+seen = []
+wl_planconc.live_plans = lambda cwd, *_a: seen.append(cwd) or {}
+wl_cli._live_plans_here(object(), "sid")
+print(json.dumps({"plans": seen, "task": wl_cli._task_root_here(), "cwd": os.getcwd()}))
+"""
+
+
+def test_wl_cli_reads_start_at_repo_in_a_subprocess_from_a_foreign_cwd(tmp_path):
+    """The worklist CLI run as a real process from a directory that is not the repo, with CLAUDE_PROJECT_DIR unset (a shell), roots both reads at the repo that holds the hook files."""
+    stop = os.path.abspath(STOP)
+    repo = os.path.realpath(os.path.join(stop, "..", "..", ".."))
+    foreign = tmp_path / "foreign"
+    foreign.mkdir()
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+    run = subprocess.run(
+        ["python3", "-c", _PROBE % stop],
+        check=False,
+        cwd=foreign,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert run.returncode == 0, run.stderr
+    got = json.loads(run.stdout.strip().splitlines()[-1])
+    assert os.path.realpath(got["cwd"]) == str(foreign.resolve())
+    assert [os.path.realpath(p) for p in got["plans"]] == [repo]
+    assert got["task"].endswith(_munge(repo)) or got["task"].endswith(
+        _munge(stop.split("/.claude/")[0])
+    )
+    assert _munge(foreign.resolve()) not in got["task"]
