@@ -559,9 +559,11 @@ def main(argv: list[str]) -> int:
         rc = OnPrem(drill).run_all()
     except SystemExit as exc:
         rc = int(exc.code) if isinstance(exc.code, int) else 1
+        if rc != 0:
+            drill.abort("the drill stopped before its assertions finished (exit %d)" % rc)
     except OSError as exc:
         log.error(str(exc))
-        rc = 1
+        rc = drill.abort("the drill stopped before its assertions finished: %s" % exc)
     finally:
         drill.teardown()
     # The on-premise half of the backup receipt (box J4).
