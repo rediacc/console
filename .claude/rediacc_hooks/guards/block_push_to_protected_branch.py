@@ -31,6 +31,14 @@ THE SUBMODULE FALLBACK (operator ruling ASKED:2026-11-22T11:11Z, worklist #fb93d
   (d') the GitHub repository is the one the registered URL names, `https://github.com/<owner of the console>/<name>`, and its OPEN PR for `<b>` has `<b>` as `headRefName`, the commit as `headRefOid`, `mergeStateStatus` CLEAN and zero unresolved review threads (GraphQL `reviewThreads.isResolved`);
   (e') the console PR for the same branch name is OPEN: the submodule lands first, inside the console PR's coordinated land. A submodule has no CI Complete and no plan, so neither is read.
 
+THE AGENT HOTFIX PUSH (operator ruling ASKED 2026-12-05, worklist #c5ade565 (b): the agent pushes a main hotfix after a green ci:quick, with a `Hotfix-Evidence:` trailer naming the failing release run and a ledger row). Admitted only as:
+
+  (i) one `git push` to `origin` with exactly one refspec sending local `main` to `main` (`main`, `refs/heads/main`, or the two joined by a colon) and no flag but -q/-v: no `+`, --force, --force-with-lease, --delete, --tags, --follow-tags or --no-verify, from the console checkout;
+  (j) every commit between `origin/main` and local `main` passes `git/hotfix_push.py`, the predicate the git-level `pre-push` hook applies too: 1 to 5 commits, none a merge, each a well-formed `[hotfix]` (`commit_policy.hotfix_ok`) citing exactly one run by id or console actions/runs URL, a ci:quick receipt admitting the pushed tree, and each cited run a completed red `ci.yml` or `cd-*.yml` run on `main` whose head is in the history of `origin/main`, read through `gh api` and ci-trace;
+  (k) `core.hooksPath` carries that `pre-push` hook, which appends the push's row to `agent/ledgers/hotfix-pushes.jsonl`: the hook is the one writer, since it runs after every pre-bash guard.
+
+An `ASKED:` hotfix stays the operator's `! COMMIT_POLICY_OK=1 git push origin main`.
+
 THE GITLAB MIRROR PUSH (operator ruling 2026-10-03, worklist #1cad85a1: "Allow the agent to push it"). Step 6b of `.claude/commands/pr-merge.md` copies GitHub's `main` to the self-hosted mirror after each merge. It is admitted only as:
 
   (f) one `git push` to the remote named `gitlab`, with exactly one refspec `main:main` or `refs/heads/main:refs/heads/main` and no flag but `--follow-tags`, -q and -v: no --force, --force-with-lease, `+`, --delete, --tags, --all or --mirror;
@@ -157,7 +165,7 @@ MESSAGE = (
     "\n"
     "Refused in every spelling: explicit (`git push origin main`, `HEAD:main`, `refs/heads/main`, `:main`, `--delete main`, `--all`, with or without `-C`/`-c` before `push`) or implicit (a bare `git push` / `git push origin` / `git push origin HEAD` while this checkout is ON main).\n"
     "\n"
-    "Land through the PR: `gh pr merge <n> --rebase --auto` (.claude/commands/pr-merge.md). The GitLab mirror push of step 6b (operator ruling 2026-10-03) is admitted as `git push gitlab refs/heads/main:refs/heads/main --follow-tags` (or `main:main`), nothing forced, from the console checkout, where `gitlab` is the console mirror and local `main` is exactly `origin/main`. The ONE admitted direct push to GitHub (operator ruling 2026-10-02) is the fast-forward fallback for a PR GitHub cannot rebase: `git push origin origin/<MMDD-N branch>:main` (or `<branch>:main`, or `<sha>:main`), one refspec, no force/lease/`+`/delete/tags, from the console checkout (on any branch: the PR is read from the source, not the checkout), where the commit is the branch's pushed tip AND its open PR's head, `origin/main` is its ancestor, CI Complete is SUCCESS on it (read through .ci/scripts/ci/ci-trace.py), and the PR body names its plan (`Plan: agent/plans/PLAN-<slug>.md`; several under `turbo: on` in agent/plans/QUEUE.md at that commit) with every box ticked, or carries an `Operational-Reason:` line. In a submodule the same push is admitted from its own directory (`git -C private/<sm> push origin <branch or sha>:main`) when the commit is its pushed tip and a fast-forward, the submodule PR for that branch is OPEN with that head, CLEAN and with no unresolved review thread, and the console PR for the same branch is OPEN."
+    "Land through the PR: `gh pr merge <n> --rebase --auto` (.claude/commands/pr-merge.md). The GitLab mirror push of step 6b (operator ruling 2026-10-03) is admitted as `git push gitlab refs/heads/main:refs/heads/main --follow-tags` (or `main:main`), nothing forced, from the console checkout, where `gitlab` is the console mirror and local `main` is exactly `origin/main`. The ONE admitted direct push to GitHub (operator ruling 2026-10-02) is the fast-forward fallback for a PR GitHub cannot rebase: `git push origin origin/<MMDD-N branch>:main` (or `<branch>:main`, or `<sha>:main`), one refspec, no force/lease/`+`/delete/tags, from the console checkout (on any branch: the PR is read from the source, not the checkout), where the commit is the branch's pushed tip AND its open PR's head, `origin/main` is its ancestor, CI Complete is SUCCESS on it (read through .ci/scripts/ci/ci-trace.py), and the PR body names its plan (`Plan: agent/plans/PLAN-<slug>.md`; several under `turbo: on` in agent/plans/QUEUE.md at that commit) with every box ticked, or carries an `Operational-Reason:` line. In a submodule the same push is admitted from its own directory (`git -C private/<sm> push origin <branch or sha>:main`) when the commit is its pushed tip and a fast-forward, the submodule PR for that branch is OPEN with that head, CLEAN and with no unresolved review thread, and the console PR for the same branch is OPEN. The agent hotfix push (operator ruling 2026-12-05) is `git push origin main` from the console checkout, nothing forced, when every commit between `origin/main` and local `main` is a well-formed `[hotfix]` citing a red Console CI or CD run on `main` (`Hotfix-Evidence: <run id or actions/runs URL>`), a ci:quick receipt admits the pushed tree, and `core.hooksPath` carries the `pre-push` hook that writes its row to agent/ledgers/hotfix-pushes.jsonl."
 )
 
 
@@ -357,6 +365,8 @@ def ff_fallback_refusal(ev, cmd, scan, text_scan):
     remote, refspec = positionals
     if remote != "origin":
         return "the remote is `%s`, not origin" % remote
+    if _hotfix_refspec(refspec):
+        return _hotfix_refusal(ev, run)
     src, colon, dst = refspec.partition(":")
     if refspec.startswith("+") or not colon or not src or dst not in MAIN_NAMES:
         return "the refspec `%s` is not `<live branch or sha>:main`" % refspec
@@ -412,6 +422,34 @@ def ff_fallback_refusal(ev, cmd, scan, text_scan):
             return ""
         reasons.append(why)
     return "; ".join(reasons) or "`%s` is no MMDD-N branch's pushed tip" % sha[:12]
+
+
+def _hotfix_refspec(refspec):
+    """Whether a refspec sends local `main` to `main` and nothing else (`main`, `refs/heads/main`, or the two joined by a colon): the agent hotfix push's one shape. A `+` (forced) refspec never is."""
+    src, colon, dst = refspec.partition(":")
+    return src in MAIN_NAMES and (not colon or dst in MAIN_NAMES)
+
+
+def _hotfix_refusal(ev, run):
+    """ "" when this push is the agent hotfix push (operator ruling ASKED 2026-12-05, worklist #c5ade565 (b)), else why not. The predicate is `git/hotfix_push.py`, which the git-level `pre-push` hook applies again before it writes the ledger row."""
+    root = ev.project_dir
+    repo = commit_policy.run_repo(run, ev.field("cwd") or root)
+    if not _console_tree(repo, root):
+        return "the agent hotfix push is the console checkout's own `main`"
+    tip = commit_policy.git(["rev-parse", "--verify", "-q", "refs/heads/main^{commit}"], cwd=repo)
+    base = commit_policy.git(
+        ["rev-parse", "--verify", "-q", "refs/remotes/origin/main^{commit}"], cwd=repo
+    )
+    if not tip or not base:
+        return "local `main` or `origin/main` does not resolve here"
+    try:
+        hp = githooks.hotfix_module()
+    except (ImportError, OSError, SystemExit, AttributeError) as exc:
+        return "UNCHECKED: the hotfix predicate could not be loaded (%s)" % str(exc)[:160]
+    why = hp.hooks_refusal(repo)
+    if not why:
+        why, _facts = hp.hotfix_refusal(repo, base, tip)
+    return "not the agent hotfix push: %s" % why if why else ""
 
 
 def _source_branch(src):
@@ -599,10 +637,11 @@ def run(ev):
         return hookio.ALLOW
 
     pushes = commit_policy.git_runs(cmd, "push")
+    # The walked refspecs join the text match: `git push origin +main` names `main` behind a `+` that DEST_MAIN's left boundary does not admit, and passed this guard at rc 0 until 2026-12-05 (`block_git_force_push` refused it later in the chain).
     if (
         hookio.grep_q(DEST_MAIN, scan)
         or hookio.grep_q(ALL_BRANCHES, scan)
-        or any(_pushes_every_branch(r) for r in pushes)
+        or any(_pushes_every_branch(r) or _names_main(r) for r in pushes)
     ):
         reason = ff_fallback_refusal(ev, cmd, scan, text_scan)
         if reason == "":

@@ -8,7 +8,7 @@ WHAT A HOTFIX CARRIES (the commit-policy plan in agent/plans, section 4.1, check
   * a `Hotfix-Evidence:` trailer naming the red main run (id or actions/runs URL) or `ASKED:<ISO minute>`;
   * at most `hotfix_max_files` paths (5, decision 4), counted from the pathspec or, without one, from the index.
 
-It needs no `PR-TASK:` trailer (`block_untagged_commit` stops asking on `main`), it is always reviewed (Z, operator ruling 1). Under the 2026-10-02 ruling `main` moves only through `gh pr merge --rebase --auto` or the guarded fast-forward fallback of the live branch (`block_push_to_protected_branch`); a commit made on `main` itself is neither, so that guard refuses its push from this tool, and it leaves the machine by a push outside it.
+It needs no `PR-TASK:` trailer (`block_untagged_commit` stops asking on `main`), it is always reviewed (Z, operator ruling 1). Under the 2026-10-02 ruling `main` moves only through `gh pr merge --rebase --auto` or the guarded fast-forward fallback of the live branch (`block_push_to_protected_branch`), and a commit made on `main` itself is neither. Under the 2026-12-05 ruling (worklist #c5ade565 (b)) the agent pushes it with `git push origin main` when every pushed commit is a `[hotfix]` citing a red Console CI or CD run on `main`, a ci:quick receipt admits the pushed tree, and the git-level `pre-push` hook writes its ledger row (`git/hotfix_push.py`); an `ASKED:` hotfix still leaves by the operator's own push.
 
 OFF `main` THE TAG IS REFUSED, so the audit stays clean: a `[hotfix]` on a feature branch would read as a reviewed-on-main commit to anyone scanning the log for them.
 
@@ -460,10 +460,10 @@ def _message(branch, main_hint):
             "\n"
             "  Hotfix-Evidence: <red main run id or URL>   (or ASKED:<YYYY-MM-DDTHH:MMZ>)\n"
             "\n"
-            "at most 5 files, no PR-TASK trailer. `main` moves only through `gh pr merge\n"
-            "--rebase --auto` or the guarded fast-forward fallback of the live branch, so\n"
-            "this tool's push of a commit made on `main` is refused; it goes out by a push\n"
-            "outside this tool.\n" % main_hint
+            "at most 5 files, no PR-TASK trailer. It goes out by `git push origin main`\n"
+            "once a ci:quick receipt admits the pushed tree and the evidence names a red\n"
+            "Console CI or CD run on `main` (operator ruling 2026-12-05); an `ASKED:` hotfix\n"
+            "is pushed by the operator.\n" % main_hint
         )
     return (
         "BLOCKED: `[hotfix]` is for commits on `main`, and this branch is `%s`.\n"

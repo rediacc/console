@@ -7,7 +7,7 @@ WHAT EACH HOOK REFUSES (the rules are `commit_policy`'s, shared with the pre-bas
   commit-msg              an author or committer email under the reserved `.invalid` domain in this checkout's own repositories, a fixture repository excepted (`fixture_ident_refusal` below); a CI skip token; a commit on `main` that is not a well-formed `[hotfix]`; `[hotfix]` off `main`; `[no-review]` on a non-writing path or on a `[hotfix]`; a commit from a lease tree without a valid `Plan-Box:` trailer (`lease_plan_box_refusal` below).
   reference-transaction   in the `prepared` state, a new `refs/heads/*` (old oid all zeros AND the name not yet resolving: a forced move of an existing branch also arrives with zeros, and is not a creation) that breaks the one-branch rule: outside a submodule, only from `main`, with no other live branch and an `MMDD-N` name; in a submodule, only the console's current branch name. LOCAL FACTS ONLY: no `gh`, so a branch counts as live until its upstream is gone.
   pre-commit              a commit from a lease tree (`commit_policy.lease_root`) that stages a gitlink or a path under `agent/`; a commit whose staged `.py` blobs fail `ruff check` or `ruff format --check` (`python_lint_pre_commit` below; an absent ruff is a note, never a refusal); a commit that stages a gen-docs provider input and leaves a generated doc region drifted in the COMMITTED tree (the section above `gen_docs_pre_commit` says how it stays fast), and a commit that stages an input of a generated artifact enrolled in `.ci/config/generated-artifacts.json` and leaves that artifact stale in the committed tree (`artifacts.py` beside this file); in a lease tree neither generated-file check refuses on staleness, each prints a `landing-owned:` note instead (`_lease_tree`), and so does a running land's own `cherry-pick --continue` in the main checkout (`_land_pick`).
-  pre-push                a push sending or naming a pin under `refs/worktrees/`, from every repository; any push from a lease tree; a push to `main` other than the fast-forward fallback (one ref, a real commit, the live branch's pushed tip, the remote `main` its ancestor; box M2 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02) or the GitLab mirror push (below), a delete of `main` included; a push creating a remote branch that is not the current one; a push of the backup paths that no VERIFIED backup receipt covers (box J10 of PLAN-backup-program, `backup_receipt_refusal` below). A line a live release run lists is admitted instead (box W1-D of PLAN-local-release, `_release_admitted` below). A push naming `refs/backup/**` meets the backup-ref rules instead of all of these (Design G of PLAN-local-first-delivery, `backup_push` below): the repository's pinned GitLab project only, nothing else in the push, create or fast-forward, immutable snapshots, and incremental session-link and secret scans.
+  pre-push                a push sending or naming a pin under `refs/worktrees/`, from every repository; any push from a lease tree; a push to `main` other than the fast-forward fallback (one ref, a real commit, the live branch's pushed tip, the remote `main` its ancestor; box M2 of PLAN-plan-per-pr-loop, operator ruling 2026-10-02) or the agent hotfix push (`[hotfix]` commits citing a red Console CI or CD run on `main` with a ci:quick receipt for the pushed tree; operator ruling 2026-12-05, `hotfix_push.py` beside this file, which also appends its row to `agent/ledgers/hotfix-pushes.jsonl`) or the GitLab mirror push (below), a delete of `main` included; a push creating a remote branch that is not the current one; a push of the backup paths that no VERIFIED backup receipt covers (box J10 of PLAN-backup-program, `backup_receipt_refusal` below). A line a live release run lists is admitted instead (box W1-D of PLAN-local-release, `_release_admitted` below). A push naming `refs/backup/**` meets the backup-ref rules instead of all of these (Design G of PLAN-local-first-delivery, `backup_push` below): the repository's pinned GitLab project only, nothing else in the push, create or fast-forward, immutable snapshots, and incremental session-link and secret scans.
 
 `post-commit` REFUSES NOTHING. In a lease tree it runs the `pin` verb of `.ci/rediacc_ci/dev/worktree_lease.py`, which moves `refs/worktrees/<id>` forward to HEAD, so a commit outlives its tree until it lands (agent/plans/PLAN-worktree-lease.md, Design 3). Outside a lease, it and `post-rewrite` and `post-merge` start the backup worker detached in a repository with a pinned `gitlab` remote, on a branch other than `main` (box G3 of PLAN-local-first-delivery, `spawn_backup` below). They run under the override too.
 
@@ -572,6 +572,35 @@ def _main_push_refusal(
     if remote_oid == cp.ZERO_OID:
         return "`main` does not exist on `%s`, so this is no fast-forward" % remote
     return cp.ff_fallback_refusal(repo, remote, current, local_oid, remote_oid)
+
+
+# THE AGENT HOTFIX PUSH (operator ruling ASKED 2026-12-05, worklist #c5ade565 (b)). Local `main` pushed to `origin`'s `main` as a fast-forward of `[hotfix]` commits, each citing a red Console CI or CD run on `main`, with a ci:quick receipt for the pushed tree: `hotfix_push.py` beside this file is the one predicate, which `block_push_to_protected_branch` calls too. This hook is the one writer of its ledger row, since it runs after every pre-bash guard. The predicate reads `.ci` (the well-known registry, ci-trace), so it is loaded only here, on a push to `main` the fallback refused, and a load that fails is an UNCHECKED refusal, never a hook that breaks in a tree with no `.ci`.
+LEDGER_HOTFIX = "agent/ledgers/hotfix-pushes.jsonl"
+
+
+def hotfix_module():
+    """`hotfix_push.py` beside this file, loaded on first use."""
+    return _load("githook_hotfix_push", HERE / "hotfix_push.py")
+
+
+def _hotfix_push_refusal(
+    repo: str, remote: str, lines: list[list[str]], line: list[str]
+) -> tuple[str, dict]:
+    """("", the ledger row's facts) when this update of `main` is the agent hotfix push, else (why not, {}). The row is written by `pre_push` once every other check of the push has passed."""
+    local_ref, local_oid, _remote_ref, remote_oid = line
+    if remote != "origin":
+        return "the remote is `%s`, not origin" % remote, {}
+    if len(lines) != 1:
+        return "this pushes %d refs; a hotfix push is local `main` alone" % len(lines), {}
+    if local_ref != "refs/heads/main":
+        return "the source is `%s`, not local `main`" % local_ref, {}
+    if cp.ZERO_OID in (local_oid, remote_oid):
+        return "a hotfix push neither deletes nor creates `main`", {}
+    try:
+        hp = hotfix_module()
+    except (ImportError, OSError, SystemExit, AttributeError) as exc:
+        return "UNCHECKED: the hotfix predicate could not be loaded (%s)" % str(exc)[:160], {}
+    return hp.hotfix_refusal(repo, remote_oid, local_oid)
 
 
 # THE GITLAB MIRROR PUSH (operator ruling 2026-10-03, worklist #1cad85a1: "Allow the agent to push it"). Step 6b of .claude/commands/pr-merge.md copies GitHub's `main` to the self-hosted mirror after each merge with `git push gitlab refs/heads/main:refs/heads/main --follow-tags`. It moves no history GitHub does not already hold, so it is admitted here and in `block_push_to_protected_branch`, which loads these helpers from this file rather than keeping a second copy.
@@ -1145,6 +1174,7 @@ def pre_push(argv: list[str], stdin: str) -> int:
             )
         return 0
     released, notes = _release_admitted(repo, remote, lines)
+    hotfix_rows: list[dict] = []
     for line in lines:
         _local_ref, local_oid, remote_ref, remote_oid = line
         if not remote_ref.startswith("refs/heads/"):
@@ -1154,16 +1184,23 @@ def pre_push(argv: list[str], stdin: str) -> int:
         name = remote_ref[len("refs/heads/") :]
         if name == "main":
             reason = _main_push_refusal(repo, remote, current, lines, line)
-            if reason:
+            hotfix, facts = _hotfix_push_refusal(repo, remote, lines, line) if reason else ("", {})
+            if reason and not hotfix:
+                hotfix_rows.append(facts)
+            if reason and hotfix:
                 return _refuse_lines(
                     notes,
                     [line],
                     "this pushes to `main` and is not the fast-forward fallback (%s).\n"
-                    "Landings go through `gh pr merge <n> --rebase --auto`. The one direct push\n"
+                    "Nor is it the agent hotfix push (%s).\n"
+                    "Landings go through `gh pr merge <n> --rebase --auto`. The fallback\n"
                     "(operator ruling 2026-10-02) is a fast-forward of the live branch's pushed tip\n"
                     "that is the open PR's head with CI Complete green:\n"
-                    "`git push origin origin/<live MMDD-N branch>:main`, one refspec, nothing forced."
-                    % reason,
+                    "`git push origin origin/<live MMDD-N branch>:main`, one refspec, nothing forced.\n"
+                    "The hotfix push (operator ruling 2026-12-05) is `git push origin main` of\n"
+                    "`[hotfix]` commits only, each with `Hotfix-Evidence: <red Console CI or CD run\n"
+                    "on main>`, a ci:quick receipt for the pushed tree, and a row in %s."
+                    % (reason, hotfix, LEDGER_HOTFIX),
                 )
             continue
         if local_oid == cp.ZERO_OID:
@@ -1188,6 +1225,11 @@ def pre_push(argv: list[str], stdin: str) -> int:
             "ASKED:<YYYY-MM-DDTHH:MM>Z' on the push. This hook checks its shape only; the guard\n"
             "proves the ASKED minute." % (reason, BACKUP_REASON_ENV, BACKUP_MIN_WHY),
         )
+    # THE HOTFIX ROW IS THE LAST STEP, after every refusal above: a row written earlier recorded a push the backup check then refused.
+    for facts in hotfix_rows:
+        why = hotfix_module().record(repo, facts, "pre-push")
+        if why:
+            return _refuse("this agent hotfix push is admitted, but %s." % why)
     return 0
 
 
