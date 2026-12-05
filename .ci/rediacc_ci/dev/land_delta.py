@@ -486,11 +486,17 @@ def _touches(lease, area, gates, chosen):
     return ""
 
 
+# The gates whose red is a record state rather than code, so they open no red limit: `check:ci-review-resolutions` is red while a per-commit review finding of the branch stays open (`agent/reviews/<branch>/`), which no lease's paths create and no lease can clear, since a lease never commits `agent/**` and the lead's `--review-mark` closes a finding. Holding the leases that select it deferred the very `Fixes-Review:` fixes its red waits on (worklist #29d3123a, 2026-12-05: leases 558, 568 and 572 deferred behind area family:ci-review since 10:03). Such a gate still opens its area, is read again every batch and leaves `open_delta` on its first `ok`; the cost is that a lease editing the gate's own code while it is open lands with its red read as already open.
+RECORD_STATE_GATES = frozenset({"check:ci-review-resolutions"})
+
+
 def blocked(leases, open_delta, selects, items=None) -> dict:
-    """`{lease id: line}` of the leases the red limit holds back. A lease touches an open area when a path of it sits under a `pkg:` area's directory, when a `Plan-Box:` trailer of it names a `plan:` area's file, or when its paths select a gate that is open, whatever the area's kind. `items` is `{area: repair item}`, named in the line."""
+    """`{lease id: line}` of the leases the red limit holds back. A lease touches an open area when a path of it sits under a `pkg:` area's directory, when a `Plan-Box:` trailer of it names a `plan:` area's file, or when its paths select a gate that is open, whatever the area's kind. A gate of `RECORD_STATE_GATES` holds nothing, and an area whose open gates are all such gates holds no lease by any of the three. `items` is `{area: repair item}`, named in the line."""
     items = items or {}
     by_area = {}
     for gate, area in open_delta.items():
+        if gate in RECORD_STATE_GATES:
+            continue
         by_area.setdefault(area, []).append(gate)
     held = {}
     for lease in leases:

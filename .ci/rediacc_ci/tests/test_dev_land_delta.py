@@ -20,6 +20,8 @@ SELECT = {
     ".ci/rediacc_ci/dev/z.py": {"check:ci-pytest"},
     "scripts/ci-runner/run.ts": {"check:ci-gate-contract"},
     "docs/a.md": {"check:docs-proof"},
+    "package.json": {"check:ci-review-resolutions", "check:ci-gate-contract"},
+    ".ci/rediacc_ci/proc.py": {"check:ci-review-resolutions", "check:ci-pytest"},
 }
 
 
@@ -336,6 +338,40 @@ def test_a_plan_area_holds_by_trailer_and_a_family_area_by_the_gate_it_selects()
     assert list(by_gate) == ["s-5"]
     assert "check:ci-gate-contract" in by_gate["s-5"]
     assert "no repair item recorded" in by_gate["s-5"]
+
+
+REVIEW_GATE = "check:ci-review-resolutions"
+
+
+def test_a_review_fix_lands_into_an_open_review_area_it_selects():
+    # Worklist #29d3123a: the review gate's red is open findings, the fixes carry `Fixes-Review:` and select the gate through a shared module, and the limit held them behind the red they fix.
+    open_delta = {REVIEW_GATE: "family:ci-review"}
+    fix = ld.Lease("d-558", (".ci/rediacc_ci/proc.py",), ("fff5580",), ())
+    assert REVIEW_GATE in selects(fix.paths)
+    assert ld.blocked((fix,), open_delta, selects) == {}
+    # CONTROL: a lease without the trailer touching another open area of the same marker stays deferred, by the code gate it selects.
+    runner = ld.Lease("d-559", ("scripts/ci-runner/run.ts",), (), ())
+    both = {**open_delta, "check:ci-gate-contract": "family:ci-gate"}
+    held = ld.blocked((fix, runner), both, selects)
+    assert list(held) == ["d-559"]
+    assert "family:ci-gate" in held["d-559"]
+    assert REVIEW_GATE not in held["d-559"]
+
+
+def test_a_record_state_gate_drops_out_of_an_area_and_a_code_gate_of_it_still_holds():
+    # `package.json` selects the review gate and the gate-contract gate; only the second holds.
+    lease = ld.Lease("d-514", ("package.json",), (), ())
+    mixed = {REVIEW_GATE: "family:ci-x", "check:ci-gate-contract": "family:ci-x"}
+    held = ld.blocked((lease,), mixed, selects)
+    assert list(held) == ["d-514"]
+    assert "gate(s) check:ci-gate-contract)" in held["d-514"]
+    assert ld.blocked((lease,), {REVIEW_GATE: "family:ci-x"}, selects) == {}
+    # A plan area whose one open gate is the review gate holds no lease of that plan; CONTROL: with a code gate open beside it, the plan trailer holds again.
+    planned = ld.Lease("d-560", ("docs/a.md",), (), ("PLAN-ui.md",))
+    assert ld.blocked((planned,), {REVIEW_GATE: "plan:PLAN-ui.md"}, selects) == {}
+    code = {REVIEW_GATE: "plan:PLAN-ui.md", "check:lint": "plan:PLAN-ui.md"}
+    assert list(ld.blocked((planned,), code, selects)) == ["d-560"]
+    assert REVIEW_GATE in ld.RECORD_STATE_GATES
 
 
 # ---------------------------------------------------------------- the green marker
