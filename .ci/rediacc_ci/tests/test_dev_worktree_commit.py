@@ -152,7 +152,7 @@ def test_commit_step_that_times_out_is_a_refusal_not_a_traceback(
     monkeypatch.setattr(
         wc.spike, "load_commit_policy", lambda: types.SimpleNamespace(lease_root=lambda _cwd: True)
     )
-    monkeypatch.setattr(wc.subprocess, "run", hang)
+    monkeypatch.setattr(subprocess, "run", hang)
     (tree / "f.txt").write_text("x", encoding="utf-8")
     code = wc.cmd_commit(["--msg", message(tmp_path, "feat: x\n"), "--", "f.txt"])
     assert code == 1
@@ -179,7 +179,7 @@ def test_commit_timeout_after_the_add_warns_the_commit_may_exist(
     monkeypatch.setattr(
         wc.spike, "load_commit_policy", lambda: types.SimpleNamespace(lease_root=lambda _cwd: True)
     )
-    monkeypatch.setattr(wc.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     code = wc.cmd_commit(["--msg", message(tmp_path, "feat: x\n"), "--", "f.txt"])
     assert code == 1
     assert [v for v in seen if v != "ls-files"][:2] == ["add", "commit"]
@@ -212,7 +212,7 @@ def test_a_timeout_in_the_deletion_probe_is_a_clean_refusal(leased, tmp_path, mo
     monkeypatch.setattr(
         wc.spike, "load_commit_policy", lambda: types.SimpleNamespace(lease_root=lambda _cwd: True)
     )
-    monkeypatch.setattr(wc.subprocess, "run", hang)
+    monkeypatch.setattr(subprocess, "run", hang)
     code = wc.cmd_commit(["--msg", message(tmp_path, "feat: x\n"), "--", "absent.txt"])
     assert code == 1
     assert "refused: git ls-files timed out" in capsys.readouterr().err

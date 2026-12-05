@@ -28,6 +28,7 @@ import sys
 import time
 
 from rediacc_ci import paths
+from rediacc_ci.dev import git_bounded
 
 SNAPSHOT_REL = ".ci/cache/leases-snapshot.json"
 VERSION = 1
@@ -61,18 +62,20 @@ def _stop(name):
     return importlib.import_module(name)
 
 
+class GitTimeoutError(OSError):
+    """A git call outlived its bound; the message names the command and the bound."""
+
+
 def _git(cwd, *args):
-    """stdout of `git -C cwd args`, or None when git fails."""
+    """stdout of `git -C cwd args`, or None when git fails; a git that outlives its bound raises `GitTimeoutError`."""
     try:
-        done = subprocess.run(
-            ["git", "-C", str(cwd), *args],
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
+        done = git_bounded.run(
+            ["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=60
         )
     except (OSError, subprocess.SubprocessError):
         return None
+    if done.timed_out:
+        raise GitTimeoutError(git_bounded.stderr_text(done))
     return done.stdout if done.returncode == 0 else None
 
 
@@ -332,6 +335,14 @@ def owns_check(lease_path, message, now=None) -> str:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    try:
+        return _dispatch(argv)
+    except GitTimeoutError as exc:
+        sys.stderr.write("refused: %s\n" % exc)
+        return 1
+
+
+def _dispatch(argv) -> int:
     if argv[:1] == ["write"] and len(argv) <= 2:
         sys.stdout.write("%s\n" % write(argv[1] if len(argv) == 2 else paths.repo_root()))
         return 0

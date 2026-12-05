@@ -113,14 +113,16 @@ def _git(repo: pathlib.Path, argv: list[str], check: bool = True) -> subprocess.
     if forced(argv):
         raise ForcedArgvError("refused to run a forced git argv: git %s" % " ".join(argv))
     RAN.append(list(argv))
-    proc = subprocess.run(
+    proc = git_bounded.run(
         ["git", "-C", str(repo), *argv],
         capture_output=True,
         text=True,
         env=_env(),
         timeout=GIT_TIMEOUT_S,
-        check=False,
     )
+    if proc.timed_out:
+        # Refused even for check=False: an empty stdout from a hung git would read as an answer.
+        raise StepError(git_bounded.stderr_text(proc))
     if check and proc.returncode != 0:
         raise StepError(
             "git %s exited %d: %s"

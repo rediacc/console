@@ -14,6 +14,7 @@ import pytest
 
 from rediacc_ci.dev import (
     backup_ref,
+    commit_overlap,
     git_bounded,
     host_temp,
     i18n_lock,
@@ -25,9 +26,11 @@ from rediacc_ci.dev import (
     landing,
     lease_dirty,
     lease_pytest,
+    lease_snapshot,
     pick_resolve,
     proof_cycle,
     temp_probe,
+    worktree_commit,
     worktree_lease,
 )
 from rediacc_ci.dev import worktree_land_run as land_run
@@ -183,6 +186,31 @@ def _case_status_paths(root):
         land_run._status_paths(root)
 
 
+def _case_backup_ref_git(root):
+    with pytest.raises(backup_ref.StepError, match="timed out"):
+        backup_ref._git(root, ["rev-parse", "HEAD"], check=False)
+
+
+def _case_commit_overlap(root):
+    assert commit_overlap.warn(root, "x", ["a.py"]) == [
+        "overlap check skipped: "
+        + "git -C %s rev-parse --path-format=absolute --git-common-dir timed out after 10 s" % root
+    ]
+
+
+def _case_lease_snapshot(root):
+    with pytest.raises(lease_snapshot.GitTimeoutError, match="timed out"):
+        lease_snapshot.main_root(root)
+    assert lease_snapshot.main(["write", str(root)]) == 1
+
+
+def _case_worktree_commit(root):
+    done = worktree_commit._git(root, "status")
+    assert done.returncode != 0
+    assert done.timed_out
+    assert "timed out" in done.stderr
+
+
 # (id, the argv word the hang matches, the case). A case that returns a string expects it on stderr or stdout.
 CASES = [
     ("backup_ref._targets", "--show-toplevel", _case_backup_ref),
@@ -204,6 +232,10 @@ CASES = [
     ("worktree_land_run.git", "status", _case_land_run_git),
     ("worktree_land_run._stages", "ls-files", _case_stages_list),
     ("worktree_land_run._status_paths", "status", _case_status_paths),
+    ("backup_ref._git", "rev-parse", _case_backup_ref_git),
+    ("commit_overlap._main_root", "--git-common-dir", _case_commit_overlap),
+    ("lease_snapshot._git", "--git-common-dir", _case_lease_snapshot),
+    ("worktree_commit._git", "status", _case_worktree_commit),
 ]
 
 
@@ -266,6 +298,27 @@ def test_lease_problems_name_a_hung_trailer_parse(repo, monkeypatch):
     assert any("timed out" in p for p in found), found
 
 
+def test_lease_snapshot_main_prints_the_refusal(repo, monkeypatch, capsys):
+    _hang(monkeypatch, "--git-common-dir")
+    assert lease_snapshot.main(["write", str(repo)]) == 1
+    assert "refused: " in capsys.readouterr().err
+
+
+def test_worktree_commit_refuses_a_hung_git(repo, monkeypatch, capsys):
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(
+        worktree_commit.spike,
+        "load_commit_policy",
+        lambda: type("P", (), {"lease_root": staticmethod(lambda _c: str(repo))}),
+    )
+    (repo / "f.txt").write_text("x\n", encoding="utf-8")
+    msg = repo / "msg.txt"
+    msg.write_text("x\n", encoding="utf-8")
+    _hang(monkeypatch, "add")
+    assert worktree_commit.cmd_commit(["--msg", str(msg), "--", "f.txt"]) == 1
+    assert "git add timed out" in capsys.readouterr().err
+
+
 def test_driver_names_a_hung_fallback_merge(repo, monkeypatch, capsys):
     _hang(monkeypatch, "merge-file")
     _case_driver(repo)
@@ -289,6 +342,10 @@ def test_control_a_normal_call_is_unchanged(repo):
 
 def test_control_entry_points_answer_with_git_alive(repo, monkeypatch):
     monkeypatch.chdir(repo)
+    assert backup_ref._git(repo, ["rev-parse", "--git-dir"]).stdout.strip() == ".git"
+    assert commit_overlap._main_root(repo) == repo.resolve()
+    assert lease_snapshot.main_root(repo) == repo.resolve()
+    assert worktree_commit._git(repo, "rev-parse", "--git-dir").stdout.strip() == ".git"
     assert land_phase.common_dir(repo) == repo / ".git"
     assert land_run._status_paths(repo) == []
     assert land_preflight.dirty_submodules(repo, []) == []
@@ -325,10 +382,17 @@ def _argv_starts_with_git(call):
     return False
 
 
-def unbounded_git_calls(folder):
-    """`file:line` of every `subprocess.<call>(["git", ...])` in `folder` with no `timeout=`."""
+def unrouted_git_calls(folder):
+    """`file:line` of every `subprocess.<call>(["git", ...])` in `folder` outside `git_bounded.py`, with or without `timeout=`: a `timeout=` alone leaves `TimeoutExpired` uncaught, so every git call goes through `git_bounded.run`."""
+    return unbounded_git_calls(folder, any_call=True)
+
+
+def unbounded_git_calls(folder, any_call=False):
+    """`file:line` of every `subprocess.<call>(["git", ...])` in `folder` with no `timeout=`; with `any_call`, of every one outside `git_bounded.py`."""
     found = []
     for path in sorted(pathlib.Path(folder).glob("*.py")):
+        if any_call and path.name == "git_bounded.py":
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
             if not (
@@ -339,7 +403,9 @@ def unbounded_git_calls(folder):
                 and node.func.value.id == "subprocess"
             ):
                 continue
-            if _argv_starts_with_git(node) and not any(k.arg == "timeout" for k in node.keywords):
+            if _argv_starts_with_git(node) and (
+                any_call or not any(k.arg == "timeout" for k in node.keywords)
+            ):
                 found.append("%s:%d" % (path.name, node.lineno))
     return found
 
@@ -350,6 +416,23 @@ def test_no_git_call_in_the_dev_package_is_unbounded():
         "git subprocess calls without timeout= (route them through git_bounded.run): %s"
         % ", ".join(found)
     )
+
+
+def test_no_git_call_in_the_dev_package_bypasses_git_bounded():
+    found = unrouted_git_calls(DEV)
+    assert not found, "git subprocess calls outside git_bounded.run: %s" % ", ".join(found)
+
+
+def test_control_the_scan_sees_a_bounded_but_unrouted_call(tmp_path):
+    (tmp_path / "bad.py").write_text(
+        "import subprocess\nsubprocess.run(['git', 'status'], timeout=5)\nsubprocess.run(['ls'])\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "git_bounded.py").write_text(
+        "import subprocess\nsubprocess.run(['git', 'status'], timeout=5)\n", encoding="utf-8"
+    )
+    assert unrouted_git_calls(tmp_path) == ["bad.py:2"]
+    assert unbounded_git_calls(tmp_path) == []
 
 
 def test_control_the_scan_sees_an_unbounded_call(tmp_path):

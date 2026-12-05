@@ -11,6 +11,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from rediacc_ci.dev import git_bounded
+
 SNAPSHOT = ".ci/cache/leases-snapshot.json"
 SHARED_LIST = ".claude/config/shared-generated.json"
 MAX_AGE_S = 600
@@ -54,17 +56,23 @@ def _shared_patterns(root: Path) -> list[str]:
     return got or list(BUILTIN_SHARED)
 
 
+class GitTimeoutError(OSError):
+    """The main checkout's git did not answer within its bound; the message names the command."""
+
+
 def _main_root(root: Path) -> Path | None:
     try:
-        out = subprocess.run(
+        done = git_bounded.run(
             ["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
             capture_output=True,
             text=True,
             timeout=10,
-            check=False,
-        ).stdout.strip()
+        )
     except (OSError, subprocess.SubprocessError):
         return None
+    if done.timed_out:
+        raise GitTimeoutError(git_bounded.stderr_text(done))
+    out = done.stdout.strip()
     return Path(out).parent if out else None
 
 
@@ -111,6 +119,8 @@ def warn(root: object, lease_id: str, paths: list[str]) -> list[str]:
     """One line per other copy, finished or not, holding unlanded commits or dirty paths that changed any of `paths`."""
     try:
         return _warn(Path(str(root)), lease_id, [str(p) for p in paths])
+    except GitTimeoutError as exc:
+        return [f"overlap check skipped: {exc}"]
     except (
         OSError,
         OverflowError,

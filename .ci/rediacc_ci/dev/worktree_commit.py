@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import os
 import pathlib
-import subprocess
 
 from rediacc_ci import log
+from rediacc_ci.dev import git_bounded
 from rediacc_ci.dev import worktree_spike as spike
 
 COMMIT_HELP = """\
@@ -29,14 +29,13 @@ def _git(cwd, *args):
     """
     env = {k: v for k, v in os.environ.items() if k not in spike.SCRUBBED_ENV}
     env["GIT_TERMINAL_PROMPT"] = "0"
-    return subprocess.run(
+    return git_bounded.run(
         ["git", *args],
         cwd=str(cwd),
         env=env,
         capture_output=True,
         text=True,
         errors="replace",
-        check=False,
         timeout=spike.GIT_TIMEOUT,
     )
 
@@ -78,21 +77,21 @@ def cmd_commit(args):
     # A path already removed with `git rm` is in no index entry and not on disk, so `git add`
     # refuses it; the commit pathspec still names it and records the deletion. `-A` stages a
     # deletion made without `git rm`. Only the named paths are ever passed.
-    try:
-        stageable = [
-            t
-            for t in targets
-            if os.path.lexists(os.path.join(cwd, t))
-            or _git(cwd, "ls-files", "--error-unmatch", "--", t).returncode == 0
-        ]
-    except subprocess.TimeoutExpired:
-        log.error("refused: git ls-files timed out after %ss" % spike.GIT_TIMEOUT)
-        return 1
+    stageable = []
+    for t in targets:
+        if os.path.lexists(os.path.join(cwd, t)):
+            stageable.append(t)
+            continue
+        probe = _git(cwd, "ls-files", "--error-unmatch", "--", t)
+        if probe.timed_out:
+            log.error("refused: git ls-files timed out after %ss" % spike.GIT_TIMEOUT)
+            return 1
+        if probe.returncode == 0:
+            stageable.append(t)
     adds = (("add", "-A", "--", *stageable),) if stageable else ()
     for step in (*adds, ("commit", "-q", "-F", msg, "--", *targets)):
-        try:
-            done = _git(cwd, *step)
-        except subprocess.TimeoutExpired:
+        done = _git(cwd, *step)
+        if done.timed_out:
             log.error(
                 "refused: git %s timed out after %ss%s"
                 % (
