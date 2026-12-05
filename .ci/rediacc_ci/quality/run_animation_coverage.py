@@ -714,7 +714,10 @@ def judge_sources(root: str, ov: Overlay, emits: list[str]) -> list[Finding]:
             " that emits it" % (ov.rel, sid),
         )
         for sid in emits
-        if not any(sid in line for line in lines)
+        if not any(
+            re.search(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape(sid), line)
+            for line in lines
+        )
     )
     return out
 
@@ -787,6 +790,7 @@ FIX_GO = {
         "\ttimer := output.NewStepTimer()\n"
         '\ttimer.Start("cow_clone")\n'
         '\ttimer.Start("compose_up")\n'
+        '\tlegacy := "cow_clone_legacy"\n'
         "}\n"
     ),
 }
@@ -1061,6 +1065,13 @@ def controls_fired() -> list[str]:
         overlays={
             "repo.fork.json": _overlay(source={"files": ["private/renet/cmd/renet/fork.go:5"]})
         },
+    )
+    longer = _overlay(source={"files": ["private/renet/cmd/renet/fork.go:7"]})
+    longer["steps"][0]["emits"] = ["cow_clone"]
+    case(
+        "R4 a cited line that only contains a longer id (`cow_clone_legacy`)",
+        "`emits` names `cow_clone`, and none of its cited `source.files` lines contains it",
+        overlays={"repo.fork.json": longer},
     )
     case(
         "shape an unknown status",

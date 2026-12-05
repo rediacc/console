@@ -756,3 +756,24 @@ def test_a_failed_go_install_names_the_go_environment(
     assert "GOBIN=%s" % (tmp_path / "cache" / "shfmt-9.99.0") in messages[1], messages
     assert str(fake_go) in messages[1], messages
     assert messages[2] == "download stubbed", messages
+
+
+def test_the_named_go_is_the_one_on_the_callers_path_not_the_parents(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 9eb20a53.2: the go-environment line names the `go` of the env the install ran in, and a PATH with no go downloads instead of naming `None`."""
+    ours = tmp_path / "ours"
+    theirs = tmp_path / "theirs"
+    for d in (ours, theirs):
+        d.mkdir()
+        (d / "go").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        (d / "go").chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:/usr/bin:/bin" % theirs)
+    monkeypatch.setattr(toolchain, "download_shfmt", lambda *_a, **_k: (None, ["download stubbed"]))
+    monkeypatch.setattr(toolchain, "cache_dir", lambda _env=None: tmp_path / "cache")
+    _found, messages = toolchain.acquire_shfmt("9.99.0", env={"PATH": "%s:/usr/bin:/bin" % ours})
+    assert str(ours / "go") in messages[1], messages
+    assert str(theirs / "go") not in messages[1], messages
+    # Control: a caller PATH with no go never runs the install, whatever the parent has.
+    _found, messages = toolchain.acquire_shfmt("9.99.0", env={"PATH": str(tmp_path / "empty")})
+    assert messages == ["download stubbed"], messages

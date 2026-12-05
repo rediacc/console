@@ -891,10 +891,12 @@ def acquire_shfmt(want: str, *, env: dict[str, str] | None = None) -> tuple[str 
     binary = cache / "shfmt"
     if os.access(str(binary), os.X_OK):
         return str(binary), []
-    if shutil.which("go") is None:
+    child = dict(os.environ if env is None else env)
+    # The `go` the install runs is the one on the CHILD's PATH, so that is the one looked up and named.
+    go = shutil.which("go", path=child.get("PATH"))
+    if go is None:
         return download_shfmt(want, cache, binary, env=env)
     cache.mkdir(parents=True, exist_ok=True)
-    child = dict(os.environ if env is None else env)
     child["GOTOOLCHAIN"] = "local"
     child["GOBIN"] = str(cache)
     proc = subprocess.run(
@@ -911,7 +913,7 @@ def acquire_shfmt(want: str, *, env: dict[str, str] | None = None) -> tuple[str 
         first = "toolchain: go install shfmt@v%s failed" % want
         context = "toolchain: go install ran with GOTOOLCHAIN=local GOBIN=%s using %s" % (
             cache,
-            shutil.which("go"),
+            go,
         )
         return found, [first, context, *messages]
     if not os.access(str(binary), os.X_OK):
