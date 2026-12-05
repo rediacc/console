@@ -45,8 +45,8 @@ _ISSUES_URL = re.compile(
 )
 
 _CREATE_ISSUE = re.compile(r"\bcreateIssue\b")
-# How much of a file a word names the unknown-source fallback reads: a query is small, and the pre-bash hook must not read a large artifact whole.
-_FILE_CAP = 1 << 20
+# The most of a named file the unknown-source fallback reads (a query is small); a larger one is refused as `_BIG`, which reads as a createIssue hit.
+_FILE_CAP, _BIG = 1 << 20, "createIssue: file over the read cap"
 
 # curl flags that carry a body, and so make the request a POST unless `-G/--get` or `-X` says otherwise.
 _CURL_DATA_LONG = (
@@ -110,28 +110,15 @@ def _file_text(base, path, cmd, written, words=()):
 
 
 def _named_file_texts(base, words):
-    """The text of every regular file a word names (the word itself, or the path after an `@` or `=@`), read only for an unknown GraphQL source: the file another command copies or redirects into the query file carries the mutation the command text does not (review 4347c4c0.1). `(text, oversize)` pairs: a file past `_FILE_CAP` is not read and comes back as `("", "<name> is <n> bytes")`, so the caller refuses it rather than skipping a source padded to hide a `createIssue` (review ec911e35.1)."""
+    """The text of every regular file a word names (the word itself, or the path after an `@` or `=@`), read only for an unknown GraphQL source: the file another command copies or redirects into the query file carries the mutation the command text does not (review 4347c4c0.1). A file past `_FILE_CAP` is not read and yields `_BIG`, so a source padded to hide the call is refused, never skipped (review ec911e35.1)."""
     for word in words:
         path = word.rpartition("@")[2] if "@" in word else word
         if path in ("", "-") or shellscan._UNRESOLVED in path:
             continue
         full = pathlib.Path(base) / path
         try:
-            info = full.stat()
-            if not stat.S_ISREG(info.st_mode):
-                continue
-            if info.st_size > _FILE_CAP:
-                yield (
-                    "",
-                    "%s is %d bytes, over the %d-byte read cap"
-                    % (
-                        os.path.basename(path),
-                        info.st_size,
-                        _FILE_CAP,
-                    ),
-                )
-                continue
-            yield full.read_text(encoding="utf-8", errors="replace"), ""
+            if full.is_file():
+                yield _BIG if full.stat().st_size > _FILE_CAP else full.read_text(errors="replace")
         except (OSError, ValueError):
             continue
 
@@ -153,19 +140,14 @@ def _gh_refusal(argv, cmd, base, xargv=None, written=(), words=(), fallback=None
         if xargv is None:
             known = False
         unknown_text = cmd if fallback is None else fallback
-        if any(_CREATE_ISSUE.search(t) for t in texts):
+        if any(_CREATE_ISSUE.search(t) for t in texts) or (
+            not known
+            and (
+                _CREATE_ISSUE.search(unknown_text)
+                or any(_CREATE_ISSUE.search(t) for t in _named_file_texts(base, words))
+            )
+        ):
             return "a `gh api graphql` `createIssue` mutation"
-        if not known:
-            if _CREATE_ISSUE.search(unknown_text):
-                return "a `gh api graphql` `createIssue` mutation"
-            for text, oversize in _named_file_texts(base, words):
-                if oversize:
-                    return (
-                        "a `gh api graphql` call with an unknown query source and a file too large to check (%s)"
-                        % oversize
-                    )
-                if _CREATE_ISSUE.search(text):
-                    return "a `gh api graphql` `createIssue` mutation"
         return ""
     if _ISSUES_PATH.match(endpoint) and shellscan.gh_api_method(parsed) == "POST":
         return "`gh api` POST to `%s`" % endpoint
