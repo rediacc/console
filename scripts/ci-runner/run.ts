@@ -7639,7 +7639,7 @@ function narrowPlan(
       : leaseAnchor(leaseMain, gitTry, () => leaseRecordBase(leaseMain, REPO_ROOT));
   const dest = receiptPathFor(opts);
   const held = narrowReceipt(leaseBase, () => fs.readFileSync(dest, 'utf8'));
-  // `--touched --paths` reads nothing a receipt holds: the paths are the change set, and F and C stay out. With no receipt it runs on an empty one, and the script rule (below) fails open for want of a base.
+  // `--touched --paths` takes the change set from the paths, and F and C stay out of the set. A receipt that exists is still read, and only its `head` is used: it is the base of the package.json scripts rule below. With no receipt it runs on an empty one, and that rule fails open for want of a base.
   const receipt: Partial<Receipt> | undefined =
     held ?? (touchedOnly && opts.narrowPaths !== undefined ? {} : undefined);
   if (receipt === undefined)
