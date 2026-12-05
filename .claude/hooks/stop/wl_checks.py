@@ -1869,7 +1869,7 @@ def claimed_text(text):
         if in_block:
             continue
         sentences = _join_continuations(SENTENCE_BREAK.split(stripped))
-        # A line ending in `:` is a lead-in: when any of its sentences carries the exclusion wording, the block under it is excluded too (review 422263e8.1), after the claims before it.
+        # A lead-in is a line ending in `:` with exclusion wording in ANY of its sentences (`Excluded: #a. See the plans:`); it opens the excluded block after the claims before it (review 422263e8.1).
         if stripped.endswith(":") and any(_EXCLUSION_WORDING.search(s) for s in sentences):
             in_block = True
         kept = [s for s in sentences if not _EXCLUSION_WORDING.search(s)]

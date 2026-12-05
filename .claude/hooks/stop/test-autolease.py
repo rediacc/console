@@ -63,6 +63,18 @@ check(
     [],
 )
 check("claimed_text: empty text", K.claimed_text(""), "")
+# Review 422263e8.1: a lead-in whose last sentence has no exclusion wording still opens the block when an earlier sentence on the line carries it.
+SPLIT_LEAD = "Excluded (in flight elsewhere): #%s. See the plans:\n- #%s\n\nTake #%s." % (A, B, C)
+check(
+    "claimed_text: an exclusion sentence before the colon sentence still opens the block",
+    LH.item_refs(K.claimed_text(SPLIT_LEAD)),
+    [C],
+)
+check(
+    "control: a plain lead-in with no exclusion wording opens no block",
+    LH.item_refs(K.claimed_text("See the plans:\n- #%s" % B)),
+    [B],
+)
 
 # ---- one line, read sentence by sentence (finding #b117f1d8, 2026-12-04): a one-line brief "Finding #8488013f: ... invoke it the way the repo runs gen-docs elsewhere ..." lost its claim, because "elsewhere" dropped the whole line.
 F8 = "8488013f"
