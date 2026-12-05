@@ -6,7 +6,7 @@ A red real-edge smoke is already confirmed by the smoke's own retries, and the o
 
 Environment: OPS_ALERT_EMAILS (comma-separated), AWS_SES_ACCESS_KEY_ID_EU, AWS_SES_SECRET_ACCESS_KEY_EU, AWS_SES_REGION_EU, optional OPS_MAIL_FROM_EMERGENCY (default emergency@rediacc.com), and OPS_HEALTH_INGEST_TOKEN for the ingest post.
 
-Exit codes of the CLI: 0 sent, 1 the send failed (recorded in the printed JSON record), 2 a bad argument or missing setting.
+Exit codes of the CLI: 0 sent and the ingest took the red, 1 the send failed or the ingest post failed (both recorded in the printed JSON record), 2 a bad argument or missing setting.
 
     PYTHONPATH=.ci python3 -m rediacc_ci.release.emergency_mail --region eu --route portal-me --status 500 --excerpt TEXT --rollback-file FILE
 """
@@ -290,6 +290,14 @@ def main(
     )
     print(json.dumps(record))
     if record["sent"]:
+        if record["ingest_rc"] != 0:
+            print(
+                "emergency_mail: the mail was sent but the ingest post failed (rc %s): the "
+                "release-smoke red is not recorded, so no recovery mail follows"
+                % record["ingest_rc"],
+                file=sys.stderr,
+            )
+            return 1
         return 0
     return 2 if record["error"].startswith("emergency mail is not set up") else 1
 
