@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: et
-sourceHash: "8df390b9e7f974a7"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "f9fa098ae706a6e5"
+sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
 ---
 
 # Registreerimine ja sünkroonimine
@@ -57,7 +57,7 @@ Kaugsalvestusega konfiguratsioon suletakse kettal vaikimisi. Iga vahemälufailis
 - **Sulgemine toimub järgmisel kirjutamisel.** Olemasolev kaugkonfiguratsioon suletakse järgmisel salvestamisel, sealhulgas vahemälu värskendamisel, ja selle `.bak`-koopia kirjutatakse üle suletud baitidega. Kohalikku konfiguratsiooni nii ei suleta.
 - **Valikuline peaparool.** `rdc config master-password set` lisab võtmehoidla võtme peale parooli ning `change` ja `remove` haldavad seda. Parool loetakse küsimuse kaudu või failist `--password-file`, mitte kunagi väärtusega lipust.
 - **Loobumine.** `rdc config seal off` jätab konfiguratsiooni sulgemata, `rdc config seal on` sulgeb selle uuesti ja `rdc config seal status` näitab olekut.
-- **Kui võtmehoidla võti kaob**, näiteks pärast taaskäivitust, mis tühjendab Linuxi tuuma võtmehoidla, tõmbab CLI konfiguratsiooni salvest uuesti, sulgeb selle uue võtmega ja prindib ühe teate. Võrguühenduseta loetlemine toimib edasi ja saladuse lugemine viitab käsule `rdc vault refresh`. Salvestatud API tokenit ei saa pärast võtme kadumist lugeda, seega tuleb käivitada `rdc subscription login`.
+- **Kui võtmehoidla võti kaob**, näiteks pärast taaskäivitust, mis tühjendab Linuxi tuuma võtmehoidla, tõmbab CLI konfiguratsiooni salvest uuesti, sulgeb selle uue võtmega ja prindib ühe teate. Võrguühenduseta loetlemine toimib edasi ja saladuse lugemine viitab käsule `rdc vault refresh`. Salvestatud API tokenit ei saa pärast võtme kadumist lugeda, seega tuleb käivitada `rdc auth login`.
 - **`REDIACC_SECRET_STORE=file` keelab sulgemise.** Võti asuks konfiguratsiooni kõrval avatekstina, seega kirjutamine jätkub suletuseta koos teatega ja `rdc config seal on` ebaõnnestub.
 - **Salve keelamine** käsuga `rdc vault disable` või `--local` eemaldab konfiguratsiooni sulgemise ja kustutab võtmehoidla kirje.
 

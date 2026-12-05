@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: pt
-sourceHash: "8df390b9e7f974a7"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "f9fa098ae706a6e5"
+sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
 ---
 
 # Inscrição e sincronização
@@ -57,7 +57,7 @@ Uma configuração com o armazenamento remoto ativado é selada no disco por pre
 - **A selagem acontece na escrita seguinte.** Uma configuração remota existente é selada na próxima vez que for guardada, incluindo uma atualização da cache, e a sua cópia `.bak` é substituída pelos bytes selados. Uma configuração local não é selada desta forma.
 - **Palavra-passe mestra opcional.** `rdc config master-password set` acrescenta uma palavra-passe por cima da chave do chaveiro, e `change` e `remove` gerem-na. A palavra-passe é lida de um pedido interativo ou de `--password-file`, nunca de uma opção com valor.
 - **Desativar a selagem.** `rdc config seal off` mantém uma configuração por selar, `rdc config seal on` volta a selá-la e `rdc config seal status` mostra o estado.
-- **Se a chave do chaveiro se perder**, por exemplo após um reinício que esvazia o chaveiro do kernel Linux, a CLI volta a obter a configuração do armazenamento, sela-a com uma chave nova e imprime um aviso. Offline, a listagem continua a funcionar e a leitura de um segredo pede `rdc vault refresh`. O token de API guardado deixa de ser legível após uma perda de chave, por isso executar `rdc subscription login`.
+- **Se a chave do chaveiro se perder**, por exemplo após um reinício que esvazia o chaveiro do kernel Linux, a CLI volta a obter a configuração do armazenamento, sela-a com uma chave nova e imprime um aviso. Offline, a listagem continua a funcionar e a leitura de um segredo pede `rdc vault refresh`. O token de API guardado deixa de ser legível após uma perda de chave, por isso executar `rdc auth login`.
 - **`REDIACC_SECRET_STORE=file` desativa a selagem.** A chave ficaria em texto simples junto à configuração, por isso as escritas continuam sem selagem com um aviso, e `rdc config seal on` falha.
 - **Desativar o armazenamento** com `rdc vault disable` ou `--local` remove a selagem da configuração e apaga a entrada do chaveiro.
 

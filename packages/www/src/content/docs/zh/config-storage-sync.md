@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: zh
-sourceHash: "8df390b9e7f974a7"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "f9fa098ae706a6e5"
+sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
 ---
 
 # 注册与同步
@@ -57,7 +57,7 @@ rdc vault enable --machine-secret <id>
 - **封存在下一次写入时进行。** 已有的远程配置会在下次保存时封存（包括缓存刷新），其 `.bak` 副本会被封存后的字节覆盖。本地配置不会以这种方式封存。
 - **可选的主密码。** `rdc config master-password set` 会在密钥环密钥之上再加一层密码，`change` 和 `remove` 用于管理它。密码通过提示或 `--password-file` 读取，从不通过带值的选项读取。
 - **选择退出。** `rdc config seal off` 让配置保持未封存，`rdc config seal on` 重新封存，`rdc config seal status` 显示状态。
-- **如果密钥环密钥丢失**（例如重启清空了 Linux 内核密钥环），CLI 会从存储重新拉取配置，用新密钥封存，并输出一次通知。离线时列出仍可工作，读取机密则会提示运行 `rdc vault refresh`。密钥丢失后无法读取已保存的 API 令牌，因此需要运行 `rdc subscription login`。
+- **如果密钥环密钥丢失**（例如重启清空了 Linux 内核密钥环），CLI 会从存储重新拉取配置，用新密钥封存，并输出一次通知。离线时列出仍可工作，读取机密则会提示运行 `rdc vault refresh`。密钥丢失后无法读取已保存的 API 令牌，因此需要运行 `rdc auth login`。
 - **`REDIACC_SECRET_STORE=file` 会禁用封存。** 密钥将以明文放在配置旁边，因此写入会在给出通知后以未封存状态继续，`rdc config seal on` 会失败。
 - **停用存储**（`rdc vault disable` 或 `--local`）会解除配置的封存并删除密钥环条目。
 

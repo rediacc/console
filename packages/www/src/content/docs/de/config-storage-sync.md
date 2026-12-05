@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: de
-sourceHash: "8df390b9e7f974a7"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "f9fa098ae706a6e5"
+sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
 ---
 
 # Registrierung und Synchronisierung
@@ -57,7 +57,7 @@ Eine Konfiguration mit aktiviertem Remote-Speicher wird standardmäßig auf dem 
 - **Versiegelt wird beim nächsten Schreibvorgang.** Eine vorhandene Remote-Konfiguration wird beim nächsten Speichern versiegelt, auch bei einer Cache-Aktualisierung, und ihre `.bak`-Kopie wird mit den versiegelten Bytes überschrieben. Eine lokale Konfiguration wird so nicht versiegelt.
 - **Optionales Master-Passwort.** `rdc config master-password set` fügt ein Passwort zusätzlich zum Schlüsselbund-Schlüssel hinzu, `change` und `remove` verwalten es. Das Passwort wird über eine Eingabeaufforderung oder `--password-file` gelesen, nie über ein Wert-Flag.
 - **Abmelden vom Versiegeln.** `rdc config seal off` lässt eine Konfiguration unversiegelt, `rdc config seal on` versiegelt sie wieder, und `rdc config seal status` zeigt den Zustand.
-- **Geht der Schlüsselbund-Schlüssel verloren**, etwa nach einem Neustart, der den Linux-Kernel-Schlüsselbund leert, holt die CLI die Konfiguration erneut aus dem Speicher, versiegelt sie unter einem neuen Schlüssel und gibt einen Hinweis aus. Offline funktioniert das Auflisten weiter, und ein Lesezugriff auf Geheimnisse verweist auf `rdc vault refresh`. Das gespeicherte API-Token ist nach einem Schlüsselverlust nicht mehr lesbar, daher `rdc subscription login` ausführen.
+- **Geht der Schlüsselbund-Schlüssel verloren**, etwa nach einem Neustart, der den Linux-Kernel-Schlüsselbund leert, holt die CLI die Konfiguration erneut aus dem Speicher, versiegelt sie unter einem neuen Schlüssel und gibt einen Hinweis aus. Offline funktioniert das Auflisten weiter, und ein Lesezugriff auf Geheimnisse verweist auf `rdc vault refresh`. Das gespeicherte API-Token ist nach einem Schlüsselverlust nicht mehr lesbar, daher `rdc auth login` ausführen.
 - **`REDIACC_SECRET_STORE=file` deaktiviert das Versiegeln.** Der Schlüssel läge im Klartext neben der Konfiguration, daher laufen Schreibvorgänge mit einem Hinweis unversiegelt weiter, und `rdc config seal on` schlägt fehl.
 - **Das Deaktivieren des Speichers** mit `rdc vault disable` oder `--local` hebt die Versiegelung der Konfiguration auf und entfernt den Schlüsselbund-Eintrag.
 

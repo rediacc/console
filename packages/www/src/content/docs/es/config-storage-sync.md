@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: es
-sourceHash: "8df390b9e7f974a7"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "f9fa098ae706a6e5"
+sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
 ---
 
 # Registro y sincronización
@@ -57,7 +57,7 @@ Una configuración con el almacén remoto activado se sella en disco de forma pr
 - **El sellado ocurre en la siguiente escritura.** Una configuración remota existente se sella la próxima vez que se guarda, incluida una actualización de la caché, y su copia `.bak` se sobrescribe con los bytes sellados. Una configuración local no se sella de este modo.
 - **Contraseña maestra opcional.** `rdc config master-password set` añade una contraseña sobre la clave del llavero, y `change` y `remove` la gestionan. La contraseña se lee desde un aviso interactivo o desde `--password-file`, nunca desde una opción con valor.
 - **Desactivar el sellado.** `rdc config seal off` mantiene una configuración sin sellar, `rdc config seal on` la vuelve a sellar y `rdc config seal status` muestra el estado.
-- **Si se pierde la clave del llavero**, por ejemplo tras un reinicio que vacía el llavero del kernel de Linux, la CLI vuelve a recuperar la configuración del almacén, la sella con una clave nueva e imprime un aviso. Sin conexión, listar sigue funcionando y la lectura de un secreto pide `rdc vault refresh`. El token de API guardado no se puede leer tras una pérdida de clave, así que hay que ejecutar `rdc subscription login`.
+- **Si se pierde la clave del llavero**, por ejemplo tras un reinicio que vacía el llavero del kernel de Linux, la CLI vuelve a recuperar la configuración del almacén, la sella con una clave nueva e imprime un aviso. Sin conexión, listar sigue funcionando y la lectura de un secreto pide `rdc vault refresh`. El token de API guardado no se puede leer tras una pérdida de clave, así que hay que ejecutar `rdc auth login`.
 - **`REDIACC_SECRET_STORE=file` desactiva el sellado.** La clave quedaría en texto plano junto a la configuración, así que las escrituras continúan sin sellar con un aviso, y `rdc config seal on` falla.
 - **Desactivar el almacén** con `rdc vault disable` o `--local` quita el sellado de la configuración y elimina la entrada del llavero.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: it
-sourceHash: "8df390b9e7f974a7"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "f9fa098ae706a6e5"
+sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
 ---
 
 # Registrazione e sincronizzazione
@@ -57,7 +57,7 @@ Una configurazione con l'archivio remoto abilitato viene sigillata su disco per 
 - **La sigillatura avviene alla scrittura successiva.** Una configurazione remota esistente viene sigillata al salvataggio successivo, compreso un aggiornamento della cache, e la sua copia `.bak` viene sovrascritta con i byte sigillati. Una configurazione locale non viene sigillata in questo modo.
 - **Password principale facoltativa.** `rdc config master-password set` aggiunge una password sopra la chiave del portachiavi, e `change` e `remove` la gestiscono. La password viene letta da un prompt o da `--password-file`, mai da un'opzione con valore.
 - **Disattivare la sigillatura.** `rdc config seal off` lascia una configurazione non sigillata, `rdc config seal on` la sigilla di nuovo e `rdc config seal status` mostra lo stato.
-- **Se la chiave del portachiavi va persa**, per esempio dopo un riavvio che svuota il portachiavi del kernel Linux, la CLI recupera di nuovo la configurazione dall'archivio, la sigilla con una nuova chiave e stampa un avviso. Offline l'elenco continua a funzionare e la lettura di un segreto chiede `rdc vault refresh`. Il token API memorizzato non è leggibile dopo una perdita di chiave, quindi eseguire `rdc subscription login`.
+- **Se la chiave del portachiavi va persa**, per esempio dopo un riavvio che svuota il portachiavi del kernel Linux, la CLI recupera di nuovo la configurazione dall'archivio, la sigilla con una nuova chiave e stampa un avviso. Offline l'elenco continua a funzionare e la lettura di un segreto chiede `rdc vault refresh`. Il token API memorizzato non è leggibile dopo una perdita di chiave, quindi eseguire `rdc auth login`.
 - **`REDIACC_SECRET_STORE=file` disattiva la sigillatura.** La chiave resterebbe in chiaro accanto alla configurazione, quindi le scritture proseguono senza sigillatura con un avviso e `rdc config seal on` fallisce.
 - **Disabilitare l'archivio** con `rdc vault disable` o `--local` rimuove la sigillatura della configurazione ed elimina la voce del portachiavi.
 

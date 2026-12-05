@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: ko
-sourceHash: "8df390b9e7f974a7"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "f9fa098ae706a6e5"
+sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
 ---
 
 # 등록과 동기화
@@ -57,7 +57,7 @@ rdc vault enable --machine-secret <id>
 - **봉인은 다음 쓰기 때 이루어집니다.** 기존 원격 설정은 캐시 새로 고침을 포함해 다음에 저장될 때 봉인되며, `.bak` 사본은 봉인된 바이트로 덮어쓰입니다. 로컬 설정은 이 방식으로 봉인되지 않습니다.
 - **마스터 비밀번호는 선택 사항입니다.** `rdc config master-password set`은 키링 키 위에 비밀번호를 추가하고, `change`와 `remove`로 관리합니다. 비밀번호는 프롬프트나 `--password-file`에서 읽으며, 값을 받는 플래그로는 읽지 않습니다.
 - **봉인 끄기.** `rdc config seal off`는 설정을 봉인하지 않은 상태로 두고, `rdc config seal on`은 다시 봉인하며, `rdc config seal status`는 상태를 보여 줍니다.
-- **키링 키를 잃어버린 경우**(예: Linux 커널 키링을 비우는 재부팅 이후) CLI는 저장소에서 설정을 다시 가져와 새 키로 봉인하고 알림을 한 번 출력합니다. 오프라인에서도 목록 조회는 동작하며, 시크릿 읽기는 `rdc vault refresh`를 안내합니다. 저장된 API 토큰은 키를 잃은 뒤에는 읽을 수 없으므로 `rdc subscription login`을 실행해야 합니다.
+- **키링 키를 잃어버린 경우**(예: Linux 커널 키링을 비우는 재부팅 이후) CLI는 저장소에서 설정을 다시 가져와 새 키로 봉인하고 알림을 한 번 출력합니다. 오프라인에서도 목록 조회는 동작하며, 시크릿 읽기는 `rdc vault refresh`를 안내합니다. 저장된 API 토큰은 키를 잃은 뒤에는 읽을 수 없으므로 `rdc auth login`을 실행해야 합니다.
 - **`REDIACC_SECRET_STORE=file`은 봉인을 끕니다.** 키가 설정 옆에 평문으로 놓이게 되므로, 쓰기는 알림과 함께 봉인 없이 계속되고 `rdc config seal on`은 실패합니다.
 - **저장소 비활성화**(`rdc vault disable` 또는 `--local`)는 설정의 봉인을 해제하고 키링 항목을 삭제합니다.
 

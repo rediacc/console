@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8.2
 language: ja
-sourceHash: "8df390b9e7f974a7"
-sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+sourceHash: "f9fa098ae706a6e5"
+sourceCommit: "b59d2de2eac2a8c2fea38f344b589563ebbc27d7"
 ---
 
 # 登録と同期
@@ -57,7 +57,7 @@ rdc vault enable --machine-secret <id>
 - **封印は次の書き込み時に行われます。** 既存のリモート設定は、キャッシュの更新を含め、次に保存されるときに封印され、`.bak`コピーは封印済みのバイト列で上書きされます。ローカル設定はこの方法では封印されません。
 - **マスターパスワードは任意です。** `rdc config master-password set`でキーリングの鍵に加えてパスワードを追加し、`change`と`remove`で管理します。パスワードはプロンプトまたは`--password-file`から読み取られ、値を取るフラグからは読み取られません。
 - **封印の無効化。** `rdc config seal off`は設定を封印しないままにし、`rdc config seal on`は再び封印し、`rdc config seal status`は状態を表示します。
-- **キーリングの鍵が失われた場合**(たとえばLinuxカーネルキーリングを空にする再起動の後)、CLIはストアから設定を再取得し、新しい鍵で封印して、通知を1回表示します。オフラインでも一覧表示は動作し、シークレットの読み取りでは`rdc vault refresh`が案内されます。保存済みのAPIトークンは鍵の喪失後は読み取れないため、`rdc subscription login`を実行してください。
+- **キーリングの鍵が失われた場合**(たとえばLinuxカーネルキーリングを空にする再起動の後)、CLIはストアから設定を再取得し、新しい鍵で封印して、通知を1回表示します。オフラインでも一覧表示は動作し、シークレットの読み取りでは`rdc vault refresh`が案内されます。保存済みのAPIトークンは鍵の喪失後は読み取れないため、`rdc auth login`を実行してください。
 - **`REDIACC_SECRET_STORE=file`は封印を無効にします。** 鍵が設定の隣に平文で置かれることになるため、書き込みは通知付きで封印なしのまま続行され、`rdc config seal on`は失敗します。
 - **ストアの無効化**(`rdc vault disable`または`--local`)は設定の封印を解除し、キーリングのエントリを削除します。
 
