@@ -8,50 +8,60 @@
  * through. The real contract, policy code and repo resolver run; the account server is faked.
  */
 
-import type { AiConfig, Profile } from '@rediacc/shared/ai';
-import { AiEventSchema } from '@rediacc/shared/cli-contract/wire';
-import type { RdcConfig } from '@rediacc/shared/config-schema';
-import type { PolicyDocument } from '@rediacc/shared/policy';
-import { APICallError, simulateReadableStream } from 'ai';
-import { MockLanguageModelV4 } from 'ai/test';
-import { Hono } from 'hono';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AiConfig, Profile } from "@rediacc/shared/ai";
+import { AiEventSchema } from "@rediacc/shared/cli-contract/wire";
+import type { RdcConfig } from "@rediacc/shared/config-schema";
+import type { PolicyDocument } from "@rediacc/shared/policy";
+import { APICallError, simulateReadableStream } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
+import { Hono } from "hono";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 await vi.hoisted(async () => {
-  const { mkdtempSync } = await import('node:fs');
-  const os = await import('node:os');
+  const { mkdtempSync } = await import("node:fs");
+  const os = await import("node:os");
   const scratch = mkdtempSync(`${os.tmpdir()}/rdc-ai-routes-`);
   process.env.XDG_CONFIG_HOME = scratch;
   process.env.XDG_STATE_HOME = scratch;
   process.env.XDG_CACHE_HOME = scratch;
-  process.env.REDIACC_TELEMETRY_DISABLED = '1';
+  process.env.REDIACC_TELEMETRY_DISABLED = "1";
 });
 
 import {
   WK_ANTHROPIC_API_BASE,
   WK_OPENAI_API_BASE,
-} from '@rediacc/shared/config/well-known.generated';
+} from "@rediacc/shared/config/well-known.generated";
 import {
   AI_APPROVAL_ANSWERED,
   AI_APPROVAL_COMMAND_MISMATCH,
   AI_APPROVAL_UNKNOWN,
   AiApprovalLedger,
   type AiApprovals,
-} from '../../ai/approvals.js';
-import { AiConversationStore } from '../../ai/autonomy.js';
-import { DEFAULT_MAX_OUTPUT_TOKENS, MAX_TOOL_STEPS, STEP_LIMIT_REASON } from '../../ai/loop.js';
-import { createProviderModel, type ProviderModelOptions } from '../../ai/provider.js';
-import { AiTranscripts, createAiRecorder } from '../../ai/recorder.js';
-import { outputService } from '../../core/output.js';
+} from "../../ai/approvals.js";
+import { AiConversationStore } from "../../ai/autonomy.js";
+import {
+  DEFAULT_MAX_OUTPUT_TOKENS,
+  MAX_TOOL_STEPS,
+  STEP_LIMIT_REASON,
+} from "../../ai/loop.js";
+import {
+  createProviderModel,
+  type ProviderModelOptions,
+} from "../../ai/provider.js";
+import { AiTranscripts, createAiRecorder } from "../../ai/recorder.js";
+import { outputService } from "../../core/output.js";
 import {
   type AgentGrantHandle,
   AgentSessionRefused,
   AgentSessionUnavailable,
-} from '../agent-grant-session.js';
-import { AI_APPROVAL_STEPUP_REQUIRED } from '../ai-approval.js';
-import { AI_APPROVAL_SPENT } from '../ai-chat-resume.js';
-import { AI_GRANT_UNAVAILABLE } from '../ai-chat-tools.js';
-import { ACCOUNT_ATTESTED_FIELDS, AI_FIELD_NOT_ATTESTED } from '../ai-request-schemas.js';
+} from "../agent-grant-session.js";
+import { AI_APPROVAL_STEPUP_REQUIRED } from "../ai-approval.js";
+import { AI_APPROVAL_SPENT } from "../ai-chat-resume.js";
+import { AI_GRANT_UNAVAILABLE } from "../ai-chat-tools.js";
+import {
+  ACCOUNT_ATTESTED_FIELDS,
+  AI_FIELD_NOT_ATTESTED,
+} from "../ai-request-schemas.js";
 import {
   AI_ALLOWANCE_UNKNOWN,
   AI_MODE_DISABLED,
@@ -64,49 +74,53 @@ import {
   type AiMode,
   registerAiRoutes,
   UNRECORDED_CARD_ID,
-} from '../ai-routes.js';
-import { AuthError, AuthVerifier } from '../auth.js';
-import { CommandRejected } from '../command-dispatch.js';
-import { serveCrypto } from '../crypto.js';
-import type { ServeDeps } from '../deps.js';
-import type { JobRouteHelpers } from '../job-routes.js';
-import { authorize } from '../policy.js';
-import { SessionStore } from '../sessions.js';
+} from "../ai-routes.js";
+import { AuthError, AuthVerifier } from "../auth.js";
+import { CommandRejected } from "../command-dispatch.js";
+import { serveCrypto } from "../crypto.js";
+import type { ServeDeps } from "../deps.js";
+import type { JobRouteHelpers } from "../job-routes.js";
+import { authorize } from "../policy.js";
+import { SessionStore } from "../sessions.js";
 
-const OWNER_TOKEN = 'rdt_owner';
+const OWNER_TOKEN = "rdt_owner";
 /** The account server's own executor leg token: it carries `proxy:attest`. */
-const LEG_TOKEN = 'rdt_leg';
-const GRAND_GUID = '11111111-1111-4111-8111-111111111111';
-const FORK_GUID = '22222222-2222-4222-8222-222222222222';
-const OTHER_FORK_GUID = '33333333-3333-4333-8333-333333333333';
+const LEG_TOKEN = "rdt_leg";
+const GRAND_GUID = "11111111-1111-4111-8111-111111111111";
+const FORK_GUID = "22222222-2222-4222-8222-222222222222";
+const OTHER_FORK_GUID = "33333333-3333-4333-8333-333333333333";
 
 const OWNER = {
   active: true,
-  scopes: ['proxy:exec'],
-  orgId: 'org-1',
+  scopes: ["proxy:exec"],
+  orgId: "org-1",
   teamId: null,
-  createdByUserId: 'user-owner',
-  userEmail: 'owner@example.com',
-  orgRole: 'owner',
-  tokenId: 'tok-owner',
+  createdByUserId: "user-owner",
+  userEmail: "owner@example.com",
+  orgRole: "owner",
+  tokenId: "tok-owner",
 };
 
 /** `shop` is a grand repo (tag latest); `shop:trial` is a fork of it. */
 function fleetConfig(policy?: PolicyDocument): RdcConfig {
   return {
     schemaVersion: 3,
-    id: '00000000-0000-4000-8000-0000000000cc',
+    id: "00000000-0000-4000-8000-0000000000cc",
     version: 1,
-    credentials: { ssh: { privateKey: 'KEY' } },
+    credentials: { ssh: { privateKey: "KEY" } },
     resources: {
-      machines: { m1: { ip: '10.1.1.1', user: 'root', port: 22 } },
+      machines: { m1: { ip: "10.1.1.1", user: "root", port: 22 } },
       repositories: {
         shop: {
-          grand: 'latest',
-          placement: { machine: 'm1' },
+          grand: "latest",
+          placement: { machine: "m1" },
           tags: {
             latest: { repositoryGuid: GRAND_GUID },
-            trial: { repositoryGuid: FORK_GUID, grandGuid: GRAND_GUID, parentGuid: GRAND_GUID },
+            trial: {
+              repositoryGuid: FORK_GUID,
+              grandGuid: GRAND_GUID,
+              parentGuid: GRAND_GUID,
+            },
             other: {
               repositoryGuid: OTHER_FORK_GUID,
               grandGuid: GRAND_GUID,
@@ -125,19 +139,23 @@ function fleetConfig(policy?: PolicyDocument): RdcConfig {
         },
       },
     },
-    encryption: { mode: 'plaintext' },
+    encryption: { mode: "plaintext" },
     ...(policy ? { policy } : {}),
   };
 }
 
 /** The executor's own token may write audit records, so a dispatched mutation records its start. */
-const EXECUTOR_SELF = { active: true, scopes: ['audit:write'] };
+const EXECUTOR_SELF = { active: true, scopes: ["audit:write"] };
 
 const fakeAccount = ((_url: string | URL, init?: RequestInit) => {
-  const { token } = JSON.parse(String(init?.body ?? '{}')) as { token: string };
+  const { token } = JSON.parse(String(init?.body ?? "{}")) as { token: string };
   const known: Record<string, object> = {
     [OWNER_TOKEN]: OWNER,
-    [LEG_TOKEN]: { ...OWNER, scopes: ['proxy:exec', 'proxy:attest'], tokenId: 'tok-leg' },
+    [LEG_TOKEN]: {
+      ...OWNER,
+      scopes: ["proxy:exec", "proxy:attest"],
+      tokenId: "tok-leg",
+    },
     rdt_executor: EXECUTOR_SELF,
   };
   return Promise.resolve(Response.json(known[token] ?? { active: false }));
@@ -145,9 +163,14 @@ const fakeAccount = ((_url: string | URL, init?: RequestInit) => {
 
 /** The status mapping server.ts lends, reduced to the errors these routes can meet. */
 function statusFor(error: unknown) {
-  if (error instanceof AuthError) return { status: error.status, message: error.message };
-  if (error instanceof CommandRejected) return { status: 400 as const, message: error.message };
-  return { status: 500 as const, message: error instanceof Error ? error.message : 'failed' };
+  if (error instanceof AuthError)
+    return { status: error.status, message: error.message };
+  if (error instanceof CommandRejected)
+    return { status: 400 as const, message: error.message };
+  return {
+    status: 500 as const,
+    message: error instanceof Error ? error.message : "failed",
+  };
 }
 
 let modes: { conversationId: string; mode: AiMode }[];
@@ -156,31 +179,32 @@ let verdict: AiApprovalVerdict;
 
 interface AppOptions {
   chat?: AiChatDeps;
-  authorize?: ServeDeps['authorize'];
-  agentGrants?: ServeDeps['agentGrants'];
+  authorize?: ServeDeps["authorize"];
+  agentGrants?: ServeDeps["agentGrants"];
   /** A real ledger and store, for the token flow end to end; the recording fakes when absent. */
   approvals?: AiApprovals;
   modes?: AiConversationStore;
-  executor?: ServeDeps['executor'];
-  audit?: ServeDeps['audit'];
+  executor?: ServeDeps["executor"];
+  audit?: ServeDeps["audit"];
   /** A store holding the executor sessions a request's X-Config-Session may name. */
   sessions?: SessionStore;
-  runIndex?: ServeDeps['runIndex'];
-  followJob?: JobRouteHelpers['followJob'];
+  runIndex?: ServeDeps["runIndex"];
+  followJob?: JobRouteHelpers["followJob"];
 }
 
 function app(config: RdcConfig, options: AppOptions = {}): Hono {
   const deps: ServeDeps = {
-    mode: 'container',
+    mode: "container",
     auth: new AuthVerifier({
-      accountUrl: 'https://account.test',
-      executorToken: 'rdt_executor',
+      accountUrl: "https://account.test",
+      executorToken: "rdt_executor",
       fetchImpl: fakeAccount,
     }),
     sessions: options.sessions ?? new SessionStore(),
     crypto: serveCrypto,
     executor: options.executor ?? {
-      execute: () => Promise.reject(new Error('the approval route runs nothing')),
+      execute: () =>
+        Promise.reject(new Error("the approval route runs nothing")),
     },
     loadConfig: () => Promise.resolve(config),
     authorize: options.authorize ?? authorize,
@@ -194,8 +218,8 @@ function app(config: RdcConfig, options: AppOptions = {}): Hono {
     deps,
     {
       authenticate: (header) => {
-        const token = header?.replace(/^Bearer\s+/i, '').trim() ?? '';
-        if (!token) return Promise.reject(new AuthError('no token', 401));
+        const token = header?.replace(/^Bearer\s+/i, "").trim() ?? "";
+        if (!token) return Promise.reject(new AuthError("no token", 401));
         return deps.auth.verify(token);
       },
       statusFor,
@@ -207,8 +231,8 @@ function app(config: RdcConfig, options: AppOptions = {}): Hono {
     {
       modes: options.modes ?? {
         set: (_p, conversationId, mode) => modes.push({ conversationId, mode }),
-        get: () => 'ask',
-        allow: () => ({ id: 'a', pathKey: '', repos: '*', createdAt: '' }),
+        get: () => "ask",
+        allow: () => ({ id: "a", pathKey: "", repos: "*", createdAt: "" }),
         allows: () => false,
         restoreAllowances: () => undefined,
         revoke: () => false,
@@ -225,33 +249,45 @@ function app(config: RdcConfig, options: AppOptions = {}): Hono {
         revokeGrant: () => undefined,
       },
       ...(options.chat ? { chat: options.chat } : {}),
-    }
+    },
   );
   return hono;
 }
 
-async function post(hono: Hono, route: string, body: unknown, token = OWNER_TOKEN) {
+async function post(
+  hono: Hono,
+  route: string,
+  body: unknown,
+  token = OWNER_TOKEN,
+) {
   const response = await hono.request(route, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'content-type': 'application/json',
+      "content-type": "application/json",
       ...(token ? { authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify(body),
   });
-  return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+  return {
+    status: response.status,
+    body: (await response.json()) as Record<string, unknown>,
+  };
 }
 
 function approval(
   pathKey: string,
   ref: string,
-  extra: { decision?: 'approve' | 'reject'; stepUpMethod?: string | null; params?: object } = {}
+  extra: {
+    decision?: "approve" | "reject";
+    stepUpMethod?: string | null;
+    params?: object;
+  } = {},
 ) {
   return {
-    conversationId: 'conv-1',
-    toolCallId: 'call-1',
-    approvalToken: 'tok-single-use',
-    decision: extra.decision ?? 'approve',
+    conversationId: "conv-1",
+    toolCallId: "call-1",
+    approvalToken: "tok-single-use",
+    decision: extra.decision ?? "approve",
     command: { pathKey, params: extra.params ?? {}, positionals: { ref } },
     stepUpMethod: extra.stepUpMethod === undefined ? null : extra.stepUpMethod,
   };
@@ -263,237 +299,319 @@ beforeEach(() => {
   verdict = { ok: true };
 });
 
-describe('POST /v1/ai/mode', () => {
-  it('accepts every mode under no policy and records it for the conversation', async () => {
+describe("POST /v1/ai/mode", () => {
+  it("accepts every mode under no policy and records it for the conversation", async () => {
     const hono = app(fleetConfig());
-    for (const mode of ['ask', 'auto', 'skip'] as const) {
-      const answer = await post(hono, AI_ROUTES.mode, { conversationId: 'conv-1', mode });
-      expect(answer).toEqual({ status: 200, body: { conversationId: 'conv-1', mode } });
+    for (const mode of ["ask", "auto", "skip"] as const) {
+      const answer = await post(hono, AI_ROUTES.mode, {
+        conversationId: "conv-1",
+        mode,
+      });
+      expect(answer).toEqual({
+        status: 200,
+        body: { conversationId: "conv-1", mode },
+      });
     }
-    expect(modes.map((m) => m.mode)).toEqual(['ask', 'auto', 'skip']);
+    expect(modes.map((m) => m.mode)).toEqual(["ask", "auto", "skip"]);
   });
 
-  it('refuses a mode the org policy disabled and leaves the stored mode alone', async () => {
+  it("refuses a mode the org policy disabled and leaves the stored mode alone", async () => {
     const hono = app(
       fleetConfig({
         version: 1,
-        defaults: { commands: { allow: ['*'] }, aiModesDisabled: ['auto'] },
-      })
+        defaults: { commands: { allow: ["*"] }, aiModesDisabled: ["auto"] },
+      }),
     );
-    const refused = await post(hono, AI_ROUTES.mode, { conversationId: 'conv-1', mode: 'auto' });
+    const refused = await post(hono, AI_ROUTES.mode, {
+      conversationId: "conv-1",
+      mode: "auto",
+    });
     expect(refused.status).toBe(403);
-    expect(refused.body).toMatchObject({ code: AI_MODE_DISABLED, disabled: ['auto'] });
-    const allowed = await post(hono, AI_ROUTES.mode, { conversationId: 'conv-1', mode: 'skip' });
+    expect(refused.body).toMatchObject({
+      code: AI_MODE_DISABLED,
+      disabled: ["auto"],
+    });
+    const allowed = await post(hono, AI_ROUTES.mode, {
+      conversationId: "conv-1",
+      mode: "skip",
+    });
     expect(allowed.status).toBe(200);
-    expect(modes).toEqual([{ conversationId: 'conv-1', mode: 'skip' }]);
+    expect(modes).toEqual([{ conversationId: "conv-1", mode: "skip" }]);
   });
 
-  it('refuses an unknown mode, an extra field and a caller without a token', async () => {
+  it("refuses an unknown mode, an extra field and a caller without a token", async () => {
     const hono = app(fleetConfig());
-    expect((await post(hono, AI_ROUTES.mode, { conversationId: 'c', mode: 'yolo' })).status).toBe(
-      400
-    );
     expect(
-      (await post(hono, AI_ROUTES.mode, { conversationId: 'c', mode: 'ask', userId: 'x' })).status
+      (await post(hono, AI_ROUTES.mode, { conversationId: "c", mode: "yolo" }))
+        .status,
     ).toBe(400);
     expect(
-      (await post(hono, AI_ROUTES.mode, { conversationId: 'c', mode: 'ask' }, '')).status
+      (
+        await post(hono, AI_ROUTES.mode, {
+          conversationId: "c",
+          mode: "ask",
+          userId: "x",
+        })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await post(
+          hono,
+          AI_ROUTES.mode,
+          { conversationId: "c", mode: "ask" },
+          "",
+        )
+      ).status,
     ).toBe(401);
     expect(modes).toEqual([]);
   });
 });
 
-describe('POST /v1/ai/approval', () => {
-  it('passes a caution command on a fork to the ledger without a step-up', async () => {
+describe("POST /v1/ai/approval", () => {
+  it("passes a caution command on a fork to the ledger without a step-up", async () => {
     const answer = await post(
       app(fleetConfig()),
       AI_ROUTES.approval,
-      approval('repo up', 'shop:trial')
+      approval("repo up", "shop:trial"),
     );
     expect(answer).toEqual({
       status: 200,
       body: {
-        conversationId: 'conv-1',
-        toolCallId: 'call-1',
-        decision: 'approve',
+        conversationId: "conv-1",
+        toolCallId: "call-1",
+        decision: "approve",
         stepUpMethod: null,
       },
     });
     expect(submitted).toHaveLength(1);
     expect(submitted[0]).toMatchObject({
-      approvalToken: 'tok-single-use',
+      approvalToken: "tok-single-use",
       grand: false,
       destructive: false,
-      principal: { userId: 'user-owner', orgId: 'org-1' },
+      principal: { userId: "user-owner", orgId: "org-1" },
     });
   });
 
-  it('refuses approving a grand-repo target without a step-up, whatever the account judged', async () => {
-    const answer = await post(app(fleetConfig()), AI_ROUTES.approval, approval('repo up', 'shop'));
+  it("refuses approving a grand-repo target without a step-up, whatever the account judged", async () => {
+    const answer = await post(
+      app(fleetConfig()),
+      AI_ROUTES.approval,
+      approval("repo up", "shop"),
+    );
     expect(answer.status).toBe(403);
-    expect(answer.body).toMatchObject({ code: AI_APPROVAL_STEPUP_REQUIRED, grand: true });
+    expect(answer.body).toMatchObject({
+      code: AI_APPROVAL_STEPUP_REQUIRED,
+      grand: true,
+    });
     expect(String(answer.body.error)).toContain('grand repo "shop"');
     expect(submitted).toEqual([]);
   });
 
-  it('admits the grand-repo approval once the account leg names a step-up method', async () => {
+  it("admits the grand-repo approval once the account leg names a step-up method", async () => {
     const answer = await post(
       app(fleetConfig()),
       AI_ROUTES.approval,
-      approval('repo up', 'shop', { stepUpMethod: 'passkey' }),
-      LEG_TOKEN
+      approval("repo up", "shop", { stepUpMethod: "passkey" }),
+      LEG_TOKEN,
     );
     expect(answer.status).toBe(200);
-    expect(submitted[0]).toMatchObject({ grand: true, stepUpMethod: 'passkey' });
+    expect(submitted[0]).toMatchObject({
+      grand: true,
+      stepUpMethod: "passkey",
+    });
   });
 
-  it('refuses a step-up method named by a member token (no proxy:attest), so no tap is skipped', async () => {
+  it("refuses a step-up method named by a member token (no proxy:attest), so no tap is skipped", async () => {
     for (const [pathKey, ref] of [
-      ['repo up', 'shop'],
-      ['repo down', 'shop:trial'],
+      ["repo up", "shop"],
+      ["repo down", "shop:trial"],
     ] as const) {
       const answer = await post(
         app(fleetConfig()),
         AI_ROUTES.approval,
-        approval(pathKey, ref, { stepUpMethod: 'passkey' })
+        approval(pathKey, ref, { stepUpMethod: "passkey" }),
       );
       expect(answer.status).toBe(403);
       expect(answer.body).toMatchObject({ code: AI_FIELD_NOT_ATTESTED });
-      expect(String(answer.body.error)).toContain('stepUpMethod');
+      expect(String(answer.body.error)).toContain("stepUpMethod");
     }
     expect(submitted).toEqual([]);
   });
 
-  it('refuses approving a destructive command on a fork without a step-up, admits its dry run', async () => {
+  it("refuses approving a destructive command on a fork without a step-up, admits its dry run", async () => {
     const hono = app(fleetConfig());
-    const refused = await post(hono, AI_ROUTES.approval, approval('repo down', 'shop:trial'));
+    const refused = await post(
+      hono,
+      AI_ROUTES.approval,
+      approval("repo down", "shop:trial"),
+    );
     expect(refused.status).toBe(403);
     expect(refused.body).toMatchObject({ destructive: true, grand: false });
     const preview = await post(
       hono,
       AI_ROUTES.approval,
-      approval('repo down', 'shop:trial', { params: { 'dry-run': true } })
+      approval("repo down", "shop:trial", { params: { "dry-run": true } }),
     );
     expect(preview.status).toBe(200);
     expect(submitted).toHaveLength(1);
   });
 
-  it('lets a rejection through without a step-up', async () => {
+  it("lets a rejection through without a step-up", async () => {
     const answer = await post(
       app(fleetConfig()),
       AI_ROUTES.approval,
-      approval('repo delete', 'shop', { decision: 'reject' })
+      approval("repo delete", "shop", { decision: "reject" }),
     );
     expect(answer.status).toBe(200);
-    expect(submitted[0]).toMatchObject({ decision: 'reject', grand: true, destructive: true });
+    expect(submitted[0]).toMatchObject({
+      decision: "reject",
+      grand: true,
+      destructive: true,
+    });
   });
 
   it("passes the ledger's refusal of a replayed token through", async () => {
-    verdict = { ok: false, status: 409, code: 'AI_APPROVAL_TOKEN_SPENT', message: 'spent' };
+    verdict = {
+      ok: false,
+      status: 409,
+      code: "AI_APPROVAL_TOKEN_SPENT",
+      message: "spent",
+    };
     const answer = await post(
       app(fleetConfig()),
       AI_ROUTES.approval,
-      approval('repo up', 'shop:trial')
+      approval("repo up", "shop:trial"),
     );
     expect(answer).toEqual({
       status: 409,
-      body: { error: 'spent', code: 'AI_APPROVAL_TOKEN_SPENT' },
+      body: { error: "spent", code: "AI_APPROVAL_TOKEN_SPENT" },
     });
   });
 
-  it('refuses a body asserting grand, an unknown step-up method, and a non-proxyable command', async () => {
+  it("refuses a body asserting grand, an unknown step-up method, and a non-proxyable command", async () => {
     const hono = app(fleetConfig());
-    const asserted = { ...approval('repo up', 'shop'), grand: false };
+    const asserted = { ...approval("repo up", "shop"), grand: false };
     expect((await post(hono, AI_ROUTES.approval, asserted)).status).toBe(400);
     expect(
-      (await post(hono, AI_ROUTES.approval, approval('repo up', 'shop', { stepUpMethod: 'sms' })))
-        .status
+      (
+        await post(
+          hono,
+          AI_ROUTES.approval,
+          approval("repo up", "shop", { stepUpMethod: "sms" }),
+        )
+      ).status,
     ).toBe(400);
     const config = await post(hono, AI_ROUTES.approval, {
-      ...approval('config current', 'x'),
-      command: { pathKey: 'config current', params: {}, positionals: {} },
+      ...approval("config current", "x"),
+      command: { pathKey: "config current", params: {}, positionals: {} },
     });
     expect(config.status).toBe(400);
-    expect((await post(hono, AI_ROUTES.approval, approval('no such', 'x'))).status).toBe(400);
+    expect(
+      (await post(hono, AI_ROUTES.approval, approval("no such", "x"))).status,
+    ).toBe(400);
     expect(submitted).toEqual([]);
   });
 });
 
 type StreamPart =
-  Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>
+  Awaited<
+    ReturnType<MockLanguageModelV4["doStream"]>
+  >["stream"] extends ReadableStream<infer P>
     ? P
     : never;
 
 const USAGE = {
-  inputTokens: { total: 10, noCache: 10, cacheRead: undefined, cacheWrite: undefined },
+  inputTokens: {
+    total: 10,
+    noCache: 10,
+    cacheRead: undefined,
+    cacheWrite: undefined,
+  },
   outputTokens: { total: 5, text: 5, reasoning: undefined },
 };
 
-function finish(unified: 'stop' | 'tool-calls'): StreamPart {
-  return { type: 'finish', usage: USAGE, finishReason: { unified, raw: unified } };
+function finish(unified: "stop" | "tool-calls"): StreamPart {
+  return {
+    type: "finish",
+    usage: USAGE,
+    finishReason: { unified, raw: unified },
+  };
 }
 
 function step(parts: StreamPart[]) {
   return {
     stream: simulateReadableStream({
-      chunks: [{ type: 'stream-start', warnings: [] } as StreamPart, ...parts],
+      chunks: [{ type: "stream-start", warnings: [] } as StreamPart, ...parts],
     }),
   };
 }
 
-function toolCallStep(toolName: string, input: Record<string, unknown>, id = 'call-1') {
+function toolCallStep(
+  toolName: string,
+  input: Record<string, unknown>,
+  id = "call-1",
+) {
   const json = JSON.stringify(input);
   return step([
-    { type: 'tool-input-start', id, toolName },
-    { type: 'tool-input-delta', id, delta: json },
-    { type: 'tool-input-end', id },
-    { type: 'tool-call', toolCallId: id, toolName, input: json },
-    finish('tool-calls'),
+    { type: "tool-input-start", id, toolName },
+    { type: "tool-input-delta", id, delta: json },
+    { type: "tool-input-end", id },
+    { type: "tool-call", toolCallId: id, toolName, input: json },
+    finish("tool-calls"),
   ]);
 }
 
 function textStep(text: string) {
   return step([
-    { type: 'text-start', id: 't-1' },
-    { type: 'text-delta', id: 't-1', delta: text },
-    { type: 'text-end', id: 't-1' },
-    finish('stop'),
+    { type: "text-start", id: "t-1" },
+    { type: "text-delta", id: "t-1", delta: text },
+    { type: "text-end", id: "t-1" },
+    finish("stop"),
   ]);
 }
 
 function profileOf(model: string): Profile {
   return {
-    format: 'anthropic-messages',
+    format: "anthropic-messages",
     baseURL: WK_ANTHROPIC_API_BASE,
-    key: 'sk-test',
-    authScheme: 'x-api-key',
+    key: "sk-test",
+    authScheme: "x-api-key",
     model,
-    capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
+    capabilities: {
+      tools: true,
+      streaming: true,
+      parallelToolCalls: false,
+      vision: false,
+    },
   };
 }
 
 function aiOf(model: string): AiConfig {
-  return { providers: { main: profileOf(model) }, default: 'main' };
+  return { providers: { main: profileOf(model) }, default: "main" };
 }
 
 const CHAT = {
-  conversationId: 'conv-1',
-  messages: [{ role: 'user', content: 'bring shop up' }],
+  conversationId: "conv-1",
+  messages: [{ role: "user", content: "bring shop up" }],
 };
 
 /** The lines of an NDJSON answer. */
 async function lines(response: Response): Promise<Record<string, unknown>[]> {
   const text = await response.text();
   return text
-    .split('\n')
+    .split("\n")
     .filter(Boolean)
     .map((line) => JSON.parse(line) as Record<string, unknown>);
 }
 
 function chat(hono: Hono, body: unknown = CHAT, init: RequestInit = {}) {
   return hono.request(AI_ROUTES.chat, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${OWNER_TOKEN}` },
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${OWNER_TOKEN}`,
+    },
     body: JSON.stringify(body),
     ...init,
   });
@@ -502,46 +620,65 @@ function chat(hono: Hono, body: unknown = CHAT, init: RequestInit = {}) {
 /** The same turn as the account server forwards it, on its own `proxy:attest` leg token. */
 function legChat(hono: Hono, body: unknown = CHAT) {
   return chat(hono, body, {
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${LEG_TOKEN}` },
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${LEG_TOKEN}`,
+    },
   });
 }
 
 function aiEvents(all: Record<string, unknown>[]) {
-  return all.filter((l) => l.kind === 'ai').map((l) => l.ai as Record<string, unknown>);
+  return all
+    .filter((l) => l.kind === "ai")
+    .map((l) => l.ai as Record<string, unknown>);
 }
 
 function withAi(model: string): RdcConfig {
   return { ...fleetConfig(), ai: aiOf(model) };
 }
 
-describe('POST /v1/ai/chat', () => {
-  it('caps a turn at 12 tool steps and ends it with the step-limit finish', async () => {
+describe("POST /v1/ai/chat", () => {
+  it("caps a turn at 12 tool steps and ends it with the step-limit finish", async () => {
     let n = 0;
     const mock = new MockLanguageModelV4({
       doStream: () => {
         n += 1;
-        return Promise.resolve(toolCallStep('repo_up', { ref: 'shop' }, `call-${n}`));
+        return Promise.resolve(
+          toolCallStep("repo_up", { ref: "shop" }, `call-${n}`),
+        );
       },
     });
-    const response = await chat(app(withAi('m'), { chat: { createModel: () => mock } }));
+    const response = await chat(
+      app(withAi("m"), { chat: { createModel: () => mock } }),
+    );
     expect(response.status).toBe(200);
     const events = aiEvents(await lines(response));
     expect(MAX_TOOL_STEPS).toBe(12);
     expect(mock.doStreamCalls).toHaveLength(12);
-    expect(events.filter((e) => e.type === 'tool_result')).toHaveLength(12);
-    expect(events.at(-1)).toEqual({ type: 'finish', reason: STEP_LIMIT_REASON });
+    expect(events.filter((e) => e.type === "tool_result")).toHaveLength(12);
+    expect(events.at(-1)).toEqual({
+      type: "finish",
+      reason: STEP_LIMIT_REASON,
+    });
   });
 
-  it('stops the provider stream when the client aborts', async () => {
+  it("stops the provider stream when the client aborts", async () => {
     let cancelled = false;
     const mock = new MockLanguageModelV4({
       doStream: () =>
         Promise.resolve({
           stream: new ReadableStream<StreamPart>({
             start(controller) {
-              controller.enqueue({ type: 'stream-start', warnings: [] } as StreamPart);
-              controller.enqueue({ type: 'text-start', id: 't-1' });
-              controller.enqueue({ type: 'text-delta', id: 't-1', delta: 'thinking' });
+              controller.enqueue({
+                type: "stream-start",
+                warnings: [],
+              } as StreamPart);
+              controller.enqueue({ type: "text-start", id: "t-1" });
+              controller.enqueue({
+                type: "text-delta",
+                id: "t-1",
+                delta: "thinking",
+              });
             },
             cancel() {
               cancelled = true;
@@ -550,24 +687,31 @@ describe('POST /v1/ai/chat', () => {
         }),
     });
     const abort = new AbortController();
-    const response = await chat(app(withAi('m'), { chat: { createModel: () => mock } }), CHAT, {
-      signal: abort.signal,
-    });
+    const response = await chat(
+      app(withAi("m"), { chat: { createModel: () => mock } }),
+      CHAT,
+      {
+        signal: abort.signal,
+      },
+    );
     const reader = (response.body as ReadableStream<Uint8Array>).getReader();
     const first = await reader.read();
-    expect(new TextDecoder().decode(first.value)).toContain('text_delta');
+    expect(new TextDecoder().decode(first.value)).toContain("text_delta");
     abort.abort();
     await vi.waitFor(() => expect(cancelled).toBe(true));
     expect(mock.doStreamCalls[0]?.abortSignal?.aborted).toBe(true);
   });
 
-  it('runs every tool call as the verified caller under the agent overrides, whatever kind or grant the body asserts', async () => {
+  it("runs every tool call as the verified caller under the agent overrides, whatever kind or grant the body asserts", async () => {
     const seen: Parameters<typeof authorize>[0][] = [];
     const mock = new MockLanguageModelV4({
-      doStream: [toolCallStep('repo_up', { ref: 'shop' }), textStep('Refused.')],
+      doStream: [
+        toolCallStep("repo_up", { ref: "shop" }),
+        textStep("Refused."),
+      ],
     });
     const response = await chat(
-      app(withAi('m'), {
+      app(withAi("m"), {
         chat: { createModel: () => mock },
         authorize: (args) => {
           seen.push(args);
@@ -576,36 +720,46 @@ describe('POST /v1/ai/chat', () => {
       }),
       {
         ...CHAT,
-        kind: 'human',
-        principal: { userId: 'someone-else', orgRole: 'owner' },
+        kind: "human",
+        principal: { userId: "someone-else", orgRole: "owner" },
         agentGrant: { allowGrandRepos: true, allowClusterOps: true },
-      }
+      },
     );
     const events = aiEvents(await lines(response));
     expect(seen).toHaveLength(1);
-    expect(seen[0]?.agentGrant).toEqual({ allowGrandRepos: false, allowClusterOps: false });
-    expect(seen[0]?.principal.userId).toBe('user-owner');
-    expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
+    expect(seen[0]?.agentGrant).toEqual({
+      allowGrandRepos: false,
+      allowClusterOps: false,
+    });
+    expect(seen[0]?.principal.userId).toBe("user-owner");
+    expect(events.find((e) => e.type === "tool_result")).toMatchObject({
       ok: false,
-      output: { status: 'refused', code: 'AGENT_OPT_IN_MISSING' },
+      output: { status: "refused", code: "AGENT_OPT_IN_MISSING" },
     });
   });
 
-  it('uses the team profile over the shared one, and the shared one when the team has none', async () => {
+  it("uses the team profile over the shared one, and the shared one when the team has none", async () => {
     const used: string[] = [];
-    const chatDeps = (configs: { team?: AiConfig; shared?: AiConfig }): AiChatDeps => ({
+    const chatDeps = (configs: {
+      team?: AiConfig;
+      shared?: AiConfig;
+    }): AiChatDeps => ({
       aiConfigs: () => Promise.resolve(configs),
       createModel: (profile) => {
         used.push(profile.model);
-        return new MockLanguageModelV4({ doStream: [textStep('hi')] });
+        return new MockLanguageModelV4({ doStream: [textStep("hi")] });
       },
     });
-    const both = { team: aiOf('team-model'), shared: aiOf('shared-model') };
+    const both = { team: aiOf("team-model"), shared: aiOf("shared-model") };
     await (await chat(app(fleetConfig(), { chat: chatDeps(both) }))).text();
     await (
-      await chat(app(fleetConfig(), { chat: chatDeps({ shared: aiOf('shared-model') }) }))
+      await chat(
+        app(fleetConfig(), {
+          chat: chatDeps({ shared: aiOf("shared-model") }),
+        }),
+      )
     ).text();
-    expect(used).toEqual(['team-model', 'shared-model']);
+    expect(used).toEqual(["team-model", "shared-model"]);
   });
 
   it("runs a turn on the body's model, and on the profile's model when it names none", async () => {
@@ -613,124 +767,154 @@ describe('POST /v1/ai/chat', () => {
     const chatDeps: AiChatDeps = {
       createModel: (profile) => {
         seen.push({ model: profile.model, judge: profile.judgeModel });
-        return new MockLanguageModelV4({ doStream: [textStep('hi')] });
+        return new MockLanguageModelV4({ doStream: [textStep("hi")] });
       },
     };
-    const hono = app(withAi('profile-model'), { chat: chatDeps });
-    await (await chat(hono, { ...CHAT, model: 'claude-sonnet-5-5' })).text();
+    const hono = app(withAi("profile-model"), { chat: chatDeps });
+    await (await chat(hono, { ...CHAT, model: "claude-sonnet-5-5" })).text();
     await (await chat(hono, CHAT)).text();
-    expect(seen[0]).toEqual({ model: 'claude-sonnet-5-5', judge: 'profile-model' });
-    expect(seen[1]?.model).toBe('profile-model');
+    expect(seen[0]).toEqual({
+      model: "claude-sonnet-5-5",
+      judge: "profile-model",
+    });
+    expect(seen[1]?.model).toBe("profile-model");
   });
 
-  it.each([['x'.repeat(201)], [42], [''], ['bad model!']])(
-    'refuses a malformed model %j with 400',
+  it.each([["x".repeat(201)], [42], [""], ["bad model!"]])(
+    "refuses a malformed model %j with 400",
     async (model) => {
       const response = await chat(
-        app(withAi('m'), { chat: { createModel: () => new MockLanguageModelV4({}) } }),
-        { ...CHAT, model }
+        app(withAi("m"), {
+          chat: { createModel: () => new MockLanguageModelV4({}) },
+        }),
+        { ...CHAT, model },
       );
       expect(response.status).toBe(400);
-    }
+    },
   );
 
   it("caps a turn's output at the profile's cap, and at the loop default when it names none", async () => {
-    const capped = new MockLanguageModelV4({ doStream: [textStep('hi')] });
+    const capped = new MockLanguageModelV4({ doStream: [textStep("hi")] });
     const withCap: RdcConfig = {
       ...fleetConfig(),
-      ai: { providers: { main: { ...profileOf('m'), maxOutputTokens: 1234 } }, default: 'main' },
+      ai: {
+        providers: { main: { ...profileOf("m"), maxOutputTokens: 1234 } },
+        default: "main",
+      },
     };
-    await (await chat(app(withCap, { chat: { createModel: () => capped } }))).text();
+    await (
+      await chat(app(withCap, { chat: { createModel: () => capped } }))
+    ).text();
     expect(capped.doStreamCalls[0]?.maxOutputTokens).toBe(1234);
 
-    const plain = new MockLanguageModelV4({ doStream: [textStep('hi')] });
-    await (await chat(app(withAi('m'), { chat: { createModel: () => plain } }))).text();
-    expect(plain.doStreamCalls[0]?.maxOutputTokens).toBe(DEFAULT_MAX_OUTPUT_TOKENS);
+    const plain = new MockLanguageModelV4({ doStream: [textStep("hi")] });
+    await (
+      await chat(app(withAi("m"), { chat: { createModel: () => plain } }))
+    ).text();
+    expect(plain.doStreamCalls[0]?.maxOutputTokens).toBe(
+      DEFAULT_MAX_OUTPUT_TOKENS,
+    );
     expect(DEFAULT_MAX_OUTPUT_TOKENS).toBe(8192);
   });
 
   it("hands the chat's effort, else the profile's, to the model as provider options", async () => {
     const withEffort: RdcConfig = {
       ...fleetConfig(),
-      ai: { providers: { main: { ...profileOf('m'), effort: 'high' } }, default: 'main' },
+      ai: {
+        providers: { main: { ...profileOf("m"), effort: "high" } },
+        default: "main",
+      },
     };
     const asked = async (config: RdcConfig, body: Record<string, unknown>) => {
       const model = new MockLanguageModelV4({
-        provider: 'anthropic.messages',
-        doStream: [textStep('hi')],
+        provider: "anthropic.messages",
+        doStream: [textStep("hi")],
       });
       await (
-        await chat(app(config, { chat: { createModel: () => model } }), { ...CHAT, ...body })
+        await chat(app(config, { chat: { createModel: () => model } }), {
+          ...CHAT,
+          ...body,
+        })
       ).text();
       return model.doStreamCalls[0]?.providerOptions;
     };
     // The top-level history cache marker rides every Anthropic Messages turn beside the effort.
-    const history = { type: 'ephemeral' };
-    expect(await asked(withEffort, { effort: 'low' })).toEqual({
-      anthropic: { effort: 'low', cacheControl: history },
+    const history = { type: "ephemeral" };
+    expect(await asked(withEffort, { effort: "low" })).toEqual({
+      anthropic: { effort: "low", cacheControl: history },
     });
     expect(await asked(withEffort, {})).toEqual({
-      anthropic: { effort: 'high', cacheControl: history },
+      anthropic: { effort: "high", cacheControl: history },
     });
-    expect(await asked(withAi('m'), {})).toEqual({ anthropic: { cacheControl: history } });
+    expect(await asked(withAi("m"), {})).toEqual({
+      anthropic: { cacheControl: history },
+    });
   });
 
-  it('answers 404 with a code when no profile is configured, and 401 without a token', async () => {
+  it("answers 404 with a code when no profile is configured, and 401 without a token", async () => {
     const hono = app(fleetConfig());
     const none = await chat(hono);
     expect(none.status).toBe(404);
     expect(await none.json()).toMatchObject({ code: AI_PROFILE_UNRESOLVED });
     const noToken = await hono.request(AI_ROUTES.chat, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      method: "POST",
+      headers: { "content-type": "application/json" },
       body: JSON.stringify(CHAT),
     });
     expect(noToken.status).toBe(401);
   });
 
-  it('refuses a malformed turn: the last message must be the user, and a grant is strict', async () => {
-    const hono = app(withAi('m'));
+  it("refuses a malformed turn: the last message must be the user, and a grant is strict", async () => {
+    const hono = app(withAi("m"));
     const assistantLast = await chat(hono, {
       ...CHAT,
-      messages: [{ role: 'assistant', content: 'hi' }],
+      messages: [{ role: "assistant", content: "hi" }],
     });
     expect(assistantLast.status).toBe(400);
-    const loose = await chat(hono, { ...CHAT, grant: { grantId: 'g1', secret: 's', extra: 1 } });
+    const loose = await chat(hono, {
+      ...CHAT,
+      grant: { grantId: "g1", secret: "s", extra: 1 },
+    });
     expect(loose.status).toBe(400);
   });
 
-  it('resolves a grant-bound chat inside the grant session, and passes its refusal through', async () => {
+  it("resolves a grant-bound chat inside the grant session, and passes its refusal through", async () => {
     const used: string[] = [];
     const handle: AgentGrantHandle = {
-      grantId: 'g1',
+      grantId: "g1",
       principal: {
-        orgId: 'org-1',
+        orgId: "org-1",
         teamId: null,
-        userId: 'agent-grant:g1',
-        userEmail: 'agent-grant:g1',
-        orgRole: 'member',
-        agentGrantId: 'g1',
+        userId: "agent-grant:g1",
+        userEmail: "agent-grant:g1",
+        orgRole: "member",
+        agentGrantId: "g1",
       },
       scope: { readOnly: false },
-      overrides: { allowGrandRepos: ['shop'], allowClusterOps: false },
+      overrides: { allowGrandRepos: ["shop"], allowClusterOps: false },
       config: {
         ...fleetConfig({
           version: 1,
-          defaults: { commands: { allow: ['*'] }, allowGrandRepos: true },
+          defaults: { commands: { allow: ["*"] }, allowGrandRepos: true },
         }),
-        ai: aiOf('grant-model'),
+        ai: aiOf("grant-model"),
       },
     };
     const seen: Parameters<typeof authorize>[0][] = [];
     const mock = new MockLanguageModelV4({
-      doStream: [toolCallStep('repo_delete', { ref: 'shop' }), textStep('Asked.')],
+      doStream: [
+        toolCallStep("repo_delete", { ref: "shop" }),
+        textStep("Asked."),
+      ],
     });
-    const hono = app(withAi('caller-model'), {
+    const hono = app(withAi("caller-model"), {
       agentGrants: {
         acquire: (id: string) =>
-          id === 'g1' ? Promise.resolve(handle) : Promise.reject(new AgentSessionRefused()),
+          id === "g1"
+            ? Promise.resolve(handle)
+            : Promise.reject(new AgentSessionRefused()),
         // A partial fake: the route calls acquire alone.
-      } as unknown as ServeDeps['agentGrants'],
+      } as unknown as ServeDeps["agentGrants"],
       authorize: (args) => {
         seen.push(args);
         return authorize(args);
@@ -742,141 +926,179 @@ describe('POST /v1/ai/chat', () => {
         },
       },
     });
-    const ok = await chat(hono, { ...CHAT, grant: { grantId: 'g1', secret: 'secret' } });
+    const ok = await chat(hono, {
+      ...CHAT,
+      grant: { grantId: "g1", secret: "secret" },
+    });
     const events = aiEvents(await lines(ok));
-    expect(used).toEqual(['grant-model']);
+    expect(used).toEqual(["grant-model"]);
     expect(seen[0]?.agentGrant).toEqual(handle.overrides);
-    expect(seen[0]?.principal.agentGrantId).toBe('g1');
-    expect(events.map((e) => e.type)).toContain('approval_required');
+    expect(seen[0]?.principal.agentGrantId).toBe("g1");
+    expect(events.map((e) => e.type)).toContain("approval_required");
 
-    const refused = await chat(hono, { ...CHAT, grant: { grantId: 'g2', secret: 'secret' } });
+    const refused = await chat(hono, {
+      ...CHAT,
+      grant: { grantId: "g2", secret: "secret" },
+    });
     expect(refused.status).toBe(403);
     expect(await refused.json()).toMatchObject({ code: AI_GRANT_UNAVAILABLE });
   });
 });
 
-describe('a grant-bound chat that cannot open its grant', () => {
-  const GRANT_CHAT = { ...CHAT, grant: { grantId: 'g1', secret: 'secret' } };
+describe("a grant-bound chat that cannot open its grant", () => {
+  const GRANT_CHAT = { ...CHAT, grant: { grantId: "g1", secret: "secret" } };
 
-  it('answers 503 AI_GRANT_UNAVAILABLE when the grant session is unavailable, 400 when the executor serves none', async () => {
-    const unavailable = app(withAi('m'), {
+  it("answers 503 AI_GRANT_UNAVAILABLE when the grant session is unavailable, 400 when the executor serves none", async () => {
+    const unavailable = app(withAi("m"), {
       agentGrants: {
-        acquire: () => Promise.reject(new AgentSessionUnavailable('the account is unreachable')),
-      } as unknown as ServeDeps['agentGrants'],
-      chat: { createModel: () => new MockLanguageModelV4({ doStream: [textStep('hi')] }) },
+        acquire: () =>
+          Promise.reject(
+            new AgentSessionUnavailable("the account is unreachable"),
+          ),
+      } as unknown as ServeDeps["agentGrants"],
+      chat: {
+        createModel: () =>
+          new MockLanguageModelV4({ doStream: [textStep("hi")] }),
+      },
     });
     const down = await chat(unavailable, GRANT_CHAT);
     expect(down.status).toBe(503);
     expect(await down.json()).toMatchObject({
       code: AI_GRANT_UNAVAILABLE,
-      error: 'the account is unreachable',
+      error: "the account is unreachable",
     });
-    const none = await chat(app(withAi('m')), GRANT_CHAT);
+    const none = await chat(app(withAi("m")), GRANT_CHAT);
     expect(none.status).toBe(400);
     expect(await none.json()).toMatchObject({ code: AI_GRANT_UNAVAILABLE });
   });
 });
 
-describe('POST /v1/ai/chat on a Rediacc tier profile', () => {
-  const TIER_CHAT = { ...CHAT, profile: 'rediacc:standard' };
+describe("POST /v1/ai/chat on a Rediacc tier profile", () => {
+  const TIER_CHAT = { ...CHAT, profile: "rediacc:standard" };
 
-  it('bills the Auto-mode judge to the caller and the conversation as well', async () => {
+  it("bills the Auto-mode judge to the caller and the conversation as well", async () => {
     const store = new AiConversationStore();
     store.set(
       {
-        orgId: 'org-1',
+        orgId: "org-1",
         teamId: null,
-        userId: 'user-owner',
-        userEmail: 'owner@example.com',
-        orgRole: 'owner',
+        userId: "user-owner",
+        userEmail: "owner@example.com",
+        orgRole: "owner",
       },
       CHAT.conversationId,
-      'auto'
+      "auto",
     );
-    const built: { model: string; options: ProviderModelOptions | undefined }[] = [];
+    const built: {
+      model: string;
+      options: ProviderModelOptions | undefined;
+    }[] = [];
     const judgeAnswer = new MockLanguageModelV4({
       doGenerate: () =>
         Promise.resolve({
-          content: [{ type: 'text', text: '{"verdict":"allow","reason":"asked for"}' }],
-          finishReason: { unified: 'stop', raw: 'stop' },
+          content: [
+            { type: "text", text: '{"verdict":"allow","reason":"asked for"}' },
+          ],
+          finishReason: { unified: "stop", raw: "stop" },
           usage: USAGE,
           warnings: [],
         }),
     });
     const chatModel = new MockLanguageModelV4({
-      doStream: [toolCallStep('repo_up', { ref: 'shop:trial' }), textStep('Done.')],
+      doStream: [
+        toolCallStep("repo_up", { ref: "shop:trial" }),
+        textStep("Done."),
+      ],
     });
-    const hono = app(fleetConfig({ version: 1, defaults: { commands: { allow: ['*'] } } }), {
-      modes: store,
-      approvals: new AiApprovalLedger(),
-      chat: {
-        createModel: (profile, options) => {
-          built.push({ model: profile.model, options });
-          return built.length === 1 ? chatModel : judgeAnswer;
+    const hono = app(
+      fleetConfig({ version: 1, defaults: { commands: { allow: ["*"] } } }),
+      {
+        modes: store,
+        approvals: new AiApprovalLedger(),
+        chat: {
+          createModel: (profile, options) => {
+            built.push({ model: profile.model, options });
+            return built.length === 1 ? chatModel : judgeAnswer;
+          },
         },
       },
-    });
+    );
     await (await chat(hono, TIER_CHAT)).text();
-    const billed = { rediacc: { userId: 'user-owner', conversationId: 'conv-1' } };
+    const billed = {
+      rediacc: { userId: "user-owner", conversationId: "conv-1" },
+    };
     expect(built.map((b) => b.options)).toEqual([billed, billed]);
     expect(judgeAnswer.doGenerateCalls).toHaveLength(1);
   });
 
-  it('builds the model with the caller and the conversation as the billing ids', async () => {
+  it("builds the model with the caller and the conversation as the billing ids", async () => {
     const seen: (ProviderModelOptions | undefined)[] = [];
-    const mock = new MockLanguageModelV4({ doStream: [textStep('hi')] });
+    const mock = new MockLanguageModelV4({ doStream: [textStep("hi")] });
     const chatDeps: AiChatDeps = {
       createModel: (_profile, options) => {
         seen.push(options);
         return mock;
       },
     };
-    const response = await chat(app(fleetConfig(), { chat: chatDeps }), TIER_CHAT);
+    const response = await chat(
+      app(fleetConfig(), { chat: chatDeps }),
+      TIER_CHAT,
+    );
     await response.text();
     expect(response.status).toBe(200);
-    expect(seen).toEqual([{ rediacc: { userId: 'user-owner', conversationId: 'conv-1' } }]);
+    expect(seen).toEqual([
+      { rediacc: { userId: "user-owner", conversationId: "conv-1" } },
+    ]);
   });
 
-  it('surfaces a ledger refusal as an error event with its AI_CREDITS code', async () => {
+  it("surfaces a ledger refusal as an error event with its AI_CREDITS code", async () => {
     const gateway: typeof globalThis.fetch = () =>
       Promise.resolve(
         Response.json(
-          { error: { code: 'INSUFFICIENT_CREDITS' }, code: 'INSUFFICIENT_CREDITS' },
-          { status: 402 }
-        )
+          {
+            error: { code: "INSUFFICIENT_CREDITS" },
+            code: "INSUFFICIENT_CREDITS",
+          },
+          { status: 402 },
+        ),
       );
     const chatDeps: AiChatDeps = {
       createModel: (profile, options) =>
         createProviderModel(profile, { ...options, fetch: gateway }),
     };
-    const response = await chat(app(fleetConfig(), { chat: chatDeps }), TIER_CHAT);
+    const response = await chat(
+      app(fleetConfig(), { chat: chatDeps }),
+      TIER_CHAT,
+    );
     const events = aiEvents(await lines(response));
-    expect(events.find((e) => e.type === 'error')).toMatchObject({
-      type: 'error',
-      code: 'AI_CREDITS_INSUFFICIENT_CREDITS',
+    expect(events.find((e) => e.type === "error")).toMatchObject({
+      type: "error",
+      code: "AI_CREDITS_INSUFFICIENT_CREDITS",
     });
   });
 });
 
-describe('POST /v1/ai/test', () => {
-  it('runs the tool-calling smoke of the resolved profile and answers its verdict', async () => {
-    const mock = new MockLanguageModelV4({ doStream: [textStep('no tool here')] });
-    const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+describe("POST /v1/ai/test", () => {
+  it("runs the tool-calling smoke of the resolved profile and answers its verdict", async () => {
+    const mock = new MockLanguageModelV4({
+      doStream: [textStep("no tool here")],
+    });
+    const hono = app(withAi("m"), { chat: { createModel: () => mock } });
     const answer = await post(hono, AI_ROUTES.test, {});
     expect(answer.status).toBe(200);
-    expect(answer.body).toMatchObject({ ok: false, reason: 'no-tool-call' });
+    expect(answer.body).toMatchObject({ ok: false, reason: "no-tool-call" });
     const none = await post(app(fleetConfig()), AI_ROUTES.test, {});
     expect(none.status).toBe(404);
   });
 });
 
-describe('POST /v1/ai/test, provider failures (operator order 2026-11-29: a bare 429)', () => {
+describe("POST /v1/ai/test, provider failures (operator order 2026-11-29: a bare 429)", () => {
   const failing = (statusCode: number, message: string) =>
     new MockLanguageModelV4({
       doStream: () => {
         throw new APICallError({
           message,
-          url: 'https://api.anthropic.example/v1/messages',
+          url: "https://api.anthropic.example/v1/messages",
           requestBodyValues: {},
           statusCode,
           isRetryable: statusCode === 429,
@@ -884,32 +1106,37 @@ describe('POST /v1/ai/test, provider failures (operator order 2026-11-29: a bare
       },
     });
 
-  it('tells 429, 401 and success apart and carries the provider message to the page', async () => {
+  it("tells 429, 401 and success apart and carries the provider message to the page", async () => {
     const rateLimited = await post(
-      app(withAi('m'), {
-        chat: { createModel: () => failing(429, 'Rate limit reached: 50 requests per minute') },
+      app(withAi("m"), {
+        chat: {
+          createModel: () =>
+            failing(429, "Rate limit reached: 50 requests per minute"),
+        },
       }),
       AI_ROUTES.test,
-      {}
+      {},
     );
     expect(rateLimited.status).toBe(200);
     expect(rateLimited.body).toMatchObject({
       ok: false,
-      reason: 'provider-error',
+      reason: "provider-error",
       status: 429,
-      message: 'Rate limit reached: 50 requests per minute',
+      message: "Rate limit reached: 50 requests per minute",
     });
 
     const unauthorized = await post(
-      app(withAi('m'), { chat: { createModel: () => failing(401, 'invalid x-api-key') } }),
+      app(withAi("m"), {
+        chat: { createModel: () => failing(401, "invalid x-api-key") },
+      }),
       AI_ROUTES.test,
-      {}
+      {},
     );
     expect(unauthorized.body).toMatchObject({
       ok: false,
-      reason: 'provider-error',
+      reason: "provider-error",
       status: 401,
-      message: 'invalid x-api-key',
+      message: "invalid x-api-key",
     });
 
     // Control: a model that echoes the nonce and answers passes, with no status field.
@@ -917,22 +1144,23 @@ describe('POST /v1/ai/test, provider failures (operator order 2026-11-29: a bare
     const good = new MockLanguageModelV4({
       doStream: (options) => {
         calls += 1;
-        if (calls > 1) return Promise.resolve(textStep('Nonce echoed.'));
-        const nonce = /n-[0-9a-f]{16}/.exec(JSON.stringify(options.prompt))?.[0] ?? '';
-        return Promise.resolve(toolCallStep('echo_nonce', { nonce }));
+        if (calls > 1) return Promise.resolve(textStep("Nonce echoed."));
+        const nonce =
+          /n-[0-9a-f]{16}/.exec(JSON.stringify(options.prompt))?.[0] ?? "";
+        return Promise.resolve(toolCallStep("echo_nonce", { nonce }));
       },
     });
     const passed = await post(
-      app(withAi('m'), { chat: { createModel: () => good } }),
+      app(withAi("m"), { chat: { createModel: () => good } }),
       AI_ROUTES.test,
-      {}
+      {},
     );
     expect(passed.body).toMatchObject({ ok: true });
-    expect(passed.body).not.toHaveProperty('status');
+    expect(passed.body).not.toHaveProperty("status");
   });
 });
 
-describe('POST /v1/ai/models', () => {
+describe("POST /v1/ai/models", () => {
   interface Seen {
     url: string;
     headers: Record<string, string>;
@@ -948,81 +1176,92 @@ describe('POST /v1/ai/models', () => {
       });
       seen.push({ url: String(input), headers });
       const next = pages.shift();
-      return next ? Promise.resolve(next) : Promise.reject(new Error('no more pages'));
+      return next
+        ? Promise.resolve(next)
+        : Promise.reject(new Error("no more pages"));
     }) as typeof globalThis.fetch;
     return { fetch, seen };
   }
 
-  it('pages an Anthropic listing with after_id while has_more holds, under the profile key', async () => {
+  it("pages an Anthropic listing with after_id while has_more holds, under the profile key", async () => {
     const { fetch, seen } = scripted([
       Response.json({
         data: [
           {
-            type: 'model',
-            id: 'claude-opus-5-5',
-            display_name: 'Claude Opus 5.5',
-            created_at: '2026-10-01T00:00:00Z',
-            lifecycle: 'active',
+            type: "model",
+            id: "claude-opus-5-5",
+            display_name: "Claude Opus 5.5",
+            created_at: "2026-10-01T00:00:00Z",
+            lifecycle: "active",
           },
         ],
         has_more: true,
-        first_id: 'claude-opus-5-5',
-        last_id: 'claude-opus-5-5',
+        first_id: "claude-opus-5-5",
+        last_id: "claude-opus-5-5",
       }),
       Response.json({
         data: [
           {
-            type: 'model',
-            id: 'claude-sonnet-4-5',
-            display_name: 'Claude Sonnet 4.5',
-            created_at: '2025-09-29T00:00:00Z',
-            lifecycle: 'deprecated',
+            type: "model",
+            id: "claude-sonnet-4-5",
+            display_name: "Claude Sonnet 4.5",
+            created_at: "2025-09-29T00:00:00Z",
+            lifecycle: "deprecated",
           },
         ],
         has_more: false,
-        first_id: 'claude-sonnet-4-5',
-        last_id: 'claude-sonnet-4-5',
+        first_id: "claude-sonnet-4-5",
+        last_id: "claude-sonnet-4-5",
       }),
     ]);
     const answer = await post(
-      app(withAi('m'), { chat: { modelsFetch: fetch } }),
+      app(withAi("m"), { chat: { modelsFetch: fetch } }),
       AI_ROUTES.models,
-      {}
+      {},
     );
     expect(answer.status).toBe(200);
     expect(answer.body).toEqual({
       ok: true,
       models: [
         {
-          id: 'claude-opus-5-5',
-          displayName: 'Claude Opus 5.5',
-          createdAt: '2026-10-01T00:00:00Z',
+          id: "claude-opus-5-5",
+          displayName: "Claude Opus 5.5",
+          createdAt: "2026-10-01T00:00:00Z",
         },
         {
-          id: 'claude-sonnet-4-5',
-          displayName: 'Claude Sonnet 4.5',
-          createdAt: '2025-09-29T00:00:00Z',
+          id: "claude-sonnet-4-5",
+          displayName: "Claude Sonnet 4.5",
+          createdAt: "2025-09-29T00:00:00Z",
           deprecated: true,
         },
       ],
       // The listed profile's own model rides along, so a chat finds its effort levels.
-      profileModel: 'm',
+      profileModel: "m",
     });
     expect(seen).toHaveLength(2);
-    expect(new URL(seen[0].url).pathname).toBe('/v1/models');
-    expect(new URL(seen[0].url).searchParams.get('after_id')).toBeNull();
-    expect(new URL(seen[1].url).searchParams.get('after_id')).toBe('claude-opus-5-5');
-    expect(seen[0].headers['x-api-key']).toBe('sk-test');
-    expect(seen[0].headers['anthropic-version']).toBe('2026-10-21');
+    expect(new URL(seen[0].url).pathname).toBe("/v1/models");
+    expect(new URL(seen[0].url).searchParams.get("after_id")).toBeNull();
+    expect(new URL(seen[1].url).searchParams.get("after_id")).toBe(
+      "claude-opus-5-5",
+    );
+    expect(seen[0].headers["x-api-key"]).toBe("sk-test");
+    expect(seen[0].headers["anthropic-version"]).toBe("2026-10-21");
   });
 
-  it('asks an OpenAI-compatible endpoint once, with the bearer key and Unix-second dates', async () => {
+  it("asks an OpenAI-compatible endpoint once, with the bearer key and Unix-second dates", async () => {
     const { fetch, seen } = scripted([
       Response.json({
-        object: 'list',
-        data: [{ id: 'gpt-4.1', object: 'model', created: 1_744_000_000, owned_by: 'openai' }],
+        object: "list",
+        data: [
+          {
+            id: "gpt-4.1",
+            object: "model",
+            created: 1_744_000_000,
+            owned_by: "openai",
+          },
+        ],
         has_more: true,
-        last_id: 'gpt-4.1',
+        last_id: "gpt-4.1",
       }),
     ]);
     const openai: RdcConfig = {
@@ -1030,78 +1269,91 @@ describe('POST /v1/ai/models', () => {
       ai: {
         providers: {
           main: {
-            ...profileOf('gpt-4.1'),
-            format: 'openai-chat',
-            authScheme: 'bearer',
+            ...profileOf("gpt-4.1"),
+            format: "openai-chat",
+            authScheme: "bearer",
             baseURL: WK_OPENAI_API_BASE,
           },
         },
-        default: 'main',
+        default: "main",
       },
     };
-    const answer = await post(app(openai, { chat: { modelsFetch: fetch } }), AI_ROUTES.models, {});
+    const answer = await post(
+      app(openai, { chat: { modelsFetch: fetch } }),
+      AI_ROUTES.models,
+      {},
+    );
     expect(answer.body).toEqual({
       ok: true,
-      models: [{ id: 'gpt-4.1', createdAt: new Date(1_744_000_000_000).toISOString() }],
-      profileModel: 'gpt-4.1',
+      models: [
+        { id: "gpt-4.1", createdAt: new Date(1_744_000_000_000).toISOString() },
+      ],
+      profileModel: "gpt-4.1",
     });
     expect(seen).toHaveLength(1);
     expect(seen[0].url).toBe(`${WK_OPENAI_API_BASE}/models`);
-    expect(new URL(seen[0].url).pathname).toBe('/v1/models');
-    expect(seen[0].headers.authorization).toBe('Bearer sk-test');
-    expect(seen[0].headers['anthropic-version']).toBeUndefined();
+    expect(new URL(seen[0].url).pathname).toBe("/v1/models");
+    expect(seen[0].headers.authorization).toBe("Bearer sk-test");
+    expect(seen[0].headers["anthropic-version"]).toBeUndefined();
   });
 
   it("names the listed profile's own effort beside its model, and none when the profile sets none", async () => {
     const withEffort: RdcConfig = {
       ...fleetConfig(),
       ai: {
-        providers: { main: { ...profileOf('m'), effort: 'high' } },
-        default: 'main',
+        providers: { main: { ...profileOf("m"), effort: "high" } },
+        default: "main",
       },
     };
-    const { fetch } = scripted([Response.json({ data: [{ id: 'm' }] })]);
+    const { fetch } = scripted([Response.json({ data: [{ id: "m" }] })]);
     const named = await post(
       app(withEffort, { chat: { modelsFetch: fetch } }),
       AI_ROUTES.models,
-      {}
+      {},
     );
-    expect(named.body).toMatchObject({ ok: true, profileModel: 'm', profileEffort: 'high' });
-    const plain = scripted([Response.json({ data: [{ id: 'm' }] })]);
+    expect(named.body).toMatchObject({
+      ok: true,
+      profileModel: "m",
+      profileEffort: "high",
+    });
+    const plain = scripted([Response.json({ data: [{ id: "m" }] })]);
     const none = await post(
-      app(withAi('m'), { chat: { modelsFetch: plain.fetch } }),
+      app(withAi("m"), { chat: { modelsFetch: plain.fetch } }),
       AI_ROUTES.models,
-      {}
+      {},
     );
-    expect(none.body).not.toHaveProperty('profileEffort');
+    expect(none.body).not.toHaveProperty("profileEffort");
   });
 
-  it('surfaces a 401 with the provider status and message, and never the key', async () => {
+  it("surfaces a 401 with the provider status and message, and never the key", async () => {
     const { fetch } = scripted([
       Response.json(
         {
-          type: 'error',
-          error: { type: 'authentication_error', message: 'invalid x-api-key sk-test' },
+          type: "error",
+          error: {
+            type: "authentication_error",
+            message: "invalid x-api-key sk-test",
+          },
         },
-        { status: 401 }
+        { status: 401 },
       ),
     ]);
     const answer = await post(
-      app(withAi('m'), { chat: { modelsFetch: fetch } }),
+      app(withAi("m"), { chat: { modelsFetch: fetch } }),
       AI_ROUTES.models,
-      {}
+      {},
     );
     expect(answer.status).toBe(200);
     expect(answer.body).toEqual({
       ok: false,
-      reason: 'provider-error',
+      reason: "provider-error",
       status: 401,
-      message: 'invalid x-api-key [redacted]',
+      message: "invalid x-api-key [redacted]",
     });
-    expect(JSON.stringify(answer.body)).not.toContain('sk-test');
+    expect(JSON.stringify(answer.body)).not.toContain("sk-test");
   });
 
-  it('answers 404 for a profile the config does not hold, and unsupported for a Rediacc tier', async () => {
+  it("answers 404 for a profile the config does not hold, and unsupported for a Rediacc tier", async () => {
     const none = await post(app(fleetConfig()), AI_ROUTES.models, {});
     expect(none.status).toBe(404);
     expect(none.body.code).toBe(AI_PROFILE_UNRESOLVED);
@@ -1110,71 +1362,80 @@ describe('POST /v1/ai/models', () => {
     const tier = await post(
       app(fleetConfig(), { chat: { modelsFetch: fetch } }),
       AI_ROUTES.models,
-      { profile: 'rediacc:standard' }
+      { profile: "rediacc:standard" },
     );
-    expect(tier.body).toMatchObject({ ok: false, reason: 'unsupported' });
+    expect(tier.body).toMatchObject({ ok: false, reason: "unsupported" });
     expect(seen).toHaveLength(0);
   });
 });
 
-describe('POST /v1/ai/chat with an X-Config-Session header', () => {
-  it('resolves the profile through the session and streams the scripted provider reply', async () => {
+describe("POST /v1/ai/chat with an X-Config-Session header", () => {
+  it("resolves the profile through the session and streams the scripted provider reply", async () => {
     const seen: (string | undefined)[] = [];
-    const mock = new MockLanguageModelV4({ doStream: [textStep('Scripted reply')] });
+    const mock = new MockLanguageModelV4({
+      doStream: [textStep("Scripted reply")],
+    });
     const sessions = new SessionStore();
     const { sessionId } = await sessions.open(
       {
-        orgId: 'org-1',
+        orgId: "org-1",
         teamId: null,
-        userId: 'user-owner',
-        userEmail: 'owner@example.com',
-        orgRole: 'owner',
+        userId: "user-owner",
+        userEmail: "owner@example.com",
+        orgRole: "owner",
       },
       serveCrypto.generateEphemeralKeyPair,
-      serveCrypto.exportPublicKey
+      serveCrypto.exportPublicKey,
     );
     const hono = app(fleetConfig(), {
       sessions,
       chat: {
         aiConfigs: (_principal, _config, configSessionId) => {
           seen.push(configSessionId);
-          return Promise.resolve({ team: aiOf('session-model') });
+          return Promise.resolve({ team: aiOf("session-model") });
         },
         createModel: (profile) => {
-          expect(profile.model).toBe('session-model');
+          expect(profile.model).toBe("session-model");
           return mock;
         },
       },
     });
     const response = await chat(hono, CHAT, {
       headers: {
-        'content-type': 'application/json',
+        "content-type": "application/json",
         authorization: `Bearer ${OWNER_TOKEN}`,
-        'X-Config-Session': sessionId,
+        "X-Config-Session": sessionId,
       },
     });
     expect(response.status).toBe(200);
     const all = await lines(response);
     expect(seen).toEqual([sessionId]);
     const deltas = aiEvents(all)
-      .filter((e) => e.type === 'text_delta')
+      .filter((e) => e.type === "text_delta")
       .map((e) => e.text ?? e.delta);
-    expect(deltas.join('')).toBe('Scripted reply');
-    expect(aiEvents(all).at(-1)).toMatchObject({ type: 'finish' });
+    expect(deltas.join("")).toBe("Scripted reply");
+    expect(aiEvents(all).at(-1)).toMatchObject({ type: "finish" });
   });
 });
 
-describe('the approval token, end to end', () => {
+describe("the approval token, end to end", () => {
   const OWNER_PRINCIPAL = {
-    orgId: 'org-1',
+    orgId: "org-1",
     teamId: null,
-    userId: 'user-owner',
-    userEmail: 'owner@example.com',
-    orgRole: 'owner' as const,
+    userId: "user-owner",
+    userEmail: "owner@example.com",
+    orgRole: "owner" as const,
   };
   /** Every command is allowed, so only the autonomy gate holds a call. */
-  const OPEN: PolicyDocument = { version: 1, defaults: { commands: { allow: ['*'] } } };
-  const UP_TRIAL = { pathKey: 'repo up', params: {}, positionals: { ref: 'shop:trial' } };
+  const OPEN: PolicyDocument = {
+    version: 1,
+    defaults: { commands: { allow: ["*"] } },
+  };
+  const UP_TRIAL = {
+    pathKey: "repo up",
+    params: {},
+    positionals: { ref: "shop:trial" },
+  };
 
   interface Flow {
     hono: Hono;
@@ -1189,21 +1450,21 @@ describe('the approval token, end to end', () => {
   function flow(
     policy: PolicyDocument = OPEN,
     extra: {
-      judge?: AiChatDeps['judge'];
+      judge?: AiChatDeps["judge"];
       failApprovalAudit?: boolean;
       /** Reject the audit record of every command path this answers true for. */
       failAudit?: (commandPath: string) => boolean;
-      chat?: Pick<AiChatDeps, 'recording' | 'cancelJob' | 'createModel'>;
-      executor?: ServeDeps['executor'];
-      runIndex?: ServeDeps['runIndex'];
-      followJob?: JobRouteHelpers['followJob'];
-    } = {}
+      chat?: Pick<AiChatDeps, "recording" | "cancelJob" | "createModel">;
+      executor?: ServeDeps["executor"];
+      runIndex?: ServeDeps["runIndex"];
+      followJob?: JobRouteHelpers["followJob"];
+    } = {},
   ): Flow {
     const store = new AiConversationStore();
-    const audited: Flow['audited'] = [];
-    const requestIds: Flow['requestIds'] = new Map();
+    const audited: Flow["audited"] = [];
+    const requestIds: Flow["requestIds"] = new Map();
     const hono = app(
-      { ...fleetConfig(policy), ai: aiOf('m') },
+      { ...fleetConfig(policy), ai: aiOf("m") },
       {
         approvals: new AiApprovalLedger(),
         modes: store,
@@ -1212,10 +1473,11 @@ describe('the approval token, end to end', () => {
         ...(extra.followJob ? { followJob: extra.followJob } : {}),
         audit: (event) => {
           if (
-            (extra.failApprovalAudit && event.commandPath.startsWith('ai approval')) ||
+            (extra.failApprovalAudit &&
+              event.commandPath.startsWith("ai approval")) ||
             extra.failAudit?.(event.commandPath)
           ) {
-            return Promise.reject(new Error('audit sink down'));
+            return Promise.reject(new Error("audit sink down"));
           }
           requestIds.set(event.commandPath, [
             ...(requestIds.get(event.commandPath) ?? []),
@@ -1231,14 +1493,17 @@ describe('the approval token, end to end', () => {
         chat: {
           createModel: () =>
             new MockLanguageModelV4({
-              doStream: [toolCallStep(toolOf.name, toolOf.input), textStep('Done.')],
+              doStream: [
+                toolCallStep(toolOf.name, toolOf.input),
+                textStep("Done."),
+              ],
             }),
           ...(extra.judge ? { judge: extra.judge } : {}),
           ...extra.chat,
         },
-      }
+      },
     );
-    const started = () => audited.filter((a) => a.outcome === 'started').length;
+    const started = () => audited.filter((a) => a.outcome === "started").length;
     return { hono, store, audited, requestIds, started };
   }
 
@@ -1246,26 +1511,26 @@ describe('the approval token, end to end', () => {
   let toolOf: { name: string; input: Record<string, unknown> };
 
   beforeEach(() => {
-    toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
+    toolOf = { name: "repo_up", input: { ref: "shop:trial" } };
   });
 
   async function turnEvents(hono: Hono) {
     return aiEvents(await lines(await chat(hono)));
   }
 
-  it('wires the fix hold of the account-attached fix run into the chat gate', async () => {
+  it("wires the fix hold of the account-attached fix run into the chat gate", async () => {
     const { hono, started } = flow();
     const fix = {
-      caseId: 'case-1',
+      caseId: "case-1",
       plan: {
-        advisoryId: 'RDC-2026-0001',
+        advisoryId: "RDC-2026-0001",
         revision: 1,
-        strategy: 'S3',
-        repos: ['shop'],
-        coverage: 'strategy-repo',
-        steps: [{ ...UP_TRIAL, repo: 'shop', dataLoss: 'certain' }],
+        strategy: "S3",
+        repos: ["shop"],
+        coverage: "strategy-repo",
+        steps: [{ ...UP_TRIAL, repo: "shop", dataLoss: "certain" }],
       },
-      planHash: 'b'.repeat(64),
+      planHash: "b".repeat(64),
       dataLossAnswered: [],
       approval: null,
     };
@@ -1275,20 +1540,28 @@ describe('the approval token, end to end', () => {
           hono,
           { ...CHAT, fix },
           {
-            headers: { 'content-type': 'application/json', authorization: `Bearer ${LEG_TOKEN}` },
-          }
-        )
-      )
-    ).find((e) => e.type === 'approval_required');
-    expect(held).toMatchObject({ code: 'AI_HOLD_TEAM_ADMIN' });
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bearer ${LEG_TOKEN}`,
+            },
+          },
+        ),
+      ),
+    ).find((e) => e.type === "approval_required");
+    expect(held).toMatchObject({ code: "AI_HOLD_TEAM_ADMIN" });
     expect(started()).toBe(0);
     // Control: the same call with no fix run is held for an ordinary approval, not the fix hold.
-    const plain = (await turnEvents(hono)).find((e) => e.type === 'approval_required');
-    expect(plain?.code).not.toBe('AI_HOLD_TEAM_ADMIN');
+    const plain = (await turnEvents(hono)).find(
+      (e) => e.type === "approval_required",
+    );
+    expect(plain).toBeDefined();
+    expect(plain?.code).not.toBe("AI_HOLD_TEAM_ADMIN");
   });
 
   async function pendingApproval(hono: Hono) {
-    const held = (await turnEvents(hono)).find((e) => e.type === 'approval_required');
+    const held = (await turnEvents(hono)).find(
+      (e) => e.type === "approval_required",
+    );
     expect(held).toBeDefined();
     return held as {
       approvalToken: string;
@@ -1301,51 +1574,60 @@ describe('the approval token, end to end', () => {
 
   const answer = (
     held: { approvalToken: string; toolCallId: string; command: object },
-    over: Record<string, unknown> = {}
+    over: Record<string, unknown> = {},
   ) => ({
     conversationId: CHAT.conversationId,
     toolCallId: held.toolCallId,
     approvalToken: held.approvalToken,
-    decision: 'approve',
+    decision: "approve",
     command: held.command,
     stepUpMethod: null,
     ...over,
   });
 
-  it('issues a single-use token bound to the exact command, and the event parses on the wire', async () => {
+  it("issues a single-use token bound to the exact command, and the event parses on the wire", async () => {
     const { hono, started } = flow();
-    const raw = (await turnEvents(hono)).find((e) => e.type === 'approval_required');
+    const raw = (await turnEvents(hono)).find(
+      (e) => e.type === "approval_required",
+    );
     const wire = AiEventSchema.parse(raw);
-    expect(wire).toMatchObject({ type: 'approval_required', command: UP_TRIAL, risk: 'caution' });
+    expect(wire).toMatchObject({
+      type: "approval_required",
+      command: UP_TRIAL,
+      risk: "caution",
+    });
     const held = await pendingApproval(hono);
     expect(held.approvalToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(held.command).toEqual(UP_TRIAL);
-    expect(held.risk).toBe('caution');
-    expect(held.reason).toContain('Ask mode');
+    expect(held.risk).toBe("caution");
+    expect(held.reason).toContain("Ask mode");
     expect(started()).toBe(0);
     const again = await pendingApproval(hono);
     expect(again.approvalToken).not.toBe(held.approvalToken);
   });
 
-  it('runs an approved command exactly once, and records the approval', async () => {
+  it("runs an approved command exactly once, and records the approval", async () => {
     const { hono, audited, started } = flow();
     const held = await pendingApproval(hono);
     const approved = await post(hono, AI_ROUTES.approval, answer(held));
     expect(approved.status).toBe(200);
-    expect(audited).toContainEqual({ commandPath: 'ai approval repo up', success: true });
+    expect(audited).toContainEqual({
+      commandPath: "ai approval repo up",
+      success: true,
+    });
 
     const ran = await turnEvents(hono);
-    expect(ran.map((e) => e.type)).not.toContain('approval_required');
+    expect(ran.map((e) => e.type)).not.toContain("approval_required");
     expect(started()).toBe(1);
 
     const next = await turnEvents(hono);
-    expect(next.map((e) => e.type)).toContain('approval_required');
+    expect(next.map((e) => e.type)).toContain("approval_required");
     expect(started()).toBe(1);
   });
 
-  describe('the resume turn after an approval (operator report 2026-11-30, bench-eu)', () => {
+  describe("the resume turn after an approval (operator report 2026-11-30, bench-eu)", () => {
     /** The first turn proposes the command; every later turn only answers in text, so any dispatch is the resume's own. */
-    function proposeOnce(): Pick<AiChatDeps, 'createModel'> {
+    function proposeOnce(): Pick<AiChatDeps, "createModel"> {
       let turns = 0;
       return {
         createModel: () => {
@@ -1353,8 +1635,8 @@ describe('the approval token, end to end', () => {
           return new MockLanguageModelV4({
             doStream:
               turns === 1
-                ? [toolCallStep(toolOf.name, toolOf.input), textStep('Held.')]
-                : [textStep('Done.')],
+                ? [toolCallStep(toolOf.name, toolOf.input), textStep("Held.")]
+                : [textStep("Done.")],
           });
         },
       };
@@ -1364,45 +1646,62 @@ describe('the approval token, end to end', () => {
       return {
         ...CHAT,
         resume: {
-          calls: [{ toolCallId: held.toolCallId, tool: toolOf.name, input: toolOf.input }],
+          calls: [
+            {
+              toolCallId: held.toolCallId,
+              tool: toolOf.name,
+              input: toolOf.input,
+            },
+          ],
         },
       };
     }
 
-    it('holds a call, approves it, and the resume runs it once under the held tool call id', async () => {
+    it("holds a call, approves it, and the resume runs it once under the held tool call id", async () => {
       const holding = flow(OPEN, { chat: proposeOnce() });
       const held = { held: await pendingApproval(holding.hono) };
-      expect((await post(holding.hono, AI_ROUTES.approval, answer(held.held))).status).toBe(200);
+      expect(
+        (await post(holding.hono, AI_ROUTES.approval, answer(held.held)))
+          .status,
+      ).toBe(200);
       expect(holding.started()).toBe(0);
-      const resumed = aiEvents(await lines(await chat(holding.hono, resumeOf(held.held))));
-      const forCall = resumed.filter((e) => e.toolCallId === held.held.toolCallId);
-      expect(forCall.map((e) => e.type)).toEqual(['tool_call', 'tool_result']);
+      const resumed = aiEvents(
+        await lines(await chat(holding.hono, resumeOf(held.held))),
+      );
+      const forCall = resumed.filter(
+        (e) => e.toolCallId === held.held.toolCallId,
+      );
+      expect(forCall.map((e) => e.type)).toEqual(["tool_call", "tool_result"]);
       // It ran (the test executor answers every run with a failure), rather than being refused or held.
-      expect((forCall[1]?.output as { status?: string }).status).toBe('failed');
-      expect(resumed.map((e) => e.type)).not.toContain('approval_required');
+      expect((forCall[1]?.output as { status?: string }).status).toBe("failed");
+      expect(resumed.map((e) => e.type)).not.toContain("approval_required");
       expect(holding.started()).toBe(1);
       for (const event of resumed) AiEventSchema.parse(event);
 
       // A second resume of the same call runs nothing and mints no fresh approval card.
-      const again = aiEvents(await lines(await chat(holding.hono, resumeOf(held.held))));
-      expect(again.find((e) => e.type === 'tool_result')).toMatchObject({
+      const again = aiEvents(
+        await lines(await chat(holding.hono, resumeOf(held.held))),
+      );
+      expect(again.find((e) => e.type === "tool_result")).toMatchObject({
         ok: false,
-        output: { status: 'refused', code: AI_APPROVAL_SPENT },
+        output: { status: "refused", code: AI_APPROVAL_SPENT },
       });
-      expect(again.map((e) => e.type)).not.toContain('approval_required');
+      expect(again.map((e) => e.type)).not.toContain("approval_required");
       expect(holding.started()).toBe(1);
       // A second click on the card explains the call was already answered.
-      expect(await post(holding.hono, AI_ROUTES.approval, answer(held.held))).toMatchObject({
+      expect(
+        await post(holding.hono, AI_ROUTES.approval, answer(held.held)),
+      ).toMatchObject({
         status: 409,
         body: { code: AI_APPROVAL_ANSWERED },
       });
     });
 
-    it('control: a resume with no approval runs nothing', async () => {
+    it("control: a resume with no approval runs nothing", async () => {
       const { hono, started } = flow(OPEN, { chat: proposeOnce() });
       const held = await pendingApproval(hono);
       const events = aiEvents(await lines(await chat(hono, resumeOf(held))));
-      expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
+      expect(events.find((e) => e.type === "tool_result")).toMatchObject({
         ok: false,
         output: { code: AI_APPROVAL_SPENT },
       });
@@ -1410,270 +1709,354 @@ describe('the approval token, end to end', () => {
     });
   });
 
-  describe('background tasks', () => {
+  describe("background tasks", () => {
     /** A model that proposes the command, then proposes it again once the task resumes, then answers. */
     const proposingTwice = () =>
       new MockLanguageModelV4({
         doStream: [
-          toolCallStep('repo_up', { ref: 'shop:trial' }),
-          toolCallStep('repo_up', { ref: 'shop:trial' }, 'call-2'),
-          textStep('Done.'),
+          toolCallStep("repo_up", { ref: "shop:trial" }),
+          toolCallStep("repo_up", { ref: "shop:trial" }, "call-2"),
+          textStep("Done."),
         ],
       });
 
-    const startTask = (hono: Hono, conversationId: string, init: RequestInit = {}) =>
+    const startTask = (
+      hono: Hono,
+      conversationId: string,
+      init: RequestInit = {},
+    ) =>
       hono.request(AI_ROUTES.tasks, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${OWNER_TOKEN}` },
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${OWNER_TOKEN}`,
+        },
         body: JSON.stringify({ ...CHAT, conversationId }),
         ...init,
       });
 
     const taskOf = async (hono: Hono, conversationId: string) => {
-      const response = await hono.request(`${AI_ROUTES.tasks}/${conversationId}`, {
-        headers: { authorization: `Bearer ${OWNER_TOKEN}` },
-      });
-      return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+      const response = await hono.request(
+        `${AI_ROUTES.tasks}/${conversationId}`,
+        {
+          headers: { authorization: `Bearer ${OWNER_TOKEN}` },
+        },
+      );
+      return {
+        status: response.status,
+        body: (await response.json()) as Record<string, unknown>,
+      };
     };
 
-    const settle = async (hono: Hono, conversationId: string, state: string) => {
+    const settle = async (
+      hono: Hono,
+      conversationId: string,
+      state: string,
+    ) => {
       await vi.waitFor(async () => {
         expect((await taskOf(hono, conversationId)).body.state).toBe(state);
       });
     };
 
     const heldOf = async (hono: Hono, conversationId: string) => {
-      const events = ((await taskOf(hono, conversationId)).body.events ?? []) as Record<
-        string,
-        unknown
-      >[];
-      return events.find((e) => e.type === 'approval_required') as {
+      const events = ((await taskOf(hono, conversationId)).body.events ??
+        []) as Record<string, unknown>[];
+      return events.find((e) => e.type === "approval_required") as {
         approvalToken: string;
         toolCallId: string;
         command: object;
       };
     };
 
-    it('keeps running after the client disconnects, pauses on the held command, and runs it only once approved', async () => {
-      const { hono, started } = flow(OPEN, { chat: { createModel: proposingTwice } });
+    it("keeps running after the client disconnects, pauses on the held command, and runs it only once approved", async () => {
+      const { hono, started } = flow(OPEN, {
+        chat: { createModel: proposingTwice },
+      });
       const client = new AbortController();
-      const accepted = await startTask(hono, 'task-1', { signal: client.signal });
+      const accepted = await startTask(hono, "task-1", {
+        signal: client.signal,
+      });
       expect(accepted.status).toBe(202);
       client.abort();
-      await settle(hono, 'task-1', 'needs_approval');
+      await settle(hono, "task-1", "needs_approval");
       expect(started()).toBe(0);
-      const held = await heldOf(hono, 'task-1');
+      const held = await heldOf(hono, "task-1");
       const approved = await post(
         hono,
         AI_ROUTES.approval,
-        answer(held, { conversationId: 'task-1' })
+        answer(held, { conversationId: "task-1" }),
       );
       expect(approved.status).toBe(200);
-      await settle(hono, 'task-1', 'succeeded');
+      await settle(hono, "task-1", "succeeded");
       expect(started()).toBe(1);
     });
 
-    it('ends a rejected task cancelled and never runs the held command', async () => {
-      const { hono, started } = flow(OPEN, { chat: { createModel: proposingTwice } });
-      await startTask(hono, 'task-1');
-      await settle(hono, 'task-1', 'needs_approval');
-      const held = await heldOf(hono, 'task-1');
+    it("ends a rejected task cancelled and never runs the held command", async () => {
+      const { hono, started } = flow(OPEN, {
+        chat: { createModel: proposingTwice },
+      });
+      await startTask(hono, "task-1");
+      await settle(hono, "task-1", "needs_approval");
+      const held = await heldOf(hono, "task-1");
       await post(
         hono,
         AI_ROUTES.approval,
-        answer(held, { conversationId: 'task-1', decision: 'reject' })
+        answer(held, { conversationId: "task-1", decision: "reject" }),
       );
-      await settle(hono, 'task-1', 'cancelled');
+      await settle(hono, "task-1", "cancelled");
       expect(started()).toBe(0);
     });
 
-    it('refuses a third live task, and takes one again once a task is cancelled', async () => {
+    it("refuses a third live task, and takes one again once a task is cancelled", async () => {
       const { hono } = flow(OPEN, { chat: { createModel: proposingTwice } });
-      for (const id of ['task-1', 'task-2']) {
+      for (const id of ["task-1", "task-2"]) {
         expect((await startTask(hono, id)).status).toBe(202);
-        await settle(hono, id, 'needs_approval');
+        await settle(hono, id, "needs_approval");
       }
-      const third = await startTask(hono, 'task-3');
+      const third = await startTask(hono, "task-3");
       expect(third.status).toBe(429);
-      expect(await third.json()).toMatchObject({ code: 'AI_TASK_LIMIT' });
-      const cancelled = await post(hono, `${AI_ROUTES.tasks}/task-1/cancel`, {});
+      expect(await third.json()).toMatchObject({ code: "AI_TASK_LIMIT" });
+      const cancelled = await post(
+        hono,
+        `${AI_ROUTES.tasks}/task-1/cancel`,
+        {},
+      );
       expect(cancelled.status).toBe(200);
-      expect((await startTask(hono, 'task-3')).status).toBe(202);
+      expect((await startTask(hono, "task-3")).status).toBe(202);
     });
 
-    it('answers 404 for a task that does not exist', async () => {
+    it("answers 404 for a task that does not exist", async () => {
       const { hono } = flow(OPEN, { chat: { createModel: proposingTwice } });
-      await startTask(hono, 'task-1');
-      expect((await taskOf(hono, 'task-unknown')).status).toBe(404);
+      await startTask(hono, "task-1");
+      expect((await taskOf(hono, "task-unknown")).status).toBe(404);
     });
   });
 
-  it('refuses a forged token, and runs nothing', async () => {
+  it("refuses a forged token, and runs nothing", async () => {
     const { hono, started } = flow();
     const held = await pendingApproval(hono);
-    const forged = { ...held, approvalToken: 'A'.repeat(43) };
+    const forged = { ...held, approvalToken: "A".repeat(43) };
     const refused = await post(hono, AI_ROUTES.approval, answer(forged));
-    expect(refused).toMatchObject({ status: 404, body: { code: AI_APPROVAL_UNKNOWN } });
+    expect(refused).toMatchObject({
+      status: 404,
+      body: { code: AI_APPROVAL_UNKNOWN },
+    });
     await turnEvents(hono);
     expect(started()).toBe(0);
   });
 
-  it('refuses a reused token', async () => {
+  it("refuses a reused token", async () => {
     const { hono } = flow();
     const held = await pendingApproval(hono);
-    expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(200);
+    expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(
+      200,
+    );
     const replay = await post(hono, AI_ROUTES.approval, answer(held));
-    expect(replay).toMatchObject({ status: 409, body: { code: AI_APPROVAL_ANSWERED } });
+    expect(replay).toMatchObject({
+      status: 409,
+      body: { code: AI_APPROVAL_ANSWERED },
+    });
   });
 
-  it('refuses a token presented for another command, and keeps it for its own', async () => {
+  it("refuses a token presented for another command, and keeps it for its own", async () => {
     const { hono, started } = flow();
     const held = await pendingApproval(hono);
     const other = answer(held, {
-      command: { pathKey: 'repo up', params: {}, positionals: { ref: 'shop' } },
-      stepUpMethod: 'passkey',
+      command: { pathKey: "repo up", params: {}, positionals: { ref: "shop" } },
+      stepUpMethod: "passkey",
     });
     const refused = await post(hono, AI_ROUTES.approval, other, LEG_TOKEN);
-    expect(refused).toMatchObject({ status: 409, body: { code: AI_APPROVAL_COMMAND_MISMATCH } });
+    expect(refused).toMatchObject({
+      status: 409,
+      body: { code: AI_APPROVAL_COMMAND_MISMATCH },
+    });
     await turnEvents(hono);
     expect(started()).toBe(0);
-    expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(200);
+    expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(
+      200,
+    );
   });
 
-  it('refuses a token presented for another conversation or tool call', async () => {
+  it("refuses a token presented for another conversation or tool call", async () => {
     const { hono } = flow();
     const held = await pendingApproval(hono);
     const elsewhere = await post(
       hono,
       AI_ROUTES.approval,
-      answer(held, { conversationId: 'conv-2' })
+      answer(held, { conversationId: "conv-2" }),
     );
-    expect(elsewhere).toMatchObject({ status: 404, body: { code: AI_APPROVAL_UNKNOWN } });
-    const otherCall = await post(hono, AI_ROUTES.approval, answer(held, { toolCallId: 'call-9' }));
-    expect(otherCall).toMatchObject({ status: 404, body: { code: AI_APPROVAL_UNKNOWN } });
+    expect(elsewhere).toMatchObject({
+      status: 404,
+      body: { code: AI_APPROVAL_UNKNOWN },
+    });
+    const otherCall = await post(
+      hono,
+      AI_ROUTES.approval,
+      answer(held, { toolCallId: "call-9" }),
+    );
+    expect(otherCall).toMatchObject({
+      status: 404,
+      body: { code: AI_APPROVAL_UNKNOWN },
+    });
   });
 
-  it('leaves no grant behind a rejection', async () => {
+  it("leaves no grant behind a rejection", async () => {
     const { hono, audited, started } = flow();
     const held = await pendingApproval(hono);
-    const rejected = await post(hono, AI_ROUTES.approval, answer(held, { decision: 'reject' }));
+    const rejected = await post(
+      hono,
+      AI_ROUTES.approval,
+      answer(held, { decision: "reject" }),
+    );
     expect(rejected.status).toBe(200);
-    expect(audited).toContainEqual({ commandPath: 'ai approval repo up', success: false });
-    expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+    expect(audited).toContainEqual({
+      commandPath: "ai approval repo up",
+      success: false,
+    });
+    expect((await turnEvents(hono)).map((e) => e.type)).toContain(
+      "approval_required",
+    );
     expect(started()).toBe(0);
   });
 
-  it('withdraws an approval whose audit record cannot be delivered', async () => {
+  it("withdraws an approval whose audit record cannot be delivered", async () => {
     const { hono, started } = flow(OPEN, { failApprovalAudit: true });
     const held = await pendingApproval(hono);
-    expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(500);
-    expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+    expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(
+      500,
+    );
+    expect((await turnEvents(hono)).map((e) => e.type)).toContain(
+      "approval_required",
+    );
     expect(started()).toBe(0);
   });
 
-  describe('conversation allowances (operator asks 2026-11-30)', () => {
+  describe("conversation allowances (operator asks 2026-11-30)", () => {
     interface ListedAllowance {
       id: string;
       pathKey: string;
-      repos: string[] | '*';
+      repos: string[] | "*";
       createdAt: string;
     }
     const listOf = async (hono: Hono) => {
-      const listed = await post(hono, AI_ROUTES.approvals, { conversationId: CHAT.conversationId });
+      const listed = await post(hono, AI_ROUTES.approvals, {
+        conversationId: CHAT.conversationId,
+      });
       expect(listed.status).toBe(200);
       return listed.body as {
-        approved: { toolCallId: string; pathKey: string; repo: string | null }[];
+        approved: {
+          toolCallId: string;
+          pathKey: string;
+          repo: string | null;
+        }[];
         allowances: ListedAllowance[];
       };
     };
 
-    it('approves for one repo: the answer names the allowance, the panel lists it, and another repo still asks', async () => {
+    it("approves for one repo: the answer names the allowance, the panel lists it, and another repo still asks", async () => {
       const { hono, started } = flow();
       const held = await pendingApproval(hono);
       const approved = await post(
         hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: ['shop:trial'] } })
+        answer(held, { remember: { repos: ["shop:trial"] } }),
       );
       expect(approved.status).toBe(200);
       expect(approved.body).toMatchObject({
-        allowance: { pathKey: 'repo up', repos: ['shop:trial'] },
+        allowance: { pathKey: "repo up", repos: ["shop:trial"] },
       });
       const listed = await listOf(hono);
       expect(listed.approved).toMatchObject([
-        { toolCallId: held.toolCallId, pathKey: 'repo up', repo: 'shop:trial' },
+        { toolCallId: held.toolCallId, pathKey: "repo up", repo: "shop:trial" },
       ]);
-      expect(listed.allowances).toMatchObject([{ pathKey: 'repo up', repos: ['shop:trial'] }]);
+      expect(listed.allowances).toMatchObject([
+        { pathKey: "repo up", repos: ["shop:trial"] },
+      ]);
       await turnEvents(hono); // consumes the grant
       // Another flag on the same repo runs on the allowance.
-      toolOf = { name: 'repo_up', input: { ref: 'shop:trial', no_start: true } };
-      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
+      toolOf = {
+        name: "repo_up",
+        input: { ref: "shop:trial", no_start: true },
+      };
+      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain(
+        "approval_required",
+      );
       expect(started()).toBe(2);
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
-      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      toolOf = { name: "repo_up", input: { ref: "shop:other" } };
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain(
+        "approval_required",
+      );
       expect(started()).toBe(2);
     });
 
-    it('a several-repos allowance admits each repo it names and holds any other', async () => {
+    it("a several-repos allowance admits each repo it names and holds any other", async () => {
       const { hono, started } = flow();
       const held = await pendingApproval(hono);
       // The user picks the repos; the set need not name the approved call's own repo.
       const approved = await post(
         hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: ['shop:other', 'mail:t1'] } })
+        answer(held, { remember: { repos: ["shop:other", "mail:t1"] } }),
       );
       expect(approved.status).toBe(200);
       expect((await listOf(hono)).allowances).toMatchObject([
-        { pathKey: 'repo up', repos: ['mail:t1', 'shop:other'] },
+        { pathKey: "repo up", repos: ["mail:t1", "shop:other"] },
       ]);
       await turnEvents(hono); // consumes the grant
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
-      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
+      toolOf = { name: "repo_up", input: { ref: "shop:other" } };
+      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain(
+        "approval_required",
+      );
       expect(started()).toBe(2);
-      toolOf = { name: 'repo_up', input: { ref: 'shop:trial' } };
-      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      toolOf = { name: "repo_up", input: { ref: "shop:trial" } };
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain(
+        "approval_required",
+      );
       expect(started()).toBe(2);
     });
 
-    it('an allowance from one turn holds in a later turn after an executor restart, from the list the account hands in', async () => {
+    it("an allowance from one turn holds in a later turn after an executor restart, from the list the account hands in", async () => {
       const first = flow();
       const held = await pendingApproval(first.hono);
       const approved = await post(
         first.hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: '*' } })
+        answer(held, { remember: { repos: "*" } }),
       );
       const { allowance } = approved.body as { allowance: ListedAllowance };
-      expect(allowance).toMatchObject({ pathKey: 'repo up', repos: '*' });
+      expect(allowance).toMatchObject({ pathKey: "repo up", repos: "*" });
 
       // A restart: a fresh executor (fresh store and ledger) holds nothing of the earlier turn.
       const restarted = flow();
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
-      expect((await turnEvents(restarted.hono)).map((e) => e.type)).toContain('approval_required');
+      toolOf = { name: "repo_up", input: { ref: "shop:other" } };
+      expect((await turnEvents(restarted.hono)).map((e) => e.type)).toContain(
+        "approval_required",
+      );
       expect(restarted.started()).toBe(0);
       // The account hands the conversation's allowances to the turn, and the call runs on it.
       const turn = aiEvents(
-        await lines(await legChat(restarted.hono, { ...CHAT, allowances: [allowance] }))
+        await lines(
+          await legChat(restarted.hono, { ...CHAT, allowances: [allowance] }),
+        ),
       );
-      expect(turn.map((e) => e.type)).not.toContain('approval_required');
+      expect(turn.map((e) => e.type)).not.toContain("approval_required");
       expect(restarted.started()).toBe(1);
       expect((await listOf(restarted.hono)).allowances).toEqual([allowance]);
       // A list without it (revoked at the account) replaces what the executor held.
       const revoked = aiEvents(
-        await lines(await legChat(restarted.hono, { ...CHAT, allowances: [] }))
+        await lines(await legChat(restarted.hono, { ...CHAT, allowances: [] })),
       );
-      expect(revoked.map((e) => e.type)).toContain('approval_required');
+      expect(revoked.map((e) => e.type)).toContain("approval_required");
       expect(restarted.started()).toBe(1);
     });
 
-    it('a background task on a restarted executor runs on the allowances the account hands in, under the run id the account minted', async () => {
+    it("a background task on a restarted executor runs on the allowances the account hands in, under the run id the account minted", async () => {
       const first = flow();
       const held = await pendingApproval(first.hono);
       const approved = await post(
         first.hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: '*' } })
+        answer(held, { remember: { repos: "*" } }),
       );
       const { allowance } = approved.body as { allowance: ListedAllowance };
 
@@ -1682,51 +2065,68 @@ describe('the approval token, end to end', () => {
         begin: (run: { pathKey: string; runId?: string }) => {
           begun.push(run);
           return {
-            runId: run.runId ?? 'minted',
+            runId: run.runId ?? "minted",
             step: () => undefined,
             job: () => undefined,
             end: () => Promise.resolve(),
           };
         },
         endJob: () => Promise.resolve(),
-      } as unknown as ServeDeps['runIndex'];
+      } as unknown as ServeDeps["runIndex"];
       const restarted = flow(OPEN, { runIndex });
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
-      const taskId = '6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a';
+      toolOf = { name: "repo_up", input: { ref: "shop:other" } };
+      const taskId = "6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a";
       // The account's start (console-ai.ts taskExecutorBody): one user message, the task id, the stored allowances.
       const accepted = await post(
         restarted.hono,
         AI_ROUTES.tasks,
         {
-          conversationId: 'task-1',
-          messages: [{ role: 'user', content: 'Investigate.\n{"context":{"kind":"repo"}}' }],
+          conversationId: "task-1",
+          messages: [
+            {
+              role: "user",
+              content: 'Investigate.\n{"context":{"kind":"repo"}}',
+            },
+          ],
           taskId,
           allowances: [allowance],
         },
-        LEG_TOKEN
+        LEG_TOKEN,
       );
       expect(accepted.status).toBe(202);
       await vi.waitFor(async () => {
         const read = await restarted.hono.request(`${AI_ROUTES.tasks}/task-1`, {
           headers: { authorization: `Bearer ${OWNER_TOKEN}` },
         });
-        expect(((await read.json()) as { state: string }).state).toBe('succeeded');
+        expect(((await read.json()) as { state: string }).state).toBe(
+          "succeeded",
+        );
       });
       expect(restarted.started()).toBe(1);
-      expect(begun).toContainEqual(expect.objectContaining({ pathKey: 'ai.task', runId: taskId }));
+      expect(begun).toContainEqual(
+        expect.objectContaining({ pathKey: "ai.task", runId: taskId }),
+      );
     });
 
-    it('approves for all repos: the panel lists the allowance, and revoking it makes the next call ask again', async () => {
+    it("approves for all repos: the panel lists the allowance, and revoking it makes the next call ask again", async () => {
       const { hono, started } = flow();
       const held = await pendingApproval(hono);
       expect(
-        (await post(hono, AI_ROUTES.approval, answer(held, { remember: { repos: '*' } }))).status
+        (
+          await post(
+            hono,
+            AI_ROUTES.approval,
+            answer(held, { remember: { repos: "*" } }),
+          )
+        ).status,
       ).toBe(200);
       const [allowance] = (await listOf(hono)).allowances;
-      expect(allowance).toMatchObject({ pathKey: 'repo up', repos: '*' });
+      expect(allowance).toMatchObject({ pathKey: "repo up", repos: "*" });
       await turnEvents(hono);
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
-      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
+      toolOf = { name: "repo_up", input: { ref: "shop:other" } };
+      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain(
+        "approval_required",
+      );
       expect(started()).toBe(2);
 
       const revoked = await post(hono, AI_ROUTES.allowanceRevoke, {
@@ -1734,103 +2134,124 @@ describe('the approval token, end to end', () => {
         allowanceId: allowance?.id,
       });
       expect(revoked).toMatchObject({ status: 200, body: { allowances: [] } });
-      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain(
+        "approval_required",
+      );
       expect(started()).toBe(2);
       const again = await post(hono, AI_ROUTES.allowanceRevoke, {
         conversationId: CHAT.conversationId,
         allowanceId: allowance?.id,
       });
-      expect(again).toMatchObject({ status: 404, body: { code: AI_ALLOWANCE_UNKNOWN } });
+      expect(again).toMatchObject({
+        status: 404,
+        body: { code: AI_ALLOWANCE_UNKNOWN },
+      });
     });
 
-    it('refuses the retired scope words and an empty repo set', async () => {
+    it("refuses the retired scope words and an empty repo set", async () => {
       const { hono } = flow();
       const held = await pendingApproval(hono);
-      for (const remember of ['repo', 'all', { repos: [] }]) {
-        expect((await post(hono, AI_ROUTES.approval, answer(held, { remember }))).status).toBe(400);
+      for (const remember of ["repo", "all", { repos: [] }]) {
+        expect(
+          (await post(hono, AI_ROUTES.approval, answer(held, { remember })))
+            .status,
+        ).toBe(400);
       }
     });
 
-    it('control: an approval that asks for no allowance lists the approval and keeps none', async () => {
+    it("control: an approval that asks for no allowance lists the approval and keeps none", async () => {
       const { hono, started } = flow();
       const held = await pendingApproval(hono);
       const approved = await post(hono, AI_ROUTES.approval, answer(held));
       expect(approved.status).toBe(200);
-      expect(approved.body).not.toHaveProperty('allowance');
+      expect(approved.body).not.toHaveProperty("allowance");
       expect((await listOf(hono)).allowances).toEqual([]);
       expect((await listOf(hono)).approved).toHaveLength(1);
       await turnEvents(hono);
-      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain(
+        "approval_required",
+      );
       expect(started()).toBe(1);
     });
 
-    it('keeps no allowance for a destructive command, so it still asks every time', async () => {
+    it("keeps no allowance for a destructive command, so it still asks every time", async () => {
       const { hono, started } = flow();
-      toolOf = { name: 'repo_down', input: { ref: 'shop:trial' } };
+      toolOf = { name: "repo_down", input: { ref: "shop:trial" } };
       const held = await pendingApproval(hono);
       const approved = await post(
         hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: '*' }, stepUpMethod: 'passkey' }),
-        LEG_TOKEN
+        answer(held, { remember: { repos: "*" }, stepUpMethod: "passkey" }),
+        LEG_TOKEN,
       );
       expect(approved.status).toBe(200);
-      expect(approved.body).not.toHaveProperty('allowance');
+      expect(approved.body).not.toHaveProperty("allowance");
       expect((await listOf(hono)).allowances).toEqual([]);
       await turnEvents(hono);
-      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain(
+        "approval_required",
+      );
       expect(started()).toBe(1);
     });
 
-    it('a handed-in allowance never reaches a destructive hold', async () => {
+    it("a handed-in allowance never reaches a destructive hold", async () => {
       const { hono, started } = flow();
-      toolOf = { name: 'repo_down', input: { ref: 'shop:trial' } };
+      toolOf = { name: "repo_down", input: { ref: "shop:trial" } };
       const allowance = {
-        id: 'al-1',
-        pathKey: 'repo down',
-        repos: '*',
-        createdAt: '2026-11-30T12:00:00.000Z',
+        id: "al-1",
+        pathKey: "repo down",
+        repos: "*",
+        createdAt: "2026-11-30T12:00:00.000Z",
       };
-      const turn = aiEvents(await lines(await legChat(hono, { ...CHAT, allowances: [allowance] })));
-      expect(turn.map((e) => e.type)).toContain('approval_required');
+      const turn = aiEvents(
+        await lines(await legChat(hono, { ...CHAT, allowances: [allowance] })),
+      );
+      expect(turn.map((e) => e.type)).toContain("approval_required");
       expect(started()).toBe(0);
     });
 
-    it('refuses allowances a member token hands in itself, and runs nothing on them', async () => {
+    it("refuses allowances a member token hands in itself, and runs nothing on them", async () => {
       const { hono, started } = flow();
-      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      toolOf = { name: "repo_up", input: { ref: "shop:other" } };
       const allowance = {
-        id: 'al-forged',
-        pathKey: 'repo up',
-        repos: '*',
-        createdAt: '2026-11-30T12:00:00.000Z',
+        id: "al-forged",
+        pathKey: "repo up",
+        repos: "*",
+        createdAt: "2026-11-30T12:00:00.000Z",
       };
       const refused = await chat(hono, { ...CHAT, allowances: [allowance] });
       expect(refused.status).toBe(403);
-      expect(await refused.json()).toMatchObject({ code: AI_FIELD_NOT_ATTESTED });
+      expect(await refused.json()).toMatchObject({
+        code: AI_FIELD_NOT_ATTESTED,
+      });
       const task = await post(hono, AI_ROUTES.tasks, {
-        conversationId: 'task-1',
-        messages: [{ role: 'user', content: 'Investigate.' }],
+        conversationId: "task-1",
+        messages: [{ role: "user", content: "Investigate." }],
         allowances: [allowance],
       });
-      expect(task).toMatchObject({ status: 403, body: { code: AI_FIELD_NOT_ATTESTED } });
+      expect(task).toMatchObject({
+        status: 403,
+        body: { code: AI_FIELD_NOT_ATTESTED },
+      });
       expect((await listOf(hono)).allowances).toEqual([]);
       expect(started()).toBe(0);
       // Control: the same list from the account's own leg runs the call without asking.
-      const turn = aiEvents(await lines(await legChat(hono, { ...CHAT, allowances: [allowance] })));
-      expect(turn.map((e) => e.type)).not.toContain('approval_required');
+      const turn = aiEvents(
+        await lines(await legChat(hono, { ...CHAT, allowances: [allowance] })),
+      );
+      expect(turn.map((e) => e.type)).not.toContain("approval_required");
       expect(started()).toBe(1);
     });
   });
 
-  it('runs a caution command in Skip mode, and still holds a destructive one', async () => {
+  it("runs a caution command in Skip mode, and still holds a destructive one", async () => {
     const { hono, store, started } = flow();
-    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, "skip");
     await turnEvents(hono);
     expect(started()).toBe(1);
-    toolOf = { name: 'repo_down', input: { ref: 'shop:trial' } };
+    toolOf = { name: "repo_down", input: { ref: "shop:trial" } };
     const held = await pendingApproval(hono);
-    expect(held.risk).toBe('destructive');
+    expect(held.risk).toBe("destructive");
     expect(started()).toBe(1);
   });
 
@@ -1841,205 +2262,251 @@ describe('the approval token, end to end', () => {
       defaults: { ...OPEN.defaults, allowGrandRepos: true },
     };
     const cases = [
-      { policy: GRAND_OK, code: 'AGENT_OPT_IN_MISSING' },
-      { policy: OPEN, code: 'GRAND_REPO_DENIED' },
+      { policy: GRAND_OK, code: "AGENT_OPT_IN_MISSING" },
+      { policy: OPEN, code: "GRAND_REPO_DENIED" },
     ];
     for (const { policy, code } of cases) {
       const { hono, store, started } = flow(policy);
-      store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
-      toolOf = { name: 'repo_create', input: { name: 'billing', machine: 'm1', size: '1G' } };
+      store.set(OWNER_PRINCIPAL, CHAT.conversationId, "skip");
+      toolOf = {
+        name: "repo_create",
+        input: { name: "billing", machine: "m1", size: "1G" },
+      };
       const events = await turnEvents(hono);
-      expect(events.map((e) => e.type)).not.toContain('approval_required');
-      expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
+      expect(events.map((e) => e.type)).not.toContain("approval_required");
+      expect(events.find((e) => e.type === "tool_result")).toMatchObject({
         ok: false,
-        output: { status: 'refused', code },
+        output: { status: "refused", code },
       });
       expect(started()).toBe(0);
     }
   });
 
-  it('reads a mode the policy disabled as Ask', async () => {
+  it("reads a mode the policy disabled as Ask", async () => {
     const { hono, store, started } = flow({
       ...OPEN,
-      defaults: { ...OPEN.defaults, aiModesDisabled: ['skip'] },
+      defaults: { ...OPEN.defaults, aiModesDisabled: ["skip"] },
     });
-    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, "skip");
     const held = await pendingApproval(hono);
-    expect(held.reason).toContain('Ask mode');
+    expect(held.reason).toContain("Ask mode");
     expect(started()).toBe(0);
   });
 
-  it('asks the judge in Auto mode, and holds what it blocks', async () => {
-    let verdict: 'allow' | 'block' = 'allow';
+  it("asks the judge in Auto mode, and holds what it blocks", async () => {
+    let verdict: "allow" | "block" = "allow";
     const seen: unknown[] = [];
     const { hono, store, started } = flow(OPEN, {
       judge: (_profile, input) => {
         seen.push(input);
-        return Promise.resolve({ verdict, reason: 'because' });
+        return Promise.resolve({ verdict, reason: "because" });
       },
     });
-    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'auto');
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, "auto");
     await turnEvents(hono);
     expect(started()).toBe(1);
     expect(seen[0]).toMatchObject({
-      command: { pathKey: 'repo up', argv: ['repo', 'up', 'shop:trial'] },
+      command: { pathKey: "repo up", argv: ["repo", "up", "shop:trial"] },
     });
-    verdict = 'block';
+    verdict = "block";
     const held = await pendingApproval(hono);
-    expect(held.reason).toContain('judge');
+    expect(held.reason).toContain("judge");
     expect(started()).toBe(1);
   });
 
-  it('records each judge verdict, the fallback to Ask, and the mode changes', async () => {
-    let verdict: 'allow' | 'block' = 'allow';
+  it("records each judge verdict, the fallback to Ask, and the mode changes", async () => {
+    let verdict: "allow" | "block" = "allow";
     const { hono, store, audited, requestIds } = flow(OPEN, {
-      judge: () => Promise.resolve({ verdict, reason: 'because' }),
+      judge: () => Promise.resolve({ verdict, reason: "because" }),
     });
-    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'auto');
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, "auto");
     await turnEvents(hono);
-    verdict = 'block';
+    verdict = "block";
     for (let i = 0; i < 3; i += 1) await turnEvents(hono);
     const paths = audited.map((a) => `${a.commandPath}:${a.success}`);
-    expect(paths.filter((p) => p === 'ai judge repo up:true')).toHaveLength(1);
-    expect(paths.filter((p) => p === 'ai judge repo up:false')).toHaveLength(3);
-    expect(paths.filter((p) => p === 'ai mode ask:true')).toHaveLength(1);
+    expect(paths.filter((p) => p === "ai judge repo up:true")).toHaveLength(1);
+    expect(paths.filter((p) => p === "ai judge repo up:false")).toHaveLength(3);
+    expect(paths.filter((p) => p === "ai mode ask:true")).toHaveLength(1);
     // Every judge record and the fallback carry the tool call's request id, which joins them to the run.
-    for (const path of ['ai judge repo up', 'ai mode ask']) {
+    for (const path of ["ai judge repo up", "ai mode ask"]) {
       const ids = requestIds.get(path) ?? [];
       expect(ids.length).toBeGreaterThan(0);
-      expect(ids.every((id) => id === `${CHAT.conversationId}:call-1`)).toBe(true);
+      expect(ids.every((id) => id === `${CHAT.conversationId}:call-1`)).toBe(
+        true,
+      );
     }
-    await post(hono, AI_ROUTES.mode, { conversationId: CHAT.conversationId, mode: 'skip' });
-    await post(hono, AI_ROUTES.mode, { conversationId: CHAT.conversationId, mode: 'skip' });
-    expect(audited.filter((a) => a.commandPath === 'ai mode skip')).toHaveLength(1);
+    await post(hono, AI_ROUTES.mode, {
+      conversationId: CHAT.conversationId,
+      mode: "skip",
+    });
+    await post(hono, AI_ROUTES.mode, {
+      conversationId: CHAT.conversationId,
+      mode: "skip",
+    });
+    expect(
+      audited.filter((a) => a.commandPath === "ai mode skip"),
+    ).toHaveLength(1);
   });
 
-  it('puts the mode back when its record cannot be delivered, and answers the failure', async () => {
-    const { hono, store, audited } = flow(OPEN, { failAudit: (p) => p.startsWith('ai mode') });
+  it("puts the mode back when its record cannot be delivered, and answers the failure", async () => {
+    const { hono, store, audited } = flow(OPEN, {
+      failAudit: (p) => p.startsWith("ai mode"),
+    });
     const refused = await post(hono, AI_ROUTES.mode, {
       conversationId: CHAT.conversationId,
-      mode: 'skip',
+      mode: "skip",
     });
     expect(refused.status).toBe(500);
-    expect(store.get(OWNER_PRINCIPAL, CHAT.conversationId)).toBe('ask');
+    expect(store.get(OWNER_PRINCIPAL, CHAT.conversationId)).toBe("ask");
     expect(audited).toEqual([]);
   });
 
-  it('fails a call whose judge record cannot be delivered, and still ships the fallback to Ask', async () => {
+  it("fails a call whose judge record cannot be delivered, and still ships the fallback to Ask", async () => {
     const sink: { failJudge: boolean } = { failJudge: false };
     const { hono, store, audited, started } = flow(OPEN, {
-      judge: () => Promise.resolve({ verdict: 'block', reason: 'because' }),
-      failAudit: (p) => sink.failJudge && p.startsWith('ai judge'),
+      judge: () => Promise.resolve({ verdict: "block", reason: "because" }),
+      failAudit: (p) => sink.failJudge && p.startsWith("ai judge"),
     });
-    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'auto');
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, "auto");
     await turnEvents(hono);
     await turnEvents(hono);
     sink.failJudge = true;
     const events = await turnEvents(hono);
-    expect(events.find((e) => e.type === 'tool_result')).toMatchObject({ ok: false });
+    expect(events.find((e) => e.type === "tool_result")).toMatchObject({
+      ok: false,
+    });
     expect(started()).toBe(0);
-    expect(store.get(OWNER_PRINCIPAL, CHAT.conversationId)).toBe('ask');
-    expect(audited.filter((a) => a.commandPath === 'ai mode ask')).toHaveLength(1);
+    expect(store.get(OWNER_PRINCIPAL, CHAT.conversationId)).toBe("ask");
+    expect(audited.filter((a) => a.commandPath === "ai mode ask")).toHaveLength(
+      1,
+    );
   });
 
-  it('warns when the fallback to Ask cannot be recorded either, and still fails the call', async () => {
-    const warn = vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
+  it("warns when the fallback to Ask cannot be recorded either, and still fails the call", async () => {
+    const warn = vi
+      .spyOn(outputService, "warn")
+      .mockImplementation(() => undefined);
     try {
       const sink: { down: boolean } = { down: false };
       const { hono, store, started } = flow(OPEN, {
-        judge: () => Promise.resolve({ verdict: 'block', reason: 'because' }),
-        failAudit: (p) => sink.down && (p.startsWith('ai judge') || p.startsWith('ai mode')),
+        judge: () => Promise.resolve({ verdict: "block", reason: "because" }),
+        failAudit: (p) =>
+          sink.down && (p.startsWith("ai judge") || p.startsWith("ai mode")),
       });
-      store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'auto');
+      store.set(OWNER_PRINCIPAL, CHAT.conversationId, "auto");
       await turnEvents(hono);
       await turnEvents(hono);
       // Control: while the sink is up, the fallback is recorded and nothing is warned.
       expect(warn).not.toHaveBeenCalled();
       sink.down = true;
       const events = await turnEvents(hono);
-      expect(events.find((e) => e.type === 'tool_result')).toMatchObject({ ok: false });
+      expect(events.find((e) => e.type === "tool_result")).toMatchObject({
+        ok: false,
+      });
       expect(started()).toBe(0);
-      expect(store.get(OWNER_PRINCIPAL, CHAT.conversationId)).toBe('ask');
+      expect(store.get(OWNER_PRINCIPAL, CHAT.conversationId)).toBe("ask");
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(String(warn.mock.calls[0]?.[0])).toContain('mode record could not be delivered');
+      expect(String(warn.mock.calls[0]?.[0])).toContain(
+        "mode record could not be delivered",
+      );
     } finally {
       warn.mockRestore();
     }
   });
 
-  it('hands a started job back as an ok result once the answer window passes', async () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  it("hands a started job back as an ok result once the answer window passes", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const { hono, store } = flow(OPEN, {
         executor: {
           execute: (options) =>
             new Promise(() => {
-              options.onJobStarted?.('job-7', options.machineName);
+              options.onJobStarted?.("job-7", options.machineName);
             }),
         },
       });
-      store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
-      const turn = Promise.resolve(chat(hono)).then((response) => lines(response));
+      store.set(OWNER_PRINCIPAL, CHAT.conversationId, "skip");
+      const turn = Promise.resolve(chat(hono)).then((response) =>
+        lines(response),
+      );
       for (let i = 0; i < 40; i += 1) await vi.advanceTimersByTimeAsync(10_000);
       const events = aiEvents(await turn);
-      expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
+      expect(events.find((e) => e.type === "tool_result")).toMatchObject({
         ok: true,
-        output: { status: 'ok', exitCode: 0 },
+        output: { status: "ok", exitCode: 0 },
       });
-      expect(JSON.stringify(events)).toContain('job-7');
+      expect(JSON.stringify(events)).toContain("job-7");
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('follows a tool run handed back as a detached job through the route helpers, on the chat session', async () => {
-    const begun: { pathKey: string; runId?: string; followJob?: JobFollower }[] = [];
-    type JobFollower = (jobId: string, machine: string | undefined) => Promise<unknown>;
+  it("follows a tool run handed back as a detached job through the route helpers, on the chat session", async () => {
+    const begun: {
+      pathKey: string;
+      runId?: string;
+      followJob?: JobFollower;
+    }[] = [];
+    type JobFollower = (
+      jobId: string,
+      machine: string | undefined,
+    ) => Promise<unknown>;
     const runIndex = {
-      begin: (run: { pathKey: string; runId?: string; followJob?: JobFollower }) => {
+      begin: (run: {
+        pathKey: string;
+        runId?: string;
+        followJob?: JobFollower;
+      }) => {
         begun.push(run);
         return {
-          runId: run.runId ?? 'minted',
+          runId: run.runId ?? "minted",
           step: () => undefined,
           job: () => undefined,
           end: () => Promise.resolve(),
         };
       },
       endJob: () => Promise.resolve(),
-    } as unknown as ServeDeps['runIndex'];
-    const followJob = vi.fn(() => Promise.resolve({ state: 'succeeded' as const, exitCode: 0 }));
+    } as unknown as ServeDeps["runIndex"];
+    const followJob = vi.fn(() =>
+      Promise.resolve({ state: "succeeded" as const, exitCode: 0 }),
+    );
     const { hono, store } = flow(OPEN, {
       runIndex,
       followJob,
       executor: {
         execute: (options) => {
-          options.onJobStarted?.('job-9', options.machineName);
+          options.onJobStarted?.("job-9", options.machineName);
           return Promise.resolve({
             success: true,
             exitCode: 0,
             durationMs: 1,
-            jobId: 'job-9',
-            state: 'running',
+            jobId: "job-9",
+            state: "running",
           });
         },
       },
     });
-    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, "skip");
     await turnEvents(hono);
-    const run = begun.find((r) => r.pathKey === 'repo up');
-    expect(run?.followJob).toBeTypeOf('function');
-    expect(await run?.followJob?.('job-9', 'm1')).toEqual({ state: 'succeeded', exitCode: 0 });
+    const run = begun.find((r) => r.pathKey === "repo up");
+    expect(run?.followJob).toBeTypeOf("function");
+    expect(await run?.followJob?.("job-9", "m1")).toEqual({
+      state: "succeeded",
+      exitCode: 0,
+    });
     expect(followJob).toHaveBeenCalledWith(
       expect.objectContaining({ userId: OWNER_PRINCIPAL.userId }),
       undefined,
-      'job-9',
-      'm1',
-      expect.anything()
+      "job-9",
+      "m1",
+      expect.anything(),
     );
   });
 
-  it('warns when the cancel of a job cannot be recorded, and does not cancel it', async () => {
-    const warn = vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
+  it("warns when the cancel of a job cannot be recorded, and does not cancel it", async () => {
+    const warn = vi
+      .spyOn(outputService, "warn")
+      .mockImplementation(() => undefined);
     const cancelled: string[] = [];
     let announce: () => void = () => undefined;
     const announced = new Promise<void>((resolve) => {
@@ -2047,11 +2514,11 @@ describe('the approval token, end to end', () => {
     });
     try {
       const { hono, store } = flow(OPEN, {
-        failAudit: (p) => p === 'job cancel',
+        failAudit: (p) => p === "job cancel",
         executor: {
           execute: (options) =>
             new Promise(() => {
-              options.onJobStarted?.('job-1', options.machineName);
+              options.onJobStarted?.("job-1", options.machineName);
               announce();
             }),
         },
@@ -2062,13 +2529,15 @@ describe('the approval token, end to end', () => {
           },
         },
       });
-      store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+      store.set(OWNER_PRINCIPAL, CHAT.conversationId, "skip");
       const abort = new AbortController();
       await chat(hono, CHAT, { signal: abort.signal });
       await announced;
       abort.abort();
       await vi.waitFor(() =>
-        expect(warn).toHaveBeenCalledWith(expect.stringContaining('job job-1 on m1'))
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining("job job-1 on m1"),
+        ),
       );
       expect(cancelled).toEqual([]);
     } finally {
@@ -2076,26 +2545,29 @@ describe('the approval token, end to end', () => {
     }
   });
 
-  it('records the refusal of a destructive approval that names no step-up', async () => {
-    toolOf = { name: 'repo_delete', input: { ref: 'shop:trial' } };
+  it("records the refusal of a destructive approval that names no step-up", async () => {
+    toolOf = { name: "repo_delete", input: { ref: "shop:trial" } };
     const { hono, audited } = flow();
     const held = await pendingApproval(hono);
     const refused = await post(hono, AI_ROUTES.approval, answer(held));
     expect(refused.status).toBe(403);
-    expect(audited).toContainEqual({ commandPath: 'ai refusal repo delete', success: false });
+    expect(audited).toContainEqual({
+      commandPath: "ai refusal repo delete",
+      success: false,
+    });
   });
 
-  it('records the refusal of a mode the policy disabled', async () => {
+  it("records the refusal of a mode the policy disabled", async () => {
     const { hono, audited } = flow({
       version: 1,
-      defaults: { commands: { allow: ['*'] }, aiModesDisabled: ['auto'] },
+      defaults: { commands: { allow: ["*"] }, aiModesDisabled: ["auto"] },
     });
     const refused = await post(hono, AI_ROUTES.mode, {
       conversationId: CHAT.conversationId,
-      mode: 'auto',
+      mode: "auto",
     });
     expect(refused.status).toBe(403);
-    expect(audited).toEqual([{ commandPath: 'ai refusal', success: false }]);
+    expect(audited).toEqual([{ commandPath: "ai refusal", success: false }]);
   });
 
   /** The account's conversation store as `POST /console/ai/messages` keeps it: a row per conversation, replays no-ops. */
@@ -2108,28 +2580,40 @@ describe('the approval token, end to end', () => {
       if (messages.some((m) => m.messageId === write.messageId)) {
         return Promise.resolve(Response.json({ ok: true, created: false }));
       }
-      if (write.parentId && !messages.some((m) => m.messageId === write.parentId)) {
-        return Promise.resolve(Response.json({ code: 'AI_PARENT_MISSING' }, { status: 409 }));
+      if (
+        write.parentId &&
+        !messages.some((m) => m.messageId === write.parentId)
+      ) {
+        return Promise.resolve(
+          Response.json({ code: "AI_PARENT_MISSING" }, { status: 409 }),
+        );
       }
       rows.set(id, [...messages, write]);
       return Promise.resolve(Response.json({ ok: true, created: true }));
     };
     const fetchImpl = ((url: string | URL, init?: RequestInit) => {
-      const write = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      const write = JSON.parse(String(init?.body ?? "{}")) as Record<
+        string,
+        unknown
+      >;
       // The turn's usage report (services/ai/usage.ts) rides the same account server.
-      if (!String(url).endsWith('/console/ai/usage')) return storeMessage(write);
+      if (!String(url).endsWith("/console/ai/usage"))
+        return storeMessage(write);
       usage.push(write);
       return Promise.resolve(Response.json({ ok: true, recorded: 1 }));
     }) as typeof fetch;
     const recording: AiChatRecording = {
       transcripts: new AiTranscripts(
         createAiRecorder({
-          accountUrl: 'https://account.test',
-          executorToken: 'rdt_executor',
+          accountUrl: "https://account.test",
+          executorToken: "rdt_executor",
           fetchImpl,
-        })
+        }),
       ),
-      keyOf: () => ({ cekGeneration: 1, key: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
+      keyOf: () => ({
+        cekGeneration: 1,
+        key: () => Promise.resolve(new Uint8Array(32).fill(7)),
+      }),
     };
     return { rows, usage, recording };
   }
@@ -2143,15 +2627,22 @@ describe('the approval token, end to end', () => {
     hono: Hono,
     rows: Map<string, unknown[]>,
     held: { approvalToken: string; toolCallId: string; command: object },
-    remember?: { repos: string[] | '*' }
+    remember?: { repos: string[] | "*" },
   ) {
     if (!rows.has(CHAT.conversationId)) {
-      return Promise.resolve({ status: 404, body: { error: 'Conversation not found' } });
+      return Promise.resolve({
+        status: 404,
+        body: { error: "Conversation not found" },
+      });
     }
-    return post(hono, AI_ROUTES.approval, answer(held, remember === undefined ? {} : { remember }));
+    return post(
+      hono,
+      AI_ROUTES.approval,
+      answer(held, remember === undefined ? {} : { remember }),
+    );
   }
 
-  it('approves a held call from the page: the turn recorded the conversation the account looks up', async () => {
+  it("approves a held call from the page: the turn recorded the conversation the account looks up", async () => {
     const { rows, recording } = accountStore();
     const { hono, started } = flow(OPEN, { chat: { recording } });
     const held = await pendingApproval(hono);
@@ -2161,17 +2652,21 @@ describe('the approval token, end to end', () => {
       conversationId: CHAT.conversationId,
       parentId: null,
       seq: 0,
-      onBehalfOfTokenId: 'tok-owner',
+      onBehalfOfTokenId: "tok-owner",
       cekGeneration: 1,
     });
-    expect(typeof stored[0]?.titleSealed).toBe('string');
+    expect(typeof stored[0]?.titleSealed).toBe("string");
 
-    expect((await pageApproval(hono, rows, held, { repos: ['shop:trial'] })).status).toBe(200);
+    expect(
+      (await pageApproval(hono, rows, held, { repos: ["shop:trial"] })).status,
+    ).toBe(200);
     const ran = await turnEvents(hono);
-    expect(ran.map((e) => e.type)).not.toContain('approval_required');
+    expect(ran.map((e) => e.type)).not.toContain("approval_required");
     expect(started()).toBe(1);
     // The reply of the turn that ran is recorded under the user's message; the replayed message is not posted again.
-    expect((rows.get(CHAT.conversationId) ?? []).map((m) => [m.seq, m.parentId])).toEqual([
+    expect(
+      (rows.get(CHAT.conversationId) ?? []).map((m) => [m.seq, m.parentId]),
+    ).toEqual([
       [0, null],
       [1, stored[0]?.messageId],
     ]);
@@ -2181,25 +2676,30 @@ describe('the approval token, end to end', () => {
   function refusedStore(
     status = 403,
     body: Record<string, unknown> = {
-      error: 'refused by the executor egress',
-      reason: 'route-not-allowed',
-    }
+      error: "refused by the executor egress",
+      reason: "route-not-allowed",
+    },
   ) {
     const posted: string[] = [];
     const usagePosted: string[] = [];
     const fetchImpl = ((url: string | URL) => {
-      (String(url).endsWith('/console/ai/usage') ? usagePosted : posted).push(String(url));
+      (String(url).endsWith("/console/ai/usage") ? usagePosted : posted).push(
+        String(url),
+      );
       return Promise.resolve(Response.json(body, { status }));
     }) as typeof fetch;
     const recording: AiChatRecording = {
       transcripts: new AiTranscripts(
         createAiRecorder({
-          accountUrl: 'https://account.test',
-          executorToken: 'rdt_executor',
+          accountUrl: "https://account.test",
+          executorToken: "rdt_executor",
           fetchImpl,
-        })
+        }),
       ),
-      keyOf: () => ({ cekGeneration: 1, key: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
+      keyOf: () => ({
+        cekGeneration: 1,
+        key: () => Promise.resolve(new Uint8Array(32).fill(7)),
+      }),
     };
     return { posted, usagePosted, recording };
   }
@@ -2207,86 +2707,96 @@ describe('the approval token, end to end', () => {
   /** The warning cards a turn emitted about going unrecorded. */
   function unsavedCards(events: Record<string, unknown>[]) {
     return events.filter(
-      (e) => e.type === 'present' && String(e.toolCallId).startsWith(UNRECORDED_CARD_ID)
-    ) as { toolCallId: string; card: { type: string; tone: string; text: string } }[];
+      (e) =>
+        e.type === "present" &&
+        String(e.toolCallId).startsWith(UNRECORDED_CARD_ID),
+    ) as {
+      toolCallId: string;
+      card: { type: string; tone: string; text: string };
+    }[];
   }
 
-  it('tells the page when the account server refuses the turn messages (the 2026-11-30 bench chat)', async () => {
-    toolOf = { name: 'repo_list', input: {} };
+  it("tells the page when the account server refuses the turn messages (the 2026-11-30 bench chat)", async () => {
+    toolOf = { name: "repo_list", input: {} };
     const { posted, recording } = refusedStore();
     const { hono } = flow(OPEN, { chat: { recording } });
     const events = await turnEvents(hono);
     expect(posted.length).toBeGreaterThan(0);
     const cards = unsavedCards(events);
     expect(cards.length).toBeGreaterThan(0);
-    expect(cards[0]?.card).toMatchObject({ type: 'status', tone: 'warn' });
-    expect(cards[0]?.card.text).toContain('403');
-    expect(cards[0]?.card.text).toContain('route-not-allowed');
+    expect(cards[0]?.card).toMatchObject({ type: "status", tone: "warn" });
+    expect(cards[0]?.card.text).toContain("403");
+    expect(cards[0]?.card.text).toContain("route-not-allowed");
     // Each event still parses as the wire contract the page reads.
-    for (const card of cards) expect(AiEventSchema.safeParse(card).success).toBe(true);
+    for (const card of cards)
+      expect(AiEventSchema.safeParse(card).success).toBe(true);
   });
 
   it.each([
     [
-      'AI_STALE_CEK_GENERATION',
-      'The message was sealed under CEK generation 1, but the store is at generation 2: the config key was rotated',
-      'The message was sealed under CEK generation 1, but the store is at generation 2: the config key was rotated. Unlock the config again to save this conversation under the current key. (AI_STALE_CEK_GENERATION, HTTP 409)',
+      "AI_STALE_CEK_GENERATION",
+      "The message was sealed under CEK generation 1, but the store is at generation 2: the config key was rotated",
+      "The message was sealed under CEK generation 1, but the store is at generation 2: the config key was rotated. Unlock the config again to save this conversation under the current key. (AI_STALE_CEK_GENERATION, HTTP 409)",
     ],
     [
-      'AI_USER_STORAGE_FULL',
+      "AI_USER_STORAGE_FULL",
       "This user holds their share of the organization's stored AI messages; delete a conversation or wait for idle ones to expire",
       "This user holds their share of the organization's stored AI messages; delete a conversation or wait for idle ones to expire. (AI_USER_STORAGE_FULL, HTTP 409)",
     ],
     [
-      'AI_ORG_STORAGE_FULL',
-      'The organization holds its maximum of stored AI messages; delete a conversation or wait for idle ones to expire',
-      'The organization holds its maximum of stored AI messages; delete a conversation or wait for idle ones to expire. (AI_ORG_STORAGE_FULL, HTTP 409)',
+      "AI_ORG_STORAGE_FULL",
+      "The organization holds its maximum of stored AI messages; delete a conversation or wait for idle ones to expire",
+      "The organization holds its maximum of stored AI messages; delete a conversation or wait for idle ones to expire. (AI_ORG_STORAGE_FULL, HTTP 409)",
     ],
   ])(
-    'tells the page in plain words when the store refuses the turn with %s',
+    "tells the page in plain words when the store refuses the turn with %s",
     async (code, error, text) => {
-      toolOf = { name: 'repo_list', input: {} };
+      toolOf = { name: "repo_list", input: {} };
       const { posted, recording } = refusedStore(409, { error, code });
       const { hono } = flow(OPEN, { chat: { recording } });
       const cards = unsavedCards(await turnEvents(hono));
       expect(posted.length).toBeGreaterThan(0);
       // One card, the account's sentence: the reply's refusal repeats the reason already told.
       expect(cards.map((c) => c.card.text)).toEqual([text]);
-      for (const card of cards) expect(AiEventSchema.safeParse(card).success).toBe(true);
-    }
+      for (const card of cards)
+        expect(AiEventSchema.safeParse(card).success).toBe(true);
+    },
   );
 
-  it('tells the page when the session holds no key to seal the turn under', async () => {
-    toolOf = { name: 'repo_list', input: {} };
+  it("tells the page when the session holds no key to seal the turn under", async () => {
+    toolOf = { name: "repo_list", input: {} };
     const { posted, usagePosted, recording } = refusedStore();
-    const keyless: AiChatRecording = { ...recording, keyOf: () => 'no CEK generation named' };
+    const keyless: AiChatRecording = {
+      ...recording,
+      keyOf: () => "no CEK generation named",
+    };
     const { hono } = flow(OPEN, { chat: { recording: keyless } });
     const cards = unsavedCards(await turnEvents(hono));
     expect(posted).toEqual([]);
-    expect(cards.map((c) => c.card.text)).toEqual(['no CEK generation named']);
+    expect(cards.map((c) => c.card.text)).toEqual(["no CEK generation named"]);
     // Usage needs no sealing key: it is reported for a turn that is not recorded, and a refusal of it shows no card.
     await vi.waitFor(() => expect(usagePosted).toHaveLength(1));
   });
 
-  it('reports the turn usage once, after the turn, naming the profile and each model call', async () => {
-    toolOf = { name: 'repo_list', input: {} };
+  it("reports the turn usage once, after the turn, naming the profile and each model call", async () => {
+    toolOf = { name: "repo_list", input: {} };
     const { usage, recording } = accountStore();
     const { hono } = flow(OPEN, { chat: { recording } });
     await turnEvents(hono);
     await vi.waitFor(() => expect(usage).toHaveLength(1));
     expect(usage[0]).toMatchObject({
       conversationId: CHAT.conversationId,
-      profile: 'main',
-      format: profileOf('m').format,
-      onBehalfOfTokenId: 'tok-owner',
+      profile: "main",
+      format: profileOf("m").format,
+      onBehalfOfTokenId: "tok-owner",
     });
     const calls = usage[0]?.calls as { outcome: string }[];
-    expect(calls.map((c) => c.outcome)).toEqual(['ok', 'ok']);
-    expect(JSON.stringify(usage[0])).not.toContain(String(profileOf('m').key));
+    expect(calls.map((c) => c.outcome)).toEqual(["ok", "ok"]);
+    expect(JSON.stringify(usage[0])).not.toContain(String(profileOf("m").key));
   });
 
-  it('control: a turn the account server stores emits no warning card', async () => {
-    toolOf = { name: 'repo_list', input: {} };
+  it("control: a turn the account server stores emits no warning card", async () => {
+    toolOf = { name: "repo_list", input: {} };
     const { rows, recording } = accountStore();
     const { hono } = flow(OPEN, { chat: { recording } });
     const events = await turnEvents(hono);
@@ -2294,7 +2804,7 @@ describe('the approval token, end to end', () => {
     expect(unsavedCards(events)).toEqual([]);
   });
 
-  it('cancels the machine job of a running tool call when the client aborts', async () => {
+  it("cancels the machine job of a running tool call when the client aborts", async () => {
     const cancelled: [string, string][] = [];
     let announce: () => void = () => undefined;
     const announced = new Promise<void>((resolve) => {
@@ -2304,7 +2814,7 @@ describe('the approval token, end to end', () => {
       executor: {
         execute: (options) =>
           new Promise(() => {
-            options.onJobStarted?.('job-1', options.machineName);
+            options.onJobStarted?.("job-1", options.machineName);
             announce();
           }),
       },
@@ -2315,59 +2825,65 @@ describe('the approval token, end to end', () => {
         },
       },
     });
-    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, "skip");
     const abort = new AbortController();
     const response = await chat(hono, CHAT, { signal: abort.signal });
     expect(response.status).toBe(200);
     await announced;
     expect(cancelled).toEqual([]);
     abort.abort();
-    await vi.waitFor(() => expect(cancelled).toEqual([['m1', 'job-1']]));
+    await vi.waitFor(() => expect(cancelled).toEqual([["m1", "job-1"]]));
     await vi.waitFor(() =>
-      expect(audited.filter((a) => a.commandPath === 'job cancel')).toEqual([
-        { commandPath: 'job cancel', success: true, outcome: 'started' },
-        { commandPath: 'job cancel', success: true },
-      ])
+      expect(audited.filter((a) => a.commandPath === "job cancel")).toEqual([
+        { commandPath: "job cancel", success: true, outcome: "started" },
+        { commandPath: "job cancel", success: true },
+      ]),
     );
   });
 });
 
-describe('POST /v1/ai/chat bug-report offer (AF4 of PLAN-console-ai-feedback)', () => {
+describe("POST /v1/ai/chat bug-report offer (AF4 of PLAN-console-ai-feedback)", () => {
   const OWNER_PRINCIPAL = {
-    orgId: 'org-1',
+    orgId: "org-1",
     teamId: null,
-    userId: 'user-owner',
-    userEmail: 'owner@example.com',
-    orgRole: 'owner' as const,
+    userId: "user-owner",
+    userEmail: "owner@example.com",
+    orgRole: "owner" as const,
   };
-  const OPEN: PolicyDocument = { version: 1, defaults: { commands: { allow: ['*'] } } };
+  const OPEN: PolicyDocument = {
+    version: 1,
+    defaults: { commands: { allow: ["*"] } },
+  };
   const DRAFT = '{"message":"repo up crashed","stderrTail":"boom"}';
 
   /** One chat turn whose only tool run fails with `errorCode`; returns its AI events and the model calls made. */
   async function failedTurn(
     errorCode: string | undefined,
     extra: Record<string, unknown> = {},
-    classifier = '{"offer":false,"reason":"not ours"}'
+    classifier = '{"offer":false,"reason":"not ours"}',
   ) {
     const store = new AiConversationStore();
-    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, "skip");
     const generated: string[] = [];
     const mock = new MockLanguageModelV4({
-      doStream: [toolCallStep('repo_up', { ref: 'shop:trial' }), textStep('It failed.')],
+      doStream: [
+        toolCallStep("repo_up", { ref: "shop:trial" }),
+        textStep("It failed."),
+      ],
       doGenerate: (options) => {
         const system = JSON.stringify(options.prompt);
-        const isDraft = system.includes('Write a bug report');
-        generated.push(isDraft ? 'draft' : 'classify');
+        const isDraft = system.includes("Write a bug report");
+        generated.push(isDraft ? "draft" : "classify");
         return Promise.resolve({
-          content: [{ type: 'text', text: isDraft ? DRAFT : classifier }],
-          finishReason: { unified: 'stop', raw: 'stop' },
+          content: [{ type: "text", text: isDraft ? DRAFT : classifier }],
+          finishReason: { unified: "stop", raw: "stop" },
           usage: USAGE,
           warnings: [],
         });
       },
     });
     const hono = app(
-      { ...fleetConfig(OPEN), ai: aiOf('m') },
+      { ...fleetConfig(OPEN), ai: aiOf("m") },
       {
         approvals: new AiApprovalLedger(),
         modes: store,
@@ -2378,91 +2894,122 @@ describe('POST /v1/ai/chat bug-report offer (AF4 of PLAN-console-ai-feedback)', 
               exitCode: 1,
               ...(errorCode ? { errorCode } : {}),
               durationMs: 1,
-              stderr: 'boom',
+              stderr: "boom",
             }),
         },
         chat: { createModel: () => mock },
-      }
+      },
     );
-    const events = aiEvents(await lines(await chat(hono, { ...CHAT, ...extra })));
+    const events = aiEvents(
+      await lines(await chat(hono, { ...CHAT, ...extra })),
+    );
     return { events, generated };
   }
 
   const offers = (events: Record<string, unknown>[]) =>
-    events.filter((e) => e.type === 'feedback_offer');
+    events.filter((e) => e.type === "feedback_offer");
 
-  it('emits a feedback_offer event for a tool run that fails with a Rediacc-origin code', async () => {
-    const { events, generated } = await failedTurn('SERVER_ERROR');
+  it("emits a feedback_offer event for a tool run that fails with a Rediacc-origin code", async () => {
+    const { events, generated } = await failedTurn("SERVER_ERROR");
     expect(offers(events)).toHaveLength(1);
-    const offer = offers(events)[0] as { runId: string; draft: { message?: string } };
-    expect(offer.runId).toBe('conv-1:call-1');
-    expect(offer.draft.message).toBe('repo up crashed');
+    const offer = offers(events)[0] as {
+      runId: string;
+      draft: { message?: string };
+    };
+    expect(offer.runId).toBe("conv-1:call-1");
+    expect(offer.draft.message).toBe("repo up crashed");
     expect(AiEventSchema.safeParse(offer).success).toBe(true);
-    expect(generated).toEqual(['draft']);
+    expect(generated).toEqual(["draft"]);
   });
 
-  it('emits none for a user-origin failure, and asks no model about it', async () => {
-    const { events, generated } = await failedTurn('ACCESS_KEY_CONFLICT');
-    expect(events.find((e) => e.type === 'tool_result')).toMatchObject({ ok: false });
+  it("emits none for a user-origin failure, and asks no model about it", async () => {
+    const { events, generated } = await failedTurn("ACCESS_KEY_CONFLICT");
+    expect(events.find((e) => e.type === "tool_result")).toMatchObject({
+      ok: false,
+    });
     expect(offers(events)).toHaveLength(0);
     expect(generated).toEqual([]);
   });
 
-  it('classifies an ambiguous failure once and offers only when the classifier says so', async () => {
+  it("classifies an ambiguous failure once and offers only when the classifier says so", async () => {
     const no = await failedTurn(undefined);
     expect(offers(no.events)).toHaveLength(0);
-    expect(no.generated).toEqual(['classify']);
-    const yes = await failedTurn(undefined, {}, '{"offer":true,"reason":"crash"}');
+    expect(no.generated).toEqual(["classify"]);
+    const yes = await failedTurn(
+      undefined,
+      {},
+      '{"offer":true,"reason":"crash"}',
+    );
     expect(offers(yes.events)).toHaveLength(1);
-    expect(yes.generated).toEqual(['classify', 'draft']);
+    expect(yes.generated).toEqual(["classify", "draft"]);
   });
 
-  it('emits none when the request carries either switch off', async () => {
-    for (const feedbackOffers of [{ offerBugReports: false }, { offersOff: true }]) {
-      const { events, generated } = await failedTurn('SERVER_ERROR', { feedbackOffers });
+  it("emits none when the request carries either switch off", async () => {
+    for (const feedbackOffers of [
+      { offerBugReports: false },
+      { offersOff: true },
+    ]) {
+      const { events, generated } = await failedTurn("SERVER_ERROR", {
+        feedbackOffers,
+      });
       expect(offers(events)).toHaveLength(0);
       expect(generated).toEqual([]);
     }
   });
 });
 
-describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)', () => {
-  const PROCEED = 'Run it and accept the loss';
+describe("POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)", () => {
+  const PROCEED = "Run it and accept the loss";
   const CARD = [
     {
-      header: 'Data loss',
-      question: 'rdc repo promote on shop can lose data (certain).',
+      header: "Data loss",
+      question: "rdc repo promote on shop can lose data (certain).",
       options: [
         { label: PROCEED, proceed: true },
-        { label: 'Stop here', recommended: true },
+        { label: "Stop here", recommended: true },
       ],
       approver: true,
-      stepDigest: 'a'.repeat(64),
+      stepDigest: "a".repeat(64),
     },
   ];
   /** The card as a member's page rewrites it: no approver flag, no step digest. */
   const STRIPPED = [
-    { header: CARD[0].header, question: CARD[0].question, options: CARD[0].options },
+    {
+      header: CARD[0].header,
+      question: CARD[0].question,
+      options: CARD[0].options,
+    },
   ];
 
   function answering(questions: unknown[], approver: boolean) {
     return {
-      conversationId: 'conv-q',
+      conversationId: "conv-q",
       answerer: { approver },
       messages: [
-        { role: 'user', content: 'fix shop' },
-        { role: 'assistant', content: '', question: { toolCallId: 'q1', questions } },
+        { role: "user", content: "fix shop" },
         {
-          role: 'user',
-          content: 'Data loss: Run it and accept the loss',
-          questionAnswer: { toolCallId: 'q1', questions, answers: [{ selected: [PROCEED] }] },
+          role: "assistant",
+          content: "",
+          question: { toolCallId: "q1", questions },
+        },
+        {
+          role: "user",
+          content: "Data loss: Run it and accept the loss",
+          questionAnswer: {
+            toolCallId: "q1",
+            questions,
+            answers: [{ selected: [PROCEED] }],
+          },
         },
       ],
     };
   }
 
   const as = (token: string): RequestInit => ({
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${token}`,
+    },
   });
 
   /** An executor whose model asked the approver card, then answers 'done' to whatever comes next. */
@@ -2472,31 +3019,38 @@ describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
       doStream: () => {
         n += 1;
         return Promise.resolve(
-          n === 1 ? toolCallStep('ask_user', { questions: CARD }, 'q1') : textStep('done')
+          n === 1
+            ? toolCallStep("ask_user", { questions: CARD }, "q1")
+            : textStep("done"),
         );
       },
     });
-    const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+    const hono = app(withAi("m"), { chat: { createModel: () => mock } });
     const first = await chat(
       hono,
-      { conversationId: 'conv-q', messages: [{ role: 'user', content: 'fix shop' }] },
-      as(LEG_TOKEN)
+      {
+        conversationId: "conv-q",
+        messages: [{ role: "user", content: "fix shop" }],
+      },
+      as(LEG_TOKEN),
     );
-    expect(aiEvents(await lines(first)).some((e) => e.type === 'question')).toBe(true);
+    expect(
+      aiEvents(await lines(first)).some((e) => e.type === "question"),
+    ).toBe(true);
     return { hono, mock };
   }
 
-  it('refuses a non-approver whose page stripped the approver flag from the card the model asked', async () => {
+  it("refuses a non-approver whose page stripped the approver flag from the card the model asked", async () => {
     const { hono, mock } = await asked();
     const res = await chat(hono, answering(STRIPPED, false), as(LEG_TOKEN));
     expect(res.status).toBe(403);
     expect(((await res.json()) as Record<string, unknown>).code).toBe(
-      'FIX_QUESTION_APPROVER_REQUIRED'
+      "FIX_QUESTION_APPROVER_REQUIRED",
     );
     expect(mock.doStreamCalls).toHaveLength(1);
   });
 
-  it('judges an earlier answer in the history too: a forged one is refused, not forwarded', async () => {
+  it("judges an earlier answer in the history too: a forged one is refused, not forwarded", async () => {
     const { hono, mock } = await asked();
     const body = answering(STRIPPED, false);
     // The forged answer sits before a later plain message, so it is not the last one.
@@ -2504,91 +3058,111 @@ describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
     const messages = [
       ...body.messages.slice(0, -1),
       forged,
-      { role: 'assistant', content: 'ok' },
-      { role: 'user', content: 'and then?' },
+      { role: "assistant", content: "ok" },
+      { role: "user", content: "and then?" },
     ];
     const res = await chat(hono, { ...body, messages }, as(LEG_TOKEN));
     expect(res.status).toBe(403);
     expect(mock.doStreamCalls).toHaveLength(1);
   });
 
-  it('refuses an approver claim the account did not attest (a bearer without proxy:attest)', async () => {
+  it("refuses an approver claim the account did not attest (a bearer without proxy:attest)", async () => {
     const { hono, mock } = await asked();
     const res = await chat(hono, answering(CARD, true), as(OWNER_TOKEN));
     expect(res.status).toBe(403);
     expect(mock.doStreamCalls).toHaveLength(1);
   });
 
-  it('control: an attested approver answers, and the model reads the card it asked, not the page copy', async () => {
+  it("control: an attested approver answers, and the model reads the card it asked, not the page copy", async () => {
     const { hono, mock } = await asked();
     const res = await chat(hono, answering(STRIPPED, true), as(LEG_TOKEN));
     expect(res.status).toBe(200);
     await lines(res);
     expect(mock.doStreamCalls).toHaveLength(2);
-    expect(JSON.stringify(mock.doStreamCalls[1]?.prompt)).toContain('"approver":true');
+    expect(JSON.stringify(mock.doStreamCalls[1]?.prompt)).toContain(
+      '"approver":true',
+    );
   });
 });
 
-describe('fields only the account server sets (worklist #0b56e178)', () => {
+describe("fields only the account server sets (worklist #0b56e178)", () => {
   const FIX = {
-    caseId: 'case-1',
+    caseId: "case-1",
     plan: {
-      advisoryId: 'RDC-2026-0001',
+      advisoryId: "RDC-2026-0001",
       revision: 1,
-      strategy: 'S3',
-      repos: ['shop'],
-      coverage: 'strategy-repo',
+      strategy: "S3",
+      repos: ["shop"],
+      coverage: "strategy-repo",
       steps: [
         {
-          pathKey: 'repo promote',
+          pathKey: "repo promote",
           params: {},
-          positionals: { ref: 'shop:fix' },
-          repo: 'shop',
-          dataLoss: 'certain',
+          positionals: { ref: "shop:fix" },
+          repo: "shop",
+          dataLoss: "certain",
         },
       ],
     },
-    planHash: 'b'.repeat(64),
-    dataLossAnswered: ['c'.repeat(64)],
+    planHash: "b".repeat(64),
+    dataLossAnswered: ["c".repeat(64)],
     approval: null,
   };
   /** One sample per field the screen refuses, as console-ai.ts adds it. */
   const REFUSED: Record<string, unknown> = {
-    allowances: [{ id: 'al-1', pathKey: 'repo up', repos: '*', createdAt: '2026-11-30T12:00:00Z' }],
+    allowances: [
+      {
+        id: "al-1",
+        pathKey: "repo up",
+        repos: "*",
+        createdAt: "2026-11-30T12:00:00Z",
+      },
+    ],
     fix: FIX,
     answerer: { approver: true },
-    conversationOwner: { userId: 'user-other' },
-    author: { userId: 'user-owner', name: 'Someone Else' },
+    conversationOwner: { userId: "user-other" },
+    author: { userId: "user-owner", name: "Someone Else" },
   };
 
   const textModel = () =>
-    new MockLanguageModelV4({ doStream: () => Promise.resolve(textStep('done')) });
+    new MockLanguageModelV4({
+      doStream: () => Promise.resolve(textStep("done")),
+    });
 
-  it('names a policy for every field, refusing each safety-relevant one', () => {
+  it("names a policy for every field, refusing each safety-relevant one", () => {
     const refusedByPolicy = Object.entries(ACCOUNT_ATTESTED_FIELDS)
-      .filter(([, policy]) => policy === 'refuse')
+      .filter(([, policy]) => policy === "refuse")
       .map(([field]) => field);
     expect(new Set(Object.keys(REFUSED))).toEqual(new Set(refusedByPolicy));
-    expect(ACCOUNT_ATTESTED_FIELDS).toMatchObject({ allowances: 'refuse', fix: 'refuse' });
+    expect(ACCOUNT_ATTESTED_FIELDS).toMatchObject({
+      allowances: "refuse",
+      fix: "refuse",
+    });
   });
 
   for (const [field, value] of Object.entries(REFUSED)) {
     it(`refuses ${field} from a member token, before the model runs, on the chat and the task route`, async () => {
       const mock = textModel();
-      const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+      const hono = app(withAi("m"), { chat: { createModel: () => mock } });
       const res = await chat(hono, { ...CHAT, [field]: value });
       expect(res.status).toBe(403);
       const body = (await res.json()) as Record<string, unknown>;
       expect(body.code).toBe(AI_FIELD_NOT_ATTESTED);
       expect(String(body.error)).toContain(field);
-      const task = await post(hono, AI_ROUTES.tasks, { ...CHAT, [field]: value });
-      expect(task).toMatchObject({ status: 403, body: { code: AI_FIELD_NOT_ATTESTED } });
+      const task = await post(hono, AI_ROUTES.tasks, {
+        ...CHAT,
+        [field]: value,
+      });
+      expect(task).toMatchObject({
+        status: 403,
+        body: { code: AI_FIELD_NOT_ATTESTED },
+      });
       expect(mock.doStreamCalls).toHaveLength(0);
     });
 
     it(`control: accepts ${field} from the account's own leg (proxy:attest)`, async () => {
       const mock = textModel();
-      const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+      const hono = app(withAi("m"), { chat: { createModel: () => mock } });
       // An answerer rides only a turn that answers a card; the screen alone is what this pins.
       const res = await legChat(hono, { ...CHAT, [field]: value });
       expect(res.status).toBe(200);
@@ -2597,43 +3171,45 @@ describe('fields only the account server sets (worklist #0b56e178)', () => {
     });
   }
 
-  it('control: a member token sending none of them runs the turn', async () => {
+  it("control: a member token sending none of them runs the turn", async () => {
     const mock = textModel();
-    const res = await chat(app(withAi('m'), { chat: { createModel: () => mock } }));
+    const res = await chat(
+      app(withAi("m"), { chat: { createModel: () => mock } }),
+    );
     expect(res.status).toBe(200);
     await lines(res);
     expect(mock.doStreamCalls).toHaveLength(1);
   });
 
-  it('ignores a task id from a member token: the task runs under a run id the executor mints', async () => {
+  it("ignores a task id from a member token: the task runs under a run id the executor mints", async () => {
     const begun: { pathKey: string; runId?: string }[] = [];
     const runIndex = {
       begin: (run: { pathKey: string; runId?: string }) => {
         begun.push(run);
         return {
-          runId: run.runId ?? 'minted',
+          runId: run.runId ?? "minted",
           step: () => undefined,
           job: () => undefined,
           end: () => Promise.resolve(),
         };
       },
       endJob: () => Promise.resolve(),
-    } as unknown as ServeDeps['runIndex'];
-    const taskId = '6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a';
+    } as unknown as ServeDeps["runIndex"];
+    const taskId = "6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a";
     const start = (conversationId: string, token: string) =>
       post(
-        app(withAi('m'), { chat: { createModel: textModel }, runIndex }),
+        app(withAi("m"), { chat: { createModel: textModel }, runIndex }),
         AI_ROUTES.tasks,
         { ...CHAT, conversationId, taskId },
-        token
+        token,
       );
-    expect((await start('task-member', OWNER_TOKEN)).status).toBe(202);
+    expect((await start("task-member", OWNER_TOKEN)).status).toBe(202);
     await vi.waitFor(() => expect(begun).toHaveLength(1));
-    expect(begun[0]).toMatchObject({ pathKey: 'ai.task' });
+    expect(begun[0]).toMatchObject({ pathKey: "ai.task" });
     expect(begun[0]?.runId).toBeUndefined();
     // Control: the account's start keeps the id it minted.
-    expect((await start('task-leg', LEG_TOKEN)).status).toBe(202);
+    expect((await start("task-leg", LEG_TOKEN)).status).toBe(202);
     await vi.waitFor(() => expect(begun).toHaveLength(2));
-    expect(begun[1]).toMatchObject({ pathKey: 'ai.task', runId: taskId });
+    expect(begun[1]).toMatchObject({ pathKey: "ai.task", runId: taskId });
   });
 });
