@@ -54,6 +54,7 @@ import wl_planfile
 import wl_planindex as PI
 import wl_planorder
 import wl_planqueue
+import wl_pollwait
 import wl_popup
 import wl_prscope
 import wl_reggate
@@ -5067,6 +5068,9 @@ def _stop_bg_wait(ns):
                         # The roster's term: every live task is a roster-verified subagent (live, not silent, owing no status). Subagents move to the 20-minute status clock; a shell or a teammate keeps this check-in.
                         wl_roster.roster_covers_all(live_bg, _roster)
                     )
+                # An alive process answers "is it looping", never "can its wait end" (operator finding 2026-12-05: three poll loops waited 33-41 minutes on a trailer no commit carried while this predicate certified them). A shell poll loop silent past wl_pollwait.POLL_WAIT_MIN therefore leaves the wait unanswered, so the check-in fires and its row names the condition.
+                if _all_live and wl_pollwait.any_overdue(live_bg, bg_facts):
+                    _all_live = False
                 if not _all_live or _bg_actionable:
                     bgwait_due = True
             bgwait_next = C.stamp_ahead(wl_liveness.BG_REPORT_MIN)
@@ -5669,11 +5673,13 @@ def _stop_wake_timer(ns):
             ),
         )
     if bgwait_due:
-        # A silent stream alone cannot distinguish "stuck" from "a poll loop that prints only at the end", so OS-verify before accusing: a worker whose process is confirmed alive is reported in those words. Fired live 2026-07-31 on a healthy `until ... completed` CI watch, 29 minutes silent by design.
+        # A silent stream alone cannot distinguish "stuck" from "a poll loop that prints only at the end", so OS-verify before accusing: a worker whose process is confirmed alive is reported in those words. Fired live 2026-07-31 on a healthy `until ... completed` CI watch, 29 minutes silent by design. Alive is not the whole answer for a poll loop: past wl_pollwait.POLL_WAIT_MIN its row reads POLL WAITING on the loop's condition instead (2026-12-05).
         _bg_verd = bg_verdicts
         _rows: Any = []
         _mate_ids = {str(b.get("id") or "") for b in live_bg if b.get("type") == "teammate"}
         _subagent_ids = {str(b.get("id") or "") for b in live_bg if b.get("type") == "subagent"}
+        _bg_by_id = {str(b.get("id") or ""): b for b in live_bg if isinstance(b, dict)}
+        _bg_cwd = (ns.get("event") or {}).get("cwd")
         # Plan 1.3: a stream-less teammate row is accused only when the fresh-transcript count cannot cover the claimed roster (or cannot be read). No join names WHICH teammate is dead, so every teammate row carries the count.
         _mates_short = bool(_mate_ids) and (_mates_fresh is None or _mates_fresh < len(_mate_ids))
         for tid, desc, age, size, stale in bg_facts:
@@ -5692,7 +5698,16 @@ def _stop_wake_timer(ns):
                     % (tid, desc, _mate_suffix)
                 )
             else:
-                if stale and _bg_verd.get(tid) == "confirmed":
+                _task = _bg_by_id.get(tid) or {}
+                # A poll loop past wl_pollwait.POLL_WAIT_MIN is reported on its CONDITION, evaluated once where it is a read-only probe: an alive process proves the loop still loops, not that its wait can end (operator finding 2026-12-05).
+                _poll = (
+                    wl_pollwait.row_suffix(_task, age, _bg_cwd)
+                    if _bg_verd.get(tid) == "confirmed"
+                    else None
+                )
+                if _poll:
+                    _suffix = _poll
+                elif stale and _bg_verd.get(tid) == "confirmed":
                     _suffix = (
                         "  <- silent but its OS process is VERIFIED ALIVE"
                         " (a loop that prints only at the end is healthy)"
@@ -5703,6 +5718,8 @@ def _stop_wake_timer(ns):
                     _suffix = "  <- POSSIBLY STUCK, investigate or restart"
                 else:
                     _suffix = ""
+                if not _poll:
+                    _suffix = wl_pollwait.waits_on(_task, _bg_cwd) + _suffix
                 _rows.append(
                     "    %s (%s): output last grew %dm ago, %d bytes%s"
                     % (tid, desc, age, size, _suffix)
