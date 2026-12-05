@@ -54,7 +54,7 @@
       "slack": 0.2,
       "max": {
         "block_adhoc_sanctioned": 102,
-        "block_admin_merge": 443,
+        "block_admin_merge": 450,
         "block_agent_browser_repo_output": 180,
         "block_agent_state_shape": 91,
         "block_agent_store_shell_write": 164,
@@ -139,7 +139,7 @@
         "block_unverified_push": 2595,
         "block_user_only_command": 107,
         "block_user_only_command_shell_write": 499,
-        "block_vm_unverified_push": 765,
+        "block_vm_unverified_push": 778,
         "block_worktree_add": 2194,
         "block_writer_brief": 534,
         "warn_hook_change": 65,

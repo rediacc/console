@@ -5,7 +5,7 @@ WHY A SUITE BESIDE THE GOLDEN. The differential corpus runs this guard under the
 
 BOTH DIRECTIONS. A CLI-touched head with no receipt is refused with the VM message, and the same head with a VERIFIED receipt is admitted; a docs-only head needs no receipt and is admitted; a head sha missing from the answer is refused (fails closed); a red CI keeps the CI message; `--undo` stays allowed.
 
-THE CONTROL. The arm's reader call is planted away (`why = ""`) in a copy of the guard, and the no-receipt refusal must flip to allowed.
+THE CONTROL. The arm's reader call is planted away (its `if` reads `if False:`) in a copy of the guard, and the no-receipt refusal must flip to allowed.
 """
 
 import importlib.util
@@ -72,7 +72,7 @@ def world(name, cli, receipt):
 CLI_NONE = world("cli-none", cli=True, receipt=False)
 CLI_VERIFIED = world("cli-verified", cli=True, receipt=True)
 DOCS_NONE = world("docs-none", cli=False, receipt=False)
-READY = "gh pr ready 7 --repo %s" % G.GH_REPO
+READY = "gh pr ready 7 --repo %s" % G._backup_push.GH_REPO
 
 CASES = [
     # (name, command, root, CI conclusion, head sha known, want blocked, needle; "!" means absent)
@@ -93,7 +93,7 @@ CASES = [
     ("CI red: no VM line", READY, CLI_NONE, "FAILURE", True, True, "!" + VM_MARK),
     (
         "--undo is always allowed",
-        "gh pr ready 7 --undo --repo %s" % G.GH_REPO,
+        "gh pr ready 7 --undo --repo %s" % G._backup_push.GH_REPO,
         CLI_NONE,
         "SUCCESS",
         True,
@@ -103,7 +103,8 @@ CASES = [
     # The guard's DEFECT reads `--undo` from the whole line, so the undo before a real flip admits that flip.
     (
         "an undo then a real flip: the flip is judged",
-        "gh pr ready 7 --undo --repo %s; gh pr ready 7 --repo %s" % (G.GH_REPO, G.GH_REPO),
+        "gh pr ready 7 --undo --repo %s; gh pr ready 7 --repo %s"
+        % (G._backup_push.GH_REPO, G._backup_push.GH_REPO),
         CLI_NONE,
         "SUCCESS",
         True,
@@ -126,8 +127,8 @@ BROKEN_RUNNER = (
     "sys.exit(rc)\n"
 )
 READER_AWAY = (
-    "why = VM.pr_vm_refusal(MERGE._pr_tree(root, head), MERGE._jq_head_oid(prdata))",
-    'why = ""',
+    'if RECEIPT.pr_vm_deny(ev, "gh pr ready", number or sel, MERGE._pr_tree(root, head), oid):',
+    "if False:",
 )
 
 

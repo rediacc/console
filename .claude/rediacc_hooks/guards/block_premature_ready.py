@@ -1,6 +1,6 @@
 """Gate `gh pr ready` on green CI: a console PR may leave draft state ONLY when the single required check, "CI Complete", is SUCCESS on its current head. Ready means green: a non-draft PR is one that can merge, so the flip waits for the verdict.
 
-THE VM RECEIPT (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)). A draft push needs only the ci:quick receipt, so the VERIFIED vm:check receipt is paid here: once CI Complete is SUCCESS, the PR head (`headRefOid`) must be covered on every VM side `origin/main..head` touches, judged by `block_vm_unverified_push.pr_vm_refusal` (the push guard's own `judge_commit`) in the tree holding the head branch. A head with no VM side touched needs no receipt; an unknown head, a head absent from this checkout and a reader that will not import refuse.
+THE VM RECEIPT (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)): once CI Complete is SUCCESS, the PR head must carry a VERIFIED vm:check receipt on every VM side `origin/main..head` touches, read by `_vm_receipt.pr_vm_deny` in the tree holding the head; an unknown or absent head refuses.
 
 `gh pr ready --undo` (back to draft) is always allowed: it can never expose a red PR as mergeable. Network paths here are NOT covered by the cases in `.claude/rediacc_hooks/tests/hookcases.py` (only the pattern paths are); verification failures fail CLOSED.
 
@@ -9,8 +9,8 @@ as well as an unset one, and empty is precisely what the network path yields whe
 """
 
 from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import _vm_receipt as RECEIPT
 from rediacc_hooks.guards import block_admin_merge as MERGE
-from rediacc_hooks.guards import block_vm_unverified_push as VM
 from rediacc_hooks.guards import tables
 from rediacc_hooks.wellknown import GH_REPO
 
@@ -136,26 +136,9 @@ def run(ev):
             ev.warn(MESSAGE % (conclusion if conclusion != "" else "verification failed"))
             return hookio.DENY
 
-        # The VM receipt the draft push deferred (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)): read by the push guard's own reader over origin/main..head, in the tree holding the PR's head branch.
-        # A second read for the head: the CI verdict above keeps its own `--jq` reading. An answer with no head sha refuses below (fails closed).
-        prdata = hookio.run_out(
-            [
-                "timeout",
-                "20",
-                "gh",
-                "pr",
-                "view",
-                sel,
-                "--repo",
-                GH_REPO,
-                "--json",
-                "number,headRefName,headRefOid",
-            ]
-        )
+        # The VM receipt the draft push deferred (ruling #c5ade565): the head from a second, retried read, judged in the tree holding it.
+        number, head, oid = RECEIPT.pr_head(sel)
         root = ev.env("CLAUDE_PROJECT_DIR") or commit_policy.toplevel(cwd) or cwd
-        head = MERGE._jq_head_ref(prdata)
-        why = VM.pr_vm_refusal(MERGE._pr_tree(root, head), MERGE._jq_head_oid(prdata))
-        if why:
-            ev.warn(VM.PR_MESSAGE % ("gh pr ready", MERGE._jq_number(prdata) or sel, why))
+        if RECEIPT.pr_vm_deny(ev, "gh pr ready", number or sel, MERGE._pr_tree(root, head), oid):
             return hookio.DENY
     return hookio.ALLOW
