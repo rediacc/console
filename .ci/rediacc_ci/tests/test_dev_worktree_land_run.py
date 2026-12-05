@@ -4922,3 +4922,44 @@ def test_an_unreadable_status_after_the_regenerate_is_a_named_stop(repo, monkeyp
     assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
     assert "stop: status failed for doc.md; the cherry-pick is left in progress" in lines
     assert (repo / ".git" / "CHERRY_PICK_HEAD").exists()
+
+
+def _unstage_fixture(repo, own):
+    """A lease commit adding `own` files, and the runner and lines `_take_back_staged` reports into; the checkout stays on live."""
+    sha = new_lease_commit(repo, dict.fromkeys(own, "x\n"), NONE_BOX)
+    lines: list[str] = []
+    return sha, run.Runner(lines.append), lines
+
+
+def test_take_back_staged_puts_back_the_renumbered_form_of_the_leases_migration(repo):
+    """The renumbering moves a lease's `drizzle/0005_a.sql` to the next free number, so the staged `0006_a.sql` is the lease's own."""
+    sha, runner, lines = _unstage_fixture(repo, ["drizzle/0005_a.sql"])
+    (repo / "drizzle").mkdir(exist_ok=True)
+    (repo / "drizzle" / "0006_a.sql").write_text("x\n")
+    sh(repo, "add", "--", "drizzle/0006_a.sql")
+    assert run._take_back_staged("l1", ".", repo, [sha], runner) is True, lines
+    assert sh(repo, "diff", "--cached", "--name-only") == "", lines
+
+
+def test_take_back_staged_leaves_a_foreign_migration_file_alone(repo):
+    """A staged migration of another session (a different slug) beside the lease's own is not the lease's to drop: the rollback is refused and its working-tree edit stays."""
+    sha, runner, lines = _unstage_fixture(repo, ["drizzle/0005_a.sql"])
+    (repo / "drizzle").mkdir(exist_ok=True)
+    (repo / "drizzle" / "0006_other.sql").write_text("foreign\n")
+    sh(repo, "add", "--", "drizzle/0006_other.sql")
+    (repo / "drizzle" / "0006_other.sql").write_text("foreign, edited after staging\n")
+    assert run._take_back_staged("l1", ".", repo, [sha], runner) is False
+    assert (repo / "drizzle" / "0006_other.sql").read_text() == "foreign, edited after staging\n"
+    assert "A" in sh(repo, "status", "--porcelain", "--", "drizzle/0006_other.sql")
+    assert lines == [], "no unstage step ran"
+
+
+def test_control_take_back_staged_ignores_a_foreign_drizzle_file_when_the_lease_has_no_migration(
+    repo,
+):
+    """Control: a lease that touches no migration never took the drizzle folder as its own."""
+    sha, runner, _lines = _unstage_fixture(repo, ["code2.txt"])
+    (repo / "drizzle").mkdir(exist_ok=True)
+    (repo / "drizzle" / "0006_other.sql").write_text("foreign\n")
+    sh(repo, "add", "--", "drizzle/0006_other.sql")
+    assert run._take_back_staged("l1", ".", repo, [sha], runner) is False

@@ -2233,10 +2233,19 @@ def _staged(cwd):
     return [p for p in listed.split("\0") if p]
 
 
+def _unnumbered(path):
+    """`path` with the four-digit number of a migration file or its test replaced by `NNNN`, so the renumbered form of a lease's own path maps to the same key; any other path is returned as it is."""
+    for pattern, number in ((land_migrations.MIGRATION_RE, 1), (land_migrations.TEST_RE, 2)):
+        match = pattern.match(path)
+        if match:
+            return path[: match.start(number)] + "NNNN" + path[match.end(number) :]
+    return path
+
+
 def _take_back_staged(name, key, cwd, shas, run) -> bool:
     """Take a pick that stopped applied and uncommitted out of `cwd`. True when no staged change is left there.
 
-    A migration pick runs as `cherry-pick -n` and commits through the hooks, so a commit the hooks refuse leaves the whole pick staged with no CHERRY_PICK_HEAD to abort (finding #22bf8a71, lease 292). When every staged path is one the lease's own commits touch, or a migration file beside one of them (the renumbering moves those), the staged paths are put back to HEAD in the index and the working tree as one `unstage` step. A staged path of anything else is another session's: nothing is touched and the caller refuses the rollback."""
+    A migration pick runs as `cherry-pick -n` and commits through the hooks, so a commit the hooks refuse leaves the whole pick staged with no CHERRY_PICK_HEAD to abort (finding #22bf8a71, lease 292). When every staged path is one the lease's own commits touch, the journal, or the renumbered form of a migration file or migration test the lease's commits touch (only the four-digit number differs), the staged paths are put back to HEAD in the index and the working tree as one `unstage` step. A staged path of anything else is another session's: nothing is touched and the caller refuses the rollback."""
     staged = _staged(cwd)
     if not staged:
         return True
@@ -2244,9 +2253,11 @@ def _take_back_staged(name, key, cwd, shas, run) -> bool:
     for sha in shas:
         listed = git(cwd, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", sha).stdout
         own.update(p for p in listed.split("\0") if p)
-    folder = land_migrations.JOURNAL.split("/", 1)[0] + "/"
-    moved = folder if any(p.startswith(folder) for p in own) else None
-    if any(p not in own and not (moved and p.startswith(moved)) for p in staged):
+    renumbered = {_unnumbered(p) for p in own if _unnumbered(p) != p}
+    if any(
+        p not in own and p != land_migrations.JOURNAL and _unnumbered(p) not in renumbered
+        for p in staged
+    ):
         return False
     done = retry_lock(cwd, "restore", "--source=HEAD", "--staged", "--worktree", "--", *staged)
     detail = (
