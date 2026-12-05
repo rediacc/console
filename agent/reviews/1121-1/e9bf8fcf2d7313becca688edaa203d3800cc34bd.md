@@ -22,4 +22,4 @@ Body-Sig: 17db8403ef10d958
 Anchor: in-diff
 Claim: The doc comment says a non-empty identityFeaturesLostOnChange result 'refuses a plan change with 409 SSO_CONFIGURED_DOWNGRADE', but this function only filters a list and refuses nothing; the refusal is owed to upgrade.service.ts per the commit message, so the comment describes behaviour this commit does not provide.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 72e18e4d7bb8e75fa91debe0e46899126f54962b | d778be9d 2026-12-05T11:35:44Z
