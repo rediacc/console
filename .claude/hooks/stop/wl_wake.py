@@ -93,7 +93,7 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
 
 
 def extend(me: str, holder: dict, requested_until: float) -> dict:
-    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick. The lock is rewritten in place, atomically and under a file lock, from the lock as it stands then; the holder is returned unchanged when its own time is later or the lock cannot be rewritten."""
+    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick. The read-compare-replace runs under an exclusive flock on a sidecar file and re-reads the lock inside it, so two concurrent arms cannot shorten a longer extension (review c717e55c.2). The lock is rewritten in place, atomically; the holder is returned unchanged when its own time is later. A rewrite that fails returns the holder with `extend_failed` set to the requested time, which `main` reports as an error (review c717e55c.3)."""
     path = lock_path(me)
     tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
     try:
@@ -112,8 +112,9 @@ def extend(me: str, holder: dict, requested_until: float) -> dict:
             os.replace(tmp, path)
             return doc
     except OSError:
-        tmp.unlink(missing_ok=True)
-        return holder
+        with contextlib.suppress(OSError):
+            tmp.unlink(missing_ok=True)
+        return dict(holder, extend_failed=requested_until)
 
 
 def dead_lock(me: str, now: float | None = None):
@@ -270,6 +271,13 @@ def main(argv) -> int:
         print("--minutes must be in (0, %d]" % WAKE_MAX_MIN, file=sys.stderr)
         return 2
     taken, doc = acquire(me, minutes)
+    if not taken and doc.get("extend_failed"):
+        print(
+            "wl_wake.py: could not extend session %s's live timer (pid %s, fires at %s) to the requested %g min: its lock could not be rewritten."
+            % (me, doc.get("pid"), _hhmm(float(doc.get("until") or 0)), minutes),
+            file=sys.stderr,
+        )
+        return 1
     if not taken:
         print(
             "ALREADY ARMED: session %s's timer (pid %s) fires at %s; not starting a second one."

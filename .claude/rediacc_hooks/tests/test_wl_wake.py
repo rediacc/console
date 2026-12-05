@@ -296,7 +296,9 @@ def test_wk13_the_sleeper_reads_until_from_its_lock_on_every_tick(tmp_path):
         held = json.loads(lock.read_text(encoding="utf-8"))
         held["until"] = time.time() + 600
         lock.write_text(json.dumps(held), encoding="utf-8")
-        time.sleep(4.5)  # past the original 3 s, inside the first 30 s tick's re-read
+        time.sleep(
+            4.5
+        )  # past the original 3 s; the first tick sleeps min(30, until - now), about 3 s, and re-reads the lock
         assert proc.poll() is None, "the sleeper fired at its original deadline"
     finally:
         proc.kill()
@@ -344,6 +346,44 @@ def test_wk14_dead_lock_names_the_fire_time_of_a_gone_timer(monkeypatch, tmp_pat
     finally:
         proc.kill()
         proc.communicate()
+
+
+def test_wk14b_a_dead_process_with_a_future_until_reports_now_not_the_future(monkeypatch, tmp_path):
+    """The fired-at time of a gone timer never lies ahead of the clock (review c717e55c.1)."""
+    wake = _wake(monkeypatch, tmp_path)
+    now = time.time()
+    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": now + 3600}), encoding="utf-8")
+    assert wake.dead_lock(ME, now=now) == now
+    # CONTROL: a passed until is still reported as itself.
+    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": now - 60}), encoding="utf-8")
+    assert wake.dead_lock(ME, now=now) == now - 60
+
+
+def test_wk14c_extend_never_shortens_a_longer_until_written_meanwhile(monkeypatch, tmp_path):
+    """A stale holder read must not overwrite a later extension (review c717e55c.2)."""
+    wake = _wake(monkeypatch, tmp_path)
+    now = time.time()
+    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": now + 7200}), encoding="utf-8")
+    stale = {"pid": 1, "until": now + 60}
+    doc = wake.extend(ME, stale, now + 600)
+    assert doc["until"] == now + 7200
+    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 7200
+    # CONTROL: a longer request still lengthens.
+    doc = wake.extend(ME, doc, now + 9000)
+    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["until"] == now + 9000
+
+
+def test_wk14d_a_failed_lock_rewrite_is_reported_not_swallowed(monkeypatch, tmp_path, capsys):
+    """When the lock cannot be rewritten the arm exits non-zero and says so (review c717e55c.3)."""
+    wake = _wake(monkeypatch, tmp_path)
+    now = time.time()
+    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": now + 60}), encoding="utf-8")
+    monkeypatch.setattr(wake, "is_waker_pid", lambda _pid: True)
+    monkeypatch.setattr(wake.os, "replace", lambda *_a: (_ for _ in ()).throw(OSError("ro")))
+    assert wake.main(["wl_wake.py", ME, "--minutes", "60"]) == 1
+    assert "could not extend" in capsys.readouterr().err
+    # CONTROL: a shorter arm needs no rewrite and still reports ALREADY ARMED rc 0.
+    assert wake.main(["wl_wake.py", ME, "--minutes", "0.1"]) == 0
 
 
 def test_wk15_a_listed_timer_with_a_dead_lock_blocks_and_names_when_it_fired(wl):
