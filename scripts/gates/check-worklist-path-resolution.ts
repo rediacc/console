@@ -73,8 +73,22 @@ const CWD_ALLOW: { file: string; text: string; why: string }[] = [
   { file: "wl_review.py", text: "where = cwd or os.getcwd()", why: "review_root asks which bound tree the typed verb's cwd lies in" },
 ];
 const CWD_CALL = /\bos\.getcwd\(\)|\bPath\.cwd\(\)/;
-/** `X(project_start/root(...)) or os.getcwd()`: the cwd is only the floor after a real resolution, and the resolution itself does not take cwd. */
-const CWD_FALLBACK = /\bproject_(?:root|start)\([^\n]*\)\s*or\s*os\.getcwd\(\)/;
+/** `X(project_start/root(...)) or os.getcwd()`: the cwd is only the floor after a real resolution, and the resolution itself does not take cwd. Matched from the resolver's opening; the tail must follow its balanced `)` (withoutCwdFallbacks). */
+const CWD_FALLBACK_OPEN = /\bproject_(?:root|start)\(/g;
+const CWD_FALLBACK_TAIL = /^\s*or\s*os\.getcwd\(\)/;
+
+/** `line` with each admitted `project_root/start(...) or os.getcwd()` fallback cut out, so only the cwd calls it does not cover remain. */
+function withoutCwdFallbacks(line: string): string {
+  let out = line;
+  for (const m of [...line.matchAll(CWD_FALLBACK_OPEN)].reverse()) {
+    const open = (m.index as number) + m[0].length - 1;
+    const close = closeParen(line, open);
+    if (close < 0) continue;
+    const tail = CWD_FALLBACK_TAIL.exec(line.slice(close + 1));
+    if (tail) out = out.slice(0, m.index as number) + out.slice(close + 1 + tail[0].length);
+  }
+  return out;
+}
 
 /** Floor for the corpus: see the VACUOUS refusal in main(). */
 const MIN_CALL_SITES = 10;
@@ -305,7 +319,7 @@ function scanCwd(
         });
         return;
       }
-      if (CWD_FALLBACK.test(line)) return;
+      if (!CWD_CALL.test(withoutCwdFallbacks(line))) return;
       const hit = allow.find((a) => a.file === path.basename(f) && line.includes(a.text));
       if (hit) {
         used.add(hit);
@@ -551,6 +565,20 @@ function selftest(): void {
     process.exit(1);
   }
   console.log("  PASS  CONTROL: the trailing `or os.getcwd()` after project_start() and prose are silent");
+  // PLANT (f514a662.1): the fallback exempts only its own `or os.getcwd()`, never another cwd call on the same line.
+  const sharedLine = scanCwd(
+    [cw("wl_sl.py", "def f():\n    return X.live_plans(os.getcwd(), sid, C.project_root(C.project_start()) or os.getcwd())\n")],
+    [], none,
+  );
+  const sharedPath = scanCwd(
+    [cw("wl_sp.py", "def f():\n    return g(C.project_root(C.project_start()) or os.getcwd(), pathlib.Path.cwd())\n")],
+    [], none,
+  );
+  if (sharedLine.length !== 1 || sharedPath.length !== 1) {
+    console.error(`  FAIL  a second cwd call on a fallback's line was exempted with it: ${JSON.stringify([sharedLine, sharedPath])}`);
+    process.exit(1);
+  }
+  console.log("  PASS  a bare cwd call sharing a line with the `or os.getcwd()` fallback is caught");
   const entry = { file: "wl_al.py", text: "return os.getcwd()", why: "floor" };
   const used = new Set<{ file: string; text: string; why: string }>();
   if (scanCwd([cw("wl_al.py", "def f():\n    return os.getcwd()\n")], [entry], used).length !== 0 || !used.has(entry)) {
@@ -610,7 +638,7 @@ function selftest(): void {
 function main(): void {
   if (process.argv.includes("--selftest")) {
     selftest();
-    console.log("check-worklist-path-resolution: selftest ok (22 controls)");
+    console.log("check-worklist-path-resolution: selftest ok (23 controls)");
     return;
   }
   if (!fs.existsSync(HOOKS)) {
