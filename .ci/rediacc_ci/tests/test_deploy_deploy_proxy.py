@@ -11,6 +11,7 @@ and a compare run holds each live answer equal to its record. The `twin_blob` in
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import os
 import pathlib
@@ -2286,6 +2287,28 @@ def test_a_submodule_the_image_does_not_ship_moving_mid_deploy_still_records(
     assert record["submodules"] == built["submodules"]
     assert "worktree_inputs" not in record
     assert json.loads(_bench_record(world.root).read_text(encoding="utf-8")) == record
+
+
+def test_a_shipped_submodule_moving_mid_deploy_records_nothing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The surfaces ship no submodule today, so the selection is widened to private/renet here: a moved checkout of a shipped submodule refuses and names it. The control above (unshipped) still records."""
+    world = World(tmp_path / "console")
+    real = port.proof_surfaces.selection
+    monkeypatch.setattr(
+        port.proof_surfaces,
+        "selection",
+        lambda surfaces, *a, **k: dataclasses.replace(
+            real(surfaces, *a, **k), submodules=(port.proof_surfaces.RENET_SUBMODULE,)
+        ),
+    )
+    built = port.bench_identity(world.root)
+    world.renet_commit({"cmd/renet/moved.go": "package main\n"})
+    with pytest.raises(port.RefusedError, match=r"submodules\.private/renet"):
+        port.record_bench_version(
+            world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
+        )
+    assert not _bench_record(world.root).exists()
 
 
 def test_an_unrelated_dirty_file_mid_deploy_still_records(tmp_path: pathlib.Path) -> None:
