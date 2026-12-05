@@ -135,6 +135,16 @@ check(
     [A],
 )
 check(
+    "claimed_text: a continuation carrying exclusion wording drops only itself (9bd407d7.1)",
+    LH.item_refs(K.claimed_text("Take #%s. And do not touch the lockfile." % A)),
+    [A],
+)
+check(
+    "claimed_text: `Also, do not touch it` after a claim keeps the claim (9bd407d7.1)",
+    LH.item_refs(K.claimed_text("Fix #%s. Also, do not touch it." % A)),
+    [A],
+)
+check(
     "own_claims: `Item #<id>` beside an excluding sentence still claims",
     LH.item_refs(K.own_claims(K.claimed_text("Item #%s: fix it. Do not touch the lockfile." % A))),
     [A],

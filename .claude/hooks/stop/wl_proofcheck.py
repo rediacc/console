@@ -378,11 +378,7 @@ def _git_show_reads(wanted, words):
         if os.path.relpath(target, top).split(os.sep)[0] == "..":
             continue
         full = os.path.relpath(target, _REPO_ROOT)
-        if any(
-            _covers(full, want, basename=False)
-            or ("/" not in want and os.path.basename(full) == want)
-            for want in wanted
-        ):
+        if any(_covers(full, want, basename=False) for want in wanted):
             return True
     return False
 

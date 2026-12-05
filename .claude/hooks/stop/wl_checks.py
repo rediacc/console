@@ -1849,7 +1849,8 @@ _CONTINUATION = re.compile(r"^(?:also|and|plus|as well as|likewise)\b", re.IGNOR
 def _join_continuations(sentences):
     joined = []
     for sentence in sentences:
-        if joined and _CONTINUATION.match(sentence):
+        # Only the continuation of an excluded sentence joins it; one that follows a claim stands alone, so its own exclusion wording drops it and not the claim (review 9bd407d7.1).
+        if joined and _CONTINUATION.match(sentence) and _EXCLUSION_WORDING.search(joined[-1]):
             joined[-1] += " " + sentence
         else:
             joined.append(sentence)

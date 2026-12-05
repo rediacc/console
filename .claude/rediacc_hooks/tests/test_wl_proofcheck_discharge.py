@@ -132,6 +132,27 @@ def test_a_show_of_a_root_file_with_the_same_name_keeps_a_demand_over_a_nested_p
     assert PF.proof_evidenced(cli_demand, nested) is True
 
 
+def test_a_show_of_a_nested_path_with_a_bare_scope_name_keeps_the_demand(tmp_path):
+    """Review 5b0775e8.1/.2: a scope spelled `cli.json` is not discharged by another directory's `cli.json`."""
+    bare = demand(scope="cli.json", instruction="Diff the generated contract.")
+    other = transcript(tmp_path, ["git show HEAD~1:packages/other/cli.json | head"])
+    assert PF.proof_evidenced(bare, other) is False
+    # CONTROL: the root file of that name is the scope itself.
+    root = transcript(tmp_path, ["git show HEAD~1:cli.json | head"])
+    assert PF.proof_evidenced(bare, root) is True
+
+
+def test_a_proof_note_wrapping_the_name_in_backticks_or_marks_discharges(tmp_path):
+    """Review 5b0775e8.3: `a.md`, a.md? and a.md! name the file as a.md does."""
+    md_demand = demand(scope="docs/a.md", instruction="Diff the page.")
+    for spelled in ("`a.md`", "a.md?", "a.md!", "(`a.md`)"):
+        cmd = f".claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF {spelled} compared'"
+        assert PF.proof_evidenced(md_demand, transcript(tmp_path, [cmd])) is True, spelled
+    # CONTROL: a longer name in backticks still keeps the demand.
+    longer = ".claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF `data.md` compared'"
+    assert PF.proof_evidenced(md_demand, transcript(tmp_path, [longer])) is False
+
+
 def test_a_proof_note_naming_a_longer_file_name_keeps_the_demand(tmp_path):
     """Review b7a892fa.4: `data.md` contains `a.md` as text only."""
     md_demand = demand(scope="docs/a.md", instruction="Diff the page.")

@@ -95,14 +95,17 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
 
 
 def extend(me: str, holder: dict, requested_until: float) -> dict:
-    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick. The read-compare-replace runs under an exclusive flock on a sidecar file and re-reads the lock inside it, so two concurrent arms cannot shorten a longer extension (review c717e55c.2). The lock is rewritten in place, atomically; the holder is returned unchanged when its own time is later. A rewrite that fails returns the holder with `extend_failed` set to the requested time, which `main` reports as an error (review c717e55c.3)."""
+    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick. The read-compare-replace runs under an exclusive flock on a sidecar file and re-reads the lock inside it, so two concurrent arms cannot shorten a longer extension (review c717e55c.2). The lock is rewritten in place, atomically, from the lock as it stands then; the lock as it stands is returned unchanged when its own time is later, and the holder as passed when the lock vanished meanwhile (a released lock is never recreated). A rewrite that fails returns the holder with `extend_failed` set to the requested time, which `main` reports as an error (review c717e55c.3)."""
     path = lock_path(me)
     tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
     try:
         # The read-modify-write runs under a flock on a sidecar file and re-reads the lock inside it, so two arms cannot both start from the old `until` and let the later write shorten the earlier one (review c717e55c.2).
         with open(path.with_name(path.name + ".guard"), "a", encoding="utf-8") as guard:
             fcntl.flock(guard, fcntl.LOCK_EX)
-            current = read_lock(me) or holder
+            current = read_lock(me)
+            if current is None:
+                # release() removed the lock after the caller's read: its timer has exited, so recreating the file would plant a dead pid.
+                return holder
             try:
                 held = float(current.get("until") or 0)
             except (TypeError, ValueError):
@@ -138,9 +141,18 @@ def dead_lock(me: str, now: float | None = None):
 def release(me: str, pid: int | None = None) -> None:
     """Drop the lock, only when it is still this process's: a replaced lock belongs to the timer that replaced it."""
     pid = os.getpid() if pid is None else pid
-    holder = read_lock(me)
-    if holder is not None and holder.get("pid") == pid:
-        lock_path(me).unlink(missing_ok=True)
+    path = lock_path(me)
+    try:
+        # Under the same guard extend() holds, so a release never lands between an extend's re-read and its write.
+        with open(path.with_name(path.name + ".guard"), "a", encoding="utf-8") as guard:
+            fcntl.flock(guard, fcntl.LOCK_EX)
+            holder = read_lock(me)
+            if holder is not None and holder.get("pid") == pid:
+                path.unlink(missing_ok=True)
+    except OSError:
+        holder = read_lock(me)
+        if holder is not None and holder.get("pid") == pid:
+            path.unlink(missing_ok=True)
 
 
 def split_wakers(live_bg):

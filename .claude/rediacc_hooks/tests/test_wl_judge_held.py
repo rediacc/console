@@ -273,7 +273,16 @@ def test_a_capped_display_line_counts_the_blocked_segment_against_the_cap():
     capped = S.brief_text(rec, cap=120)
     assert "BLOCKED_BY #" in capped
     assert len(capped) < len(uncapped)
-    assert len(capped) <= 120 + 20
+    assert len(capped) <= 120
+
+
+def test_a_capped_display_line_never_exceeds_its_cap_at_any_size():
+    """Review e1707ee5.1/.2/.3: a small cap bounds the whole line, blocked segment included, and a third of it is the segment's limit."""
+    rec = folded(INTRO, "still waiting")
+    for cap in (20, 45, 60, 89, 90, 120, 300):
+        assert len(S.brief_text(rec, cap=cap)) <= cap, cap
+    # CONTROL: the segment is still shown once the cap leaves room for it.
+    assert "BLOCKED_BY #" in S.brief_text(rec, cap=120)
 
 
 def test_a_blocking_note_equal_to_the_latest_note_adds_nothing():

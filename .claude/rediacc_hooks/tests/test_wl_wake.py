@@ -352,6 +352,29 @@ def test_extend_keeps_a_later_until_another_arm_already_wrote(monkeypatch, tmp_p
     assert wake.extend(ME, stale, now + 9000)["until"] == now + 9000
 
 
+def test_extend_does_not_recreate_a_lock_released_meanwhile(monkeypatch, tmp_path):
+    """Review 02b0dcdb.2: a lock removed after the arm's read stays removed; the stale holder is not written back."""
+    wake = _wake(monkeypatch, tmp_path)
+    now = time.time()
+    holder = {"pid": os.getpid(), "start": now, "until": now + 600}
+    assert not wake.lock_path(ME).exists()
+    got = wake.extend(ME, holder, now + 9000)
+    assert got == holder
+    assert not wake.lock_path(ME).exists()
+    # CONTROL: with the lock present the same request extends it.
+    wake.lock_path(ME).write_text(json.dumps(holder), encoding="utf-8")
+    assert wake.extend(ME, holder, now + 9000)["until"] == now + 9000
+
+
+def test_extend_returns_the_lock_as_it_stands_when_its_time_is_later(monkeypatch, tmp_path):
+    """Review 02b0dcdb.1: the unchanged lock returned is the on-disk one, not the caller's holder."""
+    wake = _wake(monkeypatch, tmp_path)
+    now = time.time()
+    disk = {"pid": os.getpid(), "start": now, "until": now + 7200, "extra": 1}
+    wake.lock_path(ME).write_text(json.dumps(disk), encoding="utf-8")
+    assert wake.extend(ME, {"pid": os.getpid(), "until": now + 600}, now + 1800) == disk
+
+
 def test_wk14_dead_lock_names_the_fire_time_of_a_gone_timer(monkeypatch, tmp_path):
     wake = _wake(monkeypatch, tmp_path)
     assert wake.dead_lock(ME) is None, "no lock file is not a dead timer"

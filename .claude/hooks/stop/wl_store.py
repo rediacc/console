@@ -1252,7 +1252,7 @@ def brief_text(rec, cap=None):
     """basetext + LATEST note + the blocking reason when it differs -- the v14 display identity.
 
     rec['text'] accumulates every state/lease note forever; one live item reached ~20 concatenated update lines and every block that mentioned it printed them all. Logic (DEFAULT_TOKEN scans, lease_state, the reggate token scan) still reads the FULL line; only human-facing rendering goes through here. Items folded before v14 have no basetext, so the fallback splits at the first
-    double space, which is exactly the join the accumulator uses. An in-flight item whose blocking note was overwritten by a later update appends a `BLOCKED_BY #<ids>: <reason>` segment, one per distinct reason. With a cap, the blocked segment counts against it (cut to a third of the cap at most), and base and note split the rest roughly in half so the newest information survives truncation."""
+    double space, which is exactly the join the accumulator uses. An in-flight item whose blocking note was overwritten by a later update appends a `BLOCKED_BY #<ids>: <reason>` segment, one per distinct reason. With a cap, the blocked segment counts against it (cut to a third of the cap, floor division, at most), so the whole line is never longer than the cap, and base and note split the rest roughly in half so the newest information survives truncation."""
     base = (rec.get("basetext") or "").strip()
     if not base:
         base = str(rec.get("text", "")).strip().split("  ", 1)[0]
@@ -1260,13 +1260,16 @@ def brief_text(rec, cap=None):
     # An in-flight item whose blocking note was overwritten by a later update still shows why it waits.
     blocked = _blocked_suffix(rec, note)
     if cap and blocked:
-        blocked = blocked[: max(30, cap // 3)]
-    room = max(cap - len(blocked), 2 * 30 + 12) if cap else None
+        blocked = blocked[: cap // 3]
+    room = max(cap - len(blocked), 0) if cap else None
     if not note or note == base or note in base:
         return (base[:room] if cap else base) + blocked
     if cap:
-        half = max(30, room // 2 - 6)
-        return "%s ... LATEST: %s%s" % (base[:half], note[:half], blocked)
+        sep = " ... LATEST: "
+        if room <= len(sep) + 2:
+            return base[:room] + blocked
+        half = (room - len(sep)) // 2
+        return "%s%s%s%s" % (base[:half], sep, note[:half], blocked)
     return "%s  LATEST: %s%s" % (base, note, blocked)
 
 
