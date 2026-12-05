@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '92613222f13d46ba';
+export const CLI_CONTRACT_VERSION = 'a37683c1644122fd';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "92613222f13d46ba",
+  "version": "a37683c1644122fd",
   "languages": [
     "ar",
     "de",
@@ -8810,7 +8810,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.machine.infra.set.optionCfDnsToken",
-          "label": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines)"
+          "label": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin."
         },
         {
           "flags": "--tcp-ports <ports>",

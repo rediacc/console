@@ -1206,7 +1206,7 @@
   "commands.machine.infra.set.noOptions": "Seçenek belirtilmedi. --public-ipv4, --base-domain vb. kullanın",
   "commands.machine.infra.set.optionBaseDomain": "Uygulamalar için temel alan adı (makine başına)",
   "commands.machine.infra.set.optionCertEmail": "TLS sertifika bildirimleri için e-posta (makineler arasında paylaşılır)",
-  "commands.machine.infra.set.optionCfDnsToken": "ACME DNS-01 doğrulaması için Cloudflare DNS API anahtarı (makineler arasında paylaşılır)",
+  "commands.machine.infra.set.optionCfDnsToken": "ACME DNS-01 doğrulaması için Cloudflare DNS API anahtarı (makineler arasında paylaşılır). Stdin'den okumak için `-` verin.",
   "commands.machine.infra.set.optionPublicIPv4": "Genel IPv4 adresi (makine başına)",
   "commands.machine.infra.set.optionPublicIPv6": "Genel IPv6 adresi (makine başına)",
   "commands.machine.infra.set.optionTcpPorts": "Yönlendirilecek TCP portları (virgülle ayrılmış, örn., 25,143,465)",

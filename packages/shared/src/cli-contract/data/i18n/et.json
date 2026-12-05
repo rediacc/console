@@ -1206,7 +1206,7 @@
   "commands.machine.infra.set.noOptions": "Valikuid ei ole määratud. Kasuta --public-ipv4, --base-domain jne.",
   "commands.machine.infra.set.optionBaseDomain": "Rakenduste baasdomeen (masina-spetsiifiline)",
   "commands.machine.infra.set.optionCertEmail": "E-posti aadress TLS-sertifikaadi teadete jaoks (ühine kõigile masinatele)",
-  "commands.machine.infra.set.optionCfDnsToken": "Cloudflare DNS API tõend ACME DNS-01 väljakutse jaoks (ühine kõigile masinatele)",
+  "commands.machine.infra.set.optionCfDnsToken": "Cloudflare DNS API tõend ACME DNS-01 väljakutse jaoks (ühine kõigile masinatele). Stdin-ist lugemiseks anna `-`.",
   "commands.machine.infra.set.optionPublicIPv4": "Avalik IPv4-aadress (masina-spetsiifiline)",
   "commands.machine.infra.set.optionPublicIPv6": "Avalik IPv6-aadress (masina-spetsiifiline)",
   "commands.machine.infra.set.optionTcpPorts": "Edastatavad TCP-pordid (komaga eraldatud, nt 25,143,465)",

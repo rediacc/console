@@ -1206,7 +1206,7 @@
   "commands.machine.infra.set.noOptions": "オプションが指定されていません。--public-ipv4、--base-domain などを使用してください",
   "commands.machine.infra.set.optionBaseDomain": "アプリケーション用ベースドメイン（マシンごと）",
   "commands.machine.infra.set.optionCertEmail": "TLS 証明書通知用メールアドレス（マシン間で共有）",
-  "commands.machine.infra.set.optionCfDnsToken": "ACME DNS-01 チャレンジ用 Cloudflare DNS API トークン（マシン間で共有）",
+  "commands.machine.infra.set.optionCfDnsToken": "ACME DNS-01 チャレンジ用 Cloudflare DNS API トークン（マシン間で共有）。`-` を指定すると標準入力から読み取ります。",
   "commands.machine.infra.set.optionPublicIPv4": "パブリック IPv4 アドレス（マシンごと）",
   "commands.machine.infra.set.optionPublicIPv6": "パブリック IPv6 アドレス（マシンごと）",
   "commands.machine.infra.set.optionTcpPorts": "転送する TCP ポート（カンマ区切り、例: 25,143,465）",

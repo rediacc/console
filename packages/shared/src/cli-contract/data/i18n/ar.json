@@ -1206,7 +1206,7 @@
   "commands.machine.infra.set.noOptions": "لم تُحدَّد خيارات. استخدم --public-ipv4 أو --base-domain أو غيرها.",
   "commands.machine.infra.set.optionBaseDomain": "النطاق الأساسي للتطبيقات (لكل جهاز)",
   "commands.machine.infra.set.optionCertEmail": "البريد الإلكتروني لإشعارات شهادات TLS (مشترك بين الأجهزة)",
-  "commands.machine.infra.set.optionCfDnsToken": "رمز Cloudflare DNS API لتحدي ACME DNS-01 (مشترك بين الأجهزة)",
+  "commands.machine.infra.set.optionCfDnsToken": "رمز Cloudflare DNS API لتحدي ACME DNS-01 (مشترك بين الأجهزة). مرّر `-` لقراءته من الإدخال القياسي.",
   "commands.machine.infra.set.optionPublicIPv4": "عنوان IPv4 العام (لكل جهاز)",
   "commands.machine.infra.set.optionPublicIPv6": "عنوان IPv6 العام (لكل جهاز)",
   "commands.machine.infra.set.optionTcpPorts": "منافذ TCP للتوجيه (مفصولة بفواصل، مثال: 25,143,465)",

@@ -1206,7 +1206,7 @@
   "commands.machine.infra.set.noOptions": "Aucune option spécifiée. Utilisez --public-ipv4, --base-domain, etc.",
   "commands.machine.infra.set.optionBaseDomain": "Domaine de base pour les applications (par machine)",
   "commands.machine.infra.set.optionCertEmail": "E-mail pour les notifications de certificats TLS (partagé entre machines)",
-  "commands.machine.infra.set.optionCfDnsToken": "Jeton Cloudflare DNS API pour le défi ACME DNS-01 (partagé entre machines)",
+  "commands.machine.infra.set.optionCfDnsToken": "Jeton Cloudflare DNS API pour le défi ACME DNS-01 (partagé entre machines). Avec `-`, il est lu depuis stdin.",
   "commands.machine.infra.set.optionPublicIPv4": "Adresse IPv4 publique (par machine)",
   "commands.machine.infra.set.optionPublicIPv6": "Adresse IPv6 publique (par machine)",
   "commands.machine.infra.set.optionTcpPorts": "Ports TCP à rediriger (séparés par des virgules, ex., 25,143,465)",

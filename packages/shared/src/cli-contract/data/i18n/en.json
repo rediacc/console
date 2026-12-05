@@ -1206,7 +1206,7 @@
   "commands.machine.infra.set.noOptions": "No options specified. Use --public-ipv4, --base-domain, etc.",
   "commands.machine.infra.set.optionBaseDomain": "Base domain for applications (per-machine)",
   "commands.machine.infra.set.optionCertEmail": "Email for TLS certificate notifications (shared across machines)",
-  "commands.machine.infra.set.optionCfDnsToken": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines)",
+  "commands.machine.infra.set.optionCfDnsToken": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin.",
   "commands.machine.infra.set.optionPublicIPv4": "Public IPv4 address (per-machine)",
   "commands.machine.infra.set.optionPublicIPv6": "Public IPv6 address (per-machine)",
   "commands.machine.infra.set.optionTcpPorts": "TCP ports to forward (comma-separated, e.g., 25,143,465)",

@@ -1206,7 +1206,7 @@
   "commands.machine.infra.set.noOptions": "Параметры не указаны. Используйте --public-ipv4, --base-domain и т.д.",
   "commands.machine.infra.set.optionBaseDomain": "Базовый домен для приложений (для каждой машины)",
   "commands.machine.infra.set.optionCertEmail": "Email для уведомлений о TLS-сертификатах (общий для всех машин)",
-  "commands.machine.infra.set.optionCfDnsToken": "Cloudflare DNS API-токен для ACME DNS-01 проверки (общий для всех машин)",
+  "commands.machine.infra.set.optionCfDnsToken": "Cloudflare DNS API-токен для ACME DNS-01 проверки (общий для всех машин). Передайте `-`, чтобы прочитать его из stdin.",
   "commands.machine.infra.set.optionPublicIPv4": "Публичный IPv4-адрес (для каждой машины)",
   "commands.machine.infra.set.optionPublicIPv6": "Публичный IPv6-адрес (для каждой машины)",
   "commands.machine.infra.set.optionTcpPorts": "TCP-порты для проброса (через запятую, например, 25,143,465)",

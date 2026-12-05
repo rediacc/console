@@ -1,5 +1,5 @@
 {
-  "version": "92613222f13d46ba",
+  "version": "a37683c1644122fd",
   "languages": [
     "ar",
     "de",
@@ -8802,7 +8802,7 @@
           "tier": "advanced",
           "sensitive": true,
           "descriptionKey": "commands.machine.infra.set.optionCfDnsToken",
-          "label": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines)"
+          "label": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin."
         },
         {
           "flags": "--tcp-ports <ports>",

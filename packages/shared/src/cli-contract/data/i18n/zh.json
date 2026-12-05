@@ -1206,7 +1206,7 @@
   "commands.machine.infra.set.noOptions": "未指定选项。请使用 --public-ipv4、--base-domain 等",
   "commands.machine.infra.set.optionBaseDomain": "应用程序的基础域名（按机器）",
   "commands.machine.infra.set.optionCertEmail": "TLS 证书通知邮箱（跨机器共享）",
-  "commands.machine.infra.set.optionCfDnsToken": "用于 ACME DNS-01 验证的 Cloudflare DNS API 令牌（跨机器共享）",
+  "commands.machine.infra.set.optionCfDnsToken": "用于 ACME DNS-01 验证的 Cloudflare DNS API 令牌（跨机器共享）。传入 `-` 可从标准输入读取。",
   "commands.machine.infra.set.optionPublicIPv4": "公共 IPv4 地址（按机器）",
   "commands.machine.infra.set.optionPublicIPv6": "公共 IPv6 地址（按机器）",
   "commands.machine.infra.set.optionTcpPorts": "要转发的 TCP 端口（逗号分隔，例如 25,143,465）",
