@@ -2329,6 +2329,22 @@ def test_gc_reflog_head_whose_rewritten_twin_landed_reads_landed(gc_repo):
     assert first[:12] not in row
 
 
+def test_rewrite_in_place_excludes_the_rebase_start_and_finish_entries(monkeypatch):
+    """Review 9d2de112.1: a head whose only move-off entry is `rebase (finish)` was replaced by nothing."""
+
+    # Newest first: the first row is the entry that moved HEAD off `n0`, the second row is `n0` itself.
+    def moved_off(message):
+        monkeypatch.setattr(
+            lease, "_quiet", lambda _tree, *_a: "new\0%s\nn0\0checkout: start" % message
+        )
+        return lease._rewritten_in_place("t", {"n0"})
+
+    assert moved_off("commit (amend): x") == {"n0"}
+    assert moved_off("rebase (pick): x") == {"n0"}
+    assert moved_off("rebase (start): x") == set()
+    assert moved_off("rebase (finish): returning to refs/heads/x") == set()
+
+
 def test_gc_control_reflog_head_with_no_landed_twin_keeps_the_tree(gc_repo):
     """The twin reading needs the same files touched: a rewrite that added a file keeps the older head listed, and the tree."""
     repo = gc_repo

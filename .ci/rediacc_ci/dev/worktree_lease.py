@@ -2191,8 +2191,8 @@ def _hidden_tips(tree, known, replaced=()):
     return [sha for sha in tips if sha in reached]
 
 
-# A reflog entry that rewrote the head before it in place: an amend, or a step inside a rebase already under way. `rebase (start)` (a rebase by hand begins) and a plain `commit` (HEAD moved on, keeping the head as a parent) replace nothing in place.
-REWRITE_IN_PLACE = re.compile(r"^(?:commit \(amend\)|rebase (?!\(start\))\()")
+# A reflog entry that rewrote the head before it in place: an amend, or a step inside a rebase already under way. `rebase (start)` (a rebase by hand begins), `rebase (finish)` (it ends, replacing nothing) and a plain `commit` (HEAD moved on, keeping the head as a parent) replace nothing in place.
+REWRITE_IN_PLACE = re.compile(r"^(?:commit \(amend\)|rebase \((?!start\)|finish\)))")
 
 
 def _rewritten_in_place(tree, hidden):
