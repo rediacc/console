@@ -7032,13 +7032,15 @@ def _stop_sched_red(ns):
 # The advisory's own cache: the merge dates come from GitHub, so a stop asks at most once per window and otherwise reuses the last answer (R20261117.7).
 ARCHIVAL_DUE_TTL_S = 6 * 3600
 ARCHIVAL_GH_TIMEOUT_S = 20
+# A failed lookup is kept this long, so GitHub being down costs one round of lookups per window and not one per stop (review 7be0ff0e.1); the answer window above never holds a failure.
+ARCHIVAL_RETRY_TTL_S = 15 * 60
 
 
 class ArchivalLookupError(Exception):
     """GitHub could not say whether a branch's PR merged: `gh` failed, timed out or answered unreadably. Distinct from the answer `no PR merged`, which is a successful lookup."""
 
 
-ARCHIVAL_LOOKUP_FAILED = "ARCHIVAL LOOKUP FAILED: GitHub could not say whether these review branches merged, so their due dates are unknown and the lookup is retried at the next stop:\n%s"
+ARCHIVAL_LOOKUP_FAILED = "ARCHIVAL LOOKUP FAILED: GitHub could not say whether these review branches merged, so their due dates are unknown and the lookup is retried within 15 minutes:\n%s"
 
 
 def _archival_merged_at(branch):
@@ -7121,15 +7123,20 @@ def archival_due_soon_text(root, now=None, *, merged_at=None, retention_days=Non
 
 
 def archival_due_soon_cached(root, state_doc, now=None, **seams):
-    """`archival_due_soon_text` under its own cache in `state_doc["archival_due"]` ({"at", "text"}): the last answer stands for ARCHIVAL_DUE_TTL_S. An answer with a failed lookup is returned but never stored (review 6694bec7.1). `seams` pass through to the text function for a test."""
+    """`archival_due_soon_text` under its own cache in `state_doc["archival_due"]` ({"at", "text"}): the last answer stands for ARCHIVAL_DUE_TTL_S. An answer with a failed lookup is stored only for ARCHIVAL_RETRY_TTL_S, never for the answer window (reviews 6694bec7.1, 7be0ff0e.1): it never silences the advisory for hours, and it does not re-run `gh` at every stop while GitHub is down. `seams` pass through to the text function for a test."""
     now = time.time() if now is None else now
     cached = state_doc.get("archival_due")
-    if isinstance(cached, dict) and now - float(cached.get("at") or 0) < ARCHIVAL_DUE_TTL_S:
-        return str(cached.get("text") or "")
+    if isinstance(cached, dict):
+        ttl = float(cached.get("ttl") or ARCHIVAL_DUE_TTL_S)
+        if now - float(cached.get("at") or 0) < ttl:
+            return str(cached.get("text") or "")
     failed: list = []
     text = archival_due_soon_text(root, now, failed=failed, **seams)
-    if not failed:
-        state_doc["archival_due"] = {"at": now, "text": text}
+    state_doc["archival_due"] = (
+        {"at": now, "text": text, "ttl": ARCHIVAL_RETRY_TTL_S}
+        if failed
+        else {"at": now, "text": text}
+    )
     return text
 
 

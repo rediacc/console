@@ -163,7 +163,7 @@ def test_the_answer_is_cached_for_its_window_and_asked_again_after_it(repo, monk
     assert len(calls) == 2
 
 
-def test_a_failed_lookup_is_named_and_never_cached(repo):
+def test_a_failed_lookup_is_named_and_cached_only_for_the_retry_window(repo):
     """Review 6694bec7.1: a transient `gh` failure used to read as `no merge`, and the empty answer was cached for 6 hours."""
     commit(repo, "old-pr", 13.0)
 
@@ -179,9 +179,28 @@ def test_a_failed_lookup_is_named_and_never_cached(repo):
     assert "old-pr" in text
     assert "rate limited" in text
     assert "ARCHIVAL DUE SOON: 1" not in text
-    # Through the cache: the failure is not stored, so the next stop asks again.
+    # Through the cache: the failure is kept only for the short retry window, never the 6 h answer window.
     CK.archival_due_soon_cached(repo, doc, NOW, merged_at=broken, retention_days=RETENTION)
-    assert "archival_due" not in doc
+    assert doc["archival_due"]["ttl"] == CK.ARCHIVAL_RETRY_TTL_S < CK.ARCHIVAL_DUE_TTL_S
+
+
+def test_a_failed_lookup_is_not_asked_again_at_every_stop_but_is_retried_after_its_window(repo):
+    """Review 7be0ff0e.1: with GitHub down, each stop used to re-run `gh pr list` per stale branch (20 s timeout each)."""
+    commit(repo, "old-pr", 13.0)
+    asked = []
+
+    def broken(branch):
+        asked.append(branch)
+        raise CK.ArchivalLookupError("gh pr list exited 1: rate limited")
+
+    doc: dict = {}
+    seams = {"merged_at": broken, "retention_days": RETENTION}
+    first = CK.archival_due_soon_cached(repo, doc, NOW, **seams)
+    again = CK.archival_due_soon_cached(repo, doc, NOW + 60, **seams)
+    assert asked == ["old-pr"], "the second stop inside the retry window reused the answer"
+    assert again == first
+    CK.archival_due_soon_cached(repo, doc, NOW + CK.ARCHIVAL_RETRY_TTL_S + 1, **seams)
+    assert asked == ["old-pr", "old-pr"], "the lookup is retried once the retry window passed"
 
 
 def test_control_a_successful_empty_lookup_is_still_cached(repo):
