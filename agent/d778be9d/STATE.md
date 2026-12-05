@@ -28,3 +28,5 @@
 - Queue entry 63 (commit-message guards, lease 608) landed; its follow-up generate lost an index.lock race (rc=128), outputs committed by the clean step. Fix tracked #007d4074, blocked behind leases 554 and 619.
 - Decided (rule 2): R2 read added to the deploy token without User Memberships (account token, id set); F2 superseded by the retire-nightlies ruling, recorded as a (corrected ...) line.
 - No new [?] parked.
+- ~20:45Z: queue entries 65-72: leases 611 546 583 conflicted (resolver agent rebasing and requeueing them); 558 568 572 deferred behind the open review area family:ci-review, a deadlock (the gate is red on findings whose fixes are in those leases): writer fixing land_delta (item #e076dd08), then REQUEUE 558 568 572; lease 599 landed red (check:test-e2e-unit, CliRunner child.kill on a fake child), routed to its writer a26fe4c39a6b43f40 with a Land-Repair: family:test-e2e lease.
+- Lease 635 (scan speed + cluster holds + survey staffing + test TMPDIR cleanup, 4 commits) queued at entry 107; spot-check 134 tests rc 0.
