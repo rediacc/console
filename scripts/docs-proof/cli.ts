@@ -7,7 +7,7 @@
  * call per stale section (a `changed` finding no approval covers) through scripts/docs-proof/triage.ts: an APPROVE
  * stamps the page and appends a ledger row, an EDIT writes its proposal to the report only. The model is the local
  * `claude` CLI (`claude -p --model sonnet`, the prompt on stdin); DOCS_PROOF_MODEL_CMD replaces the command line.
- * Verdicts are cached in .ci/cache/docs-proof/triage-cache.json by (doc, proof, oldHash, newHash, section).
+ * Verdicts are cached in .ci/cache/docs-proof/triage-cache.json by (doc, proof, oldHash, newHash, section, a digest of the section text and of the prompt template).
  * The report (.ci/cache/docs-proof/report.json and report.md) is rewritten with each finding's triage verdict.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -54,29 +54,34 @@ export function cliModel(
     });
 }
 
-/** Write each result into the report's `triage` slot (report.json) and a Triage block into report.md. */
-export function recordTriage(root: string, results: readonly TriageResult[]): void {
+/** Write each result into the report's `triage` slot (report.json, when a scan wrote one) and a Triage block into report.md, which is written either way so no proposal goes unrecorded. Returns where the results went. */
+export function recordTriage(
+  root: string,
+  results: readonly TriageResult[]
+): 'report.json and report.md' | 'report.md only' {
   const dir = path.join(root, REPORT_DIR);
   const jsonPath = path.join(dir, 'report.json');
-  if (!fs.existsSync(jsonPath)) return;
-  const report = JSON.parse(fs.readFileSync(jsonPath, 'utf8')) as {
-    findings: { doc: string; section?: string; proofId?: string; triage: unknown }[];
-  };
-  for (const r of results) {
-    const f = report.findings.find(
-      (x) => x.doc === r.doc && x.section === r.section && x.proofId === r.proofId
-    );
-    if (f)
-      f.triage = {
-        status: r.status,
-        verdict: r.verdict?.verdict ?? null,
-        reason: r.verdict?.reason ?? null,
-        proposal: r.verdict?.proposal ?? null,
-        detail: r.detail ?? null,
-        cached: r.cached ?? false,
-      };
+  const hasJson = fs.existsSync(jsonPath);
+  if (hasJson) {
+    const report = JSON.parse(fs.readFileSync(jsonPath, 'utf8')) as {
+      findings: { doc: string; section?: string; proofId?: string; triage: unknown }[];
+    };
+    for (const r of results) {
+      const f = report.findings.find(
+        (x) => x.doc === r.doc && x.section === r.section && x.proofId === r.proofId
+      );
+      if (f)
+        f.triage = {
+          status: r.status,
+          verdict: r.verdict?.verdict ?? null,
+          reason: r.verdict?.reason ?? null,
+          proposal: r.verdict?.proposal ?? null,
+          detail: r.detail ?? null,
+          cached: r.cached ?? false,
+        };
+    }
+    fs.writeFileSync(jsonPath, `${JSON.stringify(report, null, 2)}\n`);
   }
-  fs.writeFileSync(jsonPath, `${JSON.stringify(report, null, 2)}\n`);
   const md = ['', '## Triage', ''];
   for (const r of results) {
     md.push(
@@ -85,7 +90,9 @@ export function recordTriage(root: string, results: readonly TriageResult[]): vo
     if (r.verdict?.proposal)
       md.push('', '  Proposed rewrite:', '', '```md', r.verdict.proposal, '```', '');
   }
+  fs.mkdirSync(dir, { recursive: true });
   fs.appendFileSync(path.join(dir, 'report.md'), `${md.join('\n')}\n`);
+  return hasJson ? 'report.json and report.md' : 'report.md only';
 }
 
 async function triage(root: string): Promise<number> {
@@ -129,7 +136,7 @@ async function triage(root: string): Promise<number> {
   const run = await runTriage({ root, model: cliModel(), cache, template }, stale, { bindings });
   fs.mkdirSync(path.dirname(cachePath), { recursive: true });
   fs.writeFileSync(cachePath, `${JSON.stringify(cache, null, 2)}\n`);
-  recordTriage(root, run.results);
+  const recorded = recordTriage(root, run.results);
   let bad = 0;
   for (const r of run.results) {
     if (r.status === 'malformed' || r.status === 'error') bad++;
@@ -138,7 +145,7 @@ async function triage(root: string): Promise<number> {
     );
   }
   console.log(
-    `docs:proof --triage: ${run.results.length} section(s), ${run.stamped.length} proof(s) stamped; rerun check:ci-docs-proofs. EDIT proposals are in ${REPORT_DIR}/report.md.`
+    `docs:proof --triage: ${run.results.length} section(s), ${run.stamped.length} proof(s) stamped; rerun check:ci-docs-proofs. EDIT proposals are in ${REPORT_DIR}/report.md${recorded === 'report.md only' ? ` (no ${REPORT_DIR}/report.json to hold the verdicts: run the check first to write one)` : ''}.`
   );
   return bad > 0 || run.results.some((r) => r.status === 'edit') ? 1 : 0;
 }

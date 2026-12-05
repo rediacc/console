@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { recordTriage } from '../docs-proof/cli.ts';
 import { MIN_REASON, parseApprovals } from '../docs-proof/judge.ts';
 import {
   buildPrompt,
@@ -289,6 +290,39 @@ check(
   check(
     'cache CONTROL: the same section text and template still hit the cache',
     s6.calls.length === 0
+  );
+}
+
+// 2e39cfd4.1: recordTriage with no report.json still leaves the proposals where the summary says they are.
+{
+  const f = fixture();
+  const reportDir = path.join(f.root, '.ci/cache/docs-proof');
+  const result = {
+    doc: DOC,
+    section: 'A',
+    proofId: 'p',
+    status: 'edit' as const,
+    verdict: { verdict: 'EDIT' as const, reason: GOOD, proposal: '## A\nRevised text.' },
+  };
+  const where = recordTriage(f.root, [result]);
+  const md = fs.readFileSync(path.join(reportDir, 'report.md'), 'utf8');
+  check(
+    'record: with no report.json the proposal still lands in report.md, and the return says report.json was absent',
+    where === 'report.md only' &&
+      md.includes('Revised text.') &&
+      !fs.existsSync(path.join(reportDir, 'report.json')),
+    `${where} ${md}`
+  );
+  fs.writeFileSync(
+    path.join(reportDir, 'report.json'),
+    JSON.stringify({ findings: [{ doc: DOC, section: 'A', proofId: 'p', triage: null }] })
+  );
+  const both = recordTriage(f.root, [result]);
+  const json = JSON.parse(fs.readFileSync(path.join(reportDir, 'report.json'), 'utf8'));
+  check(
+    'record CONTROL: with a report.json the verdict goes into its triage slot too',
+    both === 'report.json and report.md' && json.findings[0].triage?.verdict === 'EDIT',
+    `${both} ${JSON.stringify(json)}`
   );
 }
 
