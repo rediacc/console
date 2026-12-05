@@ -25,7 +25,7 @@ TWO TWIN DEFECTS ARE REPAIRED, ONE LOOK-ALIKE IS REPRODUCED
 -----------------------------------------------------------------------------
 Repaired (the bash twin is gone, so agreement with it is no longer the contract):
   1. A RUN THAT UPLOADS NOTHING NOW FAILS. The twin printed `Sync complete.` and exited 0 when every selected leg was skipped for a missing local directory. `main` counts the legs that ran; none ran means one error line on stderr, exit 1, and no closing recipe. One skipped leg beside a leg that ran stays a warning.
-  2. AN EMPTY SECRET OR ENDPOINT IS REFUSED. The twin's `require_var` validated only its first argument, so an exported-empty secret or endpoint reached `aws` as `--endpoint-url ""` and the run exited 0. All three credentials are now checked, empty and unset alike; an UNSET secret or endpoint still reports `NAME: unbound variable` first, an EMPTY one reports `NAME must be set`.
+  2. AN EMPTY SECRET OR ENDPOINT IS REFUSED. The twin's `require_var` validated only its first argument, so an exported-empty secret or endpoint reached `aws` as `--endpoint-url ""` and the run exited 0. All three credentials are now checked, empty and unset alike; an UNSET secret or endpoint still reports `NAME: unbound variable` first, an EMPTY one reports `Required environment variable 'NAME' is not set`.
 
 Reproduced:
   3. A PATH THAT EXISTS AS A FILE IS REPORTED AS "not present locally". The test
@@ -215,7 +215,7 @@ def environment() -> dict[str, str | None]:
 
     NOT `dict(os.environ)`, AND THE DIFFERENCE IS A GATE RATHER THAN A STYLE. `check:ci-python-env-registry` derives a module's declared inputs by walking its AST for literal `os.environ` subscripts, `.get` calls and `in` tests; a read that goes through a materialised copy or a local alias is INVISIBLE to it, and the module then reports zero inputs while depending on three.
 
-    `None` MEANS UNSET AND `""` MEANS SET-BUT-EMPTY, and the distinction is what keeps the two refusals apart (fact 2 in the module docstring): unset prints `NAME: unbound variable`, empty prints `NAME must be set`.
+    `None` MEANS UNSET AND `""` MEANS SET-BUT-EMPTY, and the distinction is what keeps the two refusals apart (fact 2 in the module docstring): unset prints `NAME: unbound variable`, empty prints `Required environment variable 'NAME' is not set`.
     """
     return {
         ACCESS_KEY_ENV: os.environ.get("CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID"),

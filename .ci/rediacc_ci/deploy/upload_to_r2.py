@@ -140,8 +140,12 @@ REQUIRED_CREDENTIALS = (
     "CLOUDFLARE_R2_ENDPOINT",
 )
 
-# aws's words for a key that is not there (`head-object` 404, the S3 `NoSuchKey` code, the CLI's "does not exist"). Anything else a failed `cp` says is a failure, not an absence.
-_ABSENT_KEY = re.compile(r"\b404\b|NoSuchKey|no such key|does not exist|Not Found", re.IGNORECASE)
+# aws's words for a key that is not there (`head-object` 404, the S3 `NoSuchKey` code, "The specified key does not exist"). Anything else a failed `cp` says is a failure, not an absence.
+_ABSENT_KEY = re.compile(
+    r"\b404\b|NoSuchKey|no such key|key does not exist|Not Found", re.IGNORECASE
+)
+# A missing BUCKET is a failure whatever else the message says: the tracker is unreadable, not absent.
+_ABSENT_BUCKET = re.compile(r"NoSuchBucket|bucket does not exist", re.IGNORECASE)
 
 # The remaining carried defect in the module docstring, named so a test can pin it by name instead of restating the sentence.
 AN_UNANSWERED_COUNT_READS_AS_SEALED_BUT_EMPTY = True
@@ -394,7 +398,7 @@ class Uploader:
         if not proc.returncode:
             return proc.stdout.rstrip("\n")
         said = (proc.stderr or "").strip()
-        if _ABSENT_KEY.search(said):
+        if _ABSENT_KEY.search(said) and not _ABSENT_BUCKET.search(said):
             return ""
         log.error(
             "reading s3://%s/%s failed (exit %d); not rewriting the tracker over an unknown state%s"

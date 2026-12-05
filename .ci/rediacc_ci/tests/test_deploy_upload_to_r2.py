@@ -731,6 +731,41 @@ def test_a_failed_tracker_read_ends_the_run_and_keeps_the_window(
     assert "R2 upload complete" not in new.stderr
 
 
+class _AwsSaid:
+    """A stand-in for `awscli.run` that fails the one tracker read with the given words."""
+
+    def __init__(self, stderr: str) -> None:
+        self.stderr = stderr
+
+    def __call__(self, argv: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(argv, 1, stdout="", stderr=self.stderr)
+
+
+def _read_tracker_said(monkeypatch: pytest.MonkeyPatch, stderr: str) -> str:
+    monkeypatch.setattr(port.awscli, "run", _AwsSaid(stderr))
+    uploader = port.Uploader("1.2.3", "stable", False)
+    return uploader.r2_read_tracker("cli/versions.json")
+
+
+def test_a_missing_bucket_is_a_failed_read_not_an_absent_tracker(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """aws words a missing BUCKET `The specified bucket does not exist`, and `does not exist` alone must not read as an absent key: the tracker would be rewritten as a first release over a bucket the run cannot see. The control is the next test, where the key is what does not exist."""
+    with pytest.raises(port.BashExitError):
+        _read_tracker_said(
+            monkeypatch,
+            "An error occurred (NoSuchBucket) when calling the GetObject operation: The specified bucket does not exist",
+        )
+
+
+def test_a_missing_key_worded_does_not_exist_is_still_a_first_release(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The control for the missing-bucket case: `The specified key does not exist.` is aws's NoSuchKey wording and stays the first-release case."""
+    said = "An error occurred (NoSuchKey) when calling the GetObject operation: The specified key does not exist."
+    assert _read_tracker_said(monkeypatch, said) == ""
+
+
 def test_an_absent_tracker_is_a_first_release_not_an_error(tmp_path: pathlib.Path) -> None:
     """The control for the repair above: a tracker aws reports as absent (`no such key`, rc 1) is still the first-release case, written as a one-entry tracker, exit 0, silent on both streams about the read."""
     root = fixture(tmp_path, None)
