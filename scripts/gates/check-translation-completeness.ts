@@ -49,8 +49,6 @@ const ALLOWED_IDENTICAL = new Set([
   'Volume',
   'Downloads',
   'Professional',
-  // 'Custom' is the public name of the Enterprise plan (the pricing grid's Custom card, packages/www/src/components/pricing-plans.ts), so its comparison cell stays the plan name like 'Professional' above. Added 2026-12-03: ten locales still carried the retired '25+'/'50+' figure, and check-locale-only-edits admits no fix for them but a restore to the English value, which this gate then flagged as untranslated.
-  'Custom',
   // Common loanwords used identically in many languages
   'Newsletter',
   // 'Compliance' is the established term in this catalog's own German, and the count is not close: 45 de values already use the loanword against 1 using 'Konformität'. It is also the ordinary word in German regulatory writing. Added on 2026-08-19 because the gate was pushing a translator AWAY from the site's own convention: unable to edit this file, they reached for 'Konformität'
@@ -363,6 +361,14 @@ const ALLOWED_IDENTICAL = new Set([
  * other locale the same value is an untranslated title. Matched by exact value, so
  * "1. Definitions" and every other numbered title is still reported.
  */
+/**
+ * Values that may stay English-identical under ONE key, in every locale. 'Custom' is the public name of the Enterprise plan (the pricing grid's Custom card, packages/www/src/components/pricing-plans.ts), so the plan's name and its comparison cell stay the plan name like 'Professional' above. Under any other key an identical 'Custom' is an untranslated label. Added 2026-12-03: ten locales still carried the retired '25+'/'50+' figure, and check-locale-only-edits admits no fix for them but a restore to the English value.
+ */
+const ALLOWED_IDENTICAL_BY_KEY: Readonly<Record<string, ReadonlySet<string>>> = {
+  'pages.pricing.plans.enterprise.name': new Set(['Custom']),
+  'pages.pricing.technicalSummary.values.enterprise.floatingLicenses': new Set(['Custom']),
+};
+
 const ALLOWED_IDENTICAL_BY_LOCALE: Readonly<Record<string, ReadonlySet<string>>> = {
   // 'Assistant' and 'Notifications' are the French words themselves (the settings dialog's Notifications tab and the
   // sidebar's Assistant item, 2026-11-30); in any other locale the same value is an untranslated label.
@@ -607,6 +613,7 @@ function shouldSkipValue(value: TranslationValue, key = '', lang = ''): boolean 
   if (value.length <= MIN_STRING_LENGTH) return true;
   if (ALLOWED_IDENTICAL.has(value)) return true;
   if (ALLOWED_IDENTICAL_BY_LOCALE[lang]?.has(value)) return true;
+  if (ALLOWED_IDENTICAL_BY_KEY[key]?.has(value)) return true;
   // Check placeholder patterns
   for (const pattern of PLACEHOLDER_PATTERNS) {
     if (pattern.test(key) || pattern.test(value)) return true;
@@ -1194,6 +1201,27 @@ function controlLocaleIdenticalOnly(): void {
     const reported = (lang: string): string =>
       [...(stats?.[lang]?.untranslatedKeys ?? [])].sort().join(',');
     const expected: Record<string, string> = { fr: 'c', it: 'a,n', de: 'a,c,n' };
+    // 'Custom' is exempt under the pricing plan keys only: the same value under another key is still reported.
+    const plan = {
+      pages: {
+        pricing: {
+          plans: { enterprise: { name: 'Custom' } },
+          technicalSummary: { values: { enterprise: { floatingLicenses: 'Custom' } } },
+        },
+      },
+      other: { heading: 'Custom' },
+    };
+    const planDir = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-by-key-control-'));
+    try {
+      fs.writeFileSync(path.join(planDir, 'en.json'), JSON.stringify(plan));
+      fs.writeFileSync(path.join(planDir, 'de.json'), JSON.stringify(plan));
+      const got = [...(checkLocaleDir('control', planDir, true).stats?.de?.untranslatedKeys ?? [])];
+      if (got.join(',') !== 'other.heading') {
+        failures.push(`de: expected only [other.heading] untranslated for 'Custom', got [${got.join(',')}]`);
+      }
+    } finally {
+      fs.rmSync(planDir, { recursive: true, force: true });
+    }
     for (const [lang, keys] of Object.entries(expected)) {
       if (reported(lang) !== keys) {
         failures.push(
