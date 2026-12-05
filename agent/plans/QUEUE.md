@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 168 plans done, 2174 of 2895 boxes done (75%).
+Promoted: 1 of 168 plans done, 2175 of 2895 boxes done (75%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -164,7 +164,7 @@ Promoted: 1 of 168 plans done, 2174 of 2895 boxes done (75%).
 | 101 | PLAN-plan-verbs.md | 0/3 | 3 open |
 | 102 | PLAN-windows-lane.md | 16/32 | 16 open |
 | 103 | PLAN-config-sealed-local.md | 8/10 | 2 open |
-| 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 3/6 | 3 open |
+| 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 4/6 | 2 open |
 | 105 | PLAN-executor-account-routes.md | 5/8 | 3 open |
 | 106 | PLAN-pricing-plan-model.md | 3/4 | 1 open |
 | 107 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |

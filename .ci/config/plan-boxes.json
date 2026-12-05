@@ -4006,17 +4006,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 3,
+      "open": 2,
+      "done": 4,
       "open_sigs": [
         "1dd565c3",
-        "935f9fa8",
-        "f6e340e5"
+        "935f9fa8"
       ],
       "done_sigs": [
         "4a23af14",
         "75dd7fbc",
-        "f59e2cbf"
+        "f59e2cbf",
+        "f6e340e5"
       ]
     },
     "agent/plans/PLAN-proxy-cd-six-targets.md": {
