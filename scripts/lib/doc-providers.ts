@@ -151,20 +151,24 @@ const underAny = (rel: string, dirs: readonly string[]): boolean =>
  */
 const lsFiles = (root: string, ...paths: string[]): string[] => lsFilesIndexed(root, paths);
 
-const lsFilesIndexed = (root: string, paths: string[]): string[] =>
-  execFileSync('git', ['-C', root, 'ls-files', '-s', '-z', '--', ...paths], {
-    encoding: 'utf-8',
-    maxBuffer: 64 * 1024 * 1024,
-  })
-    .split('\0')
-    .filter((line) => line !== '')
-    .flatMap((line) => {
-      // "<mode> <sha> <stage>\t<path>"
-      const tab = line.indexOf('\t');
-      if (tab < 0) return [];
-      const mode = line.slice(0, line.indexOf(' '));
-      return mode === '160000' ? [] : [line.slice(tab + 1)];
-    });
+// ONE ENTRY PER PATH. An unmerged path is listed once per index stage (1, 2 and 3), so a run while a rebase stands at a conflict counted the conflicted file three times (review finding e77a7b1b.1: `.ci/rediacc_ci/tests | 753` against a real 751).
+const lsFilesIndexed = (root: string, paths: string[]): string[] => [
+  ...new Set(
+    execFileSync('git', ['-C', root, 'ls-files', '-s', '-z', '--', ...paths], {
+      encoding: 'utf-8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .split('\0')
+      .filter((line) => line !== '')
+      .flatMap((line) => {
+        // "<mode> <sha> <stage>\t<path>"
+        const tab = line.indexOf('\t');
+        if (tab < 0) return [];
+        const mode = line.slice(0, line.indexOf(' '));
+        return mode === '160000' ? [] : [line.slice(tab + 1)];
+      })
+  ),
+];
 
 /** Index paths that are regular files right now, and the ones that are not. */
 const presentFiles = (root: string, listed: string[]): { present: string[]; missing: string[] } => {

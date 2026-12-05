@@ -204,7 +204,9 @@ export function listFiles(root: string, repo: string, globs: string[]): string[]
     maxBuffer: 128 * 1024 * 1024,
   });
   let all: string[];
-  if (res.status === 0 && res.stdout.length > 0) all = res.stdout.split('\0').filter(Boolean);
+  // One entry per path: an unmerged path is listed once per index stage (review finding e77a7b1b.1).
+  if (res.status === 0 && res.stdout.length > 0)
+    all = [...new Set(res.stdout.split('\0').filter(Boolean))];
   else {
     all = [];
     const walk = (rel: string): void => {
