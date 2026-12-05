@@ -113,13 +113,10 @@ function check(name: string, ok: boolean, r: Run): void {
  * closure() prunes the named lookup tables WITH their subtree: a module only they import drops out of the
  * closure, and an ordinary shared helper with the same shape stays in (so the pruning is the two named files only).
  */
-function pruningControls(): void {
-  const tables = [...LOOKUP_TABLE_FILES];
+function pruningControls(lookupTables: Iterable<string> = LOOKUP_TABLE_FILES): string | undefined {
+  const tables = [...lookupTables];
   if (tables.length === 0) {
-    console.error(
-      `${RED}✗${NC} LOOKUP_TABLE_FILES is empty; the pruning controls would pass vacuously.`
-    );
-    process.exit(1);
+    return 'LOOKUP_TABLE_FILES is empty; the pruning controls would pass vacuously.';
   }
   const deps: Record<string, string[]> = {
     'a.tsx': [...tables, 'lib/helper.ts', 'b.tsx'],
@@ -148,10 +145,22 @@ function pruningControls(): void {
     reached.includes('lib/helper.ts') && reached.includes('only-via-helper.tsx'),
     none
   );
+  return undefined;
 }
 
 async function main(): Promise<void> {
-  pruningControls();
+  const before = passed;
+  const empty = pruningControls([]);
+  check(
+    'CONTROL: an empty lookup-table list is refused by name and registers no pruning check',
+    empty !== undefined && empty.includes('LOOKUP_TABLE_FILES is empty') && passed === before,
+    { rc: null, out: String(empty) }
+  );
+  const refused = pruningControls();
+  if (refused !== undefined) {
+    console.error(`${RED}\u2717${NC} ${refused}`);
+    process.exit(1);
+  }
   if (!fs.existsSync(path.join(WEB_SRC, 'router.tsx'))) {
     console.error(
       `${RED}✗${NC} ${WEB_SRC}/router.tsx is missing; the control cannot run (git submodule update --init private/account).`
