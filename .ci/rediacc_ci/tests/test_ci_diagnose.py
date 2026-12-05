@@ -8,13 +8,14 @@ HERMETIC. A dict-backed fetcher serves the fixtures and records every path asked
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import pathlib
 import re
 
 import pytest
 
-from rediacc_ci import workflows
+from rediacc_ci import paths, workflows
 from rediacc_ci.ci import ci_diagnose as D
 from rediacc_ci.core import ghx
 
@@ -1673,3 +1674,86 @@ def test_first_error_line_clips_a_very_long_line_with_an_ellipsis():
     out = D._first_error_line("\n  " + "e" * 400 + "\nsecond", 1)
     assert out == "e" * 299 + "…"
     assert D._first_error_line("", 3) == "gh exited 3"
+
+
+# ---- ci-trace.py --history: the CLI wiring around D.history ------------------------------
+
+
+@pytest.fixture(scope="module")
+def ct():
+    spec = importlib.util.spec_from_file_location(
+        "ci_trace_history_under_test", paths.from_root(".ci", "scripts", "ci", "ci-trace.py")
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _history_cli(ct, monkeypatch, *, job_in_runs, step=17):
+    """Ten runs, each jobs read costing `step` fake seconds; `job_in_runs` says whether job J ran in them."""
+    ids = list(range(10, 0, -1))
+    jobs = {
+        "total_count": 1,
+        "jobs": [{"id": 9, "name": "J" if job_in_runs else "other", "conclusion": "success"}],
+    }
+    routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
+    routes.update({"actions/runs/%d/jobs" % i: jobs for i in ids})
+    clock = _Clock()
+    real = (
+        ct.D.history
+    )  # ci-trace.py loads its own copy of ci_diagnose, so that copy is the one patched
+    monkeypatch.setattr(ct, "_fetcher", lambda _root: _SlowFetch(routes, clock, step))
+    monkeypatch.setattr(ct.D, "history", lambda *a, **k: real(*a, clock=clock, **k))
+
+
+def test_the_history_verb_says_the_budget_expired_in_text_and_json(ct, monkeypatch, capsys):
+    _history_cli(ct, monkeypatch, job_in_runs=False)
+    assert ct.verb_history(None, "J", False, 50) == ct.EXIT_NO_VERDICT
+    text = capsys.readouterr().out
+    assert "budget of 50s expired: 3 run(s) read, 7 run(s) not read" in text
+    assert "--history-budget" in text
+    assert "(no run among the 3 read carries job J)" in text
+
+    assert ct.verb_history(None, "J", True, 50) == ct.EXIT_NO_VERDICT
+    data = json.loads(capsys.readouterr().out)
+    assert data["rows"] == []
+    assert data["budget_expired"] is True
+    assert (data["read"], data["unread"], data["budget_s"]) == (3, 7, 50)
+    assert any("budget of 50s expired" in n for n in data["notes"])
+
+
+def test_a_complete_history_scan_is_not_reported_as_expired(ct, monkeypatch, capsys):
+    """Control: a fast reader finishing inside the budget prints no expiry line and the JSON says so."""
+    _history_cli(ct, monkeypatch, job_in_runs=True, step=1)
+    assert ct.verb_history(None, "J", False, 90) == 0
+    text = capsys.readouterr().out
+    assert "expired" not in text
+    assert text.count("success") == 5
+
+    assert ct.verb_history(None, "J", True, 90) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["budget_expired"] is False
+    assert data["unread"] == 0
+    assert len(data["rows"]) == 5
+
+
+def test_an_exhausted_scan_with_no_job_names_the_search_depth(ct, monkeypatch, capsys):
+    _history_cli(ct, monkeypatch, job_in_runs=False, step=1)
+    assert ct.verb_history(None, "J", False, 90) == ct.EXIT_NO_VERDICT
+    text = capsys.readouterr().out
+    assert "no completed, non-skipped run among the 10 read carries job J" in text
+    assert "expired" not in text
+
+
+def test_the_history_budget_flag_reaches_the_scan(ct, monkeypatch):
+    seen = {}
+
+    def stub(*args):
+        seen["budget"] = args[3]
+        return 0
+
+    monkeypatch.setattr(ct, "verb_history", stub)
+    assert ct.main(["--history", "J", "--history-budget", "7"]) == 0
+    assert seen["budget"] == 7

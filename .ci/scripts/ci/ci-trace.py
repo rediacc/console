@@ -2008,7 +2008,21 @@ def verb_history(root, job_name, as_json, budget=HISTORY_BUDGET_S):
                 % (read, job_name)
             )
     if as_json:
-        _out(rows, "\n".join(lines), True)
+        # An object, not the bare rows: the budget and the read/unread counts say whether the rows are the whole scan or only the part read before the budget expired.
+        _out(
+            {
+                "job": job_name,
+                "rows": rows,
+                "read": read,
+                "unread": unread,
+                "skipped": passed.get("skipped", 0),
+                "budget_s": budget,
+                "budget_expired": bool(passed.get("expired")),
+                "notes": lines,
+            },
+            "",
+            True,
+        )
     else:
         print("\n".join(lines))
     return 0 if rows else EXIT_NO_VERDICT
