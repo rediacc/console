@@ -28,7 +28,7 @@ Resolution: not-a-bug | packages/shared/src/advisory/probe-sample.ts:1 already r
 Anchor: in-diff
 Claim: The 'no output in the sample reads as a failed command' fallback (exit 127, ok false) that the commit message and doc promise has no test: the only no-output case (web-new) is not-affected, so the error path never changes the asserted verdict.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 07e55761fc16741750ab10bd9b54c587b98e2f48 | d778be9d 2026-12-05T21:46:23Z
 
 ### fb4384bc.3 [low] packages/cli/src/services/advisory/probe-engine.ts:27
 Anchor: in-diff
