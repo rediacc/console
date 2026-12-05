@@ -130,9 +130,12 @@ def test_an_uninitialised_submodule_is_not_read_as_the_parent(monkeypatch, tmp_p
 _SPLICE = re.compile(r"\$(?:\{?ARGUMENTS\b|\{?\d|\{?[A-Za-z_]|\()")
 
 
+_GATHER_LINE = re.compile(r"(?:^|\s)!`(.*)`", re.MULTILINE)
+
+
 def _spliced_gather_lines(text: str) -> list[str]:
-    """Every `!` shell command in a command file that expands anything: a variable in any spelling, a positional, or a substitution."""
-    cmds = re.findall(r"(?:^|\s)!`([^`]*)`", text, re.MULTILINE)
+    """Every `!` shell command in a command file that expands anything: a variable in any spelling, a positional, or a substitution. The command runs to the last backtick of its line, so a nested backtick substitution stays inside it (review 17833db1.1)."""
+    cmds = _GATHER_LINE.findall(text)
     return [c for c in cmds if "$" in c or "`" in c]
 
 
@@ -143,6 +146,7 @@ def _spliced_gather_lines(text: str) -> list[str]:
         "!`python3 scripts/dev/brief_facts.py --since '${ARGUMENTS}'`",
         '!`python3 scripts/dev/brief_facts.py --since "$1"`',
         "Facts: !`python3 scripts/dev/brief_facts.py $(cat x)`",
+        "!`python3 scripts/dev/brief_facts.py `cat f``",
     ],
 )
 def test_the_splice_check_catches_every_spelling(line) -> None:
@@ -153,7 +157,7 @@ def test_the_splice_check_catches_every_spelling(line) -> None:
 def test_no_gather_line_expands_anything() -> None:
     """brief.md's gather lines hold no `$` at all, so no spelling of the operator's text reaches the shell (review e1bc6c54.2)."""
     text = BRIEF.read_text(encoding="utf-8")
-    assert re.findall(r"(?:^|\s)!`([^`]*)`", text, re.MULTILINE), "no gather line found"
+    assert _GATHER_LINE.findall(text), "no gather line found"
     assert not _spliced_gather_lines(text)
 
 
