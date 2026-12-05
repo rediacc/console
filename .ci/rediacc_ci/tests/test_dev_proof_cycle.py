@@ -102,6 +102,8 @@ class Fake:
         # Called inside the vm runner before it returns, so a test can hold the vm lane open.
         self.vm_hook = None
         self.vm_saw = None
+        # The sha the snapshot file names; a test swaps it to fake a re-freeze mid-cycle.
+        self.snap_sha = SHA
 
     def log(self, *call):
         with self.lock:
@@ -198,7 +200,7 @@ class Fake:
             phases=self.box_phases,
             admit=self.admit,
             rows=lambda _m: list(self.ledger),
-            snapshot=lambda _t: {"sha": SHA, "behind": 0},
+            snapshot=lambda _t: {"sha": self.snap_sha, "behind": 0},
         )
 
     def kinds(self):
@@ -396,8 +398,55 @@ def test_a_raising_lane_reds_itself_and_the_others_still_tick(repo, fake):
     assert any("--plan-tick" in line and "bbbb0001" in line for line in out)
 
 
+def swapped_mid_cycle(repo):
+    """The vm lane swaps the snapshot file's sha once the first hostinger box is recorded, as a re-freeze would; the ladder box runs after it."""
+    fake = Fake(
+        repo.parent / "console-proof", boxes=(HOST_BOX, LADDER_BOX), phases={"bbbb0002": RENET}
+    )
+    vm_waits_for(fake, ("record", "hostinger", "bbbb0001"))
+    plain = fake.vm_hook
+
+    def hook():
+        plain()
+        fake.snap_sha = "d" * 40
+
+    fake.vm_hook = hook
+    return fake, cycle(repo, fake, targets=["vm", "hostinger"])
+
+
+def test_a_snapshot_swapped_mid_cycle_reds_the_target(repo):
+    fake, (rc, out) = swapped_mid_cycle(repo)
+    assert rc == 1
+    line = next(line for line in out if line.startswith("step live:hostinger"))
+    assert "rc=1" in line
+    assert "snapshot moved" in line
+    assert ("record", "hostinger", "bbbb0002") not in fake.calls
+    assert not any("--plan-tick" in t and "bbbb0002" in t for t in out)
+
+
+def test_control_without_the_pin_the_swap_goes_unnoticed(repo, monkeypatch):
+    monkeypatch.setattr(proof_cycle, "pin_refusal", lambda _ctx: None)
+    fake, (rc, out) = swapped_mid_cycle(repo)
+    assert rc == 0, out
+    assert ("record", "hostinger", "bbbb0002") in fake.calls
+
+
+def test_a_snapshot_swapped_before_the_lanes_is_re_synced(repo, fake):
+    plain = fake.prepare
+
+    def prepare(tree):
+        fake.snap_sha = "e" * 40 if fake.kinds().count("prepare") == 0 else fake.snap_sha
+        return plain(tree)
+
+    fake.prepare = prepare
+    rc, out = cycle(repo, fake, targets=["hostinger"])
+    assert rc == 0, out
+    assert "resync" in [s[0] for s in steps(out)]
+    assert any("at proof snapshot %s" % ("e" * 12) in line for line in out if "--plan-tick" in line)
+
+
 def test_ladder_boxes_start_at_once_when_vm_is_no_target(repo):
-    fake = Fake(repo.parent / "console-proof", boxes=(LADDER_BOX,))
+    fake = Fake(repo.parent / "console-proof", boxes=(LADDER_BOX,), phases={"bbbb0002": RENET})
     rc, out = cycle(repo, fake, targets=["hostinger"])
     assert rc == 0, out
     assert ("record", "hostinger", "bbbb0002") in fake.calls

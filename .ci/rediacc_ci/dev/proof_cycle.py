@@ -17,7 +17,7 @@ THE STEPS, one `step <name> rc=<n> [detail]` stdout line each. The work runs as 
 
 The cycle holds the `proof-tree` lock (`worktree_proof.proof_lock`) from before the freeze to its last line, so no other make, move or cycle moves the tree under a running lane; a lock another process holds refuses the cycle before any step.
 
-A red `freeze` or `prepare` stops the cycle there. After the prepare, the snapshot's bound is re-checked (`worktree_proof.assert_fresh`); a snapshot past it is re-synced and prepared again once (`step resync rc=<n>`), and one still stale stops the cycle. Each target lane re-checks the bound again as it starts.
+A red `freeze` or `prepare` stops the cycle there. After the prepare, the snapshot's bound is re-checked (`worktree_proof.assert_fresh`) and the snapshot PINNED: the sha in the snapshot file must still be the one the freeze read (`pin_refusal`), since `assert_fresh` only compares HEAD with that file and a re-freeze moves both. A snapshot past the bound or off the pin is re-synced and prepared again once (`step resync rc=<n>`), and one still stale stops the cycle. Each target lane re-checks the bound and the pin as it starts, and the pin again before every box, so a snapshot swapped mid-cycle reds the rest of that target.
 
 THEN the VERIFIED rows the live step appended to the main checkout's ledger yield one ready `worklist.py --plan-tick` line each, and the one combined commit line for the tick batch (the ledger, `.ci/config/plan-boxes.json` and every ticked plan). The cycle NEVER COMMITS: the lead runs the tick lines and the commit line.
 
@@ -506,35 +506,64 @@ class VmGate:
         return self.green
 
 
+def pin_refusal(ctx):
+    """Why the proof tree's snapshot is no longer the one this cycle froze, or None."""
+    snap = ctx.runners.snapshot(ctx.tree) or {}
+    now = str(snap.get("sha") or "")
+    if now == ctx.sha:
+        return None
+    return "snapshot moved under the cycle: the snapshot file names %s, the cycle froze %s" % (
+        now[:12] or "nothing",
+        ctx.sha[:12],
+    )
+
+
+def _checked(ctx):
+    """The bound (`fresh`) and the pin, as one `ProofRefusedError`."""
+    ctx.runners.fresh(ctx.tree)
+    why = pin_refusal(ctx)
+    if why:
+        raise worktree_proof.ProofStaleError(why)
+
+
 def run_target(target, boxes, ctx, gate=None):
-    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); a red box does not stop the next. The bound is re-checked first."""
+    """Every box of one target, in order, the ladder-charged ones after the vm lane is green (`gate`, default green); a red box does not stop the next. The bound and the pin are re-checked first, and the pin again before every box: once the snapshot moved, no further box of the target runs."""
     try:
-        ctx.runners.fresh(ctx.tree)
+        _checked(ctx)
     except worktree_proof.ProofRefusedError as exc:
         return Outcome(1, "snapshot refused: %s" % exc)
     mine = [b for b in boxes if b.target == target]
-    red = []
-    blocked = []
+    moved, unrun, red = [], [], []
 
     def record(box):
+        why = moved[0] if moved else pin_refusal(ctx)
+        if why:
+            moved[:] = [why]
+            unrun.append(box.sig)
+            return
         answer = ctx.runners.record(ctx.tree, ctx.main, box, ctx.me)
-        rc, why = answer if isinstance(answer, tuple) else (answer, "")
+        rc, reason = answer if isinstance(answer, tuple) else (answer, "")
         if rc != 0:
-            red.append((box.sig, why or "rc=%d, no refusal line in its log" % rc))
+            red.append((box.sig, reason or "rc=%d, no refusal line in its log" % rc))
 
     for box in mine:
         if not box.phases:
             record(box)
+    blocked = []
     charged = [b for b in mine if b.phases]
     if charged and gate is not None and not gate.wait():
         blocked = [b.sig for b in charged]
     else:
         for box in charged:
             record(box)
-    detail = "%d box(es), %d red" % (len(mine), len(red) + len(blocked))
+    detail = "%d box(es), %d red" % (len(mine), len(red) + len(blocked) + len(unrun))
     if blocked:
         detail += "; vm red, not run: %s" % " ".join(blocked)
-    return Outcome(1 if red or blocked else 0, detail, reason_lines("live:%s" % target, red))
+    if moved:
+        detail += "; %s, not run: %s" % (moved[0], " ".join(unrun))
+    return Outcome(
+        1 if red or blocked or moved else 0, detail, reason_lines("live:%s" % target, red)
+    )
 
 
 def reason_lines(name, red):
@@ -827,9 +856,9 @@ def _drills_step(ctx):
 
 
 def _fresh_or_resync(ctx, live_names, boxes, step):
-    """`(ok, boxes)`: the snapshot re-checked after the prepare, re-synced and prepared again once when it went past the bound."""
+    """`(ok, boxes)`: the snapshot re-checked after the prepare, re-synced and prepared again once when the bound or the pin fails."""
     try:
-        ctx.runners.fresh(ctx.tree)
+        _checked(ctx)
         return True, boxes
     except worktree_proof.ProofRefusedError:
         pass
@@ -840,7 +869,7 @@ def _fresh_or_resync(ctx, live_names, boxes, step):
             outcome = Outcome(rc, "the prepare after the resync is red")
     if outcome.rc == 0:
         try:
-            ctx.runners.fresh(ctx.tree)
+            _checked(ctx)
         except worktree_proof.ProofRefusedError as exc:
             outcome = Outcome(1, "still stale after the resync: %s" % exc)
     return step("resync", outcome), boxes
