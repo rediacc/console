@@ -928,6 +928,20 @@ def test_bind_the_cache_answers_again_and_misses_on_a_new_row(bound):
     assert bound.state("past") is None
 
 
+def test_bind_a_cache_hit_is_answered_from_the_file_without_recomputing(bound, monkeypatch):
+    """Review 83807110.6: equal answers prove nothing when a cache that never answers still passes, so the second read runs with the compute path made to raise."""
+    first = bound.bindings()
+
+    def boom(*_a, **_k):
+        raise AssertionError("a cache hit must not recompute")
+
+    monkeypatch.setattr(BA, "_compute_bindings", boom)
+    assert bound.bindings() == first
+    bound.inv("past", "present")
+    with pytest.raises(AssertionError):
+        bound.bindings()
+
+
 def test_bind_the_lister_reuses_a_lease_whose_signature_has_not_moved(bound):
     tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
     sha = _commit(tree, "b1.txt", _trailer("lease"))
