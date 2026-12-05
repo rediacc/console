@@ -116,6 +116,28 @@ def run(ev):
             ev.warn(MESSAGE % "verification failed (no PR named and no current branch)")
             return hookio.DENY
 
+        conclusion = hookio.run_out(
+            [
+                "timeout",
+                "20",
+                "gh",
+                "pr",
+                "view",
+                sel,
+                "--repo",
+                GH_REPO,
+                "--json",
+                "statusCheckRollup",
+                "--jq",
+                '[.statusCheckRollup[] | select(.name == "CI Complete")] | first | .conclusion // "ABSENT"',
+            ]
+        )
+        if conclusion != "SUCCESS":
+            ev.warn(MESSAGE % (conclusion if conclusion != "" else "verification failed"))
+            return hookio.DENY
+
+        # The VM receipt the draft push deferred (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)): read by the push guard's own reader over origin/main..head, in the tree holding the PR's head branch.
+        # A second read for the head: the CI verdict above keeps its own `--jq` reading. An answer with no head sha refuses below (fails closed).
         prdata = hookio.run_out(
             [
                 "timeout",
@@ -127,15 +149,9 @@ def run(ev):
                 "--repo",
                 GH_REPO,
                 "--json",
-                "number,statusCheckRollup,headRefName,headRefOid",
+                "number,headRefName,headRefOid",
             ]
         )
-        conclusion = MERGE._jq_conclusion(prdata)
-        if conclusion != "SUCCESS":
-            ev.warn(MESSAGE % (conclusion if conclusion != "" else "verification failed"))
-            return hookio.DENY
-
-        # The VM receipt the draft push deferred (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)): read by the push guard's own reader over origin/main..head, in the tree holding the PR's head branch.
         root = ev.env("CLAUDE_PROJECT_DIR") or commit_policy.toplevel(cwd) or cwd
         head = MERGE._jq_head_ref(prdata)
         why = VM.pr_vm_refusal(MERGE._pr_tree(root, head), MERGE._jq_head_oid(prdata))
