@@ -497,6 +497,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/test-autolease.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-backlog.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-bgsweep.py | (none) | via test_hooks_delegates.py (glob) | py |
+| .claude/hooks/stop/test-branch-sync-floor.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-ci-carried.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-ci-fixing.py | (none) | via test_hooks_delegates.py (glob) | py |
 | .claude/hooks/stop/test-ci-rerun.py | (none) | via test_hooks_delegates.py (glob) | py |
@@ -606,7 +607,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_profile.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
 | .claude/hooks/stop/wl_proofcheck.py | (none) | via .claude/hooks/stop/test-judge-schema.py | py |
 | .claude/hooks/stop/wl_prreview.py | (none) | via .claude/hooks/post-bash/github_status_note.py | py |
-| .claude/hooks/stop/wl_prscope.py | (none) | via .claude/hooks/stop/test-landing-loopnext.py | py |
+| .claude/hooks/stop/wl_prscope.py | (none) | via .claude/hooks/stop/test-branch-sync-floor.py | py |
 | .claude/hooks/stop/wl_prsignals.py | (none) | via .claude/hooks/stop/wl_prreview.py | py |
 | .claude/hooks/stop/wl_rebase.py | (none) | via .claude/hooks/stop/test-landing-loopnext.py | py |
 | .claude/hooks/stop/wl_reggate.py | (none) | via .claude/hooks/stop/test-judge-schema.py | py |
@@ -1055,6 +1056,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_bgsweep_stop.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_boxaudit.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_boxready.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_branch_sync_floor.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_cadence.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_cap_wait.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_checklists.py | (none) | via pytest (testpaths) | py |
@@ -1313,7 +1315,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/ci_signal | 2 | .py 2 |
 | .ci/rediacc_ci/core | 43 | .py 43 |
 | .ci/rediacc_ci/deploy | 52 | .py 52 |
-| .ci/rediacc_ci/dev | 33 | .py 33 |
+| .ci/rediacc_ci/dev | 34 | .py 34 |
 | .ci/rediacc_ci/diagnostics | 3 | .py 3 |
 | .ci/rediacc_ci/docker | 5 | .py 5 |
 | .ci/rediacc_ci/drills | 27 | .py 27 |
@@ -1340,7 +1342,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 17 | .py 17 |
 | .ci/rediacc_ci/testrun/onprem_suites | 9 | .py 9 |
-| .ci/rediacc_ci/tests | 751 | .py 751 |
+| .ci/rediacc_ci/tests | 752 | .py 752 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
 | .ci/rediacc_ci/tests/fixtures/api_smoke_stub | 1 | .py 1 |
