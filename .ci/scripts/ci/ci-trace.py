@@ -94,6 +94,7 @@ SIGNALS_MAX_PAGES = 10
 EXIT_GREEN = 0
 EXIT_RED = 1
 EXIT_NO_VERDICT = 2
+HISTORY_BUDGET_S = 90
 EXIT_HEAD_MOVED = 3
 EXIT_NO_CI = 4
 
@@ -1032,6 +1033,13 @@ def main(argv=None):
         help="with --job: the whole log (ANSI stripped, cached once complete)",
     )
     verbs.add_argument("--history", metavar="JOB_NAME", help="that job's last 5 completed runs")
+    ap.add_argument(
+        "--history-budget",
+        type=int,
+        default=HISTORY_BUDGET_S,
+        metavar="SECONDS",
+        help="stop reading new runs for --history after this long (default %(default)s)",
+    )
     verbs.add_argument(
         "--scheduled",
         action="store_true",
@@ -1143,7 +1151,7 @@ def main(argv=None):
         mode = "log" if args.log else ("steps" if args.steps else "errors")
         return verb_job(root, args.job, mode, args.json)
     if args.history:
-        return verb_history(root, args.history, args.json)
+        return verb_history(root, args.history, args.json, args.history_budget)
     if args.watchdog is not None:
         return verb_watchdog(root, args.watchdog or args.run, args.ref or _branch(root), args.json)
     if args.why:
@@ -1958,10 +1966,25 @@ def _gap_line(g):
     )
 
 
-def verb_history(root, job_name, as_json):
+def _history_row(r):
+    return "  %-10s %7s  run %s a%s  %s %s  job %s" % (
+        r["conclusion"],
+        _mins(r["s"]),
+        r["run_id"],
+        r["attempt"],
+        r["branch"],
+        r["sha"],
+        r["job_id"],
+    )
+
+
+def verb_history(root, job_name, as_json, budget=HISTORY_BUDGET_S):
     passed: dict[str, int] = {}
-    rows = D.history(_fetcher(root), job_name, passed=passed)
+    # Each row is printed as it is found, so a caller limit that kills the scan still leaves the rows read so far.
+    on_row = None if as_json else (lambda r: print(_history_row(r), flush=True))
+    rows = D.history(_fetcher(root), job_name, passed=passed, budget=budget, on_row=on_row)
     p90 = D._p90_table().get(job_name)
+    read, unread = passed.get("read", 0), passed.get("unread", 0)
     lines = [
         "%s: last %d run(s)%s%s"
         % (
@@ -1971,24 +1994,23 @@ def verb_history(root, job_name, as_json):
             "; %d skipped run(s) passed over" % passed["skipped"] if passed.get("skipped") else "",
         )
     ]
-    lines.extend(
-        "  %-10s %7s  run %s a%s  %s %s  job %s"
-        % (
-            r["conclusion"],
-            _mins(r["s"]),
-            r["run_id"],
-            r["attempt"],
-            r["branch"],
-            r["sha"],
-            r["job_id"],
-        )
-        for r in rows
-    )
-    if not rows:
+    if passed.get("expired"):
         lines.append(
-            "  (no completed, non-skipped run of a job with that exact name among the 30 newest Console CI runs)"
+            "  budget of %ds expired: %d run(s) read, %d run(s) not read (raise --history-budget to read them)"
+            % (budget, read, unread)
         )
-    _out(rows, "\n".join(lines), as_json)
+    if not rows:
+        if passed.get("expired"):
+            lines.append("  (no run among the %d read carries job %s)" % (read, job_name))
+        else:
+            lines.append(
+                "  (no completed, non-skipped run among the %d read carries job %s; the 30 newest Console CI runs were searched)"
+                % (read, job_name)
+            )
+    if as_json:
+        _out(rows, "\n".join(lines), True)
+    else:
+        print("\n".join(lines))
     return 0 if rows else EXIT_NO_VERDICT
 
 

@@ -1009,23 +1009,51 @@ def durations(job, p90_minutes=None):
     }
 
 
-def history(fetch, job_name, n=5, workflow_file="ci.yml", passed=None):
+def history(
+    fetch,
+    job_name,
+    n=5,
+    workflow_file="ci.yml",
+    passed=None,
+    budget=None,
+    on_row=None,
+    clock=time.monotonic,
+):
     """The last `n` completed runs of one job by display name, newest first.
 
     A SKIPPED JOB IS NOT A RUN. MEASURED 2026-10-30: the five newest main runs were reruns of 403f47b9 that skipped `CD Preflight`, `Check Release State` and `Finalize Release Sentinel`, so `--history` answered five `skipped` rows with no duration and the jobs' real times were unreadable. Skipped jobs are passed over and counted in `passed["skipped"]` when a dict is given.
 
     NO `status=` FILTER IN THE REQUEST. MEASURED 2026-10-07: `workflows/ci.yml/runs?per_page=20&status=completed` answered `total_count` 46, newest run 2026-10-01 (0930-1), while the unfiltered listing answered 239 with that day's runs first; `&status=success` answered ONE run from 2026-09-29. GitHub serves a status-filtered listing from a stale index (budget_report.py `fetch_runs` measured the same on 2026-09-28), so `--history` answered week-old runs of another branch with no warning. The unfiltered listing is fresh; completion is filtered here instead.
+
+    A BUDGET, NOT AN UNBOUNDED SCAN. MEASURED 2026-12-05: `--history "Windows / Windows lane"` read the jobs of the 30 newest runs one after another (about 17 s each, 206 jobs paged) and printed nothing for 150 s, so a caller limit killed it with no output; a job absent from every run needs 8 to 9 minutes. With `budget` (seconds) the scan stops reading new runs once the budget is spent, and `passed["read"]`, `passed["unread"]` and `passed["expired"]` say how far it got. `on_row` is called with each row as it is found.
     """
     data, _err = fetch.json("actions/workflows/%s/runs?per_page=30" % workflow_file)
     runs = (data or {}).get("workflow_runs") if isinstance(data, dict) else None
     out = []
-    for r in runs or []:
-        if r.get("status") != "completed":
-            continue
+    todo = [r for r in runs or [] if r.get("status") == "completed"]
+    started = clock()
+    if passed is not None:
+        passed["read"] = 0
+        passed["unread"] = 0
+        passed["expired"] = 0
+
+    def emit(row):
+        out.append(row)
+        if on_row is not None:
+            on_row(row)
+
+    for idx, r in enumerate(todo):
+        if budget is not None and clock() - started >= budget:
+            if passed is not None:
+                passed["expired"] = 1
+                passed["unread"] = len(todo) - idx
+            break
         jobs, err = run_jobs(fetch, r.get("id"))
+        if passed is not None:
+            passed["read"] = idx + 1
         if err:
             # SAID, NEVER SKIPPED. A run whose jobs could not be read used to drop out silently, and the history then quietly answered from older runs (observed 2026-10-02: five 0923-1 runs listed while five newer 0930-1 runs carried the job).
-            out.append(
+            emit(
                 {
                     "run_id": r.get("id"),
                     "attempt": r.get("run_attempt"),
@@ -1047,7 +1075,7 @@ def history(fetch, job_name, n=5, workflow_file="ci.yml", passed=None):
                     passed["skipped"] = passed.get("skipped", 0) + 1
                 break
             if j.get("name") == job_name:
-                out.append(
+                emit(
                     {
                         "run_id": r.get("id"),
                         "attempt": j.get("run_attempt"),

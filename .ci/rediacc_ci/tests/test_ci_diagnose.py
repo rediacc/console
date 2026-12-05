@@ -946,7 +946,80 @@ def test_history_passes_over_skipped_jobs():
     passed: dict[str, int] = {}
     rows = D.history(fetch, "J", passed=passed)
     assert [(r["run_id"], r["conclusion"], r["s"]) for r in rows] == [(1, "success", 90)]
-    assert passed == {"skipped": 2}
+    assert passed["skipped"] == 2
+
+
+def _hist_runs(ids):
+    return {
+        "workflow_runs": [
+            {
+                "id": i,
+                "head_branch": "b",
+                "head_sha": str(i) * 40,
+                "run_attempt": 1,
+                "status": "completed",
+            }
+            for i in ids
+        ]
+    }
+
+
+class _SlowFetch(FakeFetch):
+    """Every jobs read advances a fake clock by `step` seconds."""
+
+    def __init__(self, routes, clock, step):
+        super().__init__(routes)
+        self.clock, self.step = clock, step
+
+    def json(self, path):
+        if "/jobs" in path:
+            self.clock.t += self.step
+        return super().json(path)
+
+
+class _Clock:
+    t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+def test_history_budget_stops_a_slow_scan_and_counts_the_unread_runs():
+    """FIRES-if-unfixed: MEASURED 2026-12-05 -- `--history "Windows / Windows lane"` read 30 runs at ~17 s each and printed nothing for 150 s."""
+    ids = list(range(10, 0, -1))
+    other = {"total_count": 1, "jobs": [{"id": 1, "name": "other", "conclusion": "success"}]}
+    routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
+    routes.update({"actions/runs/%d/jobs" % i: other for i in ids})
+    clock = _Clock()
+    passed: dict[str, int] = {}
+    rows = D.history(_SlowFetch(routes, clock, 17), "J", passed=passed, budget=50, clock=clock)
+    assert rows == []
+    assert passed["expired"] == 1
+    assert (passed["read"], passed["unread"]) == (3, 7)
+
+
+def test_history_absent_job_reads_every_run_and_does_not_expire():
+    ids = [3, 2, 1]
+    other = {"total_count": 1, "jobs": [{"id": 1, "name": "other", "conclusion": "success"}]}
+    routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
+    routes.update({"actions/runs/%d/jobs" % i: other for i in ids})
+    passed: dict[str, int] = {}
+    assert D.history(FakeFetch(routes), "J", passed=passed, budget=90) == []
+    assert (passed["read"], passed["unread"], passed["expired"]) == (3, 0, 0)
+
+
+def test_history_fast_reader_streams_each_row_unchanged():
+    """Control: inside the budget the rows are the same as without one, and `on_row` sees each as it is found."""
+    ids = [3, 2, 1]
+    ran = {"total_count": 1, "jobs": [{"id": 9, "name": "J", "conclusion": "success"}]}
+    routes = {"actions/workflows/ci.yml/runs": _hist_runs(ids)}
+    routes.update({"actions/runs/%d/jobs" % i: ran for i in ids})
+    seen = []
+    passed: dict[str, int] = {}
+    rows = D.history(FakeFetch(routes), "J", passed=passed, budget=90, on_row=seen.append)
+    assert [r["run_id"] for r in rows] == [3, 2, 1] == [r["run_id"] for r in seen]
+    assert rows == D.history(FakeFetch(routes), "J")
+    assert passed["expired"] == 0
 
 
 # ---- main push run 37394654719 (2026-10-06): the root cause, not the sentinel -----------
