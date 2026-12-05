@@ -2,7 +2,7 @@
 
 WHY (agent/plans/PLAN-ciquick-gate-contract.md C2). Between 2026-11-24 and 2026-11-28 the count of gates hashing the whole tree grew from 86 to 108: 7 new gates arrived without inputs and 15 existing ones lost theirs, and nothing refused either change at the moment it was typed. check:ci-gate-contract (C1) refuses it at gate time; this guard refuses it at edit time, so another session meets the contract while it still has the context to meet it.
 
-THE CONTRACT, per new `gate: true` entry in the manifest literal (an `id:` the file did not hold before the edit):
+THE CONTRACT, per new `gate: true` entry in the manifest literal (an `id:` the file did not hold before the edit, or an existing entry that was not `gate: true` before it):
   - INPUTS: a `paths:`, `lists:` or `names:` field. A whole-tree gate cannot be new, because the whole-tree baseline only shrinks.
   - A REUSE KIND: a gate with an `env:` field never carries, so it needs a row with a `kind` in .ci/policy/carry-exempt.json of the same checkout before the entry is added.
   - A BUDGET: a `slow: true` entry carries `budgetS:`.
@@ -46,7 +46,8 @@ MESSAGE = (
     "check:ci-gate-contract judges the same contract on the whole lock.\n"
 )
 
-_ID = re.compile(r"^    id: '([^']+)',", re.MULTILINE)
+_ID = re.compile(r"""^    id:\s*['"`]([^'"`]+)['"`],?\s*(?://.*)?$""", re.MULTILINE)
+_GATE = re.compile(r"^    gate:\s*true,?\s*(?://.*)?$", re.MULTILINE)
 _FIELD = re.compile(r"^    ([A-Za-z]+):", re.MULTILINE)
 
 
@@ -63,7 +64,7 @@ def _entries(text):
             m = _ID.search(body)
             if m:
                 fields = set(_FIELD.findall(body))
-                if re.search(r"^    gate: true,", body, re.MULTILINE):
+                if _GATE.search(body):
                     fields.add("@gate")
                 out[m.group(1)] = fields
             start = None
@@ -105,7 +106,7 @@ def _violation(before, after, path):
     for gid, fields in new.items():
         if "@gate" not in fields:
             continue
-        if gid not in old:
+        if gid not in old or "@gate" not in old[gid]:
             if not _scoped(fields):
                 return (
                     "add gate %s with no paths, lists or names (its input would be the whole tree)"
@@ -123,10 +124,7 @@ def _violation(before, after, path):
                 if not kinds.get(gid):
                     return (
                         "add gate %s with an env entry and no reuse kind (no %s row with a kind)"
-                        % (
-                            gid,
-                            EXEMPT,
-                        )
+                        % (gid, EXEMPT)
                     )
             if "slow" in fields and "budgetS" not in fields:
                 return "add slow gate %s with no budgetS" % gid

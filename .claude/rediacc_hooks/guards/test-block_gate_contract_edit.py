@@ -133,6 +133,23 @@ CASES = [
     ),
     ("a new slow gate with no budgetS", add("check:ci-slow", *SCOPED, "slow: true,"), True),
     ("an edit stripping a gate's only input", edit(STRIP, ""), True),
+    (
+        "a new gate with a double-quoted id and no inputs",
+        edit(
+            ANCHOR, '  {\n    id: "check:ci-dq",\n    run: "x",\n    gate: true,\n  },\n' + ANCHOR
+        ),
+        True,
+    ),
+    (
+        "a new gate whose gate: true has no trailing comma",
+        edit(ANCHOR, "  {\n    id: 'check:ci-nc',\n    run: 'x',\n    gate: true\n  },\n" + ANCHOR),
+        True,
+    ),
+    (
+        "a non-gate entry flipped to gate: true with no inputs",
+        edit("    gate: false,\n", "    gate: true,\n"),
+        True,
+    ),
     ("a Write of a manifest whose new gate has no inputs", write(MANIFEST, NEW_WHOLE), True),
     ("an Edit of the generated lock", edit('"gate": true', '"gate": false', path=LOCK), True),
     ("a Write of the generated lock", write(LOCK, "[]\n"), True),
@@ -172,6 +189,28 @@ CASES = [
     (
         "an edit to the whole-tree gate's run",
         edit("check:ci-whole',\n    gate", "check:ci-whole -- --x',\n    gate"),
+        False,
+    ),
+    (
+        "a new double-quoted gate with inputs",
+        edit(
+            ANCHOR,
+            '  {\n    id: "check:ci-dqok",\n    run: "x",\n    gate: true,\n    paths: ["src/**"],\n  },\n'
+            + ANCHOR,
+        ),
+        False,
+    ),
+    (
+        "a non-gate entry flipped to gate: true with inputs",
+        edit(
+            "    gate: false,\n    leaves: ['tsc'],",
+            "    gate: true,\n    paths: ['src/**'],\n    leaves: ['tsc'],",
+        ),
+        False,
+    ),
+    (
+        "an unrelated field edit of a compliant gate",
+        edit("run: 'npm run check:ci-alpha',", "run: 'npm run check:ci-alpha -- --y',"),
         False,
     ),
     ("an Edit whose old_string is absent", edit("no such text", "x"), False),
