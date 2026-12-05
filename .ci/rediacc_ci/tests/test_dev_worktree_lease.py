@@ -3217,6 +3217,40 @@ def test_gc_superseded_by_removes_the_tree_prints_the_reason_and_the_stop_check_
     assert watch.superseded_commits(gc_repo.root, {sha}, tip) == {sha}
 
 
+def test_gc_superseded_by_pending_refuses_a_lease_with_no_holder_and_no_unlanded_commit(gc_repo):
+    """4d305588.1: `pending:<id>` waives a commit only while that lease is live, as the Stop hook reads it."""
+    tree, sha, _landed = superseded_fixture(gc_repo, "pen1")
+    idle = make_tree(gc_repo, "pen2")
+    reason = "the change waits in another live lease"
+    done = run_gc(
+        gc_repo.root, "--write", "--id", "pen1", "--superseded-by", "%s=pending:pen2" % sha,
+        "--reason", reason,
+    )  # fmt: skip
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "pen2 is not live" in done.stderr
+    assert tree.exists()
+    assert idle.exists()
+    ledger = gc_repo.root / ".git" / lease.RECORD_DIR / "superseded.jsonl"
+    assert not ledger.exists() or sha not in ledger.read_text()
+
+
+def test_control_gc_superseded_by_pending_accepts_a_lease_holding_unlanded_commits(gc_repo):
+    tree, sha, _landed = superseded_fixture(gc_repo, "pen3")
+    other = make_tree(gc_repo, "pen4")
+    spike.write(other / "dup.txt", "other variant\n")
+    spike.must(other, "add", "--", "dup.txt")
+    done = spike.git(other, "commit", "--no-gpg-sign", "-m", "feat: other\n\n%s" % TRAILERS)
+    assert done.returncode == 0, done.stderr
+    assert run_pin_verb(other).returncode == 0
+    done = run_gc(
+        gc_repo.root, "--write", "--id", "pen3", "--superseded-by", "%s=pending:pen4" % sha,
+        "--reason", "the change waits in another live lease",
+    )  # fmt: skip
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert not tree.exists()
+    assert other.exists()
+
+
 def test_gc_superseded_by_accepts_a_change_split_across_two_landed_commits(gc_repo):
     """A lease commit whose paths landed through two commits is waived by naming both with "+"; one alone is refused."""
     tree = make_tree(gc_repo, "sup5")

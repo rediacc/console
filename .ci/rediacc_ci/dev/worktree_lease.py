@@ -2714,6 +2714,19 @@ def _unlanded_of(world, lease_id):
     return {key: list(row["commits"]) for key, row in facts.repos.items() if row["commits"]}
 
 
+def _pending_alive(world, waiting):
+    """ "" when lease `waiting` is live, as the Stop hook's `pending_alive` reads it (a holder or unlanded commits of its own), else why it is not."""
+    if _unlanded_of(world, waiting):
+        return ""
+    path = world.root / spike.HOLDER / waiting
+    record = world.records.get(waiting)
+    if not path.is_dir():
+        return "it has no tree"
+    if _in_use(world, _read_live(world.root), waiting, path, record):
+        return ""
+    return "it has no holder and no unlanded commit"
+
+
 def _touched(repo, sha):
     """The set of paths a commit changes, read verbatim from `-z` output; None when git cannot say, so an empty diff stays distinct from an unreadable one (97b56dda.2)."""
     done = _quiet(repo, "diff-tree", "--no-commit-id", "--name-only", "-z", "-r", "--root", sha)
@@ -2797,6 +2810,13 @@ def _resolve_superseded(world, lease_id, pairs, reason, drops=()):
                 problems.append(
                     "%s names no other lease: %s needs the id of another lease of this store"
                     % (landed, PENDING_PREFIX)
+                )
+                continue
+            alive = _pending_alive(world, waiting)
+            if alive:
+                problems.append(
+                    "%s is not live (%s), so the Stop hook would not waive %s: land its work or name a landed commit"
+                    % (waiting, alive, sha[:SHA_SHOWN])
                 )
                 continue
             named.add(sha)
