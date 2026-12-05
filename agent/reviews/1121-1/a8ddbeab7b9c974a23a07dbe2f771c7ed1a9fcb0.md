@@ -28,4 +28,4 @@ Resolution: open
 Anchor: in-diff
 Claim: The dd8ff8db.2 test asserts only `got.rc != 0`, so it also passes if the verb crashes with an unrelated traceback; the commit's claim that the compile guard exits 1 is not pinned.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed e7cf6de77180e1958ec3107155c290265c35d18e | d778be9d 2026-12-05T17:09:51Z
