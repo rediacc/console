@@ -295,7 +295,7 @@ def recorded(name: str) -> tuple[int, str, str, list[str]]:
     )
 
 
-# `acquire_shfmt` (and its bash twin at `.ci/scripts/lib/toolchain.sh:416`) print this line ONLY when `go` resolves on the curated PATH `an-unacquirable-shfmt` builds (`<fake>/bin:/usr/bin:/bin`): CI's quality-security lane has a system `go` on that minimal PATH, this suite's other hosts need not (`rediacc_ci.core.toolchain.acquire_shfmt`'s own docstring names both, and the golden was re-pinned to CI's fuller form in the same change that added this normalisation). Stripped back out here when THIS run's own PATH will not find `go` either, so the comparison tracks the same fact the subject itself branches on -- `shutil.which("go")` -- rather than pinning one host's answer.
+# `acquire_shfmt` prints this line ONLY when `go` resolves on the curated PATH `an-unacquirable-shfmt` builds (`<fake>/bin:/usr/bin:/bin`): CI's quality-security lane has a system `go` on that minimal PATH, this suite's other hosts need not (`rediacc_ci.core.toolchain.acquire_shfmt`'s own docstring names both, and the golden was re-pinned to CI's fuller form in the same change that added this normalisation). The bash twin at `.ci/scripts/lib/toolchain.sh:416` has NO such line, so it is a deliberate port-only addition: `compare` strips it from the port's stderr before the byte comparison, and asserts it was there exactly when this run's own PATH finds `go` (`shutil.which("go")`, the fact the subject itself branches on), so a port that stopped printing it, or printed it twice, is reported instead of normalised away.
 _GO_CONTEXT_PREFIX = "toolchain: go install ran with "
 _GO_INSTALL_FAILED_LINE = "toolchain: go install shfmt@v%s failed\n" % FIXTURE_VERSION
 
@@ -304,7 +304,21 @@ def compare(tmp_path: pathlib.Path, name: str) -> tuple[int, str, str, list[str]
     want = recorded(name)
     got = run(tmp_path, name)
     if name == "an-unacquirable-shfmt":
-        # The go-environment line carries host paths, so it is asserted by its own case, never frozen.
+        # The go-environment line carries host paths, so it is never frozen; its presence is asserted here and its content by test_a_failed_go_install_names_the_go_environment.
+        context_lines = [
+            line for line in got[2].splitlines() if line.startswith(_GO_CONTEXT_PREFIX)
+        ]
+        go_found = shutil.which("go", path="/usr/bin:/bin") is not None
+        assert len(context_lines) == (1 if go_found else 0), (
+            "%s: the port printed %d go-environment line(s), expected %d (go %s on the curated PATH): %r"
+            % (
+                name,
+                len(context_lines),
+                1 if go_found else 0,
+                "found" if go_found else "absent",
+                context_lines,
+            )
+        )
         got = (
             got[0],
             got[1],
