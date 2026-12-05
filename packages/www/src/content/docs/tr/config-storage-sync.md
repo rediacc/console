@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: tr
-sourceHash: "c105feffbce711ba"
+sourceHash: "8df390b9e7f974a7"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -49,6 +49,17 @@ Gizli değer `REDIACC_MACHINE_SECRET` değişkeninden, yoksa standart girdiden, 
 - **Yazmalar sunucu gerektirir** ve kapalı başarısız olur. Başarılı olan bir komut, değişikliğin sunucuda olduğu anlamına gelir.
 - **Eşzamanlı düzenlemeler**, iki makineden pull, yeniden oynatma ve push ile birleştirilir; böylece başka yerdeki eşzamanlı bir düzenlemenin üzerine yazılmaz.
 - **`remote` bloğu olmayan yerel bir yapılandırma** tamamen çevrimdışı çalışır.
+
+## Mühürlü yerel önbellek
+
+Uzak depo etkinleştirilmiş bir yapılandırma varsayılan olarak diskte mühürlenir. Önbellek dosyasındaki her sır, işletim sistemi anahtarlığında (Secret Service, Keychain, DPAPI veya Linux çekirdek anahtarlığı) tutulan rastgele bir anahtarla şifreli metin olarak saklanır. Makine ve depo adları gibi genel alanlar okunabilir kalır, bu yüzden listelenmeleri anahtar gerektirmez.
+
+- **Mühürleme bir sonraki yazmada olur.** Mevcut bir uzak yapılandırma, önbellek yenilemesi dahil, bir sonraki kaydedilişinde mühürlenir ve `.bak` kopyası mühürlü baytlarla üzerine yazılır. Yerel bir yapılandırma bu yolla mühürlenmez.
+- **İsteğe bağlı ana parola.** `rdc config master-password set` anahtarlık anahtarının üstüne bir parola ekler, `change` ve `remove` onu yönetir. Parola bir istemden veya `--password-file` ile okunur, hiçbir zaman değer alan bir bayraktan okunmaz.
+- **Vazgeçme.** `rdc config seal off` bir yapılandırmayı mühürsüz tutar, `rdc config seal on` onu yeniden mühürler, `rdc config seal status` durumu gösterir.
+- **Anahtarlık anahtarı kaybolursa**, örneğin Linux çekirdek anahtarlığını boşaltan bir yeniden başlatmadan sonra, CLI yapılandırmayı depodan yeniden çeker, yeni bir anahtarla mühürler ve tek bir bildirim yazdırır. Çevrimdışıyken listeleme çalışmaya devam eder ve bir sırrı okumak `rdc vault refresh` komutunu ister. Saklanan API token'ı anahtar kaybından sonra okunamaz, bu yüzden `rdc subscription login` çalıştırılmalıdır.
+- **`REDIACC_SECRET_STORE=file` mühürlemeyi kapatır.** Anahtar yapılandırmanın yanında düz metin olarak dururdu, bu yüzden yazmalar bir bildirimle mühürsüz sürer ve `rdc config seal on` başarısız olur.
+- **Depoyu devre dışı bırakmak** (`rdc vault disable` veya `--local`) yapılandırmanın mührünü kaldırır ve anahtarlık girdisini siler.
 
 ## Neler eşitlenir
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: it
-sourceHash: "c105feffbce711ba"
+sourceHash: "8df390b9e7f974a7"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -49,6 +49,17 @@ Il segreto proviene da `REDIACC_MACHINE_SECRET`, altrimenti dallo standard input
 - **Le scritture richiedono il server** e falliscono in modo sicuro. Un comando riuscito significa che la modifica è sul server.
 - **Le modifiche concorrenti** da due macchine vengono unite con pull, replay e push, quindi una modifica simultanea altrove non viene sovrascritta.
 - **Una configurazione locale** senza blocco `remote` funziona interamente offline.
+
+## Cache locale sigillata
+
+Una configurazione con l'archivio remoto abilitato viene sigillata su disco per impostazione predefinita. Ogni segreto nel file di cache è memorizzato come testo cifrato con una chiave casuale conservata nel portachiavi del sistema operativo (Secret Service, Keychain, DPAPI o il portachiavi del kernel Linux). I campi pubblici, come i nomi di macchine e repository, restano leggibili, quindi elencarli non richiede alcuna chiave.
+
+- **La sigillatura avviene alla scrittura successiva.** Una configurazione remota esistente viene sigillata al salvataggio successivo, compreso un aggiornamento della cache, e la sua copia `.bak` viene sovrascritta con i byte sigillati. Una configurazione locale non viene sigillata in questo modo.
+- **Password principale facoltativa.** `rdc config master-password set` aggiunge una password sopra la chiave del portachiavi, e `change` e `remove` la gestiscono. La password viene letta da un prompt o da `--password-file`, mai da un'opzione con valore.
+- **Disattivare la sigillatura.** `rdc config seal off` lascia una configurazione non sigillata, `rdc config seal on` la sigilla di nuovo e `rdc config seal status` mostra lo stato.
+- **Se la chiave del portachiavi va persa**, per esempio dopo un riavvio che svuota il portachiavi del kernel Linux, la CLI recupera di nuovo la configurazione dall'archivio, la sigilla con una nuova chiave e stampa un avviso. Offline l'elenco continua a funzionare e la lettura di un segreto chiede `rdc vault refresh`. Il token API memorizzato non è leggibile dopo una perdita di chiave, quindi eseguire `rdc subscription login`.
+- **`REDIACC_SECRET_STORE=file` disattiva la sigillatura.** La chiave resterebbe in chiaro accanto alla configurazione, quindi le scritture proseguono senza sigillatura con un avviso e `rdc config seal on` fallisce.
+- **Disabilitare l'archivio** con `rdc vault disable` o `--local` rimuove la sigillatura della configurazione ed elimina la voce del portachiavi.
 
 ## Cosa si sincronizza
 

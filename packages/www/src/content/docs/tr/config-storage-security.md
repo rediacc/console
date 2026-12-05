@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: tr
-sourceHash: "0f9eb655306732c0"
+sourceHash: "5aecfe6eb3f90eb8"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -44,6 +44,7 @@ Kişinin kendi kilidi açık tarayıcısındaki geliştirici araçları, kilit a
 
 - **Silme bilgi gerektirir.** İşlenmiş bir değeri kaldırmak, değerin bilindiğinin kanıtlanmasını gerektirir; bu yüzden kısmi erişimi olan bir ajan alanları sessizce düşüremez.
 - **Dönen token'lar.** Yapılandırma token'ları her istekte döner, ilk kullanımın IP adresine bağlıdır ve 7 gün sonra sona erer.
+- **Durağan halde mühürlü.** yerel önbellek ve token dosyaları sırları yalnızca işletim sistemi anahtarlığındaki bir anahtarla şifreli metin olarak tutar, böylece kopyalanmış bir yapılandırma dosyası veya yedek onları açığa çıkarmaz
 - **İptal.** Bir üyeyi kaldırmak anahtarlarını ve token'larını hemen siler. Zaten çektikleri şey cihazlarında kalır ve bir sonraki anahtar değişikliği, eski anahtarlarının sonraki sürümleri açmasını engeller.
 
 ## Sorun giderme

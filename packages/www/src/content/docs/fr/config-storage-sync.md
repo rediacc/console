@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: fr
-sourceHash: "c105feffbce711ba"
+sourceHash: "8df390b9e7f974a7"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -49,6 +49,17 @@ Le secret provient de `REDIACC_MACHINE_SECRET`, sinon de l'entrée standard, sin
 - **Les écritures exigent le serveur** et échouent de façon fermée. Une commande qui a réussi signifie que la modification est sur le serveur.
 - **Les modifications concurrentes** depuis deux machines sont fusionnées par récupération, rejeu et envoi : une modification simultanée ailleurs n'est donc pas écrasée.
 - **Une configuration locale** sans bloc `remote` fonctionne entièrement hors ligne.
+
+## Cache local scellé
+
+Une configuration dont le store distant est activé est scellée sur le disque par défaut. Chaque secret du fichier de cache est stocké sous forme de texte chiffré avec une clé aléatoire conservée dans le trousseau du système (Secret Service, Keychain, DPAPI ou le trousseau du noyau Linux). Les champs publics, comme les noms de machines et de dépôts, restent lisibles : les lister ne demande aucune clé.
+
+- **Le scellement a lieu à la prochaine écriture.** Une configuration distante existante est scellée à son prochain enregistrement, y compris lors d'un rafraîchissement du cache, et sa copie `.bak` est écrasée par les octets scellés. Une configuration locale n'est pas scellée ainsi.
+- **Mot de passe maître facultatif.** `rdc config master-password set` ajoute un mot de passe par-dessus la clé du trousseau, et `change` et `remove` le gèrent. Le mot de passe est lu depuis une invite ou depuis `--password-file`, jamais depuis une option avec valeur.
+- **Désactiver le scellement.** `rdc config seal off` laisse une configuration non scellée, `rdc config seal on` la scelle de nouveau, et `rdc config seal status` affiche l'état.
+- **Si la clé du trousseau est perdue**, par exemple après un redémarrage qui vide le trousseau du noyau Linux, la CLI récupère à nouveau la configuration depuis le store, la scelle sous une nouvelle clé et affiche un avis. Hors ligne, le listage fonctionne toujours et la lecture d'un secret demande `rdc vault refresh`. Le jeton d'API stocké n'est plus lisible après une perte de clé : exécuter `rdc subscription login`.
+- **`REDIACC_SECRET_STORE=file` désactive le scellement.** La clé reposerait en clair à côté de la configuration, donc les écritures continuent sans scellement avec un avis, et `rdc config seal on` échoue.
+- **Désactiver le store** avec `rdc vault disable` ou `--local` descelle la configuration et supprime l'entrée du trousseau.
 
 ## Ce qui est synchronisé
 

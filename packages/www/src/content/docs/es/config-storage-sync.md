@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: es
-sourceHash: "c105feffbce711ba"
+sourceHash: "8df390b9e7f974a7"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -49,6 +49,17 @@ El secreto se toma de `REDIACC_MACHINE_SECRET`, o en su defecto de la entrada es
 - **Las escrituras requieren el servidor** y fallan de forma cerrada. Un comando que terminó bien significa que el cambio está en el servidor.
 - **Las ediciones simultáneas** desde dos máquinas se combinan mediante pull, repetición y push, de modo que una edición simultánea en otro sitio no se sobrescribe.
 - **Una configuración local** sin bloque `remote` funciona por completo sin conexión.
+
+## Caché local sellada
+
+Una configuración con el almacén remoto activado se sella en disco de forma predeterminada. Cada secreto del archivo de caché se guarda como texto cifrado bajo una clave aleatoria que reside en el llavero del sistema operativo (Secret Service, Keychain, DPAPI o el llavero del kernel de Linux). Los campos públicos, como los nombres de máquinas y repositorios, siguen siendo legibles, así que listarlos no requiere clave.
+
+- **El sellado ocurre en la siguiente escritura.** Una configuración remota existente se sella la próxima vez que se guarda, incluida una actualización de la caché, y su copia `.bak` se sobrescribe con los bytes sellados. Una configuración local no se sella de este modo.
+- **Contraseña maestra opcional.** `rdc config master-password set` añade una contraseña sobre la clave del llavero, y `change` y `remove` la gestionan. La contraseña se lee desde un aviso interactivo o desde `--password-file`, nunca desde una opción con valor.
+- **Desactivar el sellado.** `rdc config seal off` mantiene una configuración sin sellar, `rdc config seal on` la vuelve a sellar y `rdc config seal status` muestra el estado.
+- **Si se pierde la clave del llavero**, por ejemplo tras un reinicio que vacía el llavero del kernel de Linux, la CLI vuelve a recuperar la configuración del almacén, la sella con una clave nueva e imprime un aviso. Sin conexión, listar sigue funcionando y la lectura de un secreto pide `rdc vault refresh`. El token de API guardado no se puede leer tras una pérdida de clave, así que hay que ejecutar `rdc subscription login`.
+- **`REDIACC_SECRET_STORE=file` desactiva el sellado.** La clave quedaría en texto plano junto a la configuración, así que las escrituras continúan sin sellar con un aviso, y `rdc config seal on` falla.
+- **Desactivar el almacén** con `rdc vault disable` o `--local` quita el sellado de la configuración y elimina la entrada del llavero.
 
 ## Qué se sincroniza
 

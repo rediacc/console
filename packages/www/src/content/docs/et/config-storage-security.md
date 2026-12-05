@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: et
-sourceHash: "0f9eb655306732c0"
+sourceHash: "5aecfe6eb3f90eb8"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -44,6 +44,7 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 
 - **Kustutamine nõuab teadmist.** Salvestatud väärtuse eemaldamine nõuab väärtuse teadmise tõestamist, seega ei saa osalise ligipääsuga agent väljasid vaikselt maha jätta.
 - **Roteeruvad tokenid.** Konfiguratsiooni tokenid roteeruvad igal päringul, on seotud esmakasutuse IP-aadressiga ja aeguvad 7 päeva pärast.
+- **Suletud puhkeolekus.** kohalik vahemälu ja tokenifailid hoiavad saladusi ainult šifreeritud kujul operatsioonisüsteemi võtmehoidla võtmega, nii et kopeeritud konfiguratsioonifail või varukoopia neid ei paljasta
 - **Tühistamine.** Liikme eemaldamine kustutab tema võtmed ja tokenid kohe. See, mille ta juba tõmbas, jääb tema seadmesse ning järgmine võtme vahetus hoiab ta vana võtme hilisemaid versioone avamast.
 
 ## Probleemide lahendamine

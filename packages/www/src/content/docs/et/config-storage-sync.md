@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: et
-sourceHash: "c105feffbce711ba"
+sourceHash: "8df390b9e7f974a7"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -49,6 +49,17 @@ Saladus tuleb muutujast `REDIACC_MACHINE_SECRET`, muidu standardsisendist, muidu
 - **Kirjutused vajavad serverit** ja ebaõnnestuvad suletult. Õnnestunud käsk tähendab, et muudatus on serveris.
 - **Samaaegsed muudatused** kahes masinas ühendatakse tõmbamise, kordusesituse ja pushiga, seega ei kirjutata mujal tehtud samaaegset muudatust üle.
 - **Kohalik konfiguratsioon** ilma plokita `remote` töötab täielikult võrguühenduseta.
+
+## Suletud kohalik vahemälu
+
+Kaugsalvestusega konfiguratsioon suletakse kettal vaikimisi. Iga vahemälufailis olev saladus on salvestatud šifreeritud kujul juhusliku võtmega, mida hoitakse operatsioonisüsteemi võtmehoidlas (Secret Service, Keychain, DPAPI või Linuxi tuuma võtmehoidla). Avalikud väljad, näiteks masinate ja hoidlate nimed, jäävad loetavaks, nii et nende loetlemiseks pole võtit vaja.
+
+- **Sulgemine toimub järgmisel kirjutamisel.** Olemasolev kaugkonfiguratsioon suletakse järgmisel salvestamisel, sealhulgas vahemälu värskendamisel, ja selle `.bak`-koopia kirjutatakse üle suletud baitidega. Kohalikku konfiguratsiooni nii ei suleta.
+- **Valikuline peaparool.** `rdc config master-password set` lisab võtmehoidla võtme peale parooli ning `change` ja `remove` haldavad seda. Parool loetakse küsimuse kaudu või failist `--password-file`, mitte kunagi väärtusega lipust.
+- **Loobumine.** `rdc config seal off` jätab konfiguratsiooni sulgemata, `rdc config seal on` sulgeb selle uuesti ja `rdc config seal status` näitab olekut.
+- **Kui võtmehoidla võti kaob**, näiteks pärast taaskäivitust, mis tühjendab Linuxi tuuma võtmehoidla, tõmbab CLI konfiguratsiooni salvest uuesti, sulgeb selle uue võtmega ja prindib ühe teate. Võrguühenduseta loetlemine toimib edasi ja saladuse lugemine viitab käsule `rdc vault refresh`. Salvestatud API tokenit ei saa pärast võtme kadumist lugeda, seega tuleb käivitada `rdc subscription login`.
+- **`REDIACC_SECRET_STORE=file` keelab sulgemise.** Võti asuks konfiguratsiooni kõrval avatekstina, seega kirjutamine jätkub suletuseta koos teatega ja `rdc config seal on` ebaõnnestub.
+- **Salve keelamine** käsuga `rdc vault disable` või `--local` eemaldab konfiguratsiooni sulgemise ja kustutab võtmehoidla kirje.
 
 ## Mis sünkroonitakse
 

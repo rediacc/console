@@ -42,6 +42,7 @@ Developer tools on a person's own unlocked browser, a script running in the page
 
 - **Deletion needs knowledge.** Removing a committed value requires proving the value was known, so an agent with partial access cannot silently drop fields.
 - **Rotating tokens.** Config tokens rotate on every request, are bound to the IP address of first use and expire after 7 days.
+- **Sealed at rest.** The local cache and token files hold secrets only as ciphertext under a key in the OS keyring, so a copied config file or backup does not expose them
 - **Revocation.** Removing a member deletes their keys and tokens at once. What they already pulled stays on their device, and the next key change keeps their old key from opening later versions.
 
 ## Troubleshooting

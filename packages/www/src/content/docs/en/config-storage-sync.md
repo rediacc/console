@@ -48,6 +48,17 @@ The secret comes from `REDIACC_MACHINE_SECRET`, else standard input, else a hidd
 - **Concurrent edits** from two machines are merged by pull, replay and push, so a simultaneous edit elsewhere is not overwritten.
 - **A local config** with no `remote` block works fully offline.
 
+## Sealed local cache
+
+A remote-enabled config is sealed on disk by default. Every secret in the cache file is stored as ciphertext under a random key kept in the OS keyring (Secret Service, Keychain, DPAPI or the Linux kernel keyring). Public fields such as machine and repository names stay readable, so listing them needs no key.
+
+- **Sealing happens on the next write.** An existing remote config is sealed the next time it is saved, a cache refresh included, and its `.bak` copy is overwritten with the sealed bytes. A local config is not sealed this way.
+- **Optional master password.** `rdc config master-password set` adds a password on top of the keyring key, and `change` and `remove` manage it. The password is read from a prompt or from `--password-file`, never from a value flag.
+- **Opt out.** `rdc config seal off` keeps a config unsealed, `rdc config seal on` seals it again, and `rdc config seal status` shows the state.
+- **If the keyring key is lost**, for example after a reboot that empties the Linux kernel keyring, the CLI pulls the config from the store again, seals it under a new key and prints one notice. Offline, listing still works and a secret read asks for `rdc vault refresh`. The stored API token cannot be read after a key loss, so run `rdc subscription login`.
+- **`REDIACC_SECRET_STORE=file` disables sealing.** The key would rest in plaintext beside the config, so writes continue unsealed with a notice, and `rdc config seal on` fails.
+- **Disabling the store** with `rdc vault disable` or `--local` unseals the config and removes the keyring entry.
+
 ## What syncs
 
 Everything in a config syncs, except these device-local fields: `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier`, `account.accountServer` and `account.e2ePublicKey`.

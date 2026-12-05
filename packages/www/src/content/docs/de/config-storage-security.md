@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.3
 language: de
-sourceHash: "0f9eb655306732c0"
+sourceHash: "5aecfe6eb3f90eb8"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -44,6 +44,7 @@ Entwicklerwerkzeuge im eigenen entsperrten Browser einer Person, ein Skript, das
 
 - **Löschen braucht Wissen.** Das Entfernen eines committeten Werts erfordert den Nachweis, dass der Wert bekannt war, sodass ein Agent mit Teilzugriff nicht unbemerkt Felder verwerfen kann.
 - **Rotierende Token.** Config-Token rotieren bei jeder Anfrage, sind an die IP-Adresse der ersten Nutzung gebunden und laufen nach 7 Tagen ab.
+- **Versiegelt im Ruhezustand.** Der lokale Cache und die Token-Dateien enthalten Geheimnisse nur als Chiffretext unter einem Schlüssel im Schlüsselbund des Betriebssystems, sodass eine kopierte Konfigurationsdatei oder ein Backup sie nicht preisgibt
 - **Widerruf.** Das Entfernen eines Mitglieds löscht dessen Schlüssel und Token sofort. Was es bereits abgerufen hat, bleibt auf seinem Gerät, und der nächste Schlüsselwechsel verhindert, dass sein alter Schlüssel spätere Versionen öffnet.
 
 ## Fehlerbehebung
