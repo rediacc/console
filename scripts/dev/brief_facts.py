@@ -15,6 +15,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DEFAULT_WINDOW = "24 hours ago"
 _ALLOWED = re.compile(r"^[A-Za-z0-9 :\-]{1,60}$")
+# A number as git reads it in a date: `3`, `14:00`, `2026-12-01`, `1st`, `3pm`. A word that merely holds a digit (`backup2`, `v2`) is a topic.
+_NUMBER = re.compile(r"^\d+(?::\d+)*(?:-\d+)*(?:st|nd|rd|th|am|pm)?$", re.IGNORECASE)
 _LAST = re.compile(r"^last (\d+ (?:minute|hour|day|week)s?)$", re.IGNORECASE)
 _SINCE = re.compile(r"^since (.+)$", re.IGNORECASE)
 LOG_FORMAT = "--format=%h %cI %s"
@@ -117,7 +119,7 @@ def validate_window(raw: str) -> str:
     if m:
         text = f"{m.group(1)} ago"
     if text.startswith("-") or not all(
-        w.lower() in _DATE_WORDS or any(c.isdigit() for c in w) for w in text.split()
+        w.lower() in _DATE_WORDS or _NUMBER.match(w) for w in text.split()
     ):
         raise ValueError(f"refused time window: {raw!r}")
     return text

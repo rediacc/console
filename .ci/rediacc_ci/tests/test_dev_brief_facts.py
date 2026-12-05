@@ -89,7 +89,9 @@ def test_the_gather_line_runs_with_no_argument(monkeypatch) -> None:
     assert mod.main(["--until", "x"]) == 2
 
 
-@pytest.mark.parametrize("topic", ["backup", "licensing", "the website", "CI speed"])
+@pytest.mark.parametrize(
+    "topic", ["backup", "licensing", "the website", "CI speed", "backup2", "v2", "3x", "since v2"]
+)
 def test_a_topic_is_refused_as_a_window(topic) -> None:
     """A plain word reads to git as no date at all, so it is refused and becomes the topic filter brief.md describes (review 86284d28.2)."""
     with pytest.raises(ValueError, match="refused time window"):
@@ -97,7 +99,19 @@ def test_a_topic_is_refused_as_a_window(topic) -> None:
 
 
 @pytest.mark.parametrize(
-    "window", ["yesterday", "3 days ago", "last week", "since monday", "since dec 1", "noon"]
+    "window",
+    [
+        "yesterday",
+        "3 days ago",
+        "last week",
+        "since monday",
+        "since dec 1",
+        "noon",
+        "2026-12-01",
+        "14:00",
+        "since 3pm",
+        "dec 1st",
+    ],
 )
 def test_date_words_stay_accepted(window) -> None:
     """Control for the topic refusal: the date words git reads keep working."""
