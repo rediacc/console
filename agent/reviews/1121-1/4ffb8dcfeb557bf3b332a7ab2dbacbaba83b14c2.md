@@ -22,4 +22,4 @@ Body-Sig: 6249bfd5df8445bc
 Anchor: in-diff
 Claim: The module header says "The source datastores are detached and kept" as an unconditional fact, but after this commit the detach loop can leave some datastores attached (tryStep returns false and stillAttached is filled), so the header no longer describes all outcomes.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 00f3ff219881391ad195d49fb8c73f5bd156373a | d778be9d 2026-12-05T20:26:32Z
