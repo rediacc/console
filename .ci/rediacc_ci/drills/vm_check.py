@@ -4949,8 +4949,8 @@ class VmCheck:
             "head": self.head,
             "dirty": self.dirty_fn(self.root, surfaces),
             "inputs": self.inputs,
-            # Absent when `surfaces.inputs_by` is not there or gave nothing: a receipt without `inputsBy` is judged whole-tier (D2).
-            **({"inputsBy": self.inputs_by} if self.inputs_by is not None else {}),
+            # Absent when `surfaces.inputs_by` is not there or gave nothing (None or an empty map): a receipt without `inputsBy` is judged whole-tier (D2).
+            **({"inputsBy": self.inputs_by} if self.inputs_by else {}),
             "surfaces": surfaces,
             "submodules": {
                 trigger.RENET_SUBMODULE: {

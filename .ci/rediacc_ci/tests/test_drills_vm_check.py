@@ -6051,6 +6051,17 @@ def test_a_receipt_has_no_inputs_by_without_the_function(
     assert "inputsBy" not in receipt
 
 
+@pytest.mark.parametrize("gave", [None, {}])
+def test_a_receipt_has_no_inputs_by_when_the_function_gives_nothing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, gave: Any
+) -> None:
+    """Review 71c7e56c.1: `inputs_by` present but answering None or an empty map gave nothing, so the receipt carries no `inputsBy` and is judged whole-tier. CONTROL: test_a_receipt_carries_inputs_by_when_surfaces_gives_it."""
+    monkeypatch.setattr(vm_check.trigger, "inputs_by", lambda _root: gave, raising=False)
+    rc, out, receipt = run_check(tmp_path, make_world(tmp_path))
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert "inputsBy" not in receipt, receipt.get("inputsBy")
+
+
 def test_kept_clone_dir_follows_the_ci_quick_formula(tmp_path: pathlib.Path) -> None:
     live = tmp_path / "live"
     live.mkdir()
