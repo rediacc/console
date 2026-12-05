@@ -229,7 +229,7 @@
     },
     "pr.consumed-names": {
       "canonical": ".claude/agents/pr-babysitter.md",
-      "sha": "17c3558073a2",
+      "sha": "4e059ce9e043",
       "atoms": [
         "MAX+1 over the names already consumed by PR heads",
         "git fetch origin --prune"

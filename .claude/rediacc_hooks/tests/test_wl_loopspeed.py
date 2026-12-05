@@ -424,7 +424,7 @@ def test_a_full_stop_run_carries_receipt_behind_and_still_allows(tmp_path):
 
 
 def test_the_stop_reads_the_receipt_on_every_stop_and_names_no_backup_push():
-    """The development tree pushes as a backup on the session-default-1 cadence and opens no PR, so no stop holds the receipt note back or advises a no-PR backup push: receipt-behind is read unconditionally and `backup-push` is no key of the hook."""
+    """The development tree pushes as a backup on the session-default-1 cadence and holds at most one draft PR beside the open one (its pushes need only ci:quick, operator ruling ASKED:2026-12-05), so no stop holds the receipt note back or advises a no-PR backup push: receipt-behind is read unconditionally and `backup-push` is no key of the hook."""
     source = (STOP_DIR / "wl_checks.py").read_text(encoding="utf-8")
     assert "_rb = wl_loopspeed.receipt_behind(root)" in source
     assert '"backup-push"' not in source

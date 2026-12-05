@@ -8,7 +8,7 @@ fixed lifecycle events and apply regardless of what Claude decides to do." So th
 WHAT IT REFUSES, and nothing more: a PERMISSION-SEEKING question about committing, branching, pushing, opening a PR or merging, OR a routing question about where a task's work should happen (new worktree, a lease, or the current checkout). The lead stays in the main checkout and writers get leases through /writers-now (agent/plans/PLAN-worktree-lease.md Design 6), so the routing question stays settled now that a lease exists. CLAUDE.md settles all of those the same way -- "verified work is committed right away, in small reviewable commits on the single current branch" (session default 1, 2026-09-25), "ask for the big-bang, not for permission to
 patch one thing", and (2026-09-16, live) "[a worktree/branch routing question] shouldn't have asked ... it has big-bang answering usually" -- so asking costs the operator a round trip to repeat a rule they already wrote down.
 
-AND PUSH TIMING (operator ruling ASKED:2026-10-08T10:25Z, "It should not be even askable also for other/future sessions as well"): a question asking WHEN or WHETHER to push or open the PR, in any spelling. The two-tree loop and its hooks decide that (agent/plans/PLAN-simple-two-tree-loop.md: the development tree pushes as a backup on the session-default-1 cadence and opens no PR, promote opens the next PR, and the landing tree pushes the fixes of the one PR it lands), so it gets its own answer, PUSH_MESSAGE, and is checked before the permission rule. A question that only DESCRIBES a push inside a design ("the landing tree adds the fix to the PR and pushes, and development picks it up later?") asks nothing about timing and passes. The PUSH TIMING block below carries the shapes and the measurements that motivated them.
+AND PUSH TIMING (operator ruling ASKED:2026-10-08T10:25Z, "It should not be even askable also for other/future sessions as well"): a question asking WHEN or WHETHER to push or open the PR, in any spelling. The two-tree loop and its hooks decide that (agent/plans/PLAN-simple-two-tree-loop.md: the development tree pushes as a backup on the session-default-1 cadence and carries at most one draft PR, promote opens the next PR, and the landing tree pushes the fixes of the one PR it lands), so it gets its own answer, PUSH_MESSAGE, and is checked before the permission rule. A question that only DESCRIBES a push inside a design ("the landing tree adds the fix to the PR and pushes, and development picks it up later?") asks nothing about timing and passes. The PUSH TIMING block below carries the shapes and the measurements that motivated them.
 
 THE MATCH IS NARROW ON PURPOSE, and the narrowness is the whole design. A hook that swallows legitimate questions is worse than the nagging it replaces, because the operator never learns what was suppressed. Two independent conditions must BOTH hold:
 
@@ -285,10 +285,11 @@ sessions as well").
 
   Development tree (the main checkout): push the branch as a backup on the
   session-default-1 cadence (an epic milestone, at least every 2 hours of
-  committed work, before a stop that leaves unpushed commits). It opens no PR:
-  the next PR opens through `./run.sh worktree landing --promote` once the
-  release is green and every plan on the branch is code-complete, and the Stop
-  hook names that step.
+  committed work, before a stop that leaves unpushed commits). It carries at
+  most one draft PR, whose pushes need only ci:quick (the vm receipt gates the
+  ready flip and the merge; ruling ASKED:2026-12-05), and the next PR opens
+  through `./run.sh worktree landing --promote` once the release is green and
+  every plan on the branch is code-complete, and the Stop hook names that step.
 
   Landing tree: push each verified fix to the one open PR; the Stop hook's
   landing step names the next move (watch, fix, merge, release, hotfix).

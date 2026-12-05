@@ -100,7 +100,7 @@ def text_checks() -> None:
     control("today's merge text offers /pr-merge", "run /pr-merge" in M.V_LOOP_NEXT_MERGE % fields)
     backup = M.V_LOOP_NEXT_NO_PR_BACKUP % {"branch": "1120-2", "ahead": 2}
     control(
-        "the development arm names the backup push and opens no PR",
+        "the development arm names the backup push and leaves the PR to promote",
         "git push -u origin 1120-2" in backup and "gh pr create" not in backup,
     )
 
