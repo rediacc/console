@@ -1,21 +1,25 @@
-## SESSION d778be9d 2026-12-05T11:33:30Z
+## SESSION d778be9d 2026-12-05T15:09:00Z
 
-# STATE d778be9d (2026-12-05 ~11:30Z, 1121-1, PR #607)
+# STATE d778be9d (2026-12-05 15:08Z, 1121-1, PR #607) -- operator AWAY since 15:07Z
 
 ## Big pieces
-- Land queue (drainer running, waiter bz9qbxzai): 508 (plan groups MG1-5), 525 (guard parser), 546 (gc fix), 565/594 (vm_check), 574-592 + 595 (sweeper fixes, pid<=0 sweep), 593 (preview prep). 583 conflicts with 525 in `_sanctioned`: keep both sides.
-- Sweeper ad5284c86514d1bf1 finished; its 31 item leases relayed to bz9qbxzai.
-- VM e2e writer a3f15bad3fb0a0e0d (#129b8bbe) fixing 3 red legs; then vm:check --failed in /home/developer/console-proof, then bench+hostinger proof (holds #30c9c400 #5373b742 #d5ec3e09).
-- Trust writer a41bf3ca78ba08163 and guard writer af0730bdf533ab8a9 running.
-- Preview: [?] #ed941bbf signer design, DEFAULT (b); resume a214faa9ba42c969a with the answer.
+- Landing queue drain (waiter bz9qbxzai), then ci:quick, review-records commit and the push of 1121-1.
+- Live proof: vm:check --failed in /home/developer/console-proof, then bench + hostinger.
+- Merge groups (#9ad8fc32): 508 in queue, 509/510 held.
+
+## Overnight
+- Landed so far today incl. 525 (shared guard parser), 530, 541; repaired and requeued 539, 542, 551, 552, 556, 558, 568, 571, 604 (account + i18n gate repair).
+- Decided under the DEFAULT rule: preview signer option (b), short-lived prod Worker per preview (#ed941bbf); preview move complete in lease 593, live proof needs preview-certify.yml on main.
+- Operator ruling this session: commit-message guardrails options 1+2+brief (#62954783), writer a33fc41f3915a34fe building.
+- Fail-open sweep: leases 605, 606, 607 queued (607 commit 9226677582 carries a foreign message body; fix correct; recorded on #90d49350, no amend).
+- Parked for the operator: old CLOUDFLARE_API_TOKEN_PREVIEW revoke via ./run.sh rotation (#6c5338c1).
 
 ## Owed ticks
-- #59543607 #6a0321df #fff5064e and each Fixes-Review id of a lease close with the landed sha once that lease lands.
-- #187d5725 (renet drainer) closes when 530/539 land; 530 landed (#571b1c9c).
+- Every queued lease's items close with the landed sha when its entry lands (all tied to worker:bz9qbxzai).
+- Review backlog #3d8a8d76: 679/680 reviewed; records commit after a green ci:quick receipt, then lease 510 (rule v).
 
 ## Next action
-1. On bz9qbxzai wake: route each red entry to its writer, tick items with landed shas, review-mark Fixes-Review ids.
-2. After 546 lands: pytest test_dev_worktree_refresh.py -k rebase_by_hand (HOLD #ab1ffa71: no gc --write before).
-3. After 525 lands: fix #f71672a0.
-4. Then gen-docs --write (591), i18n:generate-hashes (#06ca9b72), gen:gates-lock, fresh ci:quick, push 1121-1.
-5. Leftover: stash@{0} duplicates 595 content; a98c00f8.1/.3 unstaffed; ask operator 94e06f3d.4, aa3bebf9.2.
+1. On bz9qbxzai wake or a writer report: queue the lease, route reds to their writer, tick with landed shas.
+2. After 546 lands: rebase_by_hand gc tests (HOLD #ab1ffa71, no gc --write before).
+3. Queue drained: gen-docs --write, i18n:generate-hashes, gen:gates-lock, fresh ci:quick, review-commit, push 1121-1.
+4. Then the proof cycle; k8s-multinode CSI bug #da8abcc1 needs a writer (renet reads kubelet root-dir from node k3s config).
