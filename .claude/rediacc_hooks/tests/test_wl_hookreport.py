@@ -215,6 +215,30 @@ def test_control_a_blocked_stop_in_both_ledgers_counts_once(tree):
     assert "stops: 0 passing (0.0 s), 1 blocked (5.0 s)" in part, part
 
 
+def test_c52b8fba_1_blocklog_just_before_its_timing_row_is_the_same_stop(tree):
+    """The blocklog row is written during the stop and the timing row at its exit, so a blocked stop's blocklog row sits seconds BEFORE its timing row, in the first stop of a session as in any other; a blocklog row with no timing row after it within the stop's reach (older than the timing feature) still counts."""
+    root, _rows, _trap = tree
+    ledgers = root / "ledgers"
+    ledgers.mkdir()
+    _jsonl(
+        ledgers / "wl.stoptime-deadbeef.jsonl",
+        [
+            {"at": stamp(1, 1), "blocked": True, "lead_key": "judge", "ms": {"judge": 5000}},
+            {"at": stamp(0.5, 1), "blocked": True, "lead_key": "judge", "ms": {"judge": 7000}},
+        ],
+    )
+    _jsonl(
+        ledgers / "wl.blocklog-deadbeef.jsonl",
+        [
+            {"at": stamp(3), "key": "old", "ms": {"judge": 1000}},
+            {"at": stamp(1), "key": "judge", "ms": {"judge": 5000}},
+            {"at": stamp(0.5), "key": "judge", "ms": {"judge": 7000}},
+        ],
+    )
+    part = section(text_of(tree, stop_dir=ledgers), "Stop-check timing")
+    assert "stops: 0 passing (0.0 s), 3 blocked (13.0 s)" in part, part
+
+
 def test_quiet_gates_need_runs_and_no_failure():
     receipts = [{"gates": {"a": 1, "b": 1}, "failed": []} for _ in range(5)]
     receipts.append({"gates": {"a": 1, "b": 1}, "failed": ["b"]})

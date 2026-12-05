@@ -24,7 +24,7 @@ agent/plans/PLAN-tooling-code-reduction.md CR8, design D6 second half. CR7 made 
                  from .ci/config/gate-costs.json.
   slow guards    the guards the ledger lists under `slow` (over dispatch.SLOW_MS), by count and p50.
 
-STOP-CHECK TIMING (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.8). Every stop writes one `.stoptime-<me8>.jsonl` row (`{at, blocked, lead_key, ms}`, wl_checks.stoptime) beside its `.blocklog-<me8>.jsonl`, in the stop-hook ledger directory (wl_store.ledger_dir). The Stop-check section reads both over the last STOP_WINDOW_DAYS days: per run_stop segment the total seconds, p50, p90 and max, then the passing and blocked totals and `stopP50Ms`, the p50 of the whole-stop time. A session's blocklog rows count only before its first timing row (the older history), so no blocked stop is counted twice. No row at all prints "no stop rows in the window", never a zero.
+STOP-CHECK TIMING (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.8). Every stop writes one `.stoptime-<me8>.jsonl` row (`{at, blocked, lead_key, ms}`, wl_checks.stoptime) beside its `.blocklog-<me8>.jsonl`, in the stop-hook ledger directory (wl_store.ledger_dir). The Stop-check section reads both over the last STOP_WINDOW_DAYS days: per run_stop segment the total seconds, p50, p90 and max, then the passing and blocked totals and `stopP50Ms`, the p50 of the whole-stop time. A blocklog row is paired with the blocked timing row that closes the same stop (written seconds after it, within STOP_PAIR_SECONDS) and counts only when it has none (the older history), so no blocked stop is counted twice. No row at all prints "no stop rows in the window", never a zero.
 
 THE SNAPSHOT. The ledger is gitignored local state, so CI cannot read it. `--snapshot` folds it into `.ci/config/hook-ledger.json` (per-chain run counts and latency percentiles, per-guard fire counts and slow counts over the whole inventory, the overlap pairs), with no session id in it: the repository is public. The freshness registry (.ci/config/freshness.json) runs `--check-snapshot` nightly, which refuses a snapshot older than SNAPSHOT_MAX_DAYS, an empty
 window, or an inventory that drifted from the guards on disk.
@@ -458,32 +458,43 @@ def stop_ledger_dir(root=CHECKOUT):
         return None
 
 
+STOP_PAIR_SECONDS = 1800
+
+
 def stop_rows(stop_dir, now=None, days=STOP_WINDOW_DAYS):
-    """[(blocked, ms)] of every stop in the last `days` days under `stop_dir`: each `.stoptime-*` row, and each `.blocklog-*` row of the same session written before that session's first timing row (all of them for a session with no timing file). `ms` is the row's {segment: ms} map."""
+    """[(blocked, ms)] of every stop in the last `days` days under `stop_dir`: each `.stoptime-*` row, and each `.blocklog-*` row that has no timing row of its own. The blocklog row is written DURING a blocked stop and the timing row at its exit, so a blocklog row belongs to the first still-unclaimed blocked timing row of the same session at or after it within `STOP_PAIR_SECONDS`; only a row with no such partner (a stop older than the timing file) is counted from the blocklog. `ms` is the row's {segment: ms} map."""
     if stop_dir is None:
         return []
     stop_dir = pathlib.Path(stop_dir)
     now = now or datetime.datetime.now(datetime.UTC)
     since = now - datetime.timedelta(days=days)
+    reach = datetime.timedelta(seconds=STOP_PAIR_SECONDS)
     out = []
-    first_timed: dict[str, datetime.datetime] = {}
+    blocked_timed: dict[str, list[datetime.datetime]] = {}
     for path in sorted(stop_dir.glob("*.stoptime-*.jsonl")):
         me8 = path.name.rsplit(".stoptime-", 1)[1].removesuffix(".jsonl")
         for r in read_jsonl(path):
             at = _parse_ts(r.get("at"))
             if at is None or not isinstance(r.get("ms"), dict):
                 continue
-            first_timed[me8] = min(first_timed.get(me8, at), at)
+            if r.get("blocked"):
+                blocked_timed.setdefault(me8, []).append(at)
             if at >= since:
                 out.append((bool(r.get("blocked")), r["ms"]))
     for path in sorted(stop_dir.glob("*.blocklog-*.jsonl")):
         me8 = path.name.rsplit(".blocklog-", 1)[1].removesuffix(".jsonl")
-        cut = first_timed.get(me8)
+        free = sorted(blocked_timed.get(me8, []))
+        stamped = []
         for r in read_jsonl(path):
             at = _parse_ts(r.get("at"))
-            if at is None or at < since or not isinstance(r.get("ms"), dict):
+            if at is not None and isinstance(r.get("ms"), dict):
+                stamped.append((at, r))
+        for at, r in sorted(stamped, key=lambda t: t[0]):
+            partner = next((t for t in free if at <= t <= at + reach), None)
+            if partner is not None:
+                free.remove(partner)
                 continue
-            if cut is None or at < cut:
+            if at >= since:
                 out.append((True, r["ms"]))
     return out
 
