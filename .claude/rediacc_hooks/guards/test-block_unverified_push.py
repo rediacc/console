@@ -1586,6 +1586,23 @@ cases.extend(
         ),
         (None, GM.tree_chain_between(["c", "b"], "a", "c"), "chain: no `from` below `to` is None"),
         (None, GM.tree_chain_between(["b", "a"], "a", "c"), "chain: no `to` is None"),
+        # 004b0e11.1: S is the start tree, W widens the carry file, the second S reverts W, T is the head. The chain
+        # starts at the OLDEST S so W is judged; the newest S gave [S, T] and the range passed as one shrink step.
+        (
+            ["S", "W", "S", "T"],
+            GM.tree_chain_between(["T", "S", "W", "S"], "S", "T"),
+            "chain: a revert to the start tree keeps the widening commit (004b0e11.1)",
+        ),
+        (
+            ["S", "B", "T"],
+            GM.tree_chain_between(["T", "B", "S", "Z"], "S", "T"),
+            "chain: a start tree seen once gives the plain chain",
+        ),
+        (
+            None,
+            GM.tree_chain_between(["S", "T"], "S", "T"),
+            "chain: a start tree only above `to` is None",
+        ),
     ]
 )
 

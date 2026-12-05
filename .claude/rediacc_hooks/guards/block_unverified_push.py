@@ -1137,11 +1137,13 @@ def carry_step_problem(paths, old, new, judged):
 
 
 def tree_chain_between(newest_first, frm, to):
-    """The first-parent tree chain from `frm` to `to`, oldest first, read off `newest_first` (the `%T` lines of `git log --first-parent HEAD`); consecutive repeats (an empty commit) collapse. None when the list holds no `to` with a `frm` below it, and the caller then judges the range as one step. PURE; the twin is scripts/ci-runner/advance-carry.ts `treeChainBetween`."""
+    """The first-parent tree chain from `frm` to `to`, oldest first, read off `newest_first` (the `%T` lines of `git log --first-parent HEAD`); consecutive repeats (an empty commit) collapse. None when the list holds no `to` with a `frm` below it, and the caller then judges the range as one step. `frm` is matched at its OLDEST occurrence (004b0e11.1): a tree is not a commit, and a revert that restores the start tree puts a second `frm` above the commits that widened the carry file, so the newest match would drop them from the per-commit judgment. The oldest match may reach past the real start, which only judges more commits (the stricter answer). PURE; the twin is scripts/ci-runner/advance-carry.ts `treeChainBetween`."""
     try:
         top = newest_first.index(to)
-        bottom = newest_first.index(frm, top + 1)
+        bottom = len(newest_first) - 1 - newest_first[::-1].index(frm)
     except ValueError:
+        return None
+    if bottom <= top:
         return None
     out: list[str] = []
     for t in reversed(newest_first[top : bottom + 1]):
