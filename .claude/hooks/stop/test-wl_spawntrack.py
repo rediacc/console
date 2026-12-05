@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 
+import wl_checks
 import wl_spawntrack as ST
 
 _REAL = pathlib.Path(__file__).resolve()
@@ -158,6 +159,18 @@ check(
 for abbr in ("e.g.", "i.e.", "E.g.", "cf.", "vs."):
     evs, rid = spawn("Take #%s. Do not touch the gen step, %s Finding #%s." % (A, abbr, B))
     check("abbreviation: %s does not end the excluding sentence" % abbr, (len(evs), rid), (1, A))
+# wl_checks.claimed_text splits a line itself, so the abbreviation rule lives in ONE splitter both read (c52b8fba-class residual of 9435cbf5.1)
+for abbr in ("e.g.", "i.e.", "cf.", "vs."):
+    check(
+        "claimed_text: %s does not end the excluding sentence" % abbr,
+        B in wl_checks.claimed_text("Do not touch the gen step, %s Finding #%s." % (abbr, B)),
+        False,
+    )
+check(
+    "claimed_text: a plain period ends it, so the next sentence is a claim",
+    B in wl_checks.claimed_text("Do not touch the gen step. Finding #%s." % B),
+    True,
+)
 evs, rid = spawn("Take #%s. Do not touch the gen step. Finding #%s." % (A, B))
 check(
     "abbreviation twin: a plain period ends it, so the next sentence is a claim and two items are named",
@@ -322,12 +335,26 @@ S.load = spy
 out = {"cwd": os.getcwd()}
 if mode == "spawn-path":
     out["path"] = str(C.worklist_for(C.project_start()))
-elif mode == "fold":
+elif mode in ("fold", "stop"):
     import wl_report as WR
 
-    # The call wl_report makes after a subagent stops: its own `_fold` wrapper over the project root of the event's cwd.
-    root = C.project_root(C.project_start({"cwd": os.getcwd()}))
-    out["err"] = WR._fold(str(root), me, aid, "Finished; nothing is left.", "", "", False)
+    if mode == "fold":
+        # The call wl_report makes after a subagent stops: its own `_fold` wrapper over the project root of the event's cwd.
+        root = C.project_root(C.project_start({"cwd": os.getcwd()}))
+        out["err"] = WR._fold(str(root), me, aid, "Finished; nothing is left.", "", "", False)
+    else:
+        # The whole SubagentStop handler: it derives the root itself from the event's cwd, so a regression in that derivation moves the fold to another store.
+        real_fold = WR._fold
+
+        def spy_fold(root, *a, **k):
+            out["fold_root"] = str(root)
+            return real_fold(root, *a, **k)
+
+        WR._fold = spy_fold
+        WR.handle_subagent_stop(
+            {"cwd": os.getcwd(), "agent_id": aid, "session_id": me, "last_assistant_message": "Finished; nothing is left."}
+        )
+        out["err"] = ""
     out["items"] = [
         {"id": r["id"], "state": r["state"], "lastnote": r.get("lastnote") or ""}
         for r in real_load(C.worklist_for(C.project_start()), sync=False).items
@@ -415,6 +442,23 @@ with tempfile.TemporaryDirectory() as td:
     check(
         "rails: the wake timer's store lookup is the same store file",
         sorted(set(wake.get("seen") or [None])),
+        [spawn_path],
+    )
+
+    stop = rail_probe("stop", elsewhere, env)
+    check(
+        "rails: the whole SubagentStop handler runs from a different cwd",
+        (stop.get("cwd"), stop.get("err")),
+        (str(elsewhere), ""),
+    )
+    check(
+        "rails: the handler hands the fold the project root, not the stray cwd",
+        pathlib.Path(stop.get("fold_root") or "/").resolve(),
+        project.resolve(),
+    )
+    check(
+        "rails: the handler's own root derivation reaches the spawn tracker's store file",
+        sorted(set(stop.get("seen") or [None])),
         [spawn_path],
     )
 

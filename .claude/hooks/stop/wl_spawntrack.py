@@ -36,10 +36,6 @@ FINDING_RE = re.compile(r"(?<![0-9a-z.])[0-9a-f]{8}\.\d+(?!\d)(?!\.\d)")
 # The states an item can be leased from: open and already leased. Done, deferred and tombstoned items are left alone.
 LEASABLE = (" ", ">")
 NOTE_PREFIX = "spawn-track:"
-# A sentence break inside a line: end punctuation, blanks, then a capital, a backtick, a bracket or an emphasis mark. Not before `#`, so "Excluded: #a. #b" stays one excluded sentence (the same rule `wl_checks.claimed_text` splits with).
-SENTENCE_BREAK = re.compile(r"(?<=[.!?])[ \t]+(?=[A-Z`(\[*_])")
-# The abbreviations whose period ends no sentence. `wl_checks.claimed_text` splits each line again with its own break rule, so the period is taken off here, before either split sees it: "gen step, e.g. Finding #a." stays one sentence.
-ABBREVIATION = re.compile(r"\b(e\.g|i\.e|vs|cf)\.(?=[ \t])", re.IGNORECASE)
 
 
 class MissingAgentIdError(ValueError):
@@ -60,7 +56,7 @@ def claimed(text: str) -> str:
     """`wl_checks.claimed_text` read sentence by sentence: each sentence of a line goes on its own line first, so exclusion wording drops only its own sentence, never a claim beside it on a one-line brief."""
     import wl_checks as K
 
-    return K.claimed_text(SENTENCE_BREAK.sub("\n", ABBREVIATION.sub(r"\1", str(text or ""))))
+    return K.claimed_text("\n".join(K.split_sentences(str(text or ""))))
 
 
 def refs(text: str) -> dict:

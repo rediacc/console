@@ -1832,6 +1832,14 @@ _EXCLUSION_WORDING = re.compile(
 
 # A sentence break inside a line: end punctuation, blanks, then a capital, a backtick, a bracket or an emphasis mark. Never before `#`, so "Excluded: #a. #b" stays one excluded sentence (the rule wl_spawntrack.claimed reads with).
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])[ \t]+(?=[A-Z`(\[*_])")
+# The abbreviations whose period ends no sentence: "gen step, e.g. Finding #a." stays one sentence.
+ABBREVIATION = re.compile(r"\b(?:e\.g|i\.e|vs|cf)\.(?=[ \t])", re.IGNORECASE)
+
+
+def split_sentences(text):
+    """The sentences of one line: `SENTENCE_BREAK` splits, an abbreviation's period (`ABBREVIATION`) never does. The one splitter `claimed_text` and `wl_spawntrack.claimed` both read."""
+    shielded = ABBREVIATION.sub(lambda m: m.group(0).replace(".", "\x00"), text)
+    return [part.replace("\x00", ".") for part in SENTENCE_BREAK.split(shielded)]
 
 
 # A sentence that goes on with the list before it (`Excluded: #a. Also #b.`) belongs to that sentence (review 422263e8.2).
@@ -1868,7 +1876,7 @@ def claimed_text(text):
                 continue
         if in_block:
             continue
-        sentences = _join_continuations(SENTENCE_BREAK.split(stripped))
+        sentences = _join_continuations(split_sentences(stripped))
         # A lead-in is a line ending in `:` with exclusion wording in ANY of its sentences (`Excluded: #a. See the plans:`); it opens the excluded block after the claims before it (review 422263e8.1).
         if stripped.endswith(":") and any(_EXCLUSION_WORDING.search(s) for s in sentences):
             in_block = True
