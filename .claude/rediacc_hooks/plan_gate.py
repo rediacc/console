@@ -1,15 +1,17 @@
-"""The plan gate (box L2 of agent/plans/PLAN-plan-per-pr-loop.md): a console PR merges when its one plan has every box ticked, or when its body says why it merges otherwise.
+"""The plan gate (box L2 of agent/plans/PLAN-plan-per-pr-loop.md): which plans a console PR works, and whether its merge lights a plan group that still has open boxes.
 
-THE LINK. A PR names its plan with one `Plan: agent/plans/PLAN-<slug>.md` line in its body. `.claude/hooks/post-bash/refresh_pr_body.py` writes that line from the head of the plan queue (`agent/plans/QUEUE.md`, read by `queue`: its hand-ordered `## Promoted` list first, then the `## Generated` one `wl_planqueue` renders) on the first push that finds the body without one, and never rewrites it after that: the link is set once and is then the PR's own, so a queue edit mid-PR cannot re-point a PR at another plan. A multi-plan PR merges only when its body carries an `Operational-Reason:` line and every box of every named plan is ticked, and a PR with an open box never merges: since agent/plans/PLAN-simple-two-tree-loop.md B8 the `Operational-Reason:` line admits no open box, and a plan an earlier merged PR already named is refused (one PR per plan).
+THE MERGE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). Each `### Phase` heading of a live plan is a group, and its `[wire]` box is the step that switches the group's code on. `plan_merge_refusal` asks `rediacc_ci.quality.plan_groups.verdict`: a group lit at the head with an open box that the PR touches is refused, a shipped group the PR reopens is refused, and a dark group merges freely, so a plan may span PRs while each group lights in exactly one. `.ci/config/plan-groups.json` `mode` decides whether those rows refuse (`block`) or only print (`advisory`). No PR body line admits a merge (R7): the `Operational-Reason:` bypass and the one-PR-per-plan read of merged PRs are gone.
+
+THE LINK. A PR names its plan with one `Plan: agent/plans/PLAN-<slug>.md` line in its body. `.claude/hooks/post-bash/refresh_pr_body.py` writes that line from the head of the plan queue (`agent/plans/QUEUE.md`, read by `queue`: its hand-ordered `## Promoted` list first, then the `## Generated` one `wl_planqueue` renders) on the first push that finds the body without one, and never rewrites it after that: the link is set once and is then the PR's own, so a queue edit mid-PR cannot re-point a PR at another plan. The link scopes the Stop hook and P-A1 (`pr_plan_set`); it no longer decides the merge.
 
 THE ONE BOX PARSER. Boxes are counted by `wl_planfile.plan_boxes` (the Stop hook's parser, which `check_plan_boxes.py` and `.ci/config/plan-boxes.json` also use), cross-checked against `wl_planfile.raw_box_counts`, its dumber line count: the larger open count wins, so a parser that stops seeing a box cannot turn an open plan into a finished one. A plan with no
 boxes at all proves nothing and is refused rather than read as finished.
 
 WHICH COPY OF THE PLAN. `rev` names the commit whose copy is judged (`git show <rev>:<path>`), which is what the merge lands; "" reads the working tree. A moved plan (a `Status: moved` stub with `Moved-To:`) is followed once.
 
-FAILS CLOSED. A body that could not be read, a plan that does not exist, a parser that does not import: each is a refusal with its reason, never an allow.
+FAILS CLOSED. A plan that does not exist or a parser that does not import is a problem with its reason, never a finished plan; in block mode a plan-group verdict that cannot run is a refusal.
 
-THE PLAN SET. `pr_plan_set` closes the PR's plans over their unfinished prerequisites (operator ruling 7 of agent/plans/PLAN-stop-hook-one-plan-scope.md), and the merge gate, P-A1 and the Stop hook all read it, so the three count the same plans.
+THE PLAN SET. `pr_plan_set` closes the PR's plans over their unfinished prerequisites (operator ruling 7 of agent/plans/PLAN-stop-hook-one-plan-scope.md), and P-A1 and the Stop hook both read it, so the two count the same plans.
 
 Used by `block_admin_merge` (every `gh pr merge` on the console PR) and `block_push_to_protected_branch` (the fast-forward fallback's last condition).
 """
@@ -24,12 +26,11 @@ from rediacc_hooks import commit_policy, syspath
 
 QUEUE_REL = "agent/plans/QUEUE.md"
 
-# `Plan:` and `Operational-Reason:` at the start of a body line, tolerating list, quote and bold markup before or around the label.
+# `Plan:` at the start of a body line, tolerating list, quote and bold markup before or around the label.
 PLAN_LINE = re.compile(r"(?m)^[ \t>*_-]*Plan\*{0,2}:\*{0,2}[ \t]*(.*?)[ \t]*$")
-OPERATIONAL_REASON = re.compile(r"(?m)^[ \t>*_-]*Operational-Reason\*{0,2}:\*{0,2}[ \t]*\S")
 PLAN_PATH = re.compile(r"^agent/plans/(?:_done/)?PLAN-[A-Za-z0-9._-]+\.md$")
 
-# Machine-written blocks of a PR body. Their text is generated from other sources (worklist items, commit subjects), so a `Plan:` or `Operational-Reason:` inside one is not the PR's own statement.
+# Machine-written blocks of a PR body. Their text is generated from other sources (worklist items, commit subjects), so a `Plan:` inside one is not the PR's own statement.
 GENERATED_BLOCK = re.compile(r"(?ms)^<!-- ([a-z-]+):begin -->$.*?^<!-- \1:end -->$")
 
 STATUS = re.compile(r"(?m)^\*{0,2}Status\*{0,2}:[ \t]*([A-Za-z-]+)")
@@ -110,10 +111,6 @@ def body_plans(body: str) -> list[str]:
             if value:
                 found.append(value)
     return found
-
-
-def has_operational_reason(body: str) -> bool:
-    return bool(OPERATIONAL_REASON.search(own_text(body)))
 
 
 def with_plan_line(body: str, plan: str) -> str:
@@ -216,9 +213,9 @@ def _plandeps():
 def pr_plan_set(root: str, body: str | None, rev: str = "") -> tuple[tuple[str, ...], list[str]]:
     """(plans, problems): the plans a PR works (operator ruling 7 of agent/plans/PLAN-stop-hook-one-plan-scope.md, 2026-10-03).
 
-    The body's own `Plan:` plans (every one it names; a multi-plan body is admitted only with `Operational-Reason:`, which is `plan_merge_refusal`'s question), or `queue_head(root)` when the body names none or is None, closed over every UNFINISHED plan they depend on, transitively, through `Depends-On:` edges and task refs (`wl_plandeps.Graph`, resolved at plan level). A prerequisite is finished when its Status is finished (`Graph.is_complete`) or every box is ticked (`open_boxes` at `rev`); a held one is not finished, so it stays in. The tuple is ordered prerequisites first (a deepest-first walk), so its first member is the plan to work first.
+    The body's own `Plan:` plans (every one it names), or `queue_head(root)` when the body names none or is None, closed over every UNFINISHED plan they depend on, transitively, through `Depends-On:` edges and task refs (`wl_plandeps.Graph`, resolved at plan level). A prerequisite is finished when its Status is finished (`Graph.is_complete`) or every box is ticked (`open_boxes` at `rev`); a held one is not finished, so it stays in. The tuple is ordered prerequisites first (a deepest-first walk), so its first member is the plan to work first.
 
-    `problems` names every cycle and every dependency that does not resolve to a live or finished plan (dangling, withdrawn, ambiguous), each with the depending plan's path, and the graph not loading at all. Each reader fails closed on a problem: the hook reports it, P-A1 and the merge gate refuse on it. The Stop hook (`wl_prscope.loop_state`), P-A1 (`check_plan_implementation.clock_scope`) and the merge gate (`plan_merge_refusal`) all call this, so the three count the same set.
+    `problems` names every cycle and every dependency that does not resolve to a live or finished plan (dangling, withdrawn, ambiguous), each with the depending plan's path, and the graph not loading at all. Each reader fails closed on a problem: the hook reports it and P-A1 refuses on it. The Stop hook (`wl_prscope.loop_state`) and P-A1 (`check_plan_implementation.clock_scope`) both call this, so the two count the same set.
 
     The dependency graph is read from the working tree; box completeness is read at `rev`.
     """
@@ -320,159 +317,106 @@ def writer_startable(text: str) -> bool:
     return any(not _LEAD_BOX.search(ln) and br.startable(ln) for ln in opened)
 
 
-MERGED_PR_LIMIT = 1000
-MERGED_PR_WIDEN = 4
-# The widening stops here: a list that still fills this limit refuses with a stated reason rather than asking gh for ever more rows (b9b00cb1.3).
-MERGED_PR_CEILING = 64000
+# The branch a console PR merges into; the plan-group verdict is judged between its merge base with the head and the head (merge groups D3).
+MERGE_BASE_REF = "origin/main"
+# The gate's switch: `mode` is `advisory` (the rows print, nothing is refused) or `block` (the rows refuse). Read here as plain JSON so the mode is known even when the gate module cannot be imported.
+GROUPS_CONFIG_REL = ".ci/config/plan-groups.json"
+GROUPS_MODES = ("advisory", "block")
+# The verdict rows that refuse a merge in block mode: a lit group with an open box the PR touches, and a shipped group the PR reopens (R2, R6).
+BLOCK_KINDS = ("refused", "shipped-reopened")
+# A plan first seen on or after the shape date that breaks the plan shape refuses in every mode (operator addition 2026-12-05).
+EVERY_MODE_KINDS = ("shape",)
+# How many advisory rows the stderr notice quotes before it points at the CLI for the rest.
+ADVISORY_SHOW = 5
 
 
-def merged_plan_prs(root: str) -> tuple[list[tuple[int, list[str]]] | None, str]:
-    """([(number, plans)], "") for every merged PR of the repository, each with the plans its body's own `Plan:` lines name; (None, why) when gh cannot answer, or when the list still fills MERGED_PR_CEILING (an older PR may be cut off, so the answer is refused, not guessed). The first `gh pr list` asks for MERGED_PR_LIMIT; a list that fills its limit may have cut an older PR off, so the call is repeated with the limit widened MERGED_PR_WIDEN times until gh answers fewer rows than it was asked for (12e42ca1.2: a fixed cap refused every merge once the repository held that many merged PRs). Each call is retried once after a 2 s pause on a transient 5xx."""
+def groups_mode(root: str) -> tuple[str, str]:
+    """(mode, "") from GROUPS_CONFIG_REL under `root`, or ("", why) when it is missing, not JSON, or names no known mode."""
     import json
-    import subprocess
-    import time
 
+    path = pathlib.Path(root) / GROUPS_CONFIG_REL
     try:
-        retry = syspath.import_from_ci("rediacc_ci.core.gh_retry")
-    except ImportError as exc:
-        return None, "gh_retry could not be imported (%s)" % str(exc)[:120]
-
-    def fetch(limit: int) -> tuple[list | None, str]:
-        argv = [
-            "gh",
-            "pr",
-            "list",
-            "--state",
-            "merged",
-            "--limit",
-            str(limit),
-            "--json",
-            "number,body",
-        ]
-
-        def once() -> subprocess.CompletedProcess:
-            return subprocess.run(
-                argv, cwd=root, capture_output=True, text=True, timeout=30, check=False
-            )
-
-        try:
-            # A transient 5xx is retried once after a 2 s pause; a 4xx answers at once, and a spawn failure raises past the retry.
-            proc = retry.retry_transient(
-                once,
-                lambda done: (
-                    None if done.returncode == 0 else (done.stderr or done.stdout or "failed")
-                ),
-                attempts=2,
-                sleep=lambda _scheduled: time.sleep(2),
-            )
-        except (OSError, subprocess.SubprocessError) as exc:
-            return None, "gh could not run: %s" % exc
-        if proc.returncode != 0:
-            return None, (proc.stderr or "").strip()[:200] or "gh exited %d" % proc.returncode
-        try:
-            rows = json.loads(proc.stdout or "[]")
-        except ValueError:
-            return None, "gh answered something that is not JSON"
-        if not isinstance(rows, list):
-            return None, "gh answered something that is not a list"
-        return rows, ""
-
-    limit = MERGED_PR_LIMIT
-    while True:
-        rows, why = fetch(limit)
-        if rows is None:
-            return None, why
-        if len(rows) < limit:
-            break
-        if limit >= MERGED_PR_CEILING:
-            return (
-                None,
-                "gh still filled its limit of %d merged PRs, so the list may be cut off" % limit,
-            )
-        limit = min(limit * MERGED_PR_WIDEN, MERGED_PR_CEILING)
-    return [
-        (int(row.get("number") or 0), body_plans(row["body"]))
-        for row in rows
-        if isinstance(row, dict) and isinstance(row.get("body"), str)
-    ], ""
-
-
-def plan_merge_refusal(root: str, pr_body: str | None, rev: str = "", merged=None) -> str:
-    """ "" when the PR may merge on its plans, else the reason it may not.
-
-    ONE PR PER PLAN (agent/plans/PLAN-simple-two-tree-loop.md ruling 4, box B8): every plan the body names must have every box ticked at `rev` ("" = the working tree under `root`), and no earlier merged PR's `Plan:` line may have named it already. `merged` is that list, [(number, plans)] as `merged_plan_prs` returns it; None reads it from gh, and an unreadable answer refuses (the gate fails closed). A body naming more than one plan is refused unless it carries an `Operational-Reason:` line (the operator-added plans of the plan set); that line no longer admits an open box, and keeps only its fast-forward fallback role (.claude/commands/pr-merge.md step 3), which also admits a body that names no plan at all. Every unfinished prerequisite in the plan set's closure is checked too.
-    """
-    if not isinstance(pr_body, str):
-        return "the PR body could not be read, so its plan cannot be checked"
-    reason = has_operational_reason(pr_body)
-    plans = body_plans(pr_body)
-    if not plans:
-        if reason:
-            return ""
-        return "the PR body names no plan (`Plan: agent/plans/PLAN-<slug>.md`) and carries no `Operational-Reason:` line"
-    if len(plans) > 1 and not reason:
-        return (
-            "the PR body names %d plans (%s); a multi-plan PR records an `Operational-Reason:` line"
-            % (
-                len(plans),
-                ", ".join(plans),
-            )
+        mode = json.loads(path.read_text(encoding="utf-8")).get("mode")
+    except (OSError, ValueError, AttributeError) as exc:
+        return "", "%s is unreadable (%s)" % (GROUPS_CONFIG_REL, type(exc).__name__)
+    if mode not in GROUPS_MODES:
+        return "", "%s names mode %r, not one of %s" % (
+            GROUPS_CONFIG_REL,
+            mode,
+            ", ".join(GROUPS_MODES),
         )
-    for rel in plans:
-        if not PLAN_PATH.match(rel) or os.path.isabs(rel) or ".." in rel.split("/"):
-            return "the `Plan:` line names `%s`, not agent/plans/PLAN-<slug>.md" % rel
-    if merged is None:
-        merged, err = merged_plan_prs(root)
-        if merged is None:
-            return (
-                "the merged PRs could not be read, so one PR per plan cannot be checked: %s" % err
+    return mode, ""
+
+
+def _advise(text: str) -> None:
+    import sys
+
+    print("plan groups (advisory, refuses nothing): %s" % text, file=sys.stderr)
+
+
+def plan_merge_refusal(root: str, pr_body: str | None = None, rev: str = "") -> str:
+    """ "" when the PR may merge on its plans, else the reason it may not, naming every refusing group.
+
+    THE RULE IS THE PLAN GROUP (merge groups R2, R6; operator rulings 2026-12-05 #9ad8fc32). `rediacc_ci.quality.plan_groups.verdict` judges every live plan's groups between the merge base of MERGE_BASE_REF and `rev` ("" reads HEAD) under `root`. A group lit at `rev` with an open box that the PR touches is `refused`, a group that shipped lit and complete and that the PR reopens is `shipped-reopened`, and a dark group merges freely, so a half-built feature rides a PR as long as nothing switches it on. `pr_body` is not read: no body line admits a merge (R7), and the parameter stays for the two callers' signature.
+
+    THE MODE DECIDES (operator decision 2026-12-05). In `block` mode the refused and shipped-reopened rows refuse, and a gate module that does not import, a revision that does not resolve, a tree with no live plan or an unreadable wiring file is a refusal with its reason (fail closed). In `advisory` mode those rows and errors print to stderr and nothing is refused. A `shape` row refuses in both modes. A mode that cannot be read refuses: without it the gate cannot tell which reading applies.
+    """
+    del pr_body
+    mode, why = groups_mode(root)
+    if not mode:
+        return "the plan-group mode cannot be read: %s; the merge gate fails closed" % why
+    block = mode == "block"
+    try:
+        groups = syspath.import_from_ci("rediacc_ci.quality.plan_groups")
+    except (ImportError, SystemExit) as exc:
+        text = (
+            "the plan-group gate (rediacc_ci.quality.plan_groups) could not be imported (%s), so the merge cannot be judged"
+            % (str(exc)[:160] or type(exc).__name__)
+        )
+        if block:
+            return text
+        _advise(text)
+        return ""
+    try:
+        verdict = groups.verdict(MERGE_BASE_REF, rev or "HEAD", root)
+    except groups.CannotRunError as exc:
+        text = "the plan groups cannot be judged: %s" % exc
+    except (groups.UnknownReadError, OSError, ValueError, KeyError) as exc:
+        text = "the plan groups could not be read (%s: %s), so the merge cannot be judged" % (
+            type(exc).__name__,
+            str(exc)[:200],
+        )
+    else:
+        text = ""
+    if text:
+        if block:
+            return text
+        _advise(text)
+        return ""
+    rows = verdict.of(*(BLOCK_KINDS + EVERY_MODE_KINDS if block else EVERY_MODE_KINDS))
+    if not block:
+        quiet = verdict.of(*BLOCK_KINDS)
+        if quiet:
+            _advise(
+                "%d row(s) would refuse in block mode, e.g. %s; every row: `npm run check:ci-plan-groups`"
+                % (len(quiet), " | ".join(r.line() for r in quiet[:ADVISORY_SHOW]))
             )
-    for rel in plans:
-        earlier = sorted(n for n, named in merged if rel in named)
-        if earlier:
-            return "`%s` already rode PR #%d; a plan rides exactly one PR (ruling 4)" % (
-                rel,
-                earlier[-1],
-            )
-    for rel in plans:
-        opened, done, why = open_boxes(root, rel, rev)
-        if why:
-            return why
-        if opened:
-            return (
-                "`%s` has %d open box(es) of %d; the merge gate requires every box ticked, and `Operational-Reason:` admits none"
-                % (
-                    rel,
-                    opened,
-                    opened + done,
-                )
-            )
-    # Operator ruling 7 (2026-10-03): the PR's plan set holds every unfinished prerequisite, and a ticked plan whose prerequisite is open does not merge.
-    owner = plans[0] if len(plans) == 1 else ", ".join(plans)
-    members, problems = pr_plan_set(root, pr_body, rev)
-    if problems:
-        return "the PR's plan set cannot be trusted: %s" % "; ".join(problems)
-    for member in members:
-        if member in plans:
-            continue
-        opened, done, why = open_boxes(root, member, rev)
-        if why:
-            return "`%s`, a prerequisite of `%s`: %s" % (member, owner, why)
-        if opened:
-            return "`%s` is a prerequisite of `%s` and has %d open box(es) of %d" % (
-                member,
-                owner,
-                opened,
-                opened + done,
-            )
-    return ""
+    if not rows:
+        return ""
+    return (
+        "%d plan group row(s) refuse the merge in %s mode (new work goes in a new phase; a half-built group stays dark): %s"
+        % (
+            len(rows),
+            mode,
+            " | ".join(row.line() for row in rows),
+        )
+    )
 
 
 __all__ = [
     "QUEUE_REL",
     "body_plans",
     "exists_at",
-    "has_operational_reason",
     "open_boxes",
     "plan_merge_refusal",
     "pr_plan_set",

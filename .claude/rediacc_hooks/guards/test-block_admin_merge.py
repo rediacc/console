@@ -86,22 +86,48 @@ def _git(repo, *args):
     return proc.stdout.strip()
 
 
-def _make_checkout():
-    """A checkout on BRANCH whose plans are committed and published as `origin/<BRANCH>`; the open plan is ticked in the working tree only, which the gate must not count."""
+# The plan gate is the plan-group verdict (merge groups R2), judged between `origin/main` and the PR head and switched by `.ci/config/plan-groups.json` `mode`: advisory prints the rows and refuses nothing, block refuses a lit group with an open box the PR touches.
+GROUPS_CONFIG = ".ci/config/plan-groups.json"
+
+
+def groups_config(mode):
+    return json.dumps({"mode": mode, "wiring": ["packages/cli/src/cli.ts"]})
+
+
+def write_groups_config(root, mode="advisory"):
+    """The mode file in a world built elsewhere (the VM and two-tree worlds): the gate reads it from the working tree, and with no plan there the verdict cannot run, which advisory mode admits."""
+    path = pathlib.Path(root) / GROUPS_CONFIG
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(groups_config(mode), encoding="utf-8")
+
+
+def _make_checkout(mode="advisory", plans=None):
+    """A checkout on BRANCH: `origin/main` is a seed commit holding the mode file, and the plans are committed on top and published as `origin/<BRANCH>`, so every plan group is new in the PR. The open plan is ticked in the working tree only, which the gate must not count."""
+    plans = PLANS if plans is None else plans
     d = pathlib.Path(tempfile.mkdtemp(prefix="checkout-", dir=RUN_TMP))
     _git(d, "init", "-q", "--initial-branch=%s" % BRANCH)
-    for rel, text in PLANS.items():
+    (d / GROUPS_CONFIG).parent.mkdir(parents=True, exist_ok=True)
+    (d / GROUPS_CONFIG).write_text(groups_config(mode), encoding="utf-8")
+    _git(d, "add", "--", GROUPS_CONFIG)
+    _git(d, "commit", "-q", "-m", "seed")
+    _git(d, "update-ref", "refs/remotes/origin/main", "HEAD")
+    for rel, text in plans.items():
         (d / rel).parent.mkdir(parents=True, exist_ok=True)
         (d / rel).write_text(text, encoding="utf-8")
-    _git(d, "add", "--", *PLANS)
+    _git(d, "add", "--", *plans)
     _git(d, "commit", "-q", "-m", "plans")
     _git(d, "update-ref", "refs/remotes/origin/%s" % BRANCH, "HEAD")
-    (d / PLAN_OPEN).write_text(PLANS[PLAN_OPEN].replace("- [ ]", "- [x]"), encoding="utf-8")
+    if PLAN_OPEN in plans:
+        (d / PLAN_OPEN).write_text(PLANS[PLAN_OPEN].replace("- [ ]", "- [x]"), encoding="utf-8")
     (d / QUEUE_REL).write_text(QUEUE_TEXT % "low", encoding="utf-8")
     return d
 
 
 CHECKOUT = _make_checkout()
+# Block mode with PLAN_OPEN's group lit (no wire box) and its open box new in the PR: refused whatever the body says.
+BLOCK_OPEN = _make_checkout("block")
+# Block mode with every plan ticked: nothing to refuse.
+BLOCK_DONE = _make_checkout("block", {k: v for k, v in PLANS.items() if k != PLAN_OPEN})
 
 GH_STUB = r"""#!/usr/bin/env python3
 import json, os, sys
@@ -134,63 +160,48 @@ STUB_DIR = pathlib.Path(tempfile.mkdtemp(prefix="stub-", dir=RUN_TMP))
 MERGE = "gh pr merge 7 --repo %s --rebase --auto" % GH_REPO
 
 CASES = [
-    # (name, command, FX_BODY or None for an unreadable body, expected verdict)
-    ("open boxes and no Operational-Reason", MERGE, "Plan: %s" % PLAN_OPEN, "plan"),
-    # PLAN-simple-two-tree-loop B8: `Operational-Reason:` admits no open box any more; it keeps only the fast-forward fallback role.
+    # (name, command, FX_BODY or None for an unreadable body, expected verdict, checkout)
+    # Advisory mode: the rows print and nothing is refused, whatever the body names or omits.
+    ("advisory: an open plan named", MERGE, "Plan: %s" % PLAN_OPEN, "past", CHECKOUT),
+    ("advisory: no Plan line", MERGE, "Prose only.", "past", CHECKOUT),
+    ("advisory: an empty body", MERGE, "", "past", CHECKOUT),
+    ("advisory: the body cannot be read", MERGE, None, "past", CHECKOUT),
+    ("advisory: two plans", MERGE, "Plan: %s, %s" % (PLAN_DONE, PLAN_OPEN), "past", CHECKOUT),
+    # Block mode: PLAN_OPEN's group is lit with an open box the PR adds, so the merge is refused; the working-tree tick does not count.
+    ("block: a lit group with an open box", MERGE, "Plan: %s" % PLAN_OPEN, "plan", BLOCK_OPEN),
     (
-        "open boxes with an Operational-Reason are still refused",
+        "block: the body naming another plan changes nothing",
         MERGE,
-        "Plan: %s\nOperational-Reason: the last box is a live run after merge" % PLAN_OPEN,
+        "Plan: %s" % PLAN_DONE,
         "plan",
+        BLOCK_OPEN,
     ),
+    # Merge groups R7: no body line admits a merge.
     (
-        "every box ticked with an Operational-Reason",
+        "block: an Operational-Reason line admits nothing",
         MERGE,
-        "Plan: %s\nOperational-Reason: GitHub cannot rebase this PR" % PLAN_DONE,
-        "past",
-    ),
-    ("every box ticked", MERGE, "Prose first.\n\n**Plan:** `%s`" % PLAN_DONE, "past"),
-    ("no Plan line and no Operational-Reason", MERGE, "Prose only.", "plan"),
-    ("an empty body", MERGE, "", "plan"),
-    ("the body cannot be read", MERGE, None, "plan"),
-    (
-        "two plans and no Operational-Reason",
-        MERGE,
-        "Plan: %s\nPlan: %s" % (PLAN_DONE, PLAN_OPEN),
+        "Plan: %s\nOperational-Reason: GitHub cannot rebase this PR" % PLAN_OPEN,
         "plan",
+        BLOCK_OPEN,
     ),
+    ("block: an unreadable body is refused on the groups", MERGE, None, "plan", BLOCK_OPEN),
     (
-        "two plans with an Operational-Reason, one with an open box",
-        MERGE,
-        "Plan: %s, %s\nOperational-Reason: #591 finishes as-is" % (PLAN_DONE, PLAN_OPEN),
-        "plan",
-    ),
-    (
-        "two ticked plans are refused: a plan rides one PR",
-        MERGE,
-        "Plan: %s, %s" % (PLAN_DONE, PLAN_DONE2),
-        "plan",
-    ),
-    (
-        "two plans, one open at the head, are refused",
-        MERGE,
-        "Plan: %s, %s" % (PLAN_DONE2, PLAN_OPEN),
-        "plan",
-    ),
-    ("a Plan line naming no plan path", MERGE, "Plan: the one about merges", "plan"),
-    ("a plan that does not exist", MERGE, "Plan: agent/plans/PLAN-fx-missing.md", "plan"),
-    (
-        "an immediate merge is judged too",
+        "block: an immediate merge is judged too",
         "gh pr merge 7 --repo %s --rebase" % GH_REPO,
         "Plan: %s" % PLAN_OPEN,
         "plan",
+        BLOCK_OPEN,
     ),
-    # A submodule PR names no plan; the gate is the console PR's.
+    # Control: block mode with every group complete admits.
+    ("block: every box ticked", MERGE, "Plan: %s" % PLAN_DONE, "past", BLOCK_DONE),
+    ("block: every box ticked, no Plan line", MERGE, "Prose only.", "past", BLOCK_DONE),
+    # A submodule PR is not plan-gated, even in block mode.
     (
         "a submodule PR is not plan-gated",
         "gh pr merge 7 --repo %s --rebase --auto" % RENET_REPO,
         "",
         "past",
+        BLOCK_OPEN,
     ),
 ]
 
@@ -254,8 +265,8 @@ def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None, smoke="SUC
 
 fails = 0
 verdicts = set()
-for name, command, body, want in CASES:
-    rc, err = run(command, body)
+for name, command, body, want, root in CASES:
+    rc, err = run(command, body, root=root)
     got = "plan" if (rc != 0 and PLAN_MARK in err) else "past"
     verdicts.add(got)
     ok = got == want
@@ -336,7 +347,7 @@ for name, smoke, receipt, want in PREVIEW_CASES:
         print("    rc=%d stderr: %s" % (rc, err.strip().splitlines()[:3]))
 
 # ---- the VM receipt (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)) ------------
-# A green, preview-smoked console PR whose body carries an Operational-Reason, so the plan gate and the preview admit it and the VM arm is the first that can refuse. The head is the push guard's own console-shaped `world()` with a CLI change; `refused` means the refusal carries VM_MARK, `passes` that it does not (the merge is still refused further down by the review arm, which is not this block's subject).
+# A green, preview-smoked console PR in a world whose plan-group mode is advisory, so the plan gate and the preview admit it and the VM arm is the first that can refuse. The head is the push guard's own console-shaped `world()` with a CLI change; `refused` means the refusal carries VM_MARK, `passes` that it does not (the merge is still refused further down by the review arm, which is not this block's subject).
 VM_MARK = "needs a VERIFIED vm:check receipt covering the PR head"
 # The arm after the VM one: a head the VM arm admits is refused here, so this line is positive proof the VM arm was passed rather than something else refusing first.
 NEXT_ARM_MARK = "fails the per-commit review precondition"
@@ -361,6 +372,7 @@ if (
 
 def _vm_world(cli, receipt):
     root = VMG.world(pathlib.Path(tempfile.mkdtemp(prefix="vm-", dir=RUN_TMP)) / "repo", cli=cli)
+    write_groups_config(root)
     if receipt:
         VMG.plant_receipt(root)
     return root, VMG._git(root, "rev-parse", "HEAD")
@@ -378,7 +390,7 @@ for name, cli, receipt, sent, want in VM_CASES:
     vm_root, vm_sha = _vm_world(cli, receipt)
     rc, err = run(
         MERGE,
-        "Operational-Reason: a VM fixture names no plan",
+        "A VM fixture names no plan.",
         root=vm_root,
         head="1008-1",
         oid=vm_sha if sent else "",
@@ -397,7 +409,7 @@ for name, cli, receipt, sent, want in VM_CASES:
 # A main checkout on DEV and a linked worktree on LANDING, each branch one reviewed commit past `origin/main` with its review committed in its OWN tree, and the landing record in the common git dir. With the record the review precondition reads the tree that holds the PR's head; a guard reading the session root finds no record of the other tree's commits and refuses. The no-record world keeps the root's reading.
 LANDING, DEV = "1120-1", "1121-1"
 REVIEWS_MARK = "fails the per-commit review precondition"
-REASON_BODY = "Operational-Reason: a two-tree fixture names no plan"
+REASON_BODY = "A two-tree fixture names no plan."
 _SYSPATH_SPEC = importlib.util.spec_from_file_location(
     "_admin_merge_syspath", HERE.parents[1] / "syspath.py"
 )
@@ -443,6 +455,8 @@ def two_trees(record=True):
     _git(main, "worktree", "add", "-q", str(landing), LANDING)
     tips = {DEV: _reviewed_commit(main, DEV, "dev.py")}
     tips[LANDING] = _reviewed_commit(landing, LANDING, "landing.py")
+    write_groups_config(main)
+    write_groups_config(landing)
     if record:
         common = pathlib.Path(_git(main, "rev-parse", "--path-format=absolute", "--git-common-dir"))
         (common / "rediacc-landing.json").write_text(

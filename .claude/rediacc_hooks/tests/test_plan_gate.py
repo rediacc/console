@@ -1,18 +1,13 @@
 """The plan gate's shared module (`rediacc_hooks.plan_gate`, box L2 of agent/plans/PLAN-plan-per-pr-loop.md) and the PR-body refresh that writes its `Plan:` line.
 
-The two guards that call `plan_merge_refusal` have their own suites beside them (`guards/test-block_admin_merge.py`, `guards/test-block_push_to_protected_branch.py`); this file pins the module's parsing and the one writer of the link, `.claude/hooks/post-bash/refresh_pr_body.py`, driven through the same stubbed `git`/`gh` world `test_post_bash_differential.py` builds.
+The two guards that call `plan_merge_refusal` (the plan-group merge rule, merge groups R2) have their own suites beside them (`guards/test-block_admin_merge.py`, `guards/test-block_push_to_protected_branch.py`); this file pins the module's parsing and the one writer of the link, `.claude/hooks/post-bash/refresh_pr_body.py`, driven through the same stubbed `git`/`gh` world `test_post_bash_differential.py` builds.
 """
 
 import importlib
 import json
-import os
 import pathlib
 import re
 import subprocess
-import sys
-import threading
-import time
-import typing
 
 import pytest
 
@@ -43,15 +38,6 @@ Prose naming agent/plans/PLAN-prose.md is not an entry.
 2. agent/plans/PLAN-a.md -- P2, approved
 <!-- queue:generated:end -->
 """
-
-
-_REAL_MERGED = plan_gate.merged_plan_prs
-
-
-@pytest.fixture(autouse=True)
-def _no_merged_prs(monkeypatch):
-    """No case reaches GitHub: the merged-PR list is empty unless a case plants one (B8)."""
-    monkeypatch.setattr(plan_gate, "merged_plan_prs", lambda _root: ([], ""))
 
 
 @pytest.fixture
@@ -106,42 +92,6 @@ def test_the_seeded_queue_names_existing_plans():
     assert entries, "agent/plans/QUEUE.md holds no entry the parser reads"
     missing = [e for e in entries if not (repo / e).is_file()]
     assert not missing, missing
-
-
-@pytest.mark.parametrize(
-    ("body", "want"),
-    [
-        ("Plan: agent/plans/PLAN-a.md", "open box"),
-        ("Plan: agent/plans/PLAN-a.md\nOperational-Reason: M7 runs after merge", "open box"),
-        ("Operational-Reason: GitHub cannot rebase this PR", ""),
-        ("Plan: agent/plans/PLAN-b.md", ""),
-        ("- **Plan:** `agent/plans/PLAN-b.md`", ""),
-        ("Plan: agent/plans/PLAN-moved.md", ""),
-        ("Prose only.", "names no plan"),
-        ("", "names no plan"),
-        (None, "could not be read"),
-        ("Plan: agent/plans/PLAN-b.md, agent/plans/PLAN-a.md", "names 2 plans"),
-        ("Plan: agent/plans/PLAN-b.md\nPlan: agent/plans/PLAN-a.md", "names 2 plans"),
-        ("Plan: agent/plans/PLAN-c.md", "no boxes"),
-        ("Plan: agent/plans/PLAN-zz.md", "does not exist"),
-        ("Plan: ../../etc/PLAN-x.md", "not agent/plans/PLAN-<slug>.md"),
-        ("Plan: the merges one", "not agent/plans/PLAN-<slug>.md"),
-        (
-            "Plan: agent/plans/PLAN-a.md\n<!-- pushed-head:begin -->\nOperational-Reason: x\n<!-- pushed-head:end -->",
-            "open box",
-        ),
-        (
-            "<!-- worklist-epics:begin -->\nPlan: agent/plans/PLAN-b.md\n<!-- worklist-epics:end -->",
-            "names no plan",
-        ),
-    ],
-)
-def test_plan_merge_refusal(root, body, want):
-    got = plan_gate.plan_merge_refusal(root, body, merged=[])
-    if want:
-        assert want in got, got
-    else:
-        assert got == "", got
 
 
 def test_with_plan_line_is_set_once():
@@ -578,14 +528,15 @@ def test_pr_plan_set_without_depends_equals_the_named_plan(root):
     assert plan_gate.pr_plan_set(root, "Prose only.") == ((_rel("PLAN-a.md"),), [])
 
 
-def test_pr_plan_set_operational_reason_keeps_every_named_plan(root):
-    body = "Plan: agent/plans/PLAN-a.md, agent/plans/PLAN-b.md\nOperational-Reason: one PR"
-    plans, problems = plan_gate.pr_plan_set(root, body)
-    assert plans == (_rel("PLAN-a.md"), _rel("PLAN-b.md"))
-    assert problems == []
+def test_pr_plan_set_keeps_every_named_plan_and_ignores_an_operational_reason(root):
+    """The set is the `Plan:` line's plans; an `Operational-Reason:` line (retired, merge groups R7) adds or removes nothing."""
+    body = "Plan: agent/plans/PLAN-a.md, agent/plans/PLAN-b.md"
+    want = ((_rel("PLAN-a.md"), _rel("PLAN-b.md")), [])
+    assert plan_gate.pr_plan_set(root, body) == want
+    assert plan_gate.pr_plan_set(root, body + "\nOperational-Reason: one PR") == want
 
 
-def test_an_open_prerequisite_joins_the_set_first_and_refuses_the_merge(tmp_path):
+def test_an_open_prerequisite_joins_the_set_first(tmp_path):
     root = _dep_root(
         tmp_path,
         {
@@ -595,9 +546,6 @@ def test_an_open_prerequisite_joins_the_set_first_and_refuses_the_merge(tmp_path
     )
     body = "Plan: agent/plans/PLAN-a.md"
     assert plan_gate.pr_plan_set(root, body) == ((_rel("PLAN-p.md"), _rel("PLAN-a.md")), [])
-    got = plan_gate.plan_merge_refusal(root, body)
-    assert "PLAN-p.md" in got, got
-    assert "prerequisite" in got, got
 
 
 @pytest.mark.parametrize(
@@ -613,7 +561,6 @@ def test_a_finished_prerequisite_is_not_in_the_set(tmp_path, prereq):
     )
     body = "Plan: agent/plans/PLAN-a.md"
     assert plan_gate.pr_plan_set(root, body) == ((_rel("PLAN-a.md"),), [])
-    assert plan_gate.plan_merge_refusal(root, body) == ""
 
 
 def test_a_transitive_chain_orders_the_deepest_prerequisite_first(tmp_path):
@@ -642,7 +589,7 @@ def test_a_held_prerequisite_stays_in_the_set(tmp_path):
     assert problems == []
 
 
-def test_a_cycle_is_a_named_problem_and_fails_the_merge_closed(tmp_path):
+def test_a_cycle_is_a_named_problem(tmp_path):
     root = _dep_root(
         tmp_path,
         {
@@ -656,7 +603,6 @@ def test_a_cycle_is_a_named_problem_and_fails_the_merge_closed(tmp_path):
     assert any(
         "cycle" in p and _rel("PLAN-a.md") in p and _rel("PLAN-b.md") in p for p in problems
     ), problems
-    assert "cycle" in plan_gate.plan_merge_refusal(root, body)
 
 
 def test_an_unresolvable_dependency_is_a_problem_naming_its_path(tmp_path):
@@ -665,7 +611,6 @@ def test_an_unresolvable_dependency_is_a_problem_naming_its_path(tmp_path):
     plans, problems = plan_gate.pr_plan_set(root, body)
     assert plans == (_rel("PLAN-a.md"),)
     assert any("PLAN-zz.md" in p and _rel("PLAN-a.md") in p for p in problems), problems
-    assert "PLAN-zz.md" in plan_gate.plan_merge_refusal(root, body)
 
 
 # ---------------------------------------------------------------- the plan fixtures (shared with test_plan_gate_ceiling and test_wl_boxready)
@@ -721,152 +666,6 @@ def test_settings_at_a_non_utf8_queue_falls_back_to_defaults(tmp_path):
     got, problems = plan_gate.settings_at(str(tmp_path))
     assert got.effort == plan_gate._planqueue().Settings().effort
     assert any("unreadable" in p for p in problems), problems
-
-
-TWO = "Plan: agent/plans/PLAN-a.md, agent/plans/PLAN-b.md"
-
-
-def test_a_multi_plan_body_is_refused_with_every_plan_ticked(tmp_path):
-    """A plan rides exactly one PR and a PR carries one plan (agent/plans/PLAN-simple-two-tree-loop.md ruling 4), so two ticked plans on one `Plan:` line are refused whatever QUEUE.md says. The control: the same ticked plan alone merges."""
-    root = _plan_root(
-        tmp_path, {"a": _xplan(opened=0, done=2), "b": _xplan(opened=0, done=1)}, ["a"]
-    )
-    assert "names 2 plans" in plan_gate.plan_merge_refusal(root, TWO, merged=[])
-    assert plan_gate.plan_merge_refusal(root, "Plan: %s" % _t("a"), merged=[]) == ""
-
-
-def test_an_operational_reason_admits_no_open_box_on_any_named_plan(tmp_path):
-    """B8 (Open question 1): `Operational-Reason:` keeps only its fast-forward fallback role; every box of every named plan must be ticked. The control: both plans ticked merge."""
-    root = _plan_root(tmp_path, {"a": _xplan(opened=0, done=2), "b": _xplan(opened=1)}, ["a"])
-    got = plan_gate.plan_merge_refusal(root, TWO + "\nOperational-Reason: one PR", merged=[])
-    assert "open box" in got, got
-    assert "PLAN-b" in got, got
-    done = _plan_root(
-        tmp_path / "done", {"a": _xplan(opened=0, done=2), "b": _xplan(opened=0, done=1)}, ["a"]
-    )
-    assert plan_gate.plan_merge_refusal(done, TWO + "\nOperational-Reason: one PR", merged=[]) == ""
-
-
-def test_a_plan_an_earlier_merged_pr_named_is_refused(root):
-    """B8: a plan rides exactly one PR. PLAN-b is fully ticked; a merged PR #601 already named it, so a second PR naming it is refused. The control: the same body with no such merged PR merges."""
-    body = "Plan: agent/plans/PLAN-b.md"
-    got = plan_gate.plan_merge_refusal(root, body, merged=[(601, ["agent/plans/PLAN-b.md"])])
-    assert "already rode PR #601" in got, got
-    assert plan_gate.plan_merge_refusal(root, body, merged=[(600, ["agent/plans/PLAN-a.md"])]) == ""
-    assert plan_gate.plan_merge_refusal(root, body, merged=[]) == ""
-
-
-def test_the_merged_prs_are_read_from_gh_and_an_unreadable_answer_refuses(root, monkeypatch):
-    calls = []
-
-    def fake(r):
-        calls.append(r)
-        return [(601, ["agent/plans/PLAN-b.md"])], ""
-
-    monkeypatch.setattr(plan_gate, "merged_plan_prs", fake)
-    assert "already rode PR #601" in plan_gate.plan_merge_refusal(
-        root, "Plan: agent/plans/PLAN-b.md"
-    )
-    assert calls == [root], "with no list passed the gate reads gh itself"
-    monkeypatch.setattr(plan_gate, "merged_plan_prs", lambda _r: (None, "gh: could not connect"))
-    got = plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-b.md")
-    assert "could not be read" in got, got
-    assert "could not connect" in got, got
-
-
-def test_merged_plan_prs_parses_each_body_through_the_plan_line_reader(tmp_path, monkeypatch):
-    answer = tmp_path / "merged.json"
-    answer.write_text(
-        json.dumps(
-            [
-                {"number": 601, "body": "Plan: agent/plans/PLAN-b.md\nmore"},
-                {"number": 600, "body": "no plan"},
-            ]
-        ),
-        encoding="utf-8",
-    )
-    stub = tmp_path / "bin" / "gh"
-    stub.parent.mkdir()
-    stub.write_text("#!/bin/sh\ncat '%s'\n" % answer, encoding="utf-8")
-    stub.chmod(0o755)
-    monkeypatch.setenv("PATH", "%s:%s" % (stub.parent, os.environ.get("PATH", "")))
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert err == "", err
-    assert got == [(601, ["agent/plans/PLAN-b.md"]), (600, [])], got
-    # Control: a gh that fails is an unreadable list, never an empty one.
-    stub.write_text("#!/bin/sh\necho 'gh: down' >&2\nexit 1\n", encoding="utf-8")
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert got is None, got
-    assert "down" in err, err
-
-
-def _main_thread_naps(monkeypatch) -> list[float]:
-    """The naps this thread takes through `time.sleep`, recorded exactly: the patch is process-wide, so another thread's short naps are dropped at the source and the retry's pause sequence can be asserted whole.
-
-    `subprocess` itself naps too: `Popen._wait` with a timeout polls with a doubling 0.001 s sleep while a slow child (a loaded host) has not exited, and those naps once filled the list. They are dropped by their caller's module (`subprocess`, the one measured), so every nap this thread's other callers take still counts: the code under test's own, and a test helper's or library's."""
-    naps: list[float] = []
-    main = threading.get_ident()
-
-    def record(seconds):
-        if (
-            threading.get_ident() == main
-            and sys._getframe(1).f_globals.get("__name__") != "subprocess"
-        ):
-            naps.append(seconds)
-
-    monkeypatch.setattr(time, "sleep", record)
-    return naps
-
-
-def test_main_thread_naps_drops_subprocess_polling_and_keeps_other_callers(monkeypatch):
-    """bfda44df.2: the recorder's `subprocess` filter has its own control. A real child that outlives the first poll leaves the list empty (if Python moved `Popen._wait`'s polling out of the `subprocess` module, the naps would refill and this fails for that reason), a nap from a frame named `subprocess` is dropped, and one from the test's own frame is kept."""
-    naps = _main_thread_naps(monkeypatch)
-    subprocess.run([sys.executable, "-c", "import time; time.sleep(0.3)"], timeout=30, check=True)
-    assert naps == [], naps
-    ns: dict[str, typing.Any] = {"__name__": "subprocess", "time": time}
-    exec("def nap():\n    time.sleep(0.001)", ns)
-    ns["nap"]()
-    assert naps == []
-    time.sleep(7)
-    assert naps == [7], naps
-
-
-def _counting_gh(tmp_path, first_failure: str):
-    """A gh stub that counts its calls in `calls` and fails the first one with `first_failure` on stderr; later calls print an empty list. Returns the counter file."""
-    calls = tmp_path / "calls"
-    calls.write_text("", encoding="utf-8")
-    stub = tmp_path / "bin" / "gh"
-    stub.parent.mkdir()
-    stub.write_text(
-        "#!/bin/sh\necho x >> '%s'\n"
-        "if [ \"$(wc -l < '%s')\" -le 1 ]; then echo '%s' >&2; exit 1; fi\n"
-        "echo '[]'\n" % (calls, calls, first_failure),
-        encoding="utf-8",
-    )
-    stub.chmod(0o755)
-    return calls
-
-
-def test_merged_plan_prs_retries_one_transient_failure_and_answers(tmp_path, monkeypatch):
-    calls = _counting_gh(tmp_path, "HTTP 502: Bad Gateway")
-    naps = _main_thread_naps(monkeypatch)
-    monkeypatch.setenv("PATH", "%s:%s" % (tmp_path / "bin", os.environ.get("PATH", "")))
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert (got, err) == ([], ""), (got, err)
-    assert len(calls.read_text(encoding="utf-8").splitlines()) == 2, "one retry after the 502"
-    assert naps == [2], naps
-
-
-def test_merged_plan_prs_does_not_retry_a_client_error(tmp_path, monkeypatch):
-    """Control for the retry above: a 4xx is final, so the call count stays at one and nothing sleeps."""
-    calls = _counting_gh(tmp_path, "HTTP 404: Not Found")
-    naps = _main_thread_naps(monkeypatch)
-    monkeypatch.setenv("PATH", "%s:%s" % (tmp_path / "bin", os.environ.get("PATH", "")))
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert got is None, got
-    assert "404" in err, err
-    assert len(calls.read_text(encoding="utf-8").splitlines()) == 1
-    assert naps == [], naps
 
 
 def test_the_fail_safe_settings_carry_no_batch_keys():
@@ -950,75 +749,186 @@ def test_tip_readers_see_the_pushed_tip_and_queue_head_still_sees_the_working_tr
     assert plan_gate.queue(root)[0] == "agent/plans/PLAN-local.md"
 
 
-def test_merged_plan_prs_refuses_when_gh_cannot_be_spawned(tmp_path, monkeypatch):
-    """b3375d46.3: a spawn failure raises past the retry and answers at once with the reason, never an empty list."""
-    monkeypatch.setenv("PATH", str(tmp_path))
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert got is None, got
-    assert err.startswith("gh could not run"), err
+# ---------------------------------------------------------------- the merge rule is the plan group (merge groups R2, R6, R7; operator decision 2026-12-05: the mode decides)
+
+GROUP_TICK = "    (ticked) 2026-12-05T08:00:00Z by d778be9d: commit:abc1234567 evidence\n"
+GROUP_HALF = (
+    "### Phase 1: vault verb\n- [x] V1 [writer] the module\n"
+    + GROUP_TICK
+    + "- [ ] W1 [writer, wire] register it\n  Owns: packages/cli/src/commands/vault.ts\n"
+    + "- [ ] L1 [live] bench proof\n"
+)
+GROUP_LIT_CLI = "import { registerVault } from './commands/vault.js';\n"
 
 
-def test_merged_plan_prs_refuses_when_gh_retry_cannot_be_imported(tmp_path, monkeypatch):
-    """b3375d46.2: an unimportable retry helper is an unreadable list, not an empty one."""
-
-    def broken(_name):
-        raise ImportError("no such module")
-
-    monkeypatch.setattr(plan_gate.syspath, "import_from_ci", broken)
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert got is None, got
-    assert "gh_retry could not be imported" in err, err
-
-
-def _limit_stub(tmp_path, monkeypatch, total):
-    """A gh stub that answers min(--limit, total) merged PRs and logs each limit it was asked for."""
-    stub = tmp_path / "bin" / "gh"
-    stub.parent.mkdir()
-    log = tmp_path / "limits.log"
-    stub.write_text(
-        "#!/usr/bin/env python3\n"
-        "import json, sys\n"
-        "limit = int(sys.argv[sys.argv.index('--limit') + 1])\n"
-        "open(%r, 'a').write('%%d\\n' %% limit)\n"
-        "n = min(limit, %d)\n"
-        "print(json.dumps([{'number': i, 'body': 'Plan: agent/plans/PLAN-p%%d.md' %% i} for i in range(n, 0, -1)]))\n"
-        % (str(log), total),
-        encoding="utf-8",
+def _group_plan(body, first_seen=""):
+    seen = "First-Seen: %s\n" % first_seen if first_seen else ""
+    return (
+        "# PLAN v\nStatus: approved\nOwner: d778be9d\n%sDepends-On: no-dep -- stands alone in this fixture\n"
+        "Priority: P2 -- seed\nConcurrency: parallel\nOwns: docs/**\n\n## Boxes\n%s" % (seen, body)
     )
-    stub.chmod(0o755)
-    monkeypatch.setenv("PATH", "%s:%s" % (stub.parent, os.environ.get("PATH", "")))
-    return log
 
 
-def test_merged_plan_prs_widens_a_list_that_reached_the_limit(tmp_path, monkeypatch):
-    """12e42ca1.2 (and 6ad869fc.2): a list as long as its limit may have cut an older PR off, so the call is repeated wider until gh answers fewer rows than asked; a repository with more merged PRs than the first limit is read whole, never refused for good."""
-    monkeypatch.setattr(plan_gate, "MERGED_PR_LIMIT", 2)
-    log = _limit_stub(tmp_path, monkeypatch, total=5)
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert err == "", err
-    assert got is not None
-    assert [n for n, _plans in got] == [5, 4, 3, 2, 1]
-    assert got[-1][1] == ["agent/plans/PLAN-p1.md"]
-    assert log.read_text(encoding="utf-8").split() == ["2", "8"]
+def _group_git(root, *argv):
+    return subprocess.run(
+        ["git", *argv], cwd=root, capture_output=True, text=True, check=True
+    ).stdout.strip()
 
 
-def test_merged_plan_prs_asks_once_below_the_limit(tmp_path, monkeypatch):
-    """12e42ca1.2 control: a list shorter than its limit is complete after one call."""
-    monkeypatch.setattr(plan_gate, "MERGED_PR_LIMIT", 8)
-    log = _limit_stub(tmp_path, monkeypatch, total=5)
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert err == "", err
-    assert got is not None
-    assert len(got) == 5
-    assert log.read_text(encoding="utf-8").split() == ["8"]
+def _group_commit(root, files):
+    for rel, text in files.items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    _group_git(root, "add", "-A")
+    _group_git(root, "commit", "-q", "--allow-empty", "-m", "c")
+    return _group_git(root, "rev-parse", "HEAD")
 
 
-def test_merged_plan_prs_refuses_at_the_ceiling_instead_of_widening_for_ever(tmp_path, monkeypatch):
-    """b9b00cb1.3: a list still full at the ceiling is refused with a stated limit, and the last ask is the ceiling itself."""
-    monkeypatch.setattr(plan_gate, "MERGED_PR_LIMIT", 2)
-    monkeypatch.setattr(plan_gate, "MERGED_PR_CEILING", 5)
-    log = _limit_stub(tmp_path, monkeypatch, total=50)
-    got, err = _REAL_MERGED(str(tmp_path))
-    assert got is None
-    assert "limit of 5" in err, err
-    assert log.read_text(encoding="utf-8").split() == ["2", "5"]
+def _group_repo(tmp_path, mode, base_files, head_files):
+    """A repository whose `origin/main` is the base commit and whose HEAD adds `head_files`, judged by `.ci/config/plan-groups.json` in `mode`. Returns (root, head sha)."""
+    root = tmp_path / "console"
+    root.mkdir(parents=True)
+    _group_git(root, "init", "-q", "-b", "work")
+    _group_git(root, "config", "user.email", "t@example.invalid")
+    _group_git(root, "config", "user.name", "t")
+    _group_git(root, "config", "commit.gpgsign", "false")
+    cfg = {"mode": mode, "wiring": ["packages/cli/src/cli.ts"]}
+    files = {
+        ".ci/config/plan-groups.json": json.dumps(cfg),
+        "packages/cli/src/cli.ts": "export {};\n",
+    }
+    files.update(base_files)
+    base = _group_commit(root, files)
+    _group_git(root, "update-ref", "refs/remotes/origin/main", base)
+    head = _group_commit(root, head_files)
+    return str(root), head
+
+
+def _lighting(tmp_path, mode):
+    """The half-built vault group, dark at the base and lit at the head by the CLI import."""
+    return _group_repo(
+        tmp_path,
+        mode,
+        {
+            "agent/plans/PLAN-v.md": _group_plan(GROUP_HALF),
+            "packages/cli/src/commands/vault.ts": "1\n",
+        },
+        {"packages/cli/src/cli.ts": GROUP_LIT_CLI},
+    )
+
+
+def test_block_mode_refuses_lighting_a_half_group_and_names_its_key_and_open_boxes(tmp_path):
+    root, head = _lighting(tmp_path, "block")
+    got = plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-v.md", rev=head)
+    assert "PLAN-v.md#phase-1-vault-verb" in got, got
+    assert "open: W1, L1" in got, got
+    assert "block mode" in got, got
+
+
+def test_block_mode_admits_a_dark_half_group_even_when_touched(tmp_path):
+    root, head = _group_repo(
+        tmp_path,
+        "block",
+        {
+            "agent/plans/PLAN-v.md": _group_plan(GROUP_HALF),
+            "packages/cli/src/commands/vault.ts": "1\n",
+        },
+        {"packages/cli/src/commands/vault.ts": "2\n"},
+    )
+    assert plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-v.md", rev=head) == ""
+
+
+def test_block_mode_refuses_a_shipped_group_reopened(tmp_path):
+    done = (
+        "### Phase 1: gate\nWire: none -- a gate, live the moment it merges\n- [x] A1 [writer] gate\n"
+        + GROUP_TICK
+    )
+    root, head = _group_repo(
+        tmp_path,
+        "block",
+        {"agent/plans/PLAN-s.md": _group_plan(done)},
+        {"agent/plans/PLAN-s.md": _group_plan(done + "- [ ] A2 [writer] one more thing\n")},
+    )
+    got = plan_gate.plan_merge_refusal(root, None, rev=head)
+    assert "SHIPPED-REOPENED" in got, got
+    assert "PLAN-s.md#phase-1-gate" in got, got
+    assert "new phase" in got, got
+
+
+def test_an_operational_reason_line_changes_nothing(tmp_path):
+    root, head = _lighting(tmp_path, "block")
+    body = "Plan: agent/plans/PLAN-v.md"
+    refused = plan_gate.plan_merge_refusal(root, body, rev=head)
+    assert refused
+    assert (
+        plan_gate.plan_merge_refusal(
+            root, body + "\nOperational-Reason: GitHub cannot rebase this PR", rev=head
+        )
+        == refused
+    )
+    assert (
+        plan_gate.plan_merge_refusal(root, "Operational-Reason: no plan named", rev=head) == refused
+    )
+    assert not hasattr(plan_gate, "has_operational_reason")
+    assert not hasattr(plan_gate, "OPERATIONAL_REASON")
+    assert not hasattr(plan_gate, "merged_plan_prs")
+
+
+def test_advisory_mode_prints_the_rows_and_refuses_nothing(tmp_path, capsys):
+    root, head = _lighting(tmp_path, "advisory")
+    assert plan_gate.plan_merge_refusal(root, "Plan: agent/plans/PLAN-v.md", rev=head) == ""
+    err = capsys.readouterr().err
+    assert "plan groups (advisory, refuses nothing)" in err, err
+    assert "1 row(s) would refuse in block mode" in err, err
+    assert "PLAN-v.md#phase-1-vault-verb" in err, err
+
+
+def test_a_shape_row_refuses_in_advisory_mode_too(tmp_path):
+    root, head = _group_repo(
+        tmp_path,
+        "advisory",
+        {"docs/x.md": "x\n"},
+        {"agent/plans/PLAN-n.md": _group_plan("- [ ] A1 [writer] x\n", "2026-12-06")},
+    )
+    got = plan_gate.plan_merge_refusal(root, None, rev=head)
+    assert "SHAPE" in got, got
+    assert "advisory mode" in got, got
+
+
+def test_a_verdict_that_cannot_run_refuses_only_in_block_mode(tmp_path, capsys):
+    for mode in ("block", "advisory"):
+        root, head = _lighting(tmp_path / mode, mode)
+        _group_git(root, "update-ref", "-d", "refs/remotes/origin/main")
+        got = plan_gate.plan_merge_refusal(root, None, rev=head)
+        if mode == "block":
+            assert "cannot be judged" in got, got
+        else:
+            assert got == "", got
+            assert "cannot be judged" in capsys.readouterr().err
+
+
+def test_an_unimportable_gate_refuses_only_in_block_mode(tmp_path, monkeypatch, capsys):
+    def broken(name):
+        raise ImportError("planted: %s" % name)
+
+    for mode in ("block", "advisory"):
+        root, head = _lighting(tmp_path / mode, mode)
+        monkeypatch.setattr(syspath, "import_from_ci", broken)
+        got = plan_gate.plan_merge_refusal(root, None, rev=head)
+        monkeypatch.undo()
+        if mode == "block":
+            assert "could not be imported" in got, got
+            assert "planted" in got, got
+        else:
+            assert got == "", got
+            assert "could not be imported" in capsys.readouterr().err
+
+
+def test_an_unreadable_mode_fails_closed(tmp_path):
+    root, head = _lighting(tmp_path, "block")
+    cfg = pathlib.Path(root) / ".ci" / "config" / "plan-groups.json"
+    cfg.write_text('{"mode": "sometimes"}', encoding="utf-8")
+    assert "mode cannot be read" in plan_gate.plan_merge_refusal(root, None, rev=head)
+    cfg.unlink()
+    assert "mode cannot be read" in plan_gate.plan_merge_refusal(root, None, rev=head)

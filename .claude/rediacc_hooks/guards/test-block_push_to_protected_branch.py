@@ -114,25 +114,41 @@ PLANS = {
 PLAN_DONE2 = "agent/plans/PLAN-fx-done2.md"
 
 
+GROUPS_CONFIG = ".ci/config/plan-groups.json"
+
+
 def _make_live(
-    branch="0914-1", unpushed=False, main_moved=False, hooks=False, two_plans=False, parked=False
+    branch="0914-1",
+    unpushed=False,
+    main_moved=False,
+    hooks=False,
+    two_plans=False,
+    parked=False,
+    mode="advisory",
+    plans=None,
 ):
     """A console-shaped checkout on `branch`, pushed to a real bare origin, one commit ahead of main.
 
-    `two_plans` commits a second finished plan; `unpushed` adds a local commit `origin/<branch>` never saw; `main_moved` lands a commit on origin's main that the branch does not contain (a fast-forward is then impossible); `parked` is the 2026-10-08 shape (worklist #c1474aae): the PR branch stays pushed while the checkout moves to a new, unpushed branch `PARKED_BRANCH` carrying one more commit; `hooks` points `core.hooksPath` at the git-level hooks AFTER the fixture is built.
+    The seed commit on main carries `.ci/config/plan-groups.json` in `mode` (the plan gate is the plan-group verdict, merge groups R2: advisory prints the rows and refuses nothing, block refuses a lit group with an open box the PR touches), and the plans (`plans`, default PLANS) arrive in the branch's one commit, so every group is new in the PR. `two_plans` commits a second finished plan; `unpushed` adds a local commit `origin/<branch>` never saw; `main_moved` lands a commit on origin's main that the branch does not contain (a fast-forward is then impossible); `parked` is the 2026-10-08 shape (worklist #c1474aae): the PR branch stays pushed while the checkout moves to a new, unpushed branch `PARKED_BRANCH` carrying one more commit; `hooks` points `core.hooksPath` at the git-level hooks AFTER the fixture is built.
     """
     bare = pathlib.Path(tempfile.mkdtemp(prefix="origin-", dir=RUN_TMP))
     _git(bare, "init", "-q", "--bare", "--initial-branch=main")
     d = pathlib.Path(tempfile.mkdtemp(prefix="live-", dir=RUN_TMP))
     _git(d, "init", "-q", "--initial-branch=main")
     _git(d, "remote", "add", "origin", str(bare))
-    _git(d, "commit", "-q", "--allow-empty", "-m", "seed")
+    (d / GROUPS_CONFIG).parent.mkdir(parents=True, exist_ok=True)
+    (d / GROUPS_CONFIG).write_text(
+        json.dumps({"mode": mode, "wiring": ["packages/cli/src/cli.ts"]}), encoding="utf-8"
+    )
+    _git(d, "add", "--", GROUPS_CONFIG)
+    _git(d, "commit", "-q", "-m", "seed")
     _git(d, "push", "-q", "origin", "main")
     _git(d, "checkout", "-q", "-b", branch)
-    for rel, text in PLANS.items():
+    plans = PLANS if plans is None else plans
+    for rel, text in plans.items():
         (d / rel).parent.mkdir(parents=True, exist_ok=True)
         (d / rel).write_text(text, encoding="utf-8")
-    _git(d, "add", "--", *PLANS)
+    _git(d, "add", "--", *plans)
     if two_plans:
         (d / PLAN_DONE2).write_text(
             PLANS[PLAN_DONE].replace("fx-done", "fx-done2"), encoding="utf-8"
@@ -170,6 +186,12 @@ LIVE_BEHIND = _make_live(main_moved=True)
 LIVE_SHA = _tip(LIVE, "origin/0914-1")
 LIVE_TWO = _make_live(two_plans=True)
 LIVE_TWO_SHA = _tip(LIVE_TWO, "origin/0914-1")
+# Block mode with PLAN_OPEN's group lit (no wire box) and its open box new in the PR: refused whatever the body says.
+LIVE_BLOCK = _make_live(mode="block")
+LIVE_BLOCK_SHA = _tip(LIVE_BLOCK, "origin/0914-1")
+# Block mode with every plan ticked: nothing to refuse.
+LIVE_BLOCK_DONE = _make_live(mode="block", plans={PLAN_DONE: PLANS[PLAN_DONE]})
+LIVE_BLOCK_DONE_SHA = _tip(LIVE_BLOCK_DONE, "origin/0914-1")
 PARKED = _make_live(parked=True)
 PARKED_SHA = _tip(PARKED, "origin/0914-1")
 PARKED_LOCAL_SHA = _tip(PARKED, PARKED_BRANCH)
@@ -231,7 +253,7 @@ a = sys.argv[1:]
 mode = os.environ.get("FX_GH", "ok")
 head = os.environ.get("FX_HEAD", "")
 ci = os.environ.get("FX_CI", "SUCCESS")
-body = os.environ.get("FX_BODY", "Operational-Reason: GitHub cannot rebase this PR")
+body = os.environ.get("FX_BODY", "The fallback fixture's PR body.")
 if mode == "down":
     sys.stderr.write("gh: could not connect\n")
     sys.exit(1)
@@ -503,95 +525,68 @@ CASES = [
     ),
     ("M2 no PR for the branch", "git push origin 0914-1:%s" % MAIN, LIVE, True, fx(gh="nopr")),
     ("M2 gh cannot answer", "git push origin 0914-1:%s" % MAIN, LIVE, True, fx(gh="down")),
+    # ---- L2: the plan gate is the plan-group verdict (merge groups R2, R7), the fallback's last condition ----
+    # Advisory mode (LIVE): the rows print and nothing is refused, whatever the body names or omits.
     (
-        "M2 no Operational-Reason line",
-        "git push origin 0914-1:%s" % MAIN,
-        LIVE,
-        True,
-        fx(body="Plan boxes: see the plan."),
-    ),
-    # ---- L2: the plan gate, the fallback's last condition ----------------------------------
-    (
-        "L2 open boxes and no Operational-Reason",
-        "git push origin 0914-1:%s" % MAIN,
-        LIVE,
-        True,
-        fx(body="Plan: %s" % PLAN_OPEN),
-    ),
-    # PLAN-simple-two-tree-loop B8: `Operational-Reason:` admits no open box any more.
-    (
-        "L2 open boxes with an Operational-Reason are still refused",
-        "git push origin 0914-1:%s" % MAIN,
-        LIVE,
-        True,
-        fx(body="Plan: %s\nOperational-Reason: the remaining box is M7's live run" % PLAN_OPEN),
-    ),
-    (
-        "L2 every box ticked",
+        "L2 advisory: an open plan named passes",
         "git push origin 0914-1:%s" % MAIN,
         LIVE,
         False,
-        fx(body="Some prose.\n\nPlan: `%s`\n" % PLAN_DONE),
+        fx(body="Plan: %s" % PLAN_OPEN),
     ),
     (
-        "L2 no Plan line and no Operational-Reason",
+        "L2 advisory: a body with no Plan line passes",
         "git push origin 0914-1:%s" % MAIN,
         LIVE,
-        True,
+        False,
         fx(body="Some prose about the work."),
     ),
     (
-        "L2 the body cannot be read",
+        "L2 advisory: an unreadable body passes",
         "git push origin 0914-1:%s" % MAIN,
         LIVE,
-        True,
+        False,
         fx(gh="nobody"),
     ),
     (
-        "L2 two plans and no Operational-Reason",
-        "git push origin 0914-1:%s" % MAIN,
-        LIVE,
-        True,
-        fx(body="Plan: %s\nPlan: %s" % (PLAN_DONE, PLAN_DONE.replace("done", "done2"))),
-    ),
-    (
-        "L2 the named plan does not exist at the pushed sha",
-        "git push origin 0914-1:%s" % MAIN,
-        LIVE,
-        True,
-        fx(body="Plan: agent/plans/PLAN-fx-missing.md"),
-    ),
-    (
-        "L2 a plan with no boxes proves nothing",
-        "git push origin 0914-1:%s" % MAIN,
-        LIVE,
-        True,
-        fx(body="Plan: %s" % PLAN_NOBOX),
-    ),
-    (
-        "L2 an Operational-Reason inside a generated block does not count",
-        "git push origin 0914-1:%s" % MAIN,
-        LIVE,
-        True,
-        fx(
-            body="Plan: %s\n<!-- pushed-head:begin -->\nOperational-Reason: x\n<!-- pushed-head:end -->"
-            % PLAN_OPEN
-        ),
-    ),
-    # ---- one plan per PR (agent/plans/PLAN-simple-two-tree-loop.md B4): two plans at the pushed sha refuse ----
-    (
-        "L2 two ticked plans at the pushed sha are refused",
+        "L2 advisory: two plans at the pushed sha pass",
         "git push origin 0914-1:%s" % MAIN,
         LIVE_TWO,
-        True,
+        False,
         fx(head=LIVE_TWO_SHA, body="Plan: %s, %s" % (PLAN_DONE, PLAN_DONE2)),
     ),
+    # Block mode (LIVE_BLOCK): PLAN_OPEN's group is lit with an open box the PR adds, so the fallback is refused whatever the body says.
     (
-        "L2 two plans, one open, at the pushed sha are refused",
+        "L2 block: a lit group with an open box is refused",
         "git push origin 0914-1:%s" % MAIN,
-        LIVE_TWO,
+        LIVE_BLOCK,
         True,
-        fx(head=LIVE_TWO_SHA, body="Plan: %s, %s" % (PLAN_DONE, PLAN_OPEN)),
+        fx(head=LIVE_BLOCK_SHA, body="Plan: %s" % PLAN_OPEN),
+    ),
+    (
+        "L2 block: a body naming only the ticked plan changes nothing",
+        "git push origin 0914-1:%s" % MAIN,
+        LIVE_BLOCK,
+        True,
+        fx(head=LIVE_BLOCK_SHA, body="Plan: %s" % PLAN_DONE),
+    ),
+    (
+        "L2 block: an Operational-Reason line admits nothing",
+        "git push origin 0914-1:%s" % MAIN,
+        LIVE_BLOCK,
+        True,
+        fx(
+            head=LIVE_BLOCK_SHA,
+            body="Plan: %s\nOperational-Reason: GitHub cannot rebase this PR" % PLAN_OPEN,
+        ),
+    ),
+    # Control: block mode with every group complete passes.
+    (
+        "L2 block: every box ticked passes",
+        "git push origin 0914-1:%s" % MAIN,
+        LIVE_BLOCK_DONE,
+        False,
+        fx(head=LIVE_BLOCK_DONE_SHA, body="Plan: %s" % PLAN_DONE),
     ),
     # 65f2a27e.2: a PR answer missing a field is refused by that field's name, not as "PR #None".
     (

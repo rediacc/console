@@ -12,8 +12,8 @@ branch ticked, plus every unfinished prerequisite of the PR's plans (ruling 7 of
 
 P-A1 IS A MERGE-TIME FINDING, NOT A PUSH-TIME ONE (agent/plans/PLAN-ciquick-green-then-batch.md G1, 2026-11-08). Open boxes are work remaining, not a defect a push introduced. Measured on 1104-1: all 34 ci:quick receipts were red on this gate, every one on P-A1 alone plus one real P-A2, with 18 `P-A1:<plan>` keys carried in .ci/config/carried-reds.json; each tick that changed the set edited that file, which voids the receipt and
 forces another 19-minute run. So `run_context` splits the run in two. MERGE is `--merge` on the command line, or a CI run whose event is a pull_request that is ready for review (the loop opens every PR as a draft and flips it ready only at the finish line, so a ready PR's run is the one `gh pr merge --auto` waits on); there the no-threshold rule holds unchanged. PUSH is everything else (a draft PR's run, a push
-event, every local run, which is the pre-push receipt); there the open boxes on the clock are one INFO backlog line. The intent the asymmetry paragraph above protects, that open boxes are never silently forgotten, is kept by three readers: this gate's merge context, `plan_gate.plan_merge_refusal`, which `block_admin_merge` and `block_push_to_protected_branch` run at the merge itself over the same `pr_plan_set`, and the Stop hook, which blocks
-on the PR plan set every stop. What a push CAN act on stays red at push: P-A1 NO SCOPE (an unreadable plan_gate, a Depends-On cycle), P-A2..P-A4 (a tick with no evidence line, no investigation row, a pointer that does not resolve here, an investigation after the work), P-A5 (a box deleted rather than ticked), P-A6 and P-A8. Controls C16a..C16h pin both directions.
+event, every local run, which is the pre-push receipt); there the open boxes on the clock are one INFO backlog line. The intent the asymmetry paragraph above protects, that open boxes are never silently forgotten, is kept by two readers: this gate's merge context and the Stop hook, which blocks
+on the PR plan set every stop. The merge guards (`block_admin_merge`, `block_push_to_protected_branch`) judge plan groups through `plan_gate.plan_merge_refusal` and check:ci-plan-groups (merge groups R2), not this clock. What a push CAN act on stays red at push: P-A1 NO SCOPE (an unreadable plan_gate, a Depends-On cycle), P-A2..P-A4 (a tick with no evidence line, no investigation row, a pointer that does not resolve here, an investigation after the work), P-A5 (a box deleted rather than ticked), P-A6 and P-A8. Controls C16a..C16k pin both directions.
 
 FORWARD-ONLY, AND THE CUT IS ONE COMMITTED DATE. Measured corpus-wide before this was written: 13 `    (ticked) ` evidence lines across all four plan folders, all of them in ONE file, against 589 done boxes. About 2% of the boxes `--plan-tick` was written for went through it; the rest were flipped with the Edit tool and carry nothing to re-check, ever. So P-A2..P-A4 judge a box
 only when the commit that ticked it is dated STRICTLY AFTER `baseline_at`, the landing date in `.ci/config/plan-implementation.json`. On the landing commit that set is empty by construction and this gate is silent, which is the point: nobody is punished for a tick that predates the rule, and the very next day's ticks are bound. A control pins both sides of that cut, because a
@@ -224,7 +224,7 @@ LOCAL_BODY_TIMEOUT_S = 20
 def pr_body(environ=None, runner=None, branch=None):
     """(body, note): the body this run judges P-A1 against, and one line saying so when none could be read.
 
-    CI keeps the event payload as the ONLY source: under GITHUB_ACTIONS, or whenever GITHUB_EVENT_PATH is set, the lookup below is never attempted. A local run (`npm run ci:quick`) has no payload, so before this it never saw the open PR's `Plan:` and `Operational-Reason:` lines and judged P-A1 red where CI admits it (PR-TASK 8ed364fe: 1008-1 local red, the same gate fed PR #600's body rc=0). Outside CI the open PR of the current branch is read through `gh_retry.gh` (bounded timeout, transient retry). No gh, no open PR or a failed read leaves the body None, today's verdict, and a note saying the verdict was judged without one.
+    CI keeps the event payload as the ONLY source: under GITHUB_ACTIONS, or whenever GITHUB_EVENT_PATH is set, the lookup below is never attempted. A local run (`npm run ci:quick`) has no payload, so before this it never saw the open PR's `Plan:` line and judged P-A1 against the queue head where CI judged the PR's own plans (PR-TASK 8ed364fe: 1008-1 local red, the same gate fed PR #600's body rc=0). Outside CI the open PR of the current branch is read through `gh_retry.gh` (bounded timeout, transient retry). No gh, no open PR or a failed read leaves the body None, today's verdict, and a note saying the verdict was judged without one.
     """
     env = os.environ if environ is None else environ
     if env.get("GITHUB_ACTIONS") or env.get("GITHUB_EVENT_PATH"):
@@ -262,17 +262,6 @@ def pr_body_for(offenders, reader=None):
     if not offenders:
         return None, ""
     return (reader or pr_body)()
-
-
-def pr_admits_open_boxes(gate, body):
-    """True when the PR body carries an `Operational-Reason:` line, read by plan_gate's own parser.
-
-    OPERATOR RULING 2026-10-02 (#591 "merges as one PR, with an Operational-Reason line"): the merge gate (`plan_gate.plan_merge_refusal`) admits a PR whose plan still has open boxes when its body says why. Without the same admission here a plan whose last box IS the merge (PLAN-plan-per-pr-loop M7: "merge #591 through the loop") keeps CI red forever, and a red CI is the one thing the merge cannot pass. One parser for both, so the two can never disagree about what counts as a reason.
-    """
-    if gate is None or not body:
-        return False
-    check = getattr(gate, "has_operational_reason", None)
-    return bool(check(body)) if callable(check) else False
 
 
 #: The two contexts P-A1 is judged in (agent/plans/PLAN-ciquick-green-then-batch.md G1). See `run_context`.
@@ -337,10 +326,10 @@ def run_context(argv, environ=None):
     return CONTEXT_PUSH, "a local run (the pre-push receipt); pass --merge to judge the finish line"
 
 
-def clock_verdict(context, scope_problem, on_clock, admitted):
+def clock_verdict(context, scope_problem, on_clock):
     """(findings, info): what P-A1 reports for `on_clock` [(rel, open)] in `context`.
 
-    THE SPLIT (agent/plans/PLAN-ciquick-green-then-batch.md G1, 2026-11-08). Open boxes are WORK REMAINING, not a defect a push introduced: on 1104-1 every one of 34 ci:quick receipts was red on P-A1 alone, one carried key per plan in .ci/config/carried-reds.json, and each tick that changed the set edited that file and voided the receipt. So in CONTEXT_PUSH the open boxes are one INFO line (the backlog stays visible on every run, and the Stop hook still blocks on the PR plan set every stop), never a finding. In CONTEXT_MERGE the 2026-09-26 rule holds unchanged: no threshold, every open box on the clock is a finding unless the PR body's `Operational-Reason:` admits it (`admitted`).
+    THE SPLIT (agent/plans/PLAN-ciquick-green-then-batch.md G1, 2026-11-08). Open boxes are WORK REMAINING, not a defect a push introduced: on 1104-1 every one of 34 ci:quick receipts was red on P-A1 alone, one carried key per plan in .ci/config/carried-reds.json, and each tick that changed the set edited that file and voided the receipt. So in CONTEXT_PUSH the open boxes are one INFO line (the backlog stays visible on every run, and the Stop hook still blocks on the PR plan set every stop), never a finding. In CONTEXT_MERGE the 2026-09-26 rule holds unchanged: no threshold, every open box on the clock is a finding, and no PR body line admits one (merge groups R7, 2026-12-05: the `Operational-Reason:` admission is retired).
 
     WHAT STAYS RED AT PUSH, in both contexts: `scope_problem` (an unreadable plan_gate, a Depends-On cycle or a dangling prerequisite is a defect the push can fix), and everything outside P-A1: P-A2..P-A4 (a box ticked with no evidence line, no investigation row, a pointer that does not resolve here, an investigation written after the work), P-A5 (a box that vanished instead of being ticked), P-A6 and P-A8.
     """
@@ -357,12 +346,7 @@ def clock_verdict(context, scope_problem, on_clock, admitted):
     if context != CONTEXT_MERGE:
         return [], [
             "INFO: P-A1 BACKLOG, not a finding at push (judged at the merge: a ready PR's CI run, "
-            "`--merge`, and plan_gate.plan_merge_refusal at `gh pr merge`): %s" % listed
-        ]
-    if admitted:
-        return [], [
-            "INFO: P-A1 admitted by the PR body's `Operational-Reason:` line, the same admission "
-            "plan_gate.plan_merge_refusal grants the merge: %s" % listed
+            "`--merge`): %s" % listed
         ]
     return clock_findings(on_clock), []
 
@@ -1168,64 +1152,23 @@ def controls_fired(enforce, planfile, planrec=None, preflight=None):
         not bare_problem15 and bare15 == {c15: "queue head"},
     )
 
-    # C13 -- THE OPERATIONAL-REASON ADMISSION (#591): plan_gate's own parser, fed through a real event payload file. A reason admits; a body without one, a reason inside a machine-written block, no payload, and no gate do not.
-    real_gate, _gate_problem = load_plan_gate()
-    with tempfile.TemporaryDirectory() as tmp:
-        event = os.path.join(tmp, "event.json")
-        reason_body = (
-            "Plan: agent/plans/PLAN-x.md\nOperational-Reason: the plan's last box is this merge\n"
-        )
-        with open(event, "w", encoding="utf-8") as fh:
-            json.dump({"pull_request": {"body": reason_body}}, fh)
-        caught(
-            "C13a: a PR body with an Operational-Reason line did not admit the open boxes",
-            pr_admits_open_boxes(real_gate, pr_event_body(event)),
-        )
-        with open(event, "w", encoding="utf-8") as fh:
-            json.dump(
-                {
-                    "pull_request": {
-                        "body": plant(reason_body, "Operational-Reason:", "Operational note:")
-                    }
-                },
-                fh,
-            )
-        caught(
-            "C13b: a PR body without an Operational-Reason line admitted the open boxes",
-            not pr_admits_open_boxes(real_gate, pr_event_body(event)),
-        )
-    caught(
-        "C13c: no event payload (a local run, a push or cron event) admitted the open boxes",
-        not pr_admits_open_boxes(
-            real_gate, pr_event_body(os.path.join("/nonexistent", "event.json"))
-        ),
-    )
-    caught(
-        "C13d: an unloadable plan_gate admitted the open boxes",
-        not pr_admits_open_boxes(None, reason_body),
-    )
-
     # C16 -- PUSH VERSUS MERGE (agent/plans/PLAN-ciquick-green-then-batch.md G1). Open boxes alone are backlog at push and a finding at the merge; a scope problem is a finding in both. Each direction has a plant that must fire the other way.
     c16_on = [("agent/plans/PLAN-a.md", 2)]
-    push_f, push_i = clock_verdict(CONTEXT_PUSH, "", c16_on, False)
+    push_f, push_i = clock_verdict(CONTEXT_PUSH, "", c16_on)
     caught(
         "C16a: open boxes alone refused a push, or the backlog line went missing",
         not push_f and any("P-A1 BACKLOG" in line and "PLAN-a.md (2)" in line for line in push_i),
     )
-    merge_f, _merge_i = clock_verdict(CONTEXT_MERGE, "", c16_on, False)
+    merge_f, _merge_i = clock_verdict(CONTEXT_MERGE, "", c16_on)
     caught(
         "C16b: CONTROL: open boxes did not refuse in the merge context",
         [key_of(f) for f in merge_f] == ["P-A1:agent/plans/PLAN-a.md"],
     )
     caught(
-        "C16c: an Operational-Reason did not admit open boxes at the merge",
-        clock_verdict(CONTEXT_MERGE, "", c16_on, True)[0] == [],
-    )
-    caught(
         "C16d: a scope problem was not a finding at push",
         any(
             f.startswith("P-A1 NO SCOPE")
-            for f in clock_verdict(CONTEXT_PUSH, "planted cycle", [], False)[0]
+            for f in clock_verdict(CONTEXT_PUSH, "planted cycle", [])[0]
         ),
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -2254,12 +2197,7 @@ def main(argv=None) -> int:
     on_clock, off_clock = split_by_scope(all_offenders, scope)
     context, context_why = run_context(argv)
     print(f"  P-A1 context: {context} ({context_why})")
-    pa1_findings, pa1_info = clock_verdict(
-        context,
-        scope_problem,
-        on_clock,
-        bool(on_clock) and pr_admits_open_boxes(gate, run_body),
-    )
+    pa1_findings, pa1_info = clock_verdict(context, scope_problem, on_clock)
     findings.extend(pa1_findings)
     for line in pa1_info:
         print("  " + line)
@@ -2365,8 +2303,6 @@ def main(argv=None) -> int:
         + (
             "no open box on the PR's clock"
             if not on_clock
-            else f"{sum(n for _r, n in on_clock)} open box(es) on the PR's clock admitted by its `Operational-Reason:`"
-            if context == CONTEXT_MERGE
             else f"{sum(n for _r, n in on_clock)} open box(es) on the PR's clock are backlog at push, judged at the merge"
         )
         + f"; {n_open} open box(es) across {n_plans} unfinished plan(s) corpus-wide, no threshold"

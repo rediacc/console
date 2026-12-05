@@ -10,6 +10,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import types
 from typing import Any
 
 import pytest
@@ -642,12 +643,7 @@ def test_inflight_a_pr_with_a_plan_line_lists_its_plans_and_their_sources():
                     2,
                 ),
                 PQ.PlanLine(OWN, "the PR body's `Plan:` line", 1, 2),
-                PQ.PlanLine(
-                    "agent/plans/PLAN-or.md",
-                    "added to the `Plan:` line under `Operational-Reason:`",
-                    0,
-                    -1,
-                ),
+                PQ.PlanLine("agent/plans/PLAN-or.md", "the PR body's `Plan:` line", 0, -1),
             ),
         )
     )
@@ -656,10 +652,7 @@ def test_inflight_a_pr_with_a_plan_line_lists_its_plans_and_their_sources():
     assert "- Plans on the PR (3):" in body
     assert "  - agent/plans/PLAN-own.md -- 1 of 2 boxes ticked, the PR body's `Plan:` line" in body
     assert "  - agent/plans/PLAN-pre.md -- 1 of 2 boxes ticked, a prerequisite pulled in" in body
-    assert (
-        "  - agent/plans/PLAN-or.md -- unreadable, added to the `Plan:` line under `Operational-Reason:`"
-        in body
-    )
+    assert "  - agent/plans/PLAN-or.md -- unreadable, the PR body's `Plan:` line" in body
     assert "- Work outside the PR's plans: none." in body
 
 
@@ -811,3 +804,15 @@ def test_the_shipped_table_names_the_two_levels_and_three_row_values():
     assert 'checks: open-items: expected {"block": "on|none"}' in "\n".join(
         E.table_problems(planted, blocking, advisory)
     )
+
+
+def test_an_operational_reason_line_adds_no_plan_source():
+    """Merge groups R7: the `Operational-Reason:` line is retired, so a second `Plan:` entry is labelled by the `Plan:` line whatever else the body says."""
+    loop = types.SimpleNamespace(prereqs=(), kind=P.LIVE)
+    two = "Plan: agent/plans/PLAN-a.md, agent/plans/PLAN-b.md"
+    for body in (two, two + "\nOperational-Reason: one PR"):
+        assert PQ._plan_source("agent/plans/PLAN-b.md", loop, body) == "the PR body's `Plan:` line"
+        assert PQ._plan_source("agent/plans/PLAN-a.md", loop, body) == "the PR body's `Plan:` line"
+    # Control: a prerequisite is still named as one.
+    pre = types.SimpleNamespace(prereqs=("agent/plans/PLAN-p.md",), kind=P.LIVE)
+    assert "prerequisite" in PQ._plan_source("agent/plans/PLAN-p.md", pre, two)

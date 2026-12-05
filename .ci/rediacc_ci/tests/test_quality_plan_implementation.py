@@ -8,6 +8,7 @@ EVERY CASE GOES THROUGH THE PATH `main()` TAKES: `open_offenders`, `clock_scope`
 """
 
 import importlib.util
+import inspect
 import io
 import json
 import types
@@ -117,7 +118,7 @@ def test_the_orphan_controls_run_when_the_gate_is_loaded_by_file(gate) -> None:
     assert ancestor_ok is True, "an ancestor must resolve"
 
 
-# ---- the PR body a LOCAL run judges P-A1 against (PR-TASK 8ed364fe). Before the fix only GITHUB_EVENT_PATH was read, so `npm run ci:quick` was red on a PR whose Operational-Reason line CI admits.
+# ---- the PR body a LOCAL run judges P-A1 against (PR-TASK 8ed364fe). Before the fix only GITHUB_EVENT_PATH was read, so `npm run ci:quick` judged the queue head where CI judged the PR's own `Plan:` line.
 REASON_BODY = "Plan: agent/plans/PLAN-x.md\nOperational-Reason: the last box is the merge\n"
 
 
@@ -129,14 +130,13 @@ def _gh_runner(calls, stdout="", returncode=0):
     return run
 
 
-def test_local_run_reads_the_open_prs_body_and_admits(gate):
+def test_local_run_reads_the_open_prs_body(gate):
     calls: list = []
     body, note = gate.pr_body({}, runner=_gh_runner(calls, REASON_BODY + "\n"), branch="1008-1")
     assert calls, "no gh lookup was attempted outside CI"
     assert calls[0][0][:3] == ["pr", "view", "1008-1"]
     assert body == REASON_BODY.rstrip("\n")
     assert note == ""
-    assert gate.pr_admits_open_boxes(gate.load_plan_gate()[0], body)
 
 
 def test_local_run_without_a_readable_pr_says_so(gate):
@@ -145,7 +145,6 @@ def test_local_run_without_a_readable_pr_says_so(gate):
     assert calls
     assert body is None
     assert "judged without a PR body" in note
-    assert not gate.pr_admits_open_boxes(gate.load_plan_gate()[0], body)
 
 
 def test_the_body_is_read_only_when_a_plan_has_open_boxes(gate):
@@ -180,10 +179,10 @@ def test_github_actions_never_attempts_the_local_lookup(gate, tmp_path):
 # ---- PUSH VERSUS MERGE (agent/plans/PLAN-ciquick-green-then-batch.md G1). Open boxes are backlog at push and a finding at the merge; a ticked box whose evidence does not resolve is red at push all the same. Every case runs the functions main() runs: clock_scope, split_by_scope, run_context, clock_verdict, tick_findings, key_of.
 
 
-def _verdict_keys(gate, context, base, head_rows, admitted=False):
+def _verdict_keys(gate, context, base, head_rows):
     scope, _notes, problem = gate.clock_scope(_plan_gate(HEAD), "/nonexistent", base, head_rows)
     on, _off = gate.split_by_scope(gate.open_offenders(head_rows, FINISHED), scope)
-    findings, info = gate.clock_verdict(context, problem, on, admitted)
+    findings, info = gate.clock_verdict(context, problem, on)
     return {gate.key_of(f) for f in findings}, info
 
 
@@ -202,14 +201,24 @@ def test_open_boxes_still_refuse_in_the_merge_context(gate):
     assert info == []
 
 
-def test_an_operational_reason_admits_at_the_merge(gate):
-    keys, info = _verdict_keys(gate, gate.CONTEXT_MERGE, BASE, TWO, admitted=True)
-    assert keys == set()
-    assert "Operational-Reason" in info[0]
+def test_no_pr_body_line_admits_open_boxes_at_the_merge(gate):
+    """Merge groups R7 (2026-12-05): the `Operational-Reason:` admission is retired, so the merge verdict takes no admission at all and a body carrying the line changes nothing."""
+    assert not hasattr(gate, "pr_admits_open_boxes")
+    assert list(inspect.signature(gate.clock_verdict).parameters) == [
+        "context",
+        "scope_problem",
+        "on_clock",
+    ]
+    scope, _notes, problem = gate.clock_scope(
+        _plan_gate(HEAD), "/nonexistent", BASE, TWO, body=REASON_BODY
+    )
+    on, _off = gate.split_by_scope(gate.open_offenders(TWO, FINISHED), scope)
+    findings, _info = gate.clock_verdict(gate.CONTEXT_MERGE, problem, on)
+    assert findings, "a body with an Operational-Reason line admitted open boxes at the merge"
 
 
 def test_a_scope_problem_refuses_a_push(gate):
-    findings, _info = gate.clock_verdict(gate.CONTEXT_PUSH, "a planted Depends-On cycle", [], False)
+    findings, _info = gate.clock_verdict(gate.CONTEXT_PUSH, "a planted Depends-On cycle", [])
     assert [f.split(":", 1)[0] for f in findings] == ["P-A1 NO SCOPE"]
 
 

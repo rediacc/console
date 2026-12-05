@@ -1974,7 +1974,7 @@ def with_inflight(text: str, body: str) -> str:
 
 
 def _plan_source(rel, loop, body) -> str:
-    """How `rel` joined the live PR's plan set: the `Plan:` line, an `Operational-Reason:` addition, a prerequisite, or the queue head standing in for a body with no `Plan:` line."""
+    """How `rel` joined the live PR's plan set: the `Plan:` line, a prerequisite, or the queue head standing in for a body with no `Plan:` line. No other body line adds a plan (merge groups R7: the `Operational-Reason:` line is retired)."""
     import wl_prscope as P
 
     plan_gate, _cp = P._hooks_pkg()
@@ -1985,10 +1985,6 @@ def _plan_source(rel, loop, body) -> str:
         if loop.kind == P.UNREADABLE:
             return "the queue head, standing in while the PR read fails"
         return "the queue head, standing in while the PR body names no `Plan:` line"
-    if rel == listed[0]:
-        return "the PR body's `Plan:` line"
-    if plan_gate.has_operational_reason(body):
-        return "added to the `Plan:` line under `Operational-Reason:`"
     return "the PR body's `Plan:` line"
 
 
