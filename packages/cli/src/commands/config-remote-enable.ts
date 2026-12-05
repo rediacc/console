@@ -545,25 +545,34 @@ async function addressAndPull(
   // Fresh-store handoffs carry no configId: mint one from the local config's own id (already a stable UUID); it is seeded on an empty store, or beside listed configs only when the operator picked "create new" interactively.
   const minted: RemoteConfig = { ...remote, configId: remote.configId ?? local.id };
   const mintedAdapter = buildAdapter(minted);
-  const attach = async (entry: RemoteConfigEntry): Promise<Addressed> => {
+  const nameTaken = (name: string, error: RemoteConfigNameTakenError): ValidationError =>
+    new ValidationError(
+      t('commands.vault.enable.nameTaken', { name, id: error.existingConfigId })
+    );
+  // An attach names an entry that exists; with a `--name` that entry is labelled with it (a push of its own content at its own version), so the name is never dropped.
+  const attach = async (entry: RemoteConfigEntry, labelName?: string): Promise<Addressed> => {
     const pointer = pointerFor(minted, entry);
-    return { pointer, target: entry, pulled: await buildAdapter(pointer).pull(), seeded: false };
+    const adapter = buildAdapter(pointer);
+    let pulled = await adapter.pull();
+    if (labelName !== undefined) {
+      try {
+        await adapter.push(pulled.config, pulled.version, { labelName });
+      } catch (error) {
+        if (error instanceof RemoteConfigNameTakenError) throw nameTaken(labelName, error);
+        throw error;
+      }
+      pulled = await adapter.pull();
+    }
+    return { pointer, target: entry, pulled, seeded: false };
   };
 
   const seedOrAttach = async (name?: string): Promise<Addressed> => {
     try {
       return { pointer: minted, pulled: await seed(mintedAdapter, local, name), seeded: true };
     } catch (error) {
-      if (error instanceof RemoteConfigNameTakenError) {
-        throw new ValidationError(
-          t('commands.vault.enable.nameTaken', {
-            name: name ?? '',
-            id: error.existingConfigId,
-          })
-        );
-      }
+      if (error instanceof RemoteConfigNameTakenError) throw nameTaken(name ?? '', error);
       if (!(error instanceof RemoteConfigExistsForTeamError)) throw error;
-      return attach(await existingForTeam(mintedAdapter, error.existingConfigId));
+      return attach(await existingForTeam(mintedAdapter, error.existingConfigId), name);
     }
   };
 
@@ -573,8 +582,10 @@ async function addressAndPull(
   if (byName) {
     const found = await findByName(mintedAdapter, remote, opts.name ?? '');
     if (found.match) return attach(found.match);
-    // The local id already names an unlabelled entry: the plain flow below pulls it.
-    if (!found.entries.some((e) => e.configId === minted.configId)) labelName = opts.name;
+    // The local id already names an unlabelled entry: it is attached to and labelled with the name.
+    const own = found.entries.find((e) => e.configId === minted.configId);
+    if (own) return attach(own, opts.name);
+    labelName = opts.name;
   }
   if (labelName !== undefined) return seedOrAttach(labelName);
 

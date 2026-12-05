@@ -61,6 +61,7 @@ vi.mock('../../utils/prompt.js', () => ({
 }));
 
 import {
+  RemoteConfigExistsForTeamError,
   RemoteConfigNameTakenError,
   RemoteVersionConflictError,
 } from '../../adapters/remote-config-adapter.js';
@@ -178,6 +179,55 @@ describe('rdc vault enable --name', () => {
     const run = finalizeEnable(pending, CONFIG_NAME, { name: 'prod' });
     await expect(run).rejects.toThrow(OTHER_ID);
     await expect(run).rejects.toThrow(`--config-id ${OTHER_ID}`);
+    expect(mockConfigFileStorage.save).not.toHaveBeenCalled();
+  });
+
+  it('--name labels the unlabelled entry the local id already names', async () => {
+    setTty(false);
+    mockAdapterInstance.listConfigs.mockResolvedValue([await entry(LOCAL_ID, null)]);
+    mockAdapterInstance.pull.mockResolvedValue({ config: storeCopy, version: 7, sdkEpoch: 1 });
+    mockAdapterInstance.push.mockResolvedValue({ version: 8 });
+
+    await finalizeEnable(pending, CONFIG_NAME, { name: 'prod', force: true });
+
+    expect(mockAdapterInstance.push).toHaveBeenCalledTimes(1);
+    expect(mockAdapterInstance.push.mock.calls[0]?.[1]).toBe(7);
+    expect(mockAdapterInstance.push.mock.calls[0]?.[2]).toMatchObject({ labelName: 'prod' });
+  });
+
+  it('control: no --name leaves the entry the local id names unlabelled', async () => {
+    setTty(false);
+    mockAdapterInstance.listConfigs.mockResolvedValue([await entry(LOCAL_ID, null)]);
+    mockAdapterInstance.pull.mockResolvedValue({ config: storeCopy, version: 7, sdkEpoch: 1 });
+
+    await finalizeEnable(pending, CONFIG_NAME, { force: true });
+
+    expect(mockAdapterInstance.push).not.toHaveBeenCalled();
+  });
+
+  it('--name labels the entry a one-per-team conflict attaches to', async () => {
+    setTty(true);
+    mockAskConfirm.mockResolvedValue(true);
+    mockAdapterInstance.listConfigs.mockResolvedValue([await entry(OTHER_ID, 'staging')]);
+    mockAdapterInstance.push
+      .mockRejectedValueOnce(new RemoteConfigExistsForTeamError(PROD_ID, 'team has one'))
+      .mockResolvedValue({ version: 8 });
+    mockAdapterInstance.pull.mockResolvedValue({ config: storeCopy, version: 7, sdkEpoch: 1 });
+
+    await finalizeEnable(pending, CONFIG_NAME, { name: 'prod', force: true });
+
+    expect(mockAdapterInstance.push).toHaveBeenCalledTimes(2);
+    expect(mockAdapterInstance.push.mock.calls[1]?.[1]).toBe(7);
+    expect(mockAdapterInstance.push.mock.calls[1]?.[2]).toMatchObject({ labelName: 'prod' });
+  });
+
+  it('a taken name on that labelling push names the other config', async () => {
+    setTty(false);
+    mockAdapterInstance.listConfigs.mockResolvedValue([await entry(LOCAL_ID, null)]);
+    mockAdapterInstance.pull.mockResolvedValue({ config: storeCopy, version: 7, sdkEpoch: 1 });
+    mockAdapterInstance.push.mockRejectedValue(new RemoteConfigNameTakenError(OTHER_ID, 'taken'));
+
+    await expect(finalizeEnable(pending, CONFIG_NAME, { name: 'prod' })).rejects.toThrow(OTHER_ID);
     expect(mockConfigFileStorage.save).not.toHaveBeenCalled();
   });
 
