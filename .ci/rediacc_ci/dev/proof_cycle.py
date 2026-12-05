@@ -1,6 +1,8 @@
 """`./run.sh worktree proof cycle`: one batch of proofs from one snapshot of the development tip (agent/plans/PLAN-proof-tree.md D7, box PT11, rulings R4 and R5).
 
-    ./run.sh worktree proof cycle --me <prefix> [--at <sha>|green] [--targets vm,bench,hostinger] [--task <PR-TASK id>]
+    ./run.sh worktree proof cycle --me <prefix> [--at <sha>|green] [--pr-head <n>] [--targets vm,bench,hostinger] [--task <PR-TASK id>]
+
+`--pr-head <n>` is the merge-time handover re-proof (D6, operator ruling #85c8623e): the freeze and any resync take the head of open PR <n> (`worktree_proof.make_proof(pr_head=...)`), admitted at any distance from the development tip; any other sha keeps the bound.
 
 THE STEPS, one `step <name> rc=<n> [detail]` stdout line each, in this order:
 
@@ -87,7 +89,8 @@ const fs = require('node:fs');
 """
 
 CYCLE_HELP = """\
-Usage: ./run.sh worktree proof cycle --me <prefix> [--at <sha>|green] [--targets vm,bench,hostinger] [--task <id>]
+Usage: ./run.sh worktree proof cycle --me <prefix> [--at <sha>|green] [--pr-head <n>]
+                                    [--targets vm,bench,hostinger] [--task <id>]
 
 One batch of proofs from one snapshot (agent/plans/PLAN-proof-tree.md D7), one
 `step <name> rc=<n>` line per step:
@@ -109,6 +112,8 @@ line per VERIFIED row and the one combined commit line. Nothing is committed.
 
 --targets  the targets the cycle proves (default every one: vm and each live target)
 --task     the PR-TASK id the printed commit line carries
+--pr-head  the handover re-proof: freeze (and resync) at the head of open PR <n>,
+           admitted at any distance from the development tip (snapshot mode pr-head)
 Refused: a run from a lease, and a freeze that answers the main checkout's own tree.
 """
 
@@ -413,9 +418,13 @@ def ledger_rows(main):
     return rows
 
 
-def default_freeze(main, at):
+def default_freeze(main, at, pr_head=None):
     return worktree_proof.make_proof(
-        main, at, seed=worktree_proof._default_seed, procs=worktree_proof.live_processes
+        main,
+        at,
+        seed=worktree_proof._default_seed,
+        procs=worktree_proof.live_processes,
+        pr_head=pr_head,
     )
 
 
@@ -448,6 +457,7 @@ class Context:
     runners: Runners
     tree: str = ""
     sha: str = ""
+    pr_head: str | None = None
 
 
 # --------------------------------------------------------------------------- the live step
@@ -535,7 +545,11 @@ def _freeze(ctx, at, live_names):
     """`(Outcome, boxes)` of the freeze: the proof tree synced to `at` and the live boxes of its snapshot collected."""
     runners, main = ctx.runners, ctx.main
     try:
-        tree = runners.freeze(main, at)
+        tree = (
+            runners.freeze(main, at, pr_head=ctx.pr_head)
+            if ctx.pr_head
+            else runners.freeze(main, at)
+        )
     except worktree_proof.ERRORS as exc:
         return Outcome(1, "refused: %s" % exc), []
     if os.path.realpath(tree) == os.path.realpath(main):
@@ -556,6 +570,8 @@ def _freeze(ctx, at, live_names):
         snap.get("behind"),
         len(boxes),
     )
+    if snap.get("mode") == worktree_proof.MODE_PR_HEAD:
+        detail += ", pr-head #%s" % snap.get("pr")
     return Outcome(0, detail), boxes
 
 
@@ -650,7 +666,18 @@ def _drills_step(ctx):
     return Outcome(0, "drill %s" % " && drill ".join(BACKUP_DRILLS))
 
 
-def run_cycle(root, *, me, at=None, targets=None, task=None, runners=None, emit=None, live=None):
+def run_cycle(
+    root,
+    *,
+    me,
+    at=None,
+    targets=None,
+    task=None,
+    runners=None,
+    emit=None,
+    live=None,
+    pr_head=None,
+):
     """Run one cycle and return its exit code; `emit` takes each stdout line. `live` runs the live targets (default `run_live_parallel`). Raises CycleRefusedError or ProofRefusedError before any step."""
     runners = runners or Runners()
     emit = emit or _print
@@ -661,7 +688,7 @@ def run_cycle(root, *, me, at=None, targets=None, task=None, runners=None, emit=
     if unknown:
         message = "unknown target(s) %s; known: %s" % (", ".join(unknown), ", ".join(known))
         raise CycleRefusedError(message)
-    ctx = Context(pathlib.Path(worktree_proof.main_of(root)), me, runners)
+    ctx = Context(pathlib.Path(worktree_proof.main_of(root)), me, runners, pr_head=pr_head)
     live_names = [t for t in targets if t != VM]
 
     def step(name, outcome):
@@ -753,11 +780,11 @@ def run_cycle(root, *, me, at=None, targets=None, task=None, runners=None, emit=
 
 
 def parse(args):
-    opts = {"me": None, "at": None, "targets": None, "task": None}
+    opts = {"me": None, "at": None, "targets": None, "task": None, "pr_head": None}
     rest = list(args)
     while rest:
         arg = rest.pop(0)
-        key = arg[2:] if arg.startswith("--") else None
+        key = arg[2:].replace("-", "_") if arg.startswith("--") else None
         if key in opts and rest and opts[key] is None:
             value = rest.pop(0)
             opts[key] = [t for t in value.split(",") if t] if key == "targets" else value

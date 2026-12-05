@@ -756,6 +756,79 @@ def test_the_real_freeze_and_bound_check_drive_the_cycle(repo):
     assert git(repo.parent / "console-proof", "rev-parse", "HEAD") == tip
 
 
+def test_pr_head_reaches_the_freeze_and_the_resync(repo, fake):
+    seen = []
+
+    def freeze(_main, at, pr_head=None):
+        seen.append((at, pr_head))
+        fake.tree.mkdir(exist_ok=True)
+        return str(fake.tree)
+
+    runners = fake.runners()
+    runners.freeze = freeze
+    fake.stale = 1
+    out = []
+    rc = proof_cycle.run_cycle(
+        repo, me=ME, targets=["hostinger"], pr_head="42", runners=runners, emit=out.append
+    )
+    assert rc == 0, out
+    # The resync re-freezes at the PR head again, never at the development tip.
+    assert seen == [(None, "42"), (None, "42")]
+
+
+def test_the_real_freeze_admits_a_pr_head_150_behind(repo):
+    old = git(repo, "rev-parse", "HEAD")
+    for n in range(150):
+        git(repo, "commit", "-q", "--allow-empty", "-m", "dev %d" % n)
+
+    def heads(_main, number):
+        if number != "42":
+            raise worktree_proof.ProofRefusedError("PR #%s is not open" % number)
+        return old
+
+    def freeze(main, at, pr_head=None):
+        return worktree_proof.make_proof(
+            main, at, pr_head=pr_head, pr_head_of=heads, seed=lambda *_a: None, procs=list
+        )
+
+    def fresh(tree):
+        return worktree_proof.assert_fresh(tree, pr_head_of=heads)
+
+    fake = Fake(repo.parent / "unused", boxes=(HOST_BOX,))
+    runners = fake.runners()
+    runners.freeze = freeze
+    runners.is_proof = worktree_proof.is_proof_tree
+    runners.fresh = fresh
+    runners.snapshot = worktree_proof.read_snapshot
+    out = []
+    rc = proof_cycle.run_cycle(
+        repo, me=ME, targets=["hostinger"], pr_head="42", runners=runners, emit=out.append
+    )
+    assert rc == 0, out
+    assert "pr-head #42" in out[0]
+    assert git(repo.parent / "console-proof", "rev-parse", "HEAD") == old
+    # The control: the same cycle with no PR head refuses the 150-behind sha at the freeze.
+    out = []
+    rc = proof_cycle.run_cycle(
+        repo, me=ME, at=old, targets=["hostinger"], runners=runners, emit=out.append
+    )
+    assert rc == 1
+    assert "BEHIND 150" in out[0]
+
+
+def test_the_verb_parses_pr_head(repo, monkeypatch):
+    seen = {}
+
+    def run(_root, **opts):
+        seen.update(opts)
+        return 0
+
+    monkeypatch.setattr(proof_cycle, "run_cycle", run)
+    monkeypatch.setattr(paths, "repo_root", lambda: repo)
+    assert proof_cycle.cmd_cycle(["--me", ME, "--pr-head", "42"]) == 0
+    assert seen["pr_head"] == "42"
+
+
 PLAN_TEXT = """\
 # PLAN: a fixture plan
 

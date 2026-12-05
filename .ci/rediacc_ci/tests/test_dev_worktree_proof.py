@@ -406,6 +406,143 @@ def test_the_bound_defaults_to_the_map(repo, monkeypatch):
         worktree_proof.assert_fresh(path, touches=lambda _r, _s: True)
 
 
+# --------------------------------------------------------------------------- the PR-head mode (operator ruling #85c8623e)
+
+FAR = 150
+
+
+def far_behind(repo):
+    """`(old, tip)`: the development tip moved FAR empty commits past `old`."""
+    old = head(repo)
+    for n in range(FAR):
+        git(repo, "commit", "-q", "--allow-empty", "-m", "dev %d" % n)
+    return old, head(repo)
+
+
+class PrHeads:
+    """A faked `gh pr view`: the open PRs and their heads; any other number is no open PR."""
+
+    def __init__(self, heads):
+        self.heads = dict(heads)
+        self.calls = []
+
+    def __call__(self, _main, number):
+        self.calls.append(number)
+        if number not in self.heads:
+            raise worktree_proof.ProofRefusedError("PR #%s is not open" % number)
+        return self.heads[number]
+
+
+def test_a_pr_head_snapshot_150_behind_is_admitted(repo):
+    old, tip = far_behind(repo)
+    heads = PrHeads({"42": old})
+    path = make(repo, at=old, pr_head="42", pr_head_of=heads, max_behind=20)
+    assert head(path) == old
+    snap = worktree_proof.read_snapshot(path)
+    assert snap["mode"] == "pr-head"
+    assert snap["pr"] == "42"
+    assert snap["behind"] == FAR
+    assert snap["tip"] == tip
+    assert heads.calls == ["42"]
+
+
+def test_control_the_same_sha_without_the_exemption_is_refused(repo):
+    old, _tip = far_behind(repo)
+    with pytest.raises(worktree_proof.ProofRefusedError, match=r"BEHIND 150 .*bound 20"):
+        make(repo, at=old, max_behind=20)
+    assert not (repo.parent / "console-proof").exists()
+
+
+def test_a_development_snapshot_records_its_mode(repo):
+    path = make(repo)
+    snap = worktree_proof.read_snapshot(path)
+    assert snap["mode"] == "development"
+    assert "pr" not in snap
+
+
+def test_a_non_pr_sha_150_behind_is_refused(repo):
+    old, _tip = far_behind(repo)
+    other = git(repo, "rev-parse", "%s~1" % old)
+    heads = PrHeads({"42": old})
+    with pytest.raises(worktree_proof.ProofRefusedError, match="not the head"):
+        make(repo, at=other, pr_head="42", pr_head_of=heads, max_behind=20)
+    assert not (repo.parent / "console-proof").exists()
+
+
+def test_a_pr_head_flag_naming_a_closed_pr_is_refused(repo):
+    old, _tip = far_behind(repo)
+    with pytest.raises(worktree_proof.ProofRefusedError, match="not open"):
+        make(repo, at=old, pr_head="7", pr_head_of=PrHeads({}), max_behind=20)
+
+
+def test_a_pr_head_flag_with_no_at_takes_the_pr_head(repo):
+    old, _tip = far_behind(repo)
+    path = make(repo, pr_head="42", pr_head_of=PrHeads({"42": old}), max_behind=20)
+    assert head(path) == old
+
+
+def test_a_pr_head_off_the_development_line_is_admitted(repo):
+    # The PR branch need not be an ancestor of the development tip: the proof tests what merges.
+    git(repo, "switch", "-q", "-c", "pr", "main")
+    pr = commit(repo, "p.txt")
+    git(repo, "switch", "-q", DEV)
+    path = make(repo, at=pr, pr_head="9", pr_head_of=PrHeads({"9": pr}), max_behind=0)
+    assert head(path) == pr
+
+
+def test_the_pr_number_must_be_digits(repo):
+    with pytest.raises(worktree_proof.ProofRefusedError, match="PR number"):
+        make(repo, pr_head="42; rm", pr_head_of=PrHeads({}))
+
+
+def test_assert_fresh_admits_a_pr_head_snapshot_past_the_bound(repo):
+    old, _tip = far_behind(repo)
+    heads = PrHeads({"42": old})
+    path = make(repo, at=old, pr_head="42", pr_head_of=heads, max_behind=20)
+    found = worktree_proof.assert_fresh(
+        path, max_behind=20, pr_head_of=heads, touches=lambda _r, _s: False
+    )
+    assert found.behind == FAR
+
+
+def test_assert_fresh_refuses_a_pr_head_snapshot_once_the_pr_moved(repo):
+    old, tip = far_behind(repo)
+    path = make(repo, at=old, pr_head="42", pr_head_of=PrHeads({"42": old}), max_behind=20)
+    with pytest.raises(worktree_proof.ProofStaleError, match="PR #42 head is now"):
+        worktree_proof.assert_fresh(path, max_behind=20, pr_head_of=PrHeads({"42": tip}))
+    with pytest.raises(worktree_proof.ProofStaleError, match="not open"):
+        worktree_proof.assert_fresh(path, max_behind=20, pr_head_of=PrHeads({}))
+
+
+def test_gh_pr_head_reads_an_open_pr(monkeypatch, tmp_path):
+    def fake_run(argv, **_kw):
+        assert argv[:3] == ["gh", "pr", "view"]
+        body = {"headRefOid": "a" * 40, "state": "OPEN"}
+        if argv[3] == "8":
+            body["state"] = "MERGED"
+        return subprocess.CompletedProcess(argv, 0, json.dumps(body), "")
+
+    monkeypatch.setattr(worktree_proof.subprocess, "run", fake_run)
+    assert worktree_proof.gh_pr_head(tmp_path, "5") == "a" * 40
+    with pytest.raises(worktree_proof.ProofRefusedError, match="MERGED"):
+        worktree_proof.gh_pr_head(tmp_path, "8")
+
+
+def test_the_verb_parses_pr_head(repo, monkeypatch, capsys):
+    seen = {}
+
+    def fake_make(_root, at, **kw):
+        seen.update(at=at, pr_head=kw.get("pr_head"))
+        return "/x/console-proof"
+
+    monkeypatch.setattr(worktree_proof, "make_proof", fake_make)
+    monkeypatch.setattr(paths, "repo_root", lambda: repo)
+    assert worktree_proof.cmd_proof(["--at", "abc", "--pr-head", "42"]) == 0
+    assert seen == {"at": "abc", "pr_head": "42"}
+    assert capsys.readouterr().out == "/x/console-proof\n"
+    assert worktree_proof.cmd_proof(["--pr-head"]) == 1
+
+
 # --------------------------------------------------------------------------- gc
 
 

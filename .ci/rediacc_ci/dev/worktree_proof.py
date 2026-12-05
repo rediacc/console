@@ -6,6 +6,8 @@ THE SYNC RULE (R5). A snapshot is the development tip or an ancestor of it withi
 
 WHAT `assert_fresh` COUNTS (operator ruling ASKED:2026-12-04T04:45Z, which loosens R5). The bound is held against the commits between the snapshot and the tip that TOUCH A PROOF SURFACE (`Drift.touching`, judged by `touches_surface`), not against every commit between them (`Drift.behind`). A record, plan, docs or tooling commit changes nothing a live proof exercises, so a batch of them landed beside a running proof cycle leaves its snapshot fresh; under the raw count one large landing killed a cycle in flight (proof_cycle's re-check before the live targets and at each target's start). A commit whose surface reading is unknown counts as touching. Both counts stay in the refusal and in `status`. The verb's own `--at` bound (`_bound_check`) still counts every commit: it runs once, before any proof, and nothing lands under it.
 
+THE PR-HEAD MODE (operator ruling #85c8623e). The bound is for development proofs only. `--pr-head <n>` admits a snapshot that is the head of open PR <n> (read with `gh pr view <n> --json headRefOid,state`) at any distance from the development tip, on the development line or not, because the merge-time `--handover` re-proof (D6) tests exactly what merges. The snapshot records `mode: pr-head` and the PR number; `assert_fresh` re-reads the PR head and refuses once the PR moved or closed. Any other sha keeps the bound.
+
 Only the last stdout line of `proof [--at <sha>]` is data: the tree's absolute path. Everything else goes to stderr.
 """
 
@@ -34,12 +36,15 @@ CACHE_REL = pathlib.PurePath(".ci", "cache")
 DEFAULT_MAX_BEHIND = 20
 MAP_PATH = paths.CI_DIR / "config" / "proof-tiers.json"
 MAP_KEY = ("proof_tree", "max_behind")
+MODE_DEV = "development"
+MODE_PR_HEAD = "pr-head"
+GH_TIMEOUT_S = 60
 IDLE_S = 24 * 3600
 # The `dist` directories the lease seed copies with `cp -a` (lease-seed.ts BUILT_PACKAGES). A second seed over an existing one would nest `dist/dist`, so a move removes them first; they are ignored build output the seed makes again.
 SEEDED_DIST = ("packages/shared/dist", "packages/provisioning/dist", "packages/json/dist")
 
 PROOF_HELP = """\
-Usage: ./run.sh worktree proof [--at <sha>]
+Usage: ./run.sh worktree proof [--at <sha>] [--pr-head <n>]
        ./run.sh worktree proof status
 
 Make, or move, the proof tree: a detached sibling of the main checkout named
@@ -54,6 +59,11 @@ the tree later holds the same number against the commits that touch a proof
 surface, so commits touching none never make the snapshot stale. Refused: a run from a
 lease, a sha past that bound or off the development line, a proof tree holding a
 branch, a dirty proof tree, and one a process still runs in.
+
+--pr-head <n>  the merge-time handover re-proof: <sha> (default the PR head) must
+               be the head of open PR <n> (gh pr view), and is then admitted at
+               any distance from the development tip; the snapshot records
+               mode pr-head. A sha that is not the PR head is refused.
 
 status prints SNAPSHOT <sha> BEHIND <n> (<m> touching a proof surface).
 `./run.sh worktree gc` lists the proof tree after the leases; --write removes it
@@ -166,6 +176,59 @@ def drift(main, sha, tip, touches=None):
     return Drift(sha, tip, len(between), sum(1 for c in between if judge(main, c)))
 
 
+def gh_pr_head(main, number):
+    """The head sha of open PR `number`, read with `gh pr view`. Raises `ProofRefusedError` when gh fails or the PR is not open."""
+    argv = ["gh", "pr", "view", str(number), "--json", "headRefOid,state"]
+    try:
+        done = subprocess.run(
+            argv, cwd=str(main), capture_output=True, text=True, check=False, timeout=GH_TIMEOUT_S
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        message = "cannot read PR #%s with gh: %s" % (number, exc)
+        raise ProofRefusedError(message) from exc
+    try:
+        body = json.loads(done.stdout) if done.returncode == 0 else None
+    except ValueError:
+        body = None
+    if not isinstance(body, dict) or not isinstance(body.get("headRefOid"), str):
+        message = "cannot read PR #%s with gh (rc=%d): %s" % (
+            number,
+            done.returncode,
+            (done.stderr or done.stdout).strip(),
+        )
+        raise ProofRefusedError(message)
+    if body.get("state") != "OPEN":
+        message = "PR #%s is not open (state %s)" % (number, body.get("state"))
+        raise ProofRefusedError(message)
+    return body["headRefOid"]
+
+
+def _pr_number(pr_head):
+    number = str(pr_head)
+    if not number.isdigit():
+        message = "--pr-head takes a PR number, not %r" % number
+        raise ProofRefusedError(message)
+    return number
+
+
+def _pr_head_check(main, at, pr_head, pr_head_of):
+    """`(sha, number)` for the PR-head mode: `at` (default the PR head) must resolve to the head of open PR `pr_head`."""
+    number = _pr_number(pr_head)
+    pr_sha = (pr_head_of or gh_pr_head)(main, number)
+    sha = _resolve(main, at or pr_sha)
+    if not sha:
+        message = "no commit %s in %s (fetch the PR branch first)" % (at or pr_sha, main)
+        raise ProofRefusedError(message)
+    if sha != _resolve(main, pr_sha):
+        message = "%s is not the head %s of open PR #%s, so the PR-head mode does not admit it" % (
+            sha,
+            pr_sha,
+            number,
+        )
+        raise ProofRefusedError(message)
+    return sha, number
+
+
 def describe(d):
     return "SNAPSHOT %s BEHIND %d (%d touching a proof surface)" % (d.sha, d.behind, d.touching)
 
@@ -178,11 +241,14 @@ def read_snapshot(tree):
     return data if isinstance(data, dict) and isinstance(data.get("sha"), str) else None
 
 
-def _write_snapshot(tree, main, sha, tip, behind):
+def _write_snapshot(tree, main, sha, tip, behind, pr=None):
     target = pathlib.Path(tree) / SNAPSHOT_REL
     target.parent.mkdir(parents=True, exist_ok=True)
     stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     body = {"sha": sha, "tip": tip, "behind": behind, "made_at": stamp, "main": str(main)}
+    body["mode"] = MODE_PR_HEAD if pr else MODE_DEV
+    if pr:
+        body["pr"] = pr
     tmp = target.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
     os.replace(tmp, target)
@@ -341,24 +407,43 @@ def _move(main, path, sha, seed, procs):
 _default_seed = lease._run_seed
 
 
-def make_proof(root, at=None, *, seed=None, tip_of=None, max_behind=None, path=None, procs=None):
-    """Make or move the proof tree to `at` (default the development tip) and return its absolute path. Raises `ProofRefusedError`."""
+def make_proof(
+    root,
+    at=None,
+    *,
+    seed=None,
+    tip_of=None,
+    max_behind=None,
+    path=None,
+    procs=None,
+    pr_head=None,
+    pr_head_of=None,
+):
+    """Make or move the proof tree to `at` (default the development tip, or the PR head with `pr_head`) and return its absolute path. With `pr_head` (a PR number) the sha must be that open PR's head (`pr_head_of(main, number)`, default `gh_pr_head`) and the bound does not apply. Raises `ProofRefusedError`."""
     main = main_of(root)
     tip = (tip_of or lease.live_tip)(main)
-    sha = _resolve(main, at) if at else tip
-    if not sha:
-        message = "no commit %s in %s" % (at, main)
-        raise ProofRefusedError(message)
-    bound = max_behind_bound() if max_behind is None else max_behind
-    behind = _bound_check(main, sha, tip, bound)
+    number = None
+    if pr_head is not None:
+        sha, number = _pr_head_check(main, at, pr_head, pr_head_of)
+        behind = len(_commits(main, sha, tip))
+    else:
+        sha = _resolve(main, at) if at else tip
+        if not sha:
+            message = "no commit %s in %s" % (at, main)
+            raise ProofRefusedError(message)
+        bound = max_behind_bound() if max_behind is None else max_behind
+        behind = _bound_check(main, sha, tip, bound)
     path = pathlib.Path(path) if path else proof_path(main)
     seed = seed or _default_seed
     if _guard_path(main, path):
         _move(main, path, sha, seed, procs or live_processes)
     else:
         _create(main, path, sha, seed)
-    _write_snapshot(path, main, sha, tip, behind)
-    log.info("proof tree %s at %s, %d behind the development tip %s" % (path, sha, behind, tip))
+    _write_snapshot(path, main, sha, tip, behind, number)
+    mode = ("the head of PR #%s, " % number) if number else ""
+    log.info(
+        "proof tree %s at %s, %s%d behind the development tip %s" % (path, sha, mode, behind, tip)
+    )
     return str(path)
 
 
@@ -386,8 +471,25 @@ def _snapshot_or_refuse(tree):
     return snap
 
 
-def assert_fresh(proof_root, *, max_behind=None, tip_of=None, touches=None):
-    """The one freshness check of a proof step started in the proof tree (vm:check, a deploy, a live-proof record): returns the `Drift` of the snapshot, or raises `ProofStaleError` when `proof_root` is no proof tree, holds a branch, has no snapshot, sits off its snapshot, or the snapshot is off the development line or more than the bound of surface-touching commits behind its tip (`Drift.touching`; commits touching no proof surface are counted in `Drift.behind` and never refuse)."""
+def _assert_pr_head(main, snap, here, pr_head_of):
+    """A PR-head snapshot stays fresh while it is still the head of its open PR."""
+    number = str(snap.get("pr") or "")
+    try:
+        number = _pr_number(number)
+        pr_sha = (pr_head_of or gh_pr_head)(main, number)
+    except ProofRefusedError as exc:
+        message = "the PR-head snapshot %s: %s" % (here, exc)
+        raise ProofStaleError(message) from exc
+    if _resolve(main, pr_sha) != here:
+        message = (
+            "the PR-head snapshot %s is stale: PR #%s head is now %s; "
+            "./run.sh worktree proof --pr-head %s re-syncs it" % (here, number, pr_sha, number)
+        )
+        raise ProofStaleError(message)
+
+
+def assert_fresh(proof_root, *, max_behind=None, tip_of=None, touches=None, pr_head_of=None):
+    """The one freshness check of a proof step started in the proof tree (vm:check, a deploy, a live-proof record): returns the `Drift` of the snapshot, or raises `ProofStaleError` when `proof_root` is no proof tree, holds a branch, has no snapshot, sits off its snapshot, or the snapshot is off the development line or more than the bound of surface-touching commits behind its tip (`Drift.touching`; commits touching no proof surface are counted in `Drift.behind` and never refuse). A `mode: pr-head` snapshot skips the line and the bound and is refused instead once it is no longer its open PR's head (`pr_head_of`, default `gh_pr_head`)."""
     if not is_proof_tree(proof_root):
         message = "%s is no proof tree (no linked tree locked `%s`)" % (proof_root, REASON)
         raise ProofStaleError(message)
@@ -406,6 +508,9 @@ def assert_fresh(proof_root, *, max_behind=None, tip_of=None, touches=None):
     except ProofRefusedError as exc:
         raise ProofStaleError(str(exc)) from exc
     tip = (tip_of or lease.live_tip)(main)
+    if snap.get("mode") == MODE_PR_HEAD:
+        _assert_pr_head(main, snap, here, pr_head_of)
+        return drift(main, here, tip, touches)
     if not _is_ancestor(main, here, tip):
         message = (
             "SNAPSHOT %s is not an ancestor of the development tip %s: ./run.sh worktree proof re-syncs it"
@@ -433,9 +538,12 @@ def assert_fresh(proof_root, *, max_behind=None, tip_of=None, touches=None):
 def status_line(root, *, tip_of=None, touches=None, path=None):
     """`SNAPSHOT <sha> BEHIND <n> ...` for the proof tree; raises `ProofStaleError` when it has no snapshot, the refusal `assert_fresh` gives, so status never names a snapshot every proof step rejects."""
     main, tree = _proof_tree_of(root, path)
-    sha = _snapshot_or_refuse(tree)["sha"]
+    snap = _snapshot_or_refuse(tree)
     tip = (tip_of or lease.live_tip)(main)
-    return describe(drift(main, sha, tip, touches))
+    line = describe(drift(main, snap["sha"], tip, touches))
+    if snap.get("mode") == MODE_PR_HEAD:
+        line += " PR-HEAD #%s" % snap.get("pr")
+    return line
 
 
 # --------------------------------------------------------------------------- gc
@@ -520,17 +628,21 @@ def cmd_proof(args):
         sys.stdout.write(line + "\n")
         sys.stdout.flush()
         return 0
-    at = None
+    at = pr_head = None
     rest = list(args)
     while rest:
         arg = rest.pop(0)
         if arg == "--at" and rest and at is None:
             at = rest.pop(0)
+        elif arg == "--pr-head" and rest and pr_head is None:
+            pr_head = rest.pop(0)
         else:
             log.error("Unknown or incomplete option: %s" % arg)
             return 1
     try:
-        path = make_proof(paths.repo_root(), at, seed=_default_seed, procs=live_processes)
+        path = make_proof(
+            paths.repo_root(), at, seed=_default_seed, procs=live_processes, pr_head=pr_head
+        )
     except ERRORS as exc:
         log.error("refused: %s" % exc)
         return 1
