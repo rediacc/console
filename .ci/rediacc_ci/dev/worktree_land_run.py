@@ -1001,8 +1001,8 @@ def _land_console(plan, run, ctx, sha):
     return False
 
 
-def picked_by_hand(cwd, sha):
-    """True when a commit reachable from HEAD but not from `sha` carries `(cherry picked from commit <full sha>)`: the lease commit already landed through a hand `cherry-pick -x` (finding #83c66e08), which a plan resolved before the picks cannot know."""
+def hand_pick_of(cwd, sha):
+    """The commit reachable from HEAD but not from `sha` that carries `(cherry picked from commit <full sha>)`, or "": the lease commit already landed through a hand `cherry-pick -x` (finding #83c66e08), which a plan resolved before the picks cannot know."""
     done = git(
         cwd,
         "log",
@@ -1014,15 +1014,23 @@ def picked_by_hand(cwd, sha):
         "--not",
         sha,
     )
-    return done.returncode == 0 and bool(done.stdout.strip())
+    return done.stdout.strip() if done.returncode == 0 else ""
 
 
-def _skip_landed(cwd, shas, key, emit):
-    """`shas` without the ones a hand pick already landed, one `skip pick` line each."""
+def picked_by_hand(cwd, sha):
+    """True when `hand_pick_of` finds the hand pick of `sha`."""
+    return bool(hand_pick_of(cwd, sha))
+
+
+def _skip_landed(cwd, shas, key, emit, landed=None):
+    """`shas` without the ones a hand pick already landed, one `skip pick` line each. With `landed` (the run's `(lease sha, landed sha)` list) each skipped commit is recorded there with the hand pick's sha, so the `Fixes-Review:` trailers of a hand-landed commit are marked like those of a picked one."""
     kept = []
     for sha in shas:
-        if picked_by_hand(cwd, sha):
+        by_hand = hand_pick_of(cwd, sha)
+        if by_hand:
             emit("skip pick %s %s: already landed by a `cherry-pick -x` on HEAD" % (key, sha[:12]))
+            if landed is not None:
+                landed.append((sha, by_hand))
         else:
             kept.append(sha)
     return kept
@@ -1063,10 +1071,10 @@ def execute(
         ctx.writer = land_blame.writer_of(plan.live, plan.lease_id, emit)
     branch = git(live, "symbolic-ref", "--short", "-q", "HEAD").stdout.strip()
     for key, sub, planned in plan.subs:
-        shas = _skip_landed(sub, planned, key, emit)
+        shas = _skip_landed(sub, planned, key, emit, run.landed)
         if shas and not _land_sub(plan, run, key, sub, shas, branch, ctx):
             return 1
-    for sha in _skip_landed(live, plan.console, ".", emit):
+    for sha in _skip_landed(live, plan.console, ".", emit, run.landed):
         if not _land_console(plan, run, ctx, sha):
             return 1
         email = "" if sha in ctx.skipped else _fixture_author(live, sha)

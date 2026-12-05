@@ -3199,6 +3199,44 @@ def test_a_commit_already_picked_by_hand_is_skipped_not_picked_again(repo):
     assert not any(line.startswith("step pick") for line in lines)
 
 
+def recording_worklist(root):
+    """A `worklist.py` stand-in that appends each `--review-mark` argv to `marks.log` beside the checkout and exits 0; returns the log path."""
+    log = root.parent / "marks.log"
+    script = root / ".claude" / "hooks" / "stop" / "worklist.py"
+    script.parent.mkdir(parents=True)
+    script.write_text(
+        "import json, sys\nopen(%r, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n" % str(log),
+        encoding="utf-8",
+    )
+    return log
+
+
+def test_a_hand_landed_commit_still_gets_its_review_findings_marked(repo):
+    """d36bb928.1: a lease commit a hand `cherry-pick -x` landed is skipped, and its `Fixes-Review:` trailers are marked fixed against the hand pick's sha."""
+    log = recording_worklist(repo)
+    message = "fix: b\n\nFixes-Review: abc12345.1"
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    sh(repo, "cherry-pick", "-x", sha)
+    by_hand = sh(repo, "rev-parse", "HEAD")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha], {sha: message}), emit=lines.append, me="d778") == 0
+    assert any("skip pick . %s" % sha[:12] in line for line in lines), lines
+    marks = [json.loads(line) for line in log.read_text().splitlines()]
+    assert marks == [["--review-mark", "d778", "abc12345.1", "fixed", by_hand]], marks
+
+
+def test_control_a_picked_commit_is_marked_once_against_its_own_landed_sha(repo):
+    log = recording_worklist(repo)
+    message = "fix: b\n\nFixes-Review: abc12345.1"
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha], {sha: message}), emit=lines.append, me="d778") == 0
+    marks = [json.loads(line) for line in log.read_text().splitlines()]
+    assert marks == [
+        ["--review-mark", "d778", "abc12345.1", "fixed", sh(repo, "rev-parse", "HEAD")]
+    ]
+
+
 def test_control_a_short_sha_mention_does_not_skip_the_pick(repo):
     sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b\n\nPR-TASK: 1")
     live_commit(
