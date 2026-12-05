@@ -1713,6 +1713,17 @@ def _batch_item(root, lease_id, me):
     return worktree_land_run.BatchLease(plan, steps, agent, tuple(_lease_dirty(root, record)))
 
 
+def _batch_item_or_refused(root, lease_id, me):
+    """`_batch_item`, except a lease `land_plan` refuses (a closed Plan-Box, a missing trailer) becomes a `refused_lease`, so `land_batch` defers it alone with the refusal text and the rest of the batch lands. A single-lease `land <id>` does not come through here and still refuses."""
+    try:
+        return _batch_item(root, lease_id, me)
+    except LeaseRefusedError as exc:
+        if not (_main_checkout(root) / ".git" / RECORD_DIR / ("%s.json" % lease_id)).is_file():
+            raise  # a lease with no record is no lease to defer: the batch is mis-named and refuses
+        live = _live_dir(root, _record_of(root, lease_id))
+        return worktree_land_run.refused_lease(live, lease_id, exc)
+
+
 def _cmd_all(lease_id, me, bench_unapplied):
     """`land <id> --all --me <me>` (PLAN-landing-all D1): the whole landing as one run, `worktree_land_run.land_all` over this lease."""
     try:
@@ -1753,7 +1764,7 @@ def batch_all_ids(root, me):
 
 
 def _cmd_batch(ids, me, bench_unapplied):
-    """`land --batch <id>... --all --me <me>` and `land --batch-all --all --me <me>` (finding #401d5201): `worktree_land_run.land_batch` over the leases in order. Every lease's plan is read before anything lands, so one refused lease refuses the batch."""
+    """`land --batch <id>... --all --me <me>` and `land --batch-all --all --me <me>` (finding #401d5201): `worktree_land_run.land_batch` over the leases in order. Every lease's plan is read before anything lands; a lease whose commits are refused is deferred alone with the refusal text."""
     try:
         root = _main_checkout(paths.repo_root())
         if ids is None:
@@ -1764,7 +1775,7 @@ def _cmd_batch(ids, me, bench_unapplied):
                 log.error("refused: --batch-all found no finished lease of %s to land" % me)
                 return 1
             _say("batch: %d lease(s) of %s: %s" % (len(ids), me, " ".join(ids)))
-        items = [_batch_item(root, lease_id, me) for lease_id in ids]
+        items = [_batch_item_or_refused(root, lease_id, me) for lease_id in ids]
         return worktree_land_run.land_batch(
             items,
             me,

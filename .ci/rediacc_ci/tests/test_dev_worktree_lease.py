@@ -1627,6 +1627,41 @@ def test_land_batch_lands_two_leases_and_collects_both(landing, monkeypatch, cap
     assert not (repo.root / ".git" / "rediacc-land.lock").exists()
 
 
+def test_land_batch_defers_a_lease_whose_commit_is_refused_and_lands_the_rest(
+    landing, monkeypatch, capsys
+):
+    """Item #bba81311: a lease whose commit carries no Plan-Box trailer (the same refusal as a closed box) is deferred alone with the refusal text; the other lease lands."""
+    repo, tree = landing.repo, landing.tree
+    lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    bad = make_tree(repo, "ld2")
+    lease_commit(bad, "two.txt", PR_TASK_ONLY)
+    rc, out, _seen = land_batch_in_process(
+        repo, monkeypatch, capsys, "--batch", LAND_ID, "ld2", "--all", "--me", "feedface"
+    )
+    lines = out.out.splitlines()
+    assert rc == 1, out.out + out.err
+    deferred = [x for x in lines if x.startswith("deferred: lease ld2: refused for landing: ")]
+    assert deferred, out.out
+    assert "no Plan-Box trailer" in deferred[0], out.out
+    assert (repo.root / "chk.txt").is_file()
+    assert not (repo.root / "two.txt").exists()
+    assert not tree.exists()
+    assert bad.is_dir()
+
+
+def test_land_single_lease_still_refuses_a_refused_commit(landing, monkeypatch, capsys):
+    """Control: `land <id> --all` on that same lease still refuses and lands nothing."""
+    repo = landing.repo
+    bad = make_tree(repo, "ld2")
+    lease_commit(bad, "two.txt", PR_TASK_ONLY)
+    rc, out, _seen = land_batch_in_process(
+        repo, monkeypatch, capsys, "ld2", "--all", "--me", "feedface"
+    )
+    assert rc == 1
+    assert "no Plan-Box trailer" in out.out + out.err
+    assert not (repo.root / "two.txt").exists()
+
+
 def test_land_batch_keeps_the_red_lease_and_collects_the_green_one(landing, monkeypatch, capsys):
     repo, tree = landing.repo, landing.tree
     lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
