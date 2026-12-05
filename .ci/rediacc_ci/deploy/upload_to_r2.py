@@ -675,7 +675,7 @@ def _upload_cli(run: Uploader, cli_dir: str) -> None:
     elif os.path.isfile(manifest):
         run.r2_cp(manifest, r2_path("cli", run.channel, "manifest.json"))
 
-    # `latest.json` LAST, to avoid pointing the channel at bytes not yet there. DEFECT 1 LIVES ON THIS LINE: it is unconditional, so an empty `dist/cli` publishes a pointer to a version with no binaries.
+    # `latest.json` LAST, to avoid pointing the channel at bytes not yet there. It is unconditional, and the refusal at the top of this section is what keeps an empty `dist/cli` from reaching it.
     latest = '{"version":"%s"}' % run.version
     run.r2_put(latest, r2_path("cli", run.channel, "latest.json"))
 
