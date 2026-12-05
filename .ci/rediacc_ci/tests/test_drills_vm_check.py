@@ -6628,6 +6628,23 @@ def test_v1_2_listing_accepts_the_stub_directory_refusal_naming_b_mount() -> Non
     assert not vm_check.shell_refused(env % b, b)
 
 
+def test_v1_2_listing_permission_denied_counts_only_in_the_stub_shape() -> None:
+    """Only `ls: cannot open directory '<B mount>': Permission denied`, the exact quoted path, is the stub refusal; a `Permission denied` on a path under B's mount, on a sibling mount whose name starts with B's, or in any other wording is not."""
+    b = "%s/guid-b" % vm_check.MOUNTS
+    env = '{ "message": "SSH exited with code 2: %s" }'
+    stub = "ls: cannot open directory '%s': Permission denied" % b
+    assert vm_check.listing_refused(env % stub, b)
+    assert vm_check.listing_refused(stub + "\n", b)
+    for other in (
+        "ls: cannot open directory '%s/data': Permission denied" % b,
+        "ls: cannot open directory '%s2': Permission denied" % b,
+        "ls: cannot access '%s/.rediacc.json': Permission denied" % b,
+        "sudo: unable to open %s: Permission denied" % b,
+        "Permission denied (publickey). %s" % b,
+    ):
+        assert not vm_check.listing_refused(env % other, b), other
+
+
 def test_v1_2_visibility_row_fails_when_a_can_list_b(tmp_path: pathlib.Path) -> None:
     rc, out = run_merge(tmp_path, make_world(tmp_path, ro_breach=True))
     assert rc != 0

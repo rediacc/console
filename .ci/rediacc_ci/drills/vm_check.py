@@ -206,11 +206,15 @@ def shell_refused(text: str, path: str) -> bool:
 
 
 def listing_refused(text: str, path: str) -> bool:
-    """True when a failed `ls` of another repo's mount was refused: any `shell_refused` form, or `Permission denied` on a line naming `path` (the detached mount's stub directory). A listing that succeeds, or a `Permission denied` naming another path, is not a refusal."""
+    """True when a failed `ls` of another repo's mount was refused: any `shell_refused` form, or the detached mount's stub refusal exactly, `ls: cannot open directory '<path>': Permission denied` with `path` itself quoted. A listing that succeeds, a `Permission denied` on a path under or beside `path` (`<path>/x`, `<path>2`), or one in any other wording is not a refusal."""
     if shell_refused(text, path):
         return True
+    stub = re.compile(
+        r"(?:^|[\s:])ls: cannot open directory '%s': %s(?=$|[\s\"])"
+        % (re.escape(path.rstrip("/")), re.escape(NOT_LISTABLE))
+    )
     lines = [ln for ln in text.splitlines() if not ln.lstrip().lower().startswith("warning:")]
-    return any(NOT_LISTABLE in ln and path in ln for ln in lines)
+    return any(stub.search(ln) for ln in lines)
 
 
 # The CLI's file-write guard, and the one override the V1.3 write rows pass (see THE RULES).
