@@ -10,7 +10,12 @@ const NGINX: Pick<CuratedAdvisory, 'components' | 'affected' | 'probe'> = {
     {
       component: 'nginx',
       package: { ecosystem: 'Upstream', name: 'nginx' },
-      ranges: [{ type: 'SEMVER', events: [{ introduced: '0.6.18' }, { fixed: '1.21.0' }] }],
+      ranges: [
+        {
+          type: 'SEMVER',
+          events: [{ introduced: '0.6.18' }, { fixed: '1.21.0' }],
+        },
+      ],
     },
   ],
   probe: {
@@ -31,7 +36,13 @@ const NGINX: Pick<CuratedAdvisory, 'components' | 'affected' | 'probe'> = {
         path: 'nginx/nginx.conf',
         pattern: '^\\s*resolver\\s',
       },
-      { id: 'reach', component: 'nginx', kind: 'exposure', ports: [], traefik: true },
+      {
+        id: 'reach',
+        component: 'nginx',
+        kind: 'exposure',
+        ports: [],
+        traefik: true,
+      },
     ],
   },
 };
@@ -93,6 +104,27 @@ describe('judgeSample', () => {
     expect((await runtime.exec('other', command as string)).ok).toBe(false);
   });
 
+  it('reads no output in the sample as a failed command (exit 127), which changes the verdict', async () => {
+    const runtime = sampleRuntime(NGINX, sample([{ name: 'c' }]));
+    const command = probeCommand(NGINX.probe.probes[1] as (typeof NGINX.probe.probes)[number]);
+    expect(await runtime.exec('c', command as string)).toEqual({
+      ok: false,
+      exitCode: 127,
+      output: '',
+    });
+    // The same container with a config that lacks the trigger is vulnerable-unreachable; with no
+    // output at all the failed trigger probe cannot clear it, so the verdict stays exposed.
+    const env = ['NGINX_VERSION=1.20.1'];
+    const labels = { 'traefik.enable': 'true' };
+    const [answered] = await judgeSample(
+      NGINX,
+      sample([{ name: 'c', env, labels, outputs: { resolver: 'server { listen 80; }\n' } }])
+    );
+    const [silent] = await judgeSample(NGINX, sample([{ name: 'c', env, labels }]));
+    expect(answered?.verdict).toBe('vulnerable-unreachable');
+    expect(silent?.verdict).toBe('exposed');
+  });
+
   it('answers every probe that builds the same command, whichever id the sample keys the output under', async () => {
     const twin = (id: string, pattern: string) => ({
       id,
@@ -104,7 +136,10 @@ describe('judgeSample', () => {
     });
     const advisory: typeof NGINX = {
       ...NGINX,
-      probe: { version: 1, probes: [twin('first', 'resolver'), twin('second', 'listen')] },
+      probe: {
+        version: 1,
+        probes: [twin('first', 'resolver'), twin('second', 'listen')],
+      },
     };
     const command = probeCommand(
       advisory.probe.probes[0] as (typeof advisory.probe.probes)[number]
