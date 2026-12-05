@@ -4,7 +4,7 @@ THE ROUND RECORD (WN1). `worklist.py --writers-now-start <me> <survey>` appends 
 
 THE CADENCE (WN2). `writers-now-due` (effort.json: blocks at `high`, advises at `smart`) fires when this session has no COUNTING round younger than WINDOW_MIN minutes while the Promoted queue holds an open box. A row alone is not a round (operator report 2026-11-24: five hourly rows each copied the first round's survey with `cp` and ran none): a round counts once its survey file exists, was last written after the round's start, and differs from the previous round's survey, and a round whose survey is still missing counts as in progress for SURVEY_GRACE_MIN minutes, then stops counting (`judge_round`). `--writers-now-start` refuses a survey path that already holds the previous round's survey bytes, so the copy fails at the source. It stands down in the landing tree, whose babysit and merge phases work the one open PR and read no queue, in the merge phase of the development tree (the loop state `merged`, where the hook names the next branch first), and inside the window.
 
-THE CAPACITY REFILL (operator asks 2026-11-25 and 2026-11-26). The clock alone left writer capacity idle for most of each window. `capacity` reads the newest round's survey (its section 4 `### Startable now` clusters, the CODE work presumed independent unless their file lists overlap), drops the clusters a box tick or an open, deferred or leased item of this session already covers, and `assess` turns that into one of two messages under the same `writers-now-due` key: REFILL (start a writer on EVERY free cluster from the existing survey, no new survey) while the roster counts fewer than CAPACITY_FLOOR live writers and a free cluster remains, whatever the clock says; and a new round due, by the clock above, or once a survey at least REFRESH_GAP_MIN minutes old has no free cluster left or REFRESH_TICKS of its boxes were ticked. A clock-due round below the floor also names the free slots and the current survey's unstaffed clusters (`short`), so writers start from the old survey while the new one runs.
+THE CAPACITY REFILL (operator asks 2026-11-25 and 2026-11-26). The clock alone left writer capacity idle for most of each window. `capacity` reads the newest round's survey (its section 4 `### Startable now` clusters, the CODE work presumed independent unless their file lists overlap), drops the clusters a box tick, an item of this session leased to a live agent, or an IN-FLIGHT lease binding already covers (`named_sigs`; operator ruling #48709b8c, F1), and `assess` turns that into one of two messages under the same `writers-now-due` key: REFILL (start a writer on EVERY free cluster from the existing survey, no new survey) while the roster counts fewer than CAPACITY_FLOOR live writers and a free cluster remains, whatever the clock says; and a new round due, by the clock above, or once a survey at least REFRESH_GAP_MIN minutes old has no free cluster left or REFRESH_TICKS of its boxes were ticked. A clock-due round below the floor also names the free slots and the current survey's unstaffed clusters (`short`), so writers start from the old survey while the new one runs.
 
 THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no startable cluster" over 230 startable live boxes with no runner staffed for six hours, because the check read only the CODE clusters. `capacity` also counts each live target's startable boxes from the survey's section 1 rows (or its `## Staffing` table) and reads the worklist tokens `runner:<target>` (staffed) and `runner-hold:<target> [until:<clauses>] -- <reason>` (held for HOLD_MAX_MIN minutes from the item's creation, or with `until:` until every clause holds, when it reads `released` and counts as unstaffed: THE HOLD GRAMMAR below), target one of bench, hostinger, vm, prod; `assess` orders STAFF RUNNERS for every unstaffed target ahead of any new survey. A cluster of a "blocked behind" subsection whose named blocker boxes have all closed joins the free clusters.
 
@@ -473,8 +473,8 @@ FILES_COLUMN_RE = re.compile(r"files|shared", re.IGNORECASE)
 TABLE_SIG_RE = re.compile(r"^\|\s*([0-9a-f]{8})\s*\|", re.MULTILINE)
 # An 8-hex token; a `#` in front makes it an item id, not a box sig.
 SIG_TOKEN_RE = re.compile(r"(?<![#0-9A-Za-z])([0-9a-f]{8})(?![0-9A-Za-z])")
-# The item states that staff a cluster: open, deferred and leased.
-STAFFING_STATES = (" ", "?", ">")
+# The one item state that staffs a cluster: leased, and only to a live agent (`named_sigs`). An open or deferred item is a note, not a writer: three stale notes of 2026-12-03 (#992e3ad0, #e1ebd1c7, #51edd9b7) named the sigs of 7 clusters and kept `ready-unstaffed` silent over them (operator ruling #48709b8c, F1).
+STAFFING_STATES = (">",)
 CLUSTER_HEAD_MAX = 140
 FILES_MAX = 300
 WHY_EXHAUSTED = "the survey of round %s has no unstaffed startable cluster left"
@@ -620,15 +620,42 @@ def _clip_to(text, limit=CLUSTER_HEAD_MAX) -> str:
     return one if len(one) <= limit else one[: limit - 3] + "..."
 
 
-def named_sigs(items, session) -> set[str]:
-    """The 8-hex tokens of this session's open, deferred and leased items (text, last note, lease note): a cluster whose sig one of them names is staffed."""
-    out: set[str] = set()
+def named_sigs(items, session, agents=(), bound=()) -> set[str]:
+    """The box sigs that staff a cluster: the 8-hex tokens (text, last note, lease note) of this session's `[>]` items whose worker is one of `agents` (the live agent ids, `live_agent_ids`), and every sig of `bound` (the boxes an IN-FLIGHT lease binding holds, `bound_sigs`).
+
+    Nothing else staffs: an open or deferred item, an item leased to a shell, to `lead`, to a `land:<lease>` or `queue` placeholder or to a worker that is gone names a sig without anyone working it (operator ruling #48709b8c, F1).
+    """
+    agents = {str(a) for a in agents or () if a}
+    out: set[str] = set(bound or ())
     for rec in items or ():
         if rec.get("state") not in STAFFING_STATES or not C.owned_by_me(rec.get("owner"), session):
+            continue
+        if str(rec.get("worker") or "") not in agents:
             continue
         for k in ("text", "lastnote", "lease_note"):
             out.update(SIG_TOKEN_RE.findall(str(rec.get(k) or "")))
     return out
+
+
+def live_agent_ids(root, session, live_ids) -> set[str]:
+    """The ids of `live_ids` that are agents: the ones with a subagent meta file of `session` (`wl_roster.load_metas` over `wl_roster.session_subagents_dir`, workflow agents included). A shell id, `lead` and a placeholder have none; a subagents directory that cannot be located gives no agent."""
+    ids = {str(i) for i in live_ids or () if i}
+    if not ids:
+        return set()
+    import wl_roster as R
+
+    return ids & set(R.load_metas(R.session_subagents_dir(str(root), session)))
+
+
+def bound_sigs(root, items) -> set[str]:
+    """The sigs of the open boxes an IN-FLIGHT lease binding holds (`wl_boxaudit.bindings`): an unlanded lease commit's `Plan-Box:` trailer, or a live, dirty or held lease that declares the box (agent/plans/PLAN-box-lease-binding.md D1)."""
+    import wl_boxaudit as BA
+
+    return {
+        str(row.get("sig") or sig)
+        for (_rel, sig), row in BA.bindings(root, items=list(items or ())).items()
+        if row.get("state") == BA.IN_FLIGHT
+    }
 
 
 def promoted_box_sigs(root) -> tuple[set[str], set[str]]:
@@ -1182,7 +1209,7 @@ def blocker_open(blockers, opened) -> bool:
 
 
 def unblocked(held, done, open_sigs, named) -> list[dict]:
-    """The held clusters whose blockers have all closed, as free clusters: a cluster with an own CODE sig neither ticked nor named by an item of this session, at least one blocker that is a known box (open or ticked in the Promoted plans), no blocker still open, and, when it names its blockers as `BOX:` tokens, every one of them known. `open_sigs` is called once, and only when a cluster has a blocker to judge; without it, or with no known blocker, a cluster stays held."""
+    """The held clusters whose blockers have all closed, as free clusters: a cluster with an own CODE sig neither ticked nor staffed (`named`, `named_sigs`), at least one blocker that is a known box (open or ticked in the Promoted plans), no blocker still open, and, when it names its blockers as `BOX:` tokens, every one of them known. `open_sigs` is called once, and only when a cluster has a blocker to judge; without it, or with no known blocker, a cluster stays held."""
     out = []
     opened: set[str] | None = None
     for cl in held:
@@ -1247,7 +1274,7 @@ def promoted_ready(root, items):
 def missed_ready(ready, clusters, rows, done, named) -> list[dict]:
     """The machine-ready boxes the survey left out of its startable clusters, as free clusters, one per plan in `ready` order.
 
-    A box counts when no startable cluster names its sig (staffed or not), it is not ticked (`done`) or named by an item of this session (`named`), and the survey's section 1 did not route it to a non-writer group (`rows`; a box the tables never listed counts as dropped). Each cluster carries `ready: True` and the box ids in its head."""
+    A box counts when no startable cluster names its sig (staffed or not), it is not ticked (`done`) or staffed (`named`, `named_sigs`), and the survey's section 1 did not route it to a non-writer group (`rows`; a box the tables never listed counts as dropped). Each cluster carries `ready: True` and the box ids in its head."""
     covered = {s for cl in clusters or () for s in cl.get("sigs") or ()}
     per: dict[str, list] = {}
     for b in ready or ():
@@ -1373,16 +1400,20 @@ def capacity(
     ready=None,
     mem_gb=None,
     resolve=None,
+    agents=None,
+    bound=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
     `who` is the session's first 8 characters, for the commands `staffing_order` prints. `resolve` is the hold-clause reader `runner_status` takes (None: `hold_resolver(root, items, session)`, the real one).
 
-    `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no sig named by an open, deferred or leased item of this session (each carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when the queue signature changed since the round recorded its `open_sig` (an unknown signature on either side counts as moved; `sig_now` a callable returning the current one, None reading `current_queue_sig(root)`, asked only when the survey has no free cluster or REFRESH_TICKS ticked sigs, the cases `assess` reads `moved`); `read` is False when there is no round, no survey file or no parseable cluster section.
+    `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no staffed sig (`named_sigs`: a sig a `[>]` item of this session leased to a live agent names, or one an IN-FLIGHT lease binding holds; each cluster carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when the queue signature changed since the round recorded its `open_sig` (an unknown signature on either side counts as moved; `sig_now` a callable returning the current one, None reading `current_queue_sig(root)`, asked only when the survey has no free cluster or REFRESH_TICKS ticked sigs, the cases `assess` reads `moved`); `read` is False when there is no round, no survey file or no parseable cluster section.
 
     The live half: `targets` holds one `live_targets` row per target whenever the survey file reads, section 4 or not (`live_ids` the live worker ids, `vm_verified` the VERIFIED vm:check probe); and a cluster of a "blocked behind" subsection joins `free` once every blocker it names has closed (`held_clusters`, `unblocked`: a `BOX:` blocker no Promoted plan knows keeps it held; `open_sigs` a callable returning the Promoted plans' open sigs, asked only when a held cluster names a blocker).
 
     The mechanical half: `ready` is a callable returning the `wl_boxready.ReadyBox` list of the Promoted plans (None reads it through `promoted_ready(root, items)`), and every ready box the survey left out of its startable clusters joins `free` as one `READY-<plan>` cluster per plan (`missed_ready`), counted in `missed`. A read that raises leaves the survey's verdict standing and names the error in `ready_error`. A section 4 that does not parse no longer hides the machine's verdict: `layout` names it, and the missed boxes alone make the facts `read`. A plan the survey text names nowhere (neither `PLAN-<stem>.md` nor `<stem>`) is outside the round's filter and adds no missed box (review 7d8f46bb.2), unless the survey names none of the ready plans at all.
+
+    The staffing half: `agents` is a callable returning the live agent ids (None: `live_agent_ids(root, session, live_ids)`, the members of `live_ids` with a subagent meta) and `bound` one returning the bound sigs (None: `bound_sigs(root, items)`). A read that raises staffs nothing through that source and names the error in `staffing_error`, so a cluster it would have staffed is offered as free, never hidden.
 
     The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`.
     """
@@ -1429,7 +1460,14 @@ def capacity(
         vm_verified,
         resolve=resolve or hold_resolver(root, items, session),
     )
-    named = named_sigs(items, session)
+    named = named_sigs(
+        items,
+        session,
+        _staffing_read(
+            facts, "agents", agents or (lambda: live_agent_ids(root, session, live_ids))
+        ),
+        _staffing_read(facts, "bound", bound or (lambda: bound_sigs(root, items))),
+    )
     table_rows = survey_rows(text)
     try:
         boxes = ready() if ready is not None else promoted_ready(root, items)[0]
@@ -1473,6 +1511,16 @@ def capacity(
             now_sig = None
         facts["moved"] = not then or not now_sig or then != now_sig
     return facts
+
+
+def _staffing_read(facts, name, read) -> set[str]:
+    """The set `read()` returns, or the empty set when it raises, with the error named under `staffing_error` in `facts` (one `<name>: <type>: <message>` per failed source)."""
+    try:
+        return set(read() or ())
+    except Exception as exc:
+        err = "%s: %s: %s" % (name, type(exc).__name__, str(exc)[:120])
+        facts["staffing_error"] = "; ".join(filter(None, (facts.get("staffing_error"), err)))
+        return set()
 
 
 def in_scope(boxes, text) -> list:

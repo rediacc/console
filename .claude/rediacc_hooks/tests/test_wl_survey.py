@@ -602,13 +602,16 @@ def test_the_surveys_staffing_order_is_byte_identical_to_the_hooks(root, tmp_pat
     assert "worklist.py --tick d778be9d 18e8c32e 'until lease:320 landed, hold released'" in verb
 
 
-def test_a_quiet_model_has_no_staffing_order(root):
+def test_a_quiet_model_has_no_staffing_order(root, monkeypatch):
+    # Only an item leased to a live agent staffs a cluster (operator ruling #48709b8c, F1).
+    monkeypatch.setattr(WN, "live_agent_ids", lambda _root, _session, _ids: {"a-live"})
     staffed = [
         {
             "id": "c%d" % n,
             "state": ">",
             "owner": "d778be9d",
             "text": "writer %s" % " ".join(c.sigs),
+            "worker": "a-live",
             "first": "2026-12-04T05:50:00Z",
             "upd": "2026-12-04T05:50:00Z",
         }

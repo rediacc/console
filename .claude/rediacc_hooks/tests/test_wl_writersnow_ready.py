@@ -85,6 +85,10 @@ def _survey(tmp, held_sigs=(), startable=(), rows=(), age_min=12):
     return [{"round": "feedf00d", "session": ME, "at": at, "survey": str(path)}]
 
 
+# The one live agent: only an item leased to it staffs a cluster (operator ruling #48709b8c, F1).
+LIVE = "a0f1e2d3c4b5a6978"
+
+
 def _cap(root, rows, items=(), live=2, done=()):
     return WN.capacity(
         rows,
@@ -96,6 +100,8 @@ def _cap(root, rows, items=(), live=2, done=()):
         now=NOW,
         sig_now=lambda: None,
         mem_gb=lambda: None,
+        agents=lambda: {LIVE},
+        bound=set,
     )
 
 
@@ -133,16 +139,25 @@ def test_control_a_ready_box_the_survey_already_staffs_or_routes_elsewhere_is_no
     root = _plan_root(tmp_path, PLANS, PROMOTED)
     # BU1 sits in a startable cluster an item of this session staffs; BU2 the survey routed to PRESENT: nothing is missed, and with no free cluster left the old survey is exhausted.
     rows = _survey(tmp_path, startable=[BU1], rows=[(BU1, "CODE"), (BU2, "PRESENT")])
-    staffed = {"id": "1", "state": ">", "owner": ME, "text": "CL-S0 writer %s" % BU1}
+    staffed = {
+        "id": "1",
+        "state": ">",
+        "owner": ME,
+        "text": "CL-S0 writer %s" % BU1,
+        "worker": LIVE,
+    }
     got = _cap(root, rows, items=[staffed])
     assert _ready_ids(got) == {}
     assert got["missed"] == 0
     assert WN.assess(False, OPEN, got)[0] == "due"
-    # A ticked box and a box named by an open item of this session are not missed either.
+    # A ticked box and a box an item leased to a live agent names are not missed either.
     rows = _survey(tmp_path, rows=[(BU1, "CODE"), (BU2, "CODE")])
-    named = {"id": "2", "state": " ", "owner": ME, "text": "brief %s" % BU2}
+    named = {"id": "2", "state": ">", "owner": ME, "text": "brief %s" % BU2, "worker": LIVE}
     got = _cap(root, rows, items=[named], done=[BU1])
     assert _ready_ids(got) == {}
+    # An open note naming the box is not a writer: the box is missed work (operator ruling #48709b8c, F1).
+    got = _cap(root, rows, items=[{**named, "state": " ", "worker": ""}], done=[BU1])
+    assert [s for sigs in _ready_ids(got).values() for s in sigs] == [BU2]
 
 
 def test_control_a_prerequisite_with_an_open_writer_box_keeps_the_dependent_held(tmp_path):

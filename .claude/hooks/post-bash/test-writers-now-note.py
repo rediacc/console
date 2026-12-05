@@ -56,8 +56,10 @@ SURVEY = (
     "- **CL-A (sonnet)**: plan-a A1 a1a1a1a1. Files: a.py.\n"
     "- **CL-B (sonnet)**: plan-b B1 b1b1b1b1. Files: b.py.\n"
 )
-LEASED_B = {"id": "1", "state": ">", "owner": SESSION, "text": "b1b1b1b1"}
-OPEN_A = {"id": "2", "state": " ", "owner": SESSION, "text": "a1a1a1a1"}
+# Only an item leased to a live agent staffs a cluster (operator ruling #48709b8c, F1); `run` puts W_B in the roster.
+W_B = "w-b"
+LEASED_B = {"id": "1", "state": ">", "owner": SESSION, "text": "b1b1b1b1", "worker": W_B}
+LEASED_A = {"id": "2", "state": ">", "owner": SESSION, "text": "a1a1a1a1", "worker": W_B}
 
 
 def roster_rows(count, ids):
@@ -81,7 +83,7 @@ def run(
     survey="/nonexistent",
     items=(),
     live=2,
-    live_ids=(),
+    live_ids=(W_B,),
 ):
     at = (NOW - datetime.timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
     rows = [{"round": "feedf00d", "session": session, "at": at, "survey": survey}]
@@ -97,6 +99,11 @@ def run(
         mock.patch.object(wl_boxready, "vmcheck_admits", return_value=False),
         mock.patch.object(note, "_items", return_value=list(items)),
         mock.patch.object(note, "_live_rows", return_value=roster_rows(live, live_ids)),
+        # The roster lists agents only, so every id it carries is a live agent; no lease binding.
+        mock.patch.object(
+            wl_writersnow, "live_agent_ids", side_effect=lambda _r, _s, ids: set(ids)
+        ),
+        mock.patch.object(wl_writersnow, "bound_sigs", return_value=set()),
         mock.patch.object(note.tempfile, "gettempdir", return_value=stamp_dir),
     ):
         return note.note_for({"session_id": session, "cwd": "/repo"})
@@ -142,7 +149,7 @@ def refill_cases():
         )
     with tempfile.TemporaryDirectory() as tmp:
         survey = plant_survey(tmp, 10)
-        got = run(12, stamp_dir=tmp, survey=survey, items=[LEASED_B, OPEN_A])
+        got = run(12, stamp_dir=tmp, survey=survey, items=[LEASED_B, LEASED_A])
         want = "WRITERS-NOW DUE (the survey of round feedf00d has no unstaffed startable cluster"
         check("an exhausted survey names the next round", got.startswith(want), True)
 
@@ -167,7 +174,7 @@ def staff_cases():
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp) / "survey.md"
         path.write_text(STAFF_SURVEY, encoding="utf-8")
-        got = run(12, stamp_dir=tmp, survey=str(path), items=[LEASED_B, OPEN_A])
+        got = run(12, stamp_dir=tmp, survey=str(path), items=[LEASED_B, LEASED_A])
         check("a staff verdict prints the staff note", got.startswith("WRITERS-NOW STAFF ("), True)
         check("the staff note names the target", "  - bench: 2 startable box(es)" in got, True)
         check(
@@ -176,7 +183,7 @@ def staff_cases():
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp) / "survey.md"
         path.write_text(STAFF_SURVEY, encoding="utf-8")
-        got = run(12, stamp_dir=tmp, survey=str(path), items=[LEASED_B, OPEN_A, BENCH_RUNNER])
+        got = run(12, stamp_dir=tmp, survey=str(path), items=[LEASED_B, LEASED_A, BENCH_RUNNER])
         check("control: a staffed target prints no staff note", "STAFF" in got, False)
 
 
@@ -187,7 +194,7 @@ STALE_RUNNER = dict(
 
 def live_id_cases():
     """The roster's live worker ids reach capacity: a runner item too old to count as fresh still staffs its target while its worker is live, and a roster without that id reads it unstaffed (reviews beddbf39.1, .2). The roster is scanned once per note (beddbf39.4)."""
-    items = [LEASED_B, OPEN_A, STALE_RUNNER]
+    items = [LEASED_B, LEASED_A, STALE_RUNNER]
     with tempfile.TemporaryDirectory() as tmp:
         path = pathlib.Path(tmp) / "survey.md"
         path.write_text(STAFF_SURVEY, encoding="utf-8")

@@ -913,7 +913,7 @@ OPEN_SIGS = {"aaaaaaaa", "bbbbbbbb"}
 
 
 def _exhausted_world(tmp_path, **row_extra):
-    """A survey 10 minutes old whose one cluster is staffed by an open item, with 0 ticks since, in a git tree whose HEAD commit is newer than the survey."""
+    """A survey 10 minutes old whose one cluster is staffed by an item leased to a live agent (`_movement` passes it as `agents`), with 0 ticks since, in a git tree whose HEAD commit is newer than the survey."""
     tmp_path.mkdir(parents=True, exist_ok=True)
     env = {
         **os.environ,
@@ -943,14 +943,26 @@ def _exhausted_world(tmp_path, **row_extra):
     assert float(head.stdout) > stamp, "the fixture's HEAD commit is newer than the survey"
     at = (now - datetime.timedelta(minutes=12)).strftime("%Y-%m-%dT%H:%M:%SZ")
     row = {"round": "r1", "session": "deadbeef", "at": at, "survey": str(survey), **row_extra}
-    staffed = [{"id": "1", "state": ">", "owner": "deadbeef", "text": "CL-X aaaaaaaa"}]
+    staffed = [
+        {"id": "1", "state": ">", "owner": "deadbeef", "text": "CL-X aaaaaaaa", "worker": "a-live"}
+    ]
     return [row], staffed, now
 
 
 def _movement(tmp_path, sig_now, **row_extra):
     rows, items, now = _exhausted_world(tmp_path, **row_extra)
     cap = WN.capacity(
-        rows, "deadbeef", tmp_path, items, 2, set, now, sig_now=sig_now, mem_gb=lambda: None
+        rows,
+        "deadbeef",
+        tmp_path,
+        items,
+        2,
+        set,
+        now,
+        sig_now=sig_now,
+        mem_gb=lambda: None,
+        agents=lambda: {"a-live"},
+        bound=set,
     )
     assert cap["read"]
     assert cap["free"] == []

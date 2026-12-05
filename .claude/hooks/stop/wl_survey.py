@@ -1147,7 +1147,7 @@ def compile_survey(
 
     `resolve` reads the `until:` clauses of the `runner-hold:` items (`wl_writersnow.runner_status`; None: the real `wl_writersnow.hold_resolver(root, items, session)`). A hold whose every clause holds gives its target the state `released`, which the `## Staffing` cell shows, which counts as unstaffed for `quiet`, and which moves the `state_sig`.
 
-    `plans` are the plan rels of the round (default: the `## Promoted` entries of QUEUE.md). `items` are the worklist records and `session` the session they are read for (the runner and hold tokens, the staffed clusters). `bindings` is `wl_boxaudit.bindings`'s answer ({(rel, sig): row}; None reads it), `ready` the (ready, skipped) pair of `wl_boxready.ready_boxes` (None reads it with `probe`), `probe` a `wl_boxready.NeedsProbe` (None: `default_probe(root)`), `trees` the lease trees the absence check reads (None: `default_trees(root)`), `seeds` the `collect_seeds` rows (None: no seed; `gather_seeds` reads them), `judgments` the ledger rows (None reads the ledger), `now` the instant the runner and hold tokens are aged against (None: `wl_core.utcnow()`), `live_ids` the live worker ids.
+    `plans` are the plan rels of the round (default: the `## Promoted` entries of QUEUE.md). `items` are the worklist records and `session` the session they are read for (the runner and hold tokens, the staffed clusters). `bindings` is `wl_boxaudit.bindings`'s answer ({(rel, sig): row}; None reads it), `ready` the (ready, skipped) pair of `wl_boxready.ready_boxes` (None reads it with `probe`), `probe` a `wl_boxready.NeedsProbe` (None: `default_probe(root)`), `trees` the lease trees the absence check reads (None: `default_trees(root)`), `seeds` the `collect_seeds` rows (None: no seed; `gather_seeds` reads them), `judgments` the ledger rows (None reads the ledger), `now` the instant the runner and hold tokens are aged against (None: `wl_core.utcnow()`), `live_ids` the live worker ids (of which only the agents, `wl_writersnow.live_agent_ids`, staff a cluster).
     """
     import wl_boxready as B
     import wl_core as C
@@ -1192,7 +1192,13 @@ def compile_survey(
     totals: dict[str, int] = {}
     for r in rows:
         totals[r.cls] = totals.get(r.cls, 0) + 1
-    named = W.named_sigs(items, session)
+    # Staffed: a sig a `[>]` item leased to a live agent names, or one an IN-FLIGHT binding holds; an open note or a shell lease never staffs (operator ruling #48709b8c, F1).
+    named = W.named_sigs(
+        items,
+        session,
+        W.live_agent_ids(root, session, live_ids),
+        {r.get("sig") or s for (_rel, s), r in bindings.items() if r.get("state") == "IN-FLIGHT"},
+    )
     free = tuple(
         c.id for c in clusters if c.review or (c.sigs and not any(s in named for s in c.sigs))
     )

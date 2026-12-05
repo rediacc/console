@@ -74,10 +74,14 @@ SURVEY = """# survey
 - **CL-D (sonnet)**: plan-d D1 d1d1d1d1. Files: d.py.
 """
 
-LEASED_B = {"id": "1", "state": ">", "owner": ME, "text": "CL-B writer b1b1b1b1"}
-PEER_A = {"id": "2", "state": ">", "owner": "ffffffff-peer", "text": "a1a1a1a1"}
-CLOSED_A = {"id": "3", "state": "x", "owner": ME, "text": "a1a1a1a1"}
+# The one live agent of these fixtures: only a `[>]` item leased to it staffs a cluster (operator ruling #48709b8c, F1).
+LIVE = "a0f1e2d3c4b5a6978"
+SHELL = "bz9qbxzai"
+LEASED_B = {"id": "1", "state": ">", "owner": ME, "text": "CL-B writer b1b1b1b1", "worker": LIVE}
+PEER_A = {"id": "2", "state": ">", "owner": "ffffffff-peer", "text": "a1a1a1a1", "worker": LIVE}
+CLOSED_A = {"id": "3", "state": "x", "owner": ME, "text": "a1a1a1a1", "worker": LIVE}
 OPEN_A2 = {"id": "4", "state": " ", "owner": ME, "text": "a2a2a2a2"}
+LEASED_A2 = {**OPEN_A2, "state": ">", "worker": LIVE}
 
 
 def check(label, got, want):
@@ -99,7 +103,17 @@ def plant(tmp, text=SURVEY, survey_age_min=12):
     return [{"round": "feedf00d", "session": ME, "at": at(survey_age_min + 2), "survey": str(path)}]
 
 
-def cap(tmp, items=(LEASED_B,), live=2, done=("c1c1c1c1",), sig=None, open_sig=None, **kw):
+def cap(
+    tmp,
+    items=(LEASED_B,),
+    live=2,
+    done=("c1c1c1c1",),
+    sig=None,
+    open_sig=None,
+    agents=lambda: {LIVE},
+    bound=set,
+    **kw,
+):
     rows = plant(tmp, **kw)
     if open_sig:
         rows[0]["open_sig"] = open_sig
@@ -113,6 +127,8 @@ def cap(tmp, items=(LEASED_B,), live=2, done=("c1c1c1c1",), sig=None, open_sig=N
         now=NOW,
         sig_now=lambda: sig,
         mem_gb=lambda: None,
+        agents=agents,
+        bound=bound,
     )
 
 
@@ -187,7 +203,7 @@ def refill_cases(tmp):
 
 
 def refresh_cases(tmp):
-    staffed = (LEASED_B, OPEN_A2)
+    staffed = (LEASED_B, LEASED_A2)
     want = ("due", W.WHY_EXHAUSTED % "feedf00d")
     check(
         "an exhausted survey asks for a new round",
@@ -202,7 +218,10 @@ def refresh_cases(tmp):
         ("", ""),
     )
     # Cluster C staffed by an item rather than closed by a tick, so the survey is exhausted with zero ticks since it was written.
-    quiet = (*staffed, {"id": "9", "state": ">", "owner": ME, "text": "CL-C writer c1c1c1c1"})
+    quiet = (
+        *staffed,
+        {"id": "9", "state": ">", "owner": ME, "text": "CL-C writer c1c1c1c1", "worker": LIVE},
+    )
     # Movement is the queue signature the round recorded (R20261202.2), not HEAD time.
     still = cap(tmp, items=quiet, done=(), sig="s1", open_sig="s1")
     check(
@@ -366,6 +385,8 @@ class Patched:
             lambda *_a, **_k: WHOLE_TIER_ASKED.append(_a) or False,
         )
         self._set(W, "mem_available_gb", lambda: None)
+        self._set(W, "live_agent_ids", lambda _root, _session, _ids: {LIVE})
+        self._set(W, "bound_sigs", lambda _root, _items: set())
         self._set(wl_checks.wl_roster, "session_subagents_dir", lambda *_a: None)
         self._set(W.C, "utcnow", lambda: NOW)
         self._set(wl_checks.C, "utcnow", lambda: NOW)
@@ -417,7 +438,7 @@ def segment_cases(tmp):
         (["cluster:CL-A"], 30),
     )
     due = "WRITERS-NOW DUE: run /writers-now now. A new round is due before the window closes: the survey"
-    fired = run_segment(tmp, [LEASED_B, OPEN_A2])
+    fired = run_segment(tmp, [LEASED_B, LEASED_A2])
     check(
         "the segment renders an exhausted survey",
         [(k, t.startswith(due)) for k, t in fired],
@@ -425,7 +446,7 @@ def segment_cases(tmp):
     )
     check(
         "control: a staffed cluster is not ready work",
-        run_segment(tmp, [LEASED_B, OPEN_A2], key=READY),
+        run_segment(tmp, [LEASED_B, LEASED_A2], key=READY),
         [],
     )
     # The live-writer floor plays no part: ready work with nobody on it is staffed whatever the roster counts.
@@ -472,7 +493,7 @@ def segment_cases(tmp):
 
 def producing_segment_cases(tmp):
     """Review e60d5609.1: the Stop segment's own wiring sets `producing` from the round its survey belongs to, through the live tasks it reads; .2: the clock bounds that suppression, since a round older than WINDOW_MIN no longer counts."""
-    staffed = [LEASED_B, OPEN_A2]
+    staffed = [LEASED_B, LEASED_A2]
     due = "WRITERS-NOW DUE: run /writers-now now. A new round is due before the window closes: the survey"
     writing = [{"id": "t1", "type": "local_bash", "description": "survey agent writing survey.md"}]
     check(
@@ -554,7 +575,7 @@ def review_cases(tmp):
     )
     facts = cap(
         tmp,
-        items=(LEASED_B, OPEN_A2, new, {**old, "first": at(1), "text": "CL-W-CI-PY-1 writer"}),
+        items=(LEASED_B, LEASED_A2, new, {**old, "first": at(1), "text": "CL-W-CI-PY-1 writer"}),
         text=REVIEW_SURVEY,
         survey_age_min=20,
     )
@@ -669,7 +690,7 @@ LIVE_SURVEY = """# survey
 ## 5. LIVE run order per target
 """
 
-LEASED_LA = {"id": "10", "state": ">", "owner": ME, "text": "CL-A writer a1a1a1a1"}
+LEASED_LA = {"id": "10", "state": ">", "owner": ME, "text": "CL-A writer a1a1a1a1", "worker": LIVE}
 
 
 def runner(target, rid, minutes_ago, state=">", worker="", hold=""):
@@ -700,6 +721,8 @@ def live_cap(tmp, items=(), done=(), opened=(), vm_ok=False, live_ids=(), text=L
         live_ids=live_ids,
         open_sigs=lambda: set(opened),
         vm_verified=lambda: vm_ok,
+        agents=lambda: {LIVE},
+        bound=set,
     )
 
 
@@ -938,7 +961,7 @@ def held_cases(tmp):
         "CL-E" in held_free(live_cap(tmp, items=staffed)),
         False,
     )
-    named = {"id": "15", "state": ">", "owner": ME, "text": "d1d1d1d1"}
+    named = {"id": "15", "state": ">", "owner": ME, "text": "d1d1d1d1", "worker": LIVE}
     check(
         "control: a held cluster an item already names stays off the free list",
         "CL-D" in held_free(live_cap(tmp, items=(*staffed, named), done=BOTH)),
@@ -1011,9 +1034,183 @@ def live_segment_cases(tmp):
     check("no read failure is noted", "writers-now-due" in wl_checks.READ_FAILURES, False)
 
 
+def old_named_sigs(items, session, *_a, **_k):
+    """The staffing rule before operator ruling #48709b8c (F1): any 8-hex token of an open, deferred or leased item of this session, with no worker test."""
+    out: set = set()
+    for rec in items or ():
+        if rec.get("state") in (" ", "?", ">") and W.C.owned_by_me(rec.get("owner"), session):
+            for k in ("text", "lastnote", "lease_note"):
+                out.update(W.SIG_TOKEN_RE.findall(str(rec.get(k) or "")))
+    return out
+
+
+def staffing_source_cases(tmp):
+    """Operator ruling #48709b8c (F1): a cluster is staffed only by a `[>]` item leased to a live agent or by an IN-FLIGHT lease binding. Three stale notes of 2026-12-03 (#992e3ad0, #e1ebd1c7, #51edd9b7) named the sigs of 7 clusters and kept the FLOOR check `ready-unstaffed` silent."""
+    check(
+        "an open unleased note naming a cluster's sig no longer staffs it",
+        "CL-A" in free_ids(cap(tmp, items=(LEASED_B, OPEN_A2))),
+        True,
+    )
+    check(
+        "a deferred note naming a cluster's sig does not staff it",
+        "CL-A" in free_ids(cap(tmp, items=(LEASED_B, {**OPEN_A2, "state": "?"}))),
+        True,
+    )
+    for label, worker in (
+        ("a shell", SHELL),
+        ("lead", "lead"),
+        ("a land placeholder", "land:d778be9d-1"),
+        ("a gone agent", "a999999999999999f"),
+        ("nobody", ""),
+    ):
+        check(
+            "an item leased to %s does not staff its cluster" % label,
+            "CL-B" in free_ids(cap(tmp, items=({**LEASED_B, "worker": worker},))),
+            True,
+        )
+    check(
+        "control: an item leased to a live agent staffs its cluster",
+        "CL-B" in free_ids(cap(tmp, items=(LEASED_B,))),
+        False,
+    )
+    check(
+        "control: an item leased to a live agent staffs through its lease note",
+        "CL-A"
+        in free_ids(
+            cap(
+                tmp,
+                items=(
+                    {
+                        "id": "5",
+                        "state": ">",
+                        "owner": ME,
+                        "worker": LIVE,
+                        "text": "w",
+                        "lease_note": "a1a1a1a1",
+                    },
+                ),
+            )
+        ),
+        False,
+    )
+    check(
+        "control: a lease binding staffs its cluster with no item at all",
+        free_ids(cap(tmp, items=(), bound=lambda: {"b1b1b1b1"})),
+        ["CL-A"],
+    )
+    check(
+        "control: a binding on another sig staffs nothing here",
+        free_ids(cap(tmp, items=(), bound=lambda: {"0e0e0e0e"})),
+        ["CL-A", "CL-B"],
+    )
+    with Mutant("named_sigs", old_named_sigs):
+        check(
+            "mutant: the old rule lets the open note staff CL-A",
+            "CL-A" in free_ids(cap(tmp, items=(LEASED_B, OPEN_A2))),
+            False,
+        )
+
+    # A failed read staffs nothing through its source and says so: the cluster is offered, never hidden.
+    def boom():
+        raise RuntimeError("no roster")
+
+    got = cap(tmp, items=(LEASED_B,), agents=boom)
+    check("an agent read that raises leaves the cluster free", "CL-B" in free_ids(got), True)
+    check(
+        "and names the error",
+        got.get("staffing_error"),
+        "agents: RuntimeError: no roster",
+    )
+    got = cap(tmp, items=(), bound=boom)
+    check(
+        "a binding read that raises names the error",
+        got.get("staffing_error"),
+        "bound: RuntimeError: no roster",
+    )
+    check("control: clean reads name no error", "staffing_error" in cap(tmp), False)
+
+    # The default readers: `capacity` asks `live_agent_ids` with its `live_ids`, and `bound_sigs` with its items.
+    asked: list = []
+    rows = plant(tmp)
+    with (
+        Mutant("live_agent_ids", lambda _root, _session, ids: asked.append(set(ids)) or {LIVE}),
+        Mutant("bound_sigs", lambda _root, items: asked.append(len(items)) or set()),
+    ):
+        got = W.capacity(
+            rows,
+            ME,
+            tmp,
+            [LEASED_B],
+            2,
+            lambda: {"c1c1c1c1"},
+            now=NOW,
+            sig_now=lambda: None,
+            mem_gb=lambda: None,
+            live_ids={LIVE, SHELL},
+            ready=list,
+        )
+    check("the default readers are asked with live_ids and the items", asked, [{LIVE, SHELL}, 1])
+    check("and the live agent's item staffs", free_ids(got), ["CL-A"])
+
+    # `live_agent_ids` keeps the ids with a subagent meta of the session.
+    roster = importlib.import_module("wl_roster")
+    saved = (roster.session_subagents_dir, roster.load_metas)
+    try:
+        roster.session_subagents_dir = lambda _cwd, _sid: pathlib.Path(tmp)
+        roster.load_metas = lambda _d: {LIVE: {"type": "general-purpose"}, "aother": {}}
+        check(
+            "live_agent_ids keeps only the live ids with an agent meta",
+            W.live_agent_ids(tmp, ME, {LIVE, SHELL, "lead", "queue"}),
+            {LIVE},
+        )
+        check("no live id, no agent", W.live_agent_ids(tmp, ME, ()), set())
+        roster.session_subagents_dir = lambda _cwd, _sid: None
+        roster.load_metas = saved[1]
+        check(
+            "an unlocatable subagents directory gives no agent",
+            W.live_agent_ids(tmp, ME, {LIVE}),
+            set(),
+        )
+    finally:
+        roster.session_subagents_dir, roster.load_metas = saved
+
+    # `bound_sigs` keeps the IN-FLIGHT rows only: a landed box waits for its tick, not a writer.
+    audit = importlib.import_module("wl_boxaudit")
+    _items_seen: list = []
+    saved_b = audit.bindings
+    try:
+        audit.bindings = lambda _root, items=(): (
+            _items_seen.append(items)
+            or {
+                ("p.md", "b1b1b1b1"): {"state": audit.IN_FLIGHT, "sig": "b1b1b1b1"},
+                ("p.md", "a1a1a1a1"): {"state": audit.LANDED_AWAITING_TICK, "sig": "a1a1a1a1"},
+                ("p.md", "a2a2a2a2"): {"state": audit.JUDGED_PARTIAL, "sig": "a2a2a2a2"},
+            }
+        )
+        check("bound_sigs keeps the IN-FLIGHT rows", W.bound_sigs(tmp, [LEASED_B]), {"b1b1b1b1"})
+        check("and hands the items to the binding reader", _items_seen, [[LEASED_B]])
+    finally:
+        audit.bindings = saved_b
+
+    # End to end: the FLOOR check fires over the cluster only a note names, and the old rule silenced it.
+    fired = run_segment(tmp, [LEASED_B, OPEN_A2], key=READY)
+    check(
+        "the segment orders CL-A staffed though an open note names its sigs",
+        [("  - CL-A a1a1a1a1 a2a2a2a2" in t) for _k, t in fired],
+        [True],
+    )
+    with Mutant("named_sigs", old_named_sigs):
+        check(
+            "mutant: under the old rule the note silences ready-unstaffed",
+            run_segment(tmp, [LEASED_B, OPEN_A2], key=READY),
+            [],
+        )
+
+
 def main():
     parse_cases()
     for group in (
+        staffing_source_cases,
         staffing_cases,
         held_cases,
         live_segment_cases,
