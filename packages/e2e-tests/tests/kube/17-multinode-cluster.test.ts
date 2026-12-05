@@ -53,7 +53,6 @@ const KC = `${CTRL_MOUNT}/.rediacc/k3s/kubeconfig.yaml`;
 const AGENT_DS = 'mnagent';
 const AGENT_MOUNT = `/mnt/rediacc-ds/${AGENT_DS}`;
 const AGENT_REPO = '5c0b15a0-1717-4a17-8a17-000000000002';
-const AGENT_REPO_NET = '3201';
 const AGENT_SC = `rediacc-csi-${AGENT_DS}`;
 const SIDECAR_KUBECONFIG = `${WK_ETC_DIR}/csi/${CLUSTER}/kubeconfig`;
 const NODE1 = `rediacc${workers[0] ?? '11'}`;
@@ -246,7 +245,13 @@ test.describe
         0
       );
       await assertNoTopLevelKubepods(runner, label);
-      // Every running pause container's cgroup path proves where the kubelet anchored its pod; all of them must sit under rediacc.slice.
+    };
+
+    // Every running pause container's cgroup path proves where the kubelet anchored its pod; all of them must sit under rediacc.slice. Called only on a node that runs a pod: a freshly joined agent runs none (flannel and kube-proxy live inside the k3s process, the CSI node plugin is a systemd unit), so it has no pause process to read (vm:check 2026-12-05: worker 2 sampled empty for 120 s).
+    const assertPodCgroupsUnderRediacc = async (
+      runner: RenetFunctionsTestRunner,
+      label: string
+    ): Promise<void> => {
       let path = '';
       const seen = await poll(
         async () => {
@@ -460,8 +465,9 @@ test.describe
       expect(await poll(() => readyNodeCount(KC).then((n) => n >= 2), 150_000)).toBe(true);
       expect(await internalIP(KC, NODE2)).toBe(W2_IP);
 
-      // K4: both workers anchor the kubelet under rediacc.slice.
+      // K4: both workers anchor the kubelet under rediacc.slice. The control plane already runs its system pods; the agent's pod cgroups are read in test 3b, once a pod is scheduled there.
       await assertRediaccSlice(w1, 'worker 1');
+      await assertPodCgroupsUnderRediacc(w1, 'worker 1');
       await assertRediaccSlice(w2, 'worker 2');
     });
 
@@ -590,27 +596,24 @@ test.describe
       );
       expect(admin.stdout.trim(), 'admin kubeconfig files on the agent').toBe('');
 
-      // A repo folder on the agent datastore is the namespace the dynamic volume is born into.
-      const repoPath = `${AGENT_MOUNT}/repos/${AGENT_REPO}`;
-      const mkdir = await w2.executeViaBridge(`sudo mkdir -p ${repoPath}/manifests`);
-      expect(mkdir.code, `agent repo folder: ${mkdir.stderr}`).toBe(0);
-      await writeFileOn(w2, `${repoPath}/Rediaccfile`, REDIACCFILE);
-      await writeFileOn(
-        w2,
-        `${repoPath}/manifests/app.yaml`,
-        `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: agent-marker\ndata:\n  k: v\n`
-      );
+      // A repo folder on the agent datastore is the namespace the dynamic volume is born into: CreateVolume refuses a namespace without <ds>/repos/<ns>/.rediacc/repo.json (pkg/kubecsi/controller.go), which the kube arm of `repository create` writes on the node that mounts the datastore. The namespace itself is a cluster object, so it is made on the control node: the agent has no admin kubeconfig (asserted above) and no
+      // kubectl, and a `repository up` there falls back to an ambient kubectl and fails (vm:check 2026-12-05: `kubectl apply -f -` exit 1).
       const licence = await installRepoLicence(w2.executeViaBridge.bind(w2), {
         repositoryGuid: AGENT_REPO,
         kind: 'grand',
         datastorePath: AGENT_MOUNT,
       });
       expect(licence.code, `agent repo licence: ${licence.stdout}${licence.stderr}`).toBe(0);
-      const up = await w2.executeViaBridge(
-        `sudo renet repository up --name ${AGENT_REPO} --datastore ${AGENT_MOUNT} --network-id ${AGENT_REPO_NET}`,
-        300_000
+      const create = await w2.executeViaBridge(
+        `sudo renet repository create --name ${AGENT_REPO} --datastore ${AGENT_MOUNT}`
       );
-      expect(up.code, `agent repository up: ${up.stderr}`).toBe(0);
+      expect(create.code, `agent repository create: ${create.stderr}`).toBe(0);
+      const repoMeta = await w2.executeViaBridge(
+        `sudo test -s ${AGENT_MOUNT}/repos/${AGENT_REPO}/.rediacc/repo.json`
+      );
+      expect(repoMeta.code, 'the agent repo folder has no .rediacc/repo.json').toBe(0);
+      const ns = await kubectlOn(w1, KC, `create namespace ${AGENT_REPO}`);
+      expect(ns.code, `agent repo namespace: ${ns.stderr}`).toBe(0);
 
       const manifest = `apiVersion: v1
 kind: PersistentVolumeClaim
@@ -668,17 +671,31 @@ spec:
             `-n ${AGENT_REPO} get pvc agent-dyn -o jsonpath="{.status.phase}"`
           )
         ).stdout.trim();
-      expect(await poll(async () => (await pvcState()) === 'Bound', 180_000)).toBe(true);
+      // A poll that times out names why: the namespace's events carry the provisioner's and scheduler's reasons, which a bare `expected true` does not.
+      const agentEvents = async (): Promise<string> => {
+        const ev = await kubectlOn(
+          w1,
+          KC,
+          `-n ${AGENT_REPO} get events --sort-by=.lastTimestamp -o custom-columns=OBJ:.involvedObject.name,REASON:.reason,MSG:.message --no-headers`
+        );
+        return (ev.stdout + ev.stderr).trim().split('\n').slice(-15).join('\n');
+      };
+      const bound = await poll(async () => (await pvcState()) === 'Bound', 180_000);
+      expect(bound, `agent PVC not Bound:\n${bound ? '' : await agentEvents()}`).toBe(true);
+      const running = await poll(async () => {
+        const pod = await kubectlOn(
+          w1,
+          KC,
+          `-n ${AGENT_REPO} get pod agent-writer -o wide --no-headers`
+        );
+        return /\sRunning\s/.test(pod.stdout) && pod.stdout.includes(NODE2);
+      }, 180_000);
       expect(
-        await poll(async () => {
-          const pod = await kubectlOn(
-            w1,
-            KC,
-            `-n ${AGENT_REPO} get pod agent-writer -o wide --no-headers`
-          );
-          return /\sRunning\s/.test(pod.stdout) && pod.stdout.includes(NODE2);
-        }, 180_000)
+        running,
+        `agent-writer not Running on ${NODE2}:\n${running ? '' : await agentEvents()}`
       ).toBe(true);
+      // K4 on the agent: its first pod's pause container sits under rediacc.slice.
+      await assertPodCgroupsUnderRediacc(w2, 'worker 2');
 
       // The footprint (#87): PV, image, mapper, canonical symlink all exist while the pod runs.
       const pv = (
