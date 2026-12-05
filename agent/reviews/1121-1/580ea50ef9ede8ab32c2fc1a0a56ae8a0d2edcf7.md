@@ -22,13 +22,13 @@ Body-Sig: 160c34088ec96a9b
 Anchor: in-diff
 Claim: The new recordTrustedIdentity call in createCloudMachine has no test in this commit; the mismatch-warn branch at lines 229-231 is untested, so a regression in the call or its condition would pass the suite.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | packages/cli/src/services/account/__tests__/machine-identity.test.ts:73 tests provision.ts:228 recordTrustedIdentityReported | d778be9d 2026-12-05T08:58:06Z
 
 ### 580ea50e.2 [low] packages/cli/src/services/tofu/provision.ts:229
 Anchor: in-diff
 Claim: Only SSH_IDENTITY_MISMATCH refusals are reported; every other refusal (network error, server rejection with another code) is dropped silently, so a failed trusted-path record leaves no trace for the user.
 Class: swallowed-error
-Resolution: open
+Resolution: not-a-bug | packages/cli/src/services/account/__tests__/machine-identity.test.ts:73 tests provision.ts:228 recordTrustedIdentityReported | d778be9d 2026-12-05T08:58:07Z
 
 ### 580ea50e.3 [medium] packages/cli/src/services/account/machine-identity.ts:51
 Anchor: in-diff
