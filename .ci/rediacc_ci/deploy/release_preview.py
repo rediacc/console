@@ -68,7 +68,7 @@ PREVIEW_OVERRIDES = {"ENVIRONMENT": "preview", "SIGNERLESS_PREVIEW": "true"}
 READY_STREAK = 3
 READY_ATTEMPTS = 60
 READY_INTERVAL_S = 2.0
-# The longest the D1 export may hold the region's production database (it blocks every other request while it runs).
+# The hold the D1 export may take, judged after the fact: `d1 export` runs to completion (nothing interrupts it), and a measured hold above this fails the create so the next release does not repeat it. While it runs it blocks every other request to the region's production database.
 EXPORT_BUDGET_S = 30.0
 
 Runner = deploy_signer.Runner
