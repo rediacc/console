@@ -582,7 +582,7 @@ def _messages(tree, shas):
 
 
 def _lease_status(root, lease_id, record, world, live, items, dirty):
-    """`(status, hold)` of one lease: `live` (a live roster row, else, with no roster, an agent with no `.finished` marker or a lease with no agent), `held` (a hold whose item is open), `stranded` (a finished writer, a dirty tree), `finished`. `hold` is {"item", "reason"} or None."""
+    """`(status, hold)` of one lease: `live` (a live roster row, else, with no roster, a lease with no `.finished` marker, whether or not it names an agent), `held` (a hold whose item is open), `stranded` (a finished writer, a dirty tree), `finished`. `hold` is {"item", "reason"} or None."""
     import wl_scratch
     import wl_worktrees as W
 
