@@ -7,7 +7,9 @@ A chain script waited on the previous script's log, ran `land --batch <ids> --al
   * The drainer holds `rediacc-land-queue.drainer` (an flock) for its life. It lets go only while holding the queue lock with nothing pending, and an enqueue starts a drainer only when it can take that lock itself, so an entry added at the moment a drainer ends is never stranded.
   * `--status` prints the pending and running entries with their log paths.
 
-A lease id whose batch is queued or running is refused by name; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. THE THEN-STEP RUNS BESIDE THE DRAIN, NOT IN IT (item #98622ce1). A proof cycle takes hours, and it used to run before the next entry's batch started, so later landings waited behind a live proof run. The drainer now hands the then-step to a worker thread (the proof cycle itself is started in its own process group) and goes on draining; at most one then-step of a kind runs at a time (a flock per kind, held across drainers), and a then-step that arrives while another of its kind runs is written to the kind's pending slot, replacing a pending one, whose entry is closed as "superseded by entry <n>" without ever running. The entry stays `running` until its then-step ends (or is superseded); the next drainer does not close it as "drainer died" while its then-step is live. The drainer joins its workers before it exits.
+A lease id whose batch is queued or running is refused by name; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. PENDING ENTRIES MERGE INTO ONE BATCH (item #801a0628). Each `land --batch` run pays a full base and gate run, so thirteen single-entry batches took hours. When the drainer starts a batch it takes every pending entry of the same session (`--me`), checkout and forwarded env names with it, in enqueue order, and runs ONE `land --batch` over all their lease ids (each entry's order kept). Every merged entry is closed with the batch's rc; the first entry's log holds the batch, and each other entry's log names it and ends in the same `batch rc=<n>` line. A lease the batch defers or turns red keeps today's rule (the batch exits 1 and names it). A merged entry's then-step runs once: the last merged entry that asked for one runs it, and the earlier ones are closed as "then merged into entry <n>". An entry of another session stays pending for the next batch.
+
+THE THEN-STEP RUNS BESIDE THE DRAIN, NOT IN IT (item #98622ce1). A proof cycle takes hours, and it used to run before the next entry's batch started, so later landings waited behind a live proof run. The drainer now hands the then-step to a worker thread (the proof cycle itself is started in its own process group) and goes on draining; at most one then-step of a kind runs at a time (a flock per kind, held across drainers), and a then-step that arrives while another of its kind runs is written to the kind's pending slot, replacing a pending one, whose entry is closed as "superseded by entry <n>" without ever running. The entry stays `running` until its then-step ends (or is superseded); the next drainer does not close it as "drainer died" while its then-step is live. The drainer joins its workers before it exits.
 
 The then-step runs after a red batch too (a batch that defers a lease exits 1 and the proof cycle still has the landed leases to prove), the then log's first line names the batch rc, and the then-step's rc is recorded in the entry's done event. An enqueue whose drainer cannot be started marks its own entry done ("drainer could not start") and is refused, so its ids are not left queued behind nothing.
 
@@ -393,6 +395,20 @@ def _next_entry(common, on_empty=None):
         return None
 
 
+def _merge_pending(common, entry):
+    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names), marked running, in enqueue order."""
+    key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        joined = [
+            e
+            for e in fold(common).values()
+            if e["state"] == "pending" and (e["me"], e["root"], tuple(e.get("env") or ())) == key
+        ]
+        for e in joined:
+            _append(common, {"event": "start", "n": e["n"], "at": _now()})
+    return joined
+
+
 def drain(common, run_batch=default_batch, run_then=default_then):
     """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock."""
     common = pathlib.Path(common)
@@ -406,23 +422,42 @@ def drain(common, run_batch=default_batch, run_then=default_then):
             entry = _next_entry(common, on_empty=lambda: fcntl.flock(held, fcntl.LOCK_UN))
             if entry is None:
                 break
+            group = [entry, *_merge_pending(common, entry)]
             n = entry["n"]
             path = log_path(common, n)
+            batch_entry = dict(entry, ids=list(dict.fromkeys(i for e in group for i in e["ids"])))
             try:
-                rc = run_batch(entry, path)
+                rc = run_batch(batch_entry, path)
             except (OSError, subprocess.SubprocessError) as exc:
                 rc = 255
                 with open(path, "a", encoding="utf-8") as out:
                     out.write("land queue: the batch could not run: %s\n" % exc)
             with open(path, "a", encoding="utf-8") as out:
                 out.write("batch rc=%d\n" % rc)
+            for other in group[1:]:
+                with open(log_path(common, other["n"]), "a", encoding="utf-8") as out:
+                    out.write(
+                        "merged into entry %d: the batch log is %s\nbatch rc=%d\n" % (n, path, rc)
+                    )
+            thens = [e for e in group if e.get("then")]
+            last = thens[-1] if thens else None
             with _flock(common / QUEUE_LOCK):
-                _append(common, {"event": "batch", "n": n, "rc": rc, "at": _now()})
-            if entry.get("then"):
-                workers.append(_dispatch_then(common, entry, rc, run_then))
-            else:
-                with _flock(common / QUEUE_LOCK):
-                    _append(common, {"event": "done", "n": n, "rc": rc, "why": "", "at": _now()})
+                for e in group:
+                    _append(common, {"event": "batch", "n": e["n"], "rc": rc, "at": _now()})
+                for e in group:
+                    if e is last:
+                        continue
+                    if e in thens:
+                        why = "then %s merged into entry %d" % (e["then"], last["n"])
+                    elif e is entry:
+                        why = ""
+                    else:
+                        why = "merged into entry %d (log %s)" % (n, path)
+                    _append(
+                        common, {"event": "done", "n": e["n"], "rc": rc, "why": why, "at": _now()}
+                    )
+            if last is not None:
+                workers.append(_dispatch_then(common, last, rc, run_then))
     for worker in workers:
         worker.join()
     return 0

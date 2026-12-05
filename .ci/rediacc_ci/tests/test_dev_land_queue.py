@@ -59,7 +59,7 @@ def test_enqueue_then_drain_in_order(common):
     spawned = []
     n1 = lq.enqueue(common, ["a-1", "a-2"], "me", None, spawn=lambda _c: spawned.append(1))
     n2 = lq.enqueue(
-        common, ["b-1"], "me", "proof-cycle:vm,bench", spawn=lambda _c: spawned.append(2)
+        common, ["b-1"], "other", "proof-cycle:vm,bench", spawn=lambda _c: spawned.append(2)
     )
     assert (n1, n2) == (1, 2)
     assert spawned == [1, 2], (
@@ -78,7 +78,7 @@ def test_enqueue_then_drain_in_order(common):
 def test_a_red_batch_is_logged_with_its_rc_and_the_queue_goes_on(common):
     runs = FakeRuns(rcs={"a-1": 1})
     lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
-    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
     lq.drain(common, runs.batch, runs.then)
     assert (common / "rediacc-land-queue" / "1.log").read_text().splitlines()[-1] == "batch rc=1"
     assert runs.calls == [["a-1"], ["b-1"]]
@@ -135,14 +135,14 @@ def test_status_lists_pending_and_running_with_log_paths(common):
     runs = FakeRuns(gate=gate)
     assert lq.status_lines(common) == ["land queue: empty"]
     lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
-    lq.enqueue(common, ["b-1", "b-2"], "me", "proof-cycle", spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1", "b-2"], "other", "proof-cycle", spawn=lambda _c: None)
     drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, runs.then))
     drainer.start()
     assert runs.started.wait(10)
     text = "\n".join(lq.status_lines(common))
     assert "1 running a-1 (me)" in text
     assert str(common / "rediacc-land-queue" / "1.log") in text
-    assert "2 pending b-1 b-2 (me) then proof-cycle" in text
+    assert "2 pending b-1 b-2 (other) then proof-cycle" in text
     assert "drainer: running" in text
     gate.set()
     drainer.join(10)
@@ -350,6 +350,10 @@ def test_a_lease_whose_batch_is_over_can_be_queued_while_the_then_step_runs(comm
     batch_gate.set()
     assert then_started.wait(10)
     assert lq.fold(common)[1]["state"] == "running", "the entry itself runs through its then-step"
+    for _ in range(200):  # the drain loop lets go of its lock once it finds the queue empty
+        if not lq._drainer_alive(common):
+            break
+        threading.Event().wait(0.05)
     spawned = []
     lq.enqueue(common, ["a-2"], "me", None, spawn=lambda _c: spawned.append(1))
     assert spawned == [1], "the drain is idle while the then-step runs, so the new entry starts one"
@@ -388,7 +392,7 @@ def test_a_slow_then_step_does_not_hold_back_the_next_batch(common):
     runs = FakeRuns()
     then = SlowThen()
     lq.enqueue(common, ["a-1"], "me", "proof-cycle", spawn=lambda _c: None)
-    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
     drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, then))
     drainer.start()
     assert then.started.wait(10)
@@ -425,8 +429,8 @@ def test_control_a_single_entry_still_runs_its_then_step(common):
 def test_a_later_then_step_replaces_a_pending_one_and_never_overlaps(common):
     runs = FakeRuns()
     then = SlowThen()
-    for ids in (["a-1"], ["b-1"], ["c-1"]):
-        lq.enqueue(common, ids, "me", "proof-cycle", spawn=lambda _c: None)
+    for ids, who in ((["a-1"], "m1"), (["b-1"], "m2"), (["c-1"], "m3")):
+        lq.enqueue(common, ids, who, "proof-cycle", spawn=lambda _c: None)
     drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, then))
     drainer.start()
     assert then.started.wait(10)
@@ -464,3 +468,64 @@ def test_a_second_drainer_does_not_close_an_entry_whose_then_step_is_live(common
     entry = lq.fold(common)[1]
     assert entry["state"] == "done"
     assert "drainer died" not in entry["why"]
+
+
+# ---- pending entries merge into one batch run (item #801a0628)
+
+
+def test_three_pending_entries_drain_in_one_batch_run(common):
+    runs = FakeRuns()
+    for ids in (["a-1", "a-2"], ["b-1"], ["c-1", "c-2"]):
+        lq.enqueue(common, ids, "me", None, spawn=lambda _c: None)
+    assert lq.drain(common, runs.batch, runs.then) == 0
+    assert runs.calls == [["a-1", "a-2", "b-1", "c-1", "c-2"]], "one batch, each entry's order kept"
+    entries = lq.fold(common)
+    assert {e["state"] for e in entries.values()} == {"done"}
+    assert {e["rc"] for e in entries.values()} == {0}
+    assert "merged into entry 1" in entries[2]["why"]
+    assert "merged into entry 1" in entries[3]["why"]
+    for n in (1, 2, 3):
+        text = (common / "rediacc-land-queue" / ("%d.log" % n)).read_text()
+        assert text.splitlines()[-1] == "batch rc=0", (n, text)
+    assert str(common / "rediacc-land-queue" / "1.log") in (
+        (common / "rediacc-land-queue" / "3.log").read_text()
+    )
+
+
+def test_control_a_single_entry_is_one_batch_as_before(common):
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    assert lq.drain(common, runs.batch, runs.then) == 0
+    assert runs.calls == [["a-1"]]
+    assert lq.fold(common)[1]["why"] == ""
+
+
+def test_a_red_merged_batch_closes_every_entry_with_its_rc(common):
+    runs = FakeRuns(rcs={"a-1": 1})
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None)
+    lq.drain(common, runs.batch, runs.then)
+    assert [e["rc"] for e in lq.fold(common).values()] == [1, 1]
+    assert (common / "rediacc-land-queue" / "2.log").read_text().splitlines()[-1] == "batch rc=1"
+
+
+def test_entries_of_another_session_are_not_merged(common):
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "two", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["c-1"], "one", None, spawn=lambda _c: None)
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.calls == [["a-1", "c-1"], ["b-1"]], "the batch carries one session's --me"
+
+
+def test_merged_entries_run_their_then_step_once(common):
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", "proof-cycle:vm", spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["c-1"], "me", "proof-cycle:bench", task="29d3123a", spawn=lambda _c: None)
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.thens == [(["c-1"], "proof-cycle:bench")], "the last merged then-step runs, once"
+    entries = lq.fold(common)
+    assert "merged into entry 3" in entries[1]["why"]
+    assert "then proof-cycle:bench rc=0" in entries[3]["why"]
+    assert {e["state"] for e in entries.values()} == {"done"}
