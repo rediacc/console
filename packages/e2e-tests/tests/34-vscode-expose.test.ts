@@ -4,6 +4,7 @@ import { WK_ETC_DIR } from '@rediacc/shared/config/well-known.generated';
 import { DEFAULT_DATASTORE_PATH, DEFAULT_NETWORK_ID, TEST_PASSWORD } from '../src/constants';
 import { assertLandlockSelected } from '../src/utils/landlock';
 import { e2eRepoGuid } from '../src/utils/licence';
+import { redactGateDump } from '../src/utils/redactGateDump';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../src/utils/renet-functions/types';
 
@@ -121,15 +122,8 @@ interface GateAnswer {
   raw: string;
 }
 
-/** A header dump with every live session value cut out: the cookie value and the token a redirect carries (reviews f5a181ed.1, f5a181ed.2). Assertion messages print this, never the dump itself. */
-function redactGateDump(dump: string): string {
-  return dump
-    .replace(new RegExp(`(${SESSION_COOKIE}=)[^;\\s]*`, 'g'), '$1<redacted>')
-    .replace(/(rdc_vscode=)[^&\s"']*/g, '$1<redacted>');
-}
-
 function parseGateAnswer(result: ExecResult): GateAnswer {
-  const raw = redactGateDump(result.stdout);
+  const raw = redactGateDump(result.stdout, SESSION_COOKIE);
   const status = Number(/^HTTP (\d{3})\s*$/m.exec(raw)?.[1] ?? 0);
   const live = result.stdout;
   const header = (name: string) => new RegExp(`^${name}:\\s*(.*?)\\s*$`, 'im').exec(raw)?.[1] ?? '';

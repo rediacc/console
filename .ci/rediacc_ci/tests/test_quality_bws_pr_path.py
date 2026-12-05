@@ -235,6 +235,23 @@ def test_the_exempt_caller_is_reported_once_its_signer_is_gone(tmp_path: pathlib
     assert any("ci.yml:quality " in f.text for f in iii), [f.text for f in iii]
 
 
+def test_the_exempt_caller_is_reported_when_its_signer_is_widened_to_write_all(
+    tmp_path: pathlib.Path,
+) -> None:
+    root = _real_copy(tmp_path)
+    quality = root / ".github" / "workflows" / "ci-quality.yml"
+    text = quality.read_text(encoding="utf-8")
+    old = "      id-token: write\n      attestations: write\n"
+    assert old in text
+    start = text.index(old)
+    head = text[:start].rindex("    permissions:\n")
+    quality.write_text(
+        text[:head] + "    permissions: write-all\n" + text[start + len(old) :], encoding="utf-8"
+    )
+    iii = [f for f in _evaluate_copy(root).current if f.rule == "iii"]
+    assert any("ci.yml:quality grants" in f.text for f in iii), [f.text for f in iii]
+
+
 def test_a_write_all_grant_on_the_exempt_caller_is_reported(tmp_path: pathlib.Path) -> None:
     root = _real_copy(tmp_path)
     ci = root / ".github" / "workflows" / "ci.yml"

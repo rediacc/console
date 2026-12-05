@@ -839,8 +839,9 @@ def _chain_ends_at(chain: str, job: str) -> bool:
 def _exempt_grant(g: Grant, grants: list[Grant], exemptions: dict[str, str]) -> bool:
     """True when the ruling covers this grant: a named job holding exactly `id-token: write`.
 
-    A top-level caller job is covered only while a called-workflow grant beneath it is itself named, since its grant exists
-    to let that signer run; a caller with no signer below it, or one widened to `permissions: write-all`, is reported.
+    A top-level caller job is covered only while a called-workflow grant beneath it is itself named and is itself
+    `id-token: write`, since the caller's grant exists to let that signer run; a caller with no signer below it, a signer
+    widened to `permissions: write-all`, or a caller widened to `write-all`, is reported.
     """
     if g.what != "id-token: write" or not any(_chain_ends_at(g.chain, j) for j in exemptions):
         return False
@@ -848,7 +849,9 @@ def _exempt_grant(g: Grant, grants: list[Grant], exemptions: dict[str, str]) -> 
         return True
     below = g.chain + " > "
     return any(
-        o.chain.startswith(below) and any(_chain_ends_at(o.chain, j) for j in exemptions)
+        o.chain.startswith(below)
+        and o.what == "id-token: write"
+        and any(_chain_ends_at(o.chain, j) for j in exemptions)
         for o in grants
     )
 

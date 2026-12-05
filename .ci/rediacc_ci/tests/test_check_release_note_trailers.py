@@ -121,7 +121,7 @@ def test_with_the_gate_on_the_base_the_range_is_the_plain_pr_range(gate, fx):
 
 def test_the_command_line_exit_codes(gate, fx):
     env = {k: v for k, v in os.environ.items() if k not in gate.GIT_REPO_VARS}
-    env.update(PR_BASE_REF=fx.base_sha, PR_HEAD_REF="topic")
+    env.update(PR_BASE_REF=fx.base_sha, PR_HEAD_REF="topic", GITHUB_EVENT_NAME="push")
 
     def run() -> subprocess.CompletedProcess[str]:
         return subprocess.run(

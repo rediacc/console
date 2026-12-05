@@ -67,7 +67,11 @@ function edit(root: string, rel: string, fn: (text: string) => string): void {
 }
 
 const control = runGate(() => undefined);
-check('control: the unmodified copy raises no floor refusal', !/yielded only/.test(control.out), control.out);
+check(
+  'control: the unmodified copy passes and raises no floor refusal',
+  control.rc === 0 && !/yielded only/.test(control.out),
+  `rc=${control.rc}\n${control.out}`
+);
 
 const reads = runGate((root) =>
   edit(root, BUILDER, (t) => t.replace(/^ {4}\("ROOT_EMAIL", "root_email"\),\n/m, ''))
