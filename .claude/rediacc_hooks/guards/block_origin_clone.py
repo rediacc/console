@@ -747,10 +747,9 @@ def _program_reason(family, code, world, depth, by_path=False):
 
 def _shell_script_text(run_, world):
     """`(text, kind)` for a shell script run by path, the rules of `shellscan.interpreter_program`: what the command wrote there, else the file, a tracked unchanged one exempt."""
-    path = programs._shell_script_path(run_, world.cmd, world.base)
-    if not path:
+    if not shellscan.shell_script_operand(run_, world.cmd, world.base):
         return None, None
-    target = shellscan._script_path(path, run_.cwd, world.base)
+    target = shellscan.script_target(run_, world.base, world.cmd)
     written = shellscan._written_scripts(world.cmd, run_, world.base)
     if target in written:
         return (written[target], "file") if written[target] is not None else (None, "unjudgeable")

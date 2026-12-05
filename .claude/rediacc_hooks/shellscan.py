@@ -4937,6 +4937,8 @@ _NON_WRITERS: dict[str, _Writes] = {
     **dict.fromkeys(("git diff", "git log", "git show", "git diff-tree"), _GIT_OUTPUT),
     **dict.fromkeys(["git %s" % verb for verb in _GIT_LISTED], _READS),
 }
+# The repository's lease commit route, `./run.sh worktree commit --msg <file> -- <paths>`, names its paths to commit them, as `git commit -- <paths>` does (a `_GIT_INDEX_VERBS` row), and reads its message file. Unlisted, every word was a file it may write, so block_gate_contract_shell_write refused the mandated commit of `scripts/ci-runner/manifest.ts` as a hand write (rc 2, two writers, 2026-12-05). Only this verb pair is listed: any other `run.sh` verb keeps the unlisted reading.
+_RUN_SH_INDEX_VERBS = frozenset((("worktree", "commit"),))
 # The commands whose writes another reading of this module places.
 _LANDS_ELSEWHERE = frozenset((*COPIERS, "tee", "truncate"))
 # A word that opens with a scheme names a page, not a file on disk.
@@ -5496,6 +5498,8 @@ def output_landings(run, argv=None, cwd=None):
         spec = None if at is None else _NON_WRITERS.get("git %s" % words[at])
         if spec is not None and at is not None:
             words = words[at + 1 :]
+    elif base == "run.sh" and tuple(words[:2]) in _RUN_SH_INDEX_VERBS:
+        spec = _READS
     fed: list[str] = []
     markers: list[str] = []
     options = run.xargs if run.xargs is not None else ()
@@ -7498,11 +7502,12 @@ def program_parse(base, argv):
 
 # A `..` IS THE KERNEL'S, NOT THE TEXT'S (review c5f0fd12.3). `os.path.normpath` drops `x/..` lexically, but the kernel steps up from where the symlink `x` POINTS: with `lnk` a link to `a/b/c`, `python3 lnk/../q.py` runs `a/b/q.py`, and the walk read `q.py` beside `lnk` (absent, so it failed open, rc 0 at 2f3430b60 with `git worktree add` in the file run).
 # A path holding `..` has its directory resolved on disk (`os.path.realpath`) and keeps its last component, so the file read is the one the interpreter opens; any other path is normalised as before, keeping the keys `_written_scripts` matches on unchanged.
+# THE DIRECTORY IS WHERE THE SHELL LANDED (class sweep of item 29d3123a). A `cd` through CDPATH lands in the first entry holding the directory, and its text is only the fallback (`_SearchedDir`); `write_directory` asks the disk which. Read as text, `CDPATH=a; cd sub && python3 w.py` and `... && bash x.sh` read `sub/...` beside the command, a file that is not there, and every reader of a script by path failed open (rc 0 from block_land_scripts, block_worktree_add, block_origin_clone and block_agent_store_shell_write, 2026-12-05).
 def _script_path(path, run_cwd, cwd):
     base = cwd or os.getcwd()
     if run_cwd is not None:
         # The kept `<name>/..` pair of a physical change, which the realpath below resolves where the kernel does (`_join_dir`).
-        base = os.path.join(base, _physical(run_cwd))
+        base = os.path.join(base, _physical(write_directory(run_cwd, base)))
     joined = path if os.path.isabs(path) else os.path.join(base, path)
     if ".." not in joined.split("/") or "\0" in joined:
         return joined if os.path.isabs(path) else os.path.normpath(joined)
@@ -8960,6 +8965,108 @@ def interpreter_scripts(cmd, cwd=None):
         if kind == "file":
             out.append(text)
     return out
+
+
+# --------------------------------------------------------------------------- which script file a run executes (class sweep of item 29d3123a) ---------------------------------------------------------------------------
+#
+# ONE ANSWER, NOT ONE PER GUARD. block_land_scripts split the raw text on separators and skipped a hand list of wrappers, and block_agent_store_shell_write, block_review_file_shell_write and block_worktree_add each kept a resolver of their own over the walk's runs. A bypass closed in one stayed open in the rest: `nice -n 5 bash x`, `stdbuf -oL bash x`, `exec -a n bash x`, `bash -o pipefail x`,
+# `env -C dir bash x`, `pushd dir >/dev/null; bash x` and `bash -c "cd dir && bash x"` each ran a landing chain script block_land_scripts allowed (rc 0 before this section). The prefix commands and the directory a literal `cd`/`pushd`/`env -C` leaves are the walk's (`_strip_prefixes`, `run.cwd`); which operand is the script is answered here, once.
+SOURCE_WORDS = (".", "source")
+_SHELL_VALUE_LONG = ("--rcfile", "--init-file")
+
+
+def _shell_operand(argv):
+    """The first operand of a shell's argv (its script), past its options: `-o`/`-O` and `--rcfile`/`--init-file` take the next word."""
+    k = 0
+    while k < len(argv):
+        arg = argv[k]
+        if arg in ("--", "-"):
+            k += 1
+            break
+        if arg.startswith("--"):
+            k += 2 if arg in _SHELL_VALUE_LONG else 1
+            continue
+        if len(arg) > 1 and arg[0] in "-+":
+            k += 2 if ("o" in arg[1:] or "O" in arg[1:]) else 1
+            continue
+        break
+    return argv[k] if k < len(argv) else None
+
+
+def shell_noexec(argv):
+    """Does a shell's option list turn on `noexec` (`bash -n x.sh`, `-xn`, `-o noexec`) before its operand? Such a shell parses its script and runs none of it, `set +n` inside included, so it is a syntax check, not a run (#bfe569ca). Options are walked as `_shell_operand` walks them, and the LAST setting wins: `bash -n +n x.sh` and `-o noexec +o noexec` run the script (measured, bash 5.3.9). `-i` does not undo it for a script operand: `bash -in x.sh`, `-i -n` and `-i -o noexec` ran nothing in the same measurement (review 02425af7.1)."""
+    on = False
+    k = 0
+    while k < len(argv):
+        arg = argv[k]
+        if arg in ("--", "-"):
+            break
+        if arg.startswith("--"):
+            k += 2 if arg in _SHELL_VALUE_LONG else 1
+            continue
+        if len(arg) > 1 and arg[0] in "-+":
+            flags = arg[1:]
+            if "n" in flags:
+                on = arg[0] == "-"
+            takes = "o" in flags or "O" in flags
+            if "o" in flags and k + 1 < len(argv) and argv[k + 1] == "noexec":
+                on = arg[0] == "-"
+            k += 2 if takes else 1
+            continue
+        break
+    return on
+
+
+def shell_script_operand(run, cmd=None, cwd=None):
+    """The script a shell run reads by path: `bash x.sh`, `source x.sh`, `. x.sh`, or `./x.sh` run directly whose shebang names no interpreter `interpreter_program` reads (a shell, or none). None for anything else, a `bash -n` syntax check included."""
+    base = run.name.rsplit("/", 1)[-1]
+    argv = list(run.argv)
+    if base.startswith(INTERPRETER_NAMES):
+        return None
+    if base in SHELL_NAMES:
+        if shell_noexec(argv):
+            return None
+        return _shell_operand(argv) if _shell_payload(argv)[0] == "file" else None
+    if base in SOURCE_WORDS:
+        return argv[0] if argv else None
+    if "/" in run.name and shebang_interpreter(run, cwd, cmd) is None:
+        return run.name
+    return None
+
+
+def script_operand(run, cmd=None, cwd=None):
+    """The path word `run` reads its program from, as typed: an interpreter's script operand (or the URL deno fetches), a shell's script (`shell_script_operand`), or the command word of a run by path. None for anything else: a bare name is looked up on PATH and is no script of the checkout."""
+    base = run.name.rsplit("/", 1)[-1]
+    if base.startswith(INTERPRETER_NAMES):
+        kind, value = program_parse(base, run.argv)
+        return value if kind in ("file", "remote") else None
+    if base in SHELL_NAMES or base in SOURCE_WORDS:
+        return shell_script_operand(run, cmd, cwd)
+    return run.name if "/" in run.name else None
+
+
+def _expand_project(text, project_dir):
+    text = text.replace("${CLAUDE_PROJECT_DIR}", project_dir).replace(
+        "$CLAUDE_PROJECT_DIR", project_dir
+    )
+    return os.path.expanduser(text)
+
+
+def script_target(run, cwd=None, cmd=None, project_dir=None):
+    """The path of the file `script_operand` names, resolved against the run's own directory (`run.cwd`, after every literal `cd`, `pushd` and `env -C` the walk followed) under `cwd`, the directory the command starts in; None when the run executes no script file.
+
+    The directory is where the shell LANDS, not the text it spells (`_script_path`): `CDPATH=.ci/cache/pause; cd d && bash x.sh` runs `.ci/cache/pause/d/x.sh` when that directory exists.
+    `project_dir` is the event's CLAUDE_PROJECT_DIR: given, that variable and a leading `~` in the operand and in the run's directory are expanded as bash expands them (the hook runs as bash's user). Any other variable stays as text, a path no file has.
+    """
+    word = script_operand(run, cmd, cwd)
+    if not word or "\0" in word:
+        return None
+    run_cwd = run.cwd
+    if project_dir is not None:
+        word = _expand_project(word, project_dir)
+        if isinstance(run_cwd, str) and ("$" in run_cwd or run_cwd.startswith("~")):
+            run_cwd = _expand_project(str(run_cwd), project_dir)
+    return _script_path(word, run_cwd, cwd)
 
 
 # --------------------------------------------------------------------------- is this sed or perl editing in place (review 3f53e99e.2) ---------------------------------------------------------------------------

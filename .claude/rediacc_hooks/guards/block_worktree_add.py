@@ -924,75 +924,11 @@ def _mask_file_names(text):
     )
 
 
-# The word after `bash`/`sh` options that is the script it runs: what `shellscan._shell_payload` calls a "file" operand.
-SHELL_VALUE_LONG = ("--rcfile", "--init-file")
-SOURCE_WORDS = (".", "source")
-
-
-def _shell_operand(argv):
-    k = 0
-    while k < len(argv):
-        arg = argv[k]
-        if arg in ("--", "-"):
-            k += 1
-            break
-        if arg.startswith("--"):
-            k += 2 if arg in SHELL_VALUE_LONG else 1
-            continue
-        if len(arg) > 1 and arg[0] in "-+":
-            k += 2 if ("o" in arg[1:] or "O" in arg[1:]) else 1
-            continue
-        break
-    return argv[k] if k < len(argv) else None
-
-
-def _noexec(argv):
-    """Does a shell's option list turn on `noexec` (`bash -n x.sh`, `-xn`, `-o noexec`) before its operand? Such a shell parses its script and runs none of it, `set +n` inside included, so it is a syntax check, not a run (#bfe569ca). Options are walked as `_shell_operand` walks them, and the LAST setting wins: `bash -n +n x.sh` and `-o noexec +o noexec` run the script (measured, bash 5.3.9). `-i` does not undo it for a script operand: `bash -in x.sh`, `-i -n` and `-i -o noexec` ran nothing in the same measurement (review 02425af7.1)."""
-    on = False
-    k = 0
-    while k < len(argv):
-        arg = argv[k]
-        if arg in ("--", "-"):
-            break
-        if arg.startswith("--"):
-            k += 2 if arg in SHELL_VALUE_LONG else 1
-            continue
-        if len(arg) > 1 and arg[0] in "-+":
-            flags = arg[1:]
-            if "n" in flags:
-                on = arg[0] == "-"
-            takes = "o" in flags or "O" in flags
-            if "o" in flags and k + 1 < len(argv) and argv[k + 1] == "noexec":
-                on = arg[0] == "-"
-            k += 2 if takes else 1
-            continue
-        break
-    return on
-
-
-def _shell_script_path(run_, cmd, cwd):
-    """The script a shell run reads by path: `bash x.sh`, `source x.sh`, `. x.sh`, or `./x.sh` run directly whose shebang names no interpreter `shellscan.interpreter_program` reads (a shell, or none). None for anything else."""
-    base = run_.name.rsplit("/", 1)[-1]
-    argv = list(run_.argv)
-    if base.startswith(shellscan.INTERPRETER_NAMES):
-        return None
-    if base in shellscan.SHELL_NAMES:
-        if _noexec(argv):
-            return None
-        return _shell_operand(argv) if shellscan._shell_payload(argv)[0] == "file" else None
-    if base in SOURCE_WORDS:
-        return argv[0] if argv else None
-    if "/" in run_.name and shellscan.shebang_interpreter(run_, cwd, cmd) is None:
-        return run_.name
-    return None
-
-
 def _shell_script(run_, cmd, cwd):
     """`(text, kind)` for a shell script run by path, read under the rules `shellscan.interpreter_program` reads an interpreter's script by: what an earlier run of the same command wrote into it, else the file on disk, a tracked and unchanged one exempt. A file that does not exist, and a compiled binary, are `(None, None)`. The phrase is searched before git is asked whether the file is tracked, so a script that does not name it costs no `git status`."""
-    path = _shell_script_path(run_, cmd, cwd)
-    if not path:
+    if not shellscan.shell_script_operand(run_, cmd, cwd):
         return None, None
-    target = shellscan._script_path(path, run_.cwd, cwd)
+    target = shellscan.script_target(run_, cwd, cmd)
     written = shellscan._written_scripts(cmd, run_, cwd)
     if target in written:
         return (written[target], "file") if written[target] is not None else (None, "unjudgeable")
@@ -1022,24 +958,13 @@ def _shell_script(run_, cmd, cwd):
 DESCRIPTOR_PATH = re.compile(r"^/dev/(?:stdin|fd/\d+)$|^/proc/[^/]+/fd/\d+$")
 
 
-def _script_operand(run_, cmd, cwd):
-    """The path `run_` reads its program from: an interpreter's script operand, a shell's script (`_shell_script_path`), or the command word of a run by path. None for anything else."""
-    base = run_.name.rsplit("/", 1)[-1]
-    if base.startswith(shellscan.INTERPRETER_NAMES):
-        kind, value = shellscan.program_parse(base, run_.argv)
-        return value if kind in ("file", "remote") else None
-    if base in shellscan.SHELL_NAMES or base in SOURCE_WORDS:
-        return _shell_script_path(run_, cmd, cwd)
-    return run_.name if "/" in run_.name else None
-
-
 def _binary(head):
     return head.startswith(b"\x7fELF") or b"\0" in head.split(b"\n", 1)[0]
 
 
 def _unread_reason(run_, cmd, cwd):
     """Why the script `run_` runs by path cannot be read in full, or None when it can, is a compiled program, does not exist, is what an earlier run of `cmd` writes (judged by that write), or is tracked and unchanged from HEAD."""
-    path = _script_operand(run_, cmd, cwd)
+    path = shellscan.script_operand(run_, cmd, cwd)
     if not path:
         return None
     # A NUL IN THE PATH FAILS CLOSED (review 0d227c80.1). `os.stat` raises ValueError for it, which escaped this function; the dispatcher counts a crash as no decision, so the run was allowed. Failing open is wrong too: bash cuts a word at its first NUL (`printf '%s|' $'ab\0cd'` prints `ab|`, measured on bash 5.2), so `python3 $'p.py\0x'` runs p.py while the hook would stat a path that names no file. The hook cannot know which file runs, so the run is refused; no script path a person types holds a NUL.
@@ -1056,7 +981,7 @@ def _unread_reason(run_, cmd, cwd):
         return "a remote module"
     if _reads_stdin_operand(run_):
         return None
-    target = shellscan._script_path(path, run_.cwd, cwd)
+    target = shellscan.script_target(run_, cwd, cmd)
     if target in shellscan._written_scripts(cmd, run_, cwd):
         return None
     interpreter = run_.name.rsplit("/", 1)[-1].startswith(shellscan.INTERPRETER_NAMES)
@@ -1788,7 +1713,7 @@ def _script_verdict(cmd, depth, cwd):
         return None
     for run_ in shellscan.every_run(cmd):
         # A SCRIPT PATH THE SHELL WILL EXPAND FAILED OPEN (measured 2026-11-04: `python3 $G/test-...` of a dirty file ran, where the literal path was refused), since the unexpanded path "does not exist". shellscan keeps the operand raw, so with no such words in the command's text, a value it assigns is put back and this one run judged again with the literal path, and a variable whose value is not known stays out of reach, as with any file named only at run time. A command whose text spells the words is unjudgeable whatever the value; the literal path is the way past that.
-        operand = _script_operand(run_, cmd, cwd) or ""
+        operand = shellscan.script_operand(run_, cmd, cwd) or ""
         if "$" in operand:
             known = _with_session_values(cmd, _with_assigned_values(run_, operand))
             written = shellscan._written_scripts(cmd, run_, cwd)

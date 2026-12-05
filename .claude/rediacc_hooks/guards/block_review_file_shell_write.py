@@ -976,18 +976,6 @@ def _python_review_writes(program, depth=0):
     return found
 
 
-def _script_target(run, cwd):
-    """The file a run executes BY PATH, as `shellscan.interpreter_program` resolves it (a script operand, or the run's own word for a script run by its shebang), or None for a run with no such file."""
-    base = run.name.rsplit("/", 1)[-1]
-    if base.startswith(INTERPRETERS):
-        kind, value = shellscan.program_parse(base, list(run.argv))
-        if kind != "file" or not value:
-            return None
-    else:
-        value = run.name
-    return shellscan._script_path(value, run.cwd, cwd)
-
-
 def _head_text(target):
     """The text HEAD holds for `target` in the checkout that tracks it, or None when no checkout tracks it there (untracked, staged only, outside any checkout, unreadable)."""
     try:
@@ -1010,7 +998,7 @@ def _dirty_edit_adds_review_write(run, cwd, text, depth):
 
     A TRACKED SCRIPT IS REVIEWED CODE, AND ITS EDIT IS THE DELTA (r92 seed S8). `shellscan` exempts a tracked script only while it matches HEAD (review b922f15c.3), so an edit as small as a comment sent `.ci/scripts/quality/check_plan_record.py` to the full reading, which reads a write of `git ls-files agent` entries into a scratch view as a write of listed review paths, and `python3 .ci/scripts/quality/check_plan_record.py --rendered-only --update` was refused (rc 2) once the script was dirty and allowed (rc 0) while it was clean. What HEAD already does is what the exemption trusts; what the edit adds is judged. A residue: an edit that makes an old target land elsewhere while it spells and renders the same is read as that old write.
     """
-    target = _script_target(run, cwd)
+    target = shellscan.script_target(run, cwd)
     if target is None:
         return None
     try:

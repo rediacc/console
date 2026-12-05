@@ -190,6 +190,7 @@ def shell(cmd):
 PY_WRITE = "python3 -c \"open('scripts/ci-runner/manifest.ts','w').write('')\""
 TRACE = "npx tsx scripts/ci-runner/path-trace.ts --gate check:ci-alpha --write"
 COMMIT = "git commit -F /tmp/m -- scripts/ci-runner/manifest.ts scripts/ci-runner/gates.lock.json"
+LEASE_COMMIT = "./run.sh worktree commit --msg /tmp/m -- package.json scripts/ci-runner/manifest.ts scripts/ci-runner/gates.lock.json"
 
 SHELL = [
     ("sed -i on the lock", shell("sed -i 's/true/false/' scripts/ci-runner/gates.lock.json"), True),
@@ -203,6 +204,28 @@ SHELL = [
     ("the lock generator", shell("npm run gen:gates-lock"), False),
     ("path-trace writing a traced set", shell(TRACE), False),
     ("git commit naming both", shell(COMMIT), False),
+    # The lease commit route names paths to commit, as `git commit --` does; it writes neither file. Refused as "run.sh, unread" before (two writers, 2026-12-05).
+    ("the lease commit route naming both", shell(LEASE_COMMIT), False),
+    (
+        "the lease commit route by project dir",
+        shell('"$CLAUDE_PROJECT_DIR"/' + LEASE_COMMIT[2:]),
+        False,
+    ),
+    (
+        "the lease commit route, then a redirect",
+        shell(LEASE_COMMIT + " && echo x > scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "the lease commit route, then sed -i",
+        shell(LEASE_COMMIT + "; sed -i s/a/b/ scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "another run.sh verb naming the manifest",
+        shell("./run.sh worktree land scripts/ci-runner/manifest.ts"),
+        True,
+    ),
     (
         "a redirect of the lock elsewhere",
         shell("jq . scripts/ci-runner/gates.lock.json > /tmp/lock.json"),

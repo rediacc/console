@@ -2,7 +2,7 @@
 
 WHY (review finding 896a95d5.3). These stores are event logs their readers fold without asking who wrote a line. `wl_reggate.retire()` checks a `retire` line's `ASKED:` minute against the transcript before it appends, but `paid_sigs` cannot when it reads, so a hand-typed `retire` with a well-formed stamp pays a debt; a hand-typed worklist event ticks an item no verb checked. This is the pre-bash half of the agent store row of `_write_rules.ROWS`; `block_guarded_path_edit` refuses the Edit/Write half from the same row.
 
-THE SANCTIONED WRITERS ARE PROCESSES, so most pass without an exception list: `worklist.py --tick ...`, `python3 -m rediacc_ci.ops.dmarc_reports --log` and the Stop hook write through Python whose command words name no store path, and no reading below takes an interpreter's argv as a write. The one admission is for a hook script run BY PATH (`python3 .claude/hooks/stop/worklist.py`, or the script itself through its shebang): a script the working tree changed is read by `shellscan.interpreter_program`, and the worklist verbs' own source writes these stores, so a run whose script lives under `.claude/hooks/` is not judged by its program text. A redirect, `tee` or copy added to that same command is still refused, because those records are judged whatever the run is.
+THE SANCTIONED WRITERS ARE PROCESSES, so most pass without an exception list: `worklist.py --tick ...`, `python3 -m rediacc_ci.ops.dmarc_reports --log` and the Stop hook write through Python whose command words name no store path, and no reading below takes an interpreter's argv as a write. The one admission is for a hook script run BY PATH (`python3 .claude/hooks/stop/worklist.py`, or the script itself through its shebang): a script the working tree changed is read by `shellscan.interpreter_program`, the script a run executes is `shellscan.script_target`'s answer (every prefix command and literal `cd` already applied), and the worklist verbs' own source writes these stores, so a run whose script lives under `.claude/hooks/` is not judged by its program text. A redirect, `tee` or copy added to that same command is still refused, because those records are judged whatever the run is.
 
 WHAT COUNTS AS A WRITE, read by the lexer and never by a regex over the raw text, so `cat`, `jq`, `grep`, `wc`, `git diff`, `git add` and `git commit -- <store>` all pass:
   - every record of the chain's one walk (`shellscan.event_write_records`): an output redirect, `tee`, an in-place `sed`/`perl`, a copier (`cp`, `mv`, `install`, `rsync`, `ln`) placed where the tool places it, an output option, an unlisted command's word (`touch`), `truncate`, `rm`, and a string target of a Python program's write call; each judged where it LANDS, symlinks followed and a glob expanded, so `cd agent/reggate && echo x >> main.jsonl` and a link to a store are both the store. A pathspec of a restoring git verb is the restore guards' to judge, not this one's;
@@ -90,23 +90,10 @@ def _unexpanded_store(word):
     return bool(STORE_TEXT.search(word))
 
 
-def _script_of(run, cwd):
-    """The absolute path of the script a run executes by path (an interpreter's file operand, or the command itself through its shebang), or ""."""
-    name = run.name
-    base = name.rsplit("/", 1)[-1]
-    if base.startswith(INTERPRETERS):
-        kind, value = shellscan.program_parse(base, list(run.argv))
-        if kind != "file" or not value:
-            return ""
-        name = value
-    elif "/" not in name:
-        return ""
-    directory = shellscan.write_directory(run.cwd, cwd) if run.cwd is not None else ""
-    return os.path.realpath(os.path.join(cwd, directory, name))
-
-
 def _sanctioned(run, cwd):
-    return bool(SANCTIONED_SCRIPT.search(_script_of(run, cwd)))
+    """Is the script `run` executes (`shellscan.script_target`, links followed) a hook script under `.claude/hooks/`?"""
+    target = shellscan.script_target(run, cwd)
+    return bool(target) and bool(SANCTIONED_SCRIPT.search(os.path.realpath(target)))
 
 
 def _code_writes_store(code):
