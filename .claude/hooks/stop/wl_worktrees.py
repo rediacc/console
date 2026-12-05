@@ -489,8 +489,39 @@ def signature(repos, tips, pins, pending=frozenset()):
     return hashlib.sha1(json.dumps(parts).encode("utf-8")).hexdigest()[:16]
 
 
-def unlanded_commits(tree, head, pin, tip, base, pending=frozenset()):
-    """The commits of `head` and `pin` the live tip does not hold, or None when git could not say. `base` only narrows the history searched for a `-x` line. `pending` is the set of lease ids a `--superseded-by <sha>=pending:<lease-id>` waiver may name while they are live (`pending_alive`)."""
+def rewritten_twins(tree, shas, tip):
+    """The members of `shas` the live `tip` holds a rewritten twin of, or None when git could not say. A rebase, a conflict resolution or an amend keeps the author, the author date, the subject and the files a commit touches and changes its patch, so neither `git cherry` nor a `-x` line (which names only the last rewrite) can tie an older head in the reflog to what landed."""
+    wanted = {}
+    for sha in shas:
+        head = _git(tree, "log", "-1", "--format=%at%x00%ae%x00%s", sha)
+        files = _git(tree, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", sha)
+        if head is None or files is None:
+            return None
+        wanted[sha] = (tuple(head.rstrip("\n").split("\0")), sorted(files.split()))
+    if not wanted:
+        return set()
+    since = min(int(key[0]) for key, _files in wanted.values()) - 1
+    text = _git(tree, "log", "--since=%d" % since, "--format=%H%x00%at%x00%ae%x00%s", tip)
+    if text is None:
+        return None
+    twins: dict[tuple, list[str]] = {}
+    for line in text.splitlines():
+        sha, *key = line.split("\0")
+        twins.setdefault(tuple(key), []).append(sha)
+    found = set()
+    for sha, (key, files) in wanted.items():
+        for twin in twins.get(key, []):
+            touched = _git(tree, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", twin)
+            if touched is None:
+                return None
+            if sorted(touched.split()) == files:
+                found.add(sha)
+                break
+    return found
+
+
+def unlanded_commits(tree, head, pin, tip, base, pending=frozenset(), rewritten=False):
+    """The commits of `head` and `pin` the live tip does not hold, or None when git could not say. `base` only narrows the history searched for a `-x` line. `pending` is the set of lease ids a `--superseded-by <sha>=pending:<lease-id>` waiver may name while they are live (`pending_alive`). `rewritten` also reads a commit as landed when the tip holds its rewritten twin (`rewritten_twins`), which the listing and gc set for the older heads a reflog keeps."""
     found: list[str] = []
     for ref in dict.fromkeys(r for r in (head, pin) if r):
         text = _git(tree, "cherry", tip, ref)
@@ -520,6 +551,11 @@ def unlanded_commits(tree, head, pin, tip, base, pending=frozenset()):
     if left:
         waived = superseded_commits(tree, set(left), tip, pending)
         left = [sha for sha in left if sha not in waived]
+    if left and rewritten:
+        twins = rewritten_twins(tree, left, tip)
+        if twins is None:
+            return None
+        left = [sha for sha in left if sha not in twins]
     return _drop_revert_pairs(tree, left)
 
 

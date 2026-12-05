@@ -2284,6 +2284,42 @@ def test_gc_commit_only_the_reflog_holds_keeps_the_tree(gc_repo):
     assert row_of(run_gc(repo.root).stdout, "rl").split()[0] == "DELETE"
 
 
+def amended(tree, name, extra=None):
+    """Rewrite the HEAD commit of `tree` in place: same author, author date and subject, a different patch (and `extra` as one more touched file)."""
+    spike.write(tree / name, "%s, rewritten\n" % name)
+    spike.must(tree, "add", "--", name)
+    if extra:
+        spike.write(tree / extra, "%s\n" % extra)
+        spike.must(tree, "add", "--", extra)
+    spike.must(tree, "commit", "--no-gpg-sign", "--amend", "--no-edit")
+    return spike.must(tree, "rev-parse", "HEAD")
+
+
+def test_gc_reflog_head_whose_rewritten_twin_landed_reads_landed(gc_repo):
+    """Item c21b8105: a head the tree rewrote (a refresh's conflict resolution, an amend) has no `-x` line and another patch-id, yet the tip holds its twin, so land reads it landed and the listing and gc must too."""
+    repo = gc_repo
+    tree = make_tree(repo, "tw")
+    first = committed(tree, "twin.txt")
+    second = amended(tree, "twin.txt")
+    assert first != second
+    land(repo, second)
+    row = row_of(run_gc(repo.root).stdout, "tw")
+    assert row.split()[0] == "DELETE", row
+    assert first[:12] not in row
+
+
+def test_gc_control_reflog_head_with_no_landed_twin_keeps_the_tree(gc_repo):
+    """The twin reading needs the same files touched: a rewrite that added a file keeps the older head listed, and the tree."""
+    repo = gc_repo
+    tree = make_tree(repo, "tx")
+    first = committed(tree, "twin.txt")
+    second = amended(tree, "twin.txt", extra="more.txt")
+    land(repo, second)
+    row = row_of(run_gc(repo.root).stdout, "tx")
+    assert row.split()[0] == "KEEP", row
+    assert first[:12] in row
+
+
 def test_gc_merge_keeps_the_tree_though_its_parents_read_landed(gc_repo):
     repo = gc_repo
     tree = make_tree(repo, "mg")

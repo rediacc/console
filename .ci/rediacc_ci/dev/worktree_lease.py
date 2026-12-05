@@ -1124,9 +1124,11 @@ AGENT_PREFIX = "agent/"
 TRAILER_KEY = "PR-TASK"
 
 
-def unlanded(tree, head, pin, tip, base):
-    """The commits of `head` and `pin` the live `tip` does not hold, by the Stop hook's own reader (patch-id, then the `-x` line), or None when git could not say."""
-    return _hook_module("wl_worktrees").unlanded_commits(tree, head, pin, tip, base)
+def unlanded(tree, head, pin, tip, base, rewritten=False):
+    """The commits of `head` and `pin` the live `tip` does not hold, by the Stop hook's own reader (patch-id, then the `-x` line), or None when git could not say. Land, the listing and gc all read through this one function; `rewritten` is set for the older heads a reflog keeps."""
+    return _hook_module("wl_worktrees").unlanded_commits(
+        tree, head, pin, tip, base, rewritten=rewritten
+    )
 
 
 def _ordered(tree, shas, tip):
@@ -2145,11 +2147,11 @@ def _hidden_tips(tree, known, replaced=()):
     return [sha for sha in tips if sha in reached]
 
 
-def _commit_problems(tree, key, tips, tip, base):
-    """(unlanded shas, problems) over every (head, pin) pair. `git cherry` omits a merge, so a merge not on the live tip is its own problem: the reader would call what it resolved landed."""
+def _commit_problems(tree, key, tips, tip, base, hidden=()):
+    """(unlanded shas, problems) over every (head, pin) pair; a head in `hidden` is an older head from the reflog, read as landed too when the tip holds its rewritten twin. `git cherry` omits a merge, so a merge not on the live tip is its own problem: the reader would call what it resolved landed."""
     found = []
     for head, pin in tips:
-        shas = unlanded(tree, head, pin, tip, base)
+        shas = unlanded(tree, head, pin, tip, base, rewritten=head in hidden)
         if shas is None:
             return [], ["%s: %s: git could not say what is landed" % (RULE_LANDED, key)]
         found += [sha for sha in shas if sha not in found]
@@ -2196,7 +2198,7 @@ def _repo_facts(tree, key, tip, pin, base, replaced=()):
         problems.append("%s: git could not read the reflog of %s" % (RULE_LANDED, key))
         hidden = []
     commits, more = _commit_problems(
-        tree, key, [(head, pin), *((sha, "") for sha in hidden)], tip, base
+        tree, key, [(head, pin), *((sha, "") for sha in hidden)], tip, base, hidden=set(hidden)
     )
     problems += more
     apart = pin and spike.git(tree, "merge-base", "--is-ancestor", pin, head).returncode != 0
