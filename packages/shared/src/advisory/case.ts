@@ -62,7 +62,8 @@ export const advisoryCaseRowSchema = lazySchema(() =>
     advisoryRevision: z.number().int(),
     /** The advisory's title; empty when the advisory row is gone. */
     title: z.string(),
-    severity: advisorySeveritySchema,
+    /** The advisory's severity; null when the advisory row is gone, never a guessed level. */
+    severity: advisorySeveritySchema.nullable(),
     kev: z.boolean(),
     state: z.enum(ADVISORY_CASE_STATES),
     snoozeUntil: z.string().nullable(),
