@@ -281,3 +281,10 @@ def test_store_names_a_leftover_secret_when_the_put_raises(mod, monkeypatch, tmp
     err = capsys.readouterr().err
     assert "shred" in err
     assert "clipboard still holds the secret" in err
+
+
+def test_watch_rejects_a_name_that_looks_like_an_option(mod, monkeypatch, capsys):
+    """A name starting with - would reach the bws writer as a flag, so the group is refused before any clear or read."""
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: pytest.fail("cleared before the groups were checked"))
+    assert mod.watch(["L:--update"]) == 2
+    assert "bad group" in capsys.readouterr().err
