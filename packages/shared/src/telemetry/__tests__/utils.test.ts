@@ -29,6 +29,11 @@ describe('isSensitiveKey', () => {
       'queueVault',
       'credentials',
       'tokens',
+      'masterkey',
+      'sshkey',
+      'encryptionkey',
+      'signingkey',
+      'passwordhash',
     ]) {
       expect(isSensitiveKey(key), key).toBe(true);
     }

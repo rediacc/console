@@ -58,7 +58,7 @@ const SECRET_WORDS = new Set([
   'pwd',
 ]);
 
-/** A stem that marks a secret even inside a joined word ("csrftoken", "dbpassword", "xapikey"). */
+/** A stem that marks a secret anywhere inside a joined word ("csrftoken", "passwordhash", "xapikey"). */
 const SECRET_STEMS = [
   'password',
   'passwd',
@@ -73,6 +73,9 @@ const SECRET_STEMS = [
   'accesskey',
   'vault',
 ] as const;
+
+/** "key" closing a joined word ("masterkey", "sshkey", "signingkey") is a secret, bar these ordinary words. */
+const NON_SECRET_KEY_WORDS = new Set(['monkey', 'donkey', 'turkey', 'hockey', 'jockey', 'whiskey', 'hotkey']);
 
 /** A counting word beside a secret word says the value measures a secret, it is not one. */
 const COUNTING_WORDS = new Set(['count', 'length', 'size', 'total', 'used', 'max', 'min']);
@@ -97,7 +100,10 @@ export function isSensitiveKey(key: string): boolean {
     return false;
   }
   return words.some(
-    (w) => SECRET_WORDS.has(w) || SECRET_STEMS.some((stem) => w.endsWith(stem))
+    (w) =>
+      SECRET_WORDS.has(w) ||
+      SECRET_STEMS.some((stem) => w.includes(stem)) ||
+      (w.endsWith('key') && !NON_SECRET_KEY_WORDS.has(w))
   );
 }
 
