@@ -594,7 +594,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 66 | 2 | 4 | 12887 |
 | `agent/plans/PLAN-native-host-rdc-feedback.md` | approved | 50 | 1 | 8 | 10979 |
 | `agent/plans/PLAN-netaudit-cost.md` | approved | 134 | 4 | 7 | 21941 |
-| `agent/plans/PLAN-nightly-green.md` | proposed | 92 | 5 | 10 | 22181 |
+| `agent/plans/PLAN-nightly-green.md` | proposed | 93 | 5 | 10 | 22514 |
 | `agent/plans/PLAN-nightly-retry-and-watchdog-noise.md` | compacted | 39 | 0 | 0 | 2744 |
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 80 | 2 | 11 | 13942 |
