@@ -171,6 +171,34 @@ def test_the_table_rule_takes_the_three_row_values_and_refuses_the_rest():
     assert "ready-unstaffed is a FLOOR key" in problems("ready-unstaffed", "floor")
 
 
+LOOP_SRC = """
+PAIRS = (("a", "alpha-key"), ("b", "beta-key"))
+
+
+def f(outq_add, xs):
+    for field, key in PAIRS:
+        %s
+"""
+
+
+def _scan(tmp_path, body):
+    (tmp_path / "wl_x.py").write_text(LOOP_SRC % body, encoding="utf-8")
+    return E.produced_keys(tmp_path)
+
+
+def test_a_key_loop_variable_is_counted_through_an_inner_loop(tmp_path):
+    """Review 1af43f7f.1: an inner `for x in xs:` between the pair loop and `outq_add` must not hide the keys."""
+    direct = "outq_add(1, 2, 3, key)"
+    nested = "for x in xs:\n            outq_add(1, 2, 3, key)"
+    assert _scan(tmp_path, direct)[1] == {"alpha-key", "beta-key"}
+    assert _scan(tmp_path, nested)[1] == {"alpha-key", "beta-key"}
+
+
+def test_control_a_loop_variable_no_enclosing_loop_binds_yields_no_keys(tmp_path):
+    """Silent control: a name that no enclosing `for` binds is still read as nothing."""
+    assert _scan(tmp_path, "for x in xs:\n            outq_add(1, 2, 3, x)")[1] == set()
+
+
 def test_level_keys_sorts_blocking_checks_and_advisories():
     rows = E.level_keys(E.load()[0], "off")
     assert sorted(rows) == ["block", "hidden", "off", "shown"]
