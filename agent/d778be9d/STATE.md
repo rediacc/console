@@ -22,3 +22,9 @@
 1. Commit the ad133990 reggate-triage patch (agent/e0f36861/reggate-triage.md) and tick the tickable-now boxes from --box-audit.
 2. On the writer's report: land its lease, time the post-bash note, re-check ready-unstaffed honours cluster holds.
 3. Handle each queue entry's result; queue drained -> push sequence.
+
+## Overnight (away since 19:37Z)
+- Landed/committed: 1e348d0d59 post-bash note throttle; d0ba392068 + ef649a8963 licence tunnel caller inventory (PL4) and its tick, ET4 tick; 16a9737f82 post-quantum plan installed (not promoted); 611c7cad28 triage citations (ad133990.1/.2 marked fixed); 40d1c88457 nightly-green forecast box marked superseded (drift job deleted in 24c9f6ba16).
+- Queue entry 63 (commit-message guards, lease 608) landed; its follow-up generate lost an index.lock race (rc=128), outputs committed by the clean step. Fix tracked #007d4074, blocked behind leases 554 and 619.
+- Decided (rule 2): R2 read added to the deploy token without User Memberships (account token, id set); F2 superseded by the retire-nightlies ruling, recorded as a (corrected ...) line.
+- No new [?] parked.
