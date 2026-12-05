@@ -135,6 +135,41 @@ const specsOf = (root: string): ShotSpec[] => [
   );
 }
 
+// d71770c9.1: a component that is gone keeps its stamp, so the file coming back with other content flags the page instead of reading as a first capture.
+{
+  const root = tree();
+  const stateFile = path.join(root, '.ci/config/docs-shots-state.json');
+  recordShotState(root, planShots(specsOf(root), readerAt(root), {}));
+  const stamped = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  fs.rmSync(path.join(root, RUN_BLOCK));
+  recordShotState(root, planShots(specsOf(root), readerAt(root), stamped));
+  const kept = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  check(
+    'gone: recording state while a component is missing keeps its stamp',
+    kept['portal-runs']?.[RUN_BLOCK] === stamped['portal-runs']?.[RUN_BLOCK] &&
+      kept['portal-runs']?.[RUN_BLOCK] !== undefined,
+    JSON.stringify(kept)
+  );
+  fs.writeFileSync(path.join(root, RUN_BLOCK), 'export const RunBlock = () => <b>Other</b>;\n');
+  const back = planShots(specsOf(root), readerAt(root), kept);
+  check(
+    'gone: the component reappearing with other content flags the page',
+    back.flagged.length === 1 && back.flagged[0]?.components.join() === RUN_BLOCK,
+    JSON.stringify(back.flagged)
+  );
+  // CONTROL: a component that was never stamped stays unstamped, and the first capture flags nothing.
+  const fresh = tree();
+  fs.rmSync(path.join(fresh, RUN_BLOCK));
+  recordShotState(fresh, planShots(specsOf(fresh), readerAt(fresh), {}));
+  const none = JSON.parse(
+    fs.readFileSync(path.join(fresh, '.ci/config/docs-shots-state.json'), 'utf8')
+  );
+  check(
+    'gone: CONTROL: a component never stamped gets no stamp from a missing file',
+    none['portal-runs']?.[RUN_BLOCK] === undefined
+  );
+}
+
 {
   const root = tree();
   const reportDir = path.join(root, 'report');

@@ -129,9 +129,13 @@ export function recordShotState(root: string, plan: ShotPlan): void {
   const next: ShotState = { ...plan.state };
   for (const e of plan.entries) {
     const row: Record<string, string> = {};
+    const before = plan.state[e.page] ?? {};
     for (const c of e.components) {
       const h = e.hashes[c];
+      // A component whose file is gone keeps the stamp it had: erasing it would make the file's return, with other content, read as a first capture that flags nothing.
+      const kept = before[c];
       if (h !== undefined) row[c] = h;
+      else if (kept !== undefined) row[c] = kept;
     }
     next[e.page] = row;
   }
