@@ -101,10 +101,13 @@ def _say(line):
 
 
 def _row_path(row):
-    """The path a `git status --porcelain=v2` row names (the last field of an ordinary row, the rest of an untracked one)."""
+    """The path a `git status --porcelain=v2` row names: the rest of an untracked row, the last field of an ordinary or unmerged one, and for a rename or copy row (`2 XY sub mH mI mW hH hI R<score> <path>\t<origPath>`) the new path, without the score field and the original path."""
     if row.startswith("? "):
         return row[2:]
-    return row.split(" ", 8)[-1]
+    fields = row.split(" ", 8)
+    if fields[0] == "2" and len(fields) == 9:
+        return fields[8].split("\t")[0].split(" ", 1)[-1]
+    return fields[-1]
 
 
 def _drop_waived(lease_id, key, tree, rows):
@@ -157,6 +160,21 @@ def _move_pin(store, lease_id, new, old):
     spike.must(store, "update-ref", ref, new, old)
 
 
+def _unmove_pins(lease_id, moved):
+    """Put the pins in `moved` (`(store, previous value or "", value set)`) back, newest first: a pin that existed returns to its previous value, one this refresh created is deleted. Returns one line per pin that could not be put back."""
+    ref = spike.PIN_SPACE + lease_id
+    stuck = []
+    for store, was, head in reversed(moved):
+        try:
+            if was:
+                spike.must(store, "update-ref", ref, was, head)
+            else:
+                spike.must(store, "update-ref", "-d", ref, head)
+        except RuntimeError as exc:
+            stuck.append("%s in %s: %s" % (ref, store, exc))
+    return stuck
+
+
 def _rebasing(tree):
     """True when a rebase is in progress in `tree`. A git that cannot name the path reads as none, and the step that follows then fails by name."""
     for name in ("rebase-merge", "rebase-apply"):
@@ -187,7 +205,7 @@ def _strays(tree, ignore=(), extras=None):
             continue
         if kind in ("1", "2"):
             status = fields[1]
-            path = fields[-1].split("\t")[0] if kind == "2" else fields[-1]
+            path = _row_path(row)
             if status[1] == "." and (owned is None or path in owned):
                 continue
             if status[1] == "." and extras is not None:
@@ -433,12 +451,31 @@ def refresh(root, lease_id, mode=""):
             lease._write_record(root, record)
         raise
     record.pop(STOPPED, None)
-    for _key, tree, store, _old, new in targets:
-        head = spike.must(tree, "rev-parse", "HEAD")
-        pin = spike.PIN_SPACE + lease_id
-        was = spike.out(store, "rev-parse", "--verify", "-q", "%s^{commit}" % pin)
-        if was or head != new:
-            _move_pin(store, lease_id, head, was)
+    moved = []
+    try:
+        for _key, tree, store, _old, new in targets:
+            head = spike.must(tree, "rev-parse", "HEAD")
+            pin = spike.PIN_SPACE + lease_id
+            was = spike.out(store, "rev-parse", "--verify", "-q", "%s^{commit}" % pin)
+            if was or head != new:
+                _move_pin(store, lease_id, head, was)
+                moved.append((store, was, head))
+    except (lease.LeaseRefusedError, RuntimeError) as exc:
+        # An earlier tree's pin already points at its new head; put each one back, then every tree, so the pins, the trees and the record's base agree again.
+        stuck = _unmove_pins(lease_id, moved)
+        _restore(targets, heads)
+        lease._write_record(root, record)
+        message = (
+            "moving the pin of lease %s failed (%s); every tree is back at its head and %s"
+            % (
+                lease_id,
+                exc,
+                "the pins are as they were"
+                if not stuck
+                else "these pins could not be put back: %s" % "; ".join(stuck),
+            )
+        )
+        raise lease.LeaseRefusedError(message) from exc
     # The head each tree had before the rebase is the commit the refresh replaced; gc reads the list (`lease.refresh_replaced`) to tell it from a head a rebase by hand left in the reflog.
     replaced = record.get(lease.REFRESH_REPLACED) or {}
     seen = record.get(lease.REFRESH_SEEN) or {}

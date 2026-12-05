@@ -711,6 +711,10 @@ def test_refresh_waives_untracked_and_modified_paths_the_live_branch_holds(tmp_p
     advance_live(repo)
     spike.write(tree / "landed.txt", "landed\n")
     spike.write(tree / "code.txt", "live code\n")
+    # code.txt is tracked in the lease, so its row is a modification and the `restore` branch of `_drop_waived` runs for it; landed.txt is untracked.
+    rows = spike.git(tree, "status", "--porcelain").stdout.splitlines()
+    assert " M code.txt" in rows
+    assert "?? landed.txt" in rows
     result = run_refresh(repo.root, "r")
     assert result.returncode == 0, result.stderr
     assert "waived: r landed.txt (content equals the live branch)" in result.stderr
@@ -767,3 +771,141 @@ def test_gc_keeps_what_a_rebase_by_hand_onto_the_refreshed_base_dropped(tmp_path
     assert dropped[:12] in row
     assert replaced[:12] not in row
     assert tree.is_dir()
+
+
+RENAMED_ROW = "2 R. N... 100644 100644 100644 %s %s R100 new name.txt\told.txt" % (
+    "a" * 40,
+    "a" * 40,
+)
+
+
+def test_row_path_of_a_staged_rename_is_the_new_path_without_the_score():
+    """Review 845323a2.1: `R100 ` is no part of the path, and the original path after the tab is dropped."""
+    assert refresh_mod._row_path(RENAMED_ROW) == "new name.txt"
+    assert refresh_mod._row_path("? stray dir/x.txt") == "stray dir/x.txt"
+    assert (
+        refresh_mod._row_path(
+            "1 .M N... 100644 100644 100644 %s %s code.txt" % ("a" * 40, "b" * 40)
+        )
+        == "code.txt"
+    )
+
+
+def test_refresh_resolve_names_a_staged_rename_by_its_new_path(tmp_path):
+    """The `settles:` line of a companion rename names the path the index commits, not `R100 <path>`."""
+    repo, tree, _before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+    spike.must(tree, "mv", "package.json", "renamed.json")
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 0, result.stderr
+    assert "settles: renamed.json (staged beside the stopped commit)" in result.stderr
+    assert "R100" not in result.stderr
+    assert "renamed.json" in spike.must(tree, "show", "--name-only", "--format=", "HEAD").split()
+
+
+def heads_of(tree):
+    return {
+        ".": spike.must(tree, "rev-parse", "HEAD"),
+        SUB: spike.must(tree / SUB, "rev-parse", "HEAD"),
+    }
+
+
+def test_refresh_rolls_back_a_moved_submodule_when_the_console_rebase_conflicts(tmp_path):
+    """Review 078cb7a3.3: a submodule with commits is rebased first; the console's conflict puts it back too."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree / SUB, "mine-sub.txt", "mine\n")
+    commit_in(tree, "code.txt", "lease side\n")
+    before = heads_of(tree)
+    status = spike.git(tree, "status", "--porcelain").stdout
+    advance_live(repo)
+    spike.write(repo.root / "code.txt", "live side\n")
+    spike.commit_all(repo.root, "console: live edit")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 1
+    assert "code.txt" in result.stderr
+    assert heads_of(tree) == before
+    assert spike.git(tree, "status", "--porcelain").stdout == status
+    assert not rebasing(tree)
+    assert "refreshed_from" not in record_of(repo, "r")
+
+
+def test_refresh_rolls_back_the_first_tree_when_a_later_checkout_fails(tmp_path, monkeypatch):
+    """A git failure on the console's checkout (after the submodule moved) restores every tree and names the failing step."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    before = heads_of(tree)
+    advance_live(repo)
+    real = spike.must
+
+    def must(cwd, *args):
+        if args[:1] == ("checkout",) and pathlib.Path(cwd) == tree:
+            message = "git checkout failed in %s: planted" % cwd
+            raise RuntimeError(message)
+        return real(cwd, *args)
+
+    monkeypatch.setattr(spike, "must", must)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(RuntimeError, match=r"checkout failed.*planted"):
+        refresh_mod.refresh(repo.root, "r")
+    monkeypatch.setattr(spike, "must", real)
+    assert heads_of(tree) == before
+    assert "refreshed_from" not in record_of(repo, "r")
+
+
+def pinned_lease(tmp_path):
+    """A lease with a commit in the submodule and one in the console, each pinned, and the live branch moved in both."""
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree / SUB, "mine-sub.txt", "mine\n")
+    commit_in(tree, "mine.txt", "mine\n")
+    heads = heads_of(tree)
+    spike.must(tree / SUB, "update-ref", spike.PIN_SPACE + "r", heads[SUB])
+    spike.must(repo.root, "update-ref", spike.PIN_SPACE + "r", heads["."])
+    advance_live(repo)
+    return repo, tree, heads
+
+
+def pin_of(repo, tree, key):
+    where = tree / SUB if key == SUB else repo.root
+    return spike.out(where, "rev-parse", "--verify", "-q", spike.PIN_SPACE + "r")
+
+
+def test_a_pin_failure_after_the_first_pin_moved_puts_pins_and_trees_back(tmp_path, monkeypatch):
+    """Review 078cb7a3.2: the console's pin fails after the submodule's moved; the pin, both trees and the record are as before, and the refusal names the pin."""
+    repo, tree, heads = pinned_lease(tmp_path)
+    base_before = record_of(repo, "r")["base"]
+    real = refresh_mod._move_pin
+    calls = []
+
+    def move_pin(store, lease_id, new, old):
+        calls.append(new)
+        if len(calls) == 2:
+            message = "git update-ref failed: planted compare-and-swap"
+            raise RuntimeError(message)
+        return real(store, lease_id, new, old)
+
+    monkeypatch.setattr(refresh_mod, "_move_pin", move_pin)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(lease.LeaseRefusedError, match=r"moving the pin of lease r failed.*planted"):
+        refresh_mod.refresh(repo.root, "r")
+    assert len(calls) == 2
+    assert heads_of(tree) == heads
+    assert pin_of(repo, tree, SUB) == heads[SUB]
+    assert pin_of(repo, tree, ".") == heads["."]
+    record = record_of(repo, "r")
+    assert record["base"] == base_before
+    assert "refreshed_from" not in record
+
+
+def test_a_refresh_whose_pins_move_cleanly_moves_every_pin(tmp_path):
+    """Silent control: no pin fails, so both pins follow the rebased heads and the record is rewritten."""
+    repo, tree, heads = pinned_lease(tmp_path)
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    now = heads_of(tree)
+    assert now != heads
+    assert pin_of(repo, tree, SUB) == now[SUB]
+    assert pin_of(repo, tree, ".") == now["."]
+    assert "refreshed_from" in record_of(repo, "r")
