@@ -3373,8 +3373,8 @@ V_ROSTER_DEAD = (
 # R20261122.1: appended to V_ROSTER_DEAD only while something of this session is live to wake the lead (wl_leasehelp.lead_covered): the lead then covers the item itself. Positional: the session prefix.
 V_ROSTER_DEAD_LEAD = (
     "\n    .claude/hooks/stop/worklist.py --lease %s <id> +120 worker:lead"
-    "\n  (worker:lead is the re-lease target while this session has a live background task: the lead "
-    "is woken by its exit and carries the item itself)"
+    "\n  (worker:lead is the re-lease target while this session has a live background task or its "
+    "wake-up timer running: the lead is woken by its exit and carries the item itself)"
 )
 
 # A lead's sub-agent an API error killed, not resumed since (wl_roster_resume): the hook cannot resume it, so the block prints the SendMessage that does. Gone once the transcript shows that SendMessage.

@@ -2354,6 +2354,18 @@ def test_rl2_with_no_live_task_and_no_timer_the_worker_lead_line_is_absent(wl):
     assert LEAD_LINE not in got.out, got.out[:1600]
 
 
+def test_rl2b_a_wake_up_timer_alone_covers_the_lead_and_the_line_says_so(wl):
+    """Review dad57048.1 and .2: with no other live task, only the wake-up timer is running; it covers the lead, and the printed condition names it."""
+    wl.waker = False
+    got = dead_lease_world(wl, [dict(wlfix.WAKER_TASK)])
+    assert DEAD_HEAD in got.out, got.out[:1200]
+    assert LEAD_LINE in got.out, got.out[:1600]
+    assert "wake-up timer" in got.out.split(LEAD_LINE, 1)[1][:300], got.out[:1800]
+    # Silent control (rl2 with the same flag): no timer and no task, no line.
+    wl2_out = dead_lease_world(wl, []).out
+    assert LEAD_LINE not in wl2_out, wl2_out[:1600]
+
+
 def test_rl3_a_lease_already_on_worker_lead_with_a_live_shell_raises_no_roster_dead(wl):
     wl.brief_now()
     wl.hand_now()
