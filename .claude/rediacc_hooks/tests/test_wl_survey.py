@@ -20,6 +20,7 @@ syspath.on_sys_path(plan_gate.STOP_DIR)
 D = importlib.import_module("wl_plandeps")
 B = importlib.import_module("wl_boxready")
 WN = importlib.import_module("wl_writersnow")
+BA = importlib.import_module("wl_boxaudit")
 ARMED = importlib.import_module("wl_armed")
 S = importlib.import_module("wl_survey")
 
@@ -697,6 +698,62 @@ def test_a_quiet_model_has_no_staffing_order(root, monkeypatch):
     model = _compile(root, items=staffed + runners)
     assert model.free == ()
     assert S.staffing_order(model, me8=ME[:8]) == ""
+
+
+def _cluster_of(root, box_id):
+    sig = SIG[box_id]
+    return next(c for c in _compile(root, bindings={}).clusters if sig in c.sigs)
+
+
+def _lease_item(cluster, worker, state=">"):
+    return {
+        "id": "n1",
+        "state": state,
+        "owner": "d778be9d",
+        "text": "writer %s" % " ".join(cluster.sigs),
+        "worker": worker,
+        "first": "2026-12-04T05:50:00Z",
+        "upd": "2026-12-04T05:50:00Z",
+    }
+
+
+def test_an_open_note_naming_a_sig_does_not_staff_its_cluster(root, monkeypatch):
+    """Review 9cb43d35.1: the compile applies the live-agent rule. An open item, or a lease to a gone worker, that names a cluster's sigs leaves it free; the control is a lease to a live agent."""
+    monkeypatch.setattr(WN, "live_agent_ids", lambda _root, _session, _ids: {"a-live"})
+    cluster = _cluster_of(root, "W6")
+    for stale in (_lease_item(cluster, "", " "), _lease_item(cluster, "a-gone")):
+        assert cluster.id in _compile(root, bindings={}, items=[stale]).free
+    live = _compile(root, bindings={}, items=[_lease_item(cluster, "a-live")])
+    assert cluster.id not in live.free
+
+
+def test_the_in_flight_state_is_read_from_the_boxaudit_constant(root, monkeypatch):
+    """Review 9cb43d35.2: the survey compares a binding's state with `wl_boxaudit.IN_FLIGHT`, not a copy of its spelling. Planted, the constant is renamed and a binding in the new spelling still staffs; the control is a binding in the old spelling, which then does not."""
+    monkeypatch.setattr(WN, "live_agent_ids", lambda _root, _session, _ids: set())
+    monkeypatch.setattr(BA, "IN_FLIGHT", "RUNNING")
+    sig = SIG["W6"]
+    cluster = _cluster_of(root, "W6")
+    row = {"plan": REL, "sig": sig, "lease": "x", "commits": 1}
+    assert WN.in_flight_sigs({(REL, sig): {**row, "state": "RUNNING"}}) == {sig}
+    assert WN.in_flight_sigs({(REL, sig): {**row, "state": "IN-FLIGHT"}}) == set()
+    held = {(REL, sig): {**row, "state": "RUNNING"}}
+    assert cluster.id not in _compile(root, bindings=held).free
+
+
+def test_a_raising_staffing_read_staffs_nothing_and_is_named(root, monkeypatch):
+    """Review 9cb43d35.3: a live-agent read that raises must not abort the compile; it staffs nothing through that source and names the error, as `wl_writersnow.capacity` does. The control is a clean read, which names no error."""
+
+    def boom(_root, _session, _ids):
+        raise OSError("subagents directory unreadable")
+
+    cluster = _cluster_of(root, "W6")
+    items = [_lease_item(cluster, "a-live")]
+    monkeypatch.setattr(WN, "live_agent_ids", lambda _root, _session, _ids: {"a-live"})
+    assert _compile(root, bindings={}, items=items).staffing_error == ""
+    monkeypatch.setattr(WN, "live_agent_ids", boom)
+    model = _compile(root, bindings={}, items=items)
+    assert "agents: OSError" in model.staffing_error
+    assert cluster.id in model.free
 
 
 def test_a_blocker_closed_by_ruling_unlocks_with_closes_not_ticks(root):

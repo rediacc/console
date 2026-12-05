@@ -647,15 +647,22 @@ def live_agent_ids(root, session, live_ids) -> set[str]:
     return ids & set(R.load_metas(R.session_subagents_dir(str(root), session)))
 
 
-def bound_sigs(root, items) -> set[str]:
-    """The sigs of the open boxes an IN-FLIGHT lease binding holds (`wl_boxaudit.bindings`): an unlanded lease commit's `Plan-Box:` trailer, or a live, dirty or held lease that declares the box (agent/plans/PLAN-box-lease-binding.md D1)."""
+def in_flight_sigs(bindings) -> set[str]:
+    """The sigs of the boxes whose lease binding is IN-FLIGHT, from `wl_boxaudit.bindings` rows; the state is compared against `wl_boxaudit.IN_FLIGHT`, never a copy of its spelling."""
     import wl_boxaudit as BA
 
     return {
         str(row.get("sig") or sig)
-        for (_rel, sig), row in BA.bindings(root, items=list(items or ())).items()
+        for (_rel, sig), row in (bindings or {}).items()
         if row.get("state") == BA.IN_FLIGHT
     }
+
+
+def bound_sigs(root, items) -> set[str]:
+    """The sigs of the open boxes an IN-FLIGHT lease binding holds (`wl_boxaudit.bindings`): an unlanded lease commit's `Plan-Box:` trailer, or a live, dirty or held lease that declares the box (agent/plans/PLAN-box-lease-binding.md D1)."""
+    import wl_boxaudit as BA
+
+    return in_flight_sigs(BA.bindings(root, items=list(items or ())))
 
 
 def promoted_box_sigs(root) -> tuple[set[str], set[str]]:

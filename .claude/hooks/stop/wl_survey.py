@@ -282,6 +282,7 @@ class Model:
     quiet: bool
     state_sig: str
     free: tuple[str, ...] = ()
+    staffing_error: str = ""
 
     def row(self, plan: str, sig: str) -> Row:
         """The row of (plan, sig); `plan` may be the rel path or the basename. KeyError when the box is not open."""
@@ -1207,11 +1208,13 @@ def compile_survey(
     for r in rows:
         totals[r.cls] = totals.get(r.cls, 0) + 1
     # Staffed: a sig a `[>]` item leased to a live agent names, or one an IN-FLIGHT binding holds; an open note or a shell lease never staffs (operator ruling #48709b8c, F1).
+    # A read that raises staffs nothing through its source and is named in `staffing_error`, the rule `wl_writersnow.capacity` applies: the compile never aborts on it and a cluster it would have staffed is offered as free.
+    staffing: dict[str, str] = {}
     named = W.named_sigs(
         items,
         session,
-        W.live_agent_ids(root, session, live_ids),
-        {r.get("sig") or s for (_rel, s), r in bindings.items() if r.get("state") == "IN-FLIGHT"},
+        W._staffing_read(staffing, "agents", lambda: W.live_agent_ids(root, session, live_ids)),
+        W._staffing_read(staffing, "bound", lambda: W.in_flight_sigs(bindings)),
     )
     free = tuple(
         c.id
@@ -1232,6 +1235,7 @@ def compile_survey(
         quiet=not free and not unstaffed and not unjudged,
         state_sig=state_signature(rows, clusters, held, targets, seed_rows, unjudged, on_hold),
         free=free,
+        staffing_error=staffing.get("staffing_error", ""),
     )
 
 
