@@ -23,6 +23,7 @@ import tempfile
 import _hookpath
 
 from rediacc_hooks.guards import _harness
+from rediacc_hooks.guards import block_vm_unverified_push as VMG
 
 HERE = pathlib.Path(__file__).resolve()
 DISPATCH = str(HERE.parents[1] / "dispatch.py")
@@ -334,6 +335,45 @@ for name, smoke, receipt, want in PREVIEW_CASES:
     if not ok:
         print("    rc=%d stderr: %s" % (rc, err.strip().splitlines()[:3]))
 
+# ---- the VM receipt (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)) ------------
+# A green, preview-smoked console PR whose body carries an Operational-Reason, so the plan gate and the preview admit it and the VM arm is the first that can refuse. The head is the push guard's own console-shaped `world()` with a CLI change; `refused` means the refusal carries VM_MARK, `passes` that it does not (the merge is still refused further down by the review arm, which is not this block's subject).
+VM_MARK = "needs a VERIFIED vm:check receipt covering the PR head"
+
+
+def _vm_world(cli, receipt):
+    root = VMG.world(pathlib.Path(tempfile.mkdtemp(prefix="vm-", dir=RUN_TMP)) / "repo", cli=cli)
+    if receipt:
+        VMG.plant_receipt(root)
+    return root, VMG._git(root, "rev-parse", "HEAD")
+
+
+VM_CASES = [
+    # (name, CLI touched, receipt planted, head sha sent, expected)
+    ("a CLI head with no receipt is refused", True, False, True, "refused"),
+    ("a CLI head with a VERIFIED receipt passes", True, True, True, "passes"),
+    ("a docs-only head with no receipt passes", False, False, True, "passes"),
+    ("an unknown head sha is refused", True, True, False, "refused"),
+]
+vm_verdicts = set()
+for name, cli, receipt, sent, want in VM_CASES:
+    vm_root, vm_sha = _vm_world(cli, receipt)
+    rc, err = run(
+        MERGE,
+        "Operational-Reason: a VM fixture names no plan",
+        root=vm_root,
+        head="1008-1",
+        oid=vm_sha if sent else "",
+    )
+    got = "refused" if (rc != 0 and VM_MARK in err) else "passes"
+    vm_verdicts.add(got)
+    ok = got == want
+    fails += not ok
+    print(
+        "%-60s want=%-7s got=%-7s %s" % ("vm: " + name, want, got, "ok" if ok else "*** FAIL ***")
+    )
+    if not ok:
+        print("    rc=%d stderr: %s" % (rc, err.strip().splitlines()[:3]))
+
 # ---- two trees (box LT12 of agent/plans/PLAN-two-track-merge-dev.md) ----------------------
 # A main checkout on DEV and a linked worktree on LANDING, each branch one reviewed commit past `origin/main` with its review committed in its OWN tree, and the landing record in the common git dir. With the record the review precondition reads the tree that holds the PR's head; a guard reading the session root finds no record of the other tree's commits and refuses. The no-record world keeps the root's reading.
 LANDING, DEV = "1120-1", "1121-1"
@@ -474,6 +514,7 @@ for label, seen in (
     ("admin-ban", admin_verdicts),
     ("two-tree", two_tree_verdicts),
     ("preview-smoke", preview_verdicts),
+    ("vm-receipt", vm_verdicts),
 ):
     if len(seen) < 2:
         print(
@@ -481,6 +522,9 @@ for label, seen in (
             % (label, seen)
         )
         fails += 1
-print("%d case(s)" % (len(CASES) + len(ADMIN_CASES) + len(PREVIEW_CASES) + len(TWO_TREE_CASES)))
+print(
+    "%d case(s)"
+    % (len(CASES) + len(ADMIN_CASES) + len(PREVIEW_CASES) + len(VM_CASES) + len(TWO_TREE_CASES))
+)
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

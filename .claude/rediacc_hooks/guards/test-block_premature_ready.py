@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Control harness for block_premature_ready's VM receipt arm (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)).
+
+WHY A SUITE BESIDE THE GOLDEN. The differential corpus runs this guard under the harness's default `gh` stub, which answers nothing, so every flip stops at "verification failed" and the VM arm is never reached. This file puts a `gh` stub on PATH that answers `gh pr view` with a console PR whose CI Complete conclusion and head sha each case sets, over a console-shaped fixture built by the push guard's own `world()` and receipts written by its own `plant_receipt()`.
+
+BOTH DIRECTIONS. A CLI-touched head with no receipt is refused with the VM message, and the same head with a VERIFIED receipt is admitted; a docs-only head needs no receipt and is admitted; a head sha missing from the answer is refused (fails closed); a red CI keeps the CI message; `--undo` stays allowed.
+
+THE CONTROL. The arm's reader call is planted away (`why = ""`) in a copy of the guard, and the no-receipt refusal must flip to allowed.
+"""
+
+import importlib.util
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+import _hookpath
+
+from rediacc_hooks.guards import _harness
+from rediacc_hooks.guards import block_vm_unverified_push as G
+
+HERE = pathlib.Path(__file__).resolve()
+DISPATCH = str(HERE.parents[1] / "dispatch.py")
+GUARD_ARGV = [sys.executable, DISPATCH, "block_premature_ready"]
+GUARD_FILE = str(HERE.parent / "block_premature_ready.py")
+
+_RUNTMP = importlib.util.spec_from_file_location(
+    "runtmp", HERE.parents[3] / ".ci" / "rediacc_ci" / "runtmp.py"
+)
+if _RUNTMP is None or _RUNTMP.loader is None:
+    raise SystemExit("%s: .ci/rediacc_ci/runtmp.py is missing" % __file__)
+runtmp = importlib.util.module_from_spec(_RUNTMP)
+_RUNTMP.loader.exec_module(runtmp)
+RUN_TMP = runtmp.run_dir("guard-premature-ready-")
+
+VM_MARK = "needs a VERIFIED vm:check receipt covering the PR head"
+CI_MARK = "requires CI Complete = SUCCESS"
+
+GH_STUB = r"""#!/usr/bin/env python3
+import json, os, sys
+a = sys.argv[1:]
+if a[:2] == ["pr", "view"]:
+    pr = {
+        "number": 7,
+        "statusCheckRollup": [{"name": "CI Complete", "conclusion": os.environ["FX_CI"]}],
+        "headRefName": "1008-1",
+    }
+    if os.environ.get("FX_HEAD_OID"):
+        pr["headRefOid"] = os.environ["FX_HEAD_OID"]
+    if "--jq" in a:
+        # The CI Complete conclusion alone, as the guard's earlier `--jq` filter asked for it.
+        print(os.environ["FX_CI"])
+    else:
+        print(json.dumps(pr))
+    sys.exit(0)
+sys.exit(1)
+"""
+STUB_DIR = pathlib.Path(tempfile.mkdtemp(prefix="stub-", dir=RUN_TMP))
+(STUB_DIR / "gh").write_text(GH_STUB, encoding="utf-8")
+(STUB_DIR / "gh").chmod(0o755)
+
+
+def world(name, cli, receipt):
+    root = G.world(pathlib.Path(tempfile.mkdtemp(prefix=name + "-", dir=RUN_TMP)) / "repo", cli=cli)
+    if receipt:
+        G.plant_receipt(root)
+    return root
+
+
+CLI_NONE = world("cli-none", cli=True, receipt=False)
+CLI_VERIFIED = world("cli-verified", cli=True, receipt=True)
+DOCS_NONE = world("docs-none", cli=False, receipt=False)
+READY = "gh pr ready 7 --repo %s" % G.GH_REPO
+
+CASES = [
+    # (name, command, root, CI conclusion, head sha known, want blocked, needle; "!" means absent)
+    ("CLI head, no receipt", READY, CLI_NONE, "SUCCESS", True, True, VM_MARK),
+    (
+        "CLI head, no receipt: the run named",
+        READY,
+        CLI_NONE,
+        "SUCCESS",
+        True,
+        True,
+        "npm run vm:check -- --changed",
+    ),
+    ("CLI head, a VERIFIED receipt", READY, CLI_VERIFIED, "SUCCESS", True, False, ""),
+    ("docs-only head, no receipt", READY, DOCS_NONE, "SUCCESS", True, False, ""),
+    ("CLI head, the head sha unknown", READY, CLI_VERIFIED, "SUCCESS", False, True, VM_MARK),
+    ("CI red keeps the CI refusal", READY, CLI_VERIFIED, "FAILURE", True, True, CI_MARK),
+    ("CI red: no VM line", READY, CLI_NONE, "FAILURE", True, True, "!" + VM_MARK),
+    (
+        "--undo is always allowed",
+        "gh pr ready 7 --undo --repo %s" % G.GH_REPO,
+        CLI_NONE,
+        "SUCCESS",
+        True,
+        False,
+        "",
+    ),
+]
+
+BROKEN_RUNNER = (
+    "import sys; sys.path.insert(0, %r)\n"
+    "from rediacc_hooks import hookio\n"
+    "src = open(%r, encoding='utf-8').read()\n"
+    "old, new = %r\n"
+    "assert src.count(old) == 1, 'the control no longer applies'\n"
+    "ns = {'__name__': 'broken', '__file__': %r}\n"
+    "exec(compile(src.replace(old, new), 'broken', 'exec'), ns)\n"
+    "ev = hookio.Event(sys.stdin.read())\n"
+    "rc = ns['run'](ev)\n"
+    "sys.stderr.write(ev.result(rc)[2])\n"
+    "sys.exit(rc)\n"
+)
+READER_AWAY = (
+    "why = VM.pr_vm_refusal(MERGE._pr_tree(root, head), MERGE._jq_head_oid(prdata))",
+    'why = ""',
+)
+
+
+def run(command, root, ci, oid_known, argv=None):
+    env = dict(
+        os.environ,
+        PATH="%s:%s" % (STUB_DIR, os.environ["PATH"]),
+        CLAUDE_PROJECT_DIR=str(root),
+        FX_CI=ci,
+        TMPDIR=tempfile.mkdtemp(prefix="tmp-", dir=RUN_TMP),
+    )
+    env.pop("FX_HEAD_OID", None)
+    if oid_known:
+        env["FX_HEAD_OID"] = G._git(root, "rev-parse", "HEAD")
+    payload = json.dumps(
+        {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": str(root)}
+    )
+    if argv:
+        proc = subprocess.run(
+            argv, input=payload, capture_output=True, text=True, check=False, env=env
+        )
+    else:
+        proc = _harness.run(
+            GUARD_ARGV, input=payload, capture_output=True, text=True, check=False, env=env
+        )
+    if proc.returncode not in (0, 2):
+        raise SystemExit("runner crashed (rc %d): %s" % (proc.returncode, proc.stderr[-800:]))
+    return proc.returncode == 2, proc.stderr
+
+
+fails = 0
+seen = set()
+for name, command, root, ci, oid_known, want, needle in CASES:
+    got, err = run(command, root, ci, oid_known)
+    seen.add(got)
+    if needle.startswith("!"):
+        ok = got == want and needle[1:] not in err
+    else:
+        ok = got == want and (not needle or needle in err)
+    fails += not ok
+    print(
+        "%-48s want=%-8s got=%-8s %s"
+        % (
+            name,
+            "BLOCKED" if want else "allowed",
+            "BLOCKED" if got else "allowed",
+            "ok" if ok else "*** FAIL ***",
+        )
+    )
+    if not ok:
+        print("    needle %r; stderr: %s" % (needle, err.strip().splitlines()[:6]))
+
+broken = [
+    sys.executable,
+    "-c",
+    BROKEN_RUNNER % (str(HERE.parents[2]), GUARD_FILE, READER_AWAY, GUARD_FILE),
+]
+flipped, _err = run(READY, CLI_NONE, "SUCCESS", True, argv=broken)
+if flipped:
+    print(
+        "*** FAIL *** READER_AWAY control: with %r planted, the no-receipt flip stayed refused"
+        % (READER_AWAY[1],)
+    )
+    fails += 1
+else:
+    print("READER_AWAY control: planted %r; the no-receipt flip turned allowed" % READER_AWAY[1])
+
+if len(seen) < 2:
+    print("*** FAIL *** every case got %s: the suite compared the guard against a constant" % seen)
+    fails += 1
+print("%d case(s)" % len(CASES))
+print("FAILURES: %d" % fails)
+sys.exit(1 if fails else 0)

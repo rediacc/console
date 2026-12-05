@@ -29,7 +29,11 @@
      needs a `success` Smoke Test Preview job in the head's check rollup (the rollup ci-trace reads),
      or a matching receipt of the landing tree's local run (`wl_previewsmoke`); `skipped`,
      `cancelled`, an absent job and a receipt for another sha each refuse. Both --auto and immediate.
-  6. An immediate merge (no --auto) must additionally prove CI green NOW.
+  6. The VM receipt, console PR only (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)):
+     a draft push needs only the ci:quick receipt, so the merge requires a VERIFIED vm:check
+     receipt covering the PR head on every side `origin/main..head` touches, judged by
+     `block_vm_unverified_push.pr_vm_refusal` in the tree holding the head. Both --auto and immediate.
+  7. An immediate merge (no --auto) must additionally prove CI green NOW.
      Console gets all checks; other rediacc repos get the hygiene checks
      (their thread state feeds console's Submodule Branches gate).
      Network paths are NOT covered by the cases in `.claude/rediacc_hooks/tests/hookcases.py`; verification
@@ -44,6 +48,7 @@ import pathlib
 import re
 
 from rediacc_hooks import commit_policy, hookio, plan_gate, shellscan, syspath
+from rediacc_hooks.guards import block_vm_unverified_push as VM
 from rediacc_hooks.guards import tables
 from rediacc_hooks.wellknown import GH_REPO
 
@@ -403,6 +408,13 @@ def run(ev):
             why = preview_refusal(_jq_rollup(prdata), tree, _jq_head_oid(prdata))
             if why:
                 ev.warn(PREVIEW_MESSAGE % (num, why))
+                return hookio.DENY
+
+        # The VM receipt (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)), console only, both --auto and immediate: a draft push deferred it, so the PR head must carry a VERIFIED vm:check receipt on every side origin/main..head touches, read by the push guard's own reader.
+        if repo == GH_REPO:
+            why = VM.pr_vm_refusal(tree, _jq_head_oid(prdata))
+            if why:
+                ev.warn(VM.PR_MESSAGE % ("gh pr merge", num, why))
                 return hookio.DENY
 
         # The per-commit review precondition (both --auto and immediate), judged on the PR's head branch from the local tree. An unreadable head branch or a reviewer module that does not import refuses: the precondition is unverifiable, and unverifiable never merges.

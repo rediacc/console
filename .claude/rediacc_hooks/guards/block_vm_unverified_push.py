@@ -14,6 +14,8 @@ THE RECEIPT is judged by `rediacc_ci.proof.vm_tier.admit(root, tree, inputs(root
 
 TWO WAYS A RECEIPT IS BUILT UP, both in agent/plans/PLAN-vmcheck-incremental.md, and neither widens what admits. A FAILED receipt repaired by `vm:check --only` runs of its failed steps is a VERIFIED receipt like any other once vm_check has re-judged the merged ledger; `vm_tier.validate` holds each `merged` entry to that receipt's tree, inputs, submodules and renet build, so a receipt whose merge does not fit reads as no receipt at all. A `--changed` run that diffed against an earlier VERIFIED commit records it as `trigger.verifiedBase` and may not have run a side the push touches: that side admits only when it is unchanged from that commit to the pushed one (`changed_paths` in push mode, recomputed here, never read from the receipt) and the base tree's own receipt admits it, link by link (`chain-touched`, `chain-broken`, `chain-loop`, `chain-too-long` otherwise).
 
+THE DRAFT PUSH (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)). A push whose every destination is the development branch carried by an open DRAFT console PR, sent to the console's GitHub remote, needs no vm:check receipt: `block_unverified_push` still demands the ci:quick receipt, GitHub CI runs on the draft after the push, and one stderr line says the receipt is deferred. The VERIFIED receipt is paid at `gh pr ready` (block_premature_ready) and `gh pr merge` (block_admin_merge), which read the PR head through `pr_vm_refusal`, the same `judge_commit` this guard judges each pushed commit with, over `origin/main..head`. A destination this guard cannot name (`--all`, `--mirror`, a glob, a ref outside `refs/heads/`), `main`, the landing record's branch, a PR that is ready or absent, and a gh that cannot answer each keep today's requirement.
+
 THE ESCAPE is an environment assignment on the push itself, read from the shared lexer's walk (`run.env`) exactly as `TURBO_PUSH_REASON` is, so a prefix, an earlier `export` and `env NAME=value` count, and prose naming it does not:
 
     VM_CHECK_PUSH_REASON='<kind>: <why, 40+ chars> ASKED:<YYYY-MM-DDTHH:MM>Z' git push origin <branch>
@@ -33,11 +35,14 @@ THE OPERATOR. There is no override beyond the ASKED escape: the operator's own `
 FAILS OPEN, LOUDLY, on a broken environment (no root, the trigger or receipt module will not import, git cannot name the pushed tree): a note on stderr and the push allowed, like the sibling push guards. A verdict is never failed open.
 """
 
+import dataclasses
+import json
 import pathlib
 
 from rediacc_hooks import commit_policy, hookio, plan_gate, shellscan, syspath
 from rediacc_hooks.guards import _backup_push, _push_receipts, tables
 from rediacc_hooks.guards import block_unverified_push as PUSH
+from rediacc_hooks.wellknown import GH_REPO
 
 __getattr__ = tables(
     "block_vm_unverified_push",
@@ -96,6 +101,16 @@ MUTANTS = {
     "asked-always-true": (
         "return bool(wl_checks._asked_in_transcript(reason, transcript))",
         "return True",
+    ),
+    # The draft deferral stops reading `isDraft`, so a push of a branch whose open PR is already ready rides the deferral.
+    "draft-state-ignored": (
+        'if row is None or row.get("isDraft") is not True:',
+        "if row is None:",
+    ),
+    # The draft deferral forgets the landing record, so the landing PR's branch is deferred while its PR is still a draft.
+    "landing-deferred": (
+        'if dst in ("main", landing):',
+        'if dst == "main":',
     ),
 }
 
@@ -427,22 +442,196 @@ def _tips(root, pushes):
     return tips, unresolved, blind
 
 
-def _hits(trigger, root, tip):
-    """(base, hits, sides): the touched trigger paths plus every unknown range, each spelled so the refusal can name it (an unknown submodule range as `(unknown) <submodule> <sha>: <why>`), and the sides they reach. A base that cannot be resolved charges every side."""
+def _hits(trigger, root, tip, base_ref=""):
+    """(base, hits, sides): the touched trigger paths plus every unknown range, each spelled so the refusal can name it (an unknown submodule range as `(unknown) <submodule> <sha>: <why>`), and the sides they reach. A base that cannot be resolved charges every side.
+
+    The range starts at the merge base of `tip` and `base_ref` when one is given (a PR's base, `origin/main`, for the ready flip and the merge), else at the push base (`push_base`).
+    """
     git = trigger.make_git(root)
-    branch = commit_policy.current_branch(str(root))
-    resolved = trigger.push_base(git, branch or None)
     every = frozenset(trigger.SIDES)
-    if not resolved.ref:
-        return "", ["(unknown) no push base: tried %s" % ", ".join(resolved.tried)], every
-    base = git(["merge-base", tip, resolved.ref])
+    if base_ref:
+        ref, via_name = base_ref, base_ref
+        if not git(["rev-parse", "--verify", "--quiet", "%s^{commit}" % base_ref]):
+            return "", ["(unknown) the base `%s` does not resolve" % base_ref], every
+    else:
+        branch = commit_policy.current_branch(str(root))
+        resolved = trigger.push_base(git, branch or None)
+        if not resolved.ref:
+            return "", ["(unknown) no push base: tried %s" % ", ".join(resolved.tried)], every
+        ref, via_name = resolved.ref, resolved.via or resolved.ref
+    base = git(["merge-base", tip, ref])
     if not base:
-        unknown = "(unknown) no merge base of %s and %s" % (tip, resolved.ref)
-        return resolved.ref, [unknown], every
+        unknown = "(unknown) no merge base of %s and %s" % (tip, ref)
+        return ref, [unknown], every
     changed = trigger.changed_paths(root, base, "push", tip)
     found = list(changed.hits) + ["(unknown) %s" % u for u in changed.unknown]
-    via = "%s via %s" % (base[:12], resolved.via or resolved.ref)
+    via = "%s via %s" % (base[:12], via_name)
     return via, found, frozenset(changed.sides)
+
+
+@dataclasses.dataclass(frozen=True)
+class Judgement:
+    """What the receipt reader found for one commit: its tree ("" when git cannot name it), the range base as shown, the touched hits and sides, the trigger digest, and the receipt verdict (None when the range touches nothing, so no receipt is needed)."""
+
+    tree: str
+    base: str
+    hits: list
+    sides: frozenset
+    digest: str
+    verdict: object
+
+
+def judge_commit(trigger, receipt_mod, root, commit, base_ref=""):
+    """THE ONE RECEIPT READER: the push guard judges each pushed commit with it, and `pr_vm_refusal` (the ready flip and the merge) judges a PR head with it. The range runs from `base_ref` when given, else from the push base (`_hits`)."""
+    root_path = pathlib.Path(root)
+    tree = commit_policy.git(["rev-parse", "%s^{tree}" % commit], cwd=str(root)) or ""
+    if not tree:
+        return Judgement("", "", [], frozenset(), "", None)
+    base_name, hits, sides = _hits(trigger, root_path, commit, base_ref)
+    if not hits:
+        return Judgement(tree, base_name, hits, sides, "", None)
+    digest = trigger.inputs(root_path, tree)
+    inputs_by = trigger.inputs_by(root_path, tree)
+    chain = receipt_mod.chain_for(root_path, commit)
+    verdict = receipt_mod.admit(root_path, tree, digest, sides, chain, inputs_by=inputs_by)
+    return Judgement(tree, base_name, hits, sides, digest, verdict)
+
+
+# --------------------------------------------------------------------------- the ready flip and the merge
+
+# WHERE THE VM RECEIPT IS PAID (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)). A push of the development branch carried by an open DRAFT PR needs only the ci:quick receipt, so GitHub CI runs on the draft after every push; `gh pr ready` (block_premature_ready) and `gh pr merge` (block_admin_merge) require a VERIFIED vm:check receipt covering the PR head's tree on every side `origin/main..head` touches, read by `judge_commit` above.
+PR_BASE = "origin/main"
+
+PR_MESSAGE = (
+    "❌ BLOCKED: '%s' of console PR #%s needs a VERIFIED vm:check receipt covering the PR head: %s. "
+    "A draft push defers the VM proof to the ready flip and the merge (operator ruling "
+    "ASKED:2026-12-05, worklist #c5ade565). Prove the head on the ops VMs from the tree holding "
+    "it (`npm run vm:check -- --changed`), then re-run the command."
+)
+
+
+def pr_vm_refusal(root, head_sha, base_ref=PR_BASE):
+    """ "" when no VM side is touched by `base_ref..head_sha` or a VERIFIED receipt in the tree `root` covers the head on every touched side, else the reason. Fails CLOSED: a missing head sha, a head absent from `root`, a module that will not import and a tree git cannot name each refuse."""
+    if not head_sha:
+        return "the PR head sha (headRefOid) is unknown, so no receipt can be matched to it"
+    if not commit_policy.git(
+        ["rev-parse", "-q", "--verify", "%s^{commit}" % head_sha], cwd=str(root)
+    ):
+        return "the PR head %s is not in %s; fetch it (`git fetch origin`)" % (head_sha[:12], root)
+    try:
+        trigger = syspath.import_from_ci(TRIGGER_MOD)
+        receipt_mod = syspath.import_from_ci(RECEIPT_MOD)
+    except ImportError as exc:
+        return "the vm-check trigger or receipt module could not import (%s)" % exc
+    judged = judge_commit(trigger, receipt_mod, root, head_sha, base_ref)
+    if not judged.tree:
+        return "git could not name the tree of the PR head %s" % head_sha[:12]
+    if judged.verdict is None or judged.verdict.ok:
+        return ""
+    shown = ", ".join(judged.hits[:HITS_SHOWN])
+    if len(judged.hits) > HITS_SHOWN:
+        shown += ", ... and %d more" % (len(judged.hits) - HITS_SHOWN)
+    return "[%s] %s; tree %s, side(s) %s, base %s, touched: %s" % (
+        judged.verdict.code,
+        judged.verdict.message,
+        judged.tree[:12],
+        ", ".join(sorted(judged.sides)) or "none",
+        judged.base or "unresolved",
+        shown,
+    )
+
+
+# --------------------------------------------------------------------------- the draft push
+
+DRAFT_NOTE = (
+    "block-vm-unverified-push: `%s` pushes %s, the development branch of open draft PR #%s; "
+    "the vm:check receipt is deferred to `gh pr ready` and `gh pr merge` (operator ruling "
+    "ASKED:2026-12-05, worklist #c5ade565)."
+)
+
+
+def _destinations(root, args):
+    """The branch names one push updates, None when any destination is not a branch this guard can name: `--all`, `--mirror`, `--tags`, a glob, a delete, a ref outside `refs/heads/`, or an implicit push under a `push.default` that is not `simple`, `current` or unset."""
+    parsed = shellscan.git_push_args(args)
+    if any(parsed.on(flag) for flag in ("all", "branches", "mirror", "tags", "delete")):
+        return None
+    current = commit_policy.current_branch(str(root))
+    specs = parsed.operands[1:]
+    if not specs:
+        mode = commit_policy.git(["config", "--get", "push.default"], cwd=str(root)) or ""
+        return [current] if current and mode in ("", "simple", "current") else None
+    out = []
+    for spec in specs:
+        src, colon, dst = spec.lstrip("+").partition(":")
+        if "*" in spec or not src:
+            return None
+        dst = dst if colon else src
+        if dst == "HEAD":
+            dst = current
+        elif dst.startswith("refs/heads/"):
+            dst = dst[len("refs/heads/") :]
+        elif dst.startswith("refs/"):
+            return None
+        if not dst:
+            return None
+        out.append(dst)
+    return out
+
+
+def _console_remote(root, args):
+    """Whether one push sends to the console's GitHub repository (the remote's push URL, or the URL typed as the repository)."""
+    parsed = shellscan.git_push_args(args)
+    name = _remote(root, parsed)
+    if name:
+        url = commit_policy.git(["remote", "get-url", "--push", name], cwd=str(root)) or ""
+    else:
+        url = parsed.operands[0] if parsed.operands else ""
+    return bool(url) and shellscan.gh_repo_name(url) == GH_REPO.lower()
+
+
+def _open_pr(branch):
+    """The open console PR whose head is `branch`, as gh lists it, None when there is none or gh cannot answer."""
+    listing = hookio.run_out(
+        [
+            "timeout",
+            "20",
+            "gh",
+            "pr",
+            "list",
+            "--repo",
+            GH_REPO,
+            "--head",
+            branch,
+            "--state",
+            "open",
+            "--json",
+            "number,isDraft,headRefName",
+        ]
+    )
+    try:
+        rows = json.loads(listing) if listing else []
+    except ValueError:
+        return None
+    rows = [r for r in rows if isinstance(r, dict) and r.get("headRefName") == branch]
+    return rows[0] if len(rows) == 1 else None
+
+
+def draft_deferral(root, args):
+    """The draft PR number when one push only updates the development branch carried by an open DRAFT console PR, else "". Never the landing record's branch and never `main`: those keep the receipt."""
+    dests = _destinations(root, args)
+    if not dests or not _console_remote(root, args):
+        return ""
+    record = commit_policy.landing_record(str(root))
+    landing = record["branch"] if record else ""
+    numbers = set()
+    for dst in dests:
+        if dst in ("main", landing):
+            return ""
+        row = _open_pr(dst)
+        if row is None or row.get("isDraft") is not True:
+            return ""
+        numbers.add(str(row.get("number")))
+    return ", ".join(sorted(numbers))
 
 
 # --------------------------------------------------------------------------- the escape
@@ -643,23 +832,28 @@ def _judge_tree(ev, root, pushes, trigger, receipt_mod, blocks):
                     "ledger": LEDGER_REL,
                 }
             )
+    deferred: dict[int, str] = {}
     for commit, (src, sending) in tips.items():
-        tree = commit_policy.git(["rev-parse", "%s^{tree}" % commit], cwd=root)
+        judged = judge_commit(trigger, receipt_mod, root, commit)
+        tree, base_name, hits, sides = judged.tree, judged.base, judged.hits, judged.sides
+        digest, verdict = judged.digest, judged.verdict
         if not tree:
             ev.warn(UNEXAMINED % ("git could not name the pushed tree of %s" % src))
             continue
-        base_name, hits, sides = _hits(trigger, root_path, commit)
-        if not hits:
-            continue
-        digest = trigger.inputs(root_path, tree)
-        inputs_by = trigger.inputs_by(root_path, tree)
-        chain = receipt_mod.chain_for(root_path, commit)
-        verdict = receipt_mod.admit(root_path, tree, digest, sides, chain, inputs_by=inputs_by)
-        if verdict.ok:
+        if verdict is None or verdict.ok:
             continue
         refusals = []
         for index in sending:
-            line, reason, _args = pushes[index]
+            line, reason, args = pushes[index]
+            if index not in deferred:
+                deferred[index] = draft_deferral(root, args)
+                if deferred[index]:
+                    ev.warn(
+                        DRAFT_NOTE
+                        % (line, ", ".join(_destinations(root, args) or ()), deferred[index])
+                    )
+            if deferred[index]:
+                continue
             kind, why, attempt = _judge_reason(ev, reason, root_path, tree, digest)
             if kind is None:
                 refusals.append("  %s\n    escape refused: %s\n" % (line, why))

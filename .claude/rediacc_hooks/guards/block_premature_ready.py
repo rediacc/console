@@ -1,12 +1,16 @@
 """Gate `gh pr ready` on green CI: a console PR may leave draft state ONLY when the single required check, "CI Complete", is SUCCESS on its current head. Ready means green: a non-draft PR is one that can merge, so the flip waits for the verdict.
 
+THE VM RECEIPT (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)). A draft push needs only the ci:quick receipt, so the VERIFIED vm:check receipt is paid here: once CI Complete is SUCCESS, the PR head (`headRefOid`) must be covered on every VM side `origin/main..head` touches, judged by `block_vm_unverified_push.pr_vm_refusal` (the push guard's own `judge_commit`) in the tree holding the head branch. A head with no VM side touched needs no receipt; an unknown head, a head absent from this checkout and a reader that will not import refuse.
+
 `gh pr ready --undo` (back to draft) is always allowed: it can never expose a red PR as mergeable. Network paths here are NOT covered by the cases in `.claude/rediacc_hooks/tests/hookcases.py` (only the pattern paths are); verification failures fail CLOSED.
 
 PORT NOTE ON `${CONCLUSION:-verification failed}`. `:-` fires on an EMPTY value
 as well as an unset one, and empty is precisely what the network path yields when `gh` cannot answer -- so the fail-closed message reads "got: verification failed" rather than "got: ". The Python below therefore tests for the empty string, not for None; there is no unset case to distinguish.
 """
 
-from rediacc_hooks import hookio, shellscan
+from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import block_admin_merge as MERGE
+from rediacc_hooks.guards import block_vm_unverified_push as VM
 from rediacc_hooks.guards import tables
 from rediacc_hooks.wellknown import GH_REPO
 
@@ -112,7 +116,7 @@ def run(ev):
             ev.warn(MESSAGE % "verification failed (no PR named and no current branch)")
             return hookio.DENY
 
-        conclusion = hookio.run_out(
+        prdata = hookio.run_out(
             [
                 "timeout",
                 "20",
@@ -123,12 +127,19 @@ def run(ev):
                 "--repo",
                 GH_REPO,
                 "--json",
-                "statusCheckRollup",
-                "--jq",
-                '[.statusCheckRollup[] | select(.name == "CI Complete")] | first | .conclusion // "ABSENT"',
+                "number,statusCheckRollup,headRefName,headRefOid",
             ]
         )
+        conclusion = MERGE._jq_conclusion(prdata)
         if conclusion != "SUCCESS":
             ev.warn(MESSAGE % (conclusion if conclusion != "" else "verification failed"))
+            return hookio.DENY
+
+        # The VM receipt the draft push deferred (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)): read by the push guard's own reader over origin/main..head, in the tree holding the PR's head branch.
+        root = ev.env("CLAUDE_PROJECT_DIR") or commit_policy.toplevel(cwd) or cwd
+        head = MERGE._jq_head_ref(prdata)
+        why = VM.pr_vm_refusal(MERGE._pr_tree(root, head), MERGE._jq_head_oid(prdata))
+        if why:
+            ev.warn(VM.PR_MESSAGE % ("gh pr ready", MERGE._jq_number(prdata) or sel, why))
             return hookio.DENY
     return hookio.ALLOW

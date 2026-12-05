@@ -15,6 +15,8 @@ PER-PHASE ADMISSION (agent/plans/PLAN-proof-tree.md D2). A renet-only receipt ca
 
 TWO TREES OF ONE REPOSITORY (PLAN-two-track-merge-dev LT6). A linked tree beside a VERIFIED console world, on its own branch with its own CLI change: its push, typed there or named by `git -C`, is refused with no receipt of its own and admitted with one, and the console world's own push stays admitted.
 
+THE DRAFT PUSH (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)). A CLI-touched push with no receipt, sent to the console's GitHub remote, is admitted with the deferral line when its branch is the head of an open draft PR (named, `HEAD`, or implicit), and refused when that PR is ready, absent, on another remote, when it targets `main`, sends `--all`, or pushes the landing record's branch while its PR is still a draft. A `gh` stub on PATH answers every PR listing, so no case reaches GitHub.
+
 THE MUTANTS ARE PROVEN HERE TOO. The guard's `DEFECT` and every one of its `MUTANTS` (`inputs-always-equal`, `asked-always-true`, `phases-ignored`, `account-side-dropped`, `chain-touched-ignored`, `sibling-tree-unjudged`) are each planted in a copy run through the same payloads, and each must flip at least one refusal to allowed; a suite whose green did not depend on that line would pass the copy too.
 """
 
@@ -208,8 +210,132 @@ SIB_TREE = linked_world(SIB_MAIN, "landing-none", receipt=False)
 SIB_OK_MAIN = built("vmc-cli-verified")
 SIB_OK_TREE = linked_world(SIB_OK_MAIN, "landing-verified", receipt=True)
 
+# ---- the draft push (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)). The `gh` stub below answers `gh pr list --head <b>` from `.ci/cache/fx-gh-prs.json` in CLAUDE_PROJECT_DIR (none: no open PR), so no case reaches the real GitHub. Each world sends to the console's GitHub remote unless named otherwise, and carries a CLI change with no receipt: only the deferral can admit it.
+GH_ORIGIN_URL = "%s/%s.git" % (G._backup_push.GH_ORIGIN, G.GH_REPO)
+GH_STUB = r"""#!/usr/bin/env python3
+import json, os, pathlib, sys
+a = sys.argv[1:]
+if a[:2] == ["pr", "list"] and "--head" in a:
+    head = a[a.index("--head") + 1]
+    store = pathlib.Path(os.environ.get("CLAUDE_PROJECT_DIR", "")) / ".ci/cache/fx-gh-prs.json"
+    rows = json.loads(store.read_text()) if store.is_file() else []
+    print(json.dumps([r for r in rows if r["headRefName"] == head]))
+    sys.exit(0)
+sys.exit(1)
+"""
+STUB_DIR = pathlib.Path(tempfile.mkdtemp(prefix="stub-", dir=RUN_TMP))
+(STUB_DIR / "gh").write_text(GH_STUB, encoding="utf-8")
+(STUB_DIR / "gh").chmod(0o755)
+
+
+def draft_world(prs, remote=True, receipt=False):
+    """A CLI-touched world on `1008-1` whose open console PRs are `prs` ({branch: isDraft}); `remote` points origin at the console's GitHub."""
+    root = built("vmc-cli-none")
+    if remote:
+        G._git(root, "remote", "set-url", "origin", GH_ORIGIN_URL)
+    rows = [
+        {"number": 40 + n, "isDraft": d, "headRefName": b} for n, (b, d) in enumerate(prs.items())
+    ]
+    G._put(root, ".ci/cache/fx-gh-prs.json", json.dumps(rows))
+    if receipt:
+        G.plant_receipt(root)
+    return root
+
+
+DRAFT_DEV = draft_world({"1008-1": True})
+DRAFT_READY = draft_world({"1008-1": False})
+DRAFT_NONE = draft_world({})
+DRAFT_OTHER_REMOTE = draft_world({"1008-1": True}, remote=False)
+DRAFT_MAIN = draft_world({"1008-1": True, "main": True})
+# Two trees bound by a landing record: the linked tree holds the landing branch 1008-2, the console world the development branch 1008-1, and both PRs are open drafts (a landing PR is a draft until its ready flip).
+DRAFT_TWO = draft_world({"1008-1": True, "1008-2": True})
+DRAFT_TWO_LANDING = pathlib.Path(
+    os.path.realpath(linked_world(DRAFT_TWO, "landing-draft", receipt=False))
+)
+pathlib.Path(
+    G._git(DRAFT_TWO, "rev-parse", "--path-format=absolute", "--git-common-dir"),
+    "rediacc-landing.json",
+).write_text(json.dumps({"path": str(DRAFT_TWO_LANDING), "branch": "1008-2"}), encoding="utf-8")
+DEFERRED = "the vm:check receipt is deferred to `gh pr ready` and `gh pr merge`"
+
 CASES = [
-    # (name, command, root, transcript, cwd, expect_blocked, stderr needle) ---- the trigger
+    # (name, command, root, transcript, cwd, expect_blocked, stderr needle) ---- the draft push
+    ("draft: dev branch of an open draft PR", PUSH, DRAFT_DEV, None, None, False, DEFERRED),
+    (
+        "draft: HEAD of the dev branch",
+        "git push origin HEAD",
+        DRAFT_DEV,
+        None,
+        None,
+        False,
+        DEFERRED,
+    ),
+    (
+        "draft: an implicit push of the dev branch",
+        "git push",
+        DRAFT_DEV,
+        None,
+        None,
+        False,
+        DEFERRED,
+    ),
+    (
+        "draft: the PR is ready, not a draft",
+        PUSH,
+        DRAFT_READY,
+        None,
+        None,
+        True,
+        "npm run vm:check -- --changed",
+    ),
+    ("draft: no open PR for the branch", PUSH, DRAFT_NONE, None, None, True, "!" + DEFERRED),
+    (
+        "draft: another remote than the console",
+        PUSH,
+        DRAFT_OTHER_REMOTE,
+        None,
+        None,
+        True,
+        "!" + DEFERRED,
+    ),
+    (
+        "draft: a push to main",
+        "git push origin HEAD:main",
+        DRAFT_MAIN,
+        None,
+        None,
+        True,
+        "!" + DEFERRED,
+    ),
+    (
+        "draft: dev and main in one push",
+        "git push origin 1008-1 HEAD:main",
+        DRAFT_MAIN,
+        None,
+        None,
+        True,
+        "",
+    ),
+    (
+        "draft: --all is never deferred",
+        "git push --all origin",
+        DRAFT_DEV,
+        None,
+        None,
+        True,
+        "!" + DEFERRED,
+    ),
+    (
+        "draft: the landing branch, its PR still a draft",
+        "git push origin 1008-2",
+        DRAFT_TWO,
+        None,
+        str(DRAFT_TWO_LANDING),
+        True,
+        "!" + DEFERRED,
+    ),
+    ("draft: the dev branch beside a landing record", PUSH, DRAFT_TWO, None, None, False, DEFERRED),
+    # ---- the trigger
     ("docs only: a bare push", PUSH, DOCS, None, None, False, ""),
     ("renet range, tests only", PUSH, TESTS_ONLY, None, None, False, ""),
     (
@@ -1014,6 +1140,7 @@ def run(command, root, transcript_path, cwd, broken=None):
     """(blocked, stderr) of one payload through the dispatcher, or through a copy of the guard with `broken` (an (old, new) mutant) planted."""
     env = dict(
         os.environ,
+        PATH="%s:%s" % (STUB_DIR, os.environ["PATH"]),
         CLAUDE_PROJECT_DIR=str(root),
         TMPDIR=tempfile.mkdtemp(prefix="tmp-", dir=RUN_TMP),
     )
@@ -1190,6 +1317,8 @@ MUST_FLIP = {
     "account-side-dropped": "account range, a renet-only VERIFIED receipt",
     "chain-touched-ignored": "chain: the account side changed after the base",
     "sibling-tree-unjudged": "linked tree: HEAD pushed, no receipt of its own",
+    "draft-state-ignored": "draft: the PR is ready, not a draft",
+    "landing-deferred": "draft: the landing branch, its PR still a draft",
 }
 for label, mutant in CONTROLS:
     must = MUST_FLIP.get(label)
