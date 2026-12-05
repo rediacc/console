@@ -465,14 +465,31 @@ export async function migrateCrossSite(
   try {
     await preCopy(s);
     await adoptAll(s);
+  } catch (err) {
+    await undoDest(s);
+    throw err;
+  }
+  try {
     // The cutover clock starts at the down: everything above ran while the source served.
     await rpc(s, "kube_prep_fork", control.name, {
       mount_path: ctx.controlDsMount,
       node: "",
     });
   } catch (err) {
+    // A down that fails part-way can leave the source control plane stopped: restart it, as a failed cutover does (review e73c462a.2).
     await undoDest(s);
-    throw err;
+    const rollback = await restartSource(s);
+    throw new Error(
+      describeMigrateAttachFailure({
+        clusterName: ctx.clusterName,
+        rollback,
+        controlName: control.name,
+        controlDs: ctx.controlDs,
+        controlDsMount: ctx.controlDsMount,
+        controlIp: control.ip,
+        original: `down of the source control plane: ${err instanceof Error ? err.message : String(err)}`,
+      })
+    );
   }
   const downStart = now();
   await cutover(s);

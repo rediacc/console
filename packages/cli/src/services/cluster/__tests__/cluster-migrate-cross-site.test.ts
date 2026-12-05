@@ -219,6 +219,21 @@ describe("migrateCrossSite", () => {
     expect(h.calls.some((c) => c.fn === "kube_identity_rewrite")).toBe(false);
   });
 
+  it("restarts the source control plane when the down itself fails (review e73c462a.2)", async () => {
+    const h = harness({ failOn: "kube_prep_fork@prod-cp-1" });
+    await expect(migrateCrossSite(ctx, h.deps)).rejects.toThrow(
+      /down of the source control plane/,
+    );
+    const reattach = h.calls.filter(
+      (c) => c.fn === "datastore_attach" && c.machine === "prod-cp-1",
+    );
+    expect(reattach).toHaveLength(1);
+    expect(reattach[0]?.params).toMatchObject({ force: true });
+    expect(
+      h.calls.filter((c) => c.fn === "kube_identity_rewrite"),
+    ).toHaveLength(1);
+  });
+
   it("rolls back to the source when the attach fails", async () => {
     const h = harness({ failOn: "datastore_attach@site-b-cp-1" });
     await expect(migrateCrossSite(ctx, h.deps)).rejects.toThrow(/ROLLED BACK/);
