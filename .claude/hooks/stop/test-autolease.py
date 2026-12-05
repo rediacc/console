@@ -101,6 +101,23 @@ check(
     [],
 )
 check(
+    "claimed_text: an excluding sentence before a closing lead-in still opens the block (422263e8.1)",
+    LH.item_refs(
+        K.claimed_text("Excluded (in flight elsewhere): #%s. See the plans:\n- #%s" % (A, B))
+    ),
+    [],
+)
+check(
+    "claimed_text: a continuation sentence stays with the exclusion (422263e8.2)",
+    LH.item_refs(K.claimed_text("Excluded: #%s. Also #%s." % (A, B))),
+    [],
+)
+check(
+    "claimed_text: a claim before the exclusion is kept beside a continuation (control)",
+    LH.item_refs(K.claimed_text("Take #%s. Excluded: #%s. Also #%s." % (A, B, B))),
+    [A],
+)
+check(
     "claimed_text: a line ending in an excluding lead-in keeps its claim and opens the block",
     LH.item_refs(K.claimed_text("Take #%s. Excluded (in flight elsewhere):\n- #%s" % (A, B))),
     [A],

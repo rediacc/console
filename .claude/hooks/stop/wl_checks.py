@@ -1834,6 +1834,20 @@ _EXCLUSION_WORDING = re.compile(
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])[ \t]+(?=[A-Z`(\[*_])")
 
 
+# A sentence that goes on with the list before it (`Excluded: #a. Also #b.`) belongs to that sentence (review 422263e8.2).
+_CONTINUATION = re.compile(r"^(?:also|and|plus|as well as|likewise)\b", re.IGNORECASE)
+
+
+def _join_continuations(sentences):
+    joined = []
+    for sentence in sentences:
+        if joined and _CONTINUATION.match(sentence):
+            joined[-1] += " " + sentence
+        else:
+            joined.append(sentence)
+    return joined
+
+
 def claimed_text(text):
     """`text` reduced to what CLAIMS items for the task, read sentence by sentence: a sentence with exclusion wording is dropped, and so is everything under a heading or lead-in (a line ending in `:`) that carries it, up to the next blank line or heading. A line keeps its place: its kept sentences stay on one line, and a line with none is dropped.
 
@@ -1854,11 +1868,10 @@ def claimed_text(text):
                 continue
         if in_block:
             continue
-        sentences = SENTENCE_BREAK.split(stripped)
-        # A lead-in is the line's last sentence ending in `:`; it opens the excluded block after the claims before it.
-        if stripped.endswith(":") and _EXCLUSION_WORDING.search(sentences[-1]):
+        sentences = _join_continuations(SENTENCE_BREAK.split(stripped))
+        # A line ending in `:` is a lead-in: when any of its sentences carries the exclusion wording, the block under it is excluded too (review 422263e8.1), after the claims before it.
+        if stripped.endswith(":") and any(_EXCLUSION_WORDING.search(s) for s in sentences):
             in_block = True
-            sentences = sentences[:-1]
         kept = [s for s in sentences if not _EXCLUSION_WORDING.search(s)]
         if kept:
             keep.append(" ".join(kept))
