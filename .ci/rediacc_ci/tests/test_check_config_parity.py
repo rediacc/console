@@ -150,3 +150,39 @@ def test_dump_json_carries_every_subject_with_vars_and_bindings() -> None:
     assert doc["wrangler.eu.toml"]["vars"]["ACCOUNT_FORENSICS_S3_BUCKET"] == "forensics-eu"
     assert "LICENSE_SIGNER" in doc["wrangler.eu.toml"]["bindings"]["services"]
     assert doc["deploy_www PREVIEW_TOML"]["vars"]["SIGNERLESS_PREVIEW"] == "true"
+
+
+def test_a_drain_does_not_hide_a_missing_production_key(tmp_path) -> None:
+    """`--drain` removes stale exemptions only; a target still lacking a production key must keep the exit red."""
+    root = _tree(tmp_path)
+    _edit(
+        root,
+        "wrangler.bench-eu.toml",
+        'REGION = "eu"\n',
+        'REGION = "eu"\nACCOUNT_FORENSICS_S3_BUCKET = "forensics-bench"\n',
+    )
+    _edit(root, "wrangler.us.toml", 'REGION = "us"\n', 'REGION = "us"\nBOOT_PLANT = "1"\n')
+    allowlist = root / ".ci" / "config" / ALLOWLIST.name
+    before = json.loads(allowlist.read_text(encoding="utf-8"))["exemptions"]
+    proc = _run("--root", str(root), "--drain")
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "lacks the [vars] key BOOT_PLANT" in proc.stderr
+    assert "--drain left" in proc.stderr
+    after = json.loads(allowlist.read_text(encoding="utf-8"))["exemptions"]
+    assert len(after) == len(before) - 1, "the stale exemption is still drained"
+
+
+def test_a_drain_with_a_missing_key_and_nothing_stale_still_reds(tmp_path) -> None:
+    root = _tree(tmp_path)
+    _edit(root, "wrangler.us.toml", 'REGION = "us"\n', 'REGION = "us"\nBOOT_PLANT = "1"\n')
+    proc = _run("--root", str(root), "--drain")
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "nothing to drain" in proc.stdout
+    assert "lacks the [vars] key BOOT_PLANT" in proc.stderr
+
+
+def test_a_drain_of_a_clean_tree_stays_green(tmp_path) -> None:
+    """Control: no finding besides the drained stale ones means exit 0 and no FAIL line."""
+    proc = _run("--root", str(_tree(tmp_path)), "--drain")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "FAIL" not in proc.stderr

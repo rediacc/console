@@ -20,8 +20,9 @@ THE RULES.
   P2 an exemption without a `BLOCKER:` reason, naming an unknown target, or
      listed twice is a finding.
   P3 SHRINK-ONLY. An exemption whose key the target now carries is STALE and
-     reds until it is removed; `--drain` removes exactly the stale entries and
-     refuses to write anything that would add one. Do not add a new exemption to
+     reds until it is removed; `--drain` removes exactly the stale entries,
+     refuses to write anything that would add one, and still exits 1 when any
+     other finding (a P1 missing key, a P2) stands. Do not add a new exemption to
      get past P1: carry the key in the target config instead.
 
 ANTI-VACUITY. Zero production configs parsed, an empty production key set, a target config that cannot be read, or a preview config that does not parse is CANNOT RUN (exit 2), never a green. The success line prints the counts and every exemption.
@@ -246,7 +247,19 @@ def check(root: pathlib.Path, *, write_drain: bool = False) -> int:
         return 2
     findings, used, stale = judge(configs, keys, exemptions)
     if write_drain:
-        return drain(allowlist, exemptions, stale)
+        drained = drain(allowlist, exemptions, stale)
+        # Draining removes only the stale exemptions (P3); every other finding still stands and must not read as a clean run.
+        unresolved = [f for f in findings if not f.startswith("P3 ")]
+        for f in unresolved:
+            print("  FAIL %s" % f, file=sys.stderr)
+        if unresolved:
+            print(
+                "config parity: --drain left %d finding(s) that it cannot remove."
+                % len(unresolved),
+                file=sys.stderr,
+            )
+            return 1
+        return drained
     for row in used:
         print("  EXEMPT %s %s -- %s" % (row["target"], row["key"], row["reason"]))
     shape_line = "%d production configs, %d [vars] keys (%s), %d targets, %d exemption(s)" % (
