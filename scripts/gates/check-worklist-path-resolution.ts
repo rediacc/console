@@ -160,11 +160,19 @@ function boundFromProjectStart(src: string, ident: string): boolean {
   return assigned.test(src) || param.test(src);
 }
 
-/** The `def` a line sits inside (nearest preceding `def name(` at any indent); "" at module level. */
+/** The innermost `def` or `async def` whose body holds line `idx`, read by indentation: walking up, only a non-blank, non-comment line indented LESS than everything below it so far can open the enclosing block. "" at module level, so a line after a function's body is never attributed to it. */
 function enclosingDef(lines: string[], idx: number): string {
-  for (let i = idx; i >= 0; i--) {
-    const m = /^\s*def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(lines[i] as string);
+  const indent = (l: string): number => (/^[ \t]*/.exec(l) as RegExpExecArray)[0].length;
+  const at = lines[idx] as string;
+  let cur = indent(at);
+  for (let i = idx - 1; i >= 0 && cur > 0; i--) {
+    const l = lines[i] as string;
+    if (!l.trim() || l.trimStart().startsWith("#")) continue;
+    const ind = indent(l);
+    if (ind >= cur) continue;
+    const m = /^\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(l);
     if (m) return m[1] as string;
+    cur = ind;
   }
   return "";
 }
@@ -506,6 +514,22 @@ function selftest(): void {
     process.exit(1);
   }
   console.log("  PASS  CONTROL: the admitted githooks shape split across lines, and a project_start root, stay silent");
+  // PLANT (f0fa7149.2): the admitted call copied past pr_freeze_refusal's body, at module level or inside a following `async def`, is not inside pr_freeze_refusal.
+  const afterBody = githooksShape + "\n\nok2 = freeze.check(repo, CONSOLE_ROOT, branch, msg, paths)\n";
+  const afterAsync = githooksShape + "\n\nasync def later(repo):\n    return freeze.check(repo, CONSOLE_ROOT, b, m, p)\n";
+  const ab = scan([w("githooks.py", afterBody)], () => GITHOOKS_REL);
+  const aa = scan([w("githooks.py", afterAsync)], () => GITHOOKS_REL);
+  if (ab.length !== 1 || ab[0]?.line !== 10 || aa.length !== 1 || aa[0]?.line !== 11) {
+    console.error(`  FAIL  a freeze call after pr_freeze_refusal's body was attributed to it: ${JSON.stringify([ab, aa])}`);
+    process.exit(1);
+  }
+  console.log("  PASS  a freeze call at module level or in a later `async def` after pr_freeze_refusal is caught");
+  const nested = githooksShape.replace("    ok, reason =", "    if repo:\n        pass\n    ok, reason =");
+  if (scan([w("githooks.py", nested)], () => GITHOOKS_REL).length !== 0) {
+    console.error("  FAIL  CONTROL: the admitted call after a nested block inside pr_freeze_refusal was reported");
+    process.exit(1);
+  }
+  console.log("  PASS  CONTROL: the admitted call after a nested block inside pr_freeze_refusal stays silent");
 
   // CWD RULE plants and controls.
   const cw = (name: string, body: string): string => w(name, body);
@@ -586,7 +610,7 @@ function selftest(): void {
 function main(): void {
   if (process.argv.includes("--selftest")) {
     selftest();
-    console.log("check-worklist-path-resolution: selftest ok (20 controls)");
+    console.log("check-worklist-path-resolution: selftest ok (22 controls)");
     return;
   }
   if (!fs.existsSync(HOOKS)) {
