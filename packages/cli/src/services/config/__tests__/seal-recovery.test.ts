@@ -53,7 +53,9 @@ vi.mock('../../../adapters/remote-config-adapter.js', async (importOriginal) => 
   },
 }));
 
-vi.mock('../../../adapters/remote-token-storage.js', () => ({ remoteTokenStorage: {} }));
+vi.mock('../../../adapters/remote-token-storage.js', () => ({
+  remoteTokenStorage: { delete: () => Promise.resolve() },
+}));
 
 vi.mock('../../core/output.js', () => ({
   outputService: { warn: h.warn, info: h.info, success: vi.fn() },
@@ -63,6 +65,7 @@ const { configFileStorage } = await import('../../../adapters/config-file-storag
 const { clearSealKeyCache } = await import('../../../adapters/config-seal-key.js');
 const { RemoteUnreachableError } = await import('../../../adapters/remote-config-adapter.js');
 const { t } = await import('../../../i18n/index.js');
+const { disableLocal } = await import('../../../commands/config-remote-unlink.js');
 const { clearMasterPasswordCache } = await import('../../core/master-password.js');
 const { newPasswordRecord, rememberMasterPassword } = await import('../../core/master-password.js');
 const {
@@ -231,24 +234,21 @@ describe('key loss, offline (D7)', () => {
 
 describe('unsealing on disable or unlink (D10)', () => {
   it('leaves plaintext and no keyring entry', async () => {
-    await configFileStorage.updateCache(NAME, (config) => config);
+    await configFileStorage.updateCache(NAME, (config) => ({
+      ...config,
+      remote: { ...config.remote!, cachedVersion: 3 },
+    }));
     const sealed = (await rawConfig()).encryption!.keyringId!;
     expect(sealKeys()).toEqual([sealed]);
 
-    let released: string | undefined;
-    await configFileStorage.update(NAME, (local) => {
-      const unlinked: RdcConfig = { ...local };
-      delete unlinked.remote;
-      const out = unsealForLocal(unlinked);
-      released = out.released;
-      return out.config;
-    });
-    await releaseSealKey(NAME, released);
+    // The real unlink path: it must unseal in its own write and release the keyring entry.
+    await disableLocal(NAME, { yes: true });
 
     const raw = await rawConfig();
     expect(raw.encryption?.mode).toBe('plaintext');
     expect(raw.encryption?.keyringId).toBeUndefined();
     expect(raw.credentials?.ssh?.privateKey).toBe(PRIVATE_KEY);
+    expect(raw.remote).toBeUndefined();
     expect(sealKeys()).toEqual([]);
     expect(h.info).toHaveBeenCalledWith(
       t('commands.config.seal.unsealedOnDisable', { name: NAME })
