@@ -665,6 +665,23 @@ def test_gc_collects_a_lease_refreshed_twice_over_conflicts(tmp_path):
     assert between in listed
 
 
+def test_hidden_tips_leaves_the_ancestors_of_a_replaced_head_unjudged(tmp_path):
+    """Review d1858635.2: a replaced head's older reflog ancestor (a lease's first commit) is carried into HEAD by the refresh's rebase, so it is no hidden tip; the control without a replaced head still names both."""
+    repo = tmp_path / "r"
+    repo.mkdir()
+    spike.must(repo, "init", "-q")
+    spike.must(repo, "config", "user.email", "t@example.com")
+    spike.must(repo, "config", "user.name", "t")
+    spike.must(repo, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "root")
+    root = spike.must(repo, "rev-parse", "HEAD")
+    spike.must(repo, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "first")
+    first = spike.must(repo, "rev-parse", "HEAD")
+    spike.must(repo, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "second")
+    second = spike.must(repo, "rev-parse", "HEAD")
+    assert set(lease._hidden_tips(repo, [root])) == {first, second}
+    assert lease._hidden_tips(repo, [root], {second: None}) == []
+
+
 def test_gc_keeps_the_head_a_rebase_by_hand_replaced(tmp_path):
     """Control: only a head the refresh recorded is the refresh's own rewrite. A rebase by hand leaves its replaced head judged, so the tree stays. The rebased commit is reworded, because a rewrite with the same author, author date, subject and files reads as the replaced head's landed twin (`wl_worktrees.rewritten_twins`)."""
     repo, tree, before, tip, _sub_tip = stopped_lease(tmp_path)

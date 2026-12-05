@@ -2172,7 +2172,8 @@ def _hidden_tips(tree, known, replaced=()):
     tips = [sha for sha in dict.fromkeys((logged + refs).split()) if sha not in gone]
     if not tips:
         return []
-    alone = _quiet(tree, "rev-list", *tips, "--not", *known)
+    # The replaced heads stand with the known ones: their older reflog ancestors are carried into HEAD too, so they are no hidden tips either.
+    alone = _quiet(tree, "rev-list", *tips, "--not", *known, *gone)
     if alone is None:
         return None
     reached = set(alone.split())
