@@ -285,7 +285,10 @@ check(
 )
 check("synced: push the landing branch", False, "git push origin %s" % LANDING_BRANCH, LANDING)
 check(
-    "synced: a hand pick of a development sha", True, "git cherry-pick -x %s" % DEV_SHA_2, LANDING
+    "synced: a hand pick of a development sha",
+    True,
+    "git cherry-pick -x %s" % _git("rev-parse", DEV, cwd=MAIN),
+    LANDING,
 )
 _git("push", "-q", "origin", LANDING_BRANCH, cwd=LANDING)
 OTHER = _commit(MAIN, "other-src.txt")
