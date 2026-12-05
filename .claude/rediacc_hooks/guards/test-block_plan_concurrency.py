@@ -1094,6 +1094,18 @@ BOX_RULE_DEFECT = (
     "box_read = None",
 )
 
+# Rule 8 is never waived by a handover (review e060ab94.1): planting `box-bound` among the kinds a landing-cut handover waives must turn the refusal below into an admission.
+HANDOVER_WAIVES_BOX_DEFECT = (
+    'HANDOVER_WAIVED_KINDS = frozenset(("mutex", "overlap"))',
+    'HANDOVER_WAIVED_KINDS = frozenset(("mutex", "overlap", "box-bound"))',
+)
+HANDOVER_BOX_BRIEF = "serve PLAN-p.md#aaaa1111\nHandover: #%s\nOwns: docs/e/**" % HID
+HANDOVER_BOX_WORLD = {
+    "plans": {"p": PAR_A, "q": PAR_C},
+    "handovers": handover_rows("lease:hx1"),
+    "records": [("hx1", "landing")],
+}
+
 # The binding states the fake `wl_boxaudit.bindings` answers, keyed as the plan's D1 names them: (plan rel, sig) -> row.
 BOUND_ROWS = {
     ("agent/plans/PLAN-p.md", "aaaa1111"): {
@@ -1123,8 +1135,35 @@ def fake_boxaudit(read):
     return mod
 
 
-# (name, bindings reader, payload, expected rc, stderr needles, "guard" or "defect")
-BOX_CASES = [
+# (name, bindings reader, payload, expected rc, stderr needles, "guard" or "defect"[, world kwargs])
+BOX_CASES: list[tuple[typing.Any, ...]] = [
+    (
+        "k8 a landing-cut Handover brief naming an in-flight box is still refused",
+        _bound,
+        payload(HANDOVER_BOX_BRIEF),
+        2,
+        ["PLAN-p.md#aaaa1111 is in flight"],
+        "guard",
+        HANDOVER_BOX_WORLD,
+    ),
+    (
+        "k8c CONTROL: the handover admitting a brief that names no bound box",
+        _bound,
+        payload("serve PLAN-p.md#cccc3333\nHandover: #%s\nOwns: docs/e/**" % HID),
+        0,
+        ["serves a handover in lease hx1"],
+        "guard",
+        HANDOVER_BOX_WORLD,
+    ),
+    (
+        "k8d CONTROL: box-bound among the waived kinds admits the same brief",
+        _bound,
+        payload(HANDOVER_BOX_BRIEF),
+        0,
+        [],
+        "waive",
+        HANDOVER_BOX_WORLD,
+    ),
     (
         "k1 a writer brief naming a box in an unlanded lease is refused with the land command",
         _bound,
@@ -1415,14 +1454,17 @@ def main():
         print("*** FAIL *** BOX_RULE_DEFECT no longer applies to the guard: %r" % old)
         fails += 1
     else:
-        for name, read, doc, want, needles, source in BOX_CASES:
+        for name, read, doc, want, needles, source, *more in BOX_CASES:
             saved_mod = sys.modules.get("wl_boxaudit")
             sys.modules["wl_boxaudit"] = fake_boxaudit(read)
             try:
+                src = SOURCE
+                if source == "defect":
+                    src = SOURCE.replace(old, new)
+                elif source == "waive":
+                    src = SOURCE.replace(*HANDOVER_WAIVES_BOX_DEFECT)
                 answers = in_process(
-                    SOURCE if source == "guard" else SOURCE.replace(old, new),
-                    {"plans": {"p": PAR_A, "q": PAR_C}},
-                    [doc],
+                    src, more[0] if more else {"plans": {"p": PAR_A, "q": PAR_C}}, [doc]
                 )
             finally:
                 if saved_mod is None:
