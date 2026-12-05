@@ -1297,7 +1297,7 @@ def _boxaudit_cli(argv):
 def _tickproven_cli(argv):
     """--tick-proven <me> [--plan <file>]... [--write] [--all] (operator ruling 2026-12-04).
 
-    The logic is wl_tickproven's: every open box with complete evidence (a landed `clauses=all` commit with its Accept commands recorded rc 0, or a VERIFIED live-proof row on an ancestor of HEAD) is ticked through the `--plan-investigate` and `--plan-tick` paths, the index is refreshed once and the touched files ride ONE commit. Without --write it prints what would tick and why each other box is skipped.
+    The logic is wl_tickproven's: every open box with complete evidence (a landed `clauses=all` commit with its Accept commands recorded rc 0, or a VERIFIED live-proof row on an ancestor of HEAD) is ticked through the `--plan-investigate` and `--plan-tick` paths, the index is refreshed once and the touched files ride ONE commit. Without --write it prints what would tick and why each other box is skipped, except the boxes with nothing landed, which stay out of the report unless --all is given.
     """
 
     def die(msg):
