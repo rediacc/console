@@ -194,6 +194,18 @@ def test_a_key_loop_variable_is_counted_through_an_inner_loop(tmp_path):
     assert _scan(tmp_path, nested)[1] == {"alpha-key", "beta-key"}
 
 
+def test_an_inner_loop_that_rebinds_the_key_variable_hides_the_pair_keys(tmp_path):
+    """Review bef13cdd.1-.3: `for key in xs:` nearer than the PAIRS loop binds `key`, so the call is not credited with the PAIRS keys."""
+    shadow = "for key in xs:\n            outq_add(1, 2, 3, key)"
+    assert _scan(tmp_path, shadow)[1] == set()
+
+
+def test_control_an_inner_loop_over_another_name_keeps_the_pair_keys(tmp_path):
+    """Silent control for the rebind rule: an inner loop binding a different name leaves `key` to the PAIRS loop."""
+    inner = "for other in xs:\n            outq_add(1, 2, 3, key)"
+    assert _scan(tmp_path, inner)[1] == {"alpha-key", "beta-key"}
+
+
 def test_control_a_loop_variable_no_enclosing_loop_binds_yields_no_keys(tmp_path):
     """Silent control: a name that no enclosing `for` binds is still read as nothing."""
     assert _scan(tmp_path, "for x in xs:\n            outq_add(1, 2, 3, x)")[1] == set()

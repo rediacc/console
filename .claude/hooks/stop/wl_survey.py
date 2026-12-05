@@ -1166,7 +1166,15 @@ def compile_survey(
 
         bindings = BA.bindings(root, items=items)
     if ready is None:
-        ready = B.ready_boxes(root, rels, items=items, graph=graph, probe=probe)
+        ready = B.ready_boxes(
+            root,
+            rels,
+            items=items,
+            graph=graph,
+            probe=probe,
+            live_agents=B.live_agent_ids(root, session, live_ids),
+            bindings=bindings,
+        )
     if trees is None:
         trees = default_trees(root)
     judged = _judged(read_judgments(root) if judgments is None else judgments)

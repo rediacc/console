@@ -1261,14 +1261,21 @@ def ready_path_for(survey) -> pathlib.Path:
     return p.with_name(p.stem + "-ready.md")
 
 
-def promoted_ready(root, items):
-    """(ready, skipped) of `wl_boxready.ready_boxes` over every Promoted plan, `items` the worklist records (a box an open, deferred or leased item names is skipped there as tracked). ([], []) without a QUEUE.md, before any graph is loaded."""
+def promoted_ready(root, items, session="", live_ids=()):
+    """(ready, skipped) of `wl_boxready.ready_boxes` over every Promoted plan, `items` the worklist records (a box a `[>]` item leased to a live agent of `session` names, or an IN-FLIGHT lease binding holds, is skipped there as tracked; `live_ids` are the live worker ids). ([], []) without a QUEUE.md, before any graph is loaded."""
+    import wl_boxaudit
     import wl_boxready
     import wl_planqueue as PQ
 
     if not (pathlib.Path(root) / PQ.QUEUE_REL).is_file():
         return [], []
-    return wl_boxready.ready_boxes(str(root), items=list(items or ()))
+    items = list(items or ())
+    return wl_boxready.ready_boxes(
+        str(root),
+        items=items,
+        live_agents=wl_boxready.live_agent_ids(root, session, live_ids),
+        bindings=wl_boxaudit.bindings(root, items=items),
+    )
 
 
 def missed_ready(ready, clusters, rows, done, named) -> list[dict]:
@@ -1470,7 +1477,7 @@ def capacity(
     )
     table_rows = survey_rows(text)
     try:
-        boxes = ready() if ready is not None else promoted_ready(root, items)[0]
+        boxes = ready() if ready is not None else promoted_ready(root, items, session, live_ids)[0]
     except Exception as exc:
         facts["ready_error"] = "%s: %s" % (type(exc).__name__, str(exc)[:120])
         boxes = []

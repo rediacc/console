@@ -3677,7 +3677,7 @@ def _writers_now_survey_cli(argv):
     reviews = WN.gather_reviews(root)
     try:
         seeds = WN.collect_seeds(items, reviews, WN.gather_reports(start, me, since), me, since)
-        ready = WN.promoted_ready(root, items)
+        ready = WN.promoted_ready(root, items, me, _survey_live_ids(worklist, me))
         model = SV.compile_survey(
             root,
             session=me,

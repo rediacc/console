@@ -406,8 +406,33 @@ def writer_clear(root):
     return clear
 
 
-def ready_boxes(root, plans=None, live_plans=(), items=(), graph=None, probe=None):
-    """([ReadyBox], [Skip]) over `plans` (default: the `## Promoted` entries of agent/plans/QUEUE.md), in queue and file order. `live_plans` are the plan basenames live writers serve (the roster's `plan_holders` keys); `items` are worklist records (`id`, `state`, `text`); `probe` answers what a `Needs:` value waits on (default: `default_probe(root)`). A skip is listed only for a writer-tagged box."""
+def live_agent_ids(root, session, live_ids) -> set[str]:
+    """The ids of `live_ids` that are agents: the ones with a subagent meta file of `session` (`wl_roster.load_metas` over `wl_roster.session_subagents_dir`, workflow agents included). A shell id, `lead` and a placeholder have none; a subagents directory that cannot be located gives no agent. The same rule `wl_writersnow.live_agent_ids` applies to a cluster's staffing (commit e8ec657c0f, operator ruling #48709b8c F1), kept here until that commit is on the branch."""
+    ids = {str(i) for i in live_ids or () if i}
+    if not ids:
+        return set()
+    import wl_roster as R
+
+    return ids & set(R.load_metas(R.session_subagents_dir(str(root), session)))
+
+
+def in_flight_boxes(bindings) -> set[tuple[str, str]]:
+    """{(plan basename, sig)} of the boxes an IN-FLIGHT lease binding holds, from `wl_boxaudit.bindings`'s answer ({(plan rel, sig): row}); None reads as no binding."""
+    import wl_boxaudit as BA
+
+    return {
+        (pathlib.Path(str(rel)).name, str(row.get("sig") or sig))
+        for (rel, sig), row in (bindings or {}).items()
+        if row.get("state") == BA.IN_FLIGHT
+    }
+
+
+def ready_boxes(
+    root, plans=None, live_plans=(), items=(), graph=None, probe=None, live_agents=(), bindings=None
+):
+    """([ReadyBox], [Skip]) over `plans` (default: the `## Promoted` entries of agent/plans/QUEUE.md), in queue and file order. `live_plans` are the plan basenames live writers serve (the roster's `plan_holders` keys); `items` are worklist records (`id`, `state`, `text`, `worker`); `probe` answers what a `Needs:` value waits on (default: `default_probe(root)`).
+
+    Only work in flight hides a box: a `[>]` item whose `worker` is one of `live_agents` (the live agent ids, `live_agent_ids`) that names it, or an IN-FLIGHT lease binding in `bindings` (`wl_boxaudit.bindings`'s answer; None means none supplied). An open or deferred note, a lease to a shell, `lead`, a `land:` placeholder or a gone worker names a box without anyone working it and hides nothing (operator ruling #48709b8c F1; review of #9cb7b1fd). A skip is listed only for a writer-tagged box."""
     import wl_planconc
     import wl_plandeps as D
     import wl_planenforce
@@ -417,7 +442,11 @@ def ready_boxes(root, plans=None, live_plans=(), items=(), graph=None, probe=Non
     if graph is None:
         graph = D.Graph.load(root)
     finished = D.finished_states() | {"moved", "removed"}
-    tracking = [r for r in items or () if r.get("state") in (" ", ">", "?")]
+    agents = {str(a) for a in live_agents or () if a}
+    tracking = [
+        r for r in items or () if r.get("state") == ">" and str(r.get("worker") or "") in agents
+    ]
+    bound = in_flight_boxes(bindings)
     per_plan: list[tuple[str, list[_Box]]] = []
     # Each plan's header Owns globs, the sides a `verified-vmcheck` box with no `Owns:` line of its own is charged with.
     plan_owns: dict[str, tuple[str, ...]] = {}
@@ -443,9 +472,9 @@ def ready_boxes(root, plans=None, live_plans=(), items=(), graph=None, probe=Non
             ("%s in flight" % (box.id or box.sig), box.owns)
             for box in boxes
             if box.owns
-            and any(
-                r.get("state") == ">" and _names_box(str(r.get("text") or ""), stem, box)
-                for r in tracking
+            and (
+                (pathlib.Path(rel).name, box.sig) in bound
+                or any(_names_box(str(r.get("text") or ""), stem, box) for r in tracking)
             )
         )
     live = {pathlib.Path(str(p)).name for p in live_plans or ()}
@@ -486,6 +515,9 @@ def ready_boxes(root, plans=None, live_plans=(), items=(), graph=None, probe=Non
             if holder is not None:
                 skip("tracked by #%s" % holder.get("id"))
                 continue
+            if (base, box.sig) in bound:
+                skip("held by an in-flight lease")
+                continue
             claims = [*busy, *(("%s named above" % (b.id or b.sig), b.owns) for b in ready)]
             claims = [(w, g) for w, g in claims if not w.startswith(base + " ")]
             clash = next(
@@ -513,11 +545,15 @@ def idle_capacity_text(
     items=(),
     me8="",
     graph=None,
+    live_agents=(),
+    bindings=None,
 ) -> str:
     """The IDLE CAPACITY block (D5), "" when it stands down: a babysit or merge phase (`phase`), or no ready box."""
     if phase:
         return ""
-    ready, _skipped = ready_boxes(root, plans, live_plans, items, graph)
+    ready, _skipped = ready_boxes(
+        root, plans, live_plans, items, graph, live_agents=live_agents, bindings=bindings
+    )
     if not ready:
         return ""
     import worklist_messages as M

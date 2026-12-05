@@ -54,7 +54,7 @@ def _fake_project(tmp_path, name="proj"):
 
 
 def test_instances_import_default_root_reads_the_project_not_the_cwd(tmp_path, monkeypatch):
-    """Review 53e84110.1: with no `root`, the instance paths resolve under the project start, from a cwd that holds none of them."""
+    """Review 53e84110.1: with no `root`, the instance paths resolve under the project start, from a cwd whose own copy of the first path does not import the module."""
     proj = _fake_project(tmp_path)
     (proj / "a.py").write_text("import harness\n", encoding="utf-8")
     elsewhere = tmp_path / "elsewhere"

@@ -114,14 +114,37 @@ def test_a_box_a_worklist_item_tracks_is_not_named(tmp_path):
             "text": "PLAN-ent S2 %s writer (lease); land, rerun accept" % _sig(text, "S2"),
         },
     ]
-    ready, skipped = B.ready_boxes(root, items=items)
+    ready, skipped = B.ready_boxes(root, items=items, live_agents={"a1"})
     assert _ids(ready) == [("PLAN-ent.md", "K2")]
     assert any(s.id == "S2" and "#aa11bb22" in s.why for s in skipped)
-    # A box id with the plan name tracks it too, and a ticked item tracks nothing.
-    by_id = [{"id": "cc", "state": " ", "owner": "x", "text": "PLAN-ent K2 ring runner"}]
-    assert _ids(B.ready_boxes(root, items=by_id)[0]) == [("PLAN-ent.md", "S2")]
+    # A box id with the plan name tracks it too when a live agent holds the lease, and a ticked item tracks nothing.
+    by_id = [
+        {"id": "cc", "state": ">", "worker": "a9", "owner": "x", "text": "PLAN-ent K2 ring runner"}
+    ]
+    assert _ids(B.ready_boxes(root, items=by_id, live_agents={"a9"})[0]) == [("PLAN-ent.md", "S2")]
     closed = [{"id": "cc", "state": "x", "owner": "x", "text": "PLAN-ent K2 ring runner"}]
-    assert len(B.ready_boxes(root, items=closed)[0]) == 2
+    assert len(B.ready_boxes(root, items=closed, live_agents={"a9"})[0]) == 2
+
+
+def test_a_stale_note_or_a_gone_worker_does_not_hide_a_ready_box(tmp_path):
+    """#9cb7b1fd: an open or deferred note, a lease to a gone worker or to a shell names the box without anyone working it, so the box stays ready; the live-agent lease and the in-flight binding of the same box (controls) still hide it."""
+    root = _root(tmp_path, {"ent": ENT}, ["ent"])
+    text = ENT.replace("{name}", "ent")
+    note = "PLAN-ent S2 %s writer (lease)" % _sig(text, "S2")
+    for state, worker in ((" ", ""), ("?", ""), (">", "gone1"), (">", "bash1"), (">", "lead")):
+        items = [{"id": "aa", "state": state, "worker": worker, "owner": "x", "text": note}]
+        got = B.ready_boxes(root, items=items, live_agents={"a1"})[0]
+        assert ("PLAN-ent.md", "S2") in _ids(got), (state, worker)
+    live = [{"id": "aa", "state": ">", "worker": "a1", "owner": "x", "text": note}]
+    assert ("PLAN-ent.md", "S2") not in _ids(B.ready_boxes(root, items=live, live_agents={"a1"})[0])
+    # Control: the same lease with no live agent reads as stale.
+    assert ("PLAN-ent.md", "S2") in _ids(B.ready_boxes(root, items=live)[0])
+    bound = {("agent/plans/PLAN-ent.md", _sig(text, "S2")): {"state": "IN-FLIGHT"}}
+    got, skipped = B.ready_boxes(root, bindings=bound)
+    assert ("PLAN-ent.md", "S2") not in _ids(got)
+    assert any(s.id == "S2" and "in-flight lease" in s.why for s in skipped)
+    landed = {("agent/plans/PLAN-ent.md", _sig(text, "S2")): {"state": "LANDED-AWAITING-TICK"}}
+    assert ("PLAN-ent.md", "S2") in _ids(B.ready_boxes(root, bindings=landed)[0])
 
 
 def test_owns_overlap_with_work_in_flight_and_between_picks(tmp_path):
@@ -149,7 +172,7 @@ def test_owns_overlap_with_work_in_flight_and_between_picks(tmp_path):
             "text": "PLAN-c A1 %s writer" % _sig(clash, "A1"),
         }
     ]
-    assert _ids(B.ready_boxes(root, items=items)[0]) == [("PLAN-c.md", "A3")]
+    assert _ids(B.ready_boxes(root, items=items, live_agents={"a2"})[0]) == [("PLAN-c.md", "A3")]
 
 
 def test_a_live_only_prerequisite_does_not_hold_writer_boxes(tmp_path):

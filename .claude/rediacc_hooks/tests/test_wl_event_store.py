@@ -680,21 +680,25 @@ def test_143b_a_def_named_only_by_a_hook_member_reads_live_and_a_test_member_doe
         shutil.copy(str(path), str(stop / path.name))
     with (stop / "wl_core.py").open("a", encoding="utf-8") as handle:
         handle.write(
-            "\n\ndef member_only_fn():\n    return 1\n\n\ndef test_only_fn():\n    return 2\n"
+            "\n\ndef member_only_fn():\n    return 1\n\n\ndef post_tool_fn():\n    return 3\n\n\ndef test_only_fn():\n    return 2\n"
         )
     members = tmp_path / "members"
     (members / "post-bash").mkdir(parents=True)
+    (members / "post-tool").mkdir(parents=True)
     monkeypatch.setattr(sys.modules[__name__], "DEADCODE_HOOK_MEMBERS", members)
     # Control: with no member naming them, both planted defs are orphans.
     none = orphan_defs(stop, DEADCODE_REFS)
     assert any("member_only_fn" in n for n in none), none
+    assert any("post_tool_fn" in n for n in none), none
     assert any("test_only_fn" in n for n in none), none
     (members / "post-bash" / "note.py").write_text("wl_core.member_only_fn()\n", encoding="utf-8")
+    (members / "post-tool" / "spawn.py").write_text("wl_core.post_tool_fn()\n", encoding="utf-8")
     (members / "post-bash" / "test_note.py").write_text(
         "wl_core.test_only_fn()\n", encoding="utf-8"
     )
     got = orphan_defs(stop, DEADCODE_REFS)
     assert not any("member_only_fn" in n for n in got), got
+    assert not any("post_tool_fn" in n for n in got), got
     assert any("test_only_fn" in n for n in got), got
 
 

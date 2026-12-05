@@ -172,17 +172,23 @@ def _literal_head(node, assigned):
 
 
 def _loop_heads(arg, node, parents, assigned):
-    """The check classes a loop variable key takes: `for field, key in CONST: outq_add(..., key, ...)` where CONST is a name assigned a tuple or list of tuples; the literal at the variable's position in each tuple. The nearest enclosing `for` whose target binds the variable decides, so an inner loop over something else does not hide it. Empty for anything else."""
+    """The check classes a loop variable key takes: `for field, key in CONST: outq_add(..., key, ...)` where CONST is a name assigned a tuple or list of tuples; the literal at the variable's position in each tuple. The nearest enclosing `for` whose target binds the variable decides: an inner loop over something else does not hide it, and an inner `for key in xs:` that rebinds the name takes it away from the pair loop. Empty for anything else."""
     if not isinstance(arg, ast.Name):
         return []
     up = parents.get(node)
+    names = []
     while up is not None:
-        if isinstance(up, ast.For) and isinstance(up.target, ast.Tuple):
-            names = [t.id if isinstance(t, ast.Name) else None for t in up.target.elts]
+        if isinstance(up, ast.For):
+            if isinstance(up.target, ast.Name):
+                names = [up.target.id]
+            elif isinstance(up.target, ast.Tuple):
+                names = [t.id if isinstance(t, ast.Name) else None for t in up.target.elts]
+            else:
+                names = []
             if arg.id in names:
                 break
         up = parents.get(up)
-    if up is None or not isinstance(up.iter, ast.Name):
+    if up is None or not isinstance(up.target, ast.Tuple) or not isinstance(up.iter, ast.Name):
         return []
     pos = names.index(arg.id)
     rows = assigned.get(up.iter.id)

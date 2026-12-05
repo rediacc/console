@@ -7646,6 +7646,8 @@ def _stop_idle_capacity(ns):
     # ---- IDLE CAPACITY (agent/plans/PLAN-idle-writer-capacity.md D5, operator rulings R1-R3 of 2026-11-09): ready `[writer]` boxes no writer serves. Names the boxes and the `/writers-now` line, never spawns. Runs in every phase (the call passes `phase=False`: a babysit or merge phase no longer stands it down); outranked (IDLE_OUTRANKED_BY), it rides the advisory queue. It reads only the PR's plan set, one plan per PR. The subject latch keeps an unchanged set from holding every stop: it surfaces again after 30 minutes or when the set changes.
     if _on_loop and _loop is not None and _roster is not None and not _roster.get("blind"):
         try:
+            import wl_boxaudit
+
             _ic_text = wl_boxready.idle_capacity_text(
                 root,
                 phase=False,
@@ -7653,6 +7655,8 @@ def _stop_idle_capacity(ns):
                 live_plans=sorted((_roster.get("plan_holders") or {}).keys()),
                 items=fold.items,
                 me8=me8,
+                live_agents=wl_boxready.live_agent_ids(root, session_id, ns["_live_worker_ids"]),
+                bindings=wl_boxaudit.bindings(root, items=list(fold.items)),
             )
             _ic_outranked = any(
                 k in IDLE_OUTRANKED_BY or a or str(t).startswith("THIS IS A HOOK BUG")
