@@ -66,8 +66,7 @@ NOT_LABELS = frozenset(
 # Plan box codes that are ordinary prose: a quarter followed by its year ("Q3 2026") and an RFC number ("RFC822").
 _QUARTER_YEAR = re.compile(r"Q[1-4]$")
 _YEAR_AFTER = re.compile(r"[ \t]+(?:19|20)\d\d\b")
-# The first-person pronoun and the article "a" after writer/runner are prose, not a writer letter (`every writer I started`).
-_NOT_WRITER_LETTERS = frozenset("aiI")
+# The article "a" after writer/runner is prose, and so is the first-person pronoun I behind a lowercase word (`every writer I started`); a capitalised `Writer I` is the label of the ninth writer and stays flagged.
 
 # Only a closed fence is a code block; an unclosed one leaves the rest of the message checked.
 _FENCE = re.compile(r"```.*?```", re.DOTALL)
@@ -123,6 +122,10 @@ def _allowed_spans(text: str) -> list[tuple[int, int]]:
     spans = []
     for m in _PARENS.finditer(text):
         before = text[: m.start()].rstrip()
+        gap = text[len(before) : m.start()]
+        # A parenthesis opening a new line behind a fully masked line (a quote, a link target) follows no word.
+        if "\n" in gap and before.endswith(_FILL):
+            continue
         if before and _WORD_END.search(before):
             spans.append(m.span())
     return spans
@@ -137,7 +140,10 @@ def _is_label(m: re.Match, kind: str) -> bool:
             return False
         return not (_QUARTER_YEAR.match(token) and _YEAR_AFTER.match(m.string, m.end()))
     if kind == "writer":
-        return token[-1] not in _NOT_WRITER_LETTERS
+        letter = token[-1]
+        if letter == "a":
+            return False
+        return not (letter == "I" and token[0].islower())
     return True
 
 
@@ -168,6 +174,11 @@ def found_labels(text: str) -> list[tuple[str, str]]:
     """Each bare internal label in `text` once, in order of first appearance, with the message line it sits on as written."""
     text = text or ""
     masked = _mask(text)
+    return [(token, line) for token, line, _at in _found(text, masked)]
+
+
+def _found(text: str, masked: str) -> list[tuple[str, str, int]]:
+    """found_labels plus the offset of the first match inside the stripped line it is reported with."""
     out, seen = [], set()
     for m, _kind in _bare_matches(masked):
         token = m.group(0)
@@ -176,7 +187,9 @@ def found_labels(text: str) -> list[tuple[str, str]]:
         seen.add(token)
         start = masked.rfind("\n", 0, m.start()) + 1
         end = masked.find("\n", m.end())
-        out.append((token, text[start : end if end >= 0 else len(text)].strip()))
+        raw = text[start : end if end >= 0 else len(text)]
+        lead = len(raw) - len(raw.lstrip())
+        out.append((token, raw.strip(), max(0, m.start() - start - lead)))
     return out
 
 
@@ -186,15 +199,19 @@ def _clip(line: str, width: int) -> str:
 
 def violation(text: str, limit: int = 8) -> str:
     """The refusal text for a message carrying bare labels, or "" when every label has a plain-words name beside it."""
-    found = found_labels(text)
+    text = text or ""
+    found = _found(text, _mask(text))
     if not found:
         return ""
     import worklist_messages as M
 
-    tokens = [t for t, _line in found]
-    _first, line = found[0]
+    tokens = [t for t, _line, _at in found]
+    _first, line, at = found[0]
+    # Both lines come from one window that holds the first label, so the after line rewrites exactly what the before line shows.
+    if at >= 140:
+        line = "..." + line[at - 60 :]
     before = _clip(line, 160)
-    after = _clip(rewrite_line(line), 200)
+    after = _clip(rewrite_line(before), 200)
     shown = ", ".join(tokens[:limit]) + (
         " (+%d more)" % (len(tokens) - limit) if len(tokens) > limit else ""
     )

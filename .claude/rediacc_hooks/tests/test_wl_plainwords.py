@@ -176,3 +176,31 @@ def test_only_a_placeholder_name_of_the_rewrite_ends_a_word() -> None:
     assert bare("The step a <b c>(D4) shipped.\n") == ["D4"]
     for name in set(P.PLACEHOLDERS.values()):
         assert bare("The step %s (D3) shipped.\n" % name) == [], name
+
+
+def test_a_capitalised_writer_i_is_a_label_but_the_pronoun_behind_prose_is_not() -> None:
+    """`Writer I` names the ninth writer (review fbdec3d4.1); `every writer I started` stays prose, and so does a lowercase `writer a`."""
+    assert bare("Writer I reported.\n") == ["Writer I"]
+    assert bare("Every writer I started reported.\n") == []
+    assert bare("The writer a brief went to is done.\n") == []
+
+
+def test_a_paren_label_after_a_masked_line_is_not_silenced() -> None:
+    """A `(D3)` opening a line behind a quote or a link target follows no word (review fbdec3d4.2); the same line behind prose stays allowed."""
+    assert bare("> tool output\n(D3) landed.\n") == ["D3"]
+    assert bare("See [the docs](agent/x.md)\n(D3) landed.\n") == ["D3"]
+    assert bare("The docs heading check\n(D3) landed.\n") == []
+    assert bare("The gate printed:\n> tool output\nand the docs check (D3) landed.\n") == []
+
+
+def test_the_after_line_rewrites_the_window_the_before_line_shows() -> None:
+    """A label past column 160 appears in both the before and the after line (review fbdec3d4.3); a short line is quoted whole."""
+    long = "x" * 200 + " D3 landed."
+    text = P.violation(long + "\n")
+    before = next(ln for ln in text.splitlines() if ln.strip().startswith("before:"))
+    after = next(ln for ln in text.splitlines() if ln.strip().startswith("after:"))
+    assert "D3" in before, text
+    assert "(D3)" in after, text
+    short = P.violation("D3 landed.\n")
+    assert "before: D3 landed." in short
+    assert "after:  <what it does> (D3) landed." in short
