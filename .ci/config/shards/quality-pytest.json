@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T03:49:56.261Z",
+  "generatedAt": "2026-12-05T05:32:47.537Z",
   "legs": [
     {
       "index": 1,
@@ -934,6 +934,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_lease_gates.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_lease_walkers.py",
         "pytest:.ci/rediacc_ci/tests/test_docker_create_manifest.py",
+        "pytest:.ci/rediacc_ci/tests/test_drills_abort_summary.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_backup_leg_n.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_backup_local_plane.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_backup_onprem.py",
