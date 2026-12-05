@@ -464,6 +464,23 @@ def test_status_names_a_defective_record(repo, capsys):
     assert out.startswith("(landing record unreadable: ")
 
 
+def test_status_names_any_defect_of_the_tree_map_on_one_line_and_exits_0(repo, monkeypatch, capsys):
+    def broken(_root):
+        return {}["lease"]
+
+    monkeypatch.setattr(landing, "tree_map", broken)
+    assert landing.cmd_status(repo) == 0
+    assert "(tree map unreadable: KeyError: 'lease')" in capsys.readouterr().out
+
+
+def test_control_status_prints_the_map_when_it_reads(repo, monkeypatch, capsys):
+    monkeypatch.setattr(landing, "tree_map", lambda _root: "map line")
+    assert landing.cmd_status(repo) == 0
+    out = capsys.readouterr().out
+    assert "map line" in out
+    assert "unreadable: " not in out.replace("(no landing record)", "")
+
+
 def test_status_is_dispatched_by_the_verb(repo, monkeypatch, capsys):
     monkeypatch.setattr(landing.paths, "repo_root", lambda: str(repo))
     assert landing.cmd_landing(["--status"]) == 0
@@ -509,6 +526,25 @@ def test_tree_map_counts_a_lease_with_an_unlanded_commit(repo):
     out = landing.tree_map(repo, procs=[])
     assert "1 lease tree(s)" in out
     assert "1 holding unlanded commits" in out
+
+
+def test_tree_map_counts_unlanded_commits_when_the_development_checkout_is_detached(repo):
+    lease = repo / ".claude" / "worktrees" / "x-2"
+    spike.must(repo, "worktree", "add", "--detach", str(lease))
+    (lease / "new.txt").write_text("n", encoding="utf-8")
+    spike.must(lease, "add", "new.txt")
+    spike.must(lease, "-c", "user.email=a@b", "-c", "user.name=t", "commit", "-m", "x")
+    spike.must(repo, "checkout", "--detach", "-q")
+    out = landing.tree_map(repo, procs=[])
+    assert "1 holding unlanded commits" in out
+
+
+def test_control_a_landed_lease_commit_is_not_counted_on_a_detached_checkout(repo):
+    lease = repo / ".claude" / "worktrees" / "x-3"
+    spike.must(repo, "worktree", "add", "--detach", str(lease))
+    spike.must(repo, "checkout", "--detach", "-q")
+    out = landing.tree_map(repo, procs=[])
+    assert "0 holding unlanded commits" in out
 
 
 def test_read_claude_procs_reads_only_claude_comm(tmp_path):

@@ -515,7 +515,8 @@ def tree_map(root, *, procs=None):
         lines.append("proof    %s: not made, ./run.sh worktree proof makes it" % proof)
     base = main / ".claude" / "worktrees"
     leases = sorted(p for p in base.glob("*") if p.is_dir()) if base.is_dir() else []
-    dev_branch = _g(main, "branch", "--show-current") or "HEAD"
+    # A detached development checkout has no branch name; its own commit is the base `git cherry` compares each lease against (the literal "HEAD" would be the lease's own HEAD and read no commit as unlanded).
+    dev_branch = _g(main, "branch", "--show-current") or _g(main, "rev-parse", "HEAD") or "HEAD"
     unlanded = 0
     for tree in leases[:MAP_LEASE_LIMIT]:
         cherry = _g(tree, "cherry", dev_branch, "HEAD")
@@ -561,8 +562,16 @@ def cmd_status(root):
     _status_line(root)
     try:
         sys.stdout.write(tree_map(root) + "\n")
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
-        sys.stdout.write("(tree map unreadable: %s)\n" % exc)
+    except (
+        OSError,
+        ValueError,
+        RuntimeError,
+        LookupError,
+        TypeError,
+        AttributeError,
+        subprocess.SubprocessError,
+    ) as exc:
+        sys.stdout.write("(tree map unreadable: %s: %s)\n" % (type(exc).__name__, exc))
     return 0
 
 
