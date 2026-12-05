@@ -270,7 +270,7 @@ def test_no_landing_record_is_quiet(two):
         / "rediacc-landing.json"
     )
     record.unlink()
-    notes = []
+    notes: list[str] = []
     assert bs.floor_state(two.main, note=notes.append) == ("", "")
     assert any("no landing record" in n for n in notes)
 
@@ -286,7 +286,7 @@ def test_sync_to_dev_copies_in_x_form_and_then_reads_present(two):
         "PR-TASK: 29d3123a",
     )
     spike.write(two.main / "code.txt", "one\ntwo\nthree\nuncommitted\n")
-    lines = []
+    lines: list[str] = []
     copied, conflict = bs.sync_to_dev(two.main, emit=lines.append, note=lines.append)
     assert conflict is None
     assert len(copied) == 1
@@ -363,7 +363,7 @@ def _red_fix(two, subject="fix(src): repair the red gate"):
 
 def test_sync_to_landing_copies_the_fix_with_synced_from(two):
     fix = _red_fix(two)
-    lines = []
+    lines: list[str] = []
     copied = bs.sync_to_landing(
         two.main,
         fix[:12],
@@ -518,7 +518,7 @@ def test_status_through_the_verb_is_read_only(two, monkeypatch, capsys):
 
 def test_land_tail_copies_after_a_landing_land_and_skips_any_other_tree(two):
     sha = commit(two.landing, {"other.txt": "b\n"}, "fix: landed in the landing tree")
-    lines = []
+    lines: list[str] = []
     assert bs.land_tail(two.main, lines.append) == 0
     assert lines == []
     assert tip(two.main, "HEAD~0") == tip(two.landing, "%s~1" % LANDING)
@@ -537,7 +537,7 @@ def test_land_tail_names_a_conflict_and_fails_its_step(two):
         "Writer-Agent: agent-77",
     )
     commit(two.main, {"code.txt": "one\nDEV\nthree\n"}, "feat: dev edit")
-    lines = []
+    lines: list[str] = []
     assert bs.land_tail(two.landing, lines.append) == 1
     assert any(ln.startswith("stop: conflict") and "agent-77" in ln for ln in lines)
     assert lines[-1] == "step sync-to-dev rc=1"

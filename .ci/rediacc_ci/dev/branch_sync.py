@@ -1046,7 +1046,7 @@ def sync_to_dev(root, sha="", emit=None, note=None, held=False):
             if not rows:
                 message = "%s is no pending landing commit or hotfix for %s" % (sha, w.dev_branch)
                 raise SyncRefusedError(message)
-        copied = []
+        copied: list[str] = []
         for row in rows:
             if row.verdict == CONFLICT:
                 return copied, row

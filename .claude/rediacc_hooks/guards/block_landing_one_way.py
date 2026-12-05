@@ -7,16 +7,16 @@ ACTIVE ONLY IN THE LANDING TREE, the linked tree the landing record binds (`comm
 REFUSED IN THE LANDING TREE:
 
   git rebase | merge | cherry-pick | pull | reset  whose source names the development branch (`<dev>`, `origin/<dev>`, `refs/heads/<dev>`, with a `~`/`^` suffix or as either end of a range), or would bring a development-only commit: one reachable from the development branch and from none of HEAD, the landing branch, main, origin/main and origin/<landing>. For a cherry-pick only the picked commits count.
-  git push  of anything but the development branch whose pushed commits (those its destination's remote-tracking ref, origin/<landing>, origin/main and main lack) include a commit reachable from the development branch, unless the landing branch's reflog or the landing tree's HEAD reflog shows that commit was made in the landing tree (a commit, a cherry-pick, a rebase pick), or the commit is a copy `./run.sh worktree sync --to landing` made: a `Synced-From: <sha>` trailer naming a commit whose change, limited to the copy's paths, has the copy's patch id. The reflog exception keeps the stacked flow open: the development branch may rebase onto a landing commit before the landing push. The copy exception keeps it open after the reflog is gone.
+  git push  of anything but the development branch whose pushed commits (those its destination's remote-tracking ref, origin/<landing>, origin/main and main lack) include a commit reachable from the development branch, unless the landing branch's reflog or the landing tree's HEAD reflog shows that commit was made in the landing tree (a commit, a cherry-pick, a rebase pick), or the commit is a copy `./run.sh worktree sync --to landing` made: a `Synced-From: <sha>` trailer naming a commit whose change, limited to the copy's paths, adds and removes the copy's lines. The reflog exception keeps the stacked flow open: the development branch may rebase onto a landing commit before the landing push. The copy exception keeps it open after the reflog is gone.
 
 THE ONE WAY UP (operator rulings ASKED 2026-12-05, corrected under Ruling 9 of PLAN-simple-two-tree-loop.md): a development commit that fixed a red gate of the landing PR goes up only through `./run.sh worktree sync --to landing <sha>` (.ci/rediacc_ci/dev/branch_sync.py), which finds it from the gate's ci:quick receipts, refuses plan work, asks pr_freeze.verdict, and copies it with the `Synced-From:` trailer. That command names no judged git verb, so this guard admits it; a hand `git cherry-pick` of a development commit is still refused.
 
 OUT OF REACH, stated: a submodule of the landing tree (its repository carries no landing record), a cherry-pick of a development commit's patch under a new sha (only reachability is read), and a verb inside an interpreter program.
 """
 
+import hashlib
 import os
 import re
-import subprocess
 
 from rediacc_hooks import commit_policy, hookio, shellscan
 from rediacc_hooks.guards import tables
@@ -223,46 +223,27 @@ def _made_here(repo, landing):
 SYNCED_RE = re.compile(r"^Synced-From:\s*([0-9a-f]{7,40})\s*$", re.MULTILINE)
 
 
-def _patch_id(repo, *diff_args):
-    """`git patch-id --stable` of `git <diff_args>`, "" when either step fails or the diff is empty."""
-    diff = _git(repo, *diff_args)
-    if not diff:
-        return ""
-    env = {k: v for k, v in os.environ.items() if k not in commit_policy.REPO_ENV}
-    try:
-        done = subprocess.run(
-            ["git", "patch-id", "--stable"],
-            cwd=repo,
-            input=diff + "\n",
-            capture_output=True,
-            text=True,
-            errors="surrogateescape",
-            check=False,
-            timeout=30,
-            env=env,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-    return done.stdout.split()[0] if done.returncode == 0 and done.stdout.split() else ""
+def _change_id(repo, *diff_args):
+    """A digest of the added and removed lines of `git <diff_args>`, hunk line numbers dropped (the comparison `git patch-id` makes); "" for an empty diff."""
+    lines = [re.sub(r"^@@ .*? @@", "@@", ln) for ln in (_git(repo, *diff_args) or "").splitlines()]
+    kept = [ln for ln in lines if ln.startswith(("+", "-", "@@"))]
+    return hashlib.sha256("\n".join(kept).encode()).hexdigest() if kept else ""
 
 
 def _synced_copies(repo, shas):
-    """The commits of `shas` that are a `worktree sync --to landing` copy: a `Synced-From:` trailer naming a commit whose change, limited to the copy's paths (the sync drops record and generated paths), has the copy's patch id."""
+    """The commits of `shas` that are a `worktree sync --to landing` copy: a `Synced-From:` trailer naming a commit whose change, limited to the copy's paths (the sync drops record and generated paths), has the copy's change id."""
     found = set()
     for sha in shas:
-        named = SYNCED_RE.findall(_git(repo, "log", "-1", "--format=%B", sha) or "")
-        paths = (_git(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", sha) or "").split(
-            "\n"
-        )
-        paths = [p for p in paths if p]
-        mine = _patch_id(repo, "diff-tree", "-p", "--no-commit-id", sha)
-        for source in named:
-            full = _sha(repo, source)
-            if not (full and mine and paths and _sha(repo, full + "^")):
-                continue
-            if _patch_id(repo, "diff", full + "^", full, "--", *paths) == mine:
-                found.add(sha)
-                break
+        body = _git(repo, "log", "-1", "--format=%B", sha) or ""
+        paths = (_git(repo, "show", "--name-only", "--format=", sha) or "").splitlines()
+        mine = _change_id(repo, "show", "--format=", sha)
+        if any(
+            mine
+            and _sha(repo, src + "^")
+            and _change_id(repo, "diff", src + "^", src, "--", *paths) == mine
+            for src in SYNCED_RE.findall(body)
+        ):
+            found.add(sha)
     return found
 
 

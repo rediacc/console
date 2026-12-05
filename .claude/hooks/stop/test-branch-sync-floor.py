@@ -131,7 +131,7 @@ def main():
         / "rediacc-landing.json"
     )
     record.unlink()
-    notes = []
+    notes: list[str] = []
     check(
         "no landing record: quiet",
         wl_prscope.branch_sync_floor(main_tree, note=notes.append),
@@ -179,7 +179,7 @@ def main():
     def broken():
         raise ImportError("no branch_sync here")
 
-    notes = []
+    notes.clear()
     check(
         "an unloadable reader: quiet",
         wl_prscope.branch_sync_floor(main_tree, note=notes.append, loader=broken),
