@@ -983,6 +983,29 @@ def controls_fired() -> list[str]:
         "key `console.animations.fork.zzMissing` is not a string",
         overlays={"repo.fork.json": bad_key},
     )
+    bad_beat = _overlay()
+    bad_beat["steps"][0]["beats"] = [
+        "console.animations.fork.title",
+        "console.animations.fork.zzBeat",
+    ]
+    case(
+        "R5 a beats entry naming a missing key",
+        "key `console.animations.fork.zzBeat` is not a string",
+        overlays={"repo.fork.json": bad_beat},
+    )
+    good_beat = _overlay()
+    good_beat["steps"][0]["beats"] = [
+        "console.animations.fork.title",
+        "console.animations.fork.done",
+    ]
+    case("R5 beats naming resolving keys stay silent", None, overlays={"repo.fork.json": good_beat})
+    end_destr = _overlay()
+    end_destr["endStates"]["succeeded"]["destructive"] = True
+    case(
+        "R6 an end state setting destructive",
+        "sets `destructive` at endStates.succeeded",
+        overlays={"repo.fork.json": end_destr},
+    )
     case(
         "R6 an overlay setting destructive",
         "sets `destructive` at (root)",
