@@ -40,6 +40,8 @@ def test_window_refused(bad):
         ("2026-12-04", "2026-12-04"),
         ("last 6 hours", "6 hours ago"),
         ("  yesterday ", "yesterday"),
+        ("since 3pm", "3pm"),
+        ("since dec 1st", "dec 1st"),
     ],
 )
 def test_window_accepted(raw, want):
@@ -99,6 +101,7 @@ def test_the_gather_line_runs_with_no_argument(monkeypatch) -> None:
         "CI speed",
         "backup2",
         "v2",
+        "2backup",
         "3x",
         "since v2",
         "the",
