@@ -80,6 +80,8 @@ def note_for(doc, now=None):
     me8 = session[:8]
     if _recent(me8, now) or _recent_quiet(me8, now):
         return ""
+    # Claim the quiet throttle BEFORE the reads below: the hook runner kills this member at 10 s, and a stamp written only after a verdict meant a read slower than that was never stamped, so every Bash call restarted it and timed out again (2026-12-05: 35 s per run, a timeout on each call).
+    _touch_quiet(me8)
     _load_syspath().on_sys_path(STOP)
     import wl_boxready
     import wl_core as C

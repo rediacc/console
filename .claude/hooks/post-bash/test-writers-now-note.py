@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """writers_now_note: a due round at effort on is named once inside the turn, then held for NOTE_EVERY_MIN; a round inside the window, effort off, and a short session id stay silent. The capacity refill rides the same note and throttle: every free survey cluster below the floor of 12 is named with the free slots, live writers at the floor stay silent, a clock-due note below the floor carries the free clusters, and an exhausted survey names the next round."""
 
+import contextlib
 import datetime
 import importlib
 import importlib.util
@@ -278,6 +279,23 @@ def quiet_cases():
         with mock.patch.object(note, "_items", counting_items):
             run_quiet(survey, tmp)
         check("a future-dated quiet stamp does not hold the verdict", len(calls), 3)
+    # 2026-12-05: a read slower than the runner's 10 s kill left no stamp, so every Bash call restarted it; the stamp is claimed before the read
+    with tempfile.TemporaryDirectory() as tmp:
+        survey = plant_survey(tmp, 10)
+        calls = []
+
+        def killed_items(_doc):
+            calls.append(1)
+            raise KeyboardInterrupt("killed mid-read")
+
+        with (
+            mock.patch.object(note, "_items", killed_items),
+            contextlib.suppress(KeyboardInterrupt),
+        ):
+            run_quiet(survey, tmp)
+        with mock.patch.object(note, "_items", killed_items):
+            got = run_quiet(survey, tmp)
+        check("a call after a killed read is held by the quiet stamp", (got, len(calls)), ("", 1))
 
 
 def run_quiet(survey, tmp, now=None):
