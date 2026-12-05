@@ -637,4 +637,18 @@ describe("resolve: absent list entries chosen as local (review 026b8e8a.2)", () 
       l: ["x", "A", "B"],
     });
   });
+
+  it("orders list entries with an unrelated conflict between them", () => {
+    const withOther = {
+      merged: { l: ["x"], o: 0 },
+      conflicts: [
+        conflict("/l/2", "B"),
+        { pointer: "/o", base: 0, local: 1, remote: 2 },
+        conflict("/l/1", "A"),
+      ],
+    };
+    expect(
+      resolve(withOther, { "/l/2": "local", "/o": "local", "/l/1": "local" }),
+    ).toEqual({ l: ["x", "A", "B"], o: 1 });
+  });
 });

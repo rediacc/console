@@ -2,7 +2,7 @@
  * Cross-site cluster migrate (docs/design/03-fork-attach-snapshots.md section 4, PLAN-cluster-crosssite-transport D3).
  * Every Ceph datastore of the cluster crosses as a host-relayed rbd stream (`renet datastore send | receive`):
  * a hot full copy and iterated diffs while the source serves, adopt and verify on site B, then the downtime window
- * (down, final diff, attach, identity rewrite, agent re-join, health gate). The source datastores are detached and kept.
+ * (down, final diff, attach, identity rewrite, agent re-join, health gate). The source datastores are detached and kept; one whose detach fails stays attached and is named in the result.
  * The mount path of every datastore is unchanged across the leg, so PV objects in kine need no rewrite.
  */
 

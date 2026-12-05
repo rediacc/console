@@ -407,23 +407,32 @@ export function resolve(
     op.value === undefined && isListEntryPointer(result.merged, op.pointer);
   // Keeping the remote side of an entry the remote removed leaves it absent: nothing to remove.
   // Sets into one list run lowest index first: an entry past the end is pushed, so a later index
-  // placed first would take a lower slot and be overwritten (review 026b8e8a.2).
+  // placed first would take a lower slot and be overwritten (review 026b8e8a.2). The order is a
+  // total one: each list's entries form a group placed where its first entry appeared, sorted by
+  // index inside the group, and every other set keeps its own position.
   const parentOf = (pointer: string): string =>
     pointer.slice(0, pointer.lastIndexOf("/"));
-  const sets = ops
-    .filter(
-      (op) =>
-        !isRemoval(op) &&
-        !(
-          op.value === undefined && isAbsentListEntry(result.merged, op.pointer)
-        ),
+  const keptSets = ops.filter(
+    (op) =>
+      !isRemoval(op) &&
+      !(op.value === undefined && isAbsentListEntry(result.merged, op.pointer)),
+  );
+  const groupFirst = new Map<string, number>();
+  const keyed = keptSets.map((op, pos) => {
+    const inList = isListEntryPointer(result.merged, op.pointer);
+    const group = inList ? `l:${parentOf(op.pointer)}` : `o:${pos}`;
+    if (!groupFirst.has(group)) groupFirst.set(group, pos);
+    return { op, pos, group, idx: inList ? lastIndex(op.pointer) : 0 };
+  });
+  const sets = keyed
+    .sort(
+      (x, y) =>
+        (groupFirst.get(x.group) as number) -
+          (groupFirst.get(y.group) as number) ||
+        x.idx - y.idx ||
+        x.pos - y.pos,
     )
-    .sort((x, y) =>
-      parentOf(x.pointer) === parentOf(y.pointer) &&
-      isListEntryPointer(result.merged, x.pointer)
-        ? lastIndex(x.pointer) - lastIndex(y.pointer)
-        : 0,
-    );
+    .map((k) => k.op);
   const removals = ops
     .filter(
       (op) => isRemoval(op) && !isAbsentListEntry(result.merged, op.pointer),

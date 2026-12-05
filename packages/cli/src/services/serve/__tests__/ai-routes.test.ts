@@ -3063,7 +3063,26 @@ describe("POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
     ];
     const res = await chat(hono, { ...body, messages }, as(LEG_TOKEN));
     expect(res.status).toBe(403);
+    expect(((await res.json()) as Record<string, unknown>).code).toBe(
+      "FIX_QUESTION_APPROVER_REQUIRED",
+    );
     expect(mock.doStreamCalls).toHaveLength(1);
+  });
+
+  it("control: the same earlier answer, attested as an approver's, passes with a later message after it", async () => {
+    const { hono, mock } = await asked();
+    const body = answering(STRIPPED, true);
+    const answer = body.messages.at(-1);
+    const messages = [
+      ...body.messages.slice(0, -1),
+      answer,
+      { role: "assistant", content: "ok" },
+      { role: "user", content: "and then?" },
+    ];
+    const res = await chat(hono, { ...body, messages }, as(LEG_TOKEN));
+    expect(res.status).toBe(200);
+    await lines(res);
+    expect(mock.doStreamCalls).toHaveLength(2);
   });
 
   it("refuses an approver claim the account did not attest (a bearer without proxy:attest)", async () => {

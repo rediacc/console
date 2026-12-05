@@ -224,8 +224,11 @@ export class CliRunner {
       child.on("close", (code) => resolve({ code: code ?? 1, stdout, stderr }));
       // A child that exits before reading its stdin (a bad machine name) breaks the pipe: EPIPE lands here, and the 'close' above carries the exit code.
       child.stdin.on("error", (err: NodeJS.ErrnoException) => {
-        if (err.code !== "EPIPE")
+        if (err.code !== "EPIPE") {
+          // Settle first (the later 'close' is then ignored), then stop the child so it does not outlive the run.
           resolve({ code: 1, stdout, stderr: `${stderr}${err.message}` });
+          child.kill();
+        }
       });
       child.stdin.end(input);
     });

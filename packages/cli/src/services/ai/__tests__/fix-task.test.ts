@@ -154,6 +154,7 @@ describe("a background fix task", () => {
       },
       { attested: true, attestedApprover: true, fixRun: false },
     );
+    expect(other.ok).toBe(true);
     expect(other.ok && h.tasks.answer(OWNER, "conv-fix", other, "Ada")).toBe(
       false,
     );
