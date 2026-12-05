@@ -299,7 +299,9 @@ def test_provisioning_is_a_thin_wrapper_over_rdc_ops(gate, tmp_path):
 SWAP_SCRIPT = ROOT / ".ci" / "media" / "bridge-swap.sh"
 
 
-def run_swap(tmp_path, *, active: bool, file_exists: bool, in_fstab: bool):
+def run_swap(
+    tmp_path, *, active: bool, file_exists: bool, in_fstab: bool, mkswap_fails: bool = False
+):
 
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir(exist_ok=True)
@@ -308,6 +310,12 @@ def run_swap(tmp_path, *, active: bool, file_exists: bool, in_fstab: bool):
     for tool in ("fallocate", "mkswap", "chmod"):
         (bin_dir / tool).write_text('#!/bin/sh\necho "%s $*" >>"%s"\n' % (tool, calls))
         (bin_dir / tool).chmod(0o755)
+    # The real fallocate creates the file it is given; the fake does the same so the move into place has a source.
+    (bin_dir / "fallocate").write_text(
+        '#!/bin/sh\necho "fallocate $*" >>"%s"\nfor last; do :; done\n: >"$last"\n' % calls
+    )
+    if mkswap_fails:
+        (bin_dir / "mkswap").write_text('#!/bin/sh\necho "mkswap $*" >>"%s"\nexit 1\n' % calls)
     (bin_dir / "swapon").write_text(
         '#!/bin/sh\nif [ "$1" = "--show" ]; then [ -n "%s" ] && echo "/swapfile file 2G"; exit 0; fi\n'
         'echo "swapon $*" >>"%s"\n' % ("1" if active else "", calls)
@@ -348,6 +356,28 @@ def test_an_existing_swap_file_is_reactivated_not_recreated_and_fstab_is_not_dou
     assert "mkswap" not in calls
     assert "swapon " in calls
     assert fstab.count("none swap sw 0 0") == 1
+
+
+def test_a_failed_mkswap_leaves_no_unformatted_file_and_names_the_failure(tmp_path):
+    """An unformatted file left behind is skipped by every later run, and swapon then fails forever."""
+    done, calls, fstab = run_swap(
+        tmp_path, active=False, file_exists=False, in_fstab=False, mkswap_fails=True
+    )
+    assert done.returncode != 0
+    assert "mkswap failed" in done.stderr
+    assert "mkswap " in calls
+    assert not (tmp_path / "swapfile").exists()
+    assert not list(tmp_path.glob("swapfile*"))
+    assert "swapon " not in calls
+    assert fstab == ""
+
+
+def test_a_successful_mkswap_leaves_the_formatted_file_in_place(tmp_path):
+    """Control for the failure cleanup: the file is moved to its name, not removed, when mkswap succeeds."""
+    done, _calls, _fstab = run_swap(tmp_path, active=False, file_exists=False, in_fstab=False)
+    assert done.returncode == 0, done.stderr
+    assert (tmp_path / "swapfile").exists()
+    assert not list(tmp_path.glob("swapfile.*"))
 
 
 def test_an_active_swap_changes_nothing(tmp_path):
