@@ -572,7 +572,7 @@ test.describe
       );
       expect(sign.code, `csi-sign: ${sign.stderr}`).toBe(0);
       const install = await w2.executeViaBridge(
-        `sudo renet kube csi-node-install --node-name ${NODE2} --cluster ${CLUSTER} --mount-path ${AGENT_MOUNT}`,
+        `sudo renet kube csi-node-install --node-name ${NODE2} --cluster ${CLUSTER}`,
         180_000,
         { stdin: `${sign.stdout.trim()}\n` }
       );

@@ -73,7 +73,8 @@ describe('enableCsiOnWorker', () => {
     ]);
     expect(calls[0].params).toMatchObject({ node: 'agent-1', cluster: 'prod' });
     expect(calls[1].params).toMatchObject({ node: 'agent-1', datastore: 'data', csr: CSR });
-    expect(calls[2].params).toMatchObject({ node: 'agent-1', cluster: 'prod', grant: GRANT });
+    // Exactly these: no mount_path, since the worker's kubelet root is read on the node from its joined k3s unit.
+    expect(calls[2].params).toEqual({ node: 'agent-1', cluster: 'prod', grant: GRANT });
   });
 
   it('warns naming the step and does not run the next hop when sign is refused', async () => {

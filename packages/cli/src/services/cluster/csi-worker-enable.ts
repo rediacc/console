@@ -10,7 +10,6 @@ import { getCluster } from '../config/config-cluster-ops.js';
 import { outputService } from '../core/output.js';
 import { controlDatastoreMount, dispatch } from './cluster-kube.js';
 import { controlMember } from './cluster-membership.js';
-import { namedDatastoreMount } from './cluster-target.js';
 
 export type CsiWorkerStep =
   | 'cluster_lookup'
@@ -90,12 +89,9 @@ export async function enableCsiOnWorker(options: CsiWorkerOptions): Promise<CsiW
     await dispatch(
       'kube_csi_node_install',
       machine,
-      {
-        node: machine,
-        cluster,
-        mount_path: namedDatastoreMount(datastore),
-        grant: (grant.stdout ?? '').trim(),
-      },
+      // No mount: the worker's kubelet runs under the datastore it joined with, so renet reads the root-dir from
+      // the node's own k3s unit (#da8abcc1).
+      { node: machine, cluster, grant: (grant.stdout ?? '').trim() },
       { debug }
     );
   } catch (error) {
