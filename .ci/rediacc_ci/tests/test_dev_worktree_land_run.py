@@ -4533,3 +4533,85 @@ def test_2fec2f8d_control_unrelated_dirty_paths_and_agent_records_stay_untouched
     assert sorted(status) == sorted(
         ["M other.txt", "?? scratch.txt", "?? agent/ledgers/x.jsonl"]
     ), status
+
+
+GEN_ALL_CMD = (
+    sys.executable,
+    "-c",
+    "import pathlib,re\n"
+    "for n in ('doc.md','doc2.md'):\n"
+    " p=pathlib.Path(n);p.write_text(re.sub(r'(?s)(gen-docs: x -->\\n).*?(\\n<!-- <<<)',"
+    " r'\\g<1>%s\\g<2>', p.read_text()))\n" % REGEN,
+)
+
+
+def _two_picks_over_a_second_region_file(repo):
+    (repo / "doc2.md").write_text("top\n" + REGION % "old")
+    sh(repo, "add", "--", "doc2.md")
+    sh(repo, "commit", "-q", "-m", "chore: second region file", "--", "doc2.md")
+    first = lease_commit(repo, {"doc.md": "intro\n" + REGION % "from-lease"}, "feat: doc")
+    sh(repo, "switch", "-q", "-c", "lease-b", "live")
+    (repo / "doc2.md").write_text("TOP\n" + REGION % "old")
+    sh(repo, "commit", "-q", "-m", "feat: doc2 outside the region", "--", "doc2.md")
+    second = sh(repo, "rev-parse", "HEAD")
+    sh(repo, "switch", "-q", "live")
+    live_commit(repo, {"doc.md": "intro\n" + REGION % "from-head"}, "chore: doc head")
+    return first, second
+
+
+def test_a_gen_docs_rewrite_of_another_region_file_rides_the_pick_and_the_next_pick_lands(repo):
+    first, second = _two_picks_over_a_second_region_file(repo)
+    lines: list[str] = []
+    assert (
+        run.execute(plan_for(repo, [first, second]), emit=lines.append, gen_cmd=GEN_ALL_CMD) == 0
+    ), lines
+    assert sh(repo, "status", "--porcelain") == ""
+    assert (repo / "doc2.md").read_text() == "TOP\n" + REGION % REGEN
+    assert sorted(sh(repo, "show", "--name-only", "--format=", "HEAD~1").split()) == [
+        "doc.md",
+        "doc2.md",
+    ]
+
+
+def test_control_a_generator_touching_only_the_conflicted_file_stages_nothing_extra(repo):
+    first, _second = _two_picks_over_a_second_region_file(repo)
+    assert run.execute(plan_for(repo, [first]), emit=lambda _l: None, gen_cmd=GEN_CMD) == 0
+    assert sh(repo, "show", "--name-only", "--format=", "HEAD").split() == ["doc.md"]
+    assert sh(repo, "status", "--porcelain") == ""
+
+
+def test_an_unreadable_status_before_the_regenerate_is_a_named_stop(repo, monkeypatch):
+    sha = lease_commit(repo, {"doc.md": "intro\n" + REGION % "from-lease"}, "feat: doc")
+    live_commit(repo, {"doc.md": "intro\n" + REGION % "from-head"}, "chore: doc head")
+
+    def broken(_live):
+        raise RuntimeError("git status in x failed: boom")
+
+    monkeypatch.setattr(run, "_dirty_digests", broken)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append, gen_cmd=GEN_CMD) == 1
+    assert "stop: status failed for doc.md; the cherry-pick is left in progress" in lines
+
+
+GIT_OVERWRITE_STDERR = (
+    "error: Your local changes to the following files would be overwritten by merge:\n"
+    "\tdocs/ci-overhaul/07-port-brief.md\n"
+    "\tdocs/other.md\n"
+    "Please commit your changes or stash them before you merge.\n"
+    "Aborting\n"
+)
+
+
+def test_a_failed_pick_stop_names_every_path_git_listed(repo):
+    done = types.SimpleNamespace(stderr=GIT_OVERWRITE_STDERR, stdout="", returncode=1)
+    line = run._failed_pick_stop(repo, done, "abc123")
+    assert "docs/ci-overhaul/07-port-brief.md" in line
+    assert "docs/other.md" in line
+    assert "overwritten by merge:" in line
+    assert "Please commit" not in line
+    assert "Aborting" not in line
+
+
+def test_control_output_without_an_error_header_keeps_its_first_line():
+    assert run._git_error("fatal: something\nmore\n") == "fatal: something"
+    assert run._git_error("") == ""

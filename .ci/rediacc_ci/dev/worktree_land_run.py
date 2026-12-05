@@ -188,6 +188,17 @@ def _first_line(text):
     return next((line.strip() for line in (text or "").splitlines() if line.strip()), "")
 
 
+def _git_error(text):
+    """Git's `error:` header joined with its tab-indented path lines (`error: Your local changes ... overwritten by merge:` then one path per line), without the trailing `Please commit`/`Aborting` lines. Output with no `error:` header falls back to its first line."""
+    lines = (text or "").splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("error:"):
+            parts = [line.strip()]
+            parts += [x.strip() for x in lines[i + 1 :] if x.startswith(("\t", " ")) and x.strip()]
+            return " ".join(parts)
+    return _first_line(text)
+
+
 def _failed_pick_stop(cwd, done, what, prefix=""):
     """The stop line for a pick that failed: the conflicted paths (under `prefix`, a submodule's key), a held lock with its full path, or git's own first line."""
     left = (
@@ -209,7 +220,7 @@ def _failed_pick_stop(cwd, done, what, prefix=""):
         return "stop: conflict in %s; the cherry-pick is left in progress" % " ".join(paths)
     return "stop: the pick of %s failed without a conflicted path: %s; %s" % (
         what,
-        _first_line(done.stderr or done.stdout) or "rc=%d" % done.returncode,
+        _git_error(done.stderr or done.stdout) or "rc=%d" % done.returncode,
         left,
     )
 
@@ -494,9 +505,26 @@ def resolve_pick(cwd, key, run, ctx, emit):
             return False
         if again and again not in regen:
             regen.append(again)
+    try:
+        before = _dirty_digests(cwd) if any(r in GEN_DOCS_KEYS for r in regen) else None
+    except RuntimeError as exc:
+        run.step("read status", 1, str(exc))
+        emit("stop: status failed for %s; the cherry-pick is left in progress" % " ".join(paths))
+        return False
     if not _regenerate(cwd, run, ctx, regen, paths, emit):
         return False
     adds = [p for p, content, _again, _how in settled if content is not None]
+    if before is not None:
+        # gen-docs rewrites every region file, not only the conflicted ones; those rewrites ride this pick's commit so they roll back with it and cannot block the next pick.
+        try:
+            after = _dirty_digests(cwd)
+        except RuntimeError as exc:
+            run.step("read status", 1, str(exc))
+            emit(
+                "stop: status failed for %s; the cherry-pick is left in progress" % " ".join(paths)
+            )
+            return False
+        adds += [p for p in after if before.get(p) != after[p] and p not in adds]
     outputs = [
         ":(glob)%s" % g for again in regen if again not in GEN_DOCS_KEYS for g in ctx.outputs(again)
     ]
