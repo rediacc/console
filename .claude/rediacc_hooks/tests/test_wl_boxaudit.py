@@ -711,11 +711,7 @@ def test_control_latest_investigations_an_earlier_row_does_not_win():
 
 # ---- the binding reader, agent/plans/PLAN-box-lease-binding.md D1 (box BB1) ---------------------
 #
-# One fixture repository per test: a plan of open boxes on a live branch past `main`, a commit
-# before the merge base naming one box, and lease trees cut under `.claude/worktrees/<id>` the way
-# `./run.sh worktree lease` cuts them (a detached linked tree plus its record in
-# `<common>/rediacc-worktrees/<id>.json`). THE CONTROL is the lease source switched off: the box
-# whose only work is an unlanded lease commit then reads unbound.
+# One fixture repository per test: a plan of open boxes on a live branch past `main`, a commit before the merge base naming one box, and lease trees cut under `.claude/worktrees/<id>` the way `./run.sh worktree lease` cuts them (a detached linked tree plus its record in `<common>/rediacc-worktrees/<id>.json`). THE CONTROL is the lease source switched off: the box whose only work is an unlanded lease commit then reads unbound.
 
 W = wlfix.import_wl("wl_worktrees")
 BIND = {
@@ -950,9 +946,7 @@ def test_bind_the_lister_reuses_a_lease_whose_signature_has_not_moved(bound):
 
 # ---- submodule Plan-Box trailers (writers-now compiler, W1) ----------------------------------------
 #
-# A box served only inside a submodule carries its `Plan-Box:` trailer on the submodule commit, and
-# the console commit that lands it is a bare gitlink bump. The fixture is the `bound` world plus a
-# nested repository at `private/sub`, registered in `.gitmodules` and committed as a gitlink.
+# A box served only inside a submodule carries its `Plan-Box:` trailer on the submodule commit, and the console commit that lands it is a bare gitlink bump. The fixture is the `bound` world plus a nested repository at `private/sub`, registered in `.gitmodules` and committed as a gitlink.
 
 SUB = "private/sub"
 

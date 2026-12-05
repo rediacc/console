@@ -145,9 +145,7 @@ function pluralControlFailures(): string[] {
  */
 const TEMPLATE_DIR_NON_TEMPLATES = new Set([
   'shared.ts',
-  // PLAN-email-templates ET1/ET2: the shared page, its typed blocks, the palette and the logo
-  // constant. They render no mail of their own; the `emailLayout.*` keys blocks.ts reads are
-  // English keys, so the per-locale check below covers them like any other.
+  // PLAN-email-templates ET1/ET2: the shared page, its typed blocks, the palette and the logo constant. They render no mail of their own; the `emailLayout.*` keys blocks.ts reads are English keys, so the per-locale check below covers them like any other.
   'blocks.ts',
   'layout.ts',
   'logo.ts',

@@ -160,9 +160,7 @@ check(
 {
   const f = fixture();
   const one = [stale('A')];
-  // a page whose proof binds only A would stamp; here B binds p too and is not triaged, so A alone must still stamp only
-  // when every binding section of the proof was judged: B is stale as well in a real scan, so the single-section list
-  // here is the partial case and must hold the stamp back.
+  // a page whose proof binds only A would stamp; here B binds p too and is not triaged, so A alone must still stamp only when every binding section of the proof was judged: B is stale as well in a real scan, so the single-section list here is the partial case and must hold the stamp back.
   const r = await runTriage(deps(f.root, stub(approve()).model), one, {
     bindings: { 'd.md#p': ['A', 'B'] },
   });

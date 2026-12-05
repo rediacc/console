@@ -287,10 +287,7 @@ expect(
   0,
   [],
 );
-// Two base sections bind one proof (finding ee370a0c.2). The counterpart set of each section is both base sections, and
-// the section counts as edited only when its body differs from every one of them: the section whose prose changed takes
-// the EDIT path, while the unchanged sibling still needs an APPROVE row. Loosening `every` to `some` would let the
-// sibling pass because the other base section's body differs from it.
+// Two base sections bind one proof (finding ee370a0c.2). The counterpart set of each section is both base sections, and the section counts as edited only when its body differs from every one of them: the section whose prose changed takes the EDIT path, while the unchanged sibling still needs an APPROVE row. Loosening `every` to `some` would let the sibling pass because the other base section's body differs from it.
 {
   const twoSections = (hash: string, first: string) =>
     `---\ntitle: Guide\ndescription: A guide.\nproofs:\n  - id: p\n    ref: src/a.ts#f\n    hash: '${hash}'\n---\n\n# Guide\n\n## Adds one\n<!-- proof: p -->\n${first}\n\n## Adds again\n<!-- proof: p -->\nThe same call also adds one elsewhere.\n\n## Other\nUnproven prose.\n`;

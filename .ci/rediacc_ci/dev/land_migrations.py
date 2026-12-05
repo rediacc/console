@@ -365,10 +365,7 @@ def land_pick(
 ) -> Landed:
     """Pick `sha` onto HEAD of the account checkout `repo` as one commit, renumbering colliding migrations.
 
-    Raises MigrationStopError before touching the tree for a dirty index, a broken HEAD journal or a bench refusal;
-    after `cherry-pick -n` only for a conflict outside the journal or a failed oracle, with the pick applied and
-    uncommitted and no CHERRY_PICK_HEAD: the message carries the exact commit command (the lease commit's author
-    and the `(cherry picked from commit <sha>)` line, in a message file under the git dir).
+    Raises MigrationStopError before touching the tree for a dirty index, a broken HEAD journal or a bench refusal; after `cherry-pick -n` only for a conflict outside the journal or a failed oracle, with the pick applied and uncommitted and no CHERRY_PICK_HEAD: the message carries the exact commit command (the lease commit's author and the `(cherry picked from commit <sha>)` line, in a message file under the git dir).
     `renumber=False` is the control: a colliding number then fails the oracle."""
     repo = pathlib.Path(repo)
     sha = _git(repo, "rev-parse", "--verify", "%s^{commit}" % sha).stdout.strip()
