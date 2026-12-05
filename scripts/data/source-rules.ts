@@ -216,9 +216,13 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
   '^[KMGTPE]iB$',
   '^Rediacc CLI$', // the product name of the CLI, kept in every locale (signIns.cliClient)
   '^(Machine|Assistant|Notifications)$', // the same words in French (machine labels, the assistant and notifications nav items)
-  '^(Job|Account|Home)$', // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
   '^(Model|Form)$', // the same words in Turkish (the model picker and column, the form view)
 ];
+
+/** Same-as-English values a single locale genuinely shares with English, keyed by locale. Each applies to that locale's files only, so the same word left untranslated in another locale is still refused. */
+const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
+  it: ['^(Job|Account|Home)$'], // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
+};
 
 const ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS = [
   '^(Rediacc|Stripe|rediacc)$',
@@ -634,8 +638,19 @@ function i18nJsonInstances(cfg: {
   cliSyntax?: { exemptCommandPrefixes: string[] };
   cliFlags?: boolean;
   extraUntranslatedPatterns?: string[];
+  /** Allowed patterns that apply to one locale only (locale code to patterns). */
+  localeUntranslatedPatterns?: Record<string, string[]>;
 }): RuleInstance[] {
+  const scopedLocales = Object.keys(cfg.localeUntranslatedPatterns ?? {});
+  for (const lang of scopedLocales)
+    if (!NON_ENGLISH_LOCALES.includes(lang))
+      throw new Error(
+        `localeUntranslatedPatterns names '${lang}', which is not a non-English locale in @rediacc/locales`
+      );
   const nonEnglishFiles = NON_ENGLISH_LOCALES.map((lang) => `${cfg.localesDir}/${lang}/**/*.json`);
+  const sharedLangFiles = NON_ENGLISH_LOCALES.filter((lang) => !scopedLocales.includes(lang)).map(
+    (lang) => `${cfg.localesDir}/${lang}/**/*.json`
+  );
   const localesDirAbs = cfg.localesDir;
   const out: RuleInstance[] = [];
   if (cfg.cliSyntax) {
@@ -688,7 +703,7 @@ function i18nJsonInstances(cfg: {
       kind: 'json',
       modulePath: 'eslint-rules/i18n/no-untranslated-values.js',
       exportName: 'noUntranslatedValues',
-      files: nonEnglishFiles,
+      files: sharedLangFiles,
       options: [
         {
           localesDir: localesDirAbs,
@@ -700,6 +715,26 @@ function i18nJsonInstances(cfg: {
         },
       ],
     },
+    ...scopedLocales.map(
+      (lang): RuleInstance => ({
+        ruleId: 'i18n/no-untranslated-values',
+        kind: 'json',
+        modulePath: 'eslint-rules/i18n/no-untranslated-values.js',
+        exportName: 'noUntranslatedValues',
+        files: [`${cfg.localesDir}/${lang}/**/*.json`],
+        options: [
+          {
+            localesDir: localesDirAbs,
+            minLength: 3,
+            allowedPatterns: [
+              ...UNTRANSLATED_BASE_PATTERNS,
+              ...(cfg.extraUntranslatedPatterns ?? []),
+              ...(cfg.localeUntranslatedPatterns?.[lang] ?? []),
+            ],
+          },
+        ],
+      })
+    ),
     {
       ruleId: 'i18n/interpolation-consistency',
       kind: 'json',
@@ -740,6 +775,7 @@ const ACCOUNT_WEB_JSON = i18nJsonInstances({
   localesDir: 'private/account/web/src/i18n/locales',
   cliSyntax: { exemptCommandPrefixes: ACCOUNT_WEB_EXEMPT_PREFIXES },
   extraUntranslatedPatterns: ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS,
+  localeUntranslatedPatterns: ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS,
 });
 const ACCOUNT_JSON = i18nJsonInstances({
   localesDir: 'private/account/src/i18n/locales',
