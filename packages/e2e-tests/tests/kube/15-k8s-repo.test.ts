@@ -318,7 +318,9 @@ ${dataSource ?? ''}`;
     // Fails closed: a probe whose output lacks its `name=0|1` marker (bridge or ssh failure, empty stdout) or whose PV lookup exits non-zero throws, so it can never read as "absent".
     const csiProbe = async (fp: CsiFootprint): Promise<Record<string, boolean>> => {
       const flag = async (name: string, cmd: string): Promise<[string, boolean]> => {
-        const res = await w1.executeViaBridge(`sudo ${cmd} && echo ${name}=1 || { sudo true && echo ${name}=0; }`);
+        const res = await w1.executeViaBridge(
+          `sudo ${cmd} && echo ${name}=1 || { sudo true && echo ${name}=0; }`
+        );
         const m = new RegExp(`(?:^|\\s)${name}=([01])(?:\\s|$)`).exec(res.stdout);
         if (!m) {
           throw new Error(
