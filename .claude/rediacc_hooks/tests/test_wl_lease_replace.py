@@ -86,3 +86,30 @@ def test_the_same_worker_re_lease_and_release_are_unchanged(wl):
     rel = wl.cli("--lease", wlfix.ME, item, "release")
     assert rel.rc == 0, rel.err[:300]
     assert "worker:" not in line_of(wl, item)
+
+
+def peer_snapshot(fix, running: list[str]) -> None:
+    tasks = [{"id": t, "status": "running"} for t in running]
+    path = fix.stem(".lastevent-cafe0001.json")
+    path.write_text(json.dumps({"background_tasks": tasks}) + "\n", encoding="utf-8")
+
+
+def test_a_holder_another_sessions_snapshot_still_runs_is_refused(wl):
+    # Review 220995bf.1: this session's snapshot cannot name a task another session started.
+    item = held_by(wl, "w1peer")
+    snapshot(wl, ["w2new"])
+    peer_snapshot(wl, ["w1peer"])
+    got = wl.cli("--lease", wlfix.ME, item, "+60", "worker:w2new")
+    assert got.rc != 0, (got.out, got.err)
+    assert "--replace" in got.err, got.err
+    assert "worker:w1peer" in line_of(wl, item)
+
+
+def test_a_holder_no_snapshot_runs_is_admitted_beside_a_peer_snapshot(wl):
+    # Control: a peer snapshot that does not list the holder clears nothing extra.
+    item = held_by(wl, "w1gone")
+    snapshot(wl, ["w2new"])
+    peer_snapshot(wl, ["w9other"])
+    got = wl.cli("--lease", wlfix.ME, item, "+60", "worker:w2new")
+    assert got.rc == 0, got.err[:400]
+    assert "worker:w2new" in line_of(wl, item)

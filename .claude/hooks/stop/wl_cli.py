@@ -2531,6 +2531,18 @@ def _live_holder_check(worklist, me, rec, wid, replace, die):
         }
     except (OSError, ValueError, AttributeError):
         running = None
+    if running is not None:
+        # Review 220995bf.1: a holder started by ANOTHER session on an untagged item is absent from this session's snapshot, so every sibling `.lastevent-*` snapshot is read too. An unreadable sibling stays out of the union (a stale one only widens it, the refusing direction).
+        for _sib in worklist.parent.glob(worklist.stem + ".lastevent-*.json"):
+            try:
+                _sev = json.loads(_sib.read_text(encoding="utf-8"))
+                running |= {
+                    str(b.get("id") or "")
+                    for b in (_sev.get("background_tasks") or [])
+                    if b.get("status") == "running"
+                }
+            except (OSError, ValueError, AttributeError):
+                continue
     if running is not None and old not in running:
         print(
             "worker:%s held #%s fresh but is not among the harness's running tasks; "
