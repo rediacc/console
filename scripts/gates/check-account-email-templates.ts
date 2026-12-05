@@ -15,6 +15,7 @@ const LOCALES_DIR = submodulePath('private/account/src/i18n/locales');
 const LANGUAGES = SITE_LOCALES;
 const TEMPLATE_FILES = [
   'auth.ts',
+  'mail.ts',
   'billing.ts',
   'contact.ts',
   'newsletter.ts',
