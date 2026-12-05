@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Control harness for block_land_scripts, driven through the live dispatcher in a scratch project.
 
-Rows are (name, command, expect_blocked). The scratch project holds a chain script under .ci/cache/ that calls the batch landing verb, a script under .ci/cache/ that does not, and one outside .ci/cache/ that does. The guard's DEFECT is planted over the guard (restored in a finally) and must turn at least one row, and the rows must answer both ways, so a guard that stopped running cannot leave this green.
+Rows are (name, command, expect_blocked[, stderr text a refusal must carry]). The scratch project holds a chain script under .ci/cache/ that calls the batch landing verb, a script under .ci/cache/ that does not, one outside .ci/cache/ that does, and two oversize files (a text script and a binary). The guard's DEFECT is planted in a COPY the dispatcher-less runner execs (never over the guard file, and never through the module the mutation gate redirects: planting in place under `check:ci-guard-mutations` was ignored by its redirect, which made this suite PRISTINE-RED there), and must turn at least one row, and the rows must answer both ways, so a guard that stopped running cannot leave this green.
 """
 
 import importlib
@@ -27,6 +27,7 @@ CHAIN_TEXT = (
     "REDIACC_LAND_LOCK_WAIT=7200 ./run.sh worktree land --batch d-1 --all --me d\n"
 )
 QUEUE_TEXT = "#!/usr/bin/env bash\n./run.sh worktree land --queue d-1 --me d\n"
+OVERSIZE = (1 << 20) + 4096
 
 ROWS = [
     ("chain script run by relative path", "bash .ci/cache/pause/d/land-next.sh", True),
@@ -48,6 +49,47 @@ ROWS = [
         True,
     ),
     ("batch-all spelling", "bash .ci/cache/pause/d/land-all.sh", True),
+    # Review 6efeeb9a.4: timeout's own options carry values of their own.
+    ("timeout with -k and its value", "timeout -k 5 600 bash .ci/cache/pause/d/land-next.sh", True),
+    (
+        "timeout with --kill-after=",
+        "timeout --kill-after=5 600 bash .ci/cache/pause/d/land-next.sh",
+        True,
+    ),
+    (
+        "timeout with -s and a signal",
+        "timeout -s KILL 600 bash .ci/cache/pause/d/land-next.sh",
+        True,
+    ),
+    (
+        "timeout -k around a harmless script",
+        "timeout -k 5 600 bash .ci/cache/pause/d/queue-it.sh",
+        False,
+    ),
+    # Review 6efeeb9a.2: a relative script is resolved against the cd before it.
+    (
+        "cd into the cache, then a relative script",
+        "cd .ci/cache/pause/d && bash land-next.sh",
+        True,
+    ),
+    ("cd into the cache, then ./script", "cd .ci/cache/pause/d; ./land-next.sh", True),
+    ("absolute cd into the cache", "cd /ROOT/.ci/cache/pause/d && bash land-next.sh", True),
+    (
+        "cd by the project dir variable",
+        'cd "$CLAUDE_PROJECT_DIR/.ci/cache/pause/d" && bash land-next.sh',
+        True,
+    ),
+    ("two cds that end in the cache", "cd .ci && cd cache/pause/d && bash land-next.sh", True),
+    ("cd into the cache, a harmless script", "cd .ci/cache/pause/d && bash queue-it.sh", False),
+    (
+        "cd out of the cache again",
+        "cd .ci/cache/pause/d && cd /ROOT/scripts && bash land-elsewhere.sh",
+        False,
+    ),
+    ("cd elsewhere, a script of the same name", "cd scripts && bash land-next.sh", False),
+    # Review 6efeeb9a.5: a text script too big to read is refused by name, a big binary is not a script.
+    ("an oversize text script", "bash .ci/cache/pause/d/big.sh", True, "too large"),
+    ("an oversize binary under the cache", ".ci/cache/pause/d/big.bin --version", False),
     ("the queue verb itself", "./run.sh worktree land --queue d-1 --me d", False),
     ("the queue status", "./run.sh worktree land --queue --status", False),
     ("a cache script that only queues", "bash .ci/cache/pause/d/queue-it.sh", False),
@@ -67,6 +109,10 @@ def world():
     (cache / "land-next.sh").write_text(CHAIN_TEXT)
     (cache / "land-all.sh").write_text(CHAIN_TEXT.replace("--batch d-1", "--batch-all"))
     (cache / "queue-it.sh").write_text(QUEUE_TEXT)
+    (cache / "big.sh").write_text(
+        "#!/usr/bin/env bash\n" + "# padding\n" * (OVERSIZE // 10) + CHAIN_TEXT.split("\n", 1)[1]
+    )
+    (cache / "big.bin").write_bytes(b"\x7fELF\x00" * (OVERSIZE // 5))
     (root / "scripts").mkdir()
     (root / "scripts" / "land-elsewhere.sh").write_text(CHAIN_TEXT)
     return root
@@ -91,12 +137,51 @@ def run(command, root):
     return proc.returncode != 0, proc.stderr
 
 
-def judge(root):
+# The planted copy: the guard's source with DEFECT applied, exec'd in a process of its own, so neither the guard file nor the module the mutation gate redirects is involved.
+BROKEN_RUNNER = (
+    "import sys; sys.path.insert(0, %r)\n"
+    "from rediacc_hooks import hookio\n"
+    "src = open(%r, encoding='utf-8').read()\n"
+    "old, new = %r\n"
+    "head, sep, tail = src.rpartition(old)\n"
+    "assert sep, 'DEFECT no longer applies'\n"
+    "ns = {'__name__': 'broken', '__file__': %r}\n"
+    "exec(compile(head + new + tail, 'broken', 'exec'), ns)\n"
+    "ev = hookio.Event(sys.stdin.read())\n"
+    "rc = ns['run'](ev)\n"
+    "sys.stderr.write(ev.result(rc)[2])\n"
+    "sys.exit(rc)\n"
+)
+
+
+def run_broken(command, root, defect):
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(root))
+    payload = {
+        "tool_name": "Bash",
+        "cwd": str(root),
+        "tool_input": {"command": command.replace("/ROOT", str(root))},
+    }
+    code = BROKEN_RUNNER % (str(HERE.parents[1]), str(GUARD), defect, str(GUARD))
+    proc = _harness.run(
+        [sys.executable, "-c", code],
+        input=json.dumps(payload),
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+        cwd=str(root),
+    )
+    if proc.returncode not in (0, 2):
+        raise SystemExit("broken-copy runner crashed: %s" % proc.stderr[-800:])
+    return proc.returncode != 0, proc.stderr
+
+
+def judge(root, runner=None, defect=None):
     fails = blocked = 0
-    for name, command, want in ROWS:
-        got, err = run(command, root)
+    for name, command, want, *needle in ROWS:
+        got, err = run(command, root) if runner is None else runner(command, root, defect)
         blocked += got
-        ok = got == want
+        ok = got == want and (runner is not None or not want or all(n in err for n in needle))
         fails += not ok
         print(
             "%-44s want=%-9s got=%-9s %s"
@@ -125,7 +210,8 @@ def main():
             file=sys.stderr,
         )
         fails += 1
-    old, new = importlib.import_module("rediacc_hooks.guards.block_land_scripts").DEFECT
+    defect = importlib.import_module("rediacc_hooks.guards.block_land_scripts").DEFECT
+    old = defect[0]
     source = GUARD.read_text()
     if source.count(old) != 2:
         print(
@@ -133,13 +219,10 @@ def main():
             file=sys.stderr,
         )
         return 1
-    head, _sep, tail = source.rpartition(old)
     root = world()
-    GUARD.write_text(head + new + tail)
     try:
-        planted_fails, _ = judge(root)
+        planted_fails, _ = judge(root, run_broken, defect)
     finally:
-        GUARD.write_text(source)
         shutil.rmtree(root, ignore_errors=True)
     if planted_fails == 0:
         print("*** FAIL *** the planted DEFECT turned no row", file=sys.stderr)

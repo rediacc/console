@@ -312,7 +312,9 @@ make_repo(hooks=False, at=fake / "private" / "a")
 said: list[str] = []
 rc = setup_githooks.install(fake, say=said.append)
 values = [setup_githooks.current(fake), setup_githooks.current(fake / "private" / "a")]
-ok = rc == 0 and values == [str(fake_hooks)] * 2 and len(said) == 2
+# The phase also writes the land-resolver config (merge.conflictStyle and one driver per resolver, in each repository), so `said` holds more than the two hooks-path lines; the hooks-path lines are the ones this row is about.
+hook_lines = [line for line in said if "core.hooksPath" in line]
+ok = rc == 0 and values == [str(fake_hooks)] * 2 and len(hook_lines) == 2
 if not ok:
     failures.append("setup")
 print(
