@@ -226,6 +226,31 @@ check(
   );
 }
 
+// 2e39cfd4.3: the key follows what the model was shown, so a rewritten section or a changed prompt template asks again.
+{
+  const f = fixture();
+  const cache: TriageCache = {};
+  await runTriage(deps(f.root, stub(approve()).model, cache), [stale('A')]);
+  const rewritten = { ...stale('A'), sectionText: '## A\nText, rewritten by the author.' };
+  const s4 = stub(edit());
+  await runTriage(deps(f.root, s4.model, cache), [rewritten]);
+  check(
+    'cache: a rewritten section for the same hash transition calls the model again',
+    s4.calls.length === 1
+  );
+  const s5 = stub(edit());
+  await runTriage({ ...deps(f.root, s5.model, cache), template: 'ANOTHER TEMPLATE\n' }, [
+    stale('A'),
+  ]);
+  check('cache: a changed prompt template calls the model again', s5.calls.length === 1);
+  const s6 = stub(edit());
+  await runTriage(deps(f.root, s6.model, cache), [stale('A')]);
+  check(
+    'cache CONTROL: the same section text and template still hit the cache',
+    s6.calls.length === 0
+  );
+}
+
 // ---- malformed ----------------------------------------------------------------------------------------------------
 {
   const f = fixture();

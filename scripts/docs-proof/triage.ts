@@ -9,8 +9,9 @@
  *
  * A verdict is one JSON object whose reason holds at least MIN_REASON characters (R3). Anything else is `malformed`:
  * nothing is written and nothing is cached, so the rerun asks again. Verdicts are cached by (doc, proof, oldHash,
- * newHash) and the section, since two sections binding one proof are judged apart, so a rerun over the same transition costs no second call. The model is injected, so the tests drive a stub.
+ * newHash), the section, and a digest of the section text and of the prompt template, since two sections binding one proof are judged apart and a rewritten section or template is a new question, so a rerun over the same transition and text costs no second call. The model is injected, so the tests drive a stub.
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { MIN_REASON, reasonLength } from './judge.ts';
@@ -53,9 +54,15 @@ export interface TriageResult {
 export const DOCS_DIR = 'packages/www/src/content/docs/en';
 export const LEDGER_PATH = '.ci/config/docs-proof-approvals.jsonl';
 
+const digest = (text: string): string =>
+  createHash('sha256').update(text).digest('hex').slice(0, 12);
+
+/** What a cached verdict answers: the transition, the section, and the section text and prompt template the model was shown. A rewritten section or a changed template is another question, so it asks again. */
 export const cacheKey = (
-  s: Pick<StaleSection, 'doc' | 'section' | 'proofId' | 'oldHash' | 'newHash'>
-): string => `${s.doc}#${s.proofId}:${s.oldHash}:${s.newHash}:${s.section}`;
+  s: Pick<StaleSection, 'doc' | 'section' | 'proofId' | 'oldHash' | 'newHash' | 'sectionText'>,
+  template: string
+): string =>
+  `${s.doc}#${s.proofId}:${s.oldHash}:${s.newHash}:${s.section}:${digest(s.sectionText)}:${digest(template)}`;
 
 /** The first JSON object in the model's answer (bare, or inside a code fence), checked against the verdict contract. */
 export function parseVerdict(
@@ -177,7 +184,7 @@ export async function runTriage(
   const approved: Approved[] = [];
   for (const s of stale) {
     const base = { doc: s.doc, section: s.section, proofId: s.proofId };
-    const key = cacheKey(s);
+    const key = cacheKey(s, deps.template);
     let verdict = deps.cache[key];
     const cached = verdict !== undefined;
     if (!verdict) {
