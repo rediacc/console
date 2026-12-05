@@ -103,8 +103,6 @@ record and for a box that is no open box; nothing is written then.
 # Where a box row came from: `lease --box` and `bind` declare it, the pin move reads it from a commit's `Plan-Box:` trailer.
 BOX_DECLARED = "declared"
 BOX_TRAILER = "trailer"
-# The most commits one pin move reads for trailers; a pin that has lagged further is caught up by the next move.
-TRAILER_SCAN_MAX = 200
 
 
 class LeaseRefusedError(RuntimeError):
@@ -963,13 +961,11 @@ def _record_trailer_boxes(directory, lease_tree, head, old):
 
 
 def _trailer_rows(directory, head, exclude):
-    """One `trailer` row per box the `Plan-Box:` trailers of `head`'s new commits name, oldest commit first."""
+    """One `trailer` row per box the `Plan-Box:` trailers of `head`'s new commits name, oldest commit first. The whole range is read, however long the pin lagged: a bound would drop the older trailers for good, since the next move excludes this pin."""
     listed = spike.must(
         directory,
         "log",
         "--reverse",
-        "-n",
-        str(TRAILER_SCAN_MAX),
         "--format=%B%x1e",
         head,
         "--not",

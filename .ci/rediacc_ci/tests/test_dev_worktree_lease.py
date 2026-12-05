@@ -1053,6 +1053,27 @@ def test_land_plan_box_control_without_the_call_the_same_commit_is_admitted(boxe
     assert any(bare in line for line in lines)
 
 
+def test_trailer_rows_reads_every_commit_of_a_long_range(tmp_path):
+    """bffdcba6.1: a pin that lagged more than 200 commits still records the oldest commit's Plan-Box trailer."""
+    repo = tmp_path / "r"
+    repo.mkdir()
+    spike.must(repo, "init", "-q")
+    spike.must(repo, "config", "user.email", "t@example.com")
+    spike.must(repo, "config", "user.name", "t")
+    spike.must(repo, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "base")
+    base = spike.must(repo, "rev-parse", "HEAD")
+    box = "Plan-Box: %s#%s clauses=all\n" % (FX_PLAN, FX_OPEN)
+    spike.must(repo, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "old\n\n" + box)
+    for n in range(210):
+        spike.must(repo, "commit", "-q", "--allow-empty", "--no-gpg-sign", "-m", "plain %d" % n)
+    head = spike.must(repo, "rev-parse", "HEAD")
+    rows = lease._trailer_rows(repo, head, [base])
+    assert [(r["plan"], r["sig"]) for r in rows] == [(FX_PLAN, FX_OPEN)]
+    # Control: a range that excludes the commit carrying the trailer records nothing.
+    old = spike.must(repo, "rev-parse", "HEAD~210")
+    assert lease._trailer_rows(repo, head, [old]) == []
+
+
 RN_BOX = "Plan-Box: none -- fixture commit that serves no plan box\n"
 RN_NOTE = "Release-Note: Backups now resume after a dropped connection\n"
 
