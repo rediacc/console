@@ -190,6 +190,19 @@ function applyWorkers(project: SizedProject | undefined, workers: number): void 
   process.env[WORKERS_ENV] = String(workers);
 }
 
+/**
+ * Records this process's grant for the later projects of the same run. A grant that fixed a width (`held`, or `short` at one unleased worker) sets TAKEN_ENV, so a second project applies that number and leases nothing, rather than waiting out another WAIT_SECONDS; only a held grant marks tokens as held for child gates. `unusable` and `skipped` record nothing.
+ */
+export function recordGrant(lease: CoreLease): void {
+  if (lease.workers === undefined) return;
+  if (lease.state === 'held') {
+    process.env[CORES_ENV] = String(lease.workers);
+    process.env[HELD_ENV] = '1';
+  }
+  if (lease.state === 'held' || lease.state === 'short')
+    process.env[TAKEN_ENV] = String(lease.workers);
+}
+
 export default function setup(project?: SizedProject): () => void {
   const leaseVars = [WORKERS_ENV, CORES_ENV, HELD_ENV, TAKEN_ENV] as const;
   const outer = [...VARS, ...leaseVars].map((k) => [k, process.env[k]] as const);
@@ -202,11 +215,7 @@ export default function setup(project?: SizedProject): () => void {
       cwd: root ?? process.cwd(),
     });
     if (lease.workers !== undefined) applyWorkers(project, lease.workers);
-    if (lease.state === 'held' && lease.workers !== undefined) {
-      process.env[CORES_ENV] = String(lease.workers);
-      process.env[HELD_ENV] = '1';
-      process.env[TAKEN_ENV] = String(lease.workers);
-    }
+    recordGrant(lease);
   } else {
     applyWorkers(project, taken);
   }

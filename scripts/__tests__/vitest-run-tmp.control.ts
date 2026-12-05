@@ -20,7 +20,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { ramFilesystemIn, removeTree, shared } from '../lib/runtmp.js';
-import { holdCoreLease } from '../lib/vitest-run-tmp.js';
+import { holdCoreLease, recordGrant } from '../lib/vitest-run-tmp.js';
 
 const REPO = path.resolve(import.meta.dirname, '../..');
 const SETUP = path.join(REPO, 'scripts/lib/vitest-run-tmp.ts');
@@ -251,6 +251,36 @@ function leaseControls(): void {
   const deadline = Date.now() + 10_000;
   while (freeTokens(fullEnv) !== 2 && Date.now() < deadline) pause(50);
   check(freeTokens(fullEnv) === 2, 'lease: release() returns the tokens');
+
+  // A later project of the same run leases nothing after ANY grant that fixed a width, a short one included.
+  const envKeys = ['CI_RUNNER_CORES', 'CI_CORE_LEASE_HELD', 'REDIACC_VITEST_LEASE_WORKERS'] as const;
+  const keep = envKeys.map((k) => [k, process.env[k]] as const);
+  for (const k of envKeys) delete process.env[k];
+  recordGrant({ state: 'short', workers: 1, release: () => undefined });
+  check(
+    process.env.REDIACC_VITEST_LEASE_WORKERS === '1' &&
+      process.env.CI_CORE_LEASE_HELD === undefined &&
+      process.env.CI_RUNNER_CORES === undefined,
+    `lease: a short grant is recorded for the run's later projects, with no held-token marks (taken ${process.env.REDIACC_VITEST_LEASE_WORKERS}, held ${process.env.CI_CORE_LEASE_HELD})`
+  );
+  for (const k of envKeys) delete process.env[k];
+  recordGrant({ state: 'held', workers: 2, release: () => undefined });
+  check(
+    process.env.REDIACC_VITEST_LEASE_WORKERS === '2' &&
+      process.env.CI_CORE_LEASE_HELD === '1' &&
+      process.env.CI_RUNNER_CORES === '2',
+    'lease CONTROL: a held grant records the workers and the held-token marks'
+  );
+  for (const k of envKeys) delete process.env[k];
+  recordGrant({ state: 'unusable', release: () => undefined });
+  check(
+    envKeys.every((k) => process.env[k] === undefined),
+    'lease CONTROL: an unusable lease records nothing, so a later project asks again'
+  );
+  for (const [k, v] of keep) {
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
 
   // An unusable pool (its directory is a file) leaves the width alone; CI and an enclosing grant take no lease.
   const notDir = path.join(root, 'not-a-dir');
