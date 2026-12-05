@@ -1176,6 +1176,41 @@ function controlNumberedTitles(): void {
   }
 }
 
+/**
+ * CONTROL for ALLOWED_IDENTICAL_BY_LOCALE: each per-locale exemption holds in its own locale only. "Assistant" and
+ * "Notifications" pass in fr, "Account" passes in it, and the same English-identical value is still reported in
+ * every other locale (including fr "Account" and it "Assistant"), so an exemption that leaked to all locales is red.
+ */
+function controlLocaleIdenticalOnly(): void {
+  const failures: string[] = [];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'completeness-by-locale-control-'));
+  const en = { a: 'Assistant', n: 'Notifications', c: 'Account' };
+  try {
+    fs.writeFileSync(path.join(tmp, 'en.json'), JSON.stringify(en));
+    for (const lang of ['fr', 'it', 'de']) {
+      fs.writeFileSync(path.join(tmp, `${lang}.json`), JSON.stringify(en));
+    }
+    const stats = checkLocaleDir('control', tmp, true).stats;
+    const reported = (lang: string): string =>
+      [...(stats?.[lang]?.untranslatedKeys ?? [])].sort().join(',');
+    const expected: Record<string, string> = { fr: 'c', it: 'a,n', de: 'a,c,n' };
+    for (const [lang, keys] of Object.entries(expected)) {
+      if (reported(lang) !== keys) {
+        failures.push(
+          `${lang}: expected untranslated keys [${keys}], got [${reported(lang)}] (a=Assistant, n=Notifications, c=Account)`
+        );
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  if (failures.length > 0) {
+    console.error('\x1b[31m\u2717\x1b[0m CONTROL FAILED: per-locale identical exemptions are not scoped.');
+    for (const f of failures) console.error(`    ${f}`);
+    process.exit(1);
+  }
+}
+
 function main(): void {
   console.log('Translation Completeness Check');
   console.log('============================================================\n');
@@ -1184,6 +1219,7 @@ function main(): void {
   controlUntranslatedThreshold();
   controlMissingAndOrphanKeys();
   controlNumberedTitles();
+  controlLocaleIdenticalOnly();
 
   const allErrors: string[] = [];
   const allWarnings: string[] = [];
