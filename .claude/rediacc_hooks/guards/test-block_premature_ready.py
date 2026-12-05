@@ -38,6 +38,7 @@ RUN_TMP = runtmp.run_dir("guard-premature-ready-")
 
 VM_MARK = "needs a VERIFIED vm:check receipt covering the PR head"
 CI_MARK = "requires CI Complete = SUCCESS"
+MOVED_MARK = "head moved"
 
 GH_STUB = r"""#!/usr/bin/env python3
 import json, os, sys
@@ -51,8 +52,8 @@ if a[:2] == ["pr", "view"]:
     if os.environ.get("FX_HEAD_OID"):
         pr["headRefOid"] = os.environ["FX_HEAD_OID"]
     if "--jq" in a:
-        # The CI Complete conclusion alone, as the guard's earlier `--jq` filter asked for it.
-        print(os.environ["FX_CI"])
+        # The CI Complete conclusion and the head sha of the SAME read, as the guard's `--jq` filter asks for them; FX_CI_OID lets a case move the head between this read and the next.
+        print(os.environ["FX_CI"], os.environ.get("FX_CI_OID") or os.environ.get("FX_HEAD_OID", ""))
     else:
         print(json.dumps(pr))
     sys.exit(0)
@@ -132,7 +133,7 @@ READER_AWAY = (
 )
 
 
-def run(command, root, ci, oid_known, argv=None):
+def run(command, root, ci, oid_known, argv=None, ci_oid=""):
     env = dict(
         os.environ,
         PATH="%s:%s" % (STUB_DIR, os.environ["PATH"]),
@@ -141,6 +142,9 @@ def run(command, root, ci, oid_known, argv=None):
         TMPDIR=tempfile.mkdtemp(prefix="tmp-", dir=RUN_TMP),
     )
     env.pop("FX_HEAD_OID", None)
+    env.pop("FX_CI_OID", None)
+    if ci_oid:
+        env["FX_CI_OID"] = ci_oid
     if oid_known:
         env["FX_HEAD_OID"] = G._git(root, "rev-parse", "HEAD")
     payload = json.dumps(
@@ -180,6 +184,23 @@ for name, command, root, ci, oid_known, want, needle in CASES:
     )
     if not ok:
         print("    needle %r; stderr: %s" % (needle, err.strip().splitlines()[:6]))
+
+# The head moved between the CI read and the head read: the SUCCESS belongs to another sha, so the flip is refused whatever the receipt says.
+moved, moved_err = run(READY, CLI_VERIFIED, "SUCCESS", True, ci_oid="0" * 40)
+if moved and MOVED_MARK in moved_err:
+    print("head moved between the two reads                 want=BLOCKED  got=BLOCKED  ok")
+else:
+    print(
+        "*** FAIL *** head moved between the reads: blocked=%s stderr=%s"
+        % (moved, moved_err.strip().splitlines()[:3])
+    )
+    fails += 1
+same, same_err = run(
+    READY, CLI_VERIFIED, "SUCCESS", True, ci_oid=G._git(CLI_VERIFIED, "rev-parse", "HEAD")
+)
+if same:
+    print("*** FAIL *** unmoved head refused: %s" % same_err.strip().splitlines()[:3])
+    fails += 1
 
 broken = [
     sys.executable,

@@ -127,17 +127,24 @@ def run(ev):
                 "--repo",
                 GH_REPO,
                 "--json",
-                "statusCheckRollup",
+                "statusCheckRollup,headRefOid",
                 "--jq",
-                '[.statusCheckRollup[] | select(.name == "CI Complete")] | first | .conclusion // "ABSENT"',
+                '([.statusCheckRollup[] | select(.name == "CI Complete")] | first | .conclusion // "ABSENT") + " " + (.headRefOid // "")',
             ]
         )
+        # The verdict and the head it belongs to come from ONE read; the receipt below is checked against that head only.
+        conclusion, _, verdict_oid = conclusion.partition(" ")
         if conclusion != "SUCCESS":
             ev.warn(MESSAGE % (conclusion if conclusion != "" else "verification failed"))
             return hookio.DENY
 
         # The VM receipt the draft push deferred (ruling #c5ade565): the head from a second, retried read, judged in the tree holding it.
         number, head, oid = RECEIPT.pr_head(sel)
+        if oid != verdict_oid:
+            ev.warn(
+                MESSAGE % "the PR head moved between the CI read and the head read; run it again"
+            )
+            return hookio.DENY
         root = ev.env("CLAUDE_PROJECT_DIR") or commit_policy.toplevel(cwd) or cwd
         if RECEIPT.pr_vm_deny(ev, "gh pr ready", number or sel, MERGE._pr_tree(root, head), oid):
             return hookio.DENY
