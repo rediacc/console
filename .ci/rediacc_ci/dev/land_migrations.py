@@ -8,7 +8,7 @@ THE JOURNAL. `drizzle/meta/_journal.json` is rebuilt as HEAD's entries plus the 
 
 THE ORACLE. The same rules as private/account/tests/integration/migration-journal.test.ts, plus one it lacks: `when` strictly increases, `idx` equals position, the tags equal the `.sql` files, and no two files share a number prefix. HEAD is checked before anything is touched, the result before the commit.
 
-BENCH. A tag bench may have applied is never renumbered: bench applies migrations from whatever account checkout deployed it, so each `bench-*.json` record under `--records` (default `.ci/cache/live-deploys` of the console checkout) is read, and a renamed tag whose `.sql` file is present at the record's `submodules["private/account"].checkout` stops the landing. A record that cannot be read (bad JSON, no account checkout, a commit this repository lacks) stops it too, since the bench state is then unknown. `--bench-unapplied <tag>` is the lead's typed decision that bench has not applied that tag: the renumber goes on and the commit carries `Bench-Unapplied: <tag>`. `remote_tags` (the `wrangler d1 migrations list --remote` reading) may be passed by a caller holding the credentials; a tag listed there stops the same way.
+BENCH. A tag bench may have applied is never renumbered: bench applies migrations from whatever account checkout deployed it, so each `bench-*.json` record under `--records` (default `.ci/cache/live-deploys` of the console checkout) is read, and a renamed tag whose `.sql` file is present at the record's `submodules["private/account"].checkout` stops the landing. A records directory that does not exist, and a record that cannot be read (bad JSON, no account checkout, a commit this repository lacks), stop it too, since the bench state is then unknown. `--bench-unapplied <tag>` is the lead's typed decision that bench has not applied that tag: the renumber goes on and the commit carries `Bench-Unapplied: <tag>`. `remote_tags` (any iterable, read once; the `wrangler d1 migrations list --remote` reading) may be passed by a caller holding the credentials; a tag listed there stops the same way.
 
 Exit codes: 0 landed (one line per renumber), 1 stopped (the reason on stderr), 2 usage.
 """
@@ -162,7 +162,11 @@ def _plan(head_tags: list[str], added: list[str], renumber: bool) -> list[tuple[
 def _record_checkouts(records_dir) -> list[tuple[str, str]]:
     records_dir = pathlib.Path(records_dir)
     if not records_dir.is_dir():
-        return []
+        raise MigrationStopError(
+            "the bench records directory %s does not exist, so bench's applied migrations are unknown; "
+            "pass --records <dir> naming it, or rerun with --bench-unapplied <tag> once bench is known not to hold the tag"
+            % records_dir
+        )
     found = []
     for path in sorted(records_dir.glob(RECORD_GLOB)):
         try:
@@ -186,8 +190,9 @@ def _bench_check(repo, renames, records_dir, bench_unapplied, remote_tags) -> li
     pending = [t for t in old_tags if t not in allowed]
     if not pending:
         return waived
+    remote = None if remote_tags is None else set(remote_tags)
     for tag in pending:
-        if remote_tags is not None and tag in set(remote_tags):
+        if remote is not None and tag in remote:
             raise MigrationStopError(
                 "%s is applied on bench (wrangler d1 migrations list --remote); it is never renumbered"
                 % tag

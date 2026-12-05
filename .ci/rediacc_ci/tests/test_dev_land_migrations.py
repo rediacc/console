@@ -122,6 +122,7 @@ def test_two_leases_both_adding_0189_land_as_0189_and_the_next_free_number(repo,
     first = lease_commit(repo, "alpha")
     second = lease_commit(repo, "beta", when=1783800000005)
     records = tmp_path / "records"
+    records.mkdir()
 
     landed_first = lm.land_pick(repo, first, records_dir=records)
     assert landed_first.renames == []
@@ -206,6 +207,41 @@ def test_a_bench_record_without_the_tag_lets_the_renumber_go_on(repo, tmp_path):
     assert landed.renames == [("0189_beta", "0192_beta")]
 
 
+def test_a_missing_records_directory_stops_a_renumber_by_name(repo, tmp_path):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta")
+    lm.land_pick(repo, first, records_dir=tmp_path / "records")
+    head = sh(repo, "rev-parse", "HEAD")
+    with pytest.raises(lm.MigrationStopError, match=r"records directory .*does not exist"):
+        lm.land_pick(repo, second, records_dir=tmp_path / "records")
+    assert sh(repo, "rev-parse", "HEAD") == head
+
+
+def test_control_a_missing_records_directory_does_not_stop_a_waived_renumber(repo, tmp_path):
+    first = lease_commit(repo, "alpha")
+    second = lease_commit(repo, "beta")
+    lm.land_pick(repo, first, records_dir=tmp_path / "records")
+    landed = lm.land_pick(
+        repo, second, records_dir=tmp_path / "records", bench_unapplied=["0189_beta"]
+    )
+    assert landed.renames == [("0189_beta", "0192_beta")]
+
+
+def test_a_generator_of_remote_tags_is_checked_against_every_pending_tag(repo, tmp_path):
+    records = tmp_path / "records"
+    records.mkdir()
+    renames = [("0189_alpha", "0192_alpha"), ("0189_beta", "0193_beta")]
+    with pytest.raises(lm.MigrationStopError, match="0189_beta is applied on bench"):
+        lm._bench_check(repo, renames, records, [], (t for t in ["0189_beta"]))
+
+
+def test_control_remote_tags_naming_no_pending_tag_let_the_renumber_go_on(repo, tmp_path):
+    records = tmp_path / "records"
+    records.mkdir()
+    renames = [("0189_alpha", "0192_alpha"), ("0189_beta", "0193_beta")]
+    assert lm._bench_check(repo, renames, records, [], (t for t in ["0150_other"])) == []
+
+
 @pytest.mark.parametrize(
     "body",
     [
@@ -287,6 +323,7 @@ def test_the_renumber_rewrites_the_old_number_in_the_commit_own_source_paths(rep
     )
     second = lease_commit(repo, "beta", extra={"src/beta.ts": source})
     records = tmp_path / "records"
+    records.mkdir()
     lm.land_pick(repo, first, records_dir=records)
     landed = lm.land_pick(repo, second, records_dir=records)
     assert landed.renames == [("0189_beta", "0192_beta")]
@@ -309,6 +346,7 @@ def test_control_a_line_the_commit_did_not_add_keeps_heads_number(repo, tmp_path
     first = lease_commit(repo, "alpha", extra={"src/shared.ts": base + "// migration 0189 alpha\n"})
     second = lease_commit(repo, "beta", extra={"src/shared.ts": "// migration 0189 beta\n" + base})
     records = tmp_path / "records"
+    records.mkdir()
     lm.land_pick(repo, first, records_dir=records)
     lm.land_pick(repo, second, records_dir=records)
     assert (repo / "src/shared.ts").read_text() == (
@@ -323,6 +361,7 @@ def test_a_conflict_outside_the_journal_prints_a_commit_command_that_finishes_th
     repo, tmp_path
 ):
     records = tmp_path / "records"
+    records.mkdir()
     lm.land_pick(repo, lease_commit(repo, "alpha"), records_dir=records)
     sh(repo, "config", "user.name", "lease writer")
     sha = lease_commit(repo, "beta", extra={"scripts/keep.sh": "echo lease\n"})
@@ -363,6 +402,7 @@ def test_an_identical_line_heads_own_copy_holds_keeps_its_number(repo, tmp_path)
     first = lease_commit(repo, "alpha", extra={"src/shared.ts": base + note})
     second = lease_commit(repo, "beta", extra={"src/shared.ts": note + base})
     records = tmp_path / "records"
+    records.mkdir()
     lm.land_pick(repo, first, records_dir=records)
     lm.land_pick(repo, second, records_dir=records)
     assert (repo / "src/shared.ts").read_text() == (
@@ -376,6 +416,7 @@ def test_an_added_line_starting_with_plus_plus_is_still_rewritten(repo, tmp_path
     first = lease_commit(repo, "alpha")
     second = lease_commit(repo, "beta", extra={"src/loop.c": "++i; // migration 0189\n"})
     records = tmp_path / "records"
+    records.mkdir()
     lm.land_pick(repo, first, records_dir=records)
     lm.land_pick(repo, second, records_dir=records)
     assert (repo / "src/loop.c").read_text() == "++i; // migration 0192\n"

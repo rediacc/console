@@ -1018,7 +1018,7 @@ def test_a_journal_conflict_in_the_account_lands_with_the_gitlink_commit_after_i
 
 
 def test_two_leases_adding_one_migration_number_land_with_the_second_renumbered(
-    repo, account, monkeypatch
+    repo, account, monkeypatch, tmp_path
 ):
     """2026-12-03: two writers both numbered the same migration; the second lands as the next free number."""
     first = migration_commit(
@@ -1033,7 +1033,12 @@ def test_two_leases_adding_one_migration_number_land_with_the_second_renumbered(
     land_on_live(account, first)
     monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True)
     lines: list[str] = []
-    assert run.execute(account_plan(repo, account, [second]), emit=lines.append) == 0, lines
+    records = tmp_path / "records"
+    records.mkdir()
+    assert (
+        run.execute(account_plan(repo, account, [second]), emit=lines.append, records_dir=records)
+        == 0
+    ), lines
     assert sql_tags(account) == ["0001_init", "0002_users", "0003_alpha", "0004_beta"]
     assert (account / "tests/migration-0004-beta.test.ts").read_text() == "const t = '0004_beta';\n"
     assert "step renumber %s 0003_beta -> 0004_beta rc=0 0s" % ACCOUNT in lines, lines
@@ -1057,7 +1062,9 @@ def test_control_two_leases_with_one_number_and_renumbering_off_stop(repo, accou
     assert any(line.startswith("stop: ") and "0003" in line for line in lines), lines
 
 
-def test_a_schema_conflict_beside_a_migration_stops_naming_the_schema(repo, account, monkeypatch):
+def test_a_schema_conflict_beside_a_migration_stops_naming_the_schema(
+    repo, account, monkeypatch, tmp_path
+):
     """Both leases appended a table to schema.ts at one spot: the code file never unions, so the landing stops naming it."""
     first = migration_commit(
         account,
@@ -1073,7 +1080,12 @@ def test_a_schema_conflict_beside_a_migration_stops_naming_the_schema(repo, acco
     land_on_live(account, first)
     monkeypatch.setattr(run, "_land_gitlink", lambda *_a: True)
     lines: list[str] = []
-    assert run.execute(account_plan(repo, account, [second]), emit=lines.append) == 1
+    records = tmp_path / "records"
+    records.mkdir()
+    assert (
+        run.execute(account_plan(repo, account, [second]), emit=lines.append, records_dir=records)
+        == 1
+    )
     assert any(line.startswith("stop: ") and "src/db/schema.ts" in line for line in lines), lines
 
 
