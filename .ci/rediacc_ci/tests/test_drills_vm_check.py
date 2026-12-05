@@ -6442,6 +6442,16 @@ def test_v1_2_requires_b_mount_to_be_invisible_to_a() -> None:
     assert not vm_check.shell_refused("ls: cannot access '/other': No such file or directory", b)
 
 
+def test_v1_2_listing_accepts_the_stub_directory_refusal_naming_b_mount() -> None:
+    """The live refusal is `ls: cannot open directory '<mount>': Permission denied` inside a GENERAL_ERROR envelope; a listing that succeeds or a refusal naming another path stays a failure."""
+    b = "%s/guid-b" % vm_check.MOUNTS
+    env = '{ "message": "SSH exited with code 2: ls: cannot open directory \'%s\': Permission denied" }'
+    assert vm_check.listing_refused(env % b, b)
+    assert not vm_check.listing_refused(env % "/other", b)
+    assert not vm_check.listing_refused("", b)
+    assert not vm_check.shell_refused(env % b, b)
+
+
 def test_v1_2_visibility_row_fails_when_a_can_list_b(tmp_path: pathlib.Path) -> None:
     rc, out = run_merge(tmp_path, make_world(tmp_path, ro_breach=True))
     assert rc != 0

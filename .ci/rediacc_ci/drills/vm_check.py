@@ -140,6 +140,8 @@ GUARDED_FILE = ".rediacc.json"
 READ_ONLY = "Read-only file system"
 # Since the private repo view (PLAN-sandbox-tenant-separation RB, renet 20a7c86) another repo's mount is detached from a session, so its files are not there at all: the stronger refusal.
 NOT_VISIBLE = "No such file or directory"
+# The detached mount leaves a stub directory a session may traverse but not open: `ls -A <mount>` then fails with `cannot open directory '<mount>': Permission denied`, a genuine refusal as well.
+NOT_LISTABLE = "Permission denied"
 VSCODE_ABSENT = "VS Code not found"
 URI_PREFIX = "vscode-remote://ssh-remote+"
 SYNC_BIG_BYTES = 1024 * 1024
@@ -200,6 +202,14 @@ def shell_refused(text: str, path: str) -> bool:
     """True when a failed remote shell command was refused by the server's side: a read-only filesystem, or the other repo's file absent for NAMING `path`. A `No such file` line that names another path (ssh's own `Warning: Identity file ... not accessible`) is not a refusal."""
     lines = [ln for ln in text.splitlines() if not ln.lstrip().lower().startswith("warning:")]
     return any(READ_ONLY in ln or (NOT_VISIBLE in ln and path in ln) for ln in lines)
+
+
+def listing_refused(text: str, path: str) -> bool:
+    """True when a failed `ls` of another repo's mount was refused: any `shell_refused` form, or `Permission denied` on a line naming `path` (the detached mount's stub directory). A listing that succeeds, or a `Permission denied` naming another path, is not a refusal."""
+    if shell_refused(text, path):
+        return True
+    lines = [ln for ln in text.splitlines() if not ln.lstrip().lower().startswith("warning:")]
+    return any(NOT_LISTABLE in ln and path in ln for ln in lines)
 
 
 # The CLI's file-write guard, and the one override the V1.3 write rows pass (see THE RULES).
@@ -3941,7 +3951,7 @@ class VmCheck:
         self.check(
             "V1.2",
             "A cannot list B's mount (not visible to A's session)",
-            listing.rc != 0 and shell_refused(listing.text(), self.mount(b)),
+            listing.rc != 0 and listing_refused(listing.text(), self.mount(b)),
             listing,
             evidence=listing.text(),
         )
