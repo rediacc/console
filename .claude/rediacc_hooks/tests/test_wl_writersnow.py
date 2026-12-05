@@ -2128,7 +2128,8 @@ def test_plan_words_over_an_unreadable_queue_fail_the_round(wl) -> None:
         with pytest.raises(IsADirectoryError):
             CLI._survey_plans(wl.proj, ["fx"])
         got, _a = survey_cli(wl, "a.md", "fx")
-        assert got.rc != 0, got.out
+        assert got.rc == 1, (got.rc, got.out, got.err)
+        assert "IsADirectoryError" in got.err, got.err
         assert not (wl.proj / WN.LEDGER_REL).exists()
     finally:
         queue.rmdir()
