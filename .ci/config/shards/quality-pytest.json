@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T07:10:36.656Z",
+  "generatedAt": "2026-12-05T07:45:11.963Z",
   "legs": [
     {
       "index": 1,
@@ -761,6 +761,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_upload_repos_to_r2.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_wait_for_preview_worker.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_brief_facts.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_blame.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_followups.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_resolvers.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_pytest.py",
@@ -1216,6 +1217,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_deferrals.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_roster.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_b.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_red_unrouted.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_planfile.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stuck_and_blockers.py"
       ]
