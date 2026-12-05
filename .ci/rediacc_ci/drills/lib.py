@@ -545,6 +545,11 @@ class Drill:
 
     # ------------------------------------------------------------------ summary
 
+    def abort(self, reason: str) -> int:
+        """Record the reason a run stopped before its assertions finished as a failure and print the table, so an aborted drill still ends in a summary line."""
+        self._record("FAIL", reason)
+        return self.summary()
+
     def summary(self) -> int:
         """Print the table and return the exit status: non-zero on any failure, and under selftest ALSO when nothing failed."""
         elapsed = int(time.time()) - self.started_at
@@ -879,9 +884,12 @@ class Drill:
         if challenge:
             self.twofa_used = True
             query = urllib.parse.urlencode({"email": email})
-            code_body = self._request(
-                "GET", "%s/test/totp-code?%s" % (self.api_base(), query), None, None
-            )
+            url = "%s/test/totp-code?%s" % (self.api_base(), query)
+            status, code_body = self._request_status("GET", url, None, None)
+            if status == 429:
+                # Each login spends one 30 s step and the seam hands out at most the current and the next, so a third login inside a window is refused until the window turns. Wait it out and ask once more; a seam that still has no code fails below.
+                time.sleep(30 - (time.time() % 30) + 1)
+                status, code_body = self._request_status("GET", url, None, None)
             code = json_get(code_body, "code")
             if not code:
                 log.error("No TOTP code for %s (is the config store seeded?)" % email)

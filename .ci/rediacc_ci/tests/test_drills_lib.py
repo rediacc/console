@@ -774,7 +774,14 @@ class _Account(http.server.BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         self.seen.append(("GET", self.path, self.headers.get("Cookie") or ""))
         if "totp-code" in self.path:
-            self._reply({"code": "123456"})
+            if type(self).totp_refusals > 0:
+                type(self).totp_refusals -= 1
+                self._reply(
+                    {"error": "No unspent TOTP step left in this window; wait for the next"},
+                    status=429,
+                )
+            else:
+                self._reply({"code": "123456"})
         elif self.path.endswith("/auth/2fa/status"):
             self._reply({"enabled": self.enrolled or self.twofa})
         elif self.path.endswith("/portal/terms"):
@@ -809,6 +816,7 @@ def account(
 ) -> typing.Iterator[tuple[lib.Drill, http.cookiejar.CookieJar]]:
     _Account.seen = []
     _Account.twofa = False
+    _Account.totp_refusals = 0
     _Account.enrolled = False
     _Account.refuse_enable = False
     _Account.refuse_elevate = False
@@ -854,6 +862,46 @@ def test_the_headless_login_chain_completes_a_two_factor_challenge(
     assert drill.twofa_used is True
     verify = next(body for _m, path, body in _Account.seen if path.endswith("/auth/2fa/verify"))
     assert json.loads(verify) == {"challengeToken": "chal", "code": "123456"}
+
+
+def test_a_spent_totp_window_waits_for_the_next_step_instead_of_failing(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The seam answers 429 once a window's two steps are spent (a third login inside 30 s): the drill waits for the next window and asks again."""
+    drill, jar = account
+    _Account.twofa = True
+    _Account.totp_refusals = 1
+    sleeps: list[float] = []
+    monkeypatch.setattr(lib.time, "sleep", sleeps.append)
+    assert drill.account_session("a@b.c", "pw", jar)
+    assert len(sleeps) == 1
+    assert 0 < sleeps[0] <= 31
+    verify = next(body for _m, path, body in _Account.seen if path.endswith("/auth/2fa/verify"))
+    assert json.loads(verify)["code"] == "123456"
+
+
+def test_a_totp_seam_that_never_answers_still_fails_by_name(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    drill, jar = account
+    _Account.twofa = True
+    _Account.totp_refusals = 99
+    monkeypatch.setattr(lib.time, "sleep", lambda _s: None)
+    assert not drill.account_session("a@b.c", "pw", jar)
+
+
+def test_an_aborted_drill_still_prints_a_summary_with_the_reason(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    drill = lib.Drill("t")
+    assert drill.abort("login failed for x") == 1
+    out = capsys.readouterr().out
+    assert "drill t summary" in out
+    assert "FAIL" in out
+    assert "login failed for x" in out
+    assert "drill t FAILED" in out
 
 
 def _accept_calls() -> list[str]:
