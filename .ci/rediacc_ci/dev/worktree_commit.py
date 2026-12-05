@@ -1,28 +1,39 @@
-"""`./run.sh worktree commit --msg <file> -- <paths>`: the lease's one non-compound commit call (PLAN-landing-all D2).
+"""`./run.sh worktree commit --msg <-|file> -- <paths>`: the lease's one non-compound commit call (PLAN-landing-all D2).
 
-It adds and commits exactly the named paths with the pathspec form, so every commit hook (the `commit-msg` trailer check included) stays in force. Outside a lease, with no paths or with a missing message file it refuses and writes nothing.
+It adds and commits exactly the named paths with the pathspec form, so every commit hook (the `commit-msg` trailer check included) stays in force. Outside a lease, with no paths, or with a message it does not admit it refuses and writes nothing.
+
+The message is bound to the lease (PR-TASK 29d3123a, operator ruling ASKED:2026-12-05): every lease of one session shares one temp dir, and 9226677582 landed with another writer's message file picked up from it. So the message comes from stdin (`--msg -`) or from a regular file whose real path sits directly in this tree's own `$(git rev-parse --git-dir)/lease-msg/`; a symlink, a `..` that leaves that directory, or any other path is refused before anything is staged. A lease-msg file is removed once its commit succeeds, so the next commit cannot reuse it.
 """
 
 from __future__ import annotations
 
 import os
-import pathlib
+import sys
 
 from rediacc_ci import log
 from rediacc_ci.dev import git_bounded
 from rediacc_ci.dev import worktree_spike as spike
 
 COMMIT_HELP = """\
-Usage: ./run.sh worktree commit --msg <file> -- <path>...
+Usage: ./run.sh worktree commit --msg <-|file> -- <path>...
 
 Run inside a lease tree (the console or a submodule tree). `git add` and then
-`git commit -F <file> -- <paths>` for exactly the named paths; every git hook
+`git commit -F <msg> -- <paths>` for exactly the named paths; every git hook
 runs as for a typed commit, so a message without its Plan-Box trailer is refused.
-Outside a lease, with no path or with a missing message file nothing is written.
+The message is `--msg -` (read from stdin) or a file under this tree's own
+`$(git rev-parse --git-dir)/lease-msg/`, which is removed after the commit.
+Outside a lease, with no path, or with any other message path nothing is written.
 """
 
+#: The directory, inside the tree's own git dir, a message file must sit in.
+LEASE_MSG_DIR = "lease-msg"
+ALLOWED_FORMS = (
+    "`--msg -` (the message on stdin) or `--msg $(git rev-parse --git-dir)/%s/<name>`"
+    % LEASE_MSG_DIR
+)
 
-def _git(cwd, *args):
+
+def _git(cwd, *args, stdin=None):
     """`git <args>` in `cwd` under the caller's own identity.
 
     NOT `spike.git`: that helper fills `spike <spike@example.invalid>` whenever the environment names no identity, which is right for a fixture on a runner with no git configuration and wrong here, where it overrode the configured `user.email`. 79 of the last 400 commits on 1121-1 carried the fixture author that way (the land's cherry-pick keeps the author). An identity the environment does set, and the configuration otherwise, reach git untouched.
@@ -37,11 +48,42 @@ def _git(cwd, *args):
         text=True,
         errors="replace",
         timeout=spike.GIT_TIMEOUT,
+        **({"input": stdin} if stdin is not None else {}),
     )
 
 
+def _message(cwd, msg):
+    """`(message file, stdin text, "")`, or `("", "", the refusal)`. Exactly one of the first two is set on success."""
+    if msg == "-":
+        text = sys.stdin.read()
+        if not text.strip():
+            return "", "", "`--msg -` read an empty message from stdin"
+        return "", text, ""
+    found = _git(cwd, "rev-parse", "--absolute-git-dir")
+    if found.timed_out:
+        return "", "", "git rev-parse timed out after %ss" % spike.GIT_TIMEOUT
+    git_dir = found.stdout.strip() if found.returncode == 0 else ""
+    if not git_dir:
+        return "", "", "the git dir of %s cannot be read: %s" % (cwd, (found.stderr or "").strip())
+    allowed = os.path.join(os.path.realpath(git_dir), LEASE_MSG_DIR)
+    given = os.path.join(cwd, msg)
+    real = os.path.realpath(given)
+    if os.path.islink(given) or os.path.dirname(real) != allowed:
+        return (
+            "",
+            "",
+            (
+                "message path %s (real path %s) is not a file directly under %s/; the message comes from %s, never a shared temp dir"
+                % (msg, real, allowed, ALLOWED_FORMS)
+            ),
+        )
+    if not os.path.isfile(real):
+        return "", "", "message file %s does not exist" % msg
+    return real, "", ""
+
+
 def _parse(args):
-    """`((message file, paths), "")`, or `(None, the refusal)`."""
+    """`((the --msg value, paths), "")`, or `(None, the refusal)`."""
     rest = list(args)
     msg = ""
     while rest and rest[0] != "--":
@@ -51,7 +93,7 @@ def _parse(args):
         else:
             return None, "unknown or incomplete option: %s" % arg
     if not msg:
-        return None, "--msg <file> is required"
+        return None, "--msg <-|file> is required"
     targets = rest[1:] if rest else []
     if not targets:
         return None, "name the paths after `--`"
@@ -70,10 +112,10 @@ def cmd_commit(args):
             "refused: %s is in no lease tree; commit there with the usual pathspec form" % cwd
         )
         return 1
-    if not pathlib.Path(msg).is_file():
-        log.error("refused: message file %s does not exist" % msg)
+    msg_file, text, problem = _message(cwd, msg)
+    if problem:
+        log.error("refused: %s" % problem)
         return 1
-    msg = os.path.realpath(msg)
     # A path already removed with `git rm` is in no index entry and not on disk, so `git add` refuses it; the commit pathspec still names it and records the deletion. `-A` stages a deletion made without `git rm`. Only the named paths are ever passed.
     stageable = []
     for t in targets:
@@ -87,8 +129,9 @@ def cmd_commit(args):
         if probe.returncode == 0:
             stageable.append(t)
     adds = (("add", "-A", "--", *stageable),) if stageable else ()
-    for step in (*adds, ("commit", "-q", "-F", msg, "--", *targets)):
-        done = _git(cwd, *step)
+    commit = ("commit", "-q", "-F", msg_file or "-", "--", *targets)
+    for step in (*adds, commit):
+        done = _git(cwd, *step, stdin=text if step is commit and not msg_file else None)
         if done.timed_out:
             log.error(
                 "refused: git %s timed out after %ss%s"
@@ -106,4 +149,11 @@ def cmd_commit(args):
                 "refused: git %s failed: %s" % (step[0], (done.stderr or done.stdout).strip())
             )
             return done.returncode or 1
+    if msg_file:
+        try:
+            os.unlink(msg_file)
+        except OSError as exc:
+            log.warn(
+                "the commit landed but its message file %s was not removed: %s" % (msg_file, exc)
+            )
     return 0

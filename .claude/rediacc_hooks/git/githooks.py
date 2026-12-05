@@ -220,6 +220,7 @@ def commit_msg(argv: list[str]) -> int:
         or lease_pr_task_refusal(msg, repo)
         or lease_plan_box_refusal(msg, repo)
         or lease_owns_reported_refusal(msg, repo)
+        or lease_message_paths_refusal(msg, repo, paths)
         or release_note_refusal(msg, repo, paths)
         or pr_freeze_refusal(msg, repo, branch, paths)
     )
@@ -434,6 +435,71 @@ def lease_owns_reported_refusal(msg: str, repo: str) -> int:
             % (done.returncode, done.stderr.strip()[-300:])
         )
     return 0
+
+
+# A LEASE COMMIT'S MESSAGE DESCRIBES ITS OWN DIFF (PR-TASK 29d3123a, operator ruling ASKED:2026-12-05). Every lease of one session shares one temp dir (`worktree_lease.lease_tmpdir` keys it on the first 8 characters of the id), and 9226677582 landed with another writer's message file because nothing tied a message to the paths it was committed with. In a lease tree the message's `Owns-Reported:` globs must match at least one staged path; a message with no
+# usable `Owns-Reported:` glob must name the basename or the parent directory of at least one staged path somewhere in its text. A submodule lease's staged paths are submodule-relative, so each is also tried with the submodule's superproject path in front (`private/account/src/x.ts`), the form a console-relative glob names. The globs are normalised and compiled by `wl_planconc` (`normalize_owns`, `glob_regex`), the reader of a plan's `Owns:`; a module that cannot load REFUSES as UNCHECKED. A commit with no staged path has no diff to describe and is not judged.
+OWNS_REPORTED_VALUE_RE = re.compile(r"(?m)^Owns-Reported:[ \t]*(.*)$")
+
+
+def _planconc():
+    """`wl_planconc`, imported with `.claude/hooks/stop` on sys.path for the import only."""
+    stop = str(sp.STOP_DIR)
+    inserted = sp.on_sys_path(stop)
+    try:
+        return importlib.import_module("wl_planconc")
+    finally:
+        if inserted and stop in sys.path:
+            sys.path.remove(stop)
+
+
+def _named_in(text: str, token: str) -> bool:
+    """`token` appears in `text` with no path-name character glued to either side."""
+    return bool(re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(token), text))
+
+
+def lease_message_paths_refusal(msg: str, repo: str, paths: list[str]) -> int:
+    lease = cp.lease_root(repo) if repo else ""
+    if not lease or not paths:
+        return 0
+    prefix = _release_repo(repo)
+    candidates = {p: [p] if prefix == "console" else [p, "%s/%s" % (prefix, p)] for p in paths}
+    raw = [
+        g for value in OWNS_REPORTED_VALUE_RE.findall(msg) for g in re.split(r"[,\s]+", value) if g
+    ]
+    try:
+        pc = _planconc()
+        globs, _problems = pc.normalize_owns(raw)
+        patterns = [pc.glob_regex(g) for g in globs]
+    except (OSError, ImportError, SyntaxError, ValueError, re.error) as exc:
+        return _refuse(
+            "UNCHECKED: the message-to-diff check could not load wl_planconc (%s)." % exc
+        )
+    shown = ", ".join(paths[:8]) + (" (+%d more)" % (len(paths) - 8) if len(paths) > 8 else "")
+    if patterns:
+        if any(pat.match(c) for cs in candidates.values() for c in cs for pat in patterns):
+            return 0
+        return _refuse(
+            "this lease commit's message does not describe its diff: no `Owns-Reported:` glob\n"
+            "(%s) matches a staged path (%s). A message file written for another lease reads\n"
+            "this way (9226677582). Pass the message with `--msg -` or from\n"
+            "`$(git rev-parse --git-dir)/lease-msg/<name>`, and name this commit's own paths."
+            % (", ".join(globs), shown)
+        )
+    for cs in candidates.values():
+        for c in cs:
+            parent = posixpath.dirname(c)
+            tokens = [posixpath.basename(c)] + (
+                [parent, posixpath.basename(parent)] if parent else []
+            )
+            if any(_named_in(msg, t) for t in tokens):
+                return 0
+    return _refuse(
+        "this lease commit's message does not describe its diff: it has no `Owns-Reported:`\n"
+        "glob, and no staged path's file name or parent directory appears in it (%s). A\n"
+        "message file written for another lease reads this way (9226677582). Add\n"
+        "`Owns-Reported: <globs of this commit's paths>` to the message." % shown
+    )
 
 
 # A CUSTOMER-FACING COMMIT CARRIES ITS RELEASE NOTE (agent/plans/PLAN-release-notes.md, box RN2). `feat`, `fix` and `perf` commits on a customer path need `Release-Note: <customer text>` or `Release-Note: none -- <reason>`; the grammar, the requirement rule and the internal path lists are `release_notes.py`, loaded by file (it imports only the standard library at load) so this hook, the land check and the CI gate agree. The repo the commit lands in is `console`, or the submodule path (`private/account`, `private/renet`) read from its superproject; the staged paths are relative to that repo's root.

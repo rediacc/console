@@ -983,6 +983,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_githook_generated_artifacts.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_githook_hotfix_push_protected_branch.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_githook_lease_landing_owned.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_githook_lease_message_paths.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_githook_lease_trailers.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_githook_plan_box.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_githook_pr_freeze.py | (none) | via pytest (testpaths) | py |

@@ -191,7 +191,12 @@ def test_plan_box_hook_runs_under_a_real_git_commit(repos):
     assert refused.returncode != 0
     assert "no Plan-Box trailer" in refused.stderr
     admitted = subprocess.run(
-        [*base, BODY + "PR-TASK: 1d805023\nPlan-Box: PLAN-fx.md#%s clauses=all\n" % OPEN_SIG],
+        [
+            *base,
+            BODY
+            + "PR-TASK: 1d805023\nPlan-Box: PLAN-fx.md#%s clauses=all\nOwns-Reported: f.txt\n"
+            % OPEN_SIG,
+        ],
         cwd=str(lease),
         env=env,
         capture_output=True,
@@ -283,7 +288,7 @@ def test_pr_task_hook_runs_under_a_real_git_commit(epics):
     assert refused.returncode != 0
     assert "carries no PR-TASK trailer" in refused.stderr
     admitted = subprocess.run(
-        [*base, BODY + "PR-TASK: %s\n" % EPIC + NONE_BOX],
+        [*base, BODY + "PR-TASK: %s\n" % EPIC + NONE_BOX + "Owns-Reported: g.txt\n"],
         cwd=str(lease),
         env=env,
         capture_output=True,
