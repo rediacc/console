@@ -52,7 +52,7 @@ import { type RequestTiming, requestTimingOf } from '../request-timing.js';
 import { createRunIndex, type JobFollow, RunStream } from '../run-index.js';
 import { setSealedContext } from '../sealed-channel.js';
 
-// Set before the imports above read it, put back when the file is done.
+// Set for the tests below (the telemetry check reads it when it runs, not when imported), put back when the file is done.
 afterAll(() => {
   if (TELEMETRY_BEFORE === undefined) delete process.env.REDIACC_TELEMETRY_DISABLED;
   else process.env.REDIACC_TELEMETRY_DISABLED = TELEMETRY_BEFORE;
