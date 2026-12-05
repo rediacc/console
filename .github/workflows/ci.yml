@@ -647,6 +647,62 @@ jobs:
           script: return await require('./.ci/scripts/ci/label-guide-comment.cjs')({github, context, core})
 
   # ============================================================================
+  # PLAN GROUPS (operator rulings 2026-12-05, merge groups R2/R3/D4)
+  # Dependencies: [initialize]; NOTHING needs this job but ci-complete.
+  #
+  # Judges the PR's plan groups (rediacc_ci.quality.plan_groups): a group whose wiring
+  # is present may not merge with a box open. It is a top-level job and not a step of
+  # ci-quality.yml's quality-branch because quality, review-gate, package-tests and the
+  # stage jobs all `needs: quality`, so a red step there would SKIP half the run. Here
+  # a red verdict fails CI Complete and stops nothing else (R3): `!cancelled()` runs it
+  # on a red initialize too, and the watchdog excludes "Plan Groups" so it never starts
+  # a cancel. ci-complete holds it HARD on a pull_request and soft elsewhere.
+  # ============================================================================
+  plan-groups:
+    name: Plan Groups
+    needs: [initialize]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ !cancelled() }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Fetch secrets from Bitwarden
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            GITHUB_APP_PRIVATE_KEY > BWS_GITHUB_APP_PRIVATE_KEY
+            GITHUB_APP_ID > BWS_APP_ID
+
+      - uses: ./.github/actions/app-token
+        id: app-token
+        with:
+          client-id: ${{ env.BWS_APP_ID }}
+          private-key: ${{ env.BWS_GITHUB_APP_PRIVATE_KEY }}
+          preset: readonly
+          repositories: console,renet,account,elite,homebrew-tap
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          submodules: true
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Judge the plan groups
+        # A push, a schedule and a dispatch have no base to judge against: the check is a pull_request one and
+        # passes there by skipping its own step, which ci-complete forgives off a pull_request.
+        if: github.event_name == 'pull_request'
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.plan_groups --base "origin/${BASE_REF}" --head HEAD --pr "${PR_NUMBER}"
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PLAN_GROUPS_DRAFT: ${{ github.event.pull_request.draft }}
+
+  # ============================================================================
   # COLUMN 2: QUALITY
   # Jobs: quality (reusable workflow)
   # Dependencies: [initialize]
@@ -2093,7 +2149,7 @@ jobs:
     # `CI Complete` reports success while a release-state assertion failed on
     # main. It is soft-required, because it legitimately skips on every PR
     # (it is gated on push-to-main plus a release channel).
-    needs: [duplicate-run, initialize, label-guide, run-sh-tests, quality, review-gate, build-docker, build-devcontainer, build-docker-fast, build-cli, package-tests, check-release-state, cd-preflight, stage-artifacts-release, stage-artifacts, validate-install, validate-promote, tests, elite-run-test, ops-tests, windows-lane, update-flow-test, deploy-preview, smoke-test-preview, breakpoint-lifecycle, e2e-dependency-probe]
+    needs: [duplicate-run, initialize, plan-groups, label-guide, run-sh-tests, quality, review-gate, build-docker, build-devcontainer, build-docker-fast, build-cli, package-tests, check-release-state, cd-preflight, stage-artifacts-release, stage-artifacts, validate-install, validate-promote, tests, elite-run-test, ops-tests, windows-lane, update-flow-test, deploy-preview, smoke-test-preview, breakpoint-lifecycle, e2e-dependency-probe]
     timeout-minutes: 5
     # Job-level permissions REPLACE the workflow defaults, so contents and
     # packages are restated. actions: read is for the shadow reconciliation
@@ -2128,6 +2184,7 @@ jobs:
         env:
           POINTER_BUMP_ONLY: ${{ needs.initialize.outputs.pointer_bump_only }}
           RESULT_INITIALIZE: ${{ needs.initialize.result }}
+          RESULT_PLAN_GROUPS: ${{ needs.plan-groups.result }}
           RESULT_LABEL_GUIDE: ${{ needs.label-guide.result }}
           RESULT_RUN_SH_TESTS: ${{ needs.run-sh-tests.result }}
           RESULT_BUILD_DOCKER: ${{ needs.build-docker.result }}

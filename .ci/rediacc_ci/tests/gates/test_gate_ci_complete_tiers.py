@@ -83,6 +83,7 @@ TWIN_BASELINE_NAMES = frozenset(
         "BREAKPOINT_LIFECYCLE",
         "E2E_DEPENDENCY_PROBE",
         "CD_PREFLIGHT",
+        "PLAN_GROUPS",
     }
 )
 

@@ -26,6 +26,29 @@ def all_green() -> dict[str, str]:
     return env
 
 
+# Env keys the retired twin never read. They are removed from the twin's side (its goldens are keyed by the env it saw) and the one line the port adds for them is accounted for explicitly, never by loosening the byte comparison.
+TWIN_BLIND = ("RESULT_PLAN_GROUPS", "GITHUB_EVENT_NAME")
+
+
+def twin_view(env: dict[str, str]) -> dict[str, str]:
+    return {k: v for k, v in env.items() if k not in TWIN_BLIND}
+
+
+def without_plan_groups_line(stderr: str, env_extra: dict[str, str]) -> str:
+    """Drop the port's own PLAN_GROUPS finding so the rest compares byte for byte.
+
+    The drop is asserted, not assumed: when the env leaves PLAN_GROUPS unset the port MUST have printed one line for it (otherwise an unset result would read as green), and when it is set to an acceptable value it must have printed none.
+    """
+    lines = stderr.splitlines(keepends=True)
+    hits = [ln for ln in lines if "PLAN_GROUPS:" in ln]
+    if env_extra.get("RESULT_PLAN_GROUPS"):
+        assert not hits, "an acceptable PLAN_GROUPS must print nothing: %r" % (hits,)
+    else:
+        assert len(hits) == 1, "an unset PLAN_GROUPS must be a finding: %r" % (hits,)
+        assert "<unset>" in hits[0]
+    return "".join(ln for ln in lines if "PLAN_GROUPS:" not in ln)
+
+
 def run_both(
     env_extra: dict[str, str],
     *,
@@ -33,7 +56,7 @@ def run_both(
     twin_stand_in: tuple[int, str, str] | None = None,
 ) -> tuple[tuple[int, str, str], tuple[int, str, str]]:
     """`twin_stand_in` is what the retired twin answered where the port deliberately differs: it is the answer a `regolden --source port` run records for the twin's side, so a delta case survives a re-record."""
-    old_env = diff.env_for(**env_extra)
+    old_env = diff.env_for(**twin_view(env_extra))
     new_env = diff.env_for(**env_extra, PYTHONPATH=".ci", PYTHONDONTWRITEBYTECODE="1")
     old = diff.twin_streams(
         TWIN,
@@ -47,6 +70,9 @@ def run_both(
         ),
     )
     new = diff.bash_streams("python3 -m %s" % MODULE, env=new_env, tty=tty, timeout=30)
+    new = (new[0], new[1], without_plan_groups_line(new[2], env_extra))
+    if new[0] == 1 and old[0] == 0 and twin_stand_in is None:
+        raise AssertionError("the port went red where the twin was green: %r" % (new,))
     return old, new
 
 
@@ -73,8 +99,8 @@ def test_every_unset_variable_is_a_failure_not_a_pass() -> None:
     assert old[2].endswith(
         "✗ One or more CI jobs did not reach an acceptable conclusion (see above)\n"
     )
-    # 5 hard + 16 soft + the trailing summary line.
-    assert len(old[2].splitlines()) == len(port.HARD_REQUIRED) + len(port.SOFT_REQUIRED) + 1
+    # The twin knows every tier member but PLAN_GROUPS: its hard + soft lines + the trailing summary line.
+    assert len(old[2].splitlines()) == len(port.HARD_REQUIRED) + len(port.SOFT_REQUIRED) - 1 + 1
 
 
 def test_an_empty_string_counts_as_unset_on_both_sides() -> None:
@@ -177,7 +203,7 @@ def test_pointer_bump_is_the_exact_string_true() -> None:
 
 
 def test_arguments_are_ignored_by_both() -> None:
-    old_env = diff.env_for(**all_green())
+    old_env = diff.env_for(**twin_view(all_green()))
     new_env = diff.env_for(**all_green(), PYTHONPATH=".ci", PYTHONDONTWRITEBYTECODE="1")
     old = diff.twin_streams(
         TWIN,
@@ -198,3 +224,65 @@ def test_colour_on_a_terminal_is_byte_identical() -> None:
     assert old[0] == new[0] == 1
     assert diff.escape_bytes(old[2]) > 0, "the twin printed no colour on a tty"
     assert new[2] == old[2]
+
+
+# ---------------------------------------------------------------------------
+# PLAN_GROUPS (MG4): the top-level `plan-groups` job. HARD on a pull_request, soft (success or skipped) on every other event. The retired twin predates it, so these cases drive the port alone.
+# ---------------------------------------------------------------------------
+
+
+def port_only(env_extra: dict[str, str]) -> tuple[int, str, str]:
+    env = diff.env_for(**env_extra, PYTHONPATH=".ci", PYTHONDONTWRITEBYTECODE="1")
+    return diff.bash_streams("python3 -m %s" % MODULE, env=env, timeout=30)
+
+
+def plan_groups_env(event: str, verdict: str) -> dict[str, str]:
+    env = all_green()
+    env["GITHUB_EVENT_NAME"] = event
+    env["RESULT_PLAN_GROUPS"] = verdict
+    return env
+
+
+def test_plan_groups_failure_reds_a_pull_request() -> None:
+    rc, _out, err = port_only(plan_groups_env("pull_request", "failure"))
+    assert rc == 1
+    assert "✗ PLAN_GROUPS: failure (hard-required, must be 'success')\n" in err
+
+
+def test_plan_groups_skipped_reds_a_pull_request() -> None:
+    """HARD means a skip is red too: a plan check that never ran is not a pass."""
+    rc, _out, err = port_only(plan_groups_env("pull_request", "skipped"))
+    assert rc == 1
+    assert "✗ PLAN_GROUPS: skipped (hard-required" in err
+
+
+def test_plan_groups_success_passes_a_pull_request() -> None:
+    rc, _out, err = port_only(plan_groups_env("pull_request", "success"))
+    assert (rc, err) == (0, "✓ All CI jobs passed successfully!\n")
+
+
+def test_plan_groups_skipped_passes_a_push() -> None:
+    rc, _out, err = port_only(plan_groups_env("push", "skipped"))
+    assert (rc, err) == (0, "✓ All CI jobs passed successfully!\n")
+
+
+def test_plan_groups_failure_still_reds_a_push() -> None:
+    rc, _out, err = port_only(plan_groups_env("push", "failure"))
+    assert rc == 1
+    assert "✗ PLAN_GROUPS: failure (soft-required, must be 'success' or 'skipped')\n" in err
+
+
+def test_plan_groups_unset_reds_on_both_kinds_of_event() -> None:
+    for event in ("pull_request", "push", ""):
+        env = plan_groups_env(event, "")
+        rc, _out, err = port_only(env)
+        assert rc == 1, event
+        assert "✗ PLAN_GROUPS: <unset> (" in err, event
+
+
+def test_plan_groups_stays_hard_on_a_pointer_bump_pull_request() -> None:
+    env = plan_groups_env("pull_request", "failure")
+    env["POINTER_BUMP_ONLY"] = "true"
+    rc, _out, err = port_only(env)
+    assert rc == 1
+    assert "✗ PLAN_GROUPS: failure (hard-required" in err
