@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 
 import pytest
 
@@ -92,7 +93,7 @@ import wl_cli, wl_planconc
 seen = []
 wl_planconc.live_plans = lambda cwd, *_a: seen.append(cwd) or {}
 wl_cli._live_plans_here(object(), "sid")
-print(json.dumps({"plans": seen, "task": wl_cli._task_root_here(), "cwd": os.getcwd()}))
+print(json.dumps({"plans": seen, "task": wl_cli._task_root_here(), "cwd": os.getcwd(), "exe": sys.executable}))
 """
 
 
@@ -103,8 +104,14 @@ def test_wl_cli_reads_start_at_repo_in_a_subprocess_from_a_foreign_cwd(tmp_path)
     foreign = tmp_path / "foreign"
     foreign.mkdir()
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+    # A stub `python3` first on PATH: a probe launched by bare name runs it and fails, so only the suite's own interpreter passes.
+    stub = tmp_path / "bin"
+    stub.mkdir()
+    (stub / "python3").write_text("#!/bin/sh\necho wrong interpreter >&2\nexit 99\n")
+    (stub / "python3").chmod(0o755)
+    env["PATH"] = str(stub) + os.pathsep + env.get("PATH", "")
     run = subprocess.run(
-        ["python3", "-c", _PROBE % stop],
+        [sys.executable, "-c", _PROBE % stop],
         check=False,
         cwd=foreign,
         env=env,
@@ -115,7 +122,6 @@ def test_wl_cli_reads_start_at_repo_in_a_subprocess_from_a_foreign_cwd(tmp_path)
     got = json.loads(run.stdout.strip().splitlines()[-1])
     assert os.path.realpath(got["cwd"]) == str(foreign.resolve())
     assert [os.path.realpath(p) for p in got["plans"]] == [repo]
-    assert got["task"].endswith(_munge(repo)) or got["task"].endswith(
-        _munge(stop.split("/.claude/")[0])
-    )
+    assert got["task"].endswith(_munge(repo))
+    assert os.path.realpath(got["exe"]) == os.path.realpath(sys.executable)
     assert _munge(foreign.resolve()) not in got["task"]
