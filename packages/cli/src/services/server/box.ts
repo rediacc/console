@@ -127,8 +127,7 @@ export async function readBundle(
 const STDERR_TAIL_LINES = 6;
 const STDERR_TAIL_CHARS = 600;
 // The keyword must be the whole key (`token_count` is a counter and stays), optionally quoted (JSON form).
-// The value is masked whole: a quoted string up to its closing quote, otherwise the rest of the line, so
-// `Authorization: Bearer abc` loses the scheme and the credential alike.
+// The value is masked whole: a quoted string up to its closing quote, otherwise the rest of the line, so `Authorization: Bearer abc` loses the scheme and the credential alike.
 const SECRET_LINE =
   /(["']?(?:pass(?:word|phrase)?|secret|token|api[-_]?key|authorization|credential|private[-_]?key)["']?)(\s*[=:]\s*)(?:"[^"]*"|'[^']*'|.+)/gi;
 

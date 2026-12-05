@@ -406,10 +406,8 @@ export function resolve(
   const isRemoval = (op: { pointer: string; value: unknown }): boolean =>
     op.value === undefined && isListEntryPointer(result.merged, op.pointer);
   // Keeping the remote side of an entry the remote removed leaves it absent: nothing to remove.
-  // Sets into one list run lowest index first: an entry past the end is pushed, so a later index
-  // placed first would take a lower slot and be overwritten (review 026b8e8a.2). The order is a
-  // total one: each list's entries form a group placed where its first entry appeared, sorted by
-  // index inside the group, and every other set keeps its own position.
+  // Sets into one list run lowest index first: an entry past the end is pushed, so a later index placed first would take a lower slot and be overwritten (review 026b8e8a.2).
+  // The order is a total one: each list's entries form a group placed where its first entry appeared, sorted by index inside the group, and every other set keeps its own position.
   const parentOf = (pointer: string): string =>
     pointer.slice(0, pointer.lastIndexOf("/"));
   const keptSets = ops.filter(
