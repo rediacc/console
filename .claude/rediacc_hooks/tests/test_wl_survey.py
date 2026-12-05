@@ -602,6 +602,72 @@ def test_the_surveys_staffing_order_is_byte_identical_to_the_hooks(root, tmp_pat
     assert "worklist.py --tick d778be9d 18e8c32e 'until lease:320 landed, hold released'" in verb
 
 
+def _cluster_hold(cluster_id):
+    """An open `runner-hold:<cluster-id>` item waiting on lease 320, the way a cluster another lease owns is held."""
+    return {
+        "id": "c1a55e01",
+        "state": " ",
+        "owner": "d778be9d",
+        "text": "runner-hold:%s until:lease:320 -- lease 320 owns its files" % cluster_id,
+        "first": "2026-12-04T05:30:00Z",
+        "upd": "2026-12-04T05:30:00Z",
+    }
+
+
+def _hook_order(tmp_path, model, items, resolve):
+    survey = tmp_path / "survey-r1.md"
+    survey.write_text(S.render(model), encoding="utf-8")
+    row = WN.append_round(tmp_path, ME, str(survey), NOW - datetime.timedelta(minutes=5))
+    cap = WN.capacity(
+        WN.read_rounds(tmp_path),
+        ME,
+        tmp_path,
+        items,
+        0,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        ready=list,
+        resolve=resolve,
+    )
+    verb = S.staffing_order(model, round_id=row["round"], survey=str(survey), me8=ME[:8])
+    return WN.staffing_order(cap), verb
+
+
+def test_a_held_cluster_is_absent_from_the_surveys_staffing_order(root, tmp_path):
+    """Worklist #eac658ed: the verb listed a cluster a `runner-hold:<cluster-id>` item holds while the hook left it out of `free`."""
+    first = _compile(root).clusters[0].id
+    items = [_cluster_hold(first)]
+    model = _compile(root, items=items, resolve=_lease(False))
+    assert first not in model.free
+    hook, verb = _hook_order(tmp_path, model, items, _lease(False))
+    assert "  - %s " % first not in verb
+    assert verb == hook
+
+
+def test_a_released_cluster_hold_restores_it_in_the_surveys_staffing_order(root, tmp_path):
+    first = _compile(root).clusters[0].id
+    items = [_cluster_hold(first)]
+    model = _compile(root, items=items, resolve=_lease(True))
+    assert first in model.free
+    hook, verb = _hook_order(tmp_path, model, items, _lease(True))
+    assert "  - %s " % first in verb
+    assert verb == hook
+
+
+def test_control_a_state_with_no_cluster_hold_signs_as_before(root):
+    """The hold set enters the signature only when a cluster is held, so every earlier state keeps its signature."""
+    plain = _compile(root)
+    first = plain.clusters[0].id
+    assert _compile(root, items=[_cluster_hold(first)], resolve=_lease(True)).state_sig == (
+        plain.state_sig
+    )
+    assert _compile(root, items=[_cluster_hold(first)], resolve=_lease(False)).state_sig != (
+        plain.state_sig
+    )
+
+
 def test_a_quiet_model_has_no_staffing_order(root, monkeypatch):
     # Only an item leased to a live agent staffs a cluster (operator ruling #48709b8c, F1).
     monkeypatch.setattr(WN, "live_agent_ids", lambda _root, _session, _ids: {"a-live"})

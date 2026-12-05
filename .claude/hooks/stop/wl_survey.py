@@ -23,7 +23,7 @@ THE NINE-GROUP CELL. `wl_writersnow.survey_rows` reads a section 1 row by the fi
 
 THE JUDGMENT LEDGER. `agent/ledgers/survey-judgments.jsonl`, one JSON row per answer: `plan` (basename), `sig`, `block` (sha256 of the box block, 16 hex), `binding` (the binding state, "" for none), `class`, `evidence`, `by`, `at`. The key is the first four; the last row of a key wins; a row whose class is not a judged class is ignored. A box whose block or binding state moved has a new key, so it is UNSURE again. A seed's key is (`seed`, seed id, text hash, "").
 
-THE STATE SIGNATURE. sha256 over the sorted rows (plan, sig, class, rule, blockers, needs, needs-met, the binding state with its lease, commit count and landed shas), the cluster membership, each target's startable count with its runner or hold state, the seed ids and the unjudged UNSURE keys. No timestamp, HEAD or round id enters it: it moves on a tick, a new lease commit, a closed blocker, an expired hold and a hold released by its `until:` clauses (a landed lease), and stands still while only the clock moves. `Model.quiet` is the other half of the skip rule: no free startable cluster, no unstaffed target with startable boxes and no unjudged UNSURE row.
+THE STATE SIGNATURE. sha256 over the sorted rows (plan, sig, class, rule, blockers, needs, needs-met, the binding state with its lease, commit count and landed shas), the cluster membership, each target's startable count with its runner or hold state, the seed ids, the unjudged UNSURE keys and the clusters a `runner-hold:<cluster-id>` item holds (only when one does). No timestamp, HEAD or round id enters it: it moves on a tick, a new lease commit, a closed blocker, an expired hold and a hold released by its `until:` clauses (a landed lease), and stands still while only the clock moves. `Model.quiet` is the other half of the skip rule: no free startable cluster (a held cluster is not free), no unstaffed target with startable boxes and no unjudged UNSURE row.
 
 NO CLI HERE. The verb `--writers-now-survey` (writer W4) calls `compile_survey`, has the UNSURE rows judged, appends the answers with `append_judgment`, compiles again and writes `render(model)`.
 """
@@ -1100,8 +1100,8 @@ def _targets(rows, items, session, now, live_ids, resolve=None) -> dict[str, dic
     return out
 
 
-def state_signature(rows, clusters, held, targets, seeds, unjudged) -> str:
-    """The deterministic signature of a compiled state (module docstring, THE STATE SIGNATURE)."""
+def state_signature(rows, clusters, held, targets, seeds, unjudged, on_hold=None) -> str:
+    """The deterministic signature of a compiled state (module docstring, THE STATE SIGNATURE). `on_hold` ({cluster id: note}, `wl_writersnow.held_cluster_ids`) enters it only when a cluster is held, so a state with no cluster hold signs as it did before cluster holds existed."""
     body = {
         "rows": sorted(
             [
@@ -1122,6 +1122,8 @@ def state_signature(rows, clusters, held, targets, seeds, unjudged) -> str:
         "seeds": sorted(s.id for s in seeds),
         "unjudged": sorted(list(k) for k in unjudged),
     }
+    if on_hold:
+        body["on_hold"] = sorted(on_hold)
     blob = json.dumps(body, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
@@ -1191,6 +1193,10 @@ def compile_survey(
     if resolve is None:
         resolve = W.hold_resolver(root, items, session)
     targets = _targets(rows, items, session, now or C.utcnow(), live_ids, resolve)
+    # A cluster a standing `runner-hold:<cluster-id>` item holds is no free work, as `wl_writersnow.capacity` reads it, so the verb's staffing order and the hook's agree; a released or expired hold puts it back.
+    on_hold = W.held_cluster_ids(
+        W.runner_status(items, session, now or C.utcnow(), live_ids, resolve=resolve)
+    )
     unsure = tuple(
         Unsure(r.plan, r.sig, r.id, judgment_key(r), r.block, r.candidates, r.check, r.rule)
         for r in rows
@@ -1208,7 +1214,9 @@ def compile_survey(
         {r.get("sig") or s for (_rel, s), r in bindings.items() if r.get("state") == "IN-FLIGHT"},
     )
     free = tuple(
-        c.id for c in clusters if c.review or (c.sigs and not any(s in named for s in c.sigs))
+        c.id
+        for c in clusters
+        if c.id not in on_hold and (c.review or (c.sigs and not any(s in named for s in c.sigs)))
     )
     unstaffed = [
         t for t, v in targets.items() if v["startable"] and v["state"] in W.UNSTAFFED_STATES
@@ -1222,7 +1230,7 @@ def compile_survey(
         unsure=unsure,
         totals={c: totals[c] for c in CLASSES if c in totals},
         quiet=not free and not unstaffed and not unjudged,
-        state_sig=state_signature(rows, clusters, held, targets, seed_rows, unjudged),
+        state_sig=state_signature(rows, clusters, held, targets, seed_rows, unjudged, on_hold),
         free=free,
     )
 
