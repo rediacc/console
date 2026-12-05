@@ -330,13 +330,29 @@ def hotfix_refusal(
     return "", {"sha": tip, "base": base, "commits": commits, "evidence": runs, "receipt": receipt}
 
 
+def _carries_hook(where: pathlib.Path) -> bool:
+    """True when `where` holds an executable `pre-push` shim that loads `githooks.py`, that `githooks.py` naming this predicate, and this predicate's own file: a directory of empty files named like them writes no row."""
+    pre_push = where / "pre-push"
+    try:
+        shim = pre_push.read_text(encoding="utf-8")
+        hooks = (where / "githooks.py").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return False
+    return (
+        os.access(pre_push, os.X_OK)
+        and "githooks.py" in shim
+        and pathlib.Path(__file__).stem in hooks
+        and (where / pathlib.Path(__file__).name).is_file()
+    )
+
+
 def hooks_refusal(repo: str) -> str:
     """ "" when `repo`'s `core.hooksPath` carries the `pre-push` hook and this predicate, which write the ledger row, else why not."""
     configured = _git(["config", "--get", "core.hooksPath"], repo)
     if not configured:
         return "`core.hooksPath` is not set here, so no `pre-push` hook would write the ledger row"
     where = pathlib.Path(repo, configured)
-    if not ((where / "pre-push").is_file() and (where / pathlib.Path(__file__).name).is_file()):
+    if not _carries_hook(where):
         return "`core.hooksPath` (%s) carries no `pre-push` hook with the hotfix ledger" % _quote(
             configured
         )

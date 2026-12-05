@@ -379,6 +379,65 @@ def test_guard_refuses_without_the_git_hooks_installed(tmp_path):
     assert "core.hooksPath" in err, err
 
 
+def _fake_hooks(
+    tmp_path, *, pre_push, hotfix="# hotfix_push\n", githooks="# hotfix_push pre_push\n"
+):
+    """A hooks directory carrying the three files `hooks_refusal` looks for, each with the text given."""
+    where = tmp_path / "fake-hooks"
+    where.mkdir()
+    for name, text in (
+        ("pre-push", pre_push),
+        ("hotfix_push.py", hotfix),
+        ("githooks.py", githooks),
+    ):
+        (where / name).write_text(text, encoding="utf-8")
+        (where / name).chmod(0o755)
+    return where
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        "empty files",
+        "pre-push not the shim",
+        "githooks without the predicate",
+        "pre-push not executable",
+    ],
+)
+def test_guard_refuses_hooks_that_exist_but_cannot_write_the_row(tmp_path, shape):
+    """Two empty files named like the hooks are not the hooks: the push would write no ledger row, so the guard refuses it."""
+    w = World(tmp_path)
+    shim = (HOOKS / "pre-push").read_text(encoding="utf-8")
+    real_githooks = (HOOKS / "githooks.py").read_text(encoding="utf-8")
+    if shape == "empty files":
+        fake = _fake_hooks(tmp_path, pre_push="", hotfix="", githooks="")
+    elif shape == "pre-push not the shim":
+        fake = _fake_hooks(tmp_path, pre_push="#!/bin/sh\nexit 0\n", githooks=real_githooks)
+    elif shape == "githooks without the predicate":
+        fake = _fake_hooks(tmp_path, pre_push=shim, githooks="# nothing\n")
+    else:
+        fake = _fake_hooks(tmp_path, pre_push=shim, githooks=real_githooks)
+    if shape == "pre-push not executable":
+        (fake / "pre-push").chmod(0o644)
+    _git(w.root, "config", "core.hooksPath", str(fake))
+    blocked, err = w.guard("git push origin main")
+    assert blocked, err
+    assert "carries no `pre-push` hook" in err, err
+
+
+def test_guard_admits_hooks_that_carry_the_shim_and_the_predicate(tmp_path):
+    """The silent control of the refusals above: a copy of the real hook files is admitted."""
+    w = World(tmp_path)
+    where = tmp_path / "copied-hooks"
+    where.mkdir()
+    for name in ("pre-push", "githooks.py", "hotfix_push.py"):
+        (where / name).write_bytes((HOOKS / name).read_bytes())
+        (where / name).chmod(0o755)
+    _git(w.root, "config", "core.hooksPath", str(where))
+    blocked, err = w.guard("git push origin main")
+    assert not blocked, err
+
+
 def _hotfix_module():
     spec = importlib.util.spec_from_file_location(
         "hotfix_push_under_test", HOOKS / "hotfix_push.py"
