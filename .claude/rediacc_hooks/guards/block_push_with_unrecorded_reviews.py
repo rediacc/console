@@ -12,6 +12,8 @@ WHAT REFUSES, in the order the message lists it:
   failed       a review failed once; the retry command is printed. A second failure stops blocking: a model outage is a broken environment, not a verdict, and the failed file still names the commit.
   unrecorded   a finished review file is untracked or modified (console pushes only): `worklist.py --review-commit <me>`.
 
+THE DRAFT PUSH ADMITS OPEN FINDINGS (operator ruling #48709b8c, 2026-12-05, F3). A console push whose every destination is the development branch carried by an open DRAFT console PR, sent to the console's GitHub remote (`block_vm_unverified_push.draft_deferral`, the same reading that defers the vm:check receipt), is admitted with open blocking findings, and one stderr line names them. Every other refusal stands: an uncovered commit, a malformed record, a reviewer in flight, a failed review, a legacy deferral and an uncommitted review still refuse the draft push. The open findings are paid at the ready flip (`wl_review.py --check`) and the merge (block_admin_merge), both of which read `wl_review.check_state`, which this admission does not touch. `main`, the landing record's branch, a ready or absent PR, another remote, a destination the reading cannot name and a gh that cannot answer keep the refusal. A submodule push is never admitted: its destination is not the console's remote.
+
 A push whose every source resolves to exactly `origin/main`'s commit passes: it sends commits main already holds, each reviewed on its own branch before the merge, so the checked-out branch's reviews say nothing about it. That is the GitLab mirror push of /pr-merge step 6b (operator ruling 2026-10-03, worklist #5ab0afb4), judged by the same `pushes_only_origin_main` that lets it past `block_unverified_push`.
 
 The scope is the PUSHED repository: `git -C private/account push` judges that repository's commits on the same branch, whose review files live in the console's `agent/reviews/<branch>/` like every other. A dry run and a delete-only push publish no commits and pass. A detached HEAD has no branch to judge and passes.
@@ -26,6 +28,7 @@ import pathlib
 
 from rediacc_hooks import commit_policy, hookio, shellscan, syspath
 from rediacc_hooks.guards import block_unverified_push as PUSH
+from rediacc_hooks.guards import block_vm_unverified_push as VMPUSH
 from rediacc_hooks.guards import tables
 
 __getattr__ = tables(
@@ -43,6 +46,18 @@ ORDER = 52
 
 # The verdict is the whole guard: with it emptied every push passes.
 DEFECT = ('reasons = rv.push_refusals(st, console_push=label == "console")', "reasons = []")
+
+# Planted, the draft push admits nothing, so a draft push with an open finding is refused again: the suite's admit cases must flip.
+DRAFT_DEFECT = ("admitted = DRAFT_ADMITS & set(reasons)", "admitted = set()")
+
+# The refusal the draft push admits: open findings, which the ready flip and the merge still refuse. Nothing else.
+DRAFT_ADMITS = frozenset({"blocking"})
+
+DRAFT_NOTE = (
+    "block-push-with-unrecorded-reviews: `%s` pushes %s, the development branch of open draft "
+    "PR #%s; %d open blocking finding(s) (%s) admitted on the draft push. They still refuse "
+    "`gh pr ready` (wl_review.py --check) and `gh pr merge` (operator ruling #48709b8c, F3)."
+)
 
 STOP_DIR = pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop"
 
@@ -116,7 +131,7 @@ def run(ev):
         return hookio.ALLOW
     root = pathlib.Path(root)
     base = pathlib.Path(ev.field("cwd") or root)
-    seen = set()
+    states = {}
     for push in pushes:
         # A `cd` bash could not perform leaves git in the directory the command started in (commit_policy.effective_dir, the #5810a9f3 failed-cd rule); a `-C` into a missing directory keeps its path and git refuses to run there.
         where = pathlib.Path(
@@ -129,9 +144,6 @@ def run(ev):
         _, _, args = commit_policy.git_split(push.argv)
         if PUSH.pushes_only_origin_main(top, [" ".join(["git", "push", *args])]):
             continue
-        if top in seen:
-            continue
-        seen.add(top)
         # Only this project and the repositories inside it (its submodules), in whichever bound tree holds them: a scratch repository's push carries none of this branch's commits, and its reviews would never exist.
         owner = _owning_tree(top, str(root))
         if not owner:
@@ -142,14 +154,36 @@ def run(ev):
         if not branch:
             continue
         label = rv.repo_label(tree, repo)
-        try:
-            st = rv.branch_state(tree, branch, repos={label})
-        except Exception as exc:
-            ev.warn(
-                "per-commit review check skipped for %s (%s: %s)" % (label, type(exc).__name__, exc)
-            )
+        # The state is read once per repository; each push of it is judged on its own, since only a draft push admits open findings.
+        if top not in states:
+            try:
+                states[top] = rv.branch_state(tree, branch, repos={label})
+            except Exception as exc:
+                ev.warn(
+                    "per-commit review check skipped for %s (%s: %s)"
+                    % (label, type(exc).__name__, exc)
+                )
+                states[top] = None
+        st = states[top]
+        if st is None:
             continue
         reasons = rv.push_refusals(st, console_push=label == "console")
+        admitted = DRAFT_ADMITS & set(reasons)
+        if admitted and label == "console":
+            draft = VMPUSH.draft_deferral(repo, args)
+            if draft:
+                reasons = [r for r in reasons if r not in admitted]
+                if not reasons:
+                    ev.warn(
+                        DRAFT_NOTE
+                        % (
+                            " ".join(["git", "push", *args]),
+                            ", ".join(VMPUSH.RECEIPT.push_destinations(repo, args) or ()),
+                            draft,
+                            len(st["blocking"]),
+                            ", ".join(f.id for _p, f in st["blocking"][:8]),
+                        )
+                    )
         if reasons:
             ev.warn_raw(
                 HEAD % (branch, label, ", ".join(reasons))
