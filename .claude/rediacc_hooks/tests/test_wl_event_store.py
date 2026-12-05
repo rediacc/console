@@ -663,6 +663,34 @@ def test_143_the_dead_code_gate_every_top_level_def_is_referenced_somewhere(wl):
     )
 
 
+def test_143b_a_def_named_only_by_a_hook_member_reads_live_and_a_test_member_does_not(
+    tmp_path, monkeypatch
+):
+    """Review 418633cb.1: the member-file haystack (`post-bash/`, `post-tool/`) keeps a def it alone calls live, and a `test*` member file never does."""
+    stop = tmp_path / "stop"
+    stop.mkdir()
+    for path in [*wlfix.STOP_DIR.glob("wl_*.py"), wlfix.STOP_DIR / "worklist.py"]:
+        shutil.copy(str(path), str(stop / path.name))
+    with (stop / "wl_core.py").open("a", encoding="utf-8") as handle:
+        handle.write(
+            "\n\ndef member_only_fn():\n    return 1\n\n\ndef test_only_fn():\n    return 2\n"
+        )
+    members = tmp_path / "members"
+    (members / "post-bash").mkdir(parents=True)
+    monkeypatch.setattr(sys.modules[__name__], "DEADCODE_HOOK_MEMBERS", members)
+    # Control: with no member naming them, both planted defs are orphans.
+    none = orphan_defs(stop, DEADCODE_REFS)
+    assert any("member_only_fn" in n for n in none), none
+    assert any("test_only_fn" in n for n in none), none
+    (members / "post-bash" / "note.py").write_text("wl_core.member_only_fn()\n", encoding="utf-8")
+    (members / "post-bash" / "test_note.py").write_text(
+        "wl_core.test_only_fn()\n", encoding="utf-8"
+    )
+    got = orphan_defs(stop, DEADCODE_REFS)
+    assert not any("member_only_fn" in n for n in got), got
+    assert any("test_only_fn" in n for n in got), got
+
+
 def test_145_a_tick_flood_is_absorbed_as_bookkeeping(wl):
     """The v10 upgrade guard: tick identity hashes the RENDERED line, and the store rewrite can re-render history, so the first post-upgrade stop may see hundreds of historical `[x]` as new (791 in the live store). That is drift, not 791 simultaneous fixes: absorb with one note, and never route those lines into the I7 evidence check either."""
     wl.say("done for now")
