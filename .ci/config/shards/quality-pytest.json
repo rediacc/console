@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T08:13:19.227Z",
+  "generatedAt": "2026-12-05T08:33:27.717Z",
   "legs": [
     {
       "index": 1,
@@ -69,6 +69,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_git_bounded.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_migrations.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_queue.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_promote_remote.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_proof.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_www.py",
         "pytest:.ci/rediacc_ci/tests/test_devbox_bws.py",
@@ -581,6 +582,7 @@
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree_refresh.py",
         "pytest:.ci/rediacc_ci/tests/test_diagnostics_collect_drill_diagnostics.py",
         "pytest:.ci/rediacc_ci/tests/test_doc_env_manifest_region.py",
+        "pytest:.ci/rediacc_ci/tests/test_doc_providers_unmerged.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_argv_secrets.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_backup_leg_m.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_backup_leg_o.py",
@@ -910,6 +912,7 @@
         "pytest:.ci/rediacc_ci/tests/test_check_health_coverage.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_assert_channel_for_event.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_assert_install_methods_complete.py",
+        "pytest:.ci/rediacc_ci/tests/test_ci_auto_merge.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_capture_gate_costs.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_ensure_rediacc_user.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_freshness.py",
