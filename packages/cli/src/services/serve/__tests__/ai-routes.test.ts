@@ -3085,6 +3085,44 @@ describe("POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
     expect(mock.doStreamCalls).toHaveLength(2);
   });
 
+  it('an earlier answer to an aged-out card does not refuse a later turn, but a new answer to a lost card is refused', async () => {
+    const { hono, mock } = await asked();
+    const lostQuestions = [
+      { header: 'Target', question: 'Which fork?', options: [{ label: 'shop:a' }, { label: 'shop:b' }] },
+    ];
+    // An earlier answer to a card this executor never held (aged out), then a plain new turn.
+    const history = [
+      { role: 'user', content: 'fix shop' },
+      {
+        role: 'assistant',
+        content: '',
+        question: { toolCallId: 'q-lost', questions: lostQuestions },
+      },
+      {
+        role: 'user',
+        content: 'Target: shop:a',
+        questionAnswer: {
+          toolCallId: 'q-lost',
+          questions: lostQuestions,
+          answers: [{ selected: ['shop:a'] }],
+        },
+      },
+      { role: 'assistant', content: 'ok' },
+      { role: 'user', content: 'and then?' },
+    ];
+    const later = await chat(hono, { conversationId: 'conv-q', messages: history }, as(LEG_TOKEN));
+    expect(later.status).toBe(200);
+    await lines(later);
+    // Control: the same answer as the new turn (no assistant message after it) is still refused.
+    const fresh = await chat(
+      hono,
+      { conversationId: 'conv-q', messages: history.slice(0, 3) },
+      as(LEG_TOKEN)
+    );
+    expect(fresh.status).toBe(403);
+    expect(mock.doStreamCalls).toHaveLength(2);
+  });
+
   it("refuses an approver claim the account did not attest (a bearer without proxy:attest)", async () => {
     const { hono, mock } = await asked();
     const res = await chat(hono, answering(CARD, true), as(OWNER_TOKEN));

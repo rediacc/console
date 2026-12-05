@@ -202,7 +202,11 @@ export function registerAiRoutes(
 
   /**
    * Every answer in the page-supplied history is judged, not only the last: an earlier message
-   * carrying a forged answer would otherwise reach the model unjudged in the same request.
+   * carrying a forged answer to a card this executor holds would otherwise reach the model unjudged
+   * in the same request. An earlier answer to a card no longer held (aged out) is past the turn: the
+   * conversation moved on after it, it clears no step, and judging it would refuse every later turn,
+   * so it passes as it stands. A new answer (no assistant message after it) to a lost card is still
+   * judged and refused unless an attested approver gave it.
    */
   function judgeHistory(
     principal: SessionPrincipal,
@@ -212,8 +216,14 @@ export function registerAiRoutes(
     | { messages: ChatRequest['messages'] }
     | { refusal: { error: string; code: string }; status: 403 | 422 } {
     const messages: ChatRequest['messages'] = [];
-    for (const m of body.messages) {
+    const lastAssistant = body.messages.findLastIndex((m) => m.role === 'assistant');
+    for (const [index, m] of body.messages.entries()) {
       if (!m.questionAnswer) {
+        messages.push(m);
+        continue;
+      }
+      const lost = !cards.held(principal.orgId, body.conversationId, m.questionAnswer.toolCallId);
+      if (index < lastAssistant && lost) {
         messages.push(m);
         continue;
       }
