@@ -56,11 +56,28 @@ tree, a landing PR that is not MERGED, a release at the merged sha that is not
 fully green, a named plan with an open [writer] box, a landing commit missing
 from origin/main, a rebase conflict, a rebase that loses a development commit, and a landing
 submodule tree that cannot take the gitlink.
+
+Usage: ./run.sh worktree landing --promote --adopt
+
+The local half of ops-promote-draft.yml, which readies the development PR and
+opens the next draft on GitHub. With the landing PR merged and both trees
+clean: a development PR labelled needs-rebase is rebased onto origin/main (the
+same rebase proof), pushed leased on its old tip, and the trees stay; once the
+workflow has made it ready and opened the next draft, the landing tree switches
+to the development branch (submodule trees and record too) and the main
+checkout to the next branch, tracking origin. No `gh pr ready` is printed and
+no branch is cut. Refused: a development PR still a draft without the label,
+no open draft beside it or more than one, a next branch whose origin tip is not
+the local development tip, and a refused push (the branch goes back).
 """
 
 
 class PromoteRefusedError(RuntimeError):
     """Promotion did not run to the end, and the message says what moved."""
+
+
+class ReleaseUnknownError(PromoteRefusedError):
+    """gh could not say whether the release is green: unknown, never folded into "not green yet" (the remote promote exits non-zero on it, and waits on a plain refusal)."""
 
 
 def run_gh(args, cwd):
@@ -263,7 +280,7 @@ def _release_green(main, gh, sha):
         rows = _gh_rows(gh, args, main)
         if rows is None:
             message = "gh could not list the %s runs at the merged sha %s" % (workflow, sha[:12])
-            raise PromoteRefusedError(message)
+            raise ReleaseUnknownError(message)
         runs = [r for r in rows if isinstance(r, dict) and r.get("headSha") == sha]
         if not runs:
             message = "%s has no %s run at the merged sha %s, so the release is not green yet" % (
@@ -435,6 +452,46 @@ def _moved_already(landing, dev, rest):
     )
 
 
+def _move_trees(main, landing, dev, moves, final_args, final_line, final_what):
+    """Detach the main checkout, switch the landing tree to `dev`, rewrite the landing record, move each landing submodule tree to `dev` at its gitlink, then run `git <final_args>` in the main checkout (the branch it holds next). A failure after the landing tree took `dev` names what moved and what is left to run by hand."""
+    _must(main, "switch", "--quiet", "--detach")
+    moved = spike.git(landing, "switch", "--quiet", dev)
+    if moved.returncode != 0:
+        spike.git(main, "switch", "--quiet", dev)
+        message = (
+            "the landing tree %s could not take %s, so the main checkout holds it again: %s"
+            % (
+                landing,
+                dev,
+                moved.stderr.strip(),
+            )
+        )
+        raise PromoteRefusedError(message)
+    spike.load_commit_policy().write_landing_record(str(main), str(landing), dev)
+    rest = ["git -C %s switch --no-track -C %s %s" % (sub, dev, sha) for _p, sub, sha in moves]
+    rest.append(final_line)
+    for index, (path, sub, sha) in enumerate(moves):
+        done = spike.git(sub, "switch", "--quiet", "--no-track", "-C", dev, sha)
+        if done.returncode != 0:
+            message = "the submodule tree %s could not take %s at %s: %s%s" % (
+                path,
+                dev,
+                sha[:12],
+                done.stderr.strip(),
+                _moved_already(landing, dev, rest[index:]),
+            )
+            raise PromoteRefusedError(message)
+        log.info("submodule tree %s holds %s at %s" % (path, dev, sha[:12]))
+    done = spike.git(main, *final_args)
+    if done.returncode != 0:
+        message = "%s: %s%s" % (
+            final_what,
+            done.stderr.strip(),
+            _moved_already(landing, dev, rest[-1:]),
+        )
+        raise PromoteRefusedError(message)
+
+
 def promote(root, *, gh=run_gh, today=None, next_name=None):
     """Run the promotion and return the `gh pr ready` line, or None when the development branch holds nothing ahead of origin/main (the landing tree idles). Raises `PromoteRefusedError`."""
     try:
@@ -476,43 +533,15 @@ def promote(root, *, gh=run_gh, today=None, next_name=None):
         spike.git(main, "reset", "--quiet", "--keep", old)
         message = "%s, so %s is back at %s" % (exc, dev, old[:12])
         raise PromoteRefusedError(message) from exc
-    _must(main, "switch", "--quiet", "--detach")
-    moved = spike.git(landing, "switch", "--quiet", dev)
-    if moved.returncode != 0:
-        spike.git(main, "switch", "--quiet", dev)
-        message = (
-            "the landing tree %s could not take %s, so the main checkout holds it again: %s"
-            % (
-                landing,
-                dev,
-                moved.stderr.strip(),
-            )
-        )
-        raise PromoteRefusedError(message)
-    spike.load_commit_policy().write_landing_record(str(main), str(landing), dev)
-    rest = ["git -C %s switch --no-track -C %s %s" % (sub, dev, sha) for _p, sub, sha in moves]
-    rest.append("git -C %s switch --no-track -c %s %s" % (main, cut, dev))
-    for index, (path, sub, sha) in enumerate(moves):
-        done = spike.git(sub, "switch", "--quiet", "--no-track", "-C", dev, sha)
-        if done.returncode != 0:
-            message = "the submodule tree %s could not take %s at %s: %s%s" % (
-                path,
-                dev,
-                sha[:12],
-                done.stderr.strip(),
-                _moved_already(landing, dev, rest[index:]),
-            )
-            raise PromoteRefusedError(message)
-        log.info("submodule tree %s holds %s at %s" % (path, dev, sha[:12]))
-    done = spike.git(main, "switch", "--quiet", "--no-track", "-c", cut, "refs/heads/%s" % dev)
-    if done.returncode != 0:
-        message = "the next branch %s could not be cut at %s: %s%s" % (
-            cut,
-            dev,
-            done.stderr.strip(),
-            _moved_already(landing, dev, rest[-1:]),
-        )
-        raise PromoteRefusedError(message)
+    _move_trees(
+        main,
+        landing,
+        dev,
+        moves,
+        ["switch", "--quiet", "--no-track", "-c", cut, "refs/heads/%s" % dev],
+        "git -C %s switch --no-track -c %s %s" % (main, cut, dev),
+        "the next branch %s could not be cut at %s" % (cut, dev),
+    )
     log.info(
         "landing tree %s holds %s; the main checkout holds %s, stacked on it" % (landing, dev, cut)
     )
@@ -526,7 +555,184 @@ def promote(root, *, gh=run_gh, today=None, next_name=None):
     return "gh pr ready %s" % (pr.get("number") or dev)
 
 
+NEEDS_REBASE = "needs-rebase"
+
+
+def _labels(pr):
+    return {str(lb.get("name")) for lb in pr.get("labels") or [] if isinstance(lb, dict)}
+
+
+def _push_rebased(main, dev, old):
+    """Publish the rebased `dev`, leased on the old tip: a remote that moved since refuses, and `dev` goes back to `old`."""
+    done = spike.git(
+        main,
+        "push",
+        "--quiet",
+        "--force-with-lease=refs/heads/%s:%s" % (dev, old),
+        REMOTE,
+        "refs/heads/%s:refs/heads/%s" % (dev, dev),
+    )
+    if done.returncode != 0:
+        spike.git(main, "reset", "--quiet", "--keep", old)
+        first = ((done.stderr or done.stdout).strip().splitlines() or ["no output"])[0]
+        message = "the push of the rebased %s was refused (%s), so %s is back at %s" % (
+            dev,
+            first,
+            dev,
+            old[:12],
+        )
+        raise PromoteRefusedError(message)
+
+
+def _next_draft(main, gh, dev):
+    """`(number, branch)` of the one open draft `MMDD-N` PR beside `dev`: the next draft ops-promote-draft.yml opened."""
+    rows = _gh_rows(
+        gh,
+        [
+            "pr",
+            "list",
+            "--state",
+            "open",
+            "--base",
+            BASE,
+            "--limit",
+            "100",
+            "--json",
+            "number,isDraft,headRefName,headRefOid",
+        ],
+        main,
+    )
+    if rows is None:
+        message = "gh could not list the open PRs, so the next draft is unknown"
+        raise PromoteRefusedError(message)
+    shape = spike.load_commit_policy().BRANCH_SHAPE
+    drafts = [
+        r
+        for r in rows
+        if isinstance(r, dict)
+        and r.get("isDraft")
+        and r.get("headRefName") != dev
+        and shape.match(str(r.get("headRefName") or ""))
+    ]
+    if not drafts:
+        message = (
+            "no open draft MMDD-N PR sits beside %s: ops-promote-draft.yml has not opened the next draft"
+            % dev
+        )
+        raise PromoteRefusedError(message)
+    if len(drafts) > 1:
+        message = "%d open drafts sit beside %s (%s), so the next one is ambiguous" % (
+            len(drafts),
+            dev,
+            ", ".join("#%s %s" % (r.get("number"), r.get("headRefName")) for r in drafts),
+        )
+        raise PromoteRefusedError(message)
+    return str(drafts[0].get("number")), str(drafts[0].get("headRefName"))
+
+
+def adopt(root, *, gh=run_gh):
+    """`--promote --adopt`, the local half of ops-promote-draft.yml (merge groups MG9): return the summary line. Raises `PromoteRefusedError`.
+
+    The premises are promotion's step 1 and 2 (the landing record, the development branch in the main checkout, both trees clean, the landing PR MERGED, every landing commit on origin/main). Then:
+
+    - the development PR carries `needs-rebase` (the workflow found its head lacking origin/main): rebase onto origin/main with the RB4 proof, push it leased on the old tip, and stop; the workflow promotes it on the push's CI run, and `--adopt` runs again.
+    - the development PR is still a draft: refused, the workflow has not promoted it.
+    - otherwise the one open draft beside it is the next branch: its origin tip must be the local development tip, then the landing tree switches to the development branch (with its submodule trees, the record rewritten) and the main checkout to the next branch, tracking origin.
+
+    No `gh pr ready` is printed and no branch is cut here: the workflow did both."""
+    try:
+        main = lease._main_checkout(root)
+    except lease.LeaseRefusedError as exc:
+        raise PromoteRefusedError(str(exc)) from exc
+    landing, landing_branch, dev, _merged = _premises(main, gh)
+    _fetch_and_check(main, landing_branch)
+    pr = _gh_json(gh, ["pr", "view", dev, "--json", "number,isDraft,labels"], main)
+    if pr is None:
+        message = "gh could not read the PR of %s" % dev
+        raise PromoteRefusedError(message)
+    number = pr.get("number") or dev
+    if NEEDS_REBASE in _labels(pr):
+        old, proof = _rebase(main, dev)
+        log.info(
+            "%s onto %s: %d carried, %d absorbed (the landing copies), %d changed, %d unreviewed"
+            % (
+                dev,
+                UPSTREAM,
+                len(proof["carried"]),
+                len(proof["absorbed"]),
+                len(proof["changed"]),
+                len(proof["unreviewed"]),
+            )
+        )
+        notes, _ok, _detail = lease._hook_module("wl_rebase").proof_rows(dev, proof)
+        for line in notes:
+            log.info(line)
+        _push_rebased(main, dev, old)
+        return (
+            "pushed %s rebased onto %s; ops-promote-draft.yml promotes PR #%s on the push's CI run, then run --adopt again"
+            % (dev, UPSTREAM, number)
+        )
+    if pr.get("isDraft"):
+        message = (
+            "PR #%s of %s is still a draft and carries no %s label: ops-promote-draft.yml has not promoted it"
+            % (
+                number,
+                dev,
+                NEEDS_REBASE,
+            )
+        )
+        raise PromoteRefusedError(message)
+    next_number, cut = _next_draft(main, gh, dev)
+    _must(
+        main,
+        "fetch",
+        "--quiet",
+        "--no-tags",
+        REMOTE,
+        "+refs/heads/%s:refs/remotes/%s/%s" % (cut, REMOTE, cut),
+    )
+    remote_tip = _must(main, "rev-parse", "--verify", "refs/remotes/%s/%s^{commit}" % (REMOTE, cut))
+    local_tip = _must(main, "rev-parse", "--verify", "refs/heads/%s^{commit}" % dev)
+    if remote_tip != local_tip:
+        message = (
+            "the next branch %s (%s) does not sit at the local %s tip %s; bring %s level with origin first"
+            % (
+                cut,
+                remote_tip[:12],
+                dev,
+                local_tip[:12],
+                dev,
+            )
+        )
+        raise PromoteRefusedError(message)
+    moves = _submodule_moves(main, landing, dev)
+    _move_trees(
+        main,
+        landing,
+        dev,
+        moves,
+        ["switch", "--quiet", "--track", "-c", cut, "%s/%s" % (REMOTE, cut)],
+        "git -C %s switch --track -c %s %s/%s" % (main, cut, REMOTE, cut),
+        "the main checkout could not take the next branch %s" % cut,
+    )
+    return "landing tree %s holds %s (PR #%s, ready); the main checkout holds %s (draft #%s)" % (
+        landing,
+        dev,
+        number,
+        cut,
+        next_number,
+    )
+
+
 def cmd_promote(args):
+    if args == ["--adopt"]:
+        try:
+            line = adopt(paths.repo_root())
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+            log.error("refused: %s" % exc)
+            return 1
+        log.info(line)
+        return 0
     if args:
         log.error("Unknown option: %s" % args[0])
         return 1

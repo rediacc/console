@@ -802,3 +802,131 @@ def test_submodule_trees_refuses_an_index_git_cannot_read(tmp_path):
     not_a_repo.mkdir()
     with pytest.raises(promote_mod.PromoteRefusedError, match="ls-files"):
         promote_mod._submodule_trees(not_a_repo)
+
+
+# ---- --adopt: the local half of the GitHub promotion (merge groups MG9) ----------------
+
+NEXT_PR = 43
+
+
+def adopt_gh(*, labels=(), draft=False, nexts=None, dev_view_rc=0):
+    """gh answers for --adopt: the landing PR merged, the development PR `draft`/`labels`, and the open drafts `nexts` (default: one on NEXT at the pushed NEXT tip, filled in by the caller)."""
+
+    def gh(args, _cwd):
+        if args[:2] == ["pr", "view"] and args[2] == LANDING:
+            return 0, json.dumps({"state": "MERGED", "mergeCommit": {"oid": MERGED_SHA}})
+        if args[:2] == ["pr", "view"] and args[2] == DEV:
+            if dev_view_rc:
+                return 1, ""
+            return 0, json.dumps(
+                {"number": 42, "isDraft": draft, "labels": [{"name": n} for n in labels]}
+            )
+        if args[:2] == ["pr", "list"]:
+            return 0, json.dumps(nexts or [])
+        return 1, ""
+
+    return gh
+
+
+def publish(two, *, next_branch=True):
+    """Push the development branch to origin, and the next branch at its tip, as the promote workflow leaves them."""
+    spike.must(two.main, "push", "-q", "origin", DEV)
+    if next_branch:
+        spike.must(two.main, "push", "-q", "origin", "refs/heads/%s:refs/heads/%s" % (DEV, NEXT))
+    return [{"number": NEXT_PR, "isDraft": True, "headRefName": NEXT, "headRefOid": two.dev_tip}]
+
+
+def test_adopt_switches_the_landing_tree_to_the_ready_branch_and_main_to_the_next_draft(two):
+    nexts = publish(two)
+    line = promote_mod.adopt(two.main, gh=adopt_gh(nexts=nexts))
+    assert branch_of(two.landing) == DEV
+    assert branch_of(two.main) == NEXT
+    assert tip(two.main) == two.dev_tip
+    assert record_of(two.main) == {"path": str(two.landing), "branch": DEV}
+    assert (
+        spike.out(two.main, "rev-parse", "--abbrev-ref", "%s@{upstream}" % NEXT)
+        == "origin/%s" % NEXT
+    )
+    assert branch_of(two.landing_sub) == DEV
+    assert tip(two.landing_sub) == two.sub_link
+    assert "gh pr ready" not in line
+    assert "#%d" % NEXT_PR in line
+
+
+def test_adopt_rebases_and_pushes_a_needs_rebase_branch_without_switching(two, capfd):
+    publish(two, next_branch=False)
+    line = promote_mod.adopt(two.main, gh=adopt_gh(labels=["needs-rebase"], draft=True))
+    new = tip(two.main, "refs/heads/%s" % DEV)
+    assert new != two.dev_tip
+    assert subjects(two.main, "origin/main..%s" % DEV) == ["D2", "D1"]
+    assert spike.must(two.main, "ls-remote", "origin", "refs/heads/%s" % DEV).split()[0] == new
+    # The trees stay: the workflow flips the PR ready on the push's CI run, then --adopt runs again.
+    assert branch_of(two.main) == DEV
+    assert branch_of(two.landing) == LANDING
+    assert "pushed" in line
+    assert "2 carried, 2 absorbed" in capfd.readouterr().err
+
+
+def test_adopt_control_a_draft_without_the_label_is_refused_untouched(two):
+    publish(two, next_branch=False)
+    with pytest.raises(promote_mod.PromoteRefusedError, match="still a draft"):
+        promote_mod.adopt(two.main, gh=adopt_gh(draft=True))
+    untouched(two)
+
+
+def test_adopt_refuses_with_no_next_draft(two):
+    publish(two, next_branch=False)
+    with pytest.raises(promote_mod.PromoteRefusedError, match="no open draft"):
+        promote_mod.adopt(two.main, gh=adopt_gh(nexts=[]))
+    untouched(two)
+
+
+def test_adopt_refuses_two_next_drafts(two):
+    nexts = publish(two)
+    extra = {"number": 44, "isDraft": True, "headRefName": "1120-4", "headRefOid": two.dev_tip}
+    with pytest.raises(promote_mod.PromoteRefusedError, match="2 open drafts"):
+        promote_mod.adopt(two.main, gh=adopt_gh(nexts=[*nexts, extra]))
+    untouched(two)
+
+
+def test_adopt_refuses_a_next_branch_off_the_local_development_tip(two):
+    nexts = publish(two)
+    commit(two.main, "late.txt", None, "late local commit")
+    two.dev_tip = tip(two.main)
+    with pytest.raises(promote_mod.PromoteRefusedError, match="does not sit at"):
+        promote_mod.adopt(two.main, gh=adopt_gh(nexts=nexts))
+    untouched(two)
+
+
+def test_adopt_a_refused_push_puts_the_branch_back(two):
+    publish(two, next_branch=False)
+    # origin's development branch moved under the adopter, so the lease on the old tip refuses the push.
+    other = two.root / "other"
+    spike.must(two.root, "clone", "-q", "-b", DEV, str(two.root / "origin.git"), str(other))
+    commit(other, "racer.txt", None, "racer")
+    spike.must(other, "push", "-q", "origin", DEV)
+    with pytest.raises(promote_mod.PromoteRefusedError, match="push"):
+        promote_mod.adopt(two.main, gh=adopt_gh(labels=["needs-rebase"], draft=True))
+    untouched(two)
+
+
+def test_adopt_refuses_when_gh_cannot_read_the_development_pr(two):
+    publish(two)
+    with pytest.raises(promote_mod.PromoteRefusedError, match="gh could not"):
+        promote_mod.adopt(two.main, gh=adopt_gh(dev_view_rc=1))
+    untouched(two)
+
+
+def test_promote_cmd_routes_adopt(monkeypatch, capfd):
+    seen = []
+
+    def fake_adopt(root):
+        seen.append(root)
+        return "adopted"
+
+    monkeypatch.setattr(promote_mod, "adopt", fake_adopt)
+    assert promote_mod.cmd_promote(["--adopt"]) == 0
+    assert len(seen) == 1
+    captured = capfd.readouterr()
+    assert captured.out == ""
+    assert "adopted" in captured.err
