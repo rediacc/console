@@ -546,7 +546,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
 | `agent/plans/PLAN-elite-to-onprem-rename.md` | proposed | 94 | 18 | 1 | 29234 |
 | `agent/plans/PLAN-email-sender-separation.md` | approved | 267 | 6 | 12 | 48423 |
-| `agent/plans/PLAN-email-templates.md` | approved | 57 | 9 | 1 | 8253 |
+| `agent/plans/PLAN-email-templates.md` | approved | 58 | 8 | 2 | 8411 |
 | `agent/plans/PLAN-enterprise-isolation.md` | executing | 220 | 7 | 27 | 41636 |
 | `agent/plans/PLAN-enterprise-tenants.md` | approved | 488 | 15 | 32 | 68440 |
 | `agent/plans/PLAN-executor-account-routes.md` | executing | 91 | 3 | 5 | 27983 |
@@ -621,7 +621,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
 | `agent/plans/PLAN-promote-mutation-runner.md` | compacted | 39 | 0 | 0 | 2977 |
 | `agent/plans/PLAN-proof-tree.md` | approved | 140 | 2 | 10 | 30850 |
-| `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 112 | 3 | 3 | 24225 |
+| `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 120 | 3 | 3 | 26042 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |
 | `agent/plans/PLAN-push-decoupling.md` | approved | 258 | 3 | 20 | 36489 |
 | `agent/plans/PLAN-pytest-parallelism.md` | compacted | 57 | 0 | 10 | 4644 |

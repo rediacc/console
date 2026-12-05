@@ -41,8 +41,9 @@ D7. The gate gains the new block and layout files in TEMPLATE_FILES, a control f
 - [ ] ET2 [writer] Logo asset per D3: render the favicon SVG to a 2x PNG, publish it to the media R2 bucket under `email/` with a content-hashed name, and record the URL in theme.ts; control: an HTTP GET of the URL answers 200 with `image/png`. Accept: `curl -sI <url>` shows 200 and image/png.
 - [ ] ET3 [writer] The sign-in alert per D4 on the blocks, with location and a readable browser; new `emailLayout.*` and alert keys in en and the 12 other locales; tests first. Accept: its snapshot test rc 0 and `npm run check:ci-i18n-account-email-templates` rc 0.
   Depends on: ET1.
-- [ ] ET4 [writer] Snapshot harness and preview per D6. Accept: `cd private/account && npx vitest run --no-file-parallelism tests/unit/email-snapshots.test.ts` rc 0 and `npx tsx scripts/email-preview.ts` writes the index page.
+- [x] ET4 [writer] Snapshot harness and preview per D6. Accept: `cd private/account && npx vitest run --no-file-parallelism tests/unit/email-snapshots.test.ts` rc 0 and `npx tsx scripts/email-preview.ts` writes the index page.
   Depends on: ET1.
+    (ticked) 2026-12-05T18:47:56Z by d778be9d: snapshot harness and preview landed in private/account 4af7fc3d; accept vitest rc 0, 161 tests commit:4af7fc3d
 - [ ] ET5 [writer] security.ts (13 emails, shared `renderSecurityEmail`) on the blocks, details as `kvTable`. Accept: snapshot tests rc 0, the i18n email gate rc 0.
   Depends on: ET1, ET4.
 - [ ] ET6 [writer] auth.ts, organization.ts, identity-transfer.ts, delegation-*.ts, unattended.ts, forensics.ts, security-incident.ts, advisory.ts on the blocks. Accept: snapshot tests rc 0, the i18n email gate rc 0.
