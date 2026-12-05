@@ -1232,10 +1232,10 @@ def _render_line(rec):
 
 
 def brief_text(rec, cap=None):
-    """basetext + LATEST note only -- the v14 display identity.
+    """basetext + LATEST note only, plus a `BLOCKED_BY` segment when a later update overwrote the blocking note -- the v14 display identity.
 
     rec['text'] accumulates every state/lease note forever; one live item reached ~20 concatenated update lines and every block that mentioned it printed them all. Logic (DEFAULT_TOKEN scans, lease_state, the reggate token scan) still reads the FULL line; only human-facing rendering goes through here. Items folded before v14 have no basetext, so the fallback splits at the first
-    double space, which is exactly the join the accumulator uses. With a cap, base and note split it roughly in half so the newest information survives truncation."""
+    double space, which is exactly the join the accumulator uses. With a cap, the blocked segment counts against it (cut to a third of the cap at most), and base and note split the rest roughly in half so the newest information survives truncation."""
     base = (rec.get("basetext") or "").strip()
     if not base:
         base = str(rec.get("text", "")).strip().split("  ", 1)[0]
@@ -1246,10 +1246,13 @@ def brief_text(rec, cap=None):
     why = str(rec.get("blocked_note", "")).strip()
     if refs and why and why != note:
         blocked = "  BLOCKED_BY #%s: %s" % (",#".join(refs), why[:120])
+        if cap:
+            blocked = blocked[: max(30, cap // 3)]
+    room = max(cap - len(blocked), 2 * 30 + 12) if cap else None
     if not note or note == base or note in base:
-        return (base[:cap] if cap else base) + blocked
+        return (base[:room] if cap else base) + blocked
     if cap:
-        half = max(30, cap // 2 - 6)
+        half = max(30, room // 2 - 6)
         return "%s ... LATEST: %s%s" % (base[:half], note[:half], blocked)
     return "%s  LATEST: %s%s" % (base, note, blocked)
 

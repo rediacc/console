@@ -10,6 +10,7 @@ import json
 import os
 import pathlib
 import subprocess
+import sys
 import types
 
 import pytest
@@ -668,6 +669,12 @@ def test_vm_verified_with_no_push_base_charges_every_side(tmp_path):
 
 def test_vm_verified_answers_no_outside_a_repo(tmp_path):
     assert A.vmcheck_admits_push(tmp_path / "not-a-repo") is False
+
+
+def test_vm_verified_answers_no_when_the_box_reader_cannot_import(tmp_path, monkeypatch):
+    """Review 9b46327c.1: an ImportError of wl_boxready answers no instead of propagating."""
+    monkeypatch.setitem(sys.modules, "wl_boxready", None)
+    assert A.vmcheck_admits_push(tmp_path) is False
 
 
 def test_make_ctx_wires_vm_verified_to_the_push_charged_reader(tmp_path, monkeypatch):

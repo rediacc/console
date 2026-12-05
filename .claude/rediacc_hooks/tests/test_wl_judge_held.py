@@ -255,6 +255,16 @@ def test_an_in_flight_item_shows_the_blocking_note_in_its_display_line():
     assert "BLOCKED_BY #bd56a02f: " + INTRO[:120] in line
 
 
+def test_a_capped_display_line_counts_the_blocked_segment_against_the_cap():
+    """Review df4adb0a.2: the blocked suffix no longer lets the line run past the cap by its own length."""
+    rec = folded(INTRO, "still waiting")
+    uncapped = S.brief_text(rec)
+    capped = S.brief_text(rec, cap=120)
+    assert "BLOCKED_BY #" in capped
+    assert len(capped) < len(uncapped)
+    assert len(capped) <= 120 + 20
+
+
 def test_a_blocking_note_equal_to_the_latest_note_adds_nothing():
     assert "BLOCKED_BY #" not in S.brief_text(folded(INTRO))
 

@@ -376,7 +376,10 @@ def push_sides(surfaces, root, head) -> frozenset:
 
 def vmcheck_admits_push(root) -> bool:
     """VM-CHECK:verified, judged with the push guard's reader (PLAN-proof-tree D2): `vm_tier.admit` admits HEAD's tree through HEAD's verified chain, charged with the sides a push of HEAD touches (`push_sides`) and HEAD's per-phase digests. A range touching no side charges none, and the tree is judged whole-tier. A failure to import or to judge answers no."""
-    import wl_boxready as BR
+    try:
+        import wl_boxready as BR
+    except ImportError:
+        return False
 
     rc_head, head = _git(root, "rev-parse", "HEAD")
     rc_tree, tree = _git(root, "rev-parse", "HEAD^{tree}")
