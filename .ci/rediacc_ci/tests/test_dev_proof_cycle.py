@@ -1281,3 +1281,65 @@ def test_the_real_receipt_reader_is_vm_checks(monkeypatch):
     )
     assert proof_cycle.backup_receipt("/x", "T1") == (True, "ok")
     assert seen == ["T1"]
+
+
+# --------------------------------------------------------------------------- processes the cycle starts
+
+
+def _child(tree):
+    tree.mkdir(exist_ok=True)
+    return subprocess.Popen(["tail", "-f", "/dev/null"], cwd=tree, start_new_session=True)
+
+
+def _reap(*procs):
+    for proc in procs:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+
+
+def test_a_process_a_lane_started_in_the_tree_is_stopped_after_the_cycle(repo, fake):
+    started = []
+    orig = fake.deploy
+
+    def deploy(tree, kind):
+        if not started:
+            started.append(_child(fake.tree))
+        return orig(tree, kind)
+
+    fake.deploy = deploy
+    try:
+        rc, out = cycle(repo, fake)
+        assert rc == 0
+        assert started[0].wait(timeout=10) is not None
+        assert "stopped: %d tail -f /dev/null" % started[0].pid in out
+    finally:
+        _reap(*started)
+
+
+def test_control_a_process_already_in_the_tree_is_left_alone(repo, fake):
+    old = _child(fake.tree)
+    try:
+        rc, out = cycle(repo, fake)
+        assert rc == 0
+        assert old.poll() is None
+        assert not [line for line in out if line.startswith("stopped:")]
+    finally:
+        _reap(old)
+
+
+def test_a_lane_that_raises_still_gets_its_children_stopped(repo, fake):
+    started = []
+
+    def deploy(_tree, _kind):
+        started.append(_child(fake.tree))
+        raise OSError("boom")
+
+    fake.deploy = deploy
+    try:
+        rc, out = cycle(repo, fake)
+        assert rc == 1
+        assert started[0].wait(timeout=10) is not None
+        assert any(line.startswith("stopped: %d " % started[0].pid) for line in out)
+    finally:
+        _reap(*started)

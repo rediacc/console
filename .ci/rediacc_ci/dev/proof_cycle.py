@@ -39,9 +39,11 @@ import os
 import pathlib
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import threading
+import time
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import log, paths
@@ -473,6 +475,8 @@ class Runners:
     rows: Callable[[Any], list[dict]] = ledger_rows
     snapshot: Callable[[Any], dict | None] = worktree_proof.read_snapshot
     lock: Callable[[str], Any] = worktree_proof.proof_lock
+    # `procs` answers `[(pid, cwd)]` of the live processes: the cycle stops what started under the proof tree during it.
+    procs: Callable[[], list] = worktree_proof.live_processes
 
 
 @dataclasses.dataclass
@@ -902,9 +906,82 @@ def run_cycle(
         return _run_locked(ctx, at, targets, task, emit, live)
 
 
+STOP_GRACE_SECONDS = 5.0
+
+
+def _cmdline(pid):
+    try:
+        raw = pathlib.Path("/proc/%d/cmdline" % pid).read_bytes()
+    except OSError:
+        return "?"
+    return " ".join(raw.decode("utf-8", "replace").split("\0")).strip() or "?"
+
+
+def _pgid(pid):
+    try:
+        return os.getpgid(pid)
+    except OSError:
+        return None
+
+
+def _signal(pid, group, sig):
+    try:
+        if group is None:
+            os.kill(pid, sig)
+        else:
+            os.killpg(group, sig)
+    except ProcessLookupError:
+        return
+    except OSError as exc:
+        log.error("proof cycle cleanup: signal %d to %d: %s" % (sig, pid, exc))
+
+
+def _rows_in(tree, runners):
+    return dict(worktree_proof.runs_in(tree, runners.procs))
+
+
+def stop_started(tree, before, runners, emit):
+    """Stop every process now living in `tree` that was not in `before` (a set of pids): its process group when the group leader is itself new, else the process alone. One `stopped: <pid> <cmd>` line each; SIGKILL after STOP_GRACE_SECONDS. A process in `before` is never signalled."""
+    new = [pid for pid in _rows_in(tree, runners) if pid not in before]
+    if not new:
+        return
+    targets = []
+    for pid in new:
+        group = _pgid(pid)
+        if group is not None and (group in new or group == pid) and group != os.getpgrp():
+            targets.append((pid, group))
+        else:
+            targets.append((pid, None))
+        emit("stopped: %d %s" % (pid, _cmdline(pid)))
+    for pid, group in targets:
+        _signal(pid, group, signal.SIGTERM)
+    deadline = time.monotonic() + STOP_GRACE_SECONDS
+    while time.monotonic() < deadline:
+        if not [p for p in _rows_in(tree, runners) if p in new]:
+            return
+        time.sleep(0.1)
+    alive = {p for p in _rows_in(tree, runners) if p in new}
+    for pid, group in targets:
+        if pid in alive:
+            _signal(pid, group, signal.SIGKILL)
+
+
 def _run_locked(ctx, at, targets, task, emit, live):
-    runners, me = ctx.runners, ctx.me
     live_names = [t for t in targets if t != VM]
+    if at == GREEN:
+        at = green_sha(ctx.main)
+    outcome, boxes = _freeze(ctx, at, live_names)
+    if outcome.rc != 0:
+        return _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names)
+    before = set(_rows_in(ctx.tree, ctx.runners))
+    try:
+        return _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names)
+    finally:
+        stop_started(ctx.tree, before, ctx.runners, emit)
+
+
+def _lines_after_freeze(ctx, outcome, boxes, targets, task, emit, live, live_names):
+    runners, me = ctx.runners, ctx.me
 
     def step(name, outcome):
         tail = (" " + outcome.detail) if outcome.detail else ""
@@ -913,9 +990,6 @@ def _run_locked(ctx, at, targets, task, emit, live):
             emit(line)
         return outcome.rc == 0
 
-    if at == GREEN:
-        at = green_sha(ctx.main)
-    outcome, boxes = _freeze(ctx, at, live_names)
     if not step("freeze", outcome):
         return 1
     before = {row.get("id") for row in runners.rows(ctx.main)}
