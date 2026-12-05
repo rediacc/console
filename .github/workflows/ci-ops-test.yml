@@ -674,6 +674,29 @@ jobs:
         with:
           build-packages: 'true'
 
+      # The usage report under its own profile and the per-job token alone: the scope a rotated
+      # CLOUDFLARE_JOB_USAGE_REPORT_TOKEN carries is judged by the report's own API calls (a missing
+      # permission is a 403 and rc=2), which no static comparison of permission names can see.
+      - name: Fetch secrets from Bitwarden (usage report profile)
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            CLOUDFLARE_API_TOKEN > BWS_CLOUDFLARE_API_TOKEN
+            CLOUDFLARE_ACCOUNT_ID > BWS_CLOUDFLARE_ACCOUNT_ID
+            OBS_GRAFANA_READ_TOKEN > BWS_OBS_GRAFANA_READ_TOKEN
+            CLOUDFLARE_JOB_USAGE_REPORT_TOKEN > BWS_CF_JOB_TOKEN
+
+      - name: "Test: usage report under the per-job token"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          OBS_GRAFANA_READ_TOKEN: ${{ env.BWS_OBS_GRAFANA_READ_TOKEN }}
+          CF_JOB_TOKEN: ${{ env.BWS_CF_JOB_TOKEN }}
+        shell: bash
+        run: |
+          PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile cf-usage-report -- env -u CF_GLOBAL_API_KEY -u CF_EMAIL python3 -m rediacc_ci.ops.cf_usage_report
+
       - name: Build the on-premise server image
         shell: bash
         run: PYTHONPATH=.ci python3 -m rediacc_ci.ops.build_server onprem

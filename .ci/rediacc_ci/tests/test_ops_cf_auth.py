@@ -277,3 +277,51 @@ def test_scoped_only_modules_never_use_the_unscoped_resolver(module: str) -> Non
     assert unscoped == [], "%s.py calls cf_auth.resolve at line(s) %s" % (module, unscoped)
     assert purposes, "%s.py never calls cf_auth.resolve_scoped" % module
     assert all(p in cf_auth.SCOPED_GROUPS for p in purposes), purposes
+
+
+JOB_TOKENS = (
+    pathlib.Path(__file__).resolve().parents[3]
+    / "private/account/scripts/rotation/cf-job-tokens.json"
+)
+
+
+def _job_token_pairs(tokens: dict, scoped: dict) -> list[tuple[str, str]]:
+    """(job-token slug, SCOPED_GROUPS key) for every slug that has a counterpart: `cf-job-<x>` pairs with `<x>` or `cf-<x>`."""
+    pairs = []
+    for slug in sorted(tokens):
+        base = slug.removeprefix("cf-job-")
+        for key in (base, "cf-" + base):
+            if key in scoped:
+                pairs.append((slug, key))
+                break
+    return pairs
+
+
+def _drift(tokens: dict, scoped: dict) -> list[str]:
+    return [
+        "%s account %s != SCOPED_GROUPS[%s] %s"
+        % (slug, sorted(tokens[slug]["account"]), key, sorted(scoped[key]))
+        for slug, key in _job_token_pairs(tokens, scoped)
+        if set(tokens[slug]["account"]) != set(scoped[key])
+    ]
+
+
+def test_job_token_groups_and_scoped_groups_agree() -> None:
+    """The per-job token and the minted scoped token are two paths to one job; a group on only one of them is a 403 on the other (the usage report lost Workers Containers Read on the scoped path)."""
+    tokens = json.loads(JOB_TOKENS.read_text())["tokens"]
+    pairs = _job_token_pairs(tokens, cf_auth.SCOPED_GROUPS)
+    assert ("cf-job-usage-report", "cf-usage-report") in pairs, pairs
+    assert len(pairs) >= 5, "the pairing sees %d jobs; the comparison would be vacuous: %s" % (
+        len(pairs),
+        pairs,
+    )
+    assert _drift(tokens, cf_auth.SCOPED_GROUPS) == []
+
+
+def test_the_drift_check_fails_on_the_pre_fix_pair() -> None:
+    tokens = json.loads(JOB_TOKENS.read_text())["tokens"]
+    pre_fix = dict(cf_auth.SCOPED_GROUPS)
+    pre_fix["cf-usage-report"] = ("Account Analytics Read", "Workers Observability Write")
+    drift = _drift(tokens, pre_fix)
+    assert len(drift) == 1, drift
+    assert "Workers Containers Read" in drift[0], drift
