@@ -20,7 +20,7 @@
  * after `resolve`.
  */
 
-import { buildPointer } from "./walker.js";
+import { buildPointer } from './walker.js';
 
 /** Identity of one entry of a keyed list. */
 export type KeyedListIdentity = (entry: unknown) => string;
@@ -48,7 +48,7 @@ export interface Merge3Result {
 }
 
 /** Which side `resolve` keeps at a conflict's pointer. */
-export type Merge3Choice = "local" | "remote";
+export type Merge3Choice = 'local' | 'remote';
 
 /**
  * The config schema's keyed lists. The repository archive (`resources.deletedRepositories`) is the one
@@ -57,7 +57,7 @@ export type Merge3Choice = "local" | "remote";
  * include globs, pool disks) and merges as one leaf.
  */
 export const CONFIG_KEYED_LISTS: Readonly<Record<string, KeyedListIdentity>> = {
-  "/resources/deletedRepositories": (entry) => {
+  '/resources/deletedRepositories': (entry) => {
     const record = entry as { repositoryGuid?: unknown; deletedAt?: unknown };
     return `${String(record.repositoryGuid)}\u0000${String(record.deletedAt)}`;
   },
@@ -66,8 +66,7 @@ export const CONFIG_KEYED_LISTS: Readonly<Record<string, KeyedListIdentity>> = {
 type Plain = Record<string, unknown>;
 
 function isPlainObject(value: unknown): value is Plain {
-  if (value === null || typeof value !== "object" || Array.isArray(value))
-    return false;
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
   const proto = Object.getPrototypeOf(value) as unknown;
   return proto === Object.prototype || proto === null;
 }
@@ -107,17 +106,14 @@ function clone<T>(value: T): T {
   return value === undefined ? value : structuredClone(value);
 }
 
-function matchesTemplate(
-  segments: readonly string[],
-  template: string,
-): boolean {
-  if (template === "") return segments.length === 0;
+function matchesTemplate(segments: readonly string[], template: string): boolean {
+  if (template === '') return segments.length === 0;
   const parts = template
-    .split("/")
+    .split('/')
     .slice(1)
-    .map((s) => s.replaceAll("~1", "/").replaceAll("~0", "~"));
+    .map((s) => s.replaceAll('~1', '/').replaceAll('~0', '~'));
   if (parts.length !== segments.length) return false;
-  return parts.every((part, i) => part === "*" || part === segments[i]);
+  return parts.every((part, i) => part === '*' || part === segments[i]);
 }
 
 interface MergeContext {
@@ -127,7 +123,7 @@ interface MergeContext {
 
 function keyedIdentity(
   segments: readonly string[],
-  keyedLists: MergeContext["keyedLists"],
+  keyedLists: MergeContext['keyedLists']
 ): KeyedListIdentity | undefined {
   for (const [template, identity] of Object.entries(keyedLists)) {
     if (matchesTemplate(segments, template)) return identity;
@@ -137,6 +133,71 @@ function keyedIdentity(
 
 function isListOrAbsent(value: unknown): value is unknown[] | undefined {
   return value === undefined || Array.isArray(value);
+}
+
+/** What `mergeKeyedList` builds: the merged entries by id, and the conflicts waiting for their index. */
+interface KeyedMergeState {
+  out: Map<string, unknown>;
+  conflictAt: Map<string, Merge3Conflict>;
+  absent: Merge3Conflict[];
+}
+
+function keyedConflict(
+  baseEntry: unknown,
+  localEntry: unknown,
+  remoteEntry: unknown
+): Merge3Conflict {
+  return {
+    pointer: '',
+    base: clone(baseEntry),
+    local: clone(localEntry),
+    remote: clone(remoteEntry),
+  };
+}
+
+/** One remote entry: kept as remote has it unless only local changed it (then local's, or dropped). */
+function mergeRemoteEntry(
+  id: string,
+  entry: unknown,
+  baseEntry: unknown,
+  localEntry: unknown,
+  state: KeyedMergeState
+): void {
+  const localChanged = !jsonEqual(localEntry, baseEntry);
+  if (jsonEqual(localEntry, entry) || !localChanged) {
+    state.out.set(id, clone(entry));
+  } else if (!jsonEqual(entry, baseEntry)) {
+    state.out.set(id, clone(entry));
+    state.conflictAt.set(id, keyedConflict(baseEntry, localEntry, entry));
+  } else if (localEntry !== undefined) {
+    state.out.set(id, clone(localEntry));
+  }
+}
+
+/** One local entry the remote list lacks: an append is kept, a change to a remote-removed entry conflicts. */
+function mergeLocalOnlyEntry(
+  id: string,
+  entry: unknown,
+  baseEntry: unknown,
+  state: KeyedMergeState
+): void {
+  if (baseEntry === undefined) state.out.set(id, clone(entry));
+  else if (!jsonEqual(entry, baseEntry))
+    state.absent.push(keyedConflict(baseEntry, entry, undefined));
+}
+
+function reportKeyedConflicts(
+  state: KeyedMergeState,
+  segments: readonly string[],
+  ctx: MergeContext
+): void {
+  const ids = [...state.out.keys()];
+  for (const [id, c] of state.conflictAt) {
+    ctx.conflicts.push({ ...c, pointer: buildPointer([...segments, String(ids.indexOf(id))]) });
+  }
+  state.absent.forEach((c, k) => {
+    ctx.conflicts.push({ ...c, pointer: buildPointer([...segments, String(ids.length + k)]) });
+  });
 }
 
 /**
@@ -152,61 +213,26 @@ function mergeKeyedList(
   local: unknown[],
   remote: unknown[],
   identity: KeyedListIdentity,
-  ctx: MergeContext,
+  ctx: MergeContext
 ): unknown[] {
   const baseById = new Map(base.map((entry) => [identity(entry), entry]));
   const localById = new Map(local.map((entry) => [identity(entry), entry]));
   const remoteIds = new Set(remote.map((entry) => identity(entry)));
-  const out = new Map<string, unknown>();
-  const conflictAt = new Map<string, Merge3Conflict>();
-  const absent: Merge3Conflict[] = [];
-  const conflict = (
-    baseEntry: unknown,
-    localEntry: unknown,
-    remoteEntry: unknown,
-  ) => ({
-    pointer: "",
-    base: clone(baseEntry),
-    local: clone(localEntry),
-    remote: clone(remoteEntry),
-  });
+  const state: KeyedMergeState = { out: new Map(), conflictAt: new Map(), absent: [] };
   for (const entry of remote) {
     const id = identity(entry);
-    if (out.has(id)) continue;
-    const baseEntry = baseById.get(id);
-    const localEntry = localById.get(id);
-    const remoteChanged = !jsonEqual(entry, baseEntry);
-    const localChanged = !jsonEqual(localEntry, baseEntry);
-    if (jsonEqual(localEntry, entry)) out.set(id, clone(entry));
-    else if (localChanged && remoteChanged) {
-      out.set(id, clone(entry));
-      conflictAt.set(id, conflict(baseEntry, localEntry, entry));
-    } else if (localChanged) {
-      if (localEntry !== undefined) out.set(id, clone(localEntry));
-    } else out.set(id, clone(entry));
+    if (!state.out.has(id)) {
+      mergeRemoteEntry(id, entry, baseById.get(id), localById.get(id), state);
+    }
   }
   for (const entry of local) {
     const id = identity(entry);
-    if (out.has(id) || remoteIds.has(id)) continue;
-    const baseEntry = baseById.get(id);
-    if (baseEntry === undefined) out.set(id, clone(entry));
-    else if (!jsonEqual(entry, baseEntry))
-      absent.push(conflict(baseEntry, entry, undefined));
+    if (!(state.out.has(id) || remoteIds.has(id))) {
+      mergeLocalOnlyEntry(id, entry, baseById.get(id), state);
+    }
   }
-  const ids = [...out.keys()];
-  for (const [id, c] of conflictAt) {
-    ctx.conflicts.push({
-      ...c,
-      pointer: buildPointer([...segments, String(ids.indexOf(id))]),
-    });
-  }
-  absent.forEach((c, k) => {
-    ctx.conflicts.push({
-      ...c,
-      pointer: buildPointer([...segments, String(ids.length + k)]),
-    });
-  });
-  return [...out.values()];
+  reportKeyedConflicts(state, segments, ctx);
+  return [...state.out.values()];
 }
 
 function childOf(obj: Plain, key: string): unknown {
@@ -218,7 +244,7 @@ function mergeObject(
   base: Plain,
   local: Plain,
   remote: Plain,
-  ctx: MergeContext,
+  ctx: MergeContext
 ): Plain {
   const out: Plain = {};
   const keys = [
@@ -231,7 +257,7 @@ function mergeObject(
       childOf(base, key),
       childOf(local, key),
       childOf(remote, key),
-      ctx,
+      ctx
     );
     if (value !== undefined) setOwn(out, key, value);
   }
@@ -243,25 +269,13 @@ function mergeAsKeyedList(
   base: unknown,
   local: unknown,
   remote: unknown,
-  ctx: MergeContext,
+  ctx: MergeContext
 ): unknown[] | undefined {
   const identity = keyedIdentity(segments, ctx.keyedLists);
-  if (
-    !identity ||
-    !isListOrAbsent(base) ||
-    !isListOrAbsent(local) ||
-    !isListOrAbsent(remote)
-  ) {
+  if (!identity || !isListOrAbsent(base) || !isListOrAbsent(local) || !isListOrAbsent(remote)) {
     return undefined;
   }
-  return mergeKeyedList(
-    segments,
-    base ?? [],
-    local ?? [],
-    remote ?? [],
-    identity,
-    ctx,
-  );
+  return mergeKeyedList(segments, base ?? [], local ?? [], remote ?? [], identity, ctx);
 }
 
 function mergeNode(
@@ -269,7 +283,7 @@ function mergeNode(
   base: unknown,
   local: unknown,
   remote: unknown,
-  ctx: MergeContext,
+  ctx: MergeContext
 ): unknown {
   if (jsonEqual(local, remote) || jsonEqual(remote, base)) return clone(local);
   if (jsonEqual(local, base)) return clone(remote);
@@ -295,7 +309,7 @@ export function merge3(
   base: unknown,
   local: unknown,
   remote: unknown,
-  options: Merge3Options = {},
+  options: Merge3Options = {}
 ): Merge3Result {
   const conflicts: Merge3Conflict[] = [];
   const merged = mergeNode([], base, local, remote, {
@@ -306,11 +320,11 @@ export function merge3(
 }
 
 function parsePointer(pointer: string): string[] {
-  if (pointer === "") return [];
+  if (pointer === '') return [];
   return pointer
-    .split("/")
+    .split('/')
     .slice(1)
-    .map((s) => s.replaceAll("~1", "/").replaceAll("~0", "~"));
+    .map((s) => s.replaceAll('~1', '/').replaceAll('~0', '~'));
 }
 
 function arrayIndex(segment: string): number {
@@ -320,59 +334,60 @@ function arrayIndex(segment: string): number {
   return Number(segment);
 }
 
+/** One step down the path of a `placeAt`: the child of an array or plain object, else a refusal. */
+function stepInto(node: unknown, segment: string, pointer: string): unknown {
+  if (Array.isArray(node)) return node[arrayIndex(segment)];
+  if (isPlainObject(node)) return Object.hasOwn(node, segment) ? node[segment] : undefined;
+  throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
+}
+
+function setInArray(node: unknown[], last: string, value: unknown): void {
+  const index = arrayIndex(last);
+  if (value === undefined) node.splice(index, 1);
+  else if (index >= node.length) node.push(clone(value));
+  else node[index] = clone(value);
+}
+
+function setInObject(node: Plain, last: string, value: unknown): void {
+  if (value === undefined) delete node[last];
+  else setOwn(node, last, clone(value));
+}
+
 /** Put `value` at `pointer` in `root` (in place), deleting the key when `value` is absent. */
 function placeAt(root: unknown, pointer: string, value: unknown): unknown {
   const segments = parsePointer(pointer);
   if (segments.length === 0) return clone(value);
   let node: unknown = root;
-  for (const segment of segments.slice(0, -1)) {
-    if (Array.isArray(node)) node = node[arrayIndex(segment)];
-    else if (isPlainObject(node))
-      node = Object.hasOwn(node, segment) ? node[segment] : undefined;
-    else
-      throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
-  }
+  for (const segment of segments.slice(0, -1)) node = stepInto(node, segment, pointer);
   const last = segments.at(-1) as string;
-  if (Array.isArray(node)) {
-    const index = arrayIndex(last);
-    if (value === undefined) node.splice(index, 1);
-    else if (index >= node.length) node.push(clone(value));
-    else node[index] = clone(value);
-    return root;
-  }
-  if (!isPlainObject(node)) {
-    throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
-  }
-  if (value === undefined) delete node[last];
-  else setOwn(node, last, clone(value));
+  if (Array.isArray(node)) setInArray(node, last, value);
+  else if (isPlainObject(node)) setInObject(node, last, value);
+  else throw new Error(`merge3 resolve: no object at the parent of ${pointer}`);
   return root;
 }
 
 /** A list-entry pointer whose entry is absent from `merged` (index past the end): removing it is a no-op. */
 function isAbsentListEntry(merged: unknown, pointer: string): boolean {
   if (!isListEntryPointer(merged, pointer)) return false;
-  const parent = pointer.slice(0, pointer.lastIndexOf("/"));
+  const parent = pointer.slice(0, pointer.lastIndexOf('/'));
   let node: unknown = merged;
   for (const segment of parsePointer(parent)) {
-    node = Array.isArray(node)
-      ? node[Number(segment)]
-      : (node as Record<string, unknown>)[segment];
+    node = Array.isArray(node) ? node[Number(segment)] : (node as Record<string, unknown>)[segment];
   }
   return lastIndex(pointer) >= (node as unknown[]).length;
 }
 
 function lastIndex(pointer: string): number {
-  return Number(pointer.slice(pointer.lastIndexOf("/") + 1));
+  return Number(pointer.slice(pointer.lastIndexOf('/') + 1));
 }
 
 /** A conflict pointer names a list entry when its parent resolves to an array in `merged`. */
 function isListEntryPointer(merged: unknown, pointer: string): boolean {
-  const parent = pointer.slice(0, pointer.lastIndexOf("/"));
+  const parent = pointer.slice(0, pointer.lastIndexOf('/'));
   let node: unknown = merged;
   for (const segment of parsePointer(parent)) {
     if (Array.isArray(node)) node = node[Number(segment)];
-    else if (isPlainObject(node))
-      node = Object.hasOwn(node, segment) ? node[segment] : undefined;
+    else if (isPlainObject(node)) node = Object.hasOwn(node, segment) ? node[segment] : undefined;
     else return false;
   }
   return Array.isArray(node);
@@ -385,14 +400,12 @@ function isListEntryPointer(merged: unknown, pointer: string): boolean {
  */
 export function resolve(
   result: Merge3Result,
-  choices: Readonly<Record<string, Merge3Choice>>,
+  choices: Readonly<Record<string, Merge3Choice>>
 ): unknown {
   const byPointer = new Map(result.conflicts.map((c) => [c.pointer, c]));
   for (const pointer of Object.keys(choices)) {
     if (!byPointer.has(pointer))
-      throw new Error(
-        `merge3 resolve: ${JSON.stringify(pointer)} is not a conflict`,
-      );
+      throw new Error(`merge3 resolve: ${JSON.stringify(pointer)} is not a conflict`);
   }
   let doc = clone(result.merged);
   // A removed list entry shifts the entries after it, so removals run last, highest index first.
@@ -400,7 +413,7 @@ export function resolve(
     const conflict = byPointer.get(pointer) as Merge3Conflict;
     return {
       pointer,
-      value: choice === "local" ? conflict.local : conflict.remote,
+      value: choice === 'local' ? conflict.local : conflict.remote,
     };
   });
   const isRemoval = (op: { pointer: string; value: unknown }): boolean =>
@@ -408,12 +421,10 @@ export function resolve(
   // Keeping the remote side of an entry the remote removed leaves it absent: nothing to remove.
   // Sets into one list run lowest index first: an entry past the end is pushed, so a later index placed first would take a lower slot and be overwritten (review 026b8e8a.2).
   // The order is a total one: each list's entries form a group placed where its first entry appeared, sorted by index inside the group, and every other set keeps its own position.
-  const parentOf = (pointer: string): string =>
-    pointer.slice(0, pointer.lastIndexOf("/"));
+  const parentOf = (pointer: string): string => pointer.slice(0, pointer.lastIndexOf('/'));
   const keptSets = ops.filter(
     (op) =>
-      !isRemoval(op) &&
-      !(op.value === undefined && isAbsentListEntry(result.merged, op.pointer)),
+      !isRemoval(op) && !(op.value === undefined && isAbsentListEntry(result.merged, op.pointer))
   );
   const groupFirst = new Map<string, number>();
   const keyed = keptSets.map((op, pos) => {
@@ -425,18 +436,14 @@ export function resolve(
   const sets = keyed
     .sort(
       (x, y) =>
-        (groupFirst.get(x.group) as number) -
-          (groupFirst.get(y.group) as number) ||
+        (groupFirst.get(x.group) as number) - (groupFirst.get(y.group) as number) ||
         x.idx - y.idx ||
-        x.pos - y.pos,
+        x.pos - y.pos
     )
     .map((k) => k.op);
   const removals = ops
-    .filter(
-      (op) => isRemoval(op) && !isAbsentListEntry(result.merged, op.pointer),
-    )
+    .filter((op) => isRemoval(op) && !isAbsentListEntry(result.merged, op.pointer))
     .sort((x, y) => lastIndex(y.pointer) - lastIndex(x.pointer));
-  for (const op of [...sets, ...removals])
-    doc = placeAt(doc, op.pointer, op.value);
+  for (const op of [...sets, ...removals]) doc = placeAt(doc, op.pointer, op.value);
   return doc;
 }
