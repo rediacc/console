@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 
 from rediacc_hooks.tests import wlfix
 
@@ -269,3 +270,89 @@ def test_control_partial_verdict_before_a_later_landing_ticks(wl):
     assert got.rc == 0, (got.out, got.err)
     assert "1 ticked" in got.out, got.out
     assert "- [x] A1" in text_of(wl, "PLAN-fx.md")
+
+
+def exposed(wl, monkeypatch):
+    for key, value in wl.env.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(wl.proj))
+    return wlfix.import_wl("wl_tickproven")
+
+
+def test_a_caller_supplied_red_accept_row_is_not_ticked_and_a_green_one_is(wl, monkeypatch):
+    sigs = seed(wl, {"PLAN-fx.md": [CODE_BOX % ("A1", "first")]})
+    sig = sigs["PLAN-fx.md"]["A1"]
+    land(wl, "src/a.txt", ["Plan-Box: PLAN-fx.md#%s clauses=all" % sig], verified="Done.")
+    tp = exposed(wl, monkeypatch)
+    red = [{"plan": "PLAN-fx.md", "sig": sig, "command": "true", "rc": 1}]
+    got = tp.tick_proven(wl.proj, ME, plans=["PLAN-fx.md"], accepts=red)
+    assert [(b.sig, b.reason) for b in got.boxes] == [(sig, tp.ACCEPT_RED)], got.boxes
+    assert not got.tickable
+    green = [{"plan": "PLAN-fx.md", "sig": sig, "command": "true", "rc": 0}]
+    ok = tp.tick_proven(wl.proj, ME, plans=["PLAN-fx.md"], accepts=green)
+    assert [b.sig for b in ok.tickable] == [sig], ok.boxes
+
+
+def test_a_dependency_gate_refusal_leaves_the_box_open_and_the_control_ticks(wl, monkeypatch):
+    sigs = seed(wl, {"PLAN-fx.md": [CODE_BOX % ("A1", "first")]})
+    sig = sigs["PLAN-fx.md"]["A1"]
+    investigate_partial(wl, sig, head(wl))
+    land(wl, "src/a.txt", ["Plan-Box: PLAN-fx.md#%s clauses=all" % sig])
+    tp = exposed(wl, monkeypatch)
+    before = text_of(wl, "PLAN-fx.md")
+    with monkeypatch.context() as patch:
+        patch.setattr(tp, "_dep_refusal", lambda *_a: "the plan waits on PLAN-other.md")
+        got = tp.tick_proven(wl.proj, ME, plans=["PLAN-fx.md"], write=True, commit=False)
+    assert [(b.sig, b.reason) for b in got.boxes] == [(sig, tp.REFUSED)], got.boxes
+    assert "waits on PLAN-other.md" in got.boxes[0].detail
+    assert text_of(wl, "PLAN-fx.md") == before
+    again = tp.tick_proven(wl.proj, ME, plans=["PLAN-fx.md"], write=True, commit=False)
+    assert [b.sig for b in again.tickable] == [sig], again.boxes
+    assert "- [x] A1" in text_of(wl, "PLAN-fx.md")
+
+
+def test_dep_refusal_catches_the_gate_exit_and_passes_a_silent_gate():
+    tp = wlfix.import_wl("wl_tickproven")
+
+    class Refusing:
+        @staticmethod
+        def _plantick_dep_gate(*_a):
+
+            sys.stderr.write("REFUSED: PLAN-x.md\n  waits on PLAN-y.md\n")
+            sys.exit(2)
+
+    class Silent:
+        @staticmethod
+        def _plantick_dep_gate(*_a):
+            return None
+
+    assert (
+        tp._dep_refusal(Refusing, None, ".", "p", "s", "e")
+        == "REFUSED: PLAN-x.md waits on PLAN-y.md"
+    )
+    assert tp._dep_refusal(Silent, None, ".", "p", "s", "e") == ""
+
+
+def test_a_record_error_in_the_tick_leaves_the_box_open_and_unwritten(wl, monkeypatch):
+    sigs = seed(wl, {"PLAN-fx.md": [CODE_BOX % ("A1", "first")]})
+    sig = sigs["PLAN-fx.md"]["A1"]
+    land(wl, "src/a.txt", ["Plan-Box: PLAN-fx.md#%s clauses=all" % sig])
+    tp = exposed(wl, monkeypatch)
+    before = text_of(wl, "PLAN-fx.md")
+
+    def boom(*_a, **_k):
+        raise PR.RecordError("the box moved under the tick")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(PR, "plan_tick", boom)
+        got = tp.tick_proven(
+            wl.proj,
+            ME,
+            plans=["PLAN-fx.md"],
+            write=True,
+            commit=False,
+            accepts=[{"plan": "PLAN-fx.md", "sig": sig, "command": "true", "rc": 0}],
+        )
+    assert [(b.sig, b.reason) for b in got.boxes] == [(sig, tp.REFUSED)], got.boxes
+    assert "moved under the tick" in got.boxes[0].detail
+    assert text_of(wl, "PLAN-fx.md") == before
