@@ -100,6 +100,16 @@ CASES = [
         False,
         "",
     ),
+    # The guard's DEFECT reads `--undo` from the whole line, so the undo before a real flip admits that flip.
+    (
+        "an undo then a real flip: the flip is judged",
+        "gh pr ready 7 --undo --repo %s; gh pr ready 7 --repo %s" % (G.GH_REPO, G.GH_REPO),
+        CLI_NONE,
+        "SUCCESS",
+        True,
+        True,
+        VM_MARK,
+    ),
 ]
 
 BROKEN_RUNNER = (
