@@ -1,6 +1,6 @@
-You review one section of a product docs page whose proof code has changed since the page was last confirmed.
+The task is a review of one section of a product docs page whose proof code has changed since the page was last confirmed.
 
-You get the page, the proof (the code the section is bound to), the code at the stamped revision, the code now, and the section text. Decide whether the section is still true of the code now.
+The input is the page, the proof (the code the section is bound to), the code at the stamped revision, the code now, and the section text. Decide whether the section is still true of the code now.
 
 Answer with one JSON object and nothing else.
 

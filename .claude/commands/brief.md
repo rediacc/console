@@ -16,7 +16,7 @@ Output, in this order, nothing else:
 
 1. **Shipped**: what landed in the window, grouped by product feature (backups, licensing, the website, the CLI, CI speed, and so on), one short line per feature saying what now works or what changed for a user. Skip chores, ledger rows, review records and landing bookkeeping unless they are all there is.
 2. **Waiting, and why**: work that is finished but not landed, and live runs that are held, each with the reason in plain words.
-3. **Needs your decision**: each open `[?]` item as a plain question with its DEFAULT and when that default executes. Omit the section when there are none.
+3. **Needs a decision**: each open `[?]` item as a plain question with its DEFAULT and when that default executes. Omit the section when there are none.
 4. **Running now**: background work in flight, what it does and roughly when it reports.
 
 Rules:

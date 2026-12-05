@@ -1,11 +1,11 @@
 """The Bash half of block-edit-of-running-script.
 
-WHY A SECOND FILE. The pre-EDIT guard only sees the Edit/Write tools. Within an hour of shipping it I walked into the same trap through Bash instead -- a `python3 - <<PY ... p.write_text(...) PY` rewriting test-hooks.sh while FOUR copies of it were executing. The guard did not fire because it never saw the call. A guard that covers one of two doors is a guard you will walk around
+WHY A SECOND FILE. The pre-EDIT guard only sees the Edit/Write tools. Within an hour of shipping it the same trap was walked into through Bash instead -- a `python3 - <<PY ... p.write_text(...) PY` rewriting test-hooks.sh while FOUR copies of it were executing. The guard did not fire because it never saw the call. A guard that covers one of two doors is a guard that gets walked around
 without noticing, which is exactly what happened.
 
 THE MECHANISM, since the error never points at it: bash reads a script LAZILY, by byte offset. Rewrite it mid-run and the interpreter resumes at its old offset inside the new bytes and starts parsing mid-token. It dies naming an INNOCENT line while `bash -n` on that same file stays clean. Documented at docs/agent-reference/TRAPS.md, and hit three times on 2026-08-26/27.
 
-HOOK-CHAIN SIBLINGS ARE NOT A RUNNING JOB, and excluding them is not a loophole -- it is the difference between this guard working and this guard making a whole directory uneditable. Every pre-bash guard executes on EVERY Bash call, including the one carrying your edit. So while you edit block_binary_deploy.py, that guard is running, as a sibling in the chain evaluating that very
+HOOK-CHAIN SIBLINGS ARE NOT A RUNNING JOB, and excluding them is not a loophole -- it is the difference between this guard working and this guard making a whole directory uneditable. Every pre-bash guard executes on EVERY Bash call, including the one carrying the edit. So during an edit of block_binary_deploy.py, that guard is running, as a sibling in the chain evaluating that very
 edit. This fired on exactly that on 2026-08-27, and the block is PERMANENT: there is no moment when a pre-bash guard is not running during a Bash call, so no amount of waiting clears it. It cost four blocked commands before the cause was visible, one of them the fix itself.
 
 The exclusion costs close to nothing. A chain evaluator lives for milliseconds and is re-read from scratch on the next call, so the lazy-read corruption below needs a window that does not exist here. What this guard is actually for -- a suite, a build, a background job running for minutes -- is untouched, the hook selftests included (`.claude/rediacc_hooks/tests/test_hooks_delegates.py`): that suite runs from the hooks ROOT, not a chain directory,

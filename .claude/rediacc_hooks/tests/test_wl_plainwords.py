@@ -164,7 +164,7 @@ def test_an_unclosed_fence_does_not_hide_the_rest() -> None:
 
 
 def test_writer_letters_in_lowercase_fire_but_pronoun_and_article_do_not() -> None:
-    """A lowercase writer letter is still a label (review 45cee034.5); the pronoun I and the article a after writer are prose (operator ruling 2026-12-04)."""
+    """A lowercase writer letter is still a label (review 45cee034.5); the first-person pronoun and the article a after writer are prose (operator ruling 2026-12-04)."""
     assert bare("writer b reported.\n") == ["writer b"]
     assert bare("Every writer I started reported, and the writer a brief went to is done.\n") == []
     assert bare("Writer B reported.\n") == ["Writer B"]
