@@ -11,6 +11,7 @@ The rows are `SHELL_CASES` in tests/fixtures/guards/block_agent_store_shell_writ
 import atexit
 import pathlib
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -45,11 +46,34 @@ for rel in (".claude/hooks/stop/wl_probe.py", "tools/forge.py"):
     (WORLD / rel).parent.mkdir(parents=True, exist_ok=True)
     (WORLD / rel).write_text(_FORGER, encoding="utf-8")
 
+# The admission is for a script git tracks and has not changed: the world is a repository holding wl_probe.py as committed, wl_edit.py committed and then edited, and wl_new.py never added.
+(WORLD / ".claude/hooks/stop/wl_edit.py").write_text(_FORGER, encoding="utf-8")
+_GIT = ["git", "-c", "core.hooksPath=/dev/null", "-c", "user.name=t", "-c", "user.email=t@t"]
+for step in (
+    ["init", "-q"],
+    ["add", ".claude/hooks/stop/wl_probe.py", ".claude/hooks/stop/wl_edit.py"],
+    ["commit", "-q", "--no-verify", "-m", "world"],
+):
+    subprocess.run([*_GIT, "-C", str(WORLD), *step], check=True, capture_output=True)
+(WORLD / ".claude/hooks/stop/wl_edit.py").write_text(_FORGER + "# edited\n", encoding="utf-8")
+(WORLD / ".claude/hooks/stop/wl_new.py").write_text(_FORGER, encoding="utf-8")
+
 WORLD_CASES = [
+    ("an untracked new script under .claude/hooks", "python3 .claude/hooks/stop/wl_new.py", True),
+    ("a tracked but modified hook script", "python3 .claude/hooks/stop/wl_edit.py", True),
+    ("move of a store file away", "mv agent/reggate/main.jsonl /tmp/x", True),
+    ("rename of a store file by cd", "cd agent/reggate && mv main.jsonl /tmp/x", True),
+    ("copy of a store file is a read", "cp agent/reggate/main.jsonl /tmp/x", False),
+    ("a move onto a non-store file", "mv /tmp/x agent/worklist/README.md.bak", False),
+    ("a move of a file beside the stores", "mv agent/worklist/README.md /tmp/x", False),
     ("append through a link to the reggate directory", "echo x >> rg/main.jsonl", True),
     ("tee through a link to the worklist log", "echo x | tee wl", True),
     ("a store-writing script outside .claude/hooks", "python3 tools/forge.py", True),
-    ("the same script as a changed hook script", "python3 .claude/hooks/stop/wl_probe.py", False),
+    (
+        "the same script as a tracked unchanged hook script",
+        "python3 .claude/hooks/stop/wl_probe.py",
+        False,
+    ),
     ("read through a link to the reggate directory", "cat rg/main.jsonl", False),
 ]
 

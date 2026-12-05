@@ -23,6 +23,7 @@ SHARED HELPERS. `result_text` (the text an edit leaves, formerly copied into thr
 
 import os
 import re
+import subprocess
 from typing import NamedTuple
 
 from rediacc_hooks import hookio, shellscan
@@ -271,3 +272,30 @@ def code_writes_through_disk(code, *, spells, lands, write_code, literal, progra
         literal,
         program,
     )
+
+
+def pristine(path, pattern):
+    """Does `path` match `pattern` and is it tracked by git and identical to HEAD? Any git error answers no."""
+    if not pattern.search(path):
+        return False
+    for args in (("ls-files", "--error-unmatch"), ("diff", "--quiet", "HEAD")):
+        try:
+            cmd = ["git", "-C", os.path.dirname(path), *args, "--", path]
+            if subprocess.run(cmd, capture_output=True, timeout=20, check=False).returncode:
+                return False
+        except (OSError, subprocess.SubprocessError):
+            return False
+    return True
+
+
+def moved_store(cmd, cwd, lands):
+    """A message naming the first `mv` source of `cmd` that `lands` calls a store (moving a log away empties it), or ""."""
+    for run in shellscan.every_run(cmd):
+        copies = run.name.rsplit("/", 1)[-1] == "mv" and shellscan.run_copies(run, run.xargv, cwd)
+        base = cwd
+        if run.cwd is not None:
+            base = os.path.join(cwd, shellscan.write_directory(run.cwd, cwd))
+        for src in copies[0] if copies else ():
+            if lands(os.path.join(base, src)):
+                return "move of %s out of the store" % src
+    return ""
