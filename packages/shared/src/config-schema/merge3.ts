@@ -406,11 +406,24 @@ export function resolve(
   const isRemoval = (op: { pointer: string; value: unknown }): boolean =>
     op.value === undefined && isListEntryPointer(result.merged, op.pointer);
   // Keeping the remote side of an entry the remote removed leaves it absent: nothing to remove.
-  const sets = ops.filter(
-    (op) =>
-      !isRemoval(op) &&
-      !(op.value === undefined && isAbsentListEntry(result.merged, op.pointer)),
-  );
+  // Sets into one list run lowest index first: an entry past the end is pushed, so a later index
+  // placed first would take a lower slot and be overwritten (review 026b8e8a.2).
+  const parentOf = (pointer: string): string =>
+    pointer.slice(0, pointer.lastIndexOf("/"));
+  const sets = ops
+    .filter(
+      (op) =>
+        !isRemoval(op) &&
+        !(
+          op.value === undefined && isAbsentListEntry(result.merged, op.pointer)
+        ),
+    )
+    .sort((x, y) =>
+      parentOf(x.pointer) === parentOf(y.pointer) &&
+      isListEntryPointer(result.merged, x.pointer)
+        ? lastIndex(x.pointer) - lastIndex(y.pointer)
+        : 0,
+    );
   const removals = ops
     .filter(
       (op) => isRemoval(op) && !isAbsentListEntry(result.merged, op.pointer),

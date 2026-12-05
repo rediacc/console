@@ -616,3 +616,25 @@ describe("resolve", () => {
     expect(JSON.stringify(doc)).toBe('{"__proto__":{"x":2}}');
   });
 });
+
+describe("resolve: absent list entries chosen as local (review 026b8e8a.2)", () => {
+  const conflict = (pointer: string, local: string) => ({
+    pointer,
+    base: undefined,
+    local,
+    remote: undefined,
+  });
+  const result = {
+    merged: { l: ["x"] },
+    conflicts: [conflict("/l/1", "A"), conflict("/l/2", "B")],
+  };
+
+  it("keeps both entries whatever the key order of the choices", () => {
+    expect(resolve(result, { "/l/1": "local", "/l/2": "local" })).toEqual({
+      l: ["x", "A", "B"],
+    });
+    expect(resolve(result, { "/l/2": "local", "/l/1": "local" })).toEqual({
+      l: ["x", "A", "B"],
+    });
+  });
+});
