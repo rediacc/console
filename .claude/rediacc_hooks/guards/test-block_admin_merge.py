@@ -338,6 +338,25 @@ for name, smoke, receipt, want in PREVIEW_CASES:
 # ---- the VM receipt (operator ruling ASKED:2026-12-05, worklist #c5ade565 (a)) ------------
 # A green, preview-smoked console PR whose body carries an Operational-Reason, so the plan gate and the preview admit it and the VM arm is the first that can refuse. The head is the push guard's own console-shaped `world()` with a CLI change; `refused` means the refusal carries VM_MARK, `passes` that it does not (the merge is still refused further down by the review arm, which is not this block's subject).
 VM_MARK = "needs a VERIFIED vm:check receipt covering the PR head"
+# The arm after the VM one: a head the VM arm admits is refused here, so this line is positive proof the VM arm was passed rather than something else refusing first.
+NEXT_ARM_MARK = "fails the per-commit review precondition"
+
+
+def vm_verdict(rc, err):
+    """refused: the VM arm's own refusal; passes: the VM arm admitted and the next arm spoke; other: any refusal or crash that is neither, which no case wants."""
+    if rc != 0 and VM_MARK in err:
+        return "refused"
+    if rc != 0 and NEXT_ARM_MARK in err:
+        return "passes"
+    return "other"
+
+
+# Control: a refusal for some other reason must not read as a pass (the old reading counted anything lacking VM_MARK).
+if (
+    vm_verdict(2, "BLOCKED: something else broke") != "other"
+    or vm_verdict(1, "Traceback") != "other"
+):
+    raise SystemExit("%s: vm_verdict reads a foreign refusal as a verdict" % __file__)
 
 
 def _vm_world(cli, receipt):
@@ -364,7 +383,7 @@ for name, cli, receipt, sent, want in VM_CASES:
         head="1008-1",
         oid=vm_sha if sent else "",
     )
-    got = "refused" if (rc != 0 and VM_MARK in err) else "passes"
+    got = vm_verdict(rc, err)
     vm_verdicts.add(got)
     ok = got == want
     fails += not ok
