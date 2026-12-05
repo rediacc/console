@@ -90,7 +90,23 @@ def test_the_gather_line_runs_with_no_argument(monkeypatch) -> None:
 
 
 @pytest.mark.parametrize(
-    "topic", ["backup", "licensing", "the website", "CI speed", "backup2", "v2", "3x", "since v2"]
+    "topic",
+    [
+        "backup",
+        "licensing",
+        "the website",
+        "CI speed",
+        "backup2",
+        "v2",
+        "3x",
+        "since v2",
+        "the",
+        "a",
+        "at the",
+        "last",
+        "ago",
+        "a ago",
+    ],
 )
 def test_a_topic_is_refused_as_a_window(topic) -> None:
     """A plain word reads to git as no date at all, so it is refused and becomes the topic filter brief.md describes (review 86284d28.2)."""
@@ -143,7 +159,6 @@ def test_an_uninitialised_submodule_is_not_read_as_the_parent(monkeypatch, tmp_p
 
 # Greedy to the last backtick on the line, so a nested backtick substitution stays inside the capture instead of ending it early.
 _GATHER = re.compile(r"(?:^|\s)!`(.*)`", re.MULTILINE)
-_SPLICE = re.compile(r"\$(?:\{?ARGUMENTS\b|\{?\d|\{?[A-Za-z_]|\()")
 
 
 def test_the_splice_check_ignores_a_plain_gather_line() -> None:

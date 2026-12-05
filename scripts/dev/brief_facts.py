@@ -107,6 +107,10 @@ _DATE_WORDS = frozenset(
 )
 
 
+# Date words that carry no date alone: `the`, `a ago` or a bare `last` reads to git as no date, so a window of only these is refused like a topic.
+_FUNCTION_WORDS = frozenset(["a", "an", "at", "the", "of", "ago", "last", "am", "pm"])
+
+
 def validate_window(raw: str) -> str:
     """Return a git-approxidate window, or raise ValueError for anything that is not plain date words."""
     text = " ".join(raw.split())
@@ -121,6 +125,8 @@ def validate_window(raw: str) -> str:
     if text.startswith("-") or not all(
         w.lower() in _DATE_WORDS or _NUMBER.match(w) for w in text.split()
     ):
+        raise ValueError(f"refused time window: {raw!r}")
+    if all(w.lower() in _FUNCTION_WORDS for w in text.split()):
         raise ValueError(f"refused time window: {raw!r}")
     return text
 
