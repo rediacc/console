@@ -6127,7 +6127,7 @@ def test_a_ci_quick_receipt_at_this_tree_proves_a1_and_starts_no_vitest(
     assert "ci:quick receipt %s, same tree" % TREE[:12] in a1["A1.1"]["desc"], a1["A1.1"]
     assert "ci-quick check:ci-account-server ok" in a1["A1.1"]["evidence"], a1["A1.1"]
     assert receipt["phases"]["account"]["ran"] is True
-    assert "A1: ci:quick covers A1.1 (check:ci-account-server" in out, out
+    assert "A1: carried from ci:quick: A1.1 (check:ci-account-server" in out, out
 
 
 def test_without_a_ci_quick_receipt_the_suites_run_with_vitest_max_workers(
@@ -6185,17 +6185,48 @@ def test_a_mismatched_gate_input_hash_runs_the_suites(tmp_path: pathlib.Path) ->
     assert "no ci:quick receipt covers A1.1 (receipt 999999999999:" in out, out
 
 
-def test_a_red_gate_at_this_tree_runs_every_suite(tmp_path: pathlib.Path) -> None:
-    """The leg is whole: one gate red at this tree runs both vitest suites, and each suite's own row decides."""
+def test_a_green_gate_is_carried_and_only_the_red_one_runs(tmp_path: pathlib.Path) -> None:
+    """Per-step carry: a ci:quick receipt at this tree judged A1.1's gate ok and A1.2's red, so A1.1 is carried from the receipt and only A1.2's suite (plus the two typechecks) runs; the red one is still run, never carried. CONTROL: with the leg judged whole again (one red gate runs both suites), check:ci-account-server is among the scripts run and `carried` is absent, so this test fails."""
     world = make_world(tmp_path)
     _ci_quick_receipt(
         world.root, TREE, {"check:ci-account-server": "ok", "check:ci-test-account-web": "fail"}
     )
     rc, out, receipt = run_check(tmp_path, world)
     assert rc == vm_check.EXIT_VERIFIED, out
-    assert receipt["legs"]["A1"]["source"] == "ran"
-    assert _npm_scripts(world) == [s for _id, s, _p in vm_check.ACCOUNT_SUITES]
+    assert receipt["legs"]["A1"] == {
+        "source": "ran",
+        "run": receipt["runId"],
+        "carried": {"A1.1": TREE},
+    }, receipt["legs"]
+    assert _npm_scripts(world) == ["check:ci-test-account-web", "typecheck", "typecheck:web"]
+    a1 = {r["id"]: r for r in receipt["steps"] if r["id"].startswith("A1")}
+    assert list(a1) == ["A1.1", "A1.2", "A1.3", "A1.4"]
+    assert "ci:quick receipt %s, same tree" % TREE[:12] in a1["A1.1"]["desc"], a1["A1.1"]
     assert "judged check:ci-test-account-web fail" in out, out
+    assert "A1: carried from ci:quick: A1.1 (check:ci-account-server" in out, out
+
+
+def test_a_red_carried_candidate_still_fails_the_run(tmp_path: pathlib.Path) -> None:
+    """Nothing that should fail may pass: the suite a receipt does not carry runs, and its red row fails the run even though the other step was carried."""
+    world = make_world(tmp_path, suites={"A1.2": (1, "FAIL web.test.ts\n1 failed\n")})
+    _ci_quick_receipt(
+        world.root, TREE, {"check:ci-account-server": "ok", "check:ci-test-account-web": "fail"}
+    )
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_FAILED, out
+    assert receipt["reason"]["detail"].startswith("A1.2: npm run check:ci-test-account-web"), out
+
+
+def test_a_changed_input_of_one_gate_reruns_just_that_suite(tmp_path: pathlib.Path) -> None:
+    """The silent control of the carry: A1.2's gate is ok at this tree, while A1.1's only ok verdict is at another tree whose recorded input hashes this tree does not reproduce (an input changed), so A1.1 runs and A1.2 is carried."""
+    world = make_world(tmp_path)
+    _ci_quick_receipt(world.root, "9" * 40, {"check:ci-account-server": "ok"})
+    _ci_quick_receipt(world.root, TREE, {"check:ci-test-account-web": "ok"})
+    rc, out, receipt = run_check(tmp_path, world)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    assert receipt["legs"]["A1"]["carried"] == {"A1.2": TREE}, receipt["legs"]
+    assert "check:ci-account-server" in _npm_scripts(world)
+    assert "check:ci-test-account-web" not in _npm_scripts(world)
 
 
 def test_a_pinned_run_judges_a1_against_the_main_checkouts_receipts(

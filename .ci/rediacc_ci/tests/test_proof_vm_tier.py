@@ -1414,6 +1414,22 @@ def test_a_verdict_other_than_ok_covers_nothing_even_at_the_same_tree(
     assert "judged %s %s" % (A1_GATE, verdict) in cover.why, cover
 
 
+def test_a_red_verdict_at_this_tree_is_not_outvoted_by_an_older_green(
+    tmp_path: pathlib.Path,
+) -> None:
+    """On any doubt the suite runs: a receipt at this very tree judged the gate red, so an older receipt that judged byte-equal inputs ok does not carry it (a flaky red is still a red). CONTROL: without the same-tree receipt the older green covers the gate by its inputs."""
+    repo = GateRepo(tmp_path / "r")
+    first = repo.git("rev-parse", "HEAD^{tree}")
+    repo.receipt_at(first, latest=True)
+    repo.write("docs/readme.md", "docs moved\n")
+    second = repo.commit("docs only")
+    assert rc.a1_leg(repo.root, second, {"A1.1": A1_GATE})["A1.1"].how == "inputs"
+    repo.receipt_at(second, verdict="fail")
+    cover = rc.a1_leg(repo.root, second, {"A1.1": A1_GATE})["A1.1"]
+    assert not cover.ok, cover
+    assert "judged %s fail at this very tree" % A1_GATE in cover.why, cover
+
+
 def test_no_receipt_and_another_schema_cover_nothing(tmp_path: pathlib.Path) -> None:
     repo = GateRepo(tmp_path / "r")
     tree = repo.git("rev-parse", "HEAD^{tree}")
@@ -1441,6 +1457,9 @@ def test_the_a1_gate_map_refuses_a_malformed_table() -> None:
         ({"A1": {"source": "ci-quick", "receipt": {}}}, "legs.A1.receipt names no receipt"),
         ({"A1": {"source": "ci-quick", "receipt": {"A1.1": "HEAD"}}}, "legs.A1.receipt"),
         ({"A1": {"source": "ran"}}, "legs.A1.run names no run"),
+        ({"A1": {"source": "ran", "run": "r", "carried": {}}}, "legs.A1.carried names no"),
+        ({"A1": {"source": "ran", "run": "r", "carried": {"A1.1": "x"}}}, "legs.A1.carried"),
+        ({"A1": {"source": "ran", "run": "r", "carried": ["A1.1"]}}, "legs.A1.carried"),
     ],
 )
 def test_a_malformed_legs_record_is_refused(legs: object, message: str) -> None:
@@ -1450,6 +1469,8 @@ def test_a_malformed_legs_record_is_refused(legs: object, message: str) -> None:
 def test_a_well_formed_legs_record_is_accepted() -> None:
     assert rc.validate(make(legs={"A1": {"source": "ci-quick", "receipt": {"A1.1": TREE}}})) == []
     assert rc.validate(make(legs={"A1": {"source": "ran", "run": "run-1"}})) == []
+    carried = {"source": "ran", "run": "run-1", "carried": {"A1.1": TREE}}
+    assert rc.validate(make(legs={"A1": carried})) == []
 
 
 # ------------------------------------------------------------------ per-leg reuse (agent/plans/PLAN-proof-tree.md D8, PT13)

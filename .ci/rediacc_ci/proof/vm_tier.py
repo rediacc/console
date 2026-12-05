@@ -752,12 +752,12 @@ def admit(
 
 # --------------------------------------------------------------------------- the A1 leg
 
-# THE A1 LEG (agent/plans/PLAN-proof-tree.md D1). The account vitest suites A1.1 and A1.2 are ci:quick gates already (`tiers.vm.a1_gates` of proof-tiers.json names the gate of each step), so vm:check judges them as a receipt leg against the ci:quick receipts, the way the backup leg is judged against the backup-check receipt, and runs them only when no receipt covers them. A gate is COVERED by a ci:quick receipt (schema 2: `.ci/cache/receipts/<tree>.json` first, then `.ci/cache/prepush-receipt.json`, then the newest other archives) whose entry for it has verdict `ok` and either judged this very tree (`headTree`) or recorded inputs that are byte-equal at this tree: its `defHash` (the lock entry at this tree plus the npm script texts) and its `filesHash` (the recorded globs, leaf files and name-shaped inputs hashed over this tree), and the same for every producer it `needs`. Both are recomputed with the push guard's own helpers (`block_unverified_push.v2_*`, the rule that guard applies to a carried verdict), never a copy. The salt (node and python versions, platform) is not recomputed: `.devcontainer/toolchain.env`, which pins both, is a global input of every gate and so is inside each `filesHash`.
+# THE A1 LEG (agent/plans/PLAN-proof-tree.md D1). The account vitest suites A1.1 and A1.2 are ci:quick gates already (`tiers.vm.a1_gates` of proof-tiers.json names the gate of each step), so vm:check judges them as a receipt leg against the ci:quick receipts, the way the backup leg is judged against the backup-check receipt, and runs them only when no receipt covers them. A gate is COVERED by a ci:quick receipt (schema 2: `.ci/cache/receipts/<tree>.json` first, then `.ci/cache/prepush-receipt.json`, then the newest other archives) whose entry for it has verdict `ok` and either judged this very tree (`headTree`) or recorded inputs that are byte-equal at this tree: its `defHash` (the lock entry at this tree plus the npm script texts) and its `filesHash` (the recorded globs, leaf files and name-shaped inputs hashed over this tree), and the same for every producer it `needs`. Both are recomputed with the push guard's own helpers (`block_unverified_push.v2_*`, the rule that guard applies to a carried verdict), never a copy. The salt (node and python versions, platform) is not recomputed: `.devcontainer/toolchain.env`, which pins both, is a global input of every gate and so is inside each `filesHash`. A receipt at this very tree that judged the gate anything but ok ends the scan uncovered, so an older green at byte-equal inputs never outvotes it. Each step is judged on its own: vm:check carries every covered step and runs the rest.
 CI_QUICK_LATEST = ".ci/cache/prepush-receipt.json"
 CI_QUICK_ARCHIVE = ".ci/cache/receipts"
 CI_QUICK_SCHEMA = 2
 CI_QUICK_OK = "ok"
-# How `legs.A1` says the suites were proven: `ci-quick` (every mapped gate covered, so no suite ran) or `ran` (this run ran them).
+# How `legs.A1` says the suites were proven: `ci-quick` (every mapped gate covered, so no vitest suite ran) or `ran` (this run ran at least one of them); a `ran` leg names in `carried` (`{step: tree}`) each mapped step a ci:quick receipt still covered, whose suite did not run.
 LEG_CI_QUICK = "ci-quick"
 LEG_RAN = "ran"
 # How `legs.renet` says the renet phase was proven from an earlier VERIFIED receipt (PER-LEG REUSE below).
@@ -945,6 +945,12 @@ def ci_quick_cover(
             first = first or f"receipt {named} has no verdict for {gate}"
             continue
         if entry.get("verdict") != CI_QUICK_OK:
+            if doc.get("headTree") == tree:
+                # On any doubt the suite runs: a red at this very tree is not outvoted by an older green at byte-equal inputs, since a flaky red is still a red.
+                return GateCover(
+                    gate,
+                    why=f"receipt {named} judged {gate} {entry.get('verdict')} at this very tree",
+                )
             first = first or f"receipt {named} judged {gate} {entry.get('verdict')}"
             continue
         head_tree = doc.get("headTree")
@@ -969,7 +975,7 @@ def a1_leg(root: pathlib.Path, tree: str, gates: Mapping[str, str]) -> dict[str,
 
 
 def _legs_errors(receipt: dict[str, Any]) -> list[str]:
-    """`legs`, when present: per leg `{source: ci-quick, receipt: {step: tree}}` or `{source: ran, run: <runId>}`."""
+    """`legs`, when present: per leg `{source: ci-quick, receipt: {step: tree}}` or `{source: ran, run: <runId>}` (optionally with `carried: {step: tree}`)."""
     if "legs" not in receipt:
         return []
     legs = receipt["legs"]
@@ -998,6 +1004,14 @@ def _legs_errors(receipt: dict[str, Any]) -> list[str]:
             continue
         if not (isinstance(leg.get("run"), str) and leg["run"]):
             errors.append(f"{where}.run names no run")
+        if "carried" in leg:
+            carried = leg["carried"]
+            if not (
+                isinstance(carried, dict)
+                and carried
+                and all(isinstance(t, str) and _TREE.match(t) for t in carried.values())
+            ):
+                errors.append(f"{where}.carried names no receipt tree per step")
         if "key" in leg and not _is_leg_key(leg["key"]):
             errors.append(f"{where}.key is not {{{', '.join(RENET_KEY_FIELDS)}}} of sha256s")
     return errors

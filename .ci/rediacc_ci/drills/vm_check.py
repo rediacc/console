@@ -15,7 +15,7 @@ Design 2 of agent/plans/PLAN-vm-check.md and Design 3 of agent/plans/PLAN-accoun
 
 PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.proof.surfaces.SIDES`, the VM phases of `.ci/config/proof-tiers.json`). With `--changed` the sides of `Changed.sides` are required; with no `--changed`, or a push base that cannot be resolved, both are. The renet phase is P5 and V1.1-V1.7; the account phase is A1.1-A1.4, A0 and A2.1-A2.3. P0-P4 and T run on every run, P1 included, because the license drill deploys renet too and the receipt check needs `renet.built == renet.pointer` even on an account-only receipt. `phases.<side>.ran` is true only when every step of that phase recorded a row and every such row is ok. The steps, in run order:
 
-  A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 runs beside the thread (the drills need no suite result) and the thread is joined after A2 and before P5, and the main thread then records the rows in the order below (so they follow A2's rows), so a red suite no longer stops the run before a VM is touched: it ends the run FAILED at the join, and T tears down what P0-P3 and A2 made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. Any failure ends the run FAILED at the join. A1.1 and A1.2 are ci:quick gates, so they are first judged as a receipt leg (agent/plans/PLAN-proof-tree.md D1, `a1_judge`, `vm_tier.a1_leg`, the steps and gates of `tiers.vm.a1_gates`): when a ci:quick receipt has verdict ok for each gate at this tree or at byte-equal gate inputs, neither suite runs, each row is an ok row naming the receipt, and the receipt records `legs.A1 = {source: ci-quick, receipt: {step: tree}}`; otherwise all four run with VITEST_MAX_WORKERS from the core lease (`suite_env`, never bare) and the receipt records `legs.A1 = {source: ran, run: <runId>}`. A1.3 and A1.4 always run.
+  A1  account only. A worker thread starts the suites before P0 and they run beside P0-P3, which need no suite result; A2 runs beside the thread (the drills need no suite result) and the thread is joined after A2 and before P5, and the main thread then records the rows in the order below (so they follow A2's rows), so a red suite no longer stops the run before a VM is touched: it ends the run FAILED at the join, and T tears down what P0-P3 and A2 made. SIGINT and SIGTERM kill the suites' process group. A1.1 `npm run check:ci-account-server`, A1.2 `npm run check:ci-test-account-web`, A1.3 `npm --prefix private/account run typecheck`, A1.4 `npm --prefix private/account run typecheck:web`. Each is one assertion row with its rc and ms; a non-zero rc is a failed row carrying the last three output lines. Any failure ends the run FAILED at the join. A1.1 and A1.2 are ci:quick gates, so they are first judged as a receipt leg (agent/plans/PLAN-proof-tree.md D1, `a1_judge`, `vm_tier.a1_leg`, the steps and gates of `tiers.vm.a1_gates`): each step is judged on its own, and a step whose gate a ci:quick receipt judged ok at this tree or at byte-equal gate inputs (a red at this very tree is never outvoted) is CARRIED: its suite does not run and its row is an ok row naming the receipt. Every other suite runs with VITEST_MAX_WORKERS from the core lease (`suite_env`, never bare). The receipt records `legs.A1 = {source: ci-quick, receipt: {step: tree}}` when both were carried, else `legs.A1 = {source: ran, run: <runId>}` with `carried: {step: tree}` naming any carried step. A1.3 and A1.4 always run.
   PREFLIGHT  before P0 and before any VM, gateway or suite work: (1) `--only` needs the FAILED receipt archived for this tree (`_only_refusal`), since its rows only ever merge into that receipt and a named leg's e2e setup runs `ops up --force`; with none the run is NOT_VERIFIED, naming why. (2) The external legs the run reaches must fit the VM disk directory (`REDIACC_VM_DISK_DIR`, default /var/lib/libvirt/images/rediacc-vms): the fleet's need is renet's own estimate (`plan_disk_need`, from private/renet/pkg/infra/vm/kvm/diskdir.go `plannedDiskBytes`), and free space plus the disks `ops up --force` replaces must cover it, else NOT_VERIFIED with renet's numbers and the cleanup hint (`disk_preflight`).
   P0  an exclusive flock on `rediacc-vm-check.lock` in the per-user runtime directory, waited for up to `--wait` seconds (`fleet-busy`). A run that gives up there judged nothing while a holder may still be running, so it writes neither `receipt.json` nor the tree archive: its record goes to `runs/<run id>/receipt.json` (`vm_tier.write_run_record`), and the summary prints where.
   P1  `go version -m private/renet/bin/renet` must carry the submodule HEAD as `vcs.revision` and `vcs.modified=false`; one `./rdc.sh --version` rebuild is tried before `renet-build-mismatch`.
@@ -3524,7 +3524,7 @@ class VmCheck:
         return green
 
     def a1_judge(self) -> None:
-        """THE A1 LEG (agent/plans/PLAN-proof-tree.md D1, `vm_tier.a1_leg`): when a ci:quick receipt covers the gate of every A1 step `tiers.vm.a1_gates` maps (under `--only`, every such step the run wants), those suites do not run and their rows are recorded from the receipt, and `legs.A1` is `{source: ci-quick, receipt}`; otherwise every suite runs (`suite_env`, VITEST_MAX_WORKERS from the core lease) and `legs.A1` is `{source: ran, run}`. A pinned run reads the main checkout's receipts. A judge that cannot read its map or the receipts runs the suites and says why: running is never the unsafe direction."""
+        """THE A1 LEG (agent/plans/PLAN-proof-tree.md D1, `vm_tier.a1_leg`), judged per step: each A1 step `tiers.vm.a1_gates` maps (under `--only`, each such step the run wants) whose gate a ci:quick receipt covers at this tree or at byte-equal gate inputs is CARRIED: its suite does not run and its row is recorded from the receipt. Every other suite runs (`suite_env`, VITEST_MAX_WORKERS from the core lease). `legs.A1` is `{source: ci-quick, receipt}` when every mapped step was carried, else `{source: ran, run}` with `carried: {step: tree}` naming the steps a receipt still covered. A pinned run reads the main checkout's receipts. A judge that cannot read its map or the receipts runs every suite and says why: running is never the unsafe direction."""
         self.a1_cover = {}
         try:
             gates = receipt_mod.a1_gates()
@@ -3539,21 +3539,30 @@ class VmCheck:
         except (trigger.MapError, OSError, ValueError, ImportError) as exc:
             wanted, covers = {}, {}
             self.say("vm:check: A1: the ci:quick receipt leg could not be judged (%s)" % exc)
-        if wanted and all(covers[step].ok for step in wanted):
-            self.a1_cover = {step: covers[step] for step in wanted}
-            self.legs["A1"] = {
-                "source": receipt_mod.LEG_CI_QUICK,
-                "receipt": {step: c.receipt for step, c in self.a1_cover.items()},
-            }
+        self.a1_cover = {step: covers[step] for step in wanted if covers[step].ok}
+        if self.a1_cover:
             self.say(
-                "vm:check: A1: ci:quick covers %s; those suites do not run"
+                "vm:check: A1: carried from ci:quick: %s; those suites do not run"
                 % ", ".join(
                     "%s (%s, receipt %s, same %s)" % (step, c.gate, c.receipt[:12], c.how)
                     for step, c in self.a1_cover.items()
                 )
             )
+        if wanted and len(self.a1_cover) == len(wanted):
+            self.legs["A1"] = {
+                "source": receipt_mod.LEG_CI_QUICK,
+                "receipt": {step: c.receipt for step, c in self.a1_cover.items()},
+            }
             return
-        self.legs["A1"] = {"source": receipt_mod.LEG_RAN, "run": self.run_id}
+        self.legs["A1"] = {
+            "source": receipt_mod.LEG_RAN,
+            "run": self.run_id,
+            **(
+                {"carried": {step: c.receipt for step, c in self.a1_cover.items()}}
+                if self.a1_cover
+                else {}
+            ),
+        }
         self.say(
             "vm:check: A1: the suites run with VITEST_MAX_WORKERS=%s; no ci:quick receipt covers %s"
             % (
