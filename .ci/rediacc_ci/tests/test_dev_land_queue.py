@@ -202,7 +202,18 @@ def _capture_run(monkeypatch):
         calls.append((cmd, kw.get("env")))
         return Done()
 
+    class FakePopen:
+        """The then-step's proof cycle starts in its own process group (`start_new_session`)."""
+
+        def __init__(self, cmd, **kw):
+            assert kw.get("start_new_session") is True
+            calls.append((cmd, kw.get("env")))
+
+        def wait(self):
+            return 0
+
     monkeypatch.setattr(lq.subprocess, "run", fake)
+    monkeypatch.setattr(lq.subprocess, "Popen", FakePopen)
     return calls
 
 
@@ -339,8 +350,117 @@ def test_a_lease_whose_batch_is_over_can_be_queued_while_the_then_step_runs(comm
     batch_gate.set()
     assert then_started.wait(10)
     assert lq.fold(common)[1]["state"] == "running", "the entry itself runs through its then-step"
-    lq.enqueue(common, ["a-2"], "me", None, spawn=no_spawn)  # batch over: no new drainer needed
+    spawned = []
+    lq.enqueue(common, ["a-2"], "me", None, spawn=lambda _c: spawned.append(1))
+    assert spawned == [1], "the drain is idle while the then-step runs, so the new entry starts one"
+    assert lq.drain(common, runs.batch, slow_then) == 0
+    assert runs.calls == [["a-1", "a-2"], ["a-2"]], "landed while the then-step still ran"
     then_gate.set()
     drainer.join(10)
     assert not drainer.is_alive()
-    assert runs.calls == [["a-1", "a-2"], ["a-2"]]
+
+
+class SlowThen:
+    """A then-step that holds until released, records overlap and which entries ran."""
+
+    def __init__(self):
+        self.gate = threading.Event()
+        self.started = threading.Event()
+        self.ran = []
+        self.running = 0
+        self.max_running = 0
+        self._lock = threading.Lock()
+
+    def __call__(self, entry, _path):
+        with self._lock:
+            self.running += 1
+            self.max_running = max(self.max_running, self.running)
+            self.ran.append(entry["n"])
+        self.started.set()
+        assert self.gate.wait(10), "the test never released the then-step"
+        with self._lock:
+            self.running -= 1
+        return 0
+
+
+def test_a_slow_then_step_does_not_hold_back_the_next_batch(common):
+    """Item #98622ce1: entry 1's then-step used to run before entries 2 and 3 were drained."""
+    runs = FakeRuns()
+    then = SlowThen()
+    lq.enqueue(common, ["a-1"], "me", "proof-cycle", spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "me", None, spawn=lambda _c: None)
+    drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, then))
+    drainer.start()
+    assert then.started.wait(10)
+    for _ in range(200):
+        if runs.calls == [["a-1"], ["b-1"]]:
+            break
+        threading.Event().wait(0.05)
+    assert runs.calls == [["a-1"], ["b-1"]], "the second batch started while the then-step ran"
+    assert lq.fold(common)[1]["state"] == "running", "entry 1 runs through its then-step"
+    for _ in range(200):
+        if lq.fold(common)[2]["state"] == "done":
+            break
+        threading.Event().wait(0.05)
+    assert lq.fold(common)[2]["state"] == "done"
+    then.gate.set()
+    drainer.join(10)
+    assert not drainer.is_alive()
+    entry = lq.fold(common)[1]
+    assert entry["state"] == "done"
+    assert entry["rc"] == 0
+    assert "then proof-cycle rc=0" in entry["why"]
+
+
+def test_control_a_single_entry_still_runs_its_then_step(common):
+    runs = FakeRuns()
+    then = SlowThen()
+    then.gate.set()
+    lq.enqueue(common, ["a-1"], "me", "proof-cycle", spawn=lambda _c: None)
+    assert lq.drain(common, runs.batch, then) == 0
+    assert then.ran == [1]
+    assert lq.fold(common)[1]["state"] == "done"
+
+
+def test_a_later_then_step_replaces_a_pending_one_and_never_overlaps(common):
+    runs = FakeRuns()
+    then = SlowThen()
+    for ids in (["a-1"], ["b-1"], ["c-1"]):
+        lq.enqueue(common, ids, "me", "proof-cycle", spawn=lambda _c: None)
+    drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, then))
+    drainer.start()
+    assert then.started.wait(10)
+    for _ in range(200):
+        if len(runs.calls) == 3:
+            break
+        threading.Event().wait(0.05)
+    assert len(runs.calls) == 3, "all three batches drained behind the one live then-step"
+    then.gate.set()
+    drainer.join(10)
+    assert not drainer.is_alive()
+    assert then.ran == [1, 3], "entry 2's pending then-step was replaced by entry 3's"
+    assert then.max_running == 1
+    entries = lq.fold(common)
+    assert "superseded by entry 3" in entries[2]["why"]
+    assert entries[2]["state"] == "done"
+    assert "then proof-cycle rc=0" in entries[3]["why"]
+
+
+def test_a_second_drainer_does_not_close_an_entry_whose_then_step_is_live(common):
+    runs = FakeRuns()
+    then = SlowThen()
+    lq.enqueue(common, ["a-1"], "me", "proof-cycle", spawn=lambda _c: None)
+    drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, then))
+    drainer.start()
+    assert then.started.wait(10)
+    for _ in range(200):
+        if lq._drainer_alive(common) is False:
+            break
+        threading.Event().wait(0.05)
+    assert lq.drain(common, runs.batch, then) == 0
+    assert lq.fold(common)[1]["state"] == "running", "a live then-step is not 'drainer died'"
+    then.gate.set()
+    drainer.join(10)
+    entry = lq.fold(common)[1]
+    assert entry["state"] == "done"
+    assert "drainer died" not in entry["why"]

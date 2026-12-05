@@ -7,7 +7,9 @@ A chain script waited on the previous script's log, ran `land --batch <ids> --al
   * The drainer holds `rediacc-land-queue.drainer` (an flock) for its life. It lets go only while holding the queue lock with nothing pending, and an enqueue starts a drainer only when it can take that lock itself, so an entry added at the moment a drainer ends is never stranded.
   * `--status` prints the pending and running entries with their log paths.
 
-A lease id whose batch is queued or running is refused by name; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. The then-step runs after a red batch too (a batch that defers a lease exits 1 and the proof cycle still has the landed leases to prove), the then log's first line names the batch rc, and the then-step's rc is recorded in the entry's done event. An enqueue whose drainer cannot be started marks its own entry done ("drainer could not start") and is refused, so its ids are not left queued behind nothing.
+A lease id whose batch is queued or running is refused by name; once its batch has finished (landed, deferred or red) the id can be queued again while the entry's then-step still runs, because the duplicate check reads the entry's `batch` event and not its state. A drainer that died mid-batch leaves a `start` with no `done`; the next drainer closes it as "drainer died" instead of showing it running forever. THE THEN-STEP RUNS BESIDE THE DRAIN, NOT IN IT (item #98622ce1). A proof cycle takes hours, and it used to run before the next entry's batch started, so later landings waited behind a live proof run. The drainer now hands the then-step to a worker thread (the proof cycle itself is started in its own process group) and goes on draining; at most one then-step of a kind runs at a time (a flock per kind, held across drainers), and a then-step that arrives while another of its kind runs is written to the kind's pending slot, replacing a pending one, whose entry is closed as "superseded by entry <n>" without ever running. The entry stays `running` until its then-step ends (or is superseded); the next drainer does not close it as "drainer died" while its then-step is live. The drainer joins its workers before it exits.
+
+The then-step runs after a red batch too (a batch that defers a lease exits 1 and the proof cycle still has the landed leases to prove), the then log's first line names the batch rc, and the then-step's rc is recorded in the entry's done event. An enqueue whose drainer cannot be started marks its own entry done ("drainer could not start") and is refused, so its ids are not left queued behind nothing.
 
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
@@ -24,12 +26,14 @@ import os
 import pathlib
 import subprocess
 import sys
+import threading
 
 from rediacc_ci import log, paths
 
 QUEUE = "rediacc-land-queue.jsonl"
 QUEUE_LOCK = "rediacc-land-queue.lock"
 DRAINER_LOCK = "rediacc-land-queue.drainer"
+THEN_LOCK = "rediacc-land-queue.then-%s.lock"
 LOG_DIR = "rediacc-land-queue"
 LOCK_WAIT_DEFAULT = "7200"
 FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
@@ -251,17 +255,113 @@ def default_then(entry, path):
                 % ", ".join(missing)
             )
         out.flush()
-        proc = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
             cwd=entry["root"],
             env=env,
             stdout=out,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
-            check=False,
+            start_new_session=True,
         )
-        out.write("then rc=%d\n" % proc.returncode)
-    return proc.returncode
+        code = proc.wait()
+        out.write("then rc=%d\n" % code)
+    return code
+
+
+def _then_kind(entry):
+    return parse_then(entry["then"])[0]
+
+
+def _pending_path(common, kind):
+    return _log_dir(common) / ("%s.then-pending.json" % kind)
+
+
+def _read_pending(common, kind):
+    try:
+        return json.loads(_pending_path(common, kind).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _then_alive(common, entry):
+    """True when the entry's then-step runs (its kind's lock is held) or waits in its kind's pending slot."""
+    try:
+        kind = _then_kind(entry)
+    except QueueRefusedError:
+        return False
+    pending = _read_pending(common, kind)
+    if pending and pending.get("n") == entry["n"]:
+        return True
+    with _flock(pathlib.Path(common) / (THEN_LOCK % kind), blocking=False) as held:
+        return held is None
+
+
+def _run_then_entry(common, entry, batch_rc, run_then):
+    """Run one entry's then-step and close the entry; the then log opens with the batch rc."""
+    n = entry["n"]
+    then_path = _log_dir(common) / ("%d.then.log" % n)
+    with open(then_path, "a", encoding="utf-8") as out:
+        out.write(
+            "batch rc=%d%s\n"
+            % (
+                batch_rc,
+                ""
+                if batch_rc == 0
+                else " (red or deferred: the then-step still runs, the landed leases keep their proof)",
+            )
+        )
+    try:
+        then_rc = run_then(entry, then_path)
+    except (OSError, subprocess.SubprocessError, QueueRefusedError) as exc:
+        then_rc = 255
+        with open(then_path, "a", encoding="utf-8") as out:
+            out.write("land queue: the then-step could not run: %s\n" % exc)
+    why = "then %s rc=%d (log %s)" % (entry["then"], then_rc, then_path)
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        _append(common, {"event": "done", "n": n, "rc": batch_rc, "why": why, "at": _now()})
+
+
+def _then_worker(common, kind, run_then):
+    """Run the kind's pending then-steps one at a time. Another worker holding the kind's lock takes the pending slot itself, so this one leaves."""
+    with _flock(pathlib.Path(common) / (THEN_LOCK % kind), blocking=False) as held:
+        if held is None:
+            return
+        while True:
+            with _flock(pathlib.Path(common) / QUEUE_LOCK):
+                pending = _read_pending(common, kind)
+                if pending is None:
+                    # Let go of the kind's lock while still holding the queue lock, so a then-step queued next sees no worker and starts one.
+                    fcntl.flock(held, fcntl.LOCK_UN)
+                    return
+                _pending_path(common, kind).unlink()
+                entry = fold(common).get(pending["n"])
+            if entry is not None:
+                _run_then_entry(common, entry, pending["batch_rc"], run_then)
+
+
+def _dispatch_then(common, entry, batch_rc, run_then):
+    """Queue the entry's then-step in its kind's slot (replacing a pending one) and start a worker; returns the thread."""
+    kind = _then_kind(entry)
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        old = _read_pending(common, kind)
+        if old is not None and old.get("n") != entry["n"]:
+            _append(
+                common,
+                {
+                    "event": "done",
+                    "n": old["n"],
+                    "rc": old.get("batch_rc"),
+                    "why": "then %s superseded by entry %d before it started" % (kind, entry["n"]),
+                    "at": _now(),
+                },
+            )
+        _pending_path(common, kind).write_text(
+            json.dumps({"n": entry["n"], "batch_rc": batch_rc}), encoding="utf-8"
+        )
+    thread = threading.Thread(target=_then_worker, args=(common, kind, run_then))
+    thread.start()
+    return thread
 
 
 def _next_entry(common, on_empty=None):
@@ -271,7 +371,9 @@ def _next_entry(common, on_empty=None):
     """
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
         for n, entry in fold(common).items():
-            if entry["state"] == "running":
+            if entry["state"] == "running" and not (
+                "batch_rc" in entry and entry.get("then") and _then_alive(common, entry)
+            ):
                 _append(
                     common,
                     {
@@ -295,6 +397,7 @@ def drain(common, run_batch=default_batch, run_then=default_then):
     """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock."""
     common = pathlib.Path(common)
     _log_dir(common).mkdir(parents=True, exist_ok=True)
+    workers = []
     with _flock(common / DRAINER_LOCK, blocking=False) as held:
         if held is None:
             log.info("land queue: another drainer is running; this one leaves the queue to it")
@@ -302,7 +405,7 @@ def drain(common, run_batch=default_batch, run_then=default_then):
         while True:
             entry = _next_entry(common, on_empty=lambda: fcntl.flock(held, fcntl.LOCK_UN))
             if entry is None:
-                return 0
+                break
             n = entry["n"]
             path = log_path(common, n)
             try:
@@ -315,28 +418,14 @@ def drain(common, run_batch=default_batch, run_then=default_then):
                 out.write("batch rc=%d\n" % rc)
             with _flock(common / QUEUE_LOCK):
                 _append(common, {"event": "batch", "n": n, "rc": rc, "at": _now()})
-            why = ""
             if entry.get("then"):
-                then_path = _log_dir(common) / ("%d.then.log" % n)
-                with open(then_path, "a", encoding="utf-8") as out:
-                    out.write(
-                        "batch rc=%d%s\n"
-                        % (
-                            rc,
-                            ""
-                            if rc == 0
-                            else " (red or deferred: the then-step still runs, the landed leases keep their proof)",
-                        )
-                    )
-                try:
-                    then_rc = run_then(entry, then_path)
-                except (OSError, subprocess.SubprocessError, QueueRefusedError) as exc:
-                    then_rc = 255
-                    with open(then_path, "a", encoding="utf-8") as out:
-                        out.write("land queue: the then-step could not run: %s\n" % exc)
-                why = "then %s rc=%d (log %s)" % (entry["then"], then_rc, then_path)
-            with _flock(common / QUEUE_LOCK):
-                _append(common, {"event": "done", "n": n, "rc": rc, "why": why, "at": _now()})
+                workers.append(_dispatch_then(common, entry, rc, run_then))
+            else:
+                with _flock(common / QUEUE_LOCK):
+                    _append(common, {"event": "done", "n": n, "rc": rc, "why": "", "at": _now()})
+    for worker in workers:
+        worker.join()
+    return 0
 
 
 def status_lines(common):
