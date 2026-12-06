@@ -576,7 +576,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/hooks/stop/wl_hookreport.py | (none) | via .claude/rediacc_hooks/tests/test_wl_hookreport.py | py |
 | .claude/hooks/stop/wl_hosttemp.py | (none) | via .claude/hooks/stop/test-hosttemp.py | py |
 | .claude/hooks/stop/wl_judge.py | (none) | via .claude/hooks/stop/test-defer-settle.py | py |
-| .claude/hooks/stop/wl_landqueue.py | (none) | via .claude/rediacc_hooks/tests/test_wl_landqueue.py | py |
+| .claude/hooks/stop/wl_landqueue.py | (none) | via .claude/hooks/stop/wl_checks.py | py |
 | .claude/hooks/stop/wl_leasehelp.py | (none) | via .claude/hooks/stop/test-autolease.py | py |
 | .claude/hooks/stop/wl_lessons.py | (none) | via .claude/hooks/stop/wl_cli.py | py |
 | .claude/hooks/stop/wl_lineage.py | (none) | via .claude/hooks/stop/wl_cli.py | py |
