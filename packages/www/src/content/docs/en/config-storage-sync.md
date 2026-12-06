@@ -8,6 +8,10 @@ tags:
 subcategory: account
 order: 8.2
 language: en
+proofs:
+  - id: seal-commands
+    ref: packages/cli/src/commands/config-seal.ts#registerSealCommands
+    hash: dd0ead1ca0a1
 ---
 
 # Enrollment and sync
@@ -49,6 +53,7 @@ The secret comes from `REDIACC_MACHINE_SECRET`, else standard input, else a hidd
 - **A local config** with no `remote` block works fully offline.
 
 ## Sealed local cache
+<!-- proof: seal-commands -->
 
 A remote-enabled config is sealed on disk by default. Every secret in the cache file is stored as ciphertext under a random key kept in the OS keyring (Secret Service, Keychain, DPAPI or the Linux kernel keyring). Public fields such as machine and repository names stay readable, so listing them needs no key.
 

@@ -8,6 +8,22 @@ tags:
 subcategory: account
 order: 13.2
 language: en
+proofs:
+  - id: github-min-age
+    ref: private/account/src/services/identity/providers/github.ts#GITHUB_MIN_ACCOUNT_AGE_DAYS
+    hash: 5b0e3332b6e2
+  - id: identity-route
+    ref: private/account/src/routes/identity.ts#identityRoute
+    hash: 9b7e87dc69d4
+  - id: local-factor-refusal
+    ref: private/account/src/middleware/local-factor.ts#localFactorRefusal
+    hash: 270008af8241
+  - id: social-session-hours
+    ref: private/account/src/services/session.service.ts#SSO_SESSION_MAX_HOURS
+    hash: 88c9a7f40d99
+  - id: org-gate
+    ref: private/account/src/middleware/org-gate.ts#orgGate
+    hash: 3cf64fdf3210
 ---
 
 # Single Sign-On and Linked Accounts
@@ -15,6 +31,7 @@ language: en
 Social sign-in lets a person reach the portal with an existing Google, GitHub, Microsoft or GitLab account. It is available on every plan. A provider appears on the login page only when the server has it configured.
 
 ## Social sign-in
+<!-- proof: identity-route, github-min-age -->
 
 1. Choose **Continue with** a provider on the login page.
 2. The provider asks for consent and returns to Rediacc.
@@ -30,6 +47,7 @@ Each provider must vouch for the email address, and a provider account that cann
 An account is identified by the provider's stable id and never by its email, so changing the email at the provider does not change which Rediacc account it opens.
 
 ## Linking to an existing account
+<!-- proof: identity-route -->
 
 When the provider's email matches an existing Rediacc account, nothing links automatically. The link completes only after one of these:
 
@@ -41,12 +59,14 @@ An email with no account creates one where sign-up is open, with the email marke
 **Settings** lists the linked accounts. Unlinking ends every session that signed in through that provider. The only remaining way in cannot be unlinked, so a password or another provider comes first.
 
 ## The credential lock
+<!-- proof: local-factor-refusal, social-session-hours -->
 
 A session that started with a social account is not a credential session. Changing a password, registering a passkey, setting up or disabling two-factor authentication, changing the email, and touching recovery material, along with unlinking an account, answer 403 `LOCAL_FACTOR_REQUIRED` until the session proves a local factor. A fresh authenticator code or passkey check on the same session lifts the lock for 10 minutes. A magic link or a password does not count, and another session's proof admits nothing.
 
 Social sessions also end 12 hours after sign-in, whatever their activity.
 
 ## Organization-bound sessions
+<!-- proof: org-gate -->
 
 Every session belongs to one organization, chosen at sign-in. With several organizations and none named, the session binds to the one used last.
 

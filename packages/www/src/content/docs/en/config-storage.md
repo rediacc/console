@@ -8,6 +8,13 @@ tags:
 subcategory: account
 order: 8
 language: en
+proofs:
+  - id: config-change-toast
+    ref: private/account/web/src/components/config/ConfigChangeToasts.tsx#toastConfigChanged
+    hash: bb3d55b0d2db
+  - id: config-isolation
+    ref: private/account/src/services/config-isolation.service.ts#ConfigIsolationService
+    hash: 760bf0e4471f
 ---
 
 # Config Storage
@@ -79,6 +86,7 @@ rdc vault enable --name prod-eu
 In the portal, **Name it** labels an unnamed config and a rename changes it. A key change re-encrypts every name.
 
 ## Changes from other members
+<!-- proof: config-change-toast -->
 
 When another member pushes, the portal learns of the new version within five minutes, or at once on focus, and every reader sees who wrote it.
 
@@ -88,6 +96,7 @@ When another member pushes, the portal learns of the new version within five min
 - **CLI.** `rdc vault status` shows the cached version and the server's version, with who wrote it and when. Offline it prints `serverVersion: unknown`. A push that still conflicts after three attempts names the server version and author and points to `rdc vault refresh`.
 
 ## Team isolation
+<!-- proof: config-isolation -->
 
 An organization owner can give each team its own config store and key. The owner confirms with a passkey, then keeps the page open while the browser moves every saved version of each team's configs under that team's new key. A recovery kit is shown once at the end and opens every new store. Anyone who held the organization key before the change keeps it, so what they already captured stays readable; isolation protects what is written afterwards.
 
