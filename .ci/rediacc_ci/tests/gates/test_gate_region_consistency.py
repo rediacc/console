@@ -195,6 +195,14 @@ PLANTS = [
         '        "ACCOUNT_JWT_SECRET",\n        "ACCOUNT_ED25519_PRIVATE_KEY_DEV > ACCOUNT_ED25519_PRIVATE_KEY",\n        "ACCOUNT_CONFIG_SERVER_KEY_BENCH',
         "bench-eu    profile",
     ),
+    # The eu bench's own `_BENCH_EU` names pass (test_the_real_tree_is_clean); another bench's suffix still fires.
+    (
+        "bench-other-bench-name",
+        ".ci/config/secret-supply.json",
+        '"OAUTH_GOOGLE_CLIENT_ID_BENCH_EU > OAUTH_GOOGLE_CLIENT_ID",',
+        '"OAUTH_GOOGLE_CLIENT_ID_BENCH_US > OAUTH_GOOGLE_CLIENT_ID",',
+        "bench-eu    profile  deploy-bench-eu binds OAUTH_GOOGLE_CLIENT_ID_BENCH_US",
+    ),
     (
         "bench-payload",
         ".ci/rediacc_ci/ops/deploy_bench.py",

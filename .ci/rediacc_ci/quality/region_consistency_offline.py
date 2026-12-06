@@ -873,10 +873,14 @@ def _check_bench_profile(t: Target, prof: dict, suffixes: set[str]) -> list[Find
     own = {"%s_%s" % (n, t.suffix) for n in BENCH_OWN_FAMILIES} | {
         "%s_%s" % (n, t.serves.upper()) for n in BENCH_ROOT_FAMILIES
     }
+    # A store under this bench's own `_BENCH_<R>` suffix is its own even outside the listed families (the social
+    # sign-in clients, 77d70b1771); it also ends in the production `_<R>` suffix, which alone would read as foreign.
     f.extend(
         Finding(t.id, "profile", "%s binds %s, another target's name" % (t.profile, store))
         for store in stores
-        if store not in own and any(store.endswith("_" + x) for x in foreign)
+        if store not in own
+        and not store.endswith("_" + t.suffix)
+        and any(store.endswith("_" + x) for x in foreign)
     )
     return f
 
