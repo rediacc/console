@@ -1095,7 +1095,7 @@ def land_lease_cases(tmp):
     wl = wlfix.Fixture(tmp / "land-lease")
     wl.setup()
     added = wl.cli("--add", wlfix.ME, "wait for the landing of a lease")
-    item = added.out.split("#", 1)[1].split()[0]
+    item = added.out.split("#", 1)[1].split(":")[0]
 
     def lease(worker):
         return wl.cli("--lease", wlfix.ME, item, "+30", worker)
