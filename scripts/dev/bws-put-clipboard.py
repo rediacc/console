@@ -24,9 +24,9 @@ def read_clipboard() -> bytes:
     """The clipboard's text, from Wayland first and the X11 selection second, with only a trailing line end dropped."""
     for cmd in (["wl-paste", "--no-newline"], ["xclip", "-o", "-selection", "clipboard"]):
         try:
-            out = subprocess.run(cmd, capture_output=True, check=False, timeout=5).stdout.rstrip(
-                b"\r\n"
-            )
+            out = subprocess.run(cmd, capture_output=True, check=False, timeout=5).stdout
+            # One line end only: `rstrip` would drop every trailing CR and LF in silence.
+            out = out.removesuffix(b"\n").removesuffix(b"\r") if out.endswith(b"\n") else out
         except (FileNotFoundError, subprocess.TimeoutExpired):
             continue
         if out:

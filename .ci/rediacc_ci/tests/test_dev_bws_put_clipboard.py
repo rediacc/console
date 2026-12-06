@@ -84,6 +84,26 @@ def test_the_clipboard_read_keeps_spaces_and_drops_only_the_line_end(monkeypatch
     assert mod.read_clipboard() == b"  s3cret "
 
 
+@pytest.mark.parametrize("copied", [b"s3cret\n\n", b"s3cret\r\n\r\n", b"s3cret\n\r\n"])
+def test_a_second_trailing_line_end_is_kept_and_refused(monkeypatch, mod, copied):
+    """Review 303c825e.1: only ONE trailing line end is dropped; the rest stays and is refused."""
+    monkeypatch.setattr(
+        subprocess, "run", lambda cmd, **_kw: subprocess.CompletedProcess(cmd, 0, copied, b"")
+    )
+    value = mod.read_clipboard()
+    assert value.startswith(b"s3cret"), value
+    assert value != b"s3cret", value
+    assert mod.one_secret(value) is not None
+
+
+@pytest.mark.parametrize("copied", [b"s3cret\n", b"s3cret\r\n", b"s3cret"])
+def test_control_one_trailing_line_end_is_dropped(monkeypatch, mod, copied):
+    monkeypatch.setattr(
+        subprocess, "run", lambda cmd, **_kw: subprocess.CompletedProcess(cmd, 0, copied, b"")
+    )
+    assert mod.read_clipboard() == b"s3cret"
+
+
 def test_the_count_is_printed_in_bytes(monkeypatch, mod, capsys):
     monkeypatch.setattr(mod, "read_clipboard", lambda: b"\xc3\xa9t\xc3\xa9")
     monkeypatch.setattr(mod, "store", lambda _value, _names: 0)
