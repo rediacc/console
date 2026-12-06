@@ -139,11 +139,12 @@ check(
   );
   const second = seed("c2");
   check("two seeds against a stale live install install once", installs === 1);
+  const cacheListing = fs.existsSync(cacheRoot) ? fs.readdirSync(cacheRoot) : [];
+  // An empty listing is refused on its own line, so a seed that cached nothing reads as VACUOUS rather than as a mismatch.
+  check("the cache listing is not empty (VACUOUS otherwise)", cacheListing.length > 0);
   check(
     "the cache holds exactly the one entry named by the lockfile and package.json",
-    JSON.stringify(
-      fs.existsSync(cacheRoot) ? fs.readdirSync(cacheRoot) : [],
-    ) === JSON.stringify([path.basename(entry)]),
+    JSON.stringify(cacheListing) === JSON.stringify([path.basename(entry)]),
   );
   check(
     "the second seed hard-links the shared copy",
