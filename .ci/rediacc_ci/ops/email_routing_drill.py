@@ -36,6 +36,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.ops import deploy_bench
 from rediacc_ci.ops import free_to_registered as ftr
 from rediacc_ci.ops.free_to_registered import API, DrillError, Evidence, Rows, q, sql_literal
@@ -437,6 +438,7 @@ def _digest_run(d: Deps, jar: str) -> tuple[int, int | None]:
     code = answer.get("code") if isinstance(answer, dict) else None
     if status == 403 and code == ftr.TERMS_REQUIRED:
         manifest = ftr.terms_manifest()
+        _, state = d.call("GET", API + "/portal/terms", None, {}, jar)
         d.call(
             "POST",
             API + "/portal/terms/accept",
@@ -445,6 +447,9 @@ def _digest_run(d: Deps, jar: str) -> tuple[int, int | None]:
                 "sha256": manifest["sha256"],
                 "locale": "en",
                 "method": "web-checkbox",
+                "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                    state.get("consentVariant") or ""
+                ),
             },
             {},
             jar,

@@ -30,6 +30,7 @@ import sys
 import time
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.drills.lib import TWO_FACTOR_TOKEN_SCOPES
 from rediacc_ci.ops import totp
 
@@ -431,12 +432,7 @@ def accept_terms(api: Api) -> None:
     code, answer = api.call(
         "POST",
         "/portal/terms/accept",
-        {
-            "version": current["version"],
-            "sha256": current["sha256"],
-            "locale": "en",
-            "method": "web-checkbox",
-        },
+        terms_notice.accept_body(status),
     )
     if not 200 <= code < 300 or _json_get(answer, "accepted") is not True:
         raise LegError(f"the Terms acceptance was refused: HTTP {code}: {answer[:300]}")

@@ -49,7 +49,7 @@ from urllib.parse import urlsplit
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import regions as region_reader
-from rediacc_ci.core import wrangler
+from rediacc_ci.core import terms_notice, wrangler
 from rediacc_ci.ops import bench_access, bench_ai_provider, bench_preflight, deploy_bench, totp
 from rediacc_ci.well_known import BENCH_ORIGIN
 
@@ -745,7 +745,15 @@ def accept_terms(account: Poster) -> None:
     )
     status, _ = account.post(
         TERMS_ACCEPT,
-        {"version": version, "sha256": digest, "locale": "en", "method": "web-checkbox"},
+        {
+            "version": version,
+            "sha256": digest,
+            "locale": "en",
+            "method": "web-checkbox",
+            "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                str(answer.get("consentVariant") or "")
+            ),
+        },
     )
     # The route answers 201 Created for a recorded acceptance (measured on bench 2026-11-12).
     if status not in (200, 201):

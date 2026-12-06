@@ -50,6 +50,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from rediacc_ci import well_known
+from rediacc_ci.core import terms_notice
 from rediacc_ci.drills import vm_ssh
 
 if TYPE_CHECKING:
@@ -165,12 +166,7 @@ class Api:
         answer = self.call(
             "POST",
             "/portal/terms/accept",
-            {
-                "version": current["version"],
-                "sha256": current["sha256"],
-                "locale": "en",
-                "method": "web-checkbox",
-            },
+            terms_notice.accept_body(status),
         )
         if answer.get("accepted") is not True:
             raise StepError("the Terms acceptance was refused: %r" % (answer,))

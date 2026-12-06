@@ -45,7 +45,7 @@ import weakref
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths
-from rediacc_ci.core import https, resource_lock
+from rediacc_ci.core import https, resource_lock, terms_notice
 from rediacc_ci.drills import wire
 from rediacc_ci.ops import totp
 
@@ -916,12 +916,7 @@ class Drill:
             raise GatewayError("the Terms status names no current version: %s" % raw[:300])
         answer = self.api_post(
             "/portal/terms/accept",
-            {
-                "version": current["version"],
-                "sha256": current["sha256"],
-                "locale": "en",
-                "method": "web-checkbox",
-            },
+            terms_notice.accept_body(status),
             jar,
         )
         if json_obj(answer).get("accepted") is not True:

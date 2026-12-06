@@ -296,6 +296,7 @@ def test_delta_the_seeded_user_accepts_the_terms_before_the_portal(tmp_path: pat
         "sha256": "f" * 64,
         "locale": "en",
         "method": "web-checkbox",
+        "shownNoticeSha256": "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4",
     }
     assert paths.index(accept[1]) < next(
         i for i, p in enumerate(paths) if p.endswith("/portal/subscription")
@@ -853,7 +854,13 @@ class ScriptApi(sa.Api):
         return self.script.get(path, (200, "{}"))
 
 
-TERMS_OPEN = json.dumps({"satisfied": False, "current": {"version": "v1", "sha256": "abc"}})
+TERMS_OPEN = json.dumps(
+    {
+        "satisfied": False,
+        "current": {"version": "v1", "sha256": "abc"},
+        "consentVariant": "DEFAULT",
+    }
+)
 
 
 @pytest.mark.parametrize(

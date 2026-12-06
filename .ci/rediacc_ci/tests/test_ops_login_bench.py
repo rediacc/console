@@ -116,6 +116,7 @@ class FakeApi:
         return 200, {
             "satisfied": self.satisfied,
             "current": {"version": "2026-11-11", "sha256": "a" * 64},
+            "consentVariant": "US",
         }
 
     def post(self, route, body=None):
@@ -132,6 +133,10 @@ class FakeApi:
         if route == "2fa/setup":
             return 200, {"secret": NEW_SEED, "uri": "otpauth://x"}
         if route == "/account/api/v1/portal/terms/accept":
+            assert (
+                body["shownNoticeSha256"]
+                == "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4"
+            )
             self.satisfied = self.accept_records
             return 201, {}
         if route == "2fa/enable":
@@ -966,6 +971,7 @@ def test_an_unaccepted_bench_account_accepts_the_version_the_server_reports():
         "sha256": "a" * 64,
         "locale": "en",
         "method": "web-checkbox",
+        "shownNoticeSha256": "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4",
     }
     # The CLI login runs only after the acceptance.
     assert any("login" in call[0] for call in runner.calls)

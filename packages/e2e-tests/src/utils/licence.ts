@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { type ConsentVariant, consentNoticeFor } from '@rediacc/shared/legal';
 import { DEFAULT_DATASTORE_PATH } from '../constants';
 import type { CliResult, CliRunner } from './CliRunner';
 import type { ExecResult } from './renet-functions/types';
@@ -330,6 +331,7 @@ async function acceptCurrentTerms(session: AccountSession, server: string): Prom
   const status = (await session.must('GET', '/portal/terms')) as {
     satisfied?: boolean;
     current?: { version?: string; sha256?: string };
+    consentVariant?: ConsentVariant;
   };
   if (typeof status.satisfied !== 'boolean') {
     throw new Error(`${server} /portal/terms answered no satisfied flag`);
@@ -337,11 +339,13 @@ async function acceptCurrentTerms(session: AccountSession, server: string): Prom
   if (status.satisfied) return;
   const { version, sha256 } = status.current ?? {};
   if (!version || !sha256) throw new Error(`${server} /portal/terms names no current version`);
+  if (!status.consentVariant) throw new Error(`${server} /portal/terms names no consentVariant`);
   const accepted = (await session.must('POST', '/portal/terms/accept', {
     version,
     sha256,
     locale: 'en',
     method: 'web-checkbox',
+    shownNoticeSha256: consentNoticeFor('web-checkbox', 'en', status.consentVariant).sha256,
   })) as { accepted?: boolean };
   if (accepted.accepted !== true) throw new Error(`${server} refused the Terms acceptance`);
 }

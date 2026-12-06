@@ -202,10 +202,14 @@ class Fake:
             assert jar
             return 200, {}
         if tail == "/portal/terms":
-            return 200, {"satisfied": self.terms_accepted}
+            return 200, {"satisfied": self.terms_accepted, "consentVariant": "US"}
         if tail == "/portal/subscription":
             return self.gate_status, {"error": {"code": "TERMS_ACCEPTANCE_REQUIRED"}}
         if tail == "/portal/terms/accept":
+            assert (
+                body["shownNoticeSha256"]
+                == "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4"
+            )
             self.terms_accepted = True
             return 201, {}
         raise AssertionError(tail)

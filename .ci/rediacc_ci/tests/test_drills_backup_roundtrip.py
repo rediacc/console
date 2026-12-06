@@ -112,8 +112,15 @@ class FakeApi(rt.Api):
         if path == "/portal/terms":
             if self.terms_accepted:
                 return {"satisfied": True}
-            return {"satisfied": False, "current": {"version": "2026-01-01", "sha256": "a" * 64}}
+            return {
+                "satisfied": False,
+                "current": {"version": "2026-01-01", "sha256": "a" * 64},
+                "consentVariant": "US",
+            }
         if path == "/portal/terms/accept":
+            assert (body or {}).get(
+                "shownNoticeSha256"
+            ) == "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4"
             self.terms_accepted = True
             return {"accepted": True}
         if path == "/test/ensure-subscription":
@@ -436,7 +443,13 @@ def test_accept_terms_accepts_once_when_unaccepted_and_not_when_satisfied() -> N
     assert api.calls[-1] == (
         "POST",
         "/portal/terms/accept",
-        {"version": "2026-01-01", "sha256": "a" * 64, "locale": "en", "method": "web-checkbox"},
+        {
+            "version": "2026-01-01",
+            "sha256": "a" * 64,
+            "locale": "en",
+            "method": "web-checkbox",
+            "shownNoticeSha256": "cd52069c14030320154e0fe39938241e17f9ed31db8a2687b78137ac28f65bd4",
+        },
     )
     before = len(api.calls)
     assert api.accept_terms() is False

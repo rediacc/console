@@ -39,6 +39,7 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.ops import bench_production, deploy_bench
 from rediacc_ci.ops import free_to_registered as ftr
 from rediacc_ci.ops.free_to_registered import (
@@ -418,6 +419,9 @@ def _accept_terms(d: Deps, jar: str) -> str:
             "sha256": manifest["sha256"],
             "locale": "en",
             "method": "web-checkbox",
+            "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                state.get("consentVariant") or ""
+            ),
         },
         {},
         jar,

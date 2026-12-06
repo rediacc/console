@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from rediacc_ci import paths
+from rediacc_ci.core import terms_notice
 from rediacc_ci.ops import deploy_bench, login_bench, totp
 from rediacc_ci.well_known import BENCH_ORIGIN, INFRA_DOMAIN
 
@@ -834,6 +835,9 @@ def _step_terms_gate(d: Deps, ev: Evidence, creds: tuple[str, str], stamp: str) 
                     "sha256": manifest["sha256"],
                     "locale": "en",
                     "method": "web-checkbox",
+                    "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                        state.get("consentVariant") or ""
+                    ),
                 },
                 {},
                 jar,
@@ -1036,6 +1040,9 @@ def _step_handoff(
                     "sha256": manifest["sha256"],
                     "locale": "en",
                     "method": "web-checkbox",
+                    "shownNoticeSha256": terms_notice.shown_notice_sha256(
+                        state.get("consentVariant") or ""
+                    ),
                 },
                 {},
                 jar,
