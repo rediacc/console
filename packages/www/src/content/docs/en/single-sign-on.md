@@ -5,7 +5,6 @@ category: Guides
 tags:
   - account
   - security
-  - sso
 subcategory: account
 order: 13.2
 language: en
