@@ -310,3 +310,21 @@ def test_accept_env_leads_with_the_toolchain_pytest(tmp_path):
 def test_control_accept_env_without_the_toolchain_keeps_the_callers_path(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
     assert BJ.accept_env(tmp_path)["PATH"] == "/usr/bin:/bin"
+
+
+def test_accept_env_without_a_path_adds_no_empty_entry(tmp_path, monkeypatch):
+    tool_bin = tmp_path / ".ci" / "cache" / "toolchain" / "uv-tools" / "pytest" / "bin"
+    tool_bin.mkdir(parents=True)
+    (tool_bin / "python3").touch()
+    monkeypatch.delenv("PATH", raising=False)
+    assert BJ.accept_env(tmp_path)["PATH"] == str(tool_bin)
+
+
+def test_run_accepts_runs_each_command_in_the_accept_env(tmp_path, monkeypatch):
+    """The call site, not only the helper: an Accept sees what accept_env returns."""
+    monkeypatch.setattr(
+        BJ, "accept_env", lambda _root: {"PATH": "/usr/bin:/bin", "BJ_MARK": "from-accept-env"}
+    )
+    (out,) = BJ.run_accepts(tmp_path, ["echo $BJ_MARK"])
+    assert out.rc == 0
+    assert "from-accept-env" in out.output

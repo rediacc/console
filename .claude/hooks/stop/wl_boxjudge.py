@@ -426,7 +426,7 @@ def accept_env(root):
     env = dict(os.environ)
     tool_bin = os.path.join(str(root), ".ci", "cache", "toolchain", "uv-tools", "pytest", "bin")
     if os.path.isfile(os.path.join(tool_bin, "python3")):
-        env["PATH"] = tool_bin + os.pathsep + env.get("PATH", "")
+        env["PATH"] = os.pathsep.join(p for p in (tool_bin, env.get("PATH", "")) if p)
     return env
 
 
