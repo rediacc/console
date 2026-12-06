@@ -11,9 +11,10 @@
  *   3. Emit audit log entries for every decision.
  *   4. Fail fast (before any network or disk write) with PreconditionMismatchError.
  *
- * The knowledge check itself is symmetric: a TTY does not let a human skip
- * `--current`. A TTY only decides whether a rotation acknowledgement counts,
- * so a script an agent drives outside the ancestry check cannot rotate either.
+ * The knowledge check itself (`--current` digest or empty pointer) is symmetric: a TTY does not
+ * satisfy it. A TTY only decides whether a rotation acknowledgement counts; a human at a TTY who
+ * passes `--rotate-secret` / `--rotate` is acknowledged BEFORE that check and so skips `--current`,
+ * while a script an agent drives outside the ancestry check has no such acknowledgement.
  *
  * The gate is DATA-SHAPE-AGNOSTIC: it operates on JSON-Pointer+value pairs
  * produced by the schema walker, so it doesn't care whether the config is in

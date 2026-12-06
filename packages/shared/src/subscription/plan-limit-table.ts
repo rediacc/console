@@ -3,8 +3,8 @@
  *
  * A read-only view composed from the source constants in ./constants.ts (`PLAN_LIMITS`, `PLAN_CAPS`,
  * `PLAN_PRICING`, `PLAN_FLOATING_LICENCES`, `PLAN_PER_LICENCE_DIMENSIONS`, `FREE_PROFESSIONAL_LIMITS`), one row per
- * plan. Every surface that names a plan limit (the account server's seeding, the docs tables, en.json, the pricing
- * gate) reads it from here, so no surface carries a number of its own.
+ * plan. The account server's seeding and the docs tables read it from here; en.json keeps typed numbers that the
+ * pricing gate (`check-pricing-consistency`) checks against this table, so a drifted number fails the gate.
  *
  * Machines: one machine per floating licence (PLAN-pricing-plan-model.md R7). A subscription's machine slots are its
  * own `maxActivations`, its floating-licence count; a new subscription is seeded at the bottom of its plan's range by

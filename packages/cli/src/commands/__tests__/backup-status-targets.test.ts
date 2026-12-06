@@ -2,9 +2,9 @@
  * `rdc backup status` prints one row per destination store (multi-target S1).
  *
  * Each row is one unit-target: the store, its last run and outcome, its newest snapshot, its last verify and its
- * clean-up state are the destination's own (`-` when it has none). Only a store the status route did not list keeps
- * the unit's own run columns. A row without a store is `home`, and
- * a store without a clean-up state is `enabled`.
+ * clean-up state are the destination's own (a run, snapshot or verify the store lacks reads `-`). Only a store the
+ * status route did not list keeps the unit's own run columns. A row without a store is `home`, and a store without
+ * a clean-up state is `enabled`, never `-`.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
