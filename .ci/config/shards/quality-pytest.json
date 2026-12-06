@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-06T02:29:42.562Z",
+  "generatedAt": "2026-12-06T05:10:56.227Z",
   "legs": [
     {
       "index": 1,
@@ -1231,6 +1231,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_outcomes.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_plan_preflight.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_planbox.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_planconc_works_in.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_queue_slots.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_receipt_hold.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_reportfold.py",
