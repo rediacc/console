@@ -107,7 +107,11 @@ function pause(ms: number): void {
 
 /** A second live run on the pool: a broker that holds its run marker (and `take` tokens) until `stop()`. */
 function otherRun(env: NodeJS.ProcessEnv, take: number): { stop: () => void } {
-  const out = path.join(env.REDIACC_CORE_LEASE_DIR ?? '', '..', `broker-${take}.out`);
+  const pool = env.REDIACC_CORE_LEASE_DIR;
+  // Refused rather than defaulted: an empty pool would put the output at `../broker-N.out` under the process cwd, outside the mkdtemp root.
+  if (!pool)
+    throw new Error('otherRun needs REDIACC_CORE_LEASE_DIR set to a pool under the mkdtemp root');
+  const out = path.join(pool, '..', `broker-${take}.out`);
   // tree-write: safe the broker output sits beside the pool, and every pool is under the mkdtemp root of leaseControls
   const fd = fs.openSync(out, 'w');
   const child = spawn('python3', [LEASE_PY, 'broker', '--label', 'control'], {
@@ -254,7 +258,11 @@ function leaseControls(): void {
   check(freeTokens(fullEnv) === 2, 'lease: release() returns the tokens');
 
   // A later project of the same run leases nothing after ANY grant that fixed a width, a short one included.
-  const envKeys = ['CI_RUNNER_CORES', 'CI_CORE_LEASE_HELD', 'REDIACC_VITEST_LEASE_WORKERS'] as const;
+  const envKeys = [
+    'CI_RUNNER_CORES',
+    'CI_CORE_LEASE_HELD',
+    'REDIACC_VITEST_LEASE_WORKERS',
+  ] as const;
   const keep = envKeys.map((k) => [k, process.env[k]] as const);
   for (const k of envKeys) delete process.env[k];
   recordGrant({ state: 'short', workers: 1, release: () => undefined });
