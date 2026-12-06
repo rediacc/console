@@ -394,7 +394,8 @@ export function gitPatch(repoAbs: string, args: string[]): string {
     encoding: 'utf8',
     maxBuffer: 256 * 1024 * 1024,
   });
-  const failed = r.error !== undefined || (r.status !== 0 && !(args.includes('--no-index') && r.status === 1));
+  const failed =
+    r.error !== undefined || (r.status !== 0 && !(args.includes('--no-index') && r.status === 1));
   if (failed)
     throw new Error(
       `git ${args.join(' ')} in ${repoAbs} did not produce a patch: ${r.error?.message ?? `exit ${r.status}: ${r.stderr}`}`
@@ -694,7 +695,7 @@ async function selectAndPlan(
       if (v.state === 'not-compared') why = v.detail;
       // A refusal that names nothing ("current: current") says what it is: the pin has no newer release, and which version it sits at.
       else if (v.state === 'current')
-        why = `already current: pinned at ${v.current ?? 'no version'}, no newer release`;
+        why = `already current: pinned at ${v.current ?? 'no version'}, ${sel.to?.length ? 'the version --to names' : 'no newer release'}`;
       if (!explicit && v.state === 'not-compared' && v.notChecked.length > 0) {
         out.notChecked.push({ id: entry.id, submodules: v.notChecked, why });
         continue;
@@ -732,6 +733,14 @@ async function selectAndPlan(
         });
         continue;
       }
+      // A MOVE BACK NEEDS ITS REASON, ON RECORD. The draft subject carries it (`downgrade: <reason>`), as a major's carries `major: <reason>`; an unreasoned downgrade is refused before any write.
+      if (v.downgrade && (!sel.reason || sel.reason.trim().length < 10)) {
+        out.refused.push({
+          id: entry.id,
+          why: `${v.current} -> ${v.target.version} moves to an OLDER version; add --reason "<why the older version is wanted>" (at least 10 characters), which the commit draft records`,
+        });
+        continue;
+      }
       for (const wr of plan.writes) ctx.overlay.set(keyOf(wr), wr.after);
       out.plans.push(withManifestGates(plan, ctx.mutant));
     } catch (err) {
@@ -744,7 +753,12 @@ async function selectAndPlan(
 
 async function cmdPlan(w: World, f: Flags): Promise<number> {
   const entries = pick(w, f.pos[0], f.all);
-  const s = await selectAndPlan(w, entries, { to: f.to, allowMajor: f.major }, !f.all);
+  const s = await selectAndPlan(
+    w,
+    entries,
+    { to: f.to, allowMajor: f.major, reason: f.reason },
+    !f.all
+  );
   if (f.json)
     w.out.push(
       JSON.stringify(
@@ -986,10 +1000,12 @@ async function cmdBump(w: World, f: Flags, soakedOnly: boolean): Promise<number>
   const s = await selectAndPlan(
     w,
     entries,
-    { to: f.to, allowMajor: f.major, onlyInRange: soakedOnly },
+    { to: f.to, allowMajor: f.major, onlyInRange: soakedOnly, reason: f.reason },
     !all
   );
-  const subject = subjectOf(s.plans, 'bump');
+  const back = [...s.views.values()].some((v) => v.downgrade);
+  const subject = subjectOf(s.plans, back ? 'downgrade' : 'bump');
+  if (back && f.reason) return apply(w, f, s, `${subject} (downgrade: ${f.reason})`);
   return apply(w, f, s, f.major && f.reason ? `${subject} (major: ${f.reason})` : subject);
 }
 
@@ -1667,6 +1683,64 @@ const CASES: Record<string, Case> = {
         name: 'plan: a comma list of two names is parsed as two (the same name twice is still two requests)',
         ok: one.rc === 1 && /several --to/.test(`${one.out}${one.err}`),
         detail: `rc=${one.rc} ${one.err} ${one.out.slice(0, 600)}`,
+      },
+    ];
+  },
+  // `--to <older version>` moves a pin backward through the one bump path (worklist #a93237fe): same sites, same derive steps, same gates, and a reason on record.
+  async downgrade(m) {
+    // The first draft message the run printed a `git commit -F <file>` line for.
+    const draftOf = (out: string): string => {
+      const file = /git commit -F (\S+)/.exec(out)?.[1];
+      return file && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    };
+    const withOldValues = (fx: Fixture): void => {
+      const old = fx.releases['embed:tool'].find((r) => r.version === '1.0.0');
+      if (old) old.values = { 'sha256:amd64': SHA('a') };
+    };
+    const fx = fixtureTree(withOldValues);
+    const up = await runCli(['bump', 'embed:tool', '--to', '1.1.0'], withMutant(fx, m));
+    const movedUp = fx.read('Dockerfile').includes('TOOL_VERSION=1.1.0');
+    const bare = await runCli(['bump', 'embed:tool', '--to', '1.0.0'], withMutant(fx, m));
+    const afterBare = snap(fx, TOOL_FILES);
+    const why = 'the 1.1.0 bump broke the embedded tool';
+    const back = await runCli(
+      ['bump', 'embed:tool', '--to', '1.0.0', '--reason', why],
+      withMutant(fx, m)
+    );
+    const cur = await runCli(
+      ['plan', 'embed:tool', '--to', '1.0.0'],
+      withMutant(fixtureTree(withOldValues), m)
+    );
+    return [
+      {
+        name: 'bump --to <older> without --reason is refused, and nothing is written',
+        ok:
+          movedUp &&
+          bare.rc === 1 &&
+          /OLDER version; add --reason/.test(`${bare.out}${bare.err}`) &&
+          afterBare.every((t) => t.includes('1.1.0')),
+        detail: `up=${up.rc} movedUp=${movedUp} rc=${bare.rc} ${bare.err} ${bare.out.slice(0, 400)}`,
+      },
+      {
+        name: 'bump --to <older> --reason rewrites every site, the sha site too, and records the reason in the draft',
+        ok:
+          back.rc === 0 &&
+          fx.read('Dockerfile').includes('TOOL_VERSION=1.0.0') &&
+          fx.read('Dockerfile').includes(SHA('a')) &&
+          fx.read('tool.lock.json').includes('"1.0.0"') &&
+          fx.read('docs/tool.md').includes('tool v1.0.0') &&
+          draftOf(back.out).includes(`downgrade: ${why}`),
+        detail: `rc=${back.rc} ${back.err} ${back.out.slice(0, 800)}`,
+      },
+      {
+        name: 'bump --to <newer> still moves forward with no reason',
+        ok: up.rc === 0 && movedUp,
+        detail: `rc=${up.rc} ${up.err} ${up.out.slice(0, 400)}`,
+      },
+      {
+        name: 'plan --to <the current version> still says already current',
+        ok: cur.rc === 1 && /already current: pinned at 1\.0\.0/.test(`${cur.out}${cur.err}`),
+        detail: `rc=${cur.rc} ${cur.err} ${cur.out.slice(0, 400)}`,
       },
     ];
   },
@@ -2794,9 +2868,19 @@ const CASES: Record<string, Case> = {
           fs.writeFileSync(path.join(repo, 'big.txt'), 'a\n');
           sh(repo, 'add', 'big.txt');
           sh(repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'x');
-          fs.writeFileSync(path.join(repo, 'big.txt'), `${'line of changed text\n'.repeat(120_000)}`);
+          fs.writeFileSync(
+            path.join(repo, 'big.txt'),
+            `${'line of changed text\n'.repeat(120_000)}`
+          );
           const big = gitPatch(repo, ['diff', '--binary', '--', 'big.txt']);
-          const added = gitPatch(repo, ['diff', '--no-index', '--binary', '--', '/dev/null', 'big.txt']);
+          const added = gitPatch(repo, [
+            'diff',
+            '--no-index',
+            '--binary',
+            '--',
+            '/dev/null',
+            'big.txt',
+          ]);
           let threw = '';
           try {
             gitPatch(path.join(repo, 'absent'), ['diff', '--', 'x']);

@@ -32,7 +32,7 @@ import {
 } from './driver.js';
 import { cmpLine, type Line, type LineMutant, lineDepthOf, lineOf } from './lines.js';
 import type { PinEntry, PinRegistry } from './registry.js';
-import { inRange, judge, majorOf, type Verdict } from './soak.js';
+import { cmpDotted, inRange, judge, majorOf, type Verdict } from './soak.js';
 
 /** The grace config, beside .ci/config/release-age.json. */
 export const MAJOR_GRACE_CONFIG = '.ci/config/pin-major-grace.json';
@@ -268,6 +268,8 @@ export interface PinView {
   target: Release | null;
   /** The further releases of a multi-`--to` selection, planned in the same transaction as `target`. */
   also: Release[];
+  /** `--to` named a version older than the pin: the move goes backward, and the run must say why (`--reason`). */
+  downgrade: boolean;
   /** The selection takes a major or out-of-range release (`--major` with a selection that takes none is refused by the CLI). */
   takesMajor: boolean;
   /** Every eligible major or out-of-range release the source answered, for the `--to` line of that refusal. */
@@ -290,6 +292,8 @@ export interface SelectOpts {
   to?: string[];
   allowMajor?: boolean;
   onlyInRange?: boolean;
+  /** `--reason`: a move to an older version needs one (the refusal is the CLI's). */
+  reason?: string;
 }
 
 export async function viewOf(
@@ -306,6 +310,7 @@ export async function viewOf(
     current: entry.kind === 'leaf' ? leafCurrent(entry, ctx) : null,
     target: null,
     also: [],
+    downgrade: false,
     takesMajor: false,
     eligibleMajors: [],
     deferred: null,
@@ -364,12 +369,41 @@ export async function viewOf(
   base.majors = newerMajors(insp, lineOpts);
   base.currentLine = currentLineOf(insp, lineOpts)?.key ?? null;
   base.hold = holdOf(w, entry, drv.holdKey(entry));
+  const wanted = sel.to !== undefined && sel.to.length > 0 ? sel.to : null;
+  // ONE --to NAMES EXACTLY THAT VERSION, EITHER WAY. A source lists only releases newer than the pin, so a target it does not list is judged against the pin: the same version is current, an older one is a downgrade (a bad bump undone by the tool, not by a hand edit of the sites), and a newer one the source did not answer falls through to the refusal below.
+  if (wanted !== null && wanted.length === 1 && entry.kind === 'leaf' && entry.driver !== 'npm') {
+    const target = wanted[0];
+    if (
+      insp.current !== null &&
+      !(base.hold && !base.hold.expired) &&
+      !insp.releases.some((r) => r.version === target)
+    ) {
+      const rel = cmpDotted(bareTag(entry, target), bareTag(entry, insp.current));
+      if (
+        target === insp.current ||
+        (rel === 0 && bareTag(entry, target) === bareTag(entry, insp.current))
+      )
+        return { ...base, state: 'current', detail: 'current' };
+      if (rel < 0)
+        return {
+          ...base,
+          state: 'bumpable',
+          downgrade: true,
+          target: { version: target, publishedMs: null },
+          verdict: {
+            eligible: true,
+            why: `a move back to ${target}, an older version`,
+            clearsAt: null,
+          },
+          detail: `${insp.current} -> ${target} (a move back to an older version)`,
+        };
+    }
+  }
   if (insp.releases.length === 0) return { ...base, state: 'current', detail: 'current' };
   if (base.hold && !base.hold.expired)
     return { ...base, state: 'held', detail: `held in ${base.hold.file}: ${base.hold.reason}` };
 
   let pool = insp.releases;
-  const wanted = sel.to !== undefined && sel.to.length > 0 ? sel.to : null;
   if (wanted) {
     pool = pool.filter((r) => wanted.includes(r.version));
     const missing = wanted.filter((v) => !pool.some((r) => r.version === v));

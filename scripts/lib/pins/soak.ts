@@ -78,6 +78,23 @@ export function judge(
   };
 }
 
+/** Compare dotted numeric versions (a leading `v`, a `+suffix` and a `-tail` are ignored): -1, 0, 1. */
+export function cmpDotted(a: string, b: string): number {
+  const nums = (v: string): number[] =>
+    v
+      .replace(/^v/, '')
+      .split(/[-+]/)[0]
+      .split('.')
+      .map((x) => Number.parseInt(x, 10) || 0);
+  const x = nums(a);
+  const y = nums(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] ?? 0) - (y[i] ?? 0);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+
 /** The major component of a dotted version, ignoring a leading `v`; null when not numeric. */
 export function majorOf(v: string): number | null {
   const m = /^v?(\d+)\./.exec(v) ?? /^v?(\d+)$/.exec(v);
