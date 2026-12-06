@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3622,
-    "sourceCommit": "a827ec8f8517c1ef825f5b3c8880ade481d59ac5"
+    "keyCount": 3623,
+    "sourceCommit": "b39e7b4b23d48bd72e25dac10d3f7390b51991df"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -2370,6 +2370,7 @@
     "commands.serve.optionPort": "b3c06921",
     "commands.serve.optionTlsCert": "82704bde",
     "commands.serve.optionTlsKey": "d410d2fc",
+    "commands.serve.shutdownStopFailed": "e1ddadc7",
     "commands.serve.summary": "da3f8e8b",
     "commands.serve.unattendedHeld": "afd887e0",
     "commands.serve.unattendedQuestionFailed": "6f9f9f87",
