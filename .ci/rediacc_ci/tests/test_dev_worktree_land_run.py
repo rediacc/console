@@ -2628,6 +2628,55 @@ def test_batch_defers_a_lease_whose_staged_gitlink_is_no_commit_it_picks(repo, t
     assert calls.ran == []
 
 
+@pytest.mark.parametrize(
+    "case",
+    ["changed_in_worktree", "dirty_submodule", "moved_submodule", "foreign_commit", "no_pick"],
+)
+def test_a_gitlink_row_that_could_lose_work_still_defers_and_refuses_the_lease(
+    repo, tmp_path, case
+):
+    """25d9a0c6.1: each refusal branch of `_own_gitlink` keeps the row, so batch defers the lease and land_all refuses it."""
+    item, calls, sub, sha = _sub_lease(repo, "l1")
+    base = item.lease_dirty[0].split(" ")[6]
+    status, flags, tip, path = "M.", "S...", sha, "sub"
+    if case == "changed_in_worktree":
+        status = "MM"
+    elif case == "dirty_submodule":
+        flags = "S.M."
+    elif case == "moved_submodule":
+        flags = "SC.."
+    elif case == "foreign_commit":
+        tip = "f" * 40
+    else:
+        path = "other"
+    row = "1 %s %s 160000 160000 160000 %s %s %s" % (status, flags, base, tip, path)
+    item = item._replace(lease_dirty=(row,))
+    gates, _runs = fake_gates(tmp_path)
+    head, sub_head = sh(repo, "rev-parse", "HEAD"), sh(sub, "rev-parse", "HEAD")
+    rc, lines = land_batch([item], gates=gates)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("deferred: lease l1: uncommitted work") and row in line for line in lines
+    ), lines
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert sh(sub, "rev-parse", "HEAD") == sub_head
+    assert calls.ran == []
+    narrow, _runs = fake_narrow(tmp_path)
+    out: list[str] = []
+    rc = run.land_all(
+        item.plan,
+        "d778",
+        item.steps,
+        emit=out.append,
+        lease_dirty=(row,),
+        shard_check=NOOP_GATE,
+        after=lambda _live, _me, **_kw: 0,
+        narrow=narrow,
+    )
+    assert rc == 1
+    assert any(line.startswith("refused: the lease has uncommitted work") for line in out), out
+
+
 def test_all_lands_a_lease_whose_own_submodule_tip_is_staged_and_refuses_a_foreign_one(
     repo, tmp_path
 ):
