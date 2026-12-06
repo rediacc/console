@@ -324,6 +324,21 @@ export {
   verifyRunDescriptor,
 } from './run-descriptor.js';
 // The slice of one run, sealed beside its command (Design E4)
+// Sealed run-result object (PLAN-run-result-store RS1)
+export type { RunResult, RunResultContext, RunResultInput } from './run-result.js';
+export {
+  openRunResult,
+  openRunResultWithCek,
+  RUN_RESULT_INFO,
+  RUN_RESULT_KEY_PREFIX,
+  RUN_RESULT_MAX_BYTES,
+  RUN_RESULT_MAX_PLAINTEXT_BYTES,
+  RUN_RESULT_MAX_SEALED_CHARS,
+  RUN_RESULT_TAIL_MAX_BYTES,
+  runResultObjectKey,
+  sealRunResult,
+  sealRunResultWithCek,
+} from './run-result.js';
 export type { RunSlice, RunSlicePolicyKey } from './run-slice.js';
 export {
   assertRunSliceLive,
@@ -347,11 +362,14 @@ export {
   conversationKeyGrant,
   conversationTailScope,
   deriveAiConversationKey,
+  deriveRunResultScopeKey,
   deriveRunTailScopeKey,
   deriveUnattendedCardKey,
   parseRequestKeys,
   RequestKeysError,
+  RUN_RESULT_SCOPE_INFO,
   RUN_TAIL_SCOPE_INFO,
+  runResultKeyGrant,
   runTailKeyGrant,
   runTailScopeOf,
   UNATTENDED_CARD_KEY_INFO,
