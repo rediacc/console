@@ -705,9 +705,9 @@ export class RemoteConfigAdapter {
    */
   private async repoint(moved: RemoteConfigMovedError): Promise<boolean> {
     const { storeId, teamId } = moved.moved;
-    const { configFileStorage } = await import('./config-file-storage.js');
+    const { updateConfigAtPointer } = await import('../services/config/synced-write.js');
     let applied = false;
-    await configFileStorage.update(this.configName, (config) => {
+    await updateConfigAtPointer(this.configName, '/remote', (config) => {
       if (!config.remote) return config;
       applied = true;
       return { ...config, remote: { ...config.remote, storeId, teamId: teamId ?? undefined } };
