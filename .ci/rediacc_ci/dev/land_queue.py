@@ -670,10 +670,13 @@ def _exec(argv):
 
 
 def _drainer_log(common, text):
-    """One line in the drainer's own log, `<git-common-dir>/rediacc-land-queue/drainer.log`, and on stderr."""
+    """One line in the drainer's own log, `<git-common-dir>/rediacc-land-queue/drainer.log`, and on stderr. A log file that cannot be written is said on stderr and never raises, so a failed log line never stops a drain (review c8fd0aa7.2)."""
     line = "%s pid %d %s" % (_now(), os.getpid(), text)
-    with open(_log_dir(common) / DRAINER_LOG, "a", encoding="utf-8") as out:
-        out.write(line + "\n")
+    try:
+        with open(_log_dir(common) / DRAINER_LOG, "a", encoding="utf-8") as out:
+            out.write(line + "\n")
+    except OSError as exc:
+        log.warn("land queue: the drainer log cannot be written (%s)" % exc)
     log.info("land queue: " + text)
 
 

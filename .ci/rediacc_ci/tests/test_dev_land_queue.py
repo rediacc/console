@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
+import pathlib
 import subprocess
 import threading
 
@@ -780,6 +783,65 @@ def test_a_raising_exec_is_named_and_the_drain_goes_on(common, monkeypatch):
     text = (common / "rediacc-land-queue" / "drainer.log").read_text()
     assert "the restart failed (OSError: [Errno 8] ExecCalledError format error)" in text
     assert "keeps draining" in text
+
+
+def test_a_drainer_log_that_cannot_be_written_never_stops_the_drain(common, monkeypatch):
+    """Review c8fd0aa7.2: a failed restart whose log line cannot be written still drains every entry."""
+    monkeypatch.setattr(lq, "LOADED_IDENTITY", "old")
+    monkeypatch.setattr(lq, "DRAINER_LOG", "no-such-dir/drainer.log")
+    runs = FakeRuns()
+    for i in range(2):
+        lq.enqueue(common, ["x-%d" % i], "s%d" % i, None, spawn=lambda _c: None)
+
+    def reexec(_argv):
+        raise OSError(8, "exec format error")
+
+    assert lq.drain(common, runs.batch, runs.then, identity=CodeAfter(runs, 1), reexec=reexec) == 0
+    assert runs.calls == [["x-0"], ["x-1"]], "every entry still drained"
+
+
+def test_an_unreadable_code_file_is_named_and_waits_for_the_next_entry(common, monkeypatch):
+    """Review c8fd0aa7.4: the identity read failing names it and never restarts."""
+    monkeypatch.setattr(lq, "LOADED_IDENTITY", "old")
+    runs = FakeRuns()
+    for i in range(2):
+        lq.enqueue(common, ["x-%d" % i], "s%d" % i, None, spawn=lambda _c: None)
+
+    def identity():
+        raise OSError(13, "Permission denied")
+
+    def reexec(argv):
+        raise AssertionError("no restart on an unreadable code file: %s" % argv)
+
+    assert lq.drain(common, runs.batch, runs.then, identity=identity, reexec=reexec) == 0
+    assert runs.calls == [["x-0"], ["x-1"]]
+    text = (common / "rediacc-land-queue" / "drainer.log").read_text()
+    assert "cannot read its own code (" in text, text
+
+
+def test_the_drainer_lock_descriptor_is_closed_across_the_exec(common, monkeypatch):
+    """Review c8fd0aa7.1: at the exec every descriptor on the drainer lock is non-inheritable, so the new image never holds it."""
+    monkeypatch.setattr(lq, "LOADED_IDENTITY", "old")
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
+    lock = str(common / lq.DRAINER_LOCK)
+    seen = []
+
+    class ExecCalledError(Exception):
+        pass
+
+    def reexec(_argv):
+        for fd_link in pathlib.Path("/proc/self/fd").iterdir():
+            with contextlib.suppress(OSError):
+                if os.readlink(fd_link) == lock:
+                    seen.append(os.get_inheritable(int(fd_link.name)))
+        raise ExecCalledError
+
+    with pytest.raises(ExecCalledError):
+        lq.drain(common, runs.batch, runs.then, identity=CodeAfter(runs, 1), reexec=reexec)
+    assert seen, "the drainer lock is held at the exec"
+    assert not any(seen), "an inheritable descriptor would carry the lock into the new image"
 
 
 def test_the_restart_waits_for_a_running_then_step(common, monkeypatch):
