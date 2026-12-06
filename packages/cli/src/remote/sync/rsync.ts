@@ -81,9 +81,15 @@ function stderrTail(text: string, maxLines = 5): string {
 const RSYNC_PROBE_TIMEOUT_MS = 15_000;
 const RSYNC_BANNER = /^\s*rsync\s+version\s+\d/m;
 
-/** rsync prints its banner before it exits; the MSYS2 build exits non-zero after it when its root lacks directories, yet carries a transfer. */
+/** rsync prints its banner before it exits; the MSYS2 build exits non-zero after it when its root lacks directories, yet carries a transfer. A banner followed by a signal or the timeout kill is a crash, not that case. */
 function printedBanner(stdout: unknown): boolean {
   return RSYNC_BANNER.test(String(stdout ?? ''));
+}
+
+/** A probe that was killed by the timeout or ended on a signal crashed after its banner; only an ordinary non-zero exit is the MSYS2 missing-directories case. */
+function probeCrashed(failure: Error): boolean {
+  const { killed, signal } = failure as { killed?: boolean; signal?: unknown };
+  return killed === true || (typeof signal === 'string' && signal !== '');
 }
 
 function probeFailureStatus(failure: NodeJS.ErrnoException & { killed?: boolean }): string {
@@ -117,7 +123,7 @@ export function rsyncUnusableReason(): Promise<string | undefined> {
           env: { ...process.env, ...getMsys2Environment() },
         },
         (err, stdout, stderr) => {
-          if (!err || (!(err as { killed?: boolean }).killed && printedBanner(stdout))) {
+          if (!err || (!probeCrashed(err) && printedBanner(stdout))) {
             resolve(undefined);
             return;
           }

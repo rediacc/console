@@ -430,7 +430,7 @@ function checkEditGates(config: RdcConfig, gate: EditGateInput): void {
     });
     refuseAgentEdit();
   }
-  // A script an agent drives outside the ancestry check has no TTY on stdin, so --apply is for a human at a terminal only.
+  // The isAgentEnvironment gate above is what stops an agent. This TTY test only turns away a plain script or pipe: an agent can allocate a pseudo-terminal (script(1), python pty) and pass isatty, so --apply is for a human at a terminal by convention, not by this check.
   if (gate.apply && !isatty(process.stdin.fd)) {
     auditLog(configDir(), {
       command: 'config edit --apply',

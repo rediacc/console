@@ -13,7 +13,7 @@ const fake = vi.hoisted(() => ({
   code: 0 as number | null,
   probe: undefined as
     | undefined
-    | { code: number | string; killed?: boolean; stderr: string; stdout?: string },
+    | { code: number | string; killed?: boolean; signal?: string; stderr: string; stdout?: string },
   probeCalls: 0,
 }));
 
@@ -149,6 +149,16 @@ describe('rsyncUnusableReason', () => {
       stdout: 'rsync  version 3.5.2  protocol version 33\n',
     };
     expect(await rsyncUnusableReason()).toBeUndefined();
+  });
+
+  it('rejects a probe that printed the banner and then died on a signal (review 25ddc4b7.1)', async () => {
+    fake.probe = {
+      code: 'SIGSEGV',
+      signal: 'SIGSEGV',
+      stderr: '',
+      stdout: 'rsync  version 3.5.2  protocol version 33\n',
+    };
+    expect(await rsyncUnusableReason()).toContain('SIGSEGV');
   });
 
   it('still rejects a non-zero exit without the banner, and a timeout even with one', async () => {
