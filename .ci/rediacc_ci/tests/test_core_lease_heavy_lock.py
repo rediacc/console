@@ -38,7 +38,12 @@ def _tree(base: pathlib.Path, name: str) -> pathlib.Path:
 
 
 def _heavy(
-    base: pathlib.Path, tree: str, tag: str, *flags: str, hold: float = HOLD_S
+    base: pathlib.Path,
+    tree: str,
+    tag: str,
+    *flags: str,
+    hold: float = HOLD_S,
+    extra_env: dict[str, str] | None = None,
 ) -> subprocess.Popen[str]:
     """A heavy gate started in checkout `tree` that records its start and end times in base/log and holds for `hold`."""
     script = (
@@ -63,7 +68,7 @@ def _heavy(
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
-        env=_env(base / "pool"),
+        env={**_env(base / "pool"), **(extra_env or {})},
         cwd=_tree(base, tree),
     )
 
@@ -164,3 +169,34 @@ def test_an_unwritable_owner_file_does_not_stop_a_gate_the_free_lock_admits(
     assert fd is not None
     assert fd != core_lease.HEAVY_BYPASS
     os.close(fd)
+
+
+RUNNER = {core_lease.HEAVY_WAIT_ENV: "5"}
+
+
+def test_the_runner_wait_bound_prints_the_acquired_marker(tmp_path: pathlib.Path) -> None:
+    """The ci-runner starts a heavy gate's kill timer at this line (scripts/ci-runner/exec.ts), so it must appear once the lock is taken, and only when the runner asked for it."""
+    proc = _heavy(tmp_path, "tree-a", "solo", extra_env=RUNNER)
+    _, stderr = proc.communicate(timeout=ANSWER_S)
+    assert proc.returncode == 0, stderr
+    assert stderr.count("core_lease: %s " % core_lease.HEAVY_ACQUIRED_MARKER) == 1, stderr
+    # CONTROL: without the env var the verb prints nothing new.
+    plain = _heavy(tmp_path, "tree-a", "plain")
+    _, stderr = plain.communicate(timeout=ANSWER_S)
+    assert plain.returncode == 0, stderr
+    assert core_lease.HEAVY_ACQUIRED_MARKER not in stderr, stderr
+
+
+def test_the_runner_wait_bound_ends_the_wait_naming_the_holder(tmp_path: pathlib.Path) -> None:
+    holder = _heavy(tmp_path, "tree-a", "holder", hold=5.0)
+    _wait_started(tmp_path, "holder")
+    late = _heavy(tmp_path, "tree-b", "late", extra_env={core_lease.HEAVY_WAIT_ENV: "0.3"})
+    _, stderr = late.communicate(timeout=ANSWER_S)
+    holder.kill()
+    holder.communicate(timeout=ANSWER_S)
+    assert late.returncode == core_lease.EXIT_SHORT, stderr
+    assert "for the heavy lock held by %s (pid %d)" % (tmp_path / "tree-a", holder.pid) in stderr, (
+        stderr
+    )
+    assert core_lease.HEAVY_ACQUIRED_MARKER not in stderr, stderr
+    assert {tag for _, tag, _ in _events(tmp_path)} == {"holder"}

@@ -14,7 +14,13 @@ import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { KILL_GRACE_MS } from './gate-timeout';
+import {
+  HEAVY_ACQUIRED_MARKER,
+  HEAVY_LOCK_RUN_RE,
+  HEAVY_LOCK_WAIT_MS,
+  HEAVY_WAIT_ENV,
+  KILL_GRACE_MS,
+} from './gate-timeout';
 import type { GateSpec } from './manifest';
 
 export interface ExecOutcome {
@@ -29,6 +35,8 @@ export interface ExecOutcome {
   cpuMs?: number;
   /** Set when the runner killed the gate at its limit (gate-timeout.ts): the limit in ms. `code` is null and stderr carries a TIMED OUT line. */
   timedOutMs?: number;
+  /** A heavy-lock gate only (gate-timeout.ts HEAVY_LOCK_RUN_RE): how long it queued for the lock before its run began, ms. `ms` is then the run alone, from the acquired line to the exit. */
+  lockWaitMs?: number;
   /** The nice value the gate launched at: NONCRITICAL_NICE when it was marked non-critical (`critical === false`) on a wrapped spawn, 0 otherwise (a critical gate, a run with ranking off, an unwrapped spawn). PLAN-two-track-merge-dev D3. */
   niceness?: number;
 }
@@ -178,8 +186,10 @@ export interface ExecOptions {
    */
   profileDir?: string;
   profileRunId?: string;
-  /** The gate's kill timer, ms (gate-timeout.ts gateTimeoutMs). Absent means no timer. */
+  /** The gate's kill timer, ms (gate-timeout.ts gateTimeoutMs). Absent means no timer. On a heavy-lock gate it starts when the lock is taken, not at spawn. */
   timeoutMs?: number;
+  /** The heavy-lock wait bound, ms; HEAVY_LOCK_WAIT_MS when absent. The selftest shortens it. */
+  heavyWaitMs?: number;
 }
 
 /**
@@ -291,9 +301,14 @@ export function execGate(spec: GateSpec, opts: ExecOptions): Promise<ExecOutcome
     const wrapped = process.platform !== 'win32';
     // `detached` makes the outer shell a process-group (and session) leader, so `kill(-pid)` reaches every process of the gate and none of the runner's (see LIVE). Not on Windows-native, where there are no process groups to address.
     const argv = gateSpawnArgv(spec.run, wrapped, opts.critical);
+    // A heavy-lock gate first queues for the machine-wide lock; core_lease takes the wait bound from this env var and prints HEAVY_ACQUIRED_MARKER when the queue is over (gate-timeout.ts HEAVY_LOCK_WAIT_MS).
+    const heavy = HEAVY_LOCK_RUN_RE.test(spec.run);
+    const heavyWaitMs = opts.heavyWaitMs ?? HEAVY_LOCK_WAIT_MS;
+    const env = gateEnv(spec, opts.grant);
+    if (heavy) env[HEAVY_WAIT_ENV] = String(heavyWaitMs / 1000);
     const child = spawn(argv.cmd, argv.args, {
       cwd: opts.cwd,
-      env: gateEnv(spec, opts.grant),
+      env,
       // fd 3 (the `times` report) and fd 4 (the runner-death watch, never written) are opened on every platform so the spawn has one shape; unwrapped, nothing uses them.
       stdio: ['ignore', 'pipe', 'pipe', 'pipe', 'pipe'],
       detached: wrapped,
@@ -353,51 +368,103 @@ export function execGate(spec: GateSpec, opts: ExecOptions): Promise<ExecOutcome
     // Optional chains only because a four-entry stdio loses node's typed overload; both are 'pipe' above, so neither is ever null.
     child.stdout?.setEncoding('utf8');
     child.stderr?.setEncoding('utf8');
+    // The heavy-lock handshake: the kill timer starts at core_lease's acquired line. Both streams are watched, since a gate body that redirects its stderr (`exec 2>&1`) moves the line to stdout, and a tail is kept so the marker is found even when a chunk boundary splits it.
+    let acquiredAt: number | undefined;
+    let heavyTail = '';
+    const watchHeavy = (c: string): void => {
+      if (!heavy || acquiredAt !== undefined) return;
+      heavyTail = (heavyTail + c).slice(-4096);
+      if (!heavyTail.includes(HEAVY_ACQUIRED_MARKER)) return;
+      acquiredAt = Date.now();
+      heavyTail = '';
+      for (const t of timers.splice(0)) clearTimeout(t);
+      armKillTimer();
+    };
     child.stdout?.on('data', (c: string) => {
       out.push(c);
+      watchHeavy(c);
     });
     child.stderr?.on('data', (c: string) => {
       (opts.mergeOutput ? out : err).push(c);
+      watchHeavy(c);
     });
 
     // THE KILL TIMER. SIGTERM to the whole group at the limit, SIGKILL after KILL_GRACE_MS, and a forced settle after twice that: a descendant that put itself in another group (a daemon) can hold the pipes open past every kill, and the runner must still move on and name the gate.
+    // On a heavy-lock gate the timer is armed at the acquired line (above); until then only the lock-wait backstop runs, which fires only when core_lease did not end its own wait at the same bound.
     let timedOut = false;
+    let lockWaitOver = false;
     let forced = false;
     let settled = false;
     const timers: NodeJS.Timeout[] = [];
     const limit = opts.timeoutMs;
-    if (limit !== undefined && limit > 0) {
+    const kill = (): void => {
+      if (pgid !== undefined) signalGroup(pgid, 'SIGTERM');
+      else child.kill('SIGTERM');
+      timers.push(
+        setTimeout(() => {
+          if (pgid !== undefined) signalGroup(pgid, 'SIGKILL');
+          else child.kill('SIGKILL');
+        }, KILL_GRACE_MS),
+        setTimeout(() => {
+          forced = true;
+          for (const s of [child.stdout, child.stderr, child.stdio[3], child.stdio[4]])
+            s?.destroy();
+          settle(null);
+        }, 2 * KILL_GRACE_MS)
+      );
+    };
+    function armKillTimer(): void {
+      if (limit === undefined || limit <= 0) return;
       timers.push(
         setTimeout(() => {
           timedOut = true;
-          if (pgid !== undefined) signalGroup(pgid, 'SIGTERM');
-          else child.kill('SIGTERM');
-          timers.push(
-            setTimeout(() => {
-              if (pgid !== undefined) signalGroup(pgid, 'SIGKILL');
-              else child.kill('SIGKILL');
-            }, KILL_GRACE_MS),
-            setTimeout(() => {
-              forced = true;
-              for (const s of [child.stdout, child.stderr, child.stdio[3], child.stdio[4]])
-                s?.destroy();
-              settle(null);
-            }, 2 * KILL_GRACE_MS)
-          );
+          kill();
         }, limit)
       );
     }
+    if (!heavy) armKillTimer();
+    else
+      timers.push(
+        setTimeout(
+          () => {
+            lockWaitOver = true;
+            kill();
+          },
+          heavyWaitMs + 2 * KILL_GRACE_MS
+        )
+      );
 
     const settle = (code: number | null, extraErr?: string): void => {
       if (settled) return;
       settled = true;
       for (const t of timers) clearTimeout(t);
       if (pgid !== undefined) LIVE.delete(pgid);
+      const runFrom = acquiredAt ?? started;
+      const lockWaitMs = acquiredAt === undefined ? undefined : acquiredAt - started;
+      // THE LOCK WAIT IS NOT A VERDICT. A heavy-lock gate that never got the lock (core_lease's exit 75 before its acquired line, or the backstop) ran nothing, so it is BLOCKED (exit 77, pool.ts CANNOT_RUN) with the wait and the holder named, never a FAIL that costs a rerun of the change.
+      if (heavy && acquiredAt === undefined && (lockWaitOver || code === 75)) {
+        const waited = ((Date.now() - started) / 1000).toFixed(1);
+        const holder = /waited [\d.]+ s for the heavy lock held by ([^\n]+)/.exec(
+          err.join('') + out.join('')
+        )?.[1];
+        err.push(
+          `ci-runner: gate ${spec.id} waited ${waited}s for the heavy lock held by ${holder ?? 'an unknown holder'} (bound ${(heavyWaitMs / 1000).toFixed(0)}s, scripts/ci-runner/gate-timeout.ts HEAVY_LOCK_WAIT_MS) and never ran; this is a lock wait, not a verdict on the code\n`
+        );
+        resolve({
+          code: 77,
+          stdout: out.join(''),
+          stderr: err.join(''),
+          ms: Date.now() - started,
+          lockWaitMs: Date.now() - started,
+          niceness: argv.niceness,
+        });
+        return;
+      }
       if (timedOut && limit !== undefined) {
-        const ms = Date.now() - started;
+        const ms = Date.now() - runFrom;
         // The timer's line REPLACES the signal message: "terminated by signal SIGTERM" would read as something outside the runner killing the gate.
         err.push(
-          `ci-runner: gate ${spec.id} TIMED OUT after ${(ms / 1000).toFixed(1)}s (limit ${(limit / 1000).toFixed(0)}s, scripts/ci-runner/gate-timeout.ts); its process group was killed\n` +
+          `ci-runner: gate ${spec.id} TIMED OUT after ${(ms / 1000).toFixed(1)}s (limit ${(limit / 1000).toFixed(0)}s, scripts/ci-runner/gate-timeout.ts${lockWaitMs === undefined ? '' : `; counted from the heavy lock, after a ${(lockWaitMs / 1000).toFixed(1)}s wait for it`}); its process group was killed\n` +
             (forced
               ? `ci-runner: a descendant of ${spec.id} outside its process group (setsid, a daemon) still held its output pipes ${(2 * KILL_GRACE_MS) / 1000}s later and was left running; the runner stopped waiting on it\n`
               : '')
@@ -408,6 +475,7 @@ export function execGate(spec: GateSpec, opts: ExecOptions): Promise<ExecOutcome
           stderr: err.join(''),
           ms,
           timedOutMs: limit,
+          lockWaitMs,
         });
         return;
       }
@@ -418,9 +486,10 @@ export function execGate(spec: GateSpec, opts: ExecOptions): Promise<ExecOutcome
         code,
         stdout,
         stderr,
-        ms: Date.now() - started,
+        ms: Date.now() - runFrom,
         cpuMs: wrapped ? parseTimes(rusage.join('')) : undefined,
         niceness: argv.niceness,
+        lockWaitMs,
       });
     };
 

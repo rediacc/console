@@ -76,6 +76,7 @@ import {
   GATE_TIMEOUT_FLOOR_MS,
   gateTimeoutMs,
   gateTimeoutSelftest,
+  HEAVY_WAIT_ENV,
   KILL_GRACE_MS,
   slowestMeasurement,
 } from './gate-timeout';
@@ -2044,6 +2045,82 @@ async function runnerProcessSelftest(): Promise<{ assertions: number; failures: 
 const SELFTEST_OUT = 'ci-runner-selftest-stdout-marker';
 const SELFTEST_ERR = 'ci-runner-selftest-stderr-marker';
 
+/**
+ * THE HEAVY-LOCK WAIT IS NOT THE GATE'S RUN (gate-timeout.ts HEAVY_LOCK_WAIT_MS), driven through the real core_lease.py over a temp pool, with the lock held by a core_lease of another checkout (a temp directory). Three cases, each red without the handshake: a long wait before a short run passes inside its kill timer (red: the timer counted the wait and killed it); a run past the timer after the lock is taken still times out, counted from the lock; and a wait past its own bound is BLOCKED with the holder named (red: exit 75 read as a FAIL, or a TIMED OUT).
+ */
+async function heavyLockTimerSelftest(
+  wrapOpts: { cwd: string; mergeOutput: boolean },
+  require_: (cond: boolean, message: string) => void
+): Promise<void> {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-heavy-'));
+  const pool = path.join(base, 'pool');
+  const other = path.join(base, 'other-checkout');
+  fs.mkdirSync(other);
+  const coreLease = path.join(REPO_ROOT, '.ci/rediacc_ci/core_lease.py');
+  const poolEnv = `REDIACC_CORE_LEASE_DIR=${pool} REDIACC_CORE_LEASE_TOKENS=4`;
+  const heavyGate = (id: string, body: string): GateSpec =>
+    syntheticSpec(id, `${poolEnv} python3 ${coreLease} heavy-lock -- ${body}`);
+  const hold = async (seconds: number): Promise<ReturnType<typeof spawn>> => {
+    const env: NodeJS.ProcessEnv = { ...process.env, REDIACC_CORE_LEASE_DIR: pool };
+    delete env[HEAVY_WAIT_ENV];
+    fs.rmSync(path.join(pool, 'heavy.owner'), { force: true });
+    const holder = spawn('python3', [coreLease, 'heavy-lock', '--', 'sleep', String(seconds)], {
+      cwd: other,
+      env,
+      stdio: 'ignore',
+    });
+    // The owner file is written once the lock is taken, so its presence is the proof the holder holds it.
+    const deadline = Date.now() + 20_000;
+    while (!fs.existsSync(path.join(pool, 'heavy.owner'))) {
+      if (Date.now() >= deadline)
+        throw new Error('heavy-lock selftest: the holder never took the lock');
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    return holder;
+  };
+  try {
+    const first = await hold(2.5);
+    const waited = await execGate(heavyGate('selftest:heavy-wait-then-short', 'sleep 0.2'), {
+      ...wrapOpts,
+      timeoutMs: 1_500,
+      heavyWaitMs: 15_000,
+    });
+    first.kill('SIGKILL');
+    require_(
+      waited.code === 0 && waited.timedOutMs === undefined && (waited.lockWaitMs ?? 0) >= 1_500,
+      `a heavy gate that waits 2.5 s for the lock and then runs 0.2 s must pass inside its 1.5 s timer, got code ${waited.code}, timedOutMs ${waited.timedOutMs}, lockWaitMs ${waited.lockWaitMs}: ${waited.stderr.trim()}`
+    );
+    const long = await execGate(heavyGate('selftest:heavy-run-too-long', 'sleep 15'), {
+      ...wrapOpts,
+      timeoutMs: 800,
+      heavyWaitMs: 15_000,
+    });
+    require_(
+      long.timedOutMs === 800 &&
+        long.code === null &&
+        long.lockWaitMs !== undefined &&
+        long.stderr.includes('counted from the heavy lock'),
+      `CONTROL: a heavy gate whose run passes its timer after the lock is taken must still time out, got timedOutMs ${long.timedOutMs}, code ${long.code}, lockWaitMs ${long.lockWaitMs}`
+    );
+    const second = await hold(15);
+    const starved = await execGate(heavyGate('selftest:heavy-wait-over', 'true'), {
+      ...wrapOpts,
+      timeoutMs: 15_000,
+      heavyWaitMs: 600,
+    });
+    second.kill('SIGKILL');
+    require_(
+      starved.code === 77 &&
+        starved.timedOutMs === undefined &&
+        starved.stderr.includes(`for the heavy lock held by ${other} (pid ${second.pid})`) &&
+        starved.stderr.includes('not a verdict on the code'),
+      `a heavy-lock wait past its own bound must be BLOCKED (77) naming the holder, never a FAIL or a TIMED OUT; got code ${starved.code}, timedOutMs ${starved.timedOutMs}: ${starved.stderr.trim()}`
+    );
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+}
+
 function syntheticSpec(id: string, run: string, needs?: string[]): GateSpec {
   return {
     id,
@@ -3805,6 +3882,7 @@ async function selftest(): Promise<number> {
       quick.timedOutMs === undefined && quick.code === 0,
       `CONTROL: a gate inside its kill timer must pass untouched, got timedOutMs ${quick.timedOutMs}, code ${quick.code}`
     );
+    await heavyLockTimerSelftest(wrapOpts, require_);
   }
   const cannot = await runPool([syntheticSpec('selftest:cannot-run', 'exit 77')], {
     jobs: 1,

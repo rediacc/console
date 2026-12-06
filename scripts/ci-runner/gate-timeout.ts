@@ -33,9 +33,20 @@ export const GATE_TIMEOUT_MIN_BY_ID: Readonly<Record<string, number>> = {
   'build:www': 900_000,
   // Same shape as check:ci-test-account-web: one vitest worker takes 153.0 s on an idle machine (40.7 s four-wide, 2026-11-26), and its derived 360 s timer killed it under a full ci:quick that day.
   'check:ci-account-backup': 900_000,
-  // 41 s alone (2026-11-26), but its `core_lease heavy-lock` wait runs inside the timer, so queueing behind the heavy gates of a full ci:quick ran it into its 300 s floor that day.
-  'check:deps': 900_000,
 };
+/**
+ * THE HEAVY-LOCK WAIT IS NOT THE GATE'S RUN. check:deps, check:ci-account-server and build:www run through `core_lease.py heavy-lock`, which queues them behind the heavy gate of any other checkout. Until 2026-12-06 that queue counted against the kill timer: check:deps (41 s alone) was killed at its 300 s floor on 2026-11-26 and got a 900 s minimum here as a workaround, and check:ci-account-server was killed twice in one lease on 2026-12-06 without running a test, the second time after spending all 1294 s of its limit in the queue.
+ * Now the runner (exec.ts) passes this bound to core_lease in HEAVY_WAIT_ENV, core_lease prints HEAVY_ACQUIRED_MARKER on stderr once it holds the lock, and the kill timer starts at that line. A wait past this bound is core_lease's exit 75 with a `waited N s for the heavy lock held by <checkout> (pid P)` line, which the runner reports as BLOCKED (could not run here), never as a failure of the gate.
+ * 30 minutes: the longest heavy gate is the account-server suite (467 s on 2026-11-23), so this admits a queue of three of them from other checkouts.
+ */
+export const HEAVY_LOCK_WAIT_MS = 1_800_000;
+/** The env var that carries HEAVY_LOCK_WAIT_MS to core_lease, in seconds (core_lease.py HEAVY_WAIT_ENV). */
+export const HEAVY_WAIT_ENV = 'CI_RUNNER_HEAVY_WAIT_S';
+/** The stderr text core_lease prints once it holds the heavy lock (core_lease.py HEAVY_ACQUIRED_MARKER, after its `core_lease: ` prefix). */
+export const HEAVY_ACQUIRED_MARKER = 'core_lease: heavy-lock acquired after';
+/** A gate body that queues on the heavy lock. */
+export const HEAVY_LOCK_RUN_RE = /core_lease\.py heavy-lock\b/;
+
 /** A gate declared `slow` with no measurement anywhere. */
 export const GATE_TIMEOUT_UNMEASURED_SLOW_MS = 1_800_000;
 /** SIGTERM to the gate's process group, then SIGKILL after this; the runner settles the gate after twice this even when a descendant that left the group still holds its pipes. */

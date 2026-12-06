@@ -30,6 +30,7 @@ CLI (`python3 .ci/rediacc_ci/core_lease.py <verb> ...`). `--max` takes a positiv
       Takes k tokens like `acquire`, then execs CMD with `CI_RUNNER_CORES=k` and `CI_CORE_LEASE_HELD=1` exported and the token descriptors inherited, so the lease lives exactly as long as CMD's process tree holds them. Exit: CMD's own, 75 when short, 127 when CMD cannot be executed.
   heavy-lock [--timeout S] -- CMD...
       Takes the machine-wide heavy lock (`heavy.lock` beside the tokens), waiting with a message while a heavy gate of ANOTHER checkout holds it (a holder from the same checkout, by working directory, is not waited on), then execs CMD with the lock descriptor inherited, so the lock lives as long as CMD's process tree. Exit 75 when --timeout passes first. The manifest wraps check:deps, check:ci-account-server and build:www in it.
+      With `CI_RUNNER_HEAVY_WAIT_S` set (scripts/ci-runner/exec.ts sets it on every gate it runs through this verb), that many seconds is the wait bound when --timeout is absent, the line `core_lease: heavy-lock acquired after N s` goes to stderr the moment the lock is taken (or bypassed), and the runner starts the gate's kill timer there rather than at spawn; a wait past the bound also prints `waited N s for the heavy lock held by <checkout> (pid P)`.
   pytest --real PYTEST [-- ARGS...]
       The session pytest wrapper's verb (.ci/bootstrap.sh writes the wrapper). With `CI_CORE_LEASE_HELD` set, or for --version/-V/-VV/--help/-h, execs PYTEST untouched. Otherwise reads xdist's `-n` from ARGS and `PYTEST_ADDOPTS` (`-n N` asks for up to N tokens, `-n auto` and `-n logical` for the whole pool, no `-n` or `-n 0` for one), waits for at least one token, rewrites `-n` to the grant k, and execs PYTEST like `run`.
   broker [--label L]
@@ -91,6 +92,9 @@ HEAVY_LOCK_NAME = "heavy.lock"
 # Who holds it: {"root": <checkout>, "pid": <holder>}, written once the lock is taken. A waiter from the SAME checkout does not wait on it (HEAVY_BYPASS): its own runner already schedules its heavy gates, and waiting on a sibling gate of the same run (build:www behind a 467 s account-server suite) timed the waiter out on 2026-11-23.
 HEAVY_OWNER_NAME = "heavy.owner"
 HEAVY_BYPASS = -1
+# The runner handshake (scripts/ci-runner/gate-timeout.ts HEAVY_WAIT_ENV and HEAVY_ACQUIRED_MARKER, which a runner selftest drives through this file): the env var carries the wait bound in seconds, and the marker on stderr tells the runner the wait is over, so a gate's kill timer counts only its own run (2026-12-06: check:ci-account-server spent its whole 1294 s limit in this queue and ran no test).
+HEAVY_WAIT_ENV = "CI_RUNNER_HEAVY_WAIT_S"
+HEAVY_ACQUIRED_MARKER = "heavy-lock acquired after"
 RUNS_DIR = "runs"
 MUTEX_TIMEOUT_S = 10.0
 MUTEX_SPIN_S = 0.001
@@ -837,6 +841,15 @@ def acquire_heavy_lock(
         time.sleep(WAIT_POLL_SECONDS)
 
 
+def _runner_heavy_wait() -> float | None:
+    """The wait bound in seconds the ci-runner passed in HEAVY_WAIT_ENV, or None when it is unset or not a positive number (the verb then behaves as it always did)."""
+    try:
+        seconds = float(os.environ.get(HEAVY_WAIT_ENV, ""))
+    except ValueError:
+        return None
+    return seconds if seconds > 0 else None
+
+
 def _cmd_heavy_lock(pool: Pool, ns: argparse.Namespace) -> int:
     cmd = list(ns.cmd)
     if cmd and cmd[0] == "--":
@@ -844,18 +857,32 @@ def _cmd_heavy_lock(pool: Pool, ns: argparse.Namespace) -> int:
     if not cmd:
         _err("heavy-lock needs a command after --")
         return EXIT_USAGE
+    runner_wait = _runner_heavy_wait()
+    timeout = ns.timeout if ns.timeout is not None else runner_wait
+    began = time.monotonic()
     fd = acquire_heavy_lock(
         pool.directory,
         root=os.path.realpath(os.getcwd()),
-        timeout=ns.timeout,
+        timeout=timeout,
         on_wait=lambda: _err(
             "another heavy gate holds the machine-wide heavy lock (%s); waiting to run %s"
             % (pool.directory / HEAVY_LOCK_NAME, cmd[0])
         ),
     )
     if fd is None:
-        _err("the heavy lock stayed held for %s s" % ns.timeout)
+        _err("the heavy lock stayed held for %s s" % timeout)
+        if runner_wait is not None:
+            owner = _heavy_owner(pool.directory)
+            _err(
+                "waited %.1f s for the heavy lock held by %s"
+                % (
+                    time.monotonic() - began,
+                    "an unknown holder" if owner is None else "%s (pid %d)" % owner,
+                )
+            )
         return EXIT_SHORT
+    if runner_wait is not None:
+        _err("%s %.1f s" % (HEAVY_ACQUIRED_MARKER, time.monotonic() - began))
     if fd != HEAVY_BYPASS:
         os.set_inheritable(fd, True)
     try:
