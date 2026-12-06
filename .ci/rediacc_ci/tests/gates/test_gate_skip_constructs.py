@@ -265,11 +265,11 @@ def test_a_command_id_with_check_after_its_prefix_stays_exempt(gate, tree):
     """The namespace is the id's PREFIX: `vm:check` is a command (the VM proof runner), not a `check:` gate."""
     _append_entry(
         tree,
-        "  {\n    id: 'vm:check2',\n    gate: false,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
+        "  {\n    id: 'vm:check',\n    gate: false,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
     )
     result = run_gate(tree)
-    gate.assert_exit(0, result, "a new local-only vm:check2 command declaring gate: false")
-    gate.assert_not_contains(result.err, "id:vm:check2", "the command entry is not reported")
+    gate.assert_exit(0, result, "a new local-only vm:check command declaring gate: false")
+    gate.assert_not_contains(result.err, "id:vm:check|", "the command entry is not reported")
     gate.log_pass("a command whose id merely contains check stays exempt")
 
 
