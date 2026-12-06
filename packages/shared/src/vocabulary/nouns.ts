@@ -159,6 +159,16 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     },
   },
   {
+    id: 'consoleRuns',
+    portalLabelKey: 'console:navRuns',
+    portalRoute: `${C}/runs`,
+    cli: {
+      kind: 'portal-only',
+      reason:
+        'The account index of every command the org executor ran; `job` lists the detached jobs of one machine, a different record.',
+    },
+  },
+  {
     id: 'consoleAudit',
     portalLabelKey: 'nav:item.consoleAudit',
     portalRoute: `${C}/audit`,
@@ -312,6 +322,26 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     cli: { kind: 'cli', path: 'notices' },
   },
   {
+    id: 'orgIdentity',
+    portalLabelKey: 'nav:item.orgIdentity',
+    portalRoute: `${A}/org-identity`,
+    cli: {
+      kind: 'portal-only',
+      reason:
+        'The org single sign-on connection and verified domains, set by owners and admins; `rdc auth login` signs one device in and sets nothing org-wide.',
+    },
+  },
+  {
+    id: 'orgSecurity',
+    portalLabelKey: 'nav:item.orgSecurity',
+    portalRoute: `${A}/org-security`,
+    cli: {
+      kind: 'portal-only',
+      reason:
+        'The org-wide two-factor requirement and session policy, changed behind an elevated portal session; no command sets them.',
+    },
+  },
+  {
     id: 'support',
     portalLabelKey: 'nav:item.support',
     portalRoute: `${A}/support`,
@@ -350,6 +380,16 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
       kind: 'portal-only',
       reason:
         'Email and in-app notification preferences of a person; nothing on a machine reads them.',
+    },
+  },
+  {
+    id: 'organization',
+    portalLabelKey: 'nav:group.organization',
+    portalRoute: `${A}/settings/organization`,
+    cli: {
+      kind: 'portal-only',
+      reason:
+        'The organization default of the security advisories, the team check interval and the permanent machine key, for owners and admins; `rdc advisory` reads the feed and sets none of them.',
     },
   },
 
