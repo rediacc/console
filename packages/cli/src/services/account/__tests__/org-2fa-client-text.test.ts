@@ -76,4 +76,23 @@ describe('the org 2FA refusal, in English', () => {
     expect(error.message).not.toContain('undefined');
     expect(error.message).not.toContain('{{');
   });
+
+  it('names the setup URL with no organization when the body carries no orgId', async () => {
+    const setupUrl = 'https://b.test/account/settings';
+    const error = await refuse({ error: 'x', code: 'ORG_TWO_FACTOR_REQUIRED', setupUrl });
+    expect(error.code).toBe('ORG_TWO_FACTOR_REQUIRED');
+    expect(error.message).toMatch(/^This organization requires two-factor authentication/);
+    expect(error.message).toContain(setupUrl);
+    expect(error.message).not.toContain('undefined');
+    expect(error.message).not.toContain('{{');
+  });
+
+  it('falls back to the account settings line when the body carries neither field', async () => {
+    const error = await refuse({ error: 'x', code: 'ORG_TWO_FACTOR_REQUIRED' });
+    expect(error.code).toBe('ORG_TWO_FACTOR_REQUIRED');
+    expect(error.message).toMatch(/^This organization requires two-factor authentication/);
+    expect(error.message).toContain('in your account settings');
+    expect(error.message).not.toContain('undefined');
+    expect(error.message).not.toContain('{{');
+  });
 });

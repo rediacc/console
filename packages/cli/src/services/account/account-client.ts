@@ -626,7 +626,7 @@ function orgSessionRefusalError(
 /** The server's refusal code for a member suspended in an organization that requires two-factor authentication. */
 const ORG_TWO_FACTOR_REQUIRED = 'ORG_TWO_FACTOR_REQUIRED';
 
-/** The org 2FA refusal (403) as one validation-class line naming the organization and where to turn 2FA on. */
+/** The org 2FA refusal (403) as one validation-class line naming the organization and where to turn 2FA on, as far as the body carries them: a body with no `orgId` gets the `requiredNoOrg` or `requiredBare` line, which names no organization. */
 function orgTwoFactorRefusalError(
   parsed: { code?: string; details?: Record<string, unknown> },
   status: number
