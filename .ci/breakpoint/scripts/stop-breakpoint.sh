@@ -205,7 +205,7 @@ if [[ -z "$GATEWAY" ]] && [[ -n "$RUN_ID" ]]; then
     GATEWAY="breakpoint-gateway-${RUN_ID}"
 fi
 if [[ -n "$GATEWAY" ]] && command -v docker >/dev/null 2>&1; then
-    if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$GATEWAY"; then
+    if grep -qx "$GATEWAY" < <(docker ps -a --format '{{.Names}}' 2>/dev/null); then
         log_step "stopping gateway container ${GATEWAY}..."
         docker stop "$GATEWAY" >/dev/null 2>&1 || true
         docker rm -f "$GATEWAY" >/dev/null 2>&1 || true
@@ -221,12 +221,12 @@ if [[ -n "$GATEWAY" ]] && command -v docker >/dev/null 2>&1; then
         # session is one people learn to ignore.
         gw_waited=0
         while [[ $gw_waited -lt 15 ]]; do
-            docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$GATEWAY" || break
+            grep -qx "$GATEWAY" < <(docker ps -a --format '{{.Names}}' 2>/dev/null) || break
             sleep 1
             gw_waited=$((gw_waited + 1))
         done
 
-        if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$GATEWAY"; then
+        if grep -qx "$GATEWAY" < <(docker ps -a --format '{{.Names}}' 2>/dev/null); then
             log_error "gateway container ${GATEWAY} still present after ${gw_waited}s"
             FAILED=true
         else

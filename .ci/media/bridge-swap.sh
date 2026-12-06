@@ -10,7 +10,7 @@ SWAPFILE="${SWAPFILE:-/swapfile}"
 FSTAB="${FSTAB:-/etc/fstab}"
 SUDO="${SUDO-sudo}"
 
-if swapon --show --noheadings | grep -q .; then
+if grep -q . < <(swapon --show --noheadings); then
     exit 0
 fi
 if [[ ! -f "$SWAPFILE" ]]; then

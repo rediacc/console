@@ -12,7 +12,7 @@ export REDIACC_SKIP_FILE_WRITE_GUARD=1
 TUTORIAL_LICENCE_QUIET=1 source "$(dirname "${BASH_SOURCE[0]}")/tutorial-licence.sh"
 M="${TUTORIAL_MACHINE_NAME:-machine-11}"
 
-if rdc repo list --machine "$M" 2>/dev/null | grep -q "my-app"; then
+if grep -q "my-app" < <(rdc repo list --machine "$M" 2>/dev/null); then
     # Already present — make sure it is up (idempotent).
     rdc repo up my-app >/dev/null 2>&1 || true
     exit 0

@@ -274,8 +274,8 @@ readonly ACTIONLINT_SHA256_LINUX_ARM64="325e971b6ba9bfa504672e29be93c24981eeb1c0
 # `go install mvdan.cc/sh/v3/cmd/shfmt@v$SHFMT_VERSION`, which Go verifies
 # against its own checksum database -- a better guarantee than a hash we wrote
 # down ourselves.
-readonly SHELLCHECK_SHA256_LINUX_AARCH64="12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588"
-readonly SHELLCHECK_SHA256_LINUX_X86_64="8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198"
+readonly SHELLCHECK_SHA256_LINUX_AARCH64="ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491"
+readonly SHELLCHECK_SHA256_LINUX_X86_64="28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754"
 # DARWIN, added 2026-09-06 to finish the fix in .ci/scripts/lib/toolchain.sh. Until these
 # existed, an arm64 Mac resolved SHELLCHECK_SHA256_LINUX_AARCH64, downloaded the LINUX
 # tarball, and it PASSED its checksum because that is genuinely that file. The wrong OS
@@ -283,8 +283,8 @@ readonly SHELLCHECK_SHA256_LINUX_X86_64="8c3be12b05d5c177a04c29e3c78ce89ac86f159
 # no idea it had installed the tool for another platform. Fetched from each release asset
 # and verified BY TYPE before recording (Mach-O 64-bit executables and XZ archives, not an
 # error page), which is the trap CLAUDE.md records about piping an unchecked HTTP response.
-readonly SHELLCHECK_SHA256_DARWIN_X86_64="3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6"
-readonly SHELLCHECK_SHA256_DARWIN_AARCH64="56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79"
+readonly SHELLCHECK_SHA256_DARWIN_X86_64="31b90f7479ff233e612e5a30b8120bd16194bc7453e9dfdbec40328ad791850a"
+readonly SHELLCHECK_SHA256_DARWIN_AARCH64="4ea9ce683eb2a3350fb87940161b0c2c15e5d98dff3f410860401c9c9664c11a"
 
 # shfmt release BINARIES, for the lanes that have no Go.
 #

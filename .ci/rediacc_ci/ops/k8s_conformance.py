@@ -22,9 +22,9 @@ from rediacc_ci import paths
 from rediacc_ci.core import xml_trusted
 
 # The pinned sonobuoy release and the sha256 of its linux archives. `npm run pins -- bump toolchain:sonobuoy` rewrites these three lines.
-SONOBUOY_VERSION = "0.57.5"
-SONOBUOY_SHA256_LINUX_AMD64 = "7c5c2250e5103c98f4dad2bcab86baf954e319c57c419c113f28f5060e62f129"
-SONOBUOY_SHA256_LINUX_ARM64 = "ec482b5d1ec237f4c94b6fd7be5a69f95678a4331001b3edcb6ad7835ec40695"
+SONOBUOY_VERSION = "0.57.6"
+SONOBUOY_SHA256_LINUX_AMD64 = "eb770597eb2ea24e3c17f2dce846f7bd3c94e109c5cc180a77b3bfbcbd9d4e3e"
+SONOBUOY_SHA256_LINUX_ARM64 = "d873c48c05d54ede7a70618acf98a62e6ded4e65400e41bc912f8dbd20d8c5dc"
 
 DEFAULT_TIMEOUT_MINUTES = 180.0
 DEFAULT_INTERVAL_SECONDS = 60.0

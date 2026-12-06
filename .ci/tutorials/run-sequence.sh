@@ -158,7 +158,7 @@ declare -A PORT_NEEDED_BY=([3000]="work-with-repo")
 for port in "${!PORT_NEEDED_BY[@]}"; do
     slug="${PORT_NEEDED_BY[$port]}"
     [[ " ${sequence[*]} " == *" $slug "* ]] || continue
-    if command -v ss >/dev/null && ss -ltn 2>/dev/null | grep -q ":$port "; then
+    if command -v ss >/dev/null && grep -q ":$port " < <(ss -ltn 2>/dev/null); then
         echo "PRECHECK: local port $port is busy — $slug's tunnel step will fail. Free it first." >&2
         ss -ltnp 2>/dev/null | grep ":$port " >&2 || true
         exit 2

@@ -109,7 +109,7 @@ detect_libc() {
         return
     fi
     # ldd is linked against the system libc -- its --version output identifies it
-    if ldd --version 2>&1 | grep -qi musl; then
+    if grep -qi musl < <(ldd --version 2>&1); then
         echo "musl"
         return
     fi
