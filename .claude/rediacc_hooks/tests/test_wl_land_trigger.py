@@ -33,7 +33,7 @@ def _row(lease_id, age_s=60):
     }
 
 
-def _drive(monkeypatch, repo, rows, held=(), queued_ids=None):
+def _drive(monkeypatch, repo, rows, held=(), queued_ids=None, deferred=None):
     """`wl_checks.worktree_check` over `rows` with `held` leases kept by live writers and every other hold off; returns (queued texts, blocked rows). The land queue view lists every row as queued unless `queued_ids` names the queued ids (a list, possibly empty), so the dropped-lease note stays out of the rows that are not about it."""
     got = {"unlanded": rows, "held": list(held), "cache": {}, "orphans": [], "armed": []}
     monkeypatch.setattr(CK.C, "project_start", lambda _event: str(repo))
@@ -46,7 +46,7 @@ def _drive(monkeypatch, repo, rows, held=(), queued_ids=None):
     monkeypatch.setattr(CK, "green_receipt_on_unpushed_head", lambda _root: False)
     monkeypatch.setattr(WT, "survey", lambda *_a, **_k: got)
     in_queue = [r["id"] for r in rows] if queued_ids is None else list(queued_ids)
-    monkeypatch.setattr(LQ, "queue_view", lambda _common: (in_queue, {}))
+    monkeypatch.setattr(LQ, "queue_view", lambda _common: (in_queue, dict(deferred or {})))
     monkeypatch.setattr(LQ, "_land_queue", lambda: types.SimpleNamespace(common_dir=lambda _r: "x"))
     monkeypatch.setattr(WT, "report_lines", lambda _got: "")
     queued, blocked = [], []
@@ -203,13 +203,24 @@ def test_a_queued_lease_is_not_named_as_dropped(tmp_path, monkeypatch):
 
 
 def test_a_deferred_lease_is_not_named_as_dropped(tmp_path, monkeypatch):
-    """Control: a lease the queue lists as deferred is accounted for."""
+    """Control: a lease the queue lists as deferred is accounted for, read through worktree_check (review 3c52e820.1)."""
     rows = [_row("w1")]
-    queued, _blocked = _drive(monkeypatch, _repo(tmp_path), rows, queued_ids=[])
-    assert "LAND QUEUE DROPPED" in "\n".join(queued)
-    monkeypatch.setattr(LQ, "queue_view", lambda _common: ([], {"w1": {}}))
-    got = {"unlanded": rows}
-    assert LQ.check(got, "x") == []
+    queued, _blocked = _drive(
+        monkeypatch, _repo(tmp_path), rows, queued_ids=[], deferred={"w1": {}}
+    )
+    assert "LAND QUEUE DROPPED" not in "\n".join(queued)
+
+
+def test_a_raising_dropped_note_is_named_never_silent(tmp_path, monkeypatch):
+    """Review 3c52e820.2: a raising `lines` for a non-empty dropped list is named too, and the worktree note survives."""
+
+    def boom(_ids, _me):
+        raise ValueError("bad row")
+
+    monkeypatch.setattr(LQ, "lines", boom)
+    queued, _blocked = _drive(monkeypatch, _repo(tmp_path), [_row("w1")], queued_ids=[])
+    text = "\n".join(queued)
+    assert "the dropped-lease check raised ValueError: bad row" in text, text
 
 
 def test_a_raising_dropped_check_is_named_never_silent(tmp_path, monkeypatch):
@@ -217,6 +228,10 @@ def test_a_raising_dropped_check_is_named_never_silent(tmp_path, monkeypatch):
         raise RuntimeError("queue unreadable")
 
     monkeypatch.setattr(LQ, "check", boom)
+    # The queue locator is stubbed too, so only the stubbed check can raise (review 3c52e820.3).
+    monkeypatch.setattr(
+        LQ, "_land_queue", lambda: types.SimpleNamespace(common_dir=lambda _root: "common")
+    )
     queued = []
     repo = _repo(tmp_path)
     got = {"unlanded": [], "held": [], "cache": {}, "orphans": [], "armed": []}

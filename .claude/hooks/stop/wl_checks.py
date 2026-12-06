@@ -3729,13 +3729,12 @@ def worktree_check(
         import wl_landqueue
 
         dropped = wl_landqueue.check(got, wl_landqueue._land_queue().common_dir(pathlib.Path(root)))
+        if dropped:
+            notes.append(wl_landqueue.lines(dropped, session_id[:8]))
     except Exception as exc:
-        dropped = []
         notes.append(
             "land queue: the dropped-lease check raised %s: %s" % (type(exc).__name__, exc)
         )
-    if dropped:
-        notes.append(wl_landqueue.lines(dropped, session_id[:8]))
     if notes:
         outq_add(worklist, session_id, state_doc, "worktree-orphan", "\n\n".join(notes), 3)
 
