@@ -233,7 +233,8 @@ def _git_names(cwd, *args):
 
 
 def shared_path_warnings(common, ids, root):
-    """One `warn:` line per lease of `ids` whose changed paths (`git diff --name-only <base> HEAD` in its tree, per repo of its record) meet the paths of the commits landed on the development branch since that base (`git log --name-only <base>..HEAD` in the same repo of the main checkout `root`). Both reads pass `--no-renames`, so a rename names its old path as well as its new one (review 191ae50d.1), and the log passes `--diff-merges=first-parent`, so a landed merge also names the paths it changed itself against its first parent, which no side commit carries (review 191ae50d.2). A submodule's paths carry its directory. A lease with no record says nothing; a record or git that cannot be read is a `warn:` line of its own, since the warning never refuses an enqueue."""
+    """One `warn:` line per lease of `ids` whose changed paths (`git diff --name-only <base> HEAD` in its tree, per repo of its record) meet the paths of the commits landed on the development branch since that base (`git log --name-only <base>..HEAD` in the same repo of the main checkout `root`).
+    Both reads pass `--no-renames`, so a rename names its old path as well as its new one (review 191ae50d.1), and the log passes `--diff-merges=first-parent`, so a landed merge also names the paths it changed itself against its first parent, which no side commit carries (review 191ae50d.2). A submodule's paths carry its directory. A lease with no record says nothing; a record or git that cannot be read is a `warn:` line of its own, since the warning never refuses an enqueue."""
     lines = []
     for lease_id in ids:
         try:

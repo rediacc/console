@@ -243,9 +243,7 @@ function leaseControls(): void {
     `lease CONTROL: a run naming no file holds the whole pool of 4 (rc ${all.rc}, free seen ${JSON.stringify(all.seen.map((r) => r.free))})`
   );
 
-  // An env with no pool, or a pool outside root, is refused before anything is written (reviews 21112612.1, 9a8261be.1-.2,
-  // 1d877026.1-.2). The unset probe runs from root/cwd-probe, where a cwd-relative `../broker-0.out` default would land at
-  // root/broker-0.out; the outside probe names a pool in a second mkdtemp dir, where a helper that trusted it would write.
+  // An env with no pool, or a pool outside root, is refused before anything is written (reviews 21112612.1, 9a8261be.1-.2, 1d877026.1-.2). The unset probe runs from root/cwd-probe, where a cwd-relative `../broker-0.out` default would land at root/broker-0.out; the outside probe names a pool in a second mkdtemp dir, where a helper that trusted it would write.
   const probeCwd = path.join(root, 'cwd-probe');
   fs.mkdirSync(probeCwd, { recursive: true });
   const outside = fs.mkdtempSync(path.join(shared('vitest-core-lease-outside-'), 'case-'));
