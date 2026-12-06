@@ -23,7 +23,7 @@ THE DECISION, for an Agent or Task call (the rules are `wl_planconc.spawn_verdic
   8. DENY (`box-bound`) a writer spawn whose brief names a box, as `PLAN-x.md#<sig8>` or `PLAN-x.md [<sig8>]`, that
      `wl_boxaudit.bindings` reads `IN-FLIGHT` (an unlanded lease commit names it, or a live, dirty or held lease declares
      it) or `LANDED-AWAITING-TICK` (a landed trailer commit names it and no investigation row has read it since), with
-     `./run.sh worktree land <id> --all --me <me>` or `worklist.py --box-judge <me> <plan> <sig> --write` in the refusal
+     `./run.sh worktree land <id> --all --me <me>` or `worklist.py --plan-investigate <me> <plan> <sig> <present|partial> ... --write` in the refusal
      (agent/plans/PLAN-box-lease-binding.md D5, box BB8). The rule runs before the file rules, isolated or not, and no
      handover waives it. A `JUDGED-PARTIAL` box and an unbound one are admitted; a brief naming only a plan is admitted
      with a stderr note listing that plan's bound boxes; a runner briefed `Owns: none -- <reason>` is never judged on it.

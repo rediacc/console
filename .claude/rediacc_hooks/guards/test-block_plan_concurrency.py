@@ -1185,7 +1185,10 @@ BOX_CASES: list[tuple[typing.Any, ...]] = [
         _bound,
         payload("serve PLAN-p.md [bbbb2222]\nOwns: a/x.py"),
         2,
-        ["--box-judge <me> agent/plans/PLAN-p.md bbbb2222 --write", "fedcba987654"],
+        [
+            "--plan-investigate <me> agent/plans/PLAN-p.md bbbb2222 <present|partial>",
+            "fedcba987654",
+        ],
         "guard",
     ),
     (
