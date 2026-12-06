@@ -46,18 +46,18 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1177 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1216 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 3 live (session d778be9d): worker:a8008c324c98de4bc, worker:a8888e67d0441db27, worker:ad5b2f7c6ddd05731.
-- Leased items: 192: #00f83fd5 (worker:land:d778be9d-748, d778be9d), #015a4469 (worker:bf452feai, d778be9d), #021c84b2 (worker:bf452feai, d778be9d), #03aed20a (worker:af206e02f9ba03fe5, 5646b51c), #04318e31 (worker:land:d778be9d-730, d778be9d), #04c2746f (worker:land:d778be9d-741, d778be9d), #0501ed6a (worker:bf452feai, d778be9d), #053668bd (worker:bf452feai, d778be9d), #05960819 (worker:ab6ca09e634133fed, 5646b51c), #09bc1591 (worker:bf452feai, d778be9d), #0ae18715 (worker:land:d778be9d-738, d778be9d), #0e4a77f8 (worker:bf452feai, d778be9d), and 180 more.
+- Writers: 4 live (session d778be9d): worker:a46db12bab5d95068, worker:a91f2b2cd40c4e9dd, worker:a3c15ff6638aecbd6, worker:a85193405f5ac5dcb.
+- Leased items: 187: #015a4469 (worker:bf452feai, d778be9d), #021c84b2 (worker:bf452feai, d778be9d), #04318e31 (worker:land:d778be9d-730, d778be9d), #04c2746f (worker:land:d778be9d-741, d778be9d), #0501ed6a (worker:bf452feai, d778be9d), #053668bd (worker:bf452feai, d778be9d), #09bc1591 (worker:bf452feai, d778be9d), #0ae18715 (worker:land:d778be9d-738, d778be9d), #0e4a77f8 (worker:bf452feai, d778be9d), #11d664fa (worker:bf452feai, d778be9d), #129b8bbe (worker:bf452feai, d778be9d), #13246729 (worker:bf452feai, d778be9d), and 175 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 2 of 172 plans done, 2280 of 2935 boxes done (77%).
+Promoted: 2 of 183 plans done, 2280 of 3134 boxes done (72%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -233,6 +233,17 @@ Promoted: 2 of 172 plans done, 2280 of 2935 boxes done (77%).
 | 170 | PLAN-ui-themes.md | 0/6 | 6 open |
 | 171 | PLAN-run-result-store.md | 0/7 | 7 open |
 | 172 | PLAN-chat-surface.md | 0/14 | 14 open |
+| 173 | PLAN-sma-foundation.md | 0/12 | 12 open |
+| 174 | PLAN-sma-security-first.md | 0/10 | 10 open |
+| 175 | PLAN-sma-guardrails.md | 0/26 | 26 open |
+| 176 | PLAN-sma-secrets.md | 0/11 | 11 open |
+| 177 | PLAN-sma-command-knowledge.md | 0/22 | 22 open |
+| 178 | PLAN-sma-chat-loop.md | 0/20 | 20 open |
+| 179 | PLAN-sma-gpu-check.md | 0/13 | 13 open |
+| 180 | PLAN-sma-executor-cost.md | 0/24 | 24 open |
+| 181 | PLAN-sma-onprem-ai.md | 0/19 | 19 open |
+| 182 | PLAN-sma-byo-relay.md | 0/23 | 23 open |
+| 183 | PLAN-sma-content-translation.md | 0/19 | 19 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -407,6 +418,17 @@ Promoted: 2 of 172 plans done, 2280 of 2935 boxes done (77%).
 170. agent/plans/PLAN-ui-themes.md -- operator ruling ASKED:2026-12-06T09:44Z, the ui-refresh brief regrouped into four surface plans with single-file ownership (agent/programs/ui-refresh/02-decisions.md)
 171. agent/plans/PLAN-run-result-store.md -- operator ruling ASKED:2026-12-06T09:44Z, the ui-refresh brief regrouped into four surface plans with single-file ownership (agent/programs/ui-refresh/02-decisions.md)
 172. agent/plans/PLAN-chat-surface.md -- operator ruling ASKED:2026-12-06T09:44Z, the ui-refresh brief regrouped into four surface plans with single-file ownership (agent/programs/ui-refresh/02-decisions.md)
+173. agent/plans/PLAN-sma-foundation.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+174. agent/plans/PLAN-sma-security-first.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+175. agent/plans/PLAN-sma-guardrails.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+176. agent/plans/PLAN-sma-secrets.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+177. agent/plans/PLAN-sma-command-knowledge.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+178. agent/plans/PLAN-sma-chat-loop.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+179. agent/plans/PLAN-sma-gpu-check.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+180. agent/plans/PLAN-sma-executor-cost.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+181. agent/plans/PLAN-sma-onprem-ai.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+182. agent/plans/PLAN-sma-byo-relay.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
+183. agent/plans/PLAN-sma-content-translation.md -- operator ruling ASKED:2026-12-06T21:11Z, small-model-ai program (agent/programs/small-model-ai/)
 
 ## Generated
 
