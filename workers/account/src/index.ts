@@ -5,11 +5,13 @@ import { allowlistRefusal } from '../../proxy/src/ip-allowlist.js';
 import { BackupReplicator, replicatorStub } from './backup-replicator.js';
 import { CreditLedger, CreditLedgerGate } from './credit-ledger.js';
 import { fence, fencedEnv } from './d1-fence.js';
+import { FreeBudget, FreeBudgetGate } from './free-budget.js';
 import { withSecurityHeaders } from './security-headers.js';
 
 // The replicate-mode Durable Object class; wrangler.*.toml binds it as BACKUP_REPLICATOR.
 // The per-org AI credit ledger (Durable Object, wrangler.*.toml binds it as CREDIT_LEDGER) and the entrypoint the proxy's CREDITS service binding names.
-export { BackupReplicator, CreditLedger, CreditLedgerGate };
+// The free daily budget (Durable Object bound as FREE_BUDGET) and the entrypoint the proxy's FREE_BUDGET service binding names (PLAN-sma-executor-cost.md Design 5).
+export { BackupReplicator, CreditLedger, CreditLedgerGate, FreeBudget, FreeBudgetGate };
 
 interface Env {
   ASSETS: Fetcher;
@@ -20,6 +22,7 @@ interface Env {
   BACKUP_REPLICATE_QUEUE?: Queue;
   BACKUP_REPLICATOR?: DurableObjectNamespace<BackupReplicator>;
   CREDIT_LEDGER?: DurableObjectNamespace<CreditLedger>;
+  FREE_BUDGET?: DurableObjectNamespace<FreeBudget>;
   REGION?: string;
   /** A company's opt-in IP allowlist (comma-separated addresses or IPv4 ranges); unset means off. */
   ALLOW_IPS?: string;
