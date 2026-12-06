@@ -6,6 +6,7 @@ import json
 import typing
 
 from rediacc_ci.ops import executor_idle_drill as idle
+from rediacc_ci.ops import executor_memory_drill as memory
 
 if typing.TYPE_CHECKING:
     import pathlib
@@ -68,3 +69,76 @@ def test_idle_cli_recorded_json_exit_codes(tmp_path: pathlib.Path, capsys) -> No
     assert json.loads(capsys.readouterr().out)["verdict"] == "pass"
     assert idle.main(["--recorded", str(bad), "--json"]) == 1
     assert idle.main([]) == 2
+
+
+def test_memory_peaks_read_from_stop_lines() -> None:
+    events = idle.parse_tail(
+        [
+            tail_line(10.0, "proxy: org executor stop reason=idle rssPeakMib=412"),
+            tail_line(20.0, "proxy: org executor stop reason=idle"),
+            tail_line(30.0, "proxy: org executor stop reason=idle rssPeakMib=388"),
+            tail_line(31.0, "proxy: something else rssPeakMib=999"),
+        ]
+    )
+    assert memory.peaks_from_events(events) == [412, 388]
+
+
+def test_memory_run_with_no_stop_line_fails() -> None:
+    result = memory.evaluate({1: [310], 2: [], 6: [540]})
+    assert result["verdict"] == "fail"
+    assert result["failures"] == ["no stop line with rssPeakMib for N=2"]
+    assert result["results"]["6"]["peak_mib"] == 540
+
+
+def test_memory_all_n_with_peaks_pass_and_take_the_max() -> None:
+    result = memory.evaluate({1: [300, 310], 2: [420]})
+    assert result["verdict"] == "pass"
+    assert result["results"]["1"] == {"n": 1, "stop_lines": 2, "peak_mib": 310}
+
+
+LISTING = json.dumps(
+    [
+        {"name": "mail"},
+        {"name": "mail:memdrill-20261206T100000-n2"},
+        {"name": "other:memdrill-20261206T100000-n1"},
+        {"name": "mail:keep"},
+    ]
+)
+
+
+def test_memory_leftover_fork_is_listed_and_removed_by_the_next_run() -> None:
+    assert memory.leftover_forks(LISTING, "mail") == ["mail:memdrill-20261206T100000-n2"]
+    removed: list[str] = []
+
+    def remove(ref: str) -> bool:
+        removed.append(ref)
+        return True
+
+    report = memory.cleanup_leftovers(lambda: LISTING, remove, "mail")
+    assert report == {"removed": ["mail:memdrill-20261206T100000-n2"], "failed": []}
+    assert removed == ["mail:memdrill-20261206T100000-n2"]
+
+
+def test_memory_failed_removal_fails_the_drill() -> None:
+    report = memory.cleanup_leftovers(lambda: LISTING, lambda _ref: False, "mail")
+    assert memory.evaluate({1: [300]}, report)["verdict"] == "fail"
+
+
+def test_memory_body_placeholders_filled_in_nested_strings() -> None:
+    body = {"id": "{conversationId}", "messages": [{"text": "sync {fork}"}], "n": 3}
+    assert memory.fill(body, {"conversationId": "c1", "fork": "mail:t"}) == {
+        "id": "c1",
+        "messages": [{"text": "sync mail:t"}],
+        "n": 3,
+    }
+
+
+def test_memory_cli_recorded_and_refusals(tmp_path: pathlib.Path, capsys) -> None:
+    runs = tmp_path / "runs.json"
+    runs.write_text(json.dumps({"1": [300], "2": [450]}))
+    assert memory.main(["--recorded", str(runs), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["results"]["2"]["peak_mib"] == 450
+    runs.write_text(json.dumps({"1": [300], "2": []}))
+    assert memory.main(["--recorded", str(runs)]) == 1
+    assert memory.main(["--conversations", "x"]) == 2
+    assert memory.main([]) == 2

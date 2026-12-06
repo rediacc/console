@@ -31,8 +31,8 @@ import time
 import urllib.error
 from typing import TYPE_CHECKING
 
-from rediacc_ci import log
-from rediacc_ci.core import https
+from rediacc_ci import log, paths
+from rediacc_ci.core import https, wrangler
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
@@ -199,7 +199,12 @@ def live_run(args: argparse.Namespace) -> dict:
         if not path.is_file():
             raise RefusedError("body file %s does not exist" % path)
     origin = args.origin.rstrip("/")
-    tail = TailReader(["npx", "--no-install", "wrangler", "tail", args.worker, "--format", "json"])
+    tail = TailReader(
+        wrangler.resolve(
+            [*wrangler.ARGV, "tail", args.worker, "--format", "json"],
+            paths.repo_root() / "workers" / "proxy",
+        )
+    )
     try:
         time.sleep(5.0)
         run: dict = {"region": args.region}
