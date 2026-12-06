@@ -7,6 +7,7 @@ import typing
 
 from rediacc_ci.ops import executor_idle_drill as idle
 from rediacc_ci.ops import executor_memory_drill as memory
+from rediacc_ci.ops import executor_sleep_spike as spike
 
 if typing.TYPE_CHECKING:
     import pathlib
@@ -142,3 +143,47 @@ def test_memory_cli_recorded_and_refusals(tmp_path: pathlib.Path, capsys) -> Non
     assert memory.main(["--recorded", str(runs)]) == 1
     assert memory.main(["--conversations", "x"]) == 2
     assert memory.main([]) == 2
+
+
+def spike_inputs(wake_s: float, waits: int = 40) -> dict:
+    """Recorded inputs: a 94% HEAVY wait share, 40 waits per 1000 awake seconds, wakes of `wake_s`."""
+    tier = {"wait_s": 940, "awake_s": 1000, "waits": waits}
+    return {
+        "wakes_s": [wake_s] * 20,
+        "turns": [{"state_bytes": 48000, "serialise_ms": 4.0}] * 5,
+        "tiers": {"premium": tier, "light": {**tier, "wait_s": 800}, "heavy": tier},
+    }
+
+
+def test_spike_30s_wake_costs_more_than_the_wait_saves_and_fails() -> None:
+    result = spike.evaluate(spike_inputs(30.0))
+    assert result["tiers"]["heavy"]["wait_share"] == 0.94
+    assert result["tiers"]["heavy"]["median"]["net_s_per_hour"] < 0
+    assert result["verdict"] == "fail"
+
+
+def test_spike_3s_wake_leaves_a_large_saving_and_passes() -> None:
+    result = spike.evaluate(spike_inputs(3.0))
+    assert result["verdict"] == "pass"
+    assert 0.8 < result["heavy_net_saving"] < 0.9
+    assert result["state"]["state_bytes_median"] == 48000
+
+
+def test_spike_verdict_sits_on_the_40_percent_bar() -> None:
+    # Wake cost 0.94 - 0.40 = 0.54 of the hour at 144 waits an hour: 13.5 s each is just over the bar.
+    assert spike.evaluate(spike_inputs(13.0))["verdict"] == "pass"
+    assert spike.evaluate(spike_inputs(14.0))["verdict"] == "fail"
+
+
+def test_spike_cli_exit_codes(tmp_path: pathlib.Path, capsys) -> None:
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(spike_inputs(3.0)))
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps(spike_inputs(30.0)))
+    broken = tmp_path / "broken.json"
+    broken.write_text(json.dumps({"wakes_s": []}))
+    assert spike.main(["--recorded", str(good)]) == 0
+    assert "verdict   pass" in capsys.readouterr().out
+    assert spike.main(["--recorded", str(bad), "--json"]) == 1
+    assert json.loads(capsys.readouterr().out)["verdict"] == "fail"
+    assert spike.main(["--recorded", str(broken)]) == 2
