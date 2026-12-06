@@ -46,18 +46,18 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 925 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 959 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 0 live (session d778be9d).
-- Leased items: 122: #015a4469 (worker:bb3rcjgeu, d778be9d), #0501ed6a (worker:bb3rcjgeu, d778be9d), #09bc1591 (worker:bb3rcjgeu, d778be9d), #11d664fa (worker:bb3rcjgeu, d778be9d), #129b8bbe (worker:bb3rcjgeu, d778be9d), #13246729 (worker:bb3rcjgeu, d778be9d), #13d9cdea (worker:bb3rcjgeu, d778be9d), #187d5725 (worker:bb3rcjgeu, d778be9d), #18ee4dab (worker:bb3rcjgeu, d778be9d), #1a254d3b (worker:bb3rcjgeu, d778be9d), #1d4dd7af (worker:bb3rcjgeu, d778be9d), #1db72048 (worker:bb3rcjgeu, d778be9d), and 110 more.
+- Writers: 1 live (session d778be9d): worker:a6f326ba6359cb185.
+- Leased items: 125: #015a4469 (worker:bb3rcjgeu, d778be9d), #0501ed6a (worker:bb3rcjgeu, d778be9d), #09bc1591 (worker:bb3rcjgeu, d778be9d), #11d664fa (worker:bb3rcjgeu, d778be9d), #129b8bbe (worker:bb3rcjgeu, d778be9d), #13246729 (worker:bb3rcjgeu, d778be9d), #13d9cdea (worker:bb3rcjgeu, d778be9d), #187d5725 (worker:bb3rcjgeu, d778be9d), #18ee4dab (worker:bb3rcjgeu, d778be9d), #1a254d3b (worker:bb3rcjgeu, d778be9d), #1d4dd7af (worker:bb3rcjgeu, d778be9d), #1db72048 (worker:bb3rcjgeu, d778be9d), and 113 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 168 plans done, 2243 of 2895 boxes done (77%).
+Promoted: 1 of 168 plans done, 2248 of 2895 boxes done (77%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -217,14 +217,14 @@ Promoted: 1 of 168 plans done, 2243 of 2895 boxes done (77%).
 | 154 | PLAN-funnel-metrics.md | 6/9 | 3 open |
 | 155 | PLAN-ai-ask-form.md | 8/9 | 1 open |
 | 156 | PLAN-config-modes.md | 24/34 | 10 open |
-| 157 | PLAN-org-security-levels.md | 31/51 | 20 open |
+| 157 | PLAN-org-security-levels.md | 32/51 | 19 open |
 | 158 | PLAN-config-change-awareness.md | 14/20 | 6 open |
 | 159 | PLAN-identity-sso.md | 30/50 | 20 open |
 | 160 | PLAN-ui-findings-docs-proof.md | 28/44 | 16 open |
 | 161 | PLAN-landing-all.md | 14/15 | 1 open |
 | 162 | PLAN-proof-tree.md | 10/12 | 2 open |
 | 163 | PLAN-run-animations.md | 15/35 | 20 open |
-| 164 | PLAN-email-templates.md | 4/10 | 6 open |
+| 164 | PLAN-email-templates.md | 8/10 | 2 open |
 | 165 | PLAN-box-lease-binding.md | 3/11 | 8 open |
 | 166 | PLAN-settings-ui-components.md | 0/6 | 6 open |
 | 167 | PLAN-settings-ui-migration.md | 1/7 | 6 open |

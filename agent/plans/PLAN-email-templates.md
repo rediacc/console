@@ -46,14 +46,18 @@ D7. The gate gains the new block and layout files in TEMPLATE_FILES, a control f
 - [x] ET4 [writer] Snapshot harness and preview per D6. Accept: `cd private/account && npx vitest run --no-file-parallelism tests/unit/email-snapshots.test.ts` rc 0 and `npx tsx scripts/email-preview.ts` writes the index page.
   Depends on: ET1.
     (ticked) 2026-12-05T18:47:56Z by d778be9d: snapshot harness and preview landed in private/account 4af7fc3d; accept vitest rc 0, 161 tests commit:4af7fc3d
-- [ ] ET5 [writer] security.ts (13 emails, shared `renderSecurityEmail`) on the blocks, details as `kvTable`. Accept: snapshot tests rc 0, the i18n email gate rc 0.
+- [x] ET5 [writer] security.ts (13 emails, shared `renderSecurityEmail`) on the blocks, details as `kvTable`. Accept: snapshot tests rc 0, the i18n email gate rc 0.
   Depends on: ET1, ET4.
-- [ ] ET6 [writer] auth.ts, organization.ts, identity-transfer.ts, delegation-*.ts, unattended.ts, forensics.ts, security-incident.ts, advisory.ts on the blocks. Accept: snapshot tests rc 0, the i18n email gate rc 0.
+    (ticked) 2026-12-06T05:26:20Z by d778be9d: landed a93a80a81d51 (lease 633); accept: email snapshot + unsubscribe vitest rc 0 (165 passed), check:ci-i18n-account-email-templates rc 0, run 2026-12-06 on tip 472d9eda8e
+- [x] ET6 [writer] auth.ts, organization.ts, identity-transfer.ts, delegation-*.ts, unattended.ts, forensics.ts, security-incident.ts, advisory.ts on the blocks. Accept: snapshot tests rc 0, the i18n email gate rc 0.
   Depends on: ET1, ET4.
-- [ ] ET7 [writer] billing.ts, eligibility.ts, legal.ts, org-security-2fa-reminder.ts on the blocks. Accept: snapshot tests rc 0, the i18n email gate rc 0.
+    (ticked) 2026-12-06T05:26:23Z by d778be9d: landed a93a80a81d51 (lease 633); accept: email snapshot + unsubscribe vitest rc 0 (165 passed), check:ci-i18n-account-email-templates rc 0, run 2026-12-06 on tip 472d9eda8e
+- [x] ET7 [writer] billing.ts, eligibility.ts, legal.ts, org-security-2fa-reminder.ts on the blocks. Accept: snapshot tests rc 0, the i18n email gate rc 0.
   Depends on: ET1, ET4.
-- [ ] ET8 [writer] partner*.ts, digest.ts, newsletter.ts, contact.ts, lead-magnet.ts on the blocks, with `List-Unsubscribe` per D5 on newsletter and digests. Accept: snapshot tests rc 0, the i18n email gate rc 0.
+    (ticked) 2026-12-06T05:26:26Z by d778be9d: landed a93a80a81d51 (lease 633); accept: email snapshot + unsubscribe vitest rc 0 (165 passed), check:ci-i18n-account-email-templates rc 0, run 2026-12-06 on tip 472d9eda8e
+- [x] ET8 [writer] partner*.ts, digest.ts, newsletter.ts, contact.ts, lead-magnet.ts on the blocks, with `List-Unsubscribe` per D5 on newsletter and digests. Accept: snapshot tests rc 0, the i18n email gate rc 0.
   Depends on: ET1, ET4.
+    (ticked) 2026-12-06T05:26:29Z by d778be9d: landed a93a80a81d51 (lease 633); accept: email snapshot + unsubscribe vitest rc 0 (165 passed), check:ci-i18n-account-email-templates rc 0, run 2026-12-06 on tip 472d9eda8e
 - [ ] ET9 [writer] Gate per D7 in scripts/gates/check-account-email-templates.ts with its control. Accept: `npm run check:ci-i18n-account-email-templates` rc 0, and the planted raw `<html` in a template fails it.
   Depends on: ET5, ET6, ET7, ET8.
 - [ ] ET-L1 [live] LP-bench: a new-device sign-in on eu-bench delivers the new alert; the received HTML matches the ET3 snapshot structure. Accept: the bench capture store holds the mail with the notice, the table and the footer links.

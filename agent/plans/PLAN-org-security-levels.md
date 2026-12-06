@@ -274,9 +274,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: K1.
   Needs: none
     (ticked) 2026-12-06T04:40:41Z by d778be9d: commit:b621978b13 cd private/account && npx vitest run org-security-unattended-floor.test.ts rc 0 (7 passed); the private/account commit carries the Plan-Box
-- [ ] K4 [writer] Portal per D6: private/account/web/src/components/org-security/TtlFloors.tsx (three floors, the expiry-required switch), English keys; tests first: values above the system maximum cannot be chosen, and a member sees the floors read only. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/ttl-floors.test.tsx` rc 0.
+- [x] K4 [writer] Portal per D6: private/account/web/src/components/org-security/TtlFloors.tsx (three floors, the expiry-required switch), English keys; tests first: values above the system maximum cannot be chosen, and a member sees the floors read only. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/ttl-floors.test.tsx` rc 0.
   Depends on: K1.
   Needs: none
+    (ticked) 2026-12-06T05:26:31Z by d778be9d: landed ec08f4a1d57e (lease 626); accept ttl-floors.test.tsx vitest rc 0 (13 passed) on tip 472d9eda8e
 - [ ] LV4 [live] On bench eu with the branch deployed: an org sets token 30 d with expiry required, grants 1 d and unattended 8 h; a portal no-expiry token, a 90 d token, a 7 d grant and a 12 h window are each refused with the floor, and an existing 365 d token reads back shortened. Accept: the refusal bodies and the token list before and after recorded in the box tick.
   Depends on: K2, K3, K4.
   Needs: bench-deploy
