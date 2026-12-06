@@ -1,19 +1,23 @@
-## SESSION d778be9d 2026-12-06T04:42:35Z
+## SESSION d778be9d 2026-12-06T05:39:46Z
 
-# STATE d778be9d (2026-12-06 ~04:45Z, branch 1121-1, draft PR #607)
+# STATE d778be9d (2026-12-06 ~05:50Z, branch 1121-1, draft PR #607) -- epoch 38 hand-over
 
 ## Big pieces
-- Operator ruling #9f7d2560 (ASKED:2026-12-06T04:36Z, Fable consult ab39f9ff): B) a lease that reds a gate is taken back at landing and returned to its writer, no red area; a writer may continue a box inside the lease holding it (Works-In-Lease); enqueue needs a green narrow record. C) after a green batch the drainer runs whole ci:quick and pushes the draft PR. Writer scope: a lease lands only with its whole slice (locales, wiring, follow-ups). Draft push keeps the green ci:quick rule.
-- Built now: #9f7d2560 writer (Works-In-Lease admitted in wl_planconc rule 8 + writers-now brief rule). Blocked: #58be5b42 (take-back + ratchet, after review-findings lease 653 of writer #a89c190d), #afe62638 (drainer ci:quick-push, after lease 648 lands).
-- Operator order ~04:20Z (#9846ebb6): wake arm and Yield refuse while a staffing order stands; plus #44024c94 (missed_ready names survey-HELD boxes; holds on nine READY-* clusters wait on it).
-- Green wave: ci:quick running (/tmp/ciquick-greenwave.log) to list the ~12 reds; then fixers per red family. Push blocker to verify first: #ff7e36ad (AKIABOOT fixture strings in unpushed 73a2b777b5, 93a6433f23).
-- Land queue: entries 163-168 (648 drainer self-restart, 649, 650, 581, 629 tag fix, 631 SSO locales). Drainer pid 917653 runs old code: restart once after 648 lands. Requeue later: 538, 597 626 633 569 558 568 572.
-- Tick batch #0d4c3aed (107 landed/present/ruled boxes); T6 docs lease 652 (#b95741a9) waits for its locales in the same lease once #9f7d2560 lands.
+- Operator rulings: #9f7d2560 (B: take back red leases at landing, no red areas; C: drainer runs ci:quick after a green batch and pushes the draft PR; complete slice per lease, Works-In-Lease admitted), #8c525042 (rebase before landing: auto refresh-and-retry, resolver rules in refresh, hand-resolved lease needs reviews + fresh narrow record, shared-files warning). Draft push still needs a green ci:quick receipt.
+- Land queue: drainer restarted 05:50 local on new code (repair-first, --repair, deferred list, self-restart). ~16 entries to 189; watcher shell bb3rcjgeu. Leases queued: 656 (queue mechanism, entry 189), 657 (refresh record + renet hash rule, 188), 655 (review fixes, 187), 651/653/654 landed or queued earlier. Bench eu deployed from 472d9eda8e; operator IP 62.216.204.42 allowed to 13 Dec.
+- ci:quick green wave: run b4qugvzsg writes /tmp/ciquick-greenwave.log (list of reds -> one fixer per red family with Land-Repair). Push blocker to check first: #ff7e36ad (AKIABOOT fixture strings in unpushed 73a2b777b5, 93a6433f23).
+- Plans: 647 open Promoted boxes (720 this morning); 73 ticked tonight (0fff994e5e, e12f7b6b1e).
+
+## Delegated
+- aba3e049185c3513f, #2c66d4ba: lease 658, wire scripts/__tests__/source-rules.i18n-scope.test.ts into package.json check:ci-source-rules; accept `npm run check:ci-source-rules` rc 0; then queue 658.
+- add30f9505743de55, #8c525042: lease 657, plain refresh settles conflicts through land_resolvers (worktree_refresh.py); accept refresh + land-resolver tests rc 0. 657 already queued (188).
+- acb35e22ba23b4ddb, #053668bd: new lease, `ci --narrow` writes <git-common-dir>/rediacc-lease-narrow/<lease>.json (run.ts); accept ci-runner selftest rc 0; then queue it.
 
 ## Owed ticks
-- Tick batch report: commit its plan/ledger files in one commit (check `ls .git/CHERRY_PICK_HEAD` first).
+- `worklist.py --box-audit d778be9d` (38 LANDED-UNTICKED remain): run accepts on the tip and tick in one batch.
 
 ## Next action
-1. #0d4c3aed report -> commit the tick batch.
-2. ci:quick done -> list reds, staff one fixer per red family with Land-Repair; check #ff7e36ad.
-3. #9f7d2560 lands -> staff the T6 locale writer into lease 652 (#b95741a9); #a89c190d done -> start #58be5b42; lease 648 lands -> restart drainer, start #afe62638.
+1. On each report above: spot-check, queue the lease (check `ls .git/CHERRY_PICK_HEAD` before any lead commit).
+2. #11b03a05 after #053668bd lands: queue enqueue requires the narrow record; after 656 lands, CLAUDE.md push sentence. #58be5b42 (take back red leases + ratchet + Fixes-Review none) once lease 653 has landed.
+3. ci:quick done: list reds, staff fixers (Land-Repair), check #ff7e36ad, then the automatic push path takes over.
+4. Org-security docs slice in lease 652 (#b95741a9): staff a Works-In-Lease writer for its 12 locales + I1 (3efd18c6) once 654 has landed.
