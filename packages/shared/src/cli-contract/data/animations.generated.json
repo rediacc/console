@@ -1784,6 +1784,23 @@
       "sensitive": []
     },
     {
+      "command": "repo canary status",
+      "path": [
+        "repo",
+        "canary",
+        "status"
+      ],
+      "severity": "none",
+      "destructive": false,
+      "bindings": {
+        "machineOption": null,
+        "repoOption": null,
+        "machinePositional": null,
+        "repoPositional": "ref"
+      },
+      "sensitive": []
+    },
+    {
       "command": "repo canary weight",
       "path": [
         "repo",

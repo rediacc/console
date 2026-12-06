@@ -92,6 +92,8 @@ export const EXECUTOR_SERVED: Readonly<Record<string, string>> = {
     'Reads the session config held by the request scope, never another config on the executor.',
   'provider remove':
     'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
+  'repo canary status':
+    'Reads the session config held by the request scope, never another config on the executor.',
   'repo flows':
     'Calls the account server with the single-use forensics read ticket the dispatch carries (PLAN-forensics-investigation D8); without one it refuses.',
   'repo opens':

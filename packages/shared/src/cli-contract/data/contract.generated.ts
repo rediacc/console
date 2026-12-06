@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'a37683c1644122fd';
+export const CLI_CONTRACT_VERSION = '18d19976a1a58faa';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "a37683c1644122fd",
+  "version": "18d19976a1a58faa",
   "languages": [
     "ar",
     "de",
@@ -12357,10 +12357,9 @@ export const CLI_CONTRACT: CliContract = {
       "hasSubcommands": false,
       "mcpExcludeReason": "Excluded with the rest of the canary family: exposing only the read half invites an agent to drive a release it cannot safely complete.",
       "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "proxyCapable": true,
       "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
