@@ -435,11 +435,20 @@ class _Run:
     started: float = dataclasses.field(default_factory=time.monotonic)
 
 
+# The stored Cloudflare token names a deploy profile binds, in `cf_auth.resolve`'s order.
+STORED_TOKENS = ("CF_JOB_TOKEN", "CF_MANAGEMENT_TOKEN")
+
+
 def _wrangler_env(environ: Mapping[str, str]) -> dict[str, str] | None:
-    """The environment for a wrangler read: an API token, else the Global API Key pair. None when neither is there."""
+    """The environment for a wrangler read: an API token, else the Global API Key pair. None when neither is there.
+
+    The token is `CLOUDFLARE_API_TOKEN`, else the stored names `cf_auth.resolve` takes in its order (`CF_JOB_TOKEN`, then `CF_MANAGEMENT_TOKEN`), exported to wrangler as `CLOUDFLARE_API_TOKEN`: the deploy-bench-<region> profile binds its cf-job token as `CF_JOB_TOKEN` only (PLAN-cf-token-hardening B5), so a read that knew only the first name refused every bench the same cycle had deployed and recorded (2026-12-06)."""
     env = dict(environ)
+    stored = next((environ[n] for n in STORED_TOKENS if environ.get(n)), None)
     if environ.get("CLOUDFLARE_API_TOKEN"):
         pass
+    elif stored:
+        env["CLOUDFLARE_API_TOKEN"] = stored
     elif environ.get("CF_GLOBAL_API_KEY") and environ.get("CF_EMAIL"):
         env["CLOUDFLARE_API_KEY"] = environ["CF_GLOBAL_API_KEY"]
         env["CLOUDFLARE_EMAIL"] = environ["CF_EMAIL"]
@@ -455,7 +464,7 @@ def _live_version(root: pathlib.Path, cache: DeployCache, world: World, log_: _L
     argv = deploy_record.deployments_argv(cache.config)
     if env is None:
         log_.add(
-            "# no Cloudflare credentials for the wrangler read (CLOUDFLARE_API_TOKEN or CF_GLOBAL_API_KEY + CF_EMAIL)"
+            "# no Cloudflare credentials for the wrangler read (CLOUDFLARE_API_TOKEN, CF_JOB_TOKEN, CF_MANAGEMENT_TOKEN or CF_GLOBAL_API_KEY + CF_EMAIL)"
         )
         return None
     result = world.run(argv, root.joinpath(*cache.worker_dir), LT.DEFAULT_TIMEOUT_S, env)

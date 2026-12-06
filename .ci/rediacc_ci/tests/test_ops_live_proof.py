@@ -278,6 +278,33 @@ def test_an_account_run_reads_the_bench_record_and_confirms_it_through_wrangler(
     assert env["CLOUDFLARE_API_KEY"] == ENVIRON["CF_GLOBAL_API_KEY"]
 
 
+def test_the_deploy_bench_profile_job_token_confirms_the_bench_it_recorded(bed: Bed) -> None:
+    """Regression 2026-12-06: the deploy-bench-<region> profile binds its Cloudflare credential as CF_JOB_TOKEN only, and the confirm read knew only CLOUDFLARE_API_TOKEN and the Global API Key pair, so a bench the cycle had just deployed and recorded was refused as `serves version <unknown>`."""
+    bed.bench_json()
+    world = bed.lp_world()
+    world.environ = {
+        "WORKLIST_SESSION_ID": "d778be9d",
+        "REDIACC_BWS_PROFILES": deploy_bench.PROFILE,
+        "CF_JOB_TOKEN": "cf-job-token-value-1234567890",
+    }
+    assert LP._profile_for(LT.registry()["account-smoke"], world.environ) is None
+    out = bed.record(bed.request("account-smoke", region="eu"), world=world)
+    assert out.status == R.VERIFIED, out.message
+    env = bed.fake.envs[[bed.fake.key(c) for c in bed.fake.calls].index("wrangler")]
+    assert env is not None
+    assert env["CLOUDFLARE_API_TOKEN"] == "cf-job-token-value-1234567890"
+    assert "CLOUDFLARE_API_KEY" not in env
+
+
+def test_the_wrangler_read_takes_each_stored_token_name_in_deploy_order() -> None:
+    assert LP._wrangler_env({}) is None
+    assert LP._wrangler_env({"CF_MANAGEMENT_TOKEN": "m"})["CLOUDFLARE_API_TOKEN"] == "m"
+    both = {"CF_JOB_TOKEN": "j", "CF_MANAGEMENT_TOKEN": "m"}
+    assert LP._wrangler_env(both)["CLOUDFLARE_API_TOKEN"] == "j"
+    first = {"CLOUDFLARE_API_TOKEN": "a", **both}
+    assert LP._wrangler_env(first)["CLOUDFLARE_API_TOKEN"] == "a"
+
+
 def test_a_renet_run_rebuilds_provisions_and_compares_the_hash(bed: Bed) -> None:
     out = bed.record(bed.request("renet-live", target="hostinger"))
     assert out.status == R.VERIFIED, out.message
