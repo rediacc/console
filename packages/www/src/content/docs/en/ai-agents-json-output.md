@@ -52,7 +52,7 @@ A failed command returns `success: false`, `data: null` and one or more error ob
 | `guidance` | string | Free-text hint (legacy; prefer `next`) |
 | `next` | object | Structured next-action hint, present only for errors with a defined recovery |
 
-Only `NETWORK_ERROR`, `RATE_LIMITED` and `API_ERROR` are retryable. Authentication, not-found and invalid-argument errors need a fix first.
+Only `NETWORK_ERROR`, `RATE_LIMITED` and `API_ERROR` are retryable, and so is the hosted MCP server's `REDIACC_RATE_LIMITED` after the seconds its message names. Authentication, not-found and invalid-argument errors need a fix first.
 
 ### Codes from MCP tool calls
 
