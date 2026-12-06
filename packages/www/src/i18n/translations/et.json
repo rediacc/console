@@ -10481,5 +10481,33 @@
       "webCheckbox": "Nõustun <a href=\"{{termsUrl}}\">teenuse kasutustingimustega</a> ja olen <a href=\"{{privacyUrl}}\">privaatsuspoliitikaga</a> tutvunud.",
       "webUsNotice": "Ameerika Ühendriikide kasutajatele: vaidlused lahendatakse kohtu asemel siduvas individuaalses vahekohtumenetluses ja kollektiivhagidest loobutakse. Üksikasjad on <a href=\"{{termsUrl}}#us-arbitration\">tingimuste jaotises 26</a>{{OPT_OUT_SENTENCE}}."
     }
+  },
+  "scenarioReplay": {
+    "answered": "Vastatud",
+    "assistant": "Assistent",
+    "cancelled": "Tühistatud",
+    "caption": "Salvestatud jooks {{date}}, rdc {{version}}, {{model}}. Taasesitus, mitte otseülekanne.",
+    "commandRan": "Käsk",
+    "duration": "Salvestatud jooks kestis {{seconds}} sekundit.",
+    "error": "Viga",
+    "hiddenFromAi": "Tehisintellekti eest peidetud",
+    "outcome": {
+      "failed": "Ebaõnnestus",
+      "held": "Ootab kinnitust",
+      "ok": "Õnnestus",
+      "refused": "Lükati enne käivitamist tagasi",
+      "rejected": "Lükati tagasi",
+      "warnings": "Õnnestus hoiatustega"
+    },
+    "recordedInEnglish": "Transkript on salvestatud jooks ja jääb inglise keelde.",
+    "revealAll": "Näita kõiki samme",
+    "revealNext": "Näita järgmist sammu",
+    "rows": "Ridu: {{count}}",
+    "secretEmpty": "tühjaks jäetud",
+    "secretProvided": "täidetud",
+    "skipped": "Vahele jäetud",
+    "stepOf": "Samm {{current}} / {{total}}",
+    "submitted": "Saadetud",
+    "you": "Sina"
   }
 }

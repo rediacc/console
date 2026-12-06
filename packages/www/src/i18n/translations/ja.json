@@ -10448,5 +10448,33 @@
     "footer": "ビジネスは分単位。テスト環境は日単位。",
     "overline": "今こそ",
     "title": "ビジネスはどんどん速くなる。テスト環境だけが取り残されてる。"
+  },
+  "scenarioReplay": {
+    "answered": "回答済み",
+    "assistant": "アシスタント",
+    "cancelled": "キャンセル",
+    "caption": "{{date}} に記録した実行、rdc {{version}}、{{model}}。再生であり、ライブではありません。",
+    "commandRan": "コマンド",
+    "duration": "記録された実行は {{seconds}} 秒かかりました。",
+    "error": "エラー",
+    "hiddenFromAi": "AI には非表示",
+    "outcome": {
+      "failed": "失敗",
+      "held": "承認待ち",
+      "ok": "成功",
+      "refused": "実行前に拒否",
+      "rejected": "却下",
+      "warnings": "警告つきで成功"
+    },
+    "recordedInEnglish": "トランスクリプトは記録された実行そのもので、英語のままです。",
+    "revealAll": "すべてのステップを表示",
+    "revealNext": "次のステップを表示",
+    "rows": "行数: {{count}}",
+    "secretEmpty": "未入力",
+    "secretProvided": "入力済み",
+    "skipped": "スキップ",
+    "stepOf": "ステップ {{current}} / {{total}}",
+    "submitted": "送信済み",
+    "you": "あなた"
   }
 }

@@ -10474,5 +10474,33 @@
     "footer": "Votre business tourne en minutes. Votre copie tourne en jours.",
     "overline": "Pourquoi maintenant",
     "title": "Votre monde fonce. Pas votre copie de test."
+  },
+  "scenarioReplay": {
+    "answered": "Répondu",
+    "assistant": "Assistant IA",
+    "cancelled": "Annulé",
+    "caption": "Exécution enregistrée le {{date}}, rdc {{version}}, {{model}}. Relecture, pas en direct.",
+    "commandRan": "Commande",
+    "duration": "L’exécution enregistrée a duré {{seconds}} secondes.",
+    "error": "Erreur",
+    "hiddenFromAi": "Caché à l’IA",
+    "outcome": {
+      "failed": "Échec",
+      "held": "En attente d’approbation",
+      "ok": "Réussie",
+      "refused": "Refusée avant exécution",
+      "rejected": "Refusée",
+      "warnings": "Réussie avec avertissements"
+    },
+    "recordedInEnglish": "La transcription est l’exécution enregistrée, conservée en anglais.",
+    "revealAll": "Afficher toutes les étapes",
+    "revealNext": "Afficher l’étape suivante",
+    "rows": "Lignes : {{count}}",
+    "secretEmpty": "laissé vide",
+    "secretProvided": "renseigné",
+    "skipped": "Ignoré",
+    "stepOf": "Étape {{current}} sur {{total}}",
+    "submitted": "Envoyé",
+    "you": "Vous"
   }
 }

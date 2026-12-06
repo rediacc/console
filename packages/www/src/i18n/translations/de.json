@@ -10472,5 +10472,33 @@
     "footer": "Dein Business läuft in Minuten. Deine Testkopie? Immer noch Tage.",
     "overline": "Warum jetzt",
     "title": "Deine Welt bewegt sich schnell. Deine Testkopie nicht."
+  },
+  "scenarioReplay": {
+    "answered": "Beantwortet",
+    "assistant": "Assistent",
+    "cancelled": "Abgebrochen",
+    "caption": "Aufgezeichneter Lauf vom {{date}}, rdc {{version}}, {{model}}. Wiedergabe, nicht live.",
+    "commandRan": "Befehl",
+    "duration": "Der aufgezeichnete Lauf dauerte {{seconds}} Sekunden.",
+    "error": "Fehler",
+    "hiddenFromAi": "Vor der KI verborgen",
+    "outcome": {
+      "failed": "Fehlgeschlagen",
+      "held": "Wartet auf Freigabe",
+      "ok": "Erfolgreich",
+      "refused": "Vor der Ausführung abgelehnt",
+      "rejected": "Abgelehnt",
+      "warnings": "Erfolgreich mit Warnungen"
+    },
+    "recordedInEnglish": "Das Protokoll ist der aufgezeichnete Lauf und bleibt auf Englisch.",
+    "revealAll": "Alle Schritte zeigen",
+    "revealNext": "Nächsten Schritt zeigen",
+    "rows": "Zeilen: {{count}}",
+    "secretEmpty": "leer gelassen",
+    "secretProvided": "ausgefüllt",
+    "skipped": "Übersprungen",
+    "stepOf": "Schritt {{current}} von {{total}}",
+    "submitted": "Abgeschickt",
+    "you": "Sie"
   }
 }

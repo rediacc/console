@@ -10488,5 +10488,33 @@
     "footer": "L'azienda gira in minuti. La copia di test ancora in giorni.",
     "overline": "Perché ora",
     "title": "Il tuo mondo vola. La tua copia di test rimane indietro."
+  },
+  "scenarioReplay": {
+    "answered": "Risposto",
+    "assistant": "Assistente",
+    "cancelled": "Annullato",
+    "caption": "Esecuzione registrata il {{date}}, rdc {{version}}, {{model}}. Riproduzione, non in diretta.",
+    "commandRan": "Comando",
+    "duration": "L’esecuzione registrata è durata {{seconds}} secondi.",
+    "error": "Errore",
+    "hiddenFromAi": "Nascosto all’IA",
+    "outcome": {
+      "failed": "Non riuscito",
+      "held": "In attesa di approvazione",
+      "ok": "Riuscito",
+      "refused": "Rifiutato prima dell’esecuzione",
+      "rejected": "Negato",
+      "warnings": "Riuscito con avvisi"
+    },
+    "recordedInEnglish": "La trascrizione è l’esecuzione registrata e resta in inglese.",
+    "revealAll": "Mostra tutti i passaggi",
+    "revealNext": "Mostra il passaggio successivo",
+    "rows": "Righe: {{count}}",
+    "secretEmpty": "lasciato vuoto",
+    "secretProvided": "compilato",
+    "skipped": "Saltato",
+    "stepOf": "Passaggio {{current}} di {{total}}",
+    "submitted": "Inviato",
+    "you": "Tu"
   }
 }

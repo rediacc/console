@@ -10489,5 +10489,33 @@
       "webCheckbox": "Aceito os <a href=\"{{termsUrl}}\">Termos de Serviço</a> e li a <a href=\"{{privacyUrl}}\">Política de Privacidade</a>.",
       "webUsNotice": "Para utilizadores nos Estados Unidos: os litígios são resolvidos por arbitragem individual vinculativa, e não em tribunal, e renuncia-se às ações coletivas. Os pormenores estão na <a href=\"{{termsUrl}}#us-arbitration\">secção 26 dos Termos</a>{{OPT_OUT_SENTENCE}}."
     }
+  },
+  "scenarioReplay": {
+    "answered": "Respondida",
+    "assistant": "Assistente",
+    "cancelled": "Cancelado",
+    "caption": "Execução gravada em {{date}}, rdc {{version}}, {{model}}. Reprodução, não ao vivo.",
+    "commandRan": "Comando",
+    "duration": "A execução gravada levou {{seconds}} segundos.",
+    "error": "Erro",
+    "hiddenFromAi": "Oculto da IA",
+    "outcome": {
+      "failed": "Falhou",
+      "held": "Aguardando aprovação",
+      "ok": "Concluído",
+      "refused": "Recusado antes de executar",
+      "rejected": "Negado",
+      "warnings": "Concluído com avisos"
+    },
+    "recordedInEnglish": "A transcrição é a execução gravada e permanece em inglês.",
+    "revealAll": "Mostrar todos os passos",
+    "revealNext": "Mostrar o próximo passo",
+    "rows": "Linhas: {{count}}",
+    "secretEmpty": "deixado em branco",
+    "secretProvided": "preenchido",
+    "skipped": "Ignorada",
+    "stepOf": "Passo {{current}} de {{total}}",
+    "submitted": "Enviado",
+    "you": "Você"
   }
 }

@@ -10462,5 +10462,33 @@
     "footer": "당신의 비즈니스는 분 안에 움직여요. 당신의 테스트 복사본은 여전히 며칠이 걸려요.",
     "overline": "왜 지금인가",
     "title": "당신의 세상은 빠르게 움직여요. 당신의 테스트 복사본은 그렇지 않아요."
+  },
+  "scenarioReplay": {
+    "answered": "답변함",
+    "assistant": "어시스턴트",
+    "cancelled": "취소됨",
+    "caption": "{{date}}에 기록한 실행, rdc {{version}}, {{model}}. 재생 화면이며 실시간이 아닙니다.",
+    "commandRan": "명령",
+    "duration": "기록된 실행은 {{seconds}}초 걸렸습니다.",
+    "error": "오류",
+    "hiddenFromAi": "AI에게 숨김",
+    "outcome": {
+      "failed": "실패",
+      "held": "승인 대기 중",
+      "ok": "성공",
+      "refused": "실행 전에 거부됨",
+      "rejected": "거절됨",
+      "warnings": "경고와 함께 성공"
+    },
+    "recordedInEnglish": "대화 기록은 녹화된 실행 그대로이며 영어로 유지됩니다.",
+    "revealAll": "모든 단계 보기",
+    "revealNext": "다음 단계 보기",
+    "rows": "행: {{count}}",
+    "secretEmpty": "비워 둠",
+    "secretProvided": "입력함",
+    "skipped": "건너뜀",
+    "stepOf": "{{total}}단계 중 {{current}}단계",
+    "submitted": "제출됨",
+    "you": "나"
   }
 }

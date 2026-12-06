@@ -10470,5 +10470,33 @@
     "footer": "Tu negocio funciona en minutos. Tu copia de prueba sigue tardando días.",
     "overline": "Por qué ahora",
     "title": "Tu mundo se mueve rápido. Tu copia de prueba, no."
+  },
+  "scenarioReplay": {
+    "answered": "Respondida",
+    "assistant": "Asistente",
+    "cancelled": "Cancelado",
+    "caption": "Ejecución grabada el {{date}}, rdc {{version}}, {{model}}. Reproducción, no en vivo.",
+    "commandRan": "Comando",
+    "duration": "La ejecución grabada duró {{seconds}} segundos.",
+    "error": "Fallo",
+    "hiddenFromAi": "Oculto a la IA",
+    "outcome": {
+      "failed": "Fallido",
+      "held": "Esperando aprobación",
+      "ok": "Correcto",
+      "refused": "Rechazado antes de ejecutarse",
+      "rejected": "Denegado",
+      "warnings": "Correcto con avisos"
+    },
+    "recordedInEnglish": "La transcripción es la ejecución grabada y se mantiene en inglés.",
+    "revealAll": "Mostrar todos los pasos",
+    "revealNext": "Mostrar el siguiente paso",
+    "rows": "Filas: {{count}}",
+    "secretEmpty": "vacío",
+    "secretProvided": "completado",
+    "skipped": "Omitida",
+    "stepOf": "Paso {{current}} de {{total}}",
+    "submitted": "Enviado",
+    "you": "Usted"
   }
 }

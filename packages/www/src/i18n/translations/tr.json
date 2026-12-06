@@ -10460,5 +10460,33 @@
       "webCheckbox": "<a href=\"{{termsUrl}}\">Hizmet Koşullarını</a> kabul ediyorum ve <a href=\"{{privacyUrl}}\">Gizlilik Politikasını</a> okudum.",
       "webUsNotice": "Amerika Birleşik Devletleri'ndeki kullanıcılar için: uyuşmazlıklar mahkeme yerine bireysel ve bağlayıcı tahkimle çözülür, toplu davalardan feragat edilir. Ayrıntılar için <a href=\"{{termsUrl}}#us-arbitration\">Koşulların 26. bölümüne</a> bakın{{OPT_OUT_SENTENCE}}."
     }
+  },
+  "scenarioReplay": {
+    "answered": "Yanıtlandı",
+    "assistant": "Asistan",
+    "cancelled": "İptal edildi",
+    "caption": "{{date}} tarihli kayıtlı çalıştırma, rdc {{version}}, {{model}}. Tekrar oynatım, canlı değil.",
+    "commandRan": "Komut",
+    "duration": "Kayıtlı çalıştırma {{seconds}} saniye sürdü.",
+    "error": "Hata",
+    "hiddenFromAi": "Yapay zekadan gizli",
+    "outcome": {
+      "failed": "Başarısız",
+      "held": "Onay bekliyor",
+      "ok": "Başarılı",
+      "refused": "Çalışmadan önce reddedildi",
+      "rejected": "Reddedildi",
+      "warnings": "Uyarılarla başarılı"
+    },
+    "recordedInEnglish": "Döküm, kaydedilen çalıştırmadır ve İngilizce kalır.",
+    "revealAll": "Tüm adımları göster",
+    "revealNext": "Sonraki adımı göster",
+    "rows": "Satır: {{count}}",
+    "secretEmpty": "boş bırakıldı",
+    "secretProvided": "dolduruldu",
+    "skipped": "Atlandı",
+    "stepOf": "Adım {{current}} / {{total}}",
+    "submitted": "Gönderildi",
+    "you": "Siz"
   }
 }

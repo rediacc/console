@@ -10407,5 +10407,33 @@
     "footer": "业务分钟级交付。测试却以天计。",
     "overline": "为什么现在",
     "title": "你的世界在加速。测试环境却没跟上。"
+  },
+  "scenarioReplay": {
+    "answered": "已回答",
+    "assistant": "助手",
+    "cancelled": "已取消",
+    "caption": "录制于 {{date}} 的运行，rdc {{version}}，{{model}}。此为回放，非实时。",
+    "commandRan": "命令",
+    "duration": "录制的运行耗时 {{seconds}} 秒。",
+    "error": "错误",
+    "hiddenFromAi": "对 AI 隐藏",
+    "outcome": {
+      "failed": "失败",
+      "held": "等待批准",
+      "ok": "成功",
+      "refused": "运行前被拒绝",
+      "rejected": "已拒绝",
+      "warnings": "成功但有警告"
+    },
+    "recordedInEnglish": "对话记录即录制的运行，保持英文原样。",
+    "revealAll": "显示全部步骤",
+    "revealNext": "显示下一步",
+    "rows": "行数：{{count}}",
+    "secretEmpty": "留空",
+    "secretProvided": "已填写",
+    "skipped": "已跳过",
+    "stepOf": "第 {{current}} 步，共 {{total}} 步",
+    "submitted": "已提交",
+    "you": "您"
   }
 }
