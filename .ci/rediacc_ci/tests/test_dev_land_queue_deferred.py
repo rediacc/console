@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from rediacc_ci.dev import land_queue as lq
+
+# The real refresh, read before the autouse fixture below replaces it for every other test.
+REAL_REFRESH = lq.default_refresh
 
 CONFLICT = "deferred: lease L-2: .claude/hooks/stop/wl_checks.py; its picks are taken back and the next lease goes on."
 OPEN_AREA = (
@@ -284,3 +289,49 @@ def test_a_refused_refresh_keeps_the_conflict_deferral_and_says_why(common):
     )
     log = (common / lq.LOG_DIR / "1.retry.log").read_text(encoding="utf-8")
     assert "exited 1 (refused: lease L-2 is dirty" in log, log
+
+
+def test_a_refresh_that_cannot_run_keeps_the_conflict_deferral_and_names_why(common):
+    """Review ad120b49.1: the branch where the refresh raises."""
+    _record(common, "L-2")
+    _enqueue(common, ["L-2"])
+
+    def broken(_entry, _lease_id, _path):
+        raise OSError("no such file: ./run.sh")
+
+    lq.drain(common, run_batch=_batch([CONFLICT], 1), run_then=_no_then, run_refresh=broken)
+    assert "L-2 deferred .claude/hooks/stop/wl_checks.py; its picks are taken back" in _status(
+        common
+    )
+    log = (common / lq.LOG_DIR / "1.retry.log").read_text(encoding="utf-8")
+    assert "exited 255 (the refresh could not run: no such file: ./run.sh)" in log, log
+    assert not [e for e in lq.fold(common).values() if e.get("retry")], "nothing is retried"
+
+
+def _run_sh(tmp_path, body):
+    root = tmp_path / "checkout"
+    root.mkdir()
+    script = root / "run.sh"
+    script.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+    script.chmod(0o755)
+    return root
+
+
+def test_a_hung_refresh_is_killed_at_its_deadline(tmp_path, monkeypatch):
+    """Review ad120b49.2: the drainer holds its lock while a refresh runs, so the refresh is bounded."""
+    root = _run_sh(tmp_path, "sleep 19\n")
+    monkeypatch.setattr(lq, "REFRESH_TIMEOUT", 1)
+    path = tmp_path / "retry.log"
+    started = time.monotonic()
+    rc, output = REAL_REFRESH({"root": str(root)}, "L-1", path)
+    assert time.monotonic() - started < 10, "the refresh outlived its deadline"
+    assert rc == lq.proc.TIMEOUT_RC, (rc, output)
+    assert "timed out after" in output, output
+    assert "timed out after" in path.read_text(encoding="utf-8")
+
+
+def test_control_a_refresh_inside_its_deadline_returns_its_own_rc_and_output(tmp_path, monkeypatch):
+    root = _run_sh(tmp_path, 'echo "refreshed $3"\nexit 0\n')
+    monkeypatch.setattr(lq, "REFRESH_TIMEOUT", 30)
+    rc, output = REAL_REFRESH({"root": str(root)}, "L-1", tmp_path / "retry.log")
+    assert (rc, output) == (0, "refreshed L-1\n")

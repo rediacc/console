@@ -25,7 +25,7 @@ A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1)
 
 AN ENQUEUE WARNS ON SHARED PATHS AND REFUSES AN UNREVIEWED HAND RESOLUTION (operator ruling #8c525042 items 3 and 4). For each lease with a record, `land --queue` prints `warn: lease <id> shares <n> path(s) with commits landed since its base: ...`, the paths its own commits change that a commit landed on the development branch since its base also changed; it never refuses. A lease `refresh <id> --resolve` settled by hand carries `<git-common-dir>/rediacc-land-resolved/<id>.json`, the lease commits whose patch changed; the enqueue refuses it, naming each sha and its `worklist.py --review-run` command, until every changed commit holds a review record of the development branch (`wl_review.review_index`). The ruling's second condition, a green narrow record for the lease's head tree, has no record to read: a `--narrow` run in a lease writes no receipt.
 
-A GREEN MARKER STARTS THE FULL CHECK RUN AND THE PUSH (operator ruling #9f7d2560). When a batch leaves the green marker with a `sha` and nothing open, and that sha was not run before (`ci-quick-push.last.json`), the drainer writes it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded, and the drainer log says so) and a worker runs `npm run ci:quick` in the entry's checkout, one at a time under its kind's flock, as a proof cycle runs. On exit 0 with a receipt the push guard admits for HEAD^{tree} (`block_unverified_push.read_receipt` and `receipt_refusal`), it runs `git push origin <branch>` when exactly one open pull request heads that branch and it is a draft (`gh pr list`); never `main`, never forced. Every outcome, a red receipt above all, is a line of `ci-quick-push.<n>.log` and of the drainer log, and nothing else is pushed.
+A GREEN MARKER STARTS THE FULL CHECK RUN AND THE PUSH (operator ruling #9f7d2560). When a batch leaves the green marker with a `sha` and nothing open, and that sha was not run before (`ci-quick-push.last.json`), the drainer writes it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded, and the drainer log says so) and a worker runs `npm run ci:quick` in the entry's checkout, one at a time under its kind's flock, as a proof cycle runs. On exit 0 with a receipt the push guard admits for HEAD^{tree} (`block_unverified_push.read_receipt` and `receipt_refusal`), it runs `git push origin <sha>:refs/heads/<branch>` for the HEAD commit whose tree the receipt covers when exactly one open pull request heads that branch and it is a draft (`gh pr list`, retried on a transient fault); never `main`, never forced. Every outcome, a red receipt above all, is a line of `ci-quick-push.<n>.log` and of the drainer log, and nothing else is pushed.
 
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
@@ -50,6 +50,7 @@ import sys
 import threading
 
 from rediacc_ci import log, paths, proc
+from rediacc_ci.core import gh_retry
 from rediacc_ci.dev import git_bounded, land_delta, worktree_land_run
 
 QUEUE = "rediacc-land-queue.jsonl"
@@ -78,6 +79,8 @@ CI_PUSH = "ci-quick-push"
 # The branch the full check run never pushes.
 MAIN_BRANCH = "main"
 LOCK_WAIT_DEFAULT = "7200"
+# The deadline of one automatic conflict-retry refresh (`default_refresh`): a plain refresh is a rebase of each tree, minutes at the most.
+REFRESH_TIMEOUT = 1800
 FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
 THEN_TARGETS = ("vm", "bench", "hostinger")
@@ -221,7 +224,7 @@ def _git_names(cwd, *args):
 
 
 def shared_path_warnings(common, ids, root):
-    """One `warn:` line per lease of `ids` whose changed paths (`git diff --name-only <base> HEAD` in its tree, per repo of its record) meet the paths of the commits landed on the development branch since that base (`git log --name-only <base>..HEAD` in the same repo of the main checkout `root`). A submodule's paths carry its directory. A lease with no record says nothing; a record or git that cannot be read is a `warn:` line of its own, since the warning never refuses an enqueue."""
+    """One `warn:` line per lease of `ids` whose changed paths (`git diff --name-only <base> HEAD` in its tree, per repo of its record) meet the paths of the commits landed on the development branch since that base (`git log --name-only <base>..HEAD` in the same repo of the main checkout `root`). Both reads pass `--no-renames`, so a rename names its old path as well as its new one (review 191ae50d.1), and the log passes `--diff-merges=first-parent`, so a landed merge also names the paths it changed itself against its first parent, which no side commit carries (review 191ae50d.2). A submodule's paths carry its directory. A lease with no record says nothing; a record or git that cannot be read is a `warn:` line of its own, since the warning never refuses an enqueue."""
     lines = []
     for lease_id in ids:
         try:
@@ -231,9 +234,15 @@ def shared_path_warnings(common, ids, root):
             tree, bases = found
             shared = []
             for repo, base in sorted(bases.items()):
-                mine = _git_names(tree / repo, "diff", "--name-only", base, "HEAD")
+                mine = _git_names(tree / repo, "diff", "--name-only", "--no-renames", base, "HEAD")
                 landed = _git_names(
-                    pathlib.Path(root) / repo, "log", "--format=", "--name-only", "%s..HEAD" % base
+                    pathlib.Path(root) / repo,
+                    "log",
+                    "--format=",
+                    "--name-only",
+                    "--no-renames",
+                    "--diff-merges=first-parent",
+                    "%s..HEAD" % base,
                 )
                 prefix = "" if repo == "." else "%s/" % repo
                 shared += ["%s%s" % (prefix, p) for p in sorted(mine & landed)]
@@ -836,18 +845,17 @@ def conflict_paths(why):
 
 
 def default_refresh(entry, lease_id, path):
-    """`./run.sh worktree refresh <id>` in the entry's checkout, output appended to `path`; returns `(rc, output)`. The plain form: a conflict puts every tree back and names the paths, and nothing is resolved here."""
+    """`./run.sh worktree refresh <id>` in the entry's checkout, output appended to `path`; returns `(rc, output)`. The plain form: a conflict puts every tree back and names the paths, and nothing is resolved here. The run is bounded by `REFRESH_TIMEOUT` seconds (`proc.run`, which kills the refresh's whole session), since the drainer holds its lock meanwhile and a hung refresh would hold every later entry (review ad120b49.2); a refresh that times out ends with the `proc` line naming the deadline, and its lease stays deferred."""
     env, _missing = entry_env(entry)
-    done = subprocess.run(
+    done = proc.run(
         ["./run.sh", "worktree", "refresh", lease_id],
         cwd=entry["root"],
         env=env,
-        capture_output=True,
-        text=True,
-        stdin=subprocess.DEVNULL,
-        check=False,
+        timeout=REFRESH_TIMEOUT,
     )
     output = (done.stdout or "") + (done.stderr or "")
+    if done.timed_out:
+        output += "%s\n" % done.describe()
     with open(path, "a", encoding="utf-8") as out:
         out.write(
             "$ ./run.sh worktree refresh %s\n%sexit %d\n" % (lease_id, output, done.returncode)
@@ -972,8 +980,38 @@ def green_marker_sha(common):
     return "" if marker.open_delta or not marker.sha else marker.sha
 
 
+def _rev_parse(root, spec):
+    """The object `git rev-parse --verify -q <spec>` names in `root`; RuntimeError names a failed or empty read."""
+    out = git_bounded.run(
+        ["git", "-C", str(root), "rev-parse", "--verify", "-q", spec],
+        capture_output=True,
+        text=True,
+    )
+    if out.returncode != 0 or not out.stdout.strip():
+        raise RuntimeError(
+            "git rev-parse %s failed in %s: %s"
+            % (spec, root, git_bounded.stderr_text(out) or "no such object")
+        )
+    return out.stdout.strip()
+
+
+def origin_repo(root):
+    """`owner/repo` of the `origin` remote of the checkout `root`; RuntimeError names a missing remote or one that is no GitHub URL."""
+    out = git_bounded.run(
+        ["git", "-C", str(root), "remote", "get-url", "origin"], capture_output=True, text=True
+    )
+    url = out.stdout.strip() if out.returncode == 0 else ""
+    found = re.search(r"github\.com[/:]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    if not found:
+        raise RuntimeError(
+            "cannot name the GitHub repository of origin in %s (%s)"
+            % (root, "remote URL %r" % url if url else git_bounded.stderr_text(out) or "no origin")
+        )
+    return "%s/%s" % found.groups()
+
+
 class CiQuickPush:
-    """The external steps of the `ci-quick-push` then-step, one method each, so a test stubs them all: `run_ci` (`npm run ci:quick` in the main checkout), `head_tree`, `receipt_refusal` (the push guard's `read_receipt` and `receipt_refusal`, as `release.local_gates` reads them), `branch`, `draft_pr` (gh) and `push`."""
+    """The external steps of the `ci-quick-push` then-step, one method each, so a test stubs them all: `run_ci` (`npm run ci:quick` in the entry's checkout, `job["root"]`), `head_commit`, `receipt_refusal` (the push guard's `read_receipt` and `receipt_refusal`, as `release.local_gates` reads them), `branch`, `draft_pr` (gh) and `push`."""
 
     def run_ci(self, job, path):
         env, _missing = entry_env(job)
@@ -991,15 +1029,10 @@ class CiQuickPush:
             )
             return done.wait()
 
-    def head_tree(self, root):
-        out = git_bounded.run(
-            ["git", "-C", str(root), "rev-parse", "HEAD^{tree}"], capture_output=True, text=True
-        )
-        if out.returncode != 0 or not out.stdout.strip():
-            raise RuntimeError(
-                "git rev-parse HEAD^{tree} failed in %s: %s" % (root, git_bounded.stderr_text(out))
-            )
-        return out.stdout.strip()
+    def head_commit(self, root):
+        """`(sha, tree)` of the checkout's HEAD, the tree read from that sha, so a commit landing after this read changes neither."""
+        sha = _rev_parse(root, "HEAD")
+        return sha, _rev_parse(root, "%s^{tree}" % sha)
 
     def receipt_refusal(self, root, tree):
         paths.on_sys_path(paths.CI_DIR.parent / ".claude")
@@ -1015,44 +1048,38 @@ class CiQuickPush:
         return out.stdout.strip() if out.returncode == 0 else ""
 
     def draft_pr(self, root, branch):
-        """`(True, "")` when exactly one open pull request heads `branch` and it is a draft, else `(False, why)`."""
-        done = subprocess.run(
-            [
-                "gh",
-                "pr",
-                "list",
-                "--head",
-                branch,
-                "--state",
-                "open",
-                "--json",
-                "number,isDraft",
-            ],
-            cwd=str(root),
-            capture_output=True,
-            text=True,
-            stdin=subprocess.DEVNULL,
-            check=False,
+        """`(True, "")` when exactly one open pull request heads `branch` and it is a draft, else `(False, why)`. The list is read with `gh_retry.gh` (a transient GitHub fault is retried) for the repository `origin` names in `root` (`origin_repo`), so the drainer's own directory does not matter."""
+        try:
+            repo = origin_repo(root)
+        except RuntimeError as exc:
+            return False, str(exc)
+        done = gh_retry.gh(
+            ["pr", "list", "--head", branch, "--state", "open", "--json", "number,isDraft"],
+            repo=repo,
         )
         if done.returncode != 0:
             return False, "gh pr list exited %d: %s" % (done.returncode, done.stderr.strip())
         try:
-            prs = json.loads(done.stdout or "[]")
+            prs = json.loads(done.stdout_raw or "[]")
         except ValueError as exc:
             return False, "gh pr list printed no JSON (%s)" % exc
         return draft_verdict(prs, branch)
 
-    def push(self, root, branch, path):
+    def push(self, root, branch, sha, path):
+        """`git push origin <sha>:refs/heads/<branch>`: the commit whose tree the receipt covers, never the branch's tip at push time (review c335c90b.3)."""
+        spec = "%s:refs/heads/%s" % (sha, branch)
         with open(path, "a", encoding="utf-8") as out:
-            out.write("$ git push origin %s\n" % branch)
+            out.write("$ git push origin %s\n" % spec)
             out.flush()
-            done = subprocess.run(
-                ["git", "-C", str(root), "push", "origin", branch],
+            done = git_bounded.run(
+                ["git", "-C", str(root), "push", "origin", spec],
+                timeout=git_bounded.GIT_HOOKED_TIMEOUT_S,
                 stdout=out,
                 stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL,
-                check=False,
             )
+            if done.timed_out:
+                out.write("%s\n" % git_bounded.stderr_text(done))
         return done.returncode
 
 
@@ -1072,7 +1099,7 @@ def draft_verdict(prs, branch):
 
 
 def _ci_push_job(common, job, steps):
-    """One full check run and push for the green marker `job["marker"]`; every outcome is a line of `ci-quick-push.<n>.log` and of the drainer log, and only a whole green receipt for HEAD^{tree} on a branch an open draft PR heads is pushed."""
+    """One full check run and push for the green marker `job["marker"]`; every outcome is a line of `ci-quick-push.<n>.log` and of the drainer log, and only a whole green receipt for HEAD^{tree} on a branch an open draft PR heads is pushed. HEAD is read once, after the run: the receipt is checked for that commit's tree and that commit is what is pushed, so a commit landing on the branch meanwhile is never pushed unverified (review c335c90b.3)."""
     path = _log_dir(common) / ("%s.%d.log" % (CI_PUSH, job["n"]))
     root = job["root"]
 
@@ -1087,7 +1114,7 @@ def _ci_push_job(common, job, steps):
         if rc != 0:
             say("ci:quick exited %d, so nothing is pushed" % rc)
             return
-        tree = steps.head_tree(root)
+        sha, tree = steps.head_commit(root)
         refusal = steps.receipt_refusal(root, tree)
         if refusal:
             say(
@@ -1103,8 +1130,8 @@ def _ci_push_job(common, job, steps):
         if not ok:
             say("%s, so nothing is pushed" % why)
             return
-        rc = steps.push(root, branch, path)
-        say("git push origin %s rc=%d" % (branch, rc))
+        rc = steps.push(root, branch, sha, path)
+        say("git push origin %s:refs/heads/%s rc=%d" % (sha[:12], branch, rc))
     except (OSError, subprocess.SubprocessError, RuntimeError, ImportError) as exc:
         say("the step could not run (%s: %s), so nothing is pushed" % (type(exc).__name__, exc))
 

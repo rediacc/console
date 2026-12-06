@@ -881,11 +881,14 @@ def _renet_manifest(hashes):
 def test_renet_hashes_merge_disjoint_keys_two_leases_added():
     base = _renet_manifest({"a.x": "1", "b.y": "2"})
     ours = _renet_manifest({"a.x": "1", "b.y": "2", "c.z": "3"})
-    theirs = _renet_manifest({"a.x": "1", "b.y": "2", "d.w": "4"})
+    # The key theirs adds sorts first, so a merge that appends it after ours' keys leaves the table unsorted.
+    theirs = _renet_manifest({"a.x": "1", "b.y": "2", "a.w": "4"})
     result = lr.resolve(lr.load_table(ROOT), RENET, RENET_HASHES, base, ours, theirs)
     assert isinstance(result, lr.Resolved), result
     merged = json.loads(result.content)
-    assert merged["hashes"] == {"a.x": "1", "b.y": "2", "c.z": "3", "d.w": "4"}
+    assert merged["hashes"] == {"a.x": "1", "b.y": "2", "c.z": "3", "a.w": "4"}
+    # `==` on dicts ignores key order, and the rule keeps the table sorted (review ff4c42de.1).
+    assert list(merged["hashes"]) == ["a.w", "a.x", "b.y", "c.z"], list(merged["hashes"])
     assert merged["$meta"] == {"algorithm": "crc32", "sourceLanguage": "en", "keyCount": 4}
 
 

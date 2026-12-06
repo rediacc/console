@@ -50,6 +50,10 @@ def _no_ambient_forwarded_names(monkeypatch):
         monkeypatch.delenv(name)
 
 
+# The real full check run steps, read before the autouse fixture below replaces them for every test.
+REAL_CI_PUSH = lq.CiQuickPush
+
+
 @pytest.fixture(autouse=True)
 def _no_real_refresh_or_push(monkeypatch):
     """The drainer's defaults run `./run.sh worktree refresh` and `npm run ci:quick`; no test here may reach either by accident."""
@@ -455,7 +459,7 @@ def test_a_later_then_step_replaces_a_pending_one_and_never_overlaps(common):
         lq.enqueue(common, ids, who, "proof-cycle", spawn=lambda _c: None)
 
     def batch(entry, path):
-        # Batch 2 waits for entry 1's then-step to start: an instant batch could otherwise replace entry 1 in the pending slot before the worker took it.
+        # Every batch after entry 1's (batches 2 and 3) waits for entry 1's then-step to start: an instant batch could otherwise replace entry 1 in the pending slot before the worker took it.
         if entry["ids"] != ["a-1"]:
             assert then.started.wait(10), "entry 1's then-step never started"
         return runs.batch(entry, path)
@@ -469,6 +473,8 @@ def test_a_later_then_step_replaces_a_pending_one_and_never_overlaps(common):
         if pending.exists() and json.loads(pending.read_text(encoding="utf-8"))["n"] == 3:
             break
         threading.Event().wait(0.05)
+    else:
+        raise AssertionError("entry 3's then-step never reached the pending slot")
     assert len(runs.calls) == 3, "all three batches drained behind the one live then-step"
     then.gate.set()
     drainer.join(10)
@@ -1063,13 +1069,46 @@ def test_control_a_lease_sharing_no_path_prints_nothing(common, tmp_path):
     assert lq.shared_path_warnings(common, ["L-1"], main) == []
 
 
-def test_an_unreadable_lease_is_a_warning_and_never_a_refusal(common, tmp_path):
+def test_a_lease_renaming_a_landed_path_away_is_warned_by_the_old_name(common, tmp_path):
+    main, leased, base = _main_and_lease(tmp_path, ["b.txt"])
+    _git(leased, "mv", "a.txt", "moved.txt")
+    _commit(leased, "rename a.txt")
+    _write_record(common, "L-1", {"path": str(leased), "base": {".": base}})
+    assert lq.shared_path_warnings(common, ["L-1"], main) == [
+        "warn: lease L-1 shares 1 path(s) with commits landed since its base: a.txt"
+    ]
+
+
+def test_a_path_a_landed_merge_changes_itself_is_warned(common, tmp_path):
+    """A merge commit's own change (here b.txt, edited while the merge was open) is in no side commit, so only `--diff-merges=first-parent` names it."""
+    main, leased, base = _main_and_lease(tmp_path, ["b.txt"])
+    _git(main, "checkout", "-q", "-b", "side", base)
+    _commit(main, "side edit", **{"x.txt": "side\n"})
+    _git(main, "checkout", "-q", "1121-1")
+    _git(main, "merge", "-q", "--no-ff", "--no-commit", "side")
+    _commit(main, "merge side", **{"b.txt": "merged\n"})
+    _write_record(common, "L-1", {"path": str(leased), "base": {".": base}})
+    assert lq.shared_path_warnings(common, ["L-1"], main) == [
+        "warn: lease L-1 shares 1 path(s) with commits landed since its base: b.txt"
+    ]
+
+
+def test_an_unreadable_lease_is_a_warning_and_never_a_refusal(
+    common, tmp_path, monkeypatch, capsys
+):
     main, leased, _base = _main_and_lease(tmp_path, ["a.txt"])
     _write_record(common, "L-1", {"path": str(leased), "base": {".": "0" * 40}})
     [line] = lq.shared_path_warnings(common, ["L-1"], main)
     assert line.startswith(
         "warn: lease L-1: the paths it shares with commits landed since its base cannot be read:"
     ), line
+    # Through the enqueue: the trailer reader (which refuses an unreadable log on its own) is stubbed, so only the warning reads the record.
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: main)
+    n = lq.enqueue(
+        common, ["L-1"], "me", None, spawn=lambda _c: None, trailers=lambda _c, _i: set()
+    )
+    assert lq.fold(common)[n]["ids"] == ["L-1"], "the warning never refuses"
+    assert "cannot be read" in capsys.readouterr().err
 
 
 # ---------------------------------------------------------------- a hand-resolved lease needs fresh reviews (operator ruling #8c525042 item 3)
@@ -1268,8 +1307,8 @@ class FakeCiPush:
             assert self.gate.wait(10), "the test never released the run"
         return self.ci_rc
 
-    def head_tree(self, _root):
-        return "t" * 40
+    def head_commit(self, _root):
+        return "s" * 40, "t" * 40
 
     def receipt_refusal(self, _root, tree):
         assert tree == "t" * 40
@@ -1281,7 +1320,8 @@ class FakeCiPush:
     def draft_pr(self, _root, _branch):
         return self.draft
 
-    def push(self, _root, branch, _path):
+    def push(self, _root, branch, sha, _path):
+        assert sha == "s" * 40, "the pushed commit is the one whose tree the receipt covers"
         self.pushes.append(branch)
         return 0
 
@@ -1320,7 +1360,7 @@ def test_a_green_whole_receipt_on_a_draft_pr_branch_is_pushed(common):
     lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
     assert ci.runs == ["m1"]
     assert ci.pushes == ["1121-1"]
-    assert "git push origin 1121-1 rc=0" in _ci_log(common, 1)
+    assert "git push origin %s:refs/heads/1121-1 rc=0" % ("s" * 12) in _ci_log(common, 1)
 
 
 def test_a_red_receipt_pushes_nothing_and_says_why(common):
@@ -1355,6 +1395,85 @@ def test_a_non_draft_or_absent_pr_or_main_pushes_nothing(common, draft, branch):
     assert ci.runs == ["m1"]
     assert ci.pushes == []
     assert "so nothing is pushed" in _ci_log(common, 1)
+
+
+@pytest.fixture
+def pushed_repo(tmp_path):
+    """A checkout on 1121-1 with two commits and a bare origin holding neither, no hooks."""
+    origin = tmp_path / "origin.git"
+    _git(tmp_path, "init", "-q", "--bare", str(origin))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "1121-1")
+    (tmp_path / "no-hooks").mkdir()
+    _git(repo, "config", "core.hooksPath", str(tmp_path / "no-hooks"))
+    _git(repo, "remote", "add", "origin", str(origin))
+    first = _commit(repo, "one", **{"a.txt": "a\n"})
+    second = _commit(repo, "two", **{"a.txt": "b\n"})
+    return repo, origin, first, second
+
+
+def test_the_real_push_sends_the_verified_commit_and_not_the_moved_tip(pushed_repo, tmp_path):
+    repo, origin, first, second = pushed_repo
+    log_file = tmp_path / "push.log"
+    assert REAL_CI_PUSH().push(repo, "1121-1", first, log_file) == 0
+    assert _git(origin, "rev-parse", "refs/heads/1121-1") == first, (
+        "the tip %s is not pushed" % second
+    )
+    assert "$ git push origin %s:refs/heads/1121-1" % first in log_file.read_text(encoding="utf-8")
+
+
+def test_the_real_head_commit_reads_the_tree_of_that_commit(pushed_repo, tmp_path):
+    repo, _origin, _first, second = pushed_repo
+    assert REAL_CI_PUSH().head_commit(repo) == (second, _git(repo, "rev-parse", "HEAD^{tree}"))
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    _git(empty, "init", "-q")
+    with pytest.raises(RuntimeError, match="git rev-parse HEAD failed"):
+        REAL_CI_PUSH().head_commit(empty)
+
+
+def _fake_gh(tmp_path, monkeypatch, body):
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    gh = folder / "gh"
+    gh.write_text("#!/bin/sh\n" + body, encoding="utf-8")
+    gh.chmod(0o755)
+    monkeypatch.setenv("PATH", "%s%s%s" % (folder, os.pathsep, os.environ.get("PATH", "")))
+
+
+@pytest.mark.parametrize(
+    ("body", "want"),
+    [
+        ("echo boom >&2\nexit 4\n", (False, "gh pr list exited 4: boom")),
+        ("echo 'not json'\n", (False, "gh pr list printed no JSON")),
+        ('echo \'[{"number": 7, "isDraft": true}]\'\n', (True, "")),
+        ('echo \'[{"number": 7, "isDraft": false}]\'\n', (False, "the open pull request #7")),
+    ],
+)
+def test_the_real_draft_pr_step_reads_gh(tmp_path, monkeypatch, body, want):
+    """Review c335c90b.5: the real `gh pr list` step, through a stand-in `gh` on PATH that records its arguments."""
+    _fake_gh(tmp_path, monkeypatch, 'echo "$@" > "%s"\n%s' % (tmp_path / "argv", body))
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "remote", "add", "origin", "git@github.com:owner/name.git")
+    ok, why = REAL_CI_PUSH().draft_pr(repo, "1121-1")
+    assert ok is want[0], why
+    assert why.startswith(want[1]), why
+    argv = (tmp_path / "argv").read_text(encoding="utf-8")
+    assert "pr list --head 1121-1 --state open" in argv, argv
+    assert "--repo owner/name" in argv, argv
+
+
+def test_the_real_draft_pr_step_refuses_an_origin_that_is_no_github_repository(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q")
+    _git(repo, "remote", "add", "origin", "/srv/elsewhere.git")
+    ok, why = REAL_CI_PUSH().draft_pr(repo, "1121-1")
+    assert ok is False
+    assert why.startswith("cannot name the GitHub repository of origin"), why
 
 
 def test_the_draft_verdict_reads_gh_output():
