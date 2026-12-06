@@ -41,7 +41,7 @@
     },
     "failed": {
       "summaryKey": "console.animations.end.backupCancelFailed.summary",
-      "leftBehind": "none"
+      "leftBehind": "backend-check"
     },
     "cancelled": null
   },
