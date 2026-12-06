@@ -1118,7 +1118,16 @@ def land_lease_cases(tmp):
         T.check(
             "lease: %s names the one-worker rule" % label, "is not one worker id" in got.err, True
         )
-    T.check("lease: a plain worker id is still admitted", lease("worker:abc123").rc, 0)
+    other = (
+        wl.cli("--add", wlfix.ME, "a second item for a plain worker")
+        .out.split("#", 1)[1]
+        .split(":")[0]
+    )
+    T.check(
+        "lease: a plain worker id is still admitted",
+        wl.cli("--lease", wlfix.ME, other, "+30", "worker:abc123").rc,
+        0,
+    )
 
 
 def main():
