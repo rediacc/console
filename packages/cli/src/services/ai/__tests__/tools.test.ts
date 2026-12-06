@@ -20,7 +20,7 @@ import {
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
-import { simulateReadableStream } from 'ai';
+import { simulateReadableStream, type Tool } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { CUSTOM_TOOLS } from '../../../commands/mcp/custom-tools.js';
@@ -38,6 +38,7 @@ import {
   COMMAND_REJECTED,
   DESCRIBE_COMMAND_SEVERITY,
   DESCRIBE_COMMAND_TOOL,
+  type DescribeAnswer,
   describeCommand,
   requestOf,
   runAiTool,
@@ -227,14 +228,14 @@ describe('describe_command (R19)', () => {
     expect(DESCRIBE_COMMAND_SEVERITY).toBe('none');
     const { runs, run } = recorder();
     const tools = buildAiTools(contextOf({ run }));
-    const tool = tools[DESCRIBE_COMMAND_TOOL];
+    // ToolSet types every tool's input as never; the describe tool's input is the schema's { path }.
+    const tool = tools[DESCRIBE_COMMAND_TOOL] as Tool<{ path: string }, DescribeAnswer> | undefined;
     expect(tool).toBeDefined();
-    const out = (await tool.execute?.(
-      { path: 'advisory check' } as never,
-      { toolCallId: 'c1', messages: [] } as never
-    )) as { status: string; kind: string; text: string };
-    expect(out.status).toBe('ok');
-    expect(out.text).toContain('rdc advisory check');
+    const out = await Promise.resolve(
+      tool?.execute?.({ path: 'advisory check' }, { toolCallId: 'c1', messages: [], context: {} })
+    );
+    expect(out).toMatchObject({ status: 'ok' });
+    expect((out as DescribeAnswer).text).toContain('rdc advisory check');
     expect(runs).toHaveLength(0);
   });
 

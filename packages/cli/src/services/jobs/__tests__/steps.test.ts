@@ -186,14 +186,14 @@ describe('migrateJobSteps plan (review bde64817.1)', () => {
     repoKey: 'web',
     from: 'm1',
     to: 'm2',
-    options: {},
+    options: { to: 'm2' },
     sourceDatastore: undefined,
   };
 
   async function plan(member: { finalMember: boolean } | undefined) {
     const { migrateJobSteps } = await import('../../../commands/repo-migrate.js');
     // The plan reads only the names and the member flag; options and the datastore are never touched.
-    return migrateJobSteps(ctx as never, member);
+    return migrateJobSteps(ctx, member);
   }
 
   it('plans the placement step for a non-final family member, carrying finalMember false', async () => {
