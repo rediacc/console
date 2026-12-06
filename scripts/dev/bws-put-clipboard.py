@@ -114,14 +114,15 @@ def store(value: bytes, names: list[str]) -> int:
     finally:
         shred_problem = remove_secret_file(path)
         clear_problem = clear_clipboard()
-    if shred_problem:
-        print(f"  WARNING: {shred_problem}", file=sys.stderr, flush=True)
-    if clear_problem:
-        print(
-            f"  WARNING: the clipboard still holds the secret: {clear_problem}",
-            file=sys.stderr,
-            flush=True,
-        )
+        # Reported here so a bws put that raised still names a leftover secret.
+        if shred_problem:
+            print(f"  WARNING: {shred_problem}", file=sys.stderr, flush=True)
+        if clear_problem:
+            print(
+                f"  WARNING: the clipboard still holds the secret: {clear_problem}",
+                file=sys.stderr,
+                flush=True,
+            )
     return rc or (1 if shred_problem or clear_problem else 0)
 
 

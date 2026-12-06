@@ -263,3 +263,21 @@ def test_another_update_failure_creates_nothing_and_fails(monkeypatch, mod):
     rc, puts = _store_with(monkeypatch, mod, 3, "permission denied")
     assert rc == 3
     assert len(puts) == 1
+
+
+def test_store_names_a_leftover_secret_when_the_put_raises(mod, monkeypatch, tmp_path, capsys):
+    """Review bcfff6cb.1: a bws put that raises still reports the failed shred and the uncleared clipboard."""
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(mod, "clear_clipboard", lambda: "wl-copy --clear failed (rc=1)")
+
+    def run(cmd, *_a, **_k):
+        if cmd[0] == "shred":
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="")
+        raise RuntimeError("bws put exploded")
+
+    monkeypatch.setattr(mod.subprocess, "run", run)
+    with pytest.raises(RuntimeError):
+        mod.store(b"secret", ["NAME"])
+    err = capsys.readouterr().err
+    assert "shred" in err
+    assert "clipboard still holds the secret" in err
