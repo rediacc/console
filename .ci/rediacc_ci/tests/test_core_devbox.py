@@ -196,7 +196,7 @@ def _patch_surface() -> tuple[int, ...]:
 def unplanted_transcript(scenario: str, through: str | None = None) -> str:
     """`new_transcript` for a case that plants nothing, run once per process: `up-create` is 17 `up` runs over a stub docker (about 750 spawns, 4.7 s), and four cases only read it.
 
-    The cache key carries `_patch_surface`, so a call made while anything is patched misses and runs fresh, and the pristine entry is never overwritten by a plant.
+    The cache key carries `_patch_surface`, so a call made while an attribute of the devbox module, the `Devbox` class, the driver or a stub scenario is replaced misses and runs fresh, and the pristine entry is never overwritten by a plant. A `setenv`, a patch on another module or an in-place mutation of a scenario dict is outside the key: a case that plants one of those must call `new_transcript` directly.
     """
     key = (scenario, through, _patch_surface())
     if key not in _UNPLANTED:

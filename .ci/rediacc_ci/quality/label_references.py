@@ -102,7 +102,7 @@ DEFAULT_LABELS_FILE = ".github/labels.yml"
 # Space-separated for the test seam; defaults to the real surfaces.
 # `scripts` joined on 2026-11-24 when the nightly-status reporter was retired and its labels lost their consumer surface. The poster that took over is gone too (PLAN-retire-nightlies-and-mentions N1), so the real sweep now finds 5.
 DEFAULT_SCAN_DIRS = ".github .ci scripts"
-# "The tree carries well over this many distinct referenced labels; finding fewer means the sweep itself broke (wrong root, bad glob), not a clean tree."
+# "The real sweep finds 5 distinct referenced labels today, so the floor equals the count: finding fewer means either the sweep broke (wrong root, bad glob) or a label lost its last reference, and both need a look before the floor moves."
 DEFAULT_MIN_DISTINCT = 5
 
 # Excluded by BASENAME, because both files carried planted sample lines that were instrument fixtures rather than label references. Both have since been retired, so the list matches nothing today and is kept because the twin's recorded output was produced with it in place.
