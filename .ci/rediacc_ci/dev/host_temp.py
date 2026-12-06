@@ -92,7 +92,7 @@ LEGACY_AGE_S = 1800
 #: Prefixes of ad-hoc files and per-tree lock files that a live session may still hold by path alone, so they need a long quiet time on top of the open-fd test.
 ADHOC_PREFIXES = ("tmp.", "rediacc-prepare-")
 ADHOC_AGE_S = 6 * 3600
-#: The root-owned directories the sandbox tests' sudo'd children left in /tmp, the only ones `reclaim --as-root` removes.
+#: The name shape of the root-owned directories the sandbox tests' sudo'd children left in /tmp; `reclaim --as-root` removes only a directory of this shape that root owns (`_remove_as_root` checks the owner).
 ROOT_OWNED = re.compile(r"^renet-markers-\d+(-n\d+-\d+)?$")
 LIVE_ERRORS = (OSError, ValueError, RuntimeError, AttributeError, TypeError, KeyError, ImportError)
 
@@ -714,11 +714,19 @@ def _newest_mtime(path: str, young_after: float) -> float:
     return newest
 
 
+ROOT_REMOVE_BASE = "/tmp"
+
+
 def _remove_as_root(path: str) -> bool:
-    """Remove a root-owned marker directory through `sudo -n rm -rf`, only for a real directory of the ROOT_OWNED shape directly under /tmp."""
-    if os.path.dirname(path) != "/tmp" or not ROOT_OWNED.match(os.path.basename(path)):
+    """Remove a root-owned marker directory through `sudo -n rm -rf`, only for a real directory of the ROOT_OWNED shape directly under /tmp whose owner is root (a user-owned leftover is the user-level `_remove`'s, never sudo's)."""
+    if os.path.dirname(path) != ROOT_REMOVE_BASE or not ROOT_OWNED.match(os.path.basename(path)):
         return False
     if os.path.islink(path) or not os.path.isdir(path):
+        return False
+    try:
+        if os.lstat(path).st_uid != 0:
+            return False
+    except OSError:
         return False
     subprocess.run(
         ["sudo", "-n", "rm", "-rf", "--one-file-system", "--", path],
@@ -737,6 +745,15 @@ def _dead_root_marker(path: str) -> bool:
         return False
     if m is None or not foreign:
         return False
+    stamp = re.match(r"^renet-markers-\d+-n(\d+)-\d+$", os.path.basename(path))
+    try:
+        mine = os.readlink("/proc/self/ns/pid")
+    except OSError:
+        return False
+    if stamp is None or mine != "pid:[%s]" % stamp.group(1):
+        return (
+            False  # the owner may live in another PID namespace, where /proc/<pid> proves nothing
+        )
     return not os.path.exists("/proc/%s" % m.group(1))
 
 
@@ -789,7 +806,11 @@ def reclaim_legacy(
             if os.path.lexists(path) and as_root:
                 _remove_as_root(path)
             if os.path.lexists(path):
-                owner = os.lstat(path).st_uid
+                try:
+                    owner = os.lstat(path).st_uid
+                except FileNotFoundError:
+                    rows.append("REMOVE %s %s" % (path, size))
+                    continue
                 hint = (
                     ""
                     if owner == os.getuid()

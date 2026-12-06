@@ -452,8 +452,9 @@ def test_remove_as_root_refuses_anything_but_a_marker_dir_directly_under_tmp(tmp
 
 
 def test_dead_root_marker_needs_a_foreign_owner_and_a_dead_pid(tmp_path, monkeypatch):
-    live = tmp_path / ("renet-markers-%d-n1-2" % os.getpid())
-    gone = tmp_path / "renet-markers-999999999-n1-2"
+    my_ns = os.readlink("/proc/self/ns/pid")[len("pid:[") : -1]
+    live = tmp_path / ("renet-markers-%d-n%s-2" % (os.getpid(), my_ns))
+    gone = tmp_path / ("renet-markers-999999999-n%s-2" % my_ns)
     plain = tmp_path / "renet-markers-123"
     for d in (live, gone, plain):
         d.mkdir()
@@ -463,6 +464,58 @@ def test_dead_root_marker_needs_a_foreign_owner_and_a_dead_pid(tmp_path, monkeyp
     assert ht._dead_root_marker(str(gone)) is True
     assert ht._dead_root_marker(str(live)) is False, "owner pid is alive"
     assert ht._dead_root_marker(str(plain)) is False, "unstamped dirs go through the legacy path"
+    other_ns = tmp_path / "renet-markers-999999999-n1-2"
+    other_ns.mkdir()
+    assert ht._dead_root_marker(str(other_ns)) is False, (
+        "owner in another PID namespace is not provably dead"
+    )
+
+
+def test_remove_as_root_runs_sudo_only_for_a_root_owned_directory(tmp_path, monkeypatch):
+    calls: list[list[str]] = []
+    monkeypatch.setattr(ht.subprocess, "run", lambda argv, **_kw: calls.append(argv))
+    monkeypatch.setattr(ht, "ROOT_REMOVE_BASE", str(tmp_path))
+    mine = tmp_path / "renet-markers-123"
+    mine.mkdir()
+    assert ht._remove_as_root(str(mine)) is False, "owned by the running user, not root"
+    assert calls == []
+    real = os.lstat(str(mine))
+    root_owned = os.stat_result((real.st_mode, *tuple(real)[1:4], 0, *tuple(real)[5:]))
+    with monkeypatch.context() as m:
+        m.setattr(ht.os, "lstat", lambda _p, **_k: root_owned)
+        ht._remove_as_root(str(mine))
+    assert calls, calls
+    assert calls[0][:3] == ["sudo", "-n", "rm"], calls
+
+
+def test_reclaim_legacy_survives_an_entry_removed_between_lexists_and_lstat(tmp_path, monkeypatch):
+    entry = tmp_path / "renet-markers-123456789"
+    _aged(entry, 7200)
+    state = {"gone": False}
+
+    def fake_remove(_path):
+        state["gone"] = True
+        return 0
+
+    real_lstat = os.lstat
+    real_lexists = os.path.lexists
+
+    def lstat(p, *a, **k):
+        if state["gone"] and str(p) == str(entry):
+            raise FileNotFoundError(p)
+        return real_lstat(p, *a, **k)
+
+    monkeypatch.setattr(ht, "_remove", fake_remove)
+    with monkeypatch.context() as m:
+        m.setattr(ht.os, "lstat", lstat)
+        m.setattr(
+            ht.os.path, "lexists", lambda p: real_lexists(p) if str(p) != str(entry) else True
+        )
+        rows = ht.reclaim_legacy(
+            [str(tmp_path)], write=True, now=NOW, open_scan=lambda: (set(), [])
+        )
+    assert rows, rows
+    assert rows[0].startswith("REMOVE %s" % entry), rows
 
 
 def _store_gc(fx, trees: dict[str, float], seen: list[bool]):
