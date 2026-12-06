@@ -66,6 +66,38 @@ describe('matchExecutorRoute controls: calls outside the table match nothing', (
       'POST',
       `/account/api/v1/licenses/repos/${UUID.toUpperCase()}/retire`,
     ],
+    [
+      'an action request read (the approve page, not the requester)',
+      'GET',
+      `/account/api/v1/action-requests/${UUID}`,
+    ],
+    [
+      'an action request decide (the approver, not the requester)',
+      'POST',
+      `/account/api/v1/action-requests/${UUID}/decide`,
+    ],
+    ['an action request challenge', 'POST', `/account/api/v1/action-requests/${UUID}/challenge`],
+    [
+      'a poll of an id that is not a lower-case UUID',
+      'POST',
+      '/account/api/v1/action-requests/req-1/poll',
+    ],
+    ['the wrong method on the raise', 'GET', '/account/api/v1/action-requests'],
+    ['the wrong method on the poll', 'GET', `/account/api/v1/action-requests/${UUID}/poll`],
+    ['a raise with a query', 'POST', '/account/api/v1/action-requests?teamId=x'],
+    [
+      'the session-authenticated trusted identity write',
+      'POST',
+      '/account/api/v1/configs/ssh/identities/trusted',
+    ],
+    ['the executor scan record', 'POST', '/account/api/v1/configs/ssh/identities/scan'],
+    ['the CLI pass-key registration', 'PUT', '/account/api/v1/configs/ssh/cli/pass-key'],
+    ['the CLI pass read', 'GET', '/account/api/v1/configs/ssh/cli/pass'],
+    [
+      'the wrong method on the trusted identity write',
+      'PUT',
+      '/account/api/v1/configs/ssh/cli/identities/trusted',
+    ],
     ['a trailing slash', 'GET', '/account/api/v1/backups/usage/'],
     ['the wrong method on a listed path', 'POST', '/account/api/v1/backups/usage'],
   ])('%s', (_label, method, cliPath) => {
@@ -204,6 +236,19 @@ const SERVED: [string, string, string, string][] = [
     `/account/api/v1/licenses/repos/${UUID}/retire`,
     'licenses/repos/:uuid/retire',
   ],
+  ['approval tap raise', 'POST', '/account/api/v1/action-requests', 'action-requests'],
+  [
+    'approval tap poll',
+    'POST',
+    `/account/api/v1/action-requests/${UUID}/poll`,
+    'action-requests/:uuid/poll',
+  ],
+  [
+    'machine provision trusted identity',
+    'POST',
+    '/account/api/v1/configs/ssh/cli/identities/trusted',
+    'configs/ssh/cli/identities/trusted',
+  ],
 ];
 
 describe('matchExecutorRoute: every served caller matches its entry', () => {
@@ -265,9 +310,20 @@ describe('table shape', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('only the scope-less reconcile carries a null scope', () => {
+  it('only the scope-less reconcile and the secret-held poll carry a null scope', () => {
     const nullScoped = EXECUTOR_ACCOUNT_ROUTES.filter((route) => route.scope === null);
-    expect(nullScoped.map((route) => route.inner)).toEqual(['backups/reconcile']);
+    expect(nullScoped.map((route) => route.inner)).toEqual([
+      'backups/reconcile',
+      'action-requests/:uuid/poll',
+    ]);
+  });
+
+  it("the raise and the trusted identity write carry the CLI routes' config:enroll scope", () => {
+    const scopeOf = (method: string, inner: string) =>
+      EXECUTOR_ACCOUNT_ROUTES.find((route) => route.method === method && route.inner === inner)
+        ?.scope;
+    expect(scopeOf('POST', 'action-requests')).toBe('config:enroll');
+    expect(scopeOf('POST', 'configs/ssh/cli/identities/trusted')).toBe('config:enroll');
   });
 
   it('every typed segment names a known pattern', () => {

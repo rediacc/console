@@ -74,6 +74,7 @@ import { registerBackupStorageCommands } from '../../../commands/backup-storage.
 import { runStoreVerify } from '../../../commands/backup-store-verify.js';
 import { postVerification } from '../../../commands/backup-verification.js';
 import { settleCloudBackups } from '../../../commands/repo-delete-settle.js';
+import { accountActionRequestServer } from '../../approval/action-request-client.js';
 import { pickStores, readStoreStatuses } from '../../backup/backup-store-pick.js';
 import { resolveRestoreSizeGb } from '../../executor/repo-license-context.js';
 import {
@@ -83,6 +84,7 @@ import {
   ON_BEHALF_OF_HEADER,
 } from '../account-client.js';
 import { withExecutorPrincipal } from '../executor-principal.js';
+import { recordTrustedIdentity } from '../machine-identity.js';
 
 const fetchMock = vi.fn();
 let answers: Response[] = [];
@@ -352,6 +354,49 @@ describe('inside a container dispatch: each served backup caller', () => {
         (e) => (e as { code?: unknown } | null)?.code === EXECUTOR_ROUTE_NOT_SERVED
       )
     ).toEqual([]);
+  });
+});
+
+describe('inside a container dispatch: the approval tap and the trusted machine identity', () => {
+  const REQUEST_ID = 'abcdef22-2222-4222-8222-22222222abcd';
+  const ED = 'AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl';
+
+  it('a served destructive command raises its approval request (accountActionRequestServer.raise)', async () => {
+    answers.push(json({ request: { id: REQUEST_ID }, approveUrl: 'https://a/approve' }, 201));
+    const body = { requesterKind: 'cli', requesterId: 'device-1' } as never;
+    await expect(inDispatch(() => accountActionRequestServer().raise(body))).resolves.toEqual({
+      request: { id: REQUEST_ID },
+      approveUrl: 'https://a/approve',
+    });
+    expectExecutorRequest(sent(), 'POST', 'action-requests');
+    expect(sent().body).toEqual({ requesterKind: 'cli', requesterId: 'device-1' });
+  });
+
+  it('and polls it with the poll secret (accountActionRequestServer.poll)', async () => {
+    answers.push(json({ status: 'pending' }));
+    await expect(
+      inDispatch(() => accountActionRequestServer().poll(REQUEST_ID, 's'.repeat(43)))
+    ).resolves.toEqual({ status: 'pending' });
+    expectExecutorRequest(sent(), 'POST', `action-requests/${REQUEST_ID}/poll`);
+    expect(sent().body).toEqual({ pollSecret: 's'.repeat(43) });
+  });
+
+  it('control: a poll of an id outside the lower-case UUID shape is not served', async () => {
+    const failure = await inDispatch(() =>
+      accountActionRequestServer().poll(REQUEST_ID.toUpperCase(), 's'.repeat(43))
+    ).catch((error: unknown) => error);
+    expect(failure).toMatchObject({ code: EXECUTOR_ROUTE_NOT_SERVED });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('machine provision records the pinned key as trusted (recordTrustedIdentity)', async () => {
+    answers.push(json({ identity: { status: 'trusted' } }));
+    const outcome = await inDispatch(() =>
+      recordTrustedIdentity('vm-1', `10.0.0.1 ssh-ed25519 ${ED}`, 'rdc-provision')
+    );
+    expect(outcome.kind).toBe('recorded');
+    expectExecutorRequest(sent(), 'POST', 'configs/ssh/cli/identities/trusted');
+    expect(sent().body).toMatchObject({ machineRef: 'vm-1', trustedPath: 'rdc-provision' });
   });
 });
 

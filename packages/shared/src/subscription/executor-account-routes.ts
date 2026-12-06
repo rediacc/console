@@ -17,8 +17,20 @@
  * matched by the pattern named in `EXECUTOR_SEGMENT_PATTERNS`. `query` is the
  * exact set of parameter names admitted, each at most once; an empty set admits
  * no query at all. `scope` is the API-token scope the CLI route requires, or
- * `null` for `POST backups/reconcile`, whose handler checks `backup:read` (dry
- * run) or `backup:manage` itself.
+ * `null` where the CLI route names none: `POST backups/reconcile`, whose handler
+ * checks `backup:read` (dry run) or `backup:manage` itself, and
+ * `POST action-requests/:uuid/poll`, which the CLI route serves to the poll
+ * secret alone (the executor router still authenticates the executor and the
+ * principal on it, and admits only a request that principal raised).
+ *
+ * Beyond the hosted backup and licence calls, two account calls of served
+ * commands that are not backup routes sit here: the approval tap of a gated
+ * command (`POST action-requests`, then `POST action-requests/:uuid/poll`,
+ * packages/cli/src/services/approval/action-request-client.ts), which the
+ * principal approves on their own passkey, and the trusted machine identity
+ * `machine provision` records over the path it created the machine on
+ * (`POST configs/ssh/cli/identities/trusted`,
+ * packages/cli/src/services/account/machine-identity.ts).
  */
 import type { ApiTokenScope } from './types.js';
 
@@ -34,8 +46,9 @@ export const EXECUTOR_ACCOUNT_PREFIX = `${ACCOUNT_API_PREFIX}/proxy/account`;
  * what the CLI sends to the deactivate route: `renet machine-id`'s 64 hex
  * characters (packages/cli/src/services/account/license-machine.ts), narrower
  * than the route's own 1-200 characters, so an id of another shape is refused
- * rather than forwarded. The repository GUID of the licence retire is a
- * lower-case UUID.
+ * rather than forwarded. The repository GUID of the licence retire and the
+ * action request id of the approval poll are lower-case UUIDs (the account
+ * server mints both with `crypto.randomUUID()`).
  */
 export const EXECUTOR_SEGMENT_PATTERNS = {
   lineage: /^[A-Za-z0-9-]{1,64}$/,
@@ -54,7 +67,7 @@ export interface ExecutorAccountRoute {
   inner: string;
   /** The query parameter names admitted, each at most once; empty admits none. */
   query: readonly string[];
-  /** The scope the CLI route requires, or null when the handler checks it itself (reconcile). */
+  /** The scope the CLI route requires, or null when the CLI route names none (reconcile checks it itself; the poll holds a secret). */
   scope: ApiTokenScope | null;
 }
 
@@ -129,6 +142,14 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
     scope: 'license:activate',
   },
   { method: 'POST', inner: 'licenses/repos/:uuid/retire', query: NONE, scope: 'license:activate' },
+  { method: 'POST', inner: 'action-requests', query: NONE, scope: 'config:enroll' },
+  { method: 'POST', inner: 'action-requests/:uuid/poll', query: NONE, scope: null },
+  {
+    method: 'POST',
+    inner: 'configs/ssh/cli/identities/trusted',
+    query: NONE,
+    scope: 'config:enroll',
+  },
 ];
 
 /** The executor path of an inner path: `/account/api/v1/proxy/account/<inner>`. */
