@@ -237,6 +237,29 @@ function leaseControls(): void {
     `lease CONTROL: a run naming no file holds the whole pool of 4 (rc ${all.rc}, free seen ${JSON.stringify(all.seen.map((r) => r.free))})`
   );
 
+  // An env with no pool is refused, never defaulted to a path under the cwd (review 21112612.1). The probe runs from a
+  // directory inside root, so a helper that still defaulted would write root/broker-0.out and the check would see it.
+  const probeCwd = path.join(root, 'cwd-probe');
+  fs.mkdirSync(probeCwd, { recursive: true });
+  const before = process.cwd();
+  let refused = false;
+  let leaked: { stop: () => void } | undefined;
+  process.chdir(probeCwd);
+  try {
+    const noPool = { ...leaseEnv(poolOf('nopool'), 1) };
+    delete noPool.REDIACC_CORE_LEASE_DIR;
+    leaked = otherRun(noPool, 0);
+  } catch {
+    refused = true;
+  } finally {
+    process.chdir(before);
+  }
+  leaked?.stop();
+  check(
+    refused && !fs.existsSync(path.join(root, 'broker-0.out')),
+    'lease CONTROL: the broker helper refuses an env with no pool instead of writing beside the cwd'
+  );
+
   // A full pool: the bounded wait ends at one unleased worker.
   const fullEnv = leaseEnv(poolOf('full'), 2);
   const hog = otherRun(fullEnv, 2);
