@@ -5285,3 +5285,21 @@ def test_batch_carry_rules_that_cannot_be_read_drop_the_whole_cache(repo, tmp_pa
         for line in lines
     ), lines
     assert runs() == [["check:a"], ["check:a"]], "fail closed: the cached gate runs on the base"
+
+
+@pytest.mark.parametrize(
+    ("lock", "exempt", "named"),
+    [("gates.lock.json", "", "the exempt file"), ("", "exempt.json", "the gate lock")],
+)
+def test_carry_rules_naming_one_file_only_say_which_is_missing(tmp_path, lock, exempt, named):
+    """Review 32454e61.3: one of the two carry-rule files unset never reads the checkout directory as a file."""
+    gates = run.Gates(tmp_path, run.GateCommands("s", "o", lock, exempt), lambda _line: None)
+    found, problem = gates.uncached()
+    assert found is None
+    assert "but not %s" % named in problem, problem
+    assert "Is a directory" not in problem, problem
+
+
+def test_control_carry_rules_naming_neither_file_declare_nothing_uncached(tmp_path):
+    gates = run.Gates(tmp_path, run.GateCommands("s", "o", "", ""), lambda _line: None)
+    assert gates.uncached() == (frozenset(), "")

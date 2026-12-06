@@ -2599,6 +2599,17 @@ class Gates:
         if self._uncached is None:
             if not (self.commands.lock or self.commands.exempt):
                 self._uncached = (frozenset(), "")
+            elif not (self.commands.lock and self.commands.exempt):
+                # One file named and not the other is a broken runner, never the checkout directory read as a file (review 32454e61.3).
+                self._uncached = (
+                    None,
+                    "the carry rules name %s but not %s"
+                    % (
+                        ("the gate lock", "the exempt file")
+                        if self.commands.lock
+                        else ("the exempt file", "the gate lock")
+                    ),
+                )
             else:
                 self._uncached = self._read_uncached()
         return self._uncached
@@ -3138,11 +3149,18 @@ def _batch_base(gates, lock, run, marker, touched, live):
         ).stdout.split()
 
     uncached, problem = gates.uncached()
+    uncached_why = "read state outside the tree"
     if problem:
         emit("base: %s; no cached status is trusted" % problem)
         uncached = frozenset(marker.known)
+        uncached_why = "are dropped because the carry rules could not be read"
     base = land_delta.valid_base(
-        marker, first_parent, lambda sha: _diff_paths(live, sha), gates.selects, uncached=uncached
+        marker,
+        first_parent,
+        lambda sha: _diff_paths(live, sha),
+        gates.selects,
+        uncached=uncached,
+        uncached_why=uncached_why,
     )
     emit("base: %s" % base.why)
     ids = land_delta.base_run_ids(touched, base)

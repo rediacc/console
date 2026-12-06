@@ -343,8 +343,8 @@ def test_a_plan_area_holds_by_trailer_and_a_family_area_by_the_gate_it_selects()
 REVIEW_GATE = "check:ci-review-resolutions"
 
 
-def test_a_review_fix_lands_into_an_open_review_area_it_selects():
-    # Worklist #29d3123a: the review gate's red is open findings, the fixes carry `Fixes-Review:` and select the gate through a shared module, and the limit held them behind the red they fix.
+def test_a_lease_selecting_only_an_open_record_state_gate_lands_trailer_or_not():
+    # Worklist #29d3123a: the review gate's red is open findings, the fixes carry `Fixes-Review:` and select the gate through a shared module, and the limit held them behind the red they fix. `blocked` reads no trailer, so ANY lease that selects only a record-state gate lands (review 47e041c5.3): the lease here carries none.
     open_delta = {REVIEW_GATE: "family:ci-review"}
     fix = ld.Lease("d-558", (".ci/rediacc_ci/proc.py",), ("fff5580",), ())
     assert REVIEW_GATE in selects(fix.paths)
@@ -615,6 +615,21 @@ def test_an_uncached_gate_is_stale_at_the_marker_and_runs_on_the_pre_pick_tree()
     assert base.stale == {"check:state"}
     assert "never carried" in base.why
     assert ld.base_run_ids(("check:state", "check:plain"), base) == ["check:state"]
+
+
+def test_a_dropped_cache_names_its_own_cause_in_the_base_why():
+    """Review 32454e61.1: a cache dropped because the carry rules could not be read is not said to read state outside the tree."""
+    marker = ld.Marker("m1", {"check:plain": "ok"}, {})
+    base = ld.valid_base(
+        marker,
+        lambda: iter(("m1",)),
+        lambda _sha: (),
+        lambda _p: (),
+        uncached={"check:plain"},
+        uncached_why="are dropped because the carry rules could not be read",
+    )
+    assert "carry rules could not be read" in base.why, base.why
+    assert "outside the tree" not in base.why, base.why
 
 
 def test_a_red_the_pre_pick_tree_already_had_opens_no_area_once_the_gate_is_not_carried():

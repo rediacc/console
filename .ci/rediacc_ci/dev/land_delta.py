@@ -14,6 +14,7 @@ THE ORDER A LAND CALLS IT IN.
     held = blocked(leases, marker.open_delta, selects, items)        # the red limit, before any pick
     order, linked = hold_linked(ids, links, deferred, pending, absent) # `Depends-On-Lease` and `Land-Group`, before any pick
     base = valid_base(marker, first_parent, diff_paths, selects, uncached=uncached_gates(lock rows, exempt ids))
+        # carry rules unreadable: uncached = every cached gate, uncached_why says so (the whole cache drops)
     ids = base_run_ids(touched, base)                                 # T - known, usually nothing
     base = with_base_run(base, verdicts of `--only ids --json` over the pre-pick tree)
     ... picks, one generate, the accept commands ...
@@ -187,8 +188,16 @@ def uncached_gates(rows, exempt) -> frozenset:
     return frozenset(out)
 
 
-def valid_base(marker, first_parent, diff_paths, selects, limit=WALK_LIMIT, uncached=()) -> Base:
-    """The statuses of `marker` that still hold at HEAD. The walk follows `first_parent()` for at most `limit` commits; with the marker at HEAD nothing is stale and `diff_paths` is not called, with it further back every cached gate `selects(diff_paths(marker.sha))` names is stale, and with it not on the line the whole cache is stale. A cached gate of `uncached` (`uncached_gates`) is stale wherever the marker sits: its verdict hangs on state no diff shows, so only a reading of the pre-pick tree tells its old red from a new one."""
+def valid_base(
+    marker,
+    first_parent,
+    diff_paths,
+    selects,
+    limit=WALK_LIMIT,
+    uncached=(),
+    uncached_why="read state outside the tree",
+) -> Base:
+    """The statuses of `marker` that still hold at HEAD. The walk follows `first_parent()` for at most `limit` commits; with the marker at HEAD nothing is stale and `diff_paths` is not called, with it further back every cached gate `selects(diff_paths(marker.sha))` names is stale, and with it not on the line the whole cache is stale. A cached gate of `uncached` (`uncached_gates`) is stale wherever the marker sits: its verdict hangs on state no diff shows, so only a reading of the pre-pick tree tells its old red from a new one. `uncached_why` names why in `Base.why`: a caller that drops the whole cache because the carry rules could not be read says so instead."""
     cached = frozenset(marker.known)
     never = cached & frozenset(uncached)
     if never:
@@ -196,8 +205,8 @@ def valid_base(marker, first_parent, diff_paths, selects, limit=WALK_LIMIT, unca
         base = valid_base(marker, first_parent, diff_paths, selects, limit)
         return base._replace(
             stale=base.stale | never,
-            why="%s; %d cached gate(s) read state outside the tree and are never carried"
-            % (base.why, len(never)),
+            why="%s; %d cached gate(s) %s and are never carried"
+            % (base.why, len(never), uncached_why),
         )
     if not marker.sha:
         return Base(
@@ -486,7 +495,7 @@ def _touches(lease, area, gates, chosen):
     return ""
 
 
-# The gates whose red is a record state rather than code, so they open no red limit: `check:ci-review-resolutions` is red while a per-commit review finding of the branch stays open (`agent/reviews/<branch>/`), which no lease's paths create and no lease can clear, since a lease never commits `agent/**` and the lead's `--review-mark` closes a finding. Holding the leases that select it deferred the very `Fixes-Review:` fixes its red waits on (worklist #29d3123a, 2026-12-05: leases 558, 568 and 572 deferred behind area family:ci-review since 10:03). Such a gate still opens its area, is read again every batch and leaves `open_delta` on its first `ok`; the cost is that a lease editing the gate's own code while it is open lands with its red read as already open.
+# The gates whose red is a record state rather than code, so they open no red limit: `check:ci-review-resolutions` is red while a per-commit review finding of the branch stays open (`agent/reviews/<branch>/`), which no lease's paths create and no lease can clear, since a lease never commits `agent/**` and the lead's `--review-mark` closes a finding. Holding the leases that select it deferred the very `Fixes-Review:` fixes its red waits on (worklist #29d3123a, 2026-12-05: leases 558, 568 and 572 deferred behind area family:ci-review since 10:03). Such a gate still opens its area, is read again every batch and leaves `open_delta` on its first `ok`; the cost is that any lease selecting such a gate while it is open (by its own code, a shared module or `package.json`, with or without a `Fixes-Review:` trailer, which `blocked` never reads) lands with its red read as already open.
 RECORD_STATE_GATES = frozenset({"check:ci-review-resolutions"})
 
 
