@@ -28,6 +28,7 @@ import os
 import pathlib
 import re
 import secrets
+import sys
 from typing import Any
 
 import wl_core as C
@@ -240,12 +241,35 @@ def skip_run(rows) -> int:
     return n
 
 
+# The read failures this process has already said, one (read, exception type) each: a stop judges several rows against the same unreadable queue, and one line names it.
+_SAID: set = set()
+
+
+def _failure(exc) -> str:
+    """ "<Type>: <message>" of a caught read failure, the form `ready_error` records."""
+    return "%s: %s" % (type(exc).__name__, str(exc)[:200])
+
+
+def _say_read_failure(what, exc, consequence) -> str:
+    """One stderr line naming a failed read and the answer taken instead, once per read and exception type in a process; returns `_failure(exc)` for the caller's own record. Every reader below keeps the answer that errs toward work (an unknown queue signature counts as moved, so no round is skipped on a guess), and the failure is said instead of swallowed: a queue that never reads otherwise looks like one that moves every round."""
+    text = _failure(exc)
+    key = (what, type(exc).__name__)
+    if key not in _SAID:
+        _SAID.add(key)
+        print("wl_writersnow: %s failed (%s); %s" % (what, text, consequence), file=sys.stderr)
+    return text
+
+
 def _queue_sig_now(root) -> str | None:
-    """The queue signature as it stands, for a compiled row's skip judgment: `current_queue_sig(root, None)`, the two-argument call `start_round` makes (None reads the review records), and None when the read raises, as `start_round` treats it: an unknown signature counts as moved."""
+    """The queue signature as it stands, for a compiled row's skip judgment: `current_queue_sig(root, None)`, the two-argument call `start_round` makes (None reads the review records), and None when the read raises, as `start_round` treats it: an unknown signature counts as moved, and the exception is named on stderr (`_say_read_failure`)."""
     try:
         return current_queue_sig(root, None)
-    # swallowed-failure-ok: None counts as a moved queue signature, as start_round treats it, so the compiled row is judged against an unknown signature and never skipped on a guess.
-    except Exception:
+    except Exception as exc:
+        _say_read_failure(
+            "the skip judgment's queue signature read",
+            exc,
+            "the signature counts as moved, so the compiled round is judged and never skipped",
+        )
         return None
 
 
@@ -1450,12 +1474,16 @@ def queue_sig(open_sigs, finding_ids) -> str:
 
 
 def current_queue_sig(root, records=None) -> str | None:
-    """`queue_sig` of the queue as it stands (`records` the review records, read through `gather_reviews` when None), or None when the Promoted queue cannot be read (unknown counts as moved)."""
+    """`queue_sig` of the queue as it stands (`records` the review records, read through `gather_reviews` when None), or None when the Promoted queue cannot be read (unknown counts as moved), with the exception named on stderr (`_say_read_failure`)."""
     try:
         sigs = promoted_open_sigs(root)
         recs = gather_reviews(root) if records is None else records
-    # swallowed-failure-ok: None means the Promoted queue cannot be read and counts as moved, so a round is never skipped on a queue this read could not see.
-    except Exception:
+    except Exception as exc:
+        _say_read_failure(
+            "the queue signature read",
+            exc,
+            "the queue counts as moved, so no round is skipped on a queue this read could not see",
+        )
         return None
     return queue_sig(sigs, open_finding_ids(recs))
 
@@ -1499,7 +1527,7 @@ def capacity(
 
     The staffing half: `agents` is a callable returning the live agent ids (None: `live_agent_ids(root, session, live_ids)`, the members of `live_ids` with a subagent meta) and `bound` one returning the bound sigs (None: `bound_sigs(root, items)`). A read that raises staffs nothing through that source and names the error in `staffing_error`, so a cluster it would have staffed is offered as free, never hidden. `settled` is a callable returning the sigs a lease binding settles without a writer (`settled_sigs`: LANDED-AWAITING-TICK, and JUDGED-PARTIAL owing no code; None: `settled_bound_sigs(root, items)`): they leave every cluster's unticked sigs like a ticked sig, so a cluster whose only unticked sig is settled is not free (agent/plans/PLAN-box-lease-binding.md D3). A read that raises settles nothing and is named in `staffing_error` the same way.
 
-    The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`.
+    The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`. A probe that raises reads as unknown and is named in `mem_error`, and a signature read that raises is named in `sig_error`; both go to stderr as well (`_say_read_failure`).
     """
     now = now or C.utcnow()
     mine = _mine(rows, session)
@@ -1523,9 +1551,14 @@ def capacity(
         return facts
     try:
         facts["mem_gb"] = (mem_gb or mem_available_gb)()
-    # swallowed-failure-ok: None memory reading yields mem_room for an unknown amount, the documented answer when the probe fails, and capacity then does not throttle on a guess.
-    except Exception:
+    except Exception as exc:
+        # None stays the reading: unknown memory is the probe's own documented answer for a host without /proc (no cap), and a cap of 0 on a probe bug would stop every refill on a guess. The facts carry the reason, so "no cap" is never taken for "plenty of room".
         facts["mem_gb"] = None
+        facts["mem_error"] = _say_read_failure(
+            "the memory probe",
+            exc,
+            "available memory is unknown, so the refill is not capped by memory",
+        )
     facts["mem_room"] = mem_room(facts["mem_gb"])
     path = survey_file(root, last["survey"])
     try:
@@ -1609,9 +1642,12 @@ def capacity(
         then = last.get("open_sig")
         try:
             now_sig = (sig_now or (lambda: current_queue_sig(root)))()
-        # swallowed-failure-ok: None signature makes facts["moved"] true just below, so an unreadable queue counts as movement and a refresh is allowed rather than skipped.
-        except Exception:
+        except Exception as exc:
+            # None makes `moved` true just below: an unreadable queue counts as movement, so a refresh is allowed and never skipped. The facts carry the reason beside `ready_error`.
             now_sig = None
+            facts["sig_error"] = _say_read_failure(
+                "capacity's queue signature read", exc, "the queue counts as moved"
+            )
         facts["moved"] = not then or not now_sig or then != now_sig
     return facts
 
@@ -2132,7 +2168,7 @@ def start_round(
     """WN1 + WN3: build the seeds since this session's previous round, write the seeds file beside the survey, write the mechanical ready verdict beside it (`<survey stem>-ready.md`, from `verdict()` or `promoted_ready(root, items)`, both returning the (ready, held) pair, unlike `capacity`'s `ready`, which returns the ready list alone: review 7d8f46bb.3), append the round row.
     `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb).
     `seeds_since`, a (seeds, since) pair, replaces that read: the survey verb passes the seeds its survey was compiled from, so the seeds file and the row's `seed_count` are the survey's own on a rerun onto the same path, whose window starts before the first run (review dd8ff8db.3).
-    The row records `open_sig`, the queue signature `capacity` compares (R20261202.2; `sig_now()` or `current_queue_sig(root, review_records)`, None when the queue cannot be read). A verdict read that raises still records the round: the ready file names the error and the row carries `ready_error` (review 7d8f46bb.1), the same tolerance `capacity` gives it.
+    The row records `open_sig`, the queue signature `capacity` compares (R20261202.2; `sig_now()` or `current_queue_sig(root, review_records)`, None when the queue cannot be read; a read that raises is named on stderr and recorded in the row as `sig_error`). A verdict read that raises still records the round: the ready file names the error and the row carries `ready_error` (review 7d8f46bb.1), the same tolerance `capacity` gives it.
     `compiled` is the compiler's `round_fields` dict (`compiled`, `skip`, `state_sig`, `same_as`), recorded on the row; a compiled round's survey may hold the previous round's bytes, so the copy refusal applies only without it. Returns (row, seeds text)."""
     compiled = dict(compiled or {})
     is_compiled_round = compiled.get("compiled") is True
@@ -2175,12 +2211,20 @@ def start_round(
             % ready_error
         )
     ready_file.write_text(ready_text, encoding="utf-8")
+    sig_error = ""
     try:
         open_sig = (sig_now or (lambda: current_queue_sig(root, review_records)))()
-    # swallowed-failure-ok: None open_sig is recorded and the next round treats an unknown signature as moved, so nothing is skipped on a signature that could not be computed.
-    except Exception:
+    except Exception as exc:
+        # The round is still recorded, with a None `open_sig` the next round reads as moved, and the row carries the reason as `sig_error` beside `ready_error`.
         open_sig = None
+        sig_error = _say_read_failure(
+            "the round's queue signature read",
+            exc,
+            "the round is recorded with no open_sig, which the next round reads as moved",
+        )
     extra = {"ready_error": ready_error} if ready_error else {}
+    if sig_error:
+        extra["sig_error"] = sig_error
     if is_compiled_round:
         extra.update(
             compiled=True,

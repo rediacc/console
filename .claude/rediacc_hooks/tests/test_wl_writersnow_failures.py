@@ -1,0 +1,110 @@
+"""A failed queue-signature or memory read in the writers-now round is named, not swallowed (PLAN-silent-failure-sweep SF10, operator ruling ASKED:2026-12-06T21:26Z).
+
+Five handlers in `wl_writersnow` answered None with nothing said: the queue signature in `current_queue_sig`, `_queue_sig_now`, `capacity` and `start_round`, and the memory probe in `capacity`. Each keeps its answer (an unknown signature counts as moved, so no round is skipped on a guess; unknown memory is the documented no-cap reading), and each now names the exception type and message: on stderr, and where a durable record exists, in the facts (`sig_error`, `mem_error`) or the round row (`sig_error`), beside `ready_error`. Every firing case fails on the waived handlers.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from rediacc_hooks.tests.test_wl_writersnow_ready import ME, NOW, WN, _survey
+
+
+@pytest.fixture(autouse=True)
+def said_nothing_yet(monkeypatch):
+    monkeypatch.setattr(WN, "_SAID", set(), raising=False)
+
+
+def _boom(kind, text):
+    def raiser(*_a, **_k):
+        raise kind(text)
+
+    return raiser
+
+
+def _capacity(tmp_path, **kw):
+    rows = _survey(tmp_path, startable=[], rows=[("a1a1a1a1", "LIVE")])
+    args = {"now": NOW, "sig_now": lambda: None, "mem_gb": lambda: None, "ready": list}
+    args.update(kw)
+    return WN.capacity(rows, ME, tmp_path, [], 2, set, **args)
+
+
+def test_current_queue_sig_names_an_unreadable_queue_and_answers_none(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(WN, "promoted_open_sigs", _boom(OSError, "QUEUE.md is a directory"))
+    assert WN.current_queue_sig(tmp_path, []) is None
+    err = capsys.readouterr().err
+    assert (
+        "wl_writersnow: the queue signature read failed (OSError: QUEUE.md is a directory)" in err
+    )
+    assert "counts as moved" in err
+
+
+def test_control_a_readable_queue_prints_nothing(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(WN, "promoted_open_sigs", lambda _root: ["a1a1a1a1"])
+    assert WN.current_queue_sig(tmp_path, []) == WN.queue_sig(["a1a1a1a1"], [])
+    assert capsys.readouterr().err == ""
+
+
+def test_the_skip_judgment_names_a_reader_that_raises(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(WN, "current_queue_sig", _boom(RuntimeError, "the queue is unreadable"))
+    assert WN._queue_sig_now(tmp_path) is None
+    err = capsys.readouterr().err
+    assert "wl_writersnow: the skip judgment's queue signature read failed" in err
+    assert "RuntimeError: the queue is unreadable" in err
+
+
+def test_capacity_records_and_names_a_memory_probe_that_raises(tmp_path, capsys):
+    got = _capacity(tmp_path, mem_gb=_boom(ValueError, "meminfo line malformed"))
+    assert got["mem_gb"] is None
+    assert got["mem_room"] is None
+    assert got["mem_error"] == "ValueError: meminfo line malformed"
+    assert "the memory probe failed (ValueError: meminfo line malformed)" in capsys.readouterr().err
+
+
+def test_capacity_records_and_names_a_signature_read_that_raises(tmp_path, capsys):
+    got = _capacity(tmp_path, sig_now=_boom(RuntimeError, "review records torn"))
+    assert got["moved"] is True
+    assert got["sig_error"] == "RuntimeError: review records torn"
+    assert "RuntimeError: review records torn" in capsys.readouterr().err
+
+
+def test_control_capacity_with_reads_that_answer_records_no_error(tmp_path, capsys):
+    got = _capacity(tmp_path, mem_gb=lambda: 64.0, sig_now=lambda: "f" * 64)
+    assert "mem_error" not in got
+    assert "sig_error" not in got
+    assert got["mem_room"] is not None
+    assert capsys.readouterr().err == ""
+
+
+def test_start_round_records_the_round_and_names_a_signature_read_that_raises(tmp_path, capsys):
+    survey = tmp_path / "writers-now" / "1121-1-20261206T2200Z.md"
+    row, _text = WN.start_round(
+        tmp_path,
+        ME[:8],
+        str(survey),
+        NOW,
+        [],
+        [],
+        lambda _s: [],
+        verdict=lambda: ([], []),
+        sig_now=_boom(OSError, "reviews directory unreadable"),
+    )
+    assert row["open_sig"] is None
+    assert row["sig_error"] == "OSError: reviews directory unreadable"
+    assert WN.read_rounds(tmp_path)[-1]["sig_error"] == "OSError: reviews directory unreadable"
+    assert "OSError: reviews directory unreadable" in capsys.readouterr().err
+    # CONTROL: a signature that reads records no error.
+    row, _text = WN.start_round(
+        tmp_path,
+        ME[:8],
+        str(tmp_path / "writers-now" / "b.md"),
+        NOW,
+        [],
+        [],
+        lambda _s: [],
+        verdict=lambda: ([], []),
+        sig_now=lambda: "f" * 64,
+    )
+    assert "sig_error" not in row
