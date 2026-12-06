@@ -47,6 +47,16 @@ def _no_ambient_forwarded_names(monkeypatch):
         monkeypatch.delenv(name)
 
 
+@pytest.fixture(autouse=True)
+def _no_real_refresh(monkeypatch):
+    """The drainer's default runs `./run.sh worktree refresh`; no test here may reach it by accident."""
+
+    def no_refresh(_entry, lease_id, _path):
+        raise AssertionError("no refresh here (%s)" % lease_id)
+
+    monkeypatch.setattr(lq, "default_refresh", no_refresh)
+
+
 @pytest.fixture
 def common(tmp_path):
     path = tmp_path / "git-common"

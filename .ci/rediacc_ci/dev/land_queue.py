@@ -21,6 +21,8 @@ REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green mark
   * `--repair <area>|all` marks the entry's leases as the repair of that area without a commit (a repair that has nothing honest to commit, such as locale pages whose hashes already match). It is refused, naming the open areas, unless the marker holds the area open (`all`: unless any area is open), so a typo never queues a lease that would only defer again. The batch receives `{lease id: area}` in `REDIACC_LAND_REPAIR` (`worktree_land_run.LAND_REPAIR_ENV`) and reads it exactly like the trailer.
   * After every batch, a deferred-listed lease held by the red limit ("touches the open area <area>") whose area the marker no longer holds open is queued again by the drainer itself, as a new entry of the session, checkout and env names of the entry it was deferred from, so the repair landing releases the leases that waited on it without a hand requeue.
 
+A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1). After each batch, every lease it deferred on a pick conflict (the `deferred:` reason `worktree_land_run._deferred_line` writes, with its paths) is refreshed onto the live tip with `./run.sh worktree refresh <id>`, the plain form, which puts every tree back on a conflict. A rebase that finishes is queued again as a new entry of the batch's session, checkout and env names, marked `retry`, and starts after the live repairs and ahead of every other pending entry. A rebase that conflicts is recorded deferred as `needs-hand-resolution: <paths>`, naming `./run.sh worktree refresh <id> --resolve` for a writer; the drainer never resolves code itself. A refresh refused for another reason keeps the conflict deferral and says why. A lease whose last enqueue was such a retry is not refreshed again when it conflicts again: it stays listed with its reason. The hand-off writes `<n>.retry.log` and each line goes to the drainer log too.
+
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
 FORWARDED ENV, NAMES ONLY. An enqueue records the names of the break-glass style variables it carries (`FORWARDED_ENV_NAMES` and `FORWARDED_ENV_PREFIXES`: `CF_BREAK_GLASS`, `COMMIT_POLICY_OK`, `REDIACC_ALLOW_*`) in the entry's `env`; their values are never written to the queue file. The drainer inherits the environment of the enqueue that started it, so a batch or then-step gets one of those names only when its own entry recorded it: the rest are removed from its environment, and a recorded name the drainer does not hold is written to the entry's log as not forwarded.
@@ -60,6 +62,12 @@ PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILIN
 STOP_LINE_RE = re.compile(r"^(?:refused|stop): .*$", re.MULTILINE)
 # The reason `land_delta.blocked` gives a lease the red limit holds, as `batch_outcome` records it.
 AREA_HOLD_RE = re.compile(r"^touches the open area (\S+) ")
+# The reason `worktree_land_run._deferred_line` gives a lease whose pick conflicted, as `batch_outcome` records it: its conflicted paths, space-separated, before this tail.
+PICK_CONFLICT_RE = re.compile(
+    r"^(?!no conflicted path)(\S.*?); its picks are taken back and the next lease goes on"
+)
+# The refusal `worktree_refresh.refresh` gives a plain refresh whose rebase conflicts: every tree is put back and the paths are named, comma-separated.
+REFRESH_CONFLICT_RE = re.compile(r"conflicts in: (.+?); every tree is as it was")
 LOCK_WAIT_DEFAULT = "7200"
 FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
@@ -127,27 +135,36 @@ def open_areas(common):
     return set(land_delta.parse_marker(text).open_delta.values())
 
 
+def lease_tree_bases(common, lease_id):
+    """`(tree, {repo: base})` of the lease's record under `rediacc-worktrees/`, or None when there is no record or it names no tree or base (the batch refuses such a lease by name). A record that cannot be read, or whose path or base has the wrong shape, raises RuntimeError."""
+    path = pathlib.Path(common) / RECORD_DIR / ("%s.json" % lease_id)
+    if not path.is_file():
+        return None
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("lease record %s cannot be read: %s" % (path, exc)) from None
+    if not isinstance(record, dict) or not record.get("path") or not record.get("base"):
+        return None
+    try:
+        tree = pathlib.Path(record["path"])
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("lease record %s has no readable path: %s" % (path, exc)) from None
+    try:
+        bases = dict(record["base"])
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("lease record %s has no readable base: %s" % (path, exc)) from None
+    return tree, bases
+
+
 def lease_repair_trailers(common, ids):
     """The `Land-Repair:` areas the unlanded commits of the leases `ids` carry, read from each lease's record (its tree and per-repo base) with `git log <base>..HEAD`. A lease with no record, or a record naming no tree or base, carries none here (its batch refuses it by name); a record or log that cannot be read raises RuntimeError, so an enqueue never guesses an entry is no repair."""
     areas = set()
     for lease_id in ids:
-        path = pathlib.Path(common) / RECORD_DIR / ("%s.json" % lease_id)
-        if not path.is_file():
-            continue
-        try:
-            record = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError) as exc:
-            raise RuntimeError("lease record %s cannot be read: %s" % (path, exc)) from None
-        if not isinstance(record, dict) or not record.get("path") or not record.get("base"):
+        found = lease_tree_bases(common, lease_id)
+        if found is None:
             continue  # no tree to read; the batch refuses the lease by name
-        try:
-            tree = pathlib.Path(record["path"])
-        except (TypeError, ValueError) as exc:
-            raise RuntimeError("lease record %s has no readable path: %s" % (path, exc)) from None
-        try:
-            bases = dict(record["base"])
-        except (TypeError, ValueError) as exc:
-            raise RuntimeError("lease record %s has no readable base: %s" % (path, exc)) from None
+        tree, bases = found
         for repo, base in sorted(bases.items()):
             out = git_bounded.run(
                 ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],
@@ -170,11 +187,11 @@ def _live_repair(entry, opened):
 
 
 def _start_order(entries, opened):
-    """The pending entries of `entries` in the order the drainer starts them: live repairs first, each group in enqueue order."""
+    """The pending entries of `entries` in the order the drainer starts them: live repairs first, then the conflict retries (`retry`), then the rest, each group in enqueue order."""
     pending = [e for e in entries if e["state"] == "pending"]
-    return [e for e in pending if _live_repair(e, opened)] + [
-        e for e in pending if not _live_repair(e, opened)
-    ]
+    repairs = [e for e in pending if _live_repair(e, opened)]
+    retries = [e for e in pending if e not in repairs and e.get("retry")]
+    return repairs + retries + [e for e in pending if e not in repairs and e not in retries]
 
 
 def _is_forwarded_name(name):
@@ -271,7 +288,7 @@ def queued_ids(common):
 
 
 def _record_outcome(common, n, ids, rc, path):
-    """Append a `landed` or `deferred` event per lease of the batch, read from its log; called holding the queue lock."""
+    """Append a `landed` or `deferred` event per lease of the batch, read from its log; called holding the queue lock. Returns the batch's `{id: reason}` deferrals."""
     try:
         text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
@@ -293,6 +310,7 @@ def _record_outcome(common, n, ids, rc, path):
                     "at": _now(),
                 },
             )
+    return deferred
 
 
 def parse_then(text):
@@ -330,9 +348,19 @@ def _spawn_drainer(common):
     )
 
 
-def enqueue(common, ids, me, then, spawn=_spawn_drainer, task=None, repair=None, trailers=None):
+def enqueue(
+    common,
+    ids,
+    me,
+    then,
+    spawn=_spawn_drainer,
+    task=None,
+    repair=None,
+    trailers=None,
+):
     """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`)."""
     common = pathlib.Path(common)
+    root = paths.repo_root()
     if then:
         parse_then(then)
     if task and not then:
@@ -386,7 +414,7 @@ def enqueue(common, ids, me, then, spawn=_spawn_drainer, task=None, repair=None,
         if repairs:
             event["repairs"] = sorted(repairs)
         event["env"] = forwarded_env_names()
-        _append(common, dict(event, root=str(paths.repo_root()), enqueued_at=_now()))
+        _append(common, dict(event, root=str(root), enqueued_at=_now()))
         starts = not _drainer_alive(common)
     if starts:
         try:
@@ -643,6 +671,132 @@ def _requeue_released(common):
     return made
 
 
+def conflict_paths(why):
+    """The conflicted paths of a `deferred:` reason a pick conflict wrote (`worktree_land_run._deferred_line`: `<paths>; its picks are taken back and the next lease goes on...`), or None for any other deferral (an open area, a held dependency, uncommitted work, a rollback with no conflicted path)."""
+    hit = PICK_CONFLICT_RE.match(why or "")
+    return hit.group(1).split() if hit else None
+
+
+def default_refresh(entry, lease_id, path):
+    """`./run.sh worktree refresh <id>` in the entry's checkout, output appended to `path`; returns `(rc, output)`. The plain form: a conflict puts every tree back and names the paths, and nothing is resolved here."""
+    env, _missing = entry_env(entry)
+    done = subprocess.run(
+        ["./run.sh", "worktree", "refresh", lease_id],
+        cwd=entry["root"],
+        env=env,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        check=False,
+    )
+    output = (done.stdout or "") + (done.stderr or "")
+    with open(path, "a", encoding="utf-8") as out:
+        out.write(
+            "$ ./run.sh worktree refresh %s\n%sexit %d\n" % (lease_id, output, done.returncode)
+        )
+    return done.returncode, output
+
+
+def _hand_tail(lease_id):
+    return (
+        "a writer runs `./run.sh worktree refresh %s --resolve`, settles the paths in the lease tree, runs it again, and queues the lease"
+        % lease_id
+    )
+
+
+def _hand_line(lease_id, paths_in_conflict):
+    """The `needs-hand-resolution: <id> <paths>` line the retry log and the drainer log carry."""
+    return "needs-hand-resolution: %s %s; %s" % (
+        lease_id,
+        " ".join(paths_in_conflict),
+        _hand_tail(lease_id),
+    )
+
+
+def _retry_conflicts(common, n, entry, deferred, run_refresh):
+    """THE AUTOMATIC RESOLVE-AND-RETRY (operator ruling #8c525042 item 1). Each lease of the batch `n` deferred on a pick conflict (`conflict_paths`) is refreshed onto the live tip with `run_refresh(entry, id, log)` (`default_refresh`), outside the queue lock. A rebase that finishes is queued again as one new entry of the batch's session, checkout and env names, marked `retry`, which `_start_order` starts after the live repairs and ahead of every other pending entry. A rebase that conflicts is recorded deferred with a `needs-hand-resolution:` reason naming its paths and the `refresh <id> --resolve` command, and the drainer never resolves it itself. A refresh refused for another reason (a dirty lease, the land lock) leaves the deferral as it was and its line says why. A lease whose last enqueue was itself such a retry is not refreshed again: it stays listed with the reason of its second conflict. Returns the new entry number or None; the hand-off writes `<n>.retry.log`."""
+    conflicts = {i: p for i, p in ((i, conflict_paths(w)) for i, w in deferred.items()) if p}
+    if not conflicts:
+        return None
+    retried = {}
+    for ev in _events(common):
+        if ev.get("event") == "enqueue":
+            for lease_id in ev.get("ids") or ():
+                retried[lease_id] = bool(ev.get("retry"))
+    path = _log_dir(common) / ("%d.retry.log" % n)
+    clean, hand = [], {}
+    for lease_id, paths_in_conflict in conflicts.items():
+        if retried.get(lease_id):
+            line = (
+                "conflict-retry: lease %s conflicted again after its automatic retry, so it is not retried again; %s"
+                % (lease_id, _hand_line(lease_id, paths_in_conflict))
+            )
+            with open(path, "a", encoding="utf-8") as out:
+                out.write(line + "\n")
+            _drainer_log(common, line)
+            continue
+        try:
+            rc, output = run_refresh(entry, lease_id, path)
+        except (OSError, subprocess.SubprocessError) as exc:
+            rc, output = 255, "the refresh could not run: %s" % exc
+        if rc == 0:
+            clean.append(lease_id)
+            line = "conflict-retry: lease %s rebased onto the live tip; queued again" % lease_id
+        else:
+            hit = REFRESH_CONFLICT_RE.search(output)
+            if hit:
+                hand[lease_id] = [p.strip() for p in hit.group(1).split(",") if p.strip()]
+                line = _hand_line(lease_id, hand[lease_id])
+            else:
+                first = STOP_LINE_RE.search(output)
+                line = (
+                    "conflict-retry: the refresh of lease %s exited %d (%s); it stays deferred with its pick conflict"
+                    % (
+                        lease_id,
+                        rc,
+                        first.group(0)
+                        if first
+                        else (output.strip().splitlines() or ["no output"])[-1],
+                    )
+                )
+        with open(path, "a", encoding="utf-8") as out:
+            out.write(line + "\n")
+        _drainer_log(common, line)
+    made = None
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        for lease_id, paths_in_conflict in hand.items():
+            _append(
+                common,
+                {
+                    "event": "deferred",
+                    "n": n,
+                    "id": lease_id,
+                    "why": "needs-hand-resolution: %s; %s"
+                    % (" ".join(paths_in_conflict), _hand_tail(lease_id)),
+                    "at": _now(),
+                },
+            )
+        held = queued_ids(common)
+        ids = [i for i in clean if i not in held]
+        if ids:
+            made = max(fold(common), default=0) + 1
+            _append(
+                common,
+                {
+                    "event": "enqueue",
+                    "n": made,
+                    "ids": ids,
+                    "me": entry["me"],
+                    "then": None,
+                    "env": list(entry.get("env") or ()),
+                    "root": entry["root"],
+                    "enqueued_at": _now(),
+                    "retry": "conflict: rebased onto the live tip after entry %d deferred it" % n,
+                },
+            )
+    return made
+
+
 def code_files():
     """The files of the code the drainer loop runs: this module and the `rediacc_ci` modules it imports."""
     modules = (sys.modules[__name__], log, paths, proc, git_bounded, land_delta, worktree_land_run)
@@ -747,10 +901,16 @@ class _RestartCheck:
 
 
 def drain(
-    common, run_batch=default_batch, run_then=default_then, identity=code_identity, reexec=_exec
+    common,
+    run_batch=default_batch,
+    run_then=default_then,
+    identity=code_identity,
+    reexec=_exec,
+    run_refresh=None,
 ):
-    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that."""
+    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`)."""
     common = pathlib.Path(common)
+    run_refresh = default_refresh if run_refresh is None else run_refresh
     _log_dir(common).mkdir(parents=True, exist_ok=True)
     workers = []
     with _flock(common / DRAINER_LOCK, blocking=False) as held:
@@ -792,7 +952,7 @@ def drain(
             thens = [e for e in group if e.get("then")]
             last = thens[-1] if thens else None
             with _flock(common / QUEUE_LOCK):
-                _record_outcome(common, n, batch_entry["ids"], rc, path)
+                deferred = _record_outcome(common, n, batch_entry["ids"], rc, path)
                 for e in group:
                     _append(common, {"event": "batch", "n": e["n"], "rc": rc, "at": _now()})
                 for e in group:
@@ -808,6 +968,7 @@ def drain(
                         common, {"event": "done", "n": e["n"], "rc": rc, "why": why, "at": _now()}
                     )
                 _requeue_released(common)
+            _retry_conflicts(common, n, batch_entry, deferred, run_refresh)
             if last is not None:
                 workers.append(_dispatch_then(common, last, rc, run_then))
     for worker in workers:

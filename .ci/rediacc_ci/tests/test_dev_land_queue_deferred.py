@@ -19,6 +19,16 @@ def _no_ambient_forwarded_names(monkeypatch):
         monkeypatch.delenv(name)
 
 
+@pytest.fixture(autouse=True)
+def _no_real_refresh(monkeypatch):
+    """The drainer's default runs `./run.sh worktree refresh`; here a refresh is refused as a lease with no record is."""
+
+    def refused(_entry, lease_id, _path):
+        return 1, "refused: no lease %s\n" % lease_id
+
+    monkeypatch.setattr(lq, "default_refresh", refused)
+
+
 @pytest.fixture
 def common(tmp_path):
     path = tmp_path / "git-common"
@@ -128,3 +138,144 @@ def test_queued_ids_are_the_entries_whose_batch_has_not_run(common):
     assert lq.queued_ids(common) == {"L-1"}
     lq.drain(common, run_batch=_batch([], 0), run_then=_no_then)
     assert lq.queued_ids(common) == set()
+
+
+# ---------------------------------------------------------------- the automatic resolve-and-retry (operator ruling #8c525042 item 1)
+
+
+def _conflict(lease_id, paths="a.txt"):
+    return (
+        "deferred: lease %s: %s; its picks are taken back and the next lease goes on. Once this batch ends, "
+        "`./run.sh worktree refresh %s --resolve` stops the rebase on those paths inside the lease tree; "
+        "settle them there, run the same command again, and the lease lands with the next batch"
+        % (lease_id, paths, lease_id)
+    )
+
+
+class Refresh:
+    """A refresh stand-in returning one scripted `(rc, output)` and recording the lease ids."""
+
+    def __init__(self, rc, output=""):
+        self.rc, self.output, self.calls = rc, output, []
+
+    def __call__(self, _entry, lease_id, _path):
+        self.calls.append(lease_id)
+        return self.rc, self.output
+
+
+def _conflicting_once(calls, conflicts):
+    """A batch that records its ids, defers each lease of `conflicts` on a pick conflict the first time it sees it, and lands the rest."""
+    seen = set()
+
+    def run(entry, path):
+        calls.append(list(entry["ids"]))
+        rc = 0
+        with open(path, "a", encoding="utf-8") as out:
+            for lease_id in entry["ids"]:
+                if lease_id in conflicts and lease_id not in seen:
+                    seen.add(lease_id)
+                    out.write(_conflict(lease_id) + "\n")
+                    rc = 1
+                else:
+                    out.write("step picks %s rc=0 1s\n" % lease_id)
+        return rc
+
+    return run
+
+
+def test_a_conflict_deferred_lease_whose_rebase_is_clean_lands_ahead_of_later_entries(common):
+    _record(common, "L-1", "L-9")
+    lq.enqueue(common, ["L-1"], "one", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["L-9"], "two", None, spawn=lambda _c: None)
+    calls = []
+    refresh = Refresh(0, "refreshed L-1 onto abc (1 tree(s))\n")
+    lq.drain(
+        common, run_batch=_conflicting_once(calls, {"L-1"}), run_then=_no_then, run_refresh=refresh
+    )
+    assert refresh.calls == ["L-1"]
+    assert calls == [["L-1"], ["L-1"], ["L-9"]], (
+        "the rebased lease starts before the entry queued after it"
+    )
+    retry = lq.fold(common)[3]
+    assert retry["ids"] == ["L-1"], retry
+    assert retry["me"] == "one", retry
+    assert "entry 1" in retry["retry"], retry
+    assert lq.status_lines(common) == ["land queue: empty"]
+
+
+def test_a_retry_entry_still_starts_after_a_live_repair():
+    entries = [
+        {"n": 1, "state": "pending", "ids": ["a"]},
+        {"n": 2, "state": "pending", "ids": ["b"], "retry": "conflict"},
+        {"n": 3, "state": "pending", "ids": ["r"], "repairs": ["pkg:x"]},
+    ]
+    assert [e["n"] for e in lq._start_order(entries, {"pkg:x"})] == [3, 2, 1]
+
+
+def test_a_rebase_that_conflicts_is_listed_for_a_hand_resolution_and_not_retried(common):
+    _record(common, "L-1", "L-9")
+    lq.enqueue(common, ["L-1"], "one", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["L-9"], "two", None, spawn=lambda _c: None)
+    calls = []
+    refresh = Refresh(
+        1,
+        "refused: the rebase of . onto abc conflicts in: a.txt, b/c.txt; every tree is as it was\n",
+    )
+    lq.drain(
+        common, run_batch=_conflicting_once(calls, {"L-1"}), run_then=_no_then, run_refresh=refresh
+    )
+    assert calls == [["L-1"], ["L-9"]], "nothing is queued again for a conflicted rebase"
+    text = _status(common)
+    assert (
+        "L-1 deferred needs-hand-resolution: a.txt b/c.txt; a writer runs `./run.sh worktree refresh L-1 --resolve`"
+        in text
+    ), text
+    log = (common / lq.LOG_DIR / "1.retry.log").read_text(encoding="utf-8")
+    assert "needs-hand-resolution: L-1 a.txt b/c.txt;" in log, log
+
+
+def test_a_lease_that_conflicts_again_after_its_retry_is_not_looped(common):
+    _record(common, "L-1")
+    lq.enqueue(common, ["L-1"], "one", None, spawn=lambda _c: None)
+    calls = []
+
+    def always(entry, path):
+        calls.append(list(entry["ids"]))
+        assert len(calls) <= 3, "the conflict is retried in a loop"
+        with open(path, "a", encoding="utf-8") as out:
+            out.write(_conflict("L-1", "b.txt") + "\n")
+        return 1
+
+    refresh = Refresh(0, "refreshed\n")
+    assert lq.drain(common, run_batch=always, run_then=_no_then, run_refresh=refresh) == 0
+    assert refresh.calls == ["L-1"], "one automatic retry, never a second"
+    assert calls == [["L-1"], ["L-1"]]
+    assert "L-1 deferred b.txt; its picks are taken back" in _status(common)
+    log = (common / lq.LOG_DIR / "2.retry.log").read_text(encoding="utf-8")
+    assert "L-1 conflicted again after its automatic retry" in log, log
+
+
+def test_control_an_open_area_or_pathless_deferral_is_never_refreshed(common):
+    _record(common, "L-2", "L-3")
+    _enqueue(common, ["L-2", "L-3"])
+    refresh = Refresh(0)
+    pathless = "deferred: lease L-2: no conflicted path (its stop line above names why); its picks are taken back and the next lease goes on"
+    lq.drain(
+        common, run_batch=_batch([pathless, OPEN_AREA], 1), run_then=_no_then, run_refresh=refresh
+    )
+    assert refresh.calls == []
+    assert not [e for e in lq.fold(common).values() if e.get("retry")], (
+        "no conflict retry is queued"
+    )
+
+
+def test_a_refused_refresh_keeps_the_conflict_deferral_and_says_why(common):
+    _record(common, "L-2")
+    _enqueue(common, ["L-2"])
+    refresh = Refresh(1, "refused: lease L-2 is dirty in . (1 .M a.txt), so it is not refreshed\n")
+    lq.drain(common, run_batch=_batch([CONFLICT], 1), run_then=_no_then, run_refresh=refresh)
+    assert "L-2 deferred .claude/hooks/stop/wl_checks.py; its picks are taken back" in _status(
+        common
+    )
+    log = (common / lq.LOG_DIR / "1.retry.log").read_text(encoding="utf-8")
+    assert "exited 1 (refused: lease L-2 is dirty" in log, log
