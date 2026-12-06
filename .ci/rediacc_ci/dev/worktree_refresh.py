@@ -90,14 +90,14 @@ def _identity(tree, sha):
 
 
 def _changed_commits(targets, heads):
-    """`[{"old": sha, "new": sha|None}]` for each commit a rebase replayed with another patch-id than it had: one resolved by hand. A commit the rebase dropped (settled to nothing) has `new` None."""
+    """`[{"old": sha, "new": sha|None}]` for each commit a rebase replayed with another patch-id than it had: one resolved by hand. A commit the rebase dropped (settled to nothing) has `new` None. A git that cannot list the commits raises `RuntimeError`: an empty answer read as "nothing changed" would delete the record of a hand resolution."""
     changed = []
     for key, tree, _store, old, new in targets:
         before = heads.get(key)
         if not before:
             continue
-        olds = spike.out(tree, "rev-list", "--reverse", "%s..%s" % (old, before)).split()
-        news = spike.out(tree, "rev-list", "--reverse", "%s..HEAD" % new).split()
+        olds = spike.must(tree, "rev-list", "--reverse", "%s..%s" % (old, before)).split()
+        news = spike.must(tree, "rev-list", "--reverse", "%s..HEAD" % new).split()
         fresh = {}
         for sha in news:
             fresh.setdefault(_identity(tree, sha), []).append(sha)
@@ -532,17 +532,23 @@ def refresh(root, lease_id, mode=""):
                         )
                         raise RefreshStoppedError(message)
                     spike.git(tree, "rebase", "--abort")
-                    message = (
-                        "the rebase of %s onto %s conflicts in: %s; every tree is as it was%s"
-                        % (
+                    # `unsettled` names why the table stopped (a path no rule settles, or a continue that failed after a rule settled a commit); with no path in conflict those lines are the failure, not the first rebase's stderr.
+                    if paths_in_conflict:
+                        message = (
+                            "the rebase of %s onto %s conflicts in: %s; every tree is as it was%s"
+                            % (
+                                key,
+                                new,
+                                ", ".join(paths_in_conflict),
+                                ("; " + "; ".join(unsettled)) if unsettled else "",
+                            )
+                        )
+                    else:
+                        message = "the rebase of %s onto %s failed: %s; every tree is as it was" % (
                             key,
                             new,
-                            ", ".join(paths_in_conflict) or run.stderr.strip(),
-                            ("; no resolver rule settles it: " + "; ".join(unsettled))
-                            if unsettled
-                            else "",
+                            "; ".join(unsettled) or run.stderr.strip(),
                         )
-                    )
                     raise lease.LeaseRefusedError(message)
             else:
                 spike.must(tree, "checkout", "-q", "--detach", new)
@@ -558,14 +564,12 @@ def refresh(root, lease_id, mode=""):
         raise
     record.pop(STOPPED, None)
     try:
-        _record_resolved(
-            root, lease_id, _hand_resolved(targets, heads, resumed and mode == RESOLVE, by_rule)
-        )
-    except (OSError, RuntimeError) as exc:
+        changed = _hand_resolved(targets, heads, resumed and mode == RESOLVE, by_rule)
+    except RuntimeError as exc:
         _restore(targets, heads)
         lease._write_record(root, record)
         message = (
-            "the refresh of lease %s could not record its hand-resolved commits (%s); every tree is back at its head"
+            "the refresh of lease %s could not read its hand-resolved commits (%s); every tree is back at its head"
             % (lease_id, exc)
         )
         raise lease.LeaseRefusedError(message) from exc
@@ -585,6 +589,24 @@ def refresh(root, lease_id, mode=""):
         lease._write_record(root, record)
         message = (
             "moving the pin of lease %s failed (%s); every tree is back at its head and %s"
+            % (
+                lease_id,
+                exc,
+                "the pins are as they were"
+                if not stuck
+                else "these pins could not be put back: %s" % "; ".join(stuck),
+            )
+        )
+        raise lease.LeaseRefusedError(message) from exc
+    # Written once the pins moved, so a refresh a pin failure rolled back leaves no record of commits it did not keep.
+    try:
+        _record_resolved(root, lease_id, changed)
+    except OSError as exc:
+        stuck = _unmove_pins(lease_id, moved)
+        _restore(targets, heads)
+        lease._write_record(root, record)
+        message = (
+            "the refresh of lease %s could not record its hand-resolved commits (%s); every tree is back at its head and %s"
             % (
                 lease_id,
                 exc,

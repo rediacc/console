@@ -969,7 +969,12 @@ def test_refresh_clean_rebase_records_nothing(tmp_path):
     advance_live(repo)
     result = run_refresh(repo.root, "r")
     assert result.returncode == 0, result.stderr
-    assert spike.must(tree, "rev-list", "--count", "HEAD") != ""
+    # Review 9952685b.5: the commit was replayed onto the live tip with the patch-id it had, the case the record leaves out.
+    assert spike.must(tree, "rev-parse", "HEAD~1") == spike.must(repo.root, "rev-parse", "HEAD")
+    replayed = spike.must(tree, "rev-parse", "HEAD")
+    original = record_of(repo, "r")[lease.REFRESH_REPLACED]["."][0]
+    assert replayed != original
+    assert refresh_mod._patch_id(tree, replayed) == refresh_mod._patch_id(tree, original)
     assert not resolved_file(repo).exists(), "a clean replay keeps its patch-id"
 
 
@@ -1048,3 +1053,142 @@ def test_plain_refresh_with_a_code_conflict_still_aborts_and_names_it(tmp_path):
     assert not rebasing(tree)
     assert spike.must(tree, "rev-parse", "HEAD") == before
     assert not resolved_file(repo).exists()
+
+
+def test_refresh_resolve_leaves_a_commit_the_table_settled_out_of_the_record(tmp_path):
+    """Review 4254f472.1: the ledger commit a rule settled before the stop changes its patch-id too, and only the commit settled by hand is recorded."""
+    repo = make_repo(tmp_path.resolve())
+    with_table(repo)
+    tree = cut(repo)
+    commit_in(tree, LEDGER, "base\nlease\n")
+    ledger_commit = spike.must(tree, "rev-parse", "HEAD")
+    commit_in(tree, "code.txt", "lease side\n")
+    code_commit = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(repo.root / LEDGER, "base\nlive\n")
+    spike.write(repo.root / "code.txt", "live side\n")
+    spike.commit_all(repo.root, "console: live ledger line and code edit")
+    stopped = run_refresh(repo.root, "r", "--resolve")
+    assert stopped.returncode == 1, stopped.stderr
+    assert "code.txt" in stopped.stderr
+    assert record_of(repo, "r")["refresh_stopped"]["by_rule"] == [ledger_commit]
+    settle(tree)
+    done = run_refresh(repo.root, "r", "--resolve")
+    assert done.returncode == 0, done.stderr
+    replayed_ledger = spike.must(tree, "rev-parse", "HEAD~1")
+    assert refresh_mod._patch_id(tree, replayed_ledger) != refresh_mod._patch_id(
+        tree, ledger_commit
+    ), "the rule changed the ledger commit's patch, so only the filter keeps it out"
+    body = json.loads(resolved_file(repo).read_text(encoding="utf-8"))
+    assert body["changed"] == [{"old": code_commit, "new": spike.must(tree, "rev-parse", "HEAD")}]
+
+
+def test_plain_refresh_names_a_continue_that_fails_after_a_rule_settled_the_commit(
+    tmp_path, monkeypatch
+):
+    """Review 4254f472.2: no path is in conflict, so the refusal names the failed continue, not the first rebase's conflict output nor "no resolver rule settles it"."""
+    repo = make_repo(tmp_path.resolve())
+    with_table(repo)
+    tree = cut(repo)
+    commit_in(tree, LEDGER, "base\nlease\n")
+    before = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(repo.root / LEDGER, "base\nlive\n")
+    spike.commit_all(repo.root, "console: live ledger line")
+    real_git = spike.git
+
+    def git(cwd, *args, env=None):
+        if args[:2] == ("rebase", "--continue"):
+            return subprocess.CompletedProcess(args, 1, "", "planted: continue refused\n")
+        return real_git(cwd, *args, env=env)
+
+    monkeypatch.setattr(spike, "git", git)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(lease.LeaseRefusedError) as refused:
+        refresh_mod.refresh(repo.root, "r")
+    monkeypatch.setattr(spike, "git", real_git)
+    message = str(refused.value)
+    assert "could not go on after the rule settled %s: planted: continue refused" % before[:12] in (
+        message
+    )
+    assert "no resolver rule settles it" not in message
+    assert "conflicts in" not in message
+    assert "CONFLICT" not in message, "the first rebase's conflict output is not the failure"
+    assert not rebasing(tree)
+    assert spike.must(tree, "rev-parse", "HEAD") == before
+
+
+def test_plain_refresh_a_code_conflict_names_the_path_no_rule_settles(tmp_path):
+    """Silent control for 4254f472.2: a path in conflict is still named, with the table's own line."""
+    repo = make_repo(tmp_path.resolve())
+    with_table(repo)
+    tree = cut(repo)
+    commit_in(tree, "code.txt", "lease side\n")
+    spike.write(repo.root / "code.txt", "live side\n")
+    spike.commit_all(repo.root, "console: live edit")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 1
+    assert "conflicts in: code.txt; every tree is as it was; unresolved: code.txt" in result.stderr
+
+
+def test_refresh_resolve_a_failed_commit_listing_keeps_the_record_and_refuses(
+    tmp_path, monkeypatch
+):
+    """Review 9952685b.2: a `rev-list` that fails is no "nothing changed": the earlier record stays, the trees go back and the refresh is refused by name."""
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    earlier = resolved_file(repo)
+    earlier.parent.mkdir(parents=True, exist_ok=True)
+    text = '{"lease": "r", "at": "2020-01-01T00:00:00Z", "changed": [{"old": "a", "new": "b"}]}\n'
+    earlier.write_text(text, encoding="utf-8")
+    settle(tree)
+    real_git = spike.git
+
+    def git(cwd, *args, env=None):
+        if args[:2] == ("rev-list", "--reverse"):
+            return subprocess.CompletedProcess(args, 128, "", "planted: rev-list failed\n")
+        return real_git(cwd, *args, env=env)
+
+    monkeypatch.setattr(spike, "git", git)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(lease.LeaseRefusedError, match=r"could not read its hand-resolved.*planted"):
+        refresh_mod.refresh(repo.root, "r", refresh_mod.RESOLVE)
+    monkeypatch.setattr(spike, "git", real_git)
+    assert earlier.read_text(encoding="utf-8") == text
+    assert heads_of(tree) == before
+    assert "refreshed_from" not in record_of(repo, "r")
+
+
+def test_refresh_resolve_a_pin_failure_leaves_no_record(tmp_path, monkeypatch):
+    """Review 9952685b.3: the pins fail after the hand resolution, the refresh is rolled back, and no record names commits the lease no longer holds."""
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+
+    def move_pin(*_args):
+        message = "git update-ref failed: planted"
+        raise RuntimeError(message)
+
+    monkeypatch.setattr(refresh_mod, "_move_pin", move_pin)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(lease.LeaseRefusedError, match="moving the pin of lease r failed"):
+        refresh_mod.refresh(repo.root, "r", refresh_mod.RESOLVE)
+    assert not resolved_file(repo).exists()
+    assert heads_of(tree) == before
+
+
+def test_refresh_resolve_a_record_that_cannot_be_written_puts_trees_and_pins_back(tmp_path):
+    """Review 9952685b.4: the record's folder is a file, so the write fails after the pins moved; every tree and pin is back and the refusal names the record."""
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    spike.must(repo.root, "update-ref", spike.PIN_SPACE + "r", before["."])
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    settle(tree)
+    blocker = resolved_file(repo).parent
+    blocker.write_text("not a folder\n", encoding="utf-8")
+    result = run_refresh(repo.root, "r", "--resolve")
+    assert result.returncode == 1, result.stdout
+    assert "could not record its hand-resolved commits" in result.stderr
+    assert "the pins are as they were" in result.stderr
+    assert heads_of(tree) == before
+    assert pin_of(repo, tree, ".") == before["."]
+    record = record_of(repo, "r")
+    assert "refreshed_from" not in record
+    assert "refresh_stopped" not in record
