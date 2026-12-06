@@ -546,6 +546,19 @@ def run_controls(subs: list[str], scripts: dict[str, str]) -> list[str]:
             failures.append("a vitest config listing no file narrowed the sweep")
         if config_test_files("npx vitest run", [], root) != []:
             failures.append("a runner command with no --config was narrowed")
+        # A config that mixes a .test glob with a .spec glob runs both, so both are swept.
+        spec = root / "packages" / "cli" / "src" / "z.spec.ts"
+        spec.write_text("// z\n")
+        (root / "packages" / "cli" / "m.config.ts").write_text(
+            "const t = ['src/a/x.test.ts', 'src/**/*.spec.ts'];\n"
+        )
+        if set(config_test_files("npx vitest run --config m.config.ts", [], root)) != {
+            listed,
+            spec,
+        }:
+            failures.append(
+                "a vitest config naming a .spec glob beside a .test file dropped the spec files"
+            )
     # Every spelling of a workspace flag is parsed, `--workspace=@scope/pkg` included.
     spelled = named_workspaces(["npm test -w @rediacc/shared", "npm test --workspace=@rediacc/cli"])
     if spelled != ["cli", "shared"]:
