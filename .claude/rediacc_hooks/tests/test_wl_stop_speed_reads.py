@@ -187,6 +187,28 @@ def test_a_write_between_two_loads_is_seen(memo):
     assert S.READ_MEMO_STATS["miss"] == 2
 
 
+def test_an_append_after_the_read_is_not_keyed_into_the_stored_fold(memo, monkeypatch):
+    """Review 8cadbea5.1: an event appended after the fold's read but before the memo is stored must not be keyed into a fold that lacks it, or the next load is served the stale fold."""
+    world(memo)
+    real = S._read_events
+    fired = {"done": False}
+
+    def read_then_append(worklist, *args, **kwargs):
+        got = real(worklist, *args, **kwargs)
+        if not fired["done"]:
+            fired["done"] = True
+            added = memo.cli("--add", wlfix.ME, "an item appended after the read")
+            assert added.rc == 0, added.err[-600:]
+        return got
+
+    monkeypatch.setattr(S, "_read_events", read_then_append)
+    first = S.load(memo.wl, sync=False)
+    monkeypatch.setattr(S, "_read_events", real)
+    ids = {r["id"] for r in first.items}
+    second = S.load(memo.wl, sync=False)
+    assert len({r["id"] for r in second.items} - ids) == 1, [r["text"] for r in second.items]
+
+
 def test_a_served_fold_is_a_copy(memo):
     """A caller mutating its fold cannot change what the next caller is served."""
     world(memo)

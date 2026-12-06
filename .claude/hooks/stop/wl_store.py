@@ -1621,6 +1621,8 @@ def load(worklist, sync=True):
         return add, chg, dele
 
     parsed = parse_md_items(md_bytes)
+    # The signature is taken BEFORE each read the fold is built from, so an append that lands after the read can only make the stored key older than the store, which misses next time; a signature taken after the fold keyed a fold lacking that append to the newer store (review 8cadbea5.1).
+    sig_box = [_events_sig(worklist)]
     records, md_keys, cli_ids, last_h, lineage = build(_read_events(worklist))
     if last_h != md_hash:
         at = C.stamp_now()
@@ -1628,6 +1630,7 @@ def load(worklist, sync=True):
             with open(events_lock_path(worklist), "w") as lock:
                 _flock(lock, LOCK_EX)
                 # Re-fold under the lock: another syncer may have won.
+                sig_box[0] = _events_sig(worklist)
                 records, md_keys, cli_ids, last_h, lineage = build(_read_events(worklist))
                 if last_h != md_hash:
                     add, chg, dele = diff(records, md_keys, parsed, at)
@@ -1654,6 +1657,7 @@ def load(worklist, sync=True):
                     finally:
                         os.close(fd)
                     _journal_append(_md_target, [ev])
+                    sig_box[0] = _events_sig(worklist)
                     records, md_keys, cli_ids, last_h, lineage = build(_read_events(worklist))
         else:
             # Read-only view: overlay the parsed markdown without writing.
@@ -1688,7 +1692,7 @@ def load(worklist, sync=True):
     if memo_on and last_h == md_hash:
         if len(_FOLD_MEMO) >= 4:
             _FOLD_MEMO.clear()
-        _FOLD_MEMO[(str(worklist), md_hash, _events_sig(worklist))] = _copy_fold(fold)
+        _FOLD_MEMO[(str(worklist), md_hash, sig_box[0])] = _copy_fold(fold)
     return _bind_fold(fold)
 
 
