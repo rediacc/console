@@ -102,6 +102,22 @@ function resolvePy(root: string, fromFile: string, mod: string): string[] {
   return out;
 }
 
+/** The repo files a TS module's source `text` imports directly through a relative specifier (one hop, `import type` included: a static over-approximation of what tsx loads), resolved against the tree at `root`. Empty for any other file kind. */
+export function tsImportsOfText(root: string, file: string, text: string): string[] {
+  if (!/\.(m|c)?[jt]sx?$/.test(file)) return [];
+  const specs = [
+    ...text.matchAll(/(?:import|export)\s[^'"`;]*?from\s*['"](\.{1,2}\/[^'"]+)['"]/g),
+    ...text.matchAll(/(?:import|require)\s*\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g),
+    ...text.matchAll(/^\s*import\s+['"](\.{1,2}\/[^'"]+)['"]/gm),
+  ].map((m) => m[1]);
+  const out = new Set<string>();
+  for (const sp of specs) {
+    const hit = resolveTs(root, file, sp);
+    if (hit !== undefined) out.add(hit);
+  }
+  return [...out];
+}
+
 /**
  * The repo files a gate's file leaves reach through imports, leaves included. Bounded by `cap` so a pathological graph cannot stall the lane; hitting the cap is reported by the caller as a touch on the leaf itself, which is the inclusive answer.
  */

@@ -8,7 +8,7 @@
  *   - `trace` re-runs the gate under strace (path-trace.ts `traceCommand`) and fails on any tracked read outside `paths ∪ GLOBAL_INPUTS ∪ leaf closure`, any listed directory (a missed lookup's nearest tracked directory included) that is neither in `lists` nor reached by a declared `paths` or `names` glob, a name-only `git ls-files` scan without the `names` it folds to (`**`, or its pathspec globs), content read through git (a narrowed `ls-files -s`, a `git diff <file>`) outside `paths`, a history read pinned to a ref that `refs` does not declare, a read inside a submodule whose gitlink is undeclared, any other git history or index read (a gate with paths may locate the repository, and read history only at the refs it declares), and any connection to the network. Each finding names the path and the fix.
  *   - `sparse` builds a directory holding ONLY the declared inputs (copied; a `lists` child or a `names` match that is not declared content enters as an EMPTY placeholder, so its name is there and its bytes are not), the dependency trees (hard-link copies, as quick-clone.ts does, so workspace links resolve inside it), the ignored build output (hard-link copies) and the read-only toolchain caches (symlinks), and runs the gate there. A verdict that differs from the same gate's run in the real tree means it needed something undeclared. It shares no code path with the tracer's attribution, so a blind spot in one (a daemon read, io_uring) is not a blind spot in both.
  *
- * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`); an unresolvable base is a failure, never an empty pass. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
+ * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`), and every traced gate whose declared TS modules gained an import its inputs do not name since its ledger tree (import-drift.ts: static, no strace, so a drifted trace is re-traced without a rotation); an unresolvable base is a failure, never an empty pass. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
  *
  * NEVER GREEN ON NOTHING. Zero candidates in the lock is a failure (the gate is not seeing the estate). A selection of zero is green only in `--quick`, and says how many candidates it saw and against which base. A red gate is a finding: its trace may be partial and its sparse verdict is meaningless.
  *
@@ -63,6 +63,7 @@ import {
   waitPidGone,
   writeStraceStub,
 } from './path-trace.js';
+import { catBlobs, gainedImports, makeNewImports } from './import-drift.js';
 import { leafClosure, resolvePushBase } from './quick-select.js';
 import {
   BUILD_PRODUCERS,
@@ -969,6 +970,23 @@ async function main(argv: string[]): Promise<number> {
       ])
     );
     selected = touchedCandidates(candidates, baseLock, changed, leafFilesOf);
+    // A declared module that gained an import since the gate was traced: its recorded paths are stale although neither its entry nor its leaf closure changed.
+    const have = new Set(selected.map((x) => x.id));
+    const rows = candidates.flatMap((e) => {
+      const row = TRACE_LEDGER[e.id];
+      return !have.has(e.id) && e.pathsOrigin === 'traced' && row?.verdict === 'paths'
+        ? [{ e, tree: row.tree }]
+        : [];
+    });
+    const gained = makeNewImports(args.root)(rows);
+    for (const { e } of rows) {
+      const g = gained.get(e.id);
+      if (g !== null && g !== undefined && g.length > 0)
+        selected.push({
+          id: e.id,
+          why: `its declared modules gained ${g.length} import(s) outside its paths since its trace (${g.slice(0, 2).join(', ')})`,
+        });
+    }
     scope = `quick: ${changed.size} changed file(s) since ${via} (${mergeBase.slice(0, 10)})`;
   } else if (args.rotation !== undefined) {
     const { index, of } = rotationIndex(args.rotation, new Date());
@@ -1474,6 +1492,29 @@ async function selftest(): Promise<number> {
     t.map((x) => `${x.id}:${x.why}`).join('|') ===
       'g:lock entry changed|h:leaf closure file tool.ts changed|k:new lock entry',
     'quick selects a changed entry, a changed leaf closure and a new entry'
+  );
+  const gi = (before: string[], now: string[], covered: string[] = []): string[] =>
+    gainedImports(
+      ['a.ts'],
+      () => before,
+      () => now,
+      (i) => covered.includes(i)
+    );
+  check(
+    gi(['x.ts'], ['x.ts', 'y.ts']).join() === 'y.ts',
+    'drift: an import absent at the trace and uncovered now is named'
+  );
+  check(
+    gi(['x.ts'], ['x.ts']).length === 0 &&
+      gi([], ['y.ts'], ['y.ts']).length === 0 &&
+      gi(['x.ts'], []).length === 0,
+    'CONTROL: drift ignores an import the trace already saw, a covered one and a dropped one'
+  );
+  const blobs = catBlobs(REPO_ROOT, ['HEAD:package.json', 'HEAD:no/such/path.ts']);
+  check(
+    blobs.get('HEAD:package.json')?.includes('"name"') === true &&
+      !blobs.has('HEAD:no/such/path.ts'),
+    'drift: catBlobs reads a blob through one git cat-file and omits a missing one'
   );
   check(
     touchedCandidates([entry], new Map([['g', entry]]), new Set(['zzz']), () => new Set())
