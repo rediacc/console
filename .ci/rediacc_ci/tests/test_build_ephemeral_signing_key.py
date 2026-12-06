@@ -81,7 +81,9 @@ def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> pathlib
         "NFPM_RPM_PASSPHRASE",
         "NFPM_DEB_PASSPHRASE",
     ):
-        monkeypatch.delenv(name, raising=False)
+        # setenv first: delenv(raising=False) records nothing for a name that is absent, so a variable the code under test then sets would outlive the test.
+        monkeypatch.setenv(name, "")
+        monkeypatch.delenv(name)
     home = tmp_path / "gnupghome"
     home.mkdir(mode=0o700)
     monkeypatch.setenv("GNUPGHOME", str(home))
@@ -214,6 +216,18 @@ def test_the_repository_builder_refuses_the_throwaway_key_against_the_release_pu
     with pytest.raises(build_pkg_repo.RefusalError) as exc:
         _phase1(tmp_path)
     assert "is not the published public key" in str(exc.value)
+
+
+def test_isolate_restores_a_name_that_was_absent_before(tmp_path: pathlib.Path) -> None:
+    """Review c6f4fff1.2: a name `_isolate` found absent is removed again at teardown even when the test sets it."""
+    inner = pytest.MonkeyPatch()
+    try:
+        os.environ.pop("NFPM_RPM_KEY_FILE", None)
+        _isolate(inner, tmp_path)
+        os.environ["NFPM_RPM_KEY_FILE"] = "/tmp/leaked"
+    finally:
+        inner.undo()
+    assert "NFPM_RPM_KEY_FILE" not in os.environ
 
 
 def test_the_package_builder_accepts_the_pair(
