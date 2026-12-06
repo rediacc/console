@@ -2961,14 +2961,114 @@ def _brief_items(live, open_delta):
     return found
 
 
-def _write_briefs(live, areas, open_delta, emit):
-    """Print one repair brief per new area and write each to `<git-common-dir>/rediacc-land-briefs/<area>.md`; the file of an area no longer open is removed."""
+# A repair brief names only the commits its gate's own report ties to a finding (worklist #29d3123a). A path-selected lease is not a culprit: the brief of `check:ci-review-resolutions` blamed lease d778be9d-514 (only `package.json`) while its findings line read "none read from the report", and the Stop hook's `red-unrouted` check (.claude/hooks/stop/wl_checks.py) ordered that writer resumed for a red it did not cause. A finding key ties a lease when it names a path the lease changed; keys carry plan paths, files and rule ids, never shas (scripts/ci-runner/findings.ts). The `writers:` line of an untied brief holds no agent id, so the hook reads it as nobody to resume.
+UNTIED_LEASES_PREFIX = "leases: none tied to a finding"
+UNTIED_LEASES_LINE = UNTIED_LEASES_PREFIX + " (selected by path only: %s)"
+UNTIED_COMMITS_LINE = "commits: none tied to a finding"
+UNTIED_WRITERS_LINE = (
+    "writers: none -- the report ties no finding to a commit of the batch; no writer is resumed"
+)
+NO_FINDINGS_TEXT = "none read from the report"
+_PATH_EDGE = r"A-Za-z0-9_\-"
+
+
+def key_names_path(key, path) -> bool:
+    """True when the finding key `key` names `path` whole: not inside a longer name on either side."""
+    if not path:
+        return False
+    found = re.search(
+        r"(?<![%s./])%s(?![%s]|\.[A-Za-z0-9])" % (_PATH_EDGE, re.escape(path), _PATH_EDGE), key
+    )
+    return found is not None
+
+
+def tie_area(area, leases):
+    """`area` narrowed to the leases of the batch (`land_delta.Lease`) whose changed paths a finding key of its gates names: their ids, commits, selecting files and writers. A report with no keys ties nobody."""
+    keys = [key for gate in area.gates for key in area.findings.get(gate, ())]
+    tied = [
+        lease
+        for lease in leases
+        if lease.id in area.leases and any(key_names_path(k, p) for k in keys for p in lease.paths)
+    ]
+    paths = {p for lease in tied for p in lease.paths}
+    return area._replace(
+        leases=tuple(lease.id for lease in tied),
+        commits=tuple(sha for lease in tied for sha in lease.commits),
+        files=tuple(f for f in area.files if f in paths),
+        writers=tuple(w for w in area.writers if w in {lease.writer for lease in tied}),
+    )
+
+
+def _untie_line(line):
+    if line.startswith("leases: ") and not line.startswith(UNTIED_LEASES_PREFIX):
+        return UNTIED_LEASES_LINE % line[len("leases: ") :]
+    if line.startswith("commits: "):
+        return UNTIED_COMMITS_LINE
+    if line.startswith("writers: "):
+        return UNTIED_WRITERS_LINE
+    return line
+
+
+def untie_brief(text):
+    """`text` of a brief with its lease, commit and writer lines saying the report ties no commit; the selecting files stay named. A brief already untied, or naming no lease, comes back unchanged."""
+    lines = text.splitlines()
+    if not any(line.startswith("writers: ") for line in lines):
+        return text
+    out = [_untie_line(line) for line in lines]
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
+def brief_ties(text) -> bool:
+    """True when a written brief's finding keys name one of the files its `files:` line lists: the tie a brief written before `tie_area` is read back with."""
+    keys, files = [], []
+    for line in text.splitlines():
+        if line.startswith("findings ") and ": " in line:
+            value = line.split(": ", 1)[1]
+            if value != NO_FINDINGS_TEXT:
+                keys += [k.strip() for k in value.split(",")]
+        elif line.startswith("files: "):
+            files += [f.strip() for f in line[len("files: ") :].split(",")]
+    return any(key_names_path(k, f) for k in keys for f in files)
+
+
+def brief_text(area, leases):
+    """The repair brief of `area`: `land_delta.brief` over the leases its report ties, or, when its gates were selected by leases no finding names, the untied form that names no commit and no writer."""
+    tied = tie_area(area, leases)
+    if tied.leases or not area.leases:
+        return land_delta.brief(tied)
+    return untie_brief(land_delta.brief(area))
+
+
+def _untie_open_briefs(folder, keep, emit):
+    """Rewrite each brief in `folder` named in `keep` whose finding keys tie none of its files to the untied form, so a brief written before the tie stops ordering a resume."""
+    for path in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        if path.name not in keep:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+            if brief_ties(text):
+                continue
+            new = untie_brief(text)
+            if new != text:
+                path.write_text(new, encoding="utf-8")
+                emit(
+                    "brief file: %s now names no writer: its report ties no finding to a commit"
+                    % path
+                )
+        except OSError as exc:
+            emit("note: the brief %s could not be re-read or rewritten (%s)" % (path, exc))
+
+
+def _write_briefs(live, areas, open_delta, emit, leases=()):
+    """Print one repair brief per new area and write each to `<git-common-dir>/rediacc-land-briefs/<area>.md`; the file of an area no longer open is removed, and a still-open brief that blames a lease no finding names is rewritten to name no writer. `leases` are the batch's `land_delta.Lease` rows the briefs are tied against."""
     folder = land_lock_path(live).with_name(BRIEFS_DIR)
     still = {"%s.md" % _slug(area) for area in set(open_delta.values())}
     if folder.is_dir():
         for path in folder.glob("*.md"):
             if path.name not in still:
                 path.unlink(missing_ok=True)
+    fresh = {"%s.md" % _slug(area.name) for area in areas}
+    _untie_open_briefs(folder, still - fresh, emit)
     if not areas:
         return
     emit(
@@ -2976,7 +3076,7 @@ def _write_briefs(live, areas, open_delta, emit):
         % (sum(len(a.gates) for a in areas), len(areas), folder)
     )
     for area in areas:
-        text = land_delta.brief(area)
+        text = brief_text(area, leases)
         for line in text.splitlines():
             emit(line)
         path = folder / ("%s.md" % _slug(area.name))
@@ -3675,7 +3775,7 @@ def _land_batch_locked(leases, me, run, **kw):
     after = land_delta.next_marker(
         marker, base, judged_head, settled, areas, held=[*outcome.red, *unjudged, *held]
     )
-    _write_briefs(live, areas, after.open_delta, emit)
+    _write_briefs(live, areas, after.open_delta, emit, delta)
     if after != marker:
         _write_marker(live, after, emit)
     if after.sha == judged_head:

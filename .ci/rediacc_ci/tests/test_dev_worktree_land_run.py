@@ -18,6 +18,7 @@ import time
 import types
 
 import pytest
+import wl_checks
 
 from rediacc_ci import paths
 from rediacc_ci.dev import land_blame, land_delta, land_followups, worktree_spike
@@ -5326,3 +5327,103 @@ def test_search_index_generator_runs_when_a_batch_touches_its_inputs(touched):
 def test_search_index_generator_is_not_selected_by_unrelated_paths():
     assert "search-index" not in _selected(["packages/cli/src/index.ts", "agent/plans/QUEUE.md"])
     assert "search-index" not in _selected(["packages/www/public/search-index-en.json"])
+
+
+# ---- worklist #29d3123a: a repair brief names only the commits its gate's report ties to a finding ----
+#
+# The brief of `check:ci-review-resolutions` named lease d778be9d-514 (commit b5b90b3d14, only `package.json`) and its writer while its own findings line read "none read from the report": the lease was blamed because its paths select the gate, and the Stop hook's `red-unrouted` check ordered that writer resumed for a red it did not cause.
+
+
+def _unrouted(repo, tmp_path, writers):
+    """The rows the Stop hook's `red-unrouted` check holds on for the briefs `repo` keeps, with `writers` as this session's agents and a transcript holding no SendMessage."""
+    transcript = tmp_path / "lead.jsonl"
+    transcript.write_text("")
+    return wl_checks.red_unrouted_rows(repo / ".git" / run.BRIEFS_DIR, transcript, set(writers))
+
+
+def test_batch_a_red_whose_report_ties_no_finding_to_the_lease_names_no_writer(repo, tmp_path):
+    """The gate's finding key names no path the lease changed, so the brief names no commit and no writer, and the hook orders no resume."""
+    fake, _runs = fake_gates(tmp_path, rules=[("check:state", ["*"], True)], per_path=False)
+    plant_marker(repo, known={"check:state": "ok"})
+    lease_record(repo, "l1", agent="awriterone")
+    one = batch_lease(repo, "l1", {"package.json": "{}\n"})
+    rc, lines = land_batch([one[0]], gates=fake)
+    assert rc == 1, lines
+    brief = (repo / ".git" / run.BRIEFS_DIR / "family-state.md").read_text().splitlines()
+    assert "findings check:state: key:check:state" in brief, brief
+    assert not any("awriterone" in line for line in brief), brief
+    assert not any(one[2][:12] in line for line in brief), "no commit is named"
+    assert run.UNTIED_WRITERS_LINE in brief, brief
+    assert run.UNTIED_COMMITS_LINE in brief, brief
+    assert run.UNTIED_WRITERS_LINE in lines, "the printed brief says the same"
+    assert _unrouted(repo, tmp_path, ["awriterone"]) == [], "no resume is ordered"
+
+
+def test_control_a_red_whose_finding_names_the_lease_path_names_its_writer_and_routes(
+    repo, tmp_path
+):
+    gates, _runs = fake_gates(tmp_path, red=["f2.txt"])
+    plant_marker(repo, sha=sh(repo, "rev-parse", "HEAD"), known={"g:code.txt": "ok"})
+    lease_record(repo, "l2", agent="awritertwo")
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=gates)
+    assert rc == 1, lines
+    brief = (repo / ".git" / run.BRIEFS_DIR / "family-f2.txt.md").read_text().splitlines()
+    assert "writers: awritertwo" in brief, brief
+    assert run.UNTIED_WRITERS_LINE not in brief, brief
+    rows = _unrouted(repo, tmp_path, ["awritertwo"])
+    assert [writers for _path, writers in rows] == [["awritertwo"]], rows
+
+
+def test_tie_area_keeps_only_the_leases_a_finding_key_names():
+    one = land_delta.Lease("l1", ("package.json",), ("a" * 40,), (), "w1")
+    two = land_delta.Lease("l2", ("agent/plans/PLAN-x.md",), ("b" * 40,), (), "w2")
+    area = land_delta.Area(
+        "family:x",
+        ("check:x",),
+        {"check:x": ("P-A2:agent/plans/PLAN-x.md#abcd1234",)},
+        ("l1", "l2"),
+        ("a" * 40, "b" * 40),
+        ("agent/plans/PLAN-x.md", "package.json"),
+        writers=("w1", "w2"),
+    )
+    tied = run.tie_area(area, [one, two])
+    assert (tied.leases, tied.commits, tied.writers) == (("l2",), ("b" * 40,), ("w2",)), tied
+    assert tied.files == ("agent/plans/PLAN-x.md",), tied
+    assert run.tie_area(area._replace(findings={}), [one, two]).leases == ()
+    near = area._replace(findings={"check:x": ("rule:agent/plans/PLAN-x.mdx",)})
+    assert run.tie_area(near, [one, two]).leases == (), "a longer path is not the lease's path"
+
+
+def test_batch_rewrites_an_open_brief_that_blames_a_lease_its_report_does_not_tie(repo, tmp_path):
+    """A brief written before the tie, still open, is rewritten on the next batch so the hook stops ordering a resume; a brief whose finding names its files is left as written."""
+    folder = repo / ".git" / run.BRIEFS_DIR
+    folder.mkdir()
+    stale = (
+        "repair brief: area family:ci-review\ngates: check:ci-review-resolutions\n"
+        "findings check:ci-review-resolutions: none read from the report\n"
+        "leases: d778be9d-514\ncommits: b5b90b3d1448\nfiles: package.json\n"
+        "writers: aff517c2e64d130c8\ncwd: .\n"
+    )
+    kept = stale.replace("none read from the report", "rule:package.json").replace(
+        "family:ci-review", "family:ci-kept"
+    )
+    (folder / "family-ci-review.md").write_text(stale)
+    (folder / "family-ci-kept.md").write_text(kept)
+    open_delta = {"check:ci-review-resolutions": "family:ci-review", "check:k": "family:ci-kept"}
+    plant_marker(repo, open_delta=open_delta)
+    rules = [(gate, ["*"], True) for gate in open_delta]
+    gates, _runs = fake_gates(tmp_path, rules=rules)
+    repair = NONE_BOX + "Land-Repair: family:ci-review\nLand-Repair: family:ci-kept\n"
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"}, repair)
+    _rc, lines = land_batch([one[0]], gates=gates)
+    assert marker_of(repo)["open_delta"] == open_delta, lines
+    text = (folder / "family-ci-review.md").read_text().splitlines()
+    assert run.UNTIED_WRITERS_LINE in text, (text, lines)
+    assert "commits: b5b90b3d1448" not in text, text
+    assert "files: package.json" in text, "the selecting files stay named"
+    assert (folder / "family-ci-kept.md").read_text() == kept, "control: a tied brief is untouched"
+    routed = [
+        pathlib.Path(path).name for path, _w in _unrouted(repo, tmp_path, ["aff517c2e64d130c8"])
+    ]
+    assert routed == ["family-ci-kept.md"], "only the tied brief orders a resume"
