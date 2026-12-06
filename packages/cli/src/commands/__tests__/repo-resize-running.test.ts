@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // `repo resize` is offline. On a mounted repo the CLI refuses up front with a STATE_MISMATCH code and the unmount command, instead of a bare renet failure.
 
-const { mockProbe, mockGetRepository } = vi.hoisted(() => ({
+const { mockProbe, mockGetRepository, mockExecute, mockHandleError } = vi.hoisted(() => ({
   mockProbe: vi.fn(),
   mockGetRepository: vi.fn(),
+  mockExecute: vi.fn(),
+  mockHandleError: vi.fn(),
 }));
 
 vi.mock('../../i18n/index.js', () => ({
@@ -16,11 +18,19 @@ vi.mock('../../services/config/config-resources.js', () => ({
   configService: { getRepository: mockGetRepository },
 }));
 vi.mock('../../utils/repo-executor.js', () => ({
-  executeRepoFunction: vi.fn(),
+  executeRepoFunction: mockExecute,
   recordedDatastoreMount: () => Promise.resolve(undefined),
 }));
+vi.mock('../../utils/repo-target.js', () => ({
+  resolveRepoRef: () => Promise.resolve({ repoKey: 'shop', machineName: 'vm1' }),
+}));
+vi.mock('../../utils/errors.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/errors.js')>()),
+  handleError: mockHandleError,
+}));
 
-const { assertRepoUnmountedForResize } = await import('../repo-extended.js');
+const { assertRepoUnmountedForResize, registerExtendedRepoCommands } = await import('../repo-extended.js');
+const { Command } = await import('commander');
 const { PreconditionValidationError } = await import('../../utils/errors.js');
 
 beforeEach(() => {
@@ -46,5 +56,31 @@ describe('assertRepoUnmountedForResize', () => {
   it('passes when the probe fails, leaving renet to refuse', async () => {
     mockProbe.mockResolvedValue(undefined);
     await expect(assertRepoUnmountedForResize('shop', 'shop', 'vm1')).resolves.toBeUndefined();
+  });
+});
+
+// Review e704539f.1: the guard must be wired into the `repo resize` action itself, not only exist as an export.
+describe('repo resize action', () => {
+  function program() {
+    const root = new Command();
+    root.exitOverride();
+    const repo = root.command('repo');
+    registerExtendedRepoCommands(repo, root.command('admin'));
+    return root;
+  }
+
+  it('stops on a mounted repo before any renet job starts', async () => {
+    mockProbe.mockResolvedValue(true);
+    await program().parseAsync(['repo', 'resize', 'shop', '--size', '20G'], { from: 'user' });
+    expect(mockHandleError).toHaveBeenCalledTimes(1);
+    expect(mockHandleError.mock.calls[0][0].code).toBe('STATE_MISMATCH');
+    expect(mockExecute).not.toHaveBeenCalled();
+  });
+
+  it('runs the resize job on an unmounted repo', async () => {
+    mockProbe.mockResolvedValue(false);
+    await program().parseAsync(['repo', 'resize', 'shop', '--size', '20G'], { from: 'user' });
+    expect(mockExecute).toHaveBeenCalledTimes(1);
+    expect(mockExecute.mock.calls[0][0]).toBe('repository_resize');
   });
 });
