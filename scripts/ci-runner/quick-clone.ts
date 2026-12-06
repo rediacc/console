@@ -436,10 +436,14 @@ export function installedDifference(projectDir: string, hiddenText: string): str
   return undefined;
 }
 
+/** Lockfile directories whose install the gates read (check:deps, the packages/mobile typecheck) although no developer installs them by hand: seeded into every lease and ci:quick clone even with no live node_modules. */
+export const REQUIRED_INSTALL_DIRS: readonly string[] = ['packages/mobile'];
+
 /** Every `<dir>/node_modules` the live tree holds for a tracked `<dir>/package.json` at `commit`, grouped under the lockfile directory that owns it. A workspace member without its own lockfile belongs to the nearest ancestor with one. */
 export function dependencyGroups(
   tracked: readonly string[],
-  hasLiveModules: (dir: string) => boolean
+  hasLiveModules: (dir: string) => boolean,
+  required: readonly string[] = REQUIRED_INSTALL_DIRS
 ): Map<string, string[]> {
   const lockDirs = tracked
     .filter((p) => path.posix.basename(p) === 'package-lock.json')
@@ -456,6 +460,11 @@ export function dependencyGroups(
       if (inside && (owner === undefined || candidate.length > owner.length)) owner = candidate;
     }
     if (owner !== undefined) groups.get(owner)?.push(dir);
+  }
+  // A required directory is seeded even when the live tree never installed it, so a gate that reads its node_modules (check:deps, check:types:incremental) finds one.
+  for (const dir of required) {
+    const members = groups.get(dir);
+    if (members !== undefined && !members.includes(dir)) members.push(dir);
   }
   for (const [dir, members] of groups) if (members.length === 0) groups.delete(dir);
   return groups;

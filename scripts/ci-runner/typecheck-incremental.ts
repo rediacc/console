@@ -980,6 +980,15 @@ async function main(argv: readonly string[]): Promise<number> {
     .map((s) => s.label)
     .filter((l) => l.startsWith('workers/'))
     .filter((l) => !fs.existsSync(path.join(REPO_ROOT, path.dirname(l), 'node_modules')));
+  const mobileMissing =
+    plan.steps.some((s) => s.label === 'packages/mobile/tsconfig.json') &&
+    !fs.existsSync(path.join(REPO_ROOT, 'packages', 'mobile', 'node_modules'));
+  if (mobileMissing) {
+    process.stderr.write(
+      `typecheck-incremental: packages/mobile has no node_modules, so its types cannot resolve and it would be UNCHECKED. The step this mirror skips is '${MOBILE_INSTALL_CLAUSE}'.\n  fix: ${MOBILE_INSTALL_CLAUSE} (a lease or ci:quick clone gets it from the seeder, REQUIRED_INSTALL_DIRS in scripts/ci-runner/quick-clone.ts)\n`
+    );
+    return 1;
+  }
   if (missingDeps.length > 0) {
     process.stderr.write(
       `typecheck-incremental: ${missingDeps.length} worker project(s) have no node_modules, so their types cannot resolve and they would be UNCHECKED: ${missingDeps.join(', ')}\n  fix: ${WORKERS_INSTALL}\n`
