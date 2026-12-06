@@ -44,6 +44,7 @@ Start with `--why`. Every verb is one read that exits, compact by default, `--js
 .ci/scripts/ci/ci-trace.py --job <id> --steps            # every step with its duration, silences flagged
 .ci/scripts/ci/ci-trace.py --job <id> --log              # the whole log, ANSI-stripped, cached once complete
 .ci/scripts/ci/ci-trace.py --history "<job name>"        # that job's last 5 completed runs
+.ci/scripts/ci/ci-trace.py --history "<job name>" --history-budget 180  # stop reading new runs after 180 s (default 90)
 .ci/scripts/ci/ci-trace.py --watchdog                    # the Watchdog Monitor runs for the head's run (or --watchdog <run>)
 ```
 
