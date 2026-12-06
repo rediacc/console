@@ -2556,7 +2556,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Custom",
+            "floatingLicenses": "Sur mesure",
             "jobsPerMonth": "15,000+",
             "repositories": "Illimité",
             "repoSize": "1 To+",
@@ -2928,7 +2928,7 @@
             },
             "paidTiers": {
               "content": [
-                "Les abonnements payants sont généralement non remboursables. Exceptions :",
+                "Les abonnements payants (Professional à {{professionalMonthlyPrice}} par mois ou {{professionalAnnualPrice}} par an et par licence flottante, Business à {{businessMonthlyPrice}} par mois ou {{businessAnnualPrice}} par an et par licence flottante) sont facturés d'avance, chaque mois ou chaque année. Les offres Enterprise sont convenues séparément par l'intermédiaire de nos partenaires. Ces services étant fournis par voie numérique et les ressources étant mises à disposition dès le début d'un abonnement payant, les abonnements ne sont en général pas remboursables.",
                 "Cependant, nous offrons des remboursements dans les circonstances suivantes :"
               ],
               "items": [
@@ -2942,7 +2942,7 @@
           "title": "2. Abonnements à la plateforme"
         },
         "professionalServices": {
-          "content": ["Les services professionnels sont facturés à l'heure (400–1 200 $/h) :"],
+          "content": ["Les services professionnels sont facturés à l'heure, au tarif indiqué dans le devis ou le bon de commande :"],
           "id": "professional-services",
           "items": [
             "<strong>Avant le début des travaux :</strong> Remboursement intégral",

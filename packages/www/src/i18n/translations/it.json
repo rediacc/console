@@ -2558,7 +2558,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Custom",
+            "floatingLicenses": "Personalizzato",
             "jobsPerMonth": "15.000+",
             "repositories": "Illimitati",
             "repoSize": "1 TB+",
@@ -2940,7 +2940,7 @@
             },
             "paidTiers": {
               "content": [
-                "Gli abbonamenti a pagamento (livelli Team, Business ed Enterprise, da $349 a $2.100+/mese) vengono fatturati in anticipo su base mensile o annuale. Poiché questi servizi vengono erogati in forma digitale e le risorse vengono provisionate immediatamente al momento del pagamento, gli abbonamenti non sono generalmente rimborsabili.",
+                "Gli abbonamenti a pagamento (Professional a {{professionalMonthlyPrice}} al mese o {{professionalAnnualPrice}} all'anno per licenza flottante, e Business a {{businessMonthlyPrice}} al mese o {{businessAnnualPrice}} all'anno per licenza flottante) vengono fatturati in anticipo, con cadenza mensile o annuale. I piani Enterprise sono concordati separatamente tramite i nostri partner. Poiché questi servizi sono erogati in forma digitale e le risorse vengono attivate all'avvio di un abbonamento a pagamento, gli abbonamenti non sono in genere rimborsabili.",
                 "Tuttavia, sono previsti rimborsi nelle seguenti circostanze:"
               ],
               "items": [
@@ -2955,7 +2955,7 @@
         },
         "professionalServices": {
           "content": [
-            "Rediacc offre servizi professionali tra cui revisioni dell'architettura, assistenza alla migrazione, sviluppo di integrazioni personalizzate e supporto dedicato, fatturati a tariffa oraria (da $400 a $1.200/ora a seconda del pacchetto di servizi). Si applicano i seguenti termini di rimborso:"
+            "Rediacc offre servizi professionali tra cui revisioni dell'architettura, assistenza alla migrazione, sviluppo di integrazioni personalizzate e supporto dedicato, fatturati alla tariffa oraria indicata nel preventivo o nell'ordine. Si applicano i seguenti termini di rimborso:"
           ],
           "id": "professional-services",
           "items": [

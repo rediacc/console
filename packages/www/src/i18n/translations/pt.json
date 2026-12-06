@@ -2935,7 +2935,7 @@
             },
             "paidTiers": {
               "content": [
-                "As subscrições pagas (níveis Team, Business e Enterprise, com valores entre 349 $ e 2.100 $/mês) são faturadas antecipadamente numa base mensal ou anual. Como estes serviços são entregues digitalmente e os recursos são provisionados imediatamente após o pagamento, as subscrições não são, em geral, reembolsáveis.",
+                "As subscrições pagas (Professional a {{professionalMonthlyPrice}} por mês ou {{professionalAnnualPrice}} por ano por licença flutuante, e Business a {{businessMonthlyPrice}} por mês ou {{businessAnnualPrice}} por ano por licença flutuante) são faturadas antecipadamente, com periodicidade mensal ou anual. Os planos Enterprise são acordados separadamente através dos nossos parceiros. Como estes serviços são prestados em formato digital e os recursos são disponibilizados quando uma subscrição paga começa, as subscrições não são, em geral, reembolsáveis.",
                 "No entanto, oferecemos reembolso nas seguintes circunstâncias:"
               ],
               "items": [
@@ -2950,7 +2950,7 @@
         },
         "professionalServices": {
           "content": [
-            "A Rediacc oferece serviços profissionais, incluindo revisões de arquitetura, assistência à migração, desenvolvimento de integrações personalizadas e suporte dedicado, faturados a taxas horárias (400 $ a 1.200 $/hora consoante o pacote de serviços). Aplicam-se os seguintes termos de reembolso:"
+            "A Rediacc oferece serviços profissionais, incluindo revisões de arquitetura, assistência à migração, desenvolvimento de integrações personalizadas e suporte dedicado, faturados à taxa horária indicada na proposta ou na nota de encomenda. Aplicam-se os seguintes termos de reembolso:"
           ],
           "id": "professional-services",
           "items": [

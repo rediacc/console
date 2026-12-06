@@ -2549,7 +2549,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Custom",
+            "floatingLicenses": "カスタム",
             "jobsPerMonth": "15,000+",
             "repositories": "無制限",
             "repoSize": "1 TB+",
@@ -2917,7 +2917,7 @@
             },
             "paidTiers": {
               "content": [
-                "有料サブスクリプションは原則として返金不可です。例外：",
+                "有料サブスクリプション（Professional はフローティングライセンス1つあたり月額{{professionalMonthlyPrice}}または年額{{professionalAnnualPrice}}、Business は同じく月額{{businessMonthlyPrice}}または年額{{businessAnnualPrice}}）は、月単位または年単位で前払いとなります。Enterprise プランはパートナー経由で別途取り決めます。これらのサービスはデジタルで提供され、有料サブスクリプションの開始時にリソースが割り当てられるため、サブスクリプションは原則として返金できません。",
                 "ただし、以下の状況では返金を行います："
               ],
               "items": [
@@ -2931,7 +2931,7 @@
           "title": "2. プラットフォームサブスクリプション"
         },
         "professionalServices": {
-          "content": ["プロフェッショナルサービスは時間単位で請求されます（$400–$1,200/時間）："],
+          "content": ["プロフェッショナルサービスは、見積書または注文書に記載された時間単価で請求されます："],
           "id": "professional-services",
           "items": [
             "<strong>作業開始前：</strong>全額返金",

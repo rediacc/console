@@ -2551,7 +2551,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Custom",
+            "floatingLicenses": "맞춤",
             "jobsPerMonth": "15,000+",
             "repositories": "무제한",
             "repoSize": "1 TB+",
@@ -2929,7 +2929,7 @@
             },
             "paidTiers": {
               "content": [
-                "유료 구독(팀, 비즈니스, 엔터프라이즈 티어, 월 $349~$2,100 이상)은 월간 또는 연간으로 선결제됩니다. 이러한 서비스는 디지털 방식으로 제공되며 결제 즉시 리소스가 프로비저닝되므로, 구독은 원칙적으로 환불되지 않습니다.",
+                "유료 구독(Professional은 플로팅 라이선스당 월 {{professionalMonthlyPrice}} 또는 연 {{professionalAnnualPrice}}, Business는 플로팅 라이선스당 월 {{businessMonthlyPrice}} 또는 연 {{businessAnnualPrice}})은 월 단위 또는 연 단위로 선결제됩니다. Enterprise 플랜은 파트너를 통해 별도로 협의합니다. 이러한 서비스는 디지털 방식으로 제공되고 유료 구독이 시작될 때 리소스가 프로비저닝되므로, 구독은 원칙적으로 환불되지 않습니다.",
                 "단, 다음의 경우에는 환불이 가능합니다:"
               ],
               "items": [
@@ -2944,7 +2944,7 @@
         },
         "professionalServices": {
           "content": [
-            "Rediacc는 아키텍처 검토, 마이그레이션 지원, 맞춤형 통합 개발, 전담 지원 등의 전문 서비스를 시간당 요금($400~$1,200/시간, 서비스 패키지에 따라 상이)으로 제공합니다. 다음 환불 약관이 적용됩니다:"
+            "Rediacc는 아키텍처 검토, 마이그레이션 지원, 맞춤형 통합 개발, 전담 지원 등의 전문 서비스를 제공하며, 견적서 또는 주문서에 명시된 시간당 요금으로 청구합니다. 다음 환불 약관이 적용됩니다:"
           ],
           "id": "professional-services",
           "items": [

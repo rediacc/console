@@ -2554,7 +2554,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Custom",
+            "floatingLicenses": "Individuell",
             "jobsPerMonth": "15.000+",
             "repositories": "Unbegrenzt",
             "repoSize": "1 TB+",
@@ -2926,7 +2926,7 @@
             },
             "paidTiers": {
               "content": [
-                "Bezahlte Abonnements sind grundsätzlich nicht erstattungsfähig. Ausnahmen:",
+                "Kostenpflichtige Abonnements (Professional für {{professionalMonthlyPrice}} pro Monat oder {{professionalAnnualPrice}} pro Jahr je Floating-Lizenz, Business für {{businessMonthlyPrice}} pro Monat oder {{businessAnnualPrice}} pro Jahr je Floating-Lizenz) werden monatlich oder jährlich im Voraus abgerechnet. Enterprise-Pläne werden gesondert über unsere Partner vereinbart. Da diese Leistungen digital erbracht werden und die Ressourcen mit Beginn eines kostenpflichtigen Abonnements bereitgestellt werden, sind Abonnements grundsätzlich nicht erstattungsfähig.",
                 "Wir bieten jedoch in folgenden Fällen Erstattungen an:"
               ],
               "items": [
@@ -2941,7 +2941,7 @@
         },
         "professionalServices": {
           "content": [
-            "Professionelle Dienstleistungen werden stundenweise abgerechnet ($400–$1.200/Std.):"
+            "Professionelle Dienstleistungen werden stundenweise zu dem im Angebot oder in der Bestellung genannten Stundensatz abgerechnet:"
           ],
           "id": "professional-services",
           "items": [

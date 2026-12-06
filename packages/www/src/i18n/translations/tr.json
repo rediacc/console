@@ -2540,7 +2540,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Custom",
+            "floatingLicenses": "Özel",
             "jobsPerMonth": "15.000+",
             "repositories": "Sınırsız",
             "repoSize": "1 TB+",
@@ -2908,7 +2908,7 @@
             },
             "paidTiers": {
               "content": [
-                "Ücretli abonelikler genel olarak iade edilemez. İstisnalar:",
+                "Ücretli abonelikler (Professional kayan lisans başına aylık {{professionalMonthlyPrice}} veya yıllık {{professionalAnnualPrice}}, Business kayan lisans başına aylık {{businessMonthlyPrice}} veya yıllık {{businessAnnualPrice}}) aylık ya da yıllık olarak peşin faturalandırılır. Enterprise planları iş ortaklarımız aracılığıyla ayrıca düzenlenir. Bu hizmetler dijital olarak sunulduğundan ve kaynaklar ücretli abonelik başladığında tahsis edildiğinden, abonelikler genel olarak iade edilemez.",
                 "Ancak aşağıdaki durumlarda iade sunuyoruz:"
               ],
               "items": [
@@ -2922,7 +2922,7 @@
           "title": "2. Platform Abonelikleri"
         },
         "professionalServices": {
-          "content": ["Profesyonel hizmetler saatlik olarak faturalandırılır ($400–$1.200/saat):"],
+          "content": ["Profesyonel hizmetler, teklifte veya sipariş formunda belirtilen saatlik ücret üzerinden faturalandırılır:"],
           "id": "professional-services",
           "items": [
             "<strong>Çalışma başlamadan önce:</strong> Tam iade",

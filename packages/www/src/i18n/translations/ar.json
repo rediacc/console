@@ -2541,7 +2541,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Custom",
+            "floatingLicenses": "مخصص",
             "jobsPerMonth": "15,000+",
             "repositories": "غير محدود",
             "repoSize": "1 TB+",
@@ -2907,7 +2907,7 @@
             },
             "paidTiers": {
               "content": [
-                "الاشتراكات المدفوعة غير قابلة للاسترداد بشكل عام. الاستثناءات:",
+                "تُفوتَر الاشتراكات المدفوعة (Professional بسعر {{professionalMonthlyPrice}} شهريًا أو {{professionalAnnualPrice}} سنويًا لكل ترخيص عائم، وBusiness بسعر {{businessMonthlyPrice}} شهريًا أو {{businessAnnualPrice}} سنويًا لكل ترخيص عائم) مقدمًا على أساس شهري أو سنوي. تُتفق خطط Enterprise بشكل منفصل عبر شركائنا. ولأن هذه الخدمات تُقدَّم رقميًا وتُهيَّأ الموارد عند بدء الاشتراك المدفوع، فإن الاشتراكات غير قابلة للاسترداد بشكل عام.",
                 "ومع ذلك، نقدم استردادات في الظروف التالية:"
               ],
               "items": [
@@ -2921,7 +2921,7 @@
           "title": "2. اشتراكات المنصة"
         },
         "professionalServices": {
-          "content": ["تُفوتر الخدمات المهنية بالساعة ($400–$1,200/ساعة):"],
+          "content": ["تُفوتَر الخدمات المهنية بالساعة وفق السعر المذكور في عرض السعر أو أمر الشراء:"],
           "id": "professional-services",
           "items": [
             "<strong>قبل بدء العمل:</strong> استرداد كامل",

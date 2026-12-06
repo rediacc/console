@@ -2924,7 +2924,7 @@
             },
             "paidTiers": {
               "content": [
-                "Las suscripciones de pago generalmente no son reembolsables. Excepciones:",
+                "Las suscripciones de pago (Professional a {{professionalMonthlyPrice}} al mes o {{professionalAnnualPrice}} al año por licencia flotante, y Business a {{businessMonthlyPrice}} al mes o {{businessAnnualPrice}} al año por licencia flotante) se facturan por adelantado, con periodicidad mensual o anual. Los planes Enterprise se acuerdan por separado a través de nuestros partners. Como estos servicios se prestan de forma digital y los recursos se aprovisionan al iniciarse una suscripción de pago, las suscripciones por lo general no son reembolsables.",
                 "Sin embargo, ofrecemos reembolsos en las siguientes circunstancias:"
               ],
               "items": [
@@ -2938,7 +2938,7 @@
           "title": "2. Suscripciones de la plataforma"
         },
         "professionalServices": {
-          "content": ["Los servicios profesionales se facturan por hora ($400–$1,200/hr):"],
+          "content": ["Los servicios profesionales se facturan por hora, según la tarifa indicada en el presupuesto o en el pedido:"],
           "id": "professional-services",
           "items": [
             "<strong>Antes de iniciar el trabajo:</strong> Reembolso completo",

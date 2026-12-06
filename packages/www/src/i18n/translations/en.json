@@ -2061,7 +2061,7 @@
             "paidTiers": {
               "title": "2.2 Paid Tiers",
               "content": [
-                "Paid subscriptions (Professional at $49/month or $499/year, and Business at $59/month or $599/year) are billed in advance on a monthly or annual basis. Enterprise plans are arranged separately through our partners. Because these services are delivered digitally and resources are provisioned when a paid subscription begins, subscriptions are generally non-refundable.",
+                "Paid subscriptions (Professional at {{professionalMonthlyPrice}}/month or {{professionalAnnualPrice}}/year per floating license, and Business at {{businessMonthlyPrice}}/month or {{businessAnnualPrice}}/year per floating license) are billed in advance on a monthly or annual basis. Enterprise plans are arranged separately through our partners. Because these services are delivered digitally and resources are provisioned when a paid subscription begins, subscriptions are generally non-refundable.",
                 "However, we offer refunds in the following circumstances:"
               ],
               "items": [
@@ -2082,7 +2082,7 @@
           "id": "professional-services",
           "title": "3. Professional Services",
           "content": [
-            "Rediacc offers professional services including architecture reviews, migration assistance, custom integration development, and dedicated support, billed at hourly rates ($400–$1,200/hr depending on the service package). The following refund terms apply:"
+            "Rediacc offers professional services including architecture reviews, migration assistance, custom integration development, and dedicated support, billed at the hourly rate stated in the quote or order form. The following refund terms apply:"
           ],
           "items": [
             "<strong>Before work begins:</strong> Full refund if you cancel before any work has been performed",

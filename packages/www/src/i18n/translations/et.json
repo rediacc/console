@@ -2547,7 +2547,7 @@
             "usersTeams": "1"
           },
           "enterprise": {
-            "floatingLicenses": "Custom",
+            "floatingLicenses": "Individuaalne",
             "jobsPerMonth": "15,000+",
             "repositories": "Piiramatu",
             "repoSize": "1 TB+",
@@ -2927,7 +2927,7 @@
             },
             "paidTiers": {
               "content": [
-                "Tasulised tellimused (Team, Äri ja Enterprise paketid, vahemikus 349–2 100+ $/kuus) arveldatakse ette igakuiselt või aastas. Kuna need teenused edastatakse digitaalselt ja ressursid eraldatakse koheselt pärast makset, ei tagastata tellimusi üldiselt.",
+                "Tasulised tellimused (Professional {{professionalMonthlyPrice}} kuus või {{professionalAnnualPrice}} aastas ujuvlitsentsi kohta ning Business {{businessMonthlyPrice}} kuus või {{businessAnnualPrice}} aastas ujuvlitsentsi kohta) arveldatakse ette kuu või aasta kaupa. Enterprise'i paketid lepitakse kokku eraldi meie partnerite kaudu. Kuna neid teenuseid osutatakse digitaalselt ja ressursid eraldatakse tasulise tellimuse algusega, ei tagastata tellimusi üldjuhul.",
                 "Siiski pakume tagastusi järgmistel asjaoludel:"
               ],
               "items": [
@@ -2942,7 +2942,7 @@
         },
         "professionalServices": {
           "content": [
-            "Rediacc pakub professionaalseid teenuseid, sealhulgas arhitektuuriülevaatusi, migreerimisabi, kohandatud integratsiooni arendamist ja pühendatud tuge, mida arveldatakse tunnitasuga (400–1 200 $/tund sõltuvalt teenusepaketist). Kehtivad järgmised tagastustingimused:"
+            "Rediacc pakub professionaalseid teenuseid, sealhulgas arhitektuuriülevaatusi, migreerimisabi, kohandatud integratsiooni arendamist ja pühendatud tuge, mida arveldatakse pakkumises või tellimuses märgitud tunnitasuga. Kehtivad järgmised tagastustingimused:"
           ],
           "id": "professional-services",
           "items": [
