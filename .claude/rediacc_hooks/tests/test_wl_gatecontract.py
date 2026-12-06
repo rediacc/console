@@ -167,5 +167,32 @@ def test_hop_file_syntax_error_is_the_same_loud_failure(repo, monkeypatch, tmp_p
     assert "could not be measured" in out
 
 
+@pytest.mark.parametrize(
+    "hop",
+    [
+        "def import_from_ci(_name):\n    raise SyntaxError('policy_paths.py line 1')\n",
+        (
+            "import types\n"
+            "def _bad(_name):\n    raise ValueError('no such policy file')\n"
+            "def import_from_ci(_name):\n    return types.SimpleNamespace(policy_rel=_bad)\n"
+        ),
+    ],
+    ids=["policy-paths-syntax-error", "policy-rel-raises"],
+)
+def test_a_policy_paths_failure_past_the_hop_is_the_same_loud_failure(
+    repo, monkeypatch, tmp_path, hop
+):
+    """Review 916f0783.1: a SyntaxError from policy_paths.py or a raising policy_rel folds into the unmeasured report too."""
+    planted = tmp_path / "syspath_hop.py"
+    planted.write_text(hop, encoding="utf-8")
+    monkeypatch.setattr(GC, "_BASELINE_REL", [])
+    monkeypatch.setattr(GC, "SYSPATH_HOP", planted)
+    with pytest.raises(ImportError):
+        GC.baseline_rel()
+    out = GC.text(repo, head(repo))
+    assert out is not None
+    assert "could not be measured" in out
+
+
 def test_control_loadable_seam_unchanged_baseline_stays_silent(repo):
     assert GC.text(repo, head(repo)) is None

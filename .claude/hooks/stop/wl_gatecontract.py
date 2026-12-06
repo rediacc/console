@@ -37,8 +37,16 @@ def baseline_rel():
             Exception
         ) as exc:  # OSError, SyntaxError or anything the hop file raises while loading
             raise ImportError("cannot load %s: %s" % (SYSPATH_HOP, exc)) from exc
-        policy_paths = syspath.import_from_ci("rediacc_ci.policy_paths")
-        _BASELINE_REL.append(policy_paths.policy_rel("gate-contract-baseline.json"))
+        try:
+            policy_paths = syspath.import_from_ci("rediacc_ci.policy_paths")
+            rel = policy_paths.policy_rel("gate-contract-baseline.json")
+        except ImportError:
+            raise
+        except (
+            Exception
+        ) as exc:  # a SyntaxError in policy_paths.py, or policy_rel raising (review 916f0783.1)
+            raise ImportError("cannot load rediacc_ci.policy_paths: %s" % exc) from exc
+        _BASELINE_REL.append(rel)
     return _BASELINE_REL[0]
 
 
