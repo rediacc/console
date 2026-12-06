@@ -91,11 +91,13 @@ WHICH DIRECTION A WRONG ANSWER COSTS MORE. A false "untracked" sends a session t
 BLINDNESS IS REPORTED, NEVER PASSED. A plan holding raw `- [ ]` lines that the parser resolves to zero open tasks is named as unreadable rather than counted as clean, per the V_PR_UNREADABLE convention: a check that cannot see must say so.
 """
 
+import contextlib
 import importlib
 import math
 import os
 import pathlib
 import re
+import sys
 from typing import Any
 
 import wl_core as C
@@ -452,9 +454,13 @@ def _owner(plan_owner, root, rel):
     """
     try:
         return plan_owner(root, rel)
-    # swallowed-failure-ok: None counts as UNOWNED, which owned_by_me treats as in scope, so an unparseable header makes the check noisier and never quieter.
-    except Exception:
-        # Safe to ignore: None counts as UNOWNED, which owned_by_me treats as in scope, so the check gets noisier and never quieter (see the docstring).
+    except Exception as exc:
+        # None counts as UNOWNED, which owned_by_me treats as in scope, so the check gets noisier and never quieter (see the docstring). The reason is named on stderr, so a plan that enters every session's scope this way says why. A closed or missing stderr cannot carry the line and must not take the stop down.
+        with contextlib.suppress(OSError, ValueError, AttributeError):
+            sys.stderr.write(
+                "wl_planfile: Owner of %s unreadable, counted as unowned (%s: %s)\n"
+                % (rel, type(exc).__name__, exc)
+            )
         return None
 
 
