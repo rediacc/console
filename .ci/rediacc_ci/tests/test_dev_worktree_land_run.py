@@ -5303,3 +5303,26 @@ def test_carry_rules_naming_one_file_only_say_which_is_missing(tmp_path, lock, e
 def test_control_carry_rules_naming_neither_file_declare_nothing_uncached(tmp_path):
     gates = run.Gates(tmp_path, run.GateCommands("s", "o", "", ""), lambda _line: None)
     assert gates.uncached() == (frozenset(), "")
+
+
+def _selected(paths_changed):
+    root = pathlib.Path(__file__).resolve().parents[3]
+    return {a["id"] for a in run._generator_artifacts(root, paths_changed)}
+
+
+@pytest.mark.parametrize(
+    "touched",
+    [
+        "packages/www/src/content/docs/en/overview.md",
+        "packages/www/src/content/blog/en/post.md",
+        "packages/www/scripts/generate-search-index.js",
+    ],
+)
+def test_search_index_generator_runs_when_a_batch_touches_its_inputs(touched):
+    """The landing regenerated no search index, so every landed docs page left packages/www/public/search-index*.json stale."""
+    assert "search-index" in _selected([touched])
+
+
+def test_search_index_generator_is_not_selected_by_unrelated_paths():
+    assert "search-index" not in _selected(["packages/cli/src/index.ts", "agent/plans/QUEUE.md"])
+    assert "search-index" not in _selected(["packages/www/public/search-index-en.json"])

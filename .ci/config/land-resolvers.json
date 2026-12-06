@@ -53,6 +53,12 @@
     },
     {
       "repo": ".",
+      "from": "search-index",
+      "resolver": "generated",
+      "why": "The search indexes are generated from the docs and blog corpus; every docs landing regenerates the same files."
+    },
+    {
+      "repo": ".",
       "from": "doc-regions",
       "resolver": "gen-docs-region",
       "why": "Hunks inside gen-docs regions are rewritten by gen-docs; hand edits outside them must merge as text."

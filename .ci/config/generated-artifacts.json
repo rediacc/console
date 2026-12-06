@@ -368,6 +368,23 @@
       "reason": "A baseline, not a render: removing a guard is a deliberate act and the baseline is drained by hand in the same commit, so there is no generator a refusal could print."
     },
     {
+      "id": "search-index",
+      "title": "Docs and blog search indexes",
+      "when": "pre-push",
+      "outputs": [
+        "packages/www/public/search-index*.json"
+      ],
+      "inputs": [
+        "packages/www/src/content/docs/**",
+        "packages/www/src/content/blog/**",
+        "packages/www/scripts/generate-search-index.js"
+      ],
+      "generator": "npm run generate:search-index -w @rediacc/www",
+      "gate": "check:ci-search-index",
+      "deterministic": true,
+      "reason": "Every docs or blog edit is an input and the generator indexes 13 locales, so each content commit would pay it; the landing regenerates it after a batch (found 2026-12-06, the indexes had drifted by 32k lines) and check:ci-search-index judges it in the pre-push run."
+    },
+    {
       "id": "gate-bind",
       "title": "Workflow steps bound from gate headers",
       "when": "pre-push",

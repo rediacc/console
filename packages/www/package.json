@@ -10,6 +10,7 @@
     "probe:region-picker": "tsx scripts/probe-region-picker.ts",
     "dev": "astro dev --ignore-lock",
     "generate:cli-docs": "npm run export:command-tree -w @rediacc/cli && node scripts/generate-cli-docs.js",
+    "generate:search-index": "node scripts/generate-search-index.js --write-public",
     "i18n:generate-client": "tsx scripts/generate-client-i18n.ts",
     "i18n:check-client": "tsx scripts/check-client-i18n-freshness.ts --selftest && tsx scripts/check-client-i18n-freshness.ts",
     "preview": "astro preview --ignore-lock",
