@@ -2170,10 +2170,13 @@ def mark_context_fresh(event, why):
         doc = S.load_state(wl, sid)
         doc["ctx_fresh"] = {"why": why, "at": C.stamp_now()}
         S.save_state(wl, sid, doc)
-    # swallowed-failure-ok: SessionStart is a short-lived process that never reaches the stop advisory, and losing the context marker only means the next judged stop prints the bare stamp instead of the full reason.
-    except Exception:
-        # Kept silent on purpose: SessionStart is a short-lived process that never reaches run_stop's advisory, and losing the marker only means the next judged stop prints the bare stamp instead of the full reason.
-        pass
+    except Exception as exc:
+        # SessionStart is a short-lived process that never reaches run_stop's `check-read-failed` advisory, so the failure is named on stderr, the one channel this process has. The marker stays unwritten: the next judged stop prints the bare stamp instead of the full reason. A closed or missing stderr cannot carry the line and must not wedge the SessionStart either.
+        with contextlib.suppress(OSError, ValueError, AttributeError):
+            _sys.stderr.write(
+                "worklist: context marker not recorded for %s (%s: %s)\n"
+                % (why, type(exc).__name__, exc)
+            )
 
 
 def handle_session_start(event):
