@@ -2181,6 +2181,7 @@ const monitor = async ({ github, context, core }) => {
       // for the run to complete, reruns every failed job from this attempt
       // itself, and keeps watching attempt 2. Further failures are not classified while a rerun is pending (they get rerun anyway). Code-change -> force-cancel now, retry would be pointless.
       else {
+        const statusesBefore = classifierStatuses.length;
         const ai = await classifyFailure(job, jobGuard);
         const repeat = await repeatOfPreviousAttempt(job, run.run_attempt);
         const eligibility = evaluateRetryEligibility({
@@ -2200,7 +2201,7 @@ const monitor = async ({ github, context, core }) => {
         // Make a classifier outage visible at run level rather than letting it hide behind a confident-looking "transient" line. Without this the only symptom of a dead classifier is that everything gets retried, which looks exactly like a healthy classifier meeting a flaky day.
         if (ai.classifierAvailable === false) {
           core.warning(
-            `Failure classifier unavailable for "${job.name}" (${ai.reason}; ${classifierOutageNote(classifierStatuses)}). ` +
+            `Failure classifier unavailable for "${job.name}" (${ai.reason}; ${classifierOutageNote(classifierStatuses.slice(statusesBefore))}). ` +
               `EVERY provider in the chain declined to answer: ` +
               `${CLASSIFIER_PROVIDERS.map((p) => p.name).join(' then ')}. ` +
               `Retry policy fell back to the known-flaky allowlist (a safety net, not a classifier): ` +
