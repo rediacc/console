@@ -725,6 +725,28 @@ describe('RemoteConfigAdapter', () => {
       });
     });
 
+    async function pushWith(sync: Record<string, unknown>) {
+      tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync });
+      mockConfigServerFetch.mockResolvedValueOnce({
+        data: { server_secret: 'c2Vy', sdk_derived: 'c2Rr', sdkEpoch: 10, cekGeneration: 1 },
+      });
+      mockSelectiveEncrypt.mockResolvedValue({ encryptedBlob: 'e', envelope: SEALED_ENVELOPE });
+      mockConfigServerFetch.mockResolvedValueOnce({ data: { version: 6 } });
+      await adapter.push({ schemaVersion: 3, id: 'cfg-id', version: 5 }, 5);
+      return mockSelectiveEncrypt.mock.calls.at(-1)?.[3] as { prior?: { fckSalt: string } };
+    }
+
+    it('a kept record without its salt is no prior (review 08f2a701.2)', async () => {
+      const { fckSalt: _salt, ...saltless } = seen(5);
+      expect((await pushWith(saltless)).prior).toBeUndefined();
+    });
+
+    it('control: the same record with its salt is the prior', async () => {
+      expect((await pushWith({ ...seen(5), configKey: SEALED_WRAP })).prior).toMatchObject({
+        fckSalt: 'stored-salt',
+      });
+    });
+
     it('a 409 precondition_failed is RemotePreconditionError naming the pointers, not a version conflict', async () => {
       const { ConfigServerError } = await import('../../services/config/config-server-client.js');
       mockConfigServerFetch.mockResolvedValueOnce({
