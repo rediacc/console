@@ -816,10 +816,9 @@ def npm_repo(repo):
     return repo
 
 
-@pytest.mark.skipif(
-    not (paths.CI_DIR.parent / lease.TSX).exists(), reason="the real seed needs tsx installed"
-)
 def test_the_hard_link_seed_isolates_node_modules(npm_repo):
+    # The real seed runs through the repo's tsx; every lane that runs this file installs node_modules, so a missing tsx is a red here, never a skip.
+    assert (paths.CI_DIR.parent / lease.TSX).exists(), "the real seed needs tsx at %s" % lease.TSX
     path = make(npm_repo, seed=lease._run_seed)
     modules = path / "node_modules"
     assert modules.is_dir()

@@ -90,20 +90,29 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 
 _GROUP_LOCK = pytest.StashKey[xdist_groups.MachineGroupLock]()
-GROUP_LOCK_SKIP_PREFIX = "group lock not acquired: "
+_GROUP_LOCK_REFUSAL = pytest.StashKey[str]()
+GROUP_LOCK_REFUSED_PREFIX = "group lock not acquired: "
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    """Fail an item whose machine-wide group lock stayed with a live holder. First in the setup chain, so pytest's own setup (every fixture) never runs and nothing collides with the holder; a failure rather than a skip, so the unrun test is a red in every summary (check:ci-skip-constructs)."""
+    refusal = item.stash.get(_GROUP_LOCK_REFUSAL, None)
+    if refusal is not None:
+        pytest.fail(refusal, pytrace=False)
 
 
 def pytest_runtest_logreport(report: pytest.TestReport) -> None:
-    """Count every item skipped because its machine-wide group lock stayed with a live holder (serial runs and the xdist controller both see each report)."""
+    """Count every item failed because its machine-wide group lock stayed with a live holder (serial runs and the xdist controller both see each report)."""
     if (
-        report.skipped
-        and isinstance(report.longrepr, tuple)
-        and GROUP_LOCK_SKIP_PREFIX in str(report.longrepr[-1])
+        report.failed
+        and report.when == "setup"
+        and GROUP_LOCK_REFUSED_PREFIX in str(report.longrepr)
     ):
-        _LOGREPORT_SKIPS.append(report.nodeid)
+        _LOGREPORT_REFUSALS.append(report.nodeid)
 
 
-_LOGREPORT_SKIPS: list[str] = []
+_LOGREPORT_REFUSALS: list[str] = []
 
 
 def _group_of(item: pytest.Item | None) -> str | None:
@@ -132,11 +141,11 @@ def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None):
     group = _group_of(item)
     lock = item.config.stash.setdefault(_GROUP_LOCK, xdist_groups.MachineGroupLock())
     if group is not None:
-        # A live holder past the bound gives the group up for this run: each of its items is skipped naming that holder, rather than the session aborting with INTERNALERROR.
+        # A live holder past the bound gives the group up for this run: each of its items fails at setup naming that holder, rather than the session aborting with INTERNALERROR.
         reason = lock.enter_or_skip_reason(group)
         if reason is not None:
-            # Skipped rather than run, so its fixtures never collide with the live holder; the prefix lets the controller fail the session (pytest_runtest_logreport below), since a gate that skipped its own tests has not passed.
-            item.add_marker(pytest.mark.skip(reason=GROUP_LOCK_SKIP_PREFIX + reason))
+            # Failed before its fixtures run (pytest_runtest_setup above), so they never collide with the live holder, and a gate whose tests did not run is red.
+            item.stash[_GROUP_LOCK_REFUSAL] = GROUP_LOCK_REFUSED_PREFIX + reason
     elif lock.held is not None:
         lock.release()
     # The write record ("Write attribution" below) names the test running when a tree write happened; setup, call and teardown all belong to it.
@@ -589,11 +598,11 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 
 def pytest_sessionfinish(session: pytest.Session) -> None:
     config = session.config
-    if _LOGREPORT_SKIPS and not hasattr(config, "workerinput"):
+    if _LOGREPORT_REFUSALS and not hasattr(config, "workerinput"):
         # A group given up to a live holder leaves its tests unrun; the run must not read as a pass.
         sys.stderr.write(
-            "group lock: %d test(s) skipped because a live process held their group past the bound, so the run fails (first: %s)\n"
-            % (len(_LOGREPORT_SKIPS), _LOGREPORT_SKIPS[0])
+            "group lock: %d test(s) failed unrun because a live process held their group past the bound, so the run fails (first: %s)\n"
+            % (len(_LOGREPORT_REFUSALS), _LOGREPORT_REFUSALS[0])
         )
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
     if hasattr(config, "workerinput"):
