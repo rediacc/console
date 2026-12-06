@@ -154,6 +154,7 @@ Model: `sonnet` when the boxes implement against an existing oracle (ports, test
 
 **The writer brief is small by design** (agent/plans/PLAN-drain-throughput.md, Design B). Writers stalled on model responses for 50.8 of 73.2 active hours overnight on 2026-11-24, at a median context near 113k tokens, so the brief is cut to keep the context short and the turns few:
 - **1 or 2 boxes per writer**, never more. Two boxes only when they share files and each is small; a box with a long accept or a wide file set goes alone.
+- **A lease is finished only when its whole slice is** (operator ruling #9f7d2560, 2026-12-06). The follow-ups the same feature needs are done in the SAME lease before the lead queues it for landing: the 12 locale pages and translation keys of a new English docs page or string, the wiring, the hash locks. The writer does them when its context allows; otherwise its report names each follow-up it could not do, and the lead staffs that follow-up into the same lease with a writer briefed `Works-In-Lease: <that lease>`, never landing the half. `block_plan_concurrency` admits such a brief for a box in flight in exactly that lease (`wl_planconc.box_verdict`), and `block_writer_brief` exempts its overlap. The 1-2 box rule stands: completeness lives in the lease, not in one writer's context.
 - **A context budget.** The brief quotes the box text, the files, the accept command and the few lines of the plan a box depends on, and nothing else: no plan pasted whole, no survey pasted. A writer reads a file by the range it needs, runs one verify command per step, and finishes before its context grows large; work left over goes in the report as an `owed=` clause for a fresh writer, never into a longer turn.
 - **One verify command per step.** The command is `npx tsx scripts/ci-runner/verify-changed.ts --changed` (PLAN-drain-throughput.md DT6): it maps the lease's changed files to their vitest and pytest targets and a typecheck of the touched packages, and replaces a hand-picked chain of test runs. A box whose accept names one narrow command (`npm run ci -- --narrow` or the named test) runs that one instead, and a writer never strings several runs of the same kind together.
 - **The prose rules that refused 37 of 84 commits** (the prose-style guard at commit time, `docs/agent-reference/prose-style.md`): no first or second person in prose, commit messages included, so the work is the subject. R18: a line runs to a period, so a long sentence stays on one line and is never hard-wrapped narrow. R19: no uniform narrow wrap, so a paragraph is never reflowed to one width. The check before the commit is `.ci/scripts/quality/check_prose_style.py check <file>` on each prose file touched.
@@ -172,6 +173,8 @@ Prerequisite in this round: <PLAN-x.md, or "none">.
 Survey: </tmp/writers-now/...md>, a hint; the tree decides.
 
 Boundary: only the files named by Owns above, plus the outputs of the one generator the Rules below admit. Any other file is not edited: the exact change goes into the report for the lead.
+
+Slice: this lease is landed only once the whole feature slice is in it, so the follow-ups the boxes need (the 12 locale pages and translation keys of a new English page or string, the wiring, the hash locks) are done here when the context allows. Each one left undone goes in the report as a FOLLOW-UP line, and the lead briefs a follow-up writer `Works-In-Lease: <this lease id>` to finish it in this tree.
 
 Implement each box and run its acceptance command. A box the tree already holds changes nothing:
 cite file:line or the commit, and run the command that proves it. A box whose remaining half is a
@@ -199,7 +202,8 @@ Report, in this order, because `worktree land <id> --run` reads it: the commits 
 touched, then one TICK line per box signature, the line the lead's tools read (`wl_planbox.parse_tick`):
   TICK <PLAN-file>.md#<sig8> <done|present|partial|untouched|blocked> commits=<lease shas|-> landed=<C1,C2|all|-> owed=<C3:live,C4:operator|->
     close: <the exact command or question that closes what is owed, or "nothing">
-and one line per review finding of this tree's commits: `FIXED <id> by <lease sha>` for a `Fixes-Review:` trailer, `NOT-A-BUG <id> <evidence>`, or `OPEN <id> <why>`.
+and one line per review finding of this tree's commits: `FIXED <id> by <lease sha>` for a `Fixes-Review:` trailer, `NOT-A-BUG <id> <evidence>`, or `OPEN <id> <why>`,
+and one line per follow-up of the slice left undone: `FOLLOW-UP <what> owns=<globs> accept=<command>`, which the lead staffs into this same lease before queueing it.
 For example:
   TICK PLAN-rediaccfile-unprivileged.md#afa91934 partial commits=ec099603d landed=C1 owed=C2:live
     close: worklist.py --live-proof <me> agent/plans/PLAN-rediaccfile-unprivileged.md afa91934 --write --tick
