@@ -127,9 +127,10 @@ def _ident_email(which: str) -> str:
 
 def _own_store(root: pathlib.Path = CONSOLE_ROOT) -> bool:
     """True when the repository git runs this hook for is stored in `root`'s common git directory or below it."""
-    asked = ["rev-parse", "--path-format=absolute", "--git-common-dir"]
-    store = cp.git(asked, cwd=str(root), foreign=True)
-    common = _git(asked)
+    store = cp.git(
+        ["rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=str(root), foreign=True
+    )
+    common = _git(["rev-parse", "--path-format=absolute", "--git-common-dir"])
     if not store or not common:
         return False
     store, common = os.path.realpath(store), os.path.realpath(common)
