@@ -430,3 +430,43 @@ def test_a_prose_sentence_naming_owed_is_not_the_leads_heading(store):
 def test_control_heading_forms_still_read(store, heading):
     got = RF.extract("x\n\n%s\n- one thing\n\nend\n" % heading, store.root)
     assert got["bullets"] == ["one thing"]
+
+
+def _unreadable_metas(monkeypatch):
+    def torn(_directory):
+        raise OSError("metas directory unreadable")
+
+    monkeypatch.setattr(wlfix.import_wl("wl_roster"), "load_metas", torn)
+
+
+def test_sf10_an_unreadable_ancestor_chain_is_named_and_the_own_item_still_folds(
+    store, monkeypatch
+):
+    """PLAN-silent-failure-sweep SF10: the ancestor read used to answer [] for any failure with nothing said, so a child's report silently lost its parent's item. The report still folds onto the agent's own item, the result carries `ancestor_error`, and the SubagentStop entry returns it for the stop-log row's `fold_error`."""
+    _unreadable_metas(monkeypatch)
+    rid = leased_item(store)
+    transcript = str(store.tmp / ("agent-%s.jsonl" % AGENT))
+    result = fold(store, report(store.sha), held_one, transcript=transcript)
+    check_fold(store, result, rid)
+    assert result["own"] is True
+    assert result["ancestor_error"] == "OSError: metas directory unreadable"
+    err = RF.fold_safely(
+        store.root, ME, AGENT, report(store.sha), "", transcript, "", worklist=store.wl
+    )
+    assert "OSError: metas directory unreadable" in err
+    assert "ancestor" in err
+    assert "folded" in err
+
+
+def test_sf10_control_a_readable_chain_reports_no_ancestor_error(store):
+    rid = leased_item(store)
+    transcript = str(store.tmp / ("agent-%s.jsonl" % AGENT))
+    result = fold(store, report(store.sha), held_one, transcript=transcript)
+    check_fold(store, result, rid)
+    assert "ancestor_error" not in result
+    assert (
+        RF.fold_safely(
+            store.root, ME, AGENT, report(store.sha), "", transcript, "", worklist=store.wl
+        )
+        == ""
+    )

@@ -197,8 +197,8 @@ def _worker_matches(worker, aid):
     return worker.startswith(aid) or aid.startswith(worker)
 
 
-def _ancestors(agent_id, transcript):
-    """The agent's `parentAgentId` chain upward, nearest first, from the metas beside its transcript; [] when unreadable."""
+def _ancestors(agent_id, transcript, errors=None):
+    """The agent's `parentAgentId` chain upward, nearest first, from the metas beside its transcript. A read that raises answers [] and appends "<Type>: <message>" to `errors` (raised again when no list is given), so the caller folds under the agent itself and names what it could not read."""
     path = pathlib.Path(str(transcript or ""))
     if not (path.name.startswith("agent-") and path.name.endswith(".jsonl")):
         return []
@@ -206,14 +206,17 @@ def _ancestors(agent_id, transcript):
         import wl_roster
 
         return wl_roster.ancestors(agent_id, wl_roster.load_metas(path.parent))
-    # swallowed-failure-ok: [] means no ancestor chain could be read, so the report folds under the agent itself, the conservative attribution when the metas are unreadable.
-    except Exception:
+    except Exception as exc:
+        # [] stays the attribution: the report still folds onto the agent's own item, and raising here would lose that fold and the bullets with it. The failure travels in `errors` to the stop-log row's `fold_error` (`fold_safely`), because with no chain a child's report cannot reach its parent's item.
+        if errors is None:
+            raise
+        errors.append("%s: %s" % (type(exc).__name__, str(exc)[:200]))
         return []
 
 
-def find_item(fold, me8, agent_id, transcript=""):
-    """(item id, own) of the item leased to `agent_id`, else to its nearest ancestor (own=False); ("", False) when none."""
-    for n, aid in enumerate([agent_id, *_ancestors(agent_id, transcript)]):
+def find_item(fold, me8, agent_id, transcript="", errors=None):
+    """(item id, own) of the item leased to `agent_id`, else to its nearest ancestor (own=False); ("", False) when none. `errors` collects an ancestor read that failed (`_ancestors`); without it that failure raises."""
+    for n, aid in enumerate([agent_id, *_ancestors(agent_id, transcript, errors)]):
         hits = [
             r
             for r in fold.items
@@ -285,7 +288,8 @@ def fold_report(
             % (me8, b[:ITEM_TEXT_MAX], DEDUP_MARK % h, str(agent_id)[:17])
         )
     added = S.add_items(worklist, me8, texts, root=root) if texts else []
-    rid, own = find_item(fold, me8, agent_id, transcript)
+    ancestor_errors = []
+    rid, own = find_item(fold, me8, agent_id, transcript, ancestor_errors)
     action = "none"
     if rid:
         # The lease or release goes FIRST and the update last, because each of the three replaces `lastnote`, and the fold note is the one the guide's LATEST must show.
@@ -326,18 +330,27 @@ def fold_report(
                     ],
                 )
         S.update_item(worklist, me8, rid, _note(agent_id, got, added))
-    return {"item": rid, "own": own, "leases": got["leases"], "added": added, "action": action}
+    result = {"item": rid, "own": own, "leases": got["leases"], "added": added, "action": action}
+    if ancestor_errors:
+        result["ancestor_error"] = ancestor_errors[0]
+    return result
 
 
 def fold_safely(root, me8, agent_id, final, body, transcript, interim, worklist=None):
-    """The SubagentStop entry: "" on success or when the stop is interim or an API-error death; else "<Type>: <message>". Never raises."""
+    """The SubagentStop entry: "" on success or when the stop is interim or an API-error death; else "<Type>: <message>", or the ancestor read's failure when the fold ran without the chain (`_ancestors`). Never raises."""
     try:
         import wl_report
 
         if interim or not agent_id or wl_report.looks_api_error(final):
             return ""
         wl = worklist if worklist is not None else C.worklist_for(C.project_start())
-        fold_report(root, wl, me8, agent_id, final, body, transcript)
+        result = fold_report(root, wl, me8, agent_id, final, body, transcript)
+        if result.get("ancestor_error"):
+            where = "item #%s" % result["item"] if result["item"] else "no item"
+            return (
+                "the ancestor chain could not be read (%s); the report folded onto %s without it"
+                % (result["ancestor_error"], where)
+            )[:300]
         return ""
     except Exception as exc:
         return ("%s: %s" % (type(exc).__name__, exc))[:300]
