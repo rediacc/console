@@ -198,7 +198,7 @@
     "check:cli-examples": "tsx scripts/gen/validate-cli-examples.ts",
     "check:ci-account-onboarding": "tsx scripts/gates/check-account-onboarding.ts",
     "check:ci-max-lines": "tsx scripts/gates/check-max-lines.ts --selftest && tsx scripts/gates/check-max-lines.ts",
-    "check:ci-source-rules": "tsx scripts/gates/check-source-rules.ts --selftest && tsx scripts/gates/check-source-rules.ts",
+    "check:ci-source-rules": "tsx scripts/gates/check-source-rules.ts --selftest && tsx scripts/__tests__/source-rules.i18n-scope.test.ts && tsx scripts/gates/check-source-rules.ts",
     "check:ci-changed-selection": "tsx scripts/gates/check-changed-selection.ts --selftest && tsx scripts/gates/check-changed-selection.ts",
     "check:ci-paths-origin": "tsx scripts/gates/check-paths-origin.ts --selftest && tsx scripts/gates/check-paths-origin.ts",
     "check:ci-gate-contract": "tsx scripts/gates/check-gate-contract.ts --selftest && tsx scripts/gates/check-gate-contract.ts",
