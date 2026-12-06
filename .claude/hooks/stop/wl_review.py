@@ -4511,7 +4511,9 @@ def advance_after_commit(root, spawn=subprocess.run):
 
 
 def commit_reviews(root, branch, run=subprocess.run, advance=advance_after_commit):
-    """`git add -A` + `git commit -F <msg> -- <paths>` for the branch's finished, uncommitted review records: `.md` files, the ledger and deleted `.md` files (`-A` stages a deletion). Returns (rc, text).
+    """`git commit -F <msg> -- <paths>` for the branch's finished, uncommitted review records: `.md` files, the ledger and deleted `.md` files. Returns (rc, text).
+
+    NOTHING IS STAGED IN THE SHARED INDEX (land queue entry 195, 2026-12-06). A `git add` before the commit left the records staged for the moment between the two calls, and a land batch that read the main checkout's index then refused with "refused: staged changes in <checkout>" and stopped with leases landed but unchecked. An untracked record is marked intent-to-add (`git add -N`), which `git diff --cached` does not report, and the pathspec commit takes every path's content from the working tree, so the index changes only together with HEAD. A commit that fails drops the intent-to-add marks again.
 
     After a commit lands, `advance(root)` carries a green receipt for the parent tree forward to the new tree (`advance_after_commit`), so a records-only commit after a green ci:quick needs no hand re-run before the push; its line is appended to the text and never changes the rc, which is the commit's.
     """
@@ -4536,25 +4538,50 @@ def commit_reviews(root, branch, run=subprocess.run, advance=advance_after_commi
     msg = "chore(reviews): record reviews for %s\n" % " ".join(s[:8] for s in shas)
     if trailer:
         msg += "\nPR-TASK: %s\n" % trailer
-    rels = [str(p.relative_to(root)) for p in files]
+    root_path = pathlib.Path(root)
+    rels = [str(pathlib.Path(p).relative_to(root_path)) for p in files]
     fd, msg_path = tempfile.mkstemp(prefix="review-commit-", suffix=".txt")
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
         fh.write(msg)
     try:
-        add = run(
-            ["git", "-C", str(root), "add", "-A", "--", *rels],
+        listed = run(
+            ["git", "-C", str(root), "ls-files", "-z", "--", *rels],
             capture_output=True,
             text=True,
             check=False,
         )
-        if add.returncode != 0:
-            return add.returncode, add.stderr
+        if listed.returncode != 0:
+            return listed.returncode, listed.stderr
+        tracked = set(listed.stdout.split("\0"))
+        new = [rel for rel in rels if rel not in tracked and (root_path / rel).exists()]
+        if new:
+            add = run(
+                ["git", "-C", str(root), "add", "-N", "--", *new],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if add.returncode != 0:
+                return add.returncode, add.stderr
         done = run(
             ["git", "-C", str(root), "commit", "-q", "-F", msg_path, "--", *rels],
             capture_output=True,
             text=True,
             check=False,
         )
+        if done.returncode != 0 and new:
+            undo = run(
+                ["git", "-C", str(root), "rm", "-q", "--cached", "--", *new],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if undo.returncode != 0:
+                done.stderr = "%s\nthe intent-to-add marks of %s could not be dropped: %s" % (
+                    done.stderr,
+                    " ".join(new),
+                    undo.stderr.strip(),
+                )
         text = (done.stdout + done.stderr).strip() or "committed %d review file(s): %s" % (
             len(rels),
             " ".join(rels),

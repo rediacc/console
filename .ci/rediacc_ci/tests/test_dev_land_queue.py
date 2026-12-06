@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import importlib
 import json
 import os
 import pathlib
@@ -11,7 +12,9 @@ import threading
 
 import pytest
 
+from rediacc_ci import paths as rc_paths
 from rediacc_ci.dev import land_queue as lq
+from rediacc_ci.dev import worktree_land_run
 from rediacc_ci.dev import worktree_lease as lease
 
 
@@ -1174,6 +1177,78 @@ def test_control_a_malformed_row_still_refuses_beside_the_null_admission(common,
     )
     with pytest.raises(lq.QueueRefusedError, match="reviews cannot be read"):
         lq.enqueue(common, ["L-1"], "me", None, spawn=no_spawn)
+
+
+# ---------------------------------------------------------------- a review-record commit never shows a batch a staged index (land queue entry 195)
+
+
+def _wl_review():
+    rc_paths.on_sys_path(rc_paths.hooks_stop_dir(rc_paths.CI_DIR.parent))
+    return importlib.import_module("wl_review")
+
+
+@pytest.fixture
+def records_repo(tmp_path, monkeypatch):
+    """A checkout with one tracked review record deleted and one new record written, the two paths `--review-commit` would record."""
+    repo = tmp_path / "live"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "1121-1")
+    _git(repo, "config", "user.name", "Fixture")
+    _git(repo, "config", "user.email", "fixture@example.invalid")
+    folder = repo / "agent" / "reviews" / "1121-1"
+    folder.mkdir(parents=True)
+    old, new = folder / ("%s.md" % ("1" * 40)), folder / ("%s.md" % ("2" * 40))
+    old.write_text("old\n", encoding="utf-8")
+    _git(repo, "add", "--", str(old))
+    _git(repo, "commit", "-q", "-m", "seed")
+    old.unlink()
+    new.write_text("new\n", encoding="utf-8")
+    wl_review = _wl_review()
+    monkeypatch.setattr(
+        wl_review, "branch_state", lambda _root, _branch, **_kw: {"dir": folder, "reviews": []}
+    )
+    monkeypatch.setattr(wl_review, "recordable", lambda _st: [new, old])
+    return repo, wl_review, old, new
+
+
+def _index_watch(repo):
+    """A `run` for `commit_reviews` that reads the checkout's index after every git call the way a land batch does (`worktree_land_run._dirty_index`)."""
+    seen = []
+
+    def run(cmd, **kw):
+        done = subprocess.run(cmd, check=kw.pop("check", False), **kw)
+        seen.append((cmd[3], worktree_land_run._dirty_index([repo])))
+        return done
+
+    return run, seen
+
+
+def test_a_review_record_commit_never_leaves_the_index_staged_between_its_calls(records_repo):
+    repo, wl_review, old, new = records_repo
+    run, seen = _index_watch(repo)
+    rc, text = wl_review.commit_reviews(str(repo), "1121-1", run=run, advance=None)
+    assert rc == 0, text
+    assert seen, "commit_reviews ran no git"
+    assert all(not dirty for _verb, dirty in seen), seen
+    names = _git(repo, "show", "--name-status", "--format=", "HEAD").splitlines()
+    want = ["D\t%s" % old.relative_to(repo), "A\t%s" % new.relative_to(repo)]
+    assert sorted(names) == sorted(want), names
+    assert _git(repo, "status", "--porcelain") == ""
+
+
+def test_control_a_refused_record_commit_drops_its_intent_to_add_marks(records_repo, tmp_path):
+    repo, wl_review, _old, new = records_repo
+    hooks = tmp_path / "hooks"
+    hooks.mkdir()
+    (hooks / "pre-commit").write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    (hooks / "pre-commit").chmod(0o755)
+    _git(repo, "config", "core.hooksPath", str(hooks))
+    run, seen = _index_watch(repo)
+    rc, _text = wl_review.commit_reviews(str(repo), "1121-1", run=run, advance=None)
+    assert rc != 0
+    assert all(not dirty for _verb, dirty in seen), seen
+    assert _git(repo, "ls-files", "--", str(new.relative_to(repo))) == "", "no mark is left"
+    assert _git(repo, "log", "--format=%s") == "seed"
 
 
 # ---------------------------------------------------------------- the automatic full check run and push (operator ruling #9f7d2560)
