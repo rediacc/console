@@ -206,6 +206,7 @@ def _ancestors(agent_id, transcript):
         import wl_roster
 
         return wl_roster.ancestors(agent_id, wl_roster.load_metas(path.parent))
+    # swallowed-failure-ok: [] means no ancestor chain could be read, so the report folds under the agent itself, the conservative attribution when the metas are unreadable.
     except Exception:
         return []
 

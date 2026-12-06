@@ -454,6 +454,7 @@ def stop_ledger_dir(root=CHECKOUT):
         import wl_store
 
         return wl_store.ledger_dir(root)
+    # swallowed-failure-ok: None means the ledger directory cannot be located, and the timing report then skips its stop-pair rows; a Stop hook report must never raise on a missing optional module.
     except Exception:
         return None
 

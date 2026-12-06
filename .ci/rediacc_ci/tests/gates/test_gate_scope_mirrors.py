@@ -163,6 +163,15 @@ def test_t1_untouched_copy_is_green_at_or_above_the_floors(gate):
         )
 
 
+def test_unknown_argument_is_refused_by_name(gate):
+    gate = Proving(gate)
+    with harness.temp_dir() as tmp:
+        root = build_root(gate, tmp)
+        result = run_gate(root, "--sf-no-such-flag")
+        gate.assert_exit(2, result, "an unknown switch exits 2")
+        gate.assert_eq("--sf-no-such-flag" in result.err, True, "stderr names the unknown switch")
+
+
 def test_t1_an_empty_tree_fails_loudly(gate):
     gate = Proving(gate)
     with harness.temp_dir() as tmp:

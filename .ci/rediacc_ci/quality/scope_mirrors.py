@@ -2048,6 +2048,8 @@ def main(argv: list[str] | None = None, root: pathlib.Path | None = None) -> int
     first_seed = "--first-seed" in args
     rest = [a for a in args if a not in ("--write-baseline", "--first-seed")]
     if rest or (first_seed and not write) or (target and write):
+        if rest:
+            print("unknown argument: " + " ".join(rest), file=sys.stderr)
         print(USAGE, file=sys.stderr)
         return 2
     rc = controls_first("scope mirrors", lambda: selftest(verbose=False))

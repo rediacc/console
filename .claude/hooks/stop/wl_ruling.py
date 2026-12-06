@@ -190,6 +190,7 @@ def settled(root, check_key, sig):
             if rule.get("check") == check_key and rule.get("sig") == sig:
                 return rule
         return None
+    # swallowed-failure-ok: None restores the behaviour a check had before rulings existed (warn), the safe direction for a hook that runs in every session.
     except Exception:
         # Safe to ignore: the module docstring's contract. None restores the behaviour a check had before rulings existed (warn), the safe direction for a hook that runs in every session.
         return None

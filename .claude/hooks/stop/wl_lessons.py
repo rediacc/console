@@ -193,6 +193,7 @@ def _loads(ctx):
     """True when the shared resolver loads, so `enforcer_state` can reuse its registry; a failure falls back to `pointer_problem`, which reports it as the dead pointer's reason."""
     try:
         ctx.registry()
+    # swallowed-failure-ok: False sends the pointer to pointer_problem, whose own registry call raises the same failure and returns it as the dead pointer reason.
     except Exception:
         # Safe to drop: False sends the pointer to `pointer_problem`, whose own registry call raises the same failure and returns it as the dead pointer's reason.
         return False

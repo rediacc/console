@@ -2169,6 +2169,7 @@ def mark_context_fresh(event, why):
         doc = S.load_state(wl, sid)
         doc["ctx_fresh"] = {"why": why, "at": C.stamp_now()}
         S.save_state(wl, sid, doc)
+    # swallowed-failure-ok: SessionStart is a short-lived process that never reaches the stop advisory, and losing the context marker only means the next judged stop prints the bare stamp instead of the full reason.
     except Exception:
         # Kept silent on purpose: SessionStart is a short-lived process that never reaches run_stop's advisory, and losing the marker only means the next judged stop prints the bare stamp instead of the full reason.
         pass

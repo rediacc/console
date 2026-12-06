@@ -527,8 +527,11 @@ def checklists_block(root):
         rel = _rel(root, path)
         try:
             p = parse_checklist(root, path)
-        except Exception:
-            lines.append("  %s [UNREADABLE] the Stop hook will block on this one" % rel)
+        except Exception as exc:
+            lines.append(
+                "  %s [UNREADABLE: %s: %s] the Stop hook will block on this one"
+                % (rel, type(exc).__name__, str(exc)[:120])
+            )
             continue
         malformed = bool(p["errors"])
         if not malformed and p["status"] not in CL_LIVE:

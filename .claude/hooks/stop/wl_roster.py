@@ -1483,6 +1483,7 @@ def _script_args(run, shellscan):
     argv = [str(a) for a in run.argv or []]
     try:
         kind, value = shellscan.program_parse(posixpath.basename(str(run.name or "")), argv)
+    # swallowed-failure-ok: A command the lexer cannot parse names no script argument, the contract of bash_write_paths; the fix-set subtraction it feeds only shrinks.
     except Exception:
         # Safe to ignore: a command the lexer cannot parse names no script argument, the contract of `bash_write_paths` ("an unlexable command writes nothing it can prove"); the fix-set subtraction it feeds only shrinks.
         return []
@@ -1512,6 +1513,7 @@ def bash_write_paths(cmd, cwd, root, strict=False, _depth=0):
         )  # the lexer's own walk, the same entry commit_policy.git_runs reads
         runs = list(analysis.runs)
         loose = shellscan.write_targets(cmd)
+    # swallowed-failure-ok: An unlexable command writes nothing it can prove, the contract of bash_write_paths, so the empty set is the answer and the subtraction it feeds only shrinks.
     except Exception:
         return set()
     base_cwd = str(cwd or root)
@@ -1854,6 +1856,7 @@ def _python_text(shellscan, run, cmd, cwd):
     """The program a Python run executes, as `shellscan.interpreter_program` reads it for the guards (#78afdc0b): the `-c` value in any spelling (`-Ic`, `-cCODE`), the heredocs only when it reads its program from stdin, or a script passed BY PATH. The reader this replaced took a bare `-c` only and added every heredoc in the command to every Python run, so `cat > notes.md <<EOF` quoting a write counted for `python3 tool.py`, while the script itself was never read. "" for a program it cannot read."""
     try:
         text, _kind = shellscan.interpreter_program(run, cmd, cwd)
+    # swallowed-failure-ok: An unparseable program proves no write, so the empty text is the answer and the writer-path subtraction it feeds only shrinks.
     except Exception:
         # Safe to ignore, for the reason in `_script_args`: an unparseable program proves no write, and the writer-path subtraction it feeds only shrinks.
         return ""

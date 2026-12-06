@@ -244,6 +244,7 @@ def _queue_sig_now(root) -> str | None:
     """The queue signature as it stands, for a compiled row's skip judgment: `current_queue_sig(root, None)`, the two-argument call `start_round` makes (None reads the review records), and None when the read raises, as `start_round` treats it: an unknown signature counts as moved."""
     try:
         return current_queue_sig(root, None)
+    # swallowed-failure-ok: None counts as a moved queue signature, as start_round treats it, so the compiled row is judged against an unknown signature and never skipped on a guess.
     except Exception:
         return None
 
@@ -1453,6 +1454,7 @@ def current_queue_sig(root, records=None) -> str | None:
     try:
         sigs = promoted_open_sigs(root)
         recs = gather_reviews(root) if records is None else records
+    # swallowed-failure-ok: None means the Promoted queue cannot be read and counts as moved, so a round is never skipped on a queue this read could not see.
     except Exception:
         return None
     return queue_sig(sigs, open_finding_ids(recs))
@@ -1521,6 +1523,7 @@ def capacity(
         return facts
     try:
         facts["mem_gb"] = (mem_gb or mem_available_gb)()
+    # swallowed-failure-ok: None memory reading yields mem_room for an unknown amount, the documented answer when the probe fails, and capacity then does not throttle on a guess.
     except Exception:
         facts["mem_gb"] = None
     facts["mem_room"] = mem_room(facts["mem_gb"])
@@ -1606,6 +1609,7 @@ def capacity(
         then = last.get("open_sig")
         try:
             now_sig = (sig_now or (lambda: current_queue_sig(root)))()
+        # swallowed-failure-ok: None signature makes facts["moved"] true just below, so an unreadable queue counts as movement and a refresh is allowed rather than skipped.
         except Exception:
             now_sig = None
         facts["moved"] = not then or not now_sig or then != now_sig
@@ -2173,6 +2177,7 @@ def start_round(
     ready_file.write_text(ready_text, encoding="utf-8")
     try:
         open_sig = (sig_now or (lambda: current_queue_sig(root, review_records)))()
+    # swallowed-failure-ok: None open_sig is recorded and the next round treats an unknown signature as moved, so nothing is skipped on a signature that could not be computed.
     except Exception:
         open_sig = None
     extra = {"ready_error": ready_error} if ready_error else {}

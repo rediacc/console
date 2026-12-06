@@ -493,6 +493,7 @@ def _ready_unstaffed(me: str, root) -> bool:
         )
         subject = W.staffing_subject(cap)
         return bool(subject["targets"] or subject["clusters"])
+    # swallowed-failure-ok: False means no ready work is claimed unstaffed, so the wake timer simply is not forced; a failed capacity read must not wedge the stop, and the next stop reads it again.
     except Exception:
         return False
 

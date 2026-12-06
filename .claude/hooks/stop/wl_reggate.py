@@ -813,6 +813,7 @@ def _diff_tree_files(root, sha):
     """
     try:
         files = C._git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).splitlines()
+    # swallowed-failure-ok: C._git already turns a git or spawn failure into an empty string, so this only guards a programming error, and [] is the documented answer for a non-tree-ish id.
     except Exception:
         # Safe to ignore: C._git already turns a git or spawn failure into "", so this only guards a programming error, and [] is the documented answer for an id that is not a tree-ish (a tick id) that every caller handles.
         return []
@@ -823,6 +824,7 @@ def _diff_tree_files(root, sha):
         files = C._git(
             root, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", sha
         ).splitlines()
+    # swallowed-failure-ok: C._git never raises on a git failure and [] is the documented answer, for the same reason as the first arm of this function.
     except Exception:
         # Safe to ignore, for the reason on the first arm: C._git never raises on a git failure, and [] is the documented answer.
         return []
