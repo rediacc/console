@@ -439,7 +439,7 @@ def test_a_git_show_of_a_root_level_file_with_the_scope_basename_keeps_the_deman
     assert PF.proof_evidenced(cli_demand, full) is True
 
 
-def test_a_proof_note_naming_a_longer_file_name_keeps_the_demand(tmp_path):
+def test_a_proof_note_naming_a_longer_file_name_or_path_keeps_the_demand(tmp_path):
     """`data.md` contains `a.md` but is another file (review b7a892fa.4); a note naming `a.md` as a word discharges."""
     a_demand = demand(scope="docs/a.md", instruction="Diff the page.")
     tick = ".claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF %s compared'"
