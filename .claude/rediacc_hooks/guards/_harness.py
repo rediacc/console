@@ -238,6 +238,10 @@ def run(argv, **options):
         stem is None
         or set(options) - modelled
         or options.get("stdin") not in (None, subprocess.PIPE)
+        # A file-object or fd target is not modelled: the child's output would be discarded instead of written there (review 90dcd593.1).
+        or options.get("stdout") not in (None, subprocess.PIPE, subprocess.DEVNULL)
+        or options.get("stderr")
+        not in (None, subprocess.PIPE, subprocess.DEVNULL, subprocess.STDOUT)
     ):
         return _real_run(argv, options)
     as_text = bool(
