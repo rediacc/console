@@ -22,8 +22,13 @@ const EN = JSON.parse(
   readFileSync(path.join(CLI_ROOT, 'src', 'i18n', 'locales', 'en', 'cli.json'), 'utf-8')
 ) as { errors: { agent: Record<string, string> } };
 const CONFIG_NAME = 'r5-e2e';
-// The retired override, spelled in pieces so the removed-name gate finds no literal here.
-const OLD_VAR = ['REDIACC', 'ALLOW', 'CONFIG', 'EDIT'].join('_');
+// The retired override, read from the removed-variable registry the removed-name gate itself enforces, so this test names no literal and tracks the registry entry (review 7a15ae09.2).
+const REGISTRY = JSON.parse(
+  readFileSync(path.join(CLI_ROOT, '..', '..', '.ci', 'config', 'removed-env-vars.json'), 'utf-8')
+) as { removed: { name: string; plan: string }[] };
+const OLD_VAR =
+  REGISTRY.removed.find((entry) => entry.plan === 'PLAN-rmcp-config-edit-removal.md')?.name ?? '';
+if (!OLD_VAR) throw new Error('the config-edit override is missing from removed-env-vars.json');
 
 const FIXTURE = {
   schemaVersion: 3,
