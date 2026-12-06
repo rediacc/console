@@ -6,7 +6,7 @@ The conformance run for this record is pending. `e2e.log` and `junit_01.xml` are
 
 The versions below are the repository pins at the time of writing, not measurements from a run.
 
-- Kubernetes distribution: k3s `1.37.2+k3s1`, embedded in renet (`private/renet/embed-assets.lock.json`). The Kubernetes minor is v1.37.
+- Kubernetes distribution: k3s `1.37.3+k3s1`, embedded in renet (`private/renet/embed-assets.lock.json`). The Kubernetes minor is v1.37.
 - Conformance runner: sonobuoy `0.57.5` (`.ci/config/pins.json`, entry `toolchain:sonobuoy`), mode `certified-conformance`.
 - renet and rdc versions: to be recorded from the release tag the run uses.
 
