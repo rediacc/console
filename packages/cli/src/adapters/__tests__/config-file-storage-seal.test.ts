@@ -159,6 +159,29 @@ describe('seal on next write (D5)', () => {
     expect(backup).toBe(await rawText());
   });
 
+  it('drops the pre-seal .bak when writing the sealed .bak fails (review 8b782117.2)', async () => {
+    await writeRaw(remoteFixture());
+    const realWrite = fs.writeFile.bind(fs) as (...a: unknown[]) => Promise<void>;
+    let backupWrites = 0;
+    // The first .bak write is the pre-write copy of the plaintext file; the second is the sealed overwrite that fails.
+    vi.spyOn(fs, 'writeFile').mockImplementation(((file: unknown, ...rest: unknown[]) => {
+      if (!String(file).endsWith('.bak')) return realWrite(file, ...rest);
+      backupWrites += 1;
+      return backupWrites === 1
+        ? realWrite(file, ...rest)
+        : Promise.reject(new Error('backup disk error'));
+    }) as never);
+
+    await expect(touchCache()).rejects.toThrow('backup disk error');
+
+    const leftover = await fs
+      .readFile(join(dir, `${NAME}.json.bak`), 'utf-8')
+      .catch(() => undefined);
+    expect(backupWrites).toBe(2);
+    expect(leftover).toBeUndefined();
+    expect(await rawText()).not.toContain(PRIVATE_KEY);
+  });
+
   it('stores the key before the rename and deletes it when the write does not land', async () => {
     await writeRaw(remoteFixture());
     const before = await rawText();

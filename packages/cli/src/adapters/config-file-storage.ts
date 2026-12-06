@@ -383,11 +383,18 @@ export class ConfigFileStorage {
       throw error;
     }
 
-    if (previousText !== null && sealIdentity(previous) !== sealIdentity(encrypted.encryption)) {
-      await writeBackup(this.getBackupPath(name), content);
-    }
-
+    // The rename landed, so the cache holds the new file whatever happens to the backup below.
     this.cache.set(name, encrypted);
+
+    if (previousText !== null && sealIdentity(previous) !== sealIdentity(encrypted.encryption)) {
+      try {
+        await writeBackup(this.getBackupPath(name), content);
+      } catch (error) {
+        // The `.bak` still holds the pre-seal bytes: a copy that stays one rename away from plaintext is worse than no copy, so drop it before the failure surfaces.
+        await removeIfPresent(this.getBackupPath(name)).catch(() => undefined);
+        throw error;
+      }
+    }
   }
 
   /**
