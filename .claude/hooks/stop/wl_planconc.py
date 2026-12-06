@@ -19,6 +19,8 @@ FIVE THINGS, each a pure function over parsed headers plus one reader of the liv
   brief_boxes / box_verdict       agent/plans/PLAN-box-lease-binding.md D5: a writer brief naming a box that is IN-FLIGHT in
                                   a lease or LANDED-AWAITING-TICK is refused with the land or judge command; the states
                                   come from `wl_boxaudit.bindings`, imported inside `box_reader` only.
+                                  A brief whose `Works-In-Lease:` names exactly the unlanded lease that holds an
+                                  IN-FLIGHT box is admitted: the follow-up finishes the slice there (#9f7d2560).
 
 SEALED. Reads no environment variable and imports only the standard library and `wl_plandeps` at import time; `wl_roster`, `wl_leasehelp` and `wl_core` are imported inside `live_plans`, and `wl_boxaudit` inside `box_reader`, the two functions that read the live world. `.ci/policy/worklist-env-registry.json` lists this file under `sealed_modules`, so an environment read added here is CI red: a knob that retuned what counts as an overlap would be an escape hatch by another name.
 """
@@ -75,6 +77,10 @@ BOX_REF_RE = re.compile(r"(PLAN-[A-Za-z0-9._-]+\.md)(?:#| \[)([0-9a-f]{8})(?![0-
 IN_FLIGHT = "IN-FLIGHT"
 LANDED_AWAITING_TICK = "LANDED-AWAITING-TICK"
 BOUND_STATES = (IN_FLIGHT, LANDED_AWAITING_TICK)
+# A brief's `Works-In-Lease: <id>` line: the writer works inside that lease's tree. The one parser of the line, the same pattern `block_writer_brief` checks the lease with; a box IN-FLIGHT in exactly that lease admits the brief (#9f7d2560: a half-done slice is finished in its own lease, not landed first).
+WORKS_IN_RE = re.compile(r"(?<![\w-])Works-In-Lease:[ \t]*`?([A-Za-z0-9][A-Za-z0-9_.-]*)")
+# A hold whose reason starts so marks a lease that never lands (`block_writer_brief.NEVER_LAND_PREFIX`), so no follow-up writer finishes a box inside it.
+NEVER_LAND_PREFIX = "do not land"
 
 
 # ---------------------------------------------------------------- globs: normalisation
@@ -574,9 +580,23 @@ def owns_line_problem(text: str) -> str | None:
 # ---------------------------------------------------------------- the boxes a brief names, and their binding states
 
 
-def brief_boxes(text: str) -> set[tuple[str, str]]:
-    """{(plan basename, sig8)} of every box the brief names as `PLAN-x.md#<sig8>` or `PLAN-x.md [<sig8>]` (PLAN-box-lease-binding D5)."""
-    return {(m.group(1), m.group(2)) for m in BOX_REF_RE.finditer(str(text or ""))}
+class BriefBoxes(set):
+    """The boxes a brief names, a set of (plan basename, sig8), carrying the brief's `Works-In-Lease` id as `works_in` ("" when it names none), so `box_verdict` reads it from what every caller already passes."""
+
+    works_in = ""
+
+
+def works_in_lease(text: str) -> str:
+    """The lease id of the brief's first `Works-In-Lease:` line, "" when there is none."""
+    m = WORKS_IN_RE.search(str(text or ""))
+    return m.group(1) if m else ""
+
+
+def brief_boxes(text: str) -> BriefBoxes:
+    """{(plan basename, sig8)} of every box the brief names as `PLAN-x.md#<sig8>` or `PLAN-x.md [<sig8>]` (PLAN-box-lease-binding D5), with the brief's `Works-In-Lease` id on `.works_in`."""
+    out = BriefBoxes((m.group(1), m.group(2)) for m in BOX_REF_RE.finditer(str(text or "")))
+    out.works_in = works_in_lease(text)
+    return out
 
 
 def _field(row, *names):
@@ -613,8 +633,30 @@ def bound_boxes(raw) -> dict[tuple[str, str], dict]:
             "landed": tuple(str(x[0] if isinstance(x, (list, tuple)) else x) for x in landed),
             "hold": _field(row, "hold"),
             "stranded": bool(_field(row, "stranded")),
+            "status": str(_field(row, "status") or ""),
         }
     return out
+
+
+def _never_land(hold) -> bool:
+    """A hold that marks its lease never-land: a `never` field, or a reason starting NEVER_LAND_PREFIX."""
+    if not hold:
+        return False
+    if not isinstance(hold, dict):
+        return str(hold).strip().lower().startswith(NEVER_LAND_PREFIX)
+    return bool(hold.get("never")) or str(hold.get("reason") or "").strip().lower().startswith(
+        NEVER_LAND_PREFIX
+    )
+
+
+def _finishes_in_lease(row, works_in: str) -> bool:
+    """True when the brief works inside exactly the unlanded lease that holds the box: the box is IN-FLIGHT there and that lease is not held never-land. A LANDED-AWAITING-TICK box, another lease, or no `Works-In-Lease` line is False."""
+    return bool(
+        works_in
+        and row["state"] == IN_FLIGHT
+        and row["lease"] == works_in
+        and not _never_land(row["hold"])
+    )
 
 
 def box_reader(root):
@@ -648,6 +690,8 @@ def _box_line(ref, row) -> str:
         if row["hold"]:
             line += ", held: %s" % row["hold"]
         line += "; land it first: ./run.sh worktree land %s --all --me <me>" % lease
+        if row["lease"] and not _never_land(row["hold"]):
+            line += ", or finish the slice inside it with `Works-In-Lease: %s` in the brief" % lease
         if row["stranded"]:
             line += " (its writer is gone and the tree is dirty: resume it with SendMessage first)"
         return line
@@ -658,8 +702,12 @@ def _box_line(ref, row) -> str:
     )
 
 
-def box_verdict(named, serving, read) -> Verdict:
-    """PLAN-box-lease-binding D5 as one decision: refuse (`box-bound`) when a box the brief names is IN-FLIGHT or LANDED-AWAITING-TICK, with the land or the judge command; admit a brief that names only a plan with a note listing that plan's bound boxes; admit with a note when `read` raises (fail open, loudly). `read` is a zero-argument reader of `wl_boxaudit.bindings`."""
+def box_verdict(named, serving, read, works_in=None) -> Verdict:
+    """PLAN-box-lease-binding D5 as one decision: refuse (`box-bound`) when a box the brief names is IN-FLIGHT or LANDED-AWAITING-TICK, with the land or the judge command; admit a brief that names only a plan with a note listing that plan's bound boxes; admit with a note when `read` raises (fail open, loudly). `read` is a zero-argument reader of `wl_boxaudit.bindings`.
+
+    `works_in` is the brief's `Works-In-Lease` id, by default `named.works_in` (`brief_boxes`). A box IN-FLIGHT in exactly that lease, not held never-land, is admitted with a note: the follow-up finishes the slice inside the lease that holds it (#9f7d2560). Any other lease, a landed box or no line refuses as before."""
+    if works_in is None:
+        works_in = str(getattr(named, "works_in", "") or "")
     named = {(b, s[:8]) for b, s in (named or ())}
     serving = set(serving or ())
     if not named and not serving:
@@ -675,8 +723,18 @@ def box_verdict(named, serving, read) -> Verdict:
             % (type(exc).__name__, str(exc)[:160]),
         )
     hits = sorted(ref for ref in named if ref in bound)
+    inside = [ref for ref in hits if _finishes_in_lease(bound[ref], works_in)]
+    hits = [ref for ref in hits if ref not in inside]
     if hits:
         return Verdict(False, "box-bound", tuple(_box_line(ref, bound[ref]) for ref in hits))
+    if inside:
+        return Verdict(
+            True,
+            "ok",
+            (),
+            "these boxes are in flight in lease %s, which this brief works in, so the slice is finished there before it lands: %s"
+            % (works_in, ", ".join("%s#%s" % ref for ref in sorted(inside))),
+        )
     plans = sorted(p for p in serving if not any(b == p for b, _s in named))
     lines = ["%s#%s %s" % (b, s, bound[(b, s)]["state"]) for b, s in sorted(bound) if b in plans]
     if lines:

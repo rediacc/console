@@ -1,0 +1,112 @@
+"""`wl_planconc.box_verdict` admits a brief that finishes an in-flight box inside the lease holding it (operator ruling #9f7d2560).
+
+Rule 8 of the spawn guard refused every brief naming a box IN-FLIGHT in an unlanded lease, so a half-done slice had to land before a follow-up writer could finish it. A brief whose `Works-In-Lease:` names exactly that lease is now admitted; another lease, a landed box, a lease held `do not land`, or no line still refuses. Plan names, signatures and lease ids here are synthetic.
+"""
+
+from __future__ import annotations
+
+from rediacc_hooks.tests import wlfix
+
+X = wlfix.import_wl("wl_planconc")
+
+PLAN = "PLAN-zz-synthetic.md"
+SIG = "0a1b2c3d"
+LEASE = "feedf00d-001"
+OTHER = "feedf00d-002"
+
+
+def bindings(state=X.IN_FLIGHT, lease=LEASE, hold=None):
+    row = {
+        "state": state,
+        "plan": "agent/plans/" + PLAN,
+        "sig": SIG,
+        "lease": lease,
+        "commits": 1,
+        "hold": hold,
+    }
+    if state == X.LANDED_AWAITING_TICK:
+        row["landed"] = ["c0ffee00c0ffee00"]
+    return lambda: {("agent/plans/" + PLAN, SIG): row}
+
+
+def brief(works_in=None):
+    text = "Plan-Box: %s#%s clauses=all\nOwns: docs/zz/**\n" % (PLAN, SIG)
+    if works_in:
+        text += "Works-In-Lease: %s\n" % works_in
+    return text
+
+
+def verdict(text, read):
+    return X.box_verdict(X.brief_boxes(text), {PLAN}, read)
+
+
+def test_brief_boxes_carries_the_works_in_lease_id():
+    got = X.brief_boxes(brief(LEASE))
+    assert got == {(PLAN, SIG)}
+    assert got.works_in == LEASE
+    assert X.brief_boxes(brief()).works_in == ""
+    assert X.works_in_lease("Works-In-Lease: `%s`" % LEASE) == LEASE
+
+
+def test_the_same_lease_is_admitted_with_a_note():
+    got = verdict(brief(LEASE), bindings())
+    assert got.allow, got
+    assert LEASE in got.note
+    assert "%s#%s" % (PLAN, SIG) in got.note
+
+
+def test_the_same_lease_is_admitted_through_spawn_verdict():
+    """The guard's call: `spawn_verdict` hands the brief's boxes, with their `works_in`, to `box_verdict`."""
+    xi = {PLAN: X.PlanX(PLAN, owns=("docs/zz/**",))}
+    text = brief(LEASE)
+    got = X.spawn_verdict(
+        {PLAN}, {}, xi.__getitem__, None, boxes=X.brief_boxes(text), bindings=bindings()
+    )
+    assert got.allow, got
+    refused = X.spawn_verdict(
+        {PLAN}, {}, xi.__getitem__, None, boxes=X.brief_boxes(brief()), bindings=bindings()
+    )
+    assert not refused.allow
+    assert refused.kind == "box-bound"
+
+
+def test_a_different_lease_is_refused():
+    got = verdict(brief(OTHER), bindings())
+    assert not got.allow
+    assert got.kind == "box-bound"
+    assert "land it first" in got.lines[0]
+
+
+def test_a_landed_box_is_refused_even_naming_its_lease():
+    got = verdict(brief(LEASE), bindings(state=X.LANDED_AWAITING_TICK))
+    assert not got.allow
+    assert got.kind == "box-bound"
+    assert "judge it first" in got.lines[0]
+
+
+def test_a_lease_held_do_not_land_is_refused():
+    got = verdict(
+        brief(LEASE), bindings(hold={"item": "abcd1234", "reason": "do not land -- superseded"})
+    )
+    assert not got.allow
+    assert got.kind == "box-bound"
+    assert "Works-In-Lease" not in got.lines[0]
+
+
+def test_an_ordinary_hold_still_admits_the_same_lease():
+    got = verdict(brief(LEASE), bindings(hold={"item": "abcd1234", "reason": "waiting on locales"}))
+    assert got.allow, got
+
+
+def test_no_trailer_is_refused_as_before_and_names_the_way_in():
+    got = verdict(brief(), bindings())
+    assert not got.allow
+    assert got.kind == "box-bound"
+    assert "land it first" in got.lines[0]
+    assert "Works-In-Lease: %s" % LEASE in got.lines[0]
+
+
+def test_an_explicit_works_in_argument_wins_over_the_brief():
+    named = X.brief_boxes(brief())
+    assert X.box_verdict(named, {PLAN}, bindings(), works_in=LEASE).allow
+    assert not X.box_verdict(X.brief_boxes(brief(LEASE)), {PLAN}, bindings(), works_in="").allow
