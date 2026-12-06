@@ -176,8 +176,9 @@ This plan is public: no customer name appears in it or in any tracked file. `acm
 - [x] V7 [live] Proxy and executor per company: separate container app and Durable Object, one company's token refused by the other's proxy, a console command runs, and the allowlist blocks a foreign IP while renewal still passes.
   Accept: `./run.sh enterprise proof proxy --bench` rc 0.
     (ticked) 2026-11-16T17:16:07Z by d778be9d: run: ./run.sh enterprise proof proxy --bench rc=0, 14 claims 0 broken log=/tmp/live-bench/ent-proxy.log
-- [ ] V8 [live] Cost and time per company and per release, from records and `cf_usage_report`, with the image rebuild measured and the Cloudflare limits re-read.
+- [x] V8 [live] Cost and time per company and per release, from records and `cf_usage_report`, with the image rebuild measured and the Cloudflare limits re-read.
   Accept: `./run.sh enterprise proof cost --bench` rc 0.
+    (ticked) 2026-12-06T10:53:12Z by d778be9d: run: PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile enterprise -- ./run.sh enterprise proof cost --bench rc=0, proof cost: 6 claim(s), 0 broken; deploy records exist, the live company record has an opaque id and a duration (182 s), appears in usage report, image rebuild measured 48 s, Cloudflare workers_scripts still 500, routes_per_zone still 1000; log=/tmp/live-bench/ent-cost.log
 - [ ] V9 [live] Renet order on a fleet VM: a mutating verb moves renet and a read-only verb does not, an executor refuses to upload, the previous renet renews against the new Worker, and the new renet renews against the previous Worker.
   Accept: `./run.sh enterprise proof renet --bench` rc 0.
 - [ ] V10 [live] GitHub path, after this workflow reaches the default branch: dispatch a release for a fake company, then grep the logs, the jobs API, the run API and the step summary for the fake name and hosts. Any hit fails the box, and the design changes before a real company rides it. This settles the visibility claim.

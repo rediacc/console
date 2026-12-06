@@ -2243,16 +2243,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 27,
+      "open": 6,
+      "done": 28,
       "open_sigs": [
         "0a6e5712",
         "0fbd62dc",
         "15f5537a",
         "3c1ed10a",
         "6f74d0b7",
-        "cc583290",
-        "f4b49503"
+        "cc583290"
       ],
       "done_sigs": [
         "096ada29",
@@ -2281,7 +2280,8 @@
         "cc2cb507",
         "cdf29e6f",
         "e74848b6",
-        "e8b5ad6f"
+        "e8b5ad6f",
+        "f4b49503"
       ]
     },
     "agent/plans/PLAN-enterprise-tenants.md": {

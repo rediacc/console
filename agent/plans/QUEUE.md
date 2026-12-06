@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 172 plans done, 2250 of 2931 boxes done (76%).
+Promoted: 1 of 172 plans done, 2251 of 2931 boxes done (76%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Promoted: 1 of 172 plans done, 2250 of 2931 boxes done (76%).
 | 23 | PLAN-renet-docker-running-semantics.md | 14/15 | 1 open |
 | 24 | PLAN-product-domain-rename.md | 26/28 | 2 open |
 | 25 | PLAN-website-routing-and-mail.md | 15/20 | 5 open |
-| 26 | PLAN-enterprise-isolation.md | 27/34 | 7 open |
+| 26 | PLAN-enterprise-isolation.md | 28/34 | 6 open |
 | 27 | PLAN-ciquick-green-then-batch.md | 7/7 | done |
 | 28 | PLAN-vmcheck-incremental.md | 2/3 | 1 open |
 | 29 | PLAN-ci-vm-image-followups.md | 0/2 | 2 open |

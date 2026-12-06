@@ -549,7 +549,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-elite-to-onprem-rename.md` | proposed | 94 | 18 | 1 | 29234 |
 | `agent/plans/PLAN-email-sender-separation.md` | approved | 267 | 6 | 12 | 48423 |
 | `agent/plans/PLAN-email-templates.md` | approved | 64 | 2 | 8 | 9714 |
-| `agent/plans/PLAN-enterprise-isolation.md` | executing | 220 | 7 | 27 | 41636 |
+| `agent/plans/PLAN-enterprise-isolation.md` | executing | 221 | 6 | 28 | 42086 |
 | `agent/plans/PLAN-enterprise-tenants.md` | approved | 488 | 15 | 32 | 68440 |
 | `agent/plans/PLAN-executor-account-routes.md` | executing | 91 | 3 | 5 | 27983 |
 | `agent/plans/PLAN-experience-feedback.md` | approved | 87 | 4 | 12 | 18415 |
@@ -703,7 +703,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11289 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 368 | 3 | 41 | 77976 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 91 | 2 | 15 | 15775 |
-| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 415 | 15 | 29 | 88028 |
+| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 416 | 15 | 29 | 88301 |
 | `agent/plans/PLAN-ui-themes.md` | approved | 78 | 6 | 0 | 18466 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 47 | 1 | 4 | 6616 |

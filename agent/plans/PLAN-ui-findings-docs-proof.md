@@ -229,6 +229,7 @@ Activity lists (Settings latest activity, Vault recent activity) show a sentence
   Depends on: B1.
   Needs: none
 - [x] B3 [writer] The triage per D3: `npm run docs:proof -- --triage` running one Sonnet agent per stale section (the code diff and the section text, a fixed prompt under scripts/docs-proof/prompts/), APPROVE writing the hash and the approval row, EDIT writing the proposal to the report only, verdicts cached by `(proof, oldHash, newHash)`; tests first with a stub model: an APPROVE stamps the frontmatter and appends one row, an EDIT changes no file, a cached pair makes no second call, and a reason under 40 characters is refused as a malformed verdict. Accept: `npx vitest run scripts/__tests__/check-docs-proofs-triage.test.ts` rc 0.
+  (corrected 2026-12-06, review finding db370dcc.2) The accept is `npx tsx scripts/__tests__/check-docs-proofs-triage.test.ts` rc 0: the repo root refuses vitest for scripts/, so the box's vitest line names a command that cannot run; the tsx harness is the same test file.
   Depends on: B2.
   Needs: none
     (ticked) 2026-12-06T10:47:34Z by d778be9d: landed 2e39cfd48d and 7f56c65fa8 (biome fix); scripts/docs-proof/triage.ts:61 parseVerdict refuses a reason under MIN_REASON 40, scripts/docs-proof/triage.ts:180 cache keyed by doc, proof, hashes and section, scripts/docs-proof/cli.ts:37 claude -p --model sonnet with scripts/docs-proof/prompts/triage.md; accept names vitest which the repo root refuses by design so the harness is tsx: npx tsx scripts/__tests__/check-docs-proofs-triage.test.ts rc=0, 32 of 32 cases
