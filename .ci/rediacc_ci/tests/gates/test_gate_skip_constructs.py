@@ -229,6 +229,49 @@ def test_a_new_local_only_entry_is_red(gate, tree):
     gate.log_pass("a new local-only entry is refused")
 
 
+def _append_entry(tree: pathlib.Path, *entries: str) -> None:
+    manifest = (tree / SC.MANIFEST_REL).read_text(encoding="utf-8")
+    _write(tree, SC.MANIFEST_REL, manifest.replace("];\n", "".join(entries) + "];\n"))
+    stage(tree)
+
+
+def test_a_new_local_only_command_with_gate_false_is_not_judged(gate, tree):
+    """The narrowing: `gate: false` in the entry's own block makes it a command (a builder, a triage entry), not a hidden test."""
+    _append_entry(
+        tree,
+        "  {\n    id: 'mobile',\n    gate: false,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
+    )
+    result = run_gate(tree)
+    gate.assert_exit(0, result, "a new local-only entry declaring gate: false")
+    gate.assert_not_contains(result.err, "id:mobile", "the command entry is not reported")
+    gate.log_pass("a gate: false local-only entry is a command and is not judged")
+
+
+def test_a_new_local_only_gate_with_gate_true_is_red(gate, tree):
+    _append_entry(
+        tree,
+        "  {\n    id: 'check:c',\n    gate: true,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
+    )
+    result = run_gate(tree)
+    gate.assert_exit(1, result, "a new local-only entry declaring gate: true")
+    gate.assert_contains(result.err, "id:check:c", "the gate entry by id")
+    gate.log_pass("a gate: true local-only entry without ASKED is refused")
+
+
+def test_a_neighbouring_gate_false_does_not_exempt_a_local_only_gate(gate, tree):
+    """The `gate: false` sits in the entry above, outside the local-only entry's own block: it must not be read as that entry's field."""
+    _append_entry(
+        tree,
+        "  {\n    id: 'gen:c',\n    gate: false,\n    ci: { kind: 'step' },\n  },\n",
+        "  {\n    id: 'check:c',\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
+    )
+    result = run_gate(tree)
+    gate.assert_exit(1, result, "a local-only gate after a gate: false neighbour")
+    gate.assert_contains(result.err, "id:check:c", "the gate entry by id")
+    gate.assert_not_contains(result.err, "id:gen:c", "the step entry is not reported")
+    gate.log_pass("a neighbour's gate: false is not mistaken for the entry's own")
+
+
 def test_agent_scratch_is_never_read(gate, tree):
     """The seeded tree holds a pytest.skip under agent/ (records and scratch): it is in no baseline and the gate is green."""
     gate.assert_eq(
