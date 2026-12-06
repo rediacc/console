@@ -299,6 +299,12 @@ def exception_problems(root, core, supersedes, works_in):
                 "`Works-In-Lease: %s` names a lease whose writer finished; cut a new lease"
                 % works_in
             )
+        elif _hold(store, works_in) is not None:
+            # A held lease is paused on purpose; the overlap check exempts the named lease, so the hold has to be checked here (review 35a72d00.1).
+            out.append(
+                "`Works-In-Lease: %s` names a held lease (%r); release the hold before a writer works inside it"
+                % (works_in, str((_hold(store, works_in) or {}).get("reason") or ""))
+            )
         else:
             try:
                 doc = json.loads(record.read_text(encoding="utf-8"))
