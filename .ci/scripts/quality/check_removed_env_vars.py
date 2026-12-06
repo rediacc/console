@@ -71,7 +71,8 @@ def load_config(root: pathlib.Path) -> tuple[list[str], dict[str, str]]:
 def excluded_by(rel: str, entry: str) -> bool:
     """True when `entry` (a path prefix, or an fnmatch pattern if it holds `*`) covers `rel`."""
     if "*" in entry:
-        return fnmatch.fnmatchcase(rel, entry)
+        # `*` stands for one path segment: fnmatch's own `*` also crosses `/`, which let an entry meant for `blog/<locale>/x.md` exempt `blog/<locale>/deeper/x.md`.
+        return rel.count("/") == entry.count("/") and fnmatch.fnmatchcase(rel, entry)
     return rel.startswith(entry)
 
 

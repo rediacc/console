@@ -99,6 +99,13 @@ def test_an_excluded_pattern_covers_its_file_in_every_locale_and_nothing_else(
     assert "post.md" not in done.stdout
 
 
+def test_an_excluded_pattern_does_not_reach_a_nested_path(tmp_path: pathlib.Path) -> None:
+    files = {"blog/de/post.md": NAME + "\n", "blog/de/x/post.md": NAME + "\n"}
+    done = run(repo(tmp_path, files, {"blog/*/post.md": "announcement"}))
+    assert done.returncode == 1, done.stdout
+    assert "blog/de/x/post.md:1" in done.stdout
+
+
 def test_a_split_spelling_passes(tmp_path: pathlib.Path) -> None:
     done = run(
         repo(tmp_path, {"src/a.test.ts": "const V = ['PLANTED', 'REMOVED', 'VAR'].join('_');\n"})
