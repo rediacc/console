@@ -73,7 +73,7 @@ export function registerOpsUpCommand(ops: Command, _program: Command): void {
           const flags = booleanFlags.filter(([v]) => v).map(([, f]) => f);
           if (options.os) flags.push('--os', options.os);
 
-          const windowsIds = options.windows ? parseWindowsIds(options.windows) : undefined;
+          const windowsIds = options.windows === undefined ? undefined : parseWindowsIds(options.windows);
 
           const backend = options.backend ? (options.backend as OpsBackend) : undefined;
           const exitCode = await withWindowsEnv(windowsIds, () =>

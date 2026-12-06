@@ -78,6 +78,14 @@ describe('rdc ops --windows and Windows clients in ops down', () => {
     expect(exit).toHaveBeenCalled();
   });
 
+  it('ops up --windows with an empty value is rejected, not dropped (review acab5930.1)', async () => {
+    spawn.mockImplementation(() => child());
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await run(['up', '--windows', '']);
+    expect(spawn).not.toHaveBeenCalled();
+    expect(exit).toHaveBeenCalled();
+  });
+
   it('ops down names the Windows clients that status reports', async () => {
     const status = JSON.stringify({
       vms: [
