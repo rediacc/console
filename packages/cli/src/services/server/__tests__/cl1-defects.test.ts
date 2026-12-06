@@ -40,12 +40,12 @@ describe('--image-file manifest', () => {
 });
 
 describe('the repo-create terms hint (review 45f1fed3.2, 45f1fed3.3)', () => {
-  it('is appended to a Terms of Service refusal', async () => {
+  it('is appended to a Terms of Service refusal', () => {
     const hinted = withTermsHint(new ServerError('rdc failed: Terms of Service not accepted'));
     expect((hinted as Error).message).toContain('commands.server.install.termsHint');
   });
 
-  it('is not appended to any other failure', async () => {
+  it('is not appended to any other failure', () => {
     const disk = new ServerError('rdc failed: No space left on device');
     expect(withTermsHint(disk)).toBe(disk);
     const other = new Error('boom');
