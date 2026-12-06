@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "bd5d59b98548525d"
+sourceHash: "3bd112e2416f8001"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -26,6 +26,8 @@ Rediacc authentifiziert Personen im Portal, Skripte und Agenten über API-Token 
 - **Verknüpfte Konten.** Ein unter **Einstellungen** verknüpftes Google-, GitHub-, Microsoft- oder GitLab-Konto meldet ohne Passwort an. Eine so gestartete Sitzung muss einen lokalen Faktor nachweisen, etwa einen Authenticator-Code, bevor sie Zugangsdaten ändert. Siehe [Single Sign-On und verknüpfte Konten](/de/docs/single-sign-on).
 
 Profil, Passwort und 2FA verwalten Sie unter [Aktivität, Sitzungen und Einstellungen](/de/docs/account-security-activity).
+
+Nachdem die 2FA-Einrichtung die Backup-Codes anzeigt, hält die Schaltfläche Codes gespeichert fest, dass sie aufbewahrt wurden. Beim erneuten Erzeugen der Codes entfällt die Bestätigung, und die Zeile Backup-Codes sind gespeichert in der Sicherheits-Checkliste folgt ihr. Inhaber einer Organisation sehen den Zwei-Faktor-Status der Mitglieder unter [Organisationssicherheit](/de/docs/organization-security).
 
 ## API-Token
 

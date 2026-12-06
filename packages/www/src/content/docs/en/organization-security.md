@@ -5,7 +5,6 @@ category: Guides
 tags:
   - account
   - security
-  - organization
 subcategory: account
 order: 13.2
 language: en

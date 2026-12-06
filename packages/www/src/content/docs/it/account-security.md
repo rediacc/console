@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: it
-sourceHash: "bd5d59b98548525d"
+sourceHash: "3bd112e2416f8001"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -26,6 +26,8 @@ Rediacc autentica le persone nel portale, gli script e gli agenti tramite token 
 - **Account collegati.** Un account Google, GitHub, Microsoft o GitLab collegato in **Impostazioni** accede senza password. Una sessione avviata così deve dimostrare un fattore locale, come un codice dell'app di autenticazione, prima di modificare le credenziali. Vedi [Single sign-on e account collegati](/it/docs/single-sign-on).
 
 Gestisci profilo, password e 2FA in [Attività, sessioni e impostazioni](/it/docs/account-security-activity).
+
+Dopo che la configurazione della 2FA ha mostrato i codici di backup, il pulsante Codici salvati registra che sono conservati. Rigenerare i codici cancella la conferma, e la riga I codici di backup sono salvati della checklist di sicurezza la segue. I proprietari di un'organizzazione vedono lo stato a due fattori dei membri in [Sicurezza dell'organizzazione](/it/docs/organization-security).
 
 ## Token API
 

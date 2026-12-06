@@ -25,6 +25,8 @@ Rediacc authenticates people in the portal, scripts and agents through API token
 
 Manage the profile, password and 2FA in [Activity, sessions and settings](/en/docs/account-security-activity).
 
+After two-factor setup shows the backup codes, the Codes saved button records that they are stored. Regenerating the codes clears the confirmation, and the security checklist row Backup codes are saved follows it. Organization owners see the two-factor status of members in [Organization Security](/en/docs/organization-security).
+
 ## API tokens
 
 API tokens authenticate machine-to-machine operations such as license activation and status checks.

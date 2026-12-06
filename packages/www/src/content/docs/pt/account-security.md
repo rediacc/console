@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: pt
-sourceHash: "bd5d59b98548525d"
+sourceHash: "3bd112e2416f8001"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -26,6 +26,8 @@ O Rediacc autentica as pessoas no portal, os scripts e os agentes através de to
 - **Contas associadas.** Uma conta Google, GitHub, Microsoft ou GitLab associada em **Configurações** inicia sessão sem palavra-passe. Uma sessão iniciada assim tem de provar um fator local, como um código da aplicação de autenticação, antes de alterar credenciais. Consulte [Início de sessão único e contas associadas](/pt/docs/single-sign-on).
 
 Gira o perfil, a palavra-passe e a 2FA em [Atividade, sessões e definições](/pt/docs/account-security-activity).
+
+Depois de a configuração da 2FA mostrar os códigos de backup, o botão Códigos guardados regista que estão guardados. Gerar os códigos de novo apaga a confirmação, e a linha Os códigos de backup estão guardados da lista de verificação de segurança acompanha-a. Os proprietários de uma organização veem o estado de dois fatores dos membros em [Segurança da organização](/pt/docs/organization-security).
 
 ## Tokens de API
 

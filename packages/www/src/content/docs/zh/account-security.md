@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: zh
-sourceHash: "bd5d59b98548525d"
+sourceHash: "3bd112e2416f8001"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -26,6 +26,8 @@ Rediacc 在门户中对用户进行认证，脚本和代理使用 API 令牌，C
 - **关联账号。** 在**设置**中关联的 Google、GitHub、Microsoft 或 GitLab 账号可免密码登录。以这种方式开始的会话，在更改凭据之前必须先证明一个本地因素，例如身份验证器代码。参见[单点登录与关联账号](/zh/docs/single-sign-on)。
 
 个人资料、密码和 2FA 在[活动、会话与设置](/zh/docs/account-security-activity)中管理。
+
+2FA 设置显示备份码后，“已保存备份码”按钮会记录备份码已保存。重新生成备份码会清除该确认，安全检查清单中的“备份码已保存”一行也随之变化。组织所有者可在[组织安全](/zh/docs/organization-security)查看成员的双因素状态。
 
 ## API 令牌
 

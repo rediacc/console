@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "bd5d59b98548525d"
+sourceHash: "3bd112e2416f8001"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -26,6 +26,8 @@ Rediacc, portaldaki kişileri, betikleri ve ajanları API token'ları ile, CLI'�
 - **Bağlı hesaplar.** **Ayarlar** bölümünden bağlanan bir Google, GitHub, Microsoft veya GitLab hesabı parolasız oturum açar. Bu yolla başlayan bir oturum, kimlik bilgilerini değiştirmeden önce kimlik doğrulama uygulaması kodu gibi yerel bir faktörü kanıtlamalıdır. Ayrıntılar için [Çoklu Oturum Açma ve Bağlı Hesaplar](/tr/docs/single-sign-on) sayfasına bakın.
 
 Profili, parolayı ve 2FA'yı [Etkinlik, oturumlar ve ayarlar](/en/docs/account-security-activity) sayfasından yönetin.
+
+2FA kurulumu yedek kodları gösterdikten sonra Kodlar kaydedildi düğmesi, bunların saklandığını işaretler. Kodları yeniden üretmek onayı siler ve güvenlik kontrol listesindeki Yedek kodlar kaydedildi satırı onayı izler. Kuruluş sahipleri üyelerin iki faktör durumunu [Kuruluş Güvenliği](/tr/docs/organization-security) sayfasında görür.
 
 ## API token'ları
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: et
-sourceHash: "bd5d59b98548525d"
+sourceHash: "3bd112e2416f8001"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -26,6 +26,8 @@ Rediacc autentib portaalis inimesi, skripte ja agente API tokenite kaudu ning CL
 - **Lingitud kontod.** Lehel **Seaded** lingitud Google'i, GitHubi, Microsofti või GitLabi konto võimaldab sisse logida ilma paroolita. Nii alanud seanss peab enne mandaatide muutmist tõendama kohalikku tegurit, näiteks autentimisrakenduse koodi. Vaata [Ühekordne sisselogimine ja lingitud kontod](/et/docs/single-sign-on).
 
 Halda profiili, parooli ja kaheastmelist autentimist lehel [Tegevus, seansid ja seaded](/et/docs/account-security-activity).
+
+Kui 2FA seadistus on varukoodid kuvanud, märgib nupp Koodid salvestatud, et need on talletatud. Koodide uuesti loomine tühistab kinnituse ning turvakontrollnimekirja rida Varukoodid on salvestatud järgib seda. Organisatsiooni omanikud näevad liikmete kaheastmelise autentimise olekut lehel [Organisatsiooni turvalisus](/et/docs/organization-security).
 
 ## API tokenid
 
