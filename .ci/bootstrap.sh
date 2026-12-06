@@ -665,9 +665,9 @@ install_pytest() {
     unwrap_pytest || return 1
     UV_TOOL_DIR="$TOOL_DIR" UV_TOOL_BIN_DIR="$TOOL_BIN_DIR" \
         "$uv" tool install --quiet --with "PyYAML==${PYYAML_VERSION}" "pytest==${PYTEST_VERSION}" || {
-        echo "${RED}bootstrap${NC}: uv tool install pytest failed" >&2
-        return 1
-    }
+            echo "${RED}bootstrap${NC}: uv tool install pytest failed" >&2
+            return 1
+        }
     [ -x "$TOOL_BIN_DIR/pytest" ] || {
         echo "${RED}bootstrap${NC}: uv reported success but $TOOL_BIN_DIR/pytest is not there" >&2
         return 1
@@ -687,9 +687,9 @@ install_xdist() {
     UV_TOOL_DIR="$TOOL_DIR" UV_TOOL_BIN_DIR="$TOOL_BIN_DIR" \
         "$uv" tool install --quiet --force \
         --with "pytest-xdist==${PYTEST_XDIST_VERSION}" --with "PyYAML==${PYYAML_VERSION}" "pytest==${PYTEST_VERSION}" || {
-        echo "${RED}bootstrap${NC}: uv tool install pytest-xdist failed" >&2
-        return 1
-    }
+            echo "${RED}bootstrap${NC}: uv tool install pytest-xdist failed" >&2
+            return 1
+        }
     # VERIFIED BY ASKING PYTEST, not by trusting uv's exit code. A plugin that
     # installed into the wrong environment, or that pytest refuses to load,
     # leaves `-n` failing at gate time with a message about an unknown option --
@@ -724,9 +724,9 @@ install_ruff() {
     # A separate uv tool from pytest, so neither install can reinstall or unpin the other.
     UV_TOOL_DIR="$TOOL_DIR" UV_TOOL_BIN_DIR="$TOOL_BIN_DIR" \
         "$uv" tool install --quiet --force "ruff==${RUFF_VERSION}" || {
-        echo "${RED}bootstrap${NC}: uv tool install ruff failed" >&2
-        return 1
-    }
+            echo "${RED}bootstrap${NC}: uv tool install ruff failed" >&2
+            return 1
+        }
     # Verified by asking the binary, not by trusting uv's exit code.
     got="$(toolchain_probe_version ruff "$TOOL_BIN_DIR/ruff" 2>/dev/null)"
     [ "$got" = "$RUFF_VERSION" ] || {
