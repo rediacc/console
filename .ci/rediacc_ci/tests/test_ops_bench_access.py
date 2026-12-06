@@ -178,7 +178,7 @@ def test_the_rule_blocks_without_a_custom_response():
         assert '"%s"' % host in expr
     # The exemption that keeps ops-telemetry-probe.yml working, and nothing wider.
     assert 'http.request.method eq "GET"' in expr
-    assert '"/account/api/v1/health" "/v1/health"' in expr
+    assert '"/account/api/v1/health" "/v1/health" "/account/api/v1/portal/me"' in expr
 
 
 def test_add_past_the_limit_evicts_the_oldest():
@@ -718,6 +718,9 @@ def test_the_rule_exempts_only_a_get_of_the_health_paths():
     stranger = "203.0.113.9"
     assert not _blocked(expr, method="GET", path="/v1/health", ip=stranger)
     assert not _blocked(expr, method="GET", path="/account/api/v1/health", ip=stranger)
+    assert not _blocked(expr, method="GET", path="/account/api/v1/portal/me", ip=stranger)
+    assert _blocked(expr, method="POST", path="/account/api/v1/portal/me", ip=stranger)
+    assert _blocked(expr, method="GET", path="/account/api/v1/portal/me/x", ip=stranger)
     assert _blocked(expr, method="POST", path="/v1/health", ip=stranger)
     assert _blocked(expr, method="GET", path="/v1/health/x", ip=stranger)
     assert _blocked(expr, method="POST", path="/account/api/v1/auth/login", ip=stranger)
