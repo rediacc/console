@@ -73,10 +73,23 @@ async function hashOnce(url: string, who: string): Promise<{ value: string } | F
   }
 }
 
+/** ghcr.io answers a public image to the anonymous bearer `QQ==` (base64 of ":"), and serves the index form of a multi-arch tag only to an Accept that names it. */
+const GHCR_HEADERS = {
+  Authorization: 'Bearer QQ==',
+  Accept: [
+    'application/vnd.oci.image.index.v1+json',
+    'application/vnd.docker.distribution.manifest.list.v2+json',
+    'application/vnd.oci.image.manifest.v1+json',
+    'application/vnd.docker.distribution.manifest.v2+json',
+  ].join(', '),
+};
+
 const headersFor = (url: string): Record<string, string> =>
   url.startsWith(`${WK_GH_API_BASE}/`)
     ? githubApiHeaders(USER_AGENT)
-    : { 'User-Agent': USER_AGENT };
+    : url.startsWith('https://ghcr.io/v2/')
+      ? { 'User-Agent': USER_AGENT, ...GHCR_HEADERS }
+      : { 'User-Agent': USER_AGENT };
 
 /** Ask once per URL for the life of the run: inspect and plan read the same listing. */
 function memo<T>(cache: Map<string, Promise<T>>, key: string, make: () => Promise<T>): Promise<T> {

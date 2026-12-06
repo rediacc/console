@@ -11,6 +11,7 @@
 import { isEntryPoint } from '../../entry-point.js';
 import '../driver.js';
 import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -20,6 +21,7 @@ import {
 } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { type ControlCase, runControls } from '../../controls.js';
 import { keyOf, type PinPlan, PlanRefused } from '../driver.js';
+import { type PinEntry, registryProblems } from '../registry.js';
 import { createToolchainDriver, TOOLCHAIN_MUTANTS, type ToolchainMutant } from './toolchain.js';
 import {
   ctxOf,
@@ -462,6 +464,170 @@ async function build(mutant: ToolchainMutant | null): Promise<ControlCase[]> {
       'wrangler: a toolchain.env without NPM_VERSION refuses the plan rather than planning an ambient npm',
       (noNpm.refused ?? '').includes('NPM_VERSION is missing'),
       noNpm.refused ?? 'a plan was returned'
+    );
+
+    // ---- the engine pins of PLAN-sma-foundation SF7: a ghcr image source and a Hugging Face file source ----
+    const COMPOSE = 'engine/compose.yml';
+    const FETCH = 'engine/fetch.env';
+    const IMG = 'ggml-org/llama.cpp';
+    const sha = (t: string): string => crypto.createHash('sha256').update(t).digest('hex');
+    const aiTree = (): string =>
+      makeTree(
+        [],
+        {
+          [COMPOSE]: `image: ghcr.io/${IMG}:server-cuda-b100@sha256:${hex('a')}\n`,
+          [FETCH]: `GEMMA_REVISION=${hex('b', 40)}\nGEMMA_SHA256=${hex('c')}\n`,
+        },
+        []
+      );
+    const ghcrEntry: PinEntry = {
+      id: 'image:fixture-engine',
+      kind: 'leaf',
+      name: 'fixture engine image',
+      driver: 'toolchain',
+      source: {
+        type: 'ghcr-image',
+        image: IMG,
+        repo: IMG,
+        tagPrefix: 'b',
+        imageTagPrefix: 'server-cuda-b',
+      },
+      safety: { mode: 'release-age', major: 'assisted' },
+      holds: [],
+      gates: [],
+      sites: [
+        {
+          repo: '.',
+          file: COMPOSE,
+          role: 'version',
+          match: 'server-cuda-b(?<value>\\d+)@sha256:',
+          expect: 1,
+        },
+        {
+          repo: '.',
+          file: COMPOSE,
+          role: 'sha256:image',
+          match: '@sha256:(?<value>[0-9a-f]{64})',
+          asset: 'server-cuda-b{version}',
+          expect: 1,
+        },
+      ],
+      derive: [],
+      literals: [],
+    };
+    const hfEntry: PinEntry = {
+      ...ghcrEntry,
+      id: 'model:fixture-gemma',
+      source: { type: 'hf-file', repo: 'fixture/gemma-GGUF', file: 'gemma-q4.gguf' },
+      sites: [
+        { repo: '.', file: FETCH, role: 'version', env: 'GEMMA_REVISION', expect: 1 },
+        {
+          repo: '.',
+          file: FETCH,
+          role: 'sha256:file',
+          env: 'GEMMA_SHA256',
+          asset: 'gemma-q4.gguf',
+          expect: 1,
+        },
+      ],
+    };
+    const MANIFEST = '{"schemaVersion":2,"manifests":[]}\n';
+    const ghcrAnswers = (have: boolean): Record<string, string | object> => ({
+      [`${GH}/repos/${IMG}/releases?per_page=50`]: [
+        release('b101', '2026-12-02T00:00:00Z'),
+        release('b100', '2026-12-01T00:00:00Z'),
+      ],
+      ...(have ? { [`https://ghcr.io/v2/${IMG}/manifests/server-cuda-b101`]: MANIFEST } : {}),
+    });
+    const aiCtx = (root: string) => ctxOf(root);
+    const gi = await createToolchainDriver(stubUpstream(ghcrAnswers(true)), mutant).inspect(
+      ghcrEntry,
+      aiCtx(aiTree())
+    );
+    add(
+      'ghcr-image: the build newer than the pinned one is offered, dated by its GitHub release',
+      gi.current === '100' &&
+        gi.releases.length === 1 &&
+        gi.releases[0].version === '101' &&
+        gi.releases[0].publishedMs === Date.parse('2026-12-02T00:00:00Z'),
+      JSON.stringify(gi)
+    );
+    const gp = await createToolchainDriver(stubUpstream(ghcrAnswers(true)), mutant).plan(
+      ghcrEntry,
+      gi.releases[0],
+      aiCtx(aiTree())
+    );
+    add(
+      'ghcr-image: the plan moves the tag and the manifest digest (the sha256 of the served manifest bytes) in one write, with no floating tag',
+      (textOf(gp, COMPOSE) ?? '') ===
+        `image: ghcr.io/${IMG}:server-cuda-b101@sha256:${sha(MANIFEST)}\n`,
+      textOf(gp, COMPOSE)
+    );
+    const gn = await createToolchainDriver(stubUpstream(ghcrAnswers(false)), mutant).inspect(
+      ghcrEntry,
+      aiCtx(aiTree())
+    );
+    add(
+      'ghcr-image: a build whose image is not pushed yet is skipped, never offered without its digest',
+      gn.releases.length === 0,
+      JSON.stringify(gn)
+    );
+    const HF = 'https://huggingface.co/api/models/fixture/gemma-GGUF';
+    const newRev = hex('d', 40);
+    const hfAnswers = (lfs: object | null): Record<string, string | object> => ({
+      [`${HF}/commits/main`]: [{ id: newRev, date: '2026-12-03T00:00:00.000Z' }],
+      [`${HF}/tree/${newRev}`]: [
+        { path: 'README.md', type: 'file' },
+        { path: 'gemma-q4.gguf', type: 'file', ...(lfs ? { lfs } : {}) },
+      ],
+    });
+    const hi = await createToolchainDriver(
+      stubUpstream(hfAnswers({ oid: hex('e') })),
+      mutant
+    ).inspect(hfEntry, aiCtx(aiTree()));
+    add(
+      'hf-file: a new main revision is offered as the one candidate, dated by its commit',
+      hi.releases.length === 1 &&
+        hi.releases[0].version === newRev &&
+        hi.releases[0].publishedMs === Date.parse('2026-12-03T00:00:00.000Z'),
+      JSON.stringify(hi)
+    );
+    const hp = await createToolchainDriver(stubUpstream(hfAnswers({ oid: hex('e') })), mutant).plan(
+      hfEntry,
+      hi.releases[0],
+      aiCtx(aiTree())
+    );
+    add(
+      'hf-file: the plan writes the revision and the LFS sha256 the tree records, fetching no weights',
+      (textOf(hp, FETCH) ?? '') === `GEMMA_REVISION=${newRev}\nGEMMA_SHA256=${hex('e')}\n`,
+      textOf(hp, FETCH)
+    );
+    let noLfs = '';
+    try {
+      await createToolchainDriver(stubUpstream(hfAnswers(null)), mutant).inspect(
+        hfEntry,
+        aiCtx(aiTree())
+      );
+    } catch (err) {
+      noLfs = (err as Error).message;
+    }
+    add(
+      'hf-file: a file the tree records without an LFS sha256 is refused, not pinned',
+      noLfs.includes('no LFS sha256'),
+      noLfs || 'inspect returned'
+    );
+    const wholeReg = (src: Record<string, unknown>): string[] => {
+      const reg = JSON.parse(live('.ci/config/pins.json'));
+      reg.entries.push({ ...ghcrEntry, source: src });
+      return registryProblems(reg);
+    };
+    add(
+      'registry: a ghcr-image source without imageTagPrefix and an hf-file source without file are refused',
+      wholeReg({ type: 'ghcr-image', image: IMG, repo: IMG }).some((p) =>
+        p.includes('imageTagPrefix')
+      ) &&
+        wholeReg({ type: 'hf-file', repo: 'fixture/gemma-GGUF' }).some((p) => p.includes('file')),
+      'no problem named the missing field'
     );
     const node = createToolchainDriver(stubUpstream({}), mutant);
     let why = '';

@@ -61,6 +61,7 @@ import {
 } from '../driver.js';
 import { idName, type PinEntry, type PinScope } from '../registry.js';
 import { pinnedNpm } from './npm.js';
+import { ghcrImageReleases, hfFileReleases } from './toolchain-ai-sources.js';
 import { assetName, checkSites, digestFor, hashSites } from './toolchain-plan.js';
 import {
   androidRepoVersions,
@@ -202,6 +203,8 @@ export function createToolchainDriver(
       return bare(await androidRepoVersions(up, s.package, who, current));
     if (s.type === 'github-release' && s.repo)
       return githubReleases(up, s.repo, s.tagPrefix ?? '', who, current);
+    if (s.type === 'ghcr-image') return ghcrImageReleases(up, s, who, current);
+    if (s.type === 'hf-file') return hfFileReleases(up, s, who, current);
     if (s.type === 'none') throw new Error(s.reason ?? 'the registry names no source');
     throw new Error(`the toolchain driver cannot read a ${s.type} source`);
   }
@@ -209,9 +212,11 @@ export function createToolchainDriver(
   async function inspect(entry: PinEntry, ctx: DriverContext): Promise<Inspection> {
     const current = leafCurrent(entry, ctx);
     const all = await foundFor(entry, current, ctx.root);
+    // A Hugging Face revision is a commit sha, which has no order: the reader already answers only a revision that is not the pinned one.
+    const ordered = entry.source.type === 'hf-file' ? all : newerThan(byNewest(all), current);
     return {
       current,
-      releases: newerThan(byNewest(all), current).map(
+      releases: ordered.map(
         (r): Release => ({
           version: r.version,
           publishedMs: r.publishedMs,

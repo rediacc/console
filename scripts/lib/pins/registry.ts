@@ -66,6 +66,8 @@ export const SOURCE_TYPES = [
   'android-repo',
   'quay-tags',
   'dockerhub',
+  'ghcr-image',
+  'hf-file',
   'none',
 ] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
@@ -100,6 +102,10 @@ export interface PinSource {
   module?: string;
   /** Image repository, for dockerhub and quay-tags. */
   image?: string;
+  /** The image tag up to the build number, for ghcr-image (`server-cuda-b`): the tag is `<imageTagPrefix><N>`. */
+  imageTagPrefix?: string;
+  /** The file path inside the repository, for hf-file. */
+  file?: string;
   /** Required for `none`: why no source is read, as a `BLOCKER:` line. */
   reason?: string;
 }
@@ -329,7 +335,10 @@ export function registryProblems(raw: unknown): string[] {
           if (why) bad(`${at}.source.reason`, `source none ${why}`);
         }
         if (
-          (src.type === 'github-release' || src.type === 'github-tags') &&
+          (src.type === 'github-release' ||
+            src.type === 'github-tags' ||
+            src.type === 'ghcr-image' ||
+            src.type === 'hf-file') &&
           (typeof src.repo !== 'string' || !GH_REPO.test(src.repo))
         )
           bad(`${at}.source.repo`, `${String(src.type)} needs an owner/repo`);
@@ -343,7 +352,22 @@ export function registryProblems(raw: unknown): string[] {
           bad(`${at}.source.package`, `${String(src.type)} needs a package name`);
         if (src.type === 'go-list' && (typeof src.module !== 'string' || src.module === ''))
           bad(`${at}.source.module`, 'go-list needs a module path');
-        for (const k of ['repo', 'tagPrefix', 'package', 'module', 'image', 'reason'])
+        if (src.type === 'ghcr-image')
+          for (const k of ['image', 'imageTagPrefix'])
+            if (typeof src[k] !== 'string' || src[k] === '')
+              bad(`${at}.source.${k}`, `ghcr-image needs \`${k}\``);
+        if (src.type === 'hf-file' && (typeof src.file !== 'string' || src.file === ''))
+          bad(`${at}.source.file`, 'hf-file needs a file path');
+        for (const k of [
+          'repo',
+          'tagPrefix',
+          'package',
+          'module',
+          'image',
+          'imageTagPrefix',
+          'file',
+          'reason',
+        ])
           if (src[k] !== undefined && typeof src[k] !== 'string')
             bad(`${at}.source.${k}`, 'must be a string');
       }
