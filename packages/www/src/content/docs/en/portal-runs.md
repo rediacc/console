@@ -25,7 +25,7 @@ Runs is the history of commands at **/account/console/runs**. Every command the 
 
 Four chips narrow the list. Exactly one is active at a time, and changing it starts the list again from the newest run:
 
-- **Mine** lists the runs the signed-in user started. It is the chip selected on arrival.
+- The first chip lists the runs the signed-in user started. It is selected on arrival.
 - **Team** lists the runs of the user's team.
 - **Running** lists the runs that are still in flight.
 - **Failed** lists the runs that ended in failure.

@@ -37,7 +37,7 @@ The output of a run is sealed under the organization's config key. While the con
 Once unlocked, a card lists:
 
 - **State**, as text and a badge.
-- **Run by**, either **You** or **A teammate**.
+- **Run by**, the signed-in user or a teammate.
 - **Started**, in the browser's local time.
 - **Duration**, or **In progress** while the run is still going.
 - **Error code**, for a run that failed.
