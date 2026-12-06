@@ -115,7 +115,7 @@ PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile cf-usage-report
     env PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers
 ```
 
-The gate is `npm run check:ci-cf-inventory` (`cf_leftovers --check`, step "Cloudflare inventory" of `.github/workflows/ci-quality.yml`; `check:ci-cf-inventory-readonly` is the pull-request variant, which refuses every non-GET request). It is red on a finding the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` does not hold, and on a registry row of a reapable class past its TTL. An unreadable listing or credentials the store refuses exit 2, and a machine with no bws store exits 77 (blocked), never green.
+The gate is `npm run check:ci-cf-inventory` (`cf_leftovers --check`, step "Cloudflare inventory" of `.github/workflows/ci-quality.yml`; the step "Cloudflare inventory (read-only)" of the same workflow runs `cf_leftovers --check --read-only` on pull requests, which refuses every non-GET request). It is red on a finding the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` does not hold, and on a registry row of a reapable class past its TTL. An unreadable listing or credentials the store refuses exit 2, and a machine with no bws store exits 77 (blocked), never green.
 
 The reaper deletes registered, expired rows of class `test`, `drill`, `lab` or `preview`, and nothing else:
 
