@@ -1,0 +1,102 @@
+/** The types an AI tool call is built from: the host's runner contract, the context, the result and the registry spec. */
+
+import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import type { DecisionNext } from '@rediacc/shared/policy';
+import type { RenetEvent } from '../../executor/types.js';
+import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
+import type { AgentGrantOverrides, authorize } from '../../serve/policy.js';
+import type { SessionPrincipal } from '../../serve/sessions.js';
+import type { AiToolGate } from '../guards/pipeline.js';
+import type { ResultScope } from '../result-store.js';
+
+/** One prepared command handed to the loop host's runner. */
+export interface AiToolRun {
+  prepared: PreparedCommand;
+  /** The model asked for `background`: each job returns its ticket at once. */
+  background: boolean;
+  /** Forwards one renet event of this call, for the `event` line tagged with its tool call id. */
+  onEvent: (event: RenetEvent) => void;
+  abortSignal?: AbortSignal;
+}
+
+/**
+ * What the AI tools run against, set by the loop host from the request's
+ * verified session and never from the request body.
+ */
+export interface AiToolContext {
+  /** The principal the account server resolved for the session. */
+  principal: SessionPrincipal;
+  /** The session config every call resolves its target in and runs against. */
+  config: RdcConfig;
+  /** The agent grant a grant-bound chat runs under; absent for a chat bound to none. */
+  agentGrant?: AgentGrantOverrides;
+  /** Dispatches an authorized command; the loop host passes `dispatchCommand` with its executor. */
+  run: (run: AiToolRun) => Promise<DispatchOutcome>;
+  /** The enforcement point of `decide`; the executor's own (`ServeDeps.authorize`) when a route passes it, else `authorize`. */
+  authorize?: typeof authorize;
+  /** Receives every renet event a call streams, with the call's id. */
+  onEvent?: (toolCallId: string, event: RenetEvent) => void;
+  /**
+   * The chat's autonomy gate and approval grants (autonomy.ts, approvals.ts), with the conversation
+   * facts the guard pipeline reads. Required, so a host that forgets it fails to compile: a host
+   * with no chat mode passes {@link MCP_GATE} or {@link TEST_GATE}, which name why.
+   */
+  gate: AiToolGate;
+  /** The conversation's stored results (result-store.ts); absent: views carry no handle. */
+  results?: ResultScope;
+}
+
+/** The result a tool hands back to the model. */
+export type AiToolResult =
+  | {
+      /**
+       * `warnings`: the command exited non-zero only because its result reports warnings
+       * (`isWarningsOnlyRun`), so the model reads findings to report, not a crash.
+       */
+      status: 'ok' | 'warnings' | 'failed';
+      exitCode: number;
+      errorCode?: string;
+      /** The compact view of the command's printed output, fenced (tool-results.ts). */
+      output: string;
+      /** The stored result's handle, for `result_query`. */
+      handle?: string;
+      /** Row count of the main table; absent for a result that is not a table. */
+      rows?: number;
+      /** The raw printed output, for the page only: {@link modelOutputOf} keeps it from the model. */
+      raw?: string;
+      /** The bounded first lines of the view, which the page sends back and the stored reply keeps. */
+      summary?: string;
+    }
+  | {
+      /** `decide()` refused it, or `prepareCommand` did (`COMMAND_REJECTED`); nothing ran. */
+      status: 'refused';
+      code: string;
+      reason: string;
+      next?: DecisionNext;
+    }
+  | {
+      /** `decide()` answered `needs_confirmation`, or the mode held the call; nothing ran and the turn ends. */
+      status: 'approval_required';
+      code: string;
+      reason: string;
+      next?: DecisionNext;
+      /** The exact command an approval covers; the approval token is bound to its hash. */
+      command: AiApprovalCommand;
+      risk: AiApprovalRisk;
+    };
+
+/** The opt-ins of an agent bound to no grant: none, so `decide()` sees `source: 'none'`. */
+export const NO_GRANT: AgentGrantOverrides = { allowGrandRepos: false, allowClusterOps: false };
+
+/** The registry fields a tool call needs (a subset of McpToolEntry). */
+export interface AiToolSpec {
+  /** Registry tool name, e.g. "repo_up". */
+  name: string;
+  /** The contract pathKey the tool runs, e.g. "repo up". */
+  command: string;
+  /** The tool may start a machine job, so it takes the `background` field. */
+  attachWindow: boolean;
+  /** JSON Schema of the tool arguments; its `properties` are the only fields a call may carry. */
+  inputSchema: Record<string, unknown>;
+}

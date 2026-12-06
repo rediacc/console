@@ -1,0 +1,173 @@
+/** Running one tool call: the policy answer, the guard pipeline, the dispatch and the shaped result. */
+
+import { isPreviewRun } from '@rediacc/shared/auth';
+import type { ContractCommand } from '@rediacc/shared/cli-contract';
+import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
+import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
+import type { DecisionTarget } from '@rediacc/shared/policy';
+import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
+import { authorize, PolicyDenied, resolveExecutorTarget } from '../../serve/policy.js';
+import { riskOf } from '../autonomy.js';
+import { unknownRefProblem } from '../config-refs.js';
+import {
+  type AiToolGate,
+  answerOf,
+  decideStep,
+  GATE_MISSING,
+  type GuardCall,
+  modeHold,
+  NO_CONVERSATION_FACTS,
+  runGuardChecks,
+  shapeGuardResult,
+  usableGate,
+} from '../guards/pipeline.js';
+import { shapeOutput } from '../tool-results.js';
+import { callTargetRef, prepareCall, type requestOf, targetFrom } from './request.js';
+import { type AiToolContext, type AiToolResult, type AiToolSpec, NO_GRANT } from './types.js';
+
+/** The text a run hands the model: what the command printed, else renet's output, then any error. */
+function printedOf(outcome: DispatchOutcome): string | undefined {
+  return outcome.stdoutBytes === undefined
+    ? [outcome.stdout, outcome.result.stdout].find((text) => text !== undefined && text !== '')
+    : `[${outcome.stdoutBytes.byteLength} bytes of binary output]`;
+}
+
+/** How a dispatched call ended: a success, a warnings-only result read from its envelope, or a failure. */
+export function runStatusOf(outcome: DispatchOutcome): 'ok' | 'warnings' | 'failed' {
+  if (outcome.result.success) return 'ok';
+  return isWarningsOnlyRun(printedOf(outcome), outcome.result.exitCode) ? 'warnings' : 'failed';
+}
+
+/** What the call printed; a failure adds its error and stderr, a warnings-only result does not. */
+function printedOutput(outcome: DispatchOutcome, status: 'ok' | 'warnings' | 'failed'): string {
+  const failure = status === 'failed' ? [outcome.result.error, outcome.stderr] : [];
+  return [printedOf(outcome), ...failure].filter(Boolean).join('\n');
+}
+
+/** authorize() for one call; null on `allow`, the `PolicyDenied` decision otherwise. */
+function policyAnswer(
+  ctx: AiToolContext,
+  entry: ContractCommand,
+  target: DecisionTarget,
+  machineName: string | undefined,
+  granted: boolean
+): PolicyDenied['decision'] | null {
+  try {
+    (ctx.authorize ?? authorize)({
+      principal: ctx.principal,
+      commandPath: entry.pathKey,
+      config: ctx.config,
+      target,
+      machineName,
+      // The agent principal: authorize() makes the principal an agent exactly when a grant is passed.
+      agentGrant: ctx.agentGrant ?? NO_GRANT,
+      ...(granted ? { confirmation: { granted: true } } : {}),
+    });
+    return null;
+  } catch (error) {
+    if (!(error instanceof PolicyDenied)) throw error;
+    return error.decision;
+  }
+}
+
+/**
+ * The checked call the guard pipeline reads, and the answer for it: null when it may run, the
+ * refusal or approval request otherwise. The slots run in Design 1's order (guards/registry.ts);
+ * two are core steps (guards/pipeline.ts) wired here because they consume grants. `decide` answers policy first; a
+ * confirmation it asks for is satisfied only by a grant an approved token left for exactly this
+ * command, consumed here so it runs once. `mode-hold` is the chat mode's hold on a call `decide()`
+ * allowed, cleared the same way unless it is a fix hold. A stop from any other slot is never
+ * cleared by a grant.
+ */
+async function decideCall(
+  ctx: AiToolContext & { gate: AiToolGate },
+  prepared: PreparedCommand,
+  request: ReturnType<typeof requestOf>,
+  toolCallId: string
+): Promise<{ answer: AiToolResult | null; call: GuardCall }> {
+  const { entry } = prepared;
+  const { gate } = ctx;
+  const { params, positionals } = request;
+  const machineName = targetFrom(entry.machineOption, entry.machinePositional, params, positionals);
+  const target = await resolveExecutorTarget(
+    entry,
+    callTargetRef(entry, request, machineName),
+    ctx.config
+  );
+  const command: AiApprovalCommand = { pathKey: entry.pathKey, params, positionals };
+  const risk = riskOf({
+    severity: entry.severity,
+    preview: isPreviewRun(entry, params),
+    target,
+    readsGrandOnly: entry.readsGrandOnly === true,
+  });
+  const call: GuardCall = {
+    toolCallId,
+    command,
+    entry,
+    target,
+    risk,
+    principal: ctx.principal,
+    config: ctx.config,
+    facts: gate.facts ?? NO_CONVERSATION_FACTS,
+  };
+  // A policy confirmation a grant satisfied: the mode's hold is not asked again for it.
+  const policy: { confirmedByGrant: boolean } = { confirmedByGrant: false };
+  const stop = await runGuardChecks(call, {
+    decide: () =>
+      decideStep(
+        gate,
+        call,
+        (granted) => policyAnswer(ctx, call.entry, target, machineName, granted),
+        ctx.config && unknownRefProblem(entry, params, positionals, ctx.config),
+        policy
+      ),
+    'mode-hold': async () =>
+      policy.confirmedByGrant ? null : modeHold(gate, command, await gate.hold(call)),
+  });
+  return { answer: stop ? answerOf(stop, command, risk) : null, call };
+}
+
+/** Run one tool call through the executor's path. */
+export async function runAiTool(
+  ctx: AiToolContext,
+  spec: AiToolSpec,
+  input: Record<string, unknown>,
+  call: { toolCallId: string; abortSignal?: AbortSignal }
+): Promise<AiToolResult> {
+  // The type requires the gate; a context that still reaches here without one (a JavaScript
+  // caller, a cast) is refused, never run as if no mode held anything.
+  const { gate } = ctx;
+  if (!usableGate(gate)) {
+    return {
+      status: 'refused',
+      code: GATE_MISSING,
+      reason: 'This tool call came with no gate, so it was not run.',
+    };
+  }
+  const checked = prepareCall(spec, input, undefined);
+  if ('status' in checked) return checked;
+  const { prepared, request } = checked;
+  const decided = await decideCall({ ...ctx, gate }, prepared, request, call.toolCallId);
+  if (decided.answer) return decided.answer;
+
+  const outcome = await ctx.run({
+    prepared,
+    background: request.background,
+    onEvent: (event) => ctx.onEvent?.(call.toolCallId, event),
+    ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
+  });
+  const { result } = outcome;
+  const status = runStatusOf(outcome);
+  return shapeGuardResult(decided.call, {
+    status,
+    exitCode: result.exitCode,
+    ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+    ...shapeOutput(printedOutput(outcome, status), {
+      tool: spec.name,
+      input,
+      status,
+      ...(ctx.results ? { results: ctx.results } : {}),
+    }),
+  });
+}
