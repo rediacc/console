@@ -82,11 +82,22 @@ def scan(
             while k + 1 < len(argv) and not argv[k + 1].startswith("--"):
                 k += 1
                 taken.append(argv[k])
-            if not taken:
+            if not taken or not all(t.strip() for t in taken):
                 return frozenset(seen), values, rest, "%s needs a value (%s)" % (arg, hint)
-            values[arg] = " ".join(taken)
+            spaced = [t for t in taken if any(c.isspace() for c in t)]
+            if spaced:
+                # The values are stored space-joined, so a value holding a space would read as several.
+                return (
+                    frozenset(seen),
+                    values,
+                    rest,
+                    "%s value %r holds whitespace (%s)" % (arg, spaced[0], hint),
+                )
+            values[arg] = " ".join(
+                taken
+            )  # a repeated flag keeps its last occurrence (pinned by the helper test)
         elif arg in valued:
-            if k + 1 >= len(argv) or argv[k + 1].startswith("--"):
+            if k + 1 >= len(argv) or argv[k + 1].startswith("--") or not argv[k + 1]:
                 return frozenset(seen), values, rest, "%s needs a value (%s)" % (arg, hint)
             k += 1
             values[arg] = argv[k]

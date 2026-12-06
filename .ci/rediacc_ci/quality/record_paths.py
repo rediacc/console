@@ -1667,6 +1667,11 @@ def selftest() -> int:
         True,
     )
     tally.check(
+        "args: an empty path for a valued flag is refused, not read as absent",
+        "--policy needs a path" in parse_args(["--policy", ""])[2],
+        True,
+    )
+    tally.check(
         "args: the known flags parse",
         parse_args(["--records-only", "--policy", "p.json"]),
         ({"--records-only"}, {"--policy": "p.json"}, ""),
@@ -1908,7 +1913,7 @@ def parse_args(argv: list[str]) -> tuple[set[str], dict[str, str], str]:
         if arg in SWITCHES:
             switches.add(arg)
         elif arg in VALUED:
-            if k + 1 >= len(argv) or argv[k + 1].startswith("--"):
+            if k + 1 >= len(argv) or argv[k + 1].startswith("--") or not argv[k + 1]:
                 return switches, values, "%s needs a path (%s)" % (arg, accepted)
             k += 1
             values[arg] = argv[k]

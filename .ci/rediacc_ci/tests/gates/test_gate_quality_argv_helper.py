@@ -142,6 +142,16 @@ def test_a_variadic_flag_takes_every_value_up_to_the_next_flag(gate):
     gate.log_pass("a variadic flag needs one value, and does not adopt an earlier bare word")
 
 
+def test_a_variadic_value_with_whitespace_is_refused_and_an_empty_valued_flag_too(gate):
+    spaced = GA.problem(["--paths", "a b", "c"], variadic=("--paths",))
+    gate.assert_contains(spaced, "holds whitespace", "joined storage cannot tell 'a b' from two")
+    blank = GA.problem(["--paths", ""], variadic=("--paths",))
+    gate.assert_contains(blank, "--paths needs a value", "an empty variadic value is no value")
+    empty = GA.problem(["--policy", ""], valued=("--policy",))
+    gate.assert_contains(empty, "--policy needs a value", "an empty valued argument is refused")
+    gate.log_pass("whitespace in a variadic value and an empty valued argument are refused")
+
+
 def test_the_entry_alias_imports_the_package_helper(gate):
     """An entry point that runs a module by path imports `_gate_args` beside `_cipath`; it must be the package helper, not a second copy."""
     probe = (
