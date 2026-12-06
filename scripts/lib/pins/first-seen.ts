@@ -84,8 +84,12 @@ export function indexedAtMs(
   if (seen === null) {
     // No history when the ledger was opened (a fresh checkout, CI): age by the build date for the whole run, even after an earlier key's record() created the file, so the gate can still fail there. With history, the version is first seen now.
     const history = ledger.known();
+    // A no-history run ages the version by its build date, so the sight it records is the build date too: recording `now` would make the next run on this checkout age the same version from today, one package with two publish dates (2026-12-04 on the first run, 2026-12-06 on every later one).
+    if (!history) {
+      ledger.record(key, buildMs);
+      return buildMs;
+    }
     ledger.record(key, nowMs);
-    if (!history) return buildMs;
     seen = nowMs;
   }
   return Math.max(buildMs, seen);

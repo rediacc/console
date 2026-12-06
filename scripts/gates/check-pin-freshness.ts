@@ -1409,6 +1409,17 @@ async function selftest(): Promise<number> {
         secondKey === Date.parse('2026-11-21T00:00:00Z'),
       `first ${firstKey}, second ${secondKey}`
     );
+    // One package, one publish date: the first run on a fresh checkout ages by the build date and records its sight; a second run on the same checkout must read the same date, not the day of the first run (the old code recorded `now`, so the second run dated libopenssl 2026-12-06 where the first said 2026-12-04).
+    const ledgerRerun = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
+    roots.push(ledgerRerun);
+    const rerunBuild = '2026-11-24T11:57:05Z';
+    const firstRun = await msysAt(rerunBuild, 'libzstd', ledgerRerun, '2026-11-28T12:00:00Z');
+    const secondRun = await msysAt(rerunBuild, 'libzstd', ledgerRerun, '2026-11-29T12:00:00Z');
+    add(
+      'msys2 (control): a rerun on the same checkout dates the package as the first run did (one package, one publish date)',
+      firstRun === Date.parse(rerunBuild) && secondRun === firstRun,
+      `first ${firstRun}, second ${secondRun}`
+    );
     const ledgerB = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
     roots.push(ledgerB);
     fs.mkdirSync(path.join(ledgerB, '.ci/cache/pins'), { recursive: true });
