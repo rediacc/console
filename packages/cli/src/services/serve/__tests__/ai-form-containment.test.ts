@@ -1,6 +1,6 @@
 /**
  * The cross-layer containment of a form card's secret (agent/plans/PLAN-ai-ask-form.md AF8, D4):
- * one sentinel typed into the card for `machine infra set --cf-dns-token` goes through the real
+ * one sentinel typed into the card for `config field set --new` goes through the real
  * chat, submit and resume routes, and is searched for, in its raw, base64, base64url and
  * URL-encoded spellings, in every surface the plan names: each model prompt the scripted provider
  * receives, the recorder's sealed plaintext, the run index events, the audit events, the telemetry
@@ -351,7 +351,7 @@ async function chatEvents(hono: Hono, body: unknown) {
 async function runFlow(userText: string) {
   const form = {
     title: 'DNS',
-    commands: [{ pathKey: 'machine infra set', values: { machine: 'm1' } }],
+    commands: [{ pathKey: 'config field set', values: { pointer: '/resources/machines/m1/port' } }],
   };
   const model = new MockLanguageModelV4({
     doStream: [
@@ -383,12 +383,12 @@ async function runFlow(userText: string) {
     formToken: card?.formToken,
     commands: [
       {
-        pathKey: 'machine infra set',
-        params: { 'cf-dns-token': MASKED },
-        positionals: { machine: 'm1' },
+        pathKey: 'config field set',
+        params: { pointer: '/resources/machines/m1/port', new: MASKED },
+        positionals: {},
       },
     ],
-    secrets: [{ command: 0, field: 'cf-dns-token', value: SENTINEL }],
+    secrets: [{ command: 0, field: 'new', value: SENTINEL }],
   });
   expect(submit.status).toBe(200);
   surfaces.page.push(submit.text);

@@ -13,6 +13,12 @@
  * left empty is not a problem (R2): the user may fill it, and a command still missing one is reported
  * `not_run` after the submit.
  *
+ * A command whose contract entry carries an MCP exclusion reason is refused unless it is on the permit
+ * list (GR18 of agent/plans/PLAN-sma-security-first.md, finding M3): what the hosted MCP surface
+ * withholds from an agent, a form proposed by the same agent does not hand back. The production list
+ * ({@link FORM_PERMIT_LIST}) is empty until the table of PLAN-sma-guardrails GR7 supplies its `permit`
+ * rows; a permit command that passes every check is named in the answer for the permit card.
+ *
  * A refusal answers the model inside the same step with every problem, so it can correct the call,
  * and no card shows. A clean check answers {@link FORM_SHOWN}; {@link stopOnForm} ends the turn after
  * that step, and the loop turns the call into the typed `form` event with the token the host mints
@@ -42,9 +48,17 @@ export const AI_FORM_REFUSED = 'AI_FORM_REFUSED';
 /** What `ask_form` answers within its own step when the card shows; the turn stops before the model reads it. */
 export const FORM_SHOWN = { status: 'form_shown' } as const;
 
+/**
+ * The commands a form may carry although their contract entry carries an MCP exclusion reason, by exact
+ * pathKey. Empty: every excluded command is refused until PLAN-sma-guardrails GR7's `permit` rows
+ * replace this list, and GR7's generator test pins that the two agree.
+ */
+export const FORM_PERMIT_LIST: ReadonlySet<string> = Object.freeze(new Set<string>());
+
 /** What `ask_form` answers the model. */
 export type AskFormResult =
   | typeof FORM_SHOWN
+  | { status: 'form_shown'; permit: number[] }
   | { status: 'refused'; code: typeof AI_FORM_REFUSED; problems: string[] };
 
 /** What the form check runs against: the chat's verified session, never the request body. */
@@ -131,6 +145,41 @@ async function policyProblem(
   }
 }
 
+/** Whether the contract withholds a command from the hosted MCP surface; any reason, even an empty one, counts. */
+function isMcpExcluded(entry: ContractCommand): boolean {
+  return entry.mcpExcludeReason !== undefined;
+}
+
+/**
+ * Why command `index` is refused for its MCP exclusion (GR18), or null when it carries none or the
+ * permit list names its exact pathKey. An unknown pathKey is the contract check's problem.
+ */
+function exclusionProblem(
+  input: AskFormInput,
+  index: number,
+  permit: ReadonlySet<string>
+): string | null {
+  const command = input.commands[index];
+  const entry = command ? getCommand(command.pathKey) : undefined;
+  if (!command || !entry || !isMcpExcluded(entry) || permit.has(entry.pathKey)) return null;
+  return `command ${index + 1} (${command.pathKey}) carries an MCP exclusion and a form cannot propose it: ${entry.mcpExcludeReason}; run it from the CLI`;
+}
+
+/**
+ * The indices of a form's commands that are MCP-excluded and admitted only by the permit list: the
+ * commands the page shows as a permit card. Empty with the production list.
+ */
+export function askFormPermits(raw: unknown, permit: ReadonlySet<string>): number[] {
+  const parsed = AskFormInputSchema.safeParse(raw);
+  if (!parsed.success) return [];
+  const permits: number[] = [];
+  parsed.data.commands.forEach((command, index) => {
+    const entry = getCommand(command.pathKey);
+    if (entry && isMcpExcluded(entry) && permit.has(entry.pathKey)) permits.push(index);
+  });
+  return permits;
+}
+
 /** Why the config or the policy refuses one command of a contract-clean form. */
 async function sessionProblems(
   ctx: AiFormToolContext,
@@ -154,9 +203,14 @@ async function sessionProblems(
 
 /**
  * Every problem of an `ask_form` input (D2): the tool schema, the contract (`formInputProblems`),
- * then per command the config names and the agent's policy. An empty list is a form that may show.
+ * the MCP exclusion (GR18), then per command the config names and the agent's policy. An empty list
+ * is a form that may show. `permit` defaults to the production list; only a test passes another.
  */
-export async function checkAskForm(ctx: AiFormToolContext, raw: unknown): Promise<string[]> {
+export async function checkAskForm(
+  ctx: AiFormToolContext,
+  raw: unknown,
+  permit: ReadonlySet<string> = FORM_PERMIT_LIST
+): Promise<string[]> {
   const parsed = AskFormInputSchema.safeParse(raw);
   if (!parsed.success) {
     return parsed.error.issues.map((issue) =>
@@ -167,22 +221,30 @@ export async function checkAskForm(ctx: AiFormToolContext, raw: unknown): Promis
   // Every problem at once: a contract problem does not hide the config and policy problems of the same form.
   const problems = [...formInputProblems(input, entryOf)];
   for (let index = 0; index < input.commands.length; index++) {
+    const excluded = exclusionProblem(input, index, permit);
+    if (excluded) problems.push(excluded);
     problems.push(...(await sessionProblems(ctx, input, index)));
   }
   return problems;
 }
 
-/** The `ask_form` tool of one chat, checked against its session before any card shows. */
-export function buildFormTool(ctx: AiFormToolContext): ToolSet {
+/**
+ * The `ask_form` tool of one chat, checked against its session before any card shows. A shown form
+ * that carries permit commands answers with their indices for the permit card.
+ */
+export function buildFormTool(
+  ctx: AiFormToolContext,
+  permit: ReadonlySet<string> = FORM_PERMIT_LIST
+): ToolSet {
   return {
     [ASK_FORM_TOOL]: tool({
       description: ASK_FORM_DESCRIPTION,
       inputSchema: AskFormInputSchema,
       execute: async (input): Promise<AskFormResult> => {
-        const problems = await checkAskForm(ctx, input);
-        return problems.length > 0
-          ? { status: 'refused', code: AI_FORM_REFUSED, problems }
-          : FORM_SHOWN;
+        const problems = await checkAskForm(ctx, input, permit);
+        if (problems.length > 0) return { status: 'refused', code: AI_FORM_REFUSED, problems };
+        const permits = askFormPermits(input, permit);
+        return permits.length > 0 ? { status: 'form_shown', permit: permits } : FORM_SHOWN;
       },
     }),
   };

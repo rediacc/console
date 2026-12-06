@@ -355,40 +355,44 @@ describe('POST /v1/ai/form', () => {
   it('refuses a user edit that names a machine the config does not hold, and runs nothing for it', async () => {
     const answer = await post(app(), {
       ...asked({
-        title: 'Domain',
-        commands: [{ pathKey: 'machine infra set', values: { machine: 'm1' } }],
+        title: 'Set up',
+        commands: [{ pathKey: 'machine setup', values: { name: 'm1' } }],
       }),
-      commands: [{ pathKey: 'machine infra set', params: {}, positionals: { machine: 'nope' } }],
+      commands: [{ pathKey: 'machine setup', params: {}, positionals: { name: 'nope' } }],
     });
     expect(states(answer.body)).toEqual(['refused']);
+    // machine setup carries no MCP exclusion, so the unknown name is the only reason.
+    expect((answer.body.commands as { why: string }[])[0]?.why).toMatch(/no machine "nope"/);
   });
 
   it('keeps a typed secret as a handle: never in the answer, the audit, or a grant key', async () => {
     const hono = app();
     const answer = await post(hono, {
       ...asked({
-        title: 'DNS',
-        commands: [{ pathKey: 'machine infra set', values: { machine: 'm1' } }],
+        title: 'Login user',
+        commands: [
+          { pathKey: 'config field set', values: { pointer: '/resources/machines/m1/port' } },
+        ],
       }),
       commands: [
         {
-          pathKey: 'machine infra set',
-          params: { 'cf-dns-token': MASKED },
-          positionals: { machine: 'm1' },
+          pathKey: 'config field set',
+          params: { pointer: '/resources/machines/m1/port', new: MASKED },
+          positionals: {},
         },
       ],
-      secrets: [{ command: 0, field: 'cf-dns-token', value: SENTINEL }],
+      secrets: [{ command: 0, field: 'new', value: SENTINEL }],
     });
     expect(states(answer.body)).toEqual(['approved']);
     expect(answer.text).not.toContain(SENTINEL);
     expect(JSON.stringify(audited)).not.toContain(SENTINEL);
     // The grant is bound to the masked command, never the filled one.
     const masked = {
-      pathKey: 'machine infra set',
-      params: { 'cf-dns-token': MASKED },
-      positionals: { machine: 'm1' },
+      pathKey: 'config field set',
+      params: { pointer: '/resources/machines/m1/port', new: MASKED },
+      positionals: {},
     };
-    const filled = { ...masked, params: { 'cf-dns-token': SENTINEL } };
+    const filled = { ...masked, params: { pointer: '/resources/machines/m1/port', new: SENTINEL } };
     expect(approvals.takeGrant(PRINCIPAL, 'conv-1', filled)).toBe(false);
     expect(approvals.takeGrant(PRINCIPAL, 'conv-1', masked)).toBe(true);
   });
@@ -530,8 +534,10 @@ async function chatEvents(hono: Hono, body: unknown) {
 describe('a form card end to end: asked, submitted with a secret, resumed', () => {
   it('shows the card, and the resume hands the model the result and never the secret', async () => {
     const form = {
-      title: 'DNS',
-      commands: [{ pathKey: 'machine infra set', values: { machine: 'm1' } }],
+      title: 'Login user',
+      commands: [
+        { pathKey: 'config field set', values: { pointer: '/resources/machines/m1/port' } },
+      ],
     };
     const input = JSON.stringify(form);
     const model = new MockLanguageModelV4({
@@ -563,12 +569,12 @@ describe('a form card end to end: asked, submitted with a secret, resumed', () =
         formToken: card?.formToken,
         commands: [
           {
-            pathKey: 'machine infra set',
-            params: { 'cf-dns-token': MASKED },
-            positionals: { machine: 'm1' },
+            pathKey: 'config field set',
+            params: { pointer: '/resources/machines/m1/port', new: MASKED },
+            positionals: {},
           },
         ],
-        secrets: [{ command: 0, field: 'cf-dns-token', value: SENTINEL }],
+        secrets: [{ command: 0, field: 'new', value: SENTINEL }],
       },
       OWNER_TOKEN
     );
