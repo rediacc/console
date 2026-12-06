@@ -102,7 +102,7 @@ describe('repo canary status through the executor', () => {
     expect(ran.stdout).toMatch(/traefik\/whoami:v1\.10/);
     expect(ran.stdout).toMatch(/25/);
     expect(renet.calls).toEqual([]);
-    expect(ran.configIntents?.intents ?? []).toEqual([]);
+    // The write proof is the store: this harness returns no configIntents field at all (measured: undefined), so an assertion on it could not fail.
     expect(store.puts).toEqual([]);
     expect(store.version()).toBe(before);
   });

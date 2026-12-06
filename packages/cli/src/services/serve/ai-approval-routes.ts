@@ -102,7 +102,7 @@ export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): vo
   });
 
   /**
-   * List one approval for the panel, with the allowance it asked for when it may keep one: an
+   * Record one approval (`ai.modes.recordApproved`) and mint the allowance it asked for when it may keep one: an
    * allowance only ever covers a caution command, so a grand or destructive one always asks.
    */
   function recordApproved(
