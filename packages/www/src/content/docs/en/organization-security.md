@@ -54,7 +54,7 @@ In the portal, a suspended member sees a setup screen linking to account setting
 
 ## Reminder mails
 
-Members without two-factor receive a mail when the requirement is enabled and again 7, 3 and 1 days before the deadline. One suspension notice follows the deadline. Owners and admins receive one digest at the deadline naming the suspended members. Each mail is sent once.
+Members without two-factor receive a mail when the requirement is enabled and again 7, 3 and 1 days before the deadline. A short grace period skips the reminders that would fall before the requirement is enabled: with a grace of 3 days the first mail is the 3-day reminder, and with 1 day it is the 1-day reminder. One suspension notice follows the deadline. Owners and admins receive one digest at the deadline naming the suspended members. Each mail is sent once.
 
 ## Restore access
 
