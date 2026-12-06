@@ -56,10 +56,27 @@ import {
   resolveExecutorTarget,
 } from '../serve/policy.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
-import { riskOf, UNGRANTABLE_HOLDS } from './autonomy.js';
+import { riskOf } from './autonomy.js';
 import { unknownRefProblem } from './config-refs.js';
+import {
+  type AiToolGate,
+  answerOf,
+  COMMAND_REJECTED,
+  decideStep,
+  GATE_MISSING,
+  type GuardCall,
+  modeHold,
+  NO_CONVERSATION_FACTS,
+  runGuardChecks,
+  shapeGuardResult,
+  usableGate,
+} from './guards/pipeline.js';
 import type { ResultScope } from './result-store.js';
 import { modelOutputOf, shapeOutput } from './tool-results.js';
+
+/** The gate seam lives with the guard pipeline (guards/pipeline.ts); its two types keep this path for their readers. */
+export type { AiGateCall, AiToolGate } from './guards/pipeline.js';
+export { COMMAND_REJECTED } from './guards/pipeline.js';
 
 /** The tool input field that asks for `--background`; not a contract option. */
 const BACKGROUND_FIELD = 'background';
@@ -103,33 +120,14 @@ export interface AiToolContext {
   authorize?: typeof authorize;
   /** Receives every renet event a call streams, with the call's id. */
   onEvent?: (toolCallId: string, event: RenetEvent) => void;
-  /** The chat's autonomy gate and approval grants (autonomy.ts, approvals.ts); absent: `decide()` alone. */
-  gate?: AiToolGate;
+  /**
+   * The chat's autonomy gate and approval grants (autonomy.ts, approvals.ts), with the conversation
+   * facts the guard pipeline reads. Required, so a host that forgets it fails to compile: a host
+   * with no chat mode passes {@link MCP_GATE} or {@link TEST_GATE}, which name why.
+   */
+  gate: AiToolGate;
   /** The conversation's stored results (result-store.ts); absent: views carry no handle. */
   results?: ResultScope;
-}
-
-/** One call `decide()` allowed, as the autonomy gate reads it. */
-export interface AiGateCall {
-  /** The model's id of the call; joins the judge's audit record to the run (`<conversation>:<toolCallId>`). */
-  toolCallId: string;
-  command: AiApprovalCommand;
-  entry: ContractCommand;
-  target: DecisionTarget;
-  risk: AiApprovalRisk;
-}
-
-/** The seam a chat host lends the tools: the mode's hold, and the grants approved tokens left. */
-export interface AiToolGate {
-  /** Whether the conversation's mode holds a call `decide()` allowed; null runs it. */
-  hold(call: AiGateCall): Promise<{ code: string; reason: string } | null>;
-  /** Consume the grant an approval left for exactly this command; false when there is none. */
-  takeGrant(command: AiApprovalCommand): boolean;
-  /**
-   * The fix hold of a call in a fix conversation (autonomy.ts `fixHold`), read before any grant is
-   * spent; absent or null outside a fix conversation.
-   */
-  fixHold?(call: AiGateCall): Promise<{ code: string; reason: string } | null>;
 }
 
 /** The result a tool hands back to the model. */
@@ -170,9 +168,6 @@ export type AiToolResult =
       command: AiApprovalCommand;
       risk: AiApprovalRisk;
     };
-
-/** The code of a call refused before policy: an undeclared field, or one `prepareCommand` refused. */
-export const COMMAND_REJECTED = 'COMMAND_REJECTED';
 
 /** The opt-ins of an agent bound to no grant: none, so `decide()` sees `source: 'none'`. */
 export const NO_GRANT: AgentGrantOverrides = { allowGrandRepos: false, allowClusterOps: false };
@@ -394,34 +389,22 @@ function policyAnswer(
 }
 
 /**
- * The refusal a call gets before any hold or grant: policy's, keeping its decision code (an unknown
- * name only adds its note, so a typo is still named), else an unknown machine or repository's.
- */
-function refusalFirst(
-  decision: PolicyDenied['decision'] | null,
-  unknownRef: string | false | undefined
-): AiToolResult | null {
-  if (decision && decision.verdict !== 'needs_confirmation') {
-    const { code, reason, next } = decision;
-    const said = unknownRef ? `${reason} ${unknownRef}` : reason;
-    return { status: 'refused', code, reason: said, ...(next ? { next } : {}) };
-  }
-  return unknownRef ? { status: 'refused', code: COMMAND_REJECTED, reason: unknownRef } : null;
-}
-
-/**
- * The answer for a prepared call: null when it may run, the refusal or approval request otherwise.
- * `decide()` answers first; a confirmation it asks for, or a hold the mode places on a call it
- * allowed, is satisfied only by a grant an approved token left for exactly this command, consumed
- * here so it runs once.
+ * The checked call the guard pipeline reads, and the answer for it: null when it may run, the
+ * refusal or approval request otherwise. The slots run in Design 1's order (guards/registry.ts);
+ * two are core steps (guards/pipeline.ts) wired here because they consume grants. `decide` answers policy first; a
+ * confirmation it asks for is satisfied only by a grant an approved token left for exactly this
+ * command, consumed here so it runs once. `mode-hold` is the chat mode's hold on a call `decide()`
+ * allowed, cleared the same way unless it is a fix hold. A stop from any other slot is never
+ * cleared by a grant.
  */
 async function decideCall(
-  ctx: AiToolContext,
+  ctx: AiToolContext & { gate: AiToolGate },
   prepared: PreparedCommand,
   request: ReturnType<typeof requestOf>,
   toolCallId: string
-): Promise<AiToolResult | null> {
+): Promise<{ answer: AiToolResult | null; call: GuardCall }> {
   const { entry } = prepared;
+  const { gate } = ctx;
   const { params, positionals } = request;
   const machineName = targetFrom(entry.machineOption, entry.machinePositional, params, positionals);
   const target = await resolveExecutorTarget(
@@ -436,50 +419,31 @@ async function decideCall(
     target,
     readsGrandOnly: entry.readsGrandOnly === true,
   });
-  const held = (code: string, reason: string, next?: DecisionNext): AiToolResult => ({
-    status: 'approval_required',
-    code,
-    reason,
-    ...(next ? { next } : {}),
+  const call: GuardCall = {
+    toolCallId,
     command,
+    entry,
+    target,
     risk,
+    principal: ctx.principal,
+    config: ctx.config,
+    facts: gate.facts ?? NO_CONVERSATION_FACTS,
+  };
+  // A policy confirmation a grant satisfied: the mode's hold is not asked again for it.
+  const policy: { confirmedByGrant: boolean } = { confirmedByGrant: false };
+  const stop = await runGuardChecks(call, {
+    decide: () =>
+      decideStep(
+        gate,
+        call,
+        (granted) => policyAnswer(ctx, call.entry, target, machineName, granted),
+        ctx.config && unknownRefProblem(entry, params, positionals, ctx.config),
+        policy
+      ),
+    'mode-hold': async () =>
+      policy.confirmedByGrant ? null : modeHold(gate, command, await gate.hold(call)),
   });
-
-  const decision = policyAnswer(ctx, entry, target, machineName, false);
-  const refused = refusalFirst(
-    decision,
-    ctx.config && unknownRefProblem(entry, params, positionals, ctx.config)
-  );
-  if (refused) return refused;
-  // A fix hold is read before any grant is spent, a policy confirmation's included: a grant an
-  // approval token left never stands in for a data-loss card or a team admin's plan approval.
-  const call: AiGateCall = { toolCallId, command, entry, target, risk };
-  const fixHeld = await ctx.gate?.fixHold?.(call);
-  if (fixHeld) return held(fixHeld.code, fixHeld.reason);
-  if (decision) {
-    if (!ctx.gate?.takeGrant(command)) return held(decision.code, decision.reason, decision.next);
-    const confirmed = policyAnswer(ctx, entry, target, machineName, true);
-    if (!confirmed) return null;
-    return { status: 'refused', code: confirmed.code, reason: confirmed.reason };
-  }
-  return grantedOrHeld(ctx, command, await ctx.gate?.hold(call), held);
-}
-
-/**
- * A mode's hold on a call `decide()` allowed: none runs it, a grant an approved token left for
- * exactly this command runs it once, and a fix hold (data loss, team admin) is never cleared by a
- * grant, only by the fix run context.
- */
-function grantedOrHeld(
-  ctx: AiToolContext,
-  command: AiApprovalCommand,
-  hold: { code: string; reason: string } | null | undefined,
-  held: (code: string, reason: string) => AiToolResult
-): AiToolResult | null {
-  if (!hold) return null;
-  if (UNGRANTABLE_HOLDS.has(hold.code)) return held(hold.code, hold.reason);
-  if (ctx.gate?.takeGrant(command)) return null;
-  return held(hold.code, hold.reason);
+  return { answer: stop ? answerOf(stop, command, risk) : null, call };
 }
 
 /** Run one tool call through the executor's path. */
@@ -489,11 +453,21 @@ export async function runAiTool(
   input: Record<string, unknown>,
   call: { toolCallId: string; abortSignal?: AbortSignal }
 ): Promise<AiToolResult> {
+  // The type requires the gate; a context that still reaches here without one (a JavaScript
+  // caller, a cast) is refused, never run as if no mode held anything.
+  const { gate } = ctx;
+  if (!usableGate(gate)) {
+    return {
+      status: 'refused',
+      code: GATE_MISSING,
+      reason: 'This tool call came with no gate, so it was not run.',
+    };
+  }
   const checked = prepareCall(spec, input, undefined);
   if ('status' in checked) return checked;
   const { prepared, request } = checked;
-  const held = await decideCall(ctx, prepared, request, call.toolCallId);
-  if (held) return held;
+  const decided = await decideCall({ ...ctx, gate }, prepared, request, call.toolCallId);
+  if (decided.answer) return decided.answer;
 
   const outcome = await ctx.run({
     prepared,
@@ -503,7 +477,7 @@ export async function runAiTool(
   });
   const { result } = outcome;
   const status = runStatusOf(outcome);
-  return {
+  return shapeGuardResult(decided.call, {
     status,
     exitCode: result.exitCode,
     ...(result.errorCode ? { errorCode: result.errorCode } : {}),
@@ -513,7 +487,7 @@ export async function runAiTool(
       status,
       ...(ctx.results ? { results: ctx.results } : {}),
     }),
-  };
+  });
 }
 
 /** The registry entries the AI may call: the ones the executor serves. */

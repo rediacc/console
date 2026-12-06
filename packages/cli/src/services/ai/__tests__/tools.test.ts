@@ -29,6 +29,7 @@ import { buildArgv, type DispatchOutcome } from '../../serve/command-dispatch.js
 import type { AgentGrantOverrides } from '../../serve/policy.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { autonomyHold } from '../autonomy.js';
+import { TEST_GATE } from '../guards/pipeline.js';
 import { runAiTurn } from '../loop.js';
 import {
   type AiToolContext,
@@ -108,7 +109,7 @@ function recorder(outcome: Partial<DispatchOutcome> = {}) {
 }
 
 function contextOf(overrides: Partial<AiToolContext> & Pick<AiToolContext, 'run'>): AiToolContext {
-  return { principal: OWNER, config: configWith(GRAND_OK), ...overrides };
+  return { principal: OWNER, config: configWith(GRAND_OK), gate: TEST_GATE, ...overrides };
 }
 
 const CALL = { toolCallId: 'call-1' };

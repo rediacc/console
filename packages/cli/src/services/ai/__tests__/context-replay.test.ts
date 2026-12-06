@@ -24,6 +24,7 @@ import { describe, expect, it } from 'vitest';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { ledgerOf } from '../context-trim.js';
+import { TEST_GATE } from '../guards/pipeline.js';
 import { runAiTurn } from '../loop.js';
 import { ResultStore, resultScopeOf } from '../result-store.js';
 import { estimateTokens } from '../result-view.js';
@@ -205,7 +206,7 @@ async function replayCurrent(
     const tools = withTurnMemo(
       {
         ...resultQueryTool(results),
-        ...buildAiTools({ principal: OWNER, config: CONFIG, run, results }),
+        ...buildAiTools({ principal: OWNER, config: CONFIG, run, results, gate: TEST_GATE }),
       },
       (name) => name === 'repo_list' || name === 'machine_repos'
     );

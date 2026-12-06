@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { LISTED_NAMES_MAX } from '../config-refs.js';
+import { TEST_GATE } from '../guards/pipeline.js';
 import { checkSuggestions, SuggestionBudget } from '../suggest.js';
 import {
   type AiToolContext,
@@ -82,7 +83,7 @@ function recorder() {
 }
 
 function contextOf(run: AiToolContext['run'], config = configWith()): AiToolContext {
-  return { principal: OWNER, config, run };
+  return { principal: OWNER, config, run, gate: TEST_GATE };
 }
 
 function spec(name: string): AiToolSpec {

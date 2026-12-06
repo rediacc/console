@@ -36,6 +36,7 @@ import { getMcpTool, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
+import { MCP_GATE } from '../ai/guards/pipeline.js';
 import { type AiToolResult, requestOf, runAiTool } from '../ai/tools.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
@@ -173,6 +174,7 @@ async function guarded(
         config: handle.config,
         agentGrant: handle.overrides,
         authorize: call.deps.authorize,
+        gate: MCP_GATE,
         run: async (run) => {
           captured = await dispatch(run);
           return captured;

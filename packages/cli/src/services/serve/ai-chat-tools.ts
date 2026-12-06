@@ -14,6 +14,7 @@ import {
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
 import { buildFormTool } from '../ai/form-tool.js';
+import type { AiConversationFacts } from '../ai/guards/pipeline.js';
 import { ProviderProfileError } from '../ai/provider.js';
 import {
   chatResultStore,
@@ -147,6 +148,13 @@ export interface ChatToolHost {
   conversationId: string;
   forward: (line: StreamLine) => void;
   gate: AiToolGate;
+  /**
+   * The turn's conversation facts the guard pipeline reads (guards/pipeline.ts): the user-authored
+   * texts and question-card answers, read from the stored conversation and never from the model,
+   * the turn id and the clock. Absent: the gate's own, else none, so a guard reading them finds no
+   * target named.
+   */
+  facts?: AiConversationFacts;
   /** Cancel one job of an aborted chat: authorized and audited as `job cancel`; never rejects. */
   cancelJob: (job: StartedJob) => void;
   /** The turn's single-use forensics read ticket, shared by every tool call of the turn (D8). */
@@ -259,6 +267,21 @@ function maskedGate(gate: AiToolGate): AiToolGate {
     ...(fixHold
       ? { fixHold: (call) => fixHold({ ...call, command: maskedCommand(call.command) }) }
       : {}),
+    ...(gate.facts ? { facts: gate.facts } : {}),
+  };
+}
+
+/** The gate a chat host's tool calls run under: its chat gate, carrying the turn's conversation facts. */
+export function chatGateOf(host: Pick<ChatToolHost, 'gate' | 'facts'>): AiToolGate {
+  const { gate } = host;
+  const facts = host.facts ?? gate.facts;
+  if (!facts) return gate;
+  const fixHold = gate.fixHold?.bind(gate);
+  return {
+    takeGrant: (command) => gate.takeGrant(command),
+    hold: (call) => gate.hold(call),
+    ...(fixHold ? { fixHold } : {}),
+    facts,
   };
 }
 
@@ -382,7 +405,7 @@ function unrunnable(host: ChatToolHost): AiToolContext {
     authorize: host.deps.authorize,
     run: () => Promise.reject(new Error('This tool call has no dispatcher.')),
     onEvent: (toolCallId, event) => host.forward({ kind: 'event', event, toolCallId }),
-    gate: host.gate,
+    gate: chatGateOf(host),
   };
 }
 

@@ -10,6 +10,7 @@ import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
+import { TEST_GATE } from '../guards/pipeline.js';
 import { runAiTurn } from '../loop.js';
 import { buildAiTools } from '../tools.js';
 import { ASK_FORM_TOOL, PLAN_TOOL, PRESENT_TOOL, UI_TOOL_NAMES, uiEventOf } from '../ui-tools.js';
@@ -55,6 +56,7 @@ describe('the UI tools', () => {
     expect(UI_TOOL_NAMES.has(ASK_FORM_TOOL)).toBe(true);
     expect(listProxyTools().some((t) => t.name === ASK_FORM_TOOL)).toBe(false);
     const built = buildAiTools({
+      gate: TEST_GATE,
       principal: {
         orgId: 'o',
         teamId: null,

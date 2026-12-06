@@ -23,6 +23,7 @@ import { type ModelMessage, simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { ledgerOf } from '../../ai/context-trim.js';
+import { TEST_GATE } from '../../ai/guards/pipeline.js';
 import { runAiTurn } from '../../ai/loop.js';
 import { ResultStore, resultScopeOf } from '../../ai/result-store.js';
 import { buildAiTools } from '../../ai/tools.js';
@@ -106,7 +107,7 @@ async function turnOn(
   const events: AiEvent[] = [];
   await runAiTurn({
     model: mock,
-    tools: buildAiTools({ principal: OWNER, config: CONFIG, run, results }),
+    tools: buildAiTools({ principal: OWNER, config: CONFIG, run, results, gate: TEST_GATE }),
     messages,
     context: ledgerOf(results.list()),
     emit: (event) => events.push(event),
