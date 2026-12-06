@@ -291,6 +291,31 @@ class Runner:
         return rc
 
 
+def _own_gitlink(plan, row) -> bool:
+    """True when `row`, a `git status --porcelain=v2` row of the lease's console tree, is only the gitlink of a submodule this lease picks, staged at the lease's own submodule tip (lease d778be9d-706, queue entries 263 and 270: `1 M. S... 160000 160000 160000 a25285d4... 5d30392e... private/account`, deferred twice as uncommitted work). The landing commits that gitlink itself (`_land_gitlink`, after the submodule picks), so the row holds nothing the landing would lose. Kept, and so refused: a gitlink at any other commit, one also changed in the worktree, one whose submodule tree is itself dirty or moved (flags other than `S...`), and a submodule the lease picks nothing in."""
+    fields = row.split(" ", 8)
+    if len(fields) != 9 or fields[0] != "1" or fields[1] != "M." or fields[2] != "S...":
+        return False
+    if fields[3:6] != ["160000", "160000", "160000"]:
+        return False
+    staged, path = fields[7], fields[8]
+    return any(key == path and shas and shas[-1] == staged for key, _d, shas in plan.subs)
+
+
+def foreign_dirty(plan, rows, emit=print) -> tuple:
+    """`rows` without the lease's own staged gitlinks (`_own_gitlink`), each named in one `note:` line; what stays is uncommitted work the landing refuses."""
+    kept = []
+    for row in rows:
+        if _own_gitlink(plan, row):
+            emit(
+                "note: lease %s: the staged gitlink %s is the lease's own submodule tip, which the landing commits itself"
+                % (plan.lease_id, row.split(" ", 8)[-1])
+            )
+        else:
+            kept.append(row)
+    return tuple(kept)
+
+
 def _dirty_index(dirs):
     return [str(d) for d in dirs if git(d, "diff", "--cached", "--quiet").returncode != 0]
 
@@ -1829,6 +1854,7 @@ def land_all(
     """
     run = Runner(emit)
     dirs = [plan.live, *(d for _k, d, _s in plan.subs)]
+    lease_dirty = foreign_dirty(plan, lease_dirty, emit)
     if lease_dirty:
         emit(
             "refused: the lease has uncommitted work (%s); commit or discard it first"
@@ -2070,6 +2096,13 @@ def land_batch(
     if len(lives) != 1:
         emit("refused: the leases land into different checkouts (%s)" % ", ".join(sorted(lives)))
         return 1
+    # The lease's own staged gitlink is no uncommitted work: the landing commits it after the submodule picks (lease d778be9d-706).
+    leases = [
+        item._replace(lease_dirty=foreign_dirty(item.plan, item.lease_dirty, emit))
+        if item.lease_dirty and not item.refused
+        else item
+        for item in leases
+    ]
     # Item #78ffd3fa: a dirty or mid-rebase lease is deferred alone, and the rest of the batch lands; finding #00f1f59a: so is a lease whose commits `land_plan` refused.
     dirty = [item.plan.lease_id for item in leases if item.lease_dirty or item.refused]
     for item in leases:

@@ -2579,6 +2579,78 @@ def test_batch_of_only_dirty_leases_lands_nothing_and_exits_1(repo, tmp_path):
     assert runs.rows() == []
 
 
+# ---- lease d778be9d-706: the lease's own staged gitlink is no uncommitted work ----
+#
+# Queue entries 263 and 270 deferred lease d778be9d-706 twice with "uncommitted work (1 M. S... 160000 160000 160000 a25285d4... 5d30392e... private/account)": the lease tree's index staged the account gitlink at the lease's own account commit, the very commit the landing picks and whose gitlink it commits itself.
+
+
+def _sub_lease(repo, lease_id, staged=None):
+    """A submodule `sub` tracked by the live checkout, one lease commit in it, and the `BatchLease` whose lease tree stages the gitlink at `staged` (the lease's own submodule tip when None)."""
+    sub = make_sub(repo)
+    sh(repo, "add", "--", "sub")
+    sh(repo, "commit", "-q", "-m", "chore: track sub", "--", "sub")
+    base = sh(sub, "rev-parse", "HEAD")
+    sha = new_lease_commit(sub, {"s2.txt": "lease\n"}, NONE_BOX)
+    row = "1 M. S... 160000 160000 160000 %s %s sub" % (base, staged or sha)
+    calls = Calls(repo)
+    plan = run.LandPlan(repo, lease_id, [("sub", sub, [sha])], [], {sha: NONE_BOX})
+    return run.BatchLease(plan, calls.steps(), "agent-%s" % lease_id, (row,)), calls, sub, sha
+
+
+def test_batch_lands_a_lease_whose_own_submodule_tip_is_staged_as_its_gitlink(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    item, calls, sub, _sha = _sub_lease(repo, "l1")
+    rc, lines = land_batch([item], gates=gates)
+    assert rc == 0, lines
+    assert not [line for line in lines if line.startswith("deferred:")], lines
+    assert (
+        "note: lease l1: the staged gitlink sub is the lease's own submodule tip, which the landing commits itself"
+        in lines
+    ), lines
+    assert (sub / "s2.txt").read_text() == "lease\n"
+    assert sh(repo, "rev-parse", "HEAD:sub") == sh(sub, "rev-parse", "HEAD")
+    assert calls.ran == FULL, lines
+
+
+def test_batch_defers_a_lease_whose_staged_gitlink_is_no_commit_it_picks(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    foreign = "f" * 40
+    item, calls, sub, _sha = _sub_lease(repo, "l1", staged=foreign)
+    head, sub_head = sh(repo, "rev-parse", "HEAD"), sh(sub, "rev-parse", "HEAD")
+    rc, lines = land_batch([item], gates=gates)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("deferred: lease l1: uncommitted work (1 M. S...") and foreign in line
+        for line in lines
+    ), lines
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert sh(sub, "rev-parse", "HEAD") == sub_head
+    assert calls.ran == []
+
+
+def test_all_lands_a_lease_whose_own_submodule_tip_is_staged_and_refuses_a_foreign_one(
+    repo, tmp_path
+):
+    item, _calls, sub, sha = _sub_lease(repo, "lease1", staged="e" * 40)
+    narrow, _runs = fake_narrow(tmp_path)
+    run_lines: list[str] = []
+    kw = {"shard_check": NOOP_GATE, "after": lambda _live, _me, **_kw: 0, "narrow": narrow}
+    rc = run.land_all(
+        item.plan, "d778", item.steps, emit=run_lines.append, lease_dirty=item.lease_dirty, **kw
+    )
+    assert rc == 1
+    assert any(line.startswith("refused: the lease has uncommitted work") for line in run_lines), (
+        run_lines
+    )
+    own = (item.lease_dirty[0].rsplit(" ", 2)[0] + " %s sub") % sha
+    run_lines.clear()
+    rc = run.land_all(
+        item.plan, "d778", item.steps, emit=run_lines.append, lease_dirty=(own,), **kw
+    )
+    assert rc == 0, run_lines
+    assert sh(repo, "rev-parse", "HEAD:sub") == sh(sub, "rev-parse", "HEAD")
+
+
 @pytest.mark.parametrize("ids", [[], ["l1", "l1"]])
 def test_batch_refuses_no_lease_and_a_repeated_lease(repo, ids):
     items = []
