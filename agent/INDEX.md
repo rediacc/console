@@ -491,7 +491,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-backup-toc-exact-opt-in.md` | proposed | 77 | 7 | 3 | 12893 |
 | `agent/plans/PLAN-box-lease-binding.md` | approved | 125 | 8 | 3 | 29585 |
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
-| `agent/plans/PLAN-canary-on-clusters.md` | proposed | 70 | 3 | 5 | 15561 |
+| `agent/plans/PLAN-canary-on-clusters.md` | proposed | 72 | 5 | 5 | 16821 |
 | `agent/plans/PLAN-cf-token-hardening.md` | draft | 62 | 5 | 3 | 10186 |
 | `agent/plans/PLAN-chat-surface.md` | approved | 116 | 14 | 0 | 31670 |
 | `agent/plans/PLAN-chat-sync-share.md` | approved | 58 | 1 | 6 | 17694 |
@@ -510,7 +510,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 66 | 1 | 16 | 11373 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 168 | 13 | 17 | 46943 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 66 | 1 | 6 | 15714 |
-| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 78 | 10 | 6 | 21141 |
+| `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 80 | 12 | 6 | 22403 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |

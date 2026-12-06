@@ -211,3 +211,7 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-identity-sso.md","sig":"fec26fa2","clause":"all","state":"landed","ref":"24c6399b3d191f96e9f0f73689cf7810ff16d9a2","at":"2026-12-04T08:21:38Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-config-modes.md","sig":"29d77cea","clause":"all","state":"landed","ref":"5994d849125313e9b6fcab6975df58e6cc59a08e","at":"2026-12-04T08:24:17Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-org-security-levels.md","sig":"8c3445a5","clause":"all","state":"live-owed","ref":"released #ab296baf","at":"2026-12-04T18:57:03Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"952f7429","clause":"all","state":"landed","ref":"bed5212d1c8e4dd3415c2c7869251e9569331e01","at":"2026-12-06T13:46:43Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"dbea91ad","clause":"all","state":"landed","ref":"a33d5ef231bf6a9d9759f3a932c467d6257fda1f","at":"2026-12-06T13:46:43Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"741d14b4","clause":"all","state":"landed","ref":"f6a9386b13e58ac33850d80a964b2b478c898234","at":"2026-12-06T13:46:43Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"741d14b4","clause":"all","state":"landed","ref":"a25285d44638769237486bc5ce7fb15d89967953","at":"2026-12-06T13:46:43Z"}
