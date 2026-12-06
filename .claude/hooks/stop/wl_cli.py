@@ -966,10 +966,9 @@ def _first_changed(root, key, landed):
     return "fileline:%s:1" % (first if key == "." else "%s/%s" % (key, first))
 
 
-def tick_pointers(root, rel, text, row, picks):
+def tick_pointers(root, rel, text, row, picks, extra=()):
     """The `<kind>:<token>` pointers an applied TICK row's investigation cites: the landed console commit and the first file each landed commit changed, every pointer the TICK close line names (`kind:token`, a bare `path:line`, `npm run <gate>`), the box's `Accept:` gates, and `plan:<rel>` only when fewer than two kinds resolve otherwise. Each one is resolved here first, so one dead token in a close line cannot sink the whole row; a row left with fewer than two kinds is the verb's own refusal."""
     import wl_planbox as PB
-    import wl_planrec as R
 
     cands = []
     for key, landed in picks:
@@ -993,6 +992,15 @@ def tick_pointers(root, rel, text, row, picks):
     for src in (close, accept):
         cands += [("gate", g) for g in _NPM_RUN_RE.findall(src)]
     cands += [("gate", g) for g in _ACCEPT_GATE_RE.findall(accept)]
+    # The judge's anchors (`fileline:<path>:<line>` of each met clause), when the row went through it.
+    cands += [tuple(p.split(":", 1)) for p in extra]
+    return keep_resolved(root, rel, cands)
+
+
+def keep_resolved(root, rel, cands):
+    """The `<kind>:<token>` strings of `cands` ([(kind, token)]) that `--plan-investigate` accepts, once each, plus `plan:<rel>` when fewer than two kinds resolve."""
+    import wl_planrec as R
+
     out, kinds = [], set()
     for kind, tok in dict.fromkeys(cands):
         # The verb's own resolver, so a pointer kept here is one `--plan-investigate` accepts (a `gate:` must also be reachable from `npm run ci`, which `resolve` alone does not ask).
@@ -1035,6 +1043,7 @@ def _applyticks_cli(argv):
 
     import shlex
 
+    import wl_boxjudge as J
     import wl_planbox as PB
     import wl_planrec as R
 
@@ -1047,7 +1056,7 @@ def _applyticks_cli(argv):
     )
     tool = str(pathlib.Path(__file__).resolve().parent / "worklist.py")
     refused = counts = 0
-    tally = {"ok": 0, "ready": 0, "wait": 0, "closed": 0, "refused": 0}
+    tally = {"ok": 0, "ready": 0, "wait": 0, "closed": 0, "refused": 0, "judged": 0}
     for row in rows:
         counts += 1
         label = "%s#%s %s (agent %s)" % (
@@ -1074,7 +1083,43 @@ def _applyticks_cli(argv):
             continue
         resolved = PB.resolve_plan(root, row["plan"])
         rel, text = resolved
-        pointers = tick_pointers(root, rel, text, row, picks)
+        anchors = []
+        if picks:
+            # A row with landed commits goes through the landing judge (agent/plans/PLAN-box-lease-binding.md D4): a writer's TICK line alone never ticks.
+            judged = judge_box(
+                root,
+                rel,
+                row["sig"],
+                picks,
+                clause_sets=["all"]
+                if row.get("landed") == "all"
+                else [tuple(row.get("landed") or ())],
+            )
+            if judged is not None:
+                print("  JUDGE    %s: %s" % (label, J.summary(judged)))
+                if judged.outcome == "unjudged":
+                    tally["wait"] += 1
+                    print(
+                        "  WAIT     %s: no verdict, row kept; the next run judges it again" % label
+                    )
+                    continue
+                if judged.outcome != "tick":
+                    if apply_judgement(root, me, rel, judged, console_cites(root, picks), write):
+                        tally["refused"] += 1
+                        refused += 1
+                        print(
+                            "  REFUSED  %s: the %s verdict's write was refused (row kept)"
+                            % (label, judged.outcome)
+                        )
+                        continue
+                    tally["judged"] += 1
+                    if write:
+                        PB.mark_applied(
+                            root, me8, row["key"], "judged-" + judged.outcome, C.stamp_now()
+                        )
+                    continue
+                anchors = [p for p in J.evidence_pointers(judged) if p.startswith("fileline:")]
+        pointers = tick_pointers(root, rel, text, row, picks, extra=anchors)
         cites = " ".join(p.split(":", 1)[1] if p.startswith("fileline:") else p for p in pointers)
         # A submodule sha is written as 8 hex, below check:ci-plan-citations' object floor, so it is plain text there; the console commit that moved the gitlink to it is among the pointers and is what the plan cites.
         landed = " ".join(s[:12] if k == "." else "%s@%s" % (k, s[:8]) for k, s in picks)
@@ -1124,7 +1169,7 @@ def _applyticks_cli(argv):
         tally["ok"] += 1
         print("  OK       %s ticked" % label)
     print(
-        "apply-ticks: %d row(s): %d ticked, %d ready, %d waiting, %d closed, %d refused%s"
+        "apply-ticks: %d row(s): %d ticked, %d ready, %d waiting, %d closed, %d refused, %d judged short of a tick%s"
         % (
             counts,
             tally["ok"],
@@ -1132,12 +1177,326 @@ def _applyticks_cli(argv):
             tally["wait"],
             tally["closed"],
             tally["refused"],
+            tally["judged"],
             ". Commit each ticked plan with .ci/config/plan-boxes.json and the investigation ledger."
             if tally["ok"]
             else "",
         )
     )
     if write and refused:
+        sys.exit(1)
+
+
+# ---- the landing judge verb (agent/plans/PLAN-box-lease-binding.md D4, BB5) ------------------
+
+
+def plain_note(root, text):
+    """`text` with every citation check:ci-plan-citations would refuse made inert, so a judge's free text (a clause quoting `src/x.py:9`, a submodule sha) never sinks the row it is written into: a `path:line` becomes `path line N`, an object shortens to 8 characters, anything else is dropped."""
+    import wl_planrec as R
+
+    try:
+        gate = R._citation_gate()
+        found = list(gate.citations(text))
+    except (R.RecordError, ImportError, OSError, ValueError):
+        return text
+    for kind, token in found:
+        try:
+            dead, _why = gate.unresolved(root, kind, token)
+        except (OSError, ValueError):
+            dead = True
+        if not dead:
+            continue
+        if kind == "fileline" and ":" in token:
+            path, _sep, line = token.rpartition(":")
+            text = text.replace(token, "%s line %s" % (path, line))
+        elif re.fullmatch(r"[0-9a-fA-F]{9,64}", token):
+            text = text.replace(token, token[:8])
+        else:
+            text = text.replace(token, "(unresolved)")
+    return text
+
+
+def console_cites(root, picks):
+    """The console sha (12 characters) each pick of `[(repo key, sha)]` is cited by, in order and once each: the sha itself for the console, the commit that moved the gitlink to it for a submodule (`wl_planbox.gitlink_commit`). A submodule pick no console commit reaches yet is left out."""
+    import wl_planbox as PB
+
+    out = []
+    for key, sha in picks:
+        cited = sha if key in (".", "") else PB.gitlink_commit(root, key, sha)
+        if cited and cited[:12] not in out:
+            out.append(cited[:12])
+    return out
+
+
+def judge_box(root, rel, sig, picks, *, given=None, clause_sets=(), log=None):
+    """The `wl_boxjudge.Judgement` of open box `rel#sig` over its landed `picks` ([(repo key, sha)]), with the box's Accept commands taken from `given` ({command: (rc, output)}) or run here. None when the box is not open. `clause_sets` adds what a writer's TICK row claimed to what the trailers say."""
+    import wl_boxjudge as J
+    import wl_planbox as PB
+
+    parts = J.box_parts(root, rel, sig)
+    if parts is None:
+        return None
+    block, commands, plan_owns = parts
+    landed, sets = J.landed_of(root, picks, rel, sig)
+    accepts = J.run_accepts(root, commands, given)
+    inp = J.build_input(
+        plan=rel.rsplit("/", 1)[-1],
+        sig=sig,
+        block=block,
+        plan_owns=plan_owns,
+        commits=landed,
+        accept=accepts,
+        covered=J.covered(root, rel, sig, [*sets, *clause_sets]),
+        clauses=PB.clause_map(root, rel, sig),
+    )
+    return J.judge(inp, log=log)
+
+
+def _verb(tool, root, argv, write):
+    """`(rc, said)` of one worklist.py verb run as a process, so its own refusals and exit codes stand."""
+    done = subprocess.run(
+        [sys.executable, tool, *argv, *(["--write"] if write else [])],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        errors="replace",
+        check=False,
+    )
+    said = (done.stderr or done.stdout) if done.returncode else done.stdout
+    return done.returncode, " ".join(said.split("Nothing was written", 1)[0].split())[:600]
+
+
+def judgement_commands(root, me, rel, j, cites, pointers=None):
+    """The verb calls a verdict writes, through the existing verbs only (D4): a `tick` is ONE `--plan-tick ... --investigate present <pointers>` call, so the row and the tick are built under a `present` verdict and Clause 1 holds by construction; a `partial` is a `--box-progress` row per met clause of the clause map, then `--plan-investigate ... partial --owed <kind>`; a `not-done` is `--plan-investigate ... absent` and one `--add` item. `unjudged` writes nothing. `cites` are the console shas (12 characters) of the landed commits; `pointers` overrides the `<kind>:<token>` list the tick and the rows cite."""
+    import wl_boxjudge as J
+    import wl_planbox as PB
+
+    if j.outcome == "unjudged":
+        return []
+    sig = j.sig
+    if pointers is None:
+        anchors = [
+            tuple(p.split(":", 1)) for p in J.evidence_pointers(j) if p.startswith("fileline:")
+        ]
+        pointers = keep_resolved(root, rel, [("commit", c) for c in cites] + anchors)
+    met = sum(1 for r in j.clauses if r["state"] == "met")
+    landed = " ".join("commit:%s" % c for c in cites) or "no console commit"
+    if j.outcome == "tick":
+        accepts = "accept: %d command(s) rc 0" % len(j.accept) if j.accept else "accept: none"
+        evidence = "box judge tick: landed %s; %d/%d clause(s) met; %s" % (
+            landed,
+            met,
+            len(j.clauses),
+            accepts,
+        )
+        return [["--plan-tick", me, rel, sig, evidence, "--investigate", "present", *pointers]]
+    reasons = "; ".join(j.remaining) or j.note or "no reason given"
+    if j.outcome == "partial":
+        ids = {c["id"] for c in PB.clause_map(root, rel, sig) or []}
+        ref = cites[-1] if cites else (j.shas[-1][:12] if j.shas else "")
+        cmds = [
+            ["--box-progress", me, rel, sig, row["clause"], "landed", ref]
+            for row in j.clauses
+            if row["state"] == "met" and row["clause"] in ids and ref
+        ]
+        note = plain_note(root, "box judge partial on %s: %s" % (landed, reasons))[:560]
+        cmds.append(
+            [
+                "--plan-investigate",
+                me,
+                rel,
+                sig,
+                "partial",
+                "--owed",
+                j.owed or "code",
+                *pointers,
+                "--",
+                note,
+            ]
+        )
+        return cmds
+    note = plain_note(
+        root,
+        "box judge not-done on %s: the landed diff does not serve the box. %s" % (landed, reasons),
+    )[:560]
+    item = plain_note(
+        root,
+        "(%s) box judge: the Plan-Box trailer of %s names %s#%s, and its diff does not serve that box: %s"
+        % (me[:8], landed, rel.rsplit("/", 1)[-1], sig, j.note or reasons),
+    )[:400]
+    return [
+        ["--plan-investigate", me, rel, sig, "absent", *pointers, "--", note],
+        ["--add", me, item],
+    ]
+
+
+def apply_judgement(root, me, rel, j, cites, write, pointers=None, out=print):
+    """Run `judgement_commands` for one verdict. A dry run runs each record verb without `--write` (so a refusal shows now) and only prints the `--add`. Returns the exit code: 1 when a verb refused, else 0."""
+    import shlex
+
+    tool = str(pathlib.Path(__file__).resolve().parent / "worklist.py")
+    for cmd in judgement_commands(root, me, rel, j, cites, pointers):
+        line = "worklist.py %s%s" % (
+            " ".join(shlex.quote(a) for a in cmd),
+            " --write" if cmd[0] != "--add" else "",
+        )
+        if cmd[0] == "--add" and not write:
+            out("    would run: %s" % line)
+            continue
+        rc, said = _verb(tool, root, cmd, write and cmd[0] != "--add")
+        if rc:
+            out("    REFUSED %s rc=%d: %s" % (cmd[0], rc, said or "(no output)"))
+            return 1
+        out("    %s %s" % ("ran" if write else "would run", line))
+    return 0
+
+
+def _boxjudge_targets(root, args):
+    """[(rel, sig, picks)] the verb judges: one named box, every LANDED-AWAITING-TICK box (`--landed`), or every box a lease's landed commits name (`--lease <id>`). Raises ValueError with the refusal."""
+    import wl_boxaudit as BA
+    import wl_planbox as PB
+
+    if args[:1] == ["--landed"]:
+        rows = BA.bindings(root)
+        return [
+            (r["plan"], r["sig"], [(".", s) for s in r.get("landed") or ()])
+            for _k, r in sorted(rows.items())
+            if r.get("state") == BA.LANDED_AWAITING_TICK
+        ]
+    if args[:1] == ["--lease"]:
+        if len(args) != 2:
+            raise ValueError("--lease takes one lease id")
+        lease = _worktree_lease()
+        try:
+            boxes = lease.landed_boxes(root, args[1])
+        except lease.LeaseRefusedError as exc:
+            raise ValueError(str(exc)) from exc
+        out = []
+        for box in boxes:
+            resolved = PB.resolve_plan(root, box.plan)
+            if not resolved or PB.box_open(root, box.plan, box.sig) is not True:
+                continue
+            out.append(
+                (resolved[0], box.sig, [(key, landed) for key, _sha, landed, _c in box.picks])
+            )
+        return out
+    if len(args) != 2:
+        raise ValueError(
+            "name one box: <agent/plans/PLAN-x.md> <sig>, or --landed, or --lease <id>"
+        )
+    rel, sig = _plan_rel(root, args[0]), args[1]
+    if PB.box_open(root, rel.rsplit("/", 1)[-1], sig) is not True:
+        raise ValueError("%s#%s is no open box" % (rel, sig))
+    key = (rel.rsplit("/", 1)[-1], sig)
+    base = BA.merge_base(root) or ""
+    links = BA.trailer_links(root, base).get(key) or []
+    links += BA.past_base_links(root, base, {key}).get(key) or []
+    if not links:
+        raise ValueError("no landed commit's Plan-Box trailer names %s#%s" % (rel, sig))
+    return [(rel, sig, [(".", s) for s, _c in dict.fromkeys(links)])]
+
+
+def _worktree_lease():
+    """`rediacc_ci.dev.worktree_lease` through the canonical hop (`.claude/rediacc_hooks/syspath.py` `import_from_ci`)."""
+    import importlib.util
+
+    helper = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
+    spec = importlib.util.spec_from_file_location("_wl_cli_syspath", helper)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load %s" % helper)
+    syspath = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(syspath)
+    return syspath.import_from_ci("rediacc_ci.dev.worktree_lease")
+
+
+def _read_accepts(path):
+    """{command: (rc, output)} from an `--accepts` file: a JSON list of {command, rc, output?} (a landing's check results); a file holding anything else gives {}, so every command runs here. Raises ValueError when the file cannot be read."""
+    try:
+        rows = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError("--accepts %s: %s" % (path, exc)) from exc
+    out = {}
+    for row in rows if isinstance(rows, list) else ():
+        if isinstance(row, dict) and row.get("command") and isinstance(row.get("rc"), int):
+            out[" ".join(str(row["command"]).split())] = (row["rc"], str(row.get("output") or ""))
+    return out
+
+
+def _boxjudge_cli(argv):
+    """--box-judge <me> [<plan> <sig> | --landed | --lease <id>] [--accepts <file>] [--write] (agent/plans/PLAN-box-lease-binding.md D4).
+
+    Judges each landed box with `wl_boxjudge` (Sonnet, the landed diff limited to the box's Owns, the Accept results) and writes the verdict through the existing verbs (`judgement_commands`). With only `<me>` it lists the LANDED-AWAITING-TICK boxes and calls no model. A dry run judges (a cached answer costs nothing) and runs each record verb without `--write`. `unjudged` writes nothing and exits 0. Exits 1 when a verb refused a write. NEVER COMMITS.
+    """
+    import wl_boxaudit as BA
+    import wl_boxjudge as J
+
+    def die(msg):
+        print(msg, file=sys.stderr)
+        sys.exit(2)
+
+    if len(argv) < 2:
+        die(M.CLI_BOXJUDGE_USAGE)
+    me = argv[1]
+    if not C.PREFIX_RE.match(me):
+        die("bad prefix %r: pass YOUR session-id prefix first" % me)
+    _identity_or_die(me, die)
+    rest = list(argv[2:])
+    write = "--write" in rest
+    rest = [a for a in rest if a != "--write"]
+    given = {}
+    if "--accepts" in rest:
+        k = rest.index("--accepts")
+        if k + 1 >= len(rest):
+            die("--accepts takes a file\n\n%s" % M.CLI_BOXJUDGE_USAGE)
+        try:
+            given = _read_accepts(rest[k + 1])
+        except ValueError as exc:
+            die(str(exc))
+        rest = rest[:k] + rest[k + 2 :]
+    for f in rest:
+        if f.startswith("--") and f not in ("--landed", "--lease"):
+            die("unknown flag %r\n\n%s" % (f, M.CLI_BOXJUDGE_USAGE))
+    root = C.project_root(C.project_start())
+    if not rest:
+        try:
+            rows = [
+                r for r in BA.bindings(root).values() if r.get("state") == BA.LANDED_AWAITING_TICK
+            ]
+        except BA.BindingsUnreadableError as exc:
+            die("box-judge: the bindings could not be read: %s" % exc)
+        print(M.CLI_BOXJUDGE_LIST % {"n": len(rows)})
+        for r in sorted(rows, key=lambda r: (r["plan"], r["sig"])):
+            print(
+                "  %s#%s landed %s"
+                % (r["plan"], r["sig"], " ".join(s[:12] for s in r.get("landed") or ()))
+            )
+        if rows:
+            print(M.CLI_BOXJUDGE_NEXT % {"me": me})
+        return
+    try:
+        targets = _boxjudge_targets(root, rest)
+    except BA.BindingsUnreadableError as exc:
+        die("box-judge: the bindings could not be read: %s" % exc)
+    except ValueError as exc:
+        die("box-judge refused: %s\n\n%s" % (exc, M.CLI_BOXJUDGE_USAGE))
+    print("box-judge: %d box(es)%s" % (len(targets), "" if write else " (dry run)"))
+    tally = {"tick": 0, "partial": 0, "not-done": 0, "unjudged": 0, "refused": 0}
+    for rel, sig, picks in targets:
+        j = judge_box(root, rel, sig, picks, given=given)
+        if j is None:
+            print("  %s#%s: no open box, skipped" % (rel, sig))
+            continue
+        print("  " + J.summary(j))
+        tally[j.outcome] += 1
+        if j.outcome == "unjudged":
+            print(M.CLI_BOXJUDGE_RETRY % {"me": me, "rel": rel, "sig": sig})
+            continue
+        if apply_judgement(root, me, rel, j, console_cites(root, picks), write):
+            tally["refused"] += 1
+    print(
+        M.CLI_BOXJUDGE_SUMMARY % dict(tally, write="" if write else " (dry run: nothing written)")
+    )
+    if tally["refused"]:
         sys.exit(1)
 
 
@@ -4994,6 +5353,9 @@ def main():
         return True
     if sys.argv[1:2] == ["--apply-ticks"]:
         _applyticks_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--box-judge"]:
+        _boxjudge_cli(sys.argv[1:])
         return True
     if sys.argv[1:2] == ["--live-proof"]:
         _liveproof_cli(sys.argv[1:])

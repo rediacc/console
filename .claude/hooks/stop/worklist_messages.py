@@ -2591,9 +2591,16 @@ Box progress (agent/plans/PLAN-tick-tracking.md):
                                 untouched) from trailers, report TICK lines,
                                 live-proof rows, investigation and progress
   --apply-ticks <me> [--write]  apply the TICK rows finished writers reported
-                                (queued at SubagentStop): each ready row runs
-                                --plan-investigate when the box has no row,
-                                then --plan-tick; refused rows are kept
+                                (queued at SubagentStop): a row with landed
+                                commits goes through --box-judge first; each
+                                ready row runs --plan-tick, with --investigate
+                                present when the box has no row; refused rows
+                                are kept
+  --box-judge <me> [<plan> <sig> | --landed | --lease <id>] [--accepts <file>] [--write]
+                                judge a landed box against its diff and its
+                                Accept results (Sonnet) and write the verdict:
+                                tick, partial rows, or an absent row plus an
+                                item; bare, list the LANDED-AWAITING-TICK boxes
   --tick-proven <me> [--plan <file>]... [--write] [--all]
                                 tick every open box whose evidence exists (a
                                 landed clauses=all commit with its Accept
@@ -3157,9 +3164,36 @@ CLI_APPLYTICKS_USAGE = (
     "usage: worklist.py --apply-ticks <me> [--write]\n"
     "  Lists the TICK rows finished writers reported (queued at SubagentStop in\n"
     "  .claude/hooks/context/state/<me8>-pending-ticks.jsonl) with a verdict each:\n"
-    "  READY, WAIT (a lease commit is not landed yet), CLOSED, REFUSED. --write runs\n"
-    "  --plan-investigate (when the box has no row) and --plan-tick per ready row,\n"
-    "  retires each OK row, keeps each refused one, and exits 1 when any was refused.\n"
+    "  READY, WAIT (a lease commit is not landed yet, or the judge gave no verdict),\n"
+    "  CLOSED, REFUSED. A row with landed commits goes through the landing judge\n"
+    "  first (--box-judge): only a `tick` verdict reaches --plan-tick, and a partial\n"
+    "  or not-done verdict writes its own rows instead. --write runs --plan-tick\n"
+    "  (with --investigate present when the box has no row) per ready row, retires\n"
+    "  each OK or judged row, keeps each refused one, and exits 1 when any was refused.\n"
+)
+
+CLI_BOXJUDGE_USAGE = (
+    "usage: worklist.py --box-judge <me> [<agent/plans/PLAN-x.md> <sig> | --landed | --lease <id>]\n"
+    "                               [--accepts <file>] [--write]\n"
+    "  The landing judge (agent/plans/PLAN-box-lease-binding.md D4). Bare: list the\n"
+    "  LANDED-AWAITING-TICK boxes, no model call. With a box, --landed (every\n"
+    "  LANDED-AWAITING-TICK box) or --lease <id> (every box the lease's landed commits\n"
+    "  name): run each box's Accept commands (or take them from --accepts, a JSON list\n"
+    "  of {command, rc, output}), ask Sonnet for a verdict on the landed diff, and\n"
+    "  write it through the existing verbs: tick = --plan-tick ... --investigate\n"
+    "  present; partial = --box-progress rows and --plan-investigate ... partial;\n"
+    "  not-done = --plan-investigate ... absent and one --add item. unjudged writes\n"
+    "  nothing and exits 0. Without --write the record verbs run dry. Exits 1 when a\n"
+    "  write was refused. Never commits.\n"
+)
+CLI_BOXJUDGE_LIST = "box-judge: %(n)d box(es) landed and awaiting a tick"
+CLI_BOXJUDGE_NEXT = "  judge them: worklist.py --box-judge %(me)s --landed --write"
+CLI_BOXJUDGE_RETRY = (
+    "    no verdict, nothing written; retry: worklist.py --box-judge %(me)s %(rel)s %(sig)s --write"
+)
+CLI_BOXJUDGE_SUMMARY = (
+    "box-judge: %(tick)d tick, %(partial)d partial, %(not-done)d not-done, "
+    "%(unjudged)d unjudged, %(refused)d refused%(write)s"
 )
 
 CLI_PLANINV_USAGE = (

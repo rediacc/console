@@ -1,0 +1,274 @@
+"""`worklist.py --box-judge`, the landing judge verb (agent/plans/PLAN-box-lease-binding.md D4, box BB5).
+
+The verb judges a landed box with `wl_boxjudge` and writes the verdict through the existing verbs only: a `tick` is one `--plan-tick ... --investigate present` call, a `partial` is progress rows plus a `partial` investigation row, a `not-done` is an `absent` row plus one worklist item, and `unjudged` writes nothing. Every model call is a stub `claude` on PATH that answers from the prompt it is given; no case spends a token.
+
+Control: the tick sent as a plain `--plan-tick` after a late `partial` row is refused by Clause 1, which is why the verb writes the row and the tick in one `--investigate present` call.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import sys
+
+import pytest
+
+from rediacc_hooks.tests import wlfix
+
+BA = wlfix.import_wl("wl_boxaudit")
+PB = wlfix.import_wl("wl_planbox")
+PR = wlfix.import_wl("wl_planrec")
+ME = wlfix.ME
+REL = "agent/plans/PLAN-fx.md"
+
+# Answers from the prompt: the first `+` line of the supplied diff is every met clause's anchor, so a `met` clause always anchors inside the diff the verb built. STUB_VERDICT picks the verdict (`invalid` answers outside the schema); STUB_CLAUSES names the clauses, STUB_UNMET the ones answered unmet.
+STUB = r"""#!/usr/bin/env python3
+import json, os, re, sys
+prompt = sys.stdin.read()
+count = os.environ.get("STUB_COUNT")
+if count:
+    with open(count, "a") as fh:
+        fh.write("call\n")
+anchor, path, line = "", None, 0
+for raw in prompt.splitlines():
+    if raw.startswith("+++ b/"):
+        path = raw[6:].strip()
+        continue
+    m = re.match(r"^@@ -\d+(?:,\d+)? \+(\d+)", raw)
+    if m:
+        line = int(m.group(1))
+        continue
+    if path and line:
+        if raw.startswith("+") and not raw.startswith("+++"):
+            anchor = "%s:%d" % (path, line)
+            break
+        if raw.startswith(" "):
+            line += 1
+verdict = os.environ.get("STUB_VERDICT", "tick")
+unmet = set(filter(None, os.environ.get("STUB_UNMET", "").split(",")))
+clauses = [
+    {"clause": c, "state": "unmet" if c in unmet else "met", "anchor": "" if c in unmet else anchor}
+    for c in os.environ.get("STUB_CLAUSES", "box").split(",")
+]
+answer = {"verdict": verdict, "clauses": clauses, "remaining": ", ".join(sorted(unmet)), "note": "stub verdict %s" % verdict, "owed": "code"}
+if verdict == "invalid":
+    answer = {"verdict": "maybe"}
+print(json.dumps({"is_error": False, "total_cost_usd": 0.01, "structured_output": answer}))
+"""
+
+
+def plan_text(accept="`true` rc 0"):
+    return (
+        "# PLAN\nStatus: approved\nOwner: deadbeef\nDepends-On: no-dep -- x\nPriority: P2 -- s\n"
+        "Concurrency: parallel\nOwns: src/**\n\n## Boxes\n"
+        "- [ ] O1 [writer] add the greeting to src/app.py. Accept: %s.\n" % accept
+    )
+
+
+@pytest.fixture(autouse=True)
+def stub(wl):
+    bindir = wl.base / "stubbin"
+    bindir.mkdir(parents=True, exist_ok=True)
+    script = bindir / "claude"
+    script.write_text(STUB, encoding="utf-8")
+    script.chmod(0o755)
+    wl.env["PATH"] = "%s:%s:/usr/bin:/bin" % (bindir, pathlib.Path(sys.executable).parent)
+    wl.env["STUB_COUNT"] = str(wl.base / "stub-calls")
+    return wl.base / "stub-calls"
+
+
+def seed(wl, accept="`true` rc 0"):
+    wl.reg_repo()
+    plan = wl.proj / REL
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_text(plan_text(accept), encoding="utf-8")
+    (wl.proj / ".ci" / "config").mkdir(parents=True, exist_ok=True)
+    (wl.proj / ".ci" / "config" / "plan-boxes.json").write_text(
+        json.dumps({"plans": {}}), encoding="utf-8"
+    )
+    (wl.proj / "src").mkdir(parents=True, exist_ok=True)
+    (wl.proj / "src" / "app.py").write_text("def main():\n    return 0\n", encoding="utf-8")
+    wl.git("add", "-A")
+    wl.git("commit", "-qm", "chore: seed plan")
+    return PR.open_boxes(plan.read_text(encoding="utf-8"))[0][3]
+
+
+def land(wl, sig, clauses="all"):
+    """One landed commit serving the box, its trailer naming it; returns its sha."""
+    (wl.proj / "src" / "app.py").write_text(
+        "def main():\n    print('hello')\n    return 0\n", encoding="utf-8"
+    )
+    wl.git("add", "-A")
+    wl.git("commit", "-qm", "feat: greet\n\nPlan-Box: PLAN-fx.md#%s clauses=%s" % (sig, clauses))
+    return wl.git("rev-parse", "HEAD").stdout.strip()
+
+
+def investigations(wl, sig):
+    return [r for r in PR.read_investigations(wl.proj) if r.get("sig") == sig]
+
+
+def is_open(wl):
+    return "- [ ] O1" in (wl.proj / REL).read_text(encoding="utf-8")
+
+
+def late_partial(wl, sig, landed):
+    """The remedy `plan-box-owed` used to print: a `partial` row written AFTER the landing, with HEAD already past the landed commit (the review or record commit a landing makes next), so the row's head is a commit the landed one does not descend from."""
+    (wl.proj / "later.txt").write_text("later\n", encoding="utf-8")
+    wl.git("add", "-A")
+    wl.git("commit", "-qm", "chore: a record commit after the landing")
+    got = wl.cli(
+        "--plan-investigate",
+        ME,
+        REL,
+        sig,
+        "partial",
+        "--owed",
+        "code",
+        "commit:%s" % landed[:12],
+        "fileline:src/app.py:1",
+        "--",
+        "late partial row written after the landing, citing the landed commit",
+        "--write",
+    )
+    assert got.rc == 0, (got.out, got.err)
+
+
+def test_tick_writes_one_present_row_and_the_tick_past_a_late_partial(wl):
+    sig = seed(wl)
+    landed = land(wl, sig)
+    late_partial(wl, sig, landed)
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "judge tick" in got.out, got.out
+    assert not is_open(wl), got.out
+    rows = investigations(wl, sig)
+    assert [r["verdict"] for r in rows] == ["partial", "present"], rows
+    assert ["commit", landed[:12]] in rows[-1]["pointers"], rows[-1]
+    text = (wl.proj / REL).read_text(encoding="utf-8")
+    assert "box judge tick: landed commit:%s" % landed[:12] in text, text
+    assert "accept: 1 command(s) rc 0" in text, text
+
+
+def test_control_a_plain_plan_tick_after_the_late_partial_is_refused_by_clause_1(wl):
+    sig = seed(wl)
+    landed = land(wl, sig)
+    late_partial(wl, sig, landed)
+    got = wl.cli(
+        "--plan-tick", ME, REL, sig, "commit:%s landed and judged" % landed[:12], "--write"
+    )
+    assert got.rc == 2, (got.rc, got.out, got.err)
+    assert "CLAUSE 1" in got.err, got.err
+    assert is_open(wl)
+
+
+def test_partial_writes_progress_rows_and_a_partial_row_and_leaves_the_box_open(wl):
+    sig = seed(wl)
+    defined = wl.cli(
+        "--box-clauses", ME, REL, sig, "C1 [code] the greeting", "C2 [code] the docs", "--write"
+    )
+    assert defined.rc == 0, (defined.out, defined.err)
+    landed = land(wl, sig, clauses="C1")
+    wl.env.update(STUB_VERDICT="partial", STUB_CLAUSES="C1,C2", STUB_UNMET="C2")
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "judge partial" in got.out, got.out
+    assert is_open(wl)
+    state = PB.box_state(wl.proj, REL, sig)
+    assert state.get("C1", (None,))[0] == "landed", state
+    assert "C2" not in state, state
+    rows = investigations(wl, sig)
+    assert [r["verdict"] for r in rows] == ["partial"], rows
+    assert rows[0]["owed"] == "code", rows[0]
+    bound = BA.bindings(wl.proj, use_cache=False).get((REL, sig))
+    assert bound, bound
+    assert bound["state"] == BA.JUDGED_PARTIAL, bound
+    assert bound["landed"] == [landed], bound
+
+
+def test_not_done_writes_an_absent_row_and_one_item(wl):
+    sig = seed(wl)
+    land(wl, sig)
+    wl.env["STUB_VERDICT"] = "not-done"
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert is_open(wl)
+    rows = investigations(wl, sig)
+    assert [r["verdict"] for r in rows] == ["absent"], rows
+    items = [line for line in wl.wl_events().splitlines() if "box judge:" in line]
+    assert len(items) == 1, wl.wl_events()
+    assert "PLAN-fx.md#%s" % sig in items[0], items[0]
+    assert (REL, sig) not in BA.bindings(wl.proj, use_cache=False)
+
+
+def test_unjudged_writes_nothing_and_exits_0(wl):
+    sig = seed(wl)
+    land(wl, sig)
+    wl.env["STUB_VERDICT"] = "invalid"
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "judge unjudged" in got.out, got.out
+    assert "retry: worklist.py --box-judge" in got.out, got.out
+    assert is_open(wl)
+    assert investigations(wl, sig) == []
+    assert PB.read_progress(wl.proj) == []
+
+
+def test_a_dry_run_writes_nothing(wl):
+    sig = seed(wl)
+    land(wl, sig)
+    got = wl.cli("--box-judge", ME, REL, sig)
+    assert got.rc == 0, (got.out, got.err)
+    assert "judge tick" in got.out, got.out
+    assert "would run worklist.py --plan-tick" in got.out, got.out
+    assert is_open(wl)
+    assert investigations(wl, sig) == []
+
+
+def test_a_red_accept_keeps_a_tick_answer_open(wl):
+    sig = seed(wl, accept="`false` rc 0")
+    land(wl, sig)
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "judge partial" in got.out, got.out
+    assert "accept `false` rc 1" in got.out, got.out
+    assert is_open(wl)
+
+
+def test_landed_lists_then_judges_every_landed_awaiting_tick_box_and_caches(wl, stub):
+    sig = seed(wl)
+    land(wl, sig)
+    listed = wl.cli("--box-judge", ME)
+    assert listed.rc == 0, (listed.out, listed.err)
+    assert "1 box(es) landed and awaiting a tick" in listed.out, listed.out
+    assert "PLAN-fx.md#%s" % sig in listed.out, listed.out
+    assert not stub.exists(), "the bare listing called the model"
+    dry = wl.cli("--box-judge", ME, "--landed")
+    assert dry.rc == 0, (dry.out, dry.err)
+    got = wl.cli("--box-judge", ME, "--landed", "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "1 tick" in got.out, got.out
+    assert "cached" in got.out, got.out
+    assert stub.read_text().count("call") == 1, (
+        "the write judged again instead of reading the cache"
+    )
+    assert not is_open(wl)
+    again = wl.cli("--box-judge", ME)
+    assert "0 box(es) landed" in again.out, again.out
+
+
+def test_a_box_no_landed_commit_names_is_refused(wl):
+    sig = seed(wl)
+    got = wl.cli("--box-judge", ME, REL, sig, "--write")
+    assert got.rc == 2, (got.out, got.err)
+    assert "no landed commit" in got.err, got.err
+
+
+def test_accepts_file_supplies_the_accept_result(wl):
+    sig = seed(wl, accept="`exit 7` rc 0")
+    land(wl, sig)
+    accepts = wl.base / "accepts.json"
+    accepts.write_text(json.dumps([{"command": "exit 7", "rc": 0, "output": "ok"}]))
+    got = wl.cli("--box-judge", ME, REL, sig, "--accepts", str(accepts), "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "judge tick" in got.out, got.out
+    assert not is_open(wl)

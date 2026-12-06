@@ -33,10 +33,14 @@ __all__ = [
     "Accept",
     "Judgement",
     "Landed",
+    "box_parts",
     "build_input",
+    "covered",
     "evidence_pointers",
     "judge",
     "judge_many",
+    "landed_of",
+    "run_accepts",
     "summary",
 ]
 
@@ -45,6 +49,9 @@ ACCEPT_TAIL = 2_000
 BUDGET_USD = 0.50
 TIMEOUT_S = 180
 PARALLEL = 4
+# One Accept command the verb runs itself (a box's pytest run, a narrow gate) is stopped past this many seconds and judged rc 124.
+ACCEPT_TIMEOUT_S = 3600
+ACCEPT_TIMED_OUT = 124
 CUT_MARK = (
     "\n[diff cut at the %d-character prompt cap; the rest of the landed diff is not shown]\n"
     % MAX_PROMPT
@@ -141,6 +148,8 @@ class Judgement:
     cost: dict | None = None
     cached: bool = False
     capped: bool = False
+    # (command, rc) of each Accept command the verdict weighed, so the writer can say `accept: none` or the count at rc 0.
+    accept: tuple = ()
 
 
 # ---------------------------------------------------------------- the input
@@ -304,6 +313,138 @@ def render_prompt(inp: JudgeInput) -> str:
     return "\n".join(parts)
 
 
+# ---------------------------------------------------------------- the verb's inputs (BB5)
+
+
+def box_parts(root, rel, sig):
+    """`(block, accept commands, plan owns)` of the open box `sig` of plan `rel`, or None when it is no open box. `block` is the box line with its indented sub-lines, raw; the Accept commands are the backticked ones followed by `rc 0` (`wl_tickproven.accept_commands`, the land check step's rule), a `<placeholder>` command left out; `plan owns` is the plan header's `Owns:` globs."""
+    import wl_planconc as PC
+    import wl_planrec as R
+    import wl_tickproven as TP
+
+    try:
+        text = (pathlib.Path(root) / rel).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    lines = text.splitlines()
+    for i, _line, _body, s in R.open_boxes(text):
+        if s != sig:
+            continue
+        block = [lines[i]]
+        for raw in lines[i + 1 :]:
+            if not raw.strip() or not raw[:1].isspace() or re.match(r"^\s*[-*+]\s+\[", raw):
+                break
+            block.append(raw)
+        return (
+            "\n".join(block),
+            tuple(TP.accept_commands(TP.accept_text(text, i))),
+            tuple(PC.declared_owns(text) or ()),
+        )
+    return None
+
+
+def _named_clauses(message, plan, sig):
+    """The clause sets the `Plan-Box:` trailers of `message` give box `plan#sig` ([] when none names it)."""
+    import wl_planbox as PB
+
+    base = str(plan).rsplit("/", 1)[-1]
+    return [
+        b.clauses
+        for b in PB.parse_plan_box(message or "").boxes
+        if b.sig == sig and b.plan.rsplit("/", 1)[-1] == base
+    ]
+
+
+def landed_of(root, picks, plan, sig):
+    """`(landed, clause sets)` for the landed commits of one box. `picks` is `[(repo key, sha)]` (`.` for the console, `private/<sm>` for a submodule). A console commit that moves a gitlink adds the submodule commits it brings in whose `Plan-Box:` trailer names the box, so a box served inside a submodule is judged on its own diff and not on a `Subproject commit` line. The clause sets are what each landed commit's trailer names for the box."""
+    root = pathlib.Path(root)
+    out, sets, seen = [], [], set()
+
+    def add(repo, sha, prefix, message):
+        if (str(repo), sha) in seen:
+            return
+        seen.add((str(repo), sha))
+        out.append(Landed(sha=sha, repo=str(repo), prefix=prefix))
+        sets.extend(_named_clauses(message, plan, sig))
+
+    for key, sha in picks:
+        repo = root if key in (".", "") else root / key
+        prefix = "" if key in (".", "") else key.rstrip("/") + "/"
+        try:
+            message = _git(repo, "show", "-s", "--format=%B", sha)
+        except (RuntimeError, OSError, subprocess.SubprocessError):
+            message = ""
+        add(repo, sha, prefix, message)
+        if prefix:
+            continue
+        try:
+            raw = _git(repo, "diff-tree", "-r", "--no-commit-id", "--raw", sha)
+        except (RuntimeError, OSError, subprocess.SubprocessError):
+            continue
+        for line in raw.splitlines():
+            meta, _tab, path = line.partition("\t")
+            parts = meta.split()
+            if len(parts) < 4 or parts[1] != "160000":
+                continue
+            # An added gitlink has an all-zero old side: the whole submodule history up to `new` is in range.
+            old = "" if not parts[2].strip("0") else parts[2]
+            new = parts[3]
+            sub = root / path
+            rng = [new] + (["^" + old] if old else [])
+            try:
+                log = _git(sub, "log", "-F", "--grep=Plan-Box:", "--format=%H%x00%B%x1e", *rng)
+            except (RuntimeError, OSError, subprocess.SubprocessError):
+                continue
+            for rec in log.split("\x1e"):
+                subsha, _nul, msg = rec.strip("\n").partition("\x00")
+                if subsha.strip() and _named_clauses(msg, plan, sig):
+                    add(sub, subsha.strip(), path.rstrip("/") + "/", msg)
+    return out, sets
+
+
+def covered(root, rel, sig, clause_sets):
+    """Whether the trailers (`clause_sets`) and the progress rows cover every clause of the box: `tick_report`'s `done`. A box with no clause map is covered only by an `all`."""
+    import wl_planbox as PB
+
+    rows = PB.read_progress(root)
+    have = set()
+    for cs in clause_sets:
+        if cs == "all":
+            return True
+        have.update(cs)
+    for clause, (state, _ref) in PB.box_state(root, rel, sig, rows).items():
+        if state in ("landed", "proved"):
+            have.add(clause)
+    if "all" in have:
+        return True
+    ids = [c["id"] for c in PB.clause_map(root, rel, sig, rows) or []]
+    return bool(ids) and set(ids) <= have
+
+
+def run_accepts(root, commands, given=None, timeout_s=ACCEPT_TIMEOUT_S):
+    """[Accept] for `commands`: the result in `given` ({command: (rc, output)}, what a landing's check step already ran) when it has one, else the command run here through `bash -c` in `root`, bounded by `timeout_s` (rc ACCEPT_TIMED_OUT past it)."""
+    import wl_proc
+
+    given = given or {}
+    out = []
+    for command in commands:
+        key = " ".join(command.split())
+        if key in given:
+            rc, output = given[key]
+            out.append(clip_accept(Accept(command=command, rc=int(rc), output=str(output or ""))))
+            continue
+        done = wl_proc.run(
+            ["bash", "-c", command],
+            timeout=int(timeout_s),
+            cwd=str(root),
+            env=dict(os.environ),
+        )
+        rc = ACCEPT_TIMED_OUT if done.timed_out else int(done.returncode)
+        text = (done.stdout or "") + (done.stderr or "")
+        out.append(clip_accept(Accept(command=command, rc=rc, output=text)))
+    return out
+
+
 # ---------------------------------------------------------------- the rule
 
 
@@ -398,6 +539,7 @@ def decide(inp: JudgeInput, answer) -> Judgement:
         note=answer["note"].strip(),
         owed=owed,
         capped=inp.capped,
+        accept=tuple((a.command, a.rc) for a in inp.accept),
     )
 
 
