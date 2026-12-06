@@ -77,6 +77,23 @@ def test_an_api_failure_is_unknown_never_green() -> None:
     )
 
 
+def test_a_future_commit_time_is_unknown_never_green() -> None:
+    verdict, lines = ci_run_presence.check(fake(-60, []), now=NOW)
+    assert verdict == ci_run_presence.UNKNOWN
+    assert "future" in lines[0]
+
+
+def test_a_commit_time_without_a_timezone_is_unknown() -> None:
+    def gh(args: list[str]) -> Reply:
+        if args[:2] == ["pr", "list"]:
+            return Reply(True, json.dumps([{"number": 7, "headRefOid": SHA}]))
+        return Reply(True, json.dumps({"commit": {"committer": {"date": "2026-12-03T10:00:00"}}}))
+
+    verdict, lines = ci_run_presence.check(gh, now=NOW)
+    assert verdict == ci_run_presence.UNKNOWN
+    assert "timezone" in lines[0]
+
+
 def test_an_unreadable_commit_time_is_unknown() -> None:
     def gh(_args: list[str]) -> Reply:
         if _args[0] == "api":

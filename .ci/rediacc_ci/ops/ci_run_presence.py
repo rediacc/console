@@ -4,7 +4,7 @@
 
 WHY IT EXISTS. From 2026-11-01 to 2026-11-28 GitHub did not trigger Console CI on pushes, and nothing saw it: a check inside CI cannot see a missing CI run. This one runs locally. `ops_health refresh` runs it as source `local-ci-presence` (PLAN-account-api-health.md A1 puts that source in the emergency class, so the Worker mails it within one cron run) and the Stop hook reports it (effort key `ci-presence`).
 
-THE CHECK. `gh pr list` names every open PR with its head commit, and the commits API gives the time that commit was committed. A head pushed more than `--minutes` (default 30) ago with no workflow run named `Console CI` on it is RED, whatever that run's status: a cancelled or failed run is a run. A head younger than the window is GREEN (CI may still be starting). A `gh` failure, an answer that is not the expected JSON, or a commit time that cannot be read is UNKNOWN, never green.
+THE CHECK. `gh pr list` names every open PR with its head commit, and the commits API gives the time that commit was committed. A head whose commit is more than `--minutes` (default 30) old (the head commit's committer time, the one time the commits API gives) with no workflow run named `Console CI` on it is RED, whatever that run's status: a cancelled or failed run is a run. A head younger than the window is GREEN (CI may still be starting). A commit time without a timezone, or more than 5 minutes in the future (the committer sets it), is UNKNOWN, never green. A `gh` failure, an answer that is not the expected JSON, or a commit time that cannot be read is UNKNOWN, never green.
 
 Exit codes: 0 green, 1 red (each head named on stdout, by PR number and short sha), 2 unknown (stderr names what could not be read).
 """
@@ -36,6 +36,9 @@ class UnreadableError(Exception):
     """An answer the check cannot judge; the check is unknown, not green."""
 
 
+FUTURE_SKEW = datetime.timedelta(minutes=5)
+
+
 def _call(gh: Gh, args: list[str], what: str) -> Any:
     result = gh(args)
     if not result.ok:
@@ -55,11 +58,16 @@ def _committed_at(gh: Gh, pr: dict) -> datetime.datetime:
     )
     stamp = str((((commit or {}).get("commit") or {}).get("committer") or {}).get("date") or "")
     try:
-        return datetime.datetime.fromisoformat(stamp)
+        when = datetime.datetime.fromisoformat(stamp)
     except ValueError:
         raise UnreadableError(
             "PR %s: the head commit time %r is unreadable" % (pr.get("number"), stamp)
         ) from None
+    if when.tzinfo is None:
+        raise UnreadableError(
+            "PR %s: the head commit time %r carries no timezone" % (pr.get("number"), stamp)
+        )
+    return when
 
 
 def check(
@@ -88,7 +96,13 @@ def check(
             sha = str(pr.get("headRefOid") or "")
             if not sha:
                 raise UnreadableError("PR %s names no head commit" % pr.get("number"))
-            if now - _committed_at(gh, pr) < datetime.timedelta(minutes=minutes):
+            age = now - _committed_at(gh, pr)
+            if age < -FUTURE_SKEW:
+                raise UnreadableError(
+                    "PR %s: the head commit time is %d minutes in the future"
+                    % (pr.get("number"), -age.total_seconds() // 60)
+                )
+            if age < datetime.timedelta(minutes=minutes):
                 continue
             runs = _call(
                 gh,
