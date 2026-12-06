@@ -113,6 +113,12 @@ def test_history_inputs_read_file_moves_hash(corpora, gate):
         gate,
         corpora["head"][gate]["reason"],
     )
-    assert corpora[read][gate]["inputHash"] != before, (
-        "%s: a change to %s, which it reads, left its input hash unchanged" % (gate, read)
+    after = corpora[read][gate]["inputHash"]
+    assert after is not None, "%s: the changed-tree corpus left no input hash (%s)" % (
+        gate,
+        corpora[read][gate]["reason"],
+    )
+    assert after != before, "%s: a change to %s, which it reads, left its input hash unchanged" % (
+        gate,
+        read,
     )

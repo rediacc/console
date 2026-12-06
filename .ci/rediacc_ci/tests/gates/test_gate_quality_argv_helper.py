@@ -8,6 +8,8 @@ A control that only refuses would pass a helper that refuses everything, and the
 import importlib.util
 import sys
 
+import pytest
+
 from rediacc_ci import paths
 from rediacc_ci.tests.gates import harness
 
@@ -29,6 +31,14 @@ def _load():
 
 
 GA = _load()
+
+
+def test_a_missing_helper_is_refused_by_name(monkeypatch, tmp_path):
+    missing = tmp_path / "gate_args.py"
+    monkeypatch.setattr(sys.modules[__name__], "HELPER", missing)
+    with pytest.raises(ImportError, match="helper under test is missing") as err:
+        _load()
+    assert str(missing) in str(err.value)
 
 
 def test_an_unknown_argument_is_refused_by_name(gate):
