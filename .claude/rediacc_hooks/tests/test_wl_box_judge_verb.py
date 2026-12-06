@@ -294,3 +294,19 @@ def test_control_a_changed_accept_exit_code_misses_the_cache(wl, stub):
     again = wl.cli("--box-judge", ME, REL, sig, "--accepts", str(accepts))
     assert "cached" not in again.out, again.out
     assert stub.read_text().count("call") == 2
+
+
+BJ = wlfix.import_wl("wl_boxjudge")
+
+
+def test_accept_env_leads_with_the_toolchain_pytest(tmp_path):
+    """A pytest Accept reaches an interpreter that has pytest (2026-12-07: the system python3 has none, and every `python3 -m pytest` Accept the box judge ran was judged rc 1)."""
+    tool_bin = tmp_path / ".ci" / "cache" / "toolchain" / "uv-tools" / "pytest" / "bin"
+    tool_bin.mkdir(parents=True)
+    (tool_bin / "python3").touch()
+    assert BJ.accept_env(tmp_path)["PATH"].split(":")[0] == str(tool_bin)
+
+
+def test_control_accept_env_without_the_toolchain_keeps_the_callers_path(tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    assert BJ.accept_env(tmp_path)["PATH"] == "/usr/bin:/bin"

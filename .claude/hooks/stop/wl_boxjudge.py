@@ -421,6 +421,15 @@ def covered(root, rel, sig, clause_sets):
     return bool(ids) and set(ids) <= have
 
 
+def accept_env(root):
+    """The environment an Accept command runs in: the caller's, with the repo-local pytest toolchain (`.ci/cache/toolchain/uv-tools/pytest/bin`, the venv `.ci/bootstrap.sh` installs) first on PATH when it exists, so `python3 -m pytest` reaches an interpreter that has pytest. The system python3 has none, and on 2026-12-07 every pytest Accept the box judge ran came back rc 1 with `No module named pytest`."""
+    env = dict(os.environ)
+    tool_bin = os.path.join(str(root), ".ci", "cache", "toolchain", "uv-tools", "pytest", "bin")
+    if os.path.isfile(os.path.join(tool_bin, "python3")):
+        env["PATH"] = tool_bin + os.pathsep + env.get("PATH", "")
+    return env
+
+
 def run_accepts(root, commands, given=None, timeout_s=ACCEPT_TIMEOUT_S):
     """[Accept] for `commands`: the result in `given` ({command: (rc, output)}, what a landing's check step already ran) when it has one, else the command run here through `bash -c` in `root`, bounded by `timeout_s` (rc ACCEPT_TIMED_OUT past it)."""
     import wl_proc
@@ -437,7 +446,7 @@ def run_accepts(root, commands, given=None, timeout_s=ACCEPT_TIMEOUT_S):
             ["bash", "-c", command],
             timeout=int(timeout_s),
             cwd=str(root),
-            env=dict(os.environ),
+            env=accept_env(root),
         )
         rc = ACCEPT_TIMED_OUT if done.timed_out else int(done.returncode)
         text = (done.stdout or "") + (done.stderr or "")
