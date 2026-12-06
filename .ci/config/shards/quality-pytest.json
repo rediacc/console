@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-06T01:20:57.315Z",
+  "generatedAt": "2026-12-06T02:29:42.562Z",
   "legs": [
     {
       "index": 1,
@@ -679,6 +679,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_ci_category.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_identity.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_fixset_scope.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_judge_log_upgrade.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_land_trigger.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lessons_weekly.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_loop_next.py",
@@ -875,6 +876,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_schedred.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_soakedpins.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_git.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_store_brief.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_writersnow.py"
       ]
     },
