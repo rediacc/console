@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { englishAnchorsFor, scanHeadings } from '../src/plugins/heading-anchors.mjs';
+import { resolvePlanLimits } from '../src/plugins/plan-limit-values.mjs';
 import { hasTranslationKeys, replaceTranslationKeys } from '../src/plugins/translation-keys.mjs';
 import { sameDirectory } from './lib/same-directory.js';
 
@@ -27,7 +28,7 @@ const INDEX_FILE = /^search-index(-[a-z]{2})?\.json$/;
  * @returns {unknown}
  */
 /**
- * Resolve `{{t:...}}` placeholders, skipping the work when there are none.
+ * Resolve `{{t:...}}` and `{{limit:...}}` placeholders, skipping the work when there are none.
  *
  * The guard is not just speed: `replaceTranslationKeys` warns per unresolved key, and
  * running it over every one of a thousand docs files that contain no placeholder at all
@@ -39,7 +40,8 @@ const INDEX_FILE = /^search-index(-[a-z]{2})?\.json$/;
  * @returns {string}
  */
 function resolveKeys(text, lang, filePath) {
-  return hasTranslationKeys(text) ? replaceTranslationKeys(text, lang, filePath) : text;
+  const keyed = hasTranslationKeys(text) ? replaceTranslationKeys(text, lang, filePath) : text;
+  return resolvePlanLimits(keyed);
 }
 
 function withContent(value, fallback) {
