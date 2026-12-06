@@ -220,7 +220,7 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
 ];
 
 /** Same-as-English values a single locale genuinely shares with English, keyed by locale. Each applies to that locale's files only, so the same word left untranslated in another locale is still refused. */
-const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
+export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
   it: ['^(Job|Account|Home)$'], // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
 };
 
@@ -633,7 +633,7 @@ const CUSTOM_SOURCE_RULES: RuleInstance[] = [
 ];
 
 /** The three `i18nLocaleConfigs()` blocks (i18n.js:59-134), instantiated per locale tree. */
-function i18nJsonInstances(cfg: {
+export function i18nJsonInstances(cfg: {
   localesDir: string;
   cliSyntax?: { exemptCommandPrefixes: string[] };
   cliFlags?: boolean;
