@@ -722,7 +722,7 @@ class Validation:
         if proc.returncode != 0 or self.marker_value not in rows:
             raise PhaseError(
                 7,
-                "marker row %s: expected %r, read %s (rdc exit %d)"
+                "marker row %s: expected %r, read %s (exit status %d)"
                 % (leg, self.marker_value, rows, proc.returncode),
             )
         log("Marker row %s: %r" % (leg, self.marker_value))

@@ -94,7 +94,7 @@ beforeEach(() => {
   vi.mocked(outputService.print).mockClear();
 });
 
-describe('rdc vault status server head', () => {
+describe('`rdc vault status` server head', () => {
   it('prints the cached version beside the server version, its author and time', async () => {
     state.list = () =>
       Promise.resolve([

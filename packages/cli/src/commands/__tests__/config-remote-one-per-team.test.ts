@@ -121,7 +121,7 @@ function setTty(value: boolean): void {
   Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true });
 }
 
-describe('rdc vault enable against a team that already holds a config', () => {
+describe('`rdc vault enable` against a team that already holds a config', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     adapterCtorArgs.length = 0;
