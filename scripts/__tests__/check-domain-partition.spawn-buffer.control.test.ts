@@ -50,20 +50,51 @@ const r = spawnSync('npx', ['tsx', GATE], {
 });
 fs.rmSync(tmp, { recursive: true, force: true });
 
-const text = `${r.stdout}\n${r.stderr}`;
-if (r.status === null || text.trim() === '') {
-  console.error(
-    `FAIL: VACUOUS: the gate produced no output (status ${r.status}), so the planted listing was never read\n${r.error ?? ''}`
-  );
-  process.exit(1);
+type Run = { status: number | null; stdout: string; stderr: string; error?: Error };
+
+/** Overflow is judged first: a null status with partial output is the spawn error, not an empty run. */
+function classify(r: Run): 'overflow' | 'vacuous' | 'unrecognised' | 'ok' {
+  const text = `${r.stdout}\n${r.stderr}`;
+  const code = (r.error as NodeJS.ErrnoException | undefined)?.code;
+  if (code === 'ENOBUFS' || /ENOBUFS|maxBuffer/.test(text)) return 'overflow';
+  if (r.status === null || text.trim() === '') return 'vacuous';
+  if (!/domain-partition|partition|scripts\//i.test(text)) return 'unrecognised';
+  return 'ok';
 }
-if (/ENOBUFS|maxBuffer/.test(text)) {
+
+const enobufs = Object.assign(new Error('spawnSync npx ENOBUFS'), { code: 'ENOBUFS' });
+const cases: [string, Run, string][] = [
+  [
+    'ENOBUFS with partial output reports the overflow',
+    { status: null, stdout: 'scripts/gen/a.ts\n', stderr: '', error: enobufs },
+    'overflow',
+  ],
+  ['a clean empty run still reports VACUOUS', { status: 0, stdout: '', stderr: '' }, 'vacuous'],
+];
+for (const [name, run, want] of cases) {
+  const got = classify(run);
+  if (got !== want) {
+    console.error(`FAIL: ${name}: classified ${got}, wanted ${want}`);
+    process.exit(1);
+  }
+  console.log(`  PASS  ${name}`);
+}
+
+const text = `${r.stdout}\n${r.stderr}`;
+const verdict = classify(r);
+if (verdict === 'overflow') {
   console.error(
     `FAIL: a 2 MB git ls-files listing overflowed the spawn buffer\n${text.slice(0, 1500)}`
   );
   process.exit(1);
 }
-if (!/domain-partition|partition|scripts\//i.test(text)) {
+if (verdict === 'vacuous') {
+  console.error(
+    `FAIL: VACUOUS: the gate produced no output (status ${r.status}), so the planted listing was never read\n${r.error ?? ''}`
+  );
+  process.exit(1);
+}
+if (verdict === 'unrecognised') {
   console.error(
     `FAIL: the gate printed nothing recognisable, so the listing may not have been read\n${text.slice(0, 1500)}`
   );
