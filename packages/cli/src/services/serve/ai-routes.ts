@@ -37,6 +37,10 @@
  * runs in-process between its machine calls, where nothing interrupts it: a job it starts after the
  * abort is cancelled as soon as it is announced, so it may run for that moment.
  *
+ * Each tool call of a turn carries the conversation facts the guard pipeline reads (guards/pipeline.ts):
+ * the user texts and card answers this executor heard (`HeardConversations`), the newest user message
+ * of each turn and the answers judged against its own stored cards, never the history the page sends.
+ *
  * A chat on the caller's own session is recorded (services/ai/recorder.ts `AiTranscripts`): the
  * turn's new messages are sealed under the session key and posted before the model runs, so a
  * page that reloads mid-turn finds the turn's question stored, and the reply is posted once the
@@ -74,6 +78,7 @@
  */
 
 import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
+import type { AiQuestionAnswerRecord } from '@rediacc/shared/ai/question';
 import { type AiEvent, PROXY_ROUTES, type StreamLine } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Context, Hono } from 'hono';
@@ -83,6 +88,7 @@ import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autono
 import { ledgerOf } from '../ai/context-trim.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
 import { AiFormLedger } from '../ai/form-ledger.js';
+import type { AiConversationFacts } from '../ai/guards/pipeline.js';
 import { createJudgeTally } from '../ai/judge.js';
 import { runAiTurn } from '../ai/loop.js';
 import { promptCacheKeyOf } from '../ai/provider.js';
@@ -141,6 +147,84 @@ export { UNRECORDED_CARD_ID } from './ai-turn-record.js';
 /** The issue text when the schema names none. */
 const UNNAMED_ISSUE = 'invalid';
 
+/** The most conversations whose user texts and card answers this executor keeps (oldest dropped first). */
+const HEARD_CONVERSATIONS_MAX = 2048;
+/** The most user texts, and the most answered cards, kept of one conversation (oldest dropped first). */
+const HEARD_ENTRIES_MAX = 200;
+
+/** What one conversation said to this executor: the user messages it received and the answers it judged. */
+interface Heard {
+  texts: string[];
+  /** The words of each answered card, by the card's tool call id. */
+  answers: Map<string, string[]>;
+}
+
+/**
+ * The conversation facts the guard pipeline reads (guards/pipeline.ts `AiConversationFacts`), kept by
+ * this executor and never read from a request body: the page sends the whole history on every turn,
+ * and a client could write into it an earlier user message the user never sent. Each turn adds only
+ * its newest user message (the one the turn opens with), and a card answer counts only once it was
+ * judged against the card this executor's model asked (fix-question-cards.ts), with that card's own
+ * questions. Kept in memory, keyed like the cards by org and conversation: after a restart a
+ * conversation's facts start again from its next turn, so a guard then finds fewer targets named and
+ * asks rather than lets a call through.
+ */
+class HeardConversations {
+  private readonly heard = new Map<string, Heard>();
+
+  hear(
+    orgId: string,
+    conversationId: string,
+    said: { text?: string; answers: readonly AiQuestionAnswerRecord[] }
+  ): void {
+    const key = `${orgId}\u0000${conversationId}`;
+    const entry = this.heard.get(key) ?? { texts: [], answers: new Map<string, string[]>() };
+    this.heard.delete(key);
+    this.heard.set(key, entry);
+    // A resumed turn sends the same newest message again; it is heard once.
+    if (said.text !== undefined && entry.texts.at(-1) !== said.text) entry.texts.push(said.text);
+    entry.texts.splice(0, Math.max(0, entry.texts.length - HEARD_ENTRIES_MAX));
+    for (const record of said.answers) {
+      entry.answers.delete(record.toolCallId);
+      entry.answers.set(record.toolCallId, answerWords(record));
+    }
+    dropOldest(entry.answers, HEARD_ENTRIES_MAX);
+    dropOldest(this.heard, HEARD_CONVERSATIONS_MAX);
+  }
+
+  factsOf(orgId: string, conversationId: string, turnId: string): AiConversationFacts {
+    const entry = this.heard.get(`${orgId}\u0000${conversationId}`);
+    return {
+      userTexts: [...(entry?.texts ?? [])],
+      answers: [...(entry?.answers.values() ?? [])].flat(),
+      turnId,
+      now: () => Date.now(),
+    };
+  }
+}
+
+/** Drop the oldest entries of an insertion-ordered map until it holds at most `max`. */
+function dropOldest(map: Map<string, unknown>, max: number): void {
+  for (const key of map.keys()) {
+    if (map.size <= max) return;
+    map.delete(key);
+  }
+}
+
+/** The labels picked and the free text of each answered question of a card; a skipped question says nothing. */
+function answerWords(record: AiQuestionAnswerRecord): string[] {
+  return record.answers.flatMap((answer) =>
+    answer.skipped
+      ? []
+      : [...answer.selected, ...(answer.other === undefined ? [] : [answer.other])]
+  );
+}
+
+/** A turn's id: the ordinal of its user message, the same on every resume of the turn. */
+function turnIdOf(body: ChatRequest): string {
+  return String(body.messages.filter((m) => m.role === 'user').length);
+}
+
 /** Route paths; the account Worker's `AI_EXECUTOR_ROUTES` names the same two. */
 export const AI_ROUTES = {
   ...AI_APPROVAL_ROUTES,
@@ -173,6 +257,8 @@ export function registerAiRoutes(
   const chatBusy = createBusyCounter();
   /** The question cards this executor's model asked, which every answer is judged against. */
   const cards = new FixQuestionCards();
+  /** The user texts and judged answers of each conversation, which a turn's tool calls carry as facts. */
+  const heard = new HeardConversations();
   const judgeTally = createJudgeTally();
   /** The form cards' tokens and secret handles, and the answered forms waiting for their resume. */
   const forms = ai.forms ?? new AiFormLedger();
@@ -241,6 +327,20 @@ export function registerAiRoutes(
   }
 
   /**
+   * The judged answers of a history whose card this executor still holds: each was re-read against
+   * that stored card (fix-question-cards.ts), so it carries the card's own questions, never the page's.
+   */
+  function heldAnswers(
+    principal: SessionPrincipal,
+    conversationId: string,
+    messages: ChatRequest['messages']
+  ): AiQuestionAnswerRecord[] {
+    return messages.flatMap(({ questionAnswer: answer }) =>
+      answer && cards.held(principal.orgId, conversationId, answer.toolCallId) ? [answer] : []
+    );
+  }
+
+  /**
    * The turn as the caller may send it, its answer to a question card re-read against the card this
    * executor asked, or the refusal that answers it: a field only the account sets is refused or
    * dropped from any other caller, an approver card takes the approver role the account attested,
@@ -257,6 +357,14 @@ export function registerAiRoutes(
     const { body } = screened;
     const judged = judgeHistory(principal, body, attested);
     if ('refusal' in judged) return judged;
+    // The turn's newest message is what the user says now; an answer or a form answer is not typed text.
+    const newest = body.messages.at(-1);
+    const typed =
+      newest && !newest.questionAnswer && !newest.formAnswer ? newest.content : undefined;
+    heard.hear(principal.orgId, body.conversationId, {
+      ...(typed?.trim() ? { text: typed } : {}),
+      answers: heldAnswers(principal, body.conversationId, judged.messages),
+    });
     return { body: { ...body, messages: judged.messages } };
   }
 
@@ -452,16 +560,20 @@ export function registerAiRoutes(
     const runLog = new ToolRunLog();
     restoreAllowances(session, body);
     const stored = chatResultsOf(session, body.conversationId).list();
-    const host = chatHost(
-      session,
-      body.conversationId,
-      io.forward,
-      chatGate(session, profile, body),
-      body.forensicsTicket,
-      runLog,
-      turn.timing,
-      turnIntents(io.emitLine)
-    );
+    const host: ChatToolHost = {
+      ...chatHost(
+        session,
+        body.conversationId,
+        io.forward,
+        chatGate(session, profile, body),
+        body.forensicsTicket,
+        runLog,
+        turn.timing,
+        turnIntents(io.emitLine)
+      ),
+      // What this executor heard of the conversation, never the page's history (HeardConversations).
+      facts: heard.factsOf(session.handle.principal.orgId, body.conversationId, turnIdOf(body)),
+    };
     const { principal } = session.handle;
     const emit = (event: AiEvent): void => {
       reply.take(event);
