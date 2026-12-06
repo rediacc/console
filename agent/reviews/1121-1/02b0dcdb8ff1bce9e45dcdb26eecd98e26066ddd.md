@@ -22,10 +22,10 @@ Body-Sig: 79b370676f749418
 Anchor: in-diff
 Claim: The extend docstring says the holder is returned unchanged when its own time is later, but the new code at line 109 returns `current`, the on-disk lock re-read under the flock, which can differ from `holder`.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed dbcef3227b56971896217334226a5a91dbd3dd1f | d778be9d 2026-12-06T23:35:14Z
 
 ### 02b0dcdb.2 [medium] .claude/hooks/stop/wl_wake.py:103
 Anchor: in-diff
 Claim: If the lock file was removed by release() between the arm's earlier read and the flock, `read_lock(me) or holder` falls back to the stale holder and line 113 recreates the lock with the exited timer's pid and the new until; nothing in the diff takes the guard in release(), so the race is not closed.
 Class: other
-Resolution: open
+Resolution: fixed dbcef3227b56971896217334226a5a91dbd3dd1f | d778be9d 2026-12-06T23:35:15Z
