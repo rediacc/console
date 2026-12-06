@@ -1006,3 +1006,59 @@ def test_a_lease_record_with_a_bad_path_is_named_as_a_bad_path_not_a_bad_base(co
     _write_record(common, "a-1", {"path": "/x", "base": 7})
     with pytest.raises(RuntimeError, match="no readable base"):
         lq.lease_repair_trailers(common, ["a-1"])
+
+
+# ---------------------------------------------------------------- the shared-files warning at enqueue (operator ruling #8c525042 item 4)
+
+
+def _commit(cwd, message, **files):
+    for name, text in files.items():
+        (cwd / name).write_text(text, encoding="utf-8")
+    _git(cwd, "add", "-A")
+    _git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", message)
+    return _git(cwd, "rev-parse", "HEAD")
+
+
+def _main_and_lease(tmp_path, lease_files):
+    """A main checkout whose branch landed a commit touching a.txt and c.txt since `base`, and a lease cut at `base` whose commit touches `lease_files`."""
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    base = _commit(main, "base", **{"a.txt": "a\n", "b.txt": "b\n", "c.txt": "c\n"})
+    leased = tmp_path / "lease"
+    subprocess.run(["git", "clone", "-q", str(main), str(leased)], check=True)
+    _commit(leased, "lease work", **dict.fromkeys(lease_files, "lease\n"))
+    _commit(main, "landed", **{"a.txt": "landed\n", "c.txt": "landed\n"})
+    return main, leased, base
+
+
+def test_a_lease_sharing_paths_with_landed_commits_is_warned_at_enqueue(
+    common, tmp_path, monkeypatch, capsys
+):
+    main, leased, base = _main_and_lease(tmp_path, ["a.txt", "b.txt"])
+    _write_record(common, "L-1", {"path": str(leased), "base": {".": base}})
+    assert lq.shared_path_warnings(common, ["L-1"], main) == [
+        "warn: lease L-1 shares 1 path(s) with commits landed since its base: a.txt"
+    ]
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: main)
+    lq.enqueue(common, ["L-1"], "me", None, spawn=lambda _c: None)
+    assert (
+        "warn: lease L-1 shares 1 path(s) with commits landed since its base: a.txt"
+        in capsys.readouterr().err
+    )
+    assert lq.fold(common)[1]["ids"] == ["L-1"], "the warning never refuses"
+
+
+def test_control_a_lease_sharing_no_path_prints_nothing(common, tmp_path):
+    main, leased, base = _main_and_lease(tmp_path, ["b.txt"])
+    _write_record(common, "L-1", {"path": str(leased), "base": {".": base}})
+    assert lq.shared_path_warnings(common, ["L-1"], main) == []
+
+
+def test_an_unreadable_lease_is_a_warning_and_never_a_refusal(common, tmp_path):
+    main, leased, _base = _main_and_lease(tmp_path, ["a.txt"])
+    _write_record(common, "L-1", {"path": str(leased), "base": {".": "0" * 40}})
+    [line] = lq.shared_path_warnings(common, ["L-1"], main)
+    assert line.startswith(
+        "warn: lease L-1: the paths it shares with commits landed since its base cannot be read:"
+    ), line

@@ -23,6 +23,8 @@ REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green mark
 
 A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1). After each batch, every lease it deferred on a pick conflict (the `deferred:` reason `worktree_land_run._deferred_line` writes, with its paths) is refreshed onto the live tip with `./run.sh worktree refresh <id>`, the plain form, which puts every tree back on a conflict. A rebase that finishes is queued again as a new entry of the batch's session, checkout and env names, marked `retry`, and starts after the live repairs and ahead of every other pending entry. A rebase that conflicts is recorded deferred as `needs-hand-resolution: <paths>`, naming `./run.sh worktree refresh <id> --resolve` for a writer; the drainer never resolves code itself. A refresh refused for another reason keeps the conflict deferral and says why. A lease whose last enqueue was such a retry is not refreshed again when it conflicts again: it stays listed with its reason. The hand-off writes `<n>.retry.log` and each line goes to the drainer log too.
 
+AN ENQUEUE WARNS ON SHARED PATHS (operator ruling #8c525042 item 4). For each lease with a record, `land --queue` prints `warn: lease <id> shares <n> path(s) with commits landed since its base: ...`, the paths its own commits change that a commit landed on the development branch since its base also changed; it never refuses.
+
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
 FORWARDED ENV, NAMES ONLY. An enqueue records the names of the break-glass style variables it carries (`FORWARDED_ENV_NAMES` and `FORWARDED_ENV_PREFIXES`: `CF_BREAK_GLASS`, `COMMIT_POLICY_OK`, `REDIACC_ALLOW_*`) in the entry's `env`; their values are never written to the queue file. The drainer inherits the environment of the enqueue that started it, so a batch or then-step gets one of those names only when its own entry recorded it: the rest are removed from its environment, and a recorded name the drainer does not hold is written to the entry's log as not forwarded.
@@ -178,6 +180,47 @@ def lease_repair_trailers(common, ids):
                 )
             areas.update(worktree_land_run.LAND_REPAIR_RE.findall(out.stdout))
     return areas
+
+
+def _git_names(cwd, *args):
+    """The path lines `git -C <cwd> <args>` prints, as a set; RuntimeError names a failed git."""
+    out = git_bounded.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+    if out.returncode != 0:
+        raise RuntimeError(
+            "git %s in %s failed: %s" % (" ".join(args), cwd, git_bounded.stderr_text(out))
+        )
+    return {line for line in out.stdout.splitlines() if line.strip()}
+
+
+def shared_path_warnings(common, ids, root):
+    """One `warn:` line per lease of `ids` whose changed paths (`git diff --name-only <base> HEAD` in its tree, per repo of its record) meet the paths of the commits landed on the development branch since that base (`git log --name-only <base>..HEAD` in the same repo of the main checkout `root`). A submodule's paths carry its directory. A lease with no record says nothing; a record or git that cannot be read is a `warn:` line of its own, since the warning never refuses an enqueue."""
+    lines = []
+    for lease_id in ids:
+        try:
+            found = lease_tree_bases(common, lease_id)
+            if found is None:
+                continue
+            tree, bases = found
+            shared = []
+            for repo, base in sorted(bases.items()):
+                mine = _git_names(tree / repo, "diff", "--name-only", base, "HEAD")
+                landed = _git_names(
+                    pathlib.Path(root) / repo, "log", "--format=", "--name-only", "%s..HEAD" % base
+                )
+                prefix = "" if repo == "." else "%s/" % repo
+                shared += ["%s%s" % (prefix, p) for p in sorted(mine & landed)]
+        except RuntimeError as exc:
+            lines.append(
+                "warn: lease %s: the paths it shares with commits landed since its base cannot be read: %s"
+                % (lease_id, exc)
+            )
+            continue
+        if shared:
+            lines.append(
+                "warn: lease %s shares %d path(s) with commits landed since its base: %s"
+                % (lease_id, len(shared), ", ".join(shared))
+            )
+    return lines
 
 
 def _live_repair(entry, opened):
@@ -357,8 +400,9 @@ def enqueue(
     task=None,
     repair=None,
     trailers=None,
+    shared=None,
 ):
-    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`)."""
+    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `shared(common, ids, root)` is the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued."""
     common = pathlib.Path(common)
     root = paths.repo_root()
     if then:
@@ -389,6 +433,7 @@ def enqueue(
         ) from None
     if repair is not None:
         repairs.add(repair)
+    warnings = (shared_path_warnings if shared is None else shared)(common, ids, root)
     with _flock(common / QUEUE_LOCK):
         entries = fold(common)
         for n, entry in entries.items():
@@ -416,6 +461,8 @@ def enqueue(
         event["env"] = forwarded_env_names()
         _append(common, dict(event, root=str(root), enqueued_at=_now()))
         starts = not _drainer_alive(common)
+    for line in warnings:
+        log.warn(line)
     if starts:
         try:
             spawn(common)
