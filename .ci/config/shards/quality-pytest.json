@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-06T20:48:28.980Z",
+  "generatedAt": "2026-12-06T22:03:49.827Z",
   "legs": [
     {
       "index": 1,
@@ -339,7 +339,8 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_reads.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_tick_commit_ref.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_triage_and_plans.py",
-        "pytest:.claude/rediacc_hooks/tests/test_wl_wake.py"
+        "pytest:.claude/rediacc_hooks/tests/test_wl_wake.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_writersnow_failures.py"
       ]
     },
     {
@@ -876,6 +877,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_planfile_match.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_pr_scope_stop.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_roster_cache.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_roster_lexer_failure.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_rulings.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_schedred.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_soakedpins.py",
@@ -1245,7 +1247,8 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_b.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_red_unrouted.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_planfile.py",
-        "pytest:.claude/rediacc_hooks/tests/test_wl_stuck_and_blockers.py"
+        "pytest:.claude/rediacc_hooks/tests/test_wl_stuck_and_blockers.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_wake_ready_read.py"
       ]
     }
   ]
