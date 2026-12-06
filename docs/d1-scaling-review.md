@@ -256,8 +256,8 @@ Against the budgets, with the ceiling as the worst case for every run:
 
 | Tenant | Budget | Runs a day, 30 days kept | Rows stored | Arguments alone | Maximal rows (ceiling) |
 |---|---|---|---|---|---|
-| Typical | 100 KB, 500 writes a day | 5 | 150 | 150 x 1.4 KiB = 210 KiB | 5.4 MiB, over the budget |
-| Heavy | 1 MB, 5,000 writes a day | 50 | 1,500 | 1,500 x 1.4 KiB = 2.1 MiB | 54 MiB, over the budget |
+| Typical | 100 KB, 500 writes a day | 5 | 150 | 150 x 1.4 KiB = 210 KiB | 5.3 MiB, over the budget |
+| Heavy | 1 MB, 5,000 writes a day | 50 | 1,500 | 1,500 x 1.4 KiB = 2.1 MiB | 53 MiB, over the budget |
 
 Readings: the run rates (5 and 50 a day) are assumptions of this review, not measured figures. At the full 1 KiB cap on every run the arguments alone exceed both storage budgets (210 KiB against 100 KB, 2.1 MiB against 1 MB). The arguments of a real run are a few names and masked values, about 0.4 KiB sealed as an estimate, which puts them at about 60 KiB for the typical tenant and 0.6 MiB for the heavy one, inside both budgets. The steps and the tail, not the arguments, are what push a table of maximal rows past either budget; that was already so before this column. The first lever, if the size report alerts, is the retention window (30 days to 14), then fewer steps kept per run.
 
