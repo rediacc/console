@@ -20,8 +20,12 @@ const review = z.strictObject({
   human: z.boolean().optional(),
 });
 
-/** Maximum characters of `aiDescription`; the build measures it against the pinned tokenizer (60 tokens). */
-export const AI_DESCRIPTION_MAX_CHARS = 360;
+/**
+ * Maximum characters of `aiDescription` (60 Gemma tokens). Measured 2026-12-07 on the 96 proxy-tool rewrites
+ * counted with the Gemma 4 12B tokenizer: 3.43 characters per token at worst, 4.55 on average, so 60 tokens
+ * hold at 205 characters worst case. 200 keeps the cap under that; `build-cards.ts --measure` re-counts a batch.
+ */
+export const AI_DESCRIPTION_MAX_CHARS = 200;
 
 export const cardSchema = z
   .strictObject({

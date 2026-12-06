@@ -385,6 +385,39 @@
       "reason": "Every docs or blog edit is an input and the generator indexes 13 locales, so each content commit would pay it; the landing regenerates it after a batch (found 2026-12-06, the indexes had drifted by 32k lines) and check:ci-search-index judges it in the pre-push run."
     },
     {
+      "id": "command-cards",
+      "title": "AI command cards",
+      "when": "commit",
+      "outputs": ["packages/ai-knowledge/generated/command-cards.generated.json"],
+      "inputs": [
+        "packages/ai-knowledge/cards/**",
+        "packages/ai-knowledge/scripts/build-cards.ts",
+        "packages/ai-knowledge/src/schema.ts",
+        "packages/ai-knowledge/src/load.ts",
+        "packages/shared/src/cli-contract/data/contract.json",
+        ".ci/config/retired-terms.json"
+      ],
+      "generator": "npx tsx packages/ai-knowledge/scripts/build-cards.ts",
+      "gate": "check:ci-generated-artifacts",
+      "deterministic": true,
+      "commit": {
+        "check": ["npx", "tsx", "packages/ai-knowledge/scripts/build-cards.ts", "--check"],
+        "stale_exit": 3,
+        "budget_s": 60,
+        "links": ["node_modules", "packages/ai-knowledge/node_modules"],
+        "requires": [
+          { "path": "node_modules/tsx", "fix": "npm install && npm run install:natives" }
+        ],
+        "blind": "The check reads the staged cards, the contract and the retired-terms list, and refuses a card with mechanical drift (exit 1, not the stale exit). The aiDescription token count needs the pinned tokenizer and is a separate `--measure` run per batch. Gate: check:ci-generated-artifacts judges only the registry row until CK3's check-ai-command-cards exists; CK4 swaps this id for it.",
+        "control": {
+          "kind": "replace",
+          "path": "packages/ai-knowledge/scripts/build-cards.ts",
+          "old": "do not hand-edit.';",
+          "new": "do not edit by hand.';"
+        }
+      }
+    },
+    {
       "id": "gate-bind",
       "title": "Workflow steps bound from gate headers",
       "when": "pre-push",
