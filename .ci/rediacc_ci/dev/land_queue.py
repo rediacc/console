@@ -1001,7 +1001,11 @@ def origin_repo(root):
         ["git", "-C", str(root), "remote", "get-url", "origin"], capture_output=True, text=True
     )
     url = out.stdout.strip() if out.returncode == 0 else ""
-    found = re.search(r"github\.com[/:]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$", url)
+    # The host is anchored: a scheme (with optional user info) or `user@` opens the URL, so a path that merely contains `github.com/` is no GitHub origin (review 40b3839c.2).
+    found = re.search(
+        r"^(?:(?:https?|ssh|git)://(?:[^/@\s]+@)?|[^/@:\s]+@)github\.com[/:]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$",
+        url,
+    )
     if not found:
         raise RuntimeError(
             "cannot name the GitHub repository of origin in %s (%s)"

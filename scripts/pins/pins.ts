@@ -741,6 +741,14 @@ async function selectAndPlan(
         });
         continue;
       }
+      // AN OLDER MAJOR NEEDS --major LIKE A NEWER ONE (review 03231df5.2): the downgrade view carries takesMajor, and the plain run stops here.
+      if (v.downgrade && v.takesMajor && !sel.allowMajor) {
+        out.refused.push({
+          id: entry.id,
+          why: `${v.current} -> ${v.target.version} moves to an older MAJOR; add --major --reason "<why the older major is wanted>"`,
+        });
+        continue;
+      }
       for (const wr of plan.writes) ctx.overlay.set(keyOf(wr), wr.after);
       out.plans.push(withManifestGates(plan, ctx.mutant));
     } catch (err) {
@@ -1005,8 +1013,11 @@ async function cmdBump(w: World, f: Flags, soakedOnly: boolean): Promise<number>
   );
   const back = [...s.views.values()].some((v) => v.downgrade);
   const subject = subjectOf(s.plans, back ? 'downgrade' : 'bump');
-  if (back && f.reason) return apply(w, f, s, `${subject} (downgrade: ${f.reason})`);
-  return apply(w, f, s, f.major && f.reason ? `${subject} (major: ${f.reason})` : subject);
+  // Both reasons ride the one subject: a downgrade across a major records `major:` as well (review 03231df5.3).
+  const notes: string[] = [];
+  if (back && f.reason) notes.push(`downgrade: ${f.reason}`);
+  if (f.major && f.reason) notes.push(`major: ${f.reason}`);
+  return apply(w, f, s, notes.length > 0 ? `${subject} (${notes.join('; ')})` : subject);
 }
 
 /**
@@ -1711,7 +1722,32 @@ const CASES: Record<string, Case> = {
       ['plan', 'embed:tool', '--to', '1.0.0'],
       withMutant(fixtureTree(withOldValues), m)
     );
+    // An older MAJOR (zed 2.0.0 -> 1.0.0): refused without --major, and with it the draft keeps both reasons (review 03231df5.2, .3).
+    const fz = fixtureTree();
+    const zWhy = 'the 2.0.0 line broke the renet build';
+    const zPlain = await runCli(
+      ['bump', 'embed:zed', '--to', '1.0.0', '--reason', zWhy],
+      withMutant(fz, m)
+    );
+    const zUntouched = fz.read('private/renet/Dockerfile').includes('ZED_VERSION=2.0.0');
+    const zMajor = await runCli(
+      ['bump', 'embed:zed', '--to', '1.0.0', '--reason', zWhy, '--major'],
+      withMutant(fz, m)
+    );
     return [
+      {
+        name: 'bump --to <older major> --reason without --major is refused, and nothing is written',
+        ok: zPlain.rc === 1 && /older MAJOR/.test(`${zPlain.out}${zPlain.err}`) && zUntouched,
+        detail: `rc=${zPlain.rc} untouched=${zUntouched} ${zPlain.err} ${zPlain.out.slice(0, 400)}`,
+      },
+      {
+        name: 'bump --to <older major> --reason --major keeps both the downgrade and the major reason in the draft',
+        ok:
+          zMajor.rc === 0 &&
+          draftOf(zMajor.out).includes(`downgrade: ${zWhy}`) &&
+          draftOf(zMajor.out).includes(`major: ${zWhy}`),
+        detail: `rc=${zMajor.rc} ${zMajor.err} ${zMajor.out.slice(0, 800)}`,
+      },
       {
         name: 'bump --to <older> without --reason is refused, and nothing is written',
         ok:

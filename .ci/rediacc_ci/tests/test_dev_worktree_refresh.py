@@ -1116,6 +1116,35 @@ def test_plain_refresh_names_a_continue_that_fails_after_a_rule_settled_the_comm
     assert spike.must(tree, "rev-parse", "HEAD") == before
 
 
+def test_plain_refresh_a_rebase_that_fails_without_a_conflict_names_its_own_stderr(
+    tmp_path, monkeypatch
+):
+    """Review affd2683.1: with no path in conflict and no table line, the only failure text is the rebase's own stderr (a refusal, not a conflict), and it is named after "failed:"."""
+    repo = make_repo(tmp_path.resolve())
+    with_table(repo)
+    tree = cut(repo)
+    commit_in(tree, "code.txt", "lease side\n")
+    before = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(repo.root / "other.txt", "live side\n")
+    spike.commit_all(repo.root, "console: live edit")
+    real_git = spike.git
+
+    def git(cwd, *args, env=None):
+        if args[:2] == ("rebase", "--onto"):
+            return subprocess.CompletedProcess(args, 1, "", "planted: rebase refused\n")
+        return real_git(cwd, *args, env=env)
+
+    monkeypatch.setattr(spike, "git", git)
+    monkeypatch.setenv("REDIACC_LAND_LOCK_WAIT", "0")
+    with pytest.raises(lease.LeaseRefusedError) as refused:
+        refresh_mod.refresh(repo.root, "r")
+    monkeypatch.setattr(spike, "git", real_git)
+    message = str(refused.value)
+    assert message.endswith("failed: planted: rebase refused; every tree is as it was"), message
+    assert "conflicts in" not in message
+    assert spike.must(tree, "rev-parse", "HEAD") == before
+
+
 def test_plain_refresh_a_code_conflict_names_the_path_no_rule_settles(tmp_path):
     """Silent control for 4254f472.2: a path in conflict is still named, with the table's own line."""
     repo = make_repo(tmp_path.resolve())

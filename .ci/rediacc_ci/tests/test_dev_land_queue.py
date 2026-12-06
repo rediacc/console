@@ -1423,6 +1423,41 @@ def test_the_real_push_sends_the_verified_commit_and_not_the_moved_tip(pushed_re
     assert "$ git push origin %s:refs/heads/1121-1" % first in log_file.read_text(encoding="utf-8")
 
 
+def test_the_real_push_logs_the_timeout_line_when_git_outlives_its_bound(
+    pushed_repo, tmp_path, monkeypatch
+):
+    repo, _origin, first, _second = pushed_repo
+    hook = tmp_path / "no-hooks" / "pre-push"
+    hook.write_text("#!/bin/sh\nexec sleep 9\n", encoding="utf-8")
+    hook.chmod(0o755)
+    monkeypatch.setattr(lq.git_bounded, "GIT_HOOKED_TIMEOUT_S", 0.5)
+    log_file = tmp_path / "push.log"
+    assert REAL_CI_PUSH().push(repo, "1121-1", first, log_file) == lq.git_bounded.TIMEOUT_RC
+    assert "timed out after 0.5 s" in log_file.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("url", "named"),
+    [
+        ("https://github.com/owner/repo.git", "owner/repo"),
+        ("git@github.com:owner/repo.git", "owner/repo"),
+        ("ssh://git@github.com/owner/repo", "owner/repo"),
+        ("https://user:tok@github.com/owner/repo/", "owner/repo"),
+        ("https://example.com/github.com/owner/repo", None),
+        ("/srv/mirror/github.com/owner/repo", None),
+        ("https://notgithub.com/owner/repo", None),
+    ],
+)
+def test_origin_repo_anchors_the_github_host(tmp_path, url, named):
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "remote", "add", "origin", url)
+    if named is None:
+        with pytest.raises(RuntimeError, match="cannot name the GitHub repository"):
+            lq.origin_repo(tmp_path)
+    else:
+        assert lq.origin_repo(tmp_path) == named
+
+
 def test_the_real_head_commit_reads_the_tree_of_that_commit(pushed_repo, tmp_path):
     repo, _origin, _first, second = pushed_repo
     assert REAL_CI_PUSH().head_commit(repo) == (second, _git(repo, "rev-parse", "HEAD^{tree}"))

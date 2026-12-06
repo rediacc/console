@@ -4510,10 +4510,25 @@ def advance_after_commit(root, spawn=subprocess.run):
     )
 
 
+def _drop_intent_marks(root, new, run):
+    """`git rm --cached` of the intent-to-add `new` paths; the result, or None when `run` itself raised or `new` is empty."""
+    if not new:
+        return None
+    try:
+        return run(
+            ["git", "-C", str(root), "rm", "-q", "--cached", "--", *new],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+
+
 def commit_reviews(root, branch, run=subprocess.run, advance=advance_after_commit):
     """`git commit -F <msg> -- <paths>` for the branch's finished, uncommitted review records: `.md` files, the ledger and deleted `.md` files. Returns (rc, text).
 
-    NOTHING IS STAGED IN THE SHARED INDEX (land queue entry 195, 2026-12-06). A `git add` before the commit left the records staged for the moment between the two calls, and a land batch that read the main checkout's index then refused with "refused: staged changes in <checkout>" and stopped with leases landed but unchecked. An untracked record is marked intent-to-add (`git add -N`), which `git diff --cached` does not report, and the pathspec commit takes every path's content from the working tree, so the index changes only together with HEAD. A commit that fails drops the intent-to-add marks again.
+    NO CONTENT IS STAGED IN THE SHARED INDEX (land queue entry 195, 2026-12-06). A `git add` before the commit left the records staged for the moment between the two calls, and a land batch that read the main checkout's index then refused with "refused: staged changes in <checkout>" and stopped with leases landed but unchecked. An untracked record is marked intent-to-add (`git add -N`): the index file does hold an entry for it until the commit, but `git diff --cached` does not report one, and the pathspec commit takes every path's content from the working tree, so the staged diff stays empty and the index changes only together with HEAD. A commit that fails, or a `run` that raises, drops the intent-to-add marks again.
 
     After a commit lands, `advance(root)` carries a green receipt for the parent tree forward to the new tree (`advance_after_commit`), so a records-only commit after a green ci:quick needs no hand re-run before the push; its line is appended to the text and never changes the rc, which is the commit's.
     """
@@ -4563,20 +4578,19 @@ def commit_reviews(root, branch, run=subprocess.run, advance=advance_after_commi
             )
             if add.returncode != 0:
                 return add.returncode, add.stderr
-        done = run(
-            ["git", "-C", str(root), "commit", "-q", "-F", msg_path, "--", *rels],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if done.returncode != 0 and new:
-            undo = run(
-                ["git", "-C", str(root), "rm", "-q", "--cached", "--", *new],
+        try:
+            done = run(
+                ["git", "-C", str(root), "commit", "-q", "-F", msg_path, "--", *rels],
                 capture_output=True,
                 text=True,
                 check=False,
             )
-            if undo.returncode != 0:
+        except BaseException:
+            _drop_intent_marks(root, new, run)
+            raise
+        if done.returncode != 0 and new:
+            undo = _drop_intent_marks(root, new, run)
+            if undo is not None and undo.returncode != 0:
                 done.stderr = "%s\nthe intent-to-add marks of %s could not be dropped: %s" % (
                     done.stderr,
                     " ".join(new),

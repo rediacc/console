@@ -1387,6 +1387,83 @@ def test_review_commit_records_only_finished_files_with_the_trailer(world):
     assert R.branch_state(world.repo, BRANCH, repos=())["uncommitted"] == []
 
 
+def _failing_run(verb, *, returncode=1, stderr="boom", raises=None):
+    """A `run` that behaves as subprocess.run except for the git verb `verb`: it fails with `returncode` or raises `raises`."""
+
+    def run(argv, **kw):
+        if verb in argv[3:5]:
+            if raises is not None:
+                raise raises
+            return subprocess.CompletedProcess(argv, returncode, "", stderr)
+        kw.pop("check", None)
+        return subprocess.run(argv, check=False, **kw)
+
+    return run
+
+
+def _marks(world):
+    return world.git("ls-files", "--", "agent").stdout.split()
+
+
+def test_review_commit_refuses_with_the_git_error_when_the_listing_fails(world):
+    sha = world.commit()
+    world.run_child(sha)
+    rc, text = R.commit_reviews(
+        world.repo,
+        BRANCH,
+        run=_failing_run("ls-files", returncode=7, stderr="no index"),
+        advance=None,
+    )
+    assert (rc, text) == (7, "no index")
+    assert _marks(world) == []
+
+
+def test_review_commit_stops_when_the_intent_to_add_fails(world):
+    sha = world.commit()
+    world.run_child(sha)
+    rc, text = R.commit_reviews(
+        world.repo, BRANCH, run=_failing_run("add", returncode=3, stderr="cannot add"), advance=None
+    )
+    assert (rc, text) == (3, "cannot add")
+    assert _marks(world) == []
+
+
+def test_review_commit_that_fails_drops_its_intent_marks_and_names_a_failed_drop(world):
+    sha = world.commit()
+    world.run_child(sha)
+    rel = str(world.review_file(sha).relative_to(world.repo))
+    rc, _text = R.commit_reviews(
+        world.repo,
+        BRANCH,
+        run=_failing_run("commit", returncode=1, stderr="hook refused"),
+        advance=None,
+    )
+    assert rc == 1
+    assert _marks(world) == [], "a refused commit left the intent-to-add marks in the shared index"
+
+    def both(argv, **kw):
+        if "rm" in argv[3:5]:
+            return subprocess.CompletedProcess(argv, 2, "", "rm broke")
+        return _failing_run("commit", stderr="hook refused")(argv, **kw)
+
+    rc, text = R.commit_reviews(world.repo, BRANCH, run=both, advance=None)
+    assert rc == 1
+    assert "hook refused" in text, text
+    assert "could not be dropped: rm broke" in text, text
+    assert rel in text, text
+    R.commit_reviews(world.repo, BRANCH, advance=None)  # drain the left mark
+
+
+def test_review_commit_that_raises_still_drops_its_intent_marks(world):
+    sha = world.commit()
+    world.run_child(sha)
+    with pytest.raises(OSError, match="gone"):
+        R.commit_reviews(
+            world.repo, BRANCH, run=_failing_run("commit", raises=OSError("gone")), advance=None
+        )
+    assert _marks(world) == [], "an exception left the intent-to-add marks in the shared index"
+
+
 def test_validate_marks_a_line_far_from_any_hunk_outside_diff():
     diff = "diff --git a/f.py b/f.py\n--- a/f.py\n+++ b/f.py\n@@ -1,2 +40,3 @@\n+x\n"
     verdict, findings, _labels, dropped = R.validate(

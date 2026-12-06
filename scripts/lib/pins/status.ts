@@ -390,6 +390,8 @@ export async function viewOf(
           state: 'bumpable',
           downgrade: true,
           target: { version: target, publishedMs: null },
+          // An older MAJOR is a major move like a newer one: it takes --major (and a pin whose registry safety refuses majors refuses it). The release-age window is not read: the target is older than the pin, so no too-new release is adopted.
+          takesMajor: isMajor({ version: target, publishedMs: null }),
           verdict: {
             eligible: true,
             why: `a move back to ${target}, an older version`,
