@@ -71,6 +71,12 @@ try {
   })
     .split('\n')
     .filter((f) => /\.(ts|mjs|js|cjs)$/.test(f) && f !== 'scripts/__tests__/git-listing-maxbuffer.control.ts');
+  // 375 script files measured 2026-12-06; an empty or collapsed listing would pass the sweep with nothing read.
+  const MIN_SWEPT_SCRIPTS = 200;
+  check(
+    tracked.length >= MIN_SWEPT_SCRIPTS,
+    `the sweep reads ${tracked.length} script file(s), floor ${MIN_SWEPT_SCRIPTS} (below it the sweep is VACUOUS)`
+  );
   const call = /\b(execFileSync|spawnSync|execSync)\(/g;
   const listing = /\bls-files\b|\bls-tree\b|'grep'/;
   const offendersIn = (rel: string, src: string): string[] => {

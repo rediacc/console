@@ -51,6 +51,12 @@ const r = spawnSync('npx', ['tsx', GATE], {
 fs.rmSync(tmp, { recursive: true, force: true });
 
 const text = `${r.stdout}\n${r.stderr}`;
+if (r.status === null || text.trim() === '') {
+  console.error(
+    `FAIL: VACUOUS: the gate produced no output (status ${r.status}), so the planted listing was never read\n${r.error ?? ''}`
+  );
+  process.exit(1);
+}
 if (/ENOBUFS|maxBuffer/.test(text)) {
   console.error(
     `FAIL: a 2 MB git ls-files listing overflowed the spawn buffer\n${text.slice(0, 1500)}`

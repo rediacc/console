@@ -164,16 +164,21 @@ def gather(window: str) -> list[tuple[str, str]]:
         ),
         ("Status table", _run(["python3", ".claude/hooks/stop/worklist.py", "--status"], 40)),
         ("Leases", _run(["./run.sh", "worktree", "leases"], 30)),
-        (
-            "Session STATE.md files",
-            "\n".join(
-                x
-                for x in _run(["git", "ls-files", "*STATE.md"], 400).splitlines()
-                if "archive" not in x
-            )[:2000],
-        ),
+        ("Session STATE.md files", _state_files()),
     ]
     return sections
+
+
+def _state_files() -> str:
+    """The tracked session STATE.md paths. Every session writes one, so an empty listing is a failed read."""
+    listed = [
+        x
+        for x in _run(["git", "ls-files", "*STATE.md"], 400).splitlines()
+        if x.endswith("STATE.md") and "archive" not in x
+    ]
+    if not listed:
+        return "(VACUOUS: git listed no STATE.md, so this section read nothing)"
+    return "\n".join(listed)[:2000]
 
 
 def main(argv: list[str] | None = None) -> int:

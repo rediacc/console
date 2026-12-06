@@ -192,3 +192,28 @@ def test_the_stated_alphabet_is_the_gatherers_and_quotes_nothing() -> None:
     for c in "'\"`$;|&\\":
         with pytest.raises(ValueError, match="refused time window"):
             mod.validate_window(f"since 14:00{c}")
+
+
+def test_an_empty_state_listing_is_named_vacuous(monkeypatch) -> None:
+    mod = _load()
+
+    def fake(cmd, **_kw):
+        out = "" if cmd[:2] == ["git", "ls-files"] else "x\n"
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    sections = dict(mod.gather("24 hours ago"))
+    assert sections["Session STATE.md files"].startswith("(VACUOUS:")
+
+
+def test_a_state_listing_keeps_its_paths(monkeypatch) -> None:
+    mod = _load()
+
+    def fake(cmd, **_kw):
+        out = (
+            "agent/a/STATE.md\nagent/archive/b/STATE.md\n" if cmd[:2] == ["git", "ls-files"] else ""
+        )
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    assert dict(mod.gather("24 hours ago"))["Session STATE.md files"] == "agent/a/STATE.md"

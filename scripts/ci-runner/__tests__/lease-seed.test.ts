@@ -130,6 +130,10 @@ check(
   // An empty listing is refused on its own line, so a seed that cached nothing reads as VACUOUS rather than as a mismatch.
   check('the cache listing is not empty (VACUOUS otherwise)', cacheListing.length > 0);
   check(
+    'the cache root exists before its entries are listed (an absent root lists as empty: VACUOUS)',
+    fs.existsSync(cacheRoot)
+  );
+  check(
     'the cache holds exactly the one entry named by the lockfile and package.json',
     JSON.stringify(cacheListing) === JSON.stringify([path.basename(entry)])
   );
