@@ -3,6 +3,7 @@ import { WK_INFRA_DOMAIN } from '@rediacc/shared/config/well-known.generated';
 import { installRepoLicence } from '../../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../../src/utils/renet-functions/types';
+import { isSafeAbsolutePath, shellQuote } from '../../src/utils/shell';
 
 // Suite 15 (`E2E K8s` job): a k8s repo end to end on the DATASTORE-CLUSTER model (redesign spec 06 §15). It promotes the wave3b deliverable-5 transcript (scratchpad/reports/p1-wave3b-vm.md) to a suite: a cluster-attached LOCAL datastore + a kube repo with a DECLARED VOLUME and a DECLARED SECRET, brought up through the runtime-generic `repository up` dispatch (kube arm:
 // ApplyIsolation → ProvisionVolumes → InjectSecrets → Deploy).
@@ -952,7 +953,9 @@ ${dataSource ?? ''}`;
       expect(await poll(() => namedPodRunning(NS, 'csi-writer'), 120_000)).toBe(true);
       // The bound PV is a real csi.rediacc.io volume, not stock local-path.
       const volName = await kubectl(`-n ${NS} get pvc csi-dyn -o jsonpath="{.spec.volumeName}"`);
-      const drv = await kubectl(`get pv ${volName.stdout.trim()} -o jsonpath="{.spec.csi.driver}"`);
+      const drv = await kubectl(
+        `get pv ${shellQuote(volName.stdout.trim())} -o jsonpath="{.spec.csi.driver}"`
+      );
       expect(drv.stdout.trim()).toBe('csi.rediacc.io');
       // The marker the pod seeded is present in the CSI volume.
       expect(await poll(async () => (await podMarker(NS, 'csi-writer')).length > 0)).toBe(true);
@@ -1142,9 +1145,12 @@ spec:
       expect(zotConfig.code, `zot config unreadable: ${zotConfig.stderr.slice(-200)}`).toBe(0);
       const zotRoot = (JSON.parse(zotConfig.stdout) as { storage?: { rootDirectory?: string } })
         .storage?.rootDirectory;
-      expect(zotRoot, 'zot config names no storage.rootDirectory').toMatch(/^\//);
+      expect(
+        zotRoot !== undefined && isSafeAbsolutePath(zotRoot),
+        `zot config storage.rootDirectory is not a plain absolute path: ${JSON.stringify(zotRoot)}`
+      ).toBe(true);
       const committed = await w1.executeViaBridge(
-        `sudo cat ${zotRoot}/library/busybox/index.json 2>/dev/null; true`
+        `sudo cat ${shellQuote(`${zotRoot}/library/busybox/index.json`)} 2>/dev/null; true`
       );
       // The 1.36 entry itself, by its ref-name annotation: a substring match would also pass for another tag such as 1.36.1.
       const committedTags = ((): string[] => {
