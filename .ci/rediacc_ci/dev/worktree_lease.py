@@ -1171,9 +1171,42 @@ def _ordered(tree, shas, tip):
     return [sha for sha in listed.splitlines() if sha in shas]
 
 
+def _ticked_box(root, box):
+    """True when `box` (a parsed `PlanBox`) names a box that EXISTS in its plan and is already ticked. A missing plan, a missing sig and an open box are False."""
+    pb = _hook_module("wl_planbox")
+    try:
+        resolved = pb.resolve_plan(root, box.plan)
+    except pb.PlanBoxError:
+        return False
+    if resolved is None:
+        return False
+    rec = _hook_module("wl_planrec")
+    return box.sig in {b[3] for b in rec.done_boxes(resolved[1])}
+
+
 def _plan_box_problems(root, message):
-    """The Plan-Box refusals of one commit message against the main checkout `root` (PLAN-tick-tracking T2), by the one reader the lease commit-msg hook also runs."""
-    return _hook_module("wl_planbox").message_problems(root, message)
+    """The Plan-Box refusals of one commit message against the main checkout `root` (PLAN-tick-tracking T2), by the reader the lease commit-msg hook also runs, except that a box already ticked after the lease was cut is admitted as a follow-up (`_follow_ups` names it); a box that does not exist stays refused. The commit-msg hook keeps its rule for new commits."""
+    pb = _hook_module("wl_planbox")
+    parsed = pb.parse_plan_box(message)
+    if not parsed.ok:
+        return list(parsed.errors)
+    rows = pb.read_progress(root)
+    out = []
+    for box in parsed.boxes:
+        if not _ticked_box(root, box):
+            out += pb.box_problems(root, box, rows)
+    return out
+
+
+def _follow_ups(root, message):
+    """One `note:` line per `Plan-Box:` of `message` naming an already ticked box: the commit lands as a follow-up and no tick follows."""
+    parsed = _hook_module("wl_planbox").parse_plan_box(message)
+    return [
+        "note: Plan-Box %s#%s is already ticked, so the commit lands as a follow-up and no tick follows"
+        % (box.plan, box.sig)
+        for box in parsed.boxes
+        if _ticked_box(root, box)
+    ]
 
 
 def _boxes_named(message):
@@ -1293,6 +1326,7 @@ def land_plan(root, lease_id, notes=None):
             for sha in plans.get(key, (None, None, []))[2]:
                 message = spike.must(plans[key][0], "show", "-s", "--format=%B", sha)
                 notes.append("%s %s serves %s" % (key, sha[:12], "; ".join(_boxes_named(message))))
+                notes += _follow_ups(root, message)
     lines = []
     # A lease cut from the landing tree lands there, so every line names that tree; one cut from the main checkout keeps the lines the lead runs where it stands.
     live = _live_dir(root, record)
@@ -1413,6 +1447,12 @@ def tick_report(root, lease_id, me):
     rows = pb.read_progress(root)
     lines, progress, ticks = [], [], []
     for box in landed_boxes(root, lease_id):
+        if _ticked_box(root, box):
+            lines.append(
+                "note: Plan-Box %s#%s is already ticked, so its commits are follow-ups and no tick follows"
+                % (box.plan, box.sig)
+            )
+            continue
         resolved = pb.resolve_plan(root, box.plan)
         rel = resolved[0] if resolved else pb.plan_rel_of(box.plan)
         cmap = pb.clause_map(root, box.plan, box.sig, rows)
@@ -1556,7 +1596,11 @@ def _cmd_ticks(lease_id, flags):
 
 def _land_run_plan(root, lease_id):
     """The `LandPlan` for `--run`, after `land_plan` has refused whatever it refuses."""
-    land_plan(root, lease_id)
+    notes: list[str] = []
+    land_plan(root, lease_id, notes)
+    for note in notes:
+        if note.startswith("note: "):
+            log.info(note)
     root = _main_checkout(root)
     path = root / ".git" / RECORD_DIR / ("%s.json" % lease_id)
     record = json.loads(path.read_text(encoding="utf-8"))

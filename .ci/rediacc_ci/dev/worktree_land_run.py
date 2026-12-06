@@ -216,13 +216,18 @@ def _git_error(text):
     return _first_line(text)
 
 
-def _failed_pick_stop(cwd, done, what, prefix=""):
-    """The stop line for a pick that failed: the conflicted paths (under `prefix`, a submodule's key), a held lock with its full path, or git's own error (its `error:` header with the path lines under it, else its first line)."""
+BATCH_LEFT = "the batch takes the lease's picks back and defers it for a hand resolution"
+
+
+def _failed_pick_stop(cwd, done, what, prefix="", batch=False):
+    """With `batch` (a lease of `land_batch`, which rolls a stopped lease back at once) the line says so instead of that the pick is left in progress. The stop line for a pick that failed: the conflicted paths (under `prefix`, a submodule's key), a held lock with its full path, or git's own error (its `error:` header with the path lines under it, else its first line)."""
     left = (
         "the cherry-pick is left in progress"
         if _picking(cwd) or _sequencing(cwd)
         else "the pick of %s did not run" % what
     )
+    if batch:
+        left = BATCH_LEFT
     paths = [prefix + p for p in _unmerged(cwd)]
     lock = held_lock(cwd, done)
     if lock and not paths:
@@ -234,7 +239,10 @@ def _failed_pick_stop(cwd, done, what, prefix=""):
             left,
         )
     if paths:
-        return "stop: conflict in %s; the cherry-pick is left in progress" % " ".join(paths)
+        return "stop: conflict in %s; %s" % (
+            " ".join(paths),
+            BATCH_LEFT if batch else "the cherry-pick is left in progress",
+        )
     return "stop: the pick of %s failed without a conflicted path: %s; %s" % (
         what,
         _git_error(done.stderr or done.stdout) or "rc=%d" % done.returncode,
@@ -377,6 +385,7 @@ class Context:
     picks_done: bool = False
     writer: str = land_blame.LEAD
     landed: list = dataclasses.field(default_factory=list)
+    batch: bool = False
     notes: list = dataclasses.field(default_factory=list)
 
     def resolvers(self, emit):
@@ -940,7 +949,7 @@ def _pick_group(run, ctx, key, sub, shas):
             run.step("continue %s %s" % (key, picked[:12]), 0)
     tail = (pick.stderr or pick.stdout).strip()[-TAIL:] if pick.returncode else ""
     if run.step("pick %s" % key, pick.returncode, tail):
-        run.emit(_failed_pick_stop(sub, pick, key, prefix))
+        run.emit(_failed_pick_stop(sub, pick, key, prefix, ctx.batch))
         return False
     return True
 
@@ -1031,7 +1040,7 @@ def _land_console(plan, run, ctx, sha):
         run.landed.append((sha, git(live, "rev-parse", "HEAD").stdout.strip()))
         return bool(_stamp(live, ".", run, ctx, sha))
     run.step("pick %s" % sha[:12], 1)
-    run.emit(_failed_pick_stop(live, pick, sha[:12]))
+    run.emit(_failed_pick_stop(live, pick, sha[:12], batch=ctx.batch))
     return False
 
 
@@ -2449,7 +2458,7 @@ def _batch_picks(leases, me, run, kw):
             stuck = _take_back_group(link, links, landed, deferred, out, befores_of, run)
             if stuck is None:
                 continue
-        ctx = Context(plan.live)
+        ctx = Context(plan.live, batch=True)
         before = git(plan.live, "rev-parse", "HEAD").stdout.strip()
         befores = {".": before}
         for key, sub, _shas in plan.subs:

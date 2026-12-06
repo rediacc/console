@@ -1140,7 +1140,7 @@ def test_land_plan_box_none_and_an_open_box_are_admitted_and_listed(boxed):
 @pytest.mark.parametrize(
     ("trailer", "why"),
     [
-        ("Plan-Box: %s#%s clauses=all" % (FX_PLAN, FX_DONE), "no open box"),
+        ("Plan-Box: %s#%s clauses=all" % (FX_PLAN, "deadbeef"), "no open box"),
         ("Plan-Box: %s#%s clauses=C9" % (FX_PLAN, FX_MAPPED), "undefined clause(s) C9"),
         ("Plan-Box: %s#%s clauses=C1" % (FX_PLAN, FX_OPEN), "has no clause map"),
         ("Plan-Box: PLAN-nope.md#%s clauses=all" % FX_OPEN, "no plan under agent/plans/"),
@@ -1155,6 +1155,39 @@ def test_land_plan_box_ticked_box_undefined_clause_or_bad_grammar_is_refused(box
     assert result.stdout == ""
     assert sha[:12] in result.stderr
     assert why in result.stderr
+
+
+def test_land_plan_box_ticked_box_is_admitted_as_a_follow_up_with_a_note(boxed):
+    """Defect met in queue entries 290 and 313: a box ticked after the lease was cut no longer refuses its follow-up commit."""
+    sha = lease_commit(
+        boxed.tree, "late.txt", PR_TASK_ONLY + "Plan-Box: %s#%s clauses=all\n" % (FX_PLAN, FX_DONE)
+    )
+    notes = []
+    lines = lease.land_plan(boxed.repo.root, LAND_ID, notes)
+    assert any(sha in line for line in lines)
+    want = "note: Plan-Box %s#%s is already ticked, so the commit lands as a follow-up and no tick follows"
+    assert want % (FX_PLAN, FX_DONE) in notes, notes
+
+
+def test_land_plan_box_open_box_is_not_a_follow_up_note(boxed):
+    lease_commit(
+        boxed.tree, "open.txt", PR_TASK_ONLY + "Plan-Box: %s#%s clauses=all\n" % (FX_PLAN, FX_OPEN)
+    )
+    notes = []
+    lease.land_plan(boxed.repo.root, LAND_ID, notes)
+    assert not [n for n in notes if "already ticked" in n], notes
+    assert any("serves %s#%s" % (FX_PLAN, FX_OPEN) in n for n in notes), notes
+
+
+def test_tick_report_skips_a_ticked_box_with_a_note(boxed, monkeypatch):
+    """A follow-up on a ticked box queues no investigation and no tick."""
+    landing_of = lease.BoxLanding(FX_PLAN, FX_DONE, [(".", "a" * 40, "b" * 40, "all")])
+    monkeypatch.setattr(lease, "landed_boxes", lambda *_: [landing_of])
+    lines, progress, ticks = lease.tick_report(boxed.repo.root, LAND_ID, "me")
+    assert progress == []
+    assert ticks == []
+    assert len(lines) == 1, lines
+    assert lines[0].startswith("note: Plan-Box %s#%s is already ticked" % (FX_PLAN, FX_DONE))
 
 
 def test_land_plan_box_help_names_the_rule():

@@ -2082,6 +2082,26 @@ def test_batch_defers_the_conflicting_lease_and_lands_the_rest(repo, tmp_path):
     assert not run.land_lock_path(repo).exists()
 
 
+def test_batch_stop_line_says_the_picks_are_taken_back_not_left_in_progress(repo, tmp_path):
+    """Defect met in queue entry 313: the batch printed `the cherry-pick is left in progress` for a pick it had already taken back."""
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"code.txt": "one\n"})
+    two = batch_lease(repo, "l2", {"code.txt": "two\n"})
+    _rc, lines = land_batch([one[0], two[0]], gates=gates)
+    stops = [line for line in lines if line.startswith("stop: conflict in")]
+    assert stops == [
+        "stop: conflict in code.txt; the batch takes the lease's picks back and defers it for a hand resolution"
+    ], lines
+    assert not any("left in progress" in line for line in lines), lines
+    assert not _picking_anything(repo)
+
+
+def test_a_single_land_stop_line_keeps_its_wording_and_batch_says_it_takes_the_picks_back(repo):
+    done = types.SimpleNamespace(stderr="", stdout="", returncode=1)
+    assert "did not run" in run._failed_pick_stop(repo, done, "abc123")
+    assert run._failed_pick_stop(repo, done, "abc123", batch=True).endswith(run.BATCH_LEFT)
+
+
 def test_batch_control_no_conflict_names_no_deferred_lease(repo):
     """Control: a batch with no conflict prints no `deferred:` line, no rollback step and a zero deferred count."""
     made = [batch_lease(repo, "l%d" % n, {"f%d.txt" % n: "x\n"}) for n in (1, 2)]
