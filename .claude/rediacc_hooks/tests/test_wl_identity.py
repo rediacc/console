@@ -527,6 +527,8 @@ def drive_l1(fix) -> L1Drive:
         ),
         # Dry run (no --write): the fixture's pending-tick queue is empty, so the accepted run lists zero rows after the same _identity_or_die its --write mode runs.
         ("--apply-ticks", "--apply-ticks @WHO@", "apply-ticks: 0 pending row(s)"),
+        # Listing mode (a `<me>` and no box): lists the LANDED-AWAITING-TICK boxes, calls no model and writes nothing, after the same _identity_or_die its judge and --write modes run.
+        ("--box-judge", "--box-judge @WHO@", "box-judge: 0 box(es) landed"),
         # A dry run (no --write) over the same fixture plan: it prints the five-part report and writes nothing. The fixture has no git repository, so the merge base is unresolvable and the report says so, after the same _identity_or_die its --write mode runs.
         ("--plan-preflight", "--plan-preflight @WHO@ %s" % inv_rel, "5. VERDICT:"),
         # Listing mode (a `<me>` and no plan): prints the open LP boxes after the same _identity_or_die its record and tick modes run, and runs no recorder.
