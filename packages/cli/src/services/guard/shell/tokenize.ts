@@ -128,7 +128,7 @@ const META = new Set([' ', '\t', '\n', '|', '&', ';', '<', '>', '(', ')']);
 const GLOB_CHARS = new Set(['*', '?', '[']);
 const BRACE_CHARS = new Set(['{', '}']);
 /** Longest first, so `>>` wins over `>`. */
-const REDIRECTS: readonly RedirectOperator[] = [
+const REDIRECTS = [
   '&>>',
   '<<<',
   '<<-',
@@ -141,8 +141,8 @@ const REDIRECTS: readonly RedirectOperator[] = [
   '>&',
   '<',
   '>',
-];
-const CONTROLS: readonly ControlOperator[] = [
+] as const satisfies readonly RedirectOperator[];
+const CONTROLS = [
   ';;&',
   '||',
   '|&',
@@ -154,7 +154,7 @@ const CONTROLS: readonly ControlOperator[] = [
   ';',
   '(',
   ')',
-];
+] as const satisfies readonly ControlOperator[];
 /** Inside double quotes a backslash escapes only these. */
 const DQ_ESCAPABLE = new Set(['$', '`', '"', '\\']);
 /** Inside backticks a backslash escapes only these. */

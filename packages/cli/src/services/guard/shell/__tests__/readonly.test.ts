@@ -295,8 +295,21 @@ const SAFE_STAGES = [
   "grep 'a b'",
   'ps aux',
   'df -h',
-];
-const REDIRECTS = ['>', '>>', '<', '>|', '<>', '2>', '1>&2', '&>', '&>>', '<<<', '2>&1', '0<'];
+] as const;
+const REDIRECTS = [
+  '>',
+  '>>',
+  '<',
+  '>|',
+  '<>',
+  '2>',
+  '1>&2',
+  '&>',
+  '&>>',
+  '<<<',
+  '2>&1',
+  '0<',
+] as const;
 const SUBSTITUTIONS = [
   '$(id)',
   '`id`',
@@ -313,7 +326,7 @@ const SUBSTITUTIONS = [
   '$1',
   '$?',
   'a$(id)b',
-];
+] as const;
 
 describe('property: a redirect or substitution is never read-only', () => {
   it('holds for every safe pipeline on its own (the control)', () => {
