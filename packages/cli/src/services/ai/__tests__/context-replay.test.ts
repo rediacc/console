@@ -176,8 +176,12 @@ async function replayLegacy(): Promise<number[]> {
       stopWhen: [isStepCount(12)],
       maxRetries: 0,
     });
-    // Drained for its requests.
-    await result.consumeStream();
+    // Drained for its requests. consumeStream swallows a stream error unless onError is passed, so a failed replay turn rethrows here instead of counting fewer requests (review 77c7373c.1).
+    await result.consumeStream({
+      onError: (error) => {
+        throw error;
+      },
+    });
     perTurn.push(tokensSent(mock));
     history.push({ role: 'assistant', content: turn.reply });
   }
