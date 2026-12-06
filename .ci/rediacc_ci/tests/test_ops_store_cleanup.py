@@ -592,7 +592,8 @@ def test_an_enterprise_linked_org_is_refused(eu, capsys) -> None:
 
 
 def test_an_org_holding_another_store_is_refused(eu, capsys) -> None:
-    # The deployed schema makes (org_id, team_id) unique (migration 0199); the guard is the second line, so the index is dropped to reach it.
+    # Migration 0199 (private/account/drizzle/0199_config_modes_isolation.sql:6) makes (org_id, coalesce(team_id, '')) unique, so two stores with a NULL team_id collide as well.
+    # The guard is the second line, so the index is dropped to reach it.
     _mutate(eu, "DROP INDEX idx_config_stores_org_team")
     conn = sqlite3.connect(eu)
     insert(
