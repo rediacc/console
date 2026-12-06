@@ -132,7 +132,7 @@ def run(ev):
     root = pathlib.Path(root)
     base = pathlib.Path(ev.field("cwd") or root)
     states = {}
-    # The admission line is written only once every push of the command is judged: a later refused push denies the command, and a line saying the findings were admitted would then be false.
+    # The admission line is written only once every push of the command is judged: a later refused push denies the command, and a line saying the findings were admitted would then be false. The line names ref destinations, never the push argv, since a remote URL in it can carry a credential.
     notes = []
     for push in pushes:
         # A `cd` bash could not perform leaves git in the directory the command started in (commit_policy.effective_dir, the #5810a9f3 failed-cd rule); a `-C` into a missing directory keeps its path and git refuses to run there.
@@ -161,10 +161,7 @@ def run(ev):
             try:
                 states[top] = rv.branch_state(tree, branch, repos={label})
             except Exception as exc:
-                ev.warn(
-                    "per-commit review check skipped for %s (%s: %s)"
-                    % (label, type(exc).__name__, exc)
-                )
+                ev.warn("per-commit review check skipped for %s (%s)" % (label, exc))
                 states[top] = None
         st = states[top]
         if st is None:
@@ -176,7 +173,6 @@ def run(ev):
             if draft:
                 reasons = [r for r in reasons if r not in admitted]
                 if not reasons:
-                    # The destinations are ref names; the push argv is never echoed, since a remote URL in it can carry a credential.
                     notes.append(
                         DRAFT_NOTE
                         % (
