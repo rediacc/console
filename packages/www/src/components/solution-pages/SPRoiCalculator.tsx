@@ -107,7 +107,7 @@ function trackRoiEmailSubmit(): void {
 }
 
 function moneyOrDash(value: number | null): string {
-  return value === null ? '—' : formatCurrency(value);
+  return value === null ? '–' : formatCurrency(value);
 }
 
 /** Shown in place of Rediacc cost and the figures built on it, for fleets that need an Enterprise quote. */
@@ -275,13 +275,13 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
               <span className="sp-roi-summary-value">
                 {output.paybackMonths > 0
                   ? `${output.paybackMonths} ${output.paybackMonths === 1 ? content.summary.paybackUnit.replace(/s$/, '') : content.summary.paybackUnit}`
-                  : '—'}
+                  : '–'}
               </span>
             </div>
             <div className="sp-roi-summary-item">
               <span className="sp-roi-summary-label">{content.summary.threeYearRoi}</span>
               <span className="sp-roi-summary-value sp-roi-green">
-                {output.threeYearRoiPct > 0 ? `${output.threeYearRoiPct}%` : '—'}
+                {output.threeYearRoiPct > 0 ? `${output.threeYearRoiPct}%` : '–'}
               </span>
             </div>
           </div>
@@ -291,7 +291,7 @@ const SPRoiCalculator: React.FC<Props> = ({ content }) => {
             label={t('pages.pricing.finalCta.buttons.talkToSales')}
           />
 
-          {/* Detail cards — gated behind email */}
+          {/* Detail cards, gated behind email */}
           <div className={`sp-roi-details-wrapper${detailsUnlocked ? '' : ' sp-roi-gated'}`}>
             {!detailsUnlocked && (
               <div className="sp-roi-gate-overlay">
