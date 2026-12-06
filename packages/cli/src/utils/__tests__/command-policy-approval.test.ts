@@ -13,7 +13,7 @@ import { approvalChallenge, newApprovalNonce, toBase64Url } from '@rediacc/share
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionRequestPoll } from '../../services/approval/action-request-client.js';
 
-const m = vi.hoisted(() => ({ reached: vi.fn() }));
+const m = vi.hoisted(() => ({ reached: vi.fn(), proxied: vi.fn() }));
 
 vi.mock('../agent-guard.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../agent-guard.js')>()),
@@ -42,7 +42,17 @@ vi.mock('../secure-storage.js', async (importOriginal) => ({
   }),
 }));
 
+// A `--proxy` run ends at the executor dispatch: reaching it means the hook let the request leave.
+vi.mock('../../services/executor/proxy-command.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../services/executor/proxy-command.js')>()),
+  runCommandThroughProxy: vi.fn(() => {
+    m.proxied();
+    throw new Error('REACHED the executor dispatch');
+  }),
+}));
+
 const { createCli } = await import('../../cli.js');
+const { isAgentEnvironment } = await import('../agent-guard.js');
 const { configService } = await import('../../services/config/config-resources.js');
 const { configFileStorage } = await import('../../adapters/config-file-storage.js');
 const policy = await import('../command-policy.js');
@@ -257,5 +267,69 @@ describe('a recovery run whose session could not be opened (review 8a89f5a1.3)',
     withFailedSession({ principal: PRINCIPAL, policy: POLICY, approvalTap: true });
     await run(['vault', 'enable']);
     expect(m.reached).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a --proxy run (box AP4, the proxy path of D4)', () => {
+  const PROXY = ['--proxy', 'https://executor.example'];
+
+  it('a gated proxied command raises, waits, and leaves for the executor only on the receipt for its own digest', async () => {
+    useRemote(true);
+    answer = async (r) => ({ status: 'consumed', receipt: await receiptFor(r.stepDigest) });
+    await run([...PROXY, 'repo', 'delete', 'mail:t']);
+    expect(raised).toHaveLength(1);
+    expect(raised[0]).toMatchObject({
+      requesterKind: 'cli',
+      requesterId: REMOTE.storageKeyId,
+      step: { pathKey: 'repo delete' },
+    });
+    expect(m.proxied).toHaveBeenCalledTimes(1);
+    expect(policy.currentTapReceipt()?.digest).toBe(raised[0]?.stepDigest);
+  });
+
+  it('a declined proxied request exits non-zero and nothing is sent to the executor', async () => {
+    useRemote(true);
+    answer = async () => ({ status: 'declined' });
+    const outcome = await run([...PROXY, 'repo', 'delete', 'mail:t']);
+    expect(m.proxied).not.toHaveBeenCalled();
+    expect(outcome).toBeInstanceOf(Exited);
+    expect((outcome as Exited).code).not.toBe(0);
+    expect(errorDetails()[0]).toBe('APPROVAL_DECLINED');
+  });
+
+  it('a proxied receipt for another digest is refused before anything is sent', async () => {
+    useRemote(true);
+    const other = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'other:t' } });
+    answer = async () => ({ status: 'consumed', receipt: await receiptFor(other) });
+    await run([...PROXY, 'repo', 'delete', 'mail:t']);
+    expect(m.proxied).not.toHaveBeenCalled();
+    expect(errorDetails()[0]).toBe('APPROVAL_DIGEST_MISMATCH');
+  });
+
+  it('an agent caller is tapped on the proxy path too', async () => {
+    vi.mocked(isAgentEnvironment).mockReturnValue(true);
+    useRemote(true);
+    answer = async () => ({ status: 'declined' });
+    await run([...PROXY, 'repo', 'down', 'mail:t', '--confirm-grand', 'mail']);
+    expect(m.proxied).not.toHaveBeenCalled();
+    expect(raised).toHaveLength(1);
+    expect(errorDetails()[0]).toBe('APPROVAL_DECLINED');
+  });
+
+  it('a non-gated proxied command raises nothing and opens no session (control)', async () => {
+    useRemote(true);
+    answer = async () => ({ status: 'pending' });
+    await run([...PROXY, 'repo', 'up', 'mail:t', '--dry-run']);
+    expect(raised).toHaveLength(0);
+    expect(configService.getActiveRemoteAdapter).not.toHaveBeenCalled();
+    expect(m.proxied).toHaveBeenCalledTimes(1);
+  });
+
+  it('a device the server asks no tap of sends a gated proxied command with no request (control)', async () => {
+    useRemote(false);
+    answer = async () => ({ status: 'pending' });
+    await run([...PROXY, 'repo', 'delete', 'mail:t']);
+    expect(raised).toHaveLength(0);
+    expect(m.proxied).toHaveBeenCalledTimes(1);
   });
 });

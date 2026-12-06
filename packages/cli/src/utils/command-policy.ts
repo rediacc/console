@@ -676,8 +676,8 @@ export async function enforceResolvedTarget(commandPath: string, target: TargetR
 }
 
 /**
- * The agent half of a command sent through `--proxy`, judged on this side of the wire
- * (agent/plans/PLAN-rmcp-decide.md D22).
+ * The client half of a command sent through `--proxy`: the agent rules and the approval tap, judged on this side of
+ * the wire before the request leaves (agent/plans/PLAN-rmcp-decide.md D22, PLAN-cli-approval-tap D4).
  *
  * The executor sees the caller's account, never whether an agent typed the command, so it cannot
  * ask for the opt-in a human set; this step does, before the request leaves. The decision is
@@ -685,22 +685,36 @@ export async function enforceResolvedTarget(commandPath: string, target: TargetR
  * judges the real policy with the real principal, so this step adds only the agent rules. The
  * target resolves through the one resolver against the local config; a proxy client usually holds
  * none, so the ref is `unresolved` and counts as grand, and a command that names no repo is judged
- * as one that lands on a grand. A human caller is not judged here.
+ * as one that lands on a grand. A human caller skips the agent rules.
  *
- * @throws CliExitError carrying the decision code for any verdict but `allow`
+ * Then, for a human or an agent alike, a gated run asks for its tap exactly as a local run does (`enforceTap`): the
+ * session of the active remote config says whether the account server asks this device for taps, and the receipt
+ * is kept for the run (`currentTapReceipt`). Only a gated run opens the session, so an ungated proxied run costs
+ * nothing new; a gated run whose session cannot be opened is refused with the session error (fail closed).
+ *
+ * @throws CliExitError carrying the decision code for any verdict but `allow`, or a tap refusal
  */
 export async function enforceProxiedAgentCommand(
   commandPath: string,
   entry: ContractCommand,
   actionCommand: Command
 ): Promise<void> {
-  if (!isAgentEnvironment()) return;
-  await judge({
-    principal: { kind: 'agent', userEmail: '', orgRole: 'owner' },
-    command: decisionCommandOf(commandPath, entry),
-    target: targetOf(entry, actionCommand),
-    policy: null,
-  });
+  const target = targetOf(entry, actionCommand);
+  if (isAgentEnvironment()) {
+    await judge({
+      principal: { kind: 'agent', userEmail: '', orgRole: 'owner' },
+      command: decisionCommandOf(commandPath, entry),
+      target,
+      policy: null,
+    });
+  }
+  const run = {
+    params: paramsFromCommand(entry, actionCommand),
+    positionals: positionalsFromCommand(entry, actionCommand),
+  };
+  if (gateReasons(entry, run).length === 0) return;
+  const recovery = sessionRecoveryOf(commandPath, actionCommand);
+  await enforceTap(await localJudgement(recovery, commandPath), entry, run, target);
 }
 
 /**
