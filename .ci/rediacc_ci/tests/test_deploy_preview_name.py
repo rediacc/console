@@ -98,6 +98,20 @@ def test_a_trailing_newline_is_not_a_preview_worker() -> None:
     assert not pn.is_preview_worker("pv-a-b-c\n")
 
 
+def test_a_non_utf8_word_list_is_a_preview_name_error(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    bad = tmp_path / "words.txt"
+    bad.write_bytes(b"\xff\xfe\x00 not utf-8")
+    pn.load_words.cache_clear()
+    monkeypatch.setattr(pn, "WORDS_FILE", bad)
+    try:
+        with pytest.raises(pn.PreviewNameError):
+            pn.load_words()
+    finally:
+        pn.load_words.cache_clear()
+
+
 def test_an_unreadable_word_list_is_a_preview_name_error(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
