@@ -234,6 +234,18 @@ function registeredOrParent(ref: string): unknown {
 }
 
 describe('repo fork — orchestration', () => {
+  it('refuses a fork whose slug equals an existing repo, before any registration (review c0c5bfbf.2)', async () => {
+    const { configService } = await import('../../services/config/config-resources.js');
+    vi.mocked(configService.listRepositories).mockResolvedValueOnce([
+      { name: 'app-staging' },
+    ] as never);
+    await expect(handleForkAction('app', 'staging', { machine: 'hostinger' })).rejects.toThrow(
+      /slugCollision|app-staging/
+    );
+    expect(mockAddRepository).not.toHaveBeenCalled();
+    expect(mockExecute).not.toHaveBeenCalled();
+  });
+
   it('plain fork: defers identity refresh, no up leg, no post-up tasks, lease released', async () => {
     await handleForkAction('app', 'staging', { machine: 'hostinger' });
 
