@@ -1208,6 +1208,29 @@ def test_bind_an_unreadable_facts_cache_is_said_and_the_answer_is_computed(bound
     assert "bind-facts cache" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize(
+    "doc",
+    [{"trailers": ["a"]}, {"descends": 7}, {"descends": {"a": 1}, "trailers": {}}],
+    ids=["trailers-list", "descends-int", "descends-object"],
+)
+def test_bind_a_facts_cache_of_the_wrong_shape_is_said_and_the_answer_is_computed(
+    bound, capsys, doc
+):
+    """Review 38022714.2: valid JSON of the wrong shape is said on stderr, never an AttributeError or TypeError."""
+    first = bound.bindings(use_cache=False)
+    BA.cache_path(bound.root, "bind-facts").write_text(json.dumps(doc), encoding="utf-8")
+    assert bound.bindings() == first
+    assert "bind-facts cache" in capsys.readouterr().err
+
+
+def test_bind_control_a_facts_cache_of_the_right_shape_is_silent(bound, capsys):
+    BA.cache_path(bound.root, "bind-facts").write_text(
+        json.dumps({"descends": [], "trailers": {}}), encoding="utf-8"
+    )
+    bound.bindings()
+    assert capsys.readouterr().err == ""
+
+
 def test_bind_control_a_missing_facts_cache_is_silent(bound, capsys):
     bound.bindings()
     assert capsys.readouterr().err == ""

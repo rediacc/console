@@ -938,6 +938,16 @@ def _read_facts(path):
             file=sys.stderr,
         )
         return {}
+    # A parsed object of the wrong shape is said the same way, never an AttributeError (review 38022714.2).
+    if not isinstance(doc.get("descends") or [], list) or not isinstance(
+        doc.get("trailers") or {}, dict
+    ):
+        print(
+            "wl_boxaudit: the bind-facts cache %s holds a descends that is not a list or"
+            " trailers that are not an object; reading git" % path,
+            file=sys.stderr,
+        )
+        return {}
     descends = {}
     for row in doc.get("descends") or ():
         if isinstance(row, list) and len(row) == 3 and isinstance(row[2], bool):
