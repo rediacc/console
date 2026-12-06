@@ -3231,6 +3231,32 @@ def _red_same_agent(one, two):
     return full == short or full.endswith(short)
 
 
+_RED_NO_FINDINGS = "none read from the report"
+_RED_PATH_EDGE = r"A-Za-z0-9_\-"
+
+
+def _red_brief_ties(text):
+    """True when a brief's finding keys (`findings <gate>: <keys>` lines, "none read from the report" ignored) name one of the paths on its `files:` line whole, not as the prefix of a longer path; the rule `brief_ties` in rediacc_ci.dev.worktree_land_run applies when the landing step writes a brief."""
+    keys, files = [], []
+    for line in text.splitlines():
+        if line.startswith("findings ") and ": " in line:
+            value = line.split(": ", 1)[1]
+            if value != _RED_NO_FINDINGS:
+                keys += [k.strip() for k in value.split(",")]
+        elif line.startswith("files: "):
+            files += [f.strip() for f in line[len("files: ") :].split(",")]
+    return any(
+        path
+        and re.search(
+            r"(?<![%s./])%s(?![%s]|\.[A-Za-z0-9])"
+            % (_RED_PATH_EDGE, re.escape(path), _RED_PATH_EDGE),
+            key,
+        )
+        for key in keys
+        for path in files
+    )
+
+
 def red_unrouted_rows(briefs_dir, transcript, own_agents):
     """`[(brief path, [writer ids owed a SendMessage])]`, one row per brief under `briefs_dir` whose `writers:` line names an agent in `own_agents` and whose writers got no SendMessage in `transcript` at or after the brief's mtime. A missing folder is no row."""
     import wl_roster_resume
@@ -3248,6 +3274,8 @@ def red_unrouted_rows(briefs_dir, transcript, own_agents):
             text = path.read_text(encoding="utf-8", errors="replace")
             written = path.stat().st_mtime
         except OSError:
+            continue
+        if not _red_brief_ties(text):
             continue
         match = RED_WRITERS_RE.search(text)
         if not match:

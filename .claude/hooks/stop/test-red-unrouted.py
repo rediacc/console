@@ -39,12 +39,16 @@ def _stamp(epoch):
     return datetime.datetime.fromtimestamp(epoch, datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
-def _brief(folder, name, writers_line):
+TIED = "findings check:test-cli: packages/cli/src/a.ts:12"
+FILES = "files: packages/cli/src/a.ts"
+
+
+def _brief(folder, name, writers_line, findings=TIED):
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / name
     path.write_text(
-        "repair brief: area pkg:packages/cli\ngates: check:test-cli\nleases: d778-1\n%s\ncwd: .\n"
-        % writers_line
+        "repair brief: area pkg:packages/cli\ngates: check:test-cli\nleases: d778-1\n%s\n%s\n%s\ncwd: .\n"
+        % (findings, FILES, writers_line)
     )
     os.utime(path, (BRIEF_AT, BRIEF_AT))
     return path
@@ -73,9 +77,9 @@ def _transcript(path, sends):
     return str(path)
 
 
-def _rows(tmp, writers_line, sends, own=(WRITER, OTHER)):
+def _rows(tmp, writers_line, sends, own=(WRITER, OTHER), findings=TIED):
     folder = tmp / "briefs"
-    _brief(folder, "pkg-packages-cli.md", writers_line)
+    _brief(folder, "pkg-packages-cli.md", writers_line, findings)
     transcript = _transcript(tmp / "lead.jsonl", sends)
     return wl_checks.red_unrouted_rows(folder, transcript, set(own))
 
@@ -95,6 +99,23 @@ def test_a_send_before_the_brief_does_not_answer_it():
     with tempfile.TemporaryDirectory() as tmp:
         rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [(WRITER, BRIEF_AT - 600)])
         _check(len(rows) == 1, rows)
+
+
+def test_control_a_brief_whose_findings_tie_none_of_its_files_does_not_block():
+    with tempfile.TemporaryDirectory() as tmp:
+        none = "findings check:test-cli: none read from the report"
+        rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [], findings=none)
+        _check(rows == [], rows)
+        longer = "findings check:test-cli: packages/cli/src/a.tsx:3"
+        rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [], findings=longer)
+        _check(rows == [], rows)
+
+
+def test_a_brief_whose_key_names_its_file_still_blocks():
+    with tempfile.TemporaryDirectory() as tmp:
+        key = "findings check:test-cli: x, packages/cli/src/a.ts:12"
+        rows = _rows(pathlib.Path(tmp), "writers: %s" % WRITER, [], findings=key)
+        _check(len(rows) == 1 and rows[0][1] == [WRITER], rows)
 
 
 def test_control_a_brief_already_answered_does_not_block():
