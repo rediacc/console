@@ -345,8 +345,12 @@ class RenetProvisionerService {
     } catch (error) {
       // Fail open: a machine that failed to provision must not be skipped by the persistent cache on the next attempt.
       await dropProvisionEntry(this.buildCacheKey(config)).catch(() => undefined);
-      // Any CliExitError is a coded refusal (today BUSY on the remote install lock) and keeps its code, exit status and next action; an uncoded failure becomes a failed result.
-      if (error instanceof CliExitError || error instanceof ValidationError) throw error;
+      // Any CliExitError is a coded refusal (today BUSY on the remote install lock) and keeps its code, exit status and next action. The one ValidationError that passes is the caller's own unnamed-machine refusal, matched by identity; any other failure, a stray ValidationError included, becomes a failed result.
+      if (
+        error instanceof CliExitError ||
+        (error instanceof ValidationError && error === options?.previewTouch?.refusal)
+      )
+        throw error;
       const errorMessage = error instanceof Error ? error.message : String(error);
       return {
         success: false,

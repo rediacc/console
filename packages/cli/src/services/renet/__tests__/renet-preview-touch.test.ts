@@ -211,7 +211,11 @@ describe('the first replacement of a server while a preview is active', () => {
 
 describe('an unnamed machine during a preview', () => {
   const preview = '2.5.0-preview.abc1234';
-  async function unnamed(running: RemoteRenet, local: Buffer) {
+  async function unnamed(
+    running: RemoteRenet,
+    local: Buffer,
+    flags: { skipRefusal?: boolean } = {}
+  ) {
     const { ValidationError } = await import('../../../utils/errors.js');
     const refusal = new ValidationError('machine cannot be named');
     state.version = preview;
@@ -221,7 +225,14 @@ describe('an unnamed machine during a preview', () => {
     mod.renetProvisioner.clearCache();
     const sftp = remote(null, running);
     const outcome = await mod.renetProvisioner
-      .provision(CONFIG, { localBinaryPath: file, previewTouch: { refusal } }, sftp as never)
+      .provision(
+        CONFIG,
+        {
+          localBinaryPath: file,
+          previewTouch: flags.skipRefusal ? { machine: 'vm1' } : { refusal },
+        },
+        sftp as never
+      )
       .catch((caught: unknown) => caught);
     return { outcome, sftp, refusal };
   }
@@ -231,6 +242,16 @@ describe('an unnamed machine during a preview', () => {
     const hash = createHash('sha256').update(local).digest('hex');
     const { outcome } = await unnamed({ hash, version: preview }, local);
     expect(outcome).toMatchObject({ success: true });
+  });
+
+  it('turns a ValidationError that is not the caller refusal into a failed result (review 1021f0fe.1)', async () => {
+    const { ValidationError } = await import('../../../utils/errors.js');
+    stageMock.mockRejectedValueOnce(new ValidationError('stray validation failure'));
+    const { outcome } = await unnamed({ hash: 'oldhash', version: '2.4.0' }, renetBytes(preview), {
+      skipRefusal: true,
+    });
+    expect(outcome).toMatchObject({ success: false });
+    expect((outcome as { error: string }).error).toContain('stray validation failure');
   });
 
   it('refuses a first replacement before anything is pinned or staged', async () => {
