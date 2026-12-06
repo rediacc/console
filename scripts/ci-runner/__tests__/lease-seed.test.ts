@@ -248,6 +248,7 @@ check(
     cacheRoot: path.join(root, 'cache'),
     install: (dir: string): void => {
       installed.push(path.relative(clone, dir));
+      // tree-write: safe the install seam's dir is a package directory of the clone or the cache, both under the mkdtemp root above
       fs.mkdirSync(path.join(dir, 'node_modules', 'jsdom'), {
         recursive: true,
       });
