@@ -66,7 +66,7 @@ NOT_LABELS = frozenset(
 # Plan box codes that are ordinary prose: a quarter followed by its year ("Q3 2026") and an RFC number ("RFC822").
 _QUARTER_YEAR = re.compile(r"Q[1-4]$")
 _YEAR_AFTER = re.compile(r"[ \t]+(?:19|20)\d\d\b")
-# The article "a" after writer/runner is prose, and so is the first-person pronoun I behind a lowercase word (`every writer I started`); a capitalised `Writer I` is the label of the ninth writer and stays flagged.
+# The article "a" after writer/runner is prose, and so is the first-person pronoun behind a lowercase word (`every writer I started`); a capitalised `Writer I` is the label of the ninth writer and stays flagged.
 
 # Only a closed fence is a code block; an unclosed one leaves the rest of the message checked.
 _FENCE = re.compile(r"```.*?```", re.DOTALL)
