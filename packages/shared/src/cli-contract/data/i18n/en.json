@@ -2343,6 +2343,7 @@
   "commands.serve.optionPort": "Port to listen on",
   "commands.serve.optionTlsCert": "PEM certificate file; with --tls-key, serve HTTPS",
   "commands.serve.optionTlsKey": "PEM private key file for --tls-cert",
+  "commands.serve.shutdownStopFailed": "A shutdown step failed: {{error}}",
   "commands.serve.summary": "Run as an executor for remote clients",
   "commands.serve.unattendedHeld": "Unattended run held {{finding}} on {{subject}} ({{code}}): {{reason}}",
   "commands.serve.unattendedQuestionFailed": "The held call did not reach the team as a question card, and the next check asks again: {{reason}}",

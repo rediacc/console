@@ -2343,6 +2343,7 @@
   "commands.serve.optionPort": "监听端口",
   "commands.serve.optionTlsCert": "PEM 证书文件；与 --tls-key 一起使用时提供 HTTPS",
   "commands.serve.optionTlsKey": "与 --tls-cert 配套的 PEM 私钥文件",
+  "commands.serve.shutdownStopFailed": "关闭过程中有一步失败：{{error}}",
   "commands.serve.summary": "作为执行器运行，供远程客户端使用",
   "commands.serve.unattendedHeld": "无人值守运行暂缓了 {{subject}} 上的 {{finding}}（{{code}}）：{{reason}}",
   "commands.serve.unattendedQuestionFailed": "被暂缓的调用未能以问题卡片的形式送达团队，下次检查时会再次询问：{{reason}}",

@@ -2343,6 +2343,7 @@
   "commands.serve.optionPort": "المنفذ الذي يتم الاستماع عليه",
   "commands.serve.optionTlsCert": "ملف شهادة PEM؛ مع --tls-key يُقدَّم الاتصال عبر HTTPS",
   "commands.serve.optionTlsKey": "ملف المفتاح الخاص PEM المقابل لـ --tls-cert",
+  "commands.serve.shutdownStopFailed": "فشلت إحدى خطوات الإيقاف: {{error}}",
   "commands.serve.summary": "التشغيل كمنفّذ للعملاء عن بُعد",
   "commands.serve.unattendedHeld": "أوقف التشغيل غير المراقب {{finding}} على {{subject}} ({{code}}): {{reason}}",
   "commands.serve.unattendedQuestionFailed": "لم يصل الاستدعاء المعلَّق إلى الفريق كبطاقة سؤال، وسيُطرح السؤال مجددًا في الفحص التالي: {{reason}}",

@@ -2343,6 +2343,7 @@
   "commands.serve.optionPort": "Port, auf dem gelauscht werden soll",
   "commands.serve.optionTlsCert": "PEM-Zertifikatsdatei; zusammen mit --tls-key wird HTTPS bereitgestellt",
   "commands.serve.optionTlsKey": "PEM-Datei mit dem privaten Schlüssel zu --tls-cert",
+  "commands.serve.shutdownStopFailed": "Ein Schritt beim Herunterfahren ist fehlgeschlagen: {{error}}",
   "commands.serve.summary": "Als Executor für Remote-Clients ausführen",
   "commands.serve.unattendedHeld": "Unbeaufsichtigter Lauf hat {{finding}} auf {{subject}} angehalten ({{code}}): {{reason}}",
   "commands.serve.unattendedQuestionFailed": "Der zurückgehaltene Aufruf kam nicht als Fragekarte beim Team an; die nächste Prüfung fragt erneut: {{reason}}",

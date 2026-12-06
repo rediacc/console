@@ -2343,6 +2343,7 @@
   "commands.serve.optionPort": "Port sur lequel écouter",
   "commands.serve.optionTlsCert": "Fichier de certificat PEM ; avec --tls-key, sert en HTTPS",
   "commands.serve.optionTlsKey": "Fichier de clé privée PEM associé à --tls-cert",
+  "commands.serve.shutdownStopFailed": "Une étape de l'arrêt a échoué : {{error}}",
   "commands.serve.summary": "Exécuter en tant qu'exécuteur pour des clients distants",
   "commands.serve.unattendedHeld": "L'exécution sans surveillance a mis en attente {{finding}} sur {{subject}} ({{code}}) : {{reason}}",
   "commands.serve.unattendedQuestionFailed": "L'appel retenu n'a pas atteint l'équipe sous forme de carte de question ; la prochaine vérification la reposera : {{reason}}",

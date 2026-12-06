@@ -2343,6 +2343,7 @@
   "commands.serve.optionPort": "Porta para escutar",
   "commands.serve.optionTlsCert": "Arquivo de certificado PEM; com --tls-key, serve HTTPS",
   "commands.serve.optionTlsKey": "Arquivo de chave privada PEM para --tls-cert",
+  "commands.serve.shutdownStopFailed": "Uma etapa do desligamento falhou: {{error}}",
   "commands.serve.summary": "Executar como executor para clientes remotos",
   "commands.serve.unattendedHeld": "A execução não assistida reteve {{finding}} em {{subject}} ({{code}}): {{reason}}",
   "commands.serve.unattendedQuestionFailed": "A chamada retida não chegou à equipe como cartão de pergunta; a próxima verificação pergunta de novo: {{reason}}",

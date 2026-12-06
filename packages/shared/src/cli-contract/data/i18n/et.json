@@ -2343,6 +2343,7 @@
   "commands.serve.optionPort": "Port, mida kuulata",
   "commands.serve.optionTlsCert": "PEM-sertifikaadi fail; koos valikuga --tls-key pakutakse HTTPS-i",
   "commands.serve.optionTlsKey": "PEM-privaatvõtme fail --tls-cert jaoks",
+  "commands.serve.shutdownStopFailed": "Üks seiskamise samm ebaõnnestus: {{error}}",
   "commands.serve.summary": "Käivita täiturina kaugklientide jaoks",
   "commands.serve.unattendedHeld": "Järelevalveta käivitus peatas {{finding}} kohas {{subject}} ({{code}}): {{reason}}",
   "commands.serve.unattendedQuestionFailed": "Peatatud kutse ei jõudnud meeskonnani küsimuskaardina; järgmine kontroll küsib uuesti: {{reason}}",

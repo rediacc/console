@@ -2343,6 +2343,7 @@
   "commands.serve.optionPort": "待ち受けるポート",
   "commands.serve.optionTlsCert": "PEM 証明書ファイル。--tls-key と併用すると HTTPS で提供します",
   "commands.serve.optionTlsKey": "--tls-cert に対応する PEM 秘密鍵ファイル",
+  "commands.serve.shutdownStopFailed": "シャットダウンの手順の 1 つが失敗しました: {{error}}",
   "commands.serve.summary": "リモートクライアント向けのエグゼキューターとして実行",
   "commands.serve.unattendedHeld": "無人実行が {{subject}} の {{finding}} を保留しました({{code}}): {{reason}}",
   "commands.serve.unattendedQuestionFailed": "保留した呼び出しを質問カードとしてチームに届けられませんでした。次回のチェックで再度確認します: {{reason}}",
