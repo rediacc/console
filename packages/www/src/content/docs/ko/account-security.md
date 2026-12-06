@@ -25,7 +25,7 @@ Rediacc는 포털에서는 사람을, 스크립트와 에이전트는 API 토큰
 - **2단계 인증.** 백업 코드가 있는 인증 앱(TOTP). 2단계 인증을 켜면 로그인에 암호 또는 매직 링크와 6자리 코드가 필요합니다.
 - **연결된 계정.** **설정**에서 연결한 Google, GitHub, Microsoft, GitLab 계정으로 암호 없이 로그인할 수 있습니다. 이렇게 시작한 세션은 자격 증명을 바꾸기 전에 인증 앱 코드 같은 로컬 요소를 확인해야 합니다. 자세한 내용은 [싱글 사인온과 연결된 계정](/ko/docs/single-sign-on)를 참고하세요.
 
-프로필, 암호, 2단계 인증은 [활동, 세션, 설정](/en/docs/account-security-activity)에서 관리합니다.
+프로필, 암호, 2단계 인증은 [활동, 세션, 설정](/ko/docs/account-security-activity)에서 관리합니다.
 
 2FA 설정에서 백업 코드가 표시된 뒤 코드 저장 완료 버튼을 누르면 보관했다는 사실이 기록됩니다. 코드를 다시 생성하면 확인이 지워지고, 보안 체크리스트의 백업 코드 저장됨 항목도 그에 따라 바뀝니다. 조직 소유자와 관리자는 구성원의 2단계 인증 현황을 [조직 보안](/ko/docs/organization-security)에서 볼 수 있습니다.
 
@@ -60,7 +60,7 @@ rdc auth login
 
 명령은 코드와 `/account/authorize` 같은 주소를 출력합니다. 브라우저에서 코드를 승인하면 로그인이 완료되며, 헤드리스 머신에서도 동작합니다. 자동화에는 `rdc auth login --token -`으로 토큰을 넘기거나 `REDIACC_TOKEN`을 설정하세요.
 
-[구성 스토리지](/en/docs/config-storage)는 로그인된 계정에 묶이고 10분 뒤에 만료되는 별도의 승인을 사용합니다. [보안 모델](/en/docs/security-model)은 누가 무엇을 볼 수 있는지 설명합니다.
+[구성 스토리지](/ko/docs/config-storage)는 로그인된 계정에 묶이고 10분 뒤에 만료되는 별도의 승인을 사용합니다. [보안 모델](/ko/docs/security-model)은 누가 무엇을 볼 수 있는지 설명합니다.
 
 ## 세션
 
@@ -88,8 +88,8 @@ rdc auth login
 
 ## 관련 문서
 
-- [계정 관리](/en/docs/account-management)
-- [활동, 세션, 설정](/en/docs/account-security-activity)
+- [계정 관리](/ko/docs/account-management)
+- [활동, 세션, 설정](/ko/docs/account-security-activity)
 - [싱글 사인온과 연결된 계정](/ko/docs/single-sign-on)
-- [보안 모델](/en/docs/security-model)
-- [릴리스 채널](/en/docs/release-channels)
+- [보안 모델](/ko/docs/security-model)
+- [릴리스 채널](/ko/docs/release-channels)

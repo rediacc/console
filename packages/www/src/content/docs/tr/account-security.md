@@ -25,7 +25,7 @@ Rediacc, portaldaki kişileri, betikleri ve ajanları API token'ları ile, CLI'�
 - **İki aşamalı doğrulama.** Yedek kodlarla birlikte bir kimlik doğrulayıcı uygulama (TOTP). 2FA açıkken oturum açmak için parola veya magic link ile 6 haneli bir kod gerekir.
 - **Bağlı hesaplar.** **Ayarlar** bölümünden bağlanan bir Google, GitHub, Microsoft veya GitLab hesabı parolasız oturum açar. Bu yolla başlayan bir oturum, kimlik bilgilerini değiştirmeden önce kimlik doğrulama uygulaması kodu gibi yerel bir faktörü kanıtlamalıdır. Ayrıntılar için [Çoklu Oturum Açma ve Bağlı Hesaplar](/tr/docs/single-sign-on) sayfasına bakın.
 
-Profili, parolayı ve 2FA'yı [Etkinlik, oturumlar ve ayarlar](/en/docs/account-security-activity) sayfasından yönetin.
+Profili, parolayı ve 2FA'yı [Etkinlik, oturumlar ve ayarlar](/tr/docs/account-security-activity) sayfasından yönetin.
 
 2FA kurulumu yedek kodları gösterdikten sonra Kodlar kaydedildi düğmesi, bunların saklandığını işaretler. Kodları yeniden üretmek onayı siler ve güvenlik kontrol listesindeki Yedek kodlar kaydedildi satırı onayı izler. Kuruluş sahipleri ve yöneticileri üyelerin iki faktör durumunu [Kuruluş Güvenliği](/tr/docs/organization-security) sayfasında görür.
 
@@ -60,7 +60,7 @@ rdc auth login
 
 Komut bir kod ve `/account/authorize` gibi bir adres yazdırır. Kodu tarayıcıda onaylamak girişi tamamlar; bu, başsız (headless) makinelerde de çalışır. Otomasyon için token'ı `rdc auth login --token -` ile verin veya `REDIACC_TOKEN` ayarlayın.
 
-[Yapılandırma Depolama](/en/docs/config-storage), oturum açılmış hesaba bağlı ve 10 dakika sonra sona eren ayrı bir onay kullanır. [Güvenlik Modeli](/en/docs/security-model) kimin neyi görebileceğini açıklar.
+[Yapılandırma Depolama](/tr/docs/config-storage), oturum açılmış hesaba bağlı ve 10 dakika sonra sona eren ayrı bir onay kullanır. [Güvenlik Modeli](/tr/docs/security-model) kimin neyi görebileceğini açıklar.
 
 ## Oturumlar
 
@@ -88,8 +88,8 @@ Bir ekip kaynağına yönelik istek, uygulanan her katmandan geçmelidir.
 
 ## İlgili sayfalar
 
-- [Hesap Yönetimi](/en/docs/account-management)
-- [Etkinlik, oturumlar ve ayarlar](/en/docs/account-security-activity)
+- [Hesap Yönetimi](/tr/docs/account-management)
+- [Etkinlik, oturumlar ve ayarlar](/tr/docs/account-security-activity)
 - [Çoklu Oturum Açma ve Bağlı Hesaplar](/tr/docs/single-sign-on)
-- [Güvenlik Modeli](/en/docs/security-model)
-- [Sürüm Kanalları](/en/docs/release-channels)
+- [Güvenlik Modeli](/tr/docs/security-model)
+- [Sürüm Kanalları](/tr/docs/release-channels)
