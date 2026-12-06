@@ -1613,3 +1613,43 @@ def test_control_a_lease_with_one_commit_still_queues(common, live_with_lease):
     _run_git(live_with_lease, "commit", "-q", "-m", "work")
     n = lq.enqueue(common, ["x-1"], "me", None, spawn=lambda _c: None)
     assert lq.fold(common)[n]["ids"] == ["x-1"]
+
+
+def _dirt_batch(why):
+    def batch(_entry, path):
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("deferred: lease a-1: %s\n" % why)
+        return 1
+
+    return batch
+
+
+def test_290_a_lease_deferred_on_dirty_paths_is_queued_again_once_they_are_clean(
+    common, tmp_path, monkeypatch
+):
+    root = tmp_path / "co"
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: root)
+    (common / "rediacc-worktrees").mkdir()
+    (common / "rediacc-worktrees" / "a-1.json").write_text("{}")
+    why = "the checkout holds uncommitted work its landing would meet (plans/x.md); nothing of it was picked"
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, _dirt_batch(why), FakeRuns().then)
+    assert "uncommitted paths are clean" in lq.fold(common)[2]["requeued"]
+
+
+def test_290_control_a_lease_whose_dirty_path_is_still_dirty_stays_listed(
+    common, tmp_path, monkeypatch
+):
+    root = tmp_path / "co"
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: root)
+    (root / "plans").mkdir()
+    (root / "plans" / "x.md").write_text("half an edit\n")
+    (common / "rediacc-worktrees").mkdir()
+    (common / "rediacc-worktrees" / "a-1.json").write_text("{}")
+    why = "the checkout holds uncommitted work its landing would meet (plans/x.md); nothing of it was picked"
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, _dirt_batch(why), FakeRuns().then)
+    assert list(lq.fold(common)) == [1]
+    assert set(lq.deferred_leases(common)) == {"a-1"}

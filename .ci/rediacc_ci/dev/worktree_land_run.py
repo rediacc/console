@@ -1645,6 +1645,24 @@ def _own_outputs(artifacts, paths):
     ]
 
 
+def _recovery_line(plan, ctx, chosen, held):
+    """What finishes a batch whose generate step stopped on a dirty input after the picks landed. No verb re-runs the generate or the check step (a second `land` finds every pick superseded and its diff empty), so the line names the commands: the generators, the accept commands, then the two verbs that do exist."""
+    gens = []
+    for artifact in chosen:
+        argv = ctx.gen_cmd if artifact["id"] in GEN_DOCS_KEYS else ctx.generator(artifact["id"])
+        text = " ".join(argv) if argv else "(no generator runs for %s)" % artifact["id"]
+        if text not in gens:
+            gens.append(text)
+    ids = plan.lease_id.split()
+    ids = ids[1:] if ids[0] == "batch" else ids
+    return (
+        "recover: once %s is committed or put back by whoever edits it, run `%s` in the checkout and commit the moved outputs; "
+        "then run each served box's Accept command (or `npm run ci -- --narrow`), then for each lease (%s): "
+        "`./run.sh worktree land <id> --ticks --run` and `./run.sh worktree gc --id <id> --write`"
+        % (" ".join(held), "`, `".join(gens), " ".join(ids))
+    )
+
+
 def _generate(plan, run, ctx, before, messages):
     """Each registry artifact whose inputs the picks changed runs its generator; the moved outputs are committed once, with any output that was uncommitted before and is its own generator's input (`_own_outputs`). True on success."""
     live = plan.live
@@ -1673,6 +1691,7 @@ def _generate(plan, run, ctx, before, messages):
             "stop: generate: uncommitted generator input(s) %s; nothing was regenerated"
             % " ".join(held)
         )
+        run.emit(_recovery_line(plan, ctx, chosen, held))
         return False
     for artifact in chosen:
         argv = ctx.gen_cmd if artifact["id"] in GEN_DOCS_KEYS else ctx.generator(artifact["id"])
@@ -2380,7 +2399,7 @@ def _batch_picks(leases, me, run, kw):
     for item in leases:
         plan = item.plan
         link = links.get(plan.lease_id) or land_delta.Link(plan.lease_id)
-        waits = land_delta.link_block(link, out, links)
+        waits = land_delta.link_block(link, out, links) or _fresh_dirt(plan, run.emit)
         stuck = None
         if waits:
             out[plan.lease_id] = land_delta.DEFERRED_HERE
@@ -2875,6 +2894,27 @@ def _dirty_inputs(live, status, paths):
     return tuple(p for p in found if p not in rewritten), rewritten
 
 
+def _dirt_line(name, paths):
+    """The `deferred:` line of a lease the checkout's uncommitted work blocks. The reason names the paths between parentheses, which the queue reads (`land_queue.DIRT_RE`) to queue the lease again once they are clean."""
+    return "deferred: lease %s: %s (%s); nothing of it was picked" % (
+        name,
+        land_preflight.DIRT_REASON,
+        " ".join(paths),
+    )
+
+
+def _fresh_dirt(plan, emit):
+    """The `deferred:` line for a lease whose generator input became dirty after the preflight read the checkout (an editor in the main checkout while earlier leases of the batch were picked), or "". Read again right before the lease's picks, so a lease the generate step would stop on is deferred unpicked."""
+    subs = {key: sub for key, sub, shas in plan.subs if shas}
+    held, _rewritten = _dirty_inputs(
+        plan.live, _checkout_status(plan.live, subs), _console_paths(plan)
+    )
+    if not held:
+        return ""
+    emit("stop: dirty generator input: %s (lease %s)" % (" ".join(held), plan.lease_id))
+    return _dirt_line(plan.lease_id, held)
+
+
 def _preflight(leases, paths_of, run):
     """`(leases that may land, deferred ids, stopped)`. One `stop:` line per cause before any run. An index lock stops the batch. A dirty overlap between the checkout and a lease's planned paths, and an uncommitted input of a generator the lease's picks would run, defer that lease alone, so the generate step of the rest finds nothing uncommitted. An uncommitted output the generator itself reads back defers nothing and is named in one note."""
     emit = run.emit
@@ -2908,8 +2948,7 @@ def _preflight(leases, paths_of, run):
         for line in found:
             emit("%s (lease %s)" % (line, name))
         emit(
-            "deferred: lease %s: the checkout holds uncommitted work its landing would meet; nothing of it was picked"
-            % name
+            _dirt_line(name, sorted({p for line in found for p in line.split(": ", 1)[1].split()}))
         )
     return kept, deferred, False
 

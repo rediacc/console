@@ -24,6 +24,8 @@ from rediacc_ci.dev import git_bounded
 
 OLD_LOCK_SECONDS = 60
 GENERATOR_INPUTS = ("scripts/gen/",)
+# The reason of a `deferred:` line for a lease the checkout's uncommitted work blocks; the queue reads it to queue the lease again.
+DIRT_REASON = "the checkout holds uncommitted work its landing would meet"
 KILLED_RCS = (137, 247)
 _PATH_ARG = re.compile(r"^[\w@./-]+$")
 

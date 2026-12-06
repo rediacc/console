@@ -5565,3 +5565,80 @@ def test_batch_rewrites_an_open_brief_that_blames_a_lease_its_report_does_not_ti
         pathlib.Path(path).name for path, _w in _unrouted(repo, tmp_path, ["aff517c2e64d130c8"])
     ]
     assert routed == ["family-ci-kept.md"], "only the tied brief orders a resume"
+
+
+# ---- queue entry 290: a generator input dirtied while the batch ran ----
+#
+# Six leases were picked, then the generate step stopped on agent/plans/PLAN-executor-account-routes.md, which the lead edited in the main checkout during the minutes of picking: every lease landed, none was checked or ticked.
+
+
+def _preflight_passes(monkeypatch):
+    """The preflight read a clean checkout; the dirt arrives afterwards."""
+    monkeypatch.setattr(run, "_preflight", lambda leases, _paths, _run: (leases, [], False))
+
+
+def test_290_a_input_dirtied_after_the_preflight_defers_its_lease_before_any_pick(
+    repo, tmp_path, monkeypatch
+):
+    queue_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"plans/b.txt": "b\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    _preflight_passes(monkeypatch)
+    _write(repo, "plans/hand.txt", "an edit begun after the preflight\n")
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("deferred: lease l1: the checkout holds uncommitted work")
+        and "(plans/hand.txt)" in line
+        for line in lines
+    ), lines
+    assert not any(line.startswith("step picks l1") for line in lines), lines
+    assert not any(line.startswith("stop: generate") for line in lines), lines
+    assert (one[1].ran, two[1].ran) == ([], FULL), lines
+
+
+def test_290_control_a_clean_checkout_still_lands_both_leases(repo, tmp_path, monkeypatch):
+    queue_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"plans/b.txt": "b\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    _preflight_passes(monkeypatch)
+    rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert rc == 0, lines
+    assert (one[1].ran, two[1].ran) == (FULL, FULL), lines
+
+
+def test_290_control_a_dirty_file_no_hit_artifact_reads_does_not_stop_the_batch(
+    repo, tmp_path, monkeypatch
+):
+    queue_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"plans/b.txt": "b\n"})
+    _preflight_passes(monkeypatch)
+    _write(repo, "unrelated.txt", "an edit no generator reads\n")
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 0, lines
+    assert not any(line.startswith(("deferred:", "stop:")) for line in lines), lines
+    assert one[1].ran == FULL, lines
+
+
+def test_290_the_post_pick_stop_names_the_commands_that_finish_the_batch(
+    repo, tmp_path, monkeypatch
+):
+    queue_fixture(repo)
+    gates, _runs = fake_gates(tmp_path)
+    one = batch_lease(repo, "l1", {"plans/b.txt": "b\n"})
+    _preflight_passes(monkeypatch)
+    monkeypatch.setattr(run, "_fresh_dirt", lambda _plan, _emit: "")
+    _write(repo, "plans/hand.txt", "an edit begun during the picks\n")
+    rc, lines = land_batch([one[0]], gates=gates)
+    assert rc == 1, lines
+    assert any(
+        line.startswith("stop: generate: uncommitted generator input(s) plans/hand.txt")
+        for line in lines
+    )
+    hint = next(line for line in lines if line.startswith("recover: "))
+    for part in ("queue_gen.py", "npm run ci -- --narrow", "(l1)"):
+        assert part in hint, hint
+    assert "`./run.sh worktree land <id> --ticks --run`" in hint, hint

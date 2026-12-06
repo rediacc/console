@@ -51,7 +51,7 @@ import threading
 
 from rediacc_ci import log, paths, proc
 from rediacc_ci.core import gh_retry
-from rediacc_ci.dev import git_bounded, land_delta, worktree_land_run
+from rediacc_ci.dev import git_bounded, land_delta, land_preflight, worktree_land_run
 
 QUEUE = "rediacc-land-queue.jsonl"
 QUEUE_LOCK = "rediacc-land-queue.lock"
@@ -69,6 +69,9 @@ PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILIN
 STOP_LINE_RE = re.compile(r"^(?:refused|stop): .*$", re.MULTILINE)
 # The reason `land_delta.blocked` gives a lease the red limit holds, as `batch_outcome` records it.
 AREA_HOLD_RE = re.compile(r"^touches the open area (\S+) ")
+DIRT_CLEAN = "-dirt-"
+# The reason `worktree_land_run._dirt_line` writes for a lease the checkout's uncommitted work blocked; the group is the dirty paths.
+DIRT_RE = re.compile(r"^%s \(([^)]*)\)" % re.escape(land_preflight.DIRT_REASON))
 # The reason `worktree_land_run._deferred_line` gives a lease whose pick conflicted, as `batch_outcome` records it: its conflicted paths, space-separated, before this tail.
 PICK_CONFLICT_RE = re.compile(
     r"^(?!no conflicted path)(\S.*?); its picks are taken back and the next lease goes on"
@@ -801,8 +804,25 @@ def _merge_pending(common, entry):
     return joined
 
 
+def _paths_clean(root, paths):
+    """True when `git status` of the checkout `root` reports none of `paths` dirty. A git failure reads as not clean, so the lease stays listed."""
+    if not paths:
+        return False
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain", "--", *paths],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return done.returncode == 0 and not done.stdout.strip()
+
+
 def _requeue_released(common):
-    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed, so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
+    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed, so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
     opened = open_areas(common)
     entries = fold(common)
     retried = {}
@@ -813,14 +833,23 @@ def _requeue_released(common):
     groups = {}
     for lease_id, d in deferred_leases(common).items():
         hold = AREA_HOLD_RE.match(d["why"])
+        dirt = DIRT_RE.match(d["why"])
         source = entries.get(d["n"])
-        if hold is None or hold.group(1) in opened or source is None or retried.get(lease_id):
+        if source is None or retried.get(lease_id):
+            continue
+        if hold is not None and hold.group(1) not in opened:
+            label = hold.group(1)
+        elif dirt is not None and _paths_clean(source["root"], dirt.group(1).split()):
+            label = DIRT_CLEAN
+        else:
             continue
         key = (source["me"], source["root"], tuple(source.get("env") or ()))
-        groups.setdefault(key, []).append((lease_id, hold.group(1)))
+        groups.setdefault(key, []).append((lease_id, label))
     made = []
     for (me, root, env), released in groups.items():
         ids = [lease_id for lease_id, _area in released]
+        areas = sorted({a for _i, a in released if a != DIRT_CLEAN})
+        clean = any(a == DIRT_CLEAN for _i, a in released)
         n = max(fold(common), default=0) + 1
         event = {
             "event": "enqueue",
@@ -831,7 +860,10 @@ def _requeue_released(common):
             "env": list(env),
             "root": root,
             "enqueued_at": _now(),
-            "requeued": "the open area(s) %s closed" % ", ".join(sorted({a for _i, a in released})),
+            "requeued": "; ".join(
+                ([("the open area(s) %s closed" % ", ".join(areas))] if areas else [])
+                + (["the checkout's uncommitted paths are clean"] if clean else [])
+            ),
         }
         _append(common, event)
         made.append(n)
