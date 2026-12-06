@@ -60,7 +60,11 @@ describe('group descriptions', () => {
   });
 
   /** Whether `line`'s first 40 characters appear in the help `rdc --help` prints. */
-  const printed = (line: string) => squash(cli.helpInformation()).includes(squash(line).slice(0, 40));
+  const printed = (line: string) => {
+    const head = squash(line).slice(0, 40);
+    // An empty head is a substring of any text: it must never read as printed (review 92059655.1).
+    return head.length > 0 && squash(cli.helpInformation()).includes(head);
+  };
 
   it('prints the advisory line in `rdc --help`', () => {
     const advisory = contract.groups.find((g) => g.name === 'advisory');
@@ -81,5 +85,8 @@ describe('group descriptions', () => {
     expect(real).toBeDefined();
     expect(printed(`Not printed: ${real}`)).toBe(false);
     expect(printed('No group carries this line')).toBe(false);
+    // An empty or whitespace-only description is not a printed line.
+    expect(printed('')).toBe(false);
+    expect(printed('   ')).toBe(false);
   });
 });
