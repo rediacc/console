@@ -49,7 +49,7 @@ import {
   startMachineKeyRun,
 } from '../services/serve/machine-key.js';
 import { authorize } from '../services/serve/policy.js';
-import { createRunIndex } from '../services/serve/run-index.js';
+import { createServeRunIndex } from '../services/serve/run-index-overlay.js';
 import { createServeApp } from '../services/serve/server.js';
 import { type SessionPrincipal, SessionStore } from '../services/serve/sessions.js';
 import { INTERVAL_MS, UnattendedWindows } from '../services/serve/unattended.js';
@@ -139,7 +139,7 @@ export function registerServeCommand(program: Command): void {
             ? { recordGrant: createExecutorGrantRecorder({ accountUrl, executorToken }) }
             : {}),
           authorize,
-          runIndex: createRunIndex({
+          runIndex: createServeRunIndex({
             accountUrl,
             executorToken,
             // The index is a view: a lost event is reported and the command is untouched.
