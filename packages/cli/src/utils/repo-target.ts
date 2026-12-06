@@ -45,12 +45,14 @@ interface DeferredPresence {
  * and refuses with exit 12 (detached-execution JobPreconditionRefusedError).
  * `onDeferred` receives the machine and GUID so the caller records it.
  *
- * Two arms still answer here. A converge-to-absent verb (`absentOk`) needs the
- * answer BEFORE it decides whether to dispatch at all, so it keeps the probe
- * (failing open on a probe-infrastructure failure, repo-mount-check
- * convention). The datastore arm defers like the machine arm: renet's
+ * Two arms still answer here. A converge-to-absent verb (`absentOk`) on a
+ * machine repo needs the answer BEFORE it decides whether to dispatch at all, so
+ * it keeps the probe (failing open on a probe-infrastructure failure,
+ * repo-mount-check convention). On a named datastore the same verb dispatches
+ * with no probe at all (it returns true before the probe), because renet's
  * `probeRepoState` also reads `<datastore>/repos/<guid>`, which is where a kube
  * repo lives (#92 was the docker-only `repository_list` probe, never run here).
+ * A mutating verb that is not `absentOk` defers on both arms.
  */
 function withDefaultVerifier(
   options: ResolveMachineOptions,

@@ -90,19 +90,40 @@ interface Query extends z.infer<typeof ResultQueryInputSchema> {}
 
 type Where = NonNullable<Query['where']>[number];
 
+/** Byte-size units, so `1 TB` and `500 GB` compare by magnitude. */
+const SIZE_UNITS: Record<string, number> = { b: 1, kb: 1e3, mb: 1e6, gb: 1e9, tb: 1e12, pb: 1e15 };
+
+interface Measure {
+  value: number;
+  unit: string;
+}
+
 /** The number a value is written as, with an optional short unit (`72`, `-3.5`, `72%`, `10 GB`), or undefined for any other text. */
-function numberOf(value: Json | undefined): number | undefined {
-  if (typeof value === 'number') return value;
-  const text = String(value).trim();
-  return /^-?\d+(\.\d+)?\s?[A-Za-z%]{0,4}$/.test(text) ? Number.parseFloat(text) : undefined;
+function measureOf(value: Json | undefined): Measure | undefined {
+  if (typeof value === 'number') return { value, unit: '' };
+  const match = /^(-?\d+(?:\.\d+)?)\s?([A-Za-z%]{0,4})$/.exec(String(value).trim());
+  return match ? { value: Number.parseFloat(match[1]), unit: match[2].toLowerCase() } : undefined;
+}
+
+/** The two measures on one numeric scale, or undefined when their units differ and no size table joins them (`5 apples` against `5 pears` is text, not a tie). */
+function commonScale(a: Measure, b: Measure): [number, number] | undefined {
+  if (a.unit === b.unit) return [a.value, b.value];
+  const scaleA = SIZE_UNITS[a.unit];
+  const scaleB = SIZE_UNITS[b.unit];
+  return scaleA !== undefined && scaleB !== undefined
+    ? [a.value * scaleA, b.value * scaleB]
+    : undefined;
 }
 
 function compare(a: Json | undefined, b: Json | undefined): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
-  const numA = numberOf(a);
-  const numB = numberOf(b);
-  // "72%", "71%" and "9 GB", "10 GB" compare as numbers; names and dates ("2026-11-30 03:53:29") compare as text.
-  if (numA !== undefined && numB !== undefined && typeof b !== 'boolean') return numA - numB;
+  const measureA = measureOf(a);
+  const measureB = measureOf(b);
+  // "72%", "71%" and "9 GB", "1 TB" compare as numbers on one scale; names, dates ("2026-11-30 03:53:29") and mixed units compare as text.
+  if (measureA && measureB && typeof b !== 'boolean') {
+    const scale = commonScale(measureA, measureB);
+    if (scale) return scale[0] - scale[1];
+  }
   return String(a ?? '').localeCompare(String(b ?? ''));
 }
 

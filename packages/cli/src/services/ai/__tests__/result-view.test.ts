@@ -251,6 +251,22 @@ describe('result_query', () => {
     expect(sorted.text.split('\n').slice(-2)).toEqual(['big', 'small']);
   });
 
+  it('orders sizes in different units by magnitude (review 0af80028.1)', () => {
+    const { scope: sized } = storeWith(
+      JSON.stringify([
+        { name: 'gb', size: '500 GB' },
+        { name: 'tb', size: '1 TB' },
+        { name: 'mb', size: '900 MB' },
+      ])
+    );
+    const sorted = runResultQuery(sized, {
+      handle: 'r1',
+      select: ['name'],
+      sort: { field: 'size', desc: true },
+    });
+    expect(sorted.text.split('\n').slice(-3)).toEqual(['tb', 'gb', 'mb']);
+  });
+
   it('cuts a groupBy of a near-unique field at the budget', () => {
     const many = JSON.stringify(
       Array.from({ length: 3000 }, (_, i) => ({
