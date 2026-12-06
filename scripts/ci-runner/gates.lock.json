@@ -16312,8 +16312,16 @@
       ".ci/config/docs-proof-coverage.json",
       ".npmrc",
       "package.json",
+      "packages/cli/src/commands/config-seal.ts",
+      "packages/cli/src/services/core/config-write-errors.ts",
+      "packages/cli/src/services/serve/audit.ts",
+      "packages/shared/src/cli-contract/data/contract.json",
+      "packages/shared/src/cli-contract/data/i18n/en.json",
+      "packages/shared/src/mcp-host/rate.ts",
+      "packages/shared/src/subscription/plan-limit-table.ts",
       "packages/www/package.json",
       "packages/www/src/content/docs/en/**",
+      "private/account",
       "scripts/docs-proof/**",
       "scripts/gates/check-docs-frontmatter.ts",
       "scripts/gates/check-docs-proofs.ts",
@@ -16325,10 +16333,15 @@
       "tsconfig.json"
     ],
     "lists": [
+      "",
       "scripts",
       "scripts/gates",
       "scripts/gates/lib",
       "scripts/lib"
+    ],
+    "refs": [
+      "HEAD",
+      "origin/main"
     ],
     "pathsOrigin": "traced",
     "leaves": [
