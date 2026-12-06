@@ -22,7 +22,7 @@ Body-Sig: 246b4e62410fa2c1
 Anchor: in-diff
 Claim: The docstring still says the reason is 'as wl_wake.py reads it (the word after the flag)', but the new check returns None for a following '--flag' word, which the commit message says wl_wake.py reads as the reason, so the docstring no longer describes what the function does.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | .claude/rediacc_hooks/guards/block_short_wake_timeout.py:104 the _owed_ok docstring already says a following --flag is not a reason | d778be9d 2026-12-06T21:22:26Z
 
 ### d91b761c.2 [low] .claude/rediacc_hooks/tests/test_block_short_wake_timeout_form.py:77
 Anchor: in-diff
