@@ -68,3 +68,30 @@ def test_a_lease_named_deferred_by_its_batch_is_not_dropped_until_it_lands(commo
     (common / land_queue.RECORD_DIR / "D-1.json").unlink()
     # Record gone but commits still unlanded: the listing no longer covers it, so the hook names it.
     assert LQ.check({"unlanded": [_row("D-1")]}, common) == ["D-1"]
+
+
+def test_main_exits_1_naming_a_dropped_lease(common, monkeypatch, tmp_path, capsys):
+    """Review 0b54773b.4: the command form's exit codes, 1 for a dropped lease."""
+    monkeypatch.setattr(LQ, "_common_dir", lambda: common)
+    listing = tmp_path / "leases.json"
+    listing.write_text('[{"id": "X-1", "commits": {".": ["%s"]}}]' % ("a" * 40), encoding="utf-8")
+    assert LQ.main(["wl_landqueue.py", str(listing)]) == 1
+    assert "X-1" in capsys.readouterr().out
+
+
+def test_control_main_exits_0_when_every_lease_is_queued(common, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(LQ, "_common_dir", lambda: common)
+    land_queue.enqueue(common, ["Q-1"], "me", None, spawn=lambda _c: None)
+    listing = tmp_path / "leases.json"
+    listing.write_text('[{"id": "Q-1", "commits": {".": ["%s"]}}]' % ("a" * 40), encoding="utf-8")
+    assert LQ.main(["wl_landqueue.py", str(listing)]) == 0
+    assert "every unlanded lease is queued" in capsys.readouterr().out
+
+
+def test_main_exits_2_on_a_bad_call(tmp_path, capsys):
+    assert LQ.main(["wl_landqueue.py"]) == 2
+    assert "usage:" in capsys.readouterr().err
+    listing = tmp_path / "leases.json"
+    listing.write_text("{}", encoding="utf-8")
+    assert LQ.main(["wl_landqueue.py", str(listing)]) == 2
+    assert "not a JSON list" in capsys.readouterr().err
