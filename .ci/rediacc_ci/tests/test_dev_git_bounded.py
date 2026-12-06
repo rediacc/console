@@ -33,6 +33,7 @@ from rediacc_ci.dev import (
     temp_probe,
     worktree_commit,
     worktree_lease,
+    worktree_refresh,
 )
 from rediacc_ci.dev import worktree_land_run as land_run
 
@@ -331,11 +332,19 @@ def test_worktree_commit_refuses_a_hung_git(repo, monkeypatch, capsys):
         lambda: type("P", (), {"lease_root": staticmethod(lambda _c: str(repo))}),
     )
     (repo / "f.txt").write_text("x\n", encoding="utf-8")
-    msg = repo / "msg.txt"
+    # The message rides the one path the tool takes from a file, `<git dir>/lease-msg/`.
+    msg = repo / ".git" / worktree_commit.LEASE_MSG_DIR / "msg.txt"
+    msg.parent.mkdir()
     msg.write_text("x\n", encoding="utf-8")
     _hang(monkeypatch, "add")
     assert worktree_commit.cmd_commit(["--msg", str(msg), "--", "f.txt"]) == 1
     assert "git add timed out" in capsys.readouterr().err
+
+
+def test_refresh_patch_id_refuses_a_hung_git(repo, monkeypatch):
+    _hang(monkeypatch, "patch-id")
+    with pytest.raises(RuntimeError, match=r"patch-id failed.*timed out"):
+        worktree_refresh._patch_id(repo, "HEAD")
 
 
 def test_driver_names_a_hung_fallback_merge(repo, monkeypatch, capsys):
@@ -374,6 +383,7 @@ def test_control_entry_points_answer_with_git_alive(repo, monkeypatch):
     assert host_temp.main_checkout(repo) == repo.resolve()
     assert pick_resolve.pick_in_progress() is False
     assert temp_probe.source_of("nothing-names-this", cwd=str(repo)) == "-"
+    assert worktree_refresh._patch_id(repo, "HEAD") == "", "an empty commit has no patch"
 
 
 def test_control_timeout_result_shape():

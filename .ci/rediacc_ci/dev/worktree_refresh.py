@@ -16,7 +16,7 @@ import sys
 import time
 
 from rediacc_ci import log, paths
-from rediacc_ci.dev import land_phase, land_preflight, lease_dirty
+from rediacc_ci.dev import git_bounded, land_phase, land_preflight, lease_dirty
 from rediacc_ci.dev import worktree_land_run as land_run
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
@@ -72,12 +72,11 @@ def _patch_id(tree, sha):
     if shown.returncode != 0:
         message = "git diff-tree failed in %s for %s: %s" % (tree, sha, shown.stderr.strip())
         raise RuntimeError(message)
-    run = subprocess.run(
+    run = git_bounded.run(
         ["git", "-C", str(tree), "patch-id", "--stable"],
         input=shown.stdout,
         capture_output=True,
         text=True,
-        check=False,
     )
     if run.returncode != 0:
         message = "git patch-id failed in %s for %s: %s" % (tree, sha, run.stderr.strip())
