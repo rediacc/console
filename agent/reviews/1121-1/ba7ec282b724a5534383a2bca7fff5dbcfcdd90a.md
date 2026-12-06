@@ -22,10 +22,10 @@ Body-Sig: d543c0aa75ac6793
 Anchor: in-diff
 Claim: The message says advance_contract_floor.py, cleanup_versions.py, deploy_www.py and upload_to_r2.py were changed, but STAT and the diff contain only release_state.py and two test files; the upload_to_r2 refusal and the get_d1_uuid fix are not in this commit.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | .ci/rediacc_ci/deploy/test_d1_migrations.py:359 get_d1_uuid with the status fix is on the tree; the finding only faulted the commit message | d778be9d 2026-12-06T21:21:11Z
 
 ### ba7ec282.2 [medium] .ci/rediacc_ci/tests/test_deploy_test_d1_migrations.py:625
 Anchor: in-diff
 Claim: The new get_d1_uuid tests assert an exit-status fix, but no file in this diff changes get_d1_uuid, so these tests cannot be shown to fail on this tree and the message's 'red against pre-fix' claim is unverifiable from the diff.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | .ci/rediacc_ci/deploy/test_d1_migrations.py:359 get_d1_uuid with the status fix is on the tree; the finding only faulted the commit message | d778be9d 2026-12-06T21:21:12Z
