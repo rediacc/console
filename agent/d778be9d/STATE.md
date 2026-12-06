@@ -1,23 +1,15 @@
-## SESSION d778be9d 2026-12-06T11:08:40Z
+## SESSION d778be9d 2026-12-06T16:34:10Z
 
-# STATE d778be9d (2026-12-06 ~11:10Z, context 93%)
+# STATE d778be9d
 
 ## Big pieces
-PLAN-ui-findings-docs-proof.md, PLAN-run-animations.md (RA-SPEC staffed), PLAN-chat-surface.md and its ui-refresh siblings PLAN-ui-themes.md, PLAN-app-chrome.md, PLAN-run-result-store.md (program agent/programs/ui-refresh/, f4647e6de1).
+PLAN-ui-findings-docs-proof.md, PLAN-run-animations.md (RA12 and RA8 code in lease d778be9d-706, deferred by landing defect #fd9dc72d), PLAN-chat-surface.md with its ui-refresh siblings PLAN-ui-themes.md, PLAN-app-chrome.md (AC1, AC3, AC4 landed in 78aa23c6735b) and PLAN-run-result-store.md (program agent/programs/ui-refresh/).
 
 ## Owed ticks
-Box audit: B3, N6, V8 ticked (db370dcc, 7d908c42e8); F7, C2, SF10 and org-security T6 recorded partial; N6 checks rerun after leases 663 and 665 land (review finding db370dcc.1, item #acc9a93a).
-
-## Delegated
-- ae433ef204134f795, #2bf87cf8: lease 691, RA12/RA8 re-judge then RA-SPEC (RunScene, spec table, RunBlock tokens); accept vitest src/lib/__tests__ src/components/console/animations/__tests__.
-- ac621fe0134f0e841, #95fa5e75: lease 692, app chrome AC1, AC3, AC4; accept vitest src/components/sidebar console/__tests__ config lib/theme.
-- a13e18e2489be4dc8, #a4d61223: two repair briefs family-ci-renet and family-ci-step (resize step coverage).
-- a9864abc29b01b933, #1652bc3a: hand-resolve lease 669 (lease-seed.test.ts) and re-queue.
-- a4793351b02179fb3, #87d5ab85: hand-resolve lease 679 (api-token-creatorless-2fa test) and re-queue.
-- a091bfa4207a610d0, #345680ef: hand-resolve lease 562 (oidc-client.ts), re-queue 562 then 663.
-- bukkzxnn5 (queue-empty watcher), items 053668bd 17c2f501 99525552 91a8733a 63dd7e35 c0684a47 8bd37477: wait for their leases to land; watcher bntlp6oqg re-queues lease 661 after entry 227.
+The box audit finds 62 owed boxes across this session's plans (`worklist.py --box-audit d778be9d`). Recorded partial this afternoon: app chrome AC1, AC3, AC4 (78aa23c6735b, locale values then landed), run animations RA-SPEC (064da45ec923, dev-server overlay read unchecked), RA12 and RA8 (code owed in lease 706). Read each landed box against its diff and tick or record partial after the landing batch.
 
 ## Next action
-1. As each writer reports: spot-check, confirm its lease queued, route reds back by SendMessage, tick its item with the landed sha.
-2. After batches land: --review-mark fixed findings with landed shas (8dc431ae list, 5026e39a list, 8bd37477 list, 844e90e7 list, b0d23099.1-.3); rerun N6 checks; release holds #8dd8b37d/#5b04f862/#7119045a (proof cycles) once lease 667 lands and the proof tree is refreshed.
-3. Writer round every 20 minutes; open #5dcff8b8 (survey staffing detection), #6c126458 (ops ledger in lease), #76f8f75e (test PEM), #893dcc7d (unreviewed 59263d8130).
+1. Staff one lease writer for the landing defect #fd9dc72d (lease d778be9d-706's own account commit 5d30392e reads as a staged gitlink, log .git/rediacc-land-queue/270.log) and one for the hand resolution of lease d778be9d-661 (#1b8e545a).
+2. Mark the review findings and tick the items whose fixes landed: terms digest 9aa334bbc2, executor routes (account 94c3193a), agent write intents (account b494ad03), brief attribution a00e09b67e, hook tie rule 7332325e08, zot-root quoting 6366538cd7, gate time-limit 3602a475db, git-bounded sweep 28d50e37c9, nine review fixes 513ef887ba, CSI sibling renet a29b6e72.
+3. Proof cycle bk6zf386g reruns bench, hostinger and vm with the terms fix on the tip (runner items 8cd1dad8 711501b2 9d2f2a12); read its vm, live:bench and live:hostinger step lines when it exits.
+4. Tracked: review_resolutions.py:213 false green (#80471c1d); bundled rdc serve overlays (#78b0ae94); check:ci-gh-retry-reads near its limit (#7c46efd3); flaky worktree_refresh tests (#16be502e); bench signer reds (#35bd129f).
