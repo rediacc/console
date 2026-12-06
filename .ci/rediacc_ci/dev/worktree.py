@@ -46,6 +46,7 @@ from pathlib import Path
 from rediacc_ci import log, paths
 from rediacc_ci.dev import (
     branch_sync,
+    git_bounded,
     land_blame,
     landing,
     landing_promote,
@@ -249,8 +250,42 @@ def _passthrough(
         return 124
 
 
+class GitReadError(RuntimeError):
+    """A git or gh read that failed or ran past its bound. A caller never takes it for an empty answer: a failed `git status` is not a clean tree."""
+
+
+def _bounded(argv: list[str], cwd: Path | str | None = None) -> git_bounded.GitResult:
+    try:
+        return git_bounded.run(
+            argv,
+            timeout=GIT_TIMEOUT,
+            cwd=None if cwd is None else str(cwd),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            env=_env(None),
+        )
+    except OSError as exc:
+        raise GitReadError("%s: %s" % (" ".join(argv), exc.strerror or exc)) from exc
+
+
 def _git(cwd: Path | str, *args: str) -> tuple[int, str]:
-    return _capture(["git", "-C", str(cwd), *args])
+    """(rc, stdout) of a bounded git call; rc 124 when it passed `GIT_TIMEOUT`. `_git_read` is the form for a read whose empty answer must not stand for a failure."""
+    done = _bounded(["git", "-C", str(cwd), *args])
+    return done.returncode, done.stdout
+
+
+def _read(argv: list[str], cwd: Path | str | None = None) -> str:
+    """Stdout of a bounded git or gh read. A non-zero exit, a timeout or a missing program raises `GitReadError` naming the command and its stderr."""
+    done = _bounded(argv, cwd)
+    if done.returncode != 0:
+        why = git_bounded.stderr_text(done) or "rc %d" % done.returncode
+        raise GitReadError("%s failed: %s" % (" ".join(argv), why))
+    return done.stdout
+
+
+def _git_read(cwd: Path | str, *args: str) -> str:
+    return _read(["git", "-C", str(cwd), *args])
 
 
 def _git_ok(cwd: Path | str, *args: str) -> bool:
@@ -263,10 +298,8 @@ def _out(text: str = "") -> None:
 
 
 def dirty_paths(path: Path | str) -> list[str]:
-    """Every path `git status` reports in `path`: modified, staged, deleted, untracked. Empty when clean or not a repository."""
-    rc, out = _git(path, "status", "--porcelain")
-    if rc != 0:
-        return []
+    """Every path `git status` reports in `path`: modified, staged, deleted, untracked. Empty only when clean; a failed or timed-out status raises `GitReadError`."""
+    out = _git_read(path, "status", "--porcelain")
     return [line for line in out.splitlines() if line.strip()]
 
 
@@ -283,8 +316,8 @@ def tmux_session_exists(name: str) -> bool:
 
 
 def listed_worktrees(root: Path) -> list[str]:
-    """Every worktree path git knows, in git's order."""
-    _rc, out = _git(root, "worktree", "list", "--porcelain")
+    """Every worktree path git knows, in git's order; a failed listing raises `GitReadError`."""
+    out = _git_read(root, "worktree", "list", "--porcelain")
     return [line[len("worktree ") :] for line in out.splitlines() if line.startswith("worktree ")]
 
 
@@ -322,7 +355,11 @@ def sync_main_repo(root: Path) -> None:
         return
     if _git(root, "fetch", "origin", BASE_BRANCH, "--quiet")[0] != 0:
         log.warn("Fetch failed, continuing with cached state")
-    dirty = dirty_paths(root)
+    try:
+        dirty = dirty_paths(root)
+    except GitReadError as exc:
+        log.warn("Main worktree status unreadable, left untouched: %s" % exc)
+        return
     if dirty:
         log.warn(
             "Main worktree has %d uncommitted or untracked path(s): refusing to stash, check out or pull it. Left untouched."
@@ -396,8 +433,8 @@ def create_tmux_session(session: str, work_dir: Path, teams: bool) -> None:
 
 
 def pr_merged_at_tip(root: Path, branch: str) -> bool:
-    """True when a merged PR names this branch AND the local tip is that PR's head commit (D7). A branch with later commits is not merged work."""
-    rc, out = _capture(
+    """True when a merged PR names this branch AND the local tip is that PR's head commit (D7). A branch with later commits is not merged work. A failed `gh` read raises `GitReadError`."""
+    out = _read(
         [
             "gh",
             "pr",
@@ -413,8 +450,6 @@ def pr_merged_at_tip(root: Path, branch: str) -> bool:
         ],
         cwd=root,
     )
-    if rc != 0:
-        return False
     heads = {line.strip() for line in out.splitlines() if line.strip()}
     if not heads:
         return False
@@ -486,12 +521,13 @@ def _devbox(root: Path, wt_path: Path, verb: str) -> tuple[int, str]:
 
 
 def list_submodules(path: Path | str) -> list[str]:
-    rc, out = _capture(
-        ["git", "config", "--file", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$"],
-        cwd=path,
+    rc, out = _git(
+        path, "config", "--file", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$"
     )
-    if rc != 0:
+    if rc == 1:  # git config: no key matched, so no submodule is declared
         return []
+    if rc != 0:
+        raise GitReadError("git config --file .gitmodules in %s failed: rc %d" % (path, rc))
     return [line.split(" ", 1)[1] for line in out.splitlines() if " " in line]
 
 
@@ -802,15 +838,21 @@ def cmd_prune(args: list[str]) -> int:
         if not branch or branch in (BASE_BRANCH, "HEAD"):
             continue
         reason = ""
-        if pr_merged_at_tip(root, branch):
-            reason = "PR MERGED"
-        else:
-            rc, ahead = _git(root, "rev-list", "--count", f"{ref}..{branch}")
-            if rc == 0 and ahead.strip() == "0":
-                reason = "NO COMMITS, NO CHANGES"
-        if not reason:
+        try:
+            if pr_merged_at_tip(root, branch):
+                reason = "PR MERGED"
+            else:
+                rc, ahead = _git(root, "rev-list", "--count", f"{ref}..{branch}")
+                if rc == 0 and ahead.strip() == "0":
+                    reason = "NO COMMITS, NO CHANGES"
+            if not reason:
+                continue
+            dirty = dirty_paths(line)
+        except GitReadError as exc:
+            found = True
+            _out("  %s (branch: %s) - kept, a read failed: %s" % (wt_name, branch, exc))
+            _out()
             continue
-        dirty = dirty_paths(line)
         if dirty:
             found = True
             _out(
@@ -978,7 +1020,11 @@ def main(argv: list[str]) -> int:
     if any(arg in HELP_FLAGS for arg in rest):
         sys.stdout.write(SUBCOMMAND_HELP[command])
         return 0
-    rc = handler(rest)
+    try:
+        rc = handler(rest)
+    except GitReadError as exc:
+        log.error("worktree %s stopped, a git read failed: %s" % (command, exc))
+        return 1
     if rc == 0 and command in SNAPSHOT_VERBS:
         _refresh_snapshot()
     return rc
