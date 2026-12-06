@@ -5,7 +5,6 @@ import NewsletterSignup from '../../components/NewsletterSignup';
 import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
-import generated from '../../../.astro/changelog.generated.json';
 
 export const getStaticPaths = getLanguagePaths;
 
@@ -18,8 +17,16 @@ const breadcrumbItems = [
 ];
 
 // Version entries come from `.ci/rediacc_ci/release/changelog_data.py`, run
-// by the www build script: groups from each version's Release-Note trailers
-// (English only) and the stable marker from the stable record.
+// by the www build script: groups from each version's `release-notes.json` on
+// the releases origin (English only) and the stable marker from the stable
+// record. Only `build` writes the file, so a glob stands in for a static import:
+// `dev` and `typecheck` on a fresh checkout see no versions instead of failing
+// to resolve the module.
+const generatedFiles = import.meta.glob<{ versions: unknown[] }>(
+  '../../../.astro/changelog.generated.json',
+  { eager: true, import: 'default' }
+);
+const generated = Object.values(generatedFiles)[0] ?? { versions: [] };
 type VersionEntry = {
   version: string;
   published_at: string;
