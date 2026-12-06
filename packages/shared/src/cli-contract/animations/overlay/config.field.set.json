@@ -21,7 +21,6 @@
   ],
   "data": {
     "pointer": { "from": "args", "path": "pointer", "required": true },
-    "newValue": { "from": "args", "path": "new", "required": true },
     "configVersion": { "from": "config", "path": "version", "required": false }
   },
   "endStates": {
