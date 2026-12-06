@@ -73,15 +73,18 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
 
 - [x] RA1 [writer] Spec schema and generator per D2 in animation-spec.ts, gen-animation-specs.ts, animations.generated.json and animation-spec.test.ts; tests first: the merge rejects an overlay carrying `destructive` or an English `title`, and every generated entry is a contract leaf; control: one leaf deleted from a contract copy changes the generator output and fails `check:ci-generated-artifacts`. Accept: `npm test -w packages/shared -- animation-spec && npm run check:ci-generated-artifacts` rc 0.
     (ticked) 2026-12-03T20:01:54Z by d778be9d: commit:8c9b7e6164 landed animation-spec.ts, scripts/gen/gen-animation-specs.ts, animations.generated.json and animation-spec.test.ts (destructive and English title refused, leaf-deletion control at packages/shared/src/cli-contract/__tests__/animation-spec.test.ts:194); accept: npm test -w packages/shared -- animation-spec rc=0 (17 passed) and npm run check:ci-generated-artifacts rc=0
-- [ ] RA2 [writer] Overlays for repo and backup (`overlay/repo.*.json`, `overlay/backup.*.json`), turning the package specs into verified data: guessed step ids replaced by real keys from timeline.ts and pkg/jobs/steps.go with `source.files` as `path:line`, English moved into keys, the 6 missing repo leaves added; control: an overlay whose `emits` holds the package's guess `flush` fails RA16's R3. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --only 'repo|backup'` rc 0.
+- [x] RA2 [writer] Overlays for repo and backup (`overlay/repo.*.json`, `overlay/backup.*.json`), turning the package specs into verified data: guessed step ids replaced by real keys from timeline.ts and pkg/jobs/steps.go with `source.files` as `path:line`, English moved into keys, the 6 missing repo leaves added; control: an overlay whose `emits` holds the package's guess `flush` fails RA16's R3. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --only 'repo|backup'` rc 0.
   Depends on: RA1.
   (corrected 2026-12-03, R3) Superseded by the family track boxes RA-TA to RA-TF (D8); this box is closed by them, not worked on its own.
-- [ ] RA3 [writer] Overlays for machine, cluster (10), datastore (10), infra and the storage-plane groups (`overlay/{machine,cluster,datastore,infra}.*.json`) under RA2's rules. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --only 'machine|cluster|datastore|infra'` rc 0.
+    (ticked) 2026-12-06T04:43:15Z by d778be9d: closed by ruling (recorded in 8666cadd27): ruling R3 of 2026-12-03: superseded by the family track boxes RA-TA to RA-TF (D8); not worked
+- [x] RA3 [writer] Overlays for machine, cluster (10), datastore (10), infra and the storage-plane groups (`overlay/{machine,cluster,datastore,infra}.*.json`) under RA2's rules. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage --only 'machine|cluster|datastore|infra'` rc 0.
   Depends on: RA1.
   (corrected 2026-12-03, R3) Superseded by the family track boxes RA-TA to RA-TF (D8); this box is closed by them, not worked on its own.
-- [ ] RA4 [writer] Overlays for the remaining leaves (job 7, vscode 4, plan 2, the rest); a machine-plane leaf without a fitting family takes `inspect` or carries status `gap` with its `backendGaps`. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage` rc 0 with 0 missing overlays.
+    (ticked) 2026-12-06T04:43:18Z by d778be9d: closed by ruling (recorded in 8666cadd27): ruling R3 of 2026-12-03: superseded by the family track boxes RA-TA to RA-TF (D8); not worked
+- [x] RA4 [writer] Overlays for the remaining leaves (job 7, vscode 4, plan 2, the rest); a machine-plane leaf without a fitting family takes `inspect` or carries status `gap` with its `backendGaps`. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.quality.run_animation_coverage` rc 0 with 0 missing overlays.
   Depends on: RA1.
   (corrected 2026-12-03, R3) Superseded by the family track boxes RA-TA to RA-TF (D8); this box is closed by them, not worked on its own.
+    (ticked) 2026-12-06T04:43:20Z by d778be9d: closed by ruling (recorded in 8666cadd27): ruling R3 of 2026-12-03: superseded by the family track boxes RA-TA to RA-TF (D8); not worked
 
 ### P1: event contract
 
@@ -91,8 +94,9 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
   Depends on: RA6.
 - [ ] RA8 [writer] CLI relay in server.ts, mcp-call-dispatch.ts, job-routes.ts, run-index.ts and timeline.ts: `seq` stamping, `run_cancellable` at `onJobStarted`, the overlay-based `run_planned` fallback when renet sends none, the new types relayed and folded into the run index within bounds, labels and progress rendered in the terminal; tests first: a relayed stream keeps `seq` strictly increasing across a job poll resume; control: dropping the stamp fails that test. Accept: `npm test -w packages/cli -- serve/run-index serve/server` rc 0.
   Depends on: RA6.
-- [ ] RA9 [writer] Account storage in console-run.service.ts: the new step fields, `data` and `leftBehind` stored on the existing posts; tests first: an over-cap row is cut, not refused, and a size report shows the per-row bytes with tenant writes unchanged; control: a 20-key `data` map is cut to 16. Accept: `npm test -w private/account -- console-run` rc 0.
+- [x] RA9 [writer] Account storage in console-run.service.ts: the new step fields, `data` and `leftBehind` stored on the existing posts; tests first: an over-cap row is cut, not refused, and a size report shows the per-row bytes with tenant writes unchanged; control: a 20-key `data` map is cut to 16. Accept: `npm test -w private/account -- console-run` rc 0.
   Depends on: RA6.
+    (ticked) 2026-12-06T04:41:52Z by d778be9d: commit:967924aa61 vitest run console-run in private/account rc 0 (console-run* files plus tests/unit/console-run.test.ts all passed); the private/account commit carries the Plan-Box and is in the 967924aa61 gitlink
 
 ### P2: UI
 
@@ -100,10 +104,11 @@ D7. Gate `check:ci-run-animation-coverage` (.ci/rediacc_ci/quality/run_animation
   Depends on: RA6.
   (corrected 2026-12-03, measured by the RA10 writer) The `npx vitest run --root private/account/web <path>` form fails from the console root (jsdom resolves only under private/account/web/node_modules); the accept runs as `cd private/account/web && npx vitest run <path>`.
     (ticked) 2026-12-03T20:02:33Z by d778be9d: commit:b7cdf3b182 (private/account b602fd20, in the committed gitlink) lands the reducer in private/account/web/src/lib/run-timeline; tests: any-order same frame, duplicate seq no-op, indeterminate without progress, resumable retry frame, cancel marks later steps not run, late-insert order control at private/account/web/src/lib/run-timeline/__tests__/reducer.test.ts:82; accept (corrected form): cd private/account/web && npx vitest run src/lib/run-timeline rc=0 (17 passed)
-- [ ] RA11 [writer] Family renderers and host per D6 in components/console/animations/**: 12 families plus the destructive modifier, a static frame under reduced motion, no `innerHTML`; tests first: each family renders the fixture frames for pending, active, failed and cancelled; control: a family that reads `spec.command` is caught by contract-coverage.test.tsx. Accept: `npx vitest run --root private/account/web src/components/console/animations` rc 0.
+- [x] RA11 [writer] Family renderers and host per D6 in components/console/animations/**: 12 families plus the destructive modifier, a static frame under reduced motion, no `innerHTML`; tests first: each family renders the fixture frames for pending, active, failed and cancelled; control: a family that reads `spec.command` is caught by contract-coverage.test.tsx. Accept: `npx vitest run --root private/account/web src/components/console/animations` rc 0.
   Depends on: RA1, RA10.
   (corrected 2026-12-03, R3) Superseded by the family track boxes RA-TA to RA-TF (D8); this box is closed by them, not worked on its own.
   (corrected 2026-12-03, measured by the RA10 writer) The `npx vitest run --root private/account/web <path>` form fails from the console root (jsdom resolves only under private/account/web/node_modules); the accept runs as `cd private/account/web && npx vitest run <path>`.
+    (ticked) 2026-12-06T04:43:22Z by d778be9d: closed by ruling (recorded in 8666cadd27): ruling R3 of 2026-12-03: superseded by the family track boxes RA-TA to RA-TF (D8); not worked
 - [ ] RA12 [writer] `StepList.tsx` (seven states, aria-live announcer) replaces StepTimeline in RunBlock, JobDetail, CommandPage, CommandRow, SessionRunsPanel and useJobStream, and StepTimeline.tsx with its test is deleted; tests first: the announcer emits one throttled message per transition; control: `grep -rn StepTimeline private/account/web/src` prints nothing. Accept: `npx vitest run --root private/account/web src/components/console src/components/ai` rc 0.
   Depends on: RA10, RA-BASE.
   (corrected 2026-12-03, R4) The shared parts RA12 owns draw with the RA-BASE tokens and glyph primitives.

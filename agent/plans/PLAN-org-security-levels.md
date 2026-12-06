@@ -231,9 +231,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: T1.
   Needs: none
     (ticked) 2026-12-03T20:08:31Z by d778be9d: commit:82e4f0fcd2 (private/account b915473a, in the committed gitlink) lands OrgSecurity.tsx, TwoFactorRequirement.tsx, OrgTwoFactorRequired.tsx and the orgSecurity namespace; accept: cd private/account/web && npx vitest run src/pages/__tests__/org-security-2fa.test.tsx rc=0 (8 passed)
-- [ ] T5 [writer] CLI text per D4 in packages/cli/src/services/account/account-client.ts and en/cli.json; tests first, driving `accountServerFetch` with the server's real body as terms-client-text.test.ts does: the refusal prints the org and the setup URL and exits non-zero. Accept: `cd packages/cli && npx vitest run src/services/account/__tests__/org-2fa-client-text.test.ts` rc 0.
+- [x] T5 [writer] CLI text per D4 in packages/cli/src/services/account/account-client.ts and en/cli.json; tests first, driving `accountServerFetch` with the server's real body as terms-client-text.test.ts does: the refusal prints the org and the setup URL and exits non-zero. Accept: `cd packages/cli && npx vitest run src/services/account/__tests__/org-2fa-client-text.test.ts` rc 0.
   Depends on: T2.
   Needs: none
+    (ticked) 2026-12-06T04:40:30Z by d778be9d: commit:a827ec8f85 cd packages/cli && npx vitest run org-2fa-client-text.test.ts rc 0 (3 passed)
 - [ ] T6 [writer] Docs and translations for phases 1-2: packages/www/src/content/docs/en/organization-security.md (new page: member 2FA status, the requirement, grace, suspension, recovery) and account-security.md (backup-code confirm), then the new en keys of team.json, settings.json, orgSecurity.json, cli.json and the pages into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: M2, T3, T4, T5.
   Needs: none
@@ -247,12 +248,14 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: T1.
   Needs: none
     (ticked) 2026-12-03T20:03:35Z by d778be9d: commit:2cadff6399 (private/account 7bfa21db, in the committed gitlink) and commit 8d9851cfd1 (registry entries) land migration 0200_org_security_session.sql and effectiveSessionPolicy in session-policy.ts; accept: cd private/account && npx vitest run tests/integration/org-security-session-policy.test.ts rc=0 (11 passed, 15-minute idle refusal at private/account/tests/integration/org-security-session-policy.test.ts:171) and npm run check:ci-security-levels rc=0
-- [ ] S2 [writer] Enforcement at refresh per D5 in private/account/src/routes/auth.ts and session.service.ts; tests first with a fixed clock: a session past the absolute limit answers 401 `SESSION_EXPIRED` `absolute` and leaves no refresh row, one idle past the limit answers `idle`, a refresh without `activity` does not advance `last_active_at`, one with it does, a row with null `signed_in_at` falls back to `created_at`, and each expiry writes `auth.session.expired`. Accept: `cd private/account && npx vitest run tests/integration/org-security-session-enforce.test.ts` rc 0.
+- [x] S2 [writer] Enforcement at refresh per D5 in private/account/src/routes/auth.ts and session.service.ts; tests first with a fixed clock: a session past the absolute limit answers 401 `SESSION_EXPIRED` `absolute` and leaves no refresh row, one idle past the limit answers `idle`, a refresh without `activity` does not advance `last_active_at`, one with it does, a row with null `signed_in_at` falls back to `created_at`, and each expiry writes `auth.session.expired`. Accept: `cd private/account && npx vitest run tests/integration/org-security-session-enforce.test.ts` rc 0.
   Depends on: S1.
   Needs: none
-- [ ] S3 [writer] Portal per D5: private/account/web/src/lib/user-activity.ts, the `activity` flag in private/account/web/src/api/client.ts, the expired screen naming idle or absolute, private/account/web/src/components/org-security/SessionPolicy.tsx; English keys in en/orgSecurity.json and en/auth.json; tests first: a refresh with no input since the last one sends no flag, a keypress makes the next one send it, and a 401 `SESSION_EXPIRED` shows its reason. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/session-policy.test.tsx` rc 0.
+    (ticked) 2026-12-06T04:40:33Z by d778be9d: commit:b621978b13 cd private/account && npx vitest run org-security-session-enforce.test.ts rc 0 (9 passed); the private/account commit carries the Plan-Box
+- [x] S3 [writer] Portal per D5: private/account/web/src/lib/user-activity.ts, the `activity` flag in private/account/web/src/api/client.ts, the expired screen naming idle or absolute, private/account/web/src/components/org-security/SessionPolicy.tsx; English keys in en/orgSecurity.json and en/auth.json; tests first: a refresh with no input since the last one sends no flag, a keypress makes the next one send it, and a 401 `SESSION_EXPIRED` shows its reason. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/session-policy.test.tsx` rc 0.
   Depends on: S2.
   Needs: none
+    (ticked) 2026-12-06T04:40:35Z by d778be9d: commit:ecd869b940 cd private/account/web && npx vitest run session-policy.test.tsx rc 0
 - [ ] LV3 [live] On bench eu with the branch deployed: an org sets idle 15 minutes and absolute 1 hour; an untouched tab with a polling page is signed out after the idle limit with the idle reason, an active tab is signed out at the absolute limit, and a member of a second org without limits is bound by the stricter one. Accept: the timings, screenshots and `auth.session.expired` rows recorded in the box tick.
   Depends on: S3.
   Needs: bench-deploy
@@ -263,12 +266,14 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: T1.
   Needs: none
     (ticked) 2026-12-03T20:03:36Z by d778be9d: commit:2cadff6399 (private/account 84e3b5b3, in the committed gitlink) and commit b5fdf2421d (registry entries) land migration 0201_org_security_ttl.sql and the API token floor at mint; accept: cd private/account && npx vitest run tests/integration/org-security-token-floor.test.ts rc=0 (8 passed, floor lowering at private/account/tests/integration/org-security-token-floor.test.ts:160) and npm run check:ci-security-levels rc=0
-- [ ] K2 [writer] Agent grant floor per D6 in private/account/src/services/agent-grant.service.ts; tests first: a grant beyond the org max answers 400, the default is `min(7 d, org max)`, and lowering the floor shortens live grants. Accept: `cd private/account && npx vitest run tests/integration/org-security-grant-floor.test.ts` rc 0.
+- [x] K2 [writer] Agent grant floor per D6 in private/account/src/services/agent-grant.service.ts; tests first: a grant beyond the org max answers 400, the default is `min(7 d, org max)`, and lowering the floor shortens live grants. Accept: `cd private/account && npx vitest run tests/integration/org-security-grant-floor.test.ts` rc 0.
   Depends on: K1.
   Needs: none
-- [ ] K3 [writer] Unattended floor per D6 in private/account/src/services/unattended/window.service.ts and routes/unattended.ts; tests first: a 24 h window under a 12 h max answers 400, a max of 0 refuses every window, and lowering the max ends an open window past it through the end path. Accept: `cd private/account && npx vitest run tests/integration/org-security-unattended-floor.test.ts` rc 0.
+    (ticked) 2026-12-06T04:40:38Z by d778be9d: commit:b621978b13 cd private/account && npx vitest run org-security-grant-floor.test.ts rc 0 (5 passed); the private/account commit carries the Plan-Box
+- [x] K3 [writer] Unattended floor per D6 in private/account/src/services/unattended/window.service.ts and routes/unattended.ts; tests first: a 24 h window under a 12 h max answers 400, a max of 0 refuses every window, and lowering the max ends an open window past it through the end path. Accept: `cd private/account && npx vitest run tests/integration/org-security-unattended-floor.test.ts` rc 0.
   Depends on: K1.
   Needs: none
+    (ticked) 2026-12-06T04:40:41Z by d778be9d: commit:b621978b13 cd private/account && npx vitest run org-security-unattended-floor.test.ts rc 0 (7 passed); the private/account commit carries the Plan-Box
 - [ ] K4 [writer] Portal per D6: private/account/web/src/components/org-security/TtlFloors.tsx (three floors, the expiry-required switch), English keys; tests first: values above the system maximum cannot be chosen, and a member sees the floors read only. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/ttl-floors.test.tsx` rc 0.
   Depends on: K1.
   Needs: none
@@ -278,15 +283,18 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 
 ### Phase 5: invite domains and mandatory mails (days)
 
-- [ ] D1 [writer] Invite domains per D7 in private/account/src/services/org.service.ts (create and accept), with the migration `NNNN_org_security_membership.sql` (`invite_domains`, `mandatory_security_mails`) and registry entries; tests first: an invitation to an unlisted domain answers 400 `INVITE_DOMAIN_NOT_ALLOWED`, `*.example.com` admits `a.example.com` and refuses `example.com.evil.io`, the check is case-insensitive, accepting with a different unlisted email is refused, and existing members are untouched. Accept: `cd private/account && npx vitest run tests/integration/org-security-invite-domains.test.ts` rc 0 and `npm run check:ci-security-levels` rc 0.
+- [x] D1 [writer] Invite domains per D7 in private/account/src/services/org.service.ts (create and accept), with the migration `NNNN_org_security_membership.sql` (`invite_domains`, `mandatory_security_mails`) and registry entries; tests first: an invitation to an unlisted domain answers 400 `INVITE_DOMAIN_NOT_ALLOWED`, `*.example.com` admits `a.example.com` and refuses `example.com.evil.io`, the check is case-insensitive, accepting with a different unlisted email is refused, and existing members are untouched. Accept: `cd private/account && npx vitest run tests/integration/org-security-invite-domains.test.ts` rc 0 and `npm run check:ci-security-levels` rc 0.
   Depends on: T1.
   Needs: none
-- [ ] D2 [writer] Mandatory mails per D7 in notification.service.ts, communication.service.ts and types/communication.ts; tests first: a user who opted out of `newDeviceLogin` gets it while one org makes it mandatory, a user in no such org does not, and the preferences response marks the key locked with the org name. Accept: `cd private/account && npx vitest run tests/integration/org-security-mandatory-mails.test.ts` rc 0.
+    (ticked) 2026-12-06T04:40:43Z by d778be9d: commit:63e1af5e5c cd private/account && npx vitest run org-security-invite-domains.test.ts rc 0 (7 passed) and npm run check:ci-security-levels rc 0
+- [x] D2 [writer] Mandatory mails per D7 in notification.service.ts, communication.service.ts and types/communication.ts; tests first: a user who opted out of `newDeviceLogin` gets it while one org makes it mandatory, a user in no such org does not, and the preferences response marks the key locked with the org name. Accept: `cd private/account && npx vitest run tests/integration/org-security-mandatory-mails.test.ts` rc 0.
   Depends on: D1.
   Needs: none
-- [ ] D3 [writer] Portal per D7: private/account/web/src/components/org-security/InviteDomains.tsx, the locked toggles in private/account/web/src/pages/Notifications.tsx, English keys; tests first: a domain list round-trips, an invalid entry is refused inline, and a locked toggle cannot be switched off. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/invite-domains.test.tsx` rc 0.
+    (ticked) 2026-12-06T04:40:46Z by d778be9d: commit:a329756926 cd private/account && npx vitest run org-security-mandatory-mails.test.ts rc 0 (4 passed)
+- [x] D3 [writer] Portal per D7: private/account/web/src/components/org-security/InviteDomains.tsx, the locked toggles in private/account/web/src/pages/Notifications.tsx, English keys; tests first: a domain list round-trips, an invalid entry is refused inline, and a locked toggle cannot be switched off. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/invite-domains.test.tsx` rc 0.
   Depends on: D1, D2.
   Needs: none
+    (ticked) 2026-12-06T04:40:48Z by d778be9d: commit:d23ab6822c cd private/account/web && npx vitest run invite-domains.test.tsx rc 0
 - [ ] I1 [writer] Docs and translations for phases 3-5: organization-security.md (sessions, the three floors, invite domains, mandatory mails), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: S3, K4, D3.
   Needs: none
@@ -296,28 +304,32 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 
 ### Phase 6: presets, Custom and the dry run (1 to 2 weeks)
 
-- [ ] P1 [writer] Posture storage and compute per D8: migration `NNNN_org_security_posture.sql` (`posture_level`, `posture_stamped_at`), private/account/src/services/org-security/posture.service.ts reading every registered value through one loader, `GET /portal/org/security` answering `{label, meets}`; tests first: a fresh org reads `standard` without a write, a store-less org judges only applicable entries, and a loosening below an applied level reads `custom`. Accept: `cd private/account && npx vitest run tests/integration/org-security-posture.test.ts` rc 0 and `npm run check:ci-security-levels` rc 0.
+- [x] P1 [writer] Posture storage and compute per D8: migration `NNNN_org_security_posture.sql` (`posture_level`, `posture_stamped_at`), private/account/src/services/org-security/posture.service.ts reading every registered value through one loader, `GET /portal/org/security` answering `{label, meets}`; tests first: a fresh org reads `standard` without a write, a store-less org judges only applicable entries, and a loosening below an applied level reads `custom`. Accept: `cd private/account && npx vitest run tests/integration/org-security-posture.test.ts` rc 0 and `npm run check:ci-security-levels` rc 0.
   Depends on: K1, D1, S1.
   Needs: none
-- [ ] P2 [writer] Preview and apply per D8: private/account/src/services/org-security/level-plan.service.ts over `planLevel`, `POST /portal/org/security/preview` and `/apply` with the digest, applying through each knob's existing service; tests first: the preview counts equal the applied effects for members without 2FA, sessions ended, tokens and grants shortened, windows ended, mails made mandatory and idle locks clamped, a stale digest answers 409, and apply writes one event per changed key. Accept: `cd private/account && npx vitest run tests/integration/org-security-level-apply.test.ts` rc 0.
+    (ticked) 2026-12-06T04:40:51Z by d778be9d: commit:967924aa61 cd private/account && npx vitest run org-security-posture.test.ts rc 0 (4 passed) and npm run check:ci-security-levels rc 0
+- [x] P2 [writer] Preview and apply per D8: private/account/src/services/org-security/level-plan.service.ts over `planLevel`, `POST /portal/org/security/preview` and `/apply` with the digest, applying through each knob's existing service; tests first: the preview counts equal the applied effects for members without 2FA, sessions ended, tokens and grants shortened, windows ended, mails made mandatory and idle locks clamped, a stale digest answers 409, and apply writes one event per changed key. Accept: `cd private/account && npx vitest run tests/integration/org-security-level-apply.test.ts` rc 0.
   Depends on: P1.
   Needs: none
+    (ticked) 2026-12-06T04:40:53Z by d778be9d: commit:eb8d9c7ee3 cd private/account && npx vitest run org-security-level-apply.test.ts rc 0 (2 passed)
 - [x] P3 [writer] The AI-mode mirror per D8: `config_policies.ai_modes_disabled` (migration `NNNN_org_security_ai_mirror.sql`), written by `PUT /configs/:id/policy` in config-policy.ts and config-policy.service.ts beside `stepupMinimum`, registry storage `{policyKey, mirror}`; tests first: the mirror is set only on the org row, a team row sending it answers 400, and posture reads the mirror. Accept: `cd private/account && npx vitest run tests/integration/org-security-ai-mirror.test.ts` rc 0 and `npm run check:ci-security-levels` rc 0.
   Depends on: P1.
   Needs: none
     (ticked) 2026-12-04T18:46:37Z by d778be9d: P3 every clause read against the landed diff 2026-12-04: migration 0211 config_policies.ai_modes_disabled, PUT /configs/:id/policy writes it beside stepupMinimum, team row 400 ai_modes_org_only, posture reads the mirror; org-security-ai-mirror.test.ts rc=0, check:ci-security-levels rc=0; work landed as c2b7802546 and 765471e1bd, read recorded after commit:ae18d0edcd
-- [ ] P4 [writer] Portal per D8: private/account/web/src/components/org-security/LevelPicker.tsx (three columns of values, label and `meets`, the preview dialog with each count, the per-setting Custom editor) and the client-applied step that seals `aiModesDisabled` with the store unlocked; English keys; tests first: confirm is disabled until the preview loads, the counts render from the preview body, a locked store shows the pending AI step, and Custom edits send one PATCH per key. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/level-picker.test.tsx` rc 0.
+- [x] P4 [writer] Portal per D8: private/account/web/src/components/org-security/LevelPicker.tsx (three columns of values, label and `meets`, the preview dialog with each count, the per-setting Custom editor) and the client-applied step that seals `aiModesDisabled` with the store unlocked; English keys; tests first: confirm is disabled until the preview loads, the counts render from the preview body, a locked store shows the pending AI step, and Custom edits send one PATCH per key. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/level-picker.test.tsx` rc 0.
   Depends on: P2, P3.
   Needs: none
+    (ticked) 2026-12-06T04:40:55Z by d778be9d: commit:7ca4550aec cd private/account/web && npx vitest run level-picker.test.tsx rc 0
 - [ ] LV6 [live] On bench eu with the branch deployed, an org with a member lacking 2FA, a 365 d token and a 12 h window: the Strict preview names the member, the token and the window; apply sets each value, the token reads back at 30 d, the window ends, the label reads `strict` once the AI step is sealed; then one knob loosened by hand reads `custom` with its `meets`. Accept: the preview body, the values before and after and screenshots recorded in the box tick.
   Depends on: P4.
   Needs: bench-deploy
 
 ### Phase 7: checklist and score (days)
 
-- [ ] C1 [writer] Checklist per D9: private/account/src/services/org-security/checklist.service.ts and `GET /portal/org/security/checklist`, rows 1-9 and the enterprise rows per Open ruling 8, the score; tests first: a fresh org with a store scores below an org with every row done, rows 3 and 4 read `not-available` while their columns are absent, row 6 reads done for an owner with a recovery slot, and a store-less org drops the store rows from the denominator. Accept: `cd private/account && npx vitest run tests/integration/org-security-checklist.test.ts` rc 0.
+- [x] C1 [writer] Checklist per D9: private/account/src/services/org-security/checklist.service.ts and `GET /portal/org/security/checklist`, rows 1-9 and the enterprise rows per Open ruling 8, the score; tests first: a fresh org with a store scores below an org with every row done, rows 3 and 4 read `not-available` while their columns are absent, row 6 reads done for an owner with a recovery slot, and a store-less org drops the store rows from the denominator. Accept: `cd private/account && npx vitest run tests/integration/org-security-checklist.test.ts` rc 0.
   Depends on: P1.
   Needs: none
+    (ticked) 2026-12-06T04:40:58Z by d778be9d: commit:cef313ead8 cd private/account && npx vitest run org-security-checklist.test.ts rc 0 (9 passed)
 - [x] C2 [writer] Portal per D9: private/account/web/src/components/org-security/Checklist.tsx with each row's state and fix link and the score; English keys; tests first: each `todo` row links to its fix page, `not-available` rows have no link, and the score renders from the response. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/checklist.test.tsx` rc 0.
   Depends on: C1.
   Needs: none
@@ -339,15 +351,17 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
   Depends on: P2.
   Needs: none
     (ticked) 2026-12-04T19:38:00Z by d778be9d: A1 every clause met: propose/approve/cancel, second owner-or-admin with 2FA, 24 h path, 7-day expiry, runDue from the scheduled handler (private/account/src/entry/cloudflare.ts:589); governance + scheduler tests 11 passed rc=0; landed as 19782023cc, read recorded commit:092708bd7e
-- [ ] A2 [writer] Drift alert per D10: the `org.security.posture_drift` event, the notice and the mail (templates `org-security-drift-*`) to the owner and the security contact, mandatory; tests first: an applied loosening writes one event and one notice and mails both recipients, a tightening sends nothing, a label move to `custom` alerts, and an opted-out recipient still receives it. Accept: `cd private/account && npx vitest run tests/integration/org-security-drift.test.ts` rc 0.
+- [x] A2 [writer] Drift alert per D10: the `org.security.posture_drift` event, the notice and the mail (templates `org-security-drift-*`) to the owner and the security contact, mandatory; tests first: an applied loosening writes one event and one notice and mails both recipients, a tightening sends nothing, a label move to `custom` alerts, and an opted-out recipient still receives it. Accept: `cd private/account && npx vitest run tests/integration/org-security-drift.test.ts` rc 0.
   Depends on: A1.
   Needs: none
+    (ticked) 2026-12-06T04:41:00Z by d778be9d: commit:4aaa1bafd6 cd private/account && npx vitest run org-security-drift.test.ts rc 0 (7 passed)
 - [ ] A3 [writer] Route every writer of Context 13 through `governance.propose`: configs.ts (`/session-policy`, `/require-passkey`, `/require-approval-key`, and AP8's `/approval-policy`), console.ts (`/dangerous-allow/settings`), config-keys.ts (reinvite), ssh-passes.ts (horizon), config-policy.ts (`stepupMinimum`, the AI mirror) and their services; runs after PLAN-cli-approval-tap.md AP8 and serially with PLAN-config-modes.md boxes editing configs.ts; tests first, one per route: a loosening through the old route answers 202 and leaves the value, a tightening applies, and no route writes a bound column outside the governance path. Accept: `cd private/account && npx vitest run tests/integration/org-security-governed-routes.test.ts` rc 0.
   Depends on: A1, R4.
   Needs: none
-- [ ] A4 [writer] Portal per D10: private/account/web/src/components/org-security/PendingChanges.tsx (pending rows, approve, cancel, the countdown), the 202 handling in each existing settings component; English keys; tests first: a loosening save shows the pending banner, an approver sees approve and the proposer does not, and cancel removes the row. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/pending-changes.test.tsx` rc 0.
+- [x] A4 [writer] Portal per D10: private/account/web/src/components/org-security/PendingChanges.tsx (pending rows, approve, cancel, the countdown), the 202 handling in each existing settings component; English keys; tests first: a loosening save shows the pending banner, an approver sees approve and the proposer does not, and cancel removes the row. Accept: `cd private/account/web && npx vitest run src/components/org-security/__tests__/pending-changes.test.tsx` rc 0.
   Depends on: A1.
   Needs: none
+    (ticked) 2026-12-06T04:41:03Z by d778be9d: commit:5c193722a1 cd private/account/web && npx vitest run pending-changes.test.tsx rc 0
 - [ ] I2 [writer] Docs and translations for phases 6-8: organization-security.md (levels with their values generated from the registry, Custom, the preview, the checklist and score, the approval and drift rules), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: P4, C2, A2, A4.
   Needs: none
@@ -357,9 +371,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 
 ### Phase 9: compliance export (days)
 
-- [ ] X1 [writer] Export per D11: private/account/src/services/org-security/export.service.ts and `GET /portal/org/security/export`; tests first: JSON and CSV carry one row per registry entry with value, levels, label, control ids and last change with approver, a member answers 403, and each export writes `org.security.exported`. Accept: `cd private/account && npx vitest run tests/integration/org-security-export.test.ts` rc 0.
+- [x] X1 [writer] Export per D11: private/account/src/services/org-security/export.service.ts and `GET /portal/org/security/export`; tests first: JSON and CSV carry one row per registry entry with value, levels, label, control ids and last change with approver, a member answers 403, and each export writes `org.security.exported`. Accept: `cd private/account && npx vitest run tests/integration/org-security-export.test.ts` rc 0.
   Depends on: A1, C1.
   Needs: none
+    (ticked) 2026-12-06T04:41:06Z by d778be9d: commit:5d6b0e4d76 cd private/account && npx vitest run org-security-export.test.ts rc 0 (5 passed)
 - [ ] X2 [writer] Portal export button in OrgSecurity.tsx with the format choice; English keys; test first: the button downloads the chosen format. Accept: `cd private/account/web && npx vitest run src/pages/__tests__/org-security-export.test.tsx` rc 0.
   Depends on: X1.
   Needs: none
@@ -372,9 +387,10 @@ A one-time, idempotent stamp in the scheduled handler: for each org with `postur
 
 ### Phase 10: stamping existing orgs (days)
 
-- [ ] Z1 [writer] The stamp per D12 in private/account/src/services/org-security/stamp.ts, run from the scheduled handler; tests first: every registered column of a seeded set of orgs is byte-identical before and after, each org gets `posture_level = meets` and one event, an org already stamped is skipped, and a second run writes nothing. Accept: `cd private/account && npx vitest run tests/integration/org-security-stamp.test.ts` rc 0.
+- [x] Z1 [writer] The stamp per D12 in private/account/src/services/org-security/stamp.ts, run from the scheduled handler; tests first: every registered column of a seeded set of orgs is byte-identical before and after, each org gets `posture_level = meets` and one event, an org already stamped is skipped, and a second run writes nothing. Accept: `cd private/account && npx vitest run tests/integration/org-security-stamp.test.ts` rc 0.
   Depends on: P1, A2.
   Needs: none
+    (ticked) 2026-12-06T04:41:09Z by d778be9d: commit:dcce5803cc cd private/account && npx vitest run org-security-stamp.test.ts rc 0 (4 passed)
 - [ ] LV10 [live] On bench eu with the branch deployed over a D1 copy holding orgs at today's defaults and orgs with tightened knobs: one scheduled run stamps every org, a dump of every registered column matches the pre-deploy dump, and no drift alert fires. Accept: the before and after dump digests, the stamped-level counts and the event count recorded in the box tick.
   Depends on: Z1.
   Needs: bench-deploy

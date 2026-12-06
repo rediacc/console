@@ -48,9 +48,10 @@ The D1 copy holds customer rows, so the preview has no route, never outlives the
 
 ## Boxes
 
-- [ ] P1 [writer] `release_preview.py create` per D-preview: render the region's production [vars] into the generated config, copy the region's D1, create the preview signer and secrets through the reused modules, wait for readiness, and append one release-record row per created resource. The D1 export behaviour is measured and recorded here first.
+- [x] P1 [writer] `release_preview.py create` per D-preview: render the region's production [vars] into the generated config, copy the region's D1, create the preview signer and secrets through the reused modules, wait for readiness, and append one release-record row per created resource. The D1 export behaviour is measured and recorded here first.
   - CONTROL: with the recording wrangler fake, the rendered config of each of eu, us and asia carries every [vars] key of its production toml (a key dropped from the renderer reds), carries no route, and binds only the copy.
   - Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_release_preview.py -q -k create` rc 0.
+    (ticked) 2026-12-06T04:39:35Z by d778be9d: commit:2d56be72cd PYTHONPATH=.ci pytest test_release_preview.py -q -k create rc 0 (8 passed; toolchain pytest, system python3 has no pytest module)
 - [x] P2 [writer] `release_preview.py smoke` and `stage`: S1 against the preview origin, and `stage` running create, smoke and teardown with teardown in a `finally`.
   - CONTROL: a planted 500 on the preview smoke exits 1 and still runs teardown; a green smoke exits 0 after teardown; a create that fails halfway tears down what it made.
   - Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_release_preview.py -q -k "smoke or stage"` rc 0.
@@ -80,9 +81,10 @@ The D1 copy holds customer rows, so the preview has no route, never outlives the
   - Accept: `python3 .claude/rediacc_hooks/guards/test-block_admin_merge.py` rc 0, `python3 .claude/hooks/stop/test-wl_previewsmoke.py` rc 0, `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_preview_smoke_local.py -q` rc 0.
     (ticked) 2026-12-03T06:13:13Z by d778be9d: writer TICK done: landed 1f784bda2d04; commit:1f784bda2d04 .ci/config/ops-health.json:1
     (evidence 2026-12-03T07:07Z, review 7249894c.1) The Accept, rerun on 13d3a881ac plus the review-finding commits: `python3 .claude/rediacc_hooks/guards/test-block_admin_merge.py` rc 0, `python3 .claude/hooks/stop/test-wl_previewsmoke.py` rc 0, `pytest .ci/rediacc_ci/tests/test_preview_smoke_local.py -q` rc 0 (11 passed). The `.ci/config/ops-health.json:1` cite is the tick tool's path anchor for the landing commit, not a file this box names.
-- [ ] M2 [writer] `ci_run_presence.py` per D-presence, run by ops_health refresh as source `local-ci-presence` and reported by the Stop hook.
+- [x] M2 [writer] `ci_run_presence.py` per D-presence, run by ops_health refresh as source `local-ci-presence` and reported by the Stop hook.
   - CONTROL: fixtures for a 31-minute-old head with no workflow run (red), a 29-minute-old one (green), a head with a cancelled run (green: a run exists), and an API failure (unknown).
   - Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_ci_run_presence.py -q` rc 0 and one live read `PYTHONPATH=.ci python3 -m rediacc_ci.ops.ci_run_presence` with its rc and verdict recorded here.
+    (ticked) 2026-12-06T04:39:38Z by d778be9d: commit:fc71981d2f PYTHONPATH=.ci pytest test_ci_run_presence.py -q rc 0 (12 passed; toolchain pytest); live read PYTHONPATH=.ci python3 -m rediacc_ci.ops.ci_run_presence rc 1 verdict RED: PR 607 head edabe10a has no Console CI run 30 minutes after its push (2026-12-06)
 - [ ] L1 [live] Bench drill: `release_preview stage --region bench-eu` with a half-config planted (one forensics secret set on the preview) refuses and tears down; the same stage without the plant is green and tears down; no `rel-` Worker, database or signer survives either run.
   - Local-route: deploy-bench -- release_preview.py runs from this machine against the bench account and signer Workers and the bench D1
   - Accept: both runs recorded here (rc 1, then rc 0), and `wrangler d1 list` plus `wrangler deployments list` show no `rel-` resource left.
