@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import gh_retry, ghx
+from rediacc_ci.well_known import GH_ORIGIN
 
 if TYPE_CHECKING:
     import pathlib
@@ -260,7 +261,7 @@ def post_status(gh: Gh, repo: str, sha: str, state: str, description: str, env) 
     ]
     run_id = env.get("GITHUB_RUN_ID")
     if run_id:
-        server = env.get("GITHUB_SERVER_URL") or "https://github.com"
+        server = env.get("GITHUB_SERVER_URL") or GH_ORIGIN
         args += ["-f", "target_url=%s/%s/actions/runs/%s" % (server, repo, run_id)]
     token = env.get("STATUS_TOKEN")
     status_env = {**os.environ, "GH_TOKEN": token} if token else None

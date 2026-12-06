@@ -13,7 +13,10 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { WK_GH_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
+import {
+  WK_GH_API_BASE,
+  WK_GH_ORIGIN,
+} from '../../../../packages/shared/src/config/well-known.generated.js';
 import { type ControlCase, runControls } from '../../controls.js';
 import { policyPath } from '../../policy-paths.js';
 import { keyOf, type PinPlan, PlanRefused } from '../driver.js';
@@ -81,7 +84,7 @@ function snapshotterAnswers(
 ): Record<string, string | object> {
   const a: Record<string, string | object> = {
     [`${GH}/repos/${SNAP}/commits/v${v}`]: { sha: hex('1', 40) },
-    [`sha256:https://github.com/${SNAP}/archive/v${v}/external-snapshotter-${v}.tar.gz`]: hex('d'),
+    [`sha256:${WK_GH_ORIGIN}/${SNAP}/archive/v${v}/external-snapshotter-${v}.tar.gz`]: hex('d'),
   };
   if (crds) {
     a[`${GH}/repos/${SNAP}/contents/client/config/crd?ref=v${v}`] = [

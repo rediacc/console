@@ -12,8 +12,9 @@ import pytest
 
 from rediacc_ci.core import ghx
 from rediacc_ci.dev import promote_remote as pr_mod
+from rediacc_ci.well_known import GH_ORIGIN, GH_REPO
 
-REPO = "rediacc/console"
+REPO = GH_REPO
 HEAD = "a" * 40
 TIP = "b" * 40
 BASE = "c" * 40
@@ -112,7 +113,7 @@ class World:
             return ok("")
         if args[:2] == ["pr", "create"]:
             self.writes.append(("draft", opt("--head"), "--draft" in args))
-            return ok("https://github.com/%s/pull/10\n" % REPO)
+            return ok("%s/%s/pull/10\n" % (GH_ORIGIN, REPO))
         if args[0] == "api" and "git/refs" in " ".join(args):
             fields = dict(a.split("=", 1) for a in args if "=" in a)
             self.writes.append(("ref", fields["ref"], fields["sha"]))

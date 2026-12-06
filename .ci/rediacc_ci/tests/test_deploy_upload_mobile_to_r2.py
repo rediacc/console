@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import upload_mobile_to_r2 as up
+from rediacc_ci.well_known import RELEASES_BUCKET
 
 if TYPE_CHECKING:  # pragma: no cover - annotation only
     import pathlib
@@ -47,10 +48,10 @@ def test_each_build_goes_up_before_its_checksum(
     assert up.main([str(apk), str(aab)]) == 0
     dests = [c[4] for c in calls]
     assert dests == [
-        "s3://releases/mobile/edge/rediacc-android-debug.apk",
-        "s3://releases/mobile/edge/rediacc-android-debug.apk.sha256",
-        "s3://releases/mobile/edge/rediacc-android-unsigned.aab",
-        "s3://releases/mobile/edge/rediacc-android-unsigned.aab.sha256",
+        f"s3://{RELEASES_BUCKET}/mobile/edge/rediacc-android-debug.apk",
+        f"s3://{RELEASES_BUCKET}/mobile/edge/rediacc-android-debug.apk.sha256",
+        f"s3://{RELEASES_BUCKET}/mobile/edge/rediacc-android-unsigned.aab",
+        f"s3://{RELEASES_BUCKET}/mobile/edge/rediacc-android-unsigned.aab.sha256",
     ]
     assert all("--cache-control" in c and "no-cache" in c for c in calls)
 

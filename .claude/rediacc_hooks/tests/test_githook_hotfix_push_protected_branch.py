@@ -18,7 +18,7 @@ import sys
 
 import pytest
 
-from rediacc_hooks.wellknown import GH_REPO
+from rediacc_hooks.wellknown import GH_ORIGIN, GH_REPO
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 HOOKS = REPO_ROOT / ".claude" / "rediacc_hooks" / "git"
@@ -231,7 +231,7 @@ def test_admitted_hotfix_push_lands_and_writes_one_row(tmp_path):
 def test_url_evidence_of_the_console_repository_is_admitted(tmp_path):
     w = World(
         tmp_path,
-        messages=[hotfix_msg("https://github.com/%s/actions/runs/%s" % (GH_REPO, RED_RUN))],
+        messages=[hotfix_msg("%s/%s/actions/runs/%s" % (GH_ORIGIN, GH_REPO, RED_RUN))],
     )
     rc, err = w.push("origin", "main")
     assert rc == 0, err

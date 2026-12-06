@@ -24,9 +24,10 @@ import subprocess
 import sys
 
 from rediacc_ci.dev import backup_ref, git_bounded
+from rediacc_ci.well_known import GITLAB_MIRROR_HOST
 
 REMOTE = "gitlab"
-PINNED_URL = "https://gitlab.rediacc.io/rediacc-org/github/console.git"
+PINNED_URL = "https://%s/rediacc-org/github/console.git" % GITLAB_MIRROR_HOST
 ROW_FILE = "rediacc-gitlab-mirror.jsonl"
 LANDING_RECORD = "rediacc-landing.json"
 LEASE_HOLDER = "/.claude/worktrees/"

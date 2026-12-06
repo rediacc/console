@@ -70,7 +70,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "The apply step has no emitter: renet forensics level (private/renet/cmd/renet/netaudit.go:295) writes /etc/rediacc/forensics/<guid>.json and prints one line, with no step_start or step_done.",
+    "The apply step has no emitter: renet forensics level (private/renet/cmd/renet/netaudit.go:295) writes forensics/<guid>.json under the machine's rediacc etc directory and prints one line, with no step_start or step_done.",
     "The job plan passed to executeRepoFunction has steps: [], so no job step names exist.",
     "The collector caps the level by plan entitlement later; the command cannot report the effective level."
   ],

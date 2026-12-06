@@ -70,6 +70,8 @@
     {"glob": "packages/www/src/data/tutorial-storyboard/**", "reason": "tutorial storyboards script what the recorder types and shows on screen, prose for a narrator; R5 still reads them", "prose_checked": true}
   ],
   "carriers": [
+    {"path": ".claude/rediacc_hooks/git/githooks.py", "keys": ["WK_GITLAB_MIRROR_HOST"], "reason": "runs as a git hook in trees that may carry no .ci, so it reads nothing outside .claude and pins MIRROR_HOST as the literal a pushed remote URL is compared against"},
+    {"path": ".claude/rediacc_hooks/tests/test_githook_backup_ref.py", "keys": ["WK_GITLAB_MIRROR_HOST"], "reason": "pins githooks.MIRROR_HOST to a literal the constant cannot move with (review 7298ce2b.1), so a changed host fails here instead of passing with it"},
     {"path": ".claude/rediacc_hooks/tests/fixtures/guards/block_cf_create_outside_inventory.json", "keys": ["WK_CF_API_BASE"], "reason": "a JSON fixture row is the exact tool input the guard reads, and the guard matches the Cloudflare API host in it, so the row must spell the host; JSON cannot import the symbol"},
     {"path": "packages/www/public/install.sh", "keys": ["WK_RELEASES_ORIGIN", "WK_SITE_ORIGIN"], "reason": "served standalone to curl | bash and cannot source anything; the www worker rewrites these defaults at serve time (workers/www/src/index.ts)"},
     {"path": "packages/www/public/install.ps1", "keys": ["WK_RELEASES_ORIGIN", "WK_SITE_ORIGIN"], "reason": "served standalone to irm | iex and cannot import anything; the www worker rewrites these defaults at serve time (workers/www/src/index.ts)"},

@@ -7102,11 +7102,11 @@ def test_the_detached_stub_passes_v12_through_mountpoint(
 @pytest.mark.parametrize(
     ("text", "want"),
     [
-        ("/mnt/rediacc/mounts/b is not a mountpoint\n", True),
-        ("mountpoint: /mnt/rediacc/mounts/b: No such file or directory", True),
-        ("/mnt/rediacc/mounts/b is a mountpoint\n", False),
-        ("/mnt/rediacc/mounts/b2 is not a mountpoint\n", False),
-        ("/mnt/rediacc/mounts/b/x is not a mountpoint\n", False),
+        (f"{DATASTORE_PATH}/mounts/b is not a mountpoint\n", True),
+        (f"mountpoint: {DATASTORE_PATH}/mounts/b: No such file or directory", True),
+        (f"{DATASTORE_PATH}/mounts/b is a mountpoint\n", False),
+        (f"{DATASTORE_PATH}/mounts/b2 is not a mountpoint\n", False),
+        (f"{DATASTORE_PATH}/mounts/b/x is not a mountpoint\n", False),
         ("", False),
         ('{ "success": false, "command": "term connect" }', False),
     ],
@@ -7114,7 +7114,7 @@ def test_the_detached_stub_passes_v12_through_mountpoint(
 def test_mount_absent_reads_only_a_positive_answer_for_the_exact_path(
     text: str, want: bool
 ) -> None:
-    assert vm_check.mount_absent(text, "/mnt/rediacc/mounts/b") is want
+    assert vm_check.mount_absent(text, f"{DATASTORE_PATH}/mounts/b") is want
 
 
 def test_an_only_run_that_wants_no_vitest_suite_writes_no_a1_leg(tmp_path: pathlib.Path) -> None:

@@ -13,12 +13,16 @@ import pytest
 from rediacc_ci import paths
 from rediacc_ci.ci import auto_merge as am
 from rediacc_ci.core import ghx
+from rediacc_ci.well_known import ACCOUNT_REPO, ELITE_REPO, GH_ORIGIN, GH_REPO, RENET_REPO
 
-REPO = "rediacc/console"
+REPO = GH_REPO
 HEAD = "a" * 40
 NODE = "PR_kwDOnode"
 LINKS = {"private/renet": "c" * 40, "private/account": "d" * 40}
-GITMODULES = "submodule.private/renet.path private/renet\nsubmodule.private/renet.url https://github.com/rediacc/renet.git\nsubmodule.private/account.path private/account\nsubmodule.private/account.url https://github.com/rediacc/account.git"
+GITMODULES = (
+    f"submodule.private/renet.path private/renet\nsubmodule.private/renet.url {GH_ORIGIN}/{RENET_REPO}.git\n"
+    f"submodule.private/account.path private/account\nsubmodule.private/account.url {GH_ORIGIN}/{ACCOUNT_REPO}.git"
+)
 GREEN_ROLLUP = [
     {
         "__typename": "CheckRun",
@@ -69,7 +73,7 @@ class World:
         self.prs = [pr_row()] if prs is None else prs
         self.rollup = GREEN_ROLLUP if rollup is None else rollup
         self.behind = behind
-        self.compare = {"rediacc/renet": "ahead", "rediacc/account": "identical", **(compare or {})}
+        self.compare = {RENET_REPO: "ahead", ACCOUNT_REPO: "identical", **(compare or {})}
         self.fetch_rc, self.list_rc, self.ff_rc = fetch_rc, list_rc, ff_rc
         self.enable_answer = ENABLED if enable_answer is None else enable_answer
         self.view_extra = view_extra or {}
@@ -174,7 +178,7 @@ def test_config_off_posts_the_status_and_moves_nothing(tmp_path, capfd):
 
 
 def test_config_off_still_refuses_a_diverged_submodule(tmp_path):
-    world = World(compare={"rediacc/account": "diverged"})
+    world = World(compare={ACCOUNT_REPO: "diverged"})
     assert run(world, tmp_path, auto_merge=False) == 1
     assert kinds(world) == ["status"]
     assert world.writes[0][1] == "failure"
@@ -314,7 +318,7 @@ def test_a_fetch_that_fails_refuses_by_name(tmp_path, capfd):
 
 
 def test_a_non_fast_forward_submodule_is_refused_with_no_merge(tmp_path, capfd):
-    world = World(compare={"rediacc/account": "diverged"})
+    world = World(compare={ACCOUNT_REPO: "diverged"})
     assert run(world, tmp_path) == 1
     assert world.writes[0][0] == "status"
     assert world.writes[0][1] == "failure"
@@ -332,18 +336,18 @@ def test_a_failed_fast_forward_fails_the_status_and_does_not_merge(tmp_path):
 
 
 def test_a_submodule_main_already_holding_the_gitlink_is_not_moved(tmp_path):
-    world = World(compare={"rediacc/renet": "behind", "rediacc/account": "identical"})
+    world = World(compare={RENET_REPO: "behind", ACCOUNT_REPO: "identical"})
     assert run(world, tmp_path) == 0
     assert kinds(world) == ["enable", "status"]
 
 
 def test_the_green_path_runs_ff_then_auto_merge_then_status(tmp_path):
-    world = World(compare={"rediacc/renet": "ahead", "rediacc/account": "ahead"})
+    world = World(compare={RENET_REPO: "ahead", ACCOUNT_REPO: "ahead"})
     assert run(world, tmp_path) == 0
     # Auto-merge is enabled while the required status is still unposted, so the PR is not CLEAN and GitHub accepts it.
     assert world.writes == [
-        ("ff", "rediacc/account"),
-        ("ff", "rediacc/renet"),
+        ("ff", ACCOUNT_REPO),
+        ("ff", RENET_REPO),
         ("enable", NODE),
         ("status", "success", "2 submodule main(s) fast-forwarded to the head gitlinks"),
     ]
@@ -386,12 +390,12 @@ def test_control_without_a_status_token_gh_keeps_its_own(tmp_path):
 
 SCENARIOS = [
     {},
-    {"compare": {"rediacc/renet": "ahead", "rediacc/account": "ahead"}},
-    {"compare": {"rediacc/renet": "behind"}},
+    {"compare": {RENET_REPO: "ahead", ACCOUNT_REPO: "ahead"}},
+    {"compare": {RENET_REPO: "behind"}},
     {"enable_answer": {"errors": [{"message": "Pull request is in clean status"}]}},
     {"rollup": with_check("CI Complete", conclusion="FAILURE")},
     {"behind": True},
-    {"compare": {"rediacc/account": "diverged"}},
+    {"compare": {ACCOUNT_REPO: "diverged"}},
     {"ff_rc": 1},
 ]
 
@@ -429,9 +433,9 @@ def test_the_local_enable_verb_refuses_a_non_number():
 
 
 def test_slug_reads_https_ssh_and_relative_urls():
-    assert am.slug("https://github.com/rediacc/renet.git", REPO) == "rediacc/renet"
-    assert am.slug("git@github.com:rediacc/elite.git", REPO) == "rediacc/elite"
-    assert am.slug("../account.git", REPO) == "rediacc/account"
+    assert am.slug(f"{GH_ORIGIN}/{RENET_REPO}.git", REPO) == RENET_REPO
+    assert am.slug(f"git@github.com:{ELITE_REPO}.git", REPO) == ELITE_REPO
+    assert am.slug("../account.git", REPO) == ACCOUNT_REPO
     assert am.slug("https://example.com/x/y.git", REPO) is None
 
 

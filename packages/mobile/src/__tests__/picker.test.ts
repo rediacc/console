@@ -1,9 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { WK_PRODUCT_DOMAIN } from '../../../shared/src/config/well-known.generated.js';
 import { mountOffline } from '../offline.js';
 import { mountPicker } from '../picker.js';
 import type { HttpGet } from '../servers.js';
 import type { ShellState } from '../shell.js';
 import { STRINGS } from '../strings.js';
+
+/** The preset origins, composed as servers.ts composes them. */
+const origin = (region: string): string => `https://${region}.${WK_PRODUCT_DOMAIN}`;
+const EU = origin('eu');
+const US = origin('us');
+const ASIA = origin('asia');
 
 const s = STRINGS.en!;
 
@@ -43,12 +50,7 @@ describe('server picker', () => {
     const origins = [...root.querySelectorAll<HTMLButtonElement>('button.server')].map(
       (b) => b.dataset.origin
     );
-    expect(origins).toEqual([
-      'https://eu.rediacc.cloud',
-      'https://us.rediacc.cloud',
-      'https://asia.rediacc.cloud',
-      'https://rediacc.example.com',
-    ]);
+    expect(origins).toEqual([EU, US, ASIA, 'https://rediacc.example.com']);
   });
 
   it('probes a custom server, saves it and selects it', async () => {
