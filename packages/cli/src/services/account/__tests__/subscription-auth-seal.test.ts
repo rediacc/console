@@ -136,6 +136,14 @@ describe('a keyring-sealed config', () => {
     );
   });
 
+  it('refuses to save when the config file is unreadable rather than write the token in plaintext (review 08f2a701.1)', () => {
+    writeFileSync(join(stand.configDir, 'eu.json'), '{ not json');
+    expect(() => auth.saveStoredSubscriptionToken({ token: TOKEN, serverUrl: SERVER })).toThrow(
+      /Cannot read config eu/
+    );
+    expect(() => readFileSync(tokenFile(), 'utf8')).toThrow();
+  });
+
   it('a sealed file copied to another config does not open there', () => {
     saveSealed();
     writeConfig('us', { mode: 'keyring', keyringId: KEYRING_ID });

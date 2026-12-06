@@ -90,7 +90,8 @@ interface ConfigSeal {
 /**
  * The seal of config `configName` as its file records it, read synchronously and without the
  * keyring: the `id` and `encryption.keyringId` of a config in a keyring mode, else null (a plaintext
- * or master-password-only config, a local-only config, or a file that cannot be read).
+ * or master-password-only config, or a local-only config with no file). A file that exists but cannot
+ * be read or parsed throws: null would read as a non-keyring config and write the token in plaintext.
  */
 function readConfigSeal(configName: string, configDir: string): ConfigSeal | null {
   try {
@@ -102,8 +103,13 @@ function readConfigSeal(configName: string, configDir: string): ConfigSeal | nul
     const keyringId = parsed.encryption?.keyringId;
     if (!usesKeyring(parsed.encryption?.mode) || typeof keyringId !== 'string') return null;
     return { configId: typeof parsed.id === 'string' ? parsed.id : '', keyringId };
-  } catch {
-    return null;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw new Error(
+      `Cannot read config ${configName} to decide how its api token is stored: ${
+        error instanceof Error ? error.message : String(error)
+      }`
+    );
   }
 }
 
@@ -169,8 +175,8 @@ function loadStoredSubscriptionToken(): StoredSubscriptionToken | null {
   if (!sealed) return typeof token === 'string' ? { ...rest, token } : null;
   if (typeof keyringId !== 'string') return null;
   const configName = getEffectiveConfigName();
-  const configId = readConfigSeal(configName, getConfigDir())?.configId ?? '';
   try {
+    const configId = readConfigSeal(configName, getConfigDir())?.configId ?? '';
     return { ...rest, token: openApiToken(sealed.data, { configId, keyringId }, configName) };
   } catch {
     return null;
