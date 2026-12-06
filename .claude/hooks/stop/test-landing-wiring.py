@@ -1090,6 +1090,37 @@ def stop1_review_cases(check):
     )
 
 
+def land_lease_cases(tmp):
+    """`--lease` admits `worker:land:<one lease id>` (the report fold's placeholder) and nothing wider."""
+    wl = wlfix.Fixture(tmp / "land-lease")
+    wl.setup()
+    added = wl.cli("--add", wlfix.ME, "wait for the landing of a lease")
+    item = added.out.split("#", 1)[1].split()[0]
+
+    def lease(worker):
+        return wl.cli("--lease", wlfix.ME, item, "+30", worker)
+
+    got = lease("worker:land:d778be9d-652")
+    T.check("lease: worker:land:<lease> is admitted", got.rc, 0)
+    T.check(
+        "lease: the stored worker is land:<lease>",
+        "land:d778be9d-652" in wl.wl_events(),
+        True,
+    )
+    for label, worker in (
+        ("an empty lease id", "worker:land:"),
+        ("a list of lease ids", "worker:land:a,b"),
+        ("a list of plain workers", "worker:a1,a2"),
+        ("a nested land form", "worker:land:land:x"),
+    ):
+        got = lease(worker)
+        T.check("lease: %s is refused" % label, got.rc != 0, True)
+        T.check(
+            "lease: %s names the one-worker rule" % label, "is not one worker id" in got.err, True
+        )
+    T.check("lease: a plain worker id is still admitted", lease("worker:abc123").rc, 0)
+
+
 def main():
     tmp = pathlib.Path(runtmp.run_dir("landing-wiring-")).resolve()
     for label, got, want in (
@@ -1100,6 +1131,7 @@ def main():
         wrong = [c[0] for c in runner(tmp, "mutant%d" % n, mutate) if c[1] != c[2]]
         T.check("MUTANT %s: turns a check red" % label, bool(wrong), True)
     stop1_review_cases(T.check)
+    land_lease_cases(tmp)
     T.exit()
 
 

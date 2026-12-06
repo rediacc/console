@@ -2420,10 +2420,17 @@ def _item_cli(argv, worklist):
                 "program exists to catch"
             )
         # ONE worker per lease, spelled the way WORKER parses it. `worker:a1,a2` was accepted and stored whole, while the roster matches a single id, so both agents read as UNLEASED (2026-09-25). Two writers on one item get one item each.
-        if not C.WORKER.fullmatch(wm):
+        # The one admitted extra form is the report fold's own placeholder, `worker:land:<one lease id>` (wl_leasehelp.land_worker), so a lease that expired while its landing is pending can be renewed. The lease id after `land:` is held to the same single-id class as WORKER; a list or an empty id keeps the refusal.
+        _land = (
+            wm.startswith("worker:")
+            and LH.is_land_worker(wm[len("worker:") :])
+            and C.WORKER.fullmatch("worker:" + wm[len("worker:" + LH.LAND_WORKER_PREFIX) :])
+        )
+        if not (C.WORKER.fullmatch(wm) or _land):
             die(
                 "%s is not one worker id; a lease names exactly one (worker:<id>, letters, digits, "
-                "'.', '_' or '-'). Two writers on one piece of work need one item each." % wm
+                "'.', '_' or '-'; or worker:land:<lease id> for an item waiting on a landing). "
+                "Two writers on one piece of work need one item each." % wm
             )
         _held_by: list[str] = []
         if wm == "worker:queue":
