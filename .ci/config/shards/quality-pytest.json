@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-06T05:10:56.227Z",
+  "generatedAt": "2026-12-06T14:45:18.215Z",
   "legs": [
     {
       "index": 1,
@@ -236,6 +236,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_once_guard_check.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_backup_ref.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_branch_sync.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_git_bounded_sweep.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_land_delta.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_pick_resolve.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_worktree.py",
