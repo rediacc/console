@@ -128,6 +128,7 @@ export type GateKind =
   | 'stray'
   | 'unproven'
   | 'ledger'
+  | 'generated'
   | 'base';
 
 export interface GateFinding {

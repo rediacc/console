@@ -47,6 +47,7 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkProofDoc } from '../docs-proof/check.ts';
 import { type ProofDoc, parseProofDoc } from '../docs-proof/doc.ts';
+import { judgeGenerated } from '../docs-proof/generated.ts';
 import {
   type Approval,
   coverageIds,
@@ -78,6 +79,25 @@ const CANNOT_RUN = 77;
 export const PORTAL_PENDING: Readonly<Record<string, string>> = {
   'portal-notifications.md':
     'BLOCKER: written before the proof gate; box A3 (695303cf) of PLAN-ui-findings-docs-proof.md rewrites it per D6 with every H2 proven, and this entry goes with that commit.',
+};
+
+/** The CLI contract and its English catalog, and the page the generated command reference lives on (D4). */
+export const CONTRACT_DIR = 'packages/shared/src/cli-contract/data';
+export const CLI_PAGE = `${DOCS_DIR}/cli-application.md`;
+
+/**
+ * Contract commands cli-application.md is known not to anchor, exempt BY NAME and printed on every run. An entry fails
+ * once its anchor exists or the command is gone, so the list only shrinks.
+ */
+const NO_LONG_DESCRIPTION =
+  'BLOCKER: its cli.json entry (packages/cli/src/i18n/locales/en/cli.json) carries descriptionShort but no description, so packages/www/scripts/generate-cli-docs.js (hasSubCommands/isCommand) does not emit its anchor; the section gets one by writing the description in en and the 12 locales and regenerating cli-application.md.';
+export const CLI_ANCHOR_PENDING: Readonly<Record<string, string>> = {
+  'config master-password change': NO_LONG_DESCRIPTION,
+  'config master-password remove': NO_LONG_DESCRIPTION,
+  'config master-password set': NO_LONG_DESCRIPTION,
+  'config seal off': NO_LONG_DESCRIPTION,
+  'config seal on': NO_LONG_DESCRIPTION,
+  'config seal status': NO_LONG_DESCRIPTION,
 };
 
 export const isPortalPage = (doc: string): boolean => /^portal-[^/]+\.mdx?$/.test(doc);
@@ -195,6 +215,8 @@ export interface Scan {
   findings: (GateFinding & { anchor?: string; code?: { old?: string; new?: string } })[];
   approvals: number;
   base?: string;
+  /** What the generated-content check read, for the report's shape line. */
+  generated?: string;
 }
 
 export async function scan(root: string, baseArg?: string): Promise<Scan> {
@@ -342,7 +364,48 @@ export async function scan(root: string, baseArg?: string): Promise<Scan> {
           });
     } else result.unprovenIds.push(...coverageIds(name, unproven));
   }
+  checkGenerated(root, result);
   return result;
+}
+
+/**
+ * D4: the CLI contract's summaries, group descriptions and anchors against cli-application.md. A root with neither the
+ * contract nor the page (a fixture tree) has nothing to judge; one with only half of them is a finding, so a moved file
+ * cannot turn the check into a silent skip.
+ */
+function checkGenerated(root: string, result: Scan): void {
+  const contractPath = path.join(root, CONTRACT_DIR, 'contract.json');
+  const catalogPath = path.join(root, CONTRACT_DIR, 'i18n', 'en.json');
+  const pagePath = path.join(root, CLI_PAGE);
+  const present = [contractPath, catalogPath, pagePath].map((p) => fs.existsSync(p));
+  if (present.every((p) => !p)) {
+    result.generated = 'generated-content check skipped (no CLI contract under this root)';
+    return;
+  }
+  const missing = [contractPath, catalogPath, pagePath].filter((_, i) => !present[i]);
+  if (missing.length > 0) {
+    result.findings.push({
+      doc: path.relative(root, missing[0]),
+      kind: 'generated',
+      fail: true,
+      detail: `the generated-content check needs the CLI contract, its English catalog and cli-application.md, and ${missing.map((m) => path.relative(root, m)).join(', ')} is missing`,
+      fix: 'npm run generate:cli-contract -w @rediacc/cli, then npm run generate:cli-docs -w @rediacc/www',
+    });
+    return;
+  }
+  const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
+  const anchors = new Set(
+    [...fs.readFileSync(pagePath, 'utf8').matchAll(/<a id="([^"]+)"><\/a>/g)].map((m) => m[1])
+  );
+  const findings = judgeGenerated({
+    commands: contract.commands ?? [],
+    groups: contract.groups ?? [],
+    catalog: JSON.parse(fs.readFileSync(catalogPath, 'utf8')),
+    anchors,
+    pending: CLI_ANCHOR_PENDING,
+  });
+  result.findings.push(...findings);
+  result.generated = `${contract.groups?.length ?? 0} CLI group(s) and ${contract.commands?.length ?? 0} command(s) checked against ${anchors.size} anchor(s)`;
 }
 
 export interface CoverageVerdict {
@@ -550,12 +613,78 @@ async function selftest(): Promise<void> {
       name: 'portal: portal-*.md pages are portal pages, admin-portal.md is not',
       ok: isPortalPage('portal-runs.md') && !isPortalPage('admin-portal.md'),
     },
+    ...generatedCases(),
+    {
+      name: 'generated: every CLI_ANCHOR_PENDING reason is a BLOCKER',
+      ok: Object.values(CLI_ANCHOR_PENDING).every((r) => r.startsWith('BLOCKER: ')),
+    },
     {
       name: 'portal: every PORTAL_PENDING reason is a BLOCKER',
       ok: Object.values(PORTAL_PENDING).every((r) => r.startsWith('BLOCKER: ')),
     },
   ];
   requireControls('check-docs-proofs selftest', cases);
+}
+
+/** Planted controls for the generated-content judge: each plant turns the clean twin red by one change. */
+function generatedCases(): ControlCase[] {
+  const commands = [
+    { path: ['grp', 'run'], pathKey: 'grp run', summaryKey: 'commands.grp.run.descriptionShort' },
+  ];
+  const groups = [
+    {
+      name: 'grp',
+      groupDescriptionKey: 'commands.grp.description',
+      groupDescriptionShortKey: 'commands.grp.descriptionShort',
+    },
+  ];
+  const catalog = {
+    'commands.grp.run.descriptionShort': 'Run it',
+    'commands.grp.description': 'The group.',
+    'commands.grp.descriptionShort': 'Group',
+  };
+  const anchors = new Set(['cli-local-group-grp', 'cli-local-grp-run']);
+  const judge = (over: Partial<Parameters<typeof judgeGenerated>[0]> = {}) =>
+    judgeGenerated({ commands, groups, catalog, anchors, ...over });
+  const { 'commands.grp.description': _gone, ...noDescription } = catalog;
+  const { 'commands.grp.descriptionShort': _short, ...noShort } = catalog;
+  const { 'commands.grp.run.descriptionShort': _summary, ...noSummary } = catalog;
+  return [
+    { name: 'generated: a consistent contract has no finding', ok: judge().length === 0 },
+    {
+      name: 'generated CONTROL: a group with its description key removed is a finding',
+      ok: judge({ catalog: noDescription }).some((f) => /groupDescription text/.test(f.detail)),
+    },
+    {
+      name: 'generated CONTROL: a group with its short description key removed is a finding',
+      ok: judge({ catalog: noShort }).some((f) => /groupDescriptionShort text/.test(f.detail)),
+    },
+    {
+      name: 'generated CONTROL: a command with no summary key is a finding',
+      ok: judge({ catalog: noSummary }).some((f) => /no summary text/.test(f.detail)),
+    },
+    {
+      name: 'generated CONTROL: a command anchor removed is a finding',
+      ok: judge({ anchors: new Set(['cli-local-group-grp']) }).some((f) =>
+        /cli-local-grp-run/.test(f.detail)
+      ),
+    },
+    {
+      name: 'generated CONTROL: a group anchor removed is a finding',
+      ok: judge({ anchors: new Set(['cli-local-grp-run']) }).some((f) =>
+        /cli-local-group-grp/.test(f.detail)
+      ),
+    },
+    {
+      name: 'generated: a pending command passes while unanchored and fails once anchored',
+      ok:
+        judge({
+          anchors: new Set(['cli-local-group-grp']),
+          pending: { 'grp run': 'BLOCKER: x' },
+        }).length === 0 &&
+        judge({ pending: { 'grp run': 'BLOCKER: x' } }).some((f) => /still exempts/.test(f.detail)),
+    },
+  ];
 }
 
 // ---- main ---------------------------------------------------------------------------------------------------------
@@ -643,7 +772,7 @@ async function main(): Promise<number> {
   const shape =
     `${s.docs} docs page(s) (${s.mdx} .mdx), ${s.proofs} proof(s) in ${s.docsWithProofs} page(s), ` +
     `${s.h2} H2 section(s) with ${s.unprovenIds.length} unproven (baseline ${baseline?.length ?? 'MISSING'}), ` +
-    `${s.approvals} approval row(s), base ${s.base ?? 'not needed (no page declares a proof)'}`;
+    `${s.approvals} approval row(s), base ${s.base ?? 'not needed (no page declares a proof)'}, ${s.generated ?? 'generated-content check did not run'}`;
   writeReport(root, s, cov, shape);
 
   for (const [doc, heads] of s.portalUnproven)
@@ -651,6 +780,8 @@ async function main(): Promise<number> {
       console.log(
         `  ${YELLOW}EXEMPT${NC} ${doc}: ${heads.length} unproven H2 (${heads.join(', ')}); ${PORTAL_PENDING[doc]}`
       );
+  for (const [cmd, why] of Object.entries(CLI_ANCHOR_PENDING))
+    console.log(`  ${YELLOW}EXEMPT${NC} ${cmd}: no anchor in cli-application.md; ${why}`);
   for (const f of accepted)
     console.log(
       `  ${GREEN}ACCEPTED${NC} ${f.doc} [${f.kind}] ${f.section ?? ''} ${f.proofId ?? ''}: ${f.detail}`
