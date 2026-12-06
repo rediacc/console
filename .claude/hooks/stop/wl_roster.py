@@ -1476,16 +1476,37 @@ def _regen_outputs(run, base, root):
     return out
 
 
+# The read failures this process has already said, one (read, exception type) each: a broken lexer fails on every Bash call of every transcript, and one line names it.
+_SAID: set = set()
+
+
+def _say_read_failure(what, exc, consequence):
+    """One stderr line naming a failed lexer read and what the reader answers instead, once per read and exception type in a process. The readers below keep their safe answer (a command that cannot be read proves no write), and the failure is SAID rather than swallowed, the choice the shell-work read above makes (review aa62dfb4.1): a lexer bug or a lost import otherwise reads as "no writer wrote anything" on every stop."""
+    key = (what, type(exc).__name__)
+    if key in _SAID:
+        return
+    _SAID.add(key)
+    print(
+        "wl_roster: %s failed (%s: %s); %s"
+        % (what, type(exc).__name__, str(exc)[:200], consequence),
+        file=sys.stderr,
+    )
+
+
 def _script_args(run, shellscan):
-    """The words a Python run passes its program as `sys.argv[1:]`, or [] when they cannot be located."""
+    """The words a Python run passes its program as `sys.argv[1:]`, or [] when they cannot be located. A parse that raises is named on stderr (`_say_read_failure`) and answers []."""
     import posixpath
 
     argv = [str(a) for a in run.argv or []]
     try:
         kind, value = shellscan.program_parse(posixpath.basename(str(run.name or "")), argv)
-    # swallowed-failure-ok: A command the lexer cannot parse names no script argument, the contract of bash_write_paths; the fix-set subtraction it feeds only shrinks.
-    except Exception:
-        # Safe to ignore: a command the lexer cannot parse names no script argument, the contract of `bash_write_paths` ("an unlexable command writes nothing it can prove"); the fix-set subtraction it feeds only shrinks.
+    except Exception as exc:
+        # The safe answer stands: a command the lexer cannot parse names no script argument, the contract of `bash_write_paths` ("an unlexable command writes nothing it can prove"), and the fix-set subtraction it feeds only shrinks.
+        _say_read_failure(
+            "the script-argument read",
+            exc,
+            "the Python run counts as passing its program no argument",
+        )
         return []
     anchor = "-" if kind == "stdin" else value
     if kind not in ("file", "inline", "stdin") or anchor not in argv:
@@ -1496,7 +1517,7 @@ def _script_args(run, shellscan):
 def bash_write_paths(cmd, cwd, root, strict=False, _depth=0):
     """Every repo-relative path a Bash command writes, deletes or moves, read from what bash would RUN (agent/plans/PLAN-stop-hook-retro-20260925.md R20260925.1).
 
-    Three routes: an output redirect (the lexer's per-run writes, the same answer `shellscan.write_targets` gives, with the run's own directory), the path operands of `BASH_WRITE_VERBS` and `git rm|mv`, and the repo-path string literals of a Python program (its `-c` value, the heredoc it reads as stdin, or a script it runs by path, `_python_text`) that writes, unlinks or moves a file. Every path is joined to the `cd` in force for its clause and then to `cwd`, the directory the call ran in. A directory operand is returned as the directory and covers its subtree (`wl_reggate._covers`). A word holding the variable of an enclosing `for` loop is also read once per word the loop walks (`_loop_values`), so `for D in src; do echo x > $D/a.md; done` writes `src/a.md`. Any other unknowable operand (`"$f"` that `read` assigned, `*.json`) is cut back to its literal directory, and to nothing when that directory is the repository root, which would cover every path the lead changed (`_norm_under`). Never raises: an unlexable command writes nothing it can prove.
+    Three routes: an output redirect (the lexer's per-run writes, the same answer `shellscan.write_targets` gives, with the run's own directory), the path operands of `BASH_WRITE_VERBS` and `git rm|mv`, and the repo-path string literals of a Python program (its `-c` value, the heredoc it reads as stdin, or a script it runs by path, `_python_text`) that writes, unlinks or moves a file. Every path is joined to the `cd` in force for its clause and then to `cwd`, the directory the call ran in. A directory operand is returned as the directory and covers its subtree (`wl_reggate._covers`). A word holding the variable of an enclosing `for` loop is also read once per word the loop walks (`_loop_values`), so `for D in src; do echo x > $D/a.md; done` writes `src/a.md`. Any other unknowable operand (`"$f"` that `read` assigned, `*.json`) is cut back to its literal directory, and to nothing when that directory is the repository root, which would cover every path the lead changed (`_norm_under`). Never raises: an unlexable command writes nothing it can prove, and a lexer that raises is named on stderr once (`_say_read_failure`).
 
     A fourth route: a run of a registered generator (`GENERATED_ARTIFACTS`, `_regen_outputs`) writes that generator's outputs, which its command line never names.
 
@@ -1513,8 +1534,13 @@ def bash_write_paths(cmd, cwd, root, strict=False, _depth=0):
         )  # the lexer's own walk, the same entry commit_policy.git_runs reads
         runs = list(analysis.runs)
         loose = shellscan.write_targets(cmd)
-    # swallowed-failure-ok: An unlexable command writes nothing it can prove, the contract of bash_write_paths, so the empty set is the answer and the subtraction it feeds only shrinks.
-    except Exception:
+    except Exception as exc:
+        # The lexer returns an analysis for any text, so a raise here is a lexer bug or a lost import, not an odd command. The empty set stays the answer in both readings: the judge's subtraction only shrinks (the lead's turn is held, never excused), and the strict caller refuses on a path it can name and has none to name.
+        _say_read_failure(
+            "the Bash write read",
+            exc,
+            "the command counts as writing nothing, so no writer path is subtracted or refused for it",
+        )
         return set()
     base_cwd = str(cwd or root)
     out, seen_writes = set(), []
@@ -1853,12 +1879,16 @@ def _strict_unlisted(node, strs, found, subcommands, shlex):
 
 
 def _python_text(shellscan, run, cmd, cwd):
-    """The program a Python run executes, as `shellscan.interpreter_program` reads it for the guards (#78afdc0b): the `-c` value in any spelling (`-Ic`, `-cCODE`), the heredocs only when it reads its program from stdin, or a script passed BY PATH. The reader this replaced took a bare `-c` only and added every heredoc in the command to every Python run, so `cat > notes.md <<EOF` quoting a write counted for `python3 tool.py`, while the script itself was never read. "" for a program it cannot read."""
+    """The program a Python run executes, as `shellscan.interpreter_program` reads it for the guards (#78afdc0b): the `-c` value in any spelling (`-Ic`, `-cCODE`), the heredocs only when it reads its program from stdin, or a script passed BY PATH. The reader this replaced took a bare `-c` only and added every heredoc in the command to every Python run, so `cat > notes.md <<EOF` quoting a write counted for `python3 tool.py`, while the script itself was never read. "" for a program it cannot read, with a read that raises named on stderr (`_say_read_failure`)."""
     try:
         text, _kind = shellscan.interpreter_program(run, cmd, cwd)
-    # swallowed-failure-ok: An unparseable program proves no write, so the empty text is the answer and the writer-path subtraction it feeds only shrinks.
-    except Exception:
-        # Safe to ignore, for the reason in `_script_args`: an unparseable program proves no write, and the writer-path subtraction it feeds only shrinks.
+    except Exception as exc:
+        # The safe answer stands, for the reason in `_script_args`: an unparseable program proves no write, and the writer-path subtraction it feeds only shrinks.
+        _say_read_failure(
+            "the Python program read",
+            exc,
+            "the run counts as executing a program that writes nothing",
+        )
         return ""
     return text or ""
 
