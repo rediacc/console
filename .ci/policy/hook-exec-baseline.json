@@ -85,6 +85,7 @@
         "block_git_hook_bypass": 170,
         "block_guarded_path_edit": 83,
         "block_host_toolchain_run": 842,
+        "block_idle_with_ready_work": 69,
         "block_inline_python": 168,
         "block_inline_workflow_run": 128,
         "block_issue_create": 264,
@@ -136,7 +137,7 @@
         "block_unsatisfiable_pid_wait": 198,
         "block_unscoped_formatter_run": 724,
         "block_untagged_commit": 378,
-        "block_unverified_push": 2595,
+        "block_unverified_push": 2597,
         "block_user_only_command": 107,
         "block_user_only_command_shell_write": 499,
         "block_vm_unverified_push": 778,
@@ -174,7 +175,8 @@
     "Read": "the highest-frequency tool in a session, and the floor row that a new wildcard PostToolUse entry would move first.",
     "Task": "a subagent launch. Listed because a hook added here multiplies by the number of subagents, not by the number of turns. It grew from 1 to 2 on 2026-09-24, deliberately: the `pre-agent` pattern (matcher `^(Agent|Task)$`) runs the spawn-time guards, first the writer cap (retired by agent/plans/PLAN-unlimited-writers.md) and now block_plan_concurrency and warn_writer_brief.",
     "TodoWrite": "a wildcard-only tool whose name contains `Write`; it is the anchored-alternation counterpart of BashOutput and it is NOT ambiguous, which is the evidence that anchoring is what removes the ambiguity.",
-    "Write": "inside the anchored Edit-family alternation."
+    "Write": "inside the anchored Edit-family alternation.",
+    "Yield": "the PreToolUse `^Yield$` matcher: the pre-yield chain runs once per wait for a background task, so its row is the cost of that hook beside the wildcard PostToolUse floor."
   },
   "ambiguousMatchers": {
     "BashOutput": {
@@ -186,8 +188,8 @@
     }
   },
   "measured": {
-    "entryCount": 14,
-    "patternCount": 14,
+    "entryCount": 15,
+    "patternCount": 15,
     "tools": {
       "AskUserQuestion": {
         "search": {
@@ -318,6 +320,18 @@
         "fullmatch": {
           "PreToolUse": 1,
           "PostToolUse": 1,
+          "total": 2
+        }
+      },
+      "Yield": {
+        "fullmatch": {
+          "PostToolUse": 1,
+          "PreToolUse": 1,
+          "total": 2
+        },
+        "search": {
+          "PostToolUse": 1,
+          "PreToolUse": 1,
           "total": 2
         }
       }
