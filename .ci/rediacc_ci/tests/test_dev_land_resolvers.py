@@ -846,7 +846,7 @@ def test_the_translation_hashes_texts_say_only_key_count_is_recomputed() -> None
     whys = [rule["why"] for rule in config["rules"] if rule["resolver"] == "translation-hashes"]
     assert whys
     assert "recomputes `$meta.keyCount` and `sourceCommit`" not in text
-    assert len(whys) == 2, whys
+    assert len(whys) == 3, whys
     assert (
         "recomputes `$meta.keyCount`, taking the pick's `sourceCommit` only when the pick moved it off the base"
         in text
@@ -863,3 +863,48 @@ def test_the_translation_hashes_texts_say_only_key_count_is_recomputed() -> None
     for why in whys:
         assert "`sourceCommit` are recomputed" not in why, why
         assert "`$meta` recomputed" not in why, why
+
+
+RENET = "private/renet"
+RENET_HASHES = "pkg/i18n/locales/hashes.json"
+
+
+def _renet_manifest(hashes):
+    return b(
+        {
+            "$meta": {"algorithm": "crc32", "sourceLanguage": "en", "keyCount": len(hashes)},
+            "hashes": hashes,
+        }
+    )
+
+
+def test_renet_hashes_merge_disjoint_keys_two_leases_added():
+    base = _renet_manifest({"a.x": "1", "b.y": "2"})
+    ours = _renet_manifest({"a.x": "1", "b.y": "2", "c.z": "3"})
+    theirs = _renet_manifest({"a.x": "1", "b.y": "2", "d.w": "4"})
+    result = lr.resolve(lr.load_table(ROOT), RENET, RENET_HASHES, base, ours, theirs)
+    assert isinstance(result, lr.Resolved), result
+    merged = json.loads(result.content)
+    assert merged["hashes"] == {"a.x": "1", "b.y": "2", "c.z": "3", "d.w": "4"}
+    assert merged["$meta"] == {"algorithm": "crc32", "sourceLanguage": "en", "keyCount": 4}
+
+
+def test_renet_hashes_one_key_set_two_ways_stops():
+    base = _renet_manifest({"a.x": "1"})
+    result = lr.resolve(
+        lr.load_table(ROOT),
+        RENET,
+        RENET_HASHES,
+        base,
+        _renet_manifest({"a.x": "2"}),
+        _renet_manifest({"a.x": "3"}),
+    )
+    assert isinstance(result, lr.Stop)
+    assert "hashes/a.x set two ways" in result.reason
+
+
+def test_the_renet_hash_rule_is_scoped_to_renet():
+    table = lr.load_table(ROOT)
+    assert table.match(RENET, RENET_HASHES) is not None
+    assert table.match(ACCOUNT, RENET_HASHES) is None
+    assert table.match(".", RENET_HASHES) is None
