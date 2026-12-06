@@ -1,4 +1,6 @@
 /**
+ * SC9 (R22): Cloudflare's AI Gateway logging page (https://developers.cloudflare.com/ai-gateway/observability/logging/) names the per-request header `cf-aig-collect-log-payload` and says of `false`: "Payload storage is skipped. Metadata-only log entries are still saved." The test below pins that exact header name and value, so a renamed header shows up as a doc change.
+ *
  * `AiEgress` (agent/plans/PLAN-console-ai-credits.md AC5, D1 and D5 to D7): the props and route, the model allowlist, the reserve before any forward, the `max_tokens` clamp and the forward. The commit, release and `ai.internal` intercept cases are in ai-egress-commit.test.ts.
  */
 
@@ -234,6 +236,8 @@ describe('AiEgress forward', () => {
       `https://gateway.ai.cloudflare.com/v1/${ACCOUNT}/${GATEWAY}/compat/chat/completions`
     );
     expect(sent?.headers.get('cf-aig-authorization')).toBe(`Bearer ${TOKEN}`);
+    expect(sent?.headers.get('cf-aig-collect-log-payload')).toBe('false');
+    expect(sent?.headers.get('cf-aig-collect-log')).toBeNull();
     expect(sent?.headers.get('authorization')).toBeNull();
     expect(sent?.headers.get('cookie')).toBeNull();
     expect(sent?.headers.get('x-extra')).toBeNull();

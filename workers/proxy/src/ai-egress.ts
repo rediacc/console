@@ -12,7 +12,7 @@
  *   4. a model absent from the price table is 403 `model-not-allowed` before any reservation (D2);
  *   5. `reserve` on the org's ledger holds the worst case; a refusal is answered with its ledger code (D5), and a ledger that cannot answer is 503 `ledger-unavailable` (fail closed);
  *   6. the forwarded body carries the token limit it named (`max_tokens` or `max_completion_tokens`) clamped in place and, for a stream, `stream_options.include_usage` forced on, so the final chunk always reports usage;
- *   7. the call leaves for the region's AI Gateway OpenAI-compatible endpoint with `cf-aig-authorization` from the Worker secret and `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), and nothing else of the container's headers.
+ *   7. the call leaves for the region's AI Gateway OpenAI-compatible endpoint with `cf-aig-authorization` from the Worker secret and `cf-aig-metadata` carrying `org_id`, `user_id`, `conversation_id`, `reservation_id` and `price_version` (D7), `cf-aig-collect-log-payload: false` (R22), and nothing else of the container's headers.
  *
  * The response streams back untouched while its usage is read on the way. When the body closes, errors or is cancelled (the container's abort cancels the upstream fetch too, D6), the reservation is committed once with the usage seen, or in full when none was seen; the ledger's own alarm commits a reservation this Worker never settled. An upstream that never answered, or answered a non-2xx status, consumed nothing, so its reservation is released.
  */
@@ -440,6 +440,8 @@ export class AiEgress extends WorkerEntrypoint<AiEgressEnv, Partial<ExecutorEgre
           'content-type': 'application/json',
           'cf-aig-authorization': `Bearer ${AI_GATEWAY_TOKEN}`,
           'cf-aig-metadata': aiMetadata({ orgId, userId, conversationId, reservationId }),
+          // R22: metadata-only gateway logs, so no prompt or completion body is stored.
+          'cf-aig-collect-log-payload': 'false',
         },
         body: clampedBody(admitted.body, reserved.maxTokens),
         signal: request.signal,
