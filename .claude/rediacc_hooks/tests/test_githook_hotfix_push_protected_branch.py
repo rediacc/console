@@ -458,6 +458,27 @@ def test_the_refusal_names_the_ledger_the_predicate_writes():
     assert githooks.LEDGER_HOTFIX == _hotfix_module().LEDGER_REL == LEDGER
 
 
+@pytest.mark.parametrize(
+    ("said", "calls"),
+    [("gh: Not Found (HTTP 404)", 1), ("gh: Server Error (HTTP 502)", 2)],
+)
+def test_a_4xx_run_read_is_made_once_and_a_5xx_is_retried(monkeypatch, said, calls):
+    """Review debcd11a.1: only a transient answer is read again; a 4xx is refused at the first read (CONTROL: the 5xx makes both attempts)."""
+    module = _hotfix_module()
+    seen = []
+
+    def fake_run(argv, **_kwargs):
+        seen.append(argv)
+        return subprocess.CompletedProcess(argv, 1, "", said + "\n")
+
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    monkeypatch.setattr(module.time, "sleep", lambda _s: None)
+    run, why = module._gh_run("123456")
+    assert run is None
+    assert said in why
+    assert len(seen) == calls
+
+
 @pytest.mark.parametrize(("backup", "rc", "rows"), [("a planted backup refusal", 1, 0), ("", 0, 1)])
 def test_the_row_is_written_only_after_every_other_check(tmp_path, monkeypatch, backup, rc, rows):
     """A later refusal of the same push (here the backup check) leaves no row; with that check passing, the control writes exactly one."""
