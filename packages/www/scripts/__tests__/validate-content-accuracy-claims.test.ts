@@ -92,6 +92,17 @@ describe('claim-overstatement multi-line, allowlist and scope handling', () => {
   });
 });
 
+describe('claim-overstatement scope and list handling', () => {
+  it('does not exempt a bare "chained per org" without a day scope', () => {
+    expect(scan('The server audit log is hash-chained per org.')).toHaveLength(1);
+  });
+
+  it('keeps an unpunctuated bullet from lending its scope words to the next line', () => {
+    const hits = scan('- Server audit log per org and day\n- The workstation audit log is hash-chained.');
+    expect(hits.map((h) => h.line)).toEqual([2]);
+  });
+});
+
 describe('productHosts', () => {
   const fixture = (regions: string, toml: string | null) => {
     const root = mkdtempSync(join(tmpdir(), 'hosts-'));
@@ -149,13 +160,14 @@ describe('invokedDirectly', () => {
     expect(() => invokedDirectly('/nonexistent/vca.js')).toThrow();
   });
 
-  it('runs main() through a symlink and exits non-zero on bad input path', () => {
+  it('runs main() through a symlink and exits 0 with its summary on the clean tree', () => {
     const dir = mkdtempSync(join(tmpdir(), 'vca-'));
     try {
       const link = join(dir, 'link.js');
       symlinkSync(script, link);
       const run = spawnSync(process.execPath, [link], { encoding: 'utf8' });
-      expect(run.stdout + run.stderr).not.toBe('');
+      expect(run.status).toBe(0);
+      expect(run.stdout).toContain('Content Accuracy Validation');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

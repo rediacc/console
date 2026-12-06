@@ -253,12 +253,12 @@ function validateUrls(urls, errors) {
 // Rule 4: claim-overstatement (docs, blog, translation JSON)
 // ---------------------------------------------------------------------------
 
-// Phrase arms. `forensic trail` and `forensic-grade` are refused outright; `hash-chained` is refused only within one sentence of `audit log` that names neither a per-org-and-day nor a day-file scope, because the server log is chained per org and day (PLAN-console-audit-r2 D5) and the workstation log is chained per file.
+// Phrase arms. `forensic trail` and `forensic-grade` are refused outright; `hash-chained` is refused only within one sentence of `audit log` that names neither a per-org-and-day scope nor a per-file scope, because the server log is chained per org and day (PLAN-console-audit-r2 D5) and the workstation log is chained per file.
 const FORENSIC_TRAIL_RE = /forensic[ -]trail/i;
 const FORENSIC_GRADE_RE = /forensic[ -]grade/i;
 const HASH_CHAINED_RE = /hash-chained/i;
 const AUDIT_LOG_RE = /audit[ -]log/i;
-const CHAIN_SCOPE_RE = /chained per org|per org and (?:per )?day|chained per file|day file/i;
+const CHAIN_SCOPE_RE = /chained per org and (?:per )?day|per org and (?:per )?day|chained per file|day file/i;
 
 // Each entry exempts one line (file suffix plus a substring of the line) and states why the claim holds there. An entry without a reason exempts nothing.
 export const CLAIM_OVERSTATEMENT_ALLOWLIST = [
@@ -319,6 +319,9 @@ function overstatementArms(sentence) {
   return arms;
 }
 
+// A heading, bullet, numbered item or table row opens its own block, so an unpunctuated one never merges with the line after it.
+const STRUCTURAL_LINE_RE = /^\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|\|)/;
+
 // Sentences are cut from each run of non-blank lines joined by single spaces, so a sentence wrapped across physical lines is still one sentence. A hit reports the line the sentence starts on.
 function* sentencesWithLines(lines) {
   let i = 0;
@@ -328,7 +331,8 @@ function* sentencesWithLines(lines) {
       continue;
     }
     const start = i;
-    while (i < lines.length && lines[i].trim() !== '') i++;
+    i++;
+    while (i < lines.length && lines[i].trim() !== '' && !STRUCTURAL_LINE_RE.test(lines[i])) i++;
     const block = lines.slice(start, i);
     const starts = [];
     let text = '';
