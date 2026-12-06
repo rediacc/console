@@ -23,8 +23,8 @@ MAP = ".ci/config/org-gate-sites.json"
 PLANT_FILE = "private/account/src/routes/eligibility.ts"
 PLANT = "\nexport const bypass = (s: any, c: any) => s.resolveUserOrg('u', c);\n"
 # A mapped file with exactly one site; neutralizing it must leave the map stale.
-DRAIN_FILE = "private/account/src/routes/notices.ts"
-DRAIN_FROM = "readRequestedOrgId(c)"
+DRAIN_FILE = "private/account/src/routes/test-agent-grant.ts"
+DRAIN_FROM = "services.orgService.resolveUserOrg(owner.id)"
 DRAIN_TO = "undefined"
 
 
