@@ -44,7 +44,8 @@ const i18nKey = z.string().regex(I18N_KEY, 'an i18n key (dotted, no spaces), nev
  * arguments (`repo up {fork}@{machine}`, `repo delete {fork} -m {machine}`). A capital, a comma, a
  * trailing period or more than three bare words fails. The shape cannot tell a command path from
  * up to three lowercase prose words with no punctuation (`stop now please` passes): the shape
- * refuses sentences, and the words themselves are the overlay author's responsibility.
+ * refuses only sentences of four or more bare words, or with a capital or punctuation, and the
+ * words themselves are the overlay author's responsibility.
  */
 const COMMAND_TEMPLATE =
   /^[a-z][a-z-]*( [a-z][a-z-]*){0,2}( (-{1,2}[a-z][a-z-]*|(?=\S*\{)(?:[^\s{}]|\{[a-z][A-Za-z0-9]*\})+))*(?<![.,;:!?])$/;
