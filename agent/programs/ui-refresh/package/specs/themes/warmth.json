@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "warmth",
+  "label": "Warmth",
+  "mode": "light",
+  "monochrome": false,
+  "font": "sans",
+  "radius": "1rem",
+  "palette": {
+    "background": "#faf8f1",
+    "card": "#fffdf8",
+    "muted": "#f6ece2",
+    "foreground": "#2e3440",
+    "mutedForeground": "#4d6875",
+    "primary": "#c8443d",
+    "primaryForeground": "#ffffff",
+    "border": "#ead8cc",
+    "destructive": "#b3261e",
+    "success": "#3f7a5a",
+    "warning": "#9a6400",
+    "info": "#4d6875"
+  },
+  "run": {
+    "original": "#0f766e",
+    "fork": "#7e22ce",
+    "partial": "#9a6400",
+    "failed": "#b3261e",
+    "cancelled": "#6b7280"
+  },
+  "effects": "Large radius; soft warm shadows."
+}

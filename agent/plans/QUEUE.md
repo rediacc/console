@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 168 plans done, 2248 of 2895 boxes done (77%).
+Promoted: 1 of 172 plans done, 2248 of 2931 boxes done (76%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -229,6 +229,10 @@ Promoted: 1 of 168 plans done, 2248 of 2895 boxes done (77%).
 | 166 | PLAN-settings-ui-components.md | 0/6 | 6 open |
 | 167 | PLAN-settings-ui-migration.md | 1/7 | 6 open |
 | 168 | PLAN-settings-ui-gates.md | 0/9 | 9 open |
+| 169 | PLAN-app-chrome.md | 0/9 | 9 open |
+| 170 | PLAN-ui-themes.md | 0/6 | 6 open |
+| 171 | PLAN-run-result-store.md | 0/7 | 7 open |
+| 172 | PLAN-chat-surface.md | 0/14 | 14 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -399,6 +403,10 @@ Promoted: 1 of 168 plans done, 2248 of 2895 boxes done (77%).
 166. agent/plans/PLAN-settings-ui-components.md -- operator rulings ASKED:2026-12-04T05:30Z and 05:38Z, program agent/programs/settings-ui
 167. agent/plans/PLAN-settings-ui-migration.md -- operator rulings ASKED:2026-12-04T05:30Z and 05:38Z, program agent/programs/settings-ui
 168. agent/plans/PLAN-settings-ui-gates.md -- operator rulings ASKED:2026-12-04T05:30Z and 05:38Z, program agent/programs/settings-ui
+169. agent/plans/PLAN-app-chrome.md -- operator ruling ASKED:2026-12-06T09:44Z, the ui-refresh brief regrouped into four surface plans with single-file ownership (agent/programs/ui-refresh/02-decisions.md)
+170. agent/plans/PLAN-ui-themes.md -- operator ruling ASKED:2026-12-06T09:44Z, the ui-refresh brief regrouped into four surface plans with single-file ownership (agent/programs/ui-refresh/02-decisions.md)
+171. agent/plans/PLAN-run-result-store.md -- operator ruling ASKED:2026-12-06T09:44Z, the ui-refresh brief regrouped into four surface plans with single-file ownership (agent/programs/ui-refresh/02-decisions.md)
+172. agent/plans/PLAN-chat-surface.md -- operator ruling ASKED:2026-12-06T09:44Z, the ui-refresh brief regrouped into four surface plans with single-file ownership (agent/programs/ui-refresh/02-decisions.md)
 
 ## Generated
 

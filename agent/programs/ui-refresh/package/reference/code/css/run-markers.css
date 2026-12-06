@@ -1,0 +1,23 @@
+/* Run objects: colour + shape + label, identical in every theme (docs/03-themes.md).
+   Components set data-run-kind on the element that represents the object (a table row, a card, an animation glyph)
+   and always render the text label too. Colours come from the --run-* domain tokens only. */
+
+[data-run-kind] { --run-edge: var(--run-original); border-inline-start: 3px solid var(--run-edge); padding-inline-start: 0.5rem; }
+
+[data-run-kind="fork"] { --run-edge: var(--run-fork); border-inline-start-style: dashed; }
+[data-run-kind="fork"] [data-run-name]::before { content: "⑂ "; color: var(--run-fork); font-weight: 700; }
+
+[data-run-kind="partial"] {
+  --run-edge: var(--run-partial);
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--run-partial) 18%, transparent) 0 2px, transparent 2px 6px);
+}
+
+[data-run-kind="failed"] { --run-edge: var(--run-failed); }
+[data-run-kind="failed"] [data-run-name]::before { content: "✕ "; color: var(--run-failed); font-weight: 700; }
+
+[data-run-kind="cancelled"] { --run-edge: var(--run-cancelled); border-inline-start-style: dotted; opacity: 0.75; }
+[data-run-kind="cancelled"] [data-run-name] { text-decoration: line-through; }
+
+/* Default domain tokens (the app's own palette); styles override them in themes.generated.css. */
+:root { --run-failed: oklch(50% 0.2 25); --run-cancelled: oklch(55% 0.01 110); }
+[data-theme="dark"] { --run-failed: oklch(70% 0.18 25); --run-cancelled: oklch(70% 0.01 110); }

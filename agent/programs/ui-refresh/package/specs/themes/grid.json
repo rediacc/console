@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "grid",
+  "label": "Grid",
+  "mode": "dark",
+  "monochrome": false,
+  "font": "sans",
+  "radius": "0.25rem",
+  "palette": {
+    "background": "#03070b",
+    "card": "#071019",
+    "muted": "#0c1a26",
+    "foreground": "#d9f7ff",
+    "mutedForeground": "#7fb2c4",
+    "primary": "#6ee2ff",
+    "primaryForeground": "#00141c",
+    "border": "#12455a",
+    "destructive": "#ff410d",
+    "success": "#95cc5e",
+    "warning": "#f7c530",
+    "info": "#6ee2ff"
+  },
+  "run": {
+    "original": "#6ee2ff",
+    "fork": "#b58cff",
+    "partial": "#f7c530",
+    "failed": "#ff410d",
+    "cancelled": "#7fa0ad"
+  },
+  "effects": "Faint background grid; glowing card borders."
+}

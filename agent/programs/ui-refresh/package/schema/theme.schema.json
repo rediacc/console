@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "theme.schema.json",
+  "title": "Rediacc theme style",
+  "description": "One selectable style in the Theme list. Values feed the existing CSS variables (--background, --primary, ... and the --run-* domain tokens). No component reads a palette value directly.",
+  "type": "object",
+  "required": ["id", "label", "mode", "monochrome", "font", "radius", "palette", "run"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Stable id stored in the user preference." },
+    "label": { "type": "string", "minLength": 1, "description": "Shown as is in every locale (theme names are not translated)." },
+    "mode": { "enum": ["light", "dark"], "description": "The base mode the style runs in; the app's light/dark classes follow it." },
+    "monochrome": { "type": "boolean", "description": "true: run-object colours may coincide; meaning is carried by shape + label only." },
+    "font": { "enum": ["sans", "mono"] },
+    "radius": { "type": "string", "pattern": "^\\d+(\\.\\d+)?rem$" },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["background", "card", "muted", "foreground", "mutedForeground", "primary", "primaryForeground", "border", "destructive", "success", "warning", "info"],
+      "patternProperties": { ".*": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["original", "fork", "partial", "failed", "cancelled"],
+      "patternProperties": { ".*": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } }
+    },
+    "effects": { "type": "string", "description": "Optional static flavour (no flicker, no motion); off under prefers-reduced-motion where it moves." }
+  }
+}

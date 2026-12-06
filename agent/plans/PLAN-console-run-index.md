@@ -130,6 +130,7 @@ D9. **Status bar and pages.** A thin bar under the content while the panel is cl
 - [ ] RI-L1 [live] eu bench: start a synchronous run longer than 3 minutes from the console, close the browser at once, reopen after 4 minutes on a second device as a teammate, and see the row end `succeeded` with its tail; the executor log shows no idle stop during the dispatch. Local-route: deploy-proxy-bench, deploy-bench -- the branch Workers serve the eu bench and the console is driven from this machine.
   Depends on: LP-bench.
   Accept: the transcript, the row JSON from `GET /console/runs/:id` and the executor log lines recorded in this plan.
+  (corrected 2026-12-06, ASKED:2026-12-06T09:16Z) The tail is read from the sealed run-result object in CONFIG_BUCKET (PLAN-run-result-store.md RS2 to RS4), not from the console_runs row, which keeps only a pointer; the row JSON shows the pointer, and the teammate on the second device opens the tail through the object.
 
 ## Risks
 

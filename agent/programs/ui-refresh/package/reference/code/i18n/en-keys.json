@@ -1,0 +1,66 @@
+{
+  "common": {
+    "theme": {
+      "title": "Theme",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "auto": "auto",
+      "darkStyles": "Dark styles",
+      "lightStyles": "Light styles"
+    },
+    "installApp": "Install app"
+  },
+  "console": {
+    "run": {
+      "tab": { "result": "Result", "steps": "Steps", "stepsWithTime": "Steps · {{time}}", "output": "Output" },
+      "breakdown": "Breakdown",
+      "breakdownAria": "Open step timings: timeline and time by place",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "copyPartial": "Copy (partial)",
+      "copyAria": "Copy output",
+      "copyPartialAria": "Copy output: only the last part was kept, not complete output",
+      "copyPartialHint": "Only the last 8 KB of this output was kept, so it is not complete",
+      "show": "Show",
+      "rows_one": "{{count}} row",
+      "rows_other": "{{count}} rows"
+    },
+    "repos": {
+      "col": { "repo": "Repo", "state": "State", "used": "Used" },
+      "state": { "running": "Running", "idle": "Mounted · idle", "notMounted": "Not mounted", "forkNotMounted": "Fork · not mounted" },
+      "containers_one": "{{count}} container",
+      "containers_other": "{{count}} containers"
+    },
+    "config": {
+      "chipUnlocked": "Org config {{version}}, unlocked",
+      "chipLocked": "Org config {{version}}, locked",
+      "title": "Org config {{version}}",
+      "locked": "Locked",
+      "unlockedNote": "Unlocked · {{note}}",
+      "lockNow": "Lock now",
+      "unlock": "Unlock config…"
+    }
+  },
+  "ai": {
+    "settings": {
+      "aria": "Chat settings: {{profile}} · {{model}}",
+      "profile": "Profile",
+      "model": "Model",
+      "olderModels_one": "Older models ({{count}})",
+      "olderModels_other": "Older models ({{count}})",
+      "approvalsNote": "Approvals are asked in the chat when a command needs one."
+    },
+    "approvals": {
+      "allowOnce": "Allow once",
+      "alwaysHere": "Always here",
+      "deny": "Deny",
+      "chip_one": "Auto-approve: {{count}} command",
+      "chip_other": "Auto-approve: {{count}} commands",
+      "listTitle": "Auto-approved in this conversation",
+      "revoke": "Stop auto-approving {{command}}",
+      "revokeAll": "Stop all"
+    }
+  }
+}

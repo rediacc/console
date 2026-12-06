@@ -37,3 +37,4 @@ Operator 2026-11-30: the in-page AI bar has no general menu and differs from cla
     (ticked) 2026-11-30T14:16:05Z by d778be9d: C6 landed commit:2453bd57b1; accept rc=0. DEPS-WAIVED: the prerequisites' open boxes are live proofs these tests do not read
 - [ ] LP-bench [live] On the eu bench: ask from a machine page and see the panel with the machine chip, Escape closes it, Mod+J reopens it, pin a chat and see it at the top of the history section, and the model control follows the org setting. Accept: screenshots and `live_proof record`
   Accept: live-proof bench account-smoke
+  (corrected 2026-12-06, ASKED:2026-12-06T09:44Z) The model control becomes the chat-settings button (PLAN-chat-surface.md CS7): the check opens it and reads its Model row, which follows the org setting (a submenu when policy allows, a read-only row otherwise).

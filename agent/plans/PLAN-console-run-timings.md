@@ -37,6 +37,7 @@ Owner: d778be9d
     (ticked) 2026-12-01T08:06:02Z by d778be9d: landed, gitlink commit:fb0db95dd0; shared build, account 18 and web 789 tests rc=0
 - [ ] LP-bench [live] Deploy the account and proxy Workers to the eu bench, run a chat command that reports steps (`repo status` on a bench machine), hover and tap its panel bar, reload the page and open the Jobs list. Accept: screenshots of the bar and card before and after the reload and of the Jobs Steps column, the run row's `steps` read through `GET /console/runs/<id>`, and `live_proof record`
   Accept: live-proof bench account-smoke
+  (corrected 2026-12-06, ASKED:2026-12-06T09:27Z) The panel bar goes with the side panel (PLAN-chat-surface.md CS8); the timings are proved through the run card's Breakdown button (the Step timings dialog) before and after the reload, with the Jobs Steps column and the `steps` read as stated.
 
 ## Risks
 

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "phosphor-amber",
+  "label": "Phosphor · Amber",
+  "mode": "dark",
+  "monochrome": true,
+  "font": "mono",
+  "radius": "0rem",
+  "palette": {
+    "background": "#0a0600",
+    "card": "#120b00",
+    "muted": "#1d1200",
+    "foreground": "#ffb000",
+    "mutedForeground": "#b87d00",
+    "primary": "#ffb000",
+    "primaryForeground": "#1a0f00",
+    "border": "#4a3000",
+    "destructive": "#ff5a3c",
+    "success": "#ffd36b",
+    "warning": "#ffcc33",
+    "info": "#ffdd88"
+  },
+  "run": {
+    "original": "#ffb000",
+    "fork": "#ffb000",
+    "partial": "#ffd36b",
+    "failed": "#ff5a3c",
+    "cancelled": "#b87d00"
+  },
+  "effects": "Soft text glow; static scanlines (no flicker)."
+}

@@ -278,6 +278,26 @@
         "fb817d14"
       ]
     },
+    "agent/plans/PLAN-app-chrome.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 9,
+      "done": 0,
+      "open_sigs": [
+        "12624e00",
+        "44fab1ab",
+        "4f7c5f00",
+        "741d14b4",
+        "952f7429",
+        "a72707b0",
+        "b238120b",
+        "d4d2afd0",
+        "dbea91ad"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-ask-flow-preemptive-settled-check.md": {
       "status": "compacted",
       "owner": "9d92d9b6",
@@ -844,6 +864,31 @@
         "e9be8b6d",
         "f118e1ab"
       ]
+    },
+    "agent/plans/PLAN-chat-surface.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 14,
+      "done": 0,
+      "open_sigs": [
+        "137e3e34",
+        "1cc4aabe",
+        "1e5f2f25",
+        "1fd30d3f",
+        "206b82c9",
+        "3102df72",
+        "4d5ab87a",
+        "70160ee2",
+        "d0392b71",
+        "d2378fc2",
+        "dcf24658",
+        "e3cfc4e8",
+        "f5a38ea2",
+        "fd5cc553"
+      ],
+      "done_sigs": []
     },
     "agent/plans/PLAN-chat-sync-share.md": {
       "status": "approved",
@@ -4994,6 +5039,24 @@
         "f6b9a06b"
       ]
     },
+    "agent/plans/PLAN-run-result-store.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 7,
+      "done": 0,
+      "open_sigs": [
+        "3688d3a1",
+        "381c033b",
+        "4758d848",
+        "a7433b45",
+        "df6cabc5",
+        "e9f8b2c2",
+        "eeba939d"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-runtime-caller-identity.md": {
       "status": "compacted",
       "owner": "unowned",
@@ -5782,6 +5845,23 @@
         "fa5687e5",
         "ff8b25e7"
       ]
+    },
+    "agent/plans/PLAN-ui-themes.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "1ed83d80",
+        "2f5fbd64",
+        "5f843189",
+        "d59a1d90",
+        "f72bf4c8",
+        "f8e14c10"
+      ],
+      "done_sigs": []
     },
     "agent/plans/PLAN-unify-trap-corpus.md": {
       "status": "compacted",

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schema/theme.schema.json",
+  "id": "watcher-red",
+  "label": "Watcher · Red",
+  "mode": "dark",
+  "monochrome": false,
+  "font": "sans",
+  "radius": "0rem",
+  "palette": {
+    "background": "#000000",
+    "card": "#0b0b0b",
+    "muted": "#161616",
+    "foreground": "#f2f2f2",
+    "mutedForeground": "#9a9a9a",
+    "primary": "#e1061b",
+    "primaryForeground": "#ffffff",
+    "border": "#2a2a2a",
+    "destructive": "#ff2a3d",
+    "success": "#d9d9d9",
+    "warning": "#ff7a7a",
+    "info": "#ffffff"
+  },
+  "run": {
+    "original": "#2dd4bf",
+    "fork": "#c084fc",
+    "partial": "#fbbf24",
+    "failed": "#ff2a3d",
+    "cancelled": "#8a8a8a"
+  },
+  "effects": "Thin uppercase headings; red left edge on cards."
+}
