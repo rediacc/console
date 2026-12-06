@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import threading
 
 import pytest
@@ -816,3 +817,111 @@ def test_the_restart_waits_for_a_running_then_step(common, monkeypatch):
     assert lq.fold(common)[3]["state"] == "pending"
     text = (common / "rediacc-land-queue" / "drainer.log").read_text()
     assert text.count("the restart waits for 1 running then-step(s)") == 1
+
+
+def test_a_deferred_line_with_no_reason_never_takes_the_next_line_as_its_reason():
+    text = "deferred: lease a-1\nstep picks b-2 rc=0\n"
+    landed, deferred = lq.batch_outcome(text, ["a-1", "b-2"], 1)
+    assert deferred == {"a-1": ""}, deferred
+    assert landed == ["b-2"]
+
+
+def test_control_a_deferred_line_with_a_reason_keeps_it():
+    _, deferred = lq.batch_outcome("deferred: lease a-1: conflict in x.py\n", ["a-1"], 1)
+    assert deferred == {"a-1": "conflict in x.py"}
+
+
+def _outcome_events(common):
+    return [(e["event"], e["id"], e.get("why", "")) for e in lq._events(common) if "id" in e]
+
+
+def test_an_unreadable_log_after_a_green_batch_lands_every_lease(common):
+    path = common / "missing-dir-log.log"  # absent: read_text raises, the append creates it
+    lq._record_outcome(common, 1, ["a-1", "b-2"], 0, path)
+    assert _outcome_events(common) == [("landed", "a-1", ""), ("landed", "b-2", "")]
+    assert "could not be read" in path.read_text(encoding="utf-8")
+
+
+def test_control_an_unreadable_log_after_a_red_batch_defers_with_its_own_rc(common):
+    lq._record_outcome(common, 1, ["a-1"], 3, common / "absent.log")
+    [(kind, lease_id, why)] = _outcome_events(common)
+    assert (kind, lease_id) == ("deferred", "a-1")
+    assert "exited 3" in why, why
+
+
+def _git(cwd, *args):
+    return subprocess.run(
+        ["git", "-C", str(cwd), *args], check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def _lease_tree(tmp_path, message):
+    tree = tmp_path / "tree"
+    tree.mkdir()
+    _git(tree, "init", "-q")
+    _git(
+        tree,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "base",
+    )
+    base = _git(tree, "rev-parse", "HEAD")
+    _git(
+        tree,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        message,
+    )
+    return tree, base
+
+
+def _write_record(common, lease_id, record):
+    (common / lq.RECORD_DIR).mkdir(exist_ok=True)
+    (common / lq.RECORD_DIR / ("%s.json" % lease_id)).write_text(
+        json.dumps(record), encoding="utf-8"
+    )
+
+
+def test_the_default_reader_finds_a_land_repair_trailer_in_the_lease_log(common, tmp_path):
+    tree, base = _lease_tree(tmp_path, "fix: x\n\nLand-Repair: pkg:packages/www\n")
+    _write_record(common, "a-1", {"path": str(tree), "base": {".": base}})
+    assert lq.lease_repair_trailers(common, ["a-1"]) == {"pkg:packages/www"}
+
+
+def test_control_the_default_reader_finds_nothing_in_a_lease_with_no_trailer(common, tmp_path):
+    tree, base = _lease_tree(tmp_path, "fix: x\n")
+    _write_record(common, "a-1", {"path": str(tree), "base": {".": base}})
+    assert lq.lease_repair_trailers(common, ["a-1"]) == set()
+
+
+def test_an_unreadable_lease_log_refuses_the_enqueue_by_name_and_queues_nothing(
+    common, tmp_path, capsys
+):
+    tree, _ = _lease_tree(tmp_path, "fix: x\n")
+    _write_record(common, "a-1", {"path": str(tree), "base": {".": "0" * 40}})
+    assert lq.cmd_queue(["--queue", "a-1"], "me", common, spawn=no_spawn) == 1
+    err = capsys.readouterr().err
+    assert "refused:" in err, err
+    assert "Land-Repair: trailers of a-1 cannot be read" in err, err
+    assert lq.fold(common) == {}, "nothing is queued"
+
+
+def test_a_lease_record_with_a_bad_path_is_named_as_a_bad_path_not_a_bad_base(common):
+    _write_record(common, "a-1", {"path": 7, "base": {".": "abc"}})
+    with pytest.raises(RuntimeError, match="no readable path"):
+        lq.lease_repair_trailers(common, ["a-1"])
+    _write_record(common, "a-1", {"path": "/x", "base": 7})
+    with pytest.raises(RuntimeError, match="no readable base"):
+        lq.lease_repair_trailers(common, ["a-1"])

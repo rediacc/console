@@ -52,7 +52,10 @@ THEN_LOCK = "rediacc-land-queue.then-%s.lock"
 LOG_DIR = "rediacc-land-queue"
 DRAINER_LOG = "drainer.log"
 RECORD_DIR = "rediacc-worktrees"
-DEFERRED_LINE_RE = re.compile(r"^deferred: lease ([A-Za-z0-9._-]+?):?\s+(.*)$", re.MULTILINE)
+# The reason stays on its own line: `[ \t]` never crosses a newline, so a line with no reason never takes the next line as one.
+DEFERRED_LINE_RE = re.compile(
+    r"^deferred: lease ([A-Za-z0-9._-]+?):?(?:[ \t]+(.*))?$", re.MULTILINE
+)
 PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILINE)
 STOP_LINE_RE = re.compile(r"^(?:refused|stop): .*$", re.MULTILINE)
 # The reason `land_delta.blocked` gives a lease the red limit holds, as `batch_outcome` records it.
@@ -139,6 +142,9 @@ def lease_repair_trailers(common, ids):
             continue  # no tree to read; the batch refuses the lease by name
         try:
             tree = pathlib.Path(record["path"])
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError("lease record %s has no readable path: %s" % (path, exc)) from None
+        try:
             bases = dict(record["base"])
         except (TypeError, ValueError) as exc:
             raise RuntimeError("lease record %s has no readable base: %s" % (path, exc)) from None
@@ -269,8 +275,7 @@ def _record_outcome(common, n, ids, rc, path):
     try:
         text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
-        text = ""
-        rc = rc or 255
+        text = ""  # the rc stays the batch's own: a green batch landed every lease, a red one defers the unpicked
         with open(path, "a", encoding="utf-8") as out:
             out.write("land queue: the batch log could not be read (%s)\n" % exc)
     landed, deferred = batch_outcome(text, ids, rc)
@@ -347,7 +352,13 @@ def enqueue(common, ids, me, then, spawn=_spawn_drainer, task=None, repair=None,
                     else "no area open",
                 )
             )
-    repairs = set((trailers or lease_repair_trailers)(common, ids))
+    try:
+        repairs = set((trailers or lease_repair_trailers)(common, ids))
+    except RuntimeError as exc:
+        raise QueueRefusedError(
+            "the Land-Repair: trailers of %s cannot be read, so nothing was queued: %s"
+            % (" ".join(ids), exc)
+        ) from None
     if repair is not None:
         repairs.add(repair)
     with _flock(common / QUEUE_LOCK):
