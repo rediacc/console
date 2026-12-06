@@ -82,7 +82,7 @@ interface PricingCopy {
   [section: string]: unknown;
 }
 interface Catalog {
-  pages?: { pricing?: PricingCopy };
+  pages?: { pricing?: PricingCopy; refundPolicy?: unknown };
 }
 
 /** The pricing copy of a catalog, for the planted controls that mutate it. */
@@ -532,10 +532,33 @@ function checkLocaleDocDigits(src: Sources): Findings {
   return out;
 }
 
+/** A currency symbol or code touching a digit, on either side ("$49", "349 $", "49 USD"), in any locale's spelling. */
+const LITERAL_PRICE = /(?:[$€£]|USD)\s?\d|\d\s?(?:[$€£]|USD)/;
+
+/**
+ * The refund policy prints plan prices through `{{...Price}}` tokens that legal-tokens.ts fills from PLAN_PRICING (PC5), so no catalog may carry a typed price there. The sentence about professional services names no rate for the same reason: no pricing source holds one.
+ */
+function checkRefundPolicyPrices(src: Sources): Findings {
+  const out: Findings = [];
+  const catalogs: [string, Catalog][] = [['en.json', src.en], ...Object.entries(src.locales)];
+  for (const [name, catalog] of catalogs) {
+    for (const { where, text } of stringsOf(catalog.pages?.refundPolicy, 'pages.refundPolicy')) {
+      const m = LITERAL_PRICE.exec(text);
+      if (m) {
+        out.push(
+          `${name} ${where}: typed price near "${text.slice(Math.max(0, m.index - 12), m.index + 24)}" in the refund policy; use the {{professionalMonthlyPrice}} style tokens of legal-tokens.ts (PLAN_PRICING)`
+        );
+      }
+    }
+  }
+  return out;
+}
+
 function runChecks(src: Sources): Findings {
   return [
     ...new Set([
       ...checkEnJson(src),
+      ...checkRefundPolicyPrices(src),
       ...checkLocales(src),
       ...checkPlanLimitsRegion(src, 'subscription-licensing.md'),
       ...checkPlanLimitsRegion(src, 'account-management.md'),
@@ -646,6 +669,22 @@ const CONTROLS: { rule: string; plant: (src: Sources) => void }[] = [
       // "1 bis 5" collapses to the digit string "15" when only digits are kept.
       pricingCopy(s.locales['de.json']).technicalSummary.values.professional.floatingLicenses =
         '15';
+    },
+  },
+  {
+    rule: 'refund policy typed price',
+    plant: (s) => {
+      (s.en.pages as { refundPolicy: unknown }).refundPolicy = {
+        sections: { paidTiers: { content: ['Professional at $49/month.'] } },
+      };
+    },
+  },
+  {
+    rule: 'locale refund policy typed price',
+    plant: (s) => {
+      (s.locales['de.json'].pages as { refundPolicy: unknown }).refundPolicy = {
+        sections: { paidTiers: { content: ['Professional für 49 $ im Monat.'] } },
+      };
     },
   },
   {

@@ -9,11 +9,17 @@
  */
 import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
 import { LEGAL_URLS } from '@rediacc/shared/legal';
+import { PLAN_PRICING } from '@rediacc/shared/subscription/constants';
 import type { Language } from '../i18n/types';
 
 /** The locale's name for a region code ("EE" -> "Estonia", "Estland", ...). */
 function countryName(code: string, lang: string): string {
   return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code;
+}
+
+/** Whole US dollars for a price in cents, as the copy prints it ("$53"); the digits are the locale-neutral part. */
+function usd(cents: number): string {
+  return `$${cents / 100}`;
 }
 
 /** Every token a legal text may carry, for one language. */
@@ -27,6 +33,11 @@ export function legalTokens(lang: Language): Record<string, string> {
     country: countryName(LEGAL_ENTITY.countryCode, lang),
     termsUrl: LEGAL_URLS.documentUrl('terms-of-service', lang),
     privacyUrl: LEGAL_URLS.documentUrl('privacy-policy', lang),
+    // Plan prices per floating licence, from PLAN_PRICING so the refund policy never types one (PLAN-pricing-public-calculator.md PC5).
+    professionalMonthlyPrice: usd(PLAN_PRICING.PROFESSIONAL.monthlyPriceCents),
+    professionalAnnualPrice: usd(PLAN_PRICING.PROFESSIONAL.annualPriceCents),
+    businessMonthlyPrice: usd(PLAN_PRICING.BUSINESS.monthlyPriceCents),
+    businessAnnualPrice: usd(PLAN_PRICING.BUSINESS.annualPriceCents),
   };
 }
 
