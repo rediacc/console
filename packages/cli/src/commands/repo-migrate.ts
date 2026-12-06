@@ -693,7 +693,7 @@ async function preseedMember(
   options: MigrateOptions,
 ): Promise<"done" | "pending"> {
   await deployRepoKeyIfNeeded(member.repoKey, to);
-  // Forced: a copy already on the target is this family's own pre-seed from an interrupted run (placement is still on the source, and assertNotMountedOnTarget refused a member mounted there), and renet refuses a seeded push onto an existing image without --force, so a re-run could never resume. renet's in-use check still runs under --force.
+  // Forced: a copy already on the target under a member's guid is this family's own pre-seed from an interrupted run, since the guid is the family member's alone. migrateFamily's assertNotMountedOnTarget refuses a member mounted there before pass 1, and placement is still on the source. renet refuses a seeded push onto an existing image without --force, so a re-run could never resume; renet's validateRemoteRepoSafety (backup_push.go) runs before the --force test, so a mounted or in-use image is refused under --force too.
   const { params } = buildPushParams(
     member.repoKey,
     member.guid,
