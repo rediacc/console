@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-06T01:10:33.642Z",
+  "generatedAt": "2026-12-06T01:20:57.315Z",
   "legs": [
     {
       "index": 1,
@@ -146,6 +146,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_block_commit_meta_env_expand.py",
         "pytest:.claude/rediacc_hooks/tests/test_bulk_review_records.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_fixture_ident.py",
+        "pytest:.claude/rediacc_hooks/tests/test_githook_land_pick_commit.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_lease_trailers.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_pr_freeze.py",
         "pytest:.claude/rediacc_hooks/tests/test_gitmemo.py",
