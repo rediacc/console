@@ -434,6 +434,17 @@ test.describe
         return res.stdout;
       };
 
+      /** The set's fork records on one worker, each as `name|cloneImage`: a re-fork mints a new clone image, so a replaced record changes its id. */
+      const forkIdsOf = (stdout: string): string[] => {
+        const records = JSON.parse(stdout) as {
+          name?: string;
+          fork?: { cloneImage?: string };
+        }[];
+        return records
+          .filter((record) => (record.name ?? '').includes(`${REPLICA_SET_NAME}-r`))
+          .map((record) => `${record.name}|${record.fork?.cloneImage ?? ''}`);
+      };
+
       /** `machine status <m> --licenses -o json` -> data.license_statuses[]. */
       const licenseStatuses = async (machine: string): Promise<LicenseStatus[]> => {
         const { result, json } = await cli.runJson<{
@@ -695,9 +706,35 @@ test.describe
           `no worker registry names a fork of ${REPLICA_SET_NAME} before the remove, so its absence after proves nothing`
         ).toBe(true);
 
+        const forksBefore = registriesBefore.map((registry) => forkIdsOf(registry.stdout));
+        const countBefore = forksBefore.flat().length;
+        expect(countBefore, 'no fork record of the set before the refresh').toBeGreaterThan(0);
+
         // A refresh re-forks, and a re-fork mints a new id.
         const refreshed = await cli.run(['repo', 'replicate', 'refresh', CLUSTER_REPO]);
         expect(refreshed.code, `refresh: ${bothChannels(refreshed).slice(-800)}`).toBe(0);
+
+        // Ground truth: every fork record of the set was replaced (same count, no id carried over), and the StatefulSet is ready again.
+        const registriesAfter = await Promise.all(
+          [w1, w2].map((runner) => runner.executeViaBridge('sudo renet datastore list --json'))
+        );
+        expect(
+          registriesAfter.map((registry) => registry.code),
+          `datastore list after the refresh: ${registriesAfter.map((registry) => registry.stderr.slice(-400)).join(' | ')}`
+        ).toEqual([0, 0]);
+        const forksAfter = registriesAfter.map((registry) => forkIdsOf(registry.stdout));
+        expect(forksAfter.flat().length, 'the refresh changed the number of fork records').toBe(
+          countBefore
+        );
+        const carried = forksAfter.flat().filter((id) => forksBefore.flat().includes(id));
+        expect(carried, 'the refresh left fork records it should have replaced').toEqual([]);
+        const rollout = await w1.executeViaBridge(
+          `sudo /usr/local/bin/rediacc-k3s kubectl --kubeconfig ${CONTROL_KUBECONFIG} -n ${CLUSTER_REPO} rollout status statefulset/${REPLICA_STATEFULSET} --timeout=180s`
+        );
+        expect(
+          rollout.code,
+          `the StatefulSet is not ready after the refresh: ${rollout.stdout.slice(-400)} ${rollout.stderr.slice(-400)}`
+        ).toBe(0);
         expect(await issuanceCount(), 'one issuance per re-fork').toBe(issuedBefore + 4);
 
         const removed = await cli.run(['repo', 'replicate', 'remove', CLUSTER_REPO]);
