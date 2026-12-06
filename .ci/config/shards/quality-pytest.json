@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-05T19:26:18.753Z",
+  "generatedAt": "2026-12-06T01:10:33.642Z",
   "legs": [
     {
       "index": 1,
@@ -399,6 +399,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_test_d1_migrations.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_write_once_guard.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_bws_put_clipboard.py",
+        "pytest:.ci/rediacc_ci/tests/test_dev_land_queue_deferred.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_landing_promote.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_dirty.py",
         "pytest:.ci/rediacc_ci/tests/test_dev_lease_snapshot.py",
@@ -1043,6 +1044,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_gatecontract.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_idle_and_evidence.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_facts.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_landqueue.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_leases.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_migrate.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_named_reads_core.py",
