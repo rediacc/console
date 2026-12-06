@@ -215,3 +215,8 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"dbea91ad","clause":"all","state":"landed","ref":"a33d5ef231bf6a9d9759f3a932c467d6257fda1f","at":"2026-12-06T13:46:43Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"741d14b4","clause":"all","state":"landed","ref":"f6a9386b13e58ac33850d80a964b2b478c898234","at":"2026-12-06T13:46:43Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-app-chrome.md","sig":"741d14b4","clause":"all","state":"landed","ref":"a25285d44638769237486bc5ce7fb15d89967953","at":"2026-12-06T13:46:43Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-cluster-live-proofs.md","sig":"fdcc799a","clause":"all","state":"landed","ref":"24efd2e8c54b055e9491f6d0bb8b8c6e4bad5e28","at":"2026-12-06T19:11:01Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-box-lease-binding.md","sig":"733199c3","clause":"all","state":"landed","ref":"7c9a17a55f8f63f114dd4b0e4342c02ba6c544f8","at":"2026-12-06T19:17:25Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-executor-cost.md","sig":"e2fe4ecd","clause":"all","state":"landed","ref":"174894e769baf71dd4c93f3023358d4a0a921e87","at":"2026-12-06T23:20:41Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-secrets.md","sig":"5f36c41f","clause":"all","state":"landed","ref":"dbb66b7fd5df2b4a30b3d536d5496dc22cb4af04","at":"2026-12-06T23:20:41Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-command-knowledge.md","sig":"cf6c3bef","clause":"all","state":"landed","ref":"fc14e649cd70e6aa3cf774167532d70793f474f2","at":"2026-12-06T23:45:49Z"}

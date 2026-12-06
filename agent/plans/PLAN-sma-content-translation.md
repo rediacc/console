@@ -58,9 +58,10 @@ Facts re-read on 2026-12-06 in /home/developer/console, branch 1121-1. A writer 
   Owns: packages/www/src/components/scenario-replay/**, packages/www/src/styles/scenario-replay.css, packages/www/src/i18n/translations/**. Red first: a render test over a fixture transcript asserts the command line, an answered question card, a "hidden from AI" chip and the caption, and fails on an empty transcript.
   Accept: `cd packages/www && npx vitest run src/components/scenario-replay` rc 0, `npm run check:i18n` rc 0 and `npm run check:ci-content-quality` rc 0
   Depends on: none.
-- [ ] CT4 [writer] The coverage gate `scripts/gates/check-scenario-replay-coverage.ts` (Design 4) with .ci/config/scenario-replay-not-shown.json (every row a reason) and its pytest. Owns: scripts/gates/check-scenario-replay-coverage.ts, .ci/config/scenario-replay-not-shown.json, .ci/rediacc_ci/tests/gates/test_gate_scenario_replay_coverage.py.
+- [x] CT4 [writer] The coverage gate `scripts/gates/check-scenario-replay-coverage.ts` (Design 4) with .ci/config/scenario-replay-not-shown.json (every row a reason) and its pytest. Owns: scripts/gates/check-scenario-replay-coverage.ts, .ci/config/scenario-replay-not-shown.json, .ci/rediacc_ci/tests/gates/test_gate_scenario_replay_coverage.py.
   Red first: `--selftest` adds a field to a copy of the schema shape and the gate turns red; an empty field list exits non-zero. Accept: `npx tsx scripts/gates/check-scenario-replay-coverage.ts --selftest && npx tsx scripts/gates/check-scenario-replay-coverage.ts` rc 0
   Depends on: none.
+    (ticked) 2026-12-06T23:56:50Z by d778be9d: scenario replay coverage gate landed commit:f9f5d9f09e12; box judge read all 7 clauses met
 - [ ] CT5 [lead] Wire CT4: `npm run gen:gates -- --write`, the path trace, the anti-vacuity registration and `npm run shard:place -- quality-pytest`. Accept: `npm run gen:gates -- --check` rc 0
   Depends on: CT4.
 

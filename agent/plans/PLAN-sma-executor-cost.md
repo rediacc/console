@@ -63,9 +63,10 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
 - [ ] EC3 [writer] Expired approval per Design 2: `approval-expired.ts` maps `AI_APPROVAL_UNKNOWN` to the expired state with the ask-again action, wired into the approval post's catch branch where CS0 leaves it; the English key arrives through EC19. Owns: private/account/web/src/lib/ai/approval-expired.ts, private/account/web/src/lib/ai/__tests__/approval-expired.test.ts, the approval-post catch branch (ConversationView.tsx:387-410 today). Control: a 404 with `AI_APPROVAL_UNKNOWN` must show the expired state and resend the last request on the action, and any other error must keep today's path. Accept: `cd private/account/web && npx vitest run src/lib/ai/__tests__/approval-expired.test.ts` rc 0.
   Needs: none
   Depends on: PLAN-chat-surface.md#fd5cc553. CS0 splits ConversationView.
-- [ ] EC4 [writer] Idle drill: `executor_idle_drill.py` against a bench region times the stop after a chat turn and after a command, answers an approval after 3 minutes, and times 20 wakes (median and p90), with `--json` output and a unit test over recorded tail lines. Owns: .ci/rediacc_ci/ops/executor_idle_drill.py, .ci/rediacc_ci/tests/test_ops_executor_drills.py. Control: a recorded run whose approval answered `AI_APPROVAL_UNKNOWN` must fail the drill. Accept: `python3 -m pytest .ci/rediacc_ci/tests/test_ops_executor_drills.py -q -k idle` rc 0.
+- [x] EC4 [writer] Idle drill: `executor_idle_drill.py` against a bench region times the stop after a chat turn and after a command, answers an approval after 3 minutes, and times 20 wakes (median and p90), with `--json` output and a unit test over recorded tail lines. Owns: .ci/rediacc_ci/ops/executor_idle_drill.py, .ci/rediacc_ci/tests/test_ops_executor_drills.py. Control: a recorded run whose approval answered `AI_APPROVAL_UNKNOWN` must fail the drill. Accept: `python3 -m pytest .ci/rediacc_ci/tests/test_ops_executor_drills.py -q -k idle` rc 0.
   Needs: none
   Depends on: none.
+    (ticked) 2026-12-06T23:56:49Z by d778be9d: idle drill landed commit:04ec6e286dac; Accept python3 -m pytest .ci/rediacc_ci/tests/test_ops_executor_drills.py -q -k idle rc 0 (6 passed); judge 6/7 clauses met, the seventh was that Accept
 
 ### Wave 1: measure memory, run the spike, build the budget parts
 
