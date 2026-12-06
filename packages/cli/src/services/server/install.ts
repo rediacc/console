@@ -124,6 +124,14 @@ import type { LicenceMode, ServerDeps, TlsMethod } from './types.js';
 
 const DEFAULT_LICENCE: LicenceMode = 'auto';
 
+/** A repo-create failure that names the Terms of Service gets the rerun hint for the root flag; any other failure (a full disk, a refused start) passes unchanged. */
+export function withTermsHint(error: unknown): unknown {
+  if (error instanceof ServerError && /terms of service/i.test(error.message)) {
+    return new ServerError(`${error.message}. ${t('commands.server.install.termsHint')}`);
+  }
+  return error;
+}
+
 export class ServerInstall {
   private record!: ServerRecord;
   private plan!: Plan;
@@ -452,11 +460,7 @@ export class ServerInstall {
           this.plan.size,
         ]);
       } catch (error) {
-        // The create asks for the Terms of Service; a rerun with the root flag answers it.
-        if (error instanceof ServerError) {
-          throw new ServerError(`${error.message}. ${t('commands.server.install.termsHint')}`);
-        }
-        throw error;
+        throw withTermsHint(error);
       }
     },
     template: async () => {

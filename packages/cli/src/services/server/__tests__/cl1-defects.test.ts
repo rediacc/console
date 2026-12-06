@@ -15,9 +15,10 @@ vi.mock('../../core/output.js', () => ({
 }));
 
 import { WK_IMAGE_REGISTRY } from '@rediacc/shared/config/well-known.generated';
-import { rdcMust, stderrTail } from '../box.js';
+import { rdcMust, ServerError, stderrTail } from '../box.js';
 import { imageListText } from '../bundle/manifest.js';
 import { placeImage } from '../common.js';
+import { withTermsHint } from '../install.js';
 import { makeFake } from './fakes.js';
 
 const REF = `${WK_IMAGE_REGISTRY}/server:1.2`;
@@ -35,6 +36,20 @@ describe('--image-file manifest', () => {
       imageListText([{ file: 'images/server.tar', ref: REF, digest: '', sha256: '' }])
     );
     expect(fake.files[local]).toBe(`server.tar ${REF}\n`);
+  });
+});
+
+describe('the repo-create terms hint (review 45f1fed3.2, 45f1fed3.3)', () => {
+  it('is appended to a Terms of Service refusal', async () => {
+    const hinted = withTermsHint(new ServerError('rdc failed: Terms of Service not accepted'));
+    expect((hinted as Error).message).toContain('commands.server.install.termsHint');
+  });
+
+  it('is not appended to any other failure', async () => {
+    const disk = new ServerError('rdc failed: No space left on device');
+    expect(withTermsHint(disk)).toBe(disk);
+    const other = new Error('boom');
+    expect(withTermsHint(other)).toBe(other);
   });
 });
 
