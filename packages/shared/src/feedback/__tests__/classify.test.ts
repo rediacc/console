@@ -4,14 +4,12 @@ import { MCP_REGISTRY } from '../../mcp/registry.js';
 import { CLASSIFIED_CODES, classifyError } from '../classify.js';
 
 describe('classifyError', () => {
-  it.each([
-    'contract_version_mismatch',
-    'SERVER_ERROR',
-    'UNCAUGHT_EXCEPTION',
-    'EXECUTOR_FAILED',
-  ])('%s is a bug', (code) => {
-    expect(classifyError(code)).toBe('bug');
-  });
+  it.each(['contract_version_mismatch', 'SERVER_ERROR', 'UNCAUGHT_EXCEPTION', 'EXECUTOR_FAILED'])(
+    '%s is a bug',
+    (code) => {
+      expect(classifyError(code)).toBe('bug');
+    }
+  );
 
   it.each([
     'NETWORK_ERROR',

@@ -32,7 +32,11 @@
     }
   ],
   "data": {
-    "tip": { "from": "config", "path": "repositories.<ref>.headCommit (or the GUID of an immutable commit)", "required": true },
+    "tip": {
+      "from": "config",
+      "path": "repositories.<ref>.headCommit (or the GUID of an immutable commit)",
+      "required": true
+    },
     "entries": { "from": "output", "path": "entries", "required": true }
   },
   "endStates": {

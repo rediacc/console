@@ -9,40 +9,20 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "snapshot",
       "titleKey": "console.animations.steps.canarySnapshot.title",
-      "emits": [
-        "renet_run"
-      ],
-      "internal": [
-        "datastore_snapshot_create"
-      ]
+      "emits": ["renet_run"],
+      "internal": ["datastore_snapshot_create"]
     },
     {
       "id": "apply",
       "titleKey": "console.animations.steps.apply.title",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "recordCanary",
-        "kube_apply",
-        "setStateBucket"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["recordCanary", "kube_apply", "setStateBucket"]
     }
   ],
   "data": {

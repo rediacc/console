@@ -11,29 +11,20 @@
       "titleKey": "console.animations.cmd.repo-cat.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-cat.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "read-file",
       "titleKey": "console.animations.cmd.repo-cat.steps.read-file.title",
       "detailKey": "console.animations.cmd.repo-cat.steps.read-file.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     },
     {
       "id": "write-bytes",
       "titleKey": "console.animations.cmd.repo-cat.steps.write-bytes.title",
       "detailKey": "console.animations.cmd.repo-cat.steps.write-bytes.detail",
-      "emits": [
-        "printRepoCat"
-      ],
+      "emits": ["printRepoCat"],
       "internal": []
     }
   ],

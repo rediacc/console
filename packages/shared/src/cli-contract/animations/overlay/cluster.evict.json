@@ -23,17 +23,13 @@
     {
       "id": "deregister",
       "titleKey": "console.animations.cmd.cluster-evict.steps.deregister.title",
-      "emits": [
-        "updateMachineCluster"
-      ],
+      "emits": ["updateMachineCluster"],
       "internal": []
     },
     {
       "id": "record-audit",
       "titleKey": "console.animations.cmd.cluster-evict.steps.record-audit.title",
-      "emits": [
-        "recordClusterAudit"
-      ],
+      "emits": ["recordClusterAudit"],
       "internal": []
     }
   ],

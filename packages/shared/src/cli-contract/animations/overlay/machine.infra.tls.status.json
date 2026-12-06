@@ -14,7 +14,11 @@
     }
   ],
   "data": {
-    "baseDomain": { "from": "config", "path": "state.certCache.<baseDomain>.baseDomain", "required": true },
+    "baseDomain": {
+      "from": "config",
+      "path": "state.certCache.<baseDomain>.baseDomain",
+      "required": true
+    },
     "certs": { "from": "config", "path": "state.certCache.<baseDomain>.certs" },
     "updatedAt": { "from": "config", "path": "state.certCache.<baseDomain>.updatedAt" }
   },

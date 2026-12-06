@@ -3,23 +3,11 @@
   "types": {
     "PlanCode": {
       "kind": "enum",
-      "values": [
-        "FREE",
-        "COMMUNITY",
-        "PROFESSIONAL",
-        "BUSINESS",
-        "ENTERPRISE"
-      ]
+      "values": ["FREE", "COMMUNITY", "PROFESSIONAL", "BUSINESS", "ENTERPRISE"]
     },
     "SubscriptionStatus": {
       "kind": "enum",
-      "values": [
-        "ACTIVE",
-        "INACTIVE",
-        "EXPIRED",
-        "SUSPENDED",
-        "GRACE"
-      ]
+      "values": ["ACTIVE", "INACTIVE", "EXPIRED", "SUSPENDED", "GRACE"]
     },
     "FeatureFlags": {
       "kind": "struct",

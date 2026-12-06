@@ -19,25 +19,15 @@
       "titleKey": "console.animations.machine.infra.push.steps.configure.title",
       "detailKey": "console.animations.machine.infra.push.steps.configure.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify",
-        "renet_run"
-      ],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "renet_run"],
       "progress": "none"
     },
     {
       "id": "dns",
       "titleKey": "console.animations.machine.infra.push.steps.dns.title",
       "detailKey": "console.animations.machine.infra.push.steps.dns.detail",
-      "emits": [
-        "ensureMachineDns"
-      ],
-      "internal": [
-        "step_claim"
-      ],
+      "emits": ["ensureMachineDns"],
+      "internal": ["step_claim"],
       "progress": "none"
     }
   ],

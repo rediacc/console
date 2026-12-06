@@ -10,12 +10,7 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-schedule.step.reach.title",
       "detailKey": "console.animations.cmd.backup-schedule.step.reach.detail",
-      "emits": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ],
+      "emits": ["account", "routing", "executor_start", "executor_admit"],
       "internal": []
     },
     {
@@ -23,45 +18,28 @@
       "titleKey": "console.animations.cmd.backup-schedule.step.plan.title",
       "detailKey": "console.animations.cmd.backup-schedule.step.plan.detail",
       "emits": [],
-      "internal": [
-        "assertOriginUnchanged",
-        "readRemoteState",
-        "license-refresh"
-      ]
+      "internal": ["assertOriginUnchanged", "readRemoteState", "license-refresh"]
     },
     {
       "id": "connect",
       "titleKey": "console.animations.cmd.backup-schedule.step.connect.title",
       "detailKey": "console.animations.cmd.backup-schedule.step.connect.detail",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision"
-      ],
+      "emits": ["config", "ssh_connect", "renet_provision"],
       "internal": []
     },
     {
       "id": "apply",
       "titleKey": "console.animations.cmd.backup-schedule.step.apply.title",
       "detailKey": "console.animations.cmd.backup-schedule.step.apply.detail",
-      "emits": [
-        "renet_run"
-      ],
-      "internal": [
-        "backup-schedule"
-      ]
+      "emits": ["renet_run"],
+      "internal": ["backup-schedule"]
     },
     {
       "id": "seed",
       "titleKey": "console.animations.cmd.backup-schedule.step.seed.title",
       "detailKey": "console.animations.cmd.backup-schedule.step.seed.detail",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "seedStrategyRetention",
-        "warnIfConfigStorageUnenrolled"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["seedStrategyRetention", "warnIfConfigStorageUnenrolled"]
     }
   ],
   "data": {

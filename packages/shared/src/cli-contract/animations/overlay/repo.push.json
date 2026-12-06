@@ -12,42 +12,28 @@
       "titleKey": "console.animations.repoPush.steps.prepare.title",
       "detailKey": "console.animations.repoPush.steps.prepare.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify",
-        "license"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
     },
     {
       "id": "checkpoint",
       "titleKey": "console.animations.repoPush.steps.checkpoint.title",
       "detailKey": "console.animations.repoPush.steps.checkpoint.detail",
-      "emits": [
-        "checkpoint"
-      ],
+      "emits": ["checkpoint"],
       "internal": []
     },
     {
       "id": "snapshot",
       "titleKey": "console.animations.repoPush.steps.snapshot.title",
       "detailKey": "console.animations.repoPush.steps.snapshot.detail",
-      "emits": [
-        "snapshot"
-      ],
+      "emits": ["snapshot"],
       "internal": []
     },
     {
       "id": "transfer",
       "titleKey": "console.animations.repoPush.steps.transfer.title",
       "detailKey": "console.animations.repoPush.steps.transfer.detail",
-      "emits": [
-        "transfer"
-      ],
-      "internal": [
-        "renet_run"
-      ],
+      "emits": ["transfer"],
+      "internal": ["renet_run"],
       "progress": "bytes"
     }
   ],

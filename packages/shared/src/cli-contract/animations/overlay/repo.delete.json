@@ -10,65 +10,43 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.repo-delete.step.reach.title",
       "detailKey": "console.animations.cmd.repo-delete.step.reach.detail",
-      "emits": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ],
+      "emits": ["account", "routing", "executor_start", "executor_admit"],
       "internal": []
     },
     {
       "id": "connect",
       "titleKey": "console.animations.cmd.repo-delete.step.connect.title",
       "detailKey": "console.animations.cmd.repo-delete.step.connect.detail",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
       "internal": []
     },
     {
       "id": "stop",
       "titleKey": "console.animations.cmd.repo-delete.step.stop.title",
       "detailKey": "console.animations.cmd.repo-delete.step.stop.detail",
-      "emits": [
-        "docker_stop"
-      ],
+      "emits": ["docker_stop"],
       "internal": []
     },
     {
       "id": "unmount",
       "titleKey": "console.animations.cmd.repo-delete.step.unmount.title",
       "detailKey": "console.animations.cmd.repo-delete.step.unmount.detail",
-      "emits": [
-        "luks_unmount"
-      ],
+      "emits": ["luks_unmount"],
       "internal": []
     },
     {
       "id": "erase",
       "titleKey": "console.animations.cmd.repo-delete.step.erase.title",
       "detailKey": "console.animations.cmd.repo-delete.step.erase.detail",
-      "emits": [
-        "repo_delete"
-      ],
-      "internal": [
-        "repository_delete"
-      ]
+      "emits": ["repo_delete"],
+      "internal": ["repository_delete"]
     },
     {
       "id": "settle",
       "titleKey": "console.animations.cmd.repo-delete.step.settle.title",
       "detailKey": "console.animations.cmd.repo-delete.step.settle.detail",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "settleRepoDelete"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["settleRepoDelete"]
     }
   ],
   "data": {

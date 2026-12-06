@@ -9,52 +9,32 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "mount",
       "titleKey": "console.animations.steps.mount.title",
-      "emits": [
-        "luks_mount"
-      ],
+      "emits": ["luks_mount"],
       "internal": []
     },
     {
       "id": "docker",
       "titleKey": "console.animations.steps.docker.title",
-      "emits": [
-        "docker_daemon"
-      ],
+      "emits": ["docker_daemon"],
       "internal": []
     },
     {
       "id": "services",
       "titleKey": "console.animations.steps.composeUp.title",
-      "emits": [
-        "compose_up"
-      ],
+      "emits": ["compose_up"],
       "internal": []
     },
     {
       "id": "finish",
       "titleKey": "console.animations.steps.finish.title",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "postRepoUpTasks"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["postRepoUpTasks"]
     }
   ],
   "data": {

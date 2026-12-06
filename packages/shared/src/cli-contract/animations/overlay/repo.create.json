@@ -9,61 +9,38 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "license",
       "titleKey": "console.animations.steps.license.title",
-      "emits": [
-        "license"
-      ],
+      "emits": ["license"],
       "internal": []
     },
     {
       "id": "create-image",
       "titleKey": "console.animations.steps.createImage.title",
-      "emits": [
-        "repo_create"
-      ],
+      "emits": ["repo_create"],
       "internal": []
     },
     {
       "id": "mount",
       "titleKey": "console.animations.steps.mount.title",
-      "emits": [
-        "luks_mount"
-      ],
+      "emits": ["luks_mount"],
       "internal": []
     },
     {
       "id": "docker",
       "titleKey": "console.animations.steps.docker.title",
-      "emits": [
-        "docker_daemon"
-      ],
+      "emits": ["docker_daemon"],
       "internal": []
     },
     {
       "id": "finish",
       "titleKey": "console.animations.steps.finish.title",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "identityRefresh",
-        "reconcileBackupSchedules"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["identityRefresh", "reconcileBackupSchedules"]
     }
   ],
   "data": {

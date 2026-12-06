@@ -11,21 +11,14 @@
       "titleKey": "console.animations.cmd.repo-admin-ownership.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-admin-ownership.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "detect-volumes",
       "titleKey": "console.animations.cmd.repo-admin-ownership.steps.detect-volumes.title",
       "detailKey": "console.animations.cmd.repo-admin-ownership.steps.detect-volumes.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     },
     {
       "id": "chown-tree",

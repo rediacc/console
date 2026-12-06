@@ -11,10 +11,7 @@
       "titleKey": "console.animations.cmd.datastore-snapshot-create.steps.run-on-machine.title",
       "detailKey": "console.animations.cmd.datastore-snapshot-create.steps.run-on-machine.detail",
       "emits": [],
-      "internal": [
-        "ssh_connect",
-        "renet_run"
-      ]
+      "internal": ["ssh_connect", "renet_run"]
     }
   ],
   "data": {

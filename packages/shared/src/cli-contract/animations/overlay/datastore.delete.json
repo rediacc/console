@@ -11,27 +11,20 @@
       "titleKey": "console.animations.cmd.datastore-delete.steps.run-on-machine.title",
       "detailKey": "console.animations.cmd.datastore-delete.steps.run-on-machine.detail",
       "emits": [],
-      "internal": [
-        "ssh_connect",
-        "renet_run"
-      ]
+      "internal": ["ssh_connect", "renet_run"]
     },
     {
       "id": "record-state",
       "titleKey": "console.animations.cmd.datastore-delete.steps.record-state.title",
       "detailKey": "console.animations.cmd.datastore-delete.steps.record-state.detail",
-      "emits": [
-        "setDatastoreState"
-      ],
+      "emits": ["setDatastoreState"],
       "internal": []
     },
     {
       "id": "delete-datastore",
       "titleKey": "console.animations.cmd.datastore-delete.steps.delete-datastore.title",
       "detailKey": "console.animations.cmd.datastore-delete.steps.delete-datastore.detail",
-      "emits": [
-        "deleteDatastoreTail"
-      ],
+      "emits": ["deleteDatastoreTail"],
       "internal": []
     }
   ],

@@ -35,9 +35,7 @@
     },
     "cancelled": null
   },
-  "backendGaps": [
-    "No step events: credential resolution and the account request are one await."
-  ],
+  "backendGaps": ["No step events: credential resolution and the account request are one await."],
   "source": {
     "files": [
       "packages/cli/src/commands/feedback.ts:187",

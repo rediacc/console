@@ -11,27 +11,20 @@
       "titleKey": "console.animations.cmd.datastore-fork.steps.run-on-machine.title",
       "detailKey": "console.animations.cmd.datastore-fork.steps.run-on-machine.detail",
       "emits": [],
-      "internal": [
-        "ssh_connect",
-        "renet_run"
-      ]
+      "internal": ["ssh_connect", "renet_run"]
     },
     {
       "id": "record-fork",
       "titleKey": "console.animations.cmd.datastore-fork.steps.record-fork.title",
       "detailKey": "console.animations.cmd.datastore-fork.steps.record-fork.detail",
-      "emits": [
-        "recordDatastore"
-      ],
+      "emits": ["recordDatastore"],
       "internal": []
     },
     {
       "id": "attach-fork",
       "titleKey": "console.animations.cmd.datastore-fork.steps.attach-fork.title",
       "detailKey": "console.animations.cmd.datastore-fork.steps.attach-fork.detail",
-      "emits": [
-        "attachForkedDatastore"
-      ],
+      "emits": ["attachForkedDatastore"],
       "internal": []
     }
   ],

@@ -11,21 +11,14 @@
       "titleKey": "console.animations.cmd.repo-admin-autostart-enable.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-admin-autostart-enable.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "store-credential",
       "titleKey": "console.animations.cmd.repo-admin-autostart-enable.steps.store-credential.title",
       "detailKey": "console.animations.cmd.repo-admin-autostart-enable.steps.store-credential.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     },
     {
       "id": "install-unit",

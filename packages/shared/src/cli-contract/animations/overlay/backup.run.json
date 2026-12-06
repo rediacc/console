@@ -10,38 +10,22 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-run.step.reach.title",
       "detailKey": "console.animations.cmd.backup-run.step.reach.detail",
-      "emits": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ],
+      "emits": ["account", "routing", "executor_start", "executor_admit"],
       "internal": []
     },
     {
       "id": "connect",
       "titleKey": "console.animations.cmd.backup-run.step.connect.title",
       "detailKey": "console.animations.cmd.backup-run.step.connect.detail",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision"
-      ],
-      "internal": [
-        "seedStrategyRetention",
-        "stageAdhocUnit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision"],
+      "internal": ["seedStrategyRetention", "stageAdhocUnit"]
     },
     {
       "id": "backup",
       "titleKey": "console.animations.cmd.backup-run.step.backup.title",
       "detailKey": "console.animations.cmd.backup-run.step.backup.detail",
-      "emits": [
-        "renet_run"
-      ],
-      "internal": [
-        "backup-unit"
-      ]
+      "emits": ["renet_run"],
+      "internal": ["backup-unit"]
     }
   ],
   "data": {

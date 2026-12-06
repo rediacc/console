@@ -28,7 +28,11 @@
   ],
   "data": {
     "machine": { "from": "args", "path": "machine", "required": true },
-    "baseDomain": { "from": "config", "path": "machines.<name>.infra.baseDomain", "required": true },
+    "baseDomain": {
+      "from": "config",
+      "path": "machines.<name>.infra.baseDomain",
+      "required": true
+    },
     "certCount": { "from": "config", "path": "state.certCache.<baseDomain>.certCount" }
   },
   "endStates": {

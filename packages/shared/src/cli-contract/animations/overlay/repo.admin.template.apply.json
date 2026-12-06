@@ -18,21 +18,14 @@
       "titleKey": "console.animations.cmd.repo-admin-template-apply.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-admin-template-apply.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "write-files",
       "titleKey": "console.animations.cmd.repo-admin-template-apply.steps.write-files.title",
       "detailKey": "console.animations.cmd.repo-admin-template-apply.steps.write-files.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     }
   ],
   "data": {

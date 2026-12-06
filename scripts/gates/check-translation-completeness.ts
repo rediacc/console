@@ -1217,7 +1217,9 @@ function controlLocaleIdenticalOnly(): void {
       fs.writeFileSync(path.join(planDir, 'de.json'), JSON.stringify(plan));
       const got = [...(checkLocaleDir('control', planDir, true).stats?.de?.untranslatedKeys ?? [])];
       if (got.join(',') !== 'other.heading') {
-        failures.push(`de: expected only [other.heading] untranslated for 'Custom', got [${got.join(',')}]`);
+        failures.push(
+          `de: expected only [other.heading] untranslated for 'Custom', got [${got.join(',')}]`
+        );
       }
     } finally {
       fs.rmSync(planDir, { recursive: true, force: true });
@@ -1233,7 +1235,9 @@ function controlLocaleIdenticalOnly(): void {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
   if (failures.length > 0) {
-    console.error('\x1b[31m\u2717\x1b[0m CONTROL FAILED: per-locale identical exemptions are not scoped.');
+    console.error(
+      '\x1b[31m\u2717\x1b[0m CONTROL FAILED: per-locale identical exemptions are not scoped.'
+    );
     for (const f of failures) console.error(`    ${f}`);
     process.exit(1);
   }

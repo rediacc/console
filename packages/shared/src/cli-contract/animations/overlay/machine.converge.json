@@ -9,25 +9,13 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "converge",
       "titleKey": "console.animations.steps.converge.title",
-      "emits": [
-        "renet_run"
-      ],
+      "emits": ["renet_run"],
       "internal": [
         "plan-repos",
         "down-before-restart",
@@ -39,13 +27,8 @@
     {
       "id": "report",
       "titleKey": "console.animations.steps.report.title",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "settleConverge",
-        "settleConvergeFailed"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["settleConverge", "settleConvergeFailed"]
     }
   ],
   "data": {

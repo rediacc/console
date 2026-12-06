@@ -10,37 +10,23 @@
       "id": "reserve",
       "titleKey": "console.animations.repoCheckout.steps.reserve.title",
       "detailKey": "console.animations.repoCheckout.steps.reserve.detail",
-      "emits": [
-        "network_floor"
-      ],
-      "internal": [
-        "config"
-      ],
+      "emits": ["network_floor"],
+      "internal": ["config"],
       "progress": "none"
     },
     {
       "id": "connect",
       "titleKey": "console.animations.repoCheckout.steps.connect.title",
       "detailKey": "console.animations.repoCheckout.steps.connect.detail",
-      "emits": [
-        "machine_connect",
-        "key_deploy"
-      ],
-      "internal": [
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify",
-        "license"
-      ],
+      "emits": ["machine_connect", "key_deploy"],
+      "internal": ["ssh_connect", "renet_provision", "machine_verify", "license"],
       "progress": "none"
     },
     {
       "id": "flush",
       "titleKey": "console.animations.repoCheckout.steps.flush.title",
       "detailKey": "console.animations.repoCheckout.steps.flush.detail",
-      "emits": [
-        "cow_sync"
-      ],
+      "emits": ["cow_sync"],
       "internal": [],
       "progress": "none"
     },
@@ -48,25 +34,16 @@
       "id": "reflink",
       "titleKey": "console.animations.repoCheckout.steps.reflink.title",
       "detailKey": "console.animations.repoCheckout.steps.reflink.detail",
-      "emits": [
-        "cow_reflink"
-      ],
-      "internal": [
-        "renet_run"
-      ],
-      "beats": [
-        "console.animations.repoCheckout.beats.identity"
-      ],
+      "emits": ["cow_reflink"],
+      "internal": ["renet_run"],
+      "beats": ["console.animations.repoCheckout.beats.identity"],
       "progress": "none"
     },
     {
       "id": "register",
       "titleKey": "console.animations.repoCheckout.steps.register.title",
       "detailKey": "console.animations.repoCheckout.steps.register.detail",
-      "emits": [
-        "step_claim",
-        "identity_refresh"
-      ],
+      "emits": ["step_claim", "identity_refresh"],
       "internal": [],
       "progress": "none"
     },
@@ -74,9 +51,7 @@
       "id": "advance",
       "titleKey": "console.animations.repoCheckout.steps.advance.title",
       "detailKey": "console.animations.repoCheckout.steps.advance.detail",
-      "emits": [
-        "step_claim"
-      ],
+      "emits": ["step_claim"],
       "internal": [],
       "progress": "none"
     }

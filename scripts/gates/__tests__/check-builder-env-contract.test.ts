@@ -78,7 +78,8 @@ const reads = runGate((root) =>
 );
 check(
   'read floor: a builder that dropped one read is refused',
-  reads.rc === 1 && /preview_keys\.py: yielded only 2 environment read\(s\), floor is 3/.test(reads.out),
+  reads.rc === 1 &&
+    /preview_keys\.py: yielded only 2 environment read\(s\), floor is 3/.test(reads.out),
   `rc=${reads.rc}\n${reads.out}`
 );
 

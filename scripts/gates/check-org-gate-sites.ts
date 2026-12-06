@@ -128,7 +128,11 @@ export function sitesIn(file: string, src: string): Site[] {
     }
     if (n.type === 'Identifier' && SITE_NAMES.has(n.name as string)) {
       // A member's property was counted with its member expression above.
-      if (parent?.type === 'MemberExpression' && parent.property === n && parent.computed !== true) {
+      if (
+        parent?.type === 'MemberExpression' &&
+        parent.property === n &&
+        parent.computed !== true
+      ) {
         return undefined;
       }
       if (isDeclarationPosition(n, parent)) return undefined;

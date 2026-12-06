@@ -11,18 +11,13 @@
       "titleKey": "console.animations.cmd.datastore-resize.steps.run-on-machine.title",
       "detailKey": "console.animations.cmd.datastore-resize.steps.run-on-machine.detail",
       "emits": [],
-      "internal": [
-        "ssh_connect",
-        "renet_run"
-      ]
+      "internal": ["ssh_connect", "renet_run"]
     },
     {
       "id": "record-size",
       "titleKey": "console.animations.cmd.datastore-resize.steps.record-size.title",
       "detailKey": "console.animations.cmd.datastore-resize.steps.record-size.detail",
-      "emits": [
-        "setDatastoreSize"
-      ],
+      "emits": ["setDatastoreSize"],
       "internal": []
     }
   ],

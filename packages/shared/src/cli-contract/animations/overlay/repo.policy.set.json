@@ -29,8 +29,14 @@
   "data": {
     "ref": { "from": "args", "path": "ref" },
     "machine": { "from": "args", "path": "--machine" },
-    "sizePolicy": { "from": "args", "path": "--auto-grow|--max-quota|--grow-threshold|--grow-step|--grow-when-free-bytes|--auto-trim|--trim-interval" },
-    "limits": { "from": "args", "path": "--memory-max|--memory-high|--cpu-max|--io-max|--pids-max|--ram-volume" },
+    "sizePolicy": {
+      "from": "args",
+      "path": "--auto-grow|--max-quota|--grow-threshold|--grow-step|--grow-when-free-bytes|--auto-trim|--trim-interval"
+    },
+    "limits": {
+      "from": "args",
+      "path": "--memory-max|--memory-high|--cpu-max|--io-max|--pids-max|--ram-volume"
+    },
     "policy": { "from": "output", "path": "repository_policy_set.stdout" }
   },
   "endStates": {

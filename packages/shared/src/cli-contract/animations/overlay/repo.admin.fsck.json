@@ -11,29 +11,20 @@
       "titleKey": "console.animations.cmd.repo-admin-fsck.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-admin-fsck.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "list-machine-objects",
       "titleKey": "console.animations.cmd.repo-admin-fsck.steps.list-machine-objects.title",
       "detailKey": "console.animations.cmd.repo-admin-fsck.steps.list-machine-objects.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     },
     {
       "id": "compare-refs",
       "titleKey": "console.animations.cmd.repo-admin-fsck.steps.compare-refs.title",
       "detailKey": "console.animations.cmd.repo-admin-fsck.steps.compare-refs.detail",
-      "emits": [
-        "reportRepoFsck"
-      ],
+      "emits": ["reportRepoFsck"],
       "internal": []
     }
   ],

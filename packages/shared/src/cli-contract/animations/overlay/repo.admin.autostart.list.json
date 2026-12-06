@@ -11,29 +11,20 @@
       "titleKey": "console.animations.cmd.repo-admin-autostart-list.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-admin-autostart-list.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "read-autostart",
       "titleKey": "console.animations.cmd.repo-admin-autostart-list.steps.read-autostart.title",
       "detailKey": "console.animations.cmd.repo-admin-autostart-list.steps.read-autostart.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     },
     {
       "id": "render-table",
       "titleKey": "console.animations.cmd.repo-admin-autostart-list.steps.render-table.title",
       "detailKey": "console.animations.cmd.repo-admin-autostart-list.steps.render-table.detail",
-      "emits": [
-        "renderAutostartList"
-      ],
+      "emits": ["renderAutostartList"],
       "internal": []
     }
   ],

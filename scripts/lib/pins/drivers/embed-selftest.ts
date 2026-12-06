@@ -300,7 +300,12 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
     const sums = `${hex('a')}  zot-linux-amd64\n${hex('b')}  zot-linux-arm64\n`;
     const url = `https://github.com/project-zot/zot/releases/download/v${zv}/checksums.sha256.txt`;
     const archive = `https://github.com/project-zot/zot/archive/v${zv}/zot-${zv}.tar.gz`;
-    const r = await planOf('embed:zot', zv, { [url]: sums, [`sha256:${archive}`]: hex('c') }, mutant);
+    const r = await planOf(
+      'embed:zot',
+      zv,
+      { [url]: sums, [`sha256:${archive}`]: hex('c') },
+      mutant
+    );
     const out = r.plan ? textOf(r.plan, 'private/renet/Dockerfile') : undefined;
     add(
       'zot bump: both architectures take their digest from the published checksum file, on every ARG line',
@@ -343,7 +348,13 @@ async function build(mutant: EmbedMutant | null): Promise<ControlCase[]> {
     const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
     delete lock.components.zot.upstreamSourceUrl;
     fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2));
-    const noUrl = await planOf('embed:zot', zv, { ...checksums, [`sha256:${archive}`]: hex('c') }, mutant, bare);
+    const noUrl = await planOf(
+      'embed:zot',
+      zv,
+      { ...checksums, [`sha256:${archive}`]: hex('c') },
+      mutant,
+      bare
+    );
     add(
       'zot bump: a lockfile with sourceSha256 but no upstreamSourceUrl is refused',
       (noUrl.refused ?? '').includes('no upstreamSourceUrl'),

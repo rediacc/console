@@ -9,41 +9,20 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "freeze",
       "titleKey": "console.animations.steps.freeze.title",
-      "emits": [
-        "renet_run"
-      ],
-      "internal": [
-        "route-overlay",
-        "save-record",
-        "pause-writers",
-        "arm-self-thaw"
-      ]
+      "emits": ["renet_run"],
+      "internal": ["route-overlay", "save-record", "pause-writers", "arm-self-thaw"]
     },
     {
       "id": "report",
       "titleKey": "console.animations.steps.report.title",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "renderFreezeResult"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["renderFreezeResult"]
     }
   ],
   "data": {

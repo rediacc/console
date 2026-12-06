@@ -10,75 +10,50 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-restore.step.reach.title",
       "detailKey": "console.animations.cmd.backup-restore.step.reach.detail",
-      "emits": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ],
+      "emits": ["account", "routing", "executor_start", "executor_admit"],
       "internal": []
     },
     {
       "id": "connect",
       "titleKey": "console.animations.cmd.backup-restore.step.connect.title",
       "detailKey": "console.animations.cmd.backup-restore.step.connect.detail",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify",
-        "license"
-      ],
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"],
       "internal": []
     },
     {
       "id": "seed",
       "titleKey": "console.animations.cmd.backup-restore.step.seed.title",
       "detailKey": "console.animations.cmd.backup-restore.step.seed.detail",
-      "emits": [
-        "preseed"
-      ],
+      "emits": ["preseed"],
       "internal": []
     },
     {
       "id": "fetch",
       "titleKey": "console.animations.cmd.backup-restore.step.fetch.title",
       "detailKey": "console.animations.cmd.backup-restore.step.fetch.detail",
-      "emits": [
-        "transfer",
-        "renet_run"
-      ],
-      "internal": [
-        "backup_pull",
-        "backup_restore"
-      ],
+      "emits": ["transfer", "renet_run"],
+      "internal": ["backup_pull", "backup_restore"],
       "progress": "none"
     },
     {
       "id": "verify",
       "titleKey": "console.animations.cmd.backup-restore.step.verify.title",
       "detailKey": "console.animations.cmd.backup-restore.step.verify.detail",
-      "emits": [
-        "verify"
-      ],
+      "emits": ["verify"],
       "internal": []
     },
     {
       "id": "place",
       "titleKey": "console.animations.cmd.backup-restore.step.place.title",
       "detailKey": "console.animations.cmd.backup-restore.step.place.detail",
-      "emits": [
-        "finalize"
-      ],
+      "emits": ["finalize"],
       "internal": []
     },
     {
       "id": "register",
       "titleKey": "console.animations.cmd.backup-restore.step.register.title",
       "detailKey": "console.animations.cmd.backup-restore.step.register.detail",
-      "emits": [
-        "step_claim"
-      ],
+      "emits": ["step_claim"],
       "internal": [
         "recordBackupRun",
         "reportRestoreStats",
@@ -92,10 +67,7 @@
       "titleKey": "console.animations.cmd.backup-restore.step.deploy.title",
       "detailKey": "console.animations.cmd.backup-restore.step.deploy.detail",
       "emits": [],
-      "internal": [
-        "restoreDeploy",
-        "repository_up"
-      ]
+      "internal": ["restoreDeploy", "repository_up"]
     }
   ],
   "data": {

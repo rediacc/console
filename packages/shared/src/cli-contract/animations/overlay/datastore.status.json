@@ -11,18 +11,13 @@
       "titleKey": "console.animations.cmd.datastore-status.steps.run-on-machine.title",
       "detailKey": "console.animations.cmd.datastore-status.steps.run-on-machine.detail",
       "emits": [],
-      "internal": [
-        "ssh_connect",
-        "renet_run"
-      ]
+      "internal": ["ssh_connect", "renet_run"]
     },
     {
       "id": "render-status",
       "titleKey": "console.animations.cmd.datastore-status.steps.render-status.title",
       "detailKey": "console.animations.cmd.datastore-status.steps.render-status.detail",
-      "emits": [
-        "renderDatastoreStatus"
-      ],
+      "emits": ["renderDatastoreStatus"],
       "internal": []
     }
   ],

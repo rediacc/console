@@ -44,7 +44,11 @@
     "working": { "from": "args", "path": "ref", "required": true },
     "message": { "from": "args", "path": "--message", "required": true },
     "author": { "from": "args", "path": "--author", "required": false },
-    "commit": { "from": "config", "path": "repositories.<commit guid> (minted by the CLI before the job, params.tag)", "required": true },
+    "commit": {
+      "from": "config",
+      "path": "repositories.<commit guid> (minted by the CLI before the job, params.tag)",
+      "required": true
+    },
     "parent": { "from": "config", "path": "repositories.<working>.headCommit", "required": false },
     "steps": { "from": "output", "path": "steps", "required": false }
   },

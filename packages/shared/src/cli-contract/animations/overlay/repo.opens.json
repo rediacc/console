@@ -23,7 +23,11 @@
   ],
   "data": {
     "ref": { "from": "args", "path": "ref", "required": true },
-    "repoGuid": { "from": "config", "path": "repositories.<name>.repositoryGuid", "required": true },
+    "repoGuid": {
+      "from": "config",
+      "path": "repositories.<name>.repositoryGuid",
+      "required": true
+    },
     "since": { "from": "args", "path": "--since" },
     "until": { "from": "args", "path": "--until" },
     "rows": { "from": "output", "path": "rows", "required": true },

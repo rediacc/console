@@ -24,7 +24,11 @@
     "machine": { "from": "args", "path": "--machine", "required": true },
     "strategy": { "from": "args", "path": "strategy" },
     "expected": { "from": "config", "path": "backupStrategies", "required": true },
-    "units": { "from": "machine-state", "path": "systemd timer and service units", "required": true }
+    "units": {
+      "from": "machine-state",
+      "path": "systemd timer and service units",
+      "required": true
+    }
   },
   "endStates": {
     "succeeded": {

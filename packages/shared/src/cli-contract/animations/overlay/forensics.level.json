@@ -10,36 +10,28 @@
       "id": "load-config",
       "titleKey": "console.animations.cmd.forensics-level.steps.load-config.title",
       "detailKey": "console.animations.cmd.forensics-level.steps.load-config.detail",
-      "emits": [
-        "config"
-      ],
+      "emits": ["config"],
       "internal": []
     },
     {
       "id": "connect",
       "titleKey": "console.animations.cmd.forensics-level.steps.connect.title",
       "detailKey": "console.animations.cmd.forensics-level.steps.connect.detail",
-      "emits": [
-        "ssh_connect"
-      ],
+      "emits": ["ssh_connect"],
       "internal": []
     },
     {
       "id": "provision-renet",
       "titleKey": "console.animations.cmd.forensics-level.steps.provision-renet.title",
       "detailKey": "console.animations.cmd.forensics-level.steps.provision-renet.detail",
-      "emits": [
-        "renet_provision"
-      ],
+      "emits": ["renet_provision"],
       "internal": []
     },
     {
       "id": "verify-machine",
       "titleKey": "console.animations.cmd.forensics-level.steps.verify-machine.title",
       "detailKey": "console.animations.cmd.forensics-level.steps.verify-machine.detail",
-      "emits": [
-        "machine_verify"
-      ],
+      "emits": ["machine_verify"],
       "internal": []
     },
     {

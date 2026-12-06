@@ -15,16 +15,23 @@ const expect = (name: string, got: string[] | undefined, want: string[] | undefi
 
 // Newest first: S is the start tree, W widens the carry file, S again is a revert of W, T is the head.
 // The chain must start at the OLDEST S so the widening commit W is judged; the newest S would drop it.
-expect('revert to the start tree keeps the widening commit', treeChainBetween(['T', 'S', 'W', 'S'], 'S', 'T'), [
+expect(
+  'revert to the start tree keeps the widening commit',
+  treeChainBetween(['T', 'S', 'W', 'S'], 'S', 'T'),
+  ['S', 'W', 'S', 'T']
+);
+// Silent control: a start tree that occurs once gives the plain chain.
+expect('a start tree seen once is unchanged', treeChainBetween(['T', 'B', 'S', 'Z'], 'S', 'T'), [
   'S',
-  'W',
-  'S',
+  'B',
   'T',
 ]);
-// Silent control: a start tree that occurs once gives the plain chain.
-expect('a start tree seen once is unchanged', treeChainBetween(['T', 'B', 'S', 'Z'], 'S', 'T'), ['S', 'B', 'T']);
 // Silent control: an empty commit still collapses.
-expect('an empty commit collapses', treeChainBetween(['T', 'T', 'B', 'S'], 'S', 'T'), ['S', 'B', 'T']);
+expect('an empty commit collapses', treeChainBetween(['T', 'T', 'B', 'S'], 'S', 'T'), [
+  'S',
+  'B',
+  'T',
+]);
 expect('no start below the head is undefined', treeChainBetween(['T', 'B'], 'S', 'T'), undefined);
 expect('no head is undefined', treeChainBetween(['B', 'S'], 'S', 'T'), undefined);
 

@@ -288,7 +288,8 @@ function allowedPriceDollars(): Set<number> {
 /** Dollar amounts followed by a billing period ("$49/month", "$599 per year", "$67 a month", "$550/yr"). */
 function recurringDollarAmounts(text: string): number[] {
   const out: number[] = [];
-  const re = /\$\s?(\d[\d,]*(?:\.\d+)?)\s*(?:\/\s*|per\s+|a\s+|each\s+)(?:month|mo|year|yr|annum)\b/gi;
+  const re =
+    /\$\s?(\d[\d,]*(?:\.\d+)?)\s*(?:\/\s*|per\s+|a\s+|each\s+)(?:month|mo|year|yr|annum)\b/gi;
   for (const m of text.matchAll(re)) out.push(Number(m[1].replace(/,/g, '')));
   return out;
 }
@@ -518,7 +519,10 @@ function checkLocaleDocDigits(src: Sources): Findings {
         // The finding quotes its surroundings: findings are deduplicated by text, so a bare "39" planted by a control
         // would otherwise collapse into a real "39" finding of the same page and the control could never fail.
         const at = m.index ?? 0;
-        const around = prose.slice(Math.max(0, at - 24), at + m[0].length + 24).replace(/\s+/g, ' ').trim();
+        const around = prose
+          .slice(Math.max(0, at - 24), at + m[0].length + 24)
+          .replace(/\s+/g, ' ')
+          .trim();
         out.push(
           `${name}: bare plan-limit number "${m[0]}" in prose (near "${around}"); use a {{limit:<PLAN>.<field>}} placeholder (PLAN_LIMIT_TABLE)`
         );

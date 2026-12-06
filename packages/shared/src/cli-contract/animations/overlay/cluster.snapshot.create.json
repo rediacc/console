@@ -16,9 +16,7 @@
     {
       "id": "report",
       "titleKey": "console.animations.cmd.cluster-snapshot-create.steps.report.title",
-      "emits": [
-        "reportClusterSnapshot"
-      ],
+      "emits": ["reportClusterSnapshot"],
       "internal": []
     }
   ],

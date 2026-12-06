@@ -11,20 +11,13 @@
       "titleKey": "console.animations.cmd.repo-expand.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-expand.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "grow-volume",
       "titleKey": "console.animations.cmd.repo-expand.steps.grow-volume.title",
       "detailKey": "console.animations.cmd.repo-expand.steps.grow-volume.detail",
-      "emits": [
-        "repo_expand"
-      ],
+      "emits": ["repo_expand"],
       "internal": []
     }
   ],

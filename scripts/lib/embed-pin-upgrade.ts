@@ -299,7 +299,8 @@ export async function upgradeComponent(
   // `sourceSha256` digests the mirrored source archive, and no listing carries the new one, so the archive is downloaded and hashed: a digest left at the old version would make mirror_third_party_src refuse the new archive.
   if (comp.sourceSha256 !== undefined) {
     const url = comp.upstreamSourceUrl;
-    if (!url) return fail('the lockfile has a sourceSha256 but no upstreamSourceUrl to re-pin it from');
+    if (!url)
+      return fail('the lockfile has a sourceSha256 but no upstreamSourceUrl to re-pin it from');
     let digest: string;
     try {
       digest = (await fetchers.sha256(url)).trim().toLowerCase();

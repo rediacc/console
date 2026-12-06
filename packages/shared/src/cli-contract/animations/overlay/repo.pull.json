@@ -12,51 +12,35 @@
       "titleKey": "console.animations.repoPull.steps.prepare.title",
       "detailKey": "console.animations.repoPull.steps.prepare.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify",
-        "license"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license"]
     },
     {
       "id": "preseed",
       "titleKey": "console.animations.repoPull.steps.preseed.title",
       "detailKey": "console.animations.repoPull.steps.preseed.detail",
-      "emits": [
-        "preseed"
-      ],
+      "emits": ["preseed"],
       "internal": []
     },
     {
       "id": "transfer",
       "titleKey": "console.animations.repoPull.steps.transfer.title",
       "detailKey": "console.animations.repoPull.steps.transfer.detail",
-      "emits": [
-        "transfer"
-      ],
-      "internal": [
-        "renet_run"
-      ],
+      "emits": ["transfer"],
+      "internal": ["renet_run"],
       "progress": "bytes"
     },
     {
       "id": "verify",
       "titleKey": "console.animations.repoPull.steps.verify.title",
       "detailKey": "console.animations.repoPull.steps.verify.detail",
-      "emits": [
-        "verify"
-      ],
+      "emits": ["verify"],
       "internal": []
     },
     {
       "id": "finalize",
       "titleKey": "console.animations.repoPull.steps.finalize.title",
       "detailKey": "console.animations.repoPull.steps.finalize.detail",
-      "emits": [
-        "finalize"
-      ],
+      "emits": ["finalize"],
       "internal": []
     }
   ],

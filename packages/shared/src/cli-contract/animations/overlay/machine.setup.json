@@ -10,18 +10,8 @@
       "id": "connect",
       "titleKey": "console.animations.machine.setup.steps.connect.title",
       "detailKey": "console.animations.machine.setup.steps.connect.detail",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"],
       "progress": "none"
     },
     {
@@ -29,33 +19,23 @@
       "titleKey": "console.animations.machine.setup.steps.install.title",
       "detailKey": "console.animations.machine.setup.steps.install.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ],
+      "internal": ["renet_run"],
       "progress": "none"
     },
     {
       "id": "tasks",
       "titleKey": "console.animations.machine.setup.steps.tasks.title",
       "detailKey": "console.animations.machine.setup.steps.tasks.detail",
-      "emits": [
-        "postSetupMachineTasks"
-      ],
-      "internal": [
-        "step_claim"
-      ],
+      "emits": ["postSetupMachineTasks"],
+      "internal": ["step_claim"],
       "progress": "none"
     },
     {
       "id": "converge",
       "titleKey": "console.animations.machine.setup.steps.converge.title",
       "detailKey": "console.animations.machine.setup.steps.converge.detail",
-      "emits": [
-        "convergeAfterSetup"
-      ],
-      "internal": [
-        "step_claim"
-      ],
+      "emits": ["convergeAfterSetup"],
+      "internal": ["step_claim"],
       "progress": "none"
     }
   ],

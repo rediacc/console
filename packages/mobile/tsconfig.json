@@ -10,5 +10,11 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "capacitor.config.ts", "vitest.config.ts", "../shared/src/config/well-known.generated.ts"]
+  "include": [
+    "src/**/*.ts",
+    "scripts/**/*.ts",
+    "capacitor.config.ts",
+    "vitest.config.ts",
+    "../shared/src/config/well-known.generated.ts"
+  ]
 }

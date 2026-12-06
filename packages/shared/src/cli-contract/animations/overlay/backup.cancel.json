@@ -9,27 +9,14 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "cancel-units",
       "titleKey": "console.animations.steps.backupCancel.title",
-      "emits": [
-        "renet_run"
-      ],
-      "internal": [
-        "stop-backup-units"
-      ]
+      "emits": ["renet_run"],
+      "internal": ["stop-backup-units"]
     }
   ],
   "data": {

@@ -70,7 +70,10 @@ try {
     maxBuffer: 256 * 1024 * 1024,
   })
     .split('\n')
-    .filter((f) => /\.(ts|mjs|js|cjs)$/.test(f) && f !== 'scripts/__tests__/git-listing-maxbuffer.control.ts');
+    .filter(
+      (f) =>
+        /\.(ts|mjs|js|cjs)$/.test(f) && f !== 'scripts/__tests__/git-listing-maxbuffer.control.ts'
+    );
   // 375 script files measured 2026-12-06; an empty or collapsed listing would pass the sweep with nothing read.
   const MIN_SWEPT_SCRIPTS = 200;
   check(
@@ -102,7 +105,8 @@ try {
   };
   // The sweep reads tracked test files too: a planted unbuffered listing under __tests__ is found, a buffered one is not.
   check(
-    offendersIn('scripts/__tests__/x.control.ts', "execFileSync('git', ['ls-files']);").length === 1 &&
+    offendersIn('scripts/__tests__/x.control.ts', "execFileSync('git', ['ls-files']);").length ===
+      1 &&
       offendersIn(
         'scripts/__tests__/x.control.ts',
         "execFileSync('git', ['ls-files'], { maxBuffer: 1 });"

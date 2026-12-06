@@ -204,7 +204,12 @@ async function main(): Promise<void> {
       ACCOUNT_PAGE_DOCS_CONTENT: contentWithout('de', 'quick-start.md'),
     });
     add('an anchor that is no English heading id', 'bad-anchor', 'zz-no-such-heading', (r) =>
-      plant(r, 'lib/page-docs.ts', "'inviteAccept', 'members-and-roles'", "'inviteAccept', 'zz-no-such-heading'")
+      plant(
+        r,
+        'lib/page-docs.ts',
+        "'inviteAccept', 'members-and-roles'",
+        "'inviteAccept', 'zz-no-such-heading'"
+      )
     );
     add('a summary key missing from en/pageDocs.json', 'missing-summary', 'zzMissingKey', (r) =>
       plant(

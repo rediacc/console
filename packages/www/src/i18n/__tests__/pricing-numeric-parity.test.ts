@@ -45,7 +45,9 @@ describe('pricing numeric facts match English', () => {
 
   // The trial length sits in one FAQ answer. A locale may reorder its items, so the answer is found by content, never by position.
   it.each(locales)('%s keeps the 14-day trial length in its FAQ', (file) => {
-    expect(trialAnswers(load(file).pages.pricing.faq.items)).toHaveLength(trialAnswers(en.faq.items).length);
+    expect(trialAnswers(load(file).pages.pricing.faq.items)).toHaveLength(
+      trialAnswers(en.faq.items).length
+    );
   });
 
   it('the trial lookup ignores item order and finds nothing when no answer names 14', () => {

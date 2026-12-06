@@ -11,7 +11,9 @@ describe('the capability rule of the system prompt', () => {
     expect(SYSTEM_PROMPT).toContain(DESCRIBE_RULE);
     expect(DESCRIBE_RULE).toContain('describe_command');
     expect(DESCRIBE_RULE).toMatch(/first sentence/);
-    expect(DESCRIBE_RULE).toMatch(/when no command covers the request, say so in your first sentence/);
+    expect(DESCRIBE_RULE).toMatch(
+      /when no command covers the request, say so in your first sentence/
+    );
   });
 
   it('names a ledger handle only where the stored-results ledger lists one', () => {

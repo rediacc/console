@@ -11,7 +11,14 @@
       "titleKey": "console.animations.repoMerge.steps.connect.title",
       "detailKey": "console.animations.repoMerge.steps.connect.detail",
       "emits": [],
-      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify", "license", "renet_run"],
+      "internal": [
+        "config",
+        "ssh_connect",
+        "renet_provision",
+        "machine_verify",
+        "license",
+        "renet_run"
+      ],
       "progress": "none"
     },
     {

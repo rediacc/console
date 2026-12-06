@@ -10,49 +10,30 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-snapshot.step.reach.title",
       "detailKey": "console.animations.cmd.backup-snapshot.step.reach.detail",
-      "emits": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ],
+      "emits": ["account", "routing", "executor_start", "executor_admit"],
       "internal": []
     },
     {
       "id": "connect",
       "titleKey": "console.animations.cmd.backup-snapshot.step.connect.title",
       "detailKey": "console.animations.cmd.backup-snapshot.step.connect.detail",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
       "internal": []
     },
     {
       "id": "upload",
       "titleKey": "console.animations.cmd.backup-snapshot.step.upload.title",
       "detailKey": "console.animations.cmd.backup-snapshot.step.upload.detail",
-      "emits": [
-        "renet_run"
-      ],
-      "internal": [
-        "backup_snapshot"
-      ],
+      "emits": ["renet_run"],
+      "internal": ["backup_snapshot"],
       "progress": "none"
     },
     {
       "id": "record",
       "titleKey": "console.animations.cmd.backup-snapshot.step.record.title",
       "detailKey": "console.animations.cmd.backup-snapshot.step.record.detail",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "recordBackupRun",
-        "recordBackupRunFailed"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["recordBackupRun", "recordBackupRunFailed"]
     }
   ],
   "data": {

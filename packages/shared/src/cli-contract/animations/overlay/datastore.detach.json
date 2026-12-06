@@ -11,18 +11,13 @@
       "titleKey": "console.animations.cmd.datastore-detach.steps.run-on-machine.title",
       "detailKey": "console.animations.cmd.datastore-detach.steps.run-on-machine.detail",
       "emits": [],
-      "internal": [
-        "ssh_connect",
-        "renet_run"
-      ]
+      "internal": ["ssh_connect", "renet_run"]
     },
     {
       "id": "record-state",
       "titleKey": "console.animations.cmd.datastore-detach.steps.record-state.title",
       "detailKey": "console.animations.cmd.datastore-detach.steps.record-state.detail",
-      "emits": [
-        "setDatastoreState"
-      ],
+      "emits": ["setDatastoreState"],
       "internal": []
     }
   ],

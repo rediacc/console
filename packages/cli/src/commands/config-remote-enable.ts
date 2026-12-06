@@ -546,9 +546,7 @@ async function addressAndPull(
   const minted: RemoteConfig = { ...remote, configId: remote.configId ?? local.id };
   const mintedAdapter = buildAdapter(minted);
   const nameTaken = (name: string, error: RemoteConfigNameTakenError): ValidationError =>
-    new ValidationError(
-      t('commands.vault.enable.nameTaken', { name, id: error.existingConfigId })
-    );
+    new ValidationError(t('commands.vault.enable.nameTaken', { name, id: error.existingConfigId }));
   // An attach names an entry that exists; with a `--name` that entry is labelled with it (a push of its own content at its own version), so the name is never dropped.
   const attach = async (entry: RemoteConfigEntry, labelName?: string): Promise<Addressed> => {
     const pointer = pointerFor(minted, entry);

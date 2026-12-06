@@ -9,39 +9,20 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "restart",
       "titleKey": "console.animations.steps.restartServices.title",
-      "emits": [
-        "renet_run"
-      ],
-      "internal": [
-        "restart-unit",
-        "wait-unit-healthy",
-        "restart-docker-supervisor"
-      ]
+      "emits": ["renet_run"],
+      "internal": ["restart-unit", "wait-unit-healthy", "restart-docker-supervisor"]
     },
     {
       "id": "report",
       "titleKey": "console.animations.steps.report.title",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "renderRestartServices"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["renderRestartServices"]
     }
   ],
   "data": {

@@ -11,21 +11,14 @@
       "titleKey": "console.animations.cmd.repo-admin-validate.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-admin-validate.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "check-repository",
       "titleKey": "console.animations.cmd.repo-admin-validate.steps.check-repository.title",
       "detailKey": "console.animations.cmd.repo-admin-validate.steps.check-repository.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     }
   ],
   "data": {

@@ -9,38 +9,20 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "delete",
       "titleKey": "console.animations.steps.canaryDelete.title",
-      "emits": [
-        "renet_run"
-      ],
-      "internal": [
-        "kube_delete"
-      ]
+      "emits": ["renet_run"],
+      "internal": ["kube_delete"]
     },
     {
       "id": "forget",
       "titleKey": "console.animations.steps.forget.title",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "forgetCanary"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["forgetCanary"]
     }
   ],
   "data": {

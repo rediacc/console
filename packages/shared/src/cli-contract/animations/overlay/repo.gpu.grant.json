@@ -11,29 +11,20 @@
       "titleKey": "console.animations.cmd.repo-gpu-grant.steps.connect.title",
       "detailKey": "console.animations.cmd.repo-gpu-grant.steps.connect.detail",
       "emits": [],
-      "internal": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ]
+      "internal": ["config", "ssh_connect", "renet_provision", "machine_verify"]
     },
     {
       "id": "grant-device",
       "titleKey": "console.animations.cmd.repo-gpu-grant.steps.grant-device.title",
       "detailKey": "console.animations.cmd.repo-gpu-grant.steps.grant-device.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     },
     {
       "id": "mirror-grants",
       "titleKey": "console.animations.cmd.repo-gpu-grant.steps.mirror-grants.title",
       "detailKey": "console.animations.cmd.repo-gpu-grant.steps.mirror-grants.detail",
-      "emits": [
-        "mirrorGpuGrants"
-      ],
+      "emits": ["mirrorGpuGrants"],
       "internal": []
     }
   ],

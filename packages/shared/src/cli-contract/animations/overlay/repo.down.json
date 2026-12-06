@@ -9,49 +9,31 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "sessions",
       "titleKey": "console.animations.steps.sessions.title",
-      "emits": [
-        "sessions_end"
-      ],
+      "emits": ["sessions_end"],
       "internal": []
     },
     {
       "id": "services",
       "titleKey": "console.animations.steps.composeDown.title",
-      "emits": [
-        "compose_down"
-      ],
+      "emits": ["compose_down"],
       "internal": []
     },
     {
       "id": "stop-docker",
       "titleKey": "console.animations.steps.dockerStop.title",
-      "emits": [
-        "docker_stop"
-      ],
+      "emits": ["docker_stop"],
       "internal": []
     },
     {
       "id": "unmount",
       "titleKey": "console.animations.steps.unmount.title",
-      "emits": [
-        "luks_unmount"
-      ],
+      "emits": ["luks_unmount"],
       "internal": []
     }
   ],

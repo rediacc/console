@@ -11,9 +11,7 @@
       "titleKey": "console.animations.cmd.repo-gc.steps.survey-machine.title",
       "detailKey": "console.animations.cmd.repo-gc.steps.survey-machine.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     },
     {
       "id": "find-unreachable",
@@ -27,17 +25,13 @@
       "titleKey": "console.animations.cmd.repo-gc.steps.delete-commits.title",
       "detailKey": "console.animations.cmd.repo-gc.steps.delete-commits.detail",
       "emits": [],
-      "internal": [
-        "renet_run"
-      ]
+      "internal": ["renet_run"]
     },
     {
       "id": "report",
       "titleKey": "console.animations.cmd.repo-gc.steps.report.title",
       "detailKey": "console.animations.cmd.repo-gc.steps.report.detail",
-      "emits": [
-        "reportRepoGc"
-      ],
+      "emits": ["reportRepoGc"],
       "internal": []
     }
   ],

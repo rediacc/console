@@ -208,7 +208,11 @@ function assignedPart(stmt: string): string {
     const c = stmt[i];
     if (c === '(') depth++;
     else if (c === ')') depth = Math.max(0, depth - 1);
-    else if (depth === 0 && /^where\b/i.test(stmt.slice(i, i + 6)) && !/\w/.test(stmt[i - 1] ?? ' '))
+    else if (
+      depth === 0 &&
+      /^where\b/i.test(stmt.slice(i, i + 6)) &&
+      !/\w/.test(stmt[i - 1] ?? ' ')
+    )
       return stmt.slice(0, i);
   }
   return stmt;
@@ -1011,12 +1015,12 @@ export function selftestCases(): ControlCase[] {
         ).length === 1,
     },
     {
-      name: 'derived writes fire on a quoted key (`{ \'postureLevel\': l }`) and pass a quoted name in a list',
+      name: "derived writes fire on a quoted key (`{ 'postureLevel': l }`) and pass a quoted name in a list",
       ok:
-        derivedWriteFindings(new Map([['src/routes/q.ts', ".set({ 'postureLevel': l })"]])).length ===
-          1 &&
-        derivedWriteFindings(new Map([['src/routes/q.ts', '.set({ "postureLevel": l })']])).length ===
-          1 &&
+        derivedWriteFindings(new Map([['src/routes/q.ts', ".set({ 'postureLevel': l })"]]))
+          .length === 1 &&
+        derivedWriteFindings(new Map([['src/routes/q.ts', '.set({ "postureLevel": l })']]))
+          .length === 1 &&
         derivedWriteFindings(new Map([['src/routes/q.ts', "const names = ['postureLevel', 'x'];"]]))
           .length === 0,
     },

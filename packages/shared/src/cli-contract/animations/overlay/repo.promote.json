@@ -9,53 +9,26 @@
     {
       "id": "connect",
       "titleKey": "console.animations.steps.connect.title",
-      "emits": [
-        "config",
-        "ssh_connect",
-        "renet_provision",
-        "machine_verify"
-      ],
-      "internal": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ]
+      "emits": ["config", "ssh_connect", "renet_provision", "machine_verify"],
+      "internal": ["account", "routing", "executor_start", "executor_admit"]
     },
     {
       "id": "stop",
       "titleKey": "console.animations.steps.promoteStop.title",
-      "emits": [
-        "sessions_end",
-        "docker_stop",
-        "luks_unmount"
-      ],
-      "internal": [
-        "stop-grand",
-        "stop-fork"
-      ]
+      "emits": ["sessions_end", "docker_stop", "luks_unmount"],
+      "internal": ["stop-grand", "stop-fork"]
     },
     {
       "id": "swap",
       "titleKey": "console.animations.steps.promoteSwap.title",
       "emits": [],
-      "internal": [
-        "write-marker",
-        "rename-images",
-        "swap-keyfiles",
-        "clear-fork-lineage"
-      ]
+      "internal": ["write-marker", "rename-images", "swap-keyfiles", "clear-fork-lineage"]
     },
     {
       "id": "settle",
       "titleKey": "console.animations.steps.settle.title",
-      "emits": [
-        "step_claim"
-      ],
-      "internal": [
-        "settlePromote",
-        "reconcileBackupSchedules"
-      ]
+      "emits": ["step_claim"],
+      "internal": ["settlePromote", "reconcileBackupSchedules"]
     }
   ],
   "data": {

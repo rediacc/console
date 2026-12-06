@@ -28,9 +28,7 @@
     },
     "cancelled": null
   },
-  "backendGaps": [
-    "Reads the local config only; no backend call and no step events."
-  ],
+  "backendGaps": ["Reads the local config only; no backend call and no step events."],
   "source": {
     "files": ["packages/cli/src/commands/backup-strategy.ts:497"]
   }

@@ -15,9 +15,7 @@
     {
       "id": "print",
       "titleKey": "console.animations.cmd.cluster-snapshot-list.steps.print.title",
-      "emits": [
-        "printCapturedJson"
-      ],
+      "emits": ["printCapturedJson"],
       "internal": []
     }
   ],

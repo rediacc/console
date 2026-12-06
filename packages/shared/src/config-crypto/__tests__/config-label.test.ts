@@ -72,7 +72,6 @@ describe('config label crypto', () => {
     expect(normaliseConfigName('Strase')).not.toBe(normaliseConfigName('STRASSE'));
   });
 
-
   it('gives one name in two teams two blinds', async () => {
     const cek = await cekA();
     const a = await configNameBlind(cek, 'team-1', 'prod eu');

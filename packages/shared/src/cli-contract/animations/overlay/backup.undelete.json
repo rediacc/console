@@ -10,12 +10,7 @@
       "id": "reach",
       "titleKey": "console.animations.cmd.backup-undelete.step.reach.title",
       "detailKey": "console.animations.cmd.backup-undelete.step.reach.detail",
-      "emits": [
-        "account",
-        "routing",
-        "executor_start",
-        "executor_admit"
-      ],
+      "emits": ["account", "routing", "executor_start", "executor_admit"],
       "internal": []
     },
     {
@@ -23,9 +18,7 @@
       "titleKey": "console.animations.cmd.backup-undelete.step.cancel-delete.title",
       "detailKey": "console.animations.cmd.backup-undelete.step.cancel-delete.detail",
       "emits": [],
-      "internal": [
-        "account-api POST /backups/snapshots/:snapshotId/undelete"
-      ]
+      "internal": ["account-api POST /backups/snapshots/:snapshotId/undelete"]
     }
   ],
   "data": {

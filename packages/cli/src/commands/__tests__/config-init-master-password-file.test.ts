@@ -37,8 +37,8 @@ describe('handleMasterPasswordSetup with a password file', () => {
     // The trailing newline is stripped: the bare password opens it, a wrong one does not.
     expect(await checkVerifier(CONFIG_ID, verifier, result.encryption?.kdf, PASSWORD)).toBe(true);
     expect(await checkVerifier(CONFIG_ID, verifier, result.encryption?.kdf, 'wrong')).toBe(false);
-    expect(
-      await checkVerifier(CONFIG_ID, verifier, result.encryption?.kdf, `${PASSWORD}\n`)
-    ).toBe(false);
+    expect(await checkVerifier(CONFIG_ID, verifier, result.encryption?.kdf, `${PASSWORD}\n`)).toBe(
+      false
+    );
   });
 });
