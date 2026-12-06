@@ -16,6 +16,13 @@ export interface LicenseHealthDetails {
   machineMismatch: number;
   missing: number;
   invalidSignature: number;
+  /** Repos on the machine that the config does not track; they are noted, never judged. */
+  untracked: number;
+}
+
+/** Which repos a config tracks. Absent, every repo on the machine is judged. */
+export interface LicenseHealthOptions {
+  trackedRepoGuids?: ReadonlySet<string>;
 }
 
 /**
@@ -32,13 +39,34 @@ function isPastRefreshWindow(refreshRecommendedAt: string | undefined): boolean 
   return due <= Date.now();
 }
 
+/** A config judges the repos it tracks: another config's repos on the same machine are not its to license, so they never reach the red checks. */
+function judgedStatuses<T extends { repositoryGuid: string }>(
+  all: T[],
+  options: LicenseHealthOptions
+): T[] {
+  const tracked = options.trackedRepoGuids;
+  return tracked ? all.filter((s) => tracked.has(s.repositoryGuid)) : all;
+}
+
+/** The informational note (exit 0) for repos on the machine that the config does not track. */
+function noteUntracked(count: number, ctx: HealthCheckContext): void {
+  if (count === 0) return;
+  issue(ctx, 0, `${count} repo(s) on this machine are not tracked by this config`, {
+    subject: 'licenses',
+    code: 'license.untracked',
+  });
+}
+
 /** Check license statuses */
 export function checkLicenses(
   listResult: ListResult,
-  ctx: HealthCheckContext
+  ctx: HealthCheckContext,
+  options: LicenseHealthOptions = {}
 ): LicenseHealthDetails {
-  const statuses = getLicenseStatuses(listResult);
-  const details = {
+  const all = getLicenseStatuses(listResult);
+  const statuses = judgedStatuses(all, options);
+  const details: LicenseHealthDetails = {
+    untracked: all.length - statuses.length,
     total: statuses.length,
     valid: 0,
     expired: 0,
@@ -109,6 +137,8 @@ export function checkLicenses(
       code: 'license.missing',
     });
   }
+
+  noteUntracked(details.untracked, ctx);
 
   return details;
 }

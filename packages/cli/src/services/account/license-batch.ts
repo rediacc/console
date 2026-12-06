@@ -32,6 +32,10 @@ import type {
 } from './license-types.js';
 import { getSubscriptionServerUrl, getSubscriptionTokenState } from './subscription-auth.js';
 
+/** The failure text of a repo on the machine that the config does not track; the summary reports these as skipped, not failed. */
+export const UNTRACKED_REPO_ERROR =
+  'Repository exists on target machine but is not tracked in local config';
+
 function resolveKnownRemoteRepos(
   remoteRepos: RemoteRepoLicenseScanEntry[],
   repoByGuid: Map<string, { grandGuid?: string }>
@@ -48,7 +52,7 @@ function resolveKnownRemoteRepos(
     if (!resolved) {
       unknownRepoFailures.push({
         repositoryGuid: repo.repositoryGuid,
-        error: 'Repository exists on target machine but is not tracked in local config',
+        error: UNTRACKED_REPO_ERROR,
       });
       return [];
     }

@@ -339,9 +339,12 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const [staleBackups, missedTargets] = await backupStanding(name, listResult);
   const failedVerifies = failedVerifyRepos(listResult?.backup_coverage);
   const repoHealth = await fetchRepoHealth(name);
+  // The licence check judges the repos this config tracks; the rest on the machine are noted only.
+  const guidMap = await loadGuidMap();
+  const trackedRepoGuids = new Set(Object.keys(guidMap));
   const verdict = applyCertificates(
     applyRepoHealth(
-      applyStaleness(getMachineHealth(machine), {
+      applyStaleness(getMachineHealth(machine, { trackedRepoGuids }), {
         staleBinary,
         staleBackups,
         missedTargets,
@@ -352,10 +355,7 @@ export async function composeMachineHealth(name: string, listing: unknown) {
     ),
     certificatesOf(listResult)
   );
-  const health = nameRepoGuids(
-    verdict,
-    repoNamerOf(await loadGuidMap(), listedRepositories(listResult))
-  );
+  const health = nameRepoGuids(verdict, repoNamerOf(guidMap, listedRepositories(listResult)));
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }
 

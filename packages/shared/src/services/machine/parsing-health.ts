@@ -17,7 +17,7 @@ import {
 } from '../../renet-contract/data/list-types.generated.js';
 import { type FindingTarget, type HealthFinding, withFix } from './findings.js';
 import { type HealthCheckContext, issue, raise } from './health-context.js';
-import { checkLicenses } from './license-health.js';
+import { checkLicenses, type LicenseHealthOptions } from './license-health.js';
 import { type MachineWithVaultStatus, parseListResult } from './parsing-types.js';
 
 /**
@@ -483,7 +483,10 @@ function getHealthMessage(exitCode: number): string {
  * - 2: Errors (unhealthy containers, failed services)
  * - 3: Critical (SMART failing, crash loops)
  */
-export function getMachineHealth(machine: MachineWithVaultStatus): MachineHealthResult {
+export function getMachineHealth(
+  machine: MachineWithVaultStatus,
+  options: LicenseHealthOptions = {}
+): MachineHealthResult {
   const listResult = parseListResult(machine.vaultStatus);
 
   if (!listResult) {
@@ -518,7 +521,7 @@ export function getMachineHealth(machine: MachineWithVaultStatus): MachineHealth
   const storageDetails = checkStorage(blockDevices, ctx);
   const repositoryDetails = checkRepositories(listResult, healthSummary, ctx);
   checkBackupCoverage(listResult, ctx);
-  const licenseDetails = checkLicenses(listResult, ctx);
+  const licenseDetails = checkLicenses(listResult, ctx, options);
 
   return {
     healthy: ctx.exitCode === 0,

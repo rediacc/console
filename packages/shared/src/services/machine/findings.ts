@@ -133,6 +133,9 @@ export const FINDING_TABLE = {
     description: 'no backup coverage is recorded for an autostart repository',
     fix: fix('bind-backup-strategy', 'operator-only'),
   },
+  'license.untracked': {
+    description: 'repositories on the machine that this config does not track',
+  },
   'license.refresh-due': {
     description: 'repository licenses inside their refresh window',
     fix: fix('license-refresh', 'operator-only'),
