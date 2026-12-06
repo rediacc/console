@@ -269,7 +269,12 @@ def test_a_command_id_with_check_after_its_prefix_stays_exempt(gate, tree):
     )
     result = run_gate(tree)
     gate.assert_exit(0, result, "a new local-only vm:check command declaring gate: false")
-    gate.assert_not_contains(result.err, "id:vm:check|", "the command entry is not reported")
+    reported = [
+        line
+        for line in result.err.splitlines()
+        if line.rstrip().endswith("[local-only] id:vm:check")
+    ]
+    assert not reported, "the command entry is reported: %r" % reported
     gate.log_pass("a command whose id merely contains check stays exempt")
 
 
