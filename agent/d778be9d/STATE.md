@@ -1,15 +1,20 @@
-## SESSION d778be9d 2026-12-06T16:34:10Z
+## SESSION d778be9d 2026-12-06T19:26:31Z
 
 # STATE d778be9d
 
 ## Big pieces
-PLAN-ui-findings-docs-proof.md, PLAN-run-animations.md (RA12 and RA8 code in lease d778be9d-706, deferred by landing defect #fd9dc72d), PLAN-chat-surface.md with its ui-refresh siblings PLAN-ui-themes.md, PLAN-app-chrome.md (AC1, AC3, AC4 landed in 78aa23c6735b) and PLAN-run-result-store.md (program agent/programs/ui-refresh/).
+PLAN-ui-findings-docs-proof.md, PLAN-run-animations.md, PLAN-chat-surface.md with PLAN-ui-themes.md, PLAN-app-chrome.md and PLAN-run-result-store.md (program agent/programs/ui-refresh/), PLAN-canary-on-clusters.md (C7 executor fix in entry 288, C8 proof owed), PLAN-cluster-live-proofs.md (B5 landed 24efd2e8c5, B6 proof owed).
 
 ## Owed ticks
-The box audit finds 62 owed boxes across this session's plans (`worklist.py --box-audit d778be9d`). Recorded partial this afternoon: app chrome AC1, AC3, AC4 (78aa23c6735b, locale values then landed), run animations RA-SPEC (064da45ec923, dev-server overlay read unchecked), RA12 and RA8 (code owed in lease 706). Read each landed box against its diff and tick or record partial after the landing batch.
+Box audit owes about 62 boxes (`worklist.py --box-audit d778be9d`). After entry 289 lands: tick AC2 (b238120b) and B5 (dcaf5fc2); record AC6 (12624e00, live playwright run owed) and RV5 (29184be1, only the planner built, #ba0916f6) partial even though their commits say clauses=all. After 288: tick C7 (b202656f). B5 of cluster-live-proofs (fdcc799a) landed as 24efd2e8c5.
+
+## Delegated
+- bk6zf386g (shell): proof cycle on bench, hostinger and vm with the terms fix on the tip; holds the runner items 8cd1dad8 711501b2 9d2f2a12 and about 150 relayed items; accept: its step lines for vm, live:bench, live:hostinger in its output file.
+- bx5pmroph (shell): wake timer, fires 19:45Z.
 
 ## Next action
-1. Staff one lease writer for the landing defect #fd9dc72d (lease d778be9d-706's own account commit 5d30392e reads as a staged gitlink, log .git/rediacc-land-queue/270.log) and one for the hand resolution of lease d778be9d-661 (#1b8e545a).
-2. Mark the review findings and tick the items whose fixes landed: terms digest 9aa334bbc2, executor routes (account 94c3193a), agent write intents (account b494ad03), brief attribution a00e09b67e, hook tie rule 7332325e08, zot-root quoting 6366538cd7, gate time-limit 3602a475db, git-bounded sweep 28d50e37c9, nine review fixes 513ef887ba, CSI sibling renet a29b6e72.
-3. Proof cycle bk6zf386g reruns bench, hostinger and vm with the terms fix on the tip (runner items 8cd1dad8 711501b2 9d2f2a12); read its vm, live:bench and live:hostinger step lines when it exits.
-4. Tracked: review_resolutions.py:213 false green (#80471c1d); bundled rdc serve overlays (#78b0ae94); check:ci-gh-retry-reads near its limit (#7c46efd3); flaky worktree_refresh tests (#16be502e); bench signer reds (#35bd129f).
+1. Read the landing queue (`./run.sh worktree land --queue --status`): entries 286-289 (store-cleanup comment, lease binding BB3, canary C7, cluster RV5 group). Re-queue anything deferred for a transient dirty path; route a new red to the writer of the lease that opened it (check the repair brief's tie line first).
+2. Mark review findings with landed shas; tick or record partial each box per Owed ticks.
+3. When bk6zf386g exits, read its vm, live:bench and live:hostinger step lines and record each box result; staff the reds.
+4. Staff: RV5 remainder (#ba0916f6), six CLI doc anchors (#862aae9e), animation coverage (#4ee8a25e, #34d4e25f), duplicate canary code (#3511146a), failing test_09 (#a1b216b7), BB5 after BB4 and then BB7 (PLAN-box-lease-binding).
+5. Writer round every 20 minutes; keep the wake timer armed.
