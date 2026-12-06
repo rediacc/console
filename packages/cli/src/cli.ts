@@ -66,6 +66,7 @@ import {
   startNoticeCheck,
 } from './services/jobs/finished-notice.js';
 import { liveNoticeDeps } from './services/jobs/remote-deps.js';
+import { telemetryArgs, telemetryOptions } from './services/telemetry/command-span-inputs.js';
 import {
   initContainerTelemetry,
   isContainerServe,
@@ -385,8 +386,8 @@ export function createCli(): Command {
       const ready = (async () => {
         if (inRequest) {
           telemetryService.startCommand(commandName, {
-            args: actionCommand.args,
-            options: actionCommand.opts(),
+            args: telemetryArgs(commandName, actionCommand.args),
+            options: telemetryOptions(commandName, actionCommand.opts()),
             spanKey,
           });
           const scope = currentRequestTelemetry();
@@ -408,8 +409,8 @@ export function createCli(): Command {
         }
         await telemetryService.initialize({ serviceVersion: VERSION });
         telemetryService.startCommand(commandName, {
-          args: actionCommand.args,
-          options: actionCommand.opts(),
+          args: telemetryArgs(commandName, actionCommand.args),
+          options: telemetryOptions(commandName, actionCommand.opts()),
         });
         telemetryService.startProfiling(commandName);
         // Set user context and subscription state (extracted to reduce complexity)
