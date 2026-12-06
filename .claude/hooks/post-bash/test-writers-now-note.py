@@ -270,6 +270,32 @@ def live_id_cases():
         check("one note scans the roster once", len(scans), 1)
 
 
+# A standing `runner-hold:<cluster>` takes its cluster out of the free work (operator order 2026-12-06: the staffing order kept naming held work, which taught the lead to ignore it). The hold waits on item #1, the open lease of CL-B.
+HOLD_A = {
+    "id": "5",
+    "state": " ",
+    "owner": SESSION,
+    "text": "(d778be9d) runner-hold:CL-A until:item:1 -- a.py waits on CL-B's landing",
+    "first": "2026-11-25T17:50:00Z",
+    "upd": "2026-11-25T17:50:00Z",
+}
+
+
+def held_cluster_cases():
+    """REFILL never names a cluster a standing `runner-hold:<cluster>` holds; the same survey without the hold names it (the control)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        survey = plant_survey(tmp, 10)
+        got = run(12, stamp_dir=tmp, survey=survey, items=[LEASED_B, HOLD_A])
+        check("a held cluster is not in the refill", "CL-A" in got, False)
+        check(
+            "a held cluster is not staffed as a refill", got.startswith("WRITERS-NOW REFILL"), False
+        )
+    with tempfile.TemporaryDirectory() as tmp:
+        survey = plant_survey(tmp, 10)
+        got = run(12, stamp_dir=tmp, survey=survey, items=[LEASED_B])
+        check("control: without the hold the cluster is named", "CL-A a1a1a1a1" in got, True)
+
+
 def quiet_cases():
     """A quiet verdict is reused for QUIET_EVERY_SEC: the store is not read again on the next call (review 7d036d68.3)."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -374,6 +400,7 @@ def main():
     refill_cases()
     staff_cases()
     live_id_cases()
+    held_cluster_cases()
     quiet_cases()
     if FAILURES:
         print("FAILURES: %d" % len(FAILURES))

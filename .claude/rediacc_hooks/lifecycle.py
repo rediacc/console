@@ -134,6 +134,16 @@ PATTERNS = {
             "python3 " + _P % "rediacc_hooks/dispatch.py" + " --chain pre-agent",
         ),
     },
+    # THE WAIT GUARD (operator order 2026-12-06): a `Yield` inside a turn is refused while the session owes staffing (block_idle_with_ready_work), because the Stop hook that enforces `ready-unstaffed` never runs while one turn waits for hours. A head pattern like the other guard chains.
+    "pre-yield": {
+        "event": "PreToolUse",
+        "matcher": "^Yield$",
+        "head": True,
+        "collapsed": True,
+        "members": _members(
+            "python3 " + _P % "rediacc_hooks/dispatch.py" + " --chain pre-yield",
+        ),
+    },
     "post-bash": {
         "event": "PostToolUse",
         "matcher": "Bash",

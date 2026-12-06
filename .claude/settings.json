@@ -41,6 +41,16 @@
             "timeout": 180
           }
         ]
+      },
+      {
+        "matcher": "^Yield$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/chain-head.sh\" pre-yield",
+            "timeout": 180
+          }
+        ]
       }
     ],
     "PostToolUse": [

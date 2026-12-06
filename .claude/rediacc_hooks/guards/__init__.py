@@ -7,7 +7,7 @@ So `modules()` reads the directory. A file named `block_x.py` or `warn_x.py` tha
 
 WHAT A GUARD MODULE DECLARES, and why each one is needed rather than derivable:
 
-    CHAIN      "pre-bash", "pre-edit", "pre-ask", "pre-agent", "post-bash". NOT
+    CHAIN      "pre-bash", "pre-edit", "pre-ask", "pre-agent", "pre-yield", "post-bash". NOT
                derivable from the filename: `block_roundlog_truncate.py` is
                pre-bash and `block-roundlog-write.sh` is pre-edit, and their
                stems differ by one word. It is also the key
@@ -52,7 +52,7 @@ PACKAGE = "rediacc_hooks.guards"
 HERE = pathlib.Path(__file__).resolve().parent
 
 # The chains, in the order `.claude/settings.json` declares them. `post-bash` is here because `check-hook-integrity.sh` added it on 2026-08-28 after finding a whole registered chain outside its inventory: "that was a filename prefix escaping the net, this was a whole chain".
-CHAINS = ("pre-bash", "pre-edit", "pre-ask", "pre-agent", "post-bash")
+CHAINS = ("pre-bash", "pre-edit", "pre-ask", "pre-agent", "pre-yield", "post-bash")
 
 # Retired guard stems and the guard that now carries their policy. The CR7 fire ledger (`.ci/cache/hook-ledger/chains.jsonl`) keys a refusal by the refusing guard's stem, so a row written before a merge names a stem that is no longer on disk; a reader folding fires per guard counts such a row under the stem this maps it to rather than dropping it. Each source must be gone and each target present (test_guard_cases.py).
 RENAMED = {

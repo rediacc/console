@@ -8,10 +8,13 @@ from __future__ import annotations
 import datetime
 import json
 import os
+import pathlib
 import subprocess
 import sys
 import tempfile
 import time
+
+import pytest
 
 from rediacc_hooks.tests import wlfix
 
@@ -26,6 +29,27 @@ WATCH = {
 SAID = "waiting on CI\n\n## Remaining\n- nothing actionable"
 
 
+def _staffing(tmp_path, doc=None, name="staffing.json"):
+    """A WL_STAFFING_STATE file holding `doc` (default: nothing owed), so no case reads the live queue, survey or roster."""
+    path = pathlib.Path(tmp_path) / name
+    path.write_text(json.dumps(doc if doc is not None else {"order": ""}))
+    return path
+
+
+def _env(tmp_path, doc=None):
+    return {
+        "TMPDIR": str(tmp_path),
+        "PATH": "/usr/bin:/bin",
+        "WL_STAFFING_STATE": str(_staffing(tmp_path, doc, "staffing-env.json")),
+    }
+
+
+@pytest.fixture(autouse=True)
+def _nothing_owed(monkeypatch, tmp_path):
+    """Every in-process case reads a staffing state that owes nothing unless it plants its own."""
+    monkeypatch.setenv("WL_STAFFING_STATE", str(_staffing(tmp_path, name="staffing-auto.json")))
+
+
 def _wake(monkeypatch, tmp_path):
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     return wlfix.import_wl("wl_wake")
@@ -34,7 +58,7 @@ def _wake(monkeypatch, tmp_path):
 def _spawn_timer(tmp_path, minutes="1"):
     """A real timer process, so the lock is judged against a live pid running wl_wake.py."""
     wake = wlfix.HOOK.parent / "wl_wake.py"
-    env = {"TMPDIR": str(tmp_path), "PATH": "/usr/bin:/bin"}
+    env = _env(tmp_path)
     proc = subprocess.Popen(
         [sys.executable, str(wake), ME, "--minutes", minutes],
         stdout=subprocess.PIPE,
@@ -94,7 +118,7 @@ def test_wk4_the_cli_refuses_a_second_start_and_fires_when_its_time_is_up(tmp_pa
         [sys.executable, str(wlfix.HOOK.parent / "wl_wake.py"), ME, "--minutes", "0.01"],
         capture_output=True,
         text=True,
-        env={"TMPDIR": str(tmp_path), "PATH": "/usr/bin:/bin"},
+        env=_env(tmp_path),
         timeout=30,
         check=False,
     )
@@ -163,7 +187,7 @@ def test_wk9_an_unknown_argument_is_refused_and_arms_nothing(tmp_path):
             [sys.executable, str(wlfix.HOOK.parent / "wl_wake.py"), ME, *extra],
             capture_output=True,
             text=True,
-            env={"TMPDIR": str(tmp_path), "PATH": "/usr/bin:/bin"},
+            env=_env(tmp_path),
             timeout=30,
             check=False,
         )
@@ -446,3 +470,131 @@ def test_wk18_an_arm_that_waits_on_an_event_or_an_unparsed_time_has_no_time_to_a
 
 def test_wk19_an_and_arm_fires_at_its_latest_not_before():
     assert CK.wake_arm_minutes([_arm(_at(10), _at(30))], NOW) == 30
+
+
+# ---- THE STAFFING GATE (operator order 2026-12-06) ------------------------------------------------
+# A lead stayed inside one turn for about nine hours, waiting through `Yield` and re-arming this timer every 30 minutes, so the Stop hook's `ready-unstaffed` and `writers-now-due` never ran. The arm now refuses while the same order is non-empty.
+
+OWED_ORDER = (
+    "READY WORK UNSTAFFED (blocks at every effort level).\n"
+    "STAFF READY WORK: 1 cluster(s) and 0 live target(s) of round feedf00d's survey s.md have ready work."
+)
+
+
+def _arm_cli(tmp_path, doc, *extra, env_extra=None):
+    wake = wlfix.HOOK.parent / "wl_wake.py"
+    env = dict(_env(tmp_path, doc), **(env_extra or {}))
+    return subprocess.run(
+        [sys.executable, str(wake), ME, "--minutes", "0.02", *extra],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+        check=False,
+    )
+
+
+def test_wk20_an_arm_with_staffing_owed_refuses_and_prints_the_order_and_its_exits(tmp_path):
+    done = _arm_cli(tmp_path, {"order": OWED_ORDER})
+    assert done.returncode == 3, (done.returncode, done.stdout, done.stderr)
+    assert "NOT ARMED" in done.stdout, done.stdout
+    assert "STAFF READY WORK" in done.stdout, done.stdout
+    assert "runner-hold:<target|cluster> until:<clause> -- <reason>" in done.stdout, done.stdout
+    assert "wl_wake.py %s --owed-ok" % ME in done.stdout, done.stdout
+    assert not (tmp_path / "claude-worklist" / "wake" / ("%s.json" % ME)).exists(), (
+        "a refused arm took the lock"
+    )
+
+
+def test_wk21_an_arm_with_nothing_owed_proceeds(tmp_path):
+    done = _arm_cli(tmp_path, {"order": ""})
+    assert done.returncode == 0, (done.stdout, done.stderr)
+    assert "ARMED:" in done.stdout, done.stdout
+    assert "NOT ARMED" not in done.stdout, done.stdout
+
+
+def test_wk22_a_pause_or_the_landing_tree_stands_the_gate_down(tmp_path):
+    for doc in (
+        {"order": OWED_ORDER, "paused": True},
+        {"order": OWED_ORDER, "stood": "the landing tree"},
+    ):
+        done = _arm_cli(tmp_path, doc)
+        assert done.returncode == 0, (doc, done.stdout, done.stderr)
+
+
+def test_wk23_a_failed_staffing_read_arms_and_says_why(tmp_path):
+    bad = tmp_path / "broken.json"
+    bad.write_text("{not json")
+    done = _arm_cli(tmp_path, {"order": ""}, env_extra={"WL_STAFFING_STATE": str(bad)})
+    assert done.returncode == 0, (done.stdout, done.stderr)
+    assert "STAFFING READ FAILED" in done.stderr, done.stderr
+    assert "unreadable" in done.stderr, done.stderr
+
+
+def test_wk24_owed_ok_arms_and_records_the_reason_in_the_worklist(tmp_path):
+    # The store is per repository (agent/worklist/), so the record goes to a scratch repository of its own, never the live one.
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q", "-b", "1206-1", str(repo)], check=True)
+    done = _arm_cli(
+        tmp_path,
+        {"order": OWED_ORDER},
+        "--owed-ok",
+        "the gate run holds every writer's input",
+        env_extra={
+            "WORKLIST_SESSION_ID": ME + "-0000-0000-0000-000000000000",
+            "CLAUDE_PROJECT_DIR": str(repo),
+        },
+    )
+    assert done.returncode == 0, (done.stdout, done.stderr)
+    assert "OWED-OK recorded as #" in done.stdout, done.stdout
+    assert "ARMED:" in done.stdout, done.stdout
+    sidecar = json.loads(
+        (tmp_path / "claude-worklist" / "wake" / ("%s.owed-ok.json" % ME)).read_text()
+    )
+    assert sidecar["reason"] == "the gate run holds every writer's input", sidecar
+    store = repo / "agent" / "worklist" / ("%s.jsonl" % ME)
+    events = [json.loads(line) for line in store.read_text().splitlines()]
+    kinds = [(e.get("ev"), e.get("id")) for e in events]
+    assert ("add", sidecar["item"]) in kinds, kinds
+    closed = [e for e in events if e.get("ev") == "state" and e.get("id") == sidecar["item"]]
+    assert closed, kinds
+    assert closed[-1].get("s") == "x", closed
+    assert any("the gate run holds every writer" in json.dumps(e) for e in events), events
+
+
+def test_wk25_owed_ok_needs_a_reason(tmp_path):
+    done = _arm_cli(tmp_path, {"order": OWED_ORDER}, "--owed-ok", "x")
+    assert done.returncode == 2, (done.stdout, done.stderr)
+    assert "needs a reason" in done.stderr, done.stderr
+
+
+def test_wk26_the_wake_report_carries_the_staffing_order_and_the_landed_unticked_count(
+    monkeypatch, tmp_path
+):
+    wake = _wake(monkeypatch, tmp_path)
+    monkeypatch.setenv(
+        "WL_STAFFING_STATE",
+        str(_staffing(tmp_path, {"order": OWED_ORDER, "landed": {"tickable": 17, "live_owed": 4}})),
+    )
+    text = wake.wake_report(ME, 30, tmp_path)
+    assert "STAFF READY WORK" in text, text
+    assert "STAFF FIRST" in text, text
+    assert (
+        "LANDED-UNTICKED: 17 box(es) whose code is on the branch; tick them in one batch "
+        "(worklist.py --box-audit %s)" % ME
+    ) in text, text
+    # Control: nothing owed and nothing landed adds neither line.
+    monkeypatch.setenv(
+        "WL_STAFFING_STATE", str(_staffing(tmp_path, {"order": "", "landed": {}}, "quiet.json"))
+    )
+    quiet = wake.wake_report(ME, 30, tmp_path)
+    assert "STAFF FIRST" not in quiet, quiet
+    assert "LANDED-UNTICKED" not in quiet, quiet
+
+
+def test_wk27_owed_ok_live_expires(monkeypatch, tmp_path):
+    wake = _wake(monkeypatch, tmp_path)
+    wake.owed_ok_path(ME).write_text(json.dumps({"at": 1000.0, "reason": "r"}))
+    assert wake.owed_ok_live(ME, now=1000.0 + 60) == "r"
+    assert wake.owed_ok_live(ME, now=1000.0 + wake.OWED_OK_MIN * 60 + 1) == ""

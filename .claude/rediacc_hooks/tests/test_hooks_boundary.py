@@ -31,6 +31,8 @@ CHAIN_BUILDER = {
     "pre-edit": hookcases.edit_json,
     "pre-ask": hookcases.ask_json,
     "pre-agent": lambda prompt: hookcases._j({"tool_input": {"prompt": prompt}}),
+    # A Yield carries no input; the string is unused, and with no session id the wait guard returns before any read.
+    "pre-yield": lambda _unused: hookcases._j({"tool_name": "Yield", "tool_input": {}}),
 }
 
 # Neutral payloads every chain should let through, tried after the static allows when choosing a chain's ALLOW witness.
@@ -40,6 +42,7 @@ NEUTRAL = {
     "pre-edit": ["x = 1"],
     "pre-ask": ["Which colour?"],
     "pre-agent": ["Read README.md and summarise it."],
+    "pre-yield": [""],
 }
 
 

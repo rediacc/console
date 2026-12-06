@@ -7,7 +7,9 @@ THE TIMER IS ONE MORE BACKGROUND TASK, one that is guaranteed to exit. Run in th
 
 ONE PER SESSION, enforced at the OS level and not by convention. The lock is `<tmp>/claude-worklist/wake/<me>.json`, created with O_CREAT|O_EXCL and holding the timer's pid. A second start while a live timer holds it prints ALREADY ARMED and exits at once, so the OS never carries two sleeping timers for one session. A lock whose pid is gone, or is not a wl_wake process, is stale and replaced.
 
-  python3 .claude/hooks/stop/wl_wake.py <me> [--minutes N]     (always with run_in_background, and a timeout of harness_timeout_ms(N))
+  python3 .claude/hooks/stop/wl_wake.py <me> [--minutes N] [--owed-ok '<reason>']     (always with run_in_background, and a timeout of harness_timeout_ms(N))
+
+THE ARM REFUSES WHILE STAFFING IS OWED (operator order 2026-12-06). A lead in away mode stayed inside ONE turn for about nine hours: Bash work, then `Yield`, woken by this timer and re-armed every 30 minutes. The Stop hook, the only blocking home of `ready-unstaffed` (a FLOOR check) and `writers-now-due`, never ran, so 90 landed boxes went unticked and the Promoted queue moved two boxes overnight. So an arm reads the same staffing order (`staffing_owed`) and exits OWED_RC without arming while it is non-empty, printing the order and its exits; the pause and the landing tree stand it down as they do the Stop hook. `--owed-ok '<reason>'` arms anyway and records the reason in the session's worklist store, so the escape is auditable, never silent; the Yield guard (`.claude/rediacc_hooks/guards/block_idle_with_ready_work.py`) honours that record for OWED_OK_MIN minutes. A read that fails arms (fail open) and prints why.
 
 No environment reads: the session prefix is an argument, like every worklist verb, and the temp root comes from `tempfile`.
 """
@@ -178,11 +180,294 @@ def wake_report(me: str, minutes: float, root: pathlib.Path) -> str:
         listing = (out.stdout or out.stderr or "").strip()[:4000]
     except (OSError, subprocess.SubprocessError) as exc:
         listing = "(worklist listing failed: %s)" % exc
-    return (
+    head = (
         "WAKE-UP after %g min (session %s). The stop waited on background work; check that each task "
         "is still moving (its output file growing, its process alive) before stopping again, and "
-        "re-arm this timer if the wait continues:\n    %s\n\n%s"
-    ) % (minutes, me, arm_command(me), listing)
+        "re-arm this timer if the wait continues:\n    %s"
+    ) % (minutes, me, arm_command(me))
+    parts = [head]
+    try:
+        owed = staffing_owed(me, root)
+    except Exception as exc:
+        owed = {"order": "", "notes": ["staffing read raised %s: %s" % (type(exc).__name__, exc)]}
+    if owed.get("order"):
+        parts.append(
+            "STAFF FIRST, before any wait (the re-arm refuses while this stands):\n"
+            + owed_text(me, owed)
+        )
+    if owed.get("notes"):
+        parts.append(notes_text(owed).rstrip("\n"))
+    landed = landed_unticked_line(me, root)
+    if landed:
+        parts.append(landed)
+    parts.append(listing)
+    return "\n\n".join(parts)
+
+
+# THE STAFFING GATE ------------------------------------------------------------------------------------
+
+# The exit status of an arm refused because staffing is owed: not 1 (a lock that could not be extended) and not 2 (usage).
+OWED_RC = 3
+# Minutes an `--owed-ok` record admits a Yield over a non-empty order (the guard reads it); a fresh arm re-records it.
+OWED_OK_MIN = 30
+OWED_OK_REASON_MIN = 12
+
+EXITS = (
+    "EXITS, one per target or cluster named above:\n"
+    "  - staff it now: the commands above, then `worklist.py --add %(me)s` and `--lease` to the real agent id;\n"
+    "  - or hold what cannot start: `worklist.py --add %(me)s 'runner-hold:<target|cluster> until:<clause> -- <reason>'`"
+    " (clause: lease:<id>, commit:<sha>, item:<id> or box:<plan>#<sig8>).\n"
+    "Only a pause (`worklist.py --queue-set %(me)s effort=off -- pause: <why>`) stands this down. To wait anyway, say why in the record:\n"
+    "    python3 .claude/hooks/stop/wl_wake.py %(me)s --owed-ok '<reason>'"
+)
+
+
+def _repo_root(root=None) -> pathlib.Path:
+    return pathlib.Path(root) if root else pathlib.Path(__file__).resolve().parents[3]
+
+
+def _seam_doc():
+    """The WL_STAFFING_STATE document (a file, or a directory holding `staffing.json`), None when the seam is unset; raises when it is set and unreadable.
+
+    The test seam, the WL_AWAY_STATE pattern: a JSON file standing in for the computed facts ({"order", "paused", "stood", "notes", "landed"}), so a suite never reads the live queue, survey or roster. Unset in normal use; read under its literal name, which the env registry measures."""
+    seam = os.environ.get("WL_STAFFING_STATE")
+    if not seam:
+        return None
+    path = pathlib.Path(seam)
+    if path.is_dir():
+        path = path / "staffing.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return doc if isinstance(doc, dict) else {}
+
+
+def staffing_owed(me: str, root=None, session: str | None = None) -> dict:
+    """What this session owes in staffing right now, from the same readers the Stop hook uses.
+
+    {"paused": bool, "stood": str, "order": str, "notes": [str]}: `order` is the `ready-unstaffed` text (worklist_messages.V_READY_UNSTAFFED over `wl_writersnow.staffing_order`, the bytes the Stop hook prints) and, when a round is due at the effort level, the `writers-now-due` text, joined by a blank line; "" when nothing is owed. `paused` is a pause (effort `off` with a `pause:` note), `stood` the landing tree or merge phase (`wl_writersnow.stand_down`); either empties `order`. Every read that fails is named in `notes` and leaves its half of the order empty, so a caller arms (fails open) and prints why.
+
+    The roster is `wl_roster.live_writers_estimate`, the reading a verb with no Stop event has; a roster that cannot count names that in `notes` and orders nothing, as the Stop hook's blind roster does."""
+    try:
+        doc = _seam_doc()
+    except (OSError, ValueError) as exc:
+        return {
+            "paused": False,
+            "stood": "",
+            "order": "",
+            "notes": [
+                "staffing state %s unreadable: %s" % (os.environ.get("WL_STAFFING_STATE"), exc)
+            ],
+        }
+    if doc is not None:
+        return {
+            "paused": bool(doc.get("paused")),
+            "stood": str(doc.get("stood") or ""),
+            "order": "" if doc.get("paused") or doc.get("stood") else str(doc.get("order") or ""),
+            "notes": list(doc.get("notes") or ()),
+        }
+    out: dict = {"paused": False, "stood": "", "order": "", "notes": []}
+    session = session or me
+    root = _repo_root(root)
+    try:
+        import wl_core as C
+        import wl_effort
+        import wl_planqueue
+        import wl_prscope
+        import wl_roster
+        import wl_store as S
+        import wl_writersnow as W
+        import worklist_messages as M
+    except Exception as exc:
+        out["notes"].append(
+            "staffing readers could not be imported (%s: %s)" % (type(exc).__name__, exc)
+        )
+        return out
+    try:
+        cfg = wl_planqueue.settings_for(root)[0]
+    except Exception as exc:
+        out["notes"].append("QUEUE.md settings unreadable (%s: %s)" % (type(exc).__name__, exc))
+        return out
+    if wl_effort.paused(cfg.effort, (cfg.notes or {}).get("effort")):
+        out["paused"] = True
+        return out
+    worklist = C.worklist_for(C.project_start({"cwd": str(root)}))
+    loop = None
+    try:
+        loop = wl_prscope.loop_state(root, worklist, session, gh=False)
+    except Exception as exc:
+        out["notes"].append(
+            "loop state unreadable (%s: %s); no stand-down applied" % (type(exc).__name__, exc)
+        )
+    out["stood"] = W.stand_down(loop)
+    if out["stood"]:
+        return out
+    try:
+        rows = W.read_rounds(root)
+        fires, facts = W.due(rows, session, C.utcnow(), W.promoted_open(root), loop, root=root)
+    except Exception as exc:
+        out["notes"].append(
+            "writers-now round ledger unreadable (%s: %s)" % (type(exc).__name__, exc)
+        )
+        return out
+    if not facts or facts.get("why") or not facts.get("open"):
+        return out
+    cap = None
+    try:
+        roster = wl_roster.live_writers_estimate(str(root), session)
+        if roster is None:
+            out["notes"].append(
+                "the roster cannot count this session's live writers, so no staffing order is read"
+            )
+        else:
+            import wl_armed as WA
+
+            items = S.load(worklist, sync=False).items
+            cap = W.capacity(
+                rows,
+                session,
+                root,
+                items,
+                len(roster),
+                lambda: W.promoted_done_sigs(root),
+                live_ids=tuple(str(r.get("id") or "") for r in roster if isinstance(r, dict)),
+                open_sigs=lambda: W.promoted_open_sigs(root),
+                vm_verified=lambda: WA.vmcheck_admits_push(root),
+            )
+    except Exception as exc:
+        out["notes"].append("staffing capacity unreadable (%s: %s)" % (type(exc).__name__, exc))
+    parts = []
+    subject = W.staffing_subject(cap) if cap else {"targets": [], "clusters": []}
+    if subject["targets"] or subject["clusters"]:
+        parts.append(M.V_READY_UNSTAFFED % {"who": me, "order": W.staffing_order(cap, me)})
+    try:
+        kind, why = W.assess(fires, facts, cap)
+        if kind == "due" and wl_effort.advises("writers-now-due", cfg.effort):
+            if why == W.WHY_CLOCK:
+                parts.append(M.V_WRITERS_NOW_DUE % W.due_fields(facts, me))
+            else:
+                parts.append(M.V_WRITERS_NOW_REFRESH % W.refresh_fields(facts, cap, why, me))
+    except Exception as exc:
+        out["notes"].append("writers-now verdict unreadable (%s: %s)" % (type(exc).__name__, exc))
+    out["order"] = "\n\n".join(parts)
+    return out
+
+
+def owed_text(me: str, owed: dict) -> str:
+    """The refusal: the order, then the exits."""
+    return "%s\n\n%s" % (owed["order"], EXITS % {"me": me})
+
+
+def notes_text(owed: dict) -> str:
+    return "".join(
+        "STAFFING READ FAILED: %s; not enforced this time.\n" % n for n in owed.get("notes") or ()
+    )
+
+
+def owed_ok_path(me: str) -> pathlib.Path:
+    return lock_dir() / ("%s.owed-ok.json" % me)
+
+
+def record_owed_ok(me: str, reason: str, root=None) -> tuple[bool, str]:
+    """Record an `--owed-ok` reason: one worklist item added and ticked in the session's store (two events under the store lock, so it is auditable and blocks nothing), then the sidecar the Yield guard reads. (ok, what happened)."""
+    root = _repo_root(root)
+    text = "(%s) owed-ok: waited with staffing owed -- %s" % (me, reason)
+    script = str(root / ".claude/hooks/stop/worklist.py")
+    try:
+        added = subprocess.run(
+            [sys.executable, script, "--add", me, text],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, "worklist --add failed: %s" % exc
+    m = re.search(r"added #([0-9a-f]+)", added.stdout or "")
+    if added.returncode != 0 or not m:
+        return False, "worklist --add rc=%d: %s" % (
+            added.returncode,
+            (added.stderr or added.stdout).strip()[:300],
+        )
+    rid = m.group(1)
+    try:
+        ticked = subprocess.run(
+            [
+                sys.executable,
+                script,
+                "--tick",
+                me,
+                rid,
+                "rc=%d of the staffing gate, waited anyway with owed-ok: %s nocommit:research"
+                % (OWED_RC, reason),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, "worklist --tick #%s failed: %s" % (rid, exc)
+    if ticked.returncode != 0:
+        return False, "worklist --tick #%s rc=%d: %s" % (
+            rid,
+            ticked.returncode,
+            (ticked.stderr or ticked.stdout).strip()[:300],
+        )
+    try:
+        owed_ok_path(me).write_text(
+            json.dumps({"at": time.time(), "reason": reason, "item": rid}), encoding="utf-8"
+        )
+    except OSError as exc:
+        return False, "recorded as #%s, but the owed-ok sidecar could not be written: %s" % (
+            rid,
+            exc,
+        )
+    return True, "#%s" % rid
+
+
+def owed_ok_live(me: str, now: float | None = None) -> str:
+    """The reason of an `--owed-ok` record younger than OWED_OK_MIN minutes, else ""."""
+    now = time.time() if now is None else now
+    try:
+        doc = json.loads(owed_ok_path(me).read_text(encoding="utf-8"))
+        if 0 <= now - float(doc.get("at") or 0) < OWED_OK_MIN * 60:
+            return str(doc.get("reason") or "?")
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
+    return ""
+
+
+def landed_unticked_line(me: str, root=None) -> str:
+    """`LANDED-UNTICKED: N box(es) ...` when the box audit finds tickable-now boxes (and names the live-owed ones beside), "" when none; a failed audit is named, never silent."""
+    try:
+        doc = _seam_doc()
+        if doc is not None:
+            landed = doc.get("landed") or {}
+            tickable, live_owed = (
+                int(landed.get("tickable") or 0),
+                int(landed.get("live_owed") or 0),
+            )
+        else:
+            import wl_boxaudit as BA
+
+            rows, _head, _base = BA.audit(_repo_root(root), me[:8])
+            tickable = sum(1 for a in rows if a.verdict == "tickable-now")
+            live_owed = sum(1 for a in rows if a.verdict == "live-owed")
+    except Exception as exc:
+        return (
+            "LANDED-UNTICKED: the box audit failed (%s: %s); run `worklist.py --box-audit %s`."
+            % (
+                type(exc).__name__,
+                str(exc)[:160],
+                me,
+            )
+        )
+    if tickable <= 0:
+        return ""
+    more = " (%d more landed box(es) owe a live proof first)" % live_owed if live_owed else ""
+    return (
+        "LANDED-UNTICKED: %d box(es) whose code is on the branch; tick them in one batch "
+        "(worklist.py --box-audit %s)%s" % (tickable, me, more)
+    )
 
 
 # Minutes a timer armed without --minutes sleeps while ready work has no writer or runner (the `ready-unstaffed` FLOOR check).
@@ -251,8 +536,19 @@ def main(argv) -> int:
     minutes: float = WAKE_DEFAULT_MIN
     rest = args[1:]
     # AN UNKNOWN ARGUMENT IS REFUSED. `wl_wake.py <me> --status` once armed a 30-minute timer instead of reporting one (2026-10-04), and a typo that arms a timer is a sleeper under the harness default timeout nobody asked for.
-    if not rest:
-        minutes = min(minutes, _writers_now_due_in(me))
+    owed_ok = None
+    if "--owed-ok" in rest:
+        k = rest.index("--owed-ok")
+        if k + 1 >= len(rest) or len(rest[k + 1].strip()) < OWED_OK_REASON_MIN:
+            print(
+                "--owed-ok needs a reason of at least %d characters: why waiting beats staffing now"
+                % OWED_OK_REASON_MIN,
+                file=sys.stderr,
+            )
+            return 2
+        owed_ok = rest[k + 1].strip()
+        rest = rest[:k] + rest[k + 2 :]
+    explicit = bool(rest)
     if rest[:1] == ["--minutes"]:
         try:
             minutes = float(rest[1])
@@ -262,14 +558,34 @@ def main(argv) -> int:
         rest = rest[2:]
     if rest:
         print(
-            "wl_wake.py: unknown argument %r; usage: wl_wake.py <session-prefix-8hex> [--minutes N]"
+            "wl_wake.py: unknown argument %r; usage: wl_wake.py <session-prefix-8hex> [--minutes N] [--owed-ok '<reason>']"
             % rest[0],
             file=sys.stderr,
         )
         return 2
+    if not explicit:
+        minutes = min(minutes, _writers_now_due_in(me))
     if not 0 < minutes <= WAKE_MAX_MIN:
         print("--minutes must be in (0, %d]" % WAKE_MAX_MIN, file=sys.stderr)
         return 2
+    try:
+        owed = staffing_owed(me)
+    except Exception as exc:
+        owed = {"order": "", "notes": ["staffing read raised %s: %s" % (type(exc).__name__, exc)]}
+    if owed.get("notes"):
+        print(notes_text(owed), end="", file=sys.stderr)
+    if owed.get("order"):
+        if owed_ok is None:
+            print(
+                "NOT ARMED: session %s owes staffing, and a wait would hold it unstaffed until the timer fires.\n\n%s"
+                % (me, owed_text(me, owed))
+            )
+            return OWED_RC
+        ok, what = record_owed_ok(me, owed_ok)
+        if not ok:
+            print("NOT ARMED: --owed-ok could not be recorded (%s)." % what, file=sys.stderr)
+            return OWED_RC
+        print("OWED-OK recorded as %s: %s" % (what, owed_ok))
     taken, doc = acquire(me, minutes)
     if not taken and doc.get("extend_failed"):
         print(
