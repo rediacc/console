@@ -4114,6 +4114,8 @@
       "networkIdDiverged": "Repository \"{{repository}}\" had network ID {{localId}} in this config, but machine \"{{machine}}\" records {{machineId}}. The machine's ID is now recorded.",
       "slugCollision": "Repository \"{{ref}}\" collides with \"{{existing}}\": both map to the name \"{{slug}}\" for replica sets and datastore forks. Pick a different name or tag."
     },
+    "repoResizeMounted": "Repository \"{{repository}}\" is mounted on {{machine}}, and resize works offline only.",
+    "repoResizeMountedNext": "Unmount the repository, then run resize again.",
     "repoNotDeployed": "Repository \"{{repository}}\" is not deployed on {{machine}}.\n\nDeploy it first:\n  rdc repo up {{repository}}",
     "repositoryAlreadyMounted": "Repository \"{{name}}\" is already mounted on \"{{machine}}\". Migrating over a live repo would corrupt it. Run first: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repository \"{{name}}\" not found",

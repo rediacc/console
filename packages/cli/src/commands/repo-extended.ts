@@ -4,8 +4,10 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
-import { handleError, ValidationError } from '../utils/errors.js';
-import { executeRepoFunction } from '../utils/repo-executor.js';
+import { probeRepoMounted } from '../services/repo/repo-mount-check.js';
+import { ERROR_CODES } from '../types/errors.js';
+import { handleError, PreconditionValidationError, ValidationError } from '../utils/errors.js';
+import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
 import { type AutostartListOptions, handleAutostartList } from './repo-autostart-list.js';
@@ -70,6 +72,38 @@ async function executeMachineFunction(
 }
 
 /**
+ * `repo resize` is offline: renet refuses a mounted repo. Refuse it here first, with a structured STATE_MISMATCH and the
+ * command that unmounts it, instead of letting the job fail with a bare renet error. A failed probe passes (preflight
+ * never blocks on a flaky probe); renet's own refusal still backs it.
+ */
+export async function assertRepoUnmountedForResize(
+  ref: string,
+  repoKey: string,
+  machineName: string
+): Promise<void> {
+  const repoConfig = await configService.getRepository(repoKey);
+  if (!repoConfig) return;
+  const datastore = await recordedDatastoreMount(repoKey);
+  const mounted = await probeRepoMounted(repoConfig.repositoryGuid, machineName, {
+    ...(datastore !== undefined && { datastore }),
+  });
+  if (mounted !== true) return;
+  throw new PreconditionValidationError(
+    t('errors.repoResizeMounted', { repository: ref, machine: machineName }),
+    {
+      summary: t('errors.repoResizeMountedNext'),
+      options: [
+        {
+          description: t('errors.repoResizeMountedNext'),
+          run: `rdc repo down ${ref} --unmount`,
+        },
+      ],
+    },
+    ERROR_CODES.STATE_MISMATCH
+  );
+}
+
+/**
  * Register extended repo commands: fork, resize, expand, validate,
  * autostart, ownership, and template.
  */
@@ -97,6 +131,7 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
       ) => {
         try {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
+          await assertRepoUnmountedForResize(ref, repoKey, machineName);
           await executeRepoFunction(
             'repository_resize',
             repoKey,

@@ -47,7 +47,7 @@ export async function assertRepoMountedOnMachine(
  * Returns `undefined` when the probe itself fails (machine unreachable,
  * renet error, parse error), callers decide the fallback.
  */
-async function probeRepoMounted(
+export async function probeRepoMounted(
   repoGuid: string,
   machineName: string,
   options: ProbeOptions = {}
