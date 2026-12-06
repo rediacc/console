@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
  * step: Source-authored lint rules, host-run
  * needs: node
  * selftest: true
+ * run: tsx scripts/gates/check-source-rules.ts --selftest && tsx scripts/__tests__/source-rules.i18n-scope.test.ts && tsx scripts/gates/check-source-rules.ts
  * lane: quality-code
  * run: tsx scripts/gates/check-source-rules.ts --selftest && tsx scripts/__tests__/source-rules.i18n-scope.test.ts && tsx scripts/gates/check-source-rules.ts
  * why: eslint-rules/ has no type-aware or esquery-dependent rule (finding #4 of PLAN-biome-only-lint.md), so it can run on a small host instead of ESLint; nothing else proves the host and the rules still agree with what ESLint reported before ESLint is retired.
