@@ -190,6 +190,75 @@ describe('each rule names its reason', () => {
   });
 });
 
+/**
+ * Review 5d6d9f8f.1 and .2: an option value or a cwd file name must not turn a
+ * plain read into a recursive content walk (which reaches /proc from /) or into
+ * an option the allow-list never admitted.
+ */
+describe('recursive content walks and globs that form options are read-write', () => {
+  it.each([
+    // grep -d ACTION / --directories=ACTION: `recurse` is -r in another spelling (GNU argmatch takes abbreviations).
+    ['grep -d recurse PATH /', /value recurse/],
+    ['grep -drecurse PATH /', /value recurse/],
+    ['grep -idrecurse PATH /', /value recurse/],
+    ['grep -d rec PATH /', /value rec/],
+    ['grep -d r* PATH /', /value r\*/],
+    ["grep -d 'recurse' PATH /", /value recurse/],
+    ['grep --directories=recurse PATH /', /value recurse/],
+    ['grep --directories recurse PATH /', /value recurse/],
+    ['grep --directories=rec PATH /', /value rec/],
+    ['grep --dir=recurse PATH /', /option --dir is not on/],
+    ['grep --directories PATH', /value PATH/],
+    ['egrep -d recurse PATH /', /value recurse/],
+    ['fgrep --directories=recurse PATH /', /value recurse/],
+    ['grep -D recurse PATH /', /value recurse/],
+    // The other recursive content readers.
+    ['diff --recursive / /tmp', /option --recursive is not on/],
+    ['diff --recur / /tmp', /option --recur is not on/],
+    ['diff -Nr / /tmp', /option -r is not on/],
+    ['zcat -r /', /option -r is not on/],
+    ['rg PATH /', /not on the read-only allow-list/],
+    ['ag PATH /', /not on the read-only allow-list/],
+    // A glob whose expansion may begin with `-` can become any option, allow-listed or not.
+    ['grep PATTERN *', /may expand into an option/],
+    ['grep -l main *.c', /may expand into an option/],
+    ['tree *', /may expand into an option/],
+    ['file *', /may expand into an option/],
+    ['zcat *', /may expand into an option/],
+    ['du -sh *', /may expand into an option/],
+    ['grep PATH ?', /may expand into an option/],
+    ['grep PATH [-]r', /may expand into an option/],
+    ['cat {-r,x}', /may expand into an option/],
+    ['printf *', /may expand into an option/],
+  ] as const)('%j is never read-only (%s)', (cmd, reason) => {
+    const verdict = judgeReadOnly(cmd);
+    expect(verdict.readOnly, `judged read-only: ${cmd}`).toBe(false);
+    if (!verdict.readOnly) expect(verdict.reason).toMatch(reason);
+  });
+
+  it.each([
+    'grep -d skip PATH dir',
+    'grep -dskip PATH dir',
+    'grep -d read PATH file',
+    'grep --directories=skip PATH ./*',
+    'grep -D skip PATH file',
+    'grep --devices=read PATH file',
+    'grep PATH ./*',
+    'grep -l main ./*.c',
+    'grep -l main src*.c',
+    'ls ./*.log',
+    'du -sh ./*',
+    'echo *',
+    // Name walkers print names and metadata, never file content, so they stay read-only.
+    'ls -R /etc',
+    'du -a /var',
+    'tree /etc',
+    'find / -name x',
+  ])('%j is read-only (the control)', (cmd) => {
+    expect(judgeReadOnly(cmd)).toMatchObject({ readOnly: true });
+  });
+});
+
 describe('quoting keeps metacharacters literal', () => {
   it.each([
     "echo 'a; rm b'",

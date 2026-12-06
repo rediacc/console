@@ -11,8 +11,12 @@
  * that print the environment (env, printenv, jq's $ENV, ps's BSD `e`) stay off
  * the list, and so do recursive content readers (grep -r, diff -r), which walk
  * /proc from /. Any argument naming an `environ` file or a `proc` path segment
- * is read-write too, and a glob is accepted only without a slash, so it cannot
- * reach into another directory.
+ * is read-write too. An option value that GNU tools read as an action is
+ * pinned to its read-only spellings (grep -d recurse is grep -r). A glob is
+ * accepted only without a slash, so it cannot reach into another directory,
+ * and only when its expansion cannot begin with `-` (a literal first character,
+ * or a leading `./`), so a file name in the working directory cannot become an
+ * option such as grep -r or tree -o.
  *
  * Read-write is never a refusal here: R17 protects it (recovery point, then
  * run), and the caller decides what that means.
@@ -44,7 +48,15 @@ interface ProgramSpec {
   positional?: (value: string) => boolean;
   /** Arguments are only printed, never interpreted as options (echo). */
   anyArgs?: boolean;
-  /** An unquoted glob may stand in for any argument without changing what the program can do. */
+  /**
+   * Option values restricted to exact read-only spellings, keyed by `-x` and `--long`.
+   * Exact match on purpose: GNU argmatch honours abbreviations (`-d rec` is `-d recurse`).
+   */
+  values?: Readonly<Record<string, readonly string[]>>;
+  /**
+   * An unquoted glob may stand in for a positional argument. It still has to stay in the
+   * working directory and must not be able to expand into an option (see argumentReason).
+   */
   globSafe?: boolean;
   /** A program with its own argument grammar (find, ps); the other fields are then ignored. */
   custom?: (args: WordToken[]) => string | null;
@@ -68,8 +80,18 @@ const HASH_SUM: ProgramSpec = {
   globSafe: true,
 };
 
+/** grep -d recurse is grep -r; -D only reads or skips devices. */
+const GREP_ACTIONS = ['read', 'skip'] as const;
+
 const GREP: ProgramSpec = {
   // -r and -R are absent: a recursive read from / walks /proc and prints every process's environ file.
+  // -d/--directories and -D/--devices take an action, and only `read` and `skip` are read-only.
+  values: {
+    '-d': GREP_ACTIONS,
+    '--directories': GREP_ACTIONS,
+    '-D': GREP_ACTIONS,
+    '--devices': GREP_ACTIONS,
+  },
   short: 'EFGPiywxcLloqsbHhnTZzaIUvJ',
   shortValue: 'efmABCdD',
   numeric: true,
@@ -710,8 +732,18 @@ function argumentReason(program: string, spec: ProgramSpec, arg: WordToken): str
   if (!spec.globSafe) {
     return `argument ${arg.raw} is an unquoted glob, and ${program} has options a glob could expand into`;
   }
-  return arg.value.includes('/') ? `glob ${arg.raw} reaches into another directory` : null;
+  // A leading `./` pins the expansion to the working directory and keeps it from starting with `-`.
+  const rest = arg.value.startsWith('./') ? arg.value.slice(2) : arg.value;
+  if (rest.includes('/')) return `glob ${arg.raw} reaches into another directory`;
+  // echo prints its arguments whatever they are; every other program parses a leading `-` as an option.
+  if (rest === arg.value && program !== 'echo' && OPTION_FORMING_START.has(arg.value[0])) {
+    return `glob ${arg.raw} may expand into an option (a file name starting with -); spell it ./${arg.raw}`;
+  }
+  return null;
 }
+
+/** A word starting with one of these may expand to a name starting with `-`. */
+const OPTION_FORMING_START = new Set(['*', '?', '[', '{']);
 
 /** Walks a GNU-style argument list against a spec. */
 class OptionWalker {
@@ -758,7 +790,15 @@ class OptionWalker {
   /** Consumes the next word as an option's value. */
   private takeValue(name: string): string | null {
     this.i++;
-    return this.i < this.args.length ? null : `${this.program} option ${name} is missing its value`;
+    if (this.i >= this.args.length) return `${this.program} option ${name} is missing its value`;
+    return this.checkValue(name, this.args[this.i]);
+  }
+
+  /** An option whose spec pins its values accepts only those exact spellings. */
+  private checkValue(name: string, value: string): string | null {
+    const allowed = this.spec.values?.[name];
+    if (!allowed || allowed.includes(value)) return null;
+    return `${this.program} option ${name} value ${value} is not read-only (allowed: ${allowed.join(', ')})`;
   }
 
   /** Long options match exactly; a GNU abbreviation such as `--out` for `--output` is never honoured. */
@@ -768,15 +808,20 @@ class OptionWalker {
     const { spec } = this;
     if (eq === -1 && spec.long?.includes(name)) return null;
     if (spec.longOptionalValue?.includes(name)) return null;
-    if (spec.longValue?.includes(name)) return eq === -1 ? this.takeValue(name) : null;
+    if (spec.longValue?.includes(name)) {
+      return eq === -1 ? this.takeValue(name) : this.checkValue(name, v.slice(eq + 1));
+    }
     return `${this.program} option ${name} is not on the read-only allow-list`;
   }
 
   private shortCluster(v: string): string | null {
     for (let k = 1; k < v.length; k++) {
       const c = v[k];
-      if (this.spec.shortValue?.includes(c))
-        return k === v.length - 1 ? this.takeValue(`-${c}`) : null;
+      if (this.spec.shortValue?.includes(c)) {
+        return k === v.length - 1
+          ? this.takeValue(`-${c}`)
+          : this.checkValue(`-${c}`, v.slice(k + 1));
+      }
       if (!this.spec.short?.includes(c))
         return `${this.program} option -${c} is not on the read-only allow-list`;
     }
