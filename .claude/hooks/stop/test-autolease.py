@@ -292,6 +292,11 @@ check(
     "auto-lease: named by live task t1; previous: auto-lease: named by live task t2",
 )
 check(
+    "auto_lease_note: a longer task id's marker (t10) is not cut by task t1's marker",
+    LH.auto_lease_note("t1", {"lastnote": "auto-lease: named by live task t10"}),
+    "auto-lease: named by live task t1; previous: auto-lease: named by live task t10",
+)
+check(
     "a runner-hold token after other words is never auto-leased",
     LH.auto_lease_candidates(
         [dict(rec(H), text="watch the edge runner-hold:prod")],

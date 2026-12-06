@@ -340,6 +340,13 @@ def test_a_config_variable_joins_the_key(repo, monkeypatch, tmp_path):
         (["log", "--format=%cr"], False),
         (["log", "-g"], False),
         (["rev-parse", "HEAD@{1}"], False),
+        # Review 6b1924a2.1: a status behind describe, and a file the state key does not cover.
+        (["describe", "--dirty"], False),
+        (["describe", "--broken"], False),
+        (["describe", "--tags", "HEAD"], True),
+        (["config", "--file", "x.cfg", "--get", "a.b"], False),
+        (["config", "--file=x.cfg", "--get", "a.b"], False),
+        (["config", "--blob", "HEAD:c", "--get", "a.b"], False),
         ([], False),
     ],
 )

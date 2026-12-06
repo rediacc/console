@@ -25,6 +25,7 @@ import sys
 
 import pytest
 
+from rediacc_hooks import guards
 from rediacc_hooks.tests import wlfix
 from rediacc_hooks.tests.test_review_commit_hook import HOOK, World
 from rediacc_hooks.tests.test_wl_retro import boundary, compact, ledger_rows
@@ -797,3 +798,16 @@ def test_operation_in_progress_is_empty_when_git_errors_or_times_out(tmp_path, m
     assert G.operation_in_progress(repo) == ""
     monkeypatch.setattr(G, "run_git", lambda *_a, **_k: (0, "", ""))
     assert G.operation_in_progress(repo) == ""
+
+
+def test_pull_rebase_args_skip_an_options_separate_value():
+    """Review 6cb9a004.1: `git pull --rebase -X theirs origin old` rebases onto origin/old, not `theirs/origin`."""
+    guard = guards.load("block_rebase_over_foreign_dirt")
+    assert guard.pull_rebase_args(["--rebase", "-X", "theirs", "origin", "old"]) == ["origin/old"]
+    assert guard.pull_rebase_args(["--rebase", "--strategy", "ours", "origin", "old"]) == [
+        "origin/old"
+    ]
+    # CONTROL: the plain and `=value` spellings are unchanged.
+    assert guard.pull_rebase_args(["--rebase", "origin", "old"]) == ["origin/old"]
+    assert guard.pull_rebase_args(["--rebase", "-Xtheirs", "origin", "old"]) == ["origin/old"]
+    assert guard.pull_rebase_args(["--rebase", "--depth=1", "origin"]) == []

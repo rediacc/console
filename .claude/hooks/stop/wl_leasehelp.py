@@ -182,7 +182,8 @@ def auto_lease_note(task_id, rec):
     marker = "auto-lease: named by live task %s" % task_id
     prev = str((rec or {}).get("lastnote") or "").strip()
     # A re-lease by the same task finds its own marker in `prev`: drop the marker (and any nested copies) and keep the real earlier note under it.
-    while prev.startswith(marker):
+    # The marker ends at a boundary: `... task t10` is another task's marker, not this task's `t1` followed by `0` (review 4e49fcfe.1).
+    while prev.startswith(marker) and (len(prev) == len(marker) or prev[len(marker)] in "; \t\n"):
         prev = prev[len(marker) :].lstrip(";").strip()
         if prev.startswith("previous:"):
             prev = prev[len("previous:") :].strip()

@@ -200,10 +200,40 @@ def pull_rebases(args):
     return False
 
 
+# `git pull` options whose value is the NEXT word when spelled apart (`-X theirs`); the `=value` and attached forms are one word.
+PULL_VALUE_WORDS = frozenset(
+    (
+        "-s",
+        "--strategy",
+        "-X",
+        "--strategy-option",
+        "-j",
+        "--jobs",
+        "-o",
+        "--server-option",
+        "--depth",
+        "--deepen",
+        "--shallow-since",
+        "--shallow-exclude",
+        "--upload-pack",
+        "--negotiation-tip",
+        "--cleanup",
+        "--refmap",
+    )
+)
+
+
 def pull_rebase_args(args):
     """The `git rebase` operands standing for the rebase `git pull --rebase <args>` would start: `<remote>/<branch>` when the pull names both, else none (the rebase then reads `@{upstream}`)."""
     head = args[: args.index("--")] if "--" in args else args
-    operands = [a for a in head if not a.startswith("-")]
+    operands: list = []
+    words = iter(head)
+    for word in words:
+        if word in PULL_VALUE_WORDS:
+            # `-X theirs origin old`: the option's value is not the remote (review 6cb9a004.1).
+            next(words, None)
+        elif not word.startswith("-"):
+            operands.append(word)
     if len(operands) >= 2:
         branch = operands[1].lstrip("+").removeprefix("refs/heads/")
         return ["%s/%s" % (operands[0], branch)]

@@ -701,6 +701,11 @@ def git_cacheable(args):
             return False
         if any(w in a for w in _GIT_CLOCK_WORDS):
             return False
+        # A query that reads the working tree or a file outside the state key (review 6b1924a2.1): `describe --dirty/--broken` runs a status, `config --file/-f/--blob` reads an arbitrary file.
+        if sub == "describe" and a.split("=", 1)[0] in ("--dirty", "--broken"):
+            return False
+        if sub == "config" and a.split("=", 1)[0] in ("--file", "-f", "--blob"):
+            return False
     return True
 
 
