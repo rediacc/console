@@ -15,7 +15,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ProofFinding } from './judge.ts';
+import type { ProofFinding } from './check.ts';
 import { hash12 } from './normalize.ts';
 import type { Reader } from './resolve.ts';
 import type { StaleSection } from './triage.ts';

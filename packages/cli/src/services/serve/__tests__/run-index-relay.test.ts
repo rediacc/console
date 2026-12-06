@@ -54,7 +54,7 @@ describe('the relayed stream stamps seq', () => {
       ...stream.relay({ type: 'step_done', name: 'a', duration_ms: 1 }),
       stream.jobStarted('job-1'),
     ];
-    const polled = stream.polled([
+    const polled = stream.polled<{ line: number; event: WireEvent }>([
       { line: 4, event: { type: 'step_start', name: 'b' } },
       { line: 5, event: { type: 'step_done', name: 'b', duration_ms: 2 } },
     ]);

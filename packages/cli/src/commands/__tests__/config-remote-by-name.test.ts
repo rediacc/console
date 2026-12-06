@@ -258,7 +258,12 @@ describe('rdc vault enable --name', () => {
 });
 
 describe('a 409 config_name_taken from the config server', () => {
-  const remote = { apiUrl: 'https://account.example.com', storeId: STORE_ID, configId: LOCAL_ID };
+  const remote = {
+    apiUrl: 'https://account.example.com',
+    storeId: STORE_ID,
+    configId: LOCAL_ID,
+    storageKeyId: 'sk-1',
+  };
 
   it('maps to the typed refusal carrying the other id from the body', () => {
     const mapped = classifyFetchError(

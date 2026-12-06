@@ -56,6 +56,10 @@ export interface RenetEvent {
   started_at_ms?: number;
   /** Where the step spends its time; a renet step without one is the machine's. */
   place?: 'account' | 'routing' | 'executor' | 'network' | 'machine';
+  /** `step_retry`: the attempt now starting (1-based), of how many, and why the last one failed (wire.ts). */
+  attempt?: number;
+  max_attempts?: number;
+  reason?: string;
 }
 
 /**

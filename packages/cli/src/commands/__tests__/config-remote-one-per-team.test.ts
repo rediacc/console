@@ -228,7 +228,12 @@ describe('`rdc vault enable` against a team that already holds a config', () => 
 });
 
 describe('a 409 from the config server', () => {
-  const remote = { apiUrl: 'https://account.example.com', storeId: STORE_ID, configId: LOCAL_ID };
+  const remote = {
+    apiUrl: 'https://account.example.com',
+    storeId: STORE_ID,
+    configId: LOCAL_ID,
+    storageKeyId: 'sk-1',
+  };
 
   it('config_exists_for_team maps to the typed refusal carrying the existing id from the body', () => {
     const mapped = classifyFetchError(

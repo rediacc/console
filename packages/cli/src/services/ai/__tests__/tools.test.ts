@@ -230,8 +230,8 @@ describe('describe_command (R19)', () => {
     const tool = tools[DESCRIBE_COMMAND_TOOL];
     expect(tool).toBeDefined();
     const out = (await tool.execute?.(
-      { path: 'advisory check' },
-      { toolCallId: 'c1', messages: [] }
+      { path: 'advisory check' } as never,
+      { toolCallId: 'c1', messages: [] } as never
     )) as { status: string; kind: string; text: string };
     expect(out.status).toBe('ok');
     expect(out.text).toContain('rdc advisory check');
@@ -239,7 +239,7 @@ describe('describe_command (R19)', () => {
   });
 
   it('states in its description that a path with no close group gets the group list', () => {
-    const tools = buildAiTools(contextOf({}));
+    const tools = buildAiTools(contextOf({ run: recorder().run }));
     const description = tools[DESCRIBE_COMMAND_TOOL].description ?? '';
     expect(description).toMatch(/nearest group[^.]*(otherwise|else|none)[^.]*list/i);
   });

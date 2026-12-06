@@ -643,7 +643,7 @@ export function i18nJsonInstances(cfg: {
 }): RuleInstance[] {
   const scopedLocales = Object.keys(cfg.localeUntranslatedPatterns ?? {});
   for (const lang of scopedLocales)
-    if (!NON_ENGLISH_LOCALES.includes(lang))
+    if (!(NON_ENGLISH_LOCALES as readonly string[]).includes(lang))
       throw new Error(
         `localeUntranslatedPatterns names '${lang}', which is not a non-English locale in @rediacc/locales`
       );

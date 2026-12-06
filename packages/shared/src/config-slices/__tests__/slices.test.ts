@@ -337,7 +337,7 @@ describe('cuttableLeaves', () => {
     const { leaves } = cuttableLeaves(leafPointersOf(sections), sections);
     expect(leaves).not.toContain('/repositories');
     const opened = fromFullConfig(await open(leaves));
-    expect(opened.resources.repositories).toEqual({});
+    expect(opened.resources?.repositories).toEqual({});
   });
 
   it('names a resource the document lacks absent, and cuts the ones it holds', () => {

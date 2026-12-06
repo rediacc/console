@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
@@ -148,7 +149,10 @@ describe('regionEndpoints', () => {
 
   // Review f29af784.3: the checkIds doc comment named only `health:` after `account-api-` and `bench-account-api-` joined the refusals.
   it('the checkIds doc comment names every reserved prefix', () => {
-    const source = readFileSync(new URL('../targets.ts', import.meta.url), 'utf8');
+    const source = readFileSync(
+      fileURLToPath(new URL('../targets.ts', import.meta.url).href),
+      'utf8'
+    );
     const list = /const RESERVED_PREFIXES = \[([^\]]*)\]/.exec(source);
     const doc = /\/\*\*([^*]|\*(?!\/))*\*\/\s*function checkIds\(/.exec(source);
     expect(list, 'RESERVED_PREFIXES is not a literal array in targets.ts').not.toBeNull();
