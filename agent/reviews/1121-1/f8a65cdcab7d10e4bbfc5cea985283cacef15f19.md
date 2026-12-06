@@ -22,13 +22,13 @@ Body-Sig: c410cc2145b1bca7
 Anchor: in-diff
 Claim: The 'override injected below the agent boundary' step passes whenever the command exits nonzero, and an honored override also exits nonzero (term connect to unreachable 10.255.255.1), so the step cannot detect the override being honored.
 Class: security
-Resolution: open
+Resolution: fixed d42013763fcea47b27571154892518f8e93e1afc | d778be9d 2026-12-06T11:40:21Z
 
 ### f8a65cdc.2 [high] .github/workflows/ci-windows.yml:63
 Anchor: in-diff
 Claim: The agent-guard refusal step treats any nonzero exit as a refusal, so it still passes when the connect fails for another reason (unreachable 10.255.255.1, or the unchecked machine add at line 62 failed), without the refusal being reached or checked.
 Class: security
-Resolution: open
+Resolution: fixed d42013763fcea47b27571154892518f8e93e1afc | d778be9d 2026-12-06T11:40:21Z
 
 ### f8a65cdc.3 [low] .github/workflows/ci-windows.yml:81
 Anchor: in-diff

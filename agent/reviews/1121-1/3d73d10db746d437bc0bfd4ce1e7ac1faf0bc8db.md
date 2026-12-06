@@ -22,4 +22,4 @@ Body-Sig: 982fe869ef1c0185
 Anchor: in-diff
 Claim: The new unknown-locale guard (throws when localeUntranslatedPatterns names a code outside NON_ENGLISH_LOCALES) and the per-locale scoping of the it no-untranslated-values rule have no committed test; the commit says the probe was deliberately not committed, so a regression that drops the scoped rule or the throw would pass every check.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 5c45aecafa5104d029b2b9f01216e7fee0c9d211 | d778be9d 2026-12-06T11:37:41Z
