@@ -386,8 +386,12 @@ describe('SFTPClient.connect IPv6 retry', () => {
       ).connect();
       const down = byHost({ [v4]: 'unreachable', [v6]: 'unreachable' });
       const client = seamedSftpClient({ ...base, host: v4, ipv6: v6 }, down.create, noAaaa);
-      await expect(client.connect()).rejects.toBeInstanceOf(SshConnectError);
+      const error = await client.connect().catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(SshConnectError);
       expect(down.tried).toEqual([v6, v4]);
+      // The learned IPv6 failure rides on the thrown error (withIpv6Attempt), not only the dial order (review a3d0b476.1).
+      expect((error as SshConnectError).ipv6Attempt?.host).toBe(v6);
+      expect((error as SshConnectError).message).toContain(v6);
     });
 
     it('is dropped when the recorded IPv6 changed since it was learned', async () => {
