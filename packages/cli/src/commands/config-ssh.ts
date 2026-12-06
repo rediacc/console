@@ -19,25 +19,49 @@ function fingerprintOf(blob: Buffer): string {
   return `SHA256:${createHash('sha256').update(blob).digest('base64').replace(/=+$/, '')}`;
 }
 
-/** The public half to print: the stored line when present, else derived in-process from the private key. Never returns private material. */
+const PUBLIC_KEY_TYPES = new Set([
+  'ssh-ed25519',
+  'ssh-rsa',
+  'ssh-dss',
+  'ecdsa-sha2-nistp256',
+  'ecdsa-sha2-nistp384',
+  'ecdsa-sha2-nistp521',
+  'sk-ssh-ed25519@openssh.com',
+  'sk-ecdsa-sha2-nistp256@openssh.com',
+]);
+
+/** The blob of a stored line only when it is a single OpenSSH public-key line: known type, strict base64 body whose embedded type string matches. */
+function storedPublicBlob(stored: string): { blob: Buffer } | undefined {
+  if (/PRIVATE KEY|[\r\n]/.test(stored)) return undefined;
+  const [type, b64] = stored.split(/\s+/);
+  if (!type || !b64 || !PUBLIC_KEY_TYPES.has(type)) return undefined;
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64) || b64.length % 4 !== 0) return undefined;
+  const blob = Buffer.from(b64, 'base64');
+  if (blob.length < 4) return undefined;
+  const len = blob.readUInt32BE(0);
+  if (len !== type.length || blob.subarray(4, 4 + len).toString('latin1') !== type)
+    return undefined;
+  return { blob };
+}
+
+/** The public half to print: the stored line when it is a valid public key, else derived in-process from the private key, else `unavailable`. Never returns private material. */
 function publicKeyInfo(privateKey: string, storedPublicKey: string | undefined): PublicKeyInfo {
-  const stored = storedPublicKey?.trim();
-  if (stored) {
-    const [type, b64] = stored.split(/\s+/);
-    if (type && b64) {
-      return { publicKey: stored, fingerprint: fingerprintOf(Buffer.from(b64, 'base64')) };
-    }
+  const unavailable = { publicKey: PUBLIC_KEY_UNAVAILABLE, fingerprint: PUBLIC_KEY_UNAVAILABLE };
+  try {
+    const stored = storedPublicKey?.trim();
+    const hit = stored ? storedPublicBlob(stored) : undefined;
+    if (stored && hit) return { publicKey: stored, fingerprint: fingerprintOf(hit.blob) };
+    const parsed = ssh2.utils.parseKey(privateKey);
+    const first = Array.isArray(parsed) ? parsed[0] : parsed;
+    if (first === undefined || first instanceof Error) return unavailable;
+    const blob = first.getPublicSSH();
+    return {
+      publicKey: `${first.type} ${blob.toString('base64')}`,
+      fingerprint: fingerprintOf(blob),
+    };
+  } catch {
+    return unavailable;
   }
-  const parsed = ssh2.utils.parseKey(privateKey);
-  const first = Array.isArray(parsed) ? parsed[0] : parsed;
-  if (first === undefined || first instanceof Error) {
-    return { publicKey: PUBLIC_KEY_UNAVAILABLE, fingerprint: PUBLIC_KEY_UNAVAILABLE };
-  }
-  const blob = first.getPublicSSH();
-  return {
-    publicKey: `${first.type} ${blob.toString('base64')}`,
-    fingerprint: fingerprintOf(blob),
-  };
 }
 
 /**
@@ -107,7 +131,10 @@ export function registerSSHCommands(config: Command, program: Command): void {
               info = publicKeyInfo(sshCreds.privateKey, sshCreds.publicKey);
             }
           } catch {
-            // No resource state available
+            // No resource state, or the key could not be read: an embedded key is reported, never silently dropped.
+            if (hasEmbedded) {
+              info = { publicKey: PUBLIC_KEY_UNAVAILABLE, fingerprint: PUBLIC_KEY_UNAVAILABLE };
+            }
           }
         }
 
