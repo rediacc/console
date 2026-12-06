@@ -2546,6 +2546,81 @@ def test_batch_defers_a_dirty_lease_and_lands_the_rest(repo, tmp_path):
     assert "1 lease(s) landed, 1 deferred (l2)" in summary, summary
 
 
+def held_for(*ids, item="ab12cd34", reason="metering waits"):
+    """A `hold_of` seam: the named leases read as held for `item`."""
+    return lambda lease_id: "held for #%s: %s" % (item, reason) if lease_id in ids else ""
+
+
+def test_batch_defers_a_named_lease_with_an_open_hold_before_any_pick(repo, tmp_path):
+    """Lease d778be9d-761 (held) was picked by `land --batch` naming it; only `--batch-all` read the hold."""
+    gates, _runs = fake_gates(tmp_path)
+    one, _calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([one, two[0]], gates=gates, hold_of=held_for("l2"))
+    assert rc == 1, lines
+    assert "deferred: lease l2 is held for #ab12cd34: metering waits" in lines, lines
+    assert (repo / "f1.txt").is_file()
+    assert not (repo / "f2.txt").exists()
+    assert two[1].ran == []
+    summary = [line for line in lines if line.startswith("batch: ")][-1]
+    assert "1 lease(s) landed, 1 deferred (l2)" in summary, summary
+
+
+def test_batch_of_only_a_held_lease_lands_nothing_and_exits_1(repo, tmp_path):
+    gates, runs = fake_gates(tmp_path)
+    head = sh(repo, "rev-parse", "HEAD")
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=gates, hold_of=held_for("l2"))
+    assert rc == 1
+    assert "deferred: lease l2 is held for #ab12cd34: metering waits" in lines, lines
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert runs.rows() == []
+
+
+def test_control_batch_an_unheld_lease_lands_and_a_released_hold_reads_as_none(repo, tmp_path):
+    gates, _runs = fake_gates(tmp_path)
+    one, _calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one], gates=gates, hold_of=held_for())
+    assert rc == 0, lines
+    assert not [line for line in lines if " is held for " in line], lines
+    assert (repo / "f1.txt").is_file()
+
+
+def test_open_hold_text_reads_the_hold_row_an_item_closed_hold_does_not_block(repo, monkeypatch):
+    rows = {
+        "open": {"item": "ab12cd34", "reason": "r", "open": True, "note": ""},
+        "never": {"item": "x", "reason": "superseded", "open": True, "note": ""},
+        "closed": {"item": "ab12cd34", "reason": "r", "open": False, "note": "item closed"},
+    }
+    monkeypatch.setattr(lease, "_main_checkout", lambda live: live)
+    monkeypatch.setattr(lease, "_read_world", lambda _root: None)
+    monkeypatch.setattr(lease, "_hold_row", lambda _world, lease_id: rows.get(lease_id))
+    assert run.open_hold_text(repo, "open") == "held for #ab12cd34: r"
+    assert run.open_hold_text(repo, "never") == "held for #x: superseded"
+    assert run.open_hold_text(repo, "closed") == ""
+    assert run.open_hold_text(repo, "nohold") == ""
+
+
+def test_all_refuses_a_lease_with_an_open_hold_and_picks_nothing(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = Calls(repo)
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_all(
+        repo,
+        [sha],
+        calls,
+        messages={sha: boxed_message()},
+        box_text=lambda _p, _s: BOX_TEXT,
+        hold_of=held_for("lease1"),
+    )
+    assert rc == 1, lines
+    assert (
+        "refused: lease lease1 is held for #ab12cd34: metering waits; nothing was picked" in lines
+    )
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert calls.ran == []
+
+
 REFUSED_WHY = (
     "0f0d1c8aaf01: Plan-Box names PLAN-config-sealed-local.md#dac78187, which is no open box of "
     "agent/plans/PLAN-config-sealed-local.md"

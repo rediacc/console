@@ -746,6 +746,29 @@ def test_a_lease_held_again_after_its_requeue_stays_listed_and_the_drain_ends(co
     assert set(lq.deferred_leases(common)) == {"a-1"}
 
 
+def test_a_held_lease_stays_listed_with_the_hold_reason_and_is_not_requeued(common):
+    """A named lease whose hold is open is deferred by the batch; the queue lists it with the reason and no requeue loop follows."""
+    open_area(common, "pkg:x")
+    (common / "rediacc-worktrees").mkdir()
+    (common / "rediacc-worktrees" / "a-1.json").write_text("{}")
+    calls = []
+
+    def batch(entry, path):
+        calls.append(entry["ids"])
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("deferred: lease a-1 is held for #ab12cd34: metering waits\n")
+            out.write("batch: 0 lease(s) landed, 1 deferred (a-1); nothing is picked\n")
+        return 1
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1"]], "no requeue while the hold stands, even with an open area"
+    assert list(lq.fold(common)) == [1]
+    listed = lq.deferred_leases(common)
+    assert set(listed) == {"a-1"}
+    assert listed["a-1"]["why"] == "is held for #ab12cd34: metering waits", listed
+
+
 class CodeAfter:
     """An identity seam that reads "old" until `n` batches have run, then "new"."""
 

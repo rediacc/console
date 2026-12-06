@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import hashlib
+import importlib
 import json
 import os
 import pathlib
@@ -1851,6 +1852,22 @@ def _tick_commit_lines(paths):
     ]
 
 
+def open_hold_text(live, lease_id):
+    """`held for #<item>: <reason>` while `lease_id` has an open hold (never, broken, needs-decision, or its item still open), else "". The reader `--batch-all` selects by (`worktree_lease._hold_row`), so a lease named by hand is judged by the same row; a world that cannot be read holds nothing."""
+    lease = importlib.import_module(
+        "rediacc_ci.dev.worktree_lease"
+    )  # it imports this module, so the import waits for the call
+    try:
+        root = lease._main_checkout(live)
+        with lease._project_env(root):
+            row = lease._hold_row(lease._read_world(root), lease_id)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return ""
+    if not row or not row.get("open"):
+        return ""
+    return "held for #%s: %s" % (row.get("item") or "?", row.get("reason") or "")
+
+
 def land_all(
     plan: LandPlan,
     me,
@@ -1868,12 +1885,17 @@ def land_all(
     records_dir=None,
     bench_unapplied=(),
     holds=None,
+    hold_of=None,
 ) -> int:
     """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, ticks, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
 
     Refused before anything runs: a dirty lease (`lease_dirty`, the status rows the caller read; a row that is only the lease's own staged gitlink at its own submodule tip is exempt, `_own_gitlink`), a pick, sequencer, merge or rebase in progress, a staged change, and another live land still holding the land lock after `LAND_WAIT` seconds in the queue. The lock holds this pid for the picks and generate, is released for the check, and is taken again for ticks, after-picks, review-commit and gc; it is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
     """
     run = Runner(emit)
+    held_why = (hold_of or (lambda i: open_hold_text(plan.live, i)))(plan.lease_id)
+    if held_why:
+        emit("refused: lease %s is %s; nothing was picked" % (plan.lease_id, held_why))
+        return 1
     dirs = [plan.live, *(d for _k, d, _s in plan.subs)]
     lease_dirty = foreign_dirty(plan, lease_dirty, emit)
     if lease_dirty:
@@ -2094,6 +2116,7 @@ def land_batch(
     records_dir=None,
     bench_unapplied=(),
     holds=None,
+    hold_of=None,
 ) -> int:
     """`./run.sh worktree land --batch <id>... --all --me <me>` and `--batch-all`: the preflight, the cached base, every lease's picks in order, one generate, one cycle (each lease's accept commands and ONE run of the touched gates), then per green lease its ticks, review-commit and gc around one after-picks, the red delta and the green marker. Returns 0 only when every lease landed green and every step passed. `gates` (a `GateCommands`) defaults to `GATES`.
 
@@ -2117,6 +2140,21 @@ def land_batch(
     if len(lives) != 1:
         emit("refused: the leases land into different checkouts (%s)" % ", ".join(sorted(lives)))
         return 1
+    # A named lease whose hold is open is deferred before any pick, as `--batch-all` already skips it (`hold_of(id)` -> the `held for #<item>: <reason>` text, or "").
+    reader = hold_of or (lambda i: open_hold_text(leases[0].plan.live, i))
+    parked = []
+    for item in leases:
+        held_why = reader(item.plan.lease_id)
+        if held_why:
+            parked.append(item.plan.lease_id)
+            emit("deferred: lease %s is %s" % (item.plan.lease_id, held_why))
+    leases = [item for item in leases if item.plan.lease_id not in parked]
+    if not leases:
+        emit(
+            "batch: 0 lease(s) landed, %d deferred (%s); nothing is picked"
+            % (len(parked), " ".join(parked))
+        )
+        return 1
     # The lease's own staged gitlink is no uncommitted work: the landing commits it after the submodule picks (lease d778be9d-706).
     leases = [
         item._replace(lease_dirty=foreign_dirty(item.plan, item.lease_dirty, emit))
@@ -2125,7 +2163,10 @@ def land_batch(
         for item in leases
     ]
     # Item #78ffd3fa: a dirty or mid-rebase lease is deferred alone, and the rest of the batch lands; finding #00f1f59a: so is a lease whose commits `land_plan` refused.
-    dirty = [item.plan.lease_id for item in leases if item.lease_dirty or item.refused]
+    dirty = [
+        *parked,
+        *(item.plan.lease_id for item in leases if item.lease_dirty or item.refused),
+    ]
     for item in leases:
         if item.refused:
             emit("deferred: lease %s: refused for landing: %s" % (item.plan.lease_id, item.refused))
