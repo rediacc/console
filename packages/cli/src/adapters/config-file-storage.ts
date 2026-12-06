@@ -219,13 +219,19 @@ export class ConfigFileStorage {
   }
 
   private migrationContext(): MigrationContext {
+    // One answer per migration run: the unchecked resolver never fills the password cache, so without this every blob decrypt would prompt again.
+    let password: Promise<string> | undefined;
     return {
       // A v2-era file has no v2 verifier to check against; the blob's own decrypt rejects a wrong password.
-      getMasterPassword: async () => {
-        const { resolveUncheckedMasterPassword } = await import(
-          '../services/core/master-password.js'
+      getMasterPassword: () => {
+        password ??= import('../services/core/master-password.js').then((mp) =>
+          mp.resolveUncheckedMasterPassword()
         );
-        return resolveUncheckedMasterPassword();
+        // A rejected prompt is not remembered, so a retry within the run asks again.
+        password.catch(() => {
+          password = undefined;
+        });
+        return password;
       },
       // The v2 compound-blob unpack needs AES-GCM. The schema package is runtime-portable and carries no crypto provider, so the host injects one.
       decryptLegacyBlob: (data, password) => nodeCryptoProvider.decrypt(data, password),
@@ -387,13 +393,17 @@ export class ConfigFileStorage {
     this.cache.set(name, encrypted);
 
     if (previousText !== null && sealIdentity(previous) !== sealIdentity(encrypted.encryption)) {
-      try {
-        await writeBackup(this.getBackupPath(name), content);
-      } catch (error) {
-        // The `.bak` still holds the pre-seal bytes: a copy that stays one rename away from plaintext is worse than no copy, so drop it before the failure surfaces.
-        await removeIfPresent(this.getBackupPath(name)).catch(() => undefined);
-        throw error;
-      }
+      await this.overwriteBackup(name, content);
+    }
+  }
+
+  /** Overwrite `.bak` with the new bytes. A failed write drops the stale `.bak` first: it still holds the pre-seal bytes, and a copy that stays one rename away from plaintext is worse than none. */
+  private async overwriteBackup(name: string, content: string): Promise<void> {
+    try {
+      await writeBackup(this.getBackupPath(name), content);
+    } catch (error) {
+      await removeIfPresent(this.getBackupPath(name)).catch(() => undefined);
+      throw error;
     }
   }
 
