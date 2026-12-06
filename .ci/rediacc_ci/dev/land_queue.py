@@ -189,6 +189,27 @@ def lease_repair_trailers(common, ids):
     return areas
 
 
+def empty_leases(common, ids):
+    """The ids among `ids` whose lease record (tree and per-repo base, as `lease_repair_trailers` reads it) shows no commit beyond its base in the console tree or in any submodule. A lease with no record or no tree is not named here (its batch refuses it by name), and a log git cannot read leaves the lease unnamed, since `lease_repair_trailers` already refuses that enqueue by name."""
+    empty = []
+    for lease_id in ids:
+        found = lease_tree_bases(common, lease_id)
+        if found is None or not found[0].is_dir():
+            continue
+        tree, bases = found
+        counts = []
+        for repo, base in sorted(bases.items()):
+            out = git_bounded.run(
+                ["git", "-C", str(tree / repo), "rev-list", "--count", "%s..HEAD" % base],
+                capture_output=True,
+                text=True,
+            )
+            counts.append(int(out.stdout.strip() or 1) if out.returncode == 0 else 1)
+        if counts and not any(counts):
+            empty.append(lease_id)
+    return empty
+
+
 def _git_names(cwd, *args):
     """The path lines `git -C <cwd> <args>` prints, as a set; RuntimeError names a failed git."""
     out = git_bounded.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
@@ -472,8 +493,9 @@ def enqueue(
     trailers=None,
     shared=None,
     resolved=None,
+    empty=None,
 ):
-    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued."""
+    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue."""
     common = pathlib.Path(common)
     root = paths.repo_root()
     if then:
@@ -495,6 +517,12 @@ def enqueue(
                     else "no area open",
                 )
             )
+    nothing = (empty_leases if empty is None else empty)(common, ids)
+    if nothing:
+        raise QueueRefusedError(
+            "lease %s holds no commit beyond the live branch, so nothing was queued: commit in the lease first"
+            % ", ".join(nothing)
+        )
     try:
         repairs = set((trailers or lease_repair_trailers)(common, ids))
     except RuntimeError as exc:
@@ -835,7 +863,10 @@ def _hand_line(lease_id, paths_in_conflict):
 
 
 def _retry_conflicts(common, n, entry, deferred, run_refresh):
-    """THE AUTOMATIC RESOLVE-AND-RETRY (operator ruling #8c525042 item 1). Each lease of the batch `n` deferred on a pick conflict (`conflict_paths`) is refreshed onto the live tip with `run_refresh(entry, id, log)` (`default_refresh`), outside the queue lock. A rebase that finishes is queued again as one new entry of the batch's session, checkout and env names, marked `retry`, which `_start_order` starts after the live repairs and ahead of every other pending entry. A rebase that conflicts is recorded deferred with a `needs-hand-resolution:` reason naming its paths and the `refresh <id> --resolve` command, and the drainer never resolves it itself. A refresh refused for another reason (a dirty lease, the land lock) leaves the deferral as it was and its line says why. A lease whose last enqueue was itself such a retry is not refreshed again: it stays listed with the reason of its second conflict. Returns the new entry number or None; the hand-off writes `<n>.retry.log`."""
+    """THE AUTOMATIC RESOLVE-AND-RETRY (operator ruling #8c525042 item 1). Each lease of the batch `n` deferred on a pick conflict (`conflict_paths`) is refreshed onto the live tip with `run_refresh(entry, id, log)` (`default_refresh`), outside the queue lock.
+    A rebase that finishes is queued again as one new entry of the batch's session, checkout and env names, marked `retry`, which `_start_order` starts after the live repairs and ahead of every other pending entry.
+    A rebase that conflicts is recorded deferred with a `needs-hand-resolution:` reason naming its paths and the `refresh <id> --resolve` command, and the drainer never resolves it itself. A refresh refused for another reason (a dirty lease, the land lock) leaves the deferral as it was and its line says why.
+    A lease whose last enqueue was itself such a retry is not refreshed again: it stays listed with the reason of its second conflict. Returns the new entry number or None; the hand-off writes `<n>.retry.log`."""
     conflicts = {i: p for i, p in ((i, conflict_paths(w)) for i, w in deferred.items()) if p}
     if not conflicts:
         return None

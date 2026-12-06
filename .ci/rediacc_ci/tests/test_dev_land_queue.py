@@ -1295,3 +1295,49 @@ def test_a_newer_green_marker_supersedes_a_pending_run_and_runs_never_overlap(co
     assert ci.runs == ["m1", "m3"], "m2 was superseded before it started"
     drainer_log = (common / lq.LOG_DIR / lq.DRAINER_LOG).read_text(encoding="utf-8")
     assert "pending run for marker m2 (entry 2) is superseded by marker m3 (entry 3)" in drainer_log
+
+
+# ---- an empty lease is not queued (item #91a8733a)
+
+
+def _run_git(cwd, *args):
+    subprocess.run(
+        ["git", "-C", str(cwd), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+        check=True,
+        capture_output=True,
+    )
+
+
+@pytest.fixture
+def live_with_lease(common, tmp_path):
+    """A live repo, a detached lease tree at its tip with a record."""
+    live = tmp_path / "live"
+    live.mkdir()
+    _run_git(live, "init", "-q")
+    (live / "f").write_text("x")
+    _run_git(live, "add", "f")
+    _run_git(live, "commit", "-q", "-m", "base")
+    tree = tmp_path / "lease"
+    _run_git(live, "worktree", "add", "-q", "--detach", str(tree))
+    base = subprocess.run(
+        ["git", "-C", str(live), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    record = common / lq.RECORD_DIR
+    record.mkdir()
+    (record / "x-1.json").write_text(json.dumps({"path": str(tree), "base": {".": base}}))
+    return tree
+
+
+@pytest.mark.usefixtures("live_with_lease")
+def test_an_empty_lease_is_refused_and_no_entry_is_written(common):
+    with pytest.raises(lq.QueueRefusedError, match=r"x-1.*commit in the lease first"):
+        lq.enqueue(common, ["x-1"], "me", None, spawn=no_spawn)
+    assert lq.fold(common) == {}
+
+
+def test_control_a_lease_with_one_commit_still_queues(common, live_with_lease):
+    (live_with_lease / "g").write_text("y")
+    _run_git(live_with_lease, "add", "g")
+    _run_git(live_with_lease, "commit", "-q", "-m", "work")
+    n = lq.enqueue(common, ["x-1"], "me", None, spawn=lambda _c: None)
+    assert lq.fold(common)[n]["ids"] == ["x-1"]
