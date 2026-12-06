@@ -8,7 +8,9 @@ WHY A FILE. `.claude/rediacc_hooks/guards/block_writer_brief.py` refuses a write
 
 WHAT A ROW SAYS. Per lease with a record and a tree: `changed` (the paths its unlanded commits touch, `wl_worktrees.lease_commits` deciding what is unlanded), `dirty` (the paths `git status` lists in each of its repositories), both repo-relative from the console root, a submodule's paths prefixed with the submodule; `status` and `why`; the raw `hold`, with `never` true when its reason starts `do not land` or the hold carries a `never` field.
 
-THE STATUS. `finished` when the harness's finished marker exists (`<common>/rediacc-worktrees/<id>.finished`) or every agent whose transcript names the lease path has the harness's own finished mark; `writing` when an agent without that mark names the path in a transcript that moved within WRITER_WINDOW_S, or when nothing names it and the lease is younger than START_GRACE_S (its writer may not have printed the path yet); `idle` otherwise, a lease no writer is seen in. The guard treats `finished` and `idle` alike: waiting to land.
+THE STATUS. `finished` when the harness's finished marker exists (`<common>/rediacc-worktrees/<id>.finished`) or every agent whose brief names the lease path has the harness's own finished mark; `writing` when an agent without that mark names the path in its brief and its transcript moved within WRITER_WINDOW_S, or when nothing names it and the lease is younger than START_GRACE_S (its writer may not be spawned yet); `idle` otherwise, a lease no writer is seen in. The guard treats `finished` and `idle` alike: waiting to land.
+
+THE WRITER IS THE BRIEF'S. A lease's writer is the agent whose brief (the transcript's first user record, `wl_leasehelp.first_prompt`) names the lease path; a path met later in the transcript is not a claim. On 2026-12-06 a process listing in the tool output of the writer briefed for lease d778be9d-676 named the tree of d778be9d-677, cut a moment after it, and the spawn guard refused a brief because 677 read as still being written by that agent, while 677's own writer had finished (#a4d61223). A refused spawn writes no transcript, so it names no lease.
 
 `Owns: tbd`. A writer briefed `Owns: tbd -- <area>` starts with no file list, so its commits name what they touched: `owns_check` refuses a lease commit whose writer's first prompt carries that line and whose message has no `Owns-Reported:` line. The writer is found the same way as above. It answers 0 when no writer is found; the land is the backstop then.
 
@@ -39,15 +41,12 @@ HOLD_SUFFIX = ".hold"
 FINISHED_SUFFIX = ".finished"
 # An agent with no finished mark whose transcript has not moved for this long is not counted as a writer.
 WRITER_WINDOW_S = 3 * 3600
-# A lease this young that no transcript names yet may still have its writer starting.
+# A lease this young that no brief names yet may still have its writer starting.
 START_GRACE_S = 600
 WRITING = "writing"
 FINISHED = "finished"
 IDLE = "idle"
 NEVER_LAND_PREFIX = "do not land"
-# The largest transcript read whole when looking for a lease path.
-TRANSCRIPT_MAX_BYTES = 64 * 1024 * 1024
-
 OWNS_TBD_RE = re.compile(r"(?mi)^Owns:[ \t]*tbd[ \t]+--[ \t]*(\S.*?)[ \t]*$")
 OWNS_REPORTED_RE = re.compile(r"(?m)^Owns-Reported:[ \t]*\S")
 
@@ -187,17 +186,13 @@ def _needle_re(needles):
 
 
 def _names(jsonl, pattern):
-    """The lease paths (bytes) `pattern` finds in the transcript."""
-    try:
-        with open(jsonl, "rb") as fh:
-            data = fh.read(TRANSCRIPT_MAX_BYTES)
-    except OSError:
-        return set()
-    return set(pattern.findall(data))
+    """The lease paths (bytes) `pattern` finds in the transcript's brief, its first user record: the tool output that follows names other leases' trees too (a process listing, `worktree leases`), and that is not a claim (#a4d61223)."""
+    brief = _stop("wl_leasehelp").first_prompt(jsonl) or ""
+    return set(pattern.findall(brief.encode("utf-8", errors="replace")))
 
 
 def writers(main, leases, now):
-    """{lease id: [(agent id, finished, transcript)]} for each of `leases` ({id: record}) some recent transcript names by path, newest first."""
+    """{lease id: [(agent id, finished, transcript)]} for each of `leases` ({id: record}) the brief of some recent transcript names by path, newest first."""
     needles = {}
     for lease_id, record in leases.items():
         path = str(record.get("path") or "")
@@ -336,7 +331,7 @@ def spawn_write(root) -> subprocess.Popen:
 
 
 def writer_prompt(main, lease_path, owner, now=None):
-    """(agent id, first prompt) of the newest unfinished agent whose transcript names `lease_path`, or ("", "")."""
+    """(agent id, first prompt) of the newest unfinished agent whose brief names `lease_path`, or ("", "")."""
     now = time.time() if now is None else now
     pattern = _needle_re([str(lease_path).rstrip("/").encode("utf-8")])
     for aid, jsonl, finished, _mtime in _transcripts(main, {owner}, now):

@@ -153,28 +153,69 @@ def test_a_hold_that_is_not_never_land_reads_never_false(world):
     assert LS.read_hold(world.root, "fx-wait")["never"] is True
 
 
-def test_a_transcript_naming_the_lease_path_decides_writing_or_finished(world):
+def test_a_brief_naming_the_lease_path_decides_writing_or_finished(world):
     path = world.lease("fx-4")
     longer = world.lease("fx-40")
-    world.agent("aaa1", "work", [str(path)], finished=False)
+    world.agent("aaa1", "work in %s" % path, [], finished=False)
     doc = LS.build(world.root)
     assert doc["leases"]["fx-4"]["status"] == LS.WRITING
     assert doc["leases"]["fx-4"]["writer"] == "aaa1"
     assert doc["leases"]["fx-40"]["status"] == LS.IDLE, (
         "a path that only starts with fx-4's is fx-40's"
     )
-    world.agent("aaa1", "work", [str(path)], finished=True)
-    world.agent("bbb2", "work", [str(longer)], finished=False)
+    world.agent("aaa1", "work in %s" % path, [], finished=True)
+    world.agent("bbb2", "work in %s" % longer, [], finished=False)
     doc = LS.build(world.root)
     assert doc["leases"]["fx-4"]["status"] == LS.FINISHED, doc["leases"]["fx-4"]
     assert doc["leases"]["fx-40"]["status"] == LS.WRITING
     assert doc["leases"]["fx-40"]["writer"] == "bbb2"
 
 
+def test_back_to_back_leases_each_map_to_the_agent_whose_brief_names_it(world):
+    """#a4d61223: leases cut back to back, the first spawn for the first refused, then one writer each. The first writer's tool output lists the second lease's tree (a process listing); the second lease is still its own writer's, and reads finished once that writer finishes."""
+    first = world.lease("fx-676")
+    second = world.lease("fx-677")
+    # The refused spawn for fx-676 never started, so it left no transcript: nothing to plant.
+    world.agent(
+        "a13e",
+        "Work ONLY in the lease tree %s" % first,
+        ["node %s/node_modules/.bin/tsx scripts/ci-runner/run.ts --narrow" % second],
+        finished=False,
+    )
+    world.agent("a913", "Work ONLY in the lease tree %s" % second, [], finished=True)
+    doc = LS.build(world.root)
+    rows = doc["leases"]
+    assert rows["fx-676"]["writer"] == "a13e", rows["fx-676"]
+    assert rows["fx-676"]["status"] == LS.WRITING, rows["fx-676"]
+    assert rows["fx-677"]["writer"] == "a913", rows["fx-677"]
+    assert rows["fx-677"]["status"] == LS.FINISHED, rows["fx-677"]
+    assert rows["fx-677"]["why"] == "agent a913 finished", rows["fx-677"]
+
+
+def test_a_lease_named_only_in_tool_output_has_no_writer(world):
+    path = world.lease("fx-out")
+    world.agent("b0b0", "an unrelated brief", ["%s/x.py" % path], finished=False)
+    row = LS.build(world.root)["leases"]["fx-out"]
+    assert row["writer"] == "", row
+    assert row["status"] == LS.IDLE, row
+    assert LS.owns_check(path, "docs: x\n") == ""
+
+
+def test_a_finished_writers_lease_reads_finished(world):
+    path = world.lease("fx-fin")
+    world.agent("c1c1", "Work ONLY in the lease tree %s" % path, [], finished=True)
+    row = LS.build(world.root)["leases"]["fx-fin"]
+    assert row["status"] == LS.FINISHED, row
+    assert row["writer"] == "c1c1", row
+
+
 def test_owns_check_refuses_a_tbd_writer_commit_without_owns_reported(world):
     path = world.lease("fx-tbd")
     world.agent(
-        "ccc3", "Owns: tbd -- the release lane\nAccept: `pytest x`", [str(path)], finished=False
+        "ccc3",
+        "Owns: tbd -- the release lane\nAccept: `pytest x`\nWork in %s" % path,
+        [],
+        finished=False,
     )
     refusal = LS.owns_check(path, "fix: a thing\n\nPR-TASK: 29d3123a\n")
     assert "Owns-Reported:" in refusal
@@ -185,7 +226,7 @@ def test_owns_check_refuses_a_tbd_writer_commit_without_owns_reported(world):
 
 def test_owns_check_admits_a_writer_with_a_file_list(world):
     path = world.lease("fx-listed")
-    world.agent("ddd4", "Owns: a.py\nAccept: `pytest x`", [str(path)], finished=False)
+    world.agent("ddd4", "Owns: a.py\nAccept: `pytest x`\nWork in %s" % path, [], finished=False)
     assert LS.owns_check(path, "fix: a thing\n") == ""
 
 
@@ -197,14 +238,14 @@ def test_owns_check_admits_when_no_writer_names_the_lease(world):
 def test_a_path_that_only_starts_with_the_lease_path_is_another_lease(world):
     """With one needle, alternation order cannot help: the id boundary alone keeps `fx-7` out of a transcript that names `fx-70`."""
     path = world.lease("fx-7")
-    world.agent("fff6", "Owns: tbd -- docs", [str(path) + "0/x.py"], finished=False)
+    world.agent("fff6", "Owns: tbd -- docs\nWork in %s0/x.py" % path, [], finished=False)
     assert LS.owns_check(path, "docs: x\n") == ""
     assert LS.build(world.root)["leases"]["fx-7"]["status"] == LS.IDLE
 
 
 def test_the_owns_check_command_exits_1_with_the_refusal_and_0_with_the_line(world):
     path = world.lease("fx-cli")
-    world.agent("eee5", "Owns: tbd -- docs", [str(path)], finished=False)
+    world.agent("eee5", "Owns: tbd -- docs\nWork in %s" % path, [], finished=False)
     env = dict(os.environ, PYTHONPATH=str(paths.CI_DIR))
     argv = [sys.executable, "-m", "rediacc_ci.dev.lease_snapshot", "owns-check", str(path)]
     bad = subprocess.run(
