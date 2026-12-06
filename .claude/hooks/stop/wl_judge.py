@@ -1701,7 +1701,8 @@ def box_tokens(text):
 
 
 # A plan file an order or an item names (`PLAN-<slug>.md`, `PLAN-<slug>`), compared by slug.
-_PLAN_REF = re.compile(r"\bPLAN-([A-Za-z0-9][\w.-]*?)(?:\.md)?(?![\w.-])")
+# A sentence-final period is not part of the slug: the lookahead refuses only a dot that a word character follows (review 169c807b.1).
+_PLAN_REF = re.compile(r"\bPLAN-([A-Za-z0-9][\w.-]*?)(?:\.md)?(?![\w-]|\.\w)")
 
 
 def plan_refs(text):

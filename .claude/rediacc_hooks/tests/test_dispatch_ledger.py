@@ -201,6 +201,20 @@ def test_append_costs_under_one_millisecond(tmp_path):
     assert median < 1.0, "median append took %.3f ms" % median
 
 
+def test_a_short_write_is_an_oserror_not_a_truncated_row(tmp_path, monkeypatch):
+    """Review 158d0384.1: os.write returning fewer bytes than the line must raise, so `_record` names it on stderr."""
+    ledger = tmp_path / "ledger.jsonl"
+    real = os.write
+    monkeypatch.setattr(os, "write", lambda fd, data: real(fd, data[:5]))
+    with pytest.raises(OSError, match="short write"):
+        dispatch.append_ledger(ledger, {"chain": "pre-bash"})
+    # CONTROL: an honest write appends the whole row.
+    monkeypatch.setattr(os, "write", real)
+    fresh = tmp_path / "fresh.jsonl"
+    dispatch.append_ledger(fresh, {"chain": "pre-bash"})
+    assert rows(fresh) == [{"chain": "pre-bash"}]
+
+
 # =========================================================================== the budgets (#1198cd5a) ===========================================================================
 
 

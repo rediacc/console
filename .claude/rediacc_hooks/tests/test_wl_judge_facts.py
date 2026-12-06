@@ -788,3 +788,11 @@ def test_the_stop_hook_reads_the_away_flag_and_queues_the_verdict(tmp_path, monk
     body = inspect.getsource(CK._stop_judge)
     assert "away=_away_since(" in body
     assert "queue_judge_settled(worklist, session_id, state_doc, verdict)" in body
+
+
+def test_plan_refs_drop_a_sentence_final_period():
+    """Review 169c807b.1: `PLAN-x.md.` at the end of a sentence names slug `x`, not `x.md.`."""
+    assert J.plan_refs("of PLAN-pricing-coupons.md.") == ["pricing-coupons"]
+    assert J.plan_refs("see PLAN-a-b.") == ["a-b"]
+    # CONTROL: the unpunctuated and dotted-slug forms are unchanged.
+    assert J.plan_refs("PLAN-pricing-coupons.md PLAN-v1.2") == ["pricing-coupons", "v1.2"]

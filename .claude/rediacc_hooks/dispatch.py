@@ -180,7 +180,10 @@ def append_ledger(path, record):
         path.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(str(path), flags, 0o644)
     try:
-        os.write(fd, line)
+        written = os.write(fd, line)
+        if written != len(line):
+            # A short write leaves a truncated JSON row for the reader; the caller names the OSError (review 158d0384.1).
+            raise OSError("short write to %s: %d of %d bytes" % (path, written, len(line)))
     finally:
         os.close(fd)
 
