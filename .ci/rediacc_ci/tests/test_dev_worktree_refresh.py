@@ -986,3 +986,65 @@ def test_refresh_clean_rebase_removes_a_stale_record(tmp_path):
     result = run_refresh(repo.root, "r")
     assert result.returncode == 0, result.stderr
     assert not stale.exists()
+
+
+# ---- a plain refresh settles the paths the land resolver table covers ----
+
+LEDGER = "agent/ledgers/x.jsonl"
+
+
+def with_table(repo):
+    """The fixture repository gets a land table that unions one ledger, committed on the live branch before the lease is cut."""
+    config = repo.root / ".ci" / "config"
+    spike.write(
+        config / "land-resolvers.json",
+        json.dumps(
+            {
+                "schema": 1,
+                "rules": [
+                    {
+                        "repo": ".",
+                        "glob": LEDGER,
+                        "resolver": "union",
+                        "why": "an append-only ledger",
+                    }
+                ],
+            }
+        ),
+    )
+    spike.write(config / "generated-artifacts.json", json.dumps({"artifacts": []}))
+    spike.write(repo.root / LEDGER, "base\n")
+    spike.commit_all(repo.root, "console: land table and ledger")
+
+
+def test_plain_refresh_settles_a_conflict_the_land_table_covers(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    with_table(repo)
+    tree = cut(repo)
+    commit_in(tree, LEDGER, "base\nlease\n")
+    spike.write(repo.root / LEDGER, "base\nlive\n")
+    spike.commit_all(repo.root, "console: live ledger line")
+    tip = spike.must(repo.root, "rev-parse", "HEAD")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert not rebasing(tree)
+    assert spike.must(tree, "rev-parse", "HEAD~1") == tip
+    assert (tree / LEDGER).read_text(encoding="utf-8") == "base\nlive\nlease\n"
+    assert not resolved_file(repo).exists(), "a path a rule settled is a clean rebase"
+
+
+def test_plain_refresh_with_a_code_conflict_still_aborts_and_names_it(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    with_table(repo)
+    tree = cut(repo)
+    commit_in(tree, "code.txt", "lease side\n")
+    before = spike.must(tree, "rev-parse", "HEAD")
+    spike.write(repo.root / "code.txt", "live side\n")
+    spike.commit_all(repo.root, "console: live edit")
+    result = run_refresh(repo.root, "r")
+    assert result.returncode != 0
+    assert "code.txt" in result.stderr
+    assert "every tree is as it was" in result.stderr
+    assert not rebasing(tree)
+    assert spike.must(tree, "rev-parse", "HEAD") == before
+    assert not resolved_file(repo).exists()

@@ -17,6 +17,7 @@ import time
 
 from rediacc_ci import log, paths
 from rediacc_ci.dev import land_phase, land_preflight, lease_dirty
+from rediacc_ci.dev import worktree_land_run as land_run
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 
@@ -109,6 +110,13 @@ def _changed_commits(targets, heads):
     return changed
 
 
+def _hand_resolved(targets, heads, by_hand, by_rule):
+    """The changed pairs of a `--resolve` run that went on after a stop; a commit a resolver rule settled is no hand edit, and a refresh with no stop has none."""
+    if not by_hand:
+        return []
+    return [pair for pair in _changed_commits(targets, heads) if pair["old"] not in by_rule]
+
+
 def _record_resolved(root, lease_id, changed):
     """Write `<git-common-dir>/rediacc-land-resolved/<lease>.json` for a refresh that changed commits by hand, and remove a stale one after a clean refresh."""
     path = root / ".git" / RESOLVED_DIR / ("%s.json" % lease_id)
@@ -119,6 +127,32 @@ def _record_resolved(root, lease_id, changed):
     stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     body = {"lease": lease_id, "at": stamp, "changed": changed}
     path.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
+
+
+def _settle_by_table(root, key, tree):
+    """Settle the conflicts of the rebase stopped in `tree` through the land resolver table, the way a landing's picks are (`land_run.resolve_pick`), and continue the rebase after each commit. Returns `(old shas settled by a rule, lines naming what no rule settled)`; the lines are empty when the rebase finished."""
+    ctx = land_run.Context(live=root)
+    runner = land_run.Runner(_say)
+    settled = []
+    while _rebasing(tree) and _conflicts(tree):
+        sha = spike.out(tree, "rev-parse", "-q", "--verify", "REBASE_HEAD")
+        lines = []
+        result = land_run.resolve_pick(tree, key, runner, ctx, lines.append)
+        if not result:
+            return settled, lines or ["%s: the resolver table could not settle the conflict" % key]
+        settled.append(sha)
+        run = spike.git(tree, "rebase", "--continue", env={"GIT_EDITOR": "true"})
+        if run.returncode != 0 and not _conflicts(tree):
+            first = ((run.stderr or run.stdout).strip().splitlines() or ["rc=%d" % run.returncode])[
+                0
+            ]
+            return settled, [
+                "%s: the rebase could not go on after the rule settled %s: %s"
+                % (key, sha[:12], first)
+            ]
+    if _rebasing(tree):
+        return settled, ["%s: the rebase is still stopped" % key]
+    return settled, []
 
 
 def _live_pid(lock):
@@ -419,6 +453,7 @@ def refresh(root, lease_id, mode=""):
             % (lease_id, lease_id, RESOLVE, lease_id, ABORT)
         )
         raise lease.LeaseRefusedError(message)
+    by_rule = list((record.get(STOPPED) or {}).get("by_rule", []))
     if resumed:
         targets, new_tip, heads = _stored_targets(root, record, lease_id)
     else:
@@ -473,6 +508,13 @@ def refresh(root, lease_id, mode=""):
             commits = spike.out(tree, "rev-list", "%s..HEAD" % old).split()
             if commits:
                 run = spike.git(tree, "rebase", "--onto", new, old)
+                unsettled = []
+                if run.returncode != 0 and _conflicts(tree) and _rebasing(tree):
+                    # A path the land table settles (a generated file, a gen-docs region, a hash table) is no conflict for a person.
+                    done, unsettled = _settle_by_table(root, key, tree)
+                    by_rule += done
+                    if not unsettled:
+                        continue
                 if run.returncode != 0:
                     paths_in_conflict = _conflicts(tree)
                     if mode == RESOLVE and paths_in_conflict and _rebasing(tree):
@@ -480,6 +522,7 @@ def refresh(root, lease_id, mode=""):
                             "heads": heads,
                             "targets": [[k, o, n] for k, _t, _s, o, n in targets],
                             "tip": new_tip,
+                            "by_rule": by_rule,
                         }
                         lease._write_record(root, record)
                         message = "the rebase of %s onto %s is stopped at a conflict in: %s; %s" % (
@@ -491,11 +534,14 @@ def refresh(root, lease_id, mode=""):
                         raise RefreshStoppedError(message)
                     spike.git(tree, "rebase", "--abort")
                     message = (
-                        "the rebase of %s onto %s conflicts in: %s; every tree is as it was"
+                        "the rebase of %s onto %s conflicts in: %s; every tree is as it was%s"
                         % (
                             key,
                             new,
                             ", ".join(paths_in_conflict) or run.stderr.strip(),
+                            ("; no resolver rule settles it: " + "; ".join(unsettled))
+                            if unsettled
+                            else "",
                         )
                     )
                     raise lease.LeaseRefusedError(message)
@@ -513,7 +559,9 @@ def refresh(root, lease_id, mode=""):
         raise
     record.pop(STOPPED, None)
     try:
-        _record_resolved(root, lease_id, _changed_commits(targets, heads))
+        _record_resolved(
+            root, lease_id, _hand_resolved(targets, heads, resumed and mode == RESOLVE, by_rule)
+        )
     except (OSError, RuntimeError) as exc:
         _restore(targets, heads)
         lease._write_record(root, record)
