@@ -475,7 +475,7 @@ READY_WAKE_MIN = 5.0
 
 
 def _ready_unstaffed(me: str, root) -> bool:
-    """True when this session's newest survey shows ready work nobody holds: a live target with startable boxes that is neither staffed nor held, or a free startable cluster the host's memory has room for. The `ready-unstaffed` check's own reading (wl_checks.ready_unstaffed) without the roster, which a timer cannot count: no worker is known live, so a runner item counts only while it moved recently, and the timer errs toward waking early. A read that fails is False."""
+    """True when this session's newest survey shows ready work nobody holds: a live target with startable boxes that is neither staffed nor held, or a free startable cluster the host's memory has room for. The `ready-unstaffed` check's own reading (wl_checks.ready_unstaffed) without the roster, which a timer cannot count: no worker is known live, so a runner item counts only while it moved recently, and the timer errs toward waking early. A read that fails is False, with the exception named on stderr."""
     try:
         import wl_core as C
         import wl_store as S
@@ -493,8 +493,13 @@ def _ready_unstaffed(me: str, root) -> bool:
         )
         subject = W.staffing_subject(cap)
         return bool(subject["targets"] or subject["clusters"])
-    # swallowed-failure-ok: False means no ready work is claimed unstaffed, so the wake timer simply is not forced; a failed capacity read must not wedge the stop, and the next stop reads it again.
-    except Exception:
+    except Exception as exc:
+        # False stays the answer: a read that fails every time would otherwise wake the session every READY_WAKE_MIN minutes on work it cannot see, and the `ready-unstaffed` check reads the same facts itself at the next stop. The failure is said on the timer's stderr, which the session reads when the timer exits, so a timer that slept long over ready work names why.
+        print(
+            "wl_wake: the ready-work read failed (%s: %s); the timer keeps its plain sleep instead of the %g-minute ready-work wake"
+            % (type(exc).__name__, str(exc)[:200], READY_WAKE_MIN),
+            file=sys.stderr,
+        )
         return False
 
 
