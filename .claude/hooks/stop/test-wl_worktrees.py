@@ -1585,6 +1585,53 @@ def control_rewritten_twins(tmp):
         W.rewritten_twins(str(repo), [old], "kept"),
         {old},
     )
+    # review b354045b.1/.2: a removed line reading `-- note` shows as `--- note` and an added line
+    # reading `++ x` as `+++ x`; both are patch lines, never file headers.
+    dashed = list(base)
+    dashed[10] = "-- note"
+    g("checkout", "-q", "main")
+    write(dashed)
+    g("commit", "-q", "-am", "dashed base")
+    g("checkout", "-q", "-b", "dash-old")
+    flipped = list(dashed)
+    flipped[10] = "++ added"
+    write(flipped)
+    g("commit", "-q", "-am", "dash feature")
+    dash_old = g("rev-parse", "HEAD")
+    for name, lines in (
+        ("dash-drops-minus", [*dashed[:20], "++ added", *dashed[20:]]),
+        ("dash-drops-plus", dashed[:10] + dashed[11:]),
+    ):
+        g("checkout", "-q", "main")
+        g("checkout", "-q", "-b", name)
+        write(lines)
+        g("commit", "-q", "-am", "dash feature")
+        check(
+            "a rewrite that dropped a %s line is no twin" % name.rsplit("-", 1)[1],
+            W.rewritten_twins(str(repo), [dash_old], name),
+            set(),
+        )
+    # CONTROL: the same dashed patch on a moved base is still a twin.
+    g("checkout", "-q", "main")
+    g("checkout", "-q", "-b", "dash-twin")
+    write(["extra", *flipped])
+    g("commit", "-q", "-am", "dash feature")
+    check(
+        "a dashed rewrite that kept every line is a twin",
+        W.rewritten_twins(str(repo), [dash_old], "dash-twin"),
+        {dash_old},
+    )
+    # review b354045b.3: an empty line in the show output is skipped, not an IndexError.
+    real_git = W._git
+    W._git = lambda *_a, **_k: "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n\n-old\n+new\n"
+    try:
+        check(
+            "an empty show line is skipped",
+            dict(W._changed_lines("t", "s")),
+            {("b/x", "-", "old"): 1, ("b/x", "+", "new"): 1},
+        )
+    finally:
+        W._git = real_git
 
 
 def control_drill(tmp):

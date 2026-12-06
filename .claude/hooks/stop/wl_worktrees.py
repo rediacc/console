@@ -510,12 +510,16 @@ def _changed_lines(tree, sha):
         return None
     rows: collections.Counter = collections.Counter()
     current = ""
+    header = False  # between a `diff --git` line and its first `@@`: only there are `--- `/`+++ ` file names (review b354045b.1/.2)
     for line in text.splitlines():
-        if line.startswith("+++ "):
-            current = line[4:]
-        elif line.startswith("--- "):
-            continue
-        elif line[:1] in "+-":
+        if line.startswith("diff --git "):
+            header = True
+        elif line.startswith("@@"):
+            header = False
+        elif header:
+            if line.startswith("+++ "):
+                current = line[4:]
+        elif line[:1] in ("+", "-"):  # `in "+-"` holds for an empty line too (review b354045b.3)
             rows[(current, line[0], line[1:])] += 1
     return rows
 
