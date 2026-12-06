@@ -232,6 +232,8 @@ describe("migrateCrossSite", () => {
     expect(
       h.calls.filter((c) => c.fn === "kube_identity_rewrite"),
     ).toHaveLength(1);
+    // The destination copies are undone as well (review 03dbba79.1): the adopted records are forgotten.
+    expect(h.calls.filter((c) => c.fn === "datastore_forget")).toHaveLength(2);
   });
 
   it("rolls back to the source when the attach fails", async () => {
