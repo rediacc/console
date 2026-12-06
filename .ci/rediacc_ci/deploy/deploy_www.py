@@ -156,7 +156,7 @@ A_NON_PR_NAME_IS_ACCEPTED_VERBATIM = True
 #
 # THE U+2014 ON THE `trailingSlash` COMMENT IS THE TWIN'S, written as an escape rather than as the character itself, for the reason in the module docstring. THE BACKTICKS on the `trailingSlash` line are `\`` in the twin's UNQUOTED heredoc, which bash renders as bare backticks; there is no command substitution in the emitted bytes.
 #
-# `%s` three times, in the twin's order: the worker name, then the database name and its UUID at the bottom.
+# `%s` five times: the worker name, the worker name twice more for the WebAuthn host, then the database name and its UUID at the bottom.
 PREVIEW_TOML = (
     """name = "%s"
 main = "src/index.ts"
@@ -176,6 +176,17 @@ ALLOWED_EMAIL_DOMAINS = \""""
 # bakes in channel pr-N. A CLI installed from a preview would then self-update
 # off the wrong channel. See private/account/src/types/env.ts.
 ENVIRONMENT = "preview"
+# Keys the production configs carry, present here so a preview boots on the same variable shape
+# (check:ci-config-parity, PLAN-account-api-health B2). Empty values read as unset by the env
+# schema: a preview has no forensics bucket, no ops-health ingest and no per-region store, and a
+# bucket name without the connection secrets is the 2026-11-28 incident shape.
+REGION = "eu"
+OPS_HEALTH_INGEST_URL = ""
+ACCOUNT_FORENSICS_S3_BUCKET = ""
+ACCOUNT_FORENSICS_S3_REGION = ""
+# WebAuthn binds to the preview's own workers.dev host, never a production relying party.
+WEBAUTHN_RP_ID = "%s.rediacc.workers.dev"
+WEBAUTHN_ORIGIN = "https://%s.rediacc.workers.dev"
 # A preview binds no licence signer (PLAN-preview-signer, Context 11): PR-written code must never
 # reach a signer holding the production key. This flag, admitted under ENVIRONMENT = "preview"
 # alone, lets the account Worker serve without LICENSE_SIGNER; every signing route answers
@@ -463,7 +474,7 @@ def preview_toml(worker_name: str, db_name: str, db_uuid: str) -> str:
     THE TRAILING NEWLINE IS THE HEREDOC'S. A `cat > f <<TOML` writes each line
     with its newline, so the file ends with exactly one.
     """
-    return PREVIEW_TOML % (worker_name, db_name, db_uuid)
+    return PREVIEW_TOML % (worker_name, worker_name, worker_name, db_name, db_uuid)
 
 
 # What wrangler prints when `d1 info` names a database that does not exist (Cloudflare API error 7404). That is the one non-zero exit `get_d1_uuid` reads as "absent"; every other non-zero exit is a failed lookup.

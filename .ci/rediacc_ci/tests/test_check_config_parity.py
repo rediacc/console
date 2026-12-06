@@ -6,6 +6,7 @@ The gate runs by path against `--root` at a tmp tree holding copies of the six a
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -86,6 +87,41 @@ def test_a_key_deleted_from_a_bench_config_reds_naming_file_and_key(tmp_path) ->
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "P1 wrangler.bench-eu.toml lacks the [vars] key WEBAUTHN_RP_ID" in proc.stderr
     assert "Do not add it to the allowlist" in proc.stderr
+
+
+def _run_with_preview_without(root: pathlib.Path, line: str) -> subprocess.CompletedProcess[str]:
+    """The gate in a child process with `deploy_www.PREVIEW_TOML` stripped of one line, so the preview side is judged on the planted text."""
+    code = (
+        "import sys; sys.path.insert(0, %r); sys.argv = [%r]\n"
+        "from rediacc_ci.deploy import deploy_www\n"
+        "assert %r in deploy_www.PREVIEW_TOML\n"
+        "deploy_www.PREVIEW_TOML = deploy_www.PREVIEW_TOML.replace(%r, '', 1)\n"
+        "import runpy; runpy.run_path(%r, run_name='__main__')\n"
+    ) % (str(GATE.parent), str(GATE), line, line, str(GATE))
+    env = {**os.environ, "PYTHONPATH": str(ROOT / ".ci")}
+    return subprocess.run(
+        [sys.executable, "-c", code, "--root", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=ROOT,
+        env=env,
+    )
+
+
+def test_a_key_missing_from_the_preview_config_reds_naming_the_key(tmp_path) -> None:
+    root = _tree(tmp_path)
+    proc = _run_with_preview_without(root, 'ACCOUNT_FORENSICS_S3_BUCKET = ""\n')
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert (
+        "P1 deploy_www PREVIEW_TOML lacks the [vars] key ACCOUNT_FORENSICS_S3_BUCKET" in proc.stderr
+    )
+
+
+def test_the_unplanted_preview_config_carries_every_production_key(tmp_path) -> None:
+    proc = _run_with_preview_without(_tree(tmp_path), "")
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "PREVIEW_TOML lacks" not in proc.stderr
 
 
 def test_a_new_production_key_reds_every_target_that_lacks_it(tmp_path) -> None:
