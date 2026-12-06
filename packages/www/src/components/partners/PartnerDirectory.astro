@@ -63,6 +63,8 @@ const strings = JSON.stringify({
 </div>
 
 <script>
+  import { safeUrl } from './safe-url';
+
   interface DirectoryEntry {
     id: string;
     name: string;
@@ -87,17 +89,6 @@ const strings = JSON.stringify({
     loading: string;
     empty: string;
     error: string;
-  }
-
-  /** Only http(s) URLs reach an href or src, whatever the directory row holds. */
-  function safeUrl(value: string | null): string | null {
-    if (!value) return null;
-    try {
-      const url = new URL(value);
-      return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
-    } catch {
-      return null;
-    }
   }
 
   function el<K extends keyof HTMLElementTagNameMap>(
@@ -195,12 +186,13 @@ const strings = JSON.stringify({
         );
         if (!res.ok) throw new Error(String(res.status));
         const body = (await res.json()) as { partners: DirectoryEntry[] };
-        if (mine !== request) return;
-        if (!optionsBuilt) {
+        // The options come from the first unfiltered response, even one a newer request has superseded, so a filter changed mid-flight never narrows the lists.
+        if (!optionsBuilt && !query) {
           optionsBuilt = true;
           fillOptions(country, new Set(body.partners.flatMap((p) => p.countries)));
           fillOptions(language, new Set(body.partners.flatMap((p) => p.languages)));
         }
+        if (mine !== request) return;
         grid.replaceChildren(...body.partners.map(card));
         status.textContent = strings.empty;
         status.hidden = body.partners.length > 0;
