@@ -247,6 +247,32 @@ def test_a_new_local_only_command_with_gate_false_is_not_judged(gate, tree):
     gate.log_pass("a gate: false local-only entry is a command and is not judged")
 
 
+@pytest.mark.parametrize("gate_id", ["check:d", "test:d"])
+def test_a_check_namespace_id_with_gate_false_is_still_red(gate, tree, gate_id):
+    """Review 20f989a5.1: `gate: false` only says the scheduler never runs an entry, so it exempts only an id outside the check namespaces; a `check:`/`test:` id stays a check and needs ASKED."""
+    _append_entry(
+        tree,
+        "  {\n    id: '%s',\n    gate: false,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n"
+        % gate_id,
+    )
+    result = run_gate(tree)
+    gate.assert_exit(1, result, "a new local-only %s entry declaring gate: false" % gate_id)
+    gate.assert_contains(result.err, "id:%s" % gate_id, "the check entry by id")
+    gate.log_pass("gate: false does not exempt a local-only %s entry" % gate_id)
+
+
+def test_a_command_id_with_check_after_its_prefix_stays_exempt(gate, tree):
+    """The namespace is the id's PREFIX: `vm:check` is a command (the VM proof runner), not a `check:` gate."""
+    _append_entry(
+        tree,
+        "  {\n    id: 'vm:check2',\n    gate: false,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
+    )
+    result = run_gate(tree)
+    gate.assert_exit(0, result, "a new local-only vm:check2 command declaring gate: false")
+    gate.assert_not_contains(result.err, "id:vm:check2", "the command entry is not reported")
+    gate.log_pass("a command whose id merely contains check stays exempt")
+
+
 def test_a_new_local_only_gate_with_gate_true_is_red(gate, tree):
     _append_entry(
         tree,

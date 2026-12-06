@@ -11,7 +11,7 @@ WHAT COUNTS, by class (the class name is the first field of every baseline key):
   js-skip   `describe|it|test|suite|bench[.x].skip|skipIf|runIf|fixme`, `xit(`/`xdescribe(`/`xtest(`, `ctx.skip(` in a test-ish JS/TS file (a `.test.`/`.spec.` name, or under a `test/`, `tests/`, `__tests__/` or `e2e*/` directory). `runIf` and Playwright's `fixme` are in because each is a skip spelled the other way round.
   py-skip   read from the AST, so a string or comment that MENTIONS one is not one: `pytest.mark.skip`/`skipif`/`xfail`, `pytest.skip(`, `pytest.xfail(`, `pytest.importorskip(`, `<x>.skipTest(`, `unittest.skip`/`skipIf`/`skipUnless`/`expectedFailure`, in a test-ish Python file (`test_*.py`, `*_test.py`, `conftest.py`, or under a `test/`/`tests/` directory). `xfail` and `importorskip` are
             in because an expected failure hides a red and a missing-module skip IS the missing-tool skip.
-  local-only  a `kind: 'local-only'` ci entry in scripts/ci-runner/manifest.ts, keyed on the entry's id: a gate CI never runs. An entry whose own block (its `id:` line down to the `kind: 'local-only'` line) declares `gate: false` is a command (a builder, a generator, a release entry), not a hidden test, and is not judged; an entry with `gate: true` or no `gate:` field is.
+  local-only  a `kind: 'local-only'` ci entry in scripts/ci-runner/manifest.ts, keyed on the entry's id: a gate CI never runs. An entry whose own block (its `id:` line down to the `kind: 'local-only'` line) declares `gate: false` AND whose id sits outside the check namespaces (`check:`, `test:`) is a command (a builder, a generator, a release entry), not a hidden test, and is not judged. Every other entry is judged: `gate: true`, no `gate:` field, or a `check:`/`test:` id with `gate: false`, since that field only keeps the scheduler from running a check (review 20f989a5.1).
 
 NOT HERE, AND WHY: a blanket (`"findings": "*"`) entry in `.ci/config/carried-reds.json`. That file is a RECORD (`.ci/policy/record-paths.json`), and a gate whose traced inputs name a record is whole-tree under the gate contract, because manifest.ts citing it would make every manifest reader a reader of the record and a record-only commit could no longer advance a receipt. The one parser of that file is
 `.claude/rediacc_hooks/guards/block_unverified_push.py` (`STAR_REASON_MIN` sits beside the rule an ASKED requirement would join), so that is where a blanket carry's ruling belongs. Nothing under the console's own `agent/` is read either: it is records and scratch, never a CI-tested tree. A submodule's `agent/` directory is read like any other path of that repository.
@@ -103,6 +103,8 @@ LOCAL_ONLY_RE = re.compile(r"kind:\s*'local-only'")
 MANIFEST_ID_RE = re.compile(r"^\s*id:\s*'([^']+)'")
 MANIFEST_GATE_FALSE_RE = re.compile(r"^\s*gate:\s*false\s*,?\s*(//.*)?$")
 MANIFEST_ENTRY_EDGE = ("{", "}", "},")
+# The manifest's check namespaces: every gate id starts with one of these. An id in them is a check whatever its `gate:` field says, because `gate: false` only keeps the scheduler from running it, which is the hiding this class refuses (review 20f989a5.1).
+MANIFEST_CHECK_NAMESPACES = ("check:", "test:")
 
 # A platform predicate is a POSITIVE shape, matched whole after string literals are blanked to "": one literal OS probe compared to one string, optionally parenthesised, optionally negated, and nothing else. A blacklist of connectives missed `|`, `^` and a ternary (review 0b0b722b.2); a whole-string match leaves no room for a second operand of any spelling.
 _JS_PROBE = r"(?:process\.platform|os\.platform\(\))"
@@ -524,7 +526,11 @@ def local_only_entries(path: str, text: str) -> list[Construct]:
                 gate_id = match.group(1)
                 id_line = back
                 break
-        if id_line >= 0 and declares_gate_false(lines, id_line, index):
+        if (
+            id_line >= 0
+            and not gate_id.startswith(MANIFEST_CHECK_NAMESPACES)
+            and declares_gate_false(lines, id_line, index)
+        ):
             continue
         admitted = "asked" if asked_at(lines, index) else ""
         found.append(Construct("local-only", path, index + 1, "id:%s" % gate_id, admitted))
@@ -1018,6 +1024,40 @@ def selftest() -> int:
             "  {\n    id: 'gen:x',\n    gate: false,\n    ci: { kind: 'step' },\n  },\n"
             "  {\n    run: 'x',\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
         ),
+        1,
+    )
+    # Review 20f989a5.1: `gate: false` exempts only an entry outside the check namespaces; a `check:`/`test:` id is a check whatever its gate field says.
+    expect(
+        "a check: id with gate: false and local-only still fires",
+        local_only_entries(
+            "m.ts",
+            "  {\n    id: 'check:x',\n    gate: false,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
+        ),
+        1,
+    )
+    expect(
+        "a test: id with gate: false and local-only still fires",
+        local_only_entries(
+            "m.ts",
+            "  {\n    id: 'test:x',\n    gate: false,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
+        ),
+        1,
+    )
+    expect(
+        "a command id that only contains check after its own prefix stays exempt with gate: false",
+        local_only_entries(
+            "m.ts",
+            "  {\n    id: 'vm:check',\n    gate: false,\n    ci: {\n      kind: 'local-only',\n    },\n  },\n",
+        ),
+        0,
+    )
+    expect(
+        "a check: id with gate: false, local-only and ASKED is admitted",
+        local_only_entries(
+            "m.ts",
+            "  {\n    id: 'check:x',\n    gate: false,\n    ci: {\n      // ASKED:2026-12-06T19:00Z kept local\n      kind: 'local-only',\n    },\n  },\n",
+        ),
+        0,
         1,
     )
     expect(
