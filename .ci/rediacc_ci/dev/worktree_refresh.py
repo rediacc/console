@@ -2,11 +2,13 @@
 
 A lease with no commits moves to the tip, each submodule tree to its new gitlink. A lease with commits is rebased onto it, submodules first, and a conflict aborts every tree back to the head it had, naming the paths. The pin moves by compare-and-swap and the record keeps `refreshed_from`, with the heads each refresh replaced listed under `refresh_replaced`, which gc reads to tell them from any other commit the tree's reflog holds.
 
-`--resolve` is the form for a lease a batch land deferred: a conflict leaves the rebase stopped inside the lease tree instead of aborting it, and the record keeps `refresh_stopped` (the heads every tree had and the tips the refresh was moving to). The paths are settled and staged in that tree (a staged edit to a companion file joins the continued commit and is named by a `settles:` line; an unstaged or untracked path is refused), and the same command run again continues the rebase (a lease writer may not run `git rebase` itself) and finishes the refresh onto the recorded tips. `--abort` drops a stopped refresh and puts every tree back. A plain refresh of a stopped lease is refused and names both.
+`--resolve` is the form for a lease a batch land deferred: a conflict leaves the rebase stopped inside the lease tree instead of aborting it, and the record keeps `refresh_stopped` (the heads every tree had and the tips the refresh was moving to). The paths are settled and staged in that tree (a staged edit to a companion file joins the continued commit and is named by a `settles:` line; an unstaged or untracked path is refused), and the same command run again continues the rebase (a lease writer may not run `git rebase` itself) and finishes the refresh onto the recorded tips. A refresh that replayed a commit with another patch-id than it had (settled by hand) writes `<git-common-dir>/rediacc-land-resolved/<lease>.json` with the old and new shas, and a refresh that replayed every commit cleanly removes a stale file of that lease. `--abort` drops a stopped refresh and puts every tree back. A plain refresh of a stopped lease is refused and names both.
 """
 
 from __future__ import annotations
 
+import datetime
+import json
 import os
 import pathlib
 import subprocess
@@ -58,6 +60,65 @@ SLEEP = time.sleep
 
 class RefreshStoppedError(lease.LeaseRefusedError):
     """The refresh is left stopped inside the lease tree for its conflict to be settled; no tree is rolled back."""
+
+
+RESOLVED_DIR = "rediacc-land-resolved"
+
+
+def _patch_id(tree, sha):
+    """The stable patch-id of commit `sha` in `tree`; raises `RuntimeError` when git cannot say."""
+    shown = spike.git(tree, "diff-tree", "-p", "--no-commit-id", "--root", sha)
+    if shown.returncode != 0:
+        message = "git diff-tree failed in %s for %s: %s" % (tree, sha, shown.stderr.strip())
+        raise RuntimeError(message)
+    run = subprocess.run(
+        ["git", "-C", str(tree), "patch-id", "--stable"],
+        input=shown.stdout,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if run.returncode != 0:
+        message = "git patch-id failed in %s for %s: %s" % (tree, sha, run.stderr.strip())
+        raise RuntimeError(message)
+    return run.stdout.split()[0] if run.stdout.strip() else ""
+
+
+def _identity(tree, sha):
+    """The author time and subject a rebase keeps, which pair a commit with its replay."""
+    return spike.must(tree, "log", "-1", "--format=%at %s", sha)
+
+
+def _changed_commits(targets, heads):
+    """`[{"old": sha, "new": sha|None}]` for each commit a rebase replayed with another patch-id than it had: one resolved by hand. A commit the rebase dropped (settled to nothing) has `new` None."""
+    changed = []
+    for key, tree, _store, old, new in targets:
+        before = heads.get(key)
+        if not before:
+            continue
+        olds = spike.out(tree, "rev-list", "--reverse", "%s..%s" % (old, before)).split()
+        news = spike.out(tree, "rev-list", "--reverse", "%s..HEAD" % new).split()
+        fresh = {}
+        for sha in news:
+            fresh.setdefault(_identity(tree, sha), []).append(sha)
+        for sha in olds:
+            candidates = fresh.get(_identity(tree, sha)) or []
+            replayed = candidates.pop(0) if candidates else None
+            if replayed is None or _patch_id(tree, sha) != _patch_id(tree, replayed):
+                changed.append({"old": sha, "new": replayed})
+    return changed
+
+
+def _record_resolved(root, lease_id, changed):
+    """Write `<git-common-dir>/rediacc-land-resolved/<lease>.json` for a refresh that changed commits by hand, and remove a stale one after a clean refresh."""
+    path = root / ".git" / RESOLVED_DIR / ("%s.json" % lease_id)
+    if not changed:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    body = {"lease": lease_id, "at": stamp, "changed": changed}
+    path.write_text(json.dumps(body, indent=2) + "\n", encoding="utf-8")
 
 
 def _live_pid(lock):
@@ -451,6 +512,16 @@ def refresh(root, lease_id, mode=""):
             lease._write_record(root, record)
         raise
     record.pop(STOPPED, None)
+    try:
+        _record_resolved(root, lease_id, _changed_commits(targets, heads))
+    except (OSError, RuntimeError) as exc:
+        _restore(targets, heads)
+        lease._write_record(root, record)
+        message = (
+            "the refresh of lease %s could not record its hand-resolved commits (%s); every tree is back at its head"
+            % (lease_id, exc)
+        )
+        raise lease.LeaseRefusedError(message) from exc
     moved = []
     try:
         for _key, tree, store, _old, new in targets:

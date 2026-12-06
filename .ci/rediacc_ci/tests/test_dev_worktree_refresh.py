@@ -940,3 +940,49 @@ def test_a_refresh_whose_pins_move_cleanly_moves_every_pin(tmp_path):
     assert pin_of(repo, tree, SUB) == now[SUB]
     assert pin_of(repo, tree, ".") == now["."]
     assert "refreshed_from" in record_of(repo, "r")
+
+
+# ---- the record a hand-resolved refresh leaves for the land queue ----
+
+
+def resolved_file(repo, lease_id="r"):
+    return repo.root / ".git" / refresh_mod.RESOLVED_DIR / ("%s.json" % lease_id)
+
+
+def test_refresh_resolve_by_hand_records_the_changed_commit_pairs(tmp_path):
+    repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
+    assert run_refresh(repo.root, "r", "--resolve").returncode == 1
+    assert not resolved_file(repo).exists(), "nothing is recorded while the rebase is stopped"
+    settle(tree)
+    done = run_refresh(repo.root, "r", "--resolve")
+    assert done.returncode == 0, done.stderr
+    body = json.loads(resolved_file(repo).read_text(encoding="utf-8"))
+    assert body["lease"] == "r"
+    assert body["at"].endswith("Z")
+    assert body["changed"] == [{"old": before["."], "new": spike.must(tree, "rev-parse", "HEAD")}]
+
+
+def test_refresh_clean_rebase_records_nothing(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree, "mine.txt", "mine\n")
+    advance_live(repo)
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "rev-list", "--count", "HEAD") != ""
+    assert not resolved_file(repo).exists(), "a clean replay keeps its patch-id"
+
+
+def test_refresh_clean_rebase_removes_a_stale_record(tmp_path):
+    repo = make_repo(tmp_path.resolve())
+    tree = cut(repo)
+    commit_in(tree, "mine.txt", "mine\n")
+    advance_live(repo)
+    stale = resolved_file(repo)
+    stale.parent.mkdir(parents=True, exist_ok=True)
+    stale.write_text(
+        '{"lease": "r", "at": "2020-01-01T00:00:00Z", "changed": []}\n', encoding="utf-8"
+    )
+    result = run_refresh(repo.root, "r")
+    assert result.returncode == 0, result.stderr
+    assert not stale.exists()
