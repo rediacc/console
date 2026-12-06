@@ -9,7 +9,7 @@ subcategory: account
 order: 13.2
 language: es
 sourceHash: "2f543883188c8ce5"
-sourceCommit: "e7874ff388e70f9fa1a748f62ab9bd400017b580"
+sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Seguridad de la organización
@@ -56,7 +56,7 @@ En el portal, un miembro suspendido ve una pantalla de configuración con un enl
 
 ## Correos de recordatorio
 
-Los miembros sin 2FA reciben un correo al activarse el requisito y de nuevo 7, 3 y 1 días antes de la fecha límite. Tras la fecha límite llega un aviso de suspensión. Propietarios y administradores reciben un resumen en la fecha límite con los miembros suspendidos. Cada correo se envía una sola vez.
+Los miembros sin 2FA reciben un correo al activarse el requisito y de nuevo 7, 3 y 1 días antes de la fecha límite. Con una gracia de 7 días o menos se omiten el correo al activar y los recordatorios que caerían antes: el primer correo es el de la ventana en la que cae la activación, es decir, el recordatorio de 7 días con una gracia de 4 a 7 días, el de 3 días con 2 a 3 días y el de 1 día con 1 día. Tras la fecha límite llega un aviso de suspensión. Propietarios y administradores reciben un resumen en la fecha límite con los miembros suspendidos. Cada correo se envía una sola vez.
 
 ## Restablecer el acceso
 

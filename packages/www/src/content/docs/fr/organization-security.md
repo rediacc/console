@@ -9,7 +9,7 @@ subcategory: account
 order: 13.2
 language: fr
 sourceHash: "2f543883188c8ce5"
-sourceCommit: "e7874ff388e70f9fa1a748f62ab9bd400017b580"
+sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Sécurité de l'organisation
@@ -56,7 +56,7 @@ Dans le portail, un membre suspendu voit un écran de configuration avec un lien
 
 ## Mails de rappel
 
-Les membres sans 2FA reçoivent un mail à l'activation de l'obligation, puis 7, 3 et 1 jours avant l'échéance. Un avis de suspension suit l'échéance. Les propriétaires et les admins reçoivent à l'échéance un récapitulatif nommant les membres suspendus. Chaque mail n'est envoyé qu'une fois.
+Les membres sans 2FA reçoivent un mail à l'activation de l'obligation, puis 7, 3 et 1 jours avant l'échéance. Avec un délai de grâce de 7 jours ou moins, le mail à l'activation et les rappels qui tomberaient avant celle-ci sont supprimés : le premier mail est celui de la fenêtre où tombe l'activation, soit le rappel à 7 jours pour un délai de 4 à 7 jours, le rappel à 3 jours pour 2 à 3 jours et le rappel à 1 jour pour 1 jour. Un avis de suspension suit l'échéance. Les propriétaires et les admins reçoivent à l'échéance un récapitulatif nommant les membres suspendus. Chaque mail n'est envoyé qu'une fois.
 
 ## Rétablir l'accès
 

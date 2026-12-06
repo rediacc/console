@@ -9,7 +9,7 @@ subcategory: account
 order: 13.2
 language: it
 sourceHash: "2f543883188c8ce5"
-sourceCommit: "e7874ff388e70f9fa1a748f62ab9bd400017b580"
+sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Sicurezza dell'organizzazione
@@ -56,7 +56,7 @@ Nel portale, un membro sospeso vede una schermata di configurazione con un link 
 
 ## Mail di promemoria
 
-I membri senza 2FA ricevono una mail quando l'obbligo viene attivato e di nuovo 7, 3 e 1 giorni prima della scadenza. Dopo la scadenza arriva un avviso di sospensione. Proprietari e admin ricevono alla scadenza un riepilogo con i membri sospesi. Ogni mail viene inviata una sola volta.
+I membri senza 2FA ricevono una mail quando l'obbligo viene attivato e di nuovo 7, 3 e 1 giorni prima della scadenza. Con una tolleranza di 7 giorni o meno si saltano la mail all'attivazione e i promemoria che cadrebbero prima: la prima mail è quella della finestra in cui cade l'attivazione, cioè il promemoria a 7 giorni con una tolleranza da 4 a 7 giorni, quello a 3 giorni con 2 o 3 giorni e quello a 1 giorno con 1 giorno. Dopo la scadenza arriva un avviso di sospensione. Proprietari e admin ricevono alla scadenza un riepilogo con i membri sospesi. Ogni mail viene inviata una sola volta.
 
 ## Ripristinare l'accesso
 

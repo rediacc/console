@@ -9,7 +9,7 @@ subcategory: account
 order: 13.2
 language: de
 sourceHash: "2f543883188c8ce5"
-sourceCommit: "e7874ff388e70f9fa1a748f62ab9bd400017b580"
+sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Organisationssicherheit
@@ -56,7 +56,7 @@ Im Portal sieht ein gesperrtes Mitglied einen Einrichtungsbildschirm mit Link zu
 
 ## Erinnerungs-Mails
 
-Mitglieder ohne 2FA erhalten eine Mail, wenn die Pflicht eingeschaltet wird, und erneut 7, 3 und 1 Tag vor der Deadline. Nach der Deadline folgt eine Sperrmitteilung. Inhaber und Admins erhalten zur Deadline eine Zusammenfassung mit den gesperrten Mitgliedern. Jede Mail wird nur einmal verschickt.
+Mitglieder ohne 2FA erhalten eine Mail, wenn die Pflicht eingeschaltet wird, und erneut 7, 3 und 1 Tag vor der Deadline. Bei einer Übergangsfrist von höchstens 7 Tagen entfallen die Mail beim Einschalten und die Erinnerungen, die vor dem Einschalten lägen: Die erste Mail ist die für das Zeitfenster, in das das Einschalten fällt, also die 7-Tage-Erinnerung bei 4 bis 7 Tagen Frist, die 3-Tage-Erinnerung bei 2 bis 3 Tagen und die 1-Tag-Erinnerung bei 1 Tag. Nach der Deadline folgt eine Sperrmitteilung. Inhaber und Admins erhalten zur Deadline eine Zusammenfassung mit den gesperrten Mitgliedern. Jede Mail wird nur einmal verschickt.
 
 ## Zugriff wiederherstellen
 

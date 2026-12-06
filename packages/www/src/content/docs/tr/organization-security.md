@@ -9,7 +9,7 @@ subcategory: account
 order: 13.2
 language: tr
 sourceHash: "2f543883188c8ce5"
-sourceCommit: "e7874ff388e70f9fa1a748f62ab9bd400017b580"
+sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Kuruluş Güvenliği
@@ -56,7 +56,7 @@ Portalda askıdaki üye, hesap ayarlarına bağlantı veren bir kurulum ekranı 
 
 ## Hatırlatma e-postaları
 
-2FA'sı olmayan üyeler, zorunluluk açıldığında ve son tarihten 7, 3 ve 1 gün önce e-posta alır. Son tarihten sonra bir askıya alma bildirimi gelir. Sahipler ve yöneticiler son tarihte, askıdaki üyeleri adıyla sayan tek bir özet alır. Her e-posta yalnızca bir kez gönderilir.
+2FA'sı olmayan üyeler, zorunluluk açıldığında ve son tarihten 7, 3 ve 1 gün önce e-posta alır. Ek süre 7 gün veya daha kısaysa, etkinleştirme anındaki e-posta ve ondan önceye düşecek hatırlatmalar atlanır: ilk e-posta, etkinleştirmenin içine düştüğü aralığa aittir; yani ek süre 4 ila 7 gün ise 7 günlük hatırlatma, 2 ila 3 gün ise 3 günlük hatırlatma, 1 gün ise 1 günlük hatırlatmadır. Son tarihten sonra bir askıya alma bildirimi gelir. Sahipler ve yöneticiler son tarihte, askıdaki üyeleri adıyla sayan tek bir özet alır. Her e-posta yalnızca bir kez gönderilir.
 
 ## Erişimi geri getirme
 

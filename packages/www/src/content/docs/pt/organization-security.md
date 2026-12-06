@@ -9,7 +9,7 @@ subcategory: account
 order: 13.2
 language: pt
 sourceHash: "2f543883188c8ce5"
-sourceCommit: "e7874ff388e70f9fa1a748f62ab9bd400017b580"
+sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Segurança da organização
@@ -56,7 +56,7 @@ No portal, um membro suspenso vê um ecrã de configuração com uma ligação p
 
 ## E-mails de lembrete
 
-Os membros sem 2FA recebem um e-mail quando a exigência é ativada e de novo 7, 3 e 1 dias antes do prazo. Depois do prazo segue-se um aviso de suspensão. Proprietários e administradores recebem no prazo um resumo com os membros suspensos. Cada e-mail é enviado uma só vez.
+Os membros sem 2FA recebem um e-mail quando a exigência é ativada e de novo 7, 3 e 1 dias antes do prazo. Com uma tolerância de 7 dias ou menos, saltam-se o e-mail na ativação e os lembretes que cairiam antes dela: o primeiro e-mail é o da janela em que cai a ativação, ou seja, o lembrete de 7 dias com uma tolerância de 4 a 7 dias, o de 3 dias com 2 a 3 dias e o de 1 dia com 1 dia. Depois do prazo segue-se um aviso de suspensão. Proprietários e administradores recebem no prazo um resumo com os membros suspensos. Cada e-mail é enviado uma só vez.
 
 ## Restaurar o acesso
 

@@ -9,7 +9,7 @@ subcategory: account
 order: 13.2
 language: et
 sourceHash: "2f543883188c8ce5"
-sourceCommit: "e7874ff388e70f9fa1a748f62ab9bd400017b580"
+sourceCommit: "e9636003f5fe29386f92d4d7aa9e2dfd368212ec"
 ---
 
 # Organisatsiooni turvalisus
@@ -56,7 +56,7 @@ Portaalis näeb peatatud liige seadistusekraani koos lingiga konto seadetele. CL
 
 ## Meeldetuletusmeilid
 
-Liikmed ilma 2FA-ta saavad meili nõude sisselülitamisel ning uuesti 7, 3 ja 1 päeva enne tähtaega. Pärast tähtaega järgneb üks peatamisteade. Omanikud ja adminid saavad tähtajal ühe kokkuvõtte peatatud liikmetest. Iga meil saadetakse ainult üks kord.
+Liikmed ilma 2FA-ta saavad meili nõude sisselülitamisel ning uuesti 7, 3 ja 1 päeva enne tähtaega. Kui armuaeg on 7 päeva või lühem, jäävad ära sisselülitamise meil ja meeldetuletused, mis langeksid enne seda: esimene meil on selle akna oma, kuhu sisselülitamine langeb, ehk 7 päeva meeldetuletus 4 kuni 7 päeva armuaja korral, 3 päeva meeldetuletus 2 kuni 3 päeva korral ja 1 päeva meeldetuletus 1 päeva korral. Pärast tähtaega järgneb üks peatamisteade. Omanikud ja adminid saavad tähtajal ühe kokkuvõtte peatatud liikmetest. Iga meil saadetakse ainult üks kord.
 
 ## Ligipääsu taastamine
 
