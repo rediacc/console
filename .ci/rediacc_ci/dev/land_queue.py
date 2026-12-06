@@ -23,7 +23,7 @@ REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green mark
 
 A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1). After each batch, every lease it deferred on a pick conflict (the `deferred:` reason `worktree_land_run._deferred_line` writes, with its paths) is refreshed onto the live tip with `./run.sh worktree refresh <id>`, the plain form, which puts every tree back on a conflict. A rebase that finishes is queued again as a new entry of the batch's session, checkout and env names, marked `retry`, and starts after the live repairs and ahead of every other pending entry. A rebase that conflicts is recorded deferred as `needs-hand-resolution: <paths>`, naming `./run.sh worktree refresh <id> --resolve` for a writer; the drainer never resolves code itself. A refresh refused for another reason keeps the conflict deferral and says why. A lease whose last enqueue was such a retry is not refreshed again when it conflicts again: it stays listed with its reason. The hand-off writes `<n>.retry.log` and each line goes to the drainer log too.
 
-AN ENQUEUE WARNS ON SHARED PATHS (operator ruling #8c525042 item 4). For each lease with a record, `land --queue` prints `warn: lease <id> shares <n> path(s) with commits landed since its base: ...`, the paths its own commits change that a commit landed on the development branch since its base also changed; it never refuses.
+AN ENQUEUE WARNS ON SHARED PATHS AND REFUSES AN UNREVIEWED HAND RESOLUTION (operator ruling #8c525042 items 3 and 4). For each lease with a record, `land --queue` prints `warn: lease <id> shares <n> path(s) with commits landed since its base: ...`, the paths its own commits change that a commit landed on the development branch since its base also changed; it never refuses. A lease `refresh <id> --resolve` settled by hand carries `<git-common-dir>/rediacc-land-resolved/<id>.json`, the lease commits whose patch changed; the enqueue refuses it, naming each sha and its `worklist.py --review-run` command, until every changed commit holds a review record of the development branch (`wl_review.review_index`). The ruling's second condition, a green narrow record for the lease's head tree, has no record to read: a `--narrow` run in a lease writes no receipt.
 
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
@@ -38,6 +38,7 @@ import contextlib
 import datetime
 import fcntl
 import hashlib
+import importlib
 import json
 import os
 import pathlib
@@ -56,6 +57,7 @@ THEN_LOCK = "rediacc-land-queue.then-%s.lock"
 LOG_DIR = "rediacc-land-queue"
 DRAINER_LOG = "drainer.log"
 RECORD_DIR = "rediacc-worktrees"
+RESOLVED_DIR = "rediacc-land-resolved"
 # The reason stays on its own line: `[ \t]` never crosses a newline, so a line with no reason never takes the next line as one.
 DEFERRED_LINE_RE = re.compile(
     r"^deferred: lease ([A-Za-z0-9._-]+?):?(?:[ \t]+(.*))?$", re.MULTILINE
@@ -221,6 +223,69 @@ def shared_path_warnings(common, ids, root):
                 % (lease_id, len(shared), ", ".join(shared))
             )
     return lines
+
+
+def resolved_path(common, lease_id):
+    """Where `refresh <id> --resolve` records the lease commits a hand resolution changed: `<git-common-dir>/rediacc-land-resolved/<id>.json`."""
+    return pathlib.Path(common) / RESOLVED_DIR / ("%s.json" % lease_id)
+
+
+def resolved_shas(common, lease_id):
+    """The `new` shas of the lease's hand-resolution record (`{"lease", "at", "changed": [{"old", "new"}]}`), or None when it has none. A record that cannot be read or is mis-shaped raises RuntimeError, so an enqueue never reads it as absent."""
+    path = resolved_path(common, lease_id)
+    if not path.is_file():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError("%s cannot be read: %s" % (path, exc)) from None
+    changed = doc.get("changed") if isinstance(doc, dict) else None
+    if not isinstance(changed, list) or not all(
+        isinstance(c, dict) and isinstance(c.get("new"), str) and c["new"] for c in changed
+    ):
+        raise RuntimeError("%s has no `changed` list of {old, new} shas" % path)
+    return [c["new"] for c in changed]
+
+
+def reviewed_shas(root, shas):
+    """The shas of `shas` that hold a per-commit review record of the development branch in the main checkout `root`: a `<sha>.md` or a `clean.jsonl` line under `agent/reviews/<branch>/`, read through `wl_review.review_index`, the index the review verbs read. RuntimeError when `root` is on no branch."""
+    paths.on_sys_path(paths.hooks_stop_dir(paths.CI_DIR.parent))
+    wl_review = importlib.import_module("wl_review")
+    branch = wl_review.current_branch(str(root))
+    if not branch:
+        raise RuntimeError("%s is on no branch, so its review records cannot be found" % root)
+    by_sha, _by_patch = wl_review.review_index(str(root), branch)
+    return {sha for sha in shas if sha in by_sha}
+
+
+def resolved_review_refusal(common, ids, me, root, reviewed=None):
+    """Why the hand-resolved leases of `ids` cannot be queued, or "" when they can. A lease with a hand-resolution record (`resolved_shas`) is admitted only when every commit the resolution changed holds a review record (`reviewed(root, shas)`, default `reviewed_shas`); the refusal names each missing sha with the command that reviews it. The record is the fresh-review half of operator ruling #8c525042 item 3; its narrow-record half has no record to read yet (a `--narrow` run in a lease writes no receipt)."""
+    reviewed = reviewed_shas if reviewed is None else reviewed
+    missing = []
+    for lease_id in ids:
+        try:
+            shas = resolved_shas(common, lease_id)
+            if not shas:
+                continue
+            have = set(reviewed(root, shas))
+        except (RuntimeError, OSError, ImportError) as exc:
+            return "lease %s was resolved by hand and its reviews cannot be read: %s" % (
+                lease_id,
+                exc,
+            )
+        missing += [(lease_id, sha) for sha in shas if sha not in have]
+    if not missing:
+        return ""
+    return (
+        "a hand resolution changed these lease commits, and each needs a fresh review before it lands: %s; run %s, then queue it again"
+        % (
+            ", ".join("%s %s" % (lease_id, sha[:12]) for lease_id, sha in missing),
+            "; ".join(
+                "`python3 .claude/hooks/stop/worklist.py --review-run %s %s`" % (me, sha)
+                for _lease_id, sha in missing
+            ),
+        )
+    )
 
 
 def _live_repair(entry, opened):
@@ -401,8 +466,9 @@ def enqueue(
     repair=None,
     trailers=None,
     shared=None,
+    resolved=None,
 ):
-    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `shared(common, ids, root)` is the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued."""
+    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued."""
     common = pathlib.Path(common)
     root = paths.repo_root()
     if then:
@@ -433,6 +499,9 @@ def enqueue(
         ) from None
     if repair is not None:
         repairs.add(repair)
+    refusal = (resolved_review_refusal if resolved is None else resolved)(common, ids, me, root)
+    if refusal:
+        raise QueueRefusedError(refusal)
     warnings = (shared_path_warnings if shared is None else shared)(common, ids, root)
     with _flock(common / QUEUE_LOCK):
         entries = fold(common)

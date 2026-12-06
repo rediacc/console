@@ -1062,3 +1062,67 @@ def test_an_unreadable_lease_is_a_warning_and_never_a_refusal(common, tmp_path):
     assert line.startswith(
         "warn: lease L-1: the paths it shares with commits landed since its base cannot be read:"
     ), line
+
+
+# ---------------------------------------------------------------- a hand-resolved lease needs fresh reviews (operator ruling #8c525042 item 3)
+
+
+def _resolved(common, lease_id, *news):
+    folder = common / lq.RESOLVED_DIR
+    folder.mkdir(exist_ok=True)
+    doc = {
+        "lease": lease_id,
+        "at": "2026-12-06T10:00:00Z",
+        "changed": [{"old": "1" * 40, "new": n} for n in news],
+    }
+    (folder / ("%s.json" % lease_id)).write_text(json.dumps(doc), encoding="utf-8")
+
+
+def test_a_hand_resolved_lease_without_reviews_is_refused_by_sha(common, tmp_path, monkeypatch):
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: main)
+    _resolved(common, "L-1", "a" * 40, "b" * 40)
+    reviews = main / "agent" / "reviews" / "1121-1"
+    reviews.mkdir(parents=True)
+    (reviews / ("%s.md" % ("a" * 40))).write_text("Patch-Id: x\n", encoding="utf-8")
+    with pytest.raises(lq.QueueRefusedError) as refused:
+        lq.enqueue(common, ["L-1"], "me", None, spawn=no_spawn)
+    text = str(refused.value)
+    assert "L-1 %s" % ("b" * 12) in text, text
+    assert "--review-run me %s" % ("b" * 40) in text, text
+    assert "a" * 12 not in text, "a reviewed sha is not named: %s" % text
+    assert lq.fold(common) == {}, "nothing is queued"
+
+
+def test_a_hand_resolved_lease_whose_new_commits_are_reviewed_is_admitted(
+    common, tmp_path, monkeypatch
+):
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: main)
+    _resolved(common, "L-1", "a" * 40)
+    reviews = main / "agent" / "reviews" / "1121-1"
+    reviews.mkdir(parents=True)
+    (reviews / ("%s.md" % ("a" * 40))).write_text("Patch-Id: x\n", encoding="utf-8")
+    assert lq.reviewed_shas(main, ["a" * 40, "c" * 40]) == {"a" * 40}
+    assert lq.enqueue(common, ["L-1"], "me", None, spawn=lambda _c: None) == 1
+
+
+def test_control_a_lease_with_no_resolution_record_never_reads_reviews(common):
+    def reviewed(_root, _shas):
+        raise AssertionError("no record, nothing to read")
+
+    assert lq.resolved_review_refusal(common, ["L-1"], "me", "/nowhere", reviewed=reviewed) == ""
+    assert lq.enqueue(common, ["L-1"], "me", None, spawn=lambda _c: None) == 1
+
+
+def test_a_mis_shaped_resolution_record_refuses_rather_than_reads_as_absent(common):
+    (common / lq.RESOLVED_DIR).mkdir()
+    (common / lq.RESOLVED_DIR / "L-1.json").write_text(
+        '{"changed": [{"old": "x"}]}', encoding="utf-8"
+    )
+    with pytest.raises(lq.QueueRefusedError, match="reviews cannot be read"):
+        lq.enqueue(common, ["L-1"], "me", None, spawn=no_spawn)
