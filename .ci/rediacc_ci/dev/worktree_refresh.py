@@ -120,7 +120,7 @@ def _hand_resolved(targets, heads, by_hand, by_rule):
 
 def _record_resolved(root, lease_id, changed):
     """Write `<git-common-dir>/rediacc-land-resolved/<lease>.json` for a refresh that changed commits by hand, and remove a stale one after a clean refresh."""
-    path = root / ".git" / RESOLVED_DIR / ("%s.json" % lease_id)
+    path = land_phase.common_dir(root) / RESOLVED_DIR / ("%s.json" % lease_id)
     if not changed:
         path.unlink(missing_ok=True)
         return

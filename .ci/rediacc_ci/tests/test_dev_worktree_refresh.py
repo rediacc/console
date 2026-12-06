@@ -956,6 +956,21 @@ def resolved_file(repo, lease_id="r"):
     return repo.root / ".git" / refresh_mod.RESOLVED_DIR / ("%s.json" % lease_id)
 
 
+def test_the_resolved_record_goes_under_the_git_common_dir_not_dot_git(tmp_path):
+    """`root/.git` is a FILE in a linked worktree; the record must follow the common dir."""
+    root = tmp_path / "linked"
+    root.mkdir()
+    (root / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    common = tmp_path / "common"
+    common.mkdir()
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(refresh_mod.land_phase, "common_dir", lambda _root: common)
+        refresh_mod._record_resolved(root, "L-9", [{"old": "a", "new": "b"}])
+        assert (common / refresh_mod.RESOLVED_DIR / "L-9.json").is_file()
+        refresh_mod._record_resolved(root, "L-9", [])
+        assert not (common / refresh_mod.RESOLVED_DIR / "L-9.json").exists()
+
+
 def test_refresh_resolve_by_hand_records_the_changed_commit_pairs(tmp_path):
     repo, tree, before, _tip, _sub_tip = stopped_lease(tmp_path)
     assert run_refresh(repo.root, "r", "--resolve").returncode == 1
