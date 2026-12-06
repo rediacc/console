@@ -15,6 +15,7 @@ from rediacc_hooks.tests import wlfix
 
 CK = wlfix.import_wl("wl_checks")
 WT = wlfix.import_wl("wl_worktrees")
+LQ = wlfix.import_wl("wl_landqueue")
 M = wlfix.import_wl("worklist_messages")
 
 ME = "abcd1234"
@@ -32,8 +33,8 @@ def _row(lease_id, age_s=60):
     }
 
 
-def _drive(monkeypatch, repo, rows, held=()):
-    """`wl_checks.worktree_check` over `rows` with `held` leases kept by live writers and every other hold off; returns (queued texts, blocked rows)."""
+def _drive(monkeypatch, repo, rows, held=(), queued_ids=None):
+    """`wl_checks.worktree_check` over `rows` with `held` leases kept by live writers and every other hold off; returns (queued texts, blocked rows). The land queue view lists every row as queued unless `queued_ids` names the queued ids (a list, possibly empty), so the dropped-lease note stays out of the rows that are not about it."""
     got = {"unlanded": rows, "held": list(held), "cache": {}, "orphans": [], "armed": []}
     monkeypatch.setattr(CK.C, "project_start", lambda _event: str(repo))
     monkeypatch.setattr(CK.C, "project_root", lambda _start: str(repo))
@@ -44,6 +45,9 @@ def _drive(monkeypatch, repo, rows, held=()):
     monkeypatch.setattr(CK, "dirty_overlap", lambda _root, _rows: [])
     monkeypatch.setattr(CK, "green_receipt_on_unpushed_head", lambda _root: False)
     monkeypatch.setattr(WT, "survey", lambda *_a, **_k: got)
+    in_queue = [r["id"] for r in rows] if queued_ids is None else list(queued_ids)
+    monkeypatch.setattr(LQ, "queue_view", lambda _common: (in_queue, {}))
+    monkeypatch.setattr(LQ, "_land_queue", lambda: types.SimpleNamespace(common_dir=lambda _r: "x"))
     monkeypatch.setattr(WT, "report_lines", lambda _got: "")
     queued, blocked = [], []
     monkeypatch.setattr(CK, "outq_add", lambda *a, **_k: queued.append(a[4]))
@@ -183,3 +187,54 @@ def test_the_waiting_note_and_the_orphan_report_share_one_queue_entry(tmp_path, 
     assert "batching" in text, text
     assert "w1" in text, text
     assert "orphan-tree-1" in text, text
+
+
+def test_a_lease_in_no_queue_entry_is_named_as_dropped(tmp_path, monkeypatch):
+    queued, _blocked = _drive(monkeypatch, _repo(tmp_path), [_row("w1")], queued_ids=[])
+    text = "\n".join(queued)
+    assert "LAND QUEUE DROPPED 1 lease(s)" in text
+    assert "worktree land --queue w1 --me %s" % ME in text
+
+
+def test_a_queued_lease_is_not_named_as_dropped(tmp_path, monkeypatch):
+    """Control: the same lease, in a queue entry, yields no dropped note."""
+    queued, _blocked = _drive(monkeypatch, _repo(tmp_path), [_row("w1")], queued_ids=["w1"])
+    assert "LAND QUEUE DROPPED" not in "\n".join(queued)
+
+
+def test_a_deferred_lease_is_not_named_as_dropped(tmp_path, monkeypatch):
+    """Control: a lease the queue lists as deferred is accounted for."""
+    rows = [_row("w1")]
+    queued, _blocked = _drive(monkeypatch, _repo(tmp_path), rows, queued_ids=[])
+    assert "LAND QUEUE DROPPED" in "\n".join(queued)
+    monkeypatch.setattr(LQ, "queue_view", lambda _common: ([], {"w1": {}}))
+    got = {"unlanded": rows}
+    assert LQ.check(got, "x") == []
+
+
+def test_a_raising_dropped_check_is_named_never_silent(tmp_path, monkeypatch):
+    def boom(_got, _common):
+        raise RuntimeError("queue unreadable")
+
+    monkeypatch.setattr(LQ, "check", boom)
+    queued = []
+    repo = _repo(tmp_path)
+    got = {"unlanded": [], "held": [], "cache": {}, "orphans": [], "armed": []}
+    monkeypatch.setattr(CK.C, "project_start", lambda _event: str(repo))
+    monkeypatch.setattr(CK.C, "project_root", lambda _start: str(repo))
+    monkeypatch.setattr(WT, "survey", lambda *_a, **_k: got)
+    monkeypatch.setattr(WT, "report_lines", lambda _got: "")
+    monkeypatch.setattr(CK, "outq_add", lambda *a, **_k: queued.append(a[4]))
+    CK.worktree_check(
+        {},
+        ME + "-session",
+        {},
+        types.SimpleNamespace(items=[]),
+        [],
+        {"cwd": str(repo)},
+        lambda *_a, **_k: None,
+        armed={},
+    )
+    assert any(
+        "the dropped-lease check raised RuntimeError: queue unreadable" in t for t in queued
+    ), queued

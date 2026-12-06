@@ -3724,6 +3724,18 @@ def worktree_check(
         notes.append(M.N_WORKTREE_ARMED % held_by_arm)
     if report:
         notes.append(M.N_WORKTREE_REPORT % report)
+    # A lease with unlanded commits that no queue entry, deferral, hold or armed action accounts for (worklist #1b832137): named here, and a failing check says so instead of staying silent.
+    try:
+        import wl_landqueue
+
+        dropped = wl_landqueue.check(got, wl_landqueue._land_queue().common_dir(pathlib.Path(root)))
+    except Exception as exc:
+        dropped = []
+        notes.append(
+            "land queue: the dropped-lease check raised %s: %s" % (type(exc).__name__, exc)
+        )
+    if dropped:
+        notes.append(wl_landqueue.lines(dropped, session_id[:8]))
     if notes:
         outq_add(worklist, session_id, state_doc, "worktree-orphan", "\n\n".join(notes), 3)
 
