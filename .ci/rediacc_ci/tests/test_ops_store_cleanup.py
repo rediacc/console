@@ -592,8 +592,8 @@ def test_an_enterprise_linked_org_is_refused(eu, capsys) -> None:
 
 
 def test_an_org_holding_another_store_is_refused(eu, capsys) -> None:
-    # The deployed schema makes org_id unique; the guard is the second line, so the index is dropped to reach it.
-    _mutate(eu, "DROP INDEX idx_config_stores_org")
+    # The deployed schema makes (org_id, team_id) unique (migration 0199); the guard is the second line, so the index is dropped to reach it.
+    _mutate(eu, "DROP INDEX idx_config_stores_org_team")
     conn = sqlite3.connect(eu)
     insert(
         conn,

@@ -38,6 +38,7 @@ import uuid
 from typing import TYPE_CHECKING, Protocol
 
 from rediacc_ci import paths
+from rediacc_ci.core import regions
 from rediacc_ci.core import wrangler as wrangler_cmd
 from rediacc_ci.deploy import console_executor as target_mod
 from rediacc_ci.deploy import deploy_record
@@ -52,7 +53,7 @@ SELF = "rediacc_ci.ops.store_cleanup"
 PRODUCTION = "production"
 BENCH = "bench"
 TARGETS = (PRODUCTION, BENCH)
-REGIONS = ("eu", "us", "asia")
+REGIONS = tuple(regions.region_ids())
 
 DELETE_ORG = "delete-org"
 RESET_STORE = "reset-store"
