@@ -1288,16 +1288,48 @@ def promoted_ready(root, items, session="", live_ids=()):
     )
 
 
-def missed_ready(ready, clusters, rows, done, named) -> list[dict]:
+# The section 1 classes that settle a machine-ready box without a new writer: a judged hold, a ruling that closed it, a live lease, landed code awaiting its tick. Round b6238525 (2026-12-06T04:15Z) classed eight boxes `CODE (HELD, judged)` and the staffing order still named all eight as READY clusters, which taught the lead to ignore the order.
+SETTLED_CLASSES = frozenset({"HELD", "CLOSED-BY-RULING", "IN-LEASE", "LANDED-UNTICKED"})
+PLAN_HEAD_RE = re.compile(r"^###\s+(PLAN-[A-Za-z0-9_.-]+\.md)\s*$")
+CLASS_ROW_RE = re.compile(r"^\|\s*([0-9a-f]{8})\s*\|[^|]*\|([^|]*)\|")
+CLASS_CELL_RE = re.compile(r"\(\s*([A-Z][A-Z-]*)")
+
+
+def survey_classes(text) -> dict[tuple[str, str], str]:
+    """{(plan file name, sig): class} of the survey's section 1 rows: the first token inside the group cell's parentheses (`CODE (HELD, judged)` -> HELD), keyed by the `### PLAN-<x>.md` heading the row sits under ("" above any heading). A row with no parenthesised class is absent."""
+    body = _section(text, SECTION1_RE)
+    if body is None:
+        body = text or ""
+    out: dict[tuple[str, str], str] = {}
+    plan = ""
+    for line in body.splitlines():
+        h = PLAN_HEAD_RE.match(line)
+        if h:
+            plan = h.group(1)
+            continue
+        m = CLASS_ROW_RE.match(line)
+        if not m:
+            continue
+        c = CLASS_CELL_RE.search(m.group(2))
+        if c:
+            out.setdefault((plan, m.group(1)), c.group(1))
+    return out
+
+
+def missed_ready(ready, clusters, rows, done, named, classes=None) -> list[dict]:
     """The machine-ready boxes the survey left out of its startable clusters, as free clusters, one per plan in `ready` order.
 
-    A box counts when no startable cluster names its sig (staffed or not), it is not ticked (`done`) or staffed (`named`, `named_sigs`), and the survey's section 1 did not route it to a non-writer group (`rows`; a box the tables never listed counts as dropped). Each cluster carries `ready: True` and the box ids in its head."""
+    A box counts when no startable cluster names its sig (staffed or not), it is not ticked (`done`) or staffed (`named`, `named_sigs`), the survey's section 1 did not route it to a non-writer group (`rows`; a box the tables never listed counts as dropped), and its section 1 row under its own plan's heading carries no SETTLED_CLASSES class (`classes`, `survey_classes`: a judged HELD box stays with its reason). Each cluster carries `ready: True` and the box ids in its head."""
     covered = {s for cl in clusters or () for s in cl.get("sigs") or ()}
+    classes = classes or {}
     per: dict[str, list] = {}
     for b in ready or ():
         if b.sig in covered or b.sig in done or b.sig in named:
             continue
         if rows.get(b.sig, ("", ""))[0] in NOT_WRITER_GROUPS:
+            continue
+        cls = classes.get((pathlib.Path(b.rel).name, b.sig)) or classes.get(("", b.sig))
+        if cls in SETTLED_CLASSES:
             continue
         per.setdefault(b.rel, []).append(b)
     out = []
@@ -1495,7 +1527,9 @@ def capacity(
     if clusters is None:
         # An unreadable section 4 leaves the survey's clusters unknown, but not the machine's verdict: every ready box the survey's tables did not route away from a writer is free work.
         facts["layout"] = "section 4 or its startable run is unreadable"
-        missed = missed_ready(in_scope(boxes, text), [], table_rows, done, named)
+        missed = missed_ready(
+            in_scope(boxes, text), [], table_rows, done, named, survey_classes(text)
+        )
         facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
         if not missed:
             return facts
@@ -1517,7 +1551,9 @@ def capacity(
     held = held_clusters(text, table_rows)
     facts["free"].extend(unblocked(held, done, open_sigs, named))
     seen = {s for cl in facts["free"] for s in cl.get("sigs") or ()}
-    missed = missed_ready(in_scope(boxes, text), clusters, table_rows, done, named | seen)
+    missed = missed_ready(
+        in_scope(boxes, text), clusters, table_rows, done, named | seen, survey_classes(text)
+    )
     facts["free"].extend(missed)
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
     # A cluster that cannot start carries a `runner-hold:<cluster-id>` item; while the hold stands the cluster is no free work, and a released or expired hold puts it back.

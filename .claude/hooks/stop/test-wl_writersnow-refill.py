@@ -1207,9 +1207,89 @@ def staffing_source_cases(tmp):
         )
 
 
+# Round b6238525 (2026-12-06T04:15Z): eight boxes ready by wl_boxready sat in section 1 as `CODE (HELD, judged)` with a reason, and `missed_ready` still named each as a READY cluster to staff. A settled class under the box's own plan heading keeps it out; a box the survey dropped altogether is still named (the 2026-12-02 case `missed_ready` exists for).
+SETTLED_SURVEY = """# survey
+
+## 1. Boxes per plan (table order)
+
+### PLAN-held.md
+
+| sig8 | box | group | needs | evidence |
+|---|---|---|---|---|
+| 6e6e5335 | NC6 [writer] contingency | CODE (HELD, judged) | none | judged:6-conditional: judged HELD |
+| 4fc47cd5 | WL21 [writer] tooling | CODE (LANDED-UNTICKED local) | none | 5-binding |
+| 7a7a7a7a | X1 [writer] ruled | CODE (CLOSED-BY-RULING) | none | ruling |
+| 8b8b8b8b | X2 [writer] leased | CODE (IN-LEASE) | none | lease |
+| 9c9c9c9c | X3 [writer] lead | CODE (CODE-LEAD) | none | x |
+
+### PLAN-other.md
+
+| sig8 | box | group | needs | evidence |
+|---|---|---|---|---|
+| 1d1d1d1d | O1 [writer] other | CODE (HELD, judged) | none | judged HELD |
+
+## 4. CODE boxes clustered by shared files
+
+### Startable now
+
+- **CL-Z (sonnet)**: PLAN-held.md Z1 0f0f0f0f. Files: z.py.
+"""
+
+
+def settled_ready_cases(tmp):
+    rb = wl_boxready.ReadyBox
+    ready = [
+        rb("agent/plans/PLAN-held.md", "6e6e5335", "NC6", "t", ()),
+        rb("agent/plans/PLAN-held.md", "4fc47cd5", "WL21", "t", ()),
+        rb("agent/plans/PLAN-held.md", "7a7a7a7a", "X1", "t", ()),
+        rb("agent/plans/PLAN-held.md", "8b8b8b8b", "X2", "t", ()),
+        rb("agent/plans/PLAN-held.md", "9c9c9c9c", "X3", "t", ()),
+        rb("agent/plans/PLAN-held.md", "2e2e2e2e", "D1", "t", ()),
+        # The same sig held under ANOTHER plan's heading does not hold this plan's box.
+        rb("agent/plans/PLAN-held.md", "1d1d1d1d", "H9", "t", ()),
+    ]
+    facts = W.capacity(
+        plant(tmp, text=SETTLED_SURVEY),
+        ME,
+        tmp,
+        [],
+        2,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        agents=set,
+        bound=set,
+        ready=lambda: ready,
+    )
+    missed = [c for c in facts["free"] if c.get("ready")]
+    sigs = sorted(s for c in missed for s in c["sigs"])
+    check(
+        "a judged HELD, landed-unticked, ruled or leased box is not ordered staffed",
+        [s for s in sigs if s in ("6e6e5335", "4fc47cd5", "7a7a7a7a", "8b8b8b8b")],
+        [],
+    )
+    check(
+        "a ready box the survey dropped, a CODE-LEAD row and a sig held only under another plan stay named",
+        sigs,
+        ["1d1d1d1d", "2e2e2e2e", "9c9c9c9c"],
+    )
+    classes = getattr(W, "survey_classes", lambda _t: {})(SETTLED_SURVEY)
+    check(
+        "the section 1 classes are read per plan heading",
+        (
+            classes.get(("PLAN-held.md", "6e6e5335")),
+            classes.get(("PLAN-other.md", "1d1d1d1d")),
+            classes.get(("PLAN-held.md", "1d1d1d1d")),
+        ),
+        ("HELD", "HELD", None),
+    )
+
+
 def main():
     parse_cases()
     for group in (
+        settled_ready_cases,
         staffing_source_cases,
         staffing_cases,
         held_cases,
