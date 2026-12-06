@@ -516,7 +516,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 211 | 6 | 14 | 39749 |
 | `agent/plans/PLAN-config-editor.md` | approved | 47 | 2 | 7 | 10829 |
-| `agent/plans/PLAN-config-modes.md` | approved | 275 | 10 | 24 | 49449 |
+| `agent/plans/PLAN-config-modes.md` | approved | 276 | 9 | 25 | 50079 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 208 | 2 | 8 | 25818 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 472 | 10 | 60 | 76452 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 166 | 1 | 16 | 34927 |
@@ -703,7 +703,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11289 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 368 | 3 | 41 | 77976 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 91 | 2 | 15 | 15775 |
-| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 414 | 16 | 28 | 87514 |
+| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 415 | 15 | 29 | 88028 |
 | `agent/plans/PLAN-ui-themes.md` | approved | 78 | 6 | 0 | 18466 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 47 | 1 | 4 | 6616 |
