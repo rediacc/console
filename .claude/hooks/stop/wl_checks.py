@@ -1842,7 +1842,7 @@ def split_sentences(text):
     return [part.replace("\x00", ".") for part in SENTENCE_BREAK.split(shielded)]
 
 
-# A sentence that goes on with the list before it (`Excluded: #a. Also #b.`) belongs to that sentence (review 422263e8.2).
+# A sentence that goes on with an EXCLUDED sentence before it (`Excluded: #a. Also #b.`) belongs to that sentence; after a claim it stands alone (review 422263e8.2, 9bd407d7.1).
 _CONTINUATION = re.compile(r"^(?:also|and|plus|as well as|likewise)\b", re.IGNORECASE)
 
 
