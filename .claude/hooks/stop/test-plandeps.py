@@ -1129,7 +1129,9 @@ check("box b2: a landed unticked box refuses the writer", _b_landed.kind, "box-b
 check(
     "box b2: the refusal carries the judge command and the landed sha",
     (
-        "--plan-investigate <me> agent/plans/PLAN-f.md bbbb2222 <present|partial>"
+        "--plan-tick <me> agent/plans/PLAN-f.md bbbb2222 <evidence> --investigate present <kind>:<token> <kind>:<token> --write"
+        in _b_landed.lines[0]
+        and "--plan-investigate <me> agent/plans/PLAN-f.md bbbb2222 partial --owed code <kind>:<token> <kind>:<token> -- <note> --write"
         in _b_landed.lines[0],
         "0123456789ab" in _b_landed.lines[0],
     ),

@@ -697,8 +697,8 @@ def _box_line(ref, row) -> str:
         return line
     shas = ", ".join(s[:12] for s in row["landed"]) or "a landed commit"
     return (
-        "%s#%s is landed, awaiting tick (%s); judge it first: .claude/hooks/stop/worklist.py --plan-investigate <me> %s %s <present|partial> --owed code <kind>:<token> <kind>:<token> -- <note> --write"
-        % (base, sig, shas, plan, sig)
+        "%s#%s is landed, awaiting tick (%s); judge it first: every clause done: .claude/hooks/stop/worklist.py --plan-tick <me> %s %s <evidence> --investigate present <kind>:<token> <kind>:<token> --write; part still owed: .claude/hooks/stop/worklist.py --plan-investigate <me> %s %s partial --owed code <kind>:<token> <kind>:<token> -- <note> --write"
+        % (base, sig, shas, plan, sig, plan, sig)
     )
 
 

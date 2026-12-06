@@ -1186,7 +1186,8 @@ BOX_CASES: list[tuple[typing.Any, ...]] = [
         payload("serve PLAN-p.md [bbbb2222]\nOwns: a/x.py"),
         2,
         [
-            "--plan-investigate <me> agent/plans/PLAN-p.md bbbb2222 <present|partial>",
+            "--plan-tick <me> agent/plans/PLAN-p.md bbbb2222 <evidence> --investigate present <kind>:<token> <kind>:<token> --write",
+            "--plan-investigate <me> agent/plans/PLAN-p.md bbbb2222 partial --owed code <kind>:<token> <kind>:<token> -- <note> --write",
             "fedcba987654",
         ],
         "guard",
