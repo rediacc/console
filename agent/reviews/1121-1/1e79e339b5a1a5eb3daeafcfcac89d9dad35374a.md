@@ -22,13 +22,13 @@ Body-Sig: ff6f2f5f81fe3278
 Anchor: in-diff
 Claim: The comment says a page of 40 makes the sweep take 'four full pages and a short fifth', but 150 stale rows at 40 per page are three full pages (120) and a short fourth page (30), so the sweep runs four statements, not five. The commit message's 'over five pages' repeats the same error.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed d1ea011a0de5ab4c988897a9d8a7a012e5353975 | d778be9d 2026-12-06T12:50:06Z
 
 ### 1e79e339.2 [low] src/services/repository-count.service.ts:230
 Anchor: in-diff
 Claim: If a caller passes pageSize <= 0, `changes < pageSize` is never true (0 < 0 is false), so the for(;;) loop never returns and the nightly sweep spins forever; the old fixed `limit` had no such loop.
 Class: other
-Resolution: open
+Resolution: fixed 0fa479643db17bb2b0ffeb96a1dbb0189923f2a5 | d778be9d 2026-12-06T12:50:07Z
 
 ### 1e79e339.3 [low] src/entry/cloudflare.ts:527
 Anchor: in-diff
