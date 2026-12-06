@@ -16,7 +16,7 @@ ONE VERDICT PER BOX, first match wins:
 - `linked`: work is linked and none of the above holds (a code clause still open, or no investigation row yet). This fifth verdict is the plan's deviation note: Design 4 names four, and a box with landed code, no row and nothing owed live fits none of them.
 - `untouched`: nothing linked. A box whose worklist item is leased to a live writer is shown with that lease by the caller.
 
-`investigated` is a separate fact on every row, because `plan-box-owed` (T10) asks exactly "landed work, no investigation row".
+`investigated` is a separate fact on every row; `plan-box-owed` (T10) reads the binding reader's LANDED-AWAITING-TICK state instead (PLAN-box-lease-binding.md D5).
 
 THE BINDING READER (agent/plans/PLAN-box-lease-binding.md D1). A sixth source, the lease trees, feeds `bindings`, one row per open box that work is bound to, first match wins: `IN-FLIGHT` (an unlanded lease commit's `Plan-Box:` trailer names the box, or the lease record declares it and the lease is live, dirty or held), `LANDED-AWAITING-TICK` (a landed trailer commit names the box and no investigation row was taken on it), `JUDGED-PARTIAL` (the newest row is `partial` and was taken on every landed commit). A declared box is never trusted alone: a finished writer's clean, commit-free tree releases it. The landed half also reads past the merge base for a box with no link in range, so a rebase onto main keeps it.
 
@@ -67,7 +67,8 @@ class BoxAudit:
     verdict: str = "untouched"
     why: str = ""
     tick: str = ""
-    investigate: str = ""
+    # The `--box-judge` line of a box with landed work and no ready tick (PLAN-box-lease-binding.md D5).
+    judge: str = ""
 
     @property
     def investigated(self):
@@ -476,25 +477,9 @@ def _judge(root, a, base, head, me):
             a.why = "no investigation row"
         else:
             a.why = "open clause(s) %s" % (",".join(i for i in ids if i not in a.covered) or "?")
-    if not a.investigated and last:
-        a.investigate = (
-            "worklist.py --plan-investigate %s %s %s %s --owed %s commit:%s plan:%s -- post-landing: box %s "
-            "has landed work in %s and no investigation row; the box text was read against that diff "
-            "--write"
-            % (me, a.plan, a.sig, "partial", _owed_kind(owed), last[:12], a.plan, a.sig, last[:12])
-        )
+    if last:
+        a.judge = "worklist.py --box-judge %s %s %s --write" % (me, a.plan, a.sig)
     return a
-
-
-_OWED_KINDS = ("live", "ci", "post-push", "operator", "code")
-
-
-def _owed_kind(owed) -> str:
-    """The `--owed` kind a `partial` investigation needs (the verb refuses a partial without one): the kind of the first owed clause that names a known one (an unknown kind is skipped, not taken), else `code`, the open remainder of a box whose code landed with no known owed clause."""
-    for _clause, kind in owed or ():
-        if kind in _OWED_KINDS:
-            return kind
-    return "code"
 
 
 def latest_investigations(rows) -> dict[Any, Any]:
@@ -968,22 +953,31 @@ def _facts_doc(facts):
     return {"descends": descends, "trailers": trailers}
 
 
-# ---- the blocking check `plan-box-owed` (T10) ----------------------------------------------
+# ---- the blocking check `plan-box-owed` (T10, widened by PLAN-box-lease-binding.md D5) ------
 
-OWED_STOPS = 3
+# Two stops: a landed box nothing has read is one `--box-judge` call away from a verdict, so it blocks on the second stop it is seen.
+OWED_STOPS = 2
 
 
-def uninvestigated(rows):
-    """[(key, line, investigate command)] of every open box with a LANDED commit (by trailer or by report TICK) and no investigation row."""
-    return [
-        ("%s#%s" % (a.plan.rsplit("/", 1)[-1], a.sig), line_of(a), a.investigate)
-        for a in rows
-        if a.landed and a.inv is None
-    ]
+def uninvestigated(bound, me):
+    """[(key, line, judge command)] of every LANDED-AWAITING-TICK box of `bound` (`bindings`' answer): a landed commit names the open box and no investigation row was taken at or after it, whether or not an older row exists. The command is the box's `worklist.py --box-judge <me> <plan> <sig> --write`, which reads the box against the landed diff and writes the verdict; the old post-landing `--plan-investigate ... partial` suggestion is gone, because a row written after the landing made the tick it was meant to license refusable (Clause 1)."""
+    out = []
+    for (rel, sig), row in sorted(bound.items()):
+        if row.get("state") != LANDED_AWAITING_TICK:
+            continue
+        shas = " ".join(s[:12] for s in (row.get("landed") or ())[:SHOWN_LANDED])
+        out.append(
+            (
+                "%s#%s" % (rel.rsplit("/", 1)[-1], sig),
+                "%s#%s landed %s, not read against the box since" % (rel, sig, shas or "?"),
+                "worklist.py --box-judge %s %s %s --write" % (me[:8], rel, sig),
+            )
+        )
+    return out
 
 
 def stop_check(memo, current, threshold=OWED_STOPS):
-    """`(new memo, blocking rows)`. `memo` is {key: consecutive stops seen}; `current` is `uninvestigated`'s rows for this stop. A key blocks once it has held for `threshold` stops in a row, three being the work window the effort tuner uses; a key absent this stop (its row was written, or the box closed) is dropped and starts over."""
+    """`(new memo, blocking rows)`. `memo` is {key: consecutive stops seen}; `current` is `uninvestigated`'s rows for this stop. A key blocks once it has held for `threshold` stops in a row; a key absent this stop (the box was judged, or it closed) is dropped and starts over."""
     memo = memo if isinstance(memo, dict) else {}
     new = {}
     blocking = []
@@ -1026,24 +1020,8 @@ def inputs_stamp(root):
 
 
 def uninvestigated_cached(root, me):
-    """`uninvestigated` over the whole audit, cached per HEAD and per `inputs_stamp` (the cache `owned_owed_cached` keeps, under its own key)."""
-    root = pathlib.Path(root)
-    head = head_of(root)
-    stamp = inputs_stamp(root)
-    cache = cache_path(root, "owed-%s" % (head or "nohead"))
-    try:
-        doc = json.loads(cache.read_text(encoding="utf-8"))
-        if doc.get("stamp") == stamp and doc.get("me") == me[:8]:
-            return [tuple(x) for x in doc.get("rows") or []]
-    except (OSError, ValueError, AttributeError):
-        pass
-    rows, _head, _base = audit(root, me[:8])
-    found = uninvestigated(rows)
-    with contextlib.suppress(OSError):
-        cache.write_text(
-            json.dumps({"stamp": stamp, "me": me[:8], "rows": found}), encoding="utf-8"
-        )
-    return found
+    """`uninvestigated` over `bindings(root)`, which caches itself per HEAD, lease pin set and `inputs_stamp`."""
+    return uninvestigated(bindings(root), me)
 
 
 # ---- the live-owed state on release (T11) -----------------------------------------------
@@ -1154,7 +1132,7 @@ def render(
                 out.append("%s untouched: no trailer, report or ledger row links it" % given)
             for a in hits:
                 out.append("%s -> %s" % (given, line_of(a)))
-                out += ["  " + x for x in (a.tick, a.investigate) if x]
+                out += ["  " + x for x in (a.tick, a.judge) if x]
         return "\n".join(out) + "\n", 0
     if mixed:
         listed = [a for a in rows if a.landed and not a.cmap]
@@ -1178,7 +1156,7 @@ def render(
     )
     for a in shown:
         out.append("  " + line_of(a))
-        out += ["    " + x for x in (a.tick, a.investigate) if x]
+        out += ["    " + x for x in (a.tick, a.judge) if x]
     return "\n".join(out) + "\n", 0
 
 

@@ -304,22 +304,24 @@ def test_live_owed_box_is_linked_by_its_report_through_the_x_line(world):
     assert [s for s, _src in a.landed] == [world.shas["live"]]
     assert a.owed == [("C2", "live")]
     assert a.lp == [], "a receipt taken before the landed code proves nothing"
-    assert "--plan-investigate" in a.investigate
-    assert " partial --owed live " in a.investigate, "the verb refuses a partial without --owed"
-    assert world.shas["lease"][:12] not in a.investigate
+    assert a.judge == "worklist.py --box-judge %s %s %s --write" % (ME, REL, SIG["live"])
 
 
-def test_a_landed_box_with_nothing_owed_suggests_a_partial_owed_code(world):
-    """The suggested --plan-investigate must be one the verb accepts: a `partial` without `--owed` prints 'Nothing was written' (2026-12-02, eight boxes the stop hook kept naming)."""
+def test_a_landed_box_with_nothing_owed_suggests_the_judge_not_a_partial_row(world):
+    """PLAN-box-lease-binding.md D5: the post-landing `--plan-investigate ... partial` suggestion is gone (a row written after the landing made the tick refusable by Clause 1); the box names its `--box-judge` line."""
     root = world.root
     body = "J17 a landed thing with no investigation. Accept: unit test rc=0."
     plan = root / REL
     plan.write_text(plan.read_text(encoding="utf-8") + "- [ ] %s\n" % body, encoding="utf-8")
     sig = R.box_sig(body)
     _commit(root, "y-%s.txt" % sig, "feat: y\n\nPlan-Box: %s#%s clauses=all\n" % (PLAN, sig))
-    a = _by_sig(BA.audit(root, ME)[0])[sig]
+    rows, head, base = BA.audit(root, ME)
+    a = _by_sig(rows)[sig]
     assert a.verdict == "linked"
-    assert " partial --owed code " in a.investigate
+    assert "--box-judge" in a.judge
+    text, _rc = BA.render(rows, head, base)
+    assert "--plan-investigate" not in text, text
+    assert "worklist.py --box-judge %s %s %s --write" % (ME, REL, sig) in text, text
 
 
 def test_stale_investigation_names_the_unreachable_head(world):
@@ -541,20 +543,25 @@ def test_state_owed_demand_says_when_the_audit_cannot_run(world, capsys, monkeyp
     assert "owed ticks: UNCHECKED" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("cached", ["uninvestigated_cached", "owned_owed_cached"])
-def test_the_audit_cache_misses_on_every_input_it_reads(world, monkeypatch, tmp_path, cached):
-    """Review 82fd346d.1 and ec1efb0e.2: at one HEAD a plan edit, a live-proof row or a captured report changes a verdict, so each must miss the cache. CONTROL: an unchanged world hits it."""
+@pytest.mark.parametrize(
+    ("cached", "computes"),
+    [("uninvestigated_cached", "_compute_bindings"), ("owned_owed_cached", "audit")],
+)
+def test_the_audit_cache_misses_on_every_input_it_reads(
+    world, monkeypatch, tmp_path, cached, computes
+):
+    """Review 82fd346d.1 and ec1efb0e.2: at one HEAD a plan edit, a live-proof row or a captured report changes a verdict, so each must miss the cache. CONTROL: an unchanged world hits it. `uninvestigated_cached` reads the bindings since PLAN-box-lease-binding.md D5, so its recompute is `_compute_bindings`."""
     monkeypatch.setenv("TMPDIR", str(tmp_path))
     fn = getattr(BA, cached)
     fn(world.root, ME)
     calls = []
-    real = BA.audit
+    real = getattr(BA, computes)
 
     def counting(*a, **k):
         calls.append(1)
         return real(*a, **k)
 
-    monkeypatch.setattr(BA, "audit", counting)
+    monkeypatch.setattr(BA, computes, counting)
     fn(world.root, ME)
     assert calls == [], "an unchanged world missed the cache"
     plan = world.root / "agent" / "plans" / PLAN
@@ -626,27 +633,50 @@ def test_the_descends_memo_asks_git_once_per_pair(world, monkeypatch):
 # ---- T10: the blocking check plan-box-owed -----------------------------------------------
 
 
-def test_stopcheck_quiet_for_two_stops_blocks_on_the_third_and_the_row_silences_it(world):
+def test_stopcheck_the_threshold_is_two_stops():
+    assert BA.OWED_STOPS == 2
+
+
+def test_stopcheck_a_landed_box_nothing_has_read_blocks_on_the_second_stop_and_the_verdict_silences_it(
+    world,
+):
+    """The world's live box landed through a report's TICK line with no Plan-Box trailer, so the binding reader does not bind it; the trailer-landed linked box does."""
+    root = world.root
+    body = "J18 a trailer-landed box with no investigation. Accept: unit test rc=0."
+    plan = root / REL
+    plan.write_text(plan.read_text(encoding="utf-8") + "- [ ] %s\n" % body, encoding="utf-8")
+    sig = R.box_sig(body)
+    _commit(root, "z-%s.txt" % sig, "feat: z\n\nPlan-Box: %s#%s clauses=all\n" % (PLAN, sig))
+    key = "%s#%s" % (PLAN, sig)
     memo = None
-    key = "%s#%s" % (PLAN, SIG["live"])
-    for stop in (1, 2, 3):
-        rows, _h, _b = BA.audit(world.root, ME)
-        memo, blocking = BA.stop_check(memo, BA.uninvestigated(rows))
+    for stop in (1, 2):
+        memo, blocking = BA.stop_check(memo, BA.uninvestigated(BA.bindings(root), ME))
         keys = [k for k, _l, _c in blocking]
-        if stop < 3:
-            assert keys == []
+        if stop < 2:
+            assert key not in keys
         else:
-            assert keys == [key]
-            assert "--plan-investigate" in blocking[0][2]
-            assert "live-owed" in blocking[0][1]
-    inv = world.root / "agent" / "ledgers" / "plan-investigation.jsonl"
-    row = {"plan": REL, "sig": SIG["live"], "verdict": "partial", "head": world.shas["live"]}
-    with inv.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(row) + "\n")
-    rows, _h, _b = BA.audit(world.root, ME)
-    memo, blocking = BA.stop_check(memo, BA.uninvestigated(rows))
-    assert blocking == []
+            assert key in keys
+            got = {k: c for k, _l, c in blocking}[key]
+            assert got == "worklist.py --box-judge %s %s %s --write" % (ME, REL, sig)
+    _jsonl_append(
+        root / "agent" / "ledgers" / "plan-investigation.jsonl",
+        {
+            "plan": REL,
+            "sig": sig,
+            "verdict": "partial",
+            "owed": "live",
+            "head": _git(root, "rev-parse", "HEAD"),
+        },
+    )
+    memo, blocking = BA.stop_check(memo, BA.uninvestigated(BA.bindings(root), ME))
+    assert key not in [k for k, _l, _c in blocking]
     assert key not in memo
+
+
+def _jsonl_append(path, row):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(row) + "\n")
 
 
 def test_stopcheck_a_failing_audit_is_reported_not_swallowed():
@@ -1002,13 +1032,6 @@ def test_bind_a_cache_hit_is_answered_from_the_file_without_recomputing(bound, m
     bound.inv("past", "present")
     with pytest.raises(AssertionError):
         bound.bindings()
-
-
-def test_owed_kind_takes_the_first_known_kind_and_skips_an_unknown_one():
-    """Review cf0d2bf7.1: the docstring promised `code` for a first unknown clause; the loop skips it and takes the first KNOWN kind."""
-    assert BA._owed_kind([("C1", "bogus"), ("C2", "live")]) == "live"
-    assert BA._owed_kind([("C1", "bogus")]) == "code"
-    assert BA._owed_kind([]) == "code"
 
 
 def test_bind_the_lister_reuses_a_lease_whose_signature_has_not_moved(bound):
@@ -1399,3 +1422,114 @@ def test_bind_control_a_base_gitlink_missing_from_the_checkout_links_nothing(bou
     shutil.rmtree(sub)
     shutil.move(str(shallow), str(sub))
     assert BA.trailer_links(bound.root, base) == {}
+
+
+# ---- the Stop duty over the bindings (agent/plans/PLAN-box-lease-binding.md D5, BB7) --------
+
+M_MSG = wlfix.import_wl("worklist_messages")
+
+
+def _land_lease_box(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    _git(bound.root, "cherry-pick", "-x", sha)
+    return _git(bound.root, "rev-parse", "HEAD")
+
+
+def _old_predicate(root):
+    """The predicate `plan-box-owed` used before D5: landed work and NO investigation row."""
+    rows, _h, _b = BA.audit(root, ME)
+    return {
+        "%s#%s" % (a.plan.rsplit("/", 1)[-1], a.sig) for a in rows if a.landed and a.inv is None
+    }
+
+
+def test_owed_a_landed_box_with_an_old_row_and_no_tick_blocks_on_the_second_stop(bound):
+    picked = _land_lease_box(bound)
+    bound.inv("lease", "present", head=_git(bound.root, "rev-parse", "HEAD~1"))
+    key = "%s#%s" % (PLAN, BSIG["lease"])
+    memo, blocking = BA.stop_check(None, BA.uninvestigated(bound.bindings(), ME))
+    assert key not in [k for k, _l, _c in blocking], "the first stop only counts"
+    memo, blocking = BA.stop_check(memo, BA.uninvestigated(bound.bindings(), ME))
+    rows = {k: (line, cmd) for k, line, cmd in blocking}
+    assert key in rows, blocking
+    line, cmd = rows[key]
+    assert picked[:12] in line, line
+    assert cmd == "worklist.py --box-judge %s %s %s --write" % (ME, REL, BSIG["lease"])
+
+
+def test_owed_control_the_old_predicate_never_names_the_box_with_an_old_row(bound):
+    """CONTROL: the pre-D5 predicate (no investigation row at all) misses the box the case above blocks on, at any stop count."""
+    _land_lease_box(bound)
+    bound.inv("lease", "present", head=_git(bound.root, "rev-parse", "HEAD~1"))
+    assert "%s#%s" % (PLAN, BSIG["lease"]) not in _old_predicate(bound.root)
+
+
+def test_owed_a_judged_box_drops_its_key(bound):
+    _land_lease_box(bound)
+    key = "%s#%s" % (PLAN, BSIG["lease"])
+    memo, _blocking = BA.stop_check(None, BA.uninvestigated(bound.bindings(), ME))
+    assert key in memo
+    bound.inv("lease", "absent")
+    memo, blocking = BA.stop_check(memo, BA.uninvestigated(bound.bindings(), ME))
+    assert key not in memo
+    assert key not in [k for k, _l, _c in blocking]
+
+
+def test_owed_the_message_carries_the_judge_and_no_partial_investigate_line(bound):
+    _land_lease_box(bound)
+    rows = BA.uninvestigated(bound.bindings(), ME)
+    text = M_MSG.V_PLAN_BOX_OWED % {
+        "n": len(rows),
+        "stops": BA.OWED_STOPS,
+        "rows": "\n".join("  %s\n    %s" % (line, cmd) for _k, line, cmd in rows),
+        "me": ME,
+    }
+    assert "--plan-investigate" not in text, text
+    assert "--owed" not in text, text
+    assert "worklist.py --box-judge %s --landed --write" % ME in text, text
+    assert "worklist.py --box-judge %s %s %s --write" % (ME, REL, BSIG["lease"]) in text, text
+
+
+def _unlanded_got(lease_id, path, dirty=0, commits=None):
+    return {
+        "unlanded": [
+            {
+                "id": lease_id,
+                "path": str(path),
+                "dirty": dirty,
+                "commits": commits or {},
+                "classes": [],
+            }
+        ]
+    }
+
+
+def test_owed_an_unlanded_row_names_the_boxes_its_lease_serves(bound):
+    tree = bound.lease("agent-aaaa1111", agent="aaaa1111")
+    sha = _commit(tree, "b1.txt", _trailer("lease"))
+    got = W.attach_bindings(
+        _unlanded_got("agent-aaaa1111", tree, commits={".": [sha]}), bound.bindings()
+    )
+    text = W.unlanded_lines(got, ME)
+    assert "boxes: %s#%s" % (PLAN, BSIG["lease"]) in text, text
+    assert "stranded" not in text, text
+
+
+def test_owed_control_an_unlanded_row_with_no_bound_box_names_none(bound):
+    tree = bound.lease("agent-cccc3333", agent="cccc3333")
+    got = W.attach_bindings(_unlanded_got("agent-cccc3333", tree, dirty=1), bound.bindings())
+    text = W.unlanded_lines(got, ME)
+    assert "boxes:" not in text, text
+    assert "stranded" not in text, text
+
+
+def test_owed_a_stranded_lease_is_named_with_its_resume_line(bound):
+    tree = bound.lease("agent-bbbb2222", agent="bbbb2222", declared=("declared",))
+    (tree / "half-done.txt").write_text("edit\n", encoding="utf-8")
+    bound.finish("agent-bbbb2222")
+    got = W.attach_bindings(_unlanded_got("agent-bbbb2222", tree, dirty=1), bound.bindings())
+    text = W.unlanded_lines(got, ME)
+    assert "boxes: %s#%s" % (PLAN, BSIG["declared"]) in text, text
+    assert "stranded: writer bbbb2222" in text, text
+    assert "SendMessage to bbbb2222" in text, text

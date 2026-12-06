@@ -1305,8 +1305,26 @@ def finished_at(root, lease_id, record=None):
         return 0
 
 
+def attach_bindings(got, bound):
+    """Name on each unlanded row of `got` (`survey`'s answer) the boxes its lease serves (`boxes`: `PLAN-x.md#<sig8>` of every IN-FLIGHT row of `bound`, `wl_boxaudit.bindings`' answer, naming the lease) and, when one of those rows reads `stranded` (its writer reached a final stop with a dirty tree), the writer's agent id (`stranded`). PLAN-box-lease-binding.md D5. Returns `got`."""
+    by_lease: dict[str, list] = {}
+    for (rel, sig), row in sorted((bound or {}).items()):
+        if row.get("state") != "IN-FLIGHT" or not row.get("lease"):
+            continue
+        key = "%s#%s" % (str(rel).rsplit("/", 1)[-1], sig)
+        by_lease.setdefault(row["lease"], []).append((key, row))
+    for row in got.get("unlanded") or ():
+        served = by_lease.get(row["id"]) or []
+        if served:
+            row["boxes"] = [key for key, _r in served]
+        stranded = [r for _key, r in served if r.get("status") == "stranded"]
+        if stranded:
+            row["stranded"] = str(stranded[0].get("agent") or "") or "?"
+    return got
+
+
 def unlanded_lines(got, me):
-    """The waiting leases (one row each: dirty paths, unlanded commit count and shas, predicted resolver classes), then ONE ready `./run.sh worktree land --batch-all --all --me <me>` that lands them all in one cycle (big-batch landing, operator ruling 2026-12-04). `me` is the stop's session prefix."""
+    """The waiting leases (one row each: dirty paths, unlanded commit count and shas, predicted resolver classes, the boxes it serves, and a `stranded` line with the resume order when its writer finished with a dirty tree), then ONE ready `./run.sh worktree land --batch-all --all --me <me>` that lands them all in one cycle (big-batch landing, operator ruling 2026-12-04). `me` is the stop's session prefix."""
     if not got["unlanded"]:
         return ""
     lines = []
@@ -1317,7 +1335,7 @@ def unlanded_lines(got, me):
         )
         count = sum(len(shas) for shas in row["commits"].values())
         lines.append(
-            "    %s (%s): %d dirty path(s); %d unlanded commit(s): %s; resolver classes: %s"
+            "    %s (%s): %d dirty path(s); %d unlanded commit(s): %s; resolver classes: %s%s"
             % (
                 row["id"],
                 row["path"],
@@ -1325,8 +1343,15 @@ def unlanded_lines(got, me):
                 count,
                 commits or "none",
                 ", ".join(row.get("classes") or ()) or "none",
+                ("; boxes: %s" % ", ".join(row["boxes"])) if row.get("boxes") else "",
             )
         )
+        if row.get("stranded"):
+            lines.append(
+                "      stranded: writer %s reached its final stop with %d dirty path(s) uncommitted; "
+                "resume it with SendMessage to %s so it commits, or land the edits by hand"
+                % (row["stranded"], row["dirty"], row["stranded"])
+            )
     lines.append("      ./run.sh worktree land --batch-all --all --me %s" % me)
     return "\n".join(lines)
 

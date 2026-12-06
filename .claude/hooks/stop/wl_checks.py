@@ -3684,6 +3684,17 @@ def worktree_check(
             role=wl_prscope.tree_role(C.landing_record(pathlib.Path(root)), own_tree(event)),
             armed=armed,
         )
+        if got["unlanded"]:
+            # The boxes each waiting lease serves and a stranded writer's resume line (PLAN-box-lease-binding.md D5), from the binding reader; a reader that cannot run names nothing on the rows and says so among the doubts.
+            try:
+                import wl_boxaudit
+
+                wl_worktrees.attach_bindings(got, wl_boxaudit.bindings(root, items=fold.items))
+            except Exception as bind_exc:
+                got["doubts"].append(
+                    "the boxes the leases serve could not be read: %s: %s"
+                    % (type(bind_exc).__name__, str(bind_exc)[:160])
+                )
         report = wl_worktrees.report_lines(got)
         held_by_arm = wl_worktrees.armed_lines(got)
     except Exception as exc:
@@ -6550,7 +6561,7 @@ def _stop_landed_work(ns):
     state_doc = ns["state_doc"]
     vadd = ns["vadd"]
     vsig_clear = ns["vsig_clear"]
-    # ---- LANDED WORK ON AN OPEN BOX WITH NO INVESTIGATION ROW (agent/plans/PLAN-tick-tracking.md Design 6, box T10). A commit landed on the live branch names a still-open box, by trailer or by report TICK, and the box has no investigation row; held for wl_boxaudit.OWED_STOPS stops in a row it blocks with the audit line and the --plan-investigate command. Writing the row drops the key. The audit is cached per HEAD and ledger size.
+    # ---- LANDED WORK NOTHING HAS READ (agent/plans/PLAN-tick-tracking.md T10, widened by PLAN-box-lease-binding.md D5). A landed commit's Plan-Box trailer names a still-open box and no investigation row was taken at or after it (wl_boxaudit.bindings: LANDED-AWAITING-TICK), whether or not an older row exists; held for wl_boxaudit.OWED_STOPS stops in a row it blocks with each box's --box-judge line. A verdict drops the key. The bindings are cached per HEAD, lease pin set and inputs stamp.
     try:
         import wl_boxaudit
 
@@ -6567,9 +6578,9 @@ def _stop_landed_work(ns):
                     "n": len(_bo_rows),
                     "stops": wl_boxaudit.OWED_STOPS,
                     "rows": "\n".join(
-                        "  %s\n    %s" % (line, cmd or "(no landed sha to cite)")
-                        for _k, line, cmd in _bo_rows[:8]
+                        "  %s\n    %s" % (line, cmd) for _k, line, cmd in _bo_rows[:8]
                     ),
+                    "me": me8,
                 },
                 subject=sorted(k for k, _l, _c in _bo_rows),
             )
