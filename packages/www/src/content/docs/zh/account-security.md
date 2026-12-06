@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: zh
-sourceHash: "3bd112e2416f8001"
+sourceHash: "070b305892d68abd"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc 在门户中对用户进行认证，脚本和代理使用 API 令牌，C
 
 个人资料、密码和 2FA 在[活动、会话与设置](/zh/docs/account-security-activity)中管理。
 
-2FA 设置显示备份码后，“已保存备份码”按钮会记录备份码已保存。重新生成备份码会清除该确认，安全检查清单中的“备份码已保存”一行也随之变化。组织所有者可在[组织安全](/zh/docs/organization-security)查看成员的双因素状态。
+2FA 设置显示备份码后，“已保存备份码”按钮会记录备份码已保存。重新生成备份码会清除该确认，安全检查清单中的“备份码已保存”一行也随之变化。组织所有者和管理员可在[组织安全](/zh/docs/organization-security)查看成员的双因素状态。
 
 ## API 令牌
 

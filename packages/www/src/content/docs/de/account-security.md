@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "3bd112e2416f8001"
+sourceHash: "070b305892d68abd"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc authentifiziert Personen im Portal, Skripte und Agenten über API-Token 
 
 Profil, Passwort und 2FA verwalten Sie unter [Aktivität, Sitzungen und Einstellungen](/de/docs/account-security-activity).
 
-Nachdem die 2FA-Einrichtung die Backup-Codes anzeigt, hält die Schaltfläche Codes gespeichert fest, dass sie aufbewahrt wurden. Beim erneuten Erzeugen der Codes entfällt die Bestätigung, und die Zeile Backup-Codes sind gespeichert in der Sicherheits-Checkliste folgt ihr. Inhaber einer Organisation sehen den Zwei-Faktor-Status der Mitglieder unter [Organisationssicherheit](/de/docs/organization-security).
+Nachdem die 2FA-Einrichtung die Backup-Codes anzeigt, hält die Schaltfläche Codes gespeichert fest, dass sie aufbewahrt wurden. Beim erneuten Erzeugen der Codes entfällt die Bestätigung, und die Zeile Backup-Codes sind gespeichert in der Sicherheits-Checkliste folgt ihr. Inhaber und Admins einer Organisation sehen den Zwei-Faktor-Status der Mitglieder unter [Organisationssicherheit](/de/docs/organization-security).
 
 ## API-Token
 

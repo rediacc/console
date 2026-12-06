@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: ko
-sourceHash: "3bd112e2416f8001"
+sourceHash: "070b305892d68abd"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc는 포털에서는 사람을, 스크립트와 에이전트는 API 토큰
 
 프로필, 암호, 2단계 인증은 [활동, 세션, 설정](/en/docs/account-security-activity)에서 관리합니다.
 
-2FA 설정에서 백업 코드가 표시된 뒤 코드 저장 완료 버튼을 누르면 보관했다는 사실이 기록됩니다. 코드를 다시 생성하면 확인이 지워지고, 보안 체크리스트의 백업 코드 저장됨 항목도 그에 따라 바뀝니다. 조직 소유자는 구성원의 2단계 인증 현황을 [조직 보안](/ko/docs/organization-security)에서 볼 수 있습니다.
+2FA 설정에서 백업 코드가 표시된 뒤 코드 저장 완료 버튼을 누르면 보관했다는 사실이 기록됩니다. 코드를 다시 생성하면 확인이 지워지고, 보안 체크리스트의 백업 코드 저장됨 항목도 그에 따라 바뀝니다. 조직 소유자와 관리자는 구성원의 2단계 인증 현황을 [조직 보안](/ko/docs/organization-security)에서 볼 수 있습니다.
 
 ## API 토큰
 

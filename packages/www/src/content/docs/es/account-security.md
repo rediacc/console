@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: es
-sourceHash: "3bd112e2416f8001"
+sourceHash: "070b305892d68abd"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc autentica a las personas en el portal, a los scripts y agentes mediante 
 
 Gestiona el perfil, la contraseña y la 2FA en [Actividad, sesiones y ajustes](/es/docs/account-security-activity).
 
-Cuando la configuración de 2FA muestra los códigos de respaldo, el botón Códigos guardados registra que están guardados. Regenerar los códigos borra la confirmación, y la fila Los códigos de respaldo están guardados de la lista de seguridad la sigue. Los propietarios de una organización ven el estado de dos pasos de los miembros en [Seguridad de la organización](/es/docs/organization-security).
+Cuando la configuración de 2FA muestra los códigos de respaldo, el botón Códigos guardados registra que están guardados. Regenerar los códigos borra la confirmación, y la fila Los códigos de respaldo están guardados de la lista de seguridad la sigue. Los propietarios y administradores de una organización ven el estado de dos pasos de los miembros en [Seguridad de la organización](/es/docs/organization-security).
 
 ## Tokens de API
 

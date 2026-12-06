@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "3bd112e2416f8001"
+sourceHash: "070b305892d68abd"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc, portaldaki kişileri, betikleri ve ajanları API token'ları ile, CLI'�
 
 Profili, parolayı ve 2FA'yı [Etkinlik, oturumlar ve ayarlar](/en/docs/account-security-activity) sayfasından yönetin.
 
-2FA kurulumu yedek kodları gösterdikten sonra Kodlar kaydedildi düğmesi, bunların saklandığını işaretler. Kodları yeniden üretmek onayı siler ve güvenlik kontrol listesindeki Yedek kodlar kaydedildi satırı onayı izler. Kuruluş sahipleri üyelerin iki faktör durumunu [Kuruluş Güvenliği](/tr/docs/organization-security) sayfasında görür.
+2FA kurulumu yedek kodları gösterdikten sonra Kodlar kaydedildi düğmesi, bunların saklandığını işaretler. Kodları yeniden üretmek onayı siler ve güvenlik kontrol listesindeki Yedek kodlar kaydedildi satırı onayı izler. Kuruluş sahipleri ve yöneticileri üyelerin iki faktör durumunu [Kuruluş Güvenliği](/tr/docs/organization-security) sayfasında görür.
 
 ## API token'ları
 

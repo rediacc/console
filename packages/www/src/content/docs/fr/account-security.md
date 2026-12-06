@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "3bd112e2416f8001"
+sourceHash: "070b305892d68abd"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
@@ -27,7 +27,7 @@ Rediacc authentifie les personnes dans le portail, ainsi que les scripts et les 
 
 Gérez le profil, le mot de passe et la 2FA dans [Activité, sessions et paramètres](/fr/docs/account-security-activity).
 
-Une fois que la configuration de la 2FA a affiché les codes de secours, le bouton Codes enregistrés note qu'ils sont conservés. Régénérer les codes efface la confirmation, et la ligne Les codes de secours sont enregistrés de la liste de contrôle de sécurité la suit. Les propriétaires d'une organisation voient l'état à deux facteurs des membres dans [Sécurité de l'organisation](/fr/docs/organization-security).
+Une fois que la configuration de la 2FA a affiché les codes de secours, le bouton Codes enregistrés note qu'ils sont conservés. Régénérer les codes efface la confirmation, et la ligne Les codes de secours sont enregistrés de la liste de contrôle de sécurité la suit. Les propriétaires et les admins d'une organisation voient l'état à deux facteurs des membres dans [Sécurité de l'organisation](/fr/docs/organization-security).
 
 ## Tokens d'API
 
