@@ -1,26 +1,22 @@
-## SESSION d778be9d 2026-12-06T20:58:18Z
+## SESSION d778be9d 2026-12-06T22:33:15Z
 
-# STATE d778be9d (2026-12-06 ~21:00Z)
+# STATE d778be9d (2026-12-06 ~23:45Z)
 
 ## Big pieces
-- Read 55 landed-but-unticked boxes with four reader agents (/tmp/wn-owed/answers0*.jsonl); ticked 25 in d62545b415 and BB4/BB5/BB7 in de6aa49abc. Land writes "recorded by land, not read" partial rows (finding #23ca8b91); the new box judge (landed 1cc9b41c83, verb --box-judge) is the structural fix but over-counts process clauses (#93423c01).
-- Landing fixes committed: ee1ea6a9f7 (multi-word Accept placeholder skipped), 1e55f5407c and 1092232018 (vm:check exemption test). Plan fixes: 56e5e36e25 (hostinger H1 Accept line), 4021530b8a (PT9 wording), 07e2f7bf0c (EA5 inventory under ## Outcome).
-- Batch 290 picked leases 257, 714, 728, 729, 734 (and others) but stopped at generate on my dirty plan edit: landed, never checked; generators re-run by hand (no change). Fix in lease 740 (entry 312).
-- Proof cycle bmyv6pq5r running (vm, bench, hostinger) after the bench served-version fix (CF_JOB_TOKEN read) landed; output /tmp/wn-owed/proofcycle2.out; runner items #ab3e12b0 #804eb9d1 #c1834a76.
+- Effort back on (4e7a91b908) after session 5646b51c committed the small-model-ai program (39d7fc6d, eleven PLAN-sma-* plans, epic a43284ad). That session said this session staffs them. Operator rulings ASKED:2026-12-06T21:26Z: refund page gets the hourly range back (#c817f8fe, after lease 733 lands), calculator shows contact sales above 40 servers (lease 752 queued 323), the 19 swallowed-failure waivers are fixed instead (leases 750 and 751 queued 324/325).
+- Landing: open areas family:ci-i18n (repair lease 753 entry 327, canary keys), family:ci-renet (repair lease 756 entry 330, merge_plan constants), family:ci-account (diagnosis writer a85193405f5ac5dcb, item #cef77ff5). Landing follow-up fix lease 754 entry 340. Lease 597 resolved, entry 328.
+- Held do-not-land: lease 761 (metered executor routes EC11 plus FREE_BUDGET_KEY wiring 055274ce): needs env:register, a minted key per region and bench, and a bench proof (#531c18b7). Leases 706 and 736 superseded by 741 and 753.
 
 ## Delegated
-- ad301aeb4fd00a2ec: EA5 route entries (action-requests POST + poll, configs/ssh/cli/identities/trusted), item #fc984b69.
-- a7082d2641c8eb4aa: RS1 config-crypto index export in lease 737, plus the RS3 file list.
-- Landing queue: 309 (renet repair, running), 310 (738 config parity B2), 311 (741 RA12 port + run-scene flake fix), 312 (740 preflight fix), 313 (736 canary keys, --repair all). 12 deferred leases requeue once areas close (542, 597, 670, 725, 726, 727, 730, 731, 732, 733, 737...).
+- Small-model-ai writers still running: GR1 approval gate (afd2100e68b32cf36), GR14 shell tokenizer (adf7e020b2265519e), CK10 option rules (a2e495358767d8ebc), BR4 runner props gate (aa616aed4cd75b421), CT3 replay component (a073ebbeccc84d39a). Done and queued: EC12 331, CL16 332, EC10 334, OP3 335, SF11 336, OP2 337, CT1 338, CT4 339, EC4/6/8 341.
+- Queue watcher bbzakhtwb holds the deferred-lease items; wake timer re-armed each cycle.
 
 ## Owed ticks
-- After landing: RA12 970738d8 (lease 741), B2 8da92f6a (738), RS0 4758d848 + RS1 e9f8b2c2 (737), AC5 d4d2afd0 (725), A1 7cdf3f27 + T6 3114959b (726), L10 51aa0a83 + DO18 c9790d6c + DO19 41ac618b (731), PC5 aedd531c (733), AP4 d6743a28 + AP12 eb8d4771 (727), F7 f51a3f0f (730).
-- Judged partial with real remainders: RV5 29184be1, AC6 12624e00 (playwright run), AC2 b238120b, C5 d35de403 (C3 live), D1 fa0e72fd, PT9 2d3eec19, SF10 e498feca (class A/B counts in tick evidence), docs-proof B5 dcaf5fc2 (six CLI anchors #862aae9e), V2 9071fc1d, health-checks 85f55665.
-- Holds: CL-RF1 + d62545b4.3 on B6 704a344f (#6c0f7e1f); CR4 on lease agent-a4e219b0318b659a1 (#37125c13).
+- After landing, judge with `worklist.py --box-judge d778be9d --landed --write`, then tick by hand after reading unmet clauses (the judge over-counts process clauses, #93423c01).
+- SF10 e498feca after 750/751 land; OP2 waits on the sizing rule vs research table (#a43c3728); gate wiring for CT4 and BR4 waits on the held manifest/package.json leases (#7637b433).
 
 ## Next action
-1. Read `./run.sh worktree land --queue --status`; when 313 lands, confirm family:ci-i18n and family:ci-test closed and the deferred leases requeued; run `worklist.py --box-judge d778be9d --landed --write`, then tick by hand only after reading each unmet clause.
-2. Read /tmp/wn-owed/proofcycle2.out step lines (vm, live:bench, live:hostinger); tick VERIFIED rows; fix any new refusal class.
-3. Close open review findings: d5a0f2f1 (2), de6aa49a (1), e9636003 (2), ee1ea6a9 (2), bca5d91e (3), 7c7c6086.1 (third planted case after lease 714 landed).
-4. Lead-only remainders #69836268 (preview-signer A1 findings section, W8 accept name), approval gaps #624a3c18, guard gap #b22d1831, judge calibration #93423c01.
-5. Decision parked: refund page hourly rate #3f7051a6 (DEFAULT keep the reword).
+1. Read `./run.sh worktree land --queue --status`; confirm the three open areas close as 327, 330 and the account repair land; requeue anything deferred for transient dirt.
+2. Rerun the proof cycle (vm, bench, hostinger) once the queue drains: `./run.sh worktree proof cycle --me d778be9d --targets vm,bench,hostinger --task 29d3123a` (holds #a09ada5a #843519fb #1045ab95).
+3. Next small-model-ai round: compile `worklist.py --writers-now-survey`, staff the newly startable clusters in file order (04-execution-guide.md), operator-only boxes held (SF1, GR8, GC9, OP9, OP10, CT8).
+4. Flip the two SF10 judgments after 751 lands (#0ce05ecb); EA5 tick after 742 lands (#52b597d7).
