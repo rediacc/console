@@ -38,6 +38,12 @@ STOP_REL = ".claude/hooks/stop"
 PKG_REL = ".claude/rediacc_hooks"
 
 
+def _say(what, exc):
+    """One stderr line naming a failure this module answers with its default. Never raises: a closed stderr, or a missing one (fd 2 invalid at startup), cannot carry the line and must not change the stop's verdict."""
+    with contextlib.suppress(OSError, ValueError, AttributeError):
+        sys.stderr.write("wl_lkg: %s (%s: %s)\n" % (what, type(exc).__name__, exc))
+
+
 def stop_dir():
     return pathlib.Path(__file__).resolve().parent
 
@@ -95,9 +101,9 @@ def snapshot(d=None):
         with contextlib.suppress(OSError):
             (root / "crash-since").unlink()
         return dg
-    # swallowed-failure-ok: The snapshot is an optional last-known-good cache, and fallback degrades to the committed hook at HEAD, then to the ordinary crash block, when none exists.
-    except Exception:
-        # Safe to ignore: the snapshot is an optional last-known-good cache, and `fallback` degrades to the committed hook at HEAD (then to the ordinary crash block) when none exists.
+    except Exception as exc:
+        # The stop that just passed must stay passed, so "" is still the answer; `fallback` degrades to the committed hook at HEAD (then to the ordinary crash block) when no snapshot exists. The reason is named, because a snapshot that silently stops being written leaves `current` pointing at an ever older module set.
+        _say("last-known-good snapshot not written", exc)
         return ""
 
 
@@ -141,9 +147,9 @@ def _git_snapshot(live):
             tar.extractall(out, filter="data")
         d = out / STOP_REL
         return d if (d / "worklist.py").is_file() else None
-    # swallowed-failure-ok: None makes fallback return None, which is the loud path where the ordinary Stop hook crash block fires, never a quiet pass.
-    except Exception:
-        # Safe to ignore: None makes `fallback` return None, which is the LOUD path (the ordinary Stop hook crash block fires), never a quiet pass.
+    except Exception as exc:
+        # None makes `fallback` return None, which is the LOUD path (the ordinary Stop hook crash block fires), never a quiet pass. The reason is named beside that block, so a crash with no fallback says why the committed hook could not stand in.
+        _say("committed hook at HEAD not extracted", exc)
         return None
 
 
