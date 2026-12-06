@@ -171,9 +171,10 @@ The setting: migration `NNNN_notice_popups_pref.sql` adds `notice_popups` (integ
 
 ### Phase 6: docs and translations
 
-- [ ] L1 [writer] Docs: docs/DESIGN-CONFIG-STORAGE.md (*Push*, *Pull* and *Offline* gain the heads, auto-load, the 3-way merge and the 409 body; *What the server can and cannot learn* states that readers see each version's author), packages/www/src/content/docs/en/config-storage.md (a *Changes from other members* section: the toast, the locked message, the editor merge, `rdc vault status`) and packages/www/src/content/docs/en/portal-notifications.md (popups, Mark as read, Close, the setting). Accept: `npm run check:ci-prose-style` rc 0.
+- [x] L1 [writer] Docs: docs/DESIGN-CONFIG-STORAGE.md (*Push*, *Pull* and *Offline* gain the heads, auto-load, the 3-way merge and the 409 body; *What the server can and cannot learn* states that readers see each version's author), packages/www/src/content/docs/en/config-storage.md (a *Changes from other members* section: the toast, the locked message, the editor merge, `rdc vault status`) and packages/www/src/content/docs/en/portal-notifications.md (popups, Mark as read, Close, the setting). Accept: `npm run check:ci-prose-style` rc 0.
   Depends on: W3, W4, C1, C2, P2, P3.
   Needs: none
+    (ticked) 2026-12-06T20:06:36Z by d778be9d: commit:ae18d0edcd read clause by clause on HEAD by a reader agent: 4ba35025e1 (+ d9aeedde40 translations): docs/DESIGN-CONFIG-STORAGE.md:26 (authorship row in What the server can and cannot learn), :425 Push (409 body with updatedBy, leaf 3-way merge), :431 Pull (configHeads, auto-load, toast), :433 Offline; packages/www/src/content/docs/en/config-storage.md:88 section Changes from other members (toast, locked, editor merge, rdc vault status); en/portal-notificat
 - [ ] L2 [writer] Translations: every new key in private/account/web/src/i18n/locales/en/console.json, notices.json and settings.json and in packages/cli/src/i18n/locales/en/cli.json, and the two www pages, into the 12 other locales through the naturalization pipeline (sonnet), hashes locked with `npm run i18n:generate-hashes`. Accept: `npm run check:i18n` rc 0 and `npm run check:ci-i18n-completeness` rc 0.
   Depends on: L1.
   Needs: none

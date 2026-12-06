@@ -122,12 +122,13 @@ English source wording follows the prose style: no first or second person. Examp
   Owns: packages/cli/src/i18n/locales/*/cli.json
   Accept: `npm run check:ci-i18n-completeness` and `npm run check:ci-i18n-cross-locale-core` rc 0
     (ticked) 2026-12-02T12:09:48Z by d778be9d: writer TICK done: landed 55b1daf06efd; commit:55b1daf06efd packages/cli/src/i18n/locales/.translation-hashes.json:1 gate:check:ci-i18n-completeness gate:check:ci-i18n-cross-locale-core
-- [ ] W7 [writer] Docs, model sonnet.
+- [x] W7 [writer] Docs, model sonnet.
   - DESIGN-CONFIG-STORAGE.md: :70, :171 (add the Secret Service row and the D5/D7 behavior), :619. Add a section "Sealed local cache" covering modes, key source, key loss, file-store refusal and token files.
   - docs/environment-variables.md: `REDIACC_SECRET_STORE` now also controls the sealing refusal.
   - www en/config-storage.md: :117 and the Security section, then the 12 locale copies re-translated with a fresh `sourceHash`.
   Owns: docs/DESIGN-CONFIG-STORAGE.md, docs/environment-variables.md, packages/www/src/content/docs/*/config-storage.md
   Accept: `npm run check:ci-i18n-www-content`, `npm run check:ci-docs-structure-parity` and `npm run check:ci-prose-style` rc 0, plus `grep -n "encrypted-at-rest read cache" docs/DESIGN-CONFIG-STORAGE.md` empty
+    (ticked) 2026-12-06T20:07:15Z by d778be9d: commit:b59d2de2ea read clause by clause on HEAD by a reader agent: 24f3c7c16f, b59d2de2ea, 32b5b2d6b9: docs/DESIGN-CONFIG-STORAGE.md '## Sealed local cache' :437-447 (modes, key source, key loss, file-store refusal, token files) and Secret Service row :460; docs/environment-variables.md REDIACC_SECRET_STORE sealing refusal; the www pages were split, so the sealed-cache section is en/config-storage-sync.md and config-storage-security.md, 12 locales each. Ran: chec
 
 ### Wave 2
 - [x] W2 [writer] Storage and the password service, model opus.

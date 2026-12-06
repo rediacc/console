@@ -365,9 +365,10 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
   - a depth-1 agent with no children and a 53-byte final: visible as today.
 
   Test: .claude/rediacc_hooks/tests/test_wl_report_inbox.py.
-- [ ] **R20261202.8** Stop timing for every stop, and a report that reads it:
+- [x] **R20261202.8** Stop timing for every stop, and a report that reads it:
   - A `stoptime(worklist, me8, blocked, lead_key)` beside `blocklog` (`.claude/hooks/stop/wl_checks.py:1419-1442`) appends `{at, blocked, lead_key, ms: R.durations()}` to `.stoptime-<me8>.jsonl`. It is called once per stop from the `SystemExit` handler of `.claude/hooks/stop/worklist.py`'s `__main__` guard when `_RUN["stop"]`, and `blocklog` sets the `blocked` flag.
   - `wl_hookreport` removes `STOP_TIMING_OWED` (`.claude/hooks/stop/wl_hookreport.py:73-76`, `:444`, `:27`). Its Stop-check section prints, per segment over the ledger window, total s, p50, p90 and max from `.stoptime-*` (falling back to `.blocklog-*` `ms`), plus passing and blocked totals, and sets `stopP50Ms`.
+    (ticked) 2026-12-06T20:07:17Z by d778be9d: commit:712700bab6 read clause by clause on HEAD by a reader agent: c52b8fba36, 712700bab6: wl_checks.py stoptime_begin/stoptime/stoptime_flush (row {at, blocked, lead_key, ms} to .stoptime-<me8>.jsonl), called from worklist.py in the SystemExit handler under _RUN['stop']; wl_hookreport.py NO_STOP_ROWS, :465-529 reader (stoptime with blocklog fallback, stopP50Ms), :535-545 section; STOP_TIMING_OWED gone from .claude/hooks. Fixtures in .claude/rediacc_hooks/tests/t
 
   Fixtures:
   - a blocklog of 3 rows with `judge` 159948/611842/20000 ms and a stoptime of 2 passing rows prints the judge total, p50 and max and the passing total;

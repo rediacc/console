@@ -158,10 +158,11 @@ Plans that say "nightly" about something this plan keeps, checked and left alone
 - [ ] R1 [lead] After S1 and N1 land: drop the lane-durations and shard rows of the five deleted test files (C7), by hand, no regenerate script.
   - Owns: .ci/config/lane-durations.json, .ci/config/shards/quality-pytest.json
   - Accept: `npm run ci -- --narrow` rc 0 on the landed tree and `git grep -n "test_release_drift_job\|test_gate_nightly_status_report" -- .ci/config` prints nothing.
-- [ ] D1 [lead] After every writer lands: the docs and CLAUDE.md, then the doc-registry regeneration.
+- [x] D1 [lead] After every writer lands: the docs and CLAUDE.md, then the doc-registry regeneration.
   - Owns: docs/agent-reference/release-process.md, docs/agent-reference/ci-gates.md, CLAUDE.md, scripts/data/doc-registry.md
   - docs/agent-reference/release-process.md:87-95 says dispatch only, with `dry_run`, force and the weekly waiver. docs/agent-reference/ci-gates.md:413-416 says a red weekly run reaches sessions through wl_schedred and the ops-health mail, with no issue, and :437 loses the label exemption. CLAUDE.md:268 loses the Drift waiver clause and names the dispatch path; CLAUDE.md:48-50, :101 and :103 change per Q5.
   - Accept: `npx tsx scripts/gen/gen-docs.ts --write` then `npx tsx scripts/gen/gen-docs.ts` rc 0, `npm run check:ci-doc-region-parity && npm run check:ci-prose-style` rc 0.
+    (ticked) 2026-12-06T20:07:20Z by d778be9d: commit:742af69f63 read clause by clause on HEAD by a reader agent: Landed d12ea3a5bb (CLAUDE.md, docs/agent-reference/ci-gates.md, release-process.md). release-process.md dispatch-only with dry_run, force and weekly waiver; ci-gates.md red weekly run reaches sessions via wl_schedred and ops-health mail, no issue; CLAUDE.md and the Remaining/Q5 wording say 'last-resort item' (Q5 default) and the stable-promotion sentence names dispatch. `npx tsx scripts/gen/gen-do
 - [ ] P1 [lead] The plan corrections of C9: a `(corrected 2026-11-16, ruling ASKED:2026-11-16T09:19Z)` line under PLAN-backup-program J6, PLAN-first-release-checks L5 (both) and PLAN-health-checks-local R3, and the two PLAN-nightly-green corrections handed to its owner through a worklist item.
   - Owns: agent/plans/PLAN-backup-program.md, agent/plans/PLAN-first-release-checks.md, agent/plans/PLAN-health-checks-local.md (correction lines only)
   - Accept: `npm run check:ci-plan-boxes && npm run check:ci-plan-citations && npm run check:ci-plan-live-proof` rc 0.
