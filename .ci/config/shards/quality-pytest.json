@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-06T22:03:49.827Z",
+  "generatedAt": "2026-12-06T23:42:48.987Z",
   "legs": [
     {
       "index": 1,
@@ -120,6 +120,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_literal_sources_word.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_plan_implementation.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_plan_live_proof_needs.py",
+        "pytest:.ci/rediacc_ci/tests/test_quality_proxy_runner_props.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_scope_mirrors.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_seams.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_shape_cluster_diff.py",
@@ -368,6 +369,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_region_consistency.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_releaseversion_cd_retry_assert.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_renet_pipefail_grep_q.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_scenario_replay_coverage.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_step_phase_coverage.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_suppression_liveness.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_untagged_commit_branch.py",
@@ -986,6 +988,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_access.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_ai_gateway.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_auth.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_executor_drills.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_free_to_registered.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_health_post.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_notices_drill.py",
