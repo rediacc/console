@@ -359,7 +359,8 @@ def test_extend_does_not_recreate_a_lock_released_meanwhile(monkeypatch, tmp_pat
     holder = {"pid": os.getpid(), "start": now, "until": now + 600}
     assert not wake.lock_path(ME).exists()
     got = wake.extend(ME, holder, now + 9000)
-    assert got == holder
+    # The arm reports the failure (`extend_failed`, which `main` prints as an error) rather than ALREADY ARMED for a timer that exited.
+    assert got == dict(holder, extend_failed=now + 9000)
     assert not wake.lock_path(ME).exists()
     # CONTROL: with the lock present the same request extends it.
     wake.lock_path(ME).write_text(json.dumps(holder), encoding="utf-8")

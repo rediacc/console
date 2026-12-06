@@ -1109,6 +1109,17 @@ def carry_from_raw(text, tree):
     return (carried, patterns), None
 
 
+def _carry_from_at(carried_at, tree):
+    """`carry_from_raw` for what `carried_at(tree)` returns: the text, None (no file), or `(text, why)` as `_carry_raw_at` answers, so a git read error or a non-UTF-8 blob keeps its own `why` instead of reading as an absent file (review 004b0e11.3)."""
+    got = (carried_at or (lambda _t: None))(tree)
+    if isinstance(got, tuple):
+        text, why = got
+        if why is not None:
+            return None, why
+        got = text
+    return carry_from_raw(got, tree)
+
+
 def _carried_at_tree(root, tree):
     """((`parse_carried` map, patterns), None) for carried-reds.json as committed in `tree`, or (None, why)."""
     text, why = _carry_raw_at(root, tree)
@@ -1512,7 +1523,7 @@ def plan_advance(
             head_tree,
             chain_at(frm, head_tree) if chain_at is not None else None,
             diff,
-            lambda t: carry_from_raw((carried_at or (lambda _t: None))(t), t),
+            lambda t: _carry_from_at(carried_at, t),
             judged,
         )
         if problem is not None:
@@ -1565,7 +1576,7 @@ def no_advance_hint(root, receipt, tree):
         lambda a, b: _diff_names(root, a, b) if TREE_RE.match(a or "") else None,
         known=None,
         entries_at=entries_at,
-        carried_at=lambda t: _carry_raw_at(root, t)[0] if TREE_RE.match(t or "") else None,
+        carried_at=lambda t: _carry_raw_at(root, t) if TREE_RE.match(t or "") else None,
         chain_at=lambda a, b: _tree_chain(root, a, b),
     )
     if plan["kind"] == "full":

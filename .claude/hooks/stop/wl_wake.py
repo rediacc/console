@@ -118,8 +118,8 @@ def extend(me: str, holder: dict, requested_until: float) -> dict:
             fcntl.flock(guard, fcntl.LOCK_EX)
             current = read_lock(me)
             if current is None:
-                # release() removed the lock after the caller's read: its timer has exited, so recreating the file would plant a dead pid.
-                return holder
+                # release() removed the lock after the caller's read: its timer has exited, so recreating the file would plant a dead pid, and the arm reports the failure rather than ALREADY ARMED (review 02b0dcdb.2).
+                return dict(holder, extend_failed=requested_until)
             try:
                 held = float(current.get("until") or 0)
             except (TypeError, ValueError):
