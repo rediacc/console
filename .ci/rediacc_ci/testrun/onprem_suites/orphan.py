@@ -157,7 +157,11 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
             % (dropped.returncode, _tail(dropped)),
             dropped.returncode,
         )
-    result = _check_listing(ctx, name, guid)
+    try:
+        result = _check_listing(ctx, name, guid)
+    except BaseException:
+        settle(ctx, guid)  # whatever escapes the check, the planted image must not outlive it
+        raise
     leftover = settle(ctx, guid)
     if leftover:
         return failed(

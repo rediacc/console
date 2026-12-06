@@ -203,3 +203,20 @@ def test_a_planted_image_that_cannot_be_removed_fails_the_scenario(
     verdict = _run(stack, tmp_path)
     assert verdict["ok"] is False
     assert "was not removed" in verdict["detail"]
+
+
+def test_an_unexpected_exception_from_the_check_still_settles_the_planted_image(
+    stack: FakeStack, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review 9fd46437.1: an OSError out of the listing check must not skip settle()."""
+    settled: list[str] = []
+
+    def boom(_ctx: object, _name: str, _guid: str) -> None:
+        raise OSError("tempfile refused")
+
+    monkeypatch.setattr(orphan, "_check_listing", boom)
+    monkeypatch.setattr(orphan, "settle", lambda _ctx, guid: settled.append(guid) or "")
+    ctx = _ctx(stack, tmp_path)
+    with pytest.raises(OSError, match="tempfile refused"):
+        orphan.planted_orphan_is_named_by_tool_and_listing(ctx)
+    assert settled, "the planted image was left on the machine"
