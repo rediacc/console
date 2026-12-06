@@ -102,11 +102,13 @@ def _minutes(operands, wl_wake):
 
 
 def _owed_ok(operands):
-    """The `--owed-ok` reason as wl_wake.py reads it (the word after the flag), None when the flag is absent or carries no word."""
+    """The `--owed-ok` reason as wl_wake.py reads it (the word after the flag), None when the flag is absent or carries no word, or the word is another `--flag`."""
     if "--owed-ok" not in operands:
         return None
     at = operands.index("--owed-ok")
-    return operands[at + 1] if at + 1 < len(operands) else None
+    word = operands[at + 1] if at + 1 < len(operands) else None
+    # A following flag is not a reason (review f8b8cab1.1): the suggested form shows the placeholder instead of repeating the flag.
+    return None if word is None or word.startswith("--") else word
 
 
 def _timeout(ev):

@@ -67,3 +67,11 @@ def test_control_a_bare_arm_is_suggested_bare():
     assert rc == 2, err
     assert "command:            %s\n" % ARM in err, err
     assert "--minutes" not in err.split("command:", 1)[1].split("\n", 1)[0], err
+
+
+def test_owed_ok_followed_by_a_flag_suggests_the_placeholder_not_the_flag():
+    """Review f8b8cab1.1: `--owed-ok --minutes 30` has no reason, so the suggested form carries the placeholder."""
+    rc, err = _run({"command": "%s --owed-ok --minutes 30" % ARM, "run_in_background": True})
+    assert rc == 2, err
+    assert "--owed-ok '<reason>'" in err, err
+    assert "--owed-ok --minutes" not in err, err
