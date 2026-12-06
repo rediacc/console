@@ -102,7 +102,9 @@ LAND_CHECK_RE = re.compile(r"^Land-Check:\s*(.+?)\s*$", re.MULTILINE)
 # Risk 4: only a backticked command followed by `rc 0` is taken from a box.
 APPLY_TICKS_SUMMARY_RE = re.compile(r"^apply-ticks: \d+ row\(s\)", re.MULTILINE)
 ACCEPT_RE = re.compile(r"`([^`]+)`\s+rc 0\b")
-PLACEHOLDER_RE = re.compile(r"<[A-Za-z][\w-]*>")
+# A placeholder may be several words (`<the canary tests>`, met in a batch landing on 2026-12-06), but it never ends in a space,
+# so a real redirect pair such as `cmd <in >out` is not one.
+PLACEHOLDER_RE = re.compile(r"<[A-Za-z](?:[\w -]*\w)?>")
 QUOTED_RE = re.compile(r"\"[^\"]*\"|'[^']*'")
 
 

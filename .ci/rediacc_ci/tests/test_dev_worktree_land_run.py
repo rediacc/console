@@ -1631,6 +1631,23 @@ def test_control_an_unquoted_tag_beside_a_quoted_one_is_still_a_placeholder():
     assert any("placeholder" in line and "<file>" in line for line in lines), lines
 
 
+def test_a_placeholder_of_several_words_is_named_and_skipped():
+    """A box Accept of `npx vitest run <the canary tests>` reached bash in a batch landing (2026-12-06) and failed with a syntax error."""
+    lines: list[str] = []
+    found = run.check_commands(
+        ["feat: x\n\nLand-Check: npx vitest run <the canary tests>\nLand-Check: true\n"],
+        lambda *_a: None,
+        lines.append,
+    )
+    assert found == ["true"]
+    assert any("placeholder" in line and "<the canary tests>" in line for line in lines), lines
+
+
+def test_control_a_redirect_pair_is_no_placeholder():
+    assert not run.has_placeholder("sort <in >out")
+    assert run.has_placeholder("ls <id>")
+
+
 # ---- `land --batch` (finding #401d5201): one generate and one gate run for many leases ----
 
 NONE_BOX = "feat: x\n\nPR-TASK: 1\nPlan-Box: none -- fixture commit that serves no plan box\n"
