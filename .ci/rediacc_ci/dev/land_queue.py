@@ -25,11 +25,13 @@ A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1)
 
 AN ENQUEUE WARNS ON SHARED PATHS AND REFUSES AN UNREVIEWED HAND RESOLUTION (operator ruling #8c525042 items 3 and 4). For each lease with a record, `land --queue` prints `warn: lease <id> shares <n> path(s) with commits landed since its base: ...`, the paths its own commits change that a commit landed on the development branch since its base also changed; it never refuses. A lease `refresh <id> --resolve` settled by hand carries `<git-common-dir>/rediacc-land-resolved/<id>.json`, the lease commits whose patch changed; the enqueue refuses it, naming each sha and its `worklist.py --review-run` command, until every changed commit holds a review record of the development branch (`wl_review.review_index`). The ruling's second condition, a green narrow record for the lease's head tree, has no record to read: a `--narrow` run in a lease writes no receipt.
 
+A GREEN MARKER STARTS THE FULL CHECK RUN AND THE PUSH (operator ruling #9f7d2560). When a batch leaves the green marker with a `sha` and nothing open, and that sha was not run before (`ci-quick-push.last.json`), the drainer writes it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded, and the drainer log says so) and a worker runs `npm run ci:quick` in the entry's checkout, one at a time under its kind's flock, as a proof cycle runs. On exit 0 with a receipt the push guard admits for HEAD^{tree} (`block_unverified_push.read_receipt` and `receipt_refusal`), it runs `git push origin <branch>` when exactly one open pull request heads that branch and it is a draft (`gh pr list`); never `main`, never forced. Every outcome, a red receipt above all, is a line of `ci-quick-push.<n>.log` and of the drainer log, and nothing else is pushed.
+
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
 FORWARDED ENV, NAMES ONLY. An enqueue records the names of the break-glass style variables it carries (`FORWARDED_ENV_NAMES` and `FORWARDED_ENV_PREFIXES`: `CF_BREAK_GLASS`, `COMMIT_POLICY_OK`, `REDIACC_ALLOW_*`) in the entry's `env`; their values are never written to the queue file. The drainer inherits the environment of the enqueue that started it, so a batch or then-step gets one of those names only when its own entry recorded it: the rest are removed from its environment, and a recorded name the drainer does not hold is written to the entry's log as not forwarded.
 
-A DRAINER RESTARTS ON NEW CODE (item #7a2126f6). A drainer imports this module once and drains as long as entries keep arriving: the one started at 07:44 CET on 2026-12-05 was still draining the next morning, so the deferred listing (item #ae2c208c) and the repair requeue (item #f8fda186), both landed meanwhile, never ran in its loop, and `--status` printed "0 deferred" while nine leases had deferred on pkg:packages/cli. Each batch is a fresh subprocess and already runs current code; only the loop went stale. So between entries, never mid-batch, the drainer hashes its own code (`code_files`: this module and the `rediacc_ci` modules it imports) and compares it with the hash taken at import. When it changed and no then-step worker of this drainer is alive (an exec ends every thread, and a worker holds its kind's lock and owes its entry a `done`), the drainer writes "drainer: code changed since start, restarting" to `<git-common-dir>/rediacc-land-queue/drainer.log` and re-executes itself with the same argv (`drainer_argv`), carrying nothing over: the entries, the deferred list and the locks are on disk. The drainer lock's descriptor is close-on-exec, so the exec lets the lock go and the new image takes it again as the one drainer; an enqueue that slips into that instant starts a drainer of the same new code, and whichever takes the lock drains while the other leaves. An exec that raises is written to the same log and the old drainer keeps draining, retrying only when the code changes again; a code file it cannot read is written there too and the check waits for the next entry. While a then-step runs, the restart waits, and the log says so once.
+A DRAINER RESTARTS ON NEW CODE (item #7a2126f6). A drainer imports this module once and drains as long as entries keep arriving: the one started at 07:44 CET on 2026-12-05 was still draining the next morning, so the deferred listing (item #ae2c208c) and the repair requeue (item #f8fda186), both landed meanwhile, never ran in its loop, and `--status` printed "0 deferred" while nine leases had deferred on pkg:packages/cli. Each batch is a fresh subprocess and already runs current code; only the loop went stale. So between entries, never mid-batch, the drainer hashes its own code (`code_files`: this module and the `rediacc_ci` modules it imports) and compares it with the hash taken at import. When it changed and no then-step or full-check worker of this drainer is alive (an exec ends every thread, and a worker holds its kind's lock and owes its entry a `done` or its push), the drainer writes "drainer: code changed since start, restarting" to `<git-common-dir>/rediacc-land-queue/drainer.log` and re-executes itself with the same argv (`drainer_argv`), carrying nothing over: the entries, the deferred list and the locks are on disk. The drainer lock's descriptor is close-on-exec, so the exec lets the lock go and the new image takes it again as the one drainer; an enqueue that slips into that instant starts a drainer of the same new code, and whichever takes the lock drains while the other leaves. An exec that raises is written to the same log and the old drainer keeps draining, retrying only when the code changes again; a code file it cannot read is written there too and the check waits for the next entry. While a then-step runs, the restart waits, and the log says so once.
 """
 
 from __future__ import annotations
@@ -72,6 +74,9 @@ PICK_CONFLICT_RE = re.compile(
 )
 # The refusal `worktree_refresh.refresh` gives a plain refresh whose rebase conflicts: every tree is put back and the paths are named, comma-separated.
 REFRESH_CONFLICT_RE = re.compile(r"conflicts in: (.+?); every tree is as it was")
+CI_PUSH = "ci-quick-push"
+# The branch the full check run never pushes.
+MAIN_BRANCH = "main"
 LOCK_WAIT_DEFAULT = "7200"
 FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
@@ -913,6 +918,206 @@ def _retry_conflicts(common, n, entry, deferred, run_refresh):
     return made
 
 
+# ---------------------------------------------------------------- the automatic full check run and push (operator ruling #9f7d2560)
+
+
+def green_marker_sha(common):
+    """The `sha` of the green marker when it holds no open area, else "": the state a batch leaves for the full check run. A marker with no `sha` (none written, unreadable, mis-shaped) is no green state."""
+    path = pathlib.Path(common) / worktree_land_run.GREEN_MARKER
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""
+    marker = land_delta.parse_marker(text)
+    return "" if marker.open_delta or not marker.sha else marker.sha
+
+
+class CiQuickPush:
+    """The external steps of the `ci-quick-push` then-step, one method each, so a test stubs them all: `run_ci` (`npm run ci:quick` in the main checkout), `head_tree`, `receipt_refusal` (the push guard's `read_receipt` and `receipt_refusal`, as `release.local_gates` reads them), `branch`, `draft_pr` (gh) and `push`."""
+
+    def run_ci(self, job, path):
+        env, _missing = entry_env(job)
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("$ npm run ci:quick\n")
+            out.flush()
+            done = subprocess.Popen(
+                ["npm", "run", "ci:quick"],
+                cwd=job["root"],
+                env=env,
+                stdout=out,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return done.wait()
+
+    def head_tree(self, root):
+        out = git_bounded.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD^{tree}"], capture_output=True, text=True
+        )
+        if out.returncode != 0 or not out.stdout.strip():
+            raise RuntimeError(
+                "git rev-parse HEAD^{tree} failed in %s: %s" % (root, git_bounded.stderr_text(out))
+            )
+        return out.stdout.strip()
+
+    def receipt_refusal(self, root, tree):
+        paths.on_sys_path(paths.CI_DIR.parent / ".claude")
+        guard = importlib.import_module("rediacc_hooks.guards.block_unverified_push")
+        return guard.receipt_refusal(str(root), tree, guard.read_receipt(str(root), tree))
+
+    def branch(self, root):
+        out = git_bounded.run(
+            ["git", "-C", str(root), "symbolic-ref", "-q", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+        )
+        return out.stdout.strip() if out.returncode == 0 else ""
+
+    def draft_pr(self, root, branch):
+        """`(True, "")` when exactly one open pull request heads `branch` and it is a draft, else `(False, why)`."""
+        done = subprocess.run(
+            [
+                "gh",
+                "pr",
+                "list",
+                "--head",
+                branch,
+                "--state",
+                "open",
+                "--json",
+                "number,isDraft",
+            ],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            check=False,
+        )
+        if done.returncode != 0:
+            return False, "gh pr list exited %d: %s" % (done.returncode, done.stderr.strip())
+        try:
+            prs = json.loads(done.stdout or "[]")
+        except ValueError as exc:
+            return False, "gh pr list printed no JSON (%s)" % exc
+        return draft_verdict(prs, branch)
+
+    def push(self, root, branch, path):
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("$ git push origin %s\n" % branch)
+            out.flush()
+            done = subprocess.run(
+                ["git", "-C", str(root), "push", "origin", branch],
+                stdout=out,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+                check=False,
+            )
+        return done.returncode
+
+
+def draft_verdict(prs, branch):
+    """`(True, "")` when `prs` (gh's `number,isDraft` list) is exactly one draft pull request, else `(False, why)`."""
+    if not isinstance(prs, list) or not prs:
+        return False, "no open pull request heads %s" % branch
+    if len(prs) > 1:
+        return False, "%d open pull requests head %s" % (len(prs), branch)
+    pr = prs[0]
+    if not isinstance(pr, dict) or pr.get("isDraft") is not True:
+        return False, "the open pull request #%s heading %s is not a draft" % (
+            pr.get("number") if isinstance(pr, dict) else "?",
+            branch,
+        )
+    return True, ""
+
+
+def _ci_push_job(common, job, steps):
+    """One full check run and push for the green marker `job["marker"]`; every outcome is a line of `ci-quick-push.<n>.log` and of the drainer log, and only a whole green receipt for HEAD^{tree} on a branch an open draft PR heads is pushed."""
+    path = _log_dir(common) / ("%s.%d.log" % (CI_PUSH, job["n"]))
+    root = job["root"]
+
+    def say(text):
+        with open(path, "a", encoding="utf-8") as out:
+            out.write(text + "\n")
+        _drainer_log(common, "%s (entry %d): %s" % (CI_PUSH, job["n"], text))
+
+    say("green marker %s with nothing open: npm run ci:quick in %s" % (job["marker"][:12], root))
+    try:
+        rc = steps.run_ci(job, path)
+        if rc != 0:
+            say("ci:quick exited %d, so nothing is pushed" % rc)
+            return
+        tree = steps.head_tree(root)
+        refusal = steps.receipt_refusal(root, tree)
+        if refusal:
+            say(
+                "no whole green receipt for HEAD^{tree} %s (%s), so nothing is pushed"
+                % (tree[:12], refusal)
+            )
+            return
+        branch = steps.branch(root)
+        if not branch or branch == MAIN_BRANCH:
+            say("the checkout is on %s, so nothing is pushed" % (branch or "no branch"))
+            return
+        ok, why = steps.draft_pr(root, branch)
+        if not ok:
+            say("%s, so nothing is pushed" % why)
+            return
+        rc = steps.push(root, branch, path)
+        say("git push origin %s rc=%d" % (branch, rc))
+    except (OSError, subprocess.SubprocessError, RuntimeError, ImportError) as exc:
+        say("the step could not run (%s: %s), so nothing is pushed" % (type(exc).__name__, exc))
+
+
+def _ci_push_worker(common, steps):
+    """Run the pending full check runs one at a time under the kind's lock; another worker holding it takes the pending slot itself, so this one leaves."""
+    with _flock(pathlib.Path(common) / (THEN_LOCK % CI_PUSH), blocking=False) as held:
+        if held is None:
+            return
+        while True:
+            with _flock(pathlib.Path(common) / QUEUE_LOCK):
+                job = _read_pending(common, CI_PUSH)
+                if job is None:
+                    fcntl.flock(held, fcntl.LOCK_UN)
+                    return
+                _pending_path(common, CI_PUSH).unlink()
+            _ci_push_job(common, job, steps)
+
+
+def _dispatch_ci_push(common, n, entry, steps):
+    """After batch `n`: when the green marker holds nothing open and its sha was not run before, write it to the `ci-quick-push` pending slot (a pending run of an older marker is superseded) and start a worker; returns the thread or None."""
+    marker = green_marker_sha(common)
+    if not marker:
+        return None
+    last_path = _log_dir(common) / ("%s.last.json" % CI_PUSH)
+    with _flock(pathlib.Path(common) / QUEUE_LOCK):
+        try:
+            last = json.loads(last_path.read_text(encoding="utf-8")).get("marker")
+        except (OSError, ValueError, AttributeError):
+            last = None
+        if last == marker:
+            return None
+        old = _read_pending(common, CI_PUSH)
+        if old is not None:
+            _drainer_log(
+                common,
+                "%s: the pending run for marker %s (entry %s) is superseded by marker %s (entry %d) before it started"
+                % (CI_PUSH, str(old.get("marker"))[:12], old.get("n"), marker[:12], n),
+            )
+        job = {
+            "n": n,
+            "marker": marker,
+            "root": entry["root"],
+            "me": entry["me"],
+            "env": list(entry.get("env") or ()),
+        }
+        _pending_path(common, CI_PUSH).write_text(json.dumps(job), encoding="utf-8")
+        last_path.write_text(json.dumps({"marker": marker, "n": n}), encoding="utf-8")
+    thread = threading.Thread(target=_ci_push_worker, args=(common, steps))
+    thread.start()
+    return thread
+
+
 def code_files():
     """The files of the code the drainer loop runs: this module and the `rediacc_ci` modules it imports."""
     modules = (sys.modules[__name__], log, paths, proc, git_bounded, land_delta, worktree_land_run)
@@ -1023,10 +1228,12 @@ def drain(
     identity=code_identity,
     reexec=_exec,
     run_refresh=None,
+    ci_push=None,
 ):
-    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`)."""
+    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`) and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
     common = pathlib.Path(common)
     run_refresh = default_refresh if run_refresh is None else run_refresh
+    ci_push = CiQuickPush() if ci_push is None else ci_push
     _log_dir(common).mkdir(parents=True, exist_ok=True)
     workers = []
     with _flock(common / DRAINER_LOCK, blocking=False) as held:
@@ -1087,6 +1294,9 @@ def drain(
             _retry_conflicts(common, n, batch_entry, deferred, run_refresh)
             if last is not None:
                 workers.append(_dispatch_then(common, last, rc, run_then))
+            pushed = _dispatch_ci_push(common, n, batch_entry, ci_push)
+            if pushed is not None:
+                workers.append(pushed)
     for worker in workers:
         worker.join()
     return 0

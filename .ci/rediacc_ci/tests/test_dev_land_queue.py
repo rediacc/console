@@ -48,13 +48,18 @@ def _no_ambient_forwarded_names(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _no_real_refresh(monkeypatch):
-    """The drainer's default runs `./run.sh worktree refresh`; no test here may reach it by accident."""
+def _no_real_refresh_or_push(monkeypatch):
+    """The drainer's defaults run `./run.sh worktree refresh` and `npm run ci:quick`; no test here may reach either by accident."""
 
     def no_refresh(_entry, lease_id, _path):
         raise AssertionError("no refresh here (%s)" % lease_id)
 
+    class NoPush:
+        def __getattr__(self, name):
+            raise AssertionError("no full check run here (%s)" % name)
+
     monkeypatch.setattr(lq, "default_refresh", no_refresh)
+    monkeypatch.setattr(lq, "CiQuickPush", NoPush)
 
 
 @pytest.fixture
@@ -1126,3 +1131,167 @@ def test_a_mis_shaped_resolution_record_refuses_rather_than_reads_as_absent(comm
     )
     with pytest.raises(lq.QueueRefusedError, match="reviews cannot be read"):
         lq.enqueue(common, ["L-1"], "me", None, spawn=no_spawn)
+
+
+# ---------------------------------------------------------------- the automatic full check run and push (operator ruling #9f7d2560)
+
+
+class FakeCiPush:
+    """Stand-ins for every external step of the `ci-quick-push` then-step, recording the calls."""
+
+    def __init__(self, ci_rc=0, refusal=None, branch="1121-1", draft=(True, ""), gate=None):
+        self.ci_rc, self.refusal, self.branch_name, self.draft = ci_rc, refusal, branch, draft
+        self.gate = gate
+        self.runs, self.pushes = [], []
+
+    def run_ci(self, job, _path):
+        self.runs.append(job["marker"])
+        if self.gate is not None:
+            assert self.gate.wait(10), "the test never released the run"
+        return self.ci_rc
+
+    def head_tree(self, _root):
+        return "t" * 40
+
+    def receipt_refusal(self, _root, tree):
+        assert tree == "t" * 40
+        return self.refusal
+
+    def branch(self, _root):
+        return self.branch_name
+
+    def draft_pr(self, _root, _branch):
+        return self.draft
+
+    def push(self, _root, branch, _path):
+        self.pushes.append(branch)
+        return 0
+
+
+def _green(common, sha, *open_areas):
+    doc = {"sha": sha, "known": {}, "open_delta": {"g:%s" % a: a for a in open_areas}}
+    (common / "rediacc-land-green.json").write_text(json.dumps(doc), encoding="utf-8")
+
+
+def _marking(markers):
+    """A green batch that writes the next marker of `markers` (a sha, or `(sha, open area)`)."""
+    it = iter(markers)
+
+    def run(entry, path):
+        marker = next(it)
+        sha, areas = (marker, ()) if isinstance(marker, str) else (marker[0], marker[1:])
+        _green(common_of(path), sha, *areas)
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("".join("step picks %s rc=0\n" % i for i in entry["ids"]))
+        return 0
+
+    return run
+
+
+def common_of(log_path):
+    return pathlib.Path(log_path).parent.parent
+
+
+def _ci_log(common, n):
+    return (common / lq.LOG_DIR / ("ci-quick-push.%d.log" % n)).read_text(encoding="utf-8")
+
+
+def test_a_green_whole_receipt_on_a_draft_pr_branch_is_pushed(common):
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    ci = FakeCiPush()
+    lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
+    assert ci.runs == ["m1"]
+    assert ci.pushes == ["1121-1"]
+    assert "git push origin 1121-1 rc=0" in _ci_log(common, 1)
+
+
+def test_a_red_receipt_pushes_nothing_and_says_why(common):
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    ci = FakeCiPush(refusal="the receipt is red: check:x failed")
+    lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
+    assert ci.runs == ["m1"]
+    assert ci.pushes == []
+    assert "check:x failed), so nothing is pushed" in _ci_log(common, 1)
+
+
+def test_a_red_ci_quick_exit_pushes_nothing(common):
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    ci = FakeCiPush(ci_rc=1)
+    lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
+    assert ci.pushes == []
+    assert "ci:quick exited 1, so nothing is pushed" in _ci_log(common, 1)
+
+
+@pytest.mark.parametrize(
+    ("draft", "branch"),
+    [
+        ((False, "the open pull request #7 heading 1121-1 is not a draft"), "1121-1"),
+        ((False, "no open pull request heads 1121-1"), "1121-1"),
+        ((True, ""), "main"),
+    ],
+)
+def test_a_non_draft_or_absent_pr_or_main_pushes_nothing(common, draft, branch):
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    ci = FakeCiPush(draft=draft, branch=branch)
+    lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
+    assert ci.runs == ["m1"]
+    assert ci.pushes == []
+    assert "so nothing is pushed" in _ci_log(common, 1)
+
+
+def test_the_draft_verdict_reads_gh_output():
+    assert lq.draft_verdict([{"number": 7, "isDraft": True}], "b") == (True, "")
+    assert lq.draft_verdict([{"number": 7, "isDraft": False}], "b")[0] is False
+    assert lq.draft_verdict([], "b") == (False, "no open pull request heads b")
+    assert lq.draft_verdict([{"isDraft": True}, {"isDraft": True}], "b")[0] is False
+
+
+def test_control_an_open_area_or_a_marker_with_no_sha_starts_no_run(common):
+    for n, marker in enumerate([("m1", "pkg:x"), ""], 1):
+        lq.enqueue(common, ["a-%d" % n], "me", None, spawn=lambda _c: None)
+        ci = FakeCiPush()
+        lq.drain(common, _marking([marker]), FakeRuns().then, ci_push=ci)
+        assert ci.runs == []
+
+
+def test_a_marker_already_run_is_not_run_again(common):
+    ci = FakeCiPush()
+    for lease_id in ("a-1", "a-2"):
+        lq.enqueue(common, [lease_id], "me", None, spawn=lambda _c: None)
+        lq.drain(common, _marking(["m1"]), FakeRuns().then, ci_push=ci)
+    assert ci.runs == ["m1"]
+
+
+def test_a_newer_green_marker_supersedes_a_pending_run_and_runs_never_overlap(common):
+    gate = threading.Event()
+    ci = FakeCiPush(gate=gate)
+    for n, me in enumerate(("one", "two", "three"), 1):
+        lq.enqueue(common, ["a-%d" % n], me, None, spawn=lambda _c: None)
+    marking = _marking(["m1", "m2", "m3"])
+
+    def batch(entry, path):
+        # Batch 2 waits for m1's run to start, so m1 is never superseded before its worker took it.
+        if entry["ids"] != ["a-1"]:
+            for _ in range(200):
+                if ci.runs:
+                    break
+                threading.Event().wait(0.05)
+        return marking(entry, path)
+
+    drainer = threading.Thread(
+        target=lq.drain, args=(common, batch, FakeRuns().then), kwargs={"ci_push": ci}
+    )
+    drainer.start()
+    pending = common / lq.LOG_DIR / "ci-quick-push.then-pending.json"
+    for _ in range(200):
+        if pending.exists() and json.loads(pending.read_text())["marker"] == "m3":
+            break
+        threading.Event().wait(0.05)
+    else:
+        raise AssertionError("the third marker never reached the pending slot")
+    gate.set()
+    drainer.join(10)
+    assert not drainer.is_alive()
+    assert ci.runs == ["m1", "m3"], "m2 was superseded before it started"
+    drainer_log = (common / lq.LOG_DIR / lq.DRAINER_LOG).read_text(encoding="utf-8")
+    assert "pending run for marker m2 (entry 2) is superseded by marker m3 (entry 3)" in drainer_log

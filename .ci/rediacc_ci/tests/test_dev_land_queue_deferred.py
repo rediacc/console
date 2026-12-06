@@ -20,13 +20,18 @@ def _no_ambient_forwarded_names(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _no_real_refresh(monkeypatch):
-    """The drainer's default runs `./run.sh worktree refresh`; here a refresh is refused as a lease with no record is."""
+def _no_real_refresh_or_push(monkeypatch):
+    """The drainer's defaults run `./run.sh worktree refresh` and `npm run ci:quick`; here a refresh is refused as a lease with no record is, and a full check run fails the test."""
 
     def refused(_entry, lease_id, _path):
         return 1, "refused: no lease %s\n" % lease_id
 
+    class NoPush:
+        def __getattr__(self, name):
+            raise AssertionError("no full check run here (%s)" % name)
+
     monkeypatch.setattr(lq, "default_refresh", refused)
+    monkeypatch.setattr(lq, "CiQuickPush", NoPush)
 
 
 @pytest.fixture
