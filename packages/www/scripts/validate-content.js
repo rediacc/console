@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 
 import { SITE_LOCALES } from '@rediacc/locales';
+import { isEnglishOnly } from './lib/english-only.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CONTENT_DIR = path.join(ROOT_DIR, 'src', 'content');
@@ -24,22 +25,6 @@ const CONTENT_DIR = path.join(ROOT_DIR, 'src', 'content');
 const SUPPORTED_LANGUAGES = SITE_LOCALES;
 const SOURCE_LANGUAGE = 'en';
 const COLLECTIONS = ['blog', 'docs'];
-
-// English-only paths (permanently excluded - no translations needed)
-const EXCLUSIONS = {
-  docs: [
-    'cli/', // CLI API reference docs are English-only
-    'release-channels.md', // New docs pending translation
-    'data-regions.md',
-    'on-premise.md',
-    'siem-integration.md', // pending translation; remove after the 12 langs land
-    'repo-diff.md', // pending translation; remove after the 12 langs land
-  ],
-  blog: [
-    'git-diff-for-encrypted-disk-images.md', // pending translation; remove after the 12 langs land
-    'fork-a-running-kubernetes-cluster.md', // pending translation; remove after the 12 langs land
-  ],
-};
 
 // Required frontmatter fields per collection (must match Astro content schema)
 const REQUIRED_FIELDS = {
@@ -79,7 +64,6 @@ function getFilesForLanguage(collection, lang) {
   }
 
   const files = [];
-  const exclusions = EXCLUSIONS[collection] ?? [];
 
   function walkDir(dir, relativePath = '') {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -87,7 +71,7 @@ function getFilesForLanguage(collection, lang) {
       const entryPath = path.join(relativePath, entry.name);
 
       // Check exclusions
-      if (exclusions.some((exc) => entryPath.startsWith(exc))) {
+      if (isEnglishOnly(collection, entryPath)) {
         continue;
       }
 

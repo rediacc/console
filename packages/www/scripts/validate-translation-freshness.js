@@ -12,6 +12,7 @@ import {
   getFileAtCommit,
   getLatestCommitForFile,
 } from './lib/translation-freshness-git.js';
+import { isEnglishOnly } from './lib/english-only.js';
 
 export { detectChangedFiles };
 
@@ -21,14 +22,6 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 export const SUPPORTED_LANGUAGES = NON_ENGLISH_LOCALES;
 const COLLECTIONS = ['docs', 'blog'];
 const SOURCE_PREFIX_RE = /^packages\/www\/src\/content\/(docs|blog)\/en\/.+\.mdx?$/;
-// The cli/ directory is auto-generated from CLI --help output and cannot be translated line-by-line, so it stays excluded. NO other entries belong here: every other English doc must have full translations in all supported languages, enforced by the freshness check below. Adding new entries here is an i18n debt sink and will be rejected in review.
-const EXCLUDED_EN_PATHS = {
-  docs: [],
-  blog: [
-    'packages/www/src/content/blog/en/fork-a-running-kubernetes-cluster.md', // pending translation; remove after the 12 langs land
-  ],
-};
-
 function normalizeText(input) {
   return (
     String(input ?? '')
@@ -54,13 +47,10 @@ function countPaddingCommentLines(body) {
 }
 
 function isExcludedEnglishPath(relPath) {
-  for (const collection of COLLECTIONS) {
-    const prefixes = EXCLUDED_EN_PATHS[collection] ?? [];
-    if (prefixes.some((p) => relPath.startsWith(p))) {
-      return true;
-    }
-  }
-  return false;
+  return COLLECTIONS.some((collection) => {
+    const prefix = `packages/www/src/content/${collection}/en/`;
+    return relPath.startsWith(prefix) && isEnglishOnly(collection, relPath.slice(prefix.length));
+  });
 }
 
 export function computeSourceHash(frontmatter, body) {
