@@ -7,6 +7,9 @@
  *     console command (one run), `conversation:<conversationId>` for the commands an AI chat runs
  *     (their run ids are `<conversationId>:<toolCallId>`, serve/ai-chat-tools.ts `toolRequestId`).
  *     The browser opens a tail from its run id alone: the scope is read from the id.
+ *   - A run result scope key seals the run-result objects (run-result.ts: the structured result
+ *     and the tail of one run, kept in R2) of the same scopes, under its own info string, so a
+ *     tail key opens no result object and a result key no tail.
  *   - A conversation key seals the messages and title of one AI conversation, for one owner and CEK
  *     generation (ai/seal.ts).
  *
@@ -23,6 +26,8 @@ import { hkdfDeriveRaw } from './hkdf.js';
 
 /** HKDF info prefix of a run tail scope key. */
 export const RUN_TAIL_SCOPE_INFO = 'rediacc/run-tail-scope/v2';
+/** HKDF info prefix of a run result scope key (run-result.ts), derived beside the tail scope key. */
+export const RUN_RESULT_SCOPE_INFO = 'rediacc/run-result-scope/v1';
 /** HKDF info prefix of an unattended window's question-card key. */
 export const UNATTENDED_CARD_KEY_INFO = 'rediacc/unattended-card/v1';
 
@@ -53,6 +58,23 @@ export function deriveRunTailScopeKey(
     cek,
     EMPTY_SALT,
     `${RUN_TAIL_SCOPE_INFO}\0${JSON.stringify([orgId, scope])}`
+  );
+}
+
+/**
+ * The run result scope key of `scope` in `orgId` (32 bytes). The scope is the tail scope of the
+ * run id ({@link runTailScopeOf}), so whoever holds the CEK, a teammate on another device included,
+ * derives the key that opens a run's result object from the run id alone.
+ */
+export function deriveRunResultScopeKey(
+  cek: Uint8Array,
+  orgId: string,
+  scope: string
+): Promise<Uint8Array> {
+  return hkdfDeriveRaw(
+    cek,
+    EMPTY_SALT,
+    `${RUN_RESULT_SCOPE_INFO}\0${JSON.stringify([orgId, scope])}`
   );
 }
 
@@ -130,6 +152,8 @@ export interface ConversationKeyGrant {
 export interface RequestKeys {
   v: 1;
   tail?: RunTailKeyGrant;
+  /** The run result scope key of the same scope as `tail`, same wire form. */
+  result?: RunTailKeyGrant;
   conversation?: ConversationKeyGrant;
 }
 
@@ -156,9 +180,9 @@ function isKeyText(value: unknown): value is string {
   }
 }
 
-function parseTail(raw: unknown): RunTailKeyGrant {
+function parseTail(raw: unknown, kind = 'run tail'): RunTailKeyGrant {
   if (!isPlainObject(raw) || typeof raw.scope !== 'string' || !isKeyText(raw.key)) {
-    throw new RequestKeysError('A run tail key grant names its scope and carries a 32-byte key.');
+    throw new RequestKeysError(`A ${kind} key grant names its scope and carries a 32-byte key.`);
   }
   return { scope: raw.scope, key: raw.key };
 }
@@ -189,6 +213,7 @@ export function parseRequestKeys(raw: unknown): RequestKeys {
   return {
     v: 1,
     ...(raw.tail === undefined ? {} : { tail: parseTail(raw.tail) }),
+    ...(raw.result === undefined ? {} : { result: parseTail(raw.result, 'run result') }),
     ...(raw.conversation === undefined
       ? {}
       : { conversation: parseConversation(raw.conversation) }),
@@ -197,6 +222,11 @@ export function parseRequestKeys(raw: unknown): RequestKeys {
 
 /** The wire form of a run tail scope key (the bytes are read once, here). */
 export function runTailKeyGrant(scope: string, key: Uint8Array): RunTailKeyGrant {
+  return { scope, key: toBase64(key) };
+}
+
+/** The wire form of a run result scope key. */
+export function runResultKeyGrant(scope: string, key: Uint8Array): RunTailKeyGrant {
   return { scope, key: toBase64(key) };
 }
 

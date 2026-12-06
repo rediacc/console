@@ -20,10 +20,14 @@ import { openRunTail, openRunTailWithCek, sealRunTail } from '../run-tail.js';
 import {
   conversationKeyGrant,
   deriveAiConversationKey,
+  deriveRunResultScopeKey,
   deriveRunTailScopeKey,
   deriveUnattendedCardKey,
   parseRequestKeys,
   RequestKeysError,
+  RUN_RESULT_SCOPE_INFO,
+  RUN_TAIL_SCOPE_INFO,
+  runResultKeyGrant,
   runTailKeyGrant,
   runTailScopeOf,
 } from '../scoped-keys.js';
@@ -62,6 +66,31 @@ describe('run tail scopes', () => {
     // Another org's key for the same scope differs.
     const otherOrg = await deriveRunTailScopeKey(key, 'org-2', 'run:x');
     expect(Array.from(otherOrg)).not.toEqual(Array.from(runX));
+  });
+});
+
+describe('run result scopes', () => {
+  it('derive beside the tail scope under their own info, per org and scope', async () => {
+    expect(RUN_RESULT_SCOPE_INFO).toBe('rediacc/run-result-scope/v1');
+    expect(RUN_RESULT_SCOPE_INFO).not.toBe(RUN_TAIL_SCOPE_INFO);
+    const key = cek();
+    const result = await deriveRunResultScopeKey(key, 'org-1', 'run:x');
+    expect(result).toHaveLength(32);
+    expect(Array.from(await deriveRunResultScopeKey(key, 'org-1', 'run:x'))).toEqual(
+      Array.from(result)
+    );
+    expect(Array.from(await deriveRunTailScopeKey(key, 'org-1', 'run:x'))).not.toEqual(
+      Array.from(result)
+    );
+    expect(Array.from(await deriveRunResultScopeKey(key, 'org-2', 'run:x'))).not.toEqual(
+      Array.from(result)
+    );
+    expect(Array.from(await deriveRunResultScopeKey(key, 'org-1', 'run:y'))).not.toEqual(
+      Array.from(result)
+    );
+    expect(Array.from(await deriveRunResultScopeKey(cek(), 'org-1', 'run:x'))).not.toEqual(
+      Array.from(result)
+    );
   });
 });
 
@@ -109,9 +138,11 @@ describe('the scoped keys a sealed request carries', () => {
   it('round-trips through the sealed payload and refuses a malformed bundle', async () => {
     const tailKey = await deriveRunTailScopeKey(cek(), 'org-1', 'run:r1');
     const convKey = await deriveAiConversationKey(cek(), CTX);
+    const resultKey = await deriveRunResultScopeKey(cek(), 'org-1', 'run:r1');
     const keys = {
       v: 1 as const,
       tail: runTailKeyGrant('run:r1', tailKey),
+      result: runResultKeyGrant('run:r1', resultKey),
       conversation: conversationKeyGrant(CTX, convKey),
     };
     const parsed = parseSealedRequestPayload(
@@ -119,6 +150,13 @@ describe('the scoped keys a sealed request carries', () => {
     );
     expect(parsed.keys).toEqual(keys);
     expect(Array.from(fromBase64(parsed.keys?.tail?.key ?? ''))).toEqual(Array.from(tailKey));
+    expect(Array.from(fromBase64(parsed.keys?.result?.key ?? ''))).toEqual(Array.from(resultKey));
+    expect(() => parseRequestKeys({ v: 1, result: { scope: 'run:r1', key: 'AAAA' } })).toThrow(
+      RequestKeysError
+    );
+    expect(() => parseRequestKeys({ v: 1, result: { key: keys.result.key } })).toThrow(
+      RequestKeysError
+    );
 
     expect(() => parseRequestKeys({ v: 2 })).toThrow(RequestKeysError);
     expect(() => parseRequestKeys({ v: 1, tail: { scope: 'run:r1', key: 'AAAA' } })).toThrow(
