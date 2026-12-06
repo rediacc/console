@@ -236,8 +236,9 @@ export function carryStepProblem(
  * `to` with a `from` below it, and the caller then judges the range as one step. `from` is matched at its OLDEST
  * occurrence below `to`: a tree is not a commit, and a revert that restores the start tree puts a second `from` above
  * the commits that widened the carry file, so the newest match would drop them from the per-commit judgment. The
- * oldest match may reach past the real start, which only judges more commits (the stricter answer). Pure; the twin is
- * block_unverified_push `tree_chain_between`.
+ * oldest match can reach past the real push start, so it can judge commits the push does not carry; the carry rule
+ * then requires each of those to be a shrink too, which is a stricter reading but no guarantee about them. Pure; the
+ * twin `tree_chain_between` in block_unverified_push matches the same way.
  */
 export function treeChainBetween(
   newestFirst: readonly string[],
