@@ -121,7 +121,7 @@ def open_areas(common):
 
 
 def lease_repair_trailers(common, ids):
-    """The `Land-Repair:` areas the unlanded commits of the leases `ids` carry, read from each lease's record (its tree and per-repo base) with `git log <base>..HEAD`. A lease with no record carries none here (its batch refuses it by name); a record or log that cannot be read raises RuntimeError, so an enqueue never guesses an entry is no repair."""
+    """The `Land-Repair:` areas the unlanded commits of the leases `ids` carry, read from each lease's record (its tree and per-repo base) with `git log <base>..HEAD`. A lease with no record, or a record naming no tree or base, carries none here (its batch refuses it by name); a record or log that cannot be read raises RuntimeError, so an enqueue never guesses an entry is no repair."""
     areas = set()
     for lease_id in ids:
         path = pathlib.Path(common) / RECORD_DIR / ("%s.json" % lease_id)
@@ -129,10 +129,15 @@ def lease_repair_trailers(common, ids):
             continue
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise RuntimeError("lease record %s cannot be read: %s" % (path, exc)) from None
+        if not isinstance(record, dict) or not record.get("path") or not record.get("base"):
+            continue  # no tree to read; the batch refuses the lease by name
+        try:
             tree = pathlib.Path(record["path"])
             bases = dict(record["base"])
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            raise RuntimeError("lease record %s cannot be read: %s" % (path, exc)) from None
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError("lease record %s has no readable base: %s" % (path, exc)) from None
         for repo, base in sorted(bases.items()):
             out = git_bounded.run(
                 ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],
@@ -587,14 +592,19 @@ def _merge_pending(common, entry):
 
 
 def _requeue_released(common):
-    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
+    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed, so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
     opened = open_areas(common)
     entries = fold(common)
+    retried = {}
+    for ev in _events(common):
+        if ev.get("event") == "enqueue":
+            for lease_id in ev.get("ids") or ():
+                retried[lease_id] = bool(ev.get("requeued"))
     groups = {}
     for lease_id, d in deferred_leases(common).items():
         hold = AREA_HOLD_RE.match(d["why"])
         source = entries.get(d["n"])
-        if hold is None or hold.group(1) in opened or source is None:
+        if hold is None or hold.group(1) in opened or source is None or retried.get(lease_id):
             continue
         key = (source["me"], source["root"], tuple(source.get("env") or ()))
         groups.setdefault(key, []).append((lease_id, hold.group(1)))

@@ -35,7 +35,7 @@ MESSAGE = (
     "Chain scripts that wait on a previous log and then land race each other for the land lock and\n"
     "cannot be listed or ordered. Use the landing queue instead:\n"
     "\n"
-    "  ./run.sh worktree land --queue <lease id>... --me <prefix> [--then proof-cycle[:<targets>]]\n"
+    "  ./run.sh worktree land --queue <lease id>... --me <prefix> [--repair <area>|all] [--then proof-cycle[:<targets>]]\n"
     "  ./run.sh worktree land --queue --status\n"
     "\n"
     "It appends the entry under a lock, starts one detached drainer when none runs, lands the entries\n"
@@ -49,7 +49,7 @@ TOO_LARGE = (
     "\n"
     "A landing chain script is a few lines. Split the script, or use the landing queue:\n"
     "\n"
-    "  ./run.sh worktree land --queue <lease id>... --me <prefix> [--then proof-cycle[:<targets>]]\n"
+    "  ./run.sh worktree land --queue <lease id>... --me <prefix> [--repair <area>|all] [--then proof-cycle[:<targets>]]\n"
 )
 
 

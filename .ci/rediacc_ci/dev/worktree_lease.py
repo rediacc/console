@@ -996,7 +996,7 @@ LAND_HELP = """\
 Usage: ./run.sh worktree land <id> [--all --me <prefix> | --run [--me <prefix>] | --ticks [--run]]
        ./run.sh worktree land --batch <id> <id>... --all --me <prefix>
        ./run.sh worktree land --batch-all --all --me <prefix>
-       ./run.sh worktree land --queue <id>... --me <prefix> [--then proof-cycle[:<targets>]]
+       ./run.sh worktree land --queue <id>... --me <prefix> [--repair <area>|all] [--then proof-cycle[:<targets>]]
        ./run.sh worktree land --queue --status
 
 --queue appends the leases as one entry to the landing queue and starts a
@@ -1006,6 +1006,17 @@ detached drainer when none runs; the drainer lands the entries in order
 ending in a `batch rc=` line, runs the optional then-step, and exits on an empty
 queue. A lease already queued or running is refused. It replaces a session-local
 chain script, which block_land_scripts refuses.
+
+A repair entry goes first: an entry whose lease commits carry `Land-Repair:
+<area>` for an area the green marker holds open (or `all` while any is open)
+starts ahead of every pending entry, repairs in the order they were queued;
+every other entry keeps its queue order. --repair <area>|all marks the entry's
+leases as that repair without a commit, and the batch reads the mark exactly
+like the trailer; an area the marker does not hold open is refused with the
+list of open areas. After each batch, a lease deferred because it touched an
+open area is queued again by the drainer once that area is closed, as a new
+entry of the same session (one automatic retry per enqueue); `--status` lists
+every lease still deferred with its reason.
 
 --batch lands several leases as one run, and --batch-all takes the leases of
 session <prefix> that are finished, clean, unheld and hold unlanded commits,

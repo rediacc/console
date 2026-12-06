@@ -690,3 +690,20 @@ def test_control_a_deferred_lease_whose_area_stays_open_is_not_requeued(common):
     lq.drain(common, batch, FakeRuns().then)
     assert list(lq.fold(common)) == [1], "nothing requeued while the area is open"
     assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+def test_a_lease_held_again_after_its_requeue_stays_listed_and_the_drain_ends(common):
+    (common / "rediacc-worktrees").mkdir()
+    (common / "rediacc-worktrees" / "a-1.json").write_text("{}")
+    calls = []
+
+    def batch(entry, path):
+        calls.append(entry["ids"])
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("deferred: lease a-1 touches the open area pkg:x (gate(s) g) and waits\n")
+        return 1
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    assert lq.drain(common, batch, FakeRuns().then) == 0
+    assert calls == [["a-1"], ["a-1"]], "the area is not open, so one retry, then it stays listed"
+    assert set(lq.deferred_leases(common)) == {"a-1"}
