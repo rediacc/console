@@ -18,7 +18,7 @@ AIエージェントは、リモートMCPのURLを通じてRediaccに接続し�
 
 ## エージェントとリモートMCP
 
-![Remote MCP flow](/img/security-remote-mcp-flow.svg)
+![リモートMCPの流れ](/img/security-remote-mcp-flow.svg)
 
 エージェントのグラントは、リモートMCPのURLの背後にあるキーの保持者です。1つのconfigのキーとポリシーのキーを持ち、組織キーを持つことはないため、エージェントが読み取れるのは、その担当者が読み取れるものとまったく同じ範囲です。
 
@@ -36,7 +36,7 @@ AIエージェントは、リモートMCPのURLを通じてRediaccに接続し�
 
 ## ポリシー
 
-![Policy ceiling](/img/security-policy-ceiling.svg)
+![ポリシーの上限](/img/security-policy-ceiling.svg)
 
 エージェントが動作できるのは、人によるオプトインと、組織とチームのポリシーを重ね合わせたものの両方が許可する範囲だけです。
 

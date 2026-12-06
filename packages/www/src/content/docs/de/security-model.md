@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -22,7 +22,9 @@ Ein Organisationsschlüssel (der CEK) verschlüsselt die Configs aller Teams. De
 
 ## Wer was sehen kann
 
-![Who can see config content](/img/security-who-can-see.svg)
+![Schlüsselhierarchie](/img/security-key-hierarchy.svg)
+
+![Wer Config-Inhalte sehen kann](/img/security-who-can-see.svg)
 
 | Angreifer hält | Sieht Config-Inhalt | Warum |
 |---|---|---|
@@ -36,7 +38,7 @@ Der Server sieht weiterhin Metadaten (Config-IDs, Teams, Versionen, Zeitstempel,
 
 ## Schlüsselbereich
 
-![Key scope](/img/security-key-scope.svg)
+![Schlüsselbereich](/img/security-key-scope.svg)
 
 - Ein Config-Store und ein CEK pro Organisation. Teams sind serverseitige Zugriffskontrolle, keine getrennten Schlüssel.
 - Jedes Mitglied hat ein persönliches Schlüsselpaar. Der CEK wird dafür versiegelt, und jeder Entsperrschlüssel des Mitglieds (Passkeys mit PRF und der Recovery-Code) öffnet ihn.

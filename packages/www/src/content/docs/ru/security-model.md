@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: ru
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -21,6 +21,8 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 Один ключ организации (CEK) шифрует конфигурации всех команд. Сервер хранит только шифртекст. У него никогда нет CEK, секрета разблокировки участника или закрытого ключа участника, поэтому расшифровать конфигурацию он не может.
 
 ## Кто что видит
+
+![Иерархия ключей](/img/security-key-hierarchy.svg)
 
 ![Кто может видеть содержимое конфигурации](/img/security-who-can-see.svg)
 

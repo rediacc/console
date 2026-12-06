@@ -45,7 +45,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## ما هو قابل للاسترداد
 
-![Unlock and recovery paths](/img/security-unlock-recovery.svg)
+![مسارات الفتح والاستعادة](/img/security-unlock-recovery.svg)
 
 | الحالة | الاسترداد |
 |---|---|

@@ -45,7 +45,7 @@ Admins vergleichen mit jedem Mitglied einen kurzen Verifizierungscode, um zu bes
 
 ## Was sich wiederherstellen lässt
 
-![Unlock and recovery paths](/img/security-unlock-recovery.svg)
+![Entsperr- und Wiederherstellungswege](/img/security-unlock-recovery.svg)
 
 | Situation | Wiederherstellung |
 |---|---|

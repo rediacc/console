@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: pt
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -22,7 +22,9 @@ Uma chave da organização (a CEK) encripta as configurações de todas as equip
 
 ## Quem pode ver o quê
 
-![Who can see config content](/img/security-who-can-see.svg)
+![Hierarquia de chaves](/img/security-key-hierarchy.svg)
+
+![Quem pode ver o conteúdo da configuração](/img/security-who-can-see.svg)
 
 | O atacante possui | Vê o conteúdo da configuração | Porquê |
 |---|---|---|
@@ -36,7 +38,7 @@ O servidor continua a ver metadados (ids de configurações, equipas, versões, 
 
 ## Âmbito das chaves
 
-![Key scope](/img/security-key-scope.svg)
+![Âmbito das chaves](/img/security-key-scope.svg)
 
 - Um armazenamento de configuração e uma CEK por organização. As equipas são um controlo de acesso do lado do servidor, não chaves separadas.
 - Cada membro tem um par de chaves pessoal. A CEK é selada para ele, e cada uma das chaves de desbloqueio do membro (passkeys com PRF e o código de recuperação) abre-a.

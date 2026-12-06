@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: it
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -21,6 +21,8 @@ Questa pagina indica cosa protegge l'archivio di configurazione, quale chiave ap
 Un'unica chiave dell'organizzazione (la CEK) cifra le configurazioni di ogni team. Il server conserva solo testo cifrato. Non possiede mai la CEK, il segreto di sblocco di un membro né la chiave privata di un membro, quindi non può decifrare una configurazione.
 
 ## Chi può vedere cosa
+
+![Gerarchia delle chiavi](/img/security-key-hierarchy.svg)
 
 ![Chi può vedere il contenuto della configurazione](/img/security-who-can-see.svg)
 

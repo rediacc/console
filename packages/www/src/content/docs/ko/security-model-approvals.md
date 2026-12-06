@@ -45,7 +45,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 복구 가능한 것
 
-![Unlock and recovery paths](/img/security-unlock-recovery.svg)
+![잠금 해제 및 복구 경로](/img/security-unlock-recovery.svg)
 
 | 상황 | 복구 |
 |---|---|

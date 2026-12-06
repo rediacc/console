@@ -45,7 +45,7 @@ Os administradores comparam um código de verificação curto com cada membro pa
 
 ## O que é recuperável
 
-![Unlock and recovery paths](/img/security-unlock-recovery.svg)
+![Caminhos de desbloqueio e recuperação](/img/security-unlock-recovery.svg)
 
 | Situação | Recuperação |
 |---|---|

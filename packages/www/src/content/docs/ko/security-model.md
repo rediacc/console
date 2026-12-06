@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: ko
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -22,7 +22,9 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 누가 무엇을 볼 수 있는가
 
-![Who can see config content](/img/security-who-can-see.svg)
+![키 계층 구조](/img/security-key-hierarchy.svg)
+
+![설정 내용을 볼 수 있는 대상](/img/security-who-can-see.svg)
 
 | 공격자가 가진 것 | 구성 내용을 봄 | 이유 |
 |---|---|---|
@@ -36,7 +38,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 키 범위
 
-![Key scope](/img/security-key-scope.svg)
+![키 범위](/img/security-key-scope.svg)
 
 - 조직마다 구성 저장소와 CEK가 하나씩 있습니다. 팀은 별도의 키가 아니라 서버 측 접근 통제입니다.
 - 각 구성원에게는 개인 키 쌍이 있습니다. CEK는 이 키 쌍에 봉인되며, 구성원의 각 잠금 해제 키(PRF 패스키와 복구 코드)가 이를 엽니다.

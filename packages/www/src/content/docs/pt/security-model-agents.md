@@ -18,7 +18,7 @@ Um agente de IA liga-se ao Rediacc através de um URL MCP remoto. Esta página i
 
 ## Agentes e MCP remoto
 
-![Remote MCP flow](/img/security-remote-mcp-flow.svg)
+![Fluxo do MCP remoto](/img/security-remote-mcp-flow.svg)
 
 Uma concessão de agente é o titular da chave por trás de um URL MCP remoto. Leva a chave de uma configuração e as chaves de política, nunca a chave da organização, pelo que um agente lê exatamente o que a sua pessoa lê.
 
@@ -36,7 +36,7 @@ As instalações on-premise não têm nenhum componente alojado no caminho. O ac
 
 ## Política
 
-![Policy ceiling](/img/security-policy-ceiling.svg)
+![Teto da política](/img/security-policy-ceiling.svg)
 
 Um agente só atua onde a autorização humana e a política da organização e da equipa, intersetadas, o permitem.
 

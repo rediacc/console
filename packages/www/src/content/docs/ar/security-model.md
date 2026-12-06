@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: ar
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -22,7 +22,9 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## من يستطيع رؤية ماذا
 
-![Who can see config content](/img/security-who-can-see.svg)
+![تسلسل المفاتيح الهرمي](/img/security-key-hierarchy.svg)
+
+![من يستطيع رؤية محتوى الإعداد](/img/security-who-can-see.svg)
 
 | ما يملكه المهاجم | يرى محتوى الإعدادات | السبب |
 |---|---|---|
@@ -36,7 +38,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## نطاق المفاتيح
 
-![Key scope](/img/security-key-scope.svg)
+![نطاق المفاتيح](/img/security-key-scope.svg)
 
 - مخزن إعدادات واحد وCEK واحد لكل مؤسسة. الفرق تحكّم في الوصول من جهة الخادم، لا مفاتيح منفصلة.
 - لكل عضو زوج مفاتيح شخصي. يُختم CEK له، ويفتحه كل مفتاح فتح للعضو (مفاتيح المرور مع PRF ورمز الاسترداد).

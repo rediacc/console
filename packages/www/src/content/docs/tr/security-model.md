@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: tr
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -22,7 +22,9 @@ Tek bir organizasyon anahtarı (CEK) her ekibin yapılandırmalarını şifreler
 
 ## Kimin neyi görebildiği
 
-![Who can see config content](/img/security-who-can-see.svg)
+![Anahtar hiyerarşisi](/img/security-key-hierarchy.svg)
+
+![Yapılandırma içeriğini kimler görebilir](/img/security-who-can-see.svg)
 
 | Saldırganın elinde olan | Yapılandırma içeriğini görür | Neden |
 |---|---|---|
@@ -36,7 +38,7 @@ Sunucu yine de üst veriyi (yapılandırma kimlikleri, ekipler, sürümler, zama
 
 ## Anahtar kapsamı
 
-![Key scope](/img/security-key-scope.svg)
+![Anahtar kapsamı](/img/security-key-scope.svg)
 
 - Organizasyon başına bir yapılandırma deposu ve bir CEK. Ekipler ayrı anahtarlar değil, sunucu tarafı erişim denetimidir.
 - Her üyenin kişisel bir anahtar çifti vardır. CEK ona mühürlenir ve üyenin her kilit açma anahtarı (PRF'li passkey'ler ve kurtarma kodu) onu açar.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: zh
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -22,7 +22,9 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 谁能看到什么
 
-![Who can see config content](/img/security-who-can-see.svg)
+![密钥层级](/img/security-key-hierarchy.svg)
+
+![谁能查看配置内容](/img/security-who-can-see.svg)
 
 | 攻击者掌握 | 能看到配置内容 | 原因 |
 |---|---|---|
@@ -36,7 +38,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 密钥范围
 
-![Key scope](/img/security-key-scope.svg)
+![密钥范围](/img/security-key-scope.svg)
 
 - 每个组织一个配置存储和一个 CEK。团队是服务器端的访问控制，而不是单独的密钥。
 - 每位成员都有一对个人密钥。CEK 被封装给它，成员的每个解锁密钥（支持 PRF 的通行密钥，以及恢复码）都能打开它。

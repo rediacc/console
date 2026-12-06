@@ -18,7 +18,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## الوكلاء وMCP البعيد
 
-![Remote MCP flow](/img/security-remote-mcp-flow.svg)
+![مسار MCP البعيد](/img/security-remote-mcp-flow.svg)
 
 منحة الوكيل هي حامل المفتاح خلف عنوان MCP بعيد. تحمل مفتاح إعداد واحد ومفاتيح السياسة، لا مفتاح المؤسسة أبداً، فيقرأ الوكيل بالضبط ما يقرؤه شخصه.
 
@@ -36,7 +36,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## السياسة
 
-![Policy ceiling](/img/security-policy-ceiling.svg)
+![سقف السياسة](/img/security-policy-ceiling.svg)
 
 لا يتصرف الوكيل إلا حيث تسمح الموافقة البشرية الصريحة وتقاطع سياسة المؤسسة والفريق معاً.
 

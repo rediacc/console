@@ -18,7 +18,7 @@ AI 에이전트는 원격 MCP URL을 통해 Rediacc에 연결합니다. 이 페�
 
 ## 에이전트와 원격 MCP
 
-![Remote MCP flow](/img/security-remote-mcp-flow.svg)
+![원격 MCP 흐름](/img/security-remote-mcp-flow.svg)
 
 에이전트 권한 부여는 원격 MCP URL 뒤에 있는 키 보유자입니다. 구성 하나의 키와 정책 키를 담고, 조직 키는 절대 담지 않으므로 에이전트는 그 사람이 읽을 수 있는 것만 읽습니다.
 
@@ -36,7 +36,7 @@ AI 에이전트는 원격 MCP URL을 통해 Rediacc에 연결합니다. 이 페�
 
 ## 정책
 
-![Policy ceiling](/img/security-policy-ceiling.svg)
+![정책 상한](/img/security-policy-ceiling.svg)
 
 에이전트는 사람의 옵트인과, 교집합이 된 조직 및 팀 정책이 모두 허용하는 곳에서만 동작합니다.
 

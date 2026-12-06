@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: fr
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -21,6 +21,8 @@ Cette page indique ce que protège le stockage de configuration, quelle clé ouv
 Une clé d'organisation (la CEK) chiffre les configurations de toutes les équipes. Le serveur ne stocke que du texte chiffré. Il ne détient jamais la CEK, le secret de déverrouillage d'un membre ni sa clé privée : il ne peut donc pas déchiffrer une configuration.
 
 ## Qui peut voir quoi
+
+![Hiérarchie des clés](/img/security-key-hierarchy.svg)
 
 ![Qui peut voir le contenu d'une configuration](/img/security-who-can-see.svg)
 

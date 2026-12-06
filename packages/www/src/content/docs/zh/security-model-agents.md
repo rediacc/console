@@ -18,7 +18,7 @@ AI 代理通过远程 MCP URL 连接到 Rediacc。本页说明该 URL 可以访�
 
 ## 代理与远程 MCP
 
-![Remote MCP flow](/img/security-remote-mcp-flow.svg)
+![远程 MCP 流程](/img/security-remote-mcp-flow.svg)
 
 代理授权是远程 MCP URL 背后的密钥持有者。它携带某一个配置的密钥和策略密钥，绝不携带组织密钥，所以代理读取到的内容，恰好就是其所属的人读取到的内容。
 
@@ -36,7 +36,7 @@ AI 代理通过远程 MCP URL 连接到 Rediacc。本页说明该 URL 可以访�
 
 ## 策略
 
-![Policy ceiling](/img/security-policy-ceiling.svg)
+![策略上限](/img/security-policy-ceiling.svg)
 
 只有在人工选择启用，以及组织和团队策略的交集都允许的地方，代理才能行动。
 

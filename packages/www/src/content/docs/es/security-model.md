@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: es
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -21,6 +21,8 @@ Esta página indica qué protege el almacenamiento de configuración, qué clave
 Una clave de la organización (la CEK) cifra las configuraciones de todos los equipos. El servidor guarda solo texto cifrado. Nunca tiene la CEK, el secreto de desbloqueo de un miembro ni la clave privada de un miembro, así que no puede descifrar una configuración.
 
 ## Quién puede ver qué
+
+![Jerarquía de claves](/img/security-key-hierarchy.svg)
 
 ![Quién puede ver el contenido de la configuración](/img/security-who-can-see.svg)
 

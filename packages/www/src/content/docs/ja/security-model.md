@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: ja
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -22,7 +22,9 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 誰が何を見られるか
 
-![Who can see config content](/img/security-who-can-see.svg)
+![鍵の階層](/img/security-key-hierarchy.svg)
+
+![設定の内容を閲覧できる人](/img/security-who-can-see.svg)
 
 | 攻撃者が持つもの | configの内容が見えるか | 理由 |
 |---|---|---|
@@ -36,7 +38,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## キーの範囲
 
-![Key scope](/img/security-key-scope.svg)
+![鍵のスコープ](/img/security-key-scope.svg)
 
 - 組織ごとに、1つのconfigストアと1つのCEK。チームは、別々のキーではなく、サーバー側のアクセス制御です。
 - 各メンバーは、個人のキーペアを持ちます。CEKはそれに封印され、メンバーの各ロック解除キー（PRF対応のパスキーとリカバリーコード）がそれを開きます。

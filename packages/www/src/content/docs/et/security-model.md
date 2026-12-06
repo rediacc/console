@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14
 language: et
-sourceHash: "3bd6353f4bf7bbc7"
+sourceHash: "935e08f8b95bfc5d"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
@@ -21,6 +21,8 @@ See leht ütleb, mida konfiguratsioonisalv kaitseb, milline võti mida avab, kui
 Üks organisatsiooni võti (CEK) krüptib kõigi meeskondade konfiguratsioonid. Server salvestab ainult šifritesti. See ei hoia kunagi CEK-i, liikme avamissaladust ega liikme privaatvõtit, seega ei saa see konfiguratsiooni dekrüptida.
 
 ## Kes mida näeb
+
+![Võtmehierarhia](/img/security-key-hierarchy.svg)
 
 ![Kes näeb konfiguratsiooni sisu](/img/security-who-can-see.svg)
 

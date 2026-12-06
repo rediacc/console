@@ -45,7 +45,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 復旧できるもの
 
-![Unlock and recovery paths](/img/security-unlock-recovery.svg)
+![ロック解除と復旧の経路](/img/security-unlock-recovery.svg)
 
 | 状況 | 復旧方法 |
 |---|---|

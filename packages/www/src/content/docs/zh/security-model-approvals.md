@@ -45,7 +45,7 @@ sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 
 ## 哪些是可以恢复的
 
-![Unlock and recovery paths](/img/security-unlock-recovery.svg)
+![解锁与恢复路径](/img/security-unlock-recovery.svg)
 
 | 情况 | 恢复方式 |
 |---|---|

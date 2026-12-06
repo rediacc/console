@@ -18,7 +18,7 @@ Ein KI-Agent verbindet sich über eine Remote-MCP-URL mit Rediacc. Diese Seite l
 
 ## Agenten und Remote-MCP
 
-![Remote MCP flow](/img/security-remote-mcp-flow.svg)
+![Ablauf des Remote-MCP](/img/security-remote-mcp-flow.svg)
 
 Ein Agenten-Grant ist der Schlüsselinhaber hinter einer Remote-MCP-URL. Er trägt den Schlüssel einer Config und die Richtlinienschlüssel, nie den Organisationsschlüssel, sodass ein Agent genau das liest, was seine Person liest.
 
@@ -36,7 +36,7 @@ On-Premise-Installationen haben keine gehostete Komponente im Pfad. Der Host-Zug
 
 ## Richtlinie
 
-![Policy ceiling](/img/security-policy-ceiling.svg)
+![Richtlinien-Obergrenze](/img/security-policy-ceiling.svg)
 
 Ein Agent handelt nur dort, wo die Zustimmung des Menschen und die Schnittmenge aus Organisations- und Teamrichtlinie es beide erlauben.
 

@@ -18,7 +18,7 @@ Bir yapay zeka ajanı Rediacc'a bir uzak MCP URL'si üzerinden bağlanır. Bu sa
 
 ## Ajanlar ve uzak MCP
 
-![Remote MCP flow](/img/security-remote-mcp-flow.svg)
+![Uzak MCP akışı](/img/security-remote-mcp-flow.svg)
 
 Bir ajan grant'i, uzak bir MCP URL'sinin arkasındaki anahtar sahibidir. Bir yapılandırmanın anahtarını ve politika anahtarlarını taşır, organizasyon anahtarını asla; böylece bir ajan, kişisinin okuduğunu tam olarak okur.
 
@@ -36,7 +36,7 @@ Araç çıktısı, kullanıcının bağladığı ve Rediacc'ın seçmediği mode
 
 ## Politika
 
-![Policy ceiling](/img/security-policy-ceiling.svg)
+![İlke üst sınırı](/img/security-policy-ceiling.svg)
 
 Bir ajan yalnızca insan izninin ve kesişen organizasyon ile ekip politikasının ikisinin de izin verdiği yerde eylemde bulunur.
 

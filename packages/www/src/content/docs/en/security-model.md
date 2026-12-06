@@ -20,6 +20,8 @@ One organization key (the CEK) encrypts every team's configs. The server stores 
 
 ## Who can see what
 
+![Key hierarchy](/img/security-key-hierarchy.svg)
+
 ![Who can see config content](/img/security-who-can-see.svg)
 
 | Attacker holds | Sees config content | Why |

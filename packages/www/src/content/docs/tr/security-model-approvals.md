@@ -45,7 +45,7 @@ Yöneticiler, sunucunun gerçek anahtarı verdiğini doğrulamak için her üyey
 
 ## Nelerin kurtarılabilir olduğu
 
-![Unlock and recovery paths](/img/security-unlock-recovery.svg)
+![Kilit açma ve kurtarma yolları](/img/security-unlock-recovery.svg)
 
 | Durum | Kurtarma |
 |---|---|
