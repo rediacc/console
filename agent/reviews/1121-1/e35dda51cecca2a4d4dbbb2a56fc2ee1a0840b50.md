@@ -22,4 +22,4 @@ Body-Sig: 9f929a2882000c3d
 Anchor: in-diff
 Claim: The new sentence says "To undo the four", but it gives undo steps only for items 1-3 (zswap, the second swap file, the watermark). Item 4, the systemd-oomd monitoring change, has no undo step in the sentence.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 2a69475f942b852809be4eff6b866f6e00fb4d05 | d778be9d 2026-12-06T21:42:07Z
