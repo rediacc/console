@@ -5,11 +5,10 @@ category: Guides
 tags:
   - account
   - security
-  - sso
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "42f1c346a7caa7a2"
+sourceHash: "fb1f9ecc5e9c024e"
 sourceCommit: "20c819c694791599ccb0a976bf9ab52e60e914fe"
 ---
 
