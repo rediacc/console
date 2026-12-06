@@ -798,21 +798,21 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 3,
+      "open": 5,
+      "done": 6,
       "open_sigs": [
-        "4b4ceb22",
         "57e7120a",
         "6f895332",
         "733199c3",
         "82b10abf",
-        "83d6e722",
-        "83e51912",
         "869d5322"
       ],
       "done_sigs": [
         "24ae6050",
+        "4b4ceb22",
         "81cdb854",
+        "83d6e722",
+        "83e51912",
         "a8bef4cd"
       ]
     },

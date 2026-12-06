@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 2 of 172 plans done, 2276 of 2935 boxes done (77%).
+Promoted: 2 of 172 plans done, 2279 of 2935 boxes done (77%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -225,7 +225,7 @@ Promoted: 2 of 172 plans done, 2276 of 2935 boxes done (77%).
 | 162 | PLAN-proof-tree.md | 10/12 | 2 open |
 | 163 | PLAN-run-animations.md | 19/35 | 16 open |
 | 164 | PLAN-email-templates.md | 8/10 | 2 open |
-| 165 | PLAN-box-lease-binding.md | 3/11 | 8 open |
+| 165 | PLAN-box-lease-binding.md | 6/11 | 5 open |
 | 166 | PLAN-settings-ui-components.md | 0/6 | 6 open |
 | 167 | PLAN-settings-ui-migration.md | 1/7 | 6 open |
 | 168 | PLAN-settings-ui-gates.md | 0/9 | 9 open |
