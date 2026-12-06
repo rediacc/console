@@ -272,3 +272,25 @@ def test_accepts_file_supplies_the_accept_result(wl):
     assert got.rc == 0, (got.out, got.err)
     assert "judge tick" in got.out, got.out
     assert not is_open(wl)
+
+
+def test_a_rerun_whose_accept_output_differs_reads_the_cache(wl, stub):
+    """An Accept command prints something new on every run (a test run's timing); the same landing judged twice makes one model call."""
+    sig = seed(wl, accept="`date +%N` rc 0")
+    land(wl, sig)
+    first = wl.cli("--box-judge", ME, REL, sig)
+    assert first.rc == 0, (first.out, first.err)
+    again = wl.cli("--box-judge", ME, REL, sig)
+    assert "cached" in again.out, again.out
+    assert stub.read_text().count("call") == 1
+
+
+def test_control_a_changed_accept_exit_code_misses_the_cache(wl, stub):
+    sig = seed(wl, accept="`exit 0` rc 0")
+    land(wl, sig)
+    accepts = wl.base / "accepts.json"
+    wl.cli("--box-judge", ME, REL, sig)
+    accepts.write_text(json.dumps([{"command": "exit 0", "rc": 1}]))
+    again = wl.cli("--box-judge", ME, REL, sig, "--accepts", str(accepts))
+    assert "cached" not in again.out, again.out
+    assert stub.read_text().count("call") == 2

@@ -10,7 +10,7 @@ THE RULE (`decide`). A `met` clause whose anchor is no line of the supplied diff
 
 FAILURE. A timeout, an outage or an answer that fails validation is `unjudged`: nothing is cached and nothing may be written from it; the caller keeps the box open and prints the retry line.
 
-THE CACHE. The model's answer is stored per sha256 of the box block, the clause map, the landed shas and the Accept results, so a rerun of the same landing makes no call; the verdict is recomputed from the stored answer every time, so a change to the rule needs no cache flush.
+THE CACHE. The model's answer is stored per sha256 of the box block, the clause map, the landed shas and the Accept commands with their exit codes (not their output, which carries timings), so a rerun of the same landing makes no call; the verdict is recomputed from the stored answer every time, so a change to the rule needs no cache flush.
 
 THE MODEL CALL (`claude_call`) runs on Sonnet (`wl_models.sonnet_model`) through the launch seam `wl_review.claude_reviewer` uses (`wl_proc.run`, the prompt on stdin, `wl_judge.retry_schema_exhaustion`), with a BUDGET_USD cap, a TIMEOUT_S timeout and one retry. Tests pass `call=` and never spend a token.
 """
@@ -576,7 +576,8 @@ def cache_key(inp: JudgeInput) -> str:
         "block": inp.block,
         "clauses": list(inp.clauses),
         "shas": [c.sha for c in inp.commits],
-        "accept": [[a.command, a.rc, a.output] for a in inp.accept],
+        # The command and its exit code, never its output: a test run prints its own timing, so an output in the key missed the cache on every fresh run of the same landing.
+        "accept": [[a.command, a.rc] for a in inp.accept],
     }
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode("utf-8")).hexdigest()
 
