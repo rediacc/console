@@ -63,7 +63,7 @@ def _world(monkeypatch, events):
     monkeypatch.setattr(
         deploy_bench,
         "_remove_retired_secrets",
-        lambda _d, _run=None, region="eu": events.append(["retired", region]) or [],
+        lambda _d, _run=None, region="eu", **_k: events.append(["retired", region]) or [],
     )
     monkeypatch.setattr(
         deploy_bench,

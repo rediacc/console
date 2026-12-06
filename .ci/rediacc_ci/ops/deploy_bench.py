@@ -225,16 +225,8 @@ FORENSICS_NAMES = (
 )
 
 
-def _forensics_bucket(region: str) -> str:
-    """The region's bench forensics bucket, from the `forensicsR2` name in the bench row of the region registry. It travels as a secret beside the triple and never as a `[vars]` entry, so a bench config cannot carry the bucket without the endpoint and keys."""
-    try:
-        return str(bench_preflight.bench_object(region)["forensicsR2"]["name"])
-    except (OSError, ValueError, LookupError, TypeError) as exc:
-        raise DeployError("no forensicsR2 bucket for the %s bench: %s" % (region, exc)) from None
-
-
 def _forensics_values() -> tuple[str, str, str]:
-    """The endpoint, key id and secret of the bench forensics bucket (PLAN-forensics-shipping FS12), read by these names. All three empty is valid: the Worker answers 503 FORENSICS_NOT_CONFIGURED until the profile binds them, and the bucket and region are then pushed empty too, so the Worker sees none of the five. A partly set triple is a DeployError, since the Worker throws on a half-configured store."""
+    """The endpoint, key id and secret of the bench forensics bucket (PLAN-forensics-shipping FS12), read by these names. All three empty is valid: the Worker answers 503 FORENSICS_NOT_CONFIGURED until the profile binds them. The bucket and region are not secrets: the bench configs declare them as [vars] (the bucket is the `forensicsR2` name of the region's bench row), and the env schema refuses the secrets without the bucket, never the bucket without the secrets. A partly set triple is a DeployError, since the Worker throws on a half-configured store."""
     values = (
         os.environ.get("ACCOUNT_FORENSICS_S3_ENDPOINT") or "",
         os.environ.get("ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID") or "",
@@ -360,8 +352,6 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "ACCOUNT_BACKUP_S3_BUCKET": backup_bucket,
         "ACCOUNT_BACKUP_S3_ACCESS_KEY_ID": backup_key,
         "ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY": backup_secret,
-        "ACCOUNT_FORENSICS_S3_BUCKET": _forensics_bucket(region) if forensics_endpoint else "",
-        "ACCOUNT_FORENSICS_S3_REGION": "auto" if forensics_endpoint else "",
         "ACCOUNT_FORENSICS_S3_ENDPOINT": forensics_endpoint,
         "ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID": forensics_key,
         "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY": forensics_secret,
@@ -1018,6 +1008,8 @@ def bench_assets_refusal(worker_dir, region: str = DEFAULT_REGION) -> str | None
 
 # Secrets the account Worker must never hold: `requireSignerOnly` (private/account/src/entry/cloudflare.ts) refuses to serve, HTTP 500 "Server misconfiguration", while the retired private key is present.
 RETIRED_SECRETS = (deploy_signer.PRIVATE_KEY,)
+# Names the bench configs declare as [vars]. Cloudflare refuses a deploy whose [vars] key shares a name with a secret the Worker holds, and earlier pushes left both as secrets, so they are deleted before the deploy that declares them.
+SHADOWED_SECRETS = ("ACCOUNT_FORENSICS_S3_BUCKET", "ACCOUNT_FORENSICS_S3_REGION")
 SMOKE_ATTEMPTS = 5
 SMOKE_WAIT_S = 3.0
 
@@ -1064,16 +1056,27 @@ def _ensure_signers(root, run=None, region: str = DEFAULT_REGION) -> None:
         )
 
 
-def _remove_retired_secrets(worker_dir, run=None, region: str = DEFAULT_REGION) -> list[str]:
-    """Delete each retired secret that the region's account Worker still holds (names listed first; nothing else is touched). Returns the names removed."""
+def _remove_retired_secrets(
+    worker_dir,
+    run=None,
+    region: str = DEFAULT_REGION,
+    names: tuple[str, ...] | None = None,
+    missing_ok: bool = False,
+) -> list[str]:
+    """Delete each of `names` (default RETIRED_SECRETS) that the region's account Worker still holds (names listed first; nothing else is touched). Returns the names removed. `missing_ok` reads a failed list as a Worker not deployed yet, the first deploy of a region, and removes nothing."""
     run = run or _run
     worker = target(region).worker_name
-    listing = run(
-        [*wrangler.ARGV, "secret", "list", "--format", "json", "--name", worker],
-        worker_dir,
-        "wrangler secret list",
-        capture=True,
-    )
+    try:
+        listing = run(
+            [*wrangler.ARGV, "secret", "list", "--format", "json", "--name", worker],
+            worker_dir,
+            "wrangler secret list",
+            capture=True,
+        )
+    except DeployError:
+        if missing_ok:
+            return []
+        raise
     try:
         rows = control_db.parse_json(listing)
     except control_db.ControlDbError as exc:
@@ -1081,7 +1084,7 @@ def _remove_retired_secrets(worker_dir, run=None, region: str = DEFAULT_REGION) 
     if not isinstance(rows, list):
         raise DeployError("wrangler secret list did not print a list")
     held = {str(r.get("name")) for r in rows if isinstance(r, dict)}
-    removed = [name for name in RETIRED_SECRETS if name in held]
+    removed = [name for name in (RETIRED_SECRETS if names is None else names) if name in held]
     for name in removed:
         run(
             [*wrangler.ARGV, "secret", "delete", name, "--name", worker],
@@ -1089,7 +1092,7 @@ def _remove_retired_secrets(worker_dir, run=None, region: str = DEFAULT_REGION) 
             "wrangler secret delete %s" % name,
             stdin="y\n",
         )
-        log.info("Removed the retired secret %s from %s" % (name, worker))
+        log.info("Removed the secret %s from %s" % (name, worker))
     return removed
 
 
@@ -1266,6 +1269,7 @@ def _deploy(auth: cf_auth.Auth, root, region: str = DEFAULT_REGION, strict: bool
     )
     log.info("Migrations applied")
 
+    _remove_retired_secrets(worker_dir, region=region, names=SHADOWED_SECRETS, missing_ok=True)
     log.step("Deploying %s → https://%s" % (worker_name, domain))
     deploy_output = _run(
         [*wrangler.ARGV, "deploy", "--config", config], worker_dir, "wrangler deploy", capture=True

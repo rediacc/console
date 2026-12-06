@@ -55,6 +55,14 @@ def _edit(root: pathlib.Path, name: str, old: str, new: str) -> None:
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
+def _exempt(root: pathlib.Path, target: str, key: str) -> None:
+    """One exemption row in the tree copy's allowlist, which the real tree keeps empty."""
+    path = root / ".ci" / "config" / ALLOWLIST.name
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    doc["exemptions"].append({"target": target, "key": key, "reason": "BLOCKER: a test plant"})
+    path.write_text(json.dumps(doc), encoding="utf-8")
+
+
 def test_the_real_tree_is_clean_and_prints_its_shape_and_every_exemption() -> None:
     proc = _run()
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -124,6 +132,39 @@ def test_the_unplanted_preview_config_carries_every_production_key(tmp_path) -> 
     assert "PREVIEW_TOML lacks" not in proc.stderr
 
 
+def test_the_real_allowlist_is_empty_so_no_bench_or_preview_key_is_exempt() -> None:
+    assert json.loads(ALLOWLIST.read_text(encoding="utf-8"))["exemptions"] == []
+
+
+def test_an_exempted_missing_key_is_clean_and_printed(tmp_path) -> None:
+    """Control for the exemption path: the same plant that reds without a row is clean with one, and the row is printed."""
+    root = _tree(tmp_path)
+    _edit(
+        root,
+        "wrangler.bench-eu.toml",
+        'ACCOUNT_FORENSICS_S3_REGION = "auto"\n',
+        "",
+    )
+    assert _run("--root", str(root)).returncode == 1
+    _exempt(root, "wrangler.bench-eu.toml", "ACCOUNT_FORENSICS_S3_REGION")
+    proc = _run("--root", str(root))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "EXEMPT wrangler.bench-eu.toml ACCOUNT_FORENSICS_S3_REGION" in proc.stdout
+
+
+def test_a_forensics_key_missing_from_each_bench_config_reds(tmp_path) -> None:
+    for name, bucket in (
+        ("wrangler.bench-eu.toml", "forensics-bench"),
+        ("wrangler.bench-us.toml", "forensics-bench-us"),
+        ("wrangler.bench-asia.toml", "forensics-bench-asia"),
+    ):
+        root = _tree(tmp_path / name)
+        _edit(root, name, 'ACCOUNT_FORENSICS_S3_BUCKET = "%s"\n' % bucket, "")
+        proc = _run("--root", str(root))
+        assert proc.returncode == 1, proc.stdout + proc.stderr
+        assert "P1 %s lacks the [vars] key ACCOUNT_FORENSICS_S3_BUCKET" % name in proc.stderr
+
+
 def test_a_new_production_key_reds_every_target_that_lacks_it(tmp_path) -> None:
     root = _tree(tmp_path)
     _edit(root, "wrangler.us.toml", 'REGION = "us"\n', 'REGION = "us"\nBOOT_PLANT = "1"\n')
@@ -140,12 +181,7 @@ def test_a_differing_value_alone_is_clean(tmp_path) -> None:
 
 def test_an_exemption_the_target_no_longer_needs_reds_stale_and_drains(tmp_path) -> None:
     root = _tree(tmp_path)
-    _edit(
-        root,
-        "wrangler.bench-eu.toml",
-        'REGION = "eu"\n',
-        'REGION = "eu"\nACCOUNT_FORENSICS_S3_BUCKET = "forensics-bench"\n',
-    )
+    _exempt(root, "wrangler.bench-eu.toml", "ACCOUNT_FORENSICS_S3_BUCKET")
     proc = _run("--root", str(root))
     assert proc.returncode == 1
     assert "P3 STALE exemption wrangler.bench-eu.toml ACCOUNT_FORENSICS_S3_BUCKET" in proc.stderr
@@ -161,6 +197,7 @@ def test_an_exemption_the_target_no_longer_needs_reds_stale_and_drains(tmp_path)
 def test_an_exemption_without_a_blocker_reason_reds(tmp_path) -> None:
     root = _tree(tmp_path)
     allowlist = root / ".ci" / "config" / ALLOWLIST.name
+    _exempt(root, "wrangler.bench-eu.toml", "ACCOUNT_FORENSICS_S3_BUCKET")
     doc = json.loads(allowlist.read_text(encoding="utf-8"))
     doc["exemptions"][0]["reason"] = "bench is different"
     allowlist.write_text(json.dumps(doc), encoding="utf-8")
@@ -191,12 +228,7 @@ def test_dump_json_carries_every_subject_with_vars_and_bindings() -> None:
 def test_a_drain_does_not_hide_a_missing_production_key(tmp_path) -> None:
     """`--drain` removes stale exemptions only; a target still lacking a production key must keep the exit red."""
     root = _tree(tmp_path)
-    _edit(
-        root,
-        "wrangler.bench-eu.toml",
-        'REGION = "eu"\n',
-        'REGION = "eu"\nACCOUNT_FORENSICS_S3_BUCKET = "forensics-bench"\n',
-    )
+    _exempt(root, "wrangler.bench-eu.toml", "ACCOUNT_FORENSICS_S3_BUCKET")
     _edit(root, "wrangler.us.toml", 'REGION = "us"\n', 'REGION = "us"\nBOOT_PLANT = "1"\n')
     allowlist = root / ".ci" / "config" / ALLOWLIST.name
     before = json.loads(allowlist.read_text(encoding="utf-8"))["exemptions"]

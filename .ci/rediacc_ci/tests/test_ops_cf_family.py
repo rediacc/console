@@ -818,9 +818,6 @@ PORT_ONLY_SECRETS = (
     "ACCOUNT_FORENSICS_S3_ENDPOINT",
     "ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID",
     "ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY",
-    # 851b6d636e: the forensics bucket and region travel as secrets beside the triple (blank beside an empty one).
-    "ACCOUNT_FORENSICS_S3_BUCKET",
-    "ACCOUNT_FORENSICS_S3_REGION",
     # ab89774522: the AI Gateway logs-read token of the nightly credit reconcile.
     "AI_GATEWAY_LOGS_TOKEN",
 )
@@ -882,6 +879,15 @@ def _deploy_shape(calls: list[dict]) -> list[dict]:
                 "ACCOUNT_ED25519_PRIVATE_KEY",
                 *STRIPE_RETIRED,
                 "OPS_HEALTH_INGEST_TOKEN",
+                # DECLARED DELTA (PLAN-account-api-health B2): the forensics bucket and region are bench [vars] now, so the port pushes neither as a secret; a frozen golden may still record them.
+                "ACCOUNT_FORENSICS_S3_BUCKET",
+                "ACCOUNT_FORENSICS_S3_REGION",
+                # DECLARED DELTA (77d70b1771, PLAN-identity-sso L8): the port pushes the social sign-in clients, blank when the profile binds none; the retired bash never held them.
+                *(
+                    "OAUTH_%s_CLIENT_%s" % (provider, part)
+                    for provider in ("GOOGLE", "GITHUB", "GITLAB", "MICROSOFT")
+                    for part in ("ID", "SECRET")
+                ),
             }
             call["stdin"] = {k: v for k, v in call["stdin"].items() if k not in dropped}
             # DECLARED DELTA (71f25f3e8f): the port's bench sender default moved to notify.rediacc.cloud; the retired bash golden records the old sender, mapped forward so every other stdin key still compares verbatim.
@@ -922,9 +928,9 @@ def test_deploy_bench_matches_bash(world: h.World) -> None:
         "  ./rdc.sh --config eu-bench repo create": "  ./rdc.sh --config bench repo create",
     }
     out_mapped = out_p.replace(version_line, "", 1)
-    # DECLARED DELTA (finding 87f7acb9): the secret-name listing that precedes the retired-key deletion is echoed (the fake prints an empty list); asserted once, then dropped.
-    assert out_mapped.count("[]\n") == 1
-    out_mapped = out_mapped.replace("[]\n", "", 1)
+    # DECLARED DELTA (finding 87f7acb9, PLAN-account-api-health B2): the secret-name listings that precede the shadowing-secret removal (before the deploy) and the retired-key deletion (after it) are echoed (the fake prints an empty list); asserted twice, then dropped.
+    assert out_mapped.count("[]\n") == 2
+    out_mapped = out_mapped.replace("[]\n", "")
     for port_text, bash_text in hint_delta.items():
         assert out_mapped.count(port_text) == 1
         out_mapped = out_mapped.replace(port_text, bash_text)
@@ -945,9 +951,9 @@ def test_deploy_bench_matches_bash(world: h.World) -> None:
     assert secrets["ACCOUNT_AE_READ_TOKEN"] == "fake-ae-read-token-for-tests"
     # The port-only set is compared away above, so every name must be present in the port's push first.
     assert all(name in secrets for name in PORT_ONLY_SECRETS), sorted(secrets)
-    # Review 8ec26e74.1: the bucket and region are compared away with the port-only set, so each is pinned to its literal here. The bucket is the forensicsR2 name of regions.json's bench row; a wrong value would otherwise fail nowhere.
-    assert secrets["ACCOUNT_FORENSICS_S3_BUCKET"] == "forensics-bench"
-    assert secrets["ACCOUNT_FORENSICS_S3_REGION"] == "auto"
+    # Review 8ec26e74.1: the bucket and region are bench [vars] now (PLAN-account-api-health B2), so neither is pushed as a secret; Cloudflare refuses a var named like a secret.
+    assert "ACCOUNT_FORENSICS_S3_BUCKET" not in secrets
+    assert "ACCOUNT_FORENSICS_S3_REGION" not in secrets
     # Review df62ac3c.1: `_deploy_shape` maps the port's rotation call back to the bash's `run.sh rotation check`, so the profile and cwd the port changed are pinned on the raw port calls: the TypeScript check runs from private/account and nothing goes through run.sh (which would bind the `rotation` bws profile).
     rotation = [
         c

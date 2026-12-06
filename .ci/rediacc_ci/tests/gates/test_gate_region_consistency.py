@@ -141,8 +141,8 @@ PLANTS = [
     (
         "account-forensics-bucket-var",
         "workers/account/wrangler.bench-eu.toml",
-        f'WEBAUTHN_ORIGIN = "{BENCH_ORIGIN}"',
-        f'WEBAUTHN_ORIGIN = "{BENCH_ORIGIN}"\nACCOUNT_FORENSICS_S3_BUCKET = "forensics-bench"',
+        'ACCOUNT_FORENSICS_S3_BUCKET = "forensics-bench"',
+        'ACCOUNT_FORENSICS_S3_BUCKET = "forensics-eu"',
         "bench-eu    account",
     ),
     (

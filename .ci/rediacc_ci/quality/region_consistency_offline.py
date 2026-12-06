@@ -574,10 +574,9 @@ def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]
         **CHANNEL_VARS[t.channel],
         **TARGET_VARS.get(t.id, {}),
     }
-    if t.channel != BENCH:
-        # Bench binds the forensics endpoint and keys only when a bench credential exists (deploy_bench), and the Worker throws on a partly set store, so a bench config never carries the bucket or region vars alone.
-        want_vars["ACCOUNT_FORENSICS_S3_BUCKET"] = t.forensics_bucket
-        want_vars["ACCOUNT_FORENSICS_S3_REGION"] = "auto"
+    # Bench carries the bucket and region as vars too (PLAN-account-api-health B2): the env schema refuses the connection secrets without the bucket, never the bucket without the secrets, and deploy_bench pushes only the endpoint and keys.
+    want_vars["ACCOUNT_FORENSICS_S3_BUCKET"] = t.forensics_bucket
+    want_vars["ACCOUNT_FORENSICS_S3_REGION"] = "auto"
     got_vars = doc.get("vars", {})
     if sorted(got_vars) != sorted(want_vars):
         bad(
@@ -598,7 +597,7 @@ def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]
     return f
 
 
-BENCH_FORENSICS_SECRETS = frozenset({"ACCOUNT_FORENSICS_S3_BUCKET", "ACCOUNT_FORENSICS_S3_REGION"})
+BENCH_VAR_FORENSICS = frozenset({"ACCOUNT_FORENSICS_S3_BUCKET", "ACCOUNT_FORENSICS_S3_REGION"})
 
 
 def check_proxy(t: Target, doc: dict) -> list[Finding]:
@@ -811,8 +810,9 @@ def check_profiles(
         for n in sorted(union - s)
     )
     pushed = {k for k, _var, _src in pusher.KEYS}
-    # Bench has no [vars] for the forensics store (a partly set store throws), so deploy_bench pushes its bucket and region as secrets beside the triple.
-    payload = set(bench_payload) - BENCH_FORENSICS_SECRETS
+    # The forensics bucket and region are bench [vars], so deploy_bench pushes neither; the pusher does push them to the shared regions.
+    payload = set(bench_payload)
+    pushed -= BENCH_VAR_FORENSICS
     if len(bench_payload) < len(pushed) // 2:
         raise NoVerdictError(
             "read %d key(s) from deploy_bench.secrets_payload(); the extractor lost the payload"

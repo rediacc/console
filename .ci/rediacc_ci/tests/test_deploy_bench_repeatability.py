@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import stat
 
@@ -147,6 +148,50 @@ def test_an_unreadable_secret_list_is_a_named_error(tmp_path):
         deploy_bench._remove_retired_secrets(tmp_path, lambda *_a, **_k: "no json here")
 
 
+def test_a_secret_shadowing_a_var_is_deleted_before_the_deploy_and_nothing_else(tmp_path):
+    """Cloudflare refuses a [vars] key named like a secret the Worker holds, so the forensics bucket and region secrets of an earlier push go before the deploy that declares them as vars."""
+    held = [*deploy_bench.SHADOWED_SECRETS, "ACCOUNT_FORENSICS_S3_ENDPOINT", "ROOT_EMAIL"]
+    run, calls = _lister(held)
+    removed = deploy_bench._remove_retired_secrets(
+        tmp_path, run, names=deploy_bench.SHADOWED_SECRETS
+    )
+    assert removed == list(deploy_bench.SHADOWED_SECRETS)
+    assert sorted(c[-3] for c in calls if "delete" in c) == sorted(deploy_bench.SHADOWED_SECRETS)
+
+
+def test_a_worker_holding_no_shadowing_secret_deletes_nothing(tmp_path):
+    run, calls = _lister(["ACCOUNT_FORENSICS_S3_ENDPOINT", "ROOT_EMAIL"])
+    assert (
+        deploy_bench._remove_retired_secrets(tmp_path, run, names=deploy_bench.SHADOWED_SECRETS)
+        == []
+    )
+    assert not any("delete" in c for c in calls)
+
+
+def _no_such_worker(*_a, **_k):
+    raise deploy_bench.DeployError("wrangler secret list failed: Worker not found")
+
+
+def test_a_first_deploy_with_no_worker_yet_skips_the_pre_deploy_removal(tmp_path):
+    assert (
+        deploy_bench._remove_retired_secrets(
+            tmp_path, _no_such_worker, names=deploy_bench.SHADOWED_SECRETS, missing_ok=True
+        )
+        == []
+    )
+
+
+def test_the_after_deploy_removal_still_fails_on_an_unlistable_worker(tmp_path):
+    with pytest.raises(deploy_bench.DeployError, match="Worker not found"):
+        deploy_bench._remove_retired_secrets(tmp_path, _no_such_worker)
+
+
+def test_the_deploy_removes_shadowing_secrets_before_wrangler_deploy():
+    src = inspect.getsource(deploy_bench._deploy)
+    shadow = src.index("names=SHADOWED_SECRETS")
+    assert shadow < src.index('"deploy", "--config"')
+
+
 def test_the_deploy_removes_retired_secrets_then_smokes(monkeypatch, tmp_path):
     events: list[list[str]] = []
     _world(monkeypatch, tmp_path, events)
@@ -162,7 +207,7 @@ def test_the_deploy_removes_retired_secrets_then_smokes(monkeypatch, tmp_path):
     monkeypatch.setattr(deploy_bench, "_remove_retired_secrets", remove)
     monkeypatch.setattr(deploy_bench, "smoke", smoke)
     deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path)
-    assert seen == ["rm", "smoke"]
+    assert seen == ["rm", "rm", "smoke"]
 
 
 def test_smoke_failing_on_500_makes_main_exit_nonzero(monkeypatch, capsys):

@@ -811,7 +811,7 @@ FORENSICS_BENCH = {
 
 
 def test_the_payload_carries_the_forensics_triple(monkeypatch):
-    """The bench forensics store reaches the Worker under its Worker names (PLAN-forensics-shipping FS12), and an unbound triple is pushed empty."""
+    """The bench forensics connection triple reaches the Worker under its Worker names (PLAN-forensics-shipping FS12), and an unbound triple is pushed empty; the bucket and region are [vars]."""
     for name in FORENSICS_BENCH:
         monkeypatch.delenv(name, raising=False)
     _bench_env(monkeypatch)
@@ -820,27 +820,29 @@ def test_the_payload_carries_the_forensics_triple(monkeypatch):
     _bench_env(monkeypatch, **FORENSICS_BENCH)
     payload = deploy_bench.secrets_payload()
     assert {name: payload[name] for name in FORENSICS_BENCH} == FORENSICS_BENCH
-    assert payload["ACCOUNT_FORENSICS_S3_BUCKET"] == "forensics-bench"
-    assert payload["ACCOUNT_FORENSICS_S3_REGION"] == "auto"
+    assert "ACCOUNT_FORENSICS_S3_BUCKET" not in payload
+    assert "ACCOUNT_FORENSICS_S3_REGION" not in payload
 
 
-def test_an_unbound_forensics_triple_blanks_the_bucket_and_region_too(monkeypatch):
+def test_the_bucket_and_region_never_travel_as_secrets_bound_or_not(monkeypatch):
+    """Cloudflare refuses a [vars] key named like a secret, and the bench configs declare both as vars."""
     for name in FORENSICS_BENCH:
         monkeypatch.delenv(name, raising=False)
     _bench_env(monkeypatch)
     payload = deploy_bench.secrets_payload()
-    assert payload["ACCOUNT_FORENSICS_S3_BUCKET"] == ""
-    assert payload["ACCOUNT_FORENSICS_S3_REGION"] == ""
+    assert not {"ACCOUNT_FORENSICS_S3_BUCKET", "ACCOUNT_FORENSICS_S3_REGION"} & set(payload)
 
 
 @pytest.mark.parametrize("region", ["eu", "us", "asia"])
-def test_no_bench_config_carries_a_forensics_var(region):
-    """A bucket or region var without the secret triple made forensicsStoreFromEnv throw on every request."""
+def test_every_bench_config_carries_the_forensics_bucket_and_region_as_vars(region):
+    """The bucket is the `forensicsR2` name of the region's bench row in regions.json and the region is `auto`; the env schema refuses secrets without the bucket, never the bucket without secrets."""
     path = (
         deploy_bench.paths.repo_root() / "workers" / "account" / ("wrangler.bench-%s.toml" % region)
     )
     doc = deploy_bench.tomllib.loads(path.read_text(encoding="utf-8"))
-    assert [k for k in doc["vars"] if k.startswith("ACCOUNT_FORENSICS_")] == []
+    bench = deploy_bench.bench_preflight.bench_object(region)
+    assert doc["vars"]["ACCOUNT_FORENSICS_S3_BUCKET"] == bench["forensicsR2"]["name"]
+    assert doc["vars"]["ACCOUNT_FORENSICS_S3_REGION"] == "auto"
 
 
 @pytest.mark.parametrize("missing", sorted(FORENSICS_BENCH))
