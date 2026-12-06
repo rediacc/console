@@ -81,4 +81,4 @@ Accept commands that name `npx vitest run` run as `cd private/account/web && npx
 
 1. Three boxes edit NavUser.tsx (AC1, AC2, AC5): they run one after another, each in its own lease, landed in order.
 2. The chip hides the lock action one click deeper; the e2e migration (AC6) and the live proof (ACL1) cover the flows that used the old buttons.
-3. Layout.tsx is also listed by PLAN-ui-findings-docs-proof.md and PLAN-console-run-index.md; AC3 edits only the two mount lines.
+3. Layout.tsx was also edited by PLAN-ui-findings-docs-proof.md (U1) and PLAN-console-run-index.md (RI9), both ticked; AC3 is the only open box on it and edits only the two mount lines.
