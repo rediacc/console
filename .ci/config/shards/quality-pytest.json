@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-06T15:58:37.390Z",
+  "generatedAt": "2026-12-06T20:48:28.980Z",
   "legs": [
     {
       "index": 1,
@@ -158,6 +158,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_review_fix_in_lease.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_cli.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_bgsweep_stop.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_box_judge_verb.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_silent_failure.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_ci_status.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_ci_verdict_surface.py",
@@ -675,6 +676,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_apply_ticks_submodule.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_model.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_background_waits.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_boxjudge.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxready.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cap_wait.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_checks_backup_lag.py",
@@ -1025,6 +1027,7 @@
         "pytest:.ci/rediacc_ci/tests/test_testrun_account_e2e.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_e2e.py",
         "pytest:.ci/rediacc_ci/tests/test_version_detect_bump_type.py",
+        "pytest:.ci/rediacc_ci/tests/test_wl_checklist_unreadable.py",
         "pytest:.ci/rediacc_ci/tests/test_workflow_start_account_tree.py",
         "pytest:.ci/rediacc_ci/tests/test_xdist_groups.py",
         "pytest:.claude/rediacc_hooks/tests/test_bash_semantics.py",
