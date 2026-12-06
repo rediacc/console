@@ -1133,6 +1133,49 @@ def test_a_mis_shaped_resolution_record_refuses_rather_than_reads_as_absent(comm
         lq.enqueue(common, ["L-1"], "me", None, spawn=no_spawn)
 
 
+def test_a_dropped_commit_row_with_a_null_new_sha_queues(common, tmp_path, monkeypatch):
+    """A refresh that drops a commit as empty writes `"new": null` (lease d778be9d-661, 2026-12-06): no review to read, so the lease queues once its other changed commits hold reviews."""
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: main)
+    _resolved(common, "L-1", "a" * 40, None)
+    reviews = main / "agent" / "reviews" / "1121-1"
+    reviews.mkdir(parents=True)
+    (reviews / ("%s.md" % ("a" * 40))).write_text("Patch-Id: x\n", encoding="utf-8")
+    assert lq.resolved_shas(common, "L-1") == ["a" * 40]
+    assert lq.enqueue(common, ["L-1"], "me", None, spawn=lambda _c: None) == 1
+
+
+def test_a_record_of_only_dropped_commits_reads_no_review(common):
+    _resolved(common, "L-1", None)
+
+    def reviewed(_root, _shas):
+        raise AssertionError("a dropped commit has no review to read")
+
+    assert lq.resolved_shas(common, "L-1") == []
+    assert lq.resolved_review_refusal(common, ["L-1"], "me", "/nowhere", reviewed=reviewed) == ""
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [{"old": "1" * 40, "new": 5}],
+        [{"old": "1" * 40, "new": ""}],
+        [{"new": None}],
+        [{"old": "1" * 40}],
+        "not a list",
+    ],
+)
+def test_control_a_malformed_row_still_refuses_beside_the_null_admission(common, rows):
+    (common / lq.RESOLVED_DIR).mkdir()
+    (common / lq.RESOLVED_DIR / "L-1.json").write_text(
+        json.dumps({"changed": rows}), encoding="utf-8"
+    )
+    with pytest.raises(lq.QueueRefusedError, match="reviews cannot be read"):
+        lq.enqueue(common, ["L-1"], "me", None, spawn=no_spawn)
+
+
 # ---------------------------------------------------------------- the automatic full check run and push (operator ruling #9f7d2560)
 
 

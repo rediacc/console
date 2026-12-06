@@ -257,7 +257,7 @@ def resolved_path(common, lease_id):
 
 
 def resolved_shas(common, lease_id):
-    """The `new` shas of the lease's hand-resolution record (`{"lease", "at", "changed": [{"old", "new"}]}`), or None when it has none. A record that cannot be read or is mis-shaped raises RuntimeError, so an enqueue never reads it as absent."""
+    """The `new` shas of the lease's hand-resolution record (`{"lease", "at", "changed": [{"old", "new"}]}`), or None when it has none. A row whose `new` is null names a commit the refresh dropped as empty: it left no commit to review, so it adds no sha. A record that cannot be read or is mis-shaped (no list, a row with no `old` sha, a `new` neither a sha nor null) raises RuntimeError, so an enqueue never reads it as absent."""
     path = resolved_path(common, lease_id)
     if not path.is_file():
         return None
@@ -266,11 +266,20 @@ def resolved_shas(common, lease_id):
     except (OSError, ValueError) as exc:
         raise RuntimeError("%s cannot be read: %s" % (path, exc)) from None
     changed = doc.get("changed") if isinstance(doc, dict) else None
-    if not isinstance(changed, list) or not all(
-        isinstance(c, dict) and isinstance(c.get("new"), str) and c["new"] for c in changed
-    ):
-        raise RuntimeError("%s has no `changed` list of {old, new} shas" % path)
-    return [c["new"] for c in changed]
+    if not isinstance(changed, list) or not all(_resolved_row(c) for c in changed):
+        raise RuntimeError(
+            "%s has no `changed` list of {old, new} shas (`new` null for a dropped commit)" % path
+        )
+    return [c["new"] for c in changed if c["new"] is not None]
+
+
+def _resolved_row(row):
+    """True for one well-formed `changed` row: an `old` sha, and a `new` sha or null (the refresh dropped the commit as empty)."""
+    if not isinstance(row, dict) or not isinstance(row.get("old"), str) or not row["old"]:
+        return False
+    if "new" not in row:
+        return False
+    return row["new"] is None or (isinstance(row["new"], str) and bool(row["new"]))
 
 
 def reviewed_shas(root, shas):
