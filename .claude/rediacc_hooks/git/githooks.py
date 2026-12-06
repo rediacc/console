@@ -1642,18 +1642,22 @@ def _land_readers():
             sys.path.remove(stop)
 
 
-def _is_ancestor(pid: int, proc: str = "/proc") -> bool:
-    """True when `pid` is this hook's own process or one of its parents, read from the `ppid` field of each `/proc/<p>/stat`. A land's commit runs below the land; a process that merely LOOKS like one (its argv and cwd are the session's to choose) and runs beside the commit is no ancestor of it."""
+def _proc():
+    """The process-table seam (`../proc.py`), loaded on first use so a commit that meets no land lock never needs the file beside this one."""
+    return sys.modules.get("githook_proc") or _load("githook_proc", HERE.parent / "proc.py")
+
+
+def _is_ancestor(pid: int) -> bool:
+    """True when `pid` is this hook's own process or one of its parents, read through the process-table seam (`proc.ppid`, whose backend is `REDIACC_PROC_BACKEND`). A land's commit runs below the land; a process that merely LOOKS like one (its argv and cwd are the session's to choose) and runs beside the commit is no ancestor of it."""
     here, seen = os.getpid(), set()
     while here > 1 and here not in seen:
         if here == pid:
             return True
         seen.add(here)
-        try:
-            stat = pathlib.Path(proc, str(here), "stat").read_text(encoding="utf-8")
-            here = int(stat.rpartition(")")[2].split()[1])
-        except (OSError, ValueError, IndexError):
+        parent = _proc().ppid(here)
+        if parent is None:
             return False
+        here = parent
     return here == pid
 
 
@@ -1667,12 +1671,12 @@ def _live_land(repo: str, common: str) -> tuple[int, str]:
     if not words or not _LOCK_PID.fullmatch(words[0]):
         return 0, ""
     pid = int(words[0])
-    try:
-        raw = pathlib.Path("/proc", str(pid), "cmdline").read_bytes()
-    except FileNotFoundError:
+    argv = _proc().argv(pid)
+    if argv is None:
         return 0, ""
-    argv = [a.decode("utf-8", "replace") for a in raw.split(b"\0") if a]
-    if checks.argv_land(argv) and checks._same_checkout(pid, repo, "/proc"):
+    land_cwd = _proc().cwd(pid)
+    same_checkout = land_cwd is not None and os.path.realpath(land_cwd) == os.path.realpath(repo)
+    if checks.argv_land(argv) and same_checkout:
         return pid, " ".join(words[1:2])
     return 0, ""
 
