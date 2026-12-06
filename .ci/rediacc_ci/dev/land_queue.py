@@ -24,6 +24,8 @@ REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green mark
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
 FORWARDED ENV, NAMES ONLY. An enqueue records the names of the break-glass style variables it carries (`FORWARDED_ENV_NAMES` and `FORWARDED_ENV_PREFIXES`: `CF_BREAK_GLASS`, `COMMIT_POLICY_OK`, `REDIACC_ALLOW_*`) in the entry's `env`; their values are never written to the queue file. The drainer inherits the environment of the enqueue that started it, so a batch or then-step gets one of those names only when its own entry recorded it: the rest are removed from its environment, and a recorded name the drainer does not hold is written to the entry's log as not forwarded.
+
+A DRAINER RESTARTS ON NEW CODE (item #7a2126f6). A drainer imports this module once and drains as long as entries keep arriving: the one started at 07:44 CET on 2026-12-05 was still draining the next morning, so the deferred listing (item #ae2c208c) and the repair requeue (item #f8fda186), both landed meanwhile, never ran in its loop, and `--status` printed "0 deferred" while nine leases had deferred on pkg:packages/cli. Each batch is a fresh subprocess and already runs current code; only the loop went stale. So between entries, never mid-batch, the drainer hashes its own code (`code_files`: this module and the `rediacc_ci` modules it imports) and compares it with the hash taken at import. When it changed and no then-step worker of this drainer is alive (an exec ends every thread, and a worker holds its kind's lock and owes its entry a `done`), the drainer writes "drainer: code changed since start, restarting" to `<git-common-dir>/rediacc-land-queue/drainer.log` and re-executes itself with the same argv (`drainer_argv`), carrying nothing over: the entries, the deferred list and the locks are on disk. The drainer lock's descriptor is close-on-exec, so the exec lets the lock go and the new image takes it again as the one drainer; an enqueue that slips into that instant starts a drainer of the same new code, and whichever takes the lock drains while the other leaves. An exec that raises is written to the same log and the old drainer keeps draining, retrying only when the code changes again; a code file it cannot read is written there too and the check waits for the next entry. While a then-step runs, the restart waits, and the log says so once.
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ from __future__ import annotations
 import contextlib
 import datetime
 import fcntl
+import hashlib
 import json
 import os
 import pathlib
@@ -39,7 +42,7 @@ import subprocess
 import sys
 import threading
 
-from rediacc_ci import log, paths
+from rediacc_ci import log, paths, proc
 from rediacc_ci.dev import git_bounded, land_delta, worktree_land_run
 
 QUEUE = "rediacc-land-queue.jsonl"
@@ -47,6 +50,7 @@ QUEUE_LOCK = "rediacc-land-queue.lock"
 DRAINER_LOCK = "rediacc-land-queue.drainer"
 THEN_LOCK = "rediacc-land-queue.then-%s.lock"
 LOG_DIR = "rediacc-land-queue"
+DRAINER_LOG = "drainer.log"
 RECORD_DIR = "rediacc-worktrees"
 DEFERRED_LINE_RE = re.compile(r"^deferred: lease ([A-Za-z0-9._-]+?):?\s+(.*)$", re.MULTILINE)
 PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILINE)
@@ -311,7 +315,7 @@ def _spawn_drainer(common):
     ci_dir = str(pathlib.Path(__file__).resolve().parents[2])
     env = dict(os.environ, PYTHONPATH=ci_dir + os.pathsep + os.environ.get("PYTHONPATH", ""))
     subprocess.Popen(
-        [sys.executable, "-m", "rediacc_ci.dev.land_queue", "--drain", str(common)],
+        drainer_argv(common),
         cwd=str(paths.repo_root()),
         env=env,
         stdin=subprocess.DEVNULL,
@@ -628,8 +632,110 @@ def _requeue_released(common):
     return made
 
 
-def drain(common, run_batch=default_batch, run_then=default_then):
-    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock."""
+def code_files():
+    """The files of the code the drainer loop runs: this module and the `rediacc_ci` modules it imports."""
+    modules = (sys.modules[__name__], log, paths, proc, git_bounded, land_delta, worktree_land_run)
+    return [pathlib.Path(m.__file__).resolve() for m in modules]
+
+
+def code_identity():
+    """A sha256 over `code_files` (path and content of each); raises OSError when one cannot be read."""
+    digest = hashlib.sha256()
+    for path in code_files():
+        digest.update(str(path).encode("utf-8") + b"\0")
+        digest.update(path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def drainer_argv(common):
+    """The drainer's command line, the one `_spawn_drainer` starts and a restart executes again."""
+    return [sys.executable, "-m", "rediacc_ci.dev.land_queue", "--drain", str(common)]
+
+
+def _exec(argv):
+    sys.stdout.flush()
+    sys.stderr.flush()
+    proc.exec_replace(argv)
+
+
+def _drainer_log(common, text):
+    """One line in the drainer's own log, `<git-common-dir>/rediacc-land-queue/drainer.log`, and on stderr."""
+    line = "%s pid %d %s" % (_now(), os.getpid(), text)
+    with open(_log_dir(common) / DRAINER_LOG, "a", encoding="utf-8") as out:
+        out.write(line + "\n")
+    log.info("land queue: " + text)
+
+
+try:
+    LOADED_IDENTITY = code_identity()
+except OSError:
+    # The drain takes its own reading at start instead (`_RestartCheck`).
+    LOADED_IDENTITY = None
+
+
+class _RestartCheck:
+    """Between entries: re-execute the drainer when its code changed since it loaded."""
+
+    def __init__(self, common, identity, reexec):
+        self.common = common
+        self.identity = identity
+        self.reexec = reexec
+        self.loaded = LOADED_IDENTITY
+        self.waiting_named = False
+        if self.loaded is None:
+            try:
+                self.loaded = identity()
+            except OSError as exc:
+                _drainer_log(
+                    common,
+                    "drainer: cannot read its own code at start (%s); the first reading between entries becomes the baseline"
+                    % exc,
+                )
+
+    def __call__(self, workers):
+        try:
+            current = self.identity()
+        except OSError as exc:
+            _drainer_log(
+                self.common,
+                "drainer: cannot read its own code (%s); the check waits for the next entry" % exc,
+            )
+            return
+        if self.loaded is None:
+            self.loaded = current
+            return
+        if current == self.loaded:
+            return
+        live = [w for w in workers if w.is_alive()]
+        if live:
+            if not self.waiting_named:
+                _drainer_log(
+                    self.common,
+                    "drainer: code changed since start; the restart waits for %d running then-step(s)"
+                    % len(live),
+                )
+                self.waiting_named = True
+            return
+        argv = drainer_argv(self.common)
+        _drainer_log(
+            self.common, "drainer: code changed since start, restarting: %s" % " ".join(argv)
+        )
+        try:
+            self.reexec(argv)
+        except (OSError, ValueError) as exc:
+            _drainer_log(
+                self.common,
+                "drainer: the restart failed (%s: %s); this drainer keeps draining on the code it loaded and retries when the code changes again"
+                % (type(exc).__name__, exc),
+            )
+            self.loaded = current
+            self.waiting_named = False
+
+
+def drain(
+    common, run_batch=default_batch, run_then=default_then, identity=code_identity, reexec=_exec
+):
+    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that."""
     common = pathlib.Path(common)
     _log_dir(common).mkdir(parents=True, exist_ok=True)
     workers = []
@@ -637,7 +743,12 @@ def drain(common, run_batch=default_batch, run_then=default_then):
         if held is None:
             log.info("land queue: another drainer is running; this one leaves the queue to it")
             return 1
+        restart_check = _RestartCheck(common, identity, reexec)
+        first = True
         while True:
+            if not first:
+                restart_check(workers)
+            first = False
             entry = _next_entry(common, on_empty=lambda: fcntl.flock(held, fcntl.LOCK_UN))
             if entry is None:
                 break

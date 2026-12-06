@@ -707,3 +707,112 @@ def test_a_lease_held_again_after_its_requeue_stays_listed_and_the_drain_ends(co
     assert lq.drain(common, batch, FakeRuns().then) == 0
     assert calls == [["a-1"], ["a-1"]], "the area is not open, so one retry, then it stays listed"
     assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+class CodeAfter:
+    """An identity seam that reads "old" until `n` batches have run, then "new"."""
+
+    def __init__(self, runs, n):
+        self.runs = runs
+        self.n = n
+
+    def __call__(self):
+        return "new" if len(self.runs.calls) >= self.n else "old"
+
+
+def test_a_drainer_whose_code_changed_between_entries_reexecutes_with_its_argv(common, monkeypatch):
+    """Item #7a2126f6: a long-lived drainer kept running the loop it imported at start."""
+    monkeypatch.setattr(lq, "LOADED_IDENTITY", "old")
+    runs = FakeRuns()
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
+
+    class ExecCalledError(Exception):
+        pass
+
+    execs = []
+
+    def reexec(argv):
+        execs.append(argv)
+        raise ExecCalledError
+
+    with pytest.raises(ExecCalledError):
+        lq.drain(common, runs.batch, runs.then, identity=CodeAfter(runs, 1), reexec=reexec)
+    assert execs == [lq.drainer_argv(common)]
+    assert execs[0][1:] == ["-m", "rediacc_ci.dev.land_queue", "--drain", str(common)]
+    assert runs.calls == [["a-1"]], "the restart came between entries, before entry 2's batch"
+    assert lq.fold(common)[1]["state"] == "done"
+    assert lq.fold(common)[2]["state"] == "pending", "entry 2 waits on disk for the new image"
+    text = (common / "rediacc-land-queue" / "drainer.log").read_text()
+    assert "drainer: code changed since start, restarting" in text
+    assert not lq._drainer_alive(common), "the drainer lock is free once the exec leaves the drain"
+
+
+def test_control_unchanged_code_never_reexecutes(common, monkeypatch):
+    monkeypatch.setattr(lq, "LOADED_IDENTITY", "old")
+    runs = FakeRuns()
+    for i in range(3):
+        lq.enqueue(common, ["x-%d" % i], "s%d" % i, None, spawn=lambda _c: None)
+
+    def reexec(argv):
+        raise AssertionError("no restart without a code change: %s" % argv)
+
+    assert lq.drain(common, runs.batch, runs.then, identity=lambda: "old", reexec=reexec) == 0
+    assert runs.calls == [["x-0"], ["x-1"], ["x-2"]]
+    assert not (common / "rediacc-land-queue" / "drainer.log").exists()
+
+
+def test_a_raising_exec_is_named_and_the_drain_goes_on(common, monkeypatch):
+    monkeypatch.setattr(lq, "LOADED_IDENTITY", "old")
+    runs = FakeRuns()
+    for i in range(3):
+        lq.enqueue(common, ["x-%d" % i], "s%d" % i, None, spawn=lambda _c: None)
+    execs = []
+
+    def reexec(argv):
+        execs.append(argv)
+        raise OSError(8, "ExecCalledError format error")
+
+    assert lq.drain(common, runs.batch, runs.then, identity=CodeAfter(runs, 1), reexec=reexec) == 0
+    assert runs.calls == [["x-0"], ["x-1"], ["x-2"]], "every entry still drained"
+    assert len(execs) == 1, "a failed restart is retried only when the code changes again"
+    text = (common / "rediacc-land-queue" / "drainer.log").read_text()
+    assert "the restart failed (OSError: [Errno 8] ExecCalledError format error)" in text
+    assert "keeps draining" in text
+
+
+def test_the_restart_waits_for_a_running_then_step(common, monkeypatch):
+    """An exec ends every thread: a then-step worker would lose its kind's lock and never close its entry."""
+    monkeypatch.setattr(lq, "LOADED_IDENTITY", "old")
+    then = SlowThen()
+    execs = []
+
+    class ExecCalledError(Exception):
+        pass
+
+    def reexec(argv):
+        execs.append(argv)
+        raise ExecCalledError
+
+    class Batches(FakeRuns):
+        def batch(self, entry, log_path):
+            if len(self.calls) == 1:
+                assert execs == [], "no restart while entry 1's then-step runs"
+                then.gate.set()
+                for t in threading.enumerate():
+                    if getattr(t, "_target", None) is lq._then_worker:
+                        t.join(10)
+            return super().batch(entry, log_path)
+
+    runs = Batches()
+    lq.enqueue(common, ["a-1"], "me", "proof-cycle", spawn=lambda _c: None)
+    lq.enqueue(common, ["b-1"], "other", None, spawn=lambda _c: None)
+    lq.enqueue(common, ["c-1"], "third", None, spawn=lambda _c: None)
+    with pytest.raises(ExecCalledError):
+        lq.drain(common, runs.batch, then, identity=CodeAfter(runs, 1), reexec=reexec)
+    assert runs.calls == [["a-1"], ["b-1"]]
+    assert execs == [lq.drainer_argv(common)], "the restart came once the then-step ended"
+    assert lq.fold(common)[1]["state"] == "done", "the then-step closed its entry before the exec"
+    assert lq.fold(common)[3]["state"] == "pending"
+    text = (common / "rediacc-land-queue" / "drainer.log").read_text()
+    assert text.count("the restart waits for 1 running then-step(s)") == 1
