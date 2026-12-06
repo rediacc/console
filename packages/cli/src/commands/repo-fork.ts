@@ -50,6 +50,7 @@ import {
 } from '../services/machine/machine-connection.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
+import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { ensureRecordedNetworkId, recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -586,4 +587,8 @@ export function registerRepoForkCommand(repo: Command): void {
         }
       }
     );
+  rulesOn(repo, 'fork', [
+    excludes('immutable', ['up', 'read-only']),
+    requires('writable', 'read-only'),
+  ]);
 }

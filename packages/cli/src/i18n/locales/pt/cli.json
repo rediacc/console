@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}} não está no renet da pré-visualização {{name}}.",
       "machineUnnamed": "A pré-visualização {{name}} está ativa e esta chamada não indica nenhuma máquina da configuração (\"{{machine}}\"), por isso não foi possível registar o renet que seria substituído. Nada foi substituído."
     },
-    "sealKeyLost": "A chave de selagem da configuração {{name}} está ausente do chaveiro do sistema."
+    "sealKeyLost": "A chave de selagem da configuração {{name}} está ausente do chaveiro do sistema.",
+    "rules": {
+      "exactlyOne": "Informe exatamente uma destas opções: {{names}}.",
+      "atMostOne": "Informe no máximo uma destas opções: {{names}}.",
+      "atLeastOne": "Informe pelo menos uma destas opções: {{names}}.",
+      "required": "{{name}} é obrigatório.",
+      "requires": "{{name}} exige {{needs}}.",
+      "excludes": "{{name}} não pode ser combinado com {{conflict}}.",
+      "place": "{{name}} tem de indicar onde vive: use repo@local (por exemplo shop:nightly@backup-1)."
+    }
   },
   "feedback": {
     "ambiguousId": "Mais de um relatório começa com \"{{id}}\"; informe mais caracteres do ID.",

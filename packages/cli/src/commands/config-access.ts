@@ -19,6 +19,7 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
+import { excludes, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { omitKey } from '../utils/omit-key.js';
 
@@ -224,6 +225,7 @@ function registerRanges(access: Command, program: Command): void {
         handleError(error);
       }
     });
+  rulesOn(access, 'ranges', [excludes('clear', ['ipv4', 'ipv6', 'hosted-executor'])]);
 }
 
 /** Print the config-wide ranges (the bare `config access ranges`). */

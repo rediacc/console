@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 import { EXECUTOR_SERVED_COMMANDS } from "./executor-served.js";
-import type { CliContract, ContractCommand } from "./types.js";
+import type { CliContract, ContractCommand, ContractRule } from "./types.js";
 
 /** Re-exported from its one source, the EXECUTOR_SERVED table the contract generator also reads. */
 export { EXECUTOR_SERVED_COMMANDS };
@@ -133,6 +133,33 @@ export const ContractOptionSchema = z.object({
   label: z.string(),
 });
 
+const RuleNamesSchema = z.array(z.string().min(1)).min(1);
+
+export const ContractRuleSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("oneOf"),
+    names: z.array(z.string().min(1)).min(2),
+    required: z.boolean(),
+    unless: z.string().min(1).optional(),
+  }),
+  z.object({ kind: z.literal("anyOf"), names: RuleNamesSchema }),
+  z.object({
+    kind: z.literal("requires"),
+    name: z.string().min(1),
+    needs: RuleNamesSchema,
+  }),
+  z.object({
+    kind: z.literal("excludes"),
+    name: z.string().min(1),
+    conflicts: RuleNamesSchema,
+  }),
+  z.object({
+    kind: z.literal("shape"),
+    name: z.string().min(1),
+    shape: z.literal("place"),
+  }),
+]);
+
 export const ContractCommandSchema = z.object({
   path: z.array(z.string().min(1)).min(1),
   pathKey: z.string().min(1),
@@ -148,6 +175,7 @@ export const ContractCommandSchema = z.object({
   options: z.array(ContractOptionSchema),
   positionals: z.array(ContractPositionalSchema),
   hasSubcommands: z.boolean(),
+  rules: z.array(ContractRuleSchema).min(1).optional(),
 
   examples: z.array(CommandExampleSchema).optional(),
   keywords: z.array(z.string().min(1)).optional(),
@@ -447,6 +475,46 @@ function checkPositionalBindings(cmd: ContractCommand): string[] {
   return problems;
 }
 
+/** Every name a rule mentions. */
+function ruleNames(rule: ContractRule): string[] {
+  switch (rule.kind) {
+    case "oneOf":
+      return [...rule.names, ...(rule.unless ? [rule.unless] : [])];
+    case "anyOf":
+      return rule.names;
+    case "requires":
+      return [rule.name, ...rule.needs];
+    case "excludes":
+      return [rule.name, ...rule.conflicts];
+    case "shape":
+      return [rule.name];
+  }
+}
+
+/**
+ * A rule may only name this command's own options (by `long`) and positionals (by `name`): a misspelt name would make the rule silently never fire. A `shape` rule reads a value, so it names a positional or a value-taking option.
+ */
+function checkRules(cmd: ContractCommand): string[] {
+  const options = new Map(cmd.options.map((o) => [o.long, o]));
+  const positionals = new Set(cmd.positionals.map((p) => p.name));
+  return (cmd.rules ?? []).flatMap((rule, i) => {
+    const where = `${cmd.pathKey}: rule ${i} (${rule.kind})`;
+    const problems = ruleNames(rule)
+      .filter((name) => !options.has(name) && !positionals.has(name))
+      .map(
+        (name) =>
+          `${where} names "${name}", which is no option or positional of the command`,
+      );
+    const option = rule.kind === "shape" ? options.get(rule.name) : undefined;
+    if (option && !option.valueTaking) {
+      problems.push(
+        `${where} names the switch "${option.long}", which carries no value`,
+      );
+    }
+    return problems;
+  });
+}
+
 /** What a detachable command must not be: off the proxy, off the machine plane (it runs no machine job there), or a job verb. */
 function checkDetachableCommand(cmd: ContractCommand): string[] {
   const problems: string[] = [];
@@ -525,6 +593,7 @@ export function checkContractInvariants(contract: CliContract): string[] {
       ...checkExamples(cmd),
       ...checkOutput(cmd),
       ...checkPositionalBindings(cmd),
+      ...checkRules(cmd),
       ...checkDetachable(cmd),
       ...checkSemantics(cmd),
     );

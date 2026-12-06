@@ -13,6 +13,7 @@ import {
   type ConfigPruneOptions,
 } from '../services/config/config-prune.js';
 import { outputService } from '../services/core/output.js';
+import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 
 interface PruneCommandOptions extends ConfigPruneOptions {
@@ -215,4 +216,5 @@ export function registerPruneCommand(config: Command): void {
         handleError(error);
       }
     });
+  rulesOn(config, 'prune', [oneOf(['certs-only', 'archives-only', 'refs-only'])]);
 }

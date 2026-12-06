@@ -4286,7 +4286,16 @@
       "machineNotTouched": "{{machine}} is not on the renet of preview {{name}}.",
       "machineUnnamed": "Preview {{name}} is active and this call names no config machine (\"{{machine}}\"), so the renet it would replace could not be recorded. Nothing was replaced."
     },
-    "sealKeyLost": "The seal key of config {{name}} is missing from the OS keyring."
+    "sealKeyLost": "The seal key of config {{name}} is missing from the OS keyring.",
+    "rules": {
+      "exactlyOne": "Pass exactly one of {{names}}.",
+      "atMostOne": "Pass at most one of {{names}}.",
+      "atLeastOne": "Pass at least one of {{names}}.",
+      "required": "{{name}} is required.",
+      "requires": "{{name}} needs {{needs}}.",
+      "excludes": "{{name}} cannot be combined with {{conflict}}.",
+      "place": "{{name}} must name where it lives: use repo@place (for example shop:nightly@backup-1)."
+    }
   },
   "feedback": {
     "ambiguousId": "More than one report starts with \"{{id}}\"; give more of the id.",

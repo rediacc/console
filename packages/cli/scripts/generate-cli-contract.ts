@@ -36,6 +36,7 @@ import type {
   ContractGroup,
   ContractOption,
   ContractPositional,
+  ContractRule,
   OutputHints,
 } from '../../shared/src/cli-contract/types.js';
 import {
@@ -55,6 +56,7 @@ import { getCommandPlane, isInteractiveCommand } from '../src/config/command-pla
 import { COMMAND_REGISTRY } from '../src/config/command-registry.js';
 import { COMMAND_PREVIEW, COMMAND_SEVERITY, NOT_PREVIEW } from '../src/config/command-safety.js';
 import { listErrorCodeOrigins } from '../src/types/error-origins.js';
+import { commandRules } from '../src/utils/command-rules.js';
 import {
   createDescriptionResolver,
   flattenHelpNamespaces,
@@ -390,6 +392,9 @@ const commands: ContractCommand[] = walked.map((w) => {
     };
   });
 
+  // The option rules the command file declares (utils/command-rules.ts); checkContractInvariants proves each names a real option or positional.
+  const rules: ContractRule[] = commandRules(liveCommand);
+
   const examples = buildCommandExamples(w.pathKey, options, positionals);
   const keywords = buildCommandKeywords(w.pathKey);
   const output = buildCommandOutput(w.pathKey);
@@ -439,6 +444,7 @@ const commands: ContractCommand[] = walked.map((w) => {
     options,
     positionals,
     hasSubcommands: w.hasSubcommands,
+    ...(rules.length > 0 ? { rules } : {}),
 
     ...(examples ? { examples } : {}),
     ...(keywords ? { keywords } : {}),

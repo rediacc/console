@@ -18,6 +18,7 @@ import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import { parseDaemonUpgradeJson, reportDaemonUpgrade } from '../../services/renet/renet-daemons.js';
 import type { OutputFormat } from '../../types/index.js';
+import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { assertMachineExists } from '../_validate.js';
@@ -240,4 +241,5 @@ export function registerRestartServicesCommand(machine: Command): void {
         handleError(error);
       }
     });
+  rulesOn(machine, 'restart-services', [requires('repo', 'include-docker')]);
 }

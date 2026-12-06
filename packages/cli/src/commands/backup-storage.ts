@@ -18,6 +18,7 @@ import { recordBackupRun } from '../services/backup/backup-runs-state.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode, writeStderr } from '../services/core/request-context.js';
 import { planStep } from '../services/jobs/steps.js';
+import { excludes, oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
@@ -392,6 +393,7 @@ function registerBackupBrowse(backup: Command): void {
         }
       }
     );
+  rulesOn(backup, 'browse', [requires('from', 'at')]);
 }
 
 /**
@@ -504,6 +506,11 @@ function registerBackupVerify(backup: Command): void {
         }
       }
     );
+  rulesOn(backup, 'verify', [
+    requires('restore-to', 'restore-test'),
+    excludes('restore-test', ['deep', 'store']),
+    oneOf(['deep', 'store']),
+  ]);
 }
 
 export { snapshotUploadParams } from './backup-storage-snapshot.js';

@@ -24,6 +24,7 @@ import { getCluster } from '../../services/config/config-cluster-ops.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import { CMD, enforceResolvedTarget } from '../../utils/command-policy.js';
+import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, ValidationError } from '../../utils/errors.js';
 import { askConfirm } from '../../utils/prompt.js';
 
@@ -124,6 +125,7 @@ function registerCreate(cluster: Command): void {
         );
       }
     );
+  rulesOn(cluster, 'create', [requires('provider', 'pool'), requires('declare-only', 'provider')]);
 }
 
 function registerStatus(cluster: Command): void {

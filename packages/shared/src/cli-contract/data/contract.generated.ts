@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '18d19976a1a58faa';
+export const CLI_CONTRACT_VERSION = '6ac14daaa0a7ab6d';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "18d19976a1a58faa",
+  "version": "6ac14daaa0a7ab6d",
   "languages": [
     "ar",
     "de",
@@ -479,6 +479,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "from",
+          "needs": [
+            "at"
+          ]
+        }
+      ],
       "destructive": false,
       "idempotent": true,
       "timeout": "read",
@@ -1000,6 +1009,14 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "machine"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc backup list -m prod-1",
@@ -1554,6 +1571,62 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "salvage",
+          "needs": [
+            "as"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "salvage",
+          "conflicts": [
+            "path",
+            "to"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "to",
+          "needs": [
+            "path"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "path",
+          "needs": [
+            "at"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "path",
+          "conflicts": [
+            "as",
+            "up",
+            "health-window",
+            "health-timeout",
+            "datastore"
+          ]
+        },
+        {
+          "kind": "shape",
+          "name": "artifact-ref",
+          "shape": "place"
+        },
+        {
+          "kind": "oneOf",
+          "names": [
+            "machine",
+            "datastore"
+          ],
+          "required": true,
+          "unless": "path"
+        }
+      ],
       "examples": [
         {
           "command": "rdc backup restore shop -m prod-1",
@@ -2678,6 +2751,29 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "target",
+          "needs": [
+            "destination"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "replicate-from",
+          "needs": [
+            "destination"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "destination",
+          "conflicts": [
+            "read-bwlimit"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc backup strategy set nightly --cron \"0 3 * * *\" --mode hot",
@@ -3171,6 +3267,31 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "restore-to",
+          "needs": [
+            "restore-test"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "restore-test",
+          "conflicts": [
+            "deep",
+            "store"
+          ]
+        },
+        {
+          "kind": "oneOf",
+          "names": [
+            "deep",
+            "store"
+          ],
+          "required": false
+        }
+      ],
       "destructive": false,
       "idempotent": true,
       "timeout": "read",
@@ -3423,6 +3544,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "provider",
+          "needs": [
+            "pool"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "declare-only",
+          "needs": [
+            "provider"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc cluster create k8s-main --provider hetzner",
@@ -4406,6 +4543,17 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "clear",
+          "conflicts": [
+            "ipv4",
+            "ipv6",
+            "hosted-executor"
+          ]
+        }
+      ],
       "mcpExcludeReason": "Sets the config-wide source ranges access keys may log in from. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": false,
@@ -5562,6 +5710,17 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "certs-only",
+            "archives-only",
+            "refs-only"
+          ],
+          "required": false
+        }
+      ],
       "destructive": true,
       "idempotent": true,
       "timeout": "write",
@@ -5633,6 +5792,15 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "accept-observed",
+          "conflicts": [
+            "machine"
+          ]
+        }
+      ],
       "destructive": false,
       "idempotent": true,
       "timeout": "write",
@@ -6524,6 +6692,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "attach-to",
+          "needs": [
+            "writes"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc datastore fork data-1 --tag test",
@@ -7003,6 +7180,25 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "last",
+            "command"
+          ],
+          "required": false
+        },
+        {
+          "kind": "anyOf",
+          "names": [
+            "last",
+            "command",
+            "message",
+            "list-recent"
+          ]
+        }
+      ],
       "destructive": false,
       "idempotent": false,
       "timeout": "write",
@@ -7573,6 +7769,23 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "job-id",
+            "stale"
+          ],
+          "required": true
+        },
+        {
+          "kind": "requires",
+          "name": "older-than",
+          "needs": [
+            "stale"
+          ]
+        }
+      ],
       "destructive": true,
       "idempotent": true,
       "timeout": "write",
@@ -8261,6 +8474,16 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "clear-ranges",
+          "conflicts": [
+            "ipv4",
+            "ipv6"
+          ]
+        }
+      ],
       "mcpExcludeReason": "Binds an SSH key to a machine, which decides who `machine access push` lets in. Access changes are an operator decision.",
       "interactive": false,
       "proxyCapable": true,
@@ -9692,6 +9915,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "repo",
+          "needs": [
+            "include-docker"
+          ]
+        }
+      ],
       "destructive": true,
       "idempotent": true,
       "timeout": "write",
@@ -12851,6 +13083,23 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "machine",
+            "datastore"
+          ],
+          "required": true
+        },
+        {
+          "kind": "requires",
+          "name": "machine",
+          "needs": [
+            "size"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo create shop -m prod-1",
@@ -13135,6 +13384,17 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "name-only",
+            "stat",
+            "content"
+          ],
+          "required": false
+        }
+      ],
       "keywords": [
         "compare",
         "delta",
@@ -13737,6 +13997,23 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "immutable",
+          "conflicts": [
+            "up",
+            "read-only"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "writable",
+          "needs": [
+            "read-only"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo fork shop --tag test",
@@ -14206,6 +14483,16 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "positionals": [],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "machine",
+            "datastore"
+          ],
+          "required": false
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo list -m prod-1",
@@ -15098,6 +15385,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "egress",
+          "needs": [
+            "ref"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "egress-shells",
+          "needs": [
+            "ref"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo policy set shop:fix --egress registry",
@@ -15513,6 +15816,29 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "requires",
+          "name": "offline",
+          "needs": [
+            "apply"
+          ]
+        },
+        {
+          "kind": "requires",
+          "name": "apply",
+          "needs": [
+            "ref"
+          ]
+        },
+        {
+          "kind": "excludes",
+          "name": "ref",
+          "conflicts": [
+            "machine"
+          ]
+        }
+      ],
       "grandGuard": true,
       "mcpExcludeReason": "Reclaims Docker storage and, with --offline, stops the repository's Docker daemon. Use the CLI directly.",
       "interactive": false,
@@ -15662,6 +15988,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "from",
+            "from-machine"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo pull shop --from-machine server-1",
@@ -15856,6 +16191,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "to",
+            "to-machine"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo push shop --to-machine server-1",
@@ -16101,6 +16445,26 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": true,
+      "rules": [
+        {
+          "kind": "anyOf",
+          "names": [
+            "replicas"
+          ]
+        },
+        {
+          "kind": "anyOf",
+          "names": [
+            "image"
+          ]
+        },
+        {
+          "kind": "anyOf",
+          "names": [
+            "port"
+          ]
+        }
+      ],
       "destructive": false,
       "idempotent": true,
       "timeout": "write",
@@ -16679,6 +17043,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "current",
+          "conflicts": [
+            "rotate-secret"
+          ]
+        }
+      ],
       "examples": [
         {
           "command": "rdc repo secret set shop --key API_TOKEN --value s3cr3t",
@@ -16780,6 +17153,15 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "excludes",
+          "name": "current",
+          "conflicts": [
+            "rotate-secret"
+          ]
+        }
+      ],
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",

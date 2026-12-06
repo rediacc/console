@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}} nutzt nicht das renet der Vorschau {{name}}.",
       "machineUnnamed": "Vorschau {{name}} ist aktiv, und dieser Aufruf nennt keine Konfigurationsmaschine (\"{{machine}}\"), daher ließ sich das zu ersetzende renet nicht festhalten. Es wurde nichts ersetzt."
     },
-    "sealKeyLost": "Der Versiegelungsschlüssel von Konfiguration {{name}} fehlt im Schlüsselbund des Betriebssystems."
+    "sealKeyLost": "Der Versiegelungsschlüssel von Konfiguration {{name}} fehlt im Schlüsselbund des Betriebssystems.",
+    "rules": {
+      "exactlyOne": "Geben Sie genau eine dieser Optionen an: {{names}}.",
+      "atMostOne": "Geben Sie höchstens eine dieser Optionen an: {{names}}.",
+      "atLeastOne": "Geben Sie mindestens eine dieser Optionen an: {{names}}.",
+      "required": "{{name}} ist erforderlich.",
+      "requires": "{{name}} erfordert {{needs}}.",
+      "excludes": "{{name}} lässt sich nicht mit {{conflict}} kombinieren.",
+      "place": "{{name}} muss angeben, wo es liegt: verwenden Sie repo@place (z. B. shop:nightly@backup-1)."
+    }
   },
   "feedback": {
     "ambiguousId": "Mehr als ein Bericht beginnt mit \"{{id}}\"; gib mehr von der ID an.",

@@ -8,6 +8,7 @@ import { runCommandJob } from '../services/jobs/command-job.js';
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { createRepoNameResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
@@ -311,4 +312,9 @@ export function registerRepoPruneCommand(repo: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repo, 'prune', [
+    requires('offline', 'apply'),
+    requires('apply', 'ref'),
+    excludes('ref', 'machine'),
+  ]);
 }

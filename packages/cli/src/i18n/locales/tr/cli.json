@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}}, {{name}} önizlemesinin renet'inde değil.",
       "machineUnnamed": "{{name}} önizlemesi etkin ve bu çağrı yapılandırmadaki hiçbir makineyi belirtmiyor (\"{{machine}}\"); bu yüzden değiştirilecek renet kaydedilemedi. Hiçbir şey değiştirilmedi."
     },
-    "sealKeyLost": "{{name}} yapılandırmasının mühür anahtarı işletim sistemi anahtarlığında yok."
+    "sealKeyLost": "{{name}} yapılandırmasının mühür anahtarı işletim sistemi anahtarlığında yok.",
+    "rules": {
+      "exactlyOne": "Şunlardan tam olarak birini verin: {{names}}.",
+      "atMostOne": "Şunlardan en fazla birini verin: {{names}}.",
+      "atLeastOne": "Şunlardan en az birini verin: {{names}}.",
+      "required": "{{name}} zorunludur.",
+      "requires": "{{name}} için {{needs}} de gerekir.",
+      "excludes": "{{name}}, {{conflict}} ile birlikte kullanılamaz.",
+      "place": "{{name}} nerede bulunduğunu belirtmelidir: repo@yer biçimini kullanın (örn. shop:nightly@backup-1)."
+    }
   },
   "feedback": {
     "ambiguousId": "Birden fazla rapor \"{{id}}\" ile başlıyor; kimliğin daha fazlasını girin.",

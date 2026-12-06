@@ -10,6 +10,7 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { optStr } from '../services/jobs/steps-support.js';
 import type { OutputFormat } from '../types/index.js';
+import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -374,4 +375,5 @@ export function registerRepoDiffCommand(repo: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repo, 'diff', [oneOf(['name-only', 'stat', 'content'])]);
 }

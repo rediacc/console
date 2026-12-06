@@ -8,6 +8,7 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
@@ -541,6 +542,7 @@ export function registerRepoPolicyCommand(repo: Command): void {
         handleError(error);
       }
     });
+  rulesOn(policy, 'set', [requires('egress', 'ref'), requires('egress-shells', 'ref')]);
 
   policy
     .command('get')

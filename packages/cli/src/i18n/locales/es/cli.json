@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}} no está en el renet de la vista previa {{name}}.",
       "machineUnnamed": "La vista previa {{name}} está activa y esta llamada no nombra ninguna máquina de la configuración (\"{{machine}}\"), así que no se pudo registrar el renet que reemplazaría. No se reemplazó nada."
     },
-    "sealKeyLost": "Falta la clave de sellado de la configuración {{name}} en el llavero del sistema."
+    "sealKeyLost": "Falta la clave de sellado de la configuración {{name}} en el llavero del sistema.",
+    "rules": {
+      "exactlyOne": "Indica exactamente una de estas opciones: {{names}}.",
+      "atMostOne": "Indica como máximo una de estas opciones: {{names}}.",
+      "atLeastOne": "Indica al menos una de estas opciones: {{names}}.",
+      "required": "{{name}} es obligatorio.",
+      "requires": "{{name}} requiere {{needs}}.",
+      "excludes": "{{name}} no se puede combinar con {{conflict}}.",
+      "place": "{{name}} debe indicar dónde vive: usa repo@lugar (por ejemplo shop:nightly@backup-1)."
+    }
   },
   "feedback": {
     "ambiguousId": "Más de un informe empieza por \"{{id}}\"; indica más caracteres del ID.",

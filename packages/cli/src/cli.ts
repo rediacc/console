@@ -85,6 +85,7 @@ import {
   enforceRootCommand,
   setConfirmGrand,
 } from './utils/command-policy.js';
+import { checkCommandRules } from './utils/command-rules.js';
 import { getOutputFormat, handleError, setOutputFormat, ValidationError } from './utils/errors.js';
 import { applyRegistry } from './utils/mode-guard.js';
 import { isDevBuild } from './utils/platform.js';
@@ -292,6 +293,13 @@ export function createCli(): Command {
 
       // Initialize or update i18n language. Before the proxy branch: a proxied run still renders here, so it needs its strings.
       await ensureI18n(opts.lang ?? (await configService.getLanguage()), opts.lang);
+
+      // The option rules the command declares (utils/command-rules.ts) refuse a broken flag combination before anything else runs: before the proxy, the policy decision and the handler, with a message the contract carries too.
+      try {
+        checkCommandRules(actionCommand);
+      } catch (error) {
+        handleError(error);
+      }
 
       // While the config is on a preview, every command names it, its licence end and the way back (PLAN-preview-signer.md D8). stderr, so a machine-readable stdout is untouched.
       if (currentRequestContext() === undefined) printPreviewBanner();

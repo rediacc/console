@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}} n'est pas sur le renet de l'aperçu {{name}}.",
       "machineUnnamed": "L'aperçu {{name}} est actif et cet appel ne nomme aucune machine de la configuration (\"{{machine}}\") ; le renet à remplacer n'a donc pas pu être enregistré. Rien n'a été remplacé."
     },
-    "sealKeyLost": "La clé de scellement de la configuration {{name}} manque dans le trousseau du système."
+    "sealKeyLost": "La clé de scellement de la configuration {{name}} manque dans le trousseau du système.",
+    "rules": {
+      "exactlyOne": "Indiquez exactement une de ces options : {{names}}.",
+      "atMostOne": "Indiquez au plus une de ces options : {{names}}.",
+      "atLeastOne": "Indiquez au moins une de ces options : {{names}}.",
+      "required": "{{name}} est obligatoire.",
+      "requires": "{{name}} nécessite {{needs}}.",
+      "excludes": "{{name}} ne peut pas être combiné avec {{conflict}}.",
+      "place": "{{name}} doit indiquer où il se trouve : utilisez repo@place (par exemple shop:nightly@backup-1)."
+    }
   },
   "feedback": {
     "ambiguousId": "Plusieurs rapports commencent par « {{id}} » ; indiquez davantage de caractères de l'identifiant.",

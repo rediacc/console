@@ -13,6 +13,7 @@ import { runCommandJob } from '../services/jobs/command-job.js';
 import { type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
+import { anyOf, excludes, oneOf, requires, rulesOn, shape } from '../utils/command-rules.js';
 import { assertResourceName, compositeKey } from '../utils/config-schema.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { resolveRemoteName } from '../utils/remote-resolve.js';
@@ -85,6 +86,7 @@ function registerBackupList(backup: Command): void {
         }
       }
     );
+  rulesOn(backup, 'list', [anyOf(['machine'])]);
 }
 
 export interface RestoreOptions {
@@ -308,6 +310,15 @@ function registerBackupRestore(backup: Command): void {
         handleError(error);
       }
     });
+  rulesOn(backup, 'restore', [
+    requires('salvage', 'as'),
+    excludes('salvage', ['path', 'to']),
+    requires('to', 'path'),
+    requires('path', 'at'),
+    excludes('path', ['as', 'up', 'health-window', 'health-timeout', 'datastore']),
+    shape('artifact-ref', 'place'),
+    oneOf(['machine', 'datastore'], { required: true, unless: 'path' }),
+  ]);
 }
 
 /**

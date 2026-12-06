@@ -29,6 +29,7 @@ import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
+import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { generateSSHKeyPair } from '../utils/ssh-keygen.js';
@@ -517,6 +518,10 @@ export function registerRepoCreateDeleteCommands(repo: Command): void {
     .action(async (name: string, options) => {
       await handleRepoCreate(name, repoCreateOptions(options));
     });
+  rulesOn(repo, 'create', [
+    oneOf(['machine', 'datastore'], { required: true }),
+    requires('machine', 'size'),
+  ]);
 
   // repo delete <ref>
   repo

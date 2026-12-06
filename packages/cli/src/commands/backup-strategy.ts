@@ -32,6 +32,7 @@ import {
 } from '../services/config/config-strategy-binding.js';
 import { outputService } from '../services/core/output.js';
 import type { BackupStrategyConfig } from '../types/index.js';
+import { excludes, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import {
   assertReplicaIsNotSelfCopy,
@@ -377,6 +378,11 @@ export function registerBackupStrategyCommands(backup: Command): void {
         handleError(error);
       }
     });
+  rulesOn(group, 'set', [
+    requires('target', 'destination'),
+    requires('replicate-from', 'destination'),
+    excludes('destination', 'read-bwlimit'),
+  ]);
 
   group
     .command('bind')

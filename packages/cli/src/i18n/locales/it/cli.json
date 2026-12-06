@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}} non è sul renet dell'anteprima {{name}}.",
       "machineUnnamed": "L'anteprima {{name}} è attiva e questa chiamata non indica alcuna macchina della configurazione (\"{{machine}}\"), quindi il renet da sostituire non è stato registrato. Non è stato sostituito nulla."
     },
-    "sealKeyLost": "La chiave di sigillo della configurazione {{name}} manca nel portachiavi del sistema."
+    "sealKeyLost": "La chiave di sigillo della configurazione {{name}} manca nel portachiavi del sistema.",
+    "rules": {
+      "exactlyOne": "Indica esattamente una di queste opzioni: {{names}}.",
+      "atMostOne": "Indica al massimo una di queste opzioni: {{names}}.",
+      "atLeastOne": "Indica almeno una di queste opzioni: {{names}}.",
+      "required": "{{name}} è obbligatorio.",
+      "requires": "{{name}} richiede {{needs}}.",
+      "excludes": "{{name}} non si può combinare con {{conflict}}.",
+      "place": "{{name}} deve indicare dove si trova: usa repo@luogo (es. shop:nightly@backup-1)."
+    }
   },
   "feedback": {
     "ambiguousId": "Più di una segnalazione inizia con \"{{id}}\"; indica una parte più lunga dell'ID.",

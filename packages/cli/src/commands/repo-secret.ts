@@ -46,6 +46,7 @@ import {
 } from '../services/repo/repo-secrets-store.js';
 import type { NextAction } from '../types/errors.js';
 import type { SecretMode } from '../types/index.js';
+import { excludes, rulesOn } from '../utils/command-rules.js';
 import {
   getOutputFormat,
   handleError,
@@ -392,4 +393,6 @@ export function registerRepoSecretCommands(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(secret, 'set', [excludes('current', 'rotate-secret')]);
+  rulesOn(secret, 'unset', [excludes('current', 'rotate-secret')]);
 }

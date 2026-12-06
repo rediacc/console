@@ -19,6 +19,7 @@ import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import type { AccessPushReport } from '../../services/machine/access-push.js';
 import type { OutputFormat } from '../../types/index.js';
+import { excludes, rulesOn } from '../../utils/command-rules.js';
 import { handleError, ValidationError } from '../../utils/errors.js';
 import { omitKey } from '../../utils/omit-key.js';
 import { assertValidAccess, type RangeOptions, rangesFromOptions } from '../config-access.js';
@@ -152,6 +153,7 @@ function registerSet(access: Command): void {
         handleError(error);
       }
     });
+  rulesOn(access, 'set', [excludes('clear-ranges', ['ipv4', 'ipv6'])]);
 }
 
 function registerRemove(access: Command): void {

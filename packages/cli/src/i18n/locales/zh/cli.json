@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}} 不在预览 {{name}} 的 renet 上。",
       "machineUnnamed": "预览 {{name}} 已启用，但此次调用没有指定配置中的机器（\"{{machine}}\"），因此无法记录将被替换的 renet。未替换任何内容。"
     },
-    "sealKeyLost": "系统密钥环中缺少配置 {{name}} 的加封密钥。"
+    "sealKeyLost": "系统密钥环中缺少配置 {{name}} 的加封密钥。",
+    "rules": {
+      "exactlyOne": "请只传入以下其中一项：{{names}}。",
+      "atMostOne": "以下选项最多只能传入一项：{{names}}。",
+      "atLeastOne": "请至少传入以下其中一项：{{names}}。",
+      "required": "{{name}} 为必填项。",
+      "requires": "{{name}} 需要同时提供 {{needs}}。",
+      "excludes": "{{name}} 不能与 {{conflict}} 同时使用。",
+      "place": "{{name}} 必须指明其所在位置：使用 repo@place 格式（例如 shop:nightly@backup-1）。"
+    }
   },
   "feedback": {
     "ambiguousId": "有多份报告以 \"{{id}}\" 开头;请提供更长的 ID。",

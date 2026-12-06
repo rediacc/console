@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}} ei ole eelvaate {{name}} renet'is.",
       "machineUnnamed": "Eelvaade {{name}} on aktiivne ja see kutse ei nimeta ühtegi konfiguratsiooni masinat (\"{{machine}}\"), seega ei saanud asendatavat renet'i salvestada. Midagi ei asendatud."
     },
-    "sealKeyLost": "Konfiguratsiooni {{name}} pitseerimisvõti puudub operatsioonisüsteemi võtmehoidlast."
+    "sealKeyLost": "Konfiguratsiooni {{name}} pitseerimisvõti puudub operatsioonisüsteemi võtmehoidlast.",
+    "rules": {
+      "exactlyOne": "Anna täpselt üks järgmistest: {{names}}.",
+      "atMostOne": "Anna kõige rohkem üks järgmistest: {{names}}.",
+      "atLeastOne": "Anna vähemalt üks järgmistest: {{names}}.",
+      "required": "{{name}} on kohustuslik.",
+      "requires": "{{name}} vajab ka {{needs}}.",
+      "excludes": "{{name}} ei saa kasutada koos {{conflict}}.",
+      "place": "{{name}} peab nimetama, kus see asub: kasuta repo@place (nt shop:nightly@backup-1)."
+    }
   },
   "feedback": {
     "ambiguousId": "Rohkem kui üks aruanne algab tekstiga \"{{id}}\"; anna ID-st rohkem.",

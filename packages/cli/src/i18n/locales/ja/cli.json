@@ -4337,7 +4337,16 @@
       "machineNotTouched": "{{machine}} はプレビュー {{name}} の renet 上にありません。",
       "machineUnnamed": "プレビュー {{name}} は有効ですが、この呼び出しは設定内のマシンを指定していません（\"{{machine}}\"）。置き換える renet を記録できなかったため、何も置き換えていません。"
     },
-    "sealKeyLost": "設定 {{name}} の封印キーが OS のキーリングにありません。"
+    "sealKeyLost": "設定 {{name}} の封印キーが OS のキーリングにありません。",
+    "rules": {
+      "exactlyOne": "次のうち1つだけを指定してください: {{names}}",
+      "atMostOne": "次のうち指定できるのは1つまでです: {{names}}",
+      "atLeastOne": "次のうち少なくとも1つを指定してください: {{names}}",
+      "required": "{{name}} は必須です",
+      "requires": "{{name}} には {{needs}} も必要です",
+      "excludes": "{{name}} は {{conflict}} と同時に指定できません",
+      "place": "{{name}} には所在地を明示する必要があります: repo@place の形式を使用してください（例: shop:nightly@backup-1）"
+    }
   },
   "feedback": {
     "ambiguousId": "\"{{id}}\" で始まるレポートが複数あります。ID をもう少し長く指定してください。",

@@ -43,6 +43,7 @@ import { pendingStepNames } from '../services/jobs/steps.js';
 import type { Ticket } from '../services/jobs/ticket-store.js';
 import type { RenetAccess } from '../services/renet/renet-execution.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
+import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 
 /** Default GC horizon: one week, matching renet's own default. */
@@ -305,6 +306,10 @@ export function registerJobCommands(program: Command): void {
         handleError(error);
       }
     });
+  rulesOn(job, 'dismiss', [
+    oneOf(['job-id', 'stale'], { required: true }),
+    requires('older-than', 'stale'),
+  ]);
 
   job
     .command('gc')

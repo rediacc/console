@@ -26,6 +26,7 @@ import { removeReplicaSet, replicateRepo } from '../services/cluster/repo-replic
 import { refreshReplicaSet } from '../services/cluster/repo-replicate-refresh.js';
 import { outputService } from '../services/core/output.js';
 import { notFound } from '../utils/cli-exit-error.js';
+import { anyOf, rules } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 
@@ -99,6 +100,7 @@ export function registerRepoReplicateCommands(repo: Command): void {
         handleError(error);
       }
     });
+  rules(replicate, [anyOf(['replicas']), anyOf(['image']), anyOf(['port'])]);
 
   replicate
     .command('status')

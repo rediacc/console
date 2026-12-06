@@ -10,6 +10,7 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
+import { anyOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { type ResolvedRemote, resolveRemoteName } from '../utils/remote-resolve.js';
@@ -492,6 +493,7 @@ export function registerRepoBackupCommands(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repoCommand, 'push', [anyOf(['to', 'to-machine'])]);
 
   // repo pull <ref> --from <place>
   repoCommand
@@ -521,4 +523,5 @@ export function registerRepoBackupCommands(repoCommand: Command): void {
         handleError(error);
       }
     });
+  rulesOn(repoCommand, 'pull', [anyOf(['from', 'from-machine'])]);
 }

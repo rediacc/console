@@ -42,6 +42,7 @@ import {
 import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
+import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 import { assertMachineExists } from './_validate.js';
@@ -730,6 +731,7 @@ function registerFork(datastore: Command): void {
         }
       }
     );
+  rulesOn(datastore, 'fork', [requires('attach-to', 'writes')]);
 }
 
 function registerSnapshot(datastore: Command): void {

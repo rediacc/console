@@ -280,6 +280,22 @@ export interface ContractOption {
   label: string;
 }
 
+/**
+ * An option rule a command declares (packages/cli/src/utils/command-rules.ts): a constraint on which arguments may or must appear together that no single option's `mandatory` can state. A name is an option's `long` or a positional's `name`. The CLI refuses a call that breaks one before the handler runs.
+ *
+ * - `oneOf`: at most one of `names`; with `required`, exactly one, unless the `unless` argument is given (then at most one).
+ * - `anyOf`: at least one of `names` (a single name makes that argument required).
+ * - `requires`: `name`, when given, needs every one of `needs`.
+ * - `excludes`: `name`, when given, cannot be combined with any of `conflicts`.
+ * - `shape`: the value of `name` has the stated shape (`place`: a ref ending in `@place`).
+ */
+export type ContractRule =
+  | { kind: "oneOf"; names: string[]; required: boolean; unless?: string }
+  | { kind: "anyOf"; names: string[] }
+  | { kind: "requires"; name: string; needs: string[] }
+  | { kind: "excludes"; name: string; conflicts: string[] }
+  | { kind: "shape"; name: string; shape: "place" };
+
 export interface ContractCommand {
   /** Path segments, e.g. ["repo", "secret", "list"]. */
   path: string[];
@@ -328,6 +344,10 @@ export interface ContractCommand {
    * `repo replicate`. Its subcommands are separate entries.
    */
   hasSubcommands: boolean;
+  /**
+   * The option rules this command declares, in the order the CLI checks them (see {@link ContractRule}). Absent when the command declares none.
+   */
+  rules?: ContractRule[];
 
   // ── Console affordances (examples, search, output shape) ────────────────
   /**

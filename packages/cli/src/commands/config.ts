@@ -6,6 +6,7 @@ import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import type { OutputFormat, RdcConfig } from '../types/index.js';
+import { excludes, rulesOn } from '../utils/command-rules.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { readStdinValue } from '../utils/stdin.js';
 import { registerAuditCommands } from './config/audit.js';
@@ -557,6 +558,7 @@ ${t('help.examples')}
     .option('--dry-run', t('options.dryRun'))
     .option('--accept-observed', t('commands.config.reconcile.optionAcceptObserved'))
     .action((options: ReconcileCliOptions) => runReconcile(options));
+  rulesOn(config, 'reconcile', [excludes('accept-observed', 'machine')]);
 
   // Register nested sub-command groups
   registerSSHCommands(config, program);
