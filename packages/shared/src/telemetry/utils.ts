@@ -95,10 +95,18 @@ function keyWords(key: string): string[] {
  * "api_key", "x-api-key" and "clientSecret" redact while "token_count" and "max_tokens" do not.
  */
 export function isSensitiveKey(key: string): boolean {
-  const words = keyWords(key);
-  if (words.some((w) => COUNTING_WORDS.has(w))) {
+  if (keyWords(key).some((w) => COUNTING_WORDS.has(w))) {
     return false;
   }
+  return namesSecret(key);
+}
+
+/**
+ * Like isSensitiveKey but blind to counting words: "api_key_size" names a secret word. A caller that
+ * can see the value uses it for a non-numeric value, where the counting word proves nothing.
+ */
+export function namesSecret(key: string): boolean {
+  const words = keyWords(key);
   return words.some(
     (w) =>
       SECRET_WORDS.has(w) ||

@@ -4,7 +4,7 @@
  * Pure and platform-agnostic: the CLI scrubs before preview and send, and the
  * account service re-runs it on every text field as defence in depth.
  */
-import { isSensitiveKey } from '../telemetry/utils.js';
+import { isSensitiveKey, namesSecret } from '../telemetry/utils.js';
 
 const TLDS =
   'com|net|org|io|dev|cloud|app|co|edu|gov|mil|int|info|biz|xyz|me|us|eu|uk|de|fr|nl|ch|se|no|fi|es|it|pl|ru|cn|jp|kr|in|br|ca|au|nz|tr|asia|online|site|tech|ai|sh';
@@ -40,18 +40,19 @@ export interface ScrubOptions {
   homeDir?: string;
 }
 
-// A counter or size beside a secret-sounding word ("token_count") carries no secret.
-const METRIC_SUFFIX = /[_.-]?(?:count|length|size|total)$/i;
+// A counter or size beside a secret-sounding word ("token_count") carries no secret, but only when the
+// value is a number: "api_key_size: sk_live_..." still holds a credential.
+const NUMERIC_VALUE = /^["']?\d[\d.,_]*["']?[}\])]*$/;
 
-function isSecretKey(key: string): boolean {
-  return isSensitiveKey(key) && !METRIC_SUFFIX.test(key);
+function isSecretKey(key: string, value: string): boolean {
+  return NUMERIC_VALUE.test(value) ? isSensitiveKey(key) : namesSecret(key);
 }
 
 function scrubKeyValues(text: string): string {
   // A plain key's value is scanned again: in "Got: password=x" the "Got" pair would otherwise take
   // the password pair whole as its value and leave the secret in place.
   return text.replace(KEY_VALUE, (match, quote: string, key: string, sep: string, value: string) => {
-    if (isSecretKey(key)) return `${quote}${key}${quote}${sep}<redacted>`;
+    if (isSecretKey(key, value)) return `${quote}${key}${quote}${sep}<redacted>`;
     const inner = scrubKeyValues(value);
     return inner === value ? match : `${quote}${key}${quote}${sep}${inner}`;
   });

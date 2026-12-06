@@ -78,6 +78,14 @@ describe('scrubText', () => {
     expect(scrubText('Authorization: Basic dXNl')).not.toContain('dXNl');
   });
 
+  it('redacts a secret stored under a metric-looking key name', () => {
+    expect(scrubText('api_key_size: sk_live_abcdef123')).not.toContain('sk_live_abcdef123');
+    expect(scrubText('{"token_total": "hunter2xyz"}')).not.toContain('hunter2xyz');
+    // control: a numeric value under the same names stays
+    expect(scrubText('api_key_size: 32')).toBe('api_key_size: 32');
+    expect(scrubText('{"token_total": 12}')).toBe('{"token_total": 12}');
+  });
+
   it('keeps non-secret keys unchanged', () => {
     expect(scrubText('token_count: 5')).toBe('token_count: 5');
     expect(scrubText('{"user": "bob"}')).toBe('{"user": "bob"}');
