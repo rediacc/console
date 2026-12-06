@@ -435,11 +435,20 @@ def test_a_later_then_step_replaces_a_pending_one_and_never_overlaps(common):
     then = SlowThen()
     for ids, who in ((["a-1"], "m1"), (["b-1"], "m2"), (["c-1"], "m3")):
         lq.enqueue(common, ids, who, "proof-cycle", spawn=lambda _c: None)
-    drainer = threading.Thread(target=lq.drain, args=(common, runs.batch, then))
+
+    def batch(entry, path):
+        # Batch 2 waits for entry 1's then-step to start: an instant batch could otherwise replace entry 1 in the pending slot before the worker took it.
+        if entry["ids"] != ["a-1"]:
+            assert then.started.wait(10), "entry 1's then-step never started"
+        return runs.batch(entry, path)
+
+    drainer = threading.Thread(target=lq.drain, args=(common, batch, then))
     drainer.start()
     assert then.started.wait(10)
+    # A batch is counted when it starts, before its then-step reaches the pending slot, so the wait is on the slot naming entry 3: releasing the gate at the third batch's start let entry 2's then-step run first (2 failures in 40 runs).
+    pending = common / lq.LOG_DIR / "proof-cycle.then-pending.json"
     for _ in range(200):
-        if len(runs.calls) == 3:
+        if pending.exists() and json.loads(pending.read_text(encoding="utf-8"))["n"] == 3:
             break
         threading.Event().wait(0.05)
     assert len(runs.calls) == 3, "all three batches drained behind the one live then-step"
