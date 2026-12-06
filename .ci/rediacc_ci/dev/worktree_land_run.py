@@ -1861,8 +1861,20 @@ def _tick_commit_lines(paths):
     ]
 
 
+class HoldUnreadableError(Exception):
+    """The hold state of a lease could not be read; the guard treats it as held, never as unheld."""
+
+
+def _hold_line(reader, lease_id):
+    """`(text, unreadable)`: the reader's hold text for `lease_id`, or the `its hold state cannot be read (<error>)` text with True when the reader raised `HoldUnreadableError` (fail closed)."""
+    try:
+        return reader(lease_id), False
+    except HoldUnreadableError as exc:
+        return "its hold state cannot be read (%s)" % exc, True
+
+
 def open_hold_text(live, lease_id):
-    """`held for #<item>: <reason>` while `lease_id` has an open hold (never, broken, needs-decision, or its item still open), else "". The reader `--batch-all` selects by (`worktree_lease._hold_row`), so a lease named by hand is judged by the same row; a world that cannot be read holds nothing."""
+    """`held for #<item>: <reason>` while `lease_id` has an open hold (never, broken, needs-decision, or its item still open), else "". The reader `--batch-all` selects by (`worktree_lease._hold_row`), so a lease named by hand is judged by the same row; a world that cannot be read raises `HoldUnreadableError` (fail closed: the lease is not landed)."""
     lease = importlib.import_module(
         "rediacc_ci.dev.worktree_lease"
     )  # it imports this module, so the import waits for the call
@@ -1870,8 +1882,8 @@ def open_hold_text(live, lease_id):
         root = lease._main_checkout(live)
         with lease._project_env(root):
             row = lease._hold_row(lease._read_world(root), lease_id)
-    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-        return ""
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        raise HoldUnreadableError("%s: %s" % (type(exc).__name__, exc)) from exc
     if not row or not row.get("open"):
         return ""
     return "held for #%s: %s" % (row.get("item") or "?", row.get("reason") or "")
@@ -1898,12 +1910,17 @@ def land_all(
 ) -> int:
     """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, ticks, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
 
-    Refused before anything runs: a dirty lease (`lease_dirty`, the status rows the caller read; a row that is only the lease's own staged gitlink at its own submodule tip is exempt, `_own_gitlink`), a pick, sequencer, merge or rebase in progress, a staged change, and another live land still holding the land lock after `LAND_WAIT` seconds in the queue. The lock holds this pid for the picks and generate, is released for the check, and is taken again for ticks, after-picks, review-commit and gc; it is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
+    Refused before anything runs: a lease with an open hold (or a hold state that cannot be read), a dirty lease (`lease_dirty`, the status rows the caller read; a row that is only the lease's own staged gitlink at its own submodule tip is exempt, `_own_gitlink`), a pick, sequencer, merge or rebase in progress, a staged change, and another live land still holding the land lock after `LAND_WAIT` seconds in the queue. The lock holds this pid for the picks and generate, is released for the check, and is taken again for ticks, after-picks, review-commit and gc; it is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
     """
     run = Runner(emit)
-    held_why = (hold_of or (lambda i: open_hold_text(plan.live, i)))(plan.lease_id)
+    held_why, unreadable = _hold_line(
+        hold_of or (lambda i: open_hold_text(plan.live, i)), plan.lease_id
+    )
     if held_why:
-        emit("refused: lease %s is %s; nothing was picked" % (plan.lease_id, held_why))
+        emit(
+            "refused: lease %s%s %s; nothing was picked"
+            % (plan.lease_id, ":" if unreadable else " is", held_why)
+        )
         return 1
     dirs = [plan.live, *(d for _k, d, _s in plan.subs)]
     lease_dirty = foreign_dirty(plan, lease_dirty, emit)
@@ -2153,10 +2170,13 @@ def land_batch(
     reader = hold_of or (lambda i: open_hold_text(leases[0].plan.live, i))
     parked = []
     for item in leases:
-        held_why = reader(item.plan.lease_id)
+        held_why, unreadable = _hold_line(reader, item.plan.lease_id)
         if held_why:
             parked.append(item.plan.lease_id)
-            emit("deferred: lease %s is %s" % (item.plan.lease_id, held_why))
+            emit(
+                "deferred: lease %s%s %s"
+                % (item.plan.lease_id, ":" if unreadable else " is", held_why)
+            )
     leases = [item for item in leases if item.plan.lease_id not in parked]
     if not leases:
         emit(

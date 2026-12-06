@@ -2621,6 +2621,60 @@ def test_open_hold_text_reads_the_hold_row_an_item_closed_hold_does_not_block(re
     assert run.open_hold_text(repo, "nohold") == ""
 
 
+@pytest.mark.parametrize(
+    "error",
+    [OSError("disk"), RuntimeError("rt"), ValueError("val"), subprocess.SubprocessError("sp")],
+)
+def test_open_hold_text_fails_closed_when_the_hold_state_cannot_be_read(repo, monkeypatch, error):
+    monkeypatch.setattr(lease, "_main_checkout", lambda live: live)
+
+    def boom(_root):
+        raise error
+
+    monkeypatch.setattr(lease, "_read_world", boom)
+    with pytest.raises(run.HoldUnreadableError) as info:
+        run.open_hold_text(repo, "l1")
+    assert type(error).__name__ in str(info.value)
+
+
+def test_batch_defers_a_lease_whose_hold_state_cannot_be_read(repo, tmp_path, monkeypatch):
+    gates, _runs = fake_gates(tmp_path)
+    one, _calls, _sha = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    head = sh(repo, "rev-parse", "HEAD")
+    monkeypatch.setattr(lease, "_main_checkout", lambda live: live)
+
+    def boom(_root):
+        raise OSError("world gone")
+
+    monkeypatch.setattr(lease, "_read_world", boom)
+    rc, lines = land_batch([one], gates=gates)
+    assert rc == 1, lines
+    assert "deferred: lease l1: its hold state cannot be read (OSError: world gone)" in lines, lines
+    assert sh(repo, "rev-parse", "HEAD") == head
+
+
+def test_all_refuses_a_lease_whose_hold_state_cannot_be_read(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+
+    def boom(_id):
+        raise run.HoldUnreadableError("OSError: gone")
+
+    calls = Calls(repo)
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_all(
+        repo,
+        [sha],
+        calls,
+        messages={sha: boxed_message()},
+        box_text=lambda _p, _s: BOX_TEXT,
+        hold_of=boom,
+    )
+    assert rc == 1, lines
+    assert any("its hold state cannot be read (OSError: gone)" in line for line in lines), lines
+    assert sh(repo, "rev-parse", "HEAD") == head
+    assert calls.ran == []
+
+
 def test_all_refuses_a_lease_with_an_open_hold_and_picks_nothing(repo):
     sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
     calls = Calls(repo)
