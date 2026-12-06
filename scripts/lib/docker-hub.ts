@@ -80,6 +80,19 @@ export function hubRepo(image: string): string | null {
   return bare.includes('/') ? bare : `library/${bare}`;
 }
 
+/**
+ * Is `tag` of `repo` a development image that its distribution has not released yet? Docker Hub lists the next Ubuntu under its release number months ahead
+ * (`ubuntu:27.04` reads "Ubuntu Tenacious T-Rex (development branch)" in its os-release on 2026-12-06), so the tag list alone cannot tell a release from a development image.
+ * An Ubuntu tag `YY.MM` names its release month, so it counts as released only from the first day of the month after it, a fixed calendar rule that needs no network. Every other repo answers false. Pure.
+ */
+export function isUnreleasedDistroTag(repo: string, tag: string, nowMs: number): boolean {
+  if (repo !== 'library/ubuntu') return false;
+  const m = /^(\d{2})\.(\d{2})(?:\.\d+)?$/.exec(tag);
+  if (!m) return false;
+  const releasedFrom = Date.UTC(2000 + Number(m[1]), Number(m[2]), 1);
+  return nowMs < releasedFrom;
+}
+
 /** The per-tag endpoint, whose answer carries the tag's index `digest`. Pure. */
 export function hubTagUrl(base: string, repo: string, tag: string): string {
   return `${base.replace(/\/+$/, '')}/v2/repositories/${repo}/tags/${encodeURIComponent(tag)}`;

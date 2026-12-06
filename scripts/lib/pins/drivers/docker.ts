@@ -72,6 +72,7 @@ import {
   hubReader,
   hubRepo,
   hubTagUrl,
+  isUnreleasedDistroTag,
   parseTagDigest,
 } from '../../docker-hub.js';
 import { isWithinFreshnessWindow } from '../../release-age.js';
@@ -281,6 +282,8 @@ export function dockerDriver(
           if (!m || vOf(name) !== vOf(tag) || m[2] !== cur[2] || m[1].split('.').length !== parts)
             continue;
           if (cmpVersion(m[1], cur[1]) <= 0) continue;
+          // A development image is no release (ubuntu:27.04 in 2026-12): never a candidate.
+          if (isUnreleasedDistroTag(repo, name, Date.parse(ctx.now))) continue;
           found.set(name, {
             version: `${image}:${name}`,
             publishedMs: Number.isNaN(at) ? null : at,

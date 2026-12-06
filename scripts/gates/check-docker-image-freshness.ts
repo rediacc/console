@@ -75,6 +75,7 @@ import {
   hubReader,
   hubRepo,
   hubTagUrl,
+  isUnreleasedDistroTag,
   parseTagDigest,
 } from '../lib/docker-hub.js';
 import { hubReaderCases } from '../lib/docker-hub-selftest.js';
@@ -288,9 +289,16 @@ interface TagInfo {
  *
  * Returned newest-first, so callers can take [0] as the best evidence.
  */
-export function staleEvidence(tag: string, tags: TagInfo[], now: number, win: number): TagInfo[] {
+export function staleEvidence(
+  tag: string,
+  tags: TagInfo[],
+  now: number,
+  win: number,
+  repo: string | null = null
+): TagInfo[] {
+  // A development image is not a release, whatever its push date (isUnreleasedDistroTag).
   const newer = tags
-    .filter((t) => isNewer(tag, t.name))
+    .filter((t) => isNewer(tag, t.name) && !(repo !== null && isUnreleasedDistroTag(repo, t.name, now)))
     .sort((a, b) => (isNewer(a.name, b.name) ? 1 : -1));
   if (newer.length === 0) return [];
   const newest = newer[0];
@@ -656,6 +664,21 @@ async function selftest(): Promise<{ bad: number; total: number }> {
     'CONTROL: a newer tag past the soak counts, as it always did',
     staleEvidence('3.9-slim', [tag('3.10-slim', 40 * DAY)], NOW, SOAK).length > 0
   );
+  // A development tag is never the newest: ubuntu:27.04 is "development branch" in 2026-12 and the gate demanded it. Released newer tags still count.
+  const UB_NOW = Date.UTC(2026, 11, 6);
+  const ub = (name: string): TagInfo => ({ name, pushedMs: UB_NOW - 40 * DAY });
+  check(
+    'a newer Ubuntu tag that is still a development image is not demanded',
+    staleEvidence('26.10', [ub('27.04')], UB_NOW, SOAK, 'library/ubuntu').length === 0
+  );
+  check(
+    'CONTROL: a newer Ubuntu tag past its release month is still demanded',
+    staleEvidence('26.04', [ub('26.10')], UB_NOW, SOAK, 'library/ubuntu')[0]?.name === '26.10'
+  );
+  check(
+    'CONTROL: the development rule is Ubuntu only (another repo keeps its newer tag)',
+    staleEvidence('26.10', [ub('27.04')], UB_NOW, SOAK, 'library/debian').length > 0
+  );
   check(
     'CONTROL: nothing newer means nothing stale',
     staleEvidence('3.14-slim', [tag('3.9-slim', 40 * DAY)], NOW, SOAK).length === 0
@@ -1014,7 +1037,7 @@ async function main(): Promise<void> {
       continue;
     }
     checked++;
-    const newer = staleEvidence(p.tag, tags, now, win);
+    const newer = staleEvidence(p.tag, tags, now, win, repo);
     if (newer.length > 0) {
       stale.push(`${p.file}:${p.line}  ${p.image}:${p.tag}  ->  ${newer[0].name}`);
       staleKeys.push(`${p.image}:${p.tag}`);
