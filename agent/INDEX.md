@@ -630,7 +630,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pytest-parallelism.md` | compacted | 57 | 0 | 10 | 4644 |
 | `agent/plans/PLAN-rclone-decommission.md` | compacted | 39 | 0 | 0 | 3027 |
 | `agent/plans/PLAN-rdc-feedback.md` | approved | 231 | 3 | 18 | 49012 |
-| `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 269 | 5 | 18 | 43413 |
+| `agent/plans/PLAN-rediaccfile-unprivileged.md` | executing | 270 | 5 | 18 | 43638 |
 | `agent/plans/PLAN-reggate-debt-collection.md` | proposed | 92 | 2 | 9 | 19050 |
 | `agent/plans/PLAN-reggate-effort-cap.md` | compacted | 37 | 0 | 0 | 2804 |
 | `agent/plans/PLAN-release-channel-consistency.md` | approved | 169 | 23 | 0 | 32456 |
