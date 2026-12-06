@@ -1,9 +1,44 @@
+import { createHash } from 'node:crypto';
 import type { Command } from 'commander';
+import ssh2 from 'ssh2';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
 import { handleError, ValidationError } from '../utils/errors.js';
+
+const PUBLIC_KEY_UNAVAILABLE = 'unavailable';
+
+interface PublicKeyInfo {
+  publicKey: string;
+  fingerprint: string;
+}
+
+/** OpenSSH-style SHA256 fingerprint of a public key blob (unpadded base64). */
+function fingerprintOf(blob: Buffer): string {
+  return `SHA256:${createHash('sha256').update(blob).digest('base64').replace(/=+$/, '')}`;
+}
+
+/** The public half to print: the stored line when present, else derived in-process from the private key. Never returns private material. */
+function publicKeyInfo(privateKey: string, storedPublicKey: string | undefined): PublicKeyInfo {
+  const stored = storedPublicKey?.trim();
+  if (stored) {
+    const [type, b64] = stored.split(/\s+/);
+    if (type && b64) {
+      return { publicKey: stored, fingerprint: fingerprintOf(Buffer.from(b64, 'base64')) };
+    }
+  }
+  const parsed = ssh2.utils.parseKey(privateKey);
+  const first = Array.isArray(parsed) ? parsed[0] : parsed;
+  if (first === undefined || first instanceof Error) {
+    return { publicKey: PUBLIC_KEY_UNAVAILABLE, fingerprint: PUBLIC_KEY_UNAVAILABLE };
+  }
+  const blob = first.getPublicSSH();
+  return {
+    publicKey: `${first.type} ${blob.toString('base64')}`,
+    fingerprint: fingerprintOf(blob),
+  };
+}
 
 /**
  * SSH key management. In v2, SSH always persists as inline content under
@@ -62,10 +97,15 @@ export function registerSSHCommands(config: Command, program: Command): void {
         const format = program.opts().output as OutputFormat;
 
         let hasEmbedded = false;
+        let info: PublicKeyInfo | undefined;
         if (cfg) {
           try {
             const state = await configService.getResourceState();
-            hasEmbedded = state.getSSH()?.privateKey != null;
+            const sshCreds = state.getSSH();
+            hasEmbedded = sshCreds?.privateKey != null;
+            if (sshCreds?.privateKey) {
+              info = publicKeyInfo(sshCreds.privateKey, sshCreds.publicKey);
+            }
           } catch {
             // No resource state available
           }
@@ -77,7 +117,7 @@ export function registerSSHCommands(config: Command, program: Command): void {
           return;
         }
 
-        outputService.print({ embedded: hasEmbedded ? 'yes' : 'no' }, format);
+        outputService.print({ embedded: hasEmbedded ? 'yes' : 'no', ...info }, format);
       } catch (error) {
         handleError(error);
       }
