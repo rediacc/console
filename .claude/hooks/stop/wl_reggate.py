@@ -805,17 +805,28 @@ GATE_ARTIFACT_GLOBS = (
 GATE_NEUTRAL_PREFIXES = ("agent/", "docs/")
 
 
+def _say_diff_tree_failed(sha, exc):
+    """One stderr line naming why `_diff_tree_files` answered `[]` for an error rather than for a real empty list. Never raises: a closed or missing stderr cannot carry the line and must not take the stop down."""
+    import sys
+
+    with contextlib.suppress(OSError, ValueError, AttributeError):
+        sys.stderr.write(
+            "wl_reggate: diff-tree of %s failed, no files listed (%s: %s)\n"
+            % (sha, type(exc).__name__, exc)
+        )
+
+
 def _diff_tree_files(root, sha):
     """The real files one commit touched, root-commit safe. `[]` on any git failure or an unresolvable ref.
 
     FACTORED OUT of `gate_only_fixset` and `fix_signals`, which each carried this exact root-commit-retry shape independently -- the third copy of one pattern, found while grounding the judge's prompt in real data rather than narrated claims (agent/plans/PLAN-judge-prompt-trap-conflation.md). `C._git` itself never raises (it returns `""` on any failure), so the `try/except` here is
-    belt-and-suspenders against a future change to that contract, matching the caller this replaces.
+    belt-and-suspenders against a future change to that contract, matching the caller this replaces. Both callers in wl_checks run under `contextlib.suppress(Exception)`, so a raise from here would vanish there; each arm names its failure on stderr and keeps `[]`.
     """
     try:
         files = C._git(root, "diff-tree", "--no-commit-id", "--name-only", "-r", sha).splitlines()
-    # swallowed-failure-ok: C._git already turns a git or spawn failure into an empty string, so this only guards a programming error, and [] is the documented answer for a non-tree-ish id.
-    except Exception:
-        # Safe to ignore: C._git already turns a git or spawn failure into "", so this only guards a programming error, and [] is the documented answer for an id that is not a tree-ish (a tick id) that every caller handles.
+    except Exception as exc:
+        # C._git already turns a git or spawn failure into "", so this only guards a programming error. [] stays the answer every caller handles (the documented one for an id that is not a tree-ish), and the error is named.
+        _say_diff_tree_failed(sha, exc)
         return []
     if files:
         return [f.strip() for f in files if f.strip()]
@@ -824,9 +835,9 @@ def _diff_tree_files(root, sha):
         files = C._git(
             root, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", sha
         ).splitlines()
-    # swallowed-failure-ok: C._git never raises on a git failure and [] is the documented answer, for the same reason as the first arm of this function.
-    except Exception:
-        # Safe to ignore, for the reason on the first arm: C._git never raises on a git failure, and [] is the documented answer.
+    except Exception as exc:
+        # The first arm's reasoning: only a programming error reaches here, [] stays the answer, and the error is named.
+        _say_diff_tree_failed(sha, exc)
         return []
     return [f.strip() for f in files if f.strip()]
 
