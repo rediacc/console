@@ -3462,6 +3462,32 @@ def test_batch_a_lease_in_an_open_area_is_deferred_with_its_area_line(repo, tmp_
     assert marker["sha"] == "", "a held lease and an open area keep the marker where it was"
 
 
+def test_batch_a_queue_repair_mark_admits_its_lease_into_the_open_area(repo, tmp_path, monkeypatch):
+    rules = [("check:area", ["f2.txt"], True)]
+    gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)
+    plant_marker(repo, sha="", open_delta={"check:area": "family:area"})
+    monkeypatch.setenv(run.LAND_REPAIR_ENV, json.dumps({"l2": "family:area"}))
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    _rc, lines = land_batch([one[0], two[0]], gates=gates)
+    assert not any(line.startswith("deferred:") for line in lines), lines
+    assert any(line.startswith("step picks l2 rc=0") for line in lines), lines
+    assert any("lease l2 is the repair of family:area" in line for line in lines), lines
+    assert (repo / "f2.txt").exists(), "the marked lease is picked, as with the trailer"
+
+
+def test_batch_a_mangled_queue_repair_mark_refuses_before_any_pick(repo, monkeypatch):
+    monkeypatch.setenv(run.LAND_REPAIR_ENV, "l2=family:area")
+    one = batch_lease(repo, "l1", {"f1.txt": "x\n"})
+    rc, lines = land_batch([one[0]])
+    assert rc == 1, lines
+    assert any(line.startswith("refused: REDIACC_LAND_REPAIR is not JSON") for line in lines), lines
+    assert not (repo / "f1.txt").exists()
+    assert run.flagged_repairs("") == {}
+    with pytest.raises(ValueError, match="non-empty strings"):
+        run.flagged_repairs('{"l2": ""}')
+
+
 def test_control_without_an_open_area_the_same_lease_lands(repo, tmp_path):
     rules = [("check:area", ["f2.txt"], True)]
     gates, _runs = fake_gates(tmp_path, rules=rules, per_path=False)

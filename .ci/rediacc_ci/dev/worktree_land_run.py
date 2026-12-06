@@ -2495,6 +2495,28 @@ GITLINK_MODE = "160000"
 # A repair lease names the open area it closes, so the red limit lets it (and the leases waiting on that area) land: `Land-Repair: pkg:private/account`, or `Land-Repair: all`.
 LAND_REPAIR_RE = re.compile(r"^Land-Repair:\s*(\S+)\s*$", re.MULTILINE)
 REPAIR_ALL = "all"
+# `land --queue <id>... --repair <area>` marks a lease the repair of an open area without a commit: the queue hands the batch `{lease id: area}` as JSON in this variable, and the batch reads it exactly like that lease's `Land-Repair:` trailer.
+LAND_REPAIR_ENV = "REDIACC_LAND_REPAIR"
+
+
+def flagged_repairs(text):
+    """`{lease id: area}` from the text of `LAND_REPAIR_ENV` (empty text is no repair). Raises ValueError naming what is wrong, so a mangled value refuses the batch instead of landing leases into an area under the red limit unmarked."""
+    if not (text or "").strip():
+        return {}
+    try:
+        doc = json.loads(text)
+    except ValueError as exc:
+        raise ValueError("%s is not JSON (%s)" % (LAND_REPAIR_ENV, exc)) from None
+    if not isinstance(doc, dict) or not all(
+        isinstance(k, str) and k and isinstance(v, str) and v for k, v in doc.items()
+    ):
+        raise ValueError(
+            "%s holds %r, not a {lease id: area} object of non-empty strings"
+            % (LAND_REPAIR_ENV, text)
+        )
+    return dict(doc)
+
+
 WORKTREES_REL = pathlib.PurePath(".claude", "worktrees")
 
 
@@ -3416,11 +3438,24 @@ def _land_batch_locked(leases, me, run, **kw):
             writer,
         )
 
+    try:
+        flagged = flagged_repairs(os.environ.get(LAND_REPAIR_ENV, ""))
+    except ValueError as exc:
+        emit("refused: %s; nothing was picked" % exc)
+        return 1
     repaired = {
         area
         for item in leases
         for area in LAND_REPAIR_RE.findall("\n".join(_lease_messages(item.plan)))
     }
+    for item in leases:
+        area = flagged.get(item.plan.lease_id)
+        if area:
+            repaired.add(area)
+            emit(
+                "note: lease %s is the repair of %s by `land --queue --repair`, read like its `Land-Repair: %s` trailer"
+                % (item.plan.lease_id, area, area)
+            )
     limiting = {
         gate: area
         for gate, area in marker.open_delta.items()

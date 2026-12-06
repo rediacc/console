@@ -15,6 +15,12 @@ The then-step runs after a red batch too (a batch that defers a lease exits 1 an
 
 A DEFERRED LEASE STAYS LISTED (item #ae2c208c). A batch that defers a lease (a pick conflict, an open area, a held dependency, uncommitted work) or stops before picking it used to close the entry and drop the lease from the queue in silence: at 18:50Z on 2026-12-05 25 leases with unlanded commits were in no queue although each had been queued. After each batch the drainer reads the batch log: every `deferred: lease <id>` line records a `deferred` event with its reason, a `step picks <id> rc=0` line records a `landed` event, and, when the batch exits non-zero, a lease of the batch named by neither is recorded deferred with the batch's first `refused:` or `stop:` line. `--status` lists each deferred lease as `<id> deferred <reason>` until a later batch lands it, it is queued again, or its record under `<git-common-dir>/rediacc-worktrees/` is gone (landed and collected). The Stop hook's `wl_landqueue` names every unlanded lease that is neither queued, deferred-listed nor held.
 
+REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green marker (`<git-common-dir>/rediacc-land-green.json`, its `open_delta`), and every later lease touching that area is deferred until a lease carrying `Land-Repair: <area>` (or `all`) lands. Queued in plain FIFO order, the repair waited behind every entry queued before it, and each of those deferred: on 2026-12-05 lease 628 opened pkg:packages/cli at entry 74, its repair 638 was queued at entry 116, and seven leases between deferred and were queued again by hand. So:
+
+  * An entry is a repair when a commit of one of its leases carries `Land-Repair: <area>` (read from the lease's record and tree at enqueue) or the enqueue gave `--repair <area>`. A pending repair entry whose area the marker holds open (or `all` while any area is open) is started ahead of every other pending entry, repairs in the order they were queued; any other entry keeps FIFO order. A repair whose area is no longer open is an ordinary entry.
+  * `--repair <area>|all` marks the entry's leases as the repair of that area without a commit (a repair that has nothing honest to commit, such as locale pages whose hashes already match). It is refused, naming the open areas, unless the marker holds the area open (`all`: unless any area is open), so a typo never queues a lease that would only defer again. The batch receives `{lease id: area}` in `REDIACC_LAND_REPAIR` (`worktree_land_run.LAND_REPAIR_ENV`) and reads it exactly like the trailer.
+  * After every batch, a deferred-listed lease held by the red limit ("touches the open area <area>") whose area the marker no longer holds open is queued again by the drainer itself, as a new entry of the session, checkout and env names of the entry it was deferred from, so the repair landing releases the leases that waited on it without a hand requeue.
+
 `--task <id>` (only with `--then`) is stored in the entry and handed to the proof cycle as `--task <id>`.
 
 FORWARDED ENV, NAMES ONLY. An enqueue records the names of the break-glass style variables it carries (`FORWARDED_ENV_NAMES` and `FORWARDED_ENV_PREFIXES`: `CF_BREAK_GLASS`, `COMMIT_POLICY_OK`, `REDIACC_ALLOW_*`) in the entry's `env`; their values are never written to the queue file. The drainer inherits the environment of the enqueue that started it, so a batch or then-step gets one of those names only when its own entry recorded it: the rest are removed from its environment, and a recorded name the drainer does not hold is written to the entry's log as not forwarded.
@@ -34,7 +40,7 @@ import sys
 import threading
 
 from rediacc_ci import log, paths
-from rediacc_ci.dev import git_bounded
+from rediacc_ci.dev import git_bounded, land_delta, worktree_land_run
 
 QUEUE = "rediacc-land-queue.jsonl"
 QUEUE_LOCK = "rediacc-land-queue.lock"
@@ -45,11 +51,13 @@ RECORD_DIR = "rediacc-worktrees"
 DEFERRED_LINE_RE = re.compile(r"^deferred: lease ([A-Za-z0-9._-]+?):?\s+(.*)$", re.MULTILINE)
 PICKED_LINE_RE = re.compile(r"^step picks ([A-Za-z0-9._-]+) rc=0\b", re.MULTILINE)
 STOP_LINE_RE = re.compile(r"^(?:refused|stop): .*$", re.MULTILINE)
+# The reason `land_delta.blocked` gives a lease the red limit holds, as `batch_outcome` records it.
+AREA_HOLD_RE = re.compile(r"^touches the open area (\S+) ")
 LOCK_WAIT_DEFAULT = "7200"
 FORWARDED_ENV_NAMES = ("CF_BREAK_GLASS", "COMMIT_POLICY_OK")
 FORWARDED_ENV_PREFIXES = ("REDIACC_ALLOW_",)
 THEN_TARGETS = ("vm", "bench", "hostinger")
-USAGE = "land --queue <lease id>... --me <prefix> [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --status"
+USAGE = "land --queue <lease id>... --me <prefix> [--repair <area>|all] [--then proof-cycle[:vm,bench,hostinger] [--task <id>]] | land --queue --status"
 
 
 class QueueRefusedError(Exception):
@@ -100,6 +108,58 @@ def _events(common):
 def _append(common, event):
     with open(pathlib.Path(common) / QUEUE, "a", encoding="utf-8") as out:
         out.write(json.dumps(event, sort_keys=True) + "\n")
+
+
+def open_areas(common):
+    """The areas the green marker of this checkout holds open (the values of its `open_delta`), read through `land_delta.parse_marker` as the batch reads it."""
+    path = pathlib.Path(common) / worktree_land_run.GREEN_MARKER
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return set()
+    return set(land_delta.parse_marker(text).open_delta.values())
+
+
+def lease_repair_trailers(common, ids):
+    """The `Land-Repair:` areas the unlanded commits of the leases `ids` carry, read from each lease's record (its tree and per-repo base) with `git log <base>..HEAD`. A lease with no record carries none here (its batch refuses it by name); a record or log that cannot be read raises RuntimeError, so an enqueue never guesses an entry is no repair."""
+    areas = set()
+    for lease_id in ids:
+        path = pathlib.Path(common) / RECORD_DIR / ("%s.json" % lease_id)
+        if not path.is_file():
+            continue
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            tree = pathlib.Path(record["path"])
+            bases = dict(record["base"])
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise RuntimeError("lease record %s cannot be read: %s" % (path, exc)) from None
+        for repo, base in sorted(bases.items()):
+            out = git_bounded.run(
+                ["git", "-C", str(tree / repo), "log", "--format=%B", "%s..HEAD" % base],
+                capture_output=True,
+                text=True,
+            )
+            if out.returncode != 0:
+                raise RuntimeError(
+                    "git log %s..HEAD in %s failed: %s"
+                    % (base[:12], tree / repo, git_bounded.stderr_text(out))
+                )
+            areas.update(worktree_land_run.LAND_REPAIR_RE.findall(out.stdout))
+    return areas
+
+
+def _live_repair(entry, opened):
+    """True when `entry` repairs an area `opened` holds (`all` repairs any)."""
+    areas = set(entry.get("repairs") or ())
+    return bool(opened) and bool(areas & (opened | {worktree_land_run.REPAIR_ALL}))
+
+
+def _start_order(entries, opened):
+    """The pending entries of `entries` in the order the drainer starts them: live repairs first, each group in enqueue order."""
+    pending = [e for e in entries if e["state"] == "pending"]
+    return [e for e in pending if _live_repair(e, opened)] + [
+        e for e in pending if not _live_repair(e, opened)
+    ]
 
 
 def _is_forwarded_name(name):
@@ -256,8 +316,8 @@ def _spawn_drainer(common):
     )
 
 
-def enqueue(common, ids, me, then, spawn=_spawn_drainer, task=None):
-    """Append one entry and start a drainer when none runs; returns its number."""
+def enqueue(common, ids, me, then, spawn=_spawn_drainer, task=None, repair=None, trailers=None):
+    """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`)."""
     common = pathlib.Path(common)
     if then:
         parse_then(then)
@@ -266,6 +326,21 @@ def enqueue(common, ids, me, then, spawn=_spawn_drainer, task=None):
     repeated = sorted({i for i in ids if ids.count(i) > 1})
     if repeated:
         raise QueueRefusedError("a lease id is named more than once: %s" % ", ".join(repeated))
+    if repair is not None:
+        opened = open_areas(common)
+        if not opened or (repair != worktree_land_run.REPAIR_ALL and repair not in opened):
+            raise QueueRefusedError(
+                "--repair %s: the green marker holds %s, so there is nothing for it to repair"
+                % (
+                    repair,
+                    "these areas open: %s" % ", ".join(sorted(opened))
+                    if opened
+                    else "no area open",
+                )
+            )
+    repairs = set((trailers or lease_repair_trailers)(common, ids))
+    if repair is not None:
+        repairs.add(repair)
     with _flock(common / QUEUE_LOCK):
         entries = fold(common)
         for n, entry in entries.items():
@@ -286,6 +361,10 @@ def enqueue(common, ids, me, then, spawn=_spawn_drainer, task=None):
         event = {"event": "enqueue", "n": n, "ids": list(ids), "me": me, "then": then}
         if task:
             event["task"] = task
+        if repair is not None:
+            event["repair"] = repair
+        if repairs:
+            event["repairs"] = sorted(repairs)
         event["env"] = forwarded_env_names()
         _append(common, dict(event, root=str(paths.repo_root()), enqueued_at=_now()))
         starts = not _drainer_alive(common)
@@ -306,6 +385,12 @@ def default_batch(entry, path):
     """The existing `land --batch <ids> --all --me <session>`, output to the entry's log."""
     env, missing = entry_env(entry)
     env.setdefault("REDIACC_LAND_LOCK_WAIT", LOCK_WAIT_DEFAULT)
+    # Only the entry's own `--repair` marks reach the batch; one the drainer inherited from its enqueue's shell does not.
+    env.pop(worktree_land_run.LAND_REPAIR_ENV, None)
+    if entry.get("flagged_repairs"):
+        env[worktree_land_run.LAND_REPAIR_ENV] = json.dumps(
+            entry["flagged_repairs"], sort_keys=True
+        )
     with open(path, "a", encoding="utf-8") as out:
         if missing:
             out.write(
@@ -460,7 +545,7 @@ def _dispatch_then(common, entry, batch_rc, run_then):
 
 
 def _next_entry(common, on_empty=None):
-    """The first pending entry, marked running, or None. Called holding the drainer lock, so a `running` entry is a dead drainer's.
+    """The first pending entry in start order (a live repair ahead of the rest, `_start_order`), marked running, or None. Called holding the drainer lock, so a `running` entry is a dead drainer's.
 
     `on_empty` runs while the queue lock is still held and nothing is pending: the drainer lets go of its own lock there, so an enqueue that takes the queue lock next sees no drainer and starts one (review 6efeeb9a.1).
     """
@@ -479,27 +564,58 @@ def _next_entry(common, on_empty=None):
                         % ("then-step" if "batch_rc" in entry else "batch"),
                     },
                 )
-        for n, entry in fold(common).items():
-            if entry["state"] == "pending":
-                _append(common, {"event": "start", "n": n, "at": _now()})
-                return entry
+        for entry in _start_order(fold(common).values(), open_areas(common))[:1]:
+            _append(common, {"event": "start", "n": entry["n"], "at": _now()})
+            return entry
         if on_empty is not None:
             on_empty()
         return None
 
 
 def _merge_pending(common, entry):
-    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names), marked running, in enqueue order."""
+    """The other pending entries that join `entry`'s batch (same session, checkout and forwarded env names), marked running, in start order (`_start_order`)."""
     key = (entry["me"], entry["root"], tuple(entry.get("env") or ()))
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
         joined = [
             e
-            for e in fold(common).values()
-            if e["state"] == "pending" and (e["me"], e["root"], tuple(e.get("env") or ())) == key
+            for e in _start_order(fold(common).values(), open_areas(common))
+            if (e["me"], e["root"], tuple(e.get("env") or ())) == key
         ]
         for e in joined:
             _append(common, {"event": "start", "n": e["n"], "at": _now()})
     return joined
+
+
+def _requeue_released(common):
+    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
+    opened = open_areas(common)
+    entries = fold(common)
+    groups = {}
+    for lease_id, d in deferred_leases(common).items():
+        hold = AREA_HOLD_RE.match(d["why"])
+        source = entries.get(d["n"])
+        if hold is None or hold.group(1) in opened or source is None:
+            continue
+        key = (source["me"], source["root"], tuple(source.get("env") or ()))
+        groups.setdefault(key, []).append((lease_id, hold.group(1)))
+    made = []
+    for (me, root, env), released in groups.items():
+        ids = [lease_id for lease_id, _area in released]
+        n = max(fold(common), default=0) + 1
+        event = {
+            "event": "enqueue",
+            "n": n,
+            "ids": ids,
+            "me": me,
+            "then": None,
+            "env": list(env),
+            "root": root,
+            "enqueued_at": _now(),
+            "requeued": "the open area(s) %s closed" % ", ".join(sorted({a for _i, a in released})),
+        }
+        _append(common, event)
+        made.append(n)
+    return made
 
 
 def drain(common, run_batch=default_batch, run_then=default_then):
@@ -518,7 +634,13 @@ def drain(common, run_batch=default_batch, run_then=default_then):
             group = [entry, *_merge_pending(common, entry)]
             n = entry["n"]
             path = log_path(common, n)
-            batch_entry = dict(entry, ids=list(dict.fromkeys(i for e in group for i in e["ids"])))
+            batch_entry = dict(
+                entry,
+                ids=list(dict.fromkeys(i for e in group for i in e["ids"])),
+                flagged_repairs={
+                    i: e["repair"] for e in group if e.get("repair") for i in e["ids"]
+                },
+            )
             try:
                 rc = run_batch(batch_entry, path)
             except (OSError, subprocess.SubprocessError) as exc:
@@ -550,6 +672,7 @@ def drain(common, run_batch=default_batch, run_then=default_then):
                     _append(
                         common, {"event": "done", "n": e["n"], "rc": rc, "why": why, "at": _now()}
                     )
+                _requeue_released(common)
             if last is not None:
                 workers.append(_dispatch_then(common, last, rc, run_then))
     for worker in workers:
@@ -569,9 +692,18 @@ def status_lines(common):
     ]
     for e in live:
         then = " then %s" % e["then"] if e.get("then") else ""
+        repairs = " repairs %s" % ",".join(e["repairs"]) if e.get("repairs") else ""
         lines.append(
-            "  %d %s %s (%s)%s  log %s"
-            % (e["n"], e["state"], " ".join(e["ids"]), e["me"], then, log_path(common, e["n"]))
+            "  %d %s %s (%s)%s%s  log %s"
+            % (
+                e["n"],
+                e["state"],
+                " ".join(e["ids"]),
+                e["me"],
+                repairs,
+                then,
+                log_path(common, e["n"]),
+            )
         )
     for lease_id, d in sorted(deferred.items()):
         lines.append(
@@ -597,10 +729,15 @@ def common_dir(root):
 def cmd_queue(args, me, common, spawn=_spawn_drainer):
     """The `--queue` arm of `land`: `args` still holds `--queue` and the rest, `me` was taken out by the caller."""
     rest = [a for a in args if a != "--queue"]
-    then, task, tail = None, None, []
+    then, task, repair, tail = None, None, None, []
     it = iter(rest)
     for arg in it:
-        if arg == "--then":
+        if arg == "--repair":
+            repair = next(it, "")
+            if not repair or repair.startswith("-"):
+                log.error("--repair takes an open area or all: %s" % USAGE)
+                return 1
+        elif arg == "--then":
             then = next(it, "")
             if not then or then.startswith("-"):
                 log.error("--then takes proof-cycle or proof-cycle:<targets>")
@@ -615,14 +752,14 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
     flags = [a for a in tail if a.startswith("-")]
     ids = [a for a in tail if not a.startswith("-")]
     if "--status" in flags:
-        if len(tail) != 1 or then or task or me:
+        if len(tail) != 1 or then or task or repair or me:
             log.error("--status stands alone: %s" % USAGE)
             return 1
         sys.stdout.write("".join(line + "\n" for line in status_lines(common)))
         return 0
     if flags:
         log.error(
-            "--queue takes lease ids, --me, --then, --task and nothing else; got %s"
+            "--queue takes lease ids, --me, --repair, --then, --task and nothing else; got %s"
             % " ".join(flags)
         )
         return 1
@@ -633,7 +770,7 @@ def cmd_queue(args, me, common, spawn=_spawn_drainer):
         log.error("--queue takes one or more lease ids: %s" % USAGE)
         return 1
     try:
-        n = enqueue(common, ids, me, then, spawn=spawn, task=task)
+        n = enqueue(common, ids, me, then, spawn=spawn, task=task, repair=repair)
     except QueueRefusedError as exc:
         log.error("refused: %s" % exc)
         return 1

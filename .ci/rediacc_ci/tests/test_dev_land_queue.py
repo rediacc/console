@@ -529,3 +529,164 @@ def test_merged_entries_run_their_then_step_once(common):
     assert "merged into entry 3" in entries[1]["why"]
     assert "then proof-cycle:bench rc=0" in entries[3]["why"]
     assert {e["state"] for e in entries.values()} == {"done"}
+
+
+# ---- repairs go first (item #f8fda186)
+
+
+def open_area(common, *areas):
+    """Plant the green marker with each area open under one gate."""
+    doc = {"sha": "", "known": {}, "open_delta": {"g:%s" % a: a for a in areas}}
+    (common / "rediacc-land-green.json").write_text(json.dumps(doc))
+
+
+def trailers_of(table):
+    """A `Land-Repair:` reader over `{lease id: area}`."""
+    return lambda _common, ids: {table[i] for i in ids if i in table}
+
+
+def test_a_repair_entry_queued_last_starts_before_earlier_pending_entries(common):
+    open_area(common, "pkg:packages/cli")
+    reader = trailers_of({"r-1": "pkg:packages/cli"})
+    for ids, me in ((["a-1"], "one"), (["b-1"], "two"), (["r-1"], "three")):
+        lq.enqueue(common, ids, me, None, spawn=lambda _c: None, trailers=reader)
+    assert lq.fold(common)[3]["repairs"] == ["pkg:packages/cli"]
+    runs = FakeRuns()
+    assert lq.drain(common, runs.batch, runs.then) == 0
+    assert runs.calls == [["r-1"], ["a-1"], ["b-1"]], "the repair runs first, the rest in FIFO"
+
+
+def test_repairs_run_in_the_order_they_were_queued_and_all_counts(common):
+    open_area(common, "pkg:x")
+    reader = trailers_of({"r-1": "all", "r-2": "pkg:x"})
+    for ids, me in ((["a-1"], "one"), (["r-1"], "two"), (["r-2"], "three")):
+        lq.enqueue(common, ids, me, None, spawn=lambda _c: None, trailers=reader)
+    runs = FakeRuns()
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.calls == [["r-1"], ["r-2"], ["a-1"]]
+
+
+def test_control_a_repair_of_an_area_not_open_keeps_fifo_order(common):
+    open_area(common, "pkg:x")
+    reader = trailers_of({"r-1": "pkg:y"})
+    for ids, me in ((["a-1"], "one"), (["b-1"], "two"), (["r-1"], "three")):
+        lq.enqueue(common, ids, me, None, spawn=lambda _c: None, trailers=reader)
+    runs = FakeRuns()
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.calls == [["a-1"], ["b-1"], ["r-1"]]
+
+
+def test_control_no_marker_keeps_fifo_order(common):
+    reader = trailers_of({"r-1": "all"})
+    for ids, me in ((["a-1"], "one"), (["r-1"], "two")):
+        lq.enqueue(common, ids, me, None, spawn=lambda _c: None, trailers=reader)
+    runs = FakeRuns()
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.calls == [["a-1"], ["r-1"]], "with nothing open, `all` repairs nothing"
+
+
+def test_a_merged_batch_picks_the_repair_entry_first(common):
+    open_area(common, "pkg:x")
+    reader = trailers_of({"r-1": "pkg:x"})
+    lq.enqueue(common, ["a-1"], "me", None, spawn=lambda _c: None, trailers=reader)
+    lq.enqueue(common, ["r-1"], "me", None, spawn=lambda _c: None, trailers=reader)
+    runs = FakeRuns()
+    lq.drain(common, runs.batch, runs.then)
+    assert runs.calls == [["r-1", "a-1"]]
+
+
+def test_repair_flag_on_an_area_not_open_is_refused_with_the_open_list(common, capsys):
+    open_area(common, "pkg:packages/www", "pkg:packages/cli")
+    assert lq.cmd_queue(["--queue", "a-1", "--repair", "pkg:packages/wwww"], "me", common) == 1
+    err = capsys.readouterr().err
+    assert "--repair pkg:packages/wwww" in err, err
+    assert "pkg:packages/cli, pkg:packages/www" in err, err
+    assert lq.fold(common) == {}, "nothing is queued"
+    (common / "rediacc-land-green.json").unlink()
+    assert lq.cmd_queue(["--queue", "a-1", "--repair", "all"], "me", common) == 1
+    assert "no area open" in capsys.readouterr().err
+    assert lq.cmd_queue(["--queue", "a-1", "--repair"], "me", common) == 1
+    assert "--repair takes an open area or all" in capsys.readouterr().err
+
+
+def test_repair_flag_entry_goes_first_and_hands_the_batch_its_area(common, monkeypatch, tmp_path):
+    open_area(common, "pkg:packages/www")
+    monkeypatch.setenv("REDIACC_LAND_REPAIR", '{"stale": "pkg:other"}')
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None)
+    assert (
+        lq.cmd_queue(
+            ["--queue", "loc-1", "--repair", "pkg:packages/www"],
+            "two",
+            common,
+            spawn=lambda _c: None,
+        )
+        == 0
+    )
+    entry = lq.fold(common)[2]
+    assert (entry["repair"], entry["repairs"]) == ("pkg:packages/www", ["pkg:packages/www"])
+    seen = []
+    lq.drain(common, lambda e, _p: seen.append(e) or 0, FakeRuns().then)
+    assert [e["ids"] for e in seen] == [["loc-1"], ["a-1"]]
+    assert seen[0]["flagged_repairs"] == {"loc-1": "pkg:packages/www"}
+    assert seen[1]["flagged_repairs"] == {}
+    calls = _capture_run(monkeypatch)
+    lq.default_batch(seen[0], tmp_path / "x.log")
+    lq.default_batch(seen[1], tmp_path / "y.log")
+    assert json.loads(calls[0][1]["REDIACC_LAND_REPAIR"]) == {"loc-1": "pkg:packages/www"}
+    assert "REDIACC_LAND_REPAIR" not in calls[1][1], "an inherited value never reaches a batch"
+
+
+def test_a_lease_deferred_on_an_area_is_retried_after_its_repair_lands(common):
+    open_area(common, "pkg:x")
+    records = common / "rediacc-worktrees"
+    records.mkdir()
+    for lease_id in ("a-1", "b-1"):
+        (records / ("%s.json" % lease_id)).write_text("{}")
+    calls = []
+
+    def batch(entry, path):
+        calls.append(entry["ids"])
+        with open(path, "a", encoding="utf-8") as out:
+            for lease_id in entry["ids"]:
+                if lease_id == "r-1":
+                    out.write("step picks r-1 rc=0\n")
+                    (common / "rediacc-land-green.json").write_text(
+                        json.dumps({"sha": "", "known": {}, "open_delta": {}})
+                    )
+                elif "r-1" in entry["ids"] or not lq.open_areas(common):
+                    out.write("step picks %s rc=0\n" % lease_id)
+                elif lease_id == "a-1":
+                    out.write(
+                        "deferred: lease a-1 touches the open area pkg:x (gate(s) g:pkg:x) and waits for that area's repair batch (no repair item recorded); the trailer `Land-Repair: pkg:x` admits a repair lease\n"
+                    )
+                else:
+                    out.write("deferred: lease b-1: pick conflict in f.txt\n")
+        return 1 if any(i != "r-1" for i in entry["ids"]) and lq.open_areas(common) else 0
+
+    lq.enqueue(common, ["a-1", "b-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1", "b-1"]]
+    assert set(lq.deferred_leases(common)) == {"a-1", "b-1"}
+    lq.enqueue(common, ["r-1"], "two", None, spawn=lambda _c: None, repair="pkg:x")
+    lq.drain(common, batch, FakeRuns().then)
+    assert calls == [["a-1", "b-1"], ["r-1"], ["a-1"]], "only the area hold is released"
+    entries = lq.fold(common)
+    assert entries[3]["me"] == "one"
+    assert "pkg:x closed" in entries[3]["requeued"]
+    assert set(lq.deferred_leases(common)) == {"b-1"}, "a conflict waits for its own requeue"
+
+
+def test_control_a_deferred_lease_whose_area_stays_open_is_not_requeued(common):
+    open_area(common, "pkg:x")
+    (common / "rediacc-worktrees").mkdir()
+    (common / "rediacc-worktrees" / "a-1.json").write_text("{}")
+
+    def batch(_entry, path):
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("deferred: lease a-1 touches the open area pkg:x (gate(s) g) and waits\n")
+        return 1
+
+    lq.enqueue(common, ["a-1"], "one", None, spawn=lambda _c: None, trailers=trailers_of({}))
+    lq.drain(common, batch, FakeRuns().then)
+    assert list(lq.fold(common)) == [1], "nothing requeued while the area is open"
+    assert set(lq.deferred_leases(common)) == {"a-1"}
