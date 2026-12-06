@@ -199,6 +199,13 @@
     "errorRequiredEmail": "يرجى إدخال بريدك الإلكتروني."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "تحدث إلى المبيعات"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "احصل على الملخص التقني",

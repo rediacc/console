@@ -93,6 +93,8 @@ const CLIENT_KEY_PATHS: Record<BundleName, readonly string[]> = {
     'footer',
     'navigation',
     'newsletter',
+    // The savings calculator's contact-sales line above 40 servers, rendered by SPRoiCalculator through useTranslation.
+    'pages.pricing.finalCta.buttons.talkToSales',
     'pages.solutionPages.leadMagnetButton',
     'pages.solutionPages.leadMagnetModal',
     'pages.solutionPages.*.hero.title',

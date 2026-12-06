@@ -199,6 +199,13 @@
     "errorRequiredEmail": "请填写您的电子邮箱。"
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "联系销售"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "获取技术简报",

@@ -199,6 +199,13 @@
     "errorRequiredEmail": "Palun sisestage oma e-posti aadress."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Räägi müügitiimiga"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Hangi tehniline ülevaade",

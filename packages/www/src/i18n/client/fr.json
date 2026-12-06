@@ -199,6 +199,13 @@
     "errorRequiredEmail": "Veuillez saisir votre adresse e-mail."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Parler aux commerciaux"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Obtenir la note technique",

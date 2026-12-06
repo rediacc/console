@@ -199,6 +199,13 @@
     "errorRequiredEmail": "Укажите, пожалуйста, адрес электронной почты."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Говорить с менеджером"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Получите технический обзор",

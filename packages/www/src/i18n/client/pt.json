@@ -199,6 +199,13 @@
     "errorRequiredEmail": "Por favor, introduza o seu e-mail."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Falar com Vendas"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Obter o briefing técnico",

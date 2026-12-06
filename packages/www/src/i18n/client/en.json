@@ -199,6 +199,13 @@
     "errorRequiredEmail": "Please enter your email address."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Talk to Sales"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Get the technical brief",

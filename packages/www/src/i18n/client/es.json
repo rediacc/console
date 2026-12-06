@@ -199,6 +199,13 @@
     "errorRequiredEmail": "Por favor, introduzca su correo electrónico."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Habla con Ventas"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Obtenga el informe técnico",

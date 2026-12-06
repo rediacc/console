@@ -199,6 +199,13 @@
     "errorRequiredEmail": "이메일 주소를 입력해 주세요."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "영업팀과 상담하기"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "기술 브리프 받기",

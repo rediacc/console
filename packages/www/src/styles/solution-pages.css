@@ -2441,6 +2441,14 @@ button.sp-illustration-trigger:focus-visible {
   margin-top: 8px;
 }
 
+/* Contact-sales line, shown instead of Rediacc cost above 40 servers */
+.sp-roi-contact-sales {
+  font-size: var(--font-size-xs);
+  color: var(--sp-text-muted-light);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .sp-roi-section {

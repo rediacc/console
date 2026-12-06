@@ -199,6 +199,13 @@
     "errorRequiredEmail": "Lütfen e-posta adresinizi girin."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Satışla Konuşun"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Teknik özeti edinin",

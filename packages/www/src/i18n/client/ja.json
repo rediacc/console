@@ -199,6 +199,13 @@
     "errorRequiredEmail": "メールアドレスをご入力ください。"
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "営業担当者に相談する"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "技術概要書を入手する",

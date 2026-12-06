@@ -199,6 +199,13 @@
     "errorRequiredEmail": "Inserisci il tuo indirizzo email."
   },
   "pages": {
+    "pricing": {
+      "finalCta": {
+        "buttons": {
+          "talkToSales": "Parla con il team sales"
+        }
+      }
+    },
     "solutionPages": {
       "leadMagnetButton": {
         "title": "Scarichi il documento tecnico",
