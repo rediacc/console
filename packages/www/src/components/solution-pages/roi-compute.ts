@@ -46,13 +46,15 @@ export interface RoiInputs {
 }
 
 export interface RoiOutputs {
-  annualSavings: number;
+  annualSavings: number | null;
   paybackMonths: number;
   threeYearRoiPct: number;
 
   currentAnnualTco: number;
-  rediaccAnnualTco: number;
-  tcoSavings: number;
+  rediaccAnnualTco: number | null;
+  tcoSavings: number | null;
+  /** True for fleets past the Business licence range: Enterprise has no public price, so Rediacc cost and the figures built on it are withheld. */
+  contactSales: boolean;
 
   devProductivityHours: number;
   devProductivityDollars: number;
@@ -152,15 +154,15 @@ function inferCompanySize(servers: number): CompanySize {
 
 /**
  * The yearly Rediacc licence bill for a fleet: one floating licence per server, priced at the
- * cheapest edition whose licence range holds the fleet (Professional 1-5, Business 1-39,
- * Enterprise beyond), read from PLAN_PRICING so the calculator never carries its own price.
+ * cheapest edition whose licence range holds the fleet (Professional 1-5, Business 1-39),
+ * read from PLAN_PRICING so the calculator never carries its own price. Fleets past the
+ * Business range are Enterprise, which is quoted ("Custom" on the pricing page): null.
  */
-export function rediaccAnnualLicenseUsd(servers: number): number {
-  let edition: 'PROFESSIONAL' | 'BUSINESS' | 'ENTERPRISE' = 'ENTERPRISE';
+export function rediaccAnnualLicenseUsd(servers: number): number | null {
+  let edition: 'PROFESSIONAL' | 'BUSINESS' = 'BUSINESS';
+  if (servers > (PLAN_FLOATING_LICENCES.BUSINESS.max ?? Number.POSITIVE_INFINITY)) return null;
   if (servers <= (PLAN_FLOATING_LICENCES.PROFESSIONAL.max ?? Number.POSITIVE_INFINITY))
     edition = 'PROFESSIONAL';
-  else if (servers <= (PLAN_FLOATING_LICENCES.BUSINESS.max ?? Number.POSITIVE_INFINITY))
-    edition = 'BUSINESS';
   return (servers * PLAN_PRICING[edition].annualPriceCents) / 100;
 }
 
@@ -193,9 +195,11 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
   const rediaccAdminCost = adminFte * 0.3 * adminHourlyRate * 2080;
   const rediaccMaintenance = servers * 8 * adminHourlyRate;
   const rediaccLicense = rediaccAnnualLicenseUsd(servers);
-  const rediaccAnnualTco = rediaccLicense + rediaccAdminCost + rediaccMaintenance;
+  const contactSales = rediaccLicense === null;
+  const rediaccAnnualTco =
+    rediaccLicense === null ? null : rediaccLicense + rediaccAdminCost + rediaccMaintenance;
 
-  const tcoSavings = currentAnnualTco - rediaccAnnualTco;
+  const tcoSavings = rediaccAnnualTco === null ? null : currentAnnualTco - rediaccAnnualTco;
 
   // --- Dev Productivity (research Section 6.3) ---
   const provisioningSavedHours =
@@ -228,18 +232,24 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
 
   // --- Summary ---
   const annualSavings =
-    tcoSavings +
-    devProductivityDollars +
-    drSavings +
-    storageSavings +
-    bandwidthSavings +
-    complianceSavings +
-    insuranceSavings;
-  const investment = rediaccAnnualTco;
+    tcoSavings === null
+      ? null
+      : tcoSavings +
+        devProductivityDollars +
+        drSavings +
+        storageSavings +
+        bandwidthSavings +
+        complianceSavings +
+        insuranceSavings;
+  const investment = rediaccAnnualTco ?? 0;
   const paybackMonths =
-    annualSavings > 0 ? Math.max(1, Math.round((investment / annualSavings) * 12)) : 0;
+    annualSavings !== null && annualSavings > 0
+      ? Math.max(1, Math.round((investment / annualSavings) * 12))
+      : 0;
   const threeYearRoiPct =
-    investment > 0 ? Math.round(((annualSavings * 3 - investment) / investment) * 100) : 0;
+    annualSavings !== null && investment > 0
+      ? Math.round(((annualSavings * 3 - investment) / investment) * 100)
+      : 0;
 
   return {
     annualSavings,
@@ -248,6 +258,7 @@ export function computeRoi(inputs: RoiInputs): RoiOutputs {
     currentAnnualTco,
     rediaccAnnualTco,
     tcoSavings,
+    contactSales,
     devProductivityHours: provisioningSavedHours,
     devProductivityDollars,
     provisioningReduction,
