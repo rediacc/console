@@ -11,11 +11,14 @@ This is trap `wake-timer-timeout-above-sleep` in docs/agent-reference/TRAPS.md, 
 
 WHAT COUNTS AS AN ARM. Only a command bash would RUN, as `shellscan.every_run` finds it: `python3 [opts] <path>/wl_wake.py ...` or the file run by path, at any depth (a `bash -c` payload, a heredoc fed to a shell, a substitution). A heredoc read by `cat`, an `echo`, a `grep wl_wake.py`, or a commit message naming the file runs nothing and is not judged. An arm is a run whose first operand is a session prefix (`wl_wake.SESSION_RE`) or a word holding an expansion this walk cannot know; `wl_wake.py --help` and any other first word make the script print its usage and exit 2 without sleeping, so they pass.
 
+`--owed-ok '<reason>'` IS AN ARM. wl_wake.py's `main` records the reason (a ticked worklist item and the sidecar the Yield guard reads) and then goes on to arm and sleep like any other arm, so it is judged as one: in the foreground it would hold the turn for the whole sleep. The refusal's suggested command keeps `--owed-ok` and its reason, since the form without them exits OWED_RC unarmed while staffing is owed (2026-12-06: the Yield guard's printed escape, run in the foreground, was refused and the suggested form dropped the reason).
+
 UNKNOWN MINUTES REQUIRE THE CEILING. `--minutes $N` cannot be read here, so the arm must carry `wl_wake.HARNESS_MAX_MS`, the one timeout that covers every legal sleep. Guessing the default would admit the exact failure this guard exists for.
 """
 
 import math
 import re
+import shlex
 
 from rediacc_hooks import hookio, shellscan, syspath
 from rediacc_hooks.guards import tables
@@ -98,6 +101,14 @@ def _minutes(operands, wl_wake):
         return None
 
 
+def _owed_ok(operands):
+    """The `--owed-ok` reason as wl_wake.py reads it (the word after the flag), None when the flag is absent or carries no word."""
+    if "--owed-ok" not in operands:
+        return None
+    at = operands.index("--owed-ok")
+    return operands[at + 1] if at + 1 < len(operands) else None
+
+
 def _timeout(ev):
     """The Bash call's `timeout` as (raw, ms, present): present is False only when the key is missing from tool_input (an explicit null is present, with raw None), and ms is None unless raw is a finite number."""
     doc = ev.doc
@@ -152,10 +163,16 @@ def run(ev):
             "it shares the call with %s, so the task's exit is tied to that work and the Stop hook "
             "reads the whole task as a timer" % ", ".join("`%s`" % _label(r) for r in others[:3])
         )
+    owed_ok = _owed_ok(operands)
     if ev.flag("tool_input", "run_in_background") != "true":
         problems.append(
             "run_in_background is not true, so the timer is not a harness background task "
             "(in the foreground the call would block the turn for the whole sleep)"
+            + (
+                "; --owed-ok records its reason and then arms the timer, so it is an arm too"
+                if "--owed-ok" in operands
+                else ""
+            )
         )
     minutes = _minutes(operands, wl_wake)
     if any(w.startswith("--minutes=") for w in operands):
@@ -194,6 +211,8 @@ def run(ev):
         w == "--minutes" or w.startswith("--minutes=") for w in operands
     ):
         form += " --minutes %g" % minutes
+    if "--owed-ok" in operands:
+        form += " --owed-ok %s" % (shlex.quote(owed_ok) if owed_ok else "'<reason>'")
     ev.warn_raw(
         "BLOCKED: this wake-timer arm cannot wake the session:\n"
         + "".join("  - %s\n" % p for p in problems)

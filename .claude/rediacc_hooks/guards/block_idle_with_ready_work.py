@@ -4,6 +4,8 @@ WHY (operator order 2026-12-06). The Stop hook is the only BLOCKING home of `rea
 
 WHAT IS READ. `wl_wake.staffing_owed`, the one reader the wake timer's arm uses too, over the same `wl_writersnow` capacity model and messages the Stop hook prints; the refusal text is `wl_wake.owed_text`, the same order and the same exits. A pause (effort `off` with a `pause:` note) and the landing tree stand it down, as they stand the Stop hook down.
 
+A SUB-AGENT'S WAIT PASSES. Staffing is the lead session's duty: a background writer waiting on its own test run owes none of it, and refusing it with "WRITERS-NOW DUE" stalled a writer on 2026-12-06. The payload carries `agent_id` only on a sub-agent's tool call, never on a main-loop one (the same test `block_commit_on_main` uses, measured 2026-08-09), so a payload carrying it passes before the staffing read.
+
 THE ESCAPE IS RECORDED, NEVER SILENT. `wl_wake.py <me> --owed-ok '<reason>'` adds and ticks a worklist item carrying the reason, and admits a Yield for `wl_wake.OWED_OK_MIN` minutes.
 
 FAILS OPEN, LOUDLY. A reader that cannot be imported, or a read that fails, lets the wait through and names the failure on stderr: a wait refused over this guard's own breakage would trade the feature's failure for a worse one.
@@ -33,6 +35,8 @@ MESSAGE = (
 
 
 def run(ev):
+    if ev.field("agent_id"):
+        return hookio.ALLOW
     session = ev.field("session_id")
     if len(session) < 8:
         return hookio.ALLOW

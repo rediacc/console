@@ -6,7 +6,9 @@ Each payload runs through the real dispatcher in a subprocess, the guard alone a
 
 from __future__ import annotations
 
+import importlib
 import json
+import math
 import os
 import pathlib
 import sys
@@ -15,6 +17,7 @@ import time
 
 import _hookpath
 
+from rediacc_hooks import syspath
 from rediacc_hooks.guards import _harness
 
 DISPATCH = pathlib.Path(__file__).resolve().parents[1] / "dispatch.py"
@@ -28,6 +31,16 @@ ORDER = (
     "  - CL-A a1a1a1a1: plan-a A1"
 )
 NO_SESSION = {"tool_name": "Yield", "tool_input": {}}
+# A background writer's wait: the harness puts `agent_id` and `agent_type` on a sub-agent's tool call only.
+SUBAGENT = {
+    "tool_name": "Yield",
+    "tool_input": {},
+    "session_id": SESSION,
+    "agent_id": "a1b2c3d4e5f6",
+    "agent_type": "general-purpose",
+}
+# The same payload with the sub-agent marker removed is the lead's wait, still refused.
+LEAD = {k: v for k, v in SUBAGENT.items() if k not in ("agent_id", "agent_type")}
 
 
 def _run(tmp, state, argv=(STEM,), payload=None, owed_ok_age_s=None):
@@ -77,11 +90,53 @@ CASES = [
         {},
     ),
     ("no session id", {"order": ORDER}, False, "", {"payload": NO_SESSION}),
+    ("a sub-agent's wait with staffing owed", {"order": ORDER}, False, "", {"payload": SUBAGENT}),
+    (
+        "the same wait without the sub-agent marker",
+        {"order": ORDER},
+        True,
+        "STAFF READY WORK",
+        {"payload": LEAD},
+    ),
 ]
 
 
-def main():
+def _escape_through_wake_guard():
+    """The escape the refusal prints, run as printed with a reason filled in, through block_short_wake_timeout: refused in the foreground with a suggested form that keeps `--owed-ok` and its reason, admitted as its own background call at wl_wake's timeout."""
     fails = []
+    with tempfile.TemporaryDirectory() as tmp:
+        proc = _run(tmp, {"order": ORDER})
+    lines = [ln.strip() for ln in proc.stderr.splitlines() if "--owed-ok '<reason>'" in ln]
+    if not lines:
+        return ["the refusal prints no `--owed-ok '<reason>'` escape: %s" % proc.stderr[-300:]]
+    command = lines[-1].replace("'<reason>'", "'waiting on the gate run'")
+    syspath.on_sys_path(syspath.STOP_DIR)
+    wl_wake = importlib.import_module("wl_wake")
+
+    timeout = math.ceil(wl_wake.harness_timeout_ms(wl_wake.WAKE_DEFAULT_MIN))
+    for label, extra, refuse in (
+        ("foreground", {}, True),
+        ("background", {"run_in_background": True, "timeout": timeout}, False),
+    ):
+        payload = {"tool_name": "Bash", "tool_input": dict({"command": command}, **extra)}
+        got = _harness.run(
+            ["python3", str(DISPATCH), "block_short_wake_timeout"],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        where = "the printed escape %r, %s" % (command, label)
+        if got.returncode != (2 if refuse else 0):
+            fails.append("%s: rc=%d %s" % (where, got.returncode, got.stderr[-300:]))
+        if refuse and "--owed-ok 'waiting on the gate run'" not in got.stderr:
+            fails.append("%s: the suggested form drops --owed-ok: %s" % (where, got.stderr[-400:]))
+    return fails
+
+
+def main():
+    fails = _escape_through_wake_guard()
     for argv in ((STEM,), ("--chain", "pre-yield")):
         for label, state, refuse, needle, kw in CASES:
             with tempfile.TemporaryDirectory() as tmp:
@@ -105,7 +160,7 @@ def main():
         for f in fails:
             print("  " + f)
         return 1
-    print("%d case(s) passed; FAILURES: 0" % (2 * len(CASES)))
+    print("%d case(s) and 2 escape case(s) passed; FAILURES: 0" % (2 * len(CASES)))
     return 0
 
 

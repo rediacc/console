@@ -22,6 +22,8 @@ GUARD_ARGV = [sys.executable, DISPATCH, "block_short_wake_timeout"]
 ARM = "python3 .claude/hooks/stop/wl_wake.py d778be9d"
 INCIDENT = "python3 .claude/hooks/stop/wl_wake.py d778be9d --minutes 30 >/dev/null 2>&1 & true"
 OK = {"run_in_background": True, "timeout": 2400000}
+# The Yield guard's printed escape with a reason filled in: wl_wake.py records the reason, then arms and sleeps.
+OWED = ARM + " --owed-ok 'waiting on the gate run'"
 
 AMP = "shell `&`"
 SHARES = "shares the call"
@@ -118,7 +120,32 @@ CASES = [
         {"run_in_background": True, "timeout": "abc"},
         [INVALID, "'abc'"],
     ),
+    (
+        "--owed-ok in the foreground is an arm, and the form keeps the reason",
+        OWED,
+        {"timeout": 2400000},
+        [FG, "an arm too", "wl_wake.py d778be9d --owed-ok 'waiting on the gate run'"],
+    ),
+    (
+        "--owed-ok in the background with no timeout",
+        OWED,
+        {"run_in_background": True},
+        [SHORT, "--owed-ok 'waiting on the gate run'"],
+    ),
+    (
+        "--owed-ok with --minutes 60 under its timeout keeps both in the form",
+        OWED + " --minutes 60",
+        {"run_in_background": True, "timeout": 2400000},
+        [SHORT, "4200000", "--minutes 60 --owed-ok 'waiting on the gate run'"],
+    ),
+    (
+        "--owed-ok with no reason word keeps the placeholder",
+        ARM + " --owed-ok",
+        {},
+        [FG, "--owed-ok '<reason>'"],
+    ),
     # ---- the admitting direction ----
+    ("--owed-ok as its own background arm", OWED, OK, []),
     ("the correct arm", ARM, OK, []),
     ("the correct arm with a trailing newline", ARM + "\n", OK, []),
     (
