@@ -22,4 +22,4 @@ Body-Sig: 6734e7e40a6b4574
 Anchor: in-diff
 Claim: The import list now names `dohResolver` twice (added at line 9 and kept as context at line 13), a duplicate binding that is a SyntaxError in the ES module, so the whole test file fails to load and none of its tests run, contradicting the commit's claimed 'rc=0 (57 passed)'.
 Class: other
-Resolution: open
+Resolution: fixed b7e3dfb115868788fb6fd552bfaca232777b2870 | d778be9d 2026-12-06T14:07:20Z
