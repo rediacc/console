@@ -26,7 +26,7 @@ The levels, each a superset of the one before:
 No writer limit (operator ruling #3ca908ee, PLAN-unlimited-writers.md): no guard, Stop-hook check or lease-tool count caps live writers at any effort level; the harness concurrent-subagent ceiling is the only bound, and file ownership (`block_plan_concurrency`) still decides who edits what.
 
 ```stop-hook
-effort: off -- pause: operator ASKED:2026-12-06T21:21Z quiet while session 5646b51c writes the small-model-ai plans; back to on when it reports the plans committed
+effort: on -- operator ruling ASKED:2026-12-06T22:4xZ: back on 2 minutes after session 5646b51c reported its small-model-ai plans committed (39d7fc6d)
 ```
 
 ## In flight
@@ -34,13 +34,13 @@ effort: off -- pause: operator ASKED:2026-12-06T21:21Z quiet while session 5646b
 What the loop is working on now, rendered between the markers by `.claude/hooks/stop/wl_planqueue.py` (`refresh_inflight`) on every stop and on every `worklist.py --queue-set` or `--phase`. It is runtime state: rewritten only when it changes, never compared by `npm run check:ci-plan-record`, and a committed copy is a snapshot from its commit.
 
 <!-- queue:inflight:begin -->
-- Mode: effort off; judge off; cadence on; agent_hint off; agent_pushback off.
+- Mode: effort on; judge full; cadence on; agent_hint on; agent_pushback on.
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
 - Plans on the PR (1):
   - agent/plans/PLAN-ciquick-cpu.md -- 31 of 38 boxes ticked, the PR body's `Plan:` line
-- Work outside the PR's plans (8 epic(s)):
+- Work outside the PR's plans (9 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
@@ -49,8 +49,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1216 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 4 live (session d778be9d): worker:a46db12bab5d95068, worker:a91f2b2cd40c4e9dd, worker:a3c15ff6638aecbd6, worker:a85193405f5ac5dcb.
-- Leased items: 187: #015a4469 (worker:bf452feai, d778be9d), #021c84b2 (worker:bf452feai, d778be9d), #04318e31 (worker:land:d778be9d-730, d778be9d), #04c2746f (worker:land:d778be9d-741, d778be9d), #0501ed6a (worker:bf452feai, d778be9d), #053668bd (worker:bf452feai, d778be9d), #09bc1591 (worker:bf452feai, d778be9d), #0ae18715 (worker:land:d778be9d-738, d778be9d), #0e4a77f8 (worker:bf452feai, d778be9d), #11d664fa (worker:bf452feai, d778be9d), #129b8bbe (worker:bf452feai, d778be9d), #13246729 (worker:bf452feai, d778be9d), and 175 more.
+  - epic a43284ad, no plan, 3 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+- Writers: 3 live (session d778be9d): worker:a85193405f5ac5dcb, worker:a91f2b2cd40c4e9dd, worker:ae2c19b644ff6be78.
+- Leased items: 188: #015a4469 (worker:bf452feai, d778be9d), #021c84b2 (worker:bf452feai, d778be9d), #04318e31 (worker:land:d778be9d-730, d778be9d), #04c2746f (worker:land:d778be9d-741, d778be9d), #0501ed6a (worker:bf452feai, d778be9d), #053668bd (worker:bf452feai, d778be9d), #09bc1591 (worker:bf452feai, d778be9d), #0ae18715 (worker:land:d778be9d-738, d778be9d), #0e4a77f8 (worker:bf452feai, d778be9d), #11d664fa (worker:bf452feai, d778be9d), #129b8bbe (worker:bf452feai, d778be9d), #13246729 (worker:bf452feai, d778be9d), and 176 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
