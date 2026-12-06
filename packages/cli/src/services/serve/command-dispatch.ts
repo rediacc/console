@@ -610,7 +610,8 @@ export function withUnsavedWrite(
   result: ExecuteResult,
   writeFailure: string | undefined
 ): ExecuteResult {
-  if (!writeFailure || !result.success || result.errorCode) return result;
+  // A success that carries an errorCode of its own still did not save: the write refusal replaces it, because that is the code a caller must act on.
+  if (!writeFailure || !result.success) return result;
   return { ...result, success: false, exitCode: result.exitCode || 1, errorCode: writeFailure };
 }
 

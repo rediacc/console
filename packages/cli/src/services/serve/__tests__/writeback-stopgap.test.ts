@@ -112,6 +112,20 @@ describe('WB0: a config write the executor cannot save fails before the host job
     expect(withUnsavedWrite(ok, undefined)).toBe(ok);
   });
 
+  it('a success that already carries an errorCode still fails with the write code (review 44036f09.1)', () => {
+    const coded = {
+      success: true,
+      exitCode: 0,
+      durationMs: 1,
+      errorCode: 'SOME_NOTICE',
+    } satisfies ExecuteResult;
+    expect(withUnsavedWrite(coded, CONFIG_WRITE_UNAVAILABLE)).toMatchObject({
+      success: false,
+      exitCode: 1,
+      errorCode: CONFIG_WRITE_UNAVAILABLE,
+    });
+  });
+
   it('control: a state-only write under a request scope still applies in memory', async () => {
     const scope = createRequestConfigScope(sessionConfig());
     const context = { output: createOutputState(), stdout: [], stderr: [], config: scope };
