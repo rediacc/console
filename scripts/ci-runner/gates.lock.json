@@ -22310,6 +22310,9 @@
       "renet-bin",
       "build-artifacts"
     ],
+    "needs": [
+      "build:cli"
+    ],
     "paths": [
       ".ci/config/well-known.env",
       ".ci/rediacc_ci/__init__.py",
@@ -22354,6 +22357,9 @@
     "mutex": [
       "renet-bin",
       "build-artifacts"
+    ],
+    "needs": [
+      "build:cli"
     ],
     "paths": [
       ".npmrc",
