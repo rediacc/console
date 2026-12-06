@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 2 of 172 plans done, 2279 of 2935 boxes done (77%).
+Promoted: 2 of 172 plans done, 2280 of 2935 boxes done (77%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -189,7 +189,7 @@ Promoted: 2 of 172 plans done, 2279 of 2935 boxes done (77%).
 | 126 | PLAN-console-run-timings.md | 5/6 | 1 open |
 | 127 | PLAN-portal-shell.md | 7/8 | 1 open |
 | 128 | PLAN-chat-sync-share.md | 6/7 | 1 open |
-| 129 | PLAN-canary-on-clusters.md | 5/10 | 5 open |
+| 129 | PLAN-canary-on-clusters.md | 6/10 | 4 open |
 | 130 | PLAN-ai-security-fixes-mobile.md | 53/61 | 8 open |
 | 131 | PLAN-config-unlock-security.md | 60/70 | 10 open |
 | 132 | PLAN-agent-tree-lifecycle.md | 6/7 | 1 open |
