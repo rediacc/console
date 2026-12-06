@@ -78,7 +78,7 @@ const NAV_CONFIG = 'lib/nav-config.ts';
 const SETTINGS_TAB_ROUTE = '/account/settings/:tab/:sub?';
 
 /** The number of entries in the exemption file. Lower it as debt is paid; raise it only together with a new debt entry that names the box that pays it (the config file's own rule), never to absorb an undocumented page. */
-export const CEILING = 4;
+export const CEILING = 6;
 const KINDS = ['redirect', 'fallback', 'no-header', 'pending-doc'] as const;
 type Kind = (typeof KINDS)[number];
 const DEBT: Kind[] = ['no-header', 'pending-doc'];

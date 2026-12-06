@@ -25,6 +25,18 @@
       "route": "/*",
       "kind": "fallback",
       "reason": "The catch-all not-found page (and the development-only crawler control pages); it documents nothing and renders no PageHeader."
+    },
+    {
+      "doc": "portal-runs",
+      "kind": "pending-doc",
+      "box": "T1",
+      "reason": "The English page is written (box A1 7cdf3f27 of PLAN-ui-findings-docs-proof.md); the 12 locale files land with box T1, the translation wave, and this entry goes with that commit."
+    },
+    {
+      "doc": "portal-run-detail",
+      "kind": "pending-doc",
+      "box": "T1",
+      "reason": "The English page is written (box A1 7cdf3f27 of PLAN-ui-findings-docs-proof.md); the 12 locale files land with box T1, the translation wave, and this entry goes with that commit."
     }
   ]
 }
