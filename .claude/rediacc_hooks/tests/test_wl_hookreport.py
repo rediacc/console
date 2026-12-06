@@ -16,6 +16,7 @@ import wl_hookreport as H
 import wl_resprofile
 import wl_ressample
 import wl_retro
+import wl_store
 import wl_trapfires
 
 from rediacc_hooks import dispatch
@@ -537,3 +538,31 @@ def test_rotation_falls_back_to_a_rename_without_hard_links_and_survives_a_vanis
         m.setattr(os, "link", gone)
         archive, _deleted = H.rotate(root, max_bytes=10, now=NOW + datetime.timedelta(seconds=5))
     assert archive is None
+
+
+def _lost_ledger_dir(monkeypatch):
+    def lost(_root):
+        raise RuntimeError("store root unreadable")
+
+    monkeypatch.setattr(wl_store, "ledger_dir", lost)
+
+
+def test_sf10_an_unlocatable_stop_ledger_directory_is_named_in_the_section(tree, monkeypatch):
+    """PLAN-silent-failure-sweep SF10: the locator used to answer None for any failure, and the section then read "no stop rows in the window" with no reason. It raises ReportError naming the exception, and the report builds with that reason in the section."""
+    _lost_ledger_dir(monkeypatch)
+    root, rows, trap = tree
+    with pytest.raises(H.ReportError, match="RuntimeError: store root unreadable"):
+        H.stop_ledger_dir(root)
+    text = H.report(root, rows=rows, trap_base=trap, receipts=[], now=NOW)
+    part = section(text, "Stop-check timing")
+    assert "no ledger directory" in part, part
+    assert "RuntimeError: store root unreadable" in part, part
+    assert "not counted" in part, part
+    # The rest of the report still builds, and the retro section carries it instead of "not built".
+    assert "block_loud" in section(text, "slow guards")
+
+
+def test_sf10_control_a_located_directory_adds_no_note(tree):
+    part = section(text_of(tree), "Stop-check timing")
+    assert H.NO_STOP_ROWS in part
+    assert "could not be located" not in part

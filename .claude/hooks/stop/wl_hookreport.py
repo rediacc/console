@@ -441,7 +441,14 @@ def report(root=CHECKOUT, rows=None, trap_base=None, receipts=None, now=None, st
             "  NOTE: %d receipt(s) did not read or parse and are not counted, so a failure in them is not visible: %s"
             % (len(skipped), ", ".join(skipped[:ROWS_SHOWN]))
         )
-    out += stop_section(stop_dir if stop_dir is not None else stop_ledger_dir(root), now=now)
+    stop_error = ""
+    if stop_dir is None:
+        try:
+            stop_dir = stop_ledger_dir(root)
+        except ReportError as exc:
+            # One section's locator must not cost the guard and gate sections above it, so the reason is printed in the section and the report still builds.
+            stop_error = str(exc)
+    out += stop_section(stop_dir, now=now, error=stop_error)
     return "\n".join(out)
 
 
@@ -449,14 +456,16 @@ def report(root=CHECKOUT, rows=None, trap_base=None, receipts=None, now=None, st
 
 
 def stop_ledger_dir(root=CHECKOUT):
-    """The stop-hook ledger directory of the checkout at `root` (wl_store.ledger_dir), or None when it cannot be located."""
+    """The stop-hook ledger directory of the checkout at `root` (wl_store.ledger_dir). Raises ReportError naming the exception when it cannot be located; `report` catches it and prints the reason in the Stop-check section. The None this used to answer made a lost store read as "no stop rows in the window"."""
     try:
         import wl_store
 
         return wl_store.ledger_dir(root)
-    # swallowed-failure-ok: None means the ledger directory cannot be located, and the timing report then skips its stop-pair rows; a Stop hook report must never raise on a missing optional module.
-    except Exception:
-        return None
+    except Exception as exc:
+        raise ReportError(
+            "the stop ledger directory could not be located (%s: %s)"
+            % (type(exc).__name__, str(exc)[:200])
+        ) from exc
 
 
 STOP_PAIR_SECONDS = 1800
@@ -531,15 +540,17 @@ def stop_summary(rows):
     }
 
 
-def stop_section(stop_dir, now=None):
-    """The report's Stop-check lines over `stop_dir`'s ledgers."""
+def stop_section(stop_dir, now=None, error=""):
+    """The report's Stop-check lines over `stop_dir`'s ledgers. `error` is the reason no directory could be located (`stop_ledger_dir`), printed as a NOTE so an unread ledger is never taken for a quiet one."""
     head = "\nStop-check timing (.stoptime and .blocklog rows, last %d days, %s):" % (
         STOP_WINDOW_DAYS,
         stop_dir or "no ledger directory",
     )
+    note = ["  NOTE: %s, so the stop rows are not counted and this section is no verdict" % error]
+    note = note if error else []
     got = stop_summary(stop_rows(stop_dir, now=now))
     if got is None:
-        return [head, "  " + NO_STOP_ROWS]
+        return [head, "  " + NO_STOP_ROWS, *note]
     lines = [
         head,
         "  stops: %d passing (%.1f s), %d blocked (%.1f s); stopP50Ms %s"
@@ -549,7 +560,7 @@ def stop_section(stop_dir, now=None):
         "  %-24s total %8.1f s  p50 %7d ms  p90 %7d ms  max %7d ms  (%d rows)" % row
         for row in got["segments"][:STOP_SEGMENTS_SHOWN]
     ]
-    return lines
+    return lines + note
 
 
 def retro_section(root=CHECKOUT):
