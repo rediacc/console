@@ -149,7 +149,7 @@ The setting: migration `NNNN_notice_popups_pref.sql` adds `notice_popups` (integ
 - [x] C1 [writer] `rdc vault status` per D7 in packages/cli/src/commands/config-remote.ts and packages/cli/src/adapters/remote-config-adapter.ts, English keys in en/cli.json; tests first: a reachable server prints cached and server version with author and time in table and JSON output, an unreachable one prints `serverVersion: unknown` and exits 0, and a device that cannot open the store keeps today's access message. Accept: `cd packages/cli && npx vitest run src/commands/__tests__/vault-status-head.test.ts` rc 0.
   Depends on: H2.
   Needs: none
-    (ticked) 2026-12-03T11:53:34Z by d778be9d: C1 rdc vault status prints the server head, landed as ede6ea221b, accept vault-status-head.test.ts rc 0 and tsc rc 0
+    (ticked) 2026-12-03T11:53:34Z by d778be9d: C1 `rdc vault status` prints the server head, landed as ede6ea221b, accept vault-status-head.test.ts rc 0 and tsc rc 0
 - [x] C2 [writer] Offline and 409 wording per D7 in remote-cache.ts, remote-config-errors.ts and resource-state.ts, English keys in en/cli.json; tests first: the offline warning says the server's current version is unknown, `RemoteVersionConflictError` keeps the structured body, and the exhausted message names the server version, its author and age, and `rdc vault refresh`. Accept: `cd packages/cli && npx vitest run src/services/config/__tests__/remote-conflict-head.test.ts` rc 0.
   Depends on: M2, H2.
   Needs: none

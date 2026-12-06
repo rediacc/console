@@ -512,7 +512,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
-| `agent/plans/PLAN-config-change-awareness.md` | approved | 211 | 6 | 14 | 39747 |
+| `agent/plans/PLAN-config-change-awareness.md` | approved | 211 | 6 | 14 | 39749 |
 | `agent/plans/PLAN-config-editor.md` | approved | 47 | 2 | 7 | 10829 |
 | `agent/plans/PLAN-config-modes.md` | approved | 275 | 10 | 24 | 49449 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 208 | 2 | 8 | 25818 |
