@@ -105,14 +105,20 @@ function pause(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
+const OTHER_RUN_REFUSAL = 'otherRun refuses a pool outside its root';
+
 /** A second live run on the pool: a broker that holds its run marker (and `take` tokens) until `stop()`. */
-function otherRun(env: NodeJS.ProcessEnv, take: number): { stop: () => void } {
+function otherRun(env: NodeJS.ProcessEnv, take: number, root: string): { stop: () => void } {
   const pool = env.REDIACC_CORE_LEASE_DIR;
-  // Refused rather than defaulted: an empty pool would put the output at `../broker-N.out` under the process cwd, outside the mkdtemp root.
-  if (!pool)
-    throw new Error('otherRun needs REDIACC_CORE_LEASE_DIR set to a pool under the mkdtemp root');
+  // Refused rather than defaulted: an unset pool would put the output at `../broker-N.out` under the process cwd, and a
+  // pool outside root would put it beside that pool; either way outside the mkdtemp root the declaration below names.
+  const rel = pool ? path.relative(root, pool) : '';
+  if (!pool || rel === '' || rel.startsWith('..') || path.isAbsolute(rel))
+    throw new Error(
+      `${OTHER_RUN_REFUSAL}: REDIACC_CORE_LEASE_DIR=${pool ?? '(unset)'}, root ${root}`
+    );
   const out = path.join(pool, '..', `broker-${take}.out`);
-  // tree-write: safe the broker output sits beside the pool, and every pool is under the mkdtemp root of leaseControls
+  // tree-write: safe the pool is checked above to sit under root, so the output beside it does too
   const fd = fs.openSync(out, 'w');
   const child = spawn('python3', [LEASE_PY, 'broker', '--label', 'control'], {
     env,
@@ -196,7 +202,7 @@ function leaseControls(): void {
 
   // Beside one other live run on a 2-token pool the share is 1: three files asked for at 3 workers run one at a time.
   const shareEnv = leaseEnv(poolOf('share'), 2, { VITEST_MAX_WORKERS: '3' });
-  const other = otherRun(shareEnv, 0);
+  const other = otherRun(shareEnv, 0, root);
   const leased = runLeaseFixture(root, shareEnv, []);
   check(leased.rc === 0, `lease: the fixture passes under the leased setup (rc ${leased.rc})`);
   if (leased.rc !== 0) console.log(leased.out);
@@ -237,32 +243,43 @@ function leaseControls(): void {
     `lease CONTROL: a run naming no file holds the whole pool of 4 (rc ${all.rc}, free seen ${JSON.stringify(all.seen.map((r) => r.free))})`
   );
 
-  // An env with no pool is refused, never defaulted to a path under the cwd (review 21112612.1). The probe runs from a
-  // directory inside root, so a helper that still defaulted would write root/broker-0.out and the check would see it.
+  // An env with no pool, or a pool outside root, is refused before anything is written (reviews 21112612.1, 9a8261be.1-.2,
+  // 1d877026.1-.2). The unset probe runs from root/cwd-probe, where a cwd-relative `../broker-0.out` default would land at
+  // root/broker-0.out; the outside probe names a pool in a second mkdtemp dir, where a helper that trusted it would write.
   const probeCwd = path.join(root, 'cwd-probe');
   fs.mkdirSync(probeCwd, { recursive: true });
-  const before = process.cwd();
-  let refused = false;
-  let leaked: { stop: () => void } | undefined;
-  process.chdir(probeCwd);
-  try {
-    const noPool = { ...leaseEnv(poolOf('nopool'), 1) };
-    delete noPool.REDIACC_CORE_LEASE_DIR;
-    leaked = otherRun(noPool, 0);
-  } catch {
-    refused = true;
-  } finally {
-    process.chdir(before);
-  }
-  leaked?.stop();
+  const outside = fs.mkdtempSync(path.join(shared('vitest-core-lease-outside-'), 'case-'));
+  const refusal = (env: NodeJS.ProcessEnv): string => {
+    const before = process.cwd();
+    process.chdir(probeCwd);
+    try {
+      otherRun(env, 0, root).stop();
+      return '(not refused)';
+    } catch (err) {
+      return err instanceof Error ? err.message : String(err);
+    } finally {
+      process.chdir(before);
+    }
+  };
+  const noPool = { ...leaseEnv(poolOf('nopool'), 1) };
+  delete noPool.REDIACC_CORE_LEASE_DIR;
+  const unsetSays = refusal(noPool);
   check(
-    refused && !fs.existsSync(path.join(root, 'broker-0.out')),
-    'lease CONTROL: the broker helper refuses an env with no pool instead of writing beside the cwd'
+    unsetSays.startsWith(OTHER_RUN_REFUSAL) &&
+      !fs.existsSync(path.join(root, 'broker-0.out')) &&
+      !fs.existsSync(path.join(probeCwd, 'broker-0.out')),
+    `lease CONTROL: the broker helper refuses an env with no pool and writes nothing beside the cwd (${unsetSays})`
   );
+  const outsideSays = refusal(leaseEnv(path.join(outside, 'pool'), 1));
+  check(
+    outsideSays.startsWith(OTHER_RUN_REFUSAL) && !fs.existsSync(path.join(outside, 'broker-0.out')),
+    `lease CONTROL: the broker helper refuses a pool outside its root and writes nothing there (${outsideSays})`
+  );
+  fs.rmSync(outside, { recursive: true, force: true });
 
   // A full pool: the bounded wait ends at one unleased worker.
   const fullEnv = leaseEnv(poolOf('full'), 2);
-  const hog = otherRun(fullEnv, 2);
+  const hog = otherRun(fullEnv, 2, root);
   const short = holdCoreLease({ env: fullEnv, cwd: root, waitSeconds: 1 });
   check(
     short.state === 'short' && short.workers === 1,
