@@ -115,6 +115,7 @@ import {
 } from './lanes';
 import { learnedSelftest } from './learned-selftest';
 import { grantFromEnv, leaseClientSelftest, openLease, type RunnerLease } from './lease-client';
+import { narrowRecordSelftest, recordLeaseNarrow } from './narrow-record';
 import { publicKeyLines, seedPublicKeys, seedReceipt, seedTypecheckCache } from './lease-seed';
 import {
   cappedChanged,
@@ -5250,6 +5251,8 @@ async function selftest(): Promise<number> {
   for (const f of cloneCheck.failures) require_(false, `quick-clone: ${f}`);
   const learned = await learnedSelftest();
   for (const f of learned.failures) require_(false, `learned: ${f}`);
+  const narrowRecord = narrowRecordSelftest(os.tmpdir());
+  for (const f of narrowRecord.failures) require_(false, `narrow-record: ${f}`);
   for (const row of learned.table) process.stdout.write(`ci-runner: ${row}\n`);
 
   // THE ACCOUNT PER-UNIT CARRY (PLAN-ciquick-gate-contract K7): one changed vitest file re-runs one unit, an unrelated change carries all. Its controls print their own ok/FAIL lines; a non-zero return is one failure here.
@@ -5278,6 +5281,7 @@ async function selftest(): Promise<number> {
     ledgerCheck,
     streamCheck,
     learned,
+    narrowRecord,
   ].reduce((n, r) => n + r.assertions, timeoutAssertions + accountCarry.assertions);
   const total = requireCount + subAssertions;
   const ownCount = requireCount;
@@ -8245,6 +8249,23 @@ async function main(): Promise<number> {
     );
   }
   const finalExit = mergeVerdicts(results, exitCode, {}, carry).exitCode;
+  // THE LEASE NARROW RECORD (narrow-record.ts, operator rulings #8c525042 #9f7d2560): the land queue admits a lease only on a green narrow record of its current tree.
+  if (opts.narrow && !synthetic) {
+    const written = recordLeaseNarrow({
+      root: REPO_ROOT,
+      tree: receiptTree(headTreeAtStart, headTreeNow()),
+      stable: dirtyAtEnd === dirtyAtStart,
+      runExit: finalExit,
+      selected: selection.ids,
+      results,
+      lockRows: lock,
+      exempt: exemptIdsOf(
+        gitTry(['show', `${headTreeAtStart || 'HEAD'}:${CARRY_EXEMPT_REL}`]) ?? null
+      ),
+      warn: (line) => process.stderr.write(line),
+    });
+    if (written !== undefined) humanOut(`ci-runner: lease narrow record written to ${written}\n`);
+  }
   events.emit({
     ev: 'run-end',
     run: runId,
