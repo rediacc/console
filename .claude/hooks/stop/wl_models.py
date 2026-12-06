@@ -56,3 +56,12 @@ def _load():
 def haiku_model() -> str:
     """The Haiku id, resolved on first CALL, not at import: the stop-hook edit check imports every module inside a temp root that holds no .ci tree, and an import-time read crashed it there."""
     return _load().CLAUDE_HAIKU_MODEL
+
+
+# The `claude` CLI's family alias, which the CLI resolves to its current Sonnet. The registry holds no Sonnet id (`.ci/config/well-known.env` declares WK_CLAUDE_HAIKU_MODEL only), and a dated id typed here would be the second source `check:ci-literal-sources` refuses; the alias is no id at all, so an upgrade edits nothing.
+SONNET_ALIAS = "sonnet"
+
+
+def sonnet_model() -> str:
+    """The model the landing judge (wl_boxjudge, agent/plans/PLAN-box-lease-binding.md D4) runs on: weighing a box's clauses against a diff is the judgement model-routing.md keeps away from Haiku."""
+    return SONNET_ALIAS

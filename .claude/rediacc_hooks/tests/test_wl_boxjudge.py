@@ -1,0 +1,340 @@
+"""The landing judge of one plan box (agent/plans/PLAN-box-lease-binding.md D4, box BB4).
+
+`wl_boxjudge` reads a box's landed diff, limited to the box's `Owns:` globs, with its Accept results, asks one schema-constrained model call for a verdict, and lets code decide: a tick needs every Accept command at rc 0, every clause covered by trailers or progress rows, and a validated `tick` whose `met` clauses all anchor on a line of the supplied diff. Every model call here is a fake (`call=`) or a stub `claude` on PATH; no test spends a token.
+
+Control: with the anchor check switched off, the answer whose anchor lies outside the diff ticks.
+"""
+
+from __future__ import annotations
+
+import json
+import pathlib
+import subprocess
+import sys
+
+import pytest
+
+from rediacc_hooks.tests import wlfix
+
+J = wlfix.import_wl("wl_boxjudge")
+M = wlfix.import_wl("wl_models")
+
+BLOCK = (
+    "- [ ] Q1 [writer] add the greeting to src/app.py and keep docs untouched; tests first.\n"
+    "  Owns: src/**\n"
+    "  Accept: `python3 -c pass` rc 0."
+)
+PLAN = "PLAN-judge-fixture.md"
+SIG = "abcd1234"
+
+
+def _git(repo, *argv):
+    done = subprocess.run(
+        ["git", "-C", str(repo), *argv], capture_output=True, text=True, check=True
+    )
+    return done.stdout.strip()
+
+
+@pytest.fixture
+def repo(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "config", "user.email", "t@example.invalid")
+    _git(root, "config", "user.name", "t")
+    (root / "src").mkdir()
+    (root / "src" / "app.py").write_text("def main():\n    return 0\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "base")
+    (root / "src" / "app.py").write_text(
+        "def main():\n    print('hello')\n    return 0\n", encoding="utf-8"
+    )
+    (root / "docs").mkdir()
+    (root / "docs" / "notes.md").write_text("outside the box\n", encoding="utf-8")
+    _git(root, "add", "-A")
+    _git(
+        root,
+        "commit",
+        "-q",
+        "-m",
+        "feat: greet\n\nPlan-Box: %s#%s clauses=all" % (PLAN, SIG),
+    )
+    return root
+
+
+def _input(repo, *, accept_rc=0, covered=True, cap=J.MAX_PROMPT):
+    sha = _git(repo, "rev-parse", "HEAD")
+    return J.build_input(
+        plan=PLAN,
+        sig=SIG,
+        block=BLOCK,
+        plan_owns=("**",),
+        commits=[J.Landed(sha=sha, repo=str(repo))],
+        accept=[J.Accept(command="python3 -c pass", rc=accept_rc, output="ok")],
+        covered=covered,
+        cap=cap,
+    )
+
+
+def _answer(anchor="src/app.py:2", verdict="tick"):
+    return {
+        "verdict": verdict,
+        "clauses": [{"clause": "add the greeting", "state": "met", "anchor": anchor}],
+        "remaining": "",
+        "note": "the greeting is printed",
+        "owed": "code",
+    }
+
+
+class FakeModel:
+    """The model seam: records each prompt and answers with a canned (structured, why, cost)."""
+
+    def __init__(self, structured=None, why=""):
+        self.structured = structured
+        self.why = why
+        self.prompts = []
+
+    def __call__(self, prompt, **_kw):
+        self.prompts.append(prompt)
+        return self.structured, self.why, {"usd": 0.01, "calls": 1, "seconds": 0.1}
+
+
+def _judge(inp, fake, tmp_path):
+    return J.judge(inp, call=fake, cache_dir=tmp_path / "cache")
+
+
+# ---------------------------------------------------------------- the input builder
+
+
+def test_the_diff_is_limited_to_the_box_owns_and_names_the_rest(repo):
+    inp = _input(repo)
+    assert "src/app.py" in inp.diff
+    assert "print('hello')" in inp.diff
+    assert "outside the box" not in inp.diff
+    assert inp.outside == ("docs/notes.md",)
+    assert ("src/app.py", 2) in inp.anchors
+    assert not inp.capped
+    prompt = J.render_prompt(inp)
+    assert "docs/notes.md" in prompt
+    assert BLOCK.splitlines()[0] in prompt
+    assert "python3 -c pass" in prompt
+    assert "rc=0" in prompt
+
+
+def test_the_plan_owns_serves_a_box_with_no_owns_line(repo):
+    sha = _git(repo, "rev-parse", "HEAD")
+    inp = J.build_input(
+        plan=PLAN,
+        sig=SIG,
+        block=BLOCK.replace("  Owns: src/**\n", ""),
+        plan_owns=("docs/**",),
+        commits=[J.Landed(sha=sha, repo=str(repo))],
+        accept=[],
+        covered=True,
+    )
+    assert "outside the box" in inp.diff
+    assert "print('hello')" not in inp.diff
+    assert inp.outside == ("src/app.py",)
+
+
+def test_the_cap_cuts_the_diff_and_marks_it(repo):
+    inp = _input(repo, cap=len(J.render_prompt(_input(repo))) - 40)
+    assert inp.capped
+    assert J.CUT_MARK in inp.diff
+    assert len(J.render_prompt(inp)) <= len(J.render_prompt(_input(repo)))
+
+
+def test_accept_output_keeps_its_last_two_thousand_characters():
+    acc = J.Accept(command="x", rc=0, output="a" * 5000 + "TAIL")
+    assert J.clip_accept(acc).output.endswith("TAIL")
+    assert len(J.clip_accept(acc).output) == J.ACCEPT_TAIL
+
+
+# ---------------------------------------------------------------- the three-condition rule
+
+
+def test_a_tick_with_valid_anchors_accept_rc0_and_covered_clauses_ticks(repo, tmp_path):
+    got = _judge(_input(repo), FakeModel(_answer()), tmp_path)
+    assert got.outcome == "tick", got
+    assert got.clauses[0]["state"] == "met"
+    assert "fileline:src/app.py:2" in J.evidence_pointers(got)
+
+
+def test_an_anchor_outside_the_diff_demotes_the_tick_to_partial(repo, tmp_path):
+    got = _judge(_input(repo), FakeModel(_answer(anchor="docs/notes.md:1")), tmp_path)
+    assert got.outcome == "partial"
+    assert got.clauses[0]["state"] == "unverifiable"
+    assert got.model_verdict == "tick"
+
+
+def test_an_anchor_on_a_line_the_diff_does_not_show_demotes(repo, tmp_path):
+    got = _judge(_input(repo), FakeModel(_answer(anchor="src/app.py:40")), tmp_path)
+    assert got.outcome == "partial"
+
+
+def test_an_accept_command_at_rc1_demotes_the_tick_to_partial(repo, tmp_path):
+    got = _judge(_input(repo, accept_rc=1), FakeModel(_answer()), tmp_path)
+    assert got.outcome == "partial"
+    assert got.owed == "code"
+    assert any("python3 -c pass" in r for r in got.remaining)
+
+
+def test_an_uncovered_clause_demotes_the_tick_to_partial(repo, tmp_path):
+    got = _judge(_input(repo, covered=False), FakeModel(_answer()), tmp_path)
+    assert got.outcome == "partial"
+    assert any("trailer" in r for r in got.remaining)
+
+
+def test_a_capped_diff_never_ticks(repo, tmp_path):
+    inp = _input(repo, cap=len(J.render_prompt(_input(repo))) - 40)
+    got = _judge(inp, FakeModel(_answer()), tmp_path)
+    assert got.outcome == "partial"
+    assert any("cap" in r for r in got.remaining)
+
+
+def test_a_clause_from_the_clause_map_the_answer_omits_demotes(repo, tmp_path):
+    sha = _git(repo, "rev-parse", "HEAD")
+    inp = J.build_input(
+        plan=PLAN,
+        sig=SIG,
+        block=BLOCK,
+        plan_owns=("**",),
+        commits=[J.Landed(sha=sha, repo=str(repo))],
+        accept=[],
+        covered=True,
+        clauses=[{"id": "c1", "text": "greet"}, {"id": "c2", "text": "test"}],
+    )
+    answer = _answer()
+    answer["clauses"][0]["clause"] = "c1"
+    got = _judge(inp, FakeModel(answer), tmp_path)
+    assert got.outcome == "partial"
+    assert any("c2" in r for r in got.remaining)
+
+
+def test_not_done_stays_not_done(repo, tmp_path):
+    ans = _answer(verdict="not-done")
+    ans["clauses"][0]["state"] = "unmet"
+    got = _judge(_input(repo), FakeModel(ans), tmp_path)
+    assert got.outcome == "not-done"
+
+
+# ---------------------------------------------------------------- unjudged
+
+
+def test_a_timeout_is_unjudged(repo, tmp_path):
+    got = _judge(_input(repo), FakeModel(None, "model call timed out after 180s"), tmp_path)
+    assert got.outcome == "unjudged"
+    assert "timed out" in got.why
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "not a dict",
+        {"verdict": "maybe", "clauses": [], "remaining": "", "note": ""},
+        {"verdict": "tick", "clauses": "all of them", "remaining": "", "note": ""},
+        {"verdict": "tick", "clauses": [{"state": "met"}], "remaining": "", "note": ""},
+    ],
+)
+def test_an_invalid_answer_is_unjudged(repo, tmp_path, bad):
+    got = _judge(_input(repo), FakeModel(bad), tmp_path)
+    assert got.outcome == "unjudged"
+    assert got.why
+
+
+def test_an_unjudged_answer_is_not_cached(repo, tmp_path):
+    fake = FakeModel(None, "model call timed out after 180s")
+    _judge(_input(repo), fake, tmp_path)
+    _judge(_input(repo), fake, tmp_path)
+    assert len(fake.prompts) == 2
+
+
+# ---------------------------------------------------------------- the cache
+
+
+def test_an_identical_second_call_makes_no_model_call(repo, tmp_path):
+    fake = FakeModel(_answer())
+    first = _judge(_input(repo), fake, tmp_path)
+    second = _judge(_input(repo), fake, tmp_path)
+    assert len(fake.prompts) == 1
+    assert second.cached
+    assert not first.cached
+    assert second.outcome == first.outcome == "tick"
+
+
+def test_a_changed_accept_result_misses_the_cache(repo, tmp_path):
+    fake = FakeModel(_answer())
+    _judge(_input(repo), fake, tmp_path)
+    _judge(_input(repo, accept_rc=1), fake, tmp_path)
+    assert len(fake.prompts) == 2
+
+
+def test_judge_many_runs_each_box_once(repo, tmp_path):
+    fake = FakeModel(_answer())
+    out = J.judge_many(
+        [_input(repo), _input(repo, accept_rc=1)], call=fake, cache_dir=tmp_path / "c"
+    )
+    assert [j.outcome for j in out] == ["tick", "partial"]
+
+
+# ---------------------------------------------------------------- control
+
+
+def test_control_without_the_anchor_check_the_bad_anchor_ticks(repo, tmp_path, monkeypatch):
+    monkeypatch.setattr(J, "anchor_in_diff", lambda _anchor, _anchors: True)
+    got = _judge(_input(repo), FakeModel(_answer(anchor="docs/notes.md:1")), tmp_path)
+    assert got.outcome == "tick"
+
+
+# ---------------------------------------------------------------- the real launch path, against a stub `claude`
+
+STUB = r"""#!/usr/bin/env python3
+import json, os, sys, time
+sys.stdin.read()
+with open(os.environ["STUB_SEEN"], "w") as fh:
+    json.dump(sys.argv[1:], fh)
+if os.environ.get("STUB_SLEEP"):
+    time.sleep(float(os.environ["STUB_SLEEP"]))
+print(json.dumps({"is_error": False, "total_cost_usd": 0.02, "structured_output": json.loads(os.environ["STUB_ANSWER"])}))
+"""
+
+
+@pytest.fixture
+def stub(tmp_path, monkeypatch):
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    script = bindir / "claude"
+    script.write_text(STUB, encoding="utf-8")
+    script.chmod(0o755)
+    seen = tmp_path / "seen.json"
+    monkeypatch.setenv(
+        "PATH", "%s:%s:/usr/bin:/bin" % (bindir, pathlib.Path(sys.executable).parent)
+    )
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setenv("STUB_SEEN", str(seen))
+    monkeypatch.setenv("STUB_ANSWER", json.dumps(_answer()))
+    return seen
+
+
+def test_the_real_call_is_tool_less_sonnet_with_the_budget(repo, tmp_path, stub):
+    got = J.judge(_input(repo), cache_dir=tmp_path / "cache")
+    assert got.outcome == "tick", got.why
+    argv = json.loads(stub.read_text())
+    assert argv[argv.index("--model") + 1] == M.sonnet_model()
+    assert argv[argv.index("--tools") + 1] == ""
+    assert argv[argv.index("--max-budget-usd") + 1] == "0.5"
+    assert json.loads(argv[argv.index("--json-schema") + 1]) == J.SCHEMA
+    assert got.cost
+    assert got.cost["usd"] == pytest.approx(0.02)
+
+
+@pytest.mark.usefixtures("stub")
+def test_the_real_call_timing_out_is_unjudged(repo, tmp_path, monkeypatch):
+    monkeypatch.setenv("STUB_SLEEP", "5")
+    got = J.judge(_input(repo), cache_dir=tmp_path / "cache", timeout_s=1)
+    assert got.outcome == "unjudged"
+    assert "timed out" in got.why
+
+
+def test_sonnet_model_is_a_sonnet_name():
+    assert "sonnet" in M.sonnet_model()
