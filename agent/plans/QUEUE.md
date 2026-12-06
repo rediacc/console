@@ -46,11 +46,11 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 79b7e92e, no plan, 4436 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1077 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
+  - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1102 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
 - Writers: 0 live (session d778be9d).
-- Leased items: 153: #015a4469 (worker:b4gmymcbj, d778be9d), #021c84b2 (worker:b4gmymcbj, d778be9d), #0501ed6a (worker:b4gmymcbj, d778be9d), #053668bd (worker:b4gmymcbj, d778be9d), #09bc1591 (worker:b4gmymcbj, d778be9d), #0e4a77f8 (worker:b4gmymcbj, d778be9d), #11d664fa (worker:b4gmymcbj, d778be9d), #129b8bbe (worker:b4gmymcbj, d778be9d), #13246729 (worker:b4gmymcbj, d778be9d), #13d9cdea (worker:b4gmymcbj, d778be9d), #1652bc3a (worker:b4gmymcbj, d778be9d), #17c2f501 (worker:b4gmymcbj, d778be9d), and 141 more.
+- Leased items: 154: #015a4469 (worker:b4gmymcbj, d778be9d), #021c84b2 (worker:b4gmymcbj, d778be9d), #0501ed6a (worker:b4gmymcbj, d778be9d), #053668bd (worker:b4gmymcbj, d778be9d), #09bc1591 (worker:b4gmymcbj, d778be9d), #0e4a77f8 (worker:b4gmymcbj, d778be9d), #11d664fa (worker:b4gmymcbj, d778be9d), #129b8bbe (worker:b4gmymcbj, d778be9d), #13246729 (worker:b4gmymcbj, d778be9d), #13d9cdea (worker:b4gmymcbj, d778be9d), #1652bc3a (worker:b4gmymcbj, d778be9d), #17c2f501 (worker:b4gmymcbj, d778be9d), and 142 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
