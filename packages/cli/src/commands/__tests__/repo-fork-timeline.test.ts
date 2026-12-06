@@ -48,4 +48,26 @@ describe('fork timeline progress stream', () => {
       expect(out.stderr.join('')).toContain('✔');
     }
   );
+
+  it('an output event carrying a status mark follows the same stream rule (review 6a1a3502.1)', () => {
+    const handle = createForkEventHandler([]);
+    setCurrentOutputFormat('table');
+    handle({ type: 'output', msg: '✔ cloned' });
+    expect(out.stdout.join('')).toContain('✔ cloned');
+    expect(out.stderr).toEqual([]);
+
+    out.stdout.length = 0;
+    setCurrentOutputFormat('json');
+    handle({ type: 'output', msg: '✗ failed' });
+    handle({ type: 'output', msg: 'Error: boom' });
+    expect(out.stdout).toEqual([]);
+    expect(out.stderr.join('')).toContain('✗ failed');
+    expect(out.stderr.join('')).toContain('Error: boom');
+  });
+
+  it('an output event with no status mark prints nothing', () => {
+    createForkEventHandler([])({ type: 'output', msg: 'plain chatter' });
+    expect(out.stdout).toEqual([]);
+    expect(out.stderr).toEqual([]);
+  });
 });
