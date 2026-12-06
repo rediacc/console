@@ -106,6 +106,15 @@ def test_an_excluded_pattern_does_not_reach_a_nested_path(tmp_path: pathlib.Path
     assert "blog/de/x/post.md:1" in done.stdout
 
 
+def test_a_tracked_path_missing_on_disk_is_a_refusal(tmp_path: pathlib.Path) -> None:
+    root = repo(tmp_path, {"docs/page.md": "clean\n", "sub/mod.md": "clean\n"})
+    (root / "sub" / "mod.md").unlink()
+    done = run(root)
+    assert done.returncode == 1, done.stdout
+    assert "REFUSED" in done.stdout
+    assert "sub/mod.md" in done.stdout
+
+
 def test_a_split_spelling_passes(tmp_path: pathlib.Path) -> None:
     done = run(
         repo(tmp_path, {"src/a.test.ts": "const V = ['PLANTED', 'REMOVED', 'VAR'].join('_');\n"})

@@ -13,8 +13,9 @@ THE CLAUSES.
      and the name.
   2. EACH EXCLUSION IS RE-DERIVED. An excluded entry must still match a tracked
      path; an entry that matches nothing is a dead exemption and reds.
-  3. ANTI-VACUITY. An empty `removed` list, or a scan that lists zero tracked
-     files, is a REFUSAL: the instrument lost its input, not a clean tree.
+  3. ANTI-VACUITY. An empty `removed` list, a scan that lists zero tracked
+     files, or a tracked path that is neither a file nor a symlink on disk (an
+     uninitialized submodule), is a REFUSAL: the instrument lost its input, not a clean tree.
 
 A test that must name the variable spells it in pieces (`['REDIACC', 'ALLOW', ...].join('_')` in TypeScript, two concatenated literals in Python, where ruff's FLY002 refuses a constant join), which is the one way through clause 1 and keeps the literal out of the corpus.
 
@@ -98,6 +99,16 @@ def scan(
     return findings
 
 
+def unreadable(root: pathlib.Path, files: list[str]) -> list[str]:
+    """Tracked paths the scan cannot read as a file: a missing path or a directory (an uninitialized submodule lists as its gitlink). A tracked symlink is not one, since its target is tracked or outside the scan."""
+    out = []
+    for rel in files:
+        path = root / rel
+        if not path.is_symlink() and not path.is_file():
+            out.append(rel)
+    return out
+
+
 def dead_exclusions(files: list[str], excluded: dict[str, str]) -> list[str]:
     return [entry for entry in excluded if not any(excluded_by(f, entry) for f in files)]
 
@@ -118,6 +129,13 @@ def check(root: pathlib.Path) -> int:
         )
         return 1
     rc = 0
+    lost = unreadable(root, files)
+    for rel in lost:
+        print(
+            "✗ removed-env-vars: REFUSED: tracked path %s is not a readable file here (an uninitialized submodule?); the scan lost its input"
+            % rel
+        )
+        rc = 1
     dead = dead_exclusions(files, excluded)
     for prefix in dead:
         print(
