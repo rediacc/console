@@ -278,6 +278,8 @@ class Skip:
     sig: str
     id: str
     why: str
+    # The binding state that skipped the box (`wl_boxaudit.IN_FLIGHT`, `LANDED_AWAITING_TICK`, `JUDGED_PARTIAL`), "" for every other reason; `wl_writersnow.render_ready` tables the first two apart from HELD.
+    state: str = ""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -416,6 +418,65 @@ def live_agent_ids(root, session, live_ids) -> set[str]:
     return ids & set(R.load_metas(R.session_subagents_dir(str(root), session)))
 
 
+# A JUDGED-PARTIAL box whose remainder is one of these kinds is code a writer can finish, so it is READY again with the remainder named (PLAN-box-lease-binding.md D3); any other owed kind (live, ci, post-push, operator) holds it.
+CODE_REMAINDER_KINDS = frozenset({"", "code"})
+
+
+def binding_skip(row, me="") -> str:
+    """Why a lease binding hides a writer box from READY, "" when it does not (no row, or a JUDGED-PARTIAL box with a code remainder). The reason carries the next command: the land line for IN-FLIGHT, the judge line for LANDED-AWAITING-TICK, the owed kind for a non-code JUDGED-PARTIAL remainder (agent/plans/PLAN-box-lease-binding.md D3). `row` is one `wl_boxaudit.bindings` row; `me` the session prefix the commands carry ("<me>" when unknown)."""
+    import wl_boxaudit as BA
+    import worklist_messages as M
+
+    if not row:
+        return ""
+    state = row.get("state")
+    who = str(me or "")[:8] or "<me>"
+    if state == BA.IN_FLIGHT:
+        status = str(row.get("status") or "")
+        lease = str(row.get("lease") or "?")
+        return M.BOX_BOUND_IN_FLIGHT % {
+            "lease": lease,
+            "status": "" if status in ("", "live") else " (%s)" % status,
+            "n": int(row.get("commits") or 0),
+            "me": who,
+        }
+    if state == BA.LANDED_AWAITING_TICK:
+        landed = [str(s) for s in row.get("landed") or () if s]
+        return M.BOX_BOUND_LANDED % {
+            "sha": ", ".join(s[:12] for s in landed) or "?",
+            "me": who,
+            "plan": str(row.get("plan") or ""),
+            "sig": str(row.get("sig") or ""),
+        }
+    if state == BA.JUDGED_PARTIAL:
+        kind = str(row.get("owed") or "").strip().lower()
+        if kind in CODE_REMAINDER_KINDS:
+            return ""
+        return M.BOX_BOUND_PARTIAL % {"kind": kind}
+    return ""
+
+
+def partial_remainder(row) -> str:
+    """The suffix a JUDGED-PARTIAL box with a code remainder carries in its READY text: the clause ids still open, "" for any other row."""
+    import wl_boxaudit as BA
+    import worklist_messages as M
+
+    if not row or row.get("state") != BA.JUDGED_PARTIAL:
+        return ""
+    if str(row.get("owed") or "").strip().lower() not in CODE_REMAINDER_KINDS:
+        return ""
+    left = [str(c) for c in row.get("remaining") or () if c]
+    return M.BOX_PARTIAL_REMAINDER % (", ".join(left) or "unnamed")
+
+
+def _binding_rows(bindings) -> dict[tuple[str, str], dict]:
+    """`wl_boxaudit.bindings`' answer re-keyed by (plan basename, sig); None reads as none."""
+    out = {}
+    for (rel, sig), row in (bindings or {}).items():
+        out[(pathlib.Path(str(rel)).name, str(row.get("sig") or sig))] = row
+    return out
+
+
 def in_flight_boxes(bindings) -> set[tuple[str, str]]:
     """{(plan basename, sig)} of the boxes an IN-FLIGHT lease binding holds, from `wl_boxaudit.bindings`'s answer ({(plan rel, sig): row}); None reads as no binding."""
     import wl_boxaudit as BA
@@ -428,11 +489,19 @@ def in_flight_boxes(bindings) -> set[tuple[str, str]]:
 
 
 def ready_boxes(
-    root, plans=None, live_plans=(), items=(), graph=None, probe=None, live_agents=(), bindings=None
+    root,
+    plans=None,
+    live_plans=(),
+    items=(),
+    graph=None,
+    probe=None,
+    live_agents=(),
+    bindings=None,
+    me="",
 ):
     """([ReadyBox], [Skip]) over `plans` (default: the `## Promoted` entries of agent/plans/QUEUE.md), in queue and file order. `live_plans` are the plan basenames live writers serve (the roster's `plan_holders` keys); `items` are worklist records (`id`, `state`, `text`, `worker`); `probe` answers what a `Needs:` value waits on (default: `default_probe(root)`).
 
-    Only work in flight hides a box: a `[>]` item whose `worker` is one of `live_agents` (the live agent ids, `live_agent_ids`) that names it, or an IN-FLIGHT lease binding in `bindings` (`wl_boxaudit.bindings`'s answer; None means none supplied). An open or deferred note, a lease to a shell, `lead`, a `land:` placeholder or a gone worker names a box without anyone working it and hides nothing (operator ruling #48709b8c F1; review of #9cb7b1fd). A skip is listed only for a writer-tagged box."""
+    Only work in flight or landed hides a box: a `[>]` item whose `worker` is one of `live_agents` (the live agent ids, `live_agent_ids`) that names it, or a lease binding in `bindings` (`wl_boxaudit.bindings`'s answer; None means none supplied). An IN-FLIGHT box is skipped with the land command, a LANDED-AWAITING-TICK box with the judge command, a JUDGED-PARTIAL box with a non-code remainder with the owed kind (`binding_skip`, `me` the session prefix those commands carry), each Skip carrying its `state`; a JUDGED-PARTIAL box with a code remainder is READY with the remaining clauses in its text (agent/plans/PLAN-box-lease-binding.md D3). An open or deferred note, a lease to a shell, `lead`, a `land:` placeholder or a gone worker names a box without anyone working it and hides nothing (operator ruling #48709b8c F1; review of #9cb7b1fd). A skip is listed only for a writer-tagged box."""
     import wl_planconc
     import wl_plandeps as D
     import wl_planenforce
@@ -447,6 +516,7 @@ def ready_boxes(
         r for r in items or () if r.get("state") == ">" and str(r.get("worker") or "") in agents
     ]
     bound = in_flight_boxes(bindings)
+    rows_by_box = _binding_rows(bindings)
     per_plan: list[tuple[str, list[_Box]]] = []
     # Each plan's header Owns globs, the sides a `verified-vmcheck` box with no `Owns:` line of its own is charged with.
     plan_owns: dict[str, tuple[str, ...]] = {}
@@ -498,6 +568,14 @@ def ready_boxes(
             def skip(why, box=box, rel=rel):
                 skipped.append(Skip(rel, box.sig, box.id, why))
 
+            # Bound work comes first: its next step is a landing or a judgement, whatever else would hold the box.
+            brow = rows_by_box.get((base, box.sig))
+            why_bound = binding_skip(brow, me)
+            if why_bound:
+                skipped.append(
+                    Skip(rel, box.sig, box.id, why_bound, str((brow or {}).get("state") or ""))
+                )
+                continue
             if post_merge(box.block):
                 skip("post-merge")
                 continue
@@ -515,9 +593,6 @@ def ready_boxes(
             if holder is not None:
                 skip("tracked by #%s" % holder.get("id"))
                 continue
-            if (base, box.sig) in bound:
-                skip("held by an in-flight lease")
-                continue
             claims = [*busy, *(("%s named above" % (b.id or b.sig), b.owns) for b in ready)]
             claims = [(w, g) for w, g in claims if not w.startswith(base + " ")]
             clash = next(
@@ -532,7 +607,9 @@ def ready_boxes(
             if clash is not None:
                 skip("Owns overlap with %s at %s" % clash)
                 continue
-            ready.append(ReadyBox(rel, box.sig, box.id, box.shown, box.owns))
+            ready.append(
+                ReadyBox(rel, box.sig, box.id, box.shown + partial_remainder(brow), box.owns)
+            )
     return ready, skipped
 
 
@@ -552,7 +629,7 @@ def idle_capacity_text(
     if phase:
         return ""
     ready, _skipped = ready_boxes(
-        root, plans, live_plans, items, graph, live_agents=live_agents, bindings=bindings
+        root, plans, live_plans, items, graph, live_agents=live_agents, bindings=bindings, me=me8
     )
     if not ready:
         return ""

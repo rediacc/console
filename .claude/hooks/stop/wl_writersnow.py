@@ -665,6 +665,26 @@ def bound_sigs(root, items) -> set[str]:
     return in_flight_sigs(BA.bindings(root, items=list(items or ())))
 
 
+def settled_sigs(bindings) -> set[str]:
+    """The sigs of the open boxes whose code is bound but whose next step is no writer: LANDED-AWAITING-TICK (the judge reads it) and JUDGED-PARTIAL with a non-code remainder (it owes a live run, CI, a push or the operator). `capacity` drops them from every cluster's unticked sigs, so the refill never frees a box only a judgement or a tick closes (agent/plans/PLAN-box-lease-binding.md D3). A JUDGED-PARTIAL box with a code remainder is ready work again and is not settled; the rule is `wl_boxready.binding_skip`'s, so the two readings cannot drift."""
+    import wl_boxaudit as BA
+    import wl_boxready
+
+    return {
+        str(row.get("sig") or sig)
+        for (_rel, sig), row in (bindings or {}).items()
+        if row.get("state") in (BA.LANDED_AWAITING_TICK, BA.JUDGED_PARTIAL)
+        and wl_boxready.binding_skip(row)
+    }
+
+
+def settled_bound_sigs(root, items) -> set[str]:
+    """`settled_sigs` of `wl_boxaudit.bindings` read for `items`."""
+    import wl_boxaudit as BA
+
+    return settled_sigs(BA.bindings(root, items=list(items or ())))
+
+
 def promoted_box_sigs(root) -> tuple[set[str], set[str]]:
     """(done, open): the sigs of every ticked box of the Promoted plans (a plan moved to `_done/` is read there) minus any sig still open in one of them, and the sigs still open in one of them.
 
@@ -1285,6 +1305,7 @@ def promoted_ready(root, items, session="", live_ids=()):
         items=items,
         live_agents=wl_boxready.live_agent_ids(root, session, live_ids),
         bindings=wl_boxaudit.bindings(root, items=items),
+        me=str(session or "")[:8],
     )
 
 
@@ -1355,11 +1376,17 @@ def _cell(text, limit) -> str:
 
 
 def render_ready(ready, skipped, round_id) -> str:
-    """The `<survey stem>-ready.md` text: every `[writer]` box of the Promoted plans with the mechanical verdict, the ready ones first, then each held one with the reason `ready_boxes` gives."""
+    """The `<survey stem>-ready.md` text: every `[writer]` box of the Promoted plans with the mechanical verdict, the ready ones first, then the boxes a lease binding holds in two tables (`## IN-FLIGHT`, `## LANDED-AWAITING-TICK`, from each Skip's `state`; agent/plans/PLAN-box-lease-binding.md D3), then each other held one with the reason `ready_boxes` gives."""
+    import wl_boxaudit as BA
+
+    bound = {BA.IN_FLIGHT: [], BA.LANDED_AWAITING_TICK: []}
+    held = []
+    for k in skipped:
+        bound.get(getattr(k, "state", ""), held).append(k)
     lines = [
         "# writers-now round %s: the mechanical ready verdict" % round_id,
         "",
-        "Written by `worklist.py --writers-now-start` from `wl_boxready.ready_boxes` over every Promoted plan, the rule the IDLE CAPACITY block, `--lease` and `--plan-tick` read. A READY box is startable CODE: the survey puts it in a startable cluster (boxes sharing a file share one writer, in order) or routes it to PRESENT with the evidence, and never marks it blocked. A HELD box waits for exactly the reason given.",
+        "Written by `worklist.py --writers-now-start` from `wl_boxready.ready_boxes` over every Promoted plan, the rule the IDLE CAPACITY block, `--lease` and `--plan-tick` read. A READY box is startable CODE: the survey puts it in a startable cluster (boxes sharing a file share one writer, in order) or routes it to PRESENT with the evidence, and never marks it blocked. An IN-FLIGHT box has its code in an unlanded lease and a LANDED-AWAITING-TICK box has its code landed with no judgement read on it: a box in either table is never CODE and never PRESENT, and its row names the land or the judge command. A HELD box waits for exactly the reason given.",
         "",
         "## READY (%d)" % len(ready),
         "",
@@ -1369,17 +1396,22 @@ def render_ready(ready, skipped, round_id) -> str:
     lines += [
         "| %s | %s | %s |" % (pathlib.Path(b.rel).name, b.sig, _cell(b.text, 90)) for b in ready
     ]
-    lines += [
-        "",
-        "## HELD (%d)" % len(skipped),
-        "",
-        "| plan | sig8 | box | why |",
-        "|---|---|---|---|",
-    ]
-    lines += [
-        "| %s | %s | %s | %s |" % (pathlib.Path(k.rel).name, k.sig, k.id, _cell(k.why, 160))
-        for k in skipped
-    ]
+    for title, rows in (
+        (BA.IN_FLIGHT, bound[BA.IN_FLIGHT]),
+        (BA.LANDED_AWAITING_TICK, bound[BA.LANDED_AWAITING_TICK]),
+        ("HELD", held),
+    ):
+        lines += [
+            "",
+            "## %s (%d)" % (title, len(rows)),
+            "",
+            "| plan | sig8 | box | why |",
+            "|---|---|---|---|",
+        ]
+        lines += [
+            "| %s | %s | %s | %s |" % (pathlib.Path(k.rel).name, k.sig, k.id, _cell(k.why, 160))
+            for k in rows
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -1451,6 +1483,7 @@ def capacity(
     resolve=None,
     agents=None,
     bound=None,
+    settled=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
@@ -1462,7 +1495,7 @@ def capacity(
 
     The mechanical half: `ready` is a callable returning the `wl_boxready.ReadyBox` list of the Promoted plans (None reads it through `promoted_ready(root, items)`), and every ready box the survey left out of its startable clusters joins `free` as one `READY-<plan>` cluster per plan (`missed_ready`), counted in `missed`. A read that raises leaves the survey's verdict standing and names the error in `ready_error`. A section 4 that does not parse no longer hides the machine's verdict: `layout` names it, and the missed boxes alone make the facts `read`. A plan the survey text names nowhere (neither `PLAN-<stem>.md` nor `<stem>`) is outside the round's filter and adds no missed box (review 7d8f46bb.2), unless the survey names none of the ready plans at all.
 
-    The staffing half: `agents` is a callable returning the live agent ids (None: `live_agent_ids(root, session, live_ids)`, the members of `live_ids` with a subagent meta) and `bound` one returning the bound sigs (None: `bound_sigs(root, items)`). A read that raises staffs nothing through that source and names the error in `staffing_error`, so a cluster it would have staffed is offered as free, never hidden.
+    The staffing half: `agents` is a callable returning the live agent ids (None: `live_agent_ids(root, session, live_ids)`, the members of `live_ids` with a subagent meta) and `bound` one returning the bound sigs (None: `bound_sigs(root, items)`). A read that raises staffs nothing through that source and names the error in `staffing_error`, so a cluster it would have staffed is offered as free, never hidden. `settled` is a callable returning the sigs a lease binding settles without a writer (`settled_sigs`: LANDED-AWAITING-TICK, and JUDGED-PARTIAL owing no code; None: `settled_bound_sigs(root, items)`): they leave every cluster's unticked sigs like a ticked sig, so a cluster whose only unticked sig is settled is not free (agent/plans/PLAN-box-lease-binding.md D3). A read that raises settles nothing and is named in `staffing_error` the same way.
 
     The memory half: `mem_gb` is a callable returning MemAvailable in GB (None reads `mem_available_gb()`); `mem_gb` and `mem_room` (`mem_room`, None when unknown) land in the facts, and `short` and `refill_fields` cap the REFILL demand by `mem_room`.
     """
@@ -1518,6 +1551,9 @@ def capacity(
         ),
         _staffing_read(facts, "bound", bound or (lambda: bound_sigs(root, items))),
     )
+    gone = done | _staffing_read(
+        facts, "settled", settled or (lambda: settled_bound_sigs(root, items))
+    )
     table_rows = survey_rows(text)
     try:
         boxes = ready() if ready is not None else promoted_ready(root, items, session, live_ids)[0]
@@ -1528,7 +1564,7 @@ def capacity(
         # An unreadable section 4 leaves the survey's clusters unknown, but not the machine's verdict: every ready box the survey's tables did not route away from a writer is free work.
         facts["layout"] = "section 4 or its startable run is unreadable"
         missed = missed_ready(
-            in_scope(boxes, text), [], table_rows, done, named, survey_classes(text)
+            in_scope(boxes, text), [], table_rows, gone, named, survey_classes(text)
         )
         facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
         if not missed:
@@ -1545,14 +1581,18 @@ def capacity(
             if not _names_cluster(staffed, cl["id"], review_ids):
                 facts["free"].append(cl)
             continue
-        left = [s for s in cl["sigs"] if s not in done]
+        left = [s for s in cl["sigs"] if s not in gone]
         if left and not any(s in named for s in cl["sigs"]):
             facts["free"].append({**cl, "sigs": left})
     held = held_clusters(text, table_rows)
-    facts["free"].extend(unblocked(held, done, open_sigs, named))
+    # A settled sig leaves an unblocked cluster's own sigs too; its blockers are still judged against the ticks alone.
+    for cl in unblocked(held, done, open_sigs, named):
+        left = [s for s in cl["sigs"] if s not in gone]
+        if left:
+            facts["free"].append({**cl, "sigs": left})
     seen = {s for cl in facts["free"] for s in cl.get("sigs") or ()}
     missed = missed_ready(
-        in_scope(boxes, text), clusters, table_rows, done, named | seen, survey_classes(text)
+        in_scope(boxes, text), clusters, table_rows, gone, named | seen, survey_classes(text)
     )
     facts["free"].extend(missed)
     facts["missed"] = sum(len(cl["sigs"]) for cl in missed)

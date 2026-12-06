@@ -219,6 +219,100 @@ def test_start_round_writes_the_ready_verdict_beside_the_survey(tmp_path):
     assert "| PLAN-coupons.md | %s | CP1 | waits on PLAN-billing.md" % CP1 in text
 
 
+def test_the_ready_file_tables_the_bound_boxes_apart_from_held():
+    """PLAN-box-lease-binding BB3: the ready file lists `## IN-FLIGHT` and `## LANDED-AWAITING-TICK` beside READY and HELD, each bound box once, under its own table; the brief says a box in either is never CODE and never PRESENT."""
+    boxready = importlib.import_module("wl_boxready")
+    rel = "agent/plans/PLAN-billing.md"
+    skipped = [
+        boxready.Skip(
+            rel, BU1, "BU1", "in flight: lease L1, 1 unlanded commit(s): land", "IN-FLIGHT"
+        ),
+        boxready.Skip(rel, BU2, "BU2", "landed, awaiting tick: abc: judge", "LANDED-AWAITING-TICK"),
+        boxready.Skip(rel, CP1, "CP1", "waits on PLAN-billing.md"),
+    ]
+    text = WN.render_ready([], skipped, "feedf00d")
+    assert "## IN-FLIGHT (1)" in text
+    assert "## LANDED-AWAITING-TICK (1)" in text
+    assert "## HELD (1)" in text
+    assert "never CODE and never PRESENT" in text
+    flight = text.split("## IN-FLIGHT (1)")[1].split("## LANDED-AWAITING-TICK")[0]
+    landed = text.split("## LANDED-AWAITING-TICK (1)")[1].split("## HELD")[0]
+    held = text.split("## HELD (1)")[1]
+    assert "| PLAN-billing.md | %s | BU1 | in flight: lease L1" % BU1 in flight
+    assert "| PLAN-billing.md | %s | BU2 | landed, awaiting tick" % BU2 in landed
+    assert BU1 not in held
+    assert BU2 not in held
+    assert CP1 in held
+    # Control: a Skip with no state stays under HELD.
+    plain = WN.render_ready([], [boxready.Skip(rel, BU1, "BU1", "x")], "feedf00d")
+    assert "## IN-FLIGHT (0)" in plain
+    assert "## HELD (1)" in plain
+
+
+def test_a_cluster_whose_only_unticked_sig_is_settled_is_not_free(tmp_path):
+    """PLAN-box-lease-binding BB3: `capacity` drops a settled sig (LANDED-AWAITING-TICK, or JUDGED-PARTIAL owing no code) from every cluster's unticked sigs, so a cluster left with none is not free and a cluster with another unticked sig carries only that one. The control, nothing settled, frees both."""
+    root = _plan_root(tmp_path, PLANS, PROMOTED)
+    rows = _survey(
+        tmp_path,
+        startable=[BU1, "%s %s" % (BU2, CP1)],
+        rows=[(BU1, "CODE"), (BU2, "CODE"), (CP1, "CODE")],
+    )
+
+    def cap(settled):
+        return WN.capacity(
+            rows,
+            ME,
+            root,
+            [],
+            2,
+            set,
+            now=NOW,
+            sig_now=lambda: None,
+            mem_gb=lambda: None,
+            agents=lambda: {LIVE},
+            bound=set,
+            settled=lambda: set(settled),
+            ready=list,
+        )
+
+    got = {c["id"]: c["sigs"] for c in cap({BU1, BU2})["free"]}
+    assert got == {"CL-S1": [CP1]}
+    control = {c["id"]: c["sigs"] for c in cap(())["free"]}
+    assert control == {"CL-S0": [BU1], "CL-S1": [BU2, CP1]}
+    # A settled read that raises settles nothing and is named.
+    broken = WN.capacity(
+        rows,
+        ME,
+        root,
+        [],
+        2,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        agents=lambda: {LIVE},
+        bound=set,
+        settled=lambda: (_ for _ in ()).throw(RuntimeError("no git")),
+        ready=list,
+    )
+    assert "settled: RuntimeError: no git" in broken["staffing_error"]
+    assert {c["id"] for c in broken["free"]} == {"CL-S0", "CL-S1"}
+
+
+def test_settled_sigs_reads_the_binding_states():
+    audit = importlib.import_module("wl_boxaudit")
+    rel = "agent/plans/PLAN-billing.md"
+    rows = {
+        (rel, "a1a1a1a1"): {"state": audit.LANDED_AWAITING_TICK, "sig": "a1a1a1a1"},
+        (rel, "a2a2a2a2"): {"state": audit.JUDGED_PARTIAL, "sig": "a2a2a2a2", "owed": "live"},
+        (rel, "a3a3a3a3"): {"state": audit.JUDGED_PARTIAL, "sig": "a3a3a3a3", "owed": "code"},
+        (rel, "b1b1b1b1"): {"state": audit.IN_FLIGHT, "sig": "b1b1b1b1", "lease": "L"},
+    }
+    # IN-FLIGHT staffs (`bound_sigs`), a code remainder is ready work: neither is settled.
+    assert WN.settled_sigs(rows) == {"a1a1a1a1", "a2a2a2a2"}
+    assert WN.settled_sigs(None) == set()
+
+
 def test_the_skill_names_the_ready_file_beside_the_survey_and_states_the_rule():
     commands = pathlib.Path(plan_gate.STOP_DIR).parents[1] / "commands"
     text = (commands / "writers-now.md").read_text(encoding="utf-8")

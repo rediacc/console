@@ -142,9 +142,98 @@ def test_a_stale_note_or_a_gone_worker_does_not_hide_a_ready_box(tmp_path):
     bound = {("agent/plans/PLAN-ent.md", _sig(text, "S2")): {"state": "IN-FLIGHT"}}
     got, skipped = B.ready_boxes(root, bindings=bound)
     assert ("PLAN-ent.md", "S2") not in _ids(got)
-    assert any(s.id == "S2" and "in-flight lease" in s.why for s in skipped)
-    landed = {("agent/plans/PLAN-ent.md", _sig(text, "S2")): {"state": "LANDED-AWAITING-TICK"}}
-    assert ("PLAN-ent.md", "S2") in _ids(B.ready_boxes(root, bindings=landed)[0])
+    assert any(s.id == "S2" and s.why.startswith("in flight: lease") for s in skipped)
+
+
+REL_ENT = "agent/plans/PLAN-ent.md"
+LANDED_SHA = "0123456789abcdef0123456789abcdef01234567"
+
+
+def _bound(text, **rows):
+    """A `wl_boxaudit.bindings` answer: {(plan rel, sig): row} for each `<box id>=<row>`."""
+    return {
+        (REL_ENT, _sig(text, box)): {"plan": REL_ENT, "sig": _sig(text, box), **row}
+        for box, row in rows.items()
+    }
+
+
+def test_bound_boxes_are_skipped_with_the_land_and_the_judge_command(tmp_path):
+    """PLAN-box-lease-binding BB3: an IN-FLIGHT box is skipped with the land line, a LANDED-AWAITING-TICK box with the judge line, each Skip carrying its state. The control, an empty bindings map, lists both READY."""
+    root = _root(tmp_path, {"ent": ENT}, ["ent"])
+    text = ENT.replace("{name}", "ent")
+    bound = _bound(
+        text,
+        S2={"state": "IN-FLIGHT", "lease": "d778be9d-42", "commits": 2, "status": "live"},
+        K2={"state": "LANDED-AWAITING-TICK", "landed": [LANDED_SHA]},
+    )
+    ready, skipped = B.ready_boxes(root, bindings=bound, me="d778be9d-full-session")
+    assert _ids(ready) == []
+    why = {s.id: (s.state, s.why) for s in skipped}
+    assert why["S2"] == (
+        "IN-FLIGHT",
+        (
+            "in flight: lease d778be9d-42, 2 unlanded commit(s): "
+            "./run.sh worktree land d778be9d-42 --all --me d778be9d"
+        ),
+    )
+    assert why["K2"] == (
+        "LANDED-AWAITING-TICK",
+        "landed, awaiting tick: %s: worklist.py --box-judge d778be9d %s %s --write"
+        % (LANDED_SHA[:12], REL_ENT, _sig(text, "K2")),
+    )
+    # A stranded lease says so; an unknown session prints the placeholder.
+    stranded = _bound(text, S2={"state": "IN-FLIGHT", "lease": "L9", "status": "stranded"})
+    got = {s.id: s.why for s in B.ready_boxes(root, bindings=stranded)[1]}
+    assert got["S2"].startswith("in flight: lease L9 (stranded), 0 unlanded commit(s)")
+    assert got["S2"].endswith("--all --me <me>")
+    # Control: no binding, both READY.
+    assert _ids(B.ready_boxes(root, bindings={})[0]) == [
+        ("PLAN-ent.md", "S2"),
+        ("PLAN-ent.md", "K2"),
+    ]
+
+
+def test_bound_boxes_leave_the_idle_capacity_block(tmp_path):
+    root = _root(tmp_path, {"ent": ENT}, ["ent"])
+    text = ENT.replace("{name}", "ent")
+    s2, k2 = _sig(text, "S2"), _sig(text, "K2")
+    bound = _bound(
+        text,
+        S2={"state": "IN-FLIGHT", "lease": "L1", "commits": 1},
+        K2={"state": "LANDED-AWAITING-TICK", "landed": [LANDED_SHA]},
+    )
+    assert _text(root, bindings=bound) == ""
+    only_k2 = _bound(text, K2={"state": "LANDED-AWAITING-TICK", "landed": [LANDED_SHA]})
+    shown = _text(root, bindings=only_k2)
+    assert "PLAN-ent.md#%s" % s2 in shown
+    assert "PLAN-ent.md#%s" % k2 not in shown
+    # Control: an empty map names both.
+    both = _text(root, bindings={})
+    assert "PLAN-ent.md#%s" % s2 in both
+    assert "PLAN-ent.md#%s" % k2 in both
+
+
+def test_a_judged_partial_box_is_ready_with_a_code_remainder_and_held_with_a_live_one(tmp_path):
+    root = _root(tmp_path, {"ent": ENT}, ["ent"])
+    text = ENT.replace("{name}", "ent")
+    code = _bound(
+        text,
+        S2={"state": "JUDGED-PARTIAL", "owed": "code", "remaining": ["c2", "c3"]},
+        K2={"state": "JUDGED-PARTIAL", "owed": "live", "remaining": ["c4"]},
+    )
+    ready, skipped = B.ready_boxes(root, bindings=code)
+    assert _ids(ready) == [("PLAN-ent.md", "S2")]
+    assert ready[0].text.endswith(" (judged partial, remaining: c2, c3)")
+    held = next(s for s in skipped if s.id == "K2")
+    assert (held.state, held.why) == ("JUDGED-PARTIAL", "judged partial: owes live")
+    # A partial row with no owed kind is a code remainder too.
+    bare = _bound(text, K2={"state": "JUDGED-PARTIAL", "owed": "", "remaining": []})
+    got = [b for b in B.ready_boxes(root, bindings=bare)[0] if b.id == "K2"]
+    assert got
+    assert got[0].text.endswith("(judged partial, remaining: unnamed)")
+    # Control: with no binding the READY text carries no remainder.
+    plain = B.ready_boxes(root, bindings={})[0]
+    assert not any("judged partial" in b.text for b in plain)
 
 
 def test_owns_overlap_with_work_in_flight_and_between_picks(tmp_path):
