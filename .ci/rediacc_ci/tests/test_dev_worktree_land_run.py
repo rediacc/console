@@ -1653,6 +1653,7 @@ def test_a_placeholder_of_several_words_is_named_and_skipped():
 
 def test_control_a_redirect_pair_is_no_placeholder():
     assert not run.has_placeholder("sort <in >out")
+    assert not run.has_placeholder("cmd <in 2>&1")
     assert run.has_placeholder("ls <id>")
 
 
