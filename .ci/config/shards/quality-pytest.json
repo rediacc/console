@@ -655,6 +655,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_hook_integrity.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_inner_timeout_reachable.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_lint_config_liveness.py",
+        "pytest:.ci/rediacc_ci/tests/test_quality_lint_scope_coverage_runner.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_pipefail_grep_q.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_plan_live_proof_snapshot.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_probe_parity.py",
