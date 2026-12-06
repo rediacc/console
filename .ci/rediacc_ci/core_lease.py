@@ -320,6 +320,8 @@ class Pool:
             raise ValueError("a pool needs at least one token, got %d" % size)
         self.directory = directory
         self.size = size
+        # Where the run markers live. A plain attribute, not a property: check:ci-gate-tree-writes follows an attribute bound from the pool directory, and reads a property's return as unresolved.
+        self.runs_dir = directory / RUNS_DIR
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> Pool:
@@ -355,11 +357,6 @@ class Pool:
             )
             raise LeaseError(msg)
         self._ensure_runs()
-
-    @property
-    def runs_dir(self) -> pathlib.Path:
-        """Where the run markers live."""
-        return self.directory / RUNS_DIR
 
     def _ensure_runs(self) -> None:
         try:

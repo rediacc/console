@@ -117,7 +117,9 @@ check(
     install: (dir: string): void => {
       installs++;
       if (!installer.produce) return;
+      // tree-write: safe the install seam's dir is a cache entry under the mkdtemp root above, never the tree
       fs.mkdirSync(path.join(dir, "node_modules", "a"), { recursive: true });
+      // tree-write: safe the install seam's dir is a cache entry under the mkdtemp root above, never the tree
       fs.writeFileSync(path.join(dir, "node_modules", "a", "index.js"), "ok\n");
     },
   };
@@ -202,6 +204,7 @@ check(
     lockText,
     '{"name":"x","scripts":{"install:natives":"echo y"}}\n',
   );
+  // tree-write: safe depsCacheEntry returns a path under blockedRoot, which sits in the mkdtemp root above
   fs.mkdirSync(path.join(blocked, "leftover"), { recursive: true });
   seed("c5", blockedRoot);
   check(
