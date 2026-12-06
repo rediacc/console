@@ -54,7 +54,7 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `guidance` | string | 자유 형식 힌트(레거시. `next` 사용 권장) |
 | `next` | object | 구조화된 다음 작업 힌트. 복구 방법이 정해진 오류에만 있음 |
 
-`NETWORK_ERROR`, `RATE_LIMITED`, `API_ERROR`만 재시도할 수 있습니다. 인증, 찾을 수 없음, 잘못된 인수 오류는 먼저 고쳐야 합니다.
+`NETWORK_ERROR`, `RATE_LIMITED`, `API_ERROR`와, 메시지에 적힌 초가 지난 뒤의 호스팅 MCP 서버 `REDIACC_RATE_LIMITED`만 재시도할 수 있습니다. 인증, 찾을 수 없음, 잘못된 인수 오류는 먼저 고쳐야 합니다.
 
 ### MCP 도구 호출의 오류 코드
 

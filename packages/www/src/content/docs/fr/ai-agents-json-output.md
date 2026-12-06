@@ -54,7 +54,7 @@ Une commande en échec renvoie `success: false`, `data: null` et un ou plusieurs
 | `guidance` | string | Indication en texte libre (héritée ; préférez `next`) |
 | `next` | object | Indication structurée d'action suivante, présente uniquement pour les erreurs dotées d'une procédure de reprise définie |
 
-Seules `NETWORK_ERROR`, `RATE_LIMITED` et `API_ERROR` peuvent être retentées. Les erreurs d'authentification, d'élément introuvable et d'argument invalide demandent d'abord une correction.
+Seules `NETWORK_ERROR`, `RATE_LIMITED` et `API_ERROR` peuvent être retentées, ainsi que `REDIACC_RATE_LIMITED` du serveur MCP hébergé, après les secondes que son message indique. Les erreurs d'authentification, d'élément introuvable et d'argument invalide demandent d'abord une correction.
 
 ### Codes des appels d'outils MCP
 

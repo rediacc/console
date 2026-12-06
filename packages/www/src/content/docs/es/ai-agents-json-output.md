@@ -54,7 +54,7 @@ Un comando fallido devuelve `success: false`, `data: null` y uno o varios objeto
 | `guidance` | string | Pista en texto libre (heredada; es preferible `next`) |
 | `next` | objeto | Pista estructurada de siguiente acción, presente solo en errores con una recuperación definida |
 
-Solo `NETWORK_ERROR`, `RATE_LIMITED` y `API_ERROR` admiten reintento. Los errores de autenticación, de recurso no encontrado y de argumento no válido requieren una corrección previa.
+Solo `NETWORK_ERROR`, `RATE_LIMITED` y `API_ERROR` admiten reintento, y también `REDIACC_RATE_LIMITED` del servidor MCP alojado, tras los segundos que indica su mensaje. Los errores de autenticación, de recurso no encontrado y de argumento no válido requieren una corrección previa.
 
 ### Códigos de las llamadas a herramientas MCP
 

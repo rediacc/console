@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-O `--new -` lê o novo valor do stdin, o que o mantém fora do histórico da shell e da lista de processos. O `--current -` lê, em vez disso, o valor antigo do stdin; só um dos dois pode usar o stdin numa mesma chamada, por isso deixe lá o valor novo, já que o antigo deixa de valer assim que a alteração é aplicada. A mesma forma `-` funciona para `--value` no `rdc repo secret set`.
+O `--new -` lê o novo valor do stdin, o que o mantém fora do histórico da shell e da lista de processos. Neste exemplo, o valor antigo continua na linha de comandos e na lista de processos. O `--current -` lê-o, em vez disso, do stdin, mas só um dos dois pode usar o stdin numa mesma chamada, por isso o valor novo ocupa esse lugar, já que o antigo deixa de valer assim que a alteração é aplicada. A mesma forma `-` funciona para `--value` no `rdc repo secret set`.
 
 Um agente que nunca teve o valor antigo não consegue passar a barreira. A barreira impede a rotação silenciosa, impede a procura de texto simples (a resposta com o digest não o contém) e apanha a definição de um valor de teste a partir de uma shell de produção.
 

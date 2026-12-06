@@ -54,7 +54,7 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `guidance` | string | تلميح نصي حر (قديم؛ فضّل `next`) |
 | `next` | object | تلميح منظَّم للإجراء التالي، يظهر فقط للأخطاء التي لها استرداد محدد |
 
-الأخطاء `NETWORK_ERROR` و`RATE_LIMITED` و`API_ERROR` وحدها قابلة لإعادة المحاولة. أخطاء المصادقة وعدم الوجود والوسائط غير الصالحة تحتاج إلى إصلاح أولاً.
+الأخطاء `NETWORK_ERROR` و`RATE_LIMITED` و`API_ERROR` وحدها قابلة لإعادة المحاولة، وكذلك `REDIACC_RATE_LIMITED` من خادم MCP المستضاف بعد عدد الثواني الذي تذكره رسالته. أخطاء المصادقة وعدم الوجود والوسائط غير الصالحة تحتاج إلى إصلاح أولاً.
 
 ### الرموز الواردة من استدعاءات أدوات MCP
 

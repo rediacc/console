@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` 从 stdin 读取新值，使其不会出现在 shell 历史和进程列表中。`--current -` 则改为从 stdin 读取旧值；一次调用中只有一个值能使用 stdin，因此应把新值放在那里，因为变更生效后旧值就不再有效。同样的 `-` 形式也适用于 `rdc repo secret set` 的 `--value`。
+`--new -` 从 stdin 读取新值，使其不会出现在 shell 历史和进程列表中。在这个示例中，旧值仍留在命令行和进程列表里。`--current -` 可改为从 stdin 读取旧值，但一次调用中只有一个值能使用 stdin，因此 stdin 留给新值，因为变更生效后旧值就不再有效。同样的 `-` 形式也适用于 `rdc repo secret set` 的 `--value`。
 
 从未拿到旧值的代理无法通过这道关卡。这道关卡阻止了悄悄轮换，阻止了对明文的探测（摘要响应不含明文），也能拦下在生产 shell 中设置测试值的情况。
 

@@ -44,7 +44,7 @@ Entwicklerwerkzeuge im eigenen entsperrten Browser einer Person, ein Skript, das
 
 - **Löschen braucht Wissen.** Das Entfernen eines committeten Werts erfordert den Nachweis, dass der Wert bekannt war, sodass ein Agent mit Teilzugriff nicht unbemerkt Felder verwerfen kann.
 - **Rotierende Token.** Config-Token rotieren bei jeder Anfrage, sind an die IP-Adresse der ersten Nutzung gebunden und laufen nach 7 Tagen ab.
-- **Versiegelt im Ruhezustand.** Der lokale Cache und die Token-Dateien enthalten Geheimnisse nur als Chiffretext unter einem Schlüssel im Schlüsselbund des Betriebssystems, sodass eine kopierte Konfigurationsdatei oder ein Backup sie nicht preisgibt
+- **Versiegelt im Ruhezustand.** Der lokale Cache und die Token-Dateien enthalten Geheimnisse nur als Chiffretext unter einem Schlüssel im Schlüsselbund des Betriebssystems, sodass eine kopierte Konfigurationsdatei oder ein Backup sie nicht preisgibt (solange das Versiegeln aktiv ist; `rdc config seal off` und `REDIACC_SECRET_STORE=file` schalten es ab, siehe [Config-Storage-Sync](/de/docs/config-storage-sync)).
 - **Widerruf.** Das Entfernen eines Mitglieds löscht dessen Schlüssel und Token sofort. Was es bereits abgerufen hat, bleibt auf seinem Gerät, und der nächste Schlüsselwechsel verhindert, dass sein alter Schlüssel spätere Versionen öffnet.
 
 ## Fehlerbehebung

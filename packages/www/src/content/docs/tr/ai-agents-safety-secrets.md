@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` yeni değeri stdin'den okur; bu da onu kabuk geçmişinden ve süreç listesinden uzak tutar. `--current -` ise eski değeri stdin'den okur; tek bir çağrıda stdin'i yalnızca biri kullanabilir, bu yüzden yeni değeri orada tutun, çünkü değişiklik uygulandıktan sonra eski değer geçerliliğini yitirir. Aynı `-` biçimi `rdc repo secret set` komutundaki `--value` için de geçerlidir.
+`--new -` yeni değeri stdin'den okur; bu da onu kabuk geçmişinden ve süreç listesinden uzak tutar. Bu örnekte eski değer komut satırında ve süreç listesinde kalır. `--current -` onu stdin'den okur, ancak tek bir çağrıda stdin'i yalnızca biri kullanabilir; bu yüzden orayı yeni değer alır, çünkü değişiklik uygulandıktan sonra eski değer geçerliliğini yitirir. Aynı `-` biçimi `rdc repo secret set` komutundaki `--value` için de geçerlidir.
 
 Eski değere hiç sahip olmayan bir ajan bu kapıyı geçemez. Kapı sessiz döndürmeyi, düz metin yoklamasını (özet yanıtı düz metin taşımaz) ve bir üretim kabuğundan test değeri ayarlanmasını engeller.
 

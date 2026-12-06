@@ -54,7 +54,7 @@ Başarısız bir komut `success: false`, `data: null` ve bir veya daha fazla hat
 | `guidance` | string | Serbest metin ipucu (eski; `next` tercih edilir) |
 | `next` | object | Yapılandırılmış sonraki eylem ipucu; yalnızca tanımlı bir kurtarma yolu olan hatalarda bulunur |
 
-Yalnızca `NETWORK_ERROR`, `RATE_LIMITED` ve `API_ERROR` yeniden denenebilir. Kimlik doğrulama, bulunamama ve geçersiz argüman hataları önce düzeltme gerektirir.
+Yalnızca `NETWORK_ERROR`, `RATE_LIMITED` ve `API_ERROR` yeniden denenebilir; barındırılan MCP sunucusunun `REDIACC_RATE_LIMITED` hatası da mesajında yazan saniye geçtikten sonra yeniden denenebilir. Kimlik doğrulama, bulunamama ve geçersiz argüman hataları önce düzeltme gerektirir.
 
 ### MCP araç çağrılarından gelen kodlar
 

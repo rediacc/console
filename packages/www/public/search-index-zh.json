@@ -2920,7 +2920,7 @@
   {
     "id": "search-26101",
     "content": "错误",
-    "body": "失败的命令会返回 success: false、data: null 以及一个或多个错误对象。 | 字段 | 类型 | 描述 | |-------|------|-------------| | code | string | 稳定的机器可读代码，例如 NOT_FOUND | | message | string | 供人阅读的描述 | | retryable | boolean | 重试时同一命令是否可能成功 | | guidance | string | 自由文本提示（旧字段，建议使用 next） | | next | object | 结构化的下一步操作提示，仅在有明确恢复办法的错误中出现 | 只有 NETWORK_ERROR、RATE_LIMITED 和 API_ERROR 可以重试。认证、未找到和参数无效的错误需要先修复。",
+    "body": "失败的命令会返回 success: false、data: null 以及一个或多个错误对象。 | 字段 | 类型 | 描述 | |-------|------|-------------| | code | string | 稳定的机器可读代码，例如 NOT_FOUND | | message | string | 供人阅读的描述 | | retryable | boolean | 重试时同一命令是否可能成功 | | guidance | string | 自由文本提示（旧字段，建议使用 next） | | next | object | 结构化的下一步操作提示，仅在有明确恢复办法的错误中出现 | 只有 NETWORK_ERROR、RATE_LIMITED 和 API_ERROR 可以重试，托管 MCP 服务器的 REDIACC_RATE_LIMITED 在消息所写的秒数后也可以重试。认证、未找到和参数无效的错误需要先修复。",
     "excerpt": "失败的命令会返回 success: false、data: null 以及一个或多个错误对象。 | 字段 | 类型 | 描述 | |-------|------|-------------| | code | string | 稳定的机器可读代码，例如 NOT_FOUND | | message |...",
     "category": "Documentation",
     "page": "/zh/docs/ai-agents-json-output",
@@ -3670,7 +3670,7 @@
   {
     "id": "search-26168",
     "content": "`--current` 前置条件",
-    "body": "调用方用 --current \"$OLD\" 提供当前的明文。 CLI 对其求哈希，并与已存储值的摘要比较。 匹配则写入更改。不匹配则被拒绝，并记入审计。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD_CF_TOKEN\" --new - --new - 从 stdin 读取新值，使其不会出现在 shell 历史和进程列表中。--current - 则改为从 stdin 读取旧值；一次调用中只有一个值能使用 stdin，因此应把新值放在那里，因为变更生效后旧值就不再有效。同样的 - 形式也适用于 rdc repo secret set 的 --value。 从未拿到旧值的代理无法通过这道关卡。这道关卡阻止了悄悄轮换，阻止了对明文的探测（摘要响应不含明文），也能拦下在生产 shell 中设置测试值的情况。 要在没有旧值的情况下轮换，由人工在交互式终端中运行 rdc config field rotate --pointer <pointer> --new <value>，或给 rdc repo secret set 传入 --rotate-secret。没有终端的代理和脚本仍然需要 --current。 要列出调用方必须视为敏感的字段，运行 rdc config field list --sensitive --output json。它会返回每个指针模板及其类型（secret、credential、pii 或 identifier）。",
+    "body": "调用方用 --current \"$OLD\" 提供当前的明文。 CLI 对其求哈希，并与已存储值的摘要比较。 匹配则写入更改。不匹配则被拒绝，并记入审计。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD_CF_TOKEN\" --new - --new - 从 stdin 读取新值，使其不会出现在 shell 历史和进程列表中。在这个示例中，旧值仍留在命令行和进程列表里。--current - 可改为从 stdin 读取旧值，但一次调用中只有一个值能使用 stdin，因此 stdin 留给新值，因为变更生效后旧值就不再有效。同样的 - 形式也适用于 rdc repo secret set 的 --value。 从未拿到旧值的代理无法通过这道关卡。这道关卡阻止了悄悄轮换，阻止了对明文的探测（摘要响应不含明文），也能拦下在生产 shell 中设置测试值的情况。 要在没有旧值的情况下轮换，由人工在交互式终端中运行 rdc config field rotate --pointer <pointer> --new <value>，或给 rdc repo secret set 传入 --rotate-secret。没有终端的代理和脚本仍然需要 --current。 要列出调用方必须视为敏感的字段，运行 rdc config field list --sensitive --output json。它会返回每个指针模板及其类型（secret、credential、pii 或 identifier）。",
     "excerpt": "调用方用 --current \"$OLD\" 提供当前的明文。 CLI 对其求哈希，并与已存储值的摘要比较。 匹配则写入更改。不匹配则被拒绝，并记入审计。 rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$N...",
     "category": "Documentation",
     "page": "/zh/docs/ai-agents-safety-secrets",
@@ -8716,7 +8716,7 @@
   {
     "id": "search-26603",
     "content": "其他保护措施",
-    "body": "删除需要知情。 移除已提交的值，需要证明知道该值，所以只有部分访问权限的代理无法悄悄丢弃字段。 轮换令牌。 配置令牌在每次请求时轮换，绑定到首次使用的 IP 地址，并在 7 天后过期。 静态封存. 本地缓存和令牌文件只以操作系统密钥环中密钥加密后的密文保存机密，因此被复制的配置文件或备份不会泄露它们 吊销。 移除成员会立即删除其密钥和令牌。他们已经拉取的内容仍留在其设备上，而下一次更换密钥会使其旧密钥无法打开之后的版本。",
+    "body": "删除需要知情。 移除已提交的值，需要证明知道该值，所以只有部分访问权限的代理无法悄悄丢弃字段。 轮换令牌。 配置令牌在每次请求时轮换，绑定到首次使用的 IP 地址，并在 7 天后过期。 静态封存. 本地缓存和令牌文件只以操作系统密钥环中密钥加密后的密文保存机密，因此被复制的配置文件或备份不会泄露它们（前提是封存处于开启状态；rdc config seal off 和 REDIACC_SECRET_STORE=file 会将其关闭，见配置存储同步）。 吊销。 移除成员会立即删除其密钥和令牌。他们已经拉取的内容仍留在其设备上，而下一次更换密钥会使其旧密钥无法打开之后的版本。",
     "excerpt": "删除需要知情。 移除已提交的值，需要证明知道该值，所以只有部分访问权限的代理无法悄悄丢弃字段。 轮换令牌。 配置令牌在每次请求时轮换，绑定到首次使用的 IP 地址，并在 7 天后过期。 静态封存. 本地缓存和令牌文件只以操作系统密钥环中密钥加密后的密文保存机密，因此被复制的配置文件或备份不会泄露它们...",
     "category": "Documentation",
     "page": "/zh/docs/config-storage-security",

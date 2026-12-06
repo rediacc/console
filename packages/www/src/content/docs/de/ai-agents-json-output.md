@@ -54,7 +54,7 @@ Ein fehlgeschlagener Befehl liefert `success: false`, `data: null` und ein oder 
 | `guidance` | string | Freitext-Hinweis (veraltet, besser `next` verwenden) |
 | `next` | object | Strukturierter Hinweis auf die nächste Aktion, nur bei Fehlern mit definiertem Ausweg vorhanden |
 
-Nur `NETWORK_ERROR`, `RATE_LIMITED` und `API_ERROR` lassen sich wiederholen. Bei Fehlern zu Authentifizierung, nicht gefundenen Objekten und ungültigen Argumenten muss zuerst die Ursache behoben werden.
+Nur `NETWORK_ERROR`, `RATE_LIMITED` und `API_ERROR` lassen sich wiederholen, ebenso `REDIACC_RATE_LIMITED` des gehosteten MCP-Servers nach den Sekunden, die seine Meldung nennt. Bei Fehlern zu Authentifizierung, nicht gefundenen Objekten und ungültigen Argumenten muss zuerst die Ursache behoben werden.
 
 ### Codes aus MCP-Tool-Aufrufen
 

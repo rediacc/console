@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` liest den neuen Wert von stdin, sodass er weder in der Shell-Historie noch in der Prozessliste landet. `--current -` liest stattdessen den alten Wert von stdin; nur einer der beiden Werte kann in einem Aufruf stdin nutzen, daher gehört der neue Wert dorthin, denn der alte Wert gilt nach der Änderung nicht mehr. Dieselbe Form mit `-` funktioniert für `--value` bei `rdc repo secret set`.
+`--new -` liest den neuen Wert von stdin, sodass er weder in der Shell-Historie noch in der Prozessliste landet. Der alte Wert bleibt in diesem Beispiel in der Befehlszeile und in der Prozessliste. `--current -` liest ihn stattdessen von stdin, aber nur einer der beiden Werte kann in einem Aufruf stdin nutzen, daher belegt der neue Wert diesen Platz, denn der alte Wert gilt nach der Änderung nicht mehr. Dieselbe Form mit `-` funktioniert für `--value` bei `rdc repo secret set`.
 
 Ein Agent, der den alten Wert nie hatte, kann die Schranke nicht erfüllen. Die Schranke verhindert stille Rotation, verhindert das Ausspähen von Klartext (die Digest-Antwort enthält keinen) und fängt das Setzen eines Testwerts aus einer Produktions-Shell ab.
 

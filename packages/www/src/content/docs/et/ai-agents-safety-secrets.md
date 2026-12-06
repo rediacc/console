@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` loeb uue väärtuse standardsisendist, mis hoiab selle väljas käsuajaloost ja protsessiloendist. `--current -` loeb vana väärtuse selle asemel standardsisendist; ühes kutses saab standardsisendit kasutada vaid üks väärtustest, seega hoidke uus väärtus seal, sest vana väärtus lakkab muudatuse jõustudes kehtimast. Sama vorm `-` töötab ka lipu `--value` jaoks käsus `rdc repo secret set`.
+`--new -` loeb uue väärtuse standardsisendist, mis hoiab selle väljas käsuajaloost ja protsessiloendist. Selles näites jääb vana väärtus käsureale ja protsessiloendisse. `--current -` loeb selle hoopis standardsisendist, kuid ühes kutses saab standardsisendit kasutada vaid üks väärtustest, seega võtab selle koha uus väärtus, sest vana väärtus lakkab muudatuse jõustudes kehtimast. Sama vorm `-` töötab ka lipu `--value` jaoks käsus `rdc repo secret set`.
 
 Agent, kellel vana väärtust kunagi polnud, ei saa väravat läbida. Värav blokeerib vaikse rotatsiooni, blokeerib avateksti proovimise (sõrmejälje vastus seda ei sisalda) ja tabab testväärtuse seadmise tootmiskestast.
 

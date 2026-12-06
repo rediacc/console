@@ -44,7 +44,7 @@ Les outils de développement dans le navigateur déverrouillé d'une personne, u
 
 - **La suppression exige de savoir.** Retirer une valeur validée exige de prouver que la valeur était connue : un agent à l'accès partiel ne peut donc pas supprimer silencieusement des champs.
 - **Tokens tournants.** Les tokens de configuration changent à chaque requête, sont liés à l'adresse IP de la première utilisation et expirent après 7 jours.
-- **Scellé au repos.** Le cache local et les fichiers de jeton ne contiennent les secrets que sous forme de texte chiffré avec une clé du trousseau du système, si bien qu'un fichier de configuration ou une sauvegarde copiés ne les exposent pas
+- **Scellé au repos.** Le cache local et les fichiers de jeton ne contiennent les secrets que sous forme de texte chiffré avec une clé du trousseau du système, si bien qu'un fichier de configuration ou une sauvegarde copiés ne les exposent pas tant que le scellement est actif (`rdc config seal off` et `REDIACC_SECRET_STORE=file` le désactivent ; voir [Synchronisation du stockage de config](/fr/docs/config-storage-sync)).
 - **Révocation.** Retirer un membre supprime aussitôt ses clés et ses tokens. Ce qu'il a déjà récupéré reste sur son appareil, et le prochain changement de clé empêche son ancienne clé d'ouvrir les versions suivantes.
 
 ## Dépannage

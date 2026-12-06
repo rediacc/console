@@ -54,7 +54,7 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `guidance` | string | 自由文本提示（旧字段，建议使用 `next`） |
 | `next` | object | 结构化的下一步操作提示，仅在有明确恢复办法的错误中出现 |
 
-只有 `NETWORK_ERROR`、`RATE_LIMITED` 和 `API_ERROR` 可以重试。认证、未找到和参数无效的错误需要先修复。
+只有 `NETWORK_ERROR`、`RATE_LIMITED` 和 `API_ERROR` 可以重试，托管 MCP 服务器的 `REDIACC_RATE_LIMITED` 在消息所写的秒数后也可以重试。认证、未找到和参数无效的错误需要先修复。
 
 ### MCP 工具调用返回的错误码
 

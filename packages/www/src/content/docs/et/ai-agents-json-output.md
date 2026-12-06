@@ -54,7 +54,7 @@ Ebaõnnestunud käsk tagastab `success: false`, `data: null` ja ühe või mitu v
 | `guidance` | string | Vabatekstiline vihje (vana; eelista `next`) |
 | `next` | object | Struktureeritud järgmise sammu vihje, olemas ainult vigade puhul, millel on määratud taaste |
 
-Korduskatset lubavad ainult `NETWORK_ERROR`, `RATE_LIMITED` ja `API_ERROR`. Autentimise, mitteleidmise ja vigase argumendi vead vajavad esmalt parandust.
+Korduskatset lubavad ainult `NETWORK_ERROR`, `RATE_LIMITED` ja `API_ERROR`, ning samuti hostitud MCP-serveri `REDIACC_RATE_LIMITED` pärast teates nimetatud sekundeid. Autentimise, mitteleidmise ja vigase argumendi vead vajavad esmalt parandust.
 
 ### MCP tööriistakutsete koodid
 

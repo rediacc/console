@@ -54,7 +54,7 @@ Um comando que falha devolve `success: false`, `data: null` e um ou mais objetos
 | `guidance` | string | Sugestão em texto livre (legado; prefira `next`) |
 | `next` | object | Sugestão estruturada da próxima ação, presente apenas nos erros com recuperação definida |
 
-Só `NETWORK_ERROR`, `RATE_LIMITED` e `API_ERROR` admitem nova tentativa. Os erros de autenticação, de não encontrado e de argumento inválido exigem primeiro uma correção.
+Só `NETWORK_ERROR`, `RATE_LIMITED` e `API_ERROR` admitem nova tentativa, tal como `REDIACC_RATE_LIMITED` do servidor MCP alojado, após os segundos que a mensagem indica. Os erros de autenticação, de não encontrado e de argumento inválido exigem primeiro uma correção.
 
 ### Códigos das chamadas de ferramentas MCP
 

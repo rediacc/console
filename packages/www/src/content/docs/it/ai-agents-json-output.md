@@ -54,7 +54,7 @@ Un comando fallito restituisce `success: false`, `data: null` e uno o più ogget
 | `guidance` | string | Suggerimento in testo libero (legacy; meglio `next`) |
 | `next` | object | Suggerimento strutturato sull'azione successiva, presente solo per gli errori con un recupero definito |
 
-Solo `NETWORK_ERROR`, `RATE_LIMITED` e `API_ERROR` sono ripetibili. Gli errori di autenticazione, di risorsa non trovata e di argomento non valido richiedono prima una correzione.
+Solo `NETWORK_ERROR`, `RATE_LIMITED` e `API_ERROR` sono ripetibili, come anche `REDIACC_RATE_LIMITED` del server MCP ospitato dopo i secondi indicati dal suo messaggio. Gli errori di autenticazione, di risorsa non trovata e di argomento non valido richiedono prima una correzione.
 
 ### Codici delle chiamate agli strumenti MCP
 

@@ -2920,7 +2920,7 @@
   {
     "id": "search-18077",
     "content": "오류",
-    "body": "실패한 명령은 success: false, data: null, 하나 이상의 오류 객체를 돌려줍니다. | 필드 | 유형 | 설명 | |-------|------|-------------| | code | string | NOT_FOUND 같은 안정적이고 기계가 읽을 수 있는 코드 | | message | string | 사람이 읽을 수 있는 설명 | | retryable | boolean | 같은 명령을 다시 시도하면 성공할 수 있는지 여부 | | guidance | string | 자유 형식 힌트(레거시. next 사용 권장) | | next | object | 구조화된 다음 작업 힌트. 복구 방법이 정해진 오류에만 있음 | NETWORK_ERROR, RATE_LIMITED, API_ERROR만 재시도할 수 있습니다. 인증, 찾을 수 없음, 잘못된 인수 오류는 먼저 고쳐야 합니다.",
+    "body": "실패한 명령은 success: false, data: null, 하나 이상의 오류 객체를 돌려줍니다. | 필드 | 유형 | 설명 | |-------|------|-------------| | code | string | NOT_FOUND 같은 안정적이고 기계가 읽을 수 있는 코드 | | message | string | 사람이 읽을 수 있는 설명 | | retryable | boolean | 같은 명령을 다시 시도하면 성공할 수 있는지 여부 | | guidance | string | 자유 형식 힌트(레거시. next 사용 권장) | | next | object | 구조화된 다음 작업 힌트. 복구 방법이 정해진 오류에만 있음 | NETWORK_ERROR, RATE_LIMITED, API_ERROR와, 메시지에 적힌 초가 지난 뒤의 호스팅 MCP 서버 REDIACC_RATE_LIMITED만 재시도할 수 있습니다. 인증, 찾을 수 없음, 잘못된 인수 오류는 먼저 고쳐야 합니다.",
     "excerpt": "실패한 명령은 success: false, data: null, 하나 이상의 오류 객체를 돌려줍니다. | 필드 | 유형 | 설명 | |-------|------|-------------| | code | string | NOT_FOUND 같은 안정적이고 기계가 읽을 수...",
     "category": "Documentation",
     "page": "/ko/docs/ai-agents-json-output",
@@ -3670,7 +3670,7 @@
   {
     "id": "search-18144",
     "content": "`--current` 전제 조건",
-    "body": "호출자가 --current \"$OLD\"로 현재 평문을 제공합니다. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다. rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD_CF_TOKEN\" --new - --new -는 표준 입력에서 새 값을 읽으므로 셸 기록과 프로세스 목록에 남지 않습니다. --current -는 대신 이전 값을 표준 입력에서 읽습니다. 한 번의 호출에서 표준 입력을 쓸 수 있는 값은 둘 중 하나뿐이므로 새 값을 그쪽에 두세요. 변경이 적용되면 이전 값은 더 이상 쓸 수 없기 때문입니다. 같은 - 형태가 rdc repo secret set의 --value에도 동작합니다. 이전 값을 가진 적이 없는 에이전트는 관문을 만족시킬 수 없습니다. 이 관문은 조용한 교체를 막고, 평문을 알아내려는 탐색을 막고(다이제스트 응답에는 평문이 없음), 프로덕션 셸에서 테스트 값을 설정하는 실수를 잡아냅니다. 이전 값 없이 교체하려면 대화형 터미널의 사람이 rdc config field rotate --pointer <pointer> --new <value>를 실행하거나, rdc repo secret set에 --rotate-secret을 줍니다. 터미널이 없는 에이전트와 스크립트는 여전히 --current가 필요합니다. 호출자가 민감하게 다뤄야 하는 필드를 나열하려면 rdc config field list --sensitive --output json을 실행하세요. 각 포인터 템플릿과 그 종류(secret, credential, pii, identifier)를 돌려줍니다.",
+    "body": "호출자가 --current \"$OLD\"로 현재 평문을 제공합니다. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다. rdc config field get --pointer /credentials/cfDnsApiToken printf '%s' \"$NEW_CF_TOKEN\" | rdc config field set --pointer /credentials/cfDnsApiToken --current \"$OLD_CF_TOKEN\" --new - --new -는 표준 입력에서 새 값을 읽으므로 셸 기록과 프로세스 목록에 남지 않습니다. 이 예시에서 이전 값은 명령줄과 프로세스 목록에 남습니다. --current -를 쓰면 이전 값을 표준 입력에서 읽을 수 있지만, 한 번의 호출에서 표준 입력을 쓸 수 있는 값은 둘 중 하나뿐입니다. 변경이 적용되면 이전 값은 더 이상 쓸 수 없으므로 표준 입력은 새 값에 쓰세요. 같은 - 형태가 rdc repo secret set의 --value에도 동작합니다. 이전 값을 가진 적이 없는 에이전트는 관문을 만족시킬 수 없습니다. 이 관문은 조용한 교체를 막고, 평문을 알아내려는 탐색을 막고(다이제스트 응답에는 평문이 없음), 프로덕션 셸에서 테스트 값을 설정하는 실수를 잡아냅니다. 이전 값 없이 교체하려면 대화형 터미널의 사람이 rdc config field rotate --pointer <pointer> --new <value>를 실행하거나, rdc repo secret set에 --rotate-secret을 줍니다. 터미널이 없는 에이전트와 스크립트는 여전히 --current가 필요합니다. 호출자가 민감하게 다뤄야 하는 필드를 나열하려면 rdc config field list --sensitive --output json을 실행하세요. 각 포인터 템플릿과 그 종류(secret, credential, pii, identifier)를 돌려줍니다.",
     "excerpt": "호출자가 --current \"$OLD\"로 현재 평문을 제공합니다. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다. rdc config field get --pointer /crede...",
     "category": "Documentation",
     "page": "/ko/docs/ai-agents-safety-secrets",
@@ -8716,7 +8716,7 @@
   {
     "id": "search-18579",
     "content": "그 밖의 안전장치",
-    "body": "삭제에는 지식이 필요합니다. 커밋된 값을 제거하려면 그 값을 알고 있음을 증명해야 하므로, 일부 접근 권한만 가진 에이전트가 필드를 몰래 지울 수 없습니다. 토큰 순환. 구성 토큰은 요청마다 순환하고, 처음 사용한 IP 주소에 묶이며, 7일 뒤에 만료됩니다. 저장 시 봉인. 로컬 캐시와 토큰 파일은 시크릿을 OS 키링의 키로 만든 암호문으로만 보관하므로, 복사된 설정 파일이나 백업으로는 시크릿이 노출되지 않습니다 폐기. 구성원을 제거하면 그 구성원의 키와 토큰이 즉시 삭제됩니다. 이미 가져간 것은 그 기기에 남지만, 다음 키 변경 후에는 예전 키로 이후 버전을 열 수 없습니다.",
+    "body": "삭제에는 지식이 필요합니다. 커밋된 값을 제거하려면 그 값을 알고 있음을 증명해야 하므로, 일부 접근 권한만 가진 에이전트가 필드를 몰래 지울 수 없습니다. 토큰 순환. 구성 토큰은 요청마다 순환하고, 처음 사용한 IP 주소에 묶이며, 7일 뒤에 만료됩니다. 저장 시 봉인. 로컬 캐시와 토큰 파일은 시크릿을 OS 키링의 키로 만든 암호문으로만 보관하므로, 복사된 설정 파일이나 백업으로는 시크릿이 노출되지 않습니다 (봉인이 켜져 있는 동안에 한합니다. rdc config seal off와 REDIACC_SECRET_STORE=file이 봉인을 끕니다. 설정 저장소 동기화 참고). 폐기. 구성원을 제거하면 그 구성원의 키와 토큰이 즉시 삭제됩니다. 이미 가져간 것은 그 기기에 남지만, 다음 키 변경 후에는 예전 키로 이후 버전을 열 수 없습니다.",
     "excerpt": "삭제에는 지식이 필요합니다. 커밋된 값을 제거하려면 그 값을 알고 있음을 증명해야 하므로, 일부 접근 권한만 가진 에이전트가 필드를 몰래 지울 수 없습니다. 토큰 순환. 구성 토큰은 요청마다 순환하고, 처음 사용한 IP 주소에 묶이며, 7일 뒤에 만료됩니다. 저장 시...",
     "category": "Documentation",
     "page": "/ko/docs/config-storage-security",

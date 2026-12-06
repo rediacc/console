@@ -44,7 +44,7 @@ As ferramentas de programador no navegador desbloqueado da própria pessoa, um s
 
 - **Eliminar exige conhecimento.** Remover um valor guardado exige provar que o valor era conhecido, pelo que um agente com acesso parcial não consegue largar campos em silêncio.
 - **Tokens rotativos.** Os tokens de configuração rodam a cada pedido, ficam ligados ao endereço IP da primeira utilização e expiram ao fim de 7 dias.
-- **Selado em repouso.** a cache local e os ficheiros de token guardam os segredos apenas como texto cifrado com uma chave do chaveiro do sistema operativo, pelo que um ficheiro de configuração ou uma cópia de segurança copiados não os expõem
+- **Selado em repouso.** a cache local e os ficheiros de token guardam os segredos apenas como texto cifrado com uma chave do chaveiro do sistema operativo, pelo que um ficheiro de configuração ou uma cópia de segurança copiados não os expõem enquanto o selo estiver ativo (`rdc config seal off` e `REDIACC_SECRET_STORE=file` desativam-no; consulte [Sincronização do armazenamento de configuração](/pt/docs/config-storage-sync)).
 - **Revogação.** Remover um membro elimina de imediato as suas chaves e tokens. O que já obteve fica no seu dispositivo, e a mudança de chave seguinte impede que a sua chave antiga abra versões posteriores.
 
 ## Resolução de problemas

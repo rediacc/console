@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` legge il nuovo valore da stdin, così non finisce nella cronologia della shell né nell'elenco dei processi. `--current -` legge invece il vecchio valore da stdin; in una sola chiamata solo uno dei due può usare stdin, quindi conviene lasciarvi il nuovo valore, perché il vecchio smette di valere appena la modifica viene applicata. La stessa forma con `-` funziona per `--value` in `rdc repo secret set`.
+`--new -` legge il nuovo valore da stdin, così non finisce nella cronologia della shell né nell'elenco dei processi. In questo esempio il vecchio valore resta sulla riga di comando e nell'elenco dei processi. `--current -` lo legge invece da stdin, ma in una sola chiamata solo uno dei due può usare stdin, quindi il nuovo valore occupa quel posto, perché il vecchio smette di valere appena la modifica viene applicata. La stessa forma con `-` funziona per `--value` in `rdc repo secret set`.
 
 Un agente che non ha mai avuto il vecchio valore non può superare il controllo. Il controllo impedisce la rotazione silenziosa, impedisce di cercare il testo in chiaro per tentativi (la risposta con il digest non ne contiene) e individua l'impostazione di un valore di prova da una shell di produzione.
 

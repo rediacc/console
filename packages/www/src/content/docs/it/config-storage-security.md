@@ -44,7 +44,7 @@ Gli strumenti per sviluppatori sul browser sbloccato di una persona, uno script 
 
 - **L'eliminazione richiede conoscenza.** Rimuovere un valore già confermato richiede di dimostrare che il valore era noto, quindi un agente con accesso parziale non può eliminare campi in silenzio.
 - **Token a rotazione.** Ogni token di configurazione ruota a ogni richiesta, è legato all'indirizzo IP del primo utilizzo e scade dopo 7 giorni.
-- **Sigillato a riposo.** la cache locale e i file dei token contengono i segreti solo come testo cifrato con una chiave del portachiavi del sistema operativo, così un file di configurazione o un backup copiati non li espongono
+- **Sigillato a riposo.** la cache locale e i file dei token contengono i segreti solo come testo cifrato con una chiave del portachiavi del sistema operativo, così un file di configurazione o un backup copiati non li espongono finché il sigillo è attivo (`rdc config seal off` e `REDIACC_SECRET_STORE=file` lo disattivano; vedi [Sincronizzazione dell'archivio di configurazione](/it/docs/config-storage-sync)).
 - **Revoca.** Rimuovere un membro elimina subito le sue chiavi e i suoi token. Ciò che ha già scaricato resta sul suo dispositivo, e il successivo cambio di chiave impedisce alla sua vecchia chiave di aprire le versioni future.
 
 ## Risoluzione dei problemi

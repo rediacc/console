@@ -44,7 +44,7 @@ Las herramientas de desarrollo del propio navegador desbloqueado de una persona,
 
 - **Borrar exige conocimiento.** Eliminar un valor confirmado requiere demostrar que se conocía el valor, de modo que un agente con acceso parcial no puede eliminar campos en silencio.
 - **Tokens rotatorios.** Los tokens de configuración rotan en cada petición, quedan vinculados a la dirección IP del primer uso y caducan a los 7 días.
-- **Sellado en reposo.** la caché local y los archivos de token guardan los secretos solo como texto cifrado bajo una clave del llavero del sistema operativo, de modo que un archivo de configuración o una copia de seguridad copiados no los exponen
+- **Sellado en reposo.** la caché local y los archivos de token guardan los secretos solo como texto cifrado bajo una clave del llavero del sistema operativo, de modo que un archivo de configuración o una copia de seguridad copiados no los exponen mientras el sellado esté activo (`rdc config seal off` y `REDIACC_SECRET_STORE=file` lo desactivan; consulta [Sincronización del almacenamiento de configuración](/es/docs/config-storage-sync)).
 - **Revocación.** Quitar a un miembro elimina sus claves y tokens al instante. Lo que ya descargó permanece en su dispositivo, y el siguiente cambio de clave impide que su clave antigua abra versiones posteriores.
 
 ## Solución de problemas

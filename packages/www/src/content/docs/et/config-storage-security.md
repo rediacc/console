@@ -44,7 +44,7 @@ Arendaja tööriistad inimese enda avatud brauseris, lehel töötav skript, kui 
 
 - **Kustutamine nõuab teadmist.** Salvestatud väärtuse eemaldamine nõuab väärtuse teadmise tõestamist, seega ei saa osalise ligipääsuga agent väljasid vaikselt maha jätta.
 - **Roteeruvad tokenid.** Konfiguratsiooni tokenid roteeruvad igal päringul, on seotud esmakasutuse IP-aadressiga ja aeguvad 7 päeva pärast.
-- **Suletud puhkeolekus.** kohalik vahemälu ja tokenifailid hoiavad saladusi ainult šifreeritud kujul operatsioonisüsteemi võtmehoidla võtmega, nii et kopeeritud konfiguratsioonifail või varukoopia neid ei paljasta
+- **Suletud puhkeolekus.** kohalik vahemälu ja tokenifailid hoiavad saladusi ainult šifreeritud kujul operatsioonisüsteemi võtmehoidla võtmega, nii et kopeeritud konfiguratsioonifail või varukoopia neid ei paljasta seni, kuni sulgemine on sees (`rdc config seal off` ja `REDIACC_SECRET_STORE=file` lülitavad selle välja; vt [Konfiguratsioonisalvestuse sünkroonimine](/et/docs/config-storage-sync)).
 - **Tühistamine.** Liikme eemaldamine kustutab tema võtmed ja tokenid kohe. See, mille ta juba tõmbas, jääb tema seadmesse ning järgmine võtme vahetus hoiab ta vana võtme hilisemaid versioone avamast.
 
 ## Probleemide lahendamine

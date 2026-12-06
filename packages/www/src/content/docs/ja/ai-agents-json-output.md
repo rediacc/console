@@ -54,7 +54,7 @@ rdc machine status prod-1 --containers -o json --fields name,status,repository
 | `guidance` | string | 自由記述のヒント（旧形式。`next`を優先） |
 | `next` | object | 構造化された次のアクションのヒント。復旧手順が定義されているエラーにだけ含まれます |
 
-再試行できるのは、`NETWORK_ERROR`、`RATE_LIMITED`、`API_ERROR`だけです。認証、未検出、引数が無効なエラーは、先に原因の修正が必要です。
+再試行できるのは、`NETWORK_ERROR`、`RATE_LIMITED`、`API_ERROR`と、ホスト型MCPサーバーの`REDIACC_RATE_LIMITED`（メッセージに示された秒数の経過後）だけです。認証、未検出、引数が無効なエラーは、先に原因の修正が必要です。
 
 ### MCPツール呼び出しのエラーコード
 

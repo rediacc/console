@@ -25,7 +25,7 @@ rdc config field get --pointer /credentials/cfDnsApiToken
 printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
 ```
 
-`--new -` lee el valor nuevo de la entrada estándar, lo que lo mantiene fuera del historial del shell y de la lista de procesos. `--current -` lee en cambio el valor antiguo de la entrada estándar; solo uno de los dos puede usarla en una misma llamada, así que conviene dejar ahí el valor nuevo, ya que el antiguo deja de valer cuando el cambio se aplica. La misma forma con `-` funciona para `--value` en `rdc repo secret set`.
+`--new -` lee el valor nuevo de la entrada estándar, lo que lo mantiene fuera del historial del shell y de la lista de procesos. En este ejemplo el valor antiguo sigue en la línea de comandos y en la lista de procesos. `--current -` lo lee en cambio de la entrada estándar, pero solo uno de los dos puede usarla en una misma llamada, así que el valor nuevo ocupa ese lugar, ya que el antiguo deja de valer cuando el cambio se aplica. La misma forma con `-` funciona para `--value` en `rdc repo secret set`.
 
 Un agente que nunca tuvo el valor antiguo no puede superar la puerta. La puerta impide la rotación silenciosa, impide sondear para obtener texto plano (la respuesta con el resumen no contiene ninguno) y detecta que se fije un valor de prueba desde una shell de producción.
 
