@@ -4148,6 +4148,8 @@
       "slugCollision": "仓库 \"{{ref}}\" 与 \"{{existing}}\" 冲突：两者在副本集和数据存储分叉中都会变成同一个名称 \"{{slug}}\"。请换一个名称或标签。"
     },
     "repoNotDeployed": "仓库 \"{{repository}}\" 未部署在 {{machine}} 上。\n\n请先部署：\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "仓库 \"{{repository}}\" 已挂载在 {{machine}} 上，而调整大小只能在离线状态下进行。",
+    "repoResizeMountedNext": "请先卸载该仓库，然后重新执行调整大小。",
     "repositoryAlreadyMounted": "仓库 \"{{name}}\" 已挂载在 \"{{machine}}\" 上。对活跃仓库进行迁移会导致数据损坏。请先执行: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "仓库 \"{{name}}\" 未找到",
     "session": {

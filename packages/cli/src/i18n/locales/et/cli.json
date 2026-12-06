@@ -4148,6 +4148,8 @@
       "slugCollision": "Hoidla \"{{ref}}\" läheb vastuollu hoidlaga \"{{existing}}\": mõlemast saab replikakomplektide ja andmehoidla forkide nimi \"{{slug}}\". Vali teine nimi või silt."
     },
     "repoNotDeployed": "Repositoorium \"{{repository}}\" ei ole masinas {{machine}} kasutusele võetud.\n\nVõta see esmalt kasutusele:\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "Repositoorium \"{{repository}}\" on masinas {{machine}} ühendatud ning suuruse muutmine töötab ainult võrguühenduseta olekus.",
+    "repoResizeMountedNext": "Eralda repositoorium ja käivita suuruse muutmine uuesti.",
     "repositoryAlreadyMounted": "Repositoorium \"{{name}}\" on juba masinas \"{{machine}}\" ühendatud. Aktiivse repositooriumi üle migreerimine rikuks selle. Käivita esmalt: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repositoorium \"{{name}}\" ei leitud",
     "session": {

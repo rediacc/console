@@ -4148,6 +4148,8 @@
       "slugCollision": "Das Repository \"{{ref}}\" kollidiert mit \"{{existing}}\": Beide ergeben den Namen \"{{slug}}\" für Replikasätze und Datastore-Forks. Wähle einen anderen Namen oder Tag."
     },
     "repoNotDeployed": "Repository \"{{repository}}\" ist auf {{machine}} nicht bereitgestellt.\n\nZuerst bereitstellen:\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "Das Repository \"{{repository}}\" ist auf {{machine}} eingehängt, und die Größenänderung funktioniert nur offline.",
+    "repoResizeMountedNext": "Hängen Sie das Repository aus und starten Sie die Größenänderung dann erneut.",
     "repositoryAlreadyMounted": "Repository \"{{name}}\" ist bereits auf \"{{machine}}\" eingehängt. Eine Migration über ein aktives Repository würde es beschädigen. Führen Sie zuerst aus: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repository \"{{name}}\" nicht gefunden",
     "session": {

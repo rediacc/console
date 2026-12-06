@@ -4148,6 +4148,8 @@
       "slugCollision": "\"{{ref}}\" deposu \"{{existing}}\" ile çakışıyor: ikisi de çoğaltma kümeleri ve veri deposu fork'ları için aynı \"{{slug}}\" adını üretiyor. Başka bir ad veya etiket seç."
     },
     "repoNotDeployed": "Depo \"{{repository}}\" {{machine}} üzerinde dağıtılmamış.\n\nÖnce dağıtın:\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "\"{{repository}}\" deposu {{machine}} üzerinde bağlı; yeniden boyutlandırma yalnızca çevrimdışıyken çalışır.",
+    "repoResizeMountedNext": "Depoyu ayırın, ardından yeniden boyutlandırmayı tekrar çalıştırın.",
     "repositoryAlreadyMounted": "\"{{name}}\" deposu zaten \"{{machine}}\" üzerinde bağlı. Aktif bir depo üzerinde taşıma işlemi veri bozulmasına yol açar. Önce şunu çalıştırın: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "\"{{name}}\" deposu bulunamadı",
     "session": {

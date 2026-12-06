@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3623,
-    "sourceCommit": "b39e7b4b23d48bd72e25dac10d3f7390b51991df"
+    "keyCount": 3625,
+    "sourceCommit": "ab88c1fa5c909a16171ddd946463178f25b74cca"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3284,6 +3284,8 @@
     "errors.repo.secret.stdinTwice": "f88249f7",
     "errors.repo.slugCollision": "afb43245",
     "errors.repoNotDeployed": "fe2bbb15",
+    "errors.repoResizeMounted": "26c1973e",
+    "errors.repoResizeMountedNext": "3ef1f918",
     "errors.repositoryAlreadyMounted": "aad3cbfb",
     "errors.repositoryNotFound": "920337ed",
     "errors.sealKeyLost": "77873986",

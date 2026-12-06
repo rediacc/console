@@ -4148,6 +4148,8 @@
       "slugCollision": "リポジトリ \"{{ref}}\" は \"{{existing}}\" と衝突します。どちらもレプリカセットとデータストアのフォークで同じ名前 \"{{slug}}\" になります。別の名前かタグを選んでください。"
     },
     "repoNotDeployed": "リポジトリ \"{{repository}}\" は {{machine}} にデプロイされていません。\n\n先にデプロイしてください：\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "リポジトリ \"{{repository}}\" は {{machine}} にマウントされています。サイズ変更はオフラインでのみ実行できます。",
+    "repoResizeMountedNext": "リポジトリをアンマウントしてから、もう一度サイズ変更を実行してください。",
     "repositoryAlreadyMounted": "リポジトリ \"{{name}}\" は既に \"{{machine}}\" にマウントされています。稼働中のリポジトリに対する移行はデータを破損させます。先に実行してください: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "リポジトリ \"{{name}}\" が見つかりません",
     "session": {

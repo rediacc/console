@@ -4148,6 +4148,8 @@
       "slugCollision": "Le dépôt \"{{ref}}\" entre en collision avec \"{{existing}}\" : les deux donnent le nom \"{{slug}}\" pour les ensembles de réplicas et les forks du datastore. Choisissez un autre nom ou tag."
     },
     "repoNotDeployed": "Le dépôt \"{{repository}}\" n'est pas déployé sur {{machine}}.\n\nDéployez-le d'abord :\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "Le dépôt \"{{repository}}\" est monté sur {{machine}}, et le redimensionnement ne fonctionne qu'hors ligne.",
+    "repoResizeMountedNext": "Démontez le dépôt, puis relancez le redimensionnement.",
     "repositoryAlreadyMounted": "Le dépôt \"{{name}}\" est déjà monté sur \"{{machine}}\". Migrer par-dessus un dépôt actif le corromprait. Exécutez d'abord : rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Dépôt \"{{name}}\" non trouvé",
     "session": {

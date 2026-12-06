@@ -4148,6 +4148,8 @@
       "slugCollision": "El repositorio \"{{ref}}\" choca con \"{{existing}}\": ambos dan el nombre \"{{slug}}\" para los conjuntos de réplicas y los forks del datastore. Elige otro nombre o etiqueta."
     },
     "repoNotDeployed": "El repositorio \"{{repository}}\" no está desplegado en {{machine}}.\n\nDespliéguelo primero:\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "El repositorio \"{{repository}}\" está montado en {{machine}}, y el cambio de tamaño solo funciona sin conexión.",
+    "repoResizeMountedNext": "Desmonte el repositorio y vuelva a ejecutar el cambio de tamaño.",
     "repositoryAlreadyMounted": "El repositorio \"{{name}}\" ya está montado en \"{{machine}}\". Migrar sobre un repositorio activo lo corrompería. Ejecute primero: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repositorio \"{{name}}\" no encontrado",
     "session": {

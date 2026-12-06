@@ -4148,6 +4148,8 @@
       "slugCollision": "يتعارض المستودع \"{{ref}}\" مع \"{{existing}}\": كلاهما يُحوَّل إلى الاسم \"{{slug}}\" لمجموعات النسخ المتماثلة ولنُسخ مخزن البيانات. اختر اسمًا أو وسمًا مختلفًا."
     },
     "repoNotDeployed": "المستودع \"{{repository}}\" غير منشور على {{machine}}.\n\nانشره أولاً:\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "المستودع \"{{repository}}\" مُركَّب على {{machine}}، وتغيير الحجم يعمل دون اتصال فقط.",
+    "repoResizeMountedNext": "ألغِ تركيب المستودع، ثم أعد تشغيل تغيير الحجم.",
     "repositoryAlreadyMounted": "المستودع \"{{name}}\" مُركَّب بالفعل على \"{{machine}}\". ترحيل مستودع نشط سيؤدي إلى تلفه. نفّذ أولاً: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "لم يتم العثور على المستودع \"{{name}}\"",
     "session": {

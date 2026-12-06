@@ -4148,6 +4148,8 @@
       "slugCollision": "Il repository \"{{ref}}\" è in conflitto con \"{{existing}}\": entrambi producono il nome \"{{slug}}\" per i set di repliche e i fork del datastore. Scegli un altro nome o tag."
     },
     "repoNotDeployed": "Il repository \"{{repository}}\" non è distribuito su {{machine}}.\n\nDistribuiscilo prima:\n  rdc repo up {{repository}}",
+    "repoResizeMounted": "Il repository \"{{repository}}\" è montato su {{machine}} e il ridimensionamento funziona solo offline.",
+    "repoResizeMountedNext": "Smonta il repository, poi esegui di nuovo il ridimensionamento.",
     "repositoryAlreadyMounted": "Il repository \"{{name}}\" è già montato su \"{{machine}}\". Migrare su un repo attivo lo corromperebbe. Esegui prima: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repository \"{{name}}\" non trovato",
     "session": {
