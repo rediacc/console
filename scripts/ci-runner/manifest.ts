@@ -3611,7 +3611,8 @@ export const GATES: readonly GateSpec[] = [
     mutex: ['build-artifacts'],
     heavy: true,
     // `astro` ADDED 2026-09-06, and its absence was not an oversight in this entry -- it was invisible. check-ci-parity.ts resolved `--workspace` only as a package NAME, so `npm run typecheck --workspace packages/www` fell through to the ROOT manifest and the astro leaf never reached the parity surface. Fixing the resolver surfaced it on the first run.
-    leaves: ['tsc', 'astro', '.ci/rediacc_ci/quality/typecheck_workers.py'],
+    // `npm` ADDED 2026-12-06: `npm ci --prefix packages/mobile` runs before the mobile tsconfig (7a921fabec).
+    leaves: ['tsc', 'astro', 'npm', '.ci/rediacc_ci/quality/typecheck_workers.py'],
     ci: {
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
@@ -6829,6 +6830,7 @@ export const GATES: readonly GateSpec[] = [
     paths: ['scripts/ci-runner/**', '.ci/config/gate-costs.json'],
     pathsOrigin: 'declared',
     leaves: [
+      'scripts/ci-runner/__tests__/host-memory.test.ts',
       'scripts/ci-runner/__tests__/lease-seed.test.ts',
       'scripts/ci-runner/__tests__/verify-changed.test.ts',
       'scripts/ci-runner/run.ts',
@@ -12642,6 +12644,30 @@ export const GATES: readonly GateSpec[] = [
       kind: 'local-only',
       blocker:
         'BLOCKER: needs the bench-login-eu Bitwarden profile and a reachable bench account server, neither of which a CI runner holds. Its flow is judged in CI by test_ops_login_bench through fakes.',
+    },
+  },
+  {
+    // THE STORE APP BUILDER, registered for the reason pins is: a hand-written package.json key counts against check:ci-package-key-budget. gate:false because it BUILDS the Android and iOS store app; the scheduler never runs it.
+    id: 'mobile',
+    run: 'npm run mobile',
+    gate: false,
+    leaves: ['packages/mobile/scripts/mobile.ts'],
+    ci: {
+      kind: 'local-only',
+      blocker:
+        'BLOCKER: a builder, not a validation, and it needs the pinned JDK, Gradle and Android SDK, or Xcode on macOS, which the quality runners do not install. CI drives it in ci-mobile-android.yml and ci-mobile-ios.yml, and its argument handling is judged by packages/mobile/src/__tests__/mobile-script.test.ts.',
+    },
+  },
+  {
+    // THE DOCS-PROOF TRIAGE COMMAND, registered for the reason pins is: a hand-written package.json key counts against check:ci-package-key-budget. gate:false because --triage calls a model and writes approval rows; the gate it wraps is check:ci-docs-proofs.
+    id: 'docs:proof',
+    run: 'npm run docs:proof',
+    gate: false,
+    leaves: ['scripts/docs-proof/cli.ts'],
+    ci: {
+      kind: 'local-only',
+      blocker:
+        'BLOCKER: its --triage step needs the review model key and writes approval rows, so a quality step would spend model calls on every run. CI runs it only in quality-docs-proof.yml when stale proofs exist, and the gate it wraps, check:ci-docs-proofs, is scheduled on its own.',
     },
   },
   {
