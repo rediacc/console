@@ -3014,18 +3014,19 @@
       "owner": "164e0358",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 0,
+      "open": 6,
+      "done": 1,
       "open_sigs": [
         "12b1c5cc",
         "5465c9bc",
         "8c92bfff",
         "8d71f9b0",
         "aab1f40a",
-        "b1fd2e88",
         "eb4a1f54"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "b1fd2e88"
+      ]
     },
     "agent/plans/PLAN-fu-surfaces.md": {
       "status": "approved",
