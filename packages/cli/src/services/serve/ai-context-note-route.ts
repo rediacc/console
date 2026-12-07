@@ -16,8 +16,8 @@ import type { Context, Hono } from 'hono';
 import { draftContextNoteFor } from '../ai/context-note.js';
 import { ProviderProfileError } from '../ai/provider.js';
 import { BadAiRequest } from './ai-approval.js';
+import { chatRedactorOf } from './ai-chat-tools.js';
 import type { ProfileRouteContext } from './ai-profile-routes.js';
-import { createSessionRedactor } from './ai-redactor.js';
 import { AI_PROFILE_UNRESOLVED } from './ai-route-types.js';
 import type { SessionPrincipal } from './sessions.js';
 
@@ -51,8 +51,9 @@ async function modelFor(
   }
   const profile = body.model ? { ...resolved.profile, model: body.model } : resolved.profile;
   try {
-    // The note's prompt carries conversation text: the second net masks the session's known values.
-    const net = createSessionRedactor({ config: session.config });
+    // The note's prompt carries conversation text: the second net masks the values of the request's
+    // newest config, as a chat turn's redactor does (a slice's document may be newer than `session.config`).
+    const net = chatRedactorOf(session.config);
     return { model: ctx.modelOf(profile, ctx.rediaccOf(principal, body.conversationId, net)) };
   } catch (error) {
     if (!(error instanceof ProviderProfileError)) throw error;
@@ -65,10 +66,11 @@ export function registerContextNoteRoute(app: Hono, ctx: ProfileRouteContext): v
     try {
       const principal = await ctx.helpers.authenticate(c.req.header('authorization'));
       const body = await bodyOf(c);
-      const session = await ctx.sessionOf(c, principal);
+      const opened = await ctx.sessionOf(c, principal);
+      const config = ctx.helpers.requestScopedConfig(opened.config) ?? opened.config;
+      const session = { ...opened, config };
       const built = await modelFor(ctx, principal, session, body);
       if ('refusal' in built) return c.json(built.refusal, built.status);
-      const config = ctx.helpers.requestScopedConfig(session.config) ?? session.config;
       const answer = await draftContextNoteFor(
         body,
         { principal, config, model: built.model },
