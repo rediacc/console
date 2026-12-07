@@ -1278,7 +1278,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+        "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
       },
       "sourcesHash": "cdcb917735349d17d2a888f1c9b897aa08ee814e75042ba71394ae911e021bb6"
     },
@@ -1411,7 +1411,7 @@
       "sourcesHash": "96325875a2bfb722456e47902034dfb14ecaf91aed064986c1b2a83f3b2acd5e"
     },
     "config reconcile": {
-      "purpose": "Rebuilds runtime state from what the machines actually hold.",
+      "purpose": "Rebuilds runtime state from what the machines actually hold. Fixes stale attach and routing data.",
       "for": [
         "rebuild config state from the machines",
         "reconcile my config with reality"
@@ -1427,7 +1427,7 @@
       "heldOut": [
         4
       ],
-      "aiDescription": "Rebuilds runtime state from what the machines actually hold.",
+      "aiDescription": "Rebuilds runtime state from what the machines hold. Fixes stale attach and routing data.",
       "cliOnly": null,
       "sources": [
         {
@@ -1438,7 +1438,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+        "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
       },
       "sourcesHash": "e7ec4ddc6bf2234ba4b0a703899295aa92731d9e4de0e638f057ccb87a2d2403"
     },
@@ -1470,12 +1470,12 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+        "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
       },
       "sourcesHash": "cd2bd7aedc42b39be4e3b99782754ee897295510486edaddbbfe9899d7b809d2"
     },
     "config show": {
-      "purpose": "Shows the details of the current config.",
+      "purpose": "Shows the details of the current config. Sensitive values are redacted.",
       "for": [
         "show my config",
         "what config am I using"
@@ -1491,7 +1491,7 @@
       "heldOut": [
         4
       ],
-      "aiDescription": "Shows the details of the current config.",
+      "aiDescription": "Shows the details of the current config. Sensitive values are redacted.",
       "cliOnly": null,
       "sources": [
         {
@@ -1502,7 +1502,7 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
+        "sourceHash": "5c62f22b405015f6fe2ce8f8ff7defa7fc01572c8eba607bb878faebff53282a"
       },
       "sourcesHash": "0f4e801dd90bf772b220b99967fd758c327d170c192cd59165dac5fb6feae07e"
     },
@@ -3683,7 +3683,7 @@
       "sourcesHash": "267696fc611971f7e8ec9e284546e29db6eb372ad864899e3eb9d601ec80c838"
     },
     "repo diff": {
-      "purpose": "Shows a git style file level diff between two forked repositories.",
+      "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
       "for": [
         "diff two repos",
         "what changed between forks"
@@ -3699,7 +3699,7 @@
       "heldOut": [
         4
       ],
-      "aiDescription": "Shows a git style file level diff between two forked repositories.",
+      "aiDescription": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
       "cliOnly": null,
       "sources": [
         {
@@ -3710,9 +3710,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "438d311848811139b45f76513fe67960a6fc234b95168cab65ee92256891d53f"
+        "sourceHash": "4f3c69b1c6747d032886865c68e3909563a2bfa0b3e3047362b5629ed41679d4"
       },
-      "sourcesHash": "519bd0a4eb3817346281449c09d30035801235ecb06e7381079e3e03175d7cbe"
+      "sourcesHash": "414ed1dcb4976e465c924834b0ba5e0fb57a3a84e9c1cd00d22dabd69db9ee6b"
     },
     "repo down": {
       "purpose": "Stops the Docker containers of a repository.",
@@ -4739,23 +4739,23 @@
       "sourcesHash": "8e0b2ddccbae1352cb003f4eab583984bec738f5f8177612836a4d6b42c335d0"
     },
     "repo secret get": {
-      "purpose": "Shows the digest of a secret. The value is never returned.",
+      "purpose": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
       "for": [
         "check a secret",
-        "get a secret digest"
+        "is a secret set"
       ],
       "notFor": [],
       "questions": [
         "check a secret",
-        "get a secret digest",
-        "is the secret set",
-        "show the secret hash",
+        "is a secret set",
+        "which mode is the secret in",
+        "show the secret mode",
         "verify a repo secret exists"
       ],
       "heldOut": [
         4
       ],
-      "aiDescription": "Shows the digest of a secret. The value is never returned.",
+      "aiDescription": "Shows the key and mode of a secret. The value is never returned, and the digest is shown to a person only.",
       "cliOnly": null,
       "sources": [
         {
@@ -4766,9 +4766,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "209379a399405c9d219d43d9ac967cda60b4820d4518e1fdf156a83450db8455"
+        "sourceHash": "90293dcaa62e22bec68ebf7987da494c9c267edde6338bcad64c8e291d79f27f"
       },
-      "sourcesHash": "9c34aa6cae4b48d334a57c9bd0db550a338fa35cf714543d3b584cc7a435da3b"
+      "sourcesHash": "b4ac4074e176ef9a744fabce10383f52867a80012742ed3a8d90966a56f2a41f"
     },
     "repo secret list": {
       "purpose": "Lists the secret keys of a repository and their modes.",
@@ -4798,9 +4798,9 @@
       "review": {
         "by": "ck6-draft",
         "at": "2026-12-07",
-        "sourceHash": "209379a399405c9d219d43d9ac967cda60b4820d4518e1fdf156a83450db8455"
+        "sourceHash": "90293dcaa62e22bec68ebf7987da494c9c267edde6338bcad64c8e291d79f27f"
       },
-      "sourcesHash": "d8980ab84acf75a1833ff902d965949c34d9398ccd2b262392fddc7a2ff78490"
+      "sourcesHash": "ba9062fd1033b00b6de91f4295e027ec17f103c467dd3ac7b37f11115cd092f7"
     },
     "repo status": {
       "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
