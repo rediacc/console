@@ -320,11 +320,10 @@ describe('the second net', () => {
         'error-json',
         'content',
       ]);
-      const reasoningOptions = assistant[0]?.providerOptions as Record<
-        string,
-        Record<string, unknown>
-      >;
-      expect(reasoningOptions.anthropic?.signature).toBe(`sig-${SECRET}`);
+      const reasoningOptions = assistant[0]?.providerOptions as {
+        anthropic: { signature: string };
+      };
+      expect(reasoningOptions.anthropic.signature).toBe(`sig-${SECRET}`);
       const content = (tool[2]?.output as { value: Record<string, unknown>[] }).value;
       expect(content[1]).toEqual({
         type: 'file',
