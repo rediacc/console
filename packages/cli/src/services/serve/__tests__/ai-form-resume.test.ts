@@ -135,7 +135,7 @@ const echoing: FormResumeHost['run'] = (_spec, input, call, options) => {
   // The run gets the filled value, and its page events go out through the scrub.
   expect(input.cf_dns_token).toBe(SENTINEL);
   expect(options.store).toBe(false);
-  expect(options.scrub({ line: `event ${SENTINEL}` })).toEqual({ line: 'event __redacted__' });
+  expect(options.scrub({ line: `event ${SENTINEL}` })).toEqual({ line: 'event ⟦secret:form/cf-dns-token⟧' });
   return Promise.resolve({
     status: 'failed',
     exitCode: 1,
@@ -153,7 +153,7 @@ describe('runFormResume', () => {
     );
     const seen = JSON.stringify({ messages, events });
     for (const spelling of ENCODED) expect(seen).not.toContain(spelling);
-    expect(seen).toContain('Cloudflare refused __redacted__');
+    expect(seen).toContain('Cloudflare refused ⟦secret:form/cf-dns-token⟧');
     // Control: the same text unscrubbed holds every spelling.
     const raw = `Cloudflare refused ${ENCODED.join(' and ')}`;
     for (const spelling of ENCODED) expect(raw).toContain(spelling);

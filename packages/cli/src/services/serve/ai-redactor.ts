@@ -1,0 +1,152 @@
+/**
+ * The session redactor (PLAN-sma-security-first SC3): the one place the AI executor decides what
+ * counts as a secret. It wraps the output redactor of services/redact/ with the values of the
+ * decrypted config, the executor's runtime secrets (a form-typed value, a repo secret the
+ * executor lists) and the registered secret names, and masks every string of a value.
+ *
+ * The value list lives only in the wrapped redactor's private fields: it is never logged,
+ * serialised into a result, a span or an error, and is dropped with the session. It grows as
+ * config slices open and is never narrowed. A failure inside the redactor throws a fixed message
+ * with no cause, so no value rides an error.
+ */
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import {
+  createRedactor,
+  type KnownSecret,
+  MIN_EXACT_LENGTH,
+  type RedactedText,
+  type SecretRedactor,
+} from '../redact/redactor.js';
+
+/** The fixed message of every failure inside the session redactor. */
+export const SESSION_REDACTION_FAILED = 'secret redaction failed';
+
+const PEM_FENCE = /^-{5}(BEGIN|END) [A-Z ]+-{5}$/;
+
+/** A pointer-shaped label: which config field a value came from, never the value. */
+function pointer(...parts: string[]): string {
+  return parts.join('/');
+}
+
+/** A multi-line key: the whole value and each body line, so a line printed alone is still masked. */
+function keyValues(label: string, value: string): KnownSecret[] {
+  const whole = value.trim();
+  const lines = whole
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length >= MIN_EXACT_LENGTH && !PEM_FENCE.test(line));
+  return [whole, ...lines].map((v) => ({ value: v, label }));
+}
+
+function pushKnown(into: KnownSecret[], label: string, value: string | undefined): void {
+  if (value !== undefined && value !== '') into.push(...keyValues(label, value));
+}
+
+/** Every secret value a decrypted config holds, each labelled by the config pointer it came from. */
+export function secretsOfConfig(config: RdcConfig): KnownSecret[] {
+  const found: KnownSecret[] = [];
+  pushKnown(found, 'credentials/ssh/privateKey', config.credentials?.ssh?.privateKey);
+  pushKnown(found, 'credentials/cfDnsApiToken', config.credentials?.cfDnsApiToken);
+  for (const [name, provider] of Object.entries(config.resources?.cloudProviders ?? {})) {
+    pushKnown(found, pointer('cloud', name, 'apiToken'), provider.apiToken);
+  }
+  for (const [repo, family] of Object.entries(config.resources?.repositories ?? {})) {
+    for (const [tag, record] of Object.entries(family.tags)) {
+      const base = pointer('repo', repo, tag);
+      pushKnown(found, pointer(base, 'credential'), record.credential);
+      pushKnown(found, pointer(base, 'sshPrivateKey'), record.sshPrivateKey);
+      for (const [key, entry] of Object.entries(record.secrets ?? {})) {
+        pushKnown(found, pointer(base, 'secrets', key), entry.value);
+      }
+    }
+  }
+  return found;
+}
+
+/** The names of every registered repo secret of a config. */
+export function secretNamesOfConfig(config: RdcConfig): string[] {
+  const names = new Set<string>();
+  for (const family of Object.values(config.resources?.repositories ?? {})) {
+    for (const record of Object.values(family.tags)) {
+      for (const key of Object.keys(record.secrets ?? {})) names.add(key);
+    }
+  }
+  return [...names];
+}
+
+export interface SessionRedactorInput {
+  /** The decrypted config: its values and registered secret names. */
+  config?: RdcConfig;
+  /** The executor's runtime secrets: a form-typed value, a value a command printed. */
+  secrets?: readonly KnownSecret[];
+  secretNames?: readonly string[];
+}
+
+export class SessionRedactor {
+  readonly #redactor: SecretRedactor;
+
+  constructor(input: SessionRedactorInput = {}) {
+    this.#redactor = createRedactor({
+      secrets: [...(input.config ? secretsOfConfig(input.config) : []), ...(input.secrets ?? [])],
+      secretNames: [
+        ...(input.config ? secretNamesOfConfig(input.config) : []),
+        ...(input.secretNames ?? []),
+      ],
+    });
+  }
+
+  /** Learn more values; a value once learned stays masked for the session's life. */
+  learn(secrets: readonly KnownSecret[], secretNames: readonly string[] = []): void {
+    this.#guard(() => {
+      this.#redactor.addSecrets(secrets);
+      this.#redactor.addSecretNames(secretNames);
+    });
+  }
+
+  redact(text: string): string {
+    return this.#guard(() => this.#redactor.redact(text));
+  }
+
+  redactWithSpans(text: string): RedactedText {
+    return this.#guard(() => this.#redactor.redactWithSpans(text));
+  }
+
+  /** `value` with every string it holds masked; objects and arrays are copied, other leaves kept. */
+  scrub<T>(value: T): T {
+    return this.#guard(() => this.#walk(value, new WeakSet()) as T);
+  }
+
+  #walk(inner: unknown, open: WeakSet<object>): unknown {
+    if (typeof inner === 'string') return this.#redactor.redact(inner);
+    if (inner === null || typeof inner !== 'object') return inner;
+    if (open.has(inner)) throw new Error(SESSION_REDACTION_FAILED);
+    open.add(inner);
+    const out = Array.isArray(inner)
+      ? inner.map((item) => this.#walk(item, open))
+      : Object.fromEntries(Object.entries(inner).map(([k, v]) => [k, this.#walk(v, open)]));
+    open.delete(inner);
+    return out;
+  }
+
+  #guard<R>(run: () => R): R {
+    try {
+      return run();
+    } catch {
+      throw new Error(SESSION_REDACTION_FAILED);
+    }
+  }
+}
+
+/** A session redactor over a config and the executor's runtime secrets. */
+export function createSessionRedactor(input: SessionRedactorInput = {}): SessionRedactor {
+  return new SessionRedactor(input);
+}
+
+/** `value` with each of `secrets` (and every spelling of it) masked: a one-shot session redactor. */
+export function scrubSecrets<T>(value: T, secrets: readonly string[]): T {
+  if (secrets.length === 0) return value;
+  const session = createSessionRedactor({
+    secrets: secrets.map((secret) => ({ value: secret, label: 'form-secret' })),
+  });
+  return session.scrub(value);
+}

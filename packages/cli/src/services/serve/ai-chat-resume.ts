@@ -50,6 +50,7 @@ import type { FormIssuer } from '../ai/ui-tools.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { type ChatToolHost, judgeArgvOf, runFormCommand } from './ai-chat-tools.js';
 import type { AiFormAnswers, PlannedCommand } from './ai-form-routes.js';
+import { createSessionRedactor, scrubSecrets } from './ai-redactor.js';
 import type { SessionPrincipal } from './sessions.js';
 
 /** The code of a resumed call whose approval grant is gone, so nothing ran. */
@@ -152,37 +153,8 @@ export const AI_FORM_NOT_ANSWERED = 'AI_FORM_NOT_ANSWERED';
 
 // ─── Form secrets ─────────────────────────────────────────────────────────────────
 
-/** The spellings of a secret a command may echo: raw, base64, base64url and URL-encoded. */
-function secretSpellings(secret: string): string[] {
-  const bytes = Buffer.from(secret, 'utf8');
-  const spellings = [
-    secret,
-    bytes.toString('base64'),
-    bytes.toString('base64').replace(/=+$/, ''),
-    bytes.toString('base64url'),
-    encodeURIComponent(secret),
-  ];
-  return [...new Set(spellings.filter((s) => s !== ''))].sort((a, b) => b.length - a.length);
-}
-
-/** `value` with every spelling of every secret replaced by the mask, in every string it holds. */
-export function scrubSecrets<T>(value: T, secrets: readonly string[]): T {
-  const spellings = [...new Set(secrets.flatMap(secretSpellings))].sort(
-    (a, b) => b.length - a.length
-  );
-  if (spellings.length === 0) return value;
-  const scrub = (inner: unknown): unknown => {
-    if (typeof inner === 'string') {
-      return spellings.reduce((text, spelling) => text.split(spelling).join('__redacted__'), inner);
-    }
-    if (Array.isArray(inner)) return inner.map(scrub);
-    if (inner !== null && typeof inner === 'object') {
-      return Object.fromEntries(Object.entries(inner).map(([k, v]) => [k, scrub(v)]));
-    }
-    return inner;
-  };
-  return scrub(value) as T;
-}
+/** The one redactor of the executor masks the form path's secrets too (ai-redactor.ts). */
+export { scrubSecrets };
 
 /** The command with each secret field filled from `values`, for the one dispatch that runs it. */
 export function filledCommandOf(
@@ -318,7 +290,10 @@ async function runWithSecrets(
   if (!(values instanceof Map)) return values;
   const entry = getCommand(masked.pathKey) as ContractCommand;
   const secrets = [...values.values()];
-  const scrub = <T>(value: T): T => scrubSecrets(value, secrets);
+  const redactor = createSessionRedactor({
+    secrets: [...values].map(([field, value]) => ({ value, label: `form/${field}` })),
+  });
+  const scrub = <T>(value: T): T => redactor.scrub(value);
   const spec = formSpecOf(entry);
   const subId = formSubCallId(toolCallId, index);
   host.emit({

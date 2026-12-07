@@ -1,0 +1,119 @@
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { describe, expect, it, vi } from 'vitest';
+import { secretSpellings } from '../../redact/spellings.js';
+import { createSessionRedactor, scrubSecrets, secretsOfConfig } from '../ai-redactor.js';
+
+const REPO_SECRET = 'rq7-Vm2xK9pLw4tYc8NbD3sF';
+const WRITE_ONLY = 'zk4Tn8Bv2QmXc7LpW9sRd5Fg';
+const CLOUD_TOKEN = 'hz7Qm2vXk9LpR4tYw8NcB3sD6fGjH1aZ';
+const FORM_VALUE = 'typed-in-form-Vq3Zr8Lm5Xw';
+const KEY_LINES = [
+  'MIIEowIBAAKCAQEAu1SU1LfVLPHCozMxH2Mo4lgOEePzNm0tRgeLezV6ffAt0gun',
+  'VTLw7onLRnrq0/IzW7yWR7QkrmBL7jTKEn5u+qKhbwKfBstIs+bMY2Zkp18gnTxK',
+];
+const PRIVATE_KEY = `-----BEGIN RSA PRIVATE KEY-----\n${KEY_LINES.join('\n')}\n-----END RSA PRIVATE KEY-----\n`;
+
+const CONFIG = {
+  credentials: { ssh: { privateKey: PRIVATE_KEY }, cfDnsApiToken: 'cf-dns-token-Zx8Pq2Lm7Wk4' },
+  resources: {
+    cloudProviders: { hetzner: { apiToken: CLOUD_TOKEN } },
+    repositories: {
+      shop: {
+        grand: 'main',
+        tags: {
+          main: {
+            credential: 'luks-credential-Jh6Gt3Yb9Nm2',
+            secrets: {
+              DB_PASSWORD: { mode: 'env', value: REPO_SECRET },
+              LICENSE_SEAT: { mode: 'env', value: WRITE_ONLY },
+            },
+          },
+        },
+      },
+    },
+  },
+} as unknown as RdcConfig;
+
+function session() {
+  return createSessionRedactor({ config: CONFIG });
+}
+
+describe('the session redactor', () => {
+  it('masks a repo secret, an ssh key body, a cloud token and a form-typed value in a tool result', () => {
+    const s = session();
+    s.learn([{ value: FORM_VALUE, label: 'form/token' }]);
+    const out = s.redact(
+      [`db ${REPO_SECRET}`, ...KEY_LINES, `token ${CLOUD_TOKEN}`, `typed ${FORM_VALUE}`].join('\n')
+    );
+    for (const secret of [REPO_SECRET, ...KEY_LINES, CLOUD_TOKEN, FORM_VALUE]) {
+      expect(out).not.toContain(secret);
+    }
+    expect(out).toContain('⟦secret:');
+  });
+
+  it('masks a write-only secret whose name does not sound secret, env-style and JSON-style', () => {
+    const s = createSessionRedactor({ config: CONFIG, secretNames: [] });
+    const env = s.redact('LICENSE_SEAT=seat-9f8e7d\nHOST=a.example.com');
+    expect(env).not.toContain('seat-9f8e7d');
+    expect(env).toContain('HOST=a.example.com');
+    const json = s.redact('{"LICENSE_SEAT": "seat-9f8e7d", "HOST": "a.example.com"}');
+    expect(json).not.toContain('seat-9f8e7d');
+    expect(json).toContain('a.example.com');
+    expect(s.redact(`x ${WRITE_ONLY}`)).not.toContain(WRITE_ONLY);
+  });
+
+  it('masks every spelling of a value, in every string of a nested value', () => {
+    const s = session();
+    const spellings = secretSpellings(FORM_VALUE);
+    s.learn([{ value: FORM_VALUE, label: 'form/token' }]);
+    const scrubbed = s.scrub({ a: [`x ${spellings.join(' ')}`], b: { c: FORM_VALUE }, n: 3 });
+    const seen = JSON.stringify(scrubbed);
+    for (const spelling of spellings) expect(seen).not.toContain(spelling);
+    expect((scrubbed as { n: number }).n).toBe(3);
+  });
+
+  it('never narrows: a value learned stays masked', () => {
+    const s = session();
+    s.learn([{ value: FORM_VALUE, label: 'form/token' }]);
+    s.learn([]);
+    expect(s.redact(FORM_VALUE)).not.toContain(FORM_VALUE);
+  });
+
+  it('scrubSecrets masks the given values through the one redactor', () => {
+    expect(scrubSecrets(`x ${FORM_VALUE}`, [FORM_VALUE])).not.toContain(FORM_VALUE);
+    expect(scrubSecrets('plain', [])).toBe('plain');
+  });
+
+  it('reads secrets out of a config, labelled by pointer, without the values in the labels', () => {
+    const found = secretsOfConfig(CONFIG);
+    expect(found.map((f) => f.value)).toEqual(
+      expect.arrayContaining([REPO_SECRET, WRITE_ONLY, CLOUD_TOKEN, PRIVATE_KEY.trim()])
+    );
+    for (const { label, value } of found) expect(label).not.toContain(value);
+  });
+
+  it('control: an error inside the redactor carries no value and logs none', () => {
+    const logs: string[] = [];
+    const spies = (['log', 'error', 'warn', 'info', 'debug'] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation((...args: unknown[]) => {
+        logs.push(args.map(String).join(' '));
+      })
+    );
+    const s = session();
+    s.learn([{ value: FORM_VALUE, label: 'form/token' }]);
+    const circular: Record<string, unknown> = { v: FORM_VALUE };
+    circular.self = circular;
+    let thrown: unknown;
+    try {
+      s.scrub(circular);
+    } catch (error) {
+      thrown = error;
+    }
+    for (const spy of spies) spy.mockRestore();
+    expect(thrown).toBeInstanceOf(Error);
+    const text = `${(thrown as Error).message}\n${(thrown as Error).stack}\n${logs.join('\n')}`;
+    for (const secret of [FORM_VALUE, REPO_SECRET, CLOUD_TOKEN, ...KEY_LINES]) {
+      expect(text).not.toContain(secret);
+    }
+  });
+});
