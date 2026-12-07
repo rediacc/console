@@ -286,8 +286,11 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
     // The row ends whenever the dispatch does, also after the call answered a job handle; it never fails the call.
     void dispatched
       .then(
-        (outcome) =>
-          indexed?.end({
+        async (outcome) => {
+          // The structured result is the call's store entry, which the caller creates after the dispatch settles
+          // (tool-results.ts shapeOutput): the row ends after it, and falls back to stdout when no entry exists.
+          const stored = await run.stored?.catch(() => undefined);
+          await indexed?.end({
             state: settledRunState(
               outcome.result,
               outcome.stdout,
@@ -297,7 +300,9 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
             ...present('errorCode', outcome.result.errorCode),
             stdout: outcome.stdout,
             stderr: outcome.stderr,
-          }),
+            ...present('result', stored),
+          });
+        },
         (error: unknown) =>
           indexed?.end({
             state: 'failed',

@@ -151,24 +151,36 @@ export async function runAiTool(
   const decided = await decideCall({ ...ctx, gate }, prepared, request, call.toolCallId);
   if (decided.answer) return decided.answer;
 
-  const outcome = await ctx.run({
-    prepared,
-    background: request.background,
-    onEvent: (event) => ctx.onEvent?.(call.toolCallId, event),
-    ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
+  let settleStored: (raw: string | undefined) => void = () => undefined;
+  const stored = new Promise<string | undefined>((resolve) => {
+    settleStored = resolve;
   });
-  const { result } = outcome;
-  const status = runStatusOf(outcome);
-  return shapeGuardResult(decided.call, {
-    status,
-    exitCode: result.exitCode,
-    ...(result.errorCode ? { errorCode: result.errorCode } : {}),
-    ...shapeOutput(printedOutput(outcome, status), {
+  try {
+    const outcome = await ctx.run({
+      prepared,
+      background: request.background,
+      onEvent: (event) => ctx.onEvent?.(call.toolCallId, event),
+      ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
+      stored,
+    });
+    const { result } = outcome;
+    const status = runStatusOf(outcome);
+    const shaped = shapeOutput(printedOutput(outcome, status), {
       tool: spec.name,
       input,
       status,
       redactor: ctx.redactor,
       ...(ctx.results ? { results: ctx.results } : {}),
-    }),
-  });
+    });
+    settleStored(shaped.handle ? ctx.results?.get(shaped.handle)?.raw : undefined);
+    return shapeGuardResult(decided.call, {
+      status,
+      exitCode: result.exitCode,
+      ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+      ...shaped,
+    });
+  } finally {
+    // A call that threw (a handed-back job, a refused change) made no entry: the run ends on its fallback.
+    settleStored(undefined);
+  }
 }

@@ -20,6 +20,13 @@ export interface AiToolRun {
   /** Forwards one renet event of this call, for the `event` line tagged with its tool call id. */
   onEvent: (event: RenetEvent) => void;
   abortSignal?: AbortSignal;
+  /**
+   * Settles once the call's output is in the conversation's result store, with the stored (redacted) copy, or
+   * with undefined when no entry was made (no store, or the call ended without an outcome). A host that records
+   * the run's structured result waits for it before it ends the run, so the result is the store entry and
+   * stdout stays the fallback; absent, the run ends at once.
+   */
+  stored?: Promise<string | undefined>;
 }
 
 /**
