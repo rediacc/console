@@ -262,6 +262,41 @@ def dry_run_reports_zero_stale(report_json: str) -> bool:
     return not any(isinstance(e, dict) and e.get("stale_reasons") for e in plan)
 
 
+def stale_findings(report_json: str) -> str:
+    """What a failed `dry_run_reports_zero_stale` leaves to read: one `name action/reason net=<id> [reasons]` entry per plan entry that names a stale reason, then the summary counts. The step's evidence was `_clip`ped to 200 characters, which cut the report off before its plan (vm:check run 0239, 2026-12-07), so the stale repos stayed unnamed. "" when the report does not parse."""
+    try:
+        doc = json.loads(report_json)
+    except (ValueError, TypeError):
+        return ""
+    if isinstance(doc, dict) and isinstance(doc.get("data"), dict):
+        doc = doc["data"]
+    if not isinstance(doc, dict):
+        return ""
+    parts: list[str] = []
+    plan = doc.get("plan")
+    for e in plan if isinstance(plan, list) else []:
+        if not (isinstance(e, dict) and e.get("stale_reasons")):
+            continue
+        what = (
+            "%s/%s" % (e.get("action", "?"), e["reason"])
+            if e.get("reason")
+            else e.get("action", "?")
+        )
+        parts.append(
+            "%s %s net=%s [%s]"
+            % (
+                e.get("name") or e.get("guid", "?"),
+                what,
+                e.get("network_id", "?"),
+                ",".join(map(str, e["stale_reasons"])),
+            )
+        )
+    summary = doc.get("summary")
+    if isinstance(summary, dict):
+        parts.append(" ".join("%s=%s" % (k, v) for k, v in summary.items()))
+    return "; ".join(parts)
+
+
 # The renet job spool and unit prefix (private/renet/pkg/jobs/jobs.go: `/var/lib/rediacc/jobs/<id>/`, `rediacc-job-<id>.service`).
 JOBS_SPOOL_DIR = "/var/lib/rediacc/jobs"
 JOB_UNIT_GLOB = "rediacc-job-*"
@@ -635,8 +670,13 @@ class _LiveU1:
     def _assert_dry_run_clean(self) -> None:
         res = self.crdc("machine", "converge", self.ctx.machine, "--dry-run", "--json")
         ok = res.rc == 0 and dry_run_reports_zero_stale(res.out)
+        findings = "" if ok else stale_findings(res.out)
         self.ctx.check(
-            STEP, "a second converge --dry-run reports zero stale", ok, res, evidence=_clip(res.out)
+            STEP,
+            "a second converge --dry-run reports zero stale",
+            ok,
+            res,
+            evidence=_clip(findings or res.out, 1500),
         )
 
     def _teardown(self) -> None:
@@ -984,6 +1024,7 @@ __all__ = [
     "runtime_stamp_path",
     "runtime_view_script",
     "runtime_view_verdict",
+    "stale_findings",
     "stamp_is_current",
     "upgrade_hint",
 ]

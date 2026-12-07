@@ -861,3 +861,30 @@ def test_u1_config_on_a_minted_token_is_the_dev_config(tmp_path: pathlib.Path) -
     assert live._make_config(), rows
     assert json.loads((base / ("%s.json" % live.cfg)).read_text())["marker"] == "dev"
     assert not (base / ("api-token-%s.json" % live.cfg)).exists()
+
+
+def test_stale_findings_name_each_stale_repo_and_the_summary() -> None:
+    report = _envelope(
+        {
+            "summary": {"would_converge": 1, "skipped": 1, "current": 1},
+            "plan": [
+                {"name": "a", "action": "current", "stale_reasons": None},
+                {
+                    "name": "b",
+                    "action": "skipped",
+                    "reason": "not_in_payload",
+                    "network_id": 7,
+                    "stale_reasons": ["hosts_outside", "legacy_socket"],
+                },
+                {"name": "c", "action": "converge", "stale_reasons": ["no_stamp"]},
+            ],
+        }
+    )
+    text = u.stale_findings(report)
+    assert "b" in text
+    assert "not_in_payload" in text
+    assert "hosts_outside,legacy_socket" in text
+    assert "no_stamp" in text
+    assert "a skipped" not in text
+    assert "would_converge=1" in text
+    assert u.stale_findings("not json") == ""
