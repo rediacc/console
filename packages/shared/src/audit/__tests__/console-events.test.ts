@@ -9,6 +9,7 @@ import { FEEDBACK_LIMITS, SHARE_FEEDBACK_FINDINGS } from '../../feedback/schema.
 import {
   CONSOLE_AUDIT_TYPES,
   ConsoleAuditEventSchema,
+  consoleSecretChangedData,
   consoleTargetOf,
 } from '../console-events.js';
 import { AuditEventsRequestSchema } from '../event-schema.js';
@@ -75,6 +76,14 @@ const DATA: Record<(typeof CONSOLE_AUDIT_TYPES)[number], Record<string, unknown>
     incidentId: 'i-1',
     scopeKind: 'repo',
     releaseAt: '2026-12-23T10:00:00.000Z',
+  },
+  'console.secret.changed': {
+    repository: 'mail',
+    tag: 'latest',
+    key: 'DB_PASSWORD',
+    action: 'set',
+    mode: 'env',
+    change: 3,
   },
 };
 
@@ -239,6 +248,40 @@ describe('ConsoleAuditEventSchema', () => {
     expect(parse({ ...view, investigationId: null })).toBe(false);
     expect(parse({ ...view, investigationId: null, grantId: 'g-1' })).toBe(true);
     expect(parse(view)).toBe(true);
+  });
+
+  describe('console.secret.changed (PLAN-fu-secrets FK3, ruling F11)', () => {
+    const changed = DATA['console.secret.changed'];
+    const parse = (data: Record<string, unknown>) =>
+      ConsoleAuditEventSchema.safeParse(event('console.secret.changed', data)).success;
+
+    it('names the key and a change counter, and takes each action', () => {
+      expect(parse(changed)).toBe(true);
+      expect(parse({ ...changed, action: 'rotate' })).toBe(true);
+      expect(parse({ ...changed, action: 'unset', mode: null })).toBe(true);
+      expect(parse({ ...changed, change: 1 })).toBe(true);
+    });
+
+    it('refuses a value, a digest or a fingerprint in any spelling', () => {
+      for (const field of ['value', 'digest', 'fingerprint', 'previousValue', 'hash']) {
+        expect(parse({ ...changed, [field]: 's3cret' })).toBe(false);
+      }
+    });
+
+    it('refuses a counter below 1 or fractional, a key outside UPPER_SNAKE_CASE, and an unknown action', () => {
+      expect(parse({ ...changed, change: 0 })).toBe(false);
+      expect(parse({ ...changed, change: 1.5 })).toBe(false);
+      expect(parse({ ...changed, key: 'db_password' })).toBe(false);
+      expect(parse({ ...changed, key: 'A'.repeat(65) })).toBe(false);
+      expect(parse({ ...changed, action: 'reveal' })).toBe(false);
+      const { change: _omit, ...noCounter } = changed;
+      expect(parse(noCounter)).toBe(false);
+    });
+
+    it('exports the data schema the CLI builds the event with', () => {
+      expect(consoleSecretChangedData.safeParse(changed).success).toBe(true);
+      expect(consoleSecretChangedData.safeParse({ ...changed, value: 'x' }).success).toBe(false);
+    });
   });
 
   it('accepts a null team for an org-level event', () => {

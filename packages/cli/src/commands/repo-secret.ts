@@ -12,6 +12,11 @@
  * matching the previous value to overwrite or unset. Either can use
  * `--rotate-secret` to skip the precondition (audited as a rotation).
  *
+ * **Per-key audit (PLAN-fu-secrets FK3).** Every set, rotation and unset records a
+ * `console.secret.changed` event: the key name and its change counter, never the
+ * value or a digest, and the audit row of a refused change drops the digest
+ * prefixes the mutation gate's message carries.
+ *
  * **No `grandGuard`.** With write-only there's no plaintext read attack to
  * gate. Mutation-gate is the actual safety property; the fork-isolation
  * invariant from V1 (registerFork doesn't copy `secrets`) is unchanged.
@@ -26,12 +31,13 @@
  */
 
 import { createHash } from 'node:crypto';
+import { type ConsoleSecretChangedData, consoleSecretChangedData } from '@rediacc/shared';
 import { canonicalJson } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { shortFingerprint } from '../schema/fingerprint.js';
 import { configService } from '../services/config/config-resources.js';
-import { type AuditEventDraft, auditLog } from '../services/core/audit-log.js';
+import { type AuditEventDraft, auditLog, readAuditLog } from '../services/core/audit-log.js';
 import {
   evaluateMutations,
   type MutationEntry,
@@ -56,13 +62,76 @@ import {
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
 import { readStdinValue } from '../utils/stdin.js';
 
+function auditDir(): string {
+  const xdg = process.env.XDG_CONFIG_HOME ?? `${process.env.HOME ?? ''}/.config`;
+  return `${xdg}/rediacc`;
+}
+
 function emit(draft: AuditEventDraft): void {
   try {
-    const xdg = process.env.XDG_CONFIG_HOME ?? `${process.env.HOME ?? ''}/.config`;
-    auditLog(`${xdg}/rediacc`, draft);
+    auditLog(auditDir(), draft);
   } catch {
     /* audit-log failure must never block the user */
   }
+}
+
+const SECRET_CHANGE_COMMANDS = new Set(['repo secret set', 'repo secret unset']);
+const SECRET_CHANGE_OUTCOMES = new Set(['ok', 'rotate_no_knowledge']);
+
+/**
+ * The key's change counter for the change about to be recorded: one more than the changes the hash-chained audit log
+ * already holds for this config and pointer (the live file and its one rotation). A refused change is not counted.
+ */
+function nextSecretChange(configId: string | undefined, pointer: string): number {
+  let prior = 0;
+  try {
+    const log = `${auditDir()}/audit.log.jsonl`;
+    for (const entry of [...readAuditLog(`${log}.1`), ...readAuditLog(log)]) {
+      if (
+        entry.configId === configId &&
+        SECRET_CHANGE_COMMANDS.has(entry.command) &&
+        SECRET_CHANGE_OUTCOMES.has(entry.outcome) &&
+        entry.paths.includes(pointer)
+      ) {
+        prior++;
+      }
+    }
+  } catch {
+    /* an unreadable log starts the count again; the counter never blocks the change */
+  }
+  return prior + 1;
+}
+
+/**
+ * Record one change of one key (PLAN-fu-secrets FK3, ruling F11): the audit row, then the per-key event with the key
+ * name and its change counter. The event is built through the shared strict schema, so no value or digest can ride
+ * it; JSON and YAML output print it as `{ type: 'console.secret.changed', data }`, the shape the console audit takes.
+ */
+function recordSecretChange(
+  draft: AuditEventDraft,
+  event: Omit<ConsoleSecretChangedData, 'change'>,
+  pointer: string
+): void {
+  const change = nextSecretChange(draft.configId, pointer);
+  emit(draft);
+  const data = consoleSecretChangedData.parse({ ...event, change });
+  const format = getOutputFormat();
+  if (format !== 'table') {
+    outputService.print({ type: 'console.secret.changed', data }, format);
+  }
+}
+
+/** A precondition reason without the digest prefixes the gate puts in its message: audit rows carry no digest. */
+function auditReason(reason: string): string {
+  return reason.replace(/\s*\(expected [^)]*\)/g, '');
+}
+
+/** The repo name and tag of a composite `name:tag` key. */
+function splitRepoKey(repoKey: string): { repository: string; tag: string } {
+  const colon = repoKey.indexOf(':');
+  return colon === -1
+    ? { repository: repoKey, tag: 'latest' }
+    : { repository: repoKey.slice(0, colon), tag: repoKey.slice(colon + 1) };
 }
 
 interface SecretGetOptions {
@@ -197,7 +266,7 @@ function runMutationGate(
         command,
         paths: [entry.pointer],
         outcome: 'precondition_failed',
-        reason: err.failures.map((f) => f.reason).join('; '),
+        reason: err.failures.map((f) => auditReason(f.reason)).join('; '),
       });
       throw new PreconditionValidationError(
         err.message,
@@ -261,13 +330,22 @@ async function handleSecretSet(ref: string, options: SecretSetOptions): Promise<
     value,
   });
 
-  emit({
-    command: 'repo secret set',
-    paths: [pointer],
-    outcome: options.rotateSecret ? 'rotate_no_knowledge' : 'ok',
-    configId: config.id,
-    configVersion: config.version,
-  });
+  recordSecretChange(
+    {
+      command: 'repo secret set',
+      paths: [pointer],
+      outcome: options.rotateSecret ? 'rotate_no_knowledge' : 'ok',
+      configId: config.id,
+      configVersion: config.version,
+    },
+    {
+      ...splitRepoKey(repoKey),
+      key: options.key,
+      action: options.rotateSecret ? 'rotate' : 'set',
+      mode,
+    },
+    pointer
+  );
 
   outputService.success(
     t('commands.repo.secret.set.success', { key: options.key, mode, repository: repoKey })
@@ -306,13 +384,17 @@ async function handleSecretUnset(ref: string, options: SecretUnsetOptions): Prom
 
   await deleteRepositorySecret(await configService.getResourceState(), name, repoKey, options.key);
 
-  emit({
-    command: 'repo secret unset',
-    paths: [pointer],
-    outcome: options.rotateSecret ? 'rotate_no_knowledge' : 'ok',
-    configId: config.id,
-    configVersion: config.version,
-  });
+  recordSecretChange(
+    {
+      command: 'repo secret unset',
+      paths: [pointer],
+      outcome: options.rotateSecret ? 'rotate_no_knowledge' : 'ok',
+      configId: config.id,
+      configVersion: config.version,
+    },
+    { ...splitRepoKey(repoKey), key: options.key, action: 'unset', mode: null },
+    pointer
+  );
 
   outputService.success(
     t('commands.repo.secret.unset.success', { key: options.key, repository: repoKey })

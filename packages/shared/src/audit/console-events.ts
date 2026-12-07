@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { STEP_UP_METHODS } from '../auth/step-up.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { type CommandRequest, MAX_RUN_ID_CHARS } from '../cli-contract/wire.js';
+import { SecretKeySchema } from '../config-schema/secrets-schema.js';
 import { FEEDBACK_LIMITS, SHARE_FEEDBACK_FINDINGS } from '../feedback/schema.js';
 
 export const CONSOLE_AUDIT_TYPES = [
@@ -35,6 +36,8 @@ export const CONSOLE_AUDIT_TYPES = [
   'console.incident.declared',
   'console.incident.contained',
   'console.incident.closed',
+  // One change of one repo secret key (PLAN-fu-secrets FK3, ruling F11).
+  'console.secret.changed',
 ] as const;
 
 export const consoleAuditTypeEnum = z.enum(CONSOLE_AUDIT_TYPES);
@@ -307,6 +310,32 @@ const incidentClosed = z.strictObject({
   }),
 });
 
+/** The changes a repo secret key takes: a write that met its precondition, a rotation that skipped it, a delete. */
+export const CONSOLE_SECRET_CHANGE_ACTIONS = ['set', 'rotate', 'unset'] as const;
+
+/**
+ * One change of one repo secret key (ruling F11, reconciled in review r3): the repo, the tag, the key name, the action,
+ * the delivery mode (null on unset) and the key's change counter, 1 for its first write. Never the value, a digest or
+ * a fingerprint: the object is strict, so any such field fails validation instead of being stored.
+ */
+export const consoleSecretChangedData = z.strictObject({
+  repository: z.string().min(1).max(200),
+  tag: z.string().min(1).max(200),
+  key: SecretKeySchema,
+  action: z.enum(CONSOLE_SECRET_CHANGE_ACTIONS),
+  mode: z.enum(['env', 'file']).nullable(),
+  change: z.number().int().min(1),
+});
+type ConsoleSecretChangedData = z.infer<typeof consoleSecretChangedData>;
+
+export type { ConsoleSecretChangedData };
+
+const secretChanged = z.strictObject({
+  ...envelope,
+  type: z.literal('console.secret.changed'),
+  data: consoleSecretChangedData,
+});
+
 export const ConsoleAuditEventSchema = z.discriminatedUnion('type', [
   commandRun,
   commandResult,
@@ -324,6 +353,7 @@ export const ConsoleAuditEventSchema = z.discriminatedUnion('type', [
   incidentDeclared,
   incidentContained,
   incidentClosed,
+  secretChanged,
 ]);
 type ConsoleAuditEvent = z.infer<typeof ConsoleAuditEventSchema>;
 
