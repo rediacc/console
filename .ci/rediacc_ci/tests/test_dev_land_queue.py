@@ -70,9 +70,13 @@ def _no_real_refresh_or_push(monkeypatch):
 
 
 @pytest.fixture
-def common(tmp_path):
+def common(tmp_path, monkeypatch):
+    """A git common dir under tmp, and a main checkout (its `.git` a directory) as the caller's tree, so `queue_root` answers the same whether the suite runs in the main checkout or in a lease."""
     path = tmp_path / "git-common"
     path.mkdir()
+    checkout = tmp_path / "checkout"
+    (checkout / ".git").mkdir(parents=True)
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: checkout)
     return path
 
 
@@ -1792,3 +1796,80 @@ def test_28de83df_a_prepick_lease_is_queued_again_only_once(common, tmp_path, mo
     lq.drain(common, batch, FakeRuns().then)
     assert calls == [["a-1"], ["b-1"], ["a-1"]], "one requeue, then it stays listed"
     assert set(lq.deferred_leases(common)) == {"a-1"}
+
+
+# ---- item #4f12b868: `land --queue` typed in a lease enqueues and drains in the main checkout ----
+
+
+def _main_and_linked_tree(tmp_path):
+    """A main checkout and a linked tree of it, the shape of a lease: its `.git` is a file pointing into the main checkout's common dir."""
+    main = tmp_path / "main"
+    main.mkdir()
+    _git(main, "init", "-q", "-b", "1121-1")
+    _commit(main, "base", **{"a.txt": "a\n"})
+    leased = tmp_path / "main" / ".claude" / "worktrees" / "L-1"
+    _git(main, "worktree", "add", "-q", "--detach", str(leased))
+    return main, leased
+
+
+def test_4f12b868_an_enqueue_from_a_lease_runs_its_batch_in_the_main_checkout(
+    tmp_path, monkeypatch
+):
+    main, leased = _main_and_linked_tree(tmp_path)
+    assert (leased / ".git").is_file(), "the fixture tree is a linked tree"
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: leased)
+    common = lq.common_dir(leased)
+    lq.enqueue(common, ["L-1"], "me", None, spawn=lambda _c: None, empty=lambda _c, _i: [])
+    assert lq.fold(common)[1]["root"] == str(main.resolve()), lq.fold(common)[1]
+    cwds = []
+
+    class Done:
+        returncode = 0
+
+    def fake_run(cmd, **kw):
+        cwds.append((cmd[:4], kw.get("cwd")))
+        return Done()
+
+    monkeypatch.setattr(lq.subprocess, "run", fake_run)
+    lq.drain(common, lq.default_batch, lambda _e, _p: 0)
+    assert cwds == [(["./run.sh", "worktree", "land", "--batch"], str(main.resolve()))], cwds
+
+
+def test_4f12b868_control_an_enqueue_from_the_main_checkout_keeps_its_root(tmp_path, monkeypatch):
+    main, _leased = _main_and_linked_tree(tmp_path)
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: main)
+    common = lq.common_dir(main)
+    lq.enqueue(common, ["L-1"], "me", None, spawn=lambda _c: None, empty=lambda _c, _i: [])
+    assert lq.fold(common)[1]["root"] == str(main), lq.fold(common)[1]
+
+
+def test_4f12b868_the_drainer_a_lease_starts_runs_the_main_checkouts_code(tmp_path, monkeypatch):
+    main, leased = _main_and_linked_tree(tmp_path)
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: leased)
+    common = lq.common_dir(leased)
+    started = []
+
+    class FakePopen:
+        def __init__(self, cmd, **kw):
+            started.append((cmd, kw))
+
+    monkeypatch.setattr(lq.subprocess, "Popen", FakePopen)
+    lq._spawn_drainer(common)
+    ((cmd, kw),) = started
+    assert cmd == lq.drainer_argv(common), cmd
+    assert kw["cwd"] == str(main.resolve()), kw["cwd"]
+    assert kw["env"]["PYTHONPATH"].split(os.pathsep)[0] == str(main.resolve() / ".ci"), kw["env"]
+
+
+def test_4f12b868_a_common_dir_of_no_main_checkout_is_refused_by_name(tmp_path, monkeypatch):
+    leased = tmp_path / "tree"
+    leased.mkdir()
+    (leased / ".git").write_text("gitdir: /nowhere\n", encoding="utf-8")
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: leased)
+    common = tmp_path / "bare.git"
+    common.mkdir()
+    with pytest.raises(lq.QueueRefusedError) as refused:
+        lq.enqueue(common, ["L-1"], "me", None, spawn=no_spawn, empty=lambda _c, _i: [])
+    assert "no main checkout" in str(refused.value), refused.value
+    assert str(common) in str(refused.value), refused.value
+    assert lq.fold(common) == {}, "nothing is queued"

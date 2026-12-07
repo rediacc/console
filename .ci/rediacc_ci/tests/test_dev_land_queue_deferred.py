@@ -40,9 +40,13 @@ def _no_real_refresh_or_push(monkeypatch):
 
 
 @pytest.fixture
-def common(tmp_path):
+def common(tmp_path, monkeypatch):
+    """A git common dir under tmp, and a main checkout (its `.git` a directory) as the caller's tree, so `queue_root` answers the same whether the suite runs in the main checkout or in a lease."""
     path = tmp_path / "git-common"
     (path / lq.RECORD_DIR).mkdir(parents=True)
+    checkout = tmp_path / "checkout"
+    (checkout / ".git").mkdir(parents=True)
+    monkeypatch.setattr(lq.paths, "repo_root", lambda: checkout)
     return path
 
 

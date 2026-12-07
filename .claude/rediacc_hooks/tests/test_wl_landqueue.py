@@ -15,7 +15,11 @@ def _row(lease_id, commits=True, hold=None):
 
 
 @pytest.fixture
-def common(tmp_path):
+def common(tmp_path, monkeypatch):
+    """A git common dir under tmp; the caller's tree is a main checkout (its `.git` a directory), so `land_queue.queue_root` answers the same in the main checkout and in a lease."""
+    checkout = tmp_path / "checkout"
+    (checkout / ".git").mkdir(parents=True)
+    monkeypatch.setattr(land_queue.paths, "repo_root", lambda: checkout)
     path = tmp_path / "git-common"
     (path / land_queue.RECORD_DIR).mkdir(parents=True)
     for lease_id in ("Q-1", "D-1", "X-1", "H-1", "P-1", "A-1"):

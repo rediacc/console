@@ -3,7 +3,7 @@
 A chain script waited on the previous script's log, ran `land --batch <ids> --all --me <session>`, and then perhaps a proof cycle. Each session wrote its own, so two of them raced for the land lock and neither could be asked what it was waiting on. The queue is the one general form:
 
   * An entry (lease ids, session, then-step, enqueue time) is appended to `<git-common-dir>/rediacc-land-queue.jsonl` under `rediacc-land-queue.lock`. The file is an event log (enqueue, start, done) and the queue is its fold.
-  * A drainer is started detached when none runs. It takes the entries in order, runs the existing `land --batch` under the land lock (REDIACC_LAND_LOCK_WAIT, 7200 s here unless set), writes `<git-common-dir>/rediacc-land-queue/<n>.log` ending in a `batch rc=<n>` line, runs the optional then-step into `<n>.then.log`, and exits when the queue is empty.
+  * A drainer is started detached when none runs, always in the main checkout that owns the git common dir (`queue_root`), and each entry records that checkout as its root, so a `land --queue` typed in a lease only enqueues (item #4f12b868). It takes the entries in order, runs the existing `land --batch` under the land lock (REDIACC_LAND_LOCK_WAIT, 7200 s here unless set), writes `<git-common-dir>/rediacc-land-queue/<n>.log` ending in a `batch rc=<n>` line, runs the optional then-step into `<n>.then.log`, and exits when the queue is empty.
   * The drainer holds `rediacc-land-queue.drainer` (an flock) for its life. It lets go only while holding the queue lock with nothing pending, and an enqueue starts a drainer only when it can take that lock itself, so an entry added at the moment a drainer ends is never stranded.
   * `--status` prints the pending and running entries with their log paths.
 
@@ -498,13 +498,29 @@ def _drainer_alive(common):
         return held is None
 
 
+def queue_root(common):
+    """The checkout every batch of the queue runs in: the caller's tree when it is a main checkout, else the main checkout that owns `common`, its parent. A `land --queue` typed in a lease tree (whose `.git` is a file) used to record the lease as the entry's root, so the drainer ran `land --batch` there and the batch refused it as a lease tree (item #4f12b868, entries 383 and 385). Raises QueueRefusedError when `common` is no checkout's `.git` directory."""
+    root = pathlib.Path(paths.repo_root())
+    if (root / ".git").is_dir():
+        return root
+    common = pathlib.Path(common).resolve()
+    main = common.parent
+    if common.name != ".git" or (main / ".git").resolve() != common or not common.is_dir():
+        raise QueueRefusedError(
+            "%s sits in no main checkout: its git common dir %s is not the .git directory of a checkout, so nothing was queued"
+            % (root, common)
+        )
+    return main
+
+
 def _spawn_drainer(common):
-    """Start the detached drainer for this checkout: the module itself, with `.ci` on its path."""
-    ci_dir = str(pathlib.Path(__file__).resolve().parents[2])
+    """Start the detached drainer in the main checkout of `common` (`queue_root`): the module of that checkout, with its `.ci` on the path, so a lease that enqueues never starts a drainer running its own tree's code."""
+    root = queue_root(common)
+    ci_dir = str(root / ".ci")
     env = dict(os.environ, PYTHONPATH=ci_dir + os.pathsep + os.environ.get("PYTHONPATH", ""))
     subprocess.Popen(
         drainer_argv(common),
-        cwd=str(paths.repo_root()),
+        cwd=str(root),
         env=env,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
@@ -528,7 +544,7 @@ def enqueue(
 ):
     """Append one entry and start a drainer when none runs; returns its number. `repair` is the `--repair` area; `trailers(common, ids)` reads the leases' `Land-Repair:` areas (default `lease_repair_trailers`); `resolved(common, ids, me, root)` is the hand-resolution refusal (default `resolved_review_refusal`), and `shared(common, ids, root)` the shared-path warning lines (default `shared_path_warnings`), printed once the entry is queued. `empty(common, ids)` names the leases holding no unlanded commit (default `empty_leases`); one refuses the enqueue."""
     common = pathlib.Path(common)
-    root = paths.repo_root()
+    root = queue_root(common)
     if then:
         parse_then(then)
     if task and not then:
