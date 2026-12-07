@@ -781,6 +781,15 @@ def tracked_files(root):
     return [p for p in proc.stdout.decode("utf-8", "surrogateescape").split("\0") if p]
 
 
+# RECORDS ARE NOT CONTROLS, so the scan never opens them. agent/** holds the records (plans, program packages, reviews, worklists, ledgers, STATE.md), and the .ts under agent/programs/*/package/reference/ is reference code a plan quotes, not a control any gate runs. Reading it made this gate a reader of the record set (.ci/policy/record-paths.json): path-trace.ts judged the gate whole-tree on 2026-12-07 because its read set reached agent/*/STATE.md's prefix, so a record-only commit could no longer advance a receipt past it. Printed with its count on every run, so the boundary is never silent; scripts/gates/check-vocabulary-parity.ts NOT_SCANNED draws the same line for the same reason.
+RECORD_PREFIXES = ("agent/",)
+
+
+def is_record(rel):
+    """True for a tracked path under RECORD_PREFIXES, which the scan skips before reading it."""
+    return rel.startswith(RECORD_PREFIXES)
+
+
 def scan(root):
     """(plants, stats). `plants` is a list of dicts; every one carries its id."""
     root = pathlib.Path(root)
@@ -792,8 +801,20 @@ def scan(root):
         )
     plants = []
     unreadable = []
-    stats = {"sh": 0, "ts": 0, "degraded": 0, "sh_total": 0, "ts_total": 0, "regions": 0}
+    stats = {
+        "sh": 0,
+        "ts": 0,
+        "degraded": 0,
+        "sh_total": 0,
+        "ts_total": 0,
+        "regions": 0,
+        "records": 0,
+    }
     for rel in files:
+        if is_record(rel):
+            if rel.endswith(".sh") or (rel.endswith(".ts") and not rel.endswith(".d.ts")):
+                stats["records"] += 1
+            continue
         if rel.endswith(".sh"):
             source = _read(root / rel)
             if source is None:
@@ -1201,7 +1222,8 @@ def main(argv=None):
     log.success(
         "plant proofs: %d plant(s) across %d tracked .sh + %d tracked .ts "
         "(%d TS control region(s)); %d prove the plant landed, %d frozen in %s, "
-        "%d shell file(s) scanned degraded; python delegated to %s"
+        "%d shell file(s) scanned degraded; python delegated to %s; "
+        "%d tracked .sh/.ts under %s not read (records, not controls)"
         % (
             stats["sh_total"] + stats["ts_total"],
             stats["sh"],
@@ -1212,6 +1234,8 @@ def main(argv=None):
             BASELINE_REL,
             stats["degraded"],
             PYTHON_DELEGATE_ID,
+            stats["records"],
+            " ".join(RECORD_PREFIXES),
         )
     )
     return 0
@@ -1488,6 +1512,32 @@ def selftest():
             "ID: and the corpus reports BOTH of them (the 2026-09-09 collapse, as a fixture)",
             len([r for r in plants if r["lang"] == "bash"]) == 2
             and len({r["id"] for r in plants}) == len(plants),
+        )
+
+    # -- the record boundary, both directions ---------------------------------
+    with tempfile.TemporaryDirectory() as tmp:
+        root = _fixture(tmp)
+        for rel in ("agent/p/package/reference/plant.sh", "agentx/plant.sh"):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(_SH_PLAIN, encoding="utf-8")
+        subprocess.run(
+            ["git", "-C", str(root), "add", "-A", "-f"], check=False, capture_output=True
+        )
+        plants, stats = scan(root)
+        files = {row["file"] for row in plants}
+        check(
+            "RECORDS: an unproven plant under agent/ is not read, and is counted as a skipped record",
+            "agent/p/package/reference/plant.sh" not in files and stats["records"] == 1,
+        )
+        check(
+            "RECORDS CONTROL: the same plant in agentx/ (a sibling, not a record) IS a finding",
+            "agentx/plant.sh" in files and stats["sh"] == 2,
+        )
+        check(
+            "RECORDS: is_record matches the prefix only, never a lookalike directory",
+            is_record("agent/x.ts")
+            and not is_record("agentx/x.ts")
+            and not is_record("s/agent/x.ts"),
         )
 
     # -- the corpus, the baseline and the refusals ---------------------------
