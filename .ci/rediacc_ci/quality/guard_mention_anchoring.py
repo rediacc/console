@@ -169,6 +169,11 @@ FRAGMENTS: dict[tuple[str, str], str] = {
         "BLOCKER: a `${}`, `#{}`, `$name` or `@name` interpolation inside a literal found in program text, replaced by "
         "`.sub()` with the unknown marker that `_filled` completes; it rewrites a literal and never reads the command."
     ),
+    ("block_worktree_add.py", "WORKTREE_NEXT"): (
+        "BLOCKER: matched at the end of a `worktree` word `_runs_git_phrase` already located in script text, to read the "
+        "subcommand word after it and skip the ones this arm does not judge; it reads a script the guard loaded, never "
+        "the command, and a match can only excuse a script, never refuse one."
+    ),
     ("block_worktree_add.py", "SLASH_WORD"): (
         "BLOCKER: an identifier run (`[A-Za-z0-9_$...]+`) the JS comment scanner `_slash_code_text` matches to tell a "
         "keyword such as `return` from a value before an ambiguous `/`; it reads script text the guard already loaded, "
