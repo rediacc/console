@@ -1,7 +1,7 @@
 {
   "lane": "test-renet-go",
   "of": 2,
-  "generatedAt": "2026-12-03T05:55:24.827Z",
+  "generatedAt": "2026-12-07T16:20:33.673Z",
   "legs": [
     {
       "index": 1,
@@ -62,6 +62,7 @@
         "github.com/rediacc/renet/pkg/bwrate",
         "github.com/rediacc/renet/pkg/certexport",
         "github.com/rediacc/renet/pkg/certexport/trigger",
+        "github.com/rediacc/renet/pkg/changeresult",
         "github.com/rediacc/renet/pkg/chunkstore",
         "github.com/rediacc/renet/pkg/chunkstore/toccrypt",
         "github.com/rediacc/renet/pkg/compose",
@@ -102,6 +103,7 @@
         "github.com/rediacc/renet/pkg/infra/vm/imagedl",
         "github.com/rediacc/renet/pkg/infra/vm/qemu",
         "github.com/rediacc/renet/pkg/infra/worker",
+        "github.com/rediacc/renet/pkg/inventory",
         "github.com/rediacc/renet/pkg/jobs",
         "github.com/rediacc/renet/pkg/kube",
         "github.com/rediacc/renet/pkg/kube/distro",
@@ -123,6 +125,7 @@
         "github.com/rediacc/renet/pkg/prune",
         "github.com/rediacc/renet/pkg/ramvolume",
         "github.com/rediacc/renet/pkg/rbd",
+        "github.com/rediacc/renet/pkg/recipe",
         "github.com/rediacc/renet/pkg/rediaccfile",
         "github.com/rediacc/renet/pkg/repoguid",
         "github.com/rediacc/renet/pkg/repolimits",

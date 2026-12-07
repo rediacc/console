@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T13:23:03.386Z",
+  "generatedAt": "2026-12-07T16:20:32.792Z",
   "legs": [
     {
       "index": 1,
@@ -513,6 +513,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_judge_state.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_lessons.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_liveproof.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_lkg_export_ignore.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_longred.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_loopspeed.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_models.py",
