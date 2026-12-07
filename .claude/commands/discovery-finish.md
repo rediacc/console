@@ -1,7 +1,7 @@
 ---
 description: Close a discovery session opened with /discovery-start and turn its record into committed plan work. Offers the final review rounds, runs /intake on the discovery folder with the lessons of earlier runs built in (box ids the dependency parser can reference, box-level edges with no-dep headers, LP boxes with real live check ids, writer briefs with the four header lines, the record copied byte-for-byte under package/, overlaps asked and recorded, superseded boxes as lead boxes), commits by path through the commit-policy hooks, reports to the main session, and points at /writers-now. Starts no writer of code.
 argument-hint: "<topic slug>"
-allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git add -- :*), Bash(git add -N -- :*), Bash(git commit -F :*), Bash(ls:*), Bash(grep:*), Bash(wc:*), Bash(mktemp:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(.claude/hooks/stop/worklist.py:*), Bash(npm run check\:ci-:*), Bash(npx tsx scripts/gates/check-tracked-credentials.ts:*)
+allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse:*), Bash(git add -- :*), Bash(git add -N -- :*), Bash(git commit -F :*), Bash(ls:*), Bash(grep:*), Bash(wc:*), Bash(mktemp:*), Bash(python3 .claude/hooks/stop/worklist.py:*), Bash(.claude/hooks/stop/worklist.py:*), Bash(npm run check\:ci-:*), Bash(npx tsx scripts/gates/check-tracked-credentials.ts:*), Bash(jq -r :*), Bash(.ci/scripts/quality/shape_cluster_diff.py:*), Bash(git diff --cached --stat:*), Bash(git diff -- agent/worklist/epics.jsonl), Bash(git show HEAD\:agent/plans/QUEUE.md)
 ---
 
 ## Finish, gathered
@@ -10,7 +10,7 @@ allowed-tools: Bash(date:*), Bash(git branch --show-current), Bash(git rev-parse
 - Branch: !`git branch --show-current`
 - HEAD: !`git rev-parse --short HEAD`
 - Discovery folder: `/home/developer/rag-probe/discovery/$ARGUMENTS/`
-- Live check ids: !`python3 -c "import json;d=json.load(open('.ci/config/proof-tiers.json'));c=d['tiers']['live']['checks'];print(', '.join(c.keys() if isinstance(c,dict) else [x.get('id') for x in c]))"`
+- Live check ids: !`jq -r '.tiers.live.checks | if type=="object" then keys else map(.id) end | join(", ")' .ci/config/proof-tiers.json`
 
 The posture of /discovery-start still holds: this session plans, the main session drains, and Stop-hook pushes to finish existing plans are answered in one line and left to the main session.
 
@@ -47,7 +47,7 @@ Invoke the `intake` skill with the brief path and the discovery folder (DECISION
 
 Each command finishes and has its exit code read before the next starts:
 
-1. `worklist.py --epic <me> new "<program title>"`. If the epic ledger holds other sessions' uncommitted rows, they ride this commit only when they are finished records already cited by committed work; say so in the message.
+1. `worklist.py --epic <me> new "<program title>"`, then commit the epic ledger on its own before anything cites it: `git diff -- agent/worklist/epics.jsonl` first. A pathspec commit takes the whole working file, so when another session's uncommitted rows are present, ask that session to commit them first, or include them only when they are finished rows already cited by committed commits, and say so in the message. The epic ledger is never part of the plan commit in step 7.
 2. `worklist.py --plan-new <me> agent/plans/PLAN-<x>.md --write`, once per plan; plans can register as each writer finishes.
 3. `npm run check:ci-plan-boxes -- --update`, then `npm run check:ci-plan-record -- --update`.
 4. `npm run check:ci-prose-style`. Read the findings for the new paths, not only the exit code.
@@ -56,7 +56,7 @@ Each command finishes and has its exit code read before the next starts:
    - the verification lines with exit codes;
    - a structure proof for a commit over 20 files: `.ci/scripts/quality/shape_cluster_diff.py --rev HEAD <modified record files>`, quoting its output, and noting that the rest are new files. Append-only ledgers cannot be named to that script; state their insertion count from `git diff --cached --stat`;
    - the trailers `Release-Note: none -- plans only`, `PR-TASK: <epic>` and `Plan-Box: none -- new plans written by /intake`.
-7. In ONE call: `npm run check:ci-plan-record -- --rendered-only --update`, then `git add -- agent/plans/QUEUE.md agent/INDEX.md .ci/config/plan-boxes.json`, then `git commit -F <file> -- <plan files> agent/programs/<slug>/ .ci/config/plan-boxes.json agent/INDEX.md agent/plans/QUEUE.md agent/worklist/epics.jsonl`. The Stop hook re-renders QUEUE.md on every stop, so the render and the commit belong together. Read the commit's full output: a refusal starts with `commit-policy:`.
+7. In ONE call: `npm run check:ci-plan-record -- --rendered-only --update`, then `git add -- agent/plans/QUEUE.md agent/INDEX.md .ci/config/plan-boxes.json`, then `git commit -F <file> -- <plan files> agent/programs/<slug>/ .ci/config/plan-boxes.json agent/INDEX.md agent/plans/QUEUE.md` (no epic ledger here; step 1 committed it). The Stop hook re-renders QUEUE.md on every stop, so the render and the commit belong together. Read the commit's full output: a refusal starts with `commit-policy:`.
 8. If the commit-policy hook says the plan renders are stale even after regenerating, compare the committed and working progress blocks: `git show HEAD:agent/plans/QUEUE.md` against the file, between the `queue:progress` markers. A line present only in the working tree comes from an input outside the declared plan-renders inputs, usually another session's uncommitted ledger. Ask that session to commit its ledger, track the blocked commit with `worklist.py --add`, and retry after it lands. Never commit another session's ledger rows that are still in flux.
 9. After the commit lands, tick this session's report-derived items with `commit:<sha>`.
 
