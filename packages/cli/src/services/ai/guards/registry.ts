@@ -12,8 +12,8 @@ import { turnBudget } from './budget.js';
 import { repeatGuard } from './ledger.js';
 import { mcpIrreversibleGuard } from './mcp-irreversible.js';
 import type { GuardModule } from './pipeline.js';
+import { provenanceGuard } from './provenance.js';
 import { classHoldSlot } from './slots/class-hold.js';
-import { namedTargetsSlot } from './slots/named-targets.js';
 import { offsiteCopySlot } from './slots/offsite-copy.js';
 import { placeholderSlot } from './slots/placeholder.js';
 import { recoveryPointSlot } from './slots/recovery-point.js';
@@ -67,7 +67,7 @@ export type CoreGuardSlot = (typeof CORE_GUARD_SLOTS)[number];
  */
 export const GUARD_MODULES = Object.freeze({
   target: targetGuard,
-  'named-targets': namedTargetsSlot,
+  'named-targets': provenanceGuard,
   repeat: repeatGuard,
   'mcp-irreversible': mcpIrreversibleGuard,
   'class-hold': classHoldSlot,

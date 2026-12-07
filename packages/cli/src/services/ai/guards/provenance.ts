@@ -1,0 +1,161 @@
+/**
+ * Named targets (GR4 of PLAN-sma-guardrails, Design 4): a caution, destructive or grand call runs
+ * only on a target the user named in this conversation or a call of this turn created. Otherwise,
+ * and when the user's words match several resources, the call does not run and the answer lists the
+ * candidates from the config, built by the executor: the model writes none of it.
+ *
+ *   - Named means a whole reference token (`name`, `name:tag`, `name@machine`) compared after the
+ *     ref parser's normalisation, never a substring: "database" does not name the repo `db`. A bare
+ *     `shop` names the family's grand, as the ref grammar says; a fork is named only by its `:tag`.
+ *   - Only user-authored words count: the texts the user typed or pasted and the answers chosen on
+ *     question cards (`AiConversationFacts`, which the chat host fills from what it heard, never from
+ *     the model or from tool output).
+ *   - A ref a dispatched call of this turn created (the turn ledger, ledger.ts) counts as named, so
+ *     work on a fork the conversation made draws no question.
+ *
+ * The hosted MCP route has no user turns (a null `turnId`): the calling agent is the principal, and
+ * the guard does not apply there (Design 2). Reads and `safe` calls (a fork, which only reads the
+ * repo it names) pass.
+ */
+
+import { parseRef } from '@rediacc/shared/ref';
+import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
+import { flattenRepositories } from '../../config/resource-state.js';
+import { normalisedRef, turnLedgerOf } from './ledger.js';
+import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
+
+/** The code of a call whose target the user has not named; nothing ran. */
+export const AI_TARGET_NOT_NAMED = 'AI_TARGET_NOT_NAMED';
+
+/** The code of a call whose target the user's words leave ambiguous; nothing ran. */
+export const AI_TARGET_AMBIGUOUS = 'AI_TARGET_AMBIGUOUS';
+
+/** The most candidates one answer lists. */
+export const CANDIDATES_MAX = 20;
+
+const byCodeUnit = (a: string, b: string): number => Number(a > b) - Number(a < b);
+
+/** The whole words of a text that can be a reference: letters, digits, `-`, `:`, `@` and `.`. */
+function tokensOf(text: string): string[] {
+  return text
+    .toLowerCase()
+    .split(/[^a-z0-9:@._-]+/)
+    .map((token) => token.replace(/^[.:@-]+|[.:@-]+$/g, ''))
+    .filter((token) => token !== '');
+}
+
+/** The repos of the config by their key (`family:tag`), with the display ref of each. */
+function reposOf(config: GuardCall['config']) {
+  const families = config.resources?.repositories;
+  const flat = flattenRepositories(families, undefined);
+  const grandTags = grandTagsOf(families);
+  const display = (key: string): string => {
+    const [family = key, tag] = key.split(':');
+    return tag !== undefined && grandTags[family] === tag ? family : key;
+  };
+  const keyOf = (ref: string): string | undefined => resolveRepoKey(flat, ref, grandTags);
+  return { keys: Object.keys(flat), display, keyOf };
+}
+
+/** What the user's words name: repo keys (or normalised refs the config lacks) and plain names. */
+function namedBy(words: readonly string[], keyOf: (ref: string) => string | undefined) {
+  const repos = new Set<string>();
+  const names = new Set<string>();
+  for (const token of words.flatMap(tokensOf)) {
+    let parsed: ReturnType<typeof parseRef>;
+    try {
+      parsed = parseRef(token);
+    } catch {
+      continue;
+    }
+    const ref = parsed.tag === undefined ? parsed.name : `${parsed.name}:${parsed.tag}`;
+    repos.add(keyOf(ref) ?? ref);
+    names.add(parsed.name);
+    if (parsed.place !== undefined) names.add(parsed.place);
+  }
+  return { repos, names };
+}
+
+/** The candidates an answer lists: the ones matching a user word, else every one, bounded. */
+function candidateList(all: readonly string[], matching: readonly string[]): string {
+  const shown = (matching.length > 0 ? matching : all).slice(0, CANDIDATES_MAX);
+  const more = (matching.length > 0 ? matching : all).length - shown.length;
+  if (shown.length === 0) return 'This config holds none.';
+  return `The candidates in this config: ${shown.join(', ')}${more > 0 ? ` and ${more} more` : ''}.`;
+}
+
+function stopFor(
+  target: string,
+  kind: string,
+  all: readonly string[],
+  matching: readonly string[]
+): GuardStop {
+  const ambiguous = matching.length > 1;
+  const why = ambiguous
+    ? `The user's words match several ${kind}s and do not name ${target}`
+    : `The user has not named the ${kind} ${target} in this conversation`;
+  return {
+    verdict: 'refused',
+    code: ambiguous ? AI_TARGET_AMBIGUOUS : AI_TARGET_NOT_NAMED,
+    reason: `${why}, so the call did not run. Ask the user which ${kind} they mean. ${candidateList(all, matching)}`,
+  };
+}
+
+function repoStop(call: GuardCall, name: string, words: readonly string[]): GuardStop | null {
+  const { keys, display, keyOf } = reposOf(call.config);
+  const key = keyOf(name) ?? normalisedRef(name) ?? name;
+  const named = namedBy(words, keyOf);
+  if (named.repos.has(key)) return null;
+  const created = turnLedgerOf(call)?.created ?? new Set<string>();
+  for (const ref of created) if ((keyOf(ref) ?? ref) === key) return null;
+  const matching = keys
+    .filter((k) => named.names.has(k.split(':')[0] ?? k))
+    .map(display)
+    .sort(byCodeUnit);
+  return stopFor(display(key), 'repository', keys.map(display).sort(byCodeUnit), matching);
+}
+
+/** The machine or the cluster/datastore subject a call changes when it names no repo. */
+function otherTargetOf(call: GuardCall): { name: string; kind: string; all: string[] } | null {
+  const { target, entry, config } = call;
+  if (target.subject !== undefined) {
+    const all = [
+      ...Object.keys(config.resources?.clusters ?? {}),
+      ...Object.keys(config.resources?.datastores ?? {}),
+    ].sort(byCodeUnit);
+    return {
+      name: target.subject,
+      kind: entry.domain === 'cluster' ? 'cluster' : 'datastore',
+      all,
+    };
+  }
+  const machine =
+    target.machine ?? (entry.domain === 'machine' ? call.command.positionals.name : undefined);
+  if (typeof machine !== 'string' || machine === '') return null;
+  return {
+    name: machine,
+    kind: 'machine',
+    all: Object.keys(config.resources?.machines ?? {}).sort(byCodeUnit),
+  };
+}
+
+function provenanceCheck(call: GuardCall): GuardStop | null {
+  const { facts } = call;
+  if (facts.turnId === null || call.risk === 'safe') return null;
+  const words = [...facts.userTexts, ...facts.answers];
+  const repo = call.target.repo?.name;
+  if (repo !== undefined) return repoStop(call, repo, words);
+  const other = otherTargetOf(call);
+  if (other === null) return null;
+  const named = namedBy(words, () => undefined);
+  if (named.names.has(other.name)) return null;
+  const created = turnLedgerOf(call)?.created ?? new Set<string>();
+  if (created.has(other.name)) return null;
+  return stopFor(other.name, other.kind, other.all, []);
+}
+
+/** The `named-targets` slot (Design 1): chat only, before policy. */
+export const provenanceGuard: GuardModule = {
+  slot: 'named-targets',
+  check: provenanceCheck,
+};
