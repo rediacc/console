@@ -1,8 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+import { REPO_ROOT } from './repo-root.js';
 
 const LOCAL_GROUPS = [
   'config',
@@ -116,8 +114,8 @@ const GLOBAL_ALWAYS_VALID = new Set([
 // Subset of GLOBAL_ALWAYS_VALID that accept a value argument but are not listed in command-tree.json root options (so optionExpectsValue misses them).
 const GLOBAL_VALUE_FLAGS = new Set(['--output', '-o']);
 
-const COMMAND_TREE_PATH = path.resolve(__dirname, '../../../cli/scripts/command-tree.json');
-const CLI_JSON_PATH = path.resolve(__dirname, '../../../cli/src/i18n/locales/en/cli.json');
+const COMMAND_TREE_PATH = path.join(REPO_ROOT, 'packages/cli/scripts/command-tree.json');
+const CLI_JSON_PATH = path.join(REPO_ROOT, 'packages/cli/src/i18n/locales/en/cli.json');
 
 let cachedTree = null;
 let cachedCatalog = null;
