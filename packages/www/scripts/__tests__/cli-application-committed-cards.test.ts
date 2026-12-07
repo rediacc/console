@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { SITE_LOCALES } from '@rediacc/locales';
 import { describe, expect, it } from 'vitest';
 
-const read = (rel: string) => fs.readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf-8');
+const read = (rel: string) =>
+  fs.readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf-8');
 const { cards } = JSON.parse(read('../../../ai-knowledge/generated/command-cards.generated.json'));
 const cardCount = Object.keys(cards).length;
 
