@@ -5048,18 +5048,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 0,
+      "open": 6,
+      "done": 1,
       "open_sigs": [
         "3688d3a1",
         "381c033b",
         "4758d848",
         "a7433b45",
         "df6cabc5",
-        "e9f8b2c2",
         "eeba939d"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "e9f8b2c2"
+      ]
     },
     "agent/plans/PLAN-runtime-caller-identity.md": {
       "status": "compacted",
@@ -5342,14 +5343,13 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 19,
-      "done": 1,
+      "open": 18,
+      "done": 2,
       "open_sigs": [
         "055a3059",
         "0eb40ae8",
         "1b0458f1",
         "2a829b46",
-        "4100d727",
         "48c9bd30",
         "58a9e320",
         "690dbc5a",
@@ -5366,7 +5366,8 @@
         "f6af6aaf"
       ],
       "done_sigs": [
-        "3d095536"
+        "3d095536",
+        "4100d727"
       ]
     },
     "agent/plans/PLAN-sma-command-knowledge.md": {
@@ -5523,13 +5524,12 @@
       "owner": "5646b51c",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 21,
-      "done": 5,
+      "open": 20,
+      "done": 6,
       "open_sigs": [
         "00bd8807",
         "149a3b0e",
         "17b1a8aa",
-        "1c9d1e6a",
         "213367ca",
         "34a5b18d",
         "3a593e91",
@@ -5550,6 +5550,7 @@
       ],
       "done_sigs": [
         "0c4cfa55",
+        "1c9d1e6a",
         "5bd3614f",
         "7c0b9384",
         "f8b9e27c",

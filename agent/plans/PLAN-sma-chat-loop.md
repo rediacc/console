@@ -100,9 +100,10 @@ Every line below was re-read in /home/developer/console on 2026-12-06. Discovery
   Depends on: CL7, CL12, PLAN-sma-command-knowledge.md#e1efe509, PLAN-sma-guardrails.md#213367ca, PLAN-sma-guardrails.md#72abe841. CK15 is the restore target, GR19 the one-call override, GR9 the class holds, and CL7 the previous tools.ts lease.
 - [ ] CL14 [lead] coordinate (D-10): ask the owner of PLAN-ai-security-fixes-mobile.md to reopen FX4 with a correction line naming FINDINGS J1, J2 and J5, to add the wiring boxes of Design 8 there, and to amend the FX3 design note so `approver` is set by the executor's builders, not by the model (CL6). Accept: `python3 .claude/hooks/stop/worklist.py --plan-boxes agent/plans/PLAN-ai-security-fixes-mobile.md | grep -q ' FX4 '` rc 0.
   Depends on: none.
-- [ ] CL16 [writer] Web mode client per Design 9: `setConversationMode` over `POST /v1/ai/mode`, the effective modes after `aiModesDisabled`, and the conversation's current mode for the timeline prop. Owns: private/account/web/src/lib/ai/autonomy-mode.ts, private/account/web/src/lib/ai/__tests__/autonomy-mode.test.ts. Control: a policy disabling Skip must leave only Ask and Auto, and a refused mode change must keep the previous mode. Accept: `cd private/account/web && npx vitest run src/lib/ai/__tests__/autonomy-mode.test.ts` rc 0.
+- [x] CL16 [writer] Web mode client per Design 9: `setConversationMode` over `POST /v1/ai/mode`, the effective modes after `aiModesDisabled`, and the conversation's current mode for the timeline prop. Owns: private/account/web/src/lib/ai/autonomy-mode.ts, private/account/web/src/lib/ai/__tests__/autonomy-mode.test.ts. Control: a policy disabling Skip must leave only Ask and Auto, and a refused mode change must keep the previous mode. Accept: `cd private/account/web && npx vitest run src/lib/ai/__tests__/autonomy-mode.test.ts` rc 0.
   Needs: none
   Depends on: none.
+    (ticked) 2026-12-07T09:40:14Z by d778be9d: box judge tick: landed commit:3f47183d93bf commit:d55b83bc5db3 commit:f77cf64f9688; 6/6 clause(s) met; accept: 1 command(s) rc 0
 
 ### Wave 3: coordination, the picker row and the proofs
 
