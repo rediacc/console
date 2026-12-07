@@ -25,7 +25,7 @@ import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { IntentSaveError } from './intent-flush.js';
 import { targetFrom } from './mcp-call-scope.js';
 import { isReadOnlyCommand } from './policy.js';
-import { type KeySource, tailKeyReader } from './request-keys.js';
+import { type KeySource, resultKeyReader, tailKeyReader } from './request-keys.js';
 import { openingSteps, type RequestTiming } from './request-timing.js';
 import { type JobFollow, settledRunState, streamOf } from './run-index.js';
 import { sliceRecorderOf } from './sliced-config.js';
@@ -99,7 +99,12 @@ function beginRun(
     ...(timing ? { originMs: timing.originMs } : {}),
     ...present('machine', target.machine),
     ...present('repo', target.repo),
-    ...(ownSession && keySource ? { tailKey: tailKeyReader(keySource, requestId) } : {}),
+    ...(ownSession && keySource
+      ? {
+          tailKey: tailKeyReader(keySource, requestId),
+          resultKey: resultKeyReader(keySource, requestId),
+        }
+      : {}),
   });
 }
 

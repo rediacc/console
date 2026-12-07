@@ -5,8 +5,10 @@
  */
 
 import {
+  deriveRunResultScopeKey,
   deriveRunTailScopeKey,
   exportAesKey,
+  runResultKeyGrant,
   runTailKeyGrant,
   runTailScopeOf,
 } from '@rediacc/shared/config-crypto';
@@ -121,5 +123,49 @@ describe('the serve app passes request arguments to the run recorder', () => {
     expect(posted.slice(1).every((event) => event.argsSealed === undefined)).toBe(true);
     const args = await openRunArgsWithCek(cek, 'org-1', RUN_ID, sealed as string);
     expect(args.params).toEqual({ machine: 'm1' });
+  });
+  it('hands begin the result key the request carries, at its CEK generation, for its own run only', async () => {
+    const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
+    const begun: Parameters<RunIndex['begin']>[0][] = [];
+    const runIndex: RunIndex = {
+      begin(run) {
+        begun.push(run);
+        return {
+          runId: run.runId ?? 'x',
+          step: () => undefined,
+          stepDone: () => undefined,
+          job: () => undefined,
+          observe: () => undefined,
+          stream: new RunStream(),
+          end: () => Promise.resolve(),
+        };
+      },
+      jobEvents: () => undefined,
+      stampPolled: (_jobId, entries) => [...entries],
+      endJob: () => Promise.resolve(),
+    };
+    executor = await bootContainerExecutor(store, { execute: succeed }, { runIndex });
+    await executor.grantKey();
+    const cek = await exportAesKey(store.cek);
+    const scope = runTailScopeOf(RUN_ID);
+    const resultKey = await deriveRunResultScopeKey(cek, 'org-1', scope);
+    await (
+      await executor.post(REQUEST, {
+        keys: { v: 1, result: runResultKeyGrant(scope, resultKey, 7) },
+      })
+    ).text();
+    const granted = await begun[0]?.resultKey?.();
+    expect(granted?.cekGeneration).toBe(7);
+    expect(Array.from(granted?.key ?? [])).toEqual(Array.from(resultKey));
+
+    await (
+      await executor.post(
+        { ...REQUEST, requestId: 'run-other.1' },
+        {
+          keys: { v: 1, result: runResultKeyGrant(scope, resultKey, 7) },
+        }
+      )
+    ).text();
+    expect(await begun[1]?.resultKey?.()).toBeUndefined();
   });
 });

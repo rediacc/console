@@ -8,6 +8,7 @@
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
   type CekHandoffBlob,
+  deriveRunResultScopeKey,
   deriveRunTailScopeKey,
   EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
   exportAesKey,
@@ -198,6 +199,11 @@ describe('a --proxy run on a config slice', () => {
       tail: {
         scope: `run:${requestId}`,
         key: toBase64(await deriveRunTailScopeKey(raw, 'org-1', `run:${requestId}`)),
+      },
+      result: {
+        scope: `run:${requestId}`,
+        key: toBase64(await deriveRunResultScopeKey(raw, 'org-1', `run:${requestId}`)),
+        cekGeneration: 2,
       },
     });
     // The CEK itself never crosses: not in the grant, not beside the command.

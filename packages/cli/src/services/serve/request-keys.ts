@@ -38,6 +38,26 @@ export function tailKeyReader(source: KeySource, runId: string): KeyReader {
 }
 
 /**
+ * The result scope key of run `runId` and the CEK generation it was derived under: the one the
+ * request carries when its scope covers the run. Undefined when there is none, and the run then
+ * uploads no result object.
+ */
+export function resultKeyReader(
+  source: KeySource,
+  runId: string
+): () => Promise<{ key: Uint8Array; cekGeneration: number } | undefined> {
+  const scope = runTailScopeOf(runId);
+  return () => {
+    const result = source.request ? sealedContextOf(source.request)?.keys?.result : undefined;
+    return Promise.resolve(
+      result?.scope === scope
+        ? { key: fromBase64(result.key), cekGeneration: result.cekGeneration }
+        : undefined
+    );
+  };
+}
+
+/**
  * The key of the AI conversation `scope` names: the one the request carries for exactly that
  * conversation, owner and CEK generation, else undefined.
  */

@@ -355,6 +355,7 @@ export type {
   AiConversationScope,
   ConversationKeyGrant,
   RequestKeys,
+  RunResultKeyGrant,
   RunTailKeyGrant,
 } from './scoped-keys.js';
 export {

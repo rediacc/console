@@ -59,7 +59,12 @@ import { IntentAcks, intentFlusher, registerIntentAckRoute } from './intent-flus
 import { type JobRouteHelpers, pollJobStatus, registerJobRoutes } from './job-routes.js';
 import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
-import { conversationGenerationOf, conversationKeyReader, tailKeyReader } from './request-keys.js';
+import {
+  conversationGenerationOf,
+  conversationKeyReader,
+  resultKeyReader,
+  tailKeyReader,
+} from './request-keys.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
 import { runConfig } from './run-config.js';
 import { type JobFollow, settledRunState, streamOf } from './run-index.js';
@@ -289,6 +294,9 @@ export function createServeApp(deps: ServeDeps): Hono {
         // Read at sealing time, so the recorder never holds key material: the tail scope key the client sealed beside this run.
         tailKey: () =>
           tailKeyReader({ request: c.req.raw }, run?.runId ?? request.requestId ?? '')(),
+        // Read when the run ends: the result scope key and CEK generation the client sealed beside this run.
+        resultKey: () =>
+          resultKeyReader({ request: c.req.raw }, run?.runId ?? request.requestId ?? '')(),
         originMs: timing.originMs,
         args: { params: request.params, positionals: request.positionals },
       });

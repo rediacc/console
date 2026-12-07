@@ -139,6 +139,11 @@ export interface RunTailKeyGrant {
   key: string;
 }
 
+/** A run result scope key as a sealed request carries it: the tail's form plus the CEK generation it was derived under. */
+export interface RunResultKeyGrant extends RunTailKeyGrant {
+  cekGeneration: number;
+}
+
 /** A conversation key as a sealed request carries it. */
 export interface ConversationKeyGrant {
   conversationId: string;
@@ -153,7 +158,7 @@ export interface RequestKeys {
   v: 1;
   tail?: RunTailKeyGrant;
   /** The run result scope key of the same scope as `tail`, same wire form. */
-  result?: RunTailKeyGrant;
+  result?: RunResultKeyGrant;
   conversation?: ConversationKeyGrant;
 }
 
@@ -187,6 +192,17 @@ function parseTail(raw: unknown, kind = 'run tail'): RunTailKeyGrant {
   return { scope: raw.scope, key: raw.key };
 }
 
+function parseResult(raw: unknown): RunResultKeyGrant {
+  const grant = parseTail(raw, 'run result');
+  const generation = (raw as Record<string, unknown>).cekGeneration;
+  if (typeof generation !== 'number' || !Number.isInteger(generation) || generation < 0) {
+    throw new RequestKeysError(
+      'A run result key grant names the CEK generation its key was derived under.'
+    );
+  }
+  return { ...grant, cekGeneration: generation };
+}
+
 function parseConversation(raw: unknown): ConversationKeyGrant {
   const ok =
     isPlainObject(raw) &&
@@ -213,7 +229,7 @@ export function parseRequestKeys(raw: unknown): RequestKeys {
   return {
     v: 1,
     ...(raw.tail === undefined ? {} : { tail: parseTail(raw.tail) }),
-    ...(raw.result === undefined ? {} : { result: parseTail(raw.result, 'run result') }),
+    ...(raw.result === undefined ? {} : { result: parseResult(raw.result) }),
     ...(raw.conversation === undefined
       ? {}
       : { conversation: parseConversation(raw.conversation) }),
@@ -226,8 +242,12 @@ export function runTailKeyGrant(scope: string, key: Uint8Array): RunTailKeyGrant
 }
 
 /** The wire form of a run result scope key. */
-export function runResultKeyGrant(scope: string, key: Uint8Array): RunTailKeyGrant {
-  return { scope, key: toBase64(key) };
+export function runResultKeyGrant(
+  scope: string,
+  key: Uint8Array,
+  cekGeneration: number
+): RunResultKeyGrant {
+  return { scope, key: toBase64(key), cekGeneration };
 }
 
 /** The wire form of a conversation key. */

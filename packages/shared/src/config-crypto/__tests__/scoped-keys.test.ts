@@ -142,7 +142,7 @@ describe('the scoped keys a sealed request carries', () => {
     const keys = {
       v: 1 as const,
       tail: runTailKeyGrant('run:r1', tailKey),
-      result: runResultKeyGrant('run:r1', resultKey),
+      result: runResultKeyGrant('run:r1', resultKey, 4),
       conversation: conversationKeyGrant(CTX, convKey),
     };
     const parsed = parseSealedRequestPayload(
@@ -151,6 +151,10 @@ describe('the scoped keys a sealed request carries', () => {
     expect(parsed.keys).toEqual(keys);
     expect(Array.from(fromBase64(parsed.keys?.tail?.key ?? ''))).toEqual(Array.from(tailKey));
     expect(Array.from(fromBase64(parsed.keys?.result?.key ?? ''))).toEqual(Array.from(resultKey));
+    expect(parsed.keys?.result?.cekGeneration).toBe(4);
+    expect(() =>
+      parseRequestKeys({ v: 1, result: { scope: 'run:r1', key: keys.result.key } })
+    ).toThrow(RequestKeysError);
     expect(() => parseRequestKeys({ v: 1, result: { scope: 'run:r1', key: 'AAAA' } })).toThrow(
       RequestKeysError
     );

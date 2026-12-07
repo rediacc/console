@@ -18,11 +18,14 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import {
   cutSliceKeys,
   derivePolicyKey,
+  deriveRunResultScopeKey,
   deriveRunTailScopeKey,
   exportAesKey,
   RUN_SLICE_TTL_MS,
+  type RunResultKeyGrant,
   type RunSlice,
   type RunTailKeyGrant,
+  runResultKeyGrant,
   runSlicePolicyKey,
   runTailKeyGrant,
   runTailScopeOf,
@@ -83,6 +86,8 @@ export interface ProxySliceHandle extends SliceTarget {
   pointers: ReadonlySet<string>;
   /** The document's wire sections when the slice was cut. */
   cut: Record<string, unknown>;
+  /** The store's CEK generation the slice was cut under; the run result key is derived at it. */
+  cekGeneration?: number;
 }
 
 /** The outcome of saving a run's write intents. */
@@ -107,6 +112,25 @@ export async function runTailKeyFor(
   try {
     key = await deriveRunTailScopeKey(raw, orgId, scope);
     return runTailKeyGrant(scope, key);
+  } finally {
+    raw.fill(0);
+    key?.fill(0);
+  }
+}
+
+/** The run result scope key of `runId` at CEK generation `cekGeneration`, derived here from the CEK, as a sealed request carries it. */
+export async function runResultKeyFor(
+  cek: CryptoKey,
+  orgId: string,
+  runId: string,
+  cekGeneration: number
+): Promise<RunResultKeyGrant> {
+  const scope = runTailScopeOf(runId);
+  const raw = await exportAesKey(cek);
+  let key: Uint8Array | undefined;
+  try {
+    key = await deriveRunResultScopeKey(raw, orgId, scope);
+    return runResultKeyGrant(scope, key, cekGeneration);
   } finally {
     raw.fill(0);
     key?.fill(0);
@@ -193,7 +217,8 @@ export function createProxySlicer(
         { ...target, configKeyVersion: wrap.configKeyVersion },
         leaves
       );
-      const policy = await policyKeys(cek, pulled.cekGeneration ?? wrap.cekGeneration);
+      const generation = pulled.cekGeneration ?? wrap.cekGeneration;
+      const policy = await policyKeys(cek, generation);
       return {
         ...target,
         slice: {
@@ -206,6 +231,7 @@ export function createProxySlicer(
         },
         pointers: new Set(pointers),
         cut,
+        cekGeneration: generation,
       };
     },
 

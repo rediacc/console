@@ -29,6 +29,7 @@ import {
   type IntentsSaved,
   type ProxySliceHandle,
   type ProxySlicer,
+  runResultKeyFor,
   runTailKeyFor,
 } from './proxy-slice.js';
 
@@ -72,9 +73,14 @@ export class ProxyRunSlicing {
     this.handle = this.deps.slicer ? await this.deps.slicer.cut(this.request, cek) : undefined;
     const orgId = await this.deps.orgId();
     const tail = orgId ? await runTailKeyFor(cek, orgId, this.request.requestId) : undefined;
+    const generation = this.handle?.cekGeneration;
+    const result =
+      orgId && generation !== undefined
+        ? await runResultKeyFor(cek, orgId, this.request.requestId, generation)
+        : undefined;
     this.extras = {
       ...(this.handle ? { slice: this.handle.slice } : {}),
-      ...(tail ? { keys: { v: 1, tail } } : {}),
+      ...(tail ? { keys: { v: 1, tail, ...(result ? { result } : {}) } } : {}),
     };
     return this.extras;
   }
