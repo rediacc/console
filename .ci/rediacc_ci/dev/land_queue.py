@@ -836,11 +836,10 @@ def _paths_clean(root, paths):
     if not paths:
         return False
     try:
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "-C", str(root), "status", "--porcelain", "--", *paths],
             capture_output=True,
             text=True,
-            check=False,
             timeout=60,
         )
     except (OSError, subprocess.SubprocessError):
@@ -851,11 +850,10 @@ def _paths_clean(root, paths):
 def _index_clean(root):
     """`(True, "")` when the checkout `root` holds no staged change; `(False, why)` otherwise, where `why` names the staged change or the git failure that kept it unread (so a failed read never queues a lease and never passes in silence)."""
     try:
-        done = subprocess.run(
+        done = git_bounded.run(
             ["git", "-C", str(root), "diff", "--cached", "--quiet"],
             capture_output=True,
             text=True,
-            check=False,
             timeout=60,
         )
     except (OSError, subprocess.SubprocessError) as exc:
