@@ -98,6 +98,7 @@ def plant_survey(tmp, age_min):
 
 def run(
     minutes_ago,
+    extra=None,
     effort="on",
     session=SESSION,
     stamp_dir=None,
@@ -127,7 +128,25 @@ def run(
         mock.patch.object(wl_writersnow, "bound_sigs", return_value=set()),
         mock.patch.object(note.tempfile, "gettempdir", return_value=stamp_dir),
     ):
-        return note.note_for({"session_id": session, "cwd": "/repo"})
+        return note.note_for({"session_id": session, "cwd": "/repo", **(extra or {})})
+
+
+def lead_only_cases():
+    """#2f9e032d: a sub-agent payload and a lease cwd get no nudge; the lead in the main checkout still does."""
+    for label, extra in (
+        ("a sub-agent payload", {"agent_id": "agent-abc123"}),
+        ("a lease cwd", {"cwd": "/repo/.claude/worktrees/d778be9d-945"}),
+        ("a lease subdirectory", {"cwd": "/repo/.claude/worktrees/d778be9d-945/packages/cli"}),
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            check(label + " gets no nudge", run(75, stamp_dir=tmp, extra=extra), "")
+    with tempfile.TemporaryDirectory() as tmp:
+        got = run(75, stamp_dir=tmp)
+        check(
+            "control: the lead in the main checkout is nudged",
+            got.startswith("WRITERS-NOW DUE"),
+            True,
+        )
 
 
 def refill_cases():
@@ -397,6 +416,7 @@ def main():
         check("effort off is silent", run(75, effort="off", stamp_dir=tmp), "")
     with tempfile.TemporaryDirectory() as tmp:
         check("a short session id is silent", run(75, session="d77", stamp_dir=tmp), "")
+    lead_only_cases()
     refill_cases()
     staff_cases()
     live_id_cases()

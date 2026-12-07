@@ -71,9 +71,19 @@ def _touch(me8):
     path.write_text(str(int(time.time())))
 
 
+def _not_lead(doc):
+    """True for a sub-agent call (the payload carries `agent_id`, the marker the Stop hook uses to block only the main session) or a cwd inside a lease tree: only the lead can start a round, so a writer gets no nudge (worklist #2f9e032d)."""
+    if doc.get("agent_id"):
+        return True
+    cwd = str(doc.get("cwd") or "")
+    return "/.claude/worktrees/" in cwd.rstrip("/") + "/"
+
+
 def note_for(doc, now=None):
     """The note text for one PostToolUse payload, or "" when neither a round nor a refill is due, effort is `off`, or a note was given within NOTE_EVERY_MIN minutes."""
     now = time.time() if now is None else now
+    if _not_lead(doc):
+        return ""
     session = str(doc.get("session_id") or "")
     if len(session) < 8:
         return ""
