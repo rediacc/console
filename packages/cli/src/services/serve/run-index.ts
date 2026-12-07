@@ -3,11 +3,12 @@
  *
  * Every command the executor dispatches posts its life to the account server's run index:
  * `start` after authorize, `progress` at most every 15 s (the last step), `job` when the dispatch
- * hands off to a detached job, and `end` with the exit and error code and the output tail sealed
- * under the session CEK (the account server never reads command output). Events of one run are
+ * hands off to a detached job, and `end` with the exit and error code. The run's structured result and
+ * output tail are sealed into one object under its result scope key and uploaded once when the run
+ * ends (the account server never reads command output). Events of one run are
  * delivered in order and carry a rising `seq`; the route keeps the highest. Delivery retries twice
  * and never fails or delays the command: every failure is reported to `onFailure` and dropped. A
- * tail or argument object that fails to seal is reported the same way and its event goes without it.
+ * result or argument object that fails to seal is reported the same way and its event goes without it.
  *
  * Every live run renews its row (a heartbeat, {@link RUN_HEARTBEAT_MS}): the account server
  * believes a `running` or `detached` row only under that lease and shows a row whose renewals
@@ -45,7 +46,8 @@ import {
   type RunStep,
   type WireEvent,
 } from '@rediacc/shared/cli-contract/wire';
-import { sealRunArgs, sealRunTail } from '@rediacc/shared/config-crypto/run-tail';
+import { RUN_RESULT_MAX_BYTES, sealRunResult } from '@rediacc/shared/config-crypto/run-result';
+import { sealRunArgs } from '@rediacc/shared/config-crypto/run-tail';
 import { deadlineFetch } from './account-fetch.js';
 import type { SessionPrincipal } from './sessions.js';
 
@@ -113,6 +115,12 @@ interface RunBegin {
    * never held by the recorder: the key the client sealed beside the request, for this run's scope.
    */
   tailKey?: () => Promise<Uint8Array | undefined>;
+  /**
+   * The run's result scope key and the CEK generation it was derived under (shared config-crypto
+   * scoped-keys.ts `deriveRunResultScopeKey`), read when the run ends and never held by the recorder.
+   * Without it the run uploads no result object.
+   */
+  resultKey?: () => Promise<{ key: Uint8Array; cekGeneration: number } | undefined>;
   /**
    * The command's arguments as the request carried them (PLAN-ui-findings-docs-proof D11). They are
    * masked here by the contract (a secret becomes MASKED), capped at 1 KiB, sealed under the run's
@@ -203,9 +211,11 @@ interface RunOutcome {
   state: Exclude<RunState, 'running'>;
   exitCode?: number;
   errorCode?: string;
-  /** What the command printed; the last 8 KiB of both are sealed into the tail. */
+  /** What the command printed; the last 8 KiB of both are sealed into the result object's tail. */
   stdout?: string;
   stderr?: string;
+  /** The structured result when it differs from stdout; absent, stdout is the result. */
+  result?: string;
 }
 
 interface RunHandle {
@@ -263,7 +273,7 @@ export interface RunIndexOptions {
   overlayFor?: (
     pathKey: string
   ) => { planned?: readonly string[]; dataPolicy?: RunDataPolicy } | undefined;
-  /** Called for an event that was not delivered, or whose sealed tail or arguments failed to seal and were left out. */
+  /** Called for an event that was not delivered, or whose sealed result or arguments failed to seal and were left out. */
   onFailure?: (reason: string, event: { runId: string; state: RunState; seq: number }) => void;
 }
 
@@ -280,7 +290,6 @@ interface RunEvent {
   errorCode?: string;
   lastStep?: string;
   endedAt?: string;
-  tail?: string;
   steps?: RunStep[];
   /** The real values the run reported, at most 16 keys (PLAN-run-animations D4); progress and end events only. */
   data?: RunData;
@@ -304,13 +313,16 @@ class Shipper {
   }
 
   /** One attempt: undefined when accepted, else why not and whether a retry could help. */
-  private async attempt(body: string): Promise<{ reason: string; retry: boolean } | undefined> {
+  private async attempt(
+    body: string,
+    target: { url?: string; method?: string; contentType?: string } = {}
+  ): Promise<{ reason: string; retry: boolean } | undefined> {
     try {
-      const response = await this.fetchImpl(this.url, {
-        method: 'POST',
+      const response = await this.fetchImpl(target.url ?? this.url, {
+        method: target.method ?? 'POST',
         headers: {
           authorization: `Bearer ${this.options.executorToken}`,
-          'content-type': 'application/json',
+          'content-type': target.contentType ?? 'application/json',
         },
         body,
       });
@@ -332,6 +344,29 @@ class Shipper {
       if (!failed?.retry) break;
     }
     if (failed) this.report(failed.reason, event);
+  }
+
+  /** Upload a run's sealed result object (the account's `PUT .../runs/:id/result`), retried like an event; never throws. */
+  async upload(
+    event: Pick<RunEvent, 'runId' | 'state' | 'seq' | 'onBehalfOfTokenId'>,
+    sealed: string,
+    partial: boolean
+  ): Promise<void> {
+    const query = new URLSearchParams();
+    if (event.onBehalfOfTokenId) query.set('onBehalfOfTokenId', event.onBehalfOfTokenId);
+    if (partial) query.set('partial', '1');
+    const suffix = query.size > 0 ? `?${query.toString()}` : '';
+    const url = `${this.url.replace(/\/events$/, '')}/${encodeURIComponent(event.runId)}/result${suffix}`;
+    let failed: { reason: string; retry: boolean } | undefined;
+    for (let attempt = 1; attempt <= RUN_EVENT_ATTEMPTS; attempt++) {
+      failed = await this.attempt(sealed, {
+        url,
+        method: 'PUT',
+        contentType: 'text/plain',
+      });
+      if (!failed?.retry) break;
+    }
+    if (failed) this.report(`uploading its result failed: ${failed.reason}`, event);
   }
 
   report(reason: string, event: Pick<RunEvent, 'runId' | 'state' | 'seq'>): void {
@@ -476,7 +511,7 @@ class Run implements RunHandle {
 
   /** A part that failed to seal is left out of its event, never sent in the clear, and reported. */
   private reportSealFailure(
-    part: 'arguments' | 'output tail',
+    part: 'arguments' | 'result',
     error: unknown,
     event: { state: RunState; seq: number }
   ): void {
@@ -629,16 +664,35 @@ class Run implements RunHandle {
     void this.post('running');
   }
 
-  /** The output tail sealed under the run's tail key; undefined when there is none, no key, or the seal failed (reported). */
-  private async sealedTail(outcome: RunOutcome): Promise<string | undefined> {
-    const text = [outcome.stdout, outcome.stderr].filter(Boolean).join('\n');
-    if (!this.begun.tailKey || text === '') return undefined;
+  /**
+   * The run's result and output tail sealed into one object under its result scope key, with whether
+   * the result was cut; undefined when there is nothing to keep, no key, or the seal failed (reported).
+   */
+  private async sealedResult(
+    outcome: RunOutcome
+  ): Promise<{ sealed: string; partial: boolean } | undefined> {
+    const tail = [outcome.stdout, outcome.stderr].filter(Boolean).join('\n');
+    const result = outcome.result ?? outcome.stdout ?? null;
+    if (!this.begun.resultKey || (tail === '' && !result)) return undefined;
     try {
-      const key = await this.begun.tailKey();
-      return key ? await sealRunTail(key, this.begun.principal.orgId, this.runId, text) : undefined;
+      const granted = await this.begun.resultKey();
+      if (!granted) return undefined;
+      const sealed = await sealRunResult(
+        granted.key,
+        {
+          orgId: this.begun.principal.orgId,
+          runId: this.runId,
+          cekGeneration: granted.cekGeneration,
+        },
+        { result: result === '' ? null : result, tail }
+      );
+      return {
+        sealed,
+        partial: result !== null && new TextEncoder().encode(result).length > RUN_RESULT_MAX_BYTES,
+      };
     } catch (error) {
       // The event that carries the end is posted right after this returns, so it takes `this.seq`.
-      this.reportSealFailure('output tail', error, { state: outcome.state, seq: this.seq });
+      this.reportSealFailure('result', error, { state: outcome.state, seq: this.seq });
       return undefined;
     }
   }
@@ -657,19 +711,33 @@ class Run implements RunHandle {
       this.stopRenewing();
     }
     this.stopProgress();
-    const tail = await this.sealedTail(outcome);
-    const sent = this.post(outcome.state, {
+    const object = terminal ? await this.sealedResult(outcome) : undefined;
+    let sent = this.post(outcome.state, {
       ...closing(outcome),
       ...(terminal ? { endedAt: new Date(this.clock.now()).toISOString() } : {}),
-      ...(tail ? { tail } : {}),
       ...this.stepsField(),
       ...this.richFields(),
     });
+    if (object) {
+      // One object, uploaded once the end event made the row; its failure never fails the run.
+      const event = {
+        runId: this.runId,
+        state: outcome.state,
+        seq: this.seq - 1,
+        ...this.onBehalf(),
+      };
+      this.chain = this.chain.then(() => this.shipper.upload(event, object.sealed, object.partial));
+      sent = this.chain;
+    }
     if (this.phase === 'detached' && this.jobId) {
       this.registry.remember(this.jobId, this);
       this.follow(this.jobId, this.clock.now());
     }
     await sent;
+  }
+
+  private onBehalf(): { onBehalfOfTokenId?: string } {
+    return this.base.onBehalfOfTokenId ? { onBehalfOfTokenId: this.base.onBehalfOfTokenId } : {};
   }
 
   /** The terminal poll's end for a detached run, from a client poll or this process's own follow. */

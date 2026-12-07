@@ -1,11 +1,9 @@
 /**
  * The run recorder (agent/plans/PLAN-console-run-index.md D3, D4): one start and one end per run
- * with rising `seq`, a progress event at most every 15 s, a tail sealed under the session CEK, and
+ * with rising `seq`, a progress event at most every 15 s, no tail on the row, and
  * an unreachable account route that never reaches the command.
  */
 
-import { deriveRunTailScopeKey, generateCek, runTailScopeOf } from '@rediacc/shared/config-crypto';
-import { openRunTail, openRunTailWithCek } from '@rediacc/shared/config-crypto/run-tail';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createRunIndex,
@@ -31,7 +29,6 @@ interface Posted {
   lastStep?: string;
   jobId?: string;
   exitCode?: number;
-  tail?: string;
   endedAt?: string;
   onBehalfOfTokenId?: string;
 }
@@ -160,10 +157,8 @@ describe('run recorder', () => {
     expect(posted).toHaveLength(count);
   });
 
-  it('seals the tail under its tail scope key, so it opens with the CEK and not without it', async () => {
+  it('never posts the tail on the row: the output goes in the result object (RS3)', async () => {
     const { posted, fetchImpl } = capture();
-    const cek = new Uint8Array(await crypto.subtle.exportKey('raw', await generateCek()));
-    const scopeKey = await deriveRunTailScopeKey(cek, 'org-1', runTailScopeOf('run-4'));
     const index = createRunIndex({
       accountUrl: 'https://account.test',
       executorToken: 't',
@@ -173,20 +168,12 @@ describe('run recorder', () => {
       principal: PRINCIPAL,
       runId: 'run-4',
       pathKey: 'repo list',
-      tailKey: () => Promise.resolve(scopeKey),
+      tailKey: () => Promise.resolve(new Uint8Array(32).fill(1)),
     });
     await run.end({ state: 'succeeded', exitCode: 0, stdout: 'hello out', stderr: 'oops err' });
 
-    const tail = posted.at(-1)?.tail;
-    expect(tail).toBeDefined();
-    expect(tail).not.toContain('hello');
-    expect(await openRunTailWithCek(cek, 'org-1', 'run-4', tail as string)).toBe(
-      'hello out\noops err'
-    );
-    const other = new Uint8Array(32).fill(7);
-    await expect(openRunTailWithCek(other, 'org-1', 'run-4', tail as string)).rejects.toThrow();
-    // The CEK itself is not the tail key: a tail opened straight with it fails.
-    await expect(openRunTail(cek, 'org-1', 'run-4', tail as string)).rejects.toThrow();
+    expect(posted.at(-1)).not.toHaveProperty('tail');
+    expect(JSON.stringify(posted)).not.toContain('hello');
   });
 
   it('control: no tail key means no tail', async () => {

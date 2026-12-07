@@ -52,7 +52,8 @@ function begin(
   fetchImpl: typeof fetch,
   scopeKey: Uint8Array | undefined | (() => Promise<Uint8Array | undefined>),
   args: Parameters<ReturnType<typeof createRunIndex>['begin']>[0]['args'],
-  failures: Failure[] = []
+  failures: Failure[] = [],
+  resultKey?: () => Promise<{ key: Uint8Array; cekGeneration: number } | undefined>
 ) {
   const index = createRunIndex({
     accountUrl: 'https://account.test',
@@ -66,6 +67,7 @@ function begin(
     runId: 'run-a',
     pathKey: 'repo up',
     ...(scopeKey ? { tailKey } : {}),
+    ...(resultKey ? { resultKey } : {}),
     args,
   });
 }
@@ -145,16 +147,16 @@ describe('run recorder sealed arguments', () => {
     expect(argsFailure?.[1]).toEqual({ runId: 'run-a', state: 'running', seq: 0 });
   });
 
-  it('reports a tail that fails to seal to onFailure, the end event delivered without it', async () => {
+  it('reports a result that fails to seal to onFailure, the end event delivered without it', async () => {
     const { posted, fetchImpl } = capture();
     const failures: Failure[] = [];
-    const run = begin(fetchImpl, () => Promise.reject(new Error('no key')), undefined, failures);
+    const run = begin(fetchImpl, undefined, undefined, failures, () =>
+      Promise.reject(new Error('no key'))
+    );
     await run.end({ state: 'succeeded', exitCode: 0, stdout: 'secret output' });
     expect(posted.at(-1)?.state).toBe('succeeded');
     expect(JSON.stringify(posted)).not.toContain('secret output');
-    expect(failures.map(([reason]) => reason)).toEqual([
-      expect.stringMatching(/output tail .*no key/),
-    ]);
+    expect(failures.map(([reason]) => reason)).toEqual([expect.stringMatching(/result .*no key/)]);
   });
 
   it('control: a run with no key reports nothing, and one that seals reports nothing', async () => {

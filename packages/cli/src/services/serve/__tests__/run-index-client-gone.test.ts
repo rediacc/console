@@ -12,7 +12,6 @@ import {
   runTailKeyGrant,
   runTailScopeOf,
 } from '@rediacc/shared/config-crypto';
-import { openRunTailWithCek } from '@rediacc/shared/config-crypto/run-tail';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -195,26 +194,17 @@ describe('the run recorder inside the serve app', () => {
     expect(JSON.stringify(unreachable)).toBe(JSON.stringify(reachable));
   });
 
-  it('seals the tail under the tail key the run carries, so it opens with the CEK and not without it', async () => {
+  it('never posts the tail on the row, whatever key the run carries', async () => {
     const { posted, store } = await boot(() =>
       Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'visible only sealed' })
     );
-    // The console cuts the run's tail scope key from the CEK and seals it beside the run.
     const scope = runTailScopeOf(RUN_ID);
     const tailKey = await deriveRunTailScopeKey(await exportAesKey(store.cek), 'org-1', scope);
     await (await request(undefined, { v: 1, tail: runTailKeyGrant(scope, tailKey) })).text();
     await vi.waitFor(() => expect(posted.at(-1)?.state).toBe('succeeded'));
 
-    const tail = posted.at(-1)?.tail;
-    expect(tail).toBeDefined();
-    expect(tail).not.toContain('visible');
-    const cek = await exportAesKey(store.cek);
-    expect(await openRunTailWithCek(cek, 'org-1', RUN_ID, tail as string)).toContain(
-      'visible only sealed'
-    );
-    await expect(
-      openRunTailWithCek(new Uint8Array(32), 'org-1', RUN_ID, tail as string)
-    ).rejects.toThrow();
+    expect(posted.at(-1)?.tail).toBeUndefined();
+    expect(JSON.stringify(posted)).not.toContain('visible');
   });
 
   it('control: a run that carries no tail key stores no tail', async () => {
