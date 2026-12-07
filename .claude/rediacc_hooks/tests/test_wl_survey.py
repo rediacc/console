@@ -834,3 +834,42 @@ def test_a_partial_blocker_holds_its_dependent(root):
     held = _row(_compile(root, bindings=dict([_partial("W2", "code")])), "W4")
     assert held.cls == "HELD"
     assert [(b.sig, b.cls) for b in held.blockers] == [(SIG["W2"], "CODE-START")]
+
+
+# ---- survey rule misfires (worklist #63e7db69) -----------------------------------
+
+
+def _own_plan(tmp_path, boxes):
+    text = HEAD + "".join(boxes.values())
+    out = _plan_root(tmp_path, {"fx": text}, ["fx"])
+    (tmp_path / "docs" / "fx").mkdir(parents=True)
+    return out, _sigs(text)
+
+
+def _own_row(root, sigs, box_id, **kw):
+    return _compile(root, bindings=kw.pop("bindings", {}), **kw).row(REL, sigs[box_id])
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "optional, after the relay lands",
+        "optional once the spike lands",
+        "Optional: only if the pilot asks",
+        "optional when X lands",
+    ],
+)
+def test_optional_with_a_trigger_phrase_is_conditional(tmp_path, phrase):
+    boxes = {"B1": "- [ ] B1 [writer] the extra view in `docs/fx/b1.py`, %s\n" % phrase}
+    root, sigs = _own_plan(tmp_path, boxes)
+    row = _own_row(root, sigs, "B1")
+    assert (row.cls, row.rule) == ("UNSURE", "6-conditional")
+
+
+def test_the_bare_word_optional_is_not_conditional(tmp_path):
+    """BR7 shape: finished code with an optional team column; the word names a field, not a trigger."""
+    boxes = {
+        "B1": "- [ ] B1 [writer] a table adding the org and an optional team in `docs/fx/b1.py`\n"
+    }
+    root, sigs = _own_plan(tmp_path, boxes)
+    assert _own_row(root, sigs, "B1").rule != "6-conditional"

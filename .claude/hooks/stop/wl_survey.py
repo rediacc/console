@@ -135,8 +135,11 @@ ALIAS_TARGET = {**{t: t for t in TARGETS}, **TAG_TARGET}
 _CORRECTED_RE = re.compile(r"^\s*(?:[-*+]\s+)?\(corrected\b[^)]*\)\s*")
 _RETIRES_RE = re.compile(r"(?:superseded|retired|withdrawn|closed by)\b", re.IGNORECASE)
 _RETIRES_OWN = r"%s\s+is\s+(?:superseded|retired|withdrawn|closed)\b"
+# `optional` is a condition only with its trigger phrasing ("optional, after X", "optional once X lands", "optional when X lands", "optional if"): the bare word names an optional field or team in finished work (PLAN-sma-byo-relay.md BR7, "optional team").
 CONDITIONAL_RE = re.compile(
-    r"\bCONTINGENCY\b|(?<![\w-])(?:conditional|only if|optional)(?![\w-])", re.IGNORECASE
+    r"\bCONTINGENCY\b|(?<![\w-])(?:conditional|only if)(?![\w-])"
+    r"|(?<![\w-])optional\s*[,:;\u2014-]?\s*(?:and\s+)?(?:only\s+)?(?:after|once|when|until|if)(?![\w-])",
+    re.IGNORECASE,
 )
 AFTER_RE = re.compile(r"\bAfter\s+((?:LP-)?[A-Z][A-Za-z]{0,3}-?[A-Z]?\d[\w.\-]*)")
 LP_RE = re.compile(r"^LP-([A-Za-z0-9_-]+)\b")
