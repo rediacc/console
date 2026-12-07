@@ -398,6 +398,9 @@ def run_deploy(tree, kind):
 
 
 def run_record(tree, main, box, me):
+    """Record one box. A bench box first runs `bench_access preflight` (a read-only probe that adds this machine to the bench IP allowlist only on a 403): the caller's address rotates nightly, so one that rotated after the deploy otherwise answers every bench step 403 (the 2026-12-07 cycle reddened the signer, smoke and subscription steps that way)."""
+    if box.target == BENCH:
+        _module(tree, "rediacc_ci.ops.bench_access", "preflight")
     args = ["record", "--plan", box.plan, "--box", box.sig, "--target", box.target]
     args += ["--check", box.check]
     if box.machine:

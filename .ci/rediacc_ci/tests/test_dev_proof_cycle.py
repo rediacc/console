@@ -952,6 +952,23 @@ def test_the_recorder_log_yields_the_first_refusal_line(tmp_path, monkeypatch):
     assert proof_cycle.run_record(tmp_path / "console-proof", main, BENCH_BOX, ME) == (0, "")
 
 
+def test_a_bench_box_refreshes_the_bench_allowlist_before_its_record(tmp_path, monkeypatch):
+    run = FakeRun()
+    monkeypatch.setattr(proof_cycle.subprocess, "run", run)
+    proof_cycle.run_record(tmp_path / "console-proof", tmp_path / "console", BENCH_BOX, ME)
+    mods = [c[0][2] for c in run.calls]
+    assert mods == ["rediacc_ci.ops.bench_access", "rediacc_ci.ops.live_proof"]
+    assert run.calls[0][0][3] == "preflight"
+
+
+def test_a_non_bench_box_runs_no_allowlist_refresh(tmp_path, monkeypatch):
+    run = FakeRun()
+    monkeypatch.setattr(proof_cycle.subprocess, "run", run)
+    box = proof_cycle.LiveBox(PLAN_A, "bbbb0001", "hostinger", "status", "m1", None)
+    proof_cycle.run_record(tmp_path / "console-proof", tmp_path / "console", box, ME)
+    assert [c[0][2] for c in run.calls] == ["rediacc_ci.ops.live_proof"]
+
+
 def test_first_refusal_falls_back_to_the_last_output_line():
     assert proof_cycle.first_refusal("$ python3 -m x\nTraceback\nValueError: boom\n") == (
         "ValueError: boom"
