@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { SITE_LOCALES } from '@rediacc/locales';
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const WWW_ROOT = path.resolve(__dirname, '../..');
+
+import { WWW_ROOT } from './repo-root.js';
+
 const TRANSLATIONS_DIR = path.join(WWW_ROOT, 'src', 'i18n', 'translations');
 const INDEX_PAGE_PATH = path.join(WWW_ROOT, 'src', 'pages', '[lang]', 'index.astro');
 

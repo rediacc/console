@@ -1,14 +1,12 @@
 import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+import { REPO_ROOT } from './repo-root.js';
 
 // The English commands section of llms-full.txt and the per-command link list of llms.txt (PLAN-sma-command-knowledge CK17). Both are built from the CLI contract and the generated command cards (packages/ai-knowledge/generated/command-cards.generated.json, written by build-cards.ts); card prose is AI-facing and English only.
 
-export const CONTRACT_PATH = fileURLToPath(
-  new URL('../../../shared/src/cli-contract/data/contract.json', import.meta.url)
-);
-export const CARDS_PATH = fileURLToPath(
-  new URL('../../../ai-knowledge/generated/command-cards.generated.json', import.meta.url)
-);
+export const CONTRACT_PATH = path.join(REPO_ROOT, 'packages/shared/src/cli-contract/data/contract.json');
+export const CARDS_PATH = path.join(REPO_ROOT, 'packages/ai-knowledge/generated/command-cards.generated.json');
 
 /** Characters per token measured with the Gemma 4 12B tokenizer at worst (see AI_DESCRIPTION_MAX_CHARS in ai-knowledge). */
 export const CHARS_PER_TOKEN = 3.43;
