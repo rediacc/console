@@ -684,10 +684,10 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-sma-executor-cost.md` | approved | 156 | 23 | 1 | 36144 |
 | `agent/plans/PLAN-sma-foundation.md` | approved | 105 | 12 | 0 | 22963 |
 | `agent/plans/PLAN-sma-gpu-check.md` | approved | 111 | 13 | 0 | 25273 |
-| `agent/plans/PLAN-sma-guardrails.md` | approved | 188 | 25 | 1 | 40554 |
+| `agent/plans/PLAN-sma-guardrails.md` | approved | 189 | 24 | 2 | 40794 |
 | `agent/plans/PLAN-sma-onprem-ai.md` | approved | 181 | 17 | 2 | 32050 |
 | `agent/plans/PLAN-sma-secrets.md` | approved | 107 | 11 | 0 | 20011 |
-| `agent/plans/PLAN-sma-security-first.md` | approved | 79 | 9 | 1 | 15015 |
+| `agent/plans/PLAN-sma-security-first.md` | approved | 80 | 8 | 2 | 15331 |
 | `agent/plans/PLAN-ssr-nav-locale.md` | compacted | 36 | 0 | 0 | 1976 |
 | `agent/plans/PLAN-staged-duplication-probe.md` | compacted | 52 | 0 | 8 | 3329 |
 | `agent/plans/PLAN-state-md-session-isolation.md` | compacted | 40 | 0 | 0 | 2556 |

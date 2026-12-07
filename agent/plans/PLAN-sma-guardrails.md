@@ -108,10 +108,11 @@ A box that fixes a finding with a private-record id lands its failing test and i
   Depends on: none.
   Read-only only for simple commands joined by pipes whose every program and flag is on the allow-list (programs that print the environment stay off it); any redirect, command separator, background operator, substitution, assignment or unknown program is read-write. Tests first: the corpus, plus a property test that any command containing a redirect or substitution is never read-only. Accept: `cd packages/cli && npx vitest run src/services/guard/shell/__tests__/readonly.test.ts` rc 0
     (ticked) 2026-12-06T23:56:56Z by d778be9d: shell tokenizer landed commit:b8bae9ab1643 with review fix commit:5d6d9f8fc1ce; box judge read all 7 clauses met; grep bypass follow-up in lease d778be9d-789
-- [ ] GR15 [writer] The dedicated-command detector (R18, R19): packages/cli/src/services/guard/shell/dedicated.ts maps inner programs to their dedicated rdc command (file readers to `repo cat`, container log readers to `repo logs`, listings and process views to the typed reads that exist), normalising every evasion class R18 lists before matching.
+- [x] GR15 [writer] The dedicated-command detector (R18, R19): packages/cli/src/services/guard/shell/dedicated.ts maps inner programs to their dedicated rdc command (file readers to `repo cat`, container log readers to `repo logs`, listings and process views to the typed reads that exist), normalising every evasion class R18 lists before matching.
   Depends on: GR14.
   A corpus of at least 400 rows, each `command -> refused naming <command> | allowed`, covers every class R18 names, including commands that look similar and must stay allowed (a DB console, an application's own upgrade tool); the corpus lives in the test fixtures (L2a). Tests first: the corpus; a row the normaliser cannot reduce is never classed read-only.
   Accept: `cd packages/cli && npx vitest run src/services/guard/shell/__tests__/dedicated.test.ts` rc 0
+    (ticked) 2026-12-07T01:17:08Z by d778be9d: dedicated-command detector landed commit:290d6dc82f; the judge read every clause met but the dependency on GR14, which is ticked (b8bae9ab1643); dedicated.test.ts 1072 passed rc 0 in the lease
 
 ### Wave 2: classes, recovery points, shell wiring, the permit tap
 

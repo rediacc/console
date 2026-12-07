@@ -49,16 +49,16 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1234 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 29 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-  - epic a43284ad, no plan, 51 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
-- Writers: 3 live (session d778be9d): worker:abdcfd52d1efac2d8, worker:ae75293629d27ee80, worker:adfb55eab87e43bda.
-- Leased items: 219: #015a4469 (worker:b3chajjhz, d778be9d), #021c84b2 (worker:b3chajjhz, d778be9d), #04318e31 (worker:b3chajjhz, d778be9d), #04c2746f (worker:b3chajjhz, d778be9d), #0501ed6a (worker:b3chajjhz, d778be9d), #053668bd (worker:b3chajjhz, d778be9d), #069b1ad8 (worker:abdcfd52d1efac2d8, d778be9d), #093091db (worker:b3chajjhz, d778be9d), #09bc1591 (worker:b3chajjhz, d778be9d), #0ad44fb3 (worker:b3chajjhz, d778be9d), #0bc9a26e (worker:b3chajjhz, d778be9d), #0cd5ebda (worker:land:d778be9d-776, d778be9d), and 207 more.
+  - epic a43284ad, no plan, 60 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+- Writers: 4 live (session d778be9d): worker:a414e89787dfe2d2e, worker:a90d8b739dfb21025, worker:aec794f8af1f8166f, worker:a67226ecf8f994b34.
+- Leased items: 221: #015a4469 (worker:b3chajjhz, d778be9d), #021c84b2 (worker:b3chajjhz, d778be9d), #04318e31 (worker:b3chajjhz, d778be9d), #04c2746f (worker:b3chajjhz, d778be9d), #0501ed6a (worker:b3chajjhz, d778be9d), #053668bd (worker:b3chajjhz, d778be9d), #069b1ad8 (worker:b3chajjhz, d778be9d), #093091db (worker:b3chajjhz, d778be9d), #09bc1591 (worker:b3chajjhz, d778be9d), #0ad44fb3 (worker:b3chajjhz, d778be9d), #0bc9a26e (worker:b3chajjhz, d778be9d), #0e4a77f8 (worker:b3chajjhz, d778be9d), and 209 more.
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 2 of 183 plans done, 2291 of 3134 boxes done (73%).
+Promoted: 2 of 183 plans done, 2293 of 3134 boxes done (73%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -235,8 +235,8 @@ Promoted: 2 of 183 plans done, 2291 of 3134 boxes done (73%).
 | 171 | PLAN-run-result-store.md | 0/7 | 7 open |
 | 172 | PLAN-chat-surface.md | 0/14 | 14 open |
 | 173 | PLAN-sma-foundation.md | 0/12 | 12 open |
-| 174 | PLAN-sma-security-first.md | 1/10 | 9 open |
-| 175 | PLAN-sma-guardrails.md | 1/26 | 25 open |
+| 174 | PLAN-sma-security-first.md | 2/10 | 8 open |
+| 175 | PLAN-sma-guardrails.md | 2/26 | 24 open |
 | 176 | PLAN-sma-secrets.md | 0/11 | 11 open |
 | 177 | PLAN-sma-command-knowledge.md | 3/22 | 19 open |
 | 178 | PLAN-sma-chat-loop.md | 0/20 | 20 open |
