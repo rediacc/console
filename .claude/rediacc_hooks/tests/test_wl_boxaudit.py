@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -847,6 +848,50 @@ def test_the_check_blocks_and_names_a_stale_run(monkeypatch):
     text = next(t for k, t in vadds if k == "plan-box-owed")
     assert "pid 9" in text
     assert advisories == []
+
+
+def _fake_batch(tmp_path, pid, argv, cwd, age_min, now=1_000_000.0):
+    _fake_proc(tmp_path, pid, argv)
+    d = tmp_path / str(pid)
+    (d / "cwd").symlink_to(cwd)
+    tick = os.sysconf("SC_CLK_TCK")
+    start = int((100000 - age_min * 60) * tick)
+    fields = ["S"] + ["0"] * 18 + [str(start)] + ["0"] * 5
+    (d / "stat").write_text("%d (python3) %s\n" % (pid, " ".join(fields)), encoding="utf-8")
+    (tmp_path / "stat").write_text("cpu 0\nbtime %d\n" % (now - 100000), encoding="utf-8")
+    return now
+
+
+BATCH = ["python3", "-m", "rediacc_ci", "worktree", "land", "--batch-all", "--all", "--me", ME]
+
+
+def test_live_batch_landing_of_this_session_and_checkout_stands_the_check_down(tmp_path):
+    root = tmp_path / "co"
+    root.mkdir()
+    now = _fake_batch(tmp_path, 777, BATCH, root, 5)
+    runs = BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now)
+    assert [p for p, _a, _c in runs] == [777]
+    note = BA.batch_standdown_note([("k", "l", "c")], runs)
+    assert "pid 777" in note
+    assert "stood down" in note
+    src = (pathlib.Path(BA.__file__).parent / "wl_checks.py").read_text(encoding="utf-8")
+    assert "live_batch_lands(me8, root)" in src
+
+
+def test_control_stale_foreign_checkout_or_absent_batch_does_not_stand_down(tmp_path):
+    root = tmp_path / "co"
+    other = tmp_path / "other"
+    root.mkdir()
+    other.mkdir()
+    assert BA.live_batch_lands(ME, root, proc=str(tmp_path)) == []
+    now = _fake_batch(tmp_path, 1, BATCH, root, 500)
+    assert BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now) == []
+    now = _fake_batch(tmp_path, 2, BATCH, other, 5)
+    assert BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now) == []
+    now = _fake_batch(tmp_path, 3, [*BATCH[:-1], "cafe1234"], root, 5)
+    assert BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now) == []
+    now = _fake_batch(tmp_path, 4, ["vim", "land", "--batch-all", "--me", ME], root, 5)
+    assert BA.live_batch_lands(ME, root, proc=str(tmp_path), now=now) == []
 
 
 def _jsonl_append(path, row):

@@ -1126,6 +1126,76 @@ def owed_split(rows, fresh, stale, max_age_min=JUDGE_RUN_MAX_MIN):
     return blocking, advisory, note
 
 
+BATCH_LAND_MAX_MIN = 120
+
+
+def _proc_age_min(proc, pid, now):
+    """Minutes since process `pid` started, from `<proc>/<pid>/stat` field 22 against the boot time in `<proc>/stat`; None when unreadable."""
+    try:
+        with open(os.path.join(proc, str(pid), "stat"), "rb") as fh:
+            tail = fh.read().decode("utf-8", "replace").rsplit(")", 1)[1].split()
+        start_ticks = int(tail[19])
+        with open(os.path.join(proc, "stat"), encoding="utf-8") as fh:
+            btime = next(int(ln.split()[1]) for ln in fh if ln.startswith("btime "))
+        tick = os.sysconf("SC_CLK_TCK")
+    except (OSError, IndexError, ValueError, StopIteration):
+        return None
+    return (now - (btime + start_ticks / tick)) / 60.0
+
+
+def live_batch_lands(me, root, proc="/proc", now=None, max_min=BATCH_LAND_MAX_MIN):
+    """[(pid, age in minutes, command line)] of every `worktree land --batch-all|--batch ... --me <me>` process alive now, whose cwd is under `root` and which started under `max_min` minutes ago. Its own tick step judges the boxes it landed, so the owed check stands down for it: `--box-judge --write` beside it would race it on the plan files. The batch's landed set is not read, so it covers every owed box. A batch of another session or checkout, a stale one, and this hook's own process are not counted; none found is the empty list."""
+    import time
+
+    me8 = (me or "")[:8]
+    now = time.time() if now is None else now
+    root_real = os.path.realpath(str(root))
+    out = []
+    try:
+        entries = os.listdir(proc)
+    except OSError:
+        return out
+    for name in entries:
+        if not name.isdigit() or int(name) == os.getpid():
+            continue
+        try:
+            with open(os.path.join(proc, name, "cmdline"), "rb") as fh:
+                argv = [a.decode("utf-8", "replace") for a in fh.read().split(b"\0") if a]
+            cwd = os.path.realpath(os.readlink(os.path.join(proc, name, "cwd")))
+        except OSError:
+            continue
+        if "worktree" not in argv or "land" not in argv:
+            continue
+        if "--batch-all" not in argv and "--batch" not in argv:
+            continue
+        if "--me" in argv and argv.index("--me") + 1 < len(argv):
+            who = argv[argv.index("--me") + 1]
+        else:
+            who = next((a[5:] for a in argv if a.startswith("--me=")), "")
+        if not me8 or who[:8] != me8:
+            continue
+        if cwd != root_real and not cwd.startswith(root_real + os.sep):
+            continue
+        age = _proc_age_min(proc, name, now)
+        if age is None or age > max_min:
+            continue
+        out.append((int(name), int(age), " ".join(argv)[:160]))
+    return sorted(out)
+
+
+def batch_standdown_note(rows, batches):
+    """The advisory line that replaces the block while a batch landing of this session is alive."""
+    return (
+        "plan-box-owed stood down: %d landed box(es) await a tick and a batch landing of this "
+        "session is alive (%s); its tick step judges them, and the check blocks again if it ends "
+        "without a verdict."
+        % (
+            len(rows),
+            ", ".join("pid %d, %d min old: %s" % (p, a, c) for p, a, c in batches[:3]),
+        )
+    )
+
+
 def inputs_stamp(root):
     """The cache stamp of everything `audit` reads beside HEAD: `[name, size, mtime_ns]` of the progress, investigation and live-proof ledgers, the report index, and every live plan file under agent/plans/.
 

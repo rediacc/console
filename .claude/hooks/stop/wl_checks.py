@@ -6644,7 +6644,17 @@ def _stop_landed_work(ns):
                 1,
                 refresh_min=10,
             )
-        if _bo_rows:
+        if _bo_rows and (_bo_batches := wl_boxaudit.live_batch_lands(me8, root)):
+            outq_add(
+                ns["worklist"],
+                ns["session_id"],
+                state_doc,
+                "plan-box-owed",
+                wl_boxaudit.batch_standdown_note(_bo_rows, _bo_batches),
+                1,
+                refresh_min=10,
+            )
+        elif _bo_rows:
             vadd(
                 "plan-box-owed",
                 False,
