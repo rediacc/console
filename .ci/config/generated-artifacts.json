@@ -192,6 +192,17 @@
       "reason": "Checked at commit time by `gen_docs_pre_commit` in .claude/rediacc_hooks/git/githooks.py, which predates this registry and asks the generator itself (`--affected`) which staged paths are inputs: each provider declares its own `inputs` in scripts/lib/doc-providers.ts, so the two globs here name only the machinery and the full input set is not repeated."
     },
     {
+      "id": "theme-css",
+      "title": "Generated theme CSS (the nine styles)",
+      "when": "pre-push",
+      "outputs": ["private/account/web/src/styles/themes.generated.css"],
+      "inputs": ["private/account/web/src/styles/themes/*.json", "scripts/gen/gen-theme-css.ts"],
+      "generator": "npx tsx scripts/gen/gen-theme-css.ts",
+      "gate": "check:ci-test-account-web",
+      "deterministic": true,
+      "reason": "The account web suite (themes-generated.test.ts) runs the generator's --check, so the pre-push run judges it; the render is a few lines of string work and costs the commit hook nothing it needs."
+    },
+    {
       "id": "cli-docs",
       "title": "Generated CLI reference pages",
       "when": "pre-push",
