@@ -18,6 +18,8 @@ export { type BabysitCollection, type BabysitProducers, collectBabysitFindings }
 export const BABYSIT_READS = {
   health: { pathKey: 'machine health', params: {} },
   containers: { pathKey: 'machine status', params: { containers: true } },
+  /** The machine detection scan; read only when a run asks for the advisory source. */
+  advisory: { pathKey: 'repo scan', params: {} },
 } as const;
 
 /** Runs one machine-plane command for a machine and answers its envelope data; throws when it failed. */
@@ -32,12 +34,20 @@ export function commandProducers(input: {
   machines: () => Promise<readonly string[]>;
   read: MachineRead;
   backupStreams?: () => Promise<readonly BackupStreamStatusRow[]>;
+  /** Also read the machine detection scan, making `advisory` a checked source. */
+  advisory?: boolean;
 }): BabysitProducers {
   return {
     machines: input.machines,
     health: (m) => input.read(BABYSIT_READS.health.pathKey, m, { ...BABYSIT_READS.health.params }),
     containers: (m) =>
       input.read(BABYSIT_READS.containers.pathKey, m, { ...BABYSIT_READS.containers.params }),
+    ...(input.advisory
+      ? {
+          advisoryScan: (m: string) =>
+            input.read(BABYSIT_READS.advisory.pathKey, m, { ...BABYSIT_READS.advisory.params }),
+        }
+      : {}),
     ...(input.backupStreams ? { backupStreams: input.backupStreams } : {}),
   };
 }

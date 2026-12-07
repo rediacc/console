@@ -4,6 +4,7 @@ import {
   collectBabysitFindings,
   dedupeFindings,
   deriveSubjectKey,
+  findingsFromAdvisoryScan,
   findingsFromBackupStreams,
   findingsFromContainers,
   findingsFromHealth,
@@ -174,5 +175,53 @@ describe('babysitter producers and subject HMAC', () => {
     expect(text).toBe(firstMessageText(f));
     expect(text).toContain('m1: shop/web');
     expect(text).toContain('auto-safe');
+  });
+});
+
+describe('babysitter advisory producer (DT9)', () => {
+  const scan = {
+    verdicts: [
+      { repo: 'shop', container: 'web', advisoryId: 'CVE-1', component: 'nginx', verdict: 'exposed' },
+      { repo: 'shop', container: 'db', advisoryId: 'CVE-1', component: 'postgres', verdict: 'vulnerable-unreachable' },
+      { repo: 'shop', container: 'cache', advisoryId: 'CVE-2', component: 'redis', verdict: 'unknown' },
+      { repo: 'shop', container: 'app', advisoryId: 'CVE-2', component: 'node', verdict: 'unaffected' },
+    ],
+  };
+
+  it('emits advisory.* codes from scan verdicts and nothing for unaffected', () => {
+    const out = findingsFromAdvisoryScan(scan, 'm1');
+    expect(out.map((f) => [f.source, f.code, f.severity, f.subject])).toEqual([
+      ['advisory', 'advisory.exposed', 'error', 'm1: shop/web: CVE-1'],
+      ['advisory', 'advisory.vulnerable-unreachable', 'warning', 'm1: shop/db: CVE-1'],
+      ['advisory', 'advisory.unknown', 'warning', 'm1: shop/cache: CVE-2'],
+    ]);
+    expect(out.every((f) => f.fix === undefined)).toBe(true);
+    expect(() => findingsFromAdvisoryScan('garbage', 'm1')).toThrow(/without a verdicts list/);
+    expect(() =>
+      findingsFromAdvisoryScan({ verdicts: [{ repo: 'a', container: 'b', verdict: 'bogus' }] }, 'm1')
+    ).toThrow(/verdict/);
+  });
+
+  it('collects the advisory source only when the producer is wired, and not when a read fails', async () => {
+    const base = {
+      machines: async () => ['m1'],
+      health: async () => ({ findings: [] }),
+      containers: async () => ({ containers: [] }),
+    };
+    const none = await collectBabysitFindings(base);
+    expect(none.sources).not.toContain('advisory');
+
+    const ok = await collectBabysitFindings({ ...base, advisoryScan: async () => scan });
+    expect(ok.sources).toContain('advisory');
+    expect(ok.findings.filter((f) => f.source === 'advisory')).toHaveLength(3);
+
+    const bad = await collectBabysitFindings({
+      ...base,
+      advisoryScan: async () => {
+        throw new Error('scan unavailable');
+      },
+    });
+    expect(bad.sources).not.toContain('advisory');
+    expect(bad.failures).toEqual([{ source: 'advisory', machine: 'm1', error: 'scan unavailable' }]);
   });
 });

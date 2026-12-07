@@ -109,3 +109,24 @@ describe('collectBabysitFindings', () => {
     ]);
   });
 });
+
+describe('commandProducers advisory read (DT9)', () => {
+  it('reads the machine scan through the contract path and yields advisory findings', async () => {
+    const calls: string[] = [];
+    const producers = commandProducers({
+      machines: async () => ['m1'],
+      read: async (pathKey, machine) => {
+        calls.push(`${pathKey}@${machine}`);
+        if (pathKey === 'repo scan') {
+          return { verdicts: [{ repo: 'shop', container: 'web', advisoryId: 'CVE-1', verdict: 'exposed' }] };
+        }
+        return pathKey === 'machine health' ? { findings: [] } : { containers: [] };
+      },
+      advisory: true,
+    });
+    const out = await collectBabysitFindings(producers);
+    expect(calls).toContain('repo scan@m1');
+    expect(out.sources).toContain('advisory');
+    expect(out.findings.map((f) => f.code)).toEqual(['advisory.exposed']);
+  });
+});
