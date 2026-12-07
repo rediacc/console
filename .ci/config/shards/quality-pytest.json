@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T11:24:29.952Z",
+  "generatedAt": "2026-12-07T13:23:03.386Z",
   "legs": [
     {
       "index": 1,
@@ -269,6 +269,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_push_backup_credentials.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_totp.py",
         "pytest:.ci/rediacc_ci/tests/test_path_trace_honest.py",
+        "pytest:.ci/rediacc_ci/tests/test_proof_surfaces_verified_base.py",
         "pytest:.ci/rediacc_ci/tests/test_pytest_impact_reads.py",
         "pytest:.ci/rediacc_ci/tests/test_pytest_slow_ratchet.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_bws_pr_path.py",
