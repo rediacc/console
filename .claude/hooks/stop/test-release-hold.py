@@ -42,6 +42,7 @@ def worktree_check_cases():
     import types
     from unittest import mock
 
+    import wl_boxaudit
     import wl_worktrees
     import worklist_messages as M
 
@@ -60,6 +61,8 @@ def worktree_check_cases():
 
         with (
             mock.patch.object(wl_worktrees, "survey", stub(got)),
+            # d00852026b made worktree_check read the box bindings: unstubbed it reads the real repo (minutes) and leaves <TMPDIR>/claude-worklist behind.
+            mock.patch.object(wl_boxaudit, "bindings", stub({})),
             mock.patch.object(wl_worktrees, "report_lines", stub("")),
             mock.patch.object(wl_worktrees, "unlanded_lines", stub("lease1")),
             mock.patch.object(wl_checks, "vm_check_running", stub(vm)),
@@ -190,6 +193,7 @@ def pinned_vm_check_cases(tmp):
     import types
     from unittest import mock
 
+    import wl_boxaudit
     import wl_judge
     import wl_worktrees
     import worklist_messages as M
@@ -222,6 +226,7 @@ def pinned_vm_check_cases(tmp):
                     ),
                     mock.patch.object(wl_worktrees, "report_lines", stub("")),
                     mock.patch.object(wl_worktrees, "unlanded_lines", stub("l")),
+                    mock.patch.object(wl_boxaudit, "bindings", stub({})),
                     mock.patch.object(wl_checks, "land_running", stub(False)),
                     mock.patch.object(wl_checks, "drill_running", stub(False)),
                     mock.patch.object(wl_checks, "release_local_running", stub(False)),
