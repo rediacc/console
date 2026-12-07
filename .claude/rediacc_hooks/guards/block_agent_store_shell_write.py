@@ -18,6 +18,7 @@ import ast
 import glob
 import os
 import re
+import tempfile
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import _write_rules, tables
@@ -241,6 +242,10 @@ def _py_os_flags_read(node):
     return bool(stack)
 
 
+_PY_TEMP_MAKERS = frozenset(("mkdtemp", "TemporaryDirectory"))
+_TEMP_ROOTS = tuple(os.path.realpath(d) + "/" for d in ("/tmp", "/var/tmp", tempfile.gettempdir()))
+
+
 def _py_targets_name(node):
     """The called name of the call `node`: an attribute's name, or the bare function name."""
     return node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
@@ -334,12 +339,75 @@ def _py_store_write(code):
                 return False
         return literal
 
+    def tame(expr, depth, seen):
+        """Can no string `expr` reaches through its bindings move a path out of a directory: none absolute, none holding `..`?"""
+        for leaf in ast.walk(expr):
+            if isinstance(leaf, ast.Constant) and isinstance(leaf.value, str):
+                if leaf.value.startswith("/") or ".." in leaf.value:
+                    return False
+            elif isinstance(leaf, ast.Name) and leaf.id not in seen and depth < _PY_RESOLVE_DEPTH:
+                seen.add(leaf.id)
+                if not all(tame(v, depth + 1, seen) for v in bound.get(leaf.id, ())):
+                    return False
+        return True
+
+    def temp_rooted(expr, depth):
+        """Is the path `expr` builds rooted at `tempfile.mkdtemp()`/`TemporaryDirectory()` (no `dir=`, no `/` in its affixes) or at an absolute literal whose real path is under the temp directory, every later part `tame`? Every binding of a name must be."""
+        if depth >= _PY_RESOLVE_DEPTH:
+            return False
+        if isinstance(expr, ast.Name):
+            values = bound.get(expr.id, ())
+            return bool(values) and all(temp_rooted(v, depth + 1) for v in values)
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, (ast.Div, ast.Add)):
+            return temp_rooted(expr.left, depth) and tame(expr.right, depth, set())
+        if isinstance(expr, ast.Attribute) and expr.attr == "name":
+            return temp_rooted(expr.value, depth)
+        if isinstance(expr, ast.Call):
+            called = _py_targets_name(expr)
+            if called in _PY_TEMP_MAKERS:
+                affixes = [*expr.args, *(k.value for k in expr.keywords)]
+                return not any(k.arg == "dir" for k in expr.keywords) and all(
+                    isinstance(a, ast.Constant) and "/" not in str(a.value) for a in affixes
+                )
+            rest = [*expr.args[1:], *(k.value for k in expr.keywords)]
+            return (
+                called in _PY_PATH_BUILDERS
+                and bool(expr.args)
+                and temp_rooted(expr.args[0], depth)
+                and all(tame(a, depth, set()) for a in rest)
+            )
+        literal = isinstance(expr, ast.Constant) and isinstance(expr.value, str)
+        return (
+            literal
+            and expr.value.startswith("/")
+            and ".." not in expr.value
+            and os.path.realpath(expr.value).startswith(_TEMP_ROOTS)
+        )
+
+    def link_stays(n):
+        """Do both ends of the link call `n` (os.symlink/link, or a Path's symlink_to/hardlink_to) stay under a temporary directory?"""
+        own = _py_targets_name(n) in ("symlink_to", "hardlink_to") and isinstance(
+            n.func, ast.Attribute
+        )
+        ends = [
+            *n.args[: 1 if own else 2],
+            *(k.value for k in n.keywords if k.arg in _PY_PATH_KEYWORDS),
+        ]
+        return all(temp_rooted(e, 0) for e in ends + ([n.func.value] if own else []))
+
+    links_stay = all(
+        link_stays(n)
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call)
+        and _py_targets_name(n) in ("symlink", "symlink_to", "hardlink_to", "link")
+    )
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
         func = node.func
         name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-        targets = _py_targets(node)
+        # A write rooted under a fresh temporary directory is no repo store, as long as no link the program makes leaves it (a guard suite's scratch world).
+        targets = [t for t in _py_targets(node) if not (links_stay and temp_rooted(t, 0))]
         for target in targets:
             if any(STORE_TEXT.search(t) for t in texts(target, 0, set())):
                 return True

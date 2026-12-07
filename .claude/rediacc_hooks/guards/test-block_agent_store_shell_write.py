@@ -150,6 +150,37 @@ WORLD_CASES = [
         "python3 -c \"import os; f = 1; os.open('agent/reggate/main.jsonl', f)\"",
         True,
     ),
+    # A write rooted under a fresh temporary directory is a scratch world, not the repo's store, unless a link or `..` leaves it.
+    (
+        "a scratch world under mkdtemp writes its own store copy",
+        "python3 - <<'EOF'\nimport pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp(prefix='w-'))\nfor rel in ['agent/reggate/main.jsonl']:\n    (W / rel).parent.mkdir(parents=True)\n    (W / rel).write_text('x')\nEOF",
+        False,
+    ),
+    (
+        "a TemporaryDirectory world appends to its store copy",
+        "python3 - <<'EOF'\nimport os, tempfile\nwith tempfile.TemporaryDirectory() as d:\n    open(os.path.join(d, 'agent/ledgers/effort-outcomes.jsonl'), 'a')\nEOF",
+        False,
+    ),
+    (
+        "the same world rooted at the checkout",
+        "python3 - <<'EOF'\nimport pathlib\nW = pathlib.Path('.')\nfor rel in ['agent/reggate/main.jsonl']:\n    (W / rel).write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a temporary world climbing out with ..",
+        "python3 - <<'EOF'\nimport pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp())\n(W / '../../repo/agent/reggate/main.jsonl').write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a temporary world linked to the checkout",
+        "python3 - <<'EOF'\nimport pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp())\n(W / 'l').symlink_to('/home')\n(W / 'l' / 'agent/reggate/main.jsonl').write_text('x')\nEOF",
+        True,
+    ),
+    (
+        "a world rebound from a temporary directory to the checkout",
+        "python3 - <<'EOF'\nimport pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp())\nW = pathlib.Path('.')\n(W / 'agent/worklist/d778be9d.jsonl').write_text('x')\nEOF",
+        True,
+    ),
     (
         "gzip writes beside the stores",
         "python3 -c \"import gzip; gzip.open('/tmp/x.gz', 'a')\"",
