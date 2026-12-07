@@ -1058,6 +1058,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: npm run check:actions
+      - name: AI command cards cover every proxy-capable command
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-ai-command-cards.ts --selftest && npx tsx scripts/gates/check-ai-command-cards.ts
       - name: App admin permission
         id: gate_check_ci_app_admin_perm
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 2) }}
