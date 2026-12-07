@@ -10,9 +10,8 @@
  * Optional --provision to auto-create the target machine via cloud provider.
  */
 
-import { randomUUID } from 'node:crypto';
 import { DEFAULTS } from '@rediacc/shared/config';
-import type { RepoFamily } from '@rediacc/shared/config-schema';
+import { type RepoFamily } from '@rediacc/shared/config-schema';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js';
@@ -22,14 +21,10 @@ import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor, isBackgroundRequested } from '../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
-import { outstandingSteps } from '../services/jobs/run-job.js';
-import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { planFamilyMigration } from '../services/repo/repo-family-migrate.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
-import { telemetryService } from '../services/telemetry/telemetry.js';
 import { handleError, ValidationError } from '../utils/errors.js';
-import { formatBytes } from '../utils/format.js';
 import { resolveRemoteName } from '../utils/remote-resolve.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -39,6 +34,10 @@ import { assertBwlimit, bwlimitParam } from './bwlimit-param.js';
 import { autoProvisionTarget, buildPushParams } from './repo-backup.js';
 import { postRepoUpTasks } from './repo-batch-utils.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
+import { runMigrateJob } from './repo-migrate-job.js';
+
+export { migrateJobSteps } from './repo-migrate-job.js';
+export { extractMigrateResult, renderMigrateResult } from './repo-migrate-result.js';
 
 export function registerRepoMigrateCommand(repoCommand: Command): void {
   repoCommand
@@ -71,7 +70,7 @@ export function registerRepoMigrateCommand(repoCommand: Command): void {
     });
 }
 
-interface MigrateOptions {
+export interface MigrateOptions {
   to: string;
   provision?: string;
   bwlimit?: string;
@@ -101,7 +100,7 @@ interface MigrateOptions {
  * lands in the target's DEFAULT datastore, which is exactly what the rewritten
  * `{machine: to}` placement then describes.
  */
-type SourceDatastore = string | undefined;
+export type SourceDatastore = string | undefined;
 
 /** Check that the repo is not already mounted on the target machine. */
 async function assertNotMountedOnTarget(
@@ -143,7 +142,7 @@ async function assertNotMountedOnTarget(
  * push deltas against `deltaBase` (an explicit `--delta-base`, never pruned) or that base, and prunes it. The seeds
  * pre-seed the destination with the closest relatives first.
  */
-function migrateParams(
+export function migrateParams(
   repoKey: string,
   repoConfig: {
     repositoryGuid: string;
@@ -301,7 +300,7 @@ function hasForks(family: RepoFamily | undefined): family is RepoFamily {
  * strictly LAST. `--keep-source` opts out and warns the leftover is a stray reconcile will flag. The delete fails SAFE:
  * a failed cleanup warns and names `machine prune` as the sweep, and never fails the migrate.
  */
-async function completeOnTarget(params: {
+export async function completeOnTarget(params: {
   name: string;
   repoKey: string;
   from: string;
@@ -332,130 +331,6 @@ async function completeOnTarget(params: {
   await reconcileBackupSchedules(to);
   outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
 }
-
-/** One transfer of the migrate as renet recorded it in the job's `migrate_result` line. */
-interface MigratePhaseResult {
-  name: string;
-  transferredBytes: number;
-  transferMs: number;
-}
-
-interface MigrateJobResult {
-  phases: MigratePhaseResult[];
-  /** Undefined when renet's value is missing or invalid; the Downtime line is then omitted, the phase lines still print. */
-  downtimeMs?: number;
-}
-
-const MIGRATE_PHASE_NAMES = new Set(['bulk', 'cutover']);
-
-function isFiniteNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
-}
-
-/** A phase entry with a known name and finite numbers. Bytes of -1 (renet could not measure) stay; other negatives do not. */
-function validPhase(raw: unknown): MigratePhaseResult | undefined {
-  if (typeof raw !== 'object' || raw === null) return undefined;
-  const { name, transferredBytes, transferMs } = raw as Record<string, unknown>;
-  if (typeof name !== 'string' || !MIGRATE_PHASE_NAMES.has(name)) return undefined;
-  if (!isFiniteNumber(transferredBytes) || !isFiniteNumber(transferMs)) return undefined;
-  if (transferredBytes < -1 || transferMs < 0) return undefined;
-  return { name, transferredBytes, transferMs };
-}
-
-function parseResultLine(rawLine: string): MigrateJobResult | undefined {
-  const start = rawLine.indexOf('{');
-  if (start < 0) return undefined;
-  try {
-    const parsed = JSON.parse(rawLine.slice(start)) as {
-      migrate_result?: { phases?: unknown; downtimeMs?: unknown };
-    };
-    const result = parsed.migrate_result;
-    if (!result || !Array.isArray(result.phases)) return undefined;
-    const downtimeMs =
-      isFiniteNumber(result.downtimeMs) && result.downtimeMs >= 0 ? result.downtimeMs : undefined;
-    const phases = result.phases.map(validPhase).filter((p) => p !== undefined);
-    return { phases, downtimeMs };
-  } catch {
-    // Not the result line (log text, a partial line).
-    return undefined;
-  }
-}
-
-/** The `migrate_result` line renet's `repository migrate` prints last: per-phase bytes and time, and the downtime window. Invalid phase entries are dropped. */
-export function extractMigrateResult(output: string | undefined): MigrateJobResult | undefined {
-  if (!output) return undefined;
-  for (const rawLine of output.split('\n')) {
-    const result = parseResultLine(rawLine);
-    if (result) return result;
-  }
-  return undefined;
-}
-
-/** Renet reports -1 when the push could not tell; 0 is a genuine measurement (a cutover with nothing left to send). */
-function phaseStatsLine(key: string, phase: MigratePhaseResult | undefined): string | undefined {
-  if (!phase || phase.transferredBytes < 0) return undefined;
-  return `  ${t(key, {
-    transferred: formatBytes(phase.transferredBytes),
-    duration: formatStepDuration(phase.transferMs),
-  })}`;
-}
-
-/**
- * Print what the migrate job measured: the hot transfer, the cutover transfer and the downtime window, as a summary
- * of finished work. renet prints the result after the cutover marker, so it cannot run earlier than the job's success
- * step. It runs there so the same lines appear when the migrate finished in the foreground and when
- * `rdc job wait <id>` reads the result later. An observer that has no output prints nothing. A rendering failure
- * never aborts the migrate: the report is informational and the steps after it switch DNS and delete the source.
- */
-export function renderMigrateResult(output: string | undefined): void {
-  try {
-    const result = extractMigrateResult(output);
-    if (!result) return;
-    const lines = [
-      phaseStatsLine(
-        'commands.repo.migrate.phase1Stats',
-        result.phases.find((p) => p.name === 'bulk')
-      ),
-      phaseStatsLine(
-        'commands.repo.migrate.phase2Stats',
-        result.phases.find((p) => p.name === 'cutover')
-      ),
-      result.downtimeMs === undefined
-        ? undefined
-        : `  ${t('commands.repo.migrate.downtime', { duration: formatStepDuration(result.downtimeMs) })}`,
-    ];
-    for (const line of lines) if (line !== undefined) outputService.info(line);
-  } catch (err) {
-    // Omit the lines; the migrate continues. The failure is still recorded, so a broken output sink is not silent.
-    telemetryService.trackError(err, {
-      operation: 'repo.migrate.report_result',
-    });
-  }
-}
-
-bindStepHandler('reportMigrateResult', ({ output }) => {
-  renderMigrateResult(output);
-  return Promise.resolve();
-});
-
-bindStepHandler('migrateComplete', async ({ params }) => {
-  const text = (key: string) =>
-    typeof params[key] === 'string' && params[key] !== '' ? String(params[key]) : undefined;
-  const [name, repoKey, from, to] = ['repo', 'ref', 'source', 'target'].map(text);
-  if (!name || !repoKey || !from || !to) {
-    throw new Error('step param "repo", "ref", "source" or "target" is missing');
-  }
-  await completeOnTarget({
-    name,
-    repoKey,
-    from,
-    to,
-    skipDns: params.skipDns === true,
-    keepSource: params.keepSource === true,
-    sourceDatastore: text('datastore'),
-    debug: params.debug === true,
-  });
-});
 
 export async function migrateRepo(ref: string, options: MigrateOptions): Promise<void> {
   const { provision, bwlimit, debug } = options;
@@ -528,7 +403,7 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
 }
 
 /** What a member job of a family migrate leaves for the loop: the placement flip rides the final member only. */
-interface FamilyMemberMode {
+export interface FamilyMemberMode {
   finalMember: boolean;
 }
 
@@ -687,102 +562,4 @@ async function completeFamilyOnTarget(params: {
   }
   await reconcileBackupSchedules(to);
   outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
-}
-
-/** Run the source job with its steps and settle what it answers: the ticket, a pre-cutover failure, or the summary. */
-async function runMigrateJob(
-  args: {
-    name: string;
-    repoKey: string;
-    repoConfig: {
-      repositoryGuid: string;
-      parentGuid?: string;
-      grandGuid?: string;
-    };
-    from: string;
-    to: string;
-    options: MigrateOptions;
-    migrationStart: number;
-  },
-  member?: FamilyMemberMode
-): Promise<'done' | 'pending'> {
-  const { name, repoKey, repoConfig, from, to, options } = args;
-  const { debug } = options;
-  // Captured BEFORE the cutover rewrites placement to `{machine: to}`: every source-side leg (both pushes, both downs, the source delete) must dispatch against the datastore the repo actually lives in. See SourceDatastore.
-  const sourceDatastore = await recordedDatastoreMount(repoKey);
-
-  // The source job (renet repository_migrate): the hot push retaining a fresh base, the source stop (or the CRIU checkpoint), the delta push against that base, the source unmount, then the `cutover_complete` marker. The placement rewrite fires on the marker; the target up, DNS and the source delete run once the job succeeded.
-  await deployRepoKeyIfNeeded(repoKey, to);
-  outputService.info(`\n${t('commands.repo.migrate.phase1')}`);
-  const outcome = await runCommandJob(
-    'repo migrate',
-    {
-      functionName: 'repository_migrate',
-      machineName: from,
-      datastore: sourceDatastore,
-      params: migrateParams(repoKey, repoConfig, to, randomUUID(), options),
-      ...(debug === undefined ? {} : { debug }),
-    },
-    migrateJobSteps({ name, repoKey, from, to, options, sourceDatastore }, member)
-  );
-  if (outcome.kind === 'pending') {
-    const code = pendingExitCode(outcome);
-    if (code !== undefined) setExitCode(code);
-    return 'pending';
-  }
-  if (!outcome.result.success) {
-    // A pre-cutover failure never reaches the marker, so placement still names the source (spec/03 §5.4 exit-14 row).
-    throw new Error(
-      `repository_migrate failed: ${outcome.result.error ?? DEFAULTS.CLOUD.UNKNOWN_ERROR}`
-    );
-  }
-  // A step that failed (the target did not come up) already said why and kept the source; the migrate did not complete.
-  const unfinished = outstandingSteps(outcome.steps);
-  if (unfinished.length > 0) {
-    throw new Error(`repo migrate did not complete: ${unfinished.join(', ')} failed`);
-  }
-  if (!member) {
-    outputService.info(`  Total: ${formatStepDuration(Date.now() - args.migrationStart)}`);
-  }
-  return 'done';
-}
-
-/**
- * The steps a source job owes. A lone repo gets the placement rewrite, the result report and the target start. A
- * family member gets the report and the placement step, which flips only for the final member (`finalMember`): the family is
- * single-valued, so the flip happens once, and the starts and source deletes follow in the loop.
- */
-export function migrateJobSteps(
-  ctx: {
-    name: string;
-    repoKey: string;
-    from: string;
-    to: string;
-    options: MigrateOptions;
-    sourceDatastore: SourceDatastore;
-  },
-  member: FamilyMemberMode | undefined
-): PlannedStep[] {
-  const { name, repoKey, from, to, options, sourceDatastore } = ctx;
-  const placement = planStep('migratePlacement', {
-    repo: name,
-    machine: to,
-    ...(member ? { finalMember: member.finalMember } : {}),
-  });
-  const report = planStep('reportMigrateResult');
-  if (member) return [placement, report];
-  return [
-    placement,
-    report,
-    planStep('migrateComplete', {
-      repo: name,
-      ref: repoKey,
-      source: from,
-      target: to,
-      skipDns: options.skipDns === true,
-      keepSource: options.keepSource === true,
-      ...(sourceDatastore === undefined ? {} : { datastore: sourceDatastore }),
-      debug: options.debug === true,
-    }),
-  ];
 }
