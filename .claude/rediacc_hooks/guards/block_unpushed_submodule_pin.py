@@ -16,7 +16,7 @@ FAILS OPEN on every environmental error: git missing or failing, a detached HEAD
 import os
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import tables
+from rediacc_hooks.guards import _backup_push, tables
 
 __getattr__ = tables(
     "block_unpushed_submodule_pin",
@@ -160,6 +160,9 @@ def run(ev):
     if state is None:
         return hookio.ALLOW
     cmd, _ = state
+    # A backup push to the pinned GitLab project passes (`_backup_push`; operator ruling 2026-12-07); GitHub pushes keep this check.
+    if _backup_push.admitted(ev, cmd):
+        return hookio.ALLOW
 
     root = ev.project_dir
     top = _git(["rev-parse", "--show-toplevel"], root)

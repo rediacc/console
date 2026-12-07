@@ -27,9 +27,9 @@ import os
 import pathlib
 
 from rediacc_hooks import commit_policy, hookio, shellscan, syspath
+from rediacc_hooks.guards import _backup_push, tables
 from rediacc_hooks.guards import block_unverified_push as PUSH
 from rediacc_hooks.guards import block_vm_unverified_push as VMPUSH
-from rediacc_hooks.guards import tables
 
 __getattr__ = tables(
     "block_push_with_unrecorded_reviews",
@@ -116,6 +116,9 @@ def _load_reviewer():
 def run(ev):
     cmd = ev.field("tool_input", "command")
     if "push" not in cmd:
+        return hookio.ALLOW
+    # A backup push to the pinned GitLab project passes (`_backup_push`; operator ruling 2026-12-07); GitHub pushes keep this check.
+    if _backup_push.admitted(ev, cmd):
         return hookio.ALLOW
     pushes = [r for r in _push_runs(cmd) if _publishes(r)]
     if not pushes:

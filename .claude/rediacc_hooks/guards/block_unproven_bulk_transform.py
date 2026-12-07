@@ -26,7 +26,7 @@ import re
 import shlex
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import _repo_scope, tables
+from rediacc_hooks.guards import _backup_push, _repo_scope, tables
 from rediacc_hooks.guards import block_prose_style_commit as PSC
 from rediacc_hooks.guards import block_unverified_push as PUSH
 
@@ -839,6 +839,9 @@ def _pr_targets(cmd, ev, root, cwd):
 
 def run(ev):
     cmd = ev.field("tool_input", "command")
+    # A push of nothing but `refs/backup/**` to its repository's pinned GitLab project is a backup: it moves no branch and needs no proof (box G5 of PLAN-local-first-delivery, `_backup_push`; operator ruling 2026-12-07: backups to GitLab pass, GitHub pushes stay proof-gated).
+    if _backup_push.admitted(ev, cmd):
+        return hookio.ALLOW
     scan = shellscan._command_substitution(shellscan.scan_target(cmd))
     root = ev.env("CLAUDE_PROJECT_DIR", "") or hookio.git_out(["rev-parse", "--show-toplevel"])
 
