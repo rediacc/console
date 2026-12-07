@@ -2,7 +2,7 @@
 
 WHY. A `Plan-Box:` trailer is a writer's claim, and a lease bound to a box is a binding, never proof. On 2026-12-03 about ten writers were started on boxes whose code had already landed with no tick, and a tick printed from a trailer alone would close a box its diff does not serve. The judge reads the landed diff against the box's clauses once, at landing, and code decides what the verdict may write.
 
-THE INPUT, built by code (`build_input`): the box block with its sub-lines; its clause map when a `define` row exists; the landed commits naming the box, shown as a diff limited to the box's `Owns:` globs (else the plan's) with a name-only list of what they changed outside; each Accept command with its real exit code and the last ACCEPT_TAIL characters of its output. The prompt is capped at MAX_PROMPT characters; a diff cut by the cap carries CUT_MARK, and a clause is `met` only on an anchor inside the shown part, so a cut demotes the clauses whose evidence it hid and never a verdict whose clauses all stand.
+THE INPUT, built by code (`build_input`): the box block with its sub-lines; its clause map when a `define` row exists; the landed commits naming the box, shown as a diff limited to the box's `Owns:` globs (else the plan's) with a name-only list of what they changed outside, plus the diff of the outside files, labelled as outside, when the Owns-limited diff adds no line (every outside file) or a commit's `Owns-Reported:` trailer names them (those files); each Accept command with its real exit code and the last ACCEPT_TAIL characters of its output. The prompt is capped at MAX_PROMPT characters; a diff cut by the cap carries CUT_MARK, and a clause is `met` only on an anchor inside the shown part, so a cut demotes the clauses whose evidence it hid and never a verdict whose clauses all stand.
 
 THE ANSWER, one tool-less schema-constrained call (`SCHEMA`): `verdict` (tick, partial, not-done), `clauses` [{clause, state, anchor}], `remaining`, `note`, and `owed` (what a partial still owes, one of `wl_planrec.INV_OWED`).
 
@@ -10,7 +10,7 @@ THE RULE (`decide`). A `met` clause whose anchor is no line of the supplied diff
 
 FAILURE. A timeout, an outage or an answer that fails validation is `unjudged`: nothing is cached and nothing may be written from it; the caller keeps the box open and prints the retry line.
 
-THE CACHE. The model's answer is stored per sha256 of the box block, the clause map, the landed shas and the Accept commands with their exit codes (not their output, which carries timings), so a rerun of the same landing makes no call; the verdict is recomputed from the stored answer every time, so a change to the rule needs no cache flush.
+THE CACHE. The model's answer is stored per sha256 of the box block, the clause map, the landed shas, the out-of-Owns files whose diff is shown and the Accept commands with their exit codes (not their output, which carries timings), so a rerun of the same landing makes no call; the verdict is recomputed from the stored answer every time, so a change to the rule needs no cache flush.
 
 THE MODEL CALL (`claude_call`) runs on Sonnet (`wl_models.sonnet_model`) through the launch seam `wl_review.claude_reviewer` uses (`wl_proc.run`, the prompt on stdin, `wl_judge.retry_schema_exhaustion`), with a BUDGET_USD cap, a TIMEOUT_S timeout and one retry. Tests pass `call=` and never spend a token.
 """
@@ -130,6 +130,9 @@ class JudgeInput:
     outside: tuple
     anchors: frozenset
     capped: bool
+    # Out-of-Owns files whose diff is shown (`outside_diff`): every outside file when the Owns-limited diff adds no line, else the ones a commit's `Owns-Reported:` trailer names.
+    shown_outside: tuple = ()
+    outside_diff: str = ""
 
 
 @dataclasses.dataclass
@@ -219,7 +222,39 @@ def diff_anchors(diff: str) -> frozenset:
     return frozenset(out)
 
 
+_OWNS_REPORTED_RE = re.compile(r"(?m)^Owns-Reported:[ \t]*(.*)$")
+
+
+def _show(landed: Landed, names) -> str:
+    """The unified diff of `landed` limited to `names` (paths relative to its repo), console-relative through its prefix."""
+    return _git(
+        landed.repo,
+        "show",
+        "--no-color",
+        "--no-renames",
+        "--format=commit %H%n%s%n",
+        "--src-prefix=a/" + landed.prefix,
+        "--dst-prefix=b/" + landed.prefix,
+        landed.sha,
+        "--",
+        *names,
+    )
+
+
+def _reported_patterns(landed: Landed):
+    """The `Owns-Reported:` globs of the commit's message, compiled; [] when it names none or the message cannot be read."""
+    try:
+        message = _git(landed.repo, "show", "-s", "--format=%B", landed.sha)
+    except (RuntimeError, OSError, subprocess.SubprocessError):
+        return []
+    globs = [
+        g for value in _OWNS_REPORTED_RE.findall(message) for g in re.split(r"[,\s]+", value) if g
+    ]
+    return _owns_patterns(globs) if globs else []
+
+
 def _commit_parts(landed: Landed, pats):
+    """`(inside diff, outside names, outside repo-relative names, reported repo-relative names)` of one landed commit; the reported names are the outside files its `Owns-Reported:` trailer names."""
     names = [
         n
         for n in _git(
@@ -228,22 +263,29 @@ def _commit_parts(landed: Landed, pats):
         if n.strip()
     ]
     inside = [n for n in names if any(p.match(landed.prefix + n) for p in pats)]
-    outside = [landed.prefix + n for n in names if n not in inside]
-    diff = ""
-    if inside:
-        diff = _git(
-            landed.repo,
-            "show",
-            "--no-color",
-            "--no-renames",
-            "--format=commit %H%n%s%n",
-            "--src-prefix=a/" + landed.prefix,
-            "--dst-prefix=b/" + landed.prefix,
-            landed.sha,
-            "--",
-            *inside,
-        )
-    return diff, outside
+    outside_rel = [n for n in names if n not in inside]
+    outside = [landed.prefix + n for n in outside_rel]
+    reported = []
+    if outside_rel:
+        rpats = _reported_patterns(landed)
+        reported = [n for n in outside_rel if any(p.match(landed.prefix + n) for p in rpats)]
+    diff = _show(landed, inside) if inside else ""
+    return diff, outside, outside_rel, reported
+
+
+def _has_added_line(diff: str) -> bool:
+    return any(line.startswith("+") and not line.startswith("+++ ") for line in diff.splitlines())
+
+
+def _fit(text: str, room: int):
+    """`(text, cut)`: `text` cut at a line end to fit `room` with CUT_MARK appended where it was cut."""
+    if len(text) <= room:
+        return text, False
+    keep = max(0, room - len(CUT_MARK))
+    cut = text[:keep]
+    if "\n" in cut:
+        cut = cut[: cut.rindex("\n") + 1]
+    return cut + CUT_MARK, True
 
 
 def build_input(
@@ -261,12 +303,25 @@ def build_input(
     """The judge's input for one box: the Owns-limited diff of `commits`, the outside names, the clipped Accept results, and the diff cut to fit `cap` with CUT_MARK where it was cut."""
     owns = box_globs(block, plan_owns)
     pats = _owns_patterns(owns)
-    diffs, outside = [], []
+    diffs, outside, parts = [], [], []
     for landed in commits:
-        diff, out = _commit_parts(landed, pats)
+        diff, out, out_rel, reported = _commit_parts(landed, pats)
         if diff:
             diffs.append(diff)
         outside.extend(o for o in out if o not in outside)
+        parts.append((landed, out_rel, reported))
+    full = "\n".join(diffs)
+    # An Owns-limited diff with no added line shows the model nothing to anchor a clause on (FD4, bca672536c, served its box wholly outside the box's Owns and came back 0/3 unverifiable), so every outside file is shown; otherwise only the files a commit's `Owns-Reported:` trailer names.
+    every = not _has_added_line(full)
+    out_diffs, shown_outside = [], []
+    for landed, out_rel, reported in parts:
+        names = out_rel if every else reported
+        if not names:
+            continue
+        out_diffs.append(_show(landed, names))
+        shown_outside.extend(
+            landed.prefix + n for n in names if landed.prefix + n not in shown_outside
+        )
     shell = JudgeInput(
         plan=plan,
         sig=sig,
@@ -284,17 +339,19 @@ def build_input(
         outside=tuple(outside),
         anchors=frozenset(),
         capped=False,
+        shown_outside=tuple(shown_outside),
     )
-    full = "\n".join(diffs)
+    outside_full = "\n".join(out_diffs)
     room = cap - len(render_prompt(shell))
-    capped = len(full) > room
-    if capped:
-        keep = max(0, room - len(CUT_MARK))
-        cut = full[:keep]
-        if "\n" in cut:
-            cut = cut[: cut.rindex("\n") + 1]
-        full = cut + CUT_MARK
-    return dataclasses.replace(shell, diff=full, anchors=diff_anchors(full), capped=capped)
+    full, cut_in = _fit(full, room)
+    outside_diff, cut_out = _fit(outside_full, max(0, room - len(full)))
+    return dataclasses.replace(
+        shell,
+        diff=full,
+        outside_diff=outside_diff,
+        anchors=diff_anchors(full) | diff_anchors(outside_diff),
+        capped=cut_in or cut_out,
+    )
 
 
 def render_prompt(inp: JudgeInput) -> str:
@@ -313,6 +370,14 @@ def render_prompt(inp: JudgeInput) -> str:
     parts += ["", "## Changed outside the box's Owns (%s), names only" % ", ".join(inp.owns), ""]
     parts += ["- %s" % p for p in inp.outside] or ["none"]
     parts += ["", "## Landed diff, limited to the box's Owns", "", inp.diff]
+    if inp.shown_outside:
+        parts += [
+            "",
+            "## Landed diff OUTSIDE the box's Owns (%s), weigh it as evidence the box was served elsewhere"
+            % ", ".join(inp.shown_outside),
+            "",
+            inp.outside_diff,
+        ]
     return "\n".join(parts)
 
 
@@ -666,6 +731,8 @@ def cache_key(inp: JudgeInput) -> str:
         "shas": [c.sha for c in inp.commits],
         # The command and its exit code, never its output: a test run prints its own timing, so an output in the key missed the cache on every fresh run of the same landing.
         "accept": [[a.command, a.rc] for a in inp.accept],
+        # Which out-of-Owns files the model was shown: the same shas judged on a names-only listing and on the outside diff are two different inputs.
+        "shown_outside": list(inp.shown_outside),
     }
     return hashlib.sha256(json.dumps(doc, sort_keys=True).encode("utf-8")).hexdigest()
 

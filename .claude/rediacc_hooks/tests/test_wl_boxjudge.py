@@ -408,3 +408,105 @@ def test_a_live_owed_box_naming_one_target_records_it(repo, tmp_path):
 def test_a_failed_accept_command_owes_code_whatever_the_clauses_say(repo, tmp_path):
     got = _judge(_input(repo, accept_rc=1), FakeModel(_partial_answer("live")), tmp_path)
     assert got.owed == "code", got
+
+
+# ---------------------------------------------------------------- the outside diff (FD4, bca672536c)
+
+
+def _commit_outside(repo, message, files):
+    for rel, text in files.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", message)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def _outside_input(repo, sha):
+    return J.build_input(
+        plan=PLAN,
+        sig=SIG,
+        block=BLOCK,
+        plan_owns=("**",),
+        commits=[J.Landed(sha=sha, repo=str(repo))],
+        accept=[],
+        covered=True,
+    )
+
+
+def test_an_empty_in_owns_diff_shows_the_outside_diff(repo):
+    sha = _commit_outside(
+        repo,
+        "fix: serve the box elsewhere\n\nPlan-Box: %s#%s clauses=all" % (PLAN, SIG),
+        {"lib/redactor.ts": "export const strip = 1;\n", "lib/redactor.test.ts": "it('strips');\n"},
+    )
+    inp = _outside_input(repo, sha)
+    assert inp.diff == ""
+    assert set(inp.shown_outside) == {"lib/redactor.ts", "lib/redactor.test.ts"}
+    assert "export const strip = 1;" in inp.outside_diff
+    assert ("lib/redactor.ts", 1) in inp.anchors
+    prompt = J.render_prompt(inp)
+    assert "OUTSIDE the box's Owns" in prompt
+    assert "export const strip = 1;" in prompt
+
+
+def test_a_non_empty_in_owns_diff_keeps_the_names_only_listing(repo):
+    inp = _input(repo)
+    assert getattr(inp, "shown_outside", ()) == ()
+    assert getattr(inp, "outside_diff", "") == ""
+    assert "+outside the box" not in J.render_prompt(inp)
+    assert inp.outside == ("docs/notes.md",)
+
+
+def test_an_owns_reported_file_is_always_shown(repo):
+    sha = _commit_outside(
+        repo,
+        "feat: greet louder\n\nPlan-Box: %s#%s clauses=all\nOwns-Reported: lib/helper.py"
+        % (PLAN, SIG),
+        {
+            "src/app.py": "def main():\n    print('HELLO')\n    return 0\n",
+            "lib/helper.py": "LOUD = True\n",
+            "docs/other.md": "unreported\n",
+        },
+    )
+    inp = _outside_input(repo, sha)
+    assert "print('HELLO')" in inp.diff
+    assert inp.shown_outside == ("lib/helper.py",)
+    assert "LOUD = True" in inp.outside_diff
+    assert "unreported" not in inp.outside_diff
+    assert set(inp.outside) == {"lib/helper.py", "docs/other.md"}
+
+
+def test_showing_the_outside_diff_changes_the_cache_key(repo):
+    sha = _commit_outside(
+        repo,
+        "fix: elsewhere\n\nPlan-Box: %s#%s clauses=all" % (PLAN, SIG),
+        {"lib/redactor.ts": "export const strip = 1;\n"},
+    )
+    inp = _outside_input(repo, sha)
+    names_only = J.dataclasses.replace(inp, shown_outside=(), outside_diff="")
+    assert J.cache_key(inp) != J.cache_key(names_only)
+
+
+def test_the_cap_cuts_the_outside_diff_and_marks_it(repo):
+    sha = _commit_outside(
+        repo,
+        "fix: elsewhere\n\nPlan-Box: %s#%s clauses=all" % (PLAN, SIG),
+        {"lib/big.ts": "".join("export const v%d = %d;\n" % (i, i) for i in range(400))},
+    )
+    whole = _outside_input(repo, sha)
+    cap = len(J.render_prompt(whole)) - 500
+    inp = J.build_input(
+        plan=PLAN,
+        sig=SIG,
+        block=BLOCK,
+        plan_owns=("**",),
+        commits=[J.Landed(sha=sha, repo=str(repo))],
+        accept=[],
+        covered=True,
+        cap=cap,
+    )
+    assert inp.capped
+    assert J.CUT_MARK in inp.outside_diff
+    assert len(J.render_prompt(inp)) <= cap
