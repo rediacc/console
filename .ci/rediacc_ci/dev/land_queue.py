@@ -24,6 +24,7 @@ REPAIRS GO FIRST (item #f8fda186). A red landing opens an area in the green mark
   * After every batch, a deferred-listed lease held by the red limit ("touches the open area <area>") whose area the marker no longer holds open is queued again by the drainer itself, as a new entry of the session, checkout and env names of the entry it was deferred from, so the repair landing releases the leases that waited on it without a hand requeue.
   * A lease an earlier batch left unpicked only because the whole batch was refused before any pick (`refused: staged changes in <checkout>`, a pick or rebase in progress there; item #28de83df, entries 325 and 360 on 2026-12-06 sat two hours) is queued again, once, by the first later batch that gets past that stage while the entry's checkout holds no staged change, with a drainer log line naming the leases. A refusal naming the lease (`refused: lease ...`) or the batch's own input, and any `deferred: lease` reason (conflict, Plan-Box, hold), stays deferred.
   * On the same terms a lease the batch left unpicked with no cause of its own is queued again, once: its log named no `refused:` or `stop:` line, or the batch stopped batch-wide after the picks (`stop: after-picks failed`, `stop: the batch's generate failed`; item #5fdb441a, 26 of 70 deferred leases sat a median 10.4 hours on "the batch exited 1 before picking it"). The first later batch that reaches its picks queues it while the checkout holds no staged change; a lease requeued once for either batch-level cause stays listed after the next one, until a hand enqueue.
+  * A lease refused for STAGED CHANGES (`STAGED_RE`, worklist a43284ad: on 2026-12-07 28 leases sat deferred for hours on plan records a tick verb had staged) waits for no later batch: after any batch, and whenever the queue is empty, it is queued again as soon as every index the refusal named reads clean (`stage_state`), up to `STAGE_REQUEUE_CAP` times in a row. While one still waits on a stage git reads as present, the drainer stays up and polls every `STAGE_POLL_S` seconds for at most `REDIACC_LAND_STAGE_LINGER` seconds (default six hours), so committing the stage is all it takes; an entry enqueued meanwhile is started at the next poll. When every staged path is a record of .ci/policy/record-paths.json the batch's refusal names the paths and the commit that clears them (`worktree_land_run.staged_refusal`), and the Stop hook blocks on the deferral (`wl_landqueue.staged_report`).
 
 A PICK CONFLICT IS REFRESHED AND RETRIED ONCE (operator ruling #8c525042 item 1). After each batch, every lease it deferred on a pick conflict (the `deferred:` reason `worktree_land_run._deferred_line` writes, with its paths) is refreshed onto the live tip with `./run.sh worktree refresh <id>`, the plain form, which puts every tree back on a conflict. A rebase that finishes is queued again as a new entry of the batch's session, checkout and env names, marked `retry`, and starts after the live repairs and ahead of every other pending entry. A rebase that conflicts is recorded deferred as `needs-hand-resolution: <paths>`, naming `./run.sh worktree refresh <id> --resolve` for a writer; the drainer never resolves code itself. A refresh refused for another reason keeps the conflict deferral and says why. A lease whose last enqueue was such a retry is not refreshed again when it conflicts again: it stays listed with its reason. The hand-off writes `<n>.retry.log` and each line goes to the drainer log too.
 
@@ -87,6 +88,7 @@ PREPICK_CLEAN = "-prepick-"
 MAX_AREA_RELEASES = 3
 # The most leases one drainer batch carries (operator ruling ASKED:2026-12-09T13:53Z, item #98a26e6f). Over 101 timed landings a batch of ten leases or more took about 25 minutes and cost about 30 gate runs per landed lease, and a 69-lease batch selected 364 of about 430 gates and took 50 to 106 minutes: a big batch touches nearly every gate, so it reruns the whole estate while one red in it holds every other lease. Twelve keeps the merge's saving (one base and one gate run for many leases) and bounds the run; the leases past it wait, in their place, for the next batch.
 BATCH_LEASE_CAP = 12
+STAGE_CLEAN = "-stage-"
 # The batch-level reason `batch_outcome` gives a lease the batch left unpicked, minus the refusals that name a cause of the lease itself or of the batch's own input: those stay deferred, since another batch would refuse them again.
 PREPICK_RE = re.compile(
     r"^the batch exited \d+ before picking it: refused: (?!lease |the lease |the batch names |the leases land )"
@@ -99,6 +101,20 @@ BATCH_STOP_RE = re.compile(
     % re.escape(NO_STOP_LINE)
 )
 BATCH_STOP_CLEAN = "-batch-stop-"
+# A pre-pick deferral for staged changes, as `batch_outcome` records the batch's `worktree_land_run.staged_refusal` line: group 1 the checkouts the batch read as staged (comma-separated), group 2 the staged record paths when every staged path was a record.
+STAGED_RE = re.compile(
+    r"^the batch exited \d+ before picking it: refused: staged changes in (.+?)(?:%s([^)]*)\).*)?$"
+    % re.escape(worktree_land_run.RECORD_STAGE_TAIL)
+)
+# A lease deferred for staged changes is queued again each time the stage clears, at most this many times in a row: a batch that keeps refusing while every index named reads clean is a defect, never a loop.
+STAGE_REQUEUE_CAP = 3
+# The drainer stays up while a lease waits on a staged index it can read, polling every STAGE_POLL_S seconds, for at most REDIACC_LAND_STAGE_LINGER seconds (default STAGE_LINGER_DEFAULT) since the wait began.
+STAGE_LINGER_ENV = "REDIACC_LAND_STAGE_LINGER"
+STAGE_LINGER_DEFAULT = 21600
+STAGE_POLL_S = 30
+STAGE_REQUEUED = "the staged changes that refused a batch before any pick are gone"
+# `_next_entry`'s answer while the drainer lingers on a staged index: nothing to start yet, and the drainer keeps its lock.
+WAIT = object()
 # The reason `worktree_land_run._dirt_line` writes for a lease the checkout's uncommitted work blocked; the group is the dirty paths.
 DIRT_RE = re.compile(r"^%s \(([^)]*)\)" % re.escape(land_preflight.DIRT_REASON))
 # The reason `worktree_land_run._deferred_line` gives a lease whose pick conflicted, as `batch_outcome` records it: its conflicted paths, space-separated, before this tail.
@@ -928,10 +944,12 @@ def _dispatch_then(common, entry, batch_rc, run_then):
     return thread
 
 
-def _next_entry(common, on_empty=None):
+def _next_entry(common, on_empty=None, idle=None, linger=None):
     """The first pending entry in start order (a live repair ahead of the rest, `_start_order`), marked running, or None. Called holding the drainer lock, so a `running` entry is a dead drainer's.
 
     `on_empty` runs while the queue lock is still held and nothing is pending: the drainer lets go of its own lock there, so an enqueue that takes the queue lock next sees no drainer and starts one (review 6efeeb9a.1).
+
+    With nothing pending, `idle()` runs first under the queue lock (the drainer's release requeue, so a lease deferred for staged changes is queued again once the stage clears, with no later batch needed) and an entry it queued is started; then, when `linger()` is true (a lease still waits on a stage git reads as present), the answer is `WAIT` and `on_empty` does not run, so the drainer keeps its lock and polls again.
     """
     with _flock(pathlib.Path(common) / QUEUE_LOCK):
         for n, entry in fold(common).items():
@@ -952,6 +970,13 @@ def _next_entry(common, on_empty=None):
             entry = _split_head(common, first)
             _append(common, {"event": "start", "n": entry["n"], "at": _now()})
             return entry
+        if idle is not None and idle():
+            for first in _start_order(fold(common).values(), open_areas(common))[:1]:
+                entry = _split_head(common, first)
+                _append(common, {"event": "start", "n": entry["n"], "at": _now()})
+                return entry
+        if linger is not None and linger():
+            return WAIT
         if on_empty is not None:
             on_empty()
         return None
@@ -990,6 +1015,16 @@ def _split_head(common, entry, cap=None):
     trimmed = dict(entry, ids=head, then=None)
     trimmed.pop("task", None)
     return trimmed
+
+
+def stage_linger_s(environ=None):
+    """The longest the drainer stays up waiting on a staged index (`STAGE_LINGER_ENV`, seconds; a value that is not a non-negative integer reads as the default)."""
+    raw = (os.environ if environ is None else environ).get(STAGE_LINGER_ENV, "")
+    try:
+        value = int(raw)
+    except ValueError:
+        return STAGE_LINGER_DEFAULT
+    return value if value >= 0 else STAGE_LINGER_DEFAULT
 
 
 def _merge_pending(common, entry, cap=None):
@@ -1054,7 +1089,7 @@ REQUEUED_AREAS_RE = re.compile(r"the open area\(s\) (.+?) closed")
 
 
 def requeue_labels(event, lease_id):
-    """The holds an `enqueue` event released `lease_id` from, as `_requeue_released` labels them (an area name, `DIRT_CLEAN`, `PREPICK_CLEAN`, `BATCH_STOP_CLEAN`); empty for an enqueue that is no requeue (a hand or candidate enqueue earns the lease every retry again). An event written before the per-lease `released` map is read from its `requeued` text, every label of it applying to each of its leases."""
+    """The holds an `enqueue` event released `lease_id` from, as `_requeue_released` labels them (an area name, `DIRT_CLEAN`, `PREPICK_CLEAN`, `BATCH_STOP_CLEAN`, `STAGE_CLEAN`); empty for an enqueue that is no requeue (a hand or candidate enqueue earns the lease every retry again). An event written before the per-lease `released` map is read from its `requeued` text, every label of it applying to each of its leases."""
     if not event.get("requeued"):
         return frozenset()
     released = event.get("released")
@@ -1074,7 +1109,7 @@ def requeue_labels(event, lease_id):
 
 
 def area_releases(events):
-    """`{lease id: {area: count}}` of the drainer requeues that released each lease from each area since its last enqueue that is no requeue (a hand or candidate enqueue resets the count), read from the `enqueue` events in order through `requeue_labels`; `DIRT_CLEAN`, `PREPICK_CLEAN` and `BATCH_STOP_CLEAN` are not counted."""
+    """`{lease id: {area: count}}` of the drainer requeues that released each lease from each area since its last enqueue that is no requeue (a hand or candidate enqueue resets the count), read from the `enqueue` events in order through `requeue_labels`; `DIRT_CLEAN`, `PREPICK_CLEAN`, `BATCH_STOP_CLEAN` and `STAGE_CLEAN` are not counted."""
     out = {}
     for ev in events:
         if ev.get("event") != "enqueue":
@@ -1085,7 +1120,7 @@ def area_releases(events):
                 out[lease_id] = {}
                 continue
             counts = out.setdefault(lease_id, {})
-            for label in labels - {DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN}:
+            for label in labels - {DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN, STAGE_CLEAN}:
                 counts[label] = counts.get(label, 0) + 1
     return out
 
@@ -1095,8 +1130,78 @@ def _reached_picks(deferred):
     return not any(PREPICK_RE.match(w) or w.endswith(NO_STOP_LINE) for w in deferred.values())
 
 
+def staged_dirs(why):
+    """The checkouts a pre-pick staged-changes deferral reason names (`STAGED_RE`), or None for any other reason."""
+    hit = STAGED_RE.match(why or "")
+    if hit is None:
+        return None
+    return [d.strip() for d in hit.group(1).split(", ") if d.strip()]
+
+
+def stage_state(root, dirs):
+    """`("clean"|"staged"|"unreadable", why)` of the staged index of the entry's checkout `root` and of every checkout in `dirs` that exists (the ones a staged-changes refusal named: the live checkout and any submodule). A git that cannot answer is "unreadable", so a failed read neither queues a lease nor keeps a drainer waiting."""
+    seen = []
+    for d in [str(root), *dirs]:
+        if d not in seen and (d == str(root) or pathlib.Path(d).is_dir()):
+            seen.append(d)
+    for d in seen:
+        try:
+            done = subprocess.run(
+                ["git", "-C", d, "diff", "--cached", "--quiet"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=60,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return "unreadable", "git diff --cached in %s failed: %s" % (d, exc)
+        if done.returncode == 1:
+            return "staged", "staged changes in %s" % d
+        if done.returncode != 0:
+            return "unreadable", "git diff --cached in %s exited %d: %s" % (
+                d,
+                done.returncode,
+                done.stderr.strip(),
+            )
+    return "clean", ""
+
+
+def _stage_streaks(common):
+    """`{lease id: n}`: how many of the lease's most recent enqueues in a row were stage-clear requeues (`STAGE_REQUEUED`)."""
+    streak = {}
+    for ev in _events(common):
+        if ev.get("event") == "enqueue":
+            staged = STAGE_REQUEUED in str(ev.get("requeued") or "")
+            for lease_id in ev.get("ids") or ():
+                streak[lease_id] = streak.get(lease_id, 0) + 1 if staged else 0
+    return streak
+
+
+def staged_deferred(common):
+    """`{lease id: deferral}` of the deferred-listed leases a batch refused before any pick for staged changes (`STAGED_RE`), each with its `dirs`, the checkouts the refusal named."""
+    out = {}
+    for lease_id, d in deferred_leases(common).items():
+        dirs = staged_dirs(d["why"]) if d.get("prepick") else None
+        if dirs is not None:
+            out[lease_id] = dict(d, dirs=dirs)
+    return out
+
+
+def _stage_waiting(common):
+    """True when a lease deferred for staged changes, still under `STAGE_REQUEUE_CAP`, waits on a stage git reads as present: the drainer stays up for it (`drain`). Called holding the queue lock."""
+    entries = fold(common)
+    streak = _stage_streaks(common)
+    for lease_id, d in staged_deferred(common).items():
+        source = entries.get(d["n"])
+        if source is None or streak.get(lease_id, 0) >= STAGE_REQUEUE_CAP:
+            continue
+        if stage_state(source["root"], d["dirs"])[0] == "staged":
+            return True
+    return False
+
+
 def _requeue_released(common, n=None, batch_started_clean=False):
-    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), and on the same terms every lease an earlier batch left unpicked with no cause of its own (`BATCH_STOP_RE`: the batch exited with no `refused:` or `stop:` line, or stopped batch-wide on after-picks or its generate; item #5fdb441a), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal or a batch-wide stop again after a requeue for either, so each lease earns one such retry until a hand enqueue), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on an area releases it again until `MAX_AREA_RELEASES` requeues since its last hand or candidate enqueue released it from that area (`area_releases`; worklist #e56c7d4e: entry 990 released six leases from family:ci-fixture, batch 987 read a marker that held the area open again and deferred them on it, the area then closed for good, and a one-retry guard left them listed for good); a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
+    """Queue again every deferred-listed lease the red limit held whose area the marker no longer holds open, and every lease the checkout's uncommitted work deferred (`DIRT_RE`, a generator input another session was editing) once `git status` of the entry's checkout names none of its paths, and every lease an earlier batch (not batch `n`) deferred only for a refusal before any pick that names no cause of the lease (`PREPICK_RE`: staged changes in the main checkout, a pick or rebase in progress there) once batch `n` got past that stage (`batch_started_clean`: none of its own deferrals is such a refusal) and the entry's checkout holds no staged change now (`_index_clean`; a failed read is written to the drainer log and queues nothing), and on the same terms every lease an earlier batch left unpicked with no cause of its own (`BATCH_STOP_RE`: the batch exited with no `refused:` or `stop:` line, or stopped batch-wide on after-picks or its generate; item #5fdb441a), one new entry per session, checkout and env names of the entry it was deferred from; called holding the queue lock. Returns the new entry numbers. A lease whose last enqueue was itself such a requeue is left listed when the hold it is deferred on now is one that requeue already released it from (`requeue_labels`: the same area, uncommitted work again, a pre-pick refusal or a batch-wide stop again after a requeue for either, so each lease earns one such retry until a hand enqueue), so a batch that holds it again on an area the marker does not hold open (the marker moved by hand, a stale log line) costs one retry, never an endless loop; a hold on an area releases it again until `MAX_AREA_RELEASES` requeues since its last hand or candidate enqueue released it from that area (`area_releases`; worklist #e56c7d4e: entry 990 released six leases from family:ci-fixture, batch 987 read a marker that held the area open again and deferred them on it, the area then closed for good, and a one-retry guard left them listed for good); a hold on a different area that has closed since releases it again (worklist #dbdd4bb: leases 808, 951, 968 and agent-a4e219b0318b659a1 were requeued when family:ci-guard closed, deferred on family:ci-swallowed, and stayed listed after that area closed too, because any requeued last enqueue used to block every later release). A lease deferred for STAGED CHANGES (`STAGED_RE`, worklist a43284ad) waits for no later batch and is not held by that one-retry rule: it is queued again (`STAGE_CLEAN`) as soon as `stage_state` reads every index its refusal named, and the entry's own, as clean, after a batch or with the queue idle, up to `STAGE_REQUEUE_CAP` times in a row; an index git cannot read is written to the drainer log and queues nothing. The new entry reads no `Land-Repair:` trailer (a git failure here would stop the drainer mid-queue), so a released lease that also repairs another area keeps FIFO order; its batch still reads the trailer."""
     opened = open_areas(common)
     entries = fold(common)
     released_last = {}
@@ -1108,6 +1213,8 @@ def _requeue_released(common, n=None, batch_started_clean=False):
     released_count = area_releases(events)
     groups = {}
     clean_roots = {}
+    stages = {}
+    streak = _stage_streaks(common)
     for lease_id, d in deferred_leases(common).items():
         hold = AREA_HOLD_RE.match(d["why"])
         dirt = DIRT_RE.match(d["why"])
@@ -1115,12 +1222,23 @@ def _requeue_released(common, n=None, batch_started_clean=False):
         if source is None:
             continue
         spent = released_last.get(lease_id, frozenset())
+        dirs = staged_dirs(d["why"]) if d.get("prepick") else None
         batch_level = None
-        if d.get("prepick"):
+        if dirs is None and d.get("prepick"):
             batch_level = PREPICK_CLEAN
-        elif BATCH_STOP_RE.match(d["why"]):
+        elif dirs is None and BATCH_STOP_RE.match(d["why"]):
             batch_level = BATCH_STOP_CLEAN
-        if batch_level is not None:
+        if dirs is not None:
+            if streak.get(lease_id, 0) >= STAGE_REQUEUE_CAP:
+                continue
+            stage_key = (source["root"], tuple(dirs))
+            state, why = stages.setdefault(stage_key, stage_state(source["root"], dirs))
+            if state != "clean":
+                if n is not None:  # after a batch; the idle polls of a lingering drainer stay quiet
+                    _drainer_log(common, "pre-pick requeue of %s waits: %s" % (lease_id, why))
+                continue
+            label = STAGE_CLEAN
+        elif batch_level is not None:
             if not batch_started_clean or d["n"] == n or spent & {PREPICK_CLEAN, BATCH_STOP_CLEAN}:
                 continue
             ok, why = clean_roots.setdefault(source["root"], _index_clean(source["root"]))
@@ -1152,10 +1270,15 @@ def _requeue_released(common, n=None, batch_started_clean=False):
     for (me, root, env), released in groups.items():
         ids = [lease_id for lease_id, _area in released]
         areas = sorted(
-            {a for _i, a in released if a not in (DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN)}
+            {
+                a
+                for _i, a in released
+                if a not in (DIRT_CLEAN, PREPICK_CLEAN, BATCH_STOP_CLEAN, STAGE_CLEAN)
+            }
         )
         clean = any(a == DIRT_CLEAN for _i, a in released)
-        prepick = [i for i, a in released if a == PREPICK_CLEAN]
+        prepick = [i for i, a in released if a in (PREPICK_CLEAN, STAGE_CLEAN)]
+        staged = any(a == STAGE_CLEAN for _i, a in released)
         stopped = [i for i, a in released if a == BATCH_STOP_CLEAN]
         n_new = max(fold(common), default=0) + 1
         event = {
@@ -1172,7 +1295,10 @@ def _requeue_released(common, n=None, batch_started_clean=False):
                 ([("the open area(s) %s closed" % ", ".join(areas))] if areas else [])
                 + (["the checkout's uncommitted paths are clean"] if clean else [])
                 + (
-                    ["the main checkout is clean again after a refusal before any pick"]
+                    [
+                        "the main checkout is clean again after a refusal before any pick%s"
+                        % (" (%s)" % STAGE_REQUEUED if staged else "")
+                    ]
                     if prepick
                     else []
                 )
@@ -2068,8 +2194,11 @@ def drain(
     run_refresh=None,
     ci_push=None,
     run_gates=None,
+    sleep=time.sleep,
+    clock=time.monotonic,
+    stage_linger=None,
 ):
-    """Take the entries in order until the queue is empty; returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
+    """Take the entries in order until the queue is empty; with the queue empty, a lease deferred for staged changes is queued again once every index its refusal named reads clean, and while one still waits on a stage git reads as present the drainer stays up, polling every `STAGE_POLL_S` seconds (`sleep`, `clock`) for at most `stage_linger` seconds (default `stage_linger_s()`) since the wait began, so the lease lands without a hand requeue once the stage is committed (worklist a43284ad); returns 0, or 1 when another drainer holds the lock. Between entries it re-executes itself when its code changed (`_RestartCheck`); `identity` and `reexec` are the seams for that. After each batch the pick conflicts are refreshed (`_retry_conflicts`, `run_refresh` default `default_refresh`), an open area holding a deferred lease with no repair in flight is read again on the tip and its green gates close (`_recheck_held_areas`, whose closure requeues the leases it released), a lease held on an open area whose brief names a file it changes is tried as that area's repair (`_try_repair_candidates`, `run_gates` default `default_candidate_gates`), and a green marker with nothing open starts the full check run and push (`_dispatch_ci_push`, `ci_push` default a `CiQuickPush`)."""
     common = pathlib.Path(common)
     run_refresh = default_refresh if run_refresh is None else run_refresh
     run_gates = default_candidate_gates if run_gates is None else run_gates
@@ -2081,14 +2210,47 @@ def drain(
             log.info("land queue: another drainer is running; this one leaves the queue to it")
             return 1
         restart_check = _RestartCheck(common, identity, reexec)
+        linger_s = stage_linger_s() if stage_linger is None else stage_linger
+        waiting_since = None
+
+        def linger():
+            nonlocal waiting_since
+            if not _stage_waiting(common):
+                return False
+            now = clock()
+            if waiting_since is None:
+                waiting_since = now
+                _drainer_log(
+                    common,
+                    "staged index: a lease waits on staged changes; the drainer polls every %ds for up to %ds"
+                    % (STAGE_POLL_S, linger_s),
+                )
+            if now - waiting_since >= linger_s:
+                _drainer_log(
+                    common,
+                    "staged index: still staged after %ds; the drainer leaves and the lease stays deferred"
+                    % linger_s,
+                )
+                return False
+            return True
+
         first = True
         while True:
             if not first:
                 restart_check(workers)
             first = False
-            entry = _next_entry(common, on_empty=lambda: fcntl.flock(held, fcntl.LOCK_UN))
+            entry = _next_entry(
+                common,
+                on_empty=lambda: fcntl.flock(held, fcntl.LOCK_UN),
+                idle=lambda: _requeue_released(common),
+                linger=linger,
+            )
+            if entry is WAIT:
+                sleep(STAGE_POLL_S)
+                continue
             if entry is None:
                 break
+            waiting_since = None
             group = [entry, *_merge_pending(common, entry)]
             n = entry["n"]
             path = log_path(common, n)

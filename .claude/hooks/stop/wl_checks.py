@@ -3998,6 +3998,31 @@ def worktree_check(
             "land queue: the uncommitted-work deferral check raised %s: %s"
             % (type(exc).__name__, exc)
         )
+    # A lease the land queue deferred for staged changes (worklist a43284ad: 28 leases sat for hours on plan records a tick verb had staged, while the staged-index branch above only reported). Blocks under `worktree-unlanded` with the staged paths, who staged them and the ready commit.
+    try:
+        import wl_landqueue
+
+        # The same guard as the uncommitted-work check above: with no unlanded row there is no queue to read, and `common_dir` raises where `.git` does not resolve.
+        staged_found = (
+            wl_landqueue.check_staged(
+                got, wl_landqueue._land_queue().common_dir(pathlib.Path(root))
+            )
+            if got.get("unlanded")
+            else []
+        )
+        staged_text = wl_landqueue.staged_report(staged_found, root, session_id[:8])
+        if staged_text:
+            vadd(
+                "worktree-unlanded",
+                False,
+                staged_text,
+                subject=["staged:" + lease_id for lease_id, _dirs in staged_found],
+            )
+    except Exception as exc:
+        notes.append(
+            "land queue: the staged-changes deferral check raised %s: %s"
+            % (type(exc).__name__, exc)
+        )
     if notes:
         outq_add(worklist, session_id, state_doc, "worktree-orphan", "\n\n".join(notes), 3)
 

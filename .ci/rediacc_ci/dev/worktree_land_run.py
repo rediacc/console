@@ -45,6 +45,8 @@ from rediacc_ci.dev import (
     land_wait,
 )
 from rediacc_ci.dev import land_resolvers as lr
+from rediacc_ci.policy_paths import policy_path
+from rediacc_ci.quality import record_paths
 
 GEN_DOCS = ("npx", "tsx", "scripts/gen/gen-docs.ts", "--write")
 # gen-docs' entry: the commit-policy hook (`gen_docs_pre_commit`) judges a commit only in a checkout that holds it, and the generated-outputs commits run gen-docs only there too.
@@ -377,6 +379,55 @@ def foreign_dirty(plan, rows, emit=print) -> tuple:
 
 def _dirty_index(dirs):
     return [str(d) for d in dirs if git(d, "diff", "--cached", "--quiet").returncode != 0]
+
+
+# The tail of a staged-changes refusal whose staged paths are all records of .ci/policy/record-paths.json; `land_queue.STAGED_RE` and the Stop hook's `wl_landqueue` read it back.
+RECORD_STAGE_TAIL = " are record paths only ("
+
+
+def record_globs(root):
+    """The record set of .ci/policy/record-paths.json in `root` as `[(glob, [except globs])]`, or None when the policy is missing or does not parse (then no staged path counts as a record)."""
+    try:
+        doc = json.loads(policy_path("record-paths.json", root).read_text(encoding="utf-8"))
+        return record_paths.parse_policy(doc)
+    except (OSError, ValueError):
+        return None
+
+
+def record_paths_only(root, staged):
+    """True when every path of `staged` (repo-relative, non-empty) is a record path of `root`'s record policy (`record_globs`)."""
+    records = record_globs(root) if staged else None
+    if not records:
+        return False
+    return all(any(record_paths.covers(rec, p) for rec in records) for p in staged)
+
+
+def staged_names(d):
+    """The paths staged in the checkout `d`, or None when git cannot answer."""
+    done = git(d, "diff", "--cached", "--name-only")
+    if done.returncode != 0:
+        return None
+    return [line for line in done.stdout.splitlines() if line.strip()]
+
+
+def staged_refusal(live, dirs):
+    """The `refused:` line for the staged changes in `dirs`, or "" when no index holds one.
+
+    WHY NOT PICK AROUND A STAGE (worklist a43284ad, 2026-12-07: 28 leases deferred for hours on plan records the session's own `--plan-tick --write` had staged). `git cherry-pick` refuses outright while the index differs from HEAD, a conflict rollback resets the index, and the landing's own ticks, renders and record commits rewrite these very files, so unstaging and re-staging around the picks would put back stale bytes or stage the landing's own edits. The batch therefore still picks nothing; when every staged path is a record path of the live checkout, the line names the paths and the exact commit that clears them, so the deferral says what to do instead of only where. A staged path outside the record set, or any staged change in a submodule, keeps the plain line."""
+    staged = _dirty_index(dirs)
+    if not staged:
+        return ""
+    plain = "refused: staged changes in %s" % ", ".join(staged)
+    if staged != [str(live)]:
+        return plain
+    names = staged_names(live)
+    if not names or not record_paths_only(live, names):
+        return plain
+    quoted = " ".join(shlex.quote(n) for n in names)
+    return (
+        "refused: staged changes in %s%s%s); git cherry-pick refuses a staged index, so every lease defers until they are committed: git -C %s commit -F <msg> -- %s"
+        % (live, RECORD_STAGE_TAIL, " ".join(names), shlex.quote(str(live)), quoted)
+    )
 
 
 def keep_head_hunks(text: str) -> str:
@@ -1163,9 +1214,9 @@ def execute(
     ctx.landed = run.landed
     ctx.notes = run.notes
     live = plan.live
-    dirty = _dirty_index([live, *(d for _k, d, _s in plan.subs)])
-    if dirty:
-        emit("refused: staged changes in %s" % ", ".join(dirty))
+    refusal = staged_refusal(live, [live, *(d for _k, d, _s in plan.subs)])
+    if refusal:
+        emit(refusal)
         return 1
     if plan.subs or plan.console:
         ctx.writer = land_blame.writer_of(plan.live, plan.lease_id, emit)
@@ -2189,9 +2240,9 @@ def land_all(
     if busy:
         emit("refused: a pick, merge or rebase is in progress in %s" % ", ".join(busy))
         return 1
-    staged = _dirty_index(dirs)
-    if staged:
-        emit("refused: staged changes in %s" % ", ".join(staged))
+    refusal = staged_refusal(plan.live, dirs)
+    if refusal:
+        emit(refusal)
         return 1
     lock = LandLock(plan.live, plan.lease_id, emit)
     why = lock.take(LAND_WAIT)
@@ -2545,9 +2596,9 @@ def _land_batch(
     if busy:
         emit("refused: a pick, merge or rebase is in progress in %s" % ", ".join(busy))
         return 1
-    staged = _dirty_index(dirs)
-    if staged:
-        emit("refused: staged changes in %s" % ", ".join(staged))
+    refusal = staged_refusal(live, dirs)
+    if refusal:
+        emit(refusal)
         return 1
     # Working-tree design 4: the runner's touched sets are read before the lock, each a tsx process of up to SELECT_TIMEOUT; HEAD is read again under it.
     gates_run = Gates(live, gates or GATES, emit)

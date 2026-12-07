@@ -185,6 +185,55 @@ def test_staged_change_is_refused(repo):
     assert lines[0].startswith("refused: staged changes")
 
 
+RECORD_POLICY = pathlib.Path(__file__).resolve().parents[3] / ".ci" / "policy" / "record-paths.json"
+
+
+def _stage_records(repo, *names):
+    """Copy the live record policy into the fixture and stage `names` (plan records) the way `worklist.py --plan-tick --write` leaves them."""
+    (repo / ".ci" / "policy").mkdir(parents=True, exist_ok=True)
+    shutil.copy(RECORD_POLICY, repo / ".ci" / "policy" / "record-paths.json")
+    sh(repo, "add", "--", ".ci/policy/record-paths.json")
+    sh(repo, "commit", "-q", "-m", "policy", "--", ".ci/policy/record-paths.json")
+    for name in names:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("ticked\n")
+        sh(repo, "add", "--", name)
+
+
+def test_a43284ad_a_record_only_stage_defers_with_the_paths_and_the_commit(repo):
+    """Worklist a43284ad: 28 leases deferred on plan records a tick verb had staged, with a reason naming only the checkout. The batch still picks nothing (cherry-pick refuses a staged index), names every staged record path and the commit that clears them, and leaves the stage as it was."""
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
+    _stage_records(repo, "agent/plans/PLAN-x.md", ".ci/config/plan-boxes.json")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 1
+    assert lines[0].startswith("refused: staged changes in %s are record paths only (" % repo)
+    assert "agent/plans/PLAN-x.md" in lines[0]
+    assert ".ci/config/plan-boxes.json" in lines[0]
+    assert "commit -F <msg> -- " in lines[0]
+    assert sorted(sh(repo, "diff", "--cached", "--name-only").split()) == [
+        ".ci/config/plan-boxes.json",
+        "agent/plans/PLAN-x.md",
+    ]
+    assert (repo / "code.txt").read_text() == "a\n"
+    hit = land_queue.STAGED_RE.match("the batch exited 1 before picking it: " + lines[0])
+    assert hit is not None
+    assert hit.group(1) == str(repo)
+    assert sorted(hit.group(2).split()) == [".ci/config/plan-boxes.json", "agent/plans/PLAN-x.md"]
+
+
+def test_a43284ad_control_a_staged_non_record_path_keeps_the_plain_refusal(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "feat: b")
+    _stage_records(repo, "agent/plans/PLAN-x.md")
+    (repo / "code.txt").write_text("dirty\n")
+    sh(repo, "add", "--", "code.txt")
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha]), emit=lines.append) == 1
+    assert lines[0] == "refused: staged changes in %s" % repo
+    hit = land_queue.STAGED_RE.match("the batch exited 1 before picking it: " + lines[0])
+    assert hit is not None
+    assert hit.group(2) is None
+
+
 def test_generated_conflict_predicate():
     inner = "x\n" + "<" * 7 + " a\n1\n=======\n2\n" + ">" * 7 + " b\n"
     assert run.confined_to_generated(REGION % inner.rstrip("\n"))

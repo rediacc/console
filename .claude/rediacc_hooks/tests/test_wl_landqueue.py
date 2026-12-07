@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import datetime
 import json
+import pathlib
+import shutil
 import subprocess
 import types
 
@@ -185,10 +187,13 @@ def test_control_a_lease_deferred_for_an_open_area_or_with_no_commits_stays_sile
     assert LQ.dirt_lines([], "deadbeef") == ""
 
 
-def _drive_stop(monkeypatch, tmp_path, common, rows, needle="LAND QUEUE SET ASIDE", alive=True):
-    """`wl_checks.worktree_check` over `rows` with the real queue under `common`; returns the blocked checks."""
-    repo = tmp_path / "repo"
-    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+def _drive_stop(
+    monkeypatch, tmp_path, common, rows, needle="LAND QUEUE SET ASIDE", alive=True, repo=None
+):
+    """`wl_checks.worktree_check` over `rows` with the real queue under `common` (in `repo`, a fresh git checkout by default); returns the blocked checks whose text carries `needle`."""
+    if repo is None:
+        repo = tmp_path / "repo"
+        subprocess.run(["git", "init", "-q", str(repo)], check=True)
     rows = [dict(r, path="/x/%s" % r["id"], dirty=0, classes=[], finished_at=0) for r in rows]
     got = {"unlanded": rows, "held": [], "cache": {}, "orphans": [], "armed": []}
     monkeypatch.setattr(CK.C, "project_start", lambda _event: str(repo))
@@ -215,6 +220,8 @@ def _drive_stop(monkeypatch, tmp_path, common, rows, needle="LAND QUEUE SET ASID
             open_areas=land_queue.open_areas,
             fold=land_queue.fold,
             _drainer_alive=lambda _c: alive,
+            staged_dirs=land_queue.staged_dirs,
+            worktree_land_run=land_queue.worktree_land_run,
         ),
     )
     monkeypatch.setattr(CK, "outq_add", lambda *_a, **_k: None)
@@ -509,3 +516,81 @@ def test_control_a_dirt_or_pick_conflict_deferral_or_no_commits_yields_no_hand_o
     got = {"unlanded": [_row("D-1"), _row("X-1"), _row("R-1", commits=False)]}
     assert LQ.check_hand(got, common) == []
     assert LQ.hand_lines([], "deadbeef") == ""
+
+
+# ---- worklist a43284ad: a lease deferred for staged changes blocks the stop with the staged paths ----
+
+
+def _live_root():
+    return pathlib.Path(__file__).resolve().parents[3]
+
+
+def _staged_repo(tmp_path, *names):
+    """A git checkout holding the live record policy and artifact registry, with `names` staged the way `worklist.py --plan-tick --write` leaves plan records."""
+    repo = tmp_path / "repo"
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    for rel in (".ci/policy/record-paths.json", ".ci/config/generated-artifacts.json"):
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(_live_root() / rel, repo / rel)
+    for name in names:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("ticked\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(repo), "add", "--", name], check=True)
+    return repo
+
+
+def _refused_for_stage(common, lease_id, repo):
+    land_queue.enqueue(common, [lease_id], "me", None, spawn=lambda _c: None)
+
+    def run(_entry, path):
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("refused: staged changes in %s\n" % repo)
+        return 1
+
+    land_queue.drain(common, run_batch=run, run_then=lambda *_a: 0, stage_linger=0)
+
+
+def test_a43284ad_the_stop_blocks_on_a_lease_deferred_for_staged_records(
+    monkeypatch, tmp_path, common
+):
+    repo = _staged_repo(tmp_path, "agent/plans/QUEUE.md", "agent/plans/PLAN-x.md")
+    _refused_for_stage(common, "D-1", repo)
+    got = _drive_stop(
+        monkeypatch, tmp_path, common, [_row("D-1")], repo=repo, needle="LAND QUEUE DEFERRED"
+    )
+    assert len(got) == 1
+    assert got[0][0] == "worktree-unlanded"
+    text = got[0][2]
+    assert "D-1" in text
+    assert "agent/plans/QUEUE.md" in text
+    assert "agent/plans/PLAN-x.md" in text
+    assert "staged by: a record verb" in text
+    assert "git -C %s commit -F <msg> -- " % repo in text
+    assert "npm run check:ci-plan-record -- --rendered-only --update" in text
+
+
+def test_a43284ad_control_a_staged_non_record_path_names_an_unknown_stager(
+    monkeypatch, tmp_path, common
+):
+    repo = _staged_repo(tmp_path, "agent/plans/PLAN-x.md", "src/code.py")
+    _refused_for_stage(common, "D-1", repo)
+    got = _drive_stop(
+        monkeypatch, tmp_path, common, [_row("D-1")], repo=repo, needle="LAND QUEUE DEFERRED"
+    )
+    assert len(got) == 1
+    assert "staged by: unknown" in got[0][2]
+    assert "check:ci-plan-record" not in got[0][2]
+
+
+def test_a43284ad_control_a_stage_already_cleared_raises_nothing(monkeypatch, tmp_path, common):
+    repo = _staged_repo(tmp_path, "agent/plans/PLAN-x.md")
+    _refused_for_stage(common, "D-1", repo)
+    subprocess.run(
+        ["git", "-C", str(repo), "rm", "-q", "--cached", "agent/plans/PLAN-x.md"], check=True
+    )
+    assert (
+        _drive_stop(
+            monkeypatch, tmp_path, common, [_row("D-1")], repo=repo, needle="LAND QUEUE DEFERRED"
+        )
+        == []
+    )
