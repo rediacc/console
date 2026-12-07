@@ -14,7 +14,7 @@ THE THRESHOLD IS A NEW, DISTINCT CONSTANT (`WORKLIST_BGSWEEP_AGE_MIN`, default 2
 DECLARED IS NOT THE SAME AS NEEDED (2026-10-24). The paragraph above once read "independent of whether the harness still declares the task at all", and since `bookkept()` (2026-09-24) that was false: a shell whose stdout is a declared task's `tasks/<id>.output` was dropped before the age test, so a declared shell could never be reported, however old or pointless. The operator's shell list showed 15 "running" shells; 12 were `until [ -s .../tasks/<id>.output ]; do sleep 15; done` waiters a sub-agent armed once per wake and never killed (ten of them polled the same 0-byte file, ages 3 min to 2h20m), and one was a finished writer's `node stub.mjs`. Every one was declared, so the sweep saw nothing.
 `findings()` now reports three DECLARED shapes beside the undeclared orphan, each judged by command shape, never by declaration:
 
-  wait-loop       a PURE wait loop (`until|while <probe>; do sleep N; done`, followed by nothing but reporting commands such as `cat`) at least BGSWEEP_AGE_MIN old. A loop does no work; the harness already notifies on task completion.
+  wait-loop       a PURE wait loop (`until|while <probe>; do sleep N; done`, followed by nothing but reporting commands such as `cat`) at least BGSWEEP_AGE_MIN old. A loop does no work; the harness already notifies on task completion. The one exception (2026-12-07): the only waiter on its target while the file it polls still grows (`_target_growing`), which is how a session hears that a job it started detached (`setsid nohup`, never a harness task) has ended.
   duplicate-wait  a younger wait loop whose probe another, newer wait loop repeats: one waiter per target is enough.
   finished-agent  a shell a sub-agent launched (`"backgroundTaskId":"<id>"` in its transcript, the link `wl_roster.shell_waiters` reads) while that agent is not running, its transcript proves the turn ended, and it has been quiet BGSWEEP_AGE_MIN.
 
@@ -553,6 +553,34 @@ def _target_note(target, now=None):
     )
 
 
+def _polled_file(target):
+    """The file the probe `target` polls, as an existing path: its first absolute path, or when that is absent the path it extends by a suffix (`run.log` for `run.log.time`, which `/usr/bin/time -o` writes only at the end while the job streams into `run.log`). None when neither exists."""
+    m = _PATH.search(target or "")
+    if not m:
+        return None
+    path = m.group(1)
+    while True:
+        if os.path.isfile(path):
+            return path
+        head, sep, ext = path.rpartition(".")
+        if not sep or not head or "/" in ext or head.endswith("/"):
+            return None
+        path = head
+
+
+def _target_growing(target, now=None):
+    """True when the file the probe polls (`_polled_file`) changed within BGSWEEP_AGE_MIN: the job it waits on is still writing."""
+    path = _polled_file(target)
+    if path is None:
+        return False
+    try:
+        mtime = os.stat(path).st_mtime
+    except OSError:
+        return False
+    now = time.time() if now is None else now
+    return now - mtime < BGSWEEP_AGE_MIN * 60
+
+
 def _pgid(pid):
     """The process group of `pid`, or None. Never raises."""
     try:
@@ -642,6 +670,7 @@ def findings(
     out_mtime=_out_mtime,
     cpu_state=None,
     now=None,
+    target_growing=_target_growing,
 ):
     """Findings ([Finding]) for this session's harness: undeclared orphans, stdin-starved shells declared or not, and the declared shapes no declaration excuses (module docstring). The /proc readers (`stdin_blocked`, `fd0_of`, `cpu_of`, `out_mtime`) are injectable for the suite; `cpu_state` is the sample file's path (default `cpu_state_path()`). Empty when the anchor cannot be resolved (a refusal, by design); empty with `unread` set when the process table cannot be read, and `unread` names a failed owner read while the other findings stand.
 
@@ -857,8 +886,14 @@ def findings(
     for _pid, age, _c, target in waits:
         if age is not None and (target not in newest or age < newest[target]):
             newest[target] = age
+    count: dict[str, int] = {}
+    for _pid, _age, _c, target in waits:
+        count[target] = count.get(target, 0) + 1
     for pid, age, cmdline, target in waits:
         if age is not None and age >= limit:
+            # THE ONLY WAITER ON A DETACHED JOB (2026-12-07). `until grep -q '^rc=' /tmp/wn-owed/proofcycle-1538.log.time; do sleep 60; done` waits on a job started with `setsid nohup`, which the harness does not own and never reports ending; the loop is the session's one notification. While it is the only waiter on its target and the polled file still grows, it is not a kill order.
+            if count[target] == 1 and target_growing(target):
+                continue
             emit(pid, age, cmdline, WAIT_LOOP, target, target_note(target))
         elif age is not None and newest.get(target, age) < age:
             emit(pid, age, cmdline, DUPLICATE_WAIT, target, target_note(target))
