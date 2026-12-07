@@ -107,9 +107,27 @@ export function isSelftestEntry(file: string, text: string): boolean {
   return NAMED.test(path.posix.basename(file)) || HANDLES.test(text);
 }
 
-/** The corpus: every selftest entry point among `tracked`. */
+/**
+ * A COPIED OUTSIDE BRIEF is not this repository's code. `agent/programs/<program>/package/` keeps an external design
+ * package byte-for-byte as a plan's reference (the same scope .ci/config/prose-style-rules.json exempts by glob, with
+ * its BLOCKER reason), so a selftest inside it is the other author's file, run by the other author's CI, and wiring
+ * it here would break the diff against the source archive. Excluded from the corpus BY NAME, and main() prints every
+ * excluded file on every run so the exclusion stays visible; `externalCopies` is the one place that lists them.
+ */
+export const EXTERNAL_COPY = /^agent\/programs\/[^/]+\/package\//;
+
+/** Every selftest entry point under a copied outside brief: out of the corpus, but printed. */
+export function externalCopies(tracked: readonly string[], read: (f: string) => string): string[] {
+  return tracked
+    .filter((f) => EXTERNAL_COPY.test(f) && SOURCE_EXT.test(f) && isSelftestEntry(f, read(f)))
+    .sort();
+}
+
+/** The corpus: every selftest entry point among `tracked`, a copied outside brief aside. */
 export function entryPoints(tracked: readonly string[], read: (f: string) => string): string[] {
-  return tracked.filter((f) => SOURCE_EXT.test(f) && isSelftestEntry(f, read(f))).sort();
+  return tracked
+    .filter((f) => !EXTERNAL_COPY.test(f) && SOURCE_EXT.test(f) && isSelftestEntry(f, read(f)))
+    .sort();
 }
 
 /** One reached file and the file that reached it, for the report. */
@@ -426,6 +444,8 @@ function selftestCases(): ControlCase[] {
     'scripts/lib/after-glob-selftest.ts': 'console.log(1);\n',
     'scripts/lib/crlf-commented-selftest.ts': 'console.log(1);\n',
     'scripts/lib/orphan-selftest.ts': 'console.log(1);\n',
+    'agent/programs/p/package/ci/copied-selftest.mjs': 'console.log(1);\n',
+    'agent/programs/p/state/own-selftest.mjs': 'console.log(1);\n',
     'scripts/lib/prose-selftest.ts': 'console.log(1);\n',
     'scripts/lib/handler.ts': "if (process.argv.includes('--selftest')) run();\n",
     'scripts/lib/handler-run.ts': "if (process.argv[2] === '--selftest') run();\n",
@@ -457,6 +477,17 @@ function selftestCases(): ControlCase[] {
     });
   };
   expect('scripts/lib/orphan-selftest.ts', true, 'a selftest nothing names');
+  expect(
+    'agent/programs/p/state/own-selftest.mjs',
+    true,
+    'a selftest in a program dir outside package/'
+  );
+  cases.push({
+    name: 'a selftest under agent/programs/<p>/package/ is out of the corpus and named by externalCopies',
+    ok:
+      !corpus.includes('agent/programs/p/package/ci/copied-selftest.mjs') &&
+      externalCopies(tracked, read).join() === 'agent/programs/p/package/ci/copied-selftest.mjs',
+  });
   expect(
     'scripts/lib/registered-selftest.ts',
     true,
@@ -632,6 +663,7 @@ function main(argv: string[]): number {
     );
   }
 
+  const copied = externalCopies(tracked, read);
   const unreached = corpus.filter((f) => !reached.has(f));
   const named = corpus.filter((f) => NAMED.test(path.posix.basename(f))).length;
   if (unreached.length > 0) {
@@ -645,6 +677,9 @@ function main(argv: string[]): number {
       '  a file a gate runs, or drive it from a pytest file. If nothing should run it, it is',
       '  dead code: delete it.'
     );
+  }
+  for (const f of copied) {
+    console.log(`  excluded (copied outside brief, not this repo's code): ${f}`);
   }
   console.log(
     `✓ ${corpus.length} selftest entry points all CI-reachable (${named} named *selftest*, ` +
