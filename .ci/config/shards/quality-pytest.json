@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T11:00:44.062Z",
+  "generatedAt": "2026-12-07T11:24:29.952Z",
   "legs": [
     {
       "index": 1,
@@ -1257,6 +1257,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_deferrals.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_roster.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_b.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_silent_waivers2.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_standdown_red_unrouted.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stop_speed_planfile.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_stuck_and_blockers.py",
