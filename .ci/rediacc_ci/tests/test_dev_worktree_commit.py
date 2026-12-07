@@ -17,6 +17,7 @@ from rediacc_ci.dev import worktree_commit as wc
 from rediacc_ci.dev import worktree_lease as lease
 from rediacc_ci.dev import worktree_spike as spike
 from rediacc_ci.tests.test_dev_worktree_lease import (
+    SUB,
     TRAILERS,
     _hermetic,
     age_record,
@@ -351,3 +352,56 @@ def test_a_lease_msg_file_commits_and_is_removed_after_success(leased):
     assert result.returncode == 0, result.stderr
     assert spike.must(tree, "log", "-1", "--format=%s") == "feat: add a.txt"
     assert not pathlib.Path(msg).exists()
+
+
+def test_commit_of_a_submodule_path_lands_in_the_submodule_not_the_gitlink(leased):
+    _repo, tree = leased
+    spike.write(tree / SUB / "s.txt", "s\n")
+    gitlink = spike.must(tree, "rev-parse", "HEAD:%s" % SUB)
+    console_head = spike.must(tree, "rev-parse", "HEAD")
+    sub_before = spike.must(tree / SUB, "rev-parse", "HEAD")
+    msg = message(tree, "feat: add s.txt\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg, "--", "%s/s.txt" % SUB)
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") != sub_before
+    assert spike.must(tree / SUB, "show", "--name-only", "--format=", "HEAD") == "s.txt"
+    assert spike.must(tree, "rev-parse", "HEAD") == console_head, "the console is not committed"
+    assert spike.must(tree, "rev-parse", "HEAD:%s" % SUB) == gitlink, "the gitlink is untouched"
+    assert len(result.stdout.strip().splitlines()) == 1
+
+
+def test_commit_of_mixed_paths_makes_one_commit_per_repository(leased):
+    _repo, tree = leased
+    spike.write(tree / SUB / "s.txt", "s\n")
+    spike.write(tree / "a.txt", "a\n")
+    sub_before = spike.must(tree / SUB, "rev-parse", "HEAD")
+    msg = message(tree, "feat: add a.txt and s.txt\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg, "--", "a.txt", "%s/s.txt" % SUB)
+    assert result.returncode == 0, result.stderr
+    assert spike.must(tree, "show", "--name-only", "--format=", "HEAD") == "a.txt"
+    assert spike.must(tree / SUB, "show", "--name-only", "--format=", "HEAD") == "s.txt"
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") != sub_before
+    lines = result.stdout.strip().splitlines()
+    assert len(lines) == 2
+    assert lines[0].startswith(SUB)
+    assert lines[1].startswith(".")
+
+
+def test_commit_of_the_gitlink_itself_is_refused(leased):
+    _repo, tree = leased
+    before = spike.must(tree, "rev-parse", "HEAD")
+    msg = message(tree, "feat: x\n\n%s" % TRAILERS)
+    result = run_commit(tree, "--msg", msg, "--", SUB)
+    assert result.returncode == 1
+    assert "gitlink" in result.stderr
+    assert spike.must(tree, "rev-parse", "HEAD") == before
+
+
+def test_submodule_commit_keeps_its_hooks_so_a_missing_plan_box_is_refused(leased):
+    _repo, tree = leased
+    spike.write(tree / SUB / "s.txt", "s\n")
+    before = spike.must(tree / SUB, "rev-parse", "HEAD")
+    msg = message(tree, "feat: s\n\nPR-TASK: 1f877343\n")
+    result = run_commit(tree, "--msg", msg, "--", "%s/s.txt" % SUB)
+    assert result.returncode != 0
+    assert spike.must(tree / SUB, "rev-parse", "HEAD") == before

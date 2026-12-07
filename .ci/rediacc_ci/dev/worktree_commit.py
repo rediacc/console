@@ -116,6 +116,60 @@ def cmd_commit(args):
     if problem:
         log.error("refused: %s" % problem)
         return 1
+    groups, problem = _group(cwd, targets)
+    if problem:
+        log.error("refused: %s" % problem)
+        return 1
+    if msg_file:
+        with open(msg_file, encoding="utf-8") as handle:
+            text = handle.read()
+    # Submodules first, the console last; the gitlink is never committed here (the lead commits it at landing).
+    for repo, repo_targets in groups:
+        rc = _commit_one(repo, repo_targets, msg_file if repo == cwd else "", text)
+        if rc:
+            return rc
+    if msg_file:
+        try:
+            os.unlink(msg_file)
+        except OSError as exc:
+            log.warn(
+                "the commit landed but its message file %s was not removed: %s" % (msg_file, exc)
+            )
+    return 0
+
+
+def _group(cwd, targets):
+    """`([(repository root, its paths relative to it)], "")` with the submodules before the console, or `([], the refusal)`.
+
+    A path inside a submodule of this tree belongs to that submodule's own repository; the submodule path itself (its gitlink) is refused.
+    """
+    listed = _git(cwd, "ls-files", "--stage")
+    if listed.timed_out:
+        return [], "git ls-files timed out after %ss" % spike.GIT_TIMEOUT
+    if listed.returncode != 0:
+        return [], "git ls-files failed: %s" % listed.stderr.strip()
+    subs = sorted(
+        (row.split("\t", 1)[1] for row in listed.stdout.splitlines() if row.startswith("160000 ")),
+        key=len,
+        reverse=True,
+    )
+    by_repo = {}
+    for t in targets:
+        rel = os.path.normpath(t)
+        owner = next((s for s in subs if rel == s or rel.startswith(s + os.sep)), "")
+        if owner and rel == owner:
+            return (
+                [],
+                "%s is a submodule gitlink; name paths inside it, the lead commits the gitlink at landing"
+                % t,
+            )
+        repo = os.path.join(cwd, owner) if owner else cwd
+        by_repo.setdefault(repo, []).append(os.path.relpath(rel, owner) if owner else t)
+    ordered = sorted(by_repo, key=lambda r: r == cwd)
+    return [(r, by_repo[r]) for r in ordered], ""
+
+
+def _commit_one(cwd, targets, msg_file, text):
     # A path already removed with `git rm` is in no index entry and not on disk, so `git add` refuses it; the commit pathspec still names it and records the deletion. `-A` stages a deletion made without `git rm`. Only the named paths are ever passed.
     stageable = []
     for t in targets:
@@ -149,11 +203,6 @@ def cmd_commit(args):
                 "refused: git %s failed: %s" % (step[0], (done.stderr or done.stdout).strip())
             )
             return done.returncode or 1
-    if msg_file:
-        try:
-            os.unlink(msg_file)
-        except OSError as exc:
-            log.warn(
-                "the commit landed but its message file %s was not removed: %s" % (msg_file, exc)
-            )
+    sha = _git(cwd, "rev-parse", "--short", "HEAD").stdout.strip()
+    print("%s %s" % (os.path.relpath(cwd, os.getcwd()) if cwd != os.getcwd() else ".", sha))
     return 0
