@@ -8,9 +8,13 @@
  * answer names a target; a machine command on a machine the user never named is stopped. Control:
  * after the scripted model forks `shop` to `shop:try`, a caution call on `shop:try` runs, and one on
  * `shop:other`, which exists but was neither named nor created here, is stopped. A host with no user
- * turns (the hosted MCP route) is not checked.
+ * turns (the hosted MCP route) is not checked. The executor's question card: an unnamed target, an
+ * ambiguous name, a lone candidate and an unnamed machine each hand the chat host a card that passes
+ * the card schema and lists the candidates; with no card host, or a candidate no card can carry, the
+ * refusal tells the model to ask, and a named target or another slot's stop asks nothing (controls).
  */
 
+import { type AiQuestion, AiQuestionsSchema } from '@rediacc/shared/ai/question';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
@@ -300,5 +304,143 @@ describe('a target this turn created (control)', () => {
     expect(other).toMatchObject({ status: 'refused' });
     expect((other as { code: string }).code).toMatch(/^AI_TARGET_(NOT_NAMED|AMBIGUOUS)$/);
     expect(runs.map((r) => r.prepared.entry.pathKey)).toEqual(['repo fork', 'repo up']);
+  });
+
+  describe('the question card the executor asks', () => {
+    /** A turn whose host keeps every card the guards ask, by tool call id. */
+    function asking(userTexts: string[]) {
+      const asked = new Map<string, AiQuestion[]>();
+      const facts: AiConversationFacts = {
+        ...said(userTexts),
+        questions: { ask: (toolCallId, questions) => asked.set(toolCallId, questions) },
+      };
+      return { facts, asked };
+    }
+    const labelsOf = (questions: AiQuestion[] | undefined) =>
+      questions?.flatMap((q) => q.options.map((o) => o.label)) ?? [];
+
+    it('a target the user never named draws a card listing the candidates, and nothing runs', async () => {
+      const { runs, run } = recorder();
+      const { facts, asked } = asking(['clean up the old stuff please']);
+      const answer = await runAiTool(
+        contextOf(run, facts),
+        spec('repo_delete'),
+        { ref: 'shop:b' },
+        { toolCallId: 'del-1' }
+      );
+      expect(answer).toMatchObject({ status: 'refused', code: AI_TARGET_NOT_NAMED });
+      expect(reasonOf(answer)).toMatch(/question card/);
+      const card = asked.get('del-1');
+      expect(AiQuestionsSchema.safeParse(card).success).toBe(true);
+      expect(card?.[0]?.question).toMatch(/shop:b/);
+      expect(card?.[0]?.question).toMatch(/db, shop, shop:a, shop:b, shop:other/);
+      expect(labelsOf(card)).toEqual(['db', 'shop', 'shop:a', 'shop:b']);
+      expect(runs).toHaveLength(0);
+    });
+
+    it('an ambiguous name asks which of the matching repos is meant', async () => {
+      const { run } = recorder();
+      const { facts, asked } = asking(['restart the shop fork']);
+      expect(
+        await runAiTool(
+          contextOf(run, facts),
+          spec('repo_up'),
+          { ref: 'shop:a' },
+          { toolCallId: 'up-1' }
+        )
+      ).toMatchObject({ status: 'refused', code: AI_TARGET_AMBIGUOUS });
+      const card = asked.get('up-1');
+      expect(AiQuestionsSchema.safeParse(card).success).toBe(true);
+      expect(labelsOf(card)).toEqual(['shop', 'shop:a', 'shop:b', 'shop:other']);
+      expect(card?.[0]?.question).toMatch(/several repositories/);
+    });
+
+    it('one candidate still makes a valid card, with a way to say none of them', async () => {
+      const { run } = recorder();
+      const { facts, asked } = asking(['hello']);
+      const lone: Families = {
+        db: {
+          grand: 'latest',
+          placement: { machine: 'm1' },
+          tags: { latest: { repositoryGuid: guid(5) } },
+        },
+      };
+      await runAiTool(
+        contextOf(run, facts, configOf(lone)),
+        spec('repo_down'),
+        { ref: 'db' },
+        { toolCallId: 'down-1' }
+      );
+      const card = asked.get('down-1');
+      expect(AiQuestionsSchema.safeParse(card).success).toBe(true);
+      expect(labelsOf(card)).toEqual(['db', 'None of these']);
+    });
+
+    it('a machine the user never named draws a card listing the machines', async () => {
+      const { run } = recorder();
+      const { facts, asked } = asking(['restart the services']);
+      await runAiTool(
+        contextOf(run, facts),
+        spec('machine_restart-services'),
+        { name: 'm2' },
+        { toolCallId: 'm-1' }
+      );
+      const card = asked.get('m-1');
+      expect(AiQuestionsSchema.safeParse(card).success).toBe(true);
+      expect(card?.[0]?.header).toBe('Which machine');
+      expect(labelsOf(card)).toEqual(['m1', 'm2']);
+    });
+
+    it('control: with no card host, or a candidate no card can carry, the refusal tells the model to ask', async () => {
+      const { run } = recorder();
+      const plain = await runAiTool(
+        contextOf(run, said(['hello'])),
+        spec('repo_delete'),
+        { ref: 'shop:b' },
+        nextCall()
+      );
+      expect(reasonOf(plain)).toMatch(/Ask the user which repository they mean/);
+      expect(plain).not.toHaveProperty('candidates');
+      const { facts, asked } = asking(['restart the services']);
+      const long = 'm'.repeat(130);
+      const config = configOf(WORLD);
+      const machines = { [long]: { ip: '10.1.1.3', user: 'root', port: 22 } };
+      const wide = { ...config, resources: { ...config.resources, machines } } as RdcConfig;
+      const answer = await runAiTool(
+        contextOf(run, facts, wide),
+        spec('machine_restart-services'),
+        { name: long },
+        { toolCallId: 'm-2' }
+      );
+      expect(answer).toMatchObject({ status: 'refused', code: AI_TARGET_NOT_NAMED });
+      expect(reasonOf(answer)).toMatch(/Ask the user which machine they mean/);
+      expect(asked.size).toBe(0);
+    });
+
+    it('control: a named target runs and asks nothing; another stop asks nothing', async () => {
+      const { runs, run } = recorder();
+      const { facts, asked } = asking(['restart shop:a']);
+      expect(
+        await runAiTool(
+          contextOf(run, facts),
+          spec('repo_up'),
+          { ref: 'shop:a' },
+          { toolCallId: 'up-2' }
+        )
+      ).toMatchObject({ status: 'ok' });
+      vi.spyOn(GUARD_MODULES['recovery-point'], 'check').mockReturnValue({
+        verdict: 'refused',
+        code: 'RECOVERY_POINT_REQUIRED',
+        reason: 'planted',
+      });
+      await runAiTool(
+        contextOf(run, facts),
+        spec('repo_down'),
+        { ref: 'shop:a' },
+        { toolCallId: 'down-2' }
+      );
+      expect(asked.size).toBe(0);
+      expect(runs).toHaveLength(1);
+    });
   });
 });

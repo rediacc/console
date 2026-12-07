@@ -78,7 +78,7 @@
  */
 
 import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
-import type { AiQuestionAnswerRecord } from '@rediacc/shared/ai/question';
+import type { AiQuestion, AiQuestionAnswerRecord } from '@rediacc/shared/ai/question';
 import { type AiEvent, PROXY_ROUTES, type StreamLine } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Context, Hono } from 'hono';
@@ -222,6 +222,14 @@ function answerWords(record: AiQuestionAnswerRecord): string[] {
       ? []
       : [...answer.selected, ...(answer.other === undefined ? [] : [answer.other])]
   );
+}
+
+/**
+ * The id of the question card a guard asked for a stopped call: its own id, apart from the call's,
+ * so the card's answer reads as its own `ask_user` call and the refused call keeps its result.
+ */
+function guardCardIdOf(toolCallId: string): string {
+  return `${toolCallId}-which`;
 }
 
 /** A turn's id: the ordinal of its user message, the same on every resume of the turn. */
@@ -573,6 +581,9 @@ export function registerAiRoutes(
     const runLog = new ToolRunLog();
     // The state of each call this turn held for a card, by tool call id, until its token records it.
     const heldStates = new Map<string, ApprovalState>();
+    // The executor's own question card of each call a guard stopped with candidates (GR4), by the
+    // stopped call's id, streamed right after that call's result.
+    const guardCards = new Map<string, AiQuestion[]>();
     restoreAllowances(session, body);
     const stored = chatResultsOf(session, body.conversationId).list();
     const host: ChatToolHost = {
@@ -590,6 +601,7 @@ export function registerAiRoutes(
       // and the approval tokens' record of target state (guards/state.ts, GR25).
       facts: {
         ...heard.factsOf(session.handle.principal.orgId, body.conversationId, turnIdOf(body)),
+        questions: { ask: (toolCallId, questions) => guardCards.set(toolCallId, questions) },
         approvalState: {
           held: (toolCallId, state) => heldStates.set(toolCallId, state),
           approved: (command) =>
@@ -608,6 +620,15 @@ export function registerAiRoutes(
         });
       }
       io.emit(event);
+      const guardCard = event.type === 'tool_result' ? guardCards.get(event.toolCallId) : undefined;
+      if (guardCard && event.type === 'tool_result') {
+        guardCards.delete(event.toolCallId);
+        emit({
+          type: 'question',
+          toolCallId: guardCardIdOf(event.toolCallId),
+          questions: guardCard,
+        });
+      }
     };
     // A form card needs a page to answer it: a streamed chat on the caller's own config.
     const form = formTurnOf(

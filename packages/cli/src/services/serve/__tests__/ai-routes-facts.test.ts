@@ -392,4 +392,93 @@ describe("the chat route's conversation facts", () => {
     });
     expect(typeof lastFacts().approvalState?.approved).toBe('function');
   });
+
+  describe("the named-target guard's question card", () => {
+    /** A `repo_up` of `ref` on each turn's first step, and a reply after its result. */
+    function upOf(ref: string): MockLanguageModelV4 {
+      let n = 0;
+      return new MockLanguageModelV4({
+        doStream: ({ prompt }) => {
+          n += 1;
+          const last = prompt.at(-1);
+          // A fresh user message, or the answer to the executor's card, opens a new attempt.
+          const fresh =
+            last?.role === 'user' ||
+            (last?.role === 'tool' && JSON.stringify(last).includes('-which'));
+          return Promise.resolve(fresh ? toolStep('repo_up', { ref }, `up-${n}`) : textStep('ok'));
+        },
+      });
+    }
+
+    async function events(hono: Hono, body: unknown): Promise<Record<string, unknown>[]> {
+      const response = await hono.request(AI_ROUTES.chat, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${OWNER_TOKEN}` },
+        body: JSON.stringify(body),
+      });
+      expect(response.status).toBe(200);
+      return (await response.text())
+        .split('\n')
+        .filter((line) => line.trim() !== '')
+        .map((line) => JSON.parse(line) as { kind: string; ai?: Record<string, unknown> })
+        .flatMap((line) => (line.kind === 'ai' && line.ai ? [line.ai] : []));
+    }
+
+    beforeEach(() => {
+      // The real guard answers here, not the facts spy the other tests read.
+      vi.restoreAllMocks();
+    });
+
+    it('streams the card after the refused call, and its answer names the target on the next turn', async () => {
+      const hono = app(upOf('shop:trial'));
+      const opening = { role: 'user', content: 'bring a fork up' };
+      const first = await events(hono, { conversationId: 'conv-q', messages: [opening] });
+      const types = first.map((e) => e.type);
+      expect(types.indexOf('question')).toBeGreaterThan(types.indexOf('tool_result'));
+      expect(first.find((e) => e.type === 'tool_result')).toMatchObject({
+        output: { status: 'refused', code: 'AI_TARGET_NOT_NAMED' },
+      });
+      const card = first.find((e) => e.type === 'question') as {
+        toolCallId: string;
+        questions: { header: string; options: { label: string }[] }[];
+      };
+      expect(card.toolCallId).toBe('up-1-which');
+      expect(card.questions[0]?.options.map((o) => o.label)).toEqual(['shop', 'shop:trial']);
+      // The card is held like the model's own, so its answer is judged and becomes a fact.
+      const second = await events(hono, {
+        conversationId: 'conv-q',
+        messages: [
+          opening,
+          {
+            role: 'assistant',
+            content: '',
+            question: { toolCallId: card.toolCallId, questions: card.questions },
+          },
+          {
+            role: 'user',
+            content: 'Which repository: shop:trial',
+            questionAnswer: {
+              toolCallId: card.toolCallId,
+              questions: card.questions,
+              answers: [{ selected: ['shop:trial'] }],
+            },
+          },
+        ],
+      });
+      expect(second.map((e) => e.type)).not.toContain('question');
+      expect(second.find((e) => e.type === 'approval_required')).toMatchObject({
+        toolCallId: 'up-3',
+      });
+    });
+
+    it('control: a named target draws no card', async () => {
+      const hono = app(upOf('shop:trial'));
+      const got = await events(hono, {
+        conversationId: 'conv-q2',
+        messages: [{ role: 'user', content: 'bring shop:trial up' }],
+      });
+      expect(got.map((e) => e.type)).not.toContain('question');
+      expect(got.map((e) => e.type)).toContain('approval_required');
+    });
+  });
 });

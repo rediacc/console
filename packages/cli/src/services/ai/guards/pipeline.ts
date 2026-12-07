@@ -16,6 +16,7 @@
  * hold to be approvable (GR9's typed confirmation) does that in its own slot.
  */
 
+import type { AiQuestion } from '@rediacc/shared/ai/question';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -66,6 +67,18 @@ export interface AiConversationFacts {
    * issues approval cards. Absent: no call carries an approved state, so the state digest passes.
    */
   readonly approvalState?: AiApprovalStateHost;
+  /**
+   * Where a guard's own question card goes (GR4, guards/provenance.ts): the chat host streams it after
+   * the stopped call's result and keeps it, so its answer is judged like any card's. Absent: a stop
+   * with candidates answers the model alone.
+   */
+  readonly questions?: AiQuestionHost;
+}
+
+/** How a chat host takes a question card the executor built (never the model). */
+export interface AiQuestionHost {
+  /** Show `questions` to the user for the stopped call `toolCallId`. */
+  ask(toolCallId: string, questions: AiQuestion[]): void;
 }
 
 /** How the state digest (state.ts) reaches the approval tokens of a chat host (approvals.ts). */
@@ -98,6 +111,12 @@ export interface GuardStop {
   code: string;
   reason: string;
   next?: DecisionNext;
+  /**
+   * The resources the user picks from when the stop is a question about which one is meant (GR4), and
+   * the question card the executor built of them; the pipeline hands the card to the chat host
+   * ({@link AiConversationFacts.questions}).
+   */
+  candidates?: { readonly names: readonly string[]; readonly questions: AiQuestion[] };
 }
 
 /** One call `decide()` allowed, as the autonomy gate reads it. */
@@ -284,7 +303,8 @@ async function checked(
 
 /**
  * Run every slot's check in order; the first stop ends the run, null lets the call dispatch. A stop
- * that holds the call for a card is handed to every slot's `held` before it is answered; a `held`
+ * with candidates hands its question card to the chat host. A stop that holds the call for a card
+ * is handed to every slot's `held` before it is answered; a `held`
  * that throws is passed over and the hold stands (a slot whose record matters records its own failure,
  * as state.ts does).
  */
@@ -294,6 +314,7 @@ export async function runGuardChecks(
   modules: Readonly<Record<PluggableGuardSlot, GuardModule>> = GUARD_MODULES
 ): Promise<GuardStop | null> {
   const stop = await firstStop(call, core, modules);
+  if (stop?.candidates) call.facts.questions?.ask(call.toolCallId, stop.candidates.questions);
   if (stop?.verdict === 'held') {
     for (const slot of GUARD_SLOTS) {
       if (isCore(slot)) continue;

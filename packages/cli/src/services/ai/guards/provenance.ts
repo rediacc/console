@@ -1,8 +1,10 @@
 /**
  * Named targets (GR4 of PLAN-sma-guardrails, Design 4): a caution, destructive or grand call runs
  * only on a target the user named in this conversation or a call of this turn created. Otherwise,
- * and when the user's words match several resources, the call does not run and the answer lists the
- * candidates from the config, built by the executor: the model writes none of it.
+ * and when the user's words match several resources, the call does not run: the executor itself
+ * builds a question card listing the candidates from the config (`GuardStop.candidates`), which the
+ * pipeline hands to the chat host to stream after the refusal, and the model writes none of it. The
+ * card's answer is a user-authored answer, so the target picked on it counts as named.
  *
  *   - Named means a whole reference token (`name`, `name:tag`, `name@machine`) compared after the
  *     ref parser's normalisation, never a substring: "database" does not name the repo `db`. A bare
@@ -18,6 +20,7 @@
  * repo it names) pass.
  */
 
+import { type AiQuestion, AiQuestionsSchema } from '@rediacc/shared/ai/question';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/resource-state.js';
@@ -76,15 +79,60 @@ function namedBy(words: readonly string[], keyOf: (ref: string) => string | unde
   return { repos, names };
 }
 
-/** The candidates an answer lists: the ones matching a user word, else every one, bounded. */
-function candidateList(all: readonly string[], matching: readonly string[]): string {
-  const shown = (matching.length > 0 ? matching : all).slice(0, CANDIDATES_MAX);
-  const more = (matching.length > 0 ? matching : all).length - shown.length;
+/** The most options one question card offers (the card schema's bound). */
+const CARD_OPTIONS_MAX = 4;
+
+/** The longest question text a card carries (the card schema's bound). */
+const CARD_QUESTION_MAX = 500;
+
+/** The label of the option that picks none of the candidates. */
+const NONE_OF_THESE = 'None of these';
+
+const pluralOf = (kind: string): string =>
+  kind.endsWith('y') ? `${kind.slice(0, -1)}ies` : `${kind}s`;
+
+/** The candidates a stop lists: the ones matching a user word, else every one, bounded. */
+function shownOf(all: readonly string[], matching: readonly string[]) {
+  const pool = matching.length > 0 ? matching : all;
+  return { shown: pool.slice(0, CANDIDATES_MAX), more: Math.max(0, pool.length - CANDIDATES_MAX) };
+}
+
+function candidateList(shown: readonly string[], more: number): string {
   if (shown.length === 0) return 'This config holds none.';
   return `The candidates in this config: ${shown.join(', ')}${more > 0 ? ` and ${more} more` : ''}.`;
 }
 
+/**
+ * The question card of a stop: which resource is meant, the candidates as options (at most four,
+ * with a way to pick none when fewer than two), the whole bounded list in the question. Null when the
+ * card would not pass the card schema.
+ */
+function questionsOf(
+  stop: { target: string; kind: string; pathKey: string; ambiguous: boolean },
+  shown: readonly string[],
+  more: number
+): AiQuestion[] | null {
+  const { target, kind, pathKey, ambiguous } = stop;
+  const asked = `The assistant asked to run "rdc ${pathKey}" on ${target}`;
+  const why = ambiguous
+    ? `${asked}, and the words so far match several ${pluralOf(kind)}.`
+    : `${asked}, which this conversation has not named.`;
+  const listed = candidateList(shown, more).replace('The candidates in this config', 'Candidates');
+  const question = `${why} Which ${kind} is meant? ${listed}`.slice(0, CARD_QUESTION_MAX);
+  const labels = shown.slice(0, CARD_OPTIONS_MAX);
+  if (labels.length < 2) labels.push(NONE_OF_THESE);
+  const questions = [
+    {
+      header: `Which ${kind}`,
+      question,
+      options: labels.map((label) => ({ label })),
+    },
+  ];
+  return AiQuestionsSchema.safeParse(questions).success ? questions : null;
+}
+
 function stopFor(
+  call: GuardCall,
   target: string,
   kind: string,
   all: readonly string[],
@@ -92,12 +140,23 @@ function stopFor(
 ): GuardStop {
   const ambiguous = matching.length > 1;
   const why = ambiguous
-    ? `The user's words match several ${kind}s and do not name ${target}`
+    ? `The user's words match several ${pluralOf(kind)} and do not name ${target}`
     : `The user has not named the ${kind} ${target} in this conversation`;
+  const { shown, more } = shownOf(all, matching);
+  const questions = questionsOf(
+    { target, kind, pathKey: call.command.pathKey, ambiguous },
+    shown,
+    more
+  );
+  const asks =
+    questions && call.facts.questions
+      ? `The executor asked the user on a question card which ${kind} is meant: end the turn and wait for the answer.`
+      : `Ask the user which ${kind} they mean.`;
   return {
     verdict: 'refused',
     code: ambiguous ? AI_TARGET_AMBIGUOUS : AI_TARGET_NOT_NAMED,
-    reason: `${why}, so the call did not run. Ask the user which ${kind} they mean. ${candidateList(all, matching)}`,
+    reason: `${why}, so the call did not run. ${asks} ${candidateList(shown, more)}`,
+    ...(questions ? { candidates: { names: shown, questions } } : {}),
   };
 }
 
@@ -112,7 +171,7 @@ function repoStop(call: GuardCall, name: string, words: readonly string[]): Guar
     .filter((k) => named.names.has(k.split(':')[0] ?? k))
     .map(display)
     .sort(byCodeUnit);
-  return stopFor(display(key), 'repository', keys.map(display).sort(byCodeUnit), matching);
+  return stopFor(call, display(key), 'repository', keys.map(display).sort(byCodeUnit), matching);
 }
 
 /** The machine or the cluster/datastore subject a call changes when it names no repo. */
@@ -151,7 +210,7 @@ function provenanceCheck(call: GuardCall): GuardStop | null {
   if (named.names.has(other.name)) return null;
   const created = turnLedgerOf(call)?.created ?? new Set<string>();
   if (created.has(other.name)) return null;
-  return stopFor(other.name, other.kind, other.all, []);
+  return stopFor(call, other.name, other.kind, other.all, []);
 }
 
 /** The `named-targets` slot (Design 1): chat only, before policy. */
