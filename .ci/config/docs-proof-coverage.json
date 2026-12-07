@@ -852,7 +852,7 @@
     "tutorial-forking.mdx:What's shared, what's yours",
     "tutorial-forking.mdx:What if the parent changes later?",
     "tutorial-forking.mdx:Disk usage stays flat",
-    "tutorial-forking.mdx:What forks do *not* inherit: secrets",
+    "tutorial-forking.mdx:What forks do *not* inherit: per-repo secrets",
     "tutorial-forking.mdx:Verify the isolation",
     "tutorial-forking.mdx:Clean up",
     "tutorial-installation.mdx:The three steps",
