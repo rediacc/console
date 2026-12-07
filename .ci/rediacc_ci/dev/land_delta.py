@@ -11,7 +11,8 @@ PURE. This module runs no git and no gate. Every fact comes in as an argument: t
 THE ORDER A LAND CALLS IT IN.
 
     marker = parse_marker(text of <git-common-dir>/rediacc-land-green.json)
-    held = blocked(leases, marker.open_delta, selects, items)        # the red limit, before any pick
+    limiting = {g: a for g, a in marker.open_delta.items() if g not in outside}  # outside_areas(...) are logged and close
+    held = blocked(leases, limiting, selects, items)                 # the red limit, before any pick
     order, linked = hold_linked(ids, links, deferred, pending, absent) # `Depends-On-Lease` and `Land-Group`, before any pick
     base = valid_base(marker, first_parent, diff_paths, selects, uncached=uncached_gates(lock rows, exempt ids))
         # carry rules unreadable: uncached = every cached gate, uncached_why says so (the whole cache drops)
@@ -22,7 +23,7 @@ THE ORDER A LAND CALLS IT IN.
     if rerun_ids(cycle): cycle = merge(cycle, judge(rerun_ids(cycle), base.known, marker.open_delta, verdicts2, rc2))
     outcome = settle(leases, cycle, selects, accept_red)              # landed / red / unjudged per lease
     areas = group_areas(cycle.new_red, leases, selects, findings, uncached=...)  # one brief(area) each
-    marker = next_marker(marker, base, head, verdicts, areas, held=[*outcome.red, *outcome.unjudged, *held])
+    marker = next_marker(marker, base, head, verdicts, areas, held=[*outcome.red, *outcome.unjudged, *held], outside=...)
     write render_marker(marker)
 
 STATUSES. The runner reports `ok`, `fail`, `skipped` and `blocked` (scripts/ci-runner/report.ts). `fail` and `skipped` are red, the two that make the runner exit 1. `blocked` and a gate the report does not name are no verdict: such a gate is unjudged, which withholds the leases that select it and never names them red.
@@ -531,11 +532,29 @@ def blocked(leases, open_delta, selects, items=None) -> dict:
 # ---------------------------------------------------------------- the green marker
 
 
-def next_marker(marker: Marker, base: Base, head, verdicts, areas=(), held=()) -> Marker:
-    """The marker a batch leaves. A gate leaves `open_delta` only when this batch's report reads it `ok` (a gate the report does not name stays open), and the batch's own areas join it. `sha` moves to `head`, with `known` rebuilt from the valid base and the report, only when `open_delta` is then empty and `held` (the red, unjudged and deferred leases) is empty too; otherwise `sha` and `known` stay as they were and only `open_delta` changes."""
+def outside_areas(open_delta, outside) -> dict:
+    """`{area: sorted gate ids}` of the rows of `open_delta` whose gate is in `outside` (`uncached_gates`): the open rows a batch reports and drops, since no lease can repair them."""
+    found: dict = {}
+    for gate, area in open_delta.items():
+        if gate in outside:
+            found.setdefault(area, []).append(gate)
+    return {area: sorted(gates) for area, gates in found.items()}
+
+
+def next_marker(
+    marker: Marker, base: Base, head, verdicts, areas=(), held=(), outside=()
+) -> Marker:
+    """The marker a batch leaves. A gate leaves `open_delta` only when this batch's report reads it `ok` (a gate the report does not name stays open), or when it is in `outside` (`uncached_gates`), and the batch's own areas join it without their `outside` gates. `sha` moves to `head`, with `known` rebuilt from the valid base and the report, only when `open_delta` is then empty and `held` (the red, unjudged and deferred leases) is empty too; otherwise `sha` and `known` stay as they were and only `open_delta` changes.
+
+    WHY `outside` (worklist #a43284ad). The free-budget worker declared a Durable Object in workers/account/wrangler*.toml for every region while only bench-eu had it deployed, so `check:ci-cf-inventory` and `check:ci-cf-inventory-readonly`, which list the live Cloudflare account, read red and opened area plan:PLAN-sma-executor-cost.md. Only a production release turns them green, no lease can, and the red limit deferred every lease whose paths select them (lease d778be9d-816, and with it the repair of family:ci-i18n that about twenty leases waited on). A gate whose verdict reads state outside the tree is reported in the batch log and its brief, never kept open."""
     verdicts = verdicts or {}
-    open_delta = {g: a for g, a in marker.open_delta.items() if verdicts.get(g) != GREEN_STATUS}
-    open_delta.update(delta_of(areas))
+    outside = frozenset(outside)
+    open_delta = {
+        g: a
+        for g, a in marker.open_delta.items()
+        if verdicts.get(g) != GREEN_STATUS and g not in outside
+    }
+    open_delta.update({g: a for g, a in delta_of(areas).items() if g not in outside})
     if open_delta or tuple(held):
         return Marker(marker.sha, dict(marker.known), open_delta)
     known = dict(base.known)

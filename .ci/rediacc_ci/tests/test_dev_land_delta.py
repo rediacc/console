@@ -669,3 +669,52 @@ def test_control_a_brief_of_a_carried_gate_has_no_outside_line():
     areas = ld.group_areas(("check:test-cli",), (CLI,), selects, uncached={"check:state"})
     assert areas[0].outside == ()
     assert not any(line.startswith("outside the tree:") for line in ld.brief(areas[0]).splitlines())
+
+
+# ---- worklist #a43284ad: a gate read outside the tree keeps no area open ----
+#
+# `check:ci-cf-inventory` read the live Cloudflare account red after the free-budget worker declared a Durable Object that only bench-eu had deployed; its area plan:PLAN-sma-executor-cost.md deferred every lease selecting it, though no lease could turn it green.
+
+CF = "check:ci-cf-inventory"
+CF_OPEN = {CF: "plan:PLAN-sma-executor-cost.md", "check:ci-i18n-hashes": "family:ci-i18n"}
+
+
+def test_outside_areas_names_only_the_open_rows_of_outside_gates():
+    assert ld.outside_areas(CF_OPEN, {CF, "check:not-open"}) == {
+        "plan:PLAN-sma-executor-cost.md": [CF]
+    }
+
+
+def test_control_outside_areas_with_no_outside_gate_is_empty():
+    assert ld.outside_areas(CF_OPEN, ()) == {}
+
+
+def test_next_marker_drops_an_open_outside_gate_that_still_reads_red():
+    marker = ld.Marker("m1", {}, dict(CF_OPEN))
+    after = ld.next_marker(
+        marker, ld.Base(), "h2", {CF: "fail", "check:ci-i18n-hashes": "fail"}, outside={CF}
+    )
+    assert after.open_delta == {"check:ci-i18n-hashes": "family:ci-i18n"}, after
+    assert after.sha == "m1", "the in-tree area still open holds the marker"
+
+
+def test_control_next_marker_keeps_an_open_red_gate_that_is_not_outside():
+    marker = ld.Marker("m1", {}, dict(CF_OPEN))
+    after = ld.next_marker(marker, ld.Base(), "h2", {CF: "fail", "check:ci-i18n-hashes": "fail"})
+    assert after.open_delta == CF_OPEN, after
+
+
+def test_next_marker_opens_no_area_row_for_a_new_outside_red_and_moves_when_nothing_else_holds():
+    lease = ld.Lease("s-9", ("workers/account/wrangler.toml",), ("c1",), ("PLAN-x.md",))
+    areas = ld.group_areas((CF,), (lease,), lambda _p: {CF}, uncached={CF})
+    assert areas[0].outside == (CF,), "the brief still names it"
+    after = ld.next_marker(ld.Marker("m1"), ld.Base(), "h2", {CF: "fail"}, areas, outside={CF})
+    assert after == ld.Marker("h2", {CF: "fail"}, {}), after
+
+
+def test_control_next_marker_opens_the_area_of_a_new_red_that_is_not_outside():
+    lease = ld.Lease("s-9", ("workers/account/wrangler.toml",), ("c1",), ("PLAN-x.md",))
+    areas = ld.group_areas((CF,), (lease,), lambda _p: {CF})
+    after = ld.next_marker(ld.Marker("m1"), ld.Base(), "h2", {CF: "fail"}, areas)
+    assert after.open_delta == {CF: "plan:PLAN-x.md"}, after
+    assert after.sha == "m1"

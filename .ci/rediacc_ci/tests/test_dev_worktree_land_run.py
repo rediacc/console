@@ -5545,6 +5545,8 @@ def test_control_the_same_batch_with_the_gate_carried_blames_the_lease_and_write
     assert runs() == [["check:state"]], "the cache answers the base, so the red reads NEW"
     assert "repair brief: area family:state" in lines, lines
     assert (repo / ".git" / run.BRIEFS_DIR / "family-state.md").is_file()
+    assert marker_of(repo)["open_delta"] == {"check:state": "family:state"}, "an in-tree red opens"
+    assert not any("read state outside the tree" in line for line in lines), lines
 
 
 def test_control_a_gate_read_outside_the_tree_that_the_picks_turn_red_still_gets_its_brief(
@@ -5560,6 +5562,11 @@ def test_control_a_gate_read_outside_the_tree_that_the_picks_turn_red_still_gets
     brief = (repo / ".git" / run.BRIEFS_DIR / "family-state.md").read_text().splitlines()
     assert "gates: check:state" in brief, brief
     assert land_delta.OUTSIDE_LINE % "check:state" in brief, "it says a lease cannot rerun it"
+    assert any(
+        line.startswith("note: new red gate(s) check:state read state outside the tree")
+        for line in lines
+    ), lines
+    assert marker_of(repo)["open_delta"] == {}, "it opens no area, so no later lease waits on it"
 
 
 def test_batch_carry_rules_that_cannot_be_read_drop_the_whole_cache(repo, tmp_path):
@@ -5573,6 +5580,66 @@ def test_batch_carry_rules_that_cannot_be_read_drop_the_whole_cache(repo, tmp_pa
         for line in lines
     ), lines
     assert runs() == [["check:a"], ["check:a"]], "fail closed: the cached gate runs on the base"
+
+
+# ---- worklist #a43284ad: an open area of a gate read outside the tree holds no lease ----
+#
+# `check:ci-cf-inventory` and `check:ci-cf-inventory-readonly` list the live Cloudflare account; after the free-budget worker landed they read red until a production release, and their area plan:PLAN-sma-executor-cost.md deferred lease d778be9d-816 and the family:ci-i18n repair behind it.
+
+OUTSIDE_OPEN = {"check:state": "plan:PLAN-sma-executor-cost.md"}
+
+
+def test_batch_an_open_area_of_a_gate_read_outside_the_tree_holds_no_lease_and_closes(
+    repo, tmp_path
+):
+    fake, _runs = fake_gates(tmp_path, rules=[("check:state", ["f2.txt"], True)], per_path=False)
+    _carry_rules(repo, exempt=["check:state"])
+    plant_marker(repo, sha="", open_delta=OUTSIDE_OPEN)
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=_carrying(fake))
+    assert not any(line.startswith("deferred:") for line in lines), lines
+    assert any(line.startswith("step picks l2 rc=0") for line in lines), lines
+    assert (repo / "f2.txt").exists(), "the lease touching the gate's inputs is picked"
+    assert (
+        "note: area plan:PLAN-sma-executor-cost.md: gate(s) check:state read state outside the tree"
+        in "\n".join(lines)
+    ), lines
+    assert any("1 red and already open (check:state)" in line for line in lines), lines
+    assert two[1].ran == FULL, "a red already open blames nobody: the tail runs"
+    assert rc == 0, lines
+    marker = marker_of(repo)
+    assert marker["open_delta"] == {}, "the outside row leaves the marker"
+    assert marker["sha"] == sh(repo, "rev-parse", "HEAD"), "nothing else held: it advances"
+
+
+def test_control_an_open_area_of_an_in_tree_gate_still_defers_the_lease(repo, tmp_path):
+    fake, _runs = fake_gates(tmp_path, rules=[("check:state", ["f2.txt"], True)], per_path=False)
+    _carry_rules(repo)
+    plant_marker(repo, sha="", open_delta=OUTSIDE_OPEN)
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=_carrying(fake))
+    assert rc == 1, lines
+    held = [line for line in lines if line.startswith("deferred: lease l2")]
+    assert held, lines
+    assert "touches the open area plan:PLAN-sma-executor-cost.md (gate(s) check:state)" in held[0]
+    assert not (repo / "f2.txt").exists(), "the held lease is not picked"
+    assert not any("read state outside the tree" in line for line in lines), lines
+    assert marker_of(repo)["open_delta"] == OUTSIDE_OPEN, "the in-tree area stays open"
+
+
+def test_batch_unreadable_carry_rules_say_so_and_every_open_area_keeps_holding(repo, tmp_path):
+    fake, _runs = fake_gates(tmp_path, rules=[("check:state", ["f2.txt"], True)], per_path=False)
+    plant_marker(repo, sha="", open_delta=OUTSIDE_OPEN)
+    two = batch_lease(repo, "l2", {"f2.txt": "x\n"})
+    rc, lines = land_batch([two[0]], gates=_carrying(fake))
+    assert rc == 1, lines
+    assert any(
+        line.startswith("note: the carry rules")
+        and "no open gate can be told to read state outside the tree" in line
+        for line in lines
+    ), lines
+    assert any(line.startswith("deferred: lease l2") for line in lines), "fail closed: it waits"
+    assert marker_of(repo)["open_delta"] == OUTSIDE_OPEN, lines
 
 
 @pytest.mark.parametrize(

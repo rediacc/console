@@ -4,7 +4,7 @@ Order: each submodule's picks, then the gitlink commit that bumps it, then the c
 
 A pick that applies to nothing (HEAD already holds its change through another commit) is skipped with `cherry-pick --skip` and recorded in the superseded ledger with the HEAD that held it, the row gc reads as landed. A single land leaves a pick it cannot settle in progress for the lead. A batch (`land_batch`) leaves none: it aborts the pick, takes the lease's own commits back with `reset --keep` once every commit since the lease began is that lease's, names the lease `deferred:` and goes on with the next one.
 
-A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease; the cached base of `<git-common-dir>/rediacc-land-green.json`, of which only the touched gates with no valid status run on the pre-pick tree; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock released, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, which moves only when no area is open and no lease is red, unjudged or held. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. No gate runs under the land lock, and a gate another land's commits touched while the run went is left to the next batch.
+A batch (`land_batch`, `--batch` and `--batch-all`) is the big-batch landing of the operator rulings of 2026-12-04, built on `land_delta` (the red delta) and `land_preflight` (the stop lines and the accept directory). Its order: the preflight, one `stop:` line per cause before any run; the red limit, which defers a lease touching an area still open in the green marker unless the batch carries that area's `Land-Repair:` lease, and never on a gate that reads state outside the tree (`land_delta.uncached_gates`), whose open row is named and dropped; the cached base of `<git-common-dir>/rediacc-land-green.json`, of which only the touched gates with no valid status run on the pre-pick tree; the picks, one generate and the shard placement, whose moved manifests the land commits; ONE cycle with the land lock released, each lease's accept commands in their package directory and one `--only <touched gates> --json --report-file` run; the tail of each green lease around one `after_picks`; the repair briefs of the new reds by area; and the marker, which moves only when no area is open and no lease is red, unjudged or held. Nothing is bisected: a new red belongs to the leases whose paths select that gate. A killed run reads UNJUDGED, never red, and the gates it left run once more. No gate runs under the land lock, and a gate another land's commits touched while the run went is left to the next batch.
 
 `execute` is the testable core: it takes the resolved plan and runs git in the directories given.
 """
@@ -3778,10 +3778,23 @@ def _land_batch_locked(leases, me, run, **kw):
                 "note: lease %s is the repair of %s by `land --queue --repair`, read like its `Land-Repair: %s` trailer"
                 % (item.plan.lease_id, area, area)
             )
+    # A gate that reads state outside the tree (`land_delta.uncached_gates`: an env entry or carry-exempt.json) holds no lease: no lease can turn it green (worklist #a43284ad). Its open row is named here and dropped from the marker this batch writes; carry rules that cannot be read tell no gate apart, so every open area keeps holding.
+    outside, carry_problem = gates.uncached()
+    if carry_problem:
+        emit(
+            "note: %s; no open gate can be told to read state outside the tree, so every open area holds its leases"
+            % carry_problem
+        )
+    outside = outside or frozenset()
+    for area, open_outside in sorted(land_delta.outside_areas(marker.open_delta, outside).items()):
+        emit(
+            "note: area %s: gate(s) %s read state outside the tree (an env entry or carry-exempt.json), which no lease can repair; it holds no lease and its row leaves the green marker in this batch"
+            % (area, ", ".join(open_outside))
+        )
     limiting = {
         gate: area
         for gate, area in marker.open_delta.items()
-        if area not in repaired and REPAIR_ALL not in repaired
+        if area not in repaired and REPAIR_ALL not in repaired and gate not in outside
     }
     for area in sorted(set(marker.open_delta.values()) - set(limiting.values())):
         emit(
@@ -3964,9 +3977,7 @@ def _land_batch_locked(leases, me, run, **kw):
         1 if withheld else 0,
         "%d withheld of %d" % (withheld, len(ids)) if withheld else "",
     )
-    areas = land_delta.group_areas(
-        cycle.new_red, delta, gates.selects, findings, uncached=gates.uncached()[0] or ()
-    )
+    areas = land_delta.group_areas(cycle.new_red, delta, gates.selects, findings, uncached=outside)
     # 6. The tail of every lease that is green, with one after-picks for the batch.
     dirty_before = _dirty_digests(live)
     ticked, failed = _batch_tail(landed, outcome, me, run, kw)
@@ -3977,8 +3988,20 @@ def _land_batch_locked(leases, me, run, **kw):
     # 7. The red delta and the green marker.
     settled = {g: s for g, s in verdicts.items() if g not in cycle.unjudged}
     after = land_delta.next_marker(
-        marker, base, judged_head, settled, areas, held=[*outcome.red, *unjudged, *held]
+        marker,
+        base,
+        judged_head,
+        settled,
+        areas,
+        held=[*outcome.red, *unjudged, *held],
+        outside=outside,
     )
+    new_outside = sorted({g for area in areas for g in area.outside})
+    if new_outside:
+        emit(
+            "note: new red gate(s) %s read state outside the tree: their brief is printed below and they open no area, so no later lease waits on them; rerun them in the checkout on the live branch"
+            % ", ".join(new_outside)
+        )
     _write_briefs(live, areas, after.open_delta, emit, delta)
     if after != marker:
         _write_marker(live, after, emit)
