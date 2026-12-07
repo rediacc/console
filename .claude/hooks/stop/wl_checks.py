@@ -3069,18 +3069,11 @@ def _same_checkout(pid, root, proc):
 
 
 def _git_out(root, *args):
-    """Stripped stdout of `git -C root <args>`, None when git fails or cannot be run."""
-    try:
-        got = subprocess.run(
-            ["git", "-C", str(root), *args],
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=20,
-        )
-    except (OSError, subprocess.SubprocessError):
+    """Stripped stdout of `git -C root <args>` through `wl_core.git_run` (20 s timeout), None when git exits non-zero, cannot be run or times out."""
+    got = C.git_run(root, args, timeout=20)
+    if got is None or got[0] != 0:
         return None
-    return got.stdout.strip()
+    return got[1].decode("utf-8", "replace").strip()
 
 
 def green_receipt_on_unpushed_head(root):
@@ -3401,19 +3394,14 @@ def red_unrouted_stop_rows(event, session_id, root):
 def land_lock_held(root):
     """True when `<git-common-dir>/rediacc-land.lock` of `root` is held: its first word names a pid that is still a running land (the file `worktree_land_run.take_land_lock` writes, live by the same `land_holder_alive` rule). A lock file that exists but cannot be read or decoded, or whose first word is no usable pid (empty, not ASCII digits, zero), is held too, since its holder cannot be shown gone; `wl_review._land_lock_live` reads it the same way. No file, a dead pid, a zombie and a pid that is no land read False."""
     try:
-        common = subprocess.run(
-            ["git", "-C", str(root), "rev-parse", "--git-common-dir"],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        ).stdout.strip()
+        got = C.git_run(root, ["rev-parse", "--git-common-dir"], timeout=10)
+        common = got[1].decode("utf-8", "replace").strip() if got and got[0] == 0 else ""
         if not common:
             return False
         words = (
             (pathlib.Path(root) / common / "rediacc-land.lock").read_text(encoding="utf-8").split()
         )
-    except (FileNotFoundError, subprocess.SubprocessError):
+    except FileNotFoundError:
         return False
     except (OSError, ValueError):
         return True

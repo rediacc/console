@@ -72,8 +72,6 @@ UNOWNED_GIT_SITES = {
     "wl_git.py": "BLOCKER: wl_git.py is outside PLAN-tooling-speed.md's Owns; run_git runs its own subprocess",
     "wl_stack.py": "BLOCKER: wl_stack.py is outside PLAN-tooling-speed.md's Owns; stack_state runs its own rev-parse",
     "wl_outcomes.py": "BLOCKER: wl_outcomes.py is outside PLAN-tooling-speed.md's Owns; commits_since runs its own git log",
-    "wl_checks.py": "BLOCKER: wl_checks.py is outside PLAN-tooling-speed.md's Owns; _git_out and land_lock_held run their own subprocess",
-    "wl_planpreflight.py": "BLOCKER: wl_planpreflight.py is outside PLAN-tooling-speed.md's Owns; _git runs its own subprocess",
 }
 
 # NON-GIT CHILDREN of run_stop that this box cannot remove, by the module that starts them. backup_lag left the list when its verdict was cached by repository state.
