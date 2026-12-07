@@ -832,10 +832,11 @@ def test_the_stop_blocks_the_claimant_then_goes_quiet_after_add(wl):
     assert "worklist.py --add deadbeef '%s'" % add in first.out
     assert "ci-trace.py --run %d --why" % RED_RUN in first.out
     assert first.decision == "block"
-    # A peer stopping now is not blocked: the claim is this session's.
+    # A peer stopping now is not blocked: the Stop hook drives only the master (operator ruling R61), so the peer's stop runs no check at all and names the master instead.
     peer = wl.run_as("cafe1234", env)
     assert "SCHEDULED RED ON MAIN, UNTRACKED" not in peer.out
-    assert "owned by session deadbeef" in peer.out, peer.out[:1500]
+    assert peer.decision == "allow", peer.out[:1500]
+    assert "is a peer, no check ran" in peer.out, peer.out[:1500]
     # Once the item exists the red is tracked; the scheduled-red block is gone (open-items holds the owner instead).
     assert wl.cli("--add", "deadbeef", add).rc == 0
     second = wl.run(env)

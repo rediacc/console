@@ -3766,6 +3766,51 @@ def _adopt_cli(argv):
     )
 
 
+MASTER_SET_USAGE = (
+    "usage: worklist.py --master-set <me>\n"
+    "  record this session as the development master, the one session the Stop hook drives "
+    "(operator ruling R61); every other session's stop exits with no block"
+)
+
+
+def _master_set_cli(argv):
+    """`--master-set <me>`: record this session as the development master (operator ruling R61, wl_master).
+
+    The explicit claim, from any state: no marker, a live master, a stale one, a defective one. It takes the role from a live master too, because the operator decides which session drives the loop and the displaced session reads the new marker in its next peer line. Refused from the landing tree (its session keeps its landing role) and from a tree with no repository, since the marker lives in the common git dir. The session written is the full id the environment names when it names one, so the Stop event's id matches it exactly.
+    """
+    import wl_master
+
+    if len(argv) != 2 or not C.PREFIX_RE.match(argv[1]):
+        _die2(MASTER_SET_USAGE)
+    me = argv[1]
+    _identity_or_die(me, _die2)
+    if len(me) < C.ME_MIN_LEN:
+        _die2("bad prefix %r: a `<me>` is at least %d characters" % (me, C.ME_MIN_LEN))
+    kind, tree = wl_master.own_tree(C.project_start())
+    if kind == wl_master.NO_REPO:
+        _die2("--master-set: no git repository above %s, so the master marker has no home" % tree)
+    if kind == wl_master.LANDING_TREE:
+        _die2(
+            "--master-set: %s is the landing tree; its session keeps the landing role and the Stop hook "
+            "already drives it. The development master is claimed from the main checkout." % tree
+        )
+    sid = C.resolve_session_id()
+    session = sid if sid and C.same_session(sid, me) else me
+    rec, problem = wl_master.read_marker(tree)
+    prev = rec["session"] if rec is not None else ""
+    if rec is not None and C.same_session(prev, session):
+        print("master: %s already (set %s by %s)" % (prev, rec.get("at", "?"), rec.get("how", "?")))
+        return
+    wl_master.write_marker(tree, session, "verb", prev=prev)
+    print(
+        "master: %s (was %s); the Stop hook now drives this session, and every other session's stop exits with no block"
+        % (
+            session,
+            prev[:8] if prev else ("a defective marker: %s" % problem if problem else "none"),
+        )
+    )
+
+
 def _reassign_cli(argv):
     """`--reassign <me> <phantom-prefix>`: take over a dead identity's work.
 
@@ -5738,6 +5783,19 @@ def main():
         return True
     if sys.argv[1:2] == ["--adopt"]:
         _adopt_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--master-set"]:
+        _master_set_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--master-status"]:
+        import wl_master
+
+        kind, tree = wl_master.own_tree(C.project_start())
+        if kind == wl_master.NO_REPO:
+            _die2(
+                "--master-status: no git repository above %s, so there is no master marker" % tree
+            )
+        print(wl_master.status_text(tree))
         return True
     if sys.argv[1:2] == ["--reassign"]:
         _reassign_cli(sys.argv[1:])

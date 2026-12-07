@@ -1331,7 +1331,7 @@ Trap-Id: compaction-orphans-your-own-items
 Enforced-By: gate:check:ci-pytest
 Residue: Any ownership rule keyed on a session id. A compaction can change that id, so identity and continuity are not the same question.
 
-The worklist blocks only on items tagged with YOUR session prefix, and CLAUDE.md is emphatic that you never tick another session's tracking. Both are right. What neither says is that **a compaction can hand one continuous conversation a new session id**, at which point the rule fires against the session's own work.
+The worklist blocks only on items tagged with YOUR session prefix (and since operator ruling R61 only the development master's stop is blocked at all; a compaction successor inherits that role from the harness's compaction evidence, `.claude/hooks/stop/wl_master.py`), and CLAUDE.md is emphatic that you never tick another session's tracking. Both are right. What neither says is that **a compaction can hand one continuous conversation a new session id**, at which point the rule fires against the session's own work.
 
 The failure does not look like a failure. The items are reported every stop under "other sessions' open items", which reads as informational; the session writes "I cannot resolve another session's items" and stops; the next stop repeats it. On 2026-09-02 four settled decisions sat that way all night. The session was not confused about the items — it had written them — it was
 confused about who it was. The operator ended it with "because of compaction, you think it's someone else items… I've never switched to another window."

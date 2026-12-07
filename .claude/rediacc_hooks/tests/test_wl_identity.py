@@ -607,6 +607,8 @@ def drive_l1(fix) -> L1Drive:
         ("--retro-brief", "--retro-brief @WHO@ early", "STOP-HOOK RETRO for session"),
         # The operator-ruling verb (agent/plans/PLAN-stop-hook-rulings-campaign.md section 2), driven in its listing mode: a bare `<me>` prints the live rulings after the same _identity_or_die its record and revoke modes run.
         ("--rule", "--rule @WHO@", "operator rulings:"),
+        # The master claim (operator ruling R61, wl_master). It WRITES the marker into the fixture's `.git`, so a foreign `<me>` must be refused before the write.
+        ("--master-set", "--master-set @WHO@", "master: "),
         # The armed-action verbs (agent/plans/PLAN-armed-actions.md AA2). --armed-start's accepted run is the before-the-fire refusal (ACCEPTED_RC), after the same _identity_or_die its start runs.
         ("--arm", "--arm @WHO@ %s --when PUSHED:head --run-cmd true" % i_arm, "armed #"),
         ("--armed-list", "--armed-list @WHO@", "PUSHED:head"),
@@ -746,6 +748,8 @@ def test_185_anti_vacuity_the_verb_list_is_derived_from_the_source_not_typed_her
         # --roundlog takes a BRANCH, not an identity: it splices the STATUS block of reports/pr-babysit-<branch>.md, a single-owner document with no per-session sections to protect. A table row would substitute @WHO@ into the branch slot and assert nothing real. It is covered where its risk actually lives instead: 19 splice controls in `wl_roundlog.py --selftest` and 11 guard cases
         # in the hook suite. IF IT EVER TAKES A `<me>`, delete this line: the exemption would then be hiding real identity handling, which is the hole this check exists to keep shut.
         "--roundlog",
+        # --master-status prints the master marker as read (wl_master.status_text). It takes no argv, writes nothing and touches no item, so there is no identity for a table row to substitute; the claim that writes the marker, --master-set, has its row. IF IT EVER WRITES ANYTHING, delete this line.
+        "--master-status",
     }
 
     # The derivation's own control. An empty or broken regex would produce an empty `verbs` and this whole case would pass by finding nothing to check, exactly the can't-fail shape it exists to prevent.

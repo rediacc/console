@@ -9,7 +9,7 @@ ONE PER SESSION, enforced at the OS level and not by convention. The lock is `<t
 
   python3 .claude/hooks/stop/wl_wake.py <me> [--minutes N] [--owed-ok '<reason>']     (always with run_in_background, and a timeout of harness_timeout_ms(N))
 
-THE ARM REFUSES WHILE STAFFING IS OWED (operator order 2026-12-06). A lead in away mode stayed inside ONE turn for about nine hours: Bash work, then `Yield`, woken by this timer and re-armed every 30 minutes. The Stop hook, the only blocking home of `ready-unstaffed` (a FLOOR check) and `writers-now-due`, never ran, so 90 landed boxes went unticked and the Promoted queue moved two boxes overnight. So an arm reads the same staffing order (`staffing_owed`) and exits OWED_RC without arming while it is non-empty, printing the order and its exits; the pause and the landing tree stand it down as they do the Stop hook. `--owed-ok '<reason>'` arms anyway and records the reason in the session's worklist store, so the escape is auditable, never silent; the Yield guard (`.claude/rediacc_hooks/guards/block_idle_with_ready_work.py`) honours that record for OWED_OK_MIN minutes. A read that fails arms (fail open) and prints why.
+THE ARM REFUSES WHILE STAFFING IS OWED (operator order 2026-12-06). A lead in away mode stayed inside ONE turn for about nine hours: Bash work, then `Yield`, woken by this timer and re-armed every 30 minutes. The Stop hook, the only blocking home of `ready-unstaffed` (a FLOOR check) and `writers-now-due`, never ran, so 90 landed boxes went unticked and the Promoted queue moved two boxes overnight. So an arm reads the same staffing order (`staffing_owed`) and exits OWED_RC without arming while it is non-empty, printing the order and its exits; the pause, a peer session (operator ruling R61, wl_master) and the landing tree stand it down as they do the Stop hook. `--owed-ok '<reason>'` arms anyway and records the reason in the session's worklist store, so the escape is auditable, never silent; the Yield guard (`.claude/rediacc_hooks/guards/block_idle_with_ready_work.py`) honours that record for OWED_OK_MIN minutes. A read that fails arms (fail open) and prints why.
 
 No environment reads: the session prefix is an argument, like every worklist verb, and the temp root comes from `tempfile`.
 """
@@ -300,7 +300,7 @@ def _seam_doc():
 def staffing_owed(me: str, root=None, session: str | None = None) -> dict:
     """What this session owes in staffing right now, from the same readers the Stop hook uses.
 
-    {"paused": bool, "stood": str, "order": str, "notes": [str]}: `order` is the `ready-unstaffed` text (worklist_messages.V_READY_UNSTAFFED over `wl_writersnow.staffing_order`, the bytes the Stop hook prints) and, when a round is due at the effort level, the `writers-now-due` text, joined by a blank line; "" when nothing is owed. `paused` is a pause (effort `off` with a `pause:` note), `stood` the landing tree or merge phase (`wl_writersnow.stand_down`); either empties `order`. Every read that fails is named in `notes` and leaves its half of the order empty, so a caller arms (fails open) and prints why.
+    {"paused": bool, "stood": str, "order": str, "notes": [str]}: `order` is the `ready-unstaffed` text (worklist_messages.V_READY_UNSTAFFED over `wl_writersnow.staffing_order`, the bytes the Stop hook prints) and, when a round is due at the effort level, the `writers-now-due` text, joined by a blank line; "" when nothing is owed. `paused` is a pause (effort `off` with a `pause:` note), `stood` a peer session (wl_master, operator ruling R61), the landing tree or the merge phase (`wl_writersnow.stand_down`); either empties `order`. Every read that fails is named in `notes` and leaves its half of the order empty, so a caller arms (fails open) and prints why.
 
     The roster is `wl_roster.live_writers_estimate`, the reading a verb with no Stop event has; a roster that cannot count names that in `notes` and orders nothing, as the Stop hook's blind roster does."""
     try:
@@ -346,6 +346,20 @@ def staffing_owed(me: str, root=None, session: str | None = None) -> dict:
     if wl_effort.paused(cfg.effort, (cfg.notes or {}).get("effort")):
         out["paused"] = True
         return out
+    # THE MASTER STAND-DOWN (operator ruling R61): staffing is the development master's duty, so a peer owes none, exactly as its Stop hook blocks on none. Read-only (`write=False`): an arm or a Yield never claims the role, the next stop does.
+    try:
+        import wl_master
+
+        verdict = wl_master.decide(session, C.project_start({"cwd": str(root)}), write=False)
+    except Exception as exc:
+        out["notes"].append(
+            "master role unreadable (%s: %s); no master stand-down applied"
+            % (type(exc).__name__, exc)
+        )
+    else:
+        if verdict.role == wl_master.PEER:
+            out["stood"] = "a peer session, not the development master (%s)" % verdict.why
+            return out
     worklist = C.worklist_for(C.project_start({"cwd": str(root)}))
     loop = None
     try:

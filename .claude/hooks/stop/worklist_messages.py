@@ -2562,6 +2562,10 @@ Session state:
                                 answer a handover; lease:<id> hands the
                                 landing of that lease to the landing tree
   --state <me>                  rewrite agent/<me>/STATE.md (body on stdin)
+  --master-set <me>             record this session as the development master,
+                                the one session the Stop hook drives (R61);
+                                every other session's stop exits unblocked
+  --master-status               print the master marker as read
   --loop <me> <next> <count> <what...>   declare a scheduled loop
 
 Plan records (W12):

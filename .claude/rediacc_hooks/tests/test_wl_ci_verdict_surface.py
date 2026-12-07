@@ -268,6 +268,8 @@ def test_the_stop_hook_shows_the_verdict_once_per_session(wl):
     assert TITLE in first.out
     second = wl.run(_stop_env())
     assert "CI VERDICT for" not in second.out, "shown once: %s" % second.out[:800]
+    # The second session takes the master role first: the Stop hook drives only the master (operator ruling R61), so a peer's stop runs no check and shows no verdict at all.
+    assert wl.cli_as("cafe1234", "--master-set", "cafe1234").rc == 0
     peer = wl.run_as("cafe1234", _stop_env())
     assert "CI VERDICT for" in peer.out, "a second session gets its own notice: %s" % peer.out[:800]
 

@@ -30,6 +30,7 @@ MODULE MAP:
     wl_checklist  the /handoff checklist gate over agent/programs/<slug>/CHECKLIST.md
     wl_checks     the static battery and the Stop orchestration (run_stop)
     wl_cli        every CLI verb but --help and --path; worklist.py delegates to it
+    wl_master     which session the hook drives: the master, the landing tree, or a peer (R61)
     worklist_messages  every user-facing string (arity-pinned by the suite)
 
 INVARIANTS THAT MUST NOT MOVE:
@@ -52,9 +53,12 @@ INVARIANTS THAT MUST NOT MOVE:
 SIBLING IMPORTS ARE PROBED, NOT ASSUMED. A top-level ImportError would crash before the fail-closed wrapper exists, print nothing to stdout, and read as ALLOW. So every sibling is imported inside a probe; a broken one is replaced by a shim whose every attribute access raises, naming EVERY broken module. Query modes that need no sibling (--path, --help) keep working, and the Stop
 path blocks loudly instead of failing open.
 
+ONE MASTER (operator ruling R61, ASKED:2026-12-07T07:45Z). The hook drives the development master and the landing tree's session only (wl_master); every other session's stop exits at `_peer_exit` with one advisory line and no block. The other hooks (pre-bash, pre-edit, pre-agent, post-tool, SessionStart, SubagentStop) still run for every session.
+
 What still allows a stop:
   1. An empty world: no open items, no pending tasks, no obligations.
   2. Removing the hook from .claude/settings.json.
+  3. A peer session: neither the development master (`worklist.py --master-set <me>` claims the role) nor the landing tree's session.
 """
 
 import contextlib
@@ -108,6 +112,7 @@ for _name in (
     "wl_planorder",
     "wl_retro",
     "wl_cli",
+    "wl_master",
     "worklist_messages",
 ):
     try:
@@ -142,6 +147,7 @@ PD = _MODS["wl_plandeps"]
 PO = _MODS["wl_planorder"]
 RT = _MODS["wl_retro"]
 CLI = _MODS["wl_cli"]
+MS = _MODS["wl_master"]
 
 # Re-exported for direct importers (the suite drives these two as library functions; keeping them on this module is part of the compatibility surface). Absent when their module is broken, which is correct: a caller gets an AttributeError naming this module instead of a silent stub.
 if "wl_checks" not in _BROKEN:
@@ -561,6 +567,34 @@ if "wl_cli" not in _BROKEN:
         CLI = _MODS["wl_cli"] = _BrokenModule("wl_cli")
 
 
+def _peer_exit(event, event_ok):
+    """Exit with no block when this stop's session is not the one the Stop hook drives (operator ruling R61, ASKED:2026-12-07T07:45Z; wl_master holds the design); return otherwise.
+
+    BEFORE every other arm of the Stop path, the broken-sibling block and the operation stand-down included: each of those blocks, and the ruling is that only the master is ever blocked. A peer still gets its `.lastevent-<me8>.json` (the liveness and roster record `--lease`, `--reassign` and the dead-session sweep read), and one advisory line that says no check ran.
+
+    Not decided, so the full battery runs as before: an unparseable payload (the battery names it), a payload with no session id, a subagent's (`agent_id`) stop, and a broken wl_master or wl_core, where `_BROKEN` blocks with the module named. A decision that raises reaches the crash handler, which blocks: an undecidable role is a hook bug, never a pass.
+    """
+    if not event_ok or not event.get("session_id") or event.get("agent_id"):
+        return
+    if "wl_master" in _BROKEN or "wl_core" in _BROKEN:
+        return
+    sid = str(event["session_id"])
+    verdict = MS.decide(sid, C.project_start(event), transcript=event.get("transcript_path"))
+    if verdict.role != MS.PEER:
+        return
+    me8 = sid[:8]
+    note = ""
+    side = _local_worklist_path(_local_project_start(event)).with_suffix(".lastevent-%s.json" % me8)
+    try:
+        side.write_text(
+            json.dumps({k: v for k, v in event.items() if k != "transcript"}, indent=2),
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        note = " (the liveness record %s was not written: %s: %s)" % (side, type(exc).__name__, exc)
+    _emit({"systemMessage": MS.peer_line(verdict, me8) + note})
+
+
 def main():
     # FIRST STATEMENT, DELIBERATELY. `claude -p` runs this hook again; the guard is the only thing that works (--settings with empty hooks does not).
     if os.environ.get("STOPHOOK_CHILD"):
@@ -590,8 +624,9 @@ def main():
     if os.environ.get("GITHUB_ACTIONS") == "true":
         sys.exit(0)
 
-    _RUN["stop"] = True
     event, event_ok = _read_event()
+    _peer_exit(event, event_ok)
+    _RUN["stop"] = True
     # _local_project_start, NOT C.project_start: this line runs BEFORE the _BROKEN fail-closed emit below, so touching a sibling here would raise out of _BrokenModule and crash the hook with nothing on stdout -- which the harness reads as ALLOW. Same reason _local_worklist_path exists.
     worklist = _local_worklist_path(_local_project_start(event))
     if _effort_off(_local_project_start(event)):

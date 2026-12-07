@@ -11,7 +11,7 @@ THE VERDICT. The newest completed `event == schedule` run per workflow, at its l
 
 THE CACHE IS SHARED. `<worklist>.schedred` beside the worklist, written atomically, read by every session in the repo, by SessionStart (cache only, zero network) and by `ci-trace.py --scheduled` (which forces a refresh and so writes it for everyone). TTL `WORKLIST_SCHED_RED_TTL_S` (900 s); an unreadable result is cached for ERROR_TTL_S so a GitHub outage costs one call per five minutes, not one per stop. With no origin slug the state is `unset`, and with no scheduled workflow discovered the answer is an empty `ok`; both make ZERO calls, which is what keeps the Stop fixtures offline.
 
-OWNERSHIP, without a message bus. An open `[ ]`/`[>]`/`[?]` item that `tracks()` the red belongs to its owner, and the `open-items` blocker already holds that owner. With no such item, a claim file (`<worklist>.schedred-claim-<stem>`, created with O_EXCL) picks ONE session to be blocked; every other session gets a once-per-run advisory. A claim goes stale when its run id is not the current red's, or when its claimant's session brief is older than SESSION_BRIEF_STALE_MIN, so a dead claimant hands the red on after 90 minutes.
+OWNERSHIP, without a message bus. An open `[ ]`/`[>]`/`[?]` item that `tracks()` the red belongs to its owner, and the `open-items` blocker already holds that owner. With no such item, a claim file (`<worklist>.schedred-claim-<stem>`, created with O_EXCL) picks ONE session to be blocked; every other session gets a once-per-run advisory. A claim goes stale when its run id is not the current red's, or when its claimant's session brief is older than SESSION_BRIEF_STALE_MIN, so a dead claimant hands the red on after 90 minutes. Since operator ruling R61 only the development master and the landing tree's session run the battery at all (wl_master), so the master takes a claim another session holds at once rather than waiting the 90 minutes out.
 
 Never raises into the Stop hook: every read failure is an `unreadable` answer, because a GitHub outage is not a reason to wedge a stop.
 
@@ -773,8 +773,23 @@ def covering_ticks(items, row):
     return out
 
 
-def _claim_stale(worklist, doc, run_id, now):
+def _master_takes(holder, me8):
+    """True when `me8` is the recorded development master and `holder` is another session (operator ruling R61): the master takes the claim at once. Only the master and the landing tree's session run the battery, so a claim held by any other session sits with one whose stop is never blocked again, and the red would wait out SESSION_BRIEF_STALE_MIN as an advisory to the one session the hook drives."""
+    import wl_master
+
+    if not me8 or not holder or C.same_session(holder, me8):
+        return False
+    kind, tree = wl_master.own_tree(C.project_start())
+    if kind == wl_master.NO_REPO:
+        return False
+    rec, _problem = wl_master.read_marker(tree)
+    return rec is not None and C.same_session(rec["session"], me8)
+
+
+def _claim_stale(worklist, doc, run_id, now, me8=""):
     if not isinstance(doc, dict) or doc.get("run") != run_id or not doc.get("sid8"):
+        return True
+    if _master_takes(str(doc["sid8"]), me8):
         return True
     try:
         import wl_store as S
@@ -791,7 +806,7 @@ def _claim_stale(worklist, doc, run_id, now):
 
 
 def claim(worklist, stem, run_id, me8, now=None):
-    """The session prefix that holds the claim on `stem`'s red `run_id`, taking it for `me8` when it is free or stale. O_EXCL create, then a re-read, so two sessions racing for it agree on one winner."""
+    """The session prefix that holds the claim on `stem`'s red `run_id`, taking it for `me8` when it is free or stale, or when `me8` is the recorded development master and another session holds it (`_master_takes`, operator ruling R61). O_EXCL create, then a re-read, so two sessions racing for it agree on one winner."""
     now = time.time() if now is None else now
     path = claim_path(worklist, stem)
     for _ in range(2):
@@ -799,7 +814,7 @@ def claim(worklist, stem, run_id, me8, now=None):
             fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
         except FileExistsError:
             doc = wl_gh.load_json(path)
-            if not _claim_stale(worklist, doc, run_id, now):
+            if not _claim_stale(worklist, doc, run_id, now, me8):
                 return str(doc.get("sid8"))
             with contextlib.suppress(OSError):
                 path.unlink()

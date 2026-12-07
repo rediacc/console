@@ -141,10 +141,15 @@ def test_a_fresh_session_inherits_the_ruling(wl):
     """The cross-session property the session-local latch lacked: a peer's first stop is silent."""
     sha = world(wl)
     peer = "cafef00d"
+    # Each fresh session takes the master role before its first stop: the Stop hook drives only the master (operator ruling R61), and a peer's stop runs no check, so its silence below would prove nothing.
+    assert wl.cli_as(peer, "--master-set", peer).rc == 0
     fired = wl.run_as(peer, NO_LATCH)
     assert NEEDLE in fired.out, wl.why("peer, unruled", "block", fired, NEEDLE)
     assert rule(wl, "submodule", "sub@%s" % sha, "KEEP").rc == 0
-    quiet(wl, wl.run_as("feedf00d", NO_LATCH), "fresh peer, ruled")
+    assert wl.cli_as("feedf00d", "--master-set", "feedf00d").rc == 0
+    ruled = wl.run_as("feedf00d", NO_LATCH)
+    assert "is a peer" not in ruled.out, "the ruled session ran as a peer: %s" % ruled.out[:300]
+    quiet(wl, ruled, "fresh peer, ruled")
 
 
 def test_a_revocation_fires_again_and_keeps_the_row(wl):

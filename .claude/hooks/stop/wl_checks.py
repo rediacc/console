@@ -8903,7 +8903,7 @@ def _stop_big_pieces(ns):
         note_read_failure("ask-refusals", exc)
     # v19 L2: identities that write to this store but have never stopped. The CLI check refuses them at the door from now on; this is the backstop for what it cannot reach -- history already written, and the deliberate hole where the environment cannot name the caller.
     #
-    # PRIORITY 1, not 2, and the reason is mechanical: OUTQ_PER_STOP is 3 and outq_drain is highest-priority-first, so a priority-2 note can still queue behind others for many stops on a busy branch. An identity split is not something to ration. REPORT-ONLY: this runs on every session's Stop path and the repair is not always this session's to make.
+    # PRIORITY 1, not 2, and the reason is mechanical: OUTQ_PER_STOP is 3 and outq_drain is highest-priority-first, so a priority-2 note can still queue behind others for many stops on a busy branch. An identity split is not something to ration. REPORT-ONLY: the phantom's items may be another session's, and that repair is not always this session's to make. Since operator ruling R61 only the development master and the landing tree's session reach this battery (wl_master); a peer's stop exits before it.
     try:
         _phantoms, _blind = phantom_identities(worklist, session_id, fold)
         _wp = str(pathlib.Path(hook_file).resolve())
