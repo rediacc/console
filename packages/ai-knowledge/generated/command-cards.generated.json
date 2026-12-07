@@ -1280,7 +1280,7 @@
         "at": "2026-12-07",
         "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
       },
-      "sourcesHash": "57f0b04af9415eb1287c2ef4db2796f589df21adc96232cf076748cfe658f26d"
+      "sourcesHash": "cdcb917735349d17d2a888f1c9b897aa08ee814e75042ba71394ae911e021bb6"
     },
     "config field list": {
       "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
@@ -1440,7 +1440,7 @@
         "at": "2026-12-07",
         "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
       },
-      "sourcesHash": "468779f80241afba0fa54b5f3d62c5e272bd6ca39c3ded728356a204c56652e1"
+      "sourcesHash": "e7ec4ddc6bf2234ba4b0a703899295aa92731d9e4de0e638f057ccb87a2d2403"
     },
     "config set": {
       "purpose": "Sets a default value such as the team, region or bridge.",
@@ -1472,7 +1472,7 @@
         "at": "2026-12-07",
         "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
       },
-      "sourcesHash": "a1e173874873d0695db0d41299a9cae90978221051279d4d3936290f06fe0eed"
+      "sourcesHash": "cd2bd7aedc42b39be4e3b99782754ee897295510486edaddbbfe9899d7b809d2"
     },
     "config show": {
       "purpose": "Shows the details of the current config.",
@@ -1504,7 +1504,7 @@
         "at": "2026-12-07",
         "sourceHash": "7ba6833259756ea3bb0accd41dae9049d973b298ad31e8d70137ff87b3b6b798"
       },
-      "sourcesHash": "2e7f047dd7c467c17750034a9fd1a4f4e912a1b2e7364fd49261967110e62bd2"
+      "sourcesHash": "0f4e801dd90bf772b220b99967fd758c327d170c192cd59165dac5fb6feae07e"
     },
     "datastore attach": {
       "purpose": "Attaches a datastore to a machine.",
@@ -4768,7 +4768,7 @@
         "at": "2026-12-07",
         "sourceHash": "209379a399405c9d219d43d9ac967cda60b4820d4518e1fdf156a83450db8455"
       },
-      "sourcesHash": "69ea147fc09175fd6721d18ed4c0cbfe88489584334d5fd5045e571e8ea495c6"
+      "sourcesHash": "9c34aa6cae4b48d334a57c9bd0db550a338fa35cf714543d3b584cc7a435da3b"
     },
     "repo secret list": {
       "purpose": "Lists the secret keys of a repository and their modes.",
@@ -4800,7 +4800,7 @@
         "at": "2026-12-07",
         "sourceHash": "209379a399405c9d219d43d9ac967cda60b4820d4518e1fdf156a83450db8455"
       },
-      "sourcesHash": "025d86812ebc7f70d4169f2b6b9fc7289bea51f96204cb7081eeef24a9c8d030"
+      "sourcesHash": "d8980ab84acf75a1833ff902d965949c34d9398ccd2b262392fddc7a2ff78490"
     },
     "repo status": {
       "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",

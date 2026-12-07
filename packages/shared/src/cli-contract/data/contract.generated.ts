@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'b815e65f33d98c5a';
+export const CLI_CONTRACT_VERSION = 'a6e11f96f3ca47d6';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "b815e65f33d98c5a",
+  "version": "a6e11f96f3ca47d6",
   "languages": [
     "ar",
     "de",
@@ -1629,18 +1629,18 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "examples": [
         {
-          "command": "rdc backup restore shop -m prod-1",
+          "command": "rdc backup restore shop@backup-1 -m prod-1",
           "values": {
-            "artifact-ref": "shop",
+            "artifact-ref": "shop@backup-1",
             "machine": "prod-1"
           },
           "descriptionKey": "commands.backup.restore.examples.basic",
           "label": "Restore a backup onto a machine."
         },
         {
-          "command": "rdc backup restore shop --as shop-restored -m prod-1 --up",
+          "command": "rdc backup restore shop@backup-1 --as shop-restored -m prod-1 --up",
           "values": {
-            "artifact-ref": "shop",
+            "artifact-ref": "shop@backup-1",
             "as": "shop-restored",
             "machine": "prod-1",
             "up": "true"
@@ -3566,19 +3566,22 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "examples": [
         {
-          "command": "rdc cluster create k8s-main --provider hetzner",
+          "command": "rdc cluster create k8s-main --provider hetzner --pool k8s:k8s-server:3",
           "values": {
             "cluster": "k8s-main",
-            "provider": "hetzner"
+            "provider": "hetzner",
+            "pool": "k8s:k8s-server:3"
           },
           "descriptionKey": "commands.cluster.create.examples.basic",
           "label": "Create a cluster on a provider."
         },
         {
-          "command": "rdc cluster create k8s-main --declare-only --control-node prod-1",
+          "command": "rdc cluster create k8s-main --declare-only --provider hetzner --pool k8s:k8s-server:3 --control-node prod-1",
           "values": {
             "cluster": "k8s-main",
             "declare-only": "true",
+            "provider": "hetzner",
+            "pool": "k8s:k8s-server:3",
             "control-node": "prod-1"
           },
           "descriptionKey": "commands.cluster.create.examples.declareOnly",
@@ -6716,11 +6719,12 @@ export const CLI_CONTRACT: CliContract = {
           "label": "Fork a datastore into a new tag."
         },
         {
-          "command": "rdc datastore fork data-1 --tag test --attach-to prod-1",
+          "command": "rdc datastore fork data-1 --tag test --attach-to prod-1 --writes local",
           "values": {
             "datastore": "data-1",
             "tag": "test",
-            "attach-to": "prod-1"
+            "attach-to": "prod-1",
+            "writes": "local"
           },
           "descriptionKey": "commands.datastore.fork.examples.andAttach",
           "label": "Fork a datastore and attach it to a machine."
@@ -13106,10 +13110,11 @@ export const CLI_CONTRACT: CliContract = {
       ],
       "examples": [
         {
-          "command": "rdc repo create shop -m prod-1",
+          "command": "rdc repo create shop -m prod-1 --size 2G",
           "values": {
             "name": "shop",
-            "machine": "prod-1"
+            "machine": "prod-1",
+            "size": "2G"
           },
           "descriptionKey": "commands.repo.create.examples.basic",
           "label": "Create a new repository on a machine."
