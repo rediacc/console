@@ -65,10 +65,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: FD1, PLAN-fu-security-now.md#FS4.
   Owns: private/renet/pkg/repodiff/classify.go, private/renet/pkg/repository/pathclass.go (new), private/renet/pkg/repository/merge_plan.go. Tests first: a writable bind mount is classed CONFIG today.
   Accept: `cd private/renet && go test ./pkg/repodiff/... ./pkg/repository/...` rc 0
-- [ ] FD3 [writer] Redact secret-bearing files by path and pattern in diff content.
+- [x] FD3 [writer] Redact secret-bearing files by path and pattern in diff content.
   Depends on: FD1.
   Owns: private/renet/pkg/repodiff/content.go, packages/cli/src/commands/repo-diff.ts. Tests first: a `.env` fixture is printed in clear today.
   Accept: `(cd private/renet && go test ./pkg/repodiff/...) && (cd packages/cli && npx vitest run src/commands)` rc 0
+    (ticked) 2026-12-07T17:58:25Z by d778be9d: box judge tick: landed commit:964b1acb4678 commit:549f3c657d07 commit:2d69ea3f1695 commit:cea01e43a79d; 2/2 clause(s) met; accept: 1 command(s) rc 0
 - [ ] FD4 [writer] Strip the fingerprint suffix from anything sent to a model or the account server (packages/cli/src/schema/fingerprint.ts:35-39, :69).
   Depends on: none.
   Owns: packages/cli/src/schema/fingerprint.ts, packages/cli/src/schema/__tests__/fingerprint.test.ts. Tests first: the outgoing stub carries the suffix today.
