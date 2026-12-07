@@ -22,6 +22,7 @@ import {
 } from '../../../packages/cli/src/services/ai/provider.js';
 import { runSmoke, type SmokeResult } from '../../../packages/cli/src/services/ai/smoke.js';
 import { configService } from '../../../packages/cli/src/services/config/config-resources.js';
+import { createSessionRedactor } from '../../../packages/cli/src/services/serve/ai-redactor.js';
 
 /** The profile's key, kept only so an error line can be redacted. */
 let profileKey: unknown;
@@ -48,7 +49,12 @@ async function pickProfile(): Promise<{ name?: string; profile?: Record<string, 
 /** The smoke, with a profile the model builder refuses answered the way the executor answers it. */
 async function smoke(profile: Record<string, unknown>): Promise<SmokeResult> {
   try {
-    return await runSmoke(createProviderModel(profile as never));
+    // The builder requires the second net (provider.ts ProviderModelOptions.secretNet); the session
+    // redactor over the current config is the one the executor's /v1/ai/test route passes.
+    const secretNet = createSessionRedactor({
+      config: (await configService.getCurrent()) as never,
+    });
+    return await runSmoke(createProviderModel(profile as never, { secretNet }));
   } catch (error) {
     if (!(error instanceof ProviderProfileError)) throw error;
     return {
