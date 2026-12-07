@@ -8,6 +8,7 @@ Nothing here starts a real gateway: the gateway cases use a fake `run.sh` and a 
 from __future__ import annotations
 
 import gc
+import hashlib
 import http.cookiejar
 import http.server
 import io
@@ -1332,3 +1333,16 @@ def test_a_fleet_probe_before_init_is_refused() -> None:
     assert drill.work is None
     with pytest.raises(RuntimeError, match="probe_env\\(\\) before init\\(\\)"):
         drill.probe_env()
+
+
+def test_raw_read_marker_names_one_command() -> None:
+    """The REDIACC_DRILL_RAW_READ value the CLI's dedicated-wrapper guard accepts: the sha256 hex of the exact command (agent-guard.ts isNamedDrillRawRead)."""
+    cmd = "docker ps"
+    want = hashlib.sha256(cmd.encode()).hexdigest()
+    assert lib.raw_read_env(cmd) == {"REDIACC_DRILL_RAW_READ": want}
+    argv = [*lib.raw_read_argv(cmd), "./rdc.sh", "term", "connect", "m", "-c", cmd]
+    assert argv[:2] == ["env", "REDIACC_DRILL_RAW_READ=" + want]
+    assert lib.strip_raw_read(argv) == (True, argv[2:])
+    assert lib.strip_raw_read(argv[2:]) == (False, argv[2:])
+    with pytest.raises(ValueError, match="does not name"):
+        lib.strip_raw_read([*lib.raw_read_argv("docker logs x"), "./rdc.sh", "-c", cmd])

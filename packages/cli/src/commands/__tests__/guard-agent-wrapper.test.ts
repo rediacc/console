@@ -7,6 +7,7 @@
  * opaque command is never refused on a guess (dedicated.ts).
  */
 
+import { createHash } from 'node:crypto';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExecuteOptions } from '../../services/executor/types.js';
@@ -63,7 +64,14 @@ import { ValidationError } from '../../utils/errors.js';
 import { registerRepoContainerCommands } from '../repo-container.js';
 import { registerTermCommands } from '../term.js';
 
-const AGENT_VARS = ['REDIACC_AGENT', 'CLAUDECODE', 'GEMINI_CLI', 'COPILOT_CLI', 'CURSOR_TRACE_ID'];
+const AGENT_VARS = [
+  'REDIACC_AGENT',
+  'CLAUDECODE',
+  'GEMINI_CLI',
+  'COPILOT_CLI',
+  'CURSOR_TRACE_ID',
+  'REDIACC_DRILL_RAW_READ',
+];
 const saved: Record<string, string | undefined> = {};
 
 function setAgent(on: boolean): void {
@@ -172,6 +180,56 @@ describe('repo exec', () => {
   it('lets an opaque agent command through', async () => {
     setAgent(true);
     await repo(['exec', 'shop:t1', '-c', 'web', '--', 'bash', 'script.sh']);
+    expect(handleError).not.toHaveBeenCalled();
+    expect(execute).toHaveBeenCalled();
+  });
+});
+
+describe('the drill harness marker: one named raw read, never a blanket bypass', () => {
+  // vm:check vmc-12071538-d68932 (2026-12-07): V1.3 proves a repository session can run `docker ps`, so the raw read is the point; the harness names that one command by its sha256 in REDIACC_DRILL_RAW_READ.
+  const digest = (cmd: string) => createHash('sha256').update(cmd).digest('hex');
+
+  it('refuses a planted raw docker read in an agent session (the control)', async () => {
+    setAgent(true);
+    await term(['shop:t1', '-c', 'docker ps']);
+    const err = caught();
+    expect(err).toBeInstanceOf(ValidationError);
+    expect((err as Error).message).toContain('rdc machine status --containers');
+  });
+
+  it('lets the one command the marker names through', async () => {
+    setAgent(true);
+    process.env.REDIACC_DRILL_RAW_READ = digest('docker ps');
+    await term(['shop:t1', '-c', 'docker ps']);
+    expect((caught() as Error).message).toBe(REACHED);
+  });
+
+  it('refuses any other command under the same marker', async () => {
+    setAgent(true);
+    process.env.REDIACC_DRILL_RAW_READ = digest('docker ps');
+    await term(['shop:t1', '-c', 'docker logs web']);
+    expect((caught() as Error).message).toContain('rdc repo logs <ref> --container web');
+  });
+
+  it('refuses under a marker that is not a digest of the command', async () => {
+    setAgent(true);
+    for (const value of ['1', '*', 'docker ps', digest('docker ps').toUpperCase()]) {
+      handleError.mockClear();
+      process.env.REDIACC_DRILL_RAW_READ = value;
+      await term(['shop:t1', '-c', 'docker ps']);
+      expect((caught() as Error).message).toContain('rdc machine status --containers');
+    }
+  });
+
+  it('applies to repo exec the same way', async () => {
+    setAgent(true);
+    const cmd = "'docker' 'logs' 'app'";
+    process.env.REDIACC_DRILL_RAW_READ = digest('docker logs app');
+    await repo(['exec', 'shop:t1', '--', 'docker', 'logs', 'app']);
+    expect((caught() as Error).message).toContain('rdc repo logs');
+    handleError.mockClear();
+    process.env.REDIACC_DRILL_RAW_READ = digest(cmd);
+    await repo(['exec', 'shop:t1', '--', 'docker', 'logs', 'app']);
     expect(handleError).not.toHaveBeenCalled();
     expect(execute).toHaveBeenCalled();
   });

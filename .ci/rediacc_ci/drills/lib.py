@@ -51,6 +51,7 @@ from rediacc_ci.ops import totp
 
 if TYPE_CHECKING:
     import http.cookiejar
+    from collections.abc import Sequence
 
 GATEWAY_START_TIMEOUT = 300
 # Health polls after `account stop` before the stack counts as still running.
@@ -82,6 +83,31 @@ def running_ips(status_json: str) -> list[str]:
 
 LICENSE_ROOT = "/var/lib/rediacc/license"
 _GUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+DRILL_RAW_READ = "REDIACC_DRILL_RAW_READ"
+
+
+def raw_read_env(command: str) -> dict[str, str]:
+    """The child environment that names `command` as a raw read the harness runs on purpose, for `rdc term connect -c`.
+
+    The CLI refuses an agent's command that only wraps a read with a dedicated rdc command (`assertNotDedicatedWrapper`, packages/cli/src/utils/agent-guard.ts), and vm:check runs in an agent session. A step whose point is the raw read (V1.3: a repository session reaches its own daemon with `docker ps`; I1.4 and K2: container state no rdc command reports) passes this on that one call. The value is the sha256 hex of the exact command, so it names that command and nothing else: a step whose read has a dedicated command uses that command instead (`rdc repo cat`, `rdc repo logs`)."""
+    return {DRILL_RAW_READ: hashlib.sha256(command.encode()).hexdigest()}
+
+
+def raw_read_argv(command: str) -> list[str]:
+    """`env <marker>` for a runner that takes only an argv: the prefix of an `rdc term connect -c <command>` argv that names `command` as the raw read it runs on purpose (`raw_read_env`)."""
+    return ["env", *("%s=%s" % kv for kv in raw_read_env(command).items())]
+
+
+def strip_raw_read(argv: Sequence[str]) -> tuple[bool, list[str]]:
+    """(marked, the argv without its `raw_read_argv` prefix). `marked` is True only when the prefix names the argv's own last word, the `-c` command; a prefix naming anything else raises ValueError, so a test's fake runner cannot pass a marker that would not exempt the command it carries."""
+    argv = list(argv)
+    if argv[:1] != ["env"]:
+        return False, argv
+    if argv[1:2] != raw_read_argv(argv[-1])[1:]:
+        raise ValueError("the raw-read marker does not name the -c command: %r" % argv[:2])
+    return True, argv[2:]
 
 
 def is_repo_guid(value: str) -> bool:

@@ -98,6 +98,8 @@ def drill_passed(name: str, count: int = 12) -> tuple[int, str]:
 TOKEN = "tok-PLANTED-7f3a9c2e1b5d4a60"
 NET = "192.168.111"
 # The CLI's redirect pattern (packages/cli/src/utils/repo-context-guard.ts FILE_WRITE_PATTERNS).
+# The V1.3 rows whose raw read is their point (the session reaches its own daemon); `renet compose -- ps` is matched by suffix, after the `cd <mount> &&`.
+RAW_READS = frozenset({"docker ps"})
 FILE_WRITE = re.compile(r"\b(cat|echo|printf|base64)\b[^|;&]*>>?\s*(?!/dev/null\b)(?!&)\S")
 BRIDGE = NET + ".1"
 WORKER = NET + ".11"
@@ -144,6 +146,18 @@ MUTANTS = {
     "write-guard-not-passed": (
         "            self._positive(ref, desc, command, WRITE_ROW_ENV)\n",
         "            self._positive(ref, desc, command)\n",
+    ),
+    "raw-read-not-passed": (
+        '        self._positive(ref, "docker ps", "docker ps", lib.raw_read_env("docker ps"))\n',
+        '        self._positive(ref, "docker ps", "docker ps")\n',
+    ),
+    "raw-read-compose-not-passed": (
+        '            self._positive(ref, "renet compose -- ps", compose_ps, lib.raw_read_env(compose_ps))\n',
+        '            self._positive(ref, "renet compose -- ps", compose_ps)\n',
+    ),
+    "refusal-on-stderr-only": (
+        "        refused = refusal_line(res.err) or refusal_line(res.out)\n",
+        "        refused = refusal_line(res.err)\n",
     ),
     "evidence-stdout-first": (
         '                evidence or (remote_evidence(res) if res is not None and not ok else "")\n',
@@ -274,6 +288,8 @@ class World(vm_check.Host):
         self.sftp_refusal = over.pop("sftp_refusal", None)
         # The live ops VM image: the CLI's file-write guard refuses `echo x > f` through `term connect` unless REDIACC_SKIP_FILE_WRITE_GUARD=1 (False: a CLI that no longer honours the variable), vi is absent, and the grand holds no compose file.
         self.write_guard_honours_skip = over.pop("write_guard_honours_skip", True)
+        # The CLI's dedicated-wrapper guard (agent-guard.ts assertNotDedicatedWrapper, since c8fa5cbacc) refuses V1.3's `docker ps` and `renet compose -- ps` in an agent session, on stdout as the live run vmc-12071538-d68932 saw it, unless REDIACC_DRILL_RAW_READ names the command by its sha256 (False: a CLI that no longer honours the marker).
+        self.dedicated_guard_honours_marker = over.pop("dedicated_guard_honours_marker", True)
         self.vi = over.pop("vi", False)
         # The vi probe's exit when vi is absent: 1 is `command -v` saying so, anything else a probe that failed.
         self.vi_probe_rc = over.pop("vi_probe_rc", 1)
@@ -799,6 +815,18 @@ class World(vm_check.Host):
     def _shell(self, ref: str, command: str, env: dict[str, str]) -> vm_check.Result:
         tag = ref.split(":", 1)[1]
         mine = self.guid(tag)
+        if command in RAW_READS or command.endswith("renet compose -- ps"):
+            named = (
+                env.get(vm_check.lib.DRILL_RAW_READ) == hashlib.sha256(command.encode()).hexdigest()
+            )
+            if not (named and self.dedicated_guard_honours_marker):
+                program = "renet" if "renet" in command else "docker"
+                return vm_check.Result(
+                    2,
+                    'Agents cannot run "%s" this way: the command only wraps a read that has a dedicated rdc command.\n\nRun this instead:\n  rdc machine status --containers\n'
+                    % program,
+                    "\u2192 Preparing CLI development build\n",
+                )
         skip = env.get(vm_check.SKIP_FILE_WRITE_GUARD) == "1" and self.write_guard_honours_skip
         if FILE_WRITE.search(command) and not skip:
             return vm_check.Result(
@@ -1283,6 +1311,40 @@ def scenario_sftp_failure_status_on_b_is_a_refusal(
     assert [r["verdict"] for r in refused] == ["ok", "ok"], refused
 
 
+def scenario_only_raw_read_rows_name_themselves(
+    m: types.ModuleType, tmp_path: pathlib.Path
+) -> None:
+    """vmc-12071538-d68932 (2026-12-07): V1.3's `docker ps` and `renet compose -- ps` were refused by the CLI's dedicated-wrapper guard. Each row's child alone carries REDIACC_DRILL_RAW_READ, naming its own command."""
+    world = make_world(tmp_path)
+    rc, out, receipt = run_check(tmp_path, world, m=m)
+    assert rc == vm_check.EXIT_VERIFIED, out
+    carried = []
+    for args, env in _rdc_envs(world):
+        marker = env.get(vm_check.lib.DRILL_RAW_READ)
+        if marker is None:
+            continue
+        assert args[:2] == ["term", "connect"], args
+        assert marker == hashlib.sha256(args[4].encode()).hexdigest(), args
+        carried.append(args[4])
+    assert carried[:1] == ["docker ps"], carried
+    assert len(carried) == 2, carried
+    assert carried[1].endswith("renet compose -- ps"), carried
+    for desc in ("docker ps", "renet compose -- ps"):
+        assert [r["verdict"] for r in _rows(receipt, "V1.3") if r["desc"] == "A: " + desc] == ["ok"]
+
+
+def scenario_an_unhonoured_raw_read_marker_is_agent_policy_refused(
+    m: types.ModuleType, tmp_path: pathlib.Path
+) -> None:
+    """The CLI writes its refusal on stdout in an agent session; vmc-12071538-d68932 read it as a plain FAILED step because only stderr was searched."""
+    world = make_world(tmp_path, dedicated_guard_honours_marker=False)
+    rc, out, receipt = run_check(tmp_path, world, m=m)
+    assert rc == vm_check.EXIT_NOT_VERIFIED, out
+    assert receipt["reason"]["class"] == "agent-policy-refused", receipt["reason"]
+    assert 'Agents cannot run "docker"' in receipt["reason"]["detail"], receipt["reason"]
+    assert world.forks_left() == []
+
+
 def scenario_an_unhonoured_write_override_is_agent_policy_refused(
     m: types.ModuleType, tmp_path: pathlib.Path
 ) -> None:
@@ -1467,6 +1529,9 @@ SCENARIOS = {
     "reuse-stale-gateway": scenario_a_gateway_older_than_the_account_worktree_is_restarted,
     "drill-env-leaks-token": scenario_no_drill_or_suite_env_carries_a_credential,
     "skip-write-guard-globally": scenario_only_write_rows_skip_the_file_write_guard,
+    "raw-read-not-passed": scenario_only_raw_read_rows_name_themselves,
+    "raw-read-compose-not-passed": scenario_only_raw_read_rows_name_themselves,
+    "refusal-on-stderr-only": scenario_an_unhonoured_raw_read_marker_is_agent_policy_refused,
     "write-guard-not-passed": scenario_only_write_rows_skip_the_file_write_guard,
     "evidence-stdout-first": scenario_remote_stderr_reaches_the_evidence,
     "no-compose-upload": scenario_compose_file_is_uploaded_into_fork_a_only,

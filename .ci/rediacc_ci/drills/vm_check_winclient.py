@@ -383,10 +383,12 @@ class WindowsClient:
                 "rdc %s on %s: ssh rc=%d: %s"
                 % (" ".join(args[:3]), self.ip, res.rc, vmc.last_lines(res.err) or "<no stderr>"),
             )
-        if refuse and res.rc != 0 and any(m in res.err for m in vmc.AGENT_REFUSALS):
+        # The CLI may write its refusal on stdout (vmc.refusal_line reads either stream).
+        refused = vmc.refusal_line(res.err) or vmc.refusal_line(res.out)
+        if refuse and res.rc != 0 and refused:
             raise vmc.NotVerifiedError(
                 "agent-policy-refused",
-                "rdc %s on the Windows client: %s" % (" ".join(args[:3]), vmc.first_line(res.err)),
+                "rdc %s on the Windows client: %s" % (" ".join(args[:3]), refused),
             )
         return res
 

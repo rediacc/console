@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { t } from '../i18n/index.js';
 import { type DedicatedContext, detectDedicated } from '../services/guard/shell/dedicated.js';
 import { ValidationError } from './errors.js';
@@ -87,6 +88,22 @@ export async function assertAgentMachineAccess(machineName: string): Promise<voi
 }
 
 /**
+ * The drill harness's marker for one raw read it runs on purpose: the sha256
+ * hex of the exact command string. vm:check and its drills prove that a
+ * repository session reaches its own daemon (`docker ps`, `renet compose -- ps`)
+ * and read container state no rdc command reports (a label, every StartedAt),
+ * so for them the raw read is the point. The value names one command, so an
+ * exported marker lets nothing else through, and a value that is not that
+ * command's digest (`1`, `*`) exempts nothing.
+ */
+export const DRILL_RAW_READ_VAR = 'REDIACC_DRILL_RAW_READ';
+
+function isNamedDrillRawRead(command: string): boolean {
+  const named = process.env[DRILL_RAW_READ_VAR];
+  return !!named && named === createHash('sha256').update(command).digest('hex');
+}
+
+/**
  * Refuse an agent's free-form shell command that only wraps a read with a
  * dedicated rdc command (PLAN-sma-guardrails GR17, R18), naming the command
  * `detectDedicated` returns. `context` is where the command runs: `repo` for a
@@ -99,6 +116,7 @@ export function assertNotDedicatedWrapper(command: string, context: DedicatedCon
   if (!isAgentEnvironment()) return;
   const verdict = detectDedicated(command, { context });
   if (verdict.kind !== 'refused') return;
+  if (isNamedDrillRawRead(command)) return;
   throw new ValidationError(
     t('errors.agent.dedicatedWrapper', { program: verdict.program, dedicated: verdict.dedicated })
   );

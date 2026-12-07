@@ -32,7 +32,7 @@ PHASES. There are two sides, the trigger's `renet` and `account` (`rediacc_ci.pr
 KEEP GOING. A finding in a phase step ends neither the phase nor the run: each phase step runs through `_guarded`, and a step that failed or could not judge is BROKEN; a later step whose `_ONLY_DEPS` prerequisites name a broken step is recorded as a skip row (`skipped: needs <id>, which failed`, `which could not judge (<class>: ...)` or `which was skipped (needs <id>)`, a failed prerequisite named before a skipped one) and does not run, and is broken in turn, so a chain of prerequisites skips to its end; every other step runs. So a failed V1.1 skips V1.2-V1.7 and the extra drills that need its forks, a P5 that cannot judge skips every step that needs the parent, and U1 and the steps that need neither still run. The verdict is unchanged in kind: any failed row makes the run FAILED, and its reason names the first failed row and counts the others by id; with no failed row the first could-not-judge class is the reason, and later classes are appended to its detail. P0-P4 and A0 are the run's preconditions, so a NotVerifiedError there, an interrupt or a crash still ends the run.
   T   in `finally`, also after SIGINT and SIGTERM (a handler raises `RunInterruptedError`): `vscode cleanup`, `repo delete` of this run's forks (unless X already tore them down), a `repo list` proving neither tag remains, the purge of the deleted forks' licence state (`lib.purge_license_state_script` through `term connect <worker> -c`, which first proves renet no longer lists the guid: renet keeps a deleted repo's blobs and `license renew` retries every one), `ops down` only for a fleet this run started, then the lock. The P5 sweep purges the licence state of the stale forks it deletes the same way. Leftovers turn a VERIFIED run into NOT_VERIFIED `teardown-failed`; a FAILED run stays FAILED and its detail lists them. A gateway A0 started is detached and stays up.
 
-THE RULES. Every VM action goes through `./rdc.sh`. Nothing here sets or clears REDIACC_AGENT, CLAUDECODE or REDIACC_ALLOW_*: a verb the CLI's agent guard refuses makes the run NOT_VERIFIED `agent-policy-refused` with the refusal's first line (inside a phase step the run goes on with the steps that do not need that one, KEEP GOING). The one guard variable set is REDIACC_SKIP_FILE_WRITE_GUARD=1, and only on the child of a V1.3 write row: the CLI's file-write guard (packages/cli/src/utils/repo-context-guard.ts) refuses `echo x > f` through `term connect` in an agent session with "File write detected", and that variable is its documented usability override (docs/environment-variables.md), not a security boundary. The raw `ssh` probes and the `sftp -b` leg are built from the constants below, the leg under `-F` with a config built from the alias block `vscode connect` wrote. Nothing is uploaded with scp. Suites and drills run under this process's environment with DRILL_ENV_SCRUB removed, never under `child_env()`, so a declared keyring skip (DRILL_EXPECT_NO_KEYRING) cannot turn into a pass and the minted token never reaches a drill.
+THE RULES. Every VM action goes through `./rdc.sh`. Nothing here sets or clears REDIACC_AGENT, CLAUDECODE or REDIACC_ALLOW_*: a verb the CLI's agent guard refuses makes the run NOT_VERIFIED `agent-policy-refused` with the refusal's first line (inside a phase step the run goes on with the steps that do not need that one, KEEP GOING). The guard variables set are REDIACC_DRILL_RAW_READ, only on the child of a row whose raw read is its point (V1.3 `docker ps` and `renet compose -- ps`, I1.4, K2), naming that one command by its sha256 (`lib.raw_read_env`) so the CLI's dedicated-wrapper guard lets it through, and REDIACC_SKIP_FILE_WRITE_GUARD=1, only on the child of a V1.3 write row: the CLI's file-write guard (packages/cli/src/utils/repo-context-guard.ts) refuses `echo x > f` through `term connect` in an agent session with "File write detected", and that variable is its documented usability override (docs/environment-variables.md), not a security boundary. The raw `ssh` probes and the `sftp -b` leg are built from the constants below, the leg under `-F` with a config built from the alias block `vscode connect` wrote. Nothing is uploaded with scp. Suites and drills run under this process's environment with DRILL_ENV_SCRUB removed, never under `child_env()`, so a declared keyring skip (DRILL_EXPECT_NO_KEYRING) cannot turn into a pass and the minted token never reaches a drill.
 
 VERDICTS. VERIFIED exit 0 (assertions ran, none failed, every required phase ran, teardown clean); FAILED exit 1 (an assertion failed); NOT_VERIFIED exit 77 (the check could not judge). A required phase whose steps did not all run ok, with no other finding, is NOT_VERIFIED `phase-not-run`. A run that recorded no assertion is never VERIFIED. `--selftest` touches no machine: it feeds one planted failing assertion through the same `verdict` the real run uses and exits non-zero, printing "selftest fired as designed" only when that verdict came out FAILED.
 
@@ -1620,6 +1620,14 @@ def is_ops_vm_ip(ip: str) -> bool:
     return ".".join(parts[:3]) == OPS_VM_NETWORK
 
 
+def refusal_line(text: str) -> str:
+    """The first line of `text` carrying an AGENT_REFUSALS marker, stripped; "" when none does."""
+    for line in text.splitlines():
+        if any(m in line for m in AGENT_REFUSALS):
+            return line.strip()
+    return ""
+
+
 def first_line(text: str) -> str:
     for line in text.splitlines():
         if line.strip():
@@ -2233,10 +2241,12 @@ class VmCheck:
         env = self.child_env()
         env.update(extra_env or {})
         res = self.host.run([self.rdc_sh, *args], env=env, timeout=timeout)
-        if refuse and res.rc != 0 and any(m in res.err for m in AGENT_REFUSALS):
+        # In an agent session the CLI writes its error as JSON on stdout, so a refusal is looked for on both streams (vmc-12071538-d68932 read a stdout refusal as a plain step failure).
+        refused = refusal_line(res.err) or refusal_line(res.out)
+        if refuse and res.rc != 0 and refused:
             raise NotVerifiedError(
                 "agent-policy-refused",
-                "rdc %s: %s" % (" ".join(args[:3]), first_line(res.err)),
+                "rdc %s: %s" % (" ".join(args[:3]), refused),
             )
         return res
 
@@ -4233,9 +4243,11 @@ class VmCheck:
         ):
             self._positive(ref, desc, command, WRITE_ROW_ENV)
         self._positive(ref, "chmod 600 in the mount", "chmod 600 %s/vmc-mount" % mnt)
-        self._positive(ref, "docker ps", "docker ps")
+        # Both reads are the point of their rows (the session reaches its own daemon), so each names itself to the CLI's dedicated-wrapper guard (lib.raw_read_env).
+        self._positive(ref, "docker ps", "docker ps", lib.raw_read_env("docker ps"))
         if self._upload_compose(ref):
-            self._positive(ref, "renet compose -- ps", "cd %s && renet compose -- ps" % mnt)
+            compose_ps = "cd %s && renet compose -- ps" % mnt
+            self._positive(ref, "renet compose -- ps", compose_ps, lib.raw_read_env(compose_ps))
         else:
             self.record(
                 "V1.3", "A: renet compose -- ps not run: no compose file in the mount", None
