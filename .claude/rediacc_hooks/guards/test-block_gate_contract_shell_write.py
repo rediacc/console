@@ -54,7 +54,7 @@ IMPORTER = ".claude/rediacc_hooks/tests/test_importer.py"
 SIBLING = ".claude/rediacc_hooks/tests/hand_sibling.py"
 TRACKED_SIBLING = ".claude/rediacc_hooks/tests/kept_sibling.py"
 IMPORTER_OK = ".claude/rediacc_hooks/tests/test_importer_ok.py"
-# #a43284ad: an import runs a module's top level only. LATENT writes gates.lock.json inside a function its `__main__` block calls; EAGER calls the same function at import time.
+# #a43284ad: an import runs a module's top level only. The rows run from the checkout root, where scripts/ci-runner/ exists, so the directory rule of `_lands` (#0003ec58) does not decide them. LATENT writes gates.lock.json inside a function its `__main__` block calls; EAGER calls the same function at import time.
 _LATENT_DEF = (
     'LOCK = "scripts/ci-runner/' + 'gates.lock.json"\n\n\n'
     'def regen():\n    open(LOCK, "w").write("[]")\n\n\n'
@@ -233,16 +233,16 @@ SCRIPTS = [
     ),
     (
         "an import of a module whose write sits in an uncalled function",
-        here('cd scripts && python3 -c "import time; import latent; print(time.time())"'),
+        here('python3 -c "import time; import scripts.latent; print(time.time())"'),
         False,
     ),
     ("that module as a submodule import", here("python3 -c 'from scripts import latent'"), False),
-    ("that module run with -m", here("cd scripts && python3 -m latent"), True),
+    ("that module run with -m", here("python3 -m scripts.latent"), True),
     ("that module through runpy", here(runpy_of(LATENT)), True),
     ("that module run by path", here("python3 " + LATENT), True),
     (
         "an import of a module calling the writer at import",
-        here("cd scripts && python3 -c 'import eager'"),
+        here("python3 -c 'import scripts.eager'"),
         True,
     ),
 ]
