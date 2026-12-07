@@ -84,6 +84,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Context, Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
+import type { ApprovalState } from '../ai/approvals.js';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
@@ -570,6 +571,8 @@ export function registerAiRoutes(
     if (io.continuation) messages.push({ role: 'user', content: io.continuation });
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();
+    // The state of each call this turn held for a card, by tool call id, until its token records it.
+    const heldStates = new Map<string, ApprovalState>();
     restoreAllowances(session, body);
     const stored = chatResultsOf(session, body.conversationId).list();
     const host: ChatToolHost = {
@@ -583,8 +586,16 @@ export function registerAiRoutes(
         turn.timing,
         turnIntents(io.emitLine)
       ),
-      // What this executor heard of the conversation, never the page's history (HeardConversations).
-      facts: heard.factsOf(session.handle.principal.orgId, body.conversationId, turnIdOf(body)),
+      // What this executor heard of the conversation, never the page's history (HeardConversations),
+      // and the approval tokens' record of target state (guards/state.ts, GR25).
+      facts: {
+        ...heard.factsOf(session.handle.principal.orgId, body.conversationId, turnIdOf(body)),
+        approvalState: {
+          held: (toolCallId, state) => heldStates.set(toolCallId, state),
+          approved: (command) =>
+            ai.approvals.approvedState?.(session.handle.principal, body.conversationId, command),
+        },
+      },
     };
     const { principal } = session.handle;
     const emit = (event: AiEvent): void => {
@@ -647,7 +658,13 @@ export function registerAiRoutes(
       abortSignal: io.signal,
       emit,
       issueApproval: ({ toolCallId, command }) =>
-        ai.approvals.issue(principal, body.conversationId, toolCallId, command),
+        ai.approvals.issue(
+          principal,
+          body.conversationId,
+          toolCallId,
+          command,
+          heldStates.get(toolCallId)
+        ),
       ...form.issuer,
       onModelCall: usage.take,
     });

@@ -25,10 +25,6 @@
  * user turns or no conversation (a null `turnId` or `requestIdOf`, as `NO_CONVERSATION_FACTS`
  * carries) keeps no ledger: the guard passes its calls.
  *
- * The guard also tells every registered sighting observer about each call before policy runs
- * ({@link onCallSighted}), whatever the host: the state digest (state.ts, GR25) records the state a
- * call's target had when it was first seen, which is when its approval card was asked.
- *
  * RAM only and bounded: the oldest turn's ledger is dropped first.
  */
 
@@ -154,16 +150,6 @@ export function createdRefOf(call: Pick<GuardCall, 'entry' | 'command'>): string
   return null;
 }
 
-/** Receives each call the pipeline sees, before policy. */
-export type CallSightingObserver = (call: GuardCall) => void | Promise<void>;
-
-const observers = new Set<CallSightingObserver>();
-
-/** Register an observer of every call the pipeline sees before policy (state.ts uses it). */
-export function onCallSighted(observer: CallSightingObserver): void {
-  observers.add(observer);
-}
-
 /**
  * The earlier outcome of a call, as the text the model reads in place of a second run. The output is
  * quoted whole as the run's view left it (tool-results.ts), fence included, so tool output stays
@@ -176,8 +162,7 @@ function replayReason(recorded: { requestId: string; result: AiToolResult }): st
   return `${said} The earlier run ended ${result.status} with exit code ${result.exitCode}. Its output:\n${result.output}`;
 }
 
-async function repeatCheck(call: GuardCall): Promise<GuardStop | null> {
-  for (const observer of observers) await observer(call);
+function repeatCheck(call: GuardCall): GuardStop | null {
   if (!changesState(call)) return null;
   const ledger = turnLedgerOf(call);
   if (!ledger) return null;

@@ -1,39 +1,36 @@
 /**
  * State-bound approvals (GR25 of PLAN-sma-guardrails, Design 12): an approval covers the target as
- * it was when the card was asked. The guard records a digest of the resolved target's state when a
- * call is first seen, before policy and before any hold (the sighting, through the turn ledger's
- * `onCallSighted`), and at execution, after the mode's hold and its grant, it reads the state again.
+ * it was when the card was asked. When any slot holds a state-changing call for a card, this guard's
+ * `held` reads the resolved target's state and hands its digest to the chat host
+ * (`AiConversationFacts.approvalState`), which records it on the approval token the card gets
+ * (approvals.ts `ApprovalState`); the approval's grant carries it. At execution, after the mode's hold
+ * spent that grant, the guard reads the state again and compares it with the one the token recorded.
  * When the digest moved, the call does not run: it is held with the new facts, so the user is asked
- * again on a fresh card, and the new state becomes the one the next approval covers.
+ * again on a fresh card whose token records the new state.
  *
  * The digest covers what the config says of the target: whether it exists, its GUID (a repo deleted
  * and created again under the same name is another repo), original or fork, and its machine; for a
  * machine target, whether the machine is still in the config. Whether a repo runs is read through a
- * {@link RunStateReader}; the registered guard has no live source for it yet and reads `unknown`.
+ * {@link RunStateReader}. The registered guard reads `unknown`: the executor has no running or
+ * stopped source short of a remote `renet list all` job per read (machine/machine-status.ts
+ * `fetchMachineStatus`, one SSH job that also reads the CLI's own config rather than the session's),
+ * so a live reader would cost a machine round trip on every hold and every approved run.
  *
- * A sighting is bound like the grant it guards: to the principal and the hash of the exact argv
- * (approvals.ts `argvHashOf`), not to the tool call id, so a model that asks again under a new id
- * after the approval still meets the state the approval saw. The first sighting since the last run
- * of that argv is the one compared; a sighting that is missing (expired, or dropped at the bound)
- * holds the call with the current facts rather than letting it through. RAM only.
+ * A state that cannot be read at the hold is recorded as unreadable, a digest no later read matches,
+ * so the approved run is refused rather than let through. A call no approval stands behind (Skip
+ * mode, an allowance, a token issued with no state such as an `ask_form` card) is not compared.
  */
 
 import { createHash } from 'node:crypto';
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/resource-state.js';
-import { APPROVAL_TTL_MS, argvHashOf } from '../approvals.js';
-import { changesState, onCallSighted } from './ledger.js';
+import type { ApprovalState } from '../approvals.js';
+import { changesState } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 
 /** The code of a call whose target changed since its approval was asked; nothing ran. */
 export const AI_STATE_MOVED = 'AI_STATE_MOVED';
-
-/** How long a sighting waits: a pending approval's life plus its grant's. */
-export const SIGHTING_TTL_MS = 2 * APPROVAL_TTL_MS;
-
-/** Sightings kept at once; the oldest is dropped first. */
-const SIGHTINGS_MAX = 10_000;
 
 /** Whether a repo runs, as a live read reports it. */
 export type RunState = 'running' | 'stopped' | 'unknown';
@@ -108,77 +105,47 @@ function told(state: TargetState): string {
   return `${state.target} ${what}${guid}${runs}`;
 }
 
-interface Sighting {
-  digest: string;
-  state: TargetState;
-  expiresAtMs: number;
-}
+/** The digest recorded for a target whose state could not be read at the hold; no read matches it. */
+const UNREADABLE = 'unreadable';
 
-/** Every guard instance's sightings, so a test can start from none. */
-const stores = new Set<Map<string, Sighting>>();
-
-/** Forget every sighting (tests). */
-export function clearStateSightings(): void {
-  for (const store of stores) store.clear();
+/** The approval state of a target, as the token records it. */
+export function approvalStateOf(state: TargetState): ApprovalState {
+  return { digest: stateDigestOf(state), said: told(state) };
 }
 
 /**
- * The `state-digest` slot for a run-state reader, with its own sighting store: it records each
- * state-changing call's first sighting and compares at execution.
+ * The `state-digest` slot for a run-state reader: `held` records the state of a held call's target
+ * for its card's token, and `check` compares it with the state at execution.
  */
 export function stateDigestGuard(readRun: RunStateReader = UNKNOWN_RUN_STATE): GuardModule {
-  const sightings = new Map<string, Sighting>();
-  stores.add(sightings);
-  const keyOf = (call: GuardCall): string =>
-    [call.principal.orgId, call.principal.userId, argvHashOf(call.command)].join('\u0000');
-  const live = (call: GuardCall): Sighting | undefined => {
-    const key = keyOf(call);
-    const found = sightings.get(key);
-    if (found && found.expiresAtMs <= call.facts.now()) {
-      sightings.delete(key);
-      return undefined;
-    }
-    return found;
-  };
-  const record = (call: GuardCall, state: TargetState): void => {
-    const key = keyOf(call);
-    sightings.delete(key);
-    sightings.set(key, {
-      digest: stateDigestOf(state),
-      state,
-      expiresAtMs: call.facts.now() + SIGHTING_TTL_MS,
-    });
-    for (const oldest of sightings.keys()) {
-      if (sightings.size <= SIGHTINGS_MAX) break;
-      sightings.delete(oldest);
-    }
-  };
-
-  onCallSighted(async (call) => {
-    if (!changesState(call) || live(call)) return;
-    const state = await targetStateOf(call, readRun);
-    if (state) record(call, state);
-  });
-
   return {
     slot: 'state-digest',
+    async held(call): Promise<void> {
+      const host = call.facts.approvalState;
+      if (!host || !changesState(call)) return;
+      let state: TargetState | null;
+      try {
+        state = await targetStateOf(call, readRun);
+      } catch (error) {
+        const why = error instanceof Error ? error.message : String(error);
+        host.held(call.toolCallId, {
+          digest: UNREADABLE,
+          said: `its state could not be read (${why})`,
+        });
+        return;
+      }
+      if (state) host.held(call.toolCallId, approvalStateOf(state));
+    },
     async check(call): Promise<GuardStop | null> {
       if (!changesState(call)) return null;
+      const approved = call.facts.approvalState?.approved(call.command);
+      if (approved === undefined) return null;
       const now = await targetStateOf(call, readRun);
-      if (now === null) return null;
-      const seen = live(call);
-      if (seen && seen.digest === stateDigestOf(now)) {
-        sightings.delete(keyOf(call));
-        return null;
-      }
-      record(call, now);
-      const before = seen
-        ? `When the approval was asked, ${told(seen.state)}.`
-        : 'The executor holds no record of the state the approval saw.';
+      if (now === null || stateDigestOf(now) === approved.digest) return null;
       return {
         verdict: 'held',
         code: AI_STATE_MOVED,
-        reason: `The target changed since this call was approved, so it did not run. ${before} Now ${told(now)}. The user approves again with these facts.`,
+        reason: `The target changed since this call was approved, so it did not run. When the approval was asked, ${approved.said}. Now ${told(now)}. The user approves again with these facts.`,
       };
     },
   };

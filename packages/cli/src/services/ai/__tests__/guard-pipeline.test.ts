@@ -499,4 +499,40 @@ describe('the registry', () => {
     expect(stop).toEqual({ verdict: 'refused', code: 'X', reason: 'stop' });
     expect(order).toEqual(GUARD_SLOTS.slice(0, GUARD_SLOTS.indexOf('shell') + 1));
   });
+
+  it("a hold is handed to every slot's held before it is answered, a throwing one passed over; a refusal is not (control)", async () => {
+    const call = { facts: NO_CONVERSATION_FACTS } as GuardCall;
+    const run = async (verdict: 'held' | 'refused') => {
+      const seen: string[] = [];
+      const modules = Object.fromEntries(
+        (Object.keys(GUARD_MODULES) as PluggableGuardSlot[]).map((slot) => [
+          slot,
+          {
+            slot,
+            held: () => {
+              seen.push(slot);
+              if (slot === 'repeat') throw new Error('planted');
+            },
+          },
+        ])
+      ) as unknown as typeof GUARD_MODULES;
+      const stop = await runGuardChecks(
+        call,
+        {
+          decide: () => Promise.resolve(null),
+          'mode-hold': () => Promise.resolve({ verdict, code: 'H', reason: 'stop' }),
+        },
+        modules
+      );
+      return { stop, seen };
+    };
+    const held = await run('held');
+    expect(held.stop).toEqual({ verdict: 'held', code: 'H', reason: 'stop' });
+    expect(held.seen).toEqual(
+      GUARD_SLOTS.filter((slot) => !CORE_GUARD_SLOTS.includes(slot as never))
+    );
+    const refused = await run('refused');
+    expect(refused.stop).toMatchObject({ verdict: 'refused' });
+    expect(refused.seen).toEqual([]);
+  });
 });

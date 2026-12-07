@@ -153,6 +153,9 @@ function upEachTurn(): MockLanguageModelV4 {
   });
 }
 
+/** Each token the fake ledger issued, with the state it was asked to record. */
+let issued: { toolCallId: string; state: unknown }[];
+
 function app(model: MockLanguageModelV4): Hono {
   const deps: ServeDeps = {
     mode: 'container',
@@ -198,7 +201,10 @@ function app(model: MockLanguageModelV4): Hono {
       },
       approvals: {
         submit: () => Promise.resolve({ ok: true }),
-        issue: (_p, _c, toolCallId) => `tok-${toolCallId}`,
+        issue: (_p, _c, toolCallId, _command, state) => {
+          issued.push({ toolCallId, state });
+          return `tok-${toolCallId}`;
+        },
         takeGrant: () => false,
         revokeGrant: () => undefined,
       },
@@ -236,6 +242,7 @@ const CARD = [
 ];
 
 beforeEach(() => {
+  issued = [];
   guardFacts = [];
   vi.spyOn(GUARD_MODULES['named-targets'], 'check').mockImplementation((call) => {
     guardFacts.push(call.facts);
@@ -367,5 +374,22 @@ describe("the chat route's conversation facts", () => {
       await chat(hono, { conversationId: 'conv-6', messages: [{ role: 'user', content: 'hi' }] })
     ).toBe(200);
     expect(lastFacts().userTexts).toEqual(['hi']);
+  });
+
+  it("records the held call's target state on the approval token its card gets", async () => {
+    const hono = app(upEachTurn());
+    expect(
+      await chat(hono, {
+        conversationId: 'conv-s',
+        messages: [{ role: 'user', content: 'bring shop:trial up' }],
+      })
+    ).toBe(200);
+    expect(issued).toHaveLength(1);
+    expect(issued[0]?.toolCallId).toBe('up-1');
+    expect(issued[0]?.state).toMatchObject({
+      digest: expect.stringMatching(/^[0-9a-f]{64}$/),
+      said: expect.stringContaining('shop:trial is a fork on m1'),
+    });
+    expect(typeof lastFacts().approvalState?.approved).toBe('function');
   });
 });

@@ -19,6 +19,12 @@
  *     tool call, which only its holder knows) answers `AI_APPROVAL_ANSWERED` naming the earlier
  *     answer, so a second click explains that the call was already answered and runs once.
  *
+ * A token also records the state of the held call's target when its card was asked ({@link
+ * ApprovalState}, guards/state.ts, GR25 of PLAN-sma-guardrails): the approval's grant carries it, and
+ * the call that spends the grant reads it once ({@link AiApprovals.approvedState}), so the executor
+ * runs the call only on the target the user approved. A token issued with no state (an `ask_form`
+ * card) binds none.
+ *
  * Everything is RAM only: an executor restart forgets every pending token and grant, which fails
  * closed (the page asks again).
  */
@@ -70,6 +76,19 @@ export function argvHashOf(command: AiApprovalCommand): string {
     .digest('hex');
 }
 
+/** The state of a held call's target an approval token records (guards/state.ts `stateDigestOf`). */
+export interface ApprovalState {
+  /** The digest of the target's state: exists, GUID, original or fork, machine, running or stopped. */
+  readonly digest: string;
+  /** The same state as the sentence the refusal of a moved target reads. */
+  readonly said: string;
+}
+
+/** Drop the entries of `map` whose expiry has passed. */
+function dropExpired(map: Map<string, { expiresAtMs: number }>, now: number): void {
+  for (const [key, entry] of map) if (entry.expiresAtMs <= now) map.delete(key);
+}
+
 const principalKeyOf = (principal: SessionPrincipal): string =>
   `${principal.orgId}\u0000${principal.userId}`;
 
@@ -80,7 +99,15 @@ interface PendingApproval {
   conversationId: string;
   toolCallId: string;
   argvHash: string;
+  /** The state of the held call's target when the card was asked; absent when the issuer recorded none. */
+  state?: ApprovalState;
   expiresAtMs: number;
+}
+
+/** An approved grant: its expiry, and the state its token recorded. */
+interface Grant {
+  expiresAtMs: number;
+  state?: ApprovalState;
 }
 
 /** A redeemed token: its bindings and the answer it carried, until it expires. */
@@ -94,12 +121,13 @@ interface SpentApproval {
 
 /** The ledger seam the routes and the chat tools use. */
 export interface AiApprovals {
-  /** Issue the single-use token of one held tool call. */
+  /** Issue the single-use token of one held tool call, recording its target's state when given. */
   issue(
     principal: SessionPrincipal,
     conversationId: string,
     toolCallId: string,
-    command: AiApprovalCommand
+    command: AiApprovalCommand,
+    state?: ApprovalState
   ): string;
   /** Redeem one answer: verify the token's bindings, spend it, and grant an approved command once. */
   submit(answer: AiApprovalSubmit): Promise<AiApprovalVerdict>;
@@ -115,6 +143,15 @@ export interface AiApprovals {
     conversationId: string,
     command: AiApprovalCommand
   ): void;
+  /**
+   * The state the token behind the grant this command last spent recorded, read once; undefined when
+   * no grant was spent for it or its token recorded none. Absent on a ledger that binds no state.
+   */
+  approvedState?(
+    principal: SessionPrincipal,
+    conversationId: string,
+    command: AiApprovalCommand
+  ): ApprovalState | undefined;
 }
 
 export class AiApprovalLedger implements AiApprovals {
@@ -122,8 +159,10 @@ export class AiApprovalLedger implements AiApprovals {
   private readonly pending = new Map<string, PendingApproval>();
   /** Pending token hashes per principal, oldest first, so the per-principal cap needs no full scan. */
   private readonly pendingByPrincipal = new Map<string, Set<string>>();
-  /** Approved grants by (principal, conversation, argv hash), with their expiry. */
-  private readonly grants = new Map<string, number>();
+  /** Approved grants by (principal, conversation, argv hash), with their expiry and recorded state. */
+  private readonly grants = new Map<string, Grant>();
+  /** The recorded state of each spent grant by the same key, until its one read or its expiry. */
+  private readonly spentStates = new Map<string, Grant>();
   /** Redeemed tokens by the hex SHA-256 of the token. */
   private readonly spent = new Map<string, SpentApproval>();
 
@@ -132,8 +171,9 @@ export class AiApprovalLedger implements AiApprovals {
   private sweep(): void {
     const now = this.now();
     for (const [key, entry] of this.pending) if (entry.expiresAtMs <= now) this.dropPending(key);
-    for (const [key, expiresAtMs] of this.grants) if (expiresAtMs <= now) this.grants.delete(key);
-    for (const [key, entry] of this.spent) if (entry.expiresAtMs <= now) this.spent.delete(key);
+    dropExpired(this.grants, now);
+    dropExpired(this.spentStates, now);
+    dropExpired(this.spent, now);
   }
 
   private grantKey(
@@ -165,7 +205,8 @@ export class AiApprovalLedger implements AiApprovals {
     principal: SessionPrincipal,
     conversationId: string,
     toolCallId: string,
-    command: AiApprovalCommand
+    command: AiApprovalCommand,
+    state?: ApprovalState
   ): string {
     this.sweep();
     this.dropOldestOf(principalKeyOf(principal));
@@ -184,6 +225,7 @@ export class AiApprovalLedger implements AiApprovals {
       conversationId,
       toolCallId,
       argvHash: argvHashOf(command),
+      ...(state ? { state } : {}),
       expiresAtMs: this.now() + APPROVAL_TTL_MS,
     });
     return token;
@@ -251,11 +293,17 @@ export class AiApprovalLedger implements AiApprovals {
       decision: answer.decision,
       expiresAtMs: this.now() + APPROVAL_TTL_MS,
     });
-    if (answer.decision === 'approve') {
-      const grant = this.grantKey(answer.principal, answer.conversationId, answer.command);
-      this.grants.set(grant, this.now() + APPROVAL_TTL_MS);
-    }
+    if (answer.decision === 'approve') this.grant(answer, entry.state);
     return Promise.resolve({ ok: true });
+  }
+
+  /** Leave one grant for an approved answer's exact command, carrying the state its token recorded. */
+  private grant(answer: AiApprovalSubmit, state: ApprovalState | undefined): void {
+    const key = this.grantKey(answer.principal, answer.conversationId, answer.command);
+    this.grants.set(key, {
+      expiresAtMs: this.now() + APPROVAL_TTL_MS,
+      ...(state ? { state } : {}),
+    });
   }
 
   takeGrant(
@@ -264,7 +312,25 @@ export class AiApprovalLedger implements AiApprovals {
     command: AiApprovalCommand
   ): boolean {
     this.sweep();
-    return this.grants.delete(this.grantKey(principal, conversationId, command));
+    const key = this.grantKey(principal, conversationId, command);
+    const grant = this.grants.get(key);
+    if (grant === undefined) return false;
+    this.grants.delete(key);
+    if (grant.state) this.spentStates.set(key, grant);
+    else this.spentStates.delete(key);
+    return true;
+  }
+
+  approvedState(
+    principal: SessionPrincipal,
+    conversationId: string,
+    command: AiApprovalCommand
+  ): ApprovalState | undefined {
+    this.sweep();
+    const key = this.grantKey(principal, conversationId, command);
+    const spent = this.spentStates.get(key);
+    this.spentStates.delete(key);
+    return spent?.state;
   }
 
   revokeGrant(

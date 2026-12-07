@@ -22,6 +22,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { DecisionNext, DecisionTarget } from '@rediacc/shared/policy';
 import type { PolicyDenied } from '../../serve/policy.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
+import type { ApprovalState } from '../approvals.js';
 import { UNGRANTABLE_HOLDS } from '../autonomy.js';
 import type { AiToolResult } from '../tools.js';
 import {
@@ -60,6 +61,19 @@ export interface AiConversationFacts {
   readonly requestIdOf: ((toolCallId: string) => string) | null;
   /** The clock every time-bound guard reads (recovery-point age, budgets), in epoch milliseconds. */
   readonly now: () => number;
+  /**
+   * The approval tokens' record of target state (GR25, guards/state.ts), lent by a chat host that
+   * issues approval cards. Absent: no call carries an approved state, so the state digest passes.
+   */
+  readonly approvalState?: AiApprovalStateHost;
+}
+
+/** How the state digest (state.ts) reaches the approval tokens of a chat host (approvals.ts). */
+export interface AiApprovalStateHost {
+  /** Keep the state of a held call's target for the token its card gets (the turn loop's `issueApproval`). */
+  held(toolCallId: string, state: ApprovalState): void;
+  /** The state the token behind the grant this command just spent recorded; undefined when none stands behind it. */
+  approved(command: AiApprovalCommand): ApprovalState | undefined;
 }
 
 /** No user-authored text, no turn, the wall clock: a guard reading these names no target. */
@@ -228,11 +242,16 @@ function refusalFirst(
   return unknownRef ? { verdict: 'refused', code: COMMAND_REJECTED, reason: unknownRef } : null;
 }
 
-/** One guard module: `check` before dispatch (null passes), `shape` on the run's result after it. */
+/**
+ * One guard module: `check` before dispatch (null passes), `held` when any slot held the call for an
+ * approval card (the state digest records what the card's token covers), `shape` on the run's result
+ * after it.
+ */
 export interface GuardModule {
   /** The slot the module fills; registry.ts places it, and its test pins that the two agree. */
   readonly slot: GuardSlot;
   check?(call: GuardCall): GuardStop | null | Promise<GuardStop | null>;
+  held?(call: GuardCall): void | Promise<void>;
   shape?(call: GuardCall, result: AiToolResult): AiToolResult;
 }
 
@@ -263,11 +282,35 @@ async function checked(
   }
 }
 
-/** Run every slot's check in order; the first stop ends the run, null lets the call dispatch. */
+/**
+ * Run every slot's check in order; the first stop ends the run, null lets the call dispatch. A stop
+ * that holds the call for a card is handed to every slot's `held` before it is answered; a `held`
+ * that throws is passed over and the hold stands (a slot whose record matters records its own failure,
+ * as state.ts does).
+ */
 export async function runGuardChecks(
   call: GuardCall,
   core: CoreGuardSteps,
   modules: Readonly<Record<PluggableGuardSlot, GuardModule>> = GUARD_MODULES
+): Promise<GuardStop | null> {
+  const stop = await firstStop(call, core, modules);
+  if (stop?.verdict === 'held') {
+    for (const slot of GUARD_SLOTS) {
+      if (isCore(slot)) continue;
+      try {
+        await modules[slot].held?.(call);
+      } catch {
+        // The hold stands either way.
+      }
+    }
+  }
+  return stop;
+}
+
+async function firstStop(
+  call: GuardCall,
+  core: CoreGuardSteps,
+  modules: Readonly<Record<PluggableGuardSlot, GuardModule>>
 ): Promise<GuardStop | null> {
   for (const slot of GUARD_SLOTS) {
     if (isCore(slot)) {
