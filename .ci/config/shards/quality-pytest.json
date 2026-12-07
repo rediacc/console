@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T19:50:16.543Z",
+  "generatedAt": "2026-12-07T21:58:32.980Z",
   "legs": [
     {
       "index": 1,
@@ -685,6 +685,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_apply_ticks_submodule.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_armed_model.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_background_waits.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_boxaudit_never_land.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxjudge.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxready.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cap_wait.py",
