@@ -4465,10 +4465,10 @@ def _land_batch_locked(leases, me, run, **kw):
     kw["links"] = links
     # 1. Preflight, before any run.
     leases, deferred, stopped = _preflight(leases, paths_of, run)
-    run.phase("preflight")
     if stopped:
         emit("refused: the preflight stopped the batch; nothing was picked")
         return 1
+    run.phase("preflight")
     deferred = [*kw.get("dirty_deferred", ()), *deferred]
     # 2. The red limit, then the cached base.
     marker = land_delta.parse_marker(_read(marker_path(live)) or "")
@@ -4625,9 +4625,9 @@ def _land_batch_locked(leases, me, run, **kw):
     # 3. Picks, one generate, the shard placement.
     before = git(live, "rev-parse", "HEAD").stdout.strip()
     landed, conflicted, stopped = _batch_picks(leases, me, run, kw) if leases else ([], [], False)
-    run.phase("picks")
     if stopped:
         return 1
+    run.phase("picks")
     waiting += conflicted
     held_text = ", %d deferred%s" % (
         len(waiting),
