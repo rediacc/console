@@ -499,6 +499,25 @@ GIT_SHAPES = {
             "const seen = new Set<string>(); seen.add(String(getWorktreePath()));\n"
         ),
     ),
+    # #5ab1e0bd: a program run by tsx is not a shell script, and a string or template literal is data unless a process spawn takes it. The two lines are the shape that was refused: a string naming the worktrees directory and a template literal quoting a backquoted command.
+    "data_strings.ts": (
+        "npx tsx",
+        (
+            "const a = 'the production recorded-base wiring reads <main>/.git/rediacc-worktrees/<lease>.json';\n"
+            "const b = `ci-runner: pid ${process.pid}; \\`kill -TERM ${process.pid}\\` stops this run without a receipt\\n`;\n"
+            "const wt = 'git worktree add x';\n"
+            "console.log(a, b, wt);\n"
+        ),
+    ),
+    "data_strings_spawns_other.ts": (
+        "npx tsx",
+        (
+            'import { execSync } from "node:child_process";\n'
+            "const note = 'git worktree add x';\n"
+            "console.log(note);\n"
+            "execSync('git status');\n"
+        ),
+    ),
 }
 GIT_SHAPES_REFUSED = {
     "generic_alias.ts": (
@@ -522,6 +541,26 @@ GIT_SHAPES_REFUSED = {
         "npx tsx",
         'import { execFileSync } from "child_process";\nexecFileSync("git", ["-C", ".", "worktree", "add", "x"]);\nconst worktreeSnapshot = 1;\n',
     ),
+    "spawn_literal.ts": (
+        "npx tsx",
+        'import { execSync } from "node:child_process";\nexecSync("git worktree add x");\n',
+    ),
+    "spawn_variable.ts": (
+        "npx tsx",
+        (
+            'import { execSync } from "node:child_process";\n'
+            "const c = 'git worktree add x';\nexecSync(c);\n"
+        ),
+    ),
+    "spawn_alias.ts": (
+        "npx tsx",
+        ("import { execSync as run } from \"node:child_process\";\nrun('git worktree add x');\n"),
+    ),
+    "spawn_tag.ts": (
+        "bun",
+        'import { $ } from "bun";\nawait $`git worktree add x`;\n',
+    ),
+    "plain_shell.sh": ("bash", "git worktree add x\n"),
     "env_alias.sh": (
         "bash",
         "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=alias.wt GIT_CONFIG_VALUE_0=worktree\ngit wt add /x\n",

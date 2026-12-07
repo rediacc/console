@@ -1694,8 +1694,54 @@ def _runs_git_phrase(text):
     return False
 
 
+# A PROGRAM RUN BY TSX OR NODE IS NOT A SHELL SCRIPT (#5ab1e0bd). Its string and template literals are data until a process spawn takes them, so a ci-runner file holding the string `<main>/.git/rediacc-worktrees/<lease>.json` and a template quoting a backquoted `kill -TERM` command was refused as a git invocation. For the JS family the phrase reading therefore sees only what a spawn is handed: the argument text of each `exec`/`spawn`/`fork`-family call and each `$` tagged template (`_spawn_text`). A file with no spawn capability at all runs nothing, and its text is judged as empty. A call whose first argument is not a literal (`execSync(cmd)`), an aliased import (`execSync as run`), and a capability word held without a recognisable call (`child_process` read dynamically, `Bun`, `Deno`, `execa`, `zx`) keep the whole text in view, so each of those stays refused as before.
+SPAWN_CALL = re.compile(
+    r"(?<![\w$])(?:exec|execSync|execFile|execFileSync|spawn|spawnSync|fork|execa|execaSync)\s*\("
+)
+SPAWN_TAG = re.compile(r"(?<![\w$])\$\s*`")
+SPAWN_ALIAS = re.compile(
+    r"\b(?:exec|execSync|execFile|execFileSync|spawn|spawnSync|fork)\s*(?:\bas\b|:)\s*[\w$]"
+)
+SPAWN_CAPABLE = re.compile(
+    r"child_process|execa|shelljs|\bzx\b|\bBun\b|\bDeno\b|\bsh\s*`|\bimport\s*\(|\brequire\s*\(\s*[^'\"\s]|\beval\b|\bFunction\s*\("
+)
+SPAWN_SPAN = 4000
+
+
+def _spawn_text(text):
+    """The text a JS-family program hands a process spawn, "" when it holds no spawn capability, or None when the spawns cannot all be read (the whole text stays in view)."""
+    if not (SPAWN_CAPABLE.search(text) or SPAWN_CALL.search(text) or SPAWN_TAG.search(text)):
+        return ""
+    if SPAWN_ALIAS.search(text):
+        return None
+    parts = []
+    for call in SPAWN_CALL.finditer(text):
+        start = call.end()
+        if not re.match(r"\s*(?:\[|['\"`])", text[start:]):
+            return None
+        depth, end = 1, start
+        while end < len(text) and depth and end - start < SPAWN_SPAN:
+            depth += {"(": 1, ")": -1}.get(text[end], 0)
+            end += 1
+        if depth:
+            return None
+        parts.append(text[start:end])
+    for tag in SPAWN_TAG.finditer(text):
+        end = text.find("`", tag.end())
+        if end < 0:
+            return None
+        parts.append(text[tag.end() : end])
+    if not parts:
+        return None
+    return "\n".join(parts)
+
+
 def _file_verdict(family, text, depth):
     """The arm a script run by path trips: "script" when its text spells the invocation (`_spells_invocation`) or names the phrase in a git invocation outside a comment (`_runs_git_phrase` of `_code_text`), else what the same text trips as a `-c` program (a built string folded, an implicit concatenation `ast` joins, the port's `cmd_create`), or for a shell script as a command line."""
+    if family in SLASH_FAMILIES:
+        scoped = _spawn_text(_code_text(family, text))
+        if scoped is not None:
+            text = scoped
     masked = _mask_file_names(text)
     if _spells_invocation(masked) or _runs_git_phrase(_code_text(family, masked)):
         return "script"
