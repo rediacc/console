@@ -45,10 +45,11 @@ For every writer box the failing test and its fix land in one commit, with the r
   Depends on: PLAN-fu-security-now.md#FS6.
   Owns: private/renet/cmd/renet/repository_fork_kube.go, private/renet/pkg/kube/distro/prepfork.go. Tests first: a fork CronJob stays unsuspended today.
   Accept: `cd private/renet && go test ./cmd/renet/ -run 'ForkKube' && go test ./pkg/kube/...` rc 0
-- [ ] FC3 [writer] Egress-deny NetworkPolicy for fork namespaces (private/renet/pkg/reporuntime/kube_templates.go:53-57).
+- [x] FC3 [writer] Egress-deny NetworkPolicy for fork namespaces (private/renet/pkg/reporuntime/kube_templates.go:53-57).
   Depends on: PLAN-fu-security-now.md#FS6.
   Owns: private/renet/pkg/reporuntime/kube_templates.go. Tests first: the rendered templates lack the policy today.
   Accept: `cd private/renet && go test ./pkg/reporuntime/...` rc 0
+    (ticked) 2026-12-07T22:49:02Z by d778be9d: box judge tick: landed commit:abfe9700ba9d commit:bdd3884deed4 commit:8c992bb936e1; 3/3 clause(s) met; accept: 1 command(s) rc 0
 - [x] FC4 [writer] Cluster producer for the result format.
   Depends on: PLAN-fu-foundation.md#FD15.
   Owns: private/renet/pkg/changeresult/kube.go (new). Tests first: a golden for a cluster result fails until the producer exists.
