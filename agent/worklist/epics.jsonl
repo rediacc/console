@@ -152,3 +152,5 @@
 {"at":"2026-11-27T13:35:22Z","by":"d778be9d","id":"4ff579dd","title":"first release checks: pipeline, stable and soak work that waits on the release","covers":["82602b13"],"order":null}
 {"at":"2026-11-27T13:35:31Z","by":"d778be9d","id":"4ff579dd","title":"first release checks: pipeline, stable and soak work that waits on the release","covers":[],"order":null,"uncovers":["63e82a16"]}
 {"at":"2026-11-27T19:19:19Z","by":"d778be9d","id":"6bae22d7","title":"reggate debt backlog","covers":["16cdd56d","63e384f6","a438d32b","c07d2d52","c6ece6ed","ea2d34fd","fb98d3fa"],"order":null}
+{"at":"2026-12-06T21:13:48Z","by":"5646b51c","id":"a43284ad","title":"small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost","covers":[],"order":null}
+{"at":"2026-12-07T13:31:22Z","by":"164e0358","id":"7d163780","title":"fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)","covers":[],"order":null}
