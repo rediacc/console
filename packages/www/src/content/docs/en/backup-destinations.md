@@ -45,8 +45,8 @@ Each scheduled run takes one snapshot per enabled destination, in declaration or
 `backup restore`, `backup browse --at` and `backup download --store` accept `--from <storeId>`.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 Without `--from`, the account server ranks the stores holding the lineage, the one whose newest snapshot passed its last verify first. The command starts there and moves on when the failure belongs to the store: a server error, a refused grant or an unresponsive endpoint. A missing, expired or corrupt snapshot looks the same everywhere, so that error is shown instead. With `--from`, only that store is read. If the ranking cannot be read, `home` is used.

@@ -51,7 +51,7 @@ Una macchina che non ha mai fatto un ciclo completo non è sottoposta a backup.
 
 1. Esegui `rdc backup snapshot my-app`.
 2. Confermalo con `rdc backup manifests my-app`.
-3. Esegui `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`.
+3. Esegui `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Confronta la copia, poi esegui `rdc repo delete my-app-drill --yes`.
 
 Il repository attivo resta intatto. Mantieni in funzione qualsiasi disposizione di backup precedente finché questa prova non è stata superata.
@@ -61,7 +61,7 @@ Il repository attivo resta intatto. Mantieni in funzione qualsiasi disposizione 
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair` fa rileggere al server ogni oggetto danneggiato, lo elimina solo se è ancora errato e ricarica la cella dall'anchor della macchina. Rifiuta di procedere mentre un backup occupa la linea, contrassegna gli snapshot interessati come `failed` e termina con un codice diverso da zero quando all'anchor manca un chunk. `--dry-run` non modifica nulla.

@@ -47,8 +47,8 @@ Iga ajastatud käivitus teeb ühe hetktõmmise lubatud sihtkoha kohta, deklarats
 `backup restore`, `backup browse --at` ja `backup download --store` aktsepteerivad `--from <storeId>`.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 Ilma `--from` järjestab kontoserver põlvnemisliini hoidvad hoidlad, esimesena see, mille uusim hetktõmmis läbis viimase kontrolli. Käsk algab sealt ja liigub edasi, kui tõrge kuulub hoidlale: serveri viga, keeldutud luba või mittevastav lõpp-punkt. Puuduv, aegunud või rikutud hetktõmmis näeb kõikjal ühesugune välja, seega näidatakse seda viga. Lipuga `--from` loetakse ainult seda hoidlat. Kui järjestust ei saa lugeda, kasutatakse `home`.

@@ -56,7 +56,7 @@ configに保存されるのは、プールとイメージの名前だけです�
 ## 名前付きのデータストアにリポジトリを作成する
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## データストアを移動または廃止する

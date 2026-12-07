@@ -38,7 +38,7 @@ La première exécution envoie chaque cellule écrite. Les suivantes n'envoient 
 `rdc backup restore` transforme une sauvegarde en dépôt actif. C'est la même commande pour le stockage de chunks et pour une copie qu'un push a laissée sur une machine.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

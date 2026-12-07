@@ -89,7 +89,7 @@ Sinu enda installatsioonis, kontoga, on täielik jada:
 ```bash
 rdc backup snapshot my-app
 rdc backup manifests my-app
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 ```
 
 [Varundamise ja taastamise juhend](/et/docs/backup-restore) käsitleb hetktõmmiseid, säilitamist ja kinnitamist täies mahus.

@@ -47,8 +47,8 @@ Chaque exécution planifiée prend un instantané par destination activée, dans
 `backup restore`, `backup browse --at` et `backup download --store` acceptent `--from <storeId>`.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 Sans `--from`, le serveur du compte classe les magasins qui détiennent la lignée, celui dont l'instantané le plus récent a passé sa dernière vérification en premier. La commande commence par celui-là et passe au suivant lorsque l'échec vient du magasin : une erreur du serveur, une autorisation refusée ou un point de terminaison qui ne répond pas. Un instantané absent, expiré ou corrompu se présente de la même façon partout, c'est donc cette erreur qui est affichée. Avec `--from`, seul ce magasin est lu. Si le classement est illisible, `home` est utilisé.

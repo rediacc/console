@@ -56,7 +56,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 ## 이름 있는 데이터스토어에 리포지토리 만들기
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## 데이터스토어 이동 또는 폐기

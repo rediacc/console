@@ -51,7 +51,7 @@ rdc backup check my-app
 
 1. `rdc backup snapshot my-app`을 실행합니다.
 2. `rdc backup manifests my-app`으로 확인합니다.
-3. `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`를 실행합니다.
+3. `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`를 실행합니다.
 4. 사본을 비교한 뒤 `rdc repo delete my-app-drill --yes`를 실행합니다.
 
 실제 리포지토리는 건드리지 않습니다. 이 과정이 통과하기 전까지는 기존 백업 방식을 계속 실행하세요.
@@ -61,7 +61,7 @@ rdc backup check my-app
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair`는 서버가 손상된 객체를 각각 다시 읽고, 여전히 잘못되었을 때만 삭제하고, 머신의 앵커에서 셀을 다시 업로드하게 합니다. 백업이 계보를 붙들고 있는 동안에는 거부되고, 영향을 받는 스냅샷을 `failed`로 표시하며, 앵커에 청크가 없으면 0이 아닌 값으로 종료합니다. `--dry-run`은 아무것도 바꾸지 않습니다.

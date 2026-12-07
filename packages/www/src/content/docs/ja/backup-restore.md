@@ -38,7 +38,7 @@ rdc backup usage
 `rdc backup restore`は、バックアップを稼働中のリポジトリに変換します。チャンクストレージでも、プッシュによってマシンに残されたコピーでも、同じコマンドです。
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

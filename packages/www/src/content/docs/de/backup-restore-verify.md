@@ -51,7 +51,7 @@ Eine Maschine, die nie einen Rundlauf gemacht hat, ist nicht gesichert.
 
 1. Führen Sie `rdc backup snapshot my-app` aus.
 2. Bestätigen Sie ihn mit `rdc backup manifests my-app`.
-3. Führen Sie `rdc backup restore my-app --as my-app-drill --at <snapshot-id>` aus.
+3. Führen Sie `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>` aus.
 4. Vergleichen Sie die Kopie und führen Sie dann `rdc repo delete my-app-drill --yes` aus.
 
 Das aktive Repository bleibt unberührt. Lassen Sie jede ältere Backup-Lösung weiterlaufen, bis dies bestanden ist.
@@ -61,7 +61,7 @@ Das aktive Repository bleibt unberührt. Lassen Sie jede ältere Backup-Lösung 
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair` lässt den Server jedes beschädigte Objekt erneut lesen, es nur löschen, wenn es weiterhin falsch ist, und die Zelle vom Anker der Maschine erneut hochladen. Es lehnt ab, solange ein Backup die Abstammungslinie hält, markiert betroffene Snapshots als `failed` und endet mit einem Wert ungleich null, wenn dem Anker ein Chunk fehlt. `--dry-run` ändert nichts.

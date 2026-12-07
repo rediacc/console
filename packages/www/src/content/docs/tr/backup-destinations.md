@@ -47,8 +47,8 @@ Her zamanlanmış çalıştırma, tanımlanma sırasıyla etkin hedef başına b
 `backup restore`, `backup browse --at` ve `backup download --store`, `--from <storeId>` kabul eder.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 `--from` olmadan hesap sunucusu soy hattını tutan depoları sıralar; en yeni anlık görüntüsü son doğrulamasını geçen depo başa gelir. Komut oradan başlar ve hata depoya aitse bir sonrakine geçer: sunucu hatası, reddedilen grant veya yanıt vermeyen uç nokta. Eksik, süresi dolmuş veya bozuk bir anlık görüntü her yerde aynı görünür; bu yüzden bunun yerine o hata gösterilir. `--from` ile yalnızca o depo okunur. Sıralama okunamazsa `home` kullanılır.

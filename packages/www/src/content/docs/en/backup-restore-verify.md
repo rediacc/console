@@ -49,7 +49,7 @@ A machine that never round-tripped is not backed up.
 
 1. Run `rdc backup snapshot my-app`.
 2. Confirm it with `rdc backup manifests my-app`.
-3. Run `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`.
+3. Run `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Compare the copy, then run `rdc repo delete my-app-drill --yes`.
 
 The live repository is untouched. Keep any older backup arrangement running until this has passed.
@@ -59,7 +59,7 @@ The live repository is untouched. Keep any older backup arrangement running unti
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair` has the server re-read each damaged object, delete it only if still wrong, and re-upload the cell from the machine's anchor. It refuses while a backup holds the lineage, marks affected snapshots `failed`, and exits non-zero when the anchor lacks a chunk. `--dry-run` changes nothing.

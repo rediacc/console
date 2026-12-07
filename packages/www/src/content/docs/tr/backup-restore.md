@@ -38,7 +38,7 @@ rdc backup usage
 `rdc backup restore`, bir yedeği canlı bir depoya dönüştürür. Parça depolama ve bir push'un makinede bıraktığı kopya için aynı komuttur.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

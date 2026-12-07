@@ -38,7 +38,7 @@ A primeira execução envia todas as células escritas. As execuções seguintes
 O `rdc backup restore` transforma um backup num repositório ativo. É o mesmo comando para o armazenamento de chunks e para uma cópia que um push deixou numa máquina.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

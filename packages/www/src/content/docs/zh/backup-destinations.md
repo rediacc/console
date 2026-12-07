@@ -47,8 +47,8 @@ rdc backup strategy set daily --destination offsite --target office-rustfs
 `backup restore`、`backup browse --at` 和 `backup download --store` 都接受 `--from <storeId>`。
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 不带 `--from` 时，账户服务器会对持有该谱系的各个存储排序，最新快照通过最近一次验证的存储排在最前。命令从那里开始，当故障属于该存储时（服务器错误、授权被拒绝或端点无响应）再换下一个。快照缺失、过期或损坏在任何存储中表现都一样，所以会直接显示该错误。带 `--from` 时，只会读取指定的存储。如果无法读取排序，则使用 `home`。

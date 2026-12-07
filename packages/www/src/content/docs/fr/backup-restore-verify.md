@@ -51,7 +51,7 @@ Une machine qui n'a jamais fait l'aller-retour n'est pas sauvegardée.
 
 1. Exécutez `rdc backup snapshot my-app`.
 2. Confirmez-le avec `rdc backup manifests my-app`.
-3. Exécutez `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`.
+3. Exécutez `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Comparez la copie, puis exécutez `rdc repo delete my-app-drill --yes`.
 
 Le dépôt actif n'est pas touché. Laissez tourner tout ancien dispositif de sauvegarde jusqu'à ce que ce test ait réussi.
@@ -61,7 +61,7 @@ Le dépôt actif n'est pas touché. Laissez tourner tout ancien dispositif de sa
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair` demande au serveur de relire chaque objet endommagé, de ne le supprimer que s'il est toujours incorrect, et de renvoyer la cellule depuis l'ancre de la machine. Elle refuse tant qu'une sauvegarde détient la lignée, marque les instantanés concernés comme `failed` et se termine avec un code non nul lorsque l'ancre manque d'un chunk. `--dry-run` ne change rien.

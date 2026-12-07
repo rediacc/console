@@ -47,8 +47,8 @@ rdc backup strategy set daily --destination offsite --target office-rustfs
 `backup restore`, `backup browse --at`, `backup download --store`는 `--from <storeId>`를 받습니다.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 `--from`이 없으면 계정 서버가 계보를 가진 저장소의 순위를 매기며, 가장 최근 스냅샷이 마지막 검증을 통과한 저장소가 먼저입니다. 명령은 그곳에서 시작하고, 실패가 저장소의 문제(서버 오류, 거부된 권한 부여, 응답하지 않는 엔드포인트)일 때 다음으로 넘어갑니다. 없거나, 만료되었거나, 손상된 스냅샷은 어디서나 똑같아 보이므로 그 오류가 대신 표시됩니다. `--from`을 주면 그 저장소만 읽습니다. 순위를 읽을 수 없으면 `home`을 사용합니다.

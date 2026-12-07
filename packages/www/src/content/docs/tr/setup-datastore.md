@@ -56,7 +56,7 @@ Yapılandırma yalnızca havuz ve imaj adlarını saklar. Ceph anahtar halkalar�
 ## Adlandırılmış bir veri deposunda depo oluşturma
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## Bir veri deposunu taşıma veya kullanımdan kaldırma

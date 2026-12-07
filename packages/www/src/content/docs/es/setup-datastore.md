@@ -56,7 +56,7 @@ La configuración guarda solo los nombres del pool y de la imagen. Los llaveros 
 ## Crear un repositorio en un datastore con nombre
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## Mover o retirar un datastore

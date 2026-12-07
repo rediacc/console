@@ -47,8 +47,8 @@ Jeder geplante Lauf erstellt pro aktiviertem Ziel einen Snapshot, in der Reihenf
 `backup restore`, `backup browse --at` und `backup download --store` akzeptieren `--from <storeId>`.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 Ohne `--from` ordnet der Account-Server die Stores, die die Abstammungslinie halten, und stellt den zuerst, dessen neuester Snapshot die letzte Verifizierung bestanden hat. Der Befehl beginnt dort und geht weiter, wenn der Fehler beim Store liegt: ein Serverfehler, ein abgelehnter Grant oder ein nicht antwortender Endpunkt. Ein fehlender, abgelaufener oder beschädigter Snapshot sieht überall gleich aus, daher wird in dem Fall dieser Fehler angezeigt. Mit `--from` wird nur dieser Store gelesen. Lässt sich die Rangfolge nicht lesen, wird `home` verwendet.

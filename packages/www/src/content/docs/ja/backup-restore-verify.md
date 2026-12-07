@@ -51,7 +51,7 @@ rdc backup check my-app
 
 1. `rdc backup snapshot my-app`を実行します。
 2. `rdc backup manifests my-app`で確認します。
-3. `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`を実行します。
+3. `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`を実行します。
 4. コピーを比較し、`rdc repo delete my-app-drill --yes`を実行します。
 
 稼働中のリポジトリには、何も影響しません。この確認に合格するまでは、以前のバックアップの仕組みを動かし続けてください。
@@ -61,7 +61,7 @@ rdc backup check my-app
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair`は、サーバーに破損した各オブジェクトを再読み取りさせ、まだ誤っている場合にだけ削除し、マシンのアンカーからセルを再アップロードします。バックアップが系統を保持している間は拒否され、影響を受けるスナップショットを`failed`にし、アンカーにチャンクがない場合は0以外のコードで終了します。`--dry-run`では何も変更されません。

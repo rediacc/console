@@ -36,7 +36,7 @@ The first run uploads every written cell. Later runs upload only cells the store
 `rdc backup restore` turns a backup into a live repository. It is the same command for chunk storage and for a copy a push left on a machine.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

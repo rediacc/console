@@ -38,7 +38,7 @@ Der erste Lauf lädt jede beschriebene Zelle hoch. Spätere Läufe laden nur Zel
 `rdc backup restore` macht aus einem Backup ein lebendes Repository. Es ist derselbe Befehl für Chunk-Storage und für eine Kopie, die ein Push auf einer Maschine hinterlassen hat.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

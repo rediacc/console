@@ -51,7 +51,7 @@ Masin, mis pole kunagi edasi-tagasi käinud, pole varundatud.
 
 1. Käivita `rdc backup snapshot my-app`.
 2. Kinnita see käsuga `rdc backup manifests my-app`.
-3. Käivita `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`.
+3. Käivita `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Võrdle koopiat ja käivita seejärel `rdc repo delete my-app-drill --yes`.
 
 Elav hoidla jääb puutumata. Hoia mis tahes vana varundusskeem töös, kuni see on läbitud.
@@ -61,7 +61,7 @@ Elav hoidla jääb puutumata. Hoia mis tahes vana varundusskeem töös, kuni see
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair` laseb serveril iga kahjustatud objekti uuesti lugeda, kustutada see ainult siis, kui see on ikka vale, ja laadida lahter masina ankrust uuesti üles. See keeldub, kui varukoopia hoiab põlvnemisliini, märgib mõjutatud hetktõmmised `failed` ja väljub nullist erineva koodiga, kui ankrul puudub tükk. `--dry-run` ei muuda midagi.

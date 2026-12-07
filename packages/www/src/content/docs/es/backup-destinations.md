@@ -47,8 +47,8 @@ Cada ejecución programada toma una instantánea por destino activado, en el ord
 `backup restore`, `backup browse --at` y `backup download --store` aceptan `--from <storeId>`.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 Sin `--from`, el servidor de cuentas ordena los almacenes que contienen el linaje, empezando por aquel cuya instantánea más reciente superó su última verificación. El comando empieza por ahí y pasa al siguiente cuando el fallo pertenece al almacén: un error del servidor, una concesión rechazada o un endpoint que no responde. Una instantánea que falta, caducada o dañada se ve igual en todas partes, así que en ese caso se muestra ese error. Con `--from`, solo se lee ese almacén. Si no se puede leer el orden, se usa `home`.

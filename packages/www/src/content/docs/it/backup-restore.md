@@ -38,7 +38,7 @@ La prima esecuzione carica ogni cella scritta. Le esecuzioni successive caricano
 `rdc backup restore` trasforma un backup in un repository attivo. È lo stesso comando per il chunk storage e per una copia lasciata da un push su una macchina.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

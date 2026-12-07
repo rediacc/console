@@ -47,8 +47,8 @@ rdc backup strategy set daily --destination offsite --target office-rustfs
 `backup restore`, `backup browse --at` и `backup download --store` принимают `--from <storeId>`.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 Без `--from` сервер учётных записей ранжирует хранилища, содержащие линию: первым идёт то, у которого самый новый снимок прошёл последнюю проверку. Команда начинает с него и переходит к следующему, если сбой относится к самому хранилищу: ошибка сервера, отказ в разрешении или неотвечающий endpoint. Отсутствующий, просроченный или повреждённый снимок выглядит одинаково везде, поэтому в этом случае показывается эта ошибка. С `--from` читается только указанное хранилище. Если ранжирование прочитать не удаётся, используется `home`.

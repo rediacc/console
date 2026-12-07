@@ -51,7 +51,7 @@ rdc backup check my-app
 
 1. 运行 `rdc backup snapshot my-app`。
 2. 用 `rdc backup manifests my-app` 确认。
-3. 运行 `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`。
+3. 运行 `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`。
 4. 比较该副本，然后运行 `rdc repo delete my-app-drill --yes`。
 
 线上的仓库不受影响。在这一步通过之前，请让任何旧的备份方案继续运行。
@@ -61,7 +61,7 @@ rdc backup check my-app
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair` 会让服务器重新读取每个损坏的对象，仅当仍然不正确时才删除它，并从机器的锚点重新上传该单元。当有备份占用该谱系时它会拒绝执行，会把受影响的快照标记为 `failed`，并且在锚点缺少某个数据块时以非零状态退出。`--dry-run` 不会更改任何内容。

@@ -38,7 +38,7 @@ rdc backup usage
 `rdc backup restore` 会把备份变成运行中的仓库。无论是数据块存储，还是推送留在机器上的副本，用的都是同一条命令。
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

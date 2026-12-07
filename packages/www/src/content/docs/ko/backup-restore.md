@@ -38,7 +38,7 @@ rdc backup usage
 `rdc backup restore`는 백업을 실행 가능한 리포지토리로 바꿉니다. 청크 스토리지와, 푸시가 머신에 남긴 사본에 같은 명령을 사용합니다.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

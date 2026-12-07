@@ -56,7 +56,7 @@ Die Config speichert nur die Namen von Pool und Image. Ceph-Keyrings bleiben auf
 ## Ein Repository in einem benannten Datastore anlegen
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## Einen Datastore verschieben oder außer Betrieb nehmen

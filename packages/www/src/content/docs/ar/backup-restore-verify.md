@@ -51,7 +51,7 @@ rdc backup check my-app
 
 1. شغّل `rdc backup snapshot my-app`.
 2. تأكد منها بالأمر `rdc backup manifests my-app`.
-3. شغّل `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`.
+3. شغّل `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. قارن النسخة، ثم شغّل `rdc repo delete my-app-drill --yes`.
 
 لا يُمسّ المستودع الحي. أبقِ أي ترتيب نسخ احتياطي أقدم قيد التشغيل إلى أن ينجح هذا.
@@ -61,7 +61,7 @@ rdc backup check my-app
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 يجعل `repair` الخادم يعيد قراءة كل كائن تالف ويحذفه فقط إن ظل خاطئاً، ويعيد رفع الخلية من مرساة الجهاز. يرفض العمل أثناء احتجاز نسخ احتياطي للسلسلة، ويعلّم اللقطات المتأثرة `failed`، وينتهي برمز غير صفري عندما تفتقد المرساة جزءاً. ولا يغيّر `--dry-run` شيئاً.

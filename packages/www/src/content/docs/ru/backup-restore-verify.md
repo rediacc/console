@@ -51,7 +51,7 @@ rdc backup check my-app
 
 1. Выполните `rdc backup snapshot my-app`.
 2. Подтвердите его командой `rdc backup manifests my-app`.
-3. Выполните `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`.
+3. Выполните `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Сравните копию, затем выполните `rdc repo delete my-app-drill --yes`.
 
 Рабочий репозиторий при этом не затрагивается. Пока проверка не пройдена, оставьте работать прежнюю схему резервного копирования.
@@ -61,7 +61,7 @@ rdc backup check my-app
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair` заставляет сервер перечитать каждый повреждённый объект, удалить его, только если он по-прежнему неверен, и загрузить ячейку заново из якоря машины. Он отказывается работать, пока резервное копирование удерживает линию, помечает затронутые снимки как `failed` и завершается с ненулевым кодом, если в якоре нет чанка. `--dry-run` ничего не меняет.

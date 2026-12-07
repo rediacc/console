@@ -38,7 +38,7 @@ rdc backup usage
 يحوّل `rdc backup restore` نسخة احتياطية إلى مستودع حي. وهو الأمر نفسه لتخزين الأجزاء ولنسخة تركها دفع على جهاز.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

@@ -56,7 +56,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 ## Создание репозитория в именованном хранилище данных
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## Перенос или вывод хранилища данных из работы

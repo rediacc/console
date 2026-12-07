@@ -51,7 +51,7 @@ Hiç gidip gelmemiş bir makine yedeklenmiş sayılmaz.
 
 1. `rdc backup snapshot my-app` çalıştırın.
 2. `rdc backup manifests my-app` ile doğrulayın.
-3. `rdc backup restore my-app --as my-app-drill --at <snapshot-id>` çalıştırın.
+3. `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>` çalıştırın.
 4. Kopyayı karşılaştırın, ardından `rdc repo delete my-app-drill --yes` çalıştırın.
 
 Canlı depoya dokunulmaz. Bu geçilene kadar eski yedekleme düzenini çalışır durumda tutun.
@@ -61,7 +61,7 @@ Canlı depoya dokunulmaz. Bu geçilene kadar eski yedekleme düzenini çalışı
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair`, sunucunun her hasarlı nesneyi yeniden okumasını, yalnızca hâlâ yanlışsa silmesini ve hücreyi makinenin çapasından yeniden yüklemesini sağlar. Bir yedek soy hattını tutarken reddeder, etkilenen anlık görüntüleri `failed` olarak işaretler ve çapada bir parça eksikse sıfırdan farklı bir kodla çıkar. `--dry-run` hiçbir şeyi değiştirmez.

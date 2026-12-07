@@ -38,7 +38,7 @@ La primera ejecución sube todas las celdas escritas. Las siguientes suben solo 
 `rdc backup restore` convierte una copia de seguridad en un repositorio activo. Es el mismo comando para el almacén de fragmentos y para una copia que dejó un push en una máquina.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

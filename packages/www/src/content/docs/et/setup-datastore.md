@@ -56,7 +56,7 @@ Konfiguratsioon salvestab ainult kogumi ja tõmmise nimed. Cephi võtmehoidlad j
 ## Hoidla loomine nimega andmehoidlas
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## Andmehoidla liigutamine või kasutusest kõrvaldamine

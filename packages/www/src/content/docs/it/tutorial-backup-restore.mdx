@@ -89,7 +89,7 @@ Sulla tua installazione, con un account, la sequenza completa è:
 ```bash
 rdc backup snapshot my-app
 rdc backup manifests my-app
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 ```
 
 La [guida Backup e Ripristino](/it/docs/backup-restore) copre snapshot, retention e verifica in modo completo.

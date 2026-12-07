@@ -56,7 +56,7 @@ rdc datastore create ds-server-1 -m server-1 --backend rbd --pool rbd --image da
 ## 在命名的数据存储上创建仓库
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## 移动或停用数据存储

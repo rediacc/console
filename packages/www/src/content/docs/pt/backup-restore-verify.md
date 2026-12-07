@@ -51,7 +51,7 @@ Uma máquina que nunca fez a viagem de ida e volta não tem backup.
 
 1. Execute `rdc backup snapshot my-app`.
 2. Confirme-o com `rdc backup manifests my-app`.
-3. Execute `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`.
+3. Execute `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Compare a cópia e execute depois `rdc repo delete my-app-drill --yes`.
 
 O repositório em produção não é tocado. Mantenha em funcionamento qualquer disposição de backup anterior até isto ter passado.
@@ -61,7 +61,7 @@ O repositório em produção não é tocado. Mantenha em funcionamento qualquer 
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 O `repair` faz o servidor reler cada objeto danificado, eliminá-lo apenas se continuar errado e reenviar a célula a partir da âncora da máquina. Recusa-se enquanto um backup tiver a linhagem, marca os snapshots afetados como `failed` e termina com código diferente de zero quando a âncora não tem um chunk. O `--dry-run` não altera nada.

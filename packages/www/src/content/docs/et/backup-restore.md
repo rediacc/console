@@ -38,7 +38,7 @@ Esimene käivitus laeb üles iga kirjutatud lahtri. Hilisemad käivitused laevad
 `rdc backup restore` muudab varukoopia töötavaks hoidlaks. See on sama käsk tükksalvestuse ja koopia jaoks, mille push masinasse jättis.
 
 ```bash
-rdc backup restore my-app --as my-app-yesterday --at <snapshot-id> --up
+rdc backup restore my-app@server-1 -m server-1 --as my-app-yesterday --at <snapshot-id> --up
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
 ```
 

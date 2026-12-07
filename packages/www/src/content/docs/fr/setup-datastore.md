@@ -56,7 +56,7 @@ La configuration ne stocke que les noms du pool et de l'image. Les trousseaux Ce
 ## Créer un dépôt sur un datastore nommé
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## Déplacer ou retirer un datastore

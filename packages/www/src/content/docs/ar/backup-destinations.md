@@ -47,8 +47,8 @@ rdc backup strategy set daily --destination offsite --target office-rustfs
 تقبل `backup restore` و`backup browse --at` و`backup download --store` الخيار `--from <storeId>`.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 بدون `--from`، يرتّب خادم الحساب المخازن التي تحتفظ بالسلسلة، ويأتي أولاً المخزن الذي اجتازت أحدث لقطة فيه آخر عملية تحقق. يبدأ الأمر من هناك وينتقل عندما يعود الفشل إلى المخزن: خطأ خادم أو منحة مرفوضة أو نقطة نهاية لا تستجيب. أما اللقطة المفقودة أو المنتهية أو التالفة فتبدو متماثلة في كل مكان، فيُعرض ذلك الخطأ بدلاً من الانتقال. ومع `--from` يُقرأ ذلك المخزن وحده. وإذا تعذرت قراءة الترتيب، يُستخدم `home`.

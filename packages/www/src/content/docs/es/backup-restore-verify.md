@@ -51,7 +51,7 @@ Una máquina que nunca ha hecho el recorrido completo no tiene copia de segurida
 
 1. Ejecuta `rdc backup snapshot my-app`.
 2. Confírmala con `rdc backup manifests my-app`.
-3. Ejecuta `rdc backup restore my-app --as my-app-drill --at <snapshot-id>`.
+3. Ejecuta `rdc backup restore my-app@server-1 -m server-1 --as my-app-drill --at <snapshot-id>`.
 4. Compara la copia y después ejecuta `rdc repo delete my-app-drill --yes`.
 
 El repositorio activo no se toca. Mantén en marcha cualquier sistema de copias anterior hasta que esto haya pasado.
@@ -61,7 +61,7 @@ El repositorio activo no se toca. Mantén en marcha cualquier sistema de copias 
 ```bash
 rdc backup repair my-app --dry-run
 rdc backup repair my-app
-rdc backup restore my-app --at <snapshot-id> --as my-app-salvage --salvage
+rdc backup restore my-app@server-1 -m server-1 --at <snapshot-id> --as my-app-salvage --salvage
 ```
 
 `repair` hace que el servidor vuelva a leer cada objeto dañado, lo elimine solo si sigue siendo incorrecto y vuelva a subir la celda desde el ancla de la máquina. Se rechaza mientras una copia retiene el linaje, marca como `failed` las instantáneas afectadas y termina con un código distinto de cero cuando el ancla no tiene un fragmento. `--dry-run` no cambia nada.

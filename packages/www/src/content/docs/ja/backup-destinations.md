@@ -47,8 +47,8 @@ rdc backup strategy set daily --destination offsite --target office-rustfs
 `backup restore`、`backup browse --at`、`backup download --store`は、`--from <storeId>`を受け付けます。
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 `--from`を指定しない場合、アカウントサーバーが系統を保持しているストアを順位づけます。直近の検証に通った最新のスナップショットを持つストアが先頭です。コマンドはそこから始め、失敗の原因がそのストアにある場合（サーバーエラー、拒否されたグラント、応答しないエンドポイント）は次へ進みます。スナップショットが存在しない、期限切れ、破損している場合は、どこでも同じ結果になるため、そのエラーがそのまま表示されます。`--from`を指定すると、そのストアだけが読み取られます。順位づけを読み取れない場合は、`home`が使われます。

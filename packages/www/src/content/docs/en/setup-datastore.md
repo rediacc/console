@@ -54,7 +54,7 @@ The config stores only the pool and image names. Ceph keyrings stay on the machi
 ## Create a repository on a named datastore
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## Move or retire a datastore

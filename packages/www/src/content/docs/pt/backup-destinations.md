@@ -47,8 +47,8 @@ Cada execução agendada faz um snapshot por destino ativo, pela ordem de declar
 `backup restore`, `backup browse --at` e `backup download --store` aceitam `--from <storeId>`.
 
 ```bash
-rdc backup restore my-app --as my-app-copy --at <snapshot-id>
-rdc backup restore my-app --as my-app-copy --at <snapshot-id> --from office-rustfs
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id>
+rdc backup restore my-app@server-1 -m server-1 --as my-app-copy --at <snapshot-id> --from office-rustfs
 ```
 
 Sem `--from`, o servidor da conta ordena os armazenamentos que contêm a linhagem, ficando primeiro aquele cujo snapshot mais recente passou na última verificação. O comando começa aí e passa ao seguinte quando a falha é do armazenamento: um erro do servidor, uma concessão recusada ou um endpoint sem resposta. Um snapshot em falta, expirado ou corrompido tem o mesmo aspeto em todo o lado, pelo que esse erro é mostrado em vez de se tentar outro. Com `--from`, só esse armazenamento é lido. Se a ordenação não puder ser lida, usa-se o `home`.

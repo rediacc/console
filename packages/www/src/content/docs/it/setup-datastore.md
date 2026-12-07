@@ -56,7 +56,7 @@ La configurazione memorizza solo i nomi del pool e dell'immagine. Ogni keyring C
 ## Creare un repository su un datastore con nome
 
 ```bash
-rdc repo create my-app -m server-1 --datastore ds-server-1 --size 10G
+rdc repo create my-app --datastore ds-server-1 --size 10G
 ```
 
 ## Spostare o ritirare un datastore
