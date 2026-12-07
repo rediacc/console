@@ -737,6 +737,12 @@ UNKNOWN_PROGRAM_ROWS = [
     ),
 ]
 REFUSED += UNKNOWN_PROGRAM_ROWS
+# #91fcb384 controls: the word reading leaves a script the hook cannot read refused when the command spells the phrase, and a file name joined by `_` stays evidence for an unread write.
+UNREAD_ROWS = [
+    ("an unread script, the phrase typed", "python3 <(printf 'git worktree add x')"),
+    ("an unread write, a joined file name", "cat $X > $G/u.sh; bash $G/u.sh named_worktree_add.py"),
+]
+REFUSED += UNREAD_ROWS
 
 # #a43284ad (operator ruling 2026-12-07): the script arm reads the SHAPE of a git run of the verb, not the two words anywhere. Two lease writers were refused that day: an appended-then-run Python file holding `.claude/worktrees` and `names.add(p)`, and an edited suite holding `./run.sh worktree commit` (as text and as argv) beside a helper `def add(...)`. Each real spelling below is still refused.
 SHAPE_FIXTURES = {
@@ -1420,6 +1426,15 @@ for label, pair, rows in (
             "    return False\n",
         ),
         UNKNOWN_PROGRAM_ROWS,
+    ),
+    # #91fcb384: without the file-name branch of `_could_spell`, an unread write named only by a joined file name runs, so that row is refused BY the branch.
+    (
+        "_could_spell without the file-name evidence",
+        (
+            "    return any(_spells_invocation(m.group(0), lease=True) for m in FILE_NAME.finditer(bare))\n",
+            "    return False\n",
+        ),
+        [_row(UNREAD_ROWS, "an unread write, a joined file name")],
     ),
     # Review ba934aef.1: each family back on the quote-blind regex strip admits its in-a-string row, so those rows are refused BY the quote-aware reading.
     (
