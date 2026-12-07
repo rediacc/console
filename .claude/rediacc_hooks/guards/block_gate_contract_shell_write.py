@@ -6,7 +6,7 @@ WHAT COUNTS AS A WRITE, read by the lexer and never by a regex over the raw text
 
 A HOOK SUITE IS JUDGED BY WHAT ITS EDIT ADDS (#f71672a0, review f690564a.1). The script a run executes is `shellscan.script_target`'s answer, the one shared resolver. A tracked hook suite (`.claude/rediacc_hooks/guards/test-*.py`, `.claude/rediacc_hooks/tests/**/test_*.py`) builds a scratch world through a base the Python walk cannot know (`tempfile.mkdtemp()`), which the walk reads as relative, so `python3 .claude/rediacc_hooks/guards/test-block_gate_contract_edit.py` edited past HEAD was refused as a hand write of manifest.ts. Such a suite is judged against its own HEAD text: a write the committed version already makes is not counted again, and a write the edit adds is refused like any other. A suite git does not track is judged whole.
 
-A LOADED SCRIPT IS A RUN. A Python program that loads a script by a literal path (`runpy.run_path`, `execfile`, `spec_from_file_location`, a literal inside `exec`/`compile`/`eval` such as `exec(open(p).read())`) is judged as `python3 <that script>` from the same directory, so `python3 -c "import runpy; runpy.run_path('w.py')"` is refused where `python3 w.py` is. So is a module the run imports from its first sys.path entry (the script's directory, else the working directory): `import w`, `from p import w`, `importlib.import_module('w')`, `__import__('w')` and `python3 -m w` (review f690564a.3).
+A LOADED SCRIPT IS A RUN. A Python program that loads a script by a literal path (`runpy.run_path`, `execfile`, `spec_from_file_location`, a literal inside `exec`/`compile`/`eval` such as `exec(open(p).read())`) is judged as `python3 <that script>` from the same directory, so `python3 -c "import runpy; runpy.run_path('w.py')"` is refused where `python3 w.py` is. So is `python3 -m w`, and a module the run imports from its first sys.path entry (the script's directory, else the working directory): `import w`, `from p import w`, `importlib.import_module('w')`, `__import__('w')` (review f690564a.3). An import runs only the module's top level, so an imported module is judged by its top-level statements, the functions they call by name and no `if __name__ == "__main__":` body (`_import_text`, #a43284ad: an import-only `python3 -c` of a module whose function writes gates.lock.json was refused).
 
 A TARGET BEHIND A VARIABLE MAY LAND (operator ruling 2026-12-07). `for f in manifest.ts gates.lock.json; do git show :scripts/ci-runner/$f > scripts/ci-runner/$f; done` was allowed, because the walk hands the redirect target as typed and `scripts/ci-runner/$f` is neither file; it overwrote the manifest and corrupted the lock. A target holding an expansion is read by `_write_rules.may_land`: a `for` variable is each word of its list, an assigned one its value, and an unknown one any text, which may name either file when `scripts/` is spelled at a component boundary of the target. `echo > /tmp/$f` passes.
 
@@ -17,10 +17,12 @@ THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-
 
 import ast
 import difflib
+import io
 import os
 import re
 import shlex
 import tempfile
+import tokenize
 
 from rediacc_hooks import hookio, shellscan
 from rediacc_hooks.guards import _write_rules, tables
@@ -57,6 +59,16 @@ ADDED_WRITE = re.compile(
 WRITE_CODE = re.compile(
     r"open\([^)]*,\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]|\.open\(\s*(mode\s*=\s*)?['\"][^'\"]*[wax+]"
     r"|write_text|write_bytes|os\.replace|os\.rename|shutil\.(copy|move)|unlink|writeFileSync|appendFileSync|createWriteStream"
+)
+_STRING_TOKENS = frozenset(
+    t
+    for t in (
+        tokenize.STRING,
+        getattr(tokenize, "FSTRING_START", None),
+        getattr(tokenize, "FSTRING_MIDDLE", None),
+        getattr(tokenize, "FSTRING_END", None),
+    )
+    if t is not None
 )
 _WRITES = frozenset(
     (
@@ -121,9 +133,31 @@ def _script_findings(script, base, depth, suites, follow=True):
     return list(_findings(direct, base, records, depth + 1, suites, follow))
 
 
+def _code_only(text):
+    """`text` with every Python string literal blanked to spaces, line breaks kept, so write code quoted as data (a fixture's script text) is not read as code; the text unchanged when it does not tokenize (#a43284ad)."""
+    lines = text.splitlines(keepends=True)
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
+    except (tokenize.TokenError, SyntaxError, ValueError):
+        return text
+    rows = [list(line) for line in lines]
+    for tok in tokens:
+        if tok.type not in _STRING_TOKENS:
+            continue
+        (r1, c1), (r2, c2) = tok.start, tok.end
+        for r in range(r1, r2 + 1):
+            row = rows[r - 1] if r - 1 < len(rows) else []
+            lo = c1 if r == r1 else 0
+            hi = c2 if r == r2 else len(row)
+            for k in range(lo, min(hi, len(row))):
+                if row[k] not in "\r\n":
+                    row[k] = " "
+    return "".join("".join(row) for row in rows)
+
+
 def _added_lines(head, now):
-    """The lines of `now` an edit of `head` inserted or replaced."""
-    old, new = head.splitlines(), now.splitlines()
+    """The lines of `now` an edit of `head` inserted or replaced, read with string literals blanked (`_code_only`)."""
+    old, new = _code_only(head).splitlines(), _code_only(now).splitlines()
     matcher = difflib.SequenceMatcher(None, old, new, autojunk=False)
     return [
         new[k]
@@ -214,18 +248,110 @@ def _run_dir(run, cwd):
     return os.path.normpath(os.path.join(cwd, str(landed)))
 
 
+def _is_main_guard(node):
+    """Is `node` the `if __name__ == "__main__":` test, whose body an import does not run?"""
+    test = node.test if isinstance(node, ast.If) else None
+    return (
+        isinstance(test, ast.Compare)
+        and isinstance(test.left, ast.Name)
+        and test.left.id == "__name__"
+        and len(test.comparators) == 1
+        and isinstance(test.comparators[0], ast.Constant)
+        and test.comparators[0].value == "__main__"
+    )
+
+
+_DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
+
+
+def _import_text(text):
+    """The part of a module `import` runs, as Python text: its top-level statements, a class body without its methods, no `if __name__ == "__main__":` body, and each top-level function the kept code calls by name (transitively, decorators included), since a call at import time runs it. None when the text does not parse, which leaves the caller to read it whole (#a43284ad: `python3 -c "import rediacc_ci.dev.worktree_land_run"` was refused for a gates.lock.json write inside a function nothing at import time calls)."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    functions = {node.name: node for node in tree.body if isinstance(node, _DEFS)}
+    kept: list[ast.stmt] = []
+    for node in tree.body:
+        if isinstance(node, _DEFS):
+            # The decorators and defaults run when the def runs; its body does not.
+            kept.extend(ast.Expr(value=d) for d in node.decorator_list)
+            kept.extend(ast.Expr(value=d) for d in node.args.defaults + node.args.kw_defaults if d)
+            continue
+        if isinstance(node, ast.ClassDef):
+            body = [m for m in node.body if not isinstance(m, _DEFS)] or [ast.Pass()]
+            for m in node.body:
+                if isinstance(m, _DEFS):
+                    body.extend(ast.Expr(value=d) for d in m.decorator_list)
+            kept.append(
+                ast.ClassDef(
+                    name=node.name,
+                    bases=node.bases,
+                    keywords=node.keywords,
+                    body=body,
+                    decorator_list=node.decorator_list,
+                    type_params=getattr(node, "type_params", []),
+                )
+            )
+        elif _is_main_guard(node):
+            if node.orelse:
+                kept.append(ast.If(test=node.test, body=[ast.Pass()], orelse=node.orelse))
+        else:
+            kept.append(node)
+    called: set[str] = set()
+    pending = list(kept)
+    while pending:
+        for sub in ast.walk(pending.pop()):
+            name = sub.id if isinstance(sub, ast.Name) else None
+            if name in functions and name not in called:
+                called.add(name)
+                pending.append(functions[name])
+    kept += [functions[name] for name in functions if name in called]
+    module = ast.fix_missing_locations(ast.Module(body=kept, type_ignores=[]))
+    try:
+        return ast.unparse(module)
+    except (ValueError, RecursionError):
+        return None
+
+
+def _imported_findings(script, base, home, loader, depth):
+    """The hand writes an `import` of `script` makes: what `_import_text` keeps, judged as a script run from `base`, and the modules that text imports in turn, found under `home`."""
+    try:
+        with open(script, encoding="utf-8", errors="replace") as handle:
+            text = _import_text(handle.read())
+    except OSError:
+        return
+    if text is None:
+        yield from _script_findings(script, base, depth, True)
+        return
+    with tempfile.TemporaryDirectory(prefix="gate-contract-import-") as scratch:
+        kept = os.path.join(scratch, os.path.basename(script))
+        with open(kept, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        found = _script_findings(kept, base, depth, True, follow=False)
+    yield from found
+    yield from _loaded_scripts(text, "import", base, home, loader, depth + 1)
+
+
 def _loaded_scripts(text, kind, base, home, loader, depth):
-    """Every hand write a script a Python program loads would make (a literal path, an import, a `-m` module), judged as a direct `python3 <script>` run from `base`, its imports found under `home` (review f690564a.3)."""
+    """Every hand write a script a Python program loads would make (a literal path, an import, a `-m` module), judged as a direct `python3 <script>` run from `base`, its imports found under `home` (review f690564a.3). A path loader and a `-m` module run the whole file; an `import` runs only what `_import_text` keeps."""
     if depth >= _LOAD_DEPTH:
         return
     paths, modules = ([], [text]) if kind == "module" else _loaded(text)
     scripts = [p if os.path.isabs(p) else os.path.join(base, p) for p in paths if _plain(p)]
-    scripts += list(_module_files(modules, home))
-    for script in scripts:
+    whole = scripts + (list(_module_files(modules, home)) if kind == "module" else [])
+    imported = [] if kind == "module" else list(_module_files(modules, home))
+    for script in whole:
         if not os.path.isfile(script):
             continue
         for path, how in _script_findings(os.path.realpath(script), base, depth, True):
             yield path, "%s, loaded through %s" % (how, loader)
+    for script in imported:
+        if not os.path.isfile(script):
+            continue
+        real = os.path.realpath(script)
+        for path, how in _imported_findings(real, base, home, loader, depth):
+            yield path, "%s, imported through %s" % (how, loader)
 
 
 def _module_operand(argv):

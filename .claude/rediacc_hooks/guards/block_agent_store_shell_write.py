@@ -7,13 +7,14 @@ THE SANCTIONED WRITERS ARE PROCESSES, so most pass without an exception list: `w
 WHAT COUNTS AS A WRITE, read by the lexer and never by a regex over the raw text, so `cat`, `jq`, `grep`, `wc`, `git diff`, `git add` and `git commit -- <store>` all pass:
   - every record of the chain's one walk (`shellscan.event_write_records`): an output redirect, `tee`, an in-place `sed`/`perl`, a copier (`cp`, `mv`, `install`, `rsync`, `ln`) placed where the tool places it, an output option, an unlisted command's word (`touch`), `truncate`, `rm`, and a string target of a Python program's write call; each judged where it LANDS, symlinks followed and a glob expanded, so `cd agent/reggate && echo x >> main.jsonl` and a link to a store are both the store. A pathspec of a restoring git verb is the restore guards' to judge, not this one's;
   - a word the walk cannot expand (`echo x >> $(echo agent/reggate/main.jsonl)`) whose text names a store directory: refused with the advice to spell the path, since what it lands on cannot be read;
-  - interpreter code the walk does not read as Python (node, perl, ruby, a Python program that does not parse): a line naming a store directory beside write code; code this hook cannot read at all is refused when the command names a store.
+  - Python that parses, by the paths its write calls open (`_py_store_write`), so a store path written only as data is no write; interpreter code the walk does not read as Python (node, perl, ruby, a Python program that does not parse): a line naming a store directory beside write code; code this hook cannot read at all is refused when the command names a store.
 
 RESIDUE, stated so nobody reads the green as more than it is: a path assembled from parts in non-Python code (`'agent/' + 'reggate'` in node) is not read, nor a Python write through a name bound in a scope the walk's interpreter reading does not follow, nor a write by a tracked script edited to write a store and then run (that is not a direct write; its commit is reviewed). `rm -rf agent` removes every store and is not this guard's to judge.
 
 THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-block_agent_store_shell_write.py` beside it and against its own DEFECT, never against a golden.
 """
 
+import ast
 import glob
 import os
 import re
@@ -99,6 +100,148 @@ def _code_writes_store(code):
     return any(STORE_TEXT.search(line) and WRITE_CODE.search(line) for line in code.splitlines())
 
 
+# PYTHON IS JUDGED BY THE PATH IT OPENS, NOT BY THE LINE (#a43284ad, operator ruling 2026-12-07). The line reading refused a heredoc editing tests/fixtures/guards/block_live_proof_ledger_shell_write.json because one line held a fixture row naming a ledger path beside `json.dump(d, open(p, "w"))`, where `p` is the fixture.
+# Python that parses is read by its write calls instead: the path expression each one writes (an `open` with a writing mode, a Path's `.open`/`.write_text`/`.unlink`/`.rename`, `os.replace`, `shutil.copy`/`move`, `os.open`, `os.remove`), every name in it resolved through the assignments, loop targets and `with` bindings the program makes, and judged by STORE_TEXT. A store path in a literal the program only writes AS DATA is no store write. A literal handed to a command runner (`os.system`, `subprocess.*`, `os.popen`) is a shell command and keeps the line reading.
+_PY_WRITE_MODE = re.compile(r"[wax+]")
+_PY_RECEIVER_WRITES = frozenset(
+    (
+        "write_text",
+        "write_bytes",
+        "unlink",
+        "rename",
+        "replace",
+        "touch",
+        "symlink_to",
+        "hardlink_to",
+    )
+)
+_PY_MODULE_WRITES = frozenset(
+    (
+        "replace",
+        "rename",
+        "renames",
+        "remove",
+        "unlink",
+        "truncate",
+        "copy",
+        "copy2",
+        "copyfile",
+        "move",
+    )
+)
+_PY_FREE_WRITES = frozenset(("append_lines",))
+_PY_RUNNERS = frozenset(
+    (
+        "system",
+        "popen",
+        "run",
+        "call",
+        "check_call",
+        "check_output",
+        "Popen",
+        "getoutput",
+        "getstatusoutput",
+    )
+)
+_PY_FILE_MODULES = frozenset(("os", "shutil"))
+_PY_RESOLVE_DEPTH = 4
+
+
+def _py_mode_writes(node, position):
+    """Does the call `node` pass a writing mode at `position` or as `mode=`? A mode that is not a literal counts as writing."""
+    mode = next((k.value for k in node.keywords if k.arg == "mode"), None)
+    if mode is None and len(node.args) > position:
+        mode = node.args[position]
+    if mode is None:
+        return False
+    if isinstance(mode, ast.Constant) and isinstance(mode.value, str):
+        return bool(_PY_WRITE_MODE.search(mode.value))
+    return True
+
+
+def _py_targets(node):
+    """The path expressions the call `node` writes, or [] when it writes none."""
+    func = node.func
+    name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+    receiver = func.value if isinstance(func, ast.Attribute) else None
+    module = getattr(receiver, "id", "") if receiver is not None else ""
+    if name == "open":
+        if receiver is None or module in ("io", "codecs", "builtins"):
+            return node.args[:1] if _py_mode_writes(node, 1) else []
+        if module == "os":
+            return node.args[:1]
+        return [receiver] if _py_mode_writes(node, 0) else []
+    out = []
+    if receiver is not None and module in _PY_FILE_MODULES:
+        if name in _PY_MODULE_WRITES:
+            out.extend(node.args[:2])
+    elif receiver is not None and name in _PY_RECEIVER_WRITES:
+        out.append(receiver)
+        if name in ("rename", "replace"):
+            out.extend(node.args[:1])
+    elif receiver is None and name in _PY_FREE_WRITES:
+        out.extend(node.args[:1])
+    return out
+
+
+def _py_bindings(tree):
+    """Each name the program binds, mapped to the expressions bound to it: assignments, loop and comprehension targets (the iterable), and `with ... as` names."""
+    bound: dict[str, list[ast.AST]] = {}
+
+    def bind(target, value):
+        for leaf in ast.walk(target):
+            if isinstance(leaf, ast.Name):
+                bound.setdefault(leaf.id, []).append(value)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                bind(target, node.value)
+        elif (
+            isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr))
+            and node.value is not None
+        ):
+            bind(node.target, node.value)
+        elif isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+            bind(node.target, node.iter)
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            bind(node.optional_vars, node.context_expr)
+    return bound
+
+
+def _py_store_write(code):
+    """Does Python `code` write a store, judged by the paths its write calls open? None when it does not parse, which leaves the line reading to judge it."""
+    try:
+        tree = ast.parse(code)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return None
+    bound = _py_bindings(tree)
+
+    def texts(expr, depth, seen):
+        yield ast.get_source_segment(code, expr) or ""
+        if depth >= _PY_RESOLVE_DEPTH:
+            return
+        for leaf in ast.walk(expr):
+            if isinstance(leaf, ast.Name) and leaf.id not in seen:
+                seen.add(leaf.id)
+                for value in bound.get(leaf.id, ()):
+                    yield from texts(value, depth + 1, seen)
+
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        for target in _py_targets(node):
+            if any(STORE_TEXT.search(t) for t in texts(target, 0, set())):
+                return True
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        if name in _PY_RUNNERS:
+            for arg in [*node.args, *(k.value for k in node.keywords)]:
+                if any(_code_writes_store(t) for t in texts(arg, 0, set())):
+                    return True
+    return False
+
+
 def _offending(cmd, cwd, records):
     """A short description of the first hand write to a store in `cmd`, or ""."""
     for write in records:
@@ -130,6 +273,12 @@ def _offending(cmd, cwd, records):
         code = argv + "\n" + (text or "") if kind in ("stdin", "file") else argv
         if kind == "inline" and text:
             code = text
+        if name.startswith("python") and text and kind in ("stdin", "file", "inline"):
+            verdict = _py_store_write(text)
+            if verdict is not None:
+                if verdict or (kind != "inline" and _code_writes_store(argv)):
+                    return "%s code writing a store" % name
+                continue
         if _code_writes_store(code):
             return "%s code writing a store" % name
     return ""

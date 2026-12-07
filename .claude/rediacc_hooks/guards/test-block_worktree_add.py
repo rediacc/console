@@ -687,7 +687,58 @@ DOLLAR_FALSE_POSITIVES = [
     ),
 ]
 
+# #a43284ad (operator ruling 2026-12-07): the script arm reads the SHAPE of a git run of the verb, not the two words anywhere. Two lease writers were refused that day: an appended-then-run Python file holding `.claude/worktrees` and `names.add(p)`, and an edited suite holding `./run.sh worktree commit` (as text and as argv) beside a helper `def add(...)`. Each real spelling below is still refused.
+SHAPE_FIXTURES = {
+    "shape_dash_c.sh": "git -C /tmp/r worktree add /tmp/x\n",
+    "shape_var.py": (
+        "import subprocess\nimport sys\n\n"
+        'W = "worktree"\n'
+        'subprocess.run(["git", W, *sys.argv[1:]], check=False)\n'
+        'USAGE = "add"\n'
+    ),
+    "shape_var.sh": 'w=worktree\ngit $w "$@"\necho add\n',
+    "shape_argv_dash_c.py": (
+        "import subprocess\nimport sys\n\n"
+        'subprocess.run(["git", "-C", sys.argv[1], "worktree", *sys.argv[2:]], check=False)\n'
+        'VERBS = ("add",)\n'
+    ),
+    "sanctioned_commit.py": (
+        "import subprocess\n"
+        'COMMIT = ["./run.sh", "worktree", "commit", "--msg", "m", "--", "a"]\n'
+        'COMMIT_TEXT = "./run.sh worktree commit --msg m -- a"\n\n\n'
+        "def add(gid, *fields):\n    return [gid, *fields]\n\n\n"
+        'subprocess.run(["git", "status"], check=False)\n'
+        'print(add("x"), COMMIT, COMMIT_TEXT)\n'
+    ),
+}
+for shape_name, shape_text in SHAPE_FIXTURES.items():
+    pathlib.Path(FIXTURE_DIR, shape_name).write_text(shape_text, encoding="utf-8")
+REFUSED += [
+    ("shape: git -C x worktree add in a script", "bash %s/shape_dash_c.sh" % FIXTURE_DIR),
+    ("shape: a python variable holding worktree", "python3 %s/shape_var.py" % FIXTURE_DIR),
+    ("shape: a shell variable holding worktree", "bash %s/shape_var.sh" % FIXTURE_DIR),
+    ("shape: an argv with -C before worktree", "python3 %s/shape_argv_dash_c.py" % FIXTURE_DIR),
+]
+CTX_APPEND = (
+    "cat >> %s/ctx_budget.py <<'EOF'\n"
+    "def lease_names(root):\n"
+    "    names = set()\n"
+    '    for p in (root / ".claude" / "worktrees").iterdir():\n'
+    "        names.add(p.name)\n"
+    "    return names\n"
+    "EOF\n"
+    "python3 %s/ctx_budget.py"
+) % (FIXTURE_DIR, FIXTURE_DIR)
+SHAPE_ALLOWED = [
+    ("shape: appended python naming leases and set.add", CTX_APPEND),
+    (
+        "shape: run.sh worktree commit beside def add",
+        "python3 %s/sanctioned_commit.py" % FIXTURE_DIR,
+    ),
+]
+
 ALLOWED = [
+    *SHAPE_ALLOWED,
     *NAME_ROWS,
     *SESSION_ROWS,
     *DATA_ROWS,
