@@ -32,8 +32,23 @@ export function esc(text: string): string {
 
 type Outcome = keyof ReplayLabels['outcome'];
 
+// Literal class names, so the dead-css gate can see each one rendered.
+const CHIP_CLASS: Record<string, string> = {
+  ok: 'sr-chip sr-chip-ok',
+  submitted: 'sr-chip sr-chip-submitted',
+  answered: 'sr-chip sr-chip-answered',
+  warnings: 'sr-chip sr-chip-warnings',
+  held: 'sr-chip sr-chip-held',
+  failed: 'sr-chip sr-chip-failed',
+  refused: 'sr-chip sr-chip-refused',
+  rejected: 'sr-chip sr-chip-rejected',
+  cancelled: 'sr-chip sr-chip-cancelled',
+  hidden: 'sr-chip sr-chip-hidden',
+  skipped: 'sr-chip sr-chip-skipped',
+};
+
 function chip(kind: string, label: string): string {
-  return `<span class="sr-chip sr-chip-${kind}">${esc(label)}</span>`;
+  return `<span class="${CHIP_CLASS[kind] ?? 'sr-chip'}">${esc(label)}</span>`;
 }
 
 function commandRow(
@@ -137,7 +152,7 @@ function message(body: AiMessageBody, l: ReplayLabels): string {
     questionCard(body, l) +
     (body.form || body.formAnswer ? formCard(body, l) : '');
   return (
-    `<article class="sr-message sr-${body.role}" data-sr-step>` +
+    `<article class="sr-message ${body.role === 'user' ? 'sr-user' : 'sr-assistant'}" data-sr-step>` +
     `<header class="sr-who">${esc(who)}</header>${text}${inner}${error}</article>`
   );
 }
