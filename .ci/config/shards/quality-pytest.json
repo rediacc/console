@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-07T21:58:32.980Z",
+  "generatedAt": "2026-12-07T22:15:37.331Z",
   "legs": [
     {
       "index": 1,
@@ -772,6 +772,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ci_runner_core_floors.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_trace_head_lag.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_trace_workflow_runs.py",
+        "pytest:.ci/rediacc_ci/tests/test_conftest_no_cacheprovider.py",
         "pytest:.ci/rediacc_ci/tests/test_core_account.py",
         "pytest:.ci/rediacc_ci/tests/test_core_blocker_validator.py",
         "pytest:.ci/rediacc_ci/tests/test_core_dockerx_group.py",
