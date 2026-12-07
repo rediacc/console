@@ -468,6 +468,21 @@ def _read(root, rel: str) -> str | None:
     return text
 
 
+def _split_outside_braces(value: str) -> list[str]:
+    """`value` split on the commas that sit outside `{...}`, so `pkg/{a,b}.go` stays one glob (a naive split broke it into `pkg/{a` and `b}.go`, and the box judge crashed on the unbalanced brace, 2026-12-07)."""
+    parts, depth, start = [], 0, 0
+    for i, ch in enumerate(value):
+        if ch == "{":
+            depth += 1
+        elif ch == "}" and depth:
+            depth -= 1
+        elif ch == "," and not depth:
+            parts.append(value[start:i])
+            start = i + 1
+    parts.append(value[start:])
+    return parts
+
+
 def box_owns(block: str) -> tuple[str, ...]:
     """The globs of a box's own `Owns:` continuation line, `(note)`s and a closing period dropped; () when it states none."""
     import wl_plandeps as D
@@ -480,7 +495,7 @@ def box_owns(block: str) -> tuple[str, ...]:
     if not errors and owns is not None:
         return tuple(owns.globs)
     out = []
-    for raw in value.split(","):
+    for raw in _split_outside_braces(value):
         glob = re.sub(r"\s*\([^)]*\)\s*$", "", raw).strip()
         if glob and " " not in glob:
             out.append(glob)

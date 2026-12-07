@@ -729,3 +729,12 @@ def test_control_without_inputs_by_the_renet_box_is_held(tmp_path):
     work = _vm_repo(tmp_path)
     _plant_vm_receipt(work, inputs_by=False)
     assert B.vmcheck_admits(work, ("packages/cli/src/remote/**",)) is False
+
+
+def test_box_owns_keeps_a_brace_glob_with_commas_whole():
+    """A box Owns line `pkg/repodiff/{types,content}.go` is one glob; the old comma split broke it into an unbalanced `{types` that crashed the box judge (2026-12-07)."""
+    block = "- [ ] FD3 [writer] Redact.\n  Owns: private/renet/pkg/repodiff/{types,content}.go, packages/cli/x.ts (note), plain words here\n"
+    owns = B.box_owns(block)
+    assert "private/renet/pkg/repodiff/{types,content}.go" in owns, owns
+    assert "packages/cli/x.ts" in owns, owns
+    assert not any(g.count("{") != g.count("}") for g in owns), owns
