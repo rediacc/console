@@ -268,7 +268,8 @@ export function narrowRecordSelftest(tmpRoot: string = os.tmpdir()): {
     sh(main, 'worktree', 'add', '-q', '--detach', lease, 'HEAD');
     const tree = sh(lease, 'rev-parse', 'HEAD^{tree}');
     const head = sh(lease, 'rev-parse', 'HEAD');
-    const common = sh(main, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+    // The common dir of a repository created by `git init` in a temp directory is its `.git`: spelled as a path under that temp directory (not read back from git) so the tree-write scan resolves every write below as TEMP; the recorder derives its own path through git, so the equality asserted below still tests that derivation.
+    const common = path.join(main, '.git');
     const lockRows: LockRow[] = [
       { id: 'g:a' },
       { id: 'g:b' },

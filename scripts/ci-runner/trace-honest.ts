@@ -1690,6 +1690,18 @@ async function selftest(): Promise<number> {
       `budget: --quick defaults to ${QUICK_BUDGET_S}s, a named run and --budget-s 0 to none, and --full alone is refused (${quickArgs.budgetS}, ${plainArgs.budgetS}, "${fullAlone}")`
     );
   }
+  let vacuous = '';
+  try {
+    makeNewImports(os.tmpdir() + '/no-such-repo-for-import-drift')([
+      { e: { ...entry, id: 'v' }, tree: 'x' },
+    ]);
+  } catch (err) {
+    vacuous = String(err);
+  }
+  check(
+    vacuous.includes('VACUOUS') && makeNewImports(REPO_ROOT)([]).size === 0,
+    'drift: an empty tracked listing is refused as VACUOUS, and no rows is not a refusal'
+  );
   const blobs = catBlobs(REPO_ROOT, ['HEAD:package.json', 'HEAD:no/such/path.ts']);
   check(
     blobs.get('HEAD:package.json')?.includes('"name"') === true &&

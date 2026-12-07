@@ -107,6 +107,12 @@ export function makeNewImports(root: string): NewImports {
     return out;
   };
   return (rows) => {
+    // VACUOUS guard: an empty tracked listing makes every glob reach nothing, so every gate would read "no import gained" and be carried on a trace nobody re-judged. Unknown is a failure, never a clean answer.
+    if (rows.length > 0 && tracked.length === 0) {
+      throw new Error(
+        `VACUOUS: git ls-files in ${root} listed no .js/.ts file, so no declared module could be read for ${rows.length} gate(s); the drift answer would mean nothing`
+      );
+    }
     const result = new Map<string, string[] | null>();
     const plan: Array<{
       e: LockEntry;
