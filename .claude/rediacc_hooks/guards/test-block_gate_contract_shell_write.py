@@ -49,6 +49,9 @@ SCRATCH_NEW = ".claude/rediacc_hooks/guards/test-block_scratch_new.py"
 TWIN = ".claude/rediacc_hooks/guards/test-block_scratch_twin.py"
 TWIN_WRITE = 'p = "scripts/ci-runner/' + 'manifest.ts"\nopen(p, "w").write("")\n'
 QUIET = ".claude/rediacc_hooks/guards/test-block_scratch_quiet.py"
+# Review 2ee20b8c.2/.3: the added lines are read with literals blanked, so a literal manifest write added beside an identical committed one must still refuse through its write code, and an added line only naming the path must not.
+LITERAL = ".claude/rediacc_hooks/guards/test-block_scratch_literal.py"
+NAMED = ".claude/rediacc_hooks/guards/test-block_scratch_named.py"
 # Review 85e5bda1.4: a suite importing a sibling is judged from its own directory.
 IMPORTER = ".claude/rediacc_hooks/tests/test_importer.py"
 SIBLING = ".claude/rediacc_hooks/tests/hand_sibling.py"
@@ -88,6 +91,8 @@ def _checkout():
         (SCRATCH_NEW, "# at HEAD\n"),
         (TWIN, SUITE_TEXT),
         (QUIET, SUITE_TEXT),
+        (LITERAL, SUITE_TEXT + HAND_TEXT),
+        (NAMED, SUITE_TEXT + HAND_TEXT),
         (IMPORTER, "import hand_sibling\n"),
         (TRACKED_SIBLING, HAND_TEXT),
         (IMPORTER_OK, "import kept_sibling\n"),
@@ -112,6 +117,8 @@ def _checkout():
             SCRATCH_NEW,
             TWIN,
             QUIET,
+            LITERAL,
+            NAMED,
             IMPORTER,
             TRACKED_SIBLING,
             IMPORTER_OK,
@@ -125,6 +132,8 @@ def _checkout():
         (SCRATCH_NEW, SUITE_TEXT),
         (TWIN, SUITE_TEXT + TWIN_WRITE),
         (QUIET, SUITE_TEXT + "print(WORLD)\n"),
+        (LITERAL, SUITE_TEXT + HAND_TEXT + HAND_TEXT),
+        (NAMED, SUITE_TEXT + HAND_TEXT + "print('scripts/ci-runner/" + "manifest.ts')\n"),
         (IMPORTER, "import hand_sibling\n# edited past HEAD\n"),
         (SIBLING, HAND_TEXT),
         (IMPORTER_OK, "import kept_sibling\n# edited past HEAD\n"),
@@ -161,6 +170,16 @@ SCRIPTS = [
     ("an edit adding a write HEAD already reads as one", here("python3 " + TWIN), True),
     ("that edit through runpy", here(runpy_of(TWIN)), True),
     ("an edit adding no write to a writing suite", here("python3 " + QUIET), False),
+    (
+        "an edit adding a literal manifest write HEAD already makes",
+        here("python3 " + LITERAL),
+        True,
+    ),
+    (
+        "an edit adding a line that only names the manifest (control)",
+        here("python3 " + NAMED),
+        False,
+    ),
     ("an edited suite importing a hand writer", here("python3 " + IMPORTER), True),
     ("an edited suite importing a tracked module", here("python3 " + IMPORTER_OK), False),
     ("the suite text outside the hook suites", here("python3 " + OUTSIDE), True),
