@@ -12,7 +12,7 @@ const blogCollection = defineCollection({
     author: z.string(),
     publishedDate: z.date(),
     updatedDate: z.date().optional(),
-    category: z.enum(['tutorial', 'announcement', 'guide', 'case-study', 'other']),
+    category: z.enum(['tutorial', 'announcement', 'guide', 'case-study', 'scenario', 'other']),
     tags: z.array(z.string()),
     featured: z.boolean().default(false),
     image: z.string().optional(),
