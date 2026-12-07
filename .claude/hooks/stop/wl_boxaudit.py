@@ -578,6 +578,10 @@ def _messages(tree, shas):
     return found
 
 
+# The reason prefix of a hold that marks its lease never-land; the same words as `wl_planconc.NEVER_LAND_PREFIX` and `block_writer_brief`.
+NEVER_LAND_REASON = "do not land"
+
+
 def _lease_status(root, lease_id, record, world, live, items, dirty):
     """`(status, hold)` of one lease: `live` (a live roster row, else, with no roster, a lease with no `.finished` marker, whether or not it names an agent), `held` (a hold whose item is open), `stranded` (a finished writer, a dirty tree), `finished`. `hold` is {"item", "reason"} or None."""
     import wl_scratch
@@ -589,6 +593,9 @@ def _lease_status(root, lease_id, record, world, live, items, dirty):
         found, _why = W.hold_check(raw, list(items or ()), record)
         if found:
             hold = {"item": str(found.get("id") or ""), "reason": raw["reason"]}
+        elif str(raw.get("reason") or "").strip().lower().startswith(NEVER_LAND_REASON):
+            # A `do not land` hold parks its lease for good, whether or not the reader was handed the worklist items its item check needs (`bindings(root)` passes none), so a box the brief supersedes is seen held.
+            hold = {"item": str(raw.get("item") or ""), "reason": raw["reason"]}
     if live is not None:
         alive = bool(
             W._holder(lease_id, record, live, wl_scratch.lease_texts(list(items or ())), ())
