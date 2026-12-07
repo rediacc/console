@@ -6,16 +6,16 @@
  *
  * SEED (`--gate <id> ...`). For each gate: fingerprint it (the sha256 of its canonical lock entry and of its leaf-closure files, quick-select.ts `leafClosure`, the closure trace-honest itself allows), run `trace-honest.ts --mode trace --jobs 1 --gate <id> --root <root>`, fingerprint it again, and append a receipt only when the run judged it clean: exit 0, no signal, its stdout names `OK, 1 traced`, and the fingerprint did not move under the trace. A red gate, an undeclared read, a capped (partial) trace, a killed or timed-out run, a vacuous run and a moved tree all write nothing and say why. Each line names the CPU seconds the trace cost (the children's user plus system time from /proc/self/stat) and its wall seconds; a host that cannot report CPU time records null and says so.
  *
- * QUERY (`--valid [--json]`). Folds the receipts file (the last row per gate wins) and recomputes each receipted gate's fingerprint at `--root`: `valid` names the gates whose receipt matches, `stale` the others with the reason (gone from the lock, lock entry changed, leaf-closure file changed, closure capped). A missing receipts file is zero receipts, never an error: nothing is carried. A malformed row is an error (exit 1), so the caller carries nothing rather than guess.
+ * QUERY (`--valid [--json] [--tracer <command>]`). Folds the receipts file (the last row per gate wins) and recomputes each receipted gate's fingerprint at `--root` and the judge key of this checkout: `valid` names the gates whose receipt matches, `stale` the others with the reason (an older receipt format, another version of the trace judge, gone from the lock, lock entry changed, leaf-closure file changed, closure capped). A missing receipts file is zero receipts, never an error: nothing is carried. A malformed row is an error (exit 1), so the caller carries nothing rather than guess.
+ *
+ * THE JUDGE KEY. Every receipt names the judge that issued it: the sha256 over the code that decides a verdict (the import closure of trace-honest.ts and of this file, which holds judgeTrace, taken from the checkout this script runs from, the one whose trace-honest.ts a seed spawns), the policy files the verdict reads at `--root` (the record set path-trace.ts folds traced reads against, and carry-exempt.json, whose kinds waive reasons and whose rows decide which gates are traced at all), and the first line of `strace -V`, since the strace build decides which reads a trace sees. A stricter tracer, a changed waiver or another strace build is another judge, and `--valid` refuses every receipt the earlier judge issued (worklist #3a97744a). A receipt written through the `--tracer` seam is keyed on the seam's command in place of the trace-honest closure, so it never matches the real tracer, and matches only a `--valid --tracer` naming the same command.
  *
  * WHERE. `<git common dir>/rediacc-trace-receipts.jsonl`: untracked, shared by the main checkout and its lease trees. A receipt is content-addressed, so one written in a lease matches the main checkout exactly when the gate's lock entry and closure files are byte-identical there.
  *
- * WHAT A RECEIPT DOES NOT COVER. The trace judge's own version: a stricter trace-honest.ts leaves older receipts standing. Every runner change selects every gate in the landing anyway, so no reading survives that change; only later readings carry under the old receipt.
- *
  * Usage:
  *   tsx scripts/ci-runner/trace-receipt.ts --gate <id> [--gate <id> ...] [--root <dir>] [--tracer <command>]
- *   tsx scripts/ci-runner/trace-receipt.ts --valid [--json] [--root <dir>]
- * `--tracer` replaces the trace-honest invocation with `<command> <gate id>` run by bash in `--root` (the tests' seam for a killed or vacuous tracer).
+ *   tsx scripts/ci-runner/trace-receipt.ts --valid [--json] [--root <dir>] [--tracer <command>]
+ * `--tracer` replaces the trace-honest invocation with `<command> <gate id>` run by bash in `--root` (the tests' seam for a killed or vacuous tracer), and under `--valid` names the seam whose receipts are to match.
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -23,12 +23,25 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { isEntryPoint } from '../lib/entry-point.js';
+import { policyPath } from '../lib/policy-paths.js';
+import { CARRY_EXEMPT_REL } from './input-hash.js';
 import { LOCK_REL, REPO_ROOT } from './path-trace.js';
 import { leafClosure } from './quick-select.js';
 import type { LockEntry } from './trace-judge.js';
 
 export const RECEIPTS_NAME = 'rediacc-trace-receipts.jsonl';
-export const RECEIPT_VERSION = 1;
+/** Version 2 added `judge`; a row of an earlier version folds and is stale, never an error, since the receipts file is append-only and shared. */
+export const RECEIPT_VERSION = 2;
+/** The roots of the code that decides a verdict, relative to the checkout this script runs from; the judge key hashes their whole import closure. */
+export const JUDGE_CODE: readonly string[] = [
+  'scripts/ci-runner/trace-honest.ts',
+  'scripts/ci-runner/trace-receipt.ts',
+];
+/** The policy files at `--root` a verdict reads: the record set (path-trace.ts readRecordGlobs) and carry-exempt.json (trace-honest.ts candidates, path-trace.ts waiver kinds). */
+export const JUDGE_POLICY: readonly string[] = [
+  path.relative('.', policyPath('record-paths.json', '.')),
+  CARRY_EXEMPT_REL,
+];
 /** Exit codes that mean the trace was stopped rather than judged: SIGKILL as a shell reports it (137), as a systemd scope reports it (247), and timeout(1) (124). */
 export const KILLED_RCS: readonly number[] = [124, 137, 247];
 const TRACE_HONEST = path.join(REPO_ROOT, 'scripts', 'ci-runner', 'trace-honest.ts');
@@ -37,6 +50,8 @@ const TSX = path.join(REPO_ROOT, 'node_modules', '.bin', 'tsx');
 export interface Receipt {
   v: number;
   gate: string;
+  /** The judge key (`judgeKey`) of the tracer that issued it. */
+  judge: string;
   entry: string;
   closure: string;
   files: number;
@@ -95,6 +110,41 @@ export function fingerprint(root: string, entry: LockEntry): Fingerprint {
   };
 }
 
+/** The first line of `strace -V`, or a fixed marker when strace cannot run, which is itself a judge (a receipt issued with strace never matches a host without it). */
+export function straceVersion(): string {
+  const r = spawnSync('strace', ['-V'], { encoding: 'utf8' });
+  const line = r.status === 0 ? (r.stdout ?? '').split('\n')[0].trim() : '';
+  return line === '' ? 'strace: not runnable' : line;
+}
+
+/**
+ * The key of the judge that issues or checks a receipt: the sha256 over the judge's code closure (`JUDGE_CODE` and every file it imports, read at `codeRoot`), the `JUDGE_POLICY` files at `policyRoot` (a missing one hashes as `missing`), and the strace build. Under `tracer` (the test seam) the seam's command stands in for the code closure. Throws when the code closure exceeds the walk cap, since a judge that cannot be hashed cannot be named.
+ */
+export function judgeKey(o: {
+  codeRoot: string;
+  policyRoot: string;
+  strace: string;
+  tracer?: string;
+}): { key: string; files: number } {
+  let code: string;
+  let files = 0;
+  if (o.tracer === undefined) {
+    const closure = leafClosure(o.codeRoot, JUDGE_CODE);
+    if (closure.capped)
+      throw new Error(
+        `the trace judge's import closure exceeds the walk cap, so no judge key can name it`
+      );
+    if (closure.files.size < JUDGE_CODE.length)
+      throw new Error(
+        `the trace judge is not at ${o.codeRoot} (found ${closure.files.size} of ${JUDGE_CODE.join(', ')})`
+      );
+    code = `code\0${closureHash(o.codeRoot, closure.files)}`;
+    files = closure.files.size;
+  } else code = `seam\0${sha256(o.tracer)}`;
+  const policy = `policy\0${closureHash(o.policyRoot, JUDGE_POLICY)}`;
+  return { key: sha256(`${code}\n${policy}\nstrace\0${o.strace}\n`), files };
+}
+
 export interface TraceResult {
   status: number | null;
   signal: string | null;
@@ -120,7 +170,7 @@ export function judgeTrace(r: TraceResult): { clean: boolean; why: string } {
   return { clean: true, why: '' };
 }
 
-/** `{gate: receipt}` of a receipts file's text, the last row per gate winning. Throws on a row that is not a receipt of this version, naming its line. */
+/** `{gate: receipt}` of a receipts file's text, the last row per gate winning. A row of an earlier version folds as it is (validity names it stale); throws on a row that is not a receipt, or a current-version row with no judge key, naming its line. */
 export function foldReceipts(text: string): Map<string, Receipt> {
   const out = new Map<string, Receipt>();
   text.split('\n').forEach((line, i) => {
@@ -135,26 +185,43 @@ export function foldReceipts(text: string): Map<string, Receipt> {
     if (
       row === null ||
       typeof row !== 'object' ||
-      row.v !== RECEIPT_VERSION ||
+      typeof row.v !== 'number' ||
+      !Number.isInteger(row.v) ||
+      row.v < 1 ||
+      row.v > RECEIPT_VERSION ||
       typeof row.gate !== 'string' ||
       typeof row.entry !== 'string' ||
-      typeof row.closure !== 'string'
+      typeof row.closure !== 'string' ||
+      (row.v === RECEIPT_VERSION && typeof row.judge !== 'string')
     )
-      throw new Error(`receipts line ${i + 1} is not a version ${RECEIPT_VERSION} receipt`);
+      throw new Error(
+        `receipts line ${i + 1} is not a receipt of version 1 to ${RECEIPT_VERSION} (version ${RECEIPT_VERSION} names its judge)`
+      );
     out.set(row.gate, row as Receipt);
   });
   return out;
 }
 
-/** Which receipts still match their gate: `valid` ids sorted, `stale` `{id: reason}`. */
+/** Which receipts still match their gate under the judge `judge` (`judgeKey`): `valid` ids sorted, `stale` `{id: reason}`. */
 export function validity(
   receipts: ReadonlyMap<string, Receipt>,
   lockById: ReadonlyMap<string, LockEntry>,
-  fingerprintOf: (e: LockEntry) => Fingerprint
+  fingerprintOf: (e: LockEntry) => Fingerprint,
+  judge: string
 ): { valid: string[]; stale: Record<string, string> } {
   const valid: string[] = [];
   const stale: Record<string, string> = {};
   for (const [id, r] of [...receipts].sort(([a], [b]) => byCode(a, b))) {
+    if (r.v !== RECEIPT_VERSION) {
+      stale[id] =
+        `the receipt is format v${r.v}, which names no judge; this reader is v${RECEIPT_VERSION}`;
+      continue;
+    }
+    if (r.judge !== judge) {
+      stale[id] =
+        'another version of the trace judge issued it (trace-honest.ts or a file it imports, the record set, carry-exempt.json, or the strace build differs)';
+      continue;
+    }
     const e = lockById.get(id);
     if (e === undefined) {
       stale[id] = 'the gate is no longer in the lock';
@@ -240,11 +307,21 @@ function parseArgs(argv: string[]): Args {
   return a;
 }
 
+function judgeOf(a: Args): string {
+  return judgeKey({
+    codeRoot: REPO_ROOT,
+    policyRoot: a.root,
+    strace: straceVersion(),
+    tracer: a.tracer,
+  }).key;
+}
+
 function query(a: Args): number {
   const file = receiptsPath(a.root);
   const receipts = readReceipts(file);
   const lock = readLock(a.root);
-  const { valid, stale } = validity(receipts, lock, (e) => fingerprint(a.root, e));
+  const judge = judgeOf(a);
+  const { valid, stale } = validity(receipts, lock, (e) => fingerprint(a.root, e), judge);
   if (a.json) {
     console.log(JSON.stringify({ receipts: receipts.size, valid, stale }));
   } else {
@@ -263,6 +340,7 @@ function seed(a: Args): number {
   const head = spawnSync('git', ['-C', a.root, 'rev-parse', 'HEAD'], {
     encoding: 'utf8',
   }).stdout.trim();
+  const judge = judgeOf(a);
   let refused = 0;
   let cpuTotal = 0;
   let cpuKnown = true;
@@ -295,6 +373,7 @@ function seed(a: Args): number {
     else cpuTotal += cpuS;
     const cost = `cpu ${cpuS === null ? 'unknown (no /proc/self/stat)' : `${cpuS}s`}, wall ${wallS}s`;
     const after = fingerprint(a.root, e);
+    const judgeAfter = judgeOf(a);
     const verdict = judgeTrace({ status: r.status, signal: r.signal, stdout: r.stdout ?? '' });
     let why = verdict.why;
     if (r.error !== undefined) why = `the tracer could not start: ${r.error.message}`;
@@ -302,6 +381,9 @@ function seed(a: Args): number {
       why = 'its leaf closure exceeds the walk cap, so no receipt can name it';
     else if (verdict.clean && (before.entry !== after.entry || before.closure !== after.closure))
       why = 'its lock entry or a leaf-closure file changed while the trace ran';
+    else if (verdict.clean && judgeAfter !== judge)
+      why =
+        'the trace judge (its code, a policy file it reads, or strace) changed while the trace ran';
     if (why !== '') {
       refused++;
       console.error(`trace-receipt: REFUSED ${id} (${cost}): ${why}`);
@@ -312,6 +394,7 @@ function seed(a: Args): number {
     const receipt: Receipt = {
       v: RECEIPT_VERSION,
       gate: id,
+      judge,
       entry: after.entry,
       closure: after.closure,
       files: after.files,

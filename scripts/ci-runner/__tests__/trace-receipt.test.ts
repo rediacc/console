@@ -1,7 +1,7 @@
 /**
  * Controls for scripts/ci-runner/trace-receipt.ts (run with `npx tsx`).
  *
- * Pure halves first: judgeTrace in every direction (clean, red, killed by signal, killed by rc, vacuous), the fingerprint moving on a lock-entry change and a leaf-closure change and holding on an unrelated change, foldReceipts refusing a malformed row. Then the CLI against a fixture repository through the real trace-honest.ts under strace: an honest gate gets a receipt, a gate with a planted undeclared read gets none, a red gate gets none, a killed and a vacuous tracer get none (the `--tracer` seam), and `--valid` drops a receipt once its lock entry or a leaf file changes.
+ * Pure halves first: judgeTrace in every direction (clean, red, killed by signal, killed by rc, vacuous), the fingerprint moving on a lock-entry change and a leaf-closure change and holding on an unrelated change, foldReceipts refusing a malformed row, the judge key moving on a change to trace-honest.ts, to a file it imports, to a policy file the judge reads or to the strace build and holding on an unrelated change, and validity refusing a receipt from another judge or an older receipt format. Then the CLI against a fixture repository through the real trace-honest.ts under strace: an honest gate gets a receipt, a gate with a planted undeclared read gets none, a red gate gets none, a killed and a vacuous tracer get none (the `--tracer` seam), a receipt the seam wrote does not match the real tracer and does match the same seam, and `--valid` drops a receipt once its lock entry or a leaf file changes.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,17 +9,21 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { LOCK_REL, REPO_ROOT, traceRefusal } from '../path-trace';
+import type { LockEntry } from '../trace-judge';
 import {
   byCode,
   canonical,
   fingerprint,
   foldReceipts,
+  JUDGE_CODE,
+  JUDGE_POLICY,
+  judgeKey,
   judgeTrace,
+  RECEIPT_VERSION,
   RECEIPTS_NAME,
-  validity,
   type Receipt,
+  validity,
 } from '../trace-receipt';
-import type { LockEntry } from '../trace-judge';
 
 let failed = 0;
 function check(name: string, ok: boolean): void {
@@ -86,8 +90,9 @@ try {
   }
   check(`a receipt row missing its hashes is refused (${threw})`, threw.includes('line 1'));
   const r: Receipt = {
-    v: 1,
+    v: RECEIPT_VERSION,
     gate: 'g',
+    judge: 'judge-A',
     entry: fp0.entry,
     closure: fp0.closure,
     files: 2,
@@ -100,10 +105,72 @@ try {
     `${JSON.stringify({ ...r, closure: 'old' })}\n${JSON.stringify(r)}\n`
   );
   check('the last row per gate wins', folded.get('g')?.closure === fp0.closure);
-  const v = validity(folded, new Map([['g', entry]]), () => fp0);
-  check('a matching receipt is valid', v.valid.join() === 'g');
-  const gone = validity(folded, new Map(), () => fp0);
+  const v = validity(folded, new Map([['g', entry]]), () => fp0, 'judge-A');
+  check('CONTROL: a matching receipt from the same judge is valid', v.valid.join() === 'g');
+  const gone = validity(folded, new Map(), () => fp0, 'judge-A');
   check('a gate gone from the lock is stale', gone.valid.length === 0 && 'g' in gone.stale);
+  const other = validity(folded, new Map([['g', entry]]), () => fp0, 'judge-B');
+  check(
+    `a receipt judged by another tracer version is stale (${JSON.stringify(other.stale)})`,
+    other.valid.length === 0 && String(other.stale.g).includes('another version of the trace judge')
+  );
+  const { judge: _dropped, ...v1row } = { ...r, v: 1 };
+  const old = foldReceipts(`${JSON.stringify(v1row)}\n`);
+  const oldV = validity(old, new Map([['g', entry]]), () => fp0, 'judge-A');
+  check(
+    `a receipt of an older format folds and is stale rather than an error (${JSON.stringify(oldV.stale)})`,
+    oldV.valid.length === 0 && String(oldV.stale.g).includes('format v1')
+  );
+  let threwJudge = '';
+  try {
+    foldReceipts(`${JSON.stringify({ ...r, judge: undefined })}\n`);
+  } catch (e) {
+    threwJudge = (e as Error).message;
+  }
+  check(
+    `a current-format receipt with no judge key is refused (${threwJudge})`,
+    threwJudge.includes('line 1')
+  );
+
+  // The judge key over a copy of the judge's own files: trace-honest.ts, trace-receipt.ts, what they import, and the policy files the verdict reads.
+  const jroot = path.join(tmp, 'judge');
+  for (const rel of JUDGE_CODE) {
+    fs.mkdirSync(path.dirname(path.join(jroot, rel)), { recursive: true });
+    fs.writeFileSync(path.join(jroot, rel), "import { j } from './trace-judge.js';\n");
+  }
+  fs.writeFileSync(path.join(jroot, 'scripts/ci-runner/trace-judge.ts'), 'export const j = 1;\n');
+  for (const rel of JUDGE_POLICY) {
+    fs.mkdirSync(path.dirname(path.join(jroot, rel)), { recursive: true });
+    fs.writeFileSync(path.join(jroot, rel), '{}\n');
+  }
+  fs.writeFileSync(path.join(jroot, 'unrelated.ts'), 'export const u = 1;\n');
+  const key = (strace = 'strace -- version 6.19'): string =>
+    judgeKey({ codeRoot: jroot, policyRoot: jroot, strace }).key;
+  const k0 = key();
+  check(
+    `the judge key covers the tracer's imports (${judgeKey({ codeRoot: jroot, policyRoot: jroot, strace: '' }).files} code file(s))`,
+    judgeKey({ codeRoot: jroot, policyRoot: jroot, strace: '' }).files === JUDGE_CODE.length + 1
+  );
+  fs.writeFileSync(path.join(jroot, 'unrelated.ts'), 'export const u = 2;\n');
+  check('CONTROL: a file outside the judge leaves the judge key', key() === k0);
+  check('CONTROL: the same judge computes the same key twice', key() === k0);
+  fs.appendFileSync(path.join(jroot, JUDGE_CODE[0]), '// stricter\n');
+  const k1 = key();
+  check('a stricter trace-honest.ts moves the judge key', k1 !== k0);
+  fs.appendFileSync(path.join(jroot, 'scripts/ci-runner/trace-judge.ts'), '// stricter\n');
+  const k2 = key();
+  check('a change to a file the tracer imports moves the judge key', k2 !== k1);
+  fs.writeFileSync(path.join(jroot, JUDGE_POLICY[0]), '{"records":[]}\n');
+  const k3 = key();
+  check(`a change to ${JUDGE_POLICY[0]} moves the judge key`, k3 !== k2);
+  check('another strace build moves the judge key', key('strace -- version 6.20') !== k3);
+  check(
+    'a --tracer seam is keyed apart from the real tracer, and alike for the same command',
+    judgeKey({ codeRoot: jroot, policyRoot: jroot, strace: '', tracer: 'x' }).key !==
+      judgeKey({ codeRoot: jroot, policyRoot: jroot, strace: '' }).key &&
+      judgeKey({ codeRoot: jroot, policyRoot: jroot, strace: '', tracer: 'x' }).key ===
+        judgeKey({ codeRoot: jroot, policyRoot: jroot, strace: '', tracer: 'x' }).key
+  );
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
@@ -179,8 +246,15 @@ if (refusal !== undefined) {
       fs.existsSync(receiptsFile)
         ? [...foldReceipts(fs.readFileSync(receiptsFile, 'utf8')).keys()].sort(byCode)
         : [];
-    const valid = (): { valid: string[]; stale: Record<string, string | undefined> } =>
-      JSON.parse(cli('--valid', '--json').out.trim().split('\n').pop() ?? '{}');
+    const valid = (
+      ...extra: string[]
+    ): { valid: string[]; stale: Record<string, string | undefined> } =>
+      JSON.parse(
+        cli('--valid', '--json', ...extra)
+          .out.trim()
+          .split('\n')
+          .pop() ?? '{}'
+      );
 
     const honest = cli('--gate', 'g:honest');
     check(
@@ -207,33 +281,42 @@ if (refusal !== undefined) {
       `a tracer that exits 0 and judged nothing writes no receipt (rc=${vacuous.status})`,
       vacuous.status === 1 && receipted().join() === 'g:honest'
     );
-    const seam = cli('--gate', 'g:red', '--tracer', `printf '%s' '${OK_LINE.trim()}'; #`);
+    const seamCmd = `printf '%s' '${OK_LINE.trim()}'; #`;
+    const seam = cli('--gate', 'g:red', '--tracer', seamCmd);
     check(
       `CONTROL: the tracer seam writes a receipt for a clean verdict (rc=${seam.status})`,
       seam.status === 0 && receipted().join() === 'g:honest,g:red'
     );
     const v0 = valid();
     check(
-      `--valid names both receipts (${v0.valid.join(',')})`,
-      v0.valid.join() === 'g:honest,g:red'
+      `CONTROL: --valid matches the real tracer's receipt, and refuses the seam's as another judge (${JSON.stringify(v0)})`,
+      v0.valid.join() === 'g:honest' &&
+        (v0.stale['g:red'] ?? '').includes('another version of the trace judge')
+    );
+    const vSeam = valid('--tracer', seamCmd);
+    check(
+      `CONTROL: --valid under the same seam matches the seam's receipt alone (${JSON.stringify(vSeam)})`,
+      vSeam.valid.join() === 'g:red' && 'g:honest' in vSeam.stale
     );
     fs.writeFileSync(path.join(dir, 'tool.sh'), '#!/bin/sh\n# changed\n');
     const v1 = valid();
     check(
       `a leaf file change stales every receipt naming it (${JSON.stringify(v1.stale)})`,
-      v1.valid.length === 0 && (v1.stale['g:honest'] ?? '').includes('leaf closure')
+      v1.valid.length === 0 &&
+        (v1.stale['g:honest'] ?? '').includes('leaf closure') &&
+        (valid('--tracer', seamCmd).stale['g:red'] ?? '').includes('leaf closure')
     );
     fs.writeFileSync(path.join(dir, 'tool.sh'), '#!/bin/sh\n');
     check(
-      'CONTROL: the leaf restored, both match again',
-      valid().valid.join() === 'g:honest,g:red'
+      'CONTROL: the leaf restored, the receipt matches again',
+      valid().valid.join() === 'g:honest'
     );
     rows[0].paths = ['a.txt', 'filler/f0.txt'];
     fs.writeFileSync(path.join(dir, LOCK_REL), `${JSON.stringify(rows, null, 2)}\n`);
     const v2 = valid();
     check(
-      `a lock entry change stales that receipt alone (${JSON.stringify(v2.stale)})`,
-      v2.valid.join() === 'g:red' && (v2.stale['g:honest'] ?? '').includes('lock entry')
+      `a lock entry change stales that receipt (${JSON.stringify(v2.stale)})`,
+      v2.valid.length === 0 && (v2.stale['g:honest'] ?? '').includes('lock entry')
     );
     fs.appendFileSync(receiptsFile, 'not json\n');
     const broken = cli('--valid', '--json');
