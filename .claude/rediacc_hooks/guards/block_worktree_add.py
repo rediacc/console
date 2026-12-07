@@ -1662,13 +1662,22 @@ WORKTREE_NEXT = re.compile(r"[^a-z0-9]{0,16}([a-z0-9_]+)")
 NOT_THIS_ARM = frozenset({"list", "prune", "repair", "remove", "move", "lock", "unlock"})
 
 
+# A `worktree` USED AS A NAME IS NOT A GIT SUBCOMMAND (#b1bc0636). A script with `{ worktree: 1 }`, `const worktree = snap()` or `worktree.add(x)` beside a `git` call held both words within GIT_WINDOW and was refused. A word that a `=`, `.`, `(` or a `:` with a value after it (not prose's `worktree:${NC}`) follows, or a `.` after a name precedes (`snap.worktree`), is a property, a variable, a member or a call, never what follows `git` or an alias value (`["git", "worktree", verb]`, `alias.wt=worktree` and `git worktree add` are followed by a separator, a quote or a verb word, all kept).
+NAME_USE = re.compile(r"\s*(?:[=.(]|:\s*[a-z0-9_\[{])")
+MEMBER_OF = re.compile(r"[\w)\]]\.$")
+
+
 def _runs_git_phrase(text):
     """Does a script's comment-stripped `text` name the phrase (`_names_phrase`) with a `worktree` word that sits in a git invocation: a `git` word within GIT_WINDOW characters, and no subcommand after it that this arm does not judge?"""
     if not _names_phrase(text):
         return False
     bare = PHRASE_NOISE.sub("", text).lower()
     for word in WORKTREE_WORD.finditer(bare):
-        if not GIT_WORD.search(bare, max(0, word.start() - GIT_WINDOW), word.end() + GIT_WINDOW):
+        if (
+            NAME_USE.match(bare, word.end())
+            or MEMBER_OF.search(bare, max(0, word.start() - 2), word.start())
+            or not GIT_WORD.search(bare, max(0, word.start() - GIT_WINDOW), word.end() + GIT_WINDOW)
+        ):
             continue
         after = WORKTREE_NEXT.match(bare, word.end())
         if after and after.group(1) in NOT_THIS_ARM:
