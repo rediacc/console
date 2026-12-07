@@ -141,6 +141,10 @@ CONDITIONAL_RE = re.compile(
     r"|(?<![\w-])optional\s*[,:;\u2014-]?\s*(?:and\s+)?(?:only\s+)?(?:after|once|when|until|if)(?![\w-])",
     re.IGNORECASE,
 )
+# A box text that takes its value from a live run's output ("the release tag the run used").
+RUN_OUTPUT_RE = re.compile(
+    r"\b(?:the|that|this)\s+(?:live\s+)?run\s+(?:used|produced|recorded|emitted)\b", re.IGNORECASE
+)
 AFTER_RE = re.compile(r"\bAfter\s+((?:LP-)?[A-Z][A-Za-z]{0,3}-?[A-Z]?\d[\w.\-]*)")
 LP_RE = re.compile(r"^LP-([A-Za-z0-9_-]+)\b")
 # A file path in a box block: at least one directory, a file extension, no glob or placeholder character.
@@ -676,7 +680,7 @@ class _Compiler:
         """Rule 5 for a JUDGED-PARTIAL writer box: a box-judge row read every landed commit and named clauses unmet, so nothing is left for the lead to tick (`--box-judge --landed` skips it too). A code remainder returns None, so the ready file (which lists it READY with the remainder, D3) and rules 6-8 class it; `absence` makes it CODE-START. Any other owed kind is held where it points: operator -> OPERATOR, ci or post-push -> GITHUB, live -> UNSURE with the live candidates."""
         owed = str(bind.get("owed") or "").strip().lower()
         if owed in self.B.CODE_REMAINDER_KINDS:
-            return None
+            return self.partial_live_run(box, bind)
         left = ", ".join(str(c) for c in bind.get("remaining") or () if c) or "unnamed"
         why = "JUDGED-PARTIAL, owes %s (remaining %s)" % (owed, left)
         if owed == "operator":
@@ -684,6 +688,26 @@ class _Compiler:
         if owed in ("ci", "post-push"):
             return self.make(box, GITHUB, "5-partial-github", why)
         return self.unsure(box, "5-partial-live", why, LIVE_CLASSES)
+
+    def partial_live_run(self, box, bind) -> Row | None:
+        """A judged-partial box whose judge named the remainder `code` but whose text takes a value from a live run's output ("the release tag the run used") while the same plan holds an open live box: the remainder is owed to that run, so the box is UNSURE with the live classes of the plan's open live boxes (`5-partial-live-run`), never CODE-START (PLAN-cncf-conformance.md C5 waits on C3). Any other partial returns None for rules 6-8."""
+        if not RUN_OUTPUT_RE.search(_plain(box.block)):
+            return None
+        cands: list[str] = []
+        for other in self.boxes:
+            if other.rel != box.rel or other is box or LIVE_TAG not in other.tags:
+                continue
+            got = self.resolve((other.rel, other.sig))
+            if got.cls in LIVE_CLASSES and got.cls not in cands:
+                cands.append(got.cls)
+        if not cands:
+            return None
+        left = ", ".join(str(c) for c in bind.get("remaining") or () if c) or "unnamed"
+        why = (
+            "JUDGED-PARTIAL, the remainder takes a value from a live run's output (remaining %s)"
+            % left
+        )
+        return self.unsure(box, "5-partial-live-run", why, tuple(cands))
 
     def live_rule(self, box, wait) -> Row | None:
         tags = box.tags

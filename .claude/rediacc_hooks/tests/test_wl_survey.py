@@ -873,3 +873,35 @@ def test_the_bare_word_optional_is_not_conditional(tmp_path):
     }
     root, sigs = _own_plan(tmp_path, boxes)
     assert _own_row(root, sigs, "B1").rule != "6-conditional"
+
+
+def test_a_partial_box_owed_to_a_live_run_is_not_code_start(tmp_path):
+    """C5 shape: the judge said `code`, but the version comes from the release tag the live C3 run used."""
+    boxes = {
+        "C3": "- [ ] C3 [live] build the lab and run the suite on bench\n",
+        "C5": "- [ ] C5 [writer] the README in `docs/fx/c5.md` with `version` from the release tag the run used\n",
+    }
+    root, sigs = _own_plan(tmp_path, boxes)
+    bind = {
+        (REL, sigs["C5"]): {
+            "state": "JUDGED-PARTIAL",
+            "plan": REL,
+            "sig": sigs["C5"],
+            "lease": "",
+            "commits": 0,
+            "landed": ["d" * 40],
+            "owed": "code",
+            "remaining": ["c2"],
+            "note": "x",
+        }
+    }
+    row = _own_row(root, sigs, "C5", bindings=bind)
+    assert row.cls == "UNSURE"
+    assert row.rule == "5-partial-live-run"
+    assert row.candidates
+    assert set(row.candidates) <= set(S.LIVE_CLASSES)
+    # Control: no open live box in the plan, so the remainder is plain code.
+    solo = {"C5": boxes["C5"]}
+    root2, sigs2 = _own_plan(tmp_path / "solo", solo)
+    bind2 = {(REL, sigs2["C5"]): {**bind[(REL, sigs["C5"])], "sig": sigs2["C5"]}}
+    assert _own_row(root2, sigs2, "C5", bindings=bind2).cls == "CODE-START"
