@@ -222,3 +222,9 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-command-knowledge.md","sig":"cf6c3bef","clause":"all","state":"landed","ref":"fc14e649cd70e6aa3cf774167532d70793f474f2","at":"2026-12-06T23:45:49Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-content-translation.md","sig":"d14eb8b6","clause":"all","state":"landed","ref":"70f824c40da3f479913df8174a799a1321ba0447","at":"2026-12-07T00:17:38Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-security-first.md","sig":"1a0f4f6a","clause":"all","state":"landed","ref":"6b4157a646fe26b4831ec115c06b607f0c64544a","at":"2026-12-07T00:50:19Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-security-first.md","sig":"84f5abfb","clause":"all","state":"live-owed","ref":"released #6a3f1acb","at":"2026-12-07T01:25:07Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-content-translation.md","sig":"8b5fd124","clause":"all","state":"landed","ref":"3250c06406c03d27ad33c9fa1a4c336333afd4e2","at":"2026-12-07T01:25:20Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-security-first.md","sig":"84f5abfb","clause":"all","state":"landed","ref":"75311827546e8f6463fe70ac3ff9b3bd35922a96","at":"2026-12-07T01:25:20Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-guardrails.md","sig":"0c4cfa55","clause":"all","state":"landed","ref":"f8f0ebbb44fbb556291e322dbcd70baaee86d374","at":"2026-12-07T03:35:26Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-guardrails.md","sig":"f8b9e27c","clause":"all","state":"landed","ref":"4963a370d4d00a3db154e23690472e556dbb02a3","at":"2026-12-07T03:35:26Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-sma-guardrails.md","sig":"5bd3614f","clause":"all","state":"landed","ref":"19f6758809f9d60a71f08ad67e2462057f490af5","at":"2026-12-07T03:35:26Z"}
