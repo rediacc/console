@@ -21,7 +21,10 @@
  *   2. the tool must be a proxy-surface registry tool the grant's scope admits (read-only flag, tool list);
  *   3. the grant's machine and repo globs must admit the target the command resolves to (mcp-call-scope.ts);
  *   4. `runAiTool` (services/ai/tools.ts) prepares the command (`prepareCommand`) and asks `authorize`, the
- *      enforcement point of `decide`, with the grant's opt-ins, before anything is dispatched;
+ *      enforcement point of `decide`, with the grant's opt-ins, before anything is dispatched; the context
+ *      carries `MCP_GATE`, so the guard pipeline's slots apply, and until the approval tap lands a call of a
+ *      `destructive` command whose target is not a fork is refused with `IRREVERSIBLE_CLI_ONLY` and the CLI
+ *      line that runs it (guards/mcp-irreversible.ts);
  *   5. a mutating command is audited as `started` first and is refused when that cannot be delivered, then
  *      runs against the session's config and has its outcome audited (mcp-call-dispatch.ts).
  *

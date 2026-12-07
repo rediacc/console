@@ -442,6 +442,7 @@ describe('the registry', () => {
       'named-targets',
       'repeat',
       'decide',
+      'mcp-irreversible',
       'class-hold',
       'recovery-point',
       'offsite-copy',

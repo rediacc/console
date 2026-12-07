@@ -8,6 +8,7 @@
  * mode's hold and its grant) are core steps tools.ts implements in their place.
  */
 
+import { mcpIrreversibleGuard } from './mcp-irreversible.js';
 import type { GuardModule } from './pipeline.js';
 import { classHoldSlot } from './slots/class-hold.js';
 import { namedTargetsSlot } from './slots/named-targets.js';
@@ -31,6 +32,8 @@ export const GUARD_SLOTS = [
   'repeat',
   /** decide(), the fix hold and a policy confirmation's grant (tools.ts). */
   'decide',
+  /** The hosted MCP route's refusal of an X-class call on a target that is not a fork, until AP6 (GR2). */
+  'mcp-irreversible',
   /** Holds by reversibility class (GR9). */
   'class-hold',
   /** The recovery point of a U call on an original repo (GR12). */
@@ -66,6 +69,7 @@ export const GUARD_MODULES = Object.freeze({
   target: targetGuard,
   'named-targets': namedTargetsSlot,
   repeat: repeatSlot,
+  'mcp-irreversible': mcpIrreversibleGuard,
   'class-hold': classHoldSlot,
   'recovery-point': recoveryPointSlot,
   'offsite-copy': offsiteCopySlot,
