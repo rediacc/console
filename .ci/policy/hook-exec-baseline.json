@@ -44,10 +44,11 @@
     "chainLatencyP50Ms": {
       "slack": 0.5,
       "max": {
-        "pre-agent": 697.4,
+        "pre-agent": 406.1,
         "pre-ask": 191.6,
-        "pre-bash": 248.6,
-        "pre-edit": 125.6
+        "pre-bash": 231.6,
+        "pre-edit": 189.9,
+        "pre-yield": 301.9
       }
     },
     "guardLines": {
@@ -64,7 +65,7 @@
         "block_binary_deploy": 251,
         "block_blanket_git_add": 134,
         "block_cf_create_outside_inventory": 67,
-        "block_cf_create_outside_inventory_shell": 73,
+        "block_cf_create_outside_inventory_shell": 71,
         "block_ci_polling": 58,
         "block_ci_reverse_poll": 48,
         "block_ci_skip_token": 66,
@@ -94,7 +95,7 @@
         "block_lease_boundary": 167,
         "block_live_proof_ledger_shell_write": 882,
         "block_long_sleep": 275,
-        "block_merge_with_unpushed": 198,
+        "block_merge_with_unpushed": 197,
         "block_missing_npm_script": 239,
         "block_no_review_ineligible": 83,
         "block_nondraft_pr_create": 160,
@@ -136,8 +137,8 @@
         "block_unpushed_submodule_pin": 214,
         "block_unsatisfiable_pid_wait": 198,
         "block_unscoped_formatter_run": 724,
-        "block_untagged_commit": 378,
-        "block_unverified_push": 2597,
+        "block_untagged_commit": 373,
+        "block_unverified_push": 2858,
         "block_user_only_command": 107,
         "block_user_only_command_shell_write": 499,
         "block_vm_unverified_push": 778,
