@@ -7947,12 +7947,16 @@ def _stop_big_pieces(ns):
     #
     # The branch is read HERE and nowhere else on this path now: the report store is keyed per branch in TMPDIR (wl_report.store_root), which is a different tree from agent/ and keeps its own key.
     agent_branch = C.git_branch(own)
+    _report_projects = C.projects_dirs(root)
     try:
         _unread = wl_report.unread(
             wl_report.store_root(root),
             agent_branch or wl_report.NO_BRANCH,
             session_id,
-            peer_live=lambda owner: S.session_liveness(worklist, owner)[0] == "live",
+            # With its projects directories, or a running peer whose worklist artifacts are older than LIVE_MIN reads `idle` off a skipped transcript and its reports block this stop (2026-12-07, wl_report._peer_live).
+            peer_live=lambda owner: (
+                S.session_liveness(worklist, owner, _report_projects)[0] == "live"
+            ),
         )
         # AUTO-READ WHAT THE LEAD ALREADY RECEIVED (agent/plans/PLAN-stop-hook-continuity.md P1.5): a completed task notification with a non-empty result in this session's own transcript is the report delivered, so demanding `--read` for it was restating a fact the hook holds. [SILENT] reports are never auto-read.
         if _unread:

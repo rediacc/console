@@ -1686,7 +1686,9 @@ def _peer_live(start):
         # No temp directory to hold the worklist path, or a start path that resolves to nothing: the liveness cannot be built, and None keeps every report visible.
         # The set is complete for worklist_for (mkdir: OSError; resolve of a NUL path: ValueError; a symlink loop does not raise on 3.13+); anything else is a defect and must surface. Proof: test_pl1..4 in test_wl_report_scope.py.
         return None
-    return lambda owner: S.session_liveness(worklist, owner)[0] == "live"
+    # THE TRANSCRIPT SOURCE NEEDS ITS DIRECTORY (2026-12-07): with no `projects_dir` session_liveness skips a peer's transcript, so a running peer whose worklist artifacts were older than LIVE_MIN read `idle` and its 8 writer reports blocked another session's stop.
+    projects = C.projects_dirs(C.project_root(start))
+    return lambda owner: S.session_liveness(worklist, owner, projects)[0] == "live"
 
 
 def _hook_path():

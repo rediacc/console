@@ -8,6 +8,7 @@ Every case drives the real hook through `wlfix`, the way test_wl_roster.py does.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from typing import TYPE_CHECKING
@@ -334,3 +335,55 @@ def test_p12_post_compact_carries_the_computed_facts(wl):
     out = wl.post_compact().out
     assert "=== computed facts" in out, out[:600]
     assert "an open thing for the slice" in out, out[:1200]
+
+
+PEER = "cafebabe"
+
+
+def plant_peer(fix, transcript_min_ago: float) -> None:
+    """The planted report becomes a peer session's: its `session` is PEER, and PEER's only liveness evidence is its transcript, written `transcript_min_ago` minutes ago under the projects directory."""
+    index = fix.base / "reports" / "index.jsonl"
+    entry = json.loads(index.read_text(encoding="utf-8"))
+    entry["session"] = PEER
+    index.write_text(json.dumps(entry) + "\n", encoding="utf-8")
+    projects = fix.base / "projects"
+    projects.mkdir(parents=True, exist_ok=True)
+    tx = projects / ("%s-1111-2222-3333-444455556666.jsonl" % PEER)
+    tx.write_text('{"type":"user"}\n', encoding="utf-8")
+    stamp = time.time() - transcript_min_ago * 60
+    os.utime(tx, (stamp, stamp))
+    fix.env["WORKLIST_PROJECTS_DIR"] = str(projects)
+
+
+def test_a_live_peers_report_proven_by_its_transcript_is_held_for_that_peer(wl):
+    """2026-12-07 misfire: 8 reports of live session 164e0358's writers blocked d778be9d's stop. The peer read `idle` because the liveness reading was built without a projects directory, so its fresh transcript (the one source that showed it running) was never consulted."""
+    quiet_world(wl)
+    plant_report(wl)
+    plant_peer(wl, transcript_min_ago=5)
+    got = wl.run()
+    assert "UNREAD SUB-AGENT REPORTS" not in got.out, got.out[:800]
+
+
+def test_control_a_peer_whose_transcript_is_hours_old_still_surfaces_its_report(wl):
+    """Silent control: one fact differs, the peer's transcript is 3 hours old, so the peer reads dead and its report stays visible (a predecessor's reports are inherited)."""
+    quiet_world(wl)
+    plant_report(wl)
+    plant_peer(wl, transcript_min_ago=180)
+    got = wl.run()
+    assert "UNREAD SUB-AGENT REPORTS" in got.out, got.out[:800]
+
+
+def test_the_unread_listing_holds_a_live_peers_report_too(tmp_path, monkeypatch):
+    """The CLI's `--list --unread` builds the same liveness reading, so it must see the transcript as well."""
+    report = wlfix.import_wl("wl_report")
+    projects = tmp_path / "projects"
+    projects.mkdir()
+    tx = projects / ("%s-1111-2222-3333-444455556666.jsonl" % PEER)
+    tx.write_text("{}\n", encoding="utf-8")
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setenv("WORKLIST_PROJECTS_DIR", str(projects))
+    live = report._peer_live(str(tmp_path))
+    assert live(PEER) is True
+    old = time.time() - 3 * 3600
+    os.utime(tx, (old, old))
+    assert live(PEER) is False
