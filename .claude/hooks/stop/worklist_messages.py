@@ -1715,8 +1715,9 @@ R_BLOCK = (
 R_BLOCK_FOCUS = (
     "Do not stop yet.\n\n%s\n\n"
     "(%s. Fix THIS, then stop. A check that fires wrongly is a bug in %s; "
-    "you are the session that fixes it, or, if it cannot be fixed this turn, records the lesson: "
-    "worklist.py --hint-propose %s '<lesson>' SOURCE: <check-key>.)"
+    "this session fixes it in this turn: one small edit inline, otherwise a writer in a lease started now "
+    "and tracked with worklist.py --add %s '<the misfire, with the exact output>'. "
+    "--hint-propose is only for a lesson no code can enforce.)"
 )
 
 R_FOCUS_MORE = (
