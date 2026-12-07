@@ -167,7 +167,10 @@
       }
     },
     {
-      "includes": ["private/account/web/src/hooks/**/*.ts"],
+      "includes": [
+        "private/account/web/src/hooks/**/*.ts",
+        "private/account/web/src/components/console/runs/RunPanel.tsx"
+      ],
       "linter": {
         "rules": {
           "correctness": {
