@@ -220,3 +220,10 @@ def test_idle_live_run_refuses_without_a_token(monkeypatch, tmp_path: pathlib.Pa
     )
     with pytest.raises(idle.RefusedError, match=idle.BEARER_ENV):
         idle.live_run(args)
+
+
+def test_idle_approval_error_with_another_body_code_fails() -> None:
+    """A failed approval whose body names a code other than AI_APPROVAL_UNKNOWN is not a pass (review 3c3e5d79.1)."""
+    code = idle.approval_code(403, {"error": {"code": "AI_FORBIDDEN"}})
+    run = {**GOOD_RUN, "approval": {"waited_s": 180, "answer_code": code}}
+    assert idle.evaluate(run)["verdict"] == "fail"

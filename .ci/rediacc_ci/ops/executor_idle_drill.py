@@ -116,13 +116,11 @@ def evaluate(run: dict, wakes_wanted: int = DEFAULT_WAKES) -> dict:
             "approval answered %s after %ss: the card died with the container"
             % (APPROVAL_UNKNOWN, approval.get("waited_s"))
         )
-    elif str(approval.get("answer_code") or "").startswith("HTTP_"):
-        failures.append(
-            "approval POST failed with %s and no error code in its body"
-            % approval.get("answer_code")
-        )
     elif not approval:
         failures.append("no approval answer recorded")
+    elif approval.get("answer_code") != "OK":
+        # Only an accepted answer passes: an error status names HTTP_<status>, and an error body names its own code.
+        failures.append("approval was not accepted: %s" % approval.get("answer_code"))
     wakes = [w for w in run.get("wakes_s") or [] if w is not None]
     if len(wakes) < wakes_wanted:
         failures.append("%d of %d wakes measured" % (len(wakes), wakes_wanted))
