@@ -186,6 +186,37 @@ WORLD_CASES = [
         "python3 - <<'EOF'\nimport pathlib, tempfile\nW = pathlib.Path(tempfile.mkdtemp())\nW = pathlib.Path('.')\n(W / 'agent/worklist/d778be9d.jsonl').write_text('x')\nEOF",
         True,
     ),
+    # A store directory name ends at `/` or a non-name character, and `tee` writes only where a command starts (review 9a1b346a.1).
+    (
+        "a runner appends to a store-like sibling directory",
+        "python3 -c \"import os; os.system('echo x >> agent/reggate-old/main.jsonl')\"",
+        False,
+    ),
+    (
+        "python opens a file in a store-like sibling directory",
+        "python3 -c \"open('agent/reggate-old/main.jsonl', 'a')\"",
+        False,
+    ),
+    (
+        "a runner greps a store for the word tee",
+        "python3 -c \"import os; os.system('grep tee agent/reggate/main.jsonl')\"",
+        False,
+    ),
+    (
+        "a runner appends to the reggate store itself",
+        "python3 -c \"import os; os.system('echo x >> agent/reggate/main.jsonl')\"",
+        True,
+    ),
+    (
+        "a runner tees into a ledger behind sudo",
+        "python3 -c \"import os; os.system('echo x | sudo tee agent/ledgers/effort-outcomes.jsonl')\"",
+        True,
+    ),
+    (
+        "a shell runner starts with tee into a store",
+        "python3 -c \"import subprocess; subprocess.run('tee agent/reggate/main.jsonl', shell=True)\"",
+        True,
+    ),
     (
         "gzip writes beside the stores",
         "python3 -c \"import gzip; gzip.open('/tmp/x.gz', 'a')\"",

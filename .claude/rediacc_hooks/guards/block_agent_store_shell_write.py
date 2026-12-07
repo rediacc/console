@@ -40,7 +40,8 @@ STORE_PATH = RULE.path
 MESSAGE = RULE.message[1]
 
 # A store directory named in text (an unexpanded word, a line of code). Looser than STORE_PATH on purpose: the text is not a path yet, so its boundary is any non-path character.
-STORE_TEXT = re.compile(r"(?<![\w.-])agent/(?:reggate|worklist|ledgers)(?:/|\b)")
+# The store directory names end at `/` or a non-name character, so a sibling such as agent/reggate-old is no store (review 9a1b346a.1).
+STORE_TEXT = re.compile(r"(?<![\w.-])agent/(?:reggate|worklist|ledgers)(?:/|(?![\w.-]))")
 # A hook script run by path: the worklist verbs and the hook processes, whose own source writes the stores.
 SANCTIONED_SCRIPT = re.compile(r"(\A|/)\.claude/hooks/[^\0]+\.py\Z")
 INTERPRETERS = shellscan.INTERPRETER_NAMES
@@ -169,9 +170,10 @@ _PY_PATH_BUILDERS = frozenset(
 )
 _PY_PATH_MODULES = frozenset(("os", "path", "pathlib"))
 _PY_PATH_KEYWORDS = frozenset(("file", "path", "src", "dst", "target"))
-# A shell redirect, `tee` or append in a string a command runner takes, aimed at a store (review e8851dda.4: a single `>` holds no WRITE_CODE token).
+# A shell redirect, `tee` or append in a string a command runner takes, aimed at a store (review e8851dda.4: a single `>` holds no WRITE_CODE token). `tee` counts only where a command starts, alone or behind a launcher, so the word in `grep tee <store>` is no write (review 9a1b346a.1).
 _SHELL_STORE_WRITE = re.compile(
-    r"(?:>>?|>\||\btee\b(?:\s+-\S+)*)\s*['\"]?[^\s'\";|&]*(?<![\w.-])agent/(?:reggate|worklist|ledgers)(?:/|\b)"
+    r"(?:>>?|>\||(?:^|[|;&(`]|\b(?:sudo|xargs|env|command|exec|nohup|time))\s*tee\b(?:\s+-\S+)*)"
+    r"\s*['\"]?[^\s'\";|&]*(?<![\w.-])agent/(?:reggate|worklist|ledgers)(?:/|(?![\w.-]))"
 )
 _PY_RESOLVE_DEPTH = 4
 
