@@ -2040,8 +2040,20 @@ def owner_age_hours(owner, projects_dir):
 LIVE_MIN = int(os.environ.get("WORKLIST_LIVE_MIN", "30"))
 
 
-def session_liveness(worklist, prefix, projects_dir=None, events=None):
-    """(verdict, evidence). Evidence names the artifact and its age, never a bare verdict: a refusal a reader cannot check is a refusal they will route around."""
+def default_projects_dir(root=None):
+    """The real transcript directories of this repo (`C.projects_dirs`), for a caller that has no event to take them from. An empty list means no directory exists and is what `owner_age_hours` reads as "cannot say"."""
+    return C.projects_dirs(root if root is not None else C.project_root(C.project_start()))
+
+
+def session_liveness(worklist, prefix, projects_dir, events=None):
+    """(verdict, evidence). Evidence names the artifact and its age, never a bare verdict: a refusal a reader cannot check is a refusal they will route around.
+
+    `projects_dir` is REQUIRED and may not be None (2026-12-07): omitting it skipped the transcript check, so a running peer whose only fresh artifact was its transcript read idle. A caller with no directory in hand passes `default_projects_dir(root)`; "" or an empty list still means the directory is absent, which is a stated "cannot say", not a skipped check."""
+    if projects_dir is None:
+        raise TypeError(
+            "session_liveness: projects_dir is None; pass the transcript directory "
+            "(wl_store.default_projects_dir(root)), the transcript check may not be skipped"
+        )
     p = str(prefix or "")[:8]
     if not p:
         return "unknown", "no prefix given"
@@ -2317,6 +2329,8 @@ def compact_store(worklist, root=None, me=None, projects_dir=None):
     """
     if root is None:
         root = C.project_root(C.project_start())
+    if projects_dir is None:
+        projects_dir = default_projects_dir(root)
     d = store_dir(root)
     try:
         files = sorted(d.glob("*.jsonl"))
@@ -2499,6 +2513,8 @@ def migrate_candidates(worklist, fold, me, projects_dir=None, events=None):
 
     Returns a list of dicts, richest first: the operator picks from this and nothing moves until they do.
     """
+    if projects_dir is None:
+        projects_dir = default_projects_dir()
     me8 = str(me or "")[:8]
     mine = {me8} | set(fold.aliases_of(me8) if hasattr(fold, "aliases_of") else [])
     if events is None:
@@ -2697,6 +2713,8 @@ def migrate_items(worklist, fold, me, prev, projects_dir=None, events=None):
 
     The originals are ticked `[x]` with a note naming the new id. Nothing is deleted and nothing is rewritten; both facts stay in an append-only log, so the history still says who really did the work.
     """
+    if projects_dir is None:
+        projects_dir = default_projects_dir()
     me8, prev8 = str(me or "")[:8], str(prev or "")[:8]
     if not me8 or not prev8:
         raise ValueError("both a session and a predecessor are required")

@@ -33,6 +33,8 @@ def finished_logs(worklist, root=None, me=None, projects_dir=None):
         root = C.project_root(C.project_start())
     me8 = S.agent_session_slug((me or C.resolve_session_id() or "compact")[:8])
     events = S._read_events(worklist, root)
+    if projects_dir is None:
+        projects_dir = S.default_projects_dir(root)
     dead_h = S.dead_hours()
     out = []
     for f in sorted(S.store_dir(root).glob("*.jsonl")):

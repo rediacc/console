@@ -202,6 +202,28 @@ def test_a_clean_liveness_read_adds_no_unread_note(liveness, tmp_path):
     assert "unread" not in why
 
 
+def test_session_liveness_cannot_skip_the_transcript_check(liveness):
+    """2026-12-07: a caller that omitted projects_dir skipped the transcript, so a running peer whose only fresh artifact was its transcript read idle. Omitting it is now a TypeError, and None is refused rather than read as "no directory"."""
+    wl, events = liveness
+    with pytest.raises(TypeError):
+        S.session_liveness(wl, "abcd1234")
+    with pytest.raises(TypeError, match="projects_dir is None"):
+        S.session_liveness(wl, "abcd1234", None, events)
+
+
+def test_a_fresh_transcript_reads_live_through_the_default_directory(
+    liveness, tmp_path, monkeypatch
+):
+    wl, events = liveness
+    projects = tmp_path / "projects"
+    projects.mkdir()
+    (projects / "abcd1234-0000.jsonl").write_text("{}\n", encoding="utf-8")
+    monkeypatch.setenv("WORKLIST_PROJECTS_DIR", str(projects))
+    verdict, why = S.session_liveness(wl, "abcd1234", S.default_projects_dir(tmp_path), events)
+    assert verdict == "live"
+    assert "transcript written" in why
+
+
 def test_a_failed_brief_read_is_named_in_the_evidence(liveness, monkeypatch, tmp_path):
     wl, events = liveness
 
