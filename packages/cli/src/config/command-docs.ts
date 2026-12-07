@@ -60,7 +60,7 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   ],
   'repo create': [
     {
-      command: 'rdc repo create shop -m prod-1',
+      command: 'rdc repo create shop -m prod-1 --size 2G',
       descriptionKey: 'commands.repo.create.examples.basic',
     },
     {
@@ -274,11 +274,11 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   ],
   'backup restore': [
     {
-      command: 'rdc backup restore shop -m prod-1',
+      command: 'rdc backup restore shop@backup-1 -m prod-1',
       descriptionKey: 'commands.backup.restore.examples.basic',
     },
     {
-      command: 'rdc backup restore shop --as shop-restored -m prod-1 --up',
+      command: 'rdc backup restore shop@backup-1 --as shop-restored -m prod-1 --up',
       descriptionKey: 'commands.backup.restore.examples.asNewRepo',
     },
   ],
@@ -319,7 +319,7 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       descriptionKey: 'commands.datastore.fork.examples.basic',
     },
     {
-      command: 'rdc datastore fork data-1 --tag test --attach-to prod-1',
+      command: 'rdc datastore fork data-1 --tag test --attach-to prod-1 --writes local',
       descriptionKey: 'commands.datastore.fork.examples.andAttach',
     },
   ],
@@ -333,11 +333,11 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
   // ── cluster ──────────────────────────────────────────────────────────────
   'cluster create': [
     {
-      command: 'rdc cluster create k8s-main --provider hetzner',
+      command: 'rdc cluster create k8s-main --provider hetzner --pool k8s:k8s-server:3',
       descriptionKey: 'commands.cluster.create.examples.basic',
     },
     {
-      command: 'rdc cluster create k8s-main --declare-only --control-node prod-1',
+      command: 'rdc cluster create k8s-main --declare-only --provider hetzner --pool k8s:k8s-server:3 --control-node prod-1',
       descriptionKey: 'commands.cluster.create.examples.declareOnly',
     },
   ],

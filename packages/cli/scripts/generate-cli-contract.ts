@@ -56,7 +56,7 @@ import { getCommandPlane, isInteractiveCommand } from '../src/config/command-pla
 import { COMMAND_REGISTRY } from '../src/config/command-registry.js';
 import { COMMAND_PREVIEW, COMMAND_SEVERITY, NOT_PREVIEW } from '../src/config/command-safety.js';
 import { listErrorCodeOrigins } from '../src/types/error-origins.js';
-import { commandRules } from '../src/utils/command-rules.js';
+import { type ArgumentReader, commandRules, ruleViolation } from '../src/utils/command-rules.js';
 import {
   createDescriptionResolver,
   flattenHelpNamespaces,
@@ -396,6 +396,20 @@ const commands: ContractCommand[] = walked.map((w) => {
   const rules: ContractRule[] = commandRules(liveCommand);
 
   const examples = buildCommandExamples(w.pathKey, options, positionals);
+  // A curated example is a documented call: it has to keep the command's own rules (the same check the preAction hook runs), or the docs teach a refusal.
+  for (const example of examples ?? []) {
+    const reader: ArgumentReader = {
+      given: (name) => name in example.values,
+      value: (name) => example.values[name],
+      display: (name) => (options.some((o) => o.long === name) ? `--${name}` : `<${name}>`),
+    };
+    const message = ruleViolation(rules, reader);
+    if (message) {
+      curationProblems.push(
+        `COMMAND_EXAMPLES["${w.pathKey}"]: ${JSON.stringify(example.command)} breaks a declared rule: ${message}`
+      );
+    }
+  }
   const keywords = buildCommandKeywords(w.pathKey);
   const output = buildCommandOutput(w.pathKey);
 

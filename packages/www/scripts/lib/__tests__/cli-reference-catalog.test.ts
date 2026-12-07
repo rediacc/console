@@ -21,3 +21,28 @@ describe('parseRdcCommand: a defined flag after a variadic positional is a flag'
     expect(r.reason).toBe('missing-mandatory-option');
   });
 });
+
+describe('parseRdcCommand: declared option rules and shapes are evaluated', () => {
+  it('refuses a restore ref without @place', () => {
+    const r = parseRdcCommand('rdc backup restore shop -m prod-1');
+    expect(r.ok).toBe(false);
+    expect(r.reason).toBe('rule-violation');
+    expect(r.rule).toMatchObject({ kind: 'shape', name: 'artifact-ref' });
+  });
+
+  it('accepts a restore ref that carries @place', () => {
+    expect(parseRdcCommand('rdc backup restore shop@prod-1 -m prod-1').ok).toBe(true);
+  });
+
+  it('refuses a call that names neither of a required one-of', () => {
+    const r = parseRdcCommand('rdc backup restore shop@prod-1');
+    expect(r.reason).toBe('rule-violation');
+    expect(r.rule).toMatchObject({ kind: 'oneOf' });
+  });
+
+  it('refuses an option whose requirement is absent', () => {
+    const r = parseRdcCommand('rdc backup restore shop@prod-1 -m prod-1 --to /tmp/x');
+    expect(r.reason).toBe('rule-violation');
+    expect(r.rule).toMatchObject({ kind: 'requires', name: 'to' });
+  });
+});

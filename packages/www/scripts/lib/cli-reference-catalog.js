@@ -117,6 +117,9 @@ const GLOBAL_VALUE_FLAGS = new Set(['--output', '-o']);
 const COMMAND_TREE_PATH = path.join(REPO_ROOT, 'packages/cli/scripts/command-tree.json');
 const CLI_JSON_PATH = path.join(REPO_ROOT, 'packages/cli/src/i18n/locales/en/cli.json');
 
+const CONTRACT_PATH = path.join(REPO_ROOT, 'packages/shared/src/cli-contract/data/contract.json');
+
+let cachedRules = null;
 let cachedTree = null;
 let cachedCatalog = null;
 let cachedDocumentedPaths = null;
@@ -125,6 +128,60 @@ function getCommandTree() {
   if (cachedTree) return cachedTree;
   cachedTree = JSON.parse(fs.readFileSync(COMMAND_TREE_PATH, 'utf-8'));
   return cachedTree;
+}
+
+/** The option rules each command declares (utils/command-rules.ts), read from the generated contract and keyed by command path (`backup restore`). */
+function getCommandRules(commandPath) {
+  if (!cachedRules) {
+    cachedRules = new Map();
+    const contract = JSON.parse(fs.readFileSync(CONTRACT_PATH, 'utf-8'));
+    for (const command of Object.values(contract.commands ?? {})) {
+      if (Array.isArray(command.rules) && command.rules.length > 0) {
+        cachedRules.set(command.path.join(' '), command.rules);
+      }
+    }
+  }
+  return cachedRules.get(commandPath) ?? [];
+}
+
+// A doc value that is a placeholder (`<ref>`, `$REF`, `{x}`, `[x]`) has no shape to judge.
+const PLACEHOLDER_VALUE = /[<>$[\]{}]/;
+
+function hasPlace(value) {
+  if (typeof value !== 'string' || PLACEHOLDER_VALUE.test(value)) return true;
+  const at = value.indexOf('@');
+  return at > 0 && at < value.length - 1;
+}
+
+/**
+ * The first declared rule a documented call breaks, or null. Mirrors ruleViolation in packages/cli/src/utils/command-rules.ts: `given(name)` is true for an option's long flag (no dashes) or a positional's name.
+ */
+export function brokenRule(rules, given, valueOf) {
+  for (const rule of rules) {
+    switch (rule.kind) {
+      case 'oneOf': {
+        const count = rule.names.filter(given).length;
+        const required = rule.required && !(rule.unless && given(rule.unless));
+        if (count > 1 || (required && count === 0)) return rule;
+        break;
+      }
+      case 'anyOf':
+        if (!rule.names.some(given)) return rule;
+        break;
+      case 'requires':
+        if (given(rule.name) && !rule.needs.every(given)) return rule;
+        break;
+      case 'excludes':
+        if (given(rule.name) && rule.conflicts.some(given)) return rule;
+        break;
+      case 'shape':
+        if (given(rule.name) && rule.shape === 'place' && !hasPlace(valueOf(rule.name))) return rule;
+        break;
+      default:
+        break;
+    }
+  }
+  return null;
 }
 
 function toKebab(str) {
@@ -453,6 +510,8 @@ export function parseRdcCommand(commandText) {
 
   let positionals = 0;
   const seenFlags = new Set();
+  const positionalValues = [];
+  const optionValues = new Map();
   let i = index + found.consumed;
   while (i < tokens.length) {
     const token = tokens[i];
@@ -483,6 +542,7 @@ export function parseRdcCommand(commandText) {
         const isVariadic =
           optionIsVariadic(flag, rootOptionDefs) || optionIsVariadic(flag, commandOptionDefs);
         i += 1;
+        optionValues.set(flag, tokens[i]);
         if (isVariadic) {
           // Variadic options (e.g. --local <paths...>) consume everything up to the next flag
           while (i + 1 < tokens.length && !tokens[i + 1].startsWith('-')) {
@@ -492,6 +552,7 @@ export function parseRdcCommand(commandText) {
       }
     } else {
       positionals += 1;
+      positionalValues.push(token);
     }
 
     i += 1;
@@ -530,6 +591,40 @@ export function parseRdcCommand(commandText) {
         reason: 'missing-mandatory-option',
         commandPath: found.commandPath,
         flag: option.flags,
+        commandText,
+      };
+    }
+  }
+
+  const rules = getCommandRules(found.commandPath);
+  if (rules.length > 0) {
+    const longs = new Map();
+    for (const option of commandOptionDefs) {
+      const names = extractFlagNames(option.flags);
+      const long = names.find((n) => n.startsWith('--'));
+      if (long) longs.set(long.slice(2), names);
+    }
+    const argNames = args.map((arg) => arg.name);
+    const optionHit = (name) => {
+      const names = longs.get(name);
+      return names?.find((n) => seenFlags.has(n));
+    };
+    const given = (name) => {
+      if (longs.has(name)) return optionHit(name) !== undefined;
+      const at = argNames.indexOf(name);
+      return at !== -1 && positionalValues.length > at;
+    };
+    const valueOf = (name) => {
+      if (longs.has(name)) return optionValues.get(optionHit(name));
+      return positionalValues[argNames.indexOf(name)];
+    };
+    const rule = brokenRule(rules, given, valueOf);
+    if (rule) {
+      return {
+        ok: false,
+        reason: 'rule-violation',
+        commandPath: found.commandPath,
+        rule,
         commandText,
       };
     }
