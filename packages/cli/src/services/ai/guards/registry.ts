@@ -19,7 +19,7 @@ import { placeholderSlot } from './slots/placeholder.js';
 import { recoveryPointSlot } from './slots/recovery-point.js';
 import { resultEnvelopeSlot } from './slots/result-envelope.js';
 import { shellSlot } from './slots/shell.js';
-import { stateDigestSlot } from './slots/state-digest.js';
+import { stateDigest } from './state.js';
 import { targetGuard } from './target.js';
 
 /** Design 1's order, after validation and target resolution from the config. */
@@ -76,7 +76,7 @@ export const GUARD_MODULES = Object.freeze({
   shell: shellSlot,
   placeholder: placeholderSlot,
   'turn-budget': turnBudget,
-  'state-digest': stateDigestSlot,
+  'state-digest': stateDigest,
   'result-envelope': resultEnvelopeSlot,
 } satisfies Readonly<Record<Exclude<GuardSlot, CoreGuardSlot>, GuardModule>>);
 
