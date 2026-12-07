@@ -433,10 +433,16 @@ def main():
             lukewarm,
             [],
         )
-        # Not packages/www/src/** as a whole: the English MCP page (content/docs/en/ai-agents-mcp.md) carries a generated region, so that Owns rightly fires. The 12 other locales plus components and pages are ~1,150 paths with no gen-docs input or target, still large enough for the pipe case.
+        # Not packages/www/src/components/scenario-replay/** either: render.ts names .ci/config/scenario-replay-not-shown.json in its doc comment, so json-inventory reads it as an input (a named, exempt namer in gen-docs.ts, but a real --could-affect hit). # Not packages/www/src/** as a whole: the English MCP page (content/docs/en/ai-agents-mcp.md) carries a generated region, so that Owns rightly fires. The 12 other locales plus components and pages are ~1,150 paths with no gen-docs input or target, still large enough for the pipe case.
         www_no_target = ", ".join(
             ["packages/www/src/content/docs/%s/**" % lang for lang in WWW_TRANSLATED_LOCALES]
-            + ["packages/www/src/components/**", "packages/www/src/pages/**"]
+            + [
+                "packages/www/src/components/*.tsx",
+                "packages/www/src/components/*.astro",
+                "packages/www/src/components/docs/**",
+                "packages/www/src/components/icons/**",
+                "packages/www/src/pages/**",
+            ]
         )
         case(
             "control (A3): Owns of www translated docs, components and pages names no gen-docs step",
