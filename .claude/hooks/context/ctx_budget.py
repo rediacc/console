@@ -733,3 +733,132 @@ def retro_order_row(
     }
     retro_append(project, row)
     return row
+
+
+# --- the new-context reading ------------------------------------------------
+# Operator request 2026-12-07 (worklist a43284ad). The band notice speaks only at a band crossing, so a context fresh from compaction, below every band, heard nothing; the last number in view was the PRE-compaction late-band note ("1.9% until auto-compact") and the summary's own "STATE at 92% context" lines, and a session read those as its present and wrapped up work. The
+# measurement was already right (last_usage stops at the boundary and reports postTokens); the statement was missing. This is that statement: one line per epoch, factual, naming the command that repeats it on demand.
+NOW_COMMAND = "python3 .claude/hooks/context/ctx_budget.py --now"
+
+
+def newest_lead_boundary(transcript_path, whole=False):
+    """(epoch_seconds, record) of the newest non-sidechain compact_boundary, or None.
+
+    The hooks read the COMPACT_TAIL only, where a boundary they act on always sits (they run at, or one tool call after, the compaction). `whole=True` streams the entire file line by line, for the on-demand reading, whose boundary may lie megabytes back."""
+    p = Path(transcript_path) if transcript_path else None
+    if not p or not p.is_file():
+        return None
+    if not whole:
+        return _newest_boundary(p, False)
+    best = None
+    try:
+        with open(p, "rb") as fh:
+            for raw in fh:
+                if b"compact_boundary" not in raw:
+                    continue
+                d = _json_or_none(raw.strip())
+                if isinstance(d, dict) and _is_compact_boundary(d) and not d.get("isSidechain"):
+                    at = _stamp_epoch(d.get("timestamp"))
+                    if at is not None:
+                        best = (at, d)
+    except OSError:
+        return None
+    return best
+
+
+def epoch_reading(usage, threshold, epoch, compacted_at, session_id=""):
+    """The one-line reading of a context's budget. `compacted_at` is a UTC stamp, or None when the transcript carries no compaction."""
+    if threshold and usage <= threshold:
+        used = 100.0 * usage / threshold
+        pct = "%.1f%% used; %.1f%% until auto-compact" % (used, 100.0 - used)
+    else:
+        pct = "above the derived threshold, so the threshold is too low"
+    again = NOW_COMMAND + (" " + session_slug(session_id) if session_id else "")
+    if compacted_at:
+        return (
+            "New context (epoch %d, compacted at %s): %s of %s tokens in use (%s). "
+            "Budget notes and 'at NN%% context' lines above this point describe the previous "
+            "context. Current reading on demand: %s"
+            % (epoch, compacted_at, fmt(usage), fmt(threshold), pct, again)
+        )
+    return (
+        "Context (epoch %d, no compaction in this transcript): %s of %s tokens in use (%s). "
+        "Current reading on demand: %s" % (epoch, fmt(usage), fmt(threshold), pct, again)
+    )
+
+
+def reading_for(
+    transcript_path, project, session_id, epoch, window_floor=None, whole=False, fallback_at=None
+):
+    """The epoch reading for one transcript, or None when no usage can be read. Shared by band-notice, epoch-reset and --now. `fallback_at` names the compaction when the transcript shows no boundary (an in-place compaction the usage-drop backstop caught)."""
+    got = last_usage(transcript_path)
+    if not got or not got[0]:
+        return None
+    usage, model = got
+    res = resolve_threshold(model, project, window_floor=window_floor)
+    if not res["threshold"] or res["threshold"] <= 0:
+        return None
+    hit = newest_lead_boundary(transcript_path, whole=whole)
+    at = utc_stamp(hit[0]) if hit else fallback_at
+    return epoch_reading(usage, res["threshold"], epoch, at, session_id)
+
+
+def _slug_of(path):
+    return re.sub(r"[^A-Za-z0-9]", "-", str(path))
+
+
+def find_transcript(session_id=None, start=None):
+    """The transcript path for a session id or its prefix; with none, $CLAUDE_SESSION_ID, else the newest transcript of the project `start` belongs to (or of its main checkout, for a lease tree)."""
+    root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or (Path.home() / ".claude")) / "projects"
+    sid = session_id or os.environ.get("CLAUDE_SESSION_ID") or ""
+    if sid:
+        pattern = "*/%s*.jsonl" % re.sub(r"[^A-Za-z0-9-]", "", sid)
+        hits = [h for h in root.glob(pattern) if h.is_file()]
+        return max(hits, key=lambda h: h.stat().st_mtime) if hits else None
+    here = start or os.getcwd()
+    names = {_slug_of(project_of(here))}
+    try:
+        common = subprocess.run(
+            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            cwd=here,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+    except OSError:
+        common = ""
+    if common:
+        names |= {_slug_of(Path(common).parent)}
+    found = [t for n in names for t in (root / n).glob("*.jsonl") if t.is_file()]
+    return max(found, key=lambda t: t.stat().st_mtime) if found else None
+
+
+def now_main(argv):
+    """`--now [<session-id>]`: print the reading for a session's transcript. rc 0 with a reading, 1 when none can be made."""
+    sid = argv[0] if argv else None
+    t = find_transcript(sid)
+    if not t:
+        print("no transcript found for session %r" % (sid or "(current)"), file=sys.stderr)
+        return 1
+    full_sid = t.stem
+    st = load_state(full_sid)
+    line = reading_for(
+        t,
+        project_of(os.getcwd()),
+        full_sid,
+        int(st.get("epoch", 0)),
+        st.get("window_floor"),
+        whole=True,
+    )
+    if not line:
+        print("no usage readable in %s" % t, file=sys.stderr)
+        return 1
+    print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--now"]:
+        sys.exit(now_main(sys.argv[2:]))
+    print("usage: ctx_budget.py --now [<session-id>]", file=sys.stderr)
+    sys.exit(2)
