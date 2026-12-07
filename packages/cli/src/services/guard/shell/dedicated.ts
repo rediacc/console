@@ -511,7 +511,9 @@ const FIELD_SEP = '\u0000';
 /** `$@` keeps the parameters apart for field splitting; `$*` joins them with IFS's first character. */
 function positionalJoined(scope: Scope, star: boolean): string | null {
   if (!scope.positional || scope.positional.includes(null)) return null;
-  return scope.positional.join(star ? (lookupVar(scope, 'IFS') ?? DEFAULT_IFS).charAt(0) : FIELD_SEP);
+  return scope.positional.join(
+    star ? (lookupVar(scope, 'IFS') ?? DEFAULT_IFS).charAt(0) : FIELD_SEP
+  );
 }
 
 const DEFAULT_IFS = ' \t\n';
@@ -2208,7 +2210,19 @@ function findHandler(call: Call): void {
 // ---------------------------------------------------------------------------
 // Shells, eval, interpreters
 
-const SHELLS = ['sh', 'bash', 'dash', 'zsh', 'ksh', 'mksh', 'ash', 'hush', 'posh', 'yash', 'rbash'] as const;
+const SHELLS = [
+  'sh',
+  'bash',
+  'dash',
+  'zsh',
+  'ksh',
+  'mksh',
+  'ash',
+  'hush',
+  'posh',
+  'yash',
+  'rbash',
+] as const;
 
 function isShellOption(t: string | null): t is string {
   return t !== null && t !== '-' && t !== '--' && /^[-+]/.test(t);
