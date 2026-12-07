@@ -1,5 +1,7 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { toAnchorId } from '../../scripts/lib/cli-reference-catalog.js';
+import { buildCommandLinkList, loadCards, loadContract } from '../../scripts/lib/llms-commands.js';
 import {
   AUTO_JSON_NOTE,
   CLI_COMMANDS,
@@ -8,8 +10,6 @@ import {
   JSON_ENVELOPE,
   TERMINOLOGY,
 } from '../config/cli-reference';
-import { toAnchorId } from '../../scripts/lib/cli-reference-catalog.js';
-import { buildCommandLinkList, loadCards, loadContract } from '../../scripts/lib/llms-commands.js';
 import { SITE_URL } from '../config/constants';
 import { getBaseSlug } from '../utils/slug';
 

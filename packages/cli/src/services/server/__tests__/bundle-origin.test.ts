@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WK_PUBLIC_DATA_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
-import { MODELS_ORIGIN, fetchModels } from '../bundle/models.js';
+import { fetchModels, MODELS_ORIGIN } from '../bundle/models.js';
 import { FAKE_MODELS, makeFake } from './fakes.js';
 
 const here = dirname(fileURLToPath(import.meta.url));

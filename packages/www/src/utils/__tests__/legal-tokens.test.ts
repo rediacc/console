@@ -1,5 +1,5 @@
-import { PLAN_PRICING } from '@rediacc/shared/subscription/constants';
 import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
+import { PLAN_PRICING } from '@rediacc/shared/subscription/constants';
 import { describe, expect, it } from 'vitest';
 import { interpolateTree, legalTokens } from '../legal-tokens';
 
@@ -39,7 +39,9 @@ describe('legalTokens', () => {
 
   it('fills the plan price tokens from PLAN_PRICING, in whole dollars', () => {
     const t = legalTokens('en');
-    expect(t.professionalMonthlyPrice).toBe(`$${PLAN_PRICING.PROFESSIONAL.monthlyPriceCents / 100}`);
+    expect(t.professionalMonthlyPrice).toBe(
+      `$${PLAN_PRICING.PROFESSIONAL.monthlyPriceCents / 100}`
+    );
     expect(t.professionalAnnualPrice).toBe(`$${PLAN_PRICING.PROFESSIONAL.annualPriceCents / 100}`);
     expect(t.businessMonthlyPrice).toBe(`$${PLAN_PRICING.BUSINESS.monthlyPriceCents / 100}`);
     expect(t.businessAnnualPrice).toBe(`$${PLAN_PRICING.BUSINESS.annualPriceCents / 100}`);

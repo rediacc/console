@@ -8,6 +8,7 @@
  * are fakes.
  */
 
+import { readFileSync } from 'node:fs';
 import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
@@ -23,7 +24,6 @@ import {
   toBase64,
 } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({

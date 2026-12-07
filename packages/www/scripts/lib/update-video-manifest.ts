@@ -27,8 +27,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WWW_ROOT } from './repo-root.js';
 import { WK_MEDIA_ORIGIN } from '../../../shared/src/config/well-known.generated.js';
+import { WWW_ROOT } from './repo-root.js';
 
 const MANIFEST_PATH = path.join(WWW_ROOT, 'src/data/video-manifest.json');
 const CDN_BASE_URL = WK_MEDIA_ORIGIN;
