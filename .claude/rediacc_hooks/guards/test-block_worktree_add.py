@@ -597,7 +597,20 @@ NAME_ROWS = [
         % (WORKLIST, SELF, STEM),
     ),
     ("an untracked script quoting the path", "python3 %s/quotes_path.py" % FIXTURE_DIR),
+    # #91fcb384: the two `$R` rows above name this file joined by `_`, which the `$`-arm's word reading no longer takes as the phrase, so these twins name a file joined by `-` and keep the masking load-bearing.
+    (
+        "a review-mark naming a dashed file, $R",
+        'python3 $R/%s --review-mark d778be9d 3e0e50a8.1 not-a-bug docs/worktree-add.md:3 "x"'
+        % WORKLIST,
+    ),
+    (
+        "an add-many heredoc naming a dashed file, $R",
+        "python3 $R/%s --add-many d778be9d <<'EOF'\nfix docs/worktree-add.md\nEOF" % WORKLIST,
+    ),
 ]
+# The rows the file-name masking alone admits: the joined `$R` names are admitted by the word reading as well (#91fcb384).
+JOINED_NAME_ROWS = ("a review-mark naming this file, $R", "an add-many heredoc naming it, $R")
+NAME_PLANT_ROWS = [r for r in NAME_ROWS if r[0] not in JOINED_NAME_ROWS]
 SESSION_ROWS = [
     (
         "a review-mark naming this file",
@@ -686,6 +699,44 @@ DOLLAR_FALSE_POSITIVES = [
         "./run.sh worktree gc --write --id x; python3 $R/%s --tick a 1f removed" % WORKLIST,
     ),
 ]
+# #91fcb384: words that only CONTAIN the letters, each refused before the fix (the guard's own name joined by `_`, `worktrees` beside `address`). The first three are the measured misfire's shapes: a `$W` script path after an earlier write, unassigned, and from a substitution; the last two reach the broad `_could_spell` through an unknown git verb and an unreadable write.
+WORD_ROWS = [
+    (
+        "the guard's name in a review mark, after a write",
+        "printf x > %s/m.txt; W=%s; python3 $W --review-mark d778be9d e8851dda.3 not-a-bug "
+        "'the review read ... block_worktree_add ...'" % (FIXTURE_DIR, WORKLIST),
+    ),
+    (
+        "the guard's name in a review mark, $W unassigned",
+        (
+            "python3 $W --review-mark d778be9d e8851dda.3 not-a-bug "
+            "'the review read ... block_worktree_add ...'"
+        ),
+    ),
+    (
+        "the guard's name in a review mark, $W from a substitution",
+        "W=$(git rev-parse --show-toplevel)/%s; python3 $W --review-mark d778be9d e8851dda.3 "
+        "not-a-bug 'the review read ... block_worktree_add ...'" % WORKLIST,
+    ),
+    (
+        "an unknown git verb beside the guard's name",
+        "git $(echo status) --short; echo block_worktree_add",
+    ),
+    (
+        "an unread write beside worktrees and address",
+        "cat $X > $G/b.sh; bash $G/b.sh 'the worktrees address it'",
+    ),
+]
+# #91fcb384: a program name the walk cannot know is judged as git. Each ran with rc 0 before.
+UNKNOWN_PROGRAM_ROWS = [
+    ("the program from a substitution", "W=$(echo git); $W worktree add x"),
+    ("the program an unset variable", '"$G" worktree add x'),
+    (
+        "the program from a substitution, a lease verb",
+        "W=$(echo git); $W worktree remove .claude/worktrees/x",
+    ),
+]
+REFUSED += UNKNOWN_PROGRAM_ROWS
 
 # #a43284ad (operator ruling 2026-12-07): the script arm reads the SHAPE of a git run of the verb, not the two words anywhere. Two lease writers were refused that day: an appended-then-run Python file holding `.claude/worktrees` and `names.add(p)`, and an edited suite holding `./run.sh worktree commit` (as text and as argv) beside a helper `def add(...)`. Each real spelling below is still refused.
 SHAPE_FIXTURES = {
@@ -743,6 +794,7 @@ ALLOWED = [
     *SESSION_ROWS,
     *DATA_ROWS,
     *DOLLAR_FALSE_POSITIVES,
+    *WORD_ROWS,
     # A variable script path with none of the words is out of reach, and must stay allowed: every session runs these.
     ("a variable script path, no words", "python3 $G/unrelated.py"),
     # A bare name aimed at another checkout says nothing about this checkout's trees.
@@ -1135,6 +1187,13 @@ def _row(rows, name):
     return hits[0]
 
 
+# `_could_spell` back on plain substrings, the reading #91fcb384 replaced.
+LETTERS_PLANT = (
+    "    if SPELL_WORKTREE.search(bare) and SPELL_VERB.search(bare):\n",
+    '    if "worktree" in bare and any(v in bare for v in ("add", "create", "move", "prune", "lock")):\n',
+)
+
+
 # THE REVERSE PLANTS (#a904d9f4): each puts back one piece of the old two-words-anywhere reading, and the false positive it caused must be refused again, so the allowed rows above cannot be green because the rows stopped reaching the arm.
 REVERSE = [
     (
@@ -1206,14 +1265,40 @@ REVERSE = [
     # #3dc774ff: a `$CLAUDE_PROJECT_DIR` path now resolves to the literal one, so these plants drive the `$R` twins, which still reach the narrowed line.
     (
         "the unjudgeable arm reads two words anywhere",
-        ("_spells_invocation(_mask_file_names(cmd), lease=True)", "_could_spell(cmd)"),
+        ("_spells_invocation(_mask_file_names(cmd), words=True)", "_could_spell(cmd)"),
         _row(DOLLAR_FALSE_POSITIVES, "gc beside a $R worklist --add"),
     ),
-    # Review 52a0dd31.3: this row is refused under the restored `_could_spell` through the `move` verb inside `removed` (the row names no verb word of its own), so the plant pins that substring branch of the tuple, not a second copy of the row above.
+    # Review 52a0dd31.3: this row is refused under the letter-reading `_could_spell` through the `move` inside `removed` (the row names no verb word of its own). The word reading (#91fcb384) no longer finds it, so the plant restores both the two-words-anywhere arm and the letter reading.
     (
         "the unjudgeable arm reads two words anywhere (tick, the `move` in `removed`)",
-        ("_spells_invocation(_mask_file_names(cmd), lease=True)", "_could_spell(cmd)"),
+        [
+            ("_spells_invocation(_mask_file_names(cmd), words=True)", "_could_spell(cmd)"),
+            LETTERS_PLANT,
+        ],
         _row(DOLLAR_FALSE_POSITIVES, "gc beside a $R worklist tick"),
+    ),
+    # #91fcb384: the `$` arm joining words across `_` again refuses the guard's name in prose; `_could_spell` reading letters again refuses the rows that reach it.
+    *(
+        (
+            "the $ arm joins across _ (%s)" % name,
+            (
+                "_spells_invocation(_mask_file_names(cmd), words=True)",
+                "_spells_invocation(_mask_file_names(cmd), lease=True)",
+            ),
+            _row(WORD_ROWS, name),
+        )
+        for name in (
+            "the guard's name in a review mark, after a write",
+            "the guard's name in a review mark, $W unassigned",
+            "the guard's name in a review mark, $W from a substitution",
+        )
+    ),
+    *(
+        ("_could_spell reads letters (%s)" % name, LETTERS_PLANT, _row(WORD_ROWS, name))
+        for name in (
+            "an unknown git verb beside the guard's name",
+            "an unread write beside worktrees and address",
+        )
     ),
     # #3dc774ff: with file names read as the phrase again, each row naming this file is refused again; with no session variable, prose handed to worklist.py behind `$CLAUDE_PROJECT_DIR` is.
     *(
@@ -1225,7 +1310,7 @@ REVERSE = [
             ),
             row,
         )
-        for row in NAME_ROWS
+        for row in NAME_PLANT_ROWS
     ),
     (
         "no session variable",
@@ -1326,6 +1411,15 @@ for label, pair, rows in (
             "            for word in ():\n",
         ),
         [PRINTF_ROW],
+    ),
+    # #91fcb384: walking only a run named git admits every program name the walk cannot know, so those rows are refused BY `_may_be_git`.
+    (
+        "the walks read only a named git",
+        (
+            "    return _repo_scope.unknown_word(_with_assigned_values(run_, run_.name))\n",
+            "    return False\n",
+        ),
+        UNKNOWN_PROGRAM_ROWS,
     ),
     # Review ba934aef.1: each family back on the quote-blind regex strip admits its in-a-string row, so those rows are refused BY the quote-aware reading.
     (

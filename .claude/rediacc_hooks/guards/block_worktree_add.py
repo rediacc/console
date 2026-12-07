@@ -185,11 +185,18 @@ def _in_this_checkout(here):
     return os.path.normpath(here) == root or os.path.normpath(here).startswith(root + os.sep)
 
 
+def _may_be_git(run_):
+    """Is `run_` a git run, or one whose program name the walk cannot know? `W=$(echo git); $W worktree add x` and `"$G" worktree add x` ran with rc 0 while only a literal or resolved `git` was walked (#91fcb384), so a name holding an unresolved expansion is judged as git by every walk that reads git runs."""
+    if run_.name.rsplit("/", 1)[-1] == "git":
+        return True
+    return _repo_scope.unknown_word(_with_assigned_values(run_, run_.name))
+
+
 def runs_lease_verb(cmd):
     """Does `cmd` run a `git worktree` verb in LEASE_VERBS that names a lease tree? Judged by run, so an `echo` or a commit message naming the command is an argument and stays allowed."""
     names = None
     for run_ in shellscan.every_run(cmd):
-        if run_.name.rsplit("/", 1)[-1] != "git":
+        if not _may_be_git(run_):
             continue
         # A variable the walk knows a literal for is the word bash runs (#3dc774ff): `w=worktree; git $w remove .claude/worktrees/x` and `v=remove; git worktree $v ...` ran with rc 0 before.
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
@@ -251,7 +258,7 @@ def runs_landing_verb(cmd, base, landings, same_store=None):
     if not landings:
         return False
     for run_ in shellscan.every_run(cmd):
-        if run_.name.rsplit("/", 1)[-1] != "git":
+        if not _may_be_git(run_):
             continue
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
         at, _ = shellscan._git_verb_at(argv)
@@ -279,7 +286,7 @@ _git_aliases = _repo_scope.git_aliases
 def runs_worktree_add(cmd, depth=0):
     """Does `cmd` run `git worktree add` through a word bash expands: a known variable, an alias the run sets, or a verb whose value the walk cannot know beside text that names the phrase?"""
     for run_ in shellscan.every_run(cmd):
-        if run_.name.rsplit("/", 1)[-1] != "git":
+        if not _may_be_git(run_):
             continue
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
         at, _ = shellscan._git_verb_at(argv)
@@ -886,23 +893,28 @@ def _names_phrase(text):
 # `git worktree add`, `['worktree', 'add']`, `"worktree" + " add"`, `printf "git %s add" worktree` (reversed), `block_worktree_add` all match, and `worktree gc ... --add` does not. The cost, stated: a script that keeps the two words apart (`W = "worktree"` and later `[git, W, "add"]`) is no longer refused on its text; it is still judged as a `-c` program is (`_code_verdict`), which folds a built string.
 INVOCATION_VERBS = ("add", "create")
 LEASE_INVOCATION_VERBS = ("add", "create", "remove", "move", "prune", "lock", "unlock")
+# A NAME JOINED BY `_` IS EVIDENCE ONLY WHERE A NAME IS ALL THE HOOK HAS (#91fcb384). The default reading joins across `_`, so a script path the hook cannot resolve (`python3 $G/test-block_worktree_add.py`) and a script's own text keep a joined name as evidence. Over a whole command line beside a `$`-path script (`words=True`) an identifier is not an invocation: git takes no word holding `_`, and `worklist.py --review-mark ... 'the review read ... block_worktree_add ...'` behind a `$W` path, after an earlier write in the same command, was refused as unjudgeable on 2026-12-07 for the guard's own name in prose.
 _SEP = r"[^a-z0-9]{0,16}"
+_WORD_SEP = r"[^a-z0-9_]{0,16}"
 
 
-def _invocation_rx(verbs):
-    verb = r"(?<![a-z0-9])(?:%s)(?![a-z0-9])" % "|".join(verbs)
+def _invocation_rx(verbs, word="a-z0-9", sep=_SEP):
+    verb = r"(?<![%s])(?:%s)(?![%s])" % (word, "|".join(verbs), word)
     return re.compile(
-        r"(?<![a-z0-9])worktree%s%s|%s%sworktree(?![a-z0-9])" % (_SEP, verb, verb, _SEP)
+        r"(?<![%s])worktree%s%s|%s%sworktree(?![%s])" % (word, sep, verb, verb, sep, word)
     )
 
 
 INVOCATION = _invocation_rx(INVOCATION_VERBS)
 LEASE_INVOCATION = _invocation_rx(LEASE_INVOCATION_VERBS)
+LEASE_INVOCATION_WORDS = _invocation_rx(LEASE_INVOCATION_VERBS, "a-z0-9_", _WORD_SEP)
 
 
-def _spells_invocation(text, lease=False):
-    """Does `text` hold `worktree` beside a judged verb (`add`/`create`, or with `lease` the lease verbs too), the shape an invocation has? The refusal test the script and unjudgeable arms apply."""
+def _spells_invocation(text, lease=False, words=False):
+    """Does `text` hold `worktree` beside a judged verb (`add`/`create`, or with `lease` the lease verbs too), the shape an invocation has? The refusal test the script and unjudgeable arms apply. With `words` (the lease verbs implied) `_` is a word character, so an identifier holding both words is not the shape."""
     bare = PHRASE_NOISE.sub("", text).lower()
+    if words:
+        return bool(LEASE_INVOCATION_WORDS.search(bare))
     return bool((LEASE_INVOCATION if lease else INVOCATION).search(bare))
 
 
@@ -1645,7 +1657,7 @@ def _code_text(family, text):
 # OUT OF REACH, stated so a green is not read as more: the text arm no longer refuses a script that holds the `git` word more than GIT_WINDOW characters from `worktree` (`G = "git"` at the top, `[G, "-c", "alias.wt=worktree", "wt", "add"]` far below). Such a script is still judged as a `-c` program (`_code_verdict`, which folds a built string), and the adjacent spelling (`_spells_invocation`) is refused wherever it sits.
 GIT_WINDOW = 80
 GIT_WORD = re.compile(r"(?<![a-z0-9])git(?![a-z0-9])")
-WORKTREE_WORD = re.compile(r"(?<![a-z0-9])worktree(?![a-z0-9])")
+WORKTREE_WORD = re.compile(r"(?<![a-z0-9_])worktree(?![a-z0-9_])")
 WORKTREE_NEXT = re.compile(r"[^a-z0-9]{0,16}([a-z0-9_]+)")
 NOT_THIS_ARM = frozenset({"list", "prune", "repair", "remove", "move", "lock", "unlock"})
 
@@ -1744,7 +1756,7 @@ def _script_verdict(cmd, depth, cwd):
             # Text spelling the words decides first: the rebuilt run below carries no earlier write of this command, so a script this command writes is only caught here (review 3a4cc6d0.1). Two narrowings (#3dc774ff): a file name the command holds is not the phrase (`_mask_file_names`), though the operand naming it still is, since that name is all the hook knows of the script; and an operand that resolves IN FULL, in a command that writes no file before this run, is the literal path the rebuilt run below judges, so the words in its arguments or heredoc are data to a script the hook reads (`python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/stop/worklist.py --add ... "<the phrase>"`).
             resolved = "$" not in known and not written
             if not resolved and (
-                _spells_invocation(_mask_file_names(cmd), lease=True)
+                _spells_invocation(_mask_file_names(cmd), words=True)
                 or _spells_invocation(operand, lease=True)
             ):
                 return "unjudgeable"
@@ -1790,10 +1802,20 @@ def _script_verdict(cmd, depth, cwd):
     return None
 
 
+# THE BROAD READING READS WORDS, NOT LETTERS (#91fcb384). `_could_spell` once asked for `worktree` and a verb as plain substrings, so `worklist.py --review-mark ... 'the review read ... block_worktree_add ...'`, `worktrees` beside `address`, and the `move` in `removed` all read as a verb (measured 2026-12-07, a lead's review mark refused as unjudgeable). It now asks for `worktree` and a judged verb (`add`, `create`, every LEASE_VERBS word) each as a whole word, bounded by anything but a letter, a digit or `_`: git never takes `worktree_add` or `worktrees` as one of its words, so the broad reading keeps every spelling a run can have (`git worktree add`, `--add`, `"work""tree"` once quotes go) and drops the identifiers and prose that only contain the letters. A file-name token (FILE_NAME) that spells the pair, joined by `_` or not, still counts, since a name is the evidence an unread script leaves.
+SPELL_WORKTREE = re.compile(r"(?<![A-Za-z0-9_])worktree(?![A-Za-z0-9_])")
+SPELL_VERB = re.compile(
+    r"(?<![A-Za-z0-9_])(?:%s)(?![A-Za-z0-9_])" % "|".join(sorted({"add", "create"} | LEASE_VERBS))
+)
+
+
 def _could_spell(text):
+    """Does `text` hold `worktree` and a judged verb, each as a whole word, once quotes and backslashes are gone, or a file name that spells the pair? The broad reading: anywhere in the text, in either order."""
     bare = re.sub(r"[\"'\\]", "", text)
-    # `move` is inside `remove` and `lock` inside `unlock`, so the tuple covers LEASE_VERBS.
-    return "worktree" in bare and any(v in bare for v in ("add", "create", "move", "prune", "lock"))
+    if SPELL_WORKTREE.search(bare) and SPELL_VERB.search(bare):
+        return True
+    # A file name keeps a joined spelling as evidence (a script copied from one whose content the hook cannot read): the name is all the hook knows of what the file holds.
+    return any(_spells_invocation(m.group(0), lease=True) for m in FILE_NAME.finditer(bare))
 
 
 def shell_verdict(cmd, depth=0):
