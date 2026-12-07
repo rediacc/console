@@ -234,13 +234,13 @@ describe('rdc repo secret get/list', () => {
     });
   });
 
-  describe('human (no agent env) — also gets digest-only on get (agents do not)', () => {
+  describe('human (no agent env): also gets digest-only on get (agents do not)', () => {
     beforeEach(() => {
       mockGetRepository.mockResolvedValue(grandRepo);
       mockGetCurrent.mockResolvedValue(readConfig);
     });
 
-    it('get returns digest and mode — humans no longer see plaintext (write-only)', async () => {
+    it('get returns digest and mode; humans no longer see plaintext (write-only)', async () => {
       mockReadRepositorySecret.mockReturnValue({ mode: 'env', value: 'plaintext-secret' });
       await run(['repo', 'secret', 'get', 'app', '--key', 'X']);
       const call = mockPrint.mock.calls[0]?.[0][0];

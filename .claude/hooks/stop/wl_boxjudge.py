@@ -585,9 +585,8 @@ def _names_live(text: str) -> bool:
 
         if wl_survey.targets_named(text):
             return True
-    except (
-        Exception
-    ):  # swallowed-failure-ok: the target words are an annotation; the run words still decide.
+    # swallowed-failure-ok: the target words are an annotation; the run words still decide.
+    except Exception:
         pass
     return bool(_RUN_WORDS.search(text))
 
